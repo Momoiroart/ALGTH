@@ -11,3 +11,6 @@ public/python/
 
 # User-provided vendor application; inspect locally, never bundle or publish.
 WalnutRobotic/
+
+# Private teaching-history source data must never be committed.
+data/
