@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('production build serves local Python assets and executes the lesson without a CDN', async ({ page, request, baseURL }) => {
+test('production build serves local Python assets and executes inside the lesson without a CDN', async ({ page, request, baseURL }) => {
   const errors = [];
   const external = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -10,12 +10,14 @@ test('production build serves local Python assets and executes the lesson withou
     expect(response.ok(), name).toBe(true);
     expect(response.headers()['content-type'], name).not.toContain('text/html');
   }
-  await page.goto('/studio?id=hello-robot');
+  await page.goto('/lesson?id=hello-robot');
+  await expect(page.getByRole('region', { name: 'Lesson code workspace', exact: true })).toBeVisible();
   await page.getByRole('textbox', { name: 'Python code editor' }).fill('import math\nprint(math.factorial(5))\nprint_data("Production ready")');
   await page.getByRole('button', { name: 'Run code', exact: true }).click();
   await expect(page.getByText('Run finished', { exact: true })).toBeVisible({ timeout: 45000 });
   await expect(page.getByRole('region', { name: 'Python output', exact: true })).toHaveText('120');
   await expect(page.getByRole('img', { name: 'Simulated screen: Production ready', exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/lesson\?id=hello-robot$/);
   expect(errors).toEqual([]);
   expect(external).toEqual([]);
 });

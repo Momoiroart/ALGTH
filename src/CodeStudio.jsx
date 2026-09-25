@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Cable, Check, Circle, Code2, Download, Heart, Lightbulb, Play, RotateCcw, Square, Terminal, Triangle, Upload, X } from 'lucide-react';
+import { ArrowLeft, Cable, Check, Circle, Code2, Copy, Download, Heart, Lightbulb, Play, RotateCcw, Square, Terminal, Triangle, Upload, X } from 'lucide-react';
 import PythonEditor from './PythonEditor';
 import { runPython } from './runtime/python-client';
 
@@ -23,15 +23,17 @@ function RobotPreview({ simulation }) {
   </section>;
 }
 
-export default function CodeStudio({ lesson, lessons, preview, onSelect, onBack }) {
+export default function CodeStudio({ lesson, lessons = [], preview, onSelect, onBack, embedded = false, activity, onOpenFull, focusRequest = 0 }) {
   const draftId = lesson?.id || 'free-code';
   const starter = chooseStarter(lesson);
+  const challengeStarter = activity?.language === 'python' ? activity.challenge?.starter : null;
   const [code, setCode] = useState(() => { const saved = preview ? null : readDrafts()[draftId]?.code; return typeof saved === 'string' && saved.length <= 50000 ? saved : starter; });
   const [inputs, setInputs] = useState(INPUTS);
   const [phase, setPhase] = useState('idle');
   const [result, setResult] = useState(null);
   const [storageError, setStorageError] = useState('');
   const [fileError, setFileError] = useState('');
+  const [fileNotice, setFileNotice] = useState('');
   const [replacement, setReplacement] = useState(null);
   const editor = useRef(null);
   const fileInput = useRef(null);
@@ -43,7 +45,8 @@ export default function CodeStudio({ lesson, lessons, preview, onSelect, onBack 
   useEffect(() => { if (preview) return; try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...readDrafts(), [draftId]: { code, updatedAt: new Date().toISOString() } })); setStorageError(''); } catch { setStorageError('Your draft could not be saved. Download your Python file to keep it.'); } }, [code, draftId, preview]);
   useEffect(() => () => { runId.current++; pending.current?.stop(); pending.current = null; }, []);
   useEffect(() => { if (replacement) dialog.current?.showModal(); else dialog.current?.close(); }, [replacement]);
-  const invalidate = () => { runId.current++; pending.current?.stop(); pending.current = null; setResult(null); setPhase('idle'); };
+  useEffect(() => { if (!focusRequest) return; const frame = requestAnimationFrame(() => editor.current?.focusLine(1)); return () => cancelAnimationFrame(frame); }, [focusRequest]);
+  const invalidate = () => { runId.current++; pending.current?.stop(); pending.current = null; setResult(null); setPhase('idle'); setFileNotice(''); };
   const edit = value => { if (value.length > 50000) return; invalidate(); setCode(value); };
   const changeInput = patch => { invalidate(); setInputs(old => ({ ...old, ...patch })); };
   const run = async () => {
@@ -64,6 +67,10 @@ export default function CodeStudio({ lesson, lessons, preview, onSelect, onBack 
     const link = document.createElement('a'); link.href = url; link.download = `${draftId}.py`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  const copyPython = async () => {
+    try { await navigator.clipboard.writeText(code); setFileError(''); setFileNotice('Python copied. Paste it into the matching robot workspace in Walnut Robotics with your teacher.'); }
+    catch { setFileNotice(''); setFileError('Copy is unavailable. Download your Python file or select and copy the code manually.'); }
+  };
   const importFile = async event => {
     const file = event.target.files?.[0]; event.target.value = '';
     if (!file) return;
@@ -72,26 +79,31 @@ export default function CodeStudio({ lesson, lessons, preview, onSelect, onBack 
     catch { setFileError('That file could not be read. Try another Python file.'); }
   };
   const statusText = { idle: 'Ready when you are', loading: 'Starting Python...', running: 'Running your simulation...', success: 'Run finished', error: 'Something to fix', timeout: 'Run timed out', stopped: 'Run stopped' }[phase];
-  return <div className="studio">
+  return <div className={`studio${embedded ? ' studio-embedded' : ''}`}>
+    {embedded ? <header className="embedded-studio-heading"><div><span className="eyebrow">Your idea lab</span><h2>Try your code</h2><p>Edit, run, and see what changes.</p></div><button className="text-button" onClick={onOpenFull}>Open full studio<Code2 size={16} aria-hidden="true" /></button></header> : <>
     <button className="back-link" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{lesson ? 'Back to learning' : preview ? 'Back to teaching studio' : 'Back to classroom'}</button>
     <div className="page-heading"><div><span className="eyebrow">Make. Run. Discover.{preview ? ' / Teacher preview' : ''}</span><h1>Code studio</h1><p>A place to try your ideas and see what changes.</p></div><span className="studio-mode"><Code2 size={18} aria-hidden="true" />Python + Ultra practice</span></div>
     <div className="studio-project"><div><label htmlFor="studio-lesson">Your coding project</label><select id="studio-lesson" value={draftId} onChange={e => onSelect(e.target.value)}><option value="free-code">My own experiment</option>{lessons.filter(item => item.steps.some(step => step.walkthrough?.language === 'python')).map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></div><p>{lesson?.mission?.goal || 'Write a small program. Predict what it will do, then run it.'}<small>{preview ? 'Preview drafts stay in this visit only.' : 'Each project keeps its own draft on this device.'}</small></p></div>
+    </>}
+    {embedded && <div className="embedded-starter-actions"><button onClick={() => replace(starter, 'Use the worked example?')}>Use worked example</button>{challengeStarter && <button onClick={() => replace(challengeStarter, 'Use the challenge starter?')}>Use challenge starter</button>}<small>{preview ? 'Teacher preview: your experiments stay in this visit.' : 'Your lesson draft saves here and in Code studio.'}</small></div>}
     {storageError && <p className="notice" role="alert">{storageError}</p>}
+    {fileNotice && <p className="studio-file-notice" role="status">{fileNotice}</p>}
     {fileError && <p className="notice" role="alert">{fileError}</p>}
     <div className="studio-grid"><section className="studio-editor-panel" aria-label="Python workspace">
       <div className="studio-editor-bar"><span><Code2 size={18} aria-hidden="true" />{draftId}.py</span><div>{busy ? <button className="studio-stop" onClick={stop}><Square size={16} aria-hidden="true" />Stop</button> : <button className="studio-run" disabled={!code.trim()} onClick={run}><Play size={17} aria-hidden="true" />Run code</button>}</div></div>
       <PythonEditor ref={editor} value={code} onChange={edit} onRun={run} />
-      <div className="studio-file-actions"><button onClick={() => replace(starter, 'Restore the lesson example?')}><RotateCcw size={16} aria-hidden="true" />Reset draft</button><button onClick={() => fileInput.current?.click()}><Upload size={16} aria-hidden="true" />Import Python</button><button onClick={download}><Download size={16} aria-hidden="true" />Download Python</button><input ref={fileInput} type="file" accept=".py,text/x-python" hidden aria-label="Import Python file" onChange={importFile} /></div>
+      <div className="studio-file-actions"><button onClick={() => replace(starter, 'Restore the lesson example?')}><RotateCcw size={16} aria-hidden="true" />Reset draft</button><button onClick={() => fileInput.current?.click()}><Upload size={16} aria-hidden="true" />Import Python</button><button onClick={copyPython}><Copy size={16} aria-hidden="true" />Copy Python</button><button onClick={download}><Download size={16} aria-hidden="true" />Download Python</button><input ref={fileInput} type="file" accept=".py,text/x-python" hidden aria-label="Import Python file" onChange={importFile} /></div>
       <p id="studio-editor-help">Ctrl / Cmd + Enter runs code. Tab moves to the next control; Escape closes suggestions. Use Indent to add four spaces. Up to 50,000 characters.</p>
+      {embedded && <RobotPreview simulation={result?.simulation} />}
       <section className="studio-console" aria-label="Run output"><div className="console-heading"><h2><Terminal size={18} aria-hidden="true" />Output</h2><span role="status">{statusText}</span></div>
         {result?.error && <div className="studio-error" role="alert"><p>{result.error}</p>{result.line && <button onClick={() => editor.current?.focusLine(result.line)}>Go to line {result.line}</button>}</div>}
         <pre tabIndex={0} role="region" aria-label="Python output">{result?.output?.length ? result.output.join('\n') : busy ? 'Your output will appear here when this run finishes.' : result?.status === 'success' ? 'No console text. Use print(...) to write here; print_data(...) writes on the practice robot screen.' : 'Run your code to see print output here.'}</pre>
         {result?.outputTruncated && <p className="output-note">Output shortened after 100 lines or 16,000 characters.</p>}
         <details className="studio-events"><summary>Robot action log{result?.simulation ? ` (${result.simulation.events.length})` : ''}</summary>{result?.simulation?.events.length ? <ol>{result.simulation.events.map((event, index) => <li key={index}><b>{event.type}</b> {event.message}</li>)}</ol> : <p>Simulated robot actions appear here after a run.</p>}{!!result?.simulation?.eventsDropped && <p>{result.simulation.eventsDropped} additional events were omitted.</p>}</details>
       </section>
-    </section><aside className="studio-lab" aria-label="Practice robot and inputs"><RobotPreview simulation={result?.simulation} /><details className="studio-inputs" open><summary>Change the practice world</summary><p>These are pretend sensor readings. Change them, then run again.</p><label htmlFor="sim-distance">Obstacle distance (mm)</label><select id="sim-distance" value={inputs.distanceMm} onChange={e => changeInput({ distanceMm: Number(e.target.value) })}>{[50,100,150,199,200,250,300,500,1000,3000].map(value => <option key={value} value={value}>{value} mm</option>)}<option value={3001}>Out of range (3001)</option></select><fieldset><legend>Buttons held down</legend>{['A','B'].map(key => <label key={key}><input type="checkbox" checked={inputs[`button${key}`]} onChange={e => changeInput({ [`button${key}`]: e.target.checked })} />Button {key}</label>)}</fieldset><label htmlFor="sim-camera">Camera color</label><select id="sim-camera" value={inputs.cameraColor || 'none'} onChange={e => changeInput({ cameraColor: e.target.value === 'none' ? null : e.target.value })}><option value="none">No color (None)</option>{['red','green','blue','yellow','black','white'].map(color => <option key={color}>{color}</option>)}</select><fieldset className="sim-line-sensors"><legend>Black line under each sensor</legend>{inputs.lineSensors.map((value, index) => <label key={index}><input type="checkbox" checked={!!value} onChange={e => changeInput({ lineSensors: inputs.lineSensors.map((previous, i) => i === index ? Number(e.target.checked) : previous) })} />{index}</label>)}</fieldset><small>Sensor numbering starts at 0. Readings stay the same during a run.</small></details>
+    </section><aside className="studio-lab" aria-label="Practice robot and inputs">{!embedded && <RobotPreview simulation={result?.simulation} />}<details className="studio-inputs" open={embedded ? undefined : true}><summary>Change the practice world</summary><p>These are pretend sensor readings. Change them, then run again.</p><label htmlFor="sim-distance">Obstacle distance (mm)</label><select id="sim-distance" value={inputs.distanceMm} onChange={e => changeInput({ distanceMm: Number(e.target.value) })}>{[50,100,150,199,200,250,300,500,1000,3000].map(value => <option key={value} value={value}>{value} mm</option>)}<option value={3001}>Out of range (3001)</option></select><fieldset><legend>Buttons held down</legend>{['A','B'].map(key => <label key={key}><input type="checkbox" checked={inputs[`button${key}`]} onChange={e => changeInput({ [`button${key}`]: e.target.checked })} />Button {key}</label>)}</fieldset><label htmlFor="sim-camera">Camera color</label><select id="sim-camera" value={inputs.cameraColor || 'none'} onChange={e => changeInput({ cameraColor: e.target.value === 'none' ? null : e.target.value })}><option value="none">No color (None)</option>{['red','green','blue','yellow','black','white'].map(color => <option key={color}>{color}</option>)}</select><fieldset className="sim-line-sensors"><legend>Black line under each sensor</legend>{inputs.lineSensors.map((value, index) => <label key={index}><input type="checkbox" checked={!!value} onChange={e => changeInput({ lineSensors: inputs.lineSensors.map((previous, i) => i === index ? Number(e.target.checked) : previous) })} />{index}</label>)}</fieldset><small>Sensor numbering starts at 0. Readings stay the same during a run.</small></details>
       <details className="studio-reference"><summary><Lightbulb size={18} aria-hidden="true" />A few commands to try</summary><dl><dt>print("Hello")</dt><dd>Write to the output console.</dd><dt>print_data("Hello")</dt><dd>Write on the practice robot screen.</dd><dt>display("heart")</dt><dd>Choose a screen picture.</dd><dt>get_US_distance()</dt><dd>Read the selected obstacle distance.</dd><dt>is_pressed("A")</dt><dd>Read the selected Button A state.</dd></dl><p>Lesson examples use supported simulated commands. External hardware modules and package installation are not provided.</p></details>
-      <details className="studio-connection"><summary><Cable size={18} aria-hidden="true" />Use a real robot</summary><p>This studio practices the Buggy Ultra commands from our lesson manual. Your AlphaPi Buggy may have different hardware and commands. No USB or Bluetooth device is connected.</p><p>Walnut provides the <a href="https://www.walnutedutech.com/download-robotics-app" target="_blank" rel="noreferrer">Walnut Robotics app (opens in a new tab)</a> for Windows and Mac. Ask your teacher to check which model and Python commands your robot supports. Download your code to keep or adapt it there.</p><p>Direct browser connection is not available yet. Walnut lists USB Type-C and Bluetooth for AlphaPi Buggy, but we have not found a public upload protocol for this app to use.</p><button onClick={download}><Download size={16} aria-hidden="true" />Download Python</button></details>
+      <details className="studio-connection"><summary><Cable size={18} aria-hidden="true" />Use a real robot</summary><p>This studio practices the Buggy Ultra commands from our lesson manual. Your AlphaPi Buggy may have different hardware and commands. No USB or Bluetooth device is connected.</p><p>Walnut provides the <a href="https://www.walnutedutech.com/download-robotics-app" target="_blank" rel="noreferrer">Walnut Robotics app (opens in a new tab)</a> for Windows and Mac. With your teacher, choose the workspace for your exact robot and connect using Walnut's controls. Copy this draft into its Python editor, or download it to keep a copy. Check the supported commands before running it.</p><p>This page is not connected to Walnut or your robot. The downloaded Walnut app uses its own internal editor connection; we have not verified a way for this website to control it. Connecting and running on hardware happens in Walnut Robotics.</p><button onClick={copyPython}><Copy size={16} aria-hidden="true" />Copy for Walnut</button></details>
     </aside></div>
     <p className="studio-footnote">Python runs locally in a separate browser worker. The practice robot is a teaching model; it does not validate real hardware behavior. Running code does not award lesson stars.</p>
     <dialog ref={dialog} className="help-dialog" aria-labelledby="replace-code-title" onCancel={() => setReplacement(null)} onClose={() => setReplacement(null)}><h2 id="replace-code-title">{replacement?.title}</h2><p>This replaces the current editor text. Download your draft first if you want to keep a separate copy.</p><div className="dialog-actions"><button onClick={() => setReplacement(null)}>Keep my draft</button><button className="primary" onClick={() => { edit(replacement.value); setReplacement(null); }}>Replace draft</button></div></dialog>

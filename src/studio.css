@@ -74,3 +74,5 @@
 .lesson-page-heading { flex-wrap: wrap; gap: 20px; }
 .lesson-page-heading > div { min-width: 0; flex: 1 1 280px; }
 @media (max-width: 650px) { .lesson-page-heading { flex-direction: column; align-items: flex-start; } .lesson-page-heading > div { flex: auto; } .lesson-studio-link { margin-top: 0; } }
+
+.studio-file-notice { margin: 0 0 16px; padding: 14px 18px; border-radius: 16px; background: var(--goal-bg); color: var(--goal-ink); font-size: 14px; }

@@ -21,7 +21,8 @@ npm run preview
 - Learner classroom, class/unit selection, learning path, locked lessons, and saved progress.
 - 12 lessons in three units, with 48 reading/activity steps and 12 retryable knowledge checks.
 - Coding-first entry: Say hello, robot, then Light up your code. Robot introduction and connection follow before movement.
-- A Python Code studio with syntax highlighting, local execution, Buggy Ultra practice simulation, sensor controls, saved project drafts, and .py import/download.
+- Python coding directly inside all nine Python lessons: instructions and editor side by side on desktop, Lesson / Code & result views on smaller screens, shared saved drafts, and explicit worked-example/challenge-starter loading.
+- A full Code studio with syntax highlighting, local execution, Buggy Ultra practice simulation, sensor controls, and .py import/download. Copy Python provides a manual handoff to the matching Walnut workspace.
 - Saved lesson notes, optional prediction/observation responses, and downloadable source PDFs.
 - A five-part learning cycle: predict, explore a worked example, build and check a sequence, create a new variation, then reflect and take a quiz.
 - Annotated worked programs/plans, interactive block ordering, three graduated hints, retry feedback, visible worked-solution history, and independent creation goals.
@@ -60,7 +61,7 @@ npm run test:simulation
 npm run test:boundaries
 ```
 
-The browser suite covers learning progression, quiz retries, persistence, class scoping, teacher preview isolation, account changes, navigation, PDF responses, keyboard interaction, accessibility, and responsive layout. See `docs/qa-report.md` for the original baseline, `docs/qa-kids.md` for the theme revision, `docs/qa-lessons.md` for the guided lesson revision, `docs/qa-coding-first.md` for the prior entry-flow revision, and `docs/qa-curriculum.md` for the earlier 74-test result. The current IDE revision has 87 development browser checks, one production runtime check, and 21 simulator/boundary checks passing; see `docs/qa-ide.md` for coverage, rerun accounting, and limits. The production build passes. Independent source reviews are recorded in `docs/audit-curriculum.md` and `docs/audit-ide.md`.
+The browser suite covers learning progression, quiz retries, persistence, class scoping, teacher preview isolation, account changes, navigation, PDF responses, keyboard interaction, accessibility, and responsive layout. See `docs/qa-report.md` for the original baseline, `docs/qa-kids.md` for the theme revision, `docs/qa-lessons.md` for the guided lesson revision, `docs/qa-coding-first.md` for the prior entry-flow revision, and `docs/qa-curriculum.md` for the earlier 74-test result. The embedded lesson revision has 97 development browser checks and one production runtime check passing; see `docs/qa-lesson-studio.md` for coverage, rerun accounting, and limits. The unchanged simulator/boundary checks are recorded in `docs/qa-ide.md`. The production build passes. Independent source reviews are recorded in `docs/audit-curriculum.md`, `docs/audit-ide.md`, and the source-review section of `docs/lesson-studio.md`.
 
 ## Prototype boundaries
 
@@ -99,4 +100,4 @@ See `docs/curriculum.md` for the progression, outcomes, teacher scaffolding, and
 - `tests/`: Playwright and axe accessibility checks.
 - `docs/`: implementation decisions, source mapping, acceptance checklist, and audits.
 
-Deployment needs an SPA fallback to `index.html` for client routes; serve existing assets and PDFs directly. Serve `/python/` assets directly as well. Development/build automatically prepares them from the pinned npm package; they are generated and ignored by Git. No external API key is required. See `docs/ide.md` for runtime limits, physical-hardware research, and deployment details.
+Deployment needs an SPA fallback to `index.html` for client routes; serve existing assets and PDFs directly. Serve `/python/` assets directly as well. Development/build automatically prepares them from the pinned npm package; they are generated and ignored by Git. No external API key is required. See `docs/ide.md` for runtime limits and deployment details, `docs/lesson-studio.md` for the embedded learning flow, and `docs/walnut-local-integration.md` for the downloaded app investigation. The vendor application and extracted binaries are excluded from Git and deployment.

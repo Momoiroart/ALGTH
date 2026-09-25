@@ -14,7 +14,7 @@
       {
         "phase": "Predict",
         "title": "Your mission: Create an ordered welcome",
-        "body": "A function call is a named instruction followed by parentheses: display(\"heart\"). The quoted word is an argument: it chooses a supported picture. clear() has empty parentheses because it needs no extra detail. Text uses matching quotes; numbers do not need them.\n\nRead the four-line welcome below from top to bottom. play_sound waits for its sound to finish before the next line runs. These examples use the Buggy Ultra API in a configured robot app; this website does not run or upload code.",
+        "body": "A function call is a named instruction followed by parentheses: display(\"heart\"). The quoted word is an argument: it chooses a supported picture. clear() has empty parentheses because it needs no extra detail. Text uses matching quotes; numbers do not need them.\n\nRead the four-line welcome below from top to bottom. play_sound waits for its sound to finish before the next line runs. Try the code in this lesson with a simulated Buggy Ultra. The practice robot shows the final result and logs sounds without playing them. A physical robot needs its own supported coding app.",
         "hint": "Read the mission order and trace one action at a time. You can reason on paper without a robot.",
         "activity": {
           "type": "predict",

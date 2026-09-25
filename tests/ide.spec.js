@@ -1,4 +1,4 @@
-﻿import { test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 
@@ -113,7 +113,7 @@ test('lesson opens the IDE and returns to the same lesson with progress unchange
   await page.goto('/lesson?id=hello-robot');
   await page.getByRole('button',{name:'Got it. Next step'}).click();
   const before=await page.evaluate(()=>localStorage.getItem('momoiro.progress.v1'));
-  await page.getByRole('button',{name:'Try in Code studio',exact:true}).click();
+  await page.getByRole('button',{name:'Open full studio',exact:true}).click();
   await expect(page).toHaveURL(/\/studio\?id=hello-robot/);
   await expect(editor(page)).toContainText('display');
   await page.getByRole('button',{name:'Back to learning',exact:true}).click();

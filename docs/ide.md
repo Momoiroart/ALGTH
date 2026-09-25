@@ -1,6 +1,6 @@
 # Python Code studio
 
-The studio is a real Python editor and runner for the learning platform. Open `/studio` for a free experiment, or use **Try in Code studio** from a Python lesson. Each of the nine Python lessons opens its complete worked example. Lesson quizzes and ordered-block exercises keep their existing behavior.
+The studio is a real Python editor and runner for the learning platform. Open `/studio` for a free experiment, or use the embedded workspace directly in a Python lesson. **Try code here** focuses it; **Open full studio** opens the same saved project in the separate studio. Each of the nine Python lessons opens its complete worked example. Lesson quizzes and ordered-block exercises keep their existing behavior.
 
 ## Learner workflow
 
@@ -44,3 +44,7 @@ No public manufacturer SDK, browser editor, USB upload/REPL framing, BLE service
 ## Validation
 
 `python tests/simulator_test.py` verifies model semantics and all curriculum Python examples. `node --test tests/simulation-result.test.js` verifies snapshot boundaries. Playwright exercises the actual browser interpreter, recovery, drafts, file handling, theme/accessibility/layout, and the existing learning flows. See `qa-ide.md` for the final results and remaining scope limits.
+
+## Embedded lesson update
+
+All nine Python lessons now include this same editor and runtime. Desktop keeps instructions and code together; smaller layouts offer Lesson and Code & result controls. Drafts persist across steps and both views. Loading the worked example or creation starter is explicit and confirmed. Copy Python / Copy for Walnut gives a manual clipboard handoff; no native bridge or physical connection is implied. See `lesson-studio.md`, `qa-lesson-studio.md`, and `walnut-local-integration.md`.

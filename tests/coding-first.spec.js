@@ -6,7 +6,7 @@ test('fresh classroom and path begin with code before connection setup', async (
   await page.getByRole('button', { name: 'Start your first lesson' }).click();
   await expect(page).toHaveURL(/id=hello-robot/);
   await expect(page.locator('pre code')).toContainText('display("heart")');
-  await expect(page.locator('.lesson-prose')).toContainText(/does not run.*code/i);
+  await expect(page.locator('.lesson-prose')).toContainText(/Try the code in this lesson with a simulated Buggy Ultra/);
   await expect(page.locator('#activity-response')).toBeVisible();
   await page.goto('/path');
   const first = page.locator('.path-row').first();

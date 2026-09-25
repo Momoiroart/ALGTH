@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import GuidedPractice from './GuidedPractice';
 import WorkedExample from './WorkedExample';
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, Copy, Flag, Lightbulb, LockKeyhole, NotebookPen, Sparkles, Star } from 'lucide-react';
+
+const CodeStudio = lazy(() => import('./CodeStudio'));
 
 const RESPONSE_KEY = 'momoiro.responses.v2';
 const LEGACY_RESPONSE_KEY = 'momoiro.responses.v1';
@@ -42,6 +44,9 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
   const [responses, setResponses] = useState(() => preview ? {} : readResponses());
   const [saveError, setSaveError] = useState('');
   const [earlierResponses] = useState(() => preview ? {} : readResponses(LEGACY_RESPONSE_KEY));
+  const [workspaceView, setWorkspaceView] = useState('lesson');
+  const [focusRequest, setFocusRequest] = useState(0);
+  const hasCode = lesson.steps.some(step => step.walkthrough?.language === 'python');
   const heading = useRef(null);
   const previousStep = useRef(step);
   const isQuiz = step === lesson.steps.length;
@@ -63,6 +68,7 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
   }, [step]);
 
   const changeStep = value => {
+    setWorkspaceView('lesson');
     setStep(value); setFeedback(''); setAnswer(null);
     if (!preview) update({ step: value });
   };
@@ -78,16 +84,24 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
   };
   const saveResponse = value => setResponses(old => ({ ...old, [lesson.id]: { ...old[lesson.id], [step]: value } }));
 
+  const stepNavigation = <aside className="step-sidebar panel"><span className="eyebrow">Your mission steps</span><ol>
+        {[...lesson.steps.map(s => s.title), 'Knowledge check'].map((title, i) => <li key={i}><button disabled={i > (progress.completedSteps || 0) && i !== step && !progress.completed && !preview} className={step === i ? 'current' : ''} aria-current={step === i ? 'step' : undefined} onClick={() => changeStep(i)}><span>{progress.completed || i < (progress.completedSteps || 0) ? <Check size={16} aria-hidden="true" /> : i + 1}</span>{title}</button></li>)}
+      </ol><div className="lesson-source"><span className="eyebrow">Where this lesson comes from</span><p>{lesson.source.document}</p><small>Pages {Array.isArray(lesson.source.pages) ? lesson.source.pages.join(', ') : lesson.source.pages}</small></div></aside>;
+  const showCode = () => { setWorkspaceView('code'); setFocusRequest(value => value + 1); };
+  const showLesson = () => { setWorkspaceView('lesson'); requestAnimationFrame(() => heading.current?.focus()); };
+
   if (!unlocked) return <div className="empty-state panel"><LockKeyhole size={40} aria-hidden="true" /><h1>This lesson comes next.</h1><p>Complete the previous lesson to unlock it.</p><button onClick={onBack}>Back to classroom</button></div>;
 
-  return <>
+  return <div className={hasCode ? 'lesson-lab-page' : 'lesson-reader-page'}>
     <button className="back-link" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{preview ? 'Back to teaching studio' : 'Back to classroom'}</button>
-    <div className="page-heading lesson-page-heading"><div><span className="eyebrow">Chapter {lesson.unit} / Python robotics{preview ? ' / Teacher preview' : ''}</span><h1>{lesson.title}</h1><p>{lesson.summary}</p></div>{lesson.steps.some(step => step.walkthrough?.language === 'python') && <button className="primary lesson-studio-link" onClick={onOpenStudio}>Try in Code studio<ArrowRight size={17} aria-hidden="true" /></button>}</div>
-    {lesson.steps.some(item => item.phase) && <ol className="learning-cycle" aria-label="Lesson learning cycle">{lesson.steps.map((item, index) => <li key={index} aria-current={step === index ? 'step' : undefined}><span>{index + 1}</span>{item.phase || item.title}</li>)}<li aria-current={isQuiz ? 'step' : undefined}><span>5</span>Reflect &amp; check</li></ol>}
-    <div className="lesson-workspace">
-      <aside className="step-sidebar panel"><span className="eyebrow">Your mission steps</span><ol>
-        {[...lesson.steps.map(s => s.title), 'Knowledge check'].map((title, i) => <li key={i}><button disabled={i > (progress.completedSteps || 0) && i !== step && !progress.completed && !preview} className={step === i ? 'current' : ''} aria-current={step === i ? 'step' : undefined} onClick={() => changeStep(i)}><span>{progress.completed || i < (progress.completedSteps || 0) ? <Check size={16} aria-hidden="true" /> : i + 1}</span>{title}</button></li>)}
-      </ol><div className="lesson-source"><span className="eyebrow">Where this lesson comes from</span><p>{lesson.source.document}</p><small>Pages {Array.isArray(lesson.source.pages) ? lesson.source.pages.join(', ') : lesson.source.pages}</small></div></aside>
+    <div className="page-heading lesson-page-heading"><div><span className="eyebrow">Chapter {lesson.unit} / Python robotics{preview ? ' / Teacher preview' : ''}</span><h1>{lesson.title}</h1><p>{lesson.summary}</p></div>{hasCode && <button className="primary lesson-studio-link" onClick={showCode}>Try code here<ArrowRight size={17} aria-hidden="true" /></button>}</div>
+    {!hasCode && lesson.steps.some(item => item.phase) && <ol className="learning-cycle" aria-label="Lesson learning cycle">{lesson.steps.map((item, index) => <li key={index} aria-current={step === index ? 'step' : undefined}><span>{index + 1}</span>{item.phase || item.title}</li>)}<li aria-current={isQuiz ? 'step' : undefined}><span>5</span>Reflect &amp; check</li></ol>}
+    {hasCode && <div className="lesson-step-strip">{stepNavigation}</div>}
+    {hasCode && <div className="lesson-view-switch" role="group" aria-label="Lesson workspace view"><button aria-pressed={workspaceView === 'lesson'} aria-controls="lesson-instructions" onClick={showLesson}>Lesson</button><button aria-pressed={workspaceView === 'code'} aria-controls="lesson-code-workspace" onClick={showCode}>Code &amp; result</button></div>}
+    <div className={hasCode ? 'lesson-lab-layout' : ''} data-view={workspaceView}>
+    <div className="lesson-workspace" id="lesson-instructions">
+
+      {!hasCode && stepNavigation}
       <div className="lesson-content">
         {saveError && <p className="notice" role="alert">{saveError}</p>}
         <article className="panel reading-panel">
@@ -98,7 +112,7 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
             {step === 0 && lesson.mission && <section className="mission-brief" aria-label="Today's mission"><span className="eyebrow">Your mission</span><h3>{lesson.mission.goal}</h3><p>{lesson.mission.story}</p><div><b>Bring this idea with you</b><p>{lesson.mission.connection}</p></div></section>}
             <div className="lesson-prose">{item.body.split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}</div>
             {step === 0 && <details className="objectives mission-targets"><summary><Flag size={18} aria-hidden="true" />What will I discover?</summary><ul>{lesson.objectives.map(o => <li key={o}>{o}</li>)}</ul></details>}
-            {item.code && !item.walkthrough && <div className="code-block"><div className="code-toolbar"><span>{item.language === 'plan' ? 'Worked plan / paper activity' : 'Python / Buggy Ultra example'}</span><button onClick={async () => { try { await navigator.clipboard.writeText(item.code); notify(item.language === 'plan' ? 'Plan copied. Use it on paper with your teacher.' : 'Code copied. Try it in Code studio, or with your teacher on Buggy Ultra.'); } catch { notify('Copy is unavailable. Select the code and copy it manually.'); } }}><Copy size={14} aria-hidden="true" />Copy</button></div><pre tabIndex={0} role="region" aria-label={item.language === 'plan' ? 'Plan example' : 'Python code example'}><code>{item.code}</code></pre><p className="code-environment">{item.language === 'plan' ? 'Read and trace this plan on paper.' : 'Read and predict here. Try the example in Code studio, or on Buggy Ultra with a teacher.'}</p></div>}
+            {item.code && !item.walkthrough && <div className="code-block"><div className="code-toolbar"><span>{item.language === 'plan' ? 'Worked plan / paper activity' : 'Python / Buggy Ultra example'}</span><button onClick={async () => { try { await navigator.clipboard.writeText(item.code); notify(item.language === 'plan' ? 'Plan copied. Use it on paper with your teacher.' : 'Code copied. Try it in Code studio, or with your teacher on Buggy Ultra.'); } catch { notify('Copy is unavailable. Select the code and copy it manually.'); } }}><Copy size={14} aria-hidden="true" />Copy</button></div><pre tabIndex={0} role="region" aria-label={item.language === 'plan' ? 'Plan example' : 'Python code example'}><code>{item.code}</code></pre><p className="code-environment">{item.language === 'plan' ? 'Read and trace this plan on paper.' : 'Make a prediction, then try this example in the code workspace in this lesson.'}</p></div>}
             {item.walkthrough && <WorkedExample key={JSON.stringify([step, item.walkthrough])} walkthrough={item.walkthrough} />}
             {item.practice && <GuidedPractice key={JSON.stringify([lesson.id, step, preview, item.practice])} practice={item.practice} lessonId={lesson.id} stepIndex={step} preview={preview} />}
             {item.challenge && <section className="creation-challenge" aria-label="Your creation challenge"><span className="eyebrow">Make something of your own</span><h3>{item.challenge.title}</h3><p>{item.challenge.prompt}</p>{item.challenge.starter && <div className="code-block"><div className="code-toolbar"><span>{item.language === 'plan' ? 'A starting plan' : 'A starting program'}</span></div><pre tabIndex={0} role="region" aria-label="Creation starter"><code>{item.challenge.starter}</code></pre></div>}<h4>How will you know your idea works?</h4><p className="challenge-check-note">Compare your plan with these goals. These are checks for you and your teacher, not an automatic score.</p><ul>{item.challenge.criteria.map(criterion => <li key={criterion}><Check size={17} aria-hidden="true" /><span>{criterion}</span></li>)}</ul><details><summary>Ready for an extra challenge?</summary><p>{item.challenge.stretch}</p></details></section>}
@@ -117,7 +131,10 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
         </article>
         <details className="word-helper"><summary><BookOpen size={18} aria-hidden="true" />What does that word mean?</summary><dl><dt>API</dt><dd>A list of commands your robot understands.</dd><dt>Boolean</dt><dd>A yes-or-no answer: True or False.</dd><dt>Luminance</dt><dd>How bright a light is.</dd><dt>Blocking</dt><dd>The next instruction waits until this one finishes.</dd><dt>Threshold</dt><dd>A cutoff number that helps the robot choose what to do.</dd></dl></details>
         <div className="panel lesson-notes"><label htmlFor="lesson-note"><NotebookPen size={20} aria-hidden="true" />A thought worth keeping?</label><textarea id="lesson-note" placeholder="Write what you learned, or something you want to try..." value={preview ? '' : note} disabled={preview} onChange={e => setNote(e.target.value)} /><small>{preview ? 'Teacher preview: learner notes are not changed.' : 'Saved automatically to My notebook on this device.'}</small></div>
+        {hasCode && <details className="lesson-inline-source"><summary>Lesson sources</summary><p>{lesson.source.document}</p><p>Pages {Array.isArray(lesson.source.pages) ? lesson.source.pages.join(', ') : lesson.source.pages}</p></details>}
       </div>
     </div>
-  </>;
+    {hasCode && <section id="lesson-code-workspace" className="lesson-code-workspace" tabIndex={0} aria-label="Lesson code workspace"><Suspense fallback={<p role="status">Opening your code workspace...</p>}><CodeStudio lesson={lesson} preview={preview} embedded activity={item} onOpenFull={onOpenStudio} focusRequest={focusRequest} /></Suspense></section>}
+    </div>
+  </div>;
 }

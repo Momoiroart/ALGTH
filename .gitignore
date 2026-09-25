@@ -8,3 +8,6 @@ playwright-report/
 !.env.example
 backups/
 public/python/
+
+# User-provided vendor application; inspect locally, never bundle or publish.
+WalnutRobotic/
