@@ -33,3 +33,7 @@ The next lesson revision replaces isolated examples with four teaching phases: P
 Practice drafts use `momoiro.practice.v1`; new written answers use `momoiro.responses.v2`. Earlier v1 answers remain read-only under Earlier saved response, avoiding accidental reuse under changed questions. Notes and progress retain their stores and stable lesson IDs. Preview/learner mode is part of the component key so same-lesson browser-history changes cannot carry preview drafts into learner writes.
 
 The user requested a local commit only; no remote push is part of this revision.
+
+## Code studio revision
+
+The independent `/studio` route now executes Python locally and models the documented Buggy Ultra commands. It has isolated lesson drafts, preview isolation, sensor controls, recoverable errors, Stop, deadlines, and import/download. Earlier descriptions of non-execution apply to the reader and block builder, not the new Code studio. Physical connection remains unsupported pending a verified Walnut protocol; see `ide.md` and `ide-simulation.md`.

@@ -21,6 +21,7 @@ npm run preview
 - Learner classroom, class/unit selection, learning path, locked lessons, and saved progress.
 - 12 lessons in three units, with 48 reading/activity steps and 12 retryable knowledge checks.
 - Coding-first entry: Say hello, robot, then Light up your code. Robot introduction and connection follow before movement.
+- A Python Code studio with syntax highlighting, local execution, Buggy Ultra practice simulation, sensor controls, saved project drafts, and .py import/download.
 - Saved lesson notes, optional prediction/observation responses, and downloadable source PDFs.
 - A five-part learning cycle: predict, explore a worked example, build and check a sequence, create a new variation, then reflect and take a quiz.
 - Annotated worked programs/plans, interactive block ordering, three graduated hints, retry feedback, visible worked-solution history, and independent creation goals.
@@ -38,6 +39,8 @@ npm run preview
 | `/courses` | Learner classroom |
 | `/path` | Learning path |
 | `/lesson?id=hello-robot` | First coding lesson |
+| `/studio` | Free Python experiment |
+| `/studio?id=hello-robot` | Lesson example and saved code draft |
 | `/notebook` | Saved notes |
 | `/resources` | Source PDFs and hardware guidance |
 | `/admin/school` | Teaching dashboard |
@@ -52,15 +55,18 @@ npm run preview
 ```sh
 npx playwright install chromium
 npm test -- --workers=4
+npm run test:production
+npm run test:simulation
+npm run test:boundaries
 ```
 
-The browser suite covers learning progression, quiz retries, persistence, class scoping, teacher preview isolation, account changes, navigation, PDF responses, keyboard interaction, accessibility, and responsive layout. See `docs/qa-report.md` for the original baseline, `docs/qa-kids.md` for the theme revision, `docs/qa-lessons.md` for the guided lesson revision, `docs/qa-coding-first.md` for the prior entry-flow revision, and `docs/qa-curriculum.md` for the latest 74-test result and validation limits. The production build passes. Independent source review is recorded in `docs/audit-curriculum.md`.
+The browser suite covers learning progression, quiz retries, persistence, class scoping, teacher preview isolation, account changes, navigation, PDF responses, keyboard interaction, accessibility, and responsive layout. See `docs/qa-report.md` for the original baseline, `docs/qa-kids.md` for the theme revision, `docs/qa-lessons.md` for the guided lesson revision, `docs/qa-coding-first.md` for the prior entry-flow revision, and `docs/qa-curriculum.md` for the earlier 74-test result. The current IDE revision has 87 development browser checks, one production runtime check, and 21 simulator/boundary checks passing; see `docs/qa-ide.md` for coverage, rerun accounting, and limits. The production build passes. Independent source reviews are recorded in `docs/audit-curriculum.md` and `docs/audit-ide.md`.
 
 ## Prototype boundaries
 
 Data is stored in this browser's localStorage. Activity responses are personal thinking notes. The block builder checks the explicit target sequence for a particular exercise; it does not execute arbitrary Python or prove that a physical robot experiment was completed. Practice results and worked-solution use are recorded separately from the quiz stars. Open creation challenges use student/teacher review criteria, not automatic grading. There is no server, authentication, cross-device sync, or production permission system. Teacher and learner modes are demonstrations, not security boundaries. Admin account records are explicitly labeled samples. Assignment and class analytics show honest empty states until a real backend supplies data.
 
-Python snippets are teaching examples for a configured Buggy Ultra hardware environment. They are not executed in the browser. The older AlphaPi trainer and Ultra manual describe different models; the curriculum preserves that distinction. See `docs/content-sources.md` for page references and API ambiguities.
+Code studio executes real Python in a browser worker with a clearly labeled, idealized Buggy Ultra simulation. Lesson walkthroughs and block exercises remain authored teaching activities. USB/Bluetooth connection to a physical robot is not implemented; Walnut Robotics is the verified official desktop app, and a public browser upload protocol has not been found. The older AlphaPi trainer and Ultra manual describe different models; the curriculum preserves that distinction. See `docs/content-sources.md` for page references and API ambiguities.
 
 The new child-friendly direction supersedes the original square/pixel-only visual rules. The brand's original mascot files were not supplied. The interface uses a typographic lockup and original geometric robot illustrations. To reset the local demo, clear this site's browser storage; doing so also removes notes and progress.
 
@@ -68,9 +74,11 @@ The new child-friendly direction supersedes the original square/pixel-only visua
 
 `backups/20260925-145135-before-coding-first/` contains a verified project ZIP, a complete Git-history bundle, checksums, and restore instructions for commit `c41d59c`. It includes all 38 tracked files and the source PDFs. Generated files, dependencies, and browser-local learner data are excluded. Backups are kept locally and ignored by Git. See `docs/coding-first.md` for the sequence change.
 
+The version before Code studio (`c30a413`) also has a verified complete-history bundle at `backups/20260925-before-code-studio/before-code-studio.bundle`.
+
 ## Curriculum method
 
-See `docs/curriculum.md` for the progression, outcomes, teacher scaffolding, and source mapping. It adapts the mission, graduated support, feedback, and transfer approach observed in `D:/LuauGame - Copy` to Buggy Python. No Luau runtime or robot simulator is embedded. Existing lesson IDs remain stable so notes and progress stay linked to their lessons. Practice is stored separately under `momoiro.practice.v1`; teacher preview does not write learner drafts. New curriculum responses use `momoiro.responses.v2`. Earlier `v1` responses are retained unchanged and shown in an Earlier saved response disclosure, so old answers are not silently placed under new questions.
+See `docs/curriculum.md` for the progression, outcomes, teacher scaffolding, and source mapping. It adapts the mission, graduated support, feedback, and transfer approach observed in `D:/LuauGame - Copy` to Buggy Python. The separate Code studio now adds a Python runtime and a teaching simulation; the ordered-block exercise still checks an authored sequence. Existing lesson IDs remain stable so notes and progress stay linked to their lessons. Practice is stored separately under `momoiro.practice.v1`; teacher preview does not write learner drafts. New curriculum responses use `momoiro.responses.v2`. Earlier `v1` responses are retained unchanged and shown in an Earlier saved response disclosure, so old answers are not silently placed under new questions.
 
 ## Project map
 
@@ -78,6 +86,9 @@ See `docs/curriculum.md` for the progression, outcomes, teacher scaffolding, and
 - `src/LessonPlayer.jsx`: mission steps, worked examples, practice, creation challenges, saved thinking responses, quizzes, and recaps.
 - `src/GuidedPractice.jsx`: accessible block ordering, feedback, hints, and saved practice history.
 - `src/WorkedExample.jsx`: line-by-line explanations and authored expected traces.
+- `src/CodeStudio.jsx`, `src/PythonEditor.jsx`, `src/studio.css`: runnable Python workspace, per-project drafts, and practice-world controls.
+- `src/runtime/`: disposable Python worker, bounded result handling, and documented Buggy Ultra simulation.
+- `scripts/prepare-python.mjs`: copies pinned local runtime assets before development/build.
 - `src/curriculum.css`: responsive learning-cycle and practice layouts.
 - `src/ThemeChooser.jsx`, `src/themes.css`: saved theme selection and palette tokens.
 - `src/KidIllustration.jsx`: original themed robot and laptop artwork.
@@ -88,4 +99,4 @@ See `docs/curriculum.md` for the progression, outcomes, teacher scaffolding, and
 - `tests/`: Playwright and axe accessibility checks.
 - `docs/`: implementation decisions, source mapping, acceptance checklist, and audits.
 
-Deployment needs an SPA fallback to `index.html` for client routes; serve existing assets and PDFs directly. No external API key is required.
+Deployment needs an SPA fallback to `index.html` for client routes; serve existing assets and PDFs directly. Serve `/python/` assets directly as well. Development/build automatically prepares them from the pinned npm package; they are generated and ignored by Git. No external API key is required. See `docs/ide.md` for runtime limits, physical-hardware research, and deployment details.
