@@ -1,11 +1,11 @@
-import {openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
+import {openLesson,closePanels,showCode,showPane,resetReplay,openPanel} from './workbench-helpers.js';
 import {test,expect} from '@playwright/test';
 
 test.setTimeout(90000);
 const playground=page=>page.getByRole('region',{name:'Robot playground',exact:true});
 const editor=page=>page.getByRole('textbox',{name:'Python code editor'});
-async function run(page,code){await editor(page).fill(code);await page.keyboard.press('Escape');await page.getByRole('button',{name:'Run code',exact:true}).click();await expect(page.getByText('Run finished',{exact:true})).toBeVisible({timeout:45000});}
-async function openInspector(page){const details=playground(page).locator('.playground-inspect');if(!await details.evaluate(el=>el.open))await details.locator('summary').first().click();}
+async function run(page,code){await showCode(page);await editor(page).fill(code);await page.keyboard.press('Escape');await page.getByRole('button',{name:'Run code',exact:true}).click();await expect(page.getByText('Run finished',{exact:true})).toHaveCount(1,{timeout:45000});await resetReplay(page);}
+async function openInspector(page){await showPane(page,'Robot');const details=playground(page).locator('.playground-inspect');if(!await details.evaluate(el=>el.open))await playground(page).getByRole('button',{name:'Inspect robot',exact:true}).click();}
 async function observeAudio(page,{hold=false}={}){
   await page.addInitScript(({hold})=>{
     const Native=window.AudioContext||window.webkitAudioContext;
@@ -51,7 +51,7 @@ test('sound previews produce audio or report unavailable, with safe replay and m
   expect(await page.evaluate(()=>window.audioEvidence.contexts.length)).toBe(0);
   await openInspector(page);const pg=playground(page);
   await pg.getByRole('button',{name:'Preview selected sound'}).click();
-  if(!await page.evaluate(()=>window.audioEvidence.supported)){await expect(pg.getByRole('status')).toContainText('Sound unavailable');await page.getByRole('radio',{name:'Real robot',exact:true}).check();await expect(page.getByRole('region',{name:'Robot upload guide'})).toBeVisible();return;}
+  if(!await page.evaluate(()=>window.audioEvidence.supported)){await expect(pg.getByRole('status')).toContainText('Sound unavailable');await showCode(page);await page.getByRole('radio',{name:'Real robot',exact:true}).check();await showPane(page,'Robot');await expect(page.getByRole('region',{name:'Robot upload guide'})).toBeVisible();return;}
   await expect.poll(()=>page.evaluate(()=>window.audioEvidence.peak),{intervals:[20,40,60]}).toBeGreaterThan(.0001);
   expect(await page.evaluate(()=>window.audioEvidence.starts.slice(0,4).map(s=>s.frequency))).toEqual([523,659,784,1047]);
   await pg.getByLabel('Playback speed').selectOption('0.5');await pg.getByRole('button',{name:'Watch run',exact:true}).click();
@@ -64,15 +64,15 @@ test('sound previews produce audio or report unavailable, with safe replay and m
   await pg.getByRole('switch',{name:'Sound previews'}).click();
   await expect(pg.getByRole('switch',{name:'Sound previews'})).not.toBeChecked();
   const count=await page.evaluate(()=>window.audioEvidence.starts.length);await page.waitForTimeout(200);expect(await page.evaluate(()=>window.audioEvidence.starts.length)).toBe(count);
-  await page.getByRole('radio',{name:'Real robot',exact:true}).check();
+  await showCode(page);await page.getByRole('radio',{name:'Real robot',exact:true}).check();await showPane(page,'Robot');
   await expect.poll(()=>page.evaluate(()=>window.audioEvidence.contexts.every(context=>context.state==='closed'))).toBe(true);
 });
 
 test('editing cancels a pending preview or remains usable without audio support',async({page})=>{
   await observeAudio(page,{hold:true});await page.goto('/studio');await openInspector(page);
   await playground(page).getByRole('button',{name:'Preview selected sound'}).click();
-  await editor(page).fill('print("new draft")');
-  if(!await page.evaluate(()=>window.audioEvidence.supported)){await expect(editor(page)).toHaveText('print("new draft")');await expect(playground(page).getByRole('status')).toContainText('Sound unavailable');return;}
+  await showCode(page);await editor(page).fill('print("new draft")');await showPane(page,'Robot');
+  if(!await page.evaluate(()=>window.audioEvidence.supported)){await expect(page.locator('.cm-content')).toHaveText('print("new draft")');await expect(playground(page).getByRole('status')).toContainText('Sound unavailable');return;}
   await page.evaluate(()=>window.releaseAudio());await page.waitForTimeout(100);
   expect(await page.evaluate(()=>window.audioEvidence.starts.length)).toBe(0);
   await playground(page).getByRole('button',{name:'Preview selected sound'}).click();
@@ -85,8 +85,8 @@ for(const [width,height] of [[390,844],[810,1080],[1440,900]]){
     await showCode(page);
     await expect(editor(page)).toBeVisible({timeout:30000});
     const controls=[editor(page),page.getByRole('button',{name:'Run code',exact:true}),playground(page).getByRole('button',{name:'Watch run',exact:true})];
-    for(const control of controls){if(width<700)await control.scrollIntoViewIfNeeded();const rect=await control.boundingBox();expect(rect.y).toBeGreaterThanOrEqual(0);expect(rect.y+rect.height).toBeLessThanOrEqual(height);}
+    for(const [index,control] of controls.entries()){if(width<700){await showPane(page,index===2?'Robot':'Code');await control.scrollIntoViewIfNeeded();}const rect=await control.boundingBox();expect(rect.y).toBeGreaterThanOrEqual(0);expect(rect.y+rect.height).toBeLessThanOrEqual(height);}
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-    await expect(playground(page).getByText('Synthesized sound previews',{exact:true})).toBeVisible();
+    await expect(playground(page).getByText('Sound off / tap the speaker to listen',{exact:true})).toBeVisible();
   });
 }

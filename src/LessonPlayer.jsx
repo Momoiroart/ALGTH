@@ -62,8 +62,9 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
   }, [responses, preview]);
   useEffect(() => {
     if (previousStep.current !== step) {
-      heading.current?.focus({ preventScroll: true });
-      heading.current?.scrollIntoView({ block: 'start' });
+      const target = hasCode && panel !== 'lesson' ? document.querySelector('.visual-mission h2') : heading.current;
+      target?.focus({ preventScroll: true });
+      if (panel === 'lesson' || !hasCode) target?.scrollIntoView({ block: 'start' });
       previousStep.current = step;
     }
   }, [step]);
@@ -142,7 +143,7 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
         {hasCode && <details className="lesson-inline-source"><summary>Lesson sources</summary><p>{lesson.source.document}</p><p>Pages {Array.isArray(lesson.source.pages) ? lesson.source.pages.join(', ') : lesson.source.pages}</p></details>}
       </div>
     </div>
-    {hasCode && <section id="lesson-code-workspace" className="lesson-code-workspace" tabIndex={0} aria-label="Lesson code workspace"><Suspense fallback={<p role="status">Opening your code workspace...</p>}><CodeStudio panel={panel} onPanelChange={setPanel} hasLessonPanel workspaceView={workspaceView} lesson={lesson} preview={preview} embedded activity={item} onOpenFull={onOpenStudio} focusRequest={focusRequest} /></Suspense></section>}
+    {hasCode && <section id="lesson-code-workspace" className="lesson-code-workspace" tabIndex={0} aria-label="Lesson code workspace"><Suspense fallback={<p role="status">Opening your code workspace...</p>}><CodeStudio lessonStep={step} onOpenGuide={showLesson} onLessonAdvance={() => { advance(); if (step < lesson.steps.length - 1) setPanel(null); }} panel={panel} onPanelChange={setPanel} hasLessonPanel workspaceView={workspaceView} lesson={lesson} preview={preview} embedded activity={item} onOpenFull={onOpenStudio} focusRequest={focusRequest} /></Suspense></section>}
     </div>
   </div>;
 }

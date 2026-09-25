@@ -1,4 +1,4 @@
-import {openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
+import {openLesson,closePanels,showCode,showPane,openPanel} from './workbench-helpers.js';
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
@@ -36,7 +36,7 @@ test('run destination preserves code and valid results; robot export and shortcu
   await choose(page,'Web simulator');
   await expect(page.getByRole('region',{name:'Python output',exact:true})).toHaveText('42');
   await expect(editor(page)).toHaveAttribute('data-qa-identity','same-editor');
-  await openPanel(page,'Hints');
+  await choose(page,'Real robot');
   await page.getByRole('button',{name:'Prepare for robot',exact:true}).click();
   await expect(guide(page)).toBeFocused();
 });
@@ -60,7 +60,7 @@ for(const [theme,width,height] of [['Ocean',375,812],['Berry',810,1080]]){
   test(`${theme} robot destination fits ${width}px and passes accessibility`,async({page})=>{
     await page.setViewportSize({width,height});await page.goto('/lesson?id=hello-robot');
     await page.getByRole('button',{name:'Choose your theme'}).click();await page.getByRole('dialog').getByRole('button',{name:theme,exact:true}).click();await page.keyboard.press('Escape');
-    await showCode(page);await choose(page,'Real robot');
+    await showCode(page);await choose(page,'Real robot');await showPane(page,'Robot');
     await expect(guide(page)).toBeVisible();await expect(guide(page).getByRole('heading',{name:'Upload through Walnut',exact:true})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
     expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);

@@ -120,7 +120,7 @@ test('lesson opens the IDE and returns to the same lesson with progress unchange
   await page.goto('/lesson?id=hello-robot');await openLesson(page);
   await page.getByRole('button',{name:'Got it. Next step'}).click();
   const before=await page.evaluate(()=>localStorage.getItem('momoiro.progress.v1'));
-  await page.getByRole('button',{name:'Open full studio',exact:true}).click();
+  await closePanels(page);await openPanel(page,'Tools');await page.getByRole('button',{name:'Open full studio',exact:true}).click();
   await expect(page).toHaveURL(/\/studio\?id=hello-robot/);
   await expect(editor(page)).toContainText('display');
   await page.getByRole('button',{name:'Back to learning',exact:true}).click();

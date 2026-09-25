@@ -76,3 +76,79 @@ main:has(.studio) { padding:14px 22px; }
  .studio .studio-project > div { flex:auto; }
  .studio-side-drawer, .lesson-lab-layout > .lesson-instruction-drawer { inset:132px 10px 10px; width:auto; }
 }
+/* Child-focused lesson bench: task, code and outcome stay in view. */
+.child-workbench { --bench-height:max(510px,calc(100dvh - 205px)); }
+.child-workbench .studio-grid { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:10px 14px; }
+.child-workbench.has-visual-mission .studio-grid { grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) 270px; }
+.child-workbench .studio-side-rail { grid-column:1/-1; grid-row:1; flex-direction:row; position:static; justify-content:flex-end; align-items:center; padding:0; gap:8px; }
+.child-workbench .studio-side-rail::before { content:'Write code. Run it. See what changes.'; margin-right:auto; font-size:14px; font-weight:800; color:var(--muted); }
+.child-workbench .studio-side-rail button { min-height:44px; flex:none; flex-direction:row; border-radius:12px; padding:8px 14px; font-size:13px; }
+.child-workbench .studio-editor-panel { height:var(--bench-height); display:flex; flex-direction:column; }
+.child-workbench .studio-destination { flex:none; padding:2px 10px 7px; }
+.child-workbench .studio-destination legend { font-size:12px; }
+.child-workbench .studio-destination-options { gap:6px; }
+.child-workbench .studio-destination-options label { min-height:44px; padding:5px 8px; border-radius:12px; }
+.child-workbench .studio-destination-options b { font-size:13px; }
+.child-workbench .studio-editor-bar { flex:none; min-height:58px; }
+.child-workbench .studio-editor-bar > span { font-size:12px; }
+.child-workbench .python-editor { flex:1; min-height:150px; overflow:hidden; }
+.child-workbench .cm-editor { height:100%; }
+.child-workbench .cm-scroller { min-height:0; max-height:none; height:100%; font-size:16px; }
+.child-workbench .editor-symbols { flex:none; flex-wrap:nowrap; overflow-x:auto; padding:5px 8px; }
+.child-workbench .editor-symbols button { flex:none; }
+.child-workbench .studio-console { flex:0 0 auto; max-height:150px; overflow:auto; }
+.child-workbench .studio-console pre { min-height:36px; max-height:70px; padding:8px; font-size:13px; }
+.child-workbench .console-heading { gap:6px; }
+.child-workbench .console-heading > span { font-size:12px; }
+.child-workbench .studio-lab { min-height:0; }
+.child-workbench .robot-playground { height:var(--bench-height); display:flex; flex-direction:column; padding:10px; }
+.child-workbench .playground-stage { flex:1; min-height:170px; }
+.child-workbench .playground-scene { height:100%; min-height:0; }
+.child-workbench .playground-toolbar, .child-workbench .playground-controls, .child-workbench .playground-timeline, .child-workbench .playground-bottom { flex-shrink:0; }
+.child-workbench .playground-views button { font-size:13px; }
+.child-workbench .playground-inspect[open] { position:absolute; z-index:18; inset:56px 12px 180px; overflow:auto; padding:14px; border:1px solid var(--line); border-radius:16px; background:var(--surface); box-shadow:0 8px 28px #15203c33; }
+.child-workbench .robot-playground { position:relative; }
+.child-workbench .playground-dialog .playground-stage { height:350px; }
+.child-workbench .playground-dialog .playground-inspect[open] { position:static; }
+.child-workbench .studio-mission-pane { min-width:0; height:var(--bench-height); overflow:auto; overscroll-behavior:contain; }
+.child-workbench .embedded-studio-heading { display:none; }
+.child-workbench .studio-side-drawer, .lesson-lab-layout > .lesson-instruction-drawer { right:20px; width:min(480px,calc(100vw - 40px)); top:128px; }
+.workbench-focus-tabs, .mobile-watch-result { display:none!important; }
+.lesson-lab-page .lesson-page-heading { margin-bottom:6px; }
+.lesson-lab-page .lesson-page-heading h1 { font-size:25px; }
+.lesson-lab-page .lesson-page-heading p { font-size:13px; }
+@media(min-width:701px) and (max-width:1100px) {
+ .child-workbench.has-visual-mission .studio-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+ .child-workbench .studio-mission-pane { grid-column:1/-1; height:auto; max-height:none; }
+ .child-workbench { --bench-height:560px; }
+}
+@media(max-width:700px) {
+ .child-workbench { --bench-height:max(450px,calc(100dvh - 320px)); }
+ .child-workbench .studio-grid, .child-workbench.has-visual-mission .studio-grid { grid-template-columns:minmax(0,1fr); gap:8px; }
+ .workbench-focus-tabs { display:flex!important; gap:6px; margin:8px 0; padding:4px; background:var(--panel-2); border-radius:15px; }
+ .workbench-focus-tabs button { flex:1; min-height:44px; border:0; color:var(--wine); background:transparent; }
+ .workbench-focus-tabs button[aria-pressed=true] { background:var(--action-bg); color:var(--action-text); }
+ .child-workbench .studio-side-rail { overflow:auto; justify-content:flex-start; gap:5px; }
+ .child-workbench .studio-side-rail::before { display:none; }
+ .child-workbench .studio-side-rail button { padding:7px 11px; font-size:12px; }
+ .child-workbench[data-focus-pane=code] .studio-lab, .child-workbench[data-focus-pane=code] .studio-mission-pane,
+ .child-workbench[data-focus-pane=robot] .studio-editor-panel, .child-workbench[data-focus-pane=robot] .studio-mission-pane,
+ .child-workbench[data-focus-pane=mission] .studio-editor-panel, .child-workbench[data-focus-pane=mission] .studio-lab { display:none; }
+ .child-workbench .studio-mission-pane { height:auto; overflow:visible; }
+ .child-workbench .mobile-watch-result { display:inline-flex!important; min-height:44px; margin-top:6px; }
+ .child-workbench .studio-console { max-height:160px; }
+ .child-workbench .studio-side-drawer, .lesson-lab-layout > .lesson-instruction-drawer { inset:116px 10px 10px; width:auto; }
+ .lesson-lab-page .lesson-page-heading h1 { font-size:21px; }
+}
+@media(prefers-reduced-motion:reduce) { .child-workbench * { scroll-behavior:auto; } }
+/* Details cover only the scene, never replay controls or status messages. */
+.playground-stage .playground-inspect[hidden] { display:none!important; }
+.child-workbench .playground-stage .playground-inspect[open], .playground-stage .playground-inspect[open] { position:absolute; inset:0; z-index:5; overflow:auto; padding:12px; margin:0; border:0; border-radius:12px; background:var(--surface); }
+.playground-inspect-trigger { border:0; background:transparent; color:var(--muted); padding:8px 2px; font-size:12px; }
+@media(max-width:1100px) {
+ .child-workbench .studio-side-rail { position:sticky; top:0; z-index:16; background:var(--paper); padding:4px 0; }
+}
+@media(max-width:700px) {
+ .workbench-focus-tabs { position:sticky; top:0; z-index:18; margin-top:8px; }
+ .child-workbench .studio-side-rail { top:60px; }
+}

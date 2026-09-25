@@ -35,7 +35,7 @@ test('embedded draft survives reload and full studio round trip without changing
   await expect(page.locator('.reading-panel h2')).toHaveText('Trace a worked example');
   await showCode(page);
   await expect(editor(page)).toContainText('shared draft');
-  await workspace(page).getByRole('button',{name:'Open full studio',exact:true}).click();
+  await openPanel(page,'Tools');await workspace(page).getByRole('button',{name:'Open full studio',exact:true}).click();
   await expect(page).toHaveURL(/\/studio\?id=hello-robot/);
   await expect(page.getByRole('textbox',{name:'Python code editor'})).toContainText('shared draft');
   await page.getByRole('button',{name:'Back to learning',exact:true}).click();

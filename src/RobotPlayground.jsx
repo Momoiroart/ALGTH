@@ -49,7 +49,8 @@ function PracticeMat({ frames, step, pose, rotation, state, inputs, wheels }) {
   </svg>;
 }
 
-function PlaygroundContent({simulation,frames,position,rotations,playing,speed,reduced,view,setView,seek,toggle,setSpeed,inputs,busy,onLoadDemo,wheels,soundEnabled,toggleSound,previewSound,soundChoice,setSoundChoice,volume,setVolume,audioError,enlarge}) {
+function PlaygroundContent({simulation,frames,position,rotations,playing,speed,reduced,view,setView,seek,toggle,setSpeed,inputs,busy,onLoadDemo,wheels,soundEnabled,toggleSound,previewSound,soundChoice,setSoundChoice,volume,setVolume,audioError,motorSource,enlarge}) {
+  const [inspectOpen,setInspectOpen]=useState(false);
   const id=useId(), count=frames.length-1, step=Math.min(count,Math.floor(position));
   const fraction=position-step, nextStep=Math.min(step+1,count), event=simulation?.events[Math.min(count-1,Math.ceil(position)-1)];
   const state=frames[step], next=frames[nextStep], nextEvent=simulation?.events[step];
@@ -64,6 +65,17 @@ function PlaygroundContent({simulation,frames,position,rotations,playing,speed,r
     <div className="playground-stage">
       {view==='mat' ? <PracticeMat {...{frames,step,pose,rotation,state,inputs,wheels}}/> : <RobotReplica {...{state,inputs,wheels}}/>}
       <div className="playground-position" aria-label="Current robot position">{number(pose.x)}, {number(pose.y)} cm <span>{number(modulo(rotation))}&deg;</span></div>
+      <details className="playground-inspect" open={inspectOpen} hidden={!inspectOpen}><summary onClick={event => { event.preventDefault(); setInspectOpen(false); }}>Close robot details</summary>
+        <section className="playground-state" aria-label="Replay state"><h3>Replay state</h3><dl>
+          <div><dt>Position</dt><dd>{number(pose.x)}, {number(pose.y)} cm</dd></div><div><dt>Heading</dt><dd>{number(modulo(rotation))}&deg;</dd></div>
+          <div><dt>Screen</dt><dd>{state.screen.text||state.screen.pattern||'Blank'}</dd></div><div><dt>Camera</dt><dd>{state.cameraOn?'On':'Off'}</dd></div>
+          <div><dt>Lights</dt><dd>{WHEELS.map(name=>`${name}: ${state.lights[name].on?'on':'off'}`).join(' · ')}</dd></div><div><dt>Motors</dt><dd>{state.motors.mode==='continuous'?`Request: ${state.motors.direction} at ${state.motors.speed}`:'Stopped'}</dd></div>
+        </dl></section>
+        <div className="playground-sound-picker"><label htmlFor={`${id}-sound`}>Try a sound</label><div><select id={`${id}-sound`} value={soundChoice} onChange={event=>setSoundChoice(event.target.value)}>{Object.keys(SOUND_PRESETS).map(name=><option key={name}>{name}</option>)}</select><button onClick={()=>previewSound(soundChoice)} disabled={busy} aria-label="Preview selected sound"><Volume2 size={17}/>Hear</button></div><label htmlFor={`${id}-volume`}>Volume</label><input id={`${id}-volume`} type="range" min="0" max="100" value={volume} onChange={event=>setVolume(Number(event.target.value))}/><small>Motor: a real electric-motor recording, not an AlphaPi recording. Named sound effects are synthesized.</small></div>
+        <details className="playground-sensors"><summary>Sensor settings for this run</summary><p>Distance: {inputs.distanceMm===3001?'out of range':`${inputs.distanceMm} mm`}. A: {inputs.buttonA?'pressed':'released'}. B: {inputs.buttonB?'pressed':'released'}.</p><p>Line sensors: {inputs.lineSensors.join(', ')}. Camera: {inputs.cameraColor||'none'}.</p></details>
+        <p className="playground-caption">Visual model of Buggy Ultra. Wheel rotation and motor hum illustrate commands, not measured hardware speed. Sensor readings stay fixed; no collisions are modeled. Continuous commands turn wheels without inventing a distance.{reduced?' Reduced motion: replay jumps between actions.':''}</p>
+        {simulation&&!count&&<p className="playground-caption">No robot actions in this run. Check the Python output.</p>}
+      </details>
     </div>
     <div className="playground-action"><span>{count ? `${Math.ceil(position)} / ${count}` : 'Ready'}</span><p title={action || ''}>{action || (busy ? 'Running your code...' : count ? 'Watch or step through your run.' : 'Run code, or try the moving demo.')}</p></div>
     <div className="playground-wheel-strip" role="group" aria-label="Wheel activity" data-moving={moving}>
@@ -81,25 +93,15 @@ function PlaygroundContent({simulation,frames,position,rotations,playing,speed,r
     <div className="playground-timeline"><input type="range" min="0" max={count} step="1" value={step} disabled={!count} aria-label="Replay action" aria-valuetext={`${step} of ${count} actions complete`} onChange={event=>seek(Number(event.target.value))}/><select aria-label="Playback speed" value={speed} onChange={event=>setSpeed(Number(event.target.value))}><option value="0.5">0.5x</option><option value="1">1x</option><option value="2">2x</option></select></div>
     {audioError && <p className="playground-notice" role="status">Sound unavailable. Try enabling it again.</p>}
     {!!simulation?.eventsDropped && <p className="playground-notice">First {count} actions shown; {simulation.eventsDropped} omitted. See Final result.</p>}
-    <p className="playground-audio-note">Synthesized sound previews</p>
+    <p className="playground-audio-note">{motorSource === 'recording' ? 'Recorded motor / preview sounds' : motorSource === 'synthetic' ? 'Motor recording unavailable / synthetic fallback' : 'Sound off / tap the speaker to listen'}</p>
     <div className="playground-bottom">
-      <details className="playground-inspect"><summary>Inspect robot</summary>
-        <section className="playground-state" aria-label="Replay state"><h3>Replay state</h3><dl>
-          <div><dt>Position</dt><dd>{number(pose.x)}, {number(pose.y)} cm</dd></div><div><dt>Heading</dt><dd>{number(modulo(rotation))}&deg;</dd></div>
-          <div><dt>Screen</dt><dd>{state.screen.text||state.screen.pattern||'Blank'}</dd></div><div><dt>Camera</dt><dd>{state.cameraOn?'On':'Off'}</dd></div>
-          <div><dt>Lights</dt><dd>{WHEELS.map(name=>`${name}: ${state.lights[name].on?'on':'off'}`).join(' · ')}</dd></div><div><dt>Motors</dt><dd>{state.motors.mode==='continuous'?`Request: ${state.motors.direction} at ${state.motors.speed}`:'Stopped'}</dd></div>
-        </dl></section>
-        <div className="playground-sound-picker"><label htmlFor={`${id}-sound`}>Try a sound</label><div><select id={`${id}-sound`} value={soundChoice} onChange={event=>setSoundChoice(event.target.value)}>{Object.keys(SOUND_PRESETS).map(name=><option key={name}>{name}</option>)}</select><button onClick={()=>previewSound(soundChoice)} disabled={busy} aria-label="Preview selected sound"><Volume2 size={17}/>Hear</button></div><label htmlFor={`${id}-volume`}>Volume</label><input id={`${id}-volume`} type="range" min="0" max="100" value={volume} onChange={event=>setVolume(Number(event.target.value))}/><small>Synthesized previews. The robot's built-in sounds may differ.</small></div>
-        <details className="playground-sensors"><summary>Sensor settings for this run</summary><p>Distance: {inputs.distanceMm===3001?'out of range':`${inputs.distanceMm} mm`}. A: {inputs.buttonA?'pressed':'released'}. B: {inputs.buttonB?'pressed':'released'}.</p><p>Line sensors: {inputs.lineSensors.join(', ')}. Camera: {inputs.cameraColor||'none'}.</p></details>
-        <p className="playground-caption">Visual model of Buggy Ultra. Wheel rotation and motor hum illustrate commands, not measured hardware speed. Sensor readings stay fixed; no collisions are modeled. Continuous commands turn wheels without inventing a distance.{reduced?' Reduced motion: replay jumps between actions.':''}</p>
-        {simulation&&!count&&<p className="playground-caption">No robot actions in this run. Check the Python output.</p>}
-      </details>
+      <button className="playground-inspect-trigger" aria-expanded={inspectOpen} onClick={() => setInspectOpen(value => !value)}>Inspect robot</button>
       <button className="playground-demo" onClick={onLoadDemo} disabled={busy}>Load moving demo</button>
     </div>
   </>;
 }
 
-export default function RobotPlayground({simulation,inputs,onLoadDemo,busy=false,runStatus,workspaceVisible=true,resetKey}) {
+export default function RobotPlayground({simulation,inputs,onLoadDemo,busy=false,runStatus,workspaceVisible=true,resetKey,defaultView='mat',autoPlay=false}) {
   const events=simulation?.events||[];
   const frames=useMemo(()=>[INITIAL,...(simulation?.events||[]).map(event=>event.state)],[simulation]);
   const rotations=useMemo(()=>{
@@ -114,9 +116,15 @@ export default function RobotPlayground({simulation,inputs,onLoadDemo,busy=false
   const wideLayout=useMediaQuery('(min-width: 1200px)'),active=workspaceVisible||wideLayout;
   const sameSource=playback.source===simulation,position=sameSource?Math.min(playback.position,frames.length-1):0;
   const playing=sameSource&&playback.playing&&active;
-  const [speed,setSpeed]=useState(1),[view,setView]=useState('mat'),[expanded,setExpanded]=useState(false);
+  useEffect(() => {
+    if (autoPlay && simulation?.events?.length && runStatus === 'success') {
+      setPlayback({ source: simulation, position: 0, playing: true });
+    }
+  }, [simulation, autoPlay, runStatus]);
+  const [speed,setSpeed]=useState(1),[view,setView]=useState(defaultView),[expanded,setExpanded]=useState(false);
   const [soundEnabled,setSoundEnabled]=useState(false),[soundChoice,setSoundChoice]=useState('happy'),[volume,setVolume]=useState(25),[audioError,setAudioError]=useState(false);
   const [manualSound,setManualSound]=useState(null);
+  const [motorSource,setMotorSource]=useState('pending');
   const volumeRef=useRef(volume);volumeRef.current=volume;
   const reduced=useMediaQuery('(prefers-reduced-motion: reduce)'),dialog=useRef(null),enlargeButton=useRef(null),audio=useRef(null),audioRequest=useRef(0);
   const wheels=wheelReplay(events,position,reduced);
@@ -124,7 +132,7 @@ export default function RobotPlayground({simulation,inputs,onLoadDemo,busy=false
   const unlockAudio=()=>{
     audio.current ||= createRobotAudio();
     const ticket=audioRequest.current;
-    return audio.current.unlock().then(()=>{if(ticket===audioRequest.current){audio.current?.volume(volumeRef.current/100);setAudioError(false);}}).catch(()=>{if(ticket===audioRequest.current)setAudioError(true);throw new Error('Audio unavailable');});
+    return audio.current.unlock().then(()=>{if(ticket===audioRequest.current){audio.current?.volume(volumeRef.current/100);setMotorSource(audio.current.motorSource());setAudioError(false);}}).catch(()=>{if(ticket===audioRequest.current)setAudioError(true);throw new Error('Audio unavailable');});
   };
   const seek=position=>{stopAudio();setPlayback({source:simulation,position,playing:false});};
   const toggle=()=>{
@@ -173,7 +181,7 @@ export default function RobotPlayground({simulation,inputs,onLoadDemo,busy=false
   useEffect(()=>{const hidden=()=>{if(document.hidden){stopAudio();setPlayback(old=>({...old,playing:false}));}};document.addEventListener('visibilitychange',hidden);return()=>document.removeEventListener('visibilitychange',hidden);},[]);
   useEffect(()=>{if(expanded)dialog.current?.showModal();else dialog.current?.close();},[expanded]);
   const close=()=>{stopAudio();setExpanded(false);setPlayback(old=>({...old,playing:false}));requestAnimationFrame(()=>enlargeButton.current?.focus());};
-  const content=enlarge=><PlaygroundContent {...{simulation,frames,position,rotations,playing,speed,reduced,view,setView,seek,toggle,setSpeed,inputs,busy,wheels,soundEnabled,toggleSound,previewSound,soundChoice,setSoundChoice,volume,setVolume,audioError,enlarge}} onLoadDemo={()=>{stopAudio();if(expanded)close();onLoadDemo();}}/>;
+  const content=enlarge=><PlaygroundContent {...{simulation,frames,position,rotations,playing,speed,reduced,view,setView,seek,toggle,setSpeed,inputs,busy,wheels,soundEnabled,toggleSound,previewSound,soundChoice,setSoundChoice,volume,setVolume,audioError,motorSource,enlarge}} onLoadDemo={()=>{stopAudio();if(expanded)close();onLoadDemo();}}/>;
   return <section className="robot-playground" aria-label="Robot playground">
     <h2 className="visually-hidden">Robot playground</h2>
     {runStatus==='error'&&simulation&&<p className="playground-notice">Program stopped. Replay shows actions before the error.</p>}

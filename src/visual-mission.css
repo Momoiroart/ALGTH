@@ -1,0 +1,69 @@
+.visual-mission{min-width:0;background:var(--surface);color:var(--ink);padding:18px;border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;gap:14px}
+.visual-mission-heading{display:flex;align-items:center;gap:8px;color:var(--wine);font-size:13px;font-weight:900}
+.visual-mission-heading small{margin-left:auto;font-size:11px;background:var(--blush);border-radius:20px;padding:4px 8px}
+.visual-mission>h2{font-size:20px;line-height:1.3;margin:0;letter-spacing:-.35px}
+.visual-mission-map-label{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--muted)}
+.visual-mission-map-label small{font-size:11px;font-weight:600}
+.visual-command-map{list-style:none!important;margin:0!important;padding:0!important;display:grid;gap:9px}
+.visual-command-map>li{position:relative;display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0}
+.visual-command-icon{width:36px;height:36px;display:grid;place-items:center;flex-shrink:0;background:var(--blush);color:var(--wine);border-radius:10px}
+.visual-command-map>li>div{min-width:0;display:grid;gap:3px}
+.visual-command-map b{font-size:13px;line-height:1.3}
+.visual-command-map code{font-size:10px;line-height:1.5;overflow-wrap:anywhere;color:var(--muted);white-space:normal}
+.visual-command-arrow{position:absolute;bottom:-12px;left:26px;z-index:1;background:var(--surface);color:var(--accent)}
+.visual-command-map.has-branches>li:nth-last-child(-n+2){margin-left:14px;border-left:3px solid var(--accent)}
+.visual-prediction{border:0;padding:0;margin:0;min-width:0}
+.visual-prediction legend{font-size:14px;font-weight:900;line-height:1.45;margin-bottom:8px;padding:0}
+.visual-prediction>div{display:grid;gap:7px}
+.visual-prediction button{display:flex;align-items:center;gap:8px;text-align:left;min-height:44px;padding:9px 10px;font-size:12px;line-height:1.4;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.visual-prediction button svg{flex-shrink:0}
+.visual-prediction button[aria-pressed=true]{background:var(--blush);border-color:var(--accent);color:var(--wine)}
+.visual-prediction>p{font-size:12px;line-height:1.6;padding:10px;background:var(--goal-bg);color:var(--goal-ink);border-radius:10px;margin:8px 0 0}
+.visual-hint-toggle{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 12px;background:var(--blush);color:var(--wine);border:1px solid var(--line);border-radius:12px;font-size:13px;font-weight:900}
+.visual-hint-toggle>span{margin-left:auto;display:flex}
+.visual-hint-panel{display:grid;gap:12px}.visual-hint-panel[hidden]{display:none!important}
+.visual-hint-panel>section{display:flex;align-items:flex-start;gap:10px}.visual-hint-panel>section>svg{flex-shrink:0;color:var(--accent);margin-top:2px}
+.visual-hint-panel h3{font-size:13px;margin:0 0 3px}.visual-hint-panel p,.visual-current-hints li{font-size:12px;line-height:1.6;color:var(--muted);margin:0}
+.visual-current-hints{padding-top:12px;border-top:1px solid var(--line)}.visual-current-hints ul{padding-left:18px;margin:5px 0;display:grid;gap:8px}
+.visual-mission-actions{display:flex;flex-wrap:wrap;gap:8px}.visual-mission-actions button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1 1 130px;min-height:44px;font-size:12px}
+.visual-mission-note{font-size:10px!important;line-height:1.5!important;color:var(--muted);margin:0!important}
+.visual-mission-fallback{padding-left:20px;font-size:14px;line-height:1.8}
+@media(max-width:760px){.visual-mission{padding:16px}.visual-command-map code{font-size:11px}}
+
+.visual-command-map{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.visual-command-map>li{flex-direction:column;align-items:flex-start;padding:9px;gap:6px}
+.visual-command-map>li>div{width:100%}
+.visual-command-map code[hidden]{display:none!important}
+.visual-command-map.has-branches>li:nth-last-child(-n+2){margin-left:0}
+.visual-command-number{position:absolute;right:8px;top:8px;color:var(--muted);font-size:10px;font-weight:800}
+.visual-mission-next{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:13px}
+
+/* Keep the primary mission controls in view beside the editor. */
+.visual-mission{padding:12px;gap:8px}
+.visual-mission>h2{font-size:18px;line-height:1.3}
+.visual-mission-heading{font-size:12px;gap:6px}
+.visual-mission-heading small{font-size:12px;padding:3px 5px;white-space:nowrap}
+.visual-command-map>li{min-height:60px;flex-direction:row;align-items:center;gap:6px;padding:7px}
+.visual-command-icon{width:26px;height:30px;background:transparent;border-radius:0}
+.visual-command-icon svg{width:21px;height:21px}
+.visual-command-map b{font-size:12px;line-height:1.35}
+.visual-command-map code{font-size:12px;line-height:1.5}
+.visual-command-number{display:none}
+.visual-prediction legend{font-size:13px;margin-bottom:6px}
+.visual-prediction>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.visual-prediction button{font-size:12px;padding:7px;gap:5px}
+.visual-prediction button svg{width:14px;height:14px}
+.visual-hint-toggle{font-size:12px;padding:8px 10px}
+.visual-hint-panel:not([hidden])~.visual-mission-next{margin-top:2px}
+@media(max-width:760px){.visual-mission{padding:12px}.visual-command-map code{font-size:12px}}
+
+.visual-command-number{display:block;font-size:12px;right:5px;top:3px;line-height:1}
+.visual-command-map>li{padding-right:15px}
+.visual-phase-task{padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;display:grid;gap:8px}
+.visual-phase-task>svg{color:var(--accent)}
+.visual-phase-task p{font-size:14px;line-height:1.5;margin:0;font-weight:800}
+.visual-phase-task small{font-size:12px;line-height:1.5;color:var(--muted)}
+.visual-create-goals{list-style:none;padding:0!important;margin:0!important;display:grid;gap:8px}
+.visual-create-goals li{display:flex;align-items:flex-start;gap:8px;padding:9px;background:var(--paper);border:1px solid var(--line);border-radius:10px;font-size:12px;line-height:1.5}
+.visual-create-goals svg{flex-shrink:0;color:var(--accent)}
+.visual-phase-open{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:12px}

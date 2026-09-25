@@ -1,4 +1,4 @@
-import {openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
+import {openLesson,closePanels,showCode,resetReplay,openPanel} from './workbench-helpers.js';
 import { test, expect } from '@playwright/test';
 
 test('production build serves local Python assets and executes inside the lesson without a CDN', async ({ page, request, baseURL }) => {
@@ -21,7 +21,7 @@ test('production build serves local Python assets and executes inside the lesson
   await expect(page.getByRole('img', { name: 'Simulated screen: Production ready', exact: true })).toBeVisible();
   await closePanels(page);
   const playground = page.getByRole('region', { name: 'Robot playground', exact: true });
-  await playground.getByRole('button', { name: 'Next action', exact: true }).click();
+  await resetReplay(page);await playground.getByRole('button', { name: 'Next action', exact: true }).click();
   await playground.getByText('Inspect robot',{exact:true}).click();
   await expect(playground.getByRole('region', { name: 'Replay state' })).toContainText('Production ready');
   await expect(page).toHaveURL(/\/lesson\?id=hello-robot$/);

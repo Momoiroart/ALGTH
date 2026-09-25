@@ -7,8 +7,19 @@ export const SOUND_PRESETS = {
   startup: [262,392,523,784], shutdown: [784,523,392,262],
 };
 
-export function createRobotAudio(getContext = () => new (window.AudioContext || window.webkitAudioContext)()) {
-  let context, master, generation=0, disposed=false, nodes=[], motor=null;
+const MOTOR_URL = new URL('../assets/motor-recording.wav', import.meta.url).href;
+async function loadMotorRecording(ctx) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch(MOTOR_URL, { signal: controller.signal });
+    if (!response.ok) throw new Error('Motor recording unavailable');
+    return await ctx.decodeAudioData(await response.arrayBuffer());
+  } finally { clearTimeout(timeout); }
+}
+
+export function createRobotAudio(getContext = () => new (window.AudioContext || window.webkitAudioContext)(), loadRecording = loadMotorRecording) {
+  let context, master, generation=0, disposed=false, nodes=[], motor=null, recording=null, recordingLoad=null;
   const ensure = () => {
     if (disposed) throw new Error('Audio preview closed');
     if (!context) {
@@ -24,14 +35,20 @@ export function createRobotAudio(getContext = () => new (window.AudioContext || 
   };
   const stopMotor = () => {
     if (!motor) return;
-    try { motor.oscillator.stop(); } catch { /* already stopped */ }
-    motor.oscillator.disconnect(); motor.gain.disconnect(); motor=null;
+    try { motor.source.stop(); } catch { /* already stopped */ }
+    motor.source.disconnect(); motor.gain.disconnect(); motor=null;
   };
   return {
     unlock() {
-      try { const ctx=ensure(); return ctx.state==='running' ? Promise.resolve() : ctx.resume(); }
+      try {
+        const ctx=ensure();
+        const resumed=ctx.state==='running' ? Promise.resolve() : ctx.resume();
+        if (!recordingLoad) recordingLoad=Promise.resolve().then(()=>loadRecording(ctx)).then(buffer=>{if(!disposed)recording=buffer;}).catch(()=>{ /* A missing recording uses the labeled synthetic fallback. */ });
+        return Promise.all([resumed,recordingLoad]).then(()=>{});
+      }
       catch(error) { return Promise.reject(error); }
     },
+    motorSource() { return recording ? 'recording' : 'synthetic'; },
     volume(value) { if(master) master.gain.setValueAtTime(Math.max(0,Math.min(1,value)),context.currentTime); },
     async play(name) {
       stopTone(); const ticket=generation;
@@ -54,13 +71,18 @@ export function createRobotAudio(getContext = () => new (window.AudioContext || 
     },
     motor(speed) {
       if (disposed || !speed || !context || context.state!=='running') { stopMotor(); return; }
+      const bounded=Math.max(0,Math.min(Number(speed)||0,100));
+      if (!bounded) { stopMotor(); return; }
       if (!motor) {
-        const oscillator=context.createOscillator(), gain=context.createGain();
-        oscillator.type='triangle'; oscillator.connect(gain); gain.connect(master);
-        motor={oscillator,gain}; oscillator.start();
+        const source=recording ? context.createBufferSource() : context.createOscillator(), gain=context.createGain();
+        if (recording) { source.buffer=recording; source.loop=true; }
+        else source.type='triangle';
+        source.connect(gain); gain.connect(master);
+        motor={source,gain,recorded:!!recording}; source.start();
       }
-      motor.oscillator.frequency.setTargetAtTime(65+Math.min(speed,100)*1.3,context.currentTime,.03);
-      motor.gain.gain.setTargetAtTime(.025,context.currentTime,.02);
+      if (motor.recorded) motor.source.playbackRate.setTargetAtTime(.65+bounded*.012,context.currentTime,.06);
+      else motor.source.frequency.setTargetAtTime(65+bounded*1.3,context.currentTime,.03);
+      motor.gain.gain.setTargetAtTime(motor.recorded ? .4 : .025,context.currentTime,.02);
     },
     stop() { stopTone(); stopMotor(); },
     dispose() {

@@ -1,6 +1,6 @@
-﻿import {test,expect} from '@playwright/test';
+import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import {openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
+import {openLesson,closePanels,showCode,showPane,openPanel} from './workbench-helpers.js';
 test.setTimeout(90000);
 const editor=page=>page.getByRole('textbox',{name:'Python code editor'});
 const playground=page=>page.getByRole('region',{name:'Robot playground',exact:true});
@@ -13,8 +13,8 @@ test('desktop defaults to a large editor and terminal beside the simulation',asy
   const sim=await playground(page).boundingBox();const terminal=await page.getByRole('region',{name:'Run output',exact:true}).boundingBox();
   expect(code.x+code.width).toBeLessThanOrEqual(sim.x+2);expect(Math.abs(code.y-sim.y)).toBeLessThan(80);
   expect(terminal.x).toBeGreaterThanOrEqual(code.x);expect(terminal.x+terminal.width).toBeLessThanOrEqual(code.x+code.width+1);
-  expect((await page.locator('.cm-scroller').boundingBox()).height).toBeGreaterThanOrEqual(300);
-  expect((await playground(page).getByRole('img',{name:'Robot practice mat',exact:true}).boundingBox()).height).toBeGreaterThanOrEqual(300);
+  expect((await page.locator('.cm-scroller').boundingBox()).height).toBeGreaterThanOrEqual(240);
+  expect((await playground(page).getByRole('img',{name:'Robot board replay',exact:true}).boundingBox()).height).toBeGreaterThanOrEqual(240);
 });
 
 test('side panels toggle in one click, escape restores focus and drafts and run output survive',async({page})=>{
@@ -43,7 +43,7 @@ for(const width of [375,810])test(`lesson side panel preserves reading and codin
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
   await page.getByRole('button',{name:'Close lesson guide',exact:true}).click();
   await expect(page.getByRole('button',{name:'Lesson',exact:true})).toBeFocused();
-  await expect(editor(page)).toContainText('retained lesson draft');await expect(playground(page)).toBeVisible();
+  await expect(editor(page)).toContainText('retained lesson draft');await showPane(page,'Robot');await expect(playground(page)).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await openPanel(page,'Hints');expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
 });

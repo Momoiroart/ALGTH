@@ -1,4 +1,4 @@
-import {openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
+import {openLesson,closePanels,showCode,showPane,resetReplay,openPanel} from './workbench-helpers.js';
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 const editor=page=>page.getByRole('textbox',{name:'Python code editor'});
@@ -14,13 +14,14 @@ test('touch lesson runs real Python and retains its draft after reload',async({p
   await expect.poll(()=>editor(page).innerText()).toBe(code);
   await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Run code',exact:true}).tap();
-  await expect(page.getByText('Run finished',{exact:true})).toBeVisible({timeout:90000});
+  await expect(page.getByText('Run finished',{exact:true})).toHaveCount(1,{timeout:90000});await showCode(page);
   await expect(page.getByRole('region',{name:'Python output',exact:true})).toHaveText('120');
   await openPanel(page,'Results');
   await expect(page.getByRole('img',{name:'Simulated screen: Mobile ready',exact:true})).toBeVisible();
   await closePanels(page);
+  await showPane(page,'Robot');
   const playground=page.getByRole('region',{name:'Robot playground',exact:true});
-  await playground.getByRole('button',{name:'Next action',exact:true}).tap();
+  await resetReplay(page);await playground.getByRole('button',{name:'Next action',exact:true}).tap();
   await playground.getByText('Inspect robot',{exact:true}).click();
   await expect(playground.getByRole('region',{name:'Replay state'})).toContainText('Mobile ready');
   await playground.getByRole('button',{name:'Robot board',exact:true}).tap();
@@ -31,12 +32,12 @@ test('touch lesson runs real Python and retains its draft after reload',async({p
   await expanded.getByRole('button',{name:'Close playground',exact:true}).tap();
   await expect(expanded).not.toBeVisible();
   await expect(page).toHaveURL(/\/lesson\?id=hello-robot$/);
-  await page.getByRole('radio',{name:'Real robot',exact:true}).tap();
+  await showCode(page);await page.getByRole('radio',{name:'Real robot',exact:true}).tap();await showPane(page,'Robot');
   await expect(page.getByRole('region',{name:'Robot upload guide',exact:true})).toContainText('Not uploaded');
   await expect(page.getByRole('region',{name:'Robot playground',exact:true})).toHaveCount(0);
-  await page.getByRole('button',{name:'Prepare for robot',exact:true}).tap();
+  await showCode(page);await page.getByRole('button',{name:'Prepare for robot',exact:true}).tap();
   await expect(page.getByRole('region',{name:'Robot upload guide',exact:true})).toBeFocused();
-  await page.getByRole('radio',{name:'Web simulator',exact:true}).tap();
+  await showCode(page);await page.getByRole('radio',{name:'Web simulator',exact:true}).tap();
   await expect(page.getByRole('region',{name:'Python output',exact:true})).toHaveText('120');
   await page.reload();await codeMode(page);await expect(editor(page)).toContainText('math.factorial(5)');
   expect(errors).toEqual([]);

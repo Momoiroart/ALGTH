@@ -93,3 +93,15 @@ The Theme chooser retains Space, Ocean, Sunshine and Berry. My colors adds a pre
 Rollback: `backups/20260925-before-split-workbench/RESTORE.md` describes the verified Git bundle, source archive and production archive of commit `0d22b2b`. Browser-local drafts and progress are separate from this backup. Hardware behavior still requires a real robot; this revision changes the workspace and colors, not the upload protocol or simulation physics.
 
 Validation for this revision: 136 unique browser checks passed across the final runs: 104 development checks, 4 custom-theme checks, 15 production mobile checks (five device profiles), 1 production Python check, and 12 robot checks across Chromium/WebKit. Outdated drawer-navigation and phone compact-layout expectations were updated; three unchanged development cases passed on isolated rerun after initial failures (including ERR_NO_BUFFER_SPACE), with no reproducible app fault established. Screenshots inspected at 1440x900 and 390x844; theme controls inspected at 360x740. Production build and patch whitespace checks passed. These are browser emulations, not physical-device keyboard/audio or robot-upload certification.
+
+## Visual lessons and recorded motor audio (25 September 2026)
+
+The lesson bench now follows the supplied three-pane reference: code and output, robot, and a visible mission. Desktop panes use the available viewport height; the main run/replay/hint/next actions stay visible at 1366x768. Phone Code / Robot / Mission buttons switch mounted views without replacing drafts. Successful runs animate automatically; phones show the robot automatically when a run has robot actions. Screen/light lessons initially show the robot board; movement lessons show the route mat. Prepare for robot reveals its guide on phones.
+
+The mission changes with Predict, Explore, Build, Create and Quiz. Icon maps describe the worked example; the build summary and creation criteria come from the current task. One click reveals visual hints, with no nested hint disclosures. The original full guide, block puzzles, walkthroughs, notes, quizzes and saved progress remain available. The visual prediction checks understanding of the example, not the learner's edited program.
+
+Motor playback now uses a local CC0 recording excerpt, with speed-dependent playback rate and existing mute/pause/reset cleanup. It is a generic electric motor, not a verified AlphaPi recording or calibrated RPM model. Named sound effects remain synthesized. The inspector explains this distinction; a failed recording load is labeled as a synthetic fallback. See motor-audio-source.md for source, license, transformations and hash.
+
+Rollback sources and a verified full-history Git bundle of e38c1ae are in backups/20260925-before-visual-missions. Browser-local progress is separate.
+
+Final validation: 77 unique browser checks green across final runs (49 development, 15 mobile, 1 production Python/assets, 12 cross-engine robot), plus 12 audio unit tests. See visual-lesson-qa.md for findings, fixes and scope.
