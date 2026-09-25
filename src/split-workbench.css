@@ -268,3 +268,154 @@ main:has(.minimal-workbench) { padding:8px; max-width:none; width:100%; }
  .minimal-workbench .editor-run-action button { padding:10px; }
 }
 .minimal-workbench .editor-symbols button { width:44px; min-width:44px; padding:6px; font:18px/1.2 Consolas,monospace; }
+/* Persistent lesson guide and controls placed beside their working surfaces. */
+.lesson-lab-page:has(.minimal-workbench) { position:relative; }
+.lesson-lab-page:has(.minimal-workbench) .lesson-page-heading { padding-right:172px; }
+.minimal-workbench .embedded-studio-heading { display:flex; position:absolute; top:-50px; right:0; height:44px; margin:0; }
+.minimal-workbench .embedded-studio-heading > div { display:none; }
+.minimal-workbench .embedded-studio-heading button { min-height:44px; padding:8px 12px; font-size:13px; background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+.minimal-workbench .studio-editor-bar { min-height:44px; }
+.studio-inline-tools { flex:none; padding:4px 8px; background:var(--surface); border-top:1px solid var(--line); }
+.studio-inline-tools .studio-tools { display:flex; align-items:center; gap:8px; }
+.studio-inline-tools h3 { font-size:12px; margin:0; flex-shrink:0; }
+.studio-inline-tools .studio-file-actions { display:flex; flex:1; flex-wrap:nowrap; gap:4px; padding:0; overflow-x:auto; }
+.studio-inline-tools .studio-file-actions button { flex:1; min-height:44px; padding:6px; gap:5px; font-size:12px; white-space:nowrap; }
+.studio-inline-tools .studio-file-actions button svg { width:14px; flex-shrink:0; }
+.minimal-workbench .studio-lab > .studio-destination { border:1px solid var(--line); background:var(--surface); border-radius:14px; padding:5px 10px 8px; }
+.minimal-workbench .studio-lab > .studio-destination legend { margin:0; padding:0 4px; font-weight:900; }
+.minimal-workbench .studio-playground-bottom { flex:0 0 240px; display:flex; flex-direction:column; min-height:0; border:1px solid var(--line); border-radius:14px; background:var(--surface); overflow:hidden; }
+.minimal-workbench .studio-playground-bottom .studio-live-result { flex:none; min-height:0; padding:8px 10px; border:0; border-radius:0; overflow:visible; }
+.studio-playground-bottom .studio-live-result dl { margin-top:6px; gap:4px 16px; }
+.studio-playground-bottom .studio-inputs { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; border:0; border-top:1px solid var(--line); border-radius:0; padding:8px 10px; display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; }
+.studio-playground-bottom .studio-inputs h3 { grid-column:1/-1; font-size:13px; margin:0; }
+.studio-playground-bottom .studio-inputs p { grid-column:1/-1; margin:0; font-size:12px; }
+.studio-playground-bottom .studio-inputs fieldset { margin:0; min-width:0; align-self:start; gap:0; }
+.studio-playground-bottom .studio-inputs legend { margin:0; font-size:12px; }
+.studio-playground-bottom .studio-inputs label { font-size:12px; font-weight:700; }
+.studio-playground-bottom .studio-inputs select { min-height:44px; padding:6px 8px; font-size:13px; width:100%; }
+.studio-playground-bottom .studio-inputs fieldset label { padding:4px; }
+.studio-playground-bottom .studio-inputs .sim-line-sensors { grid-column:1/-1; }
+.studio-playground-bottom .studio-inputs > small { grid-column:1/-1; margin:0; }
+.minimal-workbench .studio-mission-pane:has(.lesson-guide-scroll) { display:flex; flex-direction:column; height:var(--bench-height); overflow:hidden; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+.lesson-guide-scroll { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:12px; scrollbar-gutter:stable; }
+.lesson-guide-content, .lesson-guide-content .lesson-content { display:block; min-width:0; }
+.lesson-guide-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; align-items:center; margin-bottom:14px; }
+.lesson-guide-heading h2 { grid-column:1/-1; font-size:17px; margin:0; }
+.lesson-guide-heading label { grid-column:1/-1; font-size:12px; font-weight:800; }
+.lesson-guide-heading select { min-height:44px; width:100%; min-width:0; font-size:13px; padding:6px; }
+.lesson-guide-heading .lesson-code-return { min-height:44px; width:auto; padding:6px 8px; font-size:12px; }
+.lesson-guide-content .reading-panel { padding:0; margin:0; border:0; border-radius:0; box-shadow:none; background:transparent; }
+.lesson-guide-content .reading-panel > h2 { font-size:19px; line-height:1.3; margin:8px 0 12px; overflow-wrap:anywhere; }
+.lesson-guide-content .step-dots, .lesson-guide-content .reading-panel > .eyebrow { display:none; }
+.lesson-guide-content p, .lesson-guide-content li { font-size:14px; line-height:1.55; overflow-wrap:anywhere; }
+.lesson-guide-content .mission-brief, .lesson-guide-content .learning-activity, .lesson-guide-content .creation-challenge, .lesson-guide-content .worked-example, .lesson-guide-content .guided-practice { padding:12px; margin:12px 0; border-radius:12px; }
+.lesson-guide-content h3 { font-size:16px; line-height:1.4; }
+.lesson-guide-content h4 { font-size:14px; }
+.lesson-guide-content textarea { min-height:80px; font-size:16px; }
+.lesson-guide-content pre { max-width:100%; overflow:auto; font-size:13px; }
+.lesson-guide-content .step-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.lesson-guide-content .step-actions button { flex:1; min-height:44px; padding:8px; font-size:13px; }
+.lesson-guide-content .quiz-options label { padding:10px; }
+.lesson-guide-content .word-helper, .lesson-guide-content .lesson-inline-source { margin-top:12px; font-size:13px; }
+.lesson-note-footer { flex:none; border-top:1px solid var(--line); background:var(--panel-2); padding:10px 12px; }
+.lesson-note-footer .lesson-notes { padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; margin:0; }
+.lesson-note-footer .lesson-notes label { display:flex; align-items:center; gap:5px; font-size:13px; font-weight:800; }
+.lesson-note-footer .lesson-notes label svg { width:16px; }
+.lesson-note-footer .lesson-notes textarea { display:block; min-height:54px; height:54px; max-height:120px; padding:8px; margin:6px 0 4px; font-size:16px; resize:vertical; }
+.lesson-note-footer .lesson-notes small { display:block; font-size:11px; line-height:1.4; }
+.minimal-workbench .robot-upload-guide { flex:1; min-height:0; overflow:auto; border-radius:14px; }
+@media(min-width:1101px) and (max-width:1400px) {
+ .studio-inline-tools h3 { display:none; }
+ .studio-inline-tools .studio-file-actions button { font-size:12px; }
+}
+@media(min-width:701px) and (max-width:1100px) {
+ .minimal-workbench .studio-mission-pane:has(.lesson-guide-scroll) { height:560px; }
+ .minimal-workbench .studio-lab { height:640px; }
+ .minimal-workbench .studio-editor-panel { height:640px; }
+}
+@media(max-width:700px) {
+ .lesson-lab-page:has(.minimal-workbench) .lesson-page-heading { padding-right:0; }
+ .minimal-workbench .embedded-studio-heading { top:-98px; }
+ .minimal-workbench .studio-lab { height:max(690px,calc(100dvh - 220px)); }
+ .minimal-workbench .studio-mission-pane:has(.lesson-guide-scroll) { height:max(460px,calc(100dvh - 220px)); }
+ .minimal-workbench[data-focus-pane=code] .studio-mission-pane:has(.lesson-guide-scroll),
+ .minimal-workbench[data-focus-pane=robot] .studio-mission-pane:has(.lesson-guide-scroll) { display:none; }
+ .studio-inline-tools h3 { display:none; }
+ .studio-inline-tools .studio-file-actions button { font-size:12px; }
+ .studio-inline-tools .studio-file-actions button svg { display:none; }
+}
+/* Guide components follow the column width, not the overall monitor width. */
+.lesson-guide-content .practice-columns, .lesson-guide-content .practice-bank ul { grid-template-columns:minmax(0,1fr); }
+.lesson-guide-content .practice-columns { gap:12px; margin-top:12px; }
+.lesson-guide-content .trace-controls { flex-wrap:wrap; gap:6px; }
+.lesson-guide-content .trace-controls button { flex:1; min-height:44px; padding:8px; font-size:12px; }
+.lesson-guide-content .trace-code { padding:4px; margin-top:12px; }
+.lesson-guide-content .trace-code button { padding:8px 4px; gap:6px; }
+.lesson-guide-content .trace-code code, .lesson-guide-content .practice-columns code { font-size:13px; }
+.lesson-guide-content .trace-explanation, .lesson-guide-content .practice-sequence, .lesson-guide-content .practice-feedback { padding:12px; }
+.lesson-guide-content .practice-bank button { padding:8px; }
+.lesson-guide-content .practice-actions, .lesson-guide-content .practice-help-actions { gap:6px; }
+.lesson-guide-content .practice-actions button, .lesson-guide-content .practice-help-actions button { width:100%; min-width:0; min-height:44px; padding:8px; font-size:13px; }
+@media(max-width:700px) {
+ .minimal-workbench { --bench-height:max(400px,calc(100dvh - 254px)); }
+ .minimal-workbench .embedded-studio-heading { top:0; }
+ .minimal-workbench .mission-strip { min-height:50px; padding:4px 160px 6px 4px; display:flex; align-items:center; }
+}
+@media(max-width:700px) {
+ .minimal-workbench .studio-mission-pane:has(.lesson-guide-scroll) { height:max(460px,calc(100dvh - 254px)); }
+}
+/* Full Code studio uses the same workbench contract as a lesson. */
+.studio-full { --bench-height:max(450px,calc(100dvh - 132px)); }
+.studio-full-heading { display:flex; align-items:center; gap:18px; min-height:48px; margin-bottom:8px; }
+.studio-full-heading > .back-link { margin:0; min-height:44px; font-size:13px; }
+.studio-full-heading h1 { margin:0 auto 0 0; font-size:22px; }
+.studio-project-choice { display:flex; align-items:center; gap:10px; }
+.studio-project-choice label { font-size:12px; font-weight:800; }
+.studio-project-choice select { width:260px; min-height:44px; padding:6px 10px; font-size:14px; }
+.studio-full .lesson-guide-content ol { padding:0; list-style:none; display:grid; gap:10px; }
+.studio-full .lesson-guide-content li { background:var(--panel-2); border-radius:12px; padding:10px; }
+.studio-full .lesson-guide-content li svg { vertical-align:middle; color:var(--wine); }
+.studio-full .lesson-guide-content section { margin:18px 0; }
+.studio-full .lesson-guide-content dt { font-size:13px; font-weight:800; overflow-wrap:anywhere; }
+.studio-full .lesson-guide-content dd { margin:4px 0 12px; font-size:14px; }
+.studio-full .lesson-guide-content button { font-size:13px; min-height:44px; padding:8px; }
+.studio-playground-bottom .studio-inputs .studio-events { grid-column:1/-1; }
+.studio-inputs .studio-events summary { min-height:44px; align-content:center; cursor:pointer; font-size:13px; font-weight:800; }
+.minimal-workbench .playground-inspect .playground-timeline { display:flex; gap:8px; }
+.playground-step-controls { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+.playground-step-controls button { min-width:44px; min-height:44px; padding:8px; font-size:12px; }
+.playground-advanced-tools { padding-bottom:8px; border-bottom:1px solid var(--line); }
+.studio > #studio-editor-help.sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(min-width:701px) and (max-width:1100px) {
+ .studio-full { --bench-height:640px; }
+ .studio-full-heading { gap:10px; }
+ .studio-project-choice { display:block; }
+ .studio-project-choice label { display:block; }
+ .studio-project-choice select { width:220px; }
+}
+@media(max-width:700px) {
+ .studio-full { --bench-height:max(400px,calc(100dvh - 270px)); }
+ .studio-full-heading { display:grid; grid-template-columns:1fr auto; gap:6px 12px; }
+ .studio-full-heading h1 { font-size:20px; }
+ .studio-full-heading > .back-link { justify-self:start; font-size:12px; }
+ .studio-project-choice { grid-column:1/-1; display:flex; }
+ .studio-project-choice label { flex:0 0 100px; }
+ .studio-project-choice select { width:100%; min-width:0; }
+ .studio-full .studio-mission-pane:has(.lesson-guide-scroll) { height:max(460px,calc(100dvh - 270px)); }
+}
+/* Keep the experiment picker grouped with the title instead of spread across the header. */
+.studio-full-heading h1 { margin:0; }
+.studio-full-heading .studio-project-choice { margin-left:12px; }
+.studio-full-heading .studio-project-choice select { width:230px; max-width:100%; }
+@media(max-width:700px) {
+ .studio-full-heading .studio-project-choice { margin-left:0; }
+ .studio-full-heading .studio-project-choice select { flex:1; width:auto; max-width:230px; }
+}
+.minimal-workbench .playground-dialog .playground-toolbar > button { display:inline-flex; min-width:44px; min-height:44px; flex-shrink:0; }
+/* Keep the studio title and compact experiment selector together at the top right. */
+.studio-full-heading h1 { margin-left:auto; }
+.studio-full-heading .studio-project-choice { margin-left:0; }
+.studio-full-heading .studio-project-choice label { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(max-width:700px) {
+ .studio-full-heading .studio-project-choice { justify-content:flex-end; }
+}

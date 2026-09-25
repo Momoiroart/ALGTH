@@ -115,3 +115,15 @@ Code tools stay in the editor header. Compact keyboard helpers and Run share the
 This supersedes the earlier toolbar placement and fixed-width hint column. The two-pane-only experiment was superseded by the user's clarified reference before release.
 
 Validation: 102 targeted browser checks green across final runs (20 cross-engine placement, 66 legacy lessons/workspace, 15 mobile, 1 local-Python production). Build and patch checks passed. See visual-lesson-qa.md for scope.
+
+## Persistent full guide placement (26 September 2026)
+
+This revision supersedes the placement above. Coding lessons retain the 40/40/20 desktop columns. The right column now contains the actual full current-step guide by default, with its own scroll area and gated step selector. Walkthroughs, hints, practice, creation tasks and quizzes use their original interactive components. The note field is anchored below the guide scroll area. Hints precede practice.
+
+Keyboard helpers and Run remain below the code editor, followed by visible Reset, Import, Copy and Download tools, then Output. Reset restores the worked example through the existing confirmation dialog; Create adds its challenge starter action. The playground has the Web simulator / Real robot choice above it. Final result and editable practice-world readings sit below it; longer sensor controls scroll independently. Open full studio is visible at the top right and carries the saved lesson draft into the full studio.
+
+Phones retain Code / Robot / Hints views without unmounting the editor; Hints directly shows the full guide. Tablet layouts use two working columns with the full guide below. A source archive of the preceding commit 96d786d is in backups/20260926-before-persistent-guide. Browser-local notes and progress are stored separately.
+
+The standalone Code studio now uses this same workspace placement for both lesson projects and My own experiment. Its compact project selector sits beside the title at the top right. The right Studio guide explains free experiments; selecting a lesson project provides Return to lesson for its full guided activities. Project notes share the lesson notebook entry when applicable, and free experiments keep a separate saved note. Teacher previews cannot alter learner notes. The existing global theme carries across both screens.
+
+Advanced replay tools (step backward/forward, restart, scrub, speed, enlarge, and moving demo) are available in Inspect robot in both workspaces. The inspector stays open across the enlarged view so closing it restores focus to a visible control. The action log is available beneath the practice-world readings.

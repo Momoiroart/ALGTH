@@ -17,7 +17,7 @@ test('touch lesson runs real Python and retains its draft after reload',async({p
   await expect(page.getByText('Run finished',{exact:true})).toHaveCount(1,{timeout:90000});await showCode(page);
   await expect(page.getByRole('region',{name:'Python output',exact:true})).toHaveText('120');
   await openPanel(page,'Results');
-  await expect(page.getByRole('img',{name:'Simulated screen: Mobile ready',exact:true})).toBeVisible();
+  await expect(page.getByRole('region',{name:'Final robot result',exact:true})).toContainText('Mobile ready');
   await closePanels(page);
   await showPane(page,'Robot');
   const playground=page.getByRole('region',{name:'Robot playground',exact:true});
@@ -26,12 +26,12 @@ test('touch lesson runs real Python and retains its draft after reload',async({p
   await expect(playground.getByRole('region',{name:'Replay state'})).toContainText('Mobile ready');
   await playground.getByLabel('Robot view',{exact:true}).selectOption('mat');await expect(playground.getByRole('img',{name:'Robot practice mat',exact:true})).toBeVisible();await playground.getByLabel('Robot view',{exact:true}).selectOption('board');await playground.getByText('Close robot details',{exact:true}).click();await expect(playground.getByRole('img',{name:'Robot board replay',exact:true})).toBeVisible();
   await expect(page).toHaveURL(/\/lesson\?id=hello-robot$/);
-  await showCode(page);await openPanel(page,'Tools');await page.getByRole('radio',{name:'Real robot',exact:true}).tap();await closePanels(page);await showPane(page,'Robot');
+  await showCode(page);await openPanel(page,'Inputs');await page.getByRole('radio',{name:'Real robot',exact:true}).tap();await closePanels(page);await showPane(page,'Robot');
   await expect(page.getByRole('region',{name:'Robot upload guide',exact:true})).toContainText('Not uploaded');
   await expect(page.getByRole('region',{name:'Robot playground',exact:true})).toHaveCount(0);
   await showCode(page);await page.getByRole('button',{name:'Prepare for robot',exact:true}).tap();
   await expect(page.getByRole('region',{name:'Robot upload guide',exact:true})).toBeFocused();
-  await showCode(page);await openPanel(page,'Tools');await page.getByRole('radio',{name:'Web simulator',exact:true}).tap();await closePanels(page);
+  await showCode(page);await openPanel(page,'Inputs');await page.getByRole('radio',{name:'Web simulator',exact:true}).tap();await showCode(page);
   await expect(page.getByRole('region',{name:'Python output',exact:true})).toHaveText('120');
   await page.reload();await codeMode(page);await expect(editor(page)).toContainText('math.factorial(5)');
   expect(errors).toEqual([]);
@@ -77,8 +77,6 @@ test('touch navigation, reachable lesson switch and themed layout remain accessi
   await page.getByRole('dialog',{name:'Make it your space'}).getByRole('button',{name:themes[names.indexOf(testInfo.project.name)],exact:true}).tap();
   await page.keyboard.press('Escape');await codeMode(page);
   await page.getByRole('region',{name:'Python output',exact:true}).scrollIntoViewIfNeeded();
-  const toggle=page.getByRole('button',{name:'Code tools',exact:true});await toggle.scrollIntoViewIfNeeded();
-  const rect=await toggle.boundingBox();expect(rect.y).toBeGreaterThanOrEqual(0);expect(rect.y+rect.height).toBeLessThanOrEqual(page.viewportSize().height);
   await openLesson(page);await expect(page.locator('#lesson-instructions')).toBeVisible();
   await closePanels(page);await codeMode(page);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);

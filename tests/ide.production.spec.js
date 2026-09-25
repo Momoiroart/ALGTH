@@ -18,7 +18,7 @@ test('production build serves local Python assets and executes inside the lesson
   await expect(page.getByText('Run finished', { exact: true })).toBeVisible({ timeout: 45000 });
   await expect(page.getByRole('region', { name: 'Python output', exact: true })).toHaveText('120');
   await openPanel(page,'Results');
-  await expect(page.getByRole('img', { name: 'Simulated screen: Production ready', exact: true })).toBeVisible();
+  await expect(page.getByRole('region',{name:'Final robot result',exact:true})).toContainText('Production ready');
   await closePanels(page);
   const playground = page.getByRole('region', { name: 'Robot playground', exact: true });
   await expect(playground.getByRole('button',{name:'Watch run',exact:true})).toBeVisible();
@@ -26,7 +26,7 @@ test('production build serves local Python assets and executes inside the lesson
   await expect(playground.getByRole('region', { name: 'Replay state' })).toContainText('Production ready');
   await expect(page).toHaveURL(/\/lesson\?id=hello-robot$/);
   expect(errors).toEqual([]);
-  await openPanel(page,'Tools');await expect(page.getByRole('radio', { name: 'Web simulator', exact: true })).toBeChecked();
+  await openPanel(page,'Inputs');await expect(page.getByRole('radio', { name: 'Web simulator', exact: true })).toBeChecked();
   await page.getByRole('radio', { name: 'Real robot', exact: true }).check();await closePanels(page);
   await expect(page.getByRole('region', { name: 'Robot upload guide', exact: true })).toContainText('Not uploaded');
   await expect(page.getByRole('textbox', { name: 'Python code editor' })).toContainText('Production ready');

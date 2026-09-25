@@ -1,4 +1,4 @@
-import {openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
+import {selectStep,openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -60,14 +60,14 @@ test('embedded preview cannot read or overwrite learner draft during same-lesson
 test('worked example and creation starter replacements require confirmation',async({page})=>{
   await page.setViewportSize({width:1024,height:900});
   await page.goto('/lesson?id=hello-robot&preview=1');await useCode(page,'print("keep me")');
-  await openPanel(page,'Tools');await workspace(page).getByRole('button',{name:'Use worked example',exact:true}).click();
+  await openPanel(page,'Tools');await workspace(page).getByRole('button',{name:'Reset draft',exact:true}).click();
   await page.getByRole('button',{name:'Keep my draft',exact:true}).click();
   await expect(editor(page)).toContainText('keep me');
-  await openPanel(page,'Tools');await workspace(page).getByRole('button',{name:'Use worked example',exact:true}).click();
+  await openPanel(page,'Tools');await workspace(page).getByRole('button',{name:'Reset draft',exact:true}).click();
   await page.getByRole('button',{name:'Replace draft',exact:true}).click();
   await expect(editor(page)).toContainText('display("heart")');
   await openLesson(page);
-  await page.locator('.step-sidebar button').nth(3).click();
+  await selectStep(page,3);
   await showCode(page);
   await openPanel(page,'Tools');await workspace(page).getByRole('button',{name:'Use challenge starter',exact:true}).click();
   await page.getByRole('button',{name:'Replace draft',exact:true}).click();
@@ -81,7 +81,7 @@ for(const theme of ['Space','Ocean','Sunshine','Berry']){
     await page.getByRole('button',{name:'Choose your theme'}).click();
     await page.getByRole('dialog',{name:'Make it your space'}).getByRole('button',{name:theme,exact:true}).click();
     await page.keyboard.press('Escape');
-    await expect(workspace(page)).toBeVisible();await expect(page.locator('#lesson-instructions')).not.toBeVisible();
+    await expect(workspace(page)).toBeVisible();await expect(page.locator('#lesson-instructions')).toBeVisible();
     expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
     await page.screenshot({path:`test-results/lesson-studio-${theme.toLowerCase()}-desktop.png`,fullPage:true,animations:'disabled'});
     await page.setViewportSize({width:375,height:812});
@@ -103,7 +103,7 @@ test('plan-only lessons retain their reader without a Python workspace',async({p
     await page.goto(`/lesson?id=${id}&preview=1`);
     await expect(page.locator('.reading-panel')).toBeVisible();
     await expect(workspace(page)).toHaveCount(0);
-    await expect(page.getByRole('button',{name:'Try code here',exact:true})).toHaveCount(0);
+    await expect(page.getByRole('button',{name:'Try code',exact:true})).toHaveCount(0);
   }
 });
 test('embedded Python copies the current draft without awarding lesson progress',async({page,context})=>{

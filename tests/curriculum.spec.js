@@ -1,4 +1,4 @@
-import {openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
+import {selectStep,openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
@@ -6,7 +6,7 @@ const lessons = JSON.parse(readFileSync(new URL('../src/data/lessons.json', impo
 const storage = page => page.evaluate(() => JSON.parse(localStorage.getItem('momoiro.practice.v1') || '{}'));
 async function openPractice(page, lesson, preview = false) {
   await page.goto(`/lesson?id=${lesson.id}${preview ? '&preview=1' : ''}`);await openLesson(page);
-  if (preview) await page.locator('.step-sidebar button').nth(2).click();
+  if (preview) await selectStep(page,2);
   else { await page.getByRole('button', { name: 'Got it. Next step' }).click(); await page.getByRole('button', { name: 'Got it. Next step' }).click(); }
   return page.getByRole('region', { name: 'Guided practice', exact: true });
 }
@@ -107,7 +107,7 @@ for (const name of ['Space','Ocean','Sunshine','Berry']) {
     await region.getByRole('button', { name: /^Show a hint/ }).click();
     await region.getByRole('button', { name: 'Show worked solution', exact: true }).click();
     await region.getByRole('button', { name: 'Check my reasoning' }).click();
-    await page.setViewportSize({ width: 375, height: 812 });
+    await page.setViewportSize({ width: 375, height: 812 });await openLesson(page);await expect(region).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     expect((await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
     await page.evaluate(() => window.scrollTo(0,0));
@@ -120,14 +120,14 @@ for (const name of ['Space','Ocean','Sunshine','Berry']) {
 
 test('worked example explains each line and practice can be reordered with keyboard controls', async ({ page }) => {
   await page.goto(`/lesson?id=${lessons[0].id}&preview=1`);await openLesson(page);
-  await page.locator('.step-sidebar button').nth(1).click();
+  await selectStep(page,1);
   const worked = page.getByRole('region', { name: 'Worked example', exact:true });
   await expect(worked.getByRole('button', { name:'Previous line',exact:true })).toBeDisabled();
   await worked.getByRole('button', { name:'Next line',exact:true }).click();
   await expect(worked.getByRole('status')).toContainText(lessons[0].steps[1].walkthrough.lines[1].result);
   await worked.getByRole('button', { name:'Previous line',exact:true }).click();
   await expect(worked.getByRole('status')).toContainText(lessons[0].steps[1].walkthrough.lines[0].result);
-  await page.locator('.step-sidebar button').nth(2).click();
+  await selectStep(page,2);
   const region = page.getByRole('region', { name:'Guided practice',exact:true });
   await addBlocks(region, lessons[0].steps[2].practice.solution.slice(0,2));
   const down = region.getByRole('button', { name:'Move block 1 down',exact:true });
@@ -144,7 +144,7 @@ test('same-lesson SPA history mode switch does not copy preview work into learne
   const before = await storage(page);
   await page.evaluate(id => { history.pushState({}, '', `/lesson?id=${id}&preview=1`); dispatchEvent(new PopStateEvent('popstate')); }, lesson.id);await openLesson(page);
   region = page.getByRole('region', { name:'Guided practice',exact:true });
-  await page.locator('.step-sidebar button').nth(2).click();
+  await selectStep(page,2);
   await region.getByRole('button', { name:'Show worked solution',exact:true }).click();
   await page.evaluate(id => { history.pushState({}, '', `/lesson?id=${id}`); dispatchEvent(new PopStateEvent('popstate')); }, lesson.id);await openLesson(page);
   await expect(region.locator('ol li')).toHaveCount(1);

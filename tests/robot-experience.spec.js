@@ -25,7 +25,7 @@ async function observeAudio(page,{hold=false}={}){
 
 test('replica wheels turn in command directions and freeze when paused',async({page})=>{
   await page.goto('/studio');await run(page,'move("forward",20,speed=30)\nturn(90,speed=30)\nmove("left",10,speed=30)\nmove("forward",0)\nmove("forward",10,speed=0)');
-  const pg=playground(page);await pg.getByRole('button',{name:'Robot board',exact:true}).click();
+  const pg=playground(page);await pg.getByLabel('Robot view',{exact:true}).selectOption('board');
   await pg.getByLabel('Playback speed').selectOption('0.5');
   const phases=()=>pg.locator('[data-wheel]').evaluateAll(nodes=>Object.fromEntries(nodes.map(n=>[n.dataset.wheel,Number(n.dataset.phase)])));
   await pg.getByRole('button',{name:'Watch run',exact:true}).click();
@@ -51,7 +51,7 @@ test('sound previews produce audio or report unavailable, with safe replay and m
   expect(await page.evaluate(()=>window.audioEvidence.contexts.length)).toBe(0);
   await openInspector(page);const pg=playground(page);
   await pg.getByRole('button',{name:'Preview selected sound'}).click();
-  if(!await page.evaluate(()=>window.audioEvidence.supported)){await expect(pg.getByRole('status')).toContainText('Sound unavailable');await showCode(page);await page.getByRole('radio',{name:'Real robot',exact:true}).check();await showPane(page,'Robot');await expect(page.getByRole('region',{name:'Robot upload guide'})).toBeVisible();return;}
+  if(!await page.evaluate(()=>window.audioEvidence.supported)){await expect(pg.getByRole('status')).toContainText('Sound unavailable');await openPanel(page,'Inputs');await page.getByRole('radio',{name:'Real robot',exact:true}).check();await showPane(page,'Robot');await expect(page.getByRole('region',{name:'Robot upload guide'})).toBeVisible();return;}
   await expect.poll(()=>page.evaluate(()=>window.audioEvidence.peak),{intervals:[20,40,60]}).toBeGreaterThan(.0001);
   expect(await page.evaluate(()=>window.audioEvidence.starts.slice(0,4).map(s=>s.frequency))).toEqual([523,659,784,1047]);
   await pg.getByLabel('Playback speed').selectOption('0.5');await pg.getByRole('button',{name:'Watch run',exact:true}).click();
@@ -64,7 +64,7 @@ test('sound previews produce audio or report unavailable, with safe replay and m
   await pg.getByRole('switch',{name:'Sound previews'}).click();
   await expect(pg.getByRole('switch',{name:'Sound previews'})).not.toBeChecked();
   const count=await page.evaluate(()=>window.audioEvidence.starts.length);await page.waitForTimeout(200);expect(await page.evaluate(()=>window.audioEvidence.starts.length)).toBe(count);
-  await showCode(page);await page.getByRole('radio',{name:'Real robot',exact:true}).check();await showPane(page,'Robot');
+  await openPanel(page,'Inputs');await page.getByRole('radio',{name:'Real robot',exact:true}).check();await showPane(page,'Robot');
   await expect.poll(()=>page.evaluate(()=>window.audioEvidence.contexts.every(context=>context.state==='closed'))).toBe(true);
 });
 

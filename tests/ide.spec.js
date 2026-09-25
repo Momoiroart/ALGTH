@@ -17,7 +17,7 @@ test('real Python executes lesson starter, loops, branches and selected sensor r
   await expect(editor(page)).toContainText('print_data');
   await run(page);
   await openPanel(page,'Results');
-  await expect(page.getByRole('img', {name:'Simulated screen: Ready',exact:true})).toBeVisible();
+  await expect(page.getByRole('region', {name:'Final robot result',exact:true})).toContainText('Ready');
   await closePanels(page);
   await setCode(page, 'total = sum(i * i for i in range(5))\nd = get_US_distance()\nif d < 200:\n    print("near", total)\nelse:\n    print("far", total)\nprint_data(total)');
   await openPanel(page,'Inputs');

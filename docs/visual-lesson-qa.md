@@ -31,7 +31,9 @@ The independent source reviewer traced pane switching, progression, preview isol
 
 Physical-device software keyboards and actual robot upload remain outside this remote validation. The previous revision is preserved in backups/20260925-before-visual-missions.
 
+
 A production phone-landscape check also caught navigation scrolling out of reach. The responsive workspace navigation is now sticky; the short-phone editor keeps enough height for its terminal rather than clipping it.
+
 
 ## Final validation result
 
@@ -39,7 +41,8 @@ A production phone-landscape check also caught navigation scrolling out of reach
 
 Desktop geometry checks covered 1366x768 and 1440x900; theme accessibility covered Space, Ocean, Sunshine and Berry including tablet and phone layouts. Browser motor integration separately confirmed decoded recorded audio, immediate nonzero samples, mute/pause/resume, disposal and failed-download fallback. Build and git diff whitespace checks passed. Final QA verdict: ready for user review, with physical-device and hardware testing scope stated above.
 
-## 40/40/20 placement revision — 26 September 2026
+
+## 40/40/20 placement revision â€” 26 September 2026
 
 The user refined the layout to equal code and playground columns with a wider lesson column. Desktop now uses 2fr / 2fr / 1fr after gaps and fills the page width. Keyboard helpers and Run share the bar below the editor; Code tools remain in its header. Playback controls are above the playground. Output and Final result occupy aligned lower sections. The right column shows Mission, Hints (including Full lesson guide), then Practice.
 
@@ -47,4 +50,20 @@ A dedicated production suite (`npx playwright test --config playwright.minimal.c
 
 The independent source review found no material regressions in inline selection/history, run/pause handlers, or the final-result display. Final results read the completed simulation, separately from the replay frame.
 
+
 Final balanced-layout validation: 102 unique targeted browser checks were covered green across final runs: 20 production placement checks across Chromium/WebKit, 66 legacy workspace/lesson checks (64 initial plus two corrected focus-fixture reruns), 15 production mobile checks across five profiles, and 1 production local-Python/assets check. All twelve lessons' steps and quizzes were exercised by the legacy coverage. The mobile runs covered real execution, saved drafts, replay, pairing, undo/redo, indentation, and guide navigation. These results replace the earlier experimental two-pane and fixed-width-column acceptance targets. No physical-device or robot-upload claim is implied.
+
+
+## Persistent guides and shared studio layout - 26 September 2026
+
+The full current-step lesson guide is now the default right-hand pane, with an independent scroll area and the saved note below it. The same 40/40/20 workspace placement is used by standalone Code studio, which has a concise experiment guide and project notes. File controls are beneath the editor; run destination is above the playground; final results and simulated inputs are below it. The experiment selector is compact and grouped with the studio title at the top right.
+
+Independent review traced draft and response persistence, preview isolation, destination cancellation, step/quiz progression and keyboard focus. It identified one newly introduced dialog edge case: hiding robot details inside the enlarged view also hid Close and made Escape return focus to the document body. A deterministic browser comparison confirmed that keeping details open restored Enlarge, while hiding details lost focus. Close now stays outside those details; dismissal focuses Enlarge when visible, or Inspect robot otherwise. Both branches were rechecked, including phone dialog overflow.
+
+Visual checks inspected the actual desktop and phone renders, not only element presence. The small-screen studio shortcut was moved clear of the application header; narrow guide exercises were changed to one column regardless of the overall monitor width. Advanced replay controls remain available in Inspect robot.
+
+Final validation: 152 unique targeted browser checks passed across final runs: 36 production layout/flow/guard checks across Chromium and WebKit, 88 broader content/runtime/workspace regression checks, 15 mobile checks across five device profiles, 12 production robot checks, and 1 production local-Python/assets check. This was not one uninterrupted 152-test run. The regression suite first passed 87/88; one obsolete geometry fixture was replaced with assertions for the newly requested destination row and passed on rerun. The new guard batch initially passed 3/4; its hidden phone-guide query was corrected to use the intended desktop viewport, after which all four passed. No unresolved application defect remained.
+
+Checks include default guide visibility and independent scrolling, notes pinned below it, 40/40/20 desktop geometry at 1366/1440/1920 widths, inline tool positions, actual Python/sensor execution, all 12 lesson activities/quizzes, teacher preview isolation, draft/note/theme continuity through the full-studio round trip, the compact top-right project picker, locked-project return restrictions, advanced replay, and dialog keyboard focus. Four theme palettes passed accessibility checks. The final production checks include the 12px file-tool labels; a direct phone geometry check also confirmed all four buttons fit without horizontal overflow.
+
+Builds and patch whitespace checks passed. The source archive at backups/20260926-before-persistent-guide/source.zip was CRC-verified. These are browser-emulated device checks; no physical-device keyboard/audio or robot-upload certification is claimed.

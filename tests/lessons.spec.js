@@ -1,4 +1,4 @@
-import {openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
+import {selectStep,openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
@@ -70,14 +70,14 @@ for (const lesson of lessons) {
     await page.goto(`/lesson?id=${lesson.id}&preview=1`);await openLesson(page);
     for (let index = 0; index < lesson.steps.length; index++) {
       const step = lesson.steps[index];
-      await page.locator('.step-sidebar button').nth(index).click();
+      await selectStep(page,index);
       await expect(page.locator('.reading-panel h2')).toHaveText(step.title);
       if (step.activity) await expect(page.locator('#activity-response')).toBeVisible();
       if (step.walkthrough) await expect(page.locator('.trace-code code')).toHaveText(step.walkthrough.lines.map(line => line.code));
       else if (step.code) await expect(page.locator('pre code')).toHaveText(step.code);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     }
-    await page.locator('.step-sidebar button').last().click();
+    await selectStep(page,4);
     await page.getByRole('radio').nth(lesson.quiz.answer).check();
     await page.getByRole('button', { name: 'Check answer' }).click();
     await expect(page.getByRole('heading', { name: 'Look what you discovered!' })).toBeVisible();
@@ -91,7 +91,7 @@ test('expanded lesson activities and completed recap pass accessibility', async 
   await page.getByText('Need a hint?', { exact: true }).click();
   await page.getByText('Compare your thinking', { exact: true }).click();
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
-  await page.locator('.step-sidebar button').last().click();
+  await selectStep(page,4);
   await page.getByRole('radio', { name: 'It waits until the sound finishes' }).check();
   await page.getByRole('button', { name: 'Check answer' }).click();
   await page.getByText('Try a little remix', { exact: true }).click();
@@ -104,14 +104,14 @@ test('expanded lesson activities and completed recap pass accessibility', async 
 test('capture guided lesson layout on desktop and mobile with a code example', async ({ page }) => {
   await page.goto('/lesson?id=hello-robot');await openLesson(page);
   await page.screenshot({ path: 'test-results/lesson-activity-desktop.png', fullPage: true, animations: 'disabled' });
-  await page.setViewportSize({ width: 375, height: 812 });
+  await page.setViewportSize({ width: 375, height: 812 });await openLesson(page);
   await page.screenshot({ path: 'test-results/lesson-activity-mobile.png', fullPage: true, animations: 'disabled' });
   const reading = await page.locator('.reading-panel').boundingBox();
-  const sidebar = await page.locator('.step-sidebar').boundingBox();
+  const sidebar = await page.locator('#lesson-guide-step').boundingBox();
   expect(sidebar.y).toBeLessThan(reading.y);
   await expect(page.getByRole('region',{name:'Lesson guide',exact:true})).toBeVisible();
   await page.goto('/lesson?id=hello-robot&preview=1');await openLesson(page);
-  await page.locator('.step-sidebar button').nth(1).click();
+  await selectStep(page,1);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: 'test-results/lesson-code-mobile.png', fullPage: true, animations: 'disabled' });
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);

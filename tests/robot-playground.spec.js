@@ -9,7 +9,7 @@ const value=(page,name)=>replay(page).locator('dt').filter({hasText:new RegExp(`
 const position=async page=>(await value(page,'Position').innerText()).match(/-?\d+(?:\.\d+)?/g).map(Number);
 const program='display("heart")\nlight_on("front","green",30)\nmove("forward",20)\nturn(90)\nmove("forward",10)\nlight_off()\nprint_data("Done")';
 async function inspect(page){await showPane(page,'Robot');const details=playground(page).locator('.playground-inspect');if((await details.getAttribute('open'))===null)await playground(page).getByText('Inspect robot',{exact:true}).click();}
-async function run(page,code){await showCode(page);await editor(page).fill(code);await page.keyboard.press('Escape');await page.getByRole('button',{name:'Run code',exact:true}).click();await expect(page.getByText('Run finished',{exact:true})).toHaveCount(1,{timeout:45000});if(!await page.locator('.minimal-workbench').count())await resetReplay(page);await inspect(page);}
+async function run(page,code){await showCode(page);await editor(page).fill(code);await page.keyboard.press('Escape');await page.getByRole('button',{name:'Run code',exact:true}).click();await expect(page.getByText('Run finished',{exact:true})).toHaveCount(1,{timeout:45000});if(new URL(page.url()).pathname==='/studio')await resetReplay(page);await inspect(page);}
 async function scrub(page,frame){const slider=playground(page).getByRole('slider',{name:'Replay action'});await slider.focus();if(Number(await slider.getAttribute('max'))===frame){await slider.press('End');return;}await slider.press('Home');for(let i=0;i<frame;i++)await slider.press('ArrowRight');}
 
 test('actual Python action replay exposes intermediate poses, board state and scrubbing',async({page})=>{
@@ -21,7 +21,7 @@ test('actual Python action replay exposes intermediate poses, board state and sc
   await scrub(page,3);expect(await position(page)).toEqual([0,20]);
   await scrub(page,4);await expect(value(page,'Heading')).toContainText('90');
   await scrub(page,5);expect(await position(page)).toEqual([10,20]);
-  await playground(page).getByRole('button',{name:'Robot board',exact:true}).click();
+  await playground(page).getByLabel('Robot view',{exact:true}).selectOption('board');
   await expect(playground(page).getByRole('img',{name:'Robot board replay',exact:true})).toBeVisible();
   await expect(playground(page).getByRole('img',{name:'Robot practice mat',exact:true})).toHaveCount(0);
   await scrub(page,6);await expect(value(page,'Lights')).not.toContainText(/FL.*on/i);
@@ -59,9 +59,9 @@ test('continuous motion invents no travel and a capped trace never jumps to its 
 
 test('moving demo replacement is confirmed and does not automatically run code',async({page})=>{
   await page.goto('/studio');await editor(page).fill('print("keep")');
-  await playground(page).getByRole('button',{name:'Load moving demo',exact:true}).click();
+  await inspect(page);await playground(page).getByRole('button',{name:'Load moving demo',exact:true}).click();
   await page.getByRole('button',{name:'Keep my draft',exact:true}).click();await expect(editor(page)).toHaveText('print("keep")');
-  await playground(page).getByRole('button',{name:'Load moving demo',exact:true}).click();await page.getByRole('button',{name:'Replace draft',exact:true}).click();
+  await inspect(page);await playground(page).getByRole('button',{name:'Load moving demo',exact:true}).click();await page.getByRole('button',{name:'Replace draft',exact:true}).click();
   await expect(editor(page)).toContainText('move(');await expect(page.getByRole('button',{name:'Stop',exact:true})).toHaveCount(0);
 });
 
@@ -70,7 +70,7 @@ for(const [theme,width] of [['Ocean',375],['Berry',810]]){
     await page.setViewportSize({width,height:900});await page.goto('/lesson?id=hello-robot');
     await page.getByRole('button',{name:'Choose your theme'}).click();await page.getByRole('dialog').getByRole('button',{name:theme,exact:true}).click();await page.keyboard.press('Escape');
     await showCode(page);await showPane(page,'Robot');
-    await openPanel(page,'Tools');await page.getByRole('button',{name:'Open full studio',exact:true}).click();await showPane(page,'Robot');await playground(page).getByRole('button',{name:'Enlarge playground',exact:true}).click();
+    await openPanel(page,'Tools');await page.getByRole('button',{name:'Open full studio',exact:true}).click();await showPane(page,'Robot');await inspect(page);await playground(page).getByRole('button',{name:'Enlarge playground',exact:true}).click();
     const dialog=page.getByRole('dialog',{name:'Robot playground enlarged',exact:true});await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('img',{name:'Robot board replay',exact:true})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
