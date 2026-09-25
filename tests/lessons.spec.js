@@ -51,11 +51,11 @@ test('teacher activity preview cannot change learner responses or notes', async 
   await page.goto('/lesson?id=hello-robot');
   await page.locator('#activity-response').fill('My learner response');
   await page.getByLabel('A thought worth keeping?').fill('My learner note');
-  const before = await page.evaluate(() => ({ responses: localStorage.getItem('momoiro.responses.v1'), notes: localStorage.getItem('momoiro.notes.v1') }));
+  const before = await page.evaluate(() => ({ responses: localStorage.getItem('momoiro.responses.v2'), notes: localStorage.getItem('momoiro.notes.v1') }));
   await page.goto('/lesson?id=hello-robot&preview=1');
   await page.locator('#activity-response').fill('Teacher experiment');
   await expect(page.getByLabel('A thought worth keeping?')).toBeDisabled();
-  const after = await page.evaluate(() => ({ responses: localStorage.getItem('momoiro.responses.v1'), notes: localStorage.getItem('momoiro.notes.v1') }));
+  const after = await page.evaluate(() => ({ responses: localStorage.getItem('momoiro.responses.v2'), notes: localStorage.getItem('momoiro.notes.v1') }));
   expect(after).toEqual(before);
   await page.goto('/lesson?id=hello-robot');
   await expect(page.locator('#activity-response')).toHaveValue('My learner response');
@@ -72,7 +72,8 @@ for (const lesson of lessons) {
       await page.locator('.step-sidebar button').nth(index).click();
       await expect(page.locator('.reading-panel h2')).toHaveText(step.title);
       if (step.activity) await expect(page.locator('#activity-response')).toBeVisible();
-      if (step.code) await expect(page.locator('pre code')).toHaveText(step.code);
+      if (step.walkthrough) await expect(page.locator('.trace-code code')).toHaveText(step.walkthrough.lines.map(line => line.code));
+      else if (step.code) await expect(page.locator('pre code')).toHaveText(step.code);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     }
     await page.locator('.step-sidebar button').last().click();

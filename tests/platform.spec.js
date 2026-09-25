@@ -175,5 +175,5 @@ test('invalid unit URL and malformed stored lesson state recover without crashin
   await page.goto('/courses?unit=999');
   await expect(page.locator('.lesson-card')).toHaveCount(4);
   await page.goto('/lesson?id=hello-robot');
-  await expect(page.getByRole('heading', { name: 'A function is an instruction' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your mission: Create an ordered welcome' })).toBeVisible();
 });

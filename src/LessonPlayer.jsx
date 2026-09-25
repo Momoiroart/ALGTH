@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import GuidedPractice from './GuidedPractice';
+import WorkedExample from './WorkedExample';
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, Copy, Flag, Lightbulb, LockKeyhole, NotebookPen, Sparkles, Star } from 'lucide-react';
 
-const RESPONSE_KEY = 'momoiro.responses.v1';
-function readResponses() {
+const RESPONSE_KEY = 'momoiro.responses.v2';
+const LEGACY_RESPONSE_KEY = 'momoiro.responses.v1';
+function readResponses(key = RESPONSE_KEY) {
   try {
-    const saved = JSON.parse(localStorage.getItem(RESPONSE_KEY));
+    const saved = JSON.parse(localStorage.getItem(key));
     return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
   } catch { return {}; }
 }
@@ -14,15 +17,15 @@ function Hint({ text }) {
   return <details className="lesson-hint"><summary><Lightbulb size={18} aria-hidden="true" />Need a hint?</summary><p>{text}</p></details>;
 }
 
-function Activity({ activity, response, onChange, preview }) {
+function Activity({ activity, response, onChange, preview, creation }) {
   if (!activity) return null;
   const labels = {
     predict: { title: 'Make a prediction', field: 'My prediction', placeholder: 'I think this will happen because...' },
     try: { title: 'Your turn to explore', field: 'My observations', placeholder: 'I tried... I noticed...' },
     reflect: { title: 'Stop and think', field: 'My reflection', placeholder: 'One thing I discovered...' },
   };
-  const label = labels[activity.type] || labels.reflect;
-  return <section className={`learning-activity activity-${activity.type}`} aria-labelledby="activity-title">
+  const label = creation ? { title: 'Save your creation', field: 'My program or plan and reflection', placeholder: 'My program or plan:\n\nMy prediction:\n\nWhy I chose this:' } : labels[activity.type] || labels.reflect;
+  return <section className={`learning-activity activity-${activity.type}${creation ? ' creation-response' : ''}`} aria-labelledby="activity-title">
     <div className="activity-heading"><span><Sparkles size={21} aria-hidden="true" /></span><div><small>Your mini mission</small><h3 id="activity-title">{label.title}</h3></div></div>
     <p>{activity.prompt}</p>
     <label htmlFor="activity-response">{label.field} <span>(optional)</span></label>
@@ -38,11 +41,13 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
   const [feedback, setFeedback] = useState('');
   const [responses, setResponses] = useState(() => preview ? {} : readResponses());
   const [saveError, setSaveError] = useState('');
+  const [earlierResponses] = useState(() => preview ? {} : readResponses(LEGACY_RESPONSE_KEY));
   const heading = useRef(null);
   const previousStep = useRef(step);
   const isQuiz = step === lesson.steps.length;
   const item = lesson.steps[step];
   const response = typeof responses[lesson.id]?.[step] === 'string' ? responses[lesson.id][step] : '';
+  const earlierResponse = typeof earlierResponses[lesson.id]?.[step] === 'string' ? earlierResponses[lesson.id][step] : '';
 
   useEffect(() => {
     if (preview) return;
@@ -78,6 +83,7 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
   return <>
     <button className="back-link" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{preview ? 'Back to teaching studio' : 'Back to classroom'}</button>
     <div className="page-heading"><div><span className="eyebrow">Chapter {lesson.unit} / Python robotics{preview ? ' / Teacher preview' : ''}</span><h1>{lesson.title}</h1><p>{lesson.summary}</p></div></div>
+    {lesson.steps.some(item => item.phase) && <ol className="learning-cycle" aria-label="Lesson learning cycle">{lesson.steps.map((item, index) => <li key={index} aria-current={step === index ? 'step' : undefined}><span>{index + 1}</span>{item.phase || item.title}</li>)}<li aria-current={isQuiz ? 'step' : undefined}><span>5</span>Reflect &amp; check</li></ol>}
     <div className="lesson-workspace">
       <aside className="step-sidebar panel"><span className="eyebrow">Your mission steps</span><ol>
         {[...lesson.steps.map(s => s.title), 'Knowledge check'].map((title, i) => <li key={i}><button disabled={i > (progress.completedSteps || 0) && i !== step && !progress.completed && !preview} className={step === i ? 'current' : ''} aria-current={step === i ? 'step' : undefined} onClick={() => changeStep(i)}><span>{progress.completed || i < (progress.completedSteps || 0) ? <Check size={16} aria-hidden="true" /> : i + 1}</span>{title}</button></li>)}
@@ -89,17 +95,22 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
           <span className="eyebrow">Step {step + 1} of {lesson.steps.length + 1} <span className="step-time">/ Take your time</span></span>
           <h2 ref={heading} tabIndex={-1}>{isQuiz ? 'Ready for a little quiz?' : item.title}</h2>
           {!isQuiz ? <>
+            {step === 0 && lesson.mission && <section className="mission-brief" aria-label="Today's mission"><span className="eyebrow">Your mission</span><h3>{lesson.mission.goal}</h3><p>{lesson.mission.story}</p><div><b>Bring this idea with you</b><p>{lesson.mission.connection}</p></div></section>}
             <div className="lesson-prose">{item.body.split('\n').filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}</div>
             {step === 0 && <details className="objectives mission-targets"><summary><Flag size={18} aria-hidden="true" />What will I discover?</summary><ul>{lesson.objectives.map(o => <li key={o}>{o}</li>)}</ul></details>}
-            {item.code && <div className="code-block"><div className="code-toolbar"><span>Python / Buggy Ultra example</span><button onClick={async () => { try { await navigator.clipboard.writeText(item.code); notify('Code copied. Ask your teacher to help you try it on Buggy Ultra.'); } catch { notify('Copy is unavailable. Select the code and copy it manually.'); } }}><Copy size={14} aria-hidden="true" />Copy</button></div><pre tabIndex={0} role="region" aria-label="Python code example"><code>{item.code}</code></pre><p className="code-environment">Read and predict here. Run on your robot with a teacher.</p></div>}
-            <Activity key={`activity-${step}`} activity={item.activity} response={response} onChange={saveResponse} preview={preview} />
+            {item.code && !item.walkthrough && <div className="code-block"><div className="code-toolbar"><span>{item.language === 'plan' ? 'Worked plan / paper activity' : 'Python / Buggy Ultra example'}</span><button onClick={async () => { try { await navigator.clipboard.writeText(item.code); notify(item.language === 'plan' ? 'Plan copied. Use it on paper with your teacher.' : 'Code copied. Ask your teacher to help you try it on Buggy Ultra.'); } catch { notify('Copy is unavailable. Select the code and copy it manually.'); } }}><Copy size={14} aria-hidden="true" />Copy</button></div><pre tabIndex={0} role="region" aria-label={item.language === 'plan' ? 'Plan example' : 'Python code example'}><code>{item.code}</code></pre><p className="code-environment">{item.language === 'plan' ? 'Read and trace this plan on paper.' : 'Read and predict here. Run on your robot with a teacher.'}</p></div>}
+            {item.walkthrough && <WorkedExample key={JSON.stringify([step, item.walkthrough])} walkthrough={item.walkthrough} />}
+            {item.practice && <GuidedPractice key={JSON.stringify([lesson.id, step, preview, item.practice])} practice={item.practice} lessonId={lesson.id} stepIndex={step} preview={preview} />}
+            {item.challenge && <section className="creation-challenge" aria-label="Your creation challenge"><span className="eyebrow">Make something of your own</span><h3>{item.challenge.title}</h3><p>{item.challenge.prompt}</p>{item.challenge.starter && <div className="code-block"><div className="code-toolbar"><span>{item.language === 'plan' ? 'A starting plan' : 'A starting program'}</span></div><pre tabIndex={0} role="region" aria-label="Creation starter"><code>{item.challenge.starter}</code></pre></div>}<h4>How will you know your idea works?</h4><p className="challenge-check-note">Compare your plan with these goals. These are checks for you and your teacher, not an automatic score.</p><ul>{item.challenge.criteria.map(criterion => <li key={criterion}><Check size={17} aria-hidden="true" /><span>{criterion}</span></li>)}</ul><details><summary>Ready for an extra challenge?</summary><p>{item.challenge.stretch}</p></details></section>}
+            <Activity key={`activity-${step}`} activity={item.activity} response={response} onChange={saveResponse} preview={preview} creation={!!item.challenge} />
+            {!preview && earlierResponse && <details className="earlier-response"><summary>Earlier saved response</summary><p>This is from an earlier version of the lesson. It may answer a different question. Your original words are kept here.</p><blockquote>{earlierResponse}</blockquote></details>}
             <Hint key={`hint-${step}`} text={item.hint} />
             <div className="step-actions"><button onClick={() => changeStep(step - 1)} disabled={step === 0}><ArrowLeft size={16} aria-hidden="true" />Previous</button><button className="primary" onClick={advance}>{step === lesson.steps.length - 1 ? 'Take the knowledge check' : 'Got it. Next step'}<ArrowRight size={16} aria-hidden="true" /></button></div>
           </> : <>
             <p>{lesson.quiz.question}</p>
             <fieldset className="quiz-options"><legend>Choose one answer. You can try again.</legend>{lesson.quiz.options.map((option, i) => <label key={option} className={answer === i ? 'chosen' : ''}><input type="radio" name="quiz" value={i} checked={answer === i} onChange={() => { setAnswer(i); setFeedback(''); }} /><span>{option}</span></label>)}</fieldset>
             <Hint key="quiz-hint" text={lesson.quiz.hint} />
-            {feedback && <div className="quiz-feedback" role="status">{feedback === 'correct' && <span className="earned-star"><Star size={36} aria-hidden="true" /></span>}<h3>{feedback === 'correct' ? 'You’ve got it. Nice work!' : 'Not quite. Give it another go.'}</h3><p>{feedback === 'correct' ? lesson.quiz.explanation : lesson.quiz.hint || 'Look back at the lesson, then try another answer.'}</p>{feedback === 'correct' && !preview && <p className="star-earned-note">Lesson complete. One star in your collection!</p>}</div>}
+            {feedback && <div className="quiz-feedback" role="status">{feedback === 'correct' && <span className="earned-star"><Star size={36} aria-hidden="true" /></span>}<h3>{feedback === 'correct' ? 'You’ve got it. Nice work!' : 'Not quite. Give it another go.'}</h3><p>{feedback === 'correct' ? lesson.quiz.explanation : lesson.quiz.hint || 'Look back at the lesson, then try another answer.'}</p>{feedback === 'correct' && !preview && <p className="star-earned-note">Knowledge check complete. One star in your collection!</p>}</div>}
             {(feedback === 'correct' || progress.completed) && lesson.recap && <section className="lesson-recap" aria-labelledby="recap-title"><span className="eyebrow">Keep this big idea</span><h3 id="recap-title">Look what you discovered!</h3><div><b>What you explored</b><p>{lesson.recap.did}</p></div><div className="recap-big-idea"><b>The big idea</b><p>{lesson.recap.bigIdea}</p></div><details><summary><Sparkles size={18} aria-hidden="true" />Try a little remix</summary><p>{lesson.recap.tryNext}</p><small>This extra challenge is just for exploring. No score, no rush.</small></details></section>}
             <div className="step-actions"><button onClick={() => changeStep(step - 1)}><ArrowLeft size={16} aria-hidden="true" />Review lesson</button>{feedback === 'correct' || progress.completed ? <button className="primary" onClick={onNext}>{preview ? 'Continue preview' : 'Next lesson'}<ArrowRight size={16} aria-hidden="true" /></button> : <button className="primary" disabled={answer === null} onClick={check}>Check answer<Check size={16} aria-hidden="true" /></button>}</div>
           </>}

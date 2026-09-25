@@ -22,3 +22,14 @@ Browser-local progress and demo administration data are for a prototype only. No
 The later user request for ages 8-12, multiple themes, and fewer square boxes supersedes the initial strict pixel design. Palette tokens were read from `D:/LuauGame - Copy/src/palettes.css` and its brand-deck root styles: Algorithmics -> Space, Ocean -> Ocean, Sunrise -> Sunshine, Momoiro -> Berry. Rounded Nunito typography, softer cards, original robot artwork, and genuinely earned stars replace the earlier high pixel intensity.
 
 The reference project's lesson page (`src/App.tsx`, `src/types.ts`) was inspected read-only. Its mission/predict/hint/check/recap/remix pattern informs the robotics lesson reader. Robot code is still not executed here. Written activity responses are saved separately from completion, and teacher previews leave learner response storage unchanged.
+
+
+## Mission curriculum revision
+
+The next lesson revision replaces isolated examples with four teaching phases: Predict, Explore, Build, and Create, followed by the existing knowledge check. `docs/curriculum.md` maps each lesson's concept, worked trace, sequence task, and changed-goal challenge. `docs/audit-curriculum.md` records source and semantic verification.
+
+`WorkedExample` explains each line and its expected result. `GuidedPractice` provides a keyboard-accessible block bank and sequence controls, specific retry guidance, graduated hints, and explicit worked-solution history. It checks an authored target order; it does not execute Python. Free-form creations are saved for learner/teacher review against the stated criteria.
+
+Practice drafts use `momoiro.practice.v1`; new written answers use `momoiro.responses.v2`. Earlier v1 answers remain read-only under Earlier saved response, avoiding accidental reuse under changed questions. Notes and progress retain their stores and stable lesson IDs. Preview/learner mode is part of the component key so same-lesson browser-history changes cannot carry preview drafts into learner writes.
+
+The user requested a local commit only; no remote push is part of this revision.

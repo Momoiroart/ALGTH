@@ -8,4 +8,5 @@ import '@fontsource/nunito/800.css';
 import '@fontsource/nunito/900.css';
 import './themes.css';
 import './styles.css';
+import './curriculum.css';
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);

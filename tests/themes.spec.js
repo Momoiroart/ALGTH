@@ -53,7 +53,7 @@ test('changing themes retains learner progress and notes', async ({ page }) => {
   const after = await page.evaluate(() => ({ progress: localStorage.getItem('momoiro.progress.v1'), notes: localStorage.getItem('momoiro.notes.v1') }));
   expect(after).toEqual(before);
   await expect(page.getByLabel('A thought worth keeping?')).toHaveValue('My robot can sense obstacles.');
-  await expect(page.getByRole('heading', { name: 'Make your message visible', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Trace a worked example', exact: true })).toBeVisible();
 });
 
 test('theme preferences trap keyboard focus and return it when dismissed', async ({ page }) => {

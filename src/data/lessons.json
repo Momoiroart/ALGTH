@@ -6,53 +6,122 @@
     "duration": 15,
     "summary": "Make a screen message and predict what a sound will do.",
     "objectives": [
-      "Read a display instruction",
-      "Change a short screen message",
-      "Explain why the next line waits for a sound"
+      "Create an ordered welcome",
+      "Explain a worked example line by line",
+      "Build a sequence and design a different version"
     ],
     "steps": [
       {
-        "title": "A function is an instruction",
-        "body": "Start with one line of code. A function is a named instruction. display tells Buggy Ultra to show a picture. The word inside the quotes chooses the picture.\n\nYou can predict the result without connecting a robot. This website does not run the code; use a configured Ultra coding app with your teacher to try it.",
-        "code": "display(\"heart\")",
-        "hint": "Look between the quotation marks to find the picture name.",
+        "phase": "Predict",
+        "title": "Your mission: Create an ordered welcome",
+        "body": "A function call is a named instruction followed by parentheses: display(\"heart\"). The quoted word is an argument: it chooses a supported picture. clear() has empty parentheses because it needs no extra detail. Text uses matching quotes; numbers do not need them.\n\nRead the four-line welcome below from top to bottom. play_sound waits for its sound to finish before the next line runs. These examples use the Buggy Ultra API in a configured robot app; this website does not run or upload code.",
+        "hint": "Read the mission order and trace one action at a time. You can reason on paper without a robot.",
         "activity": {
           "type": "predict",
-          "prompt": "What picture would display(\"heart\") ask Ultra to show?",
-          "answer": "It asks Ultra to show a heart. The function is display, and \"heart\" is the picture argument."
+          "prompt": "After the welcome routine finishes, what text should be on the screen? Why is the earlier heart not the final screen?",
+          "answer": "Ready is the final text. The heart appears first, the happy sound finishes, clear removes the screen content, and print_data writes Ready."
+        },
+        "code": "display(\"heart\")\nplay_sound(\"happy\")\nclear()\nprint_data(\"Ready\")",
+        "language": "python"
+      },
+      {
+        "phase": "Explore",
+        "title": "Trace a worked example",
+        "body": "Read each line aloud. Parentheses belong to the call; quotes mark text values. Spelling and capitalization matter.\n\nA program can show several outputs in order. The final screen is not a record of everything that happened. The trace is an authored prediction from the manual, not a live robot result.",
+        "language": "python",
+        "code": "display(\"heart\")\nplay_sound(\"happy\")\nclear()\nprint_data(\"Ready\")",
+        "hint": "Track what each line changes and what stays the same. These are expected traces, not observed hardware results.",
+        "walkthrough": {
+          "title": "Read it, explain it, trace it",
+          "language": "python",
+          "lines": [
+            {
+              "code": "display(\"heart\")",
+              "explanation": "Call display with the supported picture name heart.",
+              "result": "Expected first screen: a heart."
+            },
+            {
+              "code": "play_sound(\"happy\")",
+              "explanation": "Play the preset happy sound. This blocks until playback ends.",
+              "result": "Expected order: the sound finishes before clear runs."
+            },
+            {
+              "code": "clear()",
+              "explanation": "Call a function that needs no argument.",
+              "result": "Expected next screen: cleared."
+            },
+            {
+              "code": "print_data(\"Ready\")",
+              "explanation": "Print the text argument as the final message.",
+              "result": "Expected final screen: Ready."
+            }
+          ]
         }
       },
       {
-        "title": "Make your message visible",
-        "body": "print_data shows text in the center of the screen. You can choose size S, M, or L.\n\nclear removes what is on the screen. A new print_data call replaces the previous printed message.",
-        "code": "clear()\nprint_data(\"Hello, explorer!\", size=\"M\", font_color=\"purple\", bg_color=\"white\")",
-        "hint": "Change the words inside \"Hello, explorer!\" and keep the surrounding quotes.",
-        "activity": {
-          "type": "try",
-          "prompt": "Write a version of the example that says \"Hello, team!\". You can write it on paper. With your teacher and an Ultra, try it in the robot app.",
-          "answer": "Keep the same instructions and replace \"Hello, explorer!\" with \"Hello, team!\". The message changes; the size and colors stay the same."
+        "phase": "Build",
+        "title": "Build and check the sequence",
+        "body": "Build this specific version of the mission. Read the required order carefully. Checking compares your blocks with this task; it does not run a robot.",
+        "hint": "Find the instruction that removes an old screen before a new message.",
+        "practice": {
+          "title": "Build: Create an ordered welcome",
+          "prompt": "Use all four blocks in this exact requested order: clear the old screen, print Welcome, play the happy sound, then show a tick. Other orders may be valid Python, but they describe a different greeting.",
+          "language": "python",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "print_data(\"Welcome\")"
+            },
+            {
+              "id": "b2",
+              "text": "display(\"tick\")"
+            },
+            {
+              "id": "b3",
+              "text": "clear()"
+            },
+            {
+              "id": "b4",
+              "text": "play_sound(\"happy\")"
+            }
+          ],
+          "solution": [
+            "b3",
+            "b1",
+            "b4",
+            "b2"
+          ],
+          "hints": [
+            "Find the instruction that removes an old screen before a new message.",
+            "Welcome must appear before the happy sound; the tick must come after that sound.",
+            "Begin with clear(), then print_data(\"Welcome\"). Place the sound third and tick last."
+          ],
+          "success": "Your sequence matches the requested greeting.",
+          "retry": "Compare the first mismatch with the mission order: clear, message, sound, tick.",
+          "explanation": "Each call has a different job. Moving a valid call can change the story the robot tells. This check verifies order only."
         }
       },
       {
-        "title": "Add a happy sound",
-        "body": "play_sound uses a sound name from the guide. \"happy\" is one of those names.\n\nThe next line waits until the sound finishes. Programmers call that blocking.",
-        "code": "play_sound(\"happy\")\ndisplay(\"tick\")",
-        "hint": "Read the two lines from top to bottom. The first must finish before the second starts.",
-        "activity": {
-          "type": "predict",
-          "prompt": "In this example, will the tick appear before the happy sound finishes or after?",
-          "answer": "After. play_sound finishes playing before display(\"tick\") runs."
-        }
-      },
-      {
-        "title": "Predict, then try",
-        "body": "Small changes help you learn what each instruction does. \"circle\" and \"square\" are also supported display pictures.\n\nChoose one change, predict its effect, and compare with the example.",
-        "hint": "Changing a picture name changes the picture, not the order of the instructions.",
+        "phase": "Create",
+        "title": "Make it yours and explain it",
+        "body": "Plan your version in the response box or on paper. Compare it with the three goals. This is a design and reflection, not an automatic hardware test. Real trials need your teacher, the matching robot, and its configured coding app.",
+        "hint": "Change the goal, then decide which earlier instructions or ideas to reuse. Explain one prediction before trying it.",
+        "challenge": {
+          "title": "Make a quiet welcome",
+          "prompt": "Design a different welcome with no sound. Start with a square picture, clear it, and finish with your own short team name. Explain why your team name is the final screen.",
+          "starter": "# Write three calls here.\n# Picture -> clear -> team name",
+          "criteria": [
+            "Use the supported square picture.",
+            "Clear the picture before printing your team name.",
+            "Explain the final screen and keep quotes around text."
+          ],
+          "stretch": "Add a supported sound before your final message. Predict exactly which line must wait."
+        },
         "activity": {
           "type": "reflect",
-          "prompt": "If you replace \"tick\" with \"circle\", what changes and what stays the same?",
-          "answer": "The screen shows a circle instead of a tick. It still waits for the happy sound to finish."
-        }
+          "prompt": "Which part of your routine is a function name, and which part is an argument? Explain using one of your own lines."
+        },
+        "language": "python"
       }
     ],
     "quiz": {
@@ -71,9 +140,14 @@
       "pages": "1"
     },
     "recap": {
-      "did": "You read screen and sound instructions and changed a message.",
-      "bigIdea": "Code runs in order, and a blocking instruction finishes before the next line starts.",
-      "tryNext": "Write a two-line greeting using a supported sound and a supported picture. Predict the order."
+      "did": "This mission explores call syntax, arguments, and the final output of an ordered greeting.",
+      "bigIdea": "A function call gives an instruction. Arguments choose details, and order changes the result.",
+      "tryNext": "Add a supported sound before your final message. Predict exactly which line must wait."
+    },
+    "mission": {
+      "story": "A new teammate arrives at the robot club. Buggy needs a welcome routine that ends with a clear Ready message.",
+      "goal": "Create an ordered welcome",
+      "connection": "No earlier coding is needed. Start with reading an instruction and predicting its effect."
     }
   },
   {
@@ -83,52 +157,115 @@
     "duration": 15,
     "summary": "Choose light colors and brightness to send a message.",
     "objectives": [
-      "Choose a group of lights",
-      "Set a color and brightness",
-      "Read red, green, and blue values"
+      "Design a clear status signal",
+      "Explain a worked example line by line",
+      "Build a sequence and design a different version"
     ],
     "steps": [
       {
-        "title": "Choose your lights",
-        "body": "light_on lets you choose lights such as \"front\", \"rear\", or \"all\". You also choose their color.\n\nThe luminance value means brightness. Use a whole number from 0 to 100; the example uses 30.",
-        "code": "light_on(\"front\", color=\"green\", luminance=30)",
-        "hint": "The first quoted word chooses which lights. The color value chooses their color.",
+        "phase": "Predict",
+        "title": "Your mission: Design a clear status signal",
+        "body": "A light signal has details: which lights, what color, and how bright. In light_on(\"front\", color=\"green\", luminance=30), \"front\" chooses a group; color and luminance name the other details. Luminance means brightness, from 0 to 100.\n\nPair color with a screen message so the meaning does not depend only on seeing color. Our worked routine leaves a ready signal on; it does not insert a timed wait.",
+        "hint": "Read the mission order and trace one action at a time. You can reason on paper without a robot.",
         "activity": {
           "type": "predict",
-          "prompt": "Which lights does this example turn green: the front lights or all lights?",
-          "answer": "The front lights. The first argument is \"front\"."
+          "prompt": "A routine turns front lights green and prints Ready. If the final line is light_off(), what stays visible and what changes?",
+          "answer": "The chassis lights turn off. The printed Ready message remains because light_off controls lights, not the screen."
         }
       },
       {
-        "title": "Create a signal",
-        "body": "You can give colors a meaning. For your project, green might mean ready and orange might mean waiting.\n\nThe program sets the color. You explain what that color means to people.",
-        "code": "light_on(\"all\", color=\"orange\", luminance=20)",
-        "hint": "Choose a message first, then choose a color that goes with it.",
-        "activity": {
-          "type": "try",
-          "prompt": "On paper, change the example so all lights are green at brightness 20. With your teacher and an Ultra, you can test your version.",
-          "answer": "Use light_on(\"all\", color=\"green\", luminance=20). Only the color needs to change."
+        "phase": "Explore",
+        "title": "Trace a worked example",
+        "body": "Named arguments tell you what a value controls. A color word is text, so it has quotes. Brightness is a number. Change one argument when comparing signals.\n\nlight_color instead accepts red, green, and blue amounts from 0 to 255, such as light_color(\"all\", 160, 0, 200). light_off() switches off all chassis lights immediately; it does not wait so a color can be seen.",
+        "language": "python",
+        "code": "clear()\nlight_on(\"front\", color=\"green\", luminance=30)\nprint_data(\"Ready\")",
+        "hint": "Track what each line changes and what stays the same. These are expected traces, not observed hardware results.",
+        "walkthrough": {
+          "title": "Read it, explain it, trace it",
+          "language": "python",
+          "lines": [
+            {
+              "code": "clear()",
+              "explanation": "Remove the old screen message.",
+              "result": "Expected screen: cleared; this does not control LEDs."
+            },
+            {
+              "code": "light_on(\"front\", color=\"green\", luminance=30)",
+              "explanation": "Choose front LEDs, green, and brightness 30.",
+              "result": "Expected front signal: green at 30% brightness."
+            },
+            {
+              "code": "print_data(\"Ready\")",
+              "explanation": "Explain the color in words.",
+              "result": "Expected final screen: Ready; front LEDs remain on."
+            }
+          ]
         }
       },
       {
-        "title": "Mix with RGB",
-        "body": "light_color mixes red, green, and blue. Each value is a whole number from 0 to 255. The example mixes red and blue.\n\nThe next line, light_off(), turns all chassis lights off immediately. This example shows the order of two commands; it does not leave the color on for viewing.",
-        "code": "light_color(\"all\", 160, 0, 200)\nlight_off()",
-        "hint": "Do not expect a long glow: there is no waiting instruction between these lines.",
-        "activity": {
-          "type": "predict",
-          "prompt": "After both lines finish, are the chassis lights on or off?",
-          "answer": "Off. light_off() is the final instruction, so it turns all chassis lights off."
+        "phase": "Build",
+        "title": "Build and check the sequence",
+        "body": "Build this specific version of the mission. Read the required order carefully. Checking compares your blocks with this task; it does not run a robot.",
+        "hint": "Separate light changes from screen changes; each controls a different output.",
+        "practice": {
+          "title": "Build: Design a clear status signal",
+          "prompt": "Build exactly this four-stage signal: turn all lights orange at 20, print Working, turn all lights off, then print Finished. Use every block. There is no timed pause in this exercise.",
+          "language": "python",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "print_data(\"Finished\")"
+            },
+            {
+              "id": "b2",
+              "text": "light_on(\"all\", color=\"orange\", luminance=20)"
+            },
+            {
+              "id": "b3",
+              "text": "light_off()"
+            },
+            {
+              "id": "b4",
+              "text": "print_data(\"Working\")"
+            }
+          ],
+          "solution": [
+            "b2",
+            "b4",
+            "b3",
+            "b1"
+          ],
+          "hints": [
+            "Separate light changes from screen changes; each controls a different output.",
+            "Working goes after the orange lights. Finished goes after switching them off.",
+            "The order is light_on, print Working, light_off, print Finished."
+          ],
+          "success": "The signal follows the requested four stages.",
+          "retry": "Check the Working and Finished messages against the light stages.",
+          "explanation": "A later print replaces the earlier printed text. Turning lights off does not clear the screen, so the final print supplies the new message."
         }
       },
       {
-        "title": "Design a two-state signal",
-        "body": "A good signal is easy to understand. Pair a light color with a screen message so someone does not have to rely on color alone.\n\nFor example, a ready signal could include the word \"Ready\".",
-        "hint": "Think about someone who cannot easily tell your two colors apart.",
+        "phase": "Create",
+        "title": "Make it yours and explain it",
+        "body": "Plan your version in the response box or on paper. Compare it with the three goals. This is a design and reflection, not an automatic hardware test. Real trials need your teacher, the matching robot, and its configured coding app.",
+        "hint": "Change the goal, then decide which earlier instructions or ideas to reuse. Explain one prediction before trying it.",
+        "challenge": {
+          "title": "Create a blue waiting signal",
+          "prompt": "Design a routine that first clears old text, turns the rear lights blue at brightness 25, and prints a waiting message. Then describe a separate finishing routine.",
+          "starter": "# Waiting routine\n# Finishing routine",
+          "criteria": [
+            "Use rear lights, blue, and brightness 25.",
+            "Give the waiting state a text message.",
+            "Explain how the finishing routine changes lights and message."
+          ],
+          "stretch": "Design a second status using a different supported color. Explain how its text helps distinguish the states."
+        },
         "activity": {
           "type": "reflect",
-          "prompt": "Choose a ready signal and a finished signal. What short screen message would go with each?"
-        }
+          "prompt": "Why do the screen and lights need separate instructions? Use your two states as an example."
+        },
+        "language": "python"
       }
     ],
     "quiz": {
@@ -144,12 +281,17 @@
     },
     "source": {
       "document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf; Train The Trainer - AlphaPi Buggy.pdf",
-      "pages": "API 4; Trainer 34"
+      "pages": "API 1, 4; Trainer 34"
     },
     "recap": {
-      "did": "You chose lights, colors, and brightness values.",
-      "bigIdea": "A useful signal connects an output, such as a color, to a clear meaning.",
-      "tryNext": "Design two signals with both a color and a short screen message."
+      "did": "This mission connects named arguments to separate light and screen signals.",
+      "bigIdea": "Reuse function calls and order. Now named arguments choose color and brightness.",
+      "tryNext": "Design a second status using a different supported color. Explain how its text helps distinguish the states."
+    },
+    "mission": {
+      "story": "The club has two workstations. Buggy must show that a station is ready, then announce that its job is finished.",
+      "goal": "Design a clear status signal",
+      "connection": "Reuse function calls and order. Now named arguments choose color and brightness."
     }
   },
   {
@@ -159,45 +301,115 @@
     "duration": 10,
     "summary": "Meet a robot that can sense things and follow your instructions.",
     "objectives": [
-      "Name one input and one output",
-      "Explain sense, decide, and act",
-      "Check which Buggy model you use"
+      "Map sense, decide, and act",
+      "Explain a worked example line by line",
+      "Build a sequence and design a different version"
     ],
     "steps": [
       {
-        "title": "A tiny robot, big possibilities",
-        "body": "Buggy can move, light up, make sounds, and sense things around it. Your code tells it what to do.\n\nThink of a delivery robot: it senses a box ahead, decides to stop, then stops its wheels.",
-        "hint": "Follow the order: first gather information, then choose, then act.",
+        "phase": "Predict",
+        "title": "Your mission: Map sense, decide, and act",
+        "body": "Buttons and sensors bring information in: inputs. Screens, lights, speakers, and motors do things: outputs. A program connects an input to a decision and an action.\n\nThe guides describe two models. Trainer AlphaPi has five line sensors and a dot-matrix screen; the Ultra API has seven line sensors and a larger screen. Our Python examples target Ultra. Confirm the class model with your teacher.",
+        "hint": "Read the mission order and trace one action at a time. You can reason on paper without a robot.",
         "activity": {
           "type": "predict",
-          "prompt": "A delivery robot finds a box in its path. Which comes first: sensing the box or choosing to stop?",
-          "answer": "Sensing comes first. The robot needs information about the box before it can choose a response."
+          "prompt": "A robot displays a warning about a box. Is the screen the part that measured the box, or the part showing the response? What input could provide distance?",
+          "answer": "The screen shows the response: it is an output. An ultrasonic sensor can measure distance as an input."
         }
       },
       {
-        "title": "Sort the parts",
-        "body": "An input brings information into the robot. Buttons and distance sensors are inputs.\n\nAn output does something you can notice. Motors move, lights glow, speakers sound, and screens show messages.",
-        "hint": "Ask: does this part collect information, or show an action?",
-        "activity": {
-          "type": "try",
-          "prompt": "On paper, sort these parts into inputs and outputs: button, speaker, distance sensor, motor.",
-          "answer": "Inputs: button and distance sensor. Outputs: speaker and motor."
+        "phase": "Explore",
+        "title": "Trace a worked example",
+        "body": "This is a plan, not Python. It keeps the thinking clear before we learn sensor commands.\n\nA sensor does not write your whole plan. You choose what readings mean and what action follows. Check your model instead of assuming all Buggies have identical parts.",
+        "language": "plan",
+        "code": "Sense: read information about an obstacle.\nDecide: choose a warning when the obstacle is near.\nAct: show a warning on the screen.",
+        "hint": "Track what each line changes and what stays the same. These are expected traces, not observed hardware results.",
+        "walkthrough": {
+          "title": "Read it, explain it, trace it",
+          "language": "plan",
+          "lines": [
+            {
+              "code": "Sense: read information about an obstacle.",
+              "explanation": "Gather information before choosing a response.",
+              "result": "Paper trace: imagine a nearby obstacle reading."
+            },
+            {
+              "code": "Decide: choose a warning when the obstacle is near.",
+              "explanation": "A decision connects the reading to a rule.",
+              "result": "Paper trace: the imagined reading matches the warning rule."
+            },
+            {
+              "code": "Act: show a warning on the screen.",
+              "explanation": "Use an output to tell a person.",
+              "result": "Paper trace: the planned output is a visible warning, not another measurement."
+            }
+          ]
         }
       },
       {
-        "title": "Know your model",
-        "body": "The two guides describe different Buggies. The trainer shows AlphaPi with five line sensors and a dot-matrix screen. The Python guide shows Ultra with seven line sensors and a larger screen.\n\nOur code examples are for Ultra. Ask your teacher which robot and coding app your class uses.",
-        "hint": "A robot name matters: similar-looking robots can use different parts and commands."
+        "phase": "Build",
+        "title": "Build and check the sequence",
+        "body": "Build this specific version of the mission. Read the required order carefully. Checking compares your blocks with this task; it does not run a robot.",
+        "hint": "Choose the information source before collecting information.",
+        "practice": {
+          "title": "Build: Map sense, decide, and act",
+          "prompt": "Build this exact design process: identify the distance input, collect its reading, decide whether to warn, then display the warning. Use all four plan blocks.",
+          "language": "plan",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Act: display a warning message."
+            },
+            {
+              "id": "b2",
+              "text": "Decide: choose a warning for a nearby box."
+            },
+            {
+              "id": "b3",
+              "text": "Identify: choose a distance sensor as the input."
+            },
+            {
+              "id": "b4",
+              "text": "Sense: collect a distance reading."
+            }
+          ],
+          "solution": [
+            "b3",
+            "b4",
+            "b2",
+            "b1"
+          ],
+          "hints": [
+            "Choose the information source before collecting information.",
+            "A decision needs the reading; the display comes after the decision.",
+            "Identify -> Sense -> Decide -> Act."
+          ],
+          "success": "Your plan connects input, decision, and output.",
+          "retry": "Find where information is needed before the next step can happen.",
+          "explanation": "The sensor supplies information; the program chooses a response; the screen communicates it. This checks a plan, not a real sensor."
+        }
       },
       {
-        "title": "Your first mission",
-        "body": "A robot follows a plan: sense, decide, act. You can plan a robot job before you have a robot.\n\nTry explaining your plan to a partner using those three words.",
-        "hint": "The distance sensor can sense. The program can decide. A screen can show the warning.",
+        "phase": "Create",
+        "title": "Make it yours and explain it",
+        "body": "Plan your version in the response box or on paper. Compare it with the three goals. This is a design and reflection, not an automatic hardware test. Real trials need your teacher, the matching robot, and its configured coding app.",
+        "hint": "Change the goal, then decide which earlier instructions or ideas to reuse. Explain one prediction before trying it.",
+        "challenge": {
+          "title": "Design a button helper",
+          "prompt": "Plan a robot that reacts to a button instead of distance. Choose an output and explain the input, decision, and action. Do not write a sensor API yet.",
+          "starter": "Input:\nDecision:\nOutput:",
+          "criteria": [
+            "Name a button as the input.",
+            "State a clear rule about the button.",
+            "Name an output and describe its response."
+          ],
+          "stretch": "Offer a second output that tells the same story, such as sound plus a message."
+        },
         "activity": {
           "type": "reflect",
-          "prompt": "Finish this plan: sense a nearby obstacle, decide whether it is too close, then _____. What output would you choose?",
-          "answer": "One possible plan is to show a warning on the screen. A sound or light could also help explain the warning."
-        }
+          "prompt": "How does your button plan reuse sense-decide-act but change the information it uses?"
+        },
+        "language": "plan"
       }
     ],
     "quiz": {
@@ -216,9 +428,14 @@
       "pages": "Trainer 4, 8, 10; API 1, 4"
     },
     "recap": {
-      "did": "You sorted robot parts into inputs and outputs.",
-      "bigIdea": "A robot senses information, follows a decision in its code, and acts.",
-      "tryNext": "Invent a robot helper. Name one thing it would sense and one thing it would do."
+      "did": "This mission maps information from an input through a decision to an output.",
+      "bigIdea": "You have programmed outputs. Now work backward: what information would make an output useful?",
+      "tryNext": "Offer a second output that tells the same story, such as sound plus a message."
+    },
+    "mission": {
+      "story": "A library wants a robot helper that notices a box in its delivery route and tells a person about it.",
+      "goal": "Map sense, decide, and act",
+      "connection": "You have programmed outputs. Now work backward: what information would make an output useful?"
     }
   },
   {
@@ -228,44 +445,120 @@
     "duration": 12,
     "summary": "Prepare your space and find the right place to code.",
     "objectives": [
-      "Choose a clear test space",
-      "Read the trainer-model status lights",
-      "Choose a workspace for your own code"
+      "Prepare a repeatable setup",
+      "Explain a worked example line by line",
+      "Build a sequence and design a different version"
     ],
     "steps": [
       {
-        "title": "Set up your workspace",
-        "body": "Use a clear, flat space for robot tests. Keep a line-following map away from direct sunlight.\n\nThe trainer explains that sunlight can confuse the infrared line sensors, which help the robot find a line.",
-        "hint": "A good test space helps you compare one attempt with the next.",
-        "activity": {
-          "type": "try",
-          "prompt": "Sketch a test space on paper. Mark the robot, a clear route, and a place away from direct sunlight. If you set up a real robot, do it with your teacher."
-        }
-      },
-      {
-        "title": "Read the status lights",
-        "body": "On the trainer's AlphaPi model, blue means power is on. Orange means USB or Bluetooth is connected. Red means charging, and green means fully charged.\n\nThese colors describe that model. Check your classroom robot with your teacher.",
-        "hint": "Look at the meaning of each color; do not guess from a different device.",
+        "phase": "Predict",
+        "title": "Your mission: Prepare a repeatable setup",
+        "body": "Start with a clear, flat test space away from direct sunlight, which can interfere with infrared line sensors. Ask your teacher to confirm the model and coding app.\n\nFor the trainer AlphaPi, blue means powered on, orange connected by USB/Bluetooth, red charging, and green fully charged. These are model-specific indicators. This website teaches lessons and checks answers; it does not pair or upload code.",
+        "hint": "Read the mission order and trace one action at a time. You can reason on paper without a robot.",
         "activity": {
           "type": "predict",
-          "prompt": "In the trainer guide, the AlphaPi charging light changes from red to green. What has changed?",
-          "answer": "The battery has finished charging. The guide labels red as charging and green as fully charged."
+          "prompt": "You see two robot IDs in a room. Why record your own robot ID before choosing a connection?",
+          "answer": "The ID identifies the intended robot. Choosing a nearby device without checking could select the other team's robot."
         }
       },
       {
-        "title": "Find the classroom connection",
-        "body": "For the trainer's Android-tablet setup, hold Button A while turning on the robot. Its screen shows a Bluetooth ID: a name made of letters and numbers.\n\nWrite down the ID and use it in the robotics app. Try this only with your teacher and the matching robot; another model may connect differently.",
-        "hint": "The ID helps the app find the intended robot in a room with several Buggies."
+        "phase": "Explore",
+        "title": "Trace a worked example",
+        "body": "These are the trainer's Android-tablet instructions, not a universal Ultra connection recipe. If they do not match your model, ask your teacher for the correct process.\n\nUse a creative workspace for custom programs. The trainer warns that TASK lesson workspaces may include hidden checking code that interferes with your own code. Do not install firmware just to follow this paper exercise.",
+        "language": "plan",
+        "code": "Confirm the trainer AlphaPi model with your teacher.\nHold Button A while turning on that robot.\nRecord the displayed Bluetooth ID.\nUse that ID in the robotics app to find the robot.",
+        "hint": "Track what each line changes and what stays the same. These are expected traces, not observed hardware results.",
+        "walkthrough": {
+          "title": "Read it, explain it, trace it",
+          "language": "plan",
+          "lines": [
+            {
+              "code": "Confirm the trainer AlphaPi model with your teacher.",
+              "explanation": "Use model-specific steps only for the matching robot.",
+              "result": "Paper expectation: you know whether these instructions apply."
+            },
+            {
+              "code": "Hold Button A while turning on that robot.",
+              "explanation": "The trainer uses this to display its Bluetooth ID.",
+              "result": "Expected on the matching setup: letters and numbers appear."
+            },
+            {
+              "code": "Record the displayed Bluetooth ID.",
+              "explanation": "Keep the identifier before searching in the app.",
+              "result": "Paper record: the ID is available for comparison."
+            },
+            {
+              "code": "Use that ID in the robotics app to find the robot.",
+              "explanation": "Match the connection choice to the recorded ID.",
+              "result": "Expected workflow: select the intended robot; no connection occurs here."
+            }
+          ]
+        }
       },
       {
-        "title": "Use a creative workspace",
-        "body": "Use the creative workspace for your own robot programs. The trainer says lesson TASK workspaces can include hidden checking code that gets in the way of custom code.\n\nThis website helps you learn and answer quizzes. It does not connect to a robot or send code to it.",
-        "hint": "Reading a code example here and running it in the robot app are separate actions.",
+        "phase": "Build",
+        "title": "Build and check the sequence",
+        "body": "Build this specific version of the mission. Read the required order carefully. Checking compares your blocks with this task; it does not run a robot.",
+        "hint": "Model confirmation comes before model-specific setup.",
+        "practice": {
+          "title": "Build: Prepare a repeatable setup",
+          "prompt": "Arrange this exact checklist: confirm model and space, record the ID using the matching setup, find that ID in the app, then open the creative workspace. Use all four blocks. This is the requested checklist, not a claim every app has only one setup order.",
+          "language": "plan",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Open the creative workspace for custom code."
+            },
+            {
+              "id": "b2",
+              "text": "Record the robot ID shown by the matching trainer setup."
+            },
+            {
+              "id": "b3",
+              "text": "Confirm the model and prepare a clear test space with your teacher."
+            },
+            {
+              "id": "b4",
+              "text": "Find the intended robot in the app using the recorded ID."
+            }
+          ],
+          "solution": [
+            "b3",
+            "b2",
+            "b4",
+            "b1"
+          ],
+          "hints": [
+            "Model confirmation comes before model-specific setup.",
+            "You need the recorded ID before searching for it.",
+            "Confirm -> Record -> Find -> Open."
+          ],
+          "success": "Your checklist matches the requested sequence.",
+          "retry": "Look for a step using information you have not collected yet.",
+          "explanation": "The checklist separates model checks, identification, connection, and custom coding. This website does not connect hardware."
+        }
+      },
+      {
+        "phase": "Create",
+        "title": "Make it yours and explain it",
+        "body": "Plan your version in the response box or on paper. Compare it with the three goals. This is a design and reflection, not an automatic hardware test. Real trials need your teacher, the matching robot, and its configured coding app.",
+        "hint": "Change the goal, then decide which earlier instructions or ideas to reuse. Explain one prediction before trying it.",
+        "challenge": {
+          "title": "Write a setup handover",
+          "prompt": "Write a note for another team using a different Buggy model. Say what to confirm, which steps are model-specific, and where custom code belongs.",
+          "starter": "Confirm:\nModel-specific steps:\nCoding workspace:",
+          "criteria": [
+            "Ask a teacher to confirm model and app.",
+            "Label the Button A ID workflow as trainer-model guidance.",
+            "Choose a creative workspace for custom code."
+          ],
+          "stretch": "Add a check for lighting and a clear testing area, with a reason for each."
+        },
         "activity": {
           "type": "reflect",
-          "prompt": "Where would you read these lessons, and where would you run your robot code?",
-          "answer": "Read and practice your thinking on this website. With your teacher, use the configured robot coding app to run code on the correct robot."
-        }
+          "prompt": "Which item in your handover prevents a plausible mistake, and why?"
+        },
+        "language": "plan"
       }
     ],
     "quiz": {
@@ -284,9 +577,14 @@
       "pages": "13, 16, 22–23, 42, 44"
     },
     "recap": {
-      "did": "You planned a testing space and learned where robot code belongs.",
-      "bigIdea": "Check the robot model, connection, and workspace before trying a program.",
-      "tryNext": "Explain the difference between this learning website and your classroom robot coding app."
+      "did": "This mission turns model checks and connection details into a repeatable setup plan.",
+      "bigIdea": "An ordered program needs an ordered setup. Use model information before following connection steps.",
+      "tryNext": "Add a check for lighting and a clear testing area, with a reason for each."
+    },
+    "mission": {
+      "story": "Two groups share a classroom. Find your own robot and a workspace where custom code will not conflict with lesson checks.",
+      "goal": "Prepare a repeatable setup",
+      "connection": "An ordered program needs an ordered setup. Use model information before following connection steps."
     }
   },
   {
@@ -296,48 +594,120 @@
     "duration": 18,
     "summary": "Read a short route and learn which moves stop by themselves.",
     "objectives": [
-      "Tell move and run apart",
-      "Include a speed in each move",
-      "Sketch a route in centimeters"
+      "Trace a two-part route",
+      "Explain a worked example line by line",
+      "Build a sequence and design a different version"
     ],
     "steps": [
       {
-        "title": "A move with an ending",
-        "body": "move travels a chosen distance in centimeters, then stops. The example moves forward 20 cm at speed 15.\n\nWe write the speed each time because the manual gives two different default speeds. Try real movement only with your teacher and an Ultra in a clear space.",
-        "code": "move(\"forward\", 20, speed=15)",
-        "hint": "In this call, 20 is the distance and 15 is the speed.",
+        "phase": "Predict",
+        "title": "Your mission: Trace a two-part route",
+        "body": "move(\"forward\", 20, speed=15) travels 20 centimeters, then stops. Distance tells how far; speed tells how quickly. Always write speed because the guide has conflicting default labels.\n\nturn(angle=90, speed=20) makes a clockwise quarter-turn and waits for it to finish. A negative angle turns counterclockwise. The manual lists 10-degree precision, so a real path can differ from a drawing. Paper tracing needs no robot; real movement needs your teacher, an Ultra, and a clear area.",
+        "hint": "Read the mission order and trace one action at a time. You can reason on paper without a robot.",
         "activity": {
           "type": "predict",
-          "prompt": "When this move call finishes, should the robot keep driving or stop?",
-          "answer": "It should stop after the chosen 20 cm distance. That stopping behavior is part of move."
+          "prompt": "Start facing the top of a page. Move forward, turn clockwise 90 degrees, and move forward again. Which direction is the second move?",
+          "answer": "Toward the right side of the page. The turn changes what forward means for the next move."
         }
       },
       {
-        "title": "Turn your route",
-        "body": "turn(angle=90) asks for a clockwise quarter-turn. A negative angle turns the other way. The next line waits for the turn to finish.\n\nThe manual lists 10-degree precision. Real turns may not match your drawing perfectly.",
-        "code": "turn(angle=90, speed=20)\nmove(\"forward\", 20, speed=15)",
-        "hint": "Trace the direction the robot faces after the turn, then follow its forward move.",
+        "phase": "Explore",
+        "title": "Trace a worked example",
+        "body": "Track both position and direction. Identical move calls can lead in different directions if a turn happens between them.\n\nrun keeps moving until another movement command or stop_moving(). Immediate run then stop calls do not create a timed journey. Our route uses distance-based move, so each segment has an ending.",
+        "language": "python",
+        "code": "move(\"forward\", 20, speed=15)\nturn(angle=90, speed=20)\nmove(\"forward\", 20, speed=15)\nprint_data(\"Delivered\")",
+        "hint": "Track what each line changes and what stays the same. These are expected traces, not observed hardware results.",
+        "walkthrough": {
+          "title": "Read it, explain it, trace it",
+          "language": "python",
+          "lines": [
+            {
+              "code": "move(\"forward\", 20, speed=15)",
+              "explanation": "Travel the first side, using centimeters.",
+              "result": "Paper path: 20 cm toward the top; then stop."
+            },
+            {
+              "code": "turn(angle=90, speed=20)",
+              "explanation": "Rotate clockwise before the next move.",
+              "result": "Paper direction: now facing right."
+            },
+            {
+              "code": "move(\"forward\", 20, speed=15)",
+              "explanation": "Travel forward in the new direction.",
+              "result": "Paper path: 20 cm right; then stop."
+            },
+            {
+              "code": "print_data(\"Delivered\")",
+              "explanation": "Give the finish a visible message.",
+              "result": "Expected final message: Delivered after movement."
+            }
+          ]
+        }
+      },
+      {
+        "phase": "Build",
+        "title": "Build and check the sequence",
+        "body": "Build this specific version of the mission. Read the required order carefully. Checking compares your blocks with this task; it does not run a robot.",
+        "hint": "Find the 10 cm move for the first segment.",
+        "practice": {
+          "title": "Build: Trace a two-part route",
+          "prompt": "Build exactly this route: forward 10 cm, turn counterclockwise 90 degrees, forward 30 cm, then print Arrived. Use every block and keep speed arguments.",
+          "language": "python",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "turn(angle=-90, speed=20)"
+            },
+            {
+              "id": "b2",
+              "text": "print_data(\"Arrived\")"
+            },
+            {
+              "id": "b3",
+              "text": "move(\"forward\", 10, speed=15)"
+            },
+            {
+              "id": "b4",
+              "text": "move(\"forward\", 30, speed=15)"
+            }
+          ],
+          "solution": [
+            "b3",
+            "b1",
+            "b4",
+            "b2"
+          ],
+          "hints": [
+            "Find the 10 cm move for the first segment.",
+            "A negative angle makes the counterclockwise turn.",
+            "10 cm move -> -90 turn -> 30 cm move -> Arrived."
+          ],
+          "success": "Your program matches the specified route.",
+          "retry": "Check distances and turn sign as well as order.",
+          "explanation": "This paper program encodes two distances with a turn between them. It does not verify a physical endpoint."
+        }
+      },
+      {
+        "phase": "Create",
+        "title": "Make it yours and explain it",
+        "body": "Plan your version in the response box or on paper. Compare it with the three goals. This is a design and reflection, not an automatic hardware test. Real trials need your teacher, the matching robot, and its configured coding app.",
+        "hint": "Change the goal, then decide which earlier instructions or ideas to reuse. Explain one prediction before trying it.",
+        "challenge": {
+          "title": "Route to a second station",
+          "prompt": "Plan two moves of different lengths with a clockwise quarter-turn between them. Finish with your own station message. Draw the route and name the starting direction.",
+          "starter": "# First distance\n# Clockwise turn\n# Second distance\n# Station message",
+          "criteria": [
+            "Use two different distances within 0-100 cm.",
+            "Put a 90-degree turn between moves and include explicit speeds.",
+            "Show a final message and draw the expected endpoint."
+          ],
+          "stretch": "Change only the turn sign. Explain how your drawing changes before a teacher-supervised test."
+        },
         "activity": {
-          "type": "predict",
-          "prompt": "Imagine the robot starts facing the top of your page. After a clockwise quarter-turn, which side will it face?",
-          "answer": "It will face the right side of the page. Its next forward move goes in that new direction."
-        }
-      },
-      {
-        "title": "Continuous means keep going",
-        "body": "run keeps the robot moving until another movement command or stop_moving. move has a distance and stops by itself.\n\nThese two lines start and stop immediately. They show the stop command, not a timed trip.",
-        "code": "run(\"forward\", speed=15)\nstop_moving()",
-        "hint": "The code has no wait between starting and stopping."
-      },
-      {
-        "title": "Draw before you drive",
-        "body": "Plan your route on paper first: forward 20 cm, turn clockwise 90 degrees, then forward 20 cm.\n\nMark the start, the robot's starting direction, and the finish. Test on hardware only with your teacher and an Ultra.",
-        "hint": "Use an arrow for the starting direction so \"forward\" has a clear meaning.",
-        "activity": {
-          "type": "try",
-          "prompt": "Sketch the route starting toward the top of the page. What shape do the two straight parts make?",
-          "answer": "They make an L-shaped route: one part goes up the page and the next goes right."
-        }
+          "type": "reflect",
+          "prompt": "How did tracking direction help you predict the second move?"
+        },
+        "language": "python"
       }
     ],
     "quiz": {
@@ -353,12 +723,17 @@
     },
     "source": {
       "document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf",
-      "pages": "3"
+      "pages": "API 1, 3"
     },
     "recap": {
-      "did": "You traced a short route and compared move with run.",
-      "bigIdea": "Distance, speed, and direction do different jobs. move stops at its distance; run needs another movement or stop command.",
-      "tryNext": "Redraw the L-shaped route with 10 cm sides. Identify which numbers in the move calls would change."
+      "did": "This mission traces position and direction through distance-based movement.",
+      "bigIdea": "Reuse ordered calls and final messages. Movement adds distance, speed, and changing direction.",
+      "tryNext": "Change only the turn sign. Explain how your drawing changes before a teacher-supervised test."
+    },
+    "mission": {
+      "story": "Buggy must deliver a paper parcel along two sides of a small square, then tell the team it has arrived.",
+      "goal": "Trace a two-part route",
+      "connection": "Reuse ordered calls and final messages. Movement adds distance, speed, and changing direction."
     }
   },
   {
@@ -368,53 +743,134 @@
     "duration": 18,
     "summary": "Ask a yes-or-no question and choose a screen response.",
     "objectives": [
-      "Read True and False",
-      "Follow an if/else choice",
-      "Explain a one-time button check"
+      "Choose one response",
+      "Explain a worked example line by line",
+      "Build a sequence and design a different version"
     ],
     "steps": [
       {
-        "title": "Ask a yes-or-no question",
-        "body": "is_pressed asks about a button and returns True or False: yes or no. This kind of value is called a Boolean.\n\nThe button choices are \"A\", \"B\", \"none\", and \"any\". Our example asks about A.",
-        "code": "pressed = is_pressed(\"A\")\nprint_data(pressed)",
-        "hint": "The variable pressed remembers the answer from this one check.",
+        "phase": "Predict",
+        "title": "Your mission: Choose one response",
+        "body": "is_pressed(\"A\") returns True or False: a Boolean, or yes/no answer. pressed = ... stores it in a variable. The = sign stores a value; it is not a question.\n\nif reads a condition. An indented line belongs to its branch. else supplies the other branch. This is one check now, not a wait for a future press. Button names are quoted: \"A\", \"B\", \"none\", or \"any\".",
+        "hint": "Read the mission order and trace one action at a time. You can reason on paper without a robot.",
         "activity": {
           "type": "predict",
-          "prompt": "If Button A is pressed when the check happens, what value is stored in pressed?",
-          "answer": "True. That says the button condition was true at the time it was checked."
+          "prompt": "A is released when the code checks it, then pressed after the program ends. Would the old result change by itself?",
+          "answer": "No. The stored result describes the earlier check. Another read is needed to notice the later press."
         }
       },
       {
-        "title": "Choose a response",
-        "body": "if chooses what to do when a condition is true. else chooses what to do otherwise. The spaces at the start of each line show which instructions belong together.\n\nThis example checks once. It does not wait for you to press A later.",
-        "code": "if is_pressed(\"A\"):\n    display(\"tick\")\nelse:\n    display(\"circle\")",
-        "hint": "Follow the if branch for True and the else branch for False.",
-        "activity": {
-          "type": "try",
-          "prompt": "Trace the example twice on paper: once with A pressed, and once with A released. Write the picture for each case.",
-          "answer": "A pressed: tick. A released: circle. Only one of those two branches runs for each check."
+        "phase": "Explore",
+        "title": "Trace a worked example",
+        "body": "Trace once with True and once with False. Only one picture branch runs, but the unindented sound comes after both possible branches.\n\nA remote can supply words with get_remote_key(). key == \"up\" compares values using ==. Do not confuse this with =, which stores a value.",
+        "language": "python",
+        "code": "pressed = is_pressed(\"A\")\nif pressed:\n    display(\"tick\")\nelse:\n    display(\"circle\")\nplay_sound(\"correct\")",
+        "hint": "Track what each line changes and what stays the same. These are expected traces, not observed hardware results.",
+        "walkthrough": {
+          "title": "Read it, explain it, trace it",
+          "language": "python",
+          "lines": [
+            {
+              "code": "pressed = is_pressed(\"A\")",
+              "explanation": "Store one answer. Imagine True for this paper trace.",
+              "result": "Paper value: pressed is True."
+            },
+            {
+              "code": "if pressed:",
+              "explanation": "Use the stored Boolean to choose a branch.",
+              "result": "Paper trace: enter the if branch."
+            },
+            {
+              "code": "    display(\"tick\")",
+              "explanation": "Indent the output that belongs to True.",
+              "result": "Expected chosen picture: tick."
+            },
+            {
+              "code": "else:",
+              "explanation": "Offer an alternative for False.",
+              "result": "Paper trace: this alternative is skipped."
+            },
+            {
+              "code": "    display(\"circle\")",
+              "explanation": "This output belongs only to else.",
+              "result": "Paper trace: circle is not displayed for True."
+            },
+            {
+              "code": "play_sound(\"correct\")",
+              "explanation": "No indentation: this is after the whole decision.",
+              "result": "Expected sound: correct, after either branch."
+            }
+          ]
         }
       },
       {
-        "title": "Meet remote input",
-        "body": "get_remote_key gives a word such as \"up\", \"down\", \"left\", \"right\", or \"none\". The variable key remembers it.\n\nThe double equals sign, ==, asks whether two values match.",
-        "code": "key = get_remote_key()\nif key == \"up\":\n    display(\"up\")\nelse:\n    clear()",
-        "hint": "key == \"up\" is a question. It does not put a new value into key.",
-        "activity": {
-          "type": "predict",
-          "prompt": "If key is \"none\", does this example show the up arrow or clear the screen?",
-          "answer": "It clears the screen. \"none\" does not equal \"up\", so the else branch runs."
+        "phase": "Build",
+        "title": "Build and check the sequence",
+        "body": "Build this specific version of the mission. Read the required order carefully. Checking compares your blocks with this task; it does not run a robot.",
+        "hint": "Read and store the button before testing the variable.",
+        "practice": {
+          "title": "Build: Choose one response",
+          "prompt": "Choose four of the five blocks. Build this exact one-time check: read B into pressed, show heart if True or cross otherwise, then play correct after the whole decision. Leave the block that reads the wrong button unused. Keep each multi-line branch block intact.",
+          "language": "python",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "else:\n    display(\"cross\")"
+            },
+            {
+              "id": "b2",
+              "text": "play_sound(\"correct\")"
+            },
+            {
+              "id": "b3",
+              "text": "pressed = is_pressed(\"B\")"
+            },
+            {
+              "id": "b4",
+              "text": "if pressed:\n    display(\"heart\")"
+            },
+            {
+              "id": "b5",
+              "text": "pressed = is_pressed(\"A\")"
+            }
+          ],
+          "solution": [
+            "b3",
+            "b4",
+            "b1",
+            "b2"
+          ],
+          "hints": [
+            "Compare the quoted button name with the mission: it asks for B, not A.",
+            "if must come before its matching else. The final sound is unindented.",
+            "Read B -> if heart -> else cross -> final sound."
+          ],
+          "success": "Your branches and final action follow the requested order.",
+          "retry": "Check the button argument first, then the read, if/else pair, and final sound.",
+          "explanation": "True chooses heart; False chooses cross. The sound is outside both branches and follows either result. The unused A read is valid Python for a different button, but does not meet this mission."
         }
       },
       {
-        "title": "Predict both branches",
-        "body": "You can keep a decision and change its response. For example, choose another supported picture for the if branch.\n\nIf you test a button on an Ultra, work with your teacher and hold the button before running this one-time check.",
-        "hint": "Change a display picture while leaving the if and else lines in place.",
+        "phase": "Create",
+        "title": "Make it yours and explain it",
+        "body": "Plan your version in the response box or on paper. Compare it with the three goals. This is a design and reflection, not an automatic hardware test. Real trials need your teacher, the matching robot, and its configured coding app.",
+        "hint": "Change the goal, then decide which earlier instructions or ideas to reuse. Explain one prediction before trying it.",
+        "challenge": {
+          "title": "Design a quieter button check",
+          "prompt": "Read Button A once. Show square if pressed and triangle otherwise. Do not play sound. Write predictions for both True and False.",
+          "starter": "pressed = is_pressed(\"A\")\n# Add your two branches",
+          "criteria": [
+            "Store one Button A reading.",
+            "Use indented if/else branches for square and triangle.",
+            "Explain both outcomes and the single-check limit."
+          ],
+          "stretch": "Plan a remote-key version using get_remote_key and == \"up\". Explain what happens for \"none\"."
+        },
         "activity": {
           "type": "reflect",
-          "prompt": "Why would pressing A after this short program has finished not change its result?",
-          "answer": "The program already checked the button and finished. It would need another check to notice the later press."
-        }
+          "prompt": "Which indentation tells you an instruction belongs to only one branch?"
+        },
+        "language": "python"
       }
     ],
     "quiz": {
@@ -430,12 +886,17 @@
     },
     "source": {
       "document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf",
-      "pages": "2"
+      "pages": "1-2"
     },
     "recap": {
-      "did": "You followed if and else branches for button and remote inputs.",
-      "bigIdea": "A condition chooses which instruction runs. A single check only knows what happened at that moment.",
-      "tryNext": "Replace tick and circle with two other supported pictures. Predict both branches before testing."
+      "did": "This mission follows one stored button reading through two possible branches.",
+      "bigIdea": "You can sequence outputs. A condition now selects which output runs, using an input.",
+      "tryNext": "Plan a remote-key version using get_remote_key and == \"up\". Explain what happens for \"none\"."
+    },
+    "mission": {
+      "story": "At the robot club door, Button A should choose a tick for ready or a circle for waiting, then mark the check as finished.",
+      "goal": "Choose one response",
+      "connection": "You can sequence outputs. A condition now selects which output runs, using an input."
     }
   },
   {
@@ -445,52 +906,139 @@
     "duration": 20,
     "summary": "Measure distance and learn when a reading is missing.",
     "objectives": [
-      "Read distance in millimeters",
-      "Explain the special value 3001",
-      "Compare a reading with a chosen distance"
+      "Handle three distance cases",
+      "Explain a worked example line by line",
+      "Build a sequence and design a different version"
     ],
     "steps": [
       {
-        "title": "Measure before moving",
-        "body": "get_US_distance reads Ultra's distance sensor. It uses millimeters, or mm: 10 mm equals 1 cm.\n\nValid readings run from 50 to 3000 mm. The special value 3001 means out of range, not an exact distance.",
-        "code": "distance = get_US_distance()\nprint_data(distance)",
-        "hint": "To change millimeters to centimeters, divide by 10.",
+        "phase": "Predict",
+        "title": "Your mission: Handle three distance cases",
+        "body": "get_US_distance() returns millimeters: 10 mm is 1 cm. Valid readings are 50-3000 mm. The special value 3001 means out of range, not an exact distance or proof of a clear route.\n\nOur threshold is 200 mm, or 20 cm. < means strictly below. elif means otherwise, test this next condition. This stationary example samples once; it is not continuous obstacle protection.",
+        "hint": "Read the mission order and trace one action at a time. You can reason on paper without a robot.",
         "activity": {
           "type": "predict",
-          "prompt": "A reading is 150 mm. How many centimeters is that?",
-          "answer": "15 cm. There are 10 millimeters in each centimeter, so 150 divided by 10 is 15."
+          "prompt": "Which reading triggers Nearby: 150, exactly 200, or 3001? Explain the boundary and missing-value cases.",
+          "answer": "150 triggers Nearby. Exactly 200 is not below 200. The value 3001 needs its own Out of range message."
         }
       },
       {
-        "title": "Pick a threshold",
-        "body": "Choose a distance for your warning. Here it is 200 mm, which is 20 cm. A chosen cut-off like this is called a threshold.\n\nThe program checks once. It handles 3001 separately, then warns for a valid reading below 200. It is a reading exercise, not continuous obstacle protection.",
-        "code": "distance = get_US_distance()\nif distance == 3001:\n    print_data(\"Out of range\")\nelif distance < 200:\n    stop_moving()\n    light_on(\"front\", color=\"red\", luminance=30)\n    print_data(\"Obstacle nearby\")\nelse:\n    print_data(\"Distance recorded\")",
-        "hint": "Start at the top. elif means \"otherwise, check this next condition\".",
-        "activity": {
-          "type": "predict",
-          "prompt": "For distance = 150, which message appears: \"Out of range\", \"Obstacle nearby\", or \"Distance recorded\"?",
-          "answer": "\"Obstacle nearby\". 150 is not 3001, and 150 is below 200."
+        "phase": "Explore",
+        "title": "Trace a worked example",
+        "body": "The order gives 3001 a clear meaning before deciding whether a reading is near. Trace 150, 200, and 3001 separately; each chooses one message.\n\nA threshold is a rule you choose, not an extra sensor. Changing 200 changes the rule, not the sensor range.",
+        "language": "python",
+        "code": "distance = get_US_distance()\nif distance == 3001:\n    print_data(\"Out of range\")\nelif distance < 200:\n    print_data(\"Nearby\")\nelse:\n    print_data(\"Reading recorded\")",
+        "hint": "Track what each line changes and what stays the same. These are expected traces, not observed hardware results.",
+        "walkthrough": {
+          "title": "Read it, explain it, trace it",
+          "language": "python",
+          "lines": [
+            {
+              "code": "distance = get_US_distance()",
+              "explanation": "Store one reading. Use 150 for the paper trace.",
+              "result": "Paper value: 150 mm."
+            },
+            {
+              "code": "if distance == 3001:",
+              "explanation": "First test the special missing-reading value.",
+              "result": "Paper trace: False for 150."
+            },
+            {
+              "code": "    print_data(\"Out of range\")",
+              "explanation": "Explain missing data instead of inventing a distance.",
+              "result": "Paper trace: skipped."
+            },
+            {
+              "code": "elif distance < 200:",
+              "explanation": "If data was not missing, test the threshold.",
+              "result": "Paper trace: True because 150 < 200."
+            },
+            {
+              "code": "    print_data(\"Nearby\")",
+              "explanation": "Show the selected warning.",
+              "result": "Expected screen for this trace: Nearby."
+            },
+            {
+              "code": "else:",
+              "explanation": "Handle other valid readings.",
+              "result": "Paper trace: skipped for 150."
+            },
+            {
+              "code": "    print_data(\"Reading recorded\")",
+              "explanation": "Avoid claiming a safe route from one reading.",
+              "result": "Expected for valid readings from 200 to 3000: Reading recorded."
+            }
+          ]
         }
       },
       {
-        "title": "Collect observations",
-        "body": "You can practice with made-up readings before measuring. Compare 100, 250, and 3001 with the program's conditions.\n\nFor real measurements, keep the robot stationary. With your teacher and an Ultra, use a ruler to place an object at different distances and record the readings.",
-        "hint": "Treat 3001 as its own case before comparing with the warning distance.",
-        "activity": {
-          "type": "try",
-          "prompt": "On paper, match 100, 250, and 3001 to the three messages in the example.",
-          "answer": "100: \"Obstacle nearby\". 250: \"Distance recorded\". 3001: \"Out of range\"."
+        "phase": "Build",
+        "title": "Build and check the sequence",
+        "body": "Build this specific version of the mission. Read the required order carefully. Checking compares your blocks with this task; it does not run a robot.",
+        "hint": "Start with the assignment so distance has a value.",
+        "practice": {
+          "title": "Build: Handle three distance cases",
+          "prompt": "Choose four of the five blocks. Build this exact order: read once, report Out of range for 3001 first, then warn Very close below 100 mm, otherwise print Reading recorded. Leave the block that mislabels missing data unused; keep each branch block intact.",
+          "language": "python",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "elif distance < 100:\n    print_data(\"Very close\")"
+            },
+            {
+              "id": "b2",
+              "text": "else:\n    print_data(\"Reading recorded\")"
+            },
+            {
+              "id": "b3",
+              "text": "distance = get_US_distance()"
+            },
+            {
+              "id": "b4",
+              "text": "if distance == 3001:\n    print_data(\"Out of range\")"
+            },
+            {
+              "id": "b5",
+              "text": "if distance == 3001:\n    print_data(\"Reading recorded\")"
+            }
+          ],
+          "solution": [
+            "b3",
+            "b4",
+            "b1",
+            "b2"
+          ],
+          "hints": [
+            "A reading of 3001 must say Out of range, not claim a valid reading was recorded.",
+            "The missing-data test is if; the threshold is elif.",
+            "Read -> if 3001 -> elif below 100 -> else."
+          ],
+          "success": "The three cases are ordered correctly.",
+          "retry": "Compare the two 3001 blocks: which message honestly describes missing data? Then check read/if/elif/else order.",
+          "explanation": "80 gives Very close; 100 gives Reading recorded; 3001 gives Out of range. These are authored paper cases. The unused block treats 3001 like a valid measurement; the guide gives it a special missing-data meaning."
         }
       },
       {
-        "title": "Explain the decision",
-        "body": "An out-of-range reading does not tell you exactly where an object is. It also does not prove that the path is clear.\n\nUseful programs explain when a measurement is missing.",
-        "hint": "Think of 3001 as a message about the measurement, not a ruler reading.",
+        "phase": "Create",
+        "title": "Make it yours and explain it",
+        "body": "Plan your version in the response box or on paper. Compare it with the three goals. This is a design and reflection, not an automatic hardware test. Real trials need your teacher, the matching robot, and its configured coding app.",
+        "hint": "Change the goal, then decide which earlier instructions or ideas to reuse. Explain one prediction before trying it.",
+        "challenge": {
+          "title": "Make a 300 mm measuring rule",
+          "prompt": "Create a one-read program using a 300 mm threshold and a message of your choice. Keep the separate 3001 case. Trace 250, 300, and 3001.",
+          "starter": "distance = get_US_distance()\n# Handle missing data, then your threshold",
+          "criteria": [
+            "Handle 3001 without treating it as a distance.",
+            "Use a strict below-300 comparison.",
+            "Explain all three traces including exactly 300."
+          ],
+          "stretch": "Describe what extra behavior a continuously checking robot would need. Do not claim this one-read program supplies it."
+        },
         "activity": {
           "type": "reflect",
-          "prompt": "Why should the robot show \"Out of range\" instead of saying \"The path is clear\"?",
-          "answer": "The sensor has not supplied a valid distance. The program does not have enough information to claim that the path is clear."
-        }
+          "prompt": "Why is a boundary case such as exactly 300 useful when checking your rule?"
+        },
+        "language": "python"
       }
     ],
     "quiz": {
@@ -506,12 +1054,17 @@
     },
     "source": {
       "document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf; Train The Trainer - AlphaPi Buggy.pdf",
-      "pages": "API 4; Trainer 34"
+      "pages": "API 1, 4; Trainer 34"
     },
     "recap": {
-      "did": "You converted distance units and followed a warning decision.",
-      "bigIdea": "Check whether a reading is valid before using it to make a decision.",
-      "tryNext": "Trace the example for a reading of exactly 200 mm. Remember that < means below, not equal to."
+      "did": "This mission distinguishes nearby, boundary, and out-of-range distance cases.",
+      "bigIdea": "Reuse stored input and if/else. Add elif to choose between more than two cases.",
+      "tryNext": "Describe what extra behavior a continuously checking robot would need. Do not claim this one-read program supplies it."
+    },
+    "mission": {
+      "story": "Before a delivery demo, Buggy is a stationary measuring helper. It must distinguish a nearby object from a missing distance reading.",
+      "goal": "Handle three distance cases",
+      "connection": "Reuse stored input and if/else. Add elif to choose between more than two cases."
     }
   },
   {
@@ -521,52 +1074,130 @@
     "duration": 20,
     "summary": "Read the numbers that help a robot notice a black line.",
     "objectives": [
-      "Read seven sensor values",
-      "Explain what 0 and 1 mean",
-      "Use a quoted sensor name"
+      "Read a list of line clues",
+      "Explain a worked example line by line",
+      "Build a sequence and design a different version"
     ],
     "steps": [
       {
-        "title": "Seven little clues",
-        "body": "read_LTS gives a list of seven whole numbers for Ultra. A 1 means black line. A 0 means white or no line.\n\nUltra sensors are numbered 0 to 6. The trainer's older robot has five sensors, so its diagram is not the Ultra layout.",
-        "code": "readings = read_LTS()\nprint_data(readings)",
-        "hint": "Count the values, then use the 0/1 key to read each one.",
+        "phase": "Predict",
+        "title": "Your mission: Read a list of line clues",
+        "body": "Ultra read_LTS() returns seven whole numbers. Each 1 means black line; 0 means white or no line. The sensors are named 0 through 6.\n\nA list position also starts at 0, so readings[3] is its fourth item. The older trainer diagram has five sensors; do not use it as the Ultra layout. These examples read while stationary and do not steer.",
+        "hint": "Read the mission order and trace one action at a time. You can reason on paper without a robot.",
         "activity": {
           "type": "predict",
-          "prompt": "In the example list [0, 0, 1, 1, 0, 0, 0], how many sensors report a black line?",
-          "answer": "Two sensors report a black line, because the list contains two 1s."
+          "prompt": "In [0, 0, 1, 0, 0, 0, 0], which sensor number reports black: 2 or 3? Explain how counting from zero helps.",
+          "answer": "Sensor 2. The first three positions are 0, 1, and 2, so the third item is sensor 2."
         }
       },
       {
-        "title": "Check one sensor",
-        "body": "is_on_line checks one sensor. Its name must be text in quotes, such as \"3\". The guide allows \"0\" through \"6\", plus \"all\".\n\nThis example checks sensor 3. We do not assume where that sensor sits on your robot.",
-        "code": "if is_on_line(\"3\"):\n    display(\"tick\")\nelse:\n    display(\"cross\")",
-        "hint": "Keep the quotes around the sensor name, just as you do for a display picture.",
-        "activity": {
-          "type": "predict",
-          "prompt": "If sensor 3 detects a line, will this code show a tick or a cross?",
-          "answer": "A tick. The condition is true, so the instruction under if runs."
+        "phase": "Explore",
+        "title": "Trace a worked example",
+        "body": "A stored list is a snapshot, not a live connection. If the map moves later, the old list does not update itself.\n\nis_on_line(\"3\") is a separate one-time check that takes a quoted sensor name, not an integer. The guide allows \"0\" through \"6\" and \"all\". Check physical positions on the actual model before planning steering.",
+        "language": "python",
+        "code": "readings = read_LTS()\nsample = readings[3]\nif sample == 1:\n    display(\"tick\")\nelse:\n    display(\"cross\")",
+        "hint": "Track what each line changes and what stays the same. These are expected traces, not observed hardware results.",
+        "walkthrough": {
+          "title": "Read it, explain it, trace it",
+          "language": "python",
+          "lines": [
+            {
+              "code": "readings = read_LTS()",
+              "explanation": "Store seven readings. Use [0,0,0,1,0,0,0] for this paper trace.",
+              "result": "Paper list: only the fourth item is 1."
+            },
+            {
+              "code": "sample = readings[3]",
+              "explanation": "Read the fourth item using zero-based indexing.",
+              "result": "Paper value: sample is 1."
+            },
+            {
+              "code": "if sample == 1:",
+              "explanation": "Compare the stored value with black-line value 1.",
+              "result": "Paper condition: True."
+            },
+            {
+              "code": "    display(\"tick\")",
+              "explanation": "Choose tick for the black-line case.",
+              "result": "Expected picture: tick."
+            },
+            {
+              "code": "else:",
+              "explanation": "Supply the alternative for 0.",
+              "result": "Paper trace: skipped."
+            },
+            {
+              "code": "    display(\"cross\")",
+              "explanation": "Choose cross for the no-line case.",
+              "result": "Expected for a separate 0 sample: cross."
+            }
+          ]
         }
       },
       {
-        "title": "Move the map, observe the values",
-        "body": "A sensor list gives clues about the map below the robot. Write down which values change as the surface changes.\n\nFor a real test, work with your teacher and an Ultra. Keep the wheels stationary while moving black and white sections beneath the sensors.",
-        "hint": "A change from 0 to 1 means that sensor changed to detecting black.",
-        "activity": {
-          "type": "try",
-          "prompt": "Compare [0, 0, 0, 0, 0, 0, 0] with [0, 0, 0, 1, 0, 0, 0]. Count from sensor 0: which sensor changed?",
-          "answer": "Sensor 3 changed. It is the fourth value because numbering starts at 0."
+        "phase": "Build",
+        "title": "Build and check the sequence",
+        "body": "Build this specific version of the mission. Read the required order carefully. Checking compares your blocks with this task; it does not run a robot.",
+        "hint": "The sensor name is quoted; read it before using on_line.",
+        "practice": {
+          "title": "Build: Read a list of line clues",
+          "prompt": "Build exactly this check: read sensor \"2\" into on_line, show tick if True or cross otherwise, then print Check finished after the decision. Use all four blocks. The final text deliberately becomes the final screen.",
+          "language": "python",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "if on_line:\n    display(\"tick\")"
+            },
+            {
+              "id": "b2",
+              "text": "else:\n    display(\"cross\")"
+            },
+            {
+              "id": "b3",
+              "text": "print_data(\"Check finished\")"
+            },
+            {
+              "id": "b4",
+              "text": "on_line = is_on_line(\"2\")"
+            }
+          ],
+          "solution": [
+            "b4",
+            "b1",
+            "b2",
+            "b3"
+          ],
+          "hints": [
+            "The sensor name is quoted; read it before using on_line.",
+            "Join if directly to its else block.",
+            "Read sensor -> if tick -> else cross -> final text."
+          ],
+          "success": "The sensor check and final message match the plan.",
+          "retry": "Check the read and branches, then put the final text after both branches.",
+          "explanation": "One reading chooses the picture. The final unindented print follows either branch; this puzzle does not check a physical line."
         }
       },
       {
-        "title": "From sensing to steering",
-        "body": "A line-following program reads sensors again and again, then chooses how to steer. The trainer introduces straight routes, turns, and junctions.\n\nBefore using readings to steer, check your model's sensor layout with your teacher.",
-        "hint": "A new position can produce a new reading.",
+        "phase": "Create",
+        "title": "Make it yours and explain it",
+        "body": "Plan your version in the response box or on paper. Compare it with the three goals. This is a design and reflection, not an automatic hardware test. Real trials need your teacher, the matching robot, and its configured coding app.",
+        "hint": "Change the goal, then decide which earlier instructions or ideas to reuse. Explain one prediction before trying it.",
+        "challenge": {
+          "title": "Report a different stored sensor",
+          "prompt": "Read the full list once. Check sensor 5 and show square for black or circle otherwise. Draw a seven-item example that takes each branch.",
+          "starter": "readings = read_LTS()\n# Choose sensor 5 from this snapshot",
+          "criteria": [
+            "Use index 5 from one stored seven-item list.",
+            "Choose square for 1 and circle for 0.",
+            "Provide two example lists and trace each."
+          ],
+          "stretch": "Explain why a moving line follower needs repeated new readings instead of reusing one list forever."
+        },
         "activity": {
           "type": "reflect",
-          "prompt": "Why would a moving robot need more than one line-sensor reading?",
-          "answer": "The line can move under different sensors as the robot travels. New readings let the program respond to its new position."
-        }
+          "prompt": "How are readings[5] and a new is_on_line(\"5\") call different in when their information is collected?"
+        },
+        "language": "python"
       }
     ],
     "quiz": {
@@ -582,12 +1213,17 @@
     },
     "source": {
       "document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf; Train The Trainer - AlphaPi Buggy.pdf",
-      "pages": "API 4; Trainer 30–32"
+      "pages": "API 1, 4; Trainer 30-32"
     },
     "recap": {
-      "did": "You read a sensor list and traced a single-sensor check.",
-      "bigIdea": "A list can hold several sensor readings. Their positions and values both matter.",
-      "tryNext": "Invent a seven-value list with three sensors detecting black. Explain how you know there are three."
+      "did": "This mission interprets seven sensor readings as a numbered snapshot.",
+      "bigIdea": "Reuse one-time inputs and decisions. A list holds several readings at once.",
+      "tryNext": "Explain why a moving line follower needs repeated new readings instead of reusing one list forever."
+    },
+    "mission": {
+      "story": "The route designer gives you a black-and-white map. Before steering wheels, explain what the sensor numbers tell you.",
+      "goal": "Read a list of line clues",
+      "connection": "Reuse one-time inputs and decisions. A list holds several readings at once."
     }
   },
   {
@@ -597,52 +1233,140 @@
     "duration": 20,
     "summary": "Read a camera result and plan what to do when nothing is detected.",
     "objectives": [
-      "Read a camera color result",
-      "Handle a missing result with None",
-      "Tell onboard and extra cameras apart"
+      "Respond to missing vision",
+      "Explain a worked example line by line",
+      "Build a sequence and design a different version"
     ],
     "steps": [
       {
-        "title": "Focus on the center",
-        "body": "The onboard camera is built into Ultra. detect_color looks at its center 100 by 100 area.\n\nIt returns the color taking up the largest share there: red, green, blue, yellow, black, or white. It can also return None when no color is detected.",
-        "code": "camera_on()\ncolor = detect_color()\nprint_data(color)\ncamera_off()",
-        "hint": "The result is a color word or the special value None.",
+        "phase": "Predict",
+        "title": "Your mission: Respond to missing vision",
+        "body": "Ultra detect_color() looks in the onboard camera's center 100 by 100 area. It returns the dominant supported color: red, green, blue, yellow, black, or white, or None. None means no detection; it is not the text \"None\".\n\nCamera functions can open the onboard camera automatically. We include camera_on and camera_off to show a clear beginning and ending. External camera1 needs its own import and has different results.",
+        "hint": "Read the mission order and trace one action at a time. You can reason on paper without a robot.",
         "activity": {
           "type": "predict",
-          "prompt": "If detect_color returns \"blue\", what will print_data(color) show?",
-          "answer": "It will show blue, because color stores the returned word."
+          "prompt": "If color is None, should the program guess red or ask for another card? What information is missing?",
+          "answer": "Ask for another card or try. No color was detected, so guessing red invents information."
         }
       },
       {
-        "title": "Expect no result sometimes",
-        "body": "None means no detection. It is not a color name.\n\nThis example gives a useful message when color is None. Otherwise, it shows the detected color. Camera functions can turn the onboard camera on automatically; camera_off turns it off afterward.",
-        "code": "color = detect_color()\nif color is None:\n    print_data(\"Try a color card\")\nelse:\n    print_data(color)\ncamera_off()",
-        "hint": "Read the instruction under if color is None.",
-        "activity": {
-          "type": "try",
-          "prompt": "Trace the example on paper for two results: None and \"red\". Write the screen message for each.",
-          "answer": "None: \"Try a color card\". \"red\": red."
+        "phase": "Explore",
+        "title": "Trace a worked example",
+        "body": "Trace both None and \"blue\". camera_off is unindented: both paths reach it. The result is stored once; changing a card later does not change the old value.\n\nOnboard detect_QRcode returns text such as \"7\" or None. Text \"7\" is not the number 7. Never substitute external-camera return words without checking that API.",
+        "language": "python",
+        "code": "camera_on()\ncolor = detect_color()\nif color is None:\n    print_data(\"Try a card\")\nelse:\n    print_data(color)\ncamera_off()",
+        "hint": "Track what each line changes and what stays the same. These are expected traces, not observed hardware results.",
+        "walkthrough": {
+          "title": "Read it, explain it, trace it",
+          "language": "python",
+          "lines": [
+            {
+              "code": "camera_on()",
+              "explanation": "Explicitly start the onboard camera.",
+              "result": "Expected setup: onboard camera on."
+            },
+            {
+              "code": "color = detect_color()",
+              "explanation": "Store one result. Use None for this paper trace.",
+              "result": "Paper value: color is None."
+            },
+            {
+              "code": "if color is None:",
+              "explanation": "Check the no-detection value.",
+              "result": "Paper condition: True."
+            },
+            {
+              "code": "    print_data(\"Try a card\")",
+              "explanation": "Explain the missing result.",
+              "result": "Expected message: Try a card."
+            },
+            {
+              "code": "else:",
+              "explanation": "Handle a detected color word.",
+              "result": "Paper trace: skipped for None."
+            },
+            {
+              "code": "    print_data(color)",
+              "explanation": "Display the word if one was detected.",
+              "result": "For a separate blue trace, expected text: blue."
+            },
+            {
+              "code": "camera_off()",
+              "explanation": "End camera use after either branch.",
+              "result": "Expected final camera state: off."
+            }
+          ]
         }
       },
       {
-        "title": "More ways to see",
-        "body": "The onboard camera can also recognize gestures, road signs, and numeric QR codes.\n\ndetect_QRcode returns text such as \"7\", or None. Text \"7\" and the number 7 are different kinds of values.",
-        "hint": "Quotation marks in a code example show text.",
-        "activity": {
-          "type": "predict",
-          "prompt": "The QR function returns \"7\". Is that result text or a number?",
-          "answer": "Text. The guide says the QR function returns the digit as a string."
+        "phase": "Build",
+        "title": "Build and check the sequence",
+        "body": "Build this specific version of the mission. Read the required order carefully. Checking compares your blocks with this task; it does not run a robot.",
+        "hint": "Start camera power before reading; stop it after the decision.",
+        "practice": {
+          "title": "Build: Respond to missing vision",
+          "prompt": "Use all five blocks in this required order: camera on, read one color, show No color yet for None or the color word otherwise, then camera off after both branches.",
+          "language": "python",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "else:\n    print_data(color)"
+            },
+            {
+              "id": "b2",
+              "text": "camera_off()"
+            },
+            {
+              "id": "b3",
+              "text": "color = detect_color()"
+            },
+            {
+              "id": "b4",
+              "text": "if color is None:\n    print_data(\"No color yet\")"
+            },
+            {
+              "id": "b5",
+              "text": "camera_on()"
+            }
+          ],
+          "solution": [
+            "b5",
+            "b3",
+            "b4",
+            "b1",
+            "b2"
+          ],
+          "hints": [
+            "Start camera power before reading; stop it after the decision.",
+            "Store color before if color is None.",
+            "camera_on -> read color -> if None -> else -> camera_off."
+          ],
+          "success": "Both result paths now reach camera_off.",
+          "retry": "Check camera boundaries and the if/else pair.",
+          "explanation": "This is one detection attempt. A correct block order is not evidence that a real camera recognized a card."
         }
       },
       {
-        "title": "Know which camera you call",
-        "body": "An extra camera called camera1 uses its own import and can return different words. Our examples use Ultra's built-in camera.\n\nWith your teacher and an Ultra, you can try a color card in the camera's center area. Check the camera type before choosing commands.",
-        "hint": "Similar function names do not guarantee that two camera types give the same results.",
+        "phase": "Create",
+        "title": "Make it yours and explain it",
+        "body": "Plan your version in the response box or on paper. Compare it with the three goals. This is a design and reflection, not an automatic hardware test. Real trials need your teacher, the matching robot, and its configured coding app.",
+        "hint": "Change the goal, then decide which earlier instructions or ideas to reuse. Explain one prediction before trying it.",
+        "challenge": {
+          "title": "Make a named-color response",
+          "prompt": "Plan one read that handles None first, then shows heart for \"red\", and prints any other detected color. End by turning the camera off.",
+          "starter": "camera_on()\ncolor = detect_color()\n# None, then red, then other detected colors",
+          "criteria": [
+            "Give None a helpful message.",
+            "Use == \"red\" to choose heart only for red.",
+            "End camera use after every branch and explain blue as a test."
+          ],
+          "stretch": "Compare paper cases None, red, and blue. Explain which line each chooses."
+        },
         "activity": {
           "type": "reflect",
-          "prompt": "Why should a camera program include a message for None?",
-          "answer": "Detection may not find a result. A message helps the user know to try again instead of pretending a color was found."
-        }
+          "prompt": "Why should camera_off come after the whole decision rather than inside only one branch?"
+        },
+        "language": "python"
       }
     ],
     "quiz": {
@@ -658,12 +1382,17 @@
     },
     "source": {
       "document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf",
-      "pages": "2–3, 5"
+      "pages": "1-3, 5"
     },
     "recap": {
-      "did": "You traced camera results, including a missing result.",
-      "bigIdea": "Programs need to handle both a useful result and no result.",
-      "tryNext": "Write your own friendly message for the None branch. Keep the camera commands the same."
+      "did": "This mission handles detected color and None while giving the camera a clear ending.",
+      "bigIdea": "Reuse branches and missing-data handling. Camera results are words or None instead of distances.",
+      "tryNext": "Compare paper cases None, red, and blue. Explain which line each chooses."
+    },
+    "mission": {
+      "story": "Buggy helps sort colored cards. It must say what it detects and ask for another try when it cannot detect a color.",
+      "goal": "Respond to missing vision",
+      "connection": "Reuse branches and missing-data handling. Camera results are words or None instead of distances."
     }
   },
   {
@@ -673,51 +1402,133 @@
     "duration": 18,
     "summary": "Use a counter to keep track of nearby readings.",
     "objectives": [
-      "Start and update a counter",
-      "Follow five loop repeats",
-      "Explain what your count measures"
+      "Count matching readings",
+      "Explain a worked example line by line",
+      "Build a sequence and design a different version"
     ],
     "steps": [
       {
-        "title": "Give a number a name",
-        "body": "A variable is a name for a stored value. near_readings is our counter. It begins at 0 because we have not counted any readings yet.\n\nAdding 1 updates the count when a reading matches our rule.",
-        "code": "near_readings = 0\nprint_data(near_readings)",
-        "hint": "Think of making one tally mark each time the rule matches.",
+        "phase": "Predict",
+        "title": "Your mission: Count matching readings",
+        "body": "near_readings = 0 starts a counter. near_readings = near_readings + 1 replaces it with a value one larger. A for loop visits each item in a list.\n\nWe use a fixed list so anyone can trace without hardware. 3001 still means out of range. and requires both comparisons to be true. Five nearby readings can come from one box, so this is not an object counter.",
+        "hint": "Read the mission order and trace one action at a time. You can reason on paper without a robot.",
         "activity": {
           "type": "predict",
-          "prompt": "A counter starts at 0 and you add 1 twice. What is its new value?",
-          "answer": "2. The count goes from 0 to 1, then from 1 to 2."
+          "prompt": "For [100, 220, 3001, 80, 240], how many valid readings are below 200? List the values you would count.",
+          "answer": "Two: 100 and 80. 220 and 240 are not below 200, and 3001 is out of range."
         }
       },
       {
-        "title": "Repeat five observations",
-        "body": "range(5) makes the loop repeat five times. Each repeat reads the sensor and checks two things: the reading is not 3001, and it is below 200 mm.\n\n!= means \"not equal\". Both checks must be true to add 1. The five readings may happen quickly; this exercise keeps the robot stationary.",
-        "code": "near_readings = 0\nfor sample in range(5):\n    distance = get_US_distance()\n    if distance != 3001 and distance < 200:\n        near_readings = near_readings + 1\nprint_data(near_readings)",
-        "hint": "The word and joins two checks. A reading must pass both.",
-        "activity": {
-          "type": "try",
-          "prompt": "Trace one repeat with distance = 3001. Does the counter increase?",
-          "answer": "No. 3001 is out of range, so the condition does not pass."
+        "phase": "Explore",
+        "title": "Trace a worked example",
+        "body": "Indentation puts the update inside the condition, inside the loop. The final print is outside. Resetting the counter inside the loop would lose earlier counts.\n\nFor real sampling, range(5) could repeat get_US_distance five times, potentially quickly. Our example uses saved data for a reproducible trace.",
+        "language": "python",
+        "code": "readings = [150, 3001, 250, 180, 100]\nnear_readings = 0\nfor distance in readings:\n    if distance != 3001 and distance < 200:\n        near_readings = near_readings + 1\nprint_data(near_readings)",
+        "hint": "Track what each line changes and what stays the same. These are expected traces, not observed hardware results.",
+        "walkthrough": {
+          "title": "Read it, explain it, trace it",
+          "language": "python",
+          "lines": [
+            {
+              "code": "readings = [150, 3001, 250, 180, 100]",
+              "explanation": "Use authored sample data rather than claim live measurements.",
+              "result": "Paper data: five readings in a fixed order."
+            },
+            {
+              "code": "near_readings = 0",
+              "explanation": "Begin with nothing counted.",
+              "result": "Counter before the loop: 0."
+            },
+            {
+              "code": "for distance in readings:",
+              "explanation": "Visit each value and call it distance for this repeat.",
+              "result": "Paper order: 150, 3001, 250, 180, 100."
+            },
+            {
+              "code": "    if distance != 3001 and distance < 200:",
+              "explanation": "Count only valid readings strictly below 200.",
+              "result": "Condition over five repeats: True, False, False, True, True."
+            },
+            {
+              "code": "        near_readings = near_readings + 1",
+              "explanation": "Increase the counter on a matching repeat.",
+              "result": "Counter after each reading: 1, 1, 1, 2, 3."
+            },
+            {
+              "code": "print_data(near_readings)",
+              "explanation": "Outside the loop, show the total once.",
+              "result": "Expected final display from sample data: 3."
+            }
+          ]
         }
       },
       {
-        "title": "Read the result carefully",
-        "body": "The counter counts nearby readings, not separate objects. The same object can be measured more than once.\n\nIf one box stays in front of the sensor, it could produce all five nearby readings. Counting separate objects would need more code.",
-        "hint": "One measurement is one reading, even if the object has not changed.",
+        "phase": "Build",
+        "title": "Build and check the sequence",
+        "body": "Build this specific version of the mission. Read the required order carefully. Checking compares your blocks with this task; it does not run a robot.",
+        "hint": "The task requests data first, starting counter second.",
+        "practice": {
+          "title": "Build: Count matching readings",
+          "prompt": "Choose four of the five blocks. Use this exact order: define the readings list, initialize the counter once, run the whole loop counting valid readings below 100, then print once. Leave the loop that loses earlier counts unused. Keep each loop block intact.",
+          "language": "python",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "print_data(near_readings)"
+            },
+            {
+              "id": "b2",
+              "text": "near_readings = 0"
+            },
+            {
+              "id": "b3",
+              "text": "for distance in readings:\n    if distance != 3001 and distance < 100:\n        near_readings = near_readings + 1"
+            },
+            {
+              "id": "b4",
+              "text": "readings = [80, 100, 3001, 90]"
+            },
+            {
+              "id": "b5",
+              "text": "for distance in readings:\n    near_readings = 0\n    if distance != 3001 and distance < 100:\n        near_readings = near_readings + 1"
+            }
+          ],
+          "solution": [
+            "b4",
+            "b2",
+            "b3",
+            "b1"
+          ],
+          "hints": [
+            "The counter should start at zero once. A reset inside every repeat loses earlier matches.",
+            "Do not reset or print on every repeat; the whole loop is one block.",
+            "List -> zero counter -> loop -> final print. Expected count: 2."
+          ],
+          "success": "The counter has one start and one final report.",
+          "retry": "Inspect the two loop blocks: does one reset the counter each time? Then check list, initialization, loop, and final print.",
+          "explanation": "80 and 90 count. Exactly 100 does not satisfy < 100. 3001 is excluded. This is a paper trace of authored data. The unused loop resets each repeat; for this list it would finish at 1 instead of retaining both matching readings."
+        }
+      },
+      {
+        "phase": "Create",
+        "language": "python",
+        "title": "Make it yours and explain it",
+        "body": "Plan your version in the response box or on paper. Compare it with the three goals. This is a design and reflection, not an automatic hardware test. Real trials need your teacher, the matching robot, and its configured coding app.",
+        "hint": "Change the goal, then decide which earlier instructions or ideas to reuse. Explain one prediction before trying it.",
+        "challenge": {
+          "title": "Invent data for a target count",
+          "prompt": "Write a five-value list that gives exactly two matches for valid readings below 300. Include 3001 and exactly 300. Reuse the loop and explain the counter after every item.",
+          "starter": "readings = []\nnear_readings = 0\n# Add the loop and final report",
+          "criteria": [
+            "Supply five readings including 3001 and 300.",
+            "Make exactly two valid values below 300.",
+            "Trace the counter after each item and print after the loop."
+          ],
+          "stretch": "Move the final print into the loop on paper. Explain how the output differs without changing the count rule."
+        },
         "activity": {
           "type": "reflect",
-          "prompt": "Could a result of 5 come from just one box? Explain why.",
-          "answer": "Yes. The sensor could read the same nearby box on all five repeats."
-        }
-      },
-      {
-        "title": "Make a prediction",
-        "body": "Trace the loop on paper before using a robot. Write the starting count, then update it after each reading.\n\nTo try real readings, work with your teacher and a stationary Ultra in the configured coding app.",
-        "hint": "Cross out out-of-range readings, then count only values below 200.",
-        "activity": {
-          "type": "predict",
-          "prompt": "For readings 100, 220, 3001, 80, and 240, what is the final count?",
-          "answer": "2. Only 100 and 80 are valid readings below 200 mm."
+          "prompt": "Why can this correct count still tell you nothing about how many different objects were present?"
         }
       }
     ],
@@ -734,12 +1545,17 @@
     },
     "source": {
       "document": "Train The Trainer - AlphaPi Buggy.pdf; Buggy_Ultra_Python_API_Manual_Fixed.pdf",
-      "pages": "Trainer 35; API 4"
+      "pages": "Trainer 35; API 1, 4"
     },
     "recap": {
-      "did": "You traced a loop and updated a reading counter.",
-      "bigIdea": "A counter is useful when you can explain exactly what each count represents.",
-      "tryNext": "Invent five readings that would produce a count of 1. Explain which single reading qualifies."
+      "did": "This mission traces a counter through a list without losing earlier matches.",
+      "bigIdea": "Reuse lists, variables, and conditions. A for loop applies the same rule to each item.",
+      "tryNext": "Move the final print into the loop on paper. Explain how the output differs without changing the count rule."
+    },
+    "mission": {
+      "story": "A team has five saved distance readings. Count how many were nearby without pretending that each reading came from a separate box.",
+      "goal": "Count matching readings",
+      "connection": "Reuse lists, variables, and conditions. A for loop applies the same rule to each item."
     }
   },
   {
@@ -749,48 +1565,119 @@
     "duration": 25,
     "summary": "Plan a small delivery route and test one part at a time.",
     "objectives": [
-      "Sketch a clear line map",
-      "Break a mission into small steps",
-      "Compare a prediction with an observation"
+      "Plan and test a delivery",
+      "Explain a worked example line by line",
+      "Build a sequence and design a different version"
     ],
     "steps": [
       {
-        "title": "Start with a map",
-        "body": "The trainer's map uses a white background and a black line 15 mm wide. The white space is at least 50 mm wide. A 1.5 cm tape strip gives the suggested black-line width.\n\nSketch first. Build a real map with your teacher and check that it suits your robot model.",
-        "hint": "10 mm equals 1 cm, so 15 mm equals 1.5 cm.",
+        "phase": "Predict",
+        "title": "Your mission: Plan and test a delivery",
+        "body": "Start with a route small enough to understand. The trainer map uses a white background, a 15 mm black line, and white space at least 50 mm wide; 1.5 cm tape matches the line width. Check that this trainer map suits your class model.\n\nOur rehearsal uses teacher-guided, distance-based movement, not automatic line following. A line follower needs repeated sensing and tested steering rules. Mark a route and state success before testing.",
+        "hint": "Read the mission order and trace one action at a time. You can reason on paper without a robot.",
         "activity": {
           "type": "predict",
-          "prompt": "You have 1.5 cm wide black tape. Does its width match the trainer's 15 mm line?",
-          "answer": "Yes. 1.5 cm is the same width as 15 mm."
+          "prompt": "A robot reaches the marker but never shows the finish message. Did every part succeed? Which part should you inspect first?",
+          "answer": "No. The route may have worked, but the finish signal did not. Inspect the finish instruction and whether the program reaches it."
         }
       },
       {
-        "title": "Define a small mission",
-        "body": "Give your robot a small job: travel from a start marker to a delivery station. Begin with one straight part, then add a turn.\n\nDecide what success would look like. For example: reach the marked finish and show a tick.",
-        "hint": "A clear goal says what you should be able to observe.",
-        "activity": {
-          "type": "try",
-          "prompt": "Draw a start, a short route, and a delivery station. Write one sentence saying how you would know the mission worked."
+        "phase": "Explore",
+        "title": "Trace a worked example",
+        "body": "A plan needs more than an exciting story. Say what someone could observe for each goal. The trainer notes physical drift, so record more than one trial with hardware.\n\nKeep predictions separate from observations. A drawn endpoint is not proof that a robot reached it.",
+        "language": "plan",
+        "code": "Define: reach a marked station and show Delivered.\nDesign: choose a start direction, two short distances, and one turn.\nCheck: trace the route and test the signal separately.\nCompare: record expected and observed results for each trial.",
+        "hint": "Track what each line changes and what stays the same. These are expected traces, not observed hardware results.",
+        "walkthrough": {
+          "title": "Read it, explain it, trace it",
+          "language": "plan",
+          "lines": [
+            {
+              "code": "Define: reach a marked station and show Delivered.",
+              "explanation": "Write two observable goals before coding.",
+              "result": "Paper evidence needed: endpoint and final message."
+            },
+            {
+              "code": "Design: choose a start direction, two short distances, and one turn.",
+              "explanation": "Make the route specific enough to draw.",
+              "result": "Paper artifact: labeled route and expected endpoint."
+            },
+            {
+              "code": "Check: trace the route and test the signal separately.",
+              "explanation": "Isolate parts before combining them.",
+              "result": "Paper evidence: direction trace and predicted screen; hardware needs a teacher."
+            },
+            {
+              "code": "Compare: record expected and observed results for each trial.",
+              "explanation": "Use evidence to decide what to change.",
+              "result": "Notebook headings: expected, observed, next change."
+            }
+          ]
         }
       },
       {
-        "title": "Plan in plain language",
-        "body": "Write the plan in words before writing code. For example: read a sensor, choose a response, make a short move when appropriate, then show a finish signal.\n\nWith your teacher and the correct robot, test the sensing and signals while stationary before trying movement. Include the distance and speed in each move.",
-        "hint": "Break the job into pieces small enough to check one at a time.",
+        "phase": "Build",
+        "title": "Build and check the sequence",
+        "body": "Build this specific version of the mission. Read the required order carefully. Checking compares your blocks with this task; it does not run a robot.",
+        "hint": "Define success before judging whether a design meets it.",
+        "practice": {
+          "title": "Build: Plan and test a delivery",
+          "prompt": "Arrange this exact workflow: define success, draw the route, trace/check the separate parts, then record the comparison and next change. Use every block.",
+          "language": "plan",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Record expected, observed, and one next change."
+            },
+            {
+              "id": "b2",
+              "text": "Define the finish marker and message as success goals."
+            },
+            {
+              "id": "b3",
+              "text": "Trace the route and check the finish signal separately."
+            },
+            {
+              "id": "b4",
+              "text": "Draw a start direction, distances, and turn."
+            }
+          ],
+          "solution": [
+            "b2",
+            "b4",
+            "b3",
+            "b1"
+          ],
+          "hints": [
+            "Define success before judging whether a design meets it.",
+            "Draw the route before tracing it.",
+            "Define -> Draw -> Trace/check -> Record."
+          ],
+          "success": "Your plan includes both design and evidence.",
+          "retry": "Look for a check appearing before the thing it checks.",
+          "explanation": "This requested workflow makes a mission reviewable in pieces. It is not the only possible way to design a project."
+        }
+      },
+      {
+        "phase": "Create",
+        "language": "plan",
+        "title": "Make it yours and explain it",
+        "body": "Plan your version in the response box or on paper. Compare it with the three goals. This is a design and reflection, not an automatic hardware test. Real trials need your teacher, the matching robot, and its configured coding app.",
+        "hint": "Change the goal, then decide which earlier instructions or ideas to reuse. Explain one prediction before trying it.",
+        "challenge": {
+          "title": "Create a two-station plan",
+          "prompt": "Plan a route with a first station and a different final station. Include a message at each and a test record separating route results from signals. Do not claim autonomous obstacle avoidance.",
+          "starter": "Mission goals:\nRoute plan:\nStation messages:\nExpected results:\nObserved results, if tested:",
+          "criteria": [
+            "Mark two distinct stations and a starting direction.",
+            "Give each station a different message.",
+            "Provide separate checks for movement and signals."
+          ],
+          "stretch": "Add a stationary sensor-reading checkpoint. Explain missing data without treating one check as ongoing protection."
+        },
         "activity": {
           "type": "reflect",
-          "prompt": "If a mission has a sensor check, a move, and a finish signal, why test those parts separately?",
-          "answer": "Separate tests help you see which part works and which part needs a change."
-        }
-      },
-      {
-        "title": "Keep a test notebook",
-        "body": "Use three notebook headings: \"I expected\", \"I observed\", and \"I will change\". Compare more than one attempt.\n\nThe trainer notes that a real robot can drift. A drawing and a real route may differ, so record what actually happens.",
-        "hint": "Change one thing at a time so you can tell which change helped.",
-        "activity": {
-          "type": "try",
-          "prompt": "Imagine the robot reaches the finish but shows no tick. Write an observation and choose one part of the program to inspect first.",
-          "answer": "Observation: it reached the finish, but the tick did not appear. Start by inspecting the finish-signal instruction and whether the program reaches it."
+          "prompt": "Which evidence would make you change the route, and which would make you change only a message?"
         }
       }
     ],
@@ -807,12 +1694,17 @@
     },
     "source": {
       "document": "Train The Trainer - AlphaPi Buggy.pdf; Buggy_Ultra_Python_API_Manual_Fixed.pdf",
-      "pages": "Trainer 35, 43, 50; API 3–4"
+      "pages": "Trainer 35, 43, 50; API 1, 3-4"
     },
     "recap": {
-      "did": "You designed a small mission and a way to check its result.",
-      "bigIdea": "A clear goal and small tests make it easier to understand what needs changing.",
-      "tryNext": "Add just one new feature to your map. Write the result you expect before testing it."
+      "did": "This mission connects delivery goals with separate movement and signal evidence.",
+      "bigIdea": "Combine outputs, routes, and observations. A larger mission becomes small, checkable goals.",
+      "tryNext": "Add a stationary sensor-reading checkpoint. Explain missing data without treating one check as ongoing protection."
+    },
+    "mission": {
+      "story": "The library team is ready for a delivery rehearsal. Design a small mission and evidence that tells you which part worked.",
+      "goal": "Plan and test a delivery",
+      "connection": "Combine outputs, routes, and observations. A larger mission becomes small, checkable goals."
     }
   },
   {
@@ -822,48 +1714,119 @@
     "duration": 12,
     "summary": "Finish clearly, care for your robot, and plan your next experiment.",
     "objectives": [
-      "Read a clear program ending",
-      "Describe careful robot storage",
-      "Choose one improvement using observations"
+      "Finish and hand over",
+      "Explain a worked example line by line",
+      "Build a sequence and design a different version"
     ],
     "steps": [
       {
-        "title": "Leave a clear finish",
-        "body": "A clear ending tells people the program has finished. This example stops the motors, turns off chassis lights, and shows a tick.\n\nThese are Ultra commands. Try them on hardware only with your teacher in the configured robot app.",
-        "code": "stop_moving()\nlight_off()\ndisplay(\"tick\")",
-        "hint": "Each function controls a different output: motors, lights, or screen.",
+        "phase": "Predict",
+        "title": "Your mission: Finish and hand over",
+        "body": "A finish has separate outputs: stopped motors, lights off, and a clear screen message. One command does not reset everything.\n\nAfter teacher-guided tests, follow classroom power-down and charging steps. The trainer recommends gently placing the robot and motor wheels back in the box to avoid shaft damage. No software block here proves that a physical robot stopped or was stored.",
+        "hint": "Read the mission order and trace one action at a time. You can reason on paper without a robot.",
         "activity": {
           "type": "predict",
-          "prompt": "After all three lines run, should the motors be moving and the chassis lights be on?",
-          "answer": "No. stop_moving halts the motors and light_off turns the chassis lights off. The screen shows a tick."
+          "prompt": "If a program only calls clear(), does that guarantee the motors stopped? Which output does clear control?",
+          "answer": "No. clear removes screen content. stop_moving controls the motors; separate outputs need their own instructions."
         }
       },
       {
-        "title": "Store it gently",
-        "body": "The trainer recommends returning the robot to its box gently. Position the motor wheels carefully to avoid damaging a motor shaft.\n\nWith your teacher, follow your classroom's power-down, charging, and storage steps.",
-        "hint": "A motor shaft is the part that connects the motor's turning motion to the wheel.",
-        "activity": {
-          "type": "try",
-          "prompt": "Write a three-item end-of-session checklist: finish the program, follow the classroom power-down steps, and store the robot gently. Use it with your teacher when you have a robot."
+        "phase": "Explore",
+        "title": "Trace a worked example",
+        "body": "Trace each call on one output. The routine has no sensor proof that the robot behaved as requested; a person observes hardware separately.\n\nWrite what you expected, what you actually observed, and one change to try. Extra modules such as US1, MA1, and camera1 need connected hardware and explicit imports. Ask your teacher what is available; do not invent commands.",
+        "language": "python",
+        "code": "stop_moving()\nlight_off()\nclear()\nprint_data(\"Session finished\")",
+        "hint": "Track what each line changes and what stays the same. These are expected traces, not observed hardware results.",
+        "walkthrough": {
+          "title": "Read it, explain it, trace it",
+          "language": "python",
+          "lines": [
+            {
+              "code": "stop_moving()",
+              "explanation": "First halt all four Ultra motor outputs.",
+              "result": "Expected requested motor state: stopped."
+            },
+            {
+              "code": "light_off()",
+              "explanation": "Then turn off chassis lights.",
+              "result": "Expected requested light state: off."
+            },
+            {
+              "code": "clear()",
+              "explanation": "Remove old screen content before the final message.",
+              "result": "Expected requested screen state: cleared."
+            },
+            {
+              "code": "print_data(\"Session finished\")",
+              "explanation": "Make the ending visible.",
+              "result": "Expected final text: Session finished."
+            }
+          ]
         }
       },
       {
-        "title": "Reflect on evidence",
-        "body": "Use observations to explain your work. Name one thing that worked, one thing that varied, and one reading or result that helped you understand it.\n\nA helpful reflection says more than \"It worked\". It describes what you saw.",
-        "hint": "Try the sentence: \"I expected ___. I observed ___. Next I will ___.\"",
+        "phase": "Build",
+        "title": "Build and check the sequence",
+        "body": "Build this specific version of the mission. Read the required order carefully. Checking compares your blocks with this task; it does not run a robot.",
+        "hint": "Motor output is the requested beginning.",
+        "practice": {
+          "title": "Build: Finish and hand over",
+          "prompt": "Build this ending in the exact requested order: stop all motors, turn off lights, clear old text, then print Ready for next team. Use all four blocks. This order is a task requirement, not a hardware test.",
+          "language": "python",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "print_data(\"Ready for next team\")"
+            },
+            {
+              "id": "b2",
+              "text": "clear()"
+            },
+            {
+              "id": "b3",
+              "text": "stop_moving()"
+            },
+            {
+              "id": "b4",
+              "text": "light_off()"
+            }
+          ],
+          "solution": [
+            "b3",
+            "b4",
+            "b2",
+            "b1"
+          ],
+          "hints": [
+            "Motor output is the requested beginning.",
+            "Clear must happen before the final message or it removes the message.",
+            "stop_moving -> light_off -> clear -> final print."
+          ],
+          "success": "Your requested handover sequence is complete.",
+          "retry": "Check that clear is before, not after, the final message.",
+          "explanation": "Each output receives its own instruction. Physical state and classroom storage still need a teacher-guided check."
+        }
+      },
+      {
+        "phase": "Create",
+        "language": "python",
+        "title": "Make it yours and explain it",
+        "body": "Plan your version in the response box or on paper. Compare it with the three goals. This is a design and reflection, not an automatic hardware test. Real trials need your teacher, the matching robot, and its configured coding app.",
+        "hint": "Change the goal, then decide which earlier instructions or ideas to reuse. Explain one prediction before trying it.",
+        "challenge": {
+          "title": "Write a useful handover",
+          "prompt": "Design a different ending message. Write a note with one reliable result, one uncertain result, and one next test. If you only have paper traces, label them as predictions.",
+          "starter": "# Ending code:\n\n# Reliable result or prediction:\n# Uncertain result:\n# Next test:",
+          "criteria": [
+            "Keep separate motor, light, and screen instructions.",
+            "Label predictions and real observations honestly.",
+            "Choose one specific next change or test."
+          ],
+          "stretch": "Ask a partner to predict the next trial using your note. Improve any unclear instruction."
+        },
         "activity": {
           "type": "reflect",
-          "prompt": "Imagine your screen message worked but your route ended slightly off the marker. What would you record before changing the program?",
-          "answer": "Record that the message appeared, where the robot stopped, and how that compared with the planned finish. Repeat the test to see whether the difference is consistent."
-        }
-      },
-      {
-        "title": "Choose the next experiment",
-        "body": "Choose one small change: a new screen message, a different warning distance, or one extra map turn. Predict its effect before testing.\n\nExtra modules need connected hardware and explicit imports. The guide lists US1/US2/US3, MA1/MA2, and camera1. Ask your teacher what your class has.",
-        "hint": "Keep the rest of the program the same so you can learn from one change.",
-        "activity": {
-          "type": "try",
-          "prompt": "Choose your next experiment. Write the one thing you will change and the result you expect. You can plan it on paper without hardware."
+          "prompt": "What in your handover helps someone repeat your work rather than guess what happened?"
         }
       }
     ],
@@ -880,12 +1843,17 @@
     },
     "source": {
       "document": "Train The Trainer - AlphaPi Buggy.pdf; Buggy_Ultra_Python_API_Manual_Fixed.pdf",
-      "pages": "Trainer 40–41; API 3–5"
+      "pages": "Trainer 40-41; API 1, 3-5"
     },
     "recap": {
-      "did": "You planned a clear ending and reflected on your project.",
-      "bigIdea": "Good experiments use observations, change one thing, and leave equipment ready for next time.",
-      "tryNext": "Share your plan with a partner. Ask them to predict what your one change will do."
+      "did": "This mission joins an output cleanup sequence with an honest project handover.",
+      "bigIdea": "Reuse ordered calls and project evidence. A good ending makes the next attempt easier to understand.",
+      "tryNext": "Ask a partner to predict the next trial using your note. Improve any unclear instruction."
+    },
+    "mission": {
+      "story": "Another team will use Buggy after you. Leave them a clear program ending and a useful next experiment.",
+      "goal": "Finish and hand over",
+      "connection": "Reuse ordered calls and project evidence. A good ending makes the next attempt easier to understand."
     }
   }
 ]
