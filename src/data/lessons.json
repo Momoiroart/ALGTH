@@ -1,158 +1,891 @@
 [
   {
-    "id": "meet-your-buggy", "title": "Meet your Buggy", "unit": 1, "duration": 10,
-    "summary": "Discover how a robot senses, decides, and acts.",
-    "objectives": ["Identify input and output devices", "Explain the sense–decide–act cycle", "Distinguish AlphaPi and Buggy Ultra hardware"],
-    "steps": [
-      {"title": "A tiny robot, big possibilities", "body": "AlphaPi Buggy combines movement, lights, sound, and sensors. A program connects what a robot senses to what it does. A delivery robot, for example, can sense a route and decide which way to travel."},
-      {"title": "Sort the parts", "body": "Buttons and distance sensors provide inputs. Motors, lights, speakers, and screens provide outputs. Find one of each on your robot before writing code."},
-      {"title": "Know your model", "body": "The trainer describes an AlphaPi with five line sensors and a dot-matrix display. The Python reference describes Buggy Ultra with seven line sensors and a larger screen. All Python examples in this course target the supplied Ultra API. Confirm your classroom robot and programming environment with your teacher."},
-      {"title": "Your first mission", "body": "Describe this sequence in your own words: sense an obstacle, decide whether it is close, then show a warning. Which part is an input, and which part is an output?"}
+    "id": "meet-your-buggy",
+    "title": "Meet your Buggy",
+    "unit": 1,
+    "duration": 10,
+    "summary": "Meet a robot that can sense things and follow your instructions.",
+    "objectives": [
+      "Name one input and one output",
+      "Explain sense, decide, and act",
+      "Check which Buggy model you use"
     ],
-    "quiz": {"question": "Which component gives the robot information about an obstacle?", "options": ["The RGB lights", "The ultrasonic sensor", "The speaker"], "answer": 1, "explanation": "The ultrasonic sensor is an input. It measures distance so a program can decide what to do."},
-    "source": {"document": "Train The Trainer - AlphaPi Buggy.pdf; Buggy_Ultra_Python_API_Manual_Fixed.pdf", "pages": "Trainer 4, 8, 10; API 1, 4"}
+    "steps": [
+      {
+        "title": "A tiny robot, big possibilities",
+        "body": "Buggy can move, light up, make sounds, and sense things around it. Your code tells it what to do.\n\nThink of a delivery robot: it senses a box ahead, decides to stop, then stops its wheels.",
+        "hint": "Follow the order: first gather information, then choose, then act.",
+        "activity": {
+          "type": "predict",
+          "prompt": "A delivery robot finds a box in its path. Which comes first: sensing the box or choosing to stop?",
+          "answer": "Sensing comes first. The robot needs information about the box before it can choose a response."
+        }
+      },
+      {
+        "title": "Sort the parts",
+        "body": "An input brings information into the robot. Buttons and distance sensors are inputs.\n\nAn output does something you can notice. Motors move, lights glow, speakers sound, and screens show messages.",
+        "hint": "Ask: does this part collect information, or show an action?",
+        "activity": {
+          "type": "try",
+          "prompt": "On paper, sort these parts into inputs and outputs: button, speaker, distance sensor, motor.",
+          "answer": "Inputs: button and distance sensor. Outputs: speaker and motor."
+        }
+      },
+      {
+        "title": "Know your model",
+        "body": "The two guides describe different Buggies. The trainer shows AlphaPi with five line sensors and a dot-matrix screen. The Python guide shows Ultra with seven line sensors and a larger screen.\n\nOur code examples are for Ultra. Ask your teacher which robot and coding app your class uses.",
+        "hint": "A robot name matters: similar-looking robots can use different parts and commands."
+      },
+      {
+        "title": "Your first mission",
+        "body": "A robot follows a plan: sense, decide, act. You can plan a robot job before you have a robot.\n\nTry explaining your plan to a partner using those three words.",
+        "hint": "The distance sensor can sense. The program can decide. A screen can show the warning.",
+        "activity": {
+          "type": "reflect",
+          "prompt": "Finish this plan: sense a nearby obstacle, decide whether it is too close, then _____. What output would you choose?",
+          "answer": "One possible plan is to show a warning on the screen. A sound or light could also help explain the warning."
+        }
+      }
+    ],
+    "quiz": {
+      "question": "Which part tells the robot about a nearby obstacle?",
+      "options": [
+        "The RGB lights",
+        "The ultrasonic sensor",
+        "The speaker"
+      ],
+      "answer": 1,
+      "explanation": "The ultrasonic sensor measures distance. The lights and speaker are outputs that the robot can use to respond.",
+      "hint": "Look for a part that measures something around the robot."
+    },
+    "source": {
+      "document": "Train The Trainer - AlphaPi Buggy.pdf; Buggy_Ultra_Python_API_Manual_Fixed.pdf",
+      "pages": "Trainer 4, 8, 10; API 1, 4"
+    },
+    "recap": {
+      "did": "You sorted robot parts into inputs and outputs.",
+      "bigIdea": "A robot senses information, follows a decision in its code, and acts.",
+      "tryNext": "Invent a robot helper. Name one thing it would sense and one thing it would do."
+    }
   },
   {
-    "id": "ready-to-code", "title": "Ready, set, connect", "unit": 1, "duration": 12,
-    "summary": "Prepare your workspace and understand the connection workflow.",
-    "objectives": ["Prepare a clear testing space", "Recognize trainer-model status lights", "Choose the correct coding workspace"],
-    "steps": [
-      {"title": "Set up your workspace", "body": "Place the robot on a clear, flat testing area. Keep the line-following map away from direct sunlight: the trainer explains that sunlight can interfere with infrared line sensors."},
-      {"title": "Read the status lights", "body": "On the trainer's AlphaPi model, blue indicates power, orange indicates USB/Bluetooth connection, red indicates charging, and green indicates a full charge. These are trainer-model indicators; check your model before relying on them."},
-      {"title": "Find the classroom connection", "body": "For the trainer's Android-tablet workflow, hold Button A while turning on the robot to display its Bluetooth ID, then record that ID and use it in the robotics app. If your model or firmware differs, ask your teacher for its connection workflow."},
-      {"title": "Use a creative workspace", "body": "The trainer cautions that lesson TASK workspaces include hidden checking code that may interfere with custom programs. Use the appropriate creative workspace for your own robot code. This web platform teaches the material; it does not pair with or upload code to a robot."}
+    "id": "ready-to-code",
+    "title": "Ready, set, connect",
+    "unit": 1,
+    "duration": 12,
+    "summary": "Prepare your space and find the right place to code.",
+    "objectives": [
+      "Choose a clear test space",
+      "Read the trainer-model status lights",
+      "Choose a workspace for your own code"
     ],
-    "quiz": {"question": "Why does the trainer recommend a creative workspace for custom code?", "options": ["It makes batteries charge faster", "Lesson TASK workspaces can contain hidden checking code", "It removes the need for a robot"], "answer": 1, "explanation": "The trainer specifically warns that hidden task-checking code can interfere with custom programs."},
-    "source": {"document": "Train The Trainer - AlphaPi Buggy.pdf", "pages": "13, 16, 22–23, 42, 44"}
+    "steps": [
+      {
+        "title": "Set up your workspace",
+        "body": "Use a clear, flat space for robot tests. Keep a line-following map away from direct sunlight.\n\nThe trainer explains that sunlight can confuse the infrared line sensors, which help the robot find a line.",
+        "hint": "A good test space helps you compare one attempt with the next.",
+        "activity": {
+          "type": "try",
+          "prompt": "Sketch a test space on paper. Mark the robot, a clear route, and a place away from direct sunlight. If you set up a real robot, do it with your teacher."
+        }
+      },
+      {
+        "title": "Read the status lights",
+        "body": "On the trainer's AlphaPi model, blue means power is on. Orange means USB or Bluetooth is connected. Red means charging, and green means fully charged.\n\nThese colors describe that model. Check your classroom robot with your teacher.",
+        "hint": "Look at the meaning of each color; do not guess from a different device.",
+        "activity": {
+          "type": "predict",
+          "prompt": "In the trainer guide, the AlphaPi charging light changes from red to green. What has changed?",
+          "answer": "The battery has finished charging. The guide labels red as charging and green as fully charged."
+        }
+      },
+      {
+        "title": "Find the classroom connection",
+        "body": "For the trainer's Android-tablet setup, hold Button A while turning on the robot. Its screen shows a Bluetooth ID: a name made of letters and numbers.\n\nWrite down the ID and use it in the robotics app. Try this only with your teacher and the matching robot; another model may connect differently.",
+        "hint": "The ID helps the app find the intended robot in a room with several Buggies."
+      },
+      {
+        "title": "Use a creative workspace",
+        "body": "Use the creative workspace for your own robot programs. The trainer says lesson TASK workspaces can include hidden checking code that gets in the way of custom code.\n\nThis website helps you learn and answer quizzes. It does not connect to a robot or send code to it.",
+        "hint": "Reading a code example here and running it in the robot app are separate actions.",
+        "activity": {
+          "type": "reflect",
+          "prompt": "Where would you read these lessons, and where would you run your robot code?",
+          "answer": "Read and practice your thinking on this website. With your teacher, use the configured robot coding app to run code on the correct robot."
+        }
+      }
+    ],
+    "quiz": {
+      "question": "Why use a creative workspace for your own robot code?",
+      "options": [
+        "It charges the battery faster",
+        "A lesson TASK workspace may have hidden checking code",
+        "It means you never need a robot"
+      ],
+      "answer": 1,
+      "explanation": "The trainer warns that hidden lesson checks can interfere with your own program. The creative workspace is intended for custom code.",
+      "hint": "Think about what else a lesson TASK workspace might run."
+    },
+    "source": {
+      "document": "Train The Trainer - AlphaPi Buggy.pdf",
+      "pages": "13, 16, 22–23, 42, 44"
+    },
+    "recap": {
+      "did": "You planned a testing space and learned where robot code belongs.",
+      "bigIdea": "Check the robot model, connection, and workspace before trying a program.",
+      "tryNext": "Explain the difference between this learning website and your classroom robot coding app."
+    }
   },
   {
-    "id": "hello-robot", "title": "Say hello, robot", "unit": 1, "duration": 15,
-    "summary": "Give your Buggy a personality with its screen and speaker.",
-    "objectives": ["Call a display function", "Print a short message", "Explain blocking sound playback"],
-    "steps": [
-      {"title": "A function is an instruction", "body": "A function name tells the robot what to do. Values inside parentheses are arguments. Here, the quoted string selects a supported display pattern. These are Ultra API snippets for the configured robot environment; they do not run in this browser.", "code": "display(\"heart\")"},
-      {"title": "Make your message visible", "body": "print_data centers content on the screen. Supported sizes are S, M, and L. A new print call overwrites the previous one; clear removes screen content.", "code": "clear()\nprint_data(\"Hello, explorer!\", size=\"M\", font_color=\"purple\", bg_color=\"white\")"},
-      {"title": "Add a happy sound", "body": "play_sound accepts a preset name. Playback is blocking: the next instruction waits until the sound finishes.", "code": "play_sound(\"happy\")\ndisplay(\"tick\")"},
-      {"title": "Predict, then try", "body": "Which happens first in the previous snippet: the happy sound or the tick? Predict the order, then test it in your configured Ultra workspace. Try another documented pattern such as circle or square."}
+    "id": "hello-robot",
+    "title": "Say hello, robot",
+    "unit": 1,
+    "duration": 15,
+    "summary": "Make a screen message and predict what a sound will do.",
+    "objectives": [
+      "Read a display instruction",
+      "Change a short screen message",
+      "Explain why the next line waits for a sound"
     ],
-    "quiz": {"question": "What does blocking sound playback mean?", "options": ["The next line waits for playback to finish", "The robot ignores the next line", "The speaker cannot play again"], "answer": 0, "explanation": "The manual states that complete playback is required before the next line executes."},
-    "source": {"document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf", "pages": "1"}
+    "steps": [
+      {
+        "title": "A function is an instruction",
+        "body": "A function is a named instruction. display tells Ultra to show a picture. The word inside the quotes chooses the picture.\n\nRead the example below. Code here is for a configured Ultra coding app; this website does not run it.",
+        "code": "display(\"heart\")",
+        "hint": "Look between the quotation marks to find the picture name.",
+        "activity": {
+          "type": "predict",
+          "prompt": "What picture would display(\"heart\") ask Ultra to show?",
+          "answer": "It asks Ultra to show a heart. The function is display, and \"heart\" is the picture argument."
+        }
+      },
+      {
+        "title": "Make your message visible",
+        "body": "print_data shows text in the center of the screen. You can choose size S, M, or L.\n\nclear removes what is on the screen. A new print_data call replaces the previous printed message.",
+        "code": "clear()\nprint_data(\"Hello, explorer!\", size=\"M\", font_color=\"purple\", bg_color=\"white\")",
+        "hint": "Change the words inside \"Hello, explorer!\" and keep the surrounding quotes.",
+        "activity": {
+          "type": "try",
+          "prompt": "Write a version of the example that says \"Hello, team!\". You can write it on paper. With your teacher and an Ultra, try it in the robot app.",
+          "answer": "Keep the same instructions and replace \"Hello, explorer!\" with \"Hello, team!\". The message changes; the size and colors stay the same."
+        }
+      },
+      {
+        "title": "Add a happy sound",
+        "body": "play_sound uses a sound name from the guide. \"happy\" is one of those names.\n\nThe next line waits until the sound finishes. Programmers call that blocking.",
+        "code": "play_sound(\"happy\")\ndisplay(\"tick\")",
+        "hint": "Read the two lines from top to bottom. The first must finish before the second starts.",
+        "activity": {
+          "type": "predict",
+          "prompt": "In this example, will the tick appear before the happy sound finishes or after?",
+          "answer": "After. play_sound finishes playing before display(\"tick\") runs."
+        }
+      },
+      {
+        "title": "Predict, then try",
+        "body": "Small changes help you learn what each instruction does. \"circle\" and \"square\" are also supported display pictures.\n\nChoose one change, predict its effect, and compare with the example.",
+        "hint": "Changing a picture name changes the picture, not the order of the instructions.",
+        "activity": {
+          "type": "reflect",
+          "prompt": "If you replace \"tick\" with \"circle\", what changes and what stays the same?",
+          "answer": "The screen shows a circle instead of a tick. It still waits for the happy sound to finish."
+        }
+      }
+    ],
+    "quiz": {
+      "question": "While play_sound is playing, what happens to the next line?",
+      "options": [
+        "It waits until the sound finishes",
+        "It is deleted from the program",
+        "It stops the speaker forever"
+      ],
+      "answer": 0,
+      "explanation": "The next line waits for the sound to finish. That waiting behavior is called blocking.",
+      "hint": "Remember the order of the happy sound and the tick."
+    },
+    "source": {
+      "document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf",
+      "pages": "1"
+    },
+    "recap": {
+      "did": "You read screen and sound instructions and changed a message.",
+      "bigIdea": "Code runs in order, and a blocking instruction finishes before the next line starts.",
+      "tryNext": "Write a two-line greeting using a supported sound and a supported picture. Predict the order."
+    }
   },
   {
-    "id": "light-up-your-code", "title": "Light up your code", "unit": 1, "duration": 15,
-    "summary": "Turn colors into a language your robot can use.",
-    "objectives": ["Select an LED group", "Set color and brightness", "Use RGB channel values"],
-    "steps": [
-      {"title": "Choose your lights", "body": "light_on selects a group such as front, rear, left, right, or all. Its luminance argument is a percentage from 0 to 100.", "code": "light_on(\"front\", color=\"green\", luminance=30)"},
-      {"title": "Create a signal", "body": "Give a color a meaning: green can mean ready and orange can mean waiting. The robot only knows the values; you design what people understand from them.", "code": "light_on(\"all\", color=\"orange\", luminance=20)"},
-      {"title": "Mix with RGB", "body": "light_color accepts red, green, and blue channel values from 0 to 255. This example mixes red and blue for a purple-like signal. Use light_off to extinguish all chassis lights.", "code": "light_color(\"all\", 160, 0, 200)\nlight_off()"},
-      {"title": "Design a two-state signal", "body": "Write down one light color for ready and one for finished. Explain each state with a screen message too, so the meaning does not depend only on color."}
+    "id": "light-up-your-code",
+    "title": "Light up your code",
+    "unit": 1,
+    "duration": 15,
+    "summary": "Choose light colors and brightness to send a message.",
+    "objectives": [
+      "Choose a group of lights",
+      "Set a color and brightness",
+      "Read red, green, and blue values"
     ],
-    "quiz": {"question": "Which is a valid luminance value for light_on?", "options": ["300", "-20", "40"], "answer": 2, "explanation": "Luminance is an integer percentage between 0 and 100."},
-    "source": {"document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf; Train The Trainer - AlphaPi Buggy.pdf", "pages": "API 4; Trainer 34"}
+    "steps": [
+      {
+        "title": "Choose your lights",
+        "body": "light_on lets you choose lights such as \"front\", \"rear\", or \"all\". You also choose their color.\n\nThe luminance value means brightness. Use a whole number from 0 to 100; the example uses 30.",
+        "code": "light_on(\"front\", color=\"green\", luminance=30)",
+        "hint": "The first quoted word chooses which lights. The color value chooses their color.",
+        "activity": {
+          "type": "predict",
+          "prompt": "Which lights does this example turn green: the front lights or all lights?",
+          "answer": "The front lights. The first argument is \"front\"."
+        }
+      },
+      {
+        "title": "Create a signal",
+        "body": "You can give colors a meaning. For your project, green might mean ready and orange might mean waiting.\n\nThe program sets the color. You explain what that color means to people.",
+        "code": "light_on(\"all\", color=\"orange\", luminance=20)",
+        "hint": "Choose a message first, then choose a color that goes with it.",
+        "activity": {
+          "type": "try",
+          "prompt": "On paper, change the example so all lights are green at brightness 20. With your teacher and an Ultra, you can test your version.",
+          "answer": "Use light_on(\"all\", color=\"green\", luminance=20). Only the color needs to change."
+        }
+      },
+      {
+        "title": "Mix with RGB",
+        "body": "light_color mixes red, green, and blue. Each value is a whole number from 0 to 255. The example mixes red and blue.\n\nThe next line, light_off(), turns all chassis lights off immediately. This example shows the order of two commands; it does not leave the color on for viewing.",
+        "code": "light_color(\"all\", 160, 0, 200)\nlight_off()",
+        "hint": "Do not expect a long glow: there is no waiting instruction between these lines.",
+        "activity": {
+          "type": "predict",
+          "prompt": "After both lines finish, are the chassis lights on or off?",
+          "answer": "Off. light_off() is the final instruction, so it turns all chassis lights off."
+        }
+      },
+      {
+        "title": "Design a two-state signal",
+        "body": "A good signal is easy to understand. Pair a light color with a screen message so someone does not have to rely on color alone.\n\nFor example, a ready signal could include the word \"Ready\".",
+        "hint": "Think about someone who cannot easily tell your two colors apart.",
+        "activity": {
+          "type": "reflect",
+          "prompt": "Choose a ready signal and a finished signal. What short screen message would go with each?"
+        }
+      }
+    ],
+    "quiz": {
+      "question": "Which brightness value can light_on use?",
+      "options": [
+        "300",
+        "-20",
+        "40"
+      ],
+      "answer": 2,
+      "explanation": "40 is inside the allowed range of 0 to 100. The other values are outside that range.",
+      "hint": "Brightness must be a whole number between 0 and 100."
+    },
+    "source": {
+      "document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf; Train The Trainer - AlphaPi Buggy.pdf",
+      "pages": "API 4; Trainer 34"
+    },
+    "recap": {
+      "did": "You chose lights, colors, and brightness values.",
+      "bigIdea": "A useful signal connects an output, such as a color, to a clear meaning.",
+      "tryNext": "Design two signals with both a color and a short screen message."
+    }
   },
   {
-    "id": "first-moves", "title": "Your first moves", "unit": 2, "duration": 18,
-    "summary": "Plan a short route with distances, directions, and turns.",
-    "objectives": ["Distinguish run from move", "Use explicit speed values", "Plan a short route in centimeters"],
-    "steps": [
-      {"title": "A move with an ending", "body": "move travels a specified distance in centimeters, then stops. Begin with short distances in a clear testing area. Always supply speed explicitly: the manual contains conflicting default-speed labels.", "code": "move(\"forward\", 20, speed=15)"},
-      {"title": "Turn your route", "body": "A positive turn angle rotates clockwise; a negative angle rotates counterclockwise. The call blocks until the turn completes. The manual specifies 10-degree precision, so treat a route as a physical experiment rather than perfect geometry.", "code": "turn(angle=90, speed=20)\nmove(\"forward\", 20, speed=15)"},
-      {"title": "Continuous means keep going", "body": "run continues until another movement command or stop_moving. In contrast, move stops after its distance. The following two immediate calls illustrate the stop command, not a timed journey.", "code": "run(\"forward\", speed=15)\nstop_moving()"},
-      {"title": "Draw before you drive", "body": "Sketch a route: forward 20 cm, clockwise 90 degrees, forward 20 cm. Mark the starting direction and endpoint, then compare the real result with your prediction."}
+    "id": "first-moves",
+    "title": "Your first moves",
+    "unit": 2,
+    "duration": 18,
+    "summary": "Read a short route and learn which moves stop by themselves.",
+    "objectives": [
+      "Tell move and run apart",
+      "Include a speed in each move",
+      "Sketch a route in centimeters"
     ],
-    "quiz": {"question": "Which instruction travels 20 cm and then stops?", "options": ["run(\"forward\", speed=20)", "move(\"forward\", 20, speed=15)", "turn(angle=20, speed=15)"], "answer": 1, "explanation": "move uses a distance in centimeters and stops at the end. run is continuous."},
-    "source": {"document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf", "pages": "3"}
+    "steps": [
+      {
+        "title": "A move with an ending",
+        "body": "move travels a chosen distance in centimeters, then stops. The example moves forward 20 cm at speed 15.\n\nWe write the speed each time because the manual gives two different default speeds. Try real movement only with your teacher and an Ultra in a clear space.",
+        "code": "move(\"forward\", 20, speed=15)",
+        "hint": "In this call, 20 is the distance and 15 is the speed.",
+        "activity": {
+          "type": "predict",
+          "prompt": "When this move call finishes, should the robot keep driving or stop?",
+          "answer": "It should stop after the chosen 20 cm distance. That stopping behavior is part of move."
+        }
+      },
+      {
+        "title": "Turn your route",
+        "body": "turn(angle=90) asks for a clockwise quarter-turn. A negative angle turns the other way. The next line waits for the turn to finish.\n\nThe manual lists 10-degree precision. Real turns may not match your drawing perfectly.",
+        "code": "turn(angle=90, speed=20)\nmove(\"forward\", 20, speed=15)",
+        "hint": "Trace the direction the robot faces after the turn, then follow its forward move.",
+        "activity": {
+          "type": "predict",
+          "prompt": "Imagine the robot starts facing the top of your page. After a clockwise quarter-turn, which side will it face?",
+          "answer": "It will face the right side of the page. Its next forward move goes in that new direction."
+        }
+      },
+      {
+        "title": "Continuous means keep going",
+        "body": "run keeps the robot moving until another movement command or stop_moving. move has a distance and stops by itself.\n\nThese two lines start and stop immediately. They show the stop command, not a timed trip.",
+        "code": "run(\"forward\", speed=15)\nstop_moving()",
+        "hint": "The code has no wait between starting and stopping."
+      },
+      {
+        "title": "Draw before you drive",
+        "body": "Plan your route on paper first: forward 20 cm, turn clockwise 90 degrees, then forward 20 cm.\n\nMark the start, the robot's starting direction, and the finish. Test on hardware only with your teacher and an Ultra.",
+        "hint": "Use an arrow for the starting direction so \"forward\" has a clear meaning.",
+        "activity": {
+          "type": "try",
+          "prompt": "Sketch the route starting toward the top of the page. What shape do the two straight parts make?",
+          "answer": "They make an L-shaped route: one part goes up the page and the next goes right."
+        }
+      }
+    ],
+    "quiz": {
+      "question": "Which line travels 20 cm and then stops?",
+      "options": [
+        "run(\"forward\", speed=20)",
+        "move(\"forward\", 20, speed=15)",
+        "turn(angle=20, speed=15)"
+      ],
+      "answer": 1,
+      "explanation": "move uses the 20 cm distance and then stops. run keeps going, and turn rotates the robot.",
+      "hint": "Find the function that takes a distance, not just a speed."
+    },
+    "source": {
+      "document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf",
+      "pages": "3"
+    },
+    "recap": {
+      "did": "You traced a short route and compared move with run.",
+      "bigIdea": "Distance, speed, and direction do different jobs. move stops at its distance; run needs another movement or stop command.",
+      "tryNext": "Redraw the L-shaped route with 10 cm sides. Identify which numbers in the move calls would change."
+    }
   },
   {
-    "id": "buttons-and-decisions", "title": "Buttons & decisions", "unit": 2, "duration": 18,
-    "summary": "Use a button and an if statement to choose what happens next.",
-    "objectives": ["Read a Boolean button state", "Use an if/else decision", "Recognize a one-time sensor check"],
-    "steps": [
-      {"title": "Ask a yes-or-no question", "body": "is_pressed returns True or False. The supported button strings are A, B, none, and any. A Boolean value helps a program choose a branch.", "code": "pressed = is_pressed(\"A\")\nprint_data(pressed)"},
-      {"title": "Choose a response", "body": "Python runs the indented branch whose condition applies. This snippet checks the button once; it does not wait for a future press.", "code": "if is_pressed(\"A\"):\n    display(\"tick\")\nelse:\n    display(\"circle\")"},
-      {"title": "Meet remote input", "body": "get_remote_key returns a string such as up, down, left, right, or none. Read it into a variable before deciding how to respond.", "code": "key = get_remote_key()\nif key == \"up\":\n    display(\"up\")\nelse:\n    clear()"},
-      {"title": "Predict both branches", "body": "Explain what the screen displays when Button A is pressed and when it is released. Then change the two display patterns while keeping the decision structure."}
+    "id": "buttons-and-decisions",
+    "title": "Buttons & decisions",
+    "unit": 2,
+    "duration": 18,
+    "summary": "Ask a yes-or-no question and choose a screen response.",
+    "objectives": [
+      "Read True and False",
+      "Follow an if/else choice",
+      "Explain a one-time button check"
     ],
-    "quiz": {"question": "What type of value does is_pressed(\"A\") return?", "options": ["A color name", "A distance", "True or False"], "answer": 2, "explanation": "is_pressed returns a Boolean indicating whether the requested button condition is true."},
-    "source": {"document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf", "pages": "2"}
+    "steps": [
+      {
+        "title": "Ask a yes-or-no question",
+        "body": "is_pressed asks about a button and returns True or False: yes or no. This kind of value is called a Boolean.\n\nThe button choices are \"A\", \"B\", \"none\", and \"any\". Our example asks about A.",
+        "code": "pressed = is_pressed(\"A\")\nprint_data(pressed)",
+        "hint": "The variable pressed remembers the answer from this one check.",
+        "activity": {
+          "type": "predict",
+          "prompt": "If Button A is pressed when the check happens, what value is stored in pressed?",
+          "answer": "True. That says the button condition was true at the time it was checked."
+        }
+      },
+      {
+        "title": "Choose a response",
+        "body": "if chooses what to do when a condition is true. else chooses what to do otherwise. The spaces at the start of each line show which instructions belong together.\n\nThis example checks once. It does not wait for you to press A later.",
+        "code": "if is_pressed(\"A\"):\n    display(\"tick\")\nelse:\n    display(\"circle\")",
+        "hint": "Follow the if branch for True and the else branch for False.",
+        "activity": {
+          "type": "try",
+          "prompt": "Trace the example twice on paper: once with A pressed, and once with A released. Write the picture for each case.",
+          "answer": "A pressed: tick. A released: circle. Only one of those two branches runs for each check."
+        }
+      },
+      {
+        "title": "Meet remote input",
+        "body": "get_remote_key gives a word such as \"up\", \"down\", \"left\", \"right\", or \"none\". The variable key remembers it.\n\nThe double equals sign, ==, asks whether two values match.",
+        "code": "key = get_remote_key()\nif key == \"up\":\n    display(\"up\")\nelse:\n    clear()",
+        "hint": "key == \"up\" is a question. It does not put a new value into key.",
+        "activity": {
+          "type": "predict",
+          "prompt": "If key is \"none\", does this example show the up arrow or clear the screen?",
+          "answer": "It clears the screen. \"none\" does not equal \"up\", so the else branch runs."
+        }
+      },
+      {
+        "title": "Predict both branches",
+        "body": "You can keep a decision and change its response. For example, choose another supported picture for the if branch.\n\nIf you test a button on an Ultra, work with your teacher and hold the button before running this one-time check.",
+        "hint": "Change a display picture while leaving the if and else lines in place.",
+        "activity": {
+          "type": "reflect",
+          "prompt": "Why would pressing A after this short program has finished not change its result?",
+          "answer": "The program already checked the button and finished. It would need another check to notice the later press."
+        }
+      }
+    ],
+    "quiz": {
+      "question": "What kind of answer does is_pressed(\"A\") give?",
+      "options": [
+        "A color name",
+        "A distance",
+        "True or False"
+      ],
+      "answer": 2,
+      "explanation": "It gives True or False, called a Boolean. It tells the program whether the button condition is true.",
+      "hint": "It answers a yes-or-no question about a button."
+    },
+    "source": {
+      "document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf",
+      "pages": "2"
+    },
+    "recap": {
+      "did": "You followed if and else branches for button and remote inputs.",
+      "bigIdea": "A condition chooses which instruction runs. A single check only knows what happened at that moment.",
+      "tryNext": "Replace tick and circle with two other supported pictures. Predict both branches before testing."
+    }
   },
   {
-    "id": "sense-the-distance", "title": "Sense the distance", "unit": 2, "duration": 20,
-    "summary": "Read an ultrasonic sensor and build an obstacle warning.",
-    "objectives": ["Interpret millimeter readings", "Handle the out-of-range value", "Use a threshold to choose a warning"],
-    "steps": [
-      {"title": "Measure before moving", "body": "get_US_distance reads the onboard ultrasonic sensor. The documented range is 50–3000 millimeters. The special value 3001 means out of range, not a precise distance.", "code": "distance = get_US_distance()\nprint_data(distance)"},
-      {"title": "Pick a threshold", "body": "A 200 mm threshold is 20 cm. This teaching example shows a warning for a valid reading below that threshold and treats out-of-range separately. It samples once; it is not continuous obstacle protection.", "code": "distance = get_US_distance()\nif distance == 3001:\n    print_data(\"Out of range\")\nelif distance < 200:\n    stop_moving()\n    light_on(\"front\", color=\"red\", luminance=30)\n    print_data(\"Obstacle nearby\")\nelse:\n    print_data(\"Distance recorded\")"},
-      {"title": "Collect observations", "body": "With the robot stationary, place an object at a few measured distances. Record the sensor values. Compare centimeters on your ruler with millimeters in the program."},
-      {"title": "Explain the decision", "body": "Why should 3001 have its own branch? A missing measurement should not be confused with proof that the route is clear."}
+    "id": "sense-the-distance",
+    "title": "Sense the distance",
+    "unit": 2,
+    "duration": 20,
+    "summary": "Measure distance and learn when a reading is missing.",
+    "objectives": [
+      "Read distance in millimeters",
+      "Explain the special value 3001",
+      "Compare a reading with a chosen distance"
     ],
-    "quiz": {"question": "What does a return value of 3001 mean?", "options": ["The obstacle is exactly 3001 mm away", "The measurement is out of range", "The sensor has detected a black line"], "answer": 1, "explanation": "The manual defines 3001 as the out-of-range sentinel for ultrasonic distance."},
-    "source": {"document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf; Train The Trainer - AlphaPi Buggy.pdf", "pages": "API 4; Trainer 34"}
+    "steps": [
+      {
+        "title": "Measure before moving",
+        "body": "get_US_distance reads Ultra's distance sensor. It uses millimeters, or mm: 10 mm equals 1 cm.\n\nValid readings run from 50 to 3000 mm. The special value 3001 means out of range, not an exact distance.",
+        "code": "distance = get_US_distance()\nprint_data(distance)",
+        "hint": "To change millimeters to centimeters, divide by 10.",
+        "activity": {
+          "type": "predict",
+          "prompt": "A reading is 150 mm. How many centimeters is that?",
+          "answer": "15 cm. There are 10 millimeters in each centimeter, so 150 divided by 10 is 15."
+        }
+      },
+      {
+        "title": "Pick a threshold",
+        "body": "Choose a distance for your warning. Here it is 200 mm, which is 20 cm. A chosen cut-off like this is called a threshold.\n\nThe program checks once. It handles 3001 separately, then warns for a valid reading below 200. It is a reading exercise, not continuous obstacle protection.",
+        "code": "distance = get_US_distance()\nif distance == 3001:\n    print_data(\"Out of range\")\nelif distance < 200:\n    stop_moving()\n    light_on(\"front\", color=\"red\", luminance=30)\n    print_data(\"Obstacle nearby\")\nelse:\n    print_data(\"Distance recorded\")",
+        "hint": "Start at the top. elif means \"otherwise, check this next condition\".",
+        "activity": {
+          "type": "predict",
+          "prompt": "For distance = 150, which message appears: \"Out of range\", \"Obstacle nearby\", or \"Distance recorded\"?",
+          "answer": "\"Obstacle nearby\". 150 is not 3001, and 150 is below 200."
+        }
+      },
+      {
+        "title": "Collect observations",
+        "body": "You can practice with made-up readings before measuring. Compare 100, 250, and 3001 with the program's conditions.\n\nFor real measurements, keep the robot stationary. With your teacher and an Ultra, use a ruler to place an object at different distances and record the readings.",
+        "hint": "Treat 3001 as its own case before comparing with the warning distance.",
+        "activity": {
+          "type": "try",
+          "prompt": "On paper, match 100, 250, and 3001 to the three messages in the example.",
+          "answer": "100: \"Obstacle nearby\". 250: \"Distance recorded\". 3001: \"Out of range\"."
+        }
+      },
+      {
+        "title": "Explain the decision",
+        "body": "An out-of-range reading does not tell you exactly where an object is. It also does not prove that the path is clear.\n\nUseful programs explain when a measurement is missing.",
+        "hint": "Think of 3001 as a message about the measurement, not a ruler reading.",
+        "activity": {
+          "type": "reflect",
+          "prompt": "Why should the robot show \"Out of range\" instead of saying \"The path is clear\"?",
+          "answer": "The sensor has not supplied a valid distance. The program does not have enough information to claim that the path is clear."
+        }
+      }
+    ],
+    "quiz": {
+      "question": "The sensor returns 3001. What does that mean?",
+      "options": [
+        "An object is exactly 3001 mm away",
+        "The reading is out of range",
+        "The sensor found a black line"
+      ],
+      "answer": 1,
+      "explanation": "3001 is the special out-of-range value. It is not an exact distance.",
+      "hint": "This number has a special meaning in the guide."
+    },
+    "source": {
+      "document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf; Train The Trainer - AlphaPi Buggy.pdf",
+      "pages": "API 4; Trainer 34"
+    },
+    "recap": {
+      "did": "You converted distance units and followed a warning decision.",
+      "bigIdea": "Check whether a reading is valid before using it to make a decision.",
+      "tryNext": "Trace the example for a reading of exactly 200 mm. Remember that < means below, not equal to."
+    }
   },
   {
-    "id": "read-the-line", "title": "Read between the lines", "unit": 2, "duration": 20,
-    "summary": "Turn line-sensor readings into information about a route.",
-    "objectives": ["Read a seven-value sensor list", "Distinguish black from white readings", "Use a documented sensor identifier"],
-    "steps": [
-      {"title": "Seven little clues", "body": "The Ultra read_LTS function returns seven integers. A 0 means white or no line; a 1 means black line. Sensor identifiers run from 0 through 6. The trainer's older five-sensor diagrams illustrate the concept but are not the Ultra sensor layout.", "code": "readings = read_LTS()\nprint_data(readings)"},
-      {"title": "Check one sensor", "body": "is_on_line takes a string identifier, not an integer. The API supports strings 0 through 6 and all. This example checks sensor 3 without assuming a physical layout beyond the manual.", "code": "if is_on_line(\"3\"):\n    display(\"tick\")\nelse:\n    display(\"cross\")"},
-      {"title": "Move the map, observe the values", "body": "Keep the wheels stationary while moving black and white sections beneath the sensors. Write down which list positions change. This observation connects data to the physical sensor arrangement."},
-      {"title": "From sensing to steering", "body": "A line-following controller repeatedly reads the sensors and chooses a steering action. The trainer introduces straight paths, turns, and junctions. Before driving, verify your model's sensor layout and test each decision separately."}
+    "id": "read-the-line",
+    "title": "Read between the lines",
+    "unit": 2,
+    "duration": 20,
+    "summary": "Read the numbers that help a robot notice a black line.",
+    "objectives": [
+      "Read seven sensor values",
+      "Explain what 0 and 1 mean",
+      "Use a quoted sensor name"
     ],
-    "quiz": {"question": "In the Ultra read_LTS list, what does 1 mean?", "options": ["A black line is detected", "The battery is charged", "No line is detected"], "answer": 0, "explanation": "The API defines 1 as black line and 0 as white/no line."},
-    "source": {"document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf; Train The Trainer - AlphaPi Buggy.pdf", "pages": "API 4; Trainer 30–32"}
+    "steps": [
+      {
+        "title": "Seven little clues",
+        "body": "read_LTS gives a list of seven whole numbers for Ultra. A 1 means black line. A 0 means white or no line.\n\nUltra sensors are numbered 0 to 6. The trainer's older robot has five sensors, so its diagram is not the Ultra layout.",
+        "code": "readings = read_LTS()\nprint_data(readings)",
+        "hint": "Count the values, then use the 0/1 key to read each one.",
+        "activity": {
+          "type": "predict",
+          "prompt": "In the example list [0, 0, 1, 1, 0, 0, 0], how many sensors report a black line?",
+          "answer": "Two sensors report a black line, because the list contains two 1s."
+        }
+      },
+      {
+        "title": "Check one sensor",
+        "body": "is_on_line checks one sensor. Its name must be text in quotes, such as \"3\". The guide allows \"0\" through \"6\", plus \"all\".\n\nThis example checks sensor 3. We do not assume where that sensor sits on your robot.",
+        "code": "if is_on_line(\"3\"):\n    display(\"tick\")\nelse:\n    display(\"cross\")",
+        "hint": "Keep the quotes around the sensor name, just as you do for a display picture.",
+        "activity": {
+          "type": "predict",
+          "prompt": "If sensor 3 detects a line, will this code show a tick or a cross?",
+          "answer": "A tick. The condition is true, so the instruction under if runs."
+        }
+      },
+      {
+        "title": "Move the map, observe the values",
+        "body": "A sensor list gives clues about the map below the robot. Write down which values change as the surface changes.\n\nFor a real test, work with your teacher and an Ultra. Keep the wheels stationary while moving black and white sections beneath the sensors.",
+        "hint": "A change from 0 to 1 means that sensor changed to detecting black.",
+        "activity": {
+          "type": "try",
+          "prompt": "Compare [0, 0, 0, 0, 0, 0, 0] with [0, 0, 0, 1, 0, 0, 0]. Count from sensor 0: which sensor changed?",
+          "answer": "Sensor 3 changed. It is the fourth value because numbering starts at 0."
+        }
+      },
+      {
+        "title": "From sensing to steering",
+        "body": "A line-following program reads sensors again and again, then chooses how to steer. The trainer introduces straight routes, turns, and junctions.\n\nBefore using readings to steer, check your model's sensor layout with your teacher.",
+        "hint": "A new position can produce a new reading.",
+        "activity": {
+          "type": "reflect",
+          "prompt": "Why would a moving robot need more than one line-sensor reading?",
+          "answer": "The line can move under different sensors as the robot travels. New readings let the program respond to its new position."
+        }
+      }
+    ],
+    "quiz": {
+      "question": "What does 1 mean in an Ultra read_LTS list?",
+      "options": [
+        "A black line is detected",
+        "The battery is charged",
+        "No line is detected"
+      ],
+      "answer": 0,
+      "explanation": "1 means black line. 0 means white or no line.",
+      "hint": "Use the line-sensor key: 0 and 1 describe the surface."
+    },
+    "source": {
+      "document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf; Train The Trainer - AlphaPi Buggy.pdf",
+      "pages": "API 4; Trainer 30–32"
+    },
+    "recap": {
+      "did": "You read a sensor list and traced a single-sensor check.",
+      "bigIdea": "A list can hold several sensor readings. Their positions and values both matter.",
+      "tryNext": "Invent a seven-value list with three sensors detecting black. Explain how you know there are three."
+    }
   },
   {
-    "id": "robot-vision", "title": "See through robot eyes", "unit": 3, "duration": 20,
-    "summary": "Recognize a color and respond when no result is available.",
-    "objectives": ["Read the onboard camera's color result", "Handle None", "Distinguish onboard and external camera APIs"],
-    "steps": [
-      {"title": "Focus on the center", "body": "The onboard detect_color examines the center 100×100 area and returns the dominant supported color: red, green, blue, yellow, black, or white. It may also return None.", "code": "camera_on()\ncolor = detect_color()\nprint_data(color)\ncamera_off()"},
-      {"title": "Expect no result sometimes", "body": "None represents no detection. Give the learner a useful message instead of treating missing data as a recognized color.", "code": "color = detect_color()\nif color is None:\n    print_data(\"Try a color card\")\nelse:\n    print_data(color)\ncamera_off()"},
-      {"title": "More ways to see", "body": "The onboard camera also recognizes gestures, road signs, and numeric QR codes. detect_QRcode returns a string from 0 to 9 or None, so a returned digit is text rather than an integer."},
-      {"title": "Know which camera you call", "body": "The external camera1 module uses its own import and has different supported return strings. Do not swap onboard and external camera results without checking the manual. Our examples use the onboard camera."}
+    "id": "robot-vision",
+    "title": "See through robot eyes",
+    "unit": 3,
+    "duration": 20,
+    "summary": "Read a camera result and plan what to do when nothing is detected.",
+    "objectives": [
+      "Read a camera color result",
+      "Handle a missing result with None",
+      "Tell onboard and extra cameras apart"
     ],
-    "quiz": {"question": "What should a program allow for when detect_color finds no color?", "options": ["A speed of 100", "None", "A guaranteed red result"], "answer": 1, "explanation": "The onboard camera may return None, so a program needs a branch for no detection."},
-    "source": {"document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf", "pages": "2–3, 5"}
+    "steps": [
+      {
+        "title": "Focus on the center",
+        "body": "The onboard camera is built into Ultra. detect_color looks at its center 100 by 100 area.\n\nIt returns the color taking up the largest share there: red, green, blue, yellow, black, or white. It can also return None when no color is detected.",
+        "code": "camera_on()\ncolor = detect_color()\nprint_data(color)\ncamera_off()",
+        "hint": "The result is a color word or the special value None.",
+        "activity": {
+          "type": "predict",
+          "prompt": "If detect_color returns \"blue\", what will print_data(color) show?",
+          "answer": "It will show blue, because color stores the returned word."
+        }
+      },
+      {
+        "title": "Expect no result sometimes",
+        "body": "None means no detection. It is not a color name.\n\nThis example gives a useful message when color is None. Otherwise, it shows the detected color. Camera functions can turn the onboard camera on automatically; camera_off turns it off afterward.",
+        "code": "color = detect_color()\nif color is None:\n    print_data(\"Try a color card\")\nelse:\n    print_data(color)\ncamera_off()",
+        "hint": "Read the instruction under if color is None.",
+        "activity": {
+          "type": "try",
+          "prompt": "Trace the example on paper for two results: None and \"red\". Write the screen message for each.",
+          "answer": "None: \"Try a color card\". \"red\": red."
+        }
+      },
+      {
+        "title": "More ways to see",
+        "body": "The onboard camera can also recognize gestures, road signs, and numeric QR codes.\n\ndetect_QRcode returns text such as \"7\", or None. Text \"7\" and the number 7 are different kinds of values.",
+        "hint": "Quotation marks in a code example show text.",
+        "activity": {
+          "type": "predict",
+          "prompt": "The QR function returns \"7\". Is that result text or a number?",
+          "answer": "Text. The guide says the QR function returns the digit as a string."
+        }
+      },
+      {
+        "title": "Know which camera you call",
+        "body": "An extra camera called camera1 uses its own import and can return different words. Our examples use Ultra's built-in camera.\n\nWith your teacher and an Ultra, you can try a color card in the camera's center area. Check the camera type before choosing commands.",
+        "hint": "Similar function names do not guarantee that two camera types give the same results.",
+        "activity": {
+          "type": "reflect",
+          "prompt": "Why should a camera program include a message for None?",
+          "answer": "Detection may not find a result. A message helps the user know to try again instead of pretending a color was found."
+        }
+      }
+    ],
+    "quiz": {
+      "question": "What value can detect_color return when it finds no color?",
+      "options": [
+        "A speed of 100",
+        "None",
+        "Always \"red\""
+      ],
+      "answer": 1,
+      "explanation": "None means no color was detected. The program can show a helpful message for that case.",
+      "hint": "Look for the special value meaning no detection."
+    },
+    "source": {
+      "document": "Buggy_Ultra_Python_API_Manual_Fixed.pdf",
+      "pages": "2–3, 5"
+    },
+    "recap": {
+      "did": "You traced camera results, including a missing result.",
+      "bigIdea": "Programs need to handle both a useful result and no result.",
+      "tryNext": "Write your own friendly message for the None branch. Keep the camera commands the same."
+    }
   },
   {
-    "id": "count-your-discoveries", "title": "Count your discoveries", "unit": 3, "duration": 18,
-    "summary": "Use a variable and a loop to record sensor observations.",
-    "objectives": ["Initialize and update a counter", "Repeat a fixed number of readings", "Explain what a count actually measures"],
-    "steps": [
-      {"title": "Give a number a name", "body": "A variable stores a value that your program can use later. Start your observation counter at zero. The trainer introduces variables and obstacle counting as a learning progression.", "code": "near_readings = 0\nprint_data(near_readings)"},
-      {"title": "Repeat five observations", "body": "This stationary exercise samples five times and counts readings below 200 mm. It uses ordinary Python loop syntax with the documented distance API. The readings may happen quickly.", "code": "near_readings = 0\nfor sample in range(5):\n    distance = get_US_distance()\n    if distance != 3001 and distance < 200:\n        near_readings = near_readings + 1\nprint_data(near_readings)"},
-      {"title": "Read the result carefully", "body": "This counts near readings, not unique obstacles. One stationary object could contribute all five readings. A unique-obstacle counter would need extra logic to recognize when an obstacle appears and disappears."},
-      {"title": "Make a prediction", "body": "If the five readings are 150, 3001, 250, 180, and 100, predict the counter. Trace each reading one at a time and check whether it meets both conditions."}
+    "id": "count-your-discoveries",
+    "title": "Count your discoveries",
+    "unit": 3,
+    "duration": 18,
+    "summary": "Use a counter to keep track of nearby readings.",
+    "objectives": [
+      "Start and update a counter",
+      "Follow five loop repeats",
+      "Explain what your count measures"
     ],
-    "quiz": {"question": "For readings 150, 3001, 250, 180, and 100, how many valid readings are below 200 mm?", "options": ["2", "5", "3"], "answer": 2, "explanation": "150, 180, and 100 meet the condition. 3001 is out of range and 250 is not below 200."},
-    "source": {"document": "Train The Trainer - AlphaPi Buggy.pdf; Buggy_Ultra_Python_API_Manual_Fixed.pdf", "pages": "Trainer 35; API 4"}
+    "steps": [
+      {
+        "title": "Give a number a name",
+        "body": "A variable is a name for a stored value. near_readings is our counter. It begins at 0 because we have not counted any readings yet.\n\nAdding 1 updates the count when a reading matches our rule.",
+        "code": "near_readings = 0\nprint_data(near_readings)",
+        "hint": "Think of making one tally mark each time the rule matches.",
+        "activity": {
+          "type": "predict",
+          "prompt": "A counter starts at 0 and you add 1 twice. What is its new value?",
+          "answer": "2. The count goes from 0 to 1, then from 1 to 2."
+        }
+      },
+      {
+        "title": "Repeat five observations",
+        "body": "range(5) makes the loop repeat five times. Each repeat reads the sensor and checks two things: the reading is not 3001, and it is below 200 mm.\n\n!= means \"not equal\". Both checks must be true to add 1. The five readings may happen quickly; this exercise keeps the robot stationary.",
+        "code": "near_readings = 0\nfor sample in range(5):\n    distance = get_US_distance()\n    if distance != 3001 and distance < 200:\n        near_readings = near_readings + 1\nprint_data(near_readings)",
+        "hint": "The word and joins two checks. A reading must pass both.",
+        "activity": {
+          "type": "try",
+          "prompt": "Trace one repeat with distance = 3001. Does the counter increase?",
+          "answer": "No. 3001 is out of range, so the condition does not pass."
+        }
+      },
+      {
+        "title": "Read the result carefully",
+        "body": "The counter counts nearby readings, not separate objects. The same object can be measured more than once.\n\nIf one box stays in front of the sensor, it could produce all five nearby readings. Counting separate objects would need more code.",
+        "hint": "One measurement is one reading, even if the object has not changed.",
+        "activity": {
+          "type": "reflect",
+          "prompt": "Could a result of 5 come from just one box? Explain why.",
+          "answer": "Yes. The sensor could read the same nearby box on all five repeats."
+        }
+      },
+      {
+        "title": "Make a prediction",
+        "body": "Trace the loop on paper before using a robot. Write the starting count, then update it after each reading.\n\nTo try real readings, work with your teacher and a stationary Ultra in the configured coding app.",
+        "hint": "Cross out out-of-range readings, then count only values below 200.",
+        "activity": {
+          "type": "predict",
+          "prompt": "For readings 100, 220, 3001, 80, and 240, what is the final count?",
+          "answer": "2. Only 100 and 80 are valid readings below 200 mm."
+        }
+      }
+    ],
+    "quiz": {
+      "question": "Readings are 150, 3001, 250, 180, and 100. How many valid readings are below 200 mm?",
+      "options": [
+        "2",
+        "5",
+        "3"
+      ],
+      "answer": 2,
+      "explanation": "Three readings qualify: 150, 180, and 100. The value 3001 is out of range, and 250 is too large.",
+      "hint": "Skip 3001. Then check each remaining number against 200."
+    },
+    "source": {
+      "document": "Train The Trainer - AlphaPi Buggy.pdf; Buggy_Ultra_Python_API_Manual_Fixed.pdf",
+      "pages": "Trainer 35; API 4"
+    },
+    "recap": {
+      "did": "You traced a loop and updated a reading counter.",
+      "bigIdea": "A counter is useful when you can explain exactly what each count represents.",
+      "tryNext": "Invent five readings that would produce a count of 1. Explain which single reading qualifies."
+    }
   },
   {
-    "id": "design-your-mission", "title": "Design your own mission", "unit": 3, "duration": 25,
-    "summary": "Build a route, define success, and test one behavior at a time.",
-    "objectives": ["Plan a readable line map", "Break a mission into testable steps", "Record observations and improve a route"],
-    "steps": [
-      {"title": "Start with a map", "body": "The trainer's map recipe uses a white background and a 15 mm black line, with white space at least 50 mm wide. Its inexpensive option uses 1.5 cm PVC insulation tape. Confirm that this trainer-model layout suits your classroom robot."},
-      {"title": "Define a small mission", "body": "Design a route from a start marker to a delivery station. Begin with a straight route, then add a turn. Sketch a nearby-obstacle warning and a finish signal. State what success looks like before testing."},
-      {"title": "Plan in plain language", "body": "Write a sequence: read a sensor, choose a response, move a short distance when appropriate, then signal completion. Test sensing and signals while stationary before testing movement. Use explicit distance and speed arguments."},
-      {"title": "Keep a test notebook", "body": "For each attempt, record the expected behavior, observed behavior, and one change to try. The trainer notes that real movement may drift; compare repeated trials instead of expecting a perfect path from one attempt."}
+    "id": "design-your-mission",
+    "title": "Design your own mission",
+    "unit": 3,
+    "duration": 25,
+    "summary": "Plan a small delivery route and test one part at a time.",
+    "objectives": [
+      "Sketch a clear line map",
+      "Break a mission into small steps",
+      "Compare a prediction with an observation"
     ],
-    "quiz": {"question": "What black-line width does the trainer recommend for its map?", "options": ["15 mm", "150 mm", "1 mm"], "answer": 0, "explanation": "The map instructions specify a 15 mm black line on a white background."},
-    "source": {"document": "Train The Trainer - AlphaPi Buggy.pdf; Buggy_Ultra_Python_API_Manual_Fixed.pdf", "pages": "Trainer 35, 43, 50; API 3–4"}
+    "steps": [
+      {
+        "title": "Start with a map",
+        "body": "The trainer's map uses a white background and a black line 15 mm wide. The white space is at least 50 mm wide. A 1.5 cm tape strip gives the suggested black-line width.\n\nSketch first. Build a real map with your teacher and check that it suits your robot model.",
+        "hint": "10 mm equals 1 cm, so 15 mm equals 1.5 cm.",
+        "activity": {
+          "type": "predict",
+          "prompt": "You have 1.5 cm wide black tape. Does its width match the trainer's 15 mm line?",
+          "answer": "Yes. 1.5 cm is the same width as 15 mm."
+        }
+      },
+      {
+        "title": "Define a small mission",
+        "body": "Give your robot a small job: travel from a start marker to a delivery station. Begin with one straight part, then add a turn.\n\nDecide what success would look like. For example: reach the marked finish and show a tick.",
+        "hint": "A clear goal says what you should be able to observe.",
+        "activity": {
+          "type": "try",
+          "prompt": "Draw a start, a short route, and a delivery station. Write one sentence saying how you would know the mission worked."
+        }
+      },
+      {
+        "title": "Plan in plain language",
+        "body": "Write the plan in words before writing code. For example: read a sensor, choose a response, make a short move when appropriate, then show a finish signal.\n\nWith your teacher and the correct robot, test the sensing and signals while stationary before trying movement. Include the distance and speed in each move.",
+        "hint": "Break the job into pieces small enough to check one at a time.",
+        "activity": {
+          "type": "reflect",
+          "prompt": "If a mission has a sensor check, a move, and a finish signal, why test those parts separately?",
+          "answer": "Separate tests help you see which part works and which part needs a change."
+        }
+      },
+      {
+        "title": "Keep a test notebook",
+        "body": "Use three notebook headings: \"I expected\", \"I observed\", and \"I will change\". Compare more than one attempt.\n\nThe trainer notes that a real robot can drift. A drawing and a real route may differ, so record what actually happens.",
+        "hint": "Change one thing at a time so you can tell which change helped.",
+        "activity": {
+          "type": "try",
+          "prompt": "Imagine the robot reaches the finish but shows no tick. Write an observation and choose one part of the program to inspect first.",
+          "answer": "Observation: it reached the finish, but the tick did not appear. Start by inspecting the finish-signal instruction and whether the program reaches it."
+        }
+      }
+    ],
+    "quiz": {
+      "question": "How wide is the black line in the trainer's map recipe?",
+      "options": [
+        "15 mm",
+        "150 mm",
+        "1 mm"
+      ],
+      "answer": 0,
+      "explanation": "The trainer recommends a 15 mm black line on a white background. Check that the map suits your classroom robot.",
+      "hint": "The guide also describes this as 1.5 cm wide tape."
+    },
+    "source": {
+      "document": "Train The Trainer - AlphaPi Buggy.pdf; Buggy_Ultra_Python_API_Manual_Fixed.pdf",
+      "pages": "Trainer 35, 43, 50; API 3–4"
+    },
+    "recap": {
+      "did": "You designed a small mission and a way to check its result.",
+      "bigIdea": "A clear goal and small tests make it easier to understand what needs changing.",
+      "tryNext": "Add just one new feature to your map. Write the result you expect before testing it."
+    }
   },
   {
-    "id": "care-and-next-steps", "title": "Care, reflect, repeat", "unit": 3, "duration": 12,
-    "summary": "Finish your project thoughtfully and choose a next challenge.",
-    "objectives": ["End a program with a clear state", "Care for the physical robot", "Describe an evidence-based improvement"],
-    "steps": [
-      {"title": "Leave a clear finish", "body": "A clear end state makes a project easier to understand. Stop the motors, turn off chassis lights, and show a completion pattern in your configured Ultra environment.", "code": "stop_moving()\nlight_off()\ndisplay(\"tick\")"},
-      {"title": "Store it gently", "body": "The trainer recommends placing the robot back in its box and gently positioning the motor wheels to avoid damaging the motor shaft. Follow your classroom's power-down and charging process."},
-      {"title": "Reflect on evidence", "body": "Name one behavior that worked reliably, one that varied, and one measurement that helped you understand why. A useful reflection connects your code, the sensor data, and the robot's physical result."},
-      {"title": "Choose the next experiment", "body": "Extend one behavior: try a different display message, a new distance threshold, or a second map turn. Optional external modules require explicit imports and connected hardware; the manual documents US1/US2/US3, MA1/MA2, and camera1. Ask your teacher which modules are available."}
+    "id": "care-and-next-steps",
+    "title": "Care, reflect, repeat",
+    "unit": 3,
+    "duration": 12,
+    "summary": "Finish clearly, care for your robot, and plan your next experiment.",
+    "objectives": [
+      "Read a clear program ending",
+      "Describe careful robot storage",
+      "Choose one improvement using observations"
     ],
-    "quiz": {"question": "Which function immediately halts all four Ultra motor outputs?", "options": ["clear()", "light_off()", "stop_moving()"], "answer": 2, "explanation": "stop_moving halts the motors. clear affects the screen, and light_off affects the lights."},
-    "source": {"document": "Train The Trainer - AlphaPi Buggy.pdf; Buggy_Ultra_Python_API_Manual_Fixed.pdf", "pages": "Trainer 40–41; API 3–5"}
+    "steps": [
+      {
+        "title": "Leave a clear finish",
+        "body": "A clear ending tells people the program has finished. This example stops the motors, turns off chassis lights, and shows a tick.\n\nThese are Ultra commands. Try them on hardware only with your teacher in the configured robot app.",
+        "code": "stop_moving()\nlight_off()\ndisplay(\"tick\")",
+        "hint": "Each function controls a different output: motors, lights, or screen.",
+        "activity": {
+          "type": "predict",
+          "prompt": "After all three lines run, should the motors be moving and the chassis lights be on?",
+          "answer": "No. stop_moving halts the motors and light_off turns the chassis lights off. The screen shows a tick."
+        }
+      },
+      {
+        "title": "Store it gently",
+        "body": "The trainer recommends returning the robot to its box gently. Position the motor wheels carefully to avoid damaging a motor shaft.\n\nWith your teacher, follow your classroom's power-down, charging, and storage steps.",
+        "hint": "A motor shaft is the part that connects the motor's turning motion to the wheel.",
+        "activity": {
+          "type": "try",
+          "prompt": "Write a three-item end-of-session checklist: finish the program, follow the classroom power-down steps, and store the robot gently. Use it with your teacher when you have a robot."
+        }
+      },
+      {
+        "title": "Reflect on evidence",
+        "body": "Use observations to explain your work. Name one thing that worked, one thing that varied, and one reading or result that helped you understand it.\n\nA helpful reflection says more than \"It worked\". It describes what you saw.",
+        "hint": "Try the sentence: \"I expected ___. I observed ___. Next I will ___.\"",
+        "activity": {
+          "type": "reflect",
+          "prompt": "Imagine your screen message worked but your route ended slightly off the marker. What would you record before changing the program?",
+          "answer": "Record that the message appeared, where the robot stopped, and how that compared with the planned finish. Repeat the test to see whether the difference is consistent."
+        }
+      },
+      {
+        "title": "Choose the next experiment",
+        "body": "Choose one small change: a new screen message, a different warning distance, or one extra map turn. Predict its effect before testing.\n\nExtra modules need connected hardware and explicit imports. The guide lists US1/US2/US3, MA1/MA2, and camera1. Ask your teacher what your class has.",
+        "hint": "Keep the rest of the program the same so you can learn from one change.",
+        "activity": {
+          "type": "try",
+          "prompt": "Choose your next experiment. Write the one thing you will change and the result you expect. You can plan it on paper without hardware."
+        }
+      }
+    ],
+    "quiz": {
+      "question": "Which function stops all four Ultra motors?",
+      "options": [
+        "clear()",
+        "light_off()",
+        "stop_moving()"
+      ],
+      "answer": 2,
+      "explanation": "stop_moving stops the motors. clear removes screen content, and light_off turns off chassis lights.",
+      "hint": "Match the function to the output you want to stop."
+    },
+    "source": {
+      "document": "Train The Trainer - AlphaPi Buggy.pdf; Buggy_Ultra_Python_API_Manual_Fixed.pdf",
+      "pages": "Trainer 40–41; API 3–5"
+    },
+    "recap": {
+      "did": "You planned a clear ending and reflected on your project.",
+      "bigIdea": "Good experiments use observations, change one thing, and leave equipment ready for next time.",
+      "tryNext": "Share your plan with a partner. Ask them to predict what your one change will do."
+    }
   }
 ]

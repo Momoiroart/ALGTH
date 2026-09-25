@@ -22,3 +22,9 @@
 - Defensive tests cover invalid unit URLs and negative saved lesson step values.
 
 Final executable results and any remaining limits are recorded separately in `qa-report.md`.
+
+## Kids revision: mobile code scrolling
+- Reproduced the mobile code issue at 375px on `hello-robot`, step 2: axe reported `scrollable-region-focusable` for `pre`.
+- The code area intentionally scrolls long lines; its lack of focusability prevented keyboard scrolling. Other content and the page itself fit the viewport.
+- Added a named focusable code region with an inset light focus outline. This preserves code formatting and gives keyboard users access to the horizontal scroll.
+- The final lesson QA report records the regression result.

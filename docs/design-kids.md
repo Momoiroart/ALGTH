@@ -26,20 +26,20 @@ Use semantic variables such as `--action-bg`, `--action-text`, `--focus`, `--sha
 
 - [x] The main learner screen looks softer through rounded cards/panels, rounded action buttons, lighter borders/shadows, and a friendlier type hierarchy-not color changes alone.
 - [x] Cards/panels generally use 16-24px radii; inputs/actions use consistent smaller rounding. Keep related surfaces consistent across learner, lesson, notebook, resources, and teacher views.
-- [x] Lesson text is approximately 18px with 1.5-1.7 line-height and comfortable paragraph width. Labels and meaningful metadata remain at least 12px, with 14px preferred for main controls; code remains selectable and readable.
+- [x] Lesson text is approximately 18px with generous 1.6-1.85 line-height and comfortable paragraph width. Labels and meaningful metadata remain at least 12px, with 14px preferred for main controls; code remains selectable and readable.
 - [x] A labeled palette selector exposes at least the three reference options. Selected state is clear; changing it updates the entire visible interface immediately and persists after reload.
 - [x] Palette changes preserve notes, completed lessons, class selection, and current lesson position.
 - [x] Buttons use at least 44px targets with adequate spacing. Locked lessons explain the next step and remain locked.
 - [x] Primary lesson action is easy to locate. Page titles, lesson numbers, and progress are expressed with words/numbers as well as color.
-- [ ] Preference controls work by keyboard and remain usable at 375px. If presented as a popup, Escape closes it and focus returns to its trigger.
-- [ ] Focus rings, text, selected states, code blocks, disabled controls, and feedback remain readable in every exposed palette. Normal text targets 4.5:1; large text and meaningful UI graphics target 3:1.
+- [x] Preference controls work by keyboard and remain usable at 375px. If presented as a popup, Escape closes it and focus returns to its trigger.
+- [x] Focus rings, text, selected states, code blocks, disabled controls, and feedback remain readable in every exposed palette. Normal text targets 4.5:1; large text and meaningful UI graphics target 3:1.
 - [x] Do not add unimplemented theme modes. If dark mode is exposed, independently audit each palette in dark mode with its matching reference tokens.
-- [ ] No clipping, overlap, or document horizontal scrolling at 375, 768, and 1440px; enlarged text still allows tasks to be completed.
+- [x] No clipping, overlap, or document horizontal scrolling at 375, 768, and 1440px; enlarged text still allows tasks to be completed.
 - [x] Reduced motion remains supported. No confetti, auto-playing animation, countdown, streak pressure, or sound is needed to make the app feel playful.
 
 ### Age-appropriate teaching
 
-- [ ] Learner-facing instructions use short sentences, concrete actions, and one main idea at a time. Praise effort without implying a wrong answer is failure.
+- [x] Learner-facing instructions use short sentences, concrete actions, and one main idea at a time. Praise effort without implying a wrong answer is failure.
 - [x] Technical terms are explained on first use or through a clearly visible helper. Keep real code identifiers unchanged.
 - [x] Quizzes retain retries and a clear explanation; completion is not faked for appearance.
 - [x] Hardware instructions keep the distinction between AlphaPi and Ultra. Code does not run in this browser; ask the teacher when model/setup differs.
@@ -47,9 +47,9 @@ Use semantic variables such as `--action-bg`, `--action-text`, `--focus`, `--sha
 
 ### Regression gate
 
-- [ ] Existing learner completion, locking, progress persistence, notes, teacher preview isolation, class creation/filtering, batch account changes, and source PDF tests stay green.
-- [ ] Accessibility checks cover each exposed palette on learner and lesson surfaces; teacher routes receive at least representative theme checks.
-- [ ] Updated desktop/mobile screenshots are visually inspected after automated tests pass.
+- [x] Existing learner completion, locking, progress persistence, notes, teacher preview isolation, class creation/filtering, batch account changes, and source PDF tests stay green.
+- [x] Accessibility checks cover each exposed palette on learner and lesson surfaces; teacher routes receive at least representative theme checks.
+- [x] Updated desktop/mobile screenshots are visually inspected after automated tests pass.
 
 ## Content review notes
 
@@ -95,8 +95,51 @@ Calculated WCAG relative-luminance contrast for seven semantic text pairs in eac
 
 ### Deliberate staging and limits
 
-The current technical lesson paragraphs are not treated as blockers to this UI pass: the implementation owner explicitly scheduled the lesson-language revision after UI QA. Predict/hint/recap patterns from the Luau reference and clearer per-lesson wording should be audited with that later content revision. The glossary is verified now; a full child reading-level rewrite and testing with real children are not claimed.
+The UI phase passed before the lesson-language revision. The later revision now adds shorter source-grounded prose, predict/try/reflect prompts, hints, and recaps throughout the curriculum; see the lesson-player audit below. This source review is not a formal reading-level certification or usability testing with real children.
 
 ### Current verdict
 
-Source audit passes for this UI revision. The palette system, soft layout, lesson glossary, truthful rewards, punctuation, readable metadata, and mobile target fixes are present in the traced code. No actionable source blocker remains. Palette/browser regression checks and final screenshot inspection are pending with the QA agent; the separately scheduled lesson-language revision is not claimed complete here.
+Source audit passes for this UI revision. The palette system, soft layout, lesson glossary, truthful rewards, punctuation, readable metadata, and mobile target fixes are present in the traced code. No actionable source blocker remains. The UI-only phase passed 33 browser tests. The new lesson-player/content revision has separate browser QA below, so the UI baseline is not counted as verification of its new features.
+
+## Lesson-player revision audit
+
+The kid-friendly UI passed its 33-test regression run before this lesson revision began (reported by the implementation owner). This section audits the new lesson component separately; it does not treat the earlier UI run as coverage of new lesson activities.
+
+### Intent and smaller implementation
+
+Use a predict/try/reflect activity, optional hint, and short recap around the source-grounded lessons. Keep learner thinking separate from grading. A labeled textarea and native expandable hint/answer panels achieve this without a new editor, simulated robot, external service, or mandatory self-grading system.
+
+### Source traces verified
+
+- **Saved responses:** `src/LessonPlayer.jsx` uses dedicated key `momoiro.responses.v1`. `readResponses` rejects null/non-object/array roots. Each answer is keyed by `lesson.id` and step; only string values are rendered. `saveResponse` merges the edited step into that lesson while retaining other lesson/step responses. Responses have a 2,000-character input limit.
+- **Preview isolation:** response state starts empty in preview and the persistence effect returns before writing. Progress mutations in `changeStep`, `advance`, and `check` are gated by `!preview`. Learner notes are disabled and empty in preview with an explicit explanation. Preview edits therefore do not overwrite stored learner responses or notes.
+- **Optional thinking space:** activity labels say optional and ungraded. Activity completion, typing, and opening Compare your thinking are not prerequisites for Next. Empty responses do not reduce quiz score or prevent completion.
+- **Progression:** the existing step index is clamped at initialization. Available sidebar steps derive from completed steps; Next marks the read step and advances; quiz completion is recorded only for the correct option. A completed lesson can be reviewed and continued without forcing a repeat quiz. Stars still derive from completed lessons.
+- **Hints and recap:** native details elements make hints and suggested answers user-controlled. Activity/hint keys change with the step, preventing stale expanded content across steps. The recap appears after success or when reviewing a completed lesson; its remix is explicitly optional and ungraded.
+- **Keyboard focus:** a step-change effect focuses the new `h2` (`tabIndex=-1`) and scrolls it into view. Native buttons, labeled textareas, radios, summaries, and Previous/Back controls retain keyboard affordances. Runtime focus/overflow checks remain with QA.
+- **Truthful limits:** code examples say to read/predict in the browser and run on Buggy Ultra with a teacher. Copy feedback makes the same distinction. Source document/page references remain present. No browser execution or hardware result is fabricated.
+- **Storage failures:** persistence exceptions display an alert telling the learner to keep the tab open. Responses remain in component state for that visit. Cross-tab/multi-user synchronization is not supplied by this local prototype.
+
+### Final content and component contract check
+
+The additive content is now present and independently inspected: 12 lessons, 48 step hints, 12 quiz hints, 12 recaps, and 45 activities (20 predict, 14 try, 11 reflect). Schema/contract checks found no errors. Every lesson retains four learning steps and a valid quiz answer index. All activity types match the component's accepted predict/try/reflect mapping, and every recap has `did`, `bigIdea`, and `tryNext`.
+
+All 48 step bodies contain paragraph breaks. The reader splits those breaks into separate paragraphs. The longest step body is 52 words; the longest activity prompt is 31 words; the longest step hint is 16 words. This supports manageable reading chunks, but does not establish a formal age/reading-grade score.
+
+Independent comparison against the prior committed UI version found no changes to lesson IDs, titles, units, durations, source objects, step titles, Python snippets, or quiz answer indices. All Python snippets parse with `ast.parse`; no hardware execution was attempted. The lesson count remains 12.
+
+Sampled content-to-screen traces across all lessons confirm:
+
+- Predictions ask for a specific observable or paper-trace result. Compare answers explain the reasoning rather than declaring that a robot test passed.
+- Hands-on tasks offer planning, drawing, or paper tracing; physical testing consistently calls for the appropriate robot and teacher.
+- The distinction between AlphaPi and Ultra remains visible. Seven-value sensor results, quoted identifiers, the 3001 out-of-range value, None, and one-time-check limitations remain intact.
+- Recaps describe concepts practiced, not verified motor movement or hardware mastery. Optional remixes remain separate from the automatically checked quiz.
+- Quiz indices still refer to the intended correct options after wording changes. Quiz hints support retries; completing a written activity is not a grading gate.
+
+### Documentation and remaining runtime evidence
+
+README now documents optional prediction/observation responses, hints, compare reveals, recaps, local storage limits, and the new `src/LessonPlayer.jsx` module. `docs/implementation.md` records the reference's predict/hint/check/recap/remix influence and the decision not to import executable hardware/mastery claims. This documentation check is complete.
+
+The source/content audit passes with no actionable blocker found. Final browser QA passed 50 of 50 tests in 36.9 seconds. Coverage includes all 12 lessons at 375px, typed-response persistence, optional blank activities, hints and compare reveals without grading, preview isolation, recap after reload, expanded activities across all four themes, and keyboard access to scrolling code examples. Desktop and mobile lesson screenshots were visually inspected with no remaining layout findings. See [the final lesson QA report](qa-lessons.md) for evidence and limits. No app/source files were edited by this audit agent.
+
+Verdict: the local learning prototype is ready. The implemented lesson/data contract and final 50-test regression suite are green; no source/content issue remains open within the audited scope.

@@ -1,4 +1,4 @@
-﻿import { test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const themes = ['Space', 'Ocean', 'Sunshine', 'Berry'];
@@ -22,7 +22,10 @@ for (const name of themes) {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-palette', name.toLowerCase());
     await page.goto('/lesson?id=meet-your-buggy');
+    await page.getByText('Need a hint?', { exact: true }).click();
+    await page.getByText('Compare your thinking', { exact: true }).click();
     await audit(page);
+    await page.screenshot({ path: `test-results/activity-${name.toLowerCase()}-desktop.png`, fullPage: true, animations: 'disabled' });
     await page.setViewportSize({ width: 375, height: 812 });
     for (const route of ['/courses', '/lesson?id=meet-your-buggy']) {
       await page.goto(route);
@@ -65,4 +68,3 @@ test('theme preferences trap keyboard focus and return it when dismissed', async
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
 });
-

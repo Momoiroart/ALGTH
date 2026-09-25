@@ -1,5 +1,7 @@
 ﻿# Prototype acceptance and QA contract
 
+> Revision note: this is the original prototype checklist. The later ages 8-12 request supersedes the square/pixel-only visual rules. Current UI and lesson acceptance evidence is in `design-kids.md`, `qa-kids.md`, and `qa-lessons.md`.
+
 Status updated after independent source review and the 27-test Chromium run recorded in `docs/qa-report.md`. A checked item has the evidence stated below. An adaptation is a documented scope decision, not a claim that the original reference product was cloned exactly.
 
 ## Intent and source precedence

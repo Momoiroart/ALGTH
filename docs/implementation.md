@@ -16,3 +16,9 @@ UI/UX Pro Max education search fit the product category but its clay styling and
 
 ## Data boundaries
 Browser-local progress and demo administration data are for a prototype only. No actual learner accounts, credentials, email messages, or hardware commands are created. Lesson code is readable/copyable and intended for the documented hardware environment.
+
+## Kids revision (25 September 2026)
+
+The later user request for ages 8-12, multiple themes, and fewer square boxes supersedes the initial strict pixel design. Palette tokens were read from `D:/LuauGame - Copy/src/palettes.css` and its brand-deck root styles: Algorithmics -> Space, Ocean -> Ocean, Sunrise -> Sunshine, Momoiro -> Berry. Rounded Nunito typography, softer cards, original robot artwork, and genuinely earned stars replace the earlier high pixel intensity.
+
+The reference project's lesson page (`src/App.tsx`, `src/types.ts`) was inspected read-only. Its mission/predict/hint/check/recap/remix pattern informs the robotics lesson reader. Robot code is still not executed here. Written activity responses are saved separately from completion, and teacher previews leave learner response storage unchanged.
