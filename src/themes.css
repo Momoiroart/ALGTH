@@ -1,0 +1,40 @@
+/* Source: D:/LuauGame - Copy/src/palettes.css and its brand-deck root tokens.
+   Space = algorithmics, Ocean = ocean, Sunshine = sunrise, Berry = brand-deck.
+   Illustration and warm accent tokens are additions for this children's UI. */
+:root, :root[data-palette="space"] {
+  --ink:#1b2940;--ink-deep:#142033;--brand:#7d42ce;--brand-light:#ba9be6;
+  --blush:#f2e9ff;--blush-mid:#ddc9f6;--wine:#5726a0;--muted:#56627a;
+  --accent:#7533c7;--paper:#f7f8fc;--surface:#ffffff;--panel-2:#eeeafa;--line:#dcd9e9;
+  --action-bg:#6a28bd;--action-text:#ffffff;--focus:#6120b1;--shadow:#cfc9dd;
+  --goal-bg:#f1eaff;--goal-ink:#4b227f;--daily-bg:#fff4d8;--daily-ink:#765315;
+  --challenge-bg:#eaf0ff;--challenge-ink:#304d87;--editor-bg:#1a1727;
+  --art-halo:#e4d5fa;--art-line:#bba4df;--art-shadow:#d5c7e8;--art-screen:#fffafd;
+  --art-ink:#35265a;--art-cheek:#f6b8c9;--sun:#f4ce65;--sun-ink:#745112;
+}
+:root[data-palette="ocean"] {
+  --ink:#183848;--ink-deep:#112b39;--brand:#147494;--brand-light:#7ec6d4;
+  --blush:#e6f6f5;--blush-mid:#c6e6e9;--wine:#17657a;--muted:#496875;
+  --accent:#087491;--paper:#f2f9f8;--surface:#ffffff;--panel-2:#e6f2f2;--line:#b6d3d5;
+  --action-bg:#075d80;--action-text:#ffffff;--focus:#075d80;--shadow:#bfd7d9;
+  --goal-bg:#e4f5f2;--goal-ink:#175c57;--daily-bg:#fff4df;--daily-ink:#785317;
+  --challenge-bg:#e7f0fc;--challenge-ink:#315787;--editor-bg:#112832;
+  --art-halo:#d2ecec;--art-line:#95c9d0;--art-shadow:#c2e1df;--art-ink:#174557;
+}
+:root[data-palette="sunshine"] {
+  --ink:#49322e;--ink-deep:#35231f;--brand:#b46348;--brand-light:#e6ab8b;
+  --blush:#fff0e5;--blush-mid:#f4d4bd;--wine:#914044;--muted:#68534c;
+  --accent:#a35035;--paper:#fff8f0;--surface:#ffffff;--panel-2:#f8ece0;--line:#dbc4b2;
+  --action-bg:#925021;--action-text:#ffffff;--focus:#8a431d;--shadow:#dfcbbb;
+  --goal-bg:#fff0db;--goal-ink:#704724;--daily-bg:#fff3d4;--daily-ink:#77500e;
+  --challenge-bg:#eeeafa;--challenge-ink:#51468a;--editor-bg:#30242a;
+  --art-halo:#f9ddc3;--art-line:#d5aa8d;--art-shadow:#efd6c2;--art-ink:#643d31;
+}
+:root[data-palette="berry"] {
+  --ink:#19111e;--ink-deep:#0a060c;--brand:#a4848d;--brand-light:#b89aa3;
+  --blush:#fec8d2;--blush-mid:#e5afba;--wine:#5e2036;--muted:#78545e;
+  --accent:#96344f;--paper:#fbf4f6;--surface:#ffffff;--panel-2:#f3e7eb;--line:#e7d3d9;
+  --action-bg:#5e2036;--action-text:#ffffff;--focus:#5e2036;--shadow:#dfc9d0;
+  --goal-bg:#fbe4ea;--goal-ink:#5e2036;--daily-bg:#fff4d8;--daily-ink:#765315;
+  --challenge-bg:#f1eafa;--challenge-ink:#57406f;--editor-bg:#19111e;
+  --art-halo:#f3ced9;--art-line:#d3a1b0;--art-shadow:#e8c6d0;--art-ink:#5e2036;
+}
