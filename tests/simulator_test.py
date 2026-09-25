@@ -172,6 +172,40 @@ class SimulatorTests(unittest.TestCase):
         self.assertEqual(len(result['events']), 1)
         self.assertEqual(result['events'][0]['state']['pose']['y'], 3)
 
+    def test_typed_motion_records_requests_without_parsing_messages(self):
+        result = self.run_program('move("FL",25,speed=40)\nturn(-360,speed=20)\nrun("backward",30)\nturn_left(15)\nturn_right(10)\nstop_moving()')
+        motions = [event['motion'] for event in result['events']]
+        self.assertEqual(motions, [
+            {'direction': 'FL', 'speed': 40, 'distanceCm': 25, 'angleDegrees': None},
+            {'direction': 'counterclockwise', 'speed': 20, 'distanceCm': None, 'angleDegrees': -360},
+            {'direction': 'backward', 'speed': 30, 'distanceCm': None, 'angleDegrees': None},
+            {'direction': 'counterclockwise', 'speed': 15, 'distanceCm': None, 'angleDegrees': None},
+            {'direction': 'clockwise', 'speed': 10, 'distanceCm': None, 'angleDegrees': None},
+            None,
+        ])
+        self.assertEqual(result['events'][-1]['state']['motors']['mode'], 'stopped')
+        self.assertTrue(all(event['sound'] is None for event in result['events']))
+
+    def test_zero_movement_intent_is_explicit(self):
+        result = self.run_program('move("forward",20,speed=0)\nmove("right",0,speed=30)\nturn(90,speed=0)\nturn(0,speed=20)\nrun("left",0)')
+        events = result['events']
+        self.assertEqual(events[0]['motion']['speed'], 0)
+        self.assertEqual(events[1]['motion']['distanceCm'], 0)
+        self.assertEqual(events[2]['motion']['angleDegrees'], 90)
+        self.assertEqual(events[2]['turnDegrees'], 0)
+        self.assertEqual(events[3]['motion']['angleDegrees'], 0)
+        self.assertEqual(events[4]['motion']['direction'], 'left')
+        self.assertEqual(events[4]['state']['motors']['mode'], 'stopped')
+        self.assertTrue(all(event['state']['pose'] == {'x': 0, 'y': 0, 'heading': 0} for event in events))
+
+    def test_sound_metadata_preserves_only_documented_preset_names(self):
+        names = sorted(self.env['_SIM_SOUNDS'])
+        result = self.run_program('\n'.join(f'play_sound({name!r})' for name in names) + '\nclear()')
+        self.assertEqual([event['sound'] for event in result['events'][:-1]], names)
+        self.assertTrue(all(event['motion'] is None for event in result['events']))
+        self.assertIsNone(result['events'][-1]['sound'])
+        self.assertEqual(len(result['events']), len(names) + 1)
+
 
 if __name__ == '__main__':
     unittest.main()

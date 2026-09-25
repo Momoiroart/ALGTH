@@ -85,14 +85,14 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
   const saveResponse = value => setResponses(old => ({ ...old, [lesson.id]: { ...old[lesson.id], [step]: value } }));
 
   const stepNavigation = <aside className="step-sidebar panel"><span className="eyebrow">Your mission steps</span><ol>
-        {[...lesson.steps.map(s => s.title), 'Knowledge check'].map((title, i) => <li key={i}><button disabled={i > (progress.completedSteps || 0) && i !== step && !progress.completed && !preview} className={step === i ? 'current' : ''} aria-current={step === i ? 'step' : undefined} onClick={() => changeStep(i)}><span>{progress.completed || i < (progress.completedSteps || 0) ? <Check size={16} aria-hidden="true" /> : i + 1}</span>{title}</button></li>)}
+        {[...lesson.steps.map(s => s.title), 'Knowledge check'].map((title, i) => <li key={i}><button disabled={i > (progress.completedSteps || 0) && i !== step && !progress.completed && !preview} className={step === i ? 'current' : ''} aria-current={step === i ? 'step' : undefined} onClick={() => changeStep(i)}><span>{progress.completed || i < (progress.completedSteps || 0) ? <Check size={16} aria-hidden="true" /> : i + 1}</span><span className="step-label">{title}</span></button></li>)}
       </ol><div className="lesson-source"><span className="eyebrow">Where this lesson comes from</span><p>{lesson.source.document}</p><small>Pages {Array.isArray(lesson.source.pages) ? lesson.source.pages.join(', ') : lesson.source.pages}</small></div></aside>;
-  const showCode = () => { setWorkspaceView('code'); setFocusRequest(value => value + 1); };
+  const showCode = () => { setWorkspaceView('code'); setFocusRequest(value => value + 1); requestAnimationFrame(() => { if (window.innerWidth < 1200) document.getElementById('lesson-code-workspace')?.scrollIntoView({ block: 'start' }); }); };
   const showLesson = () => { setWorkspaceView('lesson'); requestAnimationFrame(() => heading.current?.focus()); };
 
   if (!unlocked) return <div className="empty-state panel"><LockKeyhole size={40} aria-hidden="true" /><h1>This lesson comes next.</h1><p>Complete the previous lesson to unlock it.</p><button onClick={onBack}>Back to classroom</button></div>;
 
-  return <div className={hasCode ? 'lesson-lab-page' : 'lesson-reader-page'}>
+  return <div className={hasCode ? 'lesson-lab-page' : 'lesson-reader-page'} data-workspace={workspaceView}>
     <button className="back-link" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{preview ? 'Back to teaching studio' : 'Back to classroom'}</button>
     <div className="page-heading lesson-page-heading"><div><span className="eyebrow">Chapter {lesson.unit} / Python robotics{preview ? ' / Teacher preview' : ''}</span><h1>{lesson.title}</h1><p>{lesson.summary}</p></div>{hasCode && <button className="primary lesson-studio-link" onClick={showCode}>Try code here<ArrowRight size={17} aria-hidden="true" /></button>}</div>
     {!hasCode && lesson.steps.some(item => item.phase) && <ol className="learning-cycle" aria-label="Lesson learning cycle">{lesson.steps.map((item, index) => <li key={index} aria-current={step === index ? 'step' : undefined}><span>{index + 1}</span>{item.phase || item.title}</li>)}<li aria-current={isQuiz ? 'step' : undefined}><span>5</span>Reflect &amp; check</li></ol>}

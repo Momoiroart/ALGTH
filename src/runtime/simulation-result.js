@@ -5,6 +5,8 @@ const lightColors = new Set('red green blue pink purple grey orange white yellow
 const directions = new Set('forward backward left right FL FR RL RR clockwise counterclockwise'.split(' '));
 const eventTypes = new Set('display screen sound light move turn motor input camera'.split(' '));
 const wheelNames = ['FL', 'FR', 'RL', 'RR'];
+const movementDirections = new Set('forward backward left right FL FR RL RR'.split(' '));
+const soundNames = new Set('happy angry yawn correct error current du alarm crash drop pass massage startup shutdown'.split(' '));
 
 function object(value) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
@@ -54,6 +56,30 @@ function normalizeCoreState(value) {
     };
 }
 
+function normalizeMotion(event, state) {
+  const motion = event.motion;
+  if (motion === null) {
+    if (event.type === 'move' || event.type === 'turn') return undefined;
+    if (event.type === 'motor' && state.motors.mode !== 'stopped') return undefined;
+    return null;
+  }
+  if (!object(motion) || !directions.has(motion.direction) || !integer(motion.speed, 0, 100)) return undefined;
+  if (event.type === 'move') {
+    if (!movementDirections.has(motion.direction) || !integer(motion.distanceCm, 0, 100)
+      || motion.angleDegrees !== null || state.motors.mode !== 'stopped') return undefined;
+  } else if (event.type === 'turn') {
+    if (motion.distanceCm !== null || !integer(motion.angleDegrees, -360, 360)
+      || motion.direction !== (motion.angleDegrees < 0 ? 'counterclockwise' : 'clockwise')
+      || event.turnDegrees !== (motion.speed ? motion.angleDegrees : 0)
+      || state.motors.mode !== 'stopped') return undefined;
+  } else if (event.type === 'motor') {
+    if (motion.distanceCm !== null || motion.angleDegrees !== null
+      || state.motors.speed !== motion.speed
+      || (motion.speed > 0 && (state.motors.mode !== 'continuous' || state.motors.direction !== motion.direction))) return undefined;
+  } else return undefined;
+  return { direction: motion.direction, speed: motion.speed, distanceCm: motion.distanceCm, angleDegrees: motion.angleDegrees };
+}
+
 /** Return detached final state and post-action frames, or reject the entire result. */
 export function normalizeSimulation(value) {
   try {
@@ -69,7 +95,10 @@ export function normalizeSimulation(value) {
         || (event.type !== 'turn' && event.turnDegrees !== 0)) return null;
       const state = normalizeCoreState(event.state);
       if (!state) return null;
-      cleanEvents.push({ type: event.type, message: boundedText(event.message, 1200), turnDegrees: event.turnDegrees, state });
+      const motion = normalizeMotion(event, state);
+      if (motion === undefined) return null;
+      if (event.type === 'sound' ? !soundNames.has(event.sound) : event.sound !== null) return null;
+      cleanEvents.push({ type: event.type, message: boundedText(event.message, 1200), turnDegrees: event.turnDegrees, motion, sound: event.sound, state });
     }
     return { ...core, events: cleanEvents, eventsDropped };
   } catch {

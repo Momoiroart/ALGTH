@@ -112,6 +112,7 @@ test('embedded Python copies the current draft without awarding lesson progress'
   const code='print("Ready for my teacher")\nprint(2 + 3)';
   await useCode(page,code);
   const before=await page.evaluate(()=>localStorage.getItem('momoiro.progress.v1'));
+  await workspace(page).getByText('Code tools',{exact:true}).click();
   await workspace(page).getByRole('button',{name:'Copy Python',exact:true}).click();
   expect((await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n/g,'\n')).toBe(code);
   await expect(workspace(page).getByText('Python copied. Paste it into the matching robot workspace in Walnut Robotics with your teacher.',{exact:true})).toBeVisible();

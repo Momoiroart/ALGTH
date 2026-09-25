@@ -38,7 +38,7 @@ lights: {
 cameraOn: boolean
 pose: { x, y, heading }
 motors: { mode: "stopped"|"continuous", direction: string|null, speed }
-events: [{ type, message, turnDegrees, state: { screen, lights, cameraOn, pose, motors } }]
+events: [{ type, message, turnDegrees, motion, sound, state: { screen, lights, cameraOn, pose, motors } }]
 eventsDropped: integer
 ```
 
@@ -48,9 +48,24 @@ Each retained event contains a detached **post-action** core-state snapshot. The
 
 `turnDegrees` is a signed finite number from -360 through 360. It is zero for all non-turn events. A finite turn carries its commanded signed angle only when speed is nonzero; a zero-speed turn carries zero. Full +360 and -360 values are retained even though both can finish at the starting wrapped heading. Playback should use this delta to preserve rotation direction rather than infer a shortest path from heading. Continuous turns still carry zero: no elapsed-time rotation is invented.
 
+Every event also has required `motion` and `sound` fields. Their values are typed command metadata, not measurements inferred from English captions:
+
+| Event/action | `motion` | `sound` |
+| --- | --- | --- |
+| Finite `move` | `{ direction, speed, distanceCm, angleDegrees: null }` | null |
+| Finite `turn` | `{ direction: "clockwise" or "counterclockwise", speed, distanceCm: null, angleDegrees }` | null |
+| Continuous `run`, `turn_left`, `turn_right` (`motor` event) | `{ direction, speed, distanceCm: null, angleDegrees: null }` | null |
+| `stop_moving` (`motor` event) | null; post-action motor state is stopped | null |
+| `play_sound` | null | Documented preset name |
+| All other events | null | null |
+
+Speed is an integer from 0 to 100; finite distance is an integer from 0 to 100 cm; finite turn angle is the requested signed integer from -360 to 360. Nonnegative turn angles use clockwise direction and negative angles use counterclockwise. A zero-speed turn retains its requested angle in `motion.angleDegrees`, but its effective `turnDegrees` is zero. Consumers must suppress wheel animation for speed zero, finite distance zero, or finite angle zero. Continuous commands supply intent only; they do not add an invented travel distance or rotation duration.
+
+Sound names match the supplied manual's presets: happy, angry, yawn, correct, error, current, du, alarm, crash, drop, pass, massage, startup, and shutdown. These names identify calls; they are not bundled recordings. Any browser-generated educational sound must be labeled as an approximation rather than authentic Buggy audio. No measured wheel geometry, wheel speed conversion, or physical kinematic calibration is implied by the motion metadata.
+
 Snapshots are captured after each API action. A distance read does not alter pose or outputs; color detection does auto-enable the simulated camera as documented. Sound events retain the unchanged core state. Animated display patterns still finish cleared, with the request described in the event caption rather than fabricated intermediate animation frames.
 
-The result normalizer requires a valid core state in every event and validates the final core with the same helper. Missing frames, malformed RGB, invalid pose numbers, unknown event types, and invalid turn deltas reject the entire simulation snapshot. There is no legacy event fallback because runtime results are not persisted. All normalized state is detached and allowlisted; text remains bounded. This validates display shape, not authenticity against deliberately edited Python globals.
+The result normalizer requires a valid core state in every event and validates the final core with the same helper. Missing frames or metadata, malformed RGB, invalid pose numbers, unknown event types, invalid turn deltas, and incompatible motion/sound values reject the entire simulation snapshot. Typed finite turns must agree with their effective turn delta; continuous motor metadata must agree with its post-action motor state. There is no legacy event fallback because runtime results are not persisted. All normalized state is detached and allowlisted; text remains bounded. This validates display shape and local consistency, not authenticity against deliberately edited Python globals.
 
 ## Supported robot functions
 
@@ -86,8 +101,8 @@ These caps are not a sandbox for arbitrary Python or a bound on learner allocati
 
 ## Validation and provenance
 
-`python tests/simulator_test.py` passes 18 semantic tests. Tests execute every current Python worked program and accepted puzzle under default and alternate inputs; they also verify welcome ordering, idealized turns, zero-speed/continuous behavior, distance boundaries, None/blue camera branches, list snapshots, independent outputs, the counter-reset misconception, argument errors, setup validation, resource limits, and console separation. Playback cases cover intermediate positions/screens/lights, detached nested state, signed full rotations, unchanged input frames, trace-cap preservation, partial errors, and budget checks before mutation. No physical robot is used.
+`python tests/simulator_test.py` passes 21 semantic tests. Tests execute every current Python worked program and accepted puzzle under default and alternate inputs; they also verify welcome ordering, idealized turns, zero-speed/continuous behavior, distance boundaries, None/blue camera branches, list snapshots, independent outputs, the counter-reset misconception, argument errors, setup validation, resource limits, and console separation. Playback cases cover intermediate positions/screens/lights, detached nested state, signed full rotations, unchanged input frames, trace-cap preservation, partial errors, and budget checks before mutation. Typed metadata tests cover finite/continuous/stop commands, explicit zero movement, and every documented sound preset. No physical robot is used.
 
-`node --test tests/simulation-result.test.js` passes 12 tests. It generates a real snapshot with CPython, checks strict final/frame validation, rejects malformed learner-mutated states, preserves signed full turns, bounds text, detaches nested state, and verifies intermediate program snapshots.
+`node --test tests/simulation-result.test.js` passes 16 tests. It generates a real snapshot with CPython, checks strict final/frame validation, rejects malformed learner-mutated states, preserves signed full turns, bounds text, detaches nested state, and verifies intermediate program snapshots. Typed metadata checks reject unknown sound names, missing metadata, contradictory turn intent, invalid bounds, and motion on non-motion events while retaining explicit zero commands for playback suppression.
 
 The reference project's runtime client was inspected read-only for worker-lifetime, error, and timeout patterns. The simulator is original Python and does not reuse or invent a Luau API. Hardware connectivity remains a separate future integration requiring the exact model, app/runtime, and documented transport protocol.

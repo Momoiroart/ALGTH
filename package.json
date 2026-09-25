@@ -14,7 +14,9 @@
     "test:mobile": "playwright test --config playwright.mobile.config.js",
     "test:production": "playwright test --config playwright.production.config.js",
     "test:simulation": "python tests/simulator_test.py",
-    "test:boundaries": "node --test tests/simulation-result.test.js"
+    "test:boundaries": "node --test tests/simulation-result.test.js",
+    "test:playback": "node --test tests/robot-playback.test.js tests/robot-audio.test.js",
+    "test:robot": "playwright test --config playwright.robot.config.js"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.3",

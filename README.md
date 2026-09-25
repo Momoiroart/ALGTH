@@ -60,6 +60,8 @@ npm run test:production
 npm run test:mobile
 npm run test:simulation
 npm run test:boundaries
+npm run test:playback
+npm run test:robot
 ```
 
 The browser suite covers learning progression, quiz retries, persistence, class scoping, teacher preview isolation, account changes, navigation, PDF responses, keyboard interaction, accessibility, and responsive layout. See `docs/qa-report.md` for the original baseline, `docs/qa-kids.md` for the theme revision, `docs/qa-lessons.md` for the guided lesson revision, `docs/qa-coding-first.md` for the prior entry-flow revision, and `docs/qa-curriculum.md` for the earlier 74-test result. The embedded lesson revision has 97 development browser checks and one production runtime check passing; see `docs/qa-lesson-studio.md` for coverage, rerun accounting, and limits. The unchanged simulator/boundary checks are recorded in `docs/qa-ide.md`. The production build passes. Independent source reviews are recorded in `docs/audit-curriculum.md`, `docs/audit-ide.md`, and the source-review section of `docs/lesson-studio.md`.
@@ -89,7 +91,8 @@ See `docs/curriculum.md` for the progression, outcomes, teacher scaffolding, and
 - `src/GuidedPractice.jsx`: accessible block ordering, feedback, hints, and saved practice history.
 - `src/WorkedExample.jsx`: line-by-line explanations and authored expected traces.
 - `src/CodeStudio.jsx`, `src/PythonEditor.jsx`, `src/studio.css`: runnable Python workspace, per-project drafts, and practice-world controls.
-- `src/RobotPlayground.jsx`, `src/playground.css`: recorded-action robot replay, practice mat, board view and accessible playback controls.
+- `src/RobotPlayground.jsx`, `src/RobotReplica.jsx`, `src/playground.css`: compact robot replay, reference-based Ultra artwork, wheel animation and accessible controls.
+- `src/runtime/robot-audio.js`, `src/runtime/robot-playback.js`: original sound previews and deterministic wheel intent.
 - `src/runtime/`: disposable Python worker, bounded result handling, and documented Buggy Ultra simulation.
 - `scripts/prepare-python.mjs`: copies pinned local runtime assets before development/build.
 - `src/curriculum.css`: responsive learning-cycle and practice layouts.
@@ -125,3 +128,5 @@ The owner is working remotely without the robot; physical upload testing is defe
 ## Watch your robot program
 
 In a lesson or Code Studio, choose **Web simulator**, run your Python, then **Watch run**. Switch between **Play mat** and **Robot board**, pause or step through actions, and enlarge the playground. **Load moving demo** provides a ready-to-edit route with lights and turns. Final results remain separate from the replay. See [playground behavior and QA](docs/robot-playground.md) for model limits and validation.
+
+The Robot board view now follows the actual Ultra reference shape. Wheels visibly rotate with movement commands; the speaker switch enables synthesized sound previews and a gentle motor hum. **Inspect robot** includes a picker for all 14 sound names and volume. These previews are not verified firmware recordings. The compact workspace keeps code and replay primary, with tools and detailed readings in disclosures. Physical phone audio and robot calibration remain untested.

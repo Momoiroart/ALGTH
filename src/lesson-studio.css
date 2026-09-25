@@ -69,3 +69,78 @@
 @media (max-width: 1199px) {
   .lesson-lab-layout .reading-panel > h2, .lesson-code-workspace .cm-editor { scroll-margin-top: 80px; }
 }
+
+/* Compact lesson navigation and a shared editor/playground workbench. */
+.lesson-lab-page > .back-link { margin-bottom: 6px; }
+.lesson-lab-page .lesson-page-heading { margin-bottom: 12px; gap: 10px; }
+.lesson-lab-page .lesson-page-heading h1 { font-size: 28px; }
+.lesson-lab-page .lesson-page-heading p { margin-top: 4px; font-size: 14px; }
+.lesson-lab-page .lesson-page-heading .eyebrow { font-size: 12px; }
+.lesson-step-strip { margin-bottom: 12px; }
+.lesson-step-strip .step-sidebar { padding: 6px; border-radius: 14px; }
+.lesson-step-strip .step-sidebar > .eyebrow { display: none; }
+.lesson-step-strip .step-sidebar ol { gap: 4px; margin: 0; }
+.lesson-step-strip .step-sidebar li button { min-height: 44px; padding: 6px; font-size: 12px; }
+.lesson-step-strip .step-sidebar li button .step-label { flex-shrink: 1; min-width: 0; background: none; border-radius: 0; width: auto; height: auto; }
+.lesson-lab-layout { grid-template-columns: minmax(270px,.72fr) minmax(0,1.65fr); gap: 16px; }
+.lesson-lab-layout .reading-panel { padding: 20px 18px; }
+.lesson-lab-layout .reading-panel > h2 { font-size: 23px; }
+.lesson-code-workspace { position: static; max-height: none; overflow: visible; }
+.embedded-studio-heading { padding: 0 0 8px; }
+.embedded-studio-heading h2 { font-size: 20px; margin: 0; }
+.embedded-starter-actions { gap: 6px; margin-bottom: 8px; }
+.embedded-starter-actions small { display: none; }
+.studio-embedded .studio-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+.studio-embedded .studio-editor-bar { padding: 8px; }
+.studio-embedded .cm-scroller { min-height: 210px; max-height: 280px; }
+.studio-embedded .studio-console { padding: 10px; }
+.studio-embedded .studio-lab { gap: 8px; }
+.lesson-view-switch { margin-bottom: 10px; padding: 4px; }
+@media (max-width: 1199px) {
+  .lesson-lab-layout { display: block; }
+  .lesson-step-strip .step-sidebar ol { grid-template-columns: repeat(5,minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .studio-embedded .studio-grid { grid-template-columns: minmax(0,1fr); }
+  .studio-embedded .cm-scroller { min-height: 150px; max-height: 190px; }
+  .lesson-lab-page .lesson-page-heading { flex-direction: row; align-items: center; }
+  .lesson-lab-page .lesson-page-heading > div { flex: 1; }
+  .lesson-lab-page .lesson-page-heading h1 { font-size: 22px; }
+  .lesson-lab-page .lesson-page-heading p { display: none; }
+  .lesson-lab-page .lesson-studio-link { padding: 8px 10px; min-height: 44px; font-size: 12px; }
+  .lesson-step-strip .step-sidebar li:last-child { grid-column: auto; }
+  .lesson-step-strip .step-sidebar li button { justify-content: center; }
+  .lesson-step-strip .step-sidebar li button .step-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lesson-step-strip .step-sidebar li button > span:first-child { margin: 0; }
+}
+main:has(> .lesson-lab-page) { padding-top: 16px; }
+.studio-embedded { position: relative; }
+.embedded-studio-heading { position: absolute; top: 0; right: 0; padding: 0; }
+.embedded-studio-heading h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.embedded-starter-actions { padding-right: 138px; min-height: 44px; }
+@media (max-width: 760px) {
+  .lesson-lab-page > .back-link { font-size: 12px; min-height: 44px; }
+  .lesson-view-switch button { min-height: 44px; }
+}
+
+/* Keep the title, current lesson and workbench within a laptop viewport. */
+.lesson-step-strip .step-sidebar li button .step-label { color:inherit; }
+.lesson-lab-page { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; }
+.lesson-lab-page > .back-link { grid-column:2; grid-row:1; align-self:start; margin:0; font-size:12px; }
+.lesson-lab-page > .lesson-page-heading { grid-column:1; grid-row:1; }
+.lesson-lab-page > .lesson-step-strip, .lesson-lab-page > .lesson-view-switch, .lesson-lab-page > .lesson-lab-layout { grid-column:1/-1; }
+.lesson-page-heading .eyebrow { display:none; }
+.lesson-lab-layout .reading-panel > h2 { font-size:22px; }
+.lesson-lab-layout .mission-brief { padding:14px; }
+.lesson-lab-layout .mission-brief h3 { font-size:18px; }
+.lesson-lab-layout .lesson-prose p, .lesson-lab-layout .mission-brief p { font-size:16px; line-height:1.6; }
+@media(max-width:1199px) {
+  .lesson-lab-page[data-workspace=code] > .back-link, .lesson-lab-page[data-workspace=code] > .lesson-page-heading, .lesson-lab-page[data-workspace=code] > .lesson-step-strip { display:none; }
+  .lesson-code-workspace { scroll-margin-top:58px; }
+}
+@media(max-width:760px) {
+  .lesson-lab-page { display:block; }
+  .lesson-lab-page > .back-link { margin-bottom:4px; }
+  .studio-embedded .cm-scroller { min-height:120px; max-height:160px; line-height:1.5; }
+  .studio-embedded .cm-content { padding:6px 0; }
+}

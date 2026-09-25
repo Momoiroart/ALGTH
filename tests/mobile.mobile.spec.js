@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 const editor=page=>page.getByRole('textbox',{name:'Python code editor'});
-async function codeMode(page){await page.getByRole('button',{name:'Try code here',exact:true}).tap();await expect(editor(page)).toBeVisible();}
+async function codeMode(page){await page.getByRole('button',{name:'Try code here',exact:true}).tap();await expect(editor(page)).toBeVisible();await expect(editor(page)).toBeFocused();}
 async function helper(page,name){await page.getByRole('group',{name:'Code helpers'}).getByRole('button',{name,exact:true}).tap();}
 
 // Real engines and touch events, but not a physical device's keyboard, memory or thermal limits.
@@ -10,12 +10,16 @@ test('touch lesson runs real Python and retains its draft after reload',async({p
   await page.goto('/lesson?id=hello-robot');await codeMode(page);
   const code='import math\nprint(math.factorial(5))\nprint_data("Mobile ready")';
   await editor(page).fill(code);
+  await expect.poll(()=>editor(page).innerText()).toBe(code);
+  await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Run code',exact:true}).tap();
   await expect(page.getByText('Run finished',{exact:true})).toBeVisible({timeout:90000});
   await expect(page.getByRole('region',{name:'Python output',exact:true})).toHaveText('120');
+  await page.locator('summary').filter({hasText:/^Final result$/}).click();
   await expect(page.getByRole('img',{name:'Simulated screen: Mobile ready',exact:true})).toBeVisible();
   const playground=page.getByRole('region',{name:'Robot playground',exact:true});
   await playground.getByRole('button',{name:'Next action',exact:true}).tap();
+  await playground.getByText('Inspect robot',{exact:true}).click();
   await expect(playground.getByRole('region',{name:'Replay state'})).toContainText('Mobile ready');
   await playground.getByRole('button',{name:'Robot board',exact:true}).tap();
   await expect(playground.getByRole('img',{name:'Robot board replay',exact:true})).toBeVisible();

@@ -62,14 +62,14 @@ def __sim_setup(inputs_json='{}'):
     }
 
 
-def _sim_event(kind, message, turn_degrees=0):
+def _sim_event(kind, message, turn_degrees=0, motion=None, sound=None):
     global _sim_calls
     _sim_calls += 1
     if _sim_calls > 5000:
         raise RuntimeError('Simulation API budget reached (5000 calls). Use a smaller loop.')
     if len(_sim_state['events']) < 200:
         ticket = len(_sim_state['events'])
-        _sim_state['events'].append({'type': kind, 'message': message[:1200], 'turnDegrees': turn_degrees})
+        _sim_state['events'].append({'type': kind, 'message': message[:1200], 'turnDegrees': turn_degrees, 'motion': _sim_copy.deepcopy(motion), 'sound': sound})
         return ticket
     else:
         _sim_state['eventsDropped'] += 1
@@ -125,7 +125,7 @@ def print_data(content, size='S', font_color='white', bg_color='black'):
 
 def play_sound(sound_name):
     _sim_choice(sound_name, 'sound_name', _SIM_SOUNDS)
-    _sim_ticket = _sim_event('sound', f'Play {sound_name}; complete before next instruction (logical trace, no audio wait)')
+    _sim_ticket = _sim_event('sound', f'Play {sound_name}; complete before next instruction (logical trace, no audio wait)', sound=sound_name)
     _sim_capture(_sim_ticket)
 
 
@@ -165,7 +165,7 @@ def stop_moving():
 def run(direction, speed=30):
     _sim_choice(direction, 'direction', _SIM_DIRECTIONS)
     _sim_int(speed, 'speed', 0, 100)
-    _sim_ticket = _sim_event('motor', f'Continuous {direction} at {speed}; no elapsed-time position integration')
+    _sim_ticket = _sim_event('motor', f'Continuous {direction} at {speed}; no elapsed-time position integration', motion={'direction': direction, 'speed': speed, 'distanceCm': None, 'angleDegrees': None})
     _sim_state['motors'] = {'mode': 'continuous' if speed else 'stopped', 'direction': direction if speed else None, 'speed': speed}
     _sim_capture(_sim_ticket)
 
@@ -174,7 +174,7 @@ def move(direction, distance, speed=15):
     _sim_choice(direction, 'direction', _SIM_DIRECTIONS)
     _sim_int(distance, 'distance', 0, 100)
     _sim_int(speed, 'speed', 0, 100)
-    _sim_ticket = _sim_event('move', f'Move {direction} {distance} cm at {speed}; idealized, then stop')
+    _sim_ticket = _sim_event('move', f'Move {direction} {distance} cm at {speed}; idealized, then stop', motion={'direction': direction, 'speed': speed, 'distanceCm': distance, 'angleDegrees': None})
     if speed:
         x, y = _SIM_DIRECTIONS[direction]
         scale = distance / _sim_math.hypot(x, y)
@@ -188,7 +188,7 @@ def move(direction, distance, speed=15):
 def turn(angle=90, speed=20):
     _sim_int(angle, 'angle', -360, 360)
     _sim_int(speed, 'speed', 0, 100)
-    _sim_ticket = _sim_event('turn', f'Turn {angle} degrees at {speed}; idealized, then stop', turn_degrees=angle if speed else 0)
+    _sim_ticket = _sim_event('turn', f'Turn {angle} degrees at {speed}; idealized, then stop', turn_degrees=angle if speed else 0, motion={'direction': 'counterclockwise' if angle < 0 else 'clockwise', 'speed': speed, 'distanceCm': None, 'angleDegrees': angle})
     if speed:
         _sim_state['pose']['heading'] = (_sim_state['pose']['heading'] + angle) % 360
     _sim_state['motors'] = {'mode': 'stopped', 'direction': None, 'speed': 0}
@@ -197,14 +197,14 @@ def turn(angle=90, speed=20):
 
 def turn_left(speed=20):
     _sim_int(speed, 'speed', 0, 100)
-    _sim_ticket = _sim_event('motor', f'Continuous counterclockwise turn at {speed}; no elapsed-time rotation')
+    _sim_ticket = _sim_event('motor', f'Continuous counterclockwise turn at {speed}; no elapsed-time rotation', motion={'direction': 'counterclockwise', 'speed': speed, 'distanceCm': None, 'angleDegrees': None})
     _sim_state['motors'] = {'mode': 'continuous' if speed else 'stopped', 'direction': 'counterclockwise' if speed else None, 'speed': speed}
     _sim_capture(_sim_ticket)
 
 
 def turn_right(speed=20):
     _sim_int(speed, 'speed', 0, 100)
-    _sim_ticket = _sim_event('motor', f'Continuous clockwise turn at {speed}; no elapsed-time rotation')
+    _sim_ticket = _sim_event('motor', f'Continuous clockwise turn at {speed}; no elapsed-time rotation', motion={'direction': 'clockwise', 'speed': speed, 'distanceCm': None, 'angleDegrees': None})
     _sim_state['motors'] = {'mode': 'continuous' if speed else 'stopped', 'direction': 'clockwise' if speed else None, 'speed': speed}
     _sim_capture(_sim_ticket)
 

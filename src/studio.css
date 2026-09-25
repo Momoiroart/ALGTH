@@ -108,3 +108,43 @@
 
 .robot-upload-guide .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .studio-destination label.selected > span { color: var(--wine); }
+
+/* Keep the editing loop primary; secondary tools stay one tap away. */
+.studio > .back-link { margin-bottom: 8px; }
+.studio > .page-heading { margin-bottom: 12px; }
+.studio > .page-heading h1 { font-size: 30px; }
+.studio > .page-heading p { margin-top: 4px; font-size: 15px; }
+.studio-project { padding: 12px 16px; margin-bottom: 14px; gap: 16px; }
+.studio-project small { font-size: 12px; }
+.studio-grid { gap: 16px; grid-template-columns: minmax(0,1fr) minmax(300px,1fr); }
+.studio-destination { padding: 10px 12px; margin: 0; }
+.studio-destination legend { font-size: 12px; }
+.studio-destination-options { gap: 8px; }
+.studio-destination label { padding: 8px 10px; min-height: 44px; }
+.studio-destination label > span { display: none; }
+.studio-editor-bar { padding: 8px 12px; }
+.studio .cm-scroller { min-height: 220px; max-height: 300px; }
+.editor-symbols { flex-wrap: nowrap; overflow-x: auto; padding: 6px; gap: 6px; }
+.editor-symbols button { flex-shrink: 0; padding: 6px 9px; font-size: 12px; }
+.studio-tools, .studio-editing-help { padding: 0 12px; border-top: 1px solid var(--line); }
+.studio-tools > summary, .studio-editing-help > summary { font-size: 12px; }
+.studio-file-actions { padding: 0 0 12px; }
+#studio-editor-help { margin: 0 0 12px; }
+.studio-console { padding: 10px 12px; }
+.studio-console pre { min-height: 46px; max-height: 120px; padding: 10px; margin: 8px 0; }
+.studio-console .console-heading h2 { font-size: 15px; }
+.studio-events > summary { font-size: 12px; }
+.studio-lab { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
+.studio-final-result { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; }
+.studio-footnote { margin-top: 12px; }
+@media (max-width: 760px) {
+  .studio-grid { grid-template-columns: minmax(0,1fr); }
+  .studio .cm-scroller { min-height: 150px; max-height: 190px; }
+  .studio-project { padding: 10px 12px; gap: 8px; }
+  .studio-project p { font-size: 13px; }
+  .studio > .page-heading h1 { font-size: 26px; }
+  .studio-mode { padding: 6px 10px; font-size: 12px; }
+}
+.studio-destination legend { padding: 0; margin-bottom: 6px; }
+.studio-destination b { font-size: 13px; white-space: nowrap; }
+.studio-destination input { grid-row: 1; }

@@ -16,9 +16,11 @@ test('production build serves local Python assets and executes inside the lesson
   await page.getByRole('button', { name: 'Run code', exact: true }).click();
   await expect(page.getByText('Run finished', { exact: true })).toBeVisible({ timeout: 45000 });
   await expect(page.getByRole('region', { name: 'Python output', exact: true })).toHaveText('120');
+  await page.locator('summary').filter({hasText:/^Final result$/}).click();
   await expect(page.getByRole('img', { name: 'Simulated screen: Production ready', exact: true })).toBeVisible();
   const playground = page.getByRole('region', { name: 'Robot playground', exact: true });
   await playground.getByRole('button', { name: 'Next action', exact: true }).click();
+  await playground.getByText('Inspect robot',{exact:true}).click();
   await expect(playground.getByRole('region', { name: 'Replay state' })).toContainText('Production ready');
   await expect(page).toHaveURL(/\/lesson\?id=hello-robot$/);
   expect(errors).toEqual([]);

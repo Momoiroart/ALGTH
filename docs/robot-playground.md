@@ -5,7 +5,7 @@ The lesson workspace and full Code Studio now show an interactive robot playgrou
 ## Views and controls
 
 - **Play mat** shows the buggy, heading, route and a distance grid that fits the retained route. Movement and signed finite turns interpolate between actual post-action snapshots. The robot footprint remains inside the mat on long routes.
-- **Robot board** shows a schematic screen, four lights, camera indicator, controller, wheels, A/B buttons and seven line sensors. It is a learning illustration, not a wiring diagram or physical board specification.
+- **Robot board** shows an original perspective reconstruction of the Ultra reference: silver chassis, orange beams, upright screen/camera, front ultrasonic eyes and four Mecanum wheels. A/B and line-sensor indicators sit beside it. It remains an illustrative model, not measured CAD or a wiring diagram. See [visual and sound references](robot-references.md).
 - Watch/pause, previous/next action, reset, an integer scrubber and three playback speeds share one replay position. Enlarge opens a native modal dialog with the same state and keyboard controls. Closing pauses and returns focus to Enlarge.
 - Reduced-motion preference uses discrete recorded states. Switching to the hidden Lesson pane on a narrow screen, hiding the browser tab, or closing the enlarged view pauses playback. Returning to the lesson code pane preserves its paused position.
 - Final result stays separate from Replay state. Editing code, changing simulated inputs or starting another run invalidates the previous replay. Switching to Real robot removes the web playground.
@@ -16,7 +16,7 @@ The Python model records a detached snapshot after every robot API action. The i
 
 Only the first 200 actions are retained. A visible notice reports omitted actions; playback never jumps to an unrecorded final position. Python errors can leave a partial trace, with an explicit notice alongside the actual error. Programs containing only console output have no robot replay actions.
 
-The replay pace is for learning, not physical timing. Continuous motor requests show intent without inventing distance or duration. Sensor readings stay at the learner's configured values; the mat does not detect obstacles or lines. Animated display requests retain their existing cleared ending state and explanatory caption. Sound requests appear as actions without audio playback. Screen artwork abbreviates long text; Replay state retains the normalized text.
+The replay pace is for learning, not physical timing. Continuous motor requests show intent without inventing distance or duration. Sensor readings stay at the learner's configured values; the mat does not detect obstacles or lines. Animated display requests retain their existing cleared ending state and explanatory caption. Sound requests can play original synthesized previews after sound is enabled; these are not verified recordings of the built-in robot sounds. Screen artwork abbreviates long text; Replay state retains the normalized text.
 
 No physical robot is connected or uploaded to. Real hardware testing remains deferred while the owner works remotely. The current browser model cannot establish motor accuracy, collision behavior, timing, camera recognition or upload success.
 
@@ -24,7 +24,7 @@ No physical robot is connected or uploaded to. Real hardware testing remains def
 
 See the validation record below for browser, mobile-profile, production and runtime checks. Mobile profiles exercise WebKit/Chromium touch behavior on Windows; physical phone/tablet keyboards, memory limits and robot transport still require device testing.
 
-### Validation record, 2026-09-25
+### Initial playground validation, 2026-09-25 (commit 437c244)
 
 - 35 distinct development browser checks passed across IDE, embedded lessons, run destinations and the eight new playground cases. The combined run passed 34/35; one existing check hit its five-second content assertion while the lazy editor modules were still loading. A separate unchanged rerun reproduced that startup failure. Traces showed pending module requests, not Python execution or malformed replay. An explicit 30-second editor-ready assertion was added, retaining the original content and runtime assertions; the affected check then passed (53.9 seconds total).
 - Five production touch-profile checks passed: iPhone portrait/landscape and iPad portrait/landscape in WebKit, plus Pixel 7 in Chromium. Each runs real Python, steps the recorded screen output, opens the board and enlarged dialog, switches destinations and verifies saved drafts. This is the targeted flow, not a rerun of all 15 existing mobile tests.
@@ -39,3 +39,47 @@ The 71 distinct checks above are targeted coverage for this revision, not a clai
 After the final disabled-control styling adjustment, both themed enlarged-dialog accessibility checks passed again, and the rebuilt production flow passed again (18.4 seconds). These reruns do not add to the distinct-check count.
 
 A verified complete-history backup of the previous commit, `cde14c1`, is saved locally at `backups/20260925-before-robot-playground/before-robot-playground.bundle`. The backup is ignored by Git.
+
+## Replica, wheel and compact-workspace revision
+
+The main workbench now keeps the editor and simulator adjacent on wide screens. Smaller screens use a focused Code & result view; the Lesson switch returns to the reading material. Opening the code workspace scrolls only after its lazy editor mounts so the first-frame short fallback cannot swallow the scroll. Editor text and 44px touch controls stay usable. Secondary file tools, editing help, final results and sensors use disclosures. Full Replay state and sound selection live in **Inspect robot**. The main surface keeps the route/model, position, action, wheel activity and playback controls visible.
+
+Each robot API event now carries validated `motion` and `sound` metadata. Wheel animation uses command direction/speed and replay position, not English captions. Its four signed phases remain fixed when paused or scrubbed; reduced motion steps them between frames. Zero speed, zero distance and zero angle produce no wheel motion. Sideways and diagonal commands use an illustrative Mecanum pattern. Continuous intent can turn the wheel drawing during replay without inventing chassis distance. This is not calibrated RPM or electrical polarity.
+
+Sound starts muted. Enable the speaker switch during replay, or choose a named preset and **Hear** inside Inspect robot. All 14 documented names have distinct original short tone patterns; motion adds a quiet synthesized motor hum. A visible caption identifies synthesized sound previews. Volume, mute, pause, scrubbing, code/input changes, new runs, hidden panes/tabs, dialog close, robot-mode switch and unmount stop or invalidate pending sound as appropriate. Manual Hear pauses replay and runs after replay-effect cleanup, so it is not immediately canceled. No vendor artwork, recording or executable is shipped.
+
+AudioContext is created/resumed only from a user action, following [MDN's Web Audio guidance](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices). If the API is unavailable, the UI reports this and keeps the editor/simulator usable. The Windows WebKit build used here exposes no AudioContext; its checks verify that fallback. Chromium tests instrument actual Web Audio sources and an analyser, verifying nonzero generated samples, named preset frequencies and lifecycle cleanup. This is browser output validation, not listening on physical iPhones or iPads.
+
+### Repeatable checks
+
+```sh
+npm run test:simulation
+npm run test:boundaries
+npm run test:playback
+npm run test:robot
+```
+
+The robot browser suite checks motion/pause/zero speed, real audio where available, no-audio fallback, pending-audio cancellation during edits, and simultaneous editor/Run/Watch visibility at 390x844, 810x1080 and 1440x900 in both Chromium and WebKit. The dedicated config builds and serves the production app. As with the other suites, passing browser profiles does not certify real devices or hardware behavior.
+
+### Revision validation, 2026-09-25
+
+152 distinct checks passed across the revision runs:
+
+| Scope | Checks | Result |
+| --- | ---: | --- |
+| IDE, embedded workspace, destination and prior playground | 35 | 29 first pass + 6 targeted rerun |
+| Lessons, curriculum and coding-first progression | 41 | All passed together, 53.3s |
+| Production mobile runtime/navigation across five profiles | 10 | 9 first pass + 1 targeted rerun |
+| Existing production local-runtime flow | 1 | Passed, 8.2s |
+| New production robot experience, Chromium and WebKit | 12 | All passed together, 49.3s including build/startup |
+| CPython simulation semantics | 21 | Passed |
+| JavaScript result boundary | 16 | Passed |
+| Wheel replay and audio lifecycle | 16 | Passed |
+
+The first development failures exposed a pale current-step label inheriting white text and an ambiguous Final result test selector after introducing a disclosure. The label contrast was fixed and selectors now target the summary explicitly. All affected checks passed on rerun. One Pixel test filled CodeMirror before the scheduled focus/selection settled; it now waits for editor focus and asserts the exact draft before running, and the rerun passed.
+
+The new experience checks caught a real narrow-Chromium entry issue: scrolling during the lazy editor fallback was clamped while the page was short. Scrolling now also occurs after CodeStudio mounts/focuses; Run, editor and Watch fit inside the tested viewport without extra scrolling. The WebKit audio instrumentation initially assumed AudioContext existed; native inspection established it is absent from this Windows build. Tests now assert its honest unavailable-audio behavior, while Chromium verifies generated audio samples. Neither is a physical-device sound test.
+
+Audio helper tests caught inherited preset names and source creation after disposal; both were fixed. Independent source review caught manual-preview/replay cleanup races and missing cancellation for edits before a first result. An explicit manual-preview request and code/input/run invalidation fixed them; browser checks confirm cancellation and audible samples after Hear during replay. A completed continuous-motion trace keeps its wheels frozen and says Motion requested, so replay completion does not imply a physical stop command.
+
+Final build, patch whitespace checks, themed accessibility and source reviews passed. This coverage does not include the unrelated admin suite or a real robot. A verified complete-history backup of pre-revision commit 437c244 is at `backups/20260925-before-ultra-replica/before-ultra-replica.bundle` (ignored by Git).

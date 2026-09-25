@@ -7,7 +7,8 @@ const replay=page=>page.getByRole('region',{name:'Replay state',exact:true});
 const value=(page,name)=>replay(page).locator('dt').filter({hasText:new RegExp(`^${name}$`)}).locator('xpath=following-sibling::dd[1]');
 const position=async page=>(await value(page,'Position').innerText()).match(/-?\d+(?:\.\d+)?/g).map(Number);
 const program='display("heart")\nlight_on("front","green",30)\nmove("forward",20)\nturn(90)\nmove("forward",10)\nlight_off()\nprint_data("Done")';
-async function run(page,code){await editor(page).fill(code);await page.keyboard.press('Escape');await page.getByRole('button',{name:'Run code',exact:true}).click();await expect(page.getByText('Run finished',{exact:true})).toBeVisible({timeout:45000});}
+async function inspect(page){const details=playground(page).locator('details').filter({has:page.getByText('Inspect robot',{exact:true})});if((await details.getAttribute('open'))===null)await playground(page).getByText('Inspect robot',{exact:true}).click();}
+async function run(page,code){await editor(page).fill(code);await page.keyboard.press('Escape');await page.getByRole('button',{name:'Run code',exact:true}).click();await expect(page.getByText('Run finished',{exact:true})).toBeVisible({timeout:45000});await inspect(page);}
 async function scrub(page,frame){const slider=playground(page).getByRole('slider',{name:'Replay action'});await slider.focus();if(Number(await slider.getAttribute('max'))===frame){await slider.press('End');return;}await slider.press('Home');for(let i=0;i<frame;i++)await slider.press('ArrowRight');}
 
 test('actual Python action replay exposes intermediate poses, board state and scrubbing',async({page})=>{

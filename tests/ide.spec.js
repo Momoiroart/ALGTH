@@ -15,8 +15,10 @@ test('real Python executes lesson starter, loops, branches and selected sensor r
   await expect(editor(page)).toBeVisible({ timeout: 30000 });
   await expect(editor(page)).toContainText('print_data');
   await run(page);
+  await page.locator('summary').filter({hasText:/^Final result$/}).click();
   await expect(page.getByRole('img', {name:'Simulated screen: Ready',exact:true})).toBeVisible();
   await setCode(page, 'total = sum(i * i for i in range(5))\nd = get_US_distance()\nif d < 200:\n    print("near", total)\nelse:\n    print("far", total)\nprint_data(total)');
+  await page.getByText('Change the practice world',{exact:true}).click();
   await page.getByLabel('Obstacle distance (mm)').selectOption('150');
   await run(page); await expect(output(page)).toContainText('near 30');
   await page.getByLabel('Obstacle distance (mm)').selectOption('300');
@@ -73,6 +75,7 @@ test('drafts persist separately by lesson and preview cannot read or overwrite l
 test('reset and import require confirmation, downloaded Python matches the draft', async ({page}) => {
   await page.goto('/studio?id=hello-robot');
   await setCode(page,'print("Keep this draft")');
+  await page.getByText('Code tools',{exact:true}).click();
   await page.getByRole('button',{name:'Reset draft',exact:true}).click();
   await page.getByRole('button',{name:'Keep my draft',exact:true}).click();
   await expect(editor(page)).toContainText('Keep this draft');

@@ -13,6 +13,7 @@ const actual = spawnSync('python', ['-c', [
   'move("forward", 20, speed=15)',
   'turn(90)',
   'print_data("Ready")',
+  'play_sound("happy")',
   'print(__sim_result_json())',
 ].join('\n')], { cwd: root, encoding: 'utf8' });
 assert.equal(actual.status, 0, actual.stderr || actual.error?.message);
@@ -132,6 +133,8 @@ test('validates signed turn metadata without losing full rotations', () => {
   const turnIndex = real.events.findIndex(event => event.type === 'turn');
   for (const angle of [-360, -90, 0, 90, 360]) {
     const value = fresh(); value.events[turnIndex].turnDegrees = angle;
+    value.events[turnIndex].motion.angleDegrees = angle;
+    value.events[turnIndex].motion.direction = angle < 0 ? 'counterclockwise' : 'clockwise';
     assert.equal(normalizeSimulation(value).events[turnIndex].turnDegrees, angle);
   }
   for (const angle of [undefined, null, '90', NaN, Infinity, 361, -361]) {
@@ -166,4 +169,64 @@ test('actual intermediate states describe the program before later actions', () 
   assert.equal(result.events[2].turnDegrees, 90);
   assert.equal(result.events[2].state.screen.text, '');
   assert.equal(result.events[3].state.screen.text, 'Ready');
+});
+
+test('preserves detached typed motion and sound without parsing display text', () => {
+  const value = fresh();
+  value.events[1].message = 'Any caption can be shown here';
+  value.events[1].motion.unknownGeometry = [1, 2, 3];
+  const result = normalizeSimulation(value);
+  assert.deepEqual(result.events[1].motion, { direction: 'forward', speed: 15, distanceCm: 20, angleDegrees: null });
+  assert.equal(result.events.at(-1).sound, 'happy');
+  assert.equal(result.events.at(-1).motion, null);
+  value.events[1].motion.speed = 50;
+  assert.equal(result.events[1].motion.speed, 15);
+});
+
+test('rejects missing, malformed, or contradictory motion metadata', () => {
+  const mutations = [
+    v => { delete v.events[1].motion; },
+    v => { v.events[1].motion = null; },
+    v => { v.events[1].motion.direction = 'clockwise'; },
+    v => { v.events[1].motion.speed = '15'; },
+    v => { v.events[1].motion.speed = 101; },
+    v => { v.events[1].motion.distanceCm = 101; },
+    v => { v.events[1].motion.distanceCm = null; },
+    v => { v.events[1].motion.angleDegrees = 5; },
+    v => { v.events[2].motion.direction = 'counterclockwise'; },
+    v => { v.events[2].motion.angleDegrees = NaN; },
+    v => { v.events[2].motion.speed = 0; },
+    v => { v.events[0].motion = structuredClone(v.events[1].motion); },
+    v => { delete v.events[0].motion; },
+  ];
+  for (const mutate of mutations) {
+    const value = fresh(); mutate(value);
+    assert.equal(normalizeSimulation(value), null);
+  }
+});
+
+test('keeps explicit zero-distance and zero-speed commands available for suppression', () => {
+  const value = fresh();
+  value.events[1].motion.distanceCm = 0;
+  value.events[2].motion.speed = 0;
+  value.events[2].turnDegrees = 0;
+  const result = normalizeSimulation(value);
+  assert.equal(result.events[1].motion.distanceCm, 0);
+  assert.equal(result.events[2].motion.angleDegrees, 90);
+  assert.equal(result.events[2].turnDegrees, 0);
+});
+
+test('requires a documented sound name only on sound events', () => {
+  const mutations = [
+    v => { delete v.events.at(-1).sound; },
+    v => { v.events.at(-1).sound = null; },
+    v => { v.events.at(-1).sound = 'invented'; },
+    v => { v.events.at(-1).sound = {}; },
+    v => { v.events[0].sound = 'happy'; },
+    v => { delete v.events[0].sound; },
+  ];
+  for (const mutate of mutations) {
+    const value = fresh(); mutate(value);
+    assert.equal(normalizeSimulation(value), null);
+  }
 });
