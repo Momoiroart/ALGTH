@@ -19,5 +19,9 @@ test('production build serves local Python assets and executes inside the lesson
   await expect(page.getByRole('img', { name: 'Simulated screen: Production ready', exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/lesson\?id=hello-robot$/);
   expect(errors).toEqual([]);
+  await expect(page.getByRole('radio', { name: 'Web simulator', exact: true })).toBeChecked();
+  await page.getByRole('radio', { name: 'Real robot', exact: true }).check();
+  await expect(page.getByRole('region', { name: 'Robot upload guide', exact: true })).toContainText('Not uploaded');
+  await expect(page.getByRole('textbox', { name: 'Python code editor' })).toContainText('Production ready');
   expect(external).toEqual([]);
 });

@@ -15,6 +15,13 @@ test('touch lesson runs real Python and retains its draft after reload',async({p
   await expect(page.getByRole('region',{name:'Python output',exact:true})).toHaveText('120');
   await expect(page.getByRole('img',{name:'Simulated screen: Mobile ready',exact:true})).toBeVisible();
   await expect(page).toHaveURL(/\/lesson\?id=hello-robot$/);
+  await page.getByRole('radio',{name:'Real robot',exact:true}).tap();
+  await expect(page.getByRole('region',{name:'Robot upload guide',exact:true})).toContainText('Not uploaded');
+  await expect(page.getByRole('region',{name:'Python output',exact:true})).toHaveCount(0);
+  await page.getByRole('button',{name:'Prepare for robot',exact:true}).tap();
+  await expect(page.getByRole('region',{name:'Robot upload guide',exact:true})).toBeFocused();
+  await page.getByRole('radio',{name:'Web simulator',exact:true}).tap();
+  await expect(page.getByRole('region',{name:'Python output',exact:true})).toHaveText('120');
   await page.reload();await codeMode(page);await expect(editor(page)).toContainText('math.factorial(5)');
   expect(errors).toEqual([]);
 });

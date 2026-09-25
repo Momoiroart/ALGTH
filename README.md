@@ -112,3 +112,11 @@ The learner interface supports touch navigation and an in-lesson code workspace.
 A child can learn and run the simulated Python robot without a PC once this app is hosted at a public HTTPS address. The current `http://127.0.0.1:5174` preview works only on the development PC. A local Wi-Fi preview would still depend on that PC staying on. Hosting has not been published, and no Git push is required to prepare a production build. The host must serve existing `/python/` files directly and fall back to `index.html` for lesson routes.
 
 Internet is needed to load the site and Python runtime; there is no guaranteed offline mode. Drafts and progress stay in the same browser on the same device, with no account sync. Physical robot control remains a separate Walnut Robotics workflow; phone/iPad lesson support does not imply USB/Bluetooth robot support.
+
+## Choose where code runs
+
+Both the embedded lesson workspace and full Code Studio now have **Web simulator** and **Real robot** choices. The web option executes Python and shows the simulated screen, lights, position and action log. The robot option preserves the same editable draft and provides Copy/Download for Walnut plus a model-aware upload guide. It always says **Not uploaded** because this website has no verified direct robot connection.
+
+Switching away from an active simulation stops its worker; returning to web mode keeps a completed result only while the code and simulated inputs are unchanged. The editor shortcut follows the selected mode: execute the web simulation, or focus the Walnut guide. Each newly opened workspace defaults to web mode. See [run destination behavior and QA](docs/run-destinations.md).
+
+The owner is working remotely without the robot; physical upload testing is deferred. Completing the direct-upload integration still needs the exact model/firmware, a verified transport/API, and hardware testing. The downloaded vendor app and private internal callbacks are not bundled or treated as a public upload API.
