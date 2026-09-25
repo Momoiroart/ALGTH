@@ -89,6 +89,7 @@ See `docs/curriculum.md` for the progression, outcomes, teacher scaffolding, and
 - `src/GuidedPractice.jsx`: accessible block ordering, feedback, hints, and saved practice history.
 - `src/WorkedExample.jsx`: line-by-line explanations and authored expected traces.
 - `src/CodeStudio.jsx`, `src/PythonEditor.jsx`, `src/studio.css`: runnable Python workspace, per-project drafts, and practice-world controls.
+- `src/RobotPlayground.jsx`, `src/playground.css`: recorded-action robot replay, practice mat, board view and accessible playback controls.
 - `src/runtime/`: disposable Python worker, bounded result handling, and documented Buggy Ultra simulation.
 - `scripts/prepare-python.mjs`: copies pinned local runtime assets before development/build.
 - `src/curriculum.css`: responsive learning-cycle and practice layouts.
@@ -120,3 +121,7 @@ Both the embedded lesson workspace and full Code Studio now have **Web simulator
 Switching away from an active simulation stops its worker; returning to web mode keeps a completed result only while the code and simulated inputs are unchanged. The editor shortcut follows the selected mode: execute the web simulation, or focus the Walnut guide. Each newly opened workspace defaults to web mode. See [run destination behavior and QA](docs/run-destinations.md).
 
 The owner is working remotely without the robot; physical upload testing is deferred. Completing the direct-upload integration still needs the exact model/firmware, a verified transport/API, and hardware testing. The downloaded vendor app and private internal callbacks are not bundled or treated as a public upload API.
+
+## Watch your robot program
+
+In a lesson or Code Studio, choose **Web simulator**, run your Python, then **Watch run**. Switch between **Play mat** and **Robot board**, pause or step through actions, and enlarge the playground. **Load moving demo** provides a ready-to-edit route with lights and turns. Final results remain separate from the replay. See [playground behavior and QA](docs/robot-playground.md) for model limits and validation.

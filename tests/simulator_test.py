@@ -115,6 +115,63 @@ class SimulatorTests(unittest.TestCase):
         self.assertEqual(result['screen']['text'], '')
         self.assertEqual(result['pose']['y'], 0)
 
+    def test_frames_capture_post_action_intermediate_states_without_aliases(self):
+        result = self.run_program('display("heart")\nlight_on("front","green",30)\nmove("forward",20)\nturn(90)\nmove("forward",10)\nlight_off()\nprint_data("Done")')
+        frames = [event['state'] for event in result['events']]
+        self.assertEqual(frames[0]['screen']['pattern'], 'heart')
+        self.assertFalse(frames[0]['lights']['FL']['on'])
+        self.assertTrue(frames[1]['lights']['FL']['on'])
+        self.assertEqual(frames[2]['pose'], {'x': 0, 'y': 20, 'heading': 0})
+        self.assertEqual(frames[3]['pose'], {'x': 0, 'y': 20, 'heading': 90})
+        self.assertEqual(frames[4]['pose'], {'x': 10, 'y': 20, 'heading': 90})
+        self.assertFalse(frames[5]['lights']['FL']['on'])
+        self.assertEqual(frames[6]['screen']['text'], 'Done')
+        raw = self.env['_sim_state']
+        self.assertIsNot(raw['events'][1]['state']['lights']['FL']['rgb'], raw['lights']['FL']['rgb'])
+        self.assertIsNot(raw['events'][1]['state']['pose'], raw['events'][2]['state']['pose'])
+        raw['lights']['FL']['rgb'][0] = 99
+        self.assertEqual(raw['events'][1]['state']['lights']['FL']['rgb'][0], 0)
+        self.assertTrue(all('events' not in frame for frame in frames))
+
+    def test_signed_full_turns_survive_wrapped_heading(self):
+        result = self.run_program('turn(360)\nturn(-360)\nturn(-90)\nturn(180,speed=0)')
+        self.assertEqual([e['turnDegrees'] for e in result['events']], [360, -360, -90, 0])
+        self.assertEqual([e['state']['pose']['heading'] for e in result['events']], [0, 0, 270, 270])
+
+    def test_input_and_continuous_frames_do_not_invent_motion(self):
+        result = self.run_program('run("forward",30)\nget_US_distance()\nturn_left()\nread_LTS()\nstop_moving()')
+        for event in result['events']:
+            self.assertEqual(event['turnDegrees'], 0)
+            self.assertEqual(event['state']['pose'], {'x': 0, 'y': 0, 'heading': 0})
+        self.assertEqual(result['events'][0]['state'], result['events'][1]['state'])
+        self.assertEqual(result['events'][2]['state'], result['events'][3]['state'])
+        self.assertEqual(result['events'][4]['state']['motors']['mode'], 'stopped')
+
+    def test_trace_cap_does_not_overwrite_last_retained_frame(self):
+        result = self.run_program('for n in range(205):\n    move("forward",1)')
+        self.assertEqual(len(result['events']), 200)
+        self.assertEqual(result['eventsDropped'], 5)
+        self.assertEqual(result['events'][-1]['state']['pose']['y'], 200)
+        self.assertEqual(result['pose']['y'], 205)
+        self.assertEqual(result['events'][0]['state']['pose']['y'], 1)
+
+    def test_error_keeps_partial_trace_and_budget_fails_before_mutation(self):
+        with self.assertRaises(ZeroDivisionError):
+            self.run_program('move("forward",12)\n1/0\nmove("forward",99)')
+        result = json.loads(self.env['__sim_result_json']())
+        self.assertEqual(result['pose']['y'], 12)
+        self.assertEqual(len(result['events']), 1)
+        self.assertEqual(result['events'][0]['state']['pose']['y'], 12)
+        self.env['__sim_setup']('{}')
+        self.env['_sim_calls'] = 4999
+        self.env['move']('forward', 3)
+        with self.assertRaises(RuntimeError):
+            self.env['move']('forward', 20)
+        result = json.loads(self.env['__sim_result_json']())
+        self.assertEqual(result['pose']['y'], 3)
+        self.assertEqual(len(result['events']), 1)
+        self.assertEqual(result['events'][0]['state']['pose']['y'], 3)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -20,15 +20,9 @@ function boundedText(value, limit) {
   return value.length <= limit ? value : `${value.slice(0, limit - 3)}...`;
 }
 
-/**
- * Return a detached, bounded snapshot, or null for any malformed structure.
- * Never repair a missing screen, coerce RGB strings, or invent a stopped state.
- * JSON parsing belongs to the caller; an arbitrary string is not a snapshot.
- */
-export function normalizeSimulation(value) {
-  try {
+function normalizeCoreState(value) {
     if (!object(value)) return null;
-    const { screen, lights, cameraOn, pose, motors, events, eventsDropped } = value;
+    const { screen, lights, cameraOn, pose, motors } = value;
     if (!object(screen) || typeof screen.text !== 'string'
       || !(screen.pattern === null || patterns.has(screen.pattern))
       || !['S', 'M', 'L'].includes(screen.size)
@@ -51,23 +45,35 @@ export function normalizeSimulation(value) {
       || !(motors.direction === null || directions.has(motors.direction))) return null;
     if (motors.mode === 'stopped' && (motors.speed !== 0 || motors.direction !== null)) return null;
     if (motors.mode === 'continuous' && (motors.speed === 0 || motors.direction === null)) return null;
-    if (!Array.isArray(events) || events.length > 200 || !integer(eventsDropped, 0, Number.MAX_SAFE_INTEGER)) return null;
-    const cleanEvents = [];
-    for (const event of events) {
-      if (!object(event) || !eventTypes.has(event.type) || typeof event.message !== 'string') return null;
-      cleanEvents.push({ type: event.type, message: boundedText(event.message, 1200) });
-    }
     return {
       screen: { text: boundedText(screen.text, 1000), pattern: screen.pattern, size: screen.size, fontColor: screen.fontColor, bgColor: screen.bgColor },
       lights: cleanLights,
       cameraOn,
       pose: { x: pose.x, y: pose.y, heading: pose.heading },
       motors: { mode: motors.mode, direction: motors.direction, speed: motors.speed },
-      events: cleanEvents,
-      eventsDropped,
     };
+}
+
+/** Return detached final state and post-action frames, or reject the entire result. */
+export function normalizeSimulation(value) {
+  try {
+    const core = normalizeCoreState(value);
+    if (!core) return null;
+    const { events, eventsDropped } = value;
+    if (!Array.isArray(events) || events.length > 200 || !integer(eventsDropped, 0, Number.MAX_SAFE_INTEGER)) return null;
+    const cleanEvents = [];
+    for (const event of events) {
+      if (!object(event) || !eventTypes.has(event.type) || typeof event.message !== 'string'
+        || typeof event.turnDegrees !== 'number' || !Number.isFinite(event.turnDegrees)
+        || event.turnDegrees < -360 || event.turnDegrees > 360
+        || (event.type !== 'turn' && event.turnDegrees !== 0)) return null;
+      const state = normalizeCoreState(event.state);
+      if (!state) return null;
+      cleanEvents.push({ type: event.type, message: boundedText(event.message, 1200), turnDegrees: event.turnDegrees, state });
+    }
+    return { ...core, events: cleanEvents, eventsDropped };
   } catch {
-    // Defensive for unexpected getters/proxies; the normal worker path is JSON.
+    // Defensive for unexpected getters/proxies; normal worker messages are JSON.
     return null;
   }
 }

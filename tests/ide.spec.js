@@ -11,6 +11,8 @@ const getDrafts = page => page.evaluate(() => JSON.parse(localStorage.getItem('m
 
 test('real Python executes lesson starter, loops, branches and selected sensor readings', async ({page}) => {
   await page.goto('/studio?id=hello-robot');
+  // A cold development server transforms the lazy editor modules on first use.
+  await expect(editor(page)).toBeVisible({ timeout: 30000 });
   await expect(editor(page)).toContainText('print_data');
   await run(page);
   await expect(page.getByRole('img', {name:'Simulated screen: Ready',exact:true})).toBeVisible();

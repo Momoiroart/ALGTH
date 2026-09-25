@@ -38,11 +38,19 @@ lights: {
 cameraOn: boolean
 pose: { x, y, heading }
 motors: { mode: "stopped"|"continuous", direction: string|null, speed }
-events: [{ type, message }]
+events: [{ type, message, turnDegrees, state: { screen, lights, cameraOn, pose, motors } }]
 eventsDropped: integer
 ```
 
 Event types are display, screen, sound, light, move, turn, motor, input, and camera. There are no hardware-connected, uploaded, received, or physical-success fields. A result describes modeled state only.
+
+Each retained event contains a detached **post-action** core-state snapshot. The snapshot has the same screen, lights, camera, pose, and motor schema as the final result, and never contains another event list. A UI can replay intermediate outputs and positions directly from these snapshots without parsing human-readable messages. Later commands do not change earlier snapshots, including nested RGB arrays.
+
+`turnDegrees` is a signed finite number from -360 through 360. It is zero for all non-turn events. A finite turn carries its commanded signed angle only when speed is nonzero; a zero-speed turn carries zero. Full +360 and -360 values are retained even though both can finish at the starting wrapped heading. Playback should use this delta to preserve rotation direction rather than infer a shortest path from heading. Continuous turns still carry zero: no elapsed-time rotation is invented.
+
+Snapshots are captured after each API action. A distance read does not alter pose or outputs; color detection does auto-enable the simulated camera as documented. Sound events retain the unchanged core state. Animated display patterns still finish cleared, with the request described in the event caption rather than fabricated intermediate animation frames.
+
+The result normalizer requires a valid core state in every event and validates the final core with the same helper. Missing frames, malformed RGB, invalid pose numbers, unknown event types, and invalid turn deltas reject the entire simulation snapshot. There is no legacy event fallback because runtime results are not persisted. All normalized state is detached and allowlisted; text remains bounded. This validates display shape, not authenticity against deliberately edited Python globals.
 
 ## Supported robot functions
 
@@ -72,10 +80,14 @@ Button none means neither button and any means either. The model defines is_on_l
 
 The model retains the first 200 events and counts dropped events. Each event message is bounded. Screen text is capped at 1000 characters; collections and other values use bounded reprlib formatting. Setup JSON is limited to 10000 characters. After 5000 API events, calls raise RuntimeError to stop accidental API-heavy loops.
 
+An event slot is reserved after argument validation and the budget check, before state mutation; its snapshot is captured after the action. Once the trace is full, later actions still update final state but do not overwrite the last retained frame. Consequently the final result can be later than the end of the retained playback: `eventsDropped` must remain visible to consumers. Budget exhaustion occurs before the denied action mutates the model. If learner code fails after earlier completed actions, those actions and their post-action snapshots remain available as a partial trace; the actual Python error must still be reported.
+
 These caps are not a sandbox for arbitrary Python or a bound on learner allocations before an API call. A loop with no robot call, a large allocation, or custom object representation requires the worker's independent timeout/termination and console caps. Learner code runs in the worker's Python environment and can alter its own globals; this model is for education, not adversarial isolation or grading security.
 
 ## Validation and provenance
 
-`python tests/simulator_test.py` passes 13 semantic tests. Tests execute every current Python worked program and accepted puzzle under default and alternate inputs; they also verify welcome ordering, idealized turns, zero-speed/continuous behavior, distance boundaries, None/blue camera branches, list snapshots, independent outputs, the counter-reset misconception, argument errors, setup validation, resource limits, and console separation. No physical robot is used.
+`python tests/simulator_test.py` passes 18 semantic tests. Tests execute every current Python worked program and accepted puzzle under default and alternate inputs; they also verify welcome ordering, idealized turns, zero-speed/continuous behavior, distance boundaries, None/blue camera branches, list snapshots, independent outputs, the counter-reset misconception, argument errors, setup validation, resource limits, and console separation. Playback cases cover intermediate positions/screens/lights, detached nested state, signed full rotations, unchanged input frames, trace-cap preservation, partial errors, and budget checks before mutation. No physical robot is used.
+
+`node --test tests/simulation-result.test.js` passes 12 tests. It generates a real snapshot with CPython, checks strict final/frame validation, rejects malformed learner-mutated states, preserves signed full turns, bounds text, detaches nested state, and verifies intermediate program snapshots.
 
 The reference project's runtime client was inspected read-only for worker-lifetime, error, and timeout patterns. The simulator is original Python and does not reuse or invent a Luau API. Hardware connectivity remains a separate future integration requiring the exact model, app/runtime, and documented transport protocol.

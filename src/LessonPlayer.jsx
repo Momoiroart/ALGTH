@@ -134,7 +134,7 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
         {hasCode && <details className="lesson-inline-source"><summary>Lesson sources</summary><p>{lesson.source.document}</p><p>Pages {Array.isArray(lesson.source.pages) ? lesson.source.pages.join(', ') : lesson.source.pages}</p></details>}
       </div>
     </div>
-    {hasCode && <section id="lesson-code-workspace" className="lesson-code-workspace" tabIndex={0} aria-label="Lesson code workspace"><Suspense fallback={<p role="status">Opening your code workspace...</p>}><CodeStudio lesson={lesson} preview={preview} embedded activity={item} onOpenFull={onOpenStudio} focusRequest={focusRequest} /></Suspense></section>}
+    {hasCode && <section id="lesson-code-workspace" className="lesson-code-workspace" tabIndex={0} aria-label="Lesson code workspace"><Suspense fallback={<p role="status">Opening your code workspace...</p>}><CodeStudio workspaceView={workspaceView} lesson={lesson} preview={preview} embedded activity={item} onOpenFull={onOpenStudio} focusRequest={focusRequest} /></Suspense></section>}
     </div>
   </div>;
 }

@@ -108,3 +108,62 @@ test('does not throw for hostile property access or inherited state', () => {
   assert.equal(normalizeSimulation(new Proxy({}, { get() { throw new Error('bad getter'); } })), null);
   assert.equal(normalizeSimulation(Object.create(real)), null);
 });
+
+test('requires a valid post-action frame on every retained event', () => {
+  const mutations = [
+    v => { delete v.events[0].state; },
+    v => { v.events[0].state = null; },
+    v => { v.events[0].state.screen.text = {}; },
+    v => { v.events[0].state.lights.FR.rgb = 'green'; },
+    v => { delete v.events[0].state.lights.RR; },
+    v => { v.events[0].state.pose.x = Infinity; },
+    v => { v.events[0].state.pose.heading = 360; },
+    v => { v.events[0].state.cameraOn = 1; },
+    v => { v.events[0].state.motors.speed = 50; },
+    v => { v.events[0].type = 'unknown'; },
+  ];
+  for (const mutate of mutations) {
+    const value = fresh(); mutate(value);
+    assert.equal(normalizeSimulation(value), null);
+  }
+});
+
+test('validates signed turn metadata without losing full rotations', () => {
+  const turnIndex = real.events.findIndex(event => event.type === 'turn');
+  for (const angle of [-360, -90, 0, 90, 360]) {
+    const value = fresh(); value.events[turnIndex].turnDegrees = angle;
+    assert.equal(normalizeSimulation(value).events[turnIndex].turnDegrees, angle);
+  }
+  for (const angle of [undefined, null, '90', NaN, Infinity, 361, -361]) {
+    const value = fresh(); value.events[turnIndex].turnDegrees = angle;
+    assert.equal(normalizeSimulation(value), null);
+  }
+  const value = fresh(); value.events[0].turnDegrees = 90;
+  assert.equal(normalizeSimulation(value), null, 'non-turn cannot carry rotation');
+});
+
+test('frames are detached, allowlisted, and bounded as strictly as final state', () => {
+  const value = fresh();
+  value.events[0].state.screen.text = 'x'.repeat(5000);
+  value.events[0].state.hardwareConnected = true;
+  value.events[0].state.events = ['must not recurse'];
+  const result = normalizeSimulation(value);
+  assert.equal(result.events[0].state.screen.text.length, 1000);
+  assert.equal('hardwareConnected' in result.events[0].state, false);
+  assert.equal('events' in result.events[0].state, false);
+  value.events[0].state.lights.FL.rgb[0] = 50;
+  result.lights.FL.rgb[0] = 99;
+  assert.equal(result.events[0].state.lights.FL.rgb[0], 0);
+  assert.notEqual(result.events[0].state, result.events[1].state);
+});
+
+test('actual intermediate states describe the program before later actions', () => {
+  const result = normalizeSimulation(real);
+  assert.deepEqual(result.events[0].state.pose, { x: 0, y: 0, heading: 0 });
+  assert.equal(result.events[0].state.lights.FL.on, true);
+  assert.deepEqual(result.events[1].state.pose, { x: 0, y: 20, heading: 0 });
+  assert.deepEqual(result.events[2].state.pose, { x: 0, y: 20, heading: 90 });
+  assert.equal(result.events[2].turnDegrees, 90);
+  assert.equal(result.events[2].state.screen.text, '');
+  assert.equal(result.events[3].state.screen.text, 'Ready');
+});

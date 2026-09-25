@@ -11,4 +11,5 @@ import './styles.css';
 import './curriculum.css';
 import './studio.css';
 import './lesson-studio.css';
+import './playground.css';
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
