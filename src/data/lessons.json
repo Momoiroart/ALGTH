@@ -1,142 +1,5 @@
 [
   {
-    "id": "meet-your-buggy",
-    "title": "Meet your Buggy",
-    "unit": 1,
-    "duration": 10,
-    "summary": "Meet a robot that can sense things and follow your instructions.",
-    "objectives": [
-      "Name one input and one output",
-      "Explain sense, decide, and act",
-      "Check which Buggy model you use"
-    ],
-    "steps": [
-      {
-        "title": "A tiny robot, big possibilities",
-        "body": "Buggy can move, light up, make sounds, and sense things around it. Your code tells it what to do.\n\nThink of a delivery robot: it senses a box ahead, decides to stop, then stops its wheels.",
-        "hint": "Follow the order: first gather information, then choose, then act.",
-        "activity": {
-          "type": "predict",
-          "prompt": "A delivery robot finds a box in its path. Which comes first: sensing the box or choosing to stop?",
-          "answer": "Sensing comes first. The robot needs information about the box before it can choose a response."
-        }
-      },
-      {
-        "title": "Sort the parts",
-        "body": "An input brings information into the robot. Buttons and distance sensors are inputs.\n\nAn output does something you can notice. Motors move, lights glow, speakers sound, and screens show messages.",
-        "hint": "Ask: does this part collect information, or show an action?",
-        "activity": {
-          "type": "try",
-          "prompt": "On paper, sort these parts into inputs and outputs: button, speaker, distance sensor, motor.",
-          "answer": "Inputs: button and distance sensor. Outputs: speaker and motor."
-        }
-      },
-      {
-        "title": "Know your model",
-        "body": "The two guides describe different Buggies. The trainer shows AlphaPi with five line sensors and a dot-matrix screen. The Python guide shows Ultra with seven line sensors and a larger screen.\n\nOur code examples are for Ultra. Ask your teacher which robot and coding app your class uses.",
-        "hint": "A robot name matters: similar-looking robots can use different parts and commands."
-      },
-      {
-        "title": "Your first mission",
-        "body": "A robot follows a plan: sense, decide, act. You can plan a robot job before you have a robot.\n\nTry explaining your plan to a partner using those three words.",
-        "hint": "The distance sensor can sense. The program can decide. A screen can show the warning.",
-        "activity": {
-          "type": "reflect",
-          "prompt": "Finish this plan: sense a nearby obstacle, decide whether it is too close, then _____. What output would you choose?",
-          "answer": "One possible plan is to show a warning on the screen. A sound or light could also help explain the warning."
-        }
-      }
-    ],
-    "quiz": {
-      "question": "Which part tells the robot about a nearby obstacle?",
-      "options": [
-        "The RGB lights",
-        "The ultrasonic sensor",
-        "The speaker"
-      ],
-      "answer": 1,
-      "explanation": "The ultrasonic sensor measures distance. The lights and speaker are outputs that the robot can use to respond.",
-      "hint": "Look for a part that measures something around the robot."
-    },
-    "source": {
-      "document": "Train The Trainer - AlphaPi Buggy.pdf; Buggy_Ultra_Python_API_Manual_Fixed.pdf",
-      "pages": "Trainer 4, 8, 10; API 1, 4"
-    },
-    "recap": {
-      "did": "You sorted robot parts into inputs and outputs.",
-      "bigIdea": "A robot senses information, follows a decision in its code, and acts.",
-      "tryNext": "Invent a robot helper. Name one thing it would sense and one thing it would do."
-    }
-  },
-  {
-    "id": "ready-to-code",
-    "title": "Ready, set, connect",
-    "unit": 1,
-    "duration": 12,
-    "summary": "Prepare your space and find the right place to code.",
-    "objectives": [
-      "Choose a clear test space",
-      "Read the trainer-model status lights",
-      "Choose a workspace for your own code"
-    ],
-    "steps": [
-      {
-        "title": "Set up your workspace",
-        "body": "Use a clear, flat space for robot tests. Keep a line-following map away from direct sunlight.\n\nThe trainer explains that sunlight can confuse the infrared line sensors, which help the robot find a line.",
-        "hint": "A good test space helps you compare one attempt with the next.",
-        "activity": {
-          "type": "try",
-          "prompt": "Sketch a test space on paper. Mark the robot, a clear route, and a place away from direct sunlight. If you set up a real robot, do it with your teacher."
-        }
-      },
-      {
-        "title": "Read the status lights",
-        "body": "On the trainer's AlphaPi model, blue means power is on. Orange means USB or Bluetooth is connected. Red means charging, and green means fully charged.\n\nThese colors describe that model. Check your classroom robot with your teacher.",
-        "hint": "Look at the meaning of each color; do not guess from a different device.",
-        "activity": {
-          "type": "predict",
-          "prompt": "In the trainer guide, the AlphaPi charging light changes from red to green. What has changed?",
-          "answer": "The battery has finished charging. The guide labels red as charging and green as fully charged."
-        }
-      },
-      {
-        "title": "Find the classroom connection",
-        "body": "For the trainer's Android-tablet setup, hold Button A while turning on the robot. Its screen shows a Bluetooth ID: a name made of letters and numbers.\n\nWrite down the ID and use it in the robotics app. Try this only with your teacher and the matching robot; another model may connect differently.",
-        "hint": "The ID helps the app find the intended robot in a room with several Buggies."
-      },
-      {
-        "title": "Use a creative workspace",
-        "body": "Use the creative workspace for your own robot programs. The trainer says lesson TASK workspaces can include hidden checking code that gets in the way of custom code.\n\nThis website helps you learn and answer quizzes. It does not connect to a robot or send code to it.",
-        "hint": "Reading a code example here and running it in the robot app are separate actions.",
-        "activity": {
-          "type": "reflect",
-          "prompt": "Where would you read these lessons, and where would you run your robot code?",
-          "answer": "Read and practice your thinking on this website. With your teacher, use the configured robot coding app to run code on the correct robot."
-        }
-      }
-    ],
-    "quiz": {
-      "question": "Why use a creative workspace for your own robot code?",
-      "options": [
-        "It charges the battery faster",
-        "A lesson TASK workspace may have hidden checking code",
-        "It means you never need a robot"
-      ],
-      "answer": 1,
-      "explanation": "The trainer warns that hidden lesson checks can interfere with your own program. The creative workspace is intended for custom code.",
-      "hint": "Think about what else a lesson TASK workspace might run."
-    },
-    "source": {
-      "document": "Train The Trainer - AlphaPi Buggy.pdf",
-      "pages": "13, 16, 22–23, 42, 44"
-    },
-    "recap": {
-      "did": "You planned a testing space and learned where robot code belongs.",
-      "bigIdea": "Check the robot model, connection, and workspace before trying a program.",
-      "tryNext": "Explain the difference between this learning website and your classroom robot coding app."
-    }
-  },
-  {
     "id": "hello-robot",
     "title": "Say hello, robot",
     "unit": 1,
@@ -150,7 +13,7 @@
     "steps": [
       {
         "title": "A function is an instruction",
-        "body": "A function is a named instruction. display tells Ultra to show a picture. The word inside the quotes chooses the picture.\n\nRead the example below. Code here is for a configured Ultra coding app; this website does not run it.",
+        "body": "Start with one line of code. A function is a named instruction. display tells Buggy Ultra to show a picture. The word inside the quotes chooses the picture.\n\nYou can predict the result without connecting a robot. This website does not run the code; use a configured Ultra coding app with your teacher to try it.",
         "code": "display(\"heart\")",
         "hint": "Look between the quotation marks to find the picture name.",
         "activity": {
@@ -287,6 +150,143 @@
       "did": "You chose lights, colors, and brightness values.",
       "bigIdea": "A useful signal connects an output, such as a color, to a clear meaning.",
       "tryNext": "Design two signals with both a color and a short screen message."
+    }
+  },
+  {
+    "id": "meet-your-buggy",
+    "title": "Meet your Buggy",
+    "unit": 1,
+    "duration": 10,
+    "summary": "Meet a robot that can sense things and follow your instructions.",
+    "objectives": [
+      "Name one input and one output",
+      "Explain sense, decide, and act",
+      "Check which Buggy model you use"
+    ],
+    "steps": [
+      {
+        "title": "A tiny robot, big possibilities",
+        "body": "Buggy can move, light up, make sounds, and sense things around it. Your code tells it what to do.\n\nThink of a delivery robot: it senses a box ahead, decides to stop, then stops its wheels.",
+        "hint": "Follow the order: first gather information, then choose, then act.",
+        "activity": {
+          "type": "predict",
+          "prompt": "A delivery robot finds a box in its path. Which comes first: sensing the box or choosing to stop?",
+          "answer": "Sensing comes first. The robot needs information about the box before it can choose a response."
+        }
+      },
+      {
+        "title": "Sort the parts",
+        "body": "An input brings information into the robot. Buttons and distance sensors are inputs.\n\nAn output does something you can notice. Motors move, lights glow, speakers sound, and screens show messages.",
+        "hint": "Ask: does this part collect information, or show an action?",
+        "activity": {
+          "type": "try",
+          "prompt": "On paper, sort these parts into inputs and outputs: button, speaker, distance sensor, motor.",
+          "answer": "Inputs: button and distance sensor. Outputs: speaker and motor."
+        }
+      },
+      {
+        "title": "Know your model",
+        "body": "The two guides describe different Buggies. The trainer shows AlphaPi with five line sensors and a dot-matrix screen. The Python guide shows Ultra with seven line sensors and a larger screen.\n\nOur code examples are for Ultra. Ask your teacher which robot and coding app your class uses.",
+        "hint": "A robot name matters: similar-looking robots can use different parts and commands."
+      },
+      {
+        "title": "Your first mission",
+        "body": "A robot follows a plan: sense, decide, act. You can plan a robot job before you have a robot.\n\nTry explaining your plan to a partner using those three words.",
+        "hint": "The distance sensor can sense. The program can decide. A screen can show the warning.",
+        "activity": {
+          "type": "reflect",
+          "prompt": "Finish this plan: sense a nearby obstacle, decide whether it is too close, then _____. What output would you choose?",
+          "answer": "One possible plan is to show a warning on the screen. A sound or light could also help explain the warning."
+        }
+      }
+    ],
+    "quiz": {
+      "question": "Which part tells the robot about a nearby obstacle?",
+      "options": [
+        "The RGB lights",
+        "The ultrasonic sensor",
+        "The speaker"
+      ],
+      "answer": 1,
+      "explanation": "The ultrasonic sensor measures distance. The lights and speaker are outputs that the robot can use to respond.",
+      "hint": "Look for a part that measures something around the robot."
+    },
+    "source": {
+      "document": "Train The Trainer - AlphaPi Buggy.pdf; Buggy_Ultra_Python_API_Manual_Fixed.pdf",
+      "pages": "Trainer 4, 8, 10; API 1, 4"
+    },
+    "recap": {
+      "did": "You sorted robot parts into inputs and outputs.",
+      "bigIdea": "A robot senses information, follows a decision in its code, and acts.",
+      "tryNext": "Invent a robot helper. Name one thing it would sense and one thing it would do."
+    }
+  },
+  {
+    "id": "ready-to-code",
+    "title": "Ready, set, connect",
+    "unit": 1,
+    "duration": 12,
+    "summary": "Prepare your space and find the right place to code.",
+    "objectives": [
+      "Choose a clear test space",
+      "Read the trainer-model status lights",
+      "Choose a workspace for your own code"
+    ],
+    "steps": [
+      {
+        "title": "Set up your workspace",
+        "body": "Use a clear, flat space for robot tests. Keep a line-following map away from direct sunlight.\n\nThe trainer explains that sunlight can confuse the infrared line sensors, which help the robot find a line.",
+        "hint": "A good test space helps you compare one attempt with the next.",
+        "activity": {
+          "type": "try",
+          "prompt": "Sketch a test space on paper. Mark the robot, a clear route, and a place away from direct sunlight. If you set up a real robot, do it with your teacher."
+        }
+      },
+      {
+        "title": "Read the status lights",
+        "body": "On the trainer's AlphaPi model, blue means power is on. Orange means USB or Bluetooth is connected. Red means charging, and green means fully charged.\n\nThese colors describe that model. Check your classroom robot with your teacher.",
+        "hint": "Look at the meaning of each color; do not guess from a different device.",
+        "activity": {
+          "type": "predict",
+          "prompt": "In the trainer guide, the AlphaPi charging light changes from red to green. What has changed?",
+          "answer": "The battery has finished charging. The guide labels red as charging and green as fully charged."
+        }
+      },
+      {
+        "title": "Find the classroom connection",
+        "body": "For the trainer's Android-tablet setup, hold Button A while turning on the robot. Its screen shows a Bluetooth ID: a name made of letters and numbers.\n\nWrite down the ID and use it in the robotics app. Try this only with your teacher and the matching robot; another model may connect differently.",
+        "hint": "The ID helps the app find the intended robot in a room with several Buggies."
+      },
+      {
+        "title": "Use a creative workspace",
+        "body": "Use the creative workspace for your own robot programs. The trainer says lesson TASK workspaces can include hidden checking code that gets in the way of custom code.\n\nThis website helps you learn and answer quizzes. It does not connect to a robot or send code to it.",
+        "hint": "Reading a code example here and running it in the robot app are separate actions.",
+        "activity": {
+          "type": "reflect",
+          "prompt": "Where would you read these lessons, and where would you run your robot code?",
+          "answer": "Read and practice your thinking on this website. With your teacher, use the configured robot coding app to run code on the correct robot."
+        }
+      }
+    ],
+    "quiz": {
+      "question": "Why use a creative workspace for your own robot code?",
+      "options": [
+        "It charges the battery faster",
+        "A lesson TASK workspace may have hidden checking code",
+        "It means you never need a robot"
+      ],
+      "answer": 1,
+      "explanation": "The trainer warns that hidden lesson checks can interfere with your own program. The creative workspace is intended for custom code.",
+      "hint": "Think about what else a lesson TASK workspace might run."
+    },
+    "source": {
+      "document": "Train The Trainer - AlphaPi Buggy.pdf",
+      "pages": "13, 16, 22–23, 42, 44"
+    },
+    "recap": {
+      "did": "You planned a testing space and learned where robot code belongs.",
+      "bigIdea": "Check the robot model, connection, and workspace before trying a program.",
+      "tryNext": "Explain the difference between this learning website and your classroom robot coding app."
     }
   },
   {

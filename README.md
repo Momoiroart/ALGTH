@@ -20,6 +20,7 @@ npm run preview
 
 - Learner classroom, class/unit selection, learning path, locked lessons, and saved progress.
 - 12 lessons in three units, with 48 reading/activity steps and 12 retryable knowledge checks.
+- Coding-first entry: Say hello, robot, then Light up your code. Robot introduction and connection follow before movement.
 - Saved lesson notes, optional prediction/observation responses, and downloadable source PDFs.
 - Kid-friendly mission steps, optional hints, compare-your-thinking reveals, quiz feedback, recaps, and remix prompts.
 - Four saved color themes: Space, Ocean, Sunshine, and Berry. Palette references come from `D:/LuauGame - Copy/src/palettes.css`; that project is read-only.
@@ -34,7 +35,7 @@ npm run preview
 | --- | --- |
 | `/courses` | Learner classroom |
 | `/path` | Learning path |
-| `/lesson?id=meet-your-buggy` | Lesson player |
+| `/lesson?id=hello-robot` | First coding lesson |
 | `/notebook` | Saved notes |
 | `/resources` | Source PDFs and hardware guidance |
 | `/admin/school` | Teaching dashboard |
@@ -51,7 +52,7 @@ npx playwright install chromium
 npm test -- --workers=4
 ```
 
-The browser suite covers learning progression, quiz retries, persistence, class scoping, teacher preview isolation, account changes, navigation, PDF responses, keyboard interaction, accessibility, and responsive layout. See `docs/qa-report.md` for the original baseline, `docs/qa-kids.md` for the theme revision, and `docs/qa-lessons.md` for the revised learning flow and actual validation limits.
+The browser suite covers learning progression, quiz retries, persistence, class scoping, teacher preview isolation, account changes, navigation, PDF responses, keyboard interaction, accessibility, and responsive layout. See `docs/qa-report.md` for the original baseline, `docs/qa-kids.md` for the theme revision, `docs/qa-lessons.md` for the guided lesson revision, and `docs/qa-coding-first.md` for the latest 52-test result and validation limits.
 
 ## Prototype boundaries
 
@@ -60,6 +61,10 @@ Data is stored in this browser's localStorage. Activity responses are personal t
 Python snippets are teaching examples for a configured Buggy Ultra hardware environment. They are not executed in the browser. The older AlphaPi trainer and Ultra manual describe different models; the curriculum preserves that distinction. See `docs/content-sources.md` for page references and API ambiguities.
 
 The new child-friendly direction supersedes the original square/pixel-only visual rules. The brand's original mascot files were not supplied. The interface uses a typographic lockup and original geometric robot illustrations. To reset the local demo, clear this site's browser storage; doing so also removes notes and progress.
+
+## Backup before coding-first revision
+
+`backups/20260925-145135-before-coding-first/` contains a verified project ZIP, a complete Git-history bundle, checksums, and restore instructions for commit `c41d59c`. It includes all 38 tracked files and the source PDFs. Generated files, dependencies, and browser-local learner data are excluded. Backups are kept locally and ignored by Git. See `docs/coding-first.md` for the sequence change.
 
 ## Project map
 

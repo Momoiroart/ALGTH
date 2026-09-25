@@ -21,13 +21,13 @@ for (const name of themes) {
     await audit(page);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-palette', name.toLowerCase());
-    await page.goto('/lesson?id=meet-your-buggy');
+    await page.goto('/lesson?id=hello-robot');
     await page.getByText('Need a hint?', { exact: true }).click();
     await page.getByText('Compare your thinking', { exact: true }).click();
     await audit(page);
     await page.screenshot({ path: `test-results/activity-${name.toLowerCase()}-desktop.png`, fullPage: true, animations: 'disabled' });
     await page.setViewportSize({ width: 375, height: 812 });
-    for (const route of ['/courses', '/lesson?id=meet-your-buggy']) {
+    for (const route of ['/courses', '/lesson?id=hello-robot']) {
       await page.goto(route);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route).toBe(true);
     }
@@ -53,7 +53,7 @@ test('changing themes retains learner progress and notes', async ({ page }) => {
   const after = await page.evaluate(() => ({ progress: localStorage.getItem('momoiro.progress.v1'), notes: localStorage.getItem('momoiro.notes.v1') }));
   expect(after).toEqual(before);
   await expect(page.getByLabel('A thought worth keeping?')).toHaveValue('My robot can sense obstacles.');
-  await expect(page.getByRole('heading', { name: 'Sort the parts', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Make your message visible', exact: true })).toBeVisible();
 });
 
 test('theme preferences trap keyboard focus and return it when dismissed', async ({ page }) => {

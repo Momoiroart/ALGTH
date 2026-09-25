@@ -63,27 +63,27 @@ test('teacher batch account changes persist', async ({ page }) => {
 test('learner completes sequential lesson, retries a quiz, unlocks next lesson and persists notes', async ({ page }) => {
   await page.goto('/courses');
   await page.getByRole('button', { name: 'Start your first lesson' }).click();
-  await expect(page.getByRole('heading', { name: 'Meet your Buggy', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Say hello, robot', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '5 Knowledge check' })).toBeDisabled();
   await page.getByLabel('A thought worth keeping?').fill('Sensors give the robot information.');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Got it. Next step' }).click();
   await page.getByRole('button', { name: 'Take the knowledge check' }).click();
   await expect(page.getByRole('button', { name: 'Check answer' })).toBeDisabled();
-  await page.getByRole('radio', { name: 'The RGB lights' }).check();
+  await page.getByRole('radio', { name: 'It is deleted from the program' }).check();
   await page.getByRole('button', { name: 'Check answer' }).click();
   await expect(page.getByText('Not quite. Give it another go.')).toBeVisible();
-  await page.getByRole('radio', { name: 'The ultrasonic sensor' }).check();
+  await page.getByRole('radio', { name: 'It waits until the sound finishes' }).check();
   await page.getByRole('button', { name: 'Check answer' }).click();
   await page.getByRole('button', { name: 'Next lesson' }).click();
-  await expect(page.getByRole('heading', { name: 'Ready, set, connect', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Light up your code', exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Ready, set, connect', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Light up your code', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'My notebook', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Your notes' })).toHaveValue('Sensors give the robot information.');
   await page.getByRole('link', { name: 'My classroom', exact: true }).click();
   await page.getByRole('button', { name: 'Completed', exact: true }).click();
   await expect(page.locator('.lesson-card')).toHaveCount(1);
-  await expect(page.locator('.lesson-card')).toContainText('Meet your Buggy');
+  await expect(page.locator('.lesson-card')).toContainText('Say hello, robot');
 });
 
 test('unit filter persists in URL and locked deep links cannot bypass progression', async ({ page }) => {
@@ -92,7 +92,7 @@ test('unit filter persists in URL and locked deep links cannot bypass progressio
   await expect(page).toHaveURL(/unit=2/);
   await page.reload();
   await expect(page.getByLabel('CURRENT UNIT')).toHaveValue('2');
-  await expect(page.locator('.lesson-card')).not.toContainText(['Meet your Buggy']);
+  await expect(page.locator('.lesson-card')).not.toContainText(['Say hello, robot']);
   await page.goto('/lesson?id=ready-to-code');
   await expect(page.getByRole('heading', { name: 'This lesson comes next.' })).toBeVisible();
 });
@@ -123,7 +123,7 @@ test('keyboard skip link and help dialog support focus and escape', async ({ pag
 });
 
 test('lesson and help pass accessibility; capture desktop and mobile', async ({ page }) => {
-  await page.goto('/lesson?id=meet-your-buggy');
+  await page.goto('/lesson?id=hello-robot');
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
   await page.goto('/courses');
   await page.screenshot({ path: 'test-results/classroom-desktop.png', fullPage: true, animations: 'disabled' });
@@ -143,10 +143,10 @@ test('teacher preview does not alter learner progress and can continue preview',
   await page.getByRole('button', { name: 'Preview lesson', exact: true }).first().click();
   await expect(page).toHaveURL(/preview=1/);
   await page.getByRole('button', { name: '5 Knowledge check' }).click();
-  await page.getByRole('radio', { name: 'The ultrasonic sensor' }).check();
+  await page.getByRole('radio', { name: 'It waits until the sound finishes' }).check();
   await page.getByRole('button', { name: 'Check answer' }).click();
   await page.getByRole('button', { name: 'Continue preview' }).click();
-  await expect(page.getByRole('heading', { name: 'Ready, set, connect', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Light up your code', exact: true })).toBeVisible();
   await expect(page).toHaveURL(/preview=1/);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('momoiro.progress.v1')))).toEqual({});
 });
@@ -171,9 +171,9 @@ test('closed mobile navigation does not receive hidden keyboard focus', async ({
 
 
 test('invalid unit URL and malformed stored lesson state recover without crashing', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('momoiro.progress.v1', JSON.stringify({ 'meet-your-buggy': { step: -5, completedSteps: -1 } })));
+  await page.addInitScript(() => localStorage.setItem('momoiro.progress.v1', JSON.stringify({ 'hello-robot': { step: -5, completedSteps: -1 } })));
   await page.goto('/courses?unit=999');
   await expect(page.locator('.lesson-card')).toHaveCount(4);
-  await page.goto('/lesson?id=meet-your-buggy');
-  await expect(page.getByRole('heading', { name: 'A tiny robot, big possibilities' })).toBeVisible();
+  await page.goto('/lesson?id=hello-robot');
+  await expect(page.getByRole('heading', { name: 'A function is an instruction' })).toBeVisible();
 });
