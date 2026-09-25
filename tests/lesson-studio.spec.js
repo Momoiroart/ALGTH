@@ -66,7 +66,7 @@ test('worked example and creation starter replacements require confirmation',asy
   await openPanel(page,'Tools');await workspace(page).getByRole('button',{name:'Use worked example',exact:true}).click();
   await page.getByRole('button',{name:'Replace draft',exact:true}).click();
   await expect(editor(page)).toContainText('display("heart")');
-  await page.getByRole('button',{name:'Lesson',exact:true}).click();
+  await openLesson(page);
   await page.locator('.step-sidebar button').nth(3).click();
   await showCode(page);
   await openPanel(page,'Tools');await workspace(page).getByRole('button',{name:'Use challenge starter',exact:true}).click();
@@ -92,7 +92,7 @@ for(const theme of ['Space','Ocean','Sunshine','Berry']){
     expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
     await page.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0);});
     await page.screenshot({path:`test-results/lesson-studio-${theme.toLowerCase()}-mobile.png`,fullPage:true,animations:'disabled'});
-    await page.getByRole('button',{name:'Lesson',exact:true}).click();
+    await openLesson(page);
     await expect(page.locator('#lesson-instructions')).toBeVisible();
     await expect(workspace(page)).toBeVisible();
   });

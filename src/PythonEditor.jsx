@@ -27,7 +27,7 @@ const syntax = HighlightStyle.define([
   { tag: tags.operator, color: '#e2d5ff' }, { tag: tags.function(tags.variableName), color: '#b4deff' },
 ]);
 
-export default forwardRef(function PythonEditor({ value, onChange, onRun }, ref) {
+export default forwardRef(function PythonEditor({ value, onChange, onRun, footerAction }, ref) {
   const host = useRef(null);
   const editor = useRef(null);
   const [historyAvailable, setHistoryAvailable] = useState({ undo: false, redo: false });
@@ -80,14 +80,15 @@ export default forwardRef(function PythonEditor({ value, onChange, onRun }, ref)
     if (separateEdit) view.dispatch({ annotations: isolateHistory.of('after') });
     view.focus();
   };
-  return <><div className="python-editor" ref={host} /><div className="editor-symbols" role="group" aria-label="Code helpers">
-    <button type="button" onClick={() => command(undo)} disabled={!historyAvailable.undo}>Undo</button>
-    <button type="button" onClick={() => command(redo)} disabled={!historyAvailable.redo}>Redo</button>
-    <button type="button" onClick={() => command(indentMore, true)}>Indent</button>
-    <button type="button" onClick={() => command(indentLess, true)}>Outdent</button>
-    <button type="button" onClick={() => insert('()', true)}>Parentheses</button>
-    <button type="button" onClick={() => insert('""', true)}>Quotes</button>
-    <button type="button" onClick={() => insert(':')}>Colon</button>
-    <button type="button" onClick={() => command(insertNewlineAndIndent, true)}>New line</button>
-  </div></>;
+  const helpers = <div className="editor-symbols" role="group" aria-label="Code helpers">
+    <button type="button" aria-label="Undo" title="Undo" onClick={() => command(undo)} disabled={!historyAvailable.undo}>&#8630;</button>
+    <button type="button" aria-label="Redo" title="Redo" onClick={() => command(redo)} disabled={!historyAvailable.redo}>&#8631;</button>
+    <button type="button" aria-label="Indent" title="Indent" onClick={() => command(indentMore, true)}>&#8677;</button>
+    <button type="button" aria-label="Outdent" title="Outdent" onClick={() => command(indentLess, true)}>&#8676;</button>
+    <button type="button" aria-label="Parentheses" title="Parentheses" onClick={() => insert('()', true)}>()</button>
+    <button type="button" aria-label="Quotes" title="Quotes" onClick={() => insert('""', true)}>&quot;&quot;</button>
+    <button type="button" aria-label="Colon" title="Colon" onClick={() => insert(':')}>:</button>
+    <button type="button" aria-label="New line" title="New line" onClick={() => command(insertNewlineAndIndent, true)}>&#8629;</button>
+  </div>;
+  return <><div className="python-editor" ref={host} />{footerAction ? <div className="editor-bottom-bar">{helpers}<div className="editor-run-action">{footerAction}</div></div> : helpers}</>;
 });

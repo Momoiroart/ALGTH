@@ -9,7 +9,7 @@ const value=(page,name)=>replay(page).locator('dt').filter({hasText:new RegExp(`
 const position=async page=>(await value(page,'Position').innerText()).match(/-?\d+(?:\.\d+)?/g).map(Number);
 const program='display("heart")\nlight_on("front","green",30)\nmove("forward",20)\nturn(90)\nmove("forward",10)\nlight_off()\nprint_data("Done")';
 async function inspect(page){await showPane(page,'Robot');const details=playground(page).locator('.playground-inspect');if((await details.getAttribute('open'))===null)await playground(page).getByText('Inspect robot',{exact:true}).click();}
-async function run(page,code){await showCode(page);await editor(page).fill(code);await page.keyboard.press('Escape');await page.getByRole('button',{name:'Run code',exact:true}).click();await expect(page.getByText('Run finished',{exact:true})).toHaveCount(1,{timeout:45000});await resetReplay(page);await inspect(page);}
+async function run(page,code){await showCode(page);await editor(page).fill(code);await page.keyboard.press('Escape');await page.getByRole('button',{name:'Run code',exact:true}).click();await expect(page.getByText('Run finished',{exact:true})).toHaveCount(1,{timeout:45000});if(!await page.locator('.minimal-workbench').count())await resetReplay(page);await inspect(page);}
 async function scrub(page,frame){const slider=playground(page).getByRole('slider',{name:'Replay action'});await slider.focus();if(Number(await slider.getAttribute('max'))===frame){await slider.press('End');return;}await slider.press('Home');for(let i=0;i<frame;i++)await slider.press('ArrowRight');}
 
 test('actual Python action replay exposes intermediate poses, board state and scrubbing',async({page})=>{
@@ -70,7 +70,7 @@ for(const [theme,width] of [['Ocean',375],['Berry',810]]){
     await page.setViewportSize({width,height:900});await page.goto('/lesson?id=hello-robot');
     await page.getByRole('button',{name:'Choose your theme'}).click();await page.getByRole('dialog').getByRole('button',{name:theme,exact:true}).click();await page.keyboard.press('Escape');
     await showCode(page);await showPane(page,'Robot');
-    await playground(page).getByRole('button',{name:'Enlarge playground',exact:true}).click();
+    await openPanel(page,'Tools');await page.getByRole('button',{name:'Open full studio',exact:true}).click();await showPane(page,'Robot');await playground(page).getByRole('button',{name:'Enlarge playground',exact:true}).click();
     const dialog=page.getByRole('dialog',{name:'Robot playground enlarged',exact:true});await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('img',{name:'Robot board replay',exact:true})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
@@ -83,16 +83,14 @@ test('mobile lesson guide pauses replay without losing the workbench',async({pag
   await page.setViewportSize({width:375,height:812});await page.goto('/lesson?id=hello-robot');
   await showCode(page);
   await run(page,'move("forward",20)\nmove("forward",20)\nmove("forward",20)');
-  await playground(page).getByLabel('Playback speed').selectOption('0.5');
-  await playground(page).getByRole('button',{name:'Watch run',exact:true}).click();
   await expect.poll(async()=> (await position(page))[1]).toBeGreaterThan(0);
-  await page.getByRole('button',{name:'Lesson',exact:true}).click();
+  await openLesson(page);
   await expect(page.getByRole('region',{name:'Lesson guide',exact:true})).toBeVisible();
   // Read the retained state directly while its accessible region is hidden.
   const hiddenPosition=()=>page.locator('.playground-state dt').filter({hasText:/^Position$/}).locator('xpath=following-sibling::dd[1]').innerText();
   const paused=await hiddenPosition();await page.waitForTimeout(500);
   expect(await hiddenPosition()).toBe(paused);
-  await closePanels(page);
+  await closePanels(page);await showPane(page,'Robot');
   await expect(playground(page).getByRole('button',{name:'Watch run',exact:true})).toBeVisible();
   await expect(playground(page).getByRole('button',{name:'Pause replay',exact:true})).toHaveCount(0);
   await expect(value(page,'Position')).toHaveText(paused);

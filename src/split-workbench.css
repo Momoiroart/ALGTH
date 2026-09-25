@@ -152,3 +152,119 @@ main:has(.studio) { padding:14px 22px; }
  .workbench-focus-tabs { position:sticky; top:0; z-index:18; margin-top:8px; }
  .child-workbench .studio-side-rail { top:60px; }
 }
+/* Minimal lesson surface: two working panes, one help entry. */
+main:has(.minimal-workbench) { padding:8px; max-width:none; width:100%; }
+.lesson-lab-page:has(.minimal-workbench), .minimal-workbench { max-width:none; width:100%; }
+.lesson-lab-page:has(.minimal-workbench) .lesson-page-heading { margin:0 0 6px; min-height:40px; align-items:center; }
+.lesson-lab-page:has(.minimal-workbench) .lesson-page-heading h1 { font-size:22px; }
+.lesson-lab-page:has(.minimal-workbench) .lesson-page-heading p,
+.lesson-lab-page:has(.minimal-workbench) .lesson-step-trigger { display:none; }
+.minimal-workbench { --bench-height:max(450px,calc(100dvh - 178px)); }
+.minimal-workbench.has-visual-mission .studio-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+.mission-strip { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:2px 4px 8px; min-height:54px; }
+.mission-strip > div { display:flex; align-items:baseline; gap:12px; min-width:0; }
+.mission-strip small { font-size:12px; color:var(--muted); white-space:nowrap; }
+.mission-strip strong { font-size:15px; line-height:1.4; }
+.mission-strip > button { flex-shrink:0; min-height:44px; padding:8px 14px; border-radius:12px; background:var(--blush); color:var(--wine); }
+.minimal-workbench .studio-editor-panel, .minimal-workbench .robot-playground { border-radius:14px; }
+.minimal-workbench .studio-editor-bar { min-height:56px; }
+.minimal-workbench .studio-side-drawer { inset:116px 12px 12px auto; width:min(680px,calc(100vw - 24px)); }
+.all-lesson-help[hidden] { display:none!important; }
+.all-lesson-help > section { margin:18px 0; }
+.all-lesson-help > button { margin:10px 0; }
+.all-lesson-help .visual-mission { border:0; padding:0; }
+.all-lesson-help .visual-command-map { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.all-lesson-help .editor-symbols { flex-wrap:wrap; border-radius:12px; overflow:visible; }
+.all-lesson-help .studio-destination { margin-top:16px; }
+.minimal-workbench .playground-toolbar .playground-views,
+.minimal-workbench .playground-toolbar > button,
+.minimal-workbench .playground-controls > button:nth-child(2),
+.minimal-workbench .playground-controls > button:nth-child(3),
+.minimal-workbench .playground-controls > button:nth-child(4),
+.minimal-workbench .playground-timeline,
+.minimal-workbench .playground-demo,
+.minimal-workbench .playground-audio-note,
+.minimal-workbench .playground-action { display:none; }
+.minimal-workbench .playground-toolbar { min-height:44px; margin-bottom:6px; }
+.minimal-workbench .simple-robot-view { width:auto; min-height:44px; padding:7px 30px 7px 12px; font-size:14px; font-weight:800; background:var(--panel-2); }
+.minimal-workbench .playground-controls { grid-template-columns:minmax(0,1fr) 48px; }
+.minimal-workbench .playground-wheel-strip { padding:6px 0; margin:0; }
+.minimal-workbench .playground-bottom { border:0; justify-content:flex-end; }
+.minimal-workbench .playground-inspect-trigger { min-height:36px; }
+.minimal-workbench .playground-dialog .playground-action,
+.minimal-workbench .playground-dialog .playground-timeline,
+.minimal-workbench .playground-dialog .playground-audio-note { display:flex; }
+@media(max-width:700px) {
+ .lesson-lab-page:has(.minimal-workbench) { display:grid; }
+ .lesson-lab-page:has(.minimal-workbench) .lesson-page-heading { min-height:42px; }
+ .lesson-lab-page:has(.minimal-workbench) .lesson-page-heading h1 { font-size:18px; }
+ .lesson-lab-page:has(.minimal-workbench) > .back-link { font-size:0; min-width:44px; min-height:44px; justify-content:center; }
+ .mission-strip { gap:6px; padding:0 0 6px; }
+ .mission-strip > div { display:block; }
+ .mission-strip small { display:block; }
+ .mission-strip strong { display:block; font-size:13px; }
+ .mission-strip > button { padding:8px; font-size:12px; }
+ .mission-strip > button svg { display:none; }
+ .minimal-workbench { --bench-height:max(400px,calc(100dvh - 240px)); }
+ .minimal-workbench.has-visual-mission .studio-grid { grid-template-columns:minmax(0,1fr); }
+ .minimal-workbench .workbench-focus-tabs { margin:0 0 8px; }
+ .all-lesson-help .visual-command-map { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .minimal-workbench .studio-side-drawer { inset:100px 8px 8px; width:auto; }
+}
+/* Reference placement: code/output, playground, then a slim visible hints column. */
+.minimal-workbench { --bench-height:max(450px,calc(100dvh - 124px)); }
+.minimal-workbench.has-visual-mission .studio-grid { grid-template-columns:minmax(0,.82fr) minmax(0,1fr) 250px; gap:8px; }
+.minimal-workbench .mission-strip { display:none; }
+.minimal-workbench .studio-mission-pane { height:var(--bench-height); min-width:0; overflow:auto; }
+.minimal-workbench .studio-editor-bar > div { display:flex; gap:8px; align-items:center; }
+.minimal-workbench .editor-tools-toggle { color:#e2d5ff; background:transparent; padding:8px 10px; font-size:12px; }
+.minimal-workbench .visual-mission { padding:12px; }
+.minimal-workbench .visual-mission-heading small { font-size:12px; }
+.minimal-workbench .playground-inspect-trigger { min-height:44px; }
+@media(min-width:701px) and (max-width:1100px) {
+ .minimal-workbench { --bench-height:560px; }
+ .minimal-workbench.has-visual-mission .studio-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+ .minimal-workbench .studio-mission-pane { grid-column:1/-1; height:auto; }
+}
+@media(max-width:700px) {
+ .minimal-workbench { --bench-height:max(400px,calc(100dvh - 224px)); }
+ .minimal-workbench .mission-strip { display:block; min-height:0; padding:0 4px 6px; }
+ .minimal-workbench .mission-strip > button { display:none; }
+ .minimal-workbench .mission-strip small { display:none; }
+ .minimal-workbench.has-visual-mission .studio-grid { grid-template-columns:minmax(0,1fr); }
+ .minimal-workbench .studio-mission-pane { height:auto; overflow:visible; }
+}
+.minimal-workbench .studio-console { flex:0 0 18%; min-height:92px; max-height:none; display:flex; flex-direction:column; }
+.minimal-workbench .studio-console pre { flex:1; min-height:36px; max-height:none; }
+.minimal-workbench .console-heading { flex-shrink:0; }
+/* Balanced reference layout: 40 / 40 / 20 with paired lower result areas. */
+.minimal-workbench.has-visual-mission .studio-grid { grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1fr); }
+.minimal-workbench .studio-lab { display:flex; flex-direction:column; height:var(--bench-height); gap:8px; }
+.minimal-workbench .studio-lab > .robot-playground { height:auto; flex:1; min-height:0; }
+.minimal-workbench .studio-live-result { flex:0 0 18%; min-height:116px; padding:10px 12px; overflow:auto; background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+.studio-live-result header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.studio-live-result h2 { font-size:14px; }
+.studio-live-result header span { font-size:12px; color:var(--muted); }
+.studio-live-result dl { display:grid; grid-template-columns:1fr 1fr; gap:8px 20px; margin:10px 0 0; }
+.studio-live-result dl > div { display:flex; justify-content:space-between; gap:8px; min-width:0; }
+.studio-live-result dt { color:var(--muted); font-size:12px; }
+.studio-live-result dd { margin:0; font-size:13px; font-weight:800; overflow-wrap:anywhere; }
+.minimal-workbench .editor-bottom-bar { display:flex; align-items:center; min-width:0; flex-shrink:0; background:#232a40; border-top:1px solid #ffffff20; }
+.minimal-workbench .editor-bottom-bar .editor-symbols { flex:1; min-width:0; padding:6px; margin:0; }
+.minimal-workbench .editor-run-action { flex-shrink:0; padding:6px; }
+.minimal-workbench .editor-run-action button { border:0; padding:10px 14px; border-radius:10px; min-height:44px; white-space:nowrap; }
+.minimal-workbench .editor-tools-toggle:hover, .minimal-workbench .editor-tools-toggle[aria-expanded=true] { color:#ffffff; background:#343f5a; }
+.minimal-workbench .playground-toolbar .playground-controls { flex:1; min-width:0; }
+.minimal-workbench .playground-toolbar { gap:6px; }
+.minimal-workbench .simple-robot-view { max-width:43%; font-size:13px; }
+@media(min-width:701px) and (max-width:1100px) {
+ .minimal-workbench.has-visual-mission .studio-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+ .minimal-workbench .studio-mission-pane { grid-column:1/-1; }
+}
+@media(max-width:700px) {
+ .minimal-workbench.has-visual-mission .studio-grid { grid-template-columns:minmax(0,1fr); }
+ .minimal-workbench[data-focus-pane=code] .studio-lab, .minimal-workbench[data-focus-pane=mission] .studio-lab { display:none; }
+ .minimal-workbench .studio-live-result { min-height:116px; }
+ .minimal-workbench .editor-run-action button { padding:10px; }
+}
+.minimal-workbench .editor-symbols button { width:44px; min-width:44px; padding:6px; font:18px/1.2 Consolas,monospace; }

@@ -49,6 +49,7 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
   const [focusRequest, setFocusRequest] = useState(0);
   const hasCode = lesson.steps.some(step => step.walkthrough?.language === 'python');
   const heading = useRef(null);
+  const guideOpener = useRef(null);
   const previousStep = useRef(step);
   const isQuiz = step === lesson.steps.length;
   const item = lesson.steps[step];
@@ -62,7 +63,7 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
   }, [responses, preview]);
   useEffect(() => {
     if (previousStep.current !== step) {
-      const target = hasCode && panel !== 'lesson' ? document.querySelector('.visual-mission h2') : heading.current;
+      const target = hasCode && panel !== 'lesson' ? document.querySelector('.studio-mission-pane .visual-mission h2') : heading.current;
       target?.focus({ preventScroll: true });
       if (panel === 'lesson' || !hasCode) target?.scrollIntoView({ block: 'start' });
       previousStep.current = step;
@@ -90,11 +91,17 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
         {[...lesson.steps.map(s => s.title), 'Knowledge check'].map((title, i) => <li key={i}><button disabled={i > (progress.completedSteps || 0) && i !== step && !progress.completed && !preview} className={step === i ? 'current' : ''} aria-current={step === i ? 'step' : undefined} onClick={() => changeStep(i)}><span>{progress.completed || i < (progress.completedSteps || 0) ? <Check size={16} aria-hidden="true" /> : i + 1}</span><span className="step-label">{title}</span></button></li>)}
       </ol><div className="lesson-source"><span className="eyebrow">Where this lesson comes from</span><p>{lesson.source.document}</p><small>Pages {Array.isArray(lesson.source.pages) ? lesson.source.pages.join(', ') : lesson.source.pages}</small></div></aside>;
   const showCode = () => { setPanel(null); setFocusRequest(value => value + 1); requestAnimationFrame(() => { if (window.innerWidth < 1200) document.getElementById('lesson-code-workspace')?.scrollIntoView({ block: 'start' }); }); };
-  const showLesson = () => { setPanel(hasCode ? 'lesson' : null); requestAnimationFrame(() => heading.current?.focus()); };
-  const closeLesson = () => { setPanel(null); requestAnimationFrame(() => document.getElementById('lesson-panel-trigger')?.focus()); };
+  const showLesson = () => { guideOpener.current = document.activeElement; setPanel(hasCode ? 'lesson' : null); requestAnimationFrame(() => heading.current?.focus()); };
+  const closeLesson = () => {
+    setPanel(null);
+    requestAnimationFrame(() => {
+      const candidates = [guideOpener.current, document.querySelector('.editor-tools-toggle'), document.querySelector('.workbench-focus-tabs button[aria-pressed=true]')];
+      candidates.find(target => target?.isConnected && target.getClientRects().length)?.focus();
+    });
+  };
   useEffect(() => {
     if (panel !== 'lesson') return;
-    const escape = event => { if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) { event.preventDefault(); setPanel(null); requestAnimationFrame(() => document.getElementById('lesson-panel-trigger')?.focus()); } };
+    const escape = event => { if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) { event.preventDefault(); closeLesson(); } };
     document.addEventListener('keydown', escape);
     return () => document.removeEventListener('keydown', escape);
   }, [panel]);

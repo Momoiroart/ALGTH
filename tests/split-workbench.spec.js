@@ -42,8 +42,9 @@ for(const width of [375,810])test(`lesson side panel preserves reading and codin
   await expect(page.locator('.reading-panel h2')).toHaveText('Trace a worked example');
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
   await page.getByRole('button',{name:'Close lesson guide',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Lesson',exact:true})).toBeFocused();
-  await expect(editor(page)).toContainText('retained lesson draft');await showPane(page,'Robot');await expect(playground(page)).toBeVisible();
+  // Advancing remounts the old mission opener; focus returns to a visible fallback.
+  await expect(page.getByRole('button',{name:width<700?'Hints':'Code tools',exact:true})).toBeFocused();
+  await showCode(page);await expect(editor(page)).toContainText('retained lesson draft');await showPane(page,'Robot');await expect(playground(page)).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await openPanel(page,'Hints');expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
 });

@@ -105,3 +105,13 @@ Motor playback now uses a local CC0 recording excerpt, with speed-dependent play
 Rollback sources and a verified full-history Git bundle of e38c1ae are in backups/20260925-before-visual-missions. Browser-local progress is separate.
 
 Final validation: 77 unique browser checks green across final runs (49 development, 15 mobile, 1 production Python/assets, 12 cross-engine robot), plus 12 audio unit tests. See visual-lesson-qa.md for findings, fixes and scope.
+
+## Balanced reference placement (26 September 2026)
+
+The final requested desktop split is 40% code, 40% playground, and 20% mission/hints/practice (after gaps). The outer main width cap is removed for coding lessons, leaving roughly 11px edge gutters even at 1920px. Output has a dedicated lower section beneath the editor, aligned with a visible Final result section beneath the playground. The final result uses the completed simulation state, independently of the replay frame.
+
+Code tools stay in the editor header. Compact keyboard helpers and Run share the bar below the editor. Playground view/replay/sound controls sit above the scene. Mission, Hints, and Practice appear in that order in the right column; Full lesson guide opens directly from Hints. File actions, robot destination and sensor inputs remain in Tools. Phone views are Code, Robot and Hints.
+
+This supersedes the earlier toolbar placement and fixed-width hint column. The two-pane-only experiment was superseded by the user's clarified reference before release.
+
+Validation: 102 targeted browser checks green across final runs (20 cross-engine placement, 66 legacy lessons/workspace, 15 mobile, 1 local-Python production). Build and patch checks passed. See visual-lesson-qa.md for scope.

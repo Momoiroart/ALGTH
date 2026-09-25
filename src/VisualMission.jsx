@@ -127,18 +127,24 @@ function MissionPanel({ lesson, activity, step, onOpenGuide, onLoadChallenge, on
     {!isQuiz && !isBuild && !isCreate && <ol className={`visual-command-map${cue.branch ? ' has-branches' : ''}`} aria-label={cue.plan ? 'Lesson plan' : 'Worked example command map'}>
       {cue.cards.map(([icon, title, code], index) => { const Symbol = ICONS[icon] || Code2; return <li key={`${title}-${index}`}><span className="visual-command-icon"><Symbol size={22} aria-hidden="true" /></span><div><b>{title}</b><code hidden={!hintsOpen}>{code}</code></div>{!cue.branch && <span className="visual-command-number" aria-label={`Step ${index + 1}`}>{index + 1}</span>}</li>; })}
     </ol>}
-    {isBuild && <div className="visual-phase-task"><ListOrdered size={28} aria-hidden="true" /><p>{buildGoals[lesson?.id] || current?.practice?.prompt}</p><small>Choose and order the blocks in the lesson puzzle.</small></div>}
-    {isCreate && <ul className="visual-create-goals" aria-label="Challenge goals">{current?.challenge?.criteria.map((criterion, index) => { const Symbol = [Flag, Code2, Eye][index % 3]; return <li key={criterion}><Symbol size={22} aria-hidden="true" /><span>{criterion}</span></li>; })}</ul>}
-    {phase === 'Predict' && <fieldset className="visual-prediction"><legend>{cue.question}</legend><div>{cue.choices.map((option, index) => <button key={option} aria-pressed={choice === index} onClick={() => setChoice(index)}>{choice === index ? <Check size={16} aria-hidden="true" /> : <Circle size={16} aria-hidden="true" />}{option}</button>)}</div>{choice !== null && <p role="status"><b>{choice === cue.answer ? 'That fits the example.' : 'Take another look.'}</b> {cue.why} This prediction does not grade your program.</p>}</fieldset>}
+    <section className="visual-mission-hints" aria-label="Hints">
+    {onOpenGuide && <button className="visual-guide-open" onClick={onOpenGuide}><BookOpen size={17} aria-hidden="true" />Full lesson guide</button>}
     <button className="visual-hint-toggle" aria-expanded={hintsOpen} aria-controls={hintId} onClick={() => setHintsOpen(value => !value)}><Lightbulb size={19} aria-hidden="true" />{hintsOpen ? 'Hide visual hints' : 'Visual hints'}<span>{hintsOpen ? <X size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}</span></button>
     <div id={hintId} className="visual-hint-panel" hidden={!hintsOpen}>
       {!isQuiz && !isBuild && !isCreate && cue.tips.map(([icon, title, text]) => { const Symbol = ICONS[icon] || Code2; return <section key={title}><Symbol size={20} aria-hidden="true" /><div><h3>{title}</h3><p>{text}</p></div></section>; })}
       {isCreate && <section><Flag size={20} aria-hidden="true" /><div><h3>Your new task</h3><p>{current?.challenge?.prompt}</p></div></section>}
       {relevantHints.length > 0 && <div className="visual-current-hints"><h3>This step's clues</h3><ul>{relevantHints.map(hint => <li key={hint}>{hint}</li>)}</ul></div>}
     </div>
+    </section>
+    <section className="visual-mission-practice" aria-label="Practice"><h3>Practice</h3>
+    {isBuild && <div className="visual-phase-task"><ListOrdered size={28} aria-hidden="true" /><p>{buildGoals[lesson?.id] || current?.practice?.prompt}</p><small>Choose and order the blocks in the lesson puzzle.</small></div>}
+    {isCreate && <ul className="visual-create-goals" aria-label="Challenge goals">{current?.challenge?.criteria.map((criterion, index) => { const Symbol = [Flag, Code2, Eye][index % 3]; return <li key={criterion}><Symbol size={22} aria-hidden="true" /><span>{criterion}</span></li>; })}</ul>}
+    {phase === 'Predict' && <fieldset className="visual-prediction"><legend>{cue.question}</legend><div>{cue.choices.map((option, index) => <button key={option} aria-pressed={choice === index} onClick={() => setChoice(index)}>{choice === index ? <Check size={16} aria-hidden="true" /> : <Circle size={16} aria-hidden="true" />}{option}</button>)}</div>{choice !== null && <p role="status"><b>{choice === cue.answer ? 'That fits the example.' : 'Take another look.'}</b> {cue.why} This prediction does not grade your program.</p>}</fieldset>}
     {onOpenGuide && (phase === 'Explore' || isBuild || isQuiz) && <button className="visual-phase-open" onClick={onOpenGuide}><BookOpen size={17} aria-hidden="true" />{isQuiz ? 'Open quiz' : isBuild ? 'Open puzzle' : 'Trace the example'}</button>}
-    {onAdvance && !isQuiz && <button className="primary visual-mission-next" onClick={onAdvance}>{step >= (lesson?.steps?.length || 4) - 1 ? 'Open quiz' : 'Next step'}<ArrowRight size={16} aria-hidden="true" /></button>}
+
     {((isCreate && (onLoadChallenge || onOpenGuide)) || (onOpenGuide && !onAdvance)) && <div className="visual-mission-actions">{isCreate && (onLoadChallenge || onOpenGuide) && <button onClick={onLoadChallenge || onOpenGuide}><Code2 size={16} aria-hidden="true" />Try the challenge</button>}{onOpenGuide && !onAdvance && <button onClick={onOpenGuide}><BookOpen size={16} aria-hidden="true" />Open full guide</button>}</div>}
+    </section>
+    {onAdvance && !isQuiz && <button className="primary visual-mission-next" onClick={onAdvance}>{step >= (lesson?.steps?.length || 4) - 1 ? 'Open quiz' : 'Next step'}<ArrowRight size={16} aria-hidden="true" /></button>}
   </aside>;
 }
 export default function VisualMission(props) {

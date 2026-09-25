@@ -109,7 +109,7 @@ test('capture guided lesson layout on desktop and mobile with a code example', a
   const reading = await page.locator('.reading-panel').boundingBox();
   const sidebar = await page.locator('.step-sidebar').boundingBox();
   expect(sidebar.y).toBeLessThan(reading.y);
-  await expect(page.getByRole('button', { name: 'Lesson', exact: true })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('region',{name:'Lesson guide',exact:true})).toBeVisible();
   await page.goto('/lesson?id=hello-robot&preview=1');await openLesson(page);
   await page.locator('.step-sidebar button').nth(1).click();
   await page.evaluate(() => window.scrollTo(0, 0));

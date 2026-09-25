@@ -49,7 +49,7 @@ function PracticeMat({ frames, step, pose, rotation, state, inputs, wheels }) {
   </svg>;
 }
 
-function PlaygroundContent({simulation,frames,position,rotations,playing,speed,reduced,view,setView,seek,toggle,setSpeed,inputs,busy,onLoadDemo,wheels,soundEnabled,toggleSound,previewSound,soundChoice,setSoundChoice,volume,setVolume,audioError,motorSource,enlarge}) {
+function PlaygroundContent({simulation,frames,position,rotations,playing,speed,reduced,view,setView,seek,toggle,setSpeed,inputs,busy,onLoadDemo,wheels,soundEnabled,toggleSound,previewSound,soundChoice,setSoundChoice,volume,setVolume,audioError,motorSource,simple,enlarge}) {
   const [inspectOpen,setInspectOpen]=useState(false);
   const id=useId(), count=frames.length-1, step=Math.min(count,Math.floor(position));
   const fraction=position-step, nextStep=Math.min(step+1,count), event=simulation?.events[Math.min(count-1,Math.ceil(position)-1)];
@@ -60,8 +60,15 @@ function PlaygroundContent({simulation,frames,position,rotations,playing,speed,r
   const moving=playing && wheels.signs.some(Boolean) && wheels.speed>0;
   const activeSound=playing ? nextEvent?.sound : event?.sound;
   const action=event?.motion ? `${event.motion.direction || 'Stop'}${event.motion.distanceCm!==null ? ` ${event.motion.distanceCm} cm` : event.motion.angleDegrees!==null ? ` ${Math.abs(event.motion.angleDegrees)} degrees` : ''}` : event?.sound ? `${event.sound} sound` : event?.message;
+  const controls = <div className="playground-controls">
+      <button className="playground-play" onClick={toggle} disabled={!count}>{playing ? <Pause size={17} aria-hidden="true"/> : <Play size={17} aria-hidden="true"/>}{playing?'Pause replay':'Watch run'}</button>
+      <button onClick={()=>seek(0)} disabled={!position} aria-label="Back to start" title="Back to start"><RotateCcw size={17}/></button>
+      <button onClick={()=>seek(Math.max(0,Math.ceil(position)-1))} disabled={!position} aria-label="Previous action" title="Previous action"><SkipBack size={17}/></button>
+      <button onClick={()=>seek(Math.min(count,Math.floor(position)+1))} disabled={position>=count} aria-label="Next action" title="Next action"><SkipForward size={17}/></button>
+      <button role="switch" aria-checked={soundEnabled} aria-label="Sound previews" onClick={toggleSound} title={soundEnabled?'Mute sound previews':'Enable sound previews'}>{soundEnabled?<Volume2 size={18}/>:<VolumeX size={18}/>}</button>
+    </div>;
   return <>
-    <div className="playground-toolbar"><div className="playground-views" role="group" aria-label="Playground view"><button aria-pressed={view==='mat'} onClick={()=>setView('mat')}>Play mat</button><button aria-pressed={view==='board'} onClick={()=>setView('board')}>Robot board</button></div>{enlarge}</div>
+    <div className="playground-toolbar">{simple && <select className="simple-robot-view" aria-label="Robot view" value={view} onChange={event=>setView(event.target.value)}><option value="board">Robot board</option><option value="mat">Movement track</option></select>}<div className="playground-views" role="group" aria-label="Playground view"><button aria-pressed={view==='mat'} onClick={()=>setView('mat')}>Play mat</button><button aria-pressed={view==='board'} onClick={()=>setView('board')}>Robot board</button></div>{enlarge}{simple && controls}</div>
     <div className="playground-stage">
       {view==='mat' ? <PracticeMat {...{frames,step,pose,rotation,state,inputs,wheels}}/> : <RobotReplica {...{state,inputs,wheels}}/>}
       <div className="playground-position" aria-label="Current robot position">{number(pose.x)}, {number(pose.y)} cm <span>{number(modulo(rotation))}&deg;</span></div>
@@ -83,13 +90,7 @@ function PlaygroundContent({simulation,frames,position,rotations,playing,speed,r
       {WHEEL_NAMES.map((name,i)=><span key={name} aria-label={`${name} wheel ${moving && wheels.signs[i] ? wheels.signs[i]>0?'forward':'reverse':'stopped'}`}><small>{name}</small><i>{moving && wheels.signs[i] ? wheels.signs[i]>0?'\u2191':'\u2193':'\u2014'}</i></span>)}
       <span className="playground-sound-now" title="Synthesized sound preview">{activeSound ? `${activeSound}${soundEnabled?'':' (muted)'}` : soundEnabled ? 'Preview audio' : 'Muted'}</span>
     </div>
-    <div className="playground-controls">
-      <button className="playground-play" onClick={toggle} disabled={!count}>{playing ? <Pause size={17} aria-hidden="true"/> : <Play size={17} aria-hidden="true"/>}{playing?'Pause replay':'Watch run'}</button>
-      <button onClick={()=>seek(0)} disabled={!position} aria-label="Back to start" title="Back to start"><RotateCcw size={17}/></button>
-      <button onClick={()=>seek(Math.max(0,Math.ceil(position)-1))} disabled={!position} aria-label="Previous action" title="Previous action"><SkipBack size={17}/></button>
-      <button onClick={()=>seek(Math.min(count,Math.floor(position)+1))} disabled={position>=count} aria-label="Next action" title="Next action"><SkipForward size={17}/></button>
-      <button role="switch" aria-checked={soundEnabled} aria-label="Sound previews" onClick={toggleSound} title={soundEnabled?'Mute sound previews':'Enable sound previews'}>{soundEnabled?<Volume2 size={18}/>:<VolumeX size={18}/>}</button>
-    </div>
+    {!simple && controls}
     <div className="playground-timeline"><input type="range" min="0" max={count} step="1" value={step} disabled={!count} aria-label="Replay action" aria-valuetext={`${step} of ${count} actions complete`} onChange={event=>seek(Number(event.target.value))}/><select aria-label="Playback speed" value={speed} onChange={event=>setSpeed(Number(event.target.value))}><option value="0.5">0.5x</option><option value="1">1x</option><option value="2">2x</option></select></div>
     {audioError && <p className="playground-notice" role="status">Sound unavailable. Try enabling it again.</p>}
     {!!simulation?.eventsDropped && <p className="playground-notice">First {count} actions shown; {simulation.eventsDropped} omitted. See Final result.</p>}
@@ -101,7 +102,7 @@ function PlaygroundContent({simulation,frames,position,rotations,playing,speed,r
   </>;
 }
 
-export default function RobotPlayground({simulation,inputs,onLoadDemo,busy=false,runStatus,workspaceVisible=true,resetKey,defaultView='mat',autoPlay=false}) {
+export default function RobotPlayground({simulation,inputs,onLoadDemo,busy=false,runStatus,workspaceVisible=true,resetKey,defaultView='mat',autoPlay=false,simple=false}) {
   const events=simulation?.events||[];
   const frames=useMemo(()=>[INITIAL,...(simulation?.events||[]).map(event=>event.state)],[simulation]);
   const rotations=useMemo(()=>{
@@ -181,7 +182,7 @@ export default function RobotPlayground({simulation,inputs,onLoadDemo,busy=false
   useEffect(()=>{const hidden=()=>{if(document.hidden){stopAudio();setPlayback(old=>({...old,playing:false}));}};document.addEventListener('visibilitychange',hidden);return()=>document.removeEventListener('visibilitychange',hidden);},[]);
   useEffect(()=>{if(expanded)dialog.current?.showModal();else dialog.current?.close();},[expanded]);
   const close=()=>{stopAudio();setExpanded(false);setPlayback(old=>({...old,playing:false}));requestAnimationFrame(()=>enlargeButton.current?.focus());};
-  const content=enlarge=><PlaygroundContent {...{simulation,frames,position,rotations,playing,speed,reduced,view,setView,seek,toggle,setSpeed,inputs,busy,wheels,soundEnabled,toggleSound,previewSound,soundChoice,setSoundChoice,volume,setVolume,audioError,motorSource,enlarge}} onLoadDemo={()=>{stopAudio();if(expanded)close();onLoadDemo();}}/>;
+  const content=enlarge=><PlaygroundContent {...{simulation,frames,position,rotations,playing,speed,reduced,view,setView,seek,toggle,setSpeed,inputs,busy,wheels,soundEnabled,toggleSound,previewSound,soundChoice,setSoundChoice,volume,setVolume,audioError,motorSource,simple,enlarge}} onLoadDemo={()=>{stopAudio();if(expanded)close();onLoadDemo();}}/>;
   return <section className="robot-playground" aria-label="Robot playground">
     <h2 className="visually-hidden">Robot playground</h2>
     {runStatus==='error'&&simulation&&<p className="playground-notice">Program stopped. Replay shows actions before the error.</p>}

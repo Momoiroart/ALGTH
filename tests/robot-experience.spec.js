@@ -87,6 +87,6 @@ for(const [width,height] of [[390,844],[810,1080],[1440,900]]){
     const controls=[editor(page),page.getByRole('button',{name:'Run code',exact:true}),playground(page).getByRole('button',{name:'Watch run',exact:true})];
     for(const [index,control] of controls.entries()){if(width<700){await showPane(page,index===2?'Robot':'Code');await control.scrollIntoViewIfNeeded();}const rect=await control.boundingBox();expect(rect.y).toBeGreaterThanOrEqual(0);expect(rect.y+rect.height).toBeLessThanOrEqual(height);}
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-    await expect(playground(page).getByText('Sound off / tap the speaker to listen',{exact:true})).toBeVisible();
+    await expect(playground(page).getByRole('switch',{name:'Sound previews',exact:true})).toBeVisible();
   });
 }

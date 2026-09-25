@@ -5,12 +5,12 @@ import AxeBuilder from '@axe-core/playwright';
 test.setTimeout(90000);
 const editor=page=>page.getByRole('textbox',{name:'Python code editor'});
 const guide=page=>page.getByRole('region',{name:'Robot upload guide',exact:true});
-async function choose(page,name){await page.getByRole('radio',{name,exact:true}).check();}
+async function choose(page,name){if(await page.locator('.minimal-workbench').count())await openPanel(page,'Tools');await page.getByRole('radio',{name,exact:true}).check();await closePanels(page);}
 
 test('run destination preserves code and valid results; robot export and shortcut never imply upload',async({page,context})=>{
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   await page.goto('/lesson?id=hello-robot');await showCode(page);
-  await expect(page.getByRole('radio',{name:'Web simulator',exact:true})).toBeChecked();
+  await openPanel(page,'Tools');await expect(page.getByRole('radio',{name:'Web simulator',exact:true})).toBeChecked();await closePanels(page);
   const progress=await page.evaluate(()=>localStorage.getItem('momoiro.progress.v1'));
   const code='print(6 * 7)\nprint_data("Destination test")';await editor(page).fill(code);await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Run code',exact:true}).click();
