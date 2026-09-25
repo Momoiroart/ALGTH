@@ -1,7 +1,7 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import { EditorState } from '@codemirror/state';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { EditorState, EditorSelection, Transaction } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection } from '@codemirror/view';
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, undo, redo, undoDepth, redoDepth, indentMore, indentLess, insertNewlineAndIndent, isolateHistory } from '@codemirror/commands';
 import { syntaxHighlighting, HighlightStyle, bracketMatching, indentUnit } from '@codemirror/language';
 import { python } from '@codemirror/lang-python';
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
@@ -30,6 +30,7 @@ const syntax = HighlightStyle.define([
 export default forwardRef(function PythonEditor({ value, onChange, onRun }, ref) {
   const host = useRef(null);
   const editor = useRef(null);
+  const [historyAvailable, setHistoryAvailable] = useState({ undo: false, redo: false });
   const callbacks = useRef({ onChange, onRun });
   callbacks.current = { onChange, onRun };
   useImperativeHandle(ref, () => ({ focusLine(line) {
@@ -44,15 +45,49 @@ export default forwardRef(function PythonEditor({ value, onChange, onRun }, ref)
       lineNumbers(), history(), drawSelection(), highlightActiveLine(), highlightActiveLineGutter(), bracketMatching(), closeBrackets(), python(), indentUnit.of('    '),
       autocompletion({ override: [context => { const word = context.matchBefore(/[A-Za-z_]\w*/); return word && (word.from !== word.to || context.explicit) ? { from: word.from, options: completions } : null; }] }),
       syntaxHighlighting(syntax), editorTheme, EditorView.lineWrapping,
-      EditorView.contentAttributes.of({ 'aria-label': 'Python code editor', 'aria-describedby': 'studio-editor-help', spellcheck: 'false' }),
+      EditorView.contentAttributes.of({ 'aria-label': 'Python code editor', 'aria-describedby': 'studio-editor-help', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
       EditorState.transactionFilter.of(transaction => transaction.newDoc.length > 50000 ? [] : transaction),
       keymap.of([{ key: 'Mod-Enter', run: () => { callbacks.current.onRun(); return true; } }, ...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...historyKeymap]),
-      EditorView.updateListener.of(update => { if (update.docChanged) callbacks.current.onChange(update.state.doc.toString()); }),
+      EditorView.updateListener.of(update => {
+        if (update.docChanged) callbacks.current.onChange(update.state.doc.toString());
+        if (update.transactions.length) {
+          const next = { undo: undoDepth(update.state) > 0, redo: redoDepth(update.state) > 0 };
+          setHistoryAvailable(previous => previous.undo === next.undo && previous.redo === next.redo ? previous : next);
+        }
+      }),
     ] }) });
     editor.current = view;
     return () => { view.destroy(); editor.current = null; };
   }, []);
   useEffect(() => { const view = editor.current; if (view && view.state.doc.toString() !== value) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } }); }, [value]);
-  const insert = symbol => { const view = editor.current; if (view) { view.dispatch(view.state.replaceSelection(symbol)); view.focus(); } };
-  return <><div className="python-editor" ref={host} /><div className="editor-symbols" role="group" aria-label="Code helpers">{[['    ','Indent'],['()','Parentheses'],['""','Quotes'],[':','Colon'],['\n','New line']].map(([symbol, label]) => <button type="button" key={label} onClick={() => insert(symbol)}>{label}</button>)}</div></>;
+  const insert = (symbol, paired = false) => {
+    const view = editor.current;
+    if (!view) return;
+    // Keep the caret inside pairs, or wrap selected text without losing it.
+    const change = paired ? view.state.changeByRange(range => ({
+      changes: { from: range.from, to: range.to, insert: symbol[0] + view.state.sliceDoc(range.from, range.to) + symbol[1] },
+      range: EditorSelection.range(range.from + 1, range.to + 1),
+    })) : view.state.replaceSelection(symbol);
+    view.dispatch({ ...change, scrollIntoView: true, annotations: [Transaction.userEvent.of('input'), isolateHistory.of('full')] });
+    view.focus();
+  };
+  const command = (action, separateEdit = false) => {
+    const view = editor.current;
+    if (!view) return;
+    // One tap is one undo step, even when two indent actions happen quickly.
+    if (separateEdit) view.dispatch({ annotations: isolateHistory.of('before') });
+    action(view);
+    if (separateEdit) view.dispatch({ annotations: isolateHistory.of('after') });
+    view.focus();
+  };
+  return <><div className="python-editor" ref={host} /><div className="editor-symbols" role="group" aria-label="Code helpers">
+    <button type="button" onClick={() => command(undo)} disabled={!historyAvailable.undo}>Undo</button>
+    <button type="button" onClick={() => command(redo)} disabled={!historyAvailable.redo}>Redo</button>
+    <button type="button" onClick={() => command(indentMore, true)}>Indent</button>
+    <button type="button" onClick={() => command(indentLess, true)}>Outdent</button>
+    <button type="button" onClick={() => insert('()', true)}>Parentheses</button>
+    <button type="button" onClick={() => insert('""', true)}>Quotes</button>
+    <button type="button" onClick={() => insert(':')}>Colon</button>
+    <button type="button" onClick={() => command(insertNewlineAndIndent, true)}>New line</button>
+  </div></>;
 });

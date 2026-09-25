@@ -54,9 +54,10 @@ npm run preview
 ## Validation
 
 ```sh
-npx playwright install chromium
+npx playwright install chromium webkit
 npm test -- --workers=4
 npm run test:production
+npm run test:mobile
 npm run test:simulation
 npm run test:boundaries
 ```
@@ -101,3 +102,13 @@ See `docs/curriculum.md` for the progression, outcomes, teacher scaffolding, and
 - `docs/`: implementation decisions, source mapping, acceptance checklist, and audits.
 
 Deployment needs an SPA fallback to `index.html` for client routes; serve existing assets and PDFs directly. Serve `/python/` assets directly as well. Development/build automatically prepares them from the pinned npm package; they are generated and ignored by Git. No external API key is required. See `docs/ide.md` for runtime limits and deployment details, `docs/lesson-studio.md` for the embedded learning flow, and `docs/walnut-local-integration.md` for the downloaded app investigation. The vendor application and extracted binaries are excluded from Git and deployment.
+
+## Phones and iPads
+
+The learner interface supports touch navigation and an in-lesson code workspace. Below 1200px, navigation collapses into a drawer and a sticky Lesson / Code & result switch keeps both views reachable. The code editor provides touch Undo, Redo, Indent, Outdent, punctuation and an automatically indented New line. Pair helpers put the cursor inside the pair and preserve selected text. Input text remains at least 16px on touch devices.
+
+`npm run test:mobile` builds the production app and checks WebKit with iPhone/iPad profiles in portrait and landscape, plus Chromium with an Android phone profile. The 15 mobile checks pass, with 97 existing regression checks also passing; detailed rerun accounting is in the report. These are browser emulations on Windows, not certification on physical Apple/Android devices. See [mobile QA and device checklist](docs/qa-mobile.md).
+
+A child can learn and run the simulated Python robot without a PC once this app is hosted at a public HTTPS address. The current `http://127.0.0.1:5174` preview works only on the development PC. A local Wi-Fi preview would still depend on that PC staying on. Hosting has not been published, and no Git push is required to prepare a production build. The host must serve existing `/python/` files directly and fall back to `index.html` for lesson routes.
+
+Internet is needed to load the site and Python runtime; there is no guaranteed offline mode. Drafts and progress stay in the same browser on the same device, with no account sync. Physical robot control remains a separate Walnut Robotics workflow; phone/iPad lesson support does not imply USB/Bluetooth robot support.

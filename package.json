@@ -11,6 +11,7 @@
     "prepare:python": "node scripts/prepare-python.mjs",
     "predev": "npm run prepare:python",
     "prebuild": "npm run prepare:python",
+    "test:mobile": "playwright test --config playwright.mobile.config.js",
     "test:production": "playwright test --config playwright.production.config.js",
     "test:simulation": "python tests/simulator_test.py",
     "test:boundaries": "node --test tests/simulation-result.test.js"

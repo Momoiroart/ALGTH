@@ -44,7 +44,7 @@
 .lesson-inline-source p { overflow-wrap: anywhere; }
 @media (max-width: 1199px) {
   .lesson-lab-layout { display: block; }
-  .lesson-view-switch { display: flex; gap: 8px; background: var(--panel-2); border-radius: 20px; padding: 6px; margin-bottom: 20px; }
+  .lesson-view-switch { display: flex; position: sticky; top: 0; z-index: 15; gap: 8px; background: var(--panel-2); border-radius: 20px; padding: 6px; margin-bottom: 20px; }
   .lesson-view-switch button { flex: 1; border: 0; box-shadow: none; color: var(--muted); background: transparent; min-height: 48px; }
   .lesson-view-switch button[aria-pressed=true] { background: var(--surface); color: var(--wine); box-shadow: 0 2px 5px color-mix(in srgb,var(--shadow) 35%,transparent); }
   .lesson-lab-layout[data-view=lesson] > .lesson-code-workspace, .lesson-lab-layout[data-view=code] > .lesson-workspace { display: none; }
@@ -64,4 +64,8 @@
   .studio-embedded .robot-preview { margin: 0 10px 14px; padding: 14px; }
   .studio-embedded .robot-readouts { grid-template-columns: minmax(0,1fr); font-size: 12px; gap: 5px; }
   .studio-embedded .robot-readouts > div { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 5px; font-size: 12px; }
+}
+
+@media (max-width: 1199px) {
+  .lesson-lab-layout .reading-panel > h2, .lesson-code-workspace .cm-editor { scroll-margin-top: 80px; }
 }

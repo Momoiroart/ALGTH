@@ -3,7 +3,7 @@ export default defineConfig({
   testDir: './tests',
   outputDir: './test-results/development',
   testMatch: '**/*.spec.js',
-  testIgnore: '**/*.production.spec.js',
+  testIgnore: ['**/*.production.spec.js', '**/*.mobile.spec.js'],
   fullyParallel: true,
   timeout: 30000,
   use: { baseURL: 'http://127.0.0.1:4173', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
