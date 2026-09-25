@@ -12,4 +12,5 @@ import './curriculum.css';
 import './studio.css';
 import './lesson-studio.css';
 import './playground.css';
+import './split-workbench.css';
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);

@@ -1,3 +1,4 @@
+import {openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 test.setTimeout(90000);
@@ -68,7 +69,7 @@ for(const [theme,width] of [['Ocean',375],['Berry',810]]){
   test(`${theme} enlarged playground is accessible at ${width}px`,async({page})=>{
     await page.setViewportSize({width,height:900});await page.goto('/lesson?id=hello-robot');
     await page.getByRole('button',{name:'Choose your theme'}).click();await page.getByRole('dialog').getByRole('button',{name:theme,exact:true}).click();await page.keyboard.press('Escape');
-    await page.getByRole('button',{name:'Try code here',exact:true}).click();
+    await showCode(page);
     await playground(page).getByRole('button',{name:'Enlarge playground',exact:true}).click();
     const dialog=page.getByRole('dialog',{name:'Robot playground enlarged',exact:true});await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('img',{name:'Robot practice mat',exact:true})).toBeVisible();
@@ -78,20 +79,20 @@ for(const [theme,width] of [['Ocean',375],['Berry',810]]){
   });
 }
 
-test('mobile lesson pauses replay while the code workspace is hidden',async({page})=>{
+test('mobile lesson guide pauses replay without losing the workbench',async({page})=>{
   await page.setViewportSize({width:375,height:812});await page.goto('/lesson?id=hello-robot');
-  await page.getByRole('button',{name:'Try code here',exact:true}).click();
+  await showCode(page);
   await run(page,'move("forward",20)\nmove("forward",20)\nmove("forward",20)');
   await playground(page).getByLabel('Playback speed').selectOption('0.5');
   await playground(page).getByRole('button',{name:'Watch run',exact:true}).click();
   await expect.poll(async()=> (await position(page))[1]).toBeGreaterThan(0);
   await page.getByRole('button',{name:'Lesson',exact:true}).click();
-  await expect(playground(page)).not.toBeVisible();
+  await expect(page.getByRole('region',{name:'Lesson guide',exact:true})).toBeVisible();
   // Read the retained state directly while its accessible region is hidden.
   const hiddenPosition=()=>page.locator('.playground-state dt').filter({hasText:/^Position$/}).locator('xpath=following-sibling::dd[1]').innerText();
   const paused=await hiddenPosition();await page.waitForTimeout(500);
   expect(await hiddenPosition()).toBe(paused);
-  await page.getByRole('button',{name:'Code & result',exact:true}).click();
+  await closePanels(page);
   await expect(playground(page).getByRole('button',{name:'Watch run',exact:true})).toBeVisible();
   await expect(playground(page).getByRole('button',{name:'Pause replay',exact:true})).toHaveCount(0);
   await expect(value(page,'Position')).toHaveText(paused);

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import GuidedPractice from './GuidedPractice';
 import WorkedExample from './WorkedExample';
-import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, Copy, Flag, Lightbulb, LockKeyhole, NotebookPen, Sparkles, Star } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, Copy, Flag, Lightbulb, LockKeyhole, NotebookPen, Sparkles, Star, X } from 'lucide-react';
 
 const CodeStudio = lazy(() => import('./CodeStudio'));
 
@@ -44,7 +44,8 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
   const [responses, setResponses] = useState(() => preview ? {} : readResponses());
   const [saveError, setSaveError] = useState('');
   const [earlierResponses] = useState(() => preview ? {} : readResponses(LEGACY_RESPONSE_KEY));
-  const [workspaceView, setWorkspaceView] = useState('lesson');
+  const [panel, setPanel] = useState(null);
+  const workspaceView = panel === 'lesson' ? 'lesson' : 'code';
   const [focusRequest, setFocusRequest] = useState(0);
   const hasCode = lesson.steps.some(step => step.walkthrough?.language === 'python');
   const heading = useRef(null);
@@ -68,7 +69,7 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
   }, [step]);
 
   const changeStep = value => {
-    setWorkspaceView('lesson');
+    setPanel(hasCode ? 'lesson' : null);
     setStep(value); setFeedback(''); setAnswer(null);
     if (!preview) update({ step: value });
   };
@@ -87,19 +88,26 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
   const stepNavigation = <aside className="step-sidebar panel"><span className="eyebrow">Your mission steps</span><ol>
         {[...lesson.steps.map(s => s.title), 'Knowledge check'].map((title, i) => <li key={i}><button disabled={i > (progress.completedSteps || 0) && i !== step && !progress.completed && !preview} className={step === i ? 'current' : ''} aria-current={step === i ? 'step' : undefined} onClick={() => changeStep(i)}><span>{progress.completed || i < (progress.completedSteps || 0) ? <Check size={16} aria-hidden="true" /> : i + 1}</span><span className="step-label">{title}</span></button></li>)}
       </ol><div className="lesson-source"><span className="eyebrow">Where this lesson comes from</span><p>{lesson.source.document}</p><small>Pages {Array.isArray(lesson.source.pages) ? lesson.source.pages.join(', ') : lesson.source.pages}</small></div></aside>;
-  const showCode = () => { setWorkspaceView('code'); setFocusRequest(value => value + 1); requestAnimationFrame(() => { if (window.innerWidth < 1200) document.getElementById('lesson-code-workspace')?.scrollIntoView({ block: 'start' }); }); };
-  const showLesson = () => { setWorkspaceView('lesson'); requestAnimationFrame(() => heading.current?.focus()); };
+  const showCode = () => { setPanel(null); setFocusRequest(value => value + 1); requestAnimationFrame(() => { if (window.innerWidth < 1200) document.getElementById('lesson-code-workspace')?.scrollIntoView({ block: 'start' }); }); };
+  const showLesson = () => { setPanel(hasCode ? 'lesson' : null); requestAnimationFrame(() => heading.current?.focus()); };
+  const closeLesson = () => { setPanel(null); requestAnimationFrame(() => document.getElementById('lesson-panel-trigger')?.focus()); };
+  useEffect(() => {
+    if (panel !== 'lesson') return;
+    const escape = event => { if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) { event.preventDefault(); setPanel(null); requestAnimationFrame(() => document.getElementById('lesson-panel-trigger')?.focus()); } };
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [panel]);
+
 
   if (!unlocked) return <div className="empty-state panel"><LockKeyhole size={40} aria-hidden="true" /><h1>This lesson comes next.</h1><p>Complete the previous lesson to unlock it.</p><button onClick={onBack}>Back to classroom</button></div>;
 
   return <div className={hasCode ? 'lesson-lab-page' : 'lesson-reader-page'} data-workspace={workspaceView}>
     <button className="back-link" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{preview ? 'Back to teaching studio' : 'Back to classroom'}</button>
-    <div className="page-heading lesson-page-heading"><div><span className="eyebrow">Chapter {lesson.unit} / Python robotics{preview ? ' / Teacher preview' : ''}</span><h1>{lesson.title}</h1><p>{lesson.summary}</p></div>{hasCode && <button className="primary lesson-studio-link" onClick={showCode}>Try code here<ArrowRight size={17} aria-hidden="true" /></button>}</div>
+    <div className="page-heading lesson-page-heading"><div><span className="eyebrow">Chapter {lesson.unit} / Python robotics{preview ? ' / Teacher preview' : ''}</span><h1>{lesson.title}</h1><p>{lesson.summary}</p></div>{hasCode && <button className="lesson-step-trigger" onClick={showLesson}>Step {step + 1} of {lesson.steps.length + 1}<BookOpen size={17} aria-hidden="true" /></button>}</div>
     {!hasCode && lesson.steps.some(item => item.phase) && <ol className="learning-cycle" aria-label="Lesson learning cycle">{lesson.steps.map((item, index) => <li key={index} aria-current={step === index ? 'step' : undefined}><span>{index + 1}</span>{item.phase || item.title}</li>)}<li aria-current={isQuiz ? 'step' : undefined}><span>5</span>Reflect &amp; check</li></ol>}
-    {hasCode && <div className="lesson-step-strip">{stepNavigation}</div>}
-    {hasCode && <div className="lesson-view-switch" role="group" aria-label="Lesson workspace view"><button aria-pressed={workspaceView === 'lesson'} aria-controls="lesson-instructions" onClick={showLesson}>Lesson</button><button aria-pressed={workspaceView === 'code'} aria-controls="lesson-code-workspace" onClick={showCode}>Code &amp; result</button></div>}
     <div className={hasCode ? 'lesson-lab-layout' : ''} data-view={workspaceView}>
-    <div className="lesson-workspace" id="lesson-instructions">
+    <div className={`lesson-workspace${hasCode ? " lesson-instruction-drawer" : ""}`} id="lesson-instructions" hidden={hasCode && panel !== "lesson"} role={hasCode ? "region" : undefined} aria-label={hasCode ? "Lesson guide" : undefined}>
+      {hasCode && <><header className="lesson-drawer-heading"><h2>Lesson guide</h2><button aria-label="Close lesson guide" onClick={closeLesson}><X size={19} aria-hidden="true" /></button></header><div className="lesson-step-strip">{stepNavigation}</div><button className="lesson-code-return" onClick={showCode}>Try code here<ArrowRight size={16} aria-hidden="true" /></button></>}
 
       {!hasCode && stepNavigation}
       <div className="lesson-content">
@@ -134,7 +142,7 @@ export default function LessonPlayer({ lesson, progress, unlocked, preview, upda
         {hasCode && <details className="lesson-inline-source"><summary>Lesson sources</summary><p>{lesson.source.document}</p><p>Pages {Array.isArray(lesson.source.pages) ? lesson.source.pages.join(', ') : lesson.source.pages}</p></details>}
       </div>
     </div>
-    {hasCode && <section id="lesson-code-workspace" className="lesson-code-workspace" tabIndex={0} aria-label="Lesson code workspace"><Suspense fallback={<p role="status">Opening your code workspace...</p>}><CodeStudio workspaceView={workspaceView} lesson={lesson} preview={preview} embedded activity={item} onOpenFull={onOpenStudio} focusRequest={focusRequest} /></Suspense></section>}
+    {hasCode && <section id="lesson-code-workspace" className="lesson-code-workspace" tabIndex={0} aria-label="Lesson code workspace"><Suspense fallback={<p role="status">Opening your code workspace...</p>}><CodeStudio panel={panel} onPanelChange={setPanel} hasLessonPanel workspaceView={workspaceView} lesson={lesson} preview={preview} embedded activity={item} onOpenFull={onOpenStudio} focusRequest={focusRequest} /></Suspense></section>}
     </div>
   </div>;
 }

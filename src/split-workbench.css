@@ -1,0 +1,78 @@
+/* The workbench owns the page; learning support opens beside it on demand. */
+.app:has(.studio) .main-shell { margin-left:0; }
+.app:has(.studio) .sidebar { transform:translateX(-100%); visibility:hidden; width:240px; top:68px; }
+.app:has(.studio) .sidebar.mobile-open { transform:translateX(0); visibility:visible; }
+.app:has(.studio) .mobile-menu { display:inline-flex; width:44px; min-width:44px; padding:8px; }
+.app:has(.studio) .topbar { height:68px; position:relative; z-index:40; }
+.app:has(.studio) .mobile-scrim { display:block; position:fixed; inset:68px 0 0; background:#15203c88; z-index:20; width:100%; height:calc(100% - 68px); border:0; border-radius:0; }
+main:has(.studio) { padding:14px 22px; }
+.lesson-lab-layout { display:block; position:relative; }
+.lesson-lab-layout[data-view] > .lesson-code-workspace { display:block; position:static; max-height:none; overflow:visible; }
+.lesson-lab-page[data-workspace] > .lesson-page-heading { display:flex; }
+.lesson-lab-page[data-workspace] > .back-link { display:inline-flex; }
+.lesson-step-trigger { flex-shrink:0; font-size:12px; min-height:44px; padding:8px 12px; }
+.studio, .lesson-lab-page { max-width:1800px; }
+.embedded-studio-heading { position:static; display:flex; justify-content:flex-end; height:32px; margin-top:-4px; }
+.embedded-studio-heading .text-button { min-height:32px; padding:4px 8px; }
+.studio .studio-grid { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 72px; gap:14px; align-items:start; }
+.studio .studio-editor-panel { border-radius:18px; }
+.studio .studio-editor-bar { padding:8px 12px; }
+.studio .studio-destination { margin:0; padding:8px 12px; }
+.studio .studio-destination legend { font-size:12px; }
+.studio .studio-destination-options label { padding:6px 10px; min-height:44px; }
+.studio .studio-destination-options label span { display:none; }
+.studio .cm-scroller { min-height:clamp(300px,43dvh,520px); max-height:clamp(300px,43dvh,520px); }
+.studio .editor-symbols { padding:6px 8px; gap:4px; }
+.studio .editor-symbols button { padding:5px 8px; font-size:12px; }
+.studio .studio-console { padding:10px 12px; border-radius:0; border:0; border-top:1px solid var(--line); }
+.studio .console-heading { margin-bottom:6px; }
+.studio .console-heading h2 { font-size:14px; }
+.studio .studio-console pre { min-height:52px; max-height:110px; margin:0; overflow:auto; }
+.studio .studio-lab { display:block; }
+.studio .playground-scene { height:clamp(350px,49dvh,580px); }
+.studio .playground-dialog .playground-scene { height:clamp(260px,48dvh,460px); }
+.studio-side-rail { display:flex; flex-direction:column; gap:8px; position:sticky; top:12px; }
+.studio-side-rail button { flex-direction:column; min-height:56px; padding:7px 4px; border:1px solid var(--line); border-radius:16px; color:var(--wine); background:var(--surface); font-size:12px; }
+.studio-side-rail button[aria-expanded=true] { background:var(--action-bg); color:var(--action-text); border-color:var(--action-bg); }
+.studio-side-drawer, .lesson-lab-layout > .lesson-instruction-drawer { display:block; position:fixed; z-index:45; inset:82px 104px 18px auto; width:min(440px,calc(100vw - 124px)); padding:18px; overflow:auto; overscroll-behavior:contain; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:22px; box-shadow:0 12px 50px #15203c33; }
+.studio-side-drawer[hidden], .studio-drawer-content[hidden], .lesson-instruction-drawer[hidden] { display:none!important; }
+.studio-drawer-heading, .lesson-drawer-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:-18px; padding:12px 0; background:var(--surface); z-index:2; }
+.studio-drawer-heading h2, .lesson-drawer-heading h2 { font-size:22px; margin:0; }
+.studio-drawer-heading button, .lesson-drawer-heading button { min-width:44px; min-height:44px; padding:8px; }
+.studio-drawer-content { padding:12px 0; }
+.studio-drawer-content h3 { font-size:17px; margin-bottom:12px; }
+.studio-drawer-content .studio-file-actions { display:flex; flex-wrap:wrap; padding:0; }
+.studio-drawer-content .embedded-starter-actions { padding:0; margin-top:16px; }
+.studio .studio-footnote { display:none; }
+.lesson-instruction-drawer .lesson-step-strip .step-sidebar ol { display:flex; flex-direction:column; }
+.lesson-instruction-drawer .lesson-step-strip .step-sidebar li { flex:auto; }
+.lesson-instruction-drawer .lesson-step-strip .step-sidebar li button { justify-content:flex-start; min-height:44px; }
+.lesson-instruction-drawer .lesson-step-strip .step-sidebar li button .step-label { position:static; width:auto; height:auto; margin:0; overflow:visible; clip-path:none; white-space:normal; }
+.lesson-instruction-drawer .reading-panel { border:0; padding:8px 0; box-shadow:none; }
+.lesson-code-return { width:100%; min-height:44px; }
+.studio:not(.studio-embedded) > .page-heading { margin-bottom:12px; }
+.studio:not(.studio-embedded) > .page-heading h1 { font-size:28px; }
+.studio-project { padding:10px 16px; margin-bottom:12px; }
+.studio-project small { display:none; }
+@media(max-width:950px) {
+ .studio .studio-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+ .studio-side-rail { grid-column:1/-1; grid-row:1; flex-direction:row; position:sticky; top:0; z-index:16; padding:5px; background:var(--paper); border-radius:16px; }
+ .studio-side-rail button { flex:1; min-height:44px; flex-direction:row; }
+ .studio-side-drawer, .lesson-lab-layout > .lesson-instruction-drawer { right:16px; width:min(440px,calc(100vw - 32px)); top:140px; }
+ .studio .playground-controls { grid-template-columns:1fr repeat(4,40px); gap:3px; }
+ .studio .playground-controls button { padding:4px; }
+}
+@media(max-width:700px) {
+ main:has(.studio) { padding:12px; }
+ .lesson-lab-page .lesson-page-heading h1 { font-size:21px; }
+ .lesson-lab-page .lesson-page-heading p { display:none; }
+ .studio .studio-grid { grid-template-columns:minmax(0,1fr); }
+ .studio-side-rail { gap:4px; }
+ .studio-side-rail button { font-size:12px; }
+ .studio-side-rail button svg { display:none; }
+ .studio .cm-scroller { min-height:300px; max-height:360px; }
+ .studio .playground-scene { height:330px; }
+ .studio .studio-project { flex-direction:column; align-items:stretch; gap:8px; }
+ .studio .studio-project > div { flex:auto; }
+ .studio-side-drawer, .lesson-lab-layout > .lesson-instruction-drawer { inset:132px 10px 10px; width:auto; }
+}

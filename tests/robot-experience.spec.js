@@ -1,3 +1,4 @@
+import {openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
 import {test,expect} from '@playwright/test';
 
 test.setTimeout(90000);
@@ -79,12 +80,12 @@ test('editing cancels a pending preview or remains usable without audio support'
 });
 
 for(const [width,height] of [[390,844],[810,1080],[1440,900]]){
-  test(`code, robot and playback stay in view at ${width} by ${height}`,async({page})=>{
+  test(`code, robot and playback remain reachable at ${width} by ${height}`,async({page})=>{
     await page.setViewportSize({width,height});await page.goto('/lesson?id=hello-robot');
-    await page.getByRole('button',{name:'Try code here',exact:true}).click();
+    await showCode(page);
     await expect(editor(page)).toBeVisible({timeout:30000});
     const controls=[editor(page),page.getByRole('button',{name:'Run code',exact:true}),playground(page).getByRole('button',{name:'Watch run',exact:true})];
-    for(const control of controls){const rect=await control.boundingBox();expect(rect.y).toBeGreaterThanOrEqual(0);expect(rect.y+rect.height).toBeLessThanOrEqual(height);}
+    for(const control of controls){if(width<700)await control.scrollIntoViewIfNeeded();const rect=await control.boundingBox();expect(rect.y).toBeGreaterThanOrEqual(0);expect(rect.y+rect.height).toBeLessThanOrEqual(height);}
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
     await expect(playground(page).getByText('Synthesized sound previews',{exact:true})).toBeVisible();
   });

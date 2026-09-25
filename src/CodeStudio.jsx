@@ -25,12 +25,38 @@ function RobotPreview({ simulation }) {
   </section>;
 }
 
-export default function CodeStudio({ lesson, lessons = [], preview, onSelect, onBack, embedded = false, activity, onOpenFull, focusRequest = 0, workspaceView = 'code' }) {
+export default function CodeStudio({ lesson, lessons = [], preview, onSelect, onBack, embedded = false, activity, onOpenFull, focusRequest = 0, workspaceView = 'code', panel, onPanelChange, hasLessonPanel = false }) {
   const draftId = lesson?.id || 'free-code';
   const destinationId = useId();
   const [destination, setDestination] = useState('web');
   const isWeb = destination === 'web';
   const uploadGuide = useRef(null);
+  const drawerId = useId();
+  const [localPanel, setLocalPanel] = useState(null);
+  const sidePanel = panel === undefined ? localPanel : panel;
+  const setSidePanel = onPanelChange || setLocalPanel;
+  const panelOpener = useRef(null);
+  const closePanel = () => { setSidePanel(null); requestAnimationFrame(() => panelOpener.current?.focus()); };
+  const togglePanel = (name, opener) => {
+    panelOpener.current = opener;
+    const opening = sidePanel !== name;
+    setSidePanel(opening ? name : null);
+    if (opening) requestAnimationFrame(() => {
+      const target = document.getElementById(name === 'lesson' ? 'lesson-instructions' : drawerId);
+      target?.querySelector('header button, .studio-drawer-heading button')?.focus();
+    });
+  };
+  useEffect(() => {
+    if (!sidePanel || sidePanel === 'lesson') return;
+    const escape = event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      setSidePanel(null);
+      requestAnimationFrame(() => panelOpener.current?.focus());
+    };
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [sidePanel, setSidePanel]);
   const starter = chooseStarter(lesson);
   const challengeStarter = activity?.language === 'python' ? activity.challenge?.starter : null;
   const [code, setCode] = useState(() => { const saved = preview ? null : readDrafts()[draftId]?.code; return typeof saved === 'string' && saved.length <= 50000 ? saved : starter; });
@@ -95,15 +121,13 @@ export default function CodeStudio({ lesson, lessons = [], preview, onSelect, on
     catch { setFileError('That file could not be read. Try another Python file.'); }
   };
   const statusText = { idle: 'Ready when you are', loading: 'Starting Python...', running: 'Running your simulation...', success: 'Run finished', error: 'Something to fix', timeout: 'Run timed out', stopped: 'Run stopped' }[phase];
-  const draftTools = <><details className="studio-tools"><summary>Code tools</summary><div className="studio-file-actions"><button onClick={() => replace(starter, 'Restore the lesson example?')}><RotateCcw size={16} aria-hidden="true" />Reset draft</button><button onClick={() => fileInput.current?.click()}><Upload size={16} aria-hidden="true" />Import Python</button><button onClick={() => copyPython()}><Copy size={16} aria-hidden="true" />Copy Python</button><button onClick={() => download()}><Download size={16} aria-hidden="true" />Download Python</button><input ref={fileInput} type="file" accept=".py,text/x-python" hidden aria-label="Import Python file" onChange={importFile} /></div></details>
-      <details className="studio-editing-help"><summary>Editing help</summary><p id="studio-editor-help">{isWeb ? 'Tap Run code to try your program in the web simulator. Ctrl / Cmd + Enter also runs it.' : 'Edit the same draft here, then use the guide below to take it to Walnut. Ctrl / Cmd + Enter opens the guide.'} The helper buttons add symbols, undo edits, or change indentation. Tab moves to the next control; Escape closes suggestions. Up to 50,000 characters.</p></details></>;
+  const draftTools = <section className="studio-tools"><h3>Code tools</h3><div className="studio-file-actions"><button onClick={() => replace(starter, 'Restore the lesson example?')}><RotateCcw size={16} aria-hidden="true" />Reset draft</button><button onClick={() => fileInput.current?.click()}><Upload size={16} aria-hidden="true" />Import Python</button><button onClick={() => copyPython()}><Copy size={16} aria-hidden="true" />Copy Python</button><button onClick={() => download()}><Download size={16} aria-hidden="true" />Download Python</button><input ref={fileInput} type="file" accept=".py,text/x-python" hidden aria-label="Import Python file" onChange={importFile} /></div></section>;
   return <div className={`studio${embedded ? ' studio-embedded' : ''}`}>
     {embedded ? <header className="embedded-studio-heading"><div><h2>Try your code</h2></div><button className="text-button" onClick={onOpenFull}>Open full studio<Code2 size={16} aria-hidden="true" /></button></header> : <>
     <button className="back-link" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{lesson ? 'Back to learning' : preview ? 'Back to teaching studio' : 'Back to classroom'}</button>
     <div className="page-heading"><div><span className="eyebrow">Make. Run. Discover.{preview ? ' / Teacher preview' : ''}</span><h1>Code studio</h1><p>A place to try your ideas and see what changes.</p></div><span className="studio-mode"><Code2 size={18} aria-hidden="true" />{isWeb ? 'Python + Ultra practice' : 'Python + Walnut handoff'}</span></div>
     <div className="studio-project"><div><label htmlFor="studio-lesson">Your coding project</label><select id="studio-lesson" value={draftId} onChange={e => onSelect(e.target.value)}><option value="free-code">My own experiment</option>{lessons.filter(item => item.steps.some(step => step.walkthrough?.language === 'python')).map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></div><p>{lesson?.mission?.goal || 'Write a small program. Predict what it will do, then run it.'}<small>{preview ? 'Preview drafts stay in this visit only.' : 'Each project keeps its own draft on this device.'}</small></p></div>
     </>}
-    {embedded && <div className="embedded-starter-actions"><button onClick={() => replace(starter, 'Use the worked example?')}>Use worked example</button>{challengeStarter && <button onClick={() => replace(challengeStarter, 'Use the challenge starter?')}>Use challenge starter</button>}<small>{preview ? 'Teacher preview: your experiments stay in this visit.' : 'Your lesson draft saves here and in Code studio.'}</small></div>}
     {storageError && <p className="notice" role="alert">{storageError}</p>}
     {fileNotice && <p className="studio-file-notice" role="status">{fileNotice}</p>}
     {fileError && <p className="notice" role="alert">{fileError}</p>}
@@ -116,18 +140,35 @@ export default function CodeStudio({ lesson, lessons = [], preview, onSelect, on
       </div></fieldset>
       <div className="studio-editor-bar"><span><Code2 size={18} aria-hidden="true" />{draftId}.py</span><div>{!isWeb ? <button className="studio-prepare" onClick={focusUploadGuide}><Upload size={17} aria-hidden="true" />Prepare for robot</button> : busy ? <button className="studio-stop" onClick={stop}><Square size={16} aria-hidden="true" />Stop</button> : <button className="studio-run" disabled={!code.trim()} onClick={run}><Play size={17} aria-hidden="true" />Run code</button>}</div></div>
       <PythonEditor ref={editor} value={code} onChange={edit} onRun={run} />
-      {!isWeb && <RobotUploadGuide ref={uploadGuide} hasCode={!!code.trim()} onCopy={() => copyPython(true)} onDownload={() => download(true)} />}
-    </section>{isWeb && <aside className="studio-lab" aria-label="Practice robot and inputs"><RobotPlayground resetKey={code} workspaceVisible={!embedded || workspaceView === 'code'} simulation={result?.simulation} inputs={inputs} busy={busy} runStatus={result?.status} onLoadDemo={() => replace(PLAYGROUND_DEMO, 'Load a moving demo?')} />      <section className="studio-console" aria-label="Run output"><div className="console-heading"><h2><Terminal size={18} aria-hidden="true" />Output</h2><span role="status">{statusText}</span></div>
+      <section className="studio-console" aria-label="Run output"><div className="console-heading"><h2><Terminal size={18} aria-hidden="true" />Output</h2><span role="status">{statusText}</span></div>
         {result?.error && <div className="studio-error" role="alert"><p>{result.error}</p>{result.line && <button onClick={() => editor.current?.focusLine(result.line)}>Go to line {result.line}</button>}</div>}
         <pre tabIndex={0} role="region" aria-label="Python output">{result?.output?.length ? result.output.join('\n') : busy ? 'Your output will appear here when this run finishes.' : result?.status === 'success' ? 'No console text. Use print(...) to write here; print_data(...) writes on the practice robot screen.' : 'Run your code to see print output here.'}</pre>
         {result?.outputTruncated && <p className="output-note">Output shortened after 100 lines or 16,000 characters.</p>}
-        <details className="studio-events"><summary>Robot action log{result?.simulation ? ` (${result.simulation.events.length})` : ''}</summary>{result?.simulation?.events.length ? <ol>{result.simulation.events.map((event, index) => <li key={index}><b>{event.type}</b> {event.message}</li>)}</ol> : <p>Simulated robot actions appear here after a run.</p>}{!!result?.simulation?.eventsDropped && <p>{result.simulation.eventsDropped} additional events were omitted.</p>}</details>
-      </section>      {draftTools}
-<details className="studio-final-result"><summary>Final result</summary><RobotPreview simulation={result?.simulation} /></details><details className="studio-inputs"><summary>Change the practice world</summary><p>These are pretend sensor readings. Change them, then run again.</p><label htmlFor="sim-distance">Obstacle distance (mm)</label><select id="sim-distance" value={inputs.distanceMm} onChange={e => changeInput({ distanceMm: Number(e.target.value) })}>{[50,100,150,199,200,250,300,500,1000,3000].map(value => <option key={value} value={value}>{value} mm</option>)}<option value={3001}>Out of range (3001)</option></select><fieldset><legend>Buttons held down</legend>{['A','B'].map(key => <label key={key}><input type="checkbox" checked={inputs[`button${key}`]} onChange={e => changeInput({ [`button${key}`]: e.target.checked })} />Button {key}</label>)}</fieldset><label htmlFor="sim-camera">Camera color</label><select id="sim-camera" value={inputs.cameraColor || 'none'} onChange={e => changeInput({ cameraColor: e.target.value === 'none' ? null : e.target.value })}><option value="none">No color (None)</option>{['red','green','blue','yellow','black','white'].map(color => <option key={color}>{color}</option>)}</select><fieldset className="sim-line-sensors"><legend>Black line under each sensor</legend>{inputs.lineSensors.map((value, index) => <label key={index}><input type="checkbox" checked={!!value} onChange={e => changeInput({ lineSensors: inputs.lineSensors.map((previous, i) => i === index ? Number(e.target.checked) : previous) })} />{index}</label>)}</fieldset><small>Sensor numbering starts at 0. Readings stay the same during a run.</small></details>
-      <details className="studio-reference"><summary><Lightbulb size={18} aria-hidden="true" />A few commands to try</summary><dl><dt>print("Hello")</dt><dd>Write to the output console.</dd><dt>print_data("Hello")</dt><dd>Write on the practice robot screen.</dd><dt>display("heart")</dt><dd>Choose a screen picture.</dd><dt>get_US_distance()</dt><dd>Read the selected obstacle distance.</dd><dt>is_pressed("A")</dt><dd>Read the selected Button A state.</dd></dl><p>Lesson examples use supported simulated commands. External hardware modules and package installation are not provided.</p></details>
-      <details className="studio-connection"><summary><Cable size={18} aria-hidden="true" />Use a real robot</summary><p>Choose Real robot to prepare this draft for Walnut Robotics. Connecting and uploading happens in Walnut on a PC or Mac; this website cannot upload directly yet.</p><button onClick={prepareForRobot}>Prepare for robot</button></details>
-    </aside>}{!isWeb && <aside className="studio-lab" aria-label="Draft tools">      {draftTools}
-</aside>}</div>
+      </section>
+    </section>
+    <aside className="studio-lab" aria-label={isWeb ? 'Practice robot' : 'Robot upload guide'}>
+      {isWeb ? <RobotPlayground resetKey={code} workspaceVisible={!embedded || workspaceView === 'code'} simulation={result?.simulation} inputs={inputs} busy={busy} runStatus={result?.status} onLoadDemo={() => replace(PLAYGROUND_DEMO, 'Load a moving demo?')} /> : <RobotUploadGuide ref={uploadGuide} hasCode={!!code.trim()} onCopy={() => copyPython(true)} onDownload={() => download(true)} />}
+    </aside>
+    <nav className="studio-side-rail" aria-label="Studio panels">
+      {hasLessonPanel && <button id="lesson-panel-trigger" aria-expanded={sidePanel === 'lesson'} aria-controls="lesson-instructions" onClick={event => togglePanel('lesson', event.currentTarget)}>Lesson</button>}
+      {['Hints', 'Tools', 'Inputs', 'Results'].map(name => <button key={name} aria-expanded={sidePanel === name.toLowerCase()} aria-controls={drawerId} onClick={event => togglePanel(name.toLowerCase(), event.currentTarget)}>{name === 'Hints' && <Lightbulb size={18} aria-hidden="true" />}<span>{name}</span></button>)}
+    </nav>
+    <aside id={drawerId} className="studio-side-drawer" hidden={!sidePanel || sidePanel === 'lesson'} role="region" aria-labelledby={`${drawerId}-title`} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closePanel(); } }}>
+      <div className="studio-drawer-heading"><h2 id={`${drawerId}-title`}>{sidePanel ? sidePanel[0].toUpperCase() + sidePanel.slice(1) : 'Studio panel'}</h2><button onClick={closePanel} aria-label="Close studio panel"><X size={18} aria-hidden="true" /></button></div>
+      <div className="studio-drawer-content" hidden={sidePanel !== 'hints'}>
+      <section className="studio-reference"><h3><Lightbulb size={18} aria-hidden="true" />A few commands to try</h3><dl><dt>print("Hello")</dt><dd>Write to the output console.</dd><dt>print_data("Hello")</dt><dd>Write on the practice robot screen.</dd><dt>display("heart")</dt><dd>Choose a screen picture.</dd><dt>get_US_distance()</dt><dd>Read the selected obstacle distance.</dd><dt>is_pressed("A")</dt><dd>Read the selected Button A state.</dd></dl><p>Lesson examples use supported simulated commands. External hardware modules and package installation are not provided.</p></section>
+        <section className="studio-editing-help"><h3>Editing help</h3><p id="studio-editor-help">{isWeb ? 'Tap Run code to try your program in the web simulator. Ctrl / Cmd + Enter also runs it.' : 'Edit the same draft here, then use the robot guide to take it to Walnut. Ctrl / Cmd + Enter opens the guide.'} The helper buttons add symbols, undo edits, or change indentation. Tab moves to the next control; Escape closes suggestions. Up to 50,000 characters.</p></section>
+        <section className="studio-model-notes"><h3>About the practice model</h3><p>Python runs locally in a separate browser worker. Movement and wheel rotation are illustrations, not measured hardware behavior. Sensor readings stay fixed during each run. Running code does not award lesson stars.</p></section>
+        <section className="studio-connection"><h3><Cable size={18} aria-hidden="true" />Use a real robot</h3><p>Choose Real robot to prepare this draft for Walnut Robotics. Connecting and uploading happens in Walnut on a PC or Mac; this website cannot upload directly yet.</p><button onClick={() => { closePanel(); prepareForRobot(); }}>Prepare for robot</button></section>
+      </div>
+      <div className="studio-drawer-content" hidden={sidePanel !== 'tools'}>{draftTools}
+        {embedded && <div className="embedded-starter-actions"><button onClick={() => replace(starter, 'Use the worked example?')}>Use worked example</button>{challengeStarter && <button onClick={() => replace(challengeStarter, 'Use the challenge starter?')}>Use challenge starter</button>}<small>{preview ? 'Teacher preview: your experiments stay in this visit.' : 'Your lesson draft saves here and in Code studio.'}</small></div>}
+      </div>
+      <div className="studio-drawer-content" hidden={sidePanel !== 'inputs'}><section className="studio-inputs"><h3>Change the practice world</h3><p>These are pretend sensor readings. Change them, then run again.</p><label htmlFor="sim-distance">Obstacle distance (mm)</label><select id="sim-distance" value={inputs.distanceMm} onChange={e => changeInput({ distanceMm: Number(e.target.value) })}>{[50,100,150,199,200,250,300,500,1000,3000].map(value => <option key={value} value={value}>{value} mm</option>)}<option value={3001}>Out of range (3001)</option></select><fieldset><legend>Buttons held down</legend>{['A','B'].map(key => <label key={key}><input type="checkbox" checked={inputs[`button${key}`]} onChange={e => changeInput({ [`button${key}`]: e.target.checked })} />Button {key}</label>)}</fieldset><label htmlFor="sim-camera">Camera color</label><select id="sim-camera" value={inputs.cameraColor || 'none'} onChange={e => changeInput({ cameraColor: e.target.value === 'none' ? null : e.target.value })}><option value="none">No color (None)</option>{['red','green','blue','yellow','black','white'].map(color => <option key={color}>{color}</option>)}</select><fieldset className="sim-line-sensors"><legend>Black line under each sensor</legend>{inputs.lineSensors.map((value, index) => <label key={index}><input type="checkbox" checked={!!value} onChange={e => changeInput({ lineSensors: inputs.lineSensors.map((previous, i) => i === index ? Number(e.target.checked) : previous) })} />{index}</label>)}</fieldset><small>Sensor numbering starts at 0. Readings stay the same during a run.</small></section></div>
+      <div className="studio-drawer-content" hidden={sidePanel !== 'results'}><section className="studio-final-result"><h3>Final result</h3><RobotPreview simulation={result?.simulation} /></section>
+        <section className="studio-events"><h3>Robot action log{result?.simulation ? ` (${result.simulation.events.length})` : ''}</h3>{result?.simulation?.events.length ? <ol>{result.simulation.events.map((event, index) => <li key={index}><b>{event.type}</b> {event.message}</li>)}</ol> : <p>Simulated robot actions appear here after a run.</p>}{!!result?.simulation?.eventsDropped && <p>{result.simulation.eventsDropped} additional events were omitted.</p>}</section>
+      </div>
+    </aside></div>
     <p className="studio-footnote">{isWeb ? 'Python runs locally in a separate browser worker. The practice robot is a teaching model; it does not validate real hardware behavior.' : 'This website is not connected to Walnut or your robot. A simulation result cannot confirm how your real robot will behave.'} Running code or preparing a robot upload does not award lesson stars.</p>
     <dialog ref={dialog} className="help-dialog" aria-labelledby="replace-code-title" onCancel={() => setReplacement(null)} onClose={() => setReplacement(null)}><h2 id="replace-code-title">{replacement?.title}</h2><p>This replaces the current editor text. Download your draft first if you want to keep a separate copy.</p><div className="dialog-actions"><button onClick={() => setReplacement(null)}>Keep my draft</button><button className="primary" onClick={() => { edit(replacement.value); setReplacement(null); }}>Replace draft</button></div></dialog>
   </div>;

@@ -1,10 +1,11 @@
+import {openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 const lessons = JSON.parse(readFileSync(new URL('../src/data/lessons.json', import.meta.url), 'utf8').replace(/^\uFEFF/, ''));
 const storage = page => page.evaluate(() => JSON.parse(localStorage.getItem('momoiro.practice.v1') || '{}'));
 async function openPractice(page, lesson, preview = false) {
-  await page.goto(`/lesson?id=${lesson.id}${preview ? '&preview=1' : ''}`);
+  await page.goto(`/lesson?id=${lesson.id}${preview ? '&preview=1' : ''}`);await openLesson(page);
   if (preview) await page.locator('.step-sidebar button').nth(2).click();
   else { await page.getByRole('button', { name: 'Got it. Next step' }).click(); await page.getByRole('button', { name: 'Got it. Next step' }).click(); }
   return page.getByRole('region', { name: 'Guided practice', exact: true });
@@ -65,7 +66,7 @@ test('practice keeps attempts and help through reload and reset; edits invalidat
   await region.getByRole('button', { name: 'Check my reasoning' }).click();
   await expect(region).toContainText('Matched with the worked solution');
   saved = (await storage(page))[lesson.id]['2'];
-  await page.reload();
+  await page.reload();await openLesson(page);
   expect((await storage(page))[lesson.id]['2']).toEqual(saved);
   await expect(region).toContainText('Matched with the worked solution');
   await region.getByRole('button', { name: 'Start over' }).click();
@@ -89,8 +90,8 @@ test('preview practice is isolated from saved learner work and malformed block I
     state[id]['2'].selected = ['missing-id', null, state[id]['2'].selected[0]];
     state[id]['2'].checked = true; state[id]['2'].definitionKey = 'stale';
     localStorage.setItem('momoiro.practice.v1', JSON.stringify(state));
-  }, lesson.id);
-  await page.goto(`/lesson?id=${lesson.id}`);
+  }, lesson.id);await openLesson(page);
+  await page.goto(`/lesson?id=${lesson.id}`);await openLesson(page);
   const program = page.getByRole('region', { name: 'Guided practice' }).locator('ol li');
   await expect(program).toHaveCount(1);
   expect((await storage(page))[lesson.id]['2'].checked).toBe(false);
@@ -118,7 +119,7 @@ for (const name of ['Space','Ocean','Sunshine','Berry']) {
 }
 
 test('worked example explains each line and practice can be reordered with keyboard controls', async ({ page }) => {
-  await page.goto(`/lesson?id=${lessons[0].id}&preview=1`);
+  await page.goto(`/lesson?id=${lessons[0].id}&preview=1`);await openLesson(page);
   await page.locator('.step-sidebar button').nth(1).click();
   const worked = page.getByRole('region', { name: 'Worked example', exact:true });
   await expect(worked.getByRole('button', { name:'Previous line',exact:true })).toBeDisabled();
@@ -141,11 +142,11 @@ test('same-lesson SPA history mode switch does not copy preview work into learne
   let region = await openPractice(page, lesson);
   await addBlocks(region, [lesson.steps[2].practice.solution[0]]);
   const before = await storage(page);
-  await page.evaluate(id => { history.pushState({}, '', `/lesson?id=${id}&preview=1`); dispatchEvent(new PopStateEvent('popstate')); }, lesson.id);
+  await page.evaluate(id => { history.pushState({}, '', `/lesson?id=${id}&preview=1`); dispatchEvent(new PopStateEvent('popstate')); }, lesson.id);await openLesson(page);
   region = page.getByRole('region', { name:'Guided practice',exact:true });
   await page.locator('.step-sidebar button').nth(2).click();
   await region.getByRole('button', { name:'Show worked solution',exact:true }).click();
-  await page.evaluate(id => { history.pushState({}, '', `/lesson?id=${id}`); dispatchEvent(new PopStateEvent('popstate')); }, lesson.id);
+  await page.evaluate(id => { history.pushState({}, '', `/lesson?id=${id}`); dispatchEvent(new PopStateEvent('popstate')); }, lesson.id);await openLesson(page);
   await expect(region.locator('ol li')).toHaveCount(1);
   expect(await storage(page)).toEqual(before);
 });
@@ -154,14 +155,14 @@ test('legacy responses stay archived while revised activities save separately', 
   const legacy = { 'hello-robot': { 0:'My original response to the old prompt' } };
   await page.goto('/courses');
   await page.evaluate(value => localStorage.setItem('momoiro.responses.v1', JSON.stringify(value)), legacy);
-  await page.goto('/lesson?id=hello-robot');
+  await page.goto('/lesson?id=hello-robot');await openLesson(page);
   await expect(page.locator('#activity-response')).toHaveValue('');
   await page.getByText('Earlier saved response', {exact:true}).click();
   await expect(page.getByText(legacy['hello-robot'][0], {exact:true})).toBeVisible();
   await page.locator('#activity-response').fill('My reasoning about the revised mission');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('momoiro.responses.v1')))).toEqual(legacy);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('momoiro.responses.v2'))['hello-robot']['0'])).toBe('My reasoning about the revised mission');
-  await page.goto('/lesson?id=hello-robot&preview=1');
+  await page.goto('/lesson?id=hello-robot&preview=1');await openLesson(page);
   await expect(page.getByText('Earlier saved response', {exact:true})).toHaveCount(0);
   await expect(page.locator('#activity-response')).toHaveValue('');
   await page.locator('#activity-response').fill('Preview only');

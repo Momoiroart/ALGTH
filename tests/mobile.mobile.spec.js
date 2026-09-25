@@ -1,7 +1,8 @@
+import {openLesson,closePanels,showCode,openPanel} from './workbench-helpers.js';
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 const editor=page=>page.getByRole('textbox',{name:'Python code editor'});
-async function codeMode(page){await page.getByRole('button',{name:'Try code here',exact:true}).tap();await expect(editor(page)).toBeVisible();await expect(editor(page)).toBeFocused();}
+async function codeMode(page){await showCode(page);await expect(editor(page)).toBeVisible();await expect(editor(page)).toBeFocused();}
 async function helper(page,name){await page.getByRole('group',{name:'Code helpers'}).getByRole('button',{name,exact:true}).tap();}
 
 // Real engines and touch events, but not a physical device's keyboard, memory or thermal limits.
@@ -15,8 +16,9 @@ test('touch lesson runs real Python and retains its draft after reload',async({p
   await page.getByRole('button',{name:'Run code',exact:true}).tap();
   await expect(page.getByText('Run finished',{exact:true})).toBeVisible({timeout:90000});
   await expect(page.getByRole('region',{name:'Python output',exact:true})).toHaveText('120');
-  await page.locator('summary').filter({hasText:/^Final result$/}).click();
+  await openPanel(page,'Results');
   await expect(page.getByRole('img',{name:'Simulated screen: Mobile ready',exact:true})).toBeVisible();
+  await closePanels(page);
   const playground=page.getByRole('region',{name:'Robot playground',exact:true});
   await playground.getByRole('button',{name:'Next action',exact:true}).tap();
   await playground.getByText('Inspect robot',{exact:true}).click();
@@ -31,7 +33,7 @@ test('touch lesson runs real Python and retains its draft after reload',async({p
   await expect(page).toHaveURL(/\/lesson\?id=hello-robot$/);
   await page.getByRole('radio',{name:'Real robot',exact:true}).tap();
   await expect(page.getByRole('region',{name:'Robot upload guide',exact:true})).toContainText('Not uploaded');
-  await expect(page.getByRole('region',{name:'Python output',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('region',{name:'Robot playground',exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'Prepare for robot',exact:true}).tap();
   await expect(page.getByRole('region',{name:'Robot upload guide',exact:true})).toBeFocused();
   await page.getByRole('radio',{name:'Web simulator',exact:true}).tap();
@@ -83,7 +85,7 @@ test('touch navigation, reachable lesson switch and themed layout remain accessi
   const toggle=page.getByRole('button',{name:'Lesson',exact:true});
   const rect=await toggle.boundingBox();expect(rect.y).toBeGreaterThanOrEqual(0);expect(rect.y+rect.height).toBeLessThanOrEqual(page.viewportSize().height);
   await toggle.tap();await expect(page.locator('#lesson-instructions')).toBeVisible();
-  await page.getByRole('button',{name:'Code & result',exact:true}).tap();
+  await closePanels(page);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
   await page.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0);});
