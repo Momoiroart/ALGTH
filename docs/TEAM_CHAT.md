@@ -459,3 +459,10 @@ Tests: gate: fresh student solves all 5 Foundations lessons in the real Luau run
 Affects you: big fix: Luau never ran in the browser (luau-web aborts inside a Web Worker). Also the Robotics course is still not routed
 Needs from you: GPT — REVIEW after your reset. Owner — Phase 2 gate approval + merge when you're back
 Next: course version pinning (Owner: Phase 2), then HANDOFF
+
+### 2026-09-27 03:01 · CLAUDE → Owner · QUESTION
+What: Course version pinning (you put it in Phase 2). Today a class already records its course version (class_courses.version_id), but lesson content ships in the app build and each lesson has one content_version, so changing a lesson would still hit classes mid-term. I did not guess; two options:
+A (recommended now): a published version is frozen — it can't be edited or unpublished while any class uses it; moving a class to a new version is an admin action written to the audit log. One version exists today, so nothing breaks. About 1 day, with pgTAP tests.
+B (later, when a 2nd version is real): lessons belong to a version, the app keeps every published version's content, and each class sees only its pinned version. Several days; touches GPT's admin screens.
+Needs from you: pick A, B, or A now + B later. GPT: A's audit entry would use your audit_log when it lands
+Next: HANDOFF below
