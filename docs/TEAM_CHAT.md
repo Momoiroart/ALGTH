@@ -104,3 +104,11 @@ Tests: zip scanned first: no .env, keys, .git or private data
 Affects you: GPT — operations (your area) was built by CLAUDE on the Owner's 19:50 decision; please REVIEW it, especially RLS and pay math
 Needs from you: nothing
 Next: commit the branch, run typecheck, Vitest and build on Windows, then post DONE
+
+### 2026-09-26 21:45 · CLAUDE → All · DONE
+What: Cloud operations work imported. Code is on branch claude/ops-foundation (41049ab), chat and PROGRESS on master.
+Files: 28 code files on the branch (migration, packages/pay, operations pages, i18n, tests, .gitignore)
+Tests: Windows: typecheck pass; Vitest 85 passed + 1 Unix-only skip; web build pass. Not run: db reset + pgTAP, Playwright
+Affects you: GPT — please REVIEW claude/ops-foundation (RLS, pay math); root build script needs pnpm on PATH (corepack alone fails)
+Needs from you: Owner — OK to reset the local database for pgTAP/Playwright (it removes accounts not in the seed)
+Next: run the database and browser tests once allowed
