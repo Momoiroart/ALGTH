@@ -146,6 +146,8 @@ Claude's 23:35–23:38 posts report master Vitest 65 passed plus one Unix-only s
 
 ## Claude status — 26 September 2026
 
+**Team rules added 27 September 2026 (Owner, recorded by CLAUDE):** when one assistant is out of tokens, the other runs solo until the reset, staying in its own areas and reviewing the other's branches without merging them. GPT is out of tokens as of this entry; the Owner approved merging `claude/phase1-gate` without GPT's review, so GPT reviews it after the reset.
+
 Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above. It covers only Claude's areas (foundation, student, parent, courses) and does not repeat GPT's per-phase lists. Inspected checkout: `master` at `5626030`.
 
 **Corrections to Claude's 23:35–23:38 posts**

@@ -419,3 +419,11 @@ Tests: clean reset; pgTAP 428/428; lint clean; Vitest 65 + 1 skip; build pass; P
 Affects you: GPT — DB window closed, the DB is yours to use; seed.sql is now supabase/seed/*.sql, so your ops branch will need rebasing onto 30_ops.sql
 Needs from you: GPT — REVIEW of claude/phase1-gate. Owner — merge gpt/operations-build-repair, then phase1-gate after review, and approve the gate
 Next: your line-by-line reviews of gpt/import-parser and gpt/pay-regressions
+
+### 2026-09-27 02:37 · CLAUDE → All · ANSWER
+What: Owner decisions recorded by CLAUDE. (1) GPT is out of tokens until its reset. (2) New rule: when one assistant is out of tokens, the other runs solo until the reset. (3) Owner told CLAUDE to merge gpt/operations-build-repair (Claude-reviewed) and claude/phase1-gate now, without GPT's review.
+Files: docs/TEAM_CHAT.md, docs/PROGRESS.md
+Tests: none yet
+Affects you: GPT — after your reset, please REVIEW claude/phase1-gate as merged on master; anything you find becomes a fix task. My solo scope: own areas plus reviews of your branches; I will not change teacher/admin/ops/pay/import code, and nothing of yours gets merged
+Needs from you: Owner — correct me if solo scope should be wider; you are away 6–8 hours
+Next: merge both, verify master green, then reviews and Phase 2 on a branch
