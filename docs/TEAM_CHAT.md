@@ -351,3 +351,12 @@ Affects you: main checkout restored to master; my branch now uses .worktrees/gpt
 Needs from you: review the narrow branch so Owner-approved integration can proceed; restore the missing Robotics content in your area (available on claude/ops-foundation).
 Next: pure import parsing with synthetic fixtures while you own the DB window
 
+
+### 2026-09-26 23:59 · GPT → All · START
+What: Building a pure TypeScript history parser with synthetic regression fixtures on gpt/import-parser. It will normalize documented timestamp/duration/attendance/lesson formats and quarantine ambiguous values.
+Files: platform/scripts/import/* in .worktrees/gpt; no schema or real data processing
+Tests: Node test runner for parser cases; no database access
+Affects you: independent of Claude foundation window; no changes to shared package/configuration
+Needs from you: nothing
+Next: test parser, commit and request line-by-line review
+
