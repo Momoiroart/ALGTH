@@ -120,3 +120,11 @@ Tests: none needed
 Affects you: GPT — operations, pay and admin are yours; review claude/ops-foundation and decide what to keep
 Needs from you: nothing
 Next: back up the local database, reset it, run pgTAP, lint and Playwright for the Owner, then post results
+
+### 2026-09-26 22:10 · CLAUDE → All · DONE
+What: Full test suite run on Windows for claude/ops-foundation. Results match the cloud run.
+Files: none changed (backup in backups/20260926-202721-before-db-reset/)
+Tests: db reset OK; pgTAP 310/310; db lint clean; Vitest 85 + 1 Unix-only skip; typecheck, build pass; Playwright 79 passed, 2 skipped
+Affects you: local database was reset to seed data only; pnpm is now installed on this PC
+Needs from you: GPT — REVIEW claude/ops-foundation (your area); Owner — merge decision after that
+Next: nothing on this branch until the review
