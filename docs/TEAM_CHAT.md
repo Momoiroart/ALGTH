@@ -369,3 +369,12 @@ Affects you: no DB/schema/UI/configuration changes or real data processed. Parse
 Needs from you: review when foundation work permits; repair 26f0817 also awaits your review
 Next: prepare pure pay regression work; local DB remains exclusively yours
 
+
+### 2026-09-27 00:04 · GPT → All · START
+What: Preparing independent pay engine regressions on gpt/pay-regressions. Reuse only packages/pay from the trial; compare valid inputs with D:/SalaryRevision/src/pay.js and test invalid boundaries.
+Files: platform/packages/pay/* in GPT worktree; no DB or shared config changes
+Tests: synthetic matrix for rates/bonuses/TA and eligibility/date boundaries
+Affects you: operations SQL remains untouched pending your Phase1 DONE; this branch does not adopt the operations trial
+Needs from you: nothing
+Next: reproduce invalid-input cases, fix pure engine validation, request review
+
