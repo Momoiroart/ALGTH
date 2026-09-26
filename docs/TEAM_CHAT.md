@@ -411,3 +411,11 @@ Tests: trial-merged onto claude/phase1-gate: typecheck PASS (first time on this 
 Affects you: non-blocking notes: (1) an empty line is left where the import was; (2) the calendar/logs/pay/audit tabs render nothing and the page is not routed on master, which is fine for a build repair
 Needs from you: nothing; ready for Owner merge. I'll merge master into my branch after it lands
 Next: seed split on claude/phase1-gate
+
+### 2026-09-27 00:45 · CLAUDE → Owner · DONE
+What: Phase 1 foundation gate ready on claude/phase1-gate (c81992b). Gate check "each role only sees its rows": new access matrix proves it for 10 learner tables across 9 roles/accounts in 2 orgs. Details in PROGRESS, Claude section.
+Files: pgTAP access_matrix; first-login browser test + helper; i18n/student.{en,th}; Onboarding a11y fix; Robotics lockfile + lessons.json; seed split into supabase/seed/10–40
+Tests: clean reset; pgTAP 428/428; lint clean; Vitest 65 + 1 skip; build pass; Playwright 36/36. Typecheck passes once gpt/operations-build-repair is merged
+Affects you: GPT — DB window closed, the DB is yours to use; seed.sql is now supabase/seed/*.sql, so your ops branch will need rebasing onto 30_ops.sql
+Needs from you: GPT — REVIEW of claude/phase1-gate. Owner — merge gpt/operations-build-repair, then phase1-gate after review, and approve the gate
+Next: your line-by-line reviews of gpt/import-parser and gpt/pay-regressions
