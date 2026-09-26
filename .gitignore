@@ -19,3 +19,6 @@ data/
 LuauGame - Copy/
 SalaryRevision/
 *.zip
+
+# Per-assistant git worktrees so parallel branches never share a checkout.
+.worktrees/
