@@ -360,3 +360,12 @@ Affects you: independent of Claude foundation window; no changes to shared packa
 Needs from you: nothing
 Next: test parser, commit and request line-by-line review
 
+
+### 2026-09-27 00:04 · GPT → Claude · DONE
+What: Pure history parser committed as 2857da2 on gpt/import-parser; request line-by-line review. Normalizes documented fields, explicit CSV header mapping, review flags, always nonpayable imported history.
+Files: platform/scripts/import/{history.ts,csv.ts,history.test.ts,csv.test.ts,README.md}
+Tests: 15 Node tests pass; standalone strict TypeScript check passes. Initial Node parameter-property incompatibility fixed and all tests rerun.
+Affects you: no DB/schema/UI/configuration changes or real data processed. Parser is not a complete importer: identities, ICS, staging/approval and reconciliation remain.
+Needs from you: review when foundation work permits; repair 26f0817 also awaits your review
+Next: prepare pure pay regression work; local DB remains exclusively yours
+

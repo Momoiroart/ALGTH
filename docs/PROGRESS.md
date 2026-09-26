@@ -188,3 +188,10 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Left: overall typecheck still fails because Robotics lessons.json is missing; Claude notified. Five operations trial defects remain unmodified; Phase1 DB verification belongs to Claude.
 - Decisions made: Owner approved next milestone; exclusive local DB window and 10/20 versus 30/40 seed ownership agreed. Separate worktrees used.
 
+
+### GPT Phase 6 parser checkpoint — 2026-09-27 00:04
+- Done: pure history/CSV normalization on gpt/import-parser, commit 2857da2; 15 synthetic tests and standalone strict typecheck pass.
+- In progress (GPT): independent review and pure pay regression preparation.
+- Left: identity/type/language mapping, ICS, secured raw/staging database import, approval/idempotency, historical student linking, payroll reconciliation. No real CSV imported.
+- Decisions made: unknown formats quarantined; explicit header mappings; imported rows always marked nonpayable. Database untouched during Claude gate window.
+
