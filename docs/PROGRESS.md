@@ -48,6 +48,8 @@ The supplied hosted Supabase URL and publishable key are now in ignored `platfor
 - 2026-09-26 (CLAUDE): commit split prepared but not done. Plan: (1) commit the pre-existing work (platform/, team docs, Plan.docx, older PROGRESS changes) on `master`; (2) commit only my changes (platform/.gitignore env rules, my PROGRESS lines, my chat posts) on branch `claude/local-supabase-env` for Owner review. The first commit was blocked by a local permission check and is waiting for the Owner. The secret scan of the files to commit found only fake test values.
 - 2026-09-26 (CLAUDE): Owner allowed the commit. Pre-existing work committed on `master` (33b32a0). My changes committed on branch `claude/local-supabase-env`, waiting for a GPT REVIEW and Owner merge.
 - 2026-09-26 (CLAUDE): Owner decision: `docs/TEAM_CHAT.md` and `docs/PROGRESS.md` are committed on `master` only, so both assistants see the same chat and progress on every branch and can check each other's work. Task branches carry only code and other files.
+- 2026-09-26 (CLAUDE): Owner decision: CLAUDE now builds both the Claude and GPT areas until the Owner says otherwise.
+- 2026-09-26 (CLAUDE, branch `claude/ops-foundation`, 694ee24): operations backend and teacher/admin pages. Rooms, sessions (database rejects double-booked rooms and teachers), class logs with attendance, evidence check, admin approve/reject, admin-confirmed effective-dated pay rates, period lock with payout totals, audit log. `packages/pay` holds the SalaryRevision rules (AUDIT.md 5.1) and the SQL pay function is tested against the same numbers. Also fixed: truncated OperationsPage (typecheck was failing), Robotics lessons.json hidden by the root `data/` ignore rule, duplicate React/CodeMirror copies. Evidence (Linux container, local Docker Supabase): `supabase db reset` OK; pgTAP 310/310 (92 new); db lint clean; Vitest 86/86; typecheck and build pass; Playwright 79 passed, 2 skipped by design (foundation + operations, Thai/English, 1440x900, 834x1112, 390x844). Studio was not started (Docker Hub rate limit); not needed for tests.
 - Latest unit run: 61 passed, one Unix-only half-close test skipped on Windows. The skip is documented in that test and is not a product gate.
 - Foundation: 14 tenant-scoped tables, role helpers, account/preferences procedures and row-level policies written; synthetic two-organization seed and policy checks are being completed.
 - Authentication: real Supabase sessions, student username login, adult email login, first-password gate, role selection, frozen-account handling and theme preferences written; route integration and Edge runtime validation in progress.
@@ -65,7 +67,7 @@ The supplied hosted Supabase URL and publishable key are now in ignored `platfor
 | 3 Rewards and world | Not started | None |
 | 4 Teacher studio | Not started | None |
 | 5 Parent view | Not started | None |
-| 6 Operations | Not started | None |
+| 6 Operations | In progress (CLAUDE) | Schema, RLS, pay engine, logs/approval UI on `claude/ops-foundation`; Google Calendar and feedback-history imports not started; September 2569 reconciliation needs an Owner baseline |
 | 7 Robotics course | Not started | None |
 | 8 Cloud and pilot | Public connection verified; management access pending | Public Auth settings returned 200; platform RPC absent |
 
