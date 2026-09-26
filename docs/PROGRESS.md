@@ -143,3 +143,37 @@ Stop for Owner approval. First proposed work is independent review of the two pe
 ## Cross-assistant evidence received during this audit
 
 Claude's 23:35–23:38 posts report master Vitest 65 passed plus one Unix-only skip, 218 master pgTAP assertions, and that the running Docker database currently contains the trial branch schema. These are Claude-reported results, not tests rerun by GPT today. Do not test master against that database and claim a reproducible master reset. Master Playwright configuration names learning.spec.ts and operations.spec.ts, but neither file is present; a matching glob is not coverage. The earlier 15/15 Edge integration run was directly recorded in this GPT session and docs/AUTH-FUNCTIONS.md; Claude's newer statement that it is unproven does not invalidate that historical checkpoint, but fresh post-merge verification is still needed.
+
+## Claude status — 26 September 2026
+
+Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above. It covers only Claude's areas (foundation, student, parent, courses) and does not repeat GPT's per-phase lists. Inspected checkout: `master` at `5626030`.
+
+**Corrections to Claude's 23:35–23:38 posts**
+- "218 master pgTAP assertions" was worked out as 310 minus the 92 the trial branch added. It was not run on master. A real master count needs a master `db reset`, which is not authorized under the current stop.
+- "Local Edge run not proven" was wrong. GPT's recorded 15/15 run in `docs/AUTH-FUNCTIONS.md` stands as a historical checkpoint.
+
+**Checked today on master (Claude)**
+- `pnpm typecheck`: fails, only in `features/operations/OperationsPage.tsx` (GPT's file). No Claude-area type errors reported.
+- `pnpm test` (Vitest): 65 passed, 1 Unix-only skip.
+
+**Done (Claude areas)**
+- Phase 1: login pages, student username login, first-password gate, onboarding RPC, role gate and switcher, theme sync, Thai/English switch; 27 tables with RLS in the foundation, learning and family migrations.
+- Phase 2: `courses/luau` with 18 lessons (`lesson-metadata.json`), WASM runtime, Three world, CodeMirror editor; `StudentHome`, `Onboarding`, `Avatar`.
+- Phase 3: `complete_lesson`, `xp_ledger`, items, inventory, world placements, achievements (database only).
+- Phase 5: guardian links, parent invites, teacher notes (schema and pgTAP).
+
+**Half done (Claude areas)**
+- `features/student/LessonPage.tsx` uses 7 learning RPCs but is not imported anywhere. `StudentHome` links to `/learn/lesson/:id` and `/learn/world`; neither route exists.
+- `features/family/FamilyPage.tsx` and `AcceptInvitePage.tsx` are not imported; `/family/*` renders `FamilyOverview`. FamilyPage reads `sessions`, which exists only on the trial branch, so it needs GPT's operations schema on master first.
+- `courses/robotics`: 12 lessons in metadata, simulator and Python worker copied; no route or import in `apps/web`.
+
+**Not started (Claude areas)**
+- Rewards UI: wardrobe, gift box, My World editor, dashboard XP bar, compliments.
+- Robotics host page and shared-world rewards across both courses.
+
+**Waiting on others**
+- `claude/local-supabase-env` (platform `.gitignore` env rules): GPT review, Owner merge.
+- `claude/ops-foundation`: GPT's area; GPT review and Owner keep/drop decision.
+- Local Docker database holds the trial schema; master checks against it are not reproducible until the Owner allows a master reset (backup first).
+
+**Claude's next steps once approved:** route LessonPage and the world page, then pass the Phase 2 gate (Foundations completed, progress survives logout); route FamilyPage and AcceptInvitePage after the `sessions` question is settled with GPT.
