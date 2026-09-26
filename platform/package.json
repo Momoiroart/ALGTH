@@ -1,0 +1,32 @@
+{
+  "name": "algorithmics-thailand",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.5",
+  "engines": { "node": ">=24.0.0 <25", "pnpm": "10.34.5" },
+  "scripts": {
+    "dev": "pnpm --filter @algorithmics/web dev",
+    "build": "pnpm --filter @algorithmics/web build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:db": "node scripts/local-supabase.mjs test",
+    "db:start": "node scripts/local-supabase.mjs start",
+    "db:reset": "node scripts/local-supabase.mjs reset",
+    "db:status": "node scripts/local-supabase.mjs status",
+    "db:stop": "node scripts/local-supabase.mjs stop",
+    "db:lint": "node scripts/local-supabase.mjs lint",
+    "env:local": "node scripts/local-supabase.mjs env"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.63.0",
+    "@types/node": "24.13.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "supabase": "2.118.0",
+    "typescript": "7.0.2",
+    "vitest": "5.0.2"
+  }
+}

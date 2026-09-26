@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+  - courses/*
+
+saveExact: true
+strictPeerDependencies: true
+allowBuilds:
+  supabase: true

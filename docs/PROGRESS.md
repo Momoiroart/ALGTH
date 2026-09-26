@@ -4,7 +4,9 @@ Updated 26 September 2026
 
 ## Current status
 
-The owner approved the audit and authorized setup after backup on 26 September 2026. Phase 0 setup is in progress in `platform/`. The app-to-local-Supabase gate has not yet passed; subsequent phases remain unstarted.
+The owner approved the backup and then explicitly requested continuous implementation across all phases while away. That later instruction supersedes the build prompt's phase-by-phase approval stops. Work continues in `platform/`, with local commits only and no push. Original application sources remain preserved.
+
+The supplied hosted Supabase URL and publishable key are now in ignored `platform/apps/web/.env.local`. The public Auth endpoint verified them successfully. The hosted platform schema is not installed yet; the Supabase management integration was suggested and still needs connection. Browser tests use a separate local backend and port, so synthetic accounts never reach the hosted project.
 
 ## Verified backup before setup
 
@@ -37,26 +39,29 @@ The owner approved the audit and authorized setup after backup on 26 September 2
 - Use pnpm 10.34.5: the latest pnpm 12.6.0 npm Windows launcher failed reproducibly; its Node entry point worked, isolating the fault to the launcher. The pinned 10.34.5 launcher and installation passed.
 - Phase 0 connectivity uses a tableless, invoker-rights PostgreSQL health function. Identity, organization tables and role enforcement belong to Phase 1.
 
-## Still to do in Phase 0
+## Current implementation and evidence
 
-1. Finish local Supabase startup, reset from migrations/seed, and pgTAP checks.
-2. Verify TypeScript, unit tests, build and browser tests for all four preview routes in Thai/English at phone/desktop sizes.
-3. Capture evidence and independent review, then make local commits without pushing.
-4. Show the completed Phase 0 gate and wait for owner approval before Phase 1.
-5. Resolve remaining responsive, renderer, class-model and operational decisions before their respective implementation phases (see `AUDIT.md`).
+- Phase 0 baseline: TypeScript and production build passed; 20/20 browser checks passed in Thai/English at phone/desktop sizes, including accessibility, keyboard use and a real database round trip. Nine local database health assertions passed. Production dependency audit found no known vulnerabilities.
+- Local Docker services now bind explicitly to loopback; actual non-loopback connection attempts were rejected. An independently reproduced Docker exec protocol-switch hang was fixed; the foundation reset will recheck the full path.
+- Latest unit run: 61 passed, one Unix-only half-close test skipped on Windows. The skip is documented in that test and is not a product gate.
+- Foundation: 14 tenant-scoped tables, role helpers, account/preferences procedures and row-level policies written; synthetic two-organization seed and policy checks are being completed.
+- Authentication: real Supabase sessions, student username login, adult email login, first-password gate, role selection, frozen-account handling and theme preferences written; route integration and Edge runtime validation in progress.
+- Luau: all 18 original lessons and the real bounded WASM runtime, Three renderer and editor ported. The new lesson shell follows the requested desktop 4:4:2 placement and mobile tabs. TypeScript surfaced missing Three/engine declarations; those are being fixed before the integration gate.
+- Edge functions: account provisioning/reset, first-password change, parent invitation/acceptance and account freezing implemented. Pure validation tests passed; actual local Edge integration remains to be run.
+- Preserve the latest owner's choices: React 19; continue autonomously; configure their hosted project; no push. Do not infer physical-device, robot, payroll-reconciliation or live-pilot completion from automated tests.
 
 ## Roadmap status
 
 | Phase | Status | Gate evidence |
 | --- | --- | --- |
-| 0 Audit and setup | Audit approved; verified backup; setup in progress | Backup hashes/bundle verified; setup test results pending |
-| 1 Foundation | Not started | None |
-| 2 Student core | Not started | None |
+| 0 Audit and setup | Baseline verified; infrastructure hardening under recheck | Backup, build, 20 browser checks, 9 database checks |
+| 1 Foundation | In progress | Auth/UI/schema written; policy and Edge integration pending |
+| 2 Student core | In progress | 18 lessons and actual runtime ported; integration pending |
 | 3 Rewards and world | Not started | None |
 | 4 Teacher studio | Not started | None |
 | 5 Parent view | Not started | None |
 | 6 Operations | Not started | None |
 | 7 Robotics course | Not started | None |
-| 8 Cloud and pilot | Not started | None |
+| 8 Cloud and pilot | Public connection verified; management access pending | Public Auth settings returned 200; platform RPC absent |
 
-Open questions and options are in `AUDIT.md` sections 7 and 8. No platform implementation, cloud deployment, data import, push or phase advancement is authorized by elapsed time alone.
+Open questions and options are in `AUDIT.md` sections 7 and 8. Later owner instructions authorize continued implementation and hosted configuration; elapsed time is not used as consent. Private historical data stays outside logs, fixtures and commits. Physical robot/device validation and a two-week pilot require later real-world participation.

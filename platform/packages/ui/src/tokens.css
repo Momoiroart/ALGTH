@@ -1,0 +1,16 @@
+:root {
+  --font-body: Nunito, "Noto Sans Thai", sans-serif;
+  --color-ink: #25334b;
+  --color-background: #f7f8fc;
+  --color-surface: #ffffff;
+  --color-primary: #663bc4;
+  --color-primary-soft: #eee7fb;
+  --color-border: #e2e5ef;
+  --color-muted: #5a657a;
+  --radius-control: 12px;
+  --radius-card: 24px;
+  --target-size: 44px;
+  --purple: var(--color-primary);
+  --line: var(--color-border);
+  --muted: var(--color-muted);
+}

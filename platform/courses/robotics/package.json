@@ -1,0 +1,28 @@
+{
+  "name": "@algorithmics/robotics",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@algorithmics/course-sdk": "workspace:*",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "lucide-react": "0.468.0",
+    "@codemirror/autocomplete": "6.20.3",
+    "@codemirror/commands": "6.11.1",
+    "@codemirror/language": "6.12.4",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.13",
+    "@codemirror/lang-python": "6.2.1",
+    "@lezer/highlight": "1.2.4",
+    "pyodide": "314.0.7"
+  },
+  "scripts": {
+    "prepare:assets": "node scripts/prepare-python.mjs",
+    "test": "node --test tests/simulation-result.test.js tests/robot-playback.test.js tests/robot-audio.test.js",
+    "test:simulator": "python tests/simulator_test.py"
+  }
+}

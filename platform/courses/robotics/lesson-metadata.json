@@ -1,0 +1,278 @@
+[
+  {
+    "id": "hello-robot",
+    "courseId": "robotics",
+    "module": 1,
+    "order": 1,
+    "title": {
+      "en": "Say hello, robot",
+      "th": "Say hello, robot"
+    },
+    "minutes": 15,
+    "contentVersion": "robotics-2026-09-v1",
+    "checkIds": [
+      "hello-robot:knowledge-check"
+    ],
+    "assessment": {
+      "kind": "knowledge-check",
+      "answerIndex": 0,
+      "optionCount": 3
+    },
+    "contentLocales": [
+      "en"
+    ]
+  },
+  {
+    "id": "light-up-your-code",
+    "courseId": "robotics",
+    "module": 1,
+    "order": 2,
+    "title": {
+      "en": "Light up your code",
+      "th": "Light up your code"
+    },
+    "minutes": 15,
+    "contentVersion": "robotics-2026-09-v1",
+    "checkIds": [
+      "light-up-your-code:knowledge-check"
+    ],
+    "assessment": {
+      "kind": "knowledge-check",
+      "answerIndex": 2,
+      "optionCount": 3
+    },
+    "contentLocales": [
+      "en"
+    ]
+  },
+  {
+    "id": "meet-your-buggy",
+    "courseId": "robotics",
+    "module": 1,
+    "order": 3,
+    "title": {
+      "en": "Meet your Buggy",
+      "th": "Meet your Buggy"
+    },
+    "minutes": 10,
+    "contentVersion": "robotics-2026-09-v1",
+    "checkIds": [
+      "meet-your-buggy:knowledge-check"
+    ],
+    "assessment": {
+      "kind": "knowledge-check",
+      "answerIndex": 1,
+      "optionCount": 3
+    },
+    "contentLocales": [
+      "en"
+    ]
+  },
+  {
+    "id": "ready-to-code",
+    "courseId": "robotics",
+    "module": 1,
+    "order": 4,
+    "title": {
+      "en": "Ready, set, connect",
+      "th": "Ready, set, connect"
+    },
+    "minutes": 12,
+    "contentVersion": "robotics-2026-09-v1",
+    "checkIds": [
+      "ready-to-code:knowledge-check"
+    ],
+    "assessment": {
+      "kind": "knowledge-check",
+      "answerIndex": 1,
+      "optionCount": 3
+    },
+    "contentLocales": [
+      "en"
+    ]
+  },
+  {
+    "id": "first-moves",
+    "courseId": "robotics",
+    "module": 2,
+    "order": 5,
+    "title": {
+      "en": "Your first moves",
+      "th": "Your first moves"
+    },
+    "minutes": 18,
+    "contentVersion": "robotics-2026-09-v1",
+    "checkIds": [
+      "first-moves:knowledge-check"
+    ],
+    "assessment": {
+      "kind": "knowledge-check",
+      "answerIndex": 1,
+      "optionCount": 3
+    },
+    "contentLocales": [
+      "en"
+    ]
+  },
+  {
+    "id": "buttons-and-decisions",
+    "courseId": "robotics",
+    "module": 2,
+    "order": 6,
+    "title": {
+      "en": "Buttons & decisions",
+      "th": "Buttons & decisions"
+    },
+    "minutes": 18,
+    "contentVersion": "robotics-2026-09-v1",
+    "checkIds": [
+      "buttons-and-decisions:knowledge-check"
+    ],
+    "assessment": {
+      "kind": "knowledge-check",
+      "answerIndex": 2,
+      "optionCount": 3
+    },
+    "contentLocales": [
+      "en"
+    ]
+  },
+  {
+    "id": "sense-the-distance",
+    "courseId": "robotics",
+    "module": 2,
+    "order": 7,
+    "title": {
+      "en": "Sense the distance",
+      "th": "Sense the distance"
+    },
+    "minutes": 20,
+    "contentVersion": "robotics-2026-09-v1",
+    "checkIds": [
+      "sense-the-distance:knowledge-check"
+    ],
+    "assessment": {
+      "kind": "knowledge-check",
+      "answerIndex": 1,
+      "optionCount": 3
+    },
+    "contentLocales": [
+      "en"
+    ]
+  },
+  {
+    "id": "read-the-line",
+    "courseId": "robotics",
+    "module": 2,
+    "order": 8,
+    "title": {
+      "en": "Read between the lines",
+      "th": "Read between the lines"
+    },
+    "minutes": 20,
+    "contentVersion": "robotics-2026-09-v1",
+    "checkIds": [
+      "read-the-line:knowledge-check"
+    ],
+    "assessment": {
+      "kind": "knowledge-check",
+      "answerIndex": 0,
+      "optionCount": 3
+    },
+    "contentLocales": [
+      "en"
+    ]
+  },
+  {
+    "id": "robot-vision",
+    "courseId": "robotics",
+    "module": 3,
+    "order": 9,
+    "title": {
+      "en": "See through robot eyes",
+      "th": "See through robot eyes"
+    },
+    "minutes": 20,
+    "contentVersion": "robotics-2026-09-v1",
+    "checkIds": [
+      "robot-vision:knowledge-check"
+    ],
+    "assessment": {
+      "kind": "knowledge-check",
+      "answerIndex": 1,
+      "optionCount": 3
+    },
+    "contentLocales": [
+      "en"
+    ]
+  },
+  {
+    "id": "count-your-discoveries",
+    "courseId": "robotics",
+    "module": 3,
+    "order": 10,
+    "title": {
+      "en": "Count your discoveries",
+      "th": "Count your discoveries"
+    },
+    "minutes": 18,
+    "contentVersion": "robotics-2026-09-v1",
+    "checkIds": [
+      "count-your-discoveries:knowledge-check"
+    ],
+    "assessment": {
+      "kind": "knowledge-check",
+      "answerIndex": 2,
+      "optionCount": 3
+    },
+    "contentLocales": [
+      "en"
+    ]
+  },
+  {
+    "id": "design-your-mission",
+    "courseId": "robotics",
+    "module": 3,
+    "order": 11,
+    "title": {
+      "en": "Design your own mission",
+      "th": "Design your own mission"
+    },
+    "minutes": 25,
+    "contentVersion": "robotics-2026-09-v1",
+    "checkIds": [
+      "design-your-mission:knowledge-check"
+    ],
+    "assessment": {
+      "kind": "knowledge-check",
+      "answerIndex": 0,
+      "optionCount": 3
+    },
+    "contentLocales": [
+      "en"
+    ]
+  },
+  {
+    "id": "care-and-next-steps",
+    "courseId": "robotics",
+    "module": 3,
+    "order": 12,
+    "title": {
+      "en": "Care, reflect, repeat",
+      "th": "Care, reflect, repeat"
+    },
+    "minutes": 12,
+    "contentVersion": "robotics-2026-09-v1",
+    "checkIds": [
+      "care-and-next-steps:knowledge-check"
+    ],
+    "assessment": {
+      "kind": "knowledge-check",
+      "answerIndex": 2,
+      "optionCount": 3
+    },
+    "contentLocales": [
+      "en"
+    ]
+  }
+]

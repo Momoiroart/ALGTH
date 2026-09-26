@@ -1,0 +1,16 @@
+﻿begin;create extension if not exists pgtap with schema extensions;set local search_path=public,extensions,pg_catalog;select no_plan();
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);set local role authenticated;
+select lives_ok($$select public.add_teacher_note('00000000-0000-4000-8000-000000000004','Synthetic shared encouragement','keep-exploring',true)$$,'assigned teacher may share a note');
+select lives_ok($$select public.add_teacher_note('00000000-0000-4000-8000-000000000004','Synthetic private teaching note',null,false)$$,'assigned teacher private note');
+select throws_ok($$select public.add_teacher_note('00000000-0000-4000-8000-000000000005','Synthetic note',null,true)$$,'42501',null,'other class child denied');
+select throws_ok($$select public.add_teacher_note('00000000-0000-4000-8000-000000000009','Synthetic note',null,true)$$,'42501',null,'other tenant child denied');
+select throws_ok($$select public.add_teacher_note('00000000-0000-4000-8000-000000000004','Synthetic note','invented',true)$$,'22023',null,'only catalog praise accepted');
+reset role;select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000006',true);set local role authenticated;
+select is((select count(*) from public.teacher_notes),1::bigint,'verified parent sees only shared note');
+select throws_ok($$select public.add_teacher_note('00000000-0000-4000-8000-000000000004','Parent write',null,true)$$,'42501',null,'parent cannot write teacher note');
+select throws_ok($$update public.teacher_notes set body='changed'$$,'42501',null,'parent read-only');
+reset role;select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',true);set local role authenticated;
+select is((select count(*) from public.teacher_notes),0::bigint,'other class teacher cannot see notes');
+reset role;select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000007',true);set local role authenticated;
+select is((select count(*) from public.teacher_notes),0::bigint,'frozen actor denied notes');
+reset role;select * from finish();rollback;

@@ -1,0 +1,327 @@
+import { canWalk } from '../lib/world';
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { PartId, SceneState, Language } from '../types';
+import type { Cosmetics, Hat, Prop } from '../lib/rewards';
+
+type TravelMode = 'build' | 'walk' | 'camera';
+type WorldApi = { travel: (mode:TravelMode) => void; move:(direction:string,active:boolean)=>void; upgrades:(ids:readonly string[])=>void; home:()=>void; simulate: (metrics?: Record<string,number>) => void; update: (state: SceneState, selected: PartId) => void; reset: () => void; cosmetics: (c: Cosmetics) => void };
+export function World({ state, selected, onSelect, resetKey, lang, cosmetics, placing, onPlace, metrics, freeRoam = false, upgrades = [] }: { state: SceneState; selected: PartId; onSelect: (id: PartId) => void; resetKey: number; lang: Language; cosmetics: Cosmetics; freeRoam?:boolean; upgrades?: readonly string[]; metrics?: Record<string,number>; placing?: string | null; onPlace?: (id: string, x: number, z: number, rotation?: number) => void }) {
+  const host = useRef<HTMLDivElement>(null);
+  const api = useRef<WorldApi | null>(null);
+  const select = useRef(onSelect);
+  select.current = onSelect;
+  const placement = useRef({ placing, onPlace }); placement.current = { placing, onPlace };
+  const [mode,setMode]=useState<TravelMode>('build');
+  const [position,setPosition]=useState({x:-9,z:0});
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const container = host.current!;
+    let renderer: THREE.WebGLRenderer;
+    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+    catch { setFailed(true); return; }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.setClearColor('#dceef4', 1);
+    renderer.domElement.setAttribute('aria-label', lang === 'en' ? 'Bridge scene. Select objects using Explorer below.' : 'ฉากสะพาน เลือกวัตถุได้จาก Explorer ด้านล่าง');
+    container.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog('#dceef4', 42, 95);
+    const camera = new THREE.PerspectiveCamera(37, 1, .1, 120);
+    const home = new THREE.Vector3(19, 20, 26);
+    camera.position.copy(home);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0, 0);
+    controls.enableDamping = true;
+    controls.enablePan = false;
+    controls.minDistance = 18;
+    controls.maxDistance = freeRoam ? 65 : 45;
+    controls.maxPolarAngle = Math.PI / 2.3;
+    controls.update();
+    const skyLight=new THREE.HemisphereLight('#f4fbff', '#87aa76', 2.3);scene.add(skyLight);
+    const sun = new THREE.DirectionalLight('#ffffff', 3);
+    sun.position.set(-6, 18, 12); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18 });
+    sun.shadow.normalBias = .05;
+    scene.add(sun);
+    const materials: THREE.Material[] = [];
+    const geometries: THREE.BufferGeometry[] = [];
+    const cube = (w: number, h: number, d: number, color: string, x: number, y: number, z: number) => {
+      const geometry = new THREE.BoxGeometry(w, h, d); geometries.push(geometry);
+      const material = new THREE.MeshStandardMaterial({ color, roughness: .85 }); materials.push(material);
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
+      scene.add(mesh); return mesh;
+    };
+    const ground = cube(150, .3, 150, '#a9cbd3', 0, -4.8, 0);
+    ground.castShadow = false;
+    const grid = new THREE.GridHelper(120, 60, '#87aa76', '#94b7b7');
+    grid.position.y = -4.6; scene.add(grid);
+    // Floating islands and their inset tops.
+    for (const x of [-9, 9]) {
+      cube(6.5, 2.7, 7, '#887b67', x, -1.8, 0);
+      cube(6.6, .65, 7.1, '#87aa76', x, -.15, 0);
+      cube(5.3, 1.2, 5.7, '#665746', x + .3, -3.2, .2);
+      for (const [dx, dz] of [[-2, 2], [2, -2.1], [1.7, 2.6]]) cube(.5, .25, .7, '#bed391', x + dx, .25, dz);
+    }
+    const pieces: Record<PartId, THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>> = {
+      Platform: cube(5.1, .65, 3.25, '#87aa76', -2.7, -.15, 0),
+      Platform2: cube(5.1, .65, 3.25, '#87aa76', 2.7, -.15, 0),
+      Gate: cube(.5, 3.2, 4.6, '#5e2036', 6.8, 1.15, 0),
+    };
+    for (const [id, mesh] of Object.entries(pieces)) mesh.userData.partId = id;
+    // Platform seams visually communicate the path even when a piece is transparent.
+    for (const x of [-2.7, 2.7]) {
+      const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(5.15, .7, 3.3)); geometries.push(edges);
+      const mat = new THREE.LineBasicMaterial({ color: '#887b67', transparent: true, opacity: .5 }); materials.push(mat);
+      const wire = new THREE.LineSegments(edges, mat); wire.position.set(x, -.15, 0); scene.add(wire);
+    }
+    const ringGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(5.35, .86, 3.5)); geometries.push(ringGeo);
+    const ringMat = new THREE.LineBasicMaterial({ color: '#d14673' }); materials.push(ringMat);
+    const ring = new THREE.LineSegments(ringGeo, ringMat); scene.add(ring);
+    // A block-built Roblox Noob — the one deliberately colourful character in the scene.
+    const beforeAvatar = new Set(scene.children);
+    const legL = cube(.5, .9, .5, cosmetics.pants, -9.28, .62, 0);
+    const legR = cube(.5, .9, .5, cosmetics.pants, -8.72, .62, 0);
+    const torso = cube(1.15, 1.05, .62, cosmetics.shirt, -9, 1.6, 0);
+    cube(.46, .98, .5, '#f3c94b', -9.78, 1.6, 0); // left arm
+    cube(.46, .98, .5, '#f3c94b', -8.22, 1.6, 0); // right arm
+    cube(.82, .74, .82, '#f3c94b', -9, 2.48, 0);  // head
+    cube(.1, .14, .05, '#241a12', -9.19, 2.53, .41);  // left eye
+    cube(.1, .14, .05, '#241a12', -8.81, 2.53, .41);  // right eye
+    cube(.3, .07, .05, '#241a12', -9, 2.34, .41);     // smile
+    // Reward cosmetics: hat sits on the head, decor is scattered across the islands.
+    const hatGroup = new THREE.Group(); hatGroup.position.set(-9, 2.85, 0); scene.add(hatGroup);
+    const avatar = new THREE.Group();
+    for (const child of [...scene.children]) if (!beforeAvatar.has(child)) avatar.add(child);
+    scene.add(avatar);
+    let avatarTargetX = 0, avatarTargetScale = 1;
+    const decor = new THREE.Group(); scene.add(decor);
+    const spawn = (parent: THREE.Object3D, geo: THREE.BufferGeometry, color: string, x: number, y: number, z: number) => {
+      const material = new THREE.MeshStandardMaterial({ color, roughness: .78 });
+      const mesh = new THREE.Mesh(geo, material);
+      mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh;
+    };
+    const box = (parent: THREE.Object3D, w: number, h: number, d: number, color: string, x: number, y: number, z: number) => spawn(parent, new THREE.BoxGeometry(w, h, d), color, x, y, z);
+    const clearGroup = (group: THREE.Group) => {
+      group.traverse(child => { const mesh = child as THREE.Mesh; mesh.geometry?.dispose(); const mat = mesh.material; if (Array.isArray(mat)) mat.forEach(m => m.dispose()); else mat?.dispose(); });
+      group.clear();
+    };
+    const buildHat = (hat: Hat | null) => {
+      clearGroup(hatGroup);
+      if (!hat) return;
+      const { style, color } = hat;
+      if (style === 'cap') { box(hatGroup, .9, .3, .86, color, 0, .02, 0); box(hatGroup, .55, .12, .5, color, 0, -.05, .42); }
+      else if (style === 'crown') { box(hatGroup, .9, .3, .86, color, 0, .04, 0); for (const dx of [-.3, 0, .3]) box(hatGroup, .16, .24, .16, color, dx, .28, 0); }
+      else if (style === 'party') { spawn(hatGroup, new THREE.ConeGeometry(.5, 1.05, 14), color, 0, .55, 0); spawn(hatGroup, new THREE.SphereGeometry(.14, 12, 12), '#ffe27a', 0, 1.12, 0); }
+      else if (style === 'halo') { const g = spawn(hatGroup, new THREE.TorusGeometry(.42, .09, 10, 22), color, 0, .5, 0); g.rotation.x = Math.PI / 2; }
+      else if (style === 'bow') { const l = box(hatGroup, .3, .34, .12, color, -.22, .12, 0); l.rotation.z = .5; const r = box(hatGroup, .3, .34, .12, color, .22, .12, 0); r.rotation.z = -.5; box(hatGroup, .16, .16, .16, color, 0, .12, 0); }
+    };
+    const buildProps = (props: Prop[]) => {
+      clearGroup(decor);
+      props.forEach(({ shape, color, id, position, rotation }) => {
+        const group = new THREE.Group(); group.userData.itemId = id; group.userData.born = performance.now(); group.userData.baseY = 0;
+        group.position.set(position?.[0] ?? -10, 0, position?.[1] ?? 2); group.rotation.y = rotation ?? 0; decor.add(group);
+        const [x, y, z] = [0, shape === 'balloon' ? 2.2 : 1, 0];
+        if (shape === 'balloon') { spawn(group, new THREE.SphereGeometry(.55, 18, 18), color, x, y, z); box(group, .04, 1.7, .04, '#7a5560', x, y - 1.05, z); }
+        else if (shape === 'crystal') { const g = spawn(group, new THREE.OctahedronGeometry(.62), color, x, y, z); g.rotation.y = .5; }
+        else if (shape === 'star') { const outline = new THREE.Shape(); for(let point=0;point<10;point++){const angle=Math.PI/2+point*Math.PI/5, radius=point%2?.25:.6; if(point===0)outline.moveTo(Math.cos(angle)*radius,Math.sin(angle)*radius);else outline.lineTo(Math.cos(angle)*radius,Math.sin(angle)*radius);} outline.closePath(); const g=spawn(group,new THREE.ExtrudeGeometry(outline,{depth:.2,bevelEnabled:false}),color,x,y,z);g.rotation.y=.5; }
+        else if (shape === 'orb') spawn(group, new THREE.SphereGeometry(.5, 18, 18), color, x, y, z);
+        else if (shape === 'gem') { const g = spawn(group, new THREE.IcosahedronGeometry(.5), color, x, y, z); g.rotation.set(.3, .6, 0); }
+        else if (shape === 'tree') { const gy = Math.max(y, 1.1); box(group, .5, 2, .5, '#6d4b56', x, gy, z); box(group, 1.9, 1.9, 1.9, color, x, gy + 1.7, z); }
+        else if (shape === 'lamp') { const gy = Math.max(y, 1.3); box(group, .22, 2.6, .22, '#94b7b7', x, gy, z); box(group, .55, .55, .55, color, x, gy + 1.45, z); }
+      });
+    };
+    const expansion = new THREE.Group(); scene.add(expansion);
+    let activeUpgrades: readonly string[] = [];
+    let travelMode: TravelMode = 'build';
+    const held = new Set<string>();
+    const walkPosition = new THREE.Vector3(-9,0,0);
+    const flowers: THREE.Mesh[] = [];
+    const buildExpansion=(ids:readonly string[])=>{
+      activeUpgrades=ids;clearGroup(expansion);flowers.length=0;
+      if(ids.includes('garden')){
+        box(expansion,9,.65,5,'#87aa76',0,-.15,-8);
+        box(expansion,2.8,.65,5.8,'#bbad88',0,-.15,-4);
+        box(expansion,7,1.5,3.8,'#75634c',0,-1.2,-8);
+        for(let i=0;i<8;i++){const x=(i%4-1.5)*1.6,z=-7-Math.floor(i/4)*1.8;box(expansion,.12,.6,.12,'#75634c',x,.45,z);flowers.push(spawn(expansion,new THREE.OctahedronGeometry(.35),i%2?'#fec8d2':'#d14673',x,.9,z));}
+      }
+      if(ids.includes('pond')){
+        box(expansion,2.2,.15,2,'#657e76',-10.4,.25,-1.5);
+        box(expansion,1.9,.08,1.7,'#61b8cb',-10.4,.35,-1.5);
+        for(let i=0;i<4;i++)flowers.push(spawn(expansion,new THREE.OctahedronGeometry(.12),'#fec8d2',-11+i*.4,.5,-1.5+(i%2)*.4));
+      }
+      if(ids.includes('lookout')){
+        for(const dx of [-.55,.55])for(const dz of [-.55,.55])box(expansion,.2,4,.2,'#75634c',10.5+dx,2,-2+dz);
+        box(expansion,1.8,.3,1.8,'#87aa76',10.5,3.8,-2);
+        flowers.push(spawn(expansion,new THREE.OctahedronGeometry(.7),'#fec8d2',10.5,5,-2));
+      }
+    };
+    // Slow floating clouds and a few blossom petals give the world life without clutter.
+    const ambience = new THREE.Group();scene.add(ambience);
+    for(let i=0;i<5;i++)box(ambience,2+i%2,.5,1,'#f6fbff',-15+i*7,7+i%2,-10-i%3*2);
+    const applyLighting=()=>{const dark=document.documentElement.dataset.theme==='dark';renderer.setClearColor(dark?'#142333':'#dceef4',1);(scene.fog as THREE.Fog).color.set(dark?'#142333':'#dceef4');sun.intensity=dark?1.5:3;skyLight.intensity=dark?1.3:2.3;ground.material.color.set(dark?'#203d4b':'#a9cbd3');};
+    applyLighting();const themeObserver=new MutationObserver(applyLighting);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    // Finish flag and a blossom tree.
+    cube(.13, 4, .13, '#e7d3d9', 10.1, 2, .2);
+    cube(1.4, .9, .09, '#d14673', 10.78, 3.45, .2);
+    cube(.55, 2.3, .55, '#6d4b56', 10.4, 1.2, -2.2);
+    cube(2.1, 2.1, 2.1, '#548569', 10.4, 3, -2.2);
+    cube(1.5, 1, 1.5, '#8db583', 10.4, 4.2, -2.2);
+    const ray = new THREE.Raycaster();
+    let down = { x: 0, y: 0 };
+    let dragged: THREE.Object3D | null = null;
+    let original = new THREE.Vector3();
+    const groundPlane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
+    function aim(event: PointerEvent) {
+      const box = renderer.domElement.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2((event.clientX-box.left)/box.width*2-1, -(event.clientY-box.top)/box.height*2+1),camera);
+    }
+    function locationOnIsland(event: PointerEvent) {
+      aim(event); const point = ray.ray.intersectPlane(groundPlane,new THREE.Vector3());
+      if (!point) return null;
+      const center = point.x < 0 ? -9 : 9;
+      point.x = Math.max(center-2.5,Math.min(center+2.5,point.x)); point.z = Math.max(-2.8,Math.min(2.8,point.z)); return point;
+    }
+    const pointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 || travelMode!=='build') return;
+      down = { x: event.clientX, y: event.clientY }; aim(event);
+      let hit: THREE.Object3D | undefined = ray.intersectObjects(decor.children,true)[0]?.object;
+      while (hit && hit.parent !== decor) hit = hit.parent ?? undefined;
+      if (hit) { dragged = hit; original.copy(hit.position); controls.enabled = false; renderer.domElement.setPointerCapture(event.pointerId); event.stopImmediatePropagation(); }
+      else if (placement.current.placing) { controls.enabled = false; event.stopImmediatePropagation(); }
+    };
+    const pointerMove = (event: PointerEvent) => {
+      if (!dragged) return; const point = locationOnIsland(event); if (point) { dragged.position.x = point.x; dragged.position.z = point.z; }
+    };
+    const pointerUp = (event: PointerEvent) => {
+      if(travelMode!=='build')return;
+      if (dragged) { placement.current.onPlace?.(dragged.userData.itemId,dragged.position.x,dragged.position.z,dragged.rotation.y); dragged = null; }
+      else if (Math.hypot(event.clientX-down.x,event.clientY-down.y) < 6) {
+        if (placement.current.placing) { const point = locationOnIsland(event); if (point) placement.current.onPlace?.(placement.current.placing, point.x,point.z); }
+        else { aim(event); const hit = ray.intersectObjects(Object.values(pieces))[0]; if (hit) select.current(hit.object.userData.partId); }
+      }
+      controls.enabled = true;
+      if (renderer.domElement.hasPointerCapture(event.pointerId)) renderer.domElement.releasePointerCapture(event.pointerId);
+    };
+    const pointerCancel = () => { if (dragged) dragged.position.copy(original); dragged = null; controls.enabled = true; };
+    renderer.domElement.addEventListener('pointerdown',pointerDown,true);
+    renderer.domElement.addEventListener('pointermove',pointerMove);
+    renderer.domElement.addEventListener('pointerup',pointerUp);
+    renderer.domElement.addEventListener('pointercancel',pointerCancel);
+    const directionFor=(key:string)=>({w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right',q:'rise',e:'sink'} as Record<string,string>)[key];
+    const onKeyDown=(event:KeyboardEvent)=>{const direction=directionFor(event.key.length===1?event.key.toLowerCase():event.key);if(direction&&travelMode!=='build'){event.preventDefault();held.add(direction);}};
+    const onKeyUp=(event:KeyboardEvent)=>{const direction=directionFor(event.key.length===1?event.key.toLowerCase():event.key);if(direction)held.delete(direction);};
+    const release=()=>held.clear();
+    renderer.domElement.tabIndex=0;
+    renderer.domElement.addEventListener('keydown',onKeyDown);renderer.domElement.addEventListener('keyup',onKeyUp);renderer.domElement.addEventListener('blur',release);window.addEventListener('blur',release);document.addEventListener('visibilitychange',release);
+    api.current = {
+      travel: mode=>{travelMode=mode;held.clear();controls.enabled=true;controls.enablePan=mode==='camera';controls.minDistance=mode==='build'?18:8;if(mode==='walk'){camera.position.add(walkPosition.clone().sub(controls.target));controls.target.copy(walkPosition);controls.update();}},
+      move:(direction,active)=>{if(active)held.add(direction);else held.delete(direction);},
+      home:()=>{held.clear();walkPosition.set(-9,0,0);avatarTargetX=0;avatar.position.set(0,0,0);camera.position.copy(home).multiplyScalar(Math.max(1,.95/camera.aspect));controls.target.set(0,0,0);controls.update();setPosition({x:-9,z:0});},
+      upgrades:buildExpansion,
+      simulate: data => { avatarTargetX = (data?.x ?? -9)+9; avatarTargetScale = (data?.health ?? 100)<=0 ? .15 : 1; },
+      update: (values, selection) => {
+        for (const id of Object.keys(pieces) as PartId[]) {
+          const mesh = pieces[id], part = values[id];
+          mesh.material.color.set(part.Color);
+          mesh.material.transparent = part.Transparency > 0;
+          mesh.material.opacity = 1 - part.Transparency;
+          mesh.material.depthWrite = part.Transparency < .5;
+          mesh.castShadow = part.Transparency < .5;
+          mesh.material.needsUpdate = true;
+        }
+        ring.position.copy(pieces[selection].position);
+        ring.scale.set(selection === 'Gate' ? .14 : 1, selection === 'Gate' ? 4 : 1, selection === 'Gate' ? 1.4 : 1);
+      },
+      reset: () => { camera.position.copy(home); controls.target.set(0, 0, 0); controls.update(); },
+      cosmetics: cos => {
+        torso.material.color.set(cos.shirt);
+        legL.material.color.set(cos.pants); legR.material.color.set(cos.pants);
+        buildHat(cos.hat); buildProps(cos.props);
+      },
+    };
+    api.current.upgrades(upgrades);
+    api.current.simulate(metrics);
+    api.current.update(state, selected);
+    api.current.cosmetics(cosmetics);
+    let firstSize=true;
+    const resize = new ResizeObserver(() => {
+      const { width, height } = container.getBoundingClientRect();
+      renderer.setSize(width, height);
+      camera.aspect = width / Math.max(height, 1); camera.updateProjectionMatrix();
+      if(firstSize&&freeRoam&&width>0&&height>0){camera.position.copy(home).multiplyScalar(Math.max(1,.95/camera.aspect));controls.update();firstSize=false;}
+    });
+    resize.observe(container);
+    let frame = 0;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let previousTime=performance.now(), lastPositionUpdate=0;
+    const draw = () => {
+      const now=performance.now(),dt=Math.min(.05,(now-previousTime)/1000);previousTime=now;
+      if (!document.hidden && container.clientHeight>0) {
+        if(freeRoam&&travelMode!=='build'&&held.size){
+          const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();
+          const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0));
+          const direction=new THREE.Vector3();if(held.has('up'))direction.add(forward);if(held.has('down'))direction.sub(forward);if(held.has('right'))direction.add(right);if(held.has('left'))direction.sub(right);
+          if(direction.lengthSq()>0)direction.normalize().multiplyScalar(dt*(travelMode==='camera'?10:4));
+          if(travelMode==='walk'){
+            const next=walkPosition.clone().add(direction);if(canWalk(next.x,walkPosition.z,activeUpgrades))walkPosition.x=next.x;if(canWalk(walkPosition.x,next.z,activeUpgrades))walkPosition.z=next.z;
+            avatarTargetX=walkPosition.x+9;avatar.position.z=walkPosition.z;
+            camera.position.add(walkPosition.clone().sub(controls.target));controls.target.copy(walkPosition);
+            if(now-lastPositionUpdate>150){setPosition({x:Math.round(walkPosition.x*10)/10,z:Math.round(walkPosition.z*10)/10});lastPositionUpdate=now;}
+          }else{
+            direction.y=(Number(held.has('rise'))-Number(held.has('sink')))*dt*6;
+            const nextTarget=controls.target.clone().add(direction);nextTarget.x=THREE.MathUtils.clamp(nextTarget.x,-20,20);nextTarget.y=THREE.MathUtils.clamp(nextTarget.y,0,12);nextTarget.z=THREE.MathUtils.clamp(nextTarget.z,-15,10);
+            camera.position.add(nextTarget.clone().sub(controls.target));controls.target.copy(nextTarget);
+          }
+        }
+        avatar.position.x += (avatarTargetX-avatar.position.x)*(motion.matches?1:.08);
+        avatar.scale.y += (avatarTargetScale-avatar.scale.y)*(motion.matches?1:.08);
+        if (!motion.matches) {
+          const time = performance.now()/1000;
+          ambience.children.forEach((cloud,i)=>{cloud.position.x=-15+i*7+Math.sin(time*.1+i)*2;});
+          flowers.forEach((flower,i)=>{flower.rotation.y=time*.5+i;});
+          legL.rotation.x=freeRoam&&travelMode==='walk'&&held.size?Math.sin(time*10)*.15:0;legR.rotation.x=-legL.rotation.x;
+          hatGroup.position.y = 2.85 + Math.sin(time*2)*.06;
+          decor.children.forEach((item,i) => {
+            if (item === dragged) return;
+            item.position.y = Math.sin(time*1.6+i)*.09;
+            const age = Math.min(1,(performance.now()-item.userData.born)/350);
+            item.scale.setScalar(.75+.25*Math.sin(age*Math.PI/2));
+          });
+        }
+        controls.update(); renderer.render(scene,camera);
+      }
+      frame = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => {
+      cancelAnimationFrame(frame); resize.disconnect(); controls.dispose();
+      renderer.domElement.removeEventListener('pointerdown', pointerDown, true);
+      renderer.domElement.removeEventListener('pointerup', pointerUp);
+      renderer.domElement.removeEventListener('pointermove', pointerMove);
+      renderer.domElement.removeEventListener('pointercancel', pointerCancel);
+      themeObserver.disconnect();clearGroup(expansion);clearGroup(ambience);
+      renderer.domElement.removeEventListener('keydown',onKeyDown);renderer.domElement.removeEventListener('keyup',onKeyUp);renderer.domElement.removeEventListener('blur',release);window.removeEventListener('blur',release);document.removeEventListener('visibilitychange',release);
+      clearGroup(hatGroup); clearGroup(decor);
+      geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose());
+      grid.geometry.dispose(); (grid.material as THREE.Material).dispose();
+      renderer.dispose(); renderer.domElement.remove(); api.current = null;
+    };
+  }, []);
+  useEffect(() => { api.current?.update(state, selected); }, [state, selected]);
+  useEffect(() => { api.current?.cosmetics(cosmetics); }, [cosmetics]);
+  useEffect(() => { api.current?.reset(); }, [resetKey]);
+  useEffect(() => { api.current?.simulate(metrics); }, [metrics]);
+  useEffect(()=>{api.current?.travel(mode);},[mode]);
+  useEffect(()=>{host.current?.querySelector('canvas')?.setAttribute('aria-label',freeRoam?(lang==='en'?'World view. Choose Walk or Camera, then focus here to use WASD or arrow keys.':'มุมมองโลก เลือกเดินหรือกล้อง แล้วเลือกฉากเพื่อใช้ WASD หรือปุ่มลูกศร'):(lang==='en'?'Bridge scene. Select objects using Explorer below.':'ฉากสะพาน เลือกวัตถุใน Explorer ด้านล่าง'));},[lang,freeRoam]);
+  useEffect(()=>{api.current?.upgrades(upgrades);},[upgrades]);
+  useEffect(()=>{if(placing)setMode('build');},[placing]);
+  useEffect(()=>{if(freeRoam)api.current?.home();},[resetKey]);
+  const t=(en:string,th:string)=>lang==='en'?en:th;
+  const moveButton=(direction:string,label:string)=><button key={direction} aria-label={label} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.focus();api.current?.move(direction,true);}} onPointerUp={()=>api.current?.move(direction,false)} onPointerCancel={()=>api.current?.move(direction,false)} onLostPointerCapture={()=>api.current?.move(direction,false)} onKeyDown={e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();api.current?.move(direction,true);}}} onKeyUp={()=>api.current?.move(direction,false)} onBlur={()=>api.current?.move(direction,false)}>{label}</button>;
+  return <div className="world-shell"><div className="world-canvas" ref={host}>{failed && <div className="world-fallback">{lang === 'en' ? '3D preview is unavailable on this device. You can still run code and inspect every property below.' : 'อุปกรณ์นี้แสดงภาพ 3 มิติไม่ได้ คุณยังรันโค้ดและดูค่าพร็อพเพอร์ตีด้านล่างได้'}</div>}</div>{freeRoam&&<><div className="world-mode-controls" aria-label={t('World controls','ควบคุมโลก')}>{(['build','walk','camera'] as TravelMode[]).map(value=><button key={value} aria-pressed={mode===value} onClick={()=>setMode(value)}>{value==='build'?t('Build','สร้าง'):value==='walk'?t('Walk','เดิน'):t('Camera','กล้อง')}</button>)}<button onClick={()=>api.current?.home()}>{t('Home','กลับบ้าน')}</button></div><div className="world-control-help">{mode==='build'?t('Drag items to place. Drag empty space to orbit.','ลากของเพื่อวาง ลากพื้นที่ว่างเพื่อหมุนมุมมอง'):mode==='walk'?t('Focus the scene: WASD / arrows to walk. Stay on the paths.','แตะฉากแล้วใช้ WASD / ลูกศรเดิน เดินบนทางเชื่อม'):t('WASD / arrows to move camera · Q / E up and down. Drag to look.','WASD / ลูกศรย้ายกล้อง · Q / E ขึ้นลง ลากเพื่อมอง')}</div>{mode!=='build'&&<div className="world-movement"><div className="direction-pad">{moveButton('up',t('Forward','ไปหน้า'))}{moveButton('left',t('Left','ซ้าย'))}{moveButton('down',t('Back','ถอย'))}{moveButton('right',t('Right','ขวา'))}{mode==='camera'&&<>{moveButton('rise',t('Up','ขึ้น'))}{moveButton('sink',t('Down','ลง'))}</>}</div><output aria-live="off" aria-label={t('Character position','ตำแหน่งตัวละคร')}>X {position.x} · Z {position.z}</output></div>}</>}</div>;
+}

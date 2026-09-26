@@ -1,0 +1,41 @@
+﻿import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "./tests",
+  testMatch: ["**/foundation.spec.ts", "**/learning.spec.ts", "**/operations.spec.ts"],
+  outputDir: "./test-results/platform",
+  timeout: 45_000,
+  expect: { timeout: 10_000 },
+  workers: 2,
+  fullyParallel: true,
+  reporter: [
+    ["list"],
+    ["html", { outputFolder: "test-results/platform-report", open: "never" }],
+  ],
+  use: {
+    baseURL: "http://127.0.0.1:5176",
+    browserName: "chromium",
+    channel: "msedge",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+  },
+  projects: [
+    { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
+    { name: "tablet", use: { viewport: { width: 834, height: 1112 }, isMobile: true, hasTouch: true } },
+    // Emulation cannot certify a physical phone's keyboard, memory or touch hardware.
+    {
+      name: "phone",
+      use: {
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+      },
+    },
+  ],
+  webServer: {
+    command: "node scripts/local-test-server.mjs",
+    url: "http://127.0.0.1:5176",
+    reuseExistingServer: false,
+    timeout: 120_000,
+  },
+});

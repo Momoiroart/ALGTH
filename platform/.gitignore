@@ -1,0 +1,6 @@
+.pnpm-store/
+.local/
+coverage/
+supabase/.branches/
+supabase/.temp/
+*.tsbuildinfo

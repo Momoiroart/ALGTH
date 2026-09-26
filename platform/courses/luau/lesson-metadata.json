@@ -1,0 +1,278 @@
+[
+  {
+    "id": "find-the-platform",
+    "courseId": "luau",
+    "module": 1,
+    "order": 1,
+    "title": {
+      "en": "Find the missing platform",
+      "th": "ค้นหาแพลตฟอร์มที่หายไป"
+    },
+    "minutes": 5,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "find-the-platform:0"
+    ]
+  },
+  {
+    "id": "use-a-variable",
+    "courseId": "luau",
+    "module": 1,
+    "order": 2,
+    "title": {
+      "en": "Give your variable a job",
+      "th": "ให้ตัวแปรทำงาน"
+    },
+    "minutes": 6,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "use-a-variable:0",
+      "use-a-variable:1"
+    ]
+  },
+  {
+    "id": "make-it-solid",
+    "courseId": "luau",
+    "module": 1,
+    "order": 3,
+    "title": {
+      "en": "A bridge you can stand on",
+      "th": "สะพานที่ยืนได้จริง"
+    },
+    "minutes": 6,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "make-it-solid:0",
+      "make-it-solid:1"
+    ]
+  },
+  {
+    "id": "call-a-function",
+    "courseId": "luau",
+    "module": 1,
+    "order": 4,
+    "title": {
+      "en": "One function. Two platforms.",
+      "th": "หนึ่งฟังก์ชัน สองแพลตฟอร์ม"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "call-a-function:0",
+      "call-a-function:1",
+      "call-a-function:2"
+    ]
+  },
+  {
+    "id": "build-the-route",
+    "courseId": "luau",
+    "module": 1,
+    "order": 5,
+    "title": {
+      "en": "Build your own way across",
+      "th": "สร้างทางข้ามด้วยตัวเอง"
+    },
+    "minutes": 10,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "build-the-route:0",
+      "build-the-route:1",
+      "build-the-route:2"
+    ]
+  },
+  {
+    "id": "if-solid",
+    "courseId": "luau",
+    "module": 2,
+    "order": 6,
+    "title": {
+      "en": "Choose with if",
+      "th": "เลือกด้วย if"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "if-solid:0"
+    ]
+  },
+  {
+    "id": "loop-bridge",
+    "courseId": "luau",
+    "module": 2,
+    "order": 7,
+    "title": {
+      "en": "Repair a whole folder",
+      "th": "ซ่อมทั้งโฟลเดอร์"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "loop-bridge:0"
+    ]
+  },
+  {
+    "id": "color-table",
+    "courseId": "luau",
+    "module": 2,
+    "order": 8,
+    "title": {
+      "en": "Keep settings in a table",
+      "th": "เก็บการตั้งค่าในตาราง"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "color-table:0"
+    ]
+  },
+  {
+    "id": "touch-gate",
+    "courseId": "luau",
+    "module": 3,
+    "order": 9,
+    "title": {
+      "en": "Listen for a touch",
+      "th": "รับเหตุการณ์สัมผัส"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "touch-gate:0"
+    ]
+  },
+  {
+    "id": "kill-brick",
+    "courseId": "luau",
+    "module": 3,
+    "order": 10,
+    "title": {
+      "en": "Build a kill brick",
+      "th": "สร้างบล็อกอันตราย"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "kill-brick:0"
+    ]
+  },
+  {
+    "id": "teleport-pad",
+    "courseId": "luau",
+    "module": 3,
+    "order": 11,
+    "title": {
+      "en": "Teleport to the island",
+      "th": "เทเลพอร์ตไปเกาะ"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "teleport-pad:0"
+    ]
+  },
+  {
+    "id": "return-value",
+    "courseId": "luau",
+    "module": 4,
+    "order": 12,
+    "title": {
+      "en": "Return a result",
+      "th": "คืนค่าจากฟังก์ชัน"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "return-value:0"
+    ]
+  },
+  {
+    "id": "module-tools",
+    "courseId": "luau",
+    "module": 4,
+    "order": 13,
+    "title": {
+      "en": "Create a tool module",
+      "th": "สร้างโมดูลเครื่องมือ"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "module-tools:0"
+    ]
+  },
+  {
+    "id": "reward-module",
+    "courseId": "luau",
+    "module": 4,
+    "order": 14,
+    "title": {
+      "en": "A reusable reward rule",
+      "th": "กฎรางวัลที่ใช้ซ้ำได้"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "reward-module:0"
+    ]
+  },
+  {
+    "id": "leaderstats-coins",
+    "courseId": "luau",
+    "module": 5,
+    "order": 15,
+    "title": {
+      "en": "Update a player score",
+      "th": "อัปเดตคะแนนผู้เล่น"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "leaderstats-coins:0"
+    ]
+  },
+  {
+    "id": "load-score",
+    "courseId": "luau",
+    "module": 5,
+    "order": 16,
+    "title": {
+      "en": "Load a saved score",
+      "th": "โหลดคะแนนที่บันทึกไว้"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "load-score:0"
+    ]
+  },
+  {
+    "id": "save-score",
+    "courseId": "luau",
+    "module": 5,
+    "order": 17,
+    "title": {
+      "en": "Safely update a score",
+      "th": "อัปเดตคะแนนที่เก็บไว้"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "save-score:0"
+    ]
+  },
+  {
+    "id": "independent-world",
+    "courseId": "luau",
+    "module": 5,
+    "order": 18,
+    "title": {
+      "en": "Build your own finish",
+      "th": "สร้างเส้นชัยด้วยตัวเอง"
+    },
+    "minutes": 8,
+    "contentVersion": "luau-2026-09-v1",
+    "checkIds": [
+      "independent-world:0"
+    ]
+  }
+]

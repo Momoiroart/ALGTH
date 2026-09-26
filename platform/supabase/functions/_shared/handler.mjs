@@ -1,0 +1,104 @@
+import { ApiError, requireValue, text, uuid, username, password, email, secret, hash, boundedJson, cors } from './auth-core.mjs';
+const checked = result => { if (result.error) throw new ApiError(409, 'operation_failed'); return result.data; };
+export function createHandler(action, client, settings) {
+ return async request => {
+  let headers = {'Content-Type':'application/json','Cache-Control':'no-store'};
+  try {
+   headers = cors(request, settings.origins);
+   if (request.method === 'OPTIONS') return new Response(null,{status:204,headers});
+   requireValue(request.method === 'POST',405,'method_not_allowed');
+   const authorization = request.headers.get('authorization') || '';
+   requireValue(/^Bearer [^\s]+$/.test(authorization),401,'authentication_required');
+   const identity = await client.auth.getUser(authorization.slice(7));
+   requireValue(!identity.error && identity.data?.user,401,'authentication_required');
+   const user = identity.data.user;
+   const body = await boundedJson(request);
+   // Invite acceptance permits a verified Auth user who has not joined an org yet.
+   if (action === 'accept-parent-invite') {
+    requireValue(user.email_confirmed_at && user.email,403,'verified_email_required');
+    requireValue(typeof body.token === 'string' && /^[a-f0-9]{48}$/.test(body.token));
+    checked(await client.rpc('accept_parent_token',{p_user:user.id,p_hash:await hash(body.token)}));
+    return Response.json({ok:true},{headers});
+   }
+   const actor = checked(await client.from('profiles').select('id,org_id,status').eq('id',user.id).single());
+   requireValue(actor?.status === 'active',403,'active_account_required');
+   const roles = checked(await client.from('user_roles').select('role').eq('user_id',user.id).eq('org_id',actor.org_id)).map(row=>row.role);
+   const admin = roles.includes('admin');
+   const manageClass = async classId => {
+    const record = checked(await client.from('classes').select('id,org_id,teacher_id,status').eq('id',uuid(classId)).single());
+    requireValue(record.org_id === actor.org_id && record.status === 'active' && (admin || roles.includes('teacher') && record.teacher_id === user.id),403,'class_access_denied');return record;
+   };
+   const manageStudent = async studentId => {
+    uuid(studentId);
+    const target = checked(await client.from('student_profiles').select('user_id,org_id').eq('user_id',studentId).single());
+    requireValue(target.org_id === actor.org_id,403,'student_access_denied');
+    // A teacher must never reset an administrator's credentials through a dual-role account.
+    const targetRoles=checked(await client.from('user_roles').select('role').eq('user_id',studentId));
+    requireValue(admin || targetRoles.every(row=>row.role==='student'),403,'student_access_denied');
+    if (!admin) {
+     requireValue(roles.includes('teacher'),403,'student_access_denied');
+     const memberships=checked(await client.from('class_members').select('class_id').eq('student_id',studentId).eq('org_id',actor.org_id));
+     const classes=checked(await client.from('classes').select('id').eq('org_id',actor.org_id).eq('teacher_id',user.id).eq('status','active'));
+     requireValue(classes.some(c=>memberships.some(m=>m.class_id===c.id)),403,'student_access_denied');
+    }
+    return target;
+   };
+   let result={ok:true};
+   if(action==='change-student-password') {
+    requireValue(roles.includes('student'),403,'student_required');
+    const student=checked(await client.from('student_profiles').select('user_id,org_id').eq('user_id',user.id).eq('org_id',actor.org_id).single());
+    requireValue(student?.user_id===user.id,403,'student_required');
+    const next=password(body.password);
+    checked(await client.auth.admin.updateUserById(user.id,{password:next}));
+    checked(await client.from('student_profiles').update({must_change_password:false}).eq('user_id',user.id).eq('org_id',actor.org_id));
+   } else if(action==='provision-students') {
+    const cls=await manageClass(body.class_id);
+    requireValue(Array.isArray(body.students)&&body.students.length>0&&body.students.length<=25);
+    const entries=body.students.map(entry=>{requireValue(entry && typeof entry==='object' && !Array.isArray(entry));return {username:username(entry.username),display_name:text(entry.display_name,1,100)};});
+    requireValue(new Set(entries.map(entry=>entry.username)).size===entries.length);
+    requireValue(/^[a-z0-9.-]+$/.test(settings.studentDomain),500,'server_configuration');
+    const created=[]; const cards=[];
+    try {
+     for(const entry of entries) {
+      const temporary=secret(12);
+      const auth=checked(await client.auth.admin.createUser({email:`${entry.username}@${settings.studentDomain}`,password:temporary,email_confirm:true}));
+      requireValue(auth.user?.id,500,'operation_failed');created.push(auth.user.id);
+      checked(await client.rpc('provision_student_record',{p_actor:user.id,p_class:cls.id,p_user:auth.user.id,p_username:entry.username,p_name:entry.display_name}));
+      cards.push({user_id:auth.user.id,username:entry.username,temporary_password:temporary});
+     }
+    } catch(error) {
+     let failed=false;
+     for(const id of created) {try {const cleanup=await client.auth.admin.deleteUser(id);if(cleanup.error)failed=true;}catch{failed=true;}}
+     if(failed) throw new ApiError(500,'provision_cleanup_required');
+     throw error;
+    }
+    result={ok:true,cards};
+   } else if(action==='reset-student-password') {
+    await manageStudent(body.student_id);const temporary=secret(12);
+    // Fail closed: the gate is raised before changing Auth; leave it raised on failure.
+    checked(await client.from('student_profiles').update({must_change_password:true,onboarding_complete:false}).eq('user_id',body.student_id).eq('org_id',actor.org_id));
+    checked(await client.auth.admin.updateUserById(body.student_id,{password:temporary}));
+    result={ok:true,temporary_password:temporary};
+   } else if(action==='invite-parent') {
+    await manageStudent(body.student_id);const recipient=email(body.email);const token=secret();
+    checked(await client.from('parent_invites').insert({org_id:actor.org_id,student_id:body.student_id,created_by:user.id,recipient_email:recipient,token_hash:await hash(token),expires_at:new Date(Date.now()+72*3600000).toISOString()}));
+    result={ok:true,token,expires_in_seconds:72*3600};
+   } else if(action==='freeze-account') {
+    requireValue(admin,403,'admin_required');uuid(body.user_id);
+    requireValue(body.user_id!==user.id && typeof body.frozen==='boolean',400,'invalid_request');
+    const target=checked(await client.from('profiles').select('org_id').eq('id',body.user_id).single());
+    requireValue(target.org_id===actor.org_id,403,'account_access_denied');
+    if(body.frozen) {
+     checked(await client.from('profiles').update({status:'frozen'}).eq('id',body.user_id).eq('org_id',actor.org_id));
+     checked(await client.auth.admin.updateUserById(body.user_id,{ban_duration:'876000h'}));
+    } else {
+     checked(await client.auth.admin.updateUserById(body.user_id,{ban_duration:'none'}));
+     checked(await client.from('profiles').update({status:'active'}).eq('id',body.user_id).eq('org_id',actor.org_id));
+    }
+   } else throw new ApiError(404,'unknown_operation');
+   return Response.json(result,{headers});
+  } catch(error) {
+   return Response.json({error:error instanceof ApiError ? error.message : 'operation_failed'},{status:error instanceof ApiError ? error.status : 500,headers});
+  }
+ };
+}
