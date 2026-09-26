@@ -4,3 +4,8 @@ coverage/
 supabase/.branches/
 supabase/.temp/
 *.tsbuildinfo
+
+# Local secrets: keep the public example only.
+.env
+.env.*
+!.env.example
