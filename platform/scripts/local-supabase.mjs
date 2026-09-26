@@ -192,7 +192,7 @@ try {
     await writeLocalEnv();
   } else if (action === "reset") {
     console.log(
-      "Resetting only this local development database from migrations and seed.sql.",
+      "Resetting only this local development database from migrations and the seed files in supabase/seed/.",
     );
     await supabase(["db", "reset", "--local", "--yes"], "reset");
     await verifyLoopbackBindings();

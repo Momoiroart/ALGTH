@@ -36,7 +36,7 @@ pnpm test:e2e
 
 Use the same `npm exec --yes --package=pnpm@10.34.5 --` prefix if pnpm is not on PATH. The browser suite uses installed Microsoft Edge and requires the real local database. Its screenshots and report are written to ignored `test-results/`. It covers four role previews in both languages at 390 × 844 and 1440 × 900, keyboard navigation, language persistence, accessibility, and recovery from a malformed response. Emulation does not replace a physical iPhone, iPad or Android test.
 
-`db:reset` rebuilds **only this local development database** from migrations and `seed.sql`. Phase 0 intentionally seeds no people or school records. `test:db` runs pgTAP against the tableless `platform_health()` function. There are no application tables or RLS policies yet; these checks are not evidence of future role isolation.
+`db:reset` rebuilds **only this local development database** from migrations and the seed files in `supabase/seed/`. Phase 0 intentionally seeds no people or school records. `test:db` runs pgTAP against the tableless `platform_health()` function. There are no application tables or RLS policies yet; these checks are not evidence of future role isolation.
 
 Use `pnpm db:status` for a key-free status summary and `pnpm db:stop` to stop the stack while retaining local Docker volumes.
 

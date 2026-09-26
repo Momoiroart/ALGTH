@@ -40,7 +40,7 @@ Helpers `current_org()`, `has_role(role,org=current_org())`, `teaches_class(clas
 
 ## Local synthetic fixtures
 
-Only `db reset --local` should load seed.sql. Never upload these demo accounts to hosted production. All demo passwords are deliberately public: `LocalDemo!2026`.
+Only `db reset --local` should load the seed files in supabase/seed/. Never upload these demo accounts to hosted production. All demo passwords are deliberately public: `LocalDemo!2026`.
 
 | Login | Role / scenario | User UUID suffix |
 | --- | --- | --- |
