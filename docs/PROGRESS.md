@@ -181,7 +181,9 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 **Phase 2 student core — 27 September 2026 (CLAUDE solo, branch `claude/phase2-student`, 83c3f95, not merged)**
 - Done: lesson route (lazy), world page (placeholder until Phase 3), course map from `get_my_course_map` with class/unit selectors, Total/Learning/Completed/Locked counts and Mastered/Completed/Current/Ready/Locked cards, dashboard "Keep building", lesson text in i18n. Fixed: the Luau runtime could not run in any browser (luau-web aborts in a Web Worker); Vite workers now ES modules.
 - Gate evidence: `tests/learning.spec.ts` — fresh student finishes Foundations (5 lessons) in the real runtime, locked lesson closed by URL, progress and code survive sign-out with browser storage cleared; desktop, Thai tablet, phone. Playwright 39/39, typecheck, build, Vitest 65+1, Luau runtime 27/27, pgTAP 428.
-- Left: course version pinning (in progress), Thai wording review of new course-map labels, Luau runtime tests are not part of `pnpm test`, two Run buttons show on phone lessons (original design), Robotics not routed (Phase 7).
+- Also on the branch (0dd6289): one Run button on phones, clearer output after a quiet run, and `pnpm test` now runs the Luau (27) and Robotics (35) course tests.
+- Left: course version pinning waits for the Owner's A/B choice (TEAM_CHAT); Thai wording review of the new course-map labels; Robotics not routed (Phase 7).
+- Reviews done solo: `gpt/pay-regressions` approved (129,600-case match with SalaryRevision); `gpt/import-parser` needs 3 fixes (real CSV has repeated headers; year-boundary dates; tests not in pnpm test/typecheck).
 
 **Claude's next steps once approved:** route LessonPage and the world page, then pass the Phase 2 gate (Foundations completed, progress survives logout); route FamilyPage and AcceptInvitePage after the `sessions` question is settled with GPT.
 
