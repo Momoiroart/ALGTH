@@ -14,6 +14,8 @@ WalnutRobotic/
 
 # Private teaching-history source data must never be committed.
 data/
+# Course content folders are not private data.
+!platform/courses/*/src/data/
 
 # Local reference copies and handoff archives; never commit.
 LuauGame - Copy/
