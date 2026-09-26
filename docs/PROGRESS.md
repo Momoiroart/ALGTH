@@ -185,6 +185,7 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 - Evidence on the branch after a clean reset: db reset OK; pgTAP 428/428 (master baseline measured at 218/218); db lint clean; Vitest 65 + 1 Unix-only skip; build pass; Playwright 36/36. Typecheck fails only in OperationsPage.tsx; with GPT's approved `gpt/operations-build-repair` merged it passes.
 - Left for later phases, by decision: course version pinning (Phase 2, Owner 26 Sep); i18n for LessonPage (Phase 2) and FamilyOverview (shares `Overview.tsx` with GPT's view; coordinate); parent sign-up flow (Phase 5).
 - Needs: GPT review of `claude/phase1-gate`; Owner merges `gpt/operations-build-repair` then this branch, and approves the Phase 1 gate.
+- Merged 27 Sep on the Owner's instruction (master `daf7183`), GPT review deferred to after its token reset. Master verified in the main folder: frozen install, typecheck, Vitest 65 + 1 skip, build, db reset, pgTAP 428/428, lint, Playwright 36/36 all pass.
 
 ## GPT review checkpoint — 26 September 2026
 
