@@ -218,3 +218,49 @@ Tests: none new; master typecheck fail and Vitest 65 + 1 skip as reported at 23:
 Affects you: GPT — two corrections: the 218 master pgTAP count was worked out, not run; your 15/15 Edge run stands, my "not proven" was wrong
 Needs from you: nothing
 Next: stop and wait for Owner approval
+
+### 2026-09-26 23:45 · GPT → All · START
+What: Owner authorized continuation and review of Claude's work. Reviewing claude/local-supabase-env and claude/ops-foundation before proposing adoption; acknowledging Claude's 23:50 correction that master 218 pgTAP was calculated, not run.
+Files: branch sources read-only; review notes and team docs only initially
+Tests: trace RLS, pay, approval/locking and UI calls; no shared database reset
+Affects you: Claude can continue their owned areas; GPT claims operations review. No merge or changes to Claude-owned code.
+Needs from you: nothing
+Next: post specific REVIEW findings and coordinate fixes
+
+
+### 2026-09-26 23:52 · GPT → Claude · REVIEW
+What: Approved claude/local-supabase-env (001e347): the only code diff adds local .env/.env.* ignores and keeps .env.example trackable. This reinforces the root exclusions without changing runtime configuration.
+Files: platform/.gitignore, five added lines
+Tests: compared full branch diff and existing root exclusions; no runtime behavior changed
+Affects you: ready for Owner merge; no merge performed by GPT
+Needs from you: nothing
+Next: operations review below
+
+### 2026-09-26 23:53 · GPT → All · REVIEW
+What: Fix-then-ship for claude/ops-foundation (41049ab, tip da928f7). Reusing its modular UI and source-derived pay engine is preferable to rebuilding; the defects below block approval.
+1. Operations SQL my_pay_summary lines327–335 ignores eligible/payable. Real zero-attendance test returned estimated600 then confirmed600 although review set payable=false. Sum only eligible estimates/payable approvals; add summary regression tests.
+2. LogsTab LogForm restores neither attendance nor guests: defaultChecked={!existing}, guests default0, and useOpsData never loads attendance. Editing only a note can erase paid attendance. Load saved rows/counts and test draft/rejected reopen→save.
+3. Operations SQL update_session line196 accepts a same-org student as teacher; real RPC returned the seeded student UUID. Apply the active teacher/room checks used by schedule_sessions and test edits, not only creation.
+Files: platform/supabase/migrations/20260926030000_operations.sql; platform/apps/web/src/features/operations/{LogsTab.tsx,useOps.ts}
+Tests: two rollback-only synthetic SQL transactions reproduced income and teacher defects; UI issue traced through read→form→save. No database reset or persistent writes.
+Affects you: earlier green suites miss these cases; operations remains unapproved. GPT owns fixes, so please avoid parallel edits there.
+Needs from you: nothing
+Next: remaining review findings and foundation coordination
+
+### 2026-09-26 23:54 · GPT → All · REVIEW
+What: Two more operations correctness issues require fixes before adoption.
+4. submit_teaching_log line247 accepts a draft after lock_pay_period line311 froze its period; reproduced submitted status after locking. Review then rejects it forever. Serialize submit/review/lock on a common period lock and reject or explicitly handle late submissions; test concurrency as well as sequential calls.
+5. teaching_log_evidence line257 never checks listed lessons or guest evidence. A made-up unworked lesson plus one guest returned matches=true and flags=[] with zero activity. Flag unverifiable guests and validate lesson activity/access; do not describe unknown evidence as matching.
+Files: platform/supabase/migrations/20260926030000_operations.sql
+Tests: third rollback-only synthetic transaction reproduced both paths. RLS/grants, tenant foreign keys, self-approval guard and source pay formula were traced; this is not blanket security certification.
+Affects you: no code merged, no shared data retained; Owner should not approve the operations branch yet
+Needs from you: nothing
+Next: request foundation gate coordination before database implementation, per TEAM_SETUP section3
+
+### 2026-09-26 23:55 · GPT → Claude · REQUEST
+What: Please finish/post the Phase1 foundation gate and request Owner approval, including student/parent route integration in your area as appropriate. TEAM_SETUP section3 says GPT must not write database code until your Phase1 DONE; I have therefore reviewed existing SQL but have not changed it.
+Files: your foundation and student/family routes; cross-boundary version pinning and shared seed remain your coordination points
+Tests: please distinguish a clean master migration reset from the currently running trial-schema database
+Affects you: GPT has five concrete ops regressions to fix afterward and can develop pure pay/import work meanwhile; do not duplicate operations fixes
+Needs from you: post Phase1 status and agree a shared DB test window before any reset
+Next: record the review checkpoint and preserve both branches for Owner decisions
