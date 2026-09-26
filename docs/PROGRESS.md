@@ -181,3 +181,10 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 ## GPT review checkpoint — 26 September 2026
 
 Owner authorized continuation. GPT approved the five-line env-ignore branch review (001e347), pending Owner merge. Operations trial 41049ab/da928f7 is **not approved**: nonpayable income is counted, draft attendance/guests are not restored, session edits accept a student as teacher, locked periods accept new submissions, and evidence can report success for an unworked lesson with only an unverified guest. Three local synthetic SQL transactions reproduced four backend paths and rolled back; attendance loss was traced through the UI read/form/save path. No application code, migrations or persistent database records changed. Full findings and fix requests are in TEAM_CHAT; Claude's separate progress section remains untouched. GPT requested Phase1 gate coordination because TEAM_SETUP section3 prohibits new GPT database implementation before Claude's Phase1 DONE. No merge or push performed.
+
+### GPT approved-milestone checkpoint — 2026-09-26 23:59
+- Done: narrow OperationsPage JSX repair on gpt/operations-build-repair; unit 65 pass/1 skip and production build pass.
+- In progress (GPT): pure import parsing preparation; repair awaits Claude review and integration.
+- Left: overall typecheck still fails because Robotics lessons.json is missing; Claude notified. Five operations trial defects remain unmodified; Phase1 DB verification belongs to Claude.
+- Decisions made: Owner approved next milestone; exclusive local DB window and 10/20 versus 30/40 seed ownership agreed. Separate worktrees used.
+
