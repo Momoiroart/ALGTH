@@ -7,12 +7,13 @@ import type { LearningEvidence } from '@algorithmics/course-sdk';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { DataState } from './StudentHome';
+import { useStudentCopy } from './copy';
 
 type Progress = { draft_code: string; hints_used: number; answer_revealed: boolean; attempts: number; content_version: string; updated_at: string };
 type SavedState = { id: string; slug: string; kind: string; content_version: string; progress: Progress|null; prediction: 'pass'|'more'|'unsure'|null; note: string };
 type Award = { completed: boolean; alreadyCompleted: boolean; xpAwarded: number; totalXp: number; level: number };
 export default function LessonPage() {
-  const { lessonId = '' } = useParams(); const auth = useAuth(); const en = auth.locale === 'en';
+  const { lessonId = '' } = useParams(); const auth = useAuth(); const t = useStudentCopy();
   const query = useQuery({ queryKey: ['lesson',auth.session?.user.id,lessonId], queryFn: async (): Promise<SavedState|null> => {
     const client = await getSupabaseClient(); const user = auth.session!.user.id;
     const [lesson, progress, prediction, note] = await Promise.all([
@@ -27,11 +28,11 @@ export default function LessonPage() {
   if (query.isPending) return <DataState loading/>;
   if (query.isError) return <DataState error retry={() => void query.refetch()}/>;
   const source = query.data && lessons.find(lesson => lesson.id === query.data!.slug);
-  if (!query.data || !source) return <><Link to="/learn/courses">← {en ? 'My lessons' : 'บทเรียนของฉัน'}</Link><DataState empty={en ? 'This lesson is not open for your class yet.' : 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียนของเธอ'}/></>;
+  if (!query.data || !source) return <><Link to="/learn/courses">← {t.myLessons}</Link><DataState empty={t.notOpen}/></>;
   return <SavedLesson key={`${auth.session!.user.id}:${lessonId}`} saved={query.data} lesson={source}/>;
 }
 function SavedLesson({ saved, lesson }: { saved: SavedState; lesson: Lesson }) {
-  const auth = useAuth(); const en = auth.locale === 'en'; const queries = useQueryClient();
+  const auth = useAuth(); const t = useStudentCopy(); const queries = useQueryClient();
   const draftKey = `algorithmics.draft.${auth.session!.user.id}.${saved.id}`;
   const [initialCode] = useState(() => {
     try { const local = JSON.parse(localStorage.getItem(draftKey) || 'null'); if (local?.version === saved.content_version && typeof local.code === 'string' && local.code.length <= 20000) return local.code as string; } catch { /* Server draft remains available. */ }
@@ -85,5 +86,5 @@ function SavedLesson({ saved, lesson }: { saved: SavedState; lesson: Lesson }) {
     await queries.invalidateQueries({queryKey:['student-summary',auth.session?.user.id]});
     await queries.invalidateQueries({queryKey:['student-lessons',auth.session?.user.id]});
   };
-  return <div className="lesson-page"><header className="lesson-header"><Link to="/learn/courses"><ArrowLeft size={18}/>{en?'My lessons':'บทเรียนของฉัน'}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? (en?'Not saved yet — your code is kept on this device.':'ยังไม่บันทึก โค้ดยังอยู่ในเครื่องนี้') : saving ? (en?'Saving…':'กำลังบันทึก…') : (en?'Saved':'บันทึกแล้ว')}</span>{error&&<button onClick={()=>void saveCode(lastCode.current).catch(()=>undefined)}>{en?'Try saving again':'ลองบันทึกอีกครั้ง'}</button>}</header>{award&&<div className="lesson-celebration" role="status"><CheckCircle2 size={21}/>{en?'You did it!':'ทำได้แล้ว!'} {award.xpAwarded>0?`+${award.xpAwarded} XP`:(en?'Already in your learning story':'บันทึกในเรื่องราวการเรียนรู้แล้ว')} · {en?'Level':'เลเวล'} {award.level}<Link to="/learn/world">{en?'Visit my world':'ไปที่โลกของฉัน'} →</Link></div>}<LessonPlayground lesson={lesson} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialPrediction={saved.prediction} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete} fullStudioHref={`/studio?course=luau&lesson=${saved.id}`} experimentHref={`/studio?course=luau&lesson=${saved.id}&experiment=1`} cosmetics={{shirt:auth.student?.theme_color || '#7652c8',pants:'#34415e',hat:null,props:[]}}/></div>;
+  return <div className="lesson-page"><header className="lesson-header"><Link to="/learn/courses"><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving ? t.saving : t.saved}</span>{error&&<button onClick={()=>void saveCode(lastCode.current).catch(()=>undefined)}>{t.trySaveAgain}</button>}</header>{award&&<div className="lesson-celebration" role="status"><CheckCircle2 size={21}/>{t.didIt} {award.xpAwarded>0?`+${award.xpAwarded} XP`:t.alreadyInStory} · {t.level} {award.level}<Link to="/learn/world">{t.visitWorld} →</Link></div>}<LessonPlayground lesson={lesson} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialPrediction={saved.prediction} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete} fullStudioHref={`/studio?course=luau&lesson=${saved.id}`} experimentHref={`/studio?course=luau&lesson=${saved.id}&experiment=1`} cosmetics={{shirt:auth.student?.theme_color || '#7652c8',pants:'#34415e',hat:null,props:[]}}/></div>;
 }

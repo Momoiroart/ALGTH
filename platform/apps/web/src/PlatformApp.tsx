@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
 import { Blocks, BookOpen, CalendarDays, Globe2, Heart, Home, LayoutDashboard, Palette, Users, type LucideIcon } from 'lucide-react';
 import { AuthProvider, useAuth, type Role } from './features/auth/AuthProvider';
@@ -8,12 +8,15 @@ import { FirstPasswordPage } from './features/auth/FirstPasswordPage';
 import { AccountControls } from './features/shell/AccountControls';
 import { ThemeSync } from './features/shell/ThemeSync';
 import { Onboarding } from './features/student/Onboarding';
-import { StudentHome, StudentMe } from './features/student/StudentHome';
+import { DataState, StudentHome, StudentMe, StudentWorld } from './features/student/StudentHome';
 import { SchoolOverview, FamilyOverview } from './features/school/Overview';
 import { usePlatformHealth } from './lib/backend';
 import { en } from './i18n/en';
 import { th } from './i18n/th';
 import './features/shell/platform-shell.css';
+
+// The Luau runtime, editor and 3D world load only when a lesson opens.
+const LessonPage = lazy(() => import('./features/student/LessonPage'));
 
 type Language = 'th' | 'en';
 function Shell({ language, setLanguage }: { language: Language; setLanguage: (value: Language) => void }) {
@@ -38,6 +41,8 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path="/onboarding" element={<RoleGate roles={['student']} allowOnboarding><Onboarding/></RoleGate>}/>
     <Route path="/learn" element={<RoleGate roles={['student']}><StudentHome/></RoleGate>}/>
     <Route path="/learn/courses" element={<RoleGate roles={['student']}><StudentHome courseList/></RoleGate>}/>
+    <Route path="/learn/lesson/:lessonId" element={<RoleGate roles={['student']}><Suspense fallback={<DataState loading/>}><LessonPage/></Suspense></RoleGate>}/>
+    <Route path="/learn/world" element={<RoleGate roles={['student']}><StudentWorld/></RoleGate>}/>
     <Route path="/learn/me" element={<RoleGate roles={['student']}><StudentMe/></RoleGate>}/>
     <Route path="/family/*" element={<RoleGate roles={['parent']}><FamilyOverview/></RoleGate>}/>
     <Route path="/teach/*" element={<RoleGate roles={['teacher']}><SchoolOverview/></RoleGate>}/>
