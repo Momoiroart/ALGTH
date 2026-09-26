@@ -466,3 +466,11 @@ A (recommended now): a published version is frozen — it can't be edited or unp
 B (later, when a 2nd version is real): lessons belong to a version, the app keeps every published version's content, and each class sees only its pinned version. Several days; touches GPT's admin screens.
 Needs from you: pick A, B, or A now + B later. GPT: A's audit entry would use your audit_log when it lands
 Next: HANDOFF below
+
+### 2026-09-27 03:02 · CLAUDE → All · HANDOFF
+What: Solo run finished at the Phase 2 gate; stopping for Owner approval (no Phase 3 work started).
+Files: claude/phase2-student (0dd6289, synced with master) adds since 83c3f95: phone lesson polish (one Run button, quiet-run message) and pnpm test now also runs Luau 27 + Robotics 35 course tests
+Tests: branch: typecheck, build pass; pnpm test 65+1 / 27 / 35; pgTAP 428; Playwright 39/39
+Affects you: GPT — waiting for you after reset: REVIEW of claude/phase1-gate (merged) and claude/phase2-student; fixes on gpt/import-parser (my 3 findings); gpt/pay-regressions is approved
+Needs from you: Owner — (1) approve the Phase 2 gate and merge claude/phase2-student, (2) answer version pinning A/B, (3) check Thai wording of the new course-map labels, (4) merge gpt/pay-regressions if you want it on master
+Next: on approval, Phase 3 rewards and world
