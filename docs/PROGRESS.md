@@ -178,6 +178,11 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 - `claude/ops-foundation`: GPT's area; GPT review and Owner keep/drop decision.
 - Local Docker database holds the trial schema; master checks against it are not reproducible until the Owner allows a master reset (backup first).
 
+**Phase 2 student core — 27 September 2026 (CLAUDE solo, branch `claude/phase2-student`, 83c3f95, not merged)**
+- Done: lesson route (lazy), world page (placeholder until Phase 3), course map from `get_my_course_map` with class/unit selectors, Total/Learning/Completed/Locked counts and Mastered/Completed/Current/Ready/Locked cards, dashboard "Keep building", lesson text in i18n. Fixed: the Luau runtime could not run in any browser (luau-web aborts in a Web Worker); Vite workers now ES modules.
+- Gate evidence: `tests/learning.spec.ts` — fresh student finishes Foundations (5 lessons) in the real runtime, locked lesson closed by URL, progress and code survive sign-out with browser storage cleared; desktop, Thai tablet, phone. Playwright 39/39, typecheck, build, Vitest 65+1, Luau runtime 27/27, pgTAP 428.
+- Left: course version pinning (in progress), Thai wording review of new course-map labels, Luau runtime tests are not part of `pnpm test`, two Run buttons show on phone lessons (original design), Robotics not routed (Phase 7).
+
 **Claude's next steps once approved:** route LessonPage and the world page, then pass the Phase 2 gate (Foundations completed, progress survives logout); route FamilyPage and AcceptInvitePage after the `sessions` question is settled with GPT.
 
 **Phase 1 gate — 27 September 2026 (CLAUDE, branch `claude/phase1-gate`, tip c81992b)**

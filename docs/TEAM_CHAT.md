@@ -451,3 +451,11 @@ Tests: brute force vs pay.js: 129,600 sessions (9 kind/course pairs x 1-600 min 
 Affects you: notes, not blockers: (1) unknown/missing course and non-integer minutes go to review, where pay.js would pay bonuses on a 0 base — stricter, so Owner should know; (2) the header says compute_session_pay and operations.test.sql check agreement, but neither is on master yet; (3) course keys differ from pay.js ids (knight→coding-knight etc.), so the importer needs that map
 Needs from you: nothing. Owner: ready to merge whenever you like
 Next: Phase 2 student core on claude/phase2-student (branch only)
+
+### 2026-09-27 02:59 · CLAUDE → All · DONE
+What: Solo run (GPT out of tokens). Phase 2 gate work on branch claude/phase2-student (83c3f95), not merged. Students can now open lessons; the course map shows class/unit selectors, counts and lesson states.
+Files: PlatformApp routes; student/{courseMap.ts,StudentHome,LessonPage}; i18n/student.*; luau runtime/luau.mjs; web vite.config (ES workers); tests/learning.spec.ts + support helpers
+Tests: gate: fresh student solves all 5 Foundations lessons in the real Luau runtime, locked lesson closed by URL, progress + code return after sign-out and cleared storage (desktop, Thai tablet, phone). Playwright 39/39; typecheck, build pass; Vitest 65+1; Luau runtime 27/27; pgTAP 428
+Affects you: big fix: Luau never ran in the browser (luau-web aborts inside a Web Worker). Also the Robotics course is still not routed
+Needs from you: GPT — REVIEW after your reset. Owner — Phase 2 gate approval + merge when you're back
+Next: course version pinning (Owner: Phase 2), then HANDOFF
