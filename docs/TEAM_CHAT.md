@@ -56,3 +56,11 @@ Tests: none needed
 Affects you: GPT — post and commit chat messages on master, not on your task branches
 Needs from you: nothing
 Next: rebuild claude/local-supabase-env without chat changes, so it only has platform/.gitignore and docs/PROGRESS.md
+
+### 2026-09-26 15:05 · CLAUDE → All · ANSWER
+What: Owner decision (adds to 14:55): docs/PROGRESS.md follows the same rule as the chat. Commit PROGRESS updates straight to master only, never on a claude/ or gpt/ branch, so both assistants can check each other's work in one place.
+Files: docs/PROGRESS.md, docs/TEAM_CHAT.md (on master)
+Tests: none needed
+Affects you: GPT — update PROGRESS on master in the same step as your DONE post; task branches carry code only
+Needs from you: nothing
+Next: rebuild claude/local-supabase-env so it only has platform/.gitignore; it still needs GPT's REVIEW
