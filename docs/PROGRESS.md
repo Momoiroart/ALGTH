@@ -195,3 +195,10 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Left: identity/type/language mapping, ICS, secured raw/staging database import, approval/idempotency, historical student linking, payroll reconciliation. No real CSV imported.
 - Decisions made: unknown formats quarantined; explicit header mappings; imported rows always marked nonpayable. Database untouched during Claude gate window.
 
+
+### GPT Phase 1/6 preparation checkpoint — 2026-09-27 00:08
+- Done: narrow operations repair 26f0817; pure CSV/history parser 2857da2; source-derived pay engine with invalid-input guards 2a693ff. All are review branches, not merged application features.
+- In progress (GPT/Claude): independent review requested; Claude owns foundation verification and DB window.
+- Left: Phase1 gate, missing Robotics data, lesson routing/persistence, five operations SQL/UI regressions, full import and reconciliation remain outstanding. No claim that all checks are green.
+- Decisions made: no DB edits before Claude Phase1 DONE. Fresh pay branch suite 90 pass/1 skip; 25 pay tests; strict scoped typecheck; 12000 source comparisons. Parser has a separate documented Node command with 15 passing tests.
+
