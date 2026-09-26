@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { freshFirstLoginStudent, seedPassword } from './support/first-login-student';
 
 const scenarios = [
   { kind: 'student', user: 'demo.student.ready', path: '/learn', en: 'Hello, Demo Student Ready', th: 'สวัสดี Demo Student Ready' },
@@ -63,3 +64,46 @@ test('student login has username input, password visibility, useful failure and 
   await page.keyboard.press('Enter'); await expect(page.getByRole('main')).toBeFocused();
   await accessible(page);
 });
+for (const locale of ['en','th'] as const) {
+  test(`${locale} first login: own password, explorer onboarding, then straight to learning`, async ({page},info) => {
+    const copy = locale === 'en'
+      ? { first: 'Make this password yours', explorer: 'Make your explorer', hello: 'Hello,' }
+      : { first: 'ตั้งรหัสผ่านของตัวเอง', explorer: 'สร้างนักสำรวจของเธอ', hello: 'สวัสดี' };
+    const slot = ['desktop','tablet','phone'].indexOf(info.project.name) * 2 + (locale === 'th' ? 1 : 0);
+    const student = freshFirstLoginStudent(slot);
+    const newPassword = `Explorer-${slot}-garden`;
+    const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+
+    await signIn(page,student.username,false,locale,seedPassword);
+    await expect(page).toHaveURL(/\/first-password$/);
+    await expect(page.getByRole('heading',{level:1})).toHaveText(copy.first);
+    await accessible(page);
+    await page.goto('/learn'); await expect(page).toHaveURL(/\/first-password$/);
+    await page.locator('#new-password').fill('abc'); await page.locator('#confirm-password').fill('abc');
+    await page.locator('form .auth-primary').click();
+    await expect(page.locator('#new-password:invalid')).toHaveCount(1); await expect(page).toHaveURL(/\/first-password$/);
+    await page.locator('#new-password').fill(newPassword); await page.locator('#confirm-password').fill(`${newPassword}x`);
+    await page.locator('form .auth-primary').click(); await expect(page.getByRole('alert')).toBeVisible();
+    await page.locator('#new-password').fill(newPassword); await page.locator('#confirm-password').fill(newPassword);
+    await page.locator('form .auth-primary').click();
+
+    await expect(page).toHaveURL(/\/onboarding$/);
+    await expect(page.getByRole('heading',{level:1})).toHaveText(copy.explorer);
+    await accessible(page);
+    await page.goto('/learn'); await expect(page).toHaveURL(/\/onboarding$/);
+    for (let step = 0; step < 4; step++) await page.locator('.onboarding-actions .primary-button').click();
+    await page.locator('.world-name-label input').fill(`Garden ${slot}`);
+    await page.locator('.onboarding-actions .primary-button').click();
+
+    await expect(page).toHaveURL(/\/learn$/);
+    await expect(page.getByRole('heading',{level:1})).toHaveText(`${copy.hello} ${student.displayName}`);
+    await page.screenshot({path:info.outputPath(`${locale}-first-login-done.png`),fullPage:true,animations:'disabled'});
+    await page.locator('.account-signout').click(); await expect(page).toHaveURL(/\/login$/);
+
+    await signIn(page,student.username,false,locale,seedPassword);
+    await expect(page.getByRole('alert')).toBeVisible();
+    await signIn(page,student.username,false,locale,newPassword);
+    await expect(page).toHaveURL(/\/learn$/);
+    expect(errors).toEqual([]);
+  });
+}
