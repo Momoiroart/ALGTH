@@ -1,77 +1,145 @@
 # Algorithmics Thailand progress
 
-Updated 26 September 2026
+## GPT status reconciliation — 26 September 2026
 
-## Current status
+This section supersedes the older solo-build status. Inspected checkout: `master` at `0e59cf4` before this documentation update. The Owner requested a handoff and a stop; no implementation or merge is authorized by this task. TEAM_SETUP section 2 applies following the Owner's 21:55 correction. GPT owns teacher/admin/operations/pay/import and account Edge Functions; Claude owns foundation/student/parent/courses. Existing code uses `features/*`, not the planned `routes/*`; ownership follows function, not spelling.
 
-The owner approved the backup and then explicitly requested continuous implementation across all phases while away. That later instruction supersedes the build prompt's phase-by-phase approval stops. Work continues in `platform/`, with local commits only and no push. Original application sources remain preserved.
+**Master is not green:** a fresh `pnpm --dir platform typecheck` fails in `features/operations/OperationsPage.tsx` with unclosed section/fieldset and missing closing JSX (lines 25, 27, 36). The complete operations implementation is on unmerged `claude/ops-foundation` (code commit `41049ab`, branch tip `da928f7`). Do not conflate its evidence with master. `claude/local-supabase-env` (`001e347`) also awaits GPT review and Owner merge.
 
-The supplied hosted Supabase URL and publishable key are now in ignored `platform/apps/web/.env.local`. The public Auth endpoint verified them successfully. The hosted platform schema is not installed yet; the Supabase management integration was suggested and still needs connection. Browser tests use a separate local backend and port, so synthetic accounts never reach the hosted project.
+Evidence: earlier solo work passed 30 authentication/responsive/accessibility browser checks, 208 database assertions, 15 real account Edge checks, and 27 Luau runtime tests. These are historical checkpoints, not today's full-master certification. Claude's 22:10 post reports the trial branch passed Windows reset, 310 pgTAP assertions, lint, typecheck/build, 85 unit tests with one Unix-only skip, and 79 browser tests with two skips. GPT has not independently reviewed or rerun that branch.
 
-## Verified backup before setup
+Local development now uses Docker Supabase per the Owner's later instruction; hosted settings were backed up at `backups/20260926-141035-before-local-supabase-env/`. Cloud migrations/deployment are not verified. The original pre-build source and Git backup is `backups/20260926-021435-before-platform/`; Claude reports a database backup before the later reset at `backups/20260926-202721-before-db-reset/`. Private history remains excluded from Git.
 
-- `backups/20260926-021435-before-platform/source.zip`: 106 files, 27,666,275 bytes. Every ZIP entry was read back and matched against its source SHA-256.
-- `history.bundle`: 14,186,126 bytes; `git bundle verify` passed with complete history through `ed7881f`.
-- The backup includes uncommitted plans, build prompt, audit and exclusions. Ignored teaching-history data, credentials, dependencies, generated output and browser-local drafts are excluded.
-- Restore instructions and artifact/per-file hashes are alongside the backup.
+## Phase 0 — Audit and setup: implemented; preserve evidence
 
-## Phase 0 completed
+**Done**
+- Audited the three source apps and pay rules; compared Plan.md with Plan.docx; profiled private history by aggregate counts only.
+- Separate React/Vite pnpm workspace, local Docker Supabase, loopback-only port adapter and isolated browser-test server; verified source/Git backup.
+**In progress (who)**
+- GPT: this status reconciliation only. No active setup implementation.
+**Left**
+- Review the env-ignore branch; restore a green master through reviewed code, not by relabeling trial results.
+**Decisions made**
+- Owner chose React 19; retain original apps; local commits only, no push. Actual Luau reference is `D:/LuauGame - Copy`.
 
-- Read the build prompt, `Plan.md` and `Plan.docx` completely.
-- Shared the requested ten-point understanding; included it in the audit.
-- Verified matching normalized plan content, including all 12 Word tables.
-- Audited Robotics, the actual `D:/LuauGame - Copy` folder and SalaryRevision using three independent source reviews.
-- Identified reusable engines, renderers, learning components, themes, pay/date utilities and matching logic.
-- Copied the verified pay-rate and adjustment rules into the audit, with source references and wording/calculation conflicts.
-- Confirmed private-history shape/counts without exposing records. Added the required `data/` ignore rule and verified that no files under it are tracked.
-- Passed 14 synthetic checks of the existing pay/date utilities. No private records were used.
-- Recorded current setup-tool availability without installations, database connections or service startup.
+## Phase 1 — Foundation: substantial implementation; gate approval pending
 
-## Decisions made during the audit
+**Done**
+- Tenant profiles/roles/classes/content metadata, RLS helpers and policies, synthetic two-org accounts; real sessions, username/adult login, password gate, role guards, locale switch and theme preferences.
+- Six account Edge endpoints with local integration evidence; these transfer to GPT ownership.
+**In progress (who)**
+- Claude owns remaining foundation integration; GPT account functions and cross-review. Both paused pending Owner approval.
+**Left**
+- Independent RLS review; first-password/onboarding end-to-end gate; consistent i18n-file usage (inline bilingual strings remain); full seed/layout alignment with TEAM_SETUP.
+- Course version pinning/immutability was proposed but is not implemented in the inspected migrations. Complete parent account creation/verified-email invitation onboarding.
+**Decisions made**
+- Internal child Auth domain `students.algorithmics.invalid`, hidden from child UI; minimum password six characters; no privileged browser keys. Current monolithic seed.sql is not yet split by ownership.
 
-- Preserve all three application source trees; only audit documentation and the required privacy exclusion were changed.
-- Use `D:/LuauGame - Copy` as the actual folder corresponding to the prompt's `D:/Laugame-copy` spelling.
-- Treat pay calculations as observed implementation, not newly approved business policy.
-- Follow the explicit audit approval gate before the roadmap's setup work.
-- Keep historical test results distinct from fresh audit evidence.
-- Owner explicitly chose React 19 to reuse existing components; the plan's React 18 baseline is superseded by that choice.
-- Create the new pnpm workspace under `platform/` and retain all original application sources.
-- Use pnpm 10.34.5: the latest pnpm 12.6.0 npm Windows launcher failed reproducibly; its Node entry point worked, isolating the fault to the launcher. The pinned 10.34.5 launcher and installation passed.
-- Phase 0 connectivity uses a tableless, invoker-rights PostgreSQL health function. Identity, organization tables and role enforcement belong to Phase 1.
+## Phase 2 — Student core: half done
 
-## Current implementation and evidence
+**Done**
+- Avatar creator, basic student home/settings, 18 Luau lessons, actual bounded WASM worker, Three world and CodeMirror; package runtime tests passed historically.
+- Learning persistence RPCs and a LessonPage client implementation exist, including drafts, predictions, hints, notes, time and completion.
+**In progress (who)**
+- Claude: route integration, full course map and persisted lesson flow (paused).
+**Left**
+- PlatformApp has no `/learn/lesson/:lessonId`, `/studio` or `/learn/world` route. Lesson links currently fall through to home. LessonPage is not mounted.
+- Use safe course-map RPC for locked lessons; add class/unit selectors, progress counts and continue action. Validate Foundations completion through logout/reload; test network failures and note/draft race handling.
+- Visual QA of final lesson workspace and real-device checks; PWA installation.
+**Decisions made**
+- Desktop 4:4:2 with full guide and notebook; mobile tabs and fixed Run. Browser check evidence is accepted by the plan, not proof against a modified client.
 
-- Phase 0 baseline: TypeScript and production build passed; 20/20 browser checks passed in Thai/English at phone/desktop sizes, including accessibility, keyboard use and a real database round trip. Nine local database health assertions passed. Production dependency audit found no known vulnerabilities.
-- Local Docker services now bind explicitly to loopback; actual non-loopback connection attempts were rejected. An independently reproduced Docker exec protocol-switch hang was fixed; the foundation reset will recheck the full path.
-- 2026-09-26 (CLAUDE, one-time owner request): web app switched from the hosted project to local Docker Supabase. `apps/web/.env.local` regenerated by `env:local` (git-ignored); the hosted version is backed up in `backups/20260926-141035-before-local-supabase-env/`. Password sign-in returned 200 locally for the seeded admin, teacher, parent, student and frozen demo accounts (frozen blocking is enforced by the app, not Auth). To go back to hosted, copy the backup over `.env.local`.
-- 2026-09-26 (CLAUDE): git works again (owner added the safe.directory exception). Checked that `.env` files are ignored: the root `.gitignore` already covered them and the root `.env` has never been committed. Added the same `.env` rules to `platform/.gitignore` so `platform/` stays safe on its own. Owner is asked to rotate the Groq and Gemini keys in the root `.env`.
-- 2026-09-26 (CLAUDE): commit split prepared but not done. Plan: (1) commit the pre-existing work (platform/, team docs, Plan.docx, older PROGRESS changes) on `master`; (2) commit only my changes (platform/.gitignore env rules, my PROGRESS lines, my chat posts) on branch `claude/local-supabase-env` for Owner review. The first commit was blocked by a local permission check and is waiting for the Owner. The secret scan of the files to commit found only fake test values.
-- 2026-09-26 (CLAUDE): Owner allowed the commit. Pre-existing work committed on `master` (33b32a0). My changes committed on branch `claude/local-supabase-env`, waiting for a GPT REVIEW and Owner merge.
-- 2026-09-26 (CLAUDE): Owner decision: `docs/TEAM_CHAT.md` and `docs/PROGRESS.md` are committed on `master` only, so both assistants see the same chat and progress on every branch and can check each other's work. Task branches carry only code and other files.
-- 2026-09-26 (CLAUDE): Owner decision: CLAUDE now builds both the Claude and GPT areas until the Owner says otherwise. **Withdrawn 2026-09-26 21:55:** that was only for the cloud trial run. The TEAM_SETUP area split stays in force.
-- 2026-09-26 (CLAUDE, branch `claude/ops-foundation`, 694ee24): operations backend and teacher/admin pages. Rooms, sessions (database rejects double-booked rooms and teachers), class logs with attendance, evidence check, admin approve/reject, admin-confirmed effective-dated pay rates, period lock with payout totals, audit log. `packages/pay` holds the SalaryRevision rules (AUDIT.md 5.1) and the SQL pay function is tested against the same numbers. Also fixed: truncated OperationsPage (typecheck was failing), Robotics lessons.json hidden by the root `data/` ignore rule, duplicate React/CodeMirror copies. Evidence (Linux container, local Docker Supabase): `supabase db reset` OK; pgTAP 310/310 (92 new); db lint clean; Vitest 86/86; typecheck and build pass; Playwright 79 passed, 2 skipped by design (foundation + operations, Thai/English, 1440x900, 834x1112, 390x844). Studio was not started (Docker Hub rate limit); not needed for tests.
-- 2026-09-26 (CLAUDE, Windows): cloud work imported from the Owner's zip. Operations code is on local branch `claude/ops-foundation` (41049ab; cloud hash 694ee24). Windows checks: typecheck pass; Vitest 85 passed, 1 skipped (the documented Unix-only test); web build pass. Not run yet: `db reset` + pgTAP and Playwright, because reset would wipe the local database, including an account not in the seed. Waiting for Owner OK.
-- 2026-09-26 (CLAUDE): root `.gitignore` now ignores `LuauGame - Copy/`, `SalaryRevision/` and `*.zip` (local reference copies and handoff archives). Owner allowed the local database reset; backup first.
-- 2026-09-26 (CLAUDE, Windows, branch `claude/ops-foundation`): full suite run for the Owner after a database backup (`backups/20260926-202721-before-db-reset/`). `db reset` OK; pgTAP 310/310; db lint clean; Vitest 85 passed + 1 Unix-only skip; typecheck and build pass; Playwright 79 passed, 2 skipped (13 min, Edge, desktop/tablet/phone). Matches the cloud run. pnpm 10.34.5 installed for this Windows user. The local database now holds only seed data.
-- Latest unit run: 61 passed, one Unix-only half-close test skipped on Windows. The skip is documented in that test and is not a product gate.
-- Foundation: 14 tenant-scoped tables, role helpers, account/preferences procedures and row-level policies written; synthetic two-organization seed and policy checks are being completed.
-- Authentication: real Supabase sessions, student username login, adult email login, first-password gate, role selection, frozen-account handling and theme preferences written; route integration and Edge runtime validation in progress.
-- Luau: all 18 original lessons and the real bounded WASM runtime, Three renderer and editor ported. The new lesson shell follows the requested desktop 4:4:2 placement and mobile tabs. TypeScript surfaced missing Three/engine declarations; those are being fixed before the integration gate.
-- Edge functions: account provisioning/reset, first-password change, parent invitation/acceptance and account freezing implemented. Pure validation tests passed; actual local Edge integration remains to be run.
-- Preserve the latest owner's choices: React 19; continue autonomously; configure their hosted project; no push. Do not infer physical-device, robot, payroll-reconciliation or live-pilot completion from automated tests.
+## Phase 3 — Rewards and shared world: backend partial; world UI not started
 
-## Roadmap status
+**Done**
+- Server-only XP ledger/completion transaction with once-only awards, 50/20/10 rules and 200 XP levels; inventory, placements and achievement schema/RPCs with historical database tests.
+- Seed catalog definitions and reusable Three scene exist.
+**In progress (who)**
+- Claude: reward presentation and shared world integration (paused).
+**Left**
+- Mounted world editor, inventory/gift opening/equipping, dashboard XP, snapshot Storage policies, parent world snapshot, full ten achievement rules and compliments. Catalog definitions alone are not working rewards UI.
+**Decisions made**
+- One world across both courses; XP cannot be inserted directly by clients.
 
-| Phase | Status | Gate evidence |
-| --- | --- | --- |
-| 0 Audit and setup | Baseline verified; infrastructure hardening under recheck | Backup, build, 20 browser checks, 9 database checks |
-| 1 Foundation | In progress | Auth/UI/schema written; policy and Edge integration pending |
-| 2 Student core | In progress | 18 lessons and actual runtime ported; integration pending |
-| 3 Rewards and world | Not started | None |
-| 4 Teacher studio | Not started | None |
-| 5 Parent view | Not started | None |
-| 6 Operations | In progress (CLAUDE) | Schema, RLS, pay engine, logs/approval UI on `claude/ops-foundation`; Google Calendar and feedback-history imports not started; September 2569 reconciliation needs an Owner baseline |
-| 7 Robotics course | Not started | None |
-| 8 Cloud and pilot | Public connection verified; management access pending | Public Auth settings returned 200; platform RPC absent |
+## Phase 4 — Teacher studio: trial implementation, not merged
 
-Open questions and options are in `AUDIT.md` sections 7 and 8. Later owner instructions authorize continued implementation and hosted configuration; elapsed time is not used as consent. Private historical data stays outside logs, fixtures and commits. Physical robot/device validation and a two-week pilot require later real-world participation.
+**Done**
+- Master has simple teacher overview, account Edge APIs and lesson-access RLS.
+- Trial branch contains class roster/progress, account cards/reset/invites, lesson access and calendar/log/pay tabs.
+**In progress (who)**
+- GPT: review/adopt `claude/ops-foundation` after approval; not yet reviewed.
+**Left**
+- Fix master via reviewed branch; verify full teacher Today/review/stuck-student flow and planned access gate. Current master teacher subroutes render the generic overview.
+**Decisions made**
+- Claude's expansion into GPT areas was only a cloud trial; ownership reverted to GPT. Owner alone merges.
+
+## Phase 5 — Parent view: half done
+
+**Done**
+- Guardian scope, parent invite acceptance backend, simple linked-child overview; richer FamilyPage and AcceptInvitePage source plus teacher-note migration/tests exist.
+**In progress (who)**
+- Claude: parent route and complete invitation flow (paused); GPT owns account endpoint changes.
+**Left**
+- PlatformApp still mounts FamilyOverview, not FamilyPage; standalone invitation route is absent. Connect weekly metrics/notes/sessions, verified-email account creation and world snapshots; prove parent scope end to end.
+**Decisions made**
+- Only verified links grant child visibility; invitation tokens are hashed, expiring and single-use. Existing invite endpoint does not send email.
+
+## Phase 6 — Operations/pay/import: trial core built; imports not started
+
+**Done**
+- SalaryRevision pay audit and preliminary master pay/date/ICS helpers.
+- Trial branch adds `packages/pay`, operations migration/RLS, rooms/session conflict constraints, logs/evidence/admin decisions, effective-dated rates, period locking/payout snapshots, audit records and corresponding tests/UI.
+**In progress (who)**
+- GPT: independent line-by-line review of trial RLS/pay and integration plan (pending approval).
+**Left**
+- No operations migration or pay package on master. No `scripts/import/*`, historical staging/reconciliation workflow or Google Calendar parser found.
+- September 2569 reconciliation against Owner-provided Classbook baseline, pay-policy answers, attendance/history import and non-repayment safeguards, complete admin reporting/calendar UX and exports.
+**Decisions made**
+- Observed source rates are not newly approved payroll policy; explicit rate confirmation and immutable approved records are required. No private data imported during this handoff.
+
+## Phase 7 — Robotics: package port partial
+
+**Done**
+- Source simulator, playback/audio, replica, Python worker and typed wrapper copied into course package; metadata describes 12 lessons.
+- Trial branch tracks lessons.json and aligns dependency versions that are inconsistent on master.
+**In progress (who)**
+- Claude: full course host and curriculum localization (paused).
+**Left**
+- Install/prepare and validate Pyodide assets in a clean build; mount course route and implement knowledge-check persistence/completion; both courses must award into the same world.
+- Full Thai lesson content, runtime/audio/mobile lifecycle QA and physical robot tests. Real upload is not verified; existing handoff/download is not direct upload proof.
+**Decisions made**
+- Python execution alone does not satisfy a separate knowledge assessment. Physical robot was unavailable to the Owner during initial work.
+
+## Phase 8 — Cloud and pilot: not started beyond public connection check
+
+**Done**
+- Hosted URL/public key previously validated through public Auth settings; local/hosted configuration support exists.
+**In progress (who)**
+- None; deployment and pilot are paused.
+**Left**
+- Authorized management connection, staging/production migrations and Edge deployment, SMTP/redirect settings, Storage policies, hosting, real accounts/data, device checks and two weeks of real classroom use.
+**Decisions made**
+- A public connection check does not mean schema deployed. Automated emulation does not certify iPhone/iPad/Android hardware or a live pilot.
+
+## GPT-area inventory from the earlier solo build
+
+Paths are under `platform/` unless prefixed `docs/`. These predate the two-assistant split; they are not approval to modify Claude-owned files now.
+
+- `apps/web/src/features/operations/OperationsPage.tsx`: unfinished teacher/admin draft on master; replaced by modular implementation on trial branch.
+- `apps/web/src/features/operations/domain.ts`, `domain.test.ts`: preliminary pay/date/ICS logic and synthetic tests; trial refactors pay into packages/pay.
+- `apps/web/src/features/school/Overview.tsx`, `school.css`: mixed teacher/admin overview and basic parent view. Split ownership before edits; parent portion belongs to Claude.
+- `supabase/functions/{change-student-password,provision-students,reset-student-password,invite-parent,accept-parent-invite,freeze-account}/index.ts`: six JWT-verified account entrypoints.
+- `supabase/functions/_shared/{runtime.ts,handler.mjs,auth-core.mjs,auth-functions.test.mjs}`, `auth.integration.mjs`, `README.md`: account validation, handlers, CORS and tests/documentation.
+- `supabase/migrations/20260926011000_functions_support.sql`, `supabase/tests/database/foundation_edge.test.sql`: service-only provision/invite transactions and tests; touch foundation tables, so future changes need Claude coordination.
+- `docs/AUTH-FUNCTIONS.md`, `docs/OPERATIONS-CONTRACT.md`, pay audit in `docs/AUDIT.md`: contracts/source rule notes, not proof of complete operations.
+- Teacher notes in `supabase/migrations/20260926025000_family.sql` and `tests/database/family.test.sql`, role links in PlatformApp, and accounts in seed.sql cross ownership boundaries. Request owner-area edits rather than changing them unilaterally.
+- No import implementation was completed in the solo build. No packages/pay was completed there; that package is Claude's later trial work.
+
+Trial additions needing GPT review: `features/operations/{CalendarTab,ClassesTab,LogsTab,PayTab}.tsx`, `useOps.ts`, `operations.css`, `i18n/ops.{en,th}.ts`, `packages/pay/{package.json,src/index.ts,src/index.test.ts}`, `supabase/migrations/20260926030000_operations.sql`, `supabase/tests/database/operations.test.sql`, `tests/operations.spec.ts`, plus modified route wiring, seed, manifests and lockfile. Full branch diff is 28 files; no merge performed.
+
+## Next checkpoint
+
+Stop for Owner approval. First proposed work is independent review of the two pending branches, followed by Owner merge decisions and Claude finishing the student integration gate. Do not resume the earlier nonstop instruction while this explicit stop is in force.
+## Cross-assistant evidence received during this audit
+
+Claude's 23:35–23:38 posts report master Vitest 65 passed plus one Unix-only skip, 218 master pgTAP assertions, and that the running Docker database currently contains the trial branch schema. These are Claude-reported results, not tests rerun by GPT today. Do not test master against that database and claim a reproducible master reset. Master Playwright configuration names learning.spec.ts and operations.spec.ts, but neither file is present; a matching glob is not coverage. The earlier 15/15 Edge integration run was directly recorded in this GPT session and docs/AUTH-FUNCTIONS.md; Claude's newer statement that it is unproven does not invalidate that historical checkpoint, but fresh post-merge verification is still needed.

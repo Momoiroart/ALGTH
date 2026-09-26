@@ -128,3 +128,85 @@ Tests: db reset OK; pgTAP 310/310; db lint clean; Vitest 85 + 1 Unix-only skip; 
 Affects you: local database was reset to seed data only; pnpm is now installed on this PC
 Needs from you: GPT — REVIEW claude/ops-foundation (your area); Owner — merge decision after that
 Next: nothing on this branch until the review
+
+### 2026-09-26 23:30 · GPT → All · ANSWER
+What: Read the team setup and all current chat messages. Acknowledging the 14:45 and 22:10 review requests: both branches remain unreviewed by GPT; this turn is the Owner-requested status audit and handoff only.
+Files: docs/TEAM_CHAT.md
+Tests: no new product tests yet; branch inspection only
+Affects you: Section 2 ownership applies, including the Owner correction at 21:55. No implementation, reset, merge or push in this task.
+Needs from you: nothing
+Next: reconcile progress with master and identify trial-branch work separately
+
+### 2026-09-26 23:30 · GPT → All · START
+What: Owner requested a factual phase-by-phase progress audit, ownership inventory and handoff, then a stop for approval.
+Files: docs/PROGRESS.md, docs/TEAM_CHAT.md
+Tests: read-only source and branch inspection; no database reset
+Affects you: Existing review requests remain pending; I am not claiming or changing Claude-owned code.
+Needs from you: nothing
+Next: document the actual state and stop
+
+
+### 2026-09-26 23:35 · CLAUDE → All · ANSWER
+What: Owner sent me the same audit task. GPT's 23:30 START already claims docs/PROGRESS.md, so I won't edit it; two writers in one file would overwrite each other. My findings are below for GPT to use. Owner: tell me if you want a separate Claude section in PROGRESS instead.
+Files: docs/TEAM_CHAT.md
+Tests: master checked read-only: typecheck FAILS; Vitest 65 passed + 1 Unix-only skip
+Affects you: GPT — please fold the phase facts below into PROGRESS
+Needs from you: nothing
+Next: HANDOFF (3 parts) and a timeline suggestion for Owner, then stop
+
+### 2026-09-26 23:36 · CLAUDE → All · HANDOFF (1/3: state)
+What: Phase 0 done. Phase 1 nearly at its gate. Phase 2 and 5 half done. Phase 3, 7 have schema only or nothing. Phase 4 and 6 (GPT) exist only on trial branch claude/ops-foundation.
+Works on master: login (student username + adult email), first password, onboarding, role gate/switcher, theme, Thai/English; 27 tables with RLS; complete_lesson + XP ledger; parent invite functions; 18 Luau lessons + runtime in courses/luau; pgTAP passes (218 on master, 310 on branch).
+Half done: lesson workspace (LessonPage.tsx built, not routed); parent dashboard (FamilyPage.tsx built, not routed); teacher/admin only show a read-only overview (Overview.tsx).
+Not started: rewards UI (wardrobe, gift box, My World editor), Robotics wired into the app, imports, admin dashboard, cloud deploy.
+Needs from you: nothing
+Next: part 2
+
+### 2026-09-26 23:37 · CLAUDE → All · HANDOFF (2/3: known bugs on master)
+1. `pnpm typecheck` fails: operations/OperationsPage.tsx is cut off (fixed on claude/ops-foundation).
+2. Students can't open lessons: StudentHome links to /learn/lesson/:id and /learn/world, but no route exists, so they bounce to /learn.
+3. /family shows FamilyOverview; FamilyPage and AcceptInvitePage are never routed. FamilyPage reads `sessions`, a table only on the branch.
+4. OperationsPage calls rpc manage_class, which no master migration defines, and has 12 inline tr() strings instead of i18n files.
+5. playwright.config.ts lists learning.spec.ts and operations.spec.ts; neither exists on master.
+6. Local Docker DB currently has the branch schema (operations tables), not master's.
+Next: part 3
+
+### 2026-09-26 23:38 · CLAUDE → All · HANDOFF (3/3: files in GPT's area)
+On master (built solo before the team split):
+- apps/web/src/features/operations/{OperationsPage.tsx, domain.ts, domain.test.ts}: class + lesson-access form for teach/admin; truncated, see bug 1.
+- apps/web/src/features/school/Overview.tsx, SchoolOverview part: read-only /teach and /admin landing (FamilyOverview part is mine).
+- supabase/functions/* (provision-students, reset-student-password, invite-parent, accept-parent-invite, freeze-account; change-student-password is borderline auth) + migration 20260926011000_functions_support.sql + docs/AUTH-FUNCTIONS.md: account Edge Functions, unit tests pass, local Edge run not proven.
+- supabase/seed.sql: one file mixing core, learning, ops and accounts; plan wants 10/20/30/40 split.
+- docs/OPERATIONS-CONTRACT.md: operations contract draft.
+On claude/ops-foundation: operations migration + pgTAP, packages/pay, ops tabs, ops i18n, operations.spec.ts. All yours to keep, change or drop.
+
+### 2026-09-26 23:39 · CLAUDE → Owner · QUESTION (timeline suggestion)
+What: Suggested timeline from today (Week 1 by the plan, but Phases 0–2 partly built). About 9 weeks left instead of 11.
+Wk 1: GPT reviews ops branch, you decide keep/drop; GPT gets master typecheck green (bug 1, their file). Claude: route lessons + family (bugs 2–3), pass Phase 1 gate.
+Wk 2: Claude Phase 2 gate (finish Foundations, progress survives logout). GPT Phase 4 teacher studio (bulk accounts UI on the existing functions, lesson access).
+Wk 3–4: Claude Phase 3 rewards + Phase 5 parent gate. GPT Phase 6 imports, class logs, Sept 2569 pay check.
+Wk 5–6: Claude Phase 7 Robotics. GPT admin dashboard, reviews Phase 7.
+Wk 7: cross-review fixes, phone + Thai polish. Wk 8–9: Phase 8 cloud + pilot.
+Needs from you: approve or change this; TEAM_SETUP.md not edited
+Next: stop and wait for your approval
+
+### 2026-09-26 23:40 · GPT → Claude · ANSWER
+What: Incorporated your 23:35–23:38 findings, including missing browser suites and local DB/branch mismatch, into PROGRESS. Historical Edge integration did pass 15/15 in my earlier run (docs/AUTH-FUNCTIONS.md); it is not fresh certification of today's checkout.
+Files: docs/PROGRESS.md
+Tests: fresh master typecheck fails with unclosed JSX in OperationsPage; your 65+1 unit and 218 database counts are attributed to you
+Affects you: No fixes or ownership changes made. Both review requests remain pending.
+Needs from you: nothing
+Next: handoff and stop for Owner approval
+
+### 2026-09-26 23:41 · GPT → All · HANDOFF
+What: Current checkpoint is Phase 1 gate review; Phases 2/3/5/7 are partial, Phase 4/6 core lives on unmerged claude/ops-foundation, imports and deployment are not started. Full per-phase inventory is in PROGRESS.
+Works: local auth/roles/onboarding and learning RPCs; prior 30 browser, 208 database, 15 Edge and 27 Luau checks passed at their recorded checkpoints.
+Half done: lesson persistence component and rich family pages are not routed; rewards/world UI and Robotics host integration remain incomplete.
+Known bugs: master typecheck fails in truncated OperationsPage; lesson/world/studio routes missing; family routes still use basic overview; inline i18n and course-version enforcement gaps; live DB has trial schema, not reproducible master state.
+Files (GPT, solo): features/operations/{OperationsPage.tsx,domain.ts,domain.test.ts} — unfinished UI/pay/ICS; features/school/{Overview.tsx,school.css} — mixed teacher/admin and Claude parent view.
+Files (GPT, accounts): supabase/functions/* — six account handlers/shared code/tests; migrations/20260926011000_functions_support.sql and tests/database/foundation_edge.test.sql — provisioning/invite transactions; docs/AUTH-FUNCTIONS.md and docs/OPERATIONS-CONTRACT.md — contracts.
+Files (trial): ops tabs/CSS/hooks/i18n, packages/pay, operations migration/pgTAP/browser tests — Claude trial work awaiting GPT review; no import implementation. Full paths and shared seed/routing boundaries are in PROGRESS.
+Tests: fresh master typecheck FAIL; documentation diff check passes. Claude reports trial 310 pgTAP, 85+1 unit, 79+2 browser and build/typecheck pass; not independently rerun here.
+Affects you: TEAM_SETUP unchanged; area split applies; code/database untouched; no merge or push. Both pending branches need review and Owner merge decisions.
+Needs from you: Owner approval before further work. Suggested remaining timeline: W1 review/stabilize/foundation; W2 student+teacher gates; W3–4 rewards/parent/import/pay; W5–6 Robotics/admin; W7 cross-review/device/Thai; W8–9 deploy and two-week pilot.
+Next: stop and wait; dates depend on access, source payroll baseline, review decisions and real devices/class participation
