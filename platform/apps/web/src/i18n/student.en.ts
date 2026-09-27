@@ -31,6 +31,7 @@ export const studentEn = {
   tickerNext: (title: string) => `Next up: ${title}`, tickerStars: (count: number) => (count === 1 ? '1 star collected' : `${count} stars collected`),
   tickerWelcome: 'Your first discovery is waiting!',
   tickerPause: 'Pause the highlights', tickerPlay: 'Play the highlights',
+  unitsNav: 'Units',
   pathTitle: 'Your path', pathStep: (n: number, total: number) => `Lesson ${n} of ${total}`, pathNow: 'Now',
   pathEnd: 'You reached the end of the open path. New lessons appear here when your teacher opens them.',
   discoveriesTitle: 'My discoveries', discoveriesEmpty: 'Finish your first lesson to earn the First discovery badge.',

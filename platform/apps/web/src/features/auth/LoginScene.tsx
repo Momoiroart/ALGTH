@@ -1,21 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Moon, Play, RotateCcw, Sun } from 'lucide-react';
+import { AlertTriangle, Check, Moon, Play, RotateCcw, Star, Sun } from 'lucide-react';
 import { Avatar, type ExplorerAvatar } from '../student/Avatar';
 import { useAuthCopy } from './AuthProvider';
 
-// The sign-in page's background: a small world the child can change with real-looking code.
-// Each code line has its own Run button and changes the picture behind the form; the sun and the
-// explorers can be tapped too. Purely playful: it stores nothing and never touches the form.
-const explorers: ExplorerAvatar[] = [
+// The sign-in page's background is a tiny rescue story the child can play with real-looking code:
+// Beep the robot is stuck on the far island because the bridge is invisible. The three code lines
+// are the mission (make the bridge solid → walk Beep home → star party). Lines can run in any order;
+// running them out of order shows why order matters. Purely playful: stores nothing, never touches the form.
+const friends: ExplorerAvatar[] = [
   { kind: 'human', hair: 'curly', face: 'happy', outfit: '#d78326' },
-  { kind: 'robot', metal: '#8fd0c5', antenna: 'single', screen: 'smile', outfit: '#7652c8' },
   { kind: 'alien', tone: '#b89cf0', eyes: 'three', ears: 'feelers', outfit: '#147d92' },
 ];
-type Line = 'bridge' | 'night' | 'jump';
+const beep: ExplorerAvatar = { kind: 'robot', metal: '#8fd0c5', antenna: 'single', screen: 'smile', outfit: '#7652c8' };
+type Line = 'bridge' | 'walk' | 'night';
 const lines: { id: Line; code: string }[] = [
   { id: 'bridge', code: 'bridge.Transparency = 0' },
+  { id: 'walk', code: 'beep:MoveTo(home)' },
   { id: 'night', code: 'Lighting.ClockTime = 20' },
-  { id: 'jump', code: 'robot:Jump()' },
 ];
 
 function useReducedMotion() {
@@ -27,7 +28,8 @@ function useReducedMotion() {
 
 export function LoginScene() {
   const t = useAuthCopy();
-  const [night, setNight] = useState(false); const [solid, setSolid] = useState(false); const [waving, setWaving] = useState<number | null>(null);
+  const [night, setNight] = useState(false); const [solid, setSolid] = useState(false); const [home, setHome] = useState(false);
+  const [blocked, setBlocked] = useState(false); const [waving, setWaving] = useState<number | null>(null);
   const [ran, setRan] = useState<Line[]>([]);
   const still = useReducedMotion();
   // The planet circles the sun once every 14 seconds. It is moved by script (not SMIL) so it follows the sun
@@ -41,14 +43,24 @@ export function LoginScene() {
     return () => cancelAnimationFrame(frame);
   }, [still]);
   const wave = (index: number) => { setWaving(index); window.setTimeout(() => setWaving(current => (current === index ? null : current)), 1600); };
+  const done = (line: Line) => setRan(current => (current.includes(line) ? current : [...current, line]));
   const run = (line: Line) => {
-    if (line === 'bridge') setSolid(true);
-    if (line === 'night') setNight(true);
-    if (line === 'jump') wave(1);
-    setRan(current => (current.includes(line) ? current : [...current, line]));
+    if (line === 'bridge') { setSolid(true); setBlocked(false); done(line); }
+    if (line === 'night') { setNight(true); done(line); }
+    if (line === 'walk') {
+      // The lesson in the story: code runs against the world as it is right now.
+      if (!solid) { setBlocked(true); return; }
+      setHome(true); setBlocked(false); done(line);
+    }
   };
-  const reset = () => { setSolid(false); setNight(false); setWaving(null); setRan([]); };
-  return <div className="login-scene" data-night={night} data-solid={solid} role="group" aria-label={t.sceneLabel}>
+  const reset = () => { setSolid(false); setNight(false); setHome(false); setBlocked(false); setWaving(null); setRan([]); };
+  const complete = solid && home && night;
+  const next = lines.find(line => !ran.includes(line.id))?.id;
+  const status = complete ? t.missionStatus.done : blocked ? t.missionStatus.blocked : home ? t.missionStatus.home
+    : night ? t.missionStatus.lonelyNight : solid ? t.missionStatus.bridge : t.missionStatus.start;
+  const beepSays = blocked ? t.beepSays.blocked : home ? (complete ? null : t.beepSays.home) : t.beepSays.stuck;
+
+  return <div className="login-scene" data-night={night} data-solid={solid} data-home={home} data-complete={complete} role="group" aria-label={t.sceneLabel}>
     <svg className="login-scene-sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><linearGradient id="scene-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="sky-top"/><stop offset="1" className="sky-bottom"/></linearGradient></defs>
       <rect width="1600" height="900" fill="url(#scene-sky)"/>
@@ -56,14 +68,8 @@ export function LoginScene() {
       <path d="M0 700Q300 580 640 660T1300 630T1600 650V900H0Z" fill="#9ad3a3"/>
       <path d="M0 780Q380 690 820 760T1600 740V900H0Z" fill="#7cc38b"/>
     </svg>
-    <svg className="login-scene-islands" viewBox="0 0 340 120" aria-hidden="true">
-      <path d="M0 50h110l-12 34H12Z" fill="#8a6a4f"/><rect x="0" y="35" width="110" height="18" rx="8" fill="#9ad3a3"/>
-      <path d="M230 50h110l-12 34h-86Z" fill="#8a6a4f"/><rect x="230" y="35" width="110" height="18" rx="8" fill="#9ad3a3"/>
-      <rect className="login-scene-bridge" x="110" y="39" width="120" height="12" rx="4"/>
-      <path d="M300 35V-5" stroke="#6b7890" strokeWidth="4"/><path d="M302 -3h26l-8 9 8 9h-26Z" fill="#ca506d"/>
-    </svg>
-    {/* The sun with its own orbit: a still dashed oval centred on the sun, and a planet moving along it
-        (standing still for reduced motion). The orbit is decoration; the sun is the button. */}
+    {/* The sun with its own orbit: a still dashed oval centred on the sun, and a planet moving along it.
+        The orbit is decoration; the sun is the button that switches day and night. */}
     <div className="login-scene-sunbox">
       <svg className="login-scene-orbit-svg" viewBox="-120 -72 240 144" aria-hidden="true">
         <ellipse className="login-scene-orbit" cx="0" cy="0" rx="112" ry="62" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="2" strokeDasharray="6 7"/>
@@ -71,17 +77,35 @@ export function LoginScene() {
       </svg>
       <button type="button" className="login-scene-sun" onClick={() => setNight(value => !value)} aria-label={t.dayNight} aria-pressed={night}>{night ? <Moon size={40}/> : <Sun size={44}/>}</button>
     </div>
-    <div className="login-scene-crew">{explorers.map((avatar, index) => <button key={index} type="button" className="login-scene-explorer" data-waving={waving === index} onClick={() => wave(index)} aria-label={t.waveTo[index]}>
-      {waving === index && <span className="login-scene-bubble" role="status">{t.hello[index]}</span>}
-      <Avatar value={avatar} decorative size={120}/>
-    </button>)}</div>
-    <div className="login-scene-code">
-      <p className="login-scene-code-title">{t.tryCode}</p>
-      {lines.map(line => <div key={line.id} className="login-scene-line" data-ran={ran.includes(line.id)}>
-        <code>{line.code}</code>
-        <button type="button" onClick={() => run(line.id)} aria-label={`${t.runBridge}: ${line.code}`}>{ran.includes(line.id) ? <Check size={16}/> : <Play size={16}/>}</button>
-      </div>)}
-      <button type="button" className="login-scene-reset" onClick={reset} disabled={!ran.length && !night && !solid}><RotateCcw size={16}/>{t.resetBridge}</button>
+    {/* Two islands: the friends wait on the near one (left); Beep is stuck on the far one (right, by the flag). */}
+    <div className="login-scene-world">
+      <svg className="login-scene-islands" viewBox="0 0 400 160" aria-hidden="true">
+        <path d="M0 106h170l-16 44H14Z" fill="#8a6a4f"/><rect x="0" y="92" width="170" height="20" rx="9" fill="#9ad3a3"/>
+        <path d="M260 106h140l-14 44h-112Z" fill="#8a6a4f"/><rect x="260" y="92" width="140" height="20" rx="9" fill="#9ad3a3"/>
+        <rect className="login-scene-bridge" x="170" y="96" width="90" height="12" rx="4"/>
+        <path d="M392 92V40" stroke="#6b7890" strokeWidth="4"/><path d="M390 42h-30l8 9-8 9h30Z" fill="#ca506d"/>
+      </svg>
+      {friends.map((avatar, index) => <button key={index} type="button" className={`login-scene-explorer friend-${index}`} data-waving={waving === index} onClick={() => wave(index)} aria-label={t.friendsLabel[index]}>
+        {waving === index && <span className="login-scene-bubble" role="status">{t.hello[index === 0 ? 0 : 2]}</span>}
+        <Avatar value={avatar} decorative size={120}/>
+      </button>)}
+      <button type="button" className="login-scene-explorer login-scene-beep" data-waving={waving === 2} onClick={() => wave(2)} aria-label={t.beepLabel}>
+        {(waving === 2 || beepSays) && <span className="login-scene-bubble" data-kind={blocked ? 'alert' : undefined}>{waving === 2 ? t.hello[1] : beepSays}</span>}
+        <Avatar value={beep} decorative size={120}/>
+      </button>
     </div>
+    <section className="login-scene-code" aria-labelledby="mission-title">
+      <header className="login-scene-mission">
+        <p id="mission-title" className="login-scene-code-title">{t.missionTitle}</p>
+        <span className="login-scene-progress" role="img" aria-label={t.missionStep(ran.length)}>{lines.map(line => <Star key={line.id} size={16} aria-hidden="true" fill={ran.includes(line.id) ? 'currentColor' : 'none'}/>)}</span>
+      </header>
+      {lines.map((line, index) => <div key={line.id} className="login-scene-line" data-ran={ran.includes(line.id)} data-next={next === line.id && !still || undefined} data-blocked={line.id === 'walk' && blocked || undefined}>
+        <span className="login-scene-why">{t.missionWhy[index]}</span>
+        <code>{line.code}</code>
+        <button type="button" onClick={() => run(line.id)} aria-label={`${t.runBridge}: ${line.code}`}>{ran.includes(line.id) ? <Check size={16}/> : line.id === 'walk' && blocked ? <AlertTriangle size={16}/> : <Play size={16}/>}<span aria-hidden="true">{t.runBridge}</span></button>
+      </div>)}
+      <p className="login-scene-status" role="status">{status}</p>
+      <button type="button" className="login-scene-reset" onClick={reset} disabled={!ran.length && !night && !solid && !blocked}><RotateCcw size={16}/>{t.resetBridge}</button>
+    </section>
   </div>;
 }

@@ -99,7 +99,7 @@ test('student UI redesign', async ({ page }, info) => {
   await capture(page, info, { id: '10-learn-unit', title: 'Tapping a unit opens Learn on that unit',
     check: 'Title "My lessons", Unit selector already on "Module 1". Each card ends with one button: lesson 1 "Review" (star, Mastered), lessons 2–5 "Start". No repeated "teacher will open this soon" text.' });
 
-  await page.locator('.course-map-filters select').nth(1).selectOption('');
+  await page.locator('.unit-tabs .unit-tab').first().click();
   await capture(page, info, { id: '11-learn-all', title: 'Learn page, all units',
     check: 'One line above the cards: a lock and "Locked lessons open when your teacher is ready." Locked cards show only a lock, "Locked", and a grey "Locked" button — the long sentence is not repeated on every card.' });
 

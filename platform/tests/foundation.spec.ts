@@ -232,3 +232,28 @@ for (const adult of [{ user: 'demo.teacher.a@example.test', base: '/teach' }, { 
     await expect(page.getByRole('heading',{level:1})).not.toHaveText('This space is not available');
   });
 }
+
+test('login story: Beep cannot cross an invisible bridge; three lines bring him home and finish the mission', async ({page}) => {
+  await page.goto('/login'); await page.locator('.language-switch select').selectOption('en');
+  const scene = page.locator('.login-scene'); const status = page.locator('.login-scene-status');
+  const run = (code: string) => page.getByRole('button', { name: `Run: ${code}` }).click();
+  await expect(status).toHaveText(/stuck on the far island/);
+  await expect(page.locator('.login-scene-beep .login-scene-bubble')).toHaveText("Help! I can't cross!");
+  const start = (await page.locator('.login-scene-beep').boundingBox())!;
+  // Out of order: walking first is refused, and the story says why.
+  await run('beep:MoveTo(home)');
+  await expect(status).toHaveText(/invisible bridge/); await expect(scene).toHaveAttribute('data-home', 'false');
+  await run('bridge.Transparency = 0');
+  await expect(scene).toHaveAttribute('data-solid', 'true'); await expect(status).toHaveText(/walk Beep across/);
+  await run('beep:MoveTo(home)');
+  await expect(scene).toHaveAttribute('data-home', 'true');
+  await expect.poll(async () => (await page.locator('.login-scene-beep').boundingBox())!.x).toBeLessThan(start.x - 50);
+  await run('Lighting.ClockTime = 20');
+  await expect(scene).toHaveAttribute('data-complete', 'true');
+  await expect(status).toHaveText('Mission complete! Sign in to start your own adventure.');
+  await expect(page.locator('.login-scene-progress')).toHaveAttribute('aria-label', '3 of 3 done');
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(scene).toHaveAttribute('data-home', 'false'); await expect(scene).toHaveAttribute('data-solid', 'false');
+  // The sign-in form still works on top of the story.
+  await page.locator('#login-identifier').fill('someone'); await expect(page.locator('#login-identifier')).toHaveValue('someone');
+});
