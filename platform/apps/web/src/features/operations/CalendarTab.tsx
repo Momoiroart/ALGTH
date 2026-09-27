@@ -12,7 +12,8 @@ export function CalendarTab({ data, run, admin }: { data: OpsData; run: Run; adm
   const className = (id: string) => data.classes.find((c) => c.id === id)?.name ?? '';
   const roomName = (id: string | null) => (id && data.rooms.find((r) => r.id === id)?.name) || copy.noRoom;
   const teacherName = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
-  const sorted = [...data.sessions].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const visibleSessions = data.sessions.filter((s) => admin || s.teacher_id === auth.session?.user.id);
+  const sorted = [...visibleSessions].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const upcoming = sorted.filter((s) => new Date(s.ends_at).getTime() >= now).slice(0, 40);
   const past = sorted.filter((s) => new Date(s.ends_at).getTime() < now).reverse().slice(0, 20);
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));

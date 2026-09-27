@@ -18,11 +18,32 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   useEffect(() => { setCards([]); setInvite(''); }, [classId, auth.session?.user.id]);
 
   const selected = data.classes.find((c) => c.id === classId) ?? data.classes[0];
-  if (!selected) return <p>{copy.noClasses}</p>;
+  const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
+  const newClass = admin ? (
+    <details className="ops-panel">
+      <summary>{copy.newClass}</summary>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          void run(async () => {
+            const c = await getSupabaseClient();
+            return c.from('classes').insert({ org_id: auth.profile!.org_id, name: String(f.get('name')).trim(), teacher_id: f.get('teacher') });
+          });
+        }}
+      >
+        <label className="ops-field">{copy.className}<input name="name" required maxLength={120} /></label>
+        <label className="ops-field">{copy.teacher}
+          <select name="teacher" required>{teachers.map((t) => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select>
+        </label>
+        <button>{copy.createClass}</button>
+      </form>
+    </details>
+  ) : null;
+  if (!selected) return <>{newClass}<p>{copy.noClasses}</p></>;
   const current = selected.id;
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const roster = data.class_members.filter((m) => m.class_id === current);
-  const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
   const lessons = data.lessons
     .filter((l) => data.class_courses.some((c) => c.class_id === current && c.course_id === l.course_id))
     .sort((a, b) => {
@@ -64,27 +85,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           {data.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </label>
-      {admin && (
-        <details className="ops-panel">
-          <summary>{copy.newClass}</summary>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              void run(async () => {
-                const c = await getSupabaseClient();
-                return c.from('classes').insert({ org_id: auth.profile!.org_id, name: String(f.get('name')).trim(), teacher_id: f.get('teacher') });
-              });
-            }}
-          >
-            <label className="ops-field">{copy.className}<input name="name" required maxLength={120} /></label>
-            <label className="ops-field">{copy.teacher}
-              <select name="teacher" required>{teachers.map((t) => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select>
-            </label>
-            <button>{copy.createClass}</button>
-          </form>
-        </details>
-      )}
+      {newClass}
       <h2>{selected.name}</h2>
       <p className="ops-muted">{name(selected.teacher_id)}</p>
       {admin && (
@@ -111,7 +112,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         </form>
       )}
 
-      <div className="ops-scroll" tabIndex={0} role="region" aria-label={copy.progressGrid}>
+      <div id="accounts" className="ops-scroll" tabIndex={0} role="region" aria-label={copy.progressGrid}>
         <table className="ops-grid">
           <thead>
             <tr>
