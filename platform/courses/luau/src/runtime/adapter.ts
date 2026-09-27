@@ -1,7 +1,8 @@
 import type { LessonExecution, LessonRuntime } from '@algorithmics/course-sdk';
 import type { Lesson, RunResult } from '../types';
 import { runCode } from './client';
-export const CONTENT_VERSION = 'luau-2026-09-v1';
+import { CONTENT_VERSION } from '../catalog';
+export { CONTENT_VERSION };
 export function createLuauRuntime(lesson: Lesson): LessonRuntime<RunResult> {
   let active: ReturnType<typeof runCode> | null = null;
   let disposed = false;

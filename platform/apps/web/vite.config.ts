@@ -26,5 +26,7 @@ export default defineConfig(({ command, mode }) => {
     server: { host: "127.0.0.1", port: 5175, strictPort: true },
     preview: { host: "127.0.0.1", port: 4175, strictPort: true },
     build: { target: "es2022" },
+    // Course runtimes (Luau) are module workers that use top-level await.
+    worker: { format: "es" },
   };
 });

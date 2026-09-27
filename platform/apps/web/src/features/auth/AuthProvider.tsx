@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/backend-client';
+import { flushPendingSaves } from '../../lib/pending-saves';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 
@@ -62,7 +63,7 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     if (error) throw new Error('invalid');
     await load(data.session);
   };
-  const signOut = async () => { const client = await getSupabaseClient(); const { error } = await client.auth.signOut(); if (error) throw new Error('network'); generation.current++; setState({ ...empty, status: 'ready' }); };
+  const signOut = async () => { await flushPendingSaves(); const client = await getSupabaseClient(); const { error } = await client.auth.signOut(); if (error) throw new Error('network'); generation.current++; setState({ ...empty, status: 'ready' }); };
   const changeFirstPassword = async (password: string) => {
     if (password.length < 6) throw new Error('short');
     const client = await getSupabaseClient();

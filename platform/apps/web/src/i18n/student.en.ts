@@ -10,5 +10,12 @@ export const studentEn = {
   colors: ['Purple', 'Ocean', 'Berry', 'Forest', 'Sunshine'], ownColor: 'Make your own color',
   worldQuestion: 'What will you call your world?', worldPlaceholder: 'My wonder garden',
   saveFailed: 'We could not save yet. Please try again.', back: 'Back', next: 'Next', saving: 'Saving…', finish: 'Let’s explore',
+  className: 'Class', allClasses: 'All classes', unit: 'Unit', allUnits: 'All units',
+  countTotal: 'Total', countLearning: 'Learning', countCompleted: 'Completed', countLocked: 'Locked',
+  stateMastered: 'Mastered', stateCompleted: 'Completed', stateCurrent: 'Keep going', stateReady: 'Ready to start', stateLocked: 'Locked',
+  lockedHint: 'Your teacher will open this soon.', keepBuilding: 'Keep building', allDone: 'You finished every open lesson!',
+  worldTitle: 'My world', worldBody: 'Your world grows as you finish lessons. Decorating arrives soon.', backToLessons: 'Back to my lessons',
+  notOpen: 'This lesson is not open for your class yet.', notSaved: 'Not saved yet — your code is kept on this device.', saved: 'Saved',
+  trySaveAgain: 'Try saving again', didIt: 'You did it!', alreadyInStory: 'Already in your learning story', level: 'Level', visitWorld: 'Visit my world',
 };
 export type StudentCopy = typeof studentEn;

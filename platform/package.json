@@ -9,7 +9,7 @@
     "dev": "pnpm --filter @algorithmics/web dev",
     "build": "pnpm --filter @algorithmics/web build",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && pnpm --filter @algorithmics/luau --filter @algorithmics/robotics test",
     "test:e2e": "playwright test",
     "test:db": "node scripts/local-supabase.mjs test",
     "db:start": "node scripts/local-supabase.mjs start",
