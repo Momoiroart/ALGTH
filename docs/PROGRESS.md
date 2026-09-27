@@ -316,3 +316,7 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress (GPT/Claude): own first-class creation/roster anchor/teacher-calendar fixes with focused tests; Claude sun-centered orbit, fuller home, parent child-scoped detail and adult navigation.
 - Left: final composed review, cross-review/minimal-fix merge, Phase4/6 outstanding import/concurrency/reconciliation. Routing availability is not phase completion.
 - Decisions made: isolated browser window closed; first-class render edit during run disclosed, nonempty seeded render unchanged except anchor. Initial artifact-collision run not counted; no reset/operations writes by GPT.
+
+- GPT-owned adult fixes committed on gpt/adult-preview: zero-class admin creation retained, roster accounts anchor and own-session teacher calendar (admin retains all). Scoped operations10/10/typecheck/diff pass; meaningful calendar regression fails before correction. Claude cross-review and final composed browser checks pending.
+
+- Follow-up: f7b1aa5 standard units105+1skip/Luau27/Robotics35/typecheck/build pass; build prerequisite fixed by ignored local env helper. Sun4d72919 independently passes center-to-button geometry, motion/fixed-track/reduced-motion at390/1440/1920 in composed preview5178. Home/parent/nav changes and cross-review remain pending; sun preflight is not final polish certification.
