@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
-import { ArrowRight, BookOpen, CheckCircle2, Globe2, Lock, Palette, Sparkles, Star } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router';
+import { ArrowRight, BookOpen, CheckCircle2, Globe2, Lock, Palette, Star } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { ThemePreferences } from '../shell/ThemePreferences';
 import { Avatar } from './Avatar';
 import { Onboarding } from './Onboarding';
-import { countLessons, nextLesson, useCourseMap, type LessonState, type MapLesson } from './courseMap';
+import { countLessons, nextLesson, useCourseMap, type CourseMap, type LessonState, type MapLesson } from './courseMap';
 import { useStudentCopy } from './copy';
 import './student.css';
 
@@ -14,11 +14,13 @@ export function DataState({ loading = false, error = false, retry, empty }: { lo
   return <div className="data-state" role={error ? 'alert' : 'status'}><p>{loading ? t.loading : error ? t.loadError : empty}</p>{error && retry && <button onClick={retry}>{t.tryAgain}</button>}</div>;
 }
 
+// A lesson card on the Learn page: number, title, state, and one action (Walnut-style).
 function LessonTile({ lesson, index }: { lesson: MapLesson; index: number }) {
   const auth = useAuth(); const t = useStudentCopy();
   const label: Record<LessonState, string> = { mastered: t.stateMastered, completed: t.stateCompleted, current: t.stateCurrent, ready: t.stateReady, locked: t.stateLocked };
+  const action: Record<LessonState, string> = { mastered: t.actionReview, completed: t.actionReview, current: t.actionContinue, ready: t.actionStart, locked: t.stateLocked };
   const icon = lesson.state === 'locked' ? <Lock size={16}/> : lesson.state === 'mastered' ? <Star size={16}/> : lesson.state === 'completed' ? <CheckCircle2 size={16}/> : <ArrowRight size={16}/>;
-  const body = <><span className="lesson-number">{String(index + 1).padStart(2, '0')}</span><h3>{lesson.title[auth.locale] || lesson.slug}</h3><span className="lesson-state">{icon}{label[lesson.state]}</span>{lesson.state === 'locked' && <small>{t.lockedHint}</small>}</>;
+  const body = <><span className="lesson-number">{String(index + 1).padStart(2, '0')}</span><h3>{lesson.title[auth.locale] || lesson.slug}</h3><span className="lesson-state">{icon}{label[lesson.state]}</span><span className="lesson-action">{action[lesson.state]}</span></>;
   return lesson.state === 'locked'
     ? <div className="lesson-tile" data-state="locked" aria-disabled="true">{body}</div>
     : <Link className="lesson-tile" data-state={lesson.state} to={`/learn/lesson/${lesson.id}`}>{body}</Link>;
@@ -26,7 +28,8 @@ function LessonTile({ lesson, index }: { lesson: MapLesson; index: number }) {
 
 function CourseMapView() {
   const auth = useAuth(); const t = useStudentCopy(); const data = useCourseMap();
-  const [classId, setClassId] = useState(''); const [moduleId, setModuleId] = useState('');
+  const [params] = useSearchParams();
+  const [classId, setClassId] = useState(''); const [moduleId, setModuleId] = useState(params.get('unit') ?? '');
   if (data.isPending) return <DataState loading/>;
   if (data.isError) return <DataState error retry={() => void data.refetch()}/>;
   const map = data.data;
@@ -45,15 +48,59 @@ function CourseMapView() {
       <div><dt>{t.countTotal}</dt><dd>{counts.total}</dd></div><div><dt>{t.countLearning}</dt><dd>{counts.learning}</dd></div>
       <div><dt>{t.countCompleted}</dt><dd>{counts.completed}</dd></div><div><dt>{t.countLocked}</dt><dd>{counts.locked}</dd></div>
     </dl>
+    {counts.locked > 0 && <p className="locked-note"><Lock size={16}/>{t.lockedNote}</p>}
     {!lessons.length ? <DataState empty={t.noLessons}/> : <div className="lesson-grid">{lessons.map((lesson, index) => <LessonTile key={lesson.id} lesson={lesson} index={index}/>)}</div>}
+  </>;
+}
+
+// Home: next lesson, overall progress as a picture, and a summary per unit (no long lesson lists).
+function ProgressRing({ done, total }: { done: number; total: number }) {
+  const r = 34; const length = 2 * Math.PI * r; const share = total ? done / total : 0;
+  return <svg className="progress-ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r={r} className="track"/><circle cx="42" cy="42" r={r} className="fill" strokeDasharray={`${share * length} ${length}`} transform="rotate(-90 42 42)"/></svg>;
+}
+
+function HomeSummary({ map }: { map: CourseMap }) {
+  const auth = useAuth(); const t = useStudentCopy();
+  const next = nextLesson(map.lessons);
+  const all = countLessons(map.lessons);
+  const stars = map.lessons.filter(lesson => lesson.state === 'mastered').length;
+  const unitName = (moduleId: string) => { const module = map.modules.find(item => item.id === moduleId); return module ? module.title[auth.locale] || module.title.en : ''; };
+  if (!map.lessons.length) return <DataState empty={t.noLessons}/>;
+  return <>
+    <div className="home-grid">
+      <section className="next-card">
+        <span className="eyebrow">{t.nextUp}</span>
+        {next ? <><small>{unitName(next.moduleId)}</small><h2>{next.title[auth.locale] || next.slug}</h2><Link className="primary-action big" to={`/learn/lesson/${next.id}`}><ArrowRight size={22}/>{t.keepBuilding}</Link></>
+          : <h2 className="all-done"><Star size={22}/>{t.allDone}</h2>}
+      </section>
+      <section className="progress-card" aria-label={t.doneOf(all.completed, all.total)}>
+        <div className="ring-wrap"><ProgressRing done={all.completed} total={all.total}/><b>{all.completed}<small>/{all.total}</small></b></div>
+        <div><p className="big-number">{t.doneOf(all.completed, all.total)}</p><p className="stars"><Star size={20} fill="currentColor"/>{t.starCount(stars)}</p></div>
+      </section>
+    </div>
+    <div className="section-heading"><h2>{t.yourUnits}</h2><Link to="/learn/courses">{t.seeAll}<ArrowRight size={16}/></Link></div>
+    <div className="unit-grid">{map.modules.map(module => {
+      const lessons = map.lessons.filter(lesson => lesson.moduleId === module.id);
+      const count = countLessons(lessons); const unitStars = lessons.filter(lesson => lesson.state === 'mastered').length;
+      const allLocked = count.locked === count.total; const complete = count.total > 0 && count.completed === count.total;
+      return <Link key={module.id} className="unit-card" data-state={allLocked ? 'locked' : complete ? 'done' : 'open'} to={`/learn/courses?unit=${module.id}`}>
+        <h3>{module.title[auth.locale] || module.title.en}</h3>
+        {allLocked ? <p className="unit-status"><Lock size={16}/>{t.unitLocked}</p> : <>
+          <div className="unit-bar" role="img" aria-label={t.doneOf(count.completed, count.total)}><span style={{ width: `${(count.completed / count.total) * 100}%` }}/></div>
+          <p className="unit-status">{complete ? <><CheckCircle2 size={16}/>{t.unitDone}</> : t.doneOf(count.completed, count.total)}</p>
+          <p className="unit-chips">{unitStars > 0 && <span><Star size={14} fill="currentColor"/>{unitStars}</span>}{count.learning > 0 && <span>{count.learning} {t.learningShort}</span>}{count.locked > 0 && <span><Lock size={14}/>{count.locked} {t.lockedShort}</span>}</p>
+        </>}
+      </Link>;
+    })}</div>
   </>;
 }
 
 export function StudentHome({ courseList = false }: { courseList?: boolean }) {
   const auth = useAuth(); const t = useStudentCopy(); const data = useCourseMap();
-  const next = data.data && nextLesson(data.data.lessons);
-  return <div className="student-home">{!courseList && <section className="student-hero"><Avatar value={auth.student?.avatar} label={t.explorer} size={145}/><div><span className="eyebrow"><Sparkles size={16}/>{t.nextDiscovery}</span><h1>{t.hello(auth.profile?.display_name ?? '')}</h1><p>{auth.student?.world_name}</p><div className="student-actions">{next ? <Link className="primary-action" to={`/learn/lesson/${next.id}`}><ArrowRight size={18}/>{t.keepBuilding}</Link> : data.data?.lessons.length ? <span className="all-done"><Star size={18}/>{t.allDone}</span> : null}<Link to="/learn/courses"><BookOpen size={18}/>{t.letsLearn}</Link><Link to="/learn/world"><Globe2 size={18}/>{t.myWorld}</Link></div></div></section>}<div className="section-heading"><h2>{t.myLessons}</h2></div>
-    <CourseMapView/>
+  if (courseList) return <div className="student-home"><div className="section-heading"><h1>{t.myLessons}</h1></div><CourseMapView/></div>;
+  return <div className="student-home">
+    <section className="student-hero compact"><Avatar value={auth.student?.avatar} label={t.explorer} size={112}/><div><h1>{t.hello(auth.profile?.display_name ?? '')}</h1><p>{auth.student?.world_name}</p></div><div className="student-actions"><Link to="/learn/courses"><BookOpen size={18}/>{t.letsLearn}</Link><Link to="/learn/world"><Globe2 size={18}/>{t.myWorld}</Link></div></section>
+    {data.isPending ? <DataState loading/> : data.isError ? <DataState error retry={() => void data.refetch()}/> : <HomeSummary map={data.data}/>}
   </div>;
 }
 

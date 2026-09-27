@@ -72,8 +72,8 @@ test('student login has username input, password visibility, useful failure and 
 for (const locale of ['en','th'] as const) {
   test(`${locale} first login: own password, explorer onboarding, then straight to learning`, async ({page},info) => {
     const copy = locale === 'en'
-      ? { first: 'Make this password yours', explorer: 'Make your explorer', hello: 'Hello,' }
-      : { first: 'ตั้งรหัสผ่านของตัวเอง', explorer: 'สร้างนักสำรวจของเธอ', hello: 'สวัสดี' };
+      ? { first: 'Make this password yours', explorer: 'Choose your explorer', hello: 'Hello,' }
+      : { first: 'ตั้งรหัสผ่านของตัวเอง', explorer: 'เลือกนักสำรวจของเธอ', hello: 'สวัสดี' };
     const slot = ['desktop','tablet','phone'].indexOf(info.project.name) * 2 + (locale === 'th' ? 1 : 0) + 6 * info.repeatEachIndex;
     const student = freshFirstLoginStudent(slot);
     removeFixture = student.remove;
