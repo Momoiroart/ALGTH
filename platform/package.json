@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run && pnpm --filter @algorithmics/luau --filter @algorithmics/robotics test",
     "test:e2e": "playwright test",
+    "review": "playwright test --config playwright.review.config.ts",
     "test:db": "node scripts/local-supabase.mjs test",
     "db:start": "node scripts/local-supabase.mjs start",
     "db:reset": "node scripts/local-supabase.mjs reset",
