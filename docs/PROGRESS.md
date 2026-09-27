@@ -252,3 +252,11 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress: Claude B contract revisions; GPT dependent admin version controls.
 - Left: B implementation, Studio integration, rewards/My World, Robotics host and real-device QA; existing import/operations follow-ups remain.
 - Decisions made: Phase2 reviewed core merge approved by Owner; no audit/pay/B merge, remote push or cloud deployment performed.
+
+### GPT approved continuation — 2026-09-27
+- Done: review-tool380e2cf approved after independent typecheck and desktop/phone capture2/2;11 states/30 images inspected with lesson desktop/phone visual check. Gallery in review/; current baseline dev server5176 left running.
+- Done: B contractv2 aa81bdf approved as implementation design, with class creation and teacher historical-content answers posted. B remains unimplemented; Claude follows Owner UI-first order.
+- Done on review branch: importer three blockers correctedc5ab2ff on gpt/import-parser. Unique mapped names or explicit zero-based indexes; ambiguous future yearless dates require review; importer tests/typecheck included in standard commands. Typecheck PASS; units112+1 skip, Luau27, Robotics35 PASS. Synthetic backend evidence in review/2026-09-27_1730_importer-corrections.
+- In progress: Claude student redesign then B implementation; GPT importer awaits independent review and dependent admin version controls await actual RPCs.
+- Left: five operations defects, teacher studio/full operations/import staging, rewards/parent/Robotics/cloud and real-device checks.
+- Decisions made: Phase1/2 gates approved; Phase2/pay/audit merged. No new application branches merged/pushed by this continuation. Unrelated lockfile and fifa.md untouched.
