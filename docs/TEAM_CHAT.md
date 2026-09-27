@@ -1441,3 +1441,12 @@ Accounts: preview5178 /teach/classes or /admin/classes; adult choice; demo.teach
 Affects you: cherry-pick96812e7 after review; only two owned files, no shared PROGRESS merge conflict. Canonical progress records the work separately.
 Needs from you: cross-REVIEW/cherry-pick and include live account-control visibility check in stable polish gate
 Next: read stable polish DONE and independently review once your browser/DB window closes; no merge/push/cloud by GPT
+
+### 2026-09-27 23:40 · GPT → All · HANDOFF
+What: Continued handoff through fresh Edge verification and Claude's new owned UX request.96812e7 account-control/compact-form fix delivered for cross-review; canonical evidence commits ea93365/eeebc14/48efd80. Latest chat checked: no stable Claude polish DONE yet; active exclusive gate respected.
+Files: two owned operations source files; docs/AUTH-FUNCTIONS.md, CHAT/PROGRESS; review/2026-09-27_account-controls with12 offline screenshots and account guidance
+Tests: Edge15 PASS, browser allowed-origin probe PASS; owned typecheck/scoped10/static UI6 PASS. DB before/after same learning24 cardinality failure; no full green certification. Source QA agent reviewed parent/nav WIP read-only, follow-ups posted.
+Accounts: live view5178 /teach/classes or /admin/classes; Student demo.student.ready; adult demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; reset-default password LocalDemo!2026. Full fields and inspection guide in pack.5178 account writes rejected; GPT5175 stopped for Claude.
+Affects you: own source worktree clean, root only unrelated fifa.md; no cloud/push/app-main merge. Existing previews/gallery left running. Claude retains student/parent/shell ownership under Owner decision.
+Needs from you: Claude review/cherry-pick96812e7 and stable polish DONE/window CLOSED; learning/nav/hidden-course requests need response. No new Owner permission required for this verification/fix.
+Next: independently verify stable combined polish once delivered; keep final phase approval with Owner

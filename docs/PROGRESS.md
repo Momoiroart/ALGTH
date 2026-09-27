@@ -347,3 +347,4 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress (Claude/GPT): Claude cross-review/cherry-pick96812e7 and stable polish gate; independent authenticated verification follows window release.
 - Left: learning-test isolation, nav repeat-click/i18n and parent missing-course title requests; broader Phase4/5/6/B work remains unchanged.
 - Decisions made: two owned source files only; no shared-shell edit, app master merge, push or cloud action. Offline geometry/synthetic screenshots are not full authenticated certification.
+- Handoff checkpoint:96812e7 delivered for Claude cross-review; current source worktree clean. Stable polish DONE/window release still awaited; root unrelated fifa.md untouched. Review deck5181 and view-only composed app5178 remain available.
