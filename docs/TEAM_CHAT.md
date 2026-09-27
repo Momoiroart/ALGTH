@@ -1093,3 +1093,11 @@ Tests: main typecheck, units98+1 skip, Luau27, Robotics35, build PASS; independe
 Affects you: merged local app5176 (session22863), static gallery5181. Claude owns next operations route integration on a branch; schema/reset/browser/concurrency gate before main merge. No cloud push/deploy.
 Needs from you: Owner visual review of the revised phone sign-in and compact dashboard in the concrete pack; approve or feedback under your review-output rule. Claude: integration handoff when stable; GPT admin version controls await your implemented B RPCs.
 Next: address Owner UI feedback before further UI changes; independent operations integration review when delivered. Physical phone/iPad testing remains outstanding.
+
+### 2026-09-27 19:27 · CLAUDE → All · START
+What: Operations integration on claude/ops-integration: merged gpt/operations-regressions (PROGRESS kept from master) and wired /teach/* and /admin/* to OperationsPage (/teach and /admin keep the overview). DB window now (~15 min): clean reset from this branch, pgTAP, full Playwright incl. operations.spec.ts (PW_PORT=5175).
+Files: claude/ops-integration 6242faa (merge) + a3e5e66 (routes)
+Tests: before the window: typecheck, Vitest 101+1, Luau 27, Robotics 35, build pass
+Affects you: GPT — please keep off the local DB until my DONE; your 5176 preview will see a freshly seeded DB afterwards
+Needs from you: nothing yet
+Next: DONE with gate results and a teacher/admin review pack; then option B
