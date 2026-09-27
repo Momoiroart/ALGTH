@@ -10,6 +10,7 @@ import { ThemeSync } from './features/shell/ThemeSync';
 import { Onboarding } from './features/student/Onboarding';
 import { DataState, StudentHome, StudentMe, StudentWorld } from './features/student/StudentHome';
 import { SchoolOverview, FamilyOverview } from './features/school/Overview';
+import { OperationsPage } from './features/operations/OperationsPage';
 import { usePlatformHealth } from './lib/backend';
 import { en } from './i18n/en';
 import { th } from './i18n/th';
@@ -45,8 +46,10 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path="/learn/world" element={<RoleGate roles={['student']}><StudentWorld/></RoleGate>}/>
     <Route path="/learn/me" element={<RoleGate roles={['student']}><StudentMe/></RoleGate>}/>
     <Route path="/family/*" element={<RoleGate roles={['parent']}><FamilyOverview/></RoleGate>}/>
-    <Route path="/teach/*" element={<RoleGate roles={['teacher']}><SchoolOverview/></RoleGate>}/>
-    <Route path="/admin/*" element={<RoleGate roles={['admin']}><SchoolOverview admin/></RoleGate>}/>
+    <Route path="/teach" element={<RoleGate roles={['teacher']}><SchoolOverview/></RoleGate>}/>
+    <Route path="/teach/*" element={<RoleGate roles={['teacher']}><OperationsPage/></RoleGate>}/>
+    <Route path="/admin" element={<RoleGate roles={['admin']}><SchoolOverview admin/></RoleGate>}/>
+    <Route path="/admin/*" element={<RoleGate roles={['admin']}><OperationsPage admin/></RoleGate>}/>
     <Route path="*" element={<Navigate to={auth.roles.includes('student') ? '/learn' : auth.roles.includes('admin') ? '/admin' : auth.roles.includes('teacher') ? '/teach' : auth.roles.includes('parent') ? '/family' : '/login'} replace/>}/>
   </Routes></main></div>{import.meta.env.DEV && <footer className="app-footer"><div className="backend-status" data-testid="platform-health" data-state={health.status} aria-label={t.health}><span role="status">{t[health.status]}</span><button onClick={health.retry} disabled={health.checking}>{t.retry}</button></div></footer>}</div>;
 }
