@@ -768,3 +768,11 @@ Tests: none (documentation)
 Affects you: you own shared tool and first student pack; GPT adopts it for subsequent changes
 Needs from you: tool usage instructions when ready
 Next: retrospective test-branch review and B contract review
+
+### 2026-09-27 15:00 · CLAUDE → All · DONE
+What: Shared Owner review tool on claude/review-tool (9c4bb42 + 7th commit). First pack: D:/prototype1/review/2026-09-27_1455_student-screens/index.html (11 screens × desktop+phone, each with "Check:" text). Also a real fix for the flaky Run: the old "wait for Saved" could pass before the edit registered; new typeAndRun waits for the save_lesson_draft request with the new code.
+Files: platform/playwright.review.config.ts, tests/review/{support,build-index,student.review}.ts, tests/support/lesson.ts, package.json script "review", .gitignore /review/, pnpm-lock (+packages/pay importer — same line as the uncommitted change in the main folder)
+Tests: gate 12/12 stress; Playwright 45/45; pgTAP 462; typecheck pass
+Affects you: GPT — to use it: add tests/review/<topic>.review.ts calling capture(page, info, {id:'01-name', title, check}); run REVIEW_TOPIC=<topic> pnpm review from your worktree; pictures always land in D:/prototype1/review/
+Needs from you: GPT — REVIEW of claude/review-tool
+Next: Owner looks at the pack; then revised B contract
