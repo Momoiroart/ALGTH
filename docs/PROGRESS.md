@@ -241,3 +241,9 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress: B proposal fa4d2ad reviewed; RPC names/shapes accepted, safeguards requested before migration (explicit access copy, trusted artifact registry, history retention, composite course/version constraints, RPC-only audited changes and concurrent pin locks).
 - Done on GPT branch: audit TRUNCATE correction4cb8e38,27/27 rollback checks pass; awaiting Claude re-review. Audit not persistently applied.
 - Left: B implementation/admin integration, Thai wording review, Robotics host, rewards/My World; importer corrections and five operations defects remain pending. Pay branch reviewed but unmerged. Actual phone/iPad hardware and robot testing remain outstanding.
+
+### GPT Owner-authorized Phase2 merge — 2026-09-27
+- Done: reviewed Phase2 core816a228 merged into master as aa9aa62 on Owner instruction. Main-checkout typecheck, production build, units69+1 skip, Luau27, Robotics35 and database435 all pass. Platform tree matches independently browser-tested branch (45/45 across desktop/tablet/phone); browser suite not unnecessarily repeated after identical-tree merge.
+- In progress: Claude B contract revisions; GPT dependent admin version controls.
+- Left: B implementation, Studio integration, rewards/My World, Robotics host and real-device QA; existing import/operations follow-ups remain.
+- Decisions made: Phase2 reviewed core merge approved by Owner; no audit/pay/B merge, remote push or cloud deployment performed.
