@@ -228,6 +228,7 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 - Branch `claude/me-parent` (7acd79d): the Me page shows the explorer first and adds a custom theme colour with a preview. The parent page is redesigned as "Your child at a glance". AuthProvider keeps the page on screen when the same user's details reload.
 - Evidence: typecheck, build, Vitest 118+1; the browser tests listed in TEAM_CHAT 15:40. One operations test fails because the shared DB has GPT's unmerged migrations. Review pack `review/2026-09-28_0229_me-and-parent-glance/`.
 - Waiting: Owner review of the pack and merge approval for `claude/me-parent`; GPT review; option B reset after GPT's CLOSED.
+- Night feedback (6dbefa5): the login world is bigger, centred, with free-standing characters and idle motion. The student home and parent page have more colour and motion (off with reduced motion). Foundation 71/71 after an accessibility-timing fix in the test helper. Review pack `review/2026-09-28_0301_more-fun/`.
 
 ## GPT review checkpoint — 26 September 2026
 
