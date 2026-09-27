@@ -27,31 +27,48 @@ function LessonTile({ lesson, index }: { lesson: MapLesson; index: number }) {
     : <Link className="lesson-tile" data-state={lesson.state} to={`/learn/lesson/${lesson.id}`}>{body}</Link>;
 }
 
+// My lessons (LuauLabs-style): units down the left side, the chosen unit's lessons in the middle.
+// The unit lives in the URL (?unit=), so home unit cards and the back button land on the same view.
 function CourseMapView() {
   const auth = useAuth(); const t = useStudentCopy(); const data = useCourseMap();
-  const [params] = useSearchParams();
-  const [classId, setClassId] = useState(''); const [moduleId, setModuleId] = useState(params.get('unit') ?? '');
+  const [params] = useSearchParams(); const [classId, setClassId] = useState('');
   if (data.isPending) return <DataState loading/>;
   if (data.isError) return <DataState error retry={() => void data.refetch()}/>;
   const map = data.data;
   const courseIds = classId ? map.classes.find(item => item.id === classId)?.courseIds ?? [] : map.courses.map(course => course.id);
   const modules = map.modules.filter(module => courseIds.includes(module.courseId));
+  const moduleId = params.get('unit') ?? '';
   const activeModule = modules.some(module => module.id === moduleId) ? moduleId : '';
-  const source = classId ? map.byClass.get(classId) ?? [] : map.lessons;
-  const lessons = source.filter(lesson => courseIds.includes(lesson.courseId) && (!activeModule || lesson.moduleId === activeModule));
+  const source = (classId ? map.byClass.get(classId) ?? [] : map.lessons).filter(lesson => courseIds.includes(lesson.courseId));
+  const lessons = source.filter(lesson => !activeModule || lesson.moduleId === activeModule);
   const counts = countLessons(lessons);
-  return <>
-    <div className="course-map-filters">
-      <label>{t.className}<select value={classId} onChange={event => setClassId(event.target.value)}><option value="">{t.allClasses}</option>{map.classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-      <label>{t.unit}<select value={activeModule} onChange={event => setModuleId(event.target.value)}><option value="">{t.allUnits}</option>{modules.map(module => <option key={module.id} value={module.id}>{module.title[auth.locale] || module.title.en}</option>)}</select></label>
-    </div>
-    <dl className="course-map-counts">
-      <div><dt>{t.countTotal}</dt><dd>{counts.total}</dd></div><div><dt>{t.countLearning}</dt><dd>{counts.learning}</dd></div>
-      <div><dt>{t.countCompleted}</dt><dd>{counts.completed}</dd></div><div><dt>{t.countLocked}</dt><dd>{counts.locked}</dd></div>
-    </dl>
-    {counts.locked > 0 && <p className="locked-note"><Lock size={16}/>{t.lockedNote}</p>}
-    {!lessons.length ? <DataState empty={t.noLessons}/> : <div className="lesson-grid">{lessons.map((lesson, index) => <LessonTile key={lesson.id} lesson={lesson} index={index}/>)}</div>}
-  </>;
+  const unitTitle = (id: string) => { const module = map.modules.find(item => item.id === id); return module ? module.title[auth.locale] || module.title.en : ''; };
+  const tab = (id: string, title: string, unitLessons: MapLesson[]) => {
+    const unit = countLessons(unitLessons); const locked = unit.total > 0 && unit.locked === unit.total;
+    return <Link key={id || 'all'} className="unit-tab" to={id ? `/learn/courses?unit=${id}` : '/learn/courses'} aria-current={activeModule === id ? 'page' : undefined} data-locked={locked || undefined}>
+      <span className="unit-tab-title">{title}</span>
+      <small>{locked ? <><Lock size={14} aria-hidden="true"/>{t.unitLocked}</> : t.doneOf(unit.completed, unit.total)}</small>
+      {!locked && <span className="unit-tab-bar" aria-hidden="true"><span style={{ width: `${unit.total ? unit.completed / unit.total * 100 : 0}%` }}/></span>}
+    </Link>;
+  };
+  return <div className="course-map">
+    <aside className="course-map-side">
+      {map.classes.length > 1 && <label className="course-map-class">{t.className}<select value={classId} onChange={event => setClassId(event.target.value)}><option value="">{t.allClasses}</option>{map.classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
+      <nav className="unit-tabs" aria-label={t.unitsNav}>
+        {tab('', t.allUnits, source)}
+        {modules.map(module => tab(module.id, module.title[auth.locale] || module.title.en, source.filter(lesson => lesson.moduleId === module.id)))}
+      </nav>
+    </aside>
+    <section className="course-map-main" aria-labelledby="unit-heading">
+      <h2 id="unit-heading">{activeModule ? unitTitle(activeModule) : t.allUnits}</h2>
+      <dl className="course-map-counts">
+        <div><dt>{t.countTotal}</dt><dd>{counts.total}</dd></div><div><dt>{t.countLearning}</dt><dd>{counts.learning}</dd></div>
+        <div><dt>{t.countCompleted}</dt><dd>{counts.completed}</dd></div><div><dt>{t.countLocked}</dt><dd>{counts.locked}</dd></div>
+      </dl>
+      {counts.locked > 0 && <p className="locked-note"><Lock size={16}/>{t.lockedNote}</p>}
+      {!lessons.length ? <DataState empty={t.noLessons}/> : <div className="lesson-grid">{lessons.map((lesson, index) => <LessonTile key={lesson.id} lesson={lesson} index={index}/>)}</div>}
+    </section>
+  </div>;
 }
 
 // Home: next lesson, overall progress as a picture, and a summary per unit (no long lesson lists).

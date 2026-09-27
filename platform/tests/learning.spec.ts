@@ -52,8 +52,7 @@ test('student finishes Foundations and the progress survives logout', async ({ p
   await page.screenshot({ path: info.outputPath(`${locale}-foundations-done.png`), fullPage: true, animations: 'disabled' });
 
   await page.goto('/learn/courses');
-  const unit = page.locator('.course-map-filters select').nth(1);
-  await unit.selectOption({ index: 1 });
+  await page.locator('.unit-tabs .unit-tab').nth(1).click();
   await expect(count(page, t.total)).toHaveText('5');
   await expect(count(page, t.completed)).toHaveText('5');
   await expect(page.locator('.lesson-tile[data-state=mastered]')).toHaveCount(5);
@@ -69,7 +68,7 @@ test('student finishes Foundations and the progress survives logout', async ({ p
   await page.context().clearCookies();
   await signIn(page, learner.username, locale);
   await page.goto('/learn/courses');
-  await page.locator('.course-map-filters select').nth(1).selectOption({ index: 1 });
+  await page.locator('.unit-tabs .unit-tab').nth(1).click();
   await expect(count(page, t.completed)).toHaveText('5');
   await page.goto('/learn/lesson/f1100000-0000-4000-8000-000000000005');
   await expect(page.locator('.cm-content')).toContainText(lessons.find(item => item.id === 'build-the-route')!.solution.split('\n')[0].trim());

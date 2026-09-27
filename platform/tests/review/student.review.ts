@@ -52,7 +52,7 @@ test('student screens', async ({ page }, info) => {
   await signIn(page, learner.username, seedPassword);
   await expect(page).toHaveURL(/\/learn$/);
   await page.goto('/learn/courses');
-  await page.locator('.course-map-filters select').nth(1).selectOption({ index: 1 });
+  await page.locator('.unit-tabs .unit-tab').nth(1).click();
   await expect(page.locator('.lesson-tile')).toHaveCount(5);
   await capture(page, info, { id: '05-course-map', title: 'My lessons, unit "Module 1"',
     check: 'Counts: Total 5, Learning 0, Completed 0, Locked 0. Five cards numbered 01–05, each saying "Ready to start" with an arrow. (Units 2–5 are locked for this class; choose "All units" to see them with a lock and "Your teacher will open this soon.")' });
@@ -71,7 +71,7 @@ test('student screens', async ({ page }, info) => {
     check: 'Below the lesson title, a soft purple banner: a tick, "You did it! +70 XP · Level 1", and a white "Visit my world →" button on the right. The output panel says "Your code ran. Look at the world to see what changed."' });
 
   await page.goto('/learn/courses');
-  await page.locator('.course-map-filters select').nth(1).selectOption({ index: 1 });
+  await page.locator('.unit-tabs .unit-tab').nth(1).click();
   await expect(page.locator('.lesson-tile[data-state=mastered]')).toHaveCount(1);
   await capture(page, info, { id: '08-course-map-after', title: 'My lessons after solving lesson 1',
     check: 'Counts: Total 5, Completed 1. Card 01 now has a purple border and a star with "Mastered" (solved without the answer). Cards 02–05 still "Ready to start".' });
@@ -86,7 +86,7 @@ test('student screens', async ({ page }, info) => {
 
   await page.locator('.language-switch select').selectOption('th');
   await page.goto('/learn/courses');
-  await page.locator('.course-map-filters select').nth(1).selectOption({ index: 1 });
+  await page.locator('.unit-tabs .unit-tab').nth(1).click();
   await capture(page, info, { id: '11-thai-course-map', title: 'Thai: My lessons (บทเรียนของฉัน)',
     check: 'Please check the Thai wording: selectors "ชั้นเรียน / หน่วยการเรียน", counts "ทั้งหมด / กำลังเรียน / เรียนจบแล้ว / ยังล็อกอยู่", card states "ทำได้เองแล้ว" and "พร้อมเริ่ม".' });
 });
