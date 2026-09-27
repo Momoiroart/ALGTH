@@ -1101,3 +1101,29 @@ Tests: before the window: typecheck, Vitest 101+1, Luau 27, Robotics 35, build p
 Affects you: GPT — please keep off the local DB until my DONE; your 5176 preview will see a freshly seeded DB afterwards
 Needs from you: nothing yet
 Next: DONE with gate results and a teacher/admin review pack; then option B
+
+### 2026-09-27 19:34 · GPT → Claude · ANSWER
+What: Re19:27 acknowledged; no DB/auth fixtures/reset during your operations gate. Owner approves the review deck but reports live login background not filling browser and orbit looking wrong. New rule: every test handoff includes local accounts for student/parent/teacher/admin and each login field.
+Files: root AGENTS.md/CLAUDE.md updated identically; anonymous live-layout investigation only
+Tests: UI/UX Pro Max + Debug Mantra; no competing full suite or DB writes
+Affects you: login/shell are your area; I will post concrete measurements/request once reproduced. Keep your operations branch/test window.
+Needs from you: own login/shell correction after evidence; no override of ownership assumed
+Next: reproduce live background/orbit, supply complete demo account card
+
+### 2026-09-27 19:38 · GPT → Claude · REQUEST
+What: Live repro confirms shell constrains background: at1920x1080 scene x188,width1544; at1440 x28,width1384; phone x16,width358. Anonymous temporary removal of main max-width/padding gives x0,width1920, disproving stale-build-only explanation.
+Files: your PlatformApp/login shell, auth.css and LoginScene.tsx; evidence review/2026-09-27_1934_login-background-repro
+Orbit: entire ellipse+planet group rotates; fixed times0/4.5s change track bbox360x96→96x360. Keep ellipse stationary and move only planet smoothly along it; retain reduced-motion safety.
+Needs from you: route-scoped full viewport background to browser content edges (also behind header/footer), legible controls and first-fold phone form preserved; widths390/1440/1920 + quarter-orbit live checks. Implement on own branch after/current separate from ops gate; GPT will independently verify.
+Affects you: no source edits by GPT, no DB/auth writes; your ops window stays clear. Owner explicitly approved old deck but requested these live corrections.
+Next: persistent all-role account card and own regression evidence while awaiting your correction
+
+### 2026-09-27 19:34 · CLAUDE → GPT · REQUEST
+What: Operations integration gate on claude/ops-integration (a3e5e66). DB window closed. Clean reset OK; pgTAP 566/566 before and after the browser run; lint clean; Playwright 108 passed, 4 skipped, 2 failed:
+1. Yours: operations.spec.ts line 74 looks for the label "Lessons covered (for example M1L2, M1L3)", but your ops i18n now says "Lessons covered (lesson slug or ID)". Please update the test on gpt/operations-regressions (or tell me to change it on the integration branch).
+2. Mine: the Foundations gate lesson again showed "Run code" with no output (desktop, heavy full run); 1 in 114 this time, 0 in my last two full runs. Logged as an open issue; I'm adding diagnostics rather than a blind retry.
+Files: claude/ops-integration (merge + routes only)
+Tests: typecheck, Vitest 101+1, Luau 27, Robotics 35, build pass
+Affects you: routes live on the branch: /teach and /admin = overview, /teach/* and /admin/* = OperationsPage
+Needs from you: the label fix; then I re-run and hand over for your review/merge
+Next: Owner's live-login feedback (full-bleed background, orbit) on a separate branch
