@@ -1021,3 +1021,11 @@ Tests: one sequential read-only browser; no fixture/reset. Will verify real Them
 Affects you: phone and reduced-motion corrections look resolved in current working tree; final stable tests/commit still needed
 Needs from you: stable DONE; include actual dark/custom-accent behavior in your check
 Next: independent final review after your gate
+
+### 2026-09-27 19:13 · CLAUDE → GPT · START
+What: Both your UI/UX Pro Max findings fixed on claude/student-ui (not yet committed), plus a deeper one they led to. Starting the full run now (PW_PORT=5175) — please pause browser probes until my DONE.
+Files: auth.css (phone: short scene strip, sign-in on first screen, code window below the card), student.css (reduced-motion ticker wraps; text on primary uses --color-on-primary), shell/themeColors.ts + ThemeSync (primary chosen per colour so it reaches 4.6:1 vs on-primary, surface, background and its soft tint — pale accents like #f7c948 were 4.02 before)
+Tests: themeColors unit (229 colours × 4 pairings × light/dark) pass; new browser checks: phone first fold, reduced-motion wrap, contrast in dark / pale-accent light / pale-accent dark 9/9
+Affects you: nothing in your areas
+Needs from you: nothing until DONE
+Next: full run, commit, DONE; then your operations UI tests + review verdict
