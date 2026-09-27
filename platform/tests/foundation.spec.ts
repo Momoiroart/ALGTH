@@ -2,6 +2,11 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { freshFirstLoginStudent, seedPassword } from './support/first-login-student';
 
+// Fixture accounts are removed after every test, pass or fail, so the seeded demo school
+// (and the database tests that count its rows) stay exactly as the seed made them.
+let removeFixture: (() => void) | undefined;
+test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
+
 const scenarios = [
   { kind: 'student', user: 'demo.student.ready', path: '/learn', en: 'Hello, Demo Student Ready', th: 'สวัสดี Demo Student Ready' },
   { kind: 'adult', user: 'demo.parent.a@example.test', path: '/family', en: 'My family', th: 'ครอบครัวของฉัน' },
@@ -71,6 +76,7 @@ for (const locale of ['en','th'] as const) {
       : { first: 'ตั้งรหัสผ่านของตัวเอง', explorer: 'สร้างนักสำรวจของเธอ', hello: 'สวัสดี' };
     const slot = ['desktop','tablet','phone'].indexOf(info.project.name) * 2 + (locale === 'th' ? 1 : 0);
     const student = freshFirstLoginStudent(slot);
+    removeFixture = student.remove;
     const newPassword = `Explorer-${slot}-garden`;
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
 

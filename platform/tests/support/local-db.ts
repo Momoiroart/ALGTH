@@ -33,3 +33,22 @@ insert into public.student_profiles(user_id,org_id,username,must_change_password
 values('${id}','${demoOrg}','${username}',${firstLogin},${!firstLogin},'${firstLogin ? '' : 'Test Garden'}')
 on conflict(user_id) do update set must_change_password=excluded.must_change_password,onboarding_complete=excluded.onboarding_complete,world_name=excluded.world_name,avatar='{}';`;
 }
+
+const learnerTables = ['world_placements', 'inventory', 'student_achievements', 'xp_ledger', 'activity_events', 'notebook_entries', 'code_snapshots', 'predictions', 'lesson_progress', 'teacher_notes'];
+
+/**
+ * Removes a synthetic student (and optionally their fixture class) completely, so the seeded
+ * demo school is left exactly as the seed created it. Deleting the auth user cascades to the
+ * profile, roles, student profile, memberships, guardian links and invites.
+ */
+export function removeFixtureSql(studentId: string, classId?: string) {
+  return `${learnerTables.map(table => `delete from public.${table} where student_id='${studentId}';`).join('\n')}
+${classId ? `delete from public.class_lesson_access where class_id='${classId}';\ndelete from public.classes where id='${classId}';` : ''}
+delete from auth.refresh_tokens where user_id='${studentId}';
+delete from auth.users where id='${studentId}';`;
+}
+
+/** Clears learning written by a browser test for a seeded student (the seed itself has none). */
+export function clearLearningSql(studentId: string) {
+  return learnerTables.map(table => `delete from public.${table} where student_id='${studentId}';`).join('\n');
+}

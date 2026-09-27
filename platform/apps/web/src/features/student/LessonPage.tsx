@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { LessonPlayground, lessons, type Lesson, type RunResult } from '@algorithmics/luau';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
 import { getSupabaseClient } from '../../lib/backend-client';
+import { registerPendingSave } from '../../lib/pending-saves';
 import { useAuth } from '../auth/AuthProvider';
 import { DataState } from './StudentHome';
 import { useStudentCopy } from './copy';
@@ -41,18 +42,39 @@ function SavedLesson({ saved, lesson }: { saved: SavedState; lesson: Lesson }) {
   const [note, setNote] = useState(saved.note); const [saving, setSaving] = useState(false); const [error, setError] = useState(false); const [award, setAward] = useState<Award|null>(null);
   const draftTimer = useRef<ReturnType<typeof setTimeout>|undefined>(undefined); const noteTimer = useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const queue = useRef<Promise<unknown>>(Promise.resolve()); const mounted = useRef(true); const lastCode = useRef(initialCode);
+  // Edits typed but not yet sent. They are sent after a short pause, and immediately when the
+  // student leaves the lesson, signs out or closes the tab, so the last edit is never dropped.
+  const pendingCode = useRef<string|null>(null); const pendingNote = useRef<string|null>(null); const [pending, setPending] = useState(false);
+  const inFlight = useRef(0); // saves sent but not yet confirmed by the server
   const rpc = async (name: string, args: Record<string,unknown>) => { const client = await getSupabaseClient(); const { data, error: failure } = await client.rpc(name,args); if(failure) throw new Error('save'); return data; };
   const enqueue = <T,>(work: () => Promise<T>): Promise<T> => {
     if(mounted.current) setSaving(true);
+    inFlight.current++;
     const job = queue.current.catch(() => undefined).then(work);
     queue.current = job;
-    void job.then(() => { if(mounted.current){setError(false);if(queue.current===job)setSaving(false);} }, () => { if(mounted.current){setError(true);if(queue.current===job)setSaving(false);} });
+    void job.then(() => { inFlight.current--; if(mounted.current){setError(false);if(queue.current===job)setSaving(false);} }, () => { inFlight.current--; if(mounted.current){setError(true);if(queue.current===job)setSaving(false);} });
     return job;
   };
   const saveCode = (code: string) => enqueue(async () => {
     await rpc('save_lesson_draft',{p_lesson_id:saved.id,p_code:code,p_content_version:saved.content_version});
     try { const current = JSON.parse(localStorage.getItem(draftKey) || 'null'); if(current?.code === code) localStorage.removeItem(draftKey); } catch { /* Persistence is optional on restricted devices. */ }
   });
+  const flush = () => {
+    clearTimeout(draftTimer.current); clearTimeout(noteTimer.current);
+    const code = pendingCode.current; const body = pendingNote.current;
+    pendingCode.current = null; pendingNote.current = null; if(mounted.current) setPending(false);
+    if(code !== null) void saveCode(code).catch(() => undefined);
+    // A failed note stays queued (unless a newer edit replaced it) so retry, leaving or sign-out resends it.
+    if(body !== null) void enqueue(() => rpc('save_notebook',{p_lesson_id:saved.id,p_body:body})).catch(() => { if(pendingNote.current === null) pendingNote.current = body; });
+    return queue.current.catch(() => undefined);
+  };
+  const flushRef = useRef(flush); flushRef.current = flush;
+  useEffect(() => {
+    const unregister = registerPendingSave(() => flushRef.current());
+    const warn = (event: BeforeUnloadEvent) => { if(pendingCode.current !== null || pendingNote.current !== null || inFlight.current > 0) { void flushRef.current(); event.preventDefault(); } };
+    window.addEventListener('beforeunload', warn);
+    return () => { window.removeEventListener('beforeunload', warn); void flushRef.current(); unregister(); };
+  }, []);
   useEffect(() => {
     mounted.current=true;
     void saveCode(initialCode).catch(() => undefined);
@@ -61,15 +83,18 @@ function SavedLesson({ saved, lesson }: { saved: SavedState; lesson: Lesson }) {
       if(document.visibilityState==='visible' && document.hasFocus()) activeSeconds++;
       if(activeSeconds>=30){const seconds=activeSeconds;activeSeconds=0;void enqueue(()=>rpc('record_learning_time',{p_lesson_id:saved.id,p_seconds:seconds})).catch(()=>undefined);}
     },1000);
-    return () => { mounted.current=false;clearInterval(timer);clearTimeout(draftTimer.current);clearTimeout(noteTimer.current); };
+    return () => { mounted.current=false;clearInterval(timer); };
     // This mounted lesson owns a stable saved ID and draft key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const changeCode = ({code}:{code:string}) => { lastCode.current=code;setError(false);try{localStorage.setItem(draftKey,JSON.stringify({code,version:saved.content_version}));}catch{/* Cloud save still runs. */}clearTimeout(draftTimer.current);draftTimer.current=setTimeout(()=>{void saveCode(code).catch(()=>undefined);},700); };
-  const changeNote = (value:string) => {setNote(value);clearTimeout(noteTimer.current);noteTimer.current=setTimeout(()=>{void enqueue(()=>rpc('save_notebook',{p_lesson_id:saved.id,p_body:value})).catch(()=>undefined);},700);};
+  const changeCode = ({code}:{code:string}) => { lastCode.current=code;setError(false);try{localStorage.setItem(draftKey,JSON.stringify({code,version:saved.content_version}));}catch{/* Cloud save still runs. */}pendingCode.current=code;setPending(true);clearTimeout(draftTimer.current);draftTimer.current=setTimeout(()=>{void flush();},700); };
+  const changeNote = (value:string) => {setNote(value);
+    // Keep the cached lesson in step, so coming straight back shows this note even before the save lands.
+    queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>old?{...old,note:value}:old);pendingNote.current=value;setPending(true);clearTimeout(noteTimer.current);noteTimer.current=setTimeout(()=>{void flush();},700);};
   const result = (evidence:LearningEvidence<RunResult>) => ({checks:evidence.checks.map(check=>({id:check.id,passed:check.passed})),runtimeError:evidence.result.error || null});
   const recordRun = async (evidence:LearningEvidence<RunResult>) => {
-    clearTimeout(draftTimer.current);
+    // The run itself stores this code as the draft on the server.
+    clearTimeout(draftTimer.current); pendingCode.current=null; if(pendingNote.current===null) setPending(false);
     await enqueue(async()=>{
       const client=await getSupabaseClient();
       const previous=await client.from('lesson_progress').select('attempts').eq('lesson_id',saved.id).eq('student_id',auth.session!.user.id).maybeSingle();
@@ -86,5 +111,5 @@ function SavedLesson({ saved, lesson }: { saved: SavedState; lesson: Lesson }) {
     await queries.invalidateQueries({queryKey:['student-summary',auth.session?.user.id]});
     await queries.invalidateQueries({queryKey:['student-lessons',auth.session?.user.id]});
   };
-  return <div className="lesson-page"><header className="lesson-header"><Link to="/learn/courses"><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving ? t.saving : t.saved}</span>{error&&<button onClick={()=>void saveCode(lastCode.current).catch(()=>undefined)}>{t.trySaveAgain}</button>}</header>{award&&<div className="lesson-celebration" role="status"><CheckCircle2 size={21}/>{t.didIt} {award.xpAwarded>0?`+${award.xpAwarded} XP`:t.alreadyInStory} · {t.level} {award.level}<Link to="/learn/world">{t.visitWorld} →</Link></div>}<LessonPlayground lesson={lesson} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialPrediction={saved.prediction} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete} fullStudioHref={`/studio?course=luau&lesson=${saved.id}`} experimentHref={`/studio?course=luau&lesson=${saved.id}&experiment=1`} cosmetics={{shirt:auth.student?.theme_color || '#7652c8',pants:'#34415e',hat:null,props:[]}}/></div>;
+  return <div className="lesson-page"><header className="lesson-header"><Link to="/learn/courses"><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{award&&<div className="lesson-celebration" role="status"><CheckCircle2 size={21}/>{t.didIt} {award.xpAwarded>0?`+${award.xpAwarded} XP`:t.alreadyInStory} · {t.level} {award.level}<Link to="/learn/world">{t.visitWorld} →</Link></div>}<LessonPlayground lesson={lesson} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialPrediction={saved.prediction} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete} cosmetics={{shirt:auth.student?.theme_color || '#7652c8',pants:'#34415e',hat:null,props:[]}}/></div>;
 }

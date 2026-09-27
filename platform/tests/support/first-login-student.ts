@@ -1,4 +1,4 @@
-import { demoOrg, fixtureId, runLocalSql, studentAccountSql } from './local-db';
+import { demoOrg, fixtureId, removeFixtureSql, runLocalSql, studentAccountSql } from './local-db';
 
 export { seedPassword } from './local-db';
 
@@ -11,7 +11,8 @@ export function freshFirstLoginStudent(slot: number) {
   const id = fixtureId('00000000', 900 + slot);
   const username = `demo.firstlogin.${slot}`;
   const displayName = `First Login ${slot}`;
-  runLocalSql(`${studentAccountSql(id, username, displayName, true)}
+  runLocalSql(`${removeFixtureSql(id)}
+${studentAccountSql(id, username, displayName, true)}
 insert into public.class_members(org_id,class_id,student_id) values('${demoOrg}','${demoClass}','${id}') on conflict do nothing;`);
-  return { username, displayName };
+  return { username, displayName, remove: () => runLocalSql(removeFixtureSql(id)) };
 }

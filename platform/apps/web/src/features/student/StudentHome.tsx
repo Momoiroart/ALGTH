@@ -33,7 +33,8 @@ function CourseMapView() {
   const courseIds = classId ? map.classes.find(item => item.id === classId)?.courseIds ?? [] : map.courses.map(course => course.id);
   const modules = map.modules.filter(module => courseIds.includes(module.courseId));
   const activeModule = modules.some(module => module.id === moduleId) ? moduleId : '';
-  const lessons = map.lessons.filter(lesson => courseIds.includes(lesson.courseId) && (!activeModule || lesson.moduleId === activeModule));
+  const source = classId ? map.byClass.get(classId) ?? [] : map.lessons;
+  const lessons = source.filter(lesson => courseIds.includes(lesson.courseId) && (!activeModule || lesson.moduleId === activeModule));
   const counts = countLessons(lessons);
   return <>
     <div className="course-map-filters">

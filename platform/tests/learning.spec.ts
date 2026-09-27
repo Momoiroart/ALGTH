@@ -1,7 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 import { lessons } from '../courses/luau/src/lessons';
-import { seedPassword } from './support/local-db';
+import { clearLearningSql, runLocalSql, seedPassword } from './support/local-db';
 import { freshLearner } from './support/learner';
+
+// Fixture accounts are removed after every test, pass or fail, so the seeded demo school
+// (and the database tests that count its rows) stay exactly as the seed made them.
+let removeFixture: (() => void) | undefined;
+test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
 
 // Phase 2 gate: a seeded student finishes Foundations and progress survives logout.
 const foundations = ['find-the-platform', 'use-a-variable', 'make-it-solid', 'call-a-function', 'build-the-route'];
@@ -33,6 +38,7 @@ test('student finishes Foundations and the progress survives logout', async ({ p
   const locale = slot === 1 ? 'th' : 'en';
   const t = copy[locale];
   const learner = freshLearner(slot);
+  removeFixture = learner.remove;
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
 
   await signIn(page, learner.username, locale);
@@ -73,4 +79,68 @@ test('student finishes Foundations and the progress survives logout', async ({ p
   await page.goto('/learn/lesson/f1100000-0000-4000-8000-000000000005');
   await expect(page.locator('.cm-content')).toContainText(lessons.find(item => item.id === 'build-the-route')!.solution.split('\n')[0].trim());
   expect(errors).toEqual([]);
+});
+
+test('ordinary seeded student: Keep building opens a playable lesson, no dead studio links', async ({ page }) => {
+  // demo.student.ready writes a draft when the lesson opens; clear it so the seed stays as it was.
+  removeFixture = () => runLocalSql(clearLearningSql('00000000-0000-4000-8000-000000000005'));
+  await signIn(page, 'demo.student.ready', 'en');
+  await page.getByRole('link', { name: copy.en.keep }).click();
+  await expect(page).toHaveURL(/\/learn\/lesson\/f1100000-0000-4000-8000-000000000001$/);
+  await expect(page.locator('.cm-content')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(copy.en.notOpen)).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Open full studio' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'My experiment' })).toHaveCount(0);
+  await page.goto('/learn/courses');
+  // Exactly the 18 real Luau lessons; the seed's placeholder lessons are not offered.
+  await expect(page.locator('.lesson-tile')).toHaveCount(18);
+});
+
+test('notebook edits survive leaving at once, signing out at once, and a failed save', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const learner = freshLearner(10 + ['desktop', 'tablet', 'phone'].indexOf(info.project.name));
+  removeFixture = learner.remove;
+  const lesson = '/learn/lesson/f1100000-0000-4000-8000-000000000001';
+  const note = page.locator('.luau-notebook textarea');
+  const openNote = async () => {
+    await expect(page.locator('.cm-content')).toBeVisible({ timeout: 30_000 });
+    if (!(await note.isVisible())) await page.locator('.luau-tabs button').nth(2).click();
+    await expect(note).toBeVisible();
+  };
+  await signIn(page, learner.username, 'en');
+
+  // 1. Type, then leave straight away (well inside the 0.7 s pause).
+  await page.goto(lesson); await openNote();
+  // Hold the note save for 1.5 s, so the student leaves while it is still on its way.
+  await page.route('**/rest/v1/rpc/save_notebook', async route => { await new Promise(done => setTimeout(done, 1500)); await route.continue(); });
+  const firstSave = page.waitForResponse(response => response.url().includes('/rpc/save_notebook'), { timeout: 30_000 });
+  await note.fill('first idea');
+  await expect(page.locator('.save-notice')).toHaveText('Saving…');
+  await page.getByRole('link', { name: 'My lessons' }).first().click();
+  await expect(page).toHaveURL(/\/learn\/courses$/);
+  // Come back the way a child does: tap the lesson card (no page reload).
+  await page.locator('a.lesson-tile[href$="f1100000-0000-4000-8000-000000000001"]').click(); await openNote();
+  await expect(note).toHaveValue('first idea');
+  expect((await firstSave).ok()).toBe(true);
+  await page.unroute('**/rest/v1/rpc/save_notebook');
+  // And the server really has it: a full reload ignores the page's cached copy.
+  await page.reload(); await openNote();
+  await expect(note).toHaveValue('first idea');
+
+  // 2. Type, then sign out straight away.
+  await note.fill('second idea');
+  await page.locator('.account-signout').click(); await expect(page).toHaveURL(/\/login$/);
+  await signIn(page, learner.username, 'en');
+  await page.goto(lesson); await openNote();
+  await expect(note).toHaveValue('second idea');
+
+  // 3. The save fails: the page says so, and "Try saving again" sends the note once the network is back.
+  await page.route('**/rest/v1/rpc/save_notebook', route => route.abort());
+  await note.fill('third idea');
+  await expect(page.locator('.save-notice')).toHaveText('Not saved yet — your code is kept on this device.', { timeout: 10_000 });
+  await page.unroute('**/rest/v1/rpc/save_notebook');
+  await page.getByRole('button', { name: 'Try saving again' }).click();
+  await expect(page.locator('.save-notice')).toHaveText('Saved', { timeout: 10_000 });
+  await page.reload(); await openNote();
+  await expect(note).toHaveValue('third idea');
 });
