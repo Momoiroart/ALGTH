@@ -162,3 +162,22 @@ for (const [themeIndex, theme] of ([{ mode: 'dark', color: '#663bc4' }, { mode: 
     expect(learn.violations).toEqual([]);
   });
 }
+test('login scene fills the whole window behind the header; the orbit stays still while the planet moves', async ({page},info) => {
+  test.skip(info.project.name !== 'desktop', 'sizes are set explicitly below');
+  for (const width of [390, 1440, 1920]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : width === 1440 ? 900 : 1080 });
+    await page.goto('/login');
+    const scene = await page.locator('.login-scene').boundingBox();
+    expect(scene, `${width}px`).not.toBeNull();
+    expect(Math.round(scene!.x), `${width}px left edge`).toBe(0);
+    expect(Math.round(scene!.y), `${width}px top edge`).toBe(0);
+    expect(Math.round(scene!.width), `${width}px width`).toBe(width);
+    await expect(page.locator('#login-identifier')).toBeVisible();
+  }
+  const orbit = page.locator('.login-scene-orbit'); const planet = page.locator('.login-scene-planet');
+  const first = { orbit: await orbit.boundingBox(), planet: await planet.boundingBox() };
+  await page.waitForTimeout(4500);
+  const later = { orbit: await orbit.boundingBox(), planet: await planet.boundingBox() };
+  expect(later.orbit).toEqual(first.orbit);
+  expect(Math.hypot(later.planet!.x - first.planet!.x, later.planet!.y - first.planet!.y)).toBeGreaterThan(20);
+});

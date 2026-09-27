@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Moon, Play, RotateCcw, Sun } from 'lucide-react';
 import { Avatar, type ExplorerAvatar } from '../student/Avatar';
 import { useAuthCopy } from './AuthProvider';
@@ -18,10 +18,18 @@ const lines: { id: Line; code: string }[] = [
   { id: 'jump', code: 'robot:Jump()' },
 ];
 
+function useReducedMotion() {
+  const query = '(prefers-reduced-motion: reduce)';
+  const [reduce, setReduce] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
+  useEffect(() => { const media = window.matchMedia(query); const update = () => setReduce(media.matches); media.addEventListener('change', update); return () => media.removeEventListener('change', update); }, []);
+  return reduce;
+}
+
 export function LoginScene() {
   const t = useAuthCopy();
   const [night, setNight] = useState(false); const [solid, setSolid] = useState(false); const [waving, setWaving] = useState<number | null>(null);
   const [ran, setRan] = useState<Line[]>([]);
+  const still = useReducedMotion();
   const wave = (index: number) => { setWaving(index); window.setTimeout(() => setWaving(current => (current === index ? null : current)), 1600); };
   const run = (line: Line) => {
     if (line === 'bridge') setSolid(true);
@@ -35,7 +43,9 @@ export function LoginScene() {
       <defs><linearGradient id="scene-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="sky-top"/><stop offset="1" className="sky-bottom"/></linearGradient></defs>
       <rect width="1600" height="900" fill="url(#scene-sky)"/>
       <g className="login-scene-stars">{[[120, 80], [260, 170], [420, 70], [560, 150], [700, 60], [860, 180], [980, 90], [1120, 160], [1260, 70], [1400, 140], [1520, 60], [340, 260], [780, 280]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.5" fill="#fff"/>)}</g>
-      <g className="login-scene-orbit"><ellipse cx="820" cy="210" rx="150" ry="40" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="2" strokeDasharray="6 8"/><circle cx="970" cy="210" r="16" fill="#f59ac1"/></g>
+      <ellipse className="login-scene-orbit" cx="820" cy="210" rx="150" ry="40" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="2" strokeDasharray="6 8"/>
+      {/* Only the planet moves, along the fixed orbit; it stays put for reduced motion. */}
+      <circle className="login-scene-planet" r="16" fill="#f59ac1" {...(still ? { cx: 970, cy: 210 } : {})}>{!still && <animateMotion dur="18s" repeatCount="indefinite" path="M970 210 A150 40 0 1 1 670 210 A150 40 0 1 1 970 210"/>}</circle>
       <path d="M0 700Q300 580 640 660T1300 630T1600 650V900H0Z" fill="#9ad3a3"/>
       <path d="M0 780Q380 690 820 760T1600 740V900H0Z" fill="#7cc38b"/>
     </svg>
