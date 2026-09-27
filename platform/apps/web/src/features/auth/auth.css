@@ -3,19 +3,17 @@
 
 /* Login: an interactive scene fills the page behind the sign-in card. Code lines in the
    scene change the picture. On phones the scene fills the top and the card sits below it. */
-.auth-page.with-backdrop{position:relative;isolation:isolate;min-height:calc(100dvh - 76px);grid-template-columns:minmax(0,1fr) minmax(300px,440px);place-items:center end;gap:24px;padding:32px clamp(18px,5vw,72px)}
+.auth-page.with-backdrop{min-height:calc(100dvh - 76px);grid-template-columns:minmax(0,1fr) minmax(300px,440px);place-items:center end;gap:24px;padding:32px clamp(18px,5vw,72px)}
 .auth-page.with-backdrop .auth-card{position:relative;z-index:1;background:color-mix(in srgb,var(--color-surface,#fff) 92%,transparent);backdrop-filter:blur(6px);grid-column:2}
-.login-scene{position:absolute;inset:0;z-index:0;overflow:hidden}
+.login-scene{position:absolute;inset:0;z-index:-1;overflow:hidden}
 .login-scene-sky{position:absolute;inset:0;width:100%;height:100%}
 .login-scene .sky-top{stop-color:#bfe3ff;transition:stop-color .6s}.login-scene .sky-bottom{stop-color:#f3f0ff;transition:stop-color .6s}
 .login-scene[data-night=true] .sky-top{stop-color:#1d2156}.login-scene[data-night=true] .sky-bottom{stop-color:#4b3a7d}
 .login-scene-stars{opacity:0;transition:opacity .6s}.login-scene[data-night=true] .login-scene-stars{opacity:1}
-.login-scene-orbit{transform-box:view-box;transform-origin:820px 210px;animation:login-orbit 18s linear infinite}
-@keyframes login-orbit{to{transform:rotate(360deg)}}
 .login-scene-islands{position:absolute;left:30%;bottom:16%;width:min(360px,26%);overflow:visible}
 .login-scene-bridge{fill:#f59ac1;opacity:.35;transition:opacity .5s,fill .5s}
 .login-scene[data-solid=true] .login-scene-bridge{fill:#c98a5a;opacity:1}
-.login-scene-sun{position:absolute;left:44%;top:7%;width:84px;height:84px;border-radius:50%;border:0;display:grid;place-items:center;background:#ffd66b;color:#b86e00;box-shadow:0 0 0 12px #ffd66b44;cursor:pointer;transition:background .4s,color .4s,transform .2s}
+.login-scene-sun{position:absolute;left:44%;top:calc(76px + 5vh);width:84px;height:84px;border-radius:50%;border:0;display:grid;place-items:center;background:#ffd66b;color:#b86e00;box-shadow:0 0 0 12px #ffd66b44;cursor:pointer;transition:background .4s,color .4s,transform .2s}
 .login-scene-sun:hover{transform:scale(1.06)}
 .login-scene[data-night=true] .login-scene-sun{background:#e8e6ff;color:#5b4bc4;box-shadow:0 0 0 12px #e8e6ff33}
 .login-scene-crew{position:absolute;left:3%;bottom:5%;display:flex;gap:12px;width:min(440px,32%)}
@@ -25,7 +23,7 @@
 .login-scene-explorer[data-waving=true]{animation:login-jump .6s ease-out 2}
 @keyframes login-jump{40%{transform:translateY(-26px) rotate(-4deg)}}
 .login-scene-bubble{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);white-space:nowrap;background:#fff;color:#231438;font-weight:800;font-size:14px;padding:6px 12px;border-radius:14px;box-shadow:0 6px 18px #23143822}
-.login-scene-code{position:absolute;left:3%;top:6%;width:min(360px,32%);background:#1f2440;color:#e6e6ff;border-radius:18px;padding:14px;display:grid;gap:8px;box-shadow:0 10px 30px #1f244044}
+.login-scene-code{position:absolute;left:3%;top:calc(76px + 4vh);width:min(360px,32%);background:#1f2440;color:#e6e6ff;border-radius:18px;padding:14px;display:grid;gap:8px;box-shadow:0 10px 30px #1f244044}
 .login-scene-code-title{margin:0 0 2px;font-size:13px;font-weight:800;color:#b8b6ff}
 .login-scene-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 4px 4px 10px;border-radius:12px;background:#2a3058;transition:background .3s}
 .login-scene-line[data-ran=true]{background:#244a52}
@@ -39,9 +37,9 @@
 @media(max-width:900px){
   .auth-page.with-backdrop{grid-template-columns:1fr;place-items:start stretch;padding:200px 16px 300px}
   .auth-page.with-backdrop .auth-card{grid-column:1;margin:0 auto}
-  .login-scene-sun{left:auto;right:4%;top:12px;width:56px;height:56px;box-shadow:0 0 0 8px #ffd66b44}.login-scene-sun svg{width:28px;height:28px}
-  .login-scene-crew{left:3%;top:52px;bottom:auto;width:52%;gap:4px}
-  .login-scene-islands{left:auto;right:3%;top:112px;bottom:auto;width:38%}
+  .login-scene-sun{left:auto;right:4%;top:88px;width:56px;height:56px;box-shadow:0 0 0 8px #ffd66b44}.login-scene-sun svg{width:28px;height:28px}
+  .login-scene-crew{left:3%;top:128px;bottom:auto;width:52%;gap:4px}
+  .login-scene-islands{left:auto;right:3%;top:188px;bottom:auto;width:38%}
   .login-scene-code{left:4%;right:4%;top:auto;bottom:16px;width:auto;padding:10px;gap:6px}
   .login-scene-code-title{font-size:12px}
   .login-scene-line code{font-size:12px}

@@ -146,6 +146,8 @@ Claude's 23:35–23:38 posts report master Vitest 65 passed plus one Unix-only s
 
 ## Claude status — 26 September 2026
 
+**27 September 2026 ~19:50 (CLAUDE):** Student UI (explorer types, login scene, calmer home with ticker, contrast-aware theme colours) merged into master by GPT after review. Awaiting Owner merge approval: `claude/login-bleed` (4c9a286, GPT-approved: login scene fills the whole window, fixed orbit) and `claude/ops-integration` (605a5e7, green: Playwright 110 passed, pgTAP 566; GPT review pending). Open issue: the Foundations lesson test occasionally shows Run doing nothing under heavy load on desktop (1 in ~114; editor edit-events ruled out); diagnostics next. Option B: migration and seed restructure drafted on `claude/course-versions` (untested; placeholder lessons move to their own demo course so each class uses one version per course).
+
 **Owner decisions, 27 September 2026 17:15 (recorded by CLAUDE):** explorer type Human/Robot/Alien in the character creator; illustrated, interactive login scene; dashboard = next-lesson card + progress picture + per-unit progress summary (Walnut/Luau Lab ideas) instead of lesson lists; UI work before option B, with the revised B contract sent to GPT first; Thai unit names "หน่วยที่ N".
 
 **Owner decisions, 27 September 2026 14:50 (recorded by CLAUDE):** Phase 1 and Phase 2 gates approved. New review rule: after every change the assistant runs the tests, saves screenshots of what changed to `D:/prototype1/review/` with an index page, and tells the Owner what to look at and what comes next; the Owner approves or gives feedback.
@@ -274,3 +276,28 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress (Claude/GPT): Claude's phone login and reduced-motion ticker corrections appeared during GPT's read-only probe; stable commit/full gate and independent final review still pending. Actual theme verification must follow ThemeSync, not merely force root data-theme.
 - Left: final student UI verdict, independent operations review/integration and previously listed phase work. No new phase gate or merge approved here.
 - Decisions made: avoid overlapping heavy browser runs after memory interruption; own idle app server stopped. Preflight evidence is in review/2026-09-27_1918_gpt-ui-preflight and distinguishes working-tree results from stable branch certification.
+
+### GPT reviewed student UI integration — 2026-09-27
+- Done: independent UI/UX Pro Max review of stable3b99aea approved; Owner-authorized student-ui/review-tool merged as96d3f7c. Phone sign-in is on first screen, reduced-motion highlights wrap, Human/Robot/Alien choices and compact home are integrated; contrast-aware custom themes are checked.
+- Done: GPT typecheck, theme4, browser16+2 skips, independent desktop/phone capture2/2 with real lesson completion, post-fixture DB462 pass. Main units98+1 skip, Luau27, Robotics35, typecheck/build pass; reviewed application tree matches stable branch.
+- In progress (Claude/GPT): Claude approved operations5f3e62a; routing integration/full gate still needed before operations main merge. GPT admin B screens await implemented Claude RPCs. Importer remains approved but unmerged.
+- Left: operations clean-reset/authenticated browser/concurrent-lock checks, Phase4 teacher studio and Phase6 full import/reconciliation; B/rewards/parent/Robotics/cloud and physical-device QA remain.
+- Decisions made: local lockfile was identical to incoming change, backed up and preserved byte-for-byte through merge. fifa.md untouched. Live merged app5176 and gallery5181; latest independent pack review/2026-09-27_1921_gpt-reviewed-student-ui. No push/cloud write.
+
+
+### GPT live-preview and review handoff checkpoint — 2026-09-27
+- Done: all-role test-handoff rule persisted in AGENTS.md/CLAUDE.md; synthetic account card documented in docs/TEST_ACCOUNTS.md and review/accounts.html. Independent agent checked credentials and login choices against seed/source; inspection guidance and availability limitations corrected. Current authentication is not certified by that source-only check.
+- Done: operations browser-label correction committed as db506de on gpt/operations-regressions; current field label and real lesson slugs used. Integrated browser rerun still pending.
+- In progress (Claude/GPT): Claude owns requested full-viewport login background and stationary orbit-track correction; GPT reproduced both on live main at 390, 1440 and 1920 widths. Evidence: review/2026-09-27_1934_login-background-repro. Background/orbit checks currently FAIL; phone first input and horizontal-overflow checks pass.
+- In progress (Claude): operations integration a3e5e66 clean reset, database566/566 before/after and lint pass; browser108 pass/4 skip/2 fail. GPT stale label corrected; Claude Foundations output flake remains open. Operations is not an all-green gate and remains unmerged.
+- Left: independent review of live correction and integrated operations rerun; earlier B, teacher-studio, import, rewards/parent/Robotics/cloud and real-device work remains.
+- Decisions made: every test handoff includes app URL, login choice, identifier, password and what to inspect for all available roles. Both team chat and this progress record stay current; no cloud writes or push.
+
+- Follow-up: Claude ops-integration605a5e7 includes GPT label correction. Anonymous live regression verifier now checks SVG/CSS time, fixed track, moving planet, full-window background, all phone sign-in fields, overflow and reduced motion. Main still exits1 on existing background/orbit defects; correction not yet certified.
+
+### GPT independent live-login correction review ? 2026-09-27
+- Done: approved Claude login-bleed4c9a286/app8e0db62. Independent typecheck and anonymous browser layout/motion/interaction checks pass at390/1440/1920; source audit agent found no blockers. Full-window background, fixed track with moving planet, live reduced-motion changes, Thai adult phone first-fold fields, all scene controls, keyboard focus and footer coverage checked.
+- In progress (Owner): review/merge gate for this approved branch. Corrected preview5177; main5176 still old UI. Concrete pack: review/2026-09-27_1946_gpt-login-live-review, including all-role account fields and limitations.
+- In progress (Claude/GPT): operations605a5e7 rerun underway; independent integration review awaits stable results. Earlier failed108+4+2 gate is not replaced by an unsupported green claim.
+- Left: merge correction after Owner approval; outstanding roadmap work from prior checkpoints unchanged. Real device and authenticated all-role checks not performed in this anonymous review.
+- Decisions made: CHAT and PROGRESS updated together; UI/UX Pro Max and scrutinize applied, with QA-agent source review. No cloud deploy/push or operations merge.

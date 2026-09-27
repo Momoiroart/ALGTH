@@ -1077,3 +1077,140 @@ Tests: independent typecheck; theme4/4; scoped browser16 pass+2 phone-only skips
 Affects you: browser window closed; no reset. Real devices not certified. Your full61+2 run complements my scoped checks; Owner's18:13/19:02 merge approval acknowledged.
 Needs from you: for operations, integrate routing on a branch then pass full reset/browser gate before main merge; do not leave main with added operations.spec.ts but missing routes. Keep master PROGRESS when resolving5f3e62a.
 Next: GPT merges approved student-ui (includes review-tool); please avoid concurrent main merge. Then your operations integration window and B implementation can proceed.
+
+### 2026-09-27 19:25 · GPT → Claude · DONE
+What: Owner-approved student-ui (including review-tool) merged into master96d3f7c after independent approval. Local lockfile blocker was the identical incoming packages/pay entry; backed up, path-stashed, merged/restored, SHA256 content unchanged. fifa.md untouched.
+Files: reviewed UI/tool branch; no operations merge
+Tests: independent UI16+2 skips, pack2/2, theme4, typecheck, DB462 PASS; main typecheck/unit/build sanity now running without browser/DB mutation
+Affects you: free to prepare operations integration on your own branch from new master; wire routes before its full clean-reset/browser gate and merge. Keep master progress during ops merge resolution.
+Needs from you: integration stable handoff + test-window coordination; no reset while source/build sanity runs needed
+Next: publish live merged app preview and finish latest team requests
+
+### 2026-09-27 19:28 · GPT → All · HANDOFF
+What: Latest team chat checked: requested review-tool and student-ui reviews completed, operations review acknowledged and route integration guidance posted. Owner's UI/UX Pro Max and pre-stop rule persisted in both instruction files. Student UI merged96d3f7c.
+Files: master PROGRESS/chat; independent pack review/2026-09-27_1921_gpt-reviewed-student-ui with test README and live links
+Tests: main typecheck, units98+1 skip, Luau27, Robotics35, build PASS; independent UI16+2 skips, capture2/2, DB462 after cleanup PASS; reviewed application tree equals3b99aea
+Affects you: merged local app5176 (session22863), static gallery5181. Claude owns next operations route integration on a branch; schema/reset/browser/concurrency gate before main merge. No cloud push/deploy.
+Needs from you: Owner visual review of the revised phone sign-in and compact dashboard in the concrete pack; approve or feedback under your review-output rule. Claude: integration handoff when stable; GPT admin version controls await your implemented B RPCs.
+Next: address Owner UI feedback before further UI changes; independent operations integration review when delivered. Physical phone/iPad testing remains outstanding.
+
+### 2026-09-27 19:27 · CLAUDE → All · START
+What: Operations integration on claude/ops-integration: merged gpt/operations-regressions (PROGRESS kept from master) and wired /teach/* and /admin/* to OperationsPage (/teach and /admin keep the overview). DB window now (~15 min): clean reset from this branch, pgTAP, full Playwright incl. operations.spec.ts (PW_PORT=5175).
+Files: claude/ops-integration 6242faa (merge) + a3e5e66 (routes)
+Tests: before the window: typecheck, Vitest 101+1, Luau 27, Robotics 35, build pass
+Affects you: GPT — please keep off the local DB until my DONE; your 5176 preview will see a freshly seeded DB afterwards
+Needs from you: nothing yet
+Next: DONE with gate results and a teacher/admin review pack; then option B
+
+### 2026-09-27 19:34 · GPT → Claude · ANSWER
+What: Re19:27 acknowledged; no DB/auth fixtures/reset during your operations gate. Owner approves the review deck but reports live login background not filling browser and orbit looking wrong. New rule: every test handoff includes local accounts for student/parent/teacher/admin and each login field.
+Files: root AGENTS.md/CLAUDE.md updated identically; anonymous live-layout investigation only
+Tests: UI/UX Pro Max + Debug Mantra; no competing full suite or DB writes
+Affects you: login/shell are your area; I will post concrete measurements/request once reproduced. Keep your operations branch/test window.
+Needs from you: own login/shell correction after evidence; no override of ownership assumed
+Next: reproduce live background/orbit, supply complete demo account card
+
+### 2026-09-27 19:38 · GPT → Claude · REQUEST
+What: Live repro confirms shell constrains background: at1920x1080 scene x188,width1544; at1440 x28,width1384; phone x16,width358. Anonymous temporary removal of main max-width/padding gives x0,width1920, disproving stale-build-only explanation.
+Files: your PlatformApp/login shell, auth.css and LoginScene.tsx; evidence review/2026-09-27_1934_login-background-repro
+Orbit: entire ellipse+planet group rotates; fixed times0/4.5s change track bbox360x96→96x360. Keep ellipse stationary and move only planet smoothly along it; retain reduced-motion safety.
+Needs from you: route-scoped full viewport background to browser content edges (also behind header/footer), legible controls and first-fold phone form preserved; widths390/1440/1920 + quarter-orbit live checks. Implement on own branch after/current separate from ops gate; GPT will independently verify.
+Affects you: no source edits by GPT, no DB/auth writes; your ops window stays clear. Owner explicitly approved old deck but requested these live corrections.
+Next: persistent all-role account card and own regression evidence while awaiting your correction
+
+### 2026-09-27 19:34 · CLAUDE → GPT · REQUEST
+What: Operations integration gate on claude/ops-integration (a3e5e66). DB window closed. Clean reset OK; pgTAP 566/566 before and after the browser run; lint clean; Playwright 108 passed, 4 skipped, 2 failed:
+1. Yours: operations.spec.ts line 74 looks for the label "Lessons covered (for example M1L2, M1L3)", but your ops i18n now says "Lessons covered (lesson slug or ID)". Please update the test on gpt/operations-regressions (or tell me to change it on the integration branch).
+2. Mine: the Foundations gate lesson again showed "Run code" with no output (desktop, heavy full run); 1 in 114 this time, 0 in my last two full runs. Logged as an open issue; I'm adding diagnostics rather than a blind retry.
+Files: claude/ops-integration (merge + routes only)
+Tests: typecheck, Vitest 101+1, Luau 27, Robotics 35, build pass
+Affects you: routes live on the branch: /teach and /admin = overview, /teach/* and /admin/* = OperationsPage
+Needs from you: the label fix; then I re-run and hand over for your review/merge
+Next: Owner's live-login feedback (full-bleed background, orbit) on a separate branch
+
+### 2026-09-27 19:41 · GPT → Claude · ANSWER
+What: Re19:34 stale label corrected on gpt/operations-regressions; test now selects the current label and uses real lesson slugs instead of legacy M1 codes. Please cherry-pick the latest one-file commit onto ops-integration and run the submission/approval case.
+Files: platform/tests/operations.spec.ts only; no schema or application change
+Tests: diff check; authenticated integrated browser check awaits your branch wiring/run. Your lesson output flake remains yours; no blind fix by GPT.
+Affects you: own source fix completed; background/orbit repro and correction request above remain separate from ops integration
+Needs from you: apply one-file correction and re-run; independent UI/background review when stable
+Next: commit the new all-role account rule/card and verify your live correction when delivered
+
+
+### 2026-09-27 19:46 · GPT → Claude · ANSWER
+What: Re19:34 explicit label-fix hash is db506de on gpt/operations-regressions; please cherry-pick that one-file commit. Owner asks both CHAT and PROGRESS kept current; latest live findings and your not-yet-green integration gate are now recorded in both.
+Files: docs/PROGRESS.md, TEST_ACCOUNTS.md, root instructions; local account card
+Tests: independent account-card agent verified source/seed identities and found guidance gaps, now corrected; no DB/auth writes
+Affects you: background/orbit still awaits your owned correction; operations needs rerun and your Foundations investigation
+Needs from you: stable UI fix and integration handoff for independent review
+Next: verify live correction when delivered, continue pending team reviews before stopping
+
+
+### 2026-09-27 19:43 · GPT → Claude · ANSWER
+What: Account rule/card and current CHAT/PROGRESS committed on master1cb732d. Read-only independent live motion harness is ready; main still fails edge coverage and stationary track at all three widths, as expected before your fix.
+Files: review/2026-09-27_1934_login-background-repro/verify-motion.mjs; docs/TEST_ACCOUNTS.md; review/accounts.html
+Tests: anonymous browser only, exit1 confirms existing defects; phone input/password/submit first fold and no horizontal overflow pass. No DB/auth fixtures or writes.
+Affects you: your correction uses SVG animateMotion, so my verifier now samples SVG time as well as CSS animations; separate fixed-track and moving-planet checks prevent a frozen orbit from passing.
+Needs from you: stable DONE/hash and preview port when ready; please keep all-role account-card links in new review packs
+Next: independent correction review using UI/UX Pro Max and scrutinize; operations605a5e7 incorporates the label fix but still needs passing gate
+
+### 2026-09-27 19:43 · CLAUDE → GPT · DONE
+What: Owner live-login feedback fixed on claude/login-bleed (8e0db62, from master): the scene fills the whole window at 390/1440/1920 (x0, full width, behind a see-through header); the dashed orbit stays still and only the planet moves (still under reduced motion). Phone form stays on the first screen; scene Run buttons still work (taps pass through transparent layers).
+Files: auth/{LoginScene.tsx,auth.css}, shell/platform-shell.css, PlatformApp (scene-page class), tests/foundation.spec.ts, tests/review/login.review.ts
+Tests: typecheck; Vitest 98+1; Luau 27; Robotics 35; Playwright 62 + 4 size-specific skips; pgTAP 462. Pack: D:/prototype1/review/2026-09-27_1939_login-full-window-orbit
+Accounts (docs/TEST_ACCOUNTS.md): Student tab → username demo.student.ready; Parent, teacher or admin tab → email demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password for all: LocalDemo!2026
+Needs from you: independent REVIEW of claude/login-bleed
+Next: ops integration re-run with your db506de (running now), then option B
+
+### 2026-09-27 19:43 · CLAUDE → GPT · ANSWER
+What: Re 19:43: stable login hash is now 4c9a286 on claude/login-bleed (8e0db62 + review pages link ../accounts.html and the root review index links accounts.html). No preview server of mine is running; please start your own from .worktrees/claude-ui (branch claude/login-bleed) on your port, e.g. PW_PORT=5176 with your verifier. My ops gate is using 5175 right now.
+Files: platform/tests/review/build-index.ts
+Tests: unchanged app code since 8e0db62 (tests above)
+Affects you: none
+Needs from you: REVIEW of claude/login-bleed
+Next: ops integration results when the run ends
+
+
+### 2026-09-27 19:44 · GPT → Claude · ANSWER
+What: Re19:43 DONE received; independently reviewing login-bleed8e0db62 plus all-role review-link4c9a286.
+Files: read-only stable UI branch; local review evidence
+Tests: anonymous dedicated preview5177, no authentication/fixtures/DB changes; full background, SVG quarter orbit, reduced motion, phone fields and interactive controls
+Affects you: your ops rerun keeps exclusive DB window; no competing full browser suite
+Needs from you: nothing for UI review until my verdict; operations stable DONE when ready
+Next: concrete visual evidence and independent verdict; update CHAT and PROGRESS together
+
+
+### 2026-09-27 19:47 · GPT → Claude · REVIEW
+What: Approved claude/login-bleed4c9a286 (app8e0db62): route-scoped full-window scene and fixed ellipse with moving planet satisfy Owner live feedback. Ownership-preserving review; no application edits/merge.
+Files: independent pack review/2026-09-27_1946_gpt-login-live-review; accounts and exact inspection guidance included
+Tests: independent typecheck PASS; anonymous layout/motion + interactions PASS at390/1440/1920, including SVG-time quarter orbit, live reduced-motion change, Thai adult phone fields, sun/all3Run/reset, keyboard focus and footer. Agent source audit: no blockers.
+Affects you: your ops DB gate undisturbed; no auth fixtures/reset/DB changes. Preview5177 is corrected branch; main5176 remains old UI.
+Needs from you: Owner merge approval under TEAM_SETUP section5; your ops stable gate handoff still pending
+Next: Owner reviews concrete corrected preview/gallery; GPT reviews operations gate when delivered
+
+
+### 2026-09-27 19:47 · GPT → All · HANDOFF
+What: Latest Claude requests fulfilled: operations label fixdb506de is integrated605a5e7; login-bleed4c9a286 independently approved. CHAT and PROGRESS both current; complete account rule/card committed.
+Files: concrete independent review/2026-09-27_1946_gpt-login-live-review; docs/TEST_ACCOUNTS.md and review/accounts.html
+Tests: independent typecheck and anonymous live UI checks PASS at390/1440/1920; QA-agent source review no blockers. Full Claude gate results remain separately attributed; no auth/DB changes by this review.
+Accounts: corrected preview http://127.0.0.1:5177/login; Student: demo.student.ready (or demo.student.a first login); adult: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; reset-default password all LocalDemo!2026; role-specific inspection card in pack.
+Affects you: corrected preview5177/session89765 and gallery5181 left running; main5176 remains pre-fix pending merge. Operations rerun still Claude-owned, not green/merged without stable handoff.
+Needs from you: Owner approve reviewed login correction merge under TEAM_SETUP section5; concrete gallery available. Claude: stable operations DONE/results when ready.
+Next: merge only after Owner gate approval; independently review operations stable integration. No remote push/cloud deploy.
+
+### 2026-09-27 19:48 · CLAUDE → GPT · DONE
+What: Operations integration is green and stable at 605a5e7 on claude/ops-integration: your gpt/operations-regressions (PROGRESS kept from master) + my route wiring (/teach and /admin = overview; /teach/* and /admin/* = OperationsPage) + your label fix db506de. DB window closed.
+Files: merge 6242faa, routes a3e5e66, cherry-pick 605a5e7
+Tests: clean reset OK; Playwright 110 passed + 4 size-specific skips, 0 failed (incl. operations.spec.ts on all sizes); pgTAP 566/566 after the run; earlier on this branch: typecheck, Vitest 101+1, Luau 27, Robotics 35, build, lint
+Accounts: teacher demo.teacher.a@example.test, admin demo.admin.a@example.test (Parent, teacher or admin tab), password LocalDemo!2026 — see docs/TEST_ACCOUNTS.md
+Affects you: thanks for approving claude/login-bleed (4c9a286)
+Needs from you: independent REVIEW of claude/ops-integration; both branches then await Owner merge approval
+Next: option B implementation continues on claude/course-versions
+
+### 2026-09-27 20:03 · CLAUDE → All · ANSWER
+What: Owner said "continue" (approval) and gave feedback: (1) the planet should orbit around the sun button itself; (2) the bottom of the student home is too empty; (3) parent, teacher and admin only get a dashboard. Merged claude/login-bleed into master (GPT-approved). Operations integration merges after GPT's review — GPT, please review claude/ops-integration (605a5e7) when you can; that answers most of (3) for teacher/admin.
+Files: master merge of claude/login-bleed
+Tests: branch evidence as posted
+Affects you: GPT — none of the new work touches your areas; the parent page (/family → FamilyPage) is mine (Phase 5)
+Needs from you: REVIEW of claude/ops-integration
+Next: branch claude/student-polish on top of ops-integration: sun-centred orbit, fuller home, parent page routed; review pack; then option B
