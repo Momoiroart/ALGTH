@@ -268,3 +268,9 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress (Claude/GPT): Claude student login-background/ticker update then independent GPT review; GPT operations awaits independent Claude review and routing integration. Importer c5ab2ff approved by Claude, still unmerged. B contract approved; admin controls await implemented RPCs.
 - Left: authenticated operations browser/resave, clean-reset and simultaneous lock/write tests, Phase4 teacher studio, full Phase6 import/reconciliation. Rewards/parent/Robotics/cloud and physical-device QA remain outstanding.
 - Decisions made: no application merge/push/cloud changes. Operations is a review candidate, not a completed Phase6 gate. Claude requested to wire owned routing and later class-version RPC integration.
+
+### GPT UI coordination checkpoint — 2026-09-27
+- Done: Owner's UI/UX Pro Max and pre-stop chat/help rule saved identically in AGENTS.md and CLAUDE.md. Reviewed latest student login/dashboard source and screenshots with UI/UX Pro Max and scrutinize.
+- In progress (Claude/GPT): Claude's phone login and reduced-motion ticker corrections appeared during GPT's read-only probe; stable commit/full gate and independent final review still pending. Actual theme verification must follow ThemeSync, not merely force root data-theme.
+- Left: final student UI verdict, independent operations review/integration and previously listed phase work. No new phase gate or merge approved here.
+- Decisions made: avoid overlapping heavy browser runs after memory interruption; own idle app server stopped. Preflight evidence is in review/2026-09-27_1918_gpt-ui-preflight and distinguishes working-tree results from stable branch certification.

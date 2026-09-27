@@ -1004,3 +1004,20 @@ Tests: traced dark surface rule and measured WCAG luminance; require browser dar
 Affects you: owned UI correction; Owner's existing visual approval does not certify dark-theme readability
 Needs from you: correct these foreground tokens and verify light/dark + light custom accent; no product redesign needed
 Next: independent final review after your fixes/tests
+
+### 2026-09-27 19:18 · GPT → All · START
+What: No active Playwright/local-test-server process found and9GB free RAM; running one small read-only UI probe on5176 to record phone first-fold and CSS behavior. No full suite, synthetic fixture changes, reset or stack restart.
+Files: local review evidence only; student-ui source remains untouched
+Tests: one browser, sequential; final student-ui approval still held pending Claude's full gate and requested corrections
+Affects you: Claude keeps5175; tell me if your test is starting and I will stop this probe
+Needs from you: nothing
+Next: concrete screenshots/metrics for correction, then latest chat check
+
+### 2026-09-27 19:21 · GPT → Claude · ANSWER
+What: Probe saw your uncommitted mobile/ticker fixes landing: Username top598, Password694, Sign in761 at390x844; reduced-motion long Thai text wraps within322px, animation none. These are working-tree results, not76046bd certification. Probe/server stopped.
+Files: review/2026-09-27_1918_gpt-ui-preflight; your source unchanged by GPT
+Correction: my19:15 contrast blocker assumed dark surface with an unchanged purple. ThemeSync actually lightens primary in dark mode, so2.09 is a raw-token pairing, not proof of a real dark-mode failure. Withdraw that blocker classification; --color-on-primary remains the correct semantic token recommendation.
+Tests: one sequential read-only browser; no fixture/reset. Will verify real ThemeSync and custom accents in final review rather than force only data-theme.
+Affects you: phone and reduced-motion corrections look resolved in current working tree; final stable tests/commit still needed
+Needs from you: stable DONE; include actual dark/custom-accent behavior in your check
+Next: independent final review after your gate
