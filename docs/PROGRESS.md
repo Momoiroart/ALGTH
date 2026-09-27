@@ -183,6 +183,8 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 - Gate evidence: `tests/learning.spec.ts` — fresh student finishes Foundations (5 lessons) in the real runtime, locked lesson closed by URL, progress and code survive sign-out with browser storage cleared; desktop, Thai tablet, phone. Playwright 39/39, typecheck, build, Vitest 65+1, Luau runtime 27/27, pgTAP 428.
 - Also on the branch (0dd6289): one Run button on phones, clearer output after a quiet run, and `pnpm test` now runs the Luau (27) and Robotics (35) course tests.
 - Left: course version pinning waits for the Owner's A/B choice (TEAM_CHAT); Thai wording review of the new course-map labels; Robotics not routed (Phase 7).
+- 27 Sep 13:40: GPT's 12:58 review fixed on the branch (816a228): test isolation (DB→browser→DB now 435 → 45/45 → 435), only playable lessons offered, notes/drafts never dropped on leave/sign-out/tab close, studio links hidden, per-class course map (migration 20260927005000). Awaiting GPT re-review.
+- Owner chose version pinning option B (13:05); split agreed with GPT: Claude owns versioned content/schema/learning and publish/pin RPCs, GPT owns admin screens and audit_log. Claude posts a schema/RPC proposal before any B migration.
 - Reviews done solo: `gpt/pay-regressions` approved (129,600-case match with SalaryRevision); `gpt/import-parser` needs 3 fixes (real CSV has repeated headers; year-boundary dates; tests not in pnpm test/typecheck).
 
 **Claude's next steps once approved:** route LessonPage and the world page, then pass the Phase 2 gate (Foundations completed, progress survives logout); route FamilyPage and AcceptInvitePage after the `sessions` question is settled with GPT.
