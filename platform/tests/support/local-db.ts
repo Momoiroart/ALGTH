@@ -7,8 +7,14 @@ const container = 'supabase_db_algorithmics-thailand';
 export const seedPassword = 'LocalDemo!2026';
 export const demoOrg = '11111111-1111-4111-8111-111111111111';
 
-/** A deterministic UUID in the test-fixture range (`suffix` 900-999). */
-export const fixtureId = (prefix: string, suffix: number) => `${prefix}-0000-4000-8000-${String(suffix).padStart(12, '0')}`;
+/**
+ * Each test runner (its PW_PORT) gets its own fixture accounts, so two runs sharing the local
+ * database (e.g. Claude and GPT at the same time) never reset each other's practice students.
+ */
+export const runner = Number(process.env.PW_PORT || 5176) % 1000;
+/** A deterministic UUID in this runner's test-fixture range (`suffix` 900-999). */
+export const fixtureId = (prefix: string, suffix: number) => `${prefix}-0000-4000-8000-${String(runner * 1000 + suffix).padStart(12, '0')}`;
+export const fixtureUsername = (kind: string, slot: number) => `demo.${kind}.${runner}.${slot}`;
 
 export function runLocalSql(sql: string) {
   const env = { ...process.env };

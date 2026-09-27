@@ -24,3 +24,6 @@ SalaryRevision/
 
 # Per-assistant git worktrees so parallel branches never share a checkout.
 .worktrees/
+
+# Owner review packs (screenshots); generated, never committed.
+/review/

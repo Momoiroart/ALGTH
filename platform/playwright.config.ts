@@ -1,5 +1,9 @@
 ﻿import { defineConfig } from "@playwright/test";
 
+// Browser tests start their own server on PW_PORT (default 5176), so a dev server left running
+// on 5176 for the Owner does not block a test run.
+const testPort = Number(process.env.PW_PORT || 5176);
+
 export default defineConfig({
   testDir: "./tests",
   testMatch: ["**/foundation.spec.ts", "**/learning.spec.ts", "**/operations.spec.ts"],
@@ -13,7 +17,7 @@ export default defineConfig({
     ["html", { outputFolder: "test-results/platform-report", open: "never" }],
   ],
   use: {
-    baseURL: "http://127.0.0.1:5176",
+    baseURL: `http://127.0.0.1:${testPort}`,
     browserName: "chromium",
     channel: "msedge",
     trace: "retain-on-failure",
@@ -34,7 +38,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "node scripts/local-test-server.mjs",
-    url: "http://127.0.0.1:5176",
+    url: `http://127.0.0.1:${testPort}`,
     reuseExistingServer: false,
     timeout: 120_000,
   },

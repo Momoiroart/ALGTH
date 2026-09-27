@@ -60,7 +60,8 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     const email = kind === 'student' ? `${normalized}@students.algorithmics.invalid` : normalized;
     const client = await getSupabaseClient();
     const { data, error } = await client.auth.signInWithPassword({ email, password });
-    if (error) throw new Error('invalid');
+    // 429 = too many sign-in tries from this device: not a wrong password, so say so.
+    if (error) throw new Error(error.status === 429 ? 'busy' : 'invalid');
     await load(data.session);
   };
   const signOut = async () => { await flushPendingSaves(); const client = await getSupabaseClient(); const { error } = await client.auth.signOut(); if (error) throw new Error('network'); generation.current++; setState({ ...empty, status: 'ready' }); };

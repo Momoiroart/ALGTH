@@ -1,6 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { freshFirstLoginStudent, seedPassword } from './support/first-login-student';
+import { freshLearner } from './support/learner';
+import { runLocalSql } from './support/local-db';
 
 // Fixture accounts are removed after every test, pass or fail, so the seeded demo school
 // (and the database tests that count its rows) stay exactly as the seed made them.
@@ -72,8 +74,8 @@ test('student login has username input, password visibility, useful failure and 
 for (const locale of ['en','th'] as const) {
   test(`${locale} first login: own password, explorer onboarding, then straight to learning`, async ({page},info) => {
     const copy = locale === 'en'
-      ? { first: 'Make this password yours', explorer: 'Make your explorer', hello: 'Hello,' }
-      : { first: 'ตั้งรหัสผ่านของตัวเอง', explorer: 'สร้างนักสำรวจของเธอ', hello: 'สวัสดี' };
+      ? { first: 'Make this password yours', explorer: 'Choose your explorer', hello: 'Hello,' }
+      : { first: 'ตั้งรหัสผ่านของตัวเอง', explorer: 'เลือกนักสำรวจของเธอ', hello: 'สวัสดี' };
     const slot = ['desktop','tablet','phone'].indexOf(info.project.name) * 2 + (locale === 'th' ? 1 : 0) + 6 * info.repeatEachIndex;
     const student = freshFirstLoginStudent(slot);
     removeFixture = student.remove;
@@ -111,5 +113,52 @@ for (const locale of ['en','th'] as const) {
     await signIn(page,student.username,false,locale,newPassword);
     await expect(page).toHaveURL(/\/learn$/);
     expect(errors).toEqual([]);
+  });
+}
+test('too many sign-in tries says "wait a minute", not "wrong password"', async ({page}) => {
+  // The auth service limits sign-ins per device; a 429 must not tell a child their password is wrong.
+  await page.route('**/auth/v1/token?grant_type=password', route => route.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ code: 'over_request_rate_limit', message: 'Request rate limit reached' }) }));
+  await page.goto('/login'); await page.locator('.language-switch select').selectOption('en');
+  await page.locator('#login-identifier').fill('demo.student.ready'); await page.locator('#login-password').fill('LocalDemo!2026');
+  await page.locator('form .auth-primary').click();
+  await expect(page.getByRole('alert')).toHaveText('Too many tries in a short time. Wait a minute, then try again.');
+});
+test('phone: the sign-in form starts on the first screen, below a short strip of the scene', async ({page},info) => {
+  test.skip(info.project.name !== 'phone', 'phone layout only');
+  await page.goto('/login'); await page.locator('.language-switch select').selectOption('th');
+  const box = await page.locator('#login-identifier').boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+  // The code window is below the card and still changes the scene.
+  await page.locator('.login-scene-line button').first().click();
+  await expect(page.locator('.login-scene')).toHaveAttribute('data-solid','true');
+});
+test('reduced motion: home highlights stand still and long Thai text wraps inside the box', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await signIn(page,'demo.student.ready',false,'th'); await expect(page).toHaveURL(/\/learn$/);
+  const ticker = page.locator('.ticker');
+  await expect(ticker.locator('ul:not([aria-hidden]) li').first()).toBeVisible();
+  expect(await ticker.locator('.ticker-track').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  await expect(ticker.locator('ul[aria-hidden]')).toBeHidden();
+  const overflow = await ticker.evaluate(el => { const edge = el.getBoundingClientRect().right + 1; return [...el.querySelectorAll('ul:not([aria-hidden]) li')].filter(li => li.getBoundingClientRect().right > edge || li.scrollWidth > li.clientWidth + 1).length; });
+  expect(overflow).toBe(0);
+});
+
+// Text on the primary colour must stay readable in dark mode and with pale custom accents
+// (the theme sets --color-on-primary to match). Checked with axe on the new home/Learn controls.
+for (const [themeIndex, theme] of ([{ mode: 'dark', color: '#663bc4' }, { mode: 'light', color: '#f7c948' }, { mode: 'dark', color: '#f7c948' }] as const).entries()) {
+  test(`primary buttons stay readable: ${theme.mode} mode, accent ${theme.color}`, async ({page},info) => {
+    // Learner slots: gate 0-23, notebook 24-47, these 60-68, review packs 90+.
+    const learner = freshLearner(60 + ['desktop','tablet','phone'].indexOf(info.project.name) * 3 + themeIndex);
+    removeFixture = learner.remove;
+    runLocalSql(`update public.student_profiles set theme_mode='${theme.mode}', theme_color='${theme.color}' where user_id='${learner.id}';`);
+    await signIn(page, learner.username, false, 'en');
+    await expect(page).toHaveURL(/\/learn$/);
+    await expect(page.locator('.level-row b')).toBeVisible();
+    const home = await new AxeBuilder({page}).withRules(['color-contrast']).include('.next-card').include('.level-row').include('.student-actions').analyze();
+    expect(home.violations).toEqual([]);
+    await page.goto('/learn/courses'); await expect(page.locator('.lesson-action').first()).toBeVisible();
+    const learn = await new AxeBuilder({page}).withRules(['color-contrast']).include('.lesson-grid').analyze();
+    expect(learn.violations).toEqual([]);
   });
 }

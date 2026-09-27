@@ -20,7 +20,7 @@ try {
   environment.VITE_SUPABASE_URL = safeLocalUrl(status.API_URL);
   environment.VITE_SUPABASE_PUBLISHABLE_KEY = key;
   const vite = require.resolve('vite/package.json', { paths: [fileURLToPath(new URL('../apps/web/', import.meta.url))] }).replace(/package\.json$/, 'bin/vite.js');
-  const child = spawn(process.execPath, [vite, '--host', '127.0.0.1', '--port', '5176', '--strictPort'], { cwd: fileURLToPath(new URL('../apps/web/', import.meta.url)), env: environment, stdio: 'inherit', windowsHide: true });
+  const child = spawn(process.execPath, [vite, '--host', '127.0.0.1', '--port', String(Number(process.env.PW_PORT || 5176)), '--strictPort'], { cwd: fileURLToPath(new URL('../apps/web/', import.meta.url)), env: environment, stdio: 'inherit', windowsHide: true });
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal));
   child.on('exit', code => process.exit(code ?? 1));
 } catch {

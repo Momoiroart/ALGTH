@@ -11,4 +11,6 @@ export const authEn = {
   switchRole: 'Your spaces', roles: { student: 'My learning', parent: 'My family', teacher: 'Teaching', admin: 'School admin' },
   theme: 'Your colors', themeHint: 'Choose a color for your learning space.', saveTheme: 'Save colors', saved: 'Saved', color: 'Favorite color', mode: 'Appearance', light: 'Light', dark: 'Dark', system: 'Match my device', purple: 'Purple', ocean: 'Ocean', berry: 'Berry', forest: 'Forest',
   strength: ['Add a few more characters', 'A good start', 'Longer and easier to remember'],
+  tooMany: 'Too many tries in a short time. Wait a minute, then try again.', sceneLabel: 'A tiny world to play with', dayNight: 'Switch between day and night', runBridge: 'Run', resetBridge: 'Reset', tryCode: 'Try some code — watch the world change',
+  waveTo: ['Say hi to the human explorer', 'Say hi to the robot explorer', 'Say hi to the alien explorer'], hello: ['Hi there!', 'Beep boop, hello!', 'Zlorp! Hello!'],
 } as const;

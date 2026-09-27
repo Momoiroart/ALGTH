@@ -163,6 +163,8 @@ importers:
 
   packages/course-sdk: {}
 
+  packages/pay: {}
+
   packages/ui:
     dependencies:
       react:
