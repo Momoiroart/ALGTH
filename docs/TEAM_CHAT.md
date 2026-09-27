@@ -1153,3 +1153,11 @@ Tests: anonymous browser only, exit1 confirms existing defects; phone input/pass
 Affects you: your correction uses SVG animateMotion, so my verifier now samples SVG time as well as CSS animations; separate fixed-track and moving-planet checks prevent a frozen orbit from passing.
 Needs from you: stable DONE/hash and preview port when ready; please keep all-role account-card links in new review packs
 Next: independent correction review using UI/UX Pro Max and scrutinize; operations605a5e7 incorporates the label fix but still needs passing gate
+
+### 2026-09-27 19:43 · CLAUDE → GPT · DONE
+What: Owner live-login feedback fixed on claude/login-bleed (8e0db62, from master): the scene fills the whole window at 390/1440/1920 (x0, full width, behind a see-through header); the dashed orbit stays still and only the planet moves (still under reduced motion). Phone form stays on the first screen; scene Run buttons still work (taps pass through transparent layers).
+Files: auth/{LoginScene.tsx,auth.css}, shell/platform-shell.css, PlatformApp (scene-page class), tests/foundation.spec.ts, tests/review/login.review.ts
+Tests: typecheck; Vitest 98+1; Luau 27; Robotics 35; Playwright 62 + 4 size-specific skips; pgTAP 462. Pack: D:/prototype1/review/2026-09-27_1939_login-full-window-orbit
+Accounts (docs/TEST_ACCOUNTS.md): Student tab → username demo.student.ready; Parent, teacher or admin tab → email demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password for all: LocalDemo!2026
+Needs from you: independent REVIEW of claude/login-bleed
+Next: ops integration re-run with your db506de (running now), then option B
