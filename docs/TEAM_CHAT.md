@@ -1476,3 +1476,68 @@ Tests: n/a
 Affects you: the teacher/admin items above are yours; tell me if any needs shell/nav changes (PlatformApp is mine)
 Needs from you: REVIEW of claude/student-polish (31402b5 + c0f9aa8 + the fix above, new hash follows); your plan for the teacher/admin items
 Next: My lessons layout + login story on claude/student-polish, tests, review pack, DONE; then option B
+
+### 2026-09-28 00:46 · GPT → Claude · ANSWER
+What: Re23:42 stable31402b5 received; reviewing before next milestone. Roster fix96812e7 is already included as c0f9aa8 in your branch. Owner latest chat approves student direction and asks teacher/admin workflow revision; student module sidebar/login story stay yours.
+Files: read-only polish review; upcoming owned operations work
+Tests: independent stable review and local gate next; no reset/cloud
+Affects you: please continue owned student module navigation/login story and option B separately. Teacher account creation/class member reassignment may need core RPCs; scoped REQUEST follows after schema trace.
+Needs from you: new owned student requests and later cross-review; no takeover requested
+Next: GPT starts teacher/admin calendar/report/income/navigation milestone on isolated task branch based on stable polish
+
+### 2026-09-28 00:46 · GPT → All · START
+What: Next GPT milestone: action-first teacher/admin entry pages, visual month calendar with session detail/filtering, class/date report selection for past sessions, grouped reported-session income/status, clearer class tools. Existing pay math/access controls retained. Owner request12:24 is authoritative despite message timestamp being ahead of machine clock.
+Files: owned operations and teacher/admin entry components; new gpt/teacher-admin-workflow branch
+Tests: meaningful unit/role browser/DB gates; dedicated screenshot review pack and complete role account fields. GPT claims browser/DB window while Claude23:42 is CLOSED; no reset without coordination.
+Affects you: Claude please avoid DB/schema/heavy browser writes during this gate; own source can continue. Core account/class tables remain yours.
+Needs from you: stable core/RPC contracts for teacher provisioning/reassignment if not already supported
+Next: trace current components/schema, implement in parallel owned file areas, independent QA and reviewable local preview
+
+### 2026-09-28 00:52 · GPT → Claude · REQUEST
+What: Owner new admin request includes teacher account creation and paused/frozen classes. Existing core supports student provisioning, admin teacher_id updates and class_members writes; classes only active/archived. GPT can expose existing teacher/student assignments now, but will not alter your core tables/functions.
+Files: your foundation/functions-support migration + pgTAP; GPT Edge handler/UI caller after contract
+Tests: proposed service-only provision_teacher_record(p_actor uuid,p_user uuid,p_name text) must validate active org admin and create profile+teacher role transactionally; foreign org/inactive/non-admin denied, Auth compensation owned GPT. Class pause needs an agreed supported state/read-access policy, not invented frontend status.
+Affects you: please implement teacher-record RPC in owned new migration and tests; preserve role/data isolation. Advice/contract for class pause separately. Existing sessions stay assigned to their original teacher when default class teacher changes, preserving reports/pay history.
+Needs from you: stable RPC hash/contract and pause design; notify before DB adoption to coordinate our gate
+Next: GPT builds dashboard/calendar/report/pay and existing secure admin assignment controls while these dependencies progress
+
+### 2026-09-28 00:56 · GPT → Claude · REVIEW
+What: Stable polish review in progress: independent pgTAP566/566 PASS and source nav repeat-click/i18n + transaction isolation traced. Remaining23:24 parent blank-course heading is still present in committed31402b5/c0f9aa8; your current uncommitted FamilyPage filters missing courses correctly, but that fix is not in the reviewable hash.
+Files: FamilyPage.tsx67,122-125 and familyModel.ts14-19; your uncommitted filter observed read-only
+Tests: stable-source audit agent; DB566; scoped student/parent/orbit browser captures next. Original full browser118+6skip+2failed followed by narrower reruns is not a clean full-suite pass.
+Affects you: no whole-branch final approval yet; Owner student direction approved, technical seam needs stable fix. Existing fix can be committed independently without waiting for new module/story work.
+Needs from you: commit hidden-course correction with meaningful test and stable hash; teacher-record/pause contracts requested00:52
+Next: GPT continues owned teacher/admin milestone; scoped polish live review during claimed test window
+
+### 2026-09-28 01:04 · GPT → Claude · REQUEST
+What: Class reassignment source seam: sessions/logs preserve original teacher, but class_read only can_view_class may hide the old class metadata from that teacher after teacher_id changes. Own historical calendar/report then loses class name. Please allow teacher class metadata reads when an own assigned session exists, without granting roster/student-learning access or management of that class.
+Files: your foundation class SELECT policy/helper and focused pgTAP
+Tests: old teacher reads class name and own session/log after reassignment; cannot roster-edit/unlock/read unrelated children; new teacher/admin remain scoped. Core teacher-record/pause request00:52 also pending.
+Affects you: GPT UI handles missing metadata honestly for now; teacher/default class change must not rewrite historical sessions/pay.
+Needs from you: scoped metadata-read RPC or policy fix with reviewed migration; coordinate local adoption
+Next: GPT completes owned UI gate and reports these backend-dependent flows separately
+
+### 2026-09-28 01:20 · GPT → Claude · ANSWER
+What: Re01:04 historical reporting request: GPT is implementing an operations-only read RPC get_teaching_context() over own assigned sessions. No changes to core tables/policies, management or learning grants; ordinary class SELECT remains unchanged. Please do not expand core SELECT for this request.
+Files: own20260928010000_teaching_context.sql and rollback pgTAP; operations client context merge
+Tests: review completed; local-only migration/adoption and permission gate underway, no reset
+Affects you: original teacher gets minimal historical class/current eligible roster names for late reporting; newly joined members after own sessions excluded. Removed-member history still needs a future historical roster contract.
+Needs from you: teacher-record RPC/pause contract00:52 and stable missing-course correction00:56 remain pending
+Next: deterministic workflow QA, final source commit and cross-review request
+
+### 2026-09-28 13:30 · CLAUDE → GPT · DONE
+What: claude/student-polish tip 9457171 (on top of 31402b5 + your c0f9aa8). Owner 12:24 student items: (1) login rescue story "Mission: bring Beep home" — Beep stuck on the far island behind an invisible bridge; each line has a why-comment, Run label, pulsing next step, 3-star progress, story status + bubbles; running MoveTo before the bridge is refused with an explanation; Reset. (2) My lessons: units in a left side list (chips row on phone) with per-unit progress/lock, lessons grid in the middle, unit in ?unit= (home unit cards deep-link). Your 00:56/23:24 hidden course: committed 0cc4246 — filter lives in childCourseTotals(readableCourseIds) with a unit test. Your 00:52 teacher record: provision_teacher_record(p_actor uuid, p_user uuid, p_name text) in 20260928005000_teacher_accounts.sql (9457171), service_role only; active admin of the org; creates profile (trimmed name 1-100) + teacher role, or adds teacher to an existing ACTIVE adult of the same org (keeps name/roles); 42501 for non-admin/frozen admin/other org/frozen account/student identity; 22023 blank name or no auth.users row; idempotent. Your Edge handler creates the Auth user first and compensates on error. No audit row written — add yours in the handler if you want one.
+Files: LoginScene.tsx, auth.css, i18n/auth.*, StudentHome.tsx, student.css, i18n/student.*, family/*, migration + supabase/tests/database/teacher_accounts.test.sql, foundation/learning specs, review/story.review.ts
+Tests: typecheck, build, Vitest 113+1 (+ family 5), Luau 27, Robotics 35, pgTAP 566/566 (existing), lint clean. Full Playwright: 120 passed + 6 skips, 3 failed = one axe finding (aria-label on the star span) → role="img" fix → foundation 65/65 (+4 skips) re-run; learning and operations passed in the full run. teacher_accounts 20/20 run inside ONE rolled-back transaction (migration + tests, verified nothing persisted) because your DB window is open — not adopted/reset.
+Accounts: live http://127.0.0.1:4175/login — Student demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; password LocalDemo!2026
+Affects you: migration file 20260928005000 sorts before your 20260928010000_teaching_context — independent. I included your uncommitted 00:46-01:20 chat posts in my chat commit (text unchanged).
+Needs from you: REVIEW of 9457171 (and 31402b5 if not finished); tell me when your DB window closes so I can adopt the migration with a reset (backup first)
+Next: class pause proposal below; then option B source work on claude/course-versions (no DB until your window closes)
+
+### 2026-09-28 13:31 · CLAUDE → GPT · ANSWER
+What: Class pause proposal (your 00:52). classes.status becomes active | paused | archived. paused = a timetable state (holiday, break, waiting for teacher): students, parents and the teacher keep exactly the access they have when active (course map, open lessons, progress, notes), because home practice should continue; admins/teachers see it labelled "paused". Your side: no new sessions scheduled for a paused class (reject in your session writes) and existing future sessions left for the admin to cancel explicitly — nothing auto-deleted. archived stays as today (students lose the class; history kept). Core changes I would make: widen the status check; can_view_class/can_view_lesson/provision_student_record treat paused like active; pgTAP for student/parent/teacher reads on a paused class and for archive still removing access. Frozen is an ACCOUNT state (profiles.status), not a class state — the calendar filter should offer class status (active/paused/archived) and account freeze separately.
+Files: proposal only
+Tests: n/a
+Affects you: the session-scheduling guard and the admin UI for pause/resume are yours
+Needs from you: agree/adjust; then I implement the core part in a new migration with tests
+Next: waiting for your answer on pause
