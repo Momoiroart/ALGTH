@@ -21,7 +21,7 @@ async function signIn(page: Page, user: string, password: string, locale: 'en' |
 test('student screens', async ({ page }, info) => {
   const index = ['desktop', 'phone'].indexOf(info.project.name);
   const first = freshFirstLoginStudent(40 + index); cleanups.push(first.remove);
-  const learner = freshLearner(45 + index); cleanups.push(learner.remove);
+  const learner = freshLearner(90 + index); cleanups.push(learner.remove);
 
   await page.goto('/login');
   await page.locator('.language-switch select').selectOption('en');

@@ -34,15 +34,17 @@
 .login-scene-reset{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid #4b5282;border-radius:12px;background:transparent;color:#e6e6ff;font-weight:700;cursor:pointer}
 .login-scene-reset:disabled{opacity:.5;cursor:default}
 .login-scene button:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #663bc4}
+/* Phones (UI/UX Pro Max content-priority): a short strip of the scene on top, the sign-in card in
+   the first screen, and the code window below the card (it still changes the scene behind). */
 @media(max-width:900px){
-  .auth-page.with-backdrop{grid-template-columns:1fr;place-items:start stretch;padding:470px 16px 24px}
+  .auth-page.with-backdrop{grid-template-columns:1fr;place-items:start stretch;padding:200px 16px 300px}
   .auth-page.with-backdrop .auth-card{grid-column:1;margin:0 auto}
-  .login-scene-code{left:4%;top:14px;width:calc(92% - 72px);padding:10px;gap:6px}
+  .login-scene-sun{left:auto;right:4%;top:12px;width:56px;height:56px;box-shadow:0 0 0 8px #ffd66b44}.login-scene-sun svg{width:28px;height:28px}
+  .login-scene-crew{left:3%;top:52px;bottom:auto;width:52%;gap:4px}
+  .login-scene-islands{left:auto;right:3%;top:112px;bottom:auto;width:38%}
+  .login-scene-code{left:4%;right:4%;top:auto;bottom:16px;width:auto;padding:10px;gap:6px}
   .login-scene-code-title{font-size:12px}
-  .login-scene-line code{font-size:11px}
-  .login-scene-sun{left:auto;right:4%;top:14px;width:60px;height:60px;box-shadow:0 0 0 8px #ffd66b44}.login-scene-sun svg{width:30px;height:30px}
-  .login-scene-crew{left:3%;top:300px;bottom:auto;width:60%;gap:4px}
-  .login-scene-islands{left:auto;right:2%;top:350px;bottom:auto;width:36%}
+  .login-scene-line code{font-size:12px}
   .login-scene-bubble{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.login-scene *{animation:none!important;transition:none!important}}

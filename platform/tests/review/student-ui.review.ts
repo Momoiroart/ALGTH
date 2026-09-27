@@ -22,12 +22,12 @@ const choose = (page: Page, name: string) => page.locator('.avatar-choice', { ha
 test('student UI redesign', async ({ page }, info) => {
   const index = ['desktop', 'phone'].indexOf(info.project.name);
   const first = freshFirstLoginStudent(42 + index); cleanups.push(first.remove);
-  const learner = freshLearner(47 + index); cleanups.push(learner.remove);
+  const learner = freshLearner(92 + index); cleanups.push(learner.remove);
 
   await page.goto('/login');
   await page.locator('.language-switch select').selectOption('en');
   await capture(page, info, { id: '01-login-scene', title: 'Login with the new scene (daytime)',
-    check: 'The scene now fills the whole page BEHIND the sign-in card: sky, sun, hills, two islands with a faint pink bridge, three explorers (human, robot, alien) and a dark code window "Try some code — watch the world change" with three lines, each with its own ▶ Run button. Desktop: card on the right, scene on the left. Phone: scene at the top, card below it.' });
+    check: 'The scene now fills the whole page BEHIND the sign-in card: sky, sun, hills, two islands with a faint pink bridge, three explorers (human, robot, alien) and a dark code window "Try some code — watch the world change" with three lines, each with its own ▶ Run button. Desktop: card on the right, scene on the left. Phone: a short strip of the scene on top (sun, explorers, islands), the sign-in card with the Username box on the FIRST screen, and the code window below the card (scroll down to it).' });
 
   const runLine = (index: number) => page.locator('.login-scene-line button').nth(index).click();
   await runLine(0);
