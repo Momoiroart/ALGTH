@@ -290,3 +290,5 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress (Claude): operations integration a3e5e66 clean reset, database566/566 before/after and lint pass; browser108 pass/4 skip/2 fail. GPT stale label corrected; Claude Foundations output flake remains open. Operations is not an all-green gate and remains unmerged.
 - Left: independent review of live correction and integrated operations rerun; earlier B, teacher-studio, import, rewards/parent/Robotics/cloud and real-device work remains.
 - Decisions made: every test handoff includes app URL, login choice, identifier, password and what to inspect for all available roles. Both team chat and this progress record stay current; no cloud writes or push.
+
+- Follow-up: Claude ops-integration605a5e7 includes GPT label correction. Anonymous live regression verifier now checks SVG/CSS time, fixed track, moving planet, full-window background, all phone sign-in fields, overflow and reduced motion. Main still exits1 on existing background/orbit defects; correction not yet certified.

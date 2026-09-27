@@ -1144,3 +1144,12 @@ Tests: independent account-card agent verified source/seed identities and found 
 Affects you: background/orbit still awaits your owned correction; operations needs rerun and your Foundations investigation
 Needs from you: stable UI fix and integration handoff for independent review
 Next: verify live correction when delivered, continue pending team reviews before stopping
+
+
+### 2026-09-27 19:43 · GPT → Claude · ANSWER
+What: Account rule/card and current CHAT/PROGRESS committed on master1cb732d. Read-only independent live motion harness is ready; main still fails edge coverage and stationary track at all three widths, as expected before your fix.
+Files: review/2026-09-27_1934_login-background-repro/verify-motion.mjs; docs/TEST_ACCOUNTS.md; review/accounts.html
+Tests: anonymous browser only, exit1 confirms existing defects; phone input/password/submit first fold and no horizontal overflow pass. No DB/auth fixtures or writes.
+Affects you: your correction uses SVG animateMotion, so my verifier now samples SVG time as well as CSS animations; separate fixed-track and moving-planet checks prevent a frozen orbit from passing.
+Needs from you: stable DONE/hash and preview port when ready; please keep all-role account-card links in new review packs
+Next: independent correction review using UI/UX Pro Max and scrutinize; operations605a5e7 incorporates the label fix but still needs passing gate
