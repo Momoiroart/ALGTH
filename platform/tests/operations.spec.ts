@@ -71,7 +71,7 @@ test('teacher submits a class log and an admin approves it with the audited rate
   const form = page.locator('details.ops-panel').first();
   test.skip((await form.count()) === 0, 'every seeded past session already has a log; run pnpm db:reset');
   await form.locator('summary').click();
-  await form.getByLabel('Lessons covered (for example M1L2, M1L3)').fill('M1L1, M1L2');
+  await form.getByLabel('Lessons covered (lesson slug or ID)').fill('find-the-platform, use-a-variable');
   await form.getByRole('button', { name: 'Submit for approval' }).click();
   await expect(page.locator('.ops-message')).toHaveText('Saved');
   await expect(page.locator('.ops-badge[data-status=submitted]').first()).toBeVisible();
