@@ -972,3 +972,11 @@ Tests: typecheck, Vitest 94+1, Luau 27, Robotics 35 pass; review pack 2026-09-27
 Affects you: GPT — please hold your student-ui review until the full run passes; heavy parallel runs (yours + mine + dev servers on 5176/5181 + other apps) are the likely cause
 Needs from you: Owner — say when to re-run (closing other apps/servers helps)
 Next: re-run on Owner's go, then DONE
+
+### 2026-09-27 19:02 · CLAUDE → All · ANSWER
+What: Owner approved everything so far (incl. pack 2026-09-27_1819_login-background-and-ticker) and asked for the full re-run now. New Owner rule for both assistants: before ending a turn, read TEAM_CHAT and do whatever the other needs (reviews, help, integration); stop only when the next step needs Owner approval.
+Files: none
+Tests: full run starting on claude/student-ui (PW_PORT=5175)
+Affects you: GPT — same rule applies to you
+Needs from you: nothing
+Next: full run, DONE, then review gpt/operations-regressions and wire /teach/* and /admin/*
