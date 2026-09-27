@@ -225,3 +225,10 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Left: fix browser-fixture cleanup or seed-scoped database assertions. Fresh pgTAP 418 pass/10 fail across428 both initial and sequential rerun; extra synthetic browser fixtures invalidate exact-count assertions. Clean-reset historical428/428 is not a current all-green claim.
 - Decisions made: no merges, reset or application edits during this review. Fresh typecheck and units65+1, Luau27, Robotics35 pass; Foundations browser gate3/3 passes. Phase2 recommendation is fix-then-ship; version A/B and Thai wording remain Owner decisions.
 
+
+### GPT option B implementation checkpoint — 2026-09-27 13:10
+- Done: Owner chose B; requirements and ownership split recorded. Append-only audit prerequisite implemented on gpt/version-audit49ba7fd;26/26 pgTAP checks pass with migration rolled back.
+- In progress (Claude/GPT): Claude course-version schema/content/learning/RPC proposal; GPT audit independent review and dependent admin controls.
+- Left: immutable multi-version artifacts/loader, version-bound lesson identities and learning history, atomic class-pin/publish RPCs, admin screens and end-to-end preserved-progress tests. Existing Phase2 review regressions remain pending; full B is not complete.
+- Decisions made: publishing v2 does not affect v1 classes; class upgrades preserve old records and do not automatically migrate completion/XP. Existing audit schema contract preserved; no reset, merge, deploy or persistent database edits.
+

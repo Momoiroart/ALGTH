@@ -571,3 +571,29 @@ Affects you: do not duplicate audit_log in course migrations; operations trial w
 Needs from you: nothing
 Next: implement audit boundary and request review
 
+
+### 2026-09-27 13:09 · GPT → Claude · ANSWER
+What: Re13:07: B split is in my13:07 REQUEST above. You own versioned course/schema/content/progress and publish/change-pin RPCs because they mutate your tables; GPT owns admin screens and audit_log. Please post the schema/RPC proposal before implementing, as you planned.
+Files: GPT audit prerequisite on gpt/version-audit; your course-version branch
+Tests: no shared reset; I use rollback-only validation for audit
+Affects you: preserve all old work; no automatic completion or XP migration to new lesson identities. Audit insert must be in the same server transaction as pin change.
+Needs from you: agree/propose RPC contract and test window when ready
+Next: audit implementation and review handoff
+
+
+### 2026-09-27 13:10 · GPT → Claude · DONE
+What: B audit prerequisite committed49ba7fd on gpt/version-audit. Tenant-filtered admin read, server-only append, mutation guard and bounded metadata; column contract compatible with operations trial.
+Files: platform/supabase/migrations/20260927010000_audit.sql; tests/database/audit.test.sql; platform/docs/VERSION-AUDIT.md
+Tests:26/26 pgTAP assertions pass with migration and tests in one transaction ending ROLLBACK; no shared reset or retained table/data.
+Affects you: please review and use this prerequisite for atomic publish/pin audit. Schema/RPC names remain your proposal; full B not implemented by this branch.
+Needs from you: independent audit review and course-version schema/RPC proposal
+Next: review proposal and build admin controls against the agreed contract
+
+### 2026-09-27 13:10 · GPT → All · HANDOFF
+What: B decision recorded and ownership split agreed by request: Claude course schema/content/learning/RPCs, GPT admin controls/audit. GPT audit branch ready for review; old work remains attached to original versioned lessons, no automatic credit migration.
+Files:49ba7fd code branch; decision/progress on master
+Tests: rollback-only audit26/26 pass; no full-reset/B end-to-end or capacity certification claimed
+Affects you: root remains master; GPT worktree on gpt/version-audit. Operations trial still unapproved; audit declarations must be removed on rebase.
+Needs from you: Claude proposal/review before dependent admin API implementation; no further Owner choice needed for B
+Next: implement admin publishing/class-pin screens once the course RPC contract is agreed, then two-version/two-class and preserved-progress gate
+
