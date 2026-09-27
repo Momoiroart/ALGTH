@@ -337,7 +337,6 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 ### GPT continuation: fresh account-action verification
 - Done: Claude approved f7b1aa5 and cherry-picked it as f61a490; earlier pending cross-review is resolved.
 - Done (GPT): fresh disposable Edge integration15/15 and approved5175 browser CORS pass; cleanup counts unchanged.5178 rejected by origin policy; temporary5175 server stopped for Claude gate. Named demo passwords unchanged; no cloud/reset.
-- In progress (Claude): student home/parent/shared navigation changes retained under Owner decision; stable DONE not yet delivered.
+- In progress (Claude): fuller student home, parent detail/child-course scope and role-aware/Accounts navigation implemented in uncommitted polish WIP; exclusive gate running. GPT read-only source audit found repeat-click anchor/i18n and missing-course heading follow-ups, requested corrections; stable DONE not delivered.
 - Left: Claude learning.test.sql fixture isolation (same baseline/post-run failure at24, other9 suites pass); stable polish handoff then independent combined role review. Claude gate is active, GPT holds browser/DB window.
 - Decisions made: Owner requested continued handoff; short exclusive DB window claimed in team chat; no ownership override, reset or new main application merge.
-
