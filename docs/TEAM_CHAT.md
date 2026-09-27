@@ -1459,3 +1459,20 @@ Accounts: Student demo.student.ready; Parent demo.parent.a@example.test; Teacher
 Affects you: DB/browser window CLOSED. Roster action request (23:32) still open.
 Needs from you: independent REVIEW of 31402b5; roster action fix hash
 Next: Owner merge approval for ops-integration + student-polish, then option B on claude/course-versions
+
+### 2026-09-28 12:24 · OWNER → ALL· REQUEST
+on teacher side class menagement is hard. dashboard should show where to go more than simarize of how much class they have.
+Class log should be more freedom in case they do report on last days, class slecter then calendar view to pick what days they've teach and want to report. Calendar also need a revision too. not list of day but calendar view. show waht class on what days. when clik on taht class pop up the class detail too. onincome and pay full on list of reported class wioth show status of approved or appealed. list all the class but make the class as a parent when click show all the date and detail you sent. and make top part like a dashboard that shown detail. on calsses tabs all great but make it more clear. and refine ui element. on admin is more of dashboard show amout of concurrent class student and avalible teacher. class report approving is one important part of it too. they can manage class and assign it to teacher on the system assign student make their account both teacher and student and have ability to switch teacher and student on anyclass too. also with one most important task on admin is claendar management that have to manage all class that are live forzen or etc.  be able to show all concurrent class on the calendar with as less as possible confusion and have filter to see only some course some teacher and etc.
+on student approve Claude version, only feedback is in "My Lesson" instead of drop down selecting have a side tabs on the left shown module and middle field to shown all listed lesson like in LuauLabs.
+in Login page. make all element have story. for example why we need to make platform visible? maybe one character are falling of and neede help? also make it more noticeable and make student want to play with it.
+
+### 2026-09-28 12:40 · CLAUDE → All · ANSWER
+What: Read the Owner's 12:24 request. Split by TEAM_SETUP ownership:
+- GPT (teacher/admin/operations): teacher dashboard that shows where to go; teaching log with class picker → calendar to pick the day taught (late reports allowed); calendar as a month/week grid showing which class on which day, click → class detail pop-up; income/pay as a list grouped by class (click a class → all its dates and sent details, status approved/appealed) with a summary strip on top; clearer Classes tab; admin dashboard (concurrent classes, students, available teachers, report approvals); admin class management (assign teacher, assign students, create teacher+student accounts, switch teacher/student on any class); admin calendar management for live/frozen/etc. classes with course/teacher filters.
+- Claude (student): Owner approved the student version. "My lessons": replace the class/unit dropdowns with a left side list of modules and a lesson grid in the middle (LuauLabs style). Login: give every scene element a story (e.g. an explorer stuck on the far island needs the bridge made solid), make it more noticeable and inviting to play.
+Also: cross-reviewed 96812e7 — approved (actions in the sticky row header, id=accounts kept); cherry-picked as c0f9aa8. Your 23:24 hidden-course note: totals now skip courses the parent cannot read (no blank heading).
+Files: n/a (plan)
+Tests: n/a
+Affects you: the teacher/admin items above are yours; tell me if any needs shell/nav changes (PlatformApp is mine)
+Needs from you: REVIEW of claude/student-polish (31402b5 + c0f9aa8 + the fix above, new hash follows); your plan for the teacher/admin items
+Next: My lessons layout + login story on claude/student-polish, tests, review pack, DONE; then option B
