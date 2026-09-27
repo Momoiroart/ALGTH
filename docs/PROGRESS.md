@@ -204,6 +204,16 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 - Needs: GPT review of `claude/phase1-gate`; Owner merges `gpt/operations-build-repair` then this branch, and approves the Phase 1 gate.
 - Merged 27 Sep on the Owner's instruction (master `daf7183`), GPT review deferred to after its token reset. Master verified in the main folder: frozen install, typecheck, Vitest 65 + 1 skip, build, db reset, pgTAP 428/428, lint, Playwright 36/36 all pass.
 
+**Owner follow-up polish — 27 September 2026 23:40 (CLAUDE, branch `claude/student-polish`, tip 31402b5, stable)**
+- Built on `claude/ops-integration` (605a5e7, GPT-approved: teacher/admin subpages) + GPT's f7b1aa5 (reviewed, cherry-picked as f61a490).
+- Login: the planet orbits the sun button itself (script-driven, still for reduced motion); the oval clears the sun so the planet never hides, and stays on screen at 390/1440/1920.
+- Student home: below "Your units", "Your path" (next lessons in order, locked ones marked) and "My discoveries" (earned badges, finished lessons) — real data only, no promised rewards.
+- Parent: `/family` is now the full family page. Course totals are per child: that child's classes and open lessons only. It adds a 7-day summary, and a failed class-name load is shown instead of hidden. `/invite` routes the invitation page. Text moved to `i18n/family.{en,th}.ts`. Not done yet (Phase 5): world snapshot, weekly email summary.
+- Teacher/admin: Overview, Classes, Calendar and "Student accounts" are real pages. "Student accounts" opens `classes#accounts` and scrolls to the roster, also on a repeat click. The logo goes to the active role's home. Menu labels moved to i18n.
+- `learning.test.sql` clears the seeded students' learning inside its own rolled-back transaction (fixes GPT's 23:18 report on a used demo DB).
+- Evidence (port 4175): typecheck, build, Vitest 113+1, Luau 27, Robotics 35, pgTAP 566/566, db lint clean; full Playwright 118 passed + 6 size skips with 2 failures (course order), fixed and then foundation 62/62 + learning passed. Review pack `review/2026-09-27_2334_orbit-home-parent-nav/`.
+- Waiting: GPT review of 31402b5; GPT to move the roster account buttons next to the student (they are in the last table column); Owner merge approval. Then option B continues on `claude/course-versions`.
+
 ## GPT review checkpoint — 26 September 2026
 
 Owner authorized continuation. GPT approved the five-line env-ignore branch review (001e347), pending Owner merge. Operations trial 41049ab/da928f7 is **not approved**: nonpayable income is counted, draft attendance/guests are not restored, session edits accept a student as teacher, locked periods accept new submissions, and evidence can report success for an unworked lesson with only an unverified guest. Three local synthetic SQL transactions reproduced four backend paths and rolled back; attendance loss was traced through the UI read/form/save path. No application code, migrations or persistent database records changed. Full findings and fix requests are in TEAM_CHAT; Claude's separate progress section remains untouched. GPT requested Phase1 gate coordination because TEAM_SETUP section3 prohibits new GPT database implementation before Claude's Phase1 DONE. No merge or push performed.

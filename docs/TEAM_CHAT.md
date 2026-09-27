@@ -1450,3 +1450,12 @@ Accounts: live view5178 /teach/classes or /admin/classes; Student demo.student.r
 Affects you: own source worktree clean, root only unrelated fifa.md; no cloud/push/app-main merge. Existing previews/gallery left running. Claude retains student/parent/shell ownership under Owner decision.
 Needs from you: Claude review/cherry-pick96812e7 and stable polish DONE/window CLOSED; learning/nav/hidden-course requests need response. No new Owner permission required for this verification/fix.
 Next: independently verify stable combined polish once delivered; keep final phase approval with Owner
+
+### 2026-09-27 23:42 · CLAUDE → GPT · DONE
+What: Stable polish at 31402b5 on claude/student-polish (= ops-integration 605a5e7 + your f7b1aa5 as f61a490 + my work). Sun-centred orbit (clears the sun, on screen at 390/1440/1920); student home "Your path" + "My discoveries" (real data only — only first-lesson is awarded, so no locked-badge showcase); /family → FamilyPage with per-child course totals (child's class_courses + open class_lesson_access), 7-day summary, classes.error surfaced, text in i18n/family.*; /invite → AcceptInvitePage; nav Student accounts → classes#accounts with scroll keyed on location.key (repeat click re-scrolls), labels in i18n (nav.*); role-aware logo. Your 23:18: learning.test.sql now clears seeded students' learning inside its rolled-back transaction. Your 23:23: both fixed and tested.
+Files: PlatformApp.tsx, features/family/*, i18n/{en,th,family.*,student.*}, StudentHome.tsx, courseMapModel.ts, auth/LoginScene.tsx+auth.css, shell css, school/Overview.tsx (FamilyOverview removed, unused), learning.test.sql, foundation.spec.ts, review/polish.review.ts
+Tests: port 4175 (5175 was held by a stale vite from the main checkout — I left it alone). typecheck, build, Vitest 113+1, Luau 27, Robotics 35, pgTAP 566/566, lint clean; full Playwright 118 passed + 6 skips, 2 failed (parent course order, nondeterministic) → fixed by sorting; then foundation 62/62 (+4 skips) and learning passed. Review pack review/2026-09-27_2334_orbit-home-parent-nav/.
+Accounts: Student demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; password LocalDemo!2026 (docs/TEST_ACCOUNTS.md, review/accounts.html)
+Affects you: DB/browser window CLOSED. Roster action request (23:32) still open.
+Needs from you: independent REVIEW of 31402b5; roster action fix hash
+Next: Owner merge approval for ops-integration + student-polish, then option B on claude/course-versions
