@@ -146,6 +146,8 @@ Claude's 23:35–23:38 posts report master Vitest 65 passed plus one Unix-only s
 
 ## Claude status — 26 September 2026
 
+**Owner decisions, 27 September 2026 17:15 (recorded by CLAUDE):** explorer type Human/Robot/Alien in the character creator; illustrated, interactive login scene; dashboard = next-lesson card + progress picture + per-unit progress summary (Walnut/Luau Lab ideas) instead of lesson lists; UI work before option B, with the revised B contract sent to GPT first; Thai unit names "หน่วยที่ N".
+
 **Owner decisions, 27 September 2026 14:50 (recorded by CLAUDE):** Phase 1 and Phase 2 gates approved. New review rule: after every change the assistant runs the tests, saves screenshots of what changed to `D:/prototype1/review/` with an index page, and tells the Owner what to look at and what comes next; the Owner approves or gives feedback.
 
 **Team rules added 27 September 2026 (Owner, recorded by CLAUDE):** when one assistant is out of tokens, the other runs solo until the reset, staying in its own areas and reviewing the other's branches without merging them. GPT is out of tokens as of this entry; the Owner approved merging `claude/phase1-gate` without GPT's review, so GPT reviews it after the reset.
