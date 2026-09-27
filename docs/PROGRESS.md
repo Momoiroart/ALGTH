@@ -281,3 +281,12 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress (Claude/GPT): Claude approved operations5f3e62a; routing integration/full gate still needed before operations main merge. GPT admin B screens await implemented Claude RPCs. Importer remains approved but unmerged.
 - Left: operations clean-reset/authenticated browser/concurrent-lock checks, Phase4 teacher studio and Phase6 full import/reconciliation; B/rewards/parent/Robotics/cloud and physical-device QA remain.
 - Decisions made: local lockfile was identical to incoming change, backed up and preserved byte-for-byte through merge. fifa.md untouched. Live merged app5176 and gallery5181; latest independent pack review/2026-09-27_1921_gpt-reviewed-student-ui. No push/cloud write.
+
+
+### GPT live-preview and review handoff checkpoint — 2026-09-27
+- Done: all-role test-handoff rule persisted in AGENTS.md/CLAUDE.md; synthetic account card documented in docs/TEST_ACCOUNTS.md and review/accounts.html. Independent agent checked credentials and login choices against seed/source; inspection guidance and availability limitations corrected. Current authentication is not certified by that source-only check.
+- Done: operations browser-label correction committed as db506de on gpt/operations-regressions; current field label and real lesson slugs used. Integrated browser rerun still pending.
+- In progress (Claude/GPT): Claude owns requested full-viewport login background and stationary orbit-track correction; GPT reproduced both on live main at 390, 1440 and 1920 widths. Evidence: review/2026-09-27_1934_login-background-repro. Background/orbit checks currently FAIL; phone first input and horizontal-overflow checks pass.
+- In progress (Claude): operations integration a3e5e66 clean reset, database566/566 before/after and lint pass; browser108 pass/4 skip/2 fail. GPT stale label corrected; Claude Foundations output flake remains open. Operations is not an all-green gate and remains unmerged.
+- Left: independent review of live correction and integrated operations rerun; earlier B, teacher-studio, import, rewards/parent/Robotics/cloud and real-device work remains.
+- Decisions made: every test handoff includes app URL, login choice, identifier, password and what to inspect for all available roles. Both team chat and this progress record stay current; no cloud writes or push.
