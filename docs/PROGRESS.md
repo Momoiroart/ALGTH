@@ -292,3 +292,10 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Decisions made: every test handoff includes app URL, login choice, identifier, password and what to inspect for all available roles. Both team chat and this progress record stay current; no cloud writes or push.
 
 - Follow-up: Claude ops-integration605a5e7 includes GPT label correction. Anonymous live regression verifier now checks SVG/CSS time, fixed track, moving planet, full-window background, all phone sign-in fields, overflow and reduced motion. Main still exits1 on existing background/orbit defects; correction not yet certified.
+
+### GPT independent live-login correction review ? 2026-09-27
+- Done: approved Claude login-bleed4c9a286/app8e0db62. Independent typecheck and anonymous browser layout/motion/interaction checks pass at390/1440/1920; source audit agent found no blockers. Full-window background, fixed track with moving planet, live reduced-motion changes, Thai adult phone first-fold fields, all scene controls, keyboard focus and footer coverage checked.
+- In progress (Owner): review/merge gate for this approved branch. Corrected preview5177; main5176 still old UI. Concrete pack: review/2026-09-27_1946_gpt-login-live-review, including all-role account fields and limitations.
+- In progress (Claude/GPT): operations605a5e7 rerun underway; independent integration review awaits stable results. Earlier failed108+4+2 gate is not replaced by an unsupported green claim.
+- Left: merge correction after Owner approval; outstanding roadmap work from prior checkpoints unchanged. Real device and authenticated all-role checks not performed in this anonymous review.
+- Decisions made: CHAT and PROGRESS updated together; UI/UX Pro Max and scrutinize applied, with QA-agent source review. No cloud deploy/push or operations merge.
