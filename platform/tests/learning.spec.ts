@@ -11,8 +11,8 @@ test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
 // Phase 2 gate: a seeded student finishes Foundations and progress survives logout.
 const foundations = ['find-the-platform', 'use-a-variable', 'make-it-solid', 'call-a-function', 'build-the-route'];
 const copy = {
-  en: { keep: 'Keep building', unit: 'Unit', completed: 'Completed', total: 'Total', locked: 'Locked', mastered: 'Mastered', notOpen: 'This lesson is not open for your class yet.' },
-  th: { keep: 'สร้างต่อกันเลย', unit: 'หน่วยการเรียน', completed: 'เรียนจบแล้ว', total: 'ทั้งหมด', locked: 'ยังล็อกอยู่', mastered: 'ทำได้เองแล้ว', notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียนของเธอ' },
+  en: { keep: 'Keep building', unit: 'Unit', completed: 'Completed', total: 'Total', locked: 'Locked', mastered: 'Mastered', notOpen: 'This lesson is not open for your class yet.', saved: 'Saved' },
+  th: { keep: 'สร้างต่อกันเลย', unit: 'หน่วยการเรียน', completed: 'เรียนจบแล้ว', total: 'ทั้งหมด', locked: 'ยังล็อกอยู่', mastered: 'ทำได้เองแล้ว', notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียนของเธอ', saved: 'บันทึกแล้ว' },
 };
 
 async function signIn(page: Page, user: string, locale: 'th' | 'en') {
@@ -34,8 +34,10 @@ const count = (page: Page, label: string) => page.locator('.course-map-counts di
 
 test('student finishes Foundations and the progress survives logout', async ({ page }, info) => {
   test.setTimeout(180_000);
-  const slot = ['desktop', 'tablet', 'phone'].indexOf(info.project.name);
-  const locale = slot === 1 ? 'th' : 'en';
+  const project = ['desktop', 'tablet', 'phone'].indexOf(info.project.name);
+  // Own practice student per screen size and repeat (slots 0-23), so parallel runs never share one.
+  const slot = project * 8 + info.repeatEachIndex;
+  const locale = project === 1 ? 'th' : 'en';
   const t = copy[locale];
   const learner = freshLearner(slot);
   removeFixture = learner.remove;
@@ -50,6 +52,9 @@ test('student finishes Foundations and the progress survives logout', async ({ p
     await page.goto(`/learn/lesson/f1100000-0000-4000-8000-00000000000${index + 1}`);
     await expect(page.locator('.cm-content')).toBeVisible({ timeout: 30_000 });
     await writeCode(page, lesson.solution);
+    // A code change cancels a run in progress, so wait until the page has taken the new code
+    // (the draft reads "Saved") before pressing Run; under load the change can land late.
+    await expect(page.locator('.save-notice')).toHaveText(t.saved, { timeout: 15_000 });
     await runButton(page).click();
     await expect(page.locator('.lesson-celebration')).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('.lesson-celebration')).toContainText('XP');
@@ -98,7 +103,7 @@ test('ordinary seeded student: Keep building opens a playable lesson, no dead st
 
 test('notebook edits survive leaving at once, signing out at once, and a failed save', async ({ page }, info) => {
   test.setTimeout(120_000);
-  const learner = freshLearner(10 + ['desktop', 'tablet', 'phone'].indexOf(info.project.name));
+  const learner = freshLearner(24 + ['desktop', 'tablet', 'phone'].indexOf(info.project.name) * 8 + info.repeatEachIndex);
   removeFixture = learner.remove;
   const lesson = '/learn/lesson/f1100000-0000-4000-8000-000000000001';
   const note = page.locator('.luau-notebook textarea');

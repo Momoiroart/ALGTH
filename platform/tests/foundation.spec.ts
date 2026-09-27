@@ -74,7 +74,7 @@ for (const locale of ['en','th'] as const) {
     const copy = locale === 'en'
       ? { first: 'Make this password yours', explorer: 'Make your explorer', hello: 'Hello,' }
       : { first: 'ตั้งรหัสผ่านของตัวเอง', explorer: 'สร้างนักสำรวจของเธอ', hello: 'สวัสดี' };
-    const slot = ['desktop','tablet','phone'].indexOf(info.project.name) * 2 + (locale === 'th' ? 1 : 0);
+    const slot = ['desktop','tablet','phone'].indexOf(info.project.name) * 2 + (locale === 'th' ? 1 : 0) + 6 * info.repeatEachIndex;
     const student = freshFirstLoginStudent(slot);
     removeFixture = student.remove;
     const newPassword = `Explorer-${slot}-garden`;
