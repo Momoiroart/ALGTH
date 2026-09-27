@@ -83,11 +83,12 @@ function Alien({ value, shirt }: { value: ExplorerAvatar; shirt: string }) {
   </>;
 }
 
-export function Avatar({ value = {}, label = 'Explorer', size = 160, decorative = false }: { value?: ExplorerAvatar; label?: string; size?: number; decorative?: boolean }) {
+/** `bare` draws the explorer standing on its own (no round badge behind it), for scenes. */
+export function Avatar({ value = {}, label = 'Explorer', size = 160, decorative = false, bare = false }: { value?: ExplorerAvatar; label?: string; size?: number; decorative?: boolean; bare?: boolean }) {
   const shirt = pick(outfits, value.outfit);
   const kind = kinds.includes(value.kind as ExplorerKind) ? value.kind : 'human';
-  return <svg width={size} height={size} viewBox="0 0 200 200" {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })} className="explorer-avatar" data-kind={kind}>
-    <circle cx="100" cy="100" r="94" fill="var(--color-primary-soft)"/>
+  return <svg width={size} height={size} viewBox="0 0 200 200" {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label })} className="explorer-avatar" data-kind={kind} data-bare={bare || undefined}>
+    {!bare && <circle cx="100" cy="100" r="94" fill="var(--color-primary-soft)"/>}
     <ellipse cx="100" cy="180" rx="53" ry="9" fill="#000" opacity=".09"/>
     {kind === 'robot' ? <Robot value={value} shirt={shirt}/> : kind === 'alien' ? <Alien value={value} shirt={shirt}/> : <Human value={value} shirt={shirt}/>}
     <path d="m100 111 4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1Z" fill="#fff" opacity=".85"/>

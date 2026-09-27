@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { ArrowRight, BookOpen, CheckCircle2, Globe2, Heart, Lock, Palette, Pause, Play, Sparkles, Star, Trophy, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Globe2, Heart, Lock, Palette, Pause, Play, Rocket, Sparkles, Star, Trophy, Zap, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { ThemePreferences } from '../shell/ThemePreferences';
 import { Avatar } from './Avatar';
@@ -74,7 +74,8 @@ function CourseMapView() {
 // Home: next lesson, overall progress as a picture, and a summary per unit (no long lesson lists).
 function ProgressRing({ done, total }: { done: number; total: number }) {
   const r = 34; const length = 2 * Math.PI * r; const share = total ? done / total : 0;
-  return <svg className="progress-ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r={r} className="track"/><circle cx="42" cy="42" r={r} className="fill" strokeDasharray={`${share * length} ${length}`} transform="rotate(-90 42 42)"/></svg>;
+  // The fill sweeps in from empty when the page opens (a one-time animation, off for reduced motion).
+  return <svg className="progress-ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r={r} className="track"/><circle cx="42" cy="42" r={r} className="fill" strokeDasharray={`${share * length} ${length}`} style={{ ['--ring-from' as string]: share * length }} transform="rotate(-90 42 42)"/></svg>;
 }
 
 // A moving line of the student's own highlights (next lesson, XP, badges, mastered lessons, a kind
@@ -141,6 +142,7 @@ function HomeSummary({ map, highlights }: { map: CourseMap; highlights?: Highlig
     <div className="home-grid">
       <section className="next-card">
         <span className="eyebrow">{t.nextUp}</span>
+        <Rocket className="next-card-art" size={96} aria-hidden="true"/>
         {next ? <><small>{unitName(next.moduleId)}</small><h2>{next.title[auth.locale] || next.slug}</h2><Link className="primary-action big" to={`/learn/lesson/${next.id}`}><ArrowRight size={22}/>{t.keepBuilding}</Link></>
           : <h2 className="all-done"><Star size={22}/>{t.allDone}</h2>}
       </section>
@@ -171,7 +173,7 @@ export function StudentHome({ courseList = false }: { courseList?: boolean }) {
   const auth = useAuth(); const t = useStudentCopy(); const data = useCourseMap(); const highlights = useHighlights();
   if (courseList) return <div className="student-home"><div className="section-heading"><h1>{t.myLessons}</h1></div><CourseMapView/></div>;
   return <div className="student-home">
-    <section className="student-hero compact"><Avatar value={auth.student?.avatar} label={t.explorer} size={112}/><div><h1>{t.hello(auth.profile?.display_name ?? '')}</h1><p>{auth.student?.world_name}</p>{highlights.data && <LevelBar xp={highlights.data.xp}/>}</div><div className="student-actions"><Link to="/learn/courses"><BookOpen size={18}/>{t.letsLearn}</Link><Link to="/learn/world"><Globe2 size={18}/>{t.myWorld}</Link></div></section>
+    <section className="student-hero compact"><span className="hero-deco" aria-hidden="true"><Star size={18} fill="currentColor"/><Sparkles size={22}/><Star size={12} fill="currentColor"/></span><span className="hero-explorer"><Avatar value={auth.student?.avatar} label={t.explorer} size={112} bare/></span><div><h1>{t.hello(auth.profile?.display_name ?? '')}</h1><p>{auth.student?.world_name}</p>{highlights.data && <LevelBar xp={highlights.data.xp}/>}</div><div className="student-actions"><Link to="/learn/courses"><BookOpen size={18}/>{t.letsLearn}</Link><Link to="/learn/world"><Globe2 size={18}/>{t.myWorld}</Link></div></section>
     {data.isPending ? <DataState loading/> : data.isError ? <DataState error retry={() => void data.refetch()}/> : <>{highlights.data && <HighlightsTicker map={data.data} highlights={highlights.data}/>}<HomeSummary map={data.data} highlights={highlights.data}/></>}
   </div>;
 }

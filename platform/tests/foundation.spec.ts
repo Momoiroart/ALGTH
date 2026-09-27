@@ -25,7 +25,19 @@ async function signIn(page: Page, user: string, adult = false, locale: 'th'|'en'
   await page.locator('#login-password').fill(password);
   await page.locator('form .auth-primary').click();
 }
+async function settled(page: Page) {
+  await page.waitForLoadState('networkidle');
+  // Let one-time entrance animations settle so colour checks see the final colours. Content that loads
+  // later starts new animations, so keep waiting until none is running (idle loops never end: skip them).
+  await expect.poll(() => page.evaluate(async () => {
+    const running = () => document.getAnimations().filter(animation => animation.playState === 'running' && animation.effect?.getComputedTiming().iterations !== Infinity);
+    await Promise.all(running().map(animation => animation.finished.catch(() => undefined)));
+    await new Promise(resolve => setTimeout(resolve, 150));
+    return running().length;
+  }), { timeout: 10_000 }).toBe(0);
+}
 async function accessible(page: Page) {
+  await settled(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
   expect(result.violations).toEqual([]);
@@ -155,10 +167,10 @@ for (const [themeIndex, theme] of ([{ mode: 'dark', color: '#663bc4' }, { mode: 
     runLocalSql(`update public.student_profiles set theme_mode='${theme.mode}', theme_color='${theme.color}' where user_id='${learner.id}';`);
     await signIn(page, learner.username, false, 'en');
     await expect(page).toHaveURL(/\/learn$/);
-    await expect(page.locator('.level-row b')).toBeVisible();
+    await expect(page.locator('.level-row b')).toBeVisible(); await settled(page);
     const home = await new AxeBuilder({page}).withRules(['color-contrast']).include('.next-card').include('.level-row').include('.student-actions').analyze();
     expect(home.violations).toEqual([]);
-    await page.goto('/learn/courses'); await expect(page.locator('.lesson-action').first()).toBeVisible();
+    await page.goto('/learn/courses'); await expect(page.locator('.lesson-action').first()).toBeVisible(); await settled(page);
     const learn = await new AxeBuilder({page}).withRules(['color-contrast']).include('.lesson-grid').analyze();
     expect(learn.violations).toEqual([]);
   });

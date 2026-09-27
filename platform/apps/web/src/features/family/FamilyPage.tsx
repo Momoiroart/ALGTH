@@ -125,7 +125,8 @@ export function FamilyPage() {
     const courses = [...data.totals].sort((a, b) => courseName(a.courseId).localeCompare(courseName(b.courseId)));
     summary = <>
       <section className="family-status" data-status={status} aria-labelledby="family-status-title">
-        <StatusIcon size={28} aria-hidden="true"/>
+        <span className="family-status-icon" aria-hidden="true"><StatusIcon size={26}/></span>
+        {status === 'active' && <span className="family-confetti" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i}/>)}</span>}
         <div><h2 id="family-status-title">{t.status[status].title}</h2><p>{t.status[status].body(week, data.weekRuns)}</p></div>
       </section>
       <dl className="family-tiles">
@@ -181,7 +182,7 @@ export function FamilyPage() {
       : <>
         {children.data.length > 1 && <div className="family-child-picker" role="group" aria-label={t.chooseChild}>{children.data.map(item => <button key={item.id} type="button" aria-pressed={item.id === childId} onClick={() => setChosen(item.id)}>{item.display_name}</button>)}</div>}
         <section className="family-child-hero">
-          <Avatar value={child?.avatar as Record<string, unknown>} label={t.childExplorer} size={88}/>
+          <span className="family-explorer"><Avatar value={child?.avatar as Record<string, unknown>} label={t.childExplorer} size={88} bare/></span>
           <div><h2>{child?.display_name}</h2>
             <p>{[child?.world_name, data?.classes.map(c => c.name).join(', ')].filter(Boolean).join(' · ')}</p>
             {data && <p className="family-level"><span>{t.levelXp(Math.floor(data.xp / 200) + 1, data.xp)}</span><span>{t.totalMinutes(Math.floor(data.progress.reduce((sum, row) => sum + row.time_spent_seconds, 0) / 60))}</span></p>}
