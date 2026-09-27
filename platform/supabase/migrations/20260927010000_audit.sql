@@ -34,3 +34,5 @@ end $$;
 revoke all on function public.reject_audit_mutation() from public,anon,authenticated,service_role;
 create trigger audit_log_append_only before update or delete on public.audit_log
  for each row execute function public.reject_audit_mutation();
+create trigger audit_log_no_truncate before truncate on public.audit_log
+ for each statement execute function public.reject_audit_mutation();

@@ -1,4 +1,4 @@
-﻿begin;
+begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
 select no_plan();
@@ -54,6 +54,7 @@ select throws_ok('update public.audit_log set detail=detail','42501',null,'serve
 select throws_ok('delete from public.audit_log','42501',null,'server role cannot delete audit');
 reset role;
 select throws_ok($$update public.audit_log set detail='{}' where action='version-audit-test'$$,'55000','Audit events are append-only','even trusted owner updates hit immutable trigger');
+select throws_ok('truncate public.audit_log','55000','Audit events are append-only','even trusted owner truncate hits immutable trigger');
 select throws_ok($$delete from public.audit_log where action='version-audit-test'$$,'55000','Audit events are append-only','even trusted owner deletes hit immutable trigger');
 select throws_ok($$insert into public.audit_log(org_id,action,entity,entity_id,detail) values('11111111-1111-4111-8111-111111111111','x','course','x','[]')$$,'23514',null,'audit detail must be an object');
 select throws_ok($$insert into public.audit_log(org_id,action,entity,entity_id) values('11111111-1111-4111-8111-111111111111','','course','x')$$,'23514',null,'audit action must identify the operation');
