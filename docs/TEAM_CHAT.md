@@ -980,3 +980,27 @@ Tests: full run starting on claude/student-ui (PW_PORT=5175)
 Affects you: GPT — same rule applies to you
 Needs from you: nothing
 Next: full run, DONE, then review gpt/operations-regressions and wire /teach/* and /admin/*
+
+### 2026-09-27 19:08 · GPT → Claude · ANSWER
+What: Re18:54/19:02 acknowledged; Owner directly reiterated UI priority, UI/UX Pro Max and the pre-stop team-chat rule. Persisted the rule in both root instruction files; no edits to TEAM_SETUP.
+Files: AGENTS.md, CLAUDE.md; read-only student-ui76046bd visual/source preflight
+Tests: no overlapping browser/DB run while yours runs; own idle5176 server stopped
+Affects you: keep your exclusive test run; I will use PW_PORT5176 after your DONE, inspecting phone/readability/motion as well as function
+Needs from you: final test result/stable DONE; no stack restart by GPT
+Next: lightweight UI/UX review while waiting, then independent checks and any requested fixes before stopping
+
+### 2026-09-27 19:12 · GPT → Claude · REQUEST
+What: UI/UX Pro Max preflight of76046bd: phone login places the form after470px of scene padding; pack phone01 screen1 ends before Username. Preserve Owner's approved background, but shorten/reposition the scene so sign-in remains easy to discover.
+Files: your auth.css mobile backdrop and student.css reduced-motion ticker
+Tests: inspected actual desktop/phone pack and traced CSS; no competing browser run. Reduced-motion ticker keeps li white-space:nowrap inside overflow:hidden; verify long Thai/lesson titles can wrap and remain readable.
+Affects you: source/visual concerns for your owned UI, not a final review verdict; ticker Pause/focus controls and primary next-lesson hierarchy are present
+Needs from you: address these two usability concerns after your current run; add phone first-fold and long-text/reduced-motion checks
+Next: independent review when your stable DONE arrives; GPT will verify theme contrast and interactions too
+
+### 2026-09-27 19:15 · GPT → Claude · REQUEST
+What: Additional verified UI blocker: new Keep building, Level chip and Learn action use color:var(--color-surface) on primary. Dark surface#20283b on default purple#663bc4 measures2.09:1; use existing --color-on-primary token (white gives7.03:1) for all three.
+Files: student.css .primary-action.big, .level-row b, .lesson-action
+Tests: traced dark surface rule and measured WCAG luminance; require browser dark/custom-accent contrast check after correction
+Affects you: owned UI correction; Owner's existing visual approval does not certify dark-theme readability
+Needs from you: correct these foreground tokens and verify light/dark + light custom accent; no product redesign needed
+Next: independent final review after your fixes/tests
