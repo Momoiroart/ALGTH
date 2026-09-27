@@ -36,7 +36,7 @@ export function LoginScene() {
   useEffect(() => {
     const dot = planet.current; if (still || !dot) return;
     let frame = 0; const start = performance.now();
-    const step = (now: number) => { const angle = ((now - start) / 14000) * Math.PI * 2; dot.setAttribute('cx', (112 * Math.cos(angle)).toFixed(1)); dot.setAttribute('cy', (34 * Math.sin(angle)).toFixed(1)); frame = requestAnimationFrame(step); };
+    const step = (now: number) => { const angle = ((now - start) / 14000) * Math.PI * 2; dot.setAttribute('cx', (112 * Math.cos(angle)).toFixed(1)); dot.setAttribute('cy', (62 * Math.sin(angle)).toFixed(1)); frame = requestAnimationFrame(step); };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [still]);
@@ -65,8 +65,8 @@ export function LoginScene() {
     {/* The sun with its own orbit: a still dashed oval centred on the sun, and a planet moving along it
         (standing still for reduced motion). The orbit is decoration; the sun is the button. */}
     <div className="login-scene-sunbox">
-      <svg className="login-scene-orbit-svg" viewBox="-120 -44 240 88" aria-hidden="true">
-        <ellipse className="login-scene-orbit" cx="0" cy="0" rx="112" ry="34" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="2" strokeDasharray="6 7"/>
+      <svg className="login-scene-orbit-svg" viewBox="-120 -72 240 144" aria-hidden="true">
+        <ellipse className="login-scene-orbit" cx="0" cy="0" rx="112" ry="62" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="2" strokeDasharray="6 7"/>
         <circle ref={planet} className="login-scene-planet" r="9" fill="#f59ac1" cx="112" cy="0"/>
       </svg>
       <button type="button" className="login-scene-sun" onClick={() => setNight(value => !value)} aria-label={t.dayNight} aria-pressed={night}>{night ? <Moon size={40}/> : <Sun size={44}/>}</button>

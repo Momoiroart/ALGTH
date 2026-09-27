@@ -39,7 +39,7 @@
 @media(max-width:900px){
   .auth-page.with-backdrop{grid-template-columns:1fr;place-items:start stretch;padding:200px 16px 300px}
   .auth-page.with-backdrop .auth-card{grid-column:1;margin:0 auto}
-  .login-scene-sunbox{left:auto;right:12%;top:92px;width:52px;height:52px}.login-scene-sun{box-shadow:0 0 0 8px #ffd66b44}.login-scene-sun svg{width:28px;height:28px}
+  .login-scene-sunbox{left:auto;right:18%;top:92px;width:52px;height:52px}.login-scene-orbit-svg{width:240%}.login-scene-sun{box-shadow:0 0 0 8px #ffd66b44}.login-scene-sun svg{width:28px;height:28px}
   .login-scene-crew{left:3%;top:128px;bottom:auto;width:52%;gap:4px}
   .login-scene-islands{left:auto;right:3%;top:188px;bottom:auto;width:38%}
   .login-scene-code{left:4%;right:4%;top:auto;bottom:16px;width:auto;padding:10px;gap:6px}

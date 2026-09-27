@@ -3,7 +3,7 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { buildLessons, type CourseMap, type MapRow, type ProgressRow } from './courseMapModel';
 
-export { countLessons, nextLesson, type CourseMap, type LessonState, type MapLesson } from './courseMapModel';
+export { countLessons, finishedLessons, nextLesson, upcomingPath, type CourseMap, type LessonState, type MapLesson } from './courseMapModel';
 
 export function useCourseMap() {
   const auth = useAuth();

@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { ThemePreferences } from '../shell/ThemePreferences';
 import { Avatar } from './Avatar';
 import { Onboarding } from './Onboarding';
-import { countLessons, nextLesson, useCourseMap, type CourseMap, type LessonState, type MapLesson } from './courseMap';
+import { countLessons, finishedLessons, nextLesson, upcomingPath, useCourseMap, type CourseMap, type LessonState, type MapLesson } from './courseMap';
 import { useStudentCopy } from './copy';
 import { levelFor, useHighlights, XP_PER_LEVEL, type Highlights } from './highlights';
 import './student.css';
@@ -89,7 +89,31 @@ function LevelBar({ xp }: { xp: number }) {
   return <div className="level-row"><b>{t.levelLabel(levelFor(xp))}</b><div className="xp-bar" role="img" aria-label={t.xpOf(into, XP_PER_LEVEL)}><span style={{ width: `${(into / XP_PER_LEVEL) * 100}%` }}/></div><small>{t.xpOf(into, XP_PER_LEVEL)}</small></div>;
 }
 
-function HomeSummary({ map }: { map: CourseMap }) {
+// Below the units: the next few steps in order, and what the student has already finished or earned.
+// Only real course and award data is shown here; nothing is promised that the platform does not award.
+function PathCard({ map }: { map: CourseMap }) {
+  const auth = useAuth(); const t = useStudentCopy(); const steps = upcomingPath(map.lessons);
+  return <section className="home-panel path-card" aria-labelledby="path-title"><h2 id="path-title">{t.pathTitle}</h2>
+    {!steps.length ? <p className="panel-note">{t.pathEnd}</p> : <ol className="path-steps">{steps.map(({ lesson, position }, index) => {
+      const body = <><span className="path-dot" aria-hidden="true">{lesson.state === 'locked' ? <Lock size={16}/> : position}</span>
+        <span className="path-text"><small>{t.pathStep(position, map.lessons.length)}{index === 0 && <b className="path-now">{t.pathNow}</b>}</small><strong>{lesson.title[auth.locale] || lesson.slug}</strong>{lesson.state === 'locked' && <small>{t.lockedHint}</small>}</span></>;
+      return <li key={lesson.id} data-state={lesson.state}>{lesson.state === 'locked' ? <div className="path-step">{body}</div> : <Link className="path-step" to={`/learn/lesson/${lesson.id}`}>{body}</Link>}</li>;
+    })}</ol>}
+  </section>;
+}
+
+function DiscoveriesCard({ map, highlights }: { map: CourseMap; highlights?: Highlights }) {
+  const auth = useAuth(); const t = useStudentCopy(); const done = finishedLessons(map.lessons); const badges = highlights?.badges ?? [];
+  const date = (value: string) => new Intl.DateTimeFormat(auth.locale === 'en' ? 'en-GB' : 'th-TH', { dateStyle: 'medium', timeZone: 'Asia/Bangkok' }).format(new Date(value));
+  return <section className="home-panel discoveries-card" aria-labelledby="discoveries-title"><h2 id="discoveries-title">{t.discoveriesTitle}</h2>
+    {!done.length && !badges.length ? <p className="panel-note"><Sparkles size={18} aria-hidden="true"/>{t.discoveriesEmpty}</p> : <>
+      {badges.length > 0 && <><h3>{t.badgesTitle}</h3><ul className="badge-list">{badges.map(badge => <li key={badge.awardedAt + (badge.name.en ?? '')}><Trophy size={20} aria-hidden="true"/><span><strong>{badge.name[auth.locale] || badge.name.en}</strong><small>{date(badge.awardedAt)}</small></span></li>)}</ul></>}
+      {done.length > 0 && <><h3>{t.recentTitle}</h3><ul className="finished-list">{done.map(lesson => <li key={lesson.id}><Link to={`/learn/lesson/${lesson.id}`}>{lesson.state === 'mastered' ? <Star size={18} fill="currentColor" aria-label={t.mastered}/> : <CheckCircle2 size={18} aria-label={t.finished}/>}<span>{lesson.title[auth.locale] || lesson.slug}</span></Link></li>)}</ul></>}
+    </>}
+  </section>;
+}
+
+function HomeSummary({ map, highlights }: { map: CourseMap; highlights?: Highlights }) {
   const auth = useAuth(); const t = useStudentCopy();
   const next = nextLesson(map.lessons);
   const all = countLessons(map.lessons);
@@ -122,6 +146,7 @@ function HomeSummary({ map }: { map: CourseMap }) {
         </>}
       </Link>;
     })}</div>
+    <div className="home-lower"><PathCard map={map}/><DiscoveriesCard map={map} highlights={highlights}/></div>
   </>;
 }
 
@@ -130,7 +155,7 @@ export function StudentHome({ courseList = false }: { courseList?: boolean }) {
   if (courseList) return <div className="student-home"><div className="section-heading"><h1>{t.myLessons}</h1></div><CourseMapView/></div>;
   return <div className="student-home">
     <section className="student-hero compact"><Avatar value={auth.student?.avatar} label={t.explorer} size={112}/><div><h1>{t.hello(auth.profile?.display_name ?? '')}</h1><p>{auth.student?.world_name}</p>{highlights.data && <LevelBar xp={highlights.data.xp}/>}</div><div className="student-actions"><Link to="/learn/courses"><BookOpen size={18}/>{t.letsLearn}</Link><Link to="/learn/world"><Globe2 size={18}/>{t.myWorld}</Link></div></section>
-    {data.isPending ? <DataState loading/> : data.isError ? <DataState error retry={() => void data.refetch()}/> : <>{highlights.data && <HighlightsTicker map={data.data} highlights={highlights.data}/>}<HomeSummary map={data.data}/></>}
+    {data.isPending ? <DataState loading/> : data.isError ? <DataState error retry={() => void data.refetch()}/> : <>{highlights.data && <HighlightsTicker map={data.data} highlights={highlights.data}/>}<HomeSummary map={data.data} highlights={highlights.data}/></>}
   </div>;
 }
 

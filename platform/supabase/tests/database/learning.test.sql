@@ -2,6 +2,17 @@
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
 select no_plan();
+-- The seeded students may have learned in the app since the last reset (browser tests, Owner previews).
+-- Start this test from a clean slate inside its own transaction; the final rollback restores their progress.
+delete from public.world_placements where student_id in ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000005');
+delete from public.inventory where student_id in ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000005');
+delete from public.student_achievements where student_id in ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000005');
+delete from public.xp_ledger where student_id in ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000005');
+delete from public.activity_events where student_id in ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000005');
+delete from public.notebook_entries where student_id in ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000005');
+delete from public.code_snapshots where student_id in ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000005');
+delete from public.predictions where student_id in ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000005');
+delete from public.lesson_progress where student_id in ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000005');
 select ok(c.relrowsecurity,t.name||' RLS enabled') from (values('lesson_progress'),('predictions'),('code_snapshots'),('notebook_entries'),('activity_events'),('xp_ledger'),('items'),('inventory'),('world_placements'),('achievements'),('student_achievements'),('compliments')) t(name) join pg_class c on c.oid=('public.'||t.name)::regclass;
 insert into public.items(id,name,kind) values('test-tree','{"en":"Tree"}','decoration'),('test-star','{"en":"Star"}','decoration');
 insert into public.achievements(id,name) values('first-lesson','{"en":"First lesson"}') on conflict do nothing;

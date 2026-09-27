@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildLessons, countLessons, nextLesson, type MapRow } from './courseMapModel';
+import { buildLessons, countLessons, finishedLessons, nextLesson, upcomingPath, type LessonState, type MapLesson, type MapRow } from './courseMapModel';
 
 const version = 'luau-2026-09-v1';
 const row = (slug: string, classId: string, access: 'open' | 'locked', extra: Partial<MapRow> = {}): MapRow => ({
@@ -41,5 +41,22 @@ describe('course map per class', () => {
       row('find-the-platform', 'class-a', 'open', { id: 'other-course', course_slug: 'robotics' }),
     ];
     expect(buildLessons([...rows, ...extra], [], order).map(l => l.id)).toEqual(['lesson-find-the-platform', 'lesson-use-a-variable']);
+  });
+});
+
+describe('home path and discoveries', () => {
+  const make = (states: LessonState[]): MapLesson[] => states.map((state, index) => ({ id: `l${index + 1}`, slug: `s${index + 1}`, title: { en: `L${index + 1}` }, courseId: 'c', moduleId: 'm', sortOrder: index + 1, state }));
+  test('the path starts at the lesson Keep building opens and numbers lessons in course order', () => {
+    const lessons = make(['mastered', 'completed', 'ready', 'ready', 'locked', 'locked', 'locked', 'locked']);
+    expect(upcomingPath(lessons).map(step => [step.lesson.id, step.position])).toEqual([['l3', 3], ['l4', 4], ['l5', 5], ['l6', 6], ['l7', 7]]);
+  });
+  test('a started lesson comes first even when an earlier one is ready', () => {
+    expect(upcomingPath(make(['ready', 'current', 'ready']), 2).map(step => step.lesson.id)).toEqual(['l2', 'l3']);
+  });
+  test('no path when nothing is open to do', () => {
+    expect(upcomingPath(make(['mastered', 'locked']))).toEqual([]);
+  });
+  test('finished lessons list the most advanced first', () => {
+    expect(finishedLessons(make(['mastered', 'completed', 'ready', 'mastered'])).map(lesson => lesson.id)).toEqual(['l4', 'l2', 'l1']);
   });
 });

@@ -11,7 +11,7 @@ test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
 
 const scenarios = [
   { kind: 'student', user: 'demo.student.ready', path: '/learn', en: 'Hello, Demo Student Ready', th: 'สวัสดี Demo Student Ready' },
-  { kind: 'adult', user: 'demo.parent.a@example.test', path: '/family', en: 'My family', th: 'ครอบครัวของฉัน' },
+  { kind: 'adult', user: 'demo.parent.a@example.test', path: '/family', en: 'Small steps. Wonderful discoveries.', th: 'ก้าวเล็ก ๆ กับการค้นพบที่ยิ่งใหญ่' },
   { kind: 'adult', user: 'demo.teacher.a@example.test', path: '/teach', en: 'My classroom', th: 'ห้องเรียนของฉัน' },
   { kind: 'adult', user: 'demo.admin.a@example.test', path: '/admin', en: 'School overview', th: 'ภาพรวมโรงเรียน' },
 ] as const;
@@ -177,6 +177,11 @@ test('login scene fills the whole window behind the header; the orbit stays stil
     const sun = await page.locator('.login-scene-sun').boundingBox(); const ring = await page.locator('.login-scene-orbit').boundingBox();
     expect(Math.abs((ring!.x + ring!.width / 2) - (sun!.x + sun!.width / 2)), `${width}px orbit centre x`).toBeLessThan(2);
     expect(Math.abs((ring!.y + ring!.height / 2) - (sun!.y + sun!.height / 2)), `${width}px orbit centre y`).toBeLessThan(2);
+    expect(ring!.x, `${width}px orbit starts on screen`).toBeGreaterThanOrEqual(0); expect(ring!.x + ring!.width, `${width}px orbit ends on screen`).toBeLessThanOrEqual(width);
+    // The planet never disappears behind the sun: the whole orbit clears the sun button.
+    const dot = (await page.locator('.login-scene-planet').boundingBox())!;
+    expect(ring!.height / 2 - sun!.height / 2, `${width}px orbit clears the sun top and bottom`).toBeGreaterThan(dot.height / 2);
+    expect(ring!.width / 2 - sun!.width / 2, `${width}px orbit clears the sun left and right`).toBeGreaterThan(dot.width / 2);
   }
   const orbit = page.locator('.login-scene-orbit'); const planet = page.locator('.login-scene-planet');
   const first = { orbit: await orbit.boundingBox(), planet: await planet.boundingBox() };
@@ -185,3 +190,45 @@ test('login scene fills the whole window behind the header; the orbit stays stil
   expect(later.orbit).toEqual(first.orbit);
   expect(Math.hypot(later.planet!.x - first.planet!.x, later.planet!.y - first.planet!.y)).toBeGreaterThan(20);
 });
+
+test('parent sees only the verified child, with that child’s own courses; logo returns to the family page', async ({page}) => {
+  const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+  await signIn(page,'demo.parent.a@example.test',true);
+  await expect(page).toHaveURL(/\/family$/);
+  await expect(page.locator('.family-child-hero h2')).toHaveText('Demo Student A');
+  // Demo Student Ready's link is not verified, so they must not appear anywhere (no picker either).
+  await expect(page.getByText('Demo Student Ready')).toHaveCount(0);
+  await expect(page.locator('.family-child-picker')).toHaveCount(0);
+  // Class A has two courses: Luau (some lessons open) and the robot demo (none open for this class).
+  await expect(page.locator('.family-course')).toHaveCount(2);
+  await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('p')).toHaveText(/^\d+ of [1-9]\d* open lessons completed$/);
+  await expect(page.locator('.family-course', { hasText: 'Robotics Lab' }).locator('p')).toHaveText('No lessons are open in this course yet.');
+  await expect(page.locator('.family-week h2')).toHaveText('The last 7 days');
+  await expect(page.locator('.family-page [role=alert]')).toHaveCount(0);
+  await accessible(page);
+  await page.goto('/family/anything'); await page.locator('.brand').click(); await expect(page).toHaveURL(/\/family$/);
+  expect(errors).toEqual([]);
+});
+
+for (const adult of [{ user: 'demo.teacher.a@example.test', base: '/teach' }, { user: 'demo.admin.a@example.test', base: '/admin' }]) {
+  test(`${adult.base}: sidebar Student accounts opens the class roster with account controls; logo goes home`, async ({page}) => {
+    await signIn(page,adult.user,true);
+    await expect(page).toHaveURL(new RegExp(`${adult.base}$`));
+    const nav = page.locator('.app-navigation');
+    await nav.getByRole('link',{name:'Student accounts'}).click();
+    await expect(page).toHaveURL(new RegExp(`${adult.base}/classes#accounts$`));
+    const roster = page.locator('#accounts');
+    await expect(roster).toBeInViewport();
+    await expect(roster.getByRole('button').first()).toBeVisible();
+    await expect(nav.getByRole('link',{name:'Student accounts'})).toHaveAttribute('aria-current','page');
+    await expect(nav.getByRole('link',{name:'Classes'})).not.toHaveAttribute('aria-current','page');
+    // Scroll away, then choose the same menu item again: it must bring the roster back.
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await expect(roster).not.toBeInViewport();
+    await nav.getByRole('link',{name:'Student accounts'}).click();
+    await expect(roster).toBeInViewport();
+    await page.locator('.brand').click();
+    await expect(page).toHaveURL(new RegExp(`${adult.base}$`));
+    await expect(page.getByRole('heading',{level:1})).not.toHaveText('This space is not available');
+  });
+}
