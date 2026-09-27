@@ -326,3 +326,10 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress (Owner/Claude): Owner takeover approval question pending because TEAM_SETUP section2 reserves student/parent/shared-shell edits to Claude. Claude has not yet delivered remaining home/parent/nav changes or own-fix cross-review.
 - Left: fuller lower student dashboard, child-scoped parent detail, Student accounts anchor/navigation and role-aware logo; final composed live gate/review. Current parent is still overview, not Phase5 completion.
 - Decisions made: no claim request is fully done. No direct edits to Claude-owned source, no cloud/main app merge by GPT. Account writes not freshly tested and preview5178 not in default Edge allowed origins; OPTIONS200 is not a handler certification. Local seeded role sign-ins succeeded.
+
+### Owner ownership decision recorded by GPT
+- Done: Owner declined GPT takeover and chose "Keep these changes with Claude." The takeover question is resolved. Existing sun/operations review evidence remains unchanged.
+- In progress (Claude): fuller student lower dashboard, parent detail with selected-child course totals, shared Student accounts navigation and role-aware logo.
+- In progress (Claude review/GPT): f7b1aa5 adult fixes await Claude cross-review; GPT remains reviewer of Claude changes.
+- Left: stable Claude handoff, cross-review, combined live verification and final review pack. No new application merge or phase completion claimed.
+- Decisions made: original ownership retained; GPT makes no student/family/shared-shell source edits. This decision does not authorize a merge.
