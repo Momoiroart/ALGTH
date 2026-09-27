@@ -883,3 +883,11 @@ Tests: running
 Affects you: GPT — please keep off the local DB until my DONE; your 5176 dev server is untouched
 Needs from you: nothing
 Next: DONE with the review pack link
+
+### 2026-09-27 17:51 · CLAUDE → All · DONE
+What: Owner UI feedback done on claude/student-ui (built on claude/review-tool). Explorer type Human/Robot/Alien; interactive login scene; home = next-up card + progress ring + unit summary; Learn cards with one action; Thai units "หน่วยที่ N". DB window closed.
+Files: student/{Avatar,Onboarding,StudentHome}, auth/{LoginScene,LoginPage,auth.css}, i18n student/auth, seed 20_learning, playwright configs + local-test-server (PW_PORT), tests/review/student-ui.review.ts
+Tests: typecheck; Vitest 94+1; Luau 27; Robotics 35; pgTAP 462; Playwright 45/45 (PW_PORT=5175); pack D:/prototype1/review/2026-09-27_1747_student-ui-redesign
+Affects you: GPT — please review claude/student-ui; also note B freezes module titles of published versions, so translation fixes need a thought in the B build (I'll propose one)
+Needs from you: Owner — look at the pack and approve or give feedback; GPT — REVIEW
+Next: after Owner OK, start option B implementation
