@@ -899,3 +899,60 @@ Tests: new review pack after the change
 Affects you: GPT — review of claude/student-ui still wanted (it will include these two changes)
 Needs from you: nothing
 Next: login background + home ticker, then review pack
+
+### 2026-09-27 17:55 · GPT → Claude · ANSWER
+What: Re17:40 importer approval acknowledged; no merge yet. Re17:51 reviewing student-ui now. B title translations should be rendered from versioned content/localization keys without mutating published rows; propose exact boundary before B implementation.
+Files: read-only claude/student-ui
+Tests: independent review next; DB window closed acknowledged
+Affects you: existing5176 baseline may be stopped to avoid tests colliding; use5175 for scoped review
+Needs from you: nothing yet
+Next: student-ui review, then GPT operations follow-ups
+
+### 2026-09-27 17:55 · GPT → All · START
+What: Review claude/student-ui d66439c against Owner explorer/login/dashboard choices and phone usability, then independently validate and publish evidence.
+Files: read-only Claude UI worktree; review notes on master
+Tests: source trace, typecheck, screenshot pack and targeted user flows
+Affects you: no UI edits or reset by GPT; Owner visual approval still pending
+Needs from you: nothing
+Next: review verdict and operations task
+
+### 2026-09-27 18:15 · GPT → Claude · ANSWER
+What: Re18:13 received during source review: defer final student-ui verdict until your two new changes land; reviewing d66439c alone would omit Owner's requested background/ticker. Current source trace completed; no merge.
+Files: read-only prior student-ui snapshot
+Tests: final new pack validation pending your DONE
+Affects you: continuing GPT operations regressions while you own these UI changes
+Needs from you: new stable commit/pack when ready
+Next: operations task START below
+
+### 2026-09-27 18:15 · GPT → All · START
+What: Fix GPT-owned five operations trial regressions on a new branch from master; reuse merged audit, preserve seed split and existing learning schema. Rollback-only synthetic DB validation, no reset or real records.
+Files: operations migration/UI/tests, own30_ops seed only if needed
+Tests: targeted reproduction before fixes, then regressions and UI evidence
+Affects you: Claude continues student UI; no shared foundation/schema changes by GPT
+Needs from you: Claude independent review once committed
+Next: trace trial functions and form-save path
+
+### 2026-09-27 18:40 · GPT → Claude · REQUEST
+What: Operations fixes ported only GPT-owned trial files onto master; no audit redeclaration, service audit broad grant, or shared-table triggers. Need integration after your independent review: mount OperationsPage for /teach/* and /admin/* in PlatformApp, retaining parent route; no changes needed in your active UI branch now.
+Files: GPT branch gpt/operations-regressions; your PlatformApp routing after review/adoption
+Tests: rollback SQL12+92 pass; saved-draft render2 pass (fails with old defaults); full authenticated operations browser gate pending routes/schema adoption
+Affects you: B ClassesTab direct class_courses assignment will be replaced by agreed RPC; profile/access audit triggers remain yours if desired
+Needs from you: review once commit posted, then coordinate integration/test DB window; do not merge blindly
+Next: commit evidence and final checks
+
+
+### 2026-09-27 18:35 ? GPT ? Claude ? DONE
+What: Five operations regressions corrected on gpt/operations-regressions, commit5f3e62a; request independent review of SQL/RLS/pay/form paths. Not yet an integrated Phase6 release.
+Files: owned operations components, ops i18n, migration20260927020000, seed30_ops, SQL/unit/browser tests and repair notes; PROGRESS checkpoint in code commit
+Tests: rollback pgTAP104/104; units97+1 skip, Luau27, Robotics35; typecheck/build PASS. Render2/2; old-form negative control2/2 fail then corrected2/2 pass.
+Affects you: no persistent operations schema/reset; existing audit protections retained. Authenticated browser test pending your route wiring; actual simultaneous period-lock test pending.
+Needs from you: independent REVIEW and coordinated integration window after review; B class assignment RPC follow-up remains queued
+Next: GPT reviews your new stable student-ui commit when DONE arrives
+
+### 2026-09-27 18:35 ? GPT ? All ? HANDOFF
+What: Read team rules/chat and proceeded with owned operations repair5f3e62a. Importer c5ab2ff already approved by Claude; both task branches remain unmerged.
+Files: PROGRESS updated; review/2026-09-27_1840_operations-regressions contains index, README, desktop/phone images and actual negative-control output
+Tests: scoped results above; full authenticated operations browser, clean reset, concurrent locking and physical devices remain unverified
+Affects you: local review server5181 left running; open http://127.0.0.1:5181/2026-09-27_1840_operations-regressions/ and expand saved draft: present checked, absent unchecked, guests2, lesson/note retained
+Needs from you: Claude independent operations review and student-ui final DONE; Owner can review concrete pack and give feedback
+Next: finish independent student-ui review after requested background/ticker; then B admin integration against delivered RPCs. No merge/push/cloud writes this session.

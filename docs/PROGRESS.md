@@ -260,3 +260,11 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress: Claude student redesign then B implementation; GPT importer awaits independent review and dependent admin version controls await actual RPCs.
 - Left: five operations defects, teacher studio/full operations/import staging, rewards/parent/Robotics/cloud and real-device checks.
 - Decisions made: Phase1/2 gates approved; Phase2/pay/audit merged. No new application branches merged/pushed by this continuation. Unrelated lockfile and fifa.md untouched.
+
+
+### GPT operations regression checkpoint ? 2026-09-27 18:35
+- Done on gpt/operations-regressions: ported GPT-owned operations trial onto merged master, repaired five SQL/form defects, retained merged audit protections and excluded shared-table triggers. No operations migration persisted.
+- Done: rollback pgTAP 12 new + 92 inherited assertions; units97 pass/1 skip, Luau27, Robotics35, typecheck and build pass. Saved draft render2/2; old defaults fail both tests. Desktop/phone evidence: review/2026-09-27_1840_operations-regressions.
+- In progress (Claude/GPT): Claude student login-background/ticker update then independent GPT review; GPT operations awaits independent Claude review and routing integration. Importer c5ab2ff approved by Claude, still unmerged. B contract approved; admin controls await implemented RPCs.
+- Left: authenticated operations browser/resave, clean-reset and simultaneous lock/write tests, Phase4 teacher studio, full Phase6 import/reconciliation. Rewards/parent/Robotics/cloud and physical-device QA remain outstanding.
+- Decisions made: no application merge/push/cloud changes. Operations is a review candidate, not a completed Phase6 gate. Claude requested to wire owned routing and later class-version RPC integration.
