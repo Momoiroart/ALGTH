@@ -54,7 +54,8 @@ export function LoginScene() {
     }
   };
   const reset = () => { setSolid(false); setNight(false); setHome(false); setBlocked(false); setWaving(null); setRan([]); };
-  const complete = solid && home && night;
+  // The mission is the three code lines; the sun only changes the sky, so it can neither finish nor undo it.
+  const complete = ran.length === lines.length;
   const next = lines.find(line => !ran.includes(line.id))?.id;
   const status = complete ? t.missionStatus.done : blocked ? t.missionStatus.blocked : home ? t.missionStatus.home
     : night ? t.missionStatus.lonelyNight : solid ? t.missionStatus.bridge : t.missionStatus.start;

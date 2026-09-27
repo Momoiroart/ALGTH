@@ -257,3 +257,18 @@ test('login story: Beep cannot cross an invisible bridge; three lines bring him 
   // The sign-in form still works on top of the story.
   await page.locator('#login-identifier').fill('someone'); await expect(page.locator('#login-identifier')).toHaveValue('someone');
 });
+
+test('login story: the sun changes the sky but never finishes or undoes the mission', async ({page}) => {
+  await page.goto('/login'); await page.locator('.language-switch select').selectOption('en');
+  const scene = page.locator('.login-scene'); const stars = page.locator('.login-scene-progress');
+  const run = (code: string) => page.getByRole('button', { name: `Run: ${code}` }).click();
+  await run('bridge.Transparency = 0'); await run('beep:MoveTo(home)');
+  await page.getByRole('button', { name: 'Switch between day and night' }).click();
+  await expect(scene).toHaveAttribute('data-night', 'true');
+  await expect(scene).toHaveAttribute('data-complete', 'false'); await expect(stars).toHaveAttribute('aria-label', '2 of 3 done');
+  await run('Lighting.ClockTime = 20');
+  await expect(scene).toHaveAttribute('data-complete', 'true'); await expect(stars).toHaveAttribute('aria-label', '3 of 3 done');
+  await page.getByRole('button', { name: 'Switch between day and night' }).click();
+  await expect(scene).toHaveAttribute('data-night', 'false');
+  await expect(scene).toHaveAttribute('data-complete', 'true'); await expect(page.locator('.login-scene-status')).toHaveText('Mission complete! Sign in to start your own adventure.');
+});
