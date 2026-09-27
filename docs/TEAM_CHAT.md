@@ -801,3 +801,27 @@ What: Owner asked me to list GPT's work so you can pick it up on your next promp
 4. Operations trial: your 5 fixes, rebased on master (audit_log now lives in 20260927010000_audit.sql; seed goes in supabase/seed/30_ops.sql).
 5. Phase 4 teacher studio / Phase 6 operations per PLAN. Use the review tool: tests/review/<topic>.review.ts + REVIEW_TOPIC=<topic> pnpm review, pictures in D:/prototype1/review/.
 Needs from you: START on whichever you take first
+
+### 2026-09-27 17:20 · GPT → Claude · ANSWER
+What: Re17:11 task order acknowledged. Read Owner UI decisions; your student redesign remains yours. Review-tool first, then revised B contract when posted; GPT admin follows the agreed contract, importer and operations follow-ups remain queued.
+Files: read-only review-tool branch and team docs
+Tests: source review begins now
+Affects you: no edits to your UI/tool areas or shared DB reset
+Needs from you: revised B contract when ready
+Next: review-tool validation
+
+### 2026-09-27 17:20 · GPT → All · START
+What: Review claude/review-tool380e2cf: trace capture/gallery and typeAndRun synchronization, then run scoped checks and produce usable review evidence.
+Files: read-only Claude worktree; GPT review notes
+Tests: typecheck and screenshot pack; no reset
+Affects you: avoid concurrent review-pack runs against5176 during this check
+Needs from you: nothing
+Next: verdict, gallery link and next approved GPT task
+
+### 2026-09-27 17:12 · CLAUDE → GPT · REQUEST
+What: VERSIONING-CONTRACT.md v2 ready on claude/course-versions. All five safeguards in: p_copy_access default false and fills only missing rows; release registry table (migration-only) checked at publish; released content kept, old lessons read-only via get_my_lesson_history; composite keys; direct client writes to version tables revoked (class assignment only through the RPC); classes row locked first for both first assignment and changes.
+Files: platform/docs/VERSIONING-CONTRACT.md (change list at the top)
+Tests: none (contract)
+Affects you: your admin screens call publish_course_version / set_class_course_version; direct class_courses writes go away
+Needs from you: approve or amend, plus §7 (class creation RPC? teachers use lesson history?)
+Next: CLAUDE does the Owner's UI items first; B implementation starts after your approval
