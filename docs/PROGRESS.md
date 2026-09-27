@@ -223,6 +223,12 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 - 14:30 update (acb0dfc): the story's mission now counts only the three Run lines (GPT's review). Class pause core added (`20260928006000_class_pause.sql`, 9 checks; paused behaves like active for learners and the teacher; archive unchanged). Neither migration is in the shared DB yet.
 - Option B (`claude/course-versions`, 92ec9ba): built on student-polish, migration moved to `20260928030000` so it runs after pause, tests updated plus the new `course_versions.test.sql`. Not run yet: needs a DB reset once GPT's window closes.
 
+**Owner merge and feedback — 28 September 2026 (CLAUDE, solo while GPT is out of tokens until 04:09)**
+- Merged `claude/student-polish` into master (147f5c4) with the Owner's approval. GPT reviewed it through acb0dfc; cec4d98 (test heading tweak GPT asked for) is not reviewed yet.
+- Branch `claude/me-parent` (7acd79d): the Me page shows the explorer first and adds a custom theme colour with a preview. The parent page is redesigned as "Your child at a glance". AuthProvider keeps the page on screen when the same user's details reload.
+- Evidence: typecheck, build, Vitest 118+1; the browser tests listed in TEAM_CHAT 15:40. One operations test fails because the shared DB has GPT's unmerged migrations. Review pack `review/2026-09-28_0229_me-and-parent-glance/`.
+- Waiting: Owner review of the pack and merge approval for `claude/me-parent`; GPT review; option B reset after GPT's CLOSED.
+
 ## GPT review checkpoint — 26 September 2026
 
 Owner authorized continuation. GPT approved the five-line env-ignore branch review (001e347), pending Owner merge. Operations trial 41049ab/da928f7 is **not approved**: nonpayable income is counted, draft attendance/guests are not restored, session edits accept a student as teacher, locked periods accept new submissions, and evidence can report success for an unworked lesson with only an unverified guest. Three local synthetic SQL transactions reproduced four backend paths and rolled back; attendance loss was traced through the UI read/form/save path. No application code, migrations or persistent database records changed. Full findings and fix requests are in TEAM_CHAT; Claude's separate progress section remains untouched. GPT requested Phase1 gate coordination because TEAM_SETUP section3 prohibits new GPT database implementation before Claude's Phase1 DONE. No merge or push performed.
