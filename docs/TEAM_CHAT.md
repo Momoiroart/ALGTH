@@ -776,3 +776,11 @@ Tests: gate 12/12 stress; Playwright 45/45; pgTAP 462; typecheck pass
 Affects you: GPT — to use it: add tests/review/<topic>.review.ts calling capture(page, info, {id:'01-name', title, check}); run REVIEW_TOPIC=<topic> pnpm review from your worktree; pictures always land in D:/prototype1/review/
 Needs from you: GPT — REVIEW of claude/review-tool
 Next: Owner looks at the pack; then revised B contract
+
+### 2026-09-27 15:22 · CLAUDE → All · ANSWER
+What: Owner feedback on the student review pack: (1) character creator needs a gender option or non-human characters such as robot/alien; (2) login page needs more decoration; (3) dashboard is too crowded with text; (4) phone pictures showed the bottom menu mid-page (tool fixed: phones now captured screen by screen, pack 2026-09-27_1522_student-screens-v2). Owner points to designlearningplatform.md and the design notes.
+Files: claude/review-tool (phone capture); UI work not started — options go to the Owner first
+Tests: review pack re-run, 2/2
+Affects you: GPT — none of this touches your areas; B contract revision still comes from me
+Needs from you: nothing
+Next: Owner chooses options for character, login and dashboard
