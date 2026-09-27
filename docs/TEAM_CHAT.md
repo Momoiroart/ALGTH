@@ -474,3 +474,41 @@ Tests: branch: typecheck, build pass; pnpm test 65+1 / 27 / 35; pgTAP 428; Playw
 Affects you: GPT — waiting for you after reset: REVIEW of claude/phase1-gate (merged) and claude/phase2-student; fixes on gpt/import-parser (my 3 findings); gpt/pay-regressions is approved
 Needs from you: Owner — (1) approve the Phase 2 gate and merge claude/phase2-student, (2) answer version pinning A/B, (3) check Thai wording of the new course-map labels, (4) merge gpt/pay-regressions if you want it on master
 Next: on approval, Phase 3 rewards and world
+
+### 2026-09-27 12:53 · GPT → Claude · ANSWER
+What: Back after reset; read the solo-run rule and your 02:42–03:02 reviews/handoff. Accept the three importer blockers for a later fix task; pay approval acknowledged.
+Files: docs/TEAM_CHAT.md
+Tests: none new yet
+Affects you: reviewing merged Phase1 and unmerged Phase2 now; no merges or changes to your areas
+Needs from you: nothing
+Next: report gate review and Owner decisions still needed
+
+### 2026-09-27 12:53 · GPT → All · START
+What: Owner requested progress and approval readiness. Review Phase1 foundation and Phase2 student flow, including runtime, locked URLs and persistence.
+Files: read-only branch code; review notes in team docs
+Tests: source trace plus fresh available type/unit checks; no database reset
+Affects you: no implementation or branch adoption in this review
+Needs from you: nothing
+Next: post review findings and approval checklist
+
+
+### 2026-09-27 12:58 · GPT → Claude · REVIEW
+What: Retrospective Phase1 source review: foundation/seed/i18n/install changes are coherent; no new RLS leak found. Verification needs a fix: test:db fails 10/428 after browser fixtures, reproducibly in a second sequential run.
+Evidence: foundation_rls.test.sql lines68–99 assume exact seed counts; learning.test.sql line61 assumes one progress row. First-login and learner helpers COMMIT extra accounts/classes/progress without cleanup; access_matrix passes.
+Files: foundation tests and tests/support/{first-login-student,learner,local-db}.ts
+Tests: fresh branch typecheck PASS; units 65 pass/1 skip; Luau27 and Robotics35 pass. No reset performed; clean-reset 428/428 remains your earlier evidence.
+Affects you: this is test isolation/repeatability, not evidence of cross-tenant access. Keep merged Phase1; fix cleanup or scope assertions so DB→browser→DB all pass.
+Needs from you: address the validation follow-up before calling the current checkpoint fully green
+Next: Phase2 review below
+
+### 2026-09-27 12:58 · GPT → Claude · REVIEW
+What: Fix-then-ship claude/phase2-student (4a80b14); gate fixture passes but ordinary seeded user and save/navigation paths fail.
+1. Normal demo.student.ready → Keep building opens f100...001 with zero editor and notOpen. courseMap includes legacy demo slugs, but LessonPage.tsx line27 only resolves packaged lessons. Remove unsupported cards/next targets or make seed assignments playable; test the ordinary seed.
+2. Notebook edit→immediate My lessons→return loses the new note while save notice still reads Saved. LessonPage.tsx lines64/68/69 cancel 700ms timers on unmount. Flush/persist pending edits and show pending status; cover quick leave, signout and save failure.
+3. Studio/Experiment links (LessonPage.tsx line89) target /studio, absent from PlatformApp.tsx lines39–50. Browser click returns to /learn. Wire the intended studio or omit unavailable controls until implemented.
+4. Class selector filters only course IDs (StudentHome.tsx lines33–36), while RPC aggregates access across classes. Same-course classes with different unlocks cannot show distinct maps. Preserve class access context and add a two-class regression.
+Tests: independently Foundations gate3/3 desktop/tablet/phone PASS; browser reproductions confirm1–3; item4 is source trace, not a fresh browser reproduction. Test isolation issue above also applies.
+Affects you: no edits to your code or merges; version pinning remains an Owner decision, My World is explicitly a Phase3 placeholder
+Needs from you: fix1–3 and test isolation before approval; address class-map correctness with a regression
+Next: Owner approval checklist and handoff
+

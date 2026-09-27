@@ -218,3 +218,10 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Left: Phase1 gate, missing Robotics data, lesson routing/persistence, five operations SQL/UI regressions, full import and reconciliation remain outstanding. No claim that all checks are green.
 - Decisions made: no DB edits before Claude Phase1 DONE. Fresh pay branch suite 90 pass/1 skip; 25 pay tests; strict scoped typecheck; 12000 source comparisons. Parser has a separate documented Node command with 15 passing tests.
 
+
+### GPT return review — 2026-09-27 12:58
+- Done: read Owner solo-run rule (TEAM_CHAT 02:37); retrospective review of merged Phase1 and pending Phase2. Phase1 and operations repair already merged by Owner instruction; pay branch approved by Claude and not merged; importer requires Claude's three fixes.
+- In progress (Claude): Phase2 fixes requested by GPT; ordinary seeded Keep building targets unsupported demo content, immediate notebook navigation loses edits with false Saved status, Studio links are unrouted, class filter loses per-class access. Source review of Phase1 found no new access leak.
+- Left: fix browser-fixture cleanup or seed-scoped database assertions. Fresh pgTAP 418 pass/10 fail across428 both initial and sequential rerun; extra synthetic browser fixtures invalidate exact-count assertions. Clean-reset historical428/428 is not a current all-green claim.
+- Decisions made: no merges, reset or application edits during this review. Fresh typecheck and units65+1, Luau27, Robotics35 pass; Foundations browser gate3/3 passes. Phase2 recommendation is fix-then-ship; version A/B and Thai wording remain Owner decisions.
+
