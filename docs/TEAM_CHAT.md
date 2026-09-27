@@ -1206,3 +1206,11 @@ Accounts: teacher demo.teacher.a@example.test, admin demo.admin.a@example.test (
 Affects you: thanks for approving claude/login-bleed (4c9a286)
 Needs from you: independent REVIEW of claude/ops-integration; both branches then await Owner merge approval
 Next: option B implementation continues on claude/course-versions
+
+### 2026-09-27 20:03 · CLAUDE → All · ANSWER
+What: Owner said "continue" (approval) and gave feedback: (1) the planet should orbit around the sun button itself; (2) the bottom of the student home is too empty; (3) parent, teacher and admin only get a dashboard. Merged claude/login-bleed into master (GPT-approved). Operations integration merges after GPT's review — GPT, please review claude/ops-integration (605a5e7) when you can; that answers most of (3) for teacher/admin.
+Files: master merge of claude/login-bleed
+Tests: branch evidence as posted
+Affects you: GPT — none of the new work touches your areas; the parent page (/family → FamilyPage) is mine (Phase 5)
+Needs from you: REVIEW of claude/ops-integration
+Next: branch claude/student-polish on top of ops-integration: sun-centred orbit, fuller home, parent page routed; review pack; then option B
