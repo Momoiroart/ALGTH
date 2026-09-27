@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { ArrowRight, BookOpen, CheckCircle2, Globe2, Lock, Palette, Star } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Globe2, Heart, Lock, Palette, Pause, Play, Sparkles, Star, Trophy, Zap, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { ThemePreferences } from '../shell/ThemePreferences';
 import { Avatar } from './Avatar';
 import { Onboarding } from './Onboarding';
 import { countLessons, nextLesson, useCourseMap, type CourseMap, type LessonState, type MapLesson } from './courseMap';
 import { useStudentCopy } from './copy';
+import { levelFor, useHighlights, XP_PER_LEVEL, type Highlights } from './highlights';
 import './student.css';
 
 export function DataState({ loading = false, error = false, retry, empty }: { loading?: boolean; error?: boolean; retry?: () => void; empty?: string }) {
@@ -59,6 +60,35 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
   return <svg className="progress-ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r={r} className="track"/><circle cx="42" cy="42" r={r} className="fill" strokeDasharray={`${share * length} ${length}`} transform="rotate(-90 42 42)"/></svg>;
 }
 
+// A moving line of the student's own highlights (next lesson, XP, badges, mastered lessons, a kind
+// word). It pauses on hover/focus and with its Pause button, and stands still for reduced motion.
+function HighlightsTicker({ map, highlights }: { map: CourseMap; highlights: Highlights }) {
+  const auth = useAuth(); const t = useStudentCopy(); const [paused, setPaused] = useState(false);
+  const title = (lesson: MapLesson) => lesson.title[auth.locale] || lesson.slug;
+  const text = (value: Record<string, string>) => value[auth.locale] || value.en;
+  const next = nextLesson(map.lessons);
+  const mastered = map.lessons.filter(lesson => lesson.state === 'mastered');
+  const level = levelFor(highlights.xp);
+  const items: { icon: LucideIcon; text: string }[] = [];
+  if (!mastered.length && !highlights.badges.length) items.push({ icon: Sparkles, text: t.tickerWelcome });
+  if (next) items.push({ icon: ArrowRight, text: t.tickerNext(title(next)) });
+  items.push({ icon: Zap, text: t.tickerXp(XP_PER_LEVEL - (highlights.xp % XP_PER_LEVEL), level + 1) });
+  if (mastered.length) items.push({ icon: Star, text: t.tickerStars(mastered.length) });
+  for (const badge of highlights.badges.slice(0, 3)) items.push({ icon: Trophy, text: t.tickerBadge(text(badge.name)) });
+  for (const lesson of mastered.slice(-3).reverse()) items.push({ icon: Star, text: t.tickerMastered(title(lesson)) });
+  if (highlights.compliments.length) items.push({ icon: Heart, text: text(highlights.compliments[Math.floor(Date.now() / 86_400_000) % highlights.compliments.length]) });
+  const list = (hidden: boolean) => <ul aria-hidden={hidden || undefined}>{items.map(({ icon: Icon, text: line }, index) => <li key={index}><Icon size={18} aria-hidden="true"/>{line}</li>)}</ul>;
+  return <section className="ticker" aria-label={t.tickerLabel} data-paused={paused}>
+    <button type="button" className="ticker-toggle" onClick={() => setPaused(value => !value)} aria-label={paused ? t.tickerPlay : t.tickerPause}>{paused ? <Play size={18}/> : <Pause size={18}/>}</button>
+    <div className="ticker-window"><div className="ticker-track">{list(false)}{list(true)}</div></div>
+  </section>;
+}
+
+function LevelBar({ xp }: { xp: number }) {
+  const t = useStudentCopy(); const into = xp % XP_PER_LEVEL;
+  return <div className="level-row"><b>{t.levelLabel(levelFor(xp))}</b><div className="xp-bar" role="img" aria-label={t.xpOf(into, XP_PER_LEVEL)}><span style={{ width: `${(into / XP_PER_LEVEL) * 100}%` }}/></div><small>{t.xpOf(into, XP_PER_LEVEL)}</small></div>;
+}
+
 function HomeSummary({ map }: { map: CourseMap }) {
   const auth = useAuth(); const t = useStudentCopy();
   const next = nextLesson(map.lessons);
@@ -96,11 +126,11 @@ function HomeSummary({ map }: { map: CourseMap }) {
 }
 
 export function StudentHome({ courseList = false }: { courseList?: boolean }) {
-  const auth = useAuth(); const t = useStudentCopy(); const data = useCourseMap();
+  const auth = useAuth(); const t = useStudentCopy(); const data = useCourseMap(); const highlights = useHighlights();
   if (courseList) return <div className="student-home"><div className="section-heading"><h1>{t.myLessons}</h1></div><CourseMapView/></div>;
   return <div className="student-home">
-    <section className="student-hero compact"><Avatar value={auth.student?.avatar} label={t.explorer} size={112}/><div><h1>{t.hello(auth.profile?.display_name ?? '')}</h1><p>{auth.student?.world_name}</p></div><div className="student-actions"><Link to="/learn/courses"><BookOpen size={18}/>{t.letsLearn}</Link><Link to="/learn/world"><Globe2 size={18}/>{t.myWorld}</Link></div></section>
-    {data.isPending ? <DataState loading/> : data.isError ? <DataState error retry={() => void data.refetch()}/> : <HomeSummary map={data.data}/>}
+    <section className="student-hero compact"><Avatar value={auth.student?.avatar} label={t.explorer} size={112}/><div><h1>{t.hello(auth.profile?.display_name ?? '')}</h1><p>{auth.student?.world_name}</p>{highlights.data && <LevelBar xp={highlights.data.xp}/>}</div><div className="student-actions"><Link to="/learn/courses"><BookOpen size={18}/>{t.letsLearn}</Link><Link to="/learn/world"><Globe2 size={18}/>{t.myWorld}</Link></div></section>
+    {data.isPending ? <DataState loading/> : data.isError ? <DataState error retry={() => void data.refetch()}/> : <>{highlights.data && <HighlightsTicker map={data.data} highlights={highlights.data}/>}<HomeSummary map={data.data}/></>}
   </div>;
 }
 

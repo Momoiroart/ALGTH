@@ -27,4 +27,10 @@ export const studentTh: StudentCopy = {
   doneOf: (done: number, total: number) => `ทำแล้ว ${done} จาก ${total}`, lessonsDone: 'บทที่ทำแล้ว', starCount: (count: number) => `${count} ดาว`,
   unitLocked: 'เปิดเร็ว ๆ นี้', unitDone: 'จบหน่วยแล้ว!', lockedNote: 'บทที่ล็อกอยู่จะเปิดเมื่อคุณครูพร้อม',
   actionStart: 'เริ่ม', actionContinue: 'ทำต่อ', actionReview: 'ทบทวน', learningShort: 'กำลังเรียน', lockedShort: 'ล็อก',
+  levelLabel: (level: number) => `เลเวล ${level}`, xpOf: (xp: number, goal: number) => `${xp} / ${goal} XP`,
+  tickerLabel: 'ไฮไลต์ของเธอ', tickerXp: (xp: number, level: number) => `อีก ${xp} XP จะถึงเลเวล ${level}`,
+  tickerMastered: (title: string) => `ทำได้เองแล้ว: ${title}`, tickerBadge: (name: string) => `ได้รับตราใหม่: ${name}`,
+  tickerNext: (title: string) => `บทต่อไป: ${title}`, tickerStars: (count: number) => `สะสมดาวแล้ว ${count} ดวง`,
+  tickerWelcome: 'การค้นพบแรกของเธอรออยู่!',
+  tickerPause: 'หยุดไฮไลต์', tickerPlay: 'เล่นไฮไลต์',
 };

@@ -25,5 +25,11 @@ export const studentEn = {
   doneOf: (done: number, total: number) => `${done} of ${total} done`, lessonsDone: 'lessons done', starCount: (count: number) => (count === 1 ? '1 star' : `${count} stars`),
   unitLocked: 'Opens soon', unitDone: 'Unit complete!', lockedNote: 'Locked lessons open when your teacher is ready.',
   actionStart: 'Start', actionContinue: 'Continue', actionReview: 'Review', learningShort: 'learning', lockedShort: 'locked',
+  levelLabel: (level: number) => `Level ${level}`, xpOf: (xp: number, goal: number) => `${xp} / ${goal} XP`,
+  tickerLabel: 'Your highlights', tickerXp: (xp: number, level: number) => `${xp} XP more to reach Level ${level}`,
+  tickerMastered: (title: string) => `Mastered: ${title}`, tickerBadge: (name: string) => `Badge earned: ${name}`,
+  tickerNext: (title: string) => `Next up: ${title}`, tickerStars: (count: number) => (count === 1 ? '1 star collected' : `${count} stars collected`),
+  tickerWelcome: 'Your first discovery is waiting!',
+  tickerPause: 'Pause the highlights', tickerPlay: 'Play the highlights',
 };
 export type StudentCopy = typeof studentEn;

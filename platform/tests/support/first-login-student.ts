@@ -1,4 +1,4 @@
-import { demoOrg, fixtureId, removeFixtureSql, runLocalSql, studentAccountSql } from './local-db';
+import { demoOrg, fixtureId, fixtureUsername, removeFixtureSql, runLocalSql, studentAccountSql } from './local-db';
 
 export { seedPassword } from './local-db';
 
@@ -9,7 +9,7 @@ const demoClass = 'c1000000-0000-4000-8000-000000000001';
 export function freshFirstLoginStudent(slot: number) {
   if (!Number.isInteger(slot) || slot < 0 || slot > 49) throw new Error('slot must be 0-49');
   const id = fixtureId('00000000', 900 + slot);
-  const username = `demo.firstlogin.${slot}`;
+  const username = fixtureUsername('firstlogin', slot);
   const displayName = `First Login ${slot}`;
   runLocalSql(`${removeFixtureSql(id)}
 ${studentAccountSql(id, username, displayName, true)}

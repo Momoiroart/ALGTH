@@ -27,14 +27,17 @@ test('student UI redesign', async ({ page }, info) => {
   await page.goto('/login');
   await page.locator('.language-switch select').selectOption('en');
   await capture(page, info, { id: '01-login-scene', title: 'Login with the new scene (daytime)',
-    check: 'Desktop: a picture on the left (sky, sun top-right, hills, two islands with a faint pink bridge, three explorers — human, robot, alien — and a small dark code window with a "Run" button); the sign-in card on the right. Phone: the same scene, smaller, above the sign-in card.' });
+    check: 'The scene now fills the whole page BEHIND the sign-in card: sky, sun, hills, two islands with a faint pink bridge, three explorers (human, robot, alien) and a dark code window "Try some code — watch the world change" with three lines, each with its own ▶ Run button. Desktop: card on the right, scene on the left. Phone: scene at the top, card below it.' });
 
-  await page.locator('.login-scene-sun').click();
-  await page.locator('.login-scene-code button').click();
-  await page.locator('.login-scene-explorer').nth(1).click();
+  const runLine = (index: number) => page.locator('.login-scene-line button').nth(index).click();
+  await runLine(0);
+  await capture(page, info, { id: '01b-login-bridge', title: 'Login: ran "bridge.Transparency = 0"', fullPage: false,
+    check: 'The first code line turned green with a tick, and the bridge in the picture is now solid brown.' });
+  await runLine(1);
+  await runLine(2);
   await expect(page.locator('.login-scene-bubble')).toBeVisible();
   await capture(page, info, { id: '02-login-played', title: 'Login scene after playing with it',
-    check: 'Tapping the sun made it night: dark blue sky, stars, and a moon button. Pressing Run made the bridge solid brown and the button now says "Again". Tapping the robot made it jump with a speech bubble "Beep boop, hello!".' });
+    check: 'After running all three lines: "Lighting.ClockTime = 20" made it night (dark sky, stars, moon), "robot:Jump()" made the robot jump with "Beep boop, hello!", and all three lines show a tick. A "Reset" button puts everything back. (Tapping the sun or an explorer works too.)' });
 
   await signIn(page, first.username, seedPassword);
   await expect(page).toHaveURL(/\/first-password$/);
@@ -77,7 +80,7 @@ test('student UI redesign', async ({ page }, info) => {
   await expect(page).toHaveURL(/\/learn$/);
   await expect(page.locator('.next-card')).toBeVisible();
   await capture(page, info, { id: '08-home-new', title: 'Home right after the first sign-in',
-    check: 'Short greeting card (avatar, "Hello, First Login 42/43", "Wonder Garden", "Let’s learn" and "My world"). Then a big "Next up" card with the lesson name and a large purple "Keep building" button; beside it a ring "0/18" with "0 of 18 done" and "0 stars". Then "Your units": Module 1 with a bar and "0 of 5 done", Modules 2–5 greyed with a lock and "Opens soon". No long lesson list.' });
+    check: 'Greeting card with "Level 1" and an empty gold XP bar "0 / 200 XP". Under it a moving line of highlights with a Pause button ("Your first discovery is waiting!", "Next up: …", "200 XP more to reach Level 2", a kind message). Then a big "Next up" card with the lesson name and a large purple "Keep building" button; beside it a ring "0/18" with "0 of 18 done" and "0 stars". Then "Your units": Module 1 with a bar and "0 of 5 done", Modules 2–5 greyed with a lock and "Opens soon". No long lesson list.' });
   await page.locator('.account-signout').click();
 
   await signIn(page, learner.username, seedPassword);
@@ -89,7 +92,7 @@ test('student UI redesign', async ({ page }, info) => {
   await page.goto('/learn');
   await expect(page.locator('.unit-card').first()).toBeVisible();
   await capture(page, info, { id: '09-home-progress', title: 'Home after solving one lesson',
-    check: '"Next up" now shows lesson 2 "Give your variable a job". The ring shows "1/18" on one line, with "1 of 18 done" (all 18 lessons, including locked ones) and "1 star". The Module 1 card has a short bar, "1 of 5 done" and a gold star chip "1".' });
+    check: 'Greeting card: "Level 1", gold XP bar about a third full, "70 / 200 XP". The moving line now includes "Next up: Give your variable a job", "130 XP more to reach Level 2", "1 star collected", "Badge earned: First discovery", "Mastered: Find the missing platform" and a kind message. "Next up" card shows lesson 2. The ring shows "1/18" on one line, with "1 of 18 done" (all 18 lessons, including locked ones) and "1 star". The Module 1 card has a short bar, "1 of 5 done" and a gold star chip "1".' });
 
   await page.locator('.unit-card').first().click();
   await expect(page).toHaveURL(/\/learn\/courses\?unit=/);

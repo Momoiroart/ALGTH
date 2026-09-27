@@ -57,3 +57,20 @@
 .lesson-tile[data-state=locked] .lesson-action{background:var(--color-border);color:var(--color-muted)}
 @media(max-width:900px){.home-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.student-hero.compact{grid-template-columns:auto 1fr;padding:14px 16px}.student-hero.compact .student-actions{grid-column:1/-1}.student-hero.compact .explorer-avatar{width:72px;height:72px}.primary-action.big{align-self:stretch;justify-content:center}.progress-card{padding:18px}.ring-wrap{width:84px;height:84px}}
+
+/* Level + XP bar in the greeting card, and the moving highlights ticker. */
+.level-row{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.level-row b{padding:3px 12px;border-radius:99px;background:var(--color-primary);color:var(--color-surface);font-size:14px}
+.xp-bar{width:min(220px,40vw);height:10px;border-radius:99px;background:var(--color-surface);overflow:hidden}
+.xp-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f7c948,#f59e0b)}
+.level-row small{color:var(--color-muted);font-weight:700}
+.ticker{display:flex;align-items:center;gap:6px;margin:0 0 16px;padding:4px 4px 4px 6px;border-radius:20px;background:var(--color-surface);border:1px solid var(--color-border);overflow:hidden}
+.ticker-toggle{flex-shrink:0;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:14px;background:var(--color-primary-soft);color:var(--color-primary);cursor:pointer}
+.ticker-window{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.ticker-track{display:flex;width:max-content;animation:ticker-move 45s linear infinite}
+.ticker:hover .ticker-track,.ticker:focus-within .ticker-track,.ticker[data-paused=true] .ticker-track{animation-play-state:paused}
+.ticker ul{display:flex;gap:34px;margin:0;padding:10px 34px 10px 0;list-style:none}
+.ticker li{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:700;color:var(--color-ink)}
+.ticker li svg{color:var(--color-primary)}
+@keyframes ticker-move{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none;width:auto}.ticker ul{flex-wrap:wrap;row-gap:6px}.ticker ul[aria-hidden]{display:none}.ticker-toggle{display:none}}

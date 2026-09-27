@@ -1,4 +1,4 @@
-import { demoOrg, fixtureId, removeFixtureSql, runLocalSql, studentAccountSql } from './local-db';
+import { demoOrg, fixtureId, fixtureUsername, removeFixtureSql, runLocalSql, studentAccountSql } from './local-db';
 
 // A ready-to-learn student in a class of their own, set up the way a teacher would:
 // the published Luau version is assigned, module 1 (Foundations) is open and the rest locked.
@@ -12,7 +12,7 @@ export function freshLearner(slot: number) {
   if (!Number.isInteger(slot) || slot < 0 || slot > 49) throw new Error('slot must be 0-49');
   const id = fixtureId('00000000', 950 + slot);
   const classId = fixtureId('c1000000', 950 + slot);
-  const username = `demo.learner.${slot}`;
+  const username = fixtureUsername('learner', slot);
   const displayName = `Learner ${slot}`;
   runLocalSql(`${removeFixtureSql(id, classId)}
 ${studentAccountSql(id, username, displayName, false)}

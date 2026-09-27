@@ -113,3 +113,11 @@ for (const locale of ['en','th'] as const) {
     expect(errors).toEqual([]);
   });
 }
+test('too many sign-in tries says "wait a minute", not "wrong password"', async ({page}) => {
+  // The auth service limits sign-ins per device; a 429 must not tell a child their password is wrong.
+  await page.route('**/auth/v1/token?grant_type=password', route => route.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ code: 'over_request_rate_limit', message: 'Request rate limit reached' }) }));
+  await page.goto('/login'); await page.locator('.language-switch select').selectOption('en');
+  await page.locator('#login-identifier').fill('demo.student.ready'); await page.locator('#login-password').fill('LocalDemo!2026');
+  await page.locator('form .auth-primary').click();
+  await expect(page.getByRole('alert')).toHaveText('Too many tries in a short time. Wait a minute, then try again.');
+});
