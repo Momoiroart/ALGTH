@@ -64,8 +64,7 @@ function useChildDetails(childId: string | undefined) {
       progress: progress.data, xp: xp.data.reduce((sum, row) => sum + row.amount, 0), events: events.data, weekRuns: weekRuns.count ?? 0,
       awards: awards.data, notes: notes.data ?? [], notesUnavailable: !!notes.error,
       courses: courses.data as { id: string; title: Label; slug: string }[], lessons: lessons.data as { id: string; course_id: string; title: Label }[],
-      // A course the parent may not read (e.g. unpublished) has no title to show, so it is left out.
-      totals: childCourseTotals(classIds, classCourses.data, access.data, lessons.data, progress.data).filter(total => courses.data.some(course => course.id === total.courseId)),
+      totals: childCourseTotals(classIds, classCourses.data, access.data, lessons.data, progress.data, courses.data.map(course => course.id)),
       classes: classes.data ?? [], classesUnavailable: !!classes.error,
       sessions: sessions.data ?? [], sessionsUnavailable: !!sessions.error,
     };

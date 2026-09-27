@@ -11,19 +11,25 @@ const access = [
   { class_id: 'class-b', lesson_id: 'r1', state: 'open', open_at: null },
 ];
 
+const all = ['luau', 'robotics'];
+
 describe('childCourseTotals', () => {
+  it('leaves out a course the parent cannot read, so no card appears without a title', () => {
+    expect(childCourseTotals(['class-a', 'class-b'], classCourses, access, lessons, [], ['robotics'], now))
+      .toEqual([{ courseId: 'robotics', open: 1, completed: 0 }]);
+  });
   it('counts only the selected child’s courses when siblings study different courses', () => {
-    expect(childCourseTotals(['class-a'], classCourses, access, lessons, [{ lesson_id: 'l1', status: 'completed', completed_at: null }], now))
+    expect(childCourseTotals(['class-a'], classCourses, access, lessons, [{ lesson_id: 'l1', status: 'completed', completed_at: null }], all, now))
       .toEqual([{ courseId: 'luau', open: 1, completed: 1 }]);
-    expect(childCourseTotals(['class-b'], classCourses, access, lessons, [], now))
+    expect(childCourseTotals(['class-b'], classCourses, access, lessons, [], all, now))
       .toEqual([{ courseId: 'robotics', open: 1, completed: 0 }]);
   });
   it('ignores locked and not-yet-open lessons, and completions on lessons that are not open', () => {
-    expect(childCourseTotals(['class-a'], classCourses, access, lessons, [{ lesson_id: 'l2', status: 'completed', completed_at: null }], now))
+    expect(childCourseTotals(['class-a'], classCourses, access, lessons, [{ lesson_id: 'l2', status: 'completed', completed_at: null }], all, now))
       .toEqual([{ courseId: 'luau', open: 1, completed: 0 }]);
   });
   it('returns no courses for a child without a class', () => {
-    expect(childCourseTotals([], classCourses, access, lessons, [], now)).toEqual([]);
+    expect(childCourseTotals([], classCourses, access, lessons, [], all, now)).toEqual([]);
   });
 });
 
