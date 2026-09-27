@@ -310,3 +310,9 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Decisions made: Owner asked continuation and accepted student experience except orbit/dashboard space; both CHAT and PROGRESS track corrections and test limits.
 
 - Follow-up: source audit confirmed Accounts fallback and adult logo-to-student navigation; corrections requested from Claude. GPT first-class creation/roster anchor fix underway. Initial browser run in Claude changing checkout stopped and excluded; isolated adult run in gpt-integration is in progress. No claim of completed parent/account management phase.
+
+### GPT operations route integration review
+- Done: approved Claude ops-integration605a5e7 route scope after source audit and independent48/48 browser checks across desktop/tablet/phone and EN/TH. Tested pages, parent denial and teacher pay restriction; no submission/approval rerun. Claude full110+4skip/DB566 evidence remains separately attributed.
+- In progress (GPT/Claude): own first-class creation/roster anchor/teacher-calendar fixes with focused tests; Claude sun-centered orbit, fuller home, parent child-scoped detail and adult navigation.
+- Left: final composed review, cross-review/minimal-fix merge, Phase4/6 outstanding import/concurrency/reconciliation. Routing availability is not phase completion.
+- Decisions made: isolated browser window closed; first-class render edit during run disclosed, nonempty seeded render unchanged except anchor. Initial artifact-collision run not counted; no reset/operations writes by GPT.
