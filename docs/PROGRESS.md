@@ -274,3 +274,10 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress (Claude/GPT): Claude's phone login and reduced-motion ticker corrections appeared during GPT's read-only probe; stable commit/full gate and independent final review still pending. Actual theme verification must follow ThemeSync, not merely force root data-theme.
 - Left: final student UI verdict, independent operations review/integration and previously listed phase work. No new phase gate or merge approved here.
 - Decisions made: avoid overlapping heavy browser runs after memory interruption; own idle app server stopped. Preflight evidence is in review/2026-09-27_1918_gpt-ui-preflight and distinguishes working-tree results from stable branch certification.
+
+### GPT reviewed student UI integration — 2026-09-27
+- Done: independent UI/UX Pro Max review of stable3b99aea approved; Owner-authorized student-ui/review-tool merged as96d3f7c. Phone sign-in is on first screen, reduced-motion highlights wrap, Human/Robot/Alien choices and compact home are integrated; contrast-aware custom themes are checked.
+- Done: GPT typecheck, theme4, browser16+2 skips, independent desktop/phone capture2/2 with real lesson completion, post-fixture DB462 pass. Main units98+1 skip, Luau27, Robotics35, typecheck/build pass; reviewed application tree matches stable branch.
+- In progress (Claude/GPT): Claude approved operations5f3e62a; routing integration/full gate still needed before operations main merge. GPT admin B screens await implemented Claude RPCs. Importer remains approved but unmerged.
+- Left: operations clean-reset/authenticated browser/concurrent-lock checks, Phase4 teacher studio and Phase6 full import/reconciliation; B/rewards/parent/Robotics/cloud and physical-device QA remain.
+- Decisions made: local lockfile was identical to incoming change, backed up and preserved byte-for-byte through merge. fifa.md untouched. Live merged app5176 and gallery5181; latest independent pack review/2026-09-27_1921_gpt-reviewed-student-ui. No push/cloud write.
