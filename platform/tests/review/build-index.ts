@@ -31,14 +31,14 @@ export function buildPack(dir: string) {
     return `<section id="${escape(id)}"><h2>${escape(id.replace(/^(\d+)-.*/, '$1.'))} ${escape(first.title)}</h2><p class="check"><b>Check:</b> ${escape(first.check)}</p><div class="shots">${figures}</div></section>`;
   }).join('\n');
   const name = basename(dir);
-  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(name)}</title>${style}</head><body><main><p><a href="../index.html">← All review packs</a></p><h1>${escape(name)}</h1><p class="meta">${byId.size} screens · click a picture to open it full size. Phone pages longer than one screen are shown as screen 1, 2, 3… exactly as a child scrolls through them.</p>${sections}</main></body></html>`);
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(name)}</title>${style}</head><body><main><p><a href="../index.html">← All review packs</a> · <a href="../accounts.html">Test accounts (student, parent, teacher, admin)</a></p><h1>${escape(name)}</h1><p class="meta">${byId.size} screens · click a picture to open it full size. Phone pages longer than one screen are shown as screen 1, 2, 3… exactly as a child scrolls through them.</p>${sections}</main></body></html>`);
   buildRoot(dirname(dir));
 }
 
 export function buildRoot(root: string) {
   const packs = readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory() && existsSync(join(root, entry.name, 'index.html'))).map(entry => entry.name).sort().reverse();
   const links = packs.map(pack => `<a href="${encodeURI(pack)}/index.html">${escape(pack)}</a>`).join('\n');
-  writeFileSync(join(root, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review packs</title>${style}</head><body><main><h1>Review packs</h1><p class="meta">Newest first. Open one, look at each "Check", then reply approve or feedback.</p><nav>${links}</nav></main></body></html>`);
+  writeFileSync(join(root, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review packs</title>${style}</head><body><main><h1>Review packs</h1><p class="meta">Newest first. Open one, look at each "Check", then reply approve or feedback. <a href="accounts.html">Test accounts for every role</a>.</p><nav>${links}</nav></main></body></html>`);
 }
 
 export default function teardown() {
