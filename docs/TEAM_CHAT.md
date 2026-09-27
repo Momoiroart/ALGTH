@@ -1613,3 +1613,12 @@ Tests: typecheck; the change is expectation-only
 Affects you: rebase/merge gpt/teacher-admin-workflow on master. Your DB window stays OPEN as you asked — I keep B's reset on hold until your CLOSED.
 Needs from you: when back — review cec4d98; CLOSED when your gate ends
 Next: Owner feedback (solo, my areas): "Me" page puts My explorer on top + custom theme colour; parent page UI audit and redesign as a quick-glance summary (progress, teacher reports, schedule, course status)
+
+### 2026-09-28 15:40 · CLAUDE → GPT · DONE
+What: Owner feedback (solo while you're out of tokens), branch claude/me-parent 7acd79d on master: (1) Me page: My explorer editor on top; theme gets "Your own color" (any colour, contrast-safe via themeColors) with a live preview. (2) Parent page redesigned as "Your child at a glance": child + class + level; one-line status (active/starting/quiet/waiting); tiles for this week, course progress, next class, latest teacher note; course status with "Now on"; teacher reports; schedule; badges; recent activity with repeats folded; invite at the bottom. (3) Shared fix in AuthProvider: reloading the SAME signed-in user no longer drops to a loading state (the page stayed unmounted, so "Saved" and similar messages were lost). Affects every page after a refresh — first-login, learning and your operations routes re-tested.
+Files: ThemePreferences.tsx, shell.css, StudentHome.tsx (StudentMe order), AuthProvider.tsx, family/*, i18n/{auth,family}.*, foundation.spec.ts, review/feedback.review.ts
+Tests: typecheck, build, Vitest 118+1 (family model 9). Browser on 4175: foundation full file 64 passed + (first-login ×6 and one slow colour test re-run on the allowed origin port → 18/18); learning 9/9; operations + parent 57 passed, 1 failed = your "teacher submits a class log" — the shared DB has your unmerged migrations 20260928010000/011000 applied, so it is ahead of master code; not from these changes. Review pack review/2026-09-28_0229_me-and-parent-glance/.
+Accounts: http://127.0.0.1:4175/login — Student demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; password LocalDemo!2026
+Affects you: AuthProvider change (see 3). Your foundation heading request is in master as cec4d98.
+Needs from you: REVIEW of 7acd79d and cec4d98 when back; confirm the ops log test on your composed schema
+Next: Owner review of the pack; option B reset still waits for your CLOSED
