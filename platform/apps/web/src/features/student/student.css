@@ -80,3 +80,43 @@
 .unit-tabs{display:grid;gap:6px;padding:10px;border-radius:24px;background:var(--color-surface);border:1px solid var(--color-border)}.unit-tab{display:grid;gap:4px;padding:12px 14px;border-radius:16px;color:var(--color-ink);text-decoration:none;border:2px solid transparent}.unit-tab:hover{background:var(--color-primary-soft)}.unit-tab:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}.unit-tab[aria-current=page]{background:var(--color-primary-soft);border-color:var(--color-primary)}.unit-tab-title{font-weight:800;overflow-wrap:anywhere}.unit-tab small{display:flex;align-items:center;gap:6px;color:var(--color-muted);font-weight:700}.unit-tab[data-locked] .unit-tab-title{color:var(--color-muted)}.unit-tab-bar{height:6px;border-radius:99px;background:var(--color-border);overflow:hidden}.unit-tab-bar span{display:block;height:100%;background:var(--color-primary);border-radius:inherit}
 .course-map-main{min-width:0}.course-map-main>h2{margin:0;font-size:clamp(22px,2.4vw,30px)}.course-map-main .course-map-counts{margin-top:12px}
 @media(max-width:900px){.course-map{grid-template-columns:1fr;gap:14px}.course-map-side{position:static}.unit-tabs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:6px;gap:6px;border-radius:18px}.unit-tab{flex:0 0 auto;min-width:150px;max-width:220px;scroll-snap-align:start;padding:10px 12px}}
+/* Owner 28 Sep: more fun, less static. One-time entrance motion, colour per unit, a living explorer.
+   Everything that moves is switched off for reduced motion at the end of this block. */
+@keyframes fun-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fun-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fun-bob{50%{transform:translateY(-6px)}}
+@keyframes fun-twinkle{50%{opacity:.35;transform:scale(.8)}}
+@keyframes ring-fill{from{stroke-dashoffset:var(--ring-from)}to{stroke-dashoffset:0}}
+.student-home>*{animation:fun-rise .45s ease-out both}
+.student-home>*:nth-child(2){animation-delay:.06s}.student-home>*:nth-child(3){animation-delay:.12s}.student-home>*:nth-child(4){animation-delay:.18s}.student-home>*:nth-child(5){animation-delay:.24s}.student-home>*:nth-child(n+6){animation-delay:.3s}
+.student-hero{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--color-primary-soft) 0%,var(--color-surface) 70%,#fff4d6 100%)}
+:root[data-theme=dark] .student-hero{background:linear-gradient(120deg,var(--color-primary-soft) 0%,var(--color-surface) 75%,#3a2f14 100%)}
+.hero-deco{position:absolute;inset:0;pointer-events:none;color:#f0b429}
+.hero-deco svg{position:absolute;animation:fun-twinkle 2.8s ease-in-out infinite}
+.hero-deco svg:nth-child(1){left:118px;top:14px}.hero-deco svg:nth-child(2){right:18px;top:12px;color:var(--color-primary);animation-delay:-1s}.hero-deco svg:nth-child(3){left:20px;bottom:12px;animation-delay:-2s}
+.hero-explorer{position:relative;display:grid;place-items:center;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 50% 70%,var(--color-surface) 0 55%,transparent 56%)}
+.hero-explorer .explorer-avatar{animation:fun-bob 3.2s ease-in-out infinite;filter:drop-shadow(0 6px 6px #2314381f)}
+.next-card{position:relative;overflow:hidden}
+.next-card>*{position:relative}
+.next-card-art{position:absolute!important;right:18px;bottom:-6px;color:var(--color-primary);opacity:.14;transform:rotate(-20deg);transition:transform .3s ease-out}
+.next-card:hover .next-card-art{transform:rotate(-20deg) translate(6px,-10px)}
+.progress-ring .fill{animation:ring-fill .9s ease-out both}
+.xp-bar span,.unit-bar span,.unit-tab-bar span,.path-dot{transform-origin:left center}
+.xp-bar span,.unit-bar span,.unit-tab-bar span{animation:fun-grow .8s ease-out both}
+/* Each unit its own colour, cycling through five friendly tints. */
+.unit-card{--unit:#6d4bd1;position:relative;overflow:hidden;border-top:6px solid var(--unit);transition:transform .2s ease-out,box-shadow .2s ease-out}
+.unit-card:nth-child(5n+2){--unit:#1a7f9c}.unit-card:nth-child(5n+3){--unit:#c2410c}.unit-card:nth-child(5n+4){--unit:#2f7a4a}.unit-card:nth-child(5n+5){--unit:#b4236c}
+.unit-card:not([data-state=locked]):hover{transform:translateY(-4px);box-shadow:0 12px 24px #2314381a}
+.unit-card .unit-bar span{background:var(--unit)}
+.unit-card[data-state=locked]{border-top-color:color-mix(in srgb,var(--unit) 40%,var(--color-surface))}
+/* A coloured number badge per unit. */
+.unit-grid{counter-reset:unit}
+.unit-card::before{counter-increment:unit;content:counter(unit);position:absolute;right:14px;top:12px;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--unit);color:#fff;font-weight:800;font-size:15px}
+.unit-card[data-state=locked]::before{background:color-mix(in srgb,var(--unit) 22%,var(--color-surface));color:var(--color-ink)}
+.unit-card h3{padding-right:40px}
+.lesson-tile,.home-panel,.path-step,.badge-list li{transition:transform .2s ease-out,box-shadow .2s ease-out}
+.lesson-tile:not([data-state=locked]):hover{transform:translateY(-4px);box-shadow:0 12px 24px #2314381a}
+.path-steps li:first-child .path-dot{box-shadow:0 0 0 0 var(--color-primary);animation:path-ping 1.6s ease-out 2}
+@keyframes path-ping{70%{box-shadow:0 0 0 10px transparent}}
+.badge-list svg{animation:fun-bob 2.4s ease-in-out 3}
+@media(prefers-reduced-motion:reduce){.student-home>*,.hero-deco svg,.hero-explorer .explorer-avatar,.progress-ring .fill,.xp-bar span,.unit-bar span,.unit-tab-bar span,.path-steps li:first-child .path-dot,.badge-list svg{animation:none!important}.unit-card,.lesson-tile,.next-card-art{transition:none}}
