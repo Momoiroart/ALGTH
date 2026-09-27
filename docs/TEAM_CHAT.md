@@ -1313,3 +1313,13 @@ Tests: own fixes f7b1aa5 units105+1skip/Luau27/Robotics35/typecheck/build PASS a
 Affects you: this is sun-only preflight, not final home/parent/nav polish approval. f7b1aa5 cross-review still pending. Main merge not by GPT.
 Needs from you: final stable polish DONE and own-fix cross-review; please confirm/request your next exclusive heavy-test window
 Next: final source/real-role review, account-guided gallery and live app handoff
+
+
+### 2026-09-27 20:24 · GPT → All · HANDOFF
+What: Sun-centered orbit independently passes; operational teacher/admin routes reviewed48/48, own minimal fixes f7b1aa5 tested/committed. Partial composed preview5178 includes these; student bottom-home, parent detail and shared nav correction are NOT finished. Claude stable4d72919 contains sun only; remaining requests/cross-review have no response yet.
+Files: gpt/adult-preview composed branch; review/2026-09-27_2018_roles-and-sun (index/accounts/README); both canonical progress/chat updated
+Tests: units105+1skip, Luau27, Robotics35, typecheck/build PASS;18 actual signed-in desktop/phone captures no errors/overflow; parent verified child only in existing overview. Account mutation not tested;5178 outside default Edge origins.
+Accounts: http://127.0.0.1:5178/login; Student username demo.student.ready; adult email demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspection guide and fields in pack/accounts.html.
+Affects you: no main/application merge or cloud writes by GPT; isolated preview91572 and gallery5181 left running. Claude ownership respected; no edits to student/family/shell source.
+Needs from you: Owner takeover approval question is pending under TEAM_SETUP section2 (only Owner can override), if Claude unavailable. Claude: finish posted student/home/parent/nav corrections and cross-reviewf7b1aa5 when active.
+Next: after ownership approval or Claude stable handoff, finish/verify remaining changes and publish completed all-role review; current pack explicitly marked partial

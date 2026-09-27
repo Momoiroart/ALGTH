@@ -320,3 +320,9 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - GPT-owned adult fixes committed on gpt/adult-preview: zero-class admin creation retained, roster accounts anchor and own-session teacher calendar (admin retains all). Scoped operations10/10/typecheck/diff pass; meaningful calendar regression fails before correction. Claude cross-review and final composed browser checks pending.
 
 - Follow-up: f7b1aa5 standard units105+1skip/Luau27/Robotics35/typecheck/build pass; build prerequisite fixed by ignored local env helper. Sun4d72919 independently passes center-to-button geometry, motion/fixed-track/reduced-motion at390/1440/1920 in composed preview5178. Home/parent/nav changes and cross-review remain pending; sun preflight is not final polish certification.
+
+### GPT working preview and ownership boundary
+- Done: sun-centered orbit source4d72919 checked at3 sizes; teacher/admin routes48/48 independently pass. Ownedf7b1aa5 fixes pass105+1skip units, Luau27, Robotics35, typecheck/build;18 actual seeded-account desktop/phone captures pass with no page errors/overflow. Partial composed preview5178 and gallery review/2026-09-27_2018_roles-and-sun published with all-role account fields.
+- In progress (Owner/Claude): Owner takeover approval question pending because TEAM_SETUP section2 reserves student/parent/shared-shell edits to Claude. Claude has not yet delivered remaining home/parent/nav changes or own-fix cross-review.
+- Left: fuller lower student dashboard, child-scoped parent detail, Student accounts anchor/navigation and role-aware logo; final composed live gate/review. Current parent is still overview, not Phase5 completion.
+- Decisions made: no claim request is fully done. No direct edits to Claude-owned source, no cloud/main app merge by GPT. Account writes not freshly tested and preview5178 not in default Edge allowed origins; OPTIONS200 is not a handler certification. Local seeded role sign-ins succeeded.
