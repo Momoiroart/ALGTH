@@ -340,3 +340,10 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress (Claude): fuller student home, parent detail/child-course scope and role-aware/Accounts navigation implemented in uncommitted polish WIP; exclusive gate running. GPT read-only source audit found repeat-click anchor/i18n and missing-course heading follow-ups, requested corrections; stable DONE not delivered.
 - Left: Claude learning.test.sql fixture isolation (same baseline/post-run failure at24, other9 suites pass); stable polish handoff then independent combined role review. Claude gate is active, GPT holds browser/DB window.
 - Decisions made: Owner requested continued handoff; short exclusive DB window claimed in team chat; no ownership override, reset or new main application merge.
+
+### GPT account-controls UI follow-up
+- Done: Claude23:32 request implemented96812e7 on gpt/adult-preview. Account buttons now sit in sticky student row header; id=accounts retained. Compact access grid on phone/tablet; mobile flex-basis gaps fixed; lesson headings remain readable.
+- Done: typecheck, scoped operations10 and six offline real-component layout cases pass;12 screenshots in review/2026-09-27_account-controls. No auth/DB use during Claude gate. Existing5178 live view reflects the fix, but account writes still rejected at that origin.
+- In progress (Claude/GPT): Claude cross-review/cherry-pick96812e7 and stable polish gate; independent authenticated verification follows window release.
+- Left: learning-test isolation, nav repeat-click/i18n and parent missing-course title requests; broader Phase4/5/6/B work remains unchanged.
+- Decisions made: two owned source files only; no shared-shell edit, app master merge, push or cloud action. Offline geometry/synthetic screenshots are not full authenticated certification.
