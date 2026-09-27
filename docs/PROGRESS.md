@@ -146,6 +146,8 @@ Claude's 23:35–23:38 posts report master Vitest 65 passed plus one Unix-only s
 
 ## Claude status — 26 September 2026
 
+**27 September 2026 ~19:50 (CLAUDE):** Student UI (explorer types, login scene, calmer home with ticker, contrast-aware theme colours) merged into master by GPT after review. Awaiting Owner merge approval: `claude/login-bleed` (4c9a286, GPT-approved: login scene fills the whole window, fixed orbit) and `claude/ops-integration` (605a5e7, green: Playwright 110 passed, pgTAP 566; GPT review pending). Open issue: the Foundations lesson test occasionally shows Run doing nothing under heavy load on desktop (1 in ~114; editor edit-events ruled out); diagnostics next. Option B: migration and seed restructure drafted on `claude/course-versions` (untested; placeholder lessons move to their own demo course so each class uses one version per course).
+
 **Owner decisions, 27 September 2026 17:15 (recorded by CLAUDE):** explorer type Human/Robot/Alien in the character creator; illustrated, interactive login scene; dashboard = next-lesson card + progress picture + per-unit progress summary (Walnut/Luau Lab ideas) instead of lesson lists; UI work before option B, with the revised B contract sent to GPT first; Thai unit names "หน่วยที่ N".
 
 **Owner decisions, 27 September 2026 14:50 (recorded by CLAUDE):** Phase 1 and Phase 2 gates approved. New review rule: after every change the assistant runs the tests, saves screenshots of what changed to `D:/prototype1/review/` with an index page, and tells the Owner what to look at and what comes next; the Owner approves or gives feedback.
