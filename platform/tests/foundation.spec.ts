@@ -12,7 +12,7 @@ test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
 
 const scenarios = [
   { kind: 'student', user: 'demo.student.ready', path: '/learn', en: 'Hello, Demo Student Ready', th: 'สวัสดี Demo Student Ready' },
-  { kind: 'adult', user: 'demo.parent.a@example.test', path: '/family', en: 'Small steps. Wonderful discoveries.', th: 'ก้าวเล็ก ๆ กับการค้นพบที่ยิ่งใหญ่' },
+  { kind: 'adult', user: 'demo.parent.a@example.test', path: '/family', en: 'Your child at a glance', th: 'ภาพรวมบุตรหลานของคุณ' },
   { kind: 'adult', user: 'demo.teacher.a@example.test', path: '/teach', en: /^(My classroom|What would you like to do today\?)$/, th: /^(ห้องเรียนของฉัน|วันนี้อยากเริ่มทำอะไร\?)$/ },
   { kind: 'adult', user: 'demo.admin.a@example.test', path: '/admin', en: /^(School overview|Keep the school moving)$/, th: /^(ภาพรวมโรงเรียน|ดูแลโรงเรียนให้พร้อมเรียน)$/ },
 ] as const;
@@ -202,9 +202,13 @@ test('parent sees only the verified child, with that child’s own courses; logo
   await expect(page.locator('.family-child-picker')).toHaveCount(0);
   // Class A has two courses: Luau (some lessons open) and the robot demo (none open for this class).
   await expect(page.locator('.family-course')).toHaveCount(2);
-  await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('p')).toHaveText(/^\d+ of [1-9]\d* open lessons completed$/);
+  await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('p').first()).toHaveText(/^\d+ of [1-9]\d* open lessons completed$/);
   await expect(page.locator('.family-course', { hasText: 'Robotics Lab' }).locator('p')).toHaveText('No lessons are open in this course yet.');
-  await expect(page.locator('.family-week h2')).toHaveText('The last 7 days');
+  await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('.family-next')).toHaveText(/^(Now on: .+|All open lessons done!)$/);
+  // The first screen answers "how is it going?": a status line and four glance tiles.
+  await expect(page.locator('.family-status h2')).toHaveText(/^(Learning this week|Ready to start|A quiet week|Waiting for the first lesson)$/);
+  await expect(page.locator('.family-tiles .family-tile')).toHaveCount(4);
+  await expect(page.locator('.family-tile', { hasText: 'Next class' })).toBeVisible();
   await expect(page.locator('.family-page [role=alert]')).toHaveCount(0);
   await accessible(page);
   await page.goto('/family/anything'); await page.locator('.brand').click(); await expect(page).toHaveURL(/\/family$/);
@@ -272,4 +276,23 @@ test('login story: the sun changes the sky but never finishes or undoes the miss
   await page.getByRole('button', { name: 'Switch between day and night' }).click();
   await expect(scene).toHaveAttribute('data-night', 'false');
   await expect(scene).toHaveAttribute('data-complete', 'true'); await expect(page.locator('.login-scene-status')).toHaveText('Mission complete! Sign in to start your own adventure.');
+});
+
+test('Me: my explorer comes first, and any theme colour can be chosen and saved', async ({page},info) => {
+  const learner = freshLearner(70 + ['desktop','tablet','phone'].indexOf(info.project.name)); removeFixture = learner.remove;
+  await signIn(page, learner.username); await expect(page).toHaveURL(/\/learn$/);
+  await page.goto('/learn/me');
+  const explorer = (await page.locator('.onboarding-page').boundingBox())!; const theme = (await page.locator('.theme-preferences').boundingBox())!;
+  expect(explorer.y).toBeLessThan(theme.y);
+  await page.locator('.theme-custom input[type=color]').fill('#e0524a');
+  await expect(page.locator('.theme-custom')).toHaveAttribute('data-active', 'true');
+  const previewBg = await page.locator('.theme-preview-button').evaluate(el => getComputedStyle(el).backgroundColor);
+  await page.getByRole('button', { name: 'Save colors' }).click();
+  await expect(page.locator('.theme-preferences [role=status]')).toHaveText('Saved');
+  await page.reload();
+  await expect(page.locator('.theme-custom')).toHaveAttribute('data-active', 'true');
+  // The app now uses the saved colour (adjusted for contrast), the same as the preview showed.
+  expect(await page.locator('.theme-preview-button').evaluate(el => getComputedStyle(el).backgroundColor)).toBe(previewBg);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim().toLowerCase())).toBe('#e0524a');
+  await accessible(page);
 });

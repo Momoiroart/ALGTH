@@ -44,7 +44,7 @@ insert into public.student_achievements(org_id,student_id,achievement_id) values
 test('parent page', async ({ page }, info) => {
   await signIn(page, 'demo.parent.a@example.test', seedPassword, true);
   await expect(page).toHaveURL(/\/family$/);
-  await expect(page.locator('.family-week')).toBeVisible();
+  await expect(page.locator('.family-status')).toBeVisible();
   await expect(page.locator('.family-course').first()).toBeVisible();
   await capture(page, info, { id: '04-parent', title: 'Parent: a real family page instead of only a dashboard',
     check: 'Heading "Small steps. Wonderful discoveries.", then Demo Student A with their explorer (only the verified child — Demo Student Ready is not shown). Level, lessons completed and learning minutes; a "The last 7 days" box; course cards for THIS child\'s class only (Luau with a progress bar, the robot demo saying no lessons are open yet); Achievements, Coming up (class times), A word from the teacher, and Learning moments. A fold-out "Link a child with an invitation" at the top.' });

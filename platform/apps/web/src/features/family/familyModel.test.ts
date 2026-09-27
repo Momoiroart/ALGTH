@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { childCourseTotals, completedThisWeek } from './familyModel';
+import { childCourseTotals, childStatus, completedThisWeek, groupMoments, nextOpenLesson } from './familyModel';
 
 const now = Date.parse('2026-09-27T12:00:00Z');
 const classCourses = [{ class_id: 'class-a', course_id: 'luau' }, { class_id: 'class-b', course_id: 'robotics' }];
@@ -40,5 +40,33 @@ describe('completedThisWeek', () => {
       { lesson_id: 'b', status: 'completed', completed_at: '2026-09-10T00:00:00Z' },
       { lesson_id: 'c', status: 'started', completed_at: null },
     ], now)).toBe(1);
+  });
+});
+
+describe('childStatus', () => {
+  it('is active when the child learned or tried code this week', () => {
+    expect(childStatus({ openLessons: 5, completedTotal: 3, completedWeek: 1, runsWeek: 0 })).toBe('active');
+    expect(childStatus({ openLessons: 5, completedTotal: 0, completedWeek: 0, runsWeek: 4 })).toBe('active');
+  });
+  it('waits when no lesson is open yet, starts when nothing is finished, else a quiet week', () => {
+    expect(childStatus({ openLessons: 0, completedTotal: 0, completedWeek: 0, runsWeek: 0 })).toBe('waiting');
+    expect(childStatus({ openLessons: 3, completedTotal: 0, completedWeek: 0, runsWeek: 0 })).toBe('starting');
+    expect(childStatus({ openLessons: 3, completedTotal: 2, completedWeek: 0, runsWeek: 0 })).toBe('quiet');
+  });
+});
+
+describe('nextOpenLesson', () => {
+  it('is the first open, unfinished lesson in course order', () => {
+    const rows = [{ id: 'b', course_id: 'c', sort_order: 2 }, { id: 'a', course_id: 'c', sort_order: 1 }, { id: 'x', course_id: 'other', sort_order: 0 }, { id: 'z', course_id: 'c', sort_order: 3 }];
+    expect(nextOpenLesson('c', rows, new Set(['a', 'b', 'x']), new Set(['a']))?.id).toBe('b');
+    expect(nextOpenLesson('c', rows, new Set(['a']), new Set(['a']))).toBeUndefined();
+  });
+});
+
+describe('groupMoments', () => {
+  it('folds back-to-back repeats into one line with a count, keeping order', () => {
+    const e = (kind: string, lesson: string) => ({ kind, lesson_id: lesson });
+    expect(groupMoments([e('run', 'a'), e('run', 'a'), e('run', 'a'), e('lesson_completed', 'a'), e('run', 'b'), e('run', 'a')]).map(g => `${g.event.kind}:${g.event.lesson_id}x${g.count}`))
+      .toEqual(['run:ax3', 'lesson_completed:ax1', 'run:bx1', 'run:ax1']);
   });
 });

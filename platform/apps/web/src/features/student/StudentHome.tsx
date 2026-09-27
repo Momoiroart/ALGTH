@@ -183,5 +183,5 @@ export function StudentWorld() {
 
 export function StudentMe() {
   const t = useStudentCopy();
-  return <div><header className="lesson-header"><h1><Palette size={24}/> {t.makeItYours}</h1></header><ThemePreferences/><Onboarding editing/></div>;
+  return <div><header className="lesson-header"><h1><Palette size={24}/> {t.makeItYours}</h1></header><Onboarding editing/><ThemePreferences/></div>;
 }
