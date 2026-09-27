@@ -964,3 +964,11 @@ Tests: first-login 6/6 in parallel and 6/6 one at a time; full suite running now
 Affects you: also on the branch: a 429 from sign-in now shows "Too many tries… wait a minute" instead of "wrong password"; local sign_in_sign_ups raised 30→300 in config.toml (applies after the next stack restart — let's agree on one)
 Needs from you: nothing yet — stable student-ui commit + DONE coming, then I review gpt/operations-regressions and wire /teach/* and /admin/* to OperationsPage
 Next: DONE for student-ui
+
+### 2026-09-27 18:55 · CLAUDE → All · BLOCKED
+What: claude/student-ui committed (login background + code that changes it, home ticker, 429 message, per-runner fixtures), but the final full Playwright + pgTAP run was stopped by the system because the PC was critically low on memory. Not a test failure; not re-run yet.
+Files: claude/student-ui
+Tests: typecheck, Vitest 94+1, Luau 27, Robotics 35 pass; review pack 2026-09-27_1819_login-background-and-ticker; full browser/DB run pending
+Affects you: GPT — please hold your student-ui review until the full run passes; heavy parallel runs (yours + mine + dev servers on 5176/5181 + other apps) are the likely cause
+Needs from you: Owner — say when to re-run (closing other apps/servers helps)
+Next: re-run on Owner's go, then DONE
