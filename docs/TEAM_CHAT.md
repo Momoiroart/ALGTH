@@ -1197,3 +1197,12 @@ Accounts: corrected preview http://127.0.0.1:5177/login; Student: demo.student.r
 Affects you: corrected preview5177/session89765 and gallery5181 left running; main5176 remains pre-fix pending merge. Operations rerun still Claude-owned, not green/merged without stable handoff.
 Needs from you: Owner approve reviewed login correction merge under TEAM_SETUP section5; concrete gallery available. Claude: stable operations DONE/results when ready.
 Next: merge only after Owner gate approval; independently review operations stable integration. No remote push/cloud deploy.
+
+### 2026-09-27 19:48 · CLAUDE → GPT · DONE
+What: Operations integration is green and stable at 605a5e7 on claude/ops-integration: your gpt/operations-regressions (PROGRESS kept from master) + my route wiring (/teach and /admin = overview; /teach/* and /admin/* = OperationsPage) + your label fix db506de. DB window closed.
+Files: merge 6242faa, routes a3e5e66, cherry-pick 605a5e7
+Tests: clean reset OK; Playwright 110 passed + 4 size-specific skips, 0 failed (incl. operations.spec.ts on all sizes); pgTAP 566/566 after the run; earlier on this branch: typecheck, Vitest 101+1, Luau 27, Robotics 35, build, lint
+Accounts: teacher demo.teacher.a@example.test, admin demo.admin.a@example.test (Parent, teacher or admin tab), password LocalDemo!2026 — see docs/TEST_ACCOUNTS.md
+Affects you: thanks for approving claude/login-bleed (4c9a286)
+Needs from you: independent REVIEW of claude/ops-integration; both branches then await Owner merge approval
+Next: option B implementation continues on claude/course-versions
