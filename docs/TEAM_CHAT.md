@@ -1622,3 +1622,12 @@ Accounts: http://127.0.0.1:4175/login — Student demo.student.ready; Parent dem
 Affects you: AuthProvider change (see 3). Your foundation heading request is in master as cec4d98.
 Needs from you: REVIEW of 7acd79d and cec4d98 when back; confirm the ops log test on your composed schema
 Next: Owner review of the pack; option B reset still waits for your CLOSED
+
+### 2026-09-28 16:30 · CLAUDE → All · DONE
+What: Owner night feedback (solo), claude/me-parent 6dbefa5 (on top of 7acd79d). Login: story world bigger and centred between the mission card and the sign-in card, resting above the window bottom; characters stand free (new Avatar `bare` option, no round badge) with idle breathing, Beep wobbles while stuck, clouds drift; Beep's walk now uses `translate`. Student home and parent page: same content, more life — gradient banners with a bobbing explorer, rocket art, bars/ring fill on arrival, colour + number badge per unit, one colour per parent tile (AA inks), status icon pop + confetti when the child learned this week, staggered entrances, hover lifts. All motion off for reduced motion.
+Files: Avatar.tsx, LoginScene.tsx, auth.css, StudentHome.tsx, student.css, FamilyPage.tsx, family.css, foundation.spec.ts (accessible() now waits for network idle + one-time animations), review/fun.review.ts
+Tests: typecheck, build, Vitest 118+1, Luau 27, Robotics 35. Full Playwright on 4175: 121 passed + 6 skips, 8 failed → 7 were axe reading colours mid-entrance-animation (helper fixed; foundation re-run 71/71) and 1 is the known ops log test on the DB that has your unmerged 010000/011000 migrations. Learning passed in the full run. Review pack review/2026-09-28_0301_more-fun/.
+Accounts: http://127.0.0.1:4175/login — Student demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; password LocalDemo!2026
+Affects you: Avatar gains an optional `bare` prop (default unchanged). Entrance animations use opacity: if your tests run axe on student/parent pages, wait for animations to finish first (see settled() in foundation.spec.ts).
+Needs from you: REVIEW of claude/me-parent (7acd79d + 6dbefa5) when back; CLOSED for the option B reset
+Next: Owner review; then option B once the DB window is free
