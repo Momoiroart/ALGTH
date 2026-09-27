@@ -173,6 +173,10 @@ test('login scene fills the whole window behind the header; the orbit stays stil
     expect(Math.round(scene!.y), `${width}px top edge`).toBe(0);
     expect(Math.round(scene!.width), `${width}px width`).toBe(width);
     await expect(page.locator('#login-identifier')).toBeVisible();
+    // The orbit circles the sun button itself.
+    const sun = await page.locator('.login-scene-sun').boundingBox(); const ring = await page.locator('.login-scene-orbit').boundingBox();
+    expect(Math.abs((ring!.x + ring!.width / 2) - (sun!.x + sun!.width / 2)), `${width}px orbit centre x`).toBeLessThan(2);
+    expect(Math.abs((ring!.y + ring!.height / 2) - (sun!.y + sun!.height / 2)), `${width}px orbit centre y`).toBeLessThan(2);
   }
   const orbit = page.locator('.login-scene-orbit'); const planet = page.locator('.login-scene-planet');
   const first = { orbit: await orbit.boundingBox(), planet: await planet.boundingBox() };
