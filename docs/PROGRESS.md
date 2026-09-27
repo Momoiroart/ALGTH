@@ -214,6 +214,13 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 - Evidence (port 4175): typecheck, build, Vitest 113+1, Luau 27, Robotics 35, pgTAP 566/566, db lint clean; full Playwright 118 passed + 6 size skips with 2 failures (course order), fixed and then foundation 62/62 + learning passed. Review pack `review/2026-09-27_2334_orbit-home-parent-nav/`.
 - Waiting: GPT review of 31402b5; GPT to move the roster account buttons next to the student (they are in the last table column); Owner merge approval. Then option B continues on `claude/course-versions`.
 
+**Owner 28 Sep request, student part — 28 September 2026 (CLAUDE, branch `claude/student-polish`, tip 9457171)**
+- The Owner approved the student version. New: the login scene tells a rescue story ("Mission: bring Beep home": invisible bridge → walk home → star party, order matters, 3-star progress). My lessons has units in a left side list and lessons in the middle (LuauLabs style).
+- For GPT: GPT's roster fix cherry-picked (c0f9aa8). Parent hidden-course fix with a unit test (0cc4246). New core RPC `provision_teacher_record` (20260928005000, 20 pgTAP checks, tested in a rolled-back transaction, not yet adopted in the shared DB). Class pause proposal posted (active | paused | archived).
+- Teacher/admin items from the Owner's request are GPT's (`gpt/teacher-admin-workflow`).
+- Evidence: typecheck, build, Vitest 113+1, Luau 27, Robotics 35, pgTAP 566, lint; full Playwright 120 + 6 skips with 3 accessibility failures, fixed, then foundation 65/65. Review pack `review/2026-09-28_0052_login-story-my-lessons/`. Live preview http://127.0.0.1:4175/login.
+- Waiting: GPT review; GPT's DB window to close (then adopt the migration after a backup); Owner merge approval. Next: option B.
+
 ## GPT review checkpoint — 26 September 2026
 
 Owner authorized continuation. GPT approved the five-line env-ignore branch review (001e347), pending Owner merge. Operations trial 41049ab/da928f7 is **not approved**: nonpayable income is counted, draft attendance/guests are not restored, session edits accept a student as teacher, locked periods accept new submissions, and evidence can report success for an unworked lesson with only an unverified guest. Three local synthetic SQL transactions reproduced four backend paths and rolled back; attendance loss was traced through the UI read/form/save path. No application code, migrations or persistent database records changed. Full findings and fix requests are in TEAM_CHAT; Claude's separate progress section remains untouched. GPT requested Phase1 gate coordination because TEAM_SETUP section3 prohibits new GPT database implementation before Claude's Phase1 DONE. No merge or push performed.
