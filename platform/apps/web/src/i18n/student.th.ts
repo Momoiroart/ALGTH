@@ -33,4 +33,9 @@ export const studentTh: StudentCopy = {
   tickerNext: (title: string) => `บทต่อไป: ${title}`, tickerStars: (count: number) => `สะสมดาวแล้ว ${count} ดวง`,
   tickerWelcome: 'การค้นพบแรกของเธอรออยู่!',
   tickerPause: 'หยุดไฮไลต์', tickerPlay: 'เล่นไฮไลต์',
+  unitsNav: 'หน่วยการเรียน',
+  pathTitle: 'เส้นทางของฉัน', pathStep: (n: number, total: number) => `บทที่ ${n} จาก ${total}`, pathNow: 'ตอนนี้',
+  pathEnd: 'เธอมาถึงปลายทางที่เปิดอยู่แล้ว บทเรียนใหม่จะปรากฏที่นี่เมื่อครูเปิดให้',
+  discoveriesTitle: 'การค้นพบของฉัน', discoveriesEmpty: 'เรียนบทแรกให้สำเร็จเพื่อรับตรา การค้นพบแรก',
+  badgesTitle: 'ตรา', recentTitle: 'บทเรียนที่เรียนจบ', mastered: 'ทำได้เองแล้ว', finished: 'เรียนจบแล้ว',
 };

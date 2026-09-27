@@ -51,6 +51,18 @@ export function nextLesson(lessons: MapLesson[]) {
   return lessons.find(lesson => lesson.state === 'current') ?? lessons.find(lesson => lesson.state === 'ready');
 }
 
+/** The next few lessons in course order, starting with the one "Keep building" opens. */
+export function upcomingPath(lessons: MapLesson[], size = 5) {
+  const next = nextLesson(lessons); if (!next) return [];
+  const start = lessons.indexOf(next);
+  return lessons.slice(start, start + size).map((lesson, offset) => ({ lesson, position: start + offset + 1 }));
+}
+
+/** Finished lessons, most advanced first. */
+export function finishedLessons(lessons: MapLesson[], size = 4) {
+  return lessons.filter(lesson => lesson.state === 'mastered' || lesson.state === 'completed').reverse().slice(0, size);
+}
+
 export function countLessons(lessons: MapLesson[]) {
   return {
     total: lessons.length,

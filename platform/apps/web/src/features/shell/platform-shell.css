@@ -7,3 +7,6 @@
 /* Taps pass through the transparent page layers to the scene; the card and scene controls take them. */
 .app-frame.scene-page .app-body{pointer-events:none}
 .app-frame.scene-page .auth-card,.app-frame.scene-page .app-footer,.app-frame.scene-page .login-scene-sun,.app-frame.scene-page .login-scene-explorer,.app-frame.scene-page .login-scene-code{pointer-events:auto}
+
+/* In-page targets opened from the menu (e.g. #accounts) keep a little room above them. */
+.app-content [id]{scroll-margin-top:24px}

@@ -13,4 +13,16 @@ export const authEn = {
   strength: ['Add a few more characters', 'A good start', 'Longer and easier to remember'],
   tooMany: 'Too many tries in a short time. Wait a minute, then try again.', sceneLabel: 'A tiny world to play with', dayNight: 'Switch between day and night', runBridge: 'Run', resetBridge: 'Reset', tryCode: 'Try some code — watch the world change',
   waveTo: ['Say hi to the human explorer', 'Say hi to the robot explorer', 'Say hi to the alien explorer'], hello: ['Hi there!', 'Beep boop, hello!', 'Zlorp! Hello!'],
+  missionTitle: 'Mission: bring Beep home', missionStep: (done: number) => `${done} of 3 done`,
+  missionWhy: ["-- Beep can't cross: the bridge is invisible!", '-- Now walk Beep across to his friends', "-- Everyone's home. Star party!"],
+  missionStatus: {
+    start: 'Beep the robot is stuck on the far island. Run the code to help!',
+    bridge: 'The bridge is solid! Now walk Beep across.',
+    blocked: "Oops! Beep can't walk on an invisible bridge. Make it solid first.",
+    home: 'Beep is home! One more line for a star party.',
+    lonelyNight: 'The stars are out, but Beep is still stuck over there!',
+    done: 'Mission complete! Sign in to start your own adventure.',
+  },
+  beepSays: { stuck: "Help! I can't cross!", blocked: 'The bridge is not there!', home: 'Thanks, friends!' },
+  beepLabel: 'Beep the robot', friendsLabel: ['Say hi to the human explorer', 'Say hi to the alien explorer'],
 } as const;
