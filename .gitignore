@@ -26,4 +26,4 @@ SalaryRevision/
 .worktrees/
 
 # Owner review packs (screenshots); generated, never committed.
-review/
+/review/

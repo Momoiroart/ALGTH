@@ -1,0 +1,45 @@
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
+
+// Runs after a review pack: writes <pack>/index.html (desktop and phone side by side, with what to
+// check) and review/index.html (every pack, newest first).
+type Entry = { id: string; title: string; check: string; project: string; file: string };
+const escape = (text: string) => text.replace(/[&<>"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char]!));
+const style = `<style>
+:root{color-scheme:light;font-family:system-ui,"Noto Sans Thai",sans-serif;--ink:#231438;--muted:#6b6180;--line:#e4def0;--soft:#f3effb;--accent:#663bc4}
+body{margin:0;background:#faf8fe;color:var(--ink)}main{max-width:1500px;margin:0 auto;padding:24px 16px 64px}
+h1{margin:0 0 4px;font-size:28px}.meta{color:var(--muted);margin:0 0 24px}
+section{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;margin:0 0 20px}
+h2{margin:0 0 6px;font-size:20px}.check{background:var(--soft);border-radius:12px;padding:10px 14px;margin:8px 0 14px;line-height:1.55}
+.shots{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}figure{margin:0}figcaption{font-weight:700;color:var(--muted);margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+figure img{display:block;border:1px solid var(--line);border-radius:12px;max-height:720px}figure.desktop img{max-width:min(900px,92vw)}figure.phone img{max-width:260px}
+nav a{display:block;padding:12px 16px;margin:0 0 8px;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--accent);font-weight:700;text-decoration:none}
+</style>`;
+
+export function buildPack(dir: string) {
+  const manifest = join(dir, 'manifest.jsonl');
+  if (!existsSync(manifest)) return;
+  const entries = readFileSync(manifest, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line) as Entry);
+  const byId = new Map<string, Entry[]>();
+  for (const entry of entries) byId.set(entry.id, [...(byId.get(entry.id) ?? []), entry]);
+  const order = ['desktop', 'tablet', 'phone'];
+  const sections = [...byId.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, shots]) => {
+    const first = shots[0];
+    const figures = shots.sort((a, b) => order.indexOf(a.project) - order.indexOf(b.project)).map(shot =>
+      `<figure class="${shot.project}"><figcaption>${escape(shot.project)}</figcaption><a href="${shot.file}" target="_blank"><img src="${shot.file}" alt="${escape(first.title)} (${shot.project})" loading="lazy"></a></figure>`).join('');
+    return `<section id="${escape(id)}"><h2>${escape(id.replace(/^(\d+)-.*/, '$1.'))} ${escape(first.title)}</h2><p class="check"><b>Check:</b> ${escape(first.check)}</p><div class="shots">${figures}</div></section>`;
+  }).join('\n');
+  const name = basename(dir);
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(name)}</title>${style}</head><body><main><p><a href="../index.html">← All review packs</a></p><h1>${escape(name)}</h1><p class="meta">${byId.size} screens · click a picture to open it full size. Phone pictures show the whole page stitched together, so the bottom menu can appear part-way down; on a real phone it stays at the bottom.</p>${sections}</main></body></html>`);
+  buildRoot(dirname(dir));
+}
+
+export function buildRoot(root: string) {
+  const packs = readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory() && existsSync(join(root, entry.name, 'index.html'))).map(entry => entry.name).sort().reverse();
+  const links = packs.map(pack => `<a href="${encodeURI(pack)}/index.html">${escape(pack)}</a>`).join('\n');
+  writeFileSync(join(root, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review packs</title>${style}</head><body><main><h1>Review packs</h1><p class="meta">Newest first. Open one, look at each "Check", then reply approve or feedback.</p><nav>${links}</nav></main></body></html>`);
+}
+
+export default function teardown() {
+  if (process.env.REVIEW_DIR) buildPack(process.env.REVIEW_DIR);
+}
