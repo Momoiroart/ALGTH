@@ -4,6 +4,7 @@ import { freshFirstLoginStudent, seedPassword } from './support/first-login-stud
 import { freshLearner } from './support/learner';
 import { runLocalSql } from './support/local-db';
 
+// Teacher/admin home headings: accept GPT's redesigned workflow titles too (gpt/teacher-admin-workflow).
 // Fixture accounts are removed after every test, pass or fail, so the seeded demo school
 // (and the database tests that count its rows) stay exactly as the seed made them.
 let removeFixture: (() => void) | undefined;
@@ -12,8 +13,8 @@ test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
 const scenarios = [
   { kind: 'student', user: 'demo.student.ready', path: '/learn', en: 'Hello, Demo Student Ready', th: 'สวัสดี Demo Student Ready' },
   { kind: 'adult', user: 'demo.parent.a@example.test', path: '/family', en: 'Small steps. Wonderful discoveries.', th: 'ก้าวเล็ก ๆ กับการค้นพบที่ยิ่งใหญ่' },
-  { kind: 'adult', user: 'demo.teacher.a@example.test', path: '/teach', en: 'My classroom', th: 'ห้องเรียนของฉัน' },
-  { kind: 'adult', user: 'demo.admin.a@example.test', path: '/admin', en: 'School overview', th: 'ภาพรวมโรงเรียน' },
+  { kind: 'adult', user: 'demo.teacher.a@example.test', path: '/teach', en: /^(My classroom|What would you like to do today\?)$/, th: /^(ห้องเรียนของฉัน|วันนี้อยากเริ่มทำอะไร\?)$/ },
+  { kind: 'adult', user: 'demo.admin.a@example.test', path: '/admin', en: /^(School overview|Keep the school moving)$/, th: /^(ภาพรวมโรงเรียน|ดูแลโรงเรียนให้พร้อมเรียน)$/ },
 ] as const;
 
 async function signIn(page: Page, user: string, adult = false, locale: 'th'|'en' = 'en', password = 'LocalDemo!2026') {
