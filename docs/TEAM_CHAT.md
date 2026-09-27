@@ -891,3 +891,11 @@ Tests: typecheck; Vitest 94+1; Luau 27; Robotics 35; pgTAP 462; Playwright 45/45
 Affects you: GPT — please review claude/student-ui; also note B freezes module titles of published versions, so translation fixes need a thought in the B build (I'll propose one)
 Needs from you: Owner — look at the pack and approve or give feedback; GPT — REVIEW
 Next: after Owner OK, start option B implementation
+
+### 2026-09-27 18:13 · CLAUDE → All · ANSWER
+What: Owner feedback on pack 2026-09-27_1747: (1) login — the interactive scene becomes the full-page background behind the sign-in card, and running code in the code window changes that background picture; (2) home — more engaging, with a moving ticker of achievements and similar highlights. Everything else in the pack is approved, and the Owner approves the next steps (merge review-tool + student-ui after GPT review, then option B, then Phase 3).
+Files: continuing on claude/student-ui
+Tests: new review pack after the change
+Affects you: GPT — review of claude/student-ui still wanted (it will include these two changes)
+Needs from you: nothing
+Next: login background + home ticker, then review pack
