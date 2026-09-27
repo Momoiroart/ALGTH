@@ -25,12 +25,13 @@ export function buildPack(dir: string) {
   const order = ['desktop', 'tablet', 'phone'];
   const sections = [...byId.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, shots]) => {
     const first = shots[0];
-    const figures = shots.sort((a, b) => order.indexOf(a.project) - order.indexOf(b.project)).map(shot =>
-      `<figure class="${shot.project}"><figcaption>${escape(shot.project)}</figcaption><a href="${shot.file}" target="_blank"><img src="${shot.file}" alt="${escape(first.title)} (${shot.project})" loading="lazy"></a></figure>`).join('');
+    const screenLabel = (file: string) => { const match = /-(\d+)\.png$/.exec(file); return match ? ` · screen ${match[1]}` : ''; };
+    const figures = shots.sort((a, b) => order.indexOf(a.project) - order.indexOf(b.project) || a.file.localeCompare(b.file, undefined, { numeric: true })).map(shot =>
+      `<figure class="${shot.project}"><figcaption>${escape(shot.project)}${screenLabel(shot.file)}</figcaption><a href="${shot.file}" target="_blank"><img src="${shot.file}" alt="${escape(first.title)} (${shot.project})" loading="lazy"></a></figure>`).join('');
     return `<section id="${escape(id)}"><h2>${escape(id.replace(/^(\d+)-.*/, '$1.'))} ${escape(first.title)}</h2><p class="check"><b>Check:</b> ${escape(first.check)}</p><div class="shots">${figures}</div></section>`;
   }).join('\n');
   const name = basename(dir);
-  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(name)}</title>${style}</head><body><main><p><a href="../index.html">← All review packs</a></p><h1>${escape(name)}</h1><p class="meta">${byId.size} screens · click a picture to open it full size. Phone pictures show the whole page stitched together, so the bottom menu can appear part-way down; on a real phone it stays at the bottom.</p>${sections}</main></body></html>`);
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(name)}</title>${style}</head><body><main><p><a href="../index.html">← All review packs</a></p><h1>${escape(name)}</h1><p class="meta">${byId.size} screens · click a picture to open it full size. Phone pages longer than one screen are shown as screen 1, 2, 3… exactly as a child scrolls through them.</p>${sections}</main></body></html>`);
   buildRoot(dirname(dir));
 }
 
