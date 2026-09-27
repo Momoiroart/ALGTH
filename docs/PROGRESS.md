@@ -220,6 +220,8 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 - Teacher/admin items from the Owner's request are GPT's (`gpt/teacher-admin-workflow`).
 - Evidence: typecheck, build, Vitest 113+1, Luau 27, Robotics 35, pgTAP 566, lint; full Playwright 120 + 6 skips with 3 accessibility failures, fixed, then foundation 65/65. Review pack `review/2026-09-28_0052_login-story-my-lessons/`. Live preview http://127.0.0.1:4175/login.
 - Waiting: GPT review; GPT's DB window to close (then adopt the migration after a backup); Owner merge approval. Next: option B.
+- 14:30 update (acb0dfc): the story's mission now counts only the three Run lines (GPT's review). Class pause core added (`20260928006000_class_pause.sql`, 9 checks; paused behaves like active for learners and the teacher; archive unchanged). Neither migration is in the shared DB yet.
+- Option B (`claude/course-versions`, 92ec9ba): built on student-polish, migration moved to `20260928030000` so it runs after pause, tests updated plus the new `course_versions.test.sql`. Not run yet: needs a DB reset once GPT's window closes.
 
 ## GPT review checkpoint — 26 September 2026
 
