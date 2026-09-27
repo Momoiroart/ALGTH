@@ -9,6 +9,7 @@ export const authEn = {
   passwordHint: 'Use at least 6 characters. A few words together can help.', mismatch: 'The two passwords do not match yet.', short: 'Use at least 6 characters.',
   invalid: 'That sign-in did not work. Check your username or email and password.', network: 'We could not connect. Please try again.', failed: 'Something went wrong. Please try again.', passwordPending: 'Your password change has not been confirmed. Please try again.',
   switchRole: 'Your spaces', roles: { student: 'My learning', parent: 'My family', teacher: 'Teaching', admin: 'School admin' },
+  customColor: 'Your own color', themePreview: 'Preview', themePreviewButton: 'Keep building', themePreviewText: 'This is how your buttons and highlights will look.',
   theme: 'Your colors', themeHint: 'Choose a color for your learning space.', saveTheme: 'Save colors', saved: 'Saved', color: 'Favorite color', mode: 'Appearance', light: 'Light', dark: 'Dark', system: 'Match my device', purple: 'Purple', ocean: 'Ocean', berry: 'Berry', forest: 'Forest',
   strength: ['Add a few more characters', 'A good start', 'Longer and easier to remember'],
   tooMany: 'Too many tries in a short time. Wait a minute, then try again.', sceneLabel: 'A tiny world to play with', dayNight: 'Switch between day and night', runBridge: 'Run', resetBridge: 'Reset', tryCode: 'Try some code — watch the world change',

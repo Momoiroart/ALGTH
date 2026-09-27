@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, CalendarDays, Clock3, Code2, Sparkles, Trophy, Users } from 'lucide-react';
+import { BookOpen, CalendarDays, CheckCircle2, Code2, MessageSquareText, Moon, Sparkles, Sprout, Trophy, Users, type LucideIcon } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { Avatar } from '../student/Avatar';
 import { useFamilyCopy } from './copy';
-import { childCourseTotals, completedThisWeek } from './familyModel';
+import { childCourseTotals, childStatus, completedThisWeek, groupMoments, nextOpenLesson, openLessonIds, type ChildStatus } from './familyModel';
 import './family.css';
 
+// The family page is read in a spare minute: who, how is it going, what's next, what did the teacher
+// say — in that order, on the first screen. Details (courses, schedule, activity) follow below.
 type Label = Record<string, string>;
 const label = (value: Label | null | undefined, locale: string, fallback = '') => value?.[locale] || value?.en || fallback;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -57,15 +59,17 @@ function useChildDetails(childId: string | undefined) {
     const courseIds = [...new Set(classCourses.data.map(row => row.course_id as string))];
     const [courses, lessons] = courseIds.length ? await Promise.all([
       client.from('courses').select('id,title,slug').in('id', courseIds),
-      client.from('lessons').select('id,course_id,title').in('course_id', courseIds),
+      client.from('lessons').select('id,course_id,title,sort_order').in('course_id', courseIds),
     ]) : [none, none];
     if (courses.error || lessons.error) throw new Error('courses');
+    const lessonRows = lessons.data as { id: string; course_id: string; title: Label; sort_order: number }[];
     return {
       progress: progress.data, xp: xp.data.reduce((sum, row) => sum + row.amount, 0), events: events.data, weekRuns: weekRuns.count ?? 0,
       awards: awards.data, notes: notes.data ?? [], notesUnavailable: !!notes.error,
-      courses: courses.data as { id: string; title: Label; slug: string }[], lessons: lessons.data as { id: string; course_id: string; title: Label }[],
-      totals: childCourseTotals(classIds, classCourses.data, access.data, lessons.data, progress.data, courses.data.map(course => course.id)),
-      classes: classes.data ?? [], classesUnavailable: !!classes.error,
+      courses: courses.data as { id: string; title: Label; slug: string }[], lessons: lessonRows,
+      totals: childCourseTotals(classIds, classCourses.data, access.data, lessonRows, progress.data, courses.data.map(course => course.id)),
+      open: openLessonIds(classIds, access.data),
+      classes: (classes.data ?? []) as { id: string; name: string }[], classesUnavailable: !!classes.error,
       sessions: sessions.data ?? [], sessionsUnavailable: !!sessions.error,
     };
   } });
@@ -92,73 +96,108 @@ function InviteForm() {
   </form></details>;
 }
 
+const statusIcon: Record<ChildStatus, LucideIcon> = { active: Sparkles, starting: Sprout, quiet: Moon, waiting: CalendarDays };
+
+function Tile({ icon: Icon, title, value, sub }: { icon: LucideIcon; title: string; value: string; sub?: string }) {
+  return <div className="family-tile"><dt><Icon size={18} aria-hidden="true"/>{title}</dt><dd><strong>{value}</strong>{sub && <small>{sub}</small>}</dd></div>;
+}
+
 export function FamilyPage() {
   const auth = useAuth(); const t = useFamilyCopy(); const children = useChildren(); const [chosen, setChosen] = useState('');
   const childId = children.data?.some(child => child.id === chosen) ? chosen : children.data?.[0]?.id;
   const child = children.data?.find(item => item.id === childId);
   const details = useChildDetails(childId); const data = details.data;
-  const date = (value: string) => new Intl.DateTimeFormat(auth.locale === 'en' ? 'en-GB' : 'th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' }).format(new Date(value));
-  const courseName = (id: string) => { const course = data?.courses.find(item => item.id === id); return label(course?.title, auth.locale, course?.slug); };
+  const locale = auth.locale === 'en' ? 'en-GB' : 'th-TH';
+  const date = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' }).format(new Date(value));
+  const day = (value: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date(value));
   const retry = (refetch: () => unknown, message: string) => <div role="alert"><p>{message}</p><button onClick={() => void refetch()}>{t.tryAgain}</button></div>;
+  const courseName = (id: string) => { const course = data?.courses.find(item => item.id === id); return label(course?.title, auth.locale, course?.slug); };
+  const className = (id: string) => data?.classes.find(c => c.id === id)?.name || t.classFallback;
+
+  let summary = null;
+  if (data) {
+    const completed = new Set(data.progress.filter(row => row.status === 'completed').map(row => row.lesson_id));
+    const week = completedThisWeek(data.progress);
+    const open = data.totals.reduce((sum, total) => sum + total.open, 0); const done = data.totals.reduce((sum, total) => sum + total.completed, 0);
+    const status = childStatus({ openLessons: open, completedTotal: completed.size, completedWeek: week, runsWeek: data.weekRuns });
+    const StatusIcon = statusIcon[status]; const next = data.sessions[0]; const note = data.notes[0];
+    const moments = groupMoments(data.events);
+    const courses = [...data.totals].sort((a, b) => courseName(a.courseId).localeCompare(courseName(b.courseId)));
+    summary = <>
+      <section className="family-status" data-status={status} aria-labelledby="family-status-title">
+        <StatusIcon size={28} aria-hidden="true"/>
+        <div><h2 id="family-status-title">{t.status[status].title}</h2><p>{t.status[status].body(week, data.weekRuns)}</p></div>
+      </section>
+      <dl className="family-tiles">
+        <Tile icon={BookOpen} title={t.tileWeek} value={t.tileWeekValue(week)} sub={t.tileWeekSub(data.weekRuns)}/>
+        <Tile icon={CheckCircle2} title={t.tileCourse} value={open ? `${Math.round(done / open * 100)}%` : '–'} sub={open ? t.tileCourseSub(done, open) : t.tileCourseNone}/>
+        <Tile icon={CalendarDays} title={t.tileNext} value={next ? day(next.starts_at) : t.tileNextNone} sub={next ? className(next.class_id) : undefined}/>
+        <Tile icon={MessageSquareText} title={t.tileNote} value={note ? note.body : t.tileNoteNone} sub={note ? date(note.created_at) : undefined}/>
+      </dl>
+      <div className="family-grid">
+        <section className="family-panel"><h2><BookOpen size={20} aria-hidden="true"/>{t.courses}</h2>
+          {!courses.length ? <p>{t.noCourses}</p> : courses.map(total => {
+            const upNext = nextOpenLesson(total.courseId, data.lessons, data.open, completed);
+            return <div className="family-course" key={total.courseId}>
+              <h3>{courseName(total.courseId)}</h3>
+              {!total.open ? <p>{t.noneOpen}</p> : <>
+                <div className="family-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total.open} aria-valuenow={total.completed} aria-label={courseName(total.courseId)}><span style={{ width: `${total.completed / total.open * 100}%` }}/></div>
+                <p>{t.courseCount(total.completed, total.open)}</p>
+                <p className="family-next">{upNext ? t.nowOn(label(upNext.title, auth.locale, t.discoveryFallback)) : t.allOpenDone}</p>
+              </>}
+            </div>;
+          })}
+        </section>
+        <section className="family-panel"><h2><MessageSquareText size={20} aria-hidden="true"/>{t.teacherWord}</h2>
+          {data.notesUnavailable ? <p role="status">{t.notesUnavailable}</p> : !data.notes.length ? <p>{t.noNotes}</p> : <>
+            <ul className="family-notes">{data.notes.slice(0, 3).map(item => <li key={item.id}><p>{item.body}</p><small>{date(item.created_at)}</small></li>)}</ul>
+            {data.notes.length > 3 && <details><summary>{t.allNotes(data.notes.length)}</summary><ul className="family-notes">{data.notes.slice(3).map(item => <li key={item.id}><p>{item.body}</p><small>{date(item.created_at)}</small></li>)}</ul></details>}
+          </>}
+        </section>
+        <section className="family-panel"><h2><CalendarDays size={20} aria-hidden="true"/>{t.comingUp}</h2>
+          {data.sessionsUnavailable ? <p role="status">{t.scheduleUnavailable}</p> : !data.sessions.length ? <p>{t.noSessions}</p> : <>
+            {data.classesUnavailable && <p role="status">{t.classesUnavailable}</p>}
+            <ul className="family-schedule">{data.sessions.slice(0, 5).map(item => <li key={item.id}><time dateTime={item.starts_at}>{day(item.starts_at)}</time><span>{className(item.class_id)}</span></li>)}</ul>
+          </>}
+        </section>
+        <section className="family-panel"><h2><Trophy size={20} aria-hidden="true"/>{t.achievements}</h2>
+          {!data.awards.length ? <p>{t.noAchievements}</p> : <ul className="family-badges">{data.awards.map(item => <li key={item.achievement_id}><Trophy size={16} aria-hidden="true"/>{label((item.achievements as unknown as { name: Label })?.name, auth.locale, item.achievement_id)}<small>{date(item.awarded_at)}</small></li>)}</ul>}
+        </section>
+      </div>
+      <section className="family-panel family-timeline"><h2><Code2 size={20} aria-hidden="true"/>{t.moments}</h2>
+        {!moments.length ? <p>{t.noMoments}</p> : <>
+          <ol>{moments.slice(0, 5).map(group => <Moment key={group.event.id} event={group.event} count={group.count} lessons={data.lessons} date={date}/>)}</ol>
+          {moments.length > 5 && <details><summary>{t.allMoments(moments.length)}</summary><ol>{moments.slice(5).map(group => <Moment key={group.event.id} event={group.event} count={group.count} lessons={data.lessons} date={date}/>)}</ol></details>}
+        </>}
+      </section>
+    </>;
+  }
 
   return <div className="family-page">
-    <header className="family-heading"><span className="eyebrow"><Users size={18}/>{t.eyebrow}</span><h1>{t.title}</h1><p>{t.intro}</p></header>
-    <InviteForm/>
+    <header className="family-heading"><span className="eyebrow"><Users size={18}/>{t.eyebrow}</span><h1>{t.title}</h1></header>
     {children.isPending ? <p role="status">{t.loadingFamily}</p>
       : children.isError ? retry(children.refetch, t.familyFailed)
       : !children.data.length ? <div className="family-empty"><Users size={36}/><h2>{t.emptyTitle}</h2><p>{t.emptyBody}</p></div>
       : <>
-        {children.data.length > 1 && <label className="family-child-picker">{t.yourChild}<select value={childId} onChange={event => setChosen(event.target.value)}>{children.data.map(item => <option value={item.id} key={item.id}>{item.display_name}</option>)}</select></label>}
-        <section className="family-child-hero"><Avatar value={child?.avatar as Record<string, unknown>} label={t.childExplorer} size={100}/><div><h2>{child?.display_name}</h2><p>{child?.world_name}</p></div></section>
-        {details.isPending ? <p role="status">{t.loadingDetails}</p> : details.isError ? retry(details.refetch, t.detailsFailed) : data && <>
-          <dl className="family-metrics">
-            <div><dt><Sparkles size={19}/>{t.level}</dt><dd>{Math.floor(data.xp / 200) + 1}<small>{data.xp} XP</small></dd></div>
-            <div><dt><BookOpen size={19}/>{t.lessonsCompleted}</dt><dd>{data.progress.filter(row => row.status === 'completed').length}</dd></div>
-            <div><dt><Clock3 size={19}/>{t.minutes}</dt><dd>{Math.floor(data.progress.reduce((sum, row) => sum + row.time_spent_seconds, 0) / 60)}</dd></div>
-          </dl>
-          <WeekSummary lessons={completedThisWeek(data.progress)} runs={data.weekRuns}/>
-          <div className="family-grid">
-            <section className="family-panel"><h2>{t.courses}</h2>
-              {!data.totals.length ? <p>{t.noCourses}</p> : [...data.totals].sort((a, b) => courseName(a.courseId).localeCompare(courseName(b.courseId))).map(total => {
-                const course = data.courses.find(item => item.id === total.courseId);
-                const share = total.open ? Math.round(total.completed / total.open * 100) : 0;
-                return <div className="family-course" key={total.courseId}>
-                  <h3>{label(course?.title, auth.locale, course?.slug)}</h3>
-                  <p>{total.open ? t.courseCount(total.completed, total.open) : t.noneOpen}</p>
-                  {total.open > 0 && <div className="family-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total.open} aria-valuenow={total.completed} aria-label={label(course?.title, auth.locale, course?.slug)}><span style={{ width: `${share}%` }}/></div>}
-                </div>;
-              })}
-            </section>
-            <section className="family-panel"><h2><Trophy size={20}/>{t.achievements}</h2>
-              {!data.awards.length ? <p>{t.noAchievements}</p> : <ul>{data.awards.map(item => <li key={item.achievement_id}>{label((item.achievements as unknown as { name: Label })?.name, auth.locale, item.achievement_id)}<small>{date(item.awarded_at)}</small></li>)}</ul>}
-            </section>
-            <section className="family-panel"><h2><CalendarDays size={20}/>{t.comingUp}</h2>
-              {data.sessionsUnavailable ? <p role="status">{t.scheduleUnavailable}</p>
-                : !data.sessions.length ? <p>{t.noSessions}</p>
-                : <>{data.classesUnavailable && <p role="status">{t.classesUnavailable}</p>}<ul>{data.sessions.map(item => <li key={item.id}><strong>{data.classes.find(c => c.id === item.class_id)?.name || t.classFallback}</strong><time dateTime={item.starts_at}>{date(item.starts_at)}</time></li>)}</ul></>}
-            </section>
-            <section className="family-panel"><h2>{t.teacherWord}</h2>
-              {data.notesUnavailable ? <p role="status">{t.notesUnavailable}</p> : !data.notes.length ? <p>{t.noNotes}</p> : <ul>{data.notes.map(note => <li key={note.id}><p>{note.body}</p><small>{date(note.created_at)}</small></li>)}</ul>}
-            </section>
+        {children.data.length > 1 && <div className="family-child-picker" role="group" aria-label={t.chooseChild}>{children.data.map(item => <button key={item.id} type="button" aria-pressed={item.id === childId} onClick={() => setChosen(item.id)}>{item.display_name}</button>)}</div>}
+        <section className="family-child-hero">
+          <Avatar value={child?.avatar as Record<string, unknown>} label={t.childExplorer} size={88}/>
+          <div><h2>{child?.display_name}</h2>
+            <p>{[child?.world_name, data?.classes.map(c => c.name).join(', ')].filter(Boolean).join(' · ')}</p>
+            {data && <p className="family-level"><span>{t.levelXp(Math.floor(data.xp / 200) + 1, data.xp)}</span><span>{t.totalMinutes(Math.floor(data.progress.reduce((sum, row) => sum + row.time_spent_seconds, 0) / 60))}</span></p>}
           </div>
-          <section className="family-panel family-timeline"><h2>{t.moments}</h2>
-            {!data.events.length ? <p>{t.noMoments}</p> : <ol>{data.events.map(event => <li key={event.id}><span className="family-timeline-dot" aria-hidden="true"/><div>
-              <strong>{event.kind === 'lesson_completed' ? t.completedLesson : event.kind === 'run' ? t.triedCode : t.activity}</strong>
-              <p>{label(data.lessons.find(l => l.id === event.lesson_id)?.title, auth.locale, t.discoveryFallback)}</p>
-              <time dateTime={event.created_at}>{date(event.created_at)}</time>
-            </div></li>)}</ol>}
-          </section>
-        </>}
+        </section>
+        {details.isPending ? <p role="status">{t.loadingDetails}</p> : details.isError ? retry(details.refetch, t.detailsFailed) : summary}
       </>}
+    <InviteForm/>
   </div>;
 }
 
-function WeekSummary({ lessons, runs }: { lessons: number; runs: number }) {
-  const t = useFamilyCopy();
-  return <section className="family-week" aria-labelledby="family-week-title"><h2 id="family-week-title">{t.weekTitle}</h2>
-    {!lessons && !runs ? <p>{t.weekQuiet}</p> : <ul>
-      <li><BookOpen size={20} aria-hidden="true"/>{t.weekLessons(lessons)}</li>
-      <li><Code2 size={20} aria-hidden="true"/>{t.weekRuns(runs)}</li>
-    </ul>}
-  </section>;
+function Moment({ event, count, lessons, date }: { count: number; event: { id: string; kind: string; lesson_id: string | null; created_at: string }; lessons: { id: string; title: Label }[]; date: (value: string) => string }) {
+  const auth = useAuth(); const t = useFamilyCopy();
+  return <li><span className="family-timeline-dot" aria-hidden="true"/><div>
+    <strong>{event.kind === 'lesson_completed' ? t.completedLesson : event.kind === 'run' ? t.triedCode : t.activity}{count > 1 && <span className="family-count">×{count}</span>}</strong>
+    <p>{label(lessons.find(l => l.id === event.lesson_id)?.title, auth.locale, t.discoveryFallback)}</p>
+    <time dateTime={event.created_at}>{date(event.created_at)}</time>
+  </div></li>;
 }
