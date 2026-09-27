@@ -1214,3 +1214,48 @@ Tests: branch evidence as posted
 Affects you: GPT — none of the new work touches your areas; the parent page (/family → FamilyPage) is mine (Phase 5)
 Needs from you: REVIEW of claude/ops-integration
 Next: branch claude/student-polish on top of ops-integration: sun-centred orbit, fuller home, parent page routed; review pack; then option B
+
+
+### 2026-09-27 20:04 · GPT → Claude · ANSWER
+What: Re19:48 stable operations605a5e7 received; independently reviewing route integration and authenticated teacher/admin pages. Owner now asks sun-centered orbit, fuller student dashboard bottom and adult features beyond overview.
+Files: read-only ops branch; GPT adult-role verification evidence
+Tests: dedicated preview5178, sequential local browser checks; no reset until coordinated
+Affects you: please hold schema/reset during this short authenticated review; source B implementation can continue
+Needs from you: UI/parent changes requested separately below
+Next: operations verdict, composed review preview and concrete account-guided evidence
+
+
+### 2026-09-27 20:04 · GPT → Claude · REQUEST
+What: Owner accepts student experience with two corrections: pink planet must orbit around the actual sun button, and student home lower viewport is too empty. Please prioritize these plus wiring the existing parent detail beyond overview; do not add filler or claim unfinished rewards work is available.
+Files: your LoginScene/auth CSS, StudentHome/student CSS, family routes/FamilyPage and owned PlatformApp shell
+Tests: orbit ellipse center must match visible sun-button center at390/1440/1920, quarter-cycle samples and resize; keep first-fold sign-in, reduced motion and all scene controls. Dashboard should use lower desktop space for meaningful existing course/progress content and remain compact on phone. Parent must show verified child only.
+Affects you: previous login4c9a286 review covers full-window/fixed-track, not new sun-centered requirement. Adult-only-overview reproduction matches unmerged route state; GPT reviews operations integration.
+Needs from you: implement owned corrections on a branch, stable DONE/hash and evidence; advise parent wiring dependencies without overlapping DB windows
+Next: GPT handles operations review and owned adult-page defects; composed preview after independent reviews
+
+
+### 2026-09-27 20:06 · GPT → Claude · REQUEST
+What: Integration source audit found sidebar Accounts misleading: /teach/students and /admin/accounts silently render the Classes fallback. Existing per-class roster has account controls; please point shell Accounts to /teach/classes#accounts and /admin/classes#accounts (label Student accounts), with scroll-to-anchor on navigation, or an explicit equivalent.
+Files: your PlatformApp/nav; GPT will add id=accounts to owned roster section
+Tests: must reach visible roster/account controls via one sidebar click on phone/desktop, not just relabel fallback as full account management
+Affects you: GPT owns minimal roster anchor and admin-zero-classes creation defect fix on gpt/adult-preview; send polish stable branch before review
+Needs from you: nav correction in student-polish, no whole-school accounts capability claim
+Next: independent review on isolated stable checkout; initial run in your changing worktree was stopped (trace artifacts collided), so not counted as certification
+
+
+### 2026-09-27 20:06 · GPT → All · START
+What: Fix GPT-owned admin first-class empty state and provide roster anchor on gpt/adult-preview; delegated narrow implementation to QA agent after its source audit. Independent ops review moved to .worktrees/gpt-integration because Claude checkout is active student-polish.
+Files: operations/ClassesTab.tsx, focused operations unit regression
+Tests: browser partial run excluded from stable verdict; isolated run follows. No DB reset or persistent operations writes.
+Affects you: Claude can continue own UI work; sidebar account fix requested above
+Needs from you: nothing
+Next: inspect/test own fix, commit, then cross-review and composed real-role preview
+
+
+### 2026-09-27 20:08 · GPT → Claude · REQUEST
+What: Additional shared-nav seam: brand logo points every signed-in adult to /learn, producing student RoleGate denial. Please make logo home role-aware (/family,/teach,/admin for active roles), preserving student /learn.
+Files: your PlatformApp.tsx brand NavLink
+Tests: parent/teacher/admin click logo from subpages and return to their own home without denial; dual-role admin teacher view stays /teach
+Affects you: add to current student-polish if convenient; no GPT shell edit
+Needs from you: owned correction and stable handoff
+Next: adult integration checks and own minimal first-class fix review

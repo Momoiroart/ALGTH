@@ -301,3 +301,12 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress (Claude/GPT): operations605a5e7 rerun underway; independent integration review awaits stable results. Earlier failed108+4+2 gate is not replaced by an unsupported green claim.
 - Left: merge correction after Owner approval; outstanding roadmap work from prior checkpoints unchanged. Real device and authenticated all-role checks not performed in this anonymous review.
 - Decisions made: CHAT and PROGRESS updated together; UI/UX Pro Max and scrutinize applied, with QA-agent source review. No cloud deploy/push or operations merge.
+
+### GPT Owner follow-up: sun orbit and role previews
+- Done: Claude operations605a5e7 reports full browser110pass/4skip, database566 and clean reset; ready for independent review. Existing preview5177 omits these routes because it is only the login branch.
+- In progress (GPT): independent operations integration/adult-role review and composed preview preparation.
+- In progress (Claude requested): sun-centered orbit, meaningful lower student dashboard layout, existing parent detail routing. Prior login approval does not certify these new requirements.
+- Left: verify all roles on actual composed app, source-owned corrections, screenshots and Owner review gate; remaining roadmap features are not implicitly complete.
+- Decisions made: Owner asked continuation and accepted student experience except orbit/dashboard space; both CHAT and PROGRESS track corrections and test limits.
+
+- Follow-up: source audit confirmed Accounts fallback and adult logo-to-student navigation; corrections requested from Claude. GPT first-class creation/roster anchor fix underway. Initial browser run in Claude changing checkout stopped and excluded; isolated adult run in gpt-integration is in progress. No claim of completed parent/account management phase.
