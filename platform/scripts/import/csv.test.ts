@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { parseCsv, stageHistoryCsv } from './csv.ts';
 
@@ -33,7 +33,22 @@ test('row width mismatches are quarantined without shifted field interpretation'
   assert.equal(staged[1].value?.needsReview, false);
 });
 test('header ambiguity fails before processing records', () => {
-  assert.throws(() => stageHistoryCsv('Timestamp,Timestamp', mapping), /duplicate_header/);
+  assert.throws(() => stageHistoryCsv('Timestamp,Timestamp', mapping), /ambiguous_mapped_header/);
   assert.throws(() => stageHistoryCsv('Other', mapping), /missing_mapped_header/);
   assert.throws(() => stageHistoryCsv(header, { ...mapping, duration: 'Time' }), /reused_mapping/);
+});
+
+
+test('unused duplicate and blank headers do not block valid mapped fields', () => {
+  const staged = stageHistoryCsv(`${header},Note,Note,,\n${row},a,b,,`, mapping);
+  assert.equal(staged[0].value?.needsReview, false);
+  assert.equal(staged[0].value?.payable, false);
+});
+test('zero-based mappings explicitly select repeated source columns', () => {
+  const repeated = 'Timestamp,Time,Duration,Attendance,Lessons,Duration';
+  const staged = stageHistoryCsv(`${repeated}\n${row},1:00`, { ...mapping, duration: 5 });
+  assert.equal(staged[0].value?.durationMinutes, 60);
+  assert.throws(() => stageHistoryCsv(repeated, mapping), /ambiguous_mapped_header/);
+  for (const duration of [-1, 6, 1.5, NaN]) assert.throws(() => stageHistoryCsv(repeated, { ...mapping, duration }), /invalid_column_index/);
+  assert.throws(() => stageHistoryCsv(header, { ...mapping, duration: 1 }), /reused_mapping/);
 });

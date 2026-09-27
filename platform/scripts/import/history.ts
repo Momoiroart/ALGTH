@@ -1,4 +1,4 @@
-﻿/** Pure history parsing. No database, filesystem, logging or account creation. */
+/** Pure history parsing. No database, filesystem, logging or account creation. */
 export type Parsed<T> = { value: T | null; problems: string[] };
 const ok = <T>(value: T): Parsed<T> => ({ value, problems: [] });
 const bad = <T>(code: string): Parsed<T> => ({ value: null, problems: [code] });
@@ -32,7 +32,10 @@ export function parseSessionTime(input: string, submittedAt: string): Parsed<str
   if (!Number.isFinite(submitted)) return bad('submission_required_for_year');
   const year = new Date(submitted + 7 * 60 * 60 * 1000).getUTCFullYear();
   const parsed = bangkokDate(Number(match[1]), Number(match[2]), year, Number(match[3]), Number(match[4]));
-  return parsed ? ok(parsed) : bad('session_time_invalid');
+  if (!parsed) return bad('session_time_invalid');
+  // A future yearless date may mean the previous December; require manual resolution.
+  if (Date.parse(parsed) > submitted + 24 * 60 * 60 * 1000) return bad('session_year_ambiguous');
+  return ok(parsed);
 }
 
 export function parseDuration(input: string): Parsed<number> {

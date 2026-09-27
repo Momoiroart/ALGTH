@@ -43,15 +43,23 @@ export function parseCsv(input: string): string[][] {
   return rows;
 }
 
-export type ColumnMapping = { [K in keyof HistoryFields]: string };
-/** Header mapping is explicit: duplicated/missing headers fail before any row is processed. */
+export type ColumnMapping = { [K in keyof HistoryFields]: string | number };
+/** Names must resolve uniquely; zero-based indexes explicitly disambiguate repeated headers. */
 export function stageHistoryCsv(input: string, mapping: ColumnMapping) {
   const rows = parseCsv(input);
   const headers = rows.shift();
   if (!headers) throw new CsvError(1, 1, 'csv_missing_header');
-  if (new Set(headers).size !== headers.length) throw new CsvError(1, 1, 'csv_duplicate_header');
   const fields: (keyof HistoryFields)[] = ['timestamp', 'sessionTime', 'duration', 'attendance', 'lessons'];
-  const indexes = fields.map(key => headers.indexOf(mapping[key]));
+  const indexes = fields.map(key => {
+    const source = mapping[key];
+    if (typeof source === 'number') {
+      if (!Number.isSafeInteger(source) || source < 0 || source >= headers.length) throw new CsvError(1, 1, 'csv_invalid_column_index');
+      return source;
+    }
+    const matches = headers.flatMap((header, index) => header === source ? [index] : []);
+    if (matches.length > 1) throw new CsvError(1, 1, 'csv_ambiguous_mapped_header');
+    return matches[0] ?? -1;
+  });
   if (indexes.some(index => index < 0)) throw new CsvError(1, 1, 'csv_missing_mapped_header');
   if (new Set(indexes).size !== fields.length) throw new CsvError(1, 1, 'csv_reused_mapping');
   return rows.map((row, index) => {

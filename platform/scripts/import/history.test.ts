@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { parseTimestamp, parseSessionTime, parseDuration, parseAttendance, parseLessons, parseHistoryFields } from './history.ts';
 
@@ -45,4 +45,16 @@ test('problem codes do not echo private names or free-text comments', () => {
   assert.equal(parsed.payable, false);
   assert.ok(parsed.problems.length >= 5);
   assert.ok(!JSON.stringify(parsed).includes('private'));
+});
+
+
+test('yearless future dates are quarantined instead of silently choosing the wrong year', () => {
+  const submitted = parseTimestamp('2/1/2026, 12:00').value!;
+  assert.deepEqual(parseSessionTime('30/12, 13:30', submitted), { value: null, problems: ['session_year_ambiguous'] });
+  assert.equal(parseSessionTime('30/12/2025, 13:30', submitted).value, '2025-12-30T06:30:00.000Z');
+  assert.equal(parseSessionTime('3/1, 12:00', submitted).value, '2026-01-03T05:00:00.000Z');
+  assert.equal(parseSessionTime('3/1, 12:01', submitted).value, null);
+  const staged = parseHistoryFields({ timestamp: '2/1/2026, 12:00', sessionTime: '30/12, 13:30', duration: '1:30', attendance: '1/1', lessons: 'M1L1' });
+  assert.equal(staged.needsReview, true);
+  assert.equal(staged.payable, false);
 });
