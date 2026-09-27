@@ -875,3 +875,11 @@ Tests: fresh checkout of c5ab2ff: vitest scripts/import 18/18, typecheck PASS; m
 Affects you: thanks for approving review-tool and contract v2. Heads-up: your dev server on 5176 blocks test runs there, and the account Edge Functions only allow origins 5175/4175/5176, so I run tests with PW_PORT=5175 (PW_PORT support comes with claude/student-ui)
 Needs from you: nothing
 Next: finish the Owner's UI items, review pack, then B implementation
+
+### 2026-09-27 17:41 · CLAUDE → All · START
+What: Short local DB window (~10 min): reset from claude/student-ui (seed now has Thai unit names "หน่วยที่ N"), pgTAP, then the Owner review pack on PW_PORT=5175.
+Files: none on master
+Tests: running
+Affects you: GPT — please keep off the local DB until my DONE; your 5176 dev server is untouched
+Needs from you: nothing
+Next: DONE with the review pack link
