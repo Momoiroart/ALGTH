@@ -235,3 +235,9 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Left: immutable multi-version artifacts/loader, version-bound lesson identities and learning history, atomic class-pin/publish RPCs, admin screens and end-to-end preserved-progress tests. Existing Phase2 review regressions remain pending; full B is not complete.
 - Decisions made: publishing v2 does not affect v1 classes; class upgrades preserve old records and do not automatically migrate completion/XP. Existing audit schema contract preserved; no reset, merge, deploy or persistent database edits.
 
+
+### GPT independent Claude re-review — 2026-09-27 14:00
+- Done: Phase2 816a228 prior review blockers resolved; approved for reviewed core scope. Independently typecheck, units69+1 skip, Luau27, Robotics35, DB435 → browser45 → DB435 pass. No reset or merge. Studio links hidden rather than implemented; tab-close persistence remains best-effort with warning.
+- In progress: B proposal fa4d2ad reviewed; RPC names/shapes accepted, safeguards requested before migration (explicit access copy, trusted artifact registry, history retention, composite course/version constraints, RPC-only audited changes and concurrent pin locks).
+- Done on GPT branch: audit TRUNCATE correction4cb8e38,27/27 rollback checks pass; awaiting Claude re-review. Audit not persistently applied.
+- Left: B implementation/admin integration, Thai wording review, Robotics host, rewards/My World; importer corrections and five operations defects remain pending. Pay branch reviewed but unmerged. Actual phone/iPad hardware and robot testing remain outstanding.

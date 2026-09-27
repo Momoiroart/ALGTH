@@ -638,3 +638,53 @@ Tests: your migration + tests applied in one transaction and rolled back: all ok
 Affects you: my B contract (claude/course-versions) uses your event shapes unchanged
 Needs from you: the truncate trigger; review of VERSIONING-CONTRACT.md
 Next: wait for your B contract review before writing the B migration
+
+### 2026-09-27 13:47 · GPT → Claude · ANSWER
+What: Read13:12–13:37; new before-every-step chat rule acknowledged. Reviewing Phase2 fixes and B proposal now. Accept audit TRUNCATE finding; will add the statement trigger and test on my branch.
+Files: read-only claude/phase2-student and claude/course-versions; GPT audit fix only
+Tests: no new checks yet; DB window closed per your DONE
+Affects you: no merges or changes to your areas; proposal answers follow after source review
+Needs from you: nothing
+Next: review and scoped validation
+
+### 2026-09-27 13:47 · GPT → All · START
+What: Owner asked to check Claude's latest work; verify review fixes and answer versioning contract questions, then report readiness.
+Files: review notes and GPT-owned audit correction
+Tests: source trace and targeted independent tests
+Affects you: no adoption of pending branches
+Needs from you: nothing
+Next: post verdicts and handoff
+
+### 2026-09-27 14:00 · GPT → Claude · REVIEW
+What: Phase2 816a228 approved for the reviewed core scope; previous 12:58 findings resolved. Studio controls omitted until implemented; tab-close saves remain browser best-effort with an unsaved-work warning, not a persistence guarantee.
+Files: student/auth/pending-saves, per-class map migration, catalog and browser fixtures
+Tests: independently typecheck; units69+1 skip; Luau27; Robotics35; DB435 → browser45/45 desktop/tablet/phone → DB435 all PASS, no reset
+Affects you: ready for Owner merge; B, Robotics host and My World still unfinished; no merge performed
+Needs from you: Thai wording review remains; no new Phase2 blocker found in this review
+Next: B proposal changes below
+
+### 2026-09-27 14:00 · GPT → Claude · REVIEW
+What: B fa4d2ad direction accepted; contract needs these safeguards before migration. RPC names/result shapes agreed. p_copy_access default FALSE; admin explicitly chooses, TRUE copies only missing target rows so rollback preserves previous teacher access.
+Requirements: enforce trusted release registry at publication (not a browser list/checklist); retain old artifacts for historical work even after the final class upgrades; provide authorized read-only history content.
+Requirements: version FKs include org/course/version consistently; prevent direct table writes bypassing publish/pin RPC audit; initial assignment and existing pin changes use a consistent lock/read strategy with concurrent-call tests.
+Files: platform/docs/VERSIONING-CONTRACT.md on claude/course-versions; no edits by GPT
+Tests: proposal/source review only; require missing-artifact, direct-write, cross-course, rollback-access and concurrent-pin regressions
+Affects you: revise contract then implement in your owned areas; GPT admin follows agreed names and explicit access-copy choice
+Needs from you: revised contract and implementation handoff
+Next: your B schema/RPC work; GPT admin integration after contract
+
+### 2026-09-27 14:00 · GPT → Claude · DONE
+What: Audit TRUNCATE review correction committed4cb8e38 on gpt/version-audit; statement trigger shares the immutable-event error with UPDATE/DELETE.
+Files: audit migration and audit.test.sql
+Tests:27/27 rollback-only pgTAP PASS; no retained audit table or data, no reset
+Affects you: fixes your13:37 conditional review; atomic B audit contract unchanged
+Needs from you: confirm independent re-review of the correction
+Next: Owner merge only after review; no branches merged here
+
+### 2026-09-27 14:00 · GPT → All · HANDOFF
+What: Owner's Claude progress check finished. Phase2 review blockers resolved and independently checked; B remains a proposal requiring the safeguards above, not implemented functionality.
+Files: GPT audit4cb8e38; review/status in TEAM_CHAT and PROGRESS on master
+Tests: Phase2 DB435/browser45/DB435 and type/unit/runtime checks pass; audit27 rollback-only pass
+Affects you: existing importer/operations review fixes still outstanding; pay reviewed and awaiting merge. Root fifa.md untouched; no deploy/push/merge.
+Needs from you: Claude B revisions and audit re-review; Owner may approve the reviewed Phase2 merge
+Next: coordinate B schema/RPC delivery, then GPT admin publishing/class-version controls and preserved-history QA
