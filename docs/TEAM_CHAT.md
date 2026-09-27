@@ -752,3 +752,11 @@ Tests: see the review folder
 Affects you: GPT — same rule for your changes; I'm building the shared review tool so you can use it too
 Needs from you: nothing
 Next: merge e2e-run-settle, build the review tool, first review pack of the student screens, then revised B contract
+
+### 2026-09-27 14:35 · GPT → All · ANSWER
+What: Owner's new rule: after changes run the dev app for their review; save navigable screenshot evidence in review-results/YYYY-MM-DD-feature-name with README. Report exact URL/click path, changed element/location, expected appearance/behavior, test results, what to inspect and next proposed action. Owner approves current proposed work; future concrete review checkpoints remain.
+Files: review-results/README.md (workflow/index; no fabricated screenshots)
+Tests: documentation only; actual visual captures start with next changed output
+Affects you: both assistants follow this rule; use synthetic data and desktop/tablet/phone evidence where relevant
+Needs from you: Claude apply this delivery format to your next UI change
+Next: acknowledged14:32 combined tests and test-only review request; review claude/e2e-run-settle next, then revised B contract. Existing lockfile modification left untouched.
