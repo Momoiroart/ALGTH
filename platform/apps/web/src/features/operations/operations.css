@@ -26,16 +26,22 @@
 .ops-scroll { overflow-x: auto; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); }
 .ops-grid { border-collapse: collapse; width: 100%; font-size: 14px; }
 .ops-grid th, .ops-grid td { padding: 10px 12px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
-.ops-grid tbody th { position: sticky; left: 0; background: var(--color-surface); min-width: 140px; }
+.ops-grid thead th { min-width: 100px; }
+.ops-grid tbody th { position: sticky; left: 0; z-index: 1; background: var(--color-surface); min-width: 200px; max-width: 240px; }
 .ops-grid tbody th small { display: block; color: var(--color-muted); font-weight: 400; }
 .ops-grid td[data-state='completed'] span { color: var(--color-primary); font-weight: 700; }
 .ops-actions { display: flex; flex-wrap: wrap; gap: 6px; min-width: 220px; }
+.ops-student-actions { display: grid; gap: 6px; margin-top: 10px; }
+.ops-student-actions button { width: 100%; white-space: normal; font-weight: 400; }
 
 .ops-list { display: grid; gap: 8px; }
 .ops-inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 10px 0; border-bottom: 1px solid var(--color-border); }
 .ops-inline > span { flex: 1 1 180px; align-self: center; }
 .ops-inline label { display: grid; gap: 4px; flex: 1 1 180px; }
 .ops-inline select { width: auto; }
+.ops-lesson-access { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(100px, 140px) minmax(200px, 1fr) auto; gap: 8px 12px; }
+.ops-lesson-access > * { min-width: 0; }
+.ops-lesson-access select { width: 100%; }
 
 .ops-cards { background: var(--color-surface); border: 2px dashed var(--color-primary); border-radius: 20px; padding: 16px; margin: 16px 0; }
 .ops-cards > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -66,8 +72,16 @@
 @media (max-width: 639px) {
   .ops-page h1 { font-size: 26px; }
   .ops-inline { flex-direction: column; align-items: stretch; }
+  .ops-inline > span, .ops-inline label { flex: none; }
   .ops-inline select { width: 100%; }
   .ops-sessions li { flex-direction: column; align-items: stretch; }
+}
+@media (max-width: 1023px) {
+  .ops-lesson-access { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .ops-lesson-access > span { grid-column: 1 / -1; }
+  .ops-lesson-access > select { grid-column: 1; grid-row: 2; }
+  .ops-lesson-access > button { grid-column: 2; grid-row: 2; }
+  .ops-lesson-access > label { grid-column: 1 / -1; grid-row: 3; }
 }
 @media print {
   .ops-page > *:not(.ops-workspace), .ops-workspace > *:not(.ops-cards), .ops-cards button { display: none !important; }

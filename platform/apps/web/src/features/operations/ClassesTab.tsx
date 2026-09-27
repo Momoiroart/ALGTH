@@ -119,7 +119,6 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
               <th scope="col">{copy.student}</th>
               <th scope="col">{copy.account}</th>
               {lessons.map((l) => <th scope="col" key={l.id}>{localized(l.title, locale)}</th>)}
-              <th scope="col">{copy.actions}</th>
             </tr>
           </thead>
           <tbody>
@@ -128,7 +127,13 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
               const frozen = data.profiles.find((p) => p.id === m.student_id)?.status === 'frozen';
               return (
                 <tr key={m.student_id}>
-                  <th scope="row">{name(m.student_id)}<small>{s?.username}</small></th>
+                  <th scope="row">{name(m.student_id)}<small>{s?.username}</small>
+                    <div className="ops-student-actions" role="group" aria-label={`${copy.actions}: ${name(m.student_id)}`}>
+                      <button type="button" onClick={() => resetPassword(m.student_id, s?.username ?? '')}>{copy.resetPassword}</button>
+                      <button type="button" onClick={() => inviteParent(m.student_id)}>{copy.parentInvite}</button>
+                      {admin && <button type="button" onClick={() => toggleFreeze(m.student_id, !frozen)}>{frozen ? copy.unfreeze : copy.freeze}</button>}
+                    </div>
+                  </th>
                   <td>{frozen ? copy.frozen : s?.must_change_password ? copy.firstPassword : copy.activated}</td>
                   {lessons.map((l) => {
                     const p = data.lesson_progress.find((x) => x.student_id === m.student_id && x.lesson_id === l.id);
@@ -141,11 +146,6 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
                       </td>
                     );
                   })}
-                  <td className="ops-actions">
-                    <button type="button" onClick={() => resetPassword(m.student_id, s?.username ?? '')}>{copy.resetPassword}</button>
-                    <button type="button" onClick={() => inviteParent(m.student_id)}>{copy.parentInvite}</button>
-                    {admin && <button type="button" onClick={() => toggleFreeze(m.student_id, !frozen)}>{frozen ? copy.unfreeze : copy.freeze}</button>}
-                  </td>
                 </tr>
               );
             })}
@@ -200,7 +200,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           return (
             <form
               key={`${current}-${l.id}-${access?.state}`}
-              className="ops-inline"
+              className="ops-inline ops-lesson-access"
               onSubmit={(e) => {
                 e.preventDefault();
                 const f = new FormData(e.currentTarget);
