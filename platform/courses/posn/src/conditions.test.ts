@@ -102,22 +102,22 @@ describe('E1: each check is read by its role', () => {
     expect(say(at(8, 'cond', 0), 'en', ranged)).toBe('Line 8: is x%2==0? 1%2==0 is false, so lines 9–11 are skipped.');
     expect(say(at(8, 'cond', 0), 'th', ranged)).toBe('บรรทัด 8: x%2==0 หรือไม่? 1%2==0 เป็นเท็จ จึงข้ามบรรทัด 9–11');
   });
-  it('an inner loop says which loop and which of its rounds, counted again each time it is entered', () => {
+  it('an inner loop counts its passes (not rounds: those are the table’s), counted again each time it is entered', () => {
     const inner = trace.steps.map((step, i) => (step.line === 14 && step.kind === 'cond' ? say(i) : '')).filter(Boolean);
     expect(inner).toEqual([
-      'Line 14: is y<x? 0<1 is true, so the loop on line 14 runs round 1.', 'Line 14: is y<x? 1<1 is false, so the loop on line 14 ends.',
-      'Line 14: is y<x? 0<2 is true, so the loop on line 14 runs round 1.', 'Line 14: is y<x? 1<2 is true, so the loop on line 14 runs round 2.',
-      'Line 14: is y<x? 2<2 is false, so the loop on line 14 ends.',
-      'Line 14: is y<x? 0<3 is true, so the loop on line 14 runs round 1.', 'Line 14: is y<x? 1<3 is true, so the loop on line 14 runs round 2.',
-      'Line 14: is y<x? 2<3 is true, so the loop on line 14 runs round 3.', 'Line 14: is y<x? 3<3 is false, so the loop on line 14 ends.',
+      'Line 14: is y<x? 0<1 is true, so this loop runs pass 1.', 'Line 14: is y<x? 1<1 is false, so this loop ends.',
+      'Line 14: is y<x? 0<2 is true, so this loop runs pass 1.', 'Line 14: is y<x? 1<2 is true, so this loop runs pass 2.',
+      'Line 14: is y<x? 2<2 is false, so this loop ends.',
+      'Line 14: is y<x? 0<3 is true, so this loop runs pass 1.', 'Line 14: is y<x? 1<3 is true, so this loop runs pass 2.',
+      'Line 14: is y<x? 2<3 is true, so this loop runs pass 3.', 'Line 14: is y<x? 3<3 is false, so this loop ends.',
     ]);
-    expect(say(at(14, 'cond', 0), 'th')).toBe('บรรทัด 14: y<x หรือไม่? 0<1 เป็นจริง ลูปบรรทัด 14 จึงทำรอบที่ 1');
-    expect(say(at(14, 'cond', 1), 'th')).toBe('บรรทัด 14: y<x หรือไม่? 1<1 เป็นเท็จ ลูปบรรทัด 14 จึงจบ');
+    expect(say(at(14, 'cond', 0), 'th')).toBe('บรรทัด 14: y<x หรือไม่? 0<1 เป็นจริง ลูปนี้จึงวนครั้งที่ 1');
+    expect(say(at(14, 'cond', 1), 'th')).toBe('บรรทัด 14: y<x หรือไม่? 1<1 เป็นเท็จ ลูปนี้จึงจบ');
   });
   it('a while loop restarts its count after its false check', () => {
     const counts = trace.steps.map((step, i) => (step.line === 16 && step.kind === 'cond' ? `${step.cond}:${loopRounds(trace)[i]}` : '')).filter(Boolean);
     expect(counts).toEqual(['false:0', 'true:1', 'false:0', 'true:1', 'false:0']);
-    expect(say(at(16, 'cond', 3))).toBe('Line 16: is n>3? 5>3 is true, so the loop on line 16 runs round 1.');
+    expect(say(at(16, 'cond', 3))).toBe('Line 16: is n>3? 5>3 is true, so this loop runs pass 1.');
   });
   it('a for loop restarts its count at its init, even when it was left without a false check (break)', () => {
     const noExit: CompiledTrace = { ...trace, steps: trace.steps.filter(step => !(step.line === 14 && step.kind === 'cond' && !step.cond)) };
@@ -130,8 +130,8 @@ describe('E1: each check is read by its role', () => {
       conditions: [{ line: 6, role: 'loop' }, ...conditions],
     };
     expect(deriveRounds(trace, byIf.table, code).rows.length).toBe(1);
-    expect(say(at(6, 'cond', 1), 'en', byIf)).toBe('Line 6: is x<=3? 2<=3 is true, so the loop on line 6 runs round 2.');
-    expect(say(at(6, 'cond', 3), 'en', byIf)).toBe('Line 6: is x<=3? 4<=3 is false, so the loop on line 6 ends.');
+    expect(say(at(6, 'cond', 1), 'en', byIf)).toBe('Line 6: is x<=3? 2<=3 is true, so this loop runs pass 2.');
+    expect(say(at(6, 'cond', 3), 'en', byIf)).toBe('Line 6: is x<=3? 4<=3 is false, so this loop ends.');
     expect(say(at(8, 'cond', 1), 'en', byIf)).toBe('Line 8: is x%2==0? 2%2==0 is true, so line 9 runs.');
     expect(conditionProblems(byIf, trace, code)).toEqual([]);
   });
@@ -155,14 +155,14 @@ describe('E1: the check lamp shows the latest check, labelled by its role', () =
     expect(lamp(at(8, 'cond') + 1)).toMatchObject({ state: false, label: 'Check, line 8', text: '1%2==0 is false: line 9 is skipped' });
     expect(lamp(at(10, 'cond') + 1)).toMatchObject({ state: false, label: 'Check, line 10', text: '1==3 is false: line 11 is skipped, line 13 runs' });
     expect(lamp(at(8, 'cond', 1) + 1)).toMatchObject({ state: true, text: '2%2==0 is true: line 9 runs' });
-    expect(lamp(at(14, 'cond', 3) + 1)).toMatchObject({ state: true, label: 'Loop check, line 14', text: '1<2 is true: round 2 of this loop runs' });
+    expect(lamp(at(14, 'cond', 3) + 1)).toMatchObject({ state: true, label: 'Loop check, line 14', text: '1<2 is true: pass 2 of this loop runs' });
     expect(lamp(at(14, 'cond', 1) + 1)).toMatchObject({ state: false, text: '1<1 is false: this loop ends' });
     // Between checks it keeps the latest one.
     expect(lamp(chStep + 1)?.step).toBe(at(10, 'cond'));
   });
   it('in Thai', () => {
     expect(lamp(at(10, 'cond') + 1, 'th')).toMatchObject({ label: 'ตรวจเงื่อนไข บรรทัด 10', text: '1==3 เป็นเท็จ: ข้ามบรรทัด 11 แล้วทำบรรทัด 13' });
-    expect(lamp(at(14, 'cond', 3) + 1, 'th')).toMatchObject({ label: 'ตรวจเงื่อนไขลูป บรรทัด 14', text: '1<2 เป็นจริง: ลูปนี้ทำรอบที่ 2' });
+    expect(lamp(at(14, 'cond', 3) + 1, 'th')).toMatchObject({ label: 'ตรวจเงื่อนไขลูป บรรทัด 14', text: '1<2 เป็นจริง: ลูปนี้วนครั้งที่ 2' });
   });
   it('renders in the replay with its role label', () => {
     const html = renderReplay(at(10, 'cond') + 1);

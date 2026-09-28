@@ -5,7 +5,7 @@ import type { CompiledTrace, Condition, LineSpan, TraceLesson, TraceStep } from 
 
 export type CheckRole =
   | { role: 'table' }                                  // the table's own loop: "round N runs" / "the loop ends"
-  | { role: 'loop' }                                   // another loop: "the loop on line L runs round n" / "ends"
+  | { role: 'loop' }                                   // another loop: "this loop runs pass n" / "this loop ends"
   | { role: 'if'; then: LineSpan; else?: LineSpan }    // if and else-if read the same
   | { role: 'check' };                                 // not declared: read neutrally ("… is true.")
 

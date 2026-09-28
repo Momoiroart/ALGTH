@@ -34,30 +34,30 @@
     "courseId": "posn",
     "module": "posn-2566m",
     "order": 4,
-    "title": { "en": "POSN 2566 midterm (unofficial) · Question 7: find the output", "th": "สอวน. 2566 สอบกลางค่าย (ไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม" },
+    "title": { "en": "POSN 2566 midterm (unofficial translation) · Question 7: find the output", "th": "สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม" },
     "minutes": 15,
     "contentVersion": "posn-2026-09-v1",
     "checkIds": ["posn-2566m-q7:0", "posn-2566m-q7:1"]
   },
   {
+    "id": "posn-2566m-q6",
+    "courseId": "posn",
+    "module": "posn-2566m",
+    "order": 5,
+    "title": { "en": "POSN 2566 midterm (unofficial translation) · Question 6: find the output", "th": "สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 6: หาผลลัพธ์ของโปรแกรม" },
+    "minutes": 20,
+    "contentVersion": "posn-2026-09-v1",
+    "checkIds": ["posn-2566m-q6:0", "posn-2566m-q6:1"]
+  },
+  {
     "id": "posn-2563-q2",
     "courseId": "posn",
     "module": "posn-2563",
-    "order": 5,
+    "order": 6,
     "title": { "en": "POSN 2563 · Question 2: find the output", "th": "สอวน. 2563 ข้อ 2: หาผลลัพธ์ของโปรแกรม" },
     "minutes": 20,
     "contentVersion": "posn-2026-09-v1",
     "checkIds": ["posn-2563-q2:0", "posn-2563-q2:1", "posn-2563-q2:2", "posn-2563-q2:3", "posn-2563-q2:4", "posn-2563-q2:5", "posn-2563-q2:6"]
-  },
-  {
-    "id": "posn-2566m-q6",
-    "courseId": "posn",
-    "module": "posn-2566m",
-    "order": 6,
-    "title": { "en": "POSN 2566 midterm (unofficial) · Question 6: find the output", "th": "สอวน. 2566 สอบกลางค่าย (ไม่เป็นทางการ) ข้อ 6: หาผลลัพธ์ของโปรแกรม" },
-    "minutes": 20,
-    "contentVersion": "posn-2026-09-v1",
-    "checkIds": ["posn-2566m-q6:0", "posn-2566m-q6:1"]
   },
   {
     "id": "posn-2563-q3",

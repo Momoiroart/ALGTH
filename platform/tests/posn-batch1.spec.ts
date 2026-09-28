@@ -50,6 +50,8 @@ batch.forEach((lesson, n) => {
     await expect(page.locator(`#${lesson.id}-question`)).toContainText(lesson.prompt[locale]);
     await expect(page.locator('.trace-code .trace-code-lines li code')).toHaveText(codeLines(lesson.code).map(line => line || ' '));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    // At 1440 x 900 no printed line of the question is cut: the code column is as wide as its longest line.
+    if (project === 0) expect(await page.locator('.trace-code .trace-code-lines').evaluate(list => list.scrollWidth - list.clientWidth)).toBeLessThanOrEqual(0);
     if (project === 0) expect((await new AxeBuilder({ page }).include('.trace-player').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
 
     // Predict "first try", hand in the compiled program's output: exactly right, 80 XP, recorded once.

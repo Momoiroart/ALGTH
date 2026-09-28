@@ -16,12 +16,13 @@ export const theory2564: Paper = {
 // Evidence: MSVC 19.51, 132 steps, stdout "SUM = 87\n". The twin records str[0..3] (read from the program's
 // memory) at the line-2 declaration, so the replay shows the array as four read-only boxes.
 // Four columns, not five: at 390 px a fifth column would shrink the boxes below the 44 px touch size. x = y%4 is
-// the step inside i = 3 - x (the replay and the memory boxes still show x).
+// the step inside i = 3 - x (the replay and the memory boxes still show x), so the i column's faint formula is
+// 3 - y%4: it must not point at x, which is not on the sheet.
 const q2Table: TraceTable = {
   round: { line: 6, hl: 'y <= 20', var: 'y' },
   columns: [
     { id: 'y', var: 'y', line: 6, code: 'y', at: 'start', guide: 'y++' },
-    { id: 'i', var: 'i', line: 9, code: 'int i = 3 - x;', guide: '3 - x' },
+    { id: 'i', var: 'i', line: 9, code: 'int i = 3 - x;', guide: '3 - y%4' },
     { id: 'n', var: 'n', line: 10, code: "int n = str[i]-'A';", guide: "str[i]-'A'" },
     { id: 'sum', var: 'sum', line: 11, code: 'sum = sum + n;', guard: true, guide: 'sum + n' },
   ],
@@ -65,26 +66,26 @@ export const posn2564q2: TraceLesson = {
   quiz: [{
     at: 13, var: 'n',
     prompt: c("Line 10 runs: int n = str[i]-'A', and i is {i}. Find str[{i}] in the memory boxes. What will n be?", "บรรทัด 10 ทำงาน: int n = str[i]-'A' และ i เป็น {i} ลองหา str[{i}] ในกล่องความจำ n จะเป็นเท่าไร?"),
-    why: c("str[{i}] holds 'F', and 'F'-'A' counts how many letters F comes after A: B, C, D, E, F.", "str[{i}] เก็บ 'F' และ 'F'-'A' คือจำนวนตัวอักษรที่ F อยู่ถัดจาก A: B, C, D, E, F"),
+    why: c("str[{i}] holds 'F', and 'F'-'A' counts how far F is from A, in letters: B, C, D, E, F.", "str[{i}] เก็บ 'F' และ 'F'-'A' คือ F ห่างจาก A กี่ตัว: B, C, D, E, F"),
     notYet: c("Not yet. Line 10 does not use i itself: it takes the letter in str[{i}] and counts how far that letter is from 'A'.", "ยังไม่ใช่ บรรทัด 10 ไม่ได้ใช้ค่า i ตรง ๆ แต่หยิบตัวอักษรใน str[{i}] แล้วนับว่าตัวอักษรนั้นห่างจาก 'A' กี่ตัว"),
   }],
   hints: [
-    c("Trace one round slowly: x = y%4, then int i = 3 - x, then int n = str[i]-'A', then sum = sum + n. As x goes 0, 1, 2, 3, i goes 3, 2, 1, 0, so str is read from the back. A letter minus 'A' is how many letters it comes after A.",
-      "{learner}ลองไล่ช้า ๆ ทีละรอบ: x = y%4 แล้ว int i = 3 - x แล้ว int n = str[i]-'A' แล้ว sum = sum + n เมื่อ x เป็น 0, 1, 2, 3 ค่า i จะเป็น 3, 2, 1, 0 จึงอ่าน str จากท้ายมาหน้า ส่วนตัวอักษรลบ 'A' คือจำนวนตัวอักษรที่อยู่ถัดจาก A"),
+    c("Trace one round slowly: x = y%4, then int i = 3 - x, then int n = str[i]-'A', then sum = sum + n. As x goes 0, 1, 2, 3, i goes 3, 2, 1, 0, so str is read from the back. A letter minus 'A' is how far that letter is from A.",
+      "{learner}ลองไล่ช้า ๆ ทีละรอบ: x = y%4 แล้ว int i = 3 - x แล้ว int n = str[i]-'A' แล้ว sum = sum + n เมื่อ x เป็น 0, 1, 2, 3 ค่า i จะเป็น 3, 2, 1, 0 จึงอ่าน str จากท้ายมาหน้า ส่วนตัวอักษรลบ 'A' บอกว่าตัวอักษรนั้นห่างจาก A กี่ตัว"),
     c('y%4 repeats 0, 1, 2, 3, so n repeats every 4 rounds too: add up one cycle first. Then count the rounds: y goes 0, 1, 2 … When does y <= 20 become false? Any rounds left after the full cycles start a new cycle.',
-      'y%4 วนซ้ำ 0, 1, 2, 3 ค่า n จึงวนซ้ำทุก 4 รอบเช่นกัน ลองรวมหนึ่งชุดก่อน แล้ว{learner}ลองนับรอบ: y เป็น 0, 1, 2 … แล้ว y <= 20 จะเป็นเท็จเมื่อไร? รอบที่เหลือหลังจากครบชุดแล้วจะเริ่มชุดใหม่'),
+      'y%4 วนซ้ำ 0, 1, 2, 3 ค่า n จึงวนซ้ำทุก 4 รอบเช่นกัน {learner}ลองบวก n ของหนึ่งชุดก่อน แล้วนับรอบ: y เป็น 0, 1, 2 … แล้ว y <= 20 จะเป็นเท็จเมื่อไร? รอบที่เหลือหลังครบชุดเต็มแล้วจะเริ่มชุดใหม่'),
   ],
   worked: c(
-    "The program prints {output}. Each round, x = y%4 finds the place in a cycle of four, i = 3 - x turns it around, and int n = str[i]-'A' is how many letters str[i] comes after A. Line 11 adds the n of every round into sum: {series} = {total}. y runs {first} … {last}, which is {rounds} rounds, so the last round (y = {last}) starts a new cycle and adds one more n. When y becomes {exit}, y <= 20 is false, the loop ends and printf prints {output}.",
-    "โปรแกรมพิมพ์ {output} ในแต่ละรอบ x = y%4 บอกตำแหน่งในชุดละ 4 รอบ i = 3 - x กลับด้านตำแหน่งนั้น และ int n = str[i]-'A' คือจำนวนตัวอักษรที่ str[i] อยู่ถัดจาก A บรรทัด 11 บวก n ของทุกรอบเข้า sum: {series} = {total} y มีค่า {first} … {last} รวม {rounds} รอบ รอบสุดท้าย (y = {last}) จึงเริ่มชุดใหม่และบวก n เพิ่มอีกหนึ่งค่า เมื่อ y เป็น {exit} เงื่อนไข y <= 20 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์ {output}",
+    "The program prints {output}. Each round, x = y%4 finds the place in a cycle of four, i = 3 - x turns it around, and int n = str[i]-'A' is how far the letter in str[i] is from A. Line 11 adds the n of every round into sum: {series} = {total}. y runs {first} … {last}, which is {rounds} rounds, so the last round (y = {last}) starts a new cycle and adds one more n. When y becomes {exit}, y <= 20 is false, the loop ends and printf prints {output}.",
+    "โปรแกรมพิมพ์ {output} ในแต่ละรอบ x = y%4 บอกตำแหน่งในชุดละ 4 รอบ i = 3 - x กลับด้านตำแหน่งนั้น และ int n = str[i]-'A' บอกว่าตัวอักษรใน str[i] ห่างจาก A กี่ตัว บรรทัด 11 บวก n ของทุกรอบเข้า sum: {series} = {total} y มีค่า {first} … {last} รวม {rounds} รอบ รอบสุดท้าย (y = {last}) จึงเริ่มชุดใหม่และบวก n เพิ่มอีกหนึ่งค่า เมื่อ y เป็น {exit} เงื่อนไข y <= 20 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์ {output}",
   ),
   habits: [
     c('int x,y,sum = 0; sits outside main, so x, y and sum all start at 0: C sets variables outside functions to 0. int i and int n are inside the loop, so a fresh i and n are made every round.',
       'int x,y,sum = 0; อยู่นอก main ตัวแปร x, y และ sum จึงเริ่มที่ 0 ทั้งหมด เพราะภาษา C ตั้งค่าตัวแปรที่อยู่นอกฟังก์ชันเป็น 0 ส่วน int i กับ int n อยู่ในลูป จึงถูกสร้างใหม่ทุกรอบ'),
     c('for(y = 0 ; y <= 20; y++) runs {rounds} rounds: y = {first} … {last}. <= lets 20 itself in.',
       'for(y = 0 ; y <= 20; y++) วน {rounds} รอบ: y = {first} … {last} เพราะ <= ยอมให้ 20 ผ่านด้วย'),
-    c("In ASCII, the letter code computers use, capital letters are numbered in order (A, B, C, …), so 'K'-'A' is simply how many letters K comes after A. The codes themselves are not needed.",
-      "ใน ASCII ซึ่งเป็นรหัสตัวอักษรที่คอมพิวเตอร์ใช้ ตัวอักษรพิมพ์ใหญ่มีรหัสเรียงตามลำดับ (A, B, C, …) 'K'-'A' จึงเท่ากับจำนวนตัวอักษรที่ K อยู่ถัดจาก A ไม่ต้องรู้รหัสจริง"),
+    c("In ASCII, the letter code computers use, capital letters are numbered in order (A, B, C, …), so 'K'-'A' is simply how far K is from A. The codes themselves are not needed.",
+      "ใน ASCII ซึ่งเป็นรหัสตัวอักษรที่คอมพิวเตอร์ใช้ ตัวอักษรพิมพ์ใหญ่มีรหัสเรียงตามลำดับ (A, B, C, …) 'K'-'A' จึงบอกว่า K ห่างจาก A กี่ตัว ไม่ต้องรู้รหัสจริง"),
     c('Write exactly what is printed: the word SUM, the spaces around =, and the number.', 'เขียนให้ตรงกับที่พิมพ์ออกมา ทั้งคำว่า SUM ช่องว่างรอบเครื่องหมาย = และตัวเลข'),
   ],
   recap: {
@@ -104,7 +105,7 @@ export const posn2564q2: TraceLesson = {
     2: c('str[0] is A, str[1] is K, str[2] is F and str[3] is C. The program only reads them.', 'str[0] เป็น A, str[1] เป็น K, str[2] เป็น F และ str[3] เป็น C โปรแกรมแค่อ่านค่าเหล่านี้'),
     3: c('They sit outside main, so x and y start at 0 as well.', 'ตัวแปรเหล่านี้อยู่นอก main x และ y จึงเริ่มที่ 0 ด้วย'),
     9: c('When x goes up, i goes down, so str is read from the back.', 'เมื่อ x เพิ่มขึ้น i จะลดลง จึงอ่าน str จากท้ายมาหน้า'),
-    10: c("A letter minus 'A' is how many letters it comes after A.", "ตัวอักษรลบ 'A' คือจำนวนตัวอักษรที่อยู่ถัดจาก A"),
+    10: c("A letter minus 'A' is how far that letter is from A.", "ตัวอักษรลบ 'A' บอกว่าตัวอักษรนั้นห่างจาก A กี่ตัว"),
   },
   // 85: 20 rounds (y < 20), or str read forwards (str[x]); 108: letters counted from A = 1.
   // {sums} is never used in the text: it lists 85, a real partial sum.

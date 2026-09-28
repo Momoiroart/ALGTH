@@ -3,5 +3,5 @@
 // the course map only offers lessons whose version and slug this build ships.
 export const POSN_CONTENT_VERSION = 'posn-2026-09-v1';
 export const lessonSlugs: ReadonlySet<string> = new Set([
-  'posn-2560-q1', 'posn-2560-q2', 'posn-2564-q2', 'posn-2566m-q7', 'posn-2563-q2', 'posn-2566m-q6', 'posn-2563-q3',
+  'posn-2560-q1', 'posn-2560-q2', 'posn-2564-q2', 'posn-2566m-q7', 'posn-2566m-q6', 'posn-2563-q2', 'posn-2563-q3',
 ]);

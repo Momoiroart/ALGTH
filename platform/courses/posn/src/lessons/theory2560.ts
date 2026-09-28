@@ -147,9 +147,9 @@ export const posn2560q2: TraceLesson = {
   }],
   hints: [
     c('Look inside the loop: y = y+x never uses ch1, and nothing changes x. So every round does the same thing to y. The real question is: how many rounds?',
-      '{learner}ลองดูในลูป: y = y+x ไม่ได้ใช้ ch1 เลย และไม่มีบรรทัดไหนเปลี่ยน x ทุกรอบจึงทำกับ y เหมือนกัน คำถามจริงคือ ลูปวนกี่รอบ?'),
+      '{learner}ลองดูในลูป: y = y+x ไม่ได้ใช้ ch1 เลย และไม่มีบรรทัดไหนเปลี่ยน x ทุกรอบจึงทำสิ่งเดียวกันกับ y คำถามจริงคือ ลูปวนกี่รอบ?'),
     c("ch1 starts at 'A' and ch1++ moves it to the next letter: A, B, C … When ch1 is 'Z', ch1 <= 'Z' is still true, so 'Z' gets a round too. Count the letters from A to Z: y gets x added once for each letter.",
-      "ch1 เริ่มที่ 'A' และ ch1++ เลื่อนไปตัวอักษรถัดไป: A, B, C … ตอน ch1 เป็น 'Z' เงื่อนไข ch1 <= 'Z' ยังเป็นจริง 'Z' จึงได้ทำรอบด้วย {learner}ลองนับตัวอักษรตั้งแต่ A ถึง Z ดู: y ได้บวก x หนึ่งครั้งต่อตัวอักษรหนึ่งตัว"),
+      "ch1 เริ่มที่ 'A' และ ch1++ เลื่อนไปตัวอักษรถัดไป: A, B, C … ตอน ch1 เป็น 'Z' เงื่อนไข ch1 <= 'Z' ยังเป็นจริง จึงยังมีรอบของ 'Z' ด้วย {learner}ลองนับตัวอักษรตั้งแต่ A ถึง Z ดู: y ได้บวก x หนึ่งครั้งต่อตัวอักษรหนึ่งตัว"),
   ],
   // Char values from the trace ({first} {last} {exit}) are bare letters; the templates quote them like C does.
   worked: c(
@@ -160,9 +160,9 @@ export const posn2560q2: TraceLesson = {
     c("A char is stored as a number (its ASCII code), and the letters A to Z have codes in a row. So ch1++ moves 'A' to 'B', then 'C', just like counting.",
       "char เก็บเป็นตัวเลข (รหัส ASCII) และตัวอักษร A ถึง Z มีรหัสเรียงติดกัน ch1++ จึงเลื่อน 'A' เป็น 'B' แล้วเป็น 'C' เหมือนการนับเลข"),
     c("for(ch1 = 'A';ch1 <= 'Z'; ch1++) runs {rounds} rounds: ch1 = '{first}' … '{last}'. It checks ch1 <= 'Z' before every round, so 'Z' gets a round too. It stops when ch1 becomes '{exit}', the character after 'Z' in the ASCII table.",
-      "for(ch1 = 'A';ch1 <= 'Z'; ch1++) วน {rounds} รอบ: ch1 = '{first}' … '{last}' ตรวจ ch1 <= 'Z' ก่อนทุกรอบ 'Z' จึงได้ทำรอบด้วย และหยุดเมื่อ ch1 กลายเป็น '{exit}' ซึ่งเป็นอักขระถัดจาก 'Z' ในตาราง ASCII"),
+      "for(ch1 = 'A';ch1 <= 'Z'; ch1++) วน {rounds} รอบ: ch1 = '{first}' … '{last}' ตรวจ ch1 <= 'Z' ก่อนทุกรอบ จึงยังมีรอบของ 'Z' ด้วย และหยุดเมื่อ ch1 กลายเป็น '{exit}' ซึ่งเป็นอักขระถัดจาก 'Z' ในตาราง ASCII"),
     c('The loop variable does not have to appear in the body. Here ch1 only counts the rounds; y = y+x adds the same x every time.',
-      'ตัวแปรของลูปไม่จำเป็นต้องถูกใช้ในลูป ข้อนี้ ch1 มีไว้นับรอบเท่านั้น ส่วน y = y+x บวก x ค่าเดิมทุกครั้ง'),
+      'ในลูปไม่จำเป็นต้องใช้ตัวแปรของลูปเสมอไป ข้อนี้ ch1 มีไว้นับรอบเท่านั้น ส่วน y = y+x บวก x ค่าเดิมทุกครั้ง'),
     c('Only printf prints. "%d \\n" prints the number, one space, then a new line; a space at the end of a line cannot be seen. getch() just waits for a key.',
       'มีแค่ printf ที่พิมพ์ออกมา "%d \\n" พิมพ์ตัวเลข เว้นวรรคหนึ่งช่อง แล้วขึ้นบรรทัดใหม่ ช่องว่างท้ายบรรทัดมองไม่เห็น getch() แค่รอให้กดปุ่ม'),
   ],

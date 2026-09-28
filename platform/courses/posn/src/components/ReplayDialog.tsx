@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronsRight, CircleCheck, CircleX, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from 'lucide-react';
 import { checkLamp, narrate, roundOf } from '../narrate.ts';
-import { fill, isCharVar, lines, norm, seekTarget, show, type Reason } from '../trace-core.ts';
+import { fill, isCharVar, lines, literal, norm, seekTarget, show, type Reason } from '../trace-core.ts';
 import type { Worksheet } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
 import { ComputerTable } from './ComputerTable.tsx';
@@ -75,7 +75,7 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   // The latest checked condition (the table's loop, another loop or an if), labelled by its role.
   const lamp = checkLamp(lesson, trace, rounds, at, locale, memory);
   const status = open ? fill(t.stepN, { n: at }) : fill(t.stepNofM, { n: at, m: total });
-  const roundText = r >= 0 ? fill(t.roundNow, { round: r + 1, var: table.round.var, value: show(memory[rounds.rows[r].start][table.round.var]) }) : '';
+  const roundText = r >= 0 ? fill(t.roundNow, { round: r + 1, var: table.round.var, value: literal(memory[rounds.rows[r].start][table.round.var]) }) : '';
   const reasonText = at === gate.limit && gate.reason !== 'all' ? pauseReason(t, gate.reason) : at === total ? fill(t.ended, { output: lines(trace.stdout, lesson.spacing).join(' / ') }) : '';
   const sliderText = step ? fill(t.sliderText, { n: at, line: step.line, round: r >= 0 ? r + 1 : '–' }) : t.beforeStart;
 

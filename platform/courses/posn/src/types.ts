@@ -37,9 +37,10 @@ export type LineSpan = number | readonly [number, number];
  * What a checked condition means, for the replay's narration and its check lamp. A 'cond' step uses the entry
  * with its display line (and, when given, its exact checked text `hl`, for a line with two checks).
  * The table's own loop check (table.round) needs no entry: it says "round N runs" / "the loop ends".
- *  - 'loop': any other loop's check (an inner or outer loop). True: "the loop on line L runs round n", with n
- *    counted from the trace (it restarts after that loop's false check, or at a for-init right before the check);
- *    false: "the loop on line L ends". A while loop left by break is not supported (its count would carry on).
+ *  - 'loop': any other loop's check (an inner or outer loop). True: "this loop runs pass n" (passes, so "round"
+ *    always means the table's own loop), with n counted from the trace (it restarts after that loop's false check,
+ *    or at a for-init right before the check); false: "this loop ends". A while loop left by break is not
+ *    supported (its count would carry on).
  *  - 'if' / 'else-if': true: `then` runs; false: `then` is skipped (and `else` runs, when given). Also the way to
  *    say that the table's rounds are the TRUE checks of an if (list table.round's line as 'if').
  * A check with no entry that is not the table's loop is read neutrally ("… is true."); the lesson test requires an entry.

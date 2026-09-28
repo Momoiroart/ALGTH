@@ -1,7 +1,7 @@
 // One plain sentence per replayed step, in English or Thai, built only from compiled trace values.
 import { roleOf, loopRounds, spanLines, type CheckRole } from './conditions.ts';
 import { narrationCopy, playerCopy } from './copy.ts';
-import { before, codeLines, fill, hlText, show, states, substitute, type Rounds, type State } from './trace-core.ts';
+import { before, codeLines, fill, hlText, literal, states, substitute, type Rounds, type State } from './trace-core.ts';
 import type { CompiledTrace, LineSpan, Locale, TraceLesson } from './types.ts';
 
 /** Which round (0-based) a step belongs to, or -1 before the first round / after the loop. */
@@ -34,7 +34,8 @@ export function narrate(lesson: TraceLesson, trace: CompiledTrace, rounds: Round
   const t = narrationCopy[locale]; const code = codeLines(lesson.code); const step = trace.steps[i];
   const hl = hlText(code, step).replace(/;\s*$/, ''); const old = before(all, i); const now = all[i];
   const changed = Object.keys(step.set ?? {})[0] ?? '';
-  const base = { line: step.line, hl, var: changed, old: show(old[changed]), new: show(now[changed]) };
+  // A char value is written like C writes it ('Z' to '['), so "from Z to [" never reads as broken code.
+  const base = { line: step.line, hl, var: changed, old: literal(old[changed]), new: literal(now[changed]) };
   let sentence: string;
   switch (step.kind) {
     case 'decl': sentence = lesson.narration.decl?.[locale] ?? fill(t.decl, base); break;
@@ -55,8 +56,13 @@ export function narrate(lesson: TraceLesson, trace: CompiledTrace, rounds: Round
       sentence = fill(t.assign, { ...base, lhs, filled: substitute(rhs, old) });
       break;
     }
-    // A printed space is shown as · (like the answer box's "Show spaces"), so a lone space is never invisible.
-    case 'out': sentence = fill(t.out, { ...base, text: (step.out ?? '').replace(/ /g, '·').replace(/\n/g, '↵') }); break;
+    // A printed space is shown as · (like the answer box's "Show spaces"), so a lone space is never invisible; the
+    // sentence then says what · means (the Screen box beside it shows real, invisible spaces).
+    case 'out': {
+      const out = step.out ?? '';
+      sentence = fill(out.includes(' ') ? t.outSpaces : t.out, { ...base, text: out.replace(/ /g, '·').replace(/\n/g, '↵') });
+      break;
+    }
     case 'wait': sentence = fill(t.wait, base); break;
   }
   const note = lesson.lineNotes[step.line]?.[locale];

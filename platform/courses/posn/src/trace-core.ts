@@ -11,6 +11,10 @@ export interface Rounds { rows: Round[]; exit: { at: number; value: string } | n
 /** How a learner would write a value: digits for ints, the letter for chars, "?" while unset. */
 export const show = (value: CValue | undefined): string =>
   !value || value.t === 'unset' ? '?' : value.t === 'char' ? String.fromCharCode(value.v) : String(value.v);
+/** A value as C writes it inside code and sentences: a char as a C literal ('A', '['), anything else as show(). */
+export const literal = (value: CValue | undefined): string => (value?.t === 'char' ? `'${show(value)}'` : show(value));
+/** A letter the learner wrote (already read by norm), quoted like C when its column holds a char: I -> 'I'. */
+export const quoteIf = (char: boolean, text: string) => (char && text !== '' ? `'${text}'` : text);
 
 /** The trace stores this variable as a char (a letter): the learner writes the letter, e.g. A (or 'A'). */
 export const isCharVar = (trace: CompiledTrace, name: string) => trace.steps.some(step => step.set?.[name]?.t === 'char');
@@ -32,7 +36,9 @@ export const hlText = (code: string[], step: TraceStep) => (code[step.line - 1] 
 /**
  * Rounds of the table's loop. A round starts at a TRUE check of table.round and ends before the next
  * check. A cell holds its variable right after the LAST run of its column's line in that round (or, for
- * at:'start', the value when the round starts). revealAt = the step that first makes that value visible.
+ * at:'start', the value when the round starts). revealAt = the step that first makes that value visible:
+ * never before its round starts, so a variable written once before the loop (x = 2) does not show every
+ * round of the computer's table (and the round count) at step 1.
  */
 export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: string[]): Rounds {
   const all = states(trace); const rows: Round[] = []; let exit: Rounds['exit'] = null; let current: Round | null = null;
@@ -44,7 +50,7 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
       current = null;
       if (!step.cond) { exit = { at: i, value: show(all[i][table.round.var]) }; return; }
       const round: Round = { start: i, end: i, cells: {} };
-      for (const column of table.columns) if (column.at === 'start') round.cells[column.id] = { value: show(all[i][column.var]), revealAt: lastWrite(column.var, i) };
+      for (const column of table.columns) if (column.at === 'start') round.cells[column.id] = { value: show(all[i][column.var]), revealAt: Math.max(lastWrite(column.var, i), i) };
       current = round;
       return;
     }
@@ -58,6 +64,13 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
   if (current) rows.push(current);
   return { rows, exit };
 }
+
+/**
+ * The computer's table after `at` steps: a row appears only once its round has started (its TRUE check has run)
+ * and one of its cells is revealed, so the table never shows more rows than the rounds played so far.
+ */
+export const visibleRounds = (rounds: Rounds, table: TraceTable, at: number): Round[] =>
+  rounds.rows.filter(round => round.start < at && table.columns.some(column => (round.cells[column.id]?.revealAt ?? Infinity) < at));
 
 // ---- The answer box: marked like paper -------------------------------------------------------
 /** CRLF -> LF; blank lines around the whole answer and spaces at line ENDS never count; spaces INSIDE a
@@ -197,9 +210,13 @@ export function traceFacts(trace: CompiledTrace, rounds: Rounds, table: TraceTab
     last: rounds.rows.at(-1)?.cells[table.columns[0].id]?.value ?? '',
   };
 }
-/** An expression with each variable replaced by its value: 'sum + y' -> '2 + 4'. */
+/**
+ * An expression with each variable replaced by its value: 'sum + y' -> '2 + 4', "ch1 <= 'Z'" -> "'A' <= 'Z'".
+ * A char value is written as a C literal; the program's own quoted literals ('B', "%c") are left as they are.
+ */
 export const substitute = (expression: string, memory: State) =>
-  expression.replace(/[A-Za-z_]\w*/g, name => (name in memory ? show(memory[name]) : name));
+  expression.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[A-Za-z_]\w*/g, token =>
+    (/^['"]/.test(token) || !(token in memory) ? token : literal(memory[token])));
 
 // ---- The draft: total parser, small serializer ----------------------------------------------------
 export const MAX_DRAFT = 20000; const CELL = 12; const ANSWER = 2000;
