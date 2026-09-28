@@ -106,6 +106,9 @@ describe('replay gates keep the no-hint bonus honest', () => {
   it('never shows the answer before a pass or reveal (random papers, answers and hint levels)', () => {
     let seed = 7; const rand = (n: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
     const answerLine = lines(trace.stdout)[0]; const lastSum = grid.at(-1)![2];
+    // Narration depends only on the step, so say every step once (keeps the 3,000 cases fast).
+    const mentions = new RegExp(`\\b${answerLine}\\b`);
+    const said = { en: trace.steps.map((_, i) => narrate(lesson, trace, rounds, i, 'en', all)), th: trace.steps.map((_, i) => narrate(lesson, trace, rounds, i, 'th', all)) };
     for (let run = 0; run < 3000; run++) {
       const count = rand(14);
       const rows = Array.from({ length: count }, (_, r) => table.columns.map((_, c) => {
@@ -121,7 +124,7 @@ describe('replay gates keep the no-hint bonus honest', () => {
       expect(seen.some(step => step.kind === 'out')).toBe(false);
       if (!wroteLastSum) {
         expect(all.slice(0, stop).some(memory => show(memory.sum) === lastSum)).toBe(false);
-        for (let i = 0; i < stop; i++) for (const locale of ['en', 'th'] as const) expect(narrate(lesson, trace, rounds, i, locale, all)).not.toMatch(new RegExp(`\\b${answerLine}\\b`));
+        for (const locale of ['en', 'th'] as const) expect(said[locale].slice(0, stop).filter(sentence => mentions.test(sentence))).toEqual([]);
       }
     }
   });
