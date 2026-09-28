@@ -29,7 +29,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
   return (
     <section className="trace-scratch" aria-labelledby={`${id}-work-title`}>
       <h3 id={`${id}-work-title`}>{t.workingTitle}</h3>
-      <p id={`${id}-work-help`} className="trace-help">{t.workingHelp}</p>
+      <p id={`${id}-work-help`} className="trace-help"><Prose text={t.workingHelp}/></p>
       <div className="trace-focus-line" aria-hidden="true">
         <ArrowRight size={16} strokeWidth={2.5}/> {fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr">{stripCode}</code>
       </div>

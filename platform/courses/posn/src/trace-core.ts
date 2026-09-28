@@ -177,17 +177,20 @@ export const fill = (template: string, values: Record<string, string | number>) 
   template.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all));
 /**
  * Values for worked-answer and recap templates, all taken from the compiled trace. {series} is the column before
- * the guard column, {sums} the guard column, one value per round; a round where that column's line did not run
- * adds nothing, and a table with no guard (or a guard in the first column) gives '' instead of failing.
+ * the guard column, {sums} the guard column, one value per round, and {total} the guard's last value (what a running
+ * sum ends at, e.g. the number inside "SUM = 87"); a round where that column's line did not run adds nothing, and a
+ * table with no guard (or a guard in the first column) gives '' instead of failing.
  */
 export function traceFacts(trace: CompiledTrace, rounds: Rounds, table: TraceTable) {
   const at = table.columns.findIndex(column => column.guard);
   const values = (column: TraceColumn | undefined) =>
     column ? rounds.rows.flatMap(round => (round.cells[column.id] ? [round.cells[column.id].value] : [])) : [];
+  const guard = values(at >= 0 ? table.columns[at] : undefined);
   return {
     output: lines(trace.stdout).join(' / '),
     series: values(at > 0 ? table.columns[at - 1] : undefined).join(' + '),
-    sums: values(at >= 0 ? table.columns[at] : undefined).join(', '),
+    sums: guard.join(', '),
+    total: guard.at(-1) ?? '',
     rounds: rounds.rows.length,
     exit: rounds.exit?.value ?? '',
     first: rounds.rows[0]?.cells[table.columns[0].id]?.value ?? '',

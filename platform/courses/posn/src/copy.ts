@@ -1,4 +1,6 @@
 // All player text, English and Thai. Lesson-specific text lives in the lesson data (lessons/*.ts).
+import type { Locale, TraceLesson } from './types.ts';
+
 // {name} placeholders are filled by fill() in trace-core.ts; {learner} is the learner's display name (see Prose). Code tokens stay Latin and are wrapped in
 // <code translate="no"> by the components, never translated.
 export const traceCopy = {
@@ -19,6 +21,7 @@ export const traceCopy = {
     showSpaces: 'Show spaces', checkerReads: 'The checker reads:',
     markSummary: 'How it’s marked: {points}',
     markScheme: '{points} when every printed line is exactly right. Spaces at the start or end of a line don’t count (our practice rule). Like the real paper, only the answer box is marked; the working space is for you.',
+    markSchemeExact: '{points} when every printed line is exactly right. In this question the spaces at the start of a line count; spaces at the end of a line don’t (our practice rule). Like the real paper, only the answer box is marked; the working space is for you.',
     handIn: 'Hand in my answer', handingIn: 'Checking…', writeFirst: 'Write your answer in the answer box first.', changedSince: 'Changed since you handed in',
     saveError: 'Your answer was checked, but the result could not be saved. Hand in again to retry.',
     resultTitle: 'Hand-in {n}:', notYet: 'Not yet: the program prints something different.', exact: 'Exactly right!', score: '{got} of {points}',
@@ -38,6 +41,7 @@ export const traceCopy = {
     watchRound: 'Watch up to the end of round {round}', showAnswer: 'Show one answer', showAnswerLocked: 'Opens after both hints.',
     confirmAnswer: 'Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson.',
     confirmYes: 'Open it', confirmNo: 'Not now', workedTitle: 'Worked answer', computerTable: 'The computer’s table',
+    workedScreen: 'What the program prints:', workedScreenSpaces: 'What the program prints (each · is one space):',
     replayTitle: 'Computer’s turn', watchComputer: 'Watch the computer trace it', replaySource: 'Recorded from this C program compiled with {compiler}. Your browser only replays it.',
     close: 'Close', start: 'Start', back: 'Back one step', next: 'Next step', nextRound: 'Next round', play: 'Play', pause: 'Pause', end: 'End', toPause: 'Go to the pause', showAllLines: 'Show all lines',
     replayLabel: 'Replay', stepN: 'Step {n}', stepNofM: 'Step {n} of {m}', sliderText: 'Step {n}, line {line}, round {round}', beforeStart: 'Nothing has run yet.',
@@ -78,6 +82,7 @@ export const traceCopy = {
     showSpaces: 'แสดงช่องว่าง', checkerReads: 'เครื่องตรวจอ่านได้ว่า:',
     markSummary: 'วิธีตรวจ: {points}',
     markScheme: 'ได้ {points} เมื่อทุกบรรทัดที่พิมพ์ตรงทุกตัวอักษร ช่องว่างที่หัวหรือท้ายบรรทัดไม่นับ (กติกาฝึกของเรา) เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
+    markSchemeExact: 'ได้ {points} เมื่อทุกบรรทัดที่พิมพ์ตรงทุกตัวอักษร ข้อนี้นับช่องว่างที่หัวบรรทัดด้วย ส่วนช่องว่างท้ายบรรทัดไม่นับ (กติกาฝึกของเรา) เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
     handIn: 'ส่งคำตอบ', handingIn: 'กำลังตรวจ…', writeFirst: 'เขียนคำตอบในช่องคำตอบก่อนนะ', changedSince: 'แก้ไขหลังส่งคำตอบแล้ว',
     saveError: 'ตรวจคำตอบแล้ว แต่ยังบันทึกผลไม่ได้ ส่งคำตอบอีกครั้งเพื่อบันทึก',
     resultTitle: 'ส่งครั้งที่ {n}:', notYet: 'ยังไม่ใช่: โปรแกรมพิมพ์ออกมาไม่ตรงกับคำตอบนี้', exact: 'ถูกต้องเป๊ะ {learner}!', score: '{got} จาก {points}',
@@ -97,6 +102,7 @@ export const traceCopy = {
     watchRound: 'ดูรีเพลย์ถึงจบรอบที่ {round}', showAnswer: 'ดูตัวอย่างคำตอบ', showAnswerLocked: 'เปิดได้หลังใช้คำใบ้ครบ 2 ข้อ',
     confirmAnswer: 'เปิดตัวอย่างคำตอบหรือไม่? ยังต้องเขียนและส่งคำตอบเอง แต่จะไม่ได้โบนัสการไม่ใช้คำใบ้ในบทเรียนนี้',
     confirmYes: 'เปิดเลย', confirmNo: 'ยังก่อน', workedTitle: 'ตัวอย่างคำตอบ', computerTable: 'ตารางของคอมพิวเตอร์',
+    workedScreen: 'สิ่งที่โปรแกรมพิมพ์ออกมา:', workedScreenSpaces: 'สิ่งที่โปรแกรมพิมพ์ออกมา (· แต่ละจุดคือช่องว่าง 1 ช่อง):',
     replayTitle: 'ถึงตาคอมพิวเตอร์', watchComputer: 'ดูคอมพิวเตอร์ไล่โค้ด', replaySource: 'บันทึกจากโปรแกรม C นี้ที่คอมไพล์ด้วย {compiler} เบราว์เซอร์แค่เล่นซ้ำเท่านั้น',
     close: 'ปิด', start: 'เริ่มใหม่', back: 'ย้อนหนึ่งขั้น', next: 'ขั้นต่อไป', nextRound: 'รอบถัดไป', play: 'เล่น', pause: 'หยุด', end: 'ไปตอนจบ', toPause: 'ไปจุดที่หยุด', showAllLines: 'แสดงทุกบรรทัด',
     replayLabel: 'รีเพลย์', stepN: 'ขั้นที่ {n}', stepNofM: 'ขั้นที่ {n} จาก {m}', sliderText: 'ขั้นที่ {n} บรรทัด {line} รอบที่ {round}', beforeStart: 'ยังไม่มีอะไรทำงาน',
@@ -150,3 +156,12 @@ export const narrationCopy = {
     runsOne: 'ทำบรรทัด {n}', runsMany: 'ทำบรรทัด {from}–{to}', skipOne: 'ข้ามบรรทัด {n}', skipMany: 'ข้ามบรรทัด {from}–{to}',
   },
 } as const;
+
+type Widen<T> = { [K in keyof T]: T[K] extends readonly string[] ? readonly string[] : string };
+/** The player copy for one language (EN and TH have the same keys: checked in trace-data.test). */
+export type PlayerCopy = Widen<typeof traceCopy.en>;
+/** The player copy for one language, with the lesson's own rewording (TraceLesson.copy) where it has one. */
+export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'>): PlayerCopy {
+  const own = Object.entries(lesson?.copy ?? {}).flatMap(([key, value]) => (value ? [[key, value[locale]] as const] : []));
+  return own.length ? { ...traceCopy[locale], ...Object.fromEntries(own) } : traceCopy[locale];
+}

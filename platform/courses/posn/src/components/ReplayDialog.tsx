@@ -76,7 +76,7 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   const lamp = checkLamp(lesson, trace, rounds, at, locale, memory);
   const status = open ? fill(t.stepN, { n: at }) : fill(t.stepNofM, { n: at, m: total });
   const roundText = r >= 0 ? fill(t.roundNow, { round: r + 1, var: table.round.var, value: show(memory[rounds.rows[r].start][table.round.var]) }) : '';
-  const reasonText = at === gate.limit && gate.reason !== 'all' ? pauseReason(t, gate.reason) : at === total ? fill(t.ended, { output: lines(trace.stdout).join(' / ') }) : '';
+  const reasonText = at === gate.limit && gate.reason !== 'all' ? pauseReason(t, gate.reason) : at === total ? fill(t.ended, { output: lines(trace.stdout, lesson.spacing).join(' / ') }) : '';
   const sliderText = step ? fill(t.sliderText, { n: at, line: step.line, round: r >= 0 ? r + 1 : '–' }) : t.beforeStart;
 
   const quizMemory = stop ? memory[stop.at - 1] ?? {} : {};

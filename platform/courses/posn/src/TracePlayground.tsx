@@ -70,7 +70,7 @@ const checkLabel = (check: OutputCheck): Copy => ({
 });
 
 function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
-  const { lesson, locale, trace } = props; const table = lesson.table; const id = lesson.id; const t = copyFor(locale);
+  const { lesson, locale, trace } = props; const table = lesson.table; const id = lesson.id; const t = copyFor(locale, lesson);
   const code = useMemo(() => codeLines(lesson.code), [lesson]);
   const rounds = useMemo(() => deriveRounds(trace, table, code), [trace, table, code]);
   const memory = useMemo(() => states(trace), [trace]);

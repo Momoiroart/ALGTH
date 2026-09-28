@@ -1,12 +1,11 @@
 // Shared, React-free helpers for the POSN player components.
-import { traceCopy } from '../copy.ts';
+import { playerCopy, type PlayerCopy } from '../copy.ts';
 import { fill, type Rounds, type State } from '../trace-core.ts';
 import type { CompiledTrace, Locale, TraceColumn, TraceLesson } from '../types.ts';
 
-type Widen<T> = { [K in keyof T]: T[K] extends readonly string[] ? readonly string[] : string };
-/** The player copy for one language (EN and TH must have the same keys: checked here and in trace-data.test). */
-export type PlayerCopy = Widen<typeof traceCopy.en>;
-export const copyFor = (locale: Locale): PlayerCopy => traceCopy[locale];
+export type { PlayerCopy };
+/** The player copy for one language, with the lesson's own rewording (TraceLesson.copy) when a lesson is given. */
+export const copyFor = (locale: Locale, lesson?: Pick<TraceLesson, 'copy'>): PlayerCopy => playerCopy(locale, lesson);
 
 /** Everything a presentational component may read about the lesson being played. */
 export interface Ctx {

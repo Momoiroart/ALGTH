@@ -1,6 +1,6 @@
 // One plain sentence per replayed step, in English or Thai, built only from compiled trace values.
 import { roleOf, loopRounds, spanLines, type CheckRole } from './conditions.ts';
-import { narrationCopy, traceCopy } from './copy.ts';
+import { narrationCopy, playerCopy } from './copy.ts';
 import { before, codeLines, fill, hlText, show, states, substitute, type Rounds, type State } from './trace-core.ts';
 import type { CompiledTrace, LineSpan, Locale, TraceLesson } from './types.ts';
 
@@ -55,7 +55,8 @@ export function narrate(lesson: TraceLesson, trace: CompiledTrace, rounds: Round
       sentence = fill(t.assign, { ...base, lhs, filled: substitute(rhs, old) });
       break;
     }
-    case 'out': sentence = fill(t.out, { ...base, text: (step.out ?? '').replace(/\n/g, '↵') }); break;
+    // A printed space is shown as · (like the answer box's "Show spaces"), so a lone space is never invisible.
+    case 'out': sentence = fill(t.out, { ...base, text: (step.out ?? '').replace(/ /g, '·').replace(/\n/g, '↵') }); break;
     case 'wait': sentence = fill(t.wait, base); break;
   }
   const note = lesson.lineNotes[step.line]?.[locale];
@@ -72,7 +73,7 @@ export function checkLamp(lesson: TraceLesson, trace: CompiledTrace, rounds: Rou
   let i = Math.min(at, trace.steps.length) - 1;
   while (i >= 0 && trace.steps[i].kind !== 'cond') i--;
   if (i < 0) return null;
-  const t = traceCopy[locale]; const code = codeLines(lesson.code);
+  const t = playerCopy(locale, lesson); const code = codeLines(lesson.code);
   const { role, cond, values } = readCheck(lesson, trace, rounds, code, i, all);
   switch (role.role) {
     case 'table': return { step: i, state: cond, label: t.loopCheck, text: fill(cond ? t.lampTrue : t.lampFalse, values) };

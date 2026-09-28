@@ -73,6 +73,8 @@
 .trace-player[data-wide] .trace-panel .trace-predict .trace-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .trace-player[data-wide] .trace-panel .trace-predict .trace-btn{padding:6px 8px;font-size:15px;line-height:1.25}
 .trace-player[data-wide] .trace-answer textarea{height:76px;min-height:76px}
+/* Where supported, the answer box grows with what the learner writes (a six-line answer is not squeezed into 76px). */
+@supports (field-sizing:content){.trace-player[data-wide] .trace-answer textarea{height:auto}}
 .trace-code-lines{list-style:none;font:16px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;white-space:pre;overflow-x:auto;tab-size:4;margin:0;padding:8px 8px 8px 0;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-background);color:var(--color-ink)}
 .trace-code-lines li{display:flex;align-items:baseline;min-height:24px;line-height:1.5;border-left:4px solid transparent}
 .trace-code-lines li[data-current]{background:var(--color-primary-soft);border-left-color:var(--color-primary)}
@@ -111,7 +113,7 @@
 
 /* Answer box */
 .trace-answer label:not(.trace-check){font-weight:800}
-.trace-answer textarea{width:100%;min-height:96px;font:18px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;border:2px solid var(--color-ink);border-radius:12px;padding:10px;background:var(--color-surface);color:var(--color-ink);resize:vertical}
+.trace-answer textarea{width:100%;min-height:96px;font:18px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;border:2px solid var(--color-ink);border-radius:12px;padding:10px;background:var(--color-surface);color:var(--color-ink);resize:vertical;field-sizing:content;max-height:60vh}
 .trace-answer textarea[aria-invalid=true]{border-style:dashed;border-width:3px}
 .trace-check{display:inline-flex;align-items:center;gap:10px;min-height:var(--target-size);cursor:pointer;justify-self:start}
 .trace-check input{width:22px;height:22px;accent-color:var(--color-primary)}
@@ -138,6 +140,10 @@
 .trace-hint,.trace-worked{display:grid;gap:8px;padding:12px;border-radius:var(--radius-control);background:var(--color-background);border:1px solid var(--color-border)}
 .trace-hint h4,.trace-worked h4{display:flex;align-items:center;gap:8px}
 .trace-hint .trace-btn,.trace-worked .trace-btn{justify-self:start}
+/* Program output inside prose keeps its spaces ("13  80" is not "13 80"); a multi-line output is shown as printed. */
+.trace-worked>p,.trace-say p{white-space:pre-wrap}
+.trace-worked-screen{display:grid;gap:4px;min-width:0}
+.trace-output{margin:0;padding:8px 12px;overflow-x:auto;font:16px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;white-space:pre;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-surface);color:var(--color-ink)}
 
 /* Explain, notebook, source */
 .trace-explain,.trace-notebook{display:grid;gap:12px;padding:16px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);min-width:0}
