@@ -161,8 +161,12 @@ revoke all on import_private.import_batches,import_private.import_source_chunks,
 create function import_private.reject_import_mutation() returns trigger
 language plpgsql set search_path=pg_catalog as $$
 begin
+ if tg_op='TRUNCATE' then
+  raise exception 'Import tables cannot be truncated' using errcode='55000';
+ end if;
  -- A custom GUC alone is not authority. UPDATE and metadata deletion never use
- -- this exception; only trusted postgres may delete this exact batch's payload.
+ -- this exception; trusted postgres can set the exact batch flag directly,
+ -- so the flag is an accidental-deletion guard, not an operator security boundary.
  if tg_table_name='import_batches' then
   raise exception 'Import batch metadata is retained' using errcode='55000';
  end if;
@@ -192,6 +196,14 @@ create trigger immutable_import_proposal before update on import_private.import_
  for each row execute function import_private.guard_staging_update();
 create trigger no_delete_import_staging before delete on import_private.import_staging
  for each row execute function import_private.reject_import_mutation();
+create trigger no_truncate_import_batches before truncate on import_private.import_batches
+ for each statement execute function import_private.reject_import_mutation();
+create trigger no_truncate_import_chunks before truncate on import_private.import_source_chunks
+ for each statement execute function import_private.reject_import_mutation();
+create trigger no_truncate_import_raw before truncate on import_private.import_raw
+ for each statement execute function import_private.reject_import_mutation();
+create trigger no_truncate_import_staging before truncate on import_private.import_staging
+ for each statement execute function import_private.reject_import_mutation();
 revoke all on function import_private.reject_import_mutation(),import_private.guard_staging_update()
  from public,anon,authenticated,service_role;
 
@@ -348,7 +360,7 @@ declare v_org uuid:=import_private.require_admin(); b import_private.import_batc
 begin
  select * into b from import_private.import_batches where id=p_batch and org_id=v_org for update;
  if b.id is null then raise exception 'Import unavailable' using errcode='42501'; end if;
- if b.status in ('discarded','purged') then raise exception 'Import is retired' using errcode='22023'; end if;
+ if b.status in ('discarded','purged') then raise exception 'Import is retired' using errcode='55000'; end if;
  if p_chunk_no is null or p_chunk_no not between 0 and 127 or p_base64 is null
     or length(p_base64)>349528 then raise exception 'Invalid import chunk' using errcode='22023'; end if;
  begin v_bytes:=decode(p_base64,'base64');
@@ -380,7 +392,7 @@ begin
  perform pg_advisory_xact_lock(hashtextextended(v_org::text||':import:'||b.expected_source_sha256,0));
  select * into b from import_private.import_batches where id=p_batch and org_id=v_org for update;
  if b.id is null then raise exception 'Import unavailable' using errcode='42501'; end if;
- if b.status in ('discarded','purged') then raise exception 'Import is retired' using errcode='22023'; end if;
+ if b.status in ('discarded','purged') then raise exception 'Import is retired' using errcode='55000'; end if;
  if p_expected_sha256 is null or p_expected_sha256 !~ '^[0-9a-f]{64}$' then
   raise exception 'Invalid source fingerprint' using errcode='22023';
  end if;
@@ -427,6 +439,7 @@ declare v_org uuid:=import_private.require_admin(); b import_private.import_batc
 begin
  select * into b from import_private.import_batches where id=p_batch and org_id=v_org for update;
  if b.id is null then raise exception 'Import unavailable' using errcode='42501'; end if;
+ if b.status in ('discarded','purged') then raise exception 'Import is retired' using errcode='55000'; end if;
  if p_expected_records is null or p_expected_records not between 0 and 100000
   or p_headers is null or cardinality(p_headers) not between 1 and 128
   or array_position(p_headers,null) is not null or octet_length(array_to_json(p_headers)::text)>65536
@@ -462,7 +475,7 @@ declare v_org uuid:=import_private.require_admin(); b import_private.import_batc
 begin
  select * into b from import_private.import_batches where id=p_batch and org_id=v_org for update;
  if b.id is null then raise exception 'Import unavailable' using errcode='42501'; end if;
- if b.status in ('discarded','purged') then raise exception 'Import is retired' using errcode='22023'; end if;
+ if b.status in ('discarded','purged') then raise exception 'Import is retired' using errcode='55000'; end if;
  if p_rows is null or jsonb_typeof(p_rows)<>'array' or jsonb_array_length(p_rows) not between 1 and 100
     or octet_length(p_rows::text)>524288 or p_after_record is null or p_after_record<1 then
   raise exception 'Invalid staged rows' using errcode='22023';
@@ -530,6 +543,7 @@ declare v_org uuid:=import_private.require_admin(); b import_private.import_batc
 begin
  select * into b from import_private.import_batches where id=p_batch and org_id=v_org for update;
  if b.id is null then raise exception 'Import unavailable' using errcode='42501'; end if;
+ if b.status in ('discarded','purged') then raise exception 'Import is retired' using errcode='55000'; end if;
  if p_expected_records is null or p_expected_records not between 0 and 100000
   or p_headers is null or cardinality(p_headers) not between 1 and 128
   or array_position(p_headers,null) is not null or octet_length(array_to_json(p_headers)::text)>65536
@@ -656,6 +670,7 @@ declare v_org uuid:=import_private.require_admin(); b import_private.import_batc
 begin
  select * into b from import_private.import_batches where id=p_batch and org_id=v_org for update;
  if b.id is null then raise exception 'Import unavailable' using errcode='42501'; end if;
+ if b.status in ('discarded','purged') then raise exception 'Import is retired' using errcode='55000'; end if;
  if b.status<>'staged' then raise exception 'Import review unavailable' using errcode='42501'; end if;
  select * into s from import_private.import_staging where batch_id=p_batch and record_no=p_record for update;
  if s.record_no is null then raise exception 'Import row unavailable' using errcode='42501'; end if;

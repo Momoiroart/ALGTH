@@ -1,6 +1,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
+-- A missing unique-row predicate must not pass by selecting a lucky first row.
+set local plpgsql.extra_errors='too_many_rows';
 select no_plan();
 
 -- Source, raw and proposal tables are private even before their RLS deny-all policies apply.
@@ -41,6 +43,11 @@ select ok(not (select bool_or(prosecdef) from pg_proc where oid in
  ('import_private.retire_import_batch(uuid,text,text)'::regprocedure,
  'import_private.release_import_payload(uuid,boolean)'::regprocedure)),
  'maintenance helpers use invoker rights, never elevate an application caller');
+
+-- TRUNCATE has no row DELETE events; protect every table even for postgres.
+select throws_ok(format('truncate table import_private.%I cascade',table_name),
+ '55000','Import tables cannot be truncated','statement-level TRUNCATE guard: '||table_name)
+ from unnest(array['import_batches','import_source_chunks','import_raw','import_staging']) table_name;
 
 -- Compare all rows, not a UUID prefix that new random IDs would never match.
 create function pg_temp.non_import_snapshot() returns jsonb language plpgsql as $$
@@ -230,6 +237,14 @@ select throws_ok($$delete from import_private.import_raw where batch_id=(select 
  '55000','Import source and parsed rows are immutable','raw DELETE is denied without maintenance scope');
 select throws_ok($$delete from import_private.import_staging where batch_id=(select id from test_batch)$$,
  '55000','Import source and parsed rows are immutable','staging DELETE is denied without maintenance scope');
+select set_config('import_private.delete_batch','e1000000-0000-4000-8000-000000000099',true);
+select throws_ok($$delete from import_private.import_source_chunks where batch_id=(select id from test_batch)$$,
+ '55000','Import source and parsed rows are immutable','postgres wrong-batch flag cannot delete source chunks');
+select throws_ok($$delete from import_private.import_raw where batch_id=(select id from test_batch)$$,
+ '55000','Import source and parsed rows are immutable','postgres wrong-batch flag cannot delete raw rows');
+select throws_ok($$delete from import_private.import_staging where batch_id=(select id from test_batch)$$,
+ '55000','Import source and parsed rows are immutable','postgres wrong-batch flag cannot delete staged rows');
+select set_config('import_private.delete_batch','',true);
 
 select throws_ok($$select public.append_import_rows((select id from test_batch),1,
  '[{"record_no":2,"raw_cells":["wrong"],"proposal":null,"problem_codes":[]}]'::jsonb)$$,
@@ -367,20 +382,34 @@ select is((select count(*)::integer from public.audit_log where action='import.d
  and entity_id in ((select id::text from test_batch),(select id::text from duplicate_batch))),2,
  'discard retry cannot duplicate audit');
 select throws_ok($$select public.append_import_chunk((select id from test_batch),0,
- (select encode(source_bytes,'base64') from test_input))$$,'22023','Import is retired',
+ (select encode(source_bytes,'base64') from test_input))$$,'55000','Import is retired',
  'late identical chunk retry cannot mutate a discarded batch');
 select throws_ok($$select public.append_import_rows((select id from test_batch),1,(select rows from test_rows))$$,
- '22023','Import is retired','late identical row retry cannot mutate a discarded batch');
+ '55000','Import is retired','late identical row retry cannot mutate a discarded batch');
 select throws_ok($$select public.seal_import_upload((select id from test_batch),
  (select encode(extensions.digest(source_bytes,'sha256'),'hex') from test_input))$$,
- '22023','Import is retired','late seal cannot revive discarded metadata');
+ '55000','Import is retired','late seal cannot revive discarded metadata');
 select throws_ok($$select public.set_import_disposition((select id from test_batch),3,2,'skip','late')$$,
- '42501','Import review unavailable','late review cannot mutate a discarded batch');
+ '55000','Import is retired','late review cannot mutate a discarded batch');
+select throws_ok($$select public.begin_import_stage((select id from test_batch),2,(select headers from test_input),
+ (select mapping from test_input),'normalizer-v1',date '2021-10-14',date '2026-09-25')$$,
+ '55000','Import is retired','late stage begin cannot refill discarded settings');
+select throws_ok($$select public.finish_import_stage((select id from test_batch),2,(select headers from test_input),
+ (select mapping from test_input),'normalizer-v1',date '2021-10-14',date '2026-09-25')$$,
+ '55000','Import is retired','late stage finish cannot revive a discarded batch');
 create temp table corrected_batch as select (public.begin_import_upload(
  'e1000000-0000-4000-8000-000000000001','history.csv',
  (select octet_length(source_bytes) from test_input),'teaching_feedback_csv',
  (select encode(extensions.digest(source_bytes,'sha256'),'hex') from test_input))->>'id')::uuid id;
 select isnt((select id from corrected_batch),(select id from test_batch),'same key creates a new batch after retirement');
+select lives_ok($$select public.begin_import_upload('e1000000-0000-4000-8000-000000000001','history.csv',
+ (select octet_length(source_bytes) from test_input),'teaching_feedback_csv',
+ (select encode(extensions.digest(source_bytes,'sha256'),'hex') from test_input))$$,
+ 'original key retry selects one active generation without an ambiguous row match');
+select is((public.begin_import_upload('e1000000-0000-4000-8000-000000000001','history.csv',
+ (select octet_length(source_bytes) from test_input),'teaching_feedback_csv',
+ (select encode(extensions.digest(source_bytes,'sha256'),'hex') from test_input))->>'id')::uuid,
+ (select id from corrected_batch),'original key retry returns corrected batch, not retired predecessor');
 select public.append_import_chunk((select id from corrected_batch),0,(select encode(source_bytes,'base64') from test_input));
 select is((public.seal_import_upload((select id from corrected_batch),
  (select encode(extensions.digest(source_bytes,'sha256'),'hex') from test_input))->>'status'),
@@ -393,6 +422,14 @@ select is((public.append_import_rows((select id from corrected_batch),1,(select 
  2,'new batch accepts rows while original source remains immutable');
 select is((select parser_version from import_private.import_batches where id=(select id from test_batch)),
  'normalizer-v1','old pinned parser metadata is unchanged by restaging');
+create temp table third_batch as select (public.begin_import_upload(
+ 'e1000000-0000-4000-8000-000000000004','third.csv',
+ (select octet_length(source_bytes) from test_input),'teaching_feedback_csv',
+ (select encode(extensions.digest(source_bytes,'sha256'),'hex') from test_input))->>'id')::uuid id;
+select public.append_import_chunk((select id from third_batch),0,(select encode(source_bytes,'base64') from test_input));
+select is((public.seal_import_upload((select id from third_batch),
+ (select encode(extensions.digest(source_bytes,'sha256'),'hex') from test_input))->>'duplicate_of')::uuid,
+ (select id from corrected_batch),'third identical source resolves to corrected canonical batch');
 
 -- Purge erases raw private data and identifying metadata, but retains opaque
 -- IDs/hashes/counts/audit. Linked duplicates cannot retain their old filenames.
@@ -402,6 +439,14 @@ select is((import_private.retire_import_batch((select id from test_batch),'purge
 select is(current_setting('import_private.delete_batch',true),'prior-operator-scope',
  'purge restores even a pre-existing transaction-local flag');
 select set_config('import_private.delete_batch','',true);
+select throws_ok($$select public.begin_import_stage((select id from test_batch),2,(select headers from test_input),
+ (select mapping from test_input),'normalizer-v1',date '2021-10-14',date '2026-09-25')$$,
+ '55000','Import is retired','purged stage begin cannot refill erased settings');
+select throws_ok($$select public.finish_import_stage((select id from test_batch),2,(select headers from test_input),
+ (select mapping from test_input),'normalizer-v1',date '2021-10-14',date '2026-09-25')$$,
+ '55000','Import is retired','purged stage finish reports retirement before missing metadata');
+select throws_ok($$select public.set_import_disposition((select id from test_batch),3,2,'skip','late')$$,
+ '55000','Import is retired','purged review reports retirement before missing row');
 select is((select count(*)::integer from import_private.import_source_chunks where batch_id=(select id from test_batch)),0,
  'purge removes exact source bytes');
 select is((select count(*)::integer from import_private.import_raw where batch_id=(select id from test_batch)),0,
@@ -447,4 +492,5 @@ select is(pg_temp.non_import_snapshot(),(select value from before_import),
 select * from finish();
 rollback;
 select 'ROLLBACK_CONFIRMED|'||count(*) from import_private.import_batches
- where upload_key in ('e1000000-0000-4000-8000-000000000001','e1000000-0000-4000-8000-000000000002','e1000000-0000-4000-8000-000000000003');
+ where upload_key in ('e1000000-0000-4000-8000-000000000001','e1000000-0000-4000-8000-000000000002',
+  'e1000000-0000-4000-8000-000000000003','e1000000-0000-4000-8000-000000000004');

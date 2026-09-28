@@ -58,7 +58,7 @@ that rows have been added to class history. Explicit identity mapping, corrected
 proposals, legacy-student linking and transactional nonpayable materialization
 are subsequent work in this same Phase 6 implementation.
 
-Source-only checkpoint: migration `20260929010000_import_staging.sql` has not
+Source-only checkpoint: migration `20260929060000_import_staging.sql` has not
 been installed in the shared app database. Isolated security/rollback tests pass
 69 assertions, and real normalizer/client-shaped pages stage 37,098 synthetic
 records on the clone. Browser tests use the real worker and synthetic intercepted

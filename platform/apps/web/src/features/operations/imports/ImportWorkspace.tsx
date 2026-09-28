@@ -21,6 +21,7 @@ function validHistoryDay(day: string): boolean {
 const emptyPage = <T,>(): ImportPage<T> => ({ items: [], nextCursor: null, totalCount: 0 });
 function code(error: unknown): string { return error instanceof Error ? error.message : 'request_failed'; }
 function errorText(error: string, c: ImportCopy): string { return (c.errors[error as keyof typeof c.errors] ?? c.errors.request_failed).replace('{columns}', String(MAX_IMPORT_COLUMNS)); }
+function batchName(batch: ImportBatch, c: ImportCopy): string { return batch.state === 'purged' ? c.purgedName : batch.name; }
 const FILE_ERRORS = new Set(['file_limits', 'invalid_file', 'invalid_csv', 'empty_file', 'row_too_large', 'wrong_file']);
 function issueText(problem: string, c: ImportCopy): string {
   const pupil = /^student_([1-8])_(orphan_details|comment_too_long)$/.exec(problem);
@@ -70,8 +71,8 @@ export function ImportWorkspace({ api }: { api: ImportApi }) {
       <div className="import-batch-picker" aria-busy={loading}>
         <label className="ops-field">{c.chooseBatch}<select value={selected?.id ?? ''} disabled={loading || uploading || Boolean(error)} onChange={e => { const batch = page.items.find(item => item.id === e.target.value); if (batch) select(batch); }}>
           <option value="">{loading ? c.loading : c.chooseBatch}</option>
-          {selected && !page.items.some(item => item.id === selected.id) && <option value={selected.id}>{selected.name} · {c.state[selected.state]}</option>}
-          {page.items.map(batch => <option key={batch.id} value={batch.id}>{batch.name} · {c.state[batch.state]}</option>)}
+          {selected && !page.items.some(item => item.id === selected.id) && <option value={selected.id}>{batchName(selected, c)} · {c.state[selected.state]}</option>}
+          {page.items.map(batch => <option key={batch.id} value={batch.id}>{batchName(batch, c)} · {c.state[batch.state]}</option>)}
         </select></label>
         <Pages c={c} disabled={loading || uploading || Boolean(error)} previous={cursors.length ? () => setCursors(v => v.slice(0, -1)) : undefined} next={page.nextCursor ? () => setCursors(v => [...v, page.nextCursor!]) : undefined} />
       </div>
@@ -98,6 +99,7 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
   const [done, setDone] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
+  const pausedRef = useRef<HTMLParagraphElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const studentDetails = useRef<HTMLDetailsElement>(null);
   const controls = useRef<Record<string, HTMLElement | null>>({});
@@ -121,6 +123,7 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
     if (FILE_ERRORS.has(error)) fileInput.current?.focus();
     else if (error !== 'validation') errorRef.current?.focus();
   }, [error, busy]);
+  useEffect(() => { if (paused && !busy) pausedRef.current?.focus(); }, [paused, busy]);
   const clearInvalid = (field: string) => setInvalidFields(previous => {
     if (!previous[field]) return previous;
     const next = { ...previous }; delete next[field]; return next;
@@ -145,20 +148,30 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
     const invalid: Record<string, string> = {};
     if (!file || !inspection) invalid.file = c.fileRequired;
     else {
-      const used = new Set<number>();
-      for (const field of IMPORT_FIELDS) {
+      if (settingsLocked && IMPORT_FIELDS.some(field => {
         const index = mapping[field];
-        if (index == null) invalid[field] = c.mappingRequired;
-        else if (!Number.isInteger(index) || index < 0 || index >= inspection.headers.length) invalid[field] = c.mappingInvalid;
-        else if (used.has(index)) invalid[field] = c.mappingDuplicate;
-        else used.add(index);
+        return index != null && (!Number.isInteger(index) || index < 0 || index >= inspection.headers.length);
+      })) {
+        setInvalidFields({}); setError('wrong_file'); return;
+      }
+      if (!settingsLocked) {
+        const used = new Set<number>();
+        for (const field of IMPORT_FIELDS) {
+          const index = mapping[field];
+          if (index == null) invalid[field] = c.mappingRequired;
+          else if (!Number.isInteger(index) || index < 0 || index >= inspection.headers.length) invalid[field] = c.mappingInvalid;
+          else if (used.has(index)) invalid[field] = c.mappingDuplicate;
+          else used.add(index);
+        }
       }
     }
-    if (!range.from) invalid.from = c.dateRequired;
-    else if (!validHistoryDay(range.from)) invalid.from = c.dateRange;
-    if (!range.to) invalid.to = c.dateRequired;
-    else if (!validHistoryDay(range.to)) invalid.to = c.dateRange;
-    else if (range.from && range.from > range.to) invalid.to = c.dateOrder;
+    if (!settingsLocked) {
+      if (!range.from) invalid.from = c.dateRequired;
+      else if (!validHistoryDay(range.from)) invalid.from = c.dateRange;
+      if (!range.to) invalid.to = c.dateRequired;
+      else if (!validHistoryDay(range.to)) invalid.to = c.dateRange;
+      else if (range.from && range.from > range.to) invalid.to = c.dateOrder;
+    }
     if (!confirmed) invalid.confirm = c.confirmRequired;
     if (Object.keys(invalid).length) { setInvalidFields(invalid); setFocusInvalid(Object.keys(invalid)[0]); return; }
     if (!file || !inspection) return; // The field errors above own the user-visible path.
@@ -174,6 +187,16 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
       if (task.signal.aborted) setPaused(true);
       else {
         const failure = code(e);
+        if (failure === 'retired') {
+          let terminal = latestBatch.current;
+          if (terminal && terminal.state !== 'discarded' && terminal.state !== 'purged') {
+            try { terminal = await api.loadBatch(terminal.id); } catch { /* Keep safe generic retired guidance. */ }
+          }
+          if (terminal?.state === 'discarded' || terminal?.state === 'purged') {
+            latestBatch.current = terminal; setReceipt(terminal); onReceipt(terminal);
+          } else { latestBatch.current = null; setReceipt(null); }
+          setFile(null); setInspection(null); setMapping({}); setRange(DEFAULT_RANGE); setConfirmed(false); setProgress(null); setInvalidFields({});
+        }
         if (failure === 'settings_pinned' && latestBatch.current) {
           setReceipt(latestBatch.current); setMapping(latestBatch.current.columnMap);
           setRange(latestBatch.current.historyRange); setConfirmed(false);
@@ -192,18 +215,19 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
       aria-invalid={Boolean(invalidFields[field]) || undefined} aria-describedby={invalidFields[field] ? `import-error-${field}` : undefined}
       onChange={e => { setMapping(v => ({ ...v, [field]: e.target.value === '' ? null : Number(e.target.value) })); setConfirmed(false); clearInvalid(field); }}>
       <option value="">{c.unmapped}</option>{inspection?.headers.map((header, index) => <option key={index} value={index}>{index + 1}. {header || `${c.column} ${index + 1}`}</option>)}
-    </select>{invalidFields[field] && <small id={`import-error-${field}`} className="import-field-error" role="alert">{invalidFields[field]}</small>}</div>;
+    </select>{invalidFields[field] && <small id={`import-error-${field}`} className="import-field-error">{invalidFields[field]}</small>}</div>;
   }
   const progressText = progress?.phase === 'uploading' ? c.uploading : progress?.phase === 'staging' ? c.staging : c.reading;
   const disabledReason = unavailable ? c.stageUnavailable : done ? c.stageComplete : '';
   return <form className="import-upload" onSubmit={submit} noValidate>
+    {Object.keys(invalidFields).length > 0 && <p id="import-validation-summary" className="import-resume-note" role="status">{c.validationSummary}</p>}
     <fieldset disabled={Boolean(busy)} aria-busy={Boolean(busy)}>
       <label className="ops-field import-file-picker" htmlFor="import-file">{c.file}<span className="import-file-action"><span>{c.chooseFileButton}</span><span className="import-file-name">{file?.name ?? c.noFileChosen}</span></span>
         <input ref={element => { fileInput.current = element; controls.current.file = element; }} id="import-file" type="file" accept=".csv,text/csv"
           aria-invalid={fileError || Boolean(invalidFields.file) || undefined} aria-describedby={fileError || invalidFields.file ? 'import-file-help import-file-error' : 'import-file-help'}
           onChange={e => { clearInvalid('file'); void inspect(e.target.files?.[0] ?? null); }} /></label>
       <p id="import-file-help" className="ops-muted">{c.fileHelp}</p>
-      {(fileError || invalidFields.file) && <p id="import-file-error" className="import-field-error" role="alert">{fileError ? errorText(error, c) : invalidFields.file}{filePositionText && ` ${filePositionText}`}</p>}
+      {(fileError || invalidFields.file) && <p id="import-file-error" className="import-field-error">{fileError ? errorText(error, c) : invalidFields.file}{filePositionText && ` ${filePositionText}`}</p>}
       {currentBatch?.canResume && <p className="import-resume-note">{c.resumeHelp}</p>}
       {!inspection && <p>{busy === 'inspect' ? c.reading : c.chooseFile}</p>}
       {inspection && <>
@@ -216,14 +240,14 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
         <details ref={studentDetails} className="import-student-mapping"><summary>{c.studentFields} <span>{IMPORT_STUDENT_FIELDS.filter(field => mapping[field] != null).length}/24</span></summary><div className="import-mapping">{IMPORT_STUDENT_FIELDS.map(mappingField)}</div></details>
         <h3>{c.range}</h3><div className="import-dates"><div className="ops-field"><label htmlFor="import-from">{c.from}</label><input id="import-from" ref={element => { controls.current.from = element; }} type="date" value={range.from} min={MIN_HISTORY_DAY} max={MAX_HISTORY_DAY} disabled={settingsLocked} required
           aria-invalid={Boolean(invalidFields.from) || undefined} aria-describedby={invalidFields.from ? 'import-error-from' : undefined}
-          onChange={e => { setRange(v => ({ ...v, from: e.target.value })); setConfirmed(false); clearInvalid('from'); }} />{invalidFields.from && <small id="import-error-from" className="import-field-error" role="alert">{invalidFields.from}</small>}</div>
+          onChange={e => { setRange(v => ({ ...v, from: e.target.value })); setConfirmed(false); clearInvalid('from'); }} />{invalidFields.from && <small id="import-error-from" className="import-field-error">{invalidFields.from}</small>}</div>
           <div className="ops-field"><label htmlFor="import-to">{c.to}</label><input id="import-to" ref={element => { controls.current.to = element; }} type="date" value={range.to} disabled={settingsLocked} min={range.from > MIN_HISTORY_DAY ? range.from : MIN_HISTORY_DAY} max={MAX_HISTORY_DAY} required
             aria-invalid={Boolean(invalidFields.to) || undefined} aria-describedby={invalidFields.to ? 'import-error-to' : undefined}
-            onChange={e => { setRange(v => ({ ...v, to: e.target.value })); setConfirmed(false); clearInvalid('to'); }} />{invalidFields.to && <small id="import-error-to" className="import-field-error" role="alert">{invalidFields.to}</small>}</div></div><p className="ops-muted">{c.rangeHelp}</p>
+            onChange={e => { setRange(v => ({ ...v, to: e.target.value })); setConfirmed(false); clearInvalid('to'); }} />{invalidFields.to && <small id="import-error-to" className="import-field-error">{invalidFields.to}</small>}</div></div><p className="ops-muted">{c.rangeHelp}</p>
         <label className="ops-check import-confirm"><input ref={element => { controls.current.confirm = element; }} type="checkbox" checked={confirmed}
           aria-invalid={Boolean(invalidFields.confirm) || undefined} aria-describedby={invalidFields.confirm ? 'import-error-confirm' : undefined}
           onChange={e => { setConfirmed(e.target.checked); clearInvalid('confirm'); }} />{c.confirmMapping}</label>
-        {invalidFields.confirm && <p id="import-error-confirm" className="import-field-error" role="alert">{invalidFields.confirm}</p>}
+        {invalidFields.confirm && <p id="import-error-confirm" className="import-field-error">{invalidFields.confirm}</p>}
         <button type="submit" className="primary" disabled={unavailable || done} aria-describedby={disabledReason ? 'import-stage-disabled' : undefined}>{currentBatch?.canResume ? c.resume : c.stage}</button>
         {disabledReason && <p id="import-stage-disabled" className="ops-muted">{disabledReason}</p>}
       </>}
@@ -231,8 +255,8 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
     {busy === 'upload' && <div className="import-progress" role="status"><span>{progressText}</span><progress max={Math.max(1, progress?.total ?? 1)} value={progress?.completed ?? 0} aria-label={progressText} /><button type="button" onClick={() => controller.current?.abort()}>{c.pause}</button></div>}
     {receipt && <p className="ops-muted">{c.receipt}: {c.state[receipt.state]} · {receipt.receivedBytes.toLocaleString()} / {receipt.expectedBytes.toLocaleString()} {c.bytes}</p>}
     {done && <p className="import-success" role="status">{c.complete}</p>}
-    {paused && <p className="import-resume-note" role="status">{c.paused}</p>}
-    {error && !fileError && error !== 'settings_pinned' && <p className="import-error" role="alert" ref={errorRef} tabIndex={-1}>{errorText(error, c)}</p>}
+    {paused && <p className="import-resume-note" role="status" tabIndex={-1} ref={pausedRef}>{c.paused}</p>}
+    {error && !fileError && error !== 'settings_pinned' && <p className="import-error" role="alert" ref={errorRef} tabIndex={-1}>{error === 'retired' && currentBatch?.state === 'purged' ? c.purgedHelp : error === 'retired' && currentBatch?.state === 'discarded' ? c.discardedHelp : errorText(error, c)}</p>}
   </form>;
 }
 
@@ -257,6 +281,7 @@ function BatchReview({ api, c, initial, onResume, onOriginal }: { api: ImportApi
   const alive = useRef(true);
   const detailHeading = useRef<HTMLHeadingElement>(null);
   const saveErrorRef = useRef<HTMLParagraphElement>(null);
+  const terminalNoteRef = useRef<HTMLParagraphElement>(null);
   const focusDetail = useRef(false);
   const cursor = cursors.at(-1);
   const staged = initial.state === 'staged';
@@ -280,24 +305,34 @@ function BatchReview({ api, c, initial, onResume, onOriginal }: { api: ImportApi
     return () => controller.abort();
   }, [api, initial.id, selected, detailRefresh]);
   useEffect(() => { if (focusDetail.current && !loading && !error && !detailLoading && !detailError && detail?.record === selected) { detailHeading.current?.focus(); focusDetail.current = false; } }, [detail, detailLoading, detailError, selected, loading, error]);
-  useEffect(() => { if (saveError) saveErrorRef.current?.focus(); }, [saveError]);
+  useEffect(() => {
+    if (!saveError) return;
+    if (saveError === 'retired' && (batch.state === 'discarded' || batch.state === 'purged')) terminalNoteRef.current?.focus();
+    else saveErrorRef.current?.focus();
+  }, [saveError, batch.state]);
   async function review(action: 'skip' | 'reset') {
-    if (!detail || ['discarded', 'purged'].includes(batch.state) || saveLock.current || error || detailError || loading || detailLoading || saveError === 'conflict') return;
+    if (!detail || ['discarded', 'purged'].includes(batch.state) || saveLock.current || error || detailError || loading || detailLoading || saveError === 'conflict' || saveError === 'retired') return;
     const reason = drafts[detail.record] ?? detail.skipReason ?? '';
     if (action === 'skip' && (!reason.trim() || Array.from(reason.trim()).length > 500)) { setSaveError('reason'); return; }
     saveLock.current = true; setSaving(true); setSaveError(''); setSaved(false);
     try {
       const result = await api.review({ batchId: batch.id, record: detail.record, action, reason: reason.trim(), revision: detail.revision });
       if (alive.current) { setDetail(result); setSaved(true); setRefresh(v => v + 1); }
-    } catch (e) { if (alive.current) setSaveError(code(e)); }
+    } catch (e) { if (alive.current) {
+      const failure = code(e);
+      if (failure === 'retired') {
+        try { const current = await api.loadBatch(batch.id); if (alive.current) setBatch(current); } catch { /* Keep localized retired guidance. */ }
+      }
+      if (alive.current) setSaveError(failure);
+    } }
     finally { saveLock.current = false; if (alive.current) setSaving(false); }
   }
   const terminal = batch.state === 'discarded' || batch.state === 'purged';
-  const blocked = terminal || saving || loading || detailLoading || Boolean(error || detailError) || saveError === 'conflict';
+  const blocked = terminal || saving || loading || detailLoading || Boolean(error || detailError) || saveError === 'conflict' || saveError === 'retired';
   const current = detail?.record === selected ? detail : null;
   return <section className="import-review" aria-label={c.steps[2]}>
-    <div className="import-section-heading"><h3>{batch.name}</h3><span className="ops-badge">{c.state[batch.state]}</span>{batch.canResume && !terminal && <button type="button" onClick={() => onResume(batch)} disabled={loading || Boolean(error)}>{c.resume}</button>}</div>
-    {terminal && <p className="import-resume-note" role="status">{batch.state === 'discarded' ? c.discardedHelp : c.purgedHelp}</p>}
+    <div className="import-section-heading"><h3>{batchName(batch, c)}</h3><span className="ops-badge">{c.state[batch.state]}</span>{batch.canResume && !terminal && <button type="button" onClick={() => onResume(batch)} disabled={loading || Boolean(error)}>{c.resume}</button>}</div>
+    {terminal && <p className="import-resume-note" ref={terminalNoteRef} tabIndex={-1} role="status">{batch.state === 'discarded' ? c.discardedHelp : c.purgedHelp}</p>}
     {batch.state === 'duplicate' && <p>{c.duplicate} {batch.duplicateOf && <button type="button" onClick={() => onOriginal(batch.duplicateOf!)}>{c.openOriginal}</button>}</p>}
     {error && <ReadError error={error} retry={() => { focusDetail.current = true; setRefresh(v => v + 1); }} c={c} />}
     <dl className="import-counts" aria-busy={loading}>{[[c.total, batch.totalRecords], [c.prepared, batch.stagedRecords], [c.problems, batch.problemRecords], [c.skipped, batch.skippedRecords]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{error ? c.noValue : value}</dd></div>)}</dl><p className="ops-muted import-count-note">{c.countsHelp}</p>

@@ -12,18 +12,28 @@ export const MAX_ROW_PAGE_BYTES = 480 * 1024;
 export function jsonbTextBytes(value: unknown): number {
   const json = JSON.stringify(value);
   let extra = 0;
-  // Consume whole quoted strings first: commas, colons and exponent-looking
-  // text inside a source cell are data, not JSON formatting. One UTF-8 pass
-  // avoids recursively re-encoding every cell in a wide CSV record.
-  for (const match of json.matchAll(/("(?:\\.|[^"\\])*")|[:,]|(-?\d+(?:\.\d+)?[eE][+-]?\d+)/g)) {
-    if (match[1]) continue;
-    if (match[2]) {
-      const [mantissa, exponent] = match[2].toLowerCase().split('e');
+  // Scan linearly instead of matching a whole quoted cell with a repeating
+  // regex: a valid multi-megabyte cell can exhaust the regex engine's stack.
+  // Punctuation and exponent-looking text inside strings remain source data.
+  for (let index = 0; index < json.length; index++) {
+    const char = json[index];
+    if (char === '"') {
+      for (index++; index < json.length; index++) {
+        if (json[index] === '\\') index++;
+        else if (json[index] === '"') break;
+      }
+    } else if (char === ',' || char === ':') extra++;
+    else if (char === '-' || (char >= '0' && char <= '9')) {
+      const start = index;
+      while (index + 1 < json.length && /[0-9.eE+-]/.test(json[index + 1])) index++;
+      const token = json.slice(start, index + 1);
+      if (!/[eE]/.test(token)) continue;
+      const [mantissa, exponent] = token.toLowerCase().split('e');
       const negative = mantissa.startsWith('-') ? 1 : 0;
       const digits = mantissa.replace(/[-.]/g, '').length;
       const point = 1 + Number(exponent);
-      extra += negative + (point <= 0 ? 2 - point + digits : point >= digits ? point : digits + 1) - match[2].length;
-    } else extra++;
+      extra += negative + (point <= 0 ? 2 - point + digits : point >= digits ? point : digits + 1) - token.length;
+    }
   }
   return new TextEncoder().encode(json).byteLength + extra;
 }

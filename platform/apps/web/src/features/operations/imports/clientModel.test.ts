@@ -4,6 +4,11 @@ import type { TeachingFeedbackRow } from '../../../../../../scripts/import/norma
 
 const row = (record: number, cell = 'synthetic'): TeachingFeedbackRow => ({ record, rawCells: [cell], value: null, problems: ['csv_column_count'] });
 describe('bounded private history uploads', () => {
+  it('reports a very large source cell as row_too_large without overflowing the scanner stack', () => {
+    const cell = 'x'.repeat(9_000_000);
+    expect(jsonbTextBytes([cell])).toBe(cell.length + 4);
+    expect(() => rowUploadPages([row(2, cell)])).toThrow('row_too_large');
+  });
   it('counts structural separators without mistaking quoted punctuation, Unicode or exponents', () => {
     const value = { sample: 'ก,:"\\', numeric: [1e21, 1e-7, -1.5e-7, true, null] };
     const postgresText = '{"sample": "ก,:\\"\\\\", "numeric": [1000000000000000000000, 0.0000001, -0.00000015, true, null]}';

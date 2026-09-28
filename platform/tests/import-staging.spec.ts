@@ -36,17 +36,17 @@ async function fixture(page: Page, locale: Locale, options: { actor?: 'admin' | 
   const savedRows = partialStage ? normalizeTeachingFeedbackCsv(source, resumedMapping, { historyRange: resumedRange }).rows.slice(0, 5).map(row => ({ record_no: row.record, raw_cells: row.rawCells, proposal: row.value, problem_codes: row.problems, disposition: 'pending' as const, revision: 1, skip_reason: null })) : initialRows();
   const state = {
     exists: options.initial !== 'empty', status: options.initial === 'partial' ? 'uploading' : partialStage ? 'staging' : options.initial === 'discarded' || options.initial === 'purged' ? options.initial : 'staged',
-    rows: options.initial === 'empty' || options.initial === 'partial' ? [] as MockRow[] : savedRows,
+    rows: options.initial === 'empty' || options.initial === 'partial' || options.initial === 'purged' ? [] as MockRow[] : savedRows,
     chunks: new Map<number, Buffer>(), revision: 1, digest: options.initial === 'partial' || options.initial === 'empty' ? null as string | null : createHash('sha256').update(source).digest('hex'),
     expectedHash: options.initial === 'empty' ? null as string | null : createHash('sha256').update(source).digest('hex'),
-    mapping: partialStage ? resumedMapping : options.initial === 'staged' ? TEACHING_FEEDBACK_51_MAPPING : null as typeof TEACHING_FEEDBACK_51_MAPPING | null,
+    mapping: partialStage ? resumedMapping : options.initial === 'staged' ? TEACHING_FEEDBACK_51_MAPPING : null as Record<string, number | null> | null,
     history: partialStage ? resumedRange : range,
     blocked: [] as string[], reads: [] as { name: string; args: Record<string, unknown> }[], writes: [] as { name: string; args: Record<string, unknown> }[],
-    failReads: Boolean(options.unavailable), failAfterReview: false, holdChunk: false, releaseChunk: undefined as (() => void) | undefined,
+    failReads: Boolean(options.unavailable), failAfterReview: false, retireOnResume: false, retireOnReview: false, holdChunk: false, releaseChunk: undefined as (() => void) | undefined,
   };
   if (options.initial === 'partial') state.chunks.set(0, Buffer.from(source).subarray(0, 262144));
   if (partialStage) { const bytes = Buffer.from(source); for (let offset = 0, chunk = 0; offset < bytes.length; offset += 262144, chunk++) state.chunks.set(chunk, bytes.subarray(offset, offset + 262144)); }
-  const batch = () => ({ id: batchId, source_kind: 'teaching_feedback_csv', source_name: 'synthetic-feedback.csv', status: state.status, expected_bytes: Buffer.byteLength(source), source_bytes: Buffer.byteLength(source), received_bytes: state.chunks.size ? [...state.chunks.values()].reduce((n, b) => n + b.byteLength, 0) : state.status === 'staged' ? Buffer.byteLength(source) : 0, chunk_count: state.chunks.size, raw_count: state.rows.length, stage_count: state.rows.length, total_count: state.mapping ? normalized.rows.length : state.rows.length, problem_count: state.rows.filter(row => row.problem_codes.length).length, skipped_count: state.rows.filter(row => row.disposition === 'skip').length, revision: state.revision, duplicate_of: null, source_sha256: state.digest, expected_source_sha256: state.expectedHash, headers: state.mapping ? headers : [], column_map: state.mapping ?? {}, parser_version: 'teaching-feedback-v1', history_from: state.history.from, history_to: state.history.to });
+  const batch = () => ({ id: batchId, source_kind: 'teaching_feedback_csv', source_name: state.status === 'purged' ? '[purged]' : 'synthetic-feedback.csv', status: state.status, expected_bytes: Buffer.byteLength(source), source_bytes: Buffer.byteLength(source), received_bytes: state.chunks.size ? [...state.chunks.values()].reduce((n, b) => n + b.byteLength, 0) : state.status === 'staged' ? Buffer.byteLength(source) : 0, chunk_count: state.chunks.size, raw_count: state.status === 'purged' ? savedRows.length : state.rows.length, stage_count: state.status === 'purged' ? savedRows.length : state.rows.length, total_count: state.mapping ? normalized.rows.length : state.rows.length, problem_count: state.status === 'purged' ? savedRows.filter(row => row.problem_codes.length).length : state.rows.filter(row => row.problem_codes.length).length, skipped_count: state.rows.filter(row => row.disposition === 'skip').length, revision: state.revision, duplicate_of: null, source_sha256: state.digest, expected_source_sha256: state.expectedHash, headers: state.status === 'purged' ? null : state.mapping ? headers : [], column_map: state.status === 'purged' ? null : state.mapping ?? {}, parser_version: state.status === 'purged' ? null : 'teaching-feedback-v1', history_from: state.history.from, history_to: state.history.to });
   await page.route('**/rest/v1/**', async route => {
     const request = route.request(); const url = new URL(request.url()); const name = url.pathname.split('/').at(-1)!;
     if (request.method() === 'GET' || request.method() === 'HEAD' || name === 'platform_health' || name === 'get_my_course_map') return route.continue();
@@ -60,7 +60,10 @@ async function fixture(page: Page, locale: Locale, options: { actor?: 'admin' | 
       state.reads.push({ name, args });
       if (state.failReads) return error(options.unavailable ? 'PGRST202' : 'PGRST000');
       if (name === 'list_import_batches') return ok({ items: state.exists ? [batch()] : [], next_cursor: null, total_count: state.exists ? 1 : 0 });
-      if (name === 'get_import_batch') return ok(batch());
+      if (name === 'get_import_batch') {
+        if (state.retireOnResume) { state.retireOnResume = false; state.status = 'purged'; state.rows = []; state.mapping = null; }
+        return ok(batch());
+      }
       if (name === 'get_import_row') return ok(state.rows.find(row => row.record_no === args.p_record));
       let filtered = state.rows.filter(row => (!args.p_disposition || row.disposition === args.p_disposition) && (args.p_has_problems == null || (row.problem_codes.length > 0) === args.p_has_problems));
       const total = filtered.length;
@@ -99,6 +102,7 @@ async function fixture(page: Page, locale: Locale, options: { actor?: 'admin' | 
       state.status = 'staging'; state.revision++; return ok(batch());
     }
     if (name === 'finish_import_stage') { state.status = 'staged'; state.revision++; return ok(batch()); }
+    if (state.retireOnReview) { state.retireOnReview = false; state.status = 'discarded'; return error('55000', 'Import is retired'); }
     const row = state.rows.find(row => row.record_no === args.p_record)!;
     if (row.revision !== args.p_expected_revision) return error('40001');
     row.disposition = args.p_disposition; row.skip_reason = args.p_reason; row.revision++; state.revision++;
@@ -251,6 +255,8 @@ for (const locale of ['en', 'th'] as const) {
     await expect(pupil).toBeFocused();
     await expect(pupil).toHaveAttribute('aria-invalid', 'true');
     await expect(pupil).toHaveAccessibleDescription(c.mappingRequired);
+    await expect(page.locator('.import-upload [role="alert"]')).toHaveCount(0);
+    await expect(page.locator('#import-validation-summary')).toHaveAttribute('role', 'status');
     expect(state.writes).toHaveLength(0);
     await surface(page, 'fieldError');
     await details.scrollIntoViewIfNeeded(); await capture(page, info, '08-pupil-field-error', locale);
@@ -279,6 +285,7 @@ for (const locale of ['en', 'th'] as const) {
     await page.getByRole('button', { name: c.pause, exact: true }).click();
     state.holdChunk = false; state.releaseChunk?.();
     await expect(page.locator('.import-resume-note[role="status"]')).toHaveText(c.paused);
+    await expect(page.locator('.import-resume-note[role="status"]')).toBeFocused();
     await expect(page.locator('.import-upload > .import-error')).toHaveCount(0);
     await surface(page, 'resumeNote');
     await capture(page, info, '11-paused', locale);
@@ -362,6 +369,11 @@ for (const locale of ['en', 'th'] as const) {
       const state = await fixture(page, locale, { initial: stateName });
       await page.getByRole('combobox', { name: c.chooseBatch, exact: true }).selectOption(batchId);
       await expect(page.locator('.import-review')).toContainText(stateName === 'discarded' ? c.discardedHelp : c.purgedHelp);
+      if (stateName === 'purged') {
+        await expect(page.locator('.import-review h3')).toHaveText(c.purgedName);
+        await expect(page.locator('.import-batch-picker select')).not.toContainText('[purged]');
+        expect(state.rows).toHaveLength(0);
+      }
       await expect(page.locator('.import-review-grid')).toHaveCount(0);
       await expect(page.locator('.import-review').getByRole('button', { name: c.resume, exact: true })).toHaveCount(0);
       expect(state.writes).toHaveLength(0);
@@ -404,6 +416,51 @@ for (const locale of ['en', 'th'] as const) {
     const start = state.writes.find(call => call.name === 'begin_import_stage')!.args;
     expect(start).toMatchObject({ p_column_map: resumedMapping, p_history_from: resumedRange.from, p_history_to: resumedRange.to, p_expected_records: 120 });
     expect(state.rows.length).toBe(120); expect(state.rows[0].proposal).toMatchObject({ source: { teacher: 'SYNTHETIC-IMPORT', className: 'Synthetic Teacher' } });
+    expect(state.blocked).toEqual([]);
+  });
+
+  test(`narrow replacement file reports wrong file instead of focusing locked mapping (${locale})`, async ({ page }) => {
+    const state = await fixture(page, locale, { initial: 'partial-stage' });
+    await page.getByRole('combobox', { name: c.chooseBatch, exact: true }).selectOption(batchId);
+    await page.locator('.import-review').getByRole('button', { name: c.resume, exact: true }).click();
+    const narrow = [headers.slice(0, 10), Array(10).fill('synthetic')].map(row => row.join(',')).join('\r\n');
+    await page.locator('#import-file').setInputFiles({ name: 'synthetic-narrow.csv', mimeType: 'text/csv', buffer: Buffer.from(narrow) });
+    await page.getByRole('checkbox', { name: c.confirmMapping }).check();
+    await page.locator('.import-upload').getByRole('button', { name: c.resume, exact: true }).click();
+    await expect(page.locator('#import-file-error')).toContainText(c.errors.wrong_file);
+    await expect(page.locator('#import-file')).toBeFocused();
+    await expect(page.locator('.import-mapping select[aria-invalid="true"]')).toHaveCount(0);
+    expect(state.writes).toHaveLength(0);
+  });
+
+  test(`retired resume shows terminal help without refilling pinned settings (${locale})`, async ({ page }, info) => {
+    const state = await fixture(page, locale, { initial: 'partial-stage' });
+    await page.getByRole('combobox', { name: c.chooseBatch, exact: true }).selectOption(batchId);
+    await page.locator('.import-review').getByRole('button', { name: c.resume, exact: true }).click();
+    await page.locator('#import-file').setInputFiles({ name: 'synthetic-feedback.csv', mimeType: 'text/csv', buffer: Buffer.from(source) });
+    await expect(page.getByText(c.fixedSettings, { exact: true })).toBeVisible();
+    await page.getByRole('checkbox', { name: c.confirmMapping }).check();
+    state.retireOnResume = true;
+    await page.locator('.import-upload').getByRole('button', { name: c.resume, exact: true }).click();
+    await expect(page.locator('.import-upload')).toContainText(c.purgedHelp);
+    await expect(page.locator('.import-review')).toContainText(c.purgedHelp);
+    await expect(page.locator('.import-mapping select')).toHaveCount(0);
+    await expect(page.locator('.import-upload').getByRole('button', { name: c.resume, exact: true })).toHaveCount(0);
+    expect(state.writes.filter(call => call.name === 'begin_import_stage')).toHaveLength(0);
+    expect(state.blocked).toEqual([]);
+    await page.locator('.import-upload').scrollIntoViewIfNeeded(); await capture(page, info, '12-retired-resume', locale);
+  });
+
+  test(`retired review refreshes terminal status without repeating disposition (${locale})`, async ({ page }) => {
+    const state = await fixture(page, locale, { initial: 'staged' }); await selectBatch(page, locale);
+    await page.getByRole('button', { name: `${c.view} ${c.row} 2`, exact: true }).click();
+    await page.locator('#import-skip-reason').fill('Synthetic reason');
+    state.retireOnReview = true;
+    await page.getByRole('button', { name: c.skip, exact: true }).click();
+    await expect(page.locator('.import-review')).toContainText(c.discardedHelp);
+    await expect(page.locator('.import-review .import-resume-note')).toBeFocused();
+    await expect(page.locator('.import-review-grid')).toHaveCount(0);
+    expect(state.writes.filter(call => call.name === 'set_import_disposition')).toHaveLength(1);
     expect(state.blocked).toEqual([]);
   });
 
@@ -453,7 +510,9 @@ for (const locale of ['en', 'th'] as const) {
 for (const actor of ['student', 'parent', 'teacher'] as const) {
   test(`${actor} cannot open admin imports or call any import RPC`, async ({ page }) => {
     const state = await fixture(page, 'en', { actor, initial: 'empty' });
-    await expect(page).not.toHaveURL(/\/admin\/imports$/);
+    // RoleGate renders a denial in place; it does not navigate away.
+    await expect(page).toHaveURL(/\/admin\/imports$/);
+    await expect(page.getByRole('heading', { name: 'This space is not available' })).toBeVisible();
     await expect(page.locator('.import-workspace')).toHaveCount(0);
     if (actor === 'teacher') { await page.goto('/teach/imports'); await expect(page).toHaveURL('/teach'); await expect(page.locator('.import-workspace')).toHaveCount(0); }
     expect(state.reads).toEqual([]); expect(state.writes).toEqual([]); expect(state.blocked).toEqual([]);

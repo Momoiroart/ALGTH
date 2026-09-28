@@ -10,6 +10,7 @@ type ParsedFile = { headers: string[]; resolvedMapping: TeachingFeedbackMapping;
 const DEFAULT_RANGE = { from: '2021-10-14', to: '2026-09-25' };
 
 function safeError(error: { code?: string; message?: string } | null, operation?: string): Error {
+  if (error?.code === '55000' && error.message === 'Import is retired') return new Error('retired');
   if (operation === 'append_import_chunk' && error?.code === '22023' && error.message === 'Chunk retry differs') return new Error('wrong_file');
   if (['begin_import_stage', 'finish_import_stage'].includes(operation ?? '') && error?.code === '22023' && error.message === 'Stage retry differs') return new Error('settings_pinned');
   if (error?.code === 'PGRST202' || error?.code === '42883') return new Error('not_installed');
@@ -144,6 +145,7 @@ export const importApi: ImportApi = {
     if (current.expected_bytes !== file.size || current.expected_source_sha256 !== hash || (current.source_sha256 && current.source_sha256 !== hash)) throw new Error('wrong_file');
     const progress = (phase: 'uploading' | 'staging', completed: number, total: number) => onProgress({ phase, completed, total, batch: batch(current) });
     progress('uploading', current.received_bytes, file.size);
+    if (current.status === 'discarded' || current.status === 'purged') throw new Error('retired');
     if (current.status === 'uploading') {
       // Replay all chunks on resume: same-length wrong files must fail the byte
       // comparison before they can complete someone else's unfinished upload.

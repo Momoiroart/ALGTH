@@ -24,7 +24,7 @@ Other supported reason codes are `abandoned_upload` and `operator_request`. Reas
 
 Authenticated administrators can still stage and review through the existing eleven bounded RPCs. Administrators, teachers, parents, students, anonymous callers and `service_role` cannot call maintenance helpers or directly access the private tables. No public deletion RPC or delete button is added.
 
-Batch metadata cannot be deleted by ordinary DML. Payload DELETE is allowed only while a private helper sets a transaction-local batch UUID flag and the current role is `postgres`; a spoofed flag alone grants nothing. The helper restores the previous flag on success and error. Source/proposal UPDATE remains forbidden.
+The triggers reject ordinary batch metadata DELETE, source/proposal UPDATE and statement-level TRUNCATE on all four private tables. Payload DELETE requires the current role to be `postgres` and the transaction-local flag to equal the exact target batch UUID. A wrong-batch flag fails. The trusted `postgres` operator can set that flag directly (or change database objects), so it is an accidental-deletion guard, not a security boundary against that operator. Use the private lifecycle helper for audited maintenance; it restores the previous flag on success and error. Application roles have no schema/table/helper privileges, and setting the flag does not grant them deletion authority.
 
 ## Restaging and duplicates
 
@@ -36,18 +36,20 @@ A duplicate seal immediately deletes its redundant source chunks and records tha
 
 Canonical source uniqueness and upload-key uniqueness exclude terminal states. Upload begin, seal and retirement take the same organization/source-hash advisory mutex before batch locks. Row append/review take batch then child-row locks. Retirement and a concurrent seal/key reuse therefore serialize; late writes to retired IDs fail.
 
+After same-organization authorization, every mutating RPC targeting an existing discarded or purged batch returns SQLSTATE `55000` with exactly `Import is retired`. This includes stage begin/finish and row review, before metadata or missing-row checks; a stale page must not interpret retirement as pinned settings or try to refill them. Unauthorized and cross-organization callers still receive the generic access error.
+
 ## Retention and deletion scope
 
 There is no automatic retention duration or scheduled purge. The Owner must set an operational retention policy and decide whether normal administrators should have a reviewed deletion workflow before deployment. This correction provides the necessary private, audited on-request erasure primitive without inventing that policy.
 
 Discarded/abandoned payload is retained until explicitly purged. Purge affects the active staging database, not database backups, exported files, source files on the operator computer, materialized records or other generations. Backup expiry, audit retention and any later materialization-specific erasure require the deployment policy. Audit and opaque metadata are retained by design; do not describe this as erasing all organizational history or all copies everywhere.
 
-The migration is still uninstalled on the shared app database, so the original migration can be corrected before first adoption. Once adopted, later changes must use a new migration rather than editing applied history.
+The migration is still uninstalled on the shared app database. Before first adoption it was renamed from version `20260929010000` to `20260929060000`, after the installed `20260929050000` data migration. A read-only ledger check confirmed both import versions were absent and the new version was unused in the source history. Once adopted, later changes must use a new migration rather than editing applied history.
 
 ## Verification
 
 - Before: the existing isolated clone reproduced a retained duplicate chunk and missing retirement helper; existing tests also proved changed pinned settings were rejected. Log: `platform/.local/qa/import-staging/lifecycle-before.log` (69 existing assertions pass, two added reproduction assertions fail).
-- After: **175/175** rollback assertions pass on isolated `gpt_import_20260929_62116`, with `ROLLBACK_CONFIRMED|0`. This temporarily installs the candidate within one transaction, then restores the clone's original schema.
+- First correction checkpoint: **175/175** rollback assertions passed on isolated `gpt_import_20260929_62116`, with `ROLLBACK_CONFIRMED|0`. This temporarily installed the candidate within one transaction, then restored the clone's original schema.
 - Tests cover all eleven RPC grants/fixed search paths, all private helpers, real authenticated non-admin/frozen-admin denials, cross-organization reads/writes, deny-all RLS, immutable DELETE, spoofed maintenance flags, same-key restaging, linked duplicates, terminal late requests, exact payload removal, idempotent audits and prior-flag restoration.
 - Before/after counts **and row digests** of sessions, teaching logs, attendance, payouts, pay rates and pay periods match. The checks no longer use a UUID prefix that random imported IDs could evade. Staging and maintenance produce no operational/pay data.
 - The first candidate run exposed a quoting defect in the new test snapshot helper; the next exposed an expected-error mismatch in the new test. Both were test-only corrections, preserved in `lifecycle-first-error.log` and `lifecycle-assertion-error.log`.
@@ -55,7 +57,15 @@ The migration is still uninstalled on the shared app database, so the original m
 - Race cleanup restored the exact original clone schema (SHA-256 `607ff4f294f2c5d9e310460f49131a1d09bf3ee86e6f47bf32c55069d9634cc4`), with zero remaining import fixtures or named worker connections. Nine synthetic append-only import audit rows intentionally remain only in that scratch clone. The first race harness attempt used a transaction-local auth claim outside a transaction; its cleanup also succeeded before the corrected rerun.
 - No shared database fixture, schema, cloud or real CSV changes have occurred. Candidate migration SHA-256 tested by the race gate: `2c206639209dd2acfab0ccb9019946b9e9f809b2e262c4ddbf4cf4025aa7ae56`.
 
-Source: [migration](../../platform/supabase/migrations/20260929010000_import_staging.sql), [SQL tests](../../platform/supabase/tests/database/import_staging.test.sql).
+### 04:34 review follow-up — final scoped SQL evidence
+
+- Before runtime fixes, the expanded rollback suite reproduced **13 expected failures out of 189 assertions**: four missing TRUNCATE guards and nine retired-state/error-code mismatches. `lifecycle-v2-before.log` retains the result and `ROLLBACK_CONFIRMED|0`.
+- The final suite passes **190/190** on the same isolated clone. It adds all four TRUNCATE guards, wrong-batch maintenance flags under `postgres`, discarded/purged stage begin/finish and review errors, original-key selection of the corrected generation and a third identical upload linked to the corrected canonical source. The final rollback check includes all four synthetic upload keys. Log: `platform/.local/qa/import-staging/lifecycle-v2-after.log`.
+- Two deliberate in-memory SQL mutations are rejected by the added regressions: accepting any nonempty maintenance flag, and removing the retired-state filter from key reuse. The latter initially escaped an ordinary ID assertion because the query selected the active row first. The test now enables PostgreSQL's `plpgsql.extra_errors=too_many_rows` diagnostic and asserts the retry has one unambiguous active match as well as the correct ID. Neither mutation changed the working source; both clone transactions rolled back with zero retained batches. Evidence: `lifecycle-v2-mutants.json` and the two `lifecycle-v2-mutant-*.log` files.
+- The two real lock races pass again with this final migration: a seal waits behind retirement, and same-key begin waits behind retirement then stays idempotent. The original clone schema was restored, with zero fixture batches/connections; this race run intentionally retains nine synthetic audit rows only in the scratch clone. Evidence: `lifecycle-v2-races.json` / `.log`.
+- Final migration filename: `20260929060000_import_staging.sql`. SHA-256 in both race and counterfactual evidence: `ec89c364d6c8222177700c4ddf20bbb5ff9510c63af8d91787223d5d07465420`. No shared schema installation, real source upload, browser run or full database-suite rerun was performed for this correction.
+
+Source: [migration](../../platform/supabase/migrations/20260929060000_import_staging.sql), [SQL tests](../../platform/supabase/tests/database/import_staging.test.sql).
 
 ## Local review handoff
 

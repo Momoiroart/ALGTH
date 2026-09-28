@@ -38,6 +38,18 @@ test('non-CSV failures do not invent source positions', async () => {
   expect(parser.prepare('name,note\nSynthetic,\0')).toEqual({ ok: false, code: 'invalid_file' });
 });
 
+test('a multi-megabyte source cell returns row_too_large through the worker boundary', async () => {
+  const parser = await worker();
+  const headers = Array.from({ length: 51 }, (_, index) => `Column ${index}`);
+  const cells = Array<string>(51).fill('');
+  Object.assign(cells, { 4: '25/9/2026', 5: 'Synthetic teacher', 6: 'SYNTHETIC', 7: 'Group',
+    8: '25/9, 13:30', 9: 'Synthetic course', 10: '1/1', 11: 'M1L1', 12: 'x'.repeat(9_000_000), 38: '1:30' });
+  const csvRecord = (row: string[]) => row.map(cell => `"${cell.replaceAll('"', '""')}"`).join(',');
+  expect(parser.prepare(`${csvRecord(headers)}\n${csvRecord(cells)}`, {
+    mapping: TEACHING_FEEDBACK_51_MAPPING, historyRange: { from: '2021-10-14', to: '2026-09-25' },
+  })).toEqual({ ok: false, code: 'row_too_large' });
+}, 20_000); // Parses 9 MB of actual CSV before rejecting the oversized row.
+
 test('worker pages fit the jsonb text budget and retain every source record once', async () => {
   const parser = await worker();
   const headers = Array.from({ length: 128 }, (_, index) => `Column ${index}`);

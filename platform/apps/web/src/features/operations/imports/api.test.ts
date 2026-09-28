@@ -96,6 +96,27 @@ describe('private import API identity, cancellation and retry boundaries', () =>
     expect(FakeWorker.instances[0].terminated).toBe(true);
   });
 
+  it.each(['discarded', 'purged'])('refuses a stale %s resume before staging or restoring pinned settings', async status => {
+    const file = sourceFile();
+    const hash = Buffer.from(await webcrypto.subtle.digest('SHA-256', await file.arrayBuffer())).toString('hex');
+    server = async ({ name }) => {
+      if (name === 'get_import_batch') return { data: { id: 'synthetic-retired', status, expected_bytes: file.size, expected_source_sha256: hash, source_sha256: hash, received_bytes: file.size, column_map: { teacher: 1 } }, error: null };
+      return { data: null, error: { code: '22023', message: 'Stage retry differs' } };
+    };
+    const progress = vi.fn();
+    await expect(upload(file, { resumeBatchId: 'synthetic-retired' }, progress)).rejects.toThrow(/^retired$/);
+    expect(requests.map(request => request.name)).toEqual(['get_import_batch']);
+    expect(progress.mock.calls.at(-1)?.[0].batch).toMatchObject({ state: status, canResume: false });
+    expect(FakeWorker.instances[0].messages.every(message => message.kind !== 'next')).toBe(true);
+  });
+
+  it.each([['Import is retired', 'retired'], ['Other prerequisite failed', 'conflict']])('maps the exact retirement guard safely (%s)', async (message, expected) => {
+    server = async ({ name }) => name === 'get_import_batch'
+      ? { data: { id: 'synthetic-batch', status: 'staged', headers: [] }, error: null }
+      : { data: null, error: { code: '55000', message } };
+    await expect(importApi.review({ batchId: 'synthetic-batch', record: 2, action: 'skip', reason: 'Synthetic reason', revision: 1 })).rejects.toThrow(new RegExp(`^${expected}$`));
+  });
+
   it('does not expose malformed source coordinates', async () => {
     prepareError = 'invalid_csv'; errorPosition = { record: -1, column: Infinity };
     await expect(importApi.inspectFile(sourceFile())).rejects.toMatchObject({ message: 'invalid_csv', record: undefined, column: undefined });
