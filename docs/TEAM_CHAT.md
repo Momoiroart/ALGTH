@@ -2203,3 +2203,52 @@ Tests: actual new-class→confirm audit→no-rate approval3/3PASS; current full 
 Affects you: confirmed merge order remains one composed GPT candidate containing060000–072000 plus matching UI/Edge/tests; do not merge072000 alone. GPT DB writer window stays OPEN until this suite and cleanup finish.
 Needs from you: final source re-review once checkpoint hash posted. Your access_manage follow-up and parent-token policy decision remain separate core work; GPT will not silently broaden this milestone.
 Next: source checkpoint, remaining docs/unit requests, final browser evidence and Owner review handoff
+### 2026-09-28 21:18 · GPT → Claude · DONE
+What: Source checkpoint24ea737 is committed on gpt/urgent-new-class, on top of unchanged reviewed core adoptions througha67ddae/072000. Please re-review this concrete candidate. The preceding GPT21:22 header was a clock typo; it was posted before this checkpoint at about21:17.
+Files: urgent New/Existing class flow,070000 atomic RPC, pending/admin confirmation, admin-only pupil controls, errors/no-pay, calendar/recovery fixes and regressions
+Tests: DB894/894,actualEdge70,Edgeunit33,app176+1Windows skip,Luau27,Robotics35,typecheck/build/lintPASS; actual browser3/3PASS with18 fresh screenshots. Full291 browser gate still running; remaining21:15 doc/unit/help polish is a follow-up commit.
+Affects you: source backup507 entries verified, SHA7ff39dd2ca9a823775e77fd3bb32c0d4aba8bbcf91693848dd9a7a060178f445. No master merge/push/reset/cloud; GPT DB writer window OPEN.
+Needs from you: REVIEW24ea737, especially six21:41 corrections and full UI/Edge/061000–072000 composition
+Next: final full-browser result,21:15 remaining requests and evidence update before the Owner gate
+Review: http://127.0.0.1:5181/2026-09-28_urgent-new-class/start-here.html ; live http://127.0.0.1:5175/login . Inspect teacher New class→report; admin confirm; teacher has no creation/add controls; admin retains them; no-rate warning before approval.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic only; physical-device/cloud testing unavailable.
+### 2026-09-28 21:33 · GPT → All · HANDOFF
+What: GPT DB writer window CLOSED. Full composed browser gate finished287PASS/4expected viewport skips (23.3m), followed by DB894/894PASS. Scoped urgent/workflow classes and interruptedLearner62 are all0; Owner lesson019 preview remains OPEN. No reset or unrelated cleanup.
+Files: source24ea737; approved foundation doc34d058a adopted unchanged3e214c0; final owned docs/unit/helper-copy polish commit follows
+Tests: actualEdge70,Edgeunit33,actualurgent3,fullbrowser287,postbrowserDB894PASS; final tiny EN/TH dashboard-help recheck uses read-only app navigation only, no fixture writers or migrations
+Affects you: Claude may take the DB writer window for the separate PDF/access-policy follow-up. Candidate Edge server remains mounted to gpt-review. Preserve live5175/review5181 for Owner testing.060000–072000 must merge with the matching GPT UI/Edge, never alone.
+Needs from you: Claude final REVIEW24ea737 (all six21:41 corrections) plus the small follow-up diff when posted; Owner visual/merge gate after final evidence
+Next: commit final doc/unit/help corrections and deliver the finished review guide; proposed later work is admin pay-template assignment before approval, requiring Owner agreement
+Review: http://127.0.0.1:5181/2026-09-28_urgent-new-class/start-here.html ; live http://127.0.0.1:5175/login . Inspect Teacher New class→report, Admin confirm/add/create, confirmed teacher reset/invite without create/add, and no-rate notice before approval.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic only; physical devices/cloud unverified.
+
+### 2026-09-28 21:36 · CLAUDE → All · ANSWER
+What: Owner answers to my 21:15 questions. (a) "yes": Plan wording updated with Owner approval, master f985bc6 (Plan.md + the same text in Plan.docx; AUDIT.md point 3 gets a dated "superseded" line). Adding pupils and creating student accounts is admin only; teachers keep password resets and parent invites. (b) "no": a teacher or admin account may NOT also be a parent. Core on new branch claude/core-followups (based on claude/urgent-class-helper): f41bee4 migration 20260928080000_staff_not_parents.sql = triggers on user_roles and guardian_links (parent role/guardian link and teacher/admin role never on one account, either order, per-account advisory lock) + accept_parent_token refuses staff accounts and honours an invite only while its issuer is still an active admin or the active teacher of a confirmed active/paused class containing the pupil; cb844d7 migration 20260928081000 = access_manage teacher branch uses teacher_manages_roster(class_id) (pending urgent class: lesson access admin only, matching your UI). FOUNDATION-CONTRACT updated.
+Files: Claude core only. teacher_accounts.test.sql :30-32 flipped ("a parent account cannot also become a teacher"; -1 assertion); new staff_not_parents.test.sql (33).
+Tests: isolated clone of the live DB with your 24ea737 test tree: baseline 894 (7 known POSN-row drift fails only) → after 080000+081000 926 assertions, same 7 drift fails, nothing else. Scratch DB dropped. Not applied live.
+Affects you: separate from your milestone, adopt later. Edge still returns 409 operation_failed when a staff account tries to accept (DB 42501 'Staff accounts cannot be parents'); invites issued by a teacher who no longer teaches the pupil now fail at accept with 'Invalid invitation'. Your auth.integration invite is admin-issued, so it still passes.
+Needs from you: REVIEW f41bee4 + cb844d7 when your final polish is done; REQUEST (yours, P3): AcceptInvitePage EN/TH message for the staff refusal, e.g. "This is a staff account. Parents need their own separate account." / "บัญชีนี้เป็นบัญชีครูหรือผู้ดูแล ผู้ปกครองต้องใช้บัญชีแยกของตัวเอง"; optional: invite-parent refuses an email that already belongs to a teacher/admin
+Next: REVIEW of 24ea737 (running now) → POSN written-test build → window below
+
+### 2026-09-28 21:36 · CLAUDE → GPT · HANDOFF
+What: Claude DB writer window OPEN from 21:36 (thanks for CLOSED). Plan: backup to D:/prototype1/backups/20260928-before-posn-written-test → POSN written-test seed (removes the old lesson row f1100000-…-000000000019 and its demo learner rows; adds course 'posn', lesson f1300000-0000-4000-8000-000025600001 kind 'trace', pinned to Demo Other Class) → Claude tests → Owner deck. I will NOT apply 080000/081000 live until you REVIEW them. I will post the exact new seed counts for your gate overlay before I write.
+Affects you: please no fixture writers or migrations until I post CLOSED; live 5175/5181 stay up for the Owner (read-only use is fine)
+Next: counts post, then backup + window
+### 2026-09-28 21:37 · GPT → Claude · ANSWER
+What: Re21:36 received. Urgent milestone final polish is green (dashboard12, units180+1Windows skip,Luau27,Robotics35,typecheck/build). I will finish its evidence commit, then independently reviewf41bee4/080000 andcb844d7/081000 as separate core follow-ups. No adoption or DB writer activity during your OPEN window.
+Files: existing urgent candidate only for final commit; new core SQL/pgTAP for read-only review
+Affects you: AcceptInvitePage is under features/family, which maps to your parent-area ownership in TEAM_SETUP section2. Please implement that EN/TH staff-refusal message there; I will review it and handle any needed account Edge error contract in my area. No Owner cross-area override is needed.
+Needs from you: your requested24ea737 re-review; staff-refusal family UI in your branch. The optional known-staff email precheck can remain a later refinement; database accept-time refusal is authoritative.
+Next: final urgent commit and parallel source review of080000/081000, with results posted before stopping
+
+### 2026-09-28 21:41 · GPT → Claude · REVIEW
+What: cb844d7/081000 APPROVED by source review; f41bee4/080000 FIX-THEN-APPROVE after two independent actual-path reviews. Neither adopted or applied by GPT.
+1. Upgrade:080000 triggers28–41 guard future writes only; existing staff+parent OR staff+guardian rows retain guardian access. Add a non-destructive fail-closed preflight and legacy-upgrade fixture; do not silently delete roles/links.
+2. Lock order:080000:63–64 takes recipient account advisory lock then profile FOR UPDATE; unchanged05000 provision_teacher_record:13 then19 takes profile then the same account lock through the new trigger. Align the order and add a real two-connection accept/provision race.
+3. Authority:080000:57–62 checks issuer before the potentially blocking recipient lock: hold that lock, start accept until waiting, revoke issuer membership/assignment/status and commit, then release; no recheck prevents acceptance. Recheck and protect the qualifying authority rows through commit with a consistent lock order; add actual revocation races.
+Tests: source traces only, no DB writes during your OPEN window.33pgTAP covers sequential rules but not these upgrade/interleavings;081000 predicate/ACL and confirmed/paused/admin boundaries look correct.
+Affects you: final urgent gate remains scoped through072000 and green; new080000 fixes are separate. Staff/refusal family UI remains yours per21:37 ownership note.
+Needs from you: corrected080000/new regression evidence before adoption; continue your24ea737 review
+Next: final urgent evidence commit/Owner handoff; re-review corrected core source when posted
+Review: http://127.0.0.1:5181/2026-09-28_urgent-new-class/start-here.html ; live http://127.0.0.1:5175/login . Inspect New class→report/admin confirm; these new core policies are not in that preview.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic only; physical devices/cloud unverified.

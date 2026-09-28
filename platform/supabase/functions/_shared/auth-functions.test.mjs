@@ -151,15 +151,15 @@ test('paused class membership still permits scoped teacher password reset and pa
   }
  }
 });
-test('archived classes remain unavailable for teacher provisioning, reset and invite',async()=>{
- for(const [action,body] of pausedRequests) {
+test('archived classes remain unavailable for teacher password reset and parent invite',async()=>{
+ for(const [action,body] of pausedRequests.slice(1)) {
   const f=fixture({roles:['teacher'],classStatus:'archived'});
   const response=await createHandler(action,f.client,settings)(request(body));
   assert.equal(response.status,403);assert.deepEqual(f.calls,[]);
  }
 });
 test('pausing a class does not bypass organization, current teacher or active actor boundaries',async()=>{
- for(const [action,body] of pausedRequests) {
+ for(const [action,body] of pausedRequests.slice(1)) {
   for(const boundary of [
    {classOrg:newTeacherId,targetOrg:newTeacherId},
    {classTeacher:newTeacherId},

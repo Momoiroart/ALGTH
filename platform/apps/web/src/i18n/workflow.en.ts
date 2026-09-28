@@ -11,7 +11,7 @@ export const workflowEn = {
   teacherIntro: 'Start a class, write a report or check your next teaching day.', adminIntro: 'Review reports, arrange classes and see who is teaching now.',
   report: 'Write a class report', reportHelp: 'Choose a class and a teaching date, including past days.',
   review: 'Review class reports', reviewHelp: 'Check evidence and approve or return submitted reports.',
-  classes: 'Manage classes', classesHelp: 'Open a roster, manage accounts and choose lesson access.',
+  classes: 'Manage classes', classesHelp: 'Open a roster, reset passwords, invite parents and choose lesson access.',
   calendar: 'Open the calendar', calendarHelp: 'See classes by date and open a session for details.',
   income: 'My income', pay: 'Reports & pay', payHelp: 'See reports, their status and the pay breakdown.',
   liveClasses: 'Classes running now', liveStudents: 'Students in those classes', availableTeachers: 'Teachers not teaching now',
