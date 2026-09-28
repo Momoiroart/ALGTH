@@ -56,7 +56,9 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const addPicked = (ids: string[]) => setPickedIds(prev => addReportSelection(prev, ids));
   const togglePicked = (id: string) => setPickedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
   const [status, setStatus] = useState('');
-  const queue = data.teaching_logs.filter((l) => l.status === 'submitted' && l.author_id !== me);
+  const linkedReviewClass = admin && data.classes.some(c => c.id === searchParams.get('class')) ? searchParams.get('class') : null;
+  const queue = data.teaching_logs.filter((l) => l.status === 'submitted' && l.author_id !== me
+    && (!linkedReviewClass || sessionOf(l.session_id)?.class_id === linkedReviewClass));
   const title = (s: Row) => `${className(s.class_id)} · ${formatBangkok(s.starts_at, auth.locale)}`;
   const showMonthForDay = (day: string) => { if (isValidCalendarMonth(day.slice(0, 7))) setMonth(day.slice(0, 7)); };
 
@@ -141,6 +143,8 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
       {admin && (
         <>
           <h2>{copy.reviewQueue}</h2>
+          {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
+            <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
           {queue.length === 0 ? <p className="ops-muted">{copy.noReview}</p> : queue.map((l) => <ReviewCard key={l.id} log={l} data={data} run={run} />)}
         </>
       )}

@@ -14,7 +14,7 @@ export const workflowEn = {
   declineReasonInvalid: 'Use 1–500 characters. Remove any unusual control characters and try again.',
   declineFailed: 'Could not decline this class. Your reason is still here. Try again.',
   declineBusy: 'Someone is updating this class or its reports. Wait a moment, then try again.',
-  declineLocked: 'An unapproved meeting is in a closed pay period. This class was not declined. Check the meetings in Pay, or ask an admin for help.',
+  declineLocked: 'An unapproved meeting is in a closed pay period. This class was not declined. Check the meetings in Income & pay, or ask an admin for help.',
   declineUnavailable: 'This class is no longer waiting for confirmation. Refresh the page to see its current status.',
   classDeclined: 'Class declined',
   declineHistoryHelp: 'This class is closed. Its unapproved meetings were cancelled. Approved records and history remain available.',

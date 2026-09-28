@@ -85,7 +85,9 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
             {(log.english || log.is_ta) && <p>{[log.english && copy.english, log.is_ta && copy.ta].filter(Boolean).join(' / ')}</p>}
             <p className="ops-muted">{copy.note}: {log.note || reportCopy.noNote}</p>
             {log.review_reason && <p className="ops-flag">{copy.reason}: {log.review_reason}</p>}
-            {log.status === 'rejected' && <p className="ops-muted">{session?.status === 'cancelled' ? reportCopy.cancelledReportHelp : reportCopy.resubmitHelp}</p>}
+            {reportDisplayStatus(log, session) === 'cancelled-history'
+              ? <p className="ops-muted">{reportCopy.cancelledReportHelp}</p>
+              : log.status === 'rejected' && <p className="ops-muted">{reportCopy.resubmitHelp}</p>}
           </article>)}
         </details>)}
       </div>

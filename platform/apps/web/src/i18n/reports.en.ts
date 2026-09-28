@@ -4,6 +4,7 @@ export const reportsEn = {
   pastHelp: 'Every past class you still need to report is on the calendar. Drafts and returned reports can be edited and submitted again.',
   noDay: 'No reportable session on this day. Pick a marked day or another month.', noReports: 'No reports yet.',
   reports: 'Reports by class', reportsCount: 'Reports', waiting: 'Waiting for approval', changes: 'Returned for changes',
+  reviewingClass: 'Reviewing submitted reports for', showAllSubmitted: 'Show all submitted reports',
   recordedAmount: 'Recorded pay', pendingAmount: 'Calculated during approval', historyAmount: 'Historical record — excluded from current pay',
   resubmitHelp: 'Update a returned report in Class logs, then submit again.',
   cancelledReportHelp: 'This meeting was cancelled. Its report is kept as history and cannot be edited or submitted again.',

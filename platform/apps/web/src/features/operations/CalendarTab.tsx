@@ -181,7 +181,10 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             : reportStatus.isError
               ? <div role="alert" className="ops-flag"><p>{calendarCopy.reportCheckError}</p><button type="button" onClick={() => void reportStatus.refetch()}>{copy.retry}</button></div>
               : reportStatus.data
-                ? <p className="ops-muted">{reportStatus.data === 'approved' ? calendarCopy.approvedCannotCancel : calendarCopy.submittedCannotCancel} <Link to={`/admin/pay?class=${encodeURIComponent(selected.class_id)}`}>{calendarCopy.classReports}</Link></p>
+                ? <p className="ops-muted">{reportStatus.data === 'approved' ? calendarCopy.approvedCannotCancel : calendarCopy.submittedCannotCancel}{' '}
+                  {reportStatus.data === 'approved'
+                    ? <Link to={`/admin/pay?class=${encodeURIComponent(selected.class_id)}`}>{calendarCopy.classReports}</Link>
+                    : <Link to={`/admin/logs?class=${encodeURIComponent(selected.class_id)}`}>{calendarCopy.reviewSubmittedReport}</Link>}</p>
                 : <fieldset disabled={mutationsDisabled} className="ops-workspace"><form className="calendar-cancel-form" noValidate onSubmit={(e) => {
                   e.preventDefault();
                   if (cancelSubmitting.current) return;
@@ -201,7 +204,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
                     aria-invalid={cancelInvalid || undefined} aria-describedby={cancelInvalid ? 'calendar-cancel-error' : 'calendar-cancel-help'}
                     onChange={e => { setCancelReason(e.target.value); setCancelInvalid(false); setCancelArmed(false); setDialogError(''); }} />
                   {cancelInvalid && <p id="calendar-cancel-error" className="ops-field-error" role="alert">{calendarCopy.reasonRequired}</p>}
-                  <p id="calendar-cancel-help" className="ops-muted" role={cancelArmed ? 'status' : undefined}>{cancelArmed ? calendarCopy.confirmCancelHelp : calendarCopy.cancelHelp}</p>
+                  <p id="calendar-cancel-help" className="ops-muted" role="status">{cancelArmed ? calendarCopy.confirmCancelHelp : calendarCopy.cancelHelp}</p>
                   <button type="submit" className="danger">{cancelArmed ? calendarCopy.confirmCancel : copy.cancel}</button>
                 </form></fieldset>)}
         </>}

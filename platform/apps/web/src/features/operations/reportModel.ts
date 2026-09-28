@@ -1,9 +1,9 @@
 import type { Row } from './useOps';
 import type { ReportsCopy } from '../../i18n/reports.en';
 
-/** A rejected report of a cancelled meeting is retained history, not actionable work. */
+/** Unapproved reports of cancelled meetings are retained history, not actionable work. */
 export function reportDisplayStatus(log: Row, session: Row | undefined): string {
-  return log.status === 'rejected' && session?.status === 'cancelled' ? 'cancelled-history' : log.status;
+  return (log.status === 'draft' || log.status === 'rejected') && session?.status === 'cancelled' ? 'cancelled-history' : log.status;
 }
 
 /** Only known server errors get specific advice; never expose raw database text. */

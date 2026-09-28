@@ -51,3 +51,15 @@ All accounts are local synthetic accounts. Each password: `LocalDemo!2026`.
 | Admin | Parent, teacher or admin | `demo.admin.a@example.test` |
 
 Student and parent flows are unchanged by this correction. Actual iPad/iPhone/Android, hosted deployment, load and pilot use are unverified. Claude's short source re-review and the Owner's merge decision remain separate from these test results.
+
+## Claude 01:40 P3 follow-up · final candidate
+
+This section supersedes the earlier item 1 and item 2 descriptions above. Both **draft** and **rejected** reports on cancelled sessions now show the neutral `cancelled-history` badge, the retained-history explanation and the explicit no-pay wording. Approved reports keep their stored approved amount; no pay is recalculated. A submitted meeting in Calendar now links to `/admin/logs?class=<id>`, where the selected class is named beside the review queue and can be cleared with “Show all submitted reports”. That queue contains the actual Approve and Send back actions. An approved meeting still links to `/admin/pay?class=<id>` for its history.
+
+The focused invalid cancellation input retains a visible red border separate from the purple keyboard focus outline. Its mounted help paragraph always has `role="status"`, so the second-step warning updates in the same live region. English closed-period guidance now names the page “Income & pay”; Thai copy already used that label.
+
+Verification: model/calendar unit tests **23/23**, typecheck **pass**. The initial affected cancellation/report browser suite passed **18/18** across EN/TH desktop/tablet/phone. After adding the visible class-filter context, only the six changed navigation cases were rerun and passed **6/6**; the other twelve cases were unaffected. The final browser test follows the submitted link, sees only the selected class's review card, checks Approve and Send back, clears the filter and sees the other class. It also checks the focused invalid border color and role, a cancelled draft's history and no-pay wording, and the approved-history destination. No actual database fixture writes or physical-device test occurred in this follow-up.
+
+[Separate 29 September follow-up captures](http://127.0.0.1:5181/2026-09-29_class-review-p3-followup/index.html) contain 36 changed-state images and durable browser logs. The earlier dated deck remains unchanged.
+
+The final source also corrected a custom-accent contrast defect found in the Thai phone capture: the “Show all submitted reports” link now inherits the readable surrounding text color and keeps its underline and keyboard outline. The six changed browser cases pass again. A separate Thai phone assertion verifies computed text-color inheritance and at least 4.5:1 contrast against the computed surface.

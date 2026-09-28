@@ -13,8 +13,8 @@ export const calendarEn = {
   manage: 'Change this session', start: 'Starts (Bangkok)', end: 'Ends (Bangkok)', save: 'Save changes',
   checkingReports: 'Checking whether this meeting has a report…', reportCheckError: 'Could not check its reports. Try again before cancelling.',
   submittedCannotCancel: 'A report has been submitted for this meeting. Review or return it before cancelling.',
-  approvedCannotCancel: 'An approved report belongs to this meeting, so it cannot be cancelled here.', classReports: 'View class reports and pay',
-  periodLocked: 'This pay period is closed. The meeting was not cancelled. Check its report in Pay, or ask an admin for help.',
+  approvedCannotCancel: 'An approved report belongs to this meeting, so it cannot be cancelled here.', classReports: 'View class reports and pay', reviewSubmittedReport: 'Review submitted report',
+  periodLocked: 'This pay period is closed. The meeting was not cancelled. Check its report in Income & pay, or ask an admin for help.',
   reportChanged: 'A report was submitted while you were viewing this meeting. Review it before cancelling.',
   sessionChanged: 'This meeting has changed. Refresh the calendar before trying again.',
 };

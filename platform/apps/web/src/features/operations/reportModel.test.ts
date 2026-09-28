@@ -100,8 +100,8 @@ describe('grouped report history', () => {
 });
 
 describe.each([['en', reportsEn], ['th', reportsTh]] as const)('cancelled history and report destination (%s)', (locale, copy) => {
-  it('shows neutral retained history and no return-for-changes instruction in the actual report', () => {
-    const data = { teaching_logs: [{ id: 'log', status: 'rejected', session_id: 'session', author_id: 'teacher', present: 1, total: 1 }],
+  it.each(['draft', 'rejected'])('shows neutral retained %s history and no editable/payable instruction', (status) => {
+    const data = { teaching_logs: [{ id: 'log', status, session_id: 'session', author_id: 'teacher', present: 1, total: 1 }],
       sessions: [{ id: 'session', class_id: 'class', status: 'cancelled', starts_at: '2026-09-01T02:00:00Z', ends_at: '2026-09-01T03:30:00Z' }],
       classes: [{ id: 'class', name: 'Synthetic cancelled class' }], profiles: [], pay_rates: [], payouts: [] } as unknown as OpsData;
     const html = renderToStaticMarkup(createElement(MemoryRouter, { children: createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale, children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }) }));
@@ -111,6 +111,8 @@ describe.each([['en', reportsEn], ['th', reportsTh]] as const)('cancelled histor
     expect(report).toContain(copy.cancelledReportHelp);
     expect(report).not.toContain(copy.changes);
     expect(report).not.toContain(copy.resubmitHelp);
+    expect(report).not.toContain(copy.pendingAmount);
+    expect(reportDisplayStatus({ status }, { status: 'cancelled' })).toBe('cancelled-history');
     expect(reportDisplayStatus({ status: 'approved' }, { status: 'cancelled' })).toBe('approved');
     expect(reportDisplayStatus({ status: 'rejected' }, { status: 'scheduled' })).toBe('rejected');
   });
