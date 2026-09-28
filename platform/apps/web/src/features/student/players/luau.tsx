@@ -3,8 +3,9 @@ import { LessonPlayground, lessons } from '@algorithmics/luau';
 import { useAuth } from '../../auth/AuthProvider';
 import type { PlayerModule, PlayerProps } from '../players';
 
-// initialCompleted and learnerName are for players that use them; the Luau player does not yet.
-function LuauPlayer({ slug, initialCompleted: _completed, learnerName: _name, ...props }: PlayerProps) {
+// initialCompleted is for players that use it; the Luau player does not yet. learnerName (the display
+// name) passes through: Thai lesson text addresses the learner by it only in a {learner} slot.
+function LuauPlayer({ slug, initialCompleted: _completed, ...props }: PlayerProps) {
   const auth = useAuth();
   const lesson = lessons.find(item => item.id === slug)!;
   return <LessonPlayground lesson={lesson} {...props} cosmetics={{ shirt: auth.student?.theme_color || '#7652c8', pants: '#34415e', hat: null, props: [] }}/>;
