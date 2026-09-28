@@ -5,21 +5,36 @@ import type { HistoryFields } from './history.ts';
 export class CsvError extends Error {
   readonly record: number;
   readonly column: number;
+  readonly code: string;
   constructor(record: number, column: number, code: string) {
     super(`${code} at record ${record}, column ${column}`);
     this.record = record;
     this.column = column;
+    this.code = code;
   }
 }
 
+export type CsvLimits = { maxRecords?: number; maxColumns?: number };
 /** Comma-separated RFC-style records, including escaped quotes and multiline fields. */
-export function parseCsv(input: string): string[][] {
+export function parseCsv(input: string, limits: CsvLimits = {}): string[][] {
+  for (const limit of [limits.maxRecords, limits.maxColumns])
+    if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 1))
+      throw new CsvError(1, 1, 'csv_invalid_limit');
+  const maxRecords = limits.maxRecords ?? Number.MAX_SAFE_INTEGER;
+  const maxColumns = limits.maxColumns ?? Number.MAX_SAFE_INTEGER;
   const text = input.replace(/^\uFEFF/, '');
   const rows: string[][] = [];
   let row: string[] = [], field = '', state: 'plain' | 'quoted' | 'closed' = 'plain';
   const fail = (code: string): never => { throw new CsvError(rows.length + 1, row.length + 1, code); };
-  const cell = () => { row.push(field); field = ''; state = 'plain'; };
+  const cell = () => {
+    if (row.length >= maxColumns) fail('csv_column_limit');
+    row.push(field); field = ''; state = 'plain';
+  };
   for (let i = 0; i < text.length; i++) {
+    // Stop before allocating the next record/cell, including a malformed tail.
+    // Quoted delimiters never advance row/column counters.
+    if (rows.length >= maxRecords) fail('csv_record_limit');
+    if (row.length >= maxColumns) fail('csv_column_limit');
     const char = text[i];
     if (state === 'quoted') {
       if (char === '"') {

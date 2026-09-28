@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { parseCsv, stageHistoryCsv } from './csv.ts';
+import { CsvError, parseCsv, stageHistoryCsv } from './csv.ts';
 
 const mapping = { timestamp: 'Timestamp', sessionTime: 'Time', duration: 'Duration', attendance: 'Attendance', lessons: 'Lessons' };
 const header = 'Timestamp,Time,Duration,Attendance,Lessons';
@@ -51,4 +51,36 @@ test('zero-based mappings explicitly select repeated source columns', () => {
   assert.throws(() => stageHistoryCsv(repeated, mapping), /ambiguous_mapped_header/);
   for (const duration of [-1, 6, 1.5, NaN]) assert.throws(() => stageHistoryCsv(repeated, { ...mapping, duration }), /invalid_column_index/);
   assert.throws(() => stageHistoryCsv(header, { ...mapping, duration: 1 }), /reused_mapping/);
+});
+
+test('bounded parsing counts CSV records and columns, not quoted delimiters', () => {
+  const source = '\uFEFFname,note\r\n"Synthetic, name","one\r\ntwo\n""three"""\r\n';
+  assert.deepEqual(parseCsv(source, { maxRecords: 2, maxColumns: 2 }),
+    [['name', 'note'], ['Synthetic, name', 'one\r\ntwo\n"three"']]);
+  assert.deepEqual(parseCsv('a,b,', { maxRecords: 1, maxColumns: 3 }), [['a', 'b', '']]);
+});
+
+test('record bound stops before allocating or interpreting an additional malformed record', () => {
+  assert.throws(() => parseCsv('header\nallowed\n"PRIVATE unclosed tail', { maxRecords: 2 }), error =>
+    error instanceof CsvError && error.code === 'csv_record_limit' && error.record === 3 && error.column === 1
+    && !error.message.includes('PRIVATE'));
+  assert.throws(() => parseCsv('header\n\n', { maxRecords: 1 }), /csv_record_limit/);
+});
+
+test('column bound stops on the first extra cell, including a trailing empty cell', () => {
+  for (const source of ['a,b,', 'a,b,PRIVATE,"unclosed tail', `a,b,${','.repeat(100_000)}`])
+    assert.throws(() => parseCsv(source, { maxColumns: 2 }), error =>
+      error instanceof CsvError && error.code === 'csv_column_limit' && error.column === 3 && !error.message.includes('PRIVATE'));
+  assert.throws(() => parseCsv('a,b\n1,2,3', { maxColumns: 2 }), error =>
+    error instanceof CsvError && error.record === 2 && error.column === 3);
+});
+
+test('limit configuration is validated while omitted limits preserve the existing API', () => {
+  for (const limit of [0, -1, 1.5, NaN, Infinity]) {
+    assert.throws(() => parseCsv('', { maxRecords: limit }), /csv_invalid_limit/);
+    assert.throws(() => parseCsv('', { maxColumns: limit }), /csv_invalid_limit/);
+  }
+  const source = Array.from({ length: 205 }, () => 'a,b,c').join('\n');
+  assert.equal(parseCsv(source).length, 205);
+  assert.deepEqual(parseCsv(source), parseCsv(source, {}));
 });

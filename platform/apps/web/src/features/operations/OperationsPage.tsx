@@ -5,16 +5,19 @@ import { AuditTab, PayTab } from './PayTab';
 import { CalendarWorkspace } from './CalendarWorkspace';
 import { ClassesTab } from './ClassesTab';
 import { LogsTab } from './LogsTab';
+import { ImportWorkspace } from './imports/ImportWorkspace';
+import { importApi } from './imports/api';
 import { useOpsAction, useOpsCopy, useOpsData } from './useOps';
 import './operations.css';
 
-type Tab = 'classes' | 'calendar' | 'logs' | 'pay' | 'audit';
+type Tab = 'classes' | 'calendar' | 'logs' | 'pay' | 'audit' | 'imports';
 const segments: Record<Tab, { teach: string; admin: string }> = {
   classes: { teach: 'classes', admin: 'classes' },
   calendar: { teach: 'calendar', admin: 'calendar' },
   logs: { teach: 'logs', admin: 'logs' },
   pay: { teach: 'income', admin: 'pay' },
   audit: { teach: '', admin: 'audit' },
+  imports: { teach: '', admin: 'imports' },
 };
 
 export function tabFromPath(path: string): Tab {
@@ -23,6 +26,7 @@ export function tabFromPath(path: string): Tab {
   if (part === 'logs') return 'logs';
   if (part === 'income' || part === 'pay') return 'pay';
   if (part === 'audit') return 'audit';
+  if (part === 'imports') return 'imports';
   return 'classes';
 }
 
@@ -34,7 +38,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   const tabsRef = useRef<HTMLElement>(null);
   const tab = tabFromPath(location.pathname);
   const base = admin ? '/admin' : '/teach';
-  const tabs = (Object.keys(segments) as Tab[]).filter((t) => admin || t !== 'audit');
+  const tabs = (Object.keys(segments) as Tab[]).filter((t) => admin || (t !== 'audit' && t !== 'imports'));
 
   useLayoutEffect(() => {
     const nav = tabsRef.current;
@@ -70,12 +74,14 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
           </NavLink>
         ))}
       </nav>
-      {tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} /> : <OperationsFields tab={tab} admin={admin && auth.roles.includes('admin')} />}
+      {tab === 'imports'
+        ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} />
+        : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} /> : <OperationsFields tab={tab} admin={admin && auth.roles.includes('admin')} />}
     </section>
   );
 }
 
-function OperationsFields({ tab, admin }: { tab: Exclude<Tab, 'calendar'>; admin: boolean }) {
+function OperationsFields({ tab, admin }: { tab: Exclude<Tab, 'calendar' | 'imports'>; admin: boolean }) {
   const copy = useOpsCopy();
   const query = useOpsData();
   const action = useOpsAction(() => query.refetch());

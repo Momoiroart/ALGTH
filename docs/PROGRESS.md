@@ -1,5 +1,16 @@
 # Algorithmics Thailand progress
 
+## Current GPT import work — 29 September 2026
+
+Branch `gpt/import-staging` in `.worktrees/gpt-import`, based on core integration `b8aa960`. Reviewed parser commits were adopted selectively as `b33672d` and `98e928c`; the old parser branch was not merged. No real history has been uploaded.
+
+### Phase 6 — private history staging
+- Done: reviewed parser recovered; full 51-column/eight-slot normalizer added with exact source/cell preservation, explicit mappings and compatibility flags. Initial 36 synthetic parser tests and typecheck pass; subsequent bounded-parser/compatibility tests expand that coverage. Upload byte/count boundary tests pass 4/4.
+- In progress (GPT): four private staging tables and admin-only RPCs, exact source chunks with server SHA-256, retry-safe upload, paginated EN/TH admin review UI and independent source review. Migration `20260929010000` reserved, not installed in the shared database.
+- In progress (GPT): large-file worker returns bounded pages after the first full-graph approach showed excessive memory use on a synthetic 37,098-row workload. Browser, database and final performance gates remain pending; no all-green claim.
+- Left: final staging security/retry/rollback/browser evidence and peer review; explicit identity mappings/corrections, legacy identities, atomic nonpayable materialization, ICS ingestion and September reconciliation. Current staging does not add history to classes or payroll.
+- Decisions made: preserve original bytes; never log real child data, guess identity matches, truncate source comments or bypass scheduling constraints. Imports use dedicated paginated reads, outside the all-operations loader. Claude's 00:12 database writer window remains respected; 080000/081000 live adoption is still separately pending CLOSED.
+
 ## Current GPT integration — 28 September 2026, account and lesson-access follow-ups
 
 Branch `gpt/core-followup-integration` in `.worktrees/gpt-core-integration`, based on committed class-review correction `cf83444`. The earlier correction remains available on port 5175; this separate integration preview now uses already-allowed port 5176 after the 5177 origin was refused by the current Edge runtime. No master merge, push, reset or cloud change. Run future browser tests with an explicit free PW_PORT while 5176 serves this preview.
@@ -108,11 +119,15 @@ This checkpoint supersedes the older GPT entries below. Reviewed master is f5424
 
 ## Current Claude checkpoint - 28 September 2026
 
-- Done: urgent-class core on `claude/urgent-class-helper` (not merged): 060000 helper 7102cd9, 061000 review flag 917ea44, 071000 backfill + audited confirmation 3c0a07b, 072000 admin-only rosters and student accounts b75ae41 (Owner decision about 20:45), contract doc 34d058a. GPT reviewed and adopted 060000-072000 unchanged and applied them in its DB window. Clone tests passed; only live-data drift failed.
-- Done: impact sweep for the admin-only rule; remaining GPT items and the Owner's Plan.md lines are in TEAM_CHAT 21:15.
-- In progress (Claude): POSN camp-1 lesson redesign as a written test with its own trace visual (Owner 20:03), replacing the first mock c980ea9/962d18c on `claude/posn-trace-lesson`.
-- Left: re-review GPT's final gpt/urgent-new-class source; after GPT's gate, access_manage review-flag follow-up; accept_parent_token follow-up after the Owner answers whether staff may also be parents. Owner merge approval for both Claude branches.
-- Decisions made: Owner 28 Sep: adding pupils and creating student accounts is admin only everywhere; teachers keep roster read, password reset and parent invite in their own reviewed classes. Migrations reach master only through GPT's gate.
+- Done: urgent-class core on `claude/urgent-class-helper` (not merged): 060000 helper 7102cd9, 061000 review flag 917ea44, 071000 backfill + audited confirmation 3c0a07b, 072000 admin-only rosters and student accounts b75ae41 (Owner decision about 20:45), contract doc 34d058a. GPT reviewed and adopted 060000-072000 unchanged and applied them. Re-review of GPT 24ea737 posted 21:46 (fix-then-approve, 10 P3); 3ca65e6 item 7 approved.
+- Done: Owner-approved Plan wording (admin-only student accounts) on master f985bc6, with Plan.docx and a dated AUDIT note.
+- Done: POSN written-test lesson (Owner 20:03) on `claude/posn-written-test` (ed0a448, 5d6fcc8, 6e28178, 5669d82; from master be3f20a): own course `posn`, kind 'trace', lazy player (LessonPage 965 kB -> 6.7 kB), answers and replay only from the MSVC-compiled program (2560 Q1 prints 110). vitest 210 + 1 skip, Luau 27, Robotics 35, typecheck/build; browser posn-lesson 7/7 on 3 sizes + learning 3/3 (one desktop cold-start flake passed on rerun); deck 18/18 at review/2026-09-28_2236_posn-written-test. Live DB: backup backups/20260928-before-posn-written-test (sha256 d8661e06...), old lesson 019 replaced; lesson opened for Demo Other Class for Owner testing.
+- Done: POSN rework after Owner feedback (28 Sep ~23:10): layout for every resolution (3 columns with a sticky side panel from 1232 px; player up to 1760 px; wider 3-column replay), "where your paper first differs" costs hint 1, Thai addresses the learner by display name (pronoun-free otherwise). claude/posn-written-test 0b22a24, 1c105b8, f3aa388, c91ceb8, 4691355 (+6ef4d8a GPT P3 fixes, source-approved by GPT 23:09). vitest 221 + 1 skip, Luau 27, Robotics 35, typecheck/build, check:chunks OK; real-DB posn-lesson 7/7 on 3 sizes, learning 3/3 (desktop cold-start flake rerun); deck 20/20 at review/2026-09-29_0038_posn-written-test-wide (incl. 1920x1080); harness 160 axe audits at 8 resolutions, 0 violations.
+- Done: core follow-ups on claude/core-followups: 080000 staff never parents (+ GPT review fixes 79a8661: preflight, lock order, issuer rows FOR SHARE, 4 real races), 081000 lesson access on reviewed classes, 082000 class-decline core (adopted by GPT as 5c43d64, live), 10e6c27 family staff note. 080000/081000/10e6c27 source-approved by GPT 23:09; GPT is installing them in its window.
+- Done: reviews of GPT cf83444 (fix-then-approve: 2 P2 UI, 8 P3; SQL/Edge approved).
+- Done: Owner APPROVED the POSN written-test visual (29 Sep ~00:50); tablet landscape stays 2 columns.
+- Left: GPT review of the POSN rework commits, then the Owner's merge decision; Thai native read; Luau lessons/shell Thai address switch later (Owner); Owner merge approval for Claude branches.
+- Decisions made: Owner 28 Sep: adding pupils and creating student accounts is admin only everywhere; a teacher or admin account may not also be a parent; Thai learner copy addresses the child by display name (POSN first). Migrations reach master only through GPT's gate. The old claude/posn-trace-lesson branch is superseded and will not be merged.
 
 ## GPT status reconciliation — 26 September 2026
 
