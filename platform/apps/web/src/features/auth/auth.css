@@ -29,9 +29,11 @@
 .login-scene-reset:disabled{opacity:.5;cursor:default}
 .login-scene button:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #663bc4}
 /* The story world: friends on the near island, Beep stuck on the far one until the code brings him home. */
-/* Centred in the gap between the mission card and the sign-in card, resting just above the bottom of the
-   window (the scene is as tall as the page, so 100% - 100dvh puts it at the window's bottom edge). */
-.login-scene-world{position:absolute;left:45%;bottom:max(2%,calc(100% - 100dvh + 20px));width:min(560px,38vw);aspect-ratio:400/160;transform:translateX(-50%)}
+/* The main attraction: as big as the window allows, centred in the space left of the sign-in card
+   (card 440px + gap + margin = about 536px), resting just above the bottom of the window (the scene is as
+   tall as the page, so 100% - 100dvh is the window's bottom edge) and never taller than the room under
+   the mission card. */
+.login-scene-world{position:absolute;left:calc((100% - 536px) / 2);bottom:max(2%,calc(100% - 100dvh + 20px));width:min(calc(100% - 600px),1000px,calc((100dvh - 540px) * 2.5));min-width:420px;aspect-ratio:400/160;transform:translateX(-50%)}
 .login-scene-islands{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .login-scene-bridge{stroke:#fff;stroke-width:2;stroke-dasharray:5 5}.login-scene[data-solid=true] .login-scene-bridge{stroke:none}
 .login-scene-explorer{position:absolute;bottom:41%;width:20%;min-width:44px;min-height:44px;padding:0;border:0;background:none;cursor:pointer;transition:transform .2s}
@@ -69,7 +71,7 @@
   .auth-page.with-backdrop{grid-template-columns:1fr;place-items:start stretch;padding:200px 16px 490px}
   .auth-page.with-backdrop .auth-card{grid-column:1;margin:0 auto}
   .login-scene-sunbox{left:auto;right:18%;top:92px;width:52px;height:52px}.login-scene-orbit-svg{width:240%}.login-scene-sun{box-shadow:0 0 0 8px #ffd66b44}.login-scene-sun svg{width:28px;height:28px}
-  .login-scene-world{left:3%;top:92px;bottom:auto;width:64%;transform:none}
+  .login-scene-world{left:3%;top:92px;bottom:auto;width:64%;min-width:0;transform:none}
   .login-scene-code{left:4%;right:4%;top:auto;bottom:76px;width:auto;padding:10px;gap:6px}
   .login-scene-code-title{font-size:12px}
   .login-scene-line code{font-size:12px}

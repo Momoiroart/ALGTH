@@ -185,5 +185,6 @@ export function StudentWorld() {
 
 export function StudentMe() {
   const t = useStudentCopy();
-  return <div><header className="lesson-header"><h1><Palette size={24}/> {t.makeItYours}</h1></header><Onboarding editing/><ThemePreferences/></div>;
+  // Wide screens: explorer editor and colours side by side, so the page uses its width.
+  return <div className="me-page"><header className="lesson-header"><h1><Palette size={24}/> {t.makeItYours}</h1></header><Onboarding editing/><ThemePreferences/></div>;
 }

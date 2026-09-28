@@ -58,3 +58,27 @@ export function groupMoments<T extends { kind: string; lesson_id: string | null 
   }
   return groups;
 }
+
+// Calendar maths in Bangkok time (UTC+7, no daylight saving), so a class at 06:30 Bangkok is on the right day.
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** 'YYYY-MM-DD' of an instant in Bangkok. */
+export const bangkokDay = (value: string | Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value));
+
+export type CalendarDay = { key: string; day: number; inMonth: boolean };
+/** Weeks (Monday first) covering a month; month is 0-11. Only weeks that touch the month are kept. */
+export function monthGrid(year: number, month: number): CalendarDay[][] {
+  const offset = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
+  const start = Date.UTC(year, month, 1 - offset);
+  const weeks: CalendarDay[][] = [];
+  for (let w = 0; w < 6; w++) {
+    const week = Array.from({ length: 7 }, (_, d) => { const date = new Date(start + (w * 7 + d) * DAY_MS); return { key: date.toISOString().slice(0, 10), day: date.getUTCDate(), inMonth: date.getUTCMonth() === month }; });
+    if (week.some(day => day.inMonth)) weeks.push(week);
+  }
+  return weeks;
+}
+/** The instants to query for a grid: Bangkok midnight of its first day up to midnight after its last day. */
+export function gridRange(weeks: CalendarDay[][]) {
+  const first = weeks[0][0].key; const last = weeks[weeks.length - 1][6].key;
+  const after = new Date(Date.parse(`${last}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
+  return { from: new Date(`${first}T00:00:00+07:00`).toISOString(), to: new Date(`${after}T00:00:00+07:00`).toISOString() };
+}

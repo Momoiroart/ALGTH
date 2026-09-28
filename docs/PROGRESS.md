@@ -256,6 +256,9 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 - Evidence: typecheck, build, Vitest 118+1; the browser tests listed in TEAM_CHAT 15:40. One operations test fails because the shared DB has GPT's unmerged migrations. Review pack `review/2026-09-28_0229_me-and-parent-glance/`.
 - Waiting: Owner review of the pack and merge approval for `claude/me-parent`; GPT review; option B reset after GPT's CLOSED.
 - Night feedback (6dbefa5): the login world is bigger, centred, with free-standing characters and idle motion. The student home and parent page have more colour and motion (off with reduced motion). Foundation 71/71 after an accessibility-timing fix in the test helper. Review pack `review/2026-09-28_0301_more-fun/`.
+- 28 Sep midday (043ea69): the parent page fills the width. Teacher reports sit above course status; a month class calendar at the side has a class pop-up and a "Classes this month" list. Pages no longer cap and centre their width. GPT's unavailable-tile fix is done. B test fixture fixed (5c11185). f3a9bf4 source review approved. Screenshot pack `review/2026-09-28_1204_more-fun-calendar/` predates two small touch-ups (2×2 tiles, list dates); it will be re-taken after GPT's window closes.
+- 28 Sep afternoon (87283f0): the parent page is more interactive (tile shortcuts, count-up, ring, waving explorer, confetti replay, calendar motion). The login world is big and central again. Unit cards and the Me page fill wide screens. GPT's calendar CSS scoping, 44px targets and fixture-runner fixes are done. Tests that write data wait for GPT's CLOSED.
+- Merged to master with the Owner's approval (d5b0ade), including the Me split layout (f6b2299) and GPT's phone-dots fix (2f1d442). Not yet GPT-reviewed: f6b2299 and 2f1d442. Waiting: GPT CLOSED, then the full gate on master, a review pack, and the option B reset.
 
 ## GPT review checkpoint — 26 September 2026
 
@@ -401,11 +404,3 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Left: learning-test isolation, nav repeat-click/i18n and parent missing-course title requests; broader Phase4/5/6/B work remains unchanged.
 - Decisions made: two owned source files only; no shared-shell edit, app master merge, push or cloud action. Offline geometry/synthetic screenshots are not full authenticated certification.
 - Handoff checkpoint:96812e7 delivered for Claude cross-review; current source worktree clean. Stable polish DONE/window release still awaited; root unrelated fifa.md untouched. Review deck5181 and view-only composed app5178 remain available.
-
-### GPT teacher/admin workflow preservation checkpoint — 2026-09-28
-- Done on the task branch: action-first teacher/admin dashboards; month calendar, filters and session detail/edit dialog; class/date late-report selection and grouped income/report history; admin teacher provisioning, class teacher/student assignment and pause controls. Existing pay math is retained. Reviewed Claude teacher-record/pause/story dependencies are integrated.
-- Done: types/build, units131+1 skip, Luau27, Robotics35, account units25 and DB649 → real Edge26 → DB649 pass. New operations migrations were adopted locally without reset; disposable fixtures were removed.
-- In progress (GPT): independent review of Claude parent/profile/auth/motion changes; protecting the owned implementation and aligning the task branch to master; final combined QA and navigable evidence pack.
-- Left: the full153 browser run finished133 pass/4 skip/16 fail. Twelve stale-title failures have a reviewed master fix; three Foundations failures need isolated worker-path correction; one phone teacher-create546 needs diagnosis. This is a preservation commit, not an all-green gate or phase completion.
-- Decisions made: gpt/teacher-admin-workflow only, no main merge/push/cloud/reset. GPT DB window remains OPEN; Claude B reset waits for explicit CLOSED. Historical removed-member roster, full import/reconciliation, teacher studio/code review and production scale/real-device checks remain outstanding.
-

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { childCourseTotals, childStatus, completedThisWeek, groupMoments, nextOpenLesson } from './familyModel';
+import { bangkokDay, childCourseTotals, childStatus, completedThisWeek, gridRange, groupMoments, monthGrid, nextOpenLesson } from './familyModel';
 
 const now = Date.parse('2026-09-27T12:00:00Z');
 const classCourses = [{ class_id: 'class-a', course_id: 'luau' }, { class_id: 'class-b', course_id: 'robotics' }];
@@ -68,5 +68,21 @@ describe('groupMoments', () => {
     const e = (kind: string, lesson: string) => ({ kind, lesson_id: lesson });
     expect(groupMoments([e('run', 'a'), e('run', 'a'), e('run', 'a'), e('lesson_completed', 'a'), e('run', 'b'), e('run', 'a')]).map(g => `${g.event.kind}:${g.event.lesson_id}x${g.count}`))
       .toEqual(['run:ax3', 'lesson_completed:ax1', 'run:bx1', 'run:ax1']);
+  });
+});
+
+describe('calendar', () => {
+  it('lays out a month in Monday-first weeks', () => {
+    const october = monthGrid(2026, 9); // 1 Oct 2026 is a Thursday
+    expect(october[0].map(day => day.key)).toEqual(['2026-09-28', '2026-09-29', '2026-09-30', '2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04']);
+    expect(october[0][2].inMonth).toBe(false); expect(october[0][3].inMonth).toBe(true);
+    expect(october.at(-1)!.at(-1)!.key).toBe('2026-11-01');
+    expect(october).toHaveLength(5);
+  });
+  it('queries from Bangkok midnight of the first grid day to the midnight after the last', () => {
+    expect(gridRange(monthGrid(2026, 9))).toEqual({ from: '2026-09-27T17:00:00.000Z', to: '2026-11-01T17:00:00.000Z' });
+  });
+  it('puts an early-morning class on its Bangkok day', () => {
+    expect(bangkokDay('2026-10-02T23:30:00Z')).toBe('2026-10-03');
   });
 });

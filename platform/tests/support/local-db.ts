@@ -11,7 +11,8 @@ export const demoOrg = '11111111-1111-4111-8111-111111111111';
  * Each test runner (its PW_PORT) gets its own fixture accounts, so two runs sharing the local
  * database (e.g. Claude and GPT at the same time) never reset each other's practice students.
  */
-export const runner = Number(process.env.PW_PORT || 5176) % 1000;
+// The whole port, not port % 1000: 4175 and 5175 used to collide as "175" (found by GPT, 28 Sep).
+export const runner = Number(process.env.PW_PORT || 5176);
 /** A deterministic UUID in this runner's test-fixture range (`suffix` 900-999). */
 export const fixtureId = (prefix: string, suffix: number) => `${prefix}-0000-4000-8000-${String(runner * 1000 + suffix).padStart(12, '0')}`;
 export const fixtureUsername = (kind: string, slot: number) => `demo.${kind}.${runner}.${slot}`;
