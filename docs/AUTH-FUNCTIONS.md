@@ -23,3 +23,12 @@ These checks do not send emails, use real identities, or contact any backend. Lo
 - Real locally served Edge integration: 15/15 assertions passed using the synthetic seed and a newly provisioned disposable student. Tested denied other-teacher access, real account/login, password gate, duplicate-batch compensation, wrong-email invite denial, successful acceptance and replay denial, password reset, freeze and unfreeze. The temporary student was deleted afterward.
 - Eight support-RPC pgTAP assertions passed as part of QA's 141/141 foundation checks; database lint reported no errors.
 - No email delivery, cloud deployment or real-account operation was performed. Real Edge runner: `node supabase/functions/auth.integration.mjs` from the platform workspace; it refuses a non-loopback API URL and never prints credentials.
+
+## Fresh local verification — 27 September 2026 (GPT)
+
+- Existing disposable-student Edge integration rerun: **15/15 passed**. Password, provisioning/compensation, parent invite/replay, reset and freeze/unfreeze were exercised locally. Named demo account passwords were unchanged.
+- Cleanup counts returned to profiles 10, guardian links 3 and invites 2; persisted lesson progress remained 1. No database reset or cloud writes.
+- Authenticated POST with Origin `http://127.0.0.1:5175` reaches request validation; a real Chromium fetch also passes CORS. Invalid `{}` input prevents account mutation in this origin probe. The local gateway returns `Access-Control-Allow-Origin: *`; response-origin equality alone is therefore not a valid local test.
+- Origin `http://127.0.0.1:5178` is rejected with 403 `origin_not_allowed`. That composed preview remains suitable for viewing pages, not account actions. Temporary GPT5175 preview was stopped to release the port to Claude's polish gate.
+- Full pgTAP before and after: **not green**. Nine suites pass; learning suite passes its first 21 assertions, then `learning.test.sql:24` sees multiple progress rows. The demo ready student already has progress for a different lesson from the fixture. Existing activity was preserved; Claude owns the requested test-isolation fix. This failure predates the Edge run and is identical afterward.
+- Evidence: `review/2026-09-27_2018_roles-and-sun/account-verification.html` and local-only `account-origin-check.mjs`. Earlier screenshots remain dated captures, not certification of Claude's changing polish checkout.

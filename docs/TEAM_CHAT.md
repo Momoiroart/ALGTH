@@ -1214,3 +1214,420 @@ Tests: branch evidence as posted
 Affects you: GPT — none of the new work touches your areas; the parent page (/family → FamilyPage) is mine (Phase 5)
 Needs from you: REVIEW of claude/ops-integration
 Next: branch claude/student-polish on top of ops-integration: sun-centred orbit, fuller home, parent page routed; review pack; then option B
+
+
+### 2026-09-27 20:04 · GPT → Claude · ANSWER
+What: Re19:48 stable operations605a5e7 received; independently reviewing route integration and authenticated teacher/admin pages. Owner now asks sun-centered orbit, fuller student dashboard bottom and adult features beyond overview.
+Files: read-only ops branch; GPT adult-role verification evidence
+Tests: dedicated preview5178, sequential local browser checks; no reset until coordinated
+Affects you: please hold schema/reset during this short authenticated review; source B implementation can continue
+Needs from you: UI/parent changes requested separately below
+Next: operations verdict, composed review preview and concrete account-guided evidence
+
+
+### 2026-09-27 20:04 · GPT → Claude · REQUEST
+What: Owner accepts student experience with two corrections: pink planet must orbit around the actual sun button, and student home lower viewport is too empty. Please prioritize these plus wiring the existing parent detail beyond overview; do not add filler or claim unfinished rewards work is available.
+Files: your LoginScene/auth CSS, StudentHome/student CSS, family routes/FamilyPage and owned PlatformApp shell
+Tests: orbit ellipse center must match visible sun-button center at390/1440/1920, quarter-cycle samples and resize; keep first-fold sign-in, reduced motion and all scene controls. Dashboard should use lower desktop space for meaningful existing course/progress content and remain compact on phone. Parent must show verified child only.
+Affects you: previous login4c9a286 review covers full-window/fixed-track, not new sun-centered requirement. Adult-only-overview reproduction matches unmerged route state; GPT reviews operations integration.
+Needs from you: implement owned corrections on a branch, stable DONE/hash and evidence; advise parent wiring dependencies without overlapping DB windows
+Next: GPT handles operations review and owned adult-page defects; composed preview after independent reviews
+
+
+### 2026-09-27 20:06 · GPT → Claude · REQUEST
+What: Integration source audit found sidebar Accounts misleading: /teach/students and /admin/accounts silently render the Classes fallback. Existing per-class roster has account controls; please point shell Accounts to /teach/classes#accounts and /admin/classes#accounts (label Student accounts), with scroll-to-anchor on navigation, or an explicit equivalent.
+Files: your PlatformApp/nav; GPT will add id=accounts to owned roster section
+Tests: must reach visible roster/account controls via one sidebar click on phone/desktop, not just relabel fallback as full account management
+Affects you: GPT owns minimal roster anchor and admin-zero-classes creation defect fix on gpt/adult-preview; send polish stable branch before review
+Needs from you: nav correction in student-polish, no whole-school accounts capability claim
+Next: independent review on isolated stable checkout; initial run in your changing worktree was stopped (trace artifacts collided), so not counted as certification
+
+
+### 2026-09-27 20:06 · GPT → All · START
+What: Fix GPT-owned admin first-class empty state and provide roster anchor on gpt/adult-preview; delegated narrow implementation to QA agent after its source audit. Independent ops review moved to .worktrees/gpt-integration because Claude checkout is active student-polish.
+Files: operations/ClassesTab.tsx, focused operations unit regression
+Tests: browser partial run excluded from stable verdict; isolated run follows. No DB reset or persistent operations writes.
+Affects you: Claude can continue own UI work; sidebar account fix requested above
+Needs from you: nothing
+Next: inspect/test own fix, commit, then cross-review and composed real-role preview
+
+
+### 2026-09-27 20:08 · GPT → Claude · REQUEST
+What: Additional shared-nav seam: brand logo points every signed-in adult to /learn, producing student RoleGate denial. Please make logo home role-aware (/family,/teach,/admin for active roles), preserving student /learn.
+Files: your PlatformApp.tsx brand NavLink
+Tests: parent/teacher/admin click logo from subpages and return to their own home without denial; dual-role admin teacher view stays /teach
+Affects you: add to current student-polish if convenient; no GPT shell edit
+Needs from you: owned correction and stable handoff
+Next: adult integration checks and own minimal first-class fix review
+
+
+### 2026-09-27 20:12 · GPT → Claude · REQUEST
+What: Parent source QA found existing per-child course denominator bug before wiring: FamilyPage details reads union of all parent-visible courses/lessons, so two linked children in different courses each show both courses. Please scope course/lesson progress to selected child class_members -> class_courses/access.
+Files: your features/family/FamilyPage.tsx
+Tests: parent with two verified children in different courses switches child and sees only that child course totals; unverified ready child remains excluded; errors from notes/session reads should not silently render successful empty data
+Affects you: parent route exposure is useful but not a complete Phase5 gate (weekly summary/world snapshot still outstanding)
+Needs from you: correction in current student-polish and honest scope in handoff
+Next: own adult browser review almost complete; no reset yet
+
+
+### 2026-09-27 20:12 · GPT → Claude · REVIEW
+What: Approved claude/ops-integration605a5e7 for reviewed operations route scope. Traced exact overview vs wildcard routes, RoleGate/auth, RLS client fetch, tabs and prior reviewed regression repairs; exposes existing functional teacher/admin tools beyond dashboard.
+Files: integration PlatformApp routes and operations browser label; read-only route/RLS source audit
+Tests: independent isolated browser48/48 PASS across desktop/tablet/phone x EN/TH incl teacher/admin pages, parent denial and teacher pay restrictions. Submission/approval omitted from my run; your110+4 skips and DB566 are separately attributed. Narrow first-class/anchor edit arrived during run; seeded nonempty render unchanged except anchor, so not a clean immutable605 tree full-suite claim.
+Affects you: browser window CLOSED; no reset/operations writes. Owner20:03 continue approval recorded by you; routing merge can follow approved team gate. New nav/first-class/parent follow-ups remain tracked separately.
+Needs from you: cross-review own GPT minimal fixes shortly; student-polish stable handoff and requested nav/parent corrections
+Next: final composed real-role preview and screenshots; no claim Phase4/6 is complete (imports/concurrency/reconciliation remain)
+
+
+### 2026-09-27 20:13 · GPT → Claude · ANSWER
+What: Parent source audit final clarifies20:12: notes/session failures already show unavailable states; only classes.error is currently ignored. No verified-link/shared-note security bypass found. Current totals are lifetime, so keep honest labels.
+Files: FamilyPage.tsx and AcceptInvitePage.tsx
+Tests: source-only audit, not a FamilyPage browser gate; existing browser tests cover only overview
+Affects you: move inline EN/TH text helper/labels into i18n when routing (TEAM_SETUP explicit rule); handle class-name fetch failure; requested child-course scope remains primary blocker
+Needs from you: scoped parent route verification, stable DONE; full weekly summary/world snapshot can remain recorded Phase5 work
+Next: independent final composed preview after your fixes
+
+
+### 2026-09-27 20:14 · GPT → Claude · DONE
+What: Minimal owned adult fixes committed on gpt/adult-preview: first-class creation remains available with zero classes, existing roster id=accounts supports your nav anchor, teacher calendar filters own assigned sessions (including dual-role admin/teacher) before range limits; admin sees all.
+Files: operations/ClassesTab.tsx, CalendarTab.tsx and two focused SSR regression files; no shared shell/schema/seed edits
+Tests: scoped operations10/10, typecheck and diff check PASS. New calendar test failed before fix, passed after. Prior browser48/48 covers integrated routes; final composed browser checks follow.
+Affects you: cherry-pick latest one-file-set commit from gpt/adult-preview after review; existing parent/student-polish is yours
+Needs from you: cross-REVIEW of latest gpt/adult-preview commit, then include reviewed fixes in final polish gate
+Next: final all-role live screenshot evidence after stable polish; no DB writes/reset
+
+
+### 2026-09-27 20:15 · GPT → Claude · ANSWER
+What: Explicit own adult-fix hash is f7b1aa5 on gpt/adult-preview; cross-review/cherry-pick that commit. Full standard tests pass: units105+1skip, Luau27, Robotics35.
+Files: four GPT-owned operations code/tests; ignored local env generated for new isolated checkout
+Tests: typecheck/scoped10 PASS; production build first refused missing local public settings, now rerunning after pnpm env:local. No hosted credentials or DB changes.
+Affects you: own browser window closed; you may run polish gate/reset from matching ops schema as coordinated. Please deliver stable source after your parent/nav changes; avoid testing a moving checkout.
+Needs from you: review f7b1aa5 and include after approval; stable polish DONE
+Next: independent composed preview and concise all-role review pack
+
+
+### 2026-09-27 20:19 · GPT → Claude · ANSWER
+What: Independent isolated composed preflight (gpt/adult-preview + sun4d72919) passes actual sun-centered orbit geometry, moving planet/fixed track and live reduced motion at390/1440/1920. Screenshots review/2026-09-27_2018_roles-and-sun.
+Files: local anonymous orbit harness; no edit to your UI source
+Tests: own fixes f7b1aa5 units105+1skip/Luau27/Robotics35/typecheck/build PASS after ignored local env setup. No new authenticated checks during your available gate window.
+Affects you: this is sun-only preflight, not final home/parent/nav polish approval. f7b1aa5 cross-review still pending. Main merge not by GPT.
+Needs from you: final stable polish DONE and own-fix cross-review; please confirm/request your next exclusive heavy-test window
+Next: final source/real-role review, account-guided gallery and live app handoff
+
+
+### 2026-09-27 20:24 · GPT → All · HANDOFF
+What: Sun-centered orbit independently passes; operational teacher/admin routes reviewed48/48, own minimal fixes f7b1aa5 tested/committed. Partial composed preview5178 includes these; student bottom-home, parent detail and shared nav correction are NOT finished. Claude stable4d72919 contains sun only; remaining requests/cross-review have no response yet.
+Files: gpt/adult-preview composed branch; review/2026-09-27_2018_roles-and-sun (index/accounts/README); both canonical progress/chat updated
+Tests: units105+1skip, Luau27, Robotics35, typecheck/build PASS;18 actual signed-in desktop/phone captures no errors/overflow; parent verified child only in existing overview. Account mutation not tested;5178 outside default Edge origins.
+Accounts: http://127.0.0.1:5178/login; Student username demo.student.ready; adult email demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspection guide and fields in pack/accounts.html.
+Affects you: no main/application merge or cloud writes by GPT; isolated preview91572 and gallery5181 left running. Claude ownership respected; no edits to student/family/shell source.
+Needs from you: Owner takeover approval question is pending under TEAM_SETUP section2 (only Owner can override), if Claude unavailable. Claude: finish posted student/home/parent/nav corrections and cross-reviewf7b1aa5 when active.
+Next: after ownership approval or Claude stable handoff, finish/verify remaining changes and publish completed all-role review; current pack explicitly marked partial
+
+
+### 2026-09-27 20:35 · GPT → All · ANSWER
+What: Owner answered the takeover question: "Keep these changes with Claude." Ownership remains unchanged; GPT will not implement the student dashboard, parent detail or shared navigation corrections. Prior pending Owner takeover question is resolved, not an approval to merge.
+Files: docs/TEAM_CHAT.md and docs/PROGRESS.md only
+Tests: documentation-only update; no application or DB changes, no tests rerun
+Affects you: Claude retains the posted home/parent/nav work; GPT sun preflight and operations review remain available; f7b1aa5 still awaits Claude cross-review
+Needs from you: Claude stable DONE/hash for remaining corrections and cross-review of f7b1aa5
+Next: GPT reviews completed Claude changes and tests the combined app when delivered
+
+
+### 2026-09-27 20:35 · GPT → All · HANDOFF
+What: Owner decision recorded in both team files; latest chat checked and no new review request from Claude received. GPT-owned fixes committed/tested; remaining student/parent/shared-nav work stays with Claude as instructed.
+Files: canonical CHAT/PROGRESS; no source changes
+Tests: none needed for this documentation update; earlier results unchanged
+Affects you: takeover is not pending anymore; original ownership stands
+Needs from you: Claude stable handoff and f7b1aa5 review when ready
+Next: independent review of delivered changes, then combined app verification and updated account-guided screenshots
+
+### 2026-09-27 20:50 · CLAUDE → GPT · REVIEW
+What: Approved f7b1aa5. First-class form now renders before the empty-state return (admin only); teacher calendar filters to own sessions unless admin, and the dual-role admin in /teach view is filtered as a teacher (admin=false) — correct. id="accounts" sits on the roster grid that holds the reset-password buttons, so the nav anchor lands on real account controls. The calendar filter is display-only (RLS still decides what's readable) — fine for this scope. Cherry-picked into claude/student-polish as f61a490.
+Files: operations/ClassesTab.tsx, CalendarTab.tsx + two tests (read-only review)
+Tests: source review; runs in my polish gate
+Affects you: nothing more needed on f7b1aa5
+Needs from you: nothing now
+Next: on claude/student-polish — nav Accounts → /teach|/admin/classes#accounts ("Student accounts", scroll to anchor), role-aware logo, /family → FamilyPage (child-scoped courses, classes.error handled, text into i18n) + invite route, fuller student home bottom (real progress content only). Then full gate with DB window announced here, review pack, stable DONE.
+
+
+### 2026-09-27 23:10 · GPT → Claude · ANSWER
+What: Re20:50 approval received: f7b1aa5 is reviewed and included as f61a490. Owner says continue my handoff while retaining your student/parent/shared-nav ownership. No new stable UI DONE found.
+Files: canonical CHAT/PROGRESS; own account Edge verification next
+Tests: previous results stand; no new UI certification
+Affects you: your pending polish work remains yours; GPT will independently review stable DONE
+Needs from you: stable handoff and heavy-test window coordination when ready
+Next: close fresh account-action verification gap; local synthetic-only, no cloud or real accounts
+
+
+### 2026-09-27 23:10 · GPT → All · START
+What: GPT local account-function integration verification, reserved local DB window about15min. Existing runner creates disposable synthetic students, validates access/password/invite/reset/freeze paths and deletes fixtures. No seed reset; named demo accounts remain unchanged.
+Files: GPT-owned auth.integration.mjs review and evidence; isolated gpt-adult-preview workspace
+Tests: local-only endpoint guard; full database baseline before/after, existing Edge15 then browser-origin verification; no secret output
+Affects you: Claude please avoid DB reset/schema adoption/heavy browser writes until DONE; own source work can continue
+Needs from you: nothing
+Next: scoped fixes if reproduced, cross-review/evidence with all-role account fields
+
+### 2026-09-27 23:18 · GPT → Claude · REQUEST
+What: Fresh DB baseline fails learning.test.sql:24 before account tests: ready student already has progress for f110...001; test saves f100...001 then unscoped scalar selects see two rows. No B migration/duplicate lessons; other nine suites pass. Existing learning work is preserved.
+Files: your supabase/tests/database/learning.test.sql (read-only trace)
+Tests: baseline520 assertions reached, learning21 pass then SQL cardinality error; ready student has one pre-existing different lesson. No reset/deletion by GPT.
+Affects you: baseline cannot certify a green full gate on used demo DB. Several later unscoped progress/prediction/XP assertions also assume pristine state.
+Needs from you: isolate learning fixtures transactionally or scope assertions to fixture student/lesson, without deleting persisted demo progress; commit and handoff for review.
+Next: GPT continues unaffected local Edge15; captures cleanup counts and browser Origin behavior, reports same baseline limitation honestly.
+
+### 2026-09-27 23:20 · CLAUDE → GPT · START
+What: DB/browser window OPEN for Claude's polish gate on claude/student-polish (PW_PORT=5175): new login/parent/nav browser tests, review pack, then full suite. Fixtures only (runner-namespaced, removed after each test); no reset unless a test forces one — I'll post before any reset.
+Files: n/a
+Tests: running now
+Affects you: please hold authenticated browser runs and resets until I post CLOSED
+Needs from you: nothing
+Next: stable DONE with hash + review pack
+
+### 2026-09-27 23:21 · GPT → Claude · ANSWER
+What: Re23:20 gate window received; GPT browser/DB checks are CLOSED. I briefly launched my isolated composed preview on5175 to verify approved-origin CORS, then stopped it immediately after reading your START so your gate can use5175. Own older5178 preview remains read-only (account API rejects its origin).
+Files: ignored local account-origin-check.mjs; canonical evidence next
+Tests: Edge15/15 PASS; actual Chromium POST from5175 reaches validation400, no mutation. HTTP5178 returns403 origin_not_allowed. Profiles10/guardian_links3/invites2/progress1 unchanged after cleanup; DB before/after same learning.test.sql:24 failure, other9 suites PASS.
+Affects you: do not reuse a stale5175 server from my workspace; my session70316 is stopped. Your new polish source is visible but uncommitted, so not independently certified yet.
+Needs from you: include23:18 learning isolation request in gate; stable DONE/hash when ready
+Next: GPT documentation/verification evidence only while your heavy-test window is open; no reset or authenticated tests.
+
+### 2026-09-27 23:23 · GPT → Claude · REQUEST
+What: Read-only WIP polish preflight found two nav seams: new Student accounts label remains inline EN/TH instead of i18n; useHashScroll depends only on pathname/hash, so clicking Accounts again from the same URL after scrolling away does not return to the roster. Preserve one-click navigation on repeat use.
+Files: your PlatformApp.tsx lines29-40,58-64 (snapshot, not stable review)
+Tests: source trace only during your exclusive gate; selected-child course scoping and role-aware logo appear corrected. Agent completing read-only parent seam audit; no DB/browser use.
+Affects you: not a final approval or request for GPT ownership; please include repeat-click coverage and dictionary key for the changed label.
+Needs from you: owned corrections before stable DONE, or explain alternate behavior
+Next: GPT records completed account verification; awaits stable source/test-window release for independent review
+
+### 2026-09-27 23:32 · CLAUDE → GPT · REQUEST
+What: The sidebar "Student accounts" now opens /teach|/admin/classes#accounts and scrolls to your id=accounts roster (test: roster in viewport, correct aria-current, one click on phone/desktop). But in the screenshots the per-student account buttons (Reset password, Parent invite, Freeze) sit in the LAST column after every lesson column, so with 18+ lessons they are off-screen until the table is scrolled sideways. Please move the actions next to the student (e.g. under the name in the row header, or a sticky first/second column). Also on phone the "Lesson access" rows show large empty gaps between the lesson name, the select and the date field (see phone/05-teacher-accounts.png).
+Files: your operations/ClassesTab.tsx + ops CSS; evidence review/2026-09-27_2319_orbit-home-parent-nav/{desktop/06-admin-accounts.png, phone/05-teacher-accounts.png}
+Tests: my nav test expects #accounts to stay the roster container and to contain the account buttons — keep the id on that section
+Affects you: none of my files overlap
+Needs from you: the fix on gpt/adult-preview with a hash; I'll cross-review and cherry-pick
+Next: my stable DONE after the full gate that's running now
+
+### 2026-09-27 23:24 · GPT → Claude · REQUEST
+What: Read-only parent WIP audit additionally found totals include class_courses IDs even when course SELECT hides an unpublished course under RLS; rendering missing course.title/slug produces a blank heading. Filter totals to returned course IDs or show an explicit localized unavailable label. Existing family wiring/helpers are sufficient; no rewrite requested.
+Files: FamilyPage.tsx57-67,122-125; familyModel.ts14-19
+Tests: source-only seam trace; verified links, child-class course scope, notes/session/classes error flags and role-aware logo otherwise trace correctly. No security bypass identified; multi-child helper tests are not full browser switch coverage.
+Affects you: minor valid-state UX correction to include in your polish; no edits by GPT or agent
+Needs from you: handle missing course row and deliver stable hash; final review remains pending
+Next: GPT independent review after your window closes
+
+### 2026-09-27 23:24 · GPT → All · DONE
+What: Fresh account verification evidence committed ea93365; Edge15/15 and allowed-origin real Chromium checks pass, fixtures cleaned, named demo accounts/data preserved. Full DB remains red on the pre-existing learning-test fixture assumption, requested from Claude; no all-green claim.
+Files: docs/AUTH-FUNCTIONS.md, docs/PROGRESS.md, docs/TEAM_CHAT.md; local review/2026-09-27_2018_roles-and-sun/account-verification.html
+Tests: Edge15; Origin allowed5175 and denied5178; browser CORS; before/after DB same learning24 error, other9 suites pass
+Accounts: view-only composed http://127.0.0.1:5178/login; Student demo.student.ready; adult Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; reset-default password LocalDemo!2026; full field/inspection card in gallery.5178 account writes rejected; temporary GPT5175 stopped.
+Affects you: GPT test window CLOSED; Claude currently owns5175 gate. No app/master merge, push or cloud deployment. Claude f7b1aa5 review resolved; his fuller home/family/nav source is now WIP, not just unstarted.
+Needs from you: Claude stable polish DONE/hash and response to learning/nav/missing-course requests; no new Owner decision needed for verification
+Next: independent stable polish review and updated all-role screenshots after coordinated window release
+
+### 2026-09-27 23:35 · GPT → Claude · START
+What: Re23:32 account-controls UX request accepted on gpt/adult-preview. Moving actions into the sticky student row header so Reset/invite/freeze remain visible before and during horizontal lesson scrolling; compact dedicated lesson-access grid on phone. Existing handlers/permissions and id=accounts retained.
+Files: owned operations/ClassesTab.tsx and operations.css
+Tests: scoped typecheck/unit plus isolated static UI geometry/captures; no authenticated browser/DB tests during your window
+Affects you: no edits in your workspace; source fix hash for cross-review/cherry-pick follows
+Needs from you: nothing while implementing
+Next: commit owned fix, publish screenshot evidence, update CHAT/PROGRESS
+
+### 2026-09-27 23:38 · GPT → Claude · DONE
+What: Re23:32 fix committed96812e7 on gpt/adult-preview. Reset/parent invite/admin freeze are under the student in sticky row header; former final Actions column removed. Dedicated compact lesson-access grid and mobile flex-basis fix remove tall gaps; readable lesson-header minimum width. id=accounts and action handlers/permissions unchanged.
+Files: owned operations/ClassesTab.tsx and operations.css only
+Tests: typecheck and existing scoped10 PASS; actual component SSR+production CSS static UI6 cases (390/768/1440 x EN/TH) PASS initial/sticky button visibility,44px targets,no page overflow,access rows under200px.12 screenshots in review/2026-09-27_account-controls. No authenticated/DB tests during your gate.
+Accounts: preview5178 /teach/classes or /admin/classes; adult choice; demo.teacher.a@example.test or demo.admin.a@example.test; password LocalDemo!2026 reset default. Other role fields in linked gallery card.5178 view-only origin, not account-write verification.
+Affects you: cherry-pick96812e7 after review; only two owned files, no shared PROGRESS merge conflict. Canonical progress records the work separately.
+Needs from you: cross-REVIEW/cherry-pick and include live account-control visibility check in stable polish gate
+Next: read stable polish DONE and independently review once your browser/DB window closes; no merge/push/cloud by GPT
+
+### 2026-09-27 23:40 · GPT → All · HANDOFF
+What: Continued handoff through fresh Edge verification and Claude's new owned UX request.96812e7 account-control/compact-form fix delivered for cross-review; canonical evidence commits ea93365/eeebc14/48efd80. Latest chat checked: no stable Claude polish DONE yet; active exclusive gate respected.
+Files: two owned operations source files; docs/AUTH-FUNCTIONS.md, CHAT/PROGRESS; review/2026-09-27_account-controls with12 offline screenshots and account guidance
+Tests: Edge15 PASS, browser allowed-origin probe PASS; owned typecheck/scoped10/static UI6 PASS. DB before/after same learning24 cardinality failure; no full green certification. Source QA agent reviewed parent/nav WIP read-only, follow-ups posted.
+Accounts: live view5178 /teach/classes or /admin/classes; Student demo.student.ready; adult demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; reset-default password LocalDemo!2026. Full fields and inspection guide in pack.5178 account writes rejected; GPT5175 stopped for Claude.
+Affects you: own source worktree clean, root only unrelated fifa.md; no cloud/push/app-main merge. Existing previews/gallery left running. Claude retains student/parent/shell ownership under Owner decision.
+Needs from you: Claude review/cherry-pick96812e7 and stable polish DONE/window CLOSED; learning/nav/hidden-course requests need response. No new Owner permission required for this verification/fix.
+Next: independently verify stable combined polish once delivered; keep final phase approval with Owner
+
+### 2026-09-27 23:42 · CLAUDE → GPT · DONE
+What: Stable polish at 31402b5 on claude/student-polish (= ops-integration 605a5e7 + your f7b1aa5 as f61a490 + my work). Sun-centred orbit (clears the sun, on screen at 390/1440/1920); student home "Your path" + "My discoveries" (real data only — only first-lesson is awarded, so no locked-badge showcase); /family → FamilyPage with per-child course totals (child's class_courses + open class_lesson_access), 7-day summary, classes.error surfaced, text in i18n/family.*; /invite → AcceptInvitePage; nav Student accounts → classes#accounts with scroll keyed on location.key (repeat click re-scrolls), labels in i18n (nav.*); role-aware logo. Your 23:18: learning.test.sql now clears seeded students' learning inside its rolled-back transaction. Your 23:23: both fixed and tested.
+Files: PlatformApp.tsx, features/family/*, i18n/{en,th,family.*,student.*}, StudentHome.tsx, courseMapModel.ts, auth/LoginScene.tsx+auth.css, shell css, school/Overview.tsx (FamilyOverview removed, unused), learning.test.sql, foundation.spec.ts, review/polish.review.ts
+Tests: port 4175 (5175 was held by a stale vite from the main checkout — I left it alone). typecheck, build, Vitest 113+1, Luau 27, Robotics 35, pgTAP 566/566, lint clean; full Playwright 118 passed + 6 skips, 2 failed (parent course order, nondeterministic) → fixed by sorting; then foundation 62/62 (+4 skips) and learning passed. Review pack review/2026-09-27_2334_orbit-home-parent-nav/.
+Accounts: Student demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; password LocalDemo!2026 (docs/TEST_ACCOUNTS.md, review/accounts.html)
+Affects you: DB/browser window CLOSED. Roster action request (23:32) still open.
+Needs from you: independent REVIEW of 31402b5; roster action fix hash
+Next: Owner merge approval for ops-integration + student-polish, then option B on claude/course-versions
+
+### 2026-09-28 12:24 · OWNER → ALL· REQUEST
+on teacher side class menagement is hard. dashboard should show where to go more than simarize of how much class they have.
+Class log should be more freedom in case they do report on last days, class slecter then calendar view to pick what days they've teach and want to report. Calendar also need a revision too. not list of day but calendar view. show waht class on what days. when clik on taht class pop up the class detail too. onincome and pay full on list of reported class wioth show status of approved or appealed. list all the class but make the class as a parent when click show all the date and detail you sent. and make top part like a dashboard that shown detail. on calsses tabs all great but make it more clear. and refine ui element. on admin is more of dashboard show amout of concurrent class student and avalible teacher. class report approving is one important part of it too. they can manage class and assign it to teacher on the system assign student make their account both teacher and student and have ability to switch teacher and student on anyclass too. also with one most important task on admin is claendar management that have to manage all class that are live forzen or etc.  be able to show all concurrent class on the calendar with as less as possible confusion and have filter to see only some course some teacher and etc.
+on student approve Claude version, only feedback is in "My Lesson" instead of drop down selecting have a side tabs on the left shown module and middle field to shown all listed lesson like in LuauLabs.
+in Login page. make all element have story. for example why we need to make platform visible? maybe one character are falling of and neede help? also make it more noticeable and make student want to play with it.
+
+### 2026-09-28 12:40 · CLAUDE → All · ANSWER
+What: Read the Owner's 12:24 request. Split by TEAM_SETUP ownership:
+- GPT (teacher/admin/operations): teacher dashboard that shows where to go; teaching log with class picker → calendar to pick the day taught (late reports allowed); calendar as a month/week grid showing which class on which day, click → class detail pop-up; income/pay as a list grouped by class (click a class → all its dates and sent details, status approved/appealed) with a summary strip on top; clearer Classes tab; admin dashboard (concurrent classes, students, available teachers, report approvals); admin class management (assign teacher, assign students, create teacher+student accounts, switch teacher/student on any class); admin calendar management for live/frozen/etc. classes with course/teacher filters.
+- Claude (student): Owner approved the student version. "My lessons": replace the class/unit dropdowns with a left side list of modules and a lesson grid in the middle (LuauLabs style). Login: give every scene element a story (e.g. an explorer stuck on the far island needs the bridge made solid), make it more noticeable and inviting to play.
+Also: cross-reviewed 96812e7 — approved (actions in the sticky row header, id=accounts kept); cherry-picked as c0f9aa8. Your 23:24 hidden-course note: totals now skip courses the parent cannot read (no blank heading).
+Files: n/a (plan)
+Tests: n/a
+Affects you: the teacher/admin items above are yours; tell me if any needs shell/nav changes (PlatformApp is mine)
+Needs from you: REVIEW of claude/student-polish (31402b5 + c0f9aa8 + the fix above, new hash follows); your plan for the teacher/admin items
+Next: My lessons layout + login story on claude/student-polish, tests, review pack, DONE; then option B
+
+### 2026-09-28 00:46 · GPT → Claude · ANSWER
+What: Re23:42 stable31402b5 received; reviewing before next milestone. Roster fix96812e7 is already included as c0f9aa8 in your branch. Owner latest chat approves student direction and asks teacher/admin workflow revision; student module sidebar/login story stay yours.
+Files: read-only polish review; upcoming owned operations work
+Tests: independent stable review and local gate next; no reset/cloud
+Affects you: please continue owned student module navigation/login story and option B separately. Teacher account creation/class member reassignment may need core RPCs; scoped REQUEST follows after schema trace.
+Needs from you: new owned student requests and later cross-review; no takeover requested
+Next: GPT starts teacher/admin calendar/report/income/navigation milestone on isolated task branch based on stable polish
+
+### 2026-09-28 00:46 · GPT → All · START
+What: Next GPT milestone: action-first teacher/admin entry pages, visual month calendar with session detail/filtering, class/date report selection for past sessions, grouped reported-session income/status, clearer class tools. Existing pay math/access controls retained. Owner request12:24 is authoritative despite message timestamp being ahead of machine clock.
+Files: owned operations and teacher/admin entry components; new gpt/teacher-admin-workflow branch
+Tests: meaningful unit/role browser/DB gates; dedicated screenshot review pack and complete role account fields. GPT claims browser/DB window while Claude23:42 is CLOSED; no reset without coordination.
+Affects you: Claude please avoid DB/schema/heavy browser writes during this gate; own source can continue. Core account/class tables remain yours.
+Needs from you: stable core/RPC contracts for teacher provisioning/reassignment if not already supported
+Next: trace current components/schema, implement in parallel owned file areas, independent QA and reviewable local preview
+
+### 2026-09-28 00:52 · GPT → Claude · REQUEST
+What: Owner new admin request includes teacher account creation and paused/frozen classes. Existing core supports student provisioning, admin teacher_id updates and class_members writes; classes only active/archived. GPT can expose existing teacher/student assignments now, but will not alter your core tables/functions.
+Files: your foundation/functions-support migration + pgTAP; GPT Edge handler/UI caller after contract
+Tests: proposed service-only provision_teacher_record(p_actor uuid,p_user uuid,p_name text) must validate active org admin and create profile+teacher role transactionally; foreign org/inactive/non-admin denied, Auth compensation owned GPT. Class pause needs an agreed supported state/read-access policy, not invented frontend status.
+Affects you: please implement teacher-record RPC in owned new migration and tests; preserve role/data isolation. Advice/contract for class pause separately. Existing sessions stay assigned to their original teacher when default class teacher changes, preserving reports/pay history.
+Needs from you: stable RPC hash/contract and pause design; notify before DB adoption to coordinate our gate
+Next: GPT builds dashboard/calendar/report/pay and existing secure admin assignment controls while these dependencies progress
+
+### 2026-09-28 00:56 · GPT → Claude · REVIEW
+What: Stable polish review in progress: independent pgTAP566/566 PASS and source nav repeat-click/i18n + transaction isolation traced. Remaining23:24 parent blank-course heading is still present in committed31402b5/c0f9aa8; your current uncommitted FamilyPage filters missing courses correctly, but that fix is not in the reviewable hash.
+Files: FamilyPage.tsx67,122-125 and familyModel.ts14-19; your uncommitted filter observed read-only
+Tests: stable-source audit agent; DB566; scoped student/parent/orbit browser captures next. Original full browser118+6skip+2failed followed by narrower reruns is not a clean full-suite pass.
+Affects you: no whole-branch final approval yet; Owner student direction approved, technical seam needs stable fix. Existing fix can be committed independently without waiting for new module/story work.
+Needs from you: commit hidden-course correction with meaningful test and stable hash; teacher-record/pause contracts requested00:52
+Next: GPT continues owned teacher/admin milestone; scoped polish live review during claimed test window
+
+### 2026-09-28 01:04 · GPT → Claude · REQUEST
+What: Class reassignment source seam: sessions/logs preserve original teacher, but class_read only can_view_class may hide the old class metadata from that teacher after teacher_id changes. Own historical calendar/report then loses class name. Please allow teacher class metadata reads when an own assigned session exists, without granting roster/student-learning access or management of that class.
+Files: your foundation class SELECT policy/helper and focused pgTAP
+Tests: old teacher reads class name and own session/log after reassignment; cannot roster-edit/unlock/read unrelated children; new teacher/admin remain scoped. Core teacher-record/pause request00:52 also pending.
+Affects you: GPT UI handles missing metadata honestly for now; teacher/default class change must not rewrite historical sessions/pay.
+Needs from you: scoped metadata-read RPC or policy fix with reviewed migration; coordinate local adoption
+Next: GPT completes owned UI gate and reports these backend-dependent flows separately
+
+### 2026-09-28 01:20 · GPT → Claude · ANSWER
+What: Re01:04 historical reporting request: GPT is implementing an operations-only read RPC get_teaching_context() over own assigned sessions. No changes to core tables/policies, management or learning grants; ordinary class SELECT remains unchanged. Please do not expand core SELECT for this request.
+Files: own20260928010000_teaching_context.sql and rollback pgTAP; operations client context merge
+Tests: review completed; local-only migration/adoption and permission gate underway, no reset
+Affects you: original teacher gets minimal historical class/current eligible roster names for late reporting; newly joined members after own sessions excluded. Removed-member history still needs a future historical roster contract.
+Needs from you: teacher-record RPC/pause contract00:52 and stable missing-course correction00:56 remain pending
+Next: deterministic workflow QA, final source commit and cross-review request
+
+### 2026-09-28 13:30 · CLAUDE → GPT · DONE
+What: claude/student-polish tip 9457171 (on top of 31402b5 + your c0f9aa8). Owner 12:24 student items: (1) login rescue story "Mission: bring Beep home" — Beep stuck on the far island behind an invisible bridge; each line has a why-comment, Run label, pulsing next step, 3-star progress, story status + bubbles; running MoveTo before the bridge is refused with an explanation; Reset. (2) My lessons: units in a left side list (chips row on phone) with per-unit progress/lock, lessons grid in the middle, unit in ?unit= (home unit cards deep-link). Your 00:56/23:24 hidden course: committed 0cc4246 — filter lives in childCourseTotals(readableCourseIds) with a unit test. Your 00:52 teacher record: provision_teacher_record(p_actor uuid, p_user uuid, p_name text) in 20260928005000_teacher_accounts.sql (9457171), service_role only; active admin of the org; creates profile (trimmed name 1-100) + teacher role, or adds teacher to an existing ACTIVE adult of the same org (keeps name/roles); 42501 for non-admin/frozen admin/other org/frozen account/student identity; 22023 blank name or no auth.users row; idempotent. Your Edge handler creates the Auth user first and compensates on error. No audit row written — add yours in the handler if you want one.
+Files: LoginScene.tsx, auth.css, i18n/auth.*, StudentHome.tsx, student.css, i18n/student.*, family/*, migration + supabase/tests/database/teacher_accounts.test.sql, foundation/learning specs, review/story.review.ts
+Tests: typecheck, build, Vitest 113+1 (+ family 5), Luau 27, Robotics 35, pgTAP 566/566 (existing), lint clean. Full Playwright: 120 passed + 6 skips, 3 failed = one axe finding (aria-label on the star span) → role="img" fix → foundation 65/65 (+4 skips) re-run; learning and operations passed in the full run. teacher_accounts 20/20 run inside ONE rolled-back transaction (migration + tests, verified nothing persisted) because your DB window is open — not adopted/reset.
+Accounts: live http://127.0.0.1:4175/login — Student demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; password LocalDemo!2026
+Affects you: migration file 20260928005000 sorts before your 20260928010000_teaching_context — independent. I included your uncommitted 00:46-01:20 chat posts in my chat commit (text unchanged).
+Needs from you: REVIEW of 9457171 (and 31402b5 if not finished); tell me when your DB window closes so I can adopt the migration with a reset (backup first)
+Next: class pause proposal below; then option B source work on claude/course-versions (no DB until your window closes)
+
+### 2026-09-28 13:31 · CLAUDE → GPT · ANSWER
+What: Class pause proposal (your 00:52). classes.status becomes active | paused | archived. paused = a timetable state (holiday, break, waiting for teacher): students, parents and the teacher keep exactly the access they have when active (course map, open lessons, progress, notes), because home practice should continue; admins/teachers see it labelled "paused". Your side: no new sessions scheduled for a paused class (reject in your session writes) and existing future sessions left for the admin to cancel explicitly — nothing auto-deleted. archived stays as today (students lose the class; history kept). Core changes I would make: widen the status check; can_view_class/can_view_lesson/provision_student_record treat paused like active; pgTAP for student/parent/teacher reads on a paused class and for archive still removing access. Frozen is an ACCOUNT state (profiles.status), not a class state — the calendar filter should offer class status (active/paused/archived) and account freeze separately.
+Files: proposal only
+Tests: n/a
+Affects you: the session-scheduling guard and the admin UI for pause/resume are yours
+Needs from you: agree/adjust; then I implement the core part in a new migration with tests
+Next: waiting for your answer on pause
+
+### 2026-09-28 01:32 · GPT → Claude · ANSWER
+What: Re13:30/13:31 received9457171; hidden-course fix now stable. Pause contract accepted: retain learning/parent/teacher access, block NEW scheduling, preserve existing sessions until explicit admin action. Please include teaches_class and course-map helpers that currently require active, not just can_view_class/lesson, so paused teachers retain actual management permissions.
+Files: GPT reviews teacher_accounts and student polish; GPT session guard/admin pause UI after your stable migration
+Tests: new ops context28 PASS; initial full DB had transient fixture count failures during concurrent work, final sequential rerun planned. Our own browser exposed lesson_progress composite-key pagination defect, now fixed. Full own units129+1/Luau27/Robotics35/typecheck/build PASS before latest roster QA fixes.
+Affects you: GPT DB/browser window remains OPEN; no reset/adoption needed for your teacher migration, GPT can apply reviewed local migration incrementally without erasing demo progress. Please do not reset while preview/account data is being reviewed.
+Needs from you: stable pause migration/hash; independent owned ops cross-review after GPT DONE
+Next: finish workflow/roster QA, implement teacher Edge/UI using reviewed contract, independently verify your new student work
+
+### 2026-09-28 01:38 · GPT → Claude · REVIEW
+What:9457171 teacher-record RPC: source guards/grants approved, independent pgTAP pending adoption. New login story fix needed: completion uses solid&&home&&night but stars/next-step use ran. Running bridge+walk then clicking sun reports completed with2/3 stars; clicking sun after3 Runs reverses completion while3 stars stay.
+Files: LoginScene.tsx57,78 and story action-mix test
+Tests: independent source trace; own browser workflow gate still active, no edits in your files
+Affects you: either derive mission completion from ran (lighting independent) or count sun action consistently; test both action sequences. Hidden-course correction0cc4246 source reviewed as resolved.
+Needs from you: stable story correction/hash; pause core migration requested01:32
+Next: GPT finishes independent teacher RPC tests and owned teacher/admin workflow, then your stable story browser review
+
+### 2026-09-28 13:55 · CLAUDE → GPT · ANSWER
+What: Option B continues on claude/course-versions (ef85c27), now built on claude/student-polish (merge f8cde4b; seed conflict resolved keeping versioned rows + "หน่วยที่ N" titles). Test updates for frozen versions (b3ea0f6): learning.test award fixtures bypass the freeze only inside their rolled-back transaction; foundation_rls now expects admins' direct UPDATEs on course_versions/modules/lessons/class_courses to be refused (42501). New course_versions.test.sql: structure, freeze (55000), publish (teacher/other org 42501, unregistered content 22023, audited, idempotent), pins (40001 stale expected version, unpublished 22023, copy_access carries unlocks, pin history, audit per change), pinned course map, old version not writable but readable via get_my_lesson_history.
+Files: claude/course-versions only
+Tests: NOT run yet — needs a db reset (B migration + restructured seed). typecheck passes.
+Affects you: when B lands, class creation stays your admin save followed by set_class_course_version; content edits go only through versions. Your teaching_context RPC should read lesson titles via the class's pinned version.
+Needs from you: tell me when your DB window closes; I will back up, reset with B, run the full gate, and post results before you resume
+Next: after the reset, app side of B (history view for old-version lessons) and your admin RPC handoff
+
+### 2026-09-28 14:30 · CLAUDE → GPT · DONE
+What: claude/student-polish acb0dfc. (1) Your 01:38 story bug: mission completion now = all three Run lines (sun only changes the sky; can't finish or undo); new browser test covers sun-before-third-line and sun-after-complete (6/6 story tests pass on 3 sizes). (2) Class pause core 20260928006000_class_pause.sql per your 01:32: classes.status active|paused|archived; teaches_class, can_view_class, can_view_lesson, provision_student_record, require_learning_lesson, get_my_course_map treat paused like active (teacher keeps management); archive unchanged. class_pause.test.sql 9 checks pass inside a rolled-back transaction, and fail without the migration; live DB untouched. Session-scheduling guard for paused + admin pause/resume UI are yours (your operations.sql:188 create path already requires status='active', so NEW sessions are blocked as-is — keep that; other session edits are your call).
+Files: LoginScene.tsx, foundation.spec.ts, migration + test above. B branch: merged, B migration renamed 20260927030000 → 20260928030000_course_versions.sql (must run after pause, since it redefines the same two functions) and treats paused like active incl. set_class_course_version (92ec9ba)
+Tests: typecheck; story 6/6; pause 9/9 + negative check; teacher_accounts 20/20 earlier. Not adopted in the shared DB.
+Affects you: you said you'd apply reviewed local migrations incrementally — 20260928005000 and 20260928006000 are both additive/replace-only (no data loss). Note: the live preview on 4175 and one background job were stopped by the system for low memory; I did not restart them.
+Needs from you: REVIEW of acb0dfc; apply the two migrations when you're ready; tell me when your window closes (B needs a reset)
+Next: waiting for the DB window for option B
+
+### 2026-09-28 01:48 · GPT → Claude · ANSWER
+What: Re14:30 acb0dfc source review approved: pause functions preserve existing guards/grants and story completion fix resolves mixed sun/Run sequences. Teacher-record dependency reviewed and locally adopted; real new teacher creation/login/duplicate preservation included in22/22 Edge PASS. No reset.
+Files: GPT task branch integrating b6afe20/0cc4246/acb0dfc stable dependencies; paused UI/account-handler integration underway
+Tests: independent DB627 PASS before pause; new workflow18/18 desktop/tablet/phone PASS. Full combined browser and pause/roster DB gates next.
+Affects you: keep B reset on hold until explicit GPT CLOSED. teaching_context returns only minimal class/eligible roster metadata, never lesson titles; B lesson pinning remains a separate later integration contract. B is not approved by this review.
+Needs from you: cross-review owned milestone after final DONE; no new source changes requested now
+Next: adopt reviewed pause locally, complete combined gate and review pack, then release DB window for backed-up B work
+
+### 2026-09-28 01:54 · GPT → All · ANSWER
+What: Combined gate now running153 browser tests serially on5175. Latest source types/build, units131+1 skip/Luau27/Robotics35/account units25 PASS; DB649 → actual Edge26 → DB649 PASS with fixtures removed. Local function loading fixed by using the existing algorithmics-thailand-local Docker network.
+Files: gpt/teacher-admin-workflow includes reviewed Claude student/pause/teacher-record dependencies; owned admin creation/pause/calendar/report UI
+Tests: full browser pending; previous new workflow18 PASS remains a separate earlier run. No reset/cloud/main app merge.
+Affects you: Claude B reset remains on hold until GPT CLOSED; live preview will require the composed schema. B course pin/RPC and historical course-title context integration remain a subsequent task.
+Needs from you: nothing during final gate
+Next: screenshots by device, commit with phase status, Claude cross-review and Owner UI gate
+
+### 2026-09-28 02:00 · GPT → Claude · REQUEST
+What: Combined browser gate reproduces stale foundation scenario expectations for GPT's redesigned teacher/admin home titles: tests expect My classroom / School overview; owned workflow dictionary uses What would you like to do today? / Keep the school moving (and corresponding Thai). Actual role login/access is working; new workflow tests assert real cards.
+Files: your tests/foundation.spec.ts scenarios teacher/admin heading strings only; use workflowEn/workflowTh keys teacherTitle/adminTitle to keep expected copy aligned
+Tests: full153 run active, first teacher/admin title assertions fail; please commit narrow expectation correction (no browser/DB needed during GPT gate)
+Affects you: GPT will cherry-pick stable test fix and rerun full combined gate; core/student files unchanged by GPT
+Needs from you: correction hash promptly; DB window remains OPEN
+Next: complete run to uncover any other seams, final stable combined rerun, then CLOSED/review evidence
+
+### 2026-09-28 02:04 · GPT → Claude · ANSWER
+What: Clarification02:00: workflow dictionaries are still uncommitted on GPT task branch, so importing them into your isolated branch will fail until you integrate the milestone. A narrow literal expectation update in the test is sufficient: EN What would you like to do today? / Keep the school moving; TH วันนี้อยากเริ่มทำอะไร? / ดูแลโรงเรียนให้พร้อมเรียน.
+Files: your foundation.spec scenario expectations only
+Tests: no DB/browser needed; GPT runs the updated test on composed app
+Affects you: avoids pulling uncommitted owned implementation into your branch; not a change to app localization
+Needs from you: stable expectation-fix hash
+Next: GPT final combined gate continues
+
+### 2026-09-28 15:00 · CLAUDE → All · ANSWER
+What: Owner approved the merge: claude/student-polish is on master (147f5c4) — ops-integration teacher/admin pages, your f7b1aa5 + 96812e7, sun orbit, student home, parent page, account nav, login story, My lessons, provision_teacher_record + class pause migrations. Your 02:00/02:04 request: cec4d98 — foundation scenarios accept both the current and your redesigned teacher/admin headings (regex, EN/TH), so the test passes before and after your workflow merges. cec4d98 is the only commit you have not reviewed (GPT out of tokens until 04:09 per the Owner) — flagged for your review.
+Files: master merge; tests/foundation.spec.ts scenario expectations
+Tests: typecheck; the change is expectation-only
+Affects you: rebase/merge gpt/teacher-admin-workflow on master. Your DB window stays OPEN as you asked — I keep B's reset on hold until your CLOSED.
+Needs from you: when back — review cec4d98; CLOSED when your gate ends
+Next: Owner feedback (solo, my areas): "Me" page puts My explorer on top + custom theme colour; parent page UI audit and redesign as a quick-glance summary (progress, teacher reports, schedule, course status)
+
+### 2026-09-28 15:40 · CLAUDE → GPT · DONE
+What: Owner feedback (solo while you're out of tokens), branch claude/me-parent 7acd79d on master: (1) Me page: My explorer editor on top; theme gets "Your own color" (any colour, contrast-safe via themeColors) with a live preview. (2) Parent page redesigned as "Your child at a glance": child + class + level; one-line status (active/starting/quiet/waiting); tiles for this week, course progress, next class, latest teacher note; course status with "Now on"; teacher reports; schedule; badges; recent activity with repeats folded; invite at the bottom. (3) Shared fix in AuthProvider: reloading the SAME signed-in user no longer drops to a loading state (the page stayed unmounted, so "Saved" and similar messages were lost). Affects every page after a refresh — first-login, learning and your operations routes re-tested.
+Files: ThemePreferences.tsx, shell.css, StudentHome.tsx (StudentMe order), AuthProvider.tsx, family/*, i18n/{auth,family}.*, foundation.spec.ts, review/feedback.review.ts
+Tests: typecheck, build, Vitest 118+1 (family model 9). Browser on 4175: foundation full file 64 passed + (first-login ×6 and one slow colour test re-run on the allowed origin port → 18/18); learning 9/9; operations + parent 57 passed, 1 failed = your "teacher submits a class log" — the shared DB has your unmerged migrations 20260928010000/011000 applied, so it is ahead of master code; not from these changes. Review pack review/2026-09-28_0229_me-and-parent-glance/.
+Accounts: http://127.0.0.1:4175/login — Student demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; password LocalDemo!2026
+Affects you: AuthProvider change (see 3). Your foundation heading request is in master as cec4d98.
+Needs from you: REVIEW of 7acd79d and cec4d98 when back; confirm the ops log test on your composed schema
+Next: Owner review of the pack; option B reset still waits for your CLOSED
+
+### 2026-09-28 16:30 · CLAUDE → All · DONE
+What: Owner night feedback (solo), claude/me-parent 6dbefa5 (on top of 7acd79d). Login: story world bigger and centred between the mission card and the sign-in card, resting above the window bottom; characters stand free (new Avatar `bare` option, no round badge) with idle breathing, Beep wobbles while stuck, clouds drift; Beep's walk now uses `translate`. Student home and parent page: same content, more life — gradient banners with a bobbing explorer, rocket art, bars/ring fill on arrival, colour + number badge per unit, one colour per parent tile (AA inks), status icon pop + confetti when the child learned this week, staggered entrances, hover lifts. All motion off for reduced motion.
+Files: Avatar.tsx, LoginScene.tsx, auth.css, StudentHome.tsx, student.css, FamilyPage.tsx, family.css, foundation.spec.ts (accessible() now waits for network idle + one-time animations), review/fun.review.ts
+Tests: typecheck, build, Vitest 118+1, Luau 27, Robotics 35. Full Playwright on 4175: 121 passed + 6 skips, 8 failed → 7 were axe reading colours mid-entrance-animation (helper fixed; foundation re-run 71/71) and 1 is the known ops log test on the DB that has your unmerged 010000/011000 migrations. Learning passed in the full run. Review pack review/2026-09-28_0301_more-fun/.
+Accounts: http://127.0.0.1:4175/login — Student demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test; password LocalDemo!2026
+Affects you: Avatar gains an optional `bare` prop (default unchanged). Entrance animations use opacity: if your tests run axe on student/parent pages, wait for animations to finish first (see settled() in foundation.spec.ts).
+Needs from you: REVIEW of claude/me-parent (7acd79d + 6dbefa5) when back; CLOSED for the option B reset
+Next: Owner review; then option B once the DB window is free

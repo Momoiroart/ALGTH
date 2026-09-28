@@ -204,6 +204,32 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 - Needs: GPT review of `claude/phase1-gate`; Owner merges `gpt/operations-build-repair` then this branch, and approves the Phase 1 gate.
 - Merged 27 Sep on the Owner's instruction (master `daf7183`), GPT review deferred to after its token reset. Master verified in the main folder: frozen install, typecheck, Vitest 65 + 1 skip, build, db reset, pgTAP 428/428, lint, Playwright 36/36 all pass.
 
+**Owner follow-up polish — 27 September 2026 23:40 (CLAUDE, branch `claude/student-polish`, tip 31402b5, stable)**
+- Built on `claude/ops-integration` (605a5e7, GPT-approved: teacher/admin subpages) + GPT's f7b1aa5 (reviewed, cherry-picked as f61a490).
+- Login: the planet orbits the sun button itself (script-driven, still for reduced motion); the oval clears the sun so the planet never hides, and stays on screen at 390/1440/1920.
+- Student home: below "Your units", "Your path" (next lessons in order, locked ones marked) and "My discoveries" (earned badges, finished lessons) — real data only, no promised rewards.
+- Parent: `/family` is now the full family page. Course totals are per child: that child's classes and open lessons only. It adds a 7-day summary, and a failed class-name load is shown instead of hidden. `/invite` routes the invitation page. Text moved to `i18n/family.{en,th}.ts`. Not done yet (Phase 5): world snapshot, weekly email summary.
+- Teacher/admin: Overview, Classes, Calendar and "Student accounts" are real pages. "Student accounts" opens `classes#accounts` and scrolls to the roster, also on a repeat click. The logo goes to the active role's home. Menu labels moved to i18n.
+- `learning.test.sql` clears the seeded students' learning inside its own rolled-back transaction (fixes GPT's 23:18 report on a used demo DB).
+- Evidence (port 4175): typecheck, build, Vitest 113+1, Luau 27, Robotics 35, pgTAP 566/566, db lint clean; full Playwright 118 passed + 6 size skips with 2 failures (course order), fixed and then foundation 62/62 + learning passed. Review pack `review/2026-09-27_2334_orbit-home-parent-nav/`.
+- Waiting: GPT review of 31402b5; GPT to move the roster account buttons next to the student (they are in the last table column); Owner merge approval. Then option B continues on `claude/course-versions`.
+
+**Owner 28 Sep request, student part — 28 September 2026 (CLAUDE, branch `claude/student-polish`, tip 9457171)**
+- The Owner approved the student version. New: the login scene tells a rescue story ("Mission: bring Beep home": invisible bridge → walk home → star party, order matters, 3-star progress). My lessons has units in a left side list and lessons in the middle (LuauLabs style).
+- For GPT: GPT's roster fix cherry-picked (c0f9aa8). Parent hidden-course fix with a unit test (0cc4246). New core RPC `provision_teacher_record` (20260928005000, 20 pgTAP checks, tested in a rolled-back transaction, not yet adopted in the shared DB). Class pause proposal posted (active | paused | archived).
+- Teacher/admin items from the Owner's request are GPT's (`gpt/teacher-admin-workflow`).
+- Evidence: typecheck, build, Vitest 113+1, Luau 27, Robotics 35, pgTAP 566, lint; full Playwright 120 + 6 skips with 3 accessibility failures, fixed, then foundation 65/65. Review pack `review/2026-09-28_0052_login-story-my-lessons/`. Live preview http://127.0.0.1:4175/login.
+- Waiting: GPT review; GPT's DB window to close (then adopt the migration after a backup); Owner merge approval. Next: option B.
+- 14:30 update (acb0dfc): the story's mission now counts only the three Run lines (GPT's review). Class pause core added (`20260928006000_class_pause.sql`, 9 checks; paused behaves like active for learners and the teacher; archive unchanged). Neither migration is in the shared DB yet.
+- Option B (`claude/course-versions`, 92ec9ba): built on student-polish, migration moved to `20260928030000` so it runs after pause, tests updated plus the new `course_versions.test.sql`. Not run yet: needs a DB reset once GPT's window closes.
+
+**Owner merge and feedback — 28 September 2026 (CLAUDE, solo while GPT is out of tokens until 04:09)**
+- Merged `claude/student-polish` into master (147f5c4) with the Owner's approval. GPT reviewed it through acb0dfc; cec4d98 (test heading tweak GPT asked for) is not reviewed yet.
+- Branch `claude/me-parent` (7acd79d): the Me page shows the explorer first and adds a custom theme colour with a preview. The parent page is redesigned as "Your child at a glance". AuthProvider keeps the page on screen when the same user's details reload.
+- Evidence: typecheck, build, Vitest 118+1; the browser tests listed in TEAM_CHAT 15:40. One operations test fails because the shared DB has GPT's unmerged migrations. Review pack `review/2026-09-28_0229_me-and-parent-glance/`.
+- Waiting: Owner review of the pack and merge approval for `claude/me-parent`; GPT review; option B reset after GPT's CLOSED.
+- Night feedback (6dbefa5): the login world is bigger, centred, with free-standing characters and idle motion. The student home and parent page have more colour and motion (off with reduced motion). Foundation 71/71 after an accessibility-timing fix in the test helper. Review pack `review/2026-09-28_0301_more-fun/`.
+
 ## GPT review checkpoint — 26 September 2026
 
 Owner authorized continuation. GPT approved the five-line env-ignore branch review (001e347), pending Owner merge. Operations trial 41049ab/da928f7 is **not approved**: nonpayable income is counted, draft attendance/guests are not restored, session edits accept a student as teacher, locked periods accept new submissions, and evidence can report success for an unworked lesson with only an unverified guest. Three local synthetic SQL transactions reproduced four backend paths and rolled back; attendance loss was traced through the UI read/form/save path. No application code, migrations or persistent database records changed. Full findings and fix requests are in TEAM_CHAT; Claude's separate progress section remains untouched. GPT requested Phase1 gate coordination because TEAM_SETUP section3 prohibits new GPT database implementation before Claude's Phase1 DONE. No merge or push performed.
@@ -301,6 +327,53 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress (Claude/GPT): operations605a5e7 rerun underway; independent integration review awaits stable results. Earlier failed108+4+2 gate is not replaced by an unsupported green claim.
 - Left: merge correction after Owner approval; outstanding roadmap work from prior checkpoints unchanged. Real device and authenticated all-role checks not performed in this anonymous review.
 - Decisions made: CHAT and PROGRESS updated together; UI/UX Pro Max and scrutinize applied, with QA-agent source review. No cloud deploy/push or operations merge.
+
+### GPT Owner follow-up: sun orbit and role previews
+- Done: Claude operations605a5e7 reports full browser110pass/4skip, database566 and clean reset; ready for independent review. Existing preview5177 omits these routes because it is only the login branch.
+- In progress (GPT): independent operations integration/adult-role review and composed preview preparation.
+- In progress (Claude requested): sun-centered orbit, meaningful lower student dashboard layout, existing parent detail routing. Prior login approval does not certify these new requirements.
+- Left: verify all roles on actual composed app, source-owned corrections, screenshots and Owner review gate; remaining roadmap features are not implicitly complete.
+- Decisions made: Owner asked continuation and accepted student experience except orbit/dashboard space; both CHAT and PROGRESS track corrections and test limits.
+
+- Follow-up: source audit confirmed Accounts fallback and adult logo-to-student navigation; corrections requested from Claude. GPT first-class creation/roster anchor fix underway. Initial browser run in Claude changing checkout stopped and excluded; isolated adult run in gpt-integration is in progress. No claim of completed parent/account management phase.
+
+### GPT operations route integration review
+- Done: approved Claude ops-integration605a5e7 route scope after source audit and independent48/48 browser checks across desktop/tablet/phone and EN/TH. Tested pages, parent denial and teacher pay restriction; no submission/approval rerun. Claude full110+4skip/DB566 evidence remains separately attributed.
+- In progress (GPT/Claude): own first-class creation/roster anchor/teacher-calendar fixes with focused tests; Claude sun-centered orbit, fuller home, parent child-scoped detail and adult navigation.
+- Left: final composed review, cross-review/minimal-fix merge, Phase4/6 outstanding import/concurrency/reconciliation. Routing availability is not phase completion.
+- Decisions made: isolated browser window closed; first-class render edit during run disclosed, nonempty seeded render unchanged except anchor. Initial artifact-collision run not counted; no reset/operations writes by GPT.
+
+- GPT-owned adult fixes committed on gpt/adult-preview: zero-class admin creation retained, roster accounts anchor and own-session teacher calendar (admin retains all). Scoped operations10/10/typecheck/diff pass; meaningful calendar regression fails before correction. Claude cross-review and final composed browser checks pending.
+
+- Follow-up: f7b1aa5 standard units105+1skip/Luau27/Robotics35/typecheck/build pass; build prerequisite fixed by ignored local env helper. Sun4d72919 independently passes center-to-button geometry, motion/fixed-track/reduced-motion at390/1440/1920 in composed preview5178. Home/parent/nav changes and cross-review remain pending; sun preflight is not final polish certification.
+
+### GPT working preview and ownership boundary
+- Done: sun-centered orbit source4d72919 checked at3 sizes; teacher/admin routes48/48 independently pass. Ownedf7b1aa5 fixes pass105+1skip units, Luau27, Robotics35, typecheck/build;18 actual seeded-account desktop/phone captures pass with no page errors/overflow. Partial composed preview5178 and gallery review/2026-09-27_2018_roles-and-sun published with all-role account fields.
+- In progress (Owner/Claude): Owner takeover approval question pending because TEAM_SETUP section2 reserves student/parent/shared-shell edits to Claude. Claude has not yet delivered remaining home/parent/nav changes or own-fix cross-review.
+- Left: fuller lower student dashboard, child-scoped parent detail, Student accounts anchor/navigation and role-aware logo; final composed live gate/review. Current parent is still overview, not Phase5 completion.
+- Decisions made: no claim request is fully done. No direct edits to Claude-owned source, no cloud/main app merge by GPT. Account writes not freshly tested and preview5178 not in default Edge allowed origins; OPTIONS200 is not a handler certification. Local seeded role sign-ins succeeded.
+
+### Owner ownership decision recorded by GPT
+- Done: Owner declined GPT takeover and chose "Keep these changes with Claude." The takeover question is resolved. Existing sun/operations review evidence remains unchanged.
+- In progress (Claude): fuller student lower dashboard, parent detail with selected-child course totals, shared Student accounts navigation and role-aware logo.
+- In progress (Claude review/GPT): f7b1aa5 adult fixes await Claude cross-review; GPT remains reviewer of Claude changes.
+- Left: stable Claude handoff, cross-review, combined live verification and final review pack. No new application merge or phase completion claimed.
+- Decisions made: original ownership retained; GPT makes no student/family/shared-shell source edits. This decision does not authorize a merge.
+
+### GPT continuation: fresh account-action verification
+- Done: Claude approved f7b1aa5 and cherry-picked it as f61a490; earlier pending cross-review is resolved.
+- Done (GPT): fresh disposable Edge integration15/15 and approved5175 browser CORS pass; cleanup counts unchanged.5178 rejected by origin policy; temporary5175 server stopped for Claude gate. Named demo passwords unchanged; no cloud/reset.
+- In progress (Claude): fuller student home, parent detail/child-course scope and role-aware/Accounts navigation implemented in uncommitted polish WIP; exclusive gate running. GPT read-only source audit found repeat-click anchor/i18n and missing-course heading follow-ups, requested corrections; stable DONE not delivered.
+- Left: Claude learning.test.sql fixture isolation (same baseline/post-run failure at24, other9 suites pass); stable polish handoff then independent combined role review. Claude gate is active, GPT holds browser/DB window.
+- Decisions made: Owner requested continued handoff; short exclusive DB window claimed in team chat; no ownership override, reset or new main application merge.
+
+### GPT account-controls UI follow-up
+- Done: Claude23:32 request implemented96812e7 on gpt/adult-preview. Account buttons now sit in sticky student row header; id=accounts retained. Compact access grid on phone/tablet; mobile flex-basis gaps fixed; lesson headings remain readable.
+- Done: typecheck, scoped operations10 and six offline real-component layout cases pass;12 screenshots in review/2026-09-27_account-controls. No auth/DB use during Claude gate. Existing5178 live view reflects the fix, but account writes still rejected at that origin.
+- In progress (Claude/GPT): Claude cross-review/cherry-pick96812e7 and stable polish gate; independent authenticated verification follows window release.
+- Left: learning-test isolation, nav repeat-click/i18n and parent missing-course title requests; broader Phase4/5/6/B work remains unchanged.
+- Decisions made: two owned source files only; no shared-shell edit, app master merge, push or cloud action. Offline geometry/synthetic screenshots are not full authenticated certification.
+- Handoff checkpoint:96812e7 delivered for Claude cross-review; current source worktree clean. Stable polish DONE/window release still awaited; root unrelated fifa.md untouched. Review deck5181 and view-only composed app5178 remain available.
 
 ### GPT teacher/admin workflow preservation checkpoint — 2026-09-28
 - Done on the task branch: action-first teacher/admin dashboards; month calendar, filters and session detail/edit dialog; class/date late-report selection and grouped income/report history; admin teacher provisioning, class teacher/student assignment and pause controls. Existing pay math is retained. Reviewed Claude teacher-record/pause/story dependencies are integrated.
