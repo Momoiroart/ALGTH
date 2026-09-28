@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { demoOrg, fixtureId, fixtureUsername, removeFixtureSql, runLocalSql, studentAccountSql } from './local-db';
 
 // A ready-to-learn student in a class of their own, set up the way a teacher would:
@@ -32,9 +33,18 @@ export const posnCourse = 'd1000000-0000-4000-8000-000000000003';
 export const posnVersion = 'd1000000-0000-4000-8000-000000000103';
 export const posnLesson = 'f1300000-0000-4000-8000-000025600001';
 
-/** Assigns the POSN course to a fixture class with its lesson locked, as a teacher would. Removed with the class. */
-export function pinPosn(classId: string) {
+/** A seeded POSN lesson's ids by slug, read from supabase/seed/20_learning.sql (the one source of lesson UUIDs). */
+export function posnSeeded(slug: string): { lesson: string; unit: string } {
+  const seed = readFileSync(new URL('../../supabase/seed/20_learning.sql', import.meta.url), 'utf8');
+  const row = seed.split('\n').find(line => line.startsWith('insert into public.lessons') && line.includes(`,'${slug}',`));
+  const ids = row?.match(/'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'/g)?.map(id => id.slice(1, -1)) ?? [];
+  if (ids.length < 4) throw new Error(`no seeded POSN lesson ${slug}`);
+  return { lesson: ids[0], unit: ids[3] };
+}
+
+/** Assigns the POSN course to a fixture class with one lesson (default: 2560 Q1) locked, as a teacher would. Removed with the class. */
+export function pinPosn(classId: string, lessonId = posnLesson) {
   runLocalSql(`insert into public.class_courses(org_id,class_id,course_id,version_id) values('${demoOrg}','${classId}','${posnCourse}','${posnVersion}') on conflict do nothing;
-insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('${demoOrg}','${classId}','${posnCourse}','${posnLesson}','locked')
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('${demoOrg}','${classId}','${posnCourse}','${lessonId}','locked')
 on conflict(org_id,class_id,lesson_id) do update set state='locked',open_at=null;`);
 }
