@@ -1,0 +1,11 @@
+#include <stdio.h>
+int sum = 0;
+int main(void) {
+    for(int x=0; x<100; x++)
+    {
+         if(((x%3)==0)&&((x%5)==0))
+             sum = sum + x;
+    }
+  printf("SUM = %d ",sum);
+  return 0;
+}

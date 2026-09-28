@@ -1,0 +1,19 @@
+#include <stdio.h>
+int A = 3, B = 5;
+int main(void) {
+  int m = 0;
+  for(int x=0; x<5; x++){
+     if(((A+B)%3)!=0)
+        m = x;
+     else if (m <= A)
+             m = B - 1;
+          else
+             if (m > B)
+                m = A+1;
+      m = A + B - 1;
+      A = A+2;
+      B = A + m;
+  }
+  printf("%d  %d ",A,B);
+  return 0;
+}
