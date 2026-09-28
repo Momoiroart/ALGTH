@@ -96,7 +96,11 @@ test('A: locked by URL, hand in with a slip, first difference for hint 1, fix, X
   await expect(page.locator(`#${id}-result`)).toContainText(t.notYet);
   expect(progress(learner.id, 'attempts')).toBe('1');
   expect(readLocalSql(`select (locked_at is not null)::text from public.predictions where student_id='${learner.id}' and lesson_id='${posnLesson}';`)).toBe('true');
-  await expect(page.getByRole('button', { name: t.pass })).toBeDisabled();
+  if ((page.viewportSize()?.width ?? 0) >= 1232) {
+    // Wide side panel: the locked prediction shrinks to one line (no buttons left to press).
+    await expect(page.locator('.trace-predict[data-compact]')).toContainText(fill(t.predictSaved, { choice: t.more }));
+    await expect(page.locator('.trace-predict button')).toHaveCount(0);
+  } else await expect(page.getByRole('button', { name: t.pass })).toBeDisabled();
 
   // 5. Where the paper first differs costs hint 1 (Owner, 28 Sep): nothing of it shows until the learner asks.
   await expect(page.locator(`#${id}-diff`)).toHaveCount(0);
@@ -128,7 +132,7 @@ test('A: locked by URL, hand in with a slip, first difference for hint 1, fix, X
   await page.locator(`#${id}-answer`).fill(answer);
   await handIn(page);
   await expect(page.locator('.lesson-celebration')).toContainText('+60 XP', { timeout: 30_000 });
-  await expect(page.locator(`#${id}-result`)).toContainText(t.exact);
+  await expect(page.locator(`#${id}-result`)).toContainText(t.exact.replace('{learner}', learner.displayName));
 
   // 7. Handing in again never pays twice.
   await handIn(page);
@@ -172,9 +176,10 @@ test('B: hints, the quiz stop, Show one answer, then handing in without a predic
   await page.keyboard.press('End');
   await expect(dialog.locator('.trace-quiz')).toBeVisible();
   await expect(dialog.locator('.trace-replay-status')).toContainText(fill(t.stepN, { n: lesson.quiz[0].at }));
+  await expect(dialog.locator(`#${id}-quiz`)).toBeFocused();
   await dialog.locator('.trace-slider').fill(String(rounds.rows[2].start));
   await expect(dialog.locator('.trace-replay-status')).toContainText(fill(t.stepN, { n: lesson.quiz[0].at }));
-  await expect(dialog.locator(`#${id}-quiz`)).toBeFocused();
+  await expect(dialog.locator('.trace-quiz')).toBeVisible();
   const quiz = lesson.quiz[0];
   await dialog.locator(`#${id}-quiz`).fill(String(Number(grid[1][1]) + 1));
   await page.keyboard.press('Enter');
