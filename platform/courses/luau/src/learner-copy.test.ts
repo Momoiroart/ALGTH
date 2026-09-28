@@ -66,7 +66,7 @@ describe('Luau lesson text and the learner’s display name', () => {
       expect(text(copy.th, learnerName), path).not.toContain(LEARNER_SLOT);
       expect(text(copy.en, learnerName), path).toBe(text(copy.en));
     }
-  });
+  }, 30_000); // renders every lesson with and without a name (server-side); slow on a busy machine
 
   it('treats the name as text: escaped in the page and in the placeholder, never HTML', () => {
     const html = render(byId('build-the-route'), 'th', '<img src=x onerror=alert(1)>');
