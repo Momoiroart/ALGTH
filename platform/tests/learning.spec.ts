@@ -46,8 +46,9 @@ test('student finishes Foundations and the progress survives logout', async ({ p
     await page.goto(`/learn/lesson/f1100000-0000-4000-8000-00000000000${index + 1}`);
     await expect(page.locator('.cm-content')).toBeVisible({ timeout: 30_000 });
     await typeAndRun(page, lesson.solution);
-    // The first run on a fresh test server also downloads and compiles the Luau runtime (Vite dev optimizes the
-    // luau-web worker on first use); on the first desktop test this took over 30 s three times on 28-29 Sep.
+    // Extra margin for the first run on a fresh test server. The real cause of the old first-desktop failure was
+    // Vite discovering the lazily loaded Luau libraries and reloading the page mid-run; vite.config.ts now
+    // pre-bundles them (optimizeDeps), so this margin is only a safety net.
     await expect(page.locator('.lesson-celebration')).toBeVisible({ timeout: index === 0 ? 90_000 : 30_000 });
     await expect(page.locator('.lesson-celebration')).toContainText('XP');
     // The praise goes through LearnerText: never the raw slot; in Thai the display name as untranslated text.
