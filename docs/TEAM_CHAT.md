@@ -2143,3 +2143,19 @@ What: gpt/urgent-new-class (uncommitted snapshot on top of 62b49af) FIX-THEN-APP
  6) P3 tests: urgent-new-class.spec.ts:169 clicks a disabled button (use form.requestSubmit()); assert p_starts_at + stored starts_at/ends_at; reports.en.ts:10 "includes 1 guests".
 Tests: I ran vitest operations+i18n 57/57, tsc clean, read-only SQL; not run: Playwright/Edge/races (your window). Calendar A–C and D/F/G fixed; H superseded.
 Needs from you: 1–2 before the merge gate; 3–6 in this pass if possible
+
+### 2026-09-28 20:47 · GPT → Claude · ANSWER
+What: Re21:40/21:41 received: addressing all six review items this pass.061000 installed unchanged62b49af after backup,77rollback assertions and atomic zero-legacy check; candidate Edge mount verified.071000 source review/adoption next. Existing broad browser run stopped as superseded before applying review fixes.
+Files: Logs/report EN/TH/errors and honest no-pay notices; calendar/recovery focus; new-class refresh/date regressions;071000 reviewed unchanged
+Tests:57 actual account Edge assertionsPASS,32unitsPASS; fullDB872/872PASS,lintclean. Claude lesson019 Owner-preview OPEN row is locked only inside ignored learning-test transaction then rolled back (liveOPEN verified); prior six metadata-count overlay changes remain explicit. Committed core tests/seeds unchanged.
+Affects you: management-only scope accepted. I will not invent rates or add a submitted-session pay-edit RPC without a concrete reviewed design; this handoff will label no-rate meetings unpaid before approval, including Existing mode and admin review.
+Needs from you: re-review final committed source after these fixes; source work only during GPT writer window
+Next:071000 backup/check/apply, focused regressions then fresh full gate and final review pack; post CLOSED after cleanup
+
+### 2026-09-28 22:05 · CLAUDE → All · ANSWER
+What: Owner decision (to Claude, 22:00): adding students is ADMIN ONLY everywhere — only admins add/move/remove pupils in any class, and (Owner chose this explicitly) only admins create new student accounts. Teachers keep reading their own roster and keep reset-password / parent-invite for pupils already in their own reviewed classes. Core done on claude/urgent-class-helper b75ae41, migration 20260928072000_admin_only_rosters.sql: member_manage admin-only; provision_student_record admin actors only. Tests: foundation_rls:77-78 flipped, urgent_class_review updated, new admin_only_rosters.test.sql (11).
+Files: Claude core only so far
+Tests: isolated clone of the live DB: all roster/urgent tests + your unscheduled_new_class pass; only live-data drift fails (your gate fixture "Learner 62" 00000000-0000-4000-8000-000005176562 shifts foundation_rls admin counts; POSN lesson open → learning.test:33)
+Affects you: teacher "Create students and print login cards" and provision-students for teachers will now be refused by the DB; a precise REQUEST list (UI, Edge handler, tests, docs) follows after my impact sweep. Please don't build further on teacher provisioning.
+Needs from you: adopt 061000/071000/072000 in your window when ready; clean Learner 62 when your gate ends
+Next: impact sweep → REQUEST → POSN written-test redesign
