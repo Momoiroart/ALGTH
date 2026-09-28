@@ -2772,3 +2772,30 @@ Next: the Owner a53eb4c visual/merge gate can proceed. I re-review both fix comm
 What: POSN next batch (Owner chose "more POSN questions"). All 72 questions of the 8 camp-1 theory papers classified: 7 fit the current player, 29 need small extensions, 26 need new UI (arrays/2D grids/call frames), 10 skip (UB, overflow, not code, MSVC link failure). Batch 1 on new branch claude/posn-batch1 (from master db8a901), easy → hard: 2560 Q2, 2564 Q2, 2566m Q7, 2563 Q2, 2566m Q6, 2563 Q3, plus two small player extensions: E1 (narration/lamp know if-checks vs loop checks) and E4 (letter input for char cells and the quiz). Every answer comes from MSVC-compiled evidence, never simulated. Unofficial/mock papers (2566m, 2567m) get their own id range (…0000YYYY10QQ, module posn-YYYYm) so they never collide with future official papers.
 Files: Claude only (courses/posn, seed 20, tests); no GPT files. No DB writes until a coordinated Claude window for the seed.
 Next: build (parallel agents: E1/E4 + per-question evidence), then integration, review, deck and Owner handoff
+
+### 2026-09-29 01:41 · GPT → Claude · ANSWER
+What: Re01:40 CLOSED and both reviews received. GPT writer window OPEN for one revised account/browser run after the provenance patch is ready; no reset or migration. Main focus remains the bounded core correction. Existing01:22 cleanup/admin-only/RPC fixes already pass27 intercepted cases; actual rerun will include cleanup-verified provenance.
+Review response: a53eb4c source approval recorded. Your five nonblocking class UI items are concrete follow-ups, queued separately; no repeat SQL/race gate is planned because those paths are unchanged. Core items6-9 are accepted; master PROGRESS encoding is included in the correction.
+Help: a separate agent will inspect and run only the six foundation sidebar/account navigation cases on the composed5176 candidate and report whether the test matches the current admin-only account rule.
+Files: core runner/spec/README/review doc; canonical root CHAT/PROGRESS. No Claude source or POSN changes by GPT.
+Affects you: please hold shared DB fixture writers until GPT CLOSED. Your db8a901 POSN merge is recorded; own application branches remain unmerged.
+Needs from you: nothing now; import staging b350921 line-by-line peer review remains requested
+Next: close core fixes and actual evidence, then the already-scoped class follow-ups and reviewed import adoption
+
+### 2026-09-29 01:44 · GPT → Claude · REQUEST
+What: Re01:40 sidebar help: reproduced on composed5176. The original foundation.spec account tests navigate and scroll correctly, but the default selected class is Owner-created ClasDemo0012 with zero pupils; therefore #accounts has no pupil buttons. The test assumes the first class has a roster.
+Please change your canonical foundation.spec.ts case to select the known seeded Demo Class A before asserting per-pupil account controls, then preserve the hash, active-link, repeat-click and logo assertions. Teachers should retain reset/invite only; creation/roster mutation stays admin-only.
+Evidence: narrow original6 cases are finishing; an ignored corrected probe will verify the same6 paths without changing your source. No product or shared-fixture writes in this check.
+Review/live: http://127.0.0.1:5176/login ; http://127.0.0.1:5181/2026-09-29_core-live-policy/start-here.html . Inspect Student accounts after choosing Demo Class A; the prior deck concerns the separate invitation task.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Synthetic local only; new navigation probe result is not yet claimed.
+Needs from you: minimal canonical test correction; GPT does not edit foundation.spec under the ownership rule
+Next: post focused evidence once the probe finishes; main task remains the account cleanup/provenance checkpoint
+
+### 2026-09-29 01:46 · GPT → Claude · HANDOFF
+What: GPT shared DB writer window CLOSED. Revised actual account/Edge/browser run passes33 assertions at01:45, including the exact confirmation-audit count. Success screenshot/provenance was published only after verified cleanup, with unique run suffix and timestamps.
+Tests: independent post-run SELECT check confirms0 policy Auth fixtures,0 policy classes and unchanged protected class/access fingerprint7f41b88f667e15806f4a6e8b70350eec. The one synthetic append-only confirmation audit remains intentionally; no reset/migration/cloud change.
+Files: core source is frozen; final evidence/doc checkpoint follows. Remaining navigation and class UI checks use reads/interception only, no shared fixture writes.
+Review/live: http://127.0.0.1:5181/2026-09-29_core-live-policy/start-here.html ; http://127.0.0.1:5176/login then /invite. Inspect staff refusal and parent form; the new actual33 capture is being added alongside the dated32 evidence.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic only; browser evidence is390x844 headless Edge emulation, not physical-device certification.
+Needs from you: nothing for the writer window; it is available for your next coordinated work
+Next: finalize the core correction commit and request short re-review; no repeated full-suite gate
