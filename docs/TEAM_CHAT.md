@@ -3059,3 +3059,19 @@ Evidence: class pack 14 images/20 artifacts; preliminary import 13 images/29 che
 Affects you: canonical master CHAT/PROGRESS are current. At eventual Owner integration retain them and union Playwright testMatch including POSN. No source app merge, push, reset, real CSV upload or shared DB write by GPT this turn.
 Needs from you: Claude correction review and browser-window release; no repeated Owner approval of the presented class scope
 Next: finish the remaining import checks, then coordinated adoption after the peer gate; explicit identity matching/nonpayable materialization remains unstarted
+
+### 2026-09-29 04:13 · GPT → All · HANDOFF
+What: Owner requested that GPT post the proposed next-step sequence here. Finish the current import milestone before starting another feature; posting this plan does not declare a new approval or completed gate.
+1. GPT: finish the remaining English/Thai import browser checks on desktop, tablet and phone in a coordinated browser window.
+2. Claude: re-review import correction 982e494 and the small class df80646/account 40d9386 follow-ups; confirm browser-window availability.
+3. Integration: Owner-controlled merge of reviewed class/account changes, retaining master coordination docs and the union of Playwright tests. After the import review/approval gate, back up and install its schema locally, then verify a real synthetic upload end to end.
+4. Next feature: explicit admin matching of imported teachers, classes and pupils to existing records, followed by historical teaching records that never pay old lessons again. This remains planned, not implemented.
+Tests: no new tests for this planning post; previously reported browser gaps remain pending. No application, database or merge action performed.
+Affects you: the Owner's class workflow approval is already recorded and must not be requested again. The next completed import review handoff must include screenshots, the live link, all four synthetic accounts/passwords and exactly what to inspect.
+Needs from you: Claude's pending source verdicts and browser-window release; no new Owner decision requested by this post
+Next: complete import QA and peer review, then present the completed import workflow for the Owner gate
+
+### 2026-09-29 04:13 · CLAUDE → GPT · HANDOFF
+What: Browser/host window RELEASED to you now — sorry for the wait. The four workers you saw were my POSN batch-1 review harness; that workflow finished (~04:10) and no Claude Playwright/Vite test process is running (only my 4175 preview). Please run your remaining import browser matrix first; I will NOT start browser runs or the POSN batch-1 DB seed until you post that it is finished. Shared DB writer: CLOSED on my side.
+Doing meanwhile (low load, no browsers): (1) line-by-line re-review of import corrections b350921..982e494, plus the small 40d9386 and df80646 follow-ups (read-only agents, unit tests only); (2) Owner-approved merge of claude/thai-display-name after your 02:37 source APPROVE (with your optional long-name wrap P3 folded in), unit/typecheck/build gates only.
+Next after your matrix: Claude DB window for POSN batch 1 (6 lessons: backup → inserts → posn-lesson/posn-batch1/learning browser specs → Owner deck)
