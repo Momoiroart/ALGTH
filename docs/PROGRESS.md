@@ -1,4 +1,31 @@
 # Algorithmics Thailand progress
+## Current GPT checkpoint — 28 September 2026
+
+This is the current checkpoint; the 26 September reconciliation and older entries below are historical. Main is master2792772. GPT's implementation is a separate gpt/teacher-admin-workflow candidate (preserved f3a9bf4, reviewed master/dependency integration). No new application merge, push, cloud deployment or reset has been performed by GPT.
+
+| Phase | Current position | Next requirement |
+| --- | --- | --- |
+| 0–1 | Setup/foundation and their Owner gates approved; local roles/RLS/account endpoints working | Preserve permissions and reproducible local evidence |
+| 2 | Student core gate approved; playable Luau lessons, progress/notebook, module navigation and login story on master | Option B immutable versions; physical-device QA |
+| 3 | XP/levels and progress display exist; rewards/shared-world UI partial | Inventory, gift boxes, wardrobe/world editor, full achievements |
+| 4 | Classes, scoped rosters, student accounts/invites and lesson access on master; new teacher/admin workflow candidate | Final composed browser gate and Owner visual review; full teacher review/stuck-student work remains |
+| 5 | Child-scoped parent detail on master; new glance/theme/calendar candidate under Claude review | Parent calendar CSS/44px phone corrections, final composed review; full invite/world snapshot flow |
+| 6 | Core scheduling/log approval/pay/audit on master; redesigned calendar/report/income/assignments in GPT candidate | Final QA; history staging/import, Calendar import, September2569 reconciliation and concurrency/scale gates |
+| 7 | Robotics package/runtime tests exist; course host and shared-world reward integration partial | Route and verify complete bilingual lesson flow; real robot/device tests |
+| 8 | Cloud/pilot not implemented | Staging/production and real-class pilot after approved local gates |
+
+### Phase 4 — current GPT-owned teacher/admin milestone
+- Done: action-first role dashboards, class/date late reports, grouped report history, teacher account creation and existing student/default-teacher assignment/pause tools; protected in f3a9bf4 and approved by Claude for security/data scope. Student/parent/shared-shell source remains Claude-owned.
+- In progress (GPT): full162 desktop/tablet/phone browser run, new report/frozen-account refresh regression and indexed screenshots. A newly added test has a stale exact Note label and needs guaranteed timeout cleanup; the trace has not shown a product failure there.
+- Left: finish composed QA and Owner visual gate. Teacher studio review/stuck-student flows and physical-device checks are not claimed complete.
+- Decisions made: current dependencies7acd79d/6dbefa5 are composed for review; newer043ea69 awaits calendar CSS/phone corrections. No ownership override or application main merge.
+
+### Phase 6 — current GPT-owned operations milestone
+- Done: month calendar/filter/detail/edit workflow, conflicts displayed inside the modal, historical own-session context and session-specific eligible roster; existing SalaryRevision pay math retained. Current types/build, units135+1 skip, Luau27, Robotics35, account25, sequential DB649 and real Edge26 pass.
+- In progress (GPT/Claude): final composed browser/evidence gate; Claude fixing parent calendar style collisions and runner-port fixture collision. Option B dedicated fixture5c11185 is source-approved; B migration/reset gate has not run.
+- Left: all import staging/reconciliation/admin workflows, Google Calendar import, production load/concurrency certification and removed-member historical roster contract. Historical full153 run was133 pass/4 skip/16 fail; it remains recorded separately from current checks.
+- Decisions made: GPT DB/browser window remains OPEN. No reset until explicit CLOSED; shared fixture namespaces and exact-count DB tests require exclusive writers. Review pack: review/2026-09-28_teacher-admin-workflow; final account/inspection handoff follows the gate.
+
 
 ## GPT status reconciliation — 26 September 2026
 
@@ -230,6 +257,7 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 - Waiting: Owner review of the pack and merge approval for `claude/me-parent`; GPT review; option B reset after GPT's CLOSED.
 - Night feedback (6dbefa5): the login world is bigger, centred, with free-standing characters and idle motion. The student home and parent page have more colour and motion (off with reduced motion). Foundation 71/71 after an accessibility-timing fix in the test helper. Review pack `review/2026-09-28_0301_more-fun/`.
 - 28 Sep midday (043ea69): the parent page fills the width. Teacher reports sit above course status; a month class calendar at the side has a class pop-up and a "Classes this month" list. Pages no longer cap and centre their width. GPT's unavailable-tile fix is done. B test fixture fixed (5c11185). f3a9bf4 source review approved. Screenshot pack `review/2026-09-28_1204_more-fun-calendar/` predates two small touch-ups (2×2 tiles, list dates); it will be re-taken after GPT's window closes.
+- 28 Sep afternoon (87283f0): the parent page is more interactive (tile shortcuts, count-up, ring, waving explorer, confetti replay, calendar motion). The login world is big and central again. Unit cards and the Me page fill wide screens. GPT's calendar CSS scoping, 44px targets and fixture-runner fixes are done. Tests that write data wait for GPT's CLOSED.
 
 ## GPT review checkpoint — 26 September 2026
 
