@@ -311,8 +311,10 @@ test('Me: my explorer comes first, and any theme colour can be chosen and saved'
   const learner = freshLearner(70 + ['desktop','tablet','phone'].indexOf(info.project.name)); removeFixture = learner.remove;
   await signIn(page, learner.username); await expect(page).toHaveURL(/\/learn$/);
   await page.goto('/learn/me');
-  const explorer = (await page.locator('.onboarding-page').boundingBox())!; const theme = (await page.locator('.theme-preferences').boundingBox())!;
-  expect(explorer.y).toBeLessThan(theme.y);
+  // Big explorer on the left (desktop) or on top (phone); explorer choices above the colours.
+  const hero = (await page.locator('.onboarding-intro').boundingBox())!; const choices = (await page.locator('.onboarding-choices').boundingBox())!; const theme = (await page.locator('.theme-preferences').boundingBox())!;
+  expect(choices.y).toBeLessThan(theme.y);
+  if (info.project.name === 'phone') expect(hero.y).toBeLessThan(choices.y); else expect(hero.x + hero.width).toBeLessThanOrEqual(choices.x);
   await page.locator('.theme-custom input[type=color]').fill('#e0524a');
   await expect(page.locator('.theme-custom')).toHaveAttribute('data-active', 'true');
   const previewBg = await page.locator('.theme-preview-button').evaluate(el => getComputedStyle(el).backgroundColor);
