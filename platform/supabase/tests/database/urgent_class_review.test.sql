@@ -20,9 +20,9 @@ select ok(public.teaches_class((select id from ids where label='urgentA')),'crea
 select ok(not public.teacher_manages_roster((select id from ids where label='urgentA')),'creator cannot manage its roster yet');
 select throws_ok($$insert into public.class_members(org_id,class_id,student_id) values('11111111-1111-4111-8111-111111111111',(select id from ids where label='urgentA'),'00000000-0000-4000-8000-000000000005')$$,
  '42501',null,'creator cannot pull an existing pupil into the urgent class');
--- Unchanged behaviour for a normal class the teacher was assigned by an admin.
-select lives_ok($$insert into public.class_members(org_id,class_id,student_id) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000005')$$,
- 'teacher still adds a same-school pupil to an admin-assigned class (as before)');
+-- 072000: teachers cannot add pupils to ANY class, including an admin-assigned one.
+select throws_ok($$insert into public.class_members(org_id,class_id,student_id) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000005')$$,
+ '42501',null,'teacher cannot add a pupil to an admin-assigned class either (admin only)');
 -- The teacher cannot clear the flag themselves.
 update public.classes set needs_admin_review=false where id=(select id from ids where label='urgentA');
 reset role;
@@ -53,7 +53,8 @@ reset role;
 select is((select needs_admin_review from public.classes where id=(select id from ids where label='urgentA')),false,'admin clears the review flag');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 set local role authenticated;
-select ok(public.teacher_manages_roster((select id from ids where label='urgentA')),'after review the teacher manages the roster as usual');
+select ok(public.teacher_manages_roster((select id from ids where label='urgentA')),'after review the class counts as reviewed for its teacher');
+select throws_ok($$insert into public.class_members(org_id,class_id,student_id) values('11111111-1111-4111-8111-111111111111',(select id from ids where label='urgentA'),'00000000-0000-4000-8000-000000000005')$$,'42501',null,'but adding pupils stays admin only after review');
 reset role;
 
 select * from finish();
