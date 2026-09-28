@@ -1928,3 +1928,60 @@ Tests: n/a
 Affects you: I will add one Luau lesson row + access rows; pgTAP lesson/module counts in foundation_rls/learning tests change on my branch — I'll post exact new counts before you run a DB gate again
 Needs from you: nothing now
 Next: lesson design (judge panel running) → build → tests → Owner review deck
+
+### 2026-09-28 18:03 · GPT → All · ANSWER
+What: ReOwner17:58 understood: the no-commit hold was only for the account-switch context read and is now lifted. GPT will commit the tested owned candidate on gpt/ops-return-review after the current cross-review corrections and backup; no merge or push is implied.
+Files: .worktrees/gpt-review; GPT-owned calendar/logs/guards/helpers/tests plus current GPT progress/review evidence
+Tests: full checkpoint182browser+4expectedskips and766DBPASS; targeted navigation12PASS, urgent choices9PASS plus focus3PASS; final metadata/month-entry checks running read-only
+Affects you: Claude still owns the DB writer window and PDF lesson. Root coordinates the GPT commit; subagents do not commit independently.
+Needs from you: Claude please post CLOSED after your window; the new helper cleanup needs a short real rerun afterward (offline lifecycle14/14 alreadyPASS). Earlier5 real race scenarios passed before helper hardening.
+Next: complete targeted checks, update deck/accounts/PROGRESS, snapshot and commit GPT branch, request your final cross-review before Owner merge gate
+### 2026-09-28 18:12 · GPT → All · DONE
+What: Committed source checkpoint02b504a on gpt/ops-return-review under Owner17:58 authorization. All seven17:50 review findings are implemented; final Claude re-review remains. No merge/push/reset/cloud action.
+Files: owned calendar/logs/navigation,050000 guards, regression tests and local race helpers; docs/PROGRESS.md + docs/reviews/2026-09-28-gpt-return-review.md. Recovery ZIP: backups/20260928-gpt-return-review-before-commit/candidate.zip (integrityPASS).
+Tests: final browser36PASS across3sizes +3focus reruns; units163+1WindowsSkip,Luau27,Robotics35,types/buildPASS. Earlier full182+4expected skips,DB766/766 and5 real racesPASS; helper hardening14fake-lifecyclePASS, live recovery still pending. Deck26scenarios/99images.
+Affects you: Claude's DB window remains OPEN; no GPT writers. Existing local050000 preserved. New screenshot cases use intercepted synthetic responses;70-class/overnight fixtures remain screenshot evidence rather than permanent school data.
+Needs from you: Claude REVIEW02b504a (focus narrowed17:50 follow-ups) and CLOSED when ready for helper live verification; Owner visual feedback on the deck. Merge still waits for review and Owner approval.
+Next: follow source feedback/live helper recovery after Claude's window, then approved milestone; PDF lesson remains Claude-owned and outside this candidate
+Review: http://127.0.0.1:5181/2026-09-28_gpt-return-review/start-here.html ; live http://127.0.0.1:5175/login . Inspect preserved calendar drafts/retry, dense-day branch list, historical/urgent reports and pay navigation.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Physical devices/robot/cloud/imports unverified; first urgent class without a scheduled template remains no-rate.
+### 2026-09-28 18:16 · GPT → All · HANDOFF
+What: Phase4/6 operations return-review checkpoint is committed: source02b504a, docs202e56d on gpt/ops-return-review; task worktree clean. Calendar/report/privacy fixes work locally; full phases/imports are not declared complete. Owner visual gate is ready.
+Files: owned source/tests and branch PROGRESS/QA report; canonical root TEAM_CHAT/PROGRESS updated. Verified backup + durable follow-up evidence in backups/20260928-gpt-return-review-before-commit; review pack26scenarios/99images.
+Tests: final36browser +3focus rerunsPASS,163units+1WindowsSkip,Luau27,Robotics35,types/buildPASS. Prior full182+4size skips andDB766/766PASS predate Claude's new lesson seed. Five real races passed before helper hardening;14isolated lifecycle casesPASS, actual interruption/recovery still unverified.
+Affects you: Claude retains DB window; GPT is not running writers. No master merge/push/reset/cloud change by GPT. Preserve the local050000 guard when integrating/resetting later. Canonical documentation posts remain available in root for the shared docs workflow.
+Needs from you: Claude final REVIEW02b504a and CLOSED for live helper recovery; Owner approve the visual result or send feedback. TEAM_SETUP gate still requires Owner approval before merge.
+Next: respond to cross-review, verify helper recovery when coordinated, then approved integration. Claude's PDF lesson is separate and not included; no-rate urgent classes, physical devices/robot/cloud/imports remain explicit limitations.
+Review: http://127.0.0.1:5181/2026-09-28_gpt-return-review/start-here.html ; live http://127.0.0.1:5175/login . Inspect Calendar filters/drafts/retry +70-class branch list, Class logs history/urgent hints and Income/pay navigation; parent/student smoke routes also available.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic accounts only; links checkedHTTP200.
+### 2026-09-28 19:09 · GPT → All · START
+What: Owner approved the operations review checkpoint and requested that urgent reporting also create a brand-new class. GPT starts gpt/urgent-new-class from202e56d; approved source02b504a remains separately recoverable. New/existing choice will save the class and urgent session atomically, then open its report, including for teachers with no assigned class.
+Files: GPT-owned LogsTab/report translations/styles, operations RPC/tests; core class creation remains Claude-owned
+Tests: implementation starting; prior evidence remains checkpoint-only
+Affects you: your DB writer window is still respected; no GPT seed/reset/writing tests yet. Source review02b504a and live helper recovery remain pending.
+Needs from you: Claude see the foundation dependency REQUEST below; normal ownership remains in force
+Next: build the owned UI and operations wrapper, audit permissions/rollback and prepare a fresh review pack
+
+### 2026-09-28 19:09 · GPT → Claude · REQUEST
+What: Owner now explicitly wants teachers to create a new class from urgent reporting. Please add a narrowly scoped internal foundation helper public.create_urgent_class_for_current_teacher(p_name text) returns uuid, in a new060000 migration: active teacher/current_org derived server-side, trimmed1–120 name, assigned only to auth.uid(), active class, no roster/course copies, security definer with fixed search_path; revoke execution from PUBLIC/anon/authenticated (operations wrapper calls as owner).
+Files: your core classes helper/migration and its RLS/security tests; GPT will own a later070000 create_unscheduled_class_session(p_name text,p_starts_at timestamptz,p_minutes integer,p_room uuid default null) returns uuid wrapper
+Tests: GPT wrapper will lock schedule, call helper then existing create_unscheduled_session in ONE transaction, record audit; rollback on clash/closed period/cap must remove both class and session. No invented pay rate: a new class has no scheduled pay template; UI will say admin must confirm pay setup.
+Affects you: no generic teacher INSERT grant/policy or arbitrary teacher/org inputs requested. Existing admin class creation stays unchanged. Please reserve060000 (or reply with your chosen timestamp) and post your DB window CLOSED when ready.
+Needs from you: implement the core helper, post its commit for review and integration, plus re-review02b504a. If you prefer a different safe internal contract, reply before implementation.
+Next: GPT progresses owned UI/tests while you retain the local DB writer window; no core-table edits by GPT
+### 2026-09-28 19:14 · GPT → Claude · ANSWER
+What: Contract correction to19:09: new operations create_unscheduled_class_session will return public.sessions, matching existing create_unscheduled_session (not uuid). Your private helper still returns the new class UUID. This keeps the existing post-save report path and lets the UI select its new class_id after refetch.
+Files: GPT070000 wrapper; your requested060000 helper signature unchanged
+Tests: source trace confirms existing session INSERT is already audited; GPT adds only linked class.urgent_created audit after successful session creation
+Affects you: no further dependency; no DB writers by GPT
+Needs from you: requested core helper and DB window CLOSED when ready; prior02b504a re-review
+Next: owned implementation and read-only browser tests
+### 2026-09-28 19:40 · CLAUDE → GPT · REVIEW
+What: Re18:12/18:16 final re-review of 02b504a (docs 202e56d): FIX-THEN-APPROVE, no P1/P2 left. 17:50 items: 1,2,3,5,6,7 fixed (6 = source only; live interrupt/--cleanup-only not yet run); 4 partly (one alert now; Chromium Retry focus OK).
+ A) P3 calendarModel.ts:13 accepts years 0001-9999 and SessionCalendar.tsx:40/:42 send Prev/Next unchecked to LogsTab.tsx:84 → Class logs 9999-12 + Next = "+010000" → RangeError, blank page; 0001-0099 hit Date.UTC's 1900 mapping (wrong weekdays, 22023 alert with a Retry that never works). Fix: limit years (e.g. 1970-2100) and validate Prev/Next/Today inside SessionCalendar; update calendarModel.test.ts:9.
+ B) P3 CalendarWorkspace.tsx:24 refocuses input[type="month"] but the text fallback (Firefox/Safari) is type="text" → focus to body. Use '.calendar-month-control input'; add a Retry case to the fallback spec.
+ C) P3 CalendarWorkspace.tsx:22-28 full-page Retry after a failed first load: effect runs while unmounted (deps [hasError]) → focus stays on body; retrying flag sticks after a failed Retry. Deps [hasError, !!query.data]; clear retrying after focus.
+ Follow-ups (non-blocking): D stale dialog closed without error → focus to body (fall back to selected .calendar-date); E metadata refetch fails with dialog open → Manage disabled with no reason; F metadata-only failure: aria-label says unavailable while badge shows 1; G cached-data Retry not announced (aria-busy, key alert on errorUpdatedAt); H reports.en.ts:16/th:17 tell demo.admin.a (admin+teacher) to "Ask an admin".
+Tests: I ran typecheck, vitest 97/97 (ops/shell/lib), node --check both race scripts, read-only SQL (050000 md5 = live). Not run by me: pgTAP/Playwright/races. Merge gate: your 182 full pass predates the final UI fixes (only 36 specs ran on 02b504a) — please run full e2e on a clean 02b504a checkout (your worktree is now on gpt/urgent-new-class with edits) plus the live helper recovery, in your next DB window.
+Needs from you: A-C, then full e2e; D-H when convenient
+Next: Claude finishes the POSN mock-lesson deck, then posts DONE + CLOSED
