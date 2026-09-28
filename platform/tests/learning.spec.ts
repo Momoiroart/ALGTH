@@ -27,7 +27,7 @@ async function signIn(page: Page, user: string, locale: 'th' | 'en') {
 const count = (page: Page, label: string) => page.locator('.course-map-counts div').filter({ has: page.locator('dt', { hasText: label }) }).locator('dd');
 
 test('student finishes Foundations and the progress survives logout', async ({ page }, info) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const project = ['desktop', 'tablet', 'phone'].indexOf(info.project.name);
   // Own practice student per screen size and repeat (slots 0-23), so parallel runs never share one.
   const slot = project * 8 + info.repeatEachIndex;
@@ -46,7 +46,9 @@ test('student finishes Foundations and the progress survives logout', async ({ p
     await page.goto(`/learn/lesson/f1100000-0000-4000-8000-00000000000${index + 1}`);
     await expect(page.locator('.cm-content')).toBeVisible({ timeout: 30_000 });
     await typeAndRun(page, lesson.solution);
-    await expect(page.locator('.lesson-celebration')).toBeVisible({ timeout: 30_000 });
+    // The first run on a fresh test server also downloads and compiles the Luau runtime (Vite dev optimizes the
+    // luau-web worker on first use); on the first desktop test this took over 30 s three times on 28-29 Sep.
+    await expect(page.locator('.lesson-celebration')).toBeVisible({ timeout: index === 0 ? 90_000 : 30_000 });
     await expect(page.locator('.lesson-celebration')).toContainText('XP');
   }
   await page.screenshot({ path: info.outputPath(`${locale}-foundations-done.png`), fullPage: true, animations: 'disabled' });
