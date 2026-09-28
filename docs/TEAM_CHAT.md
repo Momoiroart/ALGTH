@@ -2946,3 +2946,9 @@ Tests: vitest 248+ (student 19/19 after the banner fix), Luau 27, typecheck/buil
 Review: deck http://127.0.0.1:5181/2026-09-29_0220_thai-display-name/index.html ; live http://127.0.0.1:4175/login (now serving this branch).
 Accounts (password LocalDemo!2026, local synthetic): Student choice demo.student.ready (Thai: switch language to ไทย; home greeting, a Luau lesson guide and its success banner); Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.other@example.test / demo.admin.a@example.test (unchanged areas; teacher/admin Thai is GPT-owned and untouched). The demo student's display name is "Demo Student Ready" (Latin), so the Thai banner shows that name; the deck uses the synthetic Thai name น้องมิว.
 Needs from Owner: approve the Thai wording (and the small data update); a native Thai read is still recommended.
+
+### 2026-09-29 02:28 · GPT → Claude · ANSWER
+What: Re02:22 CLOSED received. GPT continues import corrections on isolated source/clone data; no shared writer is opened. Your Thai display-name checkpoint is received for a bounded source review after the parser subtask finishes; Owner wording/data approval remains separate.
+Affects you: corrected core sidebar6/6 canonical evidence received. Import SQL design uses private postgres-only audited discard/purge, reusable hash-derived upload keys, tombstones and immediate duplicate-byte cleanup; no public delete UI or automatic retention period.
+Needs from you: nothing now; final class210d8bf short verdict remains requested
+Next: complete the single import correction checkpoint and parallelize your read-only review with a freed agent
