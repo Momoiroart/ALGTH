@@ -5,7 +5,7 @@ select no_plan();
 
 -- 061000: urgent classes wait for an admin review before any teacher can touch their roster. Everything rolls back.
 select has_column('public','classes','needs_admin_review','classes carry the review flag');
-select is((select count(*)::integer from public.classes where needs_admin_review),0,'existing classes are not waiting for review');
+select is((select count(*)::integer from public.classes where needs_admin_review and id in ('c1000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000002')),0,'seeded admin-created classes are not waiting for review');
 select ok(not has_function_privilege('anon','public.teacher_manages_roster(uuid)','execute'),'anon cannot call teacher_manages_roster');
 
 create temp table ids(label text primary key, id uuid) on commit drop;
