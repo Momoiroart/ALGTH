@@ -12,7 +12,7 @@ test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
 
 const scenarios = [
   { kind: 'student', user: 'demo.student.ready', path: '/learn', en: 'Hello, Demo Student Ready', th: 'สวัสดี Demo Student Ready' },
-  { kind: 'adult', user: 'demo.parent.a@example.test', path: '/family', en: 'Small steps. Wonderful discoveries.', th: 'ก้าวเล็ก ๆ กับการค้นพบที่ยิ่งใหญ่' },
+  { kind: 'adult', user: 'demo.parent.a@example.test', path: '/family', en: 'Your child at a glance', th: 'ภาพรวมบุตรหลานของคุณ' },
   { kind: 'adult', user: 'demo.teacher.a@example.test', path: '/teach', en: /^(My classroom|What would you like to do today\?)$/, th: /^(ห้องเรียนของฉัน|วันนี้อยากเริ่มทำอะไร\?)$/ },
   { kind: 'adult', user: 'demo.admin.a@example.test', path: '/admin', en: /^(School overview|Keep the school moving)$/, th: /^(ภาพรวมโรงเรียน|ดูแลโรงเรียนให้พร้อมเรียน)$/ },
 ] as const;
@@ -25,7 +25,22 @@ async function signIn(page: Page, user: string, adult = false, locale: 'th'|'en'
   await page.locator('#login-password').fill(password);
   await page.locator('form .auth-primary').click();
 }
+async function settled(page: Page) {
+  await page.waitForLoadState('networkidle');
+  // Let one-time entrance animations settle so colour checks see the final colours. Content that loads
+  // later starts new animations, so keep waiting until none is running (idle loops never end: skip them).
+  await expect.poll(() => page.evaluate(async () => {
+    const running = () => document.getAnimations().filter(animation => (animation.pending || animation.playState === 'running') && animation.effect?.getComputedTiming().iterations !== Infinity);
+    await Promise.all(running().map(animation => animation.finished.catch(() => undefined)));
+    await new Promise(resolve => setTimeout(resolve, 150));
+    return running().length;
+  }), { timeout: 10_000 }).toBe(0);
+}
 async function accessible(page: Page) {
+  // Colour checks look at the final page: turn entrance animations off (same colours, no fade-in),
+  // since content that arrives later would otherwise start new fades during the scan.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await settled(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
   expect(result.violations).toEqual([]);
@@ -155,10 +170,10 @@ for (const [themeIndex, theme] of ([{ mode: 'dark', color: '#663bc4' }, { mode: 
     runLocalSql(`update public.student_profiles set theme_mode='${theme.mode}', theme_color='${theme.color}' where user_id='${learner.id}';`);
     await signIn(page, learner.username, false, 'en');
     await expect(page).toHaveURL(/\/learn$/);
-    await expect(page.locator('.level-row b')).toBeVisible();
+    await expect(page.locator('.level-row b')).toBeVisible(); await settled(page);
     const home = await new AxeBuilder({page}).withRules(['color-contrast']).include('.next-card').include('.level-row').include('.student-actions').analyze();
     expect(home.violations).toEqual([]);
-    await page.goto('/learn/courses'); await expect(page.locator('.lesson-action').first()).toBeVisible();
+    await page.goto('/learn/courses'); await expect(page.locator('.lesson-action').first()).toBeVisible(); await settled(page);
     const learn = await new AxeBuilder({page}).withRules(['color-contrast']).include('.lesson-grid').analyze();
     expect(learn.violations).toEqual([]);
   });
@@ -202,9 +217,29 @@ test('parent sees only the verified child, with that child’s own courses; logo
   await expect(page.locator('.family-child-picker')).toHaveCount(0);
   // Class A has two courses: Luau (some lessons open) and the robot demo (none open for this class).
   await expect(page.locator('.family-course')).toHaveCount(2);
-  await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('p')).toHaveText(/^\d+ of [1-9]\d* open lessons completed$/);
+  await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('p').first()).toHaveText(/^\d+ of [1-9]\d* open lessons completed$/);
   await expect(page.locator('.family-course', { hasText: 'Robotics Lab' }).locator('p')).toHaveText('No lessons are open in this course yet.');
-  await expect(page.locator('.family-week h2')).toHaveText('The last 7 days');
+  await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('.family-next')).toHaveText(/^(Now on: .+|All open lessons done!)$/);
+  // The first screen answers "how is it going?": a status line and four glance tiles.
+  await expect(page.locator('.family-status h2')).toHaveText(/^(Learning this week|Ready to start|A quiet week|Waiting for the first lesson)$/);
+  await expect(page.locator('.family-tiles .family-tile')).toHaveCount(4);
+  await expect(page.locator('.family-tile', { hasText: 'Next class' })).toBeVisible();
+  // Tiles are shortcuts: Course progress jumps to course status.
+  await page.locator('.family-tile', { hasText: 'Course progress' }).click();
+  await expect(page.locator('#family-courses')).toBeInViewport();
+  // Teacher reports come before course status; the class calendar opens a class's details in a pop-up.
+  // Both positions read at the same moment (a tile click above may still be smooth-scrolling).
+  expect(await page.evaluate(() => document.querySelector('.family-reports')!.getBoundingClientRect().top < document.querySelector('.family-courses')!.getBoundingClientRect().top)).toBe(true);
+  const calendar = page.locator('.family-calendar');
+  await expect(calendar.getByRole('table')).toBeVisible(); await page.waitForLoadState('networkidle');
+  for (let i = 0; i < 3 && !(await calendar.locator('.fam-calendar-list button').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await page.waitForLoadState('networkidle'); }
+  // Phones mark class days with dots in the grid (the list below opens the details).
+  if (page.viewportSize()!.width <= 700) await expect(calendar.locator('.fam-calendar-dots i').first()).toBeVisible();
+  await calendar.locator('.fam-calendar-list button').first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading')).toHaveText('Demo Class A');
+  await expect(dialog).toContainText('Length'); await expect(dialog).toContainText('minutes');
+  await page.keyboard.press('Escape'); await expect(dialog).toBeHidden();
   await expect(page.locator('.family-page [role=alert]')).toHaveCount(0);
   await accessible(page);
   await page.goto('/family/anything'); await page.locator('.brand').click(); await expect(page).toHaveURL(/\/family$/);
@@ -272,4 +307,35 @@ test('login story: the sun changes the sky but never finishes or undoes the miss
   await page.getByRole('button', { name: 'Switch between day and night' }).click();
   await expect(scene).toHaveAttribute('data-night', 'false');
   await expect(scene).toHaveAttribute('data-complete', 'true'); await expect(page.locator('.login-scene-status')).toHaveText('Mission complete! Sign in to start your own adventure.');
+});
+
+test('Me: my explorer comes first, and any theme colour can be chosen and saved', async ({page},info) => {
+  const learner = freshLearner(70 + ['desktop','tablet','phone'].indexOf(info.project.name)); removeFixture = learner.remove;
+  await signIn(page, learner.username); await expect(page).toHaveURL(/\/learn$/);
+  await page.goto('/learn/me');
+  // Big explorer on the left (desktop) or on top (phone); explorer choices above the colours.
+  const hero = (await page.locator('.onboarding-intro').boundingBox())!; const choices = (await page.locator('.onboarding-choices').boundingBox())!; const theme = (await page.locator('.theme-preferences').boundingBox())!;
+  expect(choices.y).toBeLessThan(theme.y);
+  if (page.viewportSize()!.width < 900) expect(hero.y).toBeLessThan(choices.y); else expect(hero.x + hero.width).toBeLessThanOrEqual(choices.x);
+  await page.locator('.theme-custom input[type=color]').fill('#e0524a');
+  await expect(page.locator('.theme-custom')).toHaveAttribute('data-active', 'true');
+  const previewBg = await page.locator('.theme-preview-button').evaluate(el => getComputedStyle(el).backgroundColor);
+  await page.getByRole('button', { name: 'Save colors' }).click();
+  await expect(page.locator('.theme-preferences [role=status]')).toHaveText('Saved');
+  await page.reload();
+  await expect(page.locator('.theme-custom')).toHaveAttribute('data-active', 'true');
+  // The app now uses the saved colour (adjusted for contrast), the same as the preview showed.
+  expect(await page.locator('.theme-preview-button').evaluate(el => getComputedStyle(el).backgroundColor)).toBe(previewBg);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim().toLowerCase())).toBe('#e0524a');
+  await accessible(page);
+});
+
+test('parent glance tiles say "unavailable" when the schedule or notes cannot load', async ({page}) => {
+  // Only the parent page's own reads fail; nothing is written.
+  await page.route(/\/rest\/v1\/(sessions|teacher_notes)\?/, route => route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"test failure"}' }));
+  await signIn(page,'demo.parent.a@example.test',true);
+  await expect(page).toHaveURL(/\/family$/);
+  await expect(page.locator('.family-tile', { hasText: 'Next class' }).locator('strong')).toHaveText('Unavailable right now');
+  await expect(page.locator('.family-tile', { hasText: 'From the teacher' }).locator('strong')).toHaveText('Unavailable right now');
+  await expect(page.locator('.family-reports')).toContainText('Teacher notes are unavailable.');
 });

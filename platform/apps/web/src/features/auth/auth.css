@@ -29,12 +29,17 @@
 .login-scene-reset:disabled{opacity:.5;cursor:default}
 .login-scene button:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #663bc4}
 /* The story world: friends on the near island, Beep stuck on the far one until the code brings him home. */
-.login-scene-world{position:absolute;left:4%;bottom:5%;width:min(640px,46%);aspect-ratio:400/160}
+/* The main attraction: as big as the window allows, centred in the space left of the sign-in card
+   (card 440px + gap + margin = about 536px), resting just above the bottom of the window (the scene is as
+   tall as the page, so 100% - 100dvh is the window's bottom edge) and never taller than the room under
+   the mission card. */
+.login-scene-world{position:absolute;left:calc((100% - 536px) / 2);bottom:max(2%,calc(100% - 100dvh + 20px));width:min(calc(100% - 600px),1000px,calc((100dvh - 540px) * 2.5));min-width:420px;aspect-ratio:400/160;transform:translateX(-50%)}
 .login-scene-islands{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .login-scene-bridge{stroke:#fff;stroke-width:2;stroke-dasharray:5 5}.login-scene[data-solid=true] .login-scene-bridge{stroke:none}
-.login-scene-explorer{position:absolute;bottom:41%;width:15%;min-width:44px;min-height:44px;padding:0;border:0;background:none;cursor:pointer;transition:transform .2s}
-.login-scene-explorer.friend-0{left:1%}.login-scene-explorer.friend-1{left:14%}
-.login-scene-beep{left:76%;transition:left 1.8s ease-in-out,transform .2s}.login-scene[data-home=true] .login-scene-beep{left:27%}
+.login-scene-explorer{position:absolute;bottom:41%;width:20%;min-width:44px;min-height:44px;padding:0;border:0;background:none;cursor:pointer;transition:transform .2s}
+.login-scene-explorer.friend-0{left:-1%}.login-scene-explorer.friend-1{left:15%}
+/* Beep walks home with translate (a separate property), so hover and jump transforms still work. */
+.login-scene-beep{left:75%;transition:translate 1.8s ease-in-out,transform .2s}.login-scene[data-home=true] .login-scene-beep{translate:-225% 0}
 .login-scene[data-complete=true] .login-scene-explorer{animation:login-jump .6s ease-out 3}
 .login-scene-bubble{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);width:max-content;max-width:190px;white-space:normal;text-align:center;background:#fff;color:#231438;font-weight:800;font-size:14px;line-height:1.3;padding:6px 12px;border-radius:14px;box-shadow:0 6px 18px #23143822}
 .login-scene[data-home=false] .login-scene-beep .login-scene-bubble{left:auto;right:30%;transform:translateY(-100%);animation:login-bob 2.4s ease-in-out infinite}
@@ -52,13 +57,21 @@
 @keyframes login-pulse{50%{box-shadow:0 0 0 7px #7ef0e04d}}
 .login-scene-status{margin:2px 0 0;padding:8px 10px;border-radius:12px;background:#ffffff14;color:#fff;font-size:14px;font-weight:700;line-height:1.45}
 .login-scene[data-complete=true] .login-scene-status{background:#ffd66b;color:#1f2440}
+/* Idle life: explorers breathe, Beep wobbles while stuck, clouds drift. All off for reduced motion. */
+.login-scene-explorer svg{animation:login-idle 3.2s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 6px 6px #2314381f)}
+.login-scene-explorer.friend-1 svg{animation-delay:-1.1s}.login-scene-beep svg{animation-delay:-2s}
+.login-scene[data-home=false] .login-scene-beep svg{animation:login-worry 1.4s ease-in-out infinite}
+@keyframes login-idle{50%{transform:translateY(-4px) scaleY(1.02)}}
+@keyframes login-worry{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.login-scene-cloud{animation:login-drift 60s linear infinite alternate}.login-scene-cloud.slow{animation-duration:90s}
+@keyframes login-drift{to{transform:translateX(160px)}}
 /* Phones (UI/UX Pro Max content-priority): a short strip of the scene on top, the sign-in card in
    the first screen, and the code window below the card (it still changes the scene behind). */
 @media(max-width:900px){
   .auth-page.with-backdrop{grid-template-columns:1fr;place-items:start stretch;padding:200px 16px 490px}
   .auth-page.with-backdrop .auth-card{grid-column:1;margin:0 auto}
   .login-scene-sunbox{left:auto;right:18%;top:92px;width:52px;height:52px}.login-scene-orbit-svg{width:240%}.login-scene-sun{box-shadow:0 0 0 8px #ffd66b44}.login-scene-sun svg{width:28px;height:28px}
-  .login-scene-world{left:3%;top:96px;bottom:auto;width:64%}
+  .login-scene-world{left:3%;top:92px;bottom:auto;width:64%;min-width:0;transform:none}
   .login-scene-code{left:4%;right:4%;top:auto;bottom:76px;width:auto;padding:10px;gap:6px}
   .login-scene-code-title{font-size:12px}
   .login-scene-line code{font-size:12px}

@@ -1,4 +1,200 @@
-﻿.family-page{max-width:1160px;margin:auto}.family-heading{max-width:760px;margin-bottom:24px}.family-heading h1{font-size:clamp(28px,3.5vw,44px);line-height:1.15;margin:12px 0}.family-heading p,.family-page p{line-height:1.65}.family-page button,.family-page select,.family-page input,.family-page summary{min-height:44px}.family-page button{border:1px solid var(--color-border);border-radius:12px;padding:10px 18px;background:var(--color-primary);color:var(--color-on-primary);font-weight:700}.family-page button:disabled{opacity:.65}.family-page :is(button,input,select,summary):focus-visible{outline:3px solid var(--color-primary);outline-offset:3px}.family-invite{border-block:1px solid var(--color-border);padding:12px 0;margin-bottom:26px}.family-invite summary{cursor:pointer;align-content:center;font-weight:700}.family-invite form{max-width:600px;padding:12px 0}.family-page label{display:grid;gap:8px;font-weight:700}.family-page input,.family-page select{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);color:var(--color-ink);font:inherit}.family-invite button{margin-top:14px}.family-child-picker{max-width:360px;margin-bottom:22px}.family-child-hero{display:flex;align-items:center;gap:22px;margin-bottom:22px}.family-child-hero h2{font-size:28px;margin:0}.family-child-hero p{color:var(--color-muted);margin:6px 0}.family-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 28px}.family-metrics>div{padding:22px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px}.family-metrics dt{display:flex;align-items:center;gap:8px;color:var(--color-muted);font-size:14px}.family-metrics dd{font-size:34px;font-weight:800;margin:12px 0 0}.family-metrics small{display:block;font-size:14px;color:var(--color-muted);margin-top:5px}.family-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.family-panel{min-width:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:24px;padding:24px}.family-panel h2{display:flex;gap:10px;align-items:center;font-size:21px;margin:0 0 18px}.family-panel h3{font-size:17px;margin-bottom:4px}.family-panel ul{padding-left:20px}.family-panel li{margin:14px 0;overflow-wrap:anywhere}.family-panel li small,.family-panel time{display:block;color:var(--color-muted);font-size:13px;margin-top:6px}.family-course+.family-course{border-top:1px solid var(--color-border);padding-top:10px}.family-timeline{margin-top:20px}.family-timeline ol{list-style:none;padding:0}.family-timeline li{display:flex;gap:16px}.family-timeline-dot{width:12px;height:12px;background:var(--color-primary);border-radius:50%;flex:none;margin-top:6px}.family-timeline p{margin:4px 0}.family-empty{text-align:center;padding:48px 20px;border:1px dashed var(--color-border);border-radius:24px}.family-empty svg{color:var(--color-primary)}@media(max-width:700px){.family-grid{grid-template-columns:1fr}.family-metrics{gap:8px}.family-metrics>div{padding:14px 10px;border-radius:17px}.family-metrics dt{font-size:12px;display:block;min-height:42px}.family-metrics dt svg{display:none}.family-metrics dd{font-size:28px}.family-panel{padding:20px}.family-child-hero{gap:14px}.family-child-hero h2{font-size:24px}}
+.family-page{max-width:none;margin:0;display:grid;gap:18px}
+.family-heading h1{font-size:clamp(24px,3vw,34px);line-height:1.2;margin:6px 0 0}
+.family-page p{line-height:1.6}
+.family-page button,.family-page select,.family-page input,.family-page summary{min-height:44px}
+.family-page button{border:1px solid var(--color-border);border-radius:12px;padding:10px 18px;background:var(--color-primary);color:var(--color-on-primary);font-weight:700;cursor:pointer}
+.family-page button:disabled{opacity:.65}
+.family-page :is(button,input,select,summary):focus-visible{outline:3px solid var(--color-primary);outline-offset:3px}
+.family-page label{display:grid;gap:8px;font-weight:700}
+.family-page input,.family-page select{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);color:var(--color-ink);font:inherit}
+
+/* Child switcher (only with more than one child) and who we are looking at. */
+.family-child-picker{display:flex;flex-wrap:wrap;gap:8px}
+.family-child-picker button{background:var(--color-surface);color:var(--color-ink)}
+.family-child-picker button[aria-pressed=true]{background:var(--color-primary);color:var(--color-on-primary);border-color:var(--color-primary)}
+.family-child-hero{display:flex;align-items:center;gap:18px}
+.family-child-hero h2{font-size:26px;margin:0}
+.family-child-hero p{color:var(--color-muted);margin:4px 0 0}
+.family-level{display:flex;flex-wrap:wrap;gap:6px 16px;font-weight:700;font-size:14px}
+
+/* 1. One-line status. */
+.family-status{display:flex;align-items:flex-start;gap:14px;padding:18px 22px;border-radius:22px;border:1px solid transparent;--status-bg:var(--color-primary-soft);--status-ink:var(--color-ink);background:var(--status-bg);color:var(--status-ink)}
+.family-status h2{margin:0;font-size:21px}.family-status p{margin:4px 0 0}
+.family-status svg{flex:none;margin-top:2px}
+.family-status[data-status=active]{--status-bg:#e3f5e9;--status-ink:#174d2c}
+.family-status[data-status=starting]{--status-bg:#e4effc;--status-ink:#1b4574}
+.family-status[data-status=quiet]{--status-bg:#fff1d6;--status-ink:#6b4100}
+:root[data-theme=dark] .family-status[data-status=active]{--status-bg:#173826;--status-ink:#c9f2d7}
+:root[data-theme=dark] .family-status[data-status=starting]{--status-bg:#172d49;--status-ink:#cfe2fb}
+:root[data-theme=dark] .family-status[data-status=quiet]{--status-bg:#3d2c0c;--status-ink:#ffe4ad}
+
+/* 2. Four glance tiles. */
+.family-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.family-tile strong{display:block;font-size:22px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.family-tile:last-child strong{font-size:16px;font-weight:700}
+.family-tile small{color:var(--color-muted);font-size:13px}
+
+/* 3. Details. */
+.family-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.family-panel{min-width:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:20px 22px}
+.family-panel h2{display:flex;gap:10px;align-items:center;font-size:19px;margin:0 0 14px}
+.family-panel h2 svg{color:var(--color-primary)}
+.family-panel h3{font-size:16px;margin:0 0 6px}
+.family-panel ul,.family-panel ol{list-style:none;margin:0;padding:0}
+.family-panel details summary{cursor:pointer;font-weight:700;color:var(--color-primary);align-content:center}
+.family-course+.family-course{border-top:1px solid var(--color-border);margin-top:12px;padding-top:12px}
+.family-course p{margin:4px 0 0}
+.family-next{font-weight:700;color:var(--color-primary)}
+.family-bar{height:10px;border-radius:99px;background:var(--color-border);overflow:hidden;margin:4px 0}
+.family-bar span{display:block;height:100%;background:var(--color-primary);border-radius:inherit}
+.family-notes li{padding:12px 14px;border-radius:14px;background:var(--color-primary-soft);overflow-wrap:anywhere}
+.family-notes li+li{margin-top:8px}
+.family-notes p{margin:0}
+.family-notes small,.family-badges small{display:block;color:var(--color-muted);font-size:13px;margin-top:4px}
+.family-schedule li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--color-border)}
+.family-schedule li:last-child{border-bottom:0}
+.family-schedule time{font-weight:800}
+.family-schedule span{color:var(--color-muted);text-align:right}
+.family-badges{display:flex;flex-wrap:wrap;gap:8px}
+.family-badges li{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;padding:8px 12px;border-radius:14px;background:var(--color-primary-soft);font-weight:700}
+.family-badges li svg{color:#b98400}
+.family-badges small{grid-column:2;margin:0}
+.family-timeline li{display:flex;gap:14px;padding:6px 0}
+.family-timeline-dot{width:12px;height:12px;background:var(--color-primary);border-radius:50%;flex:none;margin-top:6px}
+.family-timeline p{margin:2px 0}
+.family-timeline time{color:var(--color-muted);font-size:13px}
+.family-empty{text-align:center;padding:48px 20px;border:1px dashed var(--color-border);border-radius:24px}
+.family-empty svg{color:var(--color-primary)}
+
+/* 4. Linking another child, at the end. */
+.family-invite{border-top:1px solid var(--color-border);padding-top:8px}
+.family-invite summary{cursor:pointer;font-weight:700;align-content:center}
+.family-invite form{max-width:600px;padding:12px 0;display:grid;gap:12px}
+
+@media(max-width:900px){.family-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.family-page{gap:14px}.family-child-hero{gap:12px}.family-child-hero h2{font-size:22px}.family-child-hero .explorer-avatar{width:64px;height:64px}.family-tiles{gap:8px}.family-tile{padding:12px 14px;border-radius:16px}.family-tile strong{font-size:18px}.family-status{padding:14px 16px}.family-panel{padding:16px}}
+
 .family-accept{max-width:620px;padding:32px 20px}.family-accept form{display:grid;gap:18px}.family-accept a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline}
-.family-week{display:grid;gap:10px;margin:0 0 20px;padding:20px 24px;border-radius:22px;background:var(--color-primary-soft);border:1px solid var(--color-border)}.family-week h2{font-size:19px;margin:0}.family-week p{margin:0}.family-week ul{display:flex;flex-wrap:wrap;gap:10px 28px;list-style:none;margin:0;padding:0}.family-week li{display:flex;align-items:center;gap:8px;font-weight:700}
-.family-bar{height:10px;border-radius:99px;background:var(--color-border);overflow:hidden;margin:8px 0 4px}.family-bar span{display:block;height:100%;background:var(--color-primary);border-radius:inherit}
+.family-count{margin-left:8px;padding:1px 8px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:13px}
+/* Owner 28 Sep: same purpose, more life. One-time entrance motion, a colour per tile, a living explorer.
+   Everything that moves is switched off for reduced motion at the end of this block. */
+@keyframes fam-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fam-pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes fam-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fam-bob{50%{transform:translateY(-5px)}}
+@keyframes fam-confetti{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+.family-page>*,.family-tiles>*,.family-layout>*{animation:fam-rise .45s ease-out both}
+.family-tiles>*:nth-child(2){animation-delay:.06s}.family-tiles>*:nth-child(3){animation-delay:.12s}.family-tiles>*:nth-child(4){animation-delay:.18s}
+.family-layout>*:nth-child(2){animation-delay:.06s}.family-layout>*:nth-child(3){animation-delay:.12s}.family-layout>*:nth-child(4){animation-delay:.18s}.family-layout>*:nth-child(n+5){animation-delay:.24s}
+.family-explorer{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 50% 72%,var(--color-primary-soft) 0 55%,transparent 56%);flex:none}
+.family-explorer .explorer-avatar{animation:fam-bob 3.4s ease-in-out infinite;filter:drop-shadow(0 5px 5px #2314381f)}
+.family-status{position:relative;overflow:hidden}
+.family-status-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:16px;background:#ffffffa6;animation:fam-pop .5s ease-out .2s both}
+:root[data-theme=dark] .family-status-icon{background:#ffffff1f}
+.family-confetti{position:absolute;left:38px;top:38px;pointer-events:none}
+.family-confetti i{position:absolute;width:8px;height:8px;border-radius:2px;background:#f0b429;animation:fam-confetti 1.1s ease-out .35s both}
+.family-confetti i:nth-child(1){--x:60px;--y:-30px}.family-confetti i:nth-child(2){--x:90px;--y:10px;background:#e0524a}.family-confetti i:nth-child(3){--x:40px;--y:36px;background:#2f8fd8}.family-confetti i:nth-child(4){--x:120px;--y:-18px;background:#3fae6a}
+.family-confetti i:nth-child(5){--x:150px;--y:24px}.family-confetti i:nth-child(6){--x:70px;--y:-44px;background:#8b5bd6}.family-confetti i:nth-child(7){--x:110px;--y:40px;background:#e0524a}.family-confetti i:nth-child(8){--x:170px;--y:-6px;background:#2f8fd8}
+/* One colour per glance tile: blue, green, amber, pink (text colours meet AA on their tints). */
+.family-tile{--tile-bg:#e4effc;--tile-ink:#1b4574;border-color:transparent;background:var(--tile-bg);transition:transform .2s ease-out,box-shadow .2s ease-out}
+.family-tile:nth-child(2){--tile-bg:#e3f5e9;--tile-ink:#174d2c}.family-tile:nth-child(3){--tile-bg:#fff1d6;--tile-ink:#6b4100}.family-tile:nth-child(4){--tile-bg:#fde7f1;--tile-ink:#7a1f4c}
+:root[data-theme=dark] .family-tile{--tile-bg:#172d49;--tile-ink:#cfe2fb}
+:root[data-theme=dark] .family-tile:nth-child(2){--tile-bg:#173826;--tile-ink:#c9f2d7}:root[data-theme=dark] .family-tile:nth-child(3){--tile-bg:#3d2c0c;--tile-ink:#ffe4ad}:root[data-theme=dark] .family-tile:nth-child(4){--tile-bg:#40152a;--tile-ink:#fbd3e6}
+.family-tile:hover{transform:translateY(-3px);box-shadow:0 10px 22px #2314381a}
+.family-panel{transition:box-shadow .2s ease-out}.family-panel:hover{box-shadow:0 10px 22px #23143812}
+.family-bar span{transform-origin:left center;animation:fam-grow .8s ease-out .3s both}
+.family-badges li svg{animation:fam-bob 2.4s ease-in-out 3}
+@media(prefers-reduced-motion:reduce){.family-page>*,.family-tiles>*,.family-layout>*,.family-explorer .explorer-avatar,.family-status-icon,.family-confetti i,.family-bar span,.family-badges li svg{animation:none!important}.family-confetti{display:none}.family-tile,.family-panel{transition:none}}
+/* The child's card gets the same warm gradient as the student's own welcome banner. */
+.family-child-hero{padding:16px 22px;border-radius:24px;background:linear-gradient(120deg,var(--color-primary-soft) 0%,var(--color-surface) 70%,#fff4d6 100%)}
+:root[data-theme=dark] .family-child-hero{background:linear-gradient(120deg,var(--color-primary-soft) 0%,var(--color-surface) 75%,#3a2f14 100%)}
+.family-child-hero .family-explorer{background:radial-gradient(circle at 50% 72%,var(--color-surface) 0 55%,transparent 56%)}
+/* Owner 28 Sep: fill the width. Main column (status, tiles, teacher reports, course status, more) and the
+   class calendar down the side; on narrower screens everything stacks with the calendar after the reports. */
+.family-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(460px,42%);grid-template-areas:"status side" "tiles side" "reports side" "courses side" "more side";gap:16px;align-items:start}
+.family-status{grid-area:status}.family-tiles{grid-area:tiles}.family-reports{grid-area:reports}.family-courses{grid-area:courses}
+.family-side{grid-area:side;position:sticky;top:16px;display:grid;gap:12px}
+.family-more{grid-area:more;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:1180px){.family-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "tiles" "reports" "side" "courses" "more"}.family-side{position:static}}
+@media(max-width:700px){.family-more{grid-template-columns:1fr}}
+
+/* Month calendar. */
+.fam-calendar-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.fam-calendar-bar strong{flex:1;text-align:center;font-size:17px;text-transform:capitalize}
+.family-page .fam-calendar-nav,.family-page .fam-calendar-today,.family-page .fam-calendar-close{display:grid;place-items:center;min-width:44px;padding:0 10px;background:var(--color-surface);color:var(--color-ink)}
+.fam-calendar-grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px}
+.fam-calendar-grid th{font-size:12px;font-weight:700;color:var(--color-muted);padding:2px 0}
+.fam-calendar-grid td{vertical-align:top;height:112px;padding:4px;border-radius:10px;background:var(--color-background)}
+.fam-calendar-grid td[data-out]{background:transparent}.fam-calendar-grid td[data-out] .fam-calendar-day{color:var(--color-muted);font-weight:500}
+.fam-calendar-grid td[data-today]{box-shadow:inset 0 0 0 2px var(--color-primary)}
+.fam-calendar-day{display:block;font-size:13px;font-weight:700}
+.family-page .fam-calendar-class{display:block;width:100%;min-height:44px;margin-top:4px;padding:4px 6px;line-height:1.2;border:0;border-radius:7px;background:var(--color-primary);color:var(--color-on-primary);font-size:12px;font-weight:800;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+.family-page .fam-calendar-class:hover{filter:brightness(1.1)}
+.family-page .fam-calendar-class[data-status=cancelled]{background:var(--color-border);color:var(--color-ink);text-decoration:line-through}
+.fam-calendar-class-name{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.family-page .fam-calendar-class{display:none}.fam-calendar-grid td{height:52px}.fam-calendar-dots{display:flex}}
+.fam-calendar-empty{margin:8px 0 0;color:var(--color-muted)}
+/* Class detail pop-up. */
+.fam-calendar-dialog{width:min(440px,calc(100vw - 32px));padding:0;border:0;border-radius:22px;background:var(--color-surface);color:var(--color-ink);box-shadow:0 24px 60px #23143840}
+.fam-calendar-dialog::backdrop{background:#1d1530a6}
+.fam-calendar-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;background:var(--color-primary-soft)}
+.fam-calendar-dialog h3{margin:0;font-size:20px}
+.fam-calendar-dialog dl{display:grid;gap:12px;margin:0;padding:18px 20px 22px}
+.fam-calendar-dialog dl>div{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:baseline}
+.fam-calendar-dialog dt{display:flex;align-items:center;gap:6px;color:var(--color-muted);font-weight:700;font-size:14px}
+.fam-calendar-dialog dd{margin:0;font-weight:700}
+.fam-calendar-dialog dd[data-status=cancelled]{color:#b3261e}
+@media(prefers-reduced-motion:no-preference){.fam-calendar-dialog[open]{animation:fam-pop .25s ease-out}}
+:root[data-theme=dark] .fam-calendar-dialog dd[data-status=cancelled]{color:#ffb4ab}
+/* The month's classes as a list under the calendar. */
+.fam-calendar-list-title{margin:16px 0 8px;font-size:15px;color:var(--color-muted)}
+.fam-calendar-list{display:grid;gap:6px}
+.family-page .fam-calendar-list button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:8px 12px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);color:var(--color-ink);text-align:left;font-weight:400}
+.family-page .fam-calendar-list button:hover{border-color:var(--color-primary)}
+.fam-calendar-list-date{display:grid;justify-items:center;padding:4px 0;border-radius:10px;background:var(--color-primary-soft);color:var(--color-primary)}
+.fam-calendar-list-date b{font-size:18px;line-height:1.1}.fam-calendar-list-date small{font-size:11px;font-weight:700}
+.fam-calendar-list-text{display:grid;min-width:0}.fam-calendar-list-text strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fam-calendar-list-text small{color:var(--color-muted)}
+.fam-calendar-list-status{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:#e4effc;color:#1b4574}
+.fam-calendar-list button[data-past] .fam-calendar-list-status{background:var(--color-background);color:var(--color-muted)}
+.fam-calendar-list button[data-status=cancelled] .fam-calendar-list-status{background:#fde7f1;color:#7a1f4c}
+.fam-calendar-list button[data-status=cancelled] strong{text-decoration:line-through}
+.fam-calendar-dots{display:none;flex-wrap:wrap;gap:3px;margin-top:4px}.fam-calendar-dots i{width:8px;height:8px;border-radius:50%;background:var(--color-primary)}.fam-calendar-dots i[data-status=cancelled]{background:var(--color-muted)}
+.family-page .fam-calendar-list button{min-height:52px}
+/* Interactive glance tiles: each one jumps to its section (which glows briefly). */
+.family-page button.family-tile{display:grid;align-content:start;gap:10px;min-width:0;padding:16px 18px;border-radius:20px;border:2px solid transparent;background:var(--tile-bg);color:var(--tile-ink);text-align:left;font:inherit;font-weight:400;cursor:pointer}
+.family-page button.family-tile:hover{border-color:currentColor}
+.family-page button.family-tile:focus-visible{outline:3px solid var(--tile-ink);outline-offset:3px}
+.family-tile-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.family-tile-go{margin-left:auto;opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s}
+.family-tile:hover .family-tile-go,.family-tile:focus-visible .family-tile-go{opacity:1;transform:none}
+.family-tile-body{display:flex;align-items:center;gap:12px;min-width:0}
+.family-tile-body>span{display:grid;gap:4px;min-width:0}
+.family-tile small{display:block;font-size:13px}
+.family-tile-ring{flex:none;width:52px;height:52px}
+.family-tile-ring circle{fill:none;stroke-width:6;stroke:color-mix(in srgb,currentColor 20%,transparent)}
+.family-tile-ring .fill{stroke:currentColor;stroke-linecap:round;animation:fam-ring .9s ease-out .2s both}
+@keyframes fam-ring{from{stroke-dashoffset:var(--ring-from)}to{stroke-dashoffset:0}}
+@keyframes fam-flash{0%{box-shadow:0 0 0 0 var(--color-primary)}40%{box-shadow:0 0 0 6px color-mix(in srgb,var(--color-primary) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+.family-flash{animation:fam-flash 1.2s ease-out}
+.family-reports,.family-courses,.family-calendar,.family-timeline{scroll-margin-top:16px}
+/* The child's explorer says hi when tapped. */
+.family-page button.family-explorer{position:relative;padding:0;border:0;cursor:pointer;background:radial-gradient(circle at 50% 72%,var(--color-surface) 0 55%,transparent 56%)}
+.family-explorer[data-waving] .explorer-avatar{animation:fam-jump .6s ease-out 2}
+@keyframes fam-jump{40%{transform:translateY(-16px) rotate(-5deg)}}
+.family-hi{position:absolute;left:50%;top:-4px;transform:translate(-50%,-100%);padding:4px 10px;border-radius:12px;background:var(--color-surface);color:var(--color-ink);font-weight:800;font-size:13px;box-shadow:0 6px 16px #23143822;white-space:nowrap;animation:fam-pop .3s ease-out both}
+/* Celebrate again: the status icon is a button when the child learned this week. */
+.family-page button.family-status-icon{padding:0;border:0;color:inherit;cursor:pointer;transition:transform .2s}
+.family-page button.family-status-icon:hover{transform:rotate(-8deg) scale(1.08)}
+/* Teacher notes feel like little letters. */
+.family-notes li{position:relative;padding-left:44px;transition:transform .2s ease-out,box-shadow .2s ease-out}
+.family-notes li:hover{transform:translateY(-2px);box-shadow:0 8px 18px #2314381a}
+.family-quote{position:absolute;left:12px;top:12px;color:var(--color-primary);opacity:.6}
+/* Calendar: days light up on hover; a new month slides in. */
+.fam-calendar-grid td:not([data-out]){transition:background .15s}
+.fam-calendar-grid td:not([data-out]):hover{background:var(--color-primary-soft)}
+.family-page .fam-calendar-class{transition:transform .15s ease-out}
+.family-page .fam-calendar-class:hover{transform:scale(1.04)}
+.fam-calendar-body{animation:fam-rise .3s ease-out both}
+@media(prefers-reduced-motion:reduce){.family-tile-ring .fill,.family-flash,.family-explorer[data-waving] .explorer-avatar,.family-hi,.fam-calendar-body{animation:none!important}.family-tile-go,.family-notes li,.family-page .fam-calendar-class,.family-page button.family-status-icon{transition:none}}
+/* Phones: dots in the day cells (after the base rule above, so it wins). */
+@media(max-width:700px){.fam-calendar-dots{display:flex}}

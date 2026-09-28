@@ -5,6 +5,12 @@ export type LessonAccess = { class_id: string; lesson_id: string; state: string;
 export type LessonRow = { id: string; course_id: string };
 export type ProgressRow = { lesson_id: string; status: string; completed_at: string | null };
 
+/** Lessons open right now in any of the child's classes. */
+export function openLessonIds(classIds: string[], access: LessonAccess[], now = Date.now()) {
+  const classes = new Set(classIds);
+  return new Set(access.filter(row => classes.has(row.class_id) && row.state === 'open' && (!row.open_at || new Date(row.open_at).getTime() <= now)).map(row => row.lesson_id));
+}
+
 /**
  * Courses and open lessons for one child only. A parent can read the courses of every linked child,
  * so the totals must come from this child's own classes, not from everything the parent may see.
@@ -13,7 +19,7 @@ export function childCourseTotals(classIds: string[], classCourses: ClassCourse[
   const classes = new Set(classIds); const readable = new Set(readableCourseIds);
   // A course the parent may not read (e.g. unpublished) has no title to show, so it is left out.
   const courseIds = [...new Set(classCourses.filter(row => classes.has(row.class_id) && readable.has(row.course_id)).map(row => row.course_id))];
-  const open = new Set(access.filter(row => classes.has(row.class_id) && row.state === 'open' && (!row.open_at || new Date(row.open_at).getTime() <= now)).map(row => row.lesson_id));
+  const open = openLessonIds(classIds, access, now);
   const completed = new Set(progress.filter(row => row.status === 'completed').map(row => row.lesson_id));
   return courseIds.map(courseId => {
     const openLessons = lessons.filter(lesson => lesson.course_id === courseId && open.has(lesson.id));
@@ -25,4 +31,54 @@ export function childCourseTotals(classIds: string[], classCourses: ClassCourse[
 export function completedThisWeek(progress: ProgressRow[], now = Date.now()) {
   const since = now - 7 * 24 * 60 * 60 * 1000;
   return progress.filter(row => row.status === 'completed' && row.completed_at && new Date(row.completed_at).getTime() >= since).length;
+}
+
+export type ChildStatus = 'active' | 'starting' | 'quiet' | 'waiting';
+
+/** One word for a busy parent: is the child learning this week? */
+export function childStatus({ openLessons, completedTotal, completedWeek, runsWeek }: { openLessons: number; completedTotal: number; completedWeek: number; runsWeek: number }): ChildStatus {
+  if (completedWeek > 0 || runsWeek > 0) return 'active';
+  if (openLessons === 0) return 'waiting';
+  if (completedTotal === 0) return 'starting';
+  return 'quiet';
+}
+
+/** The first open lesson of a course the child has not finished yet, in course order. */
+export function nextOpenLesson<T extends LessonRow & { sort_order: number }>(courseId: string, lessons: T[], openIds: Set<string>, completedIds: Set<string>) {
+  return lessons.filter(lesson => lesson.course_id === courseId && openIds.has(lesson.id) && !completedIds.has(lesson.id)).sort((a, b) => a.sort_order - b.sort_order)[0];
+}
+
+/** Back-to-back events of the same kind on the same lesson become one line with a count ("Tried their code ×4"). */
+export function groupMoments<T extends { kind: string; lesson_id: string | null }>(events: T[]) {
+  const groups: { event: T; count: number }[] = [];
+  for (const event of events) {
+    const last = groups[groups.length - 1];
+    if (last && last.event.kind === event.kind && last.event.lesson_id === event.lesson_id) last.count++;
+    else groups.push({ event, count: 1 });
+  }
+  return groups;
+}
+
+// Calendar maths in Bangkok time (UTC+7, no daylight saving), so a class at 06:30 Bangkok is on the right day.
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** 'YYYY-MM-DD' of an instant in Bangkok. */
+export const bangkokDay = (value: string | Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value));
+
+export type CalendarDay = { key: string; day: number; inMonth: boolean };
+/** Weeks (Monday first) covering a month; month is 0-11. Only weeks that touch the month are kept. */
+export function monthGrid(year: number, month: number): CalendarDay[][] {
+  const offset = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
+  const start = Date.UTC(year, month, 1 - offset);
+  const weeks: CalendarDay[][] = [];
+  for (let w = 0; w < 6; w++) {
+    const week = Array.from({ length: 7 }, (_, d) => { const date = new Date(start + (w * 7 + d) * DAY_MS); return { key: date.toISOString().slice(0, 10), day: date.getUTCDate(), inMonth: date.getUTCMonth() === month }; });
+    if (week.some(day => day.inMonth)) weeks.push(week);
+  }
+  return weeks;
+}
+/** The instants to query for a grid: Bangkok midnight of its first day up to midnight after its last day. */
+export function gridRange(weeks: CalendarDay[][]) {
+  const first = weeks[0][0].key; const last = weeks[weeks.length - 1][6].key;
+  const after = new Date(Date.parse(`${last}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
+  return { from: new Date(`${first}T00:00:00+07:00`).toISOString(), to: new Date(`${after}T00:00:00+07:00`).toISOString() };
 }

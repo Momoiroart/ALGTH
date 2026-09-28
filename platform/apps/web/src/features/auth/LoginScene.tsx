@@ -66,6 +66,12 @@ export function LoginScene() {
       <defs><linearGradient id="scene-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="sky-top"/><stop offset="1" className="sky-bottom"/></linearGradient></defs>
       <rect width="1600" height="900" fill="url(#scene-sky)"/>
       <g className="login-scene-stars">{[[120, 80], [260, 170], [420, 70], [560, 150], [700, 60], [860, 180], [980, 90], [1120, 160], [1260, 70], [1400, 140], [1520, 60], [340, 260], [780, 280]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.5" fill="#fff"/>)}</g>
+      {/* Clouds drift slowly across the sky (still for reduced motion). */}
+      <g className="login-scene-clouds" fill="#fff">
+        <g className="login-scene-cloud" opacity=".85"><ellipse cx="260" cy="330" rx="70" ry="24"/><ellipse cx="300" cy="312" rx="46" ry="28"/><ellipse cx="226" cy="318" rx="34" ry="20"/></g>
+        <g className="login-scene-cloud slow" opacity=".7"><ellipse cx="1000" cy="250" rx="80" ry="26"/><ellipse cx="1046" cy="230" rx="50" ry="30"/><ellipse cx="962" cy="236" rx="36" ry="22"/></g>
+        <g className="login-scene-cloud" opacity=".6"><ellipse cx="640" cy="440" rx="60" ry="20"/><ellipse cx="674" cy="424" rx="38" ry="24"/></g>
+      </g>
       <path d="M0 700Q300 580 640 660T1300 630T1600 650V900H0Z" fill="#9ad3a3"/>
       <path d="M0 780Q380 690 820 760T1600 740V900H0Z" fill="#7cc38b"/>
     </svg>
@@ -88,11 +94,11 @@ export function LoginScene() {
       </svg>
       {friends.map((avatar, index) => <button key={index} type="button" className={`login-scene-explorer friend-${index}`} data-waving={waving === index} onClick={() => wave(index)} aria-label={t.friendsLabel[index]}>
         {waving === index && <span className="login-scene-bubble" role="status">{t.hello[index === 0 ? 0 : 2]}</span>}
-        <Avatar value={avatar} decorative size={120}/>
+        <Avatar value={avatar} decorative bare size={140}/>
       </button>)}
       <button type="button" className="login-scene-explorer login-scene-beep" data-waving={waving === 2} onClick={() => wave(2)} aria-label={t.beepLabel}>
         {(waving === 2 || beepSays) && <span className="login-scene-bubble" data-kind={blocked ? 'alert' : undefined}>{waving === 2 ? t.hello[1] : beepSays}</span>}
-        <Avatar value={beep} decorative size={120}/>
+        <Avatar value={beep} decorative bare size={140}/>
       </button>
     </div>
     <section className="login-scene-code" aria-labelledby="mission-title">

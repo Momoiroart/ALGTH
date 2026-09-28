@@ -21,7 +21,9 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
   const load = useCallback(async (session: Session | null) => {
     const ticket = ++generation.current;
     if (!session) { setState({ ...empty, status: 'ready' }); return; }
-    setState({ ...empty, session, status: 'loading' });
+    // Reloading the same signed-in user (after saving settings) keeps the page on screen; only a new
+    // or different session starts from a loading state.
+    setState(current => (current.status === 'ready' && current.session?.user.id === session.user.id ? { ...current, session } : { ...empty, session, status: 'loading' }));
     try {
       const client = await getSupabaseClient();
       const [profileResult, rolesResult] = await Promise.all([
