@@ -43,10 +43,19 @@ async function deleteSyntheticAccounts(authAdmin, emails, accounts) {
 
 // Publication is deliberately outside finally: failed assertions or cleanup must
 // never leave a success record, even if the browser already produced a capture.
-async function runWithVerifiedCleanup(run, cleanup, publish) {
-  try { await run(); }
-  finally { await cleanup(); }
-  await publish();
+async function runWithVerifiedCleanup(run, cleanup, publish, emails = [], reportFailure = console.error) {
+  try {
+    try { await run(); }
+    finally { await cleanup(); }
+    await publish();
+  } catch (error) {
+    if (emails.length) reportFailure([
+      'Synthetic run failed. Check these exact accounts for manual cleanup:',
+      ...emails,
+      'An Edge request may still commit late, after cleanup checks. Re-check these addresses after late completion; this diagnostic does not fix that race.',
+    ].join('\n'));
+    throw error;
+  }
 }
 
 if (process.argv.includes('--cleanup-self-test')) {
@@ -80,7 +89,28 @@ if (process.argv.includes('--cleanup-self-test')) {
   await assert.rejects(runWithVerifiedCleanup(async () => events.push('run'),
     async () => { events.push('cleanup'); throw new Error('Synthetic cleanup failure'); }, async () => events.push('publish')), /Synthetic cleanup failure/);
   assert.deepEqual(events, ['run', 'cleanup']);
-  console.log('Lost-response Auth cleanup and success-publication self-tests passed (no backend contact).');
+  const diagnosticEmails = [
+    'policy-teacher-self-test@example.test', 'policy-self-test@students.algorithmics.invalid',
+    'policy-parent-self-test@example.test', 'policy-admin-self-test@example.test',
+  ];
+  const diagnostics = [];
+  const reportFailure = message => diagnostics.push(message);
+  await runWithVerifiedCleanup(async () => {}, async () => {}, async () => {}, diagnosticEmails, reportFailure);
+  assert.deepEqual(diagnostics, [], 'Successful runs must not emit cleanup diagnostics');
+  for (const phase of ['provisioning', 'cleanup', 'run-and-cleanup', 'publication']) {
+    diagnostics.length = 0;
+    const failure = new Error(`Synthetic ${phase} failure`);
+    await assert.rejects(runWithVerifiedCleanup(
+      async () => { if (phase === 'provisioning' || phase === 'run-and-cleanup') throw failure; },
+      async () => { if (phase === 'cleanup' || phase === 'run-and-cleanup') throw failure; },
+      async () => { if (phase === 'publication') throw failure; },
+      diagnosticEmails, reportFailure), error => error === failure);
+    assert.equal(diagnostics.length, 1, `${phase}: one cleanup diagnostic is required`);
+    assert.deepEqual(diagnostics[0].split('\n').filter(line => line.includes('@')), diagnosticEmails,
+      `${phase}: every exact synthetic email must be reported`);
+    assert.match(diagnostics[0], /may still commit late/i, 'Diagnostic must disclose the remaining late-commit possibility');
+  }
+  console.log('Lost-response Auth cleanup, success-publication and four failure-diagnostic self-tests passed (no backend contact).');
   process.exit(0);
 }
 
@@ -262,4 +292,4 @@ await runWithVerifiedCleanup(async () => {
     console.log(`Verified browser evidence: ${artifactDir}`);
   }
   console.log(`Staff-parent actual Edge integration: ${assertions} synthetic assertions passed; cleanup verified.`);
-});
+}, syntheticEmails);

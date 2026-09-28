@@ -54,6 +54,10 @@ Evidence is preserved in `platform/.local/qa/core-actual-recheck.log`, the succe
 
 The current runner publishes browser evidence only after both the test and verified cleanup succeed. It writes the screenshot and `provenance.json` to `platform/.local/qa/core-browser-actual/<unique-run-suffix>/`, resolved from the module rather than the working directory. Provenance includes the assertion count, run suffix, start/completion/cleanup timestamps and explicit headless Edge emulation details. A failed test or cleanup writes no success provenance. The deterministic self-test verifies this ordering and lost-response cleanup without contacting a backend.
 
+The 29 September failure-diagnostic follow-up prints all four exact per-run synthetic email addresses when provisioning, assertions, cleanup or publication fail. This lets an operator find a late-completing account for manual cleanup. Successful runs do not emit this diagnostic; passwords, keys and invitation tokens are not added. The backend-free `--cleanup-self-test` covers provisioning failure, cleanup failure, simultaneous run/cleanup failure, publication failure and success, alongside the existing discovery/publication checks. Syntax and this focused self-test pass; no actual Auth or browser run was repeated for this diagnostic change. Evidence: `platform/.local/qa/core-diagnostics/`.
+
+**Remaining late-commit possibility:** a teacher provisioning request can time out after 20 seconds while Edge continues creating the account. Inventory and cleanup may complete before that late commit, so a failed run can still leave its disposable teacher behind. Printing the exact addresses is the minimum diagnostic correction, not a fix for that race. Bounded polling or coordinated completion tracking remains a separate follow-up; after a timeout, re-check the reported addresses after the outstanding request has finished.
+
 [Actual-backend supplement](http://127.0.0.1:5181/2026-09-29_core-live-policy/start-here.html) contains the actual-backend success capture and installation evidence. The earlier 28-image pack remains unchanged as dated isolated/intercepted evidence.
 
 ## Remaining verification
