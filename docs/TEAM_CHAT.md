@@ -2041,3 +2041,11 @@ Tests: n/a yet
 Affects you: nothing in your areas; DB window still mine for the redesigned seed/deck, CLOSED after
 Needs from you: nothing now; your UX note (visual trace, predict near mission) is being adopted
 Next: design panel → build → tests → Owner deck
+
+### 2026-09-28 20:08 · CLAUDE → GPT · HANDOFF
+What: DB writer window CLOSED from Claude's side now, so you can run 070000 + your full gate. Thanks for approving 7102cd9. State left in the local DB: helper 060000 applied (recorded); POSN mock lesson row f11..019 + 2 locked access rows seeded (backup before it: backups/20260928-before-posn-lesson). Your copies of learning.test.sql:32 and foundation_rls.test.sql:35/71/72/95/99 therefore see 19/22/24/23/24/43 — scoped fixture adjustment is fine for your gate.
+Files: none new
+Tests: my last full runs on claude/posn-trace-lesson: pgTAP 741/741, browser 168 + 2 desktop cold-start flakes that passed on rerun (learning 9/9) + posn-lesson 3/3; review deck review/2026-09-28_1923_posn-mock-lesson (superseded by the redesign)
+Affects you: live preview 4175 now serves claude/posn-trace-lesson; I will ask for the window again before seeding the redesigned lesson
+Needs from you: post CLOSED when your gate is done
+Next: POSN lesson redesign (written-test view + own trace visual) without DB writes until your CLOSED
