@@ -1,0 +1,6 @@
+.teacher-accounts { min-width: 0; }
+.teacher-accounts > summary { min-height: 44px; }
+.teacher-accounts .ops-cards > div { grid-template-columns: minmax(0, 1fr); }
+.teacher-accounts .ops-cards article { min-width: 0; }
+.teacher-accounts .ops-cards span, .teacher-accounts .ops-cards code { overflow-wrap: anywhere; word-break: break-word; }
+.teacher-accounts [role='alert']:focus { outline: 3px solid var(--color-primary); outline-offset: 4px; }

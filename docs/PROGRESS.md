@@ -1,7 +1,7 @@
-# Algorithmics Thailand progress
+﻿# Algorithmics Thailand progress
 ## Current GPT checkpoint — 28 September 2026
 
-This is the current checkpoint; the 26 September reconciliation and older entries below are historical. Main is master2792772. GPT's implementation is a separate gpt/teacher-admin-workflow candidate (preserved f3a9bf4, reviewed master/dependency integration). No new application merge, push, cloud deployment or reset has been performed by GPT.
+This is the current checkpoint; the 26 September reconciliation and older entries below are historical. Owner-approved parent/Me/calendar corrections are on masterd5b0ade; GPT integration follows this preservation checkpoint. GPT's implementation is a separate gpt/teacher-admin-workflow candidate (preserved f3a9bf4, reviewed master/dependency integration). No new application merge, push, cloud deployment or reset has been performed by GPT.
 
 | Phase | Current position | Next requirement |
 | --- | --- | --- |
@@ -9,20 +9,20 @@ This is the current checkpoint; the 26 September reconciliation and older entrie
 | 2 | Student core gate approved; playable Luau lessons, progress/notebook, module navigation and login story on master | Option B immutable versions; physical-device QA |
 | 3 | XP/levels and progress display exist; rewards/shared-world UI partial | Inventory, gift boxes, wardrobe/world editor, full achievements |
 | 4 | Classes, scoped rosters, student accounts/invites and lesson access on master; new teacher/admin workflow candidate | Final composed browser gate and Owner visual review; full teacher review/stuck-student work remains |
-| 5 | Child-scoped parent detail on master; new glance/theme/calendar candidate under Claude review | Parent calendar CSS/44px phone corrections, final composed review; full invite/world snapshot flow |
+| 5 | Child-scoped parent detail, glance/theme/calendar now Owner-approved on master | Final composed browser review; full invite/world snapshot flow |
 | 6 | Core scheduling/log approval/pay/audit on master; redesigned calendar/report/income/assignments in GPT candidate | Final QA; history staging/import, Calendar import, September2569 reconciliation and concurrency/scale gates |
 | 7 | Robotics package/runtime tests exist; course host and shared-world reward integration partial | Route and verify complete bilingual lesson flow; real robot/device tests |
 | 8 | Cloud/pilot not implemented | Staging/production and real-class pilot after approved local gates |
 
 ### Phase 4 — current GPT-owned teacher/admin milestone
 - Done: action-first role dashboards, class/date late reports, grouped report history, teacher account creation and existing student/default-teacher assignment/pause tools; protected in f3a9bf4 and approved by Claude for security/data scope. Student/parent/shared-shell source remains Claude-owned.
-- In progress (GPT): full162 desktop/tablet/phone browser run, new report/frozen-account refresh regression and indexed screenshots. A newly added test has a stale exact Note label and needs guaranteed timeout cleanup; the trace has not shown a product failure there.
+- In progress (GPT): dense-calendar composed browser gate and indexed screenshots. Previous full162 finished155 PASS/4 device skips/3 new QA-selector failures; corrected actual refresh/submission/frozen-access checks now6/6 PASS. All disposable refresh fixtures removed.
 - Left: finish composed QA and Owner visual gate. Teacher studio review/stuck-student flows and physical-device checks are not claimed complete.
-- Decisions made: current dependencies7acd79d/6dbefa5 are composed for review; newer043ea69 awaits calendar CSS/phone corrections. No ownership override or application main merge.
+- Decisions made: Claude parent/calendar corrections through87283f0+2f1d442 and Me9b58696+f6b2299 source-approved; Owner merged them to master. No ownership override or application main merge.
 
 ### Phase 6 — current GPT-owned operations milestone
-- Done: month calendar/filter/detail/edit workflow, conflicts displayed inside the modal, historical own-session context and session-specific eligible roster; existing SalaryRevision pay math retained. Current types/build, units135+1 skip, Luau27, Robotics35, account25, sequential DB649 and real Edge26 pass.
-- In progress (GPT/Claude): final composed browser/evidence gate; Claude fixing parent calendar style collisions and runner-port fixture collision. Option B dedicated fixture5c11185 is source-approved; B migration/reset gate has not run.
+- Done: month calendar/filter/detail/edit workflow, conflicts displayed inside the modal, historical own-session context and session-specific eligible roster; existing SalaryRevision pay math retained. Current types/build, units148+1 skip, Luau27, Robotics35, account25, sequential DB649 and real Edge26 pass.
+- In progress (GPT/Claude): dense70-class agenda grouped by Samyan/Pinklao/Eakamai, summary month dates and selected-month session reads; audited admin shared-room save and preserved teacher conflict. Migrations12000/13000 incrementally adopted locally; race/full DB and new6 browser checks pending. Claude parent/calendar/runner corrections source-approved, then composed final gate. Option B dedicated fixture5c11185 is source-approved; B migration/reset gate has not run.
 - Left: all import staging/reconciliation/admin workflows, Google Calendar import, production load/concurrency certification and removed-member historical roster contract. Historical full153 run was133 pass/4 skip/16 fail; it remains recorded separately from current checks.
 - Decisions made: GPT DB/browser window remains OPEN. No reset until explicit CLOSED; shared fixture namespaces and exact-count DB tests require exclusive writers. Review pack: review/2026-09-28_teacher-admin-workflow; final account/inspection handoff follows the gate.
 

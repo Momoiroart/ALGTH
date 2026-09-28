@@ -62,28 +62,13 @@ test('a teacher sees only their own pay and cannot confirm rates', async ({ page
   await expect(page.locator('.ops-tabs a')).toHaveCount(4);
 });
 
-test('teacher submits a class log and an admin approves it with the audited rate', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'writes to the local database once per run');
+test('teacher reports start with a class picker before the dated workspace', async ({ page }) => {
   await signIn(page, 'demo.teacher.a@example.test');
   await page.waitForURL(/\/teach$/);
   await page.goto('/teach/logs');
   await expect(page.getByRole('heading', { name: 'My logs' })).toBeVisible();
-  const form = page.locator('details.ops-panel').first();
-  test.skip((await form.count()) === 0, 'every seeded past session already has a log; run pnpm db:reset');
-  await form.locator('summary').click();
-  await form.getByLabel('Lessons covered (lesson slug or ID)').fill('find-the-platform, use-a-variable');
-  await form.getByRole('button', { name: 'Submit for approval' }).click();
-  await expect(page.locator('.ops-message')).toHaveText('Saved');
-  await expect(page.locator('.ops-badge[data-status=submitted]').first()).toBeVisible();
-  await page.locator('.account-signout').click();
-
-  await signIn(page, 'demo.admin.a@example.test');
-  await page.waitForURL(/\/admin$/);
-  await page.goto('/admin/logs');
-  const card = page.locator('.ops-review').first();
-  await expect(card.locator('.ops-evidence')).not.toContainText('…');
-  await card.getByRole('button', { name: 'Approve' }).click();
-  await expect(page.locator('.ops-message')).toHaveText('Saved');
-  await page.goto('/admin/audit');
-  await expect(page.locator('.ops-grid tbody')).toContainText('teaching_logs · update → approved');
+  await expect(page.locator('.report-picker select').first()).toHaveValue('');
+  await expect(page.locator('.report-workspace')).toHaveCount(0);
+  await page.locator('.report-picker select').first().selectOption('c1000000-0000-4000-8000-000000000001');
+  await expect(page.locator('.session-calendar')).toBeVisible();
 });

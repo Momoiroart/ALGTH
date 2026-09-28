@@ -4,6 +4,7 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
+import { readAllRows } from './pagedRead';
 
 // Every read goes through RLS with the signed-in user's session; there is no
 // privileged client here. Rows are loosely typed because they come straight
@@ -26,11 +27,30 @@ export function useOpsData() {
     enabled: !!auth.profile,
     queryFn: async () => {
       const client = await getSupabaseClient();
-      const results = await Promise.all(
-        tables.map((t) => (t === 'audit_log' ? client.from(t).select('*').order('created_at', { ascending: false }).limit(200) : client.from(t).select('*'))),
-      );
-      for (const r of results) if (r.error) throw new Error('load');
-      return Object.fromEntries(tables.map((t, i) => [t, results[i].data ?? []])) as OpsData;
+      const composite: Partial<Record<typeof tables[number],string[]>> = {student_profiles:['user_id'],user_roles:['user_id','role'],class_courses:['class_id','course_id'],class_members:['class_id','student_id'],class_lesson_access:['class_id','lesson_id'],lesson_progress:['student_id','lesson_id'],attendance:['log_id','student_id']};
+      const results = await Promise.all(tables.map(async t => {
+        if(t==='audit_log') {const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
+        return readAllRows<Row>((from,to)=>{
+          let query=client.from(t).select('*');
+          for(const column of composite[t]??['id'])query=query.order(column);
+          return query.range(from,to);
+        });
+      }));
+      const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as OpsData;
+      // Historical reporting metadata is read-only. Current class management
+      // still checks teacher_id and is enforced by the unchanged core RLS.
+      if (auth.roles.includes('teacher')) {
+        const context = await client.rpc('get_teaching_context');
+        if (context.error) throw new Error('load');
+        for (const table of ['classes','profiles','class_members'] as const) {
+          const key = (row:Row) => table === 'class_members' ? `${row.class_id}:${row.student_id}` : row.id;
+          const existing = new Set(data[table].map(key));
+          for (const row of context.data?.[table] ?? []) if (!existing.has(key(row))) {
+            data[table].push(row); existing.add(key(row));
+          }
+        }
+      }
+      return data;
     },
   });
 }

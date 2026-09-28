@@ -1,8 +1,15 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { formatBangkok } from './domain';
 import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
+import { reportsEn } from '../../i18n/reports.en';
+import { reportsTh } from '../../i18n/reports.th';
+import { reportableSessions } from './reportModel';
+import { SessionCalendar } from './SessionCalendar';
+import { bangkokDay } from './calendarModel';
+import './reports.css';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string) => Promise<boolean>;
 
@@ -14,24 +21,53 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const className = (id: string) => data.classes.find((c) => c.id === id)?.name ?? '';
   const sessionOf = (id: string) => data.sessions.find((s) => s.id === id);
   const myLogs = data.teaching_logs.filter((l) => l.author_id === me).sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const toLog = data.sessions
-    .filter((s) => s.teacher_id === me && s.status === 'scheduled' && new Date(s.starts_at).getTime() <= Date.now())
-    .filter((s) => !myLogs.some((l) => l.session_id === s.id && l.status !== 'draft' && l.status !== 'rejected'))
-    .sort((a, b) => b.starts_at.localeCompare(a.starts_at))
-    .slice(0, 10);
+  const toLog = reportableSessions(data.sessions, myLogs, me);
+  const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
+  const [searchParams] = useSearchParams();
+  const initialClass = data.classes.some(c => c.id === searchParams.get('class') && data.sessions.some(s => s.class_id === c.id && s.teacher_id === me)) ? searchParams.get('class')! : '';
+  const initialSession = toLog.find(s => s.class_id === initialClass);
+  const initialDay = initialSession ? bangkokDay(initialSession.starts_at) : '';
+  const [selectedClass, setSelectedClass] = useState(initialClass);
+  const [month, setMonth] = useState((initialDay || bangkokDay(new Date().toISOString())).slice(0, 7));
+  const [selectedDate, setSelectedDate] = useState(initialDay);
+  const classSessions = toLog.filter(s => s.class_id === selectedClass);
+  const daySessions = classSessions.filter(s => bangkokDay(s.starts_at) === selectedDate);
+  const [status, setStatus] = useState('');
   const queue = data.teaching_logs.filter((l) => l.status === 'submitted' && l.author_id !== me);
 
   return (
     <>
       {teacher && (
         <>
-          <h2>{copy.toLog}</h2>
-          {toLog.length === 0 ? <p className="ops-muted">{copy.nothingToLog}</p> : toLog.map((s) => (
-            <LogForm key={s.id} session={s} data={data} run={run} existing={myLogs.find((l) => l.session_id === s.id)} title={`${className(s.class_id)} · ${formatBangkok(s.starts_at, auth.locale)}`} />
-          ))}
+          <p className="ops-muted">{reportCopy.pastHelp}</p>
+          <label className="ops-field report-picker">{reportCopy.selectClass}
+            <select value={selectedClass} onChange={e => {
+              const id = e.target.value; setSelectedClass(id);
+              const latest = toLog.find(s => s.class_id === id);
+              const day = latest ? bangkokDay(latest.starts_at) : '';
+              setSelectedDate(day); if (day) setMonth(day.slice(0, 7));
+            }}>
+              <option value="">{reportCopy.classPrompt}</option>
+              {data.classes.filter(c => data.sessions.some(s => s.class_id === c.id && s.teacher_id === me)).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+          {selectedClass && <div className="report-workspace">
+            <section aria-label={reportCopy.selectDay}>
+              <h2>{reportCopy.selectDay}</h2>
+              <SessionCalendar sessions={classSessions} month={month} onMonthChange={setMonth} selectedDate={selectedDate} onSelectDate={setSelectedDate} onSelectSession={s => setSelectedDate(bangkokDay(s.starts_at))} locale={auth.locale} titleForSession={s => className(s.class_id)} />
+            </section>
+            <section aria-label={reportCopy.selectSession}>
+              <h2>{reportCopy.selectSession}</h2>
+              {daySessions.length === 0 ? <p className="ops-muted">{reportCopy.noDay}</p> : daySessions.map(s => (
+                <LogForm key={s.id} initiallyOpen session={s} data={data} run={run} existing={myLogs.find(l => l.session_id === s.id)} title={`${className(s.class_id)} · ${formatBangkok(s.starts_at, auth.locale)}`} />
+              ))}
+            </section>
+          </div>}
           <h2>{copy.myLogs}</h2>
+          <label className="ops-field report-picker">{reportCopy.reportStatus}<select value={status} onChange={e => setStatus(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(copy.logStatus).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
+          {myLogs.length === 0 && <p className="ops-muted">{reportCopy.noReports}</p>}
           <ul className="ops-sessions">
-            {myLogs.map((l) => {
+            {myLogs.filter(l => !status || l.status === status).map((l) => {
               const s = sessionOf(l.session_id);
               return (
                 <li key={l.id} data-status={l.status}>
@@ -57,11 +93,11 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   );
 }
 
-export function LogForm({ session, data, run, existing, title }: { session: Row; data: OpsData; run: Run; existing?: Row; title: string }) {
+export function LogForm({ session, data, run, existing, title, initiallyOpen = false }: { session: Row; data: OpsData; run: Run; existing?: Row; title: string; initiallyOpen?: boolean }) {
   const copy = useOpsCopy();
-  const roster = data.class_members.filter((m) => m.class_id === session.class_id);
+  const roster = data.class_members.filter((m) => m.org_id === session.org_id && m.class_id === session.class_id && new Date(m.joined_at).getTime() <= new Date(session.ends_at).getTime());
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
 
   async function save(form: HTMLFormElement, submit: boolean) {
     const f = new FormData(form);
@@ -106,6 +142,7 @@ function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
   const auth = useAuth();
   const copy = useOpsCopy();
   const s = data.sessions.find((x) => x.id === log.session_id);
+  const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const evidence = useQuery({
     queryKey: ['evidence', log.id, log.updated_at],
     queryFn: async () => {
@@ -124,7 +161,8 @@ function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
       {log.note && <p className="ops-muted">{log.note}</p>}
       <div className="ops-evidence" role="status">
         <b>{copy.evidence}:</b>{' '}
-        {evidence.data ? (evidence.data.matches ? copy.evidenceOk : evidence.data.flags.map((f) => copy.flags[f] ?? f).join(' · ')) : '…'}
+        {evidence.data ? (evidence.data.matches ? copy.evidenceOk : evidence.data.flags.map((f) => copy.flags[f] ?? f).join(' · ')) : evidence.isError ? reportCopy.reviewError : copy.loading}
+        {evidence.isError && <button type="button" onClick={() => void evidence.refetch()}>{reportCopy.retryEvidence}</button>}
       </div>
       <div className="ops-toolbar">
         <button className="primary" type="button" onClick={() => void run(() => rpc('review_teaching_log', { p_log: log.id, p_approve: true }))}>{copy.approve}</button>

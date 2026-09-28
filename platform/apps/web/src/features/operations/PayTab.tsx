@@ -1,7 +1,12 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { downloadText, formatBangkok, toCSV } from './domain';
 import { rpc, useOpsCopy, type OpsData } from './useOps';
+import { reportsEn } from '../../i18n/reports.en';
+import { reportsTh } from '../../i18n/reports.th';
+import { groupReports } from './reportModel';
+import './reports.css';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string) => Promise<boolean>;
 type Summary = { start: string; end: string; payday: string; estimated: number; confirmed: number; taught: number; scheduled: number };
@@ -10,10 +15,16 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
   const auth = useAuth();
   const copy = useOpsCopy();
   const teacher = auth.roles.includes('teacher');
+  const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
+  const [classFilter, setClassFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const visibleLogs = data.teaching_logs.filter(l => admin || l.author_id === auth.session?.user.id);
+  const groups = groupReports(visibleLogs, data.sessions, data.classes);
+  const filteredGroups = groupReports(visibleLogs.filter(l => (!statusFilter || l.status === statusFilter) && (!classFilter || data.sessions.find(s => s.id === l.session_id)?.class_id === classFilter)), data.sessions, data.classes);
   const money = new Intl.NumberFormat(auth.locale === 'en' ? 'en-US' : 'th-TH', { style: 'currency', currency: 'THB' });
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const summary = useQuery({
-    queryKey: ['pay-summary', auth.session?.user.id, data.teaching_logs.length, data.teaching_logs.map((l) => l.status).join()],
+    queryKey: ['pay-summary', auth.session?.user.id, data.teaching_logs.length, data.teaching_logs.map((l) => `${l.id}:${l.status}:${l.updated_at}`).join()],
     enabled: teacher,
     queryFn: async () => {
       const r = await rpc('my_pay_summary', {});
@@ -48,19 +59,40 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
       )}
       {teacher && <p className="ops-muted">{copy.estimateNote}</p>}
 
-      {teacher && (
-        <ul className="ops-sessions">
-          {data.teaching_logs.filter((l) => l.author_id === auth.session?.user.id && l.status === 'approved').map((l) => {
-            const s = data.sessions.find((x) => x.id === l.session_id);
-            return (
-              <li key={l.id}>
-                <div><strong>{data.classes.find((c) => c.id === s?.class_id)?.name}</strong><span>{s && formatBangkok(s.starts_at, auth.locale)}</span></div>
-                <span>{l.payable ? money.format(l.pay_amount) : `${copy.notPayable}: ${(l.pay_detail?.reasons ?? []).map((r: string) => copy.reasons[r] ?? r).join(', ')}`}</span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {admin && <section className="ops-metrics report-summary" aria-label={reportCopy.reports}>
+        <article><span>{reportCopy.reportsCount}</span><strong>{visibleLogs.length}</strong></article>
+        <article><span>{reportCopy.waiting}</span><strong>{visibleLogs.filter(l => l.status === 'submitted').length}</strong></article>
+        <article><span>{reportCopy.changes}</span><strong>{visibleLogs.filter(l => l.status === 'rejected').length}</strong></article>
+        <article><span>{reportCopy.approvedAmount}</span><strong>{money.format(visibleLogs.filter(l => l.status === 'approved' && l.payable).reduce((sum, l) => sum + Number(l.pay_amount || 0), 0))}</strong></article>
+      </section>}
+      <h2>{reportCopy.reports}</h2>
+      <p className="ops-muted">{reportCopy.payScope}</p>
+      <div className="report-tools">
+        <label>{copy.classLabel}<select value={classFilter} onChange={e => setClassFilter(e.target.value)}><option value="">{reportCopy.allClasses}</option>{groups.filter(g => g.id).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
+        <label>{reportCopy.reportStatus}<select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(copy.logStatus).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
+      </div>
+      {filteredGroups.length === 0 && <p className="ops-muted">{reportCopy.noReports}</p>}
+      <div className="report-groups">
+        {filteredGroups.map(group => <details key={group.id} className="report-group">
+          <summary>{group.name || reportCopy.historyClass}<span>{group.reports.length} {reportCopy.reportsCount}</span></summary>
+          {group.reports.map(({ log, session }) => <article className="report-item" key={log.id}>
+            <header><strong>{session ? formatBangkok(session.starts_at, auth.locale) : reportCopy.historyClass}</strong><span className="ops-badge" data-status={log.status}>{copy.logStatus[log.status as keyof typeof copy.logStatus]}</span></header>
+            <dl className="report-detail">
+              {admin && <div><dt>{reportCopy.author}</dt><dd>{name(log.author_id)}</dd></div>}
+              <div><dt>{copy.present}</dt><dd>{log.present}/{log.total} {log.guests > 0 && `(+${log.guests} ${reportCopy.guests})`}</dd></div>
+              <div><dt>{copy.lessonsCovered}</dt><dd>{log.lessons?.join(', ') || reportCopy.noLessons}</dd></div>
+              {session && <div><dt>{reportCopy.duration}</dt><dd>{Math.round((new Date(session.ends_at).getTime() - new Date(session.starts_at).getTime()) / 60000)}</dd></div>}
+              <div><dt>{copy.payKind}</dt><dd>{session ? copy.payKinds[session.pay_kind as keyof typeof copy.payKinds] : reportCopy.historyClass}</dd></div>
+              {log.submitted_at && <div><dt>{reportCopy.submittedAt}</dt><dd>{formatBangkok(log.submitted_at, auth.locale)}</dd></div>}
+              <div><dt>{reportCopy.recordedAmount}</dt><dd>{log.status === 'draft' ? reportCopy.pendingAmount : log.status === 'submitted' ? reportCopy.waiting : log.status === 'rejected' ? reportCopy.changes : log.status === 'imported' ? reportCopy.historyAmount : log.payable ? money.format(Number(log.pay_amount || 0)) : `${copy.notPayable}: ${(log.pay_detail?.reasons ?? []).map((r: string) => copy.reasons[r] ?? r).join(', ')}`}</dd></div>
+            </dl>
+            {(log.english || log.is_ta) && <p>{[log.english && copy.english, log.is_ta && copy.ta].filter(Boolean).join(' / ')}</p>}
+            <p className="ops-muted">{copy.note}: {log.note || reportCopy.noNote}</p>
+            {log.review_reason && <p className="ops-flag">{copy.reason}: {log.review_reason}</p>}
+            {log.status === 'rejected' && <p className="ops-muted">{reportCopy.resubmitHelp}</p>}
+          </article>)}
+        </details>)}
+      </div>
 
       <h2>{copy.rates}</h2>
       <div className="ops-scroll" tabIndex={0} role="region" aria-label={copy.rates}>

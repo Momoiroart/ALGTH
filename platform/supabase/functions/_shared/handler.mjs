@@ -26,7 +26,7 @@ export function createHandler(action, client, settings) {
    const admin = roles.includes('admin');
    const manageClass = async classId => {
     const record = checked(await client.from('classes').select('id,org_id,teacher_id,status').eq('id',uuid(classId)).single());
-    requireValue(record.org_id === actor.org_id && record.status === 'active' && (admin || roles.includes('teacher') && record.teacher_id === user.id),403,'class_access_denied');return record;
+    requireValue(record.org_id === actor.org_id && ['active','paused'].includes(record.status) && (admin || roles.includes('teacher') && record.teacher_id === user.id),403,'class_access_denied');return record;
    };
    const manageStudent = async studentId => {
     uuid(studentId);
@@ -38,7 +38,7 @@ export function createHandler(action, client, settings) {
     if (!admin) {
      requireValue(roles.includes('teacher'),403,'student_access_denied');
      const memberships=checked(await client.from('class_members').select('class_id').eq('student_id',studentId).eq('org_id',actor.org_id));
-     const classes=checked(await client.from('classes').select('id').eq('org_id',actor.org_id).eq('teacher_id',user.id).eq('status','active'));
+     const classes=checked(await client.from('classes').select('id').eq('org_id',actor.org_id).eq('teacher_id',user.id).in('status',['active','paused']));
      requireValue(classes.some(c=>memberships.some(m=>m.class_id===c.id)),403,'student_access_denied');
     }
     return target;
@@ -51,6 +51,27 @@ export function createHandler(action, client, settings) {
     const next=password(body.password);
     checked(await client.auth.admin.updateUserById(user.id,{password:next}));
     checked(await client.from('student_profiles').update({must_change_password:false}).eq('user_id',user.id).eq('org_id',actor.org_id));
+   } else if(action==='provision-teacher') {
+    requireValue(admin,403,'admin_required');
+    const address=email(body.email);
+    const displayName=text(body.display_name,1,100);
+    requireValue(!address.endsWith(`@${settings.studentDomain}`),400,'adult_email_required');
+    const temporary=secret(12);
+    let createdId;
+    try {
+     // createUser never looks up or resets an existing email identity. A
+     // duplicate fails before an ID is eligible for compensation.
+     const auth=checked(await client.auth.admin.createUser({email:address,password:temporary,email_confirm:true}));
+     requireValue(auth.user?.id,500,'operation_failed');createdId=auth.user.id;
+     checked(await client.rpc('provision_teacher_record',{p_actor:user.id,p_user:createdId,p_name:displayName}));
+    } catch(error) {
+     if(createdId) {
+      try {const cleanup=await client.auth.admin.deleteUser(createdId);if(cleanup.error)throw new Error('cleanup');}
+      catch {throw new ApiError(500,'provision_cleanup_required');}
+     }
+     throw error;
+    }
+    result={ok:true,card:{user_id:createdId,email:address,temporary_password:temporary}};
    } else if(action==='provision-students') {
     const cls=await manageClass(body.class_id);
     requireValue(Array.isArray(body.students)&&body.students.length>0&&body.students.length<=25);

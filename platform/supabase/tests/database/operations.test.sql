@@ -1,6 +1,11 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
+-- The synthetic August meeting predates the seed's default enrollment time.
+-- Keep the fixture chronology valid inside this rolled-back transaction only.
+update public.class_members set joined_at='2026-08-01T00:00:00Z'
+where class_id='c1000000-0000-4000-8000-000000000001'
+and student_id='00000000-0000-4000-8000-000000000004';
 select no_plan();
 
 -- Fixed-date synthetic session for pay and period checks (well in the past).

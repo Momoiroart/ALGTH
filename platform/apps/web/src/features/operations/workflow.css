@@ -1,0 +1,23 @@
+.ops-task-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.ops-task { display:flex; align-items:center; gap:14px; padding:20px; border:1px solid var(--color-border); border-radius:22px; background:var(--color-surface); color:inherit; text-decoration:none; min-height:110px; }
+.ops-task > span { flex:1; min-width:0; }
+.ops-task strong { display:block; font-size:18px; }
+.ops-task small { display:block; color:var(--color-muted); font-size:14px; font-weight:400; margin-top:4px; }
+.ops-task:hover, .ops-class-cards a:hover { border-color:var(--color-primary); background:var(--color-primary-soft); }
+.ops-home-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin:22px 0; }
+.ops-home-metrics > div { padding:14px 18px; border-radius:18px; background:var(--color-surface); border:1px solid var(--color-border); }
+.ops-home-metrics dt { color:var(--color-muted); font-size:14px; }
+.ops-home-metrics dd { margin:4px 0 0; font-size:28px; font-weight:700; }
+.ops-home-sessions { list-style:none; padding:0; display:grid; gap:8px; }
+.ops-home-sessions li { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:14px 18px; border:1px solid var(--color-border); border-radius:18px; background:var(--color-surface); }
+.ops-home-sessions small { display:block; color:var(--color-muted); }
+.ops-home-sessions a,.ops-class-cards a { display:inline-flex; align-items:center; gap:8px; min-height:44px; color:var(--color-primary); }
+.ops-class-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+.ops-class-cards article { border:1px solid var(--color-border); background:var(--color-surface); border-radius:20px; padding:18px; }
+.ops-class-cards h3 { margin:12px 0 8px; }
+.ops-class-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.ops-class-heading h2 { margin:0; }
+.ops-class-facts { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:12px 0; }
+.ops-class-facts a { display:inline-flex; align-items:center; min-height:44px; padding:8px 14px; border:1px solid var(--color-border); border-radius:999px; color:inherit; text-decoration:none; }
+.ops-class-facts a:hover { background:var(--color-primary-soft); }
+@media(max-width:639px) { .ops-task-grid{grid-template-columns:1fr;} .ops-task{padding:16px;min-height:92px;} .ops-home-metrics{grid-template-columns:repeat(2,minmax(0,1fr));} }

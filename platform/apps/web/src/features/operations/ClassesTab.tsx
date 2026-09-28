@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { bangkokInputToIso } from './domain';
 import { edge, localized, useOpsCopy, type OpsData } from './useOps';
+import { workflowEn } from '../../i18n/workflow.en';
+import { workflowTh } from '../../i18n/workflow.th';
+import './workflow.css';
+import { TeacherAccounts } from './TeacherAccounts';
 
 type Card = { username: string; temporary_password: string };
 type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string) => Promise<boolean>;
@@ -11,13 +16,18 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const auth = useAuth();
   const copy = useOpsCopy();
   const locale = auth.locale;
-  const [classId, setClassId] = useState('');
+  const [params] = useSearchParams();
+  const [classId, setClassId] = useState(params.get('class') ?? '');
+  const t = locale === 'en' ? workflowEn : workflowTh;
+  const base = admin ? '/admin' : '/teach';
   const [cards, setCards] = useState<Card[]>([]);
   const [invite, setInvite] = useState('');
   // One-time codes live only in memory and are dropped when the class or user changes.
   useEffect(() => { setCards([]); setInvite(''); }, [classId, auth.session?.user.id]);
+  useEffect(() => { setClassId(params.get('class') ?? ''); }, [params]);
 
-  const selected = data.classes.find((c) => c.id === classId) ?? data.classes[0];
+  const visibleClasses = data.classes.filter(c => admin || (c.teacher_id === auth.session?.user.id && ['active','paused'].includes(c.status)));
+  const selected = visibleClasses.find((c) => c.id === classId) ?? visibleClasses[0];
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
   const newClass = admin ? (
     <details className="ops-panel">
@@ -40,10 +50,11 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       </form>
     </details>
   ) : null;
-  if (!selected) return <>{newClass}<p>{copy.noClasses}</p></>;
+  if (!selected) return <>{admin && <TeacherAccounts onCreated={() => run(async () => ({error:null}))} />}{newClass}<p>{copy.noClasses}</p></>;
   const current = selected.id;
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const roster = data.class_members.filter((m) => m.class_id === current);
+  const availableStudents = data.student_profiles.filter(s => !roster.some(m => m.student_id === s.user_id) && data.profiles.some(p => p.id === s.user_id && p.status === 'active'));
   const lessons = data.lessons
     .filter((l) => data.class_courses.some((c) => c.class_id === current && c.course_id === l.course_id))
     .sort((a, b) => {
@@ -82,12 +93,30 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       <label className="ops-field">
         {copy.classLabel}
         <select value={current} onChange={(e) => setClassId(e.target.value)}>
-          {data.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          {visibleClasses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </label>
       {newClass}
-      <h2>{selected.name}</h2>
-      <p className="ops-muted">{name(selected.teacher_id)}</p>
+      {admin && <TeacherAccounts onCreated={() => run(async () => ({error:null}))} />}
+      <div className="ops-class-heading"><h2>{selected.name}</h2><span className="ops-badge">{selected.status === 'active' ? t.active : selected.status === 'paused' ? t.paused : t.archived}</span></div>
+      <div className="ops-class-facts"><span>{name(selected.teacher_id)}</span><span>{roster.length} {t.students}</span>
+        <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
+        <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
+      </div>
+      {admin && <details className="ops-panel"><summary>{t.manageClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>
+        <form key={current + selected.teacher_id + selected.status} className="ops-form-grid" onSubmit={e=>{
+          e.preventDefault(); const f=new FormData(e.currentTarget);
+          void run(async()=>{const client=await getSupabaseClient();return client.from('classes').update({teacher_id:f.get('teacher'),status:f.get('status')}).eq('id',current).eq('org_id',auth.profile!.org_id);});
+        }}>
+          <label className="ops-field">{t.assignedTeacher}<select name="teacher" required defaultValue={selected.teacher_id}>{data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacher.display_name}{teacher.status!=='active'?` · ${copy.frozen}`:''}</option>)}</select></label>
+          <label className="ops-field">{t.classStatus}<select name="status" defaultValue={selected.status}><option value="active">{t.active}</option><option value="paused">{t.paused}</option><option value="archived">{t.archived}</option></select></label>
+          <button>{t.saveClass}</button>
+        </form>
+        {availableStudents.length ? <form className="ops-inline" onSubmit={e=>{
+          e.preventDefault();const f=new FormData(e.currentTarget);
+          void run(async()=>{const client=await getSupabaseClient();return client.from('class_members').insert({org_id:auth.profile!.org_id,class_id:current,student_id:f.get('student')});});
+        }}><label>{t.addStudent}<select name="student" required>{availableStudents.map(s=><option key={s.user_id} value={s.user_id}>{name(s.user_id)} · {s.username}</option>)}</select></label><button>{t.add}</button></form> : <p>{t.noStudent}</p>}
+      </details>}
       {admin && (
         <form
           className="ops-inline"
@@ -112,6 +141,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         </form>
       )}
 
+      <p className="ops-muted">{t.rosterHelp}</p>
       <div id="accounts" className="ops-scroll" tabIndex={0} role="region" aria-label={copy.progressGrid}>
         <table className="ops-grid">
           <thead>
@@ -132,6 +162,10 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
                       <button type="button" onClick={() => resetPassword(m.student_id, s?.username ?? '')}>{copy.resetPassword}</button>
                       <button type="button" onClick={() => inviteParent(m.student_id)}>{copy.parentInvite}</button>
                       {admin && <button type="button" onClick={() => toggleFreeze(m.student_id, !frozen)}>{frozen ? copy.unfreeze : copy.freeze}</button>}
+                      {admin && <button type="button" onClick={()=>{
+                        if(!window.confirm(t.removeConfirm))return;
+                        void run(async()=>{const client=await getSupabaseClient();return client.from('class_members').delete().eq('org_id',auth.profile!.org_id).eq('class_id',current).eq('student_id',m.student_id);});
+                      }}>{t.removeStudent}</button>}
                     </div>
                   </th>
                   <td>{frozen ? copy.frozen : s?.must_change_password ? copy.firstPassword : copy.activated}</td>
@@ -194,6 +228,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       )}
 
       <h3>{copy.lessonAccess}</h3>
+      <p className="ops-muted">{t.accessHelp}</p>
       <div className="ops-list">
         {lessons.map((l) => {
           const access = data.class_lesson_access.find((a) => a.class_id === current && a.lesson_id === l.id);

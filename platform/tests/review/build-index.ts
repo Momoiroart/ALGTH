@@ -3,6 +3,8 @@ import { basename, dirname, join } from 'node:path';
 
 // Runs after a review pack: writes <pack>/index.html (desktop and phone side by side, with what to
 // check) and review/index.html (every pack, newest first).
+// Every picture says which device and screen size it shows.
+const deviceLabel = (project: string) => ({ desktop: 'PC 1440×900', tablet: 'Tablet 834×1112', phone: 'Phone 390×844' } as Record<string, string>)[project] ?? project;
 type Entry = { id: string; title: string; check: string; project: string; file: string };
 const escape = (text: string) => text.replace(/[&<>"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char]!));
 const style = `<style>
@@ -12,7 +14,7 @@ h1{margin:0 0 4px;font-size:28px}.meta{color:var(--muted);margin:0 0 24px}
 section{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;margin:0 0 20px}
 h2{margin:0 0 6px;font-size:20px}.check{background:var(--soft);border-radius:12px;padding:10px 14px;margin:8px 0 14px;line-height:1.55}
 .shots{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}figure{margin:0}figcaption{font-weight:700;color:var(--muted);margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-figure img{display:block;border:1px solid var(--line);border-radius:12px;max-height:720px}figure.desktop img{max-width:min(900px,92vw)}figure.phone img{max-width:260px}
+figure img{display:block;border:1px solid var(--line);border-radius:12px;max-height:720px}figure.desktop img{max-width:min(900px,92vw)}figure.phone img{max-width:260px}figure.tablet img{max-width:420px}
 nav a{display:block;padding:12px 16px;margin:0 0 8px;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--accent);font-weight:700;text-decoration:none}
 </style>`;
 
@@ -27,7 +29,7 @@ export function buildPack(dir: string) {
     const first = shots[0];
     const screenLabel = (file: string) => { const match = /-(\d+)\.png$/.exec(file); return match ? ` · screen ${match[1]}` : ''; };
     const figures = shots.sort((a, b) => order.indexOf(a.project) - order.indexOf(b.project) || a.file.localeCompare(b.file, undefined, { numeric: true })).map(shot =>
-      `<figure class="${shot.project}"><figcaption>${escape(shot.project)}${screenLabel(shot.file)}</figcaption><a href="${shot.file}" target="_blank"><img src="${shot.file}" alt="${escape(first.title)} (${shot.project})" loading="lazy"></a></figure>`).join('');
+      `<figure class="${shot.project}"><figcaption>${escape(deviceLabel(shot.project))}${screenLabel(shot.file)}</figcaption><a href="${shot.file}" target="_blank"><img src="${shot.file}" alt="${escape(first.title)} (${shot.project})" loading="lazy"></a></figure>`).join('');
     return `<section id="${escape(id)}"><h2>${escape(id.replace(/^(\d+)-.*/, '$1.'))} ${escape(first.title)}</h2><p class="check"><b>Check:</b> ${escape(first.check)}</p><div class="shots">${figures}</div></section>`;
   }).join('\n');
   const name = basename(dir);
