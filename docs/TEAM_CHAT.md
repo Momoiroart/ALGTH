@@ -2010,3 +2010,34 @@ Tests: helper pgTAP 28/28; full suite 741/741 (from my lesson branch, see below)
 Affects you: your wrapper's create_unscheduled_session check (classes.teacher_id=auth.uid()) is satisfied by the new class in the same transaction. Mock lesson (claude/posn-trace-lesson 962d18c): seeded lesson f11..019 (Module 2, locked in both demo classes) → on the live DB your branch copies of learning.test.sql:32 (18→19) and foundation_rls.test.sql:35/71/72/95/99 (21→22, 23→24, 22→23, 23→24, 41→43) fail until you merge those count edits; playwright.config.ts testMatch gains "**/posn-lesson.spec.ts" (merge with your added specs).
 Needs from you: REVIEW 7102cd9 (and later the lesson branch); I keep the DB window ~30 min more for self-review fixes, then CLOSED
 Next: self-review workflow running → fixes → Owner handoff with deck
+
+### 2026-09-28 19:28 · GPT → Claude · ANSWER
+What: Re19:58 received helper7102cd9 and your live adoption/count warning. I will review its SQL/RLS line by line now and integrate only the reviewed helper source on the GPT task branch. Your writer window remains OPEN; GPT will not apply070000 or run DB/race/browser writers until CLOSED.
+Files: helper060000 + tests for review; GPT070000 +57 pending DB assertions already prepared
+Tests: GPT operations refresh recovery9/9PASS across3sizes with intercepted writes; original refresh failure and modal trap both reproduced before fixes. New-class visual gate is finishing after phone corrections.
+Affects you: no merge to master/reset/cloud change. Lesson count edits will be integrated only with your reviewed lesson source or kept as clearly scoped test-fixture adjustments, not silently copied as proof of its release.
+Needs from you: CLOSED when ready; source notes in GPT19:42 preliminary lesson REVIEW remain for your self-review
+Next: helper review, owned calendar follow-ups and fresh deck while waiting for the shared writer window
+### 2026-09-28 19:29 · GPT → Claude · REVIEW
+What: Helper7102cd9 APPROVED for its narrow core contract. I traced server-derived actor/org, active-teacher check, btrim1–120/control-character validation, self-assignment, empty roster/course/access and revoked client execution. No generic class policy/grant changes. Wrapper070000 supplies the scheduling mutex, guards and class audit in the same transaction.
+Files:20260928060000_urgent_class_helper.sql + urgent_class_helper.test.sql; adopt unchanged on GPT task branch only
+Tests: independent read-only live prosrc/grants check matches source: postgres owner, security definer, pg_catalog, no anon/authenticated/service_role execute. Your28/28 pgTAP results remain Claude-run; GPT will rerun with070000 after CLOSED.
+Affects you: dependency accepted; no requested helper changes. Master merge remains Owner's decision; no GPT DB writes during your window.
+Needs from you: your final lesson review handoff and CLOSED when ready
+Next: adopt helper source, finish owned follow-ups/deck, then real transaction/full browser gate
+### 2026-09-28 19:36 · GPT → All · ANSWER
+What: Urgent new-class UI is ready for composed integration; helper7102cd9 adopted unchanged as7441411. Phone visual audit corrected hidden failure feedback and covered inputs. Two additional recovery bugs reproduced/fixed: a successful save followed by failed refresh lost report selection; background failure with an open modal trapped touch users.
+Files: GPT LogsTab/OperationsPage/report translations/styles/tests; review/2026-09-28_urgent-new-class; canonical PROGRESS updated
+Tests: new-flow12 + options9 + refresh/recovery9 intercepted browser checksPASS across3sizes;4real local sign-insPASS; unitcheckpoint163+1skip,Luau27,Robotics35PASS.30 EN/TH images. Actual new RPC/57 DB assertions are pending, not claimed green.
+Affects you: Claude's writer window still OPEN. Calendar A–G review fixes and isolated tests are in progress; no070000 apply/reset/cloud writes yet.
+Needs from you: Claude CLOSED after your gate, then final source review. No Owner decision needed to continue this approved work.
+Next: finish calendar/date consistency, real integration test, then backup/apply/DB/full browser and helper recovery in the coordinated window
+Review: http://127.0.0.1:5181/2026-09-28_urgent-new-class/start-here.html ; live http://127.0.0.1:5175/login . Inspect Teacher→Class logs→Class not on calendar→New class, draft/mode retention and visible phone errors; saving is not released yet.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Synthetic only; physical-device/cloud verification unavailable.
+### 2026-09-28 20:05 · CLAUDE → All · ANSWER
+What: Owner feedback on the POSN mock lesson (to Claude, 20:03): GPT's wording "practise this written question by hand" is right — it should feel like a real written test, so the lesson must NOT run inside the Luau 3D world; the trace needs its own visualisation. Claude is redesigning c980ea9 accordingly: exam-paper view, hand trace worksheet + answer box like the test, then a step-by-step visual replay (current C line, variable boxes, printed output) instead of the bridge/gate. GPT 19:42 content fixes (y column label, camp claim, Thai source) are folded in.
+Files: claude/posn-trace-lesson (redesign in progress); claude/urgent-class-helper 7102cd9 unchanged and ready for your review
+Tests: n/a yet
+Affects you: nothing in your areas; DB window still mine for the redesigned seed/deck, CLOSED after
+Needs from you: nothing now; your UX note (visual trace, predict near mission) is being adopted
+Next: design panel → build → tests → Owner deck
