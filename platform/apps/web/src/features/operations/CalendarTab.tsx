@@ -6,12 +6,12 @@ import { SessionCalendar } from './SessionCalendar';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { RoomManager } from './RoomManager';
-import { bangkokDay, bangkokMonth, filterCalendarSessions, type CalendarFilters } from './calendarModel';
+import { bangkokDay, bangkokMonth, filterCalendarSessions, isValidCalendarMonth, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
 import { COURSE_RATES, bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
-import { rpc, useOpsCopy, type OpsData } from './useOps';
+import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string) => Promise<boolean>;
 
@@ -19,9 +19,23 @@ export interface CalendarTabProps {
   data: OpsData; run: Run; admin: boolean;
   month?: string; onMonthChange?: (value: string) => void;
   selectedDate?: string; onSelectDate?: (value: string) => void;
+  unavailableText?: string;
+  mutationsDisabled?: boolean;
+  onStaleDialogClosed?: () => void;
 }
 
-export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthChange, selectedDate: controlledDate, onSelectDate }: CalendarTabProps) {
+/** Keep only a selected, already-authorized label through an empty/loading month. */
+function useSelectedFilterOption(rows: Row[], id: string, identity: string) {
+  const current = rows.find(row => row.id === id);
+  const [previous, setPrevious] = useState({ identity, row: current });
+  useEffect(() => {
+    setPrevious(value => value.identity !== identity || (current && value.row !== current)
+      ? { identity, row: current } : value);
+  }, [current, identity]);
+  return current ?? (previous.identity === identity && previous.row?.id === id ? previous.row : undefined);
+}
+
+export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthChange, selectedDate: controlledDate, onSelectDate, unavailableText, mutationsDisabled = false, onStaleDialogClosed }: CalendarTabProps) {
   const auth = useAuth();
   const location = useLocation();
   const copy = useOpsCopy();
@@ -37,8 +51,9 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const [accountStatus, setAccountStatus] = useState('');
   const [filters, setFilters] = useState<CalendarFilters>(() => {
     const requested = new URLSearchParams(location.search).get('class') ?? '';
-    const permitted = data.classes.some((c) => c.id === requested && (admin || c.teacher_id === auth.session?.user.id || data.sessions.some((s) => s.class_id === c.id && s.teacher_id === auth.session?.user.id)));
-    return { classId: permitted ? requested : '', courseId: '', teacherId: '', sessionStatus: '', classStatus: '' };
+    // A deep link is only a local filter over RLS-scoped rows. Historical class
+    // context may arrive after metadata; do not discard the requested filter.
+    return { classId: requested, courseId: '', teacherId: '', sessionStatus: '', classStatus: '' };
   });
   const dialog = useRef<HTMLDialogElement>(null);
   const dayAgenda = useRef<HTMLDivElement>(null);
@@ -58,7 +73,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
       requestAnimationFrame(() => dayAgenda.current?.scrollIntoView({ block: 'start', behavior: 'auto' }));
     }
   };
-  const changeMonth = (value: string) => { setLocalMonth(value); onMonthChange?.(value); changeDate(`${value}-01`); };
+  const changeMonth = (value: string) => { if (!isValidCalendarMonth(value)) return; setLocalMonth(value); onMonthChange?.(value); changeDate(`${value}-01`); };
   const changeFilter = (key: keyof CalendarFilters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
   const className = (id: string) => data.classes.find((c) => c.id === id)?.name ?? '';
   const roomName = (id: string | null) => (id && data.rooms.find((r) => r.id === id)?.name) || copy.noRoom;
@@ -69,9 +84,21 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const visibleSessions = data.sessions.filter((s) => admin || s.teacher_id === auth.session?.user.id);
   const filtered = filterCalendarSessions(visibleSessions, data.classes, data.class_courses ?? [], filters)
     .filter(s => !accountStatus || data.profiles.some(p => p.id === s.teacher_id && p.status === accountStatus));
-  const calendarClasses = data.classes.filter((c) => admin || visibleSessions.some((s) => s.class_id === c.id));
+  const calendarClasses = data.classes.filter((c) => admin || c.teacher_id === auth.session?.user.id || visibleSessions.some((s) => s.class_id === c.id));
   const calendarCourses = (data.courses ?? []).filter((c) => (data.class_courses ?? []).some((cc) => cc.course_id === c.id && calendarClasses.some((cl) => cl.id === cc.class_id)));
+  const filterIdentity = `${auth.session?.user.id}:${auth.profile?.org_id}`;
+  const selectedClassOption = useSelectedFilterOption(calendarClasses, filters.classId, filterIdentity);
+  const selectedCourseOption = useSelectedFilterOption(calendarCourses, filters.courseId, filterIdentity);
+  const selectedTeacherOption = useSelectedFilterOption(data.profiles, filters.teacherId, filterIdentity);
+  const classOptions = selectedClassOption && !calendarClasses.some(row => row.id === selectedClassOption.id) ? [...calendarClasses, selectedClassOption] : calendarClasses;
+  const courseOptions = selectedCourseOption && !calendarCourses.some(row => row.id === selectedCourseOption.id) ? [...calendarCourses, selectedCourseOption] : calendarCourses;
+  const teacherOptions = selectedTeacherOption && !data.profiles.some(row => row.id === selectedTeacherOption.id) ? [...data.profiles, selectedTeacherOption] : data.profiles;
   const selected = visibleSessions.find((s) => s.id === selectedId);
+  useEffect(() => {
+    // Reconnect/refetch can invalidate the selected row. A native modal must not
+    // remain open without its content, otherwise it blocks the outside retry.
+    if (selectedId && !selected) { dialog.current?.close(); setSelectedId(null); onStaleDialogClosed?.(); }
+  }, [selectedId, selected, onStaleDialogClosed]);
   const selectedRoom = selected && data.rooms.find((room) => room.id === selected.room_id);
   const selectedBranch = denseBranchIdentity(selectedRoom?.branch);
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
@@ -83,18 +110,18 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
 
   return (
     <>
-      <div className="ops-toolbar"><button type="button" onClick={exportCalendar}>{denseCopy.exportMonth}</button></div>
+      <div className="ops-toolbar"><button type="button" disabled={mutationsDisabled} onClick={exportCalendar}>{denseCopy.exportMonth}</button></div>
       <div className="calendar-filters">
-        <label>{copy.classLabel}<select value={filters.classId} onChange={(e) => changeFilter('classId', e.target.value)}><option value="">{calendarCopy.all}</option>{calendarClasses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-        <label>{calendarCopy.course}<select value={filters.courseId} onChange={(e) => changeFilter('courseId', e.target.value)}><option value="">{calendarCopy.all}</option>{calendarCourses.map((c) => <option key={c.id} value={c.id}>{c.title?.[auth.locale] ?? c.title?.en ?? c.slug}</option>)}</select></label>
-        {admin && <label>{copy.teacher}<select value={filters.teacherId} onChange={(e) => changeFilter('teacherId', e.target.value)}><option value="">{calendarCopy.all}</option>{data.profiles.filter((p) => visibleSessions.some((s) => s.teacher_id === p.id)).map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}</select></label>}
+        <label>{copy.classLabel}<select value={filters.classId} onChange={(e) => changeFilter('classId', e.target.value)}><option value="">{calendarCopy.all}</option>{filters.classId && !classOptions.some(row => row.id === filters.classId) && <option value={filters.classId}>{calendarCopy.linkedClass}</option>}{classOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label>{calendarCopy.course}<select value={filters.courseId} onChange={(e) => changeFilter('courseId', e.target.value)}><option value="">{calendarCopy.all}</option>{courseOptions.map((c) => <option key={c.id} value={c.id}>{c.title?.[auth.locale] ?? c.title?.en ?? c.slug}</option>)}</select></label>
+        {admin && <label>{copy.teacher}<select value={filters.teacherId} onChange={(e) => changeFilter('teacherId', e.target.value)}><option value="">{calendarCopy.all}</option>{teacherOptions.map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}</select></label>}
         {admin && <label>{calendarCopy.accountStatus}<select value={accountStatus} onChange={e => setAccountStatus(e.target.value)}><option value="">{calendarCopy.all}</option><option value="active">{calendarCopy.activeAccount}</option><option value="frozen">{copy.frozen}</option></select></label>}
         <label>{calendarCopy.classStatus}<select value={filters.classStatus} onChange={(e) => changeFilter('classStatus', e.target.value)}><option value="">{calendarCopy.all}</option>{Object.entries(calendarCopy.classStatuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
         <label>{calendarCopy.sessionStatus}<select value={filters.sessionStatus} onChange={(e) => changeFilter('sessionStatus', e.target.value)}><option value="">{calendarCopy.all}</option>{Object.entries(calendarCopy.statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
       </div>
       <div className="ops-calendar-layout">
-        <SessionCalendar summaryOnly sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={chooseDay} locale={auth.locale} titleForSession={(s) => className(s.class_id)} />
-        <div ref={dayAgenda} className="ops-day-agenda-target"><DenseDayAgenda sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles} selectedDate={selectedDate} locale={auth.locale} onSelectSession={(session) => setSelectedId(session.id)} courseForSession={(session) => courseName(session.class_id)} /></div>
+        <SessionCalendar summaryOnly unavailableText={unavailableText} sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={chooseDay} locale={auth.locale} titleForSession={(s) => className(s.class_id)} />
+        <div ref={dayAgenda} className="ops-day-agenda-target"><DenseDayAgenda unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles} selectedDate={selectedDate} locale={auth.locale} onSelectSession={(session) => setSelectedId(session.id)} courseForSession={(session) => courseName(session.class_id)} /></div>
       </div>
       <dialog ref={dialog} className="calendar-dialog" aria-labelledby="calendar-session-title" onClose={() => setSelectedId(null)}>
         {selected && <>
@@ -112,7 +139,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             {selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
           </dl>
           {dialogError && <p role="alert" className="ops-flag">{dialogError}</p>}
-          {admin && selected.status === 'scheduled' && new Date(selected.starts_at).getTime() > now && <>
+          {admin && selected.status === 'scheduled' && new Date(selected.starts_at).getTime() > now && <fieldset disabled={mutationsDisabled} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.manage}</summary><form className="ops-form-grid" key={selected.id} onSubmit={(e) => {
               e.preventDefault(); const form = new FormData(e.currentTarget);
               dialogAction(() => rpc('update_session', { p_id: selected.id, p_starts_at: bangkokInputToIso(String(form.get('start'))), p_ends_at: bangkokInputToIso(String(form.get('end'))), p_room: form.get('room') || null, p_teacher: form.get('teacher') }));
@@ -126,12 +153,13 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             <form className="ops-field" onSubmit={(e) => { e.preventDefault(); const form = new FormData(e.currentTarget); const reason = String(form.get('reason') ?? '').trim(); if (reason) dialogAction(() => rpc('cancel_session', { p_id: selected.id, p_reason: reason })); }}>
               <label className="ops-field">{copy.cancelReason}<input name="reason" required maxLength={500} /></label><button type="submit">{copy.cancel}</button>
             </form>
-          </>}
+          </fieldset>}
         </>}
       </dialog>
       {admin && (
         <details className="ops-panel">
           <summary>{copy.schedule}</summary>
+          <fieldset disabled={mutationsDisabled} className="ops-workspace">
           <form
             className="ops-form-grid"
             onSubmit={(e) => {
@@ -156,9 +184,10 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             <label className="ops-field">{copy.courseLevel}<select name="level"><option value="">—</option>{Object.keys(COURSE_RATES).map((k) => <option key={k} value={k}>{k}</option>)}</select></label>
             <button>{copy.addSessions}</button>
           </form>
+          </fieldset>
         </details>
       )}
-      {admin && <RoomManager data={data} run={run} />}
+      {admin && <fieldset disabled={mutationsDisabled} className="ops-workspace"><RoomManager data={data} run={run} /></fieldset>}
     </>
   );
 }

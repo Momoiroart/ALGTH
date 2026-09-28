@@ -8,6 +8,7 @@ import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
 import { reportableSessions } from './reportModel';
+import { addReportSelection, reportSelection } from './reportSelectionModel';
 import { SessionCalendar } from './SessionCalendar';
 import { bangkokDay } from './calendarModel';
 import './reports.css';
@@ -25,6 +26,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const toLog = reportableSessions(data.sessions, myLogs, me);
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const myClasses = data.classes.filter(c => data.sessions.some(s => s.class_id === c.id && s.teacher_id === me));
+  const currentClasses = data.classes.filter(c => c.status !== 'archived' && c.teacher_id === me);
   const [searchParams] = useSearchParams();
   const initialClass = myClasses.some(c => c.id === searchParams.get('class')) ? searchParams.get('class')! : '';
   const initialSession = toLog.find(s => s.class_id === initialClass);
@@ -34,11 +36,17 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const [pickedIds, setPickedIds] = useState<string[]>(initialSession ? [initialSession.id] : []);
   const [dayChoice, setDayChoice] = useState('');
   const [customOpen, setCustomOpen] = useState(false);
+  const noCurrentClassHint = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (currentClasses.length === 0 && customOpen) {
+      setCustomOpen(false);
+      requestAnimationFrame(() => noCurrentClassHint.current?.focus());
+    }
+  }, [currentClasses.length, customOpen]);
   const calendarSessions = toLog.filter(s => !selectedClass || s.class_id === selectedClass);
   const picked = toLog.filter(s => pickedIds.includes(s.id)).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  const markedDays = new Set(picked.map(s => bangkokDay(s.starts_at)));
-  const monthSessions = calendarSessions.filter(s => bangkokDay(s.starts_at).startsWith(month));
-  const addPicked = (ids: string[]) => setPickedIds(prev => [...new Set([...prev, ...ids])]);
+  const { sessionsByDay, monthSessions, markedDays } = reportSelection(calendarSessions, month, pickedIds);
+  const addPicked = (ids: string[]) => setPickedIds(prev => addReportSelection(prev, ids));
   const togglePicked = (id: string) => setPickedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
   const [status, setStatus] = useState('');
   const queue = data.teaching_logs.filter((l) => l.status === 'submitted' && l.author_id !== me);
@@ -46,8 +54,8 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
 
   function chooseDay(day: string) {
     setSelectedDate(day);
-    const onDay = calendarSessions.filter(s => bangkokDay(s.starts_at) === day);
-    if (onDay.length === 1) togglePicked(onDay[0].id);
+    const onDay = sessionsByDay.get(day) ?? [];
+    if (onDay.length === 1) addPicked([onDay[0].id]);
     else if (onDay.length > 1) setDayChoice(day);
   }
 
@@ -67,7 +75,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
                 {myClasses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </label>
-            <button type="button" className="report-custom-open" onClick={() => setCustomOpen(true)}><Plus size={18} aria-hidden="true" />{reportCopy.customOpen}</button>
+            {currentClasses.length > 0 ? <button type="button" className="report-custom-open" onClick={() => setCustomOpen(true)}><Plus size={18} aria-hidden="true" />{reportCopy.customOpen}</button> : <p ref={noCurrentClassHint} tabIndex={-1} className="ops-muted report-no-current-class">{reportCopy.customNoClasses}</p>}
           </div>
           <div className="report-workspace">
             <section aria-label={reportCopy.selectDays} className="report-days">
@@ -91,9 +99,9 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
               ))}
             </section>
           </div>
-          <DayChoiceDialog day={dayChoice} sessions={calendarSessions.filter(s => bangkokDay(s.starts_at) === dayChoice)} pickedIds={pickedIds} title={title}
+          <DayChoiceDialog day={dayChoice} sessions={sessionsByDay.get(dayChoice) ?? []} pickedIds={pickedIds} title={title}
             locale={auth.locale} copy={reportCopy} unscheduledLabel={reportCopy.unscheduled} onClose={() => setDayChoice('')} onAdd={ids => { addPicked(ids); setDayChoice(''); }} />
-          <CustomClassDialog open={customOpen} classes={data.classes.filter(c => c.status !== 'archived' && (c.teacher_id === me || myClasses.includes(c)))}rooms={data.rooms.filter(r => r.active)} defaultClass={selectedClass} defaultDay={selectedDate} copy={reportCopy} run={run}
+          <CustomClassDialog open={customOpen && currentClasses.length > 0} classes={currentClasses} rooms={data.rooms.filter(r => r.active)} defaultClass={selectedClass} defaultDay={selectedDate} copy={reportCopy} run={run}
             onClose={() => setCustomOpen(false)} onCreated={session => { setCustomOpen(false); setPickedIds(prev => [...prev, session.id]); const day = bangkokDay(session.starts_at); setSelectedDate(day); setMonth(day.slice(0, 7)); }} />
           <h2>{copy.myLogs}</h2>
           <label className="ops-field report-picker">{reportCopy.reportStatus}<select value={status} onChange={e => setStatus(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(copy.logStatus).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
@@ -272,7 +280,7 @@ function CustomClassDialog({ open, classes, rooms, defaultClass, defaultDay, cop
       <header><div><h2 id="report-custom-title">{copy.customTitle}</h2><p className="ops-muted">{copy.customHelp}</p></div>
         <button type="button" className="report-dialog-close" aria-label={copy.close} onClick={onClose}><X size={20} aria-hidden="true" /></button></header>
       {open && <form className="report-custom-form" onSubmit={e => { e.preventDefault(); void create(e.currentTarget); }}>
-        <label className="ops-field">{copy.customClass}<select name="class" required defaultValue={defaultClass || classes[0]?.id}>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label className="ops-field">{copy.customClass}<select name="class" required defaultValue={classes.some(c => c.id === defaultClass) ? defaultClass : classes[0]?.id}>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label className="ops-field">{copy.customDate}<input type="date" name="date" required max={today} defaultValue={defaultDay && defaultDay <= today ? defaultDay : today} /></label>
         <label className="ops-field">{copy.customTime}<input type="time" name="time" required step={300} defaultValue="10:00" /></label>
         <label className="ops-field">{copy.customMinutes}<input type="number" name="minutes" required min={15} max={480} step={15} defaultValue={90} /></label>

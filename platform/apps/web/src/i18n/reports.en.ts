@@ -13,6 +13,7 @@ export const reportsEn = {
   allMyClasses: 'All my classes', pickTitle: 'Which class do you want to report?', pickHelp: 'This day has more than one class. Choose one or more.', addPicked: 'Add to my list', close: 'Close',
   picked: 'Selected to report', pickedNone: 'Nothing selected yet. Tap a numbered day on the calendar.', pickMonth: 'Select every class this month', clearPicked: 'Clear list', removePicked: 'Remove from list', toReport: 'still to report',
   customOpen: 'Class not on the calendar?', customTitle: 'Report a class that is not on the calendar', customHelp: 'For an urgent class the school has not scheduled yet. It is marked "Not on calendar" and the admin approves it or sends it back before it counts for pay.',
+  customNoClasses: 'Ask an admin to assign you a class before adding an urgent class.',
   customClass: 'Class', customDate: 'Date', customTime: 'Start time (Thai time)', customMinutes: 'Length (minutes)', customRoom: 'Room (optional)', noRoom: 'No room', customCreate: 'Create and report', cancel: 'Cancel',
   customFuture: 'Pick a time that has already started.', customError: 'Could not create the class. Check that it does not overlap another class of yours and that the pay period is open.',
   unscheduled: 'Not on calendar', withdraw: 'Withdraw this class', withdrawConfirm: 'Tap again to withdraw',

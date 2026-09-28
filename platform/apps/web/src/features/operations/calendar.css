@@ -62,8 +62,9 @@
 }
 @media (max-width: 639px) {
   .calendar-heading { padding: 12px; gap: 10px; }
-  .calendar-navigation { gap: 8px; width: 100%; }
-  .calendar-month-control { flex: 1; }
+  .calendar-navigation { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; width: 100%; }
+  .calendar-month-control { min-width: 0; width: 100%; }
+  .calendar-navigation > button:last-child { grid-column: 1 / -1; justify-self: start; }
   .calendar-day, .calendar-empty { min-height: 52px; padding: 2px 0; border-inline-end: none; text-align: center; }
   .calendar-day-sessions { display: none; }
   .calendar-date-count { display: block; font-size: 12px; color: var(--color-primary); font-weight: 800; }

@@ -9,6 +9,8 @@ export function bangkokDay(value: string | number | Date): string {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 export const bangkokMonth = (value: string | number | Date) => bangkokDay(value).slice(0, 7);
+/** Browser month controls can emit incomplete values while a user types. */
+export const isValidCalendarMonth = (value: string): boolean => /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(value);
 /** Half-open month window for PostgREST interval-overlap reads. */
 export function bangkokMonthBounds(month: string): { start: string; end: string } {
   return {

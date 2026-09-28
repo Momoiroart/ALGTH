@@ -1,10 +1,14 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { bangkokDay, bangkokMonth, bangkokMonthBounds, filterCalendarSessions, groupSessionsByDay, monthDays, shiftMonth } from './calendarModel';
+import { bangkokDay, bangkokMonth, bangkokMonthBounds, filterCalendarSessions, groupSessionsByDay, isValidCalendarMonth, monthDays, shiftMonth } from './calendarModel';
 import { SessionCalendar } from './SessionCalendar';
 
 describe('Bangkok calendar', () => {
+  it('accepts only complete Gregorian month keys before navigating or querying', () => {
+    for (const valid of ['2026-01','2028-02','9999-12']) expect(isValidCalendarMonth(valid)).toBe(true);
+    for (const invalid of ['','0000-01','2026-0','2026-00','2026-13','2026-1','2026-01-02','abcd-09']) expect(isValidCalendarMonth(invalid)).toBe(false);
+  });
   it('places UTC evening across the Bangkok month boundary', () => {
     expect(bangkokDay('2026-09-30T18:00:00Z')).toBe('2026-10-01');
     expect(bangkokMonth('2026-09-30T18:00:00Z')).toBe('2026-10');

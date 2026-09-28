@@ -1,6 +1,7 @@
 export const calendarEn = {
   month: 'Calendar month', previous: 'Previous month', next: 'Next month', today: 'This month',
   timezone: 'Bangkok time · UTC+7', weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  linkedClass: 'Class from link',
   all: 'All', course: 'Course', classStatus: 'Class status', sessionStatus: 'Session status', accountStatus: 'Teacher account status', activeAccount: 'Active',
   statuses: { scheduled: 'Scheduled', cancelled: 'Cancelled' } as Record<string, string>,
   classStatuses: { active: 'Active', paused: 'Paused', archived: 'Archived' } as Record<string, string>,

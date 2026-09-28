@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { AuditTab, PayTab } from './PayTab';
@@ -30,9 +31,31 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   const copy = useOpsCopy();
   const auth = useAuth();
   const location = useLocation();
+  const tabsRef = useRef<HTMLElement>(null);
   const tab = tabFromPath(location.pathname);
   const base = admin ? '/admin' : '/teach';
   const tabs = (Object.keys(segments) as Tab[]).filter((t) => admin || t !== 'audit');
+
+  useLayoutEffect(() => {
+    const nav = tabsRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active) return;
+    const revealActiveTab = () => {
+      const strip = nav.getBoundingClientRect();
+      const link = active.getBoundingClientRect();
+      const left = strip.left + nav.clientLeft;
+      const right = left + nav.clientWidth;
+      const delta = link.left < left ? link.left - left : link.right > right ? link.right - right : 0;
+      // Move only this strip, never the document or focus. Instant scrolling
+      // also respects reduced motion on route entry and translated label changes.
+      if (delta) nav.scrollBy({ left: delta, behavior: 'instant' });
+    };
+    revealActiveTab();
+    const observer = new ResizeObserver(revealActiveTab);
+    observer.observe(nav);
+    observer.observe(active);
+    return () => observer.disconnect();
+  }, [location.pathname, auth.locale]);
 
   return (
     <section className="ops-page">
@@ -40,7 +63,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
         <p className="eyebrow">{admin ? copy.eyebrowAdmin : copy.eyebrowTeacher}</p>
         <h1>{copy.title}</h1>
       </header>
-      <nav className="ops-tabs" aria-label={copy.pages}>
+      <nav ref={tabsRef} className="ops-tabs" aria-label={copy.pages}>
         {tabs.map((t) => (
           <NavLink key={t} to={`${base}/${segments[t][admin ? 'admin' : 'teach']}`} aria-current={tab === t ? 'page' : undefined}>
             {copy.tabs[t]}
