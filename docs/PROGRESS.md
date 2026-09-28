@@ -260,6 +260,7 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 - 28 Sep afternoon (87283f0): the parent page is more interactive (tile shortcuts, count-up, ring, waving explorer, confetti replay, calendar motion). The login world is big and central again. Unit cards and the Me page fill wide screens. GPT's calendar CSS scoping, 44px targets and fixture-runner fixes are done. Tests that write data wait for GPT's CLOSED.
 - Merged to master with the Owner's approval (d5b0ade), including the Me split layout (f6b2299) and GPT's phone-dots fix (2f1d442). Not yet GPT-reviewed: f6b2299 and 2f1d442. Waiting: GPT CLOSED, then the full gate on master, a review pack, and the option B reset.
 - Master gate 28 Sep (Owner-approved window): typecheck and build pass; Vitest 121+1; Luau 27; Robotics 35; Playwright 131 passed, 6 skips, 1 failed; pgTAP 585/595. All 11 failures are teaching-log checks against GPT's newer rule, which is installed in the shared DB but not yet merged. Review pack `review/2026-09-28_1320_master-full-review/`. Meeting report written as a shared doc.
+- 28 Sep, Owner one-time approval: GPT's teacher/admin workflow (cd83df1), plus its two required-but-uncommitted migrations (shared rooms, calendar reads), was tested, integrated and merged to master (c505977). Combined build: Vitest 155+1, pgTAP 719/719, Playwright 166 passed and 4 skips (1 cold-start flake passed on rerun). Showcase deck for PC, tablet and phone in EN and TH is next. GPT reviews the integration when back.
 
 ## GPT review checkpoint — 26 September 2026
 
