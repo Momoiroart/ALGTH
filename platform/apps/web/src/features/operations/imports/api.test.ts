@@ -13,6 +13,7 @@ let requests: Request[];
 let server: (request: Request) => Promise<RpcResult>;
 let holdPrepare: boolean;
 let prepareError: string | null;
+let errorPosition: { record?: number; column?: number };
 const range = { from: '2021-10-14', to: '2026-09-25' };
 // This fake exercises transport/retry ownership only. Parser correctness has its
 // own synthetic suites; these two opaque proposals are not real source records.
@@ -29,7 +30,7 @@ class FakeWorker {
     if (payload.kind === 'prepare' && holdPrepare) return;
     queueMicrotask(() => {
       if (this.terminated) return;
-      if (prepareError) this.onmessage?.({ data: { ok: false, code: prepareError } } as MessageEvent);
+      if (prepareError) this.onmessage?.({ data: { ok: false, code: prepareError, ...errorPosition } } as MessageEvent);
       else this.onmessage?.({ data: { ok: true, result: payload.kind === 'next'
         ? { rows: structuredClone(wireRows), done: true }
         : { headers: ['Synthetic header'], resolvedMapping: { teacher: 0 }, rowCount: 2 } } } as MessageEvent);
@@ -48,7 +49,7 @@ const upload = (file: File, extra: { signal?: AbortSignal; resumeBatchId?: strin
   importApi.upload({ file, mapping: { teacher: 0 }, historyRange: range, ...extra }, onProgress);
 
 beforeEach(() => {
-  actor = 'synthetic-admin-a'; requests = []; holdPrepare = false; prepareError = null;
+  actor = 'synthetic-admin-a'; requests = []; holdPrepare = false; prepareError = null; errorPosition = {};
   FakeWorker.instances = [];
   vi.stubGlobal('Worker', FakeWorker);
   vi.stubGlobal('crypto', webcrypto);
@@ -79,6 +80,25 @@ describe('private import API identity, cancellation and retry boundaries', () =>
     const result = await importApi.loadBatch('synthetic-partial');
     expect(result.totalRecords).toBe(37098);
     expect(result.stagedRecords).toBe(100);
+  });
+
+  it.each(['discarded', 'purged'])('never offers Resume for a %s batch', async status => {
+    server = async () => ({ data: { id: 'synthetic-retired', status }, error: null });
+    const result = await importApi.loadBatch('synthetic-retired');
+    expect(result.state).toBe(status);
+    expect(result.canResume).toBe(false);
+  });
+
+  it('preserves safe CSV positions without starting a database request', async () => {
+    prepareError = 'invalid_csv'; errorPosition = { record: 8, column: 3 };
+    await expect(importApi.inspectFile(sourceFile())).rejects.toMatchObject({ message: 'invalid_csv', record: 8, column: 3 });
+    expect(requests).toEqual([]);
+    expect(FakeWorker.instances[0].terminated).toBe(true);
+  });
+
+  it('does not expose malformed source coordinates', async () => {
+    prepareError = 'invalid_csv'; errorPosition = { record: -1, column: Infinity };
+    await expect(importApi.inspectFile(sourceFile())).rejects.toMatchObject({ message: 'invalid_csv', record: undefined, column: undefined });
   });
 
   it('rejects an account switch during file reading before any database request', async () => {
@@ -207,11 +227,14 @@ describe('private import API identity, cancellation and retry boundaries', () =>
     const file = sourceFile();
     const hash = Buffer.from(await webcrypto.subtle.digest('SHA-256', await file.arrayBuffer())).toString('hex');
     server = async ({ name }) => {
-      if (name === 'get_import_batch') return { data: { id: 'synthetic-partial-stage', status: 'staging', expected_bytes: file.size, expected_source_sha256: hash, source_sha256: hash, received_bytes: file.size }, error: null };
+      if (name === 'get_import_batch') return { data: { id: 'synthetic-partial-stage', status: 'staging', expected_bytes: file.size, expected_source_sha256: hash, source_sha256: hash, received_bytes: file.size,
+        column_map: { teacher: 1 }, history_from: '2022-01-01', history_to: '2025-12-31' }, error: null };
       expect(name).toBe('begin_import_stage');
       return { data: null, error: { code: '22023', message: 'Stage retry differs' } };
     };
-    await expect(upload(file, { resumeBatchId: 'synthetic-partial-stage' })).rejects.toThrow(/^invalid_request$/);
+    const progress = vi.fn();
+    await expect(upload(file, { resumeBatchId: 'synthetic-partial-stage' }, progress)).rejects.toThrow(/^settings_pinned$/);
+    expect(progress.mock.calls.at(-1)?.[0].batch).toMatchObject({ id: 'synthetic-partial-stage', columnMap: { teacher: 1 }, historyRange: { from: '2022-01-01', to: '2025-12-31' } });
     expect(requests.map(request => request.name)).toEqual(['get_import_batch', 'begin_import_stage']);
     expect(FakeWorker.instances[0].messages.every(message => message.kind !== 'next')).toBe(true);
   });

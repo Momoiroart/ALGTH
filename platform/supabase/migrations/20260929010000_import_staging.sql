@@ -16,7 +16,7 @@ create table import_private.import_batches (
  source_bytes integer check(source_bytes between 1 and 33554432),
  chunk_count integer not null default 0 check(chunk_count between 0 and 128),
  source_sha256 text check(source_sha256 ~ '^[0-9a-f]{64}$'),
- status text not null default 'uploading' check(status in ('uploading','sealed','staging','staged','duplicate')),
+ status text not null default 'uploading' check(status in ('uploading','sealed','staging','staged','duplicate','discarded','purged')),
  duplicate_of uuid,
  headers text[], column_map jsonb, parser_version text,
  expected_records integer check(expected_records between 0 and 100000),
@@ -27,13 +27,19 @@ create table import_private.import_batches (
  skipped_count integer not null default 0 check(skipped_count between 0 and 100000),
  revision integer not null default 0 check(revision>=0),
  created_at timestamptz not null default now(), sealed_at timestamptz, staged_at timestamptz,
- unique(org_id,id), unique(org_id,upload_key),
+ discarded_at timestamptz, purged_at timestamptz,
+ unique(org_id,id),
  foreign key(org_id,created_by) references public.profiles(org_id,id),
  foreign key(org_id,duplicate_of) references import_private.import_batches(org_id,id),
  check(received_bytes<=expected_bytes),
- check((status='uploading' and sealed_at is null and source_sha256 is null and source_bytes is null)
-    or (status<>'uploading' and sealed_at is not null and source_sha256 is not null and source_bytes=expected_bytes)),
- check((status='duplicate')=(duplicate_of is not null)),
+ check((sealed_at is null and source_sha256 is null and source_bytes is null
+       and status in ('uploading','discarded','purged'))
+    or (sealed_at is not null and source_sha256 is not null and source_bytes=expected_bytes
+       and status<>'uploading')),
+ check((status='duplicate' and duplicate_of is not null)
+    or (status<>'duplicate' and (duplicate_of is null or status in ('discarded','purged')))),
+ check((status in ('discarded','purged'))=(discarded_at is not null)),
+ check((status='purged')=(purged_at is not null)),
  check(source_sha256 is null or source_sha256=expected_source_sha256),
  check(status not in ('staging','staged') or
    (expected_records is not null and headers is not null and column_map is not null
@@ -42,7 +48,9 @@ create table import_private.import_batches (
  check(history_from is null or history_to>=history_from)
 );
 create unique index import_batch_canonical_source on import_private.import_batches(org_id,source_kind,source_sha256)
- where sealed_at is not null and duplicate_of is null;
+ where sealed_at is not null and duplicate_of is null and status not in ('discarded','purged');
+create unique index import_batch_active_upload_key on import_private.import_batches(org_id,upload_key)
+ where status not in ('discarded','purged');
 create index import_batch_list on import_private.import_batches(org_id,created_at desc,id desc);
 
 create table import_private.import_source_chunks (
@@ -152,7 +160,20 @@ revoke all on import_private.import_batches,import_private.import_source_chunks,
 
 create function import_private.reject_import_mutation() returns trigger
 language plpgsql set search_path=pg_catalog as $$
-begin raise exception 'Import source and parsed rows are immutable' using errcode='55000'; end $$;
+begin
+ -- A custom GUC alone is not authority. UPDATE and metadata deletion never use
+ -- this exception; only trusted postgres may delete this exact batch's payload.
+ if tg_table_name='import_batches' then
+  raise exception 'Import batch metadata is retained' using errcode='55000';
+ end if;
+ if tg_op='DELETE' and current_user='postgres'
+    and current_setting('import_private.delete_batch',true)=old.batch_id::text then
+  return old;
+ end if;
+ raise exception 'Import source and parsed rows are immutable' using errcode='55000';
+end $$;
+create trigger no_delete_import_batches before delete on import_private.import_batches
+ for each row execute function import_private.reject_import_mutation();
 create trigger immutable_import_chunks before update or delete on import_private.import_source_chunks
  for each row execute function import_private.reject_import_mutation();
 create trigger immutable_import_raw before update or delete on import_private.import_raw
@@ -195,7 +216,8 @@ language sql stable security definer set search_path=pg_catalog as $$
   'headers',b.headers,'column_map',b.column_map,'parser_version',b.parser_version,
   'expected_records',b.expected_records,
   'history_from',b.history_from,'history_to',b.history_to,'created_at',b.created_at,
-  'sealed_at',b.sealed_at,'staged_at',b.staged_at)
+  'sealed_at',b.sealed_at,'staged_at',b.staged_at,
+  'discarded_at',b.discarded_at,'purged_at',b.purged_at)
  from import_private.import_batches b where b.id=p_batch
 $$;
 create function import_private.row_json(p_batch uuid,p_record integer,p_detail boolean default false) returns jsonb
@@ -211,6 +233,74 @@ $$;
 revoke all on function import_private.require_admin(),import_private.batch_json(uuid),
  import_private.row_json(uuid,integer,boolean) from public,anon,authenticated,service_role;
 
+-- Internal deletion is separate from lifecycle authority. Application roles
+-- have neither EXECUTE nor table grants, even if they set a custom GUC.
+create function import_private.release_import_payload(p_batch uuid,p_chunks_only boolean)
+returns void language plpgsql set search_path=pg_catalog as $$
+declare v_previous text:=current_setting('import_private.delete_batch',true);
+begin
+ if current_user<>'postgres' then raise exception 'Import maintenance unavailable' using errcode='42501'; end if;
+ perform set_config('import_private.delete_batch',p_batch::text,true);
+ if not p_chunks_only then
+  delete from import_private.import_staging where batch_id=p_batch;
+  delete from import_private.import_raw where batch_id=p_batch;
+ end if;
+ delete from import_private.import_source_chunks where batch_id=p_batch;
+ perform set_config('import_private.delete_batch',coalesce(v_previous,''),true);
+exception when others then
+ perform set_config('import_private.delete_batch',coalesce(v_previous,''),true);
+ raise;
+end $$;
+revoke all on function import_private.release_import_payload(uuid,boolean)
+ from public,anon,authenticated,service_role;
+
+-- Trusted operator only: discard frees the source/key for a corrected stage;
+-- purge additionally erases private payload and identifying source metadata.
+-- No retention interval or public deletion right is defined here.
+create function import_private.retire_import_batch(p_batch uuid,p_action text,p_reason_code text)
+returns jsonb language plpgsql set search_path=pg_catalog as $$
+declare b import_private.import_batches%rowtype; r import_private.import_batches%rowtype;
+ v_before text; v_chunks integer; v_rows integer;
+begin
+ if current_user<>'postgres' then raise exception 'Import maintenance unavailable' using errcode='42501'; end if;
+ if p_action is null or p_action not in ('discard','purge') or p_reason_code is null
+    or p_reason_code not in ('incorrect_settings','abandoned_upload','deletion_request','operator_request') then
+  raise exception 'Invalid import maintenance request' using errcode='22023';
+ end if;
+ select * into b from import_private.import_batches where id=p_batch;
+ if b.id is null then raise exception 'Import maintenance unavailable' using errcode='42501'; end if;
+ -- Hash-family operations lock the same mutex BEFORE any batch row. This
+ -- serializes seal/duplicate detection, key reuse and retirement without inversion.
+ perform pg_advisory_xact_lock(hashtextextended(b.org_id::text||':import:'||b.expected_source_sha256,0));
+ select * into b from import_private.import_batches where id=p_batch for update;
+ for r in select * from import_private.import_batches
+   where id=p_batch or duplicate_of=p_batch order by id for update
+ loop
+  if r.status='purged' or (p_action='discard' and r.status='discarded') then continue; end if;
+  v_before:=r.status;
+  select count(*) into v_chunks from import_private.import_source_chunks where batch_id=r.id;
+  select count(*) into v_rows from import_private.import_raw where batch_id=r.id;
+  if p_action='purge' then perform import_private.release_import_payload(r.id,false); end if;
+  update import_private.import_batches set
+   status=case when p_action='purge' then 'purged' else 'discarded' end,
+   discarded_at=coalesce(discarded_at,now()),
+   purged_at=case when p_action='purge' then now() else null end,
+   source_name=case when p_action='purge' then '[purged]' else source_name end,
+   headers=case when p_action='purge' then null else headers end,
+   column_map=case when p_action='purge' then null else column_map end,
+   parser_version=case when p_action='purge' then null else parser_version end,
+   revision=revision+1 where id=r.id;
+  insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
+   values(r.org_id,null,'import.'||case when p_action='purge' then 'purged' else 'discarded' end,
+    'import_batches',r.id::text,jsonb_build_object('reason_code',p_reason_code,'previous_status',v_before,
+     'requested_batch',p_batch,'operator',current_user,'payload_deleted',p_action='purge',
+     'chunk_count',v_chunks,'raw_count',v_rows));
+ end loop;
+ return import_private.batch_json(p_batch);
+end $$;
+revoke all on function import_private.retire_import_batch(uuid,text,text)
+ from public,anon,authenticated,service_role;
+
 create function public.begin_import_upload(p_upload_key uuid,p_source_name text,p_expected_bytes integer,p_source_kind text,
  p_expected_sha256 text)
 returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
@@ -222,11 +312,13 @@ begin
     or p_expected_sha256 !~ '^[0-9a-f]{64}$' then
   raise exception 'Invalid import metadata' using errcode='22023';
  end if;
+ perform pg_advisory_xact_lock(hashtextextended(v_org::text||':import:'||p_expected_sha256,0));
  insert into import_private.import_batches(org_id,created_by,upload_key,source_kind,source_name,expected_bytes,expected_source_sha256)
  values(v_org,auth.uid(),p_upload_key,p_source_kind,p_source_name,p_expected_bytes,p_expected_sha256)
- on conflict(org_id,upload_key) do nothing returning * into b;
+ on conflict(org_id,upload_key) where status not in ('discarded','purged') do nothing returning * into b;
  if b.id is null then
-  select * into b from import_private.import_batches where org_id=v_org and upload_key=p_upload_key;
+  select * into b from import_private.import_batches where org_id=v_org and upload_key=p_upload_key
+   and status not in ('discarded','purged');
   if b.source_kind<>p_source_kind or b.source_name<>p_source_name or b.expected_bytes<>p_expected_bytes
      or b.expected_source_sha256<>p_expected_sha256 then
    raise exception 'Upload key already used' using errcode='23505';
@@ -256,6 +348,7 @@ declare v_org uuid:=import_private.require_admin(); b import_private.import_batc
 begin
  select * into b from import_private.import_batches where id=p_batch and org_id=v_org for update;
  if b.id is null then raise exception 'Import unavailable' using errcode='42501'; end if;
+ if b.status in ('discarded','purged') then raise exception 'Import is retired' using errcode='22023'; end if;
  if p_chunk_no is null or p_chunk_no not between 0 and 127 or p_base64 is null
     or length(p_base64)>349528 then raise exception 'Invalid import chunk' using errcode='22023'; end if;
  begin v_bytes:=decode(p_base64,'base64');
@@ -282,8 +375,12 @@ returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
 declare v_org uuid:=import_private.require_admin(); b import_private.import_batches%rowtype;
  v_data bytea; v_bytes bigint; v_chunks integer; v_hash text; v_canonical uuid;
 begin
+ select * into b from import_private.import_batches where id=p_batch and org_id=v_org;
+ if b.id is null then raise exception 'Import unavailable' using errcode='42501'; end if;
+ perform pg_advisory_xact_lock(hashtextextended(v_org::text||':import:'||b.expected_source_sha256,0));
  select * into b from import_private.import_batches where id=p_batch and org_id=v_org for update;
  if b.id is null then raise exception 'Import unavailable' using errcode='42501'; end if;
+ if b.status in ('discarded','purged') then raise exception 'Import is retired' using errcode='22023'; end if;
  if p_expected_sha256 is null or p_expected_sha256 !~ '^[0-9a-f]{64}$' then
   raise exception 'Invalid source fingerprint' using errcode='22023';
  end if;
@@ -306,17 +403,18 @@ begin
  exception when others then raise exception 'Source must be UTF-8' using errcode='22023'; end;
  v_hash:=encode(extensions.digest(v_data,'sha256'),'hex');
  if v_hash<>p_expected_sha256 then raise exception 'Source fingerprint differs' using errcode='22023'; end if;
- perform pg_advisory_xact_lock(hashtextextended(v_org::text||':import:'||v_hash,0));
  select id into v_canonical from import_private.import_batches
  where org_id=v_org and source_kind=b.source_kind and source_sha256=v_hash
-  and sealed_at is not null and duplicate_of is null and id<>p_batch limit 1;
+  and sealed_at is not null and duplicate_of is null and status not in ('discarded','purged')
+  and id<>p_batch limit 1;
  update import_private.import_batches set source_sha256=v_hash,source_bytes=v_bytes::integer,
   sealed_at=now(),duplicate_of=v_canonical,status=case when v_canonical is null then 'sealed' else 'duplicate' end,
   revision=revision+1 where id=p_batch;
  insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
  values(v_org,auth.uid(),case when v_canonical is null then 'import.upload_sealed' else 'import.upload_duplicate' end,
  'import_batches',p_batch::text,jsonb_build_object('source_sha256',v_hash,'source_bytes',v_bytes,
- 'duplicate_of',v_canonical));
+ 'duplicate_of',v_canonical,'redundant_chunks_released',v_canonical is not null));
+ if v_canonical is not null then perform import_private.release_import_payload(p_batch,true); end if;
  return import_private.batch_json(p_batch);
 end $$;
 
@@ -364,6 +462,7 @@ declare v_org uuid:=import_private.require_admin(); b import_private.import_batc
 begin
  select * into b from import_private.import_batches where id=p_batch and org_id=v_org for update;
  if b.id is null then raise exception 'Import unavailable' using errcode='42501'; end if;
+ if b.status in ('discarded','purged') then raise exception 'Import is retired' using errcode='22023'; end if;
  if p_rows is null or jsonb_typeof(p_rows)<>'array' or jsonb_array_length(p_rows) not between 1 and 100
     or octet_length(p_rows::text)>524288 or p_after_record is null or p_after_record<1 then
   raise exception 'Invalid staged rows' using errcode='22023';

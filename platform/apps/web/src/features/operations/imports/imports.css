@@ -13,10 +13,17 @@
 .import-workspace button:disabled { cursor: not-allowed; opacity: .58; }
 .import-workspace :is(button, input, select, textarea, summary, h3):focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
 .import-workspace button { white-space: normal; }
-.import-workspace input[type='file'] { min-width: 0; max-width: 100%; }
-.import-workspace input[type='file']::file-selector-button { min-height: 44px; border: 1px solid var(--color-border); border-radius: 10px; padding: 6px 12px; background: var(--color-primary-soft); color: var(--color-primary); font: inherit; margin-right: 12px; cursor: pointer; }
+.import-file-picker { position: relative; min-width: 0; }
+.import-file-action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 44px; }
+.import-file-action > span:first-child { display: inline-grid; place-items: center; min-height: 44px; box-sizing: border-box; border: 1px solid var(--color-border); border-radius: 10px; padding: 6px 12px; background: var(--color-primary-soft); color: var(--color-primary); font-weight: 700; }
+.import-file-name { min-width: 0; overflow-wrap: anywhere; font-weight: 400; }
+.import-workspace .import-file-picker input[type='file'] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.import-file-picker:focus-within .import-file-action > span:first-child { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+.import-file-picker:has(input[aria-invalid='true']) .import-file-action > span:first-child { border: 2px solid #b3261e; }
 .import-mapping { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0 16px; }
-.import-mapping > label { min-width: 0; }
+.import-mapping > .ops-field { min-width: 0; }
+.import-field-error { display: block; color: #8d211b; font-weight: 700; margin: 6px 0 10px; overflow-wrap: anywhere; }
+.import-upload :is(select,input)[aria-invalid='true'] { border: 2px solid #b3261e; }
 .import-workspace select { min-width: 0; text-overflow: ellipsis; }
 .import-student-mapping { margin: 12px 0 20px; border-block: 1px solid var(--color-border); }
 .import-workspace summary { min-height: 44px; padding: 10px 0; box-sizing: border-box; cursor: pointer; font-weight: 700; }
@@ -46,6 +53,7 @@
 .import-table thead { background: var(--color-primary-soft); position: sticky; top: 0; z-index: 1; }
 .import-table tr:last-child :is(td, th) { border-bottom: 0; }
 .import-table tr[data-selected='true'] { background: var(--color-primary-soft); }
+.import-table button { min-width: 44px; }
 .import-row-state { font-size: 14px; }
 .import-row-state[data-issue='true'] { color: #8d3b0c; font-weight: 700; }
 .import-detail { border-top: 1px solid var(--color-border); padding-top: 20px; min-width: 0; }

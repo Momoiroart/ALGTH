@@ -8,26 +8,51 @@ select is((select count(*)::integer from pg_class c join pg_namespace n on n.oid
  where n.nspname='import_private' and c.relname in
  ('import_batches','import_source_chunks','import_raw','import_staging') and c.relrowsecurity),4,
  'all four import tables have RLS enabled');
-select ok(not has_schema_privilege('authenticated','import_private','usage')
- and not has_schema_privilege('service_role','import_private','usage'),'import schema is private');
-select ok(not has_table_privilege('authenticated','import_private.import_raw','select')
- and not has_table_privilege('authenticated','import_private.import_staging','insert')
- and not has_table_privilege('service_role','import_private.import_source_chunks','select'),
- 'no direct raw, proposal or source access');
-select ok(has_function_privilege('authenticated','public.begin_import_upload(uuid,text,integer,text,text)','execute')
- and has_function_privilege('authenticated','public.list_import_rows(uuid,integer,integer,boolean,text,text)','execute')
- and not has_function_privilege('anon','public.begin_import_upload(uuid,text,integer,text,text)','execute')
- and not has_function_privilege('service_role','public.begin_import_upload(uuid,text,integer,text,text)','execute'),
- 'authenticated RPC only; anon and service role cannot call');
-select is((select count(*)::integer from pg_proc where oid in
- ('public.begin_import_upload(uuid,text,integer,text,text)'::regprocedure,
-  'public.append_import_chunk(uuid,integer,text)'::regprocedure,
-  'public.seal_import_upload(uuid,text)'::regprocedure,
-  'public.begin_import_stage(uuid,integer,text[],jsonb,text,date,date)'::regprocedure,
-  'public.append_import_rows(uuid,integer,jsonb)'::regprocedure,
-  'public.finish_import_stage(uuid,integer,text[],jsonb,text,date,date)'::regprocedure,
-  'public.set_import_disposition(uuid,integer,integer,text,text)'::regprocedure)
- and prosecdef and proconfig=array['search_path=pg_catalog']),7,'write RPCs are fixed-path security definers');
+select ok(not exists(select 1 from unnest(array['anon','authenticated','service_role']) r
+ where has_schema_privilege(r,'import_private','usage')),'no application role has private schema USAGE');
+select ok(not exists(select 1 from unnest(array['anon','authenticated','service_role']) r
+ cross join unnest(array['import_batches','import_source_chunks','import_raw','import_staging']) t
+ cross join unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p
+ where has_table_privilege(r,'import_private.'||t,p)),
+ 'no application role has any direct import table privilege');
+create temp table import_rpc_contract as select p.oid,p.proname,p.prosecdef,p.proconfig
+ from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+ where n.nspname='public' and p.proname=any(array['begin_import_upload','get_import_batch',
+ 'append_import_chunk','seal_import_upload','begin_import_stage','append_import_rows',
+ 'finish_import_stage','list_import_batches','list_import_rows','get_import_row','set_import_disposition']);
+select is((select count(*)::integer from import_rpc_contract),11,'all 11 bounded application RPCs are inventoried');
+select ok(not exists(select 1 from import_rpc_contract p
+ where not has_function_privilege('authenticated',p.oid,'execute')
+ or has_function_privilege('anon',p.oid,'execute') or has_function_privilege('service_role',p.oid,'execute')),
+ 'every import RPC grants authenticated only, not anon/service_role');
+select ok(not exists(select 1 from import_rpc_contract
+ where not prosecdef or proconfig is distinct from array['search_path=pg_catalog']),
+ 'every read/write RPC is a fixed-path security definer');
+select is((select count(*)::integer from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+ where n.nspname='import_private'),9,'all nine private helpers are inventoried');
+select ok(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+ cross join unnest(array['anon','authenticated','service_role']) r
+ where n.nspname='import_private' and has_function_privilege(r,p.oid,'execute')),
+ 'no application role can execute any private helper');
+select ok(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+ where n.nspname='import_private' and p.proconfig is distinct from array['search_path=pg_catalog']),
+ 'all private helpers pin search_path');
+select ok(not (select bool_or(prosecdef) from pg_proc where oid in
+ ('import_private.retire_import_batch(uuid,text,text)'::regprocedure,
+ 'import_private.release_import_payload(uuid,boolean)'::regprocedure)),
+ 'maintenance helpers use invoker rights, never elevate an application caller');
+
+-- Compare all rows, not a UUID prefix that new random IDs would never match.
+create function pg_temp.non_import_snapshot() returns jsonb language plpgsql as $$
+declare result jsonb:='{}'; item text; value jsonb;
+begin
+ foreach item in array array['sessions','teaching_logs','attendance','payouts','pay_rates','pay_periods'] loop
+  execute format($q$select jsonb_build_object('count',count(*),'digest',md5(coalesce(string_agg(to_jsonb(t)::text,'' order by to_jsonb(t)::text),''))) from public.%I t$q$,item) into value;
+  result:=result||jsonb_build_object(item,value);
+ end loop;
+ return result;
+end $$;
+create temp table before_import as select pg_temp.non_import_snapshot() value;
 
 create temp table test_input as
 with k as (select array[
@@ -131,6 +156,14 @@ select is((public.seal_import_upload((select id from duplicate_batch),
  'duplicate','same source bytes cannot become a second canonical batch');
 select is((select duplicate_of from import_private.import_batches where id=(select id from duplicate_batch)),
  (select id from test_batch),'duplicate explicitly links to canonical source');
+select is((select count(*)::integer from import_private.import_source_chunks where batch_id=(select id from duplicate_batch)),0,
+ 'duplicate seal releases its redundant source chunks');
+select ok(coalesce(current_setting('import_private.delete_batch',true),'')='',
+ 'duplicate cleanup restores the prior transaction-local deletion scope');
+select is((public.seal_import_upload((select id from duplicate_batch),
+ (select encode(extensions.digest(source_bytes,'sha256'),'hex') from test_input))->>'status'),
+ 'duplicate','duplicate seal retry works after redundant bytes were released');
+
 select is((public.list_import_batches(10,null,null)->>'total_count')::integer,2,
  'batch list count is server-side and includes the explicit duplicate');
 
@@ -193,6 +226,11 @@ select throws_ok($$update import_private.import_raw set raw_cells=array['forged'
 select throws_ok($$update import_private.import_staging set proposal=null
  where batch_id=(select id from test_batch) and record_no=2$$,'55000',
  'Parsed proposal is immutable','a review action cannot replace parser output');
+select throws_ok($$delete from import_private.import_raw where batch_id=(select id from test_batch)$$,
+ '55000','Import source and parsed rows are immutable','raw DELETE is denied without maintenance scope');
+select throws_ok($$delete from import_private.import_staging where batch_id=(select id from test_batch)$$,
+ '55000','Import source and parsed rows are immutable','staging DELETE is denied without maintenance scope');
+
 select throws_ok($$select public.append_import_rows((select id from test_batch),1,
  '[{"record_no":2,"raw_cells":["wrong"],"proposal":null,"problem_codes":[]}]'::jsonb)$$,
  '22023','Row retry differs','changed row retry cannot replace raw cells');
@@ -234,14 +272,179 @@ select throws_ok($$select public.get_import_batch((select id from test_batch))$$
  '42501','Import unavailable','another school admin cannot read the batch');
 select throws_ok($$select public.list_import_rows((select id from test_batch),10,1,null,null,null)$$,
  '42501','Import unavailable','another school admin cannot list private rows');
+select throws_ok($$select public.get_import_row((select id from test_batch),2)$$,
+ '42501','Import unavailable','another school admin cannot read a raw row');
+select throws_ok($$select public.set_import_disposition((select id from test_batch),3,2,'skip','forged')$$,
+ '42501','Import unavailable','another school admin cannot mutate a row disposition');
+select is((select revision from import_private.import_staging where batch_id=(select id from test_batch) and record_no=3),2,
+ 'foreign-org mutation denial leaves row unchanged');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
-select is((select count(*)::integer from public.sessions where id::text like 'e100%'),0,
- 'staging created no sessions');
-select is((select count(*)::integer from public.teaching_logs where id::text like 'e100%'),0,
- 'staging created no teaching logs or pay');
-select is((select count(*)::integer from public.attendance where log_id::text like 'e100%'),0,
- 'staging created no attendance');
+
+-- Real authenticated role checks exercise every public entry point, not only
+-- the initial upload screen. Each role gets all 11 denials before any mutation.
+create temp table denied_rpc_calls(name,sql) as values
+ ('begin_import_upload',$q$select public.begin_import_upload('e1000000-0000-4000-8000-000000000099','denied.csv',1,'teaching_feedback_csv',repeat('0',64))$q$),
+ ('get_import_batch',$q$select public.get_import_batch((select id from test_batch))$q$),
+ ('append_import_chunk',$q$select public.append_import_chunk((select id from test_batch),0,'YQ==')$q$),
+ ('seal_import_upload',$q$select public.seal_import_upload((select id from test_batch),repeat('0',64))$q$),
+ ('begin_import_stage',$q$select public.begin_import_stage((select id from test_batch),2,(select headers from test_input),(select mapping from test_input),'normalizer-v1',date '2021-10-14',date '2026-09-25')$q$),
+ ('append_import_rows',$q$select public.append_import_rows((select id from test_batch),1,(select rows from test_rows))$q$),
+ ('finish_import_stage',$q$select public.finish_import_stage((select id from test_batch),2,(select headers from test_input),(select mapping from test_input),'normalizer-v1',date '2021-10-14',date '2026-09-25')$q$),
+ ('list_import_batches',$q$select public.list_import_batches(10,null,null)$q$),
+ ('list_import_rows',$q$select public.list_import_rows((select id from test_batch),10,1,null,null,null)$q$),
+ ('get_import_row',$q$select public.get_import_row((select id from test_batch),2)$q$),
+ ('set_import_disposition',$q$select public.set_import_disposition((select id from test_batch),3,2,'skip','denied')$q$);
+grant select on denied_rpc_calls,test_rows to authenticated;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+select throws_ok(sql,'42501','Import unavailable','teacher denied: '||name) from denied_rpc_calls order by name;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000006',true);
+select throws_ok(sql,'42501','Import unavailable','parent denied: '||name) from denied_rpc_calls order by name;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000004',true);
+select throws_ok(sql,'42501','Import unavailable','student denied: '||name) from denied_rpc_calls order by name;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000007',true);
+select throws_ok(sql,'42501','Import unavailable','frozen admin denied: '||name) from denied_rpc_calls order by name;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000008',true);
+select throws_ok(sql,'42501','Import unavailable','foreign admin denied: '||name) from denied_rpc_calls
+ where name not in ('begin_import_upload','list_import_batches') order by name;
+select is((public.list_import_batches(10,null,null)->>'total_count')::integer,0,
+ 'foreign admin list cannot reveal another school batch');
+reset role;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+savepoint rls_probe;
+grant usage on schema import_private to authenticated;
+grant select on all tables in schema import_private to authenticated;
+set local role authenticated;
+select is((select count(*)::integer from import_private.import_batches),0,'RLS hides batch metadata even after accidental SELECT grant');
+select is((select count(*)::integer from import_private.import_source_chunks),0,'RLS hides source bytes even after accidental SELECT grant');
+select is((select count(*)::integer from import_private.import_raw),0,'RLS hides raw cells even after accidental SELECT grant');
+select is((select count(*)::integer from import_private.import_staging),0,'RLS hides proposals even after accidental SELECT grant');
+reset role;
+rollback to rls_probe;
+
+-- Private operator capabilities do not become public-admin capabilities.
+set local role authenticated;
+select throws_ok($$select import_private.retire_import_batch((select id from test_batch),'purge','deletion_request')$$,
+ '42501',null,'authenticated admin cannot execute private lifecycle maintenance');
+select set_config('import_private.delete_batch',(select id::text from test_batch),true);
+select throws_ok($$delete from import_private.import_source_chunks where batch_id=(select id from test_batch)$$,
+ '42501',null,'spoofing the transaction flag does not grant direct payload access');
+reset role;
+select set_config('import_private.delete_batch','',true);
+-- Test defense in depth even if schema/table rights were accidentally granted.
+savepoint privilege_probe;
+grant usage on schema import_private to authenticated;
+grant delete on import_private.import_source_chunks to authenticated;
+create policy test_delete_probe on import_private.import_source_chunks for delete to authenticated using(true);
+grant select on import_private.import_source_chunks to authenticated;
+create policy test_select_probe on import_private.import_source_chunks for select to authenticated using(true);
+grant execute on function import_private.retire_import_batch(uuid,text,text) to authenticated;
+set local role authenticated;
+select set_config('import_private.delete_batch',(select id::text from test_batch),true);
+select throws_ok($$delete from import_private.import_source_chunks where batch_id=(select id from test_batch)$$,
+ '55000','Import source and parsed rows are immutable','spoofed GUC cannot bypass postgres-only DELETE guard');
+select throws_ok($$select import_private.retire_import_batch((select id from test_batch),'purge','deletion_request')$$,
+ '42501','Import maintenance unavailable','invoker guard refuses an accidentally granted maintenance RPC');
+reset role;
+rollback to privilege_probe;
+select throws_ok($$select import_private.retire_import_batch((select id from test_batch),'purge','private free text')$$,
+ '22023','Invalid import maintenance request','operator reason is a bounded code, never audit free text');
+
+-- Wrong pinned mapping/history can be discarded and restaged with the exact
+-- same deterministic client key and bytes, preserving the immutable old record.
+select is((import_private.retire_import_batch((select id from test_batch),'discard','incorrect_settings')->>'status'),
+ 'discarded','operator retires the canonical wrong-settings batch');
+select is((select status from import_private.import_batches where id=(select id from duplicate_batch)),
+ 'discarded','linked duplicate is terminal too, so its key can be reused');
+select is((select count(*)::integer from import_private.import_raw where batch_id=(select id from test_batch)),2,
+ 'discard retains immutable source and parsed evidence; it is not deletion');
+select is((select count(*)::integer from public.audit_log where action='import.discarded'
+ and entity_id in ((select id::text from test_batch),(select id::text from duplicate_batch))),2,
+ 'canonical and linked duplicate each get a metadata-only discard audit');
+select is((import_private.retire_import_batch((select id from test_batch),'discard','incorrect_settings')->>'status'),
+ 'discarded','discard retry is idempotent');
+select is((select count(*)::integer from public.audit_log where action='import.discarded'
+ and entity_id in ((select id::text from test_batch),(select id::text from duplicate_batch))),2,
+ 'discard retry cannot duplicate audit');
+select throws_ok($$select public.append_import_chunk((select id from test_batch),0,
+ (select encode(source_bytes,'base64') from test_input))$$,'22023','Import is retired',
+ 'late identical chunk retry cannot mutate a discarded batch');
+select throws_ok($$select public.append_import_rows((select id from test_batch),1,(select rows from test_rows))$$,
+ '22023','Import is retired','late identical row retry cannot mutate a discarded batch');
+select throws_ok($$select public.seal_import_upload((select id from test_batch),
+ (select encode(extensions.digest(source_bytes,'sha256'),'hex') from test_input))$$,
+ '22023','Import is retired','late seal cannot revive discarded metadata');
+select throws_ok($$select public.set_import_disposition((select id from test_batch),3,2,'skip','late')$$,
+ '42501','Import review unavailable','late review cannot mutate a discarded batch');
+create temp table corrected_batch as select (public.begin_import_upload(
+ 'e1000000-0000-4000-8000-000000000001','history.csv',
+ (select octet_length(source_bytes) from test_input),'teaching_feedback_csv',
+ (select encode(extensions.digest(source_bytes,'sha256'),'hex') from test_input))->>'id')::uuid id;
+select isnt((select id from corrected_batch),(select id from test_batch),'same key creates a new batch after retirement');
+select public.append_import_chunk((select id from corrected_batch),0,(select encode(source_bytes,'base64') from test_input));
+select is((public.seal_import_upload((select id from corrected_batch),
+ (select encode(extensions.digest(source_bytes,'sha256'),'hex') from test_input))->>'status'),
+ 'sealed','same source hash becomes canonical after retirement');
+select is((public.begin_import_stage((select id from corrected_batch),2,(select headers from test_input),
+ (select jsonb_set(jsonb_set(mapping,'{student2Status}',mapping->'student3Status'),
+ '{student3Status}',mapping->'student2Status') from test_input),'normalizer-v2',date '2020-01-01',date '2026-09-25')->>'status'),
+ 'staging','corrected mapping, parser and history range can stage identical bytes');
+select is((public.append_import_rows((select id from corrected_batch),1,(select rows from test_rows))->>'stage_count')::integer,
+ 2,'new batch accepts rows while original source remains immutable');
+select is((select parser_version from import_private.import_batches where id=(select id from test_batch)),
+ 'normalizer-v1','old pinned parser metadata is unchanged by restaging');
+
+-- Purge erases raw private data and identifying metadata, but retains opaque
+-- IDs/hashes/counts/audit. Linked duplicates cannot retain their old filenames.
+select set_config('import_private.delete_batch','prior-operator-scope',true);
+select is((import_private.retire_import_batch((select id from test_batch),'purge','deletion_request')->>'status'),
+ 'purged','operator purges a discarded batch and its linked duplicates');
+select is(current_setting('import_private.delete_batch',true),'prior-operator-scope',
+ 'purge restores even a pre-existing transaction-local flag');
+select set_config('import_private.delete_batch','',true);
+select is((select count(*)::integer from import_private.import_source_chunks where batch_id=(select id from test_batch)),0,
+ 'purge removes exact source bytes');
+select is((select count(*)::integer from import_private.import_raw where batch_id=(select id from test_batch)),0,
+ 'purge removes raw cells');
+select is((select count(*)::integer from import_private.import_staging where batch_id=(select id from test_batch)),0,
+ 'purge removes proposals, comments and review reasons');
+select ok((select bool_and(status='purged' and source_name='[purged]' and headers is null and column_map is null
+ and parser_version is null and discarded_at is not null and purged_at is not null)
+ from import_private.import_batches where id in ((select id from test_batch),(select id from duplicate_batch))),
+ 'purged canonical and duplicate scrub source metadata but retain terminal records');
+select is((select count(*)::integer from import_private.import_raw where batch_id=(select id from corrected_batch)),2,
+ 'purging the retired generation does not erase the separate corrected generation');
+select is((public.list_import_rows((select id from test_batch),10,1,null,null,null)->>'total_count')::integer,0,
+ 'purged batch remains visible but exposes no rows');
+select throws_ok($$select public.get_import_row((select id from test_batch),2)$$,
+ '42501','Import row unavailable','purged row cannot be read');
+select is((import_private.retire_import_batch((select id from test_batch),'purge','deletion_request')->>'status'),
+ 'purged','purge retry is idempotent');
+select is((select count(*)::integer from public.audit_log where action='import.purged'
+ and entity_id in ((select id::text from test_batch),(select id::text from duplicate_batch))),2,
+ 'purge retry does not duplicate audit');
+select throws_ok($$delete from import_private.import_batches where id=(select id from test_batch)$$,
+ '55000','Import batch metadata is retained','purged tombstone cannot be deleted');
+select ok(not exists(select 1 from public.audit_log where action in ('import.purged','import.discarded')
+ and (detail::text like '%history.csv%' or detail::text like '%manual review%' or detail ? 'source_name')),
+ 'maintenance audit contains no source name or free-form private content');
+
+-- Abandoned partial uploads may be discarded or purged without a sealed hash.
+create temp table abandoned_batch as select (public.begin_import_upload(
+ 'e1000000-0000-4000-8000-000000000003','abandoned.csv',2,'teaching_feedback_csv',repeat('0',64))->>'id')::uuid id;
+select public.append_import_chunk((select id from abandoned_batch),0,'YQ==');
+select is((import_private.retire_import_batch((select id from abandoned_batch),'discard','abandoned_upload')->>'status'),
+ 'discarded','unsealed partial upload can be discarded');
+select is((import_private.retire_import_batch((select id from abandoned_batch),'purge','abandoned_upload')->>'status'),
+ 'purged','unsealed partial upload can be purged');
+select is((select count(*)::integer from import_private.import_source_chunks where batch_id=(select id from abandoned_batch)),0,
+ 'abandoned payload is physically removed');
+select isnt((public.begin_import_upload('e1000000-0000-4000-8000-000000000003','abandoned.csv',2,
+ 'teaching_feedback_csv',repeat('0',64))->>'id')::uuid,(select id from abandoned_batch),
+ 'same deterministic key can restart after purging an unsealed upload');
+select is(pg_temp.non_import_snapshot(),(select value from before_import),
+ 'all session/log/attendance/pay table counts and row digests are unchanged by upload, review, discard, restage and purge');
 select * from finish();
 rollback;
 select 'ROLLBACK_CONFIRMED|'||count(*) from import_private.import_batches
- where upload_key in ('e1000000-0000-4000-8000-000000000001','e1000000-0000-4000-8000-000000000002');
+ where upload_key in ('e1000000-0000-4000-8000-000000000001','e1000000-0000-4000-8000-000000000002','e1000000-0000-4000-8000-000000000003');

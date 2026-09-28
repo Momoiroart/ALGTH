@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { rowUploadPages, sourceChunkBase64, uploadKeyForHash } from './clientModel';
+import { jsonbTextBytes, rowUploadPages, sourceChunkBase64, uploadKeyForHash } from './clientModel';
 import type { TeachingFeedbackRow } from '../../../../../../scripts/import/normalize';
 
 const row = (record: number, cell = 'synthetic'): TeachingFeedbackRow => ({ record, rawCells: [cell], value: null, problems: ['csv_column_count'] });
 describe('bounded private history uploads', () => {
+  it('counts structural separators without mistaking quoted punctuation, Unicode or exponents', () => {
+    const value = { sample: 'ก,:"\\', numeric: [1e21, 1e-7, -1.5e-7, true, null] };
+    const postgresText = '{"sample": "ก,:\\"\\\\", "numeric": [1000000000000000000000, 0.0000001, -0.00000015, true, null]}';
+    expect(jsonbTextBytes(value)).toBe(new TextEncoder().encode(postgresText).length);
+    expect(jsonbTextBytes([])).toBe(2);
+    expect(jsonbTextBytes({})).toBe(2);
+  });
   it('has stable UUID-shaped source identity and rejects malformed fingerprints', () => {
     const hash = '0123456789abcdef'.repeat(4);
     expect(uploadKeyForHash(hash)).toBe(uploadKeyForHash(hash));
@@ -27,5 +34,18 @@ describe('bounded private history uploads', () => {
   });
   it('fails before any upload for an oversized record instead of truncating it', () => {
     expect(() => rowUploadPages([row(2, 'ก'.repeat(200_000))])).toThrow('row_too_large');
+  });
+  it('bounds PostgreSQL jsonb whitespace for dense 128-column pages', () => {
+    const source = Array.from({ length: 100 }, (_, i) => ({
+      ...row(i + 2), rawCells: Array.from({ length: 128 }, () => 'x'.repeat(34)),
+    }));
+    // All keys/cells here contain no punctuation. PostgreSQL emits a space
+    // after every structural comma/colon, unlike compact JSON.stringify.
+    const postgresBytes = (page: unknown) => new TextEncoder().encode(
+      JSON.stringify(page).replace(/([,:])/g, '$1 '),
+    ).length;
+    const pages = rowUploadPages(source);
+    expect(pages.flat()).toHaveLength(source.length);
+    expect(pages.every(page => postgresBytes(page) <= 480 * 1024)).toBe(true);
   });
 });

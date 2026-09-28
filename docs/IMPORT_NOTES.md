@@ -70,6 +70,30 @@ a renamed file must use Resume on the original batch; otherwise the safe
 conflict response is shown. No duplicate history is created. This is a follow-up
 for duplicate-file messaging, not permission to weaken source checks.
 
+## Source retention and recovery
+
+The staging correction adds a private, audited operator lifecycle. A trusted
+database operator can discard a mistaken or abandoned batch, freeing its source
+fingerprint and upload key so the same original file can be staged again with
+corrected settings. Discard preserves the private payload for review; it is not
+deletion. A separate purge erases source chunks, raw cells, proposals, skip
+reasons, filename, headers and mapping. Only an opaque batch record, historical
+counts, hashes and metadata audit events remain. See
+`reviews/2026-09-29-import-lifecycle-design.md` for the exact command and limits.
+
+Duplicate uploads release their redundant byte chunks when sealed. They still
+identify the canonical batch. Retiring that canonical batch retires its linked
+duplicates, so corrected re-upload does not get trapped behind an old mapping.
+Terminal batches cannot accept late upload/staging requests or review changes.
+
+No scheduled purge or automatic retention interval is enabled. The Owner must
+choose a retention period and whether school admins receive a deletion control
+before either is exposed or scheduled. Until then, deletion requests are handled
+by the authorized operator with the private purge command and a bounded reason
+code; source contents and free-text reasons are excluded from the audit log.
+This is source capability only: the shared schema remains uninstalled, and no
+real source data has been deleted or imported during development.
+
 ## Remaining reconciliation
 
 Preserve scheduling overlap and session/author uniqueness constraints. Conflicts

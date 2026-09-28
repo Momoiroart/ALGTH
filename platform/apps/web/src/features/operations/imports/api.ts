@@ -3,6 +3,7 @@ import type { TeachingFeedbackMapping } from '../../../../../../scripts/import/n
 import { IMPORT_PARSER_VERSION, MAX_SOURCE_BYTES, SOURCE_CHUNK_BYTES, sourceChunkBase64, uploadKeyForHash } from './clientModel';
 import type { WireImportRow } from './clientModel';
 import type { ImportApi, ImportBatch, ImportFileInspection, ImportRowDetail, ImportRowSummary } from './types';
+import { ImportSourceError } from './types';
 
 type Json = Record<string, any>;
 type ParsedFile = { headers: string[]; resolvedMapping: TeachingFeedbackMapping; rowCount: number };
@@ -10,6 +11,7 @@ const DEFAULT_RANGE = { from: '2021-10-14', to: '2026-09-25' };
 
 function safeError(error: { code?: string; message?: string } | null, operation?: string): Error {
   if (operation === 'append_import_chunk' && error?.code === '22023' && error.message === 'Chunk retry differs') return new Error('wrong_file');
+  if (['begin_import_stage', 'finish_import_stage'].includes(operation ?? '') && error?.code === '22023' && error.message === 'Stage retry differs') return new Error('settings_pinned');
   if (error?.code === 'PGRST202' || error?.code === '42883') return new Error('not_installed');
   if (error?.code === '42501') return new Error('access_denied');
   if (error?.code === '40001' || error?.code === '55000' || error?.code === '23505') return new Error('conflict');
@@ -63,8 +65,13 @@ function parser(signal?: AbortSignal) {
     const abort = () => { cleanup(); worker.terminate(); reject(new Error('cancelled')); };
     const timer = setTimeout(() => { cleanup(); worker.terminate(); reject(new Error('file_limits')); }, 120_000);
     signal?.addEventListener('abort', abort, { once: true });
-    worker.onmessage = (event: MessageEvent<{ ok: boolean; result: T; code?: string }>) => {
-      cleanup(); if (event.data.ok) resolve(event.data.result); else reject(new Error(event.data.code ?? 'invalid_file'));
+    worker.onmessage = (event: MessageEvent<{ ok: boolean; result: T; code?: string; record?: number; column?: number }>) => {
+      cleanup();
+      if (event.data.ok) resolve(event.data.result);
+      else {
+        const position = (number?: number) => Number.isSafeInteger(number) && number! > 0 ? number : undefined;
+        reject(new ImportSourceError(event.data.code ?? 'invalid_file', position(event.data.record), position(event.data.column)));
+      }
     };
     worker.onerror = () => { cleanup(); reject(new Error('invalid_file')); };
     worker.postMessage(payload, transfers);

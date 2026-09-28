@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { NavLink, useLocation } from 'react-router';
+import { Navigate, NavLink, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { AuditTab, PayTab } from './PayTab';
 import { CalendarWorkspace } from './CalendarWorkspace';
@@ -60,6 +60,8 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
     observer.observe(active);
     return () => observer.disconnect();
   }, [location.pathname, auth.locale]);
+
+  if (!admin && tab === 'imports') return <Navigate to="/teach" replace />;
 
   return (
     <section className="ops-page">

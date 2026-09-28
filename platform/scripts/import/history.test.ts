@@ -58,3 +58,24 @@ test('yearless future dates are quarantined instead of silently choosing the wro
   assert.equal(staged.needsReview, true);
   assert.equal(staged.payable, false);
 });
+
+test('yearless New Year dates cannot silently land almost a year before submission', () => {
+  const submitted = parseTimestamp('31/12/2025, 23:00').value!;
+  assert.deepEqual(parseSessionTime('1/1, 01:00', submitted), { value: null, problems: ['session_year_ambiguous'] });
+  // Explicit years settle the ambiguity; ordinary recent dates retain their year.
+  assert.equal(parseSessionTime('1/1/2025, 01:00', submitted).value, '2024-12-31T18:00:00.000Z');
+  assert.equal(parseSessionTime('1/1/2026, 01:00', submitted).value, '2025-12-31T18:00:00.000Z');
+  assert.equal(parseSessionTime('30/12, 01:00', submitted).value, '2025-12-29T18:00:00.000Z');
+  const staged = parseHistoryFields({ timestamp: '31/12/2025, 23:00', sessionTime: '1/1, 01:00', duration: '1:30', attendance: '1/1', lessons: 'M1L1' });
+  assert.equal(staged.startsAt, null);
+  assert.equal(staged.needsReview, true);
+  assert.equal(staged.payable, false);
+  assert.ok(staged.problems.includes('session_year_ambiguous'));
+});
+
+test('recognized full session dates distinguish invalid values from unsupported formats', () => {
+  for (const input of ['31/2/2026, 12:00', '29/2/2025, 12:00', '1/1/2569, 12:00', '1/1/2026, 24:00', '31/2/26:1200'])
+    assert.deepEqual(parseSessionTime(input, ''), { value: null, problems: ['session_time_invalid'] }, input);
+  assert.deepEqual(parseSessionTime('2026-02-31 12:00', ''), { value: null, problems: ['session_time_format'] });
+  assert.equal(parseSessionTime('29/2/2024, 12:00', '').value, '2024-02-29T05:00:00.000Z');
+});

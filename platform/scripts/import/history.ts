@@ -26,6 +26,7 @@ export function parseTimestamp(input: string): Parsed<string> {
 export function parseSessionTime(input: string, submittedAt: string): Parsed<string> {
   const full = parseTimestamp(input);
   if (full.value) return full;
+  if (full.problems.includes('timestamp_invalid')) return bad('session_time_invalid');
   const match = /^(\d{1,2})\/(\d{1,2}),?\s+(\d{1,2}):(\d{2})$/.exec(input.trim());
   if (!match) return bad('session_time_format');
   const submitted = Date.parse(submittedAt);
@@ -33,8 +34,15 @@ export function parseSessionTime(input: string, submittedAt: string): Parsed<str
   const year = new Date(submitted + 7 * 60 * 60 * 1000).getUTCFullYear();
   const parsed = bangkokDate(Number(match[1]), Number(match[2]), year, Number(match[3]), Number(match[4]));
   if (!parsed) return bad('session_time_invalid');
-  // A future yearless date may mean the previous December; require manual resolution.
-  if (Date.parse(parsed) > submitted + 24 * 60 * 60 * 1000) return bad('session_year_ambiguous');
+  const candidate = Date.parse(parsed);
+  // Do not silently move a yearless January session almost a year backwards
+  // near New Year, or a December session forwards. A closer adjacent year is
+  // evidence of ambiguity, not permission to choose that year automatically.
+  const nearerYear = [year - 1, year + 1].some(otherYear => {
+    const alternative = bangkokDate(Number(match[1]), Number(match[2]), otherYear, Number(match[3]), Number(match[4]));
+    return alternative !== null && Math.abs(Date.parse(alternative) - submitted) < Math.abs(candidate - submitted);
+  });
+  if (candidate > submitted + 24 * 60 * 60 * 1000 || nearerYear) return bad('session_year_ambiguous');
   return ok(parsed);
 }
 

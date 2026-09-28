@@ -1,4 +1,8 @@
-export type ImportBatchState = 'uploading' | 'sealed' | 'staging' | 'staged' | 'duplicate';
+export type ImportBatchState = 'uploading' | 'sealed' | 'staging' | 'staged' | 'duplicate' | 'discarded' | 'purged';
+/** Safe source positions only; never include CSV contents in an error. */
+export class ImportSourceError extends Error {
+  constructor(code: string, public readonly record?: number, public readonly column?: number) { super(code); }
+}
 export type ImportRowFilter = 'all' | 'needs_review' | 'parsed' | 'skipped';
 export type ImportColumnMapping = Record<string, number | null>;
 export type ImportHistoryRange = { from: string; to: string };

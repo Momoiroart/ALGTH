@@ -1,8 +1,32 @@
 import type { TeachingFeedbackRow } from '../../../../../../scripts/import/normalize';
 
 export const MAX_SOURCE_BYTES = 32 * 1024 * 1024;
+export const MAX_IMPORT_COLUMNS = 128;
 export const SOURCE_CHUNK_BYTES = 256 * 1024;
 export const IMPORT_PARSER_VERSION = 'teaching-feedback-v1';
+export const MAX_ROW_PAGE_BYTES = 480 * 1024;
+
+/** PostgreSQL measures jsonb::text: separators have spaces and numbers expand
+ * exponent notation. Count that representation, including UTF-8 string bytes,
+ * so retrying a compact-but-too-large JSON page cannot loop indefinitely. */
+export function jsonbTextBytes(value: unknown): number {
+  const json = JSON.stringify(value);
+  let extra = 0;
+  // Consume whole quoted strings first: commas, colons and exponent-looking
+  // text inside a source cell are data, not JSON formatting. One UTF-8 pass
+  // avoids recursively re-encoding every cell in a wide CSV record.
+  for (const match of json.matchAll(/("(?:\\.|[^"\\])*")|[:,]|(-?\d+(?:\.\d+)?[eE][+-]?\d+)/g)) {
+    if (match[1]) continue;
+    if (match[2]) {
+      const [mantissa, exponent] = match[2].toLowerCase().split('e');
+      const negative = mantissa.startsWith('-') ? 1 : 0;
+      const digits = mantissa.replace(/[-.]/g, '').length;
+      const point = 1 + Number(exponent);
+      extra += negative + (point <= 0 ? 2 - point + digits : point >= digits ? point : digits + 1) - match[2].length;
+    } else extra++;
+  }
+  return new TextEncoder().encode(json).byteLength + extra;
+}
 
 /** Non-secret, deterministic upload identity makes a reload/reselected-file retry safe. */
 export function uploadKeyForHash(hash: string): string {
@@ -23,15 +47,14 @@ export type WireImportRow = {
 };
 /** Size uses encoded bytes (Thai/emoji included), not JavaScript string length. */
 export function rowUploadPages(rows: TeachingFeedbackRow[]): WireImportRow[][] {
-  const encoder = new TextEncoder();
   const pages: WireImportRow[][] = [];
   let page: WireImportRow[] = [], bytes = 2;
   for (const row of rows) {
     const item = { record_no: row.record, raw_cells: row.rawCells, proposal: row.value, problem_codes: row.problems };
-    const size = encoder.encode(JSON.stringify(item)).byteLength + 1;
-    // Below the server's 512 KiB cap even after argument wrapper overhead.
-    if (size > 480 * 1024) throw new Error('row_too_large');
-    if (page.length && (page.length === 100 || bytes + size > 480 * 1024)) {
+    const size = jsonbTextBytes(item) + 2;
+    // Leave headroom below the server's 512 KiB jsonb::text cap.
+    if (size + 2 > MAX_ROW_PAGE_BYTES) throw new Error('row_too_large');
+    if (page.length && (page.length === 100 || bytes + size > MAX_ROW_PAGE_BYTES)) {
       pages.push(page); page = []; bytes = 2;
     }
     page.push(item); bytes += size;
