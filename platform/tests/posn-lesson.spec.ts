@@ -222,6 +222,17 @@ test('C: keyboard only, reduced motion', async ({ page }, info) => {
   // Tab order = visual order. Desktop 1440 is the wide layout: skip link, the code, the working space, then the
   // side panel (Predict, the answer box). Narrow layouts put Predict first (SSR test covers that order).
   await expect(page.locator('.trace-player[data-wide]')).toBeVisible();
+  // Crossing the wide breakpoint moves Predict between the side panel and the page; keyboard focus follows it
+  // (GPT 00:58 review), and a resize never pulls focus away from something else.
+  await page.getByRole('button', { name: t.more }).focus();
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await expect(page.locator('.trace-player[data-wide]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: t.more })).toBeFocused();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('.trace-panel').getByRole('button', { name: t.more })).toBeFocused();
+  await page.locator(`#${id}-answer`).focus();
+  await page.setViewportSize({ width: 1100, height: 900 }); await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator(`#${id}-answer`)).toBeFocused();
   await page.locator('.trace-skip').focus();
   await expect(page.locator('.trace-skip')).toBeVisible();
   await page.keyboard.press('Tab'); await expect(page.locator('.trace-code .trace-code-lines')).toBeFocused();

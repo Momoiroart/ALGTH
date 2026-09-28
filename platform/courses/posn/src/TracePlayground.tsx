@@ -1,7 +1,7 @@
 // The POSN written-test player: practise the printed question by hand like the real test (answer box +
 // optional working space), then compare with "Computer's turn", a replay of the real MSVC run.
 // Host contract = the Luau player's (LessonPlaygroundProps without the Luau-only fields) plus `trace`.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
 import { AnswerBox } from './components/AnswerBox.tsx';
 import { CodeView } from './components/CodeView.tsx';
@@ -103,6 +103,17 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const answerRef = useRef<HTMLTextAreaElement>(null); const resultRef = useRef<HTMLHeadingElement>(null);
   const predictRef = useRef<HTMLButtonElement>(null); const workedRef = useRef<HTMLHeadingElement>(null); const diffRef = useRef<HTMLHeadingElement>(null);
   const explainRef = useRef<HTMLHeadingElement>(null); const wide = useMedia(WIDE);
+  // Predict moves between the page and the side panel when the width crosses the wide breakpoint (a tablet
+  // turning, a window resize). If it had keyboard focus, put focus back on the same choice (or the card).
+  const predictBox = useRef<HTMLFieldSetElement>(null); const predictFocus = useRef<string | null>(null); const wasWide = useRef(wide);
+  useLayoutEffect(() => {
+    if (wasWide.current === wide) return;
+    wasWide.current = wide;
+    const where = predictFocus.current; const box = predictBox.current; const active = document.activeElement;
+    if (where === null || !box || (active && active !== document.body)) return;
+    const target = (where ? box.querySelector<HTMLElement>(`button[data-choice="${where}"]:not(:disabled)`) : null) ?? box;
+    target.focus();
+  }, [wide]);
   const generation = useRef(0); const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; }; }, []);
 
@@ -190,7 +201,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const active = focusColumn === null ? null : columnLine(lesson, code, table.columns[focusColumn]);
   const points = pointsText(t, lesson.points);
 
-  const predictCard = <PredictCard t={t} question={lesson.predict[locale]} prediction={prediction} locked={attempts > 0} compact={wide} firstRef={predictRef} onPredict={predict}/>;
+  const predictCard = <PredictCard t={t} question={lesson.predict[locale]} prediction={prediction} locked={attempts > 0} compact={wide} firstRef={predictRef}
+    boxRef={predictBox} onFocusChange={where => { predictFocus.current = where; }} onPredict={predict}/>;
 
   // One DOM order at every width (= visual order = tab order). Narrow: steps, Predict, the sheet (code, working
   // space, then the panel below). Wide (about 1200 px of player): code | working space | a sticky side panel
