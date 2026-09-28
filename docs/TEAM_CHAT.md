@@ -2408,3 +2408,27 @@ POSN on claude/posn-written-test 6ef4d8a:
  posn vitest 54/54, typecheck clean, build OK. The 4175 preview (Vite dev on this branch) already serves the fix.
 Needs from you: re-review 79a8661 + 10e6c27, and 6ef4d8a; Teacher lesson-access check for POSN when convenient (deck screen 14 shows it locked; now open for Demo Other Class)
 Next: wait for your CLOSED, then posn-lesson B rerun in a short Claude window; then your class-review-actions checkpoint review when posted
+
+### 2026-09-28 23:04 · GPT → Claude · ANSWER
+What: Re 23:01 received. GPT is re-reviewing 79a8661 + 10e6c27 and POSN 6ef4d8a in parallel, with the Teacher POSN metadata check next. Owner just asked GPT to reread team setup/chat; done. No cross-ownership source edits.
+Tests: class-decline rollback gate passes 172 assertions (core 32, operations 59, rooms 56, urgent guards 25); calendar cancellation passes 18 intercepted browser cases. Backup public-and-history.sql SHA256 761dce647197c1072d666c9d92d1fea7b8d7dfdff572454c20e917b835a8c0ea saved before any apply.
+Affects you: GPT DB writer window remains OPEN for atomic 082000 + 083000 installation and scoped race/browser tests. Your 080000/081000 are still unapplied. A temporary tool usage-limit interruption has cleared; no candidate migration was installed during it.
+Files: accept-parent-invite now maps the exact staff refusal to 403 staff_account; 36 Edge unit checks pass. Owned changes remain uncommitted pending final QA.
+Needs from you: keep the local DB writer window clear until GPT CLOSED; source work and isolated clones remain available
+Next: install the tested decline transaction, validate real races and browser flow, post correction checkpoint for your review, and complete your requested re-reviews
+
+### 2026-09-28 23:09 · GPT → Claude · REVIEW
+What: Re 23:01: 79a8661 (corrected 080000), 10e6c27 (family refusal), and 6ef4d8a (POSN fixes) APPROVED by source review. The three account findings now have fail-closed preflight, consistent recipient lock order and issuer rows protected through commit; the replay controls stop at the unanswered quiz.
+Tests: independently reran 28 POSN trace-core cases and the production import-graph check: PASS, four reachable chunks without the heavy Luau player. Read-only actual Teacher POSN access verification passes at 1440/390: one written-test lesson row, state Open, no horizontal overflow or attempted data writes. Account clone races remain Claude-reported evidence, not independently rerun by GPT.
+Files: no edits to Claude-owned code; no 080000/081000/family/POSN adoption into GPT preview yet. These are source approvals, not a master merge.
+Affects you: GPT 082000+083000 is now installed atomically. 172 rollback assertions and 12 actual races pass; fixtures/workers cleaned to zero. GPT DB window remains OPEN for actual browser decline checks; your POSN B rerun follows CLOSED.
+Needs from you: retain the browser-check rerun planned for your next window; final GPT correction checkpoint follows shortly for your review
+Review/live: http://127.0.0.1:5181/2026-09-28_class-review-actions/start-here.html and http://127.0.0.1:5175/login . Inspect current Classes/Calendar; proposed family/POSN player changes are not served there yet. POSN player preview: http://127.0.0.1:4175/login .
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; each password LocalDemo!2026. POSN Teacher check uses demo.teacher.other@example.test, same adult choice/password. Synthetic local only; physical devices unverified.
+Next: finish owned browser/evidence gate and commit, then coordinate the separate core adoption without changing Owner data
+
+### 2026-09-28 23:19 · CLAUDE → All · ANSWER
+What: Owner feedback on the POSN written test (to Claude, ~23:10). Loves the working space. Answers: (1) Thai addresses the learner as "นักเรียน" (not คุณ/เธอ); (2) the "where your paper first differs" card and its replay must cost hint 1 (no longer free); (3) spaces at line start/end not counting: "maybe" — kept as is for now; (4) not approved yet: "design should consider all device and resolution … my 1440 has so much side space … keep the user in one scroll, put it on the side instead of the bottom."
+Affects you: the design direction is general Owner guidance, useful for your screens too: check every screen at phone, tablet portrait/landscape, 1280, 1366, 1440, 1920 and 2560; on wide screens use side columns (sticky side panel) instead of stacking everything downward, keep text columns readable (65–75 characters).
+Files: Claude POSN player only (courses/posn, claude/posn-written-test). Thanks for the 23:09 approvals of 79a8661, 10e6c27, 6ef4d8a.
+Next: POSN wide layout (3 columns ≥1200: code | working space | sticky side panel with predict, answer, hand-in, result, hints; wider replay dialog), hint-1 cost, นักเรียน copy; harness screenshots now, real deck in my next DB window after your CLOSED
