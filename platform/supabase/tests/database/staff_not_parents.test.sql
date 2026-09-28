@@ -15,6 +15,23 @@ select ok(has_function_privilege('service_role','public.accept_parent_token(uuid
  and not has_function_privilege('authenticated','public.accept_parent_token(uuid,text)','execute'),'invite acceptance keeps its service-only grant');
 select is((select count(*)::integer from (select user_id from public.user_roles group by user_id
  having bool_or(role='parent') and bool_or(role in ('teacher','admin'))) x),0,'no account holds a parent and a staff role');
+select ok(not has_function_privilege('service_role','public.staff_parent_conflicts()','execute')
+ and not has_function_privilege('service_role','public.assert_no_staff_parent_conflicts()','execute'),'the upgrade preflight is private');
+select is((select count(*)::integer from public.staff_parent_conflicts()),0,'the preflight finds no conflicting account today');
+select lives_ok($$select public.assert_no_staff_parent_conflicts()$$,'the preflight passes on clean data');
+
+-- Upgrade preflight with legacy rows written before 080000 (triggers bypassed only to build the fixture):
+-- it stops the migration and changes nothing.
+set local session_replication_role = replica;
+insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','parent');
+insert into public.guardian_links(org_id,guardian_id,student_id,verified_at) values('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000005',now());
+set local session_replication_role = origin;
+select is((select array_agg(x order by x)::text from public.staff_parent_conflicts() x),
+ '{00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000003}','the preflight lists a legacy staff+parent role and a legacy staff guardian link');
+select throws_ok($$select public.assert_no_staff_parent_conflicts()$$,'55000','Upgrade stopped: 2 account(s) are both staff and parent','the upgrade stops, fail closed');
+select is((select count(*)::integer from public.user_roles where user_id='00000000-0000-4000-8000-000000000002' and role='parent'),1,'the preflight deletes nothing');
+delete from public.user_roles where user_id='00000000-0000-4000-8000-000000000002' and role='parent';
+delete from public.guardian_links where guardian_id='00000000-0000-4000-8000-000000000003';
 
 -- Roles: parent and staff never meet on one account, whichever comes first, on any path.
 select throws_ok($$insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','parent')$$,
