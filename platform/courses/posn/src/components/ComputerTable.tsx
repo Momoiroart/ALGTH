@@ -1,0 +1,40 @@
+// The computer's own table, filled from the compiled trace up to the replay step. Where the learner's
+// sheet has a different value it says "yours X"; the first difference gets a flag.
+import { Flag } from 'lucide-react';
+import { fill, norm } from '../trace-core.ts';
+import { Prose } from './Prose.tsx';
+import { columnName, type Ctx } from './shared.ts';
+
+export function ComputerTable({ ctx, at, mine, flag, caption }: {
+  ctx: Ctx; at: number; mine: string[][]; flag: { round: number; col: number } | null; caption: string;
+}) {
+  const { t, lesson, rounds } = ctx; const table = lesson.table;
+  const visible = rounds.rows.filter(round => table.columns.some(column => (round.cells[column.id]?.revealAt ?? Infinity) < at));
+  return (
+    <table className="trace-table trace-ctable">
+      <caption>{caption}</caption>
+      <colgroup><col className="trace-col-round"/>{table.columns.map(column => <col key={column.id}/>)}</colgroup>
+      <thead>
+        <tr><td/>{table.columns.map(column => <th key={column.id} scope="col"><Prose text={columnName(t, column)}/></th>)}</tr>
+      </thead>
+      <tbody>
+        {visible.map((round, r) => (
+          <tr key={round.start}>
+            <th scope="row">{fill(t.round, { n: r + 1 })}</th>
+            {table.columns.map((column, c) => {
+              const cell = round.cells[column.id]; const shown = !!cell && cell.revealAt < at;
+              const yours = norm(mine[r]?.[c]); const flagged = !!flag && flag.round === r && flag.col === c;
+              const differs = yours !== '' && ((shown && yours !== cell.value) || flagged);
+              return (
+                <td key={column.id} data-flag={flagged || undefined}>
+                  <span translate="no">{shown ? cell.value : ''}</span>
+                  {differs && <span className="trace-yours">{flagged && <Flag size={14} aria-hidden="true"/>}{fill(t.yours, { mine: yours })}{flagged && <span className="trace-sr"> ({t.firstDifference})</span>}</span>}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

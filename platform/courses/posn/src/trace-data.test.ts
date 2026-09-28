@@ -1,0 +1,86 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { buildTrace, lf, readEvidence } from '../scripts/trace-build.ts';
+import { lessonSlugs } from './catalog.ts';
+import { narrationCopy, traceCopy } from './copy.ts';
+import { traceLessons } from './lessons.ts';
+import { codeLines, deriveRounds, fill, lines, outputChecks, traceFacts } from './trace-core.ts';
+import type { Copy } from './types.ts';
+
+// Evidence and lockstep checks for EVERY trace lesson. CI has no compiler: it re-derives the committed
+// trace JSON from the committed MSVC evidence and checks every id and text against it.
+const root = new URL('../', import.meta.url);
+const read = (path: string) => lf(readFileSync(new URL(path, root), 'utf8'));
+const metadata = JSON.parse(read('lesson-metadata.json')) as { id: string; courseId: string; title: Copy; contentVersion: string; checkIds: string[] }[];
+const seed = read('../../supabase/seed/20_learning.sql');
+const THAI = /[฀-๿]/;
+
+for (const lesson of traceLessons) {
+  const trace = await lesson.trace();
+  const rounds = deriveRounds(trace, lesson.table, codeLines(lesson.code));
+  const facts = traceFacts(trace, rounds, lesson.table);
+  const answer = lines(trace.stdout, lesson.spacing).join('\n');
+  describe(`${lesson.id}: truth comes from the compiled C`, () => {
+    it('the committed trace JSON is exactly what trace-build derives from the committed MSVC evidence', () =>
+      expect(buildTrace(readEvidence(root, lesson.id))).toEqual(trace));
+    it('the code shown is the paper’s code, and stdout is the clean program’s output', () => {
+      expect(lesson.code).toBe(read(`exams/${lesson.id}.display.txt`).replace(/\n$/, ''));
+      expect(trace.stdout).toBe(read(`exams/${lesson.id}.out`));
+    });
+    it('has a round for every table row the learner could need, and a loop exit', () => {
+      expect(rounds.rows.length).toBeGreaterThan(lesson.table.example);
+      expect(rounds.exit === null).toBe(false);
+      for (const round of rounds.rows) for (const column of lesson.table.columns) expect(round.cells[column.id]?.revealAt ?? -1).toBeGreaterThan(-1);
+    });
+    it('every quiz stop asks about a value the trace really writes at that step', () => {
+      for (const stop of lesson.quiz) expect(trace.steps[stop.at].set?.[stop.var] === undefined).toBe(false);
+    });
+  });
+  describe(`${lesson.id}: ids and text stay in lockstep`, () => {
+    const ids = outputChecks(lesson.id, trace.stdout, lesson.spacing).map(check => check.id);
+    const meta = metadata.find(row => row.id === lesson.id)!;
+    it('check ids = lesson-metadata.json = the seed row’s check_ids; the seed row is kind trace with the version and title', () => {
+      expect(meta.checkIds).toEqual(ids);
+      expect(meta.courseId).toBe('posn');
+      expect(meta.title).toEqual(lesson.title);
+      const row = seed.split('\n').find(line => line.startsWith('insert into public.lessons') && line.includes(`,'${lesson.id}',`))!;
+      expect(row).toContain(`'${JSON.stringify(ids)}'`);
+      expect(row).toContain(`'trace'`);
+      expect(row).toContain(`'${meta.contentVersion}'`);
+      expect(row).toContain(JSON.stringify(lesson.title));
+      expect(seed).toMatch(new RegExp(`insert into public\\.course_versions\\([^)]*\\) values\\('[^']*','[^']*','[^']*','${meta.contentVersion}',true\\)`));
+    });
+    it('slug is in the catalog', () => expect(lessonSlugs.has(lesson.id)).toBe(true));
+    it('never shows a known wrong answer, and every worked number is filled from the trace', () => {
+      const texts: Copy[] = [lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.recap.did, lesson.recap.changed, lesson.recap.bigIdea, lesson.recap.tryAtHome, lesson.notePrompt, lesson.source, lesson.citation, ...lesson.hints, ...lesson.habits, ...Object.values(lesson.lineNotes).filter(Boolean) as Copy[], ...lesson.quiz.flatMap(stop => [stop.prompt, stop.why, stop.notYet])];
+      for (const copy of texts) for (const locale of ['en', 'th'] as const) {
+        const text = fill(copy[locale], facts);
+        for (const wrong of lesson.forbidden) expect(text).not.toMatch(new RegExp(`\\b${wrong}\\b`));
+        expect(text).not.toMatch(/\{(output|series|sums|rounds|exit|first|last)\}/);
+      }
+      expect(fill(lesson.worked.en, facts)).toContain(`${facts.series} = ${answer}`);
+      for (const copy of lesson.hints) for (const locale of ['en', 'th'] as const) expect(copy[locale]).not.toMatch(new RegExp(`\\b${answer}\\b`));
+    });
+    it('every lesson text exists in both languages, and the Thai text is Thai', () => {
+      const all: Copy[] = [lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.notePrompt, lesson.source, lesson.citation, lesson.paper.name, ...Object.values(lesson.recap), ...lesson.hints, ...lesson.habits];
+      for (const copy of all) { expect(copy.en.trim().length).toBeGreaterThan(0); expect(copy.th).toMatch(THAI); expect(copy.th === copy.en).toBe(false); }
+    });
+  });
+}
+
+describe('player copy', () => {
+  it('has the same keys in English and Thai, and no Thai string is left in English', () => {
+    expect(Object.keys(traceCopy.th).sort()).toEqual(Object.keys(traceCopy.en).sort());
+    expect(Object.keys(narrationCopy.th).sort()).toEqual(Object.keys(narrationCopy.en).sort());
+    for (const [key, value] of Object.entries(traceCopy.th)) {
+      const texts = Array.isArray(value) ? value : [value];
+      for (const text of texts) expect(`${key}: ${text}`).toMatch(THAI);
+    }
+  });
+  it('catalog slugs are exactly the shipped lessons', () => expect([...lessonSlugs].sort()).toEqual(traceLessons.map(lesson => lesson.id).sort()));
+  it('POSN slugs never collide with Luau lesson ids (the course map keys playable lessons by course + slug)', () => {
+    const luau = (JSON.parse(read('../luau/lesson-metadata.json')) as { id: string }[]).map(row => row.id);
+    expect(luau.length).toBeGreaterThan(0);
+    for (const slug of lessonSlugs) expect(luau).not.toContain(slug);
+  });
+});

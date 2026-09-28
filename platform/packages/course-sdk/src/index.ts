@@ -1,7 +1,7 @@
 // Phase 0 establishes package boundaries, not the lesson/runtime contract.
 // Runtime permissions, cancellation and bilingual lesson schemas are reviewed
 // before migrating the existing course engines in their roadmap phases.
-export const courseIds = ["luau", "robotics"] as const;
+export const courseIds = ["luau", "robotics", "posn"] as const;
 export type CourseId = (typeof courseIds)[number];
 
 export interface PlannedCourse {

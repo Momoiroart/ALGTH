@@ -1,0 +1,95 @@
+// The optional working space: one row per round of the loop, one column per loop line in running order.
+// Never marked. Round 1 is a given example; the sheet starts with a few rows and is never pre-sized to
+// the true round count (counting the rounds is the trap).
+import type { KeyboardEvent } from 'react';
+import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
+import { fill } from '../trace-core.ts';
+import { Prose } from './Prose.tsx';
+import { columnLine, type Ctx } from './shared.ts';
+
+export interface CellFlag { round: number; col: number; invalid: boolean }
+
+export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onWatchExample, onAdd, onRemove }: {
+  ctx: Ctx; rows: string[][]; flag: CellFlag | null; focusColumn: number | null; canAdd: boolean; canRemove: boolean;
+  onEdit: (row: number, col: number, value: string) => void; onFocusColumn: (col: number | null) => void;
+  onWatchExample: () => void; onAdd: () => void; onRemove: () => void;
+}) {
+  const { id, t, lesson, rounds, code } = ctx; const table = lesson.table; const width = table.columns.length;
+  const strip = focusColumn === null ? { line: table.round.line, hl: null } : columnLine(lesson, code, table.columns[focusColumn]);
+  const stripCode = (code[strip.line - 1] ?? '').trim();
+  const cellId = (round: number, col: number) => `${id}-r${round}-c${col}`;
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>, round: number, col: number) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    const next = document.getElementById(col + 1 < width ? cellId(round, col + 1) : cellId(round + 1, 0)) ?? document.getElementById(`${id}-answer`);
+    next?.focus();
+  };
+  return (
+    <section className="trace-scratch" aria-labelledby={`${id}-work-title`}>
+      <h3 id={`${id}-work-title`}>{t.workingTitle}</h3>
+      <p id={`${id}-work-help`} className="trace-help">{t.workingHelp}</p>
+      <div className="trace-focus-line" aria-hidden="true">
+        <ArrowRight size={16} strokeWidth={2.5}/> {fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr">{stripCode}</code>
+      </div>
+      <table className="trace-table" aria-describedby={`${id}-work-help`}>
+        <caption className="trace-sr">{t.workingCaption}</caption>
+        <colgroup><col className="trace-col-round"/>{table.columns.map(column => <col key={column.id}/>)}</colgroup>
+        <thead>
+          <tr>
+            <td/>
+            {table.columns.map((column, c) => (
+              <th key={column.id} scope="col" id={`${id}-col-${c}`}>
+                <span className="trace-sr"><Prose text={column.at === 'start' ? `${column.var}, ${t.roundStart}` : `${fill(t.line, { n: column.line })}, ${column.code}, ${fill(t.writes, { var: column.var })}`}/></span>
+                <span aria-hidden="true" className="trace-col-head">
+                  {column.at === 'start'
+                    ? <><code translate="no" lang="en" dir="ltr">{column.var}</code><small>{t.roundStart}</small></>
+                    : <><small>{fill(t.line, { n: column.line })}</small><code className="trace-col-code" translate="no" lang="en" dir="ltr">{column.code}</code><span>→ <code translate="no" lang="en" dir="ltr">{column.var}</code></span></>}
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rounds.rows.slice(0, table.example).map((round, r) => (
+            <tr key={`example-${r}`} data-example="">
+              <th scope="row">{fill(t.round, { n: r + 1 })}{' '}<small>{t.example}</small></th>
+              {table.columns.map(column => (
+                <td key={column.id}><span translate="no">{round.cells[column.id]?.value ?? ''}</span><span className="trace-sr"> {t.given}</span></td>
+              ))}
+            </tr>
+          ))}
+          {rows.map((row, i) => {
+            const round = i + table.example;
+            return (
+              <tr key={round}>
+                <th scope="row" id={`${id}-row-${round}`}>{fill(t.round, { n: round + 1 })}</th>
+                {row.map((value, c) => {
+                  const flagged = !!flag && flag.round === round && flag.col === c;
+                  return (
+                    <td key={c} data-flag={flagged || undefined}>
+                      <input id={cellId(round, c)} value={value} maxLength={12} inputMode="numeric" enterKeyHint="next" autoComplete="off" autoCorrect="off"
+                        autoCapitalize="off" spellCheck={false} aria-labelledby={`${id}-row-${round} ${id}-col-${c}`}
+                        placeholder={i === 0 ? table.columns[c].guide : undefined}
+                        aria-invalid={flagged && flag.invalid ? true : undefined} aria-describedby={flagged ? `${id}-diff` : undefined}
+                        onChange={event => onEdit(i, c, event.target.value)} onFocus={() => onFocusColumn(c)} onBlur={() => onFocusColumn(null)}
+                        onKeyDown={event => onKeyDown(event, round, c)}/>
+                      {flagged && <span className="trace-flag"><Flag size={14} aria-hidden="true"/>{t.firstDifference}</span>}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <div className="trace-row">
+        <button type="button" className="trace-btn" onClick={onWatchExample}><Play size={18} aria-hidden="true"/>{t.watchExample}</button>
+        {canAdd
+          ? <button type="button" id={`${id}-add`} className="trace-btn" onClick={onAdd}><Plus size={18} aria-hidden="true"/>{t.addRound}</button>
+          : <p className="trace-help">{fill(t.maxRounds, { n: table.maxRows })}</p>}
+        {canRemove && <button type="button" className="trace-btn" onClick={onRemove}><Minus size={18} aria-hidden="true"/>{t.removeRound}</button>}
+      </div>
+    </section>
+  );
+}
+

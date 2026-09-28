@@ -1,0 +1,191 @@
+import { readFileSync } from 'node:fs';
+import { test, expect, type Page, type TestInfo } from '@playwright/test';
+import { traceCopy } from '../../courses/posn/src/copy';
+import { posn2560q1 as lesson } from '../../courses/posn/src/lessons/theory2560';
+import { codeLines, deriveRounds, fill, lines } from '../../courses/posn/src/trace-core';
+import type { CompiledTrace } from '../../courses/posn/src/types';
+import { freshLearner, pinPosn, posnLesson } from '../support/learner';
+import { runLocalSql, seedPassword } from '../support/local-db';
+import { capture } from './support';
+
+// Owner review pack: the POSN written-test lesson (theory2560 page 2 question 1) at PC 1440, tablet 834
+// and phone 390, in English, Thai and dark mode. Run (in a DB window only): REVIEW_TOPIC=posn-written-test pnpm review posn.review
+// Synthetic learners only (each removed after its test); the answer typed is the compiled program's output.
+const cleanups: (() => void)[] = [];
+test.afterEach(() => { while (cleanups.length) cleanups.pop()!(); });
+
+const trace = JSON.parse(readFileSync(new URL('../../courses/posn/src/traces/posn-2560-q1.trace.json', import.meta.url), 'utf8')) as CompiledTrace;
+const rounds = deriveRounds(trace, lesson.table, codeLines(lesson.code));
+const grid = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id].value));
+const answer = lines(trace.stdout).join('\n');
+const id = lesson.id; const cell = (round: number, col: number) => `#${id}-r${round}-c${col}`;
+const devices = ['desktop', 'tablet', 'phone'];
+const unit = 'e1300000-0000-4000-8000-000000002560';
+type Locale = 'en' | 'th';
+const lang = (locale: Locale, dark = false) => `${locale === 'en' ? 'English' : 'ไทย'}${dark ? ', dark' : ''}`;
+
+async function signIn(page: Page, user: string, locale: Locale) {
+  await page.goto('/login');
+  await page.locator('.language-switch select').selectOption(locale);
+  await page.locator('#login-identifier').fill(user);
+  await page.locator('#login-password').fill(seedPassword);
+  await page.locator('form .auth-primary').click();
+  await expect(page).toHaveURL(/\/learn$/);
+}
+async function learnerWithPosn(slot: number, open: boolean, dark = false) {
+  const learner = freshLearner(slot); cleanups.push(learner.remove); pinPosn(learner.classId);
+  if (open) runLocalSql(`update public.class_lesson_access set state='open',open_at=null where class_id='${learner.classId}' and lesson_id='${posnLesson}';`);
+  if (dark) runLocalSql(`update public.student_profiles set theme_mode='dark' where user_id='${learner.id}';`);
+  return learner;
+}
+const handIn = (page: Page) => page.locator('.trace-answer .trace-btn[data-primary]').click();
+async function writeRounds(page: Page, from: number, to: number, value: (round: number, col: number) => string) {
+  for (let round = from; round <= to; round++) {
+    while (await page.locator(cell(round, 0)).count() === 0) await page.locator(`#${id}-add`).click();
+    for (let col = 0; col < lesson.table.columns.length; col++) await page.locator(cell(round, col)).fill(value(round, col));
+  }
+}
+const slip = (round: number, col: number) => (round === 4 && col === 2 ? '22' : grid[round][col]);
+const shot = (page: Page, info: TestInfo, key: string, id: string, title: string, check: string, fullPage = false) =>
+  capture(page, info, { id: `${id}-${key}`, title: `${title} (${key.startsWith('th') ? lang('th', key.endsWith('dark')) : lang('en', key.endsWith('dark'))})`, check, fullPage });
+
+for (const locale of ['en', 'th'] as const) {
+  test(`${locale} POSN written test: slip, first difference, pass`, async ({ page }, info) => {
+    test.setTimeout(240_000);
+    const t = traceCopy[locale]; const learner = await learnerWithPosn(160 + devices.indexOf(info.project.name) * 2 + (locale === 'en' ? 0 : 1), false);
+    await signIn(page, learner.username, locale);
+
+    await page.goto(`/learn/courses?unit=${unit}`);
+    await expect(page.locator('.lesson-tile')).toHaveCount(1);
+    await shot(page, info, locale, '01-locked', 'Course map: the POSN unit, lesson locked', `Unit "${locale === 'en' ? 'POSN · Camp 1 · 2560 paper' : 'สอวน. · ค่าย 1 · ข้อสอบปี 2560'}" with one locked card "${lesson.title[locale]}". The lesson cannot be opened until the teacher opens it.`, true);
+
+    runLocalSql(`update public.class_lesson_access set state='open',open_at=null where class_id='${learner.classId}' and lesson_id='${posnLesson}';`);
+    await page.goto(`/learn/lesson/${posnLesson}`);
+    await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
+    await shot(page, info, locale, '02-open', 'First open: the practice sheet', 'PC (1440): three columns in one screen — the printed code | the working space | a side panel with Predict, the answer box and Hand in (hints below). Tablet/phone: Predict above the sheet. Step bar "Step 1 of 5 · Predict"; Predict first; label "Practice sheet · based on the POSN … 2560 theory paper · question 1 of 9" and a "1 point" chip (never "EXAM PAPER"); the 15 printed lines incl. conio.h and getch(); working space with round 1 given and only 3 rows; answer box; hints open from the start.', true);
+
+    await page.locator(cell(1, 2)).focus();
+    await shot(page, info, locale, '03-focus', 'A working-space box has focus', 'PC/tablet: line 9 of the code gets the arrow, a bar and "sum = sum + y;" underlined. Phone: the strip above the table reads "line 9 · sum = sum + y;". Faint formulas only in round 2.');
+
+    await handIn(page);
+    await shot(page, info, locale, '04-empty', 'Hand in with an empty answer', 'The answer box has focus and the message "Write your answer in the answer box first." sits right under it. Nothing is recorded.');
+
+    await page.getByRole('button', { name: t.more }).click();
+    await writeRounds(page, 1, 4, slip);
+    await page.locator(`#${id}-answer`).fill('112');
+    await handIn(page);
+    await expect(page.locator(`#${id}-result`)).toBeFocused({ timeout: 30_000 });
+    await shot(page, info, locale, '05a-slip', 'Hand-in 1: not yet (the first difference costs hint 1)', '"Hand-in 1: Not yet"; "0 of 1 point"; the two checks with icons and words; then the button "Show where my paper first differs — uses hint 1" with its cost ("you keep your XP but lose the +20 no-hint bonus"). No flag on the paper yet.');
+    await page.getByRole('button', { name: t.diffUnlock }).click();
+    await expect(page.locator(`#${id}-diff`)).toBeVisible({ timeout: 30_000 });
+    await shot(page, info, locale, '05b-first-difference', 'After hint 1: where the paper first differs', 'Hints say "1 of 2 used" and show hint 1. The dashed card "Round 5, column “line 9 → sum”: your paper says 22." The round-5 sum box has a dashed border and a "First difference" flag.');
+
+    await page.locator(`#${id}-diff`).getByRole('button', { name: t.watchToThere }).click();
+    await expect(page.locator('dialog.trace-replay[open]')).toBeVisible();
+    await shot(page, info, locale, '06-replay-24', 'Computer’s turn, paused at the first difference', 'Header "Step 24 · Round 5 · x = 4" (no total). Line 8 is running; boxes x 4, y 8 "was 7", sum 12; loop check "4<=10 is true: round 5 runs"; screen empty; the pause reason; the computer’s table shows "yours 22" with a flag in round 5.');
+    await page.keyboard.press('Escape');
+
+    await page.locator(cell(4, 2)).fill(grid[4][2]);
+    await writeRounds(page, 5, rounds.rows.length - 1, (round, col) => grid[round][col]);
+    await page.locator(`#${id}-answer`).fill(answer);
+    await handIn(page);
+    await expect(page.locator('.lesson-celebration')).toContainText('+60 XP', { timeout: 30_000 });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await shot(page, info, locale, '09-pass', 'Hand-in 2: exactly right, +60 XP', 'Banner "+60 XP" (50 + 10 correct prediction; no +20 because hint 1 showed the first difference). Step bar moves to Explain. The result card says "Exactly right!" and "1 of 1 point".');
+
+    await page.locator('.trace-explain .trace-btn[data-primary]').click();
+    await page.keyboard.press('End');
+    await expect(page.locator('dialog.trace-replay[open] .trace-screen')).toContainText('↵');
+    await shot(page, info, locale, '10-replay-end', 'The full replay, to the end', 'Header "Step 60 of 60". The screen shows the printed output with ↵. The sentence says the program ends and what the screen shows. Line 14 getch() waits and prints nothing.');
+    await page.keyboard.press('Escape');
+
+    await page.locator(`#${id}-note`).fill(locale === 'en' ? 'Line 10 changes y after sum used it.' : 'บรรทัด 10 เปลี่ยน y หลังจาก sum ใช้ไปแล้ว');
+    await page.locator('.trace-explain').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '11-explain', 'Explain and the notebook', 'Explain: "Watch the computer trace it", "Your paper vs the computer: 11 of 11 rounds match", four exam habits filled from the trace (e.g. "runs 11 rounds: x = 0 … 10"), Keep this idea (did / found / big idea / try at home "x<=4"), Practise again; then "A thought worth keeping".', true);
+
+    await page.goto(`/learn/courses?unit=${unit}`);
+    await expect(page.locator('.lesson-tile[data-state=mastered]')).toBeVisible({ timeout: 30_000 });
+    await shot(page, info, locale, '12-map-mastered', 'Course map after the pass', 'The POSN card is now Mastered.', true);
+  });
+
+  test(`${locale} POSN written test: hints, quiz, Show one answer`, async ({ page }, info) => {
+    test.setTimeout(180_000);
+    const t = traceCopy[locale]; const learner = await learnerWithPosn(166 + devices.indexOf(info.project.name) * 2 + (locale === 'en' ? 0 : 1), true);
+    await signIn(page, learner.username, locale);
+    await page.goto(`/learn/lesson/${posnLesson}`);
+    await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
+    await page.getByRole('button', { name: fill(t.revealHint, { n: 1 }) }).click();
+    await page.getByRole('button', { name: fill(t.watchRound, { round: 2 }) }).click();
+    const dialog = page.locator('dialog.trace-replay[open]');
+    await dialog.getByRole('button', { name: t.next }).click();
+    await expect(dialog.locator('.trace-quiz')).toBeVisible();
+    await shot(page, info, locale, '07-hint1-quiz', 'Hint 1, then the quiz stop in the replay', '"Your turn": "y is 1 right now. Line 8 runs: y = x*2, and x is 1. What will y be?" with an answer box, Check and Show me. Next, Play and Next round are paused until it is answered.');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: fill(t.revealHint, { n: 2 }) }).click();
+    await page.getByRole('button', { name: t.showAnswer }).click();
+    await expect(page.locator('dialog.trace-confirm[open]')).toBeVisible();
+    await shot(page, info, locale, '08a-confirm', 'Show one answer asks first', 'A dialog: "Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson." with "Open it" / "Not now".');
+    await page.locator('dialog.trace-confirm[open]').getByRole('button', { name: t.confirmYes }).click();
+    await expect(page.locator('.trace-worked')).toBeVisible();
+    await page.locator('.trace-worked').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '08b-worked', 'The worked answer, filled from the compiled run', 'Worked answer "… 0 + 2 + 4 + … + 20 = 110 …", then the computer’s full table (11 rounds) and "Watch the computer trace it". The learner still hands in their own answer.');
+  });
+}
+
+test.describe('wide screen (1920 x 1080)', () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+  for (const locale of ['en', 'th'] as const) {
+    test(`${locale} 1920: the whole task in one screen`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop', 'one wide pass, on the desktop project');
+      test.setTimeout(180_000);
+      const t = traceCopy[locale]; const learner = await learnerWithPosn(176 + (locale === 'en' ? 0 : 1), true);
+      await signIn(page, learner.username, locale);
+      await page.goto(`/learn/lesson/${posnLesson}`);
+      await expect(page.locator('.trace-player[data-wide]')).toBeVisible({ timeout: 30_000 });
+      await shot(page, info, locale, 'W1-open-1920', 'Wide screen: everything in one screen', 'At 1920 x 1080 nothing is below the fold: step bar, question, the printed code, the working space and the side panel (Predict, answer box, Hand in, hints). The player uses the width (up to 1760 px) instead of a narrow centre column.');
+      await page.getByRole('button', { name: t.more }).click();
+      await writeRounds(page, 1, 4, slip);
+      await page.locator(`#${id}-answer`).fill('112');
+      await handIn(page);
+      await expect(page.locator(`#${id}-result`)).toBeFocused({ timeout: 30_000 });
+      await shot(page, info, locale, 'W2-handed-in-1920', 'Wide: the result right under Hand in', 'Predict has shrunk to one line; the result card sits under Hand in in the side panel, next to the paper, with "Show where my paper first differs — uses hint 1".');
+      await page.getByRole('button', { name: t.diffUnlock }).click();
+      await expect(page.locator(`#${id}-diff`)).toBeVisible();
+      await shot(page, info, locale, 'W3-first-difference-1920', 'Wide: the first difference beside the paper', 'The flagged round-5 sum box (table, middle) and the difference card (side panel) are on screen together.');
+      await page.locator(`#${id}-diff`).getByRole('button', { name: t.watchToThere }).click();
+      await expect(page.locator('dialog.trace-replay[open] .trace-replay-table')).toBeVisible();
+      await shot(page, info, locale, 'W4-replay-1920', 'Wide replay: three columns', 'The replay dialog is wider: code | memory boxes, loop check, screen and sentence | the computer’s table (open, with "yours 22" flagged). Controls stay at the bottom.');
+    });
+  }
+});
+
+test('dark mode: contrast of the sheet, the result and the replay', async ({ page }, info) => {
+  test.setTimeout(180_000);
+  const t = traceCopy.en; const learner = await learnerWithPosn(172 + devices.indexOf(info.project.name), true, true);
+  await signIn(page, learner.username, 'en');
+  await page.goto(`/learn/lesson/${posnLesson}`);
+  await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('button', { name: t.more }).click();
+  await writeRounds(page, 1, 4, slip);
+  await page.locator(`#${id}-answer`).fill('112');
+  await handIn(page);
+  await page.getByRole('button', { name: t.diffUnlock }).click();
+  await expect(page.locator(`#${id}-diff`)).toBeVisible({ timeout: 30_000 });
+  await shot(page, info, 'en-dark', '13a-dark-sheet', 'Dark mode: the sheet and the result', 'All text readable (4.5:1): the code, table, placeholders, flag, result card, hints. Borders visible. Colours come from the theme only.', true);
+  await page.locator(`#${id}-diff`).getByRole('button', { name: t.watchToThere }).click();
+  await expect(page.locator('dialog.trace-replay[open]')).toBeVisible();
+  await shot(page, info, 'en-dark', '13b-dark-replay', 'Dark mode: the replay', 'Boxes, loop check, the fixed dark screen, narration and controls all readable; focus ring visible on the Close button.');
+});
+
+test('teacher: the Classes view of Demo Other Class (GPT area, screenshot only)', async ({ page }, info) => {
+  await page.goto('/login');
+  await page.locator('.language-switch select').selectOption('en');
+  await page.locator('.auth-kind button').nth(1).click();
+  await page.locator('#login-identifier').fill('demo.teacher.other@example.test');
+  await page.locator('#login-password').fill(seedPassword);
+  await page.locator('form .auth-primary').click();
+  await page.waitForURL(/\/teach$/);
+  await page.goto('/teach/classes');
+  await page.waitForLoadState('networkidle');
+  await capture(page, info, { id: '14-teacher-classes', title: 'Teacher → Classes (Demo Other Class)', check: 'Screenshot only (GPT’s page, unchanged): the class lists the course "POSN code tracing" with its lesson, locked. The teacher opens it here for the class.', fullPage: true });
+});

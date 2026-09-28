@@ -2,15 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
-import { LessonPlayground, lessons, type Lesson, type RunResult } from '@algorithmics/luau';
-import type { LearningEvidence } from '@algorithmics/course-sdk';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { registerPendingSave } from '../../lib/pending-saves';
 import { useAuth } from '../auth/AuthProvider';
 import { DataState } from './StudentHome';
 import { useStudentCopy } from './copy';
+import { players, type Evidence, type PlayerModule } from './players';
 
-type Progress = { draft_code: string; hints_used: number; answer_revealed: boolean; attempts: number; content_version: string; updated_at: string };
+type Progress = { draft_code: string; hints_used: number; answer_revealed: boolean; attempts: number; status: 'started'|'completed'; content_version: string; updated_at: string };
 type SavedState = { id: string; slug: string; kind: string; content_version: string; progress: Progress|null; prediction: 'pass'|'more'|'unsure'|null; note: string };
 type Award = { completed: boolean; alreadyCompleted: boolean; xpAwarded: number; totalXp: number; level: number };
 export default function LessonPage() {
@@ -19,20 +18,23 @@ export default function LessonPage() {
     const client = await getSupabaseClient(); const user = auth.session!.user.id;
     const [lesson, progress, prediction, note] = await Promise.all([
       client.from('lessons').select('id,slug,kind,content_version').eq('id',lessonId).maybeSingle(),
-      client.from('lesson_progress').select('draft_code,hints_used,answer_revealed,attempts,content_version,updated_at').eq('student_id',user).eq('lesson_id',lessonId).maybeSingle(),
+      client.from('lesson_progress').select('draft_code,hints_used,answer_revealed,attempts,status,content_version,updated_at').eq('student_id',user).eq('lesson_id',lessonId).maybeSingle(),
       client.from('predictions').select('answer').eq('student_id',user).eq('lesson_id',lessonId).maybeSingle(),
       client.from('notebook_entries').select('body').eq('student_id',user).eq('lesson_id',lessonId).maybeSingle(),
     ]);
     if (lesson.error || progress.error || prediction.error || note.error) throw new Error('load');
     return lesson.data ? { ...lesson.data, progress: progress.data, prediction: prediction.data?.answer?.choice || null, note: note.data?.body || '' } : null;
   }});
-  if (query.isPending) return <DataState loading/>;
-  if (query.isError) return <DataState error retry={() => void query.refetch()}/>;
-  const source = query.data && lessons.find(lesson => lesson.id === query.data!.slug);
-  if (!query.data || !source) return <><Link to="/learn/courses">← {t.myLessons}</Link><DataState empty={t.notOpen}/></>;
-  return <SavedLesson key={`${auth.session!.user.id}:${lessonId}`} saved={query.data} lesson={source}/>;
+  // The player for this lesson kind is its own lazy chunk; a kind without a player shows "not open".
+  const kind = query.data?.kind ?? ''; const known = Object.hasOwn(players, kind);
+  const player = useQuery({ queryKey: ['lesson-player', kind], enabled: known, staleTime: Infinity, gcTime: Infinity, queryFn: () => players[kind]() });
+  if (query.isPending || (known && player.isPending)) return <DataState loading/>;
+  if (query.isError || player.isError) return <DataState error retry={() => { void query.refetch(); void player.refetch(); }}/>;
+  const source = query.data && player.data?.find(query.data.slug);
+  if (!query.data || !source || !player.data) return <><Link to="/learn/courses">← {t.myLessons}</Link><DataState empty={t.notOpen}/></>;
+  return <SavedLesson key={`${auth.session!.user.id}:${lessonId}`} saved={query.data} lesson={source} Player={player.data.Player}/>;
 }
-function SavedLesson({ saved, lesson }: { saved: SavedState; lesson: Lesson }) {
+function SavedLesson({ saved, lesson, Player }: { saved: SavedState; lesson: NonNullable<ReturnType<PlayerModule['find']>>; Player: PlayerModule['Player'] }) {
   const auth = useAuth(); const t = useStudentCopy(); const queries = useQueryClient();
   const draftKey = `algorithmics.draft.${auth.session!.user.id}.${saved.id}`;
   const [initialCode] = useState(() => {
@@ -91,8 +93,8 @@ function SavedLesson({ saved, lesson }: { saved: SavedState; lesson: Lesson }) {
   const changeNote = (value:string) => {setNote(value);
     // Keep the cached lesson in step, so coming straight back shows this note even before the save lands.
     queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>old?{...old,note:value}:old);pendingNote.current=value;setPending(true);clearTimeout(noteTimer.current);noteTimer.current=setTimeout(()=>{void flush();},700);};
-  const result = (evidence:LearningEvidence<RunResult>) => ({checks:evidence.checks.map(check=>({id:check.id,passed:check.passed})),runtimeError:evidence.result.error || null});
-  const recordRun = async (evidence:LearningEvidence<RunResult>) => {
+  const result = (evidence:Evidence) => ({checks:evidence.checks.map(check=>({id:check.id,passed:check.passed})),runtimeError:evidence.result.error || null});
+  const recordRun = async (evidence:Evidence) => {
     // The run itself stores this code as the draft on the server.
     clearTimeout(draftTimer.current); pendingCode.current=null; if(pendingNote.current===null) setPending(false);
     await enqueue(async()=>{
@@ -105,11 +107,11 @@ function SavedLesson({ saved, lesson }: { saved: SavedState; lesson: Lesson }) {
       await rpc('record_lesson_run',{p_lesson_id:saved.id,p_code:evidence.code,p_result:result(evidence),p_content_version:evidence.contentVersion});
     });
   };
-  const complete = async(evidence:LearningEvidence<RunResult>) => {
+  const complete = async(evidence:Evidence) => {
     const response=await enqueue(()=>rpc('complete_lesson',{p_lesson_id:saved.id,p_result:result(evidence)})) as Award;
     if(mounted.current)setAward(response);
     await queries.invalidateQueries({queryKey:['student-summary',auth.session?.user.id]});
     await queries.invalidateQueries({queryKey:['student-lessons',auth.session?.user.id]});
   };
-  return <div className="lesson-page"><header className="lesson-header"><Link to="/learn/courses"><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{award&&<div className="lesson-celebration" role="status"><CheckCircle2 size={21}/>{t.didIt} {award.xpAwarded>0?`+${award.xpAwarded} XP`:t.alreadyInStory} · {t.level} {award.level}<Link to="/learn/world">{t.visitWorld} →</Link></div>}<LessonPlayground lesson={lesson} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialPrediction={saved.prediction} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete} cosmetics={{shirt:auth.student?.theme_color || '#7652c8',pants:'#34415e',hat:null,props:[]}}/></div>;
+  return <div className="lesson-page"><header className="lesson-header"><Link to="/learn/courses"><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{award&&<div className="lesson-celebration" role="status"><CheckCircle2 size={21}/>{t.didIt} {award.xpAwarded>0?`+${award.xpAwarded} XP`:t.alreadyInStory} · {t.level} {award.level}<Link to="/learn/world">{t.visitWorld} →</Link></div>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete}/></div>;
 }

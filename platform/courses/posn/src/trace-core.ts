@@ -1,0 +1,211 @@
+// Pure logic for the POSN written-test player: no React, no DOM, no network.
+// Everything the learner is shown or marked against is derived from the compiled trace plus the
+// lesson's table config; no value is typed by hand.
+import type { CValue, CompiledTrace, TraceStep, TraceTable, Worksheet } from './types.ts';
+
+export type State = Record<string, CValue>;
+export interface Cell { value: string; revealAt: number }
+export interface Round { start: number; end: number; cells: Record<string, Cell> }
+export interface Rounds { rows: Round[]; exit: { at: number; value: string } | null }
+
+/** How a learner would write a value: digits for ints, the letter for chars, "?" while unset. */
+export const show = (value: CValue | undefined): string =>
+  !value || value.t === 'unset' ? '?' : value.t === 'char' ? String.fromCharCode(value.v) : String(value.v);
+
+/** Every variable after each step: states[i] is the memory right AFTER steps[i] ran. */
+export function states(trace: CompiledTrace): State[] {
+  const now: State = {};
+  return trace.steps.map(step => { Object.assign(now, step.set ?? {}); return { ...now }; });
+}
+/** Memory before steps[i] ran. */
+export const before = (all: State[], i: number): State => (i > 0 ? all[i - 1] : {});
+
+export const codeLines = (code: string) => code.replace(/\r\n?/g, '\n').split('\n');
+export const hlText = (code: string[], step: TraceStep) => (code[step.line - 1] ?? '').slice(step.hl[0], step.hl[1]);
+
+/**
+ * Rounds of the table's loop. A round starts at a TRUE check of table.round and ends before the next
+ * check. A cell holds its variable right after the LAST run of its column's line in that round (or, for
+ * at:'start', the value when the round starts). revealAt = the step that first makes that value visible.
+ */
+export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: string[]): Rounds {
+  const all = states(trace); const rows: Round[] = []; let exit: Rounds['exit'] = null; let current: Round | null = null;
+  const isCheck = (step: TraceStep) => step.kind === 'cond' && step.line === table.round.line && hlText(code, step) === table.round.hl;
+  const lastWrite = (name: string, upTo: number) => { for (let i = upTo; i >= 0; i--) if (trace.steps[i].set?.[name]) return i; return -1; };
+  trace.steps.forEach((step, i) => {
+    if (isCheck(step)) {
+      if (current) rows.push(current);
+      current = null;
+      if (!step.cond) { exit = { at: i, value: show(all[i][table.round.var]) }; return; }
+      const round: Round = { start: i, end: i, cells: {} };
+      for (const column of table.columns) if (column.at === 'start') round.cells[column.id] = { value: show(all[i][column.var]), revealAt: lastWrite(column.var, i) };
+      current = round;
+      return;
+    }
+    if (!current) return;
+    current.end = i;
+    for (const column of table.columns) {
+      const written = step.set?.[column.var];
+      if (column.at !== 'start' && step.line === column.line && written) current.cells[column.id] = { value: show(written), revealAt: i };
+    }
+  });
+  if (current) rows.push(current);
+  return { rows, exit };
+}
+
+// ---- The answer box: marked like paper -------------------------------------------------------
+/** CRLF -> LF; blank lines around the whole answer and spaces at line ENDS never count; spaces INSIDE a
+ *  line do ("T  R"). 'edges-free' also forgives spaces at a line START; 'exact' counts them. */
+export function lines(text: string, spacing: 'edges-free' | 'exact' = 'edges-free'): string[] {
+  const kept = text.replace(/\r\n?/g, '\n').split('\n').map(line => (spacing === 'exact' ? line.replace(/[ \t]+$/, '') : line.trim()));
+  while (kept.length && kept[0] === '') kept.shift();
+  while (kept.length && kept[kept.length - 1] === '') kept.pop();
+  return kept;
+}
+export interface OutputCheck { id: string; line: number | null; test: (answer: string) => boolean }
+/** One check per printed line, then "no missing or extra lines". Ids `${lessonId}:${i}` = the seed's check_ids. */
+export function outputChecks(lessonId: string, stdout: string, spacing: 'edges-free' | 'exact' = 'edges-free'): OutputCheck[] {
+  const want = lines(stdout, spacing);
+  return [
+    ...want.map((line, i) => ({ id: `${lessonId}:${i}`, line: i + 1, test: (answer: string) => lines(answer, spacing)[i] === line })),
+    { id: `${lessonId}:${want.length}`, line: null, test: (answer: string) => lines(answer, spacing).length === want.length },
+  ];
+}
+/** Exactly what record_lesson_run and complete_lesson receive (no volatile fields: complete_lesson compares jsonb). */
+export const serverResult = (checks: { id: string; passed: boolean }[]) => ({ checks: checks.map(({ id, passed }) => ({ id, passed })), runtimeError: null });
+
+// ---- The learner's paper against the computer -------------------------------------------------
+/** How the checker reads one working-space cell: trimmed, a leading + dropped, 'c' read as c. */
+export const norm = (value: string | undefined) => String(value ?? '').trim().replace(/^\+(?=\d)/, '').replace(/^'(.)'$/, '$1');
+/** Examples (from the trace) followed by the learner's rows: one string per column. */
+export const paperRows = (rounds: Rounds, table: TraceTable, rows: string[][]): string[][] =>
+  [...rounds.rows.slice(0, table.example).map(round => table.columns.map(column => round.cells[column.id]?.value ?? '')), ...rows];
+
+export type Pause =
+  | { kind: 'wrong'; round: number; col: number; mine: string }
+  | { kind: 'empty'; round: number; col: number }
+  | { kind: 'missing'; round: number }
+  | { kind: 'extra'; round: number }
+  | { kind: 'output' }
+  | { kind: 'blank' }
+  | null;
+/**
+ * How far the replay of a handed-in paper may play (exclusive step index; it costs hint 1), and why it stops.
+ * It never plays a step that shows something not already on the paper: a written cell that differs,
+ * a guard cell (sum) that is empty, a round the paper does not have, the loop exit when the paper has
+ * an extra round, or printed text the answer does not already contain. Non-guard blanks (x, y) play.
+ */
+export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, paper: string[][], answer: string, spacing: 'edges-free' | 'exact' = 'edges-free'): { limit: number; pause: Pause } {
+  let best: { at: number; pause: Pause } = { at: trace.steps.length, pause: null };
+  const offer = (at: number, pause: Pause) => { if (at < best.at) best = { at, pause }; };
+  const written = (row?: string[]) => !!row && row.some(cell => norm(cell) !== '');
+  rounds.rows.forEach((round, r) => {
+    const mine = paper[r];
+    if (!written(mine)) { offer(round.start, { kind: 'missing', round: r }); return; }
+    table.columns.forEach((column, c) => {
+      const cell = round.cells[column.id]; if (!cell || cell.revealAt < 0) return;
+      const value = norm(mine[c]);
+      if (value !== '' && value !== cell.value) offer(cell.revealAt, { kind: 'wrong', round: r, col: c, mine: value });
+      else if (value === '' && column.guard) offer(cell.revealAt, { kind: 'empty', round: r, col: c });
+    });
+  });
+  const extra = paper.findIndex((row, r) => r >= rounds.rows.length && written(row));
+  if (extra >= 0 && rounds.exit) offer(rounds.exit.at, { kind: 'extra', round: extra });
+  const mine = lines(answer, spacing); let printed = '';
+  trace.steps.forEach((step, i) => {
+    if (step.kind !== 'out') return;
+    printed += step.out ?? '';
+    const done = lines(printed, spacing); const open = !printed.endsWith('\n');
+    const whole = open ? done.slice(0, -1) : done;
+    if (!whole.every((line, k) => mine[k] === line) || (open && !(mine[done.length - 1] ?? '').startsWith(done[done.length - 1] ?? ''))) offer(i, { kind: 'output' });
+  });
+  if (!paper.slice(table.example).some(written) && best.pause?.kind === 'missing') best = { at: best.at, pause: { kind: 'blank' } };
+  return { limit: best.at, pause: best.pause };
+}
+
+export type Reason = 'all' | 'example' | 'hint1' | 'hint2' | 'paper';
+type Gate = { limit: number; reason: Reason };
+type GateInput = { hints: number; last: Worksheet['last']; spacing?: 'edges-free' | 'exact' };
+function gateOptions(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: GateInput): Gate[] {
+  const lastRound = rounds.rows.length - 1;
+  const through = (r: number) => rounds.rows[r + 1]?.start ?? rounds.exit?.at ?? trace.steps.length;
+  const paper = s.last ? paperLimit(trace, rounds, table, paperRows(rounds, table, s.last.rows), s.last.answer, s.spacing) : null;
+  const slip = paper?.pause && 'round' in paper.pause ? paper.pause.round : table.example + 1;
+  const options: Gate[] = [{ limit: through(table.example - 1), reason: 'example' }];
+  if (s.hints >= 1) options.push({ limit: through(Math.min(table.example, lastRound - 1)), reason: 'hint1' });
+  if (s.hints >= 2) options.push({ limit: through(Math.min(Math.max(table.example + 1, slip), lastRound - 1)), reason: 'hint2' });
+  // Replaying the handed-in paper up to its first difference is help: it costs hint 1 (Owner, 28 Sep).
+  if (paper && s.hints >= 1) options.push({ limit: paper.limit, reason: 'paper' });
+  return options;
+}
+/**
+ * The replay the learner may watch right now (exclusive step limit):
+ *   passed or answer revealed -> everything;
+ *   otherwise the largest of: the example round (free), hint 1 -> through the round after the example,
+ *   hint 2 -> through max(example + 1, the last hand-in's first difference) but never the last round,
+ *   and, once hint 1 is used, the replay of the last handed-in paper up to its first difference (paperLimit).
+ */
+export function replayLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: { passed: boolean; revealed: boolean } & GateInput): Gate {
+  if (s.passed || s.revealed) return { limit: trace.steps.length, reason: 'all' };
+  return gateOptions(trace, rounds, table, s).reduce((a, b) => (b.limit > a.limit ? b : a));
+}
+/**
+ * Where a jump in the replay lands (End, "Go to the pause", the slider). It never passes the limit, and a
+ * forward jump stops ON an unanswered quiz stop (quiz steps that are open and inside the limit) instead of
+ * skipping it. Backward jumps are free.
+ */
+export function seekTarget(at: number, target: number, limit: number, quizSteps: readonly number[], quizOpen: boolean): number {
+  const clamped = Math.max(0, Math.min(target, limit));
+  if (!quizOpen || clamped <= at) return clamped;
+  const stops = quizSteps.filter(step => step >= at && step < clamped && step < limit);
+  return stops.length ? Math.min(...stops) : clamped;
+}
+/** What one hint level opens on its own (0 = the example round), ignoring the paper: drives the hint's "watch" button. */
+export function hintLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: GateInput): number {
+  const reason: Reason = s.hints >= 2 ? 'hint2' : s.hints === 1 ? 'hint1' : 'example';
+  return gateOptions(trace, rounds, table, s).find(option => option.reason === reason)!.limit;
+}
+
+// ---- Templates ------------------------------------------------------------------------------
+export const fill = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all));
+/** Values for worked-answer and recap templates, all taken from the compiled trace. */
+export function traceFacts(trace: CompiledTrace, rounds: Rounds, table: TraceTable) {
+  const guard = table.columns.find(column => column.guard)!;
+  const adds = table.columns[table.columns.indexOf(guard) - 1];
+  return {
+    output: lines(trace.stdout).join(' / '),
+    series: rounds.rows.map(round => round.cells[adds.id].value).join(' + '),
+    sums: rounds.rows.map(round => round.cells[guard.id].value).join(', '),
+    rounds: rounds.rows.length,
+    exit: rounds.exit?.value ?? '',
+    first: rounds.rows[0]?.cells[table.columns[0].id]?.value ?? '',
+    last: rounds.rows.at(-1)?.cells[table.columns[0].id]?.value ?? '',
+  };
+}
+/** An expression with each variable replaced by its value: 'sum + y' -> '2 + 4'. */
+export const substitute = (expression: string, memory: State) =>
+  expression.replace(/[A-Za-z_]\w*/g, name => (name in memory ? show(memory[name]) : name));
+
+// ---- The draft: total parser, small serializer ----------------------------------------------------
+export const MAX_DRAFT = 20000; const CELL = 12; const ANSWER = 2000;
+const blank = (count: number, width: number) => Array.from({ length: Math.max(count, 0) }, () => Array.from({ length: width }, () => ''));
+export const emptyWorksheet = (table: TraceTable): Worksheet =>
+  ({ v: 1, answer: '', rows: blank(table.startRows - table.example, table.columns.length), last: null, trap: '', watched: false });
+export const serializeWorksheet = (sheet: Worksheet) => JSON.stringify(sheet);
+const text = (value: unknown, max: number) => (typeof value === 'string' ? value.slice(0, max) : '');
+function cleanRows(value: unknown, table: TraceTable): string[][] | null {
+  if (!Array.isArray(value)) return null;
+  return value.slice(0, table.maxRows - table.example).map(row => table.columns.map((_, c) => (Array.isArray(row) ? text(row[c], CELL) : '')));
+}
+/** Any input -> a valid sheet. Old coin-run Luau drafts, bad JSON, wrong shapes or oversize text give the starter. */
+export function parseWorksheet(input: unknown, table: TraceTable): Worksheet {
+  const empty = emptyWorksheet(table);
+  if (typeof input !== 'string' || input.length > MAX_DRAFT) return empty;
+  let raw: unknown; try { raw = JSON.parse(input); } catch { return empty; }
+  if (!raw || typeof raw !== 'object' || (raw as { v?: unknown }).v !== 1) return empty;
+  const w = raw as Record<string, unknown>;
+  const rows = cleanRows(w.rows, table);
+  const last = w.last && typeof w.last === 'object' ? { answer: text((w.last as Record<string, unknown>).answer, ANSWER), rows: cleanRows((w.last as Record<string, unknown>).rows, table) ?? [] } : null;
+  return { v: 1, answer: text(w.answer, ANSWER), rows: rows && rows.length ? rows : empty.rows, last, trap: w.trap === 'ok' || w.trap === 'shown' ? w.trap : '', watched: w.watched === true };
+}
