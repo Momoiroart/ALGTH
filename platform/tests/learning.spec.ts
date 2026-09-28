@@ -13,7 +13,7 @@ test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
 const foundations = ['find-the-platform', 'use-a-variable', 'make-it-solid', 'call-a-function', 'build-the-route'];
 const copy = {
   en: { keep: 'Keep building', unit: 'Unit', completed: 'Completed', total: 'Total', locked: 'Locked', mastered: 'Mastered', notOpen: 'This lesson is not open for your class yet.' },
-  th: { keep: 'สร้างต่อกันเลย', unit: 'หน่วยการเรียน', completed: 'เรียนจบแล้ว', total: 'ทั้งหมด', locked: 'ยังล็อกอยู่', mastered: 'ทำได้เองแล้ว', notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียนของเธอ' },
+  th: { keep: 'สร้างต่อกันเลย', unit: 'หน่วยการเรียน', completed: 'เรียนจบแล้ว', total: 'ทั้งหมด', locked: 'ยังล็อกอยู่', mastered: 'ทำได้เองแล้ว', notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียน' },
 };
 
 async function signIn(page: Page, user: string, locale: 'th' | 'en') {
@@ -46,10 +46,15 @@ test('student finishes Foundations and the progress survives logout', async ({ p
     await page.goto(`/learn/lesson/f1100000-0000-4000-8000-00000000000${index + 1}`);
     await expect(page.locator('.cm-content')).toBeVisible({ timeout: 30_000 });
     await typeAndRun(page, lesson.solution);
-    // The first run on a fresh test server also downloads and compiles the Luau runtime (Vite dev optimizes the
-    // luau-web worker on first use); on the first desktop test this took over 30 s three times on 28-29 Sep.
+    // Extra margin for the first run on a fresh test server. The real cause of the old first-desktop failure was
+    // Vite discovering the lazily loaded Luau libraries and reloading the page mid-run; vite.config.ts now
+    // pre-bundles them (optimizeDeps), so this margin is only a safety net.
     await expect(page.locator('.lesson-celebration')).toBeVisible({ timeout: index === 0 ? 90_000 : 30_000 });
     await expect(page.locator('.lesson-celebration')).toContainText('XP');
+    // The praise goes through LearnerText: never the raw slot; in Thai the display name as untranslated text.
+    await expect(page.locator('.lesson-celebration')).not.toContainText('{learner}');
+    const praisedName = page.locator('.lesson-celebration .learner-name[translate="no"]');
+    if (locale === 'th') await expect(praisedName).toHaveText(learner.displayName); else await expect(praisedName).toHaveCount(0);
   }
   await page.screenshot({ path: info.outputPath(`${locale}-foundations-done.png`), fullPage: true, animations: 'disabled' });
 

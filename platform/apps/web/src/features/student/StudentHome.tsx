@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ArrowRight, BookOpen, CheckCircle2, Globe2, Heart, Lock, Palette, Pause, Play, Rocket, Sparkles, Star, Trophy, Zap, type LucideIcon } from 'lucide-react';
+import { LEARNER_SLOT } from '@algorithmics/course-sdk';
 import { useAuth } from '../auth/AuthProvider';
 import { ThemePreferences } from '../shell/ThemePreferences';
 import { Avatar } from './Avatar';
+import { LearnerText } from './LearnerText';
 import { Onboarding } from './Onboarding';
 import { countLessons, finishedLessons, nextLesson, upcomingPath, useCourseMap, type CourseMap, type LessonState, type MapLesson } from './courseMap';
 import { useStudentCopy } from './copy';
@@ -173,7 +175,7 @@ export function StudentHome({ courseList = false }: { courseList?: boolean }) {
   const auth = useAuth(); const t = useStudentCopy(); const data = useCourseMap(); const highlights = useHighlights();
   if (courseList) return <div className="student-home"><div className="section-heading"><h1>{t.myLessons}</h1></div><CourseMapView/></div>;
   return <div className="student-home">
-    <section className="student-hero compact"><span className="hero-deco" aria-hidden="true"><Star size={18} fill="currentColor"/><Sparkles size={22}/><Star size={12} fill="currentColor"/></span><span className="hero-explorer"><Avatar value={auth.student?.avatar} label={t.explorer} size={112} bare/></span><div><h1>{t.hello(auth.profile?.display_name ?? '')}</h1><p>{auth.student?.world_name}</p>{highlights.data && <LevelBar xp={highlights.data.xp}/>}</div><div className="student-actions"><Link to="/learn/courses"><BookOpen size={18}/>{t.letsLearn}</Link><Link to="/learn/world"><Globe2 size={18}/>{t.myWorld}</Link></div></section>
+    <section className="student-hero compact"><span className="hero-deco" aria-hidden="true"><Star size={18} fill="currentColor"/><Sparkles size={22}/><Star size={12} fill="currentColor"/></span><span className="hero-explorer"><Avatar value={auth.student?.avatar} label={t.explorer} size={112} bare/></span><div><h1><LearnerText text={t.hello(LEARNER_SLOT)} name={auth.profile?.display_name} max={Infinity}/></h1><p>{auth.student?.world_name}</p>{highlights.data && <LevelBar xp={highlights.data.xp}/>}</div><div className="student-actions"><Link to="/learn/courses"><BookOpen size={18}/>{t.letsLearn}</Link><Link to="/learn/world"><Globe2 size={18}/>{t.myWorld}</Link></div></section>
     {data.isPending ? <DataState loading/> : data.isError ? <DataState error retry={() => void data.refetch()}/> : <>{highlights.data && <HighlightsTicker map={data.data} highlights={highlights.data}/>}<HomeSummary map={data.data} highlights={highlights.data}/></>}
   </div>;
 }

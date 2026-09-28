@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { registerPendingSave } from '../../lib/pending-saves';
 import { useAuth } from '../auth/AuthProvider';
 import { DataState } from './StudentHome';
 import { useStudentCopy } from './copy';
+import { LessonCelebration, type Award } from './LessonCelebration';
 import { players, type Evidence, type PlayerModule } from './players';
 
 type Progress = { draft_code: string; hints_used: number; answer_revealed: boolean; attempts: number; status: 'started'|'completed'; content_version: string; updated_at: string };
 type SavedState = { id: string; slug: string; kind: string; content_version: string; progress: Progress|null; prediction: 'pass'|'more'|'unsure'|null; note: string };
-type Award = { completed: boolean; alreadyCompleted: boolean; xpAwarded: number; totalXp: number; level: number };
 export default function LessonPage() {
   const { lessonId = '' } = useParams(); const auth = useAuth(); const t = useStudentCopy();
   const query = useQuery({ queryKey: ['lesson',auth.session?.user.id,lessonId], queryFn: async (): Promise<SavedState|null> => {
@@ -113,5 +113,5 @@ function SavedLesson({ saved, lesson, Player }: { saved: SavedState; lesson: Non
     await queries.invalidateQueries({queryKey:['student-summary',auth.session?.user.id]});
     await queries.invalidateQueries({queryKey:['student-lessons',auth.session?.user.id]});
   };
-  return <div className="lesson-page"><header className="lesson-header"><Link to="/learn/courses"><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{award&&<div className="lesson-celebration" role="status"><CheckCircle2 size={21}/>{t.didIt} {award.xpAwarded>0?`+${award.xpAwarded} XP`:t.alreadyInStory} · {t.level} {award.level}<Link to="/learn/world">{t.visitWorld} →</Link></div>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete}/></div>;
+  return <div className="lesson-page"><header className="lesson-header"><Link to="/learn/courses"><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{award&&<LessonCelebration award={award} t={t} name={auth.profile?.display_name}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete}/></div>;
 }

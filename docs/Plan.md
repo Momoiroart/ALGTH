@@ -180,7 +180,7 @@ Every class meeting is one `sessions` row. The teacher calendar, the admin room 
 
 **Scheduling.** A class has a weekly pattern (for example Sat 10:30, 90 min, room PK.3). The platform generates sessions for the term. Moving or cancelling one session changes only that row. Overlaps for a room or a teacher are rejected by the database, and the room board shows free slots per branch.
 
-**Import from Google Calendar.** A one-time script reads the current calendar export (.ics) and parses titles like `PK.4 PythonS 27Dec25 เบล*.1 .ฟลุ๊ค cj45` into room, course, start date, student group, teacher and class code. Rows it can't parse go to a review list.
+**Import from Google Calendar.** A one-time script reads the current calendar export (.ics) and parses titles like `PK.4 PythonS 27Dec25 กลุ่มเอ*.1 .ครูเอ cj00` into room, course, start date, student group, teacher and class code. Rows it can't parse go to a review list.
 
 **Class log and verification flow:**
 
@@ -209,8 +209,8 @@ The "Teaching Feedback 2026" form responses become the platform's first 5 years 
 | CSV column | Goes to | Cleaning needed |
 | --- | --- | --- |
 | ประทับเวลา (timestamp) | `teaching_logs.submitted_at` | Two formats: `14/10/21:1514` (old) and `25/9/2026, 18:38:28` (new) |
-| 1. Teacher | `profiles` (teacher) | 136 names like `Chonnikarn (หมิง)`; admin confirms the match to each teacher account once |
-| 2. Class name | `classes` | New format `ck57.THA_Mars_24Sep26_Perth.1_Fri_17h-ครูโดม=PK` → class code, course, start date, group, day, time, teacher, branch. Old names without a code group by exact name |
+| 1. Teacher | `profiles` (teacher) | 136 names like `Teacher A (ครูเอ)`; admin confirms the match to each teacher account once |
+| 2. Class name | `classes` | New format `ck00.THA_Mars_24Sep26_GroupA.1_Fri_17h-ครูบี=PK` → class code, course, start date, group, day, time, teacher, branch. Old names without a code group by exact name |
 | 3. Class type | `sessions.kind` | 16 spellings → 8 types: Private, Group, Weekly, Intensive, Intro lesson, Make-up, Catch-up, plus Cancelled |
 | 6. Time & Date | `sessions.starts_at` | `11/9, 13:30` has no year: take it from the timestamp; new rows are full dates |
 | 7. Course name | `courses` | Merge variants (`The Coding Knight` = `Coding Knight`); `, IECC` becomes a tag |

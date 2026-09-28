@@ -14,11 +14,15 @@
 @media (max-width:640px){.course-map-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lesson-celebration{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px;padding:10px 16px;border-radius:18px;background:var(--color-primary-soft);color:var(--color-ink);font-weight:800}
 .lesson-celebration svg{color:var(--color-primary)}
+/* A long display name (one unbroken word) wraps instead of pushing the banner wider than the screen. */
+.lesson-celebration-text{min-width:0;overflow-wrap:anywhere}
+.learner-name{overflow-wrap:anywhere}
 .lesson-celebration a{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:14px;background:var(--color-surface);color:var(--color-primary);text-decoration:none}
 
 /* Home: short greeting, next lesson, progress picture, unit summary. */
 .student-hero.compact{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;padding:18px 24px;margin-bottom:18px}
-.student-hero.compact h1{font-size:clamp(22px,2.6vw,32px);margin:0}
+.student-hero.compact h1{font-size:clamp(22px,2.6vw,32px);margin:0;overflow-wrap:anywhere}
+.student-hero.compact>div:not(.student-actions){min-width:0}
 .student-hero.compact .student-actions{margin:0}
 .home-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 .next-card,.progress-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:28px;padding:24px}
