@@ -1,5 +1,27 @@
 # Algorithmics Thailand progress
 
+## Current GPT integration — 28 September 2026, account and lesson-access follow-ups
+
+Branch `gpt/core-followup-integration` in `.worktrees/gpt-core-integration`, based on committed class-review correction `cf83444`. The earlier correction remains available on port 5175; this separate integration preview now uses already-allowed port 5176 after the 5177 origin was refused by the current Edge runtime. No master merge, push, reset or cloud change. Run future browser tests with an explicit free PW_PORT while 5176 serves this preview.
+
+### Phase 1 / Phase 5 — reviewed account policy and family refusal
+- Done: Claude's reviewed changes adopted unchanged: f41bee4 → f5dcce7, cb844d7 → 89aca8a, 79a8661 → a8838ce, 10e6c27 → 81bae8c. All twelve affected files compare equal to Claude's reviewed branch.
+- Done: composed application units 185 pass + 1 expected Windows skip; Luau 27, Robotics 35 and account Edge units 36 pass. Typecheck and production build pass; the existing large lesson bundle warning remains until Claude's separate course-player integration.
+- Done: composed existing-data clone 1,023/1,023 with eight explicit fixture-count overlays, four actual account races and 30 direct-RLS/upsert checks pass. A second isolated database replayed all 25 migrations and four seed files, then passed all 1,023 unmodified assertions without overlays.
+- Done: invitation browser baseline 24/24, final generic-error 409 recheck 6/6 and 20 additional layout states pass. Real local Auth/reads and simulated Edge responses are explicitly distinguished; no actual invitation mutation is claimed.
+- Done: actual student sign-in/home checks pass 3/3, completing fresh four-role sign-in coverage. Restoring the old access policy makes six new checks fail; restoring reviewed 081000 returns 30/30. Both scratch databases removed; shared class/access fingerprint unchanged.
+- Done: this checkpoint includes the owned integration tests and honest QA record. The 28-image/108-file review pack is verified; a real browser reaches the actual Edge handler from port 5176 and reads the expected invalid-authentication response, with no invitation mutation.
+- In progress (GPT): coordinated live migration and actual HTTP Edge invitation gate. The harness is authored/source-reviewed and its invocation guard checked, but its actual acceptance scenarios remain unrun. Claude opened the shared database window at 00:12 on 29 September; GPT awaits CLOSED and continues independent import preparation.
+- Left: coordinated live 080000/081000 installation and actual Edge invitation validation; source review of integration additions. Source approval alone does not certify the live policy.
+- Decisions made: staff use a separate adult account for their parent role. Stale invitation issuers cannot grant access. The shared database writer window remains closed for GPT; clone tests do not change Owner or POSN data.
+
+### Phase 4 — pending-class lesson access
+- Done: 081000 source is included, matching the teacher UI restriction on pending urgent classes; confirmed active/paused classes retain access management and admins retain school-scoped control.
+- Done: 30 scratch-only assertions cover UI-shaped upserts, UPDATE/DELETE, declined history and cross-school isolation with the installed decline transaction; fixture rollback verified.
+- Left: composed gate and coordinated live adoption; the shared database has 082000/083000 but not 080000/081000 at this checkpoint.
+- Decisions made: preserve Claude's core source exactly and add only GPT-owned integration coverage. Broader import/reconciliation, rewards/world, robotics integration and cloud/pilot work remain incomplete.
+
+
 ## Current GPT correction — 28 September 2026, class review actions
 
 Branch `gpt/class-review-actions` in `.worktrees/gpt-review`, based on recoverable urgent candidate 3ca65e6; Claude core 28c84ce adopted unchanged as 5c43d64. Owner chose whole pending-class decline with a reason and cancellation of unapproved meetings. This section supersedes earlier completion statements for this extension. No merge, push, cloud change or reset.

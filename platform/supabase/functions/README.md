@@ -9,7 +9,7 @@ POST JSON contracts:
 - provision-teacher: {email,display_name}; same-organization admin only. Creates a disposable-password teacher account without assigning any class.
 - reset-student-password: {student_id}; same-organization admin, or teacher of an active/paused, admin-confirmed class containing that pupil. Returns temporary_password. Raises the password/onboarding gates before Auth changes; failed Auth update leaves the gates raised. Teachers cannot reset dual-role adult accounts.
 - invite-parent: {student_id,email}; same scope as password reset. Returns a token and expires_in_seconds=259200. Only a SHA256 digest and normalized intended recipient email are stored. No email is sent automatically.
-- accept-parent-invite: {token}; confirmed Auth email must match the recipient. The service-only transaction locks and consumes the unexpired invite once, creates/validates the organization profile and parent role, and links the child. Students cannot become guardians through this function.
+- accept-parent-invite: {token}; confirmed Auth email must match the recipient. The service-only transaction locks and consumes the unexpired invite once, creates/validates the organization profile and parent role, and links the child. Students cannot become guardians through this function. Reviewed migration 080000 additionally refuses staff accounts and revalidates the issuer's authority through commit. The exact staff refusal returns 403 {error:'staff_account'}; invalid, expired, consumed or no-longer-authorised invitations retain a generic operation_failed response.
 - freeze-account: {user_id,frozen:boolean}; same-organization admin, excluding self. Freezing first revokes profile access, then bans Auth; unfreezing first lifts the Auth ban, then grants profile access.
 
 Run pure synthetic checks with:
@@ -17,6 +17,12 @@ Run pure synthetic checks with:
     node --test supabase/functions/_shared/auth-functions.test.mjs
 
 These checks do not send emails, use real identities, or contact any backend. Local Edge integration and SQL transaction/RLS tests are separate gates. Account functions are not deployed by this change. Cross-service Auth/database operations cannot share one SQL transaction: provisioning compensates, reset/freeze order fails closed, and callers must surface errors rather than imply completion. First-login completion only follows a successful Auth password operation.
+
+The reviewed staff/parent integration candidate has a dedicated actual HTTP runner:
+
+    node supabase/functions/staff-parent.integration.mjs --local-exclusive
+
+Run it only after 080000/081000 installation, with the current local Edge runtime and a coordinated database writer window. It refuses non-loopback backends and requires the explicit writer flag. All refusal recipients and their class/pupil are disposable; the persistent demo admin is only an issuer. It checks staff refusal, stale issuer authority, unchanged tokens/links after rejection, restored/paused teacher authority, admin invitation independence and cleanup. At this checkpoint it is source-reviewed and syntax/guard-checked, but actual execution is pending; see docs/reviews/2026-09-28-core-followup-integration.md at the repository root. This Node HTTP gate does not prove browser CORS; separately configure any additional preview origin such as port 5177 and test it from a browser.
 
 ## Verified locally - 26 September 2026
 
