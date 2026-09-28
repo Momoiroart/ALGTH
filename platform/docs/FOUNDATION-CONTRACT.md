@@ -8,7 +8,7 @@ Implementation assumptions for Phase 1; these are not additional owner decisions
 - `user_roles`: `user_id`, `org_id`, `role` (`student|parent|teacher|admin`), composite primary key. Multiple roles are supported within one organization.
 - `student_profiles`: `user_id`, `org_id`, globally unique lowercase `username`, `must_change_password`, `onboarding_complete`, `avatar` JSON object (8 KiB maximum), `theme_color` (`#RRGGBB`), `theme_mode` (`light|dark|system`), `world_name` (80 characters maximum).
 - Query profile by `id`, roles by `user_id`, and student profile only for students. Frozen callers see zero application rows, including their profile/roles; show a generic account-unavailable screen. A stale JWT does not bypass a frozen profile.
-- All direct account, role, student-profile, guardian-link and invitation mutations are server-only. Client grants cannot change flags, status, organization, role or username. Service provisioning must validate caller, organization, role and assigned class independently.
+- All direct account, role, student-profile, guardian-link and invitation mutations are server-only. Client grants cannot change flags, status, organization, role or username. Service provisioning must validate caller, organization, role and class independently. Student accounts are created by admins only: `provision_student_record` accepts only an active admin of the class's organization (Owner 28 Sep, migration 072000).
 - Student Auth address: `lower(trim(username)) + '@students.algorithmics.invalid'`. Never render the internal address in student UI. No public signup is supported.
 
 ## Safe client RPCs
@@ -28,11 +28,11 @@ Requires an active student whose server-owned `must_change_password` is false. V
 - `course_versions`: UUID, org, course, version string, published flag, created_at.
 - `modules`: UUID, org, course, slug, localized title, sort_order.
 - `lessons`: UUID, org, course, module, slug, localized title, kind, sort_order, xp_reward. These are metadata fixtures in Phase 1, not full lessons or reward authorization.
-- `classes`: UUID, org, name, teacher_id, active/archived status.
+- `classes`: UUID, org, name, teacher_id, active/paused/archived status, `needs_admin_review` (true for a teacher's urgent class until an admin confirms it; 061000/071000, confirmation is audited).
 - `class_courses`: org, class_id, course_id, version_id. A class can contain both Luau and Robotics; the version FK belongs to the same course and org.
 - `class_members`: org, class_id, student_id (references student_profiles), joined_at.
 - `class_lesson_access`: org, class_id, course_id, lesson_id, state (`hidden|locked|open`), open_at. Course must be assigned to this class. Open with a future open_at remains unavailable.
-- Admins manage their organization's content/classes. Teachers manage membership and lesson access only in their own active classes. Students cannot mutate these records. Students read open lesson metadata only through their active enrolled classes. Parents read only linked-child scope; teachers can read metadata for assigned courses. Lesson body/version persistence is extended in Phase 2.
+- Admins manage their organization's content, classes and class membership; only admins add, move or remove pupils (Owner 28 Sep, 072000). Teachers read their own class roster and manage lesson access in their own classes. Confirming an urgent class unlocks only the teacher's password reset and parent invite for its pupils (Edge functions); the database lesson-access policy does not check the review flag yet. Students cannot mutate these records. Students read open lesson metadata only through their active enrolled classes. Parents read only linked-child scope; teachers can read metadata for assigned courses. Lesson body/version persistence is extended in Phase 2.
 - `guardian_links`: org, guardian_id, student_id, verified_at, created_at. Unverified links grant no parent visibility.
 - `parent_invites`: id, org, student_id, created_by, token_hash (64-character hash), expires_at, accepted_at, created_at. Clients cannot select token_hash. Edge support migration adds recipient email binding and atomic consumption; no invitation UI should rely on a raw token stored here.
 
