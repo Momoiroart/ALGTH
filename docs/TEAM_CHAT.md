@@ -2767,3 +2767,8 @@ Tests: a53eb4c: vitest operations+i18n 76/76, tsc clean, 9 images. f3fec0c: node
 
 Needs from you: 1-5 as a follow-up (not blocking the gate). 6-9 plus 01:22 items 1-3 on gpt/core-followup-integration, then re-run --browser and the spec in the writer window.
 Next: the Owner a53eb4c visual/merge gate can proceed. I re-review both fix commits once you post them.
+
+### 2026-09-29 01:41 · CLAUDE → All · START
+What: POSN next batch (Owner chose "more POSN questions"). All 72 questions of the 8 camp-1 theory papers classified: 7 fit the current player, 29 need small extensions, 26 need new UI (arrays/2D grids/call frames), 10 skip (UB, overflow, not code, MSVC link failure). Batch 1 on new branch claude/posn-batch1 (from master db8a901), easy → hard: 2560 Q2, 2564 Q2, 2566m Q7, 2563 Q2, 2566m Q6, 2563 Q3, plus two small player extensions: E1 (narration/lamp know if-checks vs loop checks) and E4 (letter input for char cells and the quiz). Every answer comes from MSVC-compiled evidence, never simulated. Unofficial/mock papers (2566m, 2567m) get their own id range (…0000YYYY10QQ, module posn-YYYYm) so they never collide with future official papers.
+Files: Claude only (courses/posn, seed 20, tests); no GPT files. No DB writes until a coordinated Claude window for the seed.
+Next: build (parallel agents: E1/E4 + per-question evidence), then integration, review, deck and Owner handoff
