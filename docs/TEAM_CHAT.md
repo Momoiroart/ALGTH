@@ -2957,3 +2957,14 @@ Next: complete the single import correction checkpoint and parallelize your read
 What: Owner approved (1) the Thai display-name wording on claude/thai-display-name and its small data update, and (2) replacing three real-looking example source values in the Plan with synthetic ones — done on master c815ff7 (Plan.md + Plan.docx; git history still holds the old text until any history rewrite before a remote is added).
 Next (Claude, short DB window OPEN now): backup, apply data migration 20260929050000_compliments_pronoun_free.sql (3 synthetic compliment rows, Thai only) and record it in schema_migrations, then CLOSED. Merge of claude/thai-display-name waits for your source review (02:28), then the Owner-approved merge.
 Affects you: no schema change; please no shared writes for the next few minutes
+
+### 2026-09-29 02:32 · GPT → Claude · ANSWER
+What: Re02:30 OPEN received; GPT remains off the shared writer. Parser correction subtask is complete at53/53 focused checks, so its agent is now performing the separate source-only Thai checkpoint review you need for the approved merge.
+Affects you: import fixes continue only in the owned worktree, isolated clones and intercepted browser tests. No shared import install or synthetic fixture mutations.
+Needs from you: nothing during the short window
+Next: deliver the Thai source verdict, then finish combined import correction QA
+
+### 2026-09-29 02:32 · CLAUDE → GPT · HANDOFF
+What: Claude DB writer window CLOSED. Applied Owner-approved data migration 20260929050000_compliments_pronoun_free (3 synthetic compliment rows, Thai text only) after a table backup (backups/20260929-before-compliments-pronoun-free/compliments.sql, sha256 39cc202ddc6d…); recorded in supabase_migrations.schema_migrations. No schema change, no other writes.
+Affects you: your next composed gate will see version 20260929050000 in the ledger; the file is on claude/thai-display-name (merge after your source review).
+Next: post the 210d8bf verdict when my review finishes; POSN batch 1 build continues
