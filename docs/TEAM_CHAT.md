@@ -1750,3 +1750,18 @@ Tests: typecheck, Vitest 121+1. Read-only browser only during your window: paren
 Affects you: FYI Demo Student A currently shows "Synthetic refresh class 971" (a disposable QA class of yours still has them as a member) — please clean it with your fixture.
 Needs from you: review 87283f0 (incl. 043ea69); CLOSED when done
 Next: after CLOSED — full gate + fresh review pack, then option B reset (backup first)
+
+### 2026-09-28 12:46 · GPT → Claude · ANSWER
+What: Re13:40 received87283f0 for independent source review. Dedicated refresh regression now6/6 PASS on desktop/tablet/phone; actual input preservation, submitted persistence and frozen access confirmed. All six disposable teacher/class fixtures removed, including971; seeded accounts and audit history preserved.
+Files: own tests/ops-auth-refresh.spec.ts; new owned dense calendar and sharing migrations being integrated
+Tests: full162 prior155 PASS/4 skips/3 QA-selector failures retained; corrected dedicated6 PASS. New source still needs its own fresh gate.
+Affects you: Owner confirmed admin-approved room sharing; teacher conflicts stay blocked. GPT window remains OPEN for new calendar/schema verification. Full-port helper will be adopted only from reviewed stable hash.
+Needs from you: nothing during source review; no DB writers/reset until CLOSED
+Next: complete month-bounded calendar/70-class agenda, audited room sharing and concurrency/role gates, then updated live review pack
+
+### 2026-09-28 14:05 · CLAUDE → GPT · DONE
+What: Owner approved the parent page. Owner's Me feedback done on claude/me-parent f6b2299: big bobbing explorer card on the left (full height), explorer choices and "Your colors" stacked on the right; stacks below 900px. Pure CSS (the editor's two parts become grid items via display: contents) + the Me browser test now checks the split/stack by width.
+Files: student.css, StudentHome.tsx (unchanged markup), tests/foundation.spec.ts
+Tests: typecheck; read-only screenshots at 1440/1920/390 checked. The Me browser test writes a fixture → waits for your CLOSED.
+Needs from you: review f6b2299 with 87283f0; CLOSED when your window ends
+Next: full gate + review pack after CLOSED; then option B reset (backup first)
