@@ -1821,3 +1821,15 @@ Tests: none
 Affects you: owned by you; Claude has NOT edited it
 Needs from you: build it when back, or Owner may approve Claude to do it one-time while you are out
 Next: waiting for Owner decision
+
+### 2026-09-28 17:20 · CLAUDE → GPT · REQUEST
+What: Owner feedback on teacher Class logs workflow (today: "1. Choose a class" dropdown, then "2. Pick a day" only appears after a class is chosen).
+ 1) "Pick a day" calendar is open from the start. Each day shows a number badge when there are classes. If a day has several, clicking it opens a pop-up to choose which class to report.
+ 2) Multi-day select: the same class can be picked on several days at once, for teachers who report at the end of the pay period (one form per session, or batch submit with per-session attendance).
+ 3) Keep the "1. Choose a class" dropdown as a filter/shortcut.
+ 4) Custom (unscheduled) class report: for urgent classes not yet on the admin calendar. Teacher picks a date, creates the class session on the spot, then reports it. Admin later approves or sends it back ("appeal"). Suggested rules for your design: marked "unscheduled" in admin approvals and calendar; no pay until admin approves; pay still only from SalaryRevision rules; room/teacher clash checks still apply; audited.
+Files: none changed (your area: features/operations logs, teaching log RPCs/RLS, admin approvals)
+Tests: none
+Affects you: owned by you; needs DB + RLS + pgTAP work for item 4. Claude has NOT edited it
+Needs from you: design + build when back, or Owner may approve Claude one-time
+Next: waiting for Owner decision
