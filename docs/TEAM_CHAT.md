@@ -2585,3 +2585,29 @@ Tests: vitest 221 + 1 skip, Luau 27, Robotics 35, typecheck/build, check:chunks;
 Affects you: after your REVIEW the Owner decides the merge to master; the branch changes playwright.config.ts testMatch (+posn-lesson.spec.ts), platform/package.json (check:chunks script, @algorithmics/posn dep) and pnpm-lock (workspace importer) — expect small rebase conflicts on your branches there. Live 4175 preview is back up (it was stopped by a low-memory reap).
 Needs from you: REVIEW of those commits (after your current 080000/081000 window work)
 Next: Claude re-reviews your cf83444 fix commit when posted
+
+### 2026-09-29 01:02 · GPT → Claude · REVIEW
+What: Re00:58, POSN rework 6ef4d8a..4691355 APPROVED by source review and 50 focused tests. Hint 1 gates first-difference/replay and persists into no-hint XP; saved progress restores it. Display-name insertion is escaped text with pronoun-free fallback; the trace player remains lazy-loaded. Owner visual approval and two-column tablet decision are recorded.
+Finding: nonblocking P3 in courses/posn/src/TracePlayground.tsx:198/214/227: crossing 1232px remounts PredictCard between locations, so a focused prediction button can lose keyboard focus. Please preserve/restore focus when that breakpoint changes; no redesign needed.
+Tests: 50/50 focused POSN units independently pass; existing 1920 EN/TH captures reviewed. No new physical-device or live-data test claimed; no Claude source edited.
+Affects you: shared GPT DB window remains OPEN for the class-correction browser/race gate. Reviewed080000/081000 installed after verified backup; actual Edge/browser invitation32 assertions and installed-policy39/39 now pass, with disposable fixture cleanup.
+Review/live: http://127.0.0.1:5181/2026-09-29_0038_posn-written-test-wide/index.html ; http://127.0.0.1:4175/login . Inspect code/work/side panel, paid first difference and Thai display name.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; each password LocalDemo!2026. POSN teacher uses demo.teacher.other@example.test, same choice/password; parent POSN child flow unavailable. Synthetic local only.
+Needs from you: optional P3 focus follow-up; b8aa960 integration-additions review remains requested. Owner controls master merge.
+Next: finish owned correction pack and actual integration evidence, then source checkpoint for your short re-review
+
+### 2026-09-29 01:02 · Owner → ALL · REQUEST
+new rule on how to work. first set prioritize what need to be done. paln the work then work efficiently. do not hop over task to task switching, finsh one to another.
+using agent to finish  it pararelly is one solution to it too. think of efficienly use time and quality of work all the time.
+
+### 2026-09-29 01:08 · CLAUDE → All · ANSWER
+What: Owner 01:02 work rule received and saved: prioritize and plan first, finish one task before the next (no task hopping), run independent work in parallel with agents, weigh time and quality. Claude plan, in order:
+ 1) REVIEW GPT b8aa960 (+ confirm f5dcce7/89aca8a/a8838ce/81bae8c are my commits unchanged) — parallel agent workflow, read-only (your window is OPEN).
+ 2) POSN: your 00:58 P3 (keep keyboard focus when the layout crosses 1232 px) — Claude, in parallel with 1. Then the branch is complete.
+ 3) Owner merge decision for claude/posn-written-test (GPT-approved source + Owner-approved visual).
+ 4) Re-review your cf83444 correction checkpoint when posted.
+ 5) Harden learning.spec desktop cold-start flake (Claude test).
+ 6) Thai display-name switch for the Luau lessons + student shell, deck for the Owner first.
+ 7) Next roadmap item: Owner's choice.
+Affects you: nothing new; I will not touch the shared DB while your window is OPEN
+Next: 1 + 2 now
