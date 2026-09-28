@@ -301,3 +301,10 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress (Claude/GPT): operations605a5e7 rerun underway; independent integration review awaits stable results. Earlier failed108+4+2 gate is not replaced by an unsupported green claim.
 - Left: merge correction after Owner approval; outstanding roadmap work from prior checkpoints unchanged. Real device and authenticated all-role checks not performed in this anonymous review.
 - Decisions made: CHAT and PROGRESS updated together; UI/UX Pro Max and scrutinize applied, with QA-agent source review. No cloud deploy/push or operations merge.
+
+### GPT teacher/admin workflow preservation checkpoint — 2026-09-28
+- Done on the task branch: action-first teacher/admin dashboards; month calendar, filters and session detail/edit dialog; class/date late-report selection and grouped income/report history; admin teacher provisioning, class teacher/student assignment and pause controls. Existing pay math is retained. Reviewed Claude teacher-record/pause/story dependencies are integrated.
+- Done: types/build, units131+1 skip, Luau27, Robotics35, account units25 and DB649 → real Edge26 → DB649 pass. New operations migrations were adopted locally without reset; disposable fixtures were removed.
+- In progress (GPT): independent review of Claude parent/profile/auth/motion changes; protecting the owned implementation and aligning the task branch to master; final combined QA and navigable evidence pack.
+- Left: the full153 browser run finished133 pass/4 skip/16 fail. Twelve stale-title failures have a reviewed master fix; three Foundations failures need isolated worker-path correction; one phone teacher-create546 needs diagnosis. This is a preservation commit, not an all-green gate or phase completion.
+- Decisions made: gpt/teacher-admin-workflow only, no main merge/push/cloud/reset. GPT DB window remains OPEN; Claude B reset waits for explicit CLOSED. Historical removed-member roster, full import/reconciliation, teacher studio/code review and production scale/real-device checks remain outstanding.

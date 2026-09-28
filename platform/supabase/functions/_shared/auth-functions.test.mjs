@@ -5,14 +5,25 @@ import {createHandler} from './handler.mjs';
 const id='11111111-1111-4111-8111-111111111111';
 const settings={origins:'http://127.0.0.1:5175',studentDomain:'students.algorithmics.local'};
 const request=(body={},headers={})=>new Request('http://localhost/function',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer synthetic',...headers},body:JSON.stringify(body)});
-function fixture({roles=['student'],status='active',authError=false,updateError=false,rpcError=false}={}) {
+function fixture({roles=['student'],status='active',authError=false,updateError=false,rpcError=false,createError=false,cleanupError=false,cleanupThrows=false,createdUserId=id,classStatus='active',classOrg=id,classTeacher=id,targetOrg=id,targetRoles=['student'],member=true}={}) {
  const calls=[];
  const client={auth:{getUser:async()=>authError?{error:{}}:{data:{user:{id,email:'parent@example.test',email_confirmed_at:'2026-01-01'}}},admin:{
  updateUserById:async(...args)=>{calls.push(['auth-update',...args]);return updateError?{error:{message:'private_provider_message'}}:{data:{user:{id}}}},
- createUser:async()=>{calls.push(['create']);return{data:{user:{id}}}},deleteUser:async(user)=>{calls.push(['delete',user]);return{data:{}}}}},
+ createUser:async(value)=>{calls.push(['create',value]);return createError?{error:{message:'private_duplicate_provider_message'},data:{user:{id:createdUserId}}}:{data:{user:{id:createdUserId}}}},deleteUser:async(user)=>{calls.push(['delete',user]);if(cleanupThrows)throw new Error('private_cleanup_provider_message');return cleanupError?{error:{message:'private_cleanup_provider_message'}}:{data:{}}}}},
  rpc:async(name,args)=>{calls.push(['rpc',name,args]);return rpcError?{error:{}}:{data:null}},
- from:table=>{let operation='select';const query={select(){return query},eq(){return query},update(value){operation='update';calls.push([table,'update',value]);return query},insert(value){operation='insert';calls.push([table,'insert',value]);return query},single(){return Promise.resolve(queryResult())},then(resolve,reject){return Promise.resolve(queryResult()).then(resolve,reject)}};
- function queryResult(){if(operation!=='select')return{data:null};return{data:table==='profiles'?{id,org_id:id,status}:table==='user_roles'?roles.map(role=>({role})):table==='classes'?{id,org_id:id,status:'active',teacher_id:id}:table==='student_profiles'?{user_id:id,org_id:id}:[]}}return query}};
+ from:table=>{let operation='select';const filters=new Map();const query={select(){return query},eq(key,value){filters.set(key,[value]);return query},in(key,values){filters.set(key,values);return query},update(value){operation='update';calls.push([table,'update',value]);return query},insert(value){operation='insert';calls.push([table,'insert',value]);return query},single(){return Promise.resolve(queryResult(true))},then(resolve,reject){return Promise.resolve(queryResult(false)).then(resolve,reject)}};
+ function queryResult(single){
+  if(operation!=='select')return{data:null};
+  if(table==='profiles')return{data:{id,org_id:id,status}};
+  if(table==='user_roles')return{data:(filters.get('user_id')?.[0]===id?roles:targetRoles).map(role=>({role}))};
+  if(table==='student_profiles')return{data:{user_id:filters.get('user_id')?.[0]??id,org_id:targetOrg}};
+  if(table==='class_members')return{data:member&&(!filters.has('org_id')||filters.get('org_id').includes(targetOrg))?[{class_id:id}]:[]};
+  if(table==='classes'){
+   const row={id,org_id:classOrg,status:classStatus,teacher_id:classTeacher};
+   return{data:single?row:Object.entries(row).every(([key,value])=>!filters.has(key)||filters.get(key).includes(value))?[row]:[]};
+  }
+  return{data:[]};
+ }return query}};
  return{client,calls};
 }
 test('password bounds and username normalization are explicit',()=>{assert.equal(password('123456'),'123456');for(const v of ['12345','x'.repeat(129),'abc\nxyz'])assert.throws(()=>password(v));assert.equal(username('child-01'),'child-01');for(const v of ['Xchild','a','x@y'])assert.throws(()=>username(v));assert.equal(email(' PARENT@example.test '),'parent@example.test')});
@@ -29,3 +40,109 @@ test('bulk duplicate names fail before user creation',async()=>{const f=fixture(
 test('parent acceptance sends only hash and server-verified identity to transaction',async()=>{const f=fixture();const token=secret();const res=await createHandler('accept-parent-invite',f.client,settings)(request({token,user_id:'forged'}));assert.equal(res.status,200);assert.deepEqual(f.calls,[['rpc','accept_parent_token',{p_user:id,p_hash:await hash(token)}]])});
 test('teacher cannot freeze accounts',async()=>{const f=fixture({roles:['teacher']});assert.equal((await createHandler('freeze-account',f.client,settings)(request({user_id:id,frozen:true}))).status,403);assert.deepEqual(f.calls,[])});
 test('admin cannot freeze themselves',async()=>{const f=fixture({roles:['admin']});assert.equal((await createHandler('freeze-account',f.client,settings)(request({user_id:id,frozen:true}))).status,400);assert.deepEqual(f.calls,[])});
+
+const teacherBody={email:'new.teacher@example.test',display_name:'Synthetic Teacher'};
+const newTeacherId='22222222-2222-4222-8222-222222222222';
+test('teacher provisioning permits only an active authenticated admin',async()=>{
+ for(const roles of [['student'],['parent'],['teacher']]) {
+  const f=fixture({roles});const response=await createHandler('provision-teacher',f.client,settings)(request(teacherBody));
+  assert.equal(response.status,403);assert.deepEqual(await response.json(),{error:'admin_required'});assert.deepEqual(f.calls,[]);
+ }
+ const frozen=fixture({roles:['admin'],status:'frozen'});
+ assert.equal((await createHandler('provision-teacher',frozen.client,settings)(request(teacherBody))).status,403);
+ assert.deepEqual(frozen.calls,[]);
+ const invalidJwt=fixture({roles:['admin'],authError:true});
+ assert.equal((await createHandler('provision-teacher',invalidJwt.client,settings)(request(teacherBody))).status,401);
+ assert.deepEqual(invalidJwt.calls,[]);
+});
+test('teacher inputs are bounded before Auth user creation',async()=>{
+ for(const body of [{...teacherBody,email:'broken'},{...teacherBody,display_name:' '},{...teacherBody,display_name:'x'.repeat(101)},{...teacherBody,email:`child@${settings.studentDomain}`}]) {
+  const f=fixture({roles:['admin']});assert.equal((await createHandler('provision-teacher',f.client,settings)(request(body))).status,400);assert.deepEqual(f.calls,[]);
+ }
+});
+test('new teacher identity and admin actor come from verified server values, never foreign request IDs',async()=>{
+ const f=fixture({roles:['admin'],createdUserId:newTeacherId});
+ const response=await createHandler('provision-teacher',f.client,settings)(request({...teacherBody,email:' NEW.TEACHER@example.test ',display_name:' Synthetic Teacher ',org_id:newTeacherId,user_id:id,p_actor:newTeacherId}));
+ assert.equal(response.status,200);const body=await response.json();
+ assert.equal(body.card.user_id,newTeacherId);assert.equal(body.card.email,'new.teacher@example.test');assert.match(body.card.temporary_password,/^[a-f0-9]{24}$/);
+ assert.equal(f.calls[0][0],'create');assert.equal(f.calls[0][1].email,'new.teacher@example.test');assert.equal(f.calls[0][1].email_confirm,true);
+ assert.equal(f.calls[0][1].password,body.card.temporary_password);
+ assert.deepEqual(f.calls[1],['rpc','provision_teacher_record',{p_actor:id,p_user:newTeacherId,p_name:'Synthetic Teacher'}]);
+ assert.equal(f.calls.some(call=>call[0]==='delete'),false);
+});
+test('foreign-org or other rejected teacher-record transaction compensates only the fresh Auth identity',async()=>{
+ const f=fixture({roles:['admin'],createdUserId:newTeacherId,rpcError:true});
+ const response=await createHandler('provision-teacher',f.client,settings)(request({...teacherBody,user_id:id}));
+ assert.equal(response.status,409);assert.deepEqual(await response.json(),{error:'operation_failed'});
+ assert.deepEqual(f.calls.at(-1),['delete',newTeacherId]);
+ assert.equal(f.calls.some(call=>call[0]==='delete'&&call[1]===id),false);
+});
+test('duplicate existing teacher email failure never deletes or resets that existing Auth account',async()=>{
+ const f=fixture({roles:['admin'],createError:true,createdUserId:id});
+ const response=await createHandler('provision-teacher',f.client,settings)(request(teacherBody));
+ assert.equal(response.status,409);assert.deepEqual(await response.json(),{error:'operation_failed'});
+ assert.equal(f.calls.length,1);assert.equal(f.calls[0][0],'create');
+});
+test('teacher compensation failure is explicit and does not disclose provider secrets',async()=>{
+ for(const cleanupOption of [{cleanupError:true},{cleanupThrows:true}]) {
+  const f=fixture({roles:['admin'],createdUserId:newTeacherId,rpcError:true,...cleanupOption});
+  const response=await createHandler('provision-teacher',f.client,settings)(request(teacherBody));
+  assert.equal(response.status,500);assert.deepEqual(await response.json(),{error:'provision_cleanup_required'});
+ }
+});
+test('teacher endpoint enforces exact CORS before provisioning',async()=>{
+ const f=fixture({roles:['admin']});
+ const response=await createHandler('provision-teacher',f.client,settings)(request(teacherBody,{origin:`${settings.origins}.evil`}));
+ assert.equal(response.status,403);assert.deepEqual(f.calls,[]);
+});
+
+const pauseStudent='33333333-3333-4333-8333-333333333333';
+const pausedRequests=[
+ ['provision-students',{class_id:id,students:[{username:'pause-child',display_name:'Synthetic Pause Child'}]}],
+ ['reset-student-password',{student_id:pauseStudent}],
+ ['invite-parent',{student_id:pauseStudent,email:'pause.parent@example.test'}],
+];
+test('assigned active teacher can provision students in a paused class',async()=>{
+ const f=fixture({roles:['teacher'],classStatus:'paused',createdUserId:pauseStudent});
+ const response=await createHandler('provision-students',f.client,settings)(request(pausedRequests[0][1]));
+ assert.equal(response.status,200);const body=await response.json();assert.equal(body.cards[0].user_id,pauseStudent);
+ assert.equal(f.calls[0][0],'create');
+ assert.deepEqual(f.calls[1],['rpc','provision_student_record',{p_actor:id,p_class:id,p_user:pauseStudent,p_username:'pause-child',p_name:'Synthetic Pause Child'}]);
+});
+test('paused class membership still permits scoped teacher password reset and parent invite',async()=>{
+ for(const [action,body] of pausedRequests.slice(1)) {
+  const f=fixture({roles:['teacher'],classStatus:'paused'});
+  const response=await createHandler(action,f.client,settings)(request(body));
+  assert.equal(response.status,200);
+  if(action==='reset-student-password'){
+   assert.equal(f.calls[0][0],'student_profiles');assert.equal(f.calls[1][0],'auth-update');assert.equal(f.calls[1][1],pauseStudent);
+  } else {
+   assert.equal(f.calls[0][0],'parent_invites');assert.equal(f.calls[0][2].created_by,id);assert.equal(f.calls[0][2].student_id,pauseStudent);
+  }
+ }
+});
+test('archived classes remain unavailable for teacher provisioning, reset and invite',async()=>{
+ for(const [action,body] of pausedRequests) {
+  const f=fixture({roles:['teacher'],classStatus:'archived'});
+  const response=await createHandler(action,f.client,settings)(request(body));
+  assert.equal(response.status,403);assert.deepEqual(f.calls,[]);
+ }
+});
+test('pausing a class does not bypass organization, current teacher or active actor boundaries',async()=>{
+ for(const [action,body] of pausedRequests) {
+  for(const boundary of [
+   {classOrg:newTeacherId,targetOrg:newTeacherId},
+   {classTeacher:newTeacherId},
+   {status:'frozen'},
+   {roles:['parent']},
+  ]) {
+   const f=fixture({roles:['teacher'],classStatus:'paused',...boundary});
+   const response=await createHandler(action,f.client,settings)(request(body));
+   assert.equal(response.status,403);assert.deepEqual(f.calls,[]);
+  }
+ }
+ for(const [action,body] of pausedRequests.slice(1)) {
+  const f=fixture({roles:['teacher'],classStatus:'paused',targetRoles:['student','admin']});
+  assert.equal((await createHandler(action,f.client,settings)(request(body))).status,403);assert.deepEqual(f.calls,[]);
+ }
+});

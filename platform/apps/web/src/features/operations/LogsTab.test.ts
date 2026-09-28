@@ -11,12 +11,12 @@ import type { OpsData } from './useOps';
 describe('saved teaching log form', () => {
   const existing = { id: 'log', updated_at: 'saved', status: 'draft', guests: 2, lessons: ['find-the-platform'], note: 'Synthetic note' };
   const data = {
-    class_members: [{ class_id: 'class', student_id: 'present' }, { class_id: 'class', student_id: 'absent' }],
+    class_members: [{ class_id: 'class', student_id: 'present', joined_at: '1999-01-01T00:00:00Z' }, { class_id: 'class', student_id: 'absent', joined_at: '1999-01-01T00:00:00Z' }],
     attendance: [{ log_id: 'log', student_id: 'present', present: true }, { log_id: 'log', student_id: 'absent', present: false }],
     profiles: [{ id: 'present', display_name: 'Demo Present' }, { id: 'absent', display_name: 'Demo Absent' }],
   } as unknown as OpsData;
   const render = (log = existing) => renderToStaticMarkup(createElement(AuthProvider, { locale: 'en', children:
-    createElement(LogForm, { session: { id: 'session', class_id: 'class' }, data, existing: log, title: 'Synthetic class', run: async () => true }) }));
+    createElement(LogForm, { session: { id: 'session', class_id: 'class', ends_at: '1999-01-02T04:00:00Z' }, data, existing: log, title: 'Synthetic class', run: async () => true }) }));
   it('restores each saved attendance state rather than clearing the roster', () => {
     const html = render();
     expect(html).toMatch(/name="present"[^>]*checked=""[^>]*value="present"/);

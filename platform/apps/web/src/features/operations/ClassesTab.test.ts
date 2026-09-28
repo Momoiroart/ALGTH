@@ -1,5 +1,6 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { AuthProvider } from '../auth/AuthProvider';
 import { ClassesTab } from './ClassesTab';
@@ -13,8 +14,8 @@ describe('class workspace empty state', () => {
     courses: [], course_versions: [], lessons: [], modules: [], class_courses: [], class_lesson_access: [],
     lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [],
   } satisfies OpsData;
-  const render = (admin: boolean) => renderToStaticMarkup(createElement(AuthProvider, { locale: 'en', children:
-    createElement(ClassesTab, { data, admin, run: async () => true }) }));
+  const render = (admin: boolean) => renderToStaticMarkup(createElement(MemoryRouter, {children:createElement(AuthProvider, { locale: 'en', children:
+    createElement(ClassesTab, { data, admin, run: async () => true }) })}));
   it('allows an admin to create the first class using an available teacher', () => {
     const html = render(true);
     expect(html).toContain('Create class');
