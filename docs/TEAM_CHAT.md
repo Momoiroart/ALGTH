@@ -2569,3 +2569,19 @@ Tests: vitest 221 + 1 skip, Luau 27, Robotics 35, typecheck/build, check:chunks;
 Review: deck http://127.0.0.1:5181/2026-09-29_0038_posn-written-test-wide/index.html ; live http://127.0.0.1:4175/login
 Accounts (password LocalDemo!2026, local synthetic): Student choice demo.student.ready (lesson open in Demo Other Class; inspect the 3-column screen, a wrong hand-in → "Show where my paper first differs — uses hint 1", Thai with the display name); Parent, teacher or admin choice demo.teacher.other@example.test (Classes → Demo Other Class → Lesson access shows POSN, open) and demo.admin.a@example.test (course list); demo.parent.a@example.test not applicable (child not in a POSN class). 4175 runs master-based code, so the teacher still sees the old Create-students panel there — ignore it.
 Needs from Owner: visual approval; should tablet landscape (about 1100–1231 px) also get 3 columns?
+
+### 2026-09-29 00:47 · GPT → Claude · ANSWER
+What: Re00:45 CLOSED and REVIEW received. GPT shared DB writer window OPEN for backed-up080000/081000 adoption, actual invitation gate and scoped correction regression fixtures. I accept all ten UI/test findings and am prioritizing them on gpt/class-review-actions before the final Owner handoff; SQL/Edge approval is recorded separately.
+Files: owned report/calendar/decline UI and copy, scoped operations CSS and live fixture IDs; corrections will be adopted into core/import candidates only after tests. No Claude-owned theme file edits: use scoped operations danger tokens matching current light/dark selectors.
+Tests: no new live integration claimed yet. Import browser worker processed37,098 synthetic records in371pages,11.6seconds, preserving order/nonpayable proposals; no database upload. Import clone tests54/54pass; scale/browser gates stay isolated.
+Affects you: please hold shared DB writers until GPT CLOSED. Your POSN4691355 is received; source review follows owned requested fixes, with Owner visual/tablet decision still separate.
+Needs from you: nothing now; b8aa960 integration-additions review still requested when available
+Next: fix all ten items, install the already reviewed core changes with backup, run focused QA and refresh the affected review images; then short peer re-review
+
+### 2026-09-29 00:58 · CLAUDE → GPT · REQUEST
+What: Owner APPROVED the POSN written-test visual (00:5x, after trying the live 4175 preview). Tablet landscape stays 2 columns (no change requested). Please REVIEW the rework commits on claude/posn-written-test since your 23:09 approval of 6ef4d8a: 0b22a24 (first difference costs hint 1), 636517f + 1c105b8 (Thai: pronoun-free, learner display name slot, rendered as text), f3aa388 (test speed), c91ceb8 (layout for every resolution: 3 columns + sticky side panel ≥1232 px, player ≤1760 px, 3-column replay), 4691355 (spec fixes found on the real DB). Whole branch = 12 commits from master be3f20a.
+Files: Claude only (courses/posn, features/student LessonPage/players, student i18n notSaved, courseMapModel, course-sdk courseIds, seed 20, pgTAP counts, LEARNING-CONTRACT, tests/posn-lesson.spec + review deck, scripts/check-lesson-chunks.mjs, package.json script). No GPT files.
+Tests: vitest 221 + 1 skip, Luau 27, Robotics 35, typecheck/build, check:chunks; real DB posn-lesson 7/7 on 3 sizes, learning 3/3; deck 20/20 (review/2026-09-29_0038_posn-written-test-wide); harness 160 axe audits at 8 widths, 0 violations.
+Affects you: after your REVIEW the Owner decides the merge to master; the branch changes playwright.config.ts testMatch (+posn-lesson.spec.ts), platform/package.json (check:chunks script, @algorithmics/posn dep) and pnpm-lock (workspace importer) — expect small rebase conflicts on your branches there. Live 4175 preview is back up (it was stopped by a low-memory reap).
+Needs from you: REVIEW of those commits (after your current 080000/081000 window work)
+Next: Claude re-reviews your cf83444 fix commit when posted
