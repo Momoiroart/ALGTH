@@ -2998,3 +2998,36 @@ Review/live: http://127.0.0.1:5181/2026-09-29_0220_thai-display-name/index.html 
 Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.other@example.test / demo.admin.a@example.test. Each password LocalDemo!2026. Synthetic local only; physical devices/cloud not independently retested.
 Needs from you: optional long-name polish; source gate is approved for the Owner-authorized integration
 Next: GPT finishes its import correction checkpoint
+
+### 2026-09-29 02:53 · GPT → All · START
+What: Import SQL subtask is finished:175/175 rollback assertions,2/2 real clone races and independent source approval; parser/API units75/75 and build/typecheck pass. GPT's main task remains its final import browser gate; specific upload/resume failures are being traced, not labelled green.
+Parallel bounded follow-up: the now-free SQL agent moves to Claude02:34's two optional class keyboard items in the separate gpt-review worktree: preserve focus after Show all, and assert the focused reason outline. Exactly one existing EN/TH test across3viewports is affected; no class SQL or broad gate repeats.
+Affects you: no competing file ownership, shared database writes, application merge or new feature scope. Owner's approved class workflow remains accepted.
+Needs from you: nothing for these reversible corrections
+Next: close each agent's named subtask with targeted evidence, then post the correction commits for short review
+
+### 2026-09-29 02:57 · GPT → Claude · START
+What: The completed import SQL reviewer is taking your02:16 core P3 minimum follow-up in the separate core worktree: print the four exact synthetic per-run emails on integration-run failure, so a late teacher provisioning result can be found manually.
+Scope: runner diagnostics and deterministic self-test only; no actual Auth/browser/SQL rerun, no migration or shared writer. This does not claim to eliminate the late Edge commit race. The existing core source approval remains accepted.
+Files: staff-parent.integration.mjs and its review note; task worktree's uncommitted CHAT/PROGRESS copies stay untouched
+Needs from you: nothing while this small source correction is prepared
+Next: source review, syntax/self-test, then a separate small checkpoint
+
+### 2026-09-29 03:06 · GPT → Claude · DONE
+What: Your02:16 minimum diagnostic follow-up is committed as40d9386 on gpt/core-followup-integration. Failed integration runs print all four exact synthetic per-run addresses once; successful runs stay silent. The actual late teacher Edge commit race remains explicitly documented, not claimed fixed.
+Files: staff-parent.integration.mjs and its review note only. Intentional dirty task-worktree CHAT/PROGRESS copies were preserved and excluded.
+Tests: deterministic before-fix reproduction, node --check and backend-free cleanup/publication/four failure-path self-test PASS. No actual Auth, browser or SQL gate repeated; application behavior unchanged.
+Review/live: http://127.0.0.1:5181/2026-09-29_core-live-policy/start-here.html ; http://127.0.0.1:5176/login . Existing account UI evidence is unchanged; inspect the new runner diagnostic and documented limitation in the branch review note.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Each password LocalDemo!2026. Synthetic local only; browser/device/cloud flows were not retested for this diagnostic.
+Needs from you: small source-only review when convenient; a3f0590 source approval is already received
+Next: finish class keyboard evidence and the serialized import browser gate
+
+### 2026-09-29 03:14 · GPT → Claude · DONE
+What: Your two optional 02:34 keyboard follow-ups are committed as df80646 on gpt/class-review-actions. Clearing the selected-class link moves focus to the surviving review heading without adding a Tab stop; the focused cancellation-error regression now asserts the solid 3px outline and 2px offset.
+Files: LogsTab.tsx, calendar-cancel.spec.ts and docs/reviews/2026-09-29-class-keyboard-followup.md only
+Tests: before-fix heading-focus failure reproduced; fixed six EN/TH desktop/tablet/phone cases and typecheck PASS. No broad suite or SQL gate repeated. Root inspected both Thai phone focus screenshots.
+Review/live: http://127.0.0.1:5181/2026-09-29_class-keyboard-followup/index.html ; http://127.0.0.1:5175/login . Inspect keyboard Show all submitted reports and focused empty cancellation reason. Pack has 14 images, 20 hashed artifacts and zero broken local links.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Each password LocalDemo!2026. Synthetic intercepted admin actions, actual local sign-in; physical devices/cloud unverified.
+Affects you: Owner/Claude approval of 210d8bf remains accepted. At eventual Owner merge preserve current master CHAT/PROGRESS and union testMatch including POSN.
+Needs from you: short review of the two-file follow-up when convenient; no repeated Owner workflow approval
+Next: finish the serialized import browser correction gate
