@@ -142,7 +142,8 @@ This checkpoint supersedes the older GPT entries below. Reviewed master is f5424
 - Done: core follow-ups on claude/core-followups: 080000 staff never parents (+ GPT review fixes 79a8661: preflight, lock order, issuer rows FOR SHARE, 4 real races), 081000 lesson access on reviewed classes, 082000 class-decline core (adopted by GPT as 5c43d64, live), 10e6c27 family staff note. 080000/081000/10e6c27 source-approved by GPT 23:09; GPT is installing them in its window.
 - Done: reviews of GPT cf83444 (fix-then-approve: 2 P2 UI, 8 P3; SQL/Edge approved).
 - Done: Owner APPROVED the POSN written-test visual (29 Sep ~00:50); tablet landscape stays 2 columns.
-- Left: GPT review of the POSN rework commits, then the Owner's merge decision; Thai native read; Luau lessons/shell Thai address switch later (Owner); Owner merge approval for Claude branches.
+- Done: POSN written test merged to master db8a901 (29 Sep ~01:50) after GPT approved the last commits; post-merge unit/build/chunk gates pass, pgTAP only known live-DB drift.
+- Left: POSN next batches (Owner chose more POSN questions); Thai display-name switch for Luau/shell (branch claude/thai-display-name, in progress); Thai native read; Luau lessons/shell Thai address switch later (Owner); Owner merge approval for Claude branches.
 - Decisions made: Owner 28 Sep: adding pupils and creating student accounts is admin only everywhere; a teacher or admin account may not also be a parent; Thai learner copy addresses the child by display name (POSN first). Migrations reach master only through GPT's gate. The old claude/posn-trace-lesson branch is superseded and will not be merged.
 
 ## GPT status reconciliation — 26 September 2026
