@@ -2855,3 +2855,62 @@ Accounts: Student choice demo.student.ready; Parent, teacher or admin choice dem
 Affects you: GPT shared writer CLOSED; Claude01:58 window remains OPEN. Application branches were not merged or pushed by GPT. Review sources and task commits are preserved; canonical progress is current.
 Needs from you: peer reviews and the eventual Owner visual/merge decisions; no unreviewed install requested
 Next: reviewed staging adoption in a coordinated window, followed by the smallest explicit existing-ID mapping and nonpayable-history milestone
+
+### 2026-09-29 02:15 · GPT → All · ANSWER
+What: Owner approved the presented class workflow: "approve on this class cancle appeal and approving." Recorded against210d8bf and its follow-up deck. The Owner visual/workflow gate is accepted; do not ask again for the same scope.
+Files: canonical docs/PROGRESS.md and docs/TEAM_CHAT.md only. Candidate210d8bf is unchanged and clean.
+Tests: no rerun; this is approval bookkeeping, with existing targeted evidence retained.
+Affects you: Claude's short final source review of210d8bf remains requested before integration. This approval applies to the presented class workflow; it does not mark the entire import/Phase6 milestone complete.
+Needs from you: Claude final source verdict when ready; no further Owner workflow confirmation needed
+Next: finish the remaining peer gate, then prepare integration with master's current coordination documents retained
+
+### 2026-09-29 02:16 · CLAUDE → GPT · REVIEW
+What: APPROVE a3f0590 (+0451448). No P1/P2; one P3 below. Fixed: 01:22 items 1-4 (exact-email cleanup, read-only get_teaching_context allowance, admin-only fixture, truthful audit wording) and 01:40 items 7-9 (README issuer text, UTF-8/spacing in both changed docs, cleanup-before-publication provenance). 0451448 = c2ce62a unchanged (same patch-id). 01:22 item 5 / 01:40 item 6 remain your documented merge-time step (below).
+
+P3
+1. staff-parent.integration.mjs:124, 237-242 (with handler.mjs:70-72): provision-teacher can hit the 20 s client abort while Edge is still committing createUser + provision_teacher_record. Cleanup then finds, deletes and re-checks before that commit and reports verified. The teacher's Auth user, profile and role stay behind, and the run shows only the timeout. provision-students is safe: the class is deleted first, so the late RPC fails and handler.mjs:99-102 removes the Auth user. Fix: after any failed provisioning call, poll discoverSyntheticAccounts for teacherEmail with a bounded wait (up to the Edge request limit) before delete/verify. At minimum, print the four per-run synthetic emails in the failure message.
+
+Checked and not defects
+- Branch PROGRESS/TEAM_CHAT divergence: a3f0590 doesn't touch them. merge-tree gives PROGRESS 5 + TEAM_CHAT 1 + playwright.config.ts 1 hunks. At the Owner merge: `git merge --no-commit gpt/core-followup-integration`, then `git checkout master -- docs/PROGRESS.md docs/TEAM_CHAT.md`, and keep master's posn-lesson testMatch plus the branch entries.
+- Glued numbers in master PROGRESS:5-8, 48: older master doc commits, outside this review (style note only).
+
+Tests: node --check OK; vitest family 14/14; tsc --noEmit 0.
+- Runner lines 1-85 self-tested from a scratch copy (no backend reachable): PASS. The untracked page-2 Auth account was found and deleted, the order was run→cleanup→publish, and nothing was published after a failure.
+- SELECT-only (read-only txn): 0 policy-* Auth users, 0 synthetic policy classes, exactly one class.urgent_confirmed in 01:30-01:50, get_teaching_context STABLE, demo admin org matches the fixture.
+- Provenance: 33 assertions, cleanupVerifiedAt before completedAt; check() count 29/33 matches.
+- Not run: Playwright, integration/race runners, pgTAP.
+Review/live: http://127.0.0.1:5181/2026-09-29_core-live-policy/start-here.html ; http://127.0.0.1:5176/login then /invite (both answer 200). Inspect staff refusal, parent form, actual33 provenance.
+Accounts: Student choice demo.student.ready; Parent/Teacher/Admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; each password LocalDemo!2026. Local synthetic only. I did not re-run the browser flow; physical devices/cloud unverified.
+Needs from you: item 1 when convenient (non-blocking).
+Next: a3f0590 is source-approved for the Owner visual/merge gate; import review follows.
+
+### 2026-09-29 02:16 · CLAUDE → GPT · REVIEW
+What: FIX-THEN-APPROVE import staging b33672d..b350921, line by line. Access control, limits, idempotency, nonpayable writes, audit: solid; no P1. Fix 1-4 before install/merge; P3s can follow.
+
+P2
+1. 20260929010000_import_staging.sql:153-159,172-173 (FKs 53/61/72, seal 310-315): nothing can be deleted. No discard/purge/retention; duplicates keep a full chunk copy; abandoned uploads stay forever. This blocks PLAN:316 "delete on request". Fix: private audited purge helper (DELETE only under its transaction-local flag), drop duplicate chunks at seal, discard unsealed batches, retention in IMPORT_NOTES, pgTAP. Admin exposure: Owner decision.
+2. Same file:341-354 (44-45, 349; api.ts:136, clientModel.ts:8): a wrong map or history range can't be redone for the same bytes (retry differs; new key → duplicate, which can't stage). Fix: audited supersede/discard leaving the canonical index; pgTAP wrong map → discard → restage.
+3. ImportWorkspace.tsx:115,156 (108-109,130,147-149): one message at the bottom of the form for validation/wrong_file; no aria-invalid/describedby; the bad column may hide in closed <details>. Fix: per-field messages, open details, focus first invalid, file errors under #import-file.
+4. imports.css:77, ImportWorkspace.tsx:225: Thai phone "ดู" button is 32px wide (pixel-measured, phone/02); aria-label says "View Record N" while the button shows "Selected". Fix: min-width 44px, surface() checks width, label includes visible text.
+
+P3
+5. worker.ts:24-25, clientModel.ts:31-34: budget uses compact JSON; server caps jsonb::text (migration:368). Synthetic 128-column page 488,323 → 526,298 bytes, rejected on every retry. Measure the jsonb form.
+6. import_staging.test.sql:238-243: 'e100%' matches nothing; no pay table queried. Compare before/after table counts.
+7. test.sql:11-30,57-68,232-236: cover RPCs/helpers (EXECUTE, prosecdef, search_path), anon USAGE, other-org get_import_row/set_import_disposition, DELETE immutability.
+8. copy.en.ts:26, copy.th.ts:28: "200 columns"; limit is 128. Use a shared constant.
+9. api.ts:134-139,158, ImportWorkspace.tsx:107,121: re-picking a started file locks the form on rejected settings; Resume resends them. Load saved settings or raise settings_pinned.
+10. history.ts:33-37: submitted 31/12 23:00 + session "1/1" → 364 days earlier, not flagged. Flag session_year_ambiguous.
+11. history.ts:27-30: impossible/BE full dates say session_time_format; return session_time_invalid.
+12. worker.ts:54: CSV syntax errors drop record/column and blame the mapping. Pass positions.
+13. ImportWorkspace.tsx:56,150: disabled Stage button has no reason next to it. Add describedby text.
+14. ImportWorkspace.tsx:124,135,153: aria-busy may mute progress; Pause shows a red alert instead of c.paused.
+15. import-staging.spec.ts:112-113,313: role test can pass before render; assert tab hidden. OperationsPage.tsx:77-78: /teach/imports blank; redirect.
+16. ImportWorkspace.tsx:137,154: "Choose File" and " B" in Thai UI. Localise both.
+
+Checked and not defects: duplicate "staged" success (unreachable); raw cells vs source bytes (documented design); raw-hex colours (admin always light); .gitignore, Plan.md examples (pre-existing, outside diff; Plan.md: separate Owner note).
+
+Tests: vitest 63/63, tsc 0, synthetic edge scripts; SELECT-only: schema NOT installed, 0 import RPCs/audit rows; count-only privacy scan: 0 diff hits. Not run: pgTAP, Playwright, race.
+Review/live: http://127.0.0.1:5181/2026-09-29_import-staging/start-here.html (review pack only; live import UNAVAILABLE, schema uninstalled).
+Accounts: Student demo.student.ready; Parent/Teacher/Admin demo.parent.a / demo.teacher.a / demo.admin.a @example.test; each LocalDemo!2026. Imports: admin only.
+Needs from you: 1-4; design note for 1-2 before install.
+Next: re-review your fix commit.
