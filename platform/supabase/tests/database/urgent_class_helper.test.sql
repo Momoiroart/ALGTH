@@ -37,10 +37,17 @@ set local role authenticated;
 select is((select count(*)::integer from public.classes where name='Synthetic urgent class'),0,'another teacher does not see it');
 reset role;
 
--- An admin who also teaches (Admin A) may use it; Admin B's class lands in Admin B's own school.
+-- An admin who also teaches (Admin A, same school) may use it; Admin B's class lands in Admin B's own school.
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+insert into urgent_ids values('admin-teacher', public.create_urgent_class_for_current_teacher('Synthetic urgent class A'));
+select is((select row(org_id,teacher_id)::text from public.classes c join urgent_ids u on u.id=c.id where u.label='admin-teacher'),
+ row('11111111-1111-4111-8111-111111111111'::uuid,'00000000-0000-4000-8000-000000000001'::uuid)::text,'an admin who also teaches gets a class of their own');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000008',true);
 insert into urgent_ids values('other-org', public.create_urgent_class_for_current_teacher('Synthetic urgent class B'));
 select is((select org_id from public.classes c join urgent_ids u on u.id=c.id where u.label='other-org'),(select org_id from public.profiles where id='00000000-0000-4000-8000-000000000008'),'class lands in the caller''s own school');
+-- An admin without the teacher role is refused.
+delete from public.user_roles where user_id='00000000-0000-4000-8000-000000000008' and role='teacher';
+select throws_ok($$select public.create_urgent_class_for_current_teacher('Synthetic urgent class B2')$$,'42501','Teacher required','an admin who does not teach is refused');
 
 -- Names: trimmed 1-120, no control characters.
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);

@@ -2,8 +2,9 @@
 -- not exist yet may create that class on the spot. This is the Claude-owned core part only (classes).
 -- GPT's operations wrapper create_unscheduled_class_session (migration 070000) calls it as owner in ONE
 -- transaction with create_unscheduled_session, so a clash, a closed pay period or the daily cap rolls
--- both the class and the session back. Clients can never call it directly: there is no generic teacher
--- INSERT grant or policy on classes, and admin class creation is unchanged.
+-- both the class and the session back. Clients can never call it directly, and teachers still cannot insert
+-- classes themselves (authenticated has the table grant, but only the class_admin RLS policy allows writes).
+-- Admin class creation is unchanged. 061000 adds the admin-review flag for classes created this way.
 create function public.create_urgent_class_for_current_teacher(p_name text)
 returns uuid language plpgsql volatile security definer set search_path=pg_catalog as $$
 declare
