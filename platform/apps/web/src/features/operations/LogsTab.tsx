@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { formatBangkok } from './domain';
@@ -13,7 +13,7 @@ import { SessionCalendar } from './SessionCalendar';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import './reports.css';
 
-type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string) => Promise<boolean>;
+type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
 
 export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
   const auth = useAuth();
@@ -150,7 +150,7 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   const copy = useOpsCopy();
   const auth = useAuth();
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
-  const classPending = data.classes.some(c => c.id === session.class_id && c.needs_admin_review === true);
+  const classPending = data.classes.some(c => c.id === session.class_id && c.needs_admin_review === true && !c.declined_at);
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const canWithdraw = session.unscheduled && session.created_by === auth.session?.user.id && (!existing || existing.status === 'draft' || existing.status === 'rejected');
   const roster = data.class_members.filter((m) => m.org_id === session.org_id && m.class_id === session.class_id && new Date(m.joined_at).getTime() <= new Date(session.ends_at).getTime());
@@ -221,7 +221,7 @@ function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
         <strong>{s ? data.classes.find((c) => c.id === s.class_id)?.name : ''}{s?.unscheduled && <span className="report-unscheduled">{reportCopy.unscheduled}</span>}</strong>
         <span>{s && formatBangkok(s.starts_at, auth.locale)} · {data.profiles.find((p) => p.id === log.author_id)?.display_name}</span>
       </header>
-      {s && data.classes.some(c => c.id === s.class_id && c.needs_admin_review === true) && <p className="report-notice report-class-pending">{reportCopy.classPending}</p>}
+      {s && data.classes.some(c => c.id === s.class_id && c.needs_admin_review === true && !c.declined_at) && <p className="report-notice report-class-pending">{reportCopy.classPending}{' '}<Link to={`/admin/classes?class=${s.class_id}`}>{reportCopy.reviewClass}</Link></p>}
       <p>{copy.present}: {log.present}/{log.total} · {log.lessons.join(', ')}{log.english ? ` · ${copy.english}` : ''}{log.is_ta ? ` · ${copy.ta}` : ''}</p>
       {log.note && <p className="ops-muted">{log.note}</p>}
       <div className="ops-evidence" role="status">
@@ -352,7 +352,7 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
         if (!r.error) created = r.data as Row | undefined;
         else serverError = r.error;
         return r;
-      });
+      }, undefined, { showFailureMessage: false });
       // A committed create must not be repeated if its follow-up read fails.
       // Keep the returned ID selected until the operations data recovers.
       if (created?.id) { initialized.current = false; onCreated(created); }
@@ -364,7 +364,7 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
     } finally { submitting.current = false; setBusy(false); }
   }
   const errorProps = (field: string) => ({ 'aria-invalid': errorField === field || undefined, 'aria-describedby': errorField === field ? 'report-custom-error' : undefined });
-  const fieldError = (field: string) => error && errorField === field ? <span id="report-custom-error" className="report-field-error" role="alert">{error}</span> : null;
+  const fieldError = (field: string) => error && errorField === field ? <span id="report-custom-error" className="report-field-error">{error}</span> : null;
   return (
     <dialog ref={dialog} className="calendar-dialog report-dialog" aria-labelledby="report-custom-title" aria-describedby="report-custom-help" onClose={onClose} onCancel={e => { if (submitting.current) e.preventDefault(); }}>
       <header><div><h2 id="report-custom-title">{copy.customTitle}</h2><p className="ops-muted">{copy.customHelp}</p></div>
@@ -372,18 +372,19 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
       {open && <form className="report-custom-form" noValidate aria-busy={busy} onSubmit={e => { e.preventDefault(); void create(e.currentTarget); }}>
         <fieldset className="report-class-mode" disabled={busy}>
           <legend>{copy.customClassMode}</legend>
-          <label data-selected={mode === 'existing' || undefined}><input type="radio" name="class-mode" value="existing" checked={mode === 'existing'} disabled={classes.length === 0} onChange={() => changeMode('existing')} />{copy.customExisting}</label>
+          <label data-selected={mode === 'existing' || undefined}><input type="radio" name="class-mode" value="existing" checked={mode === 'existing'} disabled={classes.length === 0} aria-describedby={classes.length === 0 ? 'report-no-current-classes' : undefined} onChange={() => changeMode('existing')} />{copy.customExisting}</label>
           <label data-selected={mode === 'new' || undefined}><input type="radio" name="class-mode" value="new" checked={mode === 'new'} onChange={() => changeMode('new')} />{copy.customNew}</label>
         </fieldset>
+        {classes.length === 0 && <p id="report-no-current-classes" className="ops-muted report-custom-help">{copy.customNoClasses}</p>}
         {mode === 'existing'
-          ? <label className="ops-field report-class-field">{copy.customClass}<select name="class" required disabled={busy} value={classes.some(c => c.id === classId) ? classId : ''} onChange={e => { setClassId(e.target.value); clearFieldError('class'); }} {...errorProps('class')}><option value="" disabled>{copy.classPrompt}</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>{fieldError('class')}</label>
-          : <label className="ops-field report-class-field">{copy.customName}<input name="class-name" required maxLength={120} value={name} disabled={busy} onChange={e => { setName(e.target.value); clearFieldError('class-name'); }} {...errorProps('class-name')} />{fieldError('class-name')}</label>}
+          ? <div className="ops-field report-class-field"><label htmlFor="report-custom-class">{copy.customClass}</label><select id="report-custom-class" name="class" required disabled={busy} value={classes.some(c => c.id === classId) ? classId : ''} onChange={e => { setClassId(e.target.value); clearFieldError('class'); }} {...errorProps('class')}><option value="" disabled>{copy.classPrompt}</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>{fieldError('class')}</div>
+          : <div className="ops-field report-class-field"><label htmlFor="report-custom-class-name">{copy.customName}</label><input id="report-custom-class-name" name="class-name" required maxLength={120} value={name} disabled={busy} onChange={e => { setName(e.target.value); clearFieldError('class-name'); }} {...errorProps('class-name')} />{fieldError('class-name')}</div>}
         <p id="report-custom-help" className="ops-muted report-custom-help">{mode === 'new' ? copy.customNewHelp : copy.customExistingHelp}</p>
         {noPayTemplate && <p className="report-notice report-custom-help report-no-pay">{copy.customNoPay}</p>}
-        <label className="ops-field">{copy.customDate}<input type="date" name="date" required min={minDate} max={maxDate} value={date} disabled={busy} onChange={e => { setDate(e.target.value); clearFieldError('date'); }} {...errorProps('date')} />{fieldError('date')}</label>
-        <label className="ops-field">{copy.customTime}<input type="time" name="time" required step={60} value={time} disabled={busy} onChange={e => { setTime(e.target.value); clearFieldError('time'); }} {...errorProps('time')} />{fieldError('time')}</label>
-        <label className="ops-field">{copy.customMinutes}<input type="number" name="minutes" required min={15} max={480} step={1} value={minutes} disabled={busy} onChange={e => { setMinutes(e.target.value); clearFieldError('minutes'); }} {...errorProps('minutes')} />{fieldError('minutes')}</label>
-        <label className="ops-field">{copy.customRoom}<select name="room" value={rooms.some(r => r.id === roomId) ? roomId : ''} disabled={busy} onChange={e => { setRoomId(e.target.value); clearFieldError('room'); }} {...errorProps('room')}><option value="">{copy.noRoom}</option>{rooms.map(r => <option key={r.id} value={r.id}>{r.name}{r.branch ? ` · ${r.branch}` : ''}</option>)}</select>{fieldError('room')}</label>
+        <div className="ops-field"><label htmlFor="report-custom-date">{copy.customDate}</label><input id="report-custom-date" type="date" name="date" required min={minDate} max={maxDate} value={date} disabled={busy} onChange={e => { setDate(e.target.value); clearFieldError('date'); }} {...errorProps('date')} />{fieldError('date')}</div>
+        <div className="ops-field"><label htmlFor="report-custom-time">{copy.customTime}</label><input id="report-custom-time" type="time" name="time" required step={60} value={time} disabled={busy} onChange={e => { setTime(e.target.value); clearFieldError('time'); }} {...errorProps('time')} />{fieldError('time')}</div>
+        <div className="ops-field"><label htmlFor="report-custom-minutes">{copy.customMinutes}</label><input id="report-custom-minutes" type="number" name="minutes" required min={15} max={480} step={1} value={minutes} disabled={busy} onChange={e => { setMinutes(e.target.value); clearFieldError('minutes'); }} {...errorProps('minutes')} />{fieldError('minutes')}</div>
+        <div className="ops-field"><label htmlFor="report-custom-room">{copy.customRoom}</label><select id="report-custom-room" name="room" value={rooms.some(r => r.id === roomId) ? roomId : ''} disabled={busy} onChange={e => { setRoomId(e.target.value); clearFieldError('room'); }} {...errorProps('room')}><option value="">{copy.noRoom}</option>{rooms.map(r => <option key={r.id} value={r.id}>{r.name}{r.branch ? ` · ${r.branch}` : ''}</option>)}</select>{fieldError('room')}</div>
         {error && !errorField && <p ref={errorMessage} id="report-custom-error" className="ops-flag" role="alert" tabIndex={-1}>{error}</p>}
         <div className="ops-toolbar report-custom-actions"><button className="primary" disabled={busy}>{busy ? copy.customCreating : copy.customCreate}</button><button type="button" disabled={busy} onClick={onClose}>{copy.cancel}</button></div>
       </form>}

@@ -1,11 +1,16 @@
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page, type Route, type TestInfo } from '@playwright/test';
+import { reportsEn } from '../apps/web/src/i18n/reports.en';
+import { reportsTh } from '../apps/web/src/i18n/reports.th';
+import { opsEn } from '../apps/web/src/i18n/ops.en';
+import { opsTh } from '../apps/web/src/i18n/ops.th';
 
 const org = '11111111-1111-4111-8111-111111111111';
 const teacher = '00000000-0000-4000-8000-000000000002';
 const existingClass = 'ed150000-0000-4000-8000-000000000001';
 const newClass = 'ed150000-0000-4000-8000-000000000002';
+const secondClass = 'ed150000-0000-4000-8000-000000000003';
 const newSession = 'ed151000-0000-4000-8000-000000000001';
 const scheduledAt = '2026-09-20T03:00:00Z';
 type Locale = 'en' | 'th';
@@ -28,14 +33,18 @@ function capture(page: Page, info: TestInfo, id: string, locale: Locale, check: 
   })();
 }
 
-async function openFixture(page: Page, locale: Locale, assigned: boolean) {
+async function openFixture(page: Page, locale: Locale, assigned: boolean, actor: 'teacher' | 'admin' = 'teacher') {
   const state = {
-    classes: assigned ? [{ id: existingClass, org_id: org, name: 'Synthetic current class', teacher_id: teacher, status: 'active', needs_admin_review: false }] : [] as Record<string, unknown>[],
+    classes: assigned ? [{ id: existingClass, org_id: org, name: 'Synthetic current class', teacher_id: teacher, status: 'active', needs_admin_review: false }, { id: secondClass, org_id: org, name: 'Synthetic second class', teacher_id: teacher, status: 'active', needs_admin_review: false }] : [] as Record<string, unknown>[],
     sessions: [] as Record<string, unknown>[],
+    logs: [] as Record<string, unknown>[],
+    reviewFailure: false,
+    reviews: [] as Record<string, unknown>[],
     attempts: [] as Record<string, unknown>[],
     rpcNames: [] as string[],
     blockedWrites: [] as string[],
     answer: 'success' as 'success' | 'failure' | 'pending',
+    failure: { code: '23P01', message: 'Synthetic conflict' },
     release: undefined as undefined | (() => void),
   };
   await page.route('**/rest/v1/**', async (route: Route) => {
@@ -44,18 +53,24 @@ async function openFixture(page: Page, locale: Locale, assigned: boolean) {
     if (request.method() === 'GET') {
       if (path.endsWith('/classes')) return route.fulfill({ json: state.classes });
       if (path.endsWith('/sessions')) return route.fulfill({ json: state.sessions });
-      if (path.endsWith('/teaching_logs') || path.endsWith('/class_members') || path.endsWith('/attendance')) return route.fulfill({ json: [] });
+      if (path.endsWith('/teaching_logs')) return route.fulfill({ json: state.logs });
+      if (path.endsWith('/class_members') || path.endsWith('/attendance')) return route.fulfill({ json: [] });
       return route.continue();
     }
     if (path.endsWith('/rpc/get_teaching_context')) return route.fulfill({ json: { classes: [], profiles: [], class_members: [] } });
+    if (path.endsWith('/rpc/teaching_log_evidence')) return route.fulfill({ json: { matches: true, flags: [] } });
+    if (path.endsWith('/rpc/review_teaching_log') && state.reviewFailure) {
+      state.reviews.push(request.postDataJSON());
+      return route.fulfill({ status: 409, json: { code: 'synthetic_review_failure', message: 'Synthetic review failure' } });
+    }
     if (path.endsWith('/rpc/create_unscheduled_class_session') || path.endsWith('/rpc/create_unscheduled_session')) {
       const newMode = path.endsWith('/rpc/create_unscheduled_class_session');
       state.rpcNames.push(path.split('/').at(-1)!);
       state.attempts.push(request.postDataJSON());
-      if (state.answer === 'failure') return route.fulfill({ status: 409, json: { code: '23P01', message: 'Synthetic conflict' } });
+      if (state.answer === 'failure') return route.fulfill({ status: 409, json: state.failure });
       if (state.answer === 'pending') await new Promise<void>(resolve => { state.release = resolve; });
       if (newMode) state.classes = [...state.classes, { id: newClass, org_id: org, name: 'Synthetic new class', teacher_id: teacher, status: 'active', needs_admin_review: true }];
-      const session = { id: newSession, org_id: org, class_id: newMode ? newClass : existingClass, teacher_id: teacher, status: 'scheduled',
+      const session = { id: newSession, org_id: org, class_id: newMode ? newClass : request.postDataJSON().p_class, teacher_id: teacher, status: 'scheduled',
         starts_at: scheduledAt, ends_at: '2026-09-20T04:30:00Z', unscheduled: true, created_by: teacher };
       state.sessions = [...state.sessions, session];
       return route.fulfill({ json: session });
@@ -64,19 +79,61 @@ async function openFixture(page: Page, locale: Locale, assigned: boolean) {
     state.blockedWrites.push(path);
     return route.abort();
   });
+  await page.route('**/functions/v1/**', route => { state.blockedWrites.push(new URL(route.request().url()).pathname); return route.abort(); });
   await page.goto('/login');
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
-  await page.locator('#login-identifier').fill('demo.teacher.a@example.test');
+  await page.locator('#login-identifier').fill(actor === 'admin' ? 'demo.admin.a@example.test' : 'demo.teacher.a@example.test');
   await page.locator('#login-password').fill('LocalDemo!2026');
   await page.locator('form .auth-primary').click();
-  await page.waitForURL(/\/teach$/);
-  await page.goto('/teach/logs');
-  await expect(page.locator('.report-custom-open')).toBeVisible();
-  await page.locator('.report-custom-open').click();
+  await page.waitForURL(actor === 'admin' ? /\/admin$/ : /\/teach$/);
+  await page.goto(actor === 'admin' ? '/admin/logs' : '/teach/logs');
   const dialog = page.locator('dialog[aria-labelledby="report-custom-title"]');
-  await expect(dialog).toBeVisible();
+  if (actor === 'teacher') {
+    await expect(page.locator('.report-custom-open')).toBeVisible();
+    await page.locator('.report-custom-open').click();
+    await expect(dialog).toBeVisible();
+  }
   return { state, dialog };
+}
+
+for (const locale of ['en', 'th'] as const) {
+  test(`urgent validation has one field label and create failures stay in the dialog (${locale})`, async ({ page }) => {
+    const { state, dialog } = await openFixture(page, locale, false);
+    const copy = locale === 'en' ? reportsEn : reportsTh;
+    const existing = dialog.locator('input[name="class-mode"][value="existing"]');
+    await expect(existing).toBeDisabled();
+    await expect.soft(existing).toHaveAccessibleDescription(locale === 'en' ? 'No current class is assigned to you. Use New class, or ask an admin to assign one.' : 'คุณยังไม่มีชั้นเรียนที่ได้รับมอบหมาย เลือกชั้นเรียนใหม่ หรือขอให้ผู้ดูแลมอบหมายชั้นเรียนให้', { timeout: 1000 });
+    await expect.soft(dialog.locator('#report-no-current-classes')).toBeVisible({ timeout: 1000 });
+    const name = dialog.locator('input[name="class-name"]');
+    await name.fill('   ');
+    await dialog.locator('button.primary').click();
+    await expect(name).toBeFocused();
+    await expect.soft(name).toHaveAccessibleName(copy.customName, { timeout: 1000 });
+    await expect(name).toHaveAccessibleDescription(copy.customNameError);
+    await expect.soft(dialog.getByRole('alert')).toHaveCount(0, { timeout: 1000 });
+    expect(state.attempts).toHaveLength(0);
+    await name.fill('Synthetic retained draft');
+    await dialog.locator('input[name="date"]').fill('2026-09-20');
+    await dialog.locator('input[name="time"]').fill('10:00');
+    state.answer = 'failure';
+    state.failure = { code: 'XX000', message: 'Synthetic unknown failure' };
+    await dialog.locator('button.primary').click();
+    const error = dialog.getByRole('alert');
+    await expect(error).toBeVisible();
+    await expect(error).toBeFocused();
+    await expect.soft(error).toHaveText(locale === 'en'
+      ? 'Could not create the meeting. Your entries are still in the form. Try again or ask an admin for help.'
+      : copy.customError, { timeout: 1000 });
+    await expect.soft(page.locator('.ops-message')).toHaveCount(0, { timeout: 1000 });
+    await dialog.locator('.report-dialog-close').click();
+    await expect.soft(page.locator('.ops-message')).toHaveCount(0, { timeout: 1000 });
+    await page.locator('.report-custom-open').click();
+    await expect(name).toHaveValue('Synthetic retained draft');
+    await expect(dialog.getByRole('alert')).toHaveCount(0);
+    expect(state.attempts).toHaveLength(1);
+    expect(state.blockedWrites).toEqual([]);
+  });
 }
 
 for (const locale of ['en', 'th'] as const) {
@@ -112,7 +169,7 @@ for (const locale of ['en', 'th'] as const) {
     await dialog.locator('button.primary').click();
     await expect(dialog.locator('input[name="time"]')).toBeFocused();
     await expect(dialog.locator('input[name="time"]')).toHaveAttribute('aria-invalid', 'true');
-    await expect(dialog.locator('[role="alert"]')).toHaveText(locale === 'en' ? 'Enter a start time.' : 'กรอกเวลาเริ่ม');
+    await expect(dialog.locator('#report-custom-error')).toHaveText(locale === 'en' ? 'Enter a start time.' : 'กรอกเวลาเริ่ม');
     expect(state.attempts).toHaveLength(0);
     await dialog.locator('input[name="time"]').fill('10:00');
     await expect(dialog.locator('[role="alert"]')).toHaveCount(0);
@@ -121,7 +178,7 @@ for (const locale of ['en', 'th'] as const) {
       await dialog.locator('button.primary').click();
       await expect(dialog.locator('input[name="date"]')).toBeFocused();
       await expect(dialog.locator('input[name="date"]')).toHaveAttribute('aria-invalid', 'true');
-      await expect(dialog.locator('[role="alert"]')).toContainText(locale === 'en' ? '1970 and 31 December 2100' : '1970 ถึง 31 ธันวาคม 2100');
+      await expect(dialog.locator('#report-custom-error')).toContainText(locale === 'en' ? '1970 and 31 December 2100' : '1970 ถึง 31 ธันวาคม 2100');
       expect(state.attempts).toHaveLength(0);
     }
     await dialog.locator('input[name="date"]').fill('2026-09-20');
@@ -153,7 +210,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(page.locator('.report-picked details[data-session-id="' + newSession + '"]')).toBeVisible();
     await expect(page.locator('.report-picked textarea[name="note"]')).toBeVisible();
     const pending = page.locator('.report-picked .report-class-pending');
-    await expect(pending).toContainText(locale === 'en' ? 'Class waiting for admin confirmation' : 'ชั้นเรียนรอผู้ดูแลยืนยัน');
+    await expect(pending).toContainText(locale === 'en' ? 'Waiting for admin confirmation' : 'รอผู้ดูแลยืนยัน');
     await expect(pending).toContainText(locale === 'en' ? 'You can submit this report.' : 'ส่งรายงานนี้ได้');
     await expect(pending).toContainText(locale === 'en' ? 'Only admins create accounts or change the roster.' : 'เฉพาะผู้ดูแลเท่านั้นที่สร้างบัญชีหรือแก้ไขรายชื่อ');
     await pending.scrollIntoViewIfNeeded();
@@ -172,6 +229,7 @@ test(`switching class modes keeps both drafts and submits only once while the re
   const { state, dialog } = await openFixture(page, locale, true);
   await expect(dialog.locator('input[name="class-mode"][value="existing"]')).toBeChecked();
   await expect(dialog.locator('select[name="class"]')).toHaveValue(existingClass);
+  await dialog.locator('select[name="class"]').selectOption(secondClass);
   await expect(dialog.locator('.report-no-pay')).toHaveText(noPay[locale]);
   await dialog.locator('.report-no-pay').scrollIntoViewIfNeeded();
   await expect(dialog.locator('.report-no-pay')).toBeInViewport({ ratio: 1 });
@@ -182,7 +240,7 @@ test(`switching class modes keeps both drafts and submits only once while the re
   await dialog.locator('input[name="date"]').fill('2026-09-20');
   await dialog.locator('input[name="time"]').fill('10:00');
   await dialog.locator('input[name="class-mode"][value="existing"]').check();
-  await expect(dialog.locator('select[name="class"]')).toHaveValue(existingClass);
+  await expect(dialog.locator('select[name="class"]')).toHaveValue(secondClass);
   await dialog.locator('input[name="class-mode"][value="new"]').check();
   await expect(dialog.locator('input[name="class-name"]')).toHaveValue('Synthetic new class');
   await expect(dialog.locator('input[name="date"]')).toHaveValue('2026-09-20');
@@ -199,7 +257,7 @@ test(`switching class modes keeps both drafts and submits only once while the re
   await expect(dialog).not.toBeVisible();
   await expect(page.locator('.report-picked details[data-session-id="' + newSession + '"]')).toBeVisible();
   expect(state.rpcNames).toEqual(['create_unscheduled_session']);
-  expect(state.attempts[0]).toEqual({ p_class: existingClass, p_starts_at: '2026-09-20T03:00:00.000Z', p_minutes: 90, p_room: null });
+  expect(state.attempts[0]).toEqual({ p_class: secondClass, p_starts_at: '2026-09-20T03:00:00.000Z', p_minutes: 90, p_room: null });
   expect(state.blockedWrites).toEqual([]);
 });
 }
@@ -245,6 +303,35 @@ for (const locale of ['en', 'th'] as const) {
     await expect(attendance).toHaveText(locale === 'en' ? '1/1 (includes 1 guest)' : '1/1 (รวมผู้เรียนรับเชิญ 1 คน)');
     await expect(attendance).not.toContainText('1 guests');
     expect(state.attempts).toEqual([]);
+    expect(state.blockedWrites).toEqual([]);
+  });
+}
+
+for (const locale of ['en', 'th'] as const) {
+  test(`admin report links to the correct pending class and other actions retain failure feedback (${locale})`, async ({ page }) => {
+    const { state } = await openFixture(page, locale, true, 'admin');
+    const copy = locale === 'en' ? reportsEn : reportsTh;
+    const ops = locale === 'en' ? opsEn : opsTh;
+    const logId = 'ed152000-0000-4000-8000-000000000002';
+    state.classes[1].needs_admin_review = true;
+    state.sessions = [{ id: newSession, org_id: org, class_id: secondClass, teacher_id: teacher,
+      starts_at: scheduledAt, ends_at: '2026-09-20T04:30:00Z', status: 'scheduled', unscheduled: true, created_by: teacher }];
+    state.logs = [{ id: logId, org_id: org, session_id: newSession, author_id: teacher,
+      status: 'submitted', present: 1, total: 1, guests: 1, lessons: [], note: '', created_at: scheduledAt, updated_at: scheduledAt }];
+    await page.goto('/admin/logs');
+    const card = page.locator('.ops-review');
+    await expect(card).toBeVisible();
+    await expect(card.locator('.report-class-pending')).toContainText(copy.classPending);
+    state.reviewFailure = true;
+    await card.locator('button.primary').click();
+    await expect(page.locator('.ops-message')).toHaveText(ops.saveError);
+    expect(state.reviews).toEqual([{ p_log: logId, p_approve: true }]);
+    const review = card.getByRole('link', { name: copy.reviewClass, exact: true });
+    await expect(review).toHaveAttribute('href', `/admin/classes?class=${secondClass}`);
+    await review.click();
+    await expect(page).toHaveURL(new RegExp(`/admin/classes[?]class=${secondClass}$`));
+    await expect(page.getByRole('combobox', { name: ops.classLabel, exact: true })).toHaveValue(secondClass);
+    await expect(page.getByRole('heading', { name: 'Synthetic second class', exact: true })).toBeVisible();
     expect(state.blockedWrites).toEqual([]);
   });
 }

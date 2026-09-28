@@ -1,0 +1,212 @@
+import { expect, test, type Page, type Route } from '@playwright/test';
+
+const org = '11111111-1111-4111-8111-111111111111';
+const teacher = '00000000-0000-4000-8000-000000000002';
+const classId = 'ed980000-0000-4000-8000-000000000001';
+const className = 'Synthetic urgent meeting controls';
+const dates = { past: '2026-09-20', submitted: '2026-09-21', approved: '2026-09-22', locked: '2026-09-23', race: '2026-09-24', future: '2026-09-30' } as const;
+const sessions = Object.entries(dates).map(([key, day], index) => ({
+  id: `ed981000-0000-4000-8000-00000000000${index + 1}`,
+  org_id: org, class_id: classId, teacher_id: teacher, room_id: null,
+  starts_at: `${day}T03:00:00Z`, ends_at: `${day}T04:30:00Z`, status: 'scheduled',
+  unscheduled: true, pay_kind: 'regular', course_levels: [], key,
+}));
+
+async function login(page: Page, locale: 'en' | 'th', role: 'admin' | 'teacher' = 'admin') {
+  await page.goto('/login');
+  await page.locator('.language-switch select').selectOption(locale);
+  await page.locator('.auth-kind button').nth(1).click();
+  await page.locator('#login-identifier').fill(`demo.${role}.a@example.test`);
+  await page.locator('#login-password').fill('LocalDemo!2026');
+  await page.locator('form .auth-primary').click();
+  await page.waitForURL(role === 'admin' ? /\/admin$/ : /\/teach$/);
+  await page.clock.install({ time: new Date('2026-09-28T08:00:00Z') });
+}
+
+async function openDay(page: Page, day: string) {
+  await page.locator(`.calendar-date time[datetime="${day}"]`).click();
+  const entry = page.locator('.dense-day-session:visible').filter({ hasText: className }).first();
+  await expect(entry).toBeVisible();
+  await entry.click();
+  const dialog = page.getByRole('dialog', { name: className });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+for (const locale of ['en', 'th'] as const) {
+  test(`admin can cancel a past unreported meeting while reports and period locks explain blocks (${locale})`, async ({ page }, info) => {
+    test.setTimeout(90_000); // This case opens six dialogs and exercises two failed RPCs.
+    const rows: Array<Omit<(typeof sessions)[number], 'key'> & { cancel_reason?: string }> = sessions.map(({ key: _key, ...row }) => ({ ...row }));
+    const ids = Object.fromEntries(sessions.map(row => [row.key, row.id]));
+    const blockedWrites: string[] = [];
+    const cancelCalls: Record<string, unknown>[] = [];
+    const newlyReported = new Set<string>();
+    let futureStatusReads = 0;
+    await login(page, locale);
+    await page.route('**/functions/v1/**', route => {
+      blockedWrites.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
+      return route.abort();
+    });
+    await page.route('**/rest/v1/**', async (route: Route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      const path = url.pathname;
+      if (path.endsWith('/rpc/platform_health')) return route.continue();
+      if (path.endsWith('/rpc/get_calendar_sessions')) return route.fulfill({ json: rows });
+      if (path.endsWith('/rpc/get_teaching_calendar_context') || path.endsWith('/rpc/get_teaching_context')) return route.fulfill({ json: { classes: [], class_members: [], profiles: [] } });
+      if (request.method() === 'GET') {
+        if (path.endsWith('/classes') && url.searchParams.get('select') === '*') return route.fulfill({ json: [{ id: classId, org_id: org, name: className, teacher_id: teacher, status: 'active', needs_admin_review: true }] });
+        if (path.endsWith('/teaching_logs') && url.searchParams.get('select') === 'status') {
+          const requestedId = url.searchParams.get('session_id')?.replace('eq.', '');
+          if (requestedId === ids.future) futureStatusReads += 1;
+          const status = requestedId === ids.submitted || newlyReported.has(requestedId ?? '') ? 'submitted' : requestedId === ids.approved ? 'approved' : undefined;
+          return route.fulfill({ json: status ? [{ status }] : [] });
+        }
+        return route.continue();
+      }
+      if (path.endsWith('/rpc/cancel_session')) {
+        const args = request.postDataJSON();
+        cancelCalls.push(args);
+        if (args.p_id === ids.locked) return route.fulfill({ status: 403, json: { code: '42501', message: 'Pay period is locked' } });
+        if (args.p_id === ids.race) return route.fulfill({ status: 403, json: { code: '42501', message: 'Session has a submitted log' } });
+        const index = rows.findIndex(row => row.id === args.p_id);
+        if (index < 0) return route.abort();
+        rows[index] = { ...rows[index], status: 'cancelled', cancel_reason: args.p_reason };
+        return route.fulfill({ json: rows[index] });
+      }
+      if (request.method() === 'HEAD') return route.continue();
+      blockedWrites.push(`${request.method()} ${path}`);
+      return route.abort();
+    });
+    await page.goto(`/admin/calendar?class=${classId}`);
+    await expect(page.locator('.session-calendar')).toBeVisible();
+
+    const past = await openDay(page, dates.past);
+    await expect(past.locator('summary')).toHaveCount(0);
+    await expect(past.locator('input[name="reason"]')).toBeVisible();
+    await expect(past.locator('input[name="reason"]')).toHaveAttribute('maxlength', '500');
+    await past.screenshot({ path: info.outputPath(`${locale}-past-cancel.png`) });
+    await past.locator('form:has(input[name="reason"]) button[type="submit"]').click();
+    expect(cancelCalls).toHaveLength(0);
+    await past.locator('input[name="reason"]').fill('   ');
+    await past.locator('form:has(input[name="reason"]) button[type="submit"]').click();
+    await expect(past.locator('input[name="reason"]')).toBeFocused();
+    await expect(past.locator('input[name="reason"]')).toHaveJSProperty('validationMessage', locale === 'en'
+      ? 'Enter a reason before cancelling.' : 'กรุณาระบุเหตุผลก่อนยกเลิก');
+    expect(cancelCalls).toHaveLength(0);
+    await past.locator('input[name="reason"]').fill('Synthetic cancellation reason');
+    await past.locator('form:has(input[name="reason"]) button[type="submit"]').click();
+    await expect(past).not.toBeVisible();
+    expect(cancelCalls).toEqual([{ p_id: ids.past, p_reason: 'Synthetic cancellation reason' }]);
+
+    const future = await openDay(page, dates.future);
+    await expect(future.locator('summary')).toHaveCount(1);
+    await expect(future.locator('input[name="reason"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    newlyReported.add(ids.future);
+    const newlyBlocked = await openDay(page, dates.future);
+    await expect(newlyBlocked).toContainText(locale === 'en' ? 'A report has been submitted' : 'มีรายงานที่ส่งแล้ว');
+    await expect(newlyBlocked.locator('input[name="reason"]')).toHaveCount(0);
+    expect(futureStatusReads).toBeGreaterThanOrEqual(2);
+    await page.keyboard.press('Escape');
+
+    for (const key of ['submitted', 'approved'] as const) {
+      const dialog = await openDay(page, dates[key]);
+      const notice = locale === 'en'
+        ? key === 'submitted' ? 'A report has been submitted' : 'An approved report belongs to this meeting'
+        : key === 'submitted' ? 'มีรายงานที่ส่งแล้ว' : 'มีรายงานที่อนุมัติแล้ว';
+      await expect(dialog).toContainText(notice);
+      await expect(dialog.locator('input[name="reason"]')).toHaveCount(0);
+      await expect(dialog.getByRole('link', { name: locale === 'en' ? 'Open class logs' : 'เปิดรายงานชั้นเรียน' }))
+        .toHaveAttribute('href', `/admin/logs?class=${classId}`);
+      await dialog.screenshot({ path: info.outputPath(`${locale}-${key}-blocked.png`) });
+      await page.keyboard.press('Escape');
+    }
+
+    for (const key of ['locked', 'race'] as const) {
+      const dialog = await openDay(page, dates[key]);
+      await dialog.locator('input[name="reason"]').fill('Synthetic request');
+      await dialog.locator('form:has(input[name="reason"]) button[type="submit"]').click();
+      const error = dialog.getByRole('alert');
+      await expect(error).toBeVisible();
+      await expect(error).toBeFocused();
+      await expect(error).toContainText(locale === 'en'
+        ? key === 'locked' ? 'pay period is locked' : 'A report was submitted'
+        : key === 'locked' ? 'รอบจ่ายค่าตอบแทนนี้ปิดแล้ว' : 'มีการส่งรายงาน');
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press('Escape');
+    }
+    expect(blockedWrites).toEqual([]);
+  });
+
+  test(`report lookup failure keeps cancellation hidden until Retry succeeds (${locale})`, async ({ page }) => {
+    const blockedWrites: string[] = [];
+    let recover = false;
+    let statusReads = 0;
+    await login(page, locale);
+    await page.route('**/functions/v1/**', route => {
+      blockedWrites.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
+      return route.abort();
+    });
+    await page.route('**/rest/v1/**', route => {
+      const request = route.request(); const url = new URL(request.url()); const path = url.pathname;
+      if (path.endsWith('/rpc/platform_health')) return route.continue();
+      if (path.endsWith('/rpc/get_calendar_sessions')) return route.fulfill({ json: sessions.slice(0, 1) });
+      if (path.endsWith('/rpc/get_teaching_calendar_context') || path.endsWith('/rpc/get_teaching_context')) return route.fulfill({ json: { classes: [], class_members: [], profiles: [] } });
+      if (request.method() === 'GET') {
+        if (path.endsWith('/classes') && url.searchParams.get('select') === '*') return route.fulfill({ json: [{ id: classId, org_id: org, name: className, teacher_id: teacher, status: 'active' }] });
+        if (path.endsWith('/teaching_logs') && url.searchParams.get('select') === 'status') {
+          statusReads += 1;
+          return recover ? route.fulfill({ json: [] }) : route.fulfill({ status: 503, json: { code: 'PGRST500', message: 'Synthetic report lookup unavailable' } });
+        }
+        return route.continue();
+      }
+      if (request.method() === 'HEAD') return route.continue();
+      blockedWrites.push(`${request.method()} ${path}`);
+      return route.abort();
+    });
+    await page.goto(`/admin/calendar?class=${classId}`);
+    const dialog = await openDay(page, dates.past);
+    await expect(dialog.getByRole('alert')).toContainText(locale === 'en' ? 'Could not check its reports' : 'ตรวจสอบรายงานไม่ได้');
+    await expect(dialog.locator('input[name="reason"]')).toHaveCount(0);
+    const readsBeforeRetry = statusReads;
+    expect(readsBeforeRetry).toBeGreaterThanOrEqual(1);
+    recover = true;
+    await dialog.getByRole('button', { name: locale === 'en' ? 'Try again' : 'ลองอีกครั้ง' }).click();
+    await expect(dialog.locator('input[name="reason"]')).toBeVisible();
+    await expect(dialog.getByRole('alert')).toHaveCount(0);
+    expect(statusReads).toBeGreaterThan(readsBeforeRetry);
+    expect(blockedWrites).toEqual([]);
+  });
+
+  test(`teacher sees the meeting but no admin cancellation controls (${locale})`, async ({ page }) => {
+    const blockedWrites: string[] = [];
+    let statusReads = 0;
+    await login(page, locale, 'teacher');
+    await page.route('**/functions/v1/**', route => {
+      blockedWrites.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
+      return route.abort();
+    });
+    await page.route('**/rest/v1/**', route => {
+      const request = route.request(); const url = new URL(request.url()); const path = url.pathname;
+      if (path.endsWith('/rpc/platform_health')) return route.continue();
+      if (path.endsWith('/rpc/get_calendar_sessions')) return route.fulfill({ json: sessions.slice(0, 1) });
+      if (path.endsWith('/rpc/get_teaching_calendar_context') || path.endsWith('/rpc/get_teaching_context')) return route.fulfill({ json: { classes: [], class_members: [], profiles: [] } });
+      if (request.method() === 'GET') {
+        if (path.endsWith('/classes') && url.searchParams.get('select') === '*') return route.fulfill({ json: [{ id: classId, org_id: org, name: className, teacher_id: teacher, status: 'active' }] });
+        if (path.endsWith('/teaching_logs') && url.searchParams.get('select') === 'status') { statusReads += 1; return route.fulfill({ json: [] }); }
+        return route.continue();
+      }
+      if (request.method() === 'HEAD') return route.continue();
+      blockedWrites.push(`${request.method()} ${path}`);
+      return route.abort();
+    });
+    await page.goto(`/teach/calendar?class=${classId}`);
+    const dialog = await openDay(page, dates.past);
+    await expect(dialog.locator('input[name="reason"]')).toHaveCount(0);
+    await expect(dialog.locator('summary')).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: locale === 'en' ? 'Cancel session' : 'ยกเลิกคาบเรียน' })).toHaveCount(0);
+    expect(statusReads).toBe(0);
+    expect(blockedWrites).toEqual([]);
+  });
+}

@@ -20,6 +20,7 @@ async function login(page: Page, email: string) {
 
 test('recovering a selected report focuses its note instead of the unrelated class filter', async ({ page, context }, info) => {
   await login(page, 'demo.teacher.a@example.test');
+  const blockedWrites: string[] = [];
   let failMetadata = false;
   let failures = 0;
   const rows: Record<string, Record<string, unknown>[]> = {
@@ -41,8 +42,10 @@ test('recovering a selected report focuses its note instead of the unrelated cla
       if (table in rows) return route.fulfill({ json: rows[table] });
     }
     if (req.method() === 'GET' || req.method() === 'HEAD' || table === 'platform_health') return route.continue();
+    blockedWrites.push(url.pathname);
     return route.abort();
   });
+  await page.route('**/functions/v1/**', route => { blockedWrites.push(new URL(route.request().url()).pathname); return route.abort(); });
   await page.goto(`/teach/logs?class=${classId}`);
   const note = page.locator('.report-picked textarea[name="note"]');
   await expect(note).toBeVisible();
@@ -61,6 +64,7 @@ test('recovering a selected report focuses its note instead of the unrelated cla
     await retry.click();
     await expect(retry).toHaveCount(0);
     await expect(note).toBeFocused();
+    expect(blockedWrites).toEqual([]);
   } finally { await context.setOffline(false); }
 });
 
@@ -147,7 +151,9 @@ test('an open session dialog announces a metadata outage inside the modal', asyn
     await context.setOffline(false);
     await page.waitForFunction(() => navigator.onLine);
     await expect.poll(() => failures).toBeGreaterThan(0);
-    await expect(dialog.locator('.ops-calendar-dialog-unavailable')).toBeVisible();
-    await expect(dialog.getByRole('alert')).toContainText('Operations are unavailable right now.');
+    const metadataAlert = dialog.locator('.ops-calendar-dialog-unavailable');
+    await expect(metadataAlert).toBeVisible();
+    await expect(metadataAlert).toHaveAttribute('role', 'alert');
+    await expect(metadataAlert).toContainText('Operations are unavailable right now.');
   } finally { await context.setOffline(false); }
 });

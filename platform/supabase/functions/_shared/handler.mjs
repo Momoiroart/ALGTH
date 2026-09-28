@@ -17,7 +17,11 @@ export function createHandler(action, client, settings) {
    if (action === 'accept-parent-invite') {
     requireValue(user.email_confirmed_at && user.email,403,'verified_email_required');
     requireValue(typeof body.token === 'string' && /^[a-f0-9]{48}$/.test(body.token));
-    checked(await client.rpc('accept_parent_token',{p_user:user.id,p_hash:await hash(body.token)}));
+    const accepted=await client.rpc('accept_parent_token',{p_user:user.id,p_hash:await hash(body.token)});
+    if(accepted.error?.code==='42501' && accepted.error.message==='Staff accounts cannot be parents') {
+     throw new ApiError(403,'staff_account');
+    }
+    checked(accepted);
     return Response.json({ok:true},{headers});
    }
    const actor = checked(await client.from('profiles').select('id,org_id,status').eq('id',user.id).single());

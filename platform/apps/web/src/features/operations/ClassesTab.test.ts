@@ -85,3 +85,49 @@ describe('reviewed teacher class controls', () => {
     }
   }
 });
+
+describe('pending class discovery', () => {
+  const data = {
+    classes: [
+      { id: 'reviewed-class', teacher_id: 'teacher', name: 'Reviewed class', status: 'active', needs_admin_review: false },
+      { id: 'pending-class', teacher_id: 'teacher', name: 'Pending class', status: 'paused', needs_admin_review: true },
+    ],
+    profiles: [{ id: 'teacher', display_name: 'Synthetic Teacher', status: 'active' }, { id: 'pupil', display_name: 'Synthetic Pupil', status: 'active' }],
+    user_roles: [{ user_id: 'teacher', role: 'teacher' }],
+    class_members: [{ class_id: 'pending-class', student_id: 'pupil' }, { class_id: 'reviewed-class', student_id: 'pupil' }],
+    student_profiles: [{ user_id: 'pupil', username: 'synthetic.pupil', must_change_password: false }],
+    courses: [], course_versions: [], lessons: [], modules: [], class_courses: [], class_lesson_access: [],
+    lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [],
+  } satisfies OpsData;
+  const render = (admin: boolean, url: string) => {
+    const identity = vi.spyOn(auth, 'useAuth').mockReturnValue({
+      session: { user: { id: 'teacher' } }, locale: 'en', roles: [admin ? 'admin' : 'teacher'],
+      profile: { id: 'teacher', org_id: 'synthetic-org', display_name: 'Synthetic Teacher', locale: 'en', status: 'active' },
+    } as ReturnType<typeof auth.useAuth>);
+    try {
+      return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [url], children:
+        createElement(ClassesTab, { data, admin, run: async () => true }) }));
+    } finally { identity.mockRestore(); }
+  };
+
+  it('defaults to a labelled pending class before reviewed classes and emphasizes confirmation', () => {
+    const html = render(true, '/admin/classes');
+    expect(html).toContain('<option value="pending-class" selected="">Pending class · Waiting for admin confirmation</option>');
+    expect(html.indexOf('value="pending-class"')).toBeLessThan(html.indexOf('value="reviewed-class"'));
+    expect(html).toMatch(/<button[^>]*class="primary"[^>]*>Confirm class<\/button>/);
+  });
+  it('preserves an explicit reviewed-class deep link after pending-first sorting', () => {
+    const html = render(true, '/admin/classes?class=reviewed-class');
+    expect(html).toContain('<h2>Reviewed class</h2>');
+    expect(html).toContain('<option value="reviewed-class" selected="">Reviewed class</option>');
+    expect(html).toContain('<span>1 student</span>');
+  });
+  it('shows paused and pending confirmation together without an empty teacher action group', () => {
+    const html = render(false, '/teach/classes?class=pending-class');
+    expect(html).toContain('data-status="paused">Paused</span>');
+    expect(html).toContain('data-status="pending-review">Waiting for admin confirmation</span>');
+    expect(html).toContain('Synthetic Pupil');
+    expect(html).not.toContain('class="ops-student-actions"');
+    expect(html).not.toContain('role="group"');
+  });
+});

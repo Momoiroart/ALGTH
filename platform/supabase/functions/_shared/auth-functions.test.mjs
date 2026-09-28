@@ -46,6 +46,43 @@ test('parent acceptance sends only hash and server-verified identity to transact
 test('teacher cannot freeze accounts',async()=>{const f=fixture({roles:['teacher']});assert.equal((await createHandler('freeze-account',f.client,settings)(request({user_id:id,frozen:true}))).status,403);assert.deepEqual(f.calls,[])});
 test('admin cannot freeze themselves',async()=>{const f=fixture({roles:['admin']});assert.equal((await createHandler('freeze-account',f.client,settings)(request({user_id:id,frozen:true}))).status,400);assert.deepEqual(f.calls,[])});
 
+test('parent acceptance maps the exact database staff refusal to a safe 403 code',async()=>{
+ const f=fixture();const token=secret();
+ f.client.rpc=async(name,args)=>{f.calls.push(['rpc',name,args]);return{error:{code:'42501',message:'Staff accounts cannot be parents',details:'private_database_detail',hint:'private_database_hint'}}};
+ const response=await createHandler('accept-parent-invite',f.client,settings)(request({token,user_id:'forged'},{origin:settings.origins}));
+ assert.equal(response.status,403);
+ assert.deepEqual(await response.json(),{error:'staff_account'});
+ assert.equal(response.headers.get('Cache-Control'),'no-store');
+ assert.equal(response.headers.get('Access-Control-Allow-Origin'),settings.origins);
+ assert.deepEqual(f.calls,[['rpc','accept_parent_token',{p_user:id,p_hash:await hash(token)}]]);
+});
+
+test('parent acceptance preserves generic errors unless both database code and message match',async()=>{
+ for(const error of [
+  {code:'42501',message:'Invalid invitation'},
+  {code:'23514',message:'Staff accounts cannot be parents'},
+  {code:'42501',message:'Staff accounts cannot be parents: private detail'},
+  {message:'Staff accounts cannot be parents'},
+  {code:'42501'},
+ ]) {
+  const f=fixture();const token=secret();
+  f.client.rpc=async(name,args)=>{f.calls.push(['rpc',name,args]);return{error}};
+  const response=await createHandler('accept-parent-invite',f.client,settings)(request({token,error:'staff_account'}));
+  assert.equal(response.status,409);
+  assert.deepEqual(await response.json(),{error:'operation_failed'});
+  assert.deepEqual(f.calls,[['rpc','accept_parent_token',{p_user:id,p_hash:await hash(token)}]]);
+ }
+});
+
+test('parent acceptance keeps thrown transport failures generic without exposing their message',async()=>{
+ const f=fixture();const token=secret();
+ f.client.rpc=async(name,args)=>{f.calls.push(['rpc',name,args]);throw new Error('Staff accounts cannot be parents')};
+ const response=await createHandler('accept-parent-invite',f.client,settings)(request({token}));
+ assert.equal(response.status,500);
+ assert.deepEqual(await response.json(),{error:'operation_failed'});
+ assert.deepEqual(f.calls,[['rpc','accept_parent_token',{p_user:id,p_hash:await hash(token)}]]);
+});
+
 const teacherBody={email:'new.teacher@example.test',display_name:'Synthetic Teacher'};
 const newTeacherId='22222222-2222-4222-8222-222222222222';
 test('teacher provisioning permits only an active authenticated admin',async()=>{

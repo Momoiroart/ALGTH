@@ -117,7 +117,10 @@ for (const { simulateReadFailure, newClass } of [
     await failedDialog.locator('input[name="time"]').fill('10:00');
     await failedDialog.locator('button.primary').click();
     await expect(failedDialog.locator('[role="alert"]')).toBeVisible();
-    await expect(page.locator('.ops-message')).toContainText('Could not save');
+    await expect(failedDialog.locator('[role="alert"]')).toContainText('Your entries are still in the form');
+    await expect(page.locator('.ops-message')).toHaveCount(0);
+    await failedDialog.locator('.report-dialog-close').click();
+    await expect(page.locator('.ops-message')).toHaveCount(0);
     expect(creates).toBe(1);
   }
   expect(blockedWrites).toEqual([]);

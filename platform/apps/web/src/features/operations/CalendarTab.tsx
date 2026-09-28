@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { Link, useLocation } from 'react-router';
+import { getSupabaseClient } from '../../lib/backend-client';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { SessionCalendar } from './SessionCalendar';
@@ -13,7 +15,8 @@ import { useAuth } from '../auth/AuthProvider';
 import { COURSE_RATES, bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
 import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 
-type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string) => Promise<boolean>;
+type RpcError = { code?: string; message?: string };
+type Run = (fn: () => PromiseLike<{ error: RpcError | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
 
 export interface CalendarTabProps {
   data: OpsData; run: Run; admin: boolean;
@@ -56,15 +59,16 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
     return { classId: requested, courseId: '', teacherId: '', sessionStatus: '', classStatus: '' };
   });
   const dialog = useRef<HTMLDialogElement>(null);
+  const dialogErrorElement = useRef<HTMLParagraphElement>(null);
   const dayAgenda = useRef<HTMLDivElement>(null);
   useEffect(() => { setDialogError(''); if (selectedId && dialog.current && !dialog.current.open) dialog.current.showModal(); }, [selectedId]);
-  const dialogAction = (fn: () => PromiseLike<{ error: { code?: string } | null }>) => {
+  const dialogAction = (fn: () => PromiseLike<{ error: RpcError | null }>, errorText?: (error: RpcError) => string) => {
     setDialogError('');
     void run(async () => {
       const result = await fn();
-      if (result.error) setDialogError(result.error.code === '23P01' ? copy.conflict : copy.saveError);
+      if (result.error) setDialogError(errorText?.(result.error) ?? (result.error.code === '23P01' ? copy.conflict : copy.saveError));
       return result;
-    }).then(ok => { if (ok) dialog.current?.close(); else setDialogError(value => value || copy.saveError); });
+    }, undefined, { showFailureMessage: false }).then(ok => { if (ok) dialog.current?.close(); else { setDialogError(value => value || copy.saveError); requestAnimationFrame(() => dialogErrorElement.current?.focus()); } });
   };
   const changeDate = (value: string) => { setLocalDate(value); onSelectDate?.(value); };
   const chooseDay = (value: string) => {
@@ -94,6 +98,18 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const courseOptions = selectedCourseOption && !calendarCourses.some(row => row.id === selectedCourseOption.id) ? [...calendarCourses, selectedCourseOption] : calendarCourses;
   const teacherOptions = selectedTeacherOption && !data.profiles.some(row => row.id === selectedTeacherOption.id) ? [...data.profiles, selectedTeacherOption] : data.profiles;
   const selected = visibleSessions.find((s) => s.id === selectedId);
+  const reportStatus = useQuery({
+    queryKey: ['calendar-session-report', auth.profile?.org_id, auth.session?.user.id, selected?.id],
+    enabled: admin && !unavailableText && selected?.status === 'scheduled',
+    staleTime: 0,
+    queryFn: async () => {
+      const client = await getSupabaseClient();
+      const result = await client.from('teaching_logs').select('status').eq('session_id', selected!.id)
+        .in('status', ['submitted', 'approved']).order('status').limit(1);
+      if (result.error) throw result.error;
+      return (result.data?.[0]?.status as 'approved' | 'submitted' | undefined) ?? null;
+    },
+  });
   useEffect(() => {
     // Reconnect/refetch can invalidate the selected row. A native modal must not
     // remain open without its content, otherwise it blocks the outside retry.
@@ -139,7 +155,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             {selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
           </dl>
           {unavailableText && <p role="alert" className="ops-flag ops-calendar-dialog-unavailable">{unavailableText}</p>}
-          {dialogError && <p role="alert" className="ops-flag">{dialogError}</p>}
+          {dialogError && <p ref={dialogErrorElement} tabIndex={-1} role="alert" className="ops-flag">{dialogError}</p>}
           {admin && selected.status === 'scheduled' && new Date(selected.starts_at).getTime() > now && <fieldset disabled={mutationsDisabled} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.manage}</summary><form className="ops-form-grid" key={selected.id} onSubmit={(e) => {
               e.preventDefault(); const form = new FormData(e.currentTarget);
@@ -151,10 +167,26 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
               <label className="ops-field">{copy.teacher}<select name="teacher" defaultValue={selected.teacher_id}>{data.profiles.filter((p) => p.id === selected.teacher_id || teachers.some((t) => t.id === p.id)).map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}</select></label>
               <button type="submit">{calendarCopy.save}</button>
             </form></details>
-            <form className="ops-field" onSubmit={(e) => { e.preventDefault(); const form = new FormData(e.currentTarget); const reason = String(form.get('reason') ?? '').trim(); if (reason) dialogAction(() => rpc('cancel_session', { p_id: selected.id, p_reason: reason })); }}>
-              <label className="ops-field">{copy.cancelReason}<input name="reason" required maxLength={500} /></label><button type="submit">{copy.cancel}</button>
-            </form>
           </fieldset>}
+          {admin && selected.status === 'scheduled' && !unavailableText && (reportStatus.isPending
+            ? <p role="status" className="ops-muted">{calendarCopy.checkingReports}</p>
+            : reportStatus.isError
+              ? <div role="alert" className="ops-flag"><p>{calendarCopy.reportCheckError}</p><button type="button" onClick={() => void reportStatus.refetch()}>{copy.retry}</button></div>
+              : reportStatus.data
+                ? <p className="ops-muted">{reportStatus.data === 'approved' ? calendarCopy.approvedCannotCancel : calendarCopy.submittedCannotCancel} <Link to={`/admin/logs?class=${encodeURIComponent(selected.class_id)}`}>{calendarCopy.openReports}</Link></p>
+                : <fieldset disabled={mutationsDisabled} className="ops-workspace"><form className="ops-field" onSubmit={(e) => {
+                  e.preventDefault(); const input = e.currentTarget.elements.namedItem('reason') as HTMLInputElement;
+                  const reason = input.value.trim();
+                  if (!reason) { input.setCustomValidity(calendarCopy.reasonRequired); input.reportValidity(); input.focus(); return; }
+                  dialogAction(() => rpc('cancel_session', { p_id: selected.id, p_reason: reason }), error => {
+                    if (error.message === 'Pay period is locked') return calendarCopy.periodLocked;
+                    if (error.message === 'Session has a submitted log') return calendarCopy.reportChanged;
+                    if (error.message === 'Session unavailable') return calendarCopy.sessionChanged;
+                    return copy.saveError;
+                  });
+                }}>
+                  <label className="ops-field">{copy.cancelReason}<input name="reason" required maxLength={500} onInput={e => e.currentTarget.setCustomValidity('')} /></label><button type="submit">{copy.cancel}</button>
+                </form></fieldset>)}
         </>}
       </dialog>
       {admin && (

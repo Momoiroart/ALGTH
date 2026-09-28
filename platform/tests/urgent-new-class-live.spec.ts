@@ -138,7 +138,7 @@ test('a teacher with no class creates an urgent class, persists its report and r
     await page.goto(`/teach/classes?class=${created.class_id}`);
     await page.reload();
     await expect(page.locator('.ops-class-heading h2')).toHaveText(f.title);
-    await expect(page.locator('.ops-class-review')).toContainText('Waiting for admin review');
+    await expect(page.locator('.ops-class-review')).toContainText('Waiting for admin confirmation');
     await expect(page.locator('.ops-class-facts')).toContainText('0 students');
     await expect(page.locator('.ops-student-actions button')).toHaveCount(0);
     await expect(page.getByText('Create students and print login cards')).toHaveCount(0);
@@ -163,7 +163,7 @@ test('a teacher with no class creates an urgent class, persists its report and r
     await login(page, adminEmail);
     await page.goto(`/admin/classes?class=${created.class_id}`);
     const pendingReview = page.locator('.ops-class-review');
-    await expect(pendingReview).toContainText('Waiting for admin review');
+    await expect(pendingReview).toContainText('Waiting for admin confirmation');
     await expect(pendingReview).toContainText('does not approve reports or pay');
     const assignments = page.locator('details.ops-panel').filter({ hasText: 'Teacher and student assignments' });
     await assignments.locator('summary').click();
@@ -181,8 +181,8 @@ test('a teacher with no class creates an urgent class, persists its report and r
     await page.locator('.account-signout').click();
     await login(page, f.email);
     await page.goto(`/teach/classes?class=${created.class_id}`);
-    await expect(page.locator('.ops-class-facts')).toContainText('1 students');
-    await expect(page.locator('.ops-class-review')).toContainText('Waiting for admin review');
+    await expect(page.locator('.ops-class-facts')).toContainText('1 student');
+    await expect(page.locator('.ops-class-review')).toContainText('Waiting for admin confirmation');
     await expect(page.locator('.ops-student-actions button')).toHaveCount(0);
     await expect(page.getByText('Create students and print login cards')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Lesson access' })).toHaveCount(0);

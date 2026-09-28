@@ -12,3 +12,11 @@ Phase 4/6 operations use existing organization and class authorization. No priva
 - ICS exports use real session times and an absolute reminder at 08:00 Asia/Bangkok on the preceding date.
 
 Implementation and validation are in progress. No test or deployment success is claimed here yet.
+
+## Pending-class decline — 28 September 2026
+
+- Admins can confirm or decline a class awaiting confirmation. Decline uses `decline_urgent_class(p_class uuid,p_reason text)` with a trimmed 1–500 character reason. Confirmation does not approve reports or pay.
+- Any approved/imported log protects its entire meeting and all records. Other scheduled meetings are cancelled; their submitted reports are rejected with the decline reason. Draft/rejected records and attendance remain history.
+- A locked affected pay period rolls back everything. Conflicting save/submit/review work returns retryable 55P03. The private core helper writes one class.urgent_declined event; operations triggers audit session/report changes. Teachers retain readable class reason and report/pay history without roster or lesson management.
+- Calendar cancellation is admin-only for eligible past/future meetings. Submitted/approved reports block it with a link to reports. Failed report-state reads fail closed and offer Retry.
+- Local 082000+083000, 985 composed database assertions, 12 actual races and 3 actual browser flows pass. Eight seed-count literals are overlaid in an ignored test copy for the POSN seed and preserved Owner class. Cloud, load and physical devices are not certified.

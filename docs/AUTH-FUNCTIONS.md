@@ -33,3 +33,7 @@ These checks do not send emails, use real identities, or contact any backend. Lo
 - Origin `http://127.0.0.1:5178` is rejected with 403 `origin_not_allowed`. That composed preview remains suitable for viewing pages, not account actions. Temporary GPT5175 preview was stopped to release the port to Claude's polish gate.
 - Full pgTAP before and after: **not green**. Nine suites pass; learning suite passes its first 21 assertions, then `learning.test.sql:24` sees multiple progress rows. The demo ready student already has progress for a different lesson from the fixture. Existing activity was preserved; Claude owns the requested test-isolation fix. This failure predates the Edge run and is identical afterward.
 - Evidence: `review/2026-09-27_2018_roles-and-sun/account-verification.html` and local-only `account-origin-check.mjs`. Earlier screenshots remain dated captures, not certification of Claude's changing polish checkout.
+
+## Staff-parent refusal response — 28 September 2026
+
+The accept-parent-invite handler maps only SQLSTATE 42501 with message `Staff accounts cannot be parents` to HTTP 403 `{error:"staff_account"}`. Other failures retain existing generic behavior; raw messages are not exposed. All 36 handler unit checks pass. Claude's 080000 policy and family message are source-approved but not adopted/applied here yet; actual staff-refusal end-to-end validation follows that integration.

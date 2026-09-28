@@ -62,7 +62,7 @@ export function useOpsAction(refetch: () => unknown) {
   const copy = useOpsCopy();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  async function run(fn: () => PromiseLike<Result>, success: string = copy.saved) {
+  async function run(fn: () => PromiseLike<Result>, success: string = copy.saved, options: { showFailureMessage?: boolean } = {}) {
     setBusy(true);
     setMessage('');
     try {
@@ -72,7 +72,10 @@ export function useOpsAction(refetch: () => unknown) {
       await refetch();
       return true;
     } catch (error) {
-      setMessage((error as { code?: string })?.code === '23P01' ? copy.conflict : copy.saveError);
+      // Dialogs with their own accessible error should not leave a second
+      // page-level failure behind when they close. Other actions keep it.
+      if (options.showFailureMessage !== false)
+        setMessage((error as { code?: string })?.code === '23P01' ? copy.conflict : copy.saveError);
       return false;
     } finally {
       setBusy(false);
