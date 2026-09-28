@@ -153,3 +153,29 @@ describe('code inside English prose', () => {
     expect(code('Say yes to extra examples in any year.')).toEqual([]);
   });
 });
+
+describe('the learner’s display name (Thai direct address)', () => {
+  const named = render({ locale: 'th', learnerName: '  น้องมิว  ', initialHints: 2 });
+  const plain = render({ locale: 'th', initialHints: 2 });
+  const name = '<span class="trace-name" translate="no">น้องมิว</span>';
+  it('addresses the learner by name in the predict question, the hint and the notebook prompt', () => {
+    expect(named).toContain(`ก่อนเริ่ม: ${name} คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?`);
+    expect(named).toContain(`${name} ลองไล่ช้า ๆ ทีละรอบ`);
+    expect(named).toContain(`ครั้งหน้า ${name} จะสังเกตอย่างไร?`);
+  });
+  it('without a name the sentences read without a pronoun', () => {
+    expect(plain).toContain('ก่อนเริ่ม: คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?');
+    expect(plain).toContain('บรรทัดไหนคือกับดัก และครั้งหน้าจะสังเกตอย่างไร?');
+    expect(plain).not.toContain('trace-name');
+    expect(render({ locale: 'th', learnerName: '   ' })).not.toContain('trace-name');
+  });
+  it('never leaves the slot in any page, and keeps English on "you"', () => {
+    for (const page of [named, plain, render({ learnerName: 'Mew' }), render({ locale: 'th', initialCompleted: true, initialAttempts: 1, learnerName: 'น้องมิว' })]) expect(page).not.toContain('{learner}');
+    expect(render({ learnerName: 'Mew', initialHints: 1 })).not.toContain('Mew');
+  });
+  it('treats the name as text: never HTML, and a Latin name does not count as English-only UI text', () => {
+    expect(render({ locale: 'th', learnerName: '<b>x</b>' })).toContain('translate="no">&lt;b&gt;x&lt;/b&gt;</span>');
+    const words = prose(render({ locale: 'th', learnerName: 'Demo Student Ready', initialHints: 2 })).match(/[A-Za-z]+/g) ?? [];
+    expect(words.filter(word => !['MSVC', 'theory', 'pdf', 'Microsoft', 'XP'].includes(word))).toEqual([]);
+  });
+});

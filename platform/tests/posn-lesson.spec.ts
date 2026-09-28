@@ -47,10 +47,11 @@ async function writeRounds(page: Page, from: number, to: number, value: (round: 
   }
 }
 const slip = (round: number, col: number) => (round === 4 && col === 2 ? '22' : grid[round][col]);
-/** Visible words outside code and translate="no" (the Thai UI must not show English-only text). */
+/** Visible words outside code and translate="no" (the Thai UI must not show English-only text). The learner's
+ *  display name ("Learner 152") is user data in a translate="no" span, so it is excluded too. */
 const latinWords = (page: Page) => page.locator('.trace-player').evaluate(root => {
   const copy = root.cloneNode(true) as HTMLElement;
-  copy.querySelectorAll('[translate="no"], code').forEach(node => node.remove());
+  copy.querySelectorAll('[translate="no"], code, .trace-name').forEach(node => node.remove());
   return copy.textContent?.match(/[A-Za-z]+/g) ?? [];
 });
 

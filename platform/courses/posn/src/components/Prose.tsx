@@ -3,10 +3,12 @@
 //  - Thai: every run of Latin characters is code (except a few brand words and plain numbers), so the
 //    Thai UI never shows an English-only word outside code.
 //  - English: the lesson's own code snippets (lines, highlighted parts, columns, variables) are code.
-import { createContext, useContext, type ReactNode } from 'react';
+// A {learner} slot takes the learner's display name (user data: plain text, never translated); without a
+// name the sentence is written without it (Thai reads naturally without a pronoun).
+import { createContext, Fragment, useContext, type ReactNode } from 'react';
 import type { Locale } from '../types.ts';
 
-export const ProseContext = createContext<{ locale: Locale; words: RegExp | null }>({ locale: 'en', words: null });
+export const ProseContext = createContext<{ locale: Locale; words: RegExp | null; learner: string }>({ locale: 'en', words: null, learner: '' });
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** One regex that finds the lesson's code in English prose: comparisons on its variables (x<=4), then its snippets, longest first. */
@@ -63,8 +65,22 @@ export function englishPieces(text: string, words: RegExp | null): Piece[] {
   return out;
 }
 
+/** The learner's display name as it may appear in a sentence: one line, trimmed, at most 40 characters. */
+export const cleanName = (name: string | null | undefined) => (name ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+/** A {learner} template without a name: the slot and the space it leaves are removed. */
+export const withoutLearner = (text: string) => text.split('{learner}').join('').replace(/ {2,}/g, ' ').replace(/ +([!?.,:;)])/g, '$1').trim();
+
 export function Prose({ text }: { text: string }): ReactNode {
-  const { locale, words } = useContext(ProseContext);
-  const pieces = locale === 'th' ? thaiPieces(text) : englishPieces(text, words);
-  return pieces.map((piece, i) => (piece.code ? <code key={i} translate="no" lang="en" dir="ltr">{piece.text}</code> : piece.text));
+  const { locale, words, learner } = useContext(ProseContext);
+  const marked = (part: string) => (locale === 'th' ? thaiPieces(part) : englishPieces(part, words))
+    .map((piece, i) => (piece.code ? <code key={i} translate="no" lang="en" dir="ltr">{piece.text}</code> : piece.text));
+  if (!text.includes('{learner}')) return marked(text);
+  if (!learner) return marked(withoutLearner(text));
+  const parts = text.split('{learner}');
+  return parts.map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <>{parts[i - 1] && !/\s$/.test(parts[i - 1]) ? ' ' : ''}<span className="trace-name" translate="no">{learner}</span>{part && !/^[\s!?.,:;)]/.test(part) ? ' ' : ''}</>}
+      {marked(part)}
+    </Fragment>
+  ));
 }

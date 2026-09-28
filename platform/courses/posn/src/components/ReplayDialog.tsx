@@ -133,7 +133,7 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
           </div>
           {stop && (
             <form className="trace-quiz" aria-labelledby={`${id}-quiz-title`} onSubmit={event => { event.preventDefault(); check(); }}>
-              <h3 id={`${id}-quiz-title`}>{t.quizTitle}</h3>
+              <h3 id={`${id}-quiz-title`}><Prose text={t.quizTitle}/></h3>
               <p><Prose text={fill(stop.prompt[locale], quizValues)}/></p>
               <label htmlFor={`${id}-quiz`}><Prose text={fill(t.quizAnswer, { var: stop.var })}/></label>
               <input id={`${id}-quiz`} ref={quizRef} value={guess} inputMode="numeric" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={12}

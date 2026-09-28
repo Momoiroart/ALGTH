@@ -9,6 +9,8 @@ export type Evidence = LearningEvidence<{ error: string | null }>;
 export interface PlayerProps {
   slug: string; locale: 'en' | 'th'; initialCode: string; initialHints?: number; initialAnswerRevealed?: boolean;
   initialAttempts?: number; initialCompleted?: boolean; initialPrediction?: Prediction | null;
+  /** profiles.display_name, trimmed by the player; used only where a lesson addresses the learner. */
+  learnerName?: string | null;
   note: string; onNoteChange: (value: string) => void;
   onProgress: (value: { code: string; attempts: number }) => void;
   onPredict: (choice: Prediction) => void;

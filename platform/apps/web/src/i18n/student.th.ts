@@ -17,7 +17,7 @@ export const studentTh: StudentCopy = {
   stateMastered: 'ทำได้เองแล้ว', stateCompleted: 'ทำเสร็จแล้ว', stateCurrent: 'เรียนต่อ', stateReady: 'พร้อมเริ่ม', stateLocked: 'ล็อกอยู่',
   lockedHint: 'คุณครูจะเปิดให้เร็ว ๆ นี้', keepBuilding: 'สร้างต่อกันเลย', allDone: 'เธอเรียนครบทุกบทที่เปิดแล้ว!',
   worldTitle: 'โลกของฉัน', worldBody: 'โลกของเธอจะเติบโตเมื่อเรียนจบแต่ละบท การตกแต่งกำลังจะมาเร็ว ๆ นี้', backToLessons: 'กลับไปที่บทเรียนของฉัน',
-  notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียนของเธอ', notSaved: 'ยังไม่บันทึก งานของนักเรียนยังอยู่ในเครื่องนี้', saved: 'บันทึกแล้ว',
+  notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียนของเธอ', notSaved: 'ยังไม่บันทึก งานยังอยู่ในเครื่องนี้', saved: 'บันทึกแล้ว',
   trySaveAgain: 'ลองบันทึกอีกครั้ง', didIt: 'ทำได้แล้ว!', alreadyInStory: 'บันทึกในเรื่องราวการเรียนรู้แล้ว', level: 'เลเวล', visitWorld: 'ไปที่โลกของฉัน',
   explorerType: 'ประเภทนักสำรวจ', kindNames: ['มนุษย์', 'หุ่นยนต์', 'มนุษย์ต่างดาว'], robotColor: 'สีหุ่นยนต์', alienColor: 'สีผิวมนุษย์ต่างดาว',
   faceLabel: 'หน้าตา', hairLabel: 'ทรงผม', outfitColor: 'สีชุด', lowerLabel: 'ท่อนล่าง', lowers: ['กางเกง', 'กระโปรง'],

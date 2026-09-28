@@ -29,7 +29,7 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
   const { id, t, lesson } = ctx; const passed = checks.every(check => check.passed);
   return (
     <section className="trace-result" aria-labelledby={`${id}-result`} data-passed={passed || undefined}>
-      <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{fill(t.resultTitle, { n: attempts })} {passed ? t.exact : t.notYet}</h3>
+      <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>
       <p className="trace-score">{fill(t.score, { got: passed ? lesson.points : 0, points: pointsText(t, lesson.points) })}</p>
       <p>{t.yourAnswer} <code className="trace-echo" translate="no" lang="en" dir="ltr">{answer.trim() ? answer : t.emptyAnswer}</code></p>
       <ul className="trace-checks">

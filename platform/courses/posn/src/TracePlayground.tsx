@@ -10,7 +10,7 @@ import { Explain } from './components/Explain.tsx';
 import { HelpPanel } from './components/HelpPanel.tsx';
 import { Notebook } from './components/Notebook.tsx';
 import { PredictCard, type Prediction } from './components/PredictCard.tsx';
-import { Prose, ProseContext, codeWords } from './components/Prose.tsx';
+import { Prose, ProseContext, cleanName, codeWords } from './components/Prose.tsx';
 import { ReplayDialog } from './components/ReplayDialog.tsx';
 import { ResultCard } from './components/ResultCard.tsx';
 import { ScratchTable } from './components/ScratchTable.tsx';
@@ -32,6 +32,8 @@ export interface TracePlaygroundProps {
   trace?: CompiledTrace;
   initialCode?: string; initialHints?: number; initialAnswerRevealed?: boolean; initialAttempts?: number;
   initialCompleted?: boolean; initialPrediction?: Prediction | null;
+  /** The learner's display name, for the few Thai sentences that address the learner; empty = the pronoun-free sentence. */
+  learnerName?: string | null;
   note?: string; onNoteChange?: (value: string) => void;
   onProgress?: (value: { code: string; attempts: number }) => void;
   onPredict?: (value: Prediction) => void;
@@ -82,6 +84,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     ], trace.vars);
   }, [code, trace, table]);
   const ctx: Ctx = { id, locale, t, lesson, trace, rounds, memory, code };
+  const learner = cleanName(props.learnerName);
 
   const [sheet, setSheet] = useState<Worksheet>(() => parseWorksheet(props.initialCode ?? lesson.starter, table));
   const [attempts, setAttempts] = useState(props.initialAttempts ?? 0);
@@ -179,7 +182,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const points = pointsText(t, lesson.points);
 
   return (
-    <ProseContext.Provider value={{ locale, words }}>
+    <ProseContext.Provider value={{ locale, words, learner }}>
       <div className="trace-player" lang={locale}>
         <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>
         <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1}/>
