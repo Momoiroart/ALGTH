@@ -24,7 +24,25 @@ export interface TraceColumn {
   guard?: boolean;
   /** Faint formula shown only in the first row after the example, e.g. 'x*2'. Code, not prose. */
   guide: string;
+  /** Keyboard for this column's cells. Default: 'text' when the trace stores `var` as a char (a letter), else 'numeric'. */
+  input?: 'numeric' | 'text';
 }
+/** Display lines a branch runs: one line, or an inclusive [first, last] range. */
+export type LineSpan = number | readonly [number, number];
+/**
+ * What a checked condition means, for the replay's narration and its check lamp. A 'cond' step uses the entry
+ * with its display line (and, when given, its exact checked text `hl`, for a line with two checks).
+ * The table's own loop check (table.round) needs no entry: it says "round N runs" / "the loop ends".
+ *  - 'loop': any other loop's check (an inner or outer loop). True: "the loop on line L runs round n", with n
+ *    counted from the trace (it restarts after that loop's false check, or at a for-init right before the check);
+ *    false: "the loop on line L ends". A while loop left by break is not supported (its count would carry on).
+ *  - 'if' / 'else-if': true: `then` runs; false: `then` is skipped (and `else` runs, when given). Also the way to
+ *    say that the table's rounds are the TRUE checks of an if (list table.round's line as 'if').
+ * A check with no entry that is not the table's loop is read neutrally ("… is true."); the lesson test requires an entry.
+ */
+export type Condition =
+  | { line: number; hl?: string; role: 'loop' }
+  | { line: number; hl?: string; role: 'if' | 'else-if'; then: LineSpan; else?: LineSpan };
 export interface TraceTable {
   /** A round starts at each TRUE check of this loop condition. */
   round: { line: number; hl: string; var: string };
@@ -64,6 +82,8 @@ export interface TraceLesson {
   notePrompt: Copy;
   predict: Copy;
   narration: { decl?: Copy };
+  /** Roles of the checks other than the table's loop (ifs, else-ifs, other loops). See Condition. */
+  conditions?: readonly Condition[];
   lineNotes: Partial<Record<number, Copy>>;
   /** Wrong answers that must never appear in any lesson text (test). */
   forbidden: string[];

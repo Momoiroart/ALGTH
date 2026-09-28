@@ -1,7 +1,7 @@
 // Pure logic for the POSN written-test player: no React, no DOM, no network.
 // Everything the learner is shown or marked against is derived from the compiled trace plus the
 // lesson's table config; no value is typed by hand.
-import type { CValue, CompiledTrace, TraceStep, TraceTable, Worksheet } from './types.ts';
+import type { CValue, CompiledTrace, TraceColumn, TraceStep, TraceTable, Worksheet } from './types.ts';
 
 export type State = Record<string, CValue>;
 export interface Cell { value: string; revealAt: number }
@@ -11,6 +11,12 @@ export interface Rounds { rows: Round[]; exit: { at: number; value: string } | n
 /** How a learner would write a value: digits for ints, the letter for chars, "?" while unset. */
 export const show = (value: CValue | undefined): string =>
   !value || value.t === 'unset' ? '?' : value.t === 'char' ? String.fromCharCode(value.v) : String(value.v);
+
+/** The trace stores this variable as a char (a letter): the learner writes the letter, e.g. A (or 'A'). */
+export const isCharVar = (trace: CompiledTrace, name: string) => trace.steps.some(step => step.set?.[name]?.t === 'char');
+/** The keyboard for a working-space column: its own setting, else text for a char variable, else numeric. */
+export const columnInput = (trace: CompiledTrace, column: TraceColumn): 'numeric' | 'text' =>
+  column.input ?? (isCharVar(trace, column.var) ? 'text' : 'numeric');
 
 /** Every variable after each step: states[i] is the memory right AFTER steps[i] ran. */
 export function states(trace: CompiledTrace): State[] {
@@ -169,14 +175,19 @@ export function hintLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTabl
 // ---- Templates ------------------------------------------------------------------------------
 export const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all));
-/** Values for worked-answer and recap templates, all taken from the compiled trace. */
+/**
+ * Values for worked-answer and recap templates, all taken from the compiled trace. {series} is the column before
+ * the guard column, {sums} the guard column, one value per round; a round where that column's line did not run
+ * adds nothing, and a table with no guard (or a guard in the first column) gives '' instead of failing.
+ */
 export function traceFacts(trace: CompiledTrace, rounds: Rounds, table: TraceTable) {
-  const guard = table.columns.find(column => column.guard)!;
-  const adds = table.columns[table.columns.indexOf(guard) - 1];
+  const at = table.columns.findIndex(column => column.guard);
+  const values = (column: TraceColumn | undefined) =>
+    column ? rounds.rows.flatMap(round => (round.cells[column.id] ? [round.cells[column.id].value] : [])) : [];
   return {
     output: lines(trace.stdout).join(' / '),
-    series: rounds.rows.map(round => round.cells[adds.id].value).join(' + '),
-    sums: rounds.rows.map(round => round.cells[guard.id].value).join(', '),
+    series: values(at > 0 ? table.columns[at - 1] : undefined).join(' + '),
+    sums: values(at >= 0 ? table.columns[at] : undefined).join(', '),
     rounds: rounds.rows.length,
     exit: rounds.exit?.value ?? '',
     first: rounds.rows[0]?.cells[table.columns[0].id]?.value ?? '',

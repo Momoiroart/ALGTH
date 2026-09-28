@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildTrace, lf, readEvidence } from '../scripts/trace-build.ts';
 import { lessonSlugs } from './catalog.ts';
+import { conditionProblems } from './conditions.ts';
 import { narrationCopy, traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
 import { codeLines, deriveRounds, fill, lines, outputChecks, traceFacts } from './trace-core.ts';
@@ -35,6 +36,8 @@ for (const lesson of traceLessons) {
     it('every quiz stop asks about a value the trace really writes at that step', () => {
       for (const stop of lesson.quiz) expect(trace.steps[stop.at].set?.[stop.var] === undefined).toBe(false);
     });
+    it('every checked condition has a role (lesson.conditions), and each if agrees with what the compiled program ran next', () =>
+      expect(conditionProblems(lesson, trace, codeLines(lesson.code))).toEqual([]));
   });
   describe(`${lesson.id}: ids and text stay in lockstep`, () => {
     const ids = outputChecks(lesson.id, trace.stdout, lesson.spacing).map(check => check.id);
