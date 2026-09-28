@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { traceCopy } from '../courses/posn/src/copy';
+import { narrationCopy, traceCopy } from '../courses/posn/src/copy';
 import { traceLessons } from '../courses/posn/src/lessons';
-import { codeLines, lines } from '../courses/posn/src/trace-core';
+import { codeLines, fill, lines } from '../courses/posn/src/trace-core';
 import type { CompiledTrace } from '../courses/posn/src/types';
 import { studentEn } from '../apps/web/src/i18n/student.en';
 import { studentTh } from '../apps/web/src/i18n/student.th';
@@ -68,4 +68,53 @@ batch.forEach((lesson, n) => {
     await expect(page.locator('.lesson-tile[data-state=mastered]')).toContainText(lesson.title[locale]);
     expect(errors).toEqual([]);
   });
+});
+
+// GPT 04:52 review: exercise the two new player behaviours in a real browser, not only in unit tests.
+// E4: 2563 Q2's ch1 column and its quiz take a letter (text keyboard, quotes optional). E1: 2566m Q7's if-check on
+// line 6 shows its own lamp ("Check, line 6") and narration ("… so line 7 runs"), not "round N runs".
+test('batch 1 interactions: letter cell + letter quiz (E4), if-check lamp + narration (E1)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'one representative desktop run');
+  test.setTimeout(180_000);
+  const t = traceCopy.en;
+  const q2 = batch.find(lesson => lesson.id === 'posn-2563-q2')!; const q7 = batch.find(lesson => lesson.id === 'posn-2566m-q7')!;
+  const learner = freshLearner(199); removeFixture = learner.remove;
+  const seeded = [q2, q7].map(lesson => posnSeeded(lesson.id).lesson);
+  for (const lessonId of seeded) {
+    pinPosn(learner.classId, lessonId);
+    runLocalSql(`update public.class_lesson_access set state='open',open_at=null where class_id='${learner.classId}' and lesson_id='${lessonId}';`);
+  }
+  await signIn(page, learner.username, 'en');
+
+  // E4 — the ch1 column is a letter column; the replay's ch1 quiz accepts a quoted letter.
+  await page.goto(`/learn/lesson/${seeded[0]}`);
+  await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
+  const ch1 = q2.table.columns.findIndex(column => column.id === 'ch1');
+  const cell = page.locator(`#${q2.id}-r0-c${ch1}`);
+  await expect(cell).toHaveAttribute('inputmode', 'text');
+  await cell.fill('H'); await expect(cell).toHaveValue('H');
+  await page.getByRole('button', { name: fill(t.revealHint, { n: 1 }) }).click();
+  await page.locator('.trace-hint button, .trace-help button').filter({ hasText: /Watch up to the end of round \d+/ }).first().click();
+  const dialog = page.locator('dialog.trace-replay[open]');
+  await page.keyboard.press('End');
+  const quiz = dialog.locator(`#${q2.id}-quiz`);
+  await expect(quiz).toBeVisible();
+  await expect(quiz).toHaveAttribute('inputmode', 'text');
+  await expect(quiz).toBeFocused();
+  await expect(dialog).toContainText(t.quizLetterHelp);
+  await quiz.fill("'I'"); await page.keyboard.press('Enter');
+  await expect(dialog.locator('.trace-quiz-done')).toContainText("'I'");
+  await page.keyboard.press('Escape');
+
+  // E1 — step the free example replay until the if on line 6 is checked.
+  await page.goto(`/learn/lesson/${seeded[1]}`);
+  await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
+  await page.locator('.trace-work button').filter({ hasText: '(free)' }).click();
+  const lamp = dialog.locator('.trace-lamp');
+  for (let step = 0; step < 12 && !(await lamp.textContent())?.includes(fill(t.checkAt, { line: 6 })); step++) await page.keyboard.press('ArrowRight');
+  await expect(lamp).toContainText(fill(t.checkAt, { line: 6 }));
+  await expect(lamp).toContainText(fill(narrationCopy.en.runsOne, { n: 7 }));
+  await expect(dialog.locator('.trace-narration')).toContainText(fill(narrationCopy.en.runsOne, { n: 7 }));
+  await expect(dialog.locator('.trace-narration')).not.toContainText('round');
+  await page.keyboard.press('Escape');
 });
