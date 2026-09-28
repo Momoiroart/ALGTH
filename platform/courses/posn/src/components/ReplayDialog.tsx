@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronsRight, CircleCheck, CircleX, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from 'lucide-react';
 import { narrate, roundOf } from '../narrate.ts';
-import { before, fill, hlText, lines, norm, show, substitute, type Reason } from '../trace-core.ts';
+import { before, fill, hlText, lines, norm, seekTarget, show, substitute, type Reason } from '../trace-core.ts';
 import type { Worksheet } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
 import { ComputerTable } from './ComputerTable.tsx';
@@ -41,6 +41,8 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   useEffect(() => { if (stop) quizRef.current?.focus(); }, [stop]);
 
   const go = (target: number) => { setPlaying(false); setStopped(false); setSolved(''); setWrong(false); setGuess(''); setAt(Math.max(0, Math.min(target, gate.limit))); };
+  // Forward jumps (End, Go to the pause, the slider) land on an unanswered quiz stop instead of passing it.
+  const seek = (target: number) => go(seekTarget(at, target, gate.limit, lesson.quiz.map(quiz => quiz.at), open && trap === ''));
   const next = () => { if (canNext) go(at + 1); };
   const back = () => go(at - 1);
   const nextRound = () => {
@@ -58,7 +60,7 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     if ((event.target as HTMLElement).closest('input, textarea, select')) return;
-    const keys: Record<string, () => void> = { ArrowRight: next, ArrowLeft: back, PageDown: nextRound, PageUp: previousRound, Home: () => go(0), End: () => go(gate.limit) };
+    const keys: Record<string, () => void> = { ArrowRight: next, ArrowLeft: back, PageDown: nextRound, PageUp: previousRound, Home: () => go(0), End: () => seek(gate.limit) };
     const act = keys[event.key];
     if (act) { event.preventDefault(); act(); }
   };
@@ -158,9 +160,9 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
         </button>
         <button type="button" ref={nextRef} className="trace-btn trace-ctl" aria-disabled={!canNext || undefined} onClick={next}><StepForward size={20} aria-hidden="true"/><span className="trace-ctl-label">{t.next}</span></button>
         <button type="button" className="trace-btn trace-ctl" aria-disabled={!canNext || undefined} onClick={nextRound}><ChevronsRight size={20} aria-hidden="true"/><span className="trace-ctl-label">{t.nextRound}</span></button>
-        <button type="button" className="trace-btn trace-ctl" aria-disabled={at === gate.limit || undefined} onClick={() => go(gate.limit)}><SkipForward size={20} aria-hidden="true"/><span className="trace-ctl-label">{gate.reason === 'all' ? t.end : t.toPause}</span></button>
+        <button type="button" className="trace-btn trace-ctl" aria-disabled={at === gate.limit || !!stop || undefined} onClick={() => seek(gate.limit)}><SkipForward size={20} aria-hidden="true"/><span className="trace-ctl-label">{gate.reason === 'all' ? t.end : t.toPause}</span></button>
         <input type="range" className="trace-slider" min={0} max={gate.limit} value={at} aria-label={t.replayLabel} aria-valuetext={sliderText}
-          onChange={event => go(Number(event.target.value))}/>
+          onChange={event => seek(Number(event.target.value))}/>
       </div>
     </dialog>
   );

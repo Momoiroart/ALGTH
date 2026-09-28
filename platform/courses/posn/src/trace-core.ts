@@ -148,6 +148,17 @@ export function replayLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTa
   if (s.passed || s.revealed) return { limit: trace.steps.length, reason: 'all' };
   return gateOptions(trace, rounds, table, s).reduce((a, b) => (b.limit > a.limit ? b : a));
 }
+/**
+ * Where a jump in the replay lands (End, "Go to the pause", the slider). It never passes the limit, and a
+ * forward jump stops ON an unanswered quiz stop (quiz steps that are open and inside the limit) instead of
+ * skipping it. Backward jumps are free.
+ */
+export function seekTarget(at: number, target: number, limit: number, quizSteps: readonly number[], quizOpen: boolean): number {
+  const clamped = Math.max(0, Math.min(target, limit));
+  if (!quizOpen || clamped <= at) return clamped;
+  const stops = quizSteps.filter(step => step >= at && step < clamped && step < limit);
+  return stops.length ? Math.min(...stops) : clamped;
+}
 /** What one hint level opens on its own (0 = the example round), ignoring the paper: drives the hint's "watch" button. */
 export function hintLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: GateInput): number {
   const reason: Reason = s.hints >= 2 ? 'hint2' : s.hints === 1 ? 'hint1' : 'example';

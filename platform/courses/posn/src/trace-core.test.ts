@@ -3,7 +3,7 @@ import { narrate } from './narrate.ts';
 import { posn2560q1 as lesson } from './lessons/theory2560.ts';
 import {
   MAX_DRAFT, codeLines, deriveRounds, emptyWorksheet, hintLimit, lines, outputChecks, paperLimit, paperRows, parseWorksheet,
-  replayLimit, serializeWorksheet, serverResult, show, states,
+  replayLimit, seekTarget, serializeWorksheet, serverResult, show, states,
 } from './trace-core.ts';
 import type { Worksheet } from './types.ts';
 
@@ -159,5 +159,30 @@ describe('the saved sheet (draft_code) survives anything', () => {
     const worst = serializeWorksheet({ v: 1, answer: 'ก'.repeat(2000), rows: cells, last: { answer: 'ก'.repeat(2000), rows: cells }, trap: 'shown', watched: true });
     expect(worst.length).toBeLessThanOrEqual(MAX_DRAFT);
     expect(Buffer.byteLength(worst, 'utf8')).toBeLessThanOrEqual(65536);
+  });
+});
+
+describe('replay jumps never skip an unanswered quiz stop (GPT 22:40 review)', () => {
+  const quiz = lesson.quiz.map(item => item.at);
+  const stop = quiz[0];
+  const limit = hintLimit(trace, deriveRounds(trace, table, code), table, { hints: 1, last: null });
+  it('End / Go to the pause / the slider land on the quiz step while it is unanswered', () => {
+    expect(stop).toBeLessThan(limit);
+    expect(seekTarget(0, limit, limit, quiz, true)).toBe(stop);
+    expect(seekTarget(stop - 1, trace.steps.length, limit, quiz, true)).toBe(stop);
+    expect(seekTarget(stop, limit, limit, quiz, true)).toBe(stop);
+  });
+  it('once answered (or after a pass or reveal) the jump is free, but never past the limit', () => {
+    expect(seekTarget(0, limit, limit, quiz, false)).toBe(limit);
+    expect(seekTarget(0, limit + 50, limit, quiz, false)).toBe(limit);
+  });
+  it('backward jumps and jumps that stop before the quiz are unchanged', () => {
+    expect(seekTarget(stop, 0, limit, quiz, true)).toBe(0);
+    expect(seekTarget(0, stop, limit, quiz, true)).toBe(stop);
+    expect(seekTarget(0, stop - 1, limit, quiz, true)).toBe(stop - 1);
+    expect(seekTarget(3, -5, limit, quiz, true)).toBe(0);
+  });
+  it('a quiz step outside the current limit does not stop anything', () => {
+    expect(seekTarget(0, stop, stop, quiz, true)).toBe(stop);
   });
 });

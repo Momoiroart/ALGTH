@@ -60,7 +60,7 @@ test('A: locked by URL, hand in with a slip, first difference, fix, XP once, res
   const t = traceCopy[locale]; const s = locale === 'en' ? studentEn : studentTh;
   const learner = freshLearner(140 + project); removeFixture = learner.remove; pinPosn(learner.classId);
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-  const heavy: string[] = []; page.on('request', request => { if (/players\/luau|courses\/luau\/src\/(index|LessonPlayground)|three|codemirror|luau-web/i.test(request.url())) heavy.push(request.url()); });
+  const heavy: string[] = []; page.on('request', request => { if (/players\/luau|courses\/luau\/src\/(index|LessonPlayground)|three|codemirror|luau-web|\/assets\/(luau|LessonPlayground)-[\w-]+\.js/i.test(request.url())) heavy.push(request.url()); });
   await signIn(page, learner.username, locale);
 
   // 1. Locked for the class: closed even by direct URL.
@@ -158,8 +158,12 @@ test('B: hints, the quiz stop, Show one answer, then handing in without a predic
   // 2. Hint 1's replay: the quiz stop at step 8 (y), then up to the end of round 2 only.
   await page.getByRole('button', { name: fill(t.watchRound, { round: 2 }) }).click();
   const dialog = page.locator('dialog.trace-replay[open]');
-  await dialog.getByRole('button', { name: t.next }).click();
+  // Jumping forward (End, then the slider) stops ON the unanswered quiz instead of skipping it (GPT 22:40).
+  await page.keyboard.press('End');
   await expect(dialog.locator('.trace-quiz')).toBeVisible();
+  await expect(dialog.locator('.trace-replay-status')).toContainText(fill(t.stepN, { n: lesson.quiz[0].at }));
+  await dialog.locator('.trace-slider').fill(String(rounds.rows[2].start));
+  await expect(dialog.locator('.trace-replay-status')).toContainText(fill(t.stepN, { n: lesson.quiz[0].at }));
   await expect(dialog.locator(`#${id}-quiz`)).toBeFocused();
   const quiz = lesson.quiz[0];
   await dialog.locator(`#${id}-quiz`).fill(String(Number(grid[1][1]) + 1));
