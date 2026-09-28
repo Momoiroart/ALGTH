@@ -28,5 +28,15 @@ export default defineConfig(({ command, mode }) => {
     build: { target: "es2022" },
     // Course runtimes (Luau) are module workers that use top-level await.
     worker: { format: "es" },
+    // Course players load lazily, so the dev server only discovers their libraries when the first lesson opens,
+    // re-bundles them and reloads the page, which can swallow the learner's first Run (the recurring
+    // first-desktop-test failure on 28-29 Sep). Pre-bundle them at start-up instead. Dev server only.
+    optimizeDeps: {
+      include: [
+        "three", "three/addons/controls/OrbitControls.js", "luau-web",
+        "@codemirror/autocomplete", "@codemirror/commands", "@codemirror/language",
+        "@codemirror/legacy-modes/mode/lua", "@codemirror/state", "@codemirror/view", "@lezer/highlight",
+      ].map((dependency) => `@algorithmics/luau > ${dependency}`),
+    },
   };
 });

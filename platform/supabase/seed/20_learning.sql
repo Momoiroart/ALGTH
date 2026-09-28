@@ -90,6 +90,6 @@ insert into public.achievements(id,name,description) values
 ('streak-7','{"en":"Week of discoveries"}','{"en":"Complete lessons on seven consecutive Bangkok dates"}'),
 ('ten-lessons','{"en":"Ten discoveries"}','{"en":"Complete ten lessons"}') on conflict do nothing;
 insert into public.compliments(id,message) values
-('keep-exploring','{"en":"Your next idea is worth trying.","th":"ลองไอเดียต่อไปของคุณกัน"}'),
-('debugging','{"en":"Every fix teaches you something.","th":"ทุกการแก้ไขช่วยให้คุณเรียนรู้"}'),
-('creative','{"en":"You are building something of your own.","th":"คุณกำลังสร้างสิ่งใหม่ในแบบของคุณ"}') on conflict do nothing;
+('keep-exploring','{"en":"Your next idea is worth trying.","th":"ลองไอเดียต่อไปกัน"}'),
+('debugging','{"en":"Every fix teaches you something.","th":"ทุกการแก้ไขช่วยให้ได้เรียนรู้"}'),
+('creative','{"en":"You are building something of your own.","th":"กำลังสร้างสิ่งใหม่ในแบบของตัวเอง"}') on conflict do nothing;
