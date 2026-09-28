@@ -1,0 +1,27 @@
+// Lesson players by lessons.kind. Each kind is its own lazy chunk, so a written-test (trace) lesson never
+// downloads the Luau runtime, three.js or CodeMirror. LessonPage keeps all persistence; players only
+// report evidence through these props.
+import type { ComponentType } from 'react';
+import type { LearningEvidence } from '@algorithmics/course-sdk';
+
+export type Prediction = 'pass' | 'more' | 'unsure';
+export type Evidence = LearningEvidence<{ error: string | null }>;
+export interface PlayerProps {
+  slug: string; locale: 'en' | 'th'; initialCode: string; initialHints?: number; initialAnswerRevealed?: boolean;
+  initialAttempts?: number; initialCompleted?: boolean; initialPrediction?: Prediction | null;
+  note: string; onNoteChange: (value: string) => void;
+  onProgress: (value: { code: string; attempts: number }) => void;
+  onPredict: (choice: Prediction) => void;
+  onHint: (value: { count: number; answerRevealed: boolean }) => void;
+  onRun: (evidence: Evidence) => Promise<void>;
+  onComplete: (evidence: Evidence) => Promise<void>;
+}
+export interface PlayerModule {
+  /** The shipped lesson for a slug (title for the page header, starter for a first draft). */
+  find(slug: string): { title: Record<'en' | 'th', string>; starter: string } | undefined;
+  Player: ComponentType<PlayerProps>;
+}
+export const players: Readonly<Record<string, () => Promise<PlayerModule>>> = {
+  luau: () => import('./players/luau').then(module => module.player),
+  trace: () => import('./players/trace').then(module => module.player),
+};

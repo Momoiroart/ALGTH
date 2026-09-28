@@ -12,6 +12,7 @@
     "@algorithmics/ui": "workspace:*",
     "@algorithmics/course-sdk": "workspace:*",
     "@algorithmics/luau": "workspace:*",
+    "@algorithmics/posn": "workspace:*",
     "@algorithmics/robotics": "workspace:*",
     "@fontsource/noto-sans-thai": "5.3.0",
     "@fontsource/nunito": "5.3.0",

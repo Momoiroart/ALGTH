@@ -131,7 +131,7 @@ test('notebook edits survive leaving at once, signing out at once, and a failed 
   // 3. The save fails: the page says so, and "Try saving again" sends the note once the network is back.
   await page.route('**/rest/v1/rpc/save_notebook', route => route.abort());
   await note.fill('third idea');
-  await expect(page.locator('.save-notice')).toHaveText('Not saved yet — your code is kept on this device.', { timeout: 10_000 });
+  await expect(page.locator('.save-notice')).toHaveText('Not saved yet — your work is kept on this device.', { timeout: 10_000 });
   await page.unroute('**/rest/v1/rpc/save_notebook');
   await page.getByRole('button', { name: 'Try saving again' }).click();
   await expect(page.locator('.save-notice')).toHaveText('Saved', { timeout: 10_000 });

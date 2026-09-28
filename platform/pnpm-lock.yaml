@@ -41,6 +41,9 @@ importers:
       '@algorithmics/luau':
         specifier: workspace:*
         version: link:../../courses/luau
+      '@algorithmics/posn':
+        specifier: workspace:*
+        version: link:../../courses/posn
       '@algorithmics/robotics':
         specifier: workspace:*
         version: link:../../courses/robotics

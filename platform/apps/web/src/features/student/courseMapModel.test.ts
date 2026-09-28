@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildLessons, countLessons, finishedLessons, nextLesson, upcomingPath, type LessonState, type MapLesson, type MapRow } from './courseMapModel';
+import { buildLessons, countLessons, finishedLessons, isPlayable, nextLesson, upcomingPath, type LessonState, type MapLesson, type MapRow } from './courseMapModel';
 
 const version = 'luau-2026-09-v1';
 const row = (slug: string, classId: string, access: 'open' | 'locked', extra: Partial<MapRow> = {}): MapRow => ({
@@ -58,5 +58,23 @@ describe('home path and discoveries', () => {
   });
   test('finished lessons list the most advanced first', () => {
     expect(finishedLessons(make(['mastered', 'completed', 'ready', 'mastered'])).map(lesson => lesson.id)).toEqual(['l4', 'l2', 'l1']);
+  });
+});
+
+describe('POSN written-test lessons', () => {
+  const posn = (extra: Partial<MapRow> = {}): MapRow => ({
+    id: 'f1300000-0000-4000-8000-000025600001', slug: 'posn-2560-q1', title: { en: 'POSN 2560 · Question 1: find the output' },
+    course_id: 'posn-course', course_slug: 'posn', module_id: 'posn-2560', sort_order: 1, content_version: 'posn-2026-09-v1',
+    class_id: 'class-a', access_state: 'locked', ...extra,
+  });
+  test('a shipped POSN lesson is offered (locked until the teacher opens it)', () => {
+    expect(isPlayable(posn())).toBe(true);
+    expect(buildLessons([posn()], [], new Map([['posn-2560', 10]])).map(lesson => [lesson.slug, lesson.state])).toEqual([['posn-2560-q1', 'locked']]);
+  });
+  test('another POSN version, an unknown slug or the wrong course is never offered', () => {
+    expect(isPlayable(posn({ content_version: 'posn-2026-01-v0' }))).toBe(false);
+    expect(isPlayable(posn({ slug: 'posn-2560-q9' }))).toBe(false);
+    expect(isPlayable(posn({ course_slug: 'luau' }))).toBe(false);
+    expect(isPlayable(posn({ content_version: version }))).toBe(false);
   });
 });
