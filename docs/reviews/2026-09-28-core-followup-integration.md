@@ -40,20 +40,28 @@ The source clone dump is private local backup material and is excluded from the 
 
 Source backup: `backups/20260928-before-core-followup-adoption/source-81bae8c.zip`, 488 verified entries, SHA256 `8b5ca21b62c856cb3ef9e3ad70e18741624df4a1f34fa68c860a737f25423493`.
 
+## Local installation completed ? 29 September
+
+After Claude handed over the writer window, reviewed080000/081000 were installed atomically at00:49 Bangkok. The private backup `backups/20260929-before-core-policy/public-and-history.sql` is2,102,310bytes, SHA256 `7ec9405a19b871ffe6ed243742276c2072cbe7ba12eba6632157eb1be445fd12`. Class/access fingerprint `7f41b88f667e15806f4a6e8b70350eec` matched before and after.
+
+Actual Auth?Edge?Postgres tests now pass32 assertions, including a real390?844 browser accepting a valid invitation on5176. The installed-policy rollback suite passes39/39. All test recipients, teacher, pupil and class were disposable and cleanup was verified. Persistent demo accounts were not refusal recipients; append-only synthetic audit metadata remains.
+
+[Actual-backend supplement](http://127.0.0.1:5181/2026-09-29_core-live-policy/start-here.html) contains the real success capture and installation evidence. The earlier28-image pack remains unchanged as dated isolated/intercepted evidence.
+
 ## Remaining verification
 
 - Fresh replay is reset-equivalent database evidence, not a claim that the shared stack or Supabase CLI was reset. The CLI orchestration itself was not exercised.
 - Initial student smoke checks blocked the read-only `get_my_course_map` RPC because the test treated every POST as a mutation. Its SQL STABLE SELECT implementation was verified, that exact RPC was allowed, and all three student checks then passed. No application change was needed. The original failure log is retained.
-- The actual HTTP Edge suite `supabase/functions/staff-parent.integration.mjs` is authored and independently source-reviewed but has not run. Its refusal recipients, teacher, pupil and class are disposable. The persistent demo admin is used only as issuer. It requires the coordinated local writer window and the reviewed policies installed.
-- Shared local 080000/081000 installation awaits Claude's database handover. Clone policy results do not prove installation in the shared application database.
-- A nonmutating empty-token probe found that port 5177 was refused by the current Edge runtime (403), while allowed port 5175 reached validation (400). Gateway OPTIONS returned 200 for both and was therefore insufficient evidence. The identical candidate now serves on already-allowed port 5176, leaving the shared runtime untouched; a real browser reads the expected 401 JSON from an invalid-authentication probe there. This verifies origin reachability, not invitation acceptance. Future Playwright runs must choose another explicit PW_PORT while 5176 serves this preview.
+- The actual HTTP Edge suite `supabase/functions/staff-parent.integration.mjs --local-exclusive --browser` is now executed;32 assertions pass. Its source/browser extension remains requested for peer review.
+- Shared local080000/081000 installation is complete; this does not install hosted database policies.
+- A nonmutating empty-token probe found that port 5177 was refused by the current Edge runtime (403), while allowed port 5175 reached validation (400). Gateway OPTIONS returned 200 for both and was therefore insufficient evidence. The identical candidate now serves on already-allowed port 5176, leaving the shared runtime untouched; a real browser reads the expected 401 JSON from an invalid-authentication probe there. That probe verified origin reachability; the separate actual browser gate now also verifies valid invitation acceptance. Future Playwright runs must choose another explicit PW_PORT while 5176 serves this preview.
 - Physical devices, hosted database policies, production performance and pilot use are unverified. POSN's new player/layout is Claude's separate active work; this preview does not include it.
 
 ## Owner inspection
 
 [Integration preview](http://127.0.0.1:5176/login) · [Review deck](http://127.0.0.1:5181/2026-09-28_core-followup-integration/start-here.html) · [Previous class-review preview](http://127.0.0.1:5175/login)
 
-Sign in, then open `/invite`. Teacher/admin accounts should see the explanation to use a separate parent account, with a keyboard-accessible sign-out action. Parent accounts should see the labeled invitation form. The deck labels simulated success/error responses; there is no valid demonstration invitation to redeem in this handoff.
+Sign in, then open `/invite`. Teacher/admin accounts should see the explanation to use a separate parent account, with a keyboard-accessible sign-out action. Parent accounts should see the labeled invitation form. The original deck labels simulated responses. The new supplement shows actual acceptance; its disposable invitation was consumed and cleaned, so no valid reusable invitation is supplied.
 
 Final review pack: 28 images and 108 verified file hashes. Manifest SHA256 `4249659fe1a5962f7542d97b4785c129496d1bd42e3fa529774d9585d4b99fe5`; SHA256SUMS hash `59829cd08c112a169938755203cfc23185e767ab840beb12541ed4a0432abf15`. Original screenshot records retain their tested origin 5177; preferred navigation links now use verified 5176. All image/evidence links were checked; only the five changed links were rechecked after the origin correction.
 

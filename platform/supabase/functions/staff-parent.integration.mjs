@@ -1,5 +1,5 @@
 // Actual local Auth -> Edge HTTP -> Postgres integration. Use only in the coordinated writer window.
-// node supabase/functions/staff-parent.integration.mjs --local-exclusive
+// node supabase/functions/staff-parent.integration.mjs --local-exclusive [--browser]
 // Requires reviewed 080000/081000 installed and current local Edge runtime. No cloud fallback.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -7,6 +7,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 assert.ok(process.argv.includes('--local-exclusive'), 'A coordinated --local-exclusive database writer window is required');
 const require = createRequire(new URL('../../package.json', import.meta.url));
@@ -120,6 +121,33 @@ try {
 
   ok(await admin.client.from('classes').update({ needs_admin_review: true }).eq('id', classId), 'Synthetic pending transition failed');
   await accepted(await invite(admin, parentEmail)); // Admin authority deliberately does not depend on class review.
+  if (process.argv.includes('--browser')) {
+    const { chromium } = require('@playwright/test');
+    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    try {
+      const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      await page.goto('http://127.0.0.1:5176/login');
+      await page.locator('.language-switch select').selectOption('en');
+      await page.locator('.auth-kind button').nth(1).click();
+      await page.locator('#login-identifier').fill(parentEmail);
+      await page.locator('#login-password').fill(`SyntheticPolicy!${suffix}`);
+      await page.locator('form .auth-primary').click();
+      await page.waitForURL(/\/family$/);
+      await page.goto('http://127.0.0.1:5176/invite');
+      const browserToken = await invite(admin, parentEmail);
+      await page.locator('.family-accept form input').fill(browserToken);
+      const response = page.waitForResponse(r => r.url().endsWith('/functions/v1/accept-parent-invite') && r.request().method() === 'POST');
+      await page.locator('.family-accept form button').click();
+      const result = await response;
+      check(result.status() === 200 && (await result.json()).ok === true, 'Actual browser origin accepts a valid invitation through Edge');
+      await page.locator('.family-accept [role="status"] a[href="/family"]').waitFor();
+      check(await page.locator('.family-accept form input').count() === 0, 'Successful UI clears the invitation form');
+      check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Actual phone invitation success has no horizontal overflow');
+      mkdirSync('.local/qa/core-browser-actual', { recursive: true });
+      await page.screenshot({ path: '.local/qa/core-browser-actual/parent-success-phone.png', fullPage: false, animations: 'disabled' });
+      writeFileSync('.local/qa/core-browser-actual/provenance.json', JSON.stringify({ origin: 'http://127.0.0.1:5176', actualAuth: true, actualEdge: true, actualDatabaseMutation: true, fixture: 'Disposable synthetic parent/pupil; invitation cleared before capture; cleanup in finally', viewport: { width: 390, height: 844 } }, null, 2));
+    } finally { await browser.close(); }
+  }
   console.log(`Staff-parent actual Edge integration: ${assertions} synthetic assertions passed.`);
 } finally {
   const errors = [];

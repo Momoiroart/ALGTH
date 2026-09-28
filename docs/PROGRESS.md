@@ -8,17 +8,19 @@ Branch `gpt/core-followup-integration` in `.worktrees/gpt-core-integration`, bas
 - Done: Claude's reviewed changes adopted unchanged: f41bee4 → f5dcce7, cb844d7 → 89aca8a, 79a8661 → a8838ce, 10e6c27 → 81bae8c. All twelve affected files compare equal to Claude's reviewed branch.
 - Done: composed application units 185 pass + 1 expected Windows skip; Luau 27, Robotics 35 and account Edge units 36 pass. Typecheck and production build pass; the existing large lesson bundle warning remains until Claude's separate course-player integration.
 - Done: composed existing-data clone 1,023/1,023 with eight explicit fixture-count overlays, four actual account races and 30 direct-RLS/upsert checks pass. A second isolated database replayed all 25 migrations and four seed files, then passed all 1,023 unmodified assertions without overlays.
-- Done: invitation browser baseline 24/24, final generic-error 409 recheck 6/6 and 20 additional layout states pass. Real local Auth/reads and simulated Edge responses are explicitly distinguished; no actual invitation mutation is claimed.
+- Done: invitation browser baseline 24/24, final generic-error 409 recheck 6/6 and 20 additional layout states pass. Real local Auth/reads and simulated Edge responses are explicitly distinguished; that baseline did not mutate invitations; the separate actual gate below now verifies acceptance.
 - Done: actual student sign-in/home checks pass 3/3, completing fresh four-role sign-in coverage. Restoring the old access policy makes six new checks fail; restoring reviewed 081000 returns 30/30. Both scratch databases removed; shared class/access fingerprint unchanged.
 - Done: this checkpoint includes the owned integration tests and honest QA record. The 28-image/108-file review pack is verified; a real browser reaches the actual Edge handler from port 5176 and reads the expected invalid-authentication response, with no invitation mutation.
-- In progress (GPT): coordinated live migration and actual HTTP Edge invitation gate. The harness is authored/source-reviewed and its invocation guard checked, but its actual acceptance scenarios remain unrun. Claude opened the shared database window at 00:12 on 29 September; GPT awaits CLOSED and continues independent import preparation.
-- Left: coordinated live 080000/081000 installation and actual Edge invitation validation; source review of integration additions. Source approval alone does not certify the live policy.
-- Decisions made: staff use a separate adult account for their parent role. Stale invitation issuers cannot grant access. The shared database writer window remains closed for GPT; clone tests do not change Owner or POSN data.
+- Done: after Claude CLOSED at00:45, reviewed080000/081000 installed atomically at00:49 after a verified2,102,310-byte public/history backup (SHA2567ec9405a19b871ffe6ed243742276c2072cbe7ba12eba6632157eb1be445fd12). Protected class/access fingerprint matched before/after. Actual Auth?Edge?database invitation gate passes32 assertions including real phone-browser acceptance on5176; all disposable recipients/classes are cleaned. Installed-policy rollback gate39/39passes.
+- In progress (Claude): source review of GPT integration harness additions (b8aa960 and the actual-browser follow-up).
+- Left: peer review and Owner merge; physical-device/cloud/pilot certification remain separate. Installation and actual invitation validation are complete locally.
+- Decisions made: staff use a separate adult account for their parent role. Stale invitation issuers cannot grant access. GPT has the coordinated local writer window for the class-correction gate; no reset or Owner/POSN data change.
 
 ### Phase 4 — pending-class lesson access
 - Done: 081000 source is included, matching the teacher UI restriction on pending urgent classes; confirmed active/paused classes retain access management and admins retain school-scoped control.
 - Done: 30 scratch-only assertions cover UI-shaped upserts, UPDATE/DELETE, declined history and cross-school isolation with the installed decline transaction; fixture rollback verified.
-- Left: composed gate and coordinated live adoption; the shared database has 082000/083000 but not 080000/081000 at this checkpoint.
+- Done: composed gate and coordinated local adoption complete; shared database now includes080000/081000/082000/083000.
+- Left: Owner merge and hosted adoption remain separate.
 - Decisions made: preserve Claude's core source exactly and add only GPT-owned integration coverage. Broader import/reconciliation, rewards/world, robotics integration and cloud/pilot work remain incomplete.
 
 
