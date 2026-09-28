@@ -314,7 +314,7 @@ test('Me: my explorer comes first, and any theme colour can be chosen and saved'
   // Big explorer on the left (desktop) or on top (phone); explorer choices above the colours.
   const hero = (await page.locator('.onboarding-intro').boundingBox())!; const choices = (await page.locator('.onboarding-choices').boundingBox())!; const theme = (await page.locator('.theme-preferences').boundingBox())!;
   expect(choices.y).toBeLessThan(theme.y);
-  if (info.project.name === 'phone') expect(hero.y).toBeLessThan(choices.y); else expect(hero.x + hero.width).toBeLessThanOrEqual(choices.x);
+  if (page.viewportSize()!.width < 900) expect(hero.y).toBeLessThan(choices.y); else expect(hero.x + hero.width).toBeLessThanOrEqual(choices.x);
   await page.locator('.theme-custom input[type=color]').fill('#e0524a');
   await expect(page.locator('.theme-custom')).toHaveAttribute('data-active', 'true');
   const previewBg = await page.locator('.theme-preview-button').evaluate(el => getComputedStyle(el).backgroundColor);
