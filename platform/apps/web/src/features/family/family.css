@@ -196,3 +196,5 @@
 .family-page .fam-calendar-class:hover{transform:scale(1.04)}
 .fam-calendar-body{animation:fam-rise .3s ease-out both}
 @media(prefers-reduced-motion:reduce){.family-tile-ring .fill,.family-flash,.family-explorer[data-waving] .explorer-avatar,.family-hi,.fam-calendar-body{animation:none!important}.family-tile-go,.family-notes li,.family-page .fam-calendar-class,.family-page button.family-status-icon{transition:none}}
+/* Phones: dots in the day cells (after the base rule above, so it wins). */
+@media(max-width:700px){.fam-calendar-dots{display:flex}}

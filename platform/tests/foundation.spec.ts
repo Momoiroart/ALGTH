@@ -233,6 +233,8 @@ test('parent sees only the verified child, with that child’s own courses; logo
   const calendar = page.locator('.family-calendar');
   await expect(calendar.getByRole('table')).toBeVisible(); await page.waitForLoadState('networkidle');
   for (let i = 0; i < 3 && !(await calendar.locator('.fam-calendar-list button').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await page.waitForLoadState('networkidle'); }
+  // Phones mark class days with dots in the grid (the list below opens the details).
+  if (page.viewportSize()!.width <= 700) await expect(calendar.locator('.fam-calendar-dots i').first()).toBeVisible();
   await calendar.locator('.fam-calendar-list button').first().click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading')).toHaveText('Demo Class A');
