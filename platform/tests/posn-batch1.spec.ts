@@ -89,8 +89,8 @@ test('batch 1 interactions: letter cell + letter quiz (E4), if-check lamp + narr
   // E4 — the ch1 column is a letter column; the replay's ch1 quiz accepts a quoted letter.
   await page.goto(`/learn/lesson/${seeded[0]}`);
   await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
-  const ch1 = q2.table.columns.findIndex(column => column.id === 'ch1');
-  const cell = page.locator(`#${q2.id}-r0-c${ch1}`);
+  // Round 1 is the given example row; the first row the learner types in is round 2.
+  const cell = page.getByRole('textbox', { name: /^Round 2 ch1, at the start of the round/ });
   await expect(cell).toHaveAttribute('inputmode', 'text');
   await cell.fill('H'); await expect(cell).toHaveValue('H');
   await page.getByRole('button', { name: fill(t.revealHint, { n: 1 }) }).click();
