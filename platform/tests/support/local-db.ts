@@ -23,6 +23,13 @@ export function runLocalSql(sql: string) {
   execFileSync('docker', ['exec', '-i', container, 'psql', '-U', 'postgres', '-d', 'postgres', '-q', '-v', 'ON_ERROR_STOP=1'], { input: `begin;\n${sql}\ncommit;`, env, stdio: ['pipe', 'ignore', 'pipe'] });
 }
 
+/** Reads one value (first column of the first row, as text) from the local database. Test assertions only. */
+export function readLocalSql(sql: string) {
+  const env = { ...process.env };
+  if (process.platform === 'win32') env.PATH = `C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH ?? ''}`;
+  return execFileSync('docker', ['exec', '-i', container, 'psql', '-U', 'postgres', '-d', 'postgres', '-At', '-v', 'ON_ERROR_STOP=1'], { input: sql, env, encoding: 'utf8' }).trim().split('\n')[0] ?? '';
+}
+
 /** Creates or resets a synthetic student account in the demo organization. */
 export function studentAccountSql(id: string, username: string, displayName: string, firstLogin: boolean) {
   const email = `${username}@students.algorithmics.invalid`;

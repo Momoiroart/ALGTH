@@ -12,6 +12,7 @@ import type { Copy } from './types.ts';
 const root = new URL('../', import.meta.url);
 const read = (path: string) => lf(readFileSync(new URL(path, root), 'utf8'));
 const metadata = JSON.parse(read('lesson-metadata.json')) as { id: string; courseId: string; title: Copy; contentVersion: string; checkIds: string[] }[];
+const seed = read('../../supabase/seed/20_learning.sql');
 const THAI = /[฀-๿]/;
 
 for (const lesson of traceLessons) {
@@ -38,10 +39,16 @@ for (const lesson of traceLessons) {
   describe(`${lesson.id}: ids and text stay in lockstep`, () => {
     const ids = outputChecks(lesson.id, trace.stdout, lesson.spacing).map(check => check.id);
     const meta = metadata.find(row => row.id === lesson.id)!;
-    it('check ids = lesson-metadata.json, and the metadata names the POSN course, version and title', () => {
+    it('check ids = lesson-metadata.json = the seed row’s check_ids; the seed row is kind trace with the version and title', () => {
       expect(meta.checkIds).toEqual(ids);
       expect(meta.courseId).toBe('posn');
       expect(meta.title).toEqual(lesson.title);
+      const row = seed.split('\n').find(line => line.startsWith('insert into public.lessons') && line.includes(`,'${lesson.id}',`))!;
+      expect(row).toContain(`'${JSON.stringify(ids)}'`);
+      expect(row).toContain(`'trace'`);
+      expect(row).toContain(`'${meta.contentVersion}'`);
+      expect(row).toContain(JSON.stringify(lesson.title));
+      expect(seed).toMatch(new RegExp(`insert into public\\.course_versions\\([^)]*\\) values\\('[^']*','[^']*','[^']*','${meta.contentVersion}',true\\)`));
     });
     it('slug is in the catalog', () => expect(lessonSlugs.has(lesson.id)).toBe(true));
     it('never shows a known wrong answer, and every worked number is filled from the trace', () => {

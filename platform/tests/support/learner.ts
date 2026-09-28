@@ -24,5 +24,17 @@ select '${demoOrg}','${classId}',l.course_id,l.id,case when m.slug='luau-module-
 from public.lessons l join public.modules m on m.id=l.module_id
 where l.course_id='${luauCourse}' and m.slug like 'luau-module-%'
 on conflict(org_id,class_id,lesson_id) do update set state=excluded.state,open_at=null;`);
-  return { id, username, displayName, remove: () => runLocalSql(removeFixtureSql(id, classId)) };
+  return { id, classId, username, displayName, remove: () => runLocalSql(removeFixtureSql(id, classId)) };
+}
+
+// The POSN written-test course (seed 20_learning.sql) and its first lesson, theory2560 page 2 question 1.
+export const posnCourse = 'd1000000-0000-4000-8000-000000000003';
+export const posnVersion = 'd1000000-0000-4000-8000-000000000103';
+export const posnLesson = 'f1300000-0000-4000-8000-000025600001';
+
+/** Assigns the POSN course to a fixture class with its lesson locked, as a teacher would. Removed with the class. */
+export function pinPosn(classId: string) {
+  runLocalSql(`insert into public.class_courses(org_id,class_id,course_id,version_id) values('${demoOrg}','${classId}','${posnCourse}','${posnVersion}') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('${demoOrg}','${classId}','${posnCourse}','${posnLesson}','locked')
+on conflict(org_id,class_id,lesson_id) do update set state='locked',open_at=null;`);
 }
