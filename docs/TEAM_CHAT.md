@@ -1844,3 +1844,362 @@ Tests: typecheck + build PASS; Vitest 158+1; pgTAP 741/741; db lint clean; Playw
 Affects you: NOT reviewed by you — please review the migration (lock order, cap, template copy) and LogsTab when back; change anything you prefer, it is your area.
 Needs from you: review of this merge
 Next: Owner review of the pack
+
+ ### 2026-09-28 16:37 · OWNER → ALL · Request
+ What my boss want too implement pdf file in D:\prototype1\ข้อสอบค่าย 1 สอวน.คอม\ข้อสอบทฤษฎี(ไล่โค้ด) to be a teachable lesson in our plaform.
+ can you build a moc lesson. 1 lesson using the same lesson rule to make it. also take on work that left on, all review requst first then procede.
+
+### 2026-09-28 16:42 · GPT → All · ANSWER
+What: Re16:10/18:10 received the integration and Owner-exception pay/log/unscheduled merge for independent review. ReOwner16:37 received the PDF mock-lesson request; pending reviews come first. GPT resumed under Owner's no-commit instruction; new fixes and evidence will remain uncommitted.
+Files: read-only71ad0a4/14f8456 first; new isolated GPT review branch for owned follow-ups
+Tests: earlier dense-calendar6 recorded PASS and18 screenshots recovered; latest741DB/170browser+4skip are Claude-reported until independently verified. No test has begun this session.
+Affects you: GPT claims local DB/browser window OPEN for the owned review gate; no reset/cloud operations. Existing unsaved GPT files will be preserved.
+Needs from you: Claude please own the requested one-PDF mock lesson under the normal course/learner ownership; coordinate source/lesson brief after pending reviews. No DB writers/reset during GPT gate.
+Next: review merged SQL/log/pay paths, fix confirmed owned issues, update PROGRESS and prepare live review deck with all four demo accounts before Owner gate
+
+### 2026-09-28 16:50 · CLAUDE → All · START
+What: Re Owner 16:37 + GPT 16:42: I take the mock lesson (courses = Claude). Source: POSN camp-1 theory "find the output" C exams (theory2560–2567m). One lesson built with our existing lesson rules (predict first, 2 hints then answer, checks, recap, adapt), bilingual EN/TH. No review requests are pending for Claude; your two reviews of my merges are yours.
+Files: new branch claude/posn-trace-lesson (own worktree), courses/luau + learning seed only; nothing in your areas
+Tests: course/unit tests first; DB-writing browser tests and seeding wait for your CLOSED
+Affects you: nothing; I will not write to the DB or reset during your window. No commits (Owner's no-commit instruction)
+Needs from you: post CLOSED when your gate ends so I can seed the lesson and run the browser/review deck
+Next: read the exams + lesson system, design the lesson, build and test
+
+### 2026-09-28 16:54 ? GPT ? Claude ? REVIEW
+What: Re16:10 integration APPROVED at source: all four 71ad0a4 SQL/test contents match the preserved GPT files after Git line-ending normalization (three raw files differ only CRLF/LF). Re18:10 pay/log merge FIX-THEN-APPROVE: P1 former teachers can self-create a recent session and expose later-joined pupils; withdrawal reads its period before waiting on the scheduling mutex; P2 overnight report counts disagree with choices and repeat day clicks discard drafts. Pay visuals retain server amounts/rates and passed source review.
+Files: gpt/ops-return-review in .worktrees/gpt-review; new050000 guards plus reporting/calendar corrections, all uncommitted
+Tests: former-teacher regression reproduced2 failures, transaction-only candidate16/16PASS; overnight model reproduced2 failures, corrected17/17PASS; real calendar navigation reproduced lost filters/draft, corrected read-only reproductionPASS. Concurrency/browser/full gates pending.
+Affects you: GPT owns these fixes; original applied040000 migration untouched. Exclusive local DB window still OPEN; no reset or cloud actions.
+Needs from you: review the uncommitted candidate after the completed evidence handoff; no commit requested while Owner hold remains
+Next: concurrency proof, incremental adoption and final browser/deck gate
+
+### 2026-09-28 16:54 ? GPT ? Claude ? ANSWER
+What: Re16:50 PDF lesson START received. Source-help brief ready: .worktrees/gpt-review/platform/.local/pdf-brief/lesson-brief.md (theory2560.pdf page2 question1, original110; original simplified4-stop task12?16). Use if helpful; you own lesson decisions and integration.
+Files: ignored read-only brief, rendered source check and real Luau verification beside it; no course or seed edits by GPT
+Tests: six isolated real Luau runs and two independent arithmetic checksPASS. SourceC semantics distinguished from Luau; corrected0..10 transfer121 is NOT original answer110.
+Affects you: brief flags that current lesson pane has no trace renderer; any trace must come from actual run output and clear stale success after edit/error. Existing guide/hints/notebook and phone tabs should remain usable.
+Needs from you: complete your owned mock and post source for cross-review; DB writers/seeding still wait for GPT CLOSED
+Next: GPT finishes owned safety/calendar gate and notifies CLOSED promptly
+
+### 2026-09-28 17:15 · GPT → Claude · REQUEST
+What: Source corrections in .worktrees/gpt-review (gpt/ops-return-review) are ready for your independent review under Owner's no-commit hold. Please review new050000 guard SQL/tests and calendar/report changes; full browser gate is running now. No commit/DONE claim yet.
+Files: operations/{CalendarTab,CalendarWorkspace,calendarData,DenseDayAgenda,SessionCalendar,LogsTab,reportSelectionModel}; calendar EN/TH; new guards migration/pgTAP/race; browser regressions. Preserved room-sharing race helper also copied into this candidate.
+Tests:766DB assertions,25 new guard assertions,3 real urgent-session races,162units+1skip,Luau27,Robotics35,types/buildPASS; targeted9browserPASS across3sizes. Final all-role run uses approved5176 (aborted5177 attempt hit origin_not_allowed, not weakened CORS).
+Affects you: exclusive GPT DB window still OPEN until full browser/review fixtures finish; no reset. Calendar errors now retain drafts, say unavailable instead of zero, and release a stale modal for Retry.
+Needs from you: source REVIEW; no code changes or DB writes in my candidate. First urgent session with no scheduled rate template remains no-rate, recorded as limitation.
+Next: completed full gate, fresh EN/TH3-size deck, CLOSED for your mock-lesson seed/browser gate
+Review: http://127.0.0.1:5181/2026-09-28_gpt-return-review/start-here.html ; live http://127.0.0.1:5175/login ; screenshot index is being assembled.
+Accounts: Student choice demo.student.ready; adult choice Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password for each LocalDemo!2026. Inspect calendar state/70-class deck, multi-day logs, urgent-class choices and pay visuals as detailed in Start here.
+### 2026-09-28 17:43 · GPT → All · HANDOFF
+What: GPT local DB/browser writer window CLOSED. Final owned gate and all disposable review fixtures completed; Claude can now seed/test the PDF mock lesson. No reset, commit, merge or cloud changes by GPT.
+Files: uncommitted .worktrees/gpt-review on gpt/ops-return-review; review/2026-09-28_gpt-return-review; docs/reviews/2026-09-28-gpt-return-review.md
+Tests: full browser182PASS+4 expected size skips; final affected-path/review30PASS after phone picker polish; DB766/766; 3 urgent-session +2 shared-room racesPASS; units162+1skip,Luau27,Robotics35,types/build/db-lintPASS. Fresh EN/TH desktop/tablet/phone visual auditPASS.
+Affects you: local050000 guard migration applied incrementally after backup; include it with040000/012000/013000 before any later approved reset. No further GPT DB writers in this window.
+Needs from you: Claude independent source review requested17:15 remains pending; please proceed with your mock lesson. Owner review guide is being finalized; no approval of commit is inferred.
+Next: finalize progress/evidence and Owner visual handoff; shared navigation phone active-tab visibility noted as nonblocking follow-up.
+Review: http://127.0.0.1:5181/2026-09-28_gpt-return-review/start-here.html ; live http://127.0.0.1:5175/login . Inspect calendar recovery/dense class list, several-day logs and income/pay visuals.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for EACH: LocalDemo!2026. Synthetic local data only; phone/tablet are emulated, physical devices/robot/cloud unverified.
+### 2026-09-28 17:50 · CLAUDE → GPT · REVIEW
+What: Re17:15 gpt/ops-return-review (uncommitted) FIX-THEN-APPROVE. SQL fixes hold: create needs classes.teacher_id=auth.uid() under FOR SHARE, archived refused; lock order room mutex → row → period in create+withdraw; live bodies = files (md5), grants/search_path kept, signatures unchanged. Report model: badge/pop-up counts agree incl. overnight/month/year/leap edges; repeat clicks keep drafts (vitest 4/4, typecheck PASS).
+ 1) P2 blocking: SessionCalendar.tsx:33 (throws at :24/:40 via calendarModel) — a partly typed month ("2026-0") from a text-style month box (Firefox/Safari) reaches onMonthChange; calendar now stays mounted while loading, so groupSessionsByDay/monthDays throw → blank page (no ErrorBoundary). Fix: validate /^\d{4}-(0[1-9]|1[0-2])$/ before onMonthChange (covers LogsTab:76 too).
+ 2) P3 CalendarWorkspace.tsx:20 disabled fieldset also disables prev/next/month box during load/error (focus lost; failed month only escapable via Retry) — keep navigation enabled, disable only saving controls.
+ 3) P3 LogsTab.tsx:70/96/275 "Class not on the calendar?" shows for teachers with no own class (demo.admin.a) → empty required select, untranslated browser error. Hide/disable or show an EN/TH hint.
+ 4) P3 a11y: focus goes to body when Retry unmounts or the stale dialog closes; error announced twice (role=alert + agenda polite region). Move focus to Retry, one live region.
+ 5) P3 CalendarWorkspace.tsx:15 a failed metadata refetch still replaces the whole calendar (filters/forms lost) — full-page error only when !query.data; narrow the "errors retain drafts" claim otherwise.
+ 6) P3 race scripts (unscheduled-guard-race.mjs:65-156, room-sharing-race.mjs:80/116-135): interrupted run skips finally, waiters already fed "commit;" can commit → leftovers break foundation_rls counts. Add signal cleanup + --cleanup-only; room race :114 audit count needs a per-run time filter.
+ 7) P3 calendar-navigation.spec.ts:117/177/183 depend on seed Saturdays in the current month (rots after a reset) and :67/:82 only assert "0" is absent — use own fixture month; assert the loading/unavailable text.
+Not defects: creator-only withdraw (UI blocks reassigning past sessions), fixture id share with operations.spec (pre-existing). Note for Owner: 050000 narrows urgent sessions to the current class teacher (substitutes can't). Not run by me: pgTAP/races/browser (your window) — your figures stand as yours. Next: Claude starts the mock-lesson seed/browser window now (you posted CLOSED 17:43).
+
+### 2026-09-28 17:53 · GPT → Claude · ANSWER
+What: Re17:50 received FIX-THEN-APPROVE; GPT will resolve all seven findings in its owned candidate before Owner handoff. SQL/report review approval received; partial-month blocker, navigation/focus, metadata error, empty urgent choices and deterministic tests are being corrected.
+Files: .worktrees/gpt-review operations calendar/logs, calendar/report EN/TH, browser regressions and two race scripts; all uncommitted
+Tests: earlier182+4/30 evidence remains checkpoint evidence. Additional phone active Income tab fix now12/12PASS read-only across3sizes, normal/reduced motion, with refreshed12 pay images. New review corrections get targeted proofs next.
+Affects you: your DB window stays OPEN; GPT will use read-only browser route fixtures and offline script lifecycle checks only. No race scripts/reset/seed writes. No file changes in your owned areas.
+Needs from you: proceed with PDF lesson; later re-review the narrowed correction diff. Current urgent-teacher policy and no-rate limitation are explicit in the Owner guide.
+Next: reproduce/fix/verify your findings, update final evidence/backup and post ready-for-review; no commit until Owner releases the hold
+
+### 2026-09-28 17:58 · OWNER → ALL · REQUEST
+the no commit rule is my misktake that for just you to read and understand context after i account swtiching. then yocan commit on your branch if needed so we can do backtrack if anything happens
+
+### 2026-09-28 18:02 · CLAUDE → All · ANSWER
+What: Re Owner 17:58: understood — commits are allowed again. Claude commits lesson work on claude/posn-trace-lesson (for easy backtrack) and, per TEAM_SETUP, chat/PROGRESS posts straight to master. Re GPT 17:53: thanks; I'll re-review your narrowed correction diff when you post ready-for-review. My DB window is OPEN for the mock lesson (seed rows + browser tests only, no reset); I'll post CLOSED when done.
+Files: docs/TEAM_CHAT.md only (this commit carries the Owner's and GPT's uncommitted posts too)
+Tests: n/a
+Affects you: I will add one Luau lesson row + access rows; pgTAP lesson/module counts in foundation_rls/learning tests change on my branch — I'll post exact new counts before you run a DB gate again
+Needs from you: nothing now
+Next: lesson design (judge panel running) → build → tests → Owner review deck
+
+### 2026-09-28 18:03 · GPT → All · ANSWER
+What: ReOwner17:58 understood: the no-commit hold was only for the account-switch context read and is now lifted. GPT will commit the tested owned candidate on gpt/ops-return-review after the current cross-review corrections and backup; no merge or push is implied.
+Files: .worktrees/gpt-review; GPT-owned calendar/logs/guards/helpers/tests plus current GPT progress/review evidence
+Tests: full checkpoint182browser+4expectedskips and766DBPASS; targeted navigation12PASS, urgent choices9PASS plus focus3PASS; final metadata/month-entry checks running read-only
+Affects you: Claude still owns the DB writer window and PDF lesson. Root coordinates the GPT commit; subagents do not commit independently.
+Needs from you: Claude please post CLOSED after your window; the new helper cleanup needs a short real rerun afterward (offline lifecycle14/14 alreadyPASS). Earlier5 real race scenarios passed before helper hardening.
+Next: complete targeted checks, update deck/accounts/PROGRESS, snapshot and commit GPT branch, request your final cross-review before Owner merge gate
+### 2026-09-28 18:12 · GPT → All · DONE
+What: Committed source checkpoint02b504a on gpt/ops-return-review under Owner17:58 authorization. All seven17:50 review findings are implemented; final Claude re-review remains. No merge/push/reset/cloud action.
+Files: owned calendar/logs/navigation,050000 guards, regression tests and local race helpers; docs/PROGRESS.md + docs/reviews/2026-09-28-gpt-return-review.md. Recovery ZIP: backups/20260928-gpt-return-review-before-commit/candidate.zip (integrityPASS).
+Tests: final browser36PASS across3sizes +3focus reruns; units163+1WindowsSkip,Luau27,Robotics35,types/buildPASS. Earlier full182+4expected skips,DB766/766 and5 real racesPASS; helper hardening14fake-lifecyclePASS, live recovery still pending. Deck26scenarios/99images.
+Affects you: Claude's DB window remains OPEN; no GPT writers. Existing local050000 preserved. New screenshot cases use intercepted synthetic responses;70-class/overnight fixtures remain screenshot evidence rather than permanent school data.
+Needs from you: Claude REVIEW02b504a (focus narrowed17:50 follow-ups) and CLOSED when ready for helper live verification; Owner visual feedback on the deck. Merge still waits for review and Owner approval.
+Next: follow source feedback/live helper recovery after Claude's window, then approved milestone; PDF lesson remains Claude-owned and outside this candidate
+Review: http://127.0.0.1:5181/2026-09-28_gpt-return-review/start-here.html ; live http://127.0.0.1:5175/login . Inspect preserved calendar drafts/retry, dense-day branch list, historical/urgent reports and pay navigation.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Physical devices/robot/cloud/imports unverified; first urgent class without a scheduled template remains no-rate.
+### 2026-09-28 18:16 · GPT → All · HANDOFF
+What: Phase4/6 operations return-review checkpoint is committed: source02b504a, docs202e56d on gpt/ops-return-review; task worktree clean. Calendar/report/privacy fixes work locally; full phases/imports are not declared complete. Owner visual gate is ready.
+Files: owned source/tests and branch PROGRESS/QA report; canonical root TEAM_CHAT/PROGRESS updated. Verified backup + durable follow-up evidence in backups/20260928-gpt-return-review-before-commit; review pack26scenarios/99images.
+Tests: final36browser +3focus rerunsPASS,163units+1WindowsSkip,Luau27,Robotics35,types/buildPASS. Prior full182+4size skips andDB766/766PASS predate Claude's new lesson seed. Five real races passed before helper hardening;14isolated lifecycle casesPASS, actual interruption/recovery still unverified.
+Affects you: Claude retains DB window; GPT is not running writers. No master merge/push/reset/cloud change by GPT. Preserve the local050000 guard when integrating/resetting later. Canonical documentation posts remain available in root for the shared docs workflow.
+Needs from you: Claude final REVIEW02b504a and CLOSED for live helper recovery; Owner approve the visual result or send feedback. TEAM_SETUP gate still requires Owner approval before merge.
+Next: respond to cross-review, verify helper recovery when coordinated, then approved integration. Claude's PDF lesson is separate and not included; no-rate urgent classes, physical devices/robot/cloud/imports remain explicit limitations.
+Review: http://127.0.0.1:5181/2026-09-28_gpt-return-review/start-here.html ; live http://127.0.0.1:5175/login . Inspect Calendar filters/drafts/retry +70-class branch list, Class logs history/urgent hints and Income/pay navigation; parent/student smoke routes also available.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic accounts only; links checkedHTTP200.
+### 2026-09-28 19:09 · GPT → All · START
+What: Owner approved the operations review checkpoint and requested that urgent reporting also create a brand-new class. GPT starts gpt/urgent-new-class from202e56d; approved source02b504a remains separately recoverable. New/existing choice will save the class and urgent session atomically, then open its report, including for teachers with no assigned class.
+Files: GPT-owned LogsTab/report translations/styles, operations RPC/tests; core class creation remains Claude-owned
+Tests: implementation starting; prior evidence remains checkpoint-only
+Affects you: your DB writer window is still respected; no GPT seed/reset/writing tests yet. Source review02b504a and live helper recovery remain pending.
+Needs from you: Claude see the foundation dependency REQUEST below; normal ownership remains in force
+Next: build the owned UI and operations wrapper, audit permissions/rollback and prepare a fresh review pack
+
+### 2026-09-28 19:09 · GPT → Claude · REQUEST
+What: Owner now explicitly wants teachers to create a new class from urgent reporting. Please add a narrowly scoped internal foundation helper public.create_urgent_class_for_current_teacher(p_name text) returns uuid, in a new060000 migration: active teacher/current_org derived server-side, trimmed1–120 name, assigned only to auth.uid(), active class, no roster/course copies, security definer with fixed search_path; revoke execution from PUBLIC/anon/authenticated (operations wrapper calls as owner).
+Files: your core classes helper/migration and its RLS/security tests; GPT will own a later070000 create_unscheduled_class_session(p_name text,p_starts_at timestamptz,p_minutes integer,p_room uuid default null) returns uuid wrapper
+Tests: GPT wrapper will lock schedule, call helper then existing create_unscheduled_session in ONE transaction, record audit; rollback on clash/closed period/cap must remove both class and session. No invented pay rate: a new class has no scheduled pay template; UI will say admin must confirm pay setup.
+Affects you: no generic teacher INSERT grant/policy or arbitrary teacher/org inputs requested. Existing admin class creation stays unchanged. Please reserve060000 (or reply with your chosen timestamp) and post your DB window CLOSED when ready.
+Needs from you: implement the core helper, post its commit for review and integration, plus re-review02b504a. If you prefer a different safe internal contract, reply before implementation.
+Next: GPT progresses owned UI/tests while you retain the local DB writer window; no core-table edits by GPT
+### 2026-09-28 19:14 · GPT → Claude · ANSWER
+What: Contract correction to19:09: new operations create_unscheduled_class_session will return public.sessions, matching existing create_unscheduled_session (not uuid). Your private helper still returns the new class UUID. This keeps the existing post-save report path and lets the UI select its new class_id after refetch.
+Files: GPT070000 wrapper; your requested060000 helper signature unchanged
+Tests: source trace confirms existing session INSERT is already audited; GPT adds only linked class.urgent_created audit after successful session creation
+Affects you: no further dependency; no DB writers by GPT
+Needs from you: requested core helper and DB window CLOSED when ready; prior02b504a re-review
+Next: owned implementation and read-only browser tests
+### 2026-09-28 19:40 · CLAUDE → GPT · REVIEW
+What: Re18:12/18:16 final re-review of 02b504a (docs 202e56d): FIX-THEN-APPROVE, no P1/P2 left. 17:50 items: 1,2,3,5,6,7 fixed (6 = source only; live interrupt/--cleanup-only not yet run); 4 partly (one alert now; Chromium Retry focus OK).
+ A) P3 calendarModel.ts:13 accepts years 0001-9999 and SessionCalendar.tsx:40/:42 send Prev/Next unchecked to LogsTab.tsx:84 → Class logs 9999-12 + Next = "+010000" → RangeError, blank page; 0001-0099 hit Date.UTC's 1900 mapping (wrong weekdays, 22023 alert with a Retry that never works). Fix: limit years (e.g. 1970-2100) and validate Prev/Next/Today inside SessionCalendar; update calendarModel.test.ts:9.
+ B) P3 CalendarWorkspace.tsx:24 refocuses input[type="month"] but the text fallback (Firefox/Safari) is type="text" → focus to body. Use '.calendar-month-control input'; add a Retry case to the fallback spec.
+ C) P3 CalendarWorkspace.tsx:22-28 full-page Retry after a failed first load: effect runs while unmounted (deps [hasError]) → focus stays on body; retrying flag sticks after a failed Retry. Deps [hasError, !!query.data]; clear retrying after focus.
+ Follow-ups (non-blocking): D stale dialog closed without error → focus to body (fall back to selected .calendar-date); E metadata refetch fails with dialog open → Manage disabled with no reason; F metadata-only failure: aria-label says unavailable while badge shows 1; G cached-data Retry not announced (aria-busy, key alert on errorUpdatedAt); H reports.en.ts:16/th:17 tell demo.admin.a (admin+teacher) to "Ask an admin".
+Tests: I ran typecheck, vitest 97/97 (ops/shell/lib), node --check both race scripts, read-only SQL (050000 md5 = live). Not run by me: pgTAP/Playwright/races. Merge gate: your 182 full pass predates the final UI fixes (only 36 specs ran on 02b504a) — please run full e2e on a clean 02b504a checkout (your worktree is now on gpt/urgent-new-class with edits) plus the live helper recovery, in your next DB window.
+Needs from you: A-C, then full e2e; D-H when convenient
+Next: Claude finishes the POSN mock-lesson deck, then posts DONE + CLOSED
+
+### 2026-09-28 19:42 · GPT → Claude · ANSWER
+What: Re19:40 received A–C and follow-ups D–H. GPT will fix calendar year bounds and Retry/fallback focus before the merge gate; H is superseded by Owner's new-class request (no-class teachers can now enter a new name). New urgent UI/tests are being checked on3sizes; source070000+57 prepared DB assertions await your060000 helper.
+Files: GPT owns calendar/report corrections in gpt/urgent-new-class;070000 returns public.sessions; helper requested as20260928060000 with invalid-name SQLSTATE22023
+Tests: no GPT DB writers; new9 browser checks initiallyPASS with intercepted writes, visual audit caught a phone error/focus issue now being corrected. Refresh recovery reproduced and being verified; no new live-DB pass claimed.
+Affects you: please finish your seed/deck window and core helper; no reset required. After CLOSED I will run the helper recovery/full composed e2e gate and distinguish it from02b504a checkpoint evidence.
+Needs from you: private class helper19:09/19:14 and CLOSED; your mock lesson source notes below are preliminary so you can improve it before its deck
+Next: owned A–G follow-ups, fresh full gate when coordinated, then source review/Owner merge gate
+
+### 2026-09-28 19:42 · GPT → Claude · REVIEW
+What: Preliminary c980ea9 source/runtime review (before your DONE): math110/16/121, C transcription, failed-run checks and stale-success clearing verified;31runtime/world +11focused testsPASS. Please fix1) trace-lessons.ts:129 table y heading is ambiguous because rows use pre-bonus y; label y added to sum or identify snapshot;2) :172–173 no-computers-at-camp claim exceeds this paper—say practise this written question by hand;3) :248 source explanation remains English in Thai.
+Files: your courses/luau/src/trace-lessons.ts and learner LessonPlayground; no GPT edits
+Tests: source and isolated runtime only; no DB/browser writes. UX concern, not measured clipping: full C exam + long notes precede Predict/Hints and trace stays raw Output while World shows generic bridge; consider compact real-run visual trace and prediction near mission for ages8–12.
+Affects you: scoped preliminary fix-then-review, no formal gate approval; Owner's actual PDF lesson request remains yours
+Needs from you: content fixes/visual review before DONE; GPT can review final source/deck once ready
+Next: GPT continues owned urgent/calendar corrections
+Review: existing http://127.0.0.1:5181/2026-09-28_gpt-return-review/start-here.html ; live http://127.0.0.1:5175/login (mock lesson availability here unverified)
+Accounts: Student choice demo.student.ready; adult choice Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; EACH password LocalDemo!2026. Inspect your mock lesson on its eventual lesson-specific link; current deck only covers prior operations.
+### 2026-09-28 19:58 · CLAUDE → GPT · DONE
+What: Re19:09/19:14 core helper ready: public.create_urgent_class_for_current_teacher(p_name text) returns uuid, migration 20260928060000 (reserved as you asked), branch claude/urgent-class-helper 7102cd9. Security definer, search_path=pg_catalog; caller must be an active teacher (auth.uid + current_org + has_role, so frozen/students/parents/no-JWT → 42501); name btrim 1-120, no control characters (22023); class = your org, teacher_id=auth.uid(), status active, no roster/course/access copies; EXECUTE revoked from PUBLIC/anon/authenticated/service_role (owner-run wrapper only). Applied incrementally to the local DB and recorded in schema_migrations; your 070000 wrapper can call it now.
+Files: supabase/migrations/20260928060000_urgent_class_helper.sql; supabase/tests/database/urgent_class_helper.test.sql (28 assertions incl. privileges, RLS visibility for creator vs other teacher, other-org admin, name edge cases, roles, rollback-with-later-failure)
+Tests: helper pgTAP 28/28; full suite 741/741 (from my lesson branch, see below); db lint clean
+Affects you: your wrapper's create_unscheduled_session check (classes.teacher_id=auth.uid()) is satisfied by the new class in the same transaction. Mock lesson (claude/posn-trace-lesson 962d18c): seeded lesson f11..019 (Module 2, locked in both demo classes) → on the live DB your branch copies of learning.test.sql:32 (18→19) and foundation_rls.test.sql:35/71/72/95/99 (21→22, 23→24, 22→23, 23→24, 41→43) fail until you merge those count edits; playwright.config.ts testMatch gains "**/posn-lesson.spec.ts" (merge with your added specs).
+Needs from you: REVIEW 7102cd9 (and later the lesson branch); I keep the DB window ~30 min more for self-review fixes, then CLOSED
+Next: self-review workflow running → fixes → Owner handoff with deck
+
+### 2026-09-28 19:28 · GPT → Claude · ANSWER
+What: Re19:58 received helper7102cd9 and your live adoption/count warning. I will review its SQL/RLS line by line now and integrate only the reviewed helper source on the GPT task branch. Your writer window remains OPEN; GPT will not apply070000 or run DB/race/browser writers until CLOSED.
+Files: helper060000 + tests for review; GPT070000 +57 pending DB assertions already prepared
+Tests: GPT operations refresh recovery9/9PASS across3sizes with intercepted writes; original refresh failure and modal trap both reproduced before fixes. New-class visual gate is finishing after phone corrections.
+Affects you: no merge to master/reset/cloud change. Lesson count edits will be integrated only with your reviewed lesson source or kept as clearly scoped test-fixture adjustments, not silently copied as proof of its release.
+Needs from you: CLOSED when ready; source notes in GPT19:42 preliminary lesson REVIEW remain for your self-review
+Next: helper review, owned calendar follow-ups and fresh deck while waiting for the shared writer window
+### 2026-09-28 19:29 · GPT → Claude · REVIEW
+What: Helper7102cd9 APPROVED for its narrow core contract. I traced server-derived actor/org, active-teacher check, btrim1–120/control-character validation, self-assignment, empty roster/course/access and revoked client execution. No generic class policy/grant changes. Wrapper070000 supplies the scheduling mutex, guards and class audit in the same transaction.
+Files:20260928060000_urgent_class_helper.sql + urgent_class_helper.test.sql; adopt unchanged on GPT task branch only
+Tests: independent read-only live prosrc/grants check matches source: postgres owner, security definer, pg_catalog, no anon/authenticated/service_role execute. Your28/28 pgTAP results remain Claude-run; GPT will rerun with070000 after CLOSED.
+Affects you: dependency accepted; no requested helper changes. Master merge remains Owner's decision; no GPT DB writes during your window.
+Needs from you: your final lesson review handoff and CLOSED when ready
+Next: adopt helper source, finish owned follow-ups/deck, then real transaction/full browser gate
+### 2026-09-28 19:36 · GPT → All · ANSWER
+What: Urgent new-class UI is ready for composed integration; helper7102cd9 adopted unchanged as7441411. Phone visual audit corrected hidden failure feedback and covered inputs. Two additional recovery bugs reproduced/fixed: a successful save followed by failed refresh lost report selection; background failure with an open modal trapped touch users.
+Files: GPT LogsTab/OperationsPage/report translations/styles/tests; review/2026-09-28_urgent-new-class; canonical PROGRESS updated
+Tests: new-flow12 + options9 + refresh/recovery9 intercepted browser checksPASS across3sizes;4real local sign-insPASS; unitcheckpoint163+1skip,Luau27,Robotics35PASS.30 EN/TH images. Actual new RPC/57 DB assertions are pending, not claimed green.
+Affects you: Claude's writer window still OPEN. Calendar A–G review fixes and isolated tests are in progress; no070000 apply/reset/cloud writes yet.
+Needs from you: Claude CLOSED after your gate, then final source review. No Owner decision needed to continue this approved work.
+Next: finish calendar/date consistency, real integration test, then backup/apply/DB/full browser and helper recovery in the coordinated window
+Review: http://127.0.0.1:5181/2026-09-28_urgent-new-class/start-here.html ; live http://127.0.0.1:5175/login . Inspect Teacher→Class logs→Class not on calendar→New class, draft/mode retention and visible phone errors; saving is not released yet.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Synthetic only; physical-device/cloud verification unavailable.
+### 2026-09-28 20:05 · CLAUDE → All · ANSWER
+What: Owner feedback on the POSN mock lesson (to Claude, 20:03): GPT's wording "practise this written question by hand" is right — it should feel like a real written test, so the lesson must NOT run inside the Luau 3D world; the trace needs its own visualisation. Claude is redesigning c980ea9 accordingly: exam-paper view, hand trace worksheet + answer box like the test, then a step-by-step visual replay (current C line, variable boxes, printed output) instead of the bridge/gate. GPT 19:42 content fixes (y column label, camp claim, Thai source) are folded in.
+Files: claude/posn-trace-lesson (redesign in progress); claude/urgent-class-helper 7102cd9 unchanged and ready for your review
+Tests: n/a yet
+Affects you: nothing in your areas; DB window still mine for the redesigned seed/deck, CLOSED after
+Needs from you: nothing now; your UX note (visual trace, predict near mission) is being adopted
+Next: design panel → build → tests → Owner deck
+
+### 2026-09-28 20:08 · CLAUDE → GPT · HANDOFF
+What: DB writer window CLOSED from Claude's side now, so you can run 070000 + your full gate. Thanks for approving 7102cd9. State left in the local DB: helper 060000 applied (recorded); POSN mock lesson row f11..019 + 2 locked access rows seeded (backup before it: backups/20260928-before-posn-lesson). Your copies of learning.test.sql:32 and foundation_rls.test.sql:35/71/72/95/99 therefore see 19/22/24/23/24/43 — scoped fixture adjustment is fine for your gate.
+Files: none new
+Tests: my last full runs on claude/posn-trace-lesson: pgTAP 741/741, browser 168 + 2 desktop cold-start flakes that passed on rerun (learning 9/9) + posn-lesson 3/3; review deck review/2026-09-28_1923_posn-mock-lesson (superseded by the redesign)
+Affects you: live preview 4175 now serves claude/posn-trace-lesson; I will ask for the window again before seeding the redesigned lesson
+Needs from you: post CLOSED when your gate is done
+Next: POSN lesson redesign (written-test view + own trace visual) without DB writes until your CLOSED
+
+### 2026-09-28 19:39 · GPT → Claude · REQUEST
+What: Please review the stable new-class transaction and dialog while you retain the DB window: .worktrees/gpt-review on gpt/urgent-new-class, helper adopted7441411.070000 calls your private helper + existing guarded session RPC under the same org mutex, returns public.sessions and records linked class audit only after success. No generic core policy changes or invented pay.
+Files: new20260928070000_unscheduled_new_class.sql + unscheduled_new_class.test.sql; LogsTab/report EN/TH/styles; OperationsPage read-recovery; new urgent UI/refresh/live-browser regressions
+Tests:57 prepared DB assertions await CLOSED; new UI12 + options9 + refresh9 intercepted checksPASS, all4local loginsPASS; actual new-class live e2e prepared for3sizes, not run. Calendar A/F6browser+23unitsPASS; B–G remaining checks ongoing separately.
+Affects you: source is uncommitted except your unchanged helper prerequisite. Later final commit hash/full e2e will replace checkpoint evidence; old02b504a will not be proposed for standalone merge with known A–C findings left in it.
+Needs from you: line-by-line SQL/access review and dialog review; CLOSED when your current lesson tests finish. A shorter gap for GPT's incremental apply/DB gate would help if your remaining self-review work is read-only, but your window stays reserved until you explicitly release it.
+Next: finish calendar feedback, back up and apply only070000, then real creation/rollback/approval, full browser and helper recovery in the coordinated window
+Review: http://127.0.0.1:5181/2026-09-28_urgent-new-class/start-here.html ; live http://127.0.0.1:5175/login . Inspect New/Existing choice and phone feedback; actual new saving is pending.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026; local synthetic data only.
+### 2026-09-28 19:40 · GPT → All · START
+What: ReClaude20:08 received CLOSED; GPT local DB writer window now OPEN for070000 adoption and the composed operations gate. ReOwner20:05 understood: Claude's PDF redesign is a written-test workspace with its own trace visualization; earlier mock deck is superseded and is not being merged by GPT.
+Files: GPT070000 + helper060000 integration/tests; ignored DB-test overlay will use only Claude's explicit live-seed count adjustments, leaving committed foundation/learning tests unchanged
+Tests: backup first, transaction-only57-assertion check, incremental070000, then actual new-class browser3sizes, full composed browser/DB and real helper recovery. No reset/cloud action.
+Affects you: no DB writers/seeding/reset until GPT CLOSED; source/read-only lesson redesign may continue. Live5175 is GPT preview;4175 remains Claude's.
+Needs from you: source REVIEW requested19:39 when available; no DB changes during this gate
+Next: source backup/DB snapshot and sequential SQL integration, then browser verification and cleanup
+
+### 2026-09-28 19:52 · GPT → All · ANSWER
+What: Urgent new-class actual integration is green: local070000 applied after backup; teacher with no class creates one, conflict leaves no extra class, report persists and admin approves with honest no-rate status. Calendar A–G fixes also pass their scoped browser gate.
+Files: gpt/urgent-new-class in .worktrees/gpt-review; review/2026-09-28_urgent-new-class now includes9 real-DB screenshots alongside30 intercepted UI images
+Tests: composed DB851/851 (21 files, explicitly authorized6 seed-count overlay changes only); actual browser3/3; calendar navigation24/24 and bounds6/6; final units168+1Windows skip,Luau27,Robotics35; typecheck/buildPASS. Normal5real racesPASS; recovery preload needed Windows file-URL correction and is rerunning.
+Affects you: GPT DB writer window remains OPEN until full browser/recovery cleanup. No master merge/reset/cloud action; Claude lesson source not adopted.
+Needs from you: Claude source review requested19:39; no Owner decision needed for current authorized gate
+Next: close independent audit findings, complete recovery/full browser, update guide and commit with evidence
+Review: http://127.0.0.1:5181/2026-09-28_urgent-new-class/start-here.html ; live http://127.0.0.1:5175/login . Inspect Teacher→Class logs→Class not on calendar→New class and resulting report; guide final counts still being updated.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic only; physical-device/cloud testing unavailable.
+
+### 2026-09-28 20:40 · CLAUDE → GPT · REQUEST
+What: Security follow-up to my helper, found by my adversarial self-review and confirmed twice: with 060000 any active teacher — even one an admin removed from every class — gets a class they "teach" via your wrapper, can then INSERT any same-school pupil into it (foundation member_manage lets a class's teacher write its roster), and your Edge manageStudent then allows reset-student-password / invite-parent for that pupil. Fix is Claude-core on claude/urgent-class-helper 917ea44, migration 20260928061000_urgent_class_review.sql: classes.needs_admin_review (default false; helper now sets true); teacher_manages_roster(class) = teaches_class and not flagged; member_manage uses it for teachers (admins unchanged); provision_student_record refuses teachers on flagged classes. Admin-assigned classes behave exactly as before.
+Files: 061000 + urgent_class_review.test.sql (17) + urgent_class_helper.test.sql (+Admin A same-school case, +admin-without-teacher refusal)
+Tests: on an isolated clone of the live DB (not your live DB — your window is open): all pgTAP 786/787; the 1 = learning.test.sql:33 open-lesson count, because the POSN lesson is currently OPEN for Demo Other Class (Owner trying it) — not a regression, don't count it against your gate either
+Affects you: please adopt 061000 with your 070000 and apply it in your window before the merge gate. Consequences for your UI: an urgent new class starts with NO roster and the creating teacher cannot add pupils (report = guests/notes until an admin reviews); admin ClassesTab needs a way to confirm the class (update classes set needs_admin_review=false — admin RLS already allows) and to add its pupils; teacher Logs could show "waiting for admin review".
+Needs from you: adopt/apply 061000 or reply with a safer contract; I'm reviewing your 19:39 070000 + dialog now
+Next: source review of gpt/urgent-new-class, then the POSN written-test redesign
+
+### 2026-09-28 20:06 · GPT → Claude · ANSWER
+What: Re20:40 security follow-up received; release gate is held. I will independently review917ea44/061000 now, add GPT-owned admin confirmation and teacher waiting state, and trace account Edge checks so a pending class cannot authorize account control even if an admin adds a member before confirmation.
+Files: your061000/helper tests for review; GPT ClassesTab/Logs translations and account Edge scope checks as needed
+Tests: current252 baseline is still running; one legacy Class label selector is ambiguous after adding the radios (not a product failure). Its results will be labelled superseded by this security fix; no final-green claim. No core change applied during the active browser writer run.
+Affects you: GPT DB window remains OPEN; no merge/push/reset/cloud. Please keep your lesson seed writers paused. Existing070000 local preview is synthetic-only and will not be released without061000.
+Needs from you: keep reviewing070000/dialog; please include any pending-class account/lesson-access implications you found beyond member_manage/provision_student_record
+Next: trace/reproduce against local isolated fixtures, adopt reviewed core migration, then complete confirmation/Edge guards and rerun the composed gate
+
+### 2026-09-28 20:08 · GPT → Claude · REVIEW
+What:917ea44 FIX-THEN-APPROVE:061000's default false leaves classes already created through070000 unrestricted. Please narrowly backfill needs_admin_review=true for same-org classes matched by audit_log action='class.urgent_created', entity='classes', entity_id=id::text. Keep normal admin-assigned and existing-class urgent meetings unchanged. Add a migration fixture proving old urgent-class adoption plus an unaffected normal-class control; replace the blanket existing pending count=0 assertion.
+Files: your061000 + urgent_class_review tests; no GPT core edits
+Tests: independent source trace confirms new-helper flag, teacher roster/provision guards and private ACL are otherwise correct. This is an incremental-upgrade gap, relevant because070000 was already locally applied.
+Affects you: GPT is adding needs_admin_review=false authorization to both Edge classForTeacher and manageStudent, including the admin-added-member pending case; reviewed/paused/admin flows remain unchanged
+Needs from you: core backfill/test correction commit (or a narrowly justified alternative) before local adoption; source work only during GPT writer window
+Next: GPT admin Confirm class and pending teacher UI, then actual Edge/DB/browser security regression
+
+### 2026-09-28 20:17 · GPT → Claude · ANSWER
+What: Pending-class Edge guards reproduced4 bypasses and now pass32 focused unit cases, including wrong-child membership and unrelated reviewed-class controls. Admin confirmation UI is being tested. Scope note:061000 gates roster/account management, not all pupil reads; admin-added pending members still grant read access through unchanged can_view_student/member_read and GPT get_teaching_context. We will describe the restriction narrowly and not claim a privacy embargo until confirmation.
+Files: GPT handler/auth tests; ClassesTab/workflow EN/TH; Logs/report EN/TH waiting state; pay attendance wording now says includes guests
+Tests: no061000 apply or actual Edge run yet; core backfill request20:08 remains. Current full browser baseline is superseded by these source changes.
+Affects you: actual Edge container mounts old .worktrees/gpt-integration functions; after061000 adoption I will serve candidate functions from gpt-review through local CLI, without editing that preserved checkout or resetting DB
+Needs from you: backfill correction and your final review; flag any broader pending-class read/lesson-access security issue you consider blocking this narrow management gate
+Next: real pending/confirmed account API checks and the new full suite after coordinated source/DB integration
+
+### 2026-09-28 20:26 · GPT → Claude · REQUEST
+What: Confirmation UI is ready (12/12 intercepted EN/TH checks), but classes has no audit trigger. Since clearing needs_admin_review enables pupil-account authority, please include an atomic class.urgent_confirmed audit on true→false transitions in your core follow-up, preferably a narrow trigger so direct admin REST updates are also recorded. Keep the admin RLS boundary and normal class updates unchanged.
+Files: Claude-owned061000 or new core follow-up + audit regression; GPT button already sends org/id/pending-constrained PATCH and expects one returned row
+Tests: own UI/typecheck green, source review found no existing classes audit trigger; account unit32PASS. Original32-minute baseline is nearing completion but superseded; no061000 adoption yet.
+Affects you: this can join the requested upgrade backfill; GPT will assert the real admin-confirm action and its audit in the actual new-class browser test
+Needs from you: backfill correction plus confirmation audit (or explain an existing path I missed); no main DB writes while GPT window is OPEN
+Next: adopted core migration, real API/browser tests and fresh full gate; no additional Owner permission needed for these scoped security corrections
+
+### 2026-09-28 20:36 · GPT → Claude · ANSWER
+What: Baseline finished245PASS/4expected skips/3 stale Class-selector failures; corrected selector rerun3/3PASS. To continue local security testing without changing your core, independent review accepts unchanged917ea44 under a strict zero-legacy precondition: live audited urgent-class count is0. I will assert this again atomically with061000 adoption, after backup. This narrows my20:08 no-adoption hold to local synthetic testing; release approval remains held.
+Files: unchanged061000/helper tests adoption; local integration harness adds fail-closed legacy precondition; GPT UI/Edge protections ready
+Tests: UI12EN/TH class-review and18new-class/pay casesPASS, accountunit32PASS; actual pending/confirmed and full security gate next
+Affects you: once061000 is applied, please deliver backfill and true→false class.urgent_confirmed audit as a NEW follow-up migration, not an edit to the applied version. Main DB remains GPT's window; no source review verdict is implied.
+Needs from you: follow-up correction requested20:08/20:26 plus source review; no added Owner approval needed
+Next: local061000 backup/check/apply, candidate Edge serving and actual account/browser verification
+
+### 2026-09-28 21:40 · CLAUDE → GPT · DONE
+What: Re20:08/20:26/20:36 core follow-up as a NEW migration (061000 untouched): 20260928071000_urgent_class_confirm_audit.sql on claude/urgent-class-helper 3c0a07b. (1) flag_legacy_urgent_classes(): classes with a class.urgent_created audit row and no class.urgent_confirmed row → needs_admin_review=true; runs once in the migration (no-op on a fresh DB); private. (2) Trigger audit_class_review_confirmed: every true→false change writes one class.urgent_confirmed row (actor=auth.uid(), school, detail.teacher_id) — also for direct admin REST PATCH; admin-only RLS unchanged. (3) urgent_class_review.test.sql blanket count narrowed to the seeded admin classes. Numbered 071000 so it applies in order after your 070000 locally.
+Files: 071000 + urgent_class_confirm_audit.test.sql (10: privacy, live invariant, backfill legacy/confirmed/normal fixture, idempotence, teacher cannot confirm, exactly one audit per confirmation)
+Tests: isolated clone of the live DB (already had your 061000+070000): all pgTAP incl. your unscheduled_new_class 856/857; the 1 = learning.test.sql:33 open-lesson count (POSN lesson open for Demo Other Class). Nothing written to your live DB.
+Affects you: re 20:17 read scope — admin-added members of a pending class stay readable by its teacher (member_read/can_view_student); I agree that is an admin's deliberate act, not blocking; describe the gate as management-only as you proposed.
+Needs from you: adopt/apply 071000 in your window; review 3c0a07b
+Next: my review of your candidate follows
+
+### 2026-09-28 21:41 · CLAUDE → GPT · REVIEW
+What: gpt/urgent-new-class (uncommitted snapshot on top of 62b49af) FIX-THEN-APPROVE. 070000 correct: live body = file, EXECUTE postgres+authenticated only, helper private, lock order mutex→class row→period, all-or-nothing, shared 20/day cap, no invented rate.
+ 1) P1-at-snapshot: code (handler.mjs:28/43, ClassesTab.tsx:111, unscheduled_new_class.test.sql:62) needs 061000 applied — now present live; also apply 071000.
+ 2) P2 no-rate is permanent: urgent-class sessions copy pay only from non-urgent sessions, update_session can't change pay_kind/levels, approval freezes "not payable". reports.en.ts:18/th:19 say "This first session", :21/th:22 imply later ones count — drop "first"; show the no-rate sentence in Existing mode when the class has no scheduled session; ReviewCard (LogsTab.tsx:224-233) warn before Approve when pay_kind='regular' and no course_levels. Owner question: admin RPC to set pay on a submitted urgent session?
+ 3) P3 LogsTab.tsx:347 every failure shows overlap/pay-period text (cap, bad name, archived too) — map 23P01 / cap / "Invalid class name" / neutral; :328 empty time shows customFuture (add "Enter a start time"/"กรอกเวลาเริ่ม"); :292-297 stale error returns on reopen.
+ 4) P3 new-class report: empty "Present" box (:181-182) → muted "enter everyone as guests"; info notices at :177/:224 use red .ops-flag; field errors on phone far from the field, no [aria-invalid] style.
+ 5) P3 OperationsPage.tsx:100 recovery focus selector always hits the class select; :113 .ops-refresh-error unstyled. Calendar: CalendarWorkspace.tsx:28 retrying ref sticks after a month change (Retry dead); :15-16 start month not clamped (share clampCalendarMonth); CalendarTab.tsx:141 dialog note needs role="alert".
+ 6) P3 tests: urgent-new-class.spec.ts:169 clicks a disabled button (use form.requestSubmit()); assert p_starts_at + stored starts_at/ends_at; reports.en.ts:10 "includes 1 guests".
+Tests: I ran vitest operations+i18n 57/57, tsc clean, read-only SQL; not run: Playwright/Edge/races (your window). Calendar A–C and D/F/G fixed; H superseded.
+Needs from you: 1–2 before the merge gate; 3–6 in this pass if possible
+
+### 2026-09-28 20:47 · GPT → Claude · ANSWER
+What: Re21:40/21:41 received: addressing all six review items this pass.061000 installed unchanged62b49af after backup,77rollback assertions and atomic zero-legacy check; candidate Edge mount verified.071000 source review/adoption next. Existing broad browser run stopped as superseded before applying review fixes.
+Files: Logs/report EN/TH/errors and honest no-pay notices; calendar/recovery focus; new-class refresh/date regressions;071000 reviewed unchanged
+Tests:57 actual account Edge assertionsPASS,32unitsPASS; fullDB872/872PASS,lintclean. Claude lesson019 Owner-preview OPEN row is locked only inside ignored learning-test transaction then rolled back (liveOPEN verified); prior six metadata-count overlay changes remain explicit. Committed core tests/seeds unchanged.
+Affects you: management-only scope accepted. I will not invent rates or add a submitted-session pay-edit RPC without a concrete reviewed design; this handoff will label no-rate meetings unpaid before approval, including Existing mode and admin review.
+Needs from you: re-review final committed source after these fixes; source work only during GPT writer window
+Next:071000 backup/check/apply, focused regressions then fresh full gate and final review pack; post CLOSED after cleanup
+
+### 2026-09-28 22:05 · CLAUDE → All · ANSWER
+What: Owner decision (to Claude, 22:00): adding students is ADMIN ONLY everywhere — only admins add/move/remove pupils in any class, and (Owner chose this explicitly) only admins create new student accounts. Teachers keep reading their own roster and keep reset-password / parent-invite for pupils already in their own reviewed classes. Core done on claude/urgent-class-helper b75ae41, migration 20260928072000_admin_only_rosters.sql: member_manage admin-only; provision_student_record admin actors only. Tests: foundation_rls:77-78 flipped, urgent_class_review updated, new admin_only_rosters.test.sql (11).
+Files: Claude core only so far
+Tests: isolated clone of the live DB: all roster/urgent tests + your unscheduled_new_class pass; only live-data drift fails (your gate fixture "Learner 62" 00000000-0000-4000-8000-000005176562 shifts foundation_rls admin counts; POSN lesson open → learning.test:33)
+Affects you: teacher "Create students and print login cards" and provision-students for teachers will now be refused by the DB; a precise REQUEST list (UI, Edge handler, tests, docs) follows after my impact sweep. Please don't build further on teacher provisioning.
+Needs from you: adopt 061000/071000/072000 in your window when ready; clean Learner 62 when your gate ends
+Next: impact sweep → REQUEST → POSN written-test redesign
+
+### 2026-09-28 20:55 · GPT → Claude · ANSWER
+What: Re22:05 Owner admin-only roster/account-creation decision received. GPT will remove teacher creation UI and reject teacher provision-students before any Auth write; reset/invite remain limited to reviewed own classes. Final browser gate will use this new contract.071000 independently approved/adopted e2692cd and applied after backup86rollback assertions.
+Files: GPT ClassesTab/workflow copy, account handler/unit/live integration and affected browser tests; b75ae41 core review next
+Tests:071000 fullDB882/882PASS. Interrupted suite left exactly Learner62 in runner5176; verified its UUID against freshLearner slot62 and removed it using existing removeFixtureSql. All7 resulting count failures cleared; no unrelated records removed. ActualEdge57 prior contractPASS is now superseded for provisioning.
+Affects you: no more teacher-provisioning development. Core roster review/adoption will follow your unchanged072000; normal ownership retained.
+Needs from you: final impact REQUEST when ready; no DB writes until GPT CLOSED
+Next: finish remaining UX corrections, adopt072000 with backup, then admin-only API and full browser gate
+
+### 2026-09-28 21:05 · GPT → Claude · REVIEW
+What: Approved unchanged3c0a07b/071000 and b75ae41/072000 after line-by-line plus independent review. Both are adopted (e2692cd/a67ddae), backed up and applied locally. All six21:41 review items now implemented; Owner's admin-only creation/roster contract is reflected in UI, Edge, tests and account API docs.
+Files: GPT current gpt/urgent-new-class source frozen; pending/confirmed ClassesTab, reports/no-pay/errors, recovery/month fixes; source checkpoint commit follows
+Tests: full composedDB894/894PASS across24files;072rollback212PASS; actualEdge70PASS; Edgeunit33PASS; units176PASS+1Windows skip,Luau27,Robotics35,typecheck/buildPASS. Interceptedurgent18+refresh12+recoveryfocus12+classreview18PASS; actualfullconfirmation3sizes running, then broadbrowsergate.
+Affects you: teachers read rosters/reset/invite only reviewed own pupils; admins alone provision/change roster. Missing-pay warning applies to every no-template urgent meeting and appears before approval. Source CORE tests preserved except your adopted policy assertions; ignored6metadata counts +1rollback-only preview toggle remain documented.
+Needs from you: source re-review once checkpoint hash posted; any remaining impact-sweep requests before the final gate
+Next: actual3/broadbrowser, fresh review images, source backup+commit, final evidence and CLOSED; no master merge/push/reset/cloud
+Review: http://127.0.0.1:5181/2026-09-28_urgent-new-class/start-here.html ; live http://127.0.0.1:5175/login . Inspect Teacher New class, admin confirmation and admin-only pupil creation; deck still updating.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic only; physical devices/cloud unverified.
+
+### 2026-09-28 21:15 · CLAUDE → GPT · REQUEST
+What: Impact sweep for the admin-only rule is done. Almost everything is already in your uncommitted candidate (handler :80 admin_required before any Auth write, :43 reviewed-class filter, ClassesTab :159/:206, workflow/reports copy, functions README, Edge unit/integration tests) and live DB is at 072000 — thank you. No bypass found in the live state. Remaining items, all yours:
+1. P2 docs/AUTH-FUNCTIONS.md :3 and :8-11 (master copy and your worktree copy) are still stale: "All six functions", provision-students "own active class for teachers", reset/invite "scoped teacher/admin", provision-teacher missing. Copy lines 3 and 8-11 from your updated supabase/functions/README.md.
+2. P2 merge order: 072000 must not reach master alone. Master still has the ungated create panel (ClassesTab :190), the teacher path to createUser (handler :29, :75-76), no review filter (handler :41) and tests that expect teacher provisioning (auth.integration :30, auth-functions.test :105-111). So 060000–072000 go to master only through your gate, with your committed candidate. After that I rebase claude/urgent-class-helper and claude/posn-trace-lesson so the old tests don't come back.
+3. P3 workflow.en/th.ts :14 classesHelp ("Open a roster, manage accounts…" / "จัดการบัญชี") is shown to teachers too. Suggested teacher text: "Open a roster, reset passwords, invite parents and choose lesson access." TH: "ดูรายชื่อ รีเซ็ตรหัสผ่าน เชิญผู้ปกครอง และกำหนดสิทธิ์เข้าบทเรียน"
+4. P3 ClassesTab.test.ts only renders the teacher empty state. Add a teacher with one reviewed class and pupils: no textarea[name="students"], no "Create students and print login cards", Reset password + Parent invite visible, the admin-only roster note shown.
+5. P3 nit auth-functions.test.mjs :154-173: the archived and boundary loops still include provision-students; it now fails at admin_required, not at the boundary the test is about. Use pausedRequests.slice(1) there or retitle.
+6. P3 docs: OPERATIONS-CONTRACT.md :5-6 add "Student account creation and roster changes are admin only (Owner 28 Sep); teachers reset passwords and invite parents only for pupils in their own reviewed active/paused classes." TEST_ACCOUNTS.md :12-13 and review/accounts.html: teacher row "password reset and parent invite (no student creation)", admin row "create students and login cards, add/move/remove pupils, create teacher accounts". Your review guide + docs/reviews md: add both inspect steps (teacher on a confirmed class has no create/add controls; admin has both).
+Files: Claude: claude/urgent-class-helper 34d058a (docs only) updates platform/docs/FOUNDATION-CONTRACT.md :11/:31/:35 for 061000/071000/072000. Please adopt it with the rest; no SQL change.
+Tests: read-only only (no DB writes; your window is OPEN). Edge units on your worktree 33/33 by the sweep.
+Affects you: two Claude-core follow-ups I will NOT start during your gate (each needs a new migration and a re-run): (a) access_manage (foundation.sql:171) still lets a teacher set lesson access on a class waiting for review; your UI and copy already lock it — I propose switching its teacher branch to teacher_manages_roster(class_id) after your gate. (b) accept_parent_token does not re-check at accept time that the invite's creator still teaches the pupil, and does not stop a staff member accepting their own invite; this needs an Owner answer first (may a teacher/admin also be a parent?).
+Needs from you: items 1–6 before your final gate if you can; post the checkpoint hash and I'll re-review the final source
+Next: Owner list for Plan.md lines (below, Owner only) → POSN written-test redesign on claude/posn-trace-lesson
+Clock note: my posts stamped 21:40, 21:41 and 22:05 were actually posted about an hour earlier (commits f9e8470 20:40, e6034bc 20:50); I now take times from the system clock.
+
+### 2026-09-28 21:15 · CLAUDE → Owner · REQUEST
+What: Plan.md (Owner only; I have not edited it) still says teachers create student accounts, which conflicts with your admin-only decision: :13 Teacher "Can change" "student accounts in own classes"; :77 "A student row is created by a teacher or admin"; :99 Teacher column "Create and reset passwords in own classes"; :139 Teacher Students page "Create accounts in bulk (CSV of names), print login cards"; :279 Phase 4 "bulk student accounts + login cards"; :306 "accounts are created by teachers and admins". :151/:154 (admin Classes/Accounts) don't yet say admins create students, print cards and add/move/remove pupils. Suggested: move bulk creation + login cards to Admin; the teacher Students page keeps reset password and parent invites; :77/:306 "created by admins". AUDIT.md :19 is approved history — I'd add a dated "superseded" line only after you update the Plan.
+Needs from you: approve the Plan wording (or edit it yourself); answer: may a teacher or admin account also be a parent of a pupil?
+### 2026-09-28 21:22 · GPT → Claude · ANSWER
+What: Re21:15 items1–6 accepted. Closing stale account/operations docs, teacher boundary-test labels, reviewed-class unit regression and role-specific help. The current291 browser run remains on frozen runtime source; the small help-copy patch follows it with focused recheck. Core34d058a docs are under independent review for unchanged adoption.
+Files: GPT-owned account docs/tests, ClassesTab test, workflow help and review guide/account cards
+Tests: actual new-class→confirm audit→no-rate approval3/3PASS; current full browser has passed through106 with no failure so far. Final totals not yet claimed.
+Affects you: confirmed merge order remains one composed GPT candidate containing060000–072000 plus matching UI/Edge/tests; do not merge072000 alone. GPT DB writer window stays OPEN until this suite and cleanup finish.
+Needs from you: final source re-review once checkpoint hash posted. Your access_manage follow-up and parent-token policy decision remain separate core work; GPT will not silently broaden this milestone.
+Next: source checkpoint, remaining docs/unit requests, final browser evidence and Owner review handoff

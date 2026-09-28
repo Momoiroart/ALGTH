@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { AuditTab, PayTab } from './PayTab';
@@ -79,16 +79,47 @@ function OperationsFields({ tab, admin }: { tab: Exclude<Tab, 'calendar'>; admin
   const copy = useOpsCopy();
   const query = useOpsData();
   const action = useOpsAction(() => query.refetch());
-  if (query.isPending) return <p role="status">{copy.loading}</p>;
-  if (query.isError) return <><p role="alert">{copy.loadError}</p><button type="button" onClick={() => void query.refetch()}>{copy.retry}</button></>;
-  const props = { data: query.data, run: action.run, admin };
+  const workspace = useRef<HTMLFieldSetElement>(null);
+  const retry = useRef<HTMLButtonElement>(null);
+  const retrying = useRef(false);
+  const previousError = useRef(false);
+  useEffect(() => {
+    if (query.isError && !previousError.current) {
+      // A modal makes the outside Retry inert. Release it before disabling
+      // stale edits; the dialog's controlled values survive its close event.
+      const dialogs = workspace.current?.querySelectorAll<HTMLDialogElement>('dialog[open]');
+      dialogs?.forEach(dialog => dialog.close());
+      if (dialogs?.length || document.activeElement === document.body)
+        requestAnimationFrame(() => retry.current?.focus());
+    }
+    if (retrying.current && !query.isFetching && (query.data || query.isError)) {
+      retrying.current = false;
+      requestAnimationFrame(() => {
+        if (query.isError) retry.current?.focus();
+        else if (document.activeElement === document.body) {
+          const note = workspace.current?.querySelector<HTMLTextAreaElement>('.report-picked textarea[name="note"]');
+          if (note && !note.disabled && note.getClientRects().length) note.focus();
+          else (workspace.current?.querySelector<HTMLElement>('.report-picked summary')
+            ?? workspace.current?.querySelector<HTMLElement>('select, button'))?.focus();
+        }
+      });
+    }
+    previousError.current = query.isError;
+  }, [query.isError, query.isFetching, !!query.data]);
+  const retryRead = () => { retrying.current = true; void query.refetch(); };
+  if (query.isPending && !query.data) return <p role="status">{copy.loading}</p>;
+  if (query.isError && !query.data) return <><p role="alert">{copy.loadError}</p><button ref={retry} type="button" onClick={retryRead}>{copy.retry}</button></>;
+  // A successful write can be followed by a failed read. Keep the children and
+  // their returned session/drafts mounted; Retry must only repeat the read.
+  const props = { data: query.data!, run: action.run, admin };
   return <>
       {action.message && <p role="status" className="ops-message">{action.message}</p>}
-      <fieldset disabled={action.busy} className="ops-workspace">
+      {query.isError && <div className="ops-refresh-error" role="alert"><p>{copy.refreshError}</p><button ref={retry} type="button" disabled={query.isFetching} onClick={retryRead}>{query.isFetching ? copy.loading : copy.retry}</button></div>}
+      <fieldset ref={workspace} disabled={action.busy || query.isError} className="ops-workspace" aria-busy={query.isFetching}>
         {tab === 'classes' && <ClassesTab {...props} />}
         {tab === 'logs' && <LogsTab {...props} />}
         {tab === 'pay' && <PayTab {...props} />}
-        {tab === 'audit' && admin && <AuditTab data={query.data} />}
+        {tab === 'audit' && admin && <AuditTab data={query.data!} />}
       </fieldset>
     </>;
 }

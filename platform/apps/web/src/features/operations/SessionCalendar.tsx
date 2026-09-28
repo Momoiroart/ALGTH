@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
-import { bangkokDay, bangkokMonth, groupSessionsByDay, isValidCalendarMonth, monthDays, shiftMonth } from './calendarModel';
+import { bangkokDay, bangkokMonth, groupSessionsByDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH, monthDays, shiftMonth } from './calendarModel';
 import type { Row } from './useOps';
 import './calendar.css';
 
@@ -31,22 +31,25 @@ export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, 
   useEffect(() => setMonthDraft(month), [month]);
   const groups = groupSessionsByDay(sessions, month);
   const today = bangkokDay(Date.now());
+  const previousMonth = shiftMonth(month, -1); const nextMonth = shiftMonth(month, 1);
+  const currentMonth = bangkokMonth(Date.now());
+  const changeMonth = (value: string) => { if (isValidCalendarMonth(value)) { setMonthDraft(value); onMonthChange(value); } };
   const formatDay = (day: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'Asia/Bangkok' }).format(new Date(`${day}T12:00:00+07:00`));
   const time = (value: string) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date(value));
   return <section className="session-calendar" data-summary-only={summaryOnly} aria-labelledby={`${id}-title`}>
     <header className="calendar-heading">
       <div><h2 id={`${id}-title`}>{new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' }).format(new Date(`${month}-01T12:00:00+07:00`))}</h2><small>{copy.timezone}</small></div>
       <div className="calendar-navigation">
-        <button type="button" aria-label={copy.previous} onClick={() => onMonthChange(shiftMonth(month, -1))}><ChevronLeft size={20} aria-hidden="true" /></button>
-        <label className="calendar-month-control"><span className="calendar-sr-only">{copy.month}</span><input type={monthInputType} value={monthDraft} onChange={(e) => { const value = e.target.value; setMonthDraft(value); if (isValidCalendarMonth(value)) onMonthChange(value); }} onBlur={() => { if (!isValidCalendarMonth(monthDraft)) setMonthDraft(month); }} /></label>
-        <button type="button" aria-label={copy.next} onClick={() => onMonthChange(shiftMonth(month, 1))}><ChevronRight size={20} aria-hidden="true" /></button>
-        <button type="button" onClick={() => onMonthChange(bangkokMonth(Date.now()))}>{copy.today}</button>
+        <button type="button" aria-label={copy.previous} disabled={!previousMonth} onClick={() => changeMonth(previousMonth)}><ChevronLeft size={20} aria-hidden="true" /></button>
+        <label className="calendar-month-control"><span className="calendar-sr-only">{copy.month}</span><input type={monthInputType} min={MIN_CALENDAR_MONTH} max={MAX_CALENDAR_MONTH} value={monthDraft} onChange={(e) => { const value = e.target.value; setMonthDraft(value); changeMonth(value); }} onBlur={() => { if (!isValidCalendarMonth(monthDraft)) setMonthDraft(month); }} /></label>
+        <button type="button" aria-label={copy.next} disabled={!nextMonth} onClick={() => changeMonth(nextMonth)}><ChevronRight size={20} aria-hidden="true" /></button>
+        <button type="button" disabled={!isValidCalendarMonth(currentMonth)} onClick={() => changeMonth(currentMonth)}>{copy.today}</button>
       </div>
     </header>
     <div className="calendar-weekdays" aria-hidden="true">{copy.weekdays.map((day) => <span key={day}>{day}</span>)}</div>
     <div className="calendar-days">
       {monthDays(month).map((day, i) => day ? <div key={day} className="calendar-day" data-today={day === today} data-selected={day === selectedDate} data-marked={markedDays?.has(day) || undefined}>
-        <button type="button" className="calendar-date" data-cancelled={groups.get(day)?.some((s) => s.status === 'cancelled')} aria-label={`${copy.chooseDay}: ${formatDay(day)} · ${unavailableText ?? `${groups.get(day)?.length ?? 0} ${copy.sessionCount}`}${groups.get(day)?.some((s) => s.status === 'cancelled') ? ` · ${copy.statuses.cancelled}` : ''}`} aria-pressed={day === selectedDate} onClick={() => onSelectDate?.(day)}><time dateTime={day}>{Number(day.slice(-2))}</time>{!!groups.get(day)?.length && <small className="calendar-date-count" aria-hidden="true">{groups.get(day)!.length}</small>}</button>
+        <button type="button" className="calendar-date" data-cancelled={groups.get(day)?.some((s) => s.status === 'cancelled')} aria-label={`${copy.chooseDay}: ${formatDay(day)} · ${unavailableText ?? `${groups.get(day)?.length ?? 0} ${copy.sessionCount}`}${groups.get(day)?.some((s) => s.status === 'cancelled') ? ` · ${copy.statuses.cancelled}` : ''}`} aria-pressed={day === selectedDate} onClick={() => onSelectDate?.(day)}><time dateTime={day}>{Number(day.slice(-2))}</time>{!unavailableText && !!groups.get(day)?.length && <small className="calendar-date-count" aria-hidden="true">{groups.get(day)!.length}</small>}</button>
         {!summaryOnly && <div className="calendar-day-sessions">{(groups.get(day) ?? []).map((s) => <button type="button" key={s.id} className="calendar-session" data-status={s.status} onClick={() => onSelectSession ? onSelectSession(s) : onSelectDate?.(day)}>
           <span>{time(s.starts_at)}–{time(s.ends_at)}</span><strong>{titleForSession(s)}</strong><small>{copy.statuses[s.status] ?? s.status}</small>
         </button>)}</div>}

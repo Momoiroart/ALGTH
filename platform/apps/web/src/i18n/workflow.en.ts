@@ -1,5 +1,10 @@
 export const workflowEn = {
   paused: 'Paused',
+  reviewPending: 'Waiting for admin review',
+  reviewTeacherHelp: 'You can report this class now. Admin confirmation enables password resets, parent invites and lesson access controls.',
+  reviewAdminHelp: 'Confirm this class to enable teacher password resets, parent invites and lesson access controls. Only admins add pupils or create accounts. This does not approve reports or pay.',
+  confirmClass: 'Confirm class',
+  reviewConfirmed: 'Class confirmed. Teacher password resets, parent invites and lesson access controls are now available.',
 
   loading: 'Loading your workspace…', loadError: 'Could not load your workspace.', retry: 'Try again',
   teacherTitle: 'What would you like to do today?', adminTitle: 'Keep the school moving',
@@ -19,6 +24,7 @@ export const workflowEn = {
   addStudent: 'Add an existing student', add: 'Add to class', noStudent: 'No more active students to add.',
   removeStudent: 'Remove from this class', removeConfirm: 'Remove this student from this class? Their account and saved learning will remain.',
   rosterHelp: 'Account tools stay beside each student. Scroll sideways to compare lesson progress.',
+  teacherRosterHelp: 'You can view your pupils here. Only admins add, move or remove pupils and create student accounts.',
   accessHelp: 'Choose Hidden, Locked or Open for each lesson. Set a date when it should open automatically.',
   openReports: 'Class reports', openCalendar: 'Class calendar', classOverview: 'Class at a glance',
   teacherProvisionPending: 'Teacher account creation and paused classes are being prepared with the account backend. Active and archived classes are available here.',

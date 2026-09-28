@@ -138,6 +138,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             <dt>{calendarCopy.classStatus}</dt><dd>{calendarCopy.classStatuses[data.classes.find((c) => c.id === selected.class_id)?.status] ?? ''}</dd>
             {selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
           </dl>
+          {unavailableText && <p role="alert" className="ops-flag ops-calendar-dialog-unavailable">{unavailableText}</p>}
           {dialogError && <p role="alert" className="ops-flag">{dialogError}</p>}
           {admin && selected.status === 'scheduled' && new Date(selected.starts_at).getTime() > now && <fieldset disabled={mutationsDisabled} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.manage}</summary><form className="ops-form-grid" key={selected.id} onSubmit={(e) => {

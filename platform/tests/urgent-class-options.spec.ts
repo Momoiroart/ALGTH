@@ -57,7 +57,7 @@ async function openReadFixture(page: Page, role: 'teacher' | 'admin', assigned =
 async function captureNoClasses(page: Page, info: TestInfo, locale: 'en' | 'th') {
   const dir = process.env.REVIEW_DIR;
   if (!dir) return;
-  const id = `14-urgent-no-class-${locale}`;
+  const id = `14-urgent-new-class-default-${locale}`;
   const file = `${info.project.name}/${id}.png`;
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await page.screenshot({ path: join(dir, file), animations: 'disabled' });
@@ -65,22 +65,25 @@ async function captureNoClasses(page: Page, info: TestInfo, locale: 'en' | 'th')
   const recorded = existsSync(manifest) && readFileSync(manifest, 'utf8').split(/\r?\n/).filter(Boolean)
     .some(line => JSON.parse(line).file === file);
   if (!recorded) appendFileSync(manifest, `${JSON.stringify({ id, file, project: info.project.name, fullPage: false,
-    title: 'Urgent reports: no currently assigned class',
-    check: 'A translated explanation replaces the empty urgent-class button. Historical reports remain available; these classes are synthetic intercepted read data only.' })}\n`);
+    title: 'Urgent reports: new class with no current assignment',
+    check: 'A teacher with no assigned class can open the urgent form in New class mode. Historical reports remain available; these classes are synthetic intercepted read data only.' })}\n`);
 }
 
 for (const role of ['teacher', 'admin'] as const) {
-  test(`${role} with only historical or archived classes can report history without an empty urgent chooser`, async ({ page }, info) => {
+  test(`${role} with only historical or archived classes can start a new urgent class and report history`, async ({ page }, info) => {
     const state = await openReadFixture(page, role);
-    const hint = page.locator('.report-no-current-class');
     for (const locale of ['en', 'th'] as const) {
       await page.locator('.language-switch select').selectOption(locale);
-      await expect(page.locator('.report-custom-open')).toHaveCount(0);
-      await expect(page.locator('dialog[open]')).toHaveCount(0);
-      await expect(hint).toBeVisible();
-      await expect(hint).toContainText(locale === 'en' ? /assign you a class/i : /มอบหมายชั้นเรียน/);
+      await page.locator('.report-custom-open').click();
+      const dialog = page.locator('dialog[aria-labelledby="report-custom-title"]');
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator('input[name="class-mode"][value="new"]')).toBeChecked();
+      await expect(dialog.locator('input[name="class-mode"][value="existing"]')).toBeDisabled();
+      await expect(dialog.locator('input[name="class-name"]')).toBeVisible();
       await expect(page.locator('.ops-sessions li[data-status="approved"]')).toContainText('Synthetic historical class');
       if (role === 'teacher') await captureNoClasses(page, info, locale);
+      await dialog.locator('.report-dialog-close').click();
+      await expect(dialog).not.toBeVisible();
     }
     // A historical session remains reportable even though it cannot be used to
     // create a new urgent session. Fixed past dates cannot rot with the month.
@@ -94,12 +97,12 @@ for (const role of ['teacher', 'admin'] as const) {
   });
 }
 
-test('reassigned last current class closes an open urgent chooser while keeping historical reports', async ({ page, context }) => {
+test('reassigned last current class switches an open urgent chooser to New mode while keeping historical reports', async ({ page, context }) => {
   const state = await openReadFixture(page, 'teacher', true);
   await page.getByRole('button', { name: 'Class not on the calendar?', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Report a class that is not on the calendar', exact: true });
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('select[name="class"] option')).toHaveCount(1);
+  await expect(dialog.locator('select[name="class"] option')).toHaveCount(2);
   await expect(dialog.locator('select[name="class"]')).toHaveValue(currentClass);
   const reads = state.classReads;
   try {
@@ -109,11 +112,12 @@ test('reassigned last current class closes an open urgent chooser while keeping 
     await context.setOffline(false);
     await page.waitForFunction(() => navigator.onLine);
     await expect.poll(() => state.classReads).toBeGreaterThan(reads);
-    await expect(dialog).not.toBeVisible();
-    await expect(page.locator('.report-custom-open')).toHaveCount(0);
-    await expect(page.locator('.report-no-current-class')).toContainText(/assign you a class/i);
-    await expect(page.locator('.report-no-current-class')).toBeFocused();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('input[name="class-mode"][value="new"]')).toBeChecked();
+    await expect(dialog.locator('input[name="class-mode"][value="existing"]')).toBeDisabled();
+    await expect(dialog.locator('input[name="class-name"]')).toBeVisible();
     await expect(page.locator('.ops-sessions li[data-status="approved"]')).toContainText('Synthetic historical class');
+    await dialog.locator('.report-dialog-close').click();
     expect(state.blockedWrites).toEqual([]);
   } finally { await context.setOffline(false); }
 });

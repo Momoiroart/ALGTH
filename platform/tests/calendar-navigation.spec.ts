@@ -47,6 +47,130 @@ test('text fallback month box accepts sequential partial typing without committi
   await expect(month).toHaveValue(fixtureMonth);
   await page.getByRole('button', { name: 'Next month' }).click();
   await expect(month).toHaveValue('2034-06');
+  let failJuly = true;
+  await page.route('**/rest/v1/rpc/get_calendar_sessions**', async route => {
+    if (route.request().postDataJSON()?.p_from !== '2034-06-30T17:00:00.000Z') return route.continue();
+    if (failJuly) return route.fulfill({ status: 503, json: { code: 'temporary_failure', message: 'Synthetic unavailable month' } });
+    return route.fulfill({ json: [] });
+  });
+  await month.fill('2034-07');
+  const retry = page.getByRole('button', { name: 'Try again', exact: true });
+  await expect(retry).toBeVisible();
+  failJuly = false;
+  await retry.click();
+  await expect(retry).toHaveCount(0);
+  await expect(month).toHaveAttribute('type', 'text');
+  await expect(month).toBeFocused();
+  await expect(page.locator('.ops-calendar-recovered')).toContainText('Calendar updated');
+});
+
+test('first-load calendar Retry restores focus only after data mounts, including a second failed attempt', async ({ page }) => {
+  await page.goto('/login');
+  await page.locator('.language-switch select').selectOption('en');
+  await page.locator('.auth-kind button').nth(1).click();
+  await page.locator('#login-identifier').fill('demo.admin.a@example.test');
+  await page.locator('#login-password').fill(seedPassword);
+  await page.locator('form .auth-primary').click();
+  await page.waitForURL(/\/admin$/);
+  let failMetadata = true;
+  await page.route('**/rest/v1/classes**', async route => {
+    if (route.request().method() === 'GET' && failMetadata)
+      return route.fulfill({ status: 503, json: { code: 'temporary_failure', message: 'Synthetic initial metadata failure' } });
+    return route.continue();
+  });
+  await page.goto('/admin/calendar');
+  const retry = page.getByRole('button', { name: 'Try again', exact: true });
+  await expect(retry).toBeVisible();
+  await expect(retry).toBeFocused();
+  await retry.click();
+  await expect(retry).toBeVisible();
+  await expect(retry).toBeFocused();
+  failMetadata = false;
+  await retry.click();
+  await expect(retry).toHaveCount(0);
+  await expect(page.getByLabel('Calendar month', { exact: true })).toBeFocused();
+  await expect(page.locator('.ops-calendar-recovered')).toContainText('Calendar updated');
+});
+
+test('a selected session removed by a successful refresh closes details and returns focus to its date', async ({ page, context }) => {
+  await page.goto('/login');
+  await page.locator('.language-switch select').selectOption('en');
+  await page.locator('.auth-kind button').nth(1).click();
+  await page.locator('#login-identifier').fill('demo.admin.a@example.test');
+  await page.locator('#login-password').fill(seedPassword);
+  await page.locator('form .auth-primary').click();
+  await page.waitForURL(/\/admin$/);
+  let removeSession = false;
+  let refreshed = 0;
+  await page.route('**/rest/v1/rpc/get_calendar_sessions**', async route => {
+    if (route.request().postDataJSON()?.p_from !== '2034-04-30T17:00:00.000Z') return route.continue();
+    if (removeSession) { refreshed++; return route.fulfill({ json: [] }); }
+    return respondMonth(route);
+  });
+  await page.goto('/admin/calendar');
+  await page.getByLabel('Calendar month', { exact: true }).fill(fixtureMonth);
+  const date = page.locator(`.calendar-day:has(time[datetime="${fixtureDay}"]) .calendar-date`);
+  await date.click();
+  await page.locator('.dense-day-session').filter({ hasText: 'Demo Class A' }).first().click();
+  const dialog = page.locator('dialog[aria-labelledby="calendar-session-title"]');
+  await expect(dialog).toBeVisible();
+  removeSession = true;
+  try {
+    await context.setOffline(true);
+    await page.waitForFunction(() => !navigator.onLine);
+    await context.setOffline(false);
+    await page.waitForFunction(() => navigator.onLine);
+    await expect.poll(() => refreshed).toBeGreaterThan(0);
+    await expect(dialog).not.toBeVisible();
+    await expect(page.getByRole('button', { name: 'Try again', exact: true })).toHaveCount(0);
+    await expect(date).toBeFocused();
+  } finally { await context.setOffline(false); }
+});
+
+test('metadata refresh failure explains disabled Manage controls inside an open session dialog', async ({ page, context }) => {
+  await page.goto('/login');
+  await page.locator('.language-switch select').selectOption('en');
+  await page.locator('.auth-kind button').nth(1).click();
+  await page.locator('#login-identifier').fill('demo.admin.a@example.test');
+  await page.locator('#login-password').fill(seedPassword);
+  await page.locator('form .auth-primary').click();
+  await page.waitForURL(/\/admin$/);
+  await page.route('**/rest/v1/rpc/get_calendar_sessions**', async route => {
+    if (route.request().postDataJSON()?.p_from === '2034-04-30T17:00:00.000Z') return respondMonth(route);
+    return route.continue();
+  });
+  await page.goto('/admin/calendar');
+  await page.getByLabel('Calendar month', { exact: true }).fill(fixtureMonth);
+  await page.locator(`.calendar-day:has(time[datetime="${fixtureDay}"]) .calendar-date`).click();
+  await page.locator('.dense-day-session').filter({ hasText: 'Demo Class A' }).first().click();
+  const dialog = page.locator('dialog[aria-labelledby="calendar-session-title"]');
+  await expect(dialog).toBeVisible();
+  const manage = dialog.getByText('Change this session', { exact: true });
+  await manage.click();
+  const start = dialog.locator('input[name="start"]');
+  await start.fill('2034-05-06T10:30');
+  let failMetadata = true;
+  let failures = 0;
+  await page.route('**/rest/v1/classes**', async route => {
+    if (route.request().method() === 'GET' && failMetadata) { failures++; return route.fulfill({ status: 503, json: { code: 'temporary_failure', message: 'Synthetic metadata failure' } }); }
+    return route.continue();
+  });
+  try {
+    await context.setOffline(true);
+    await page.waitForFunction(() => !navigator.onLine);
+    await context.setOffline(false);
+    await page.waitForFunction(() => navigator.onLine);
+    await expect.poll(() => failures).toBeGreaterThan(0);
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('.ops-calendar-dialog-unavailable')).toContainText('Operations are unavailable');
+    await expect(dialog.getByRole('button', { name: 'Save changes', exact: true })).toBeDisabled();
+    await expect(start).toHaveValue('2034-05-06T10:30');
+    await expect(dialog.getByRole('button', { name: 'Close details', exact: true })).toBeEnabled();
+    failMetadata = false;
+    await dialog.getByRole('button', { name: 'Close details', exact: true }).click();
+    await page.getByRole('button', { name: 'Try again', exact: true }).click();
+    await expect(page.locator('.ops-calendar-recovered')).toContainText('Calendar updated');
+  } finally { await context.setOffline(false); }
 });
 
 test('calendar keeps filters and an unsaved room through month loading, failure and retry', async ({ page }, info) => {

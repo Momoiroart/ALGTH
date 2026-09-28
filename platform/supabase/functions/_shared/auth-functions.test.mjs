@@ -5,26 +5,31 @@ import {createHandler} from './handler.mjs';
 const id='11111111-1111-4111-8111-111111111111';
 const settings={origins:'http://127.0.0.1:5175',studentDomain:'students.algorithmics.local'};
 const request=(body={},headers={})=>new Request('http://localhost/function',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer synthetic',...headers},body:JSON.stringify(body)});
-function fixture({roles=['student'],status='active',authError=false,updateError=false,rpcError=false,createError=false,cleanupError=false,cleanupThrows=false,createdUserId=id,classStatus='active',classOrg=id,classTeacher=id,targetOrg=id,targetRoles=['student'],member=true}={}) {
+function fixture({roles=['student'],status='active',authError=false,updateError=false,rpcError=false,createError=false,cleanupError=false,cleanupThrows=false,createdUserId=id,classStatus='active',classOrg=id,classTeacher=id,classNeedsReview=false,extraClasses=[],targetOrg=id,targetRoles=['student'],member=true,memberStudent='33333333-3333-4333-8333-333333333333'}={}) {
  const calls=[];
+ const classRecord={id,org_id:classOrg,status:classStatus,teacher_id:classTeacher,needs_admin_review:classNeedsReview};
  const client={auth:{getUser:async()=>authError?{error:{}}:{data:{user:{id,email:'parent@example.test',email_confirmed_at:'2026-01-01'}}},admin:{
  updateUserById:async(...args)=>{calls.push(['auth-update',...args]);return updateError?{error:{message:'private_provider_message'}}:{data:{user:{id}}}},
  createUser:async(value)=>{calls.push(['create',value]);return createError?{error:{message:'private_duplicate_provider_message'},data:{user:{id:createdUserId}}}:{data:{user:{id:createdUserId}}}},deleteUser:async(user)=>{calls.push(['delete',user]);if(cleanupThrows)throw new Error('private_cleanup_provider_message');return cleanupError?{error:{message:'private_cleanup_provider_message'}}:{data:{}}}}},
  rpc:async(name,args)=>{calls.push(['rpc',name,args]);return rpcError?{error:{}}:{data:null}},
- from:table=>{let operation='select';const filters=new Map();const query={select(){return query},eq(key,value){filters.set(key,[value]);return query},in(key,values){filters.set(key,values);return query},update(value){operation='update';calls.push([table,'update',value]);return query},insert(value){operation='insert';calls.push([table,'insert',value]);return query},single(){return Promise.resolve(queryResult(true))},then(resolve,reject){return Promise.resolve(queryResult(false)).then(resolve,reject)}};
+ from:table=>{let operation='select',selection='*';const filters=new Map();const query={select(columns='*'){selection=columns;return query},eq(key,value){filters.set(key,[value]);return query},in(key,values){filters.set(key,values);return query},update(value){operation='update';calls.push([table,'update',value]);return query},insert(value){operation='insert';calls.push([table,'insert',value]);return query},single(){return Promise.resolve(queryResult(true))},then(resolve,reject){return Promise.resolve(queryResult(false)).then(resolve,reject)}};
  function queryResult(single){
   if(operation!=='select')return{data:null};
   if(table==='profiles')return{data:{id,org_id:id,status}};
   if(table==='user_roles')return{data:(filters.get('user_id')?.[0]===id?roles:targetRoles).map(role=>({role}))};
   if(table==='student_profiles')return{data:{user_id:filters.get('user_id')?.[0]??id,org_id:targetOrg}};
-  if(table==='class_members')return{data:member&&(!filters.has('org_id')||filters.get('org_id').includes(targetOrg))?[{class_id:id}]:[]};
+  if(table==='class_members'){
+   const membership={class_id:id,org_id:targetOrg,student_id:memberStudent};
+   return{data:member&&[...filters].every(([key,values])=>values.includes(membership[key]))?[{class_id:id}]:[]};
+  }
   if(table==='classes'){
-   const row={id,org_id:classOrg,status:classStatus,teacher_id:classTeacher};
-   return{data:single?row:Object.entries(row).every(([key,value])=>!filters.has(key)||filters.get(key).includes(value))?[row]:[]};
+   const rows=[classRecord,...extraClasses].filter(row=>[...filters].every(([key,values])=>values.includes(row[key])));
+   const projected=rows.map(row=>selection==='*'?{...row}:Object.fromEntries(selection.split(',').map(key=>[key,row[key]])));
+   return{data:single?projected[0]:projected};
   }
   return{data:[]};
  }return query}};
- return{client,calls};
+ return{client,calls,classRecord};
 }
 test('password bounds and username normalization are explicit',()=>{assert.equal(password('123456'),'123456');for(const v of ['12345','x'.repeat(129),'abc\nxyz'])assert.throws(()=>password(v));assert.equal(username('child-01'),'child-01');for(const v of ['Xchild','a','x@y'])assert.throws(()=>username(v));assert.equal(email(' PARENT@example.test '),'parent@example.test')});
 test('tokens are random and only SHA256 digest is stored',async()=>{const one=secret(),two=secret();assert.match(one,/^[a-f0-9]{48}$/);assert.notEqual(one,two);assert.match(await hash(one),/^[a-f0-9]{64}$/);assert.notEqual(await hash(one),one)});
@@ -102,12 +107,37 @@ const pausedRequests=[
  ['reset-student-password',{student_id:pauseStudent}],
  ['invite-parent',{student_id:pauseStudent,email:'pause.parent@example.test'}],
 ];
-test('assigned active teacher can provision students in a paused class',async()=>{
- const f=fixture({roles:['teacher'],classStatus:'paused',createdUserId:pauseStudent});
+test('an admin can provision students in a paused class',async()=>{
+ const f=fixture({roles:['admin'],classStatus:'paused',createdUserId:pauseStudent});
  const response=await createHandler('provision-students',f.client,settings)(request(pausedRequests[0][1]));
  assert.equal(response.status,200);const body=await response.json();assert.equal(body.cards[0].user_id,pauseStudent);
  assert.equal(f.calls[0][0],'create');
  assert.deepEqual(f.calls[1],['rpc','provision_student_record',{p_actor:id,p_class:id,p_user:pauseStudent,p_username:'pause-child',p_name:'Synthetic Pause Child'}]);
+});
+
+test('pupil provisioning is admin-only before Auth or database mutations in every class state',async()=>{
+ for(const roles of [['teacher'],['parent'],['student']]) for(const classStatus of ['active','paused','archived']) for(const classNeedsReview of [false,true]) {
+  const f=fixture({roles,classStatus,classNeedsReview,createdUserId:pauseStudent});
+  const body={...pausedRequests[0][1],role:'admin',p_actor:newTeacherId};
+  const response=await createHandler('provision-students',f.client,settings)(request(body));
+  assert.equal(response.status,403);
+  assert.deepEqual(await response.json(),{error:'admin_required'});
+  assert.deepEqual(f.calls,[],'a non-admin must be denied before Auth create, compensation or provisioning RPC');
+ }
+});
+
+test('admin pupil provisioning preserves pending and other-teacher access while enforcing school and active-class boundaries',async()=>{
+ for(const roles of [['admin'],['admin','teacher']]) for(const classNeedsReview of [false,true]) {
+  const f=fixture({roles,classNeedsReview,classTeacher:newTeacherId,createdUserId:pauseStudent});
+  const response=await createHandler('provision-students',f.client,settings)(request(pausedRequests[0][1]));
+  assert.equal(response.status,200);assert.equal(f.calls[0][0],'create');
+  assert.deepEqual(f.calls[1],['rpc','provision_student_record',{p_actor:id,p_class:id,p_user:pauseStudent,p_username:'pause-child',p_name:'Synthetic Pause Child'}]);
+ }
+ for(const boundary of [{classOrg:newTeacherId},{classStatus:'archived'},{status:'frozen'}]) {
+  const f=fixture({roles:['admin'],...boundary});
+  assert.equal((await createHandler('provision-students',f.client,settings)(request(pausedRequests[0][1]))).status,403);
+  assert.deepEqual(f.calls,[]);
+ }
 });
 test('paused class membership still permits scoped teacher password reset and parent invite',async()=>{
  for(const [action,body] of pausedRequests.slice(1)) {
@@ -144,5 +174,52 @@ test('pausing a class does not bypass organization, current teacher or active ac
  for(const [action,body] of pausedRequests.slice(1)) {
   const f=fixture({roles:['teacher'],classStatus:'paused',targetRoles:['student','admin']});
   assert.equal((await createHandler(action,f.client,settings)(request(body))).status,403);assert.deepEqual(f.calls,[]);
+ }
+});
+
+for(const [action,body] of pausedRequests.slice(1)) test(`pending class cannot authorize teacher ${action}, even with an existing member`,async()=>{
+ const f=fixture({roles:['teacher'],classNeedsReview:true,member:true,createdUserId:pauseStudent});
+ const denied=await createHandler(action,f.client,settings)(request(body));
+ assert.equal(denied.status,403);
+ assert.deepEqual(await denied.json(),{error:'student_access_denied'});
+ assert.deepEqual(f.calls,[],'pending-class authorization must fail before any Auth, profile, invite or RPC mutation');
+
+ // Existing-pupil reset/invite unlock after review; provisioning stays admin-only.
+ f.classRecord.needs_admin_review=false;
+ const allowed=await createHandler(action,f.client,settings)(request(body));
+ assert.equal(allowed.status,200);
+ assert.ok(f.calls.length>0);
+});
+
+test('a reviewed class elsewhere does not authorize a pupil who belongs only to a pending class',async()=>{
+ const reviewed={id:newTeacherId,org_id:id,status:'active',teacher_id:id,needs_admin_review:false};
+ for(const [action,body] of pausedRequests.slice(1)) {
+  const f=fixture({roles:['teacher'],classNeedsReview:true,member:true,extraClasses:[reviewed]});
+  const response=await createHandler(action,f.client,settings)(request(body));
+  assert.equal(response.status,403);assert.deepEqual(f.calls,[]);
+ }
+});
+
+test('a reviewed class member does not authorize access to a different pupil in the same school',async()=>{
+ for(const [action,body] of pausedRequests.slice(1)) {
+  const f=fixture({roles:['teacher'],memberStudent:newTeacherId});
+  const response=await createHandler(action,f.client,settings)(request(body));
+  assert.equal(response.status,403);assert.deepEqual(f.calls,[]);
+ }
+});
+
+test('pending class review does not remove administrator account-management authority',async()=>{
+ for(const [action,body] of [...pausedRequests,['freeze-account',{user_id:pauseStudent,frozen:true}]]) {
+  const f=fixture({roles:['admin'],classNeedsReview:true,createdUserId:pauseStudent});
+  const response=await createHandler(action,f.client,settings)(request(body));
+  assert.equal(response.status,200);assert.ok(f.calls.length>0);
+ }
+});
+
+test('pending and reviewed class teachers still cannot freeze accounts',async()=>{
+ for(const classNeedsReview of [true,false]) {
+  const f=fixture({roles:['teacher'],classNeedsReview});
+  const response=await createHandler('freeze-account',f.client,settings)(request({user_id:pauseStudent,frozen:true}));
+  assert.equal(response.status,403);assert.deepEqual(await response.json(),{error:'admin_required'});assert.deepEqual(f.calls,[]);
  }
 });

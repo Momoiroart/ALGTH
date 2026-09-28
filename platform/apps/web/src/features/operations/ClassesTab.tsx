@@ -28,6 +28,8 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
 
   const visibleClasses = data.classes.filter(c => admin || (c.teacher_id === auth.session?.user.id && ['active','paused'].includes(c.status)));
   const selected = visibleClasses.find((c) => c.id === classId) ?? visibleClasses[0];
+  const pendingReview = selected?.needs_admin_review === true;
+  const canManageAccounts = admin || !pendingReview;
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
   const newClass = admin ? (
     <details className="ops-panel">
@@ -64,6 +66,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     });
 
   const resetPassword = (studentId: string, username: string) => {
+    if (!canManageAccounts) return;
     if (!window.confirm(copy.resetConfirm)) return;
     void run(async () => {
       const r = await edge('reset-student-password', { student_id: studentId });
@@ -72,6 +75,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     });
   };
   const inviteParent = (studentId: string) => {
+    if (!canManageAccounts) return;
     const email = window.prompt(copy.parentEmail);
     if (!email) return;
     void run(async () => {
@@ -98,7 +102,18 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       </label>
       {newClass}
       {admin && <TeacherAccounts onCreated={() => run(async () => ({error:null}))} />}
-      <div className="ops-class-heading"><h2>{selected.name}</h2><span className="ops-badge">{selected.status === 'active' ? t.active : selected.status === 'paused' ? t.paused : t.archived}</span></div>
+      <div className="ops-class-heading"><h2>{selected.name}</h2><span className="ops-badge" data-status={pendingReview ? 'pending-review' : undefined}>{pendingReview ? t.reviewPending : selected.status === 'active' ? t.active : selected.status === 'paused' ? t.paused : t.archived}</span></div>
+      {pendingReview && <section className="ops-class-review" aria-label={t.reviewPending}>
+        <div><strong>{t.reviewPending}</strong><p>{admin ? t.reviewAdminHelp : t.reviewTeacherHelp}</p></div>
+        {admin && <button type="button" onClick={() => {
+          void run(async () => {
+            const client = await getSupabaseClient();
+            return client.from('classes').update({ needs_admin_review: false })
+              .eq('id', current).eq('org_id', auth.profile!.org_id).eq('needs_admin_review', true)
+              .select('id').single();
+          }, t.reviewConfirmed);
+        }}>{t.confirmClass}</button>}
+      </section>}
       <div className="ops-class-facts"><span>{name(selected.teacher_id)}</span><span>{roster.length} {t.students}</span>
         <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
         <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
@@ -141,7 +156,8 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         </form>
       )}
 
-      <p className="ops-muted">{t.rosterHelp}</p>
+      {!admin && <p className="ops-muted">{t.teacherRosterHelp}</p>}
+      {canManageAccounts && <p className="ops-muted">{t.rosterHelp}</p>}
       <div id="accounts" className="ops-scroll" tabIndex={0} role="region" aria-label={copy.progressGrid}>
         <table className="ops-grid">
           <thead>
@@ -159,8 +175,8 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
                 <tr key={m.student_id}>
                   <th scope="row">{name(m.student_id)}<small>{s?.username}</small>
                     <div className="ops-student-actions" role="group" aria-label={`${copy.actions}: ${name(m.student_id)}`}>
-                      <button type="button" onClick={() => resetPassword(m.student_id, s?.username ?? '')}>{copy.resetPassword}</button>
-                      <button type="button" onClick={() => inviteParent(m.student_id)}>{copy.parentInvite}</button>
+                      {canManageAccounts && <button type="button" onClick={() => resetPassword(m.student_id, s?.username ?? '')}>{copy.resetPassword}</button>}
+                      {canManageAccounts && <button type="button" onClick={() => inviteParent(m.student_id)}>{copy.parentInvite}</button>}
                       {admin && <button type="button" onClick={() => toggleFreeze(m.student_id, !frozen)}>{frozen ? copy.unfreeze : copy.freeze}</button>}
                       {admin && <button type="button" onClick={()=>{
                         if(!window.confirm(t.removeConfirm))return;
@@ -187,7 +203,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         </table>
       </div>
 
-      <details className="ops-panel">
+      {admin && <details className="ops-panel">
         <summary>{copy.createStudents}</summary>
         <form
           onSubmit={(e) => {
@@ -207,7 +223,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           <label className="ops-field">{copy.createHelp}<textarea name="students" required rows={5} maxLength={5000} /></label>
           <button>{copy.createAccounts}</button>
         </form>
-      </details>
+      </details>}
 
       {cards.length > 0 && (
         <section className="ops-cards" aria-live="polite">
@@ -227,7 +243,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         </aside>
       )}
 
-      <h3>{copy.lessonAccess}</h3>
+      {canManageAccounts && <><h3>{copy.lessonAccess}</h3>
       <p className="ops-muted">{t.accessHelp}</p>
       <div className="ops-list">
         {lessons.map((l) => {
@@ -258,7 +274,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
             </form>
           );
         })}
-      </div>
+      </div></>}
     </>
   );
 }

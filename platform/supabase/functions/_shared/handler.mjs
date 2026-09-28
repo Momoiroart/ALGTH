@@ -25,8 +25,8 @@ export function createHandler(action, client, settings) {
    const roles = checked(await client.from('user_roles').select('role').eq('user_id',user.id).eq('org_id',actor.org_id)).map(row=>row.role);
    const admin = roles.includes('admin');
    const manageClass = async classId => {
-    const record = checked(await client.from('classes').select('id,org_id,teacher_id,status').eq('id',uuid(classId)).single());
-    requireValue(record.org_id === actor.org_id && ['active','paused'].includes(record.status) && (admin || roles.includes('teacher') && record.teacher_id === user.id),403,'class_access_denied');return record;
+    const record = checked(await client.from('classes').select('id,org_id,status').eq('id',uuid(classId)).single());
+    requireValue(record.org_id === actor.org_id && ['active','paused'].includes(record.status),403,'class_access_denied');return record;
    };
    const manageStudent = async studentId => {
     uuid(studentId);
@@ -38,7 +38,9 @@ export function createHandler(action, client, settings) {
     if (!admin) {
      requireValue(roles.includes('teacher'),403,'student_access_denied');
      const memberships=checked(await client.from('class_members').select('class_id').eq('student_id',studentId).eq('org_id',actor.org_id));
-     const classes=checked(await client.from('classes').select('id').eq('org_id',actor.org_id).eq('teacher_id',user.id).in('status',['active','paused']));
+     // The service-role client bypasses RLS, so a pending urgent class must
+     // never grant account control, even if an admin has added its pupils.
+     const classes=checked(await client.from('classes').select('id').eq('org_id',actor.org_id).eq('teacher_id',user.id).eq('needs_admin_review',false).in('status',['active','paused']));
      requireValue(classes.some(c=>memberships.some(m=>m.class_id===c.id)),403,'student_access_denied');
     }
     return target;
@@ -73,6 +75,9 @@ export function createHandler(action, client, settings) {
     }
     result={ok:true,card:{user_id:createdId,email:address,temporary_password:temporary}};
    } else if(action==='provision-students') {
+    // Only admins create pupil accounts. Reject before even resolving the
+    // target class, especially before Auth creation needs compensation.
+    requireValue(admin,403,'admin_required');
     const cls=await manageClass(body.class_id);
     requireValue(Array.isArray(body.students)&&body.students.length>0&&body.students.length<=25);
     const entries=body.students.map(entry=>{requireValue(entry && typeof entry==='object' && !Array.isArray(entry));return {username:username(entry.username),display_name:text(entry.display_name,1,100)};});
