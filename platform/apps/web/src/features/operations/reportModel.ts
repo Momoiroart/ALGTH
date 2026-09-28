@@ -1,6 +1,11 @@
 import type { Row } from './useOps';
 import type { ReportsCopy } from '../../i18n/reports.en';
 
+/** A rejected report of a cancelled meeting is retained history, not actionable work. */
+export function reportDisplayStatus(log: Row, session: Row | undefined): string {
+  return log.status === 'rejected' && session?.status === 'cancelled' ? 'cancelled-history' : log.status;
+}
+
 /** Only known server errors get specific advice; never expose raw database text. */
 export function urgentClassError(error: { code?: string; message?: string } | undefined, copy: ReportsCopy) {
   if (error?.code === '23P01') return copy.customConflict;

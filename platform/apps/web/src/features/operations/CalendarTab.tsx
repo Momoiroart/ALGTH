@@ -51,6 +51,11 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const selectedDate = controlledDate ?? localDate;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dialogError, setDialogError] = useState('');
+  const [cancelReason, setCancelReason] = useState('');
+  const [cancelInvalid, setCancelInvalid] = useState(false);
+  const [cancelArmed, setCancelArmed] = useState(false);
+  const cancelInput = useRef<HTMLInputElement>(null);
+  const cancelSubmitting = useRef(false);
   const [accountStatus, setAccountStatus] = useState('');
   const [filters, setFilters] = useState<CalendarFilters>(() => {
     const requested = new URLSearchParams(location.search).get('class') ?? '';
@@ -61,10 +66,13 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const dialog = useRef<HTMLDialogElement>(null);
   const dialogErrorElement = useRef<HTMLParagraphElement>(null);
   const dayAgenda = useRef<HTMLDivElement>(null);
-  useEffect(() => { setDialogError(''); if (selectedId && dialog.current && !dialog.current.open) dialog.current.showModal(); }, [selectedId]);
+  useEffect(() => {
+    setDialogError(''); setCancelReason(''); setCancelInvalid(false); setCancelArmed(false);
+    if (selectedId && dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, [selectedId]);
   const dialogAction = (fn: () => PromiseLike<{ error: RpcError | null }>, errorText?: (error: RpcError) => string) => {
     setDialogError('');
-    void run(async () => {
+    return run(async () => {
       const result = await fn();
       if (result.error) setDialogError(errorText?.(result.error) ?? (result.error.code === '23P01' ? copy.conflict : copy.saveError));
       return result;
@@ -173,19 +181,28 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             : reportStatus.isError
               ? <div role="alert" className="ops-flag"><p>{calendarCopy.reportCheckError}</p><button type="button" onClick={() => void reportStatus.refetch()}>{copy.retry}</button></div>
               : reportStatus.data
-                ? <p className="ops-muted">{reportStatus.data === 'approved' ? calendarCopy.approvedCannotCancel : calendarCopy.submittedCannotCancel} <Link to={`/admin/logs?class=${encodeURIComponent(selected.class_id)}`}>{calendarCopy.openReports}</Link></p>
-                : <fieldset disabled={mutationsDisabled} className="ops-workspace"><form className="ops-field" onSubmit={(e) => {
-                  e.preventDefault(); const input = e.currentTarget.elements.namedItem('reason') as HTMLInputElement;
-                  const reason = input.value.trim();
-                  if (!reason) { input.setCustomValidity(calendarCopy.reasonRequired); input.reportValidity(); input.focus(); return; }
-                  dialogAction(() => rpc('cancel_session', { p_id: selected.id, p_reason: reason }), error => {
+                ? <p className="ops-muted">{reportStatus.data === 'approved' ? calendarCopy.approvedCannotCancel : calendarCopy.submittedCannotCancel} <Link to={`/admin/pay?class=${encodeURIComponent(selected.class_id)}`}>{calendarCopy.classReports}</Link></p>
+                : <fieldset disabled={mutationsDisabled} className="ops-workspace"><form className="calendar-cancel-form" noValidate onSubmit={(e) => {
+                  e.preventDefault();
+                  if (cancelSubmitting.current) return;
+                  const reason = cancelReason.trim();
+                  if (!reason || Array.from(reason).length > 500) { setCancelInvalid(true); setCancelArmed(false); cancelInput.current?.focus(); return; }
+                  if (!cancelArmed) { setCancelArmed(true); return; }
+                  cancelSubmitting.current = true;
+                  void dialogAction(() => rpc('cancel_session', { p_id: selected.id, p_reason: reason }), error => {
                     if (error.message === 'Pay period is locked') return calendarCopy.periodLocked;
                     if (error.message === 'Session has a submitted log') return calendarCopy.reportChanged;
                     if (error.message === 'Session unavailable') return calendarCopy.sessionChanged;
                     return copy.saveError;
-                  });
+                  }).finally(() => { cancelSubmitting.current = false; setCancelArmed(false); });
                 }}>
-                  <label className="ops-field">{copy.cancelReason}<input name="reason" required maxLength={500} onInput={e => e.currentTarget.setCustomValidity('')} /></label><button type="submit">{copy.cancel}</button>
+                  <label className="ops-field" htmlFor="calendar-cancel-reason">{copy.cancelReason}</label>
+                  <input ref={cancelInput} id="calendar-cancel-reason" name="reason" required maxLength={500} value={cancelReason}
+                    aria-invalid={cancelInvalid || undefined} aria-describedby={cancelInvalid ? 'calendar-cancel-error' : 'calendar-cancel-help'}
+                    onChange={e => { setCancelReason(e.target.value); setCancelInvalid(false); setCancelArmed(false); setDialogError(''); }} />
+                  {cancelInvalid && <p id="calendar-cancel-error" className="ops-field-error" role="alert">{calendarCopy.reasonRequired}</p>}
+                  <p id="calendar-cancel-help" className="ops-muted" role={cancelArmed ? 'status' : undefined}>{cancelArmed ? calendarCopy.confirmCancelHelp : calendarCopy.cancelHelp}</p>
+                  <button type="submit" className="danger">{cancelArmed ? calendarCopy.confirmCancel : copy.cancel}</button>
                 </form></fieldset>)}
         </>}
       </dialog>

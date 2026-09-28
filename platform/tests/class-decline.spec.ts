@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { workflowEn } from '../apps/web/src/i18n/workflow.en';
 import { workflowTh } from '../apps/web/src/i18n/workflow.th';
+import { reportsEn } from '../apps/web/src/i18n/reports.en';
+import { reportsTh } from '../apps/web/src/i18n/reports.th';
 
 const org = '11111111-1111-4111-8111-111111111111';
 const teacher = '00000000-0000-4000-8000-000000000002';
@@ -114,6 +116,7 @@ async function capture(page: Page, info: TestInfo, id: string, locale: Locale, f
 
 for (const locale of ['en', 'th'] as const) {
   const t = locale === 'en' ? workflowEn : workflowTh;
+  const reportCopy = locale === 'en' ? reportsEn : reportsTh;
   test('decline is capability-gated and admin sees closed history without class mutation tools (' + locale + ')', async ({ page }, info) => {
     const state = await fixture(page, locale, 'admin');
     state.supported = false;
@@ -173,12 +176,41 @@ for (const locale of ['en', 'th'] as const) {
     await expect(input).toBeFocused();
     await expect(input).toHaveAccessibleName(t.declineReason);
     await expect(input).toHaveAccessibleDescription(t.declineReasonRequired);
+    await expect(input).toHaveCSS('border-top-width', '2px');
+    await expect(dialog.locator('.ops-field-error')).toHaveCSS('font-weight', '600');
+    await expect(submit).toHaveClass('danger');
+    await capture(page, info, '48-decline-inline-validation', locale);
+    const originalTheme = await page.locator('html').getAttribute('data-theme');
+    for (const theme of ['light', 'dark']) {
+      await page.locator('html').evaluate((element, value) => element.setAttribute('data-theme', value), theme);
+      const contrasts = await dialog.evaluate(element => {
+        const luminance = (color: string) => {
+          const values = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(value => {
+            const srgb = value / 255;
+            return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+          });
+          return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
+        };
+        const ratio = (foreground: string, background: string) => {
+          const values = [luminance(foreground), luminance(background)].sort((a, b) => a - b);
+          return (values[1] + 0.05) / (values[0] + 0.05);
+        };
+        const button = getComputedStyle(element.querySelector('button.danger')!);
+        const error = getComputedStyle(element.querySelector('.ops-field-error')!);
+        return { button: ratio(button.color, button.backgroundColor), error: ratio(error.color, getComputedStyle(element).backgroundColor) };
+      });
+      expect(contrasts.button).toBeGreaterThanOrEqual(4.5);
+      expect(contrasts.error).toBeGreaterThanOrEqual(4.5);
+      if (theme === 'dark') await capture(page, info, '50-decline-dark-validation', locale);
+    }
+    await page.locator('html').evaluate((element, value) => value === null ? element.removeAttribute('data-theme') : element.setAttribute('data-theme', value), originalTheme);
     expect(state.calls).toEqual([]);
     await input.fill('  ' + reason + '  ');
     const failures = [
       { failure: { code: '55P03', message: 'Synthetic busy row' }, text: t.declineBusy },
       { failure: { code: '42501', message: 'Pay period is locked' }, text: t.declineLocked },
       { failure: { code: '55000', message: 'Class already declined' }, text: t.declineUnavailable },
+      { failure: { code: '22023', message: 'Invalid decline reason' }, text: t.declineReasonInvalid },
       { failure: { code: 'XX000', message: 'Synthetic unknown error' }, text: t.declineFailed },
     ];
     for (const { failure, text } of failures) {
@@ -188,6 +220,12 @@ for (const locale of ['en', 'th'] as const) {
       await expect(input).toHaveValue('  ' + reason + '  ');
       await expect(page.locator('.ops-message')).toHaveCount(0);
       await expect(submit).toBeEnabled();
+      await expect(input).toBeFocused();
+      if (failure.code === '22023') {
+        await expect(input).toHaveAttribute('aria-invalid', 'true');
+        await expect(input).toHaveAccessibleDescription(t.declineReasonInvalid);
+        await capture(page, info, '49-decline-server-validation', locale);
+      }
     }
     await capture(page, info, '42-decline-retry-error', locale);
     await dialog.getByRole('button', { name: t.keepClass, exact: true }).click();
@@ -202,19 +240,19 @@ for (const locale of ['en', 'th'] as const) {
     state.failure = null;
     state.hold = true;
     await submit.click();
-    await expect.poll(() => state.calls.length).toBe(5);
+    await expect.poll(() => state.calls.length).toBe(failures.length + 1);
     await expect(input).toBeDisabled();
     await expect(dialog.getByRole('button', { name: t.keepClass, exact: true })).toBeDisabled();
     await dialog.locator('form').evaluate(form => (form as HTMLFormElement).requestSubmit());
     await page.keyboard.press('Escape');
     await expect(dialog).toBeVisible();
-    expect(state.calls).toHaveLength(5);
+    expect(state.calls).toHaveLength(failures.length + 1);
     state.release?.();
     await expect(dialog).toHaveCount(0);
     await expect(page.locator('.ops-class-declined')).toContainText(reason);
     await expect(page.locator('.ops-message')).toHaveText(t.declineSaved);
     await expect(page.getByRole('heading', { name: className, exact: true })).toBeFocused();
-    expect(state.calls).toEqual(Array.from({ length: 5 }, () => ({ p_class: classId, p_reason: reason })));
+    expect(state.calls).toEqual(Array.from({ length: failures.length + 1 }, () => ({ p_class: classId, p_reason: reason })));
     expect(state.blocked).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
@@ -282,6 +320,10 @@ for (const locale of ['en', 'th'] as const) {
       : 'แก้ไขรายงานที่ส่งกลับในบันทึกการสอน แล้วส่งอีกครั้ง';
     await expect(cancelled).toContainText(reason);
     await expect(cancelled).toContainText(closedHelp);
+    await expect(cancelled.locator('.ops-badge[data-status="cancelled-history"]')).toHaveText(reportCopy.cancelledHistory);
+    await expect(cancelled).toContainText(reportCopy.cancelledAmount);
+    await expect(cancelled).not.toContainText(reportCopy.changes);
+    await expect(cancelled.locator('.ops-badge[data-status="rejected"]')).toHaveCount(0);
     await expect(cancelled).not.toContainText(resubmitHelp);
     await expect(protectedReport).toContainText(resubmitHelp);
     await expect(protectedReport).not.toContainText(closedHelp);
@@ -301,4 +343,29 @@ for (const locale of ['en', 'th'] as const) {
     expect(state.calls).toEqual([]);
     expect(state.blocked).toEqual([]);
   });
+  test('teacher sees cancelled report as retained history without an edit action (' + locale + ')', async ({ page }, info) => {
+    const state = await fixture(page, locale, 'teacher');
+    state.declined = true;
+    state.protectedReturned = true;
+    await page.goto('/teach/logs?class=' + classId);
+    const cancelled = page.locator('.ops-sessions > li[data-status="cancelled-history"]').filter({ hasText: reason });
+    await expect(cancelled).toBeVisible();
+    await expect(cancelled.locator('.ops-badge')).toHaveText(reportCopy.cancelledHistory);
+    await expect(cancelled).toContainText(reportCopy.cancelledReportHelp);
+    await expect(cancelled).not.toContainText(reportCopy.changes);
+    await expect(cancelled.getByRole('button')).toHaveCount(0);
+    // A different, protected meeting remains a returned report rather than being
+    // relabelled solely because its class was declined.
+    const protectedReport = page.locator('.ops-sessions > li[data-status="rejected"]');
+    await expect(protectedReport).toContainText('Synthetic correction requested');
+    const status = page.getByRole('combobox', { name: reportCopy.reportStatus, exact: true });
+    await status.selectOption('cancelled-history');
+    await expect(page.locator('.ops-sessions > li')).toHaveCount(1);
+    await cancelled.scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await capture(page, info, '51-teacher-cancelled-report-history', locale);
+    expect(state.calls).toEqual([]);
+    expect(state.blocked).toEqual([]);
+  });
+
 }

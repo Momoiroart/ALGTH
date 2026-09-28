@@ -20,5 +20,6 @@ export const reportStatusOrder = ['approved', 'submitted', 'rejected', 'draft', 
 
 /** Report counts per status, in a fixed display order. */
 export function statusCounts(logs: { status?: string }[]) {
-  return reportStatusOrder.map(status => ({ status, count: logs.filter(l => l.status === status).length }));
+  const order: readonly string[] = logs.some(log => log.status === 'cancelled-history') ? [...reportStatusOrder, 'cancelled-history'] : reportStatusOrder;
+  return order.map(status => ({ status, count: logs.filter(l => l.status === status).length }));
 }

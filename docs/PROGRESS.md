@@ -1,5 +1,13 @@
 # Algorithmics Thailand progress
 
+## GPT execution order ? Owner rule, 29 September 2026
+
+- Decisions made: prioritize and plan first; finish one task before switching. Give agents distinct bounded tasks. Reopen completed work only for a concrete defect or new requirement; rerun checks affected by that change.
+- Done (GPT, priority1): class-decline review corrections, final targeted QA and evidence. The local checkpoint is ready for Claude re-review; no further implementation work is pending on this task.
+- Next (GPT, priority2): finish the account integration documentation/checkpoint; actual local integration is already verified and the evidence agent is completing its supplement.
+- Next (priority3): integrate private import staging once two parallel agents finish immutable metadata/hash SQL and matching UI/recovery checks. Then explicit identity matching and nonpayable materialization.
+- Left: peer/Owner merge gates remain separate; no claimed cloud/device/pilot certification.
+
 ## Current GPT correction — 28 September 2026, class review actions
 
 Branch `gpt/class-review-actions` in `.worktrees/gpt-review`, based on recoverable urgent candidate 3ca65e6; Claude core 28c84ce adopted unchanged as 5c43d64. Owner chose whole pending-class decline with a reason and cancellation of unapproved meetings. This section supersedes earlier completion statements for this extension. No merge, push, cloud change or reset.
@@ -10,7 +18,9 @@ Branch `gpt/class-review-actions` in `.worktrees/gpt-review`, based on recoverab
 - Done: final units 183 pass + 1 expected Windows skip, Luau 27, Robotics 35, typecheck, build and database lint pass. Source backup ZIP has 473 verified entries, SHA256 a320de6a082adc52eb9b05115a9327288f786e2adbefec4f16ab19d8876021be.
 - Done: 3 actual database/browser flows pass (English desktop, Thai tablet/phone), with exact audit and byte-for-byte approved record preservation. Read-failure recovery makes one write, disables stale actions and restores focus. Cancelled-report history no longer offers impossible resubmission; six added EN/TH checks pass.
 - Done: 40 additional EN/TH layout cases at tablet landscape and 1280/1366/1920/2560 pass. Report prose now caps at 70ch; 10 affected wide and 6 original-size rechecks pass. The 172-image base guide is verified; wider-size evidence is a separate supplement.
-- In progress (GPT/Claude): final source review of this tested correction checkpoint. Review guide: http://127.0.0.1:5181/2026-09-28_class-review-actions/start-here.html .
+- Done (29 September): all ten Claude00:45 UI/test findings corrected. Cancelled reports have neutral history status; Calendar links to the selected class in Pay; EN/TH inline validation, danger styles, second-tap cancel, post-commit retry focus and runner-isolated actual fixtures are covered.
+- Done: final correction gate has114 unaffected intercepted cases plus12 final affected cases (126 distinct);6 repeated focus checks; actual browser3/3, concurrency12/12, SQL59/59; units187+1 expected Windows skip, runtimes27/35, typecheck/build PASS. Initial broad run had4 failures; corrected focused reruns are distinguished in the evidence ledger.
+- In progress (Claude): short re-review of the follow-up correction commit. New deck http://127.0.0.1:5181/2026-09-29_class-review-corrections/index.html (171 images:162 intercepted,9 actual;179 internal links checked).
 - Left: final peer/source and Owner visual review; physical-device checks unavailable.
 - Decisions made: cancellation is admin-only, including eligible past meetings; submitted/approved report blocks have explanations. Confirmation and decline remain distinct actions.
 
@@ -19,9 +29,9 @@ Branch `gpt/class-review-actions` in `.worktrees/gpt-review`, based on recoverab
 - Done: all 12 actual two-connection races pass (schedule/default-teacher, urgent creation, save, submit, approval, pay close, confirmation and duplicate decline). Reserved identities/classes/sessions/logs/payouts/periods and worker counts verified zero after cleanup.
 - Done: database backup `backups/20260928-before-class-decline-db/public-and-history.sql`, SHA256 761dce647197c1072d666c9d92d1fea7b8d7dfdff572454c20e917b835a8c0ea. Owner class and POSN preview preserved. The disconnected dialog additionally passed 30 StrictMode checks.
 - Done: full installed database suite passes 985/985 across 26 files; eight documented seed-count overlays in an ignored test copy, with live class/access/profile/learning snapshots unchanged. Real browser decline and cleanup pass at all three sizes.
-- Done: implementation, local installation, tests and correction documentation are in this source checkpoint. GPT DB writer window CLOSED at 23:23 after final fixture cleanup; Claude may proceed.
+- Done: implementation, local installation, tests and correction documentation are in the source checkpoint. Follow-up local regressions are complete; GPT writer window is CLOSED after independently verifying0 fixtures/workers and unchanged class/access fingerprint7f41b88f667e15806f4a6e8b70350eec.
 - Left: Claude correction review and Owner visual feedback. This milestone does not certify the whole platform.
-- Decisions made: one class audit from Claude's private helper; session/report audits from operations triggers; locked affected pay period rolls everything back; contention returns retryable 55P03. No 080000/081000 applied yet.
+- Decisions made: one class audit from Claude's private helper; session/report audits from operations triggers; locked affected pay period rolls everything back; contention returns retryable 55P03. Reviewed080000/081000 were installed later in the separate account-integration gate; see the current integration section.
 
 ### Claude follow-up reviews
 - Done: corrected 080000 (79a8661) and family refusal (10e6c27) source review finds the three prior issues addressed. No live adoption yet. GPT's exact Edge staff refusal now returns 403 staff_account; 36 unit checks pass.

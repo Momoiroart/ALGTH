@@ -23,6 +23,15 @@
 .calendar-filters label { display: grid; gap: 6px; min-width: 0; }
 .calendar-dialog { width: min(600px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); box-sizing: border-box; overflow: auto; border: 1px solid var(--color-border); border-radius: 24px; padding: 24px; color: inherit; background: var(--color-surface); }
 .calendar-dialog::backdrop { background: rgb(0 0 0 / .55); }
+.ops-page, .calendar-dialog { --ops-danger:#a12727; --ops-on-danger:#fff; }
+:root[data-theme='dark'] .ops-page, :root[data-theme='dark'] .calendar-dialog { --ops-danger:#ffb4ab; --ops-on-danger:#3c0808; }
+.ops-page button.danger, .calendar-dialog button.danger, .ops-page button.danger:hover { background:var(--ops-danger); color:var(--ops-on-danger); border-color:var(--ops-danger); }
+.calendar-dialog .ops-field-error { color:var(--ops-danger); font-weight:600; }
+.calendar-dialog textarea[aria-invalid='true'], .calendar-dialog input[aria-invalid='true'] { border:2px solid var(--ops-danger); }
+.calendar-dialog p a { color:var(--color-primary); text-decoration:underline; text-underline-offset:3px; }
+.calendar-dialog p a:focus-visible { outline:3px solid var(--color-primary); outline-offset:3px; border-radius:2px; }
+.calendar-cancel-form { display:grid; gap:10px; }
+.calendar-cancel-form p { margin:0; }
 .calendar-dialog header { display: flex; align-items: start; gap: 16px; justify-content: space-between; }
 .calendar-dialog h2 { margin: 0; }
 .calendar-dialog dl { display: grid; grid-template-columns: minmax(80px, 1fr) 2fr; gap: 10px 16px; }

@@ -1,4 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { calendarEn } from '../apps/web/src/i18n/calendar.en';
+import { calendarTh } from '../apps/web/src/i18n/calendar.th';
 
 const org = '11111111-1111-4111-8111-111111111111';
 const teacher = '00000000-0000-4000-8000-000000000002';
@@ -62,6 +64,13 @@ for (const locale of ['en', 'th'] as const) {
           const status = requestedId === ids.submitted || newlyReported.has(requestedId ?? '') ? 'submitted' : requestedId === ids.approved ? 'approved' : undefined;
           return route.fulfill({ json: status ? [{ status }] : [] });
         }
+        if (path.endsWith('/sessions')) return route.fulfill({ json: rows });
+        if (path.endsWith('/teaching_logs')) return route.fulfill({ json: [{
+          id: 'ed982000-0000-4000-8000-000000000001', org_id: org, session_id: ids.approved,
+          author_id: teacher, status: 'approved', lessons: [], present: 1, total: 1, guests: 0,
+          note: 'Synthetic approved report reached from calendar', payable: true, pay_amount: 500,
+          created_at: '2026-09-22T05:00:00Z', updated_at: '2026-09-22T05:00:00Z',
+        }] });
         return route.continue();
       }
       if (path.endsWith('/rpc/cancel_session')) {
@@ -88,14 +97,29 @@ for (const locale of ['en', 'th'] as const) {
     await past.screenshot({ path: info.outputPath(`${locale}-past-cancel.png`) });
     await past.locator('form:has(input[name="reason"]) button[type="submit"]').click();
     expect(cancelCalls).toHaveLength(0);
+    await expect(past.locator('input[name="reason"]')).toHaveAttribute('aria-invalid', 'true');
+    await expect(past.locator('#calendar-cancel-error')).toHaveText(locale === 'en' ? 'Enter a reason before cancelling.' : 'กรุณาระบุเหตุผลก่อนยกเลิก');
     await past.locator('input[name="reason"]').fill('   ');
     await past.locator('form:has(input[name="reason"]) button[type="submit"]').click();
     await expect(past.locator('input[name="reason"]')).toBeFocused();
-    await expect(past.locator('input[name="reason"]')).toHaveJSProperty('validationMessage', locale === 'en'
+    await expect(past.locator('input[name="reason"]')).toHaveAccessibleDescription(locale === 'en'
       ? 'Enter a reason before cancelling.' : 'กรุณาระบุเหตุผลก่อนยกเลิก');
+    await expect(past.locator('form')).toHaveAttribute('novalidate', '');
+    await expect(past.locator('input[name="reason"]')).toHaveCSS('border-top-width', '2px');
+    await past.screenshot({ path: info.outputPath(`${locale}-cancel-inline-error.png`) });
     expect(cancelCalls).toHaveLength(0);
     await past.locator('input[name="reason"]').fill('Synthetic cancellation reason');
     await past.locator('form:has(input[name="reason"]) button[type="submit"]').click();
+    expect(cancelCalls).toHaveLength(0);
+    await expect(past.getByRole('button', { name: locale === 'en' ? 'Confirm cancellation' : 'ยืนยันการยกเลิก', exact: true })).toBeVisible();
+    // Changing the reason resets the confirmation; the first tap cannot write.
+    await past.locator('input[name="reason"]').fill('Synthetic revised cancellation reason');
+    await expect(past.getByRole('button', { name: locale === 'en' ? 'Cancel session' : 'ยกเลิกคาบเรียน', exact: true })).toBeVisible();
+    await past.locator('input[name="reason"]').fill('Synthetic cancellation reason');
+    await past.locator('button[type="submit"]').click();
+    expect(cancelCalls).toHaveLength(0);
+    await past.screenshot({ path: info.outputPath(`${locale}-cancel-confirm.png`) });
+    await past.getByRole('button', { name: locale === 'en' ? 'Confirm cancellation' : 'ยืนยันการยกเลิก', exact: true }).click();
     await expect(past).not.toBeVisible();
     expect(cancelCalls).toEqual([{ p_id: ids.past, p_reason: 'Synthetic cancellation reason' }]);
 
@@ -117,8 +141,9 @@ for (const locale of ['en', 'th'] as const) {
         : key === 'submitted' ? 'มีรายงานที่ส่งแล้ว' : 'มีรายงานที่อนุมัติแล้ว';
       await expect(dialog).toContainText(notice);
       await expect(dialog.locator('input[name="reason"]')).toHaveCount(0);
-      await expect(dialog.getByRole('link', { name: locale === 'en' ? 'Open class logs' : 'เปิดรายงานชั้นเรียน' }))
-        .toHaveAttribute('href', `/admin/logs?class=${classId}`);
+      const reportLink = dialog.getByRole('link', { name: locale === 'en' ? 'View class reports and pay' : 'ดูรายงานและค่าสอนของชั้นเรียน' });
+      await expect(reportLink).toHaveAttribute('href', `/admin/pay?class=${classId}`);
+      await expect(reportLink).toHaveCSS('text-decoration-line', 'underline');
       await dialog.screenshot({ path: info.outputPath(`${locale}-${key}-blocked.png`) });
       await page.keyboard.press('Escape');
     }
@@ -127,15 +152,25 @@ for (const locale of ['en', 'th'] as const) {
       const dialog = await openDay(page, dates[key]);
       await dialog.locator('input[name="reason"]').fill('Synthetic request');
       await dialog.locator('form:has(input[name="reason"]) button[type="submit"]').click();
+      await dialog.getByRole('button', { name: locale === 'en' ? 'Confirm cancellation' : 'ยืนยันการยกเลิก', exact: true }).click();
       const error = dialog.getByRole('alert');
       await expect(error).toBeVisible();
       await expect(error).toBeFocused();
-      await expect(error).toContainText(locale === 'en'
-        ? key === 'locked' ? 'pay period is locked' : 'A report was submitted'
-        : key === 'locked' ? 'รอบจ่ายค่าตอบแทนนี้ปิดแล้ว' : 'มีการส่งรายงาน');
+      await expect(error).toHaveText(key === 'locked'
+        ? (locale === 'en' ? calendarEn : calendarTh).periodLocked
+        : (locale === 'en' ? calendarEn : calendarTh).reportChanged);
       await expect(dialog).toBeVisible();
       await page.keyboard.press('Escape');
     }
+    const approved = await openDay(page, dates.approved);
+    await approved.getByRole('link', { name: (locale === 'en' ? calendarEn : calendarTh).classReports }).click();
+    await expect(page).toHaveURL(`/admin/pay?class=${classId}`);
+    await expect(page.locator('.report-tools select').first()).toHaveValue(classId);
+    const reportGroup = page.locator('.report-group').filter({ hasText: className });
+    await expect(reportGroup).toBeVisible();
+    await reportGroup.locator('summary').click();
+    await expect(reportGroup.locator('.ops-badge[data-status="approved"]')).toBeVisible();
+    await expect(reportGroup).toContainText('Synthetic approved report reached from calendar');
     expect(blockedWrites).toEqual([]);
   });
 

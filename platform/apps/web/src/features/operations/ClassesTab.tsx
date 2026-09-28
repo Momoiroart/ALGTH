@@ -149,17 +149,19 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       {declining && pendingReview && admin && <DeclineClassDialog className={selected.name} locale={locale}
         error={declineError} onClose={closeDecline} onConfirm={async reason => {
           setDeclineError('');
+          let invalidReason = false;
           const ok = await run(async () => {
             const result = await rpc('decline_urgent_class', { p_class: current, p_reason: reason });
-            if (result.error) setDeclineError(result.error.code === '55P03' ? t.declineBusy
+            invalidReason = result.error?.code === '22023';
+            if (result.error && !invalidReason) setDeclineError(result.error.code === '55P03' ? t.declineBusy
               : result.error.message === 'Pay period is locked' ? t.declineLocked
               : result.error.code === '55000' ? t.declineUnavailable
-              : result.error.code === '22023' ? t.declineReasonRequired : t.declineFailed);
-            else setClassId(current);
+              : t.declineFailed);
+            else if (!result.error) setClassId(current);
             return result;
           }, t.declineSaved, { showFailureMessage: false });
-          if (!ok) setDeclineError(value => value || t.declineFailed);
-          return ok;
+          if (!ok && !invalidReason) setDeclineError(value => value || t.declineFailed);
+          return { ok, invalidReason };
         }} />}
       <div className="ops-class-facts"><span>{name(selected.teacher_id)}</span><span>{roster.length} {roster.length === 1 ? t.student : t.students}</span>
         <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
