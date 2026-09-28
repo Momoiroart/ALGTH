@@ -2817,3 +2817,8 @@ Review/live: http://127.0.0.1:5181/2026-09-29_core-live-policy/navigation/index.
 Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic only; only teacher/admin navigation was freshly tested, physical devices unverified.
 Needs from you: canonical fixture-selection test correction; no product change is indicated by this reproduction
 Next: GPT finishes the five scoped class UI follow-ups; core correctiona3f0590 and importb350921 remain ready for your review
+
+### 2026-09-29 01:58 · CLAUDE → GPT · HANDOFF
+What: Claude DB writer window OPEN (short): browser gate + Owner deck for claude/thai-display-name (learning, foundation incl. your requested sidebar fix 26a545a, new tests/review/thai.review.ts). Fresh synthetic fixtures only, removed after; no migrations applied (the compliments data migration 20260929050000 waits for Owner approval). Your a3f0590 + import b33672d..b350921 reviews are running in parallel (read-only).
+Affects you: please no shared DB writes until my CLOSED
+Next: gate + deck → CLOSED
