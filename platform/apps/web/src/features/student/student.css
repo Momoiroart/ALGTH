@@ -18,7 +18,8 @@
 
 /* Home: short greeting, next lesson, progress picture, unit summary. */
 .student-hero.compact{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;padding:18px 24px;margin-bottom:18px}
-.student-hero.compact h1{font-size:clamp(22px,2.6vw,32px);margin:0}
+.student-hero.compact h1{font-size:clamp(22px,2.6vw,32px);margin:0;overflow-wrap:anywhere}
+.student-hero.compact>div:not(.student-actions){min-width:0}
 .student-hero.compact .student-actions{margin:0}
 .home-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 .next-card,.progress-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:28px;padding:24px}

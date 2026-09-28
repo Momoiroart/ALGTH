@@ -6,7 +6,7 @@ export const studentTh: StudentCopy = {
   letsLearn: 'ไปเรียนกัน', myWorld: 'โลกของฉัน', myLessons: 'บทเรียนของฉัน', explore: 'เริ่มสำรวจ',
   noLessons: 'คุณครูจะเปิดบทเรียนให้ชั้นเรียนเร็ว ๆ นี้', makeItYours: 'ออกแบบในสไตล์ของตัวเอง',
   onboardingTitles: ['เลือกนักสำรวจ', 'หน้าตาและศีรษะ', 'เลือกชุด', 'สีโปรด', 'ตั้งชื่อโลก'],
-  yourSpace: 'พื้นที่ส่วนตัว', step: (current: number, total: number) => `ขั้นที่ ${current} จาก ${total}`,
+  yourSpace: 'พื้นที่ของฉัน', step: (current: number, total: number) => `ขั้นที่ ${current} จาก ${total}`,
   preview: 'ตัวอย่างนักสำรวจ', shape: 'รูปร่าง', bodies: ['คลาสสิก', 'กลม'], skinTone: 'สีผิว',
   faces: ['ยิ้ม', 'ร่าเริง', 'แว่นตา'], hairs: ['ปัดข้าง', 'ผมตั้ง', 'ผมหยิก', 'ผมยาว', 'มวยผม'],
   colors: ['ม่วง', 'ทะเล', 'เบอร์รี', 'ป่าไม้', 'แสงแดด'], ownColor: 'เลือกสีของตัวเอง',
@@ -35,7 +35,7 @@ export const studentTh: StudentCopy = {
   tickerPause: 'หยุดไฮไลต์', tickerPlay: 'เล่นไฮไลต์',
   unitsNav: 'หน่วยการเรียน',
   pathTitle: 'เส้นทางของฉัน', pathStep: (n: number, total: number) => `บทที่ ${n} จาก ${total}`, pathNow: 'ตอนนี้',
-  pathEnd: 'มาถึงปลายทางที่เปิดอยู่แล้ว บทเรียนใหม่จะปรากฏที่นี่เมื่อครูเปิดให้',
+  pathEnd: 'มาถึงปลายทางที่เปิดอยู่แล้ว บทเรียนใหม่จะปรากฏที่นี่เมื่อคุณครูเปิดให้',
   discoveriesTitle: 'การค้นพบของฉัน', discoveriesEmpty: 'เรียนบทแรกให้สำเร็จเพื่อรับตรา การค้นพบแรก',
   badgesTitle: 'ตรา', recentTitle: 'บทเรียนที่เรียนจบ', mastered: 'ทำได้เองแล้ว', finished: 'เรียนจบแล้ว',
 };

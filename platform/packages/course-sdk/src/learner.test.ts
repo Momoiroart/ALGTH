@@ -4,10 +4,12 @@ import { LEARNER_SLOT, cleanName, fillLearner, learnerPieces, withoutLearner } f
 import { copyStrings, decodeEscapes, thaiAddressWords } from './thai-address.ts';
 
 const names = ['น้องมิว', '  น้องมิว  ', 'Demo\nStudent\tReady', '', '   ', null, undefined, 'ก'.repeat(60), '<img src=x onerror=alert(1)>', '{learner}'];
-const templates = ['ถึงตา{learner}แล้ว! ซ่อมสะพาน', '{learner}สลับค่าได้แล้ว!', 'ทำได้แล้ว {learner}!', 'สวัสดี {learner}', '{learner}เห็นอะไรเปลี่ยนไปบ้าง และเพราะอะไร?', 'Hello, {learner}', 'ไม่มีช่อง', 'a{learner}b{learner}c', '( {learner} )'];
+const templates = ['ถึงตา{learner}แล้ว! ซ่อมสะพาน', '{learner}สลับค่าได้แล้ว!', 'ทำได้แล้ว {learner}!', 'สวัสดี {learner}', '{learner}เห็นอะไรเปลี่ยนไปบ้าง แล้วเปลี่ยนเพราะอะไร?', 'Hello, {learner}', 'ไม่มีช่อง', 'a{learner}b{learner}c', '( {learner} )'];
 
 describe('display name helpers (shared by Luau and the web shell)', () => {
   it('match POSN Prose exactly, so every course treats the name the same way', () => {
+    // Names over 40 code units whose cut falls inside a character or on a space differ until POSN Prose.cleanName
+    // takes the grapheme-safe cut below (follow-up); every name here is cut the same way by both.
     for (const name of names) expect(cleanName(name)).toBe(posnCleanName(name));
     for (const template of templates) expect(withoutLearner(template)).toBe(posnWithoutLearner(template));
   });
@@ -16,6 +18,35 @@ describe('display name helpers (shared by Luau and the web shell)', () => {
     expect(cleanName('Demo\nStudent\tReady')).toBe('Demo Student Ready');
     expect(cleanName('ก'.repeat(60))).toHaveLength(40);
     expect(cleanName(null)).toBe('');
+  });
+  describe('cut a long name between characters, never inside one', () => {
+    const cases = () => {
+      // Thai vowel and tone marks stay on their consonant: 60 code units but 30 characters is not cut at all.
+      expect(cleanName('น้'.repeat(30))).toBe('น้'.repeat(30));
+      expect(cleanName('น้ำ'.repeat(50))).toBe('น้ำ'.repeat(40));
+      // Emoji keep both surrogate halves, skin tones and zero-width joins.
+      expect(cleanName('😀'.repeat(50))).toBe('😀'.repeat(40));
+      expect(cleanName('👍🏽'.repeat(50))).toBe('👍🏽'.repeat(40));
+      const coder = '\u{1f469}\u200d\u{1f4bb}'; // two emoji joined by a zero-width joiner
+      expect(cleanName(coder.repeat(50))).toBe(coder.repeat(40));
+      // A cut that lands after a space is trimmed, so no space is left before the punctuation.
+      const long = 'Demo Student With A Rather Long Display Name';
+      expect(cleanName(long)).toBe('Demo Student With A Rather Long Display');
+      expect(fillLearner('ทำได้แล้ว {learner}!', long)).toBe('ทำได้แล้ว Demo Student With A Rather Long Display!');
+    };
+    it('with Intl.Segmenter', cases);
+    it('without Intl.Segmenter (Firefox before 125)', () => {
+      const segmenter = Intl.Segmenter;
+      Reflect.set(Intl, 'Segmenter', undefined);
+      try { cases(); } finally { Reflect.set(Intl, 'Segmenter', segmenter); }
+    });
+  });
+  it('keep the whole name when a heading asks for it', () => {
+    const long = 'เด็กหญิงทดสอบ ชื่อยาวมากสำหรับทดสอบระบบหน้าแรก (น้องมิว)';
+    expect(cleanName(long, Infinity)).toBe(long);
+    expect(fillLearner('สวัสดี {learner}', `  ${long}\n`, Infinity)).toBe(`สวัสดี ${long}`);
+    expect(learnerPieces('สวัสดี {learner}', 'ก'.repeat(100), Infinity)[1]).toEqual({ text: 'ก'.repeat(100), name: true });
+    expect(cleanName(long)).not.toBe(long);
   });
   it('put the name in its own piece with a space on each side, as POSN does', () => {
     expect(learnerPieces('ถึงตา{learner}แล้ว!', 'น้องมิว')).toEqual([{ text: 'ถึงตา ', name: false }, { text: 'น้องมิว', name: true }, { text: ' แล้ว!', name: false }]);

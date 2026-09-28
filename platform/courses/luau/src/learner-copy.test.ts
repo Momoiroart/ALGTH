@@ -43,14 +43,14 @@ describe('Luau lesson text and the learner’s display name', () => {
   it('addresses the learner by name in the capstone and the notebook prompt', () => {
     const html = render(byId('build-the-route'), 'th', '  น้องมิว  ');
     expect(html).toContain(`<p>ถึงตา ${name('น้องมิว')} แล้ว! ซ่อมสะพานทั้งสองชิ้น`);
-    expect(html).toContain('placeholder="น้องมิว เห็นอะไรเปลี่ยนไปบ้าง และเพราะอะไร?"');
+    expect(html).toContain('placeholder="น้องมิว เห็นอะไรเปลี่ยนไปบ้าง แล้วเปลี่ยนเพราะอะไร?"');
   });
 
   it('without a name the same sentences read naturally without a pronoun', () => {
     for (const learnerName of ['', null, undefined, '   ']) {
       const html = render(byId('build-the-route'), 'th', learnerName);
       expect(html).toContain('<p>ถึงตาแล้ว! ซ่อมสะพานทั้งสองชิ้น');
-      expect(html).toContain('placeholder="เห็นอะไรเปลี่ยนไปบ้าง และเพราะอะไร?"');
+      expect(html).toContain('placeholder="เห็นอะไรเปลี่ยนไปบ้าง แล้วเปลี่ยนเพราะอะไร?"');
       expect(html).not.toContain('learner-name');
     }
     expect(text(byId('find-the-platform').adapt!.success.th)).toBe('สลับค่าได้แล้ว! วัตถุเดิมแต่ผลต่างออกไป');
@@ -72,7 +72,7 @@ describe('Luau lesson text and the learner’s display name', () => {
     const html = render(byId('build-the-route'), 'th', '<img src=x onerror=alert(1)>');
     expect(html).not.toMatch(/<img/);
     expect(html).toContain(name('&lt;img src=x onerror=alert(1)&gt;'));
-    expect(html).toContain('placeholder="&lt;img src=x onerror=alert(1)&gt; เห็นอะไรเปลี่ยนไปบ้าง');
+    expect(html).toContain('placeholder="&lt;img src=x onerror=alert(1)&gt; เห็นอะไรเปลี่ยนไปบ้าง แล้วเปลี่ยนเพราะอะไร?"');
   });
 
   it('keeps English on "you": a name never appears in an English lesson', () => {

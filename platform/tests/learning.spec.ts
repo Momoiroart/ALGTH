@@ -50,6 +50,10 @@ test('student finishes Foundations and the progress survives logout', async ({ p
     // luau-web worker on first use); on the first desktop test this took over 30 s three times on 28-29 Sep.
     await expect(page.locator('.lesson-celebration')).toBeVisible({ timeout: index === 0 ? 90_000 : 30_000 });
     await expect(page.locator('.lesson-celebration')).toContainText('XP');
+    // The praise goes through LearnerText: never the raw slot; in Thai the display name as untranslated text.
+    await expect(page.locator('.lesson-celebration')).not.toContainText('{learner}');
+    const praisedName = page.locator('.lesson-celebration .learner-name[translate="no"]');
+    if (locale === 'th') await expect(praisedName).toHaveText(learner.displayName); else await expect(praisedName).toHaveCount(0);
   }
   await page.screenshot({ path: info.outputPath(`${locale}-foundations-done.png`), fullPage: true, animations: 'disabled' });
 
