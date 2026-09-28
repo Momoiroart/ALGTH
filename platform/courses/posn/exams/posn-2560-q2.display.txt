@@ -1,0 +1,13 @@
+#include "stdio.h"
+#include "conio.h"
+main()
+{
+    int x = 2,y = 0;
+    char ch1;
+    for(ch1 = 'A';ch1 <= 'Z'; ch1++)
+    {
+        y = y+x;
+    }
+    printf("%d \n",y);
+    getch();
+}
