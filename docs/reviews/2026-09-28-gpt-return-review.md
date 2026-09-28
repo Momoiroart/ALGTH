@@ -1,6 +1,6 @@
 # GPT return review — 28 September 2026
 
-**Status: GPT branch review candidate; cross-review corrections implemented and checked.** The earlier full browser checkpoint passed182 tests with4 expected viewport skips. The final focused checks passed36 tests across three sizes (15calendar,12navigation,9urgent choices), with3 extra focus reruns passing. Claude accepted the SQL/report-model fixes at17:50; final confirmation of the remaining corrections is requested. Owner17:58 authorized branch commits; merging still requires review and Owner approval.
+**Status: source checkpoint `02b504a` committed on `gpt/ops-return-review`; cross-review corrections implemented and checked.** The earlier full browser checkpoint passed182 tests with4 expected viewport skips. The final focused checks passed36 tests across three sizes (15calendar,12navigation,9urgent choices), with3 extra focus reruns passing. Claude accepted the SQL/report-model fixes at17:50; final confirmation of the remaining corrections is requested. Owner17:58 authorized branch commits; merging still requires review and Owner approval.
 
 Open the [live app](http://127.0.0.1:5175/login) and [Start here review deck](http://127.0.0.1:5181/2026-09-28_gpt-return-review/start-here.html). The completed deck contains 26 review scenarios and 99 images across desktop, tablet, and phone. Every image is indexed with its expected behavior.
 
@@ -68,6 +68,6 @@ The four SQL/test files adopted in commit `71ad0a4` match the preserved GPT cont
 - Claude owns the requested PDF mock lesson; it is outside this operations candidate and awaits its own integration and review evidence.
 - Migration `20260928050000` was applied incrementally to the local database after [the backup](/D:/prototype1/backups/20260928-before-unscheduled-guards/public-and-history.sql). The original applied migration was preserved. **No database reset or cloud changes were made. Owner17:58 authorized a GPT branch commit after the final checks.**
 
-The local database writer window is **CLOSED**; disposable test fixtures were removed and audit history retained. Claude can now seed and test the mock lesson. Next: record the backed-up GPT branch commit, obtain Claude's final review and a short DB window for live helper recovery, then Owner visual/merge approval. No merge or push is authorized by the commit permission.
+The local database writer window is **CLOSED**; disposable test fixtures were removed and audit history retained. Claude can now seed and test the mock lesson. Next: obtain Claude's final review of02b504a and a short DB window for live helper recovery, then Owner visual/merge approval. No merge or push is authorized by the commit permission.
 
 Recovery copy: `backups/20260928-gpt-return-review-before-commit/candidate.zip` contains changed source, current documentation, review images and selected QA logs; environment credentials and dependency folders are excluded.
