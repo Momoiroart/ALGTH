@@ -5,6 +5,7 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { Avatar } from '../student/Avatar';
 import { useFamilyCopy } from './copy';
+import { FamilyCalendar } from './FamilyCalendar';
 import { childCourseTotals, childStatus, completedThisWeek, groupMoments, nextOpenLesson, openLessonIds, type ChildStatus } from './familyModel';
 import './family.css';
 
@@ -69,7 +70,7 @@ function useChildDetails(childId: string | undefined) {
       courses: courses.data as { id: string; title: Label; slug: string }[], lessons: lessonRows,
       totals: childCourseTotals(classIds, classCourses.data, access.data, lessonRows, progress.data, courses.data.map(course => course.id)),
       open: openLessonIds(classIds, access.data),
-      classes: (classes.data ?? []) as { id: string; name: string }[], classesUnavailable: !!classes.error,
+      classIds, classes: (classes.data ?? []) as { id: string; name: string }[], classesUnavailable: !!classes.error,
       sessions: sessions.data ?? [], sessionsUnavailable: !!sessions.error,
     };
   } });
@@ -123,7 +124,7 @@ export function FamilyPage() {
     const StatusIcon = statusIcon[status]; const next = data.sessions[0]; const note = data.notes[0];
     const moments = groupMoments(data.events);
     const courses = [...data.totals].sort((a, b) => courseName(a.courseId).localeCompare(courseName(b.courseId)));
-    summary = <>
+    summary = <div className="family-layout">
       <section className="family-status" data-status={status} aria-labelledby="family-status-title">
         <span className="family-status-icon" aria-hidden="true"><StatusIcon size={26}/></span>
         {status === 'active' && <span className="family-confetti" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i}/>)}</span>}
@@ -132,46 +133,46 @@ export function FamilyPage() {
       <dl className="family-tiles">
         <Tile icon={BookOpen} title={t.tileWeek} value={t.tileWeekValue(week)} sub={t.tileWeekSub(data.weekRuns)}/>
         <Tile icon={CheckCircle2} title={t.tileCourse} value={open ? `${Math.round(done / open * 100)}%` : '–'} sub={open ? t.tileCourseSub(done, open) : t.tileCourseNone}/>
-        <Tile icon={CalendarDays} title={t.tileNext} value={next ? day(next.starts_at) : t.tileNextNone} sub={next ? className(next.class_id) : undefined}/>
-        <Tile icon={MessageSquareText} title={t.tileNote} value={note ? note.body : t.tileNoteNone} sub={note ? date(note.created_at) : undefined}/>
+        {/* A failed request says so; it never pretends there is nothing scheduled or nothing written. */}
+        <Tile icon={CalendarDays} title={t.tileNext} value={data.sessionsUnavailable ? t.tileUnavailable : next ? day(next.starts_at) : t.tileNextNone} sub={!data.sessionsUnavailable && next ? className(next.class_id) : undefined}/>
+        <Tile icon={MessageSquareText} title={t.tileNote} value={data.notesUnavailable ? t.tileUnavailable : note ? note.body : t.tileNoteNone} sub={!data.notesUnavailable && note ? date(note.created_at) : undefined}/>
       </dl>
-      <div className="family-grid">
-        <section className="family-panel"><h2><BookOpen size={20} aria-hidden="true"/>{t.courses}</h2>
-          {!courses.length ? <p>{t.noCourses}</p> : courses.map(total => {
-            const upNext = nextOpenLesson(total.courseId, data.lessons, data.open, completed);
-            return <div className="family-course" key={total.courseId}>
-              <h3>{courseName(total.courseId)}</h3>
-              {!total.open ? <p>{t.noneOpen}</p> : <>
-                <div className="family-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total.open} aria-valuenow={total.completed} aria-label={courseName(total.courseId)}><span style={{ width: `${total.completed / total.open * 100}%` }}/></div>
-                <p>{t.courseCount(total.completed, total.open)}</p>
-                <p className="family-next">{upNext ? t.nowOn(label(upNext.title, auth.locale, t.discoveryFallback)) : t.allOpenDone}</p>
-              </>}
-            </div>;
-          })}
-        </section>
-        <section className="family-panel"><h2><MessageSquareText size={20} aria-hidden="true"/>{t.teacherWord}</h2>
-          {data.notesUnavailable ? <p role="status">{t.notesUnavailable}</p> : !data.notes.length ? <p>{t.noNotes}</p> : <>
-            <ul className="family-notes">{data.notes.slice(0, 3).map(item => <li key={item.id}><p>{item.body}</p><small>{date(item.created_at)}</small></li>)}</ul>
-            {data.notes.length > 3 && <details><summary>{t.allNotes(data.notes.length)}</summary><ul className="family-notes">{data.notes.slice(3).map(item => <li key={item.id}><p>{item.body}</p><small>{date(item.created_at)}</small></li>)}</ul></details>}
-          </>}
-        </section>
-        <section className="family-panel"><h2><CalendarDays size={20} aria-hidden="true"/>{t.comingUp}</h2>
-          {data.sessionsUnavailable ? <p role="status">{t.scheduleUnavailable}</p> : !data.sessions.length ? <p>{t.noSessions}</p> : <>
-            {data.classesUnavailable && <p role="status">{t.classesUnavailable}</p>}
-            <ul className="family-schedule">{data.sessions.slice(0, 5).map(item => <li key={item.id}><time dateTime={item.starts_at}>{day(item.starts_at)}</time><span>{className(item.class_id)}</span></li>)}</ul>
-          </>}
-        </section>
+      {/* Teacher reports, then course status, one under the other; the class calendar runs down the side. */}
+      <section className="family-panel family-reports"><h2><MessageSquareText size={20} aria-hidden="true"/>{t.teacherWord}</h2>
+        {data.notesUnavailable ? <p role="status">{t.notesUnavailable}</p> : !data.notes.length ? <p>{t.noNotes}</p> : <>
+          <ul className="family-notes">{data.notes.slice(0, 3).map(item => <li key={item.id}><p>{item.body}</p><small>{date(item.created_at)}</small></li>)}</ul>
+          {data.notes.length > 3 && <details><summary>{t.allNotes(data.notes.length)}</summary><ul className="family-notes">{data.notes.slice(3).map(item => <li key={item.id}><p>{item.body}</p><small>{date(item.created_at)}</small></li>)}</ul></details>}
+        </>}
+      </section>
+      <section className="family-panel family-courses"><h2><BookOpen size={20} aria-hidden="true"/>{t.courses}</h2>
+        {!courses.length ? <p>{t.noCourses}</p> : courses.map(total => {
+          const upNext = nextOpenLesson(total.courseId, data.lessons, data.open, completed);
+          return <div className="family-course" key={total.courseId}>
+            <h3>{courseName(total.courseId)}</h3>
+            {!total.open ? <p>{t.noneOpen}</p> : <>
+              <div className="family-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total.open} aria-valuenow={total.completed} aria-label={courseName(total.courseId)}><span style={{ width: `${total.completed / total.open * 100}%` }}/></div>
+              <p>{t.courseCount(total.completed, total.open)}</p>
+              <p className="family-next">{upNext ? t.nowOn(label(upNext.title, auth.locale, t.discoveryFallback)) : t.allOpenDone}</p>
+            </>}
+          </div>;
+        })}
+      </section>
+      <div className="family-side">
+        {data.classesUnavailable && <p role="status">{t.classesUnavailable}</p>}
+        <FamilyCalendar classIds={data.classIds} className={className}/>
+      </div>
+      <div className="family-more">
         <section className="family-panel"><h2><Trophy size={20} aria-hidden="true"/>{t.achievements}</h2>
           {!data.awards.length ? <p>{t.noAchievements}</p> : <ul className="family-badges">{data.awards.map(item => <li key={item.achievement_id}><Trophy size={16} aria-hidden="true"/>{label((item.achievements as unknown as { name: Label })?.name, auth.locale, item.achievement_id)}<small>{date(item.awarded_at)}</small></li>)}</ul>}
         </section>
+        <section className="family-panel family-timeline"><h2><Code2 size={20} aria-hidden="true"/>{t.moments}</h2>
+          {!moments.length ? <p>{t.noMoments}</p> : <>
+            <ol>{moments.slice(0, 5).map(group => <Moment key={group.event.id} event={group.event} count={group.count} lessons={data.lessons} date={date}/>)}</ol>
+            {moments.length > 5 && <details><summary>{t.allMoments(moments.length)}</summary><ol>{moments.slice(5).map(group => <Moment key={group.event.id} event={group.event} count={group.count} lessons={data.lessons} date={date}/>)}</ol></details>}
+          </>}
+        </section>
       </div>
-      <section className="family-panel family-timeline"><h2><Code2 size={20} aria-hidden="true"/>{t.moments}</h2>
-        {!moments.length ? <p>{t.noMoments}</p> : <>
-          <ol>{moments.slice(0, 5).map(group => <Moment key={group.event.id} event={group.event} count={group.count} lessons={data.lessons} date={date}/>)}</ol>
-          {moments.length > 5 && <details><summary>{t.allMoments(moments.length)}</summary><ol>{moments.slice(5).map(group => <Moment key={group.event.id} event={group.event} count={group.count} lessons={data.lessons} date={date}/>)}</ol></details>}
-        </>}
-      </section>
-    </>;
+    </div>;
   }
 
   return <div className="family-page">

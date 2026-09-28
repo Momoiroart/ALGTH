@@ -55,6 +55,12 @@ insert into public.teacher_notes(org_id,student_id,author_id,body,share_with_par
   await signIn(page, 'demo.parent.a@example.test', true);
   await expect(page).toHaveURL(/\/family$/);
   await expect(page.locator('.family-status')).toBeVisible(); await settle(page);
-  await capture(page, info, { id: '04-parent', title: 'Parent: same content, more life',
-    check: 'The child\'s explorer stands free and bobs. The green status line has its icon in a white tile that pops in, with a small burst of confetti when the child learned this week. The four tiles each have their own colour (blue, green, amber, pink) and lift when pointed at; the course bar fills up on arrival; sections slide in one after another.' });
+  await capture(page, info, { id: '04-parent', title: 'Parent: fills the screen; teacher reports, then course status; calendar at the side',
+    check: 'The page now uses the full width (no empty margins at the sides). Left: the green status line, four coloured tiles, then TEACHER REPORTS as one full-width box, and COURSE STATUS right under it; badges and recent activity below. Right: a real month CALENDAR (Mon–Sun, today outlined, ◀ ▶ and "Today"), each class shown on its day as a purple chip with time and class name; under it "Classes this month" lists every class with date, time, type and a status (Scheduled / Finished / Cancelled). Phone: everything stacks, the calendar comes right after the teacher reports.' });
+  const calendar = page.locator('.family-calendar');
+  for (let i = 0; i < 3 && !(await calendar.locator('.calendar-class').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await page.waitForLoadState('networkidle'); }
+  await calendar.locator('.calendar-class').first().click();
+  await expect(page.getByRole('dialog')).toBeVisible(); await settle(page);
+  await capture(page, info, { id: '05-parent-class', title: 'Parent: click a class in the calendar (or the list) to see its details', fullPage: false,
+    check: 'A pop-up over a dimmed page: the class name on top, then When (weekday, date, time), Length (minutes), Room, Type (e.g. Weekly class) and Status. The X, the Escape key or a click outside closes it.' });
 });

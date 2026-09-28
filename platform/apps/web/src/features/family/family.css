@@ -1,4 +1,4 @@
-.family-page{max-width:1160px;margin:auto;display:grid;gap:18px}
+.family-page{max-width:none;margin:0;display:grid;gap:18px}
 .family-heading h1{font-size:clamp(24px,3vw,34px);line-height:1.2;margin:6px 0 0}
 .family-page p{line-height:1.6}
 .family-page button,.family-page select,.family-page input,.family-page summary{min-height:44px}
@@ -29,7 +29,7 @@
 :root[data-theme=dark] .family-status[data-status=quiet]{--status-bg:#3d2c0c;--status-ink:#ffe4ad}
 
 /* 2. Four glance tiles. */
-.family-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
+.family-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
 .family-tile{display:grid;align-content:start;gap:8px;padding:16px 18px;border-radius:20px;background:var(--color-surface);border:1px solid var(--color-border);min-width:0}
 .family-tile dt{display:flex;align-items:center;gap:8px;color:var(--color-muted);font-size:14px;font-weight:700}
 .family-tile dt svg{color:var(--color-primary)}
@@ -75,7 +75,7 @@
 .family-invite summary{cursor:pointer;font-weight:700;align-content:center}
 .family-invite form{max-width:600px;padding:12px 0;display:grid;gap:12px}
 
-@media(max-width:900px){.family-tiles{grid-template-columns:1fr 1fr}.family-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.family-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.family-page{gap:14px}.family-child-hero{gap:12px}.family-child-hero h2{font-size:22px}.family-child-hero .explorer-avatar{width:64px;height:64px}.family-tiles{gap:8px}.family-tile{padding:12px 14px;border-radius:16px}.family-tile strong{font-size:18px}.family-status{padding:14px 16px}.family-panel{padding:16px}}
 
 .family-accept{max-width:620px;padding:32px 20px}.family-accept form{display:grid;gap:18px}.family-accept a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline}
@@ -87,9 +87,9 @@
 @keyframes fam-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes fam-bob{50%{transform:translateY(-5px)}}
 @keyframes fam-confetti{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
-.family-page>*,.family-tiles>*,.family-grid>*{animation:fam-rise .45s ease-out both}
+.family-page>*,.family-tiles>*,.family-layout>*{animation:fam-rise .45s ease-out both}
 .family-tiles>*:nth-child(2){animation-delay:.06s}.family-tiles>*:nth-child(3){animation-delay:.12s}.family-tiles>*:nth-child(4){animation-delay:.18s}
-.family-grid>*:nth-child(2){animation-delay:.08s}.family-grid>*:nth-child(3){animation-delay:.16s}.family-grid>*:nth-child(4){animation-delay:.24s}
+.family-layout>*:nth-child(2){animation-delay:.06s}.family-layout>*:nth-child(3){animation-delay:.12s}.family-layout>*:nth-child(4){animation-delay:.18s}.family-layout>*:nth-child(n+5){animation-delay:.24s}
 .family-explorer{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 50% 72%,var(--color-primary-soft) 0 55%,transparent 56%);flex:none}
 .family-explorer .explorer-avatar{animation:fam-bob 3.4s ease-in-out infinite;filter:drop-shadow(0 5px 5px #2314381f)}
 .family-status{position:relative;overflow:hidden}
@@ -109,8 +109,57 @@
 .family-panel{transition:box-shadow .2s ease-out}.family-panel:hover{box-shadow:0 10px 22px #23143812}
 .family-bar span{transform-origin:left center;animation:fam-grow .8s ease-out .3s both}
 .family-badges li svg{animation:fam-bob 2.4s ease-in-out 3}
-@media(prefers-reduced-motion:reduce){.family-page>*,.family-tiles>*,.family-grid>*,.family-explorer .explorer-avatar,.family-status-icon,.family-confetti i,.family-bar span,.family-badges li svg{animation:none!important}.family-confetti{display:none}.family-tile,.family-panel{transition:none}}
+@media(prefers-reduced-motion:reduce){.family-page>*,.family-tiles>*,.family-layout>*,.family-explorer .explorer-avatar,.family-status-icon,.family-confetti i,.family-bar span,.family-badges li svg{animation:none!important}.family-confetti{display:none}.family-tile,.family-panel{transition:none}}
 /* The child's card gets the same warm gradient as the student's own welcome banner. */
 .family-child-hero{padding:16px 22px;border-radius:24px;background:linear-gradient(120deg,var(--color-primary-soft) 0%,var(--color-surface) 70%,#fff4d6 100%)}
 :root[data-theme=dark] .family-child-hero{background:linear-gradient(120deg,var(--color-primary-soft) 0%,var(--color-surface) 75%,#3a2f14 100%)}
 .family-child-hero .family-explorer{background:radial-gradient(circle at 50% 72%,var(--color-surface) 0 55%,transparent 56%)}
+/* Owner 28 Sep: fill the width. Main column (status, tiles, teacher reports, course status, more) and the
+   class calendar down the side; on narrower screens everything stacks with the calendar after the reports. */
+.family-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(460px,42%);grid-template-areas:"status side" "tiles side" "reports side" "courses side" "more side";gap:16px;align-items:start}
+.family-status{grid-area:status}.family-tiles{grid-area:tiles}.family-reports{grid-area:reports}.family-courses{grid-area:courses}
+.family-side{grid-area:side;position:sticky;top:16px;display:grid;gap:12px}
+.family-more{grid-area:more;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:1180px){.family-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "tiles" "reports" "side" "courses" "more"}.family-side{position:static}}
+@media(max-width:700px){.family-more{grid-template-columns:1fr}}
+
+/* Month calendar. */
+.calendar-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.calendar-bar strong{flex:1;text-align:center;font-size:17px;text-transform:capitalize}
+.family-page .calendar-nav,.family-page .calendar-today,.family-page .calendar-close{display:grid;place-items:center;min-width:44px;padding:0 10px;background:var(--color-surface);color:var(--color-ink)}
+.calendar-grid{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px}
+.calendar-grid th{font-size:12px;font-weight:700;color:var(--color-muted);padding:2px 0}
+.calendar-grid td{vertical-align:top;height:92px;padding:4px;border-radius:10px;background:var(--color-background)}
+.calendar-grid td[data-out]{background:transparent}.calendar-grid td[data-out] .calendar-day{color:var(--color-muted);font-weight:500}
+.calendar-grid td[data-today]{box-shadow:inset 0 0 0 2px var(--color-primary)}
+.calendar-day{display:block;font-size:13px;font-weight:700}
+.family-page .calendar-class{display:block;width:100%;min-height:24px;margin-top:3px;padding:2px 4px;border:0;border-radius:7px;background:var(--color-primary);color:var(--color-on-primary);font-size:12px;font-weight:800;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+.family-page .calendar-class:hover{filter:brightness(1.1)}
+.family-page .calendar-class[data-status=cancelled]{background:var(--color-border);color:var(--color-ink);text-decoration:line-through}
+.calendar-class-name{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.calendar-class-name{display:none}.calendar-grid td{height:64px}}
+.calendar-empty{margin:8px 0 0;color:var(--color-muted)}
+/* Class detail pop-up. */
+.calendar-dialog{width:min(440px,calc(100vw - 32px));padding:0;border:0;border-radius:22px;background:var(--color-surface);color:var(--color-ink);box-shadow:0 24px 60px #23143840}
+.calendar-dialog::backdrop{background:#1d1530a6}
+.calendar-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;background:var(--color-primary-soft)}
+.calendar-dialog h3{margin:0;font-size:20px}
+.calendar-dialog dl{display:grid;gap:12px;margin:0;padding:18px 20px 22px}
+.calendar-dialog dl>div{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:baseline}
+.calendar-dialog dt{display:flex;align-items:center;gap:6px;color:var(--color-muted);font-weight:700;font-size:14px}
+.calendar-dialog dd{margin:0;font-weight:700}
+.calendar-dialog dd[data-status=cancelled]{color:#b3261e}
+@media(prefers-reduced-motion:no-preference){.calendar-dialog[open]{animation:fam-pop .25s ease-out}}
+:root[data-theme=dark] .calendar-dialog dd[data-status=cancelled]{color:#ffb4ab}
+/* The month's classes as a list under the calendar. */
+.calendar-list-title{margin:16px 0 8px;font-size:15px;color:var(--color-muted)}
+.calendar-list{display:grid;gap:6px}
+.family-page .calendar-list button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:8px 12px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);color:var(--color-ink);text-align:left;font-weight:400}
+.family-page .calendar-list button:hover{border-color:var(--color-primary)}
+.calendar-list-date{display:grid;justify-items:center;padding:4px 0;border-radius:10px;background:var(--color-primary-soft);color:var(--color-primary)}
+.calendar-list-date b{font-size:18px;line-height:1.1}.calendar-list-date small{font-size:11px;font-weight:700}
+.calendar-list-text{display:grid;min-width:0}.calendar-list-text strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calendar-list-text small{color:var(--color-muted)}
+.calendar-list-status{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:#e4effc;color:#1b4574}
+.calendar-list button[data-past] .calendar-list-status{background:var(--color-background);color:var(--color-muted)}
+.calendar-list button[data-status=cancelled] .calendar-list-status{background:#fde7f1;color:#7a1f4c}
+.calendar-list button[data-status=cancelled] strong{text-decoration:line-through}

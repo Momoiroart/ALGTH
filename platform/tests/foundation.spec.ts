@@ -221,6 +221,17 @@ test('parent sees only the verified child, with that child’s own courses; logo
   await expect(page.locator('.family-status h2')).toHaveText(/^(Learning this week|Ready to start|A quiet week|Waiting for the first lesson)$/);
   await expect(page.locator('.family-tiles .family-tile')).toHaveCount(4);
   await expect(page.locator('.family-tile', { hasText: 'Next class' })).toBeVisible();
+  // Teacher reports come before course status; the class calendar opens a class's details in a pop-up.
+  const reports = (await page.locator('.family-reports').boundingBox())!; const courses = (await page.locator('.family-courses').boundingBox())!;
+  expect(reports.y).toBeLessThan(courses.y);
+  const calendar = page.locator('.family-calendar');
+  await expect(calendar.getByRole('table')).toBeVisible(); await page.waitForLoadState('networkidle');
+  for (let i = 0; i < 3 && !(await calendar.locator('.calendar-class').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await page.waitForLoadState('networkidle'); }
+  await calendar.locator('.calendar-class').first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading')).toHaveText('Demo Class A');
+  await expect(dialog).toContainText('Length'); await expect(dialog).toContainText('minutes');
+  await page.keyboard.press('Escape'); await expect(dialog).toBeHidden();
   await expect(page.locator('.family-page [role=alert]')).toHaveCount(0);
   await accessible(page);
   await page.goto('/family/anything'); await page.locator('.brand').click(); await expect(page).toHaveURL(/\/family$/);
@@ -307,4 +318,14 @@ test('Me: my explorer comes first, and any theme colour can be chosen and saved'
   expect(await page.locator('.theme-preview-button').evaluate(el => getComputedStyle(el).backgroundColor)).toBe(previewBg);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim().toLowerCase())).toBe('#e0524a');
   await accessible(page);
+});
+
+test('parent glance tiles say "unavailable" when the schedule or notes cannot load', async ({page}) => {
+  // Only the parent page's own reads fail; nothing is written.
+  await page.route(/\/rest\/v1\/(sessions|teacher_notes)\?/, route => route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"test failure"}' }));
+  await signIn(page,'demo.parent.a@example.test',true);
+  await expect(page).toHaveURL(/\/family$/);
+  await expect(page.locator('.family-tile', { hasText: 'Next class' }).locator('strong')).toHaveText('Unavailable right now');
+  await expect(page.locator('.family-tile', { hasText: 'From the teacher' }).locator('strong')).toHaveText('Unavailable right now');
+  await expect(page.locator('.family-reports')).toContainText('Teacher notes are unavailable.');
 });
