@@ -97,7 +97,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const [note, setNote] = useState(props.note ?? '');
   const launcher = useRef<HTMLElement | null>(null);
   const answerRef = useRef<HTMLTextAreaElement>(null); const resultRef = useRef<HTMLHeadingElement>(null);
-  const predictRef = useRef<HTMLButtonElement>(null); const workedRef = useRef<HTMLHeadingElement>(null);
+  const predictRef = useRef<HTMLButtonElement>(null); const workedRef = useRef<HTMLHeadingElement>(null); const diffRef = useRef<HTMLHeadingElement>(null);
   const generation = useRef(0); const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; }; }, []);
 
@@ -107,7 +107,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const gate = replayLimit(trace, rounds, table, { passed, revealed, hints, ...gateInput });
   const paper = sheet.last && !passed ? paperLimit(trace, rounds, table, paperRows(rounds, table, sheet.last.rows), sheet.last.answer, lesson.spacing) : null;
   const changedSince = !!sheet.last && (sheet.answer !== sheet.last.answer || JSON.stringify(sheet.rows) !== JSON.stringify(sheet.last.rows));
-  const pause = paper?.pause;
+  // Where the paper first differs is help: shown only once hint 1 is used (Owner, 28 Sep).
+  const unlocked = hints >= 1 || revealed;
+  const pause = unlocked ? paper?.pause : null;
   const flag = pause && (pause.kind === 'wrong' || pause.kind === 'empty') && !changedSince ? { round: pause.round, col: pause.col, invalid: pause.kind === 'wrong' } : null;
   const mine = paperRows(rounds, table, sheet.rows);
   /** Each hint's replay: it reaches the end of this round (1-based) and opens at that round's start. */
@@ -151,6 +153,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     if (notice === 'predict') setNotice('');
   };
   const revealHint = () => { if (hints >= 2) return; const count = hints + 1; setHints(count); props.onHint?.({ count, answerRevealed: revealed }); };
+  /** "Show where my paper first differs" is exactly Reveal hint 1, then the difference gets focus. */
+  const unlockDifference = () => { if (hints === 0) revealHint(); requestAnimationFrame(() => diffRef.current?.focus()); };
   const showAnswer = () => { setRevealed(true); props.onHint?.({ count: hints, answerRevealed: true }); requestAnimationFrame(() => workedRef.current?.focus()); };
   const openReplay = (at: number) => { launcher.current = document.activeElement as HTMLElement | null; setReplay({ at }); };
   const closeReplay = () => { setReplay(null); launcher.current?.focus(); };
@@ -200,7 +204,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }}
               onHandIn={skip => void handIn(skip)} onChoosePrediction={() => predictRef.current?.focus()}/>
             {attempts > 0 && sheet.last && lastMarks && (
-              <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper}
+              <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper} unlocked={unlocked} diffRef={diffRef} onUnlock={unlockDifference}
                 checks={checks.map((check, i) => ({ label: checkLabel(check)[locale], passed: lastMarks[i] }))}
                 onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference}/>
             )}

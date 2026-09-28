@@ -74,9 +74,11 @@ for (const locale of ['en', 'th'] as const) {
     await writeRounds(page, 1, 4, slip);
     await page.locator(`#${id}-answer`).fill('112');
     await handIn(page);
+    await expect(page.locator(`#${id}-result`)).toBeFocused({ timeout: 30_000 });
+    await shot(page, info, locale, '05a-slip', 'Hand-in 1: not yet (the first difference costs hint 1)', '"Hand-in 1: Not yet"; "0 of 1 point"; the two checks with icons and words; then the button "Show where my paper first differs — uses hint 1" with its cost ("you keep your XP but lose the +20 no-hint bonus"). No flag on the paper yet.');
+    await page.getByRole('button', { name: t.diffUnlock }).click();
     await expect(page.locator(`#${id}-diff`)).toBeVisible({ timeout: 30_000 });
-    await page.locator(`#${id}-result`).scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '05-slip', 'Hand-in 1: not yet, and where the paper first differs', '"Hand-in 1: Not yet"; "0 of 1 point"; the two checks with icons and words; the dashed card "Round 5, column “line 9 → sum”: your paper says 22." The round-5 sum box has a dashed border and a "First difference" flag.');
+    await shot(page, info, locale, '05b-first-difference', 'After hint 1: where the paper first differs', 'Hints say "1 of 2 used" and show hint 1. The dashed card "Round 5, column “line 9 → sum”: your paper says 22." The round-5 sum box has a dashed border and a "First difference" flag.');
 
     await page.locator(`#${id}-diff`).getByRole('button', { name: t.watchToThere }).click();
     await expect(page.locator('dialog.trace-replay[open]')).toBeVisible();
@@ -87,9 +89,9 @@ for (const locale of ['en', 'th'] as const) {
     await writeRounds(page, 5, rounds.rows.length - 1, (round, col) => grid[round][col]);
     await page.locator(`#${id}-answer`).fill(answer);
     await handIn(page);
-    await expect(page.locator('.lesson-celebration')).toContainText('+80 XP', { timeout: 30_000 });
+    await expect(page.locator('.lesson-celebration')).toContainText('+60 XP', { timeout: 30_000 });
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await shot(page, info, locale, '09-pass', 'Hand-in 2: exactly right, +80 XP', 'Banner "+80 XP" (50 + 20 no hints + 10 correct prediction). Step bar moves to Explain. The result card says "Exactly right!" and "1 of 1 point".');
+    await shot(page, info, locale, '09-pass', 'Hand-in 2: exactly right, +60 XP', 'Banner "+60 XP" (50 + 10 correct prediction; no +20 because hint 1 showed the first difference). Step bar moves to Explain. The result card says "Exactly right!" and "1 of 1 point".');
 
     await page.locator('.trace-explain .trace-btn[data-primary]').click();
     await page.keyboard.press('End');
@@ -140,6 +142,7 @@ test('dark mode: contrast of the sheet, the result and the replay', async ({ pag
   await writeRounds(page, 1, 4, slip);
   await page.locator(`#${id}-answer`).fill('112');
   await handIn(page);
+  await page.getByRole('button', { name: t.diffUnlock }).click();
   await expect(page.locator(`#${id}-diff`)).toBeVisible({ timeout: 30_000 });
   await shot(page, info, 'en-dark', '13a-dark-sheet', 'Dark mode: the sheet and the result', 'All text readable (4.5:1): the code, table, placeholders, flag, result card, hints. Borders visible. Colours come from the theme only.', true);
   await page.locator(`#${id}-diff`).getByRole('button', { name: t.watchToThere }).click();

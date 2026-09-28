@@ -1,7 +1,8 @@
 // The marked hand-in: one heading (focused, so it is announced once), the checks in words and icons,
-// and, when not yet right, where the paper and the computer first differ.
+// and, when not yet right, where the paper and the computer first differ. Seeing that costs hint 1
+// (Owner, 28 Sep): until a hint is used the card offers it with its cost instead.
 import type { RefObject } from 'react';
-import { Check, Crosshair, Play, X } from 'lucide-react';
+import { Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
 import { fill, type Pause } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
 import { columnName, pointsText, type Ctx } from './shared.ts';
@@ -18,9 +19,12 @@ export function diffText(ctx: Ctx, pause: NonNullable<Pause>, limit: number): st
   }
 }
 
-export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, onWatch, onGoTo }: {
+export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, unlocked, diffRef, onUnlock, onWatch, onGoTo }: {
   ctx: Ctx; attempts: number; answer: string; checks: { label: string; passed: boolean }[]; headingRef: RefObject<HTMLHeadingElement | null>;
-  paper: { limit: number; pause: Pause } | null; onWatch: () => void; onGoTo: () => void;
+  paper: { limit: number; pause: Pause } | null;
+  /** Hint 1 (or more) is used: the first difference is shown. */
+  unlocked: boolean; diffRef: RefObject<HTMLHeadingElement | null>;
+  onUnlock: () => void; onWatch: () => void; onGoTo: () => void;
 }) {
   const { id, t, lesson } = ctx; const passed = checks.every(check => check.passed);
   return (
@@ -36,9 +40,15 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, o
           </li>
         ))}
       </ul>
-      {paper?.pause && (
+      {paper?.pause && !unlocked && (
+        <div className="trace-diff-locked">
+          <button type="button" className="trace-btn" aria-describedby={`${id}-diff-cost`} onClick={onUnlock}><Lightbulb size={18} aria-hidden="true"/>{t.diffUnlock}</button>
+          <p id={`${id}-diff-cost`} className="trace-help">{t.diffCost}</p>
+        </div>
+      )}
+      {paper?.pause && unlocked && (
         <div id={`${id}-diff`} className="trace-diff">
-          <h4>{t.diffTitle}</h4>
+          <h4 tabIndex={-1} ref={diffRef}>{t.diffTitle}</h4>
           <p><Prose text={diffText(ctx, paper.pause, paper.limit)}/></p>
           <p className="trace-help">{t.pauseRule}</p>
           <div className="trace-row">

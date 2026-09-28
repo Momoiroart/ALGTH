@@ -53,7 +53,7 @@ describe('answer checks: marked like the paper', () => {
   });
 });
 
-describe('free replay after a hand-in stops at the first difference', () => {
+describe('the replay of a handed-in paper stops at the first difference', () => {
   const full = grid.map(row => [...row]);
   it('plays to the end for a fully right paper and answer', () => expect(limit(full, '110')).toEqual({ limit: 60, pause: null }));
   it('swapped order (+1 counted): stops before round 1’s sum', () =>
@@ -91,6 +91,13 @@ describe('replay gates keep the no-hint bonus honest', () => {
     expect([0, 1, 2].map(hints => hintLimit(trace, rounds, table, { hints, last: null }))).toEqual([7, 12, 17]);
     expect(hintLimit(trace, rounds, table, { hints: 1, last: short })).toBe(12);
     expect(hintLimit(trace, rounds, table, { hints: 2, last: { answer: '112', rows: slip } })).toBe(27);
+  });
+  it('a handed-in paper opens nothing beyond the example until hint 1 is used (the first difference costs hint 1)', () => {
+    const slip = learner(grid.map((row, r) => (r === 4 ? [row[0], row[1], '22', row[3]] : row)));
+    expect(gate({ last: { answer: '112', rows: slip } })).toEqual({ limit: 7, reason: 'example' });
+    expect(gate({ hints: 1, last: { answer: '112', rows: slip } })).toEqual({ limit: 24, reason: 'paper' });
+    expect(gate({ last: { answer: '90', rows: learner(grid.slice(0, 10)) } })).toEqual({ limit: 7, reason: 'example' });
+    expect(gate({ hints: 1, last: { answer: '90', rows: learner(grid.slice(0, 10)) } })).toEqual({ limit: 52, reason: 'paper' });
   });
   it('a pass or Show one answer opens everything', () => {
     expect(gate({ passed: true })).toEqual({ limit: 60, reason: 'all' });

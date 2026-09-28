@@ -54,7 +54,7 @@ const latinWords = (page: Page) => page.locator('.trace-player').evaluate(root =
   return copy.textContent?.match(/[A-Za-z]+/g) ?? [];
 });
 
-test('A: locked by URL, hand in with a slip, first difference, fix, XP once, restore after reload', async ({ page }, info) => {
+test('A: locked by URL, hand in with a slip, first difference for hint 1, fix, XP once, restore after reload', async ({ page }, info) => {
   test.setTimeout(240_000);
   const project = projects.indexOf(info.project.name); const locale = project === 1 ? 'th' : 'en';
   const t = traceCopy[locale]; const s = locale === 'en' ? studentEn : studentTh;
@@ -93,13 +93,22 @@ test('A: locked by URL, hand in with a slip, first difference, fix, XP once, res
   expect((await run).ok()).toBe(true);
   await expect(page.locator(`#${id}-result`)).toBeFocused();
   await expect(page.locator(`#${id}-result`)).toContainText(t.notYet);
-  await expect(page.locator(`#${id}-diff`)).toContainText(fill(t.diffWrong, { round: 5, column: `${fill(t.line, { n: 9 })} → sum`, mine: '22', line: 9 }));
-  await expect(page.locator(cell(4, 2))).toHaveAttribute('aria-invalid', 'true');
   expect(progress(learner.id, 'attempts')).toBe('1');
   expect(readLocalSql(`select (locked_at is not null)::text from public.predictions where student_id='${learner.id}' and lesson_id='${posnLesson}';`)).toBe('true');
   await expect(page.getByRole('button', { name: t.pass })).toBeDisabled();
 
-  // 5. The free replay stops just before the slip: step 24 of an unknown total, the recorded sentence.
+  // 5. Where the paper first differs costs hint 1 (Owner, 28 Sep): nothing of it shows until the learner asks.
+  await expect(page.locator(`#${id}-diff`)).toHaveCount(0);
+  await expect(page.locator(cell(4, 2))).not.toHaveAttribute('aria-invalid', 'true');
+  const hint = page.waitForResponse(response => response.url().includes('/rpc/use_lesson_hint'));
+  await page.getByRole('button', { name: t.diffUnlock }).click();
+  expect((await hint).ok()).toBe(true);
+  expect(progress(learner.id, 'hints_used')).toBe('1');
+  await expect(page.locator(`#${id}-diff h4`)).toBeFocused();
+  await expect(page.locator(`#${id}-diff`)).toContainText(fill(t.diffWrong, { round: 5, column: `${fill(t.line, { n: 9 })} → sum`, mine: '22', line: 9 }));
+  await expect(page.locator(cell(4, 2))).toHaveAttribute('aria-invalid', 'true');
+
+  // The replay of the paper stops just before the slip: step 24 of an unknown total, the recorded sentence.
   const watch = page.locator(`#${id}-diff`).getByRole('button', { name: t.watchToThere });
   await watch.click();
   const dialog = page.locator('dialog.trace-replay[open]');
@@ -112,12 +121,12 @@ test('A: locked by URL, hand in with a slip, first difference, fix, XP once, res
   await expect(dialog).toHaveCount(0);
   await expect(watch).toBeFocused();
 
-  // 6. Fix the slip, finish all the rounds, hand in the program's output: 50 + 20 no hints + 10 prediction.
+  // 6. Fix the slip, finish all the rounds, hand in the program's output: 50 + 10 prediction (hint 1 used: no +20).
   await page.locator(cell(4, 2)).fill(grid[4][2]);
   await writeRounds(page, 5, rounds.rows.length - 1, (round, col) => grid[round][col]);
   await page.locator(`#${id}-answer`).fill(answer);
   await handIn(page);
-  await expect(page.locator('.lesson-celebration')).toContainText('+80 XP', { timeout: 30_000 });
+  await expect(page.locator('.lesson-celebration')).toContainText('+60 XP', { timeout: 30_000 });
   await expect(page.locator(`#${id}-result`)).toContainText(t.exact);
 
   // 7. Handing in again never pays twice.

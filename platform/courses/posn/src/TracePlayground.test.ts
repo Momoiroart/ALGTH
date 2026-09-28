@@ -64,21 +64,31 @@ describe('restoring a saved lesson', () => {
     expect(html.match(/<button[^>]*aria-pressed="(true|false)"[^>]*disabled=""/g)?.length).toBe(3);
     expect(html).toContain(traceCopy.en.predictLocked);
   });
-  it('shows the slip: not yet, the first difference in words, and the flagged cell', () => {
+  it('a failed hand-in before any hint offers the first difference for hint 1, and shows nothing of it yet', () => {
     const html = render({ initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(slip) });
     expect(html).toContain('Hand-in 1: Not yet');
     expect(html).toContain('0 of 1 point');
+    expect(html).toMatch(/<button[^>]*aria-describedby="posn-2560-q1-diff-cost"[^>]*>(<svg[\s\S]*?<\/svg>)?Show where my paper first differs — uses hint 1<\/button>/);
+    expect(html).toContain(traceCopy.en.diffCost);
+    expect(html).not.toContain('id="posn-2560-q1-diff"');
+    expect(html).not.toContain('Round 5, column');
+    expect(html).not.toContain('First difference');
+    expect(tag(html, 'posn-2560-q1-r4-c2')).not.toContain('aria-invalid');
+  });
+  it('after hint 1 the first difference is in words and the cell is flagged', () => {
+    const html = render({ initialAttempts: 1, initialHints: 1, initialPrediction: 'more', initialCode: serializeWorksheet(slip) });
     expect(html).toContain('Round 5, column “line 9 → <code translate="no" lang="en" dir="ltr">sum</code>”: your paper says 22.');
     const cell = tag(html, 'posn-2560-q1-r4-c2');
     expect(cell).toContain('aria-invalid="true"');
     expect(cell).toContain('aria-describedby="posn-2560-q1-diff"');
     expect(html).toContain('id="posn-2560-q1-diff"');
     expect(html).toContain('First difference');
+    expect(html).not.toContain(traceCopy.en.diffUnlock);
     expect(html).not.toMatch(/\b121\b/);
   });
   it('after an edit the flag is cleared and the sheet says it changed', () => {
     const edited: Worksheet = { ...slip, answer: '110' };
-    const html = render({ initialAttempts: 1, initialCode: serializeWorksheet(edited) });
+    const html = render({ initialAttempts: 1, initialHints: 1, initialCode: serializeWorksheet(edited) });
     expect(html).toContain(traceCopy.en.changedSince);
     expect(tag(html, 'posn-2560-q1-r4-c2')).not.toContain('aria-invalid');
   });
@@ -104,6 +114,7 @@ describe('Thai', () => {
   ].flatMap(text => text.split(/\{\w+\}/)).map(part => part.trim()).filter(part => /[A-Za-z]{3}/.test(part) && part.length >= 5);
   const pages = [
     render({ locale: 'th' }),
+    render({ locale: 'th', initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(slip) }),
     render({ locale: 'th', initialHints: 2, initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(slip) }),
     render({ locale: 'th', initialHints: 2, initialAnswerRevealed: true, initialCompleted: true, initialAttempts: 2 }),
   ];

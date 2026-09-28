@@ -90,7 +90,7 @@ export type Pause =
   | { kind: 'blank' }
   | null;
 /**
- * How far the FREE replay may play for a handed-in paper (exclusive step index), and why it stops.
+ * How far the replay of a handed-in paper may play (exclusive step index; it costs hint 1), and why it stops.
  * It never plays a step that shows something not already on the paper: a written cell that differs,
  * a guard cell (sum) that is empty, a round the paper does not have, the loop exit when the paper has
  * an extra round, or printed text the answer does not already contain. Non-guard blanks (x, y) play.
@@ -134,7 +134,8 @@ function gateOptions(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s:
   const options: Gate[] = [{ limit: through(table.example - 1), reason: 'example' }];
   if (s.hints >= 1) options.push({ limit: through(Math.min(table.example, lastRound - 1)), reason: 'hint1' });
   if (s.hints >= 2) options.push({ limit: through(Math.min(Math.max(table.example + 1, slip), lastRound - 1)), reason: 'hint2' });
-  if (paper) options.push({ limit: paper.limit, reason: 'paper' });
+  // Replaying the handed-in paper up to its first difference is help: it costs hint 1 (Owner, 28 Sep).
+  if (paper && s.hints >= 1) options.push({ limit: paper.limit, reason: 'paper' });
   return options;
 }
 /**
@@ -142,7 +143,7 @@ function gateOptions(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s:
  *   passed or answer revealed -> everything;
  *   otherwise the largest of: the example round (free), hint 1 -> through the round after the example,
  *   hint 2 -> through max(example + 1, the last hand-in's first difference) but never the last round,
- *   and the free replay of the last handed-in paper (paperLimit).
+ *   and, once hint 1 is used, the replay of the last handed-in paper up to its first difference (paperLimit).
  */
 export function replayLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: { passed: boolean; revealed: boolean } & GateInput): Gate {
   if (s.passed || s.revealed) return { limit: trace.steps.length, reason: 'all' };
