@@ -74,7 +74,7 @@
 @media(max-width:900px){.family-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.family-page{gap:14px}.family-child-hero{gap:12px}.family-child-hero h2{font-size:22px}.family-child-hero .explorer-avatar{width:64px;height:64px}.family-tiles{gap:8px}.family-tile{padding:12px 14px;border-radius:16px}.family-tile strong{font-size:18px}.family-status{padding:14px 16px}.family-panel{padding:16px}}
 
-.family-accept{max-width:620px;padding:32px 20px}.family-accept form{display:grid;gap:18px}.family-accept a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline}
+.family-accept{max-width:620px;padding:32px 20px}.family-staff-note{padding:14px 16px;border:1px solid var(--color-border);border-left:4px solid var(--color-primary);border-radius:12px;background:var(--color-surface);line-height:1.6}.family-accept form{display:grid;gap:18px}.family-accept a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline}
 .family-count{margin-left:8px;padding:1px 8px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:13px}
 /* Owner 28 Sep: same purpose, more life. One-time entrance motion, a colour per tile, a living explorer.
    Everything that moves is switched off for reduced motion at the end of this block. */

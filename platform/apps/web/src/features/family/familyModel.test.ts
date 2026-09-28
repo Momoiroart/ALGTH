@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bangkokDay, childCourseTotals, childStatus, completedThisWeek, gridRange, groupMoments, monthGrid, nextOpenLesson } from './familyModel';
+import { bangkokDay, childCourseTotals, childStatus, completedThisWeek, gridRange, groupMoments, inviteFailure, isStaffAccount, monthGrid, nextOpenLesson } from './familyModel';
 
 const now = Date.parse('2026-09-27T12:00:00Z');
 const classCourses = [{ class_id: 'class-a', course_id: 'luau' }, { class_id: 'class-b', course_id: 'robotics' }];
@@ -84,5 +84,20 @@ describe('calendar', () => {
   });
   it('puts an early-morning class on its Bangkok day', () => {
     expect(bangkokDay('2026-10-02T23:30:00Z')).toBe('2026-10-03');
+  });
+});
+
+describe('staff accounts and parent invitations (Owner 28 Sep)', () => {
+  it('treats teacher and admin accounts as staff, parents and adults without a role as not', () => {
+    expect(isStaffAccount(['teacher'])).toBe(true);
+    expect(isStaffAccount(['admin', 'teacher'])).toBe(true);
+    expect(isStaffAccount(['parent'])).toBe(false);
+    expect(isStaffAccount([])).toBe(false);
+  });
+  it('reads the staff refusal from the invite error body and nothing else', () => {
+    expect(inviteFailure({ error: 'staff_account' })).toBe('staff');
+    expect(inviteFailure({ error: 'operation_failed' })).toBe('other');
+    expect(inviteFailure(null)).toBe('other');
+    expect(inviteFailure('staff_account')).toBe('other');
   });
 });
