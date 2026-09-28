@@ -165,7 +165,8 @@ This checkpoint supersedes the older GPT entries below. Reviewed master is f5424
 - Done: Owner APPROVED the POSN written-test visual (29 Sep ~00:50); tablet landscape stays 2 columns.
 - Done: POSN written test merged to master db8a901 (29 Sep ~01:50) after GPT approved the last commits; post-merge unit/build/chunk gates pass, pgTAP only known live-DB drift.
 - Done (29 Sep ~02:30): Thai display-name switch for Luau lessons + student shell on claude/thai-display-name, Owner-approved wording; compliments data migration 20260929050000 applied live after backup; dev-server pre-bundling fixes the first-Luau-run reload; Plan example values replaced with synthetic ones (Owner-approved, master c815ff7).
-- In progress: POSN batch 1 (6 lessons + player extensions E1/E4) on claude/posn-batch1. Waiting: GPT source review of claude/thai-display-name, then the Owner-approved merge.
+- Done (29 Sep ~05:15): POSN batch 1 on claude/posn-batch1 (6 lessons + E1/E4), GPT source-approved, seeded live after backup, browser 34 + E4/E1 case pass, deck review/2026-09-29_0509_posn-batch1. Thai display-name switch merged to master 491b0ca.
+- Waiting: Owner visual approval + merge of claude/posn-batch1.
 - Left: Thai native read; Luau lessons/shell Thai address switch later (Owner); Owner merge approval for Claude branches.
 - Decisions made: Owner 28 Sep: adding pupils and creating student accounts is admin only everywhere; a teacher or admin account may not also be a parent; Thai learner copy addresses the child by display name (POSN first). Migrations reach master only through GPT's gate. The old claude/posn-trace-lesson branch is superseded and will not be merged.
 
