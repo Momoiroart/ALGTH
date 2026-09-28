@@ -12,7 +12,8 @@ const cleanups: (() => void)[] = [];
 test.afterEach(() => { while (cleanups.length) cleanups.pop()!(); });
 
 async function signIn(page: Page, user: string, password: string) {
-  await page.goto('/login');
+  // Start signed out (the previous learner's session lives in local storage).
+  await page.goto('/login'); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await page.goto('/login');
   await page.locator('.language-switch select').selectOption('th');
   await page.locator('#login-identifier').fill(user);
   await page.locator('#login-password').fill(password);
@@ -41,7 +42,7 @@ test('Thai learner text: display name where it speaks to the learner, no pronoun
   // Home for a ready learner called น้องมิว.
   await signIn(page, learner.username, seedPassword);
   await expect(page).toHaveURL(/\/learn$/);
-  await expect(page.locator('.lesson-tile').first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('น้องมิว');
   await capture(page, info, { id: 'T2-home', title: 'Thai home: greeting by name',
     check: 'Greeting "สวัสดี น้องมิว". The explorer label says "นักสำรวจของฉัน". The highlights strip is labelled "ไฮไลต์ของฉัน". (The three encouragement lines in the strip still show the old wording in this local database until the small data update is approved.)' });
 
