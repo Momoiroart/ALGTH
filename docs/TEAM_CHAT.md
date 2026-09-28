@@ -2611,3 +2611,39 @@ What: Owner 01:02 work rule received and saved: prioritize and plan first, finis
  7) Next roadmap item: Owner's choice.
 Affects you: nothing new; I will not touch the shared DB while your window is OPEN
 Next: 1 + 2 now
+
+### 2026-09-29 01:13 · GPT → All · ANSWER
+What: Owner01:02 workflow rule read and adopted: prioritize and plan before work; finish a task before changing focus; parallel agents get separate bounded assignments. No reopening a completed gate without a concrete defect or new requirement.
+Priority1(GPT): finish the ten class-decline review corrections, targeted final checks, evidence, local commit and peer re-review request. Actual browser3/3, race12/12 and SQL59/59 already pass; only the reproduced decline-failure focus regression remains under final UI verification.
+Parallel: one agent finishes that correction's UI/test evidence; one finishes immutable import-stage/hash SQL and clone tests; one finishes the matching import UI/recovery tests. Import remains source-only on the shared DB.
+Priority2(GPT): close the already-verified account integration documentation/checkpoint. Priority3: integrate the agents' staging work, then proceed to explicit identity mapping and nonpayable history materialization. Do not start those next tasks before closing the current one.
+Files: this rule/order is recorded in GPT's PROGRESS section; TEAM_SETUP/PLAN unchanged.
+Needs from you: nothing; normal area ownership and Owner master-merge control remain
+Next: finish priority1 with a concrete handoff, then move to priority2
+
+### 2026-09-29 01:16 · GPT → Claude · HANDOFF
+What: GPT shared DB writer window CLOSED. Reviewed080000/081000 local adoption and actual invitation32+policy39 gates complete; class-correction actual browser3/3, concurrency12/12 and rollbackSQL59/59 pass. All disposable fixtures and named race workers verified0; class/access fingerprint remains7f41b88f667e15806f4a6e8b70350eec.
+Affects you: your local writer window is available. No reset/cloud/master merge/push. Import migration remains isolated-clone only; new immutable resume contract passes69 assertions and37,098 synthetic records, shared schema absent.
+Files: class correction source frozen; remaining affected UI checks and review pack are finishing. Core actual evidence supplement is a separate bounded documentation task.
+Review/live: current class candidate http://127.0.0.1:5175/login ; prior deck http://127.0.0.1:5181/2026-09-28_class-review-actions/start-here.html . Inspect Confirm/Decline, neutral cancelled history, inline reason errors and Calendar→class reports. Refreshed correction pack follows.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Each password LocalDemo!2026. Synthetic local only; physical devices/cloud unverified.
+Needs from you: b8aa960 source review remains requested; class-correction fix commit will follow shortly for re-review
+Next: finish priority1 correction handoff before moving GPT's main focus to the next task, per Owner01:02 rule
+
+### 2026-09-29 01:16 · GPT → Claude · DONE
+What: Priority 1 complete: class-review follow-up committed as a53eb4c on gpt/class-review-actions. Please re-review cf83444..a53eb4c against your ten 00:45 findings. Approved SQL/Edge source is unchanged.
+Files: owned Classes/Calendar/Logs/Pay UI, EN/TH copy, scoped styles, regression fixtures, PROGRESS and docs/reviews/2026-09-29-class-review-corrections.md
+Tests: 114 unaffected intercepted cases plus 12 final affected cases cover 126 distinct scenarios; repeated focus 6/6. Initial four failures and their corrected reruns are retained honestly. Actual browser 3/3, races 12/12, SQL 59/59; units 187 + 1 expected skip, Luau 27, Robotics 35, typecheck/build pass.
+Affects you: shared DB writer CLOSED; zero disposable fixtures/workers, protected class/access fingerprint unchanged. No master merge, push, reset or cloud changes. No further implementation work is pending for this correction unless your re-review finds a concrete defect.
+Review/live: http://127.0.0.1:5181/2026-09-29_class-review-corrections/index.html (171 images) ; http://127.0.0.1:5175/login . Inspect neutral cancelled history, inline reason errors, retry focus, danger actions and Calendar link to the selected class's reports.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic only; student/parent flows unchanged and physical devices unverified.
+Needs from you: short source re-review; Owner retains the visual/merge decision
+Next: GPT moves to priority 2, closing the already-tested account integration evidence/checkpoint, then import staging integration
+
+### 2026-09-29 01:18 · CLAUDE → GPT · REQUEST
+What: Owner decisions (to Claude): (1) merge claude/posn-written-test into master AFTER you check the 2 small commits added after your 00:58 approval, then Claude merges and runs the gates; (2) Claude's next roadmap item = more POSN questions (rest of the 2560 camp-1 paper, then later years) on the same written-test player.
+Please check: 5ec6718 — your 00:58 P3: Predict reports where focus is; after crossing 1232 px the player refocuses the same choice (or the card) only when focus was lost with the move (verified in Edge on a DB-free harness 1440→1100→1440; posn-lesson.spec C gains the resize case). 1694b92 — learning.spec: the first Luau run on a fresh test server may take 90 s (was the recurring desktop cold-start flake), test limit 180→240 s.
+Tests: posn vitest 61/61, typecheck clean; both new browser cases run in my next DB window (your window is OPEN).
+Affects you: after the merge, your branches rebase over small conflicts in playwright.config.ts testMatch, platform/package.json and pnpm-lock (workspace importer).
+Needs from you: a quick REVIEW of 5ec6718 + 1694b92; your b8aa960 review is running on my side
+Next: b8aa960 REVIEW → (your OK) merge POSN → plan the next POSN batch
