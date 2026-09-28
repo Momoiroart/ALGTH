@@ -17,6 +17,7 @@ The actual Word and Markdown filenames use `Plan`, rather than the uppercase `PL
 1. One Thai/English application serves students, parents, teachers and admins, including people with multiple roles.
 2. A React/TypeScript Vite monorepo uses local Supabase through Phase 7; cloud deployment and a real pilot are Phase 8.
 3. Teachers create student accounts. Children sign in with usernames, choose their password at first login, then create an avatar and world.
+   - Superseded 28 Sep 2026 (Owner): only admins create student accounts and add, move or remove pupils; teachers reset passwords and send parent invites for pupils in their own classes.
 4. Reuse the robotics shell and theme logic, Luau learning and world components, and verified Classbook calculation utilities.
 5. Courses plug into a shared SDK, beginning with 18 Luau lessons and adding Robotics in Phase 7.
 6. Lessons use a 4:4:2 desktop workspace and deliberate phone/tablet layouts, with Thai text and touch interaction tested.

@@ -10,7 +10,7 @@ Algorithmics Thailand is one web app on one Supabase database, with four roles, 
 | --- | --- | --- | --- |
 | Student | Username + a password they choose (no email) | Only courses and lessons unlocked for their class, own world, avatar, XP | Own code, avatar, world, notebook |
 | Parent | Email + invite code from teacher | Linked children: progress, time spent, achievements, teacher notes | Nothing on the child's work; own profile |
-| Teacher | Email | Own classes, rosters, student progress, own schedule, own teaching logs and estimated pay | Lesson unlocks per class, student accounts in own classes, teaching logs |
+| Teacher | Email | Own classes, rosters, student progress, own schedule, own teaching logs and estimated pay | Lesson unlocks per class, password resets and parent invites for pupils in own classes, teaching logs |
 | Admin | Email | Everything in the organization | Courses, classes, rooms, calendar, pay rates, approvals, all accounts |
 
 One person can hold several roles (an admin who also teaches). A role switcher in the header, like the "Teaching studio" link in the Momoiro build, moves between the student, teacher and admin views without signing out.
@@ -74,7 +74,7 @@ About 30 Postgres tables in six groups. Every row carries `org_id` so the platfo
 
 | Group | Tables | Notes |
 | --- | --- | --- |
-| People | `orgs`, `profiles` (id = auth user, display name), `user_roles` (user, org, role), `student_profiles` (username, avatar JSON, theme color, level), `guardian_links` (parent, student, verified) | A student row is created by a teacher or admin, never by self-signup |
+| People | `orgs`, `profiles` (id = auth user, display name), `user_roles` (user, org, role), `student_profiles` (username, avatar JSON, theme color, level), `guardian_links` (parent, student, verified) | A student row is created by an admin, never by self-signup |
 | Courses | `courses`, `modules`, `lessons` (slug, type, xp\_reward, content version), `course_versions` | Lesson content lives in the course package; the database stores ids, order and rewards |
 | Classes | `classes` (course, teacher, room, default time), `class_members`, `class_lesson_access` (class, lesson, state: hidden / locked / open, open\_at) | Unlocks are per class, with an optional date to open automatically |
 | Learning | `lesson_progress` (student, lesson, status, attempts, hints\_used, time\_spent, completed\_at), `code_snapshots`, `predictions`, `notebook_entries`, `activity_events` | `activity_events` feeds the parent timeline and teacher session checks |
@@ -96,7 +96,7 @@ Row Level Security in Postgres enforces every rule below, so a bug in the fronte
 | Progress, code, notebook | Own, read + write | Linked child, read only | Students in own classes, read | All, read |
 | World and avatar | Own, read + write | Linked child, view | Own classes, view | All, view |
 | Class lesson access | — | — | Own classes, read + write | All |
-| Student accounts | — | — | Create and reset passwords in own classes | All, plus freeze / open in batch |
+| Student accounts | — | — | Reset passwords in own classes (only admins create accounts) | All, including creating accounts, plus freeze / open in batch |
 | Sessions and calendar | Own class times | Child's class times | Own sessions | All, plus rooms |
 | Teaching logs and pay | — | — | Own, write while draft or rejected | All, approve or reject |
 | Pay rates | — | — | Read | Read + write |
@@ -136,7 +136,7 @@ XP numbers to start with: lesson 50 XP, no-hint bonus 20, correct prediction 10,
 | Today | Sessions today, room, roster, one tap to start the class log |
 | My classes | Roster, progress grid (students × lessons, colored by status), who is stuck (3+ failed runs or both hints used) |
 | Lesson access | Toggle each lesson Hidden / Locked / Open for the class, or "open next lesson" at class start; optional auto-open date |
-| Students | Create accounts in bulk (CSV of names), print login cards with username + one-time code, reset password, parent invite codes |
+| Students | Reset password (new one-time code), parent invite codes. New accounts and login cards come from an admin |
 | Review | Student code snapshots and predictions, leave a comment or a star |
 | Class logs | After each session: lessons covered, attendance, note. Submit for approval |
 | My income | Current pay period, estimated pay, taught vs scheduled, breakdown by course, pay date (Classbook layout) |
@@ -149,9 +149,9 @@ The Walnut console, extended with the Classbook pages:
 | Page | What it does |
 | --- | --- |
 | Dashboard | Course-family tabs; total classes, students, completed lessons, average score; completion trend by class; top students; hours taught this period |
-| Classes | Filter by course, teacher, branch; create class from course; assign teacher, room and weekly time |
+| Classes | Filter by course, teacher, branch; create class from course; assign teacher, room and weekly time; add, move or remove pupils (admins only) |
 | Courses | Catalog cards, publish versions, set default unlock order |
-| Accounts | Students, parents and teachers; batch open / freeze; no password column |
+| Accounts | Students, parents and teachers; create student accounts in bulk (CSV of names) and print login cards with username + one-time code; batch open / freeze; no password column |
 | Account status | Per class: created, activated, frozen, not activated |
 | Calendar and rooms | All sessions by room or teacher, drag to move, conflicts blocked |
 | Teaching log review | Queue of submitted logs with an evidence check, approve or reject with a reason |
@@ -276,7 +276,7 @@ About 12 weeks for one developer working with Claude, built and tested fully on 
 | 1. Foundation | 2–3 | Schema + RLS migrations, seed data, login pages (Luau Lab style), student username login with first-login password choice, Thai/English switch, role switcher, theme tokens | pgTAP tests prove each role only sees its rows |
 | 2. Student core | 3–5 | Character creator, dashboard, course map, 4 : 4 : 2 workspace, port the 18 Luau lessons, progress saving | A seeded student finishes Foundations and progress survives logout |
 | 3. Rewards and world | 5–6 | XP ledger, levels, gift boxes, items catalog, wardrobe, My World editor, achievements, compliments | Completing a lesson grants XP once, even if the button is clicked twice |
-| 4. Teacher studio | 6–7 | Classes, rosters, bulk student accounts + login cards, lesson access toggles, progress grid, review | A locked lesson can't be opened by a student, even via direct URL |
+| 4. Teacher studio | 6–7 | Classes, rosters, password resets + parent invites, lesson access toggles, progress grid, review (bulk student accounts + login cards are on the admin side) | A locked lesson can't be opened by a student, even via direct URL |
 | 5. Parent view | 7–8 | Invite codes, child dashboard, weekly summary, world snapshot | Parent sees only linked children |
 | 6. Operations | 8–10 | Rooms, sessions, conflict constraint, calendar views, .ics export, Google Calendar import, teaching feedback history import, class logs, evidence check, pay rates, income page, admin approval, CSV export | September 2569 data reproduces the Classbook totals |
 | 7. Robotics course | 10–11 | Port prototype1 lessons and simulator into `courses/robotics` | A class can have both courses; rewards land in one world |
@@ -303,7 +303,7 @@ Build everything against the local Supabase stack; going live is linking a cloud
 1. Create a Supabase project in the Singapore region; save the database password.
 2. `supabase link --project-ref <ref>` then `supabase db push` to apply migrations.
 3. `supabase functions deploy` and `supabase secrets set` for any keys.
-4. In the dashboard: set Site URL and redirect URLs, turn off public email sign-up (accounts are created by teachers and admins), set up SMTP for parent emails, create Storage buckets `avatars` and `worlds` with policies.
+4. In the dashboard: set Site URL and redirect URLs, turn off public email sign-up (accounts are created by admins), set up SMTP for parent emails, create Storage buckets `avatars` and `worlds` with policies.
 5. Deploy the web app to Netlify with the cloud URL and anon key as environment variables.
 6. Load real data: the admin account, rooms, pay rates, the Google Calendar import, then classes and students.
 7. Keep two projects: `staging` for testing migrations, `production` for real kids. Every change goes local → staging → production.
