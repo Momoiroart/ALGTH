@@ -30,13 +30,16 @@ async function settled(page: Page) {
   // Let one-time entrance animations settle so colour checks see the final colours. Content that loads
   // later starts new animations, so keep waiting until none is running (idle loops never end: skip them).
   await expect.poll(() => page.evaluate(async () => {
-    const running = () => document.getAnimations().filter(animation => animation.playState === 'running' && animation.effect?.getComputedTiming().iterations !== Infinity);
+    const running = () => document.getAnimations().filter(animation => (animation.pending || animation.playState === 'running') && animation.effect?.getComputedTiming().iterations !== Infinity);
     await Promise.all(running().map(animation => animation.finished.catch(() => undefined)));
     await new Promise(resolve => setTimeout(resolve, 150));
     return running().length;
   }), { timeout: 10_000 }).toBe(0);
 }
 async function accessible(page: Page) {
+  // Colour checks look at the final page: turn entrance animations off (same colours, no fade-in),
+  // since content that arrives later would otherwise start new fades during the scan.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await settled(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
@@ -221,13 +224,16 @@ test('parent sees only the verified child, with that child’s own courses; logo
   await expect(page.locator('.family-status h2')).toHaveText(/^(Learning this week|Ready to start|A quiet week|Waiting for the first lesson)$/);
   await expect(page.locator('.family-tiles .family-tile')).toHaveCount(4);
   await expect(page.locator('.family-tile', { hasText: 'Next class' })).toBeVisible();
+  // Tiles are shortcuts: Course progress jumps to course status.
+  await page.locator('.family-tile', { hasText: 'Course progress' }).click();
+  await expect(page.locator('#family-courses')).toBeInViewport();
   // Teacher reports come before course status; the class calendar opens a class's details in a pop-up.
-  const reports = (await page.locator('.family-reports').boundingBox())!; const courses = (await page.locator('.family-courses').boundingBox())!;
-  expect(reports.y).toBeLessThan(courses.y);
+  // Both positions read at the same moment (a tile click above may still be smooth-scrolling).
+  expect(await page.evaluate(() => document.querySelector('.family-reports')!.getBoundingClientRect().top < document.querySelector('.family-courses')!.getBoundingClientRect().top)).toBe(true);
   const calendar = page.locator('.family-calendar');
   await expect(calendar.getByRole('table')).toBeVisible(); await page.waitForLoadState('networkidle');
-  for (let i = 0; i < 3 && !(await calendar.locator('.calendar-class').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await page.waitForLoadState('networkidle'); }
-  await calendar.locator('.calendar-class').first().click();
+  for (let i = 0; i < 3 && !(await calendar.locator('.fam-calendar-list button').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await page.waitForLoadState('networkidle'); }
+  await calendar.locator('.fam-calendar-list button').first().click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading')).toHaveText('Demo Class A');
   await expect(dialog).toContainText('Length'); await expect(dialog).toContainText('minutes');

@@ -19,6 +19,7 @@ export const familyTh: FamilyCopy = {
     quiet: { title: 'สัปดาห์ที่เงียบ', body: () => '7 วันที่ผ่านมายังไม่มีการเรียนหรือทดลองโค้ด ชั้นเรียนครั้งถัดไปเป็นโอกาสดีที่จะเริ่มใหม่' },
     waiting: { title: 'รอบทเรียนแรก', body: () => 'ครูจะเปิดบทเรียนให้ชั้นเรียนเร็ว ๆ นี้' },
   },
+  goTo: (section: string) => `ไปที่${section}`, celebrate: 'ฉลองอีกครั้ง', sayHi: (name: string) => `ทักทายนักสำรวจของ ${name}`, hi: 'สวัสดี!',
   tileWeek: 'สัปดาห์นี้', tileWeekValue: (lessons: number) => `${lessons} บท`, tileWeekSub: (runs: number) => `ทดลองโค้ด ${runs} ครั้ง`,
   tileCourse: 'ความก้าวหน้า', tileCourseSub: (done: number, open: number) => `${done} จาก ${open} บทที่เปิด`, tileCourseNone: 'ยังไม่มีบทที่เปิด',
   tileNext: 'ชั้นเรียนถัดไป', tileNextNone: 'ยังไม่มีตาราง',

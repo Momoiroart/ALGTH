@@ -33,31 +33,33 @@ export function FamilyCalendar({ classIds, className }: { classIds: string[]; cl
   const monthSessions = (sessions.data?.sessions ?? []).filter(session => bangkokDay(session.starts_at).startsWith(monthKey));
   const monthHasClasses = [...byDay.keys()].some(key => key.startsWith(`${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`));
 
-  return <section className="family-panel family-calendar" aria-labelledby="family-calendar-title">
+  return <section className="family-panel family-calendar" id="family-calendar" aria-labelledby="family-calendar-title">
     <h2 id="family-calendar-title"><CalendarDays size={20} aria-hidden="true"/>{t.calendar}</h2>
-    <div className="calendar-bar">
-      <button type="button" className="calendar-nav" onClick={() => move(-1)} aria-label={t.prevMonth}><ChevronLeft size={18}/></button>
+    <div className="fam-calendar-bar">
+      <button type="button" className="fam-calendar-nav" onClick={() => move(-1)} aria-label={t.prevMonth}><ChevronLeft size={18}/></button>
       <strong aria-live="polite">{monthLabel}</strong>
-      <button type="button" className="calendar-nav" onClick={() => move(1)} aria-label={t.nextMonth}><ChevronRight size={18}/></button>
-      <button type="button" className="calendar-today" onClick={() => { const [year, month] = today.split('-').map(Number); setCursor({ year, month: month - 1 }); }}>{t.thisMonth}</button>
+      <button type="button" className="fam-calendar-nav" onClick={() => move(1)} aria-label={t.nextMonth}><ChevronRight size={18}/></button>
+      <button type="button" className="fam-calendar-today" onClick={() => { const [year, month] = today.split('-').map(Number); setCursor({ year, month: month - 1 }); }}>{t.thisMonth}</button>
     </div>
     {sessions.isError ? <p role="status">{t.calendarUnavailable}</p> : <>
-      <table className="calendar-grid">
+      <table className="fam-calendar-grid">
         <thead><tr>{weekdays.map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
-        <tbody>{weeks.map(week => <tr key={week[0].key}>{week.map(day => <td key={day.key} data-out={!day.inMonth || undefined} data-today={day.key === today || undefined}>
-          <span className="calendar-day">{day.day}</span>
-          {(byDay.get(day.key) ?? []).map(session => <button key={session.id} type="button" className="calendar-class" data-status={session.status} onClick={() => setSelected(session)} aria-label={t.sessionOpen(className(session.class_id), time(session.starts_at))}>
-            <span className="calendar-class-time">{time(session.starts_at)}</span><span className="calendar-class-name">{className(session.class_id)}</span>
+        <tbody key={monthKey} className="fam-calendar-body">{weeks.map(week => <tr key={week[0].key}>{week.map(day => <td key={day.key} data-out={!day.inMonth || undefined} data-today={day.key === today || undefined}>
+          <span className="fam-calendar-day">{day.day}</span>
+          {/* Phones show dots here and use the list below (large tap targets) to open a class. */}
+          {byDay.has(day.key) && <span className="fam-calendar-dots" aria-hidden="true">{byDay.get(day.key)!.map(session => <i key={session.id} data-status={session.status}/>)}</span>}
+          {(byDay.get(day.key) ?? []).map(session => <button key={session.id} type="button" className="fam-calendar-class" data-status={session.status} onClick={() => setSelected(session)} aria-label={t.sessionOpen(className(session.class_id), time(session.starts_at))}>
+            <span className="fam-calendar-class-time">{time(session.starts_at)}</span><span className="fam-calendar-class-name">{className(session.class_id)}</span>
           </button>)}
         </td>)}</tr>)}</tbody>
       </table>
-      {!sessions.isPending && !monthHasClasses && <p className="calendar-empty">{t.noSessionsMonth}</p>}
+      {!sessions.isPending && !monthHasClasses && <p className="fam-calendar-empty">{t.noSessionsMonth}</p>}
       {/* The same classes as a list, for reading at a glance; each opens the same details. */}
-      {monthSessions.length > 0 && <><h3 className="calendar-list-title">{t.monthList}</h3>
-        <ul className="calendar-list">{monthSessions.map(session => <li key={session.id}><button type="button" onClick={() => setSelected(session)} data-status={session.status} data-past={Date.parse(session.ends_at) < Date.now() || undefined}>
-          <span className="calendar-list-date"><b>{new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'Asia/Bangkok' }).format(new Date(session.starts_at))}</b><small>{new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'Asia/Bangkok' }).format(new Date(session.starts_at))}</small></span>
-          <span className="calendar-list-text"><strong>{className(session.class_id)}</strong><small>{time(session.starts_at)}–{time(session.ends_at)} · {t.kinds[session.kind] ?? session.kind}</small></span>
-          <span className="calendar-list-status">{session.status === 'cancelled' ? t.statusCancelled : Date.parse(session.ends_at) < Date.now() ? t.statusDone : t.statusScheduled}</span>
+      {monthSessions.length > 0 && <><h3 className="fam-calendar-list-title">{t.monthList}</h3>
+        <ul className="fam-calendar-list">{monthSessions.map(session => <li key={session.id}><button type="button" onClick={() => setSelected(session)} data-status={session.status} data-past={Date.parse(session.ends_at) < Date.now() || undefined}>
+          <span className="fam-calendar-list-date"><b>{new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'Asia/Bangkok' }).format(new Date(session.starts_at))}</b><small>{new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'Asia/Bangkok' }).format(new Date(session.starts_at))}</small></span>
+          <span className="fam-calendar-list-text"><strong>{className(session.class_id)}</strong><small>{time(session.starts_at)}–{time(session.ends_at)} · {t.kinds[session.kind] ?? session.kind}</small></span>
+          <span className="fam-calendar-list-status">{session.status === 'cancelled' ? t.statusCancelled : Date.parse(session.ends_at) < Date.now() ? t.statusDone : t.statusScheduled}</span>
         </button></li>)}</ul></>}
     </>}
     <SessionDialog session={selected} room={sessions.data?.rooms.find(room => room.id === selected?.room_id)?.name} className={className} onClose={() => setSelected(null)}/>
@@ -71,9 +73,9 @@ function SessionDialog({ session, room, className, onClose }: { session: Session
   const when = (value: string) => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date(value));
   const minutes = session ? Math.round((Date.parse(session.ends_at) - Date.parse(session.starts_at)) / 60000) : 0;
   const status = !session ? '' : session.status === 'cancelled' ? t.statusCancelled : Date.parse(session.ends_at) < Date.now() ? t.statusDone : t.statusScheduled;
-  return <dialog ref={dialog} className="calendar-dialog" aria-labelledby="calendar-dialog-title" onClose={onClose} onClick={event => { if (event.target === dialog.current) onClose(); }}>
+  return <dialog ref={dialog} className="fam-calendar-dialog" aria-labelledby="fam-calendar-dialog-title" onClose={onClose} onClick={event => { if (event.target === dialog.current) onClose(); }}>
     {session && <>
-      <header><h3 id="calendar-dialog-title">{className(session.class_id)}</h3><button type="button" className="calendar-close" onClick={onClose} aria-label={t.close}><X size={20}/></button></header>
+      <header><h3 id="fam-calendar-dialog-title">{className(session.class_id)}</h3><button type="button" className="fam-calendar-close" onClick={onClose} aria-label={t.close}><X size={20}/></button></header>
       <dl>
         <div><dt><CalendarDays size={16} aria-hidden="true"/>{t.detailWhen}</dt><dd>{when(session.starts_at)}</dd></div>
         <div><dt><Clock3 size={16} aria-hidden="true"/>{t.detailLength}</dt><dd>{t.detailMinutes(minutes)}</dd></div>

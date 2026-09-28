@@ -37,7 +37,7 @@
 .progress-card .stars{margin:0;display:flex;align-items:center;gap:6px;color:var(--color-ink);font-weight:800}.progress-card .stars svg{color:#b98400}
 .section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px}
 .section-heading a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--color-primary);font-weight:800;text-decoration:none}
-.unit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:12px}
+.unit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:12px}
 .unit-card{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border-radius:22px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);text-decoration:none}
 .unit-card:hover{border-color:var(--color-primary)}
 .unit-card h3{margin:0;font-size:19px}
@@ -120,3 +120,6 @@
 @keyframes path-ping{70%{box-shadow:0 0 0 10px transparent}}
 .badge-list svg{animation:fun-bob 2.4s ease-in-out 3}
 @media(prefers-reduced-motion:reduce){.student-home>*,.hero-deco svg,.hero-explorer .explorer-avatar,.progress-ring .fill,.xp-bar span,.unit-bar span,.unit-tab-bar span,.path-steps li:first-child .path-dot,.badge-list svg{animation:none!important}.unit-card,.lesson-tile,.next-card-art{transition:none}}
+.me-page{display:grid;gap:16px;align-items:start}
+.me-page .onboarding-page{min-height:0;margin:0}
+@media(min-width:1280px){.me-page{grid-template-columns:minmax(0,1.7fr) minmax(360px,1fr)}.me-page>.lesson-header{grid-column:1/-1}.me-page .theme-preferences{margin:0}}

@@ -17,6 +17,7 @@ export const familyEn = {
     quiet: { title: 'A quiet week', body: () => 'No lessons or code tries in the last 7 days. The next class is a good time to pick it up again.' },
     waiting: { title: 'Waiting for the first lesson', body: () => 'The teacher will open lessons for the class soon.' },
   },
+  goTo: (section: string) => `Go to ${section}`, celebrate: 'Celebrate again', sayHi: (name: string) => `Say hi to ${name}’s explorer`, hi: 'Hi!',
   tileWeek: 'This week', tileWeekValue: (lessons: number) => lessons === 1 ? '1 lesson' : `${lessons} lessons`, tileWeekSub: (runs: number) => runs === 1 ? '1 code try' : `${runs} code tries`,
   tileCourse: 'Course progress', tileCourseSub: (done: number, open: number) => `${done} of ${open} open lessons`, tileCourseNone: 'No lessons open yet',
   tileNext: 'Next class', tileNextNone: 'Not scheduled yet',

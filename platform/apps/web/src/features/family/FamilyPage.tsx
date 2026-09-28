@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, CalendarDays, CheckCircle2, Code2, MessageSquareText, Moon, Sparkles, Sprout, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, Code2, MessageSquareText, Moon, Quote, Sparkles, Sprout, Trophy, Users, type LucideIcon } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { Avatar } from '../student/Avatar';
@@ -99,8 +99,38 @@ function InviteForm() {
 
 const statusIcon: Record<ChildStatus, LucideIcon> = { active: Sparkles, starting: Sprout, quiet: Moon, waiting: CalendarDays };
 
-function Tile({ icon: Icon, title, value, sub }: { icon: LucideIcon; title: string; value: string; sub?: string }) {
-  return <div className="family-tile"><dt><Icon size={18} aria-hidden="true"/>{title}</dt><dd><strong>{value}</strong>{sub && <small>{sub}</small>}</dd></div>;
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Counts a number up from 0 when it first appears (instant with reduced motion). */
+function useCountUp(target: number, duration = 700) {
+  const [value, setValue] = useState(() => (reducedMotion() ? target : 0));
+  useEffect(() => {
+    if (reducedMotion()) { setValue(target); return; }
+    let frame = 0; const start = performance.now();
+    const step = (now: number) => { const share = Math.min(1, (now - start) / duration); setValue(Math.round(target * (1 - (1 - share) ** 3))); if (share < 1) frame = requestAnimationFrame(step); };
+    frame = requestAnimationFrame(step); return () => cancelAnimationFrame(frame);
+  }, [target, duration]);
+  return value;
+}
+
+/** Scroll to a section and let it glow briefly, so the parent sees where they landed. */
+function goTo(id: string) {
+  const target = document.getElementById(id); if (!target) return;
+  target.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  target.classList.remove('family-flash'); void target.offsetWidth; target.classList.add('family-flash');
+}
+
+function Tile({ icon: Icon, title, value, sub, target, art }: { icon: LucideIcon; title: string; value: string; sub?: string; target: string; art?: React.ReactNode }) {
+  const t = useFamilyCopy();
+  return <button type="button" className="family-tile" onClick={() => goTo(target)} aria-describedby={undefined} title={t.goTo(title)}>
+    <span className="family-tile-title"><Icon size={18} aria-hidden="true"/>{title}<ArrowRight className="family-tile-go" size={16} aria-hidden="true"/></span>
+    <span className="family-tile-body">{art}<span><strong>{value}</strong>{sub && <small>{sub}</small>}</span></span>
+  </button>;
+}
+
+function TileRing({ share }: { share: number }) {
+  const r = 18; const length = 2 * Math.PI * r;
+  return <svg className="family-tile-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r={r}/><circle cx="22" cy="22" r={r} className="fill" strokeDasharray={`${share * length} ${length}`} style={{ ['--ring-from' as string]: share * length }} transform="rotate(-90 22 22)"/></svg>;
 }
 
 export function FamilyPage() {
@@ -115,36 +145,43 @@ export function FamilyPage() {
   const courseName = (id: string) => { const course = data?.courses.find(item => item.id === id); return label(course?.title, auth.locale, course?.slug); };
   const className = (id: string) => data?.classes.find(c => c.id === id)?.name || t.classFallback;
 
+  // Numbers that count up need hooks at the top level, so they are computed before the summary.
+  const weekCount = data ? completedThisWeek(data.progress) : 0;
+  const openCount = data ? data.totals.reduce((sum, total) => sum + total.open, 0) : 0;
+  const doneCount = data ? data.totals.reduce((sum, total) => sum + total.completed, 0) : 0;
+  const weekShown = useCountUp(weekCount); const percentShown = useCountUp(openCount ? Math.round(doneCount / openCount * 100) : 0);
+  const [party, setParty] = useState(0); const [waving, setWaving] = useState(false);
   let summary = null;
   if (data) {
     const completed = new Set(data.progress.filter(row => row.status === 'completed').map(row => row.lesson_id));
-    const week = completedThisWeek(data.progress);
-    const open = data.totals.reduce((sum, total) => sum + total.open, 0); const done = data.totals.reduce((sum, total) => sum + total.completed, 0);
+    const week = weekCount; const open = openCount; const done = doneCount;
     const status = childStatus({ openLessons: open, completedTotal: completed.size, completedWeek: week, runsWeek: data.weekRuns });
     const StatusIcon = statusIcon[status]; const next = data.sessions[0]; const note = data.notes[0];
     const moments = groupMoments(data.events);
     const courses = [...data.totals].sort((a, b) => courseName(a.courseId).localeCompare(courseName(b.courseId)));
     summary = <div className="family-layout">
       <section className="family-status" data-status={status} aria-labelledby="family-status-title">
-        <span className="family-status-icon" aria-hidden="true"><StatusIcon size={26}/></span>
-        {status === 'active' && <span className="family-confetti" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i}/>)}</span>}
+        {status === 'active'
+          ? <button type="button" className="family-status-icon" onClick={() => setParty(value => value + 1)} aria-label={t.celebrate}><StatusIcon size={26} aria-hidden="true"/></button>
+          : <span className="family-status-icon" aria-hidden="true"><StatusIcon size={26}/></span>}
+        {status === 'active' && <span key={party} className="family-confetti" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i}/>)}</span>}
         <div><h2 id="family-status-title">{t.status[status].title}</h2><p>{t.status[status].body(week, data.weekRuns)}</p></div>
       </section>
-      <dl className="family-tiles">
-        <Tile icon={BookOpen} title={t.tileWeek} value={t.tileWeekValue(week)} sub={t.tileWeekSub(data.weekRuns)}/>
-        <Tile icon={CheckCircle2} title={t.tileCourse} value={open ? `${Math.round(done / open * 100)}%` : '–'} sub={open ? t.tileCourseSub(done, open) : t.tileCourseNone}/>
+      <div className="family-tiles">
+        <Tile icon={BookOpen} title={t.tileWeek} value={t.tileWeekValue(weekShown)} sub={t.tileWeekSub(data.weekRuns)} target="family-moments"/>
+        <Tile icon={CheckCircle2} title={t.tileCourse} value={open ? `${percentShown}%` : '–'} sub={open ? t.tileCourseSub(done, open) : t.tileCourseNone} target="family-courses" art={open ? <TileRing share={done / open}/> : undefined}/>
         {/* A failed request says so; it never pretends there is nothing scheduled or nothing written. */}
-        <Tile icon={CalendarDays} title={t.tileNext} value={data.sessionsUnavailable ? t.tileUnavailable : next ? day(next.starts_at) : t.tileNextNone} sub={!data.sessionsUnavailable && next ? className(next.class_id) : undefined}/>
-        <Tile icon={MessageSquareText} title={t.tileNote} value={data.notesUnavailable ? t.tileUnavailable : note ? note.body : t.tileNoteNone} sub={!data.notesUnavailable && note ? date(note.created_at) : undefined}/>
-      </dl>
+        <Tile icon={CalendarDays} title={t.tileNext} value={data.sessionsUnavailable ? t.tileUnavailable : next ? day(next.starts_at) : t.tileNextNone} sub={!data.sessionsUnavailable && next ? className(next.class_id) : undefined} target="family-calendar"/>
+        <Tile icon={MessageSquareText} title={t.tileNote} value={data.notesUnavailable ? t.tileUnavailable : note ? note.body : t.tileNoteNone} sub={!data.notesUnavailable && note ? date(note.created_at) : undefined} target="family-reports"/>
+      </div>
       {/* Teacher reports, then course status, one under the other; the class calendar runs down the side. */}
-      <section className="family-panel family-reports"><h2><MessageSquareText size={20} aria-hidden="true"/>{t.teacherWord}</h2>
+      <section className="family-panel family-reports" id="family-reports"><h2><MessageSquareText size={20} aria-hidden="true"/>{t.teacherWord}</h2>
         {data.notesUnavailable ? <p role="status">{t.notesUnavailable}</p> : !data.notes.length ? <p>{t.noNotes}</p> : <>
-          <ul className="family-notes">{data.notes.slice(0, 3).map(item => <li key={item.id}><p>{item.body}</p><small>{date(item.created_at)}</small></li>)}</ul>
+          <ul className="family-notes">{data.notes.slice(0, 3).map(item => <li key={item.id}><Quote className="family-quote" size={22} aria-hidden="true"/><p>{item.body}</p><small>{date(item.created_at)}</small></li>)}</ul>
           {data.notes.length > 3 && <details><summary>{t.allNotes(data.notes.length)}</summary><ul className="family-notes">{data.notes.slice(3).map(item => <li key={item.id}><p>{item.body}</p><small>{date(item.created_at)}</small></li>)}</ul></details>}
         </>}
       </section>
-      <section className="family-panel family-courses"><h2><BookOpen size={20} aria-hidden="true"/>{t.courses}</h2>
+      <section className="family-panel family-courses" id="family-courses"><h2><BookOpen size={20} aria-hidden="true"/>{t.courses}</h2>
         {!courses.length ? <p>{t.noCourses}</p> : courses.map(total => {
           const upNext = nextOpenLesson(total.courseId, data.lessons, data.open, completed);
           return <div className="family-course" key={total.courseId}>
@@ -165,7 +202,7 @@ export function FamilyPage() {
         <section className="family-panel"><h2><Trophy size={20} aria-hidden="true"/>{t.achievements}</h2>
           {!data.awards.length ? <p>{t.noAchievements}</p> : <ul className="family-badges">{data.awards.map(item => <li key={item.achievement_id}><Trophy size={16} aria-hidden="true"/>{label((item.achievements as unknown as { name: Label })?.name, auth.locale, item.achievement_id)}<small>{date(item.awarded_at)}</small></li>)}</ul>}
         </section>
-        <section className="family-panel family-timeline"><h2><Code2 size={20} aria-hidden="true"/>{t.moments}</h2>
+        <section className="family-panel family-timeline" id="family-moments"><h2><Code2 size={20} aria-hidden="true"/>{t.moments}</h2>
           {!moments.length ? <p>{t.noMoments}</p> : <>
             <ol>{moments.slice(0, 5).map(group => <Moment key={group.event.id} event={group.event} count={group.count} lessons={data.lessons} date={date}/>)}</ol>
             {moments.length > 5 && <details><summary>{t.allMoments(moments.length)}</summary><ol>{moments.slice(5).map(group => <Moment key={group.event.id} event={group.event} count={group.count} lessons={data.lessons} date={date}/>)}</ol></details>}
@@ -183,7 +220,10 @@ export function FamilyPage() {
       : <>
         {children.data.length > 1 && <div className="family-child-picker" role="group" aria-label={t.chooseChild}>{children.data.map(item => <button key={item.id} type="button" aria-pressed={item.id === childId} onClick={() => setChosen(item.id)}>{item.display_name}</button>)}</div>}
         <section className="family-child-hero">
-          <span className="family-explorer"><Avatar value={child?.avatar as Record<string, unknown>} label={t.childExplorer} size={88} bare/></span>
+          <button type="button" className="family-explorer" data-waving={waving || undefined} aria-label={t.sayHi(child?.display_name ?? '')} onClick={() => { setWaving(true); window.setTimeout(() => setWaving(false), 1400); }}>
+            {waving && <span className="family-hi" role="status">{t.hi}</span>}
+            <Avatar value={child?.avatar as Record<string, unknown>} decorative size={88} bare/>
+          </button>
           <div><h2>{child?.display_name}</h2>
             <p>{[child?.world_name, data?.classes.map(c => c.name).join(', ')].filter(Boolean).join(' · ')}</p>
             {data && <p className="family-level"><span>{t.levelXp(Math.floor(data.xp / 200) + 1, data.xp)}</span><span>{t.totalMinutes(Math.floor(data.progress.reduce((sum, row) => sum + row.time_spent_seconds, 0) / 60))}</span></p>}
