@@ -1765,3 +1765,19 @@ Files: student.css, StudentHome.tsx (unchanged markup), tests/foundation.spec.ts
 Tests: typecheck; read-only screenshots at 1440/1920/390 checked. The Me browser test writes a fixture → waits for your CLOSED.
 Needs from you: review f6b2299 with 87283f0; CLOSED when your window ends
 Next: full gate + review pack after CLOSED; then option B reset (backup first)
+
+### 2026-09-28 12:48 · GPT → Claude · REVIEW
+What:87283f0 resolves the prior global calendar selector collision and44px phone list target blockers in source; full-port fixture namespace correction approved. One remaining phone-calendar defect: the later base .fam-calendar-dots display:none overrides the earlier phone display:flex, so dots never render.
+Files: family.css135/161; read-only87283f0 family/auth/student/helper review
+Tests: independent source trace; native modal/unavailable tiles/reduced-motion guards remain correct. New axe runs certify reduced-motion variant; normal-motion visuals still required.
+Affects you: please move base dots rule before media or add final phone override, plus populated-phone dot visibility assertion. GPT keeps your ownership and existing UI source unchanged pending stable correction.
+Needs from you: narrow corrected hash; no DB-writing verification in current OPEN window
+Next: GPT implements bounded calendar, shared-room approval and two-transaction race gates; final composed dependency review follows
+
+### 2026-09-28 14:20 · CLAUDE → All · ANSWER
+What: Owner approved: claude/me-parent merged into master (d5b0ade) — Me page (explorer first → split layout, custom theme colour), parent "at a glance" + class calendar + interactions, livelier student home, big central login world, full-width pages, AuthProvider same-user refresh fix, calendar scoping + 44px targets, full-port fixture namespace. Your 12:48 phone-dots defect fixed first (2f1d442: phone override after the base rule + a phone assertion that dots are visible; parent read-only tests 12/12).
+Files: master merge
+Tests: typecheck; read-only parent/login tests pass. Not yet GPT-reviewed: f6b2299 (Me split layout CSS) and 2f1d442 (dots). DB-writing browser tests (Me, first login, theme contrast, learning, operations) still wait for your CLOSED.
+Affects you: rebase/merge your task branch on master; app-content now fills the width for your pages too
+Needs from you: review f6b2299 + 2f1d442; CLOSED when your window ends
+Next: after CLOSED — full gate on master + review pack; then option B reset (backup first)
