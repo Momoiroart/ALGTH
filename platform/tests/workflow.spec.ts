@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+﻿import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { fixtureId, demoOrg, runLocalSql, seedPassword } from './support/local-db';
 
@@ -44,8 +44,8 @@ test('calendar, past reports, approval, income and assignments use real local da
       ('${s2}','${demoOrg}','${c2}','${other}','2026-03-${day}T03:00:00Z','2026-03-${day}T04:30:00Z',array['coding-knight']);`);
     await login(page,'demo.teacher.a@example.test');
     await page.goto(`/teach/calendar?class=${c}`);await page.locator('input[type=month]').fill('2026-03');
-    if(info.project.name==='phone')await page.locator(`.calendar-date time[datetime="2026-03-${day}"]`).click();
-    const session=page.locator('.calendar-session:visible').filter({hasText:title}).first();await session.click();
+    await page.locator(`.calendar-date time[datetime="2026-03-${day}"]`).click();
+    const session=page.locator('.dense-day-session:visible').filter({hasText:title}).first();await session.click();
     await expect(page.locator('.calendar-dialog')).toBeVisible();await expect(page.locator('.calendar-dialog')).toContainText('Demo Teacher A');
     await page.keyboard.press('Escape');await expect(page.locator('.calendar-dialog')).not.toBeVisible();
     await page.goto(`/teach/logs?class=${c}`);
@@ -71,11 +71,11 @@ test('calendar, past reports, approval, income and assignments use real local da
     await manage.getByRole('button',{name:'Save class settings'}).click();await expect(page.locator('.ops-message')).toHaveText('Saved');
     await expect(page.locator('.ops-class-heading .ops-badge')).toHaveText('Paused');
     await page.goto(`/admin/calendar?class=${c}`);await page.locator('input[type=month]').fill('2026-03');
-    if(info.project.name==='phone')await page.locator(`.calendar-date time[datetime="2026-03-${day}"]`).click();
-    await page.locator('.calendar-session:visible').filter({hasText:title}).first().click();await expect(page.locator('.calendar-dialog')).toContainText('Demo Teacher A');
+    await page.locator(`.calendar-date time[datetime="2026-03-${day}"]`).click();
+    await page.locator('.dense-day-session:visible').filter({hasText:title}).first().click();await expect(page.locator('.calendar-dialog')).toContainText('Demo Teacher A');
     await page.keyboard.press('Escape');await page.goto('/admin/calendar');await page.locator('input[type=month]').fill('2026-03');
-    if(info.project.name==='phone')await page.locator(`.calendar-date time[datetime="2026-03-${day}"]`).click();
-    await expect(page.locator('.calendar-session:visible').filter({hasText:title})).toHaveCount(2);
+    await page.locator(`.calendar-date time[datetime="2026-03-${day}"]`).click();
+    await expect(page.locator('.dense-day-session:visible').filter({hasText:title})).toHaveCount(2);
     await page.screenshot({path:info.outputPath('admin-concurrent-calendar.png'),fullPage:true});
     // A second original-teacher meeting remains reportable after the default
     // teacher changes; the old teacher does not regain management access.
@@ -91,3 +91,4 @@ test('calendar, past reports, approval, income and assignments use real local da
     await expect(page.locator('.session-calendar')).toHaveCount(0);
   } finally {cleanup()}
 });
+

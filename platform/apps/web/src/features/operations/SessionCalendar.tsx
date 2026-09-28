@@ -10,16 +10,18 @@ export interface SessionCalendarProps {
   sessions: Row[]; month: string; onMonthChange: (value: string) => void;
   selectedDate?: string; onSelectDate?: (value: string) => void;
   onSelectSession?: (session: Row) => void; locale: 'en' | 'th'; titleForSession: (session: Row) => string;
+  /** Dense staff calendar uses a single day agenda outside the month grid. */
+  summaryOnly?: boolean;
 }
 
-export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, onSelectDate, onSelectSession, locale, titleForSession }: SessionCalendarProps) {
+export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, onSelectDate, onSelectSession, locale, titleForSession, summaryOnly = false }: SessionCalendarProps) {
   const copy = locale === 'en' ? calendarEn : calendarTh;
   const id = useId();
   const groups = groupSessionsByDay(sessions, month);
   const today = bangkokDay(Date.now());
   const formatDay = (day: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'Asia/Bangkok' }).format(new Date(`${day}T12:00:00+07:00`));
   const time = (value: string) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date(value));
-  return <section className="session-calendar" aria-labelledby={`${id}-title`}>
+  return <section className="session-calendar" data-summary-only={summaryOnly} aria-labelledby={`${id}-title`}>
     <header className="calendar-heading">
       <div><h2 id={`${id}-title`}>{new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' }).format(new Date(`${month}-01T12:00:00+07:00`))}</h2><small>{copy.timezone}</small></div>
       <div className="calendar-navigation">
@@ -33,15 +35,15 @@ export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, 
     <div className="calendar-days">
       {monthDays(month).map((day, i) => day ? <div key={day} className="calendar-day" data-today={day === today} data-selected={day === selectedDate}>
         <button type="button" className="calendar-date" data-cancelled={groups.get(day)?.some((s) => s.status === 'cancelled')} aria-label={`${copy.chooseDay}: ${formatDay(day)} · ${groups.get(day)?.length ?? 0} ${copy.sessionCount}${groups.get(day)?.some((s) => s.status === 'cancelled') ? ` · ${copy.statuses.cancelled}` : ''}`} aria-pressed={day === selectedDate} onClick={() => onSelectDate?.(day)}><time dateTime={day}>{Number(day.slice(-2))}</time>{!!groups.get(day)?.length && <small className="calendar-date-count" aria-hidden="true">{groups.get(day)!.length}</small>}</button>
-        <div className="calendar-day-sessions">{(groups.get(day) ?? []).map((s) => <button type="button" key={s.id} className="calendar-session" data-status={s.status} onClick={() => onSelectSession ? onSelectSession(s) : onSelectDate?.(day)}>
+        {!summaryOnly && <div className="calendar-day-sessions">{(groups.get(day) ?? []).map((s) => <button type="button" key={s.id} className="calendar-session" data-status={s.status} onClick={() => onSelectSession ? onSelectSession(s) : onSelectDate?.(day)}>
           <span>{time(s.starts_at)}–{time(s.ends_at)}</span><strong>{titleForSession(s)}</strong><small>{copy.statuses[s.status] ?? s.status}</small>
-        </button>)}</div>
+        </button>)}</div>}
       </div> : <div key={`empty-${i}`} className="calendar-empty" aria-hidden="true" />)}
     </div>
-    <div className="calendar-mobile-agenda">
+    {!summaryOnly && <div className="calendar-mobile-agenda">
       <h3>{selectedDate ? formatDay(selectedDate) : copy.selectedDay}</h3>
       {(groups.get(selectedDate ?? '') ?? []).length === 0 && <p className="ops-muted">{copy.noDaySessions}</p>}
       {(groups.get(selectedDate ?? '') ?? []).map((s) => <button type="button" key={s.id} className="calendar-session" data-status={s.status} onClick={() => onSelectSession?.(s)}><span>{time(s.starts_at)}–{time(s.ends_at)}</span><strong>{titleForSession(s)}</strong><small>{copy.statuses[s.status] ?? s.status}</small></button>)}
-    </div>
+    </div>}
   </section>;
 }

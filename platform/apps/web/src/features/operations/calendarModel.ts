@@ -9,6 +9,13 @@ export function bangkokDay(value: string | number | Date): string {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 export const bangkokMonth = (value: string | number | Date) => bangkokDay(value).slice(0, 7);
+/** Half-open month window for PostgREST interval-overlap reads. */
+export function bangkokMonthBounds(month: string): { start: string; end: string } {
+  return {
+    start: new Date(`${month}-01T00:00:00+07:00`).toISOString(),
+    end: new Date(`${shiftMonth(month, 1)}-01T00:00:00+07:00`).toISOString(),
+  };
+}
 export function shiftMonth(month: string, amount: number): string {
   const [year, number] = month.split('-').map(Number);
   return new Date(Date.UTC(year, number - 1 + amount, 1)).toISOString().slice(0, 7);
@@ -24,10 +31,25 @@ export function monthDays(month: string): (string | null)[] {
 }
 export function groupSessionsByDay(sessions: Row[], month: string): Map<string, Row[]> {
   const grouped = new Map<string, Row[]>();
-  for (const session of [...sessions].sort((a, b) => a.starts_at.localeCompare(b.starts_at) || String(a.id).localeCompare(String(b.id)))) {
-    const day = bangkokDay(session.starts_at);
-    if (!day.startsWith(`${month}-`)) continue;
-    grouped.set(day, [...(grouped.get(day) ?? []), session]);
+  const bounds = bangkokMonthBounds(month);
+  const first = new Date(bounds.start).getTime();
+  const last = new Date(bounds.end).getTime();
+  const dayLength = 24 * 60 * 60 * 1000;
+  const seen = new Set<string>();
+  for (const session of [...sessions].sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime() || String(a.id).localeCompare(String(b.id)))) {
+    const start = new Date(session.starts_at).getTime();
+    const end = new Date(session.ends_at).getTime();
+    const id = String(session.id);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start || start >= last || end <= first || seen.has(id)) continue;
+    seen.add(id);
+    const firstDay = Math.floor((Math.max(start, first) - first) / dayLength);
+    const finalDay = Math.ceil((Math.min(end, last) - first) / dayLength) - 1;
+    for (let index = firstDay; index <= finalDay; index++) {
+      const day = `${month}-${String(index + 1).padStart(2, '0')}`;
+      const rows = grouped.get(day) ?? [];
+      rows.push(session);
+      grouped.set(day, rows);
+    }
   }
   return grouped;
 }

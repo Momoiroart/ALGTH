@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+﻿import { expect, test, type Page } from '@playwright/test';
 import { demoOrg, fixtureId, runLocalSql, seedPassword } from './support/local-db';
 
 const teacher = '00000000-0000-4000-8000-000000000002';
@@ -47,10 +47,8 @@ test('calendar conflict stays visible inside the open details dialog', async ({ 
     await loginAdmin(page);
     await page.goto(`/admin/calendar?class=${classId}`);
     await page.locator('input[type=month]').fill(month);
-    if (info.project.name === 'phone') {
-      await page.locator(`.calendar-date time[datetime="${date}"]`).click();
-    }
-    const session = page.locator('.calendar-session:visible').filter({ hasText: title }).first();
+    await page.locator(`.calendar-date time[datetime="${date}"]`).click();
+    const session = page.locator('.dense-day-session:visible').filter({ hasText: title }).first();
     await session.click();
     const dialog = page.getByRole('dialog', { name: title });
     await expect(dialog).toBeVisible();
@@ -81,3 +79,4 @@ test('calendar conflict stays visible inside the open details dialog', async ({ 
     cleanup();
   }
 });
+

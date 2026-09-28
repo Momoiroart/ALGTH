@@ -1,7 +1,7 @@
 import { NavLink, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { AuditTab, PayTab } from './PayTab';
-import { CalendarTab } from './CalendarTab';
+import { CalendarWorkspace } from './CalendarWorkspace';
 import { ClassesTab } from './ClassesTab';
 import { LogsTab } from './LogsTab';
 import { useOpsAction, useOpsCopy, useOpsData } from './useOps';
@@ -30,23 +30,10 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   const copy = useOpsCopy();
   const auth = useAuth();
   const location = useLocation();
-  const query = useOpsData();
-  const action = useOpsAction(() => query.refetch());
   const tab = tabFromPath(location.pathname);
   const base = admin ? '/admin' : '/teach';
   const tabs = (Object.keys(segments) as Tab[]).filter((t) => admin || t !== 'audit');
 
-  if (query.isPending) return <p role="status">{copy.loading}</p>;
-  if (query.isError) {
-    return (
-      <section className="ops-page">
-        <h1>{copy.title}</h1>
-        <p role="alert">{copy.loadError}</p>
-        <button type="button" onClick={() => void query.refetch()}>{copy.retry}</button>
-      </section>
-    );
-  }
-  const props = { data: query.data, run: action.run, admin: admin && auth.roles.includes('admin') };
   return (
     <section className="ops-page">
       <header>
@@ -60,14 +47,25 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
           </NavLink>
         ))}
       </nav>
+      {tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} /> : <OperationsFields tab={tab} admin={admin && auth.roles.includes('admin')} />}
+    </section>
+  );
+}
+
+function OperationsFields({ tab, admin }: { tab: Exclude<Tab, 'calendar'>; admin: boolean }) {
+  const copy = useOpsCopy();
+  const query = useOpsData();
+  const action = useOpsAction(() => query.refetch());
+  if (query.isPending) return <p role="status">{copy.loading}</p>;
+  if (query.isError) return <><p role="alert">{copy.loadError}</p><button type="button" onClick={() => void query.refetch()}>{copy.retry}</button></>;
+  const props = { data: query.data, run: action.run, admin };
+  return <>
       {action.message && <p role="status" className="ops-message">{action.message}</p>}
       <fieldset disabled={action.busy} className="ops-workspace">
         {tab === 'classes' && <ClassesTab {...props} />}
-        {tab === 'calendar' && <CalendarTab {...props} />}
         {tab === 'logs' && <LogsTab {...props} />}
         {tab === 'pay' && <PayTab {...props} />}
         {tab === 'audit' && admin && <AuditTab data={query.data} />}
       </fieldset>
-    </section>
-  );
+    </>;
 }

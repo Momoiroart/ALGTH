@@ -1,0 +1,56 @@
+/* Scoped selectors keep family and operations calendars independent. */
+.dense-day-agenda { min-width: 0; margin-block: 16px; border: 1px solid var(--color-border); border-radius: 20px; background: var(--color-surface); padding: 16px; }
+.dense-day-heading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.ops-page .dense-day-heading h2 { margin: 0 0 4px; font-size: 20px; line-height: 1.6; }
+.dense-day-heading small { color: var(--color-muted); }
+.dense-day-total { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--color-primary-soft); color: var(--color-ink); font-variant-numeric: tabular-nums; line-height: 1.6; }
+.dense-day-total strong { font-size: 24px; }
+.dense-day-controls { display: grid; grid-template-columns: minmax(0, 2fr) minmax(160px, 1fr); gap: 12px; margin-block: 16px 8px; }
+.dense-day-controls label { display: grid; min-width: 0; gap: 6px; font-weight: 700; }
+.dense-day-search-input { display: flex; align-items: center; gap: 8px; padding-inline-start: 12px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.dense-day-search-input svg { flex-shrink: 0; }
+.ops-page .dense-day-search-input input[type='search'] { border: 0; background: transparent; width: 100%; min-width: 0; min-height: 48px; font-size: 16px; }
+.ops-page .dense-day-controls select { min-height: 48px; font-size: 16px; width: 100%; min-width: 0; }
+.dense-day-result-line { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-block-end: 12px; }
+.dense-day-result-line p { margin: 0; color: var(--color-muted); line-height: 1.6; }
+.ops-page .dense-day-result-line button { min-height: 44px; }
+.dense-day-groups { display: grid; gap: 20px; }
+.dense-day-group { min-width: 0; }
+.ops-page .dense-day-group h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; line-height: 1.6; font-size: 18px; }
+.dense-day-group h3 small { margin-inline-start: auto; font-size: 14px; font-weight: 400; color: var(--color-muted); }
+.dense-day-group h3 svg { flex-shrink: 0; }
+.dense-day-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dense-day-list li { min-width: 0; }
+.ops-page .dense-day-session { display: grid; grid-template-columns: 112px minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr) 20px; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 72px; border-radius: 12px; padding: 12px; text-align: start; font-size: 16px; line-height: 1.6; color: var(--color-ink); background: var(--color-surface); cursor: pointer; touch-action: manipulation; transition: background-color 120ms ease; }
+.dense-day-session:hover, .dense-day-session:active { background: var(--color-primary-soft); }
+.dense-day-time { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dense-day-time > span { display: grid; }
+.dense-day-time small { font-size: 12px; font-weight: 400; }
+.dense-day-class, .dense-day-people, .dense-day-state { display: grid; min-width: 0; gap: 2px; overflow-wrap: anywhere; }
+.dense-day-identity { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--color-muted); }
+.dense-day-people { font-size: 14px; }
+.dense-day-state { justify-items: start; gap: 6px; }
+.dense-day-badge { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; border: 1px solid var(--color-border); padding: 2px 6px; border-radius: 8px; font-size: 12px; line-height: 1.6; }
+.dense-day-session[data-status='cancelled'] .dense-day-class strong { text-decoration: line-through; }
+.dense-day-open { justify-self: end; }
+.dense-day-empty { margin-block: 16px; color: var(--color-muted); line-height: 1.6; }
+.dense-day-agenda button:focus-visible, .dense-day-agenda select:focus-visible, .dense-day-agenda input:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+@media (max-width: 1023px) {
+  .ops-page .dense-day-session { grid-template-columns: 96px minmax(0, 1fr) 20px; gap: 8px 12px; }
+  .dense-day-class { grid-column: 2; }
+  .dense-day-people { grid-column: 2; grid-row: 2; }
+  .dense-day-state { grid-column: 2; grid-row: 3; display: flex; flex-wrap: wrap; }
+  .dense-day-open { grid-column: 3; grid-row: 1; }
+}
+@media (max-width: 639px) {
+  .dense-day-agenda { padding: 12px; }
+  .dense-day-controls { grid-template-columns: minmax(0, 1fr); }
+  .ops-page .dense-day-session { grid-template-columns: minmax(0, 1fr) 20px; padding: 12px; }
+  .dense-day-time { grid-column: 1; grid-row: 1; }
+  .dense-day-class { grid-column: 1; grid-row: 2; }
+  .dense-day-people { grid-column: 1; grid-row: 3; }
+  .dense-day-state { grid-column: 1; grid-row: 4; }
+  .dense-day-open { grid-column: 2; grid-row: 1; }
+  .dense-day-group h3 small { margin-inline-start: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .dense-day-session { transition: none; } }

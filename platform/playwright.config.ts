@@ -6,7 +6,7 @@ const testPort = Number(process.env.PW_PORT || 5176);
 
 export default defineConfig({
   testDir: "./tests",
-    testMatch: ["**/foundation.spec.ts", "**/learning.spec.ts", "**/operations.spec.ts", "**/workflow.spec.ts", "**/calendar-errors.spec.ts", "**/teacher-account.spec.ts"],
+  testMatch: ["**/foundation.spec.ts", "**/learning.spec.ts", "**/operations.spec.ts", "**/workflow.spec.ts", "**/calendar-errors.spec.ts", "**/teacher-account.spec.ts", "**/ops-auth-refresh.spec.ts", "**/dense-calendar.spec.ts"],
   outputDir: "./test-results/platform",
   timeout: 45_000,
   expect: { timeout: 10_000 },

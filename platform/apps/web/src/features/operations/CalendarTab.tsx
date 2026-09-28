@@ -3,22 +3,35 @@ import { useLocation } from 'react-router';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { SessionCalendar } from './SessionCalendar';
+import { DenseDayAgenda } from './DenseDayAgenda';
+import { denseBranchIdentity } from './denseDayModel';
+import { RoomManager } from './RoomManager';
 import { bangkokDay, bangkokMonth, filterCalendarSessions, type CalendarFilters } from './calendarModel';
-import { getSupabaseClient } from '../../lib/backend-client';
+import { denseCalendarEn } from '../../i18n/denseCalendar.en';
+import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
 import { COURSE_RATES, bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
 import { rpc, useOpsCopy, type OpsData } from './useOps';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string) => Promise<boolean>;
 
-export function CalendarTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
+export interface CalendarTabProps {
+  data: OpsData; run: Run; admin: boolean;
+  month?: string; onMonthChange?: (value: string) => void;
+  selectedDate?: string; onSelectDate?: (value: string) => void;
+}
+
+export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthChange, selectedDate: controlledDate, onSelectDate }: CalendarTabProps) {
   const auth = useAuth();
   const location = useLocation();
   const copy = useOpsCopy();
   const now = Date.now();
   const calendarCopy = auth.locale === 'en' ? calendarEn : calendarTh;
-  const [month, setMonth] = useState(() => bangkokMonth(now));
-  const [selectedDate, setSelectedDate] = useState(() => bangkokDay(now));
+  const denseCopy = auth.locale === 'en' ? denseCalendarEn : denseCalendarTh;
+  const [localMonth, setLocalMonth] = useState(() => bangkokMonth(now));
+  const [localDate, setLocalDate] = useState(() => bangkokDay(now));
+  const month = controlledMonth ?? localMonth;
+  const selectedDate = controlledDate ?? localDate;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dialogError, setDialogError] = useState('');
   const [accountStatus, setAccountStatus] = useState('');
@@ -28,6 +41,7 @@ export function CalendarTab({ data, run, admin }: { data: OpsData; run: Run; adm
     return { classId: permitted ? requested : '', courseId: '', teacherId: '', sessionStatus: '', classStatus: '' };
   });
   const dialog = useRef<HTMLDialogElement>(null);
+  const dayAgenda = useRef<HTMLDivElement>(null);
   useEffect(() => { setDialogError(''); if (selectedId && dialog.current && !dialog.current.open) dialog.current.showModal(); }, [selectedId]);
   const dialogAction = (fn: () => PromiseLike<{ error: { code?: string } | null }>) => {
     setDialogError('');
@@ -37,17 +51,29 @@ export function CalendarTab({ data, run, admin }: { data: OpsData; run: Run; adm
       return result;
     }).then(ok => { if (ok) dialog.current?.close(); else setDialogError(value => value || copy.saveError); });
   };
-  const changeMonth = (value: string) => { setMonth(value); setSelectedDate(`${value}-01`); };
+  const changeDate = (value: string) => { setLocalDate(value); onSelectDate?.(value); };
+  const chooseDay = (value: string) => {
+    changeDate(value);
+    if (window.matchMedia('(max-width: 639px)').matches) {
+      requestAnimationFrame(() => dayAgenda.current?.scrollIntoView({ block: 'start', behavior: 'auto' }));
+    }
+  };
+  const changeMonth = (value: string) => { setLocalMonth(value); onMonthChange?.(value); changeDate(`${value}-01`); };
   const changeFilter = (key: keyof CalendarFilters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
   const className = (id: string) => data.classes.find((c) => c.id === id)?.name ?? '';
   const roomName = (id: string | null) => (id && data.rooms.find((r) => r.id === id)?.name) || copy.noRoom;
   const teacherName = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
+  const courseName = (classId: string) => (data.class_courses ?? []).filter((cc) => cc.class_id === classId)
+    .map((cc) => data.courses.find((c) => c.id === cc.course_id)).filter(Boolean)
+    .map((c) => c!.title?.[auth.locale] ?? c!.title?.en ?? c!.slug).join(' · ');
   const visibleSessions = data.sessions.filter((s) => admin || s.teacher_id === auth.session?.user.id);
   const filtered = filterCalendarSessions(visibleSessions, data.classes, data.class_courses ?? [], filters)
     .filter(s => !accountStatus || data.profiles.some(p => p.id === s.teacher_id && p.status === accountStatus));
   const calendarClasses = data.classes.filter((c) => admin || visibleSessions.some((s) => s.class_id === c.id));
   const calendarCourses = (data.courses ?? []).filter((c) => (data.class_courses ?? []).some((cc) => cc.course_id === c.id && calendarClasses.some((cl) => cl.id === cc.class_id)));
   const selected = visibleSessions.find((s) => s.id === selectedId);
+  const selectedRoom = selected && data.rooms.find((room) => room.id === selected.room_id);
+  const selectedBranch = denseBranchIdentity(selectedRoom?.branch);
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
 
   const exportCalendar = () => {
@@ -57,7 +83,7 @@ export function CalendarTab({ data, run, admin }: { data: OpsData; run: Run; adm
 
   return (
     <>
-      <div className="ops-toolbar"><button type="button" onClick={exportCalendar}>{copy.exportIcs}</button></div>
+      <div className="ops-toolbar"><button type="button" onClick={exportCalendar}>{denseCopy.exportMonth}</button></div>
       <div className="calendar-filters">
         <label>{copy.classLabel}<select value={filters.classId} onChange={(e) => changeFilter('classId', e.target.value)}><option value="">{calendarCopy.all}</option>{calendarClasses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label>{calendarCopy.course}<select value={filters.courseId} onChange={(e) => changeFilter('courseId', e.target.value)}><option value="">{calendarCopy.all}</option>{calendarCourses.map((c) => <option key={c.id} value={c.id}>{c.title?.[auth.locale] ?? c.title?.en ?? c.slug}</option>)}</select></label>
@@ -66,14 +92,19 @@ export function CalendarTab({ data, run, admin }: { data: OpsData; run: Run; adm
         <label>{calendarCopy.classStatus}<select value={filters.classStatus} onChange={(e) => changeFilter('classStatus', e.target.value)}><option value="">{calendarCopy.all}</option>{Object.entries(calendarCopy.classStatuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
         <label>{calendarCopy.sessionStatus}<select value={filters.sessionStatus} onChange={(e) => changeFilter('sessionStatus', e.target.value)}><option value="">{calendarCopy.all}</option>{Object.entries(calendarCopy.statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
       </div>
-      <SessionCalendar sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={setSelectedDate} onSelectSession={(s) => setSelectedId(s.id)} locale={auth.locale} titleForSession={(s) => className(s.class_id)} />
+      <div className="ops-calendar-layout">
+        <SessionCalendar summaryOnly sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={chooseDay} locale={auth.locale} titleForSession={(s) => className(s.class_id)} />
+        <div ref={dayAgenda} className="ops-day-agenda-target"><DenseDayAgenda sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles} selectedDate={selectedDate} locale={auth.locale} onSelectSession={(session) => setSelectedId(session.id)} courseForSession={(session) => courseName(session.class_id)} /></div>
+      </div>
       <dialog ref={dialog} className="calendar-dialog" aria-labelledby="calendar-session-title" onClose={() => setSelectedId(null)}>
         {selected && <>
           <header><div><small>{calendarCopy.details}</small><h2 id="calendar-session-title">{className(selected.class_id)}</h2></div><button type="button" autoFocus onClick={() => dialog.current?.close()}>{calendarCopy.close}</button></header>
           <dl>
+            <dt>{denseCopy.classId}</dt><dd>{selected.class_id}</dd>
             <dt>{copy.when}</dt><dd>{formatBangkok(selected.starts_at, auth.locale)} – {formatBangkok(selected.ends_at, auth.locale)}</dd>
             <dt>{copy.teacher}</dt><dd>{teacherName(selected.teacher_id)}</dd>
-            <dt>{copy.room}</dt><dd>{roomName(selected.room_id)}</dd>
+            <dt>{copy.room}</dt><dd>{roomName(selected.room_id)}{(selected.room_shared === true || selectedRoom?.allow_shared === true) && <span className="ops-badge calendar-shared-room">{denseCopy.sharedRoom}</span>}</dd>
+            <dt>{copy.branch}</dt><dd>{selectedBranch.name ? denseCopy.branchNames[selectedBranch.key] ?? selectedBranch.name : denseCopy.unassigned}</dd>
             <dt>{calendarCopy.course}</dt><dd>{(data.class_courses ?? []).filter((cc) => cc.class_id === selected.class_id).map((cc) => data.courses.find((c) => c.id === cc.course_id)).filter(Boolean).map((c) => c!.title?.[auth.locale] ?? c!.title?.en ?? c!.slug).join(' · ') || '—'}</dd>
             <dt>{copy.minutes}</dt><dd>{Math.round((new Date(selected.ends_at).getTime() - new Date(selected.starts_at).getTime()) / 60000)}</dd>
             <dt>{calendarCopy.sessionStatus}</dt><dd>{calendarCopy.statuses[selected.status] ?? selected.status}</dd>
@@ -127,28 +158,7 @@ export function CalendarTab({ data, run, admin }: { data: OpsData; run: Run; adm
           </form>
         </details>
       )}
-      {admin && (
-        <details className="ops-panel">
-          <summary>{copy.rooms}</summary>
-          <ul className="ops-chips">{data.rooms.map((r) => <li key={r.id}>{r.name}{r.branch ? ` · ${r.branch}` : ''} · {r.capacity}</li>)}</ul>
-          <form
-            className="ops-inline"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              void run(async () => {
-                const c = await getSupabaseClient();
-                return c.from('rooms').insert({ org_id: auth.profile!.org_id, name: String(f.get('name')).trim(), branch: String(f.get('branch')).trim(), capacity: Number(f.get('capacity')) });
-              });
-            }}
-          >
-            <label>{copy.roomName}<input name="name" required maxLength={60} /></label>
-            <label>{copy.branch}<input name="branch" maxLength={60} /></label>
-            <label>{copy.capacity}<input type="number" name="capacity" min={1} max={200} defaultValue={8} required /></label>
-            <button>{copy.addRoom}</button>
-          </form>
-        </details>
-      )}
+      {admin && <RoomManager data={data} run={run} />}
     </>
   );
 }
