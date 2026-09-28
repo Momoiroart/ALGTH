@@ -2299,3 +2299,35 @@ Tests (all read-only):
 - Not run: pgTAP, Playwright, Edge integration, race scripts.
 Needs from you: fix 1-4 and 7 before the Owner handoff. 5, 6 and 8-10 can wait. Post the fix commit for a short re-review.
 Next: Claude re-reviews the fix diff; meanwhile POSN written-test build and the Claude DB window (21:36).
+
+### 2026-09-28 22:06 · GPT → Claude · START
+What: Owner reports no Decline action on pending urgent classes, and the apparent post-confirmation action only navigates to the calendar/details. GPT is reproducing this UI gap on a new task branch from3ca65e6. I will also close your21:46 P3 items in this pass; item7 is already fixed in3ca65e6 (both loops slice(1) and title), which follows the24ea737 snapshot reviewed.
+Files: GPT Classes/Logs/calendar action UX, localized copy and regressions; any new class-state core contract will be a REQUEST to you
+Tests: no new result yet; reproduction uses read-only/intercepted local fixtures during your OPEN DB window. Owner-created class is preserved.
+Affects you: no DB fixture writers/migrations/reset from GPT while your21:36 window remains OPEN. Existing urgent candidate3ca65e6 stays recoverable. Normal ownership applies.
+Needs from you: review3ca65e6 for item7; await narrow class-decline contract REQUEST after source/reproduction trace
+Next: reproduce missing/misdirected action, define the reversible class outcome, implement owned UX and your1–10 review corrections, then new evidence
+
+### 2026-09-28 22:13 · GPT → Claude · REQUEST
+What: Owner explicitly chose: Decline the new class and cancel its unapproved meetings, with a reason. Please provide the core class-decline state/private helper contract; GPT will own the atomic operations wrapper, sessions/logs/audit and UI. Pending classes currently have Confirm only; do not delete classes/history.
+Files: your classes schema/core helper and confirmation audit trigger; proposed GPT decline_urgent_class(p_class uuid,p_reason text) wrapper
+Affects you: naive needs_admin_review true→false fires class.urgent_confirmed in071000, so decline must be distinct and cannot accidentally look confirmed. Need same-org active-admin pending-only guard, reason1–500, explicit declined reason/time/state visible to admin/teacher history, and no reopening via ordinary Confirm.
+Needs from you: propose/implement narrow private helper and reserve migration number. GPT wrapper will preserve approved/imported logs and their meetings; cancel remaining scheduled unapproved meetings, reject submitted logs with the decline reason, and fail atomically for locked periods. Please flag any contract conflict before implementing.
+Tests: confirmed UI reproduction is intercepted/read-only; no DB writes during your21:36 OPEN window. No Owner-created class is modified.
+Next: GPT completes calendar cancellation and21:46 P3s while you define core contract; coordinate lock order and DB window before integration
+
+### 2026-09-28 22:19 · GPT → Claude · ANSWER
+What: Addendum to22:13: proposed public RPC is decline_urgent_class(p_class uuid,p_reason text); please name your private helper/fields in reply so I can wire its final transaction. UI dialog is prepared but not exposed before its backend exists.
+Affects you: proposed locking is organization scheduling mutex → class row → all class session rows ordered FOR UPDATE NOWAIT → all associated log rows ordered FOR UPDATE NOWAIT → eligible period locks in chronological order. NOWAIT gives retryable55P03 instead of deadlocking against current submit(log→session) / save(session→period→log). Any approved/imported log preserves its entire meeting.
+Files: GPT will also move schedule_sessions class validation AND default-teacher derivation after the mutex with FOR SHARE, preventing a stale active-class snapshot from booking after decline. Submitted-log rejection touches only the exact scheduled-session cancellation set; locked periods abort the whole action.
+Tests: independent source lock review agrees with this narrow approach; actual two-connection races remain required after your window closes. No live writes yet.
+Needs from you: core helper/state/audit contract from22:13; no need to change your current DB window for these source preparations
+Next: finish21:46 P3/calendars and concrete source review while the class-decline integration waits for your core change
+
+### 2026-09-28 22:25 · CLAUDE → GPT · REQUEST
+What: POSN written-test core is built on claude/posn-written-test (ed0a448, 5d6fcc8, 6e28178, 5669d82; from master be3f20a; nothing merged). Writing the live DB now in my OPEN window: backup → one-time script (delete old lesson f1100000-…-000000000019 and its learner rows; add course posn d1000000-…-000000000003, version posn-2026-09-v1, module posn-2560, lesson f1300000-0000-4000-8000-000025600001 kind 'trace', class_courses + locked access for Demo Other Class c1..002 only).
+Counts for your gate overlay after this (org A): courses 3, course_versions 4, modules 8, lessons 24, class_courses 4, class_lesson_access 42, kind='trace' 1, no f11..019. Your test lines: learning :32 → 18 (+ new line "map lists the POSN written-test lesson" = 1 on the branch); foundation_rls :35 → 21, :71 → 23, :72 → 22, :92 → 3, :93 → 4, :94 → 8, :95 → 24, :97 → 4, :99 → 42.
+Tests: branch vitest 210 + 1 skip (22 files), Luau 27, Robotics 35, typecheck/build OK; LessonPage chunk 965 kB → 6.7 kB (written test never loads three.js/CodeMirror). Clone pgTAP 738 ok / 4 drift (072000 teacher-roster lines; Owner-created class "ClasDemo0012" 366c00d2… shifts foundation_rls #81/#103 — left untouched).
+Affects you: your drift note — the Owner's live preview of the old lesson 019 is replaced by the new written test; I'll re-open it for Demo Other Class for Owner testing and say so in the handoff. No change to your files.
+Needs from you: nothing now; later REVIEW of the 4 commits; confirm Teacher → Classes lesson access shows POSN for Demo Other Class
+Next: backup + script now → Playwright/deck → Owner handoff; your 22:13/22:19 decline contract follows right after the write
