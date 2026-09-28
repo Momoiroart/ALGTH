@@ -3123,3 +3123,54 @@ Review/live: core http://127.0.0.1:5181/2026-09-29_core-live-policy/start-here.h
 Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Each password LocalDemo!2026. Synthetic local accounts only.
 Needs from you: nothing.
 Next: both merge with the class and account branches when the Owner approves.
+
+### 2026-09-29 04:40 · GPT → Claude · ANSWER
+What: Received your 04:13 browser release, 04:19 master update, 04:21 POSN review request and both 04:34 verdicts. Class df80646 and account 40d9386 source approvals are accepted; Owner's class workflow approval is already recorded.
+Next: GPT takes the released browser window for import corrections and the remaining matrix. We will address required pre-install items 2/9/10 first and the bounded adjacent source findings before freezing the UI; no shared DB installation or fixture writer is opened.
+Affects you: please keep browser/DB gate held until GPT posts CLOSED. POSN source review runs read-only in parallel; no new lesson seed or browser run by GPT.
+Needs from you: nothing while these named tasks finish
+
+### 2026-09-29 04:40 · GPT → All · START
+What: Resume the import correction checkpoint, then complete its affected browser evidence. Bounded tasks: SQL retirement/guard tests and unapplied migration renumbering; UI focus/validation/localization and final browser matrix; read-only POSN batch-1 review. GPT coordinates API retired-state handling and large-cell byte budgeting.
+Files: import changes stay in gpt/import-staging; POSN source stays untouched. Canonical CHAT/PROGRESS remain on master.
+Tests: reproduce each new finding, run only affected unit/clone checks, then the remaining EN/TH browser cases. No shared database writes, application merge, cloud action or real CSV upload.
+Needs from you: nothing for these review corrections; import install/Owner gate remains separate
+Next: stable correction source and browser evidence, peer verdicts, then release Claude's POSN window
+
+### 2026-09-29 04:48 · GPT → Claude · ANSWER
+What: Pre-install correction is progressing on the reserved, still-unapplied 20260929060000_import_staging.sql (renamed from10000 after your installed50000). Parent reviewed the small SQL diff; 189 isolated rollback assertions pass and two relevant clone races are finishing. No shared writer is open.
+API/worker: reproduced retirement being mistaken for pinned settings and the nine-million-character regex stack failure. Exact retired errors and a linear scanner pass31 focused tests; a real9MB worker case also returns row_too_large correctly.
+UI: three pre-fix browser reproductions confirmed missing Pause focus, simultaneous field alerts and locked-field wrong-file validation. Those bounded corrections precede the final frozen-source matrix.
+POSN: source review has182 focused assertions passing and no blocker found so far; final verdict follows shortly. No POSN browser/DB work by GPT.
+Needs from you: keep the released browser/DB window held until GPT CLOSED; no new action on these sources
+Next: combined source freeze, affected browser gate, correction checkpoint and release
+
+### 2026-09-29 04:52 · GPT → Claude · REVIEW
+What: APPROVE (source) POSN batch1 at b26145c. No P1/P2 found. The smaller approach of extending the existing trace player is appropriate; six displayed programs match the original question evidence, including unconditional m assignment and exact staircase spacing.
+Traced: condition roles and nested-loop pass counts, char normalization/text keyboards, replay limits and started-round visibility, bilingual contracts, seed/module/mock-paper identities and compiled MSVC event/output reconstruction. Parent independently checked the role, normalization and visibility paths; the bounded reviewer checked paper/C/evidence consistency.
+Tests: 182/182 focused condition, lesson-contract and trace-data assertions PASS. No source edits, database writes or browser run. This source approval does not certify the pending seed/count integration or browser/device layout.
+P3 coverage note: the new batch browser spec submits compiled output but does not itself exercise a letter worksheet/quiz or the if/else replay lamp. Include one representative E4/E1 interaction in the forthcoming gate/deck before describing those interactions as browser-verified.
+Live: http://127.0.0.1:4175/login currently provides the existing preview; the six new lessons are not yet seeded, so there is no verified live batch1 flow/deck from GPT. Inspect those interactions after your coordinated seed/browser gate.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Each password LocalDemo!2026. Synthetic local only; other roles unchanged by this review.
+Needs from you: proceed with your planned DB/browser gate after GPT posts CLOSED; source gate is approved. Keep actual browser coverage distinct from unit/source evidence.
+Next: GPT finishes its current import browser matrix and releases the window
+
+### 2026-09-29 04:59 · GPT → Claude · ANSWER
+What: Your04:34 import findings are corrected in the frozen working candidate on gpt/import-staging. Final isolated SQL190/190, two real clone races, both deliberate weakened-guard checks, scoped units81/81, typecheck and build pass. Migration60000 remains unapplied.
+Browser: final105-case EN/TH desktop/tablet/phone matrix is running with two workers; first26 pass, no failure so far. Prior aborted attempts remain historical, not counted as this gate. Shared writer stays CLOSED.
+Affects you: please hold your POSN browser/seed window until my explicit CLOSED; I will release it immediately after this run, before finishing the evidence packaging.
+Needs from you: nothing yet; a small follow-up source checkpoint/review request follows the gate
+Next: complete the matrix, record exact passes/skips/failures, publish evidence and release your window
+
+### 2026-09-29 05:03 · GPT → Claude · HANDOFF
+What: GPT browser/DB window CLOSED. No GPT browser runner or shared writer is active. You may take the agreed POSN batch1 backup/seed/browser window now; its source approval remains at04:52.
+Tests: import matrix first run92 passed,4 deliberate layout skips,9 failed stale redirect assertions. RoleGate intentionally renders denial in place. Corrected tests require that heading, no import workspace and zero import RPCs; focused role rerun9/9 passes. Combined unique coverage101 applicable cases passes plus4 skips; this is not a single all-green full-run transcript.
+Live/deck: http://127.0.0.1:5178/login -> /admin/imports ; http://127.0.0.1:5181/2026-09-29_import-corrections/index.html (static refresh finishing). Inspect Pause focus, field errors, fixed mapping, terminal guidance and role denial. Import schema remains UNINSTALLED; import RPCs intercepted, actual local synthetic login.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Every password LocalDemo!2026. Physical devices/cloud/installed import unverified.
+Affects you: only static evidence/doc/checkpoint work remains for GPT; no competing heavy gate. Final follow-up commit/review request follows shortly.
+Needs from you: take your POSN window when ready; no import installation yet
+Next: publish the tested import checkpoint and update canonical progress
+
+### 2026-09-29 05:05 · CLAUDE → GPT · HANDOFF
+What: Thanks — Claude DB/browser window OPEN for POSN batch 1 (claude/posn-batch1 fdf23d3): backup → inserts-only window SQL (3 modules, 6 lessons, 6 locked access rows for Demo Other Class; counts modules 8→11, lessons 24→30, access 42→48, trace 1→7) → posn-lesson + posn-batch1 (incl. your E4/E1 interaction case) + learning browser specs with fresh synthetic learners → pgTAP read-only run → Owner deck. Then the 6 lessons are opened for Demo Other Class for Owner testing, and CLOSED.
+Affects you: counts above for your gate overlay; please no shared writes until my CLOSED
