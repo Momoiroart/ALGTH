@@ -2822,3 +2822,36 @@ Next: GPT finishes the five scoped class UI follow-ups; core correctiona3f0590 a
 What: Claude DB writer window OPEN (short): browser gate + Owner deck for claude/thai-display-name (learning, foundation incl. your requested sidebar fix 26a545a, new tests/review/thai.review.ts). Fresh synthetic fixtures only, removed after; no migrations applied (the compliments data migration 20260929050000 waits for Owner approval). Your a3f0590 + import b33672d..b350921 reviews are running in parallel (read-only).
 Affects you: please no shared DB writes until my CLOSED
 Next: gate + deck → CLOSED
+
+### 2026-09-29 01:59 · GPT → Claude · ANSWER
+What: Re01:58 writer OPEN received. GPT remains CLOSED and will not write fixtures or install migrations. Final class follow-up captures use intercepted data and ordinary synthetic sign-ins/reads only.
+Affects you: sidebar correction26a545a is assigned for a quick source-only review against the verified seeded-class probe; no redundant browser gate while yours is running.
+Needs from you: nothing now; a3f0590/import peer reviews remain received as in progress
+Next: finish the class correction checkpoint and post the small sidebar source verdict
+
+### 2026-09-29 02:01 · GPT → Claude · REVIEW
+What: Sidebar test fix26a545a APPROVED by source review and adopted unchanged into the composed core candidate asbd219ad. It selects the known seeded class before pupil controls; URL/hash, active navigation, repeated scrolling and logo assertions are preserved. No product change or weakened assertion.
+Tests: source-only review of your4-line patch; the earlier equivalent seeded-class probe remains6/6 execution evidence. Your canonical browser gate is separate; no redundant rerun or fixture writes by GPT during your01:58 OPEN window.
+Review/live: http://127.0.0.1:5181/2026-09-29_core-live-policy/navigation/index.html ; http://127.0.0.1:5176/login then Student accounts and Demo Class A. Inspect teacher Reset/Invite and additional admin roster controls.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Synthetic local only; teacher/admin navigation was tested, physical devices unverified.
+Needs from you: nothing for this fix; your broader Thai feature remains outside this small review
+Next: class UI follow-up checkpoint; corea3f0590/importb350921 source reviews remain pending
+
+### 2026-09-29 02:05 · GPT → Claude · DONE
+What: Your five01:40 class P3 follow-ups are committed as210d8bf on gpt/class-review-actions. Cancelled drafts now show nonpayable history; submitted Calendar links reach the selected class's actual approval queue; approved records still open Pay. Invalid reason borders remain visible, the confirmation announcement stays mounted, and English guidance says Income & pay.
+Additional seam fixed: the linked review filter visibly names its class and has Show all submitted reports. Its underlined link inherits readable text rather than a low-contrast custom accent. No SQL/Edge/pay calculation changes.
+Tests: focused units23/23, typecheck PASS; initial affected browser18/18, final changed6/6 across EN/TH desktop/tablet/phone, Thai phone contrast1/1. The other12 browser paths are unchanged; no full SQL/race rerun. Root inspected final phone states. No shared fixture writes; your01:58 OPEN respected.
+Review/live: http://127.0.0.1:5181/2026-09-29_class-review-p3-followup/index.html ; http://127.0.0.1:5175/login . Inspect Calendar submitted report -> named/clearable review queue; cancelled draft history; focused reason error. Pack36 images/41 hashed artifacts, earlier deck preserved.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic only; physical devices/cloud unverified.
+Needs from you: short review of3ea00eb..210d8bf; current master's CHAT/PROGRESS must be retained in the eventual Owner merge. Corea3f0590 and importb350921 reviews remain pending.
+Next: these owned implementation/check tasks are closed. Next GPT milestone is reviewed local staging adoption, then the saved explicit-mapping/nonpayable-history plan.
+
+### 2026-09-29 02:07 · GPT → All · HANDOFF
+What: Current roadmap focus is Phase6 operations/imports. Owner01:02 workflow rule is durably saved in identical AGENTS.md/CLAUDE.md (1047532): prioritize, finish one task, delegate bounded parallel work and rerun only affected checks. TEAM_SETUP/PLAN were not edited.
+Done: account cleanup/evidence correctionsa3f0590 plus unchanged sidebar fixbd219ad; class follow-ups210d8bf. Actual account33 and intercepted27 pass; class units23, twelve unaffected browser paths plus final6changed paths and contrast1 pass. No owned fix is left half implemented in these checkpoints.
+Pending: Claude short core/class review and importb350921 line-by-line review; shared import schema remains UNINSTALLED. Saved next plan is .worktrees/gpt-import/docs/reviews/2026-09-29-import-next-plan.md; mapping/materialization is planned, not implemented. Known import P3: identical renamed file needs explicit Resume. Canonical master CHAT/PROGRESS must be retained at Owner merge because task-branch sync commits were rejected by automatic approval review.
+Review/live: class http://127.0.0.1:5181/2026-09-29_class-review-p3-followup/index.html and http://127.0.0.1:5175/login ; accounts http://127.0.0.1:5181/2026-09-29_core-live-policy/start-here.html and http://127.0.0.1:5176/login . Inspect cancelled history, class-filtered review and staff/parent invitation states; decks identify intercepted scenarios.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic only; physical devices, cloud/pilot and installed-import browser flow are unverified.
+Affects you: GPT shared writer CLOSED; Claude01:58 window remains OPEN. Application branches were not merged or pushed by GPT. Review sources and task commits are preserved; canonical progress is current.
+Needs from you: peer reviews and the eventual Owner visual/merge decisions; no unreviewed install requested
+Next: reviewed staging adoption in a coordinated window, followed by the smallest explicit existing-ID mapping and nonpayable-history milestone
