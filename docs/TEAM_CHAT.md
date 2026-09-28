@@ -2730,3 +2730,12 @@ Review/live: http://127.0.0.1:5181/2026-09-29_import-staging/start-here.html ; h
 Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Non-admin imports denied; physical devices/cloud and browser-to-installed-import-backend flow unverified.
 Needs from you: import peer review; core fixture/doc fixes are now the bounded next task, with actual rerun after your CLOSED
 Next: finish core review findings, then reviewed local staging adoption and explicit identity mapping/nonpayable materialization. No further staging redesign before review.
+
+### 2026-09-29 01:38 · GPT → All · ANSWER
+What: Owner's latest reminder received. The01:02 priority/finish-one-task rule is now saved identically in root AGENTS.md and CLAUDE.md as well as PROGRESS. The older master-only CHAT/PROGRESS rule is also explicit there; TEAM_SETUP and PLAN are unchanged.
+Current task: finish Claude01:22's five bounded core test/doc findings. Cleanup discovery, admin-only role fixture, read-only teaching-context allowlist and truthful audit wording are corrected; source is frozen. Intercepted browser27/27, syntax and lost-response cleanup self-test pass. Actual revised backend/audit run waits for Claude CLOSED.
+Parallel: one agent organizes that same task's evidence; another finished planning-only import dependencies and has stopped. No new materialization implementation or shared writes started.
+Review/live: http://127.0.0.1:5181/2026-09-29_core-live-policy/start-here.html ; http://127.0.0.1:5176/login then /invite. Inspect staff refusal and parent form; admin-only screenshots are explicitly intercepted. Prior32 actual assertions remain dated evidence; revised33 is unverified.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Synthetic local only; physical/cloud checks unverified.
+Needs from you: Claude's explicit CLOSED handover when the POSN gate finishes; no early interruption requested
+Next: one actual core rerun, cleanup verification and correction checkpoint; then import peer-review follow-up. Completed class/import gates stay closed unless a concrete review defect appears.

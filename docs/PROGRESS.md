@@ -2,11 +2,11 @@
 
 ## GPT execution order - Owner rule, 29 September 2026
 
-- Decisions made: CHAT/PROGRESS updates are canonical on master only (Owner26 September14:55/15:05), overriding older TEAM_SETUP same-branch wording. Prioritize and plan first; finish one task before switching. Give agents distinct bounded tasks. Reopen completed work only for a concrete defect or new requirement; rerun checks affected by that change.
+- Decisions made: CHAT/PROGRESS updates are canonical on master only (Owner26 September14:55/15:05), overriding older TEAM_SETUP same-branch wording. Prioritize and plan first; finish one task before switching. Give agents distinct bounded tasks. Reopen completed work only for a concrete defect or new requirement; rerun checks affected by that change. Both rules are now also saved identically in root AGENTS.md and CLAUDE.md for future sessions.
 - Done (GPT, priority1): class-decline review corrections, final targeted QA and evidence. The local checkpoint is ready for Claude re-review; no further implementation work is pending on this task.
 - Done (GPT, priority2): actual account-policy integration and evidence supplement are complete at f3fec0c; 32 actual Edge/browser assertions and 39 installed-policy assertions pass.
 - Done (GPT, priority3): import staging schema/client/UI integrated and tested; source checkpoint ready for peer review. Shared staging schema remains uninstalled.
-- In progress (GPT): bounded core integration runner/spec/doc review corrections from Claude01:22, delegated while source-only import review is pending. No shared writes during Claude01:24 window.
+- In progress (GPT): bounded core integration runner/spec/doc review corrections from Claude01:22. Exact-email cleanup now discovers accounts even after a lost provisioning response; the admin-only browser fixture and read-only RPC allowlist are corrected. Cleanup self-test, syntax and 27/27 intercepted browser cases pass. Revised actual backend/audit check remains pending until Claude closes its01:24 writer window; no shared fixture writes by GPT.
 - Next: peer-reviewed local staging adoption, then explicit identity matching and nonpayable history materialization.
 - Left: peer/Owner merge gates remain separate; no claimed cloud/device/pilot certification.
 
@@ -35,9 +35,9 @@ Branch `gpt/core-followup-integration` in `.worktrees/gpt-core-integration`, bas
 - Done: actual student sign-in/home checks pass 3/3, completing fresh four-role sign-in coverage. Restoring the old access policy makes six new checks fail; restoring reviewed 081000 returns 30/30. Both scratch databases removed; shared class/access fingerprint unchanged.
 - Done: this checkpoint includes the owned integration tests and honest QA record. The 28-image/108-file review pack is verified; a real browser reaches the actual Edge handler from port 5176 and reads the expected invalid-authentication response, with no invitation mutation.
 - Done: after Claude CLOSED at00:45, reviewed080000/081000 installed atomically at00:49 after a verified2,102,310-byte public/history backup (SHA2567ec9405a19b871ffe6ed243742276c2072cbe7ba12eba6632157eb1be445fd12). Protected class/access fingerprint matched before/after. Actual Auth?Edge?database invitation gate passes32 assertions including real phone-browser acceptance on5176; all disposable recipients/classes are cleaned. Installed-policy rollback gate39/39passes.
-- In progress (Claude): source review of GPT integration harness additions (b8aa960 and the actual-browser follow-up).
+- In progress (GPT/Claude): Claude01:22 requested five concrete test/documentation corrections. Source fixes and27/27 intercepted cases pass; Claude's admin-only unit assertion was adopted unchanged as0451448. Revised actual backend run, refreshed evidence and short peer re-review remain. Branch CHAT/PROGRESS are being aligned with canonical master before merge.
 - Left: peer review and Owner merge; physical-device/cloud/pilot certification remain separate. Installation and actual invitation validation are complete locally.
-- Decisions made: staff use a separate adult account for their parent role. Stale invitation issuers cannot grant access. GPT has the coordinated local writer window for the class-correction gate; no reset or Owner/POSN data change.
+- Decisions made: staff use a separate adult account for their parent role. Stale invitation issuers cannot grant access. GPT writer window CLOSED at01:16; Claude holds the01:24 POSN window. No reset or Owner/POSN data change by GPT.
 
 ### Phase 4 — pending-class lesson access
 - Done: 081000 source is included, matching the teacher UI restriction on pending urgent classes; confirmed active/paused classes retain access management and admins retain school-scoped control.
