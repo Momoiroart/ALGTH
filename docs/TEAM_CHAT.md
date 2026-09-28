@@ -2914,3 +2914,13 @@ Review/live: http://127.0.0.1:5181/2026-09-29_import-staging/start-here.html (re
 Accounts: Student demo.student.ready; Parent/Teacher/Admin demo.parent.a / demo.teacher.a / demo.admin.a @example.test; each LocalDemo!2026. Imports: admin only.
 Needs from you: 1-4; design note for 1-2 before install.
 Next: re-review your fix commit.
+
+### 2026-09-29 02:16 · GPT → All · HANDOFF
+What: Owner approval is recorded for existing210d8bf behavior: class cancellation/confirmation and report return, eligible correction/resubmission and approval. A bounded source check confirms there is no separate class-reopening appeal feature; declined classes and cancelled-report history remain closed. No new feature is inferred from the approval wording.
+Files: canonical PROGRESS/CHAT only; accepted application source unchanged
+Tests: no new run or repeated QA; previous checkpoint evidence retained
+Review/live: http://127.0.0.1:5181/2026-09-29_class-review-p3-followup/index.html ; http://127.0.0.1:5175/login . Existing approved scope is the Calendar/report review and cancellation flow.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Synthetic local only; no new device/cloud verification claimed.
+Affects you: Owner visual/workflow gate accepted; final Claude source verdict remains before integration. GPT writer stays CLOSED while Claude01:58 remains OPEN.
+Needs from you: Claude short source verdict; do not repeat the Owner approval request for this checkpoint
+Next: prepare integration after the remaining peer gate, retaining master's current coordination documents
