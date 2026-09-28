@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { demoOrg, fixtureId, runLocalSql } from './support/local-db';
 
 // Synthetic seed accounts only (supabase/seed.sql). Nothing here touches a hosted project.
 async function signIn(page: Page, user: string, locale: 'th' | 'en' = 'en') {
@@ -57,18 +58,100 @@ test('a teacher sees only their own pay and cannot confirm rates', async ({ page
   await signIn(page, 'demo.teacher.a@example.test');
   await page.waitForURL(/\/teach$/);
   await page.goto('/teach/income');
-  await expect(page.locator('.ops-metrics article')).toHaveCount(5);
+  const visual = page.locator('.pay-visual');
+  await expect(visual.locator('article')).toHaveCount(3);
+  await expect(visual.locator('.pay-amount')).toContainText('THB');
+  await expect(visual.locator('.pay-ring')).toHaveAttribute('aria-label', /classes reported/);
   await expect(page.getByRole('button', { name: 'Confirm', exact: true })).toHaveCount(0);
   await expect(page.locator('.ops-tabs a')).toHaveCount(4);
 });
 
-test('teacher reports start with a class picker before the dated workspace', async ({ page }) => {
+test('teacher reports open on the day calendar; the class picker stays as a filter', async ({ page }) => {
   await signIn(page, 'demo.teacher.a@example.test');
   await page.waitForURL(/\/teach$/);
   await page.goto('/teach/logs');
   await expect(page.getByRole('heading', { name: 'My logs' })).toBeVisible();
   await expect(page.locator('.report-picker select').first()).toHaveValue('');
-  await expect(page.locator('.report-workspace')).toHaveCount(0);
+  await expect(page.locator('.report-workspace .session-calendar')).toBeVisible();
   await page.locator('.report-picker select').first().selectOption('c1000000-0000-4000-8000-000000000001');
-  await expect(page.locator('.session-calendar')).toBeVisible();
+  await expect(page.locator('.report-workspace .session-calendar')).toBeVisible();
+});
+
+test('teacher picks several days, reports an unscheduled class, and the admin sends it back', async ({ page }, info) => {
+  test.setTimeout(120000);
+  const slot = ['desktop', 'tablet', 'phone'].indexOf(info.project.name);
+  const teacher = '00000000-0000-4000-8000-000000000002';
+  const c = fixtureId('ca100000', 950 + slot);
+  const [busy, single, urgent] = [2, 3, 4].map(d => `2026-02-${String(d + slot * 7).padStart(2, '0')}`);
+  const title = `Urgent fixture ${info.project.name}`;
+  const cleanup = () => runLocalSql(`delete from public.teaching_logs where session_id in (select id from public.sessions where class_id='${c}');
+    delete from public.sessions where class_id='${c}'; delete from public.classes where id='${c}';`);
+  cleanup();
+  try {
+    runLocalSql(`insert into public.classes(id,org_id,name,teacher_id) values('${c}','${demoOrg}','${title}','${teacher}');
+      insert into public.class_members(org_id,class_id,student_id,joined_at) values('${demoOrg}','${c}','00000000-0000-4000-8000-000000000004','2026-01-01T00:00:00Z');
+      insert into public.sessions(org_id,class_id,teacher_id,starts_at,ends_at,course_levels) values
+      ('${demoOrg}','${c}','${teacher}','${busy}T01:00:00Z','${busy}T02:00:00Z',array['coding-knight']),
+      ('${demoOrg}','${c}','${teacher}','${busy}T06:00:00Z','${busy}T07:00:00Z',array['coding-knight']),
+      ('${demoOrg}','${c}','${teacher}','${single}T01:00:00Z','${single}T02:00:00Z',array['coding-knight']);`);
+    await signIn(page, 'demo.teacher.a@example.test');
+    await page.waitForURL(/\/teach$/);
+    await page.goto('/teach/logs');
+    await page.locator('.report-picker select').first().selectOption(c);
+    const calendar = page.locator('.report-workspace .session-calendar');
+    await expect(calendar.locator(`.calendar-date:has(time[datetime="${busy}"]) .calendar-date-count`)).toHaveText('2');
+    // A day with two classes asks which one; picking both and a second day builds one list.
+    await calendar.locator(`.calendar-date:has(time[datetime="${busy}"])`).click();
+    const choose = page.locator('.report-dialog').first();
+    await expect(choose).toBeVisible();
+    await choose.locator('input[type=checkbox]').nth(1).check();
+    await choose.getByRole('button', { name: 'Add to my list' }).click();
+    await calendar.locator(`.calendar-date:has(time[datetime="${single}"])`).click();
+    const forms = page.locator('.report-picked details.ops-panel');
+    await expect(forms).toHaveCount(3);
+    await expect(calendar.locator(`.calendar-day[data-marked] time[datetime="${single}"]`)).toHaveCount(1);
+    await forms.nth(2).getByRole('button', { name: 'Remove from list' }).click();
+    await expect(forms).toHaveCount(2);
+    await page.screenshot({ path: info.outputPath('teacher-multi-day.png'), fullPage: true });
+    // Urgent class that is not on the calendar.
+    await page.getByRole('button', { name: 'Class not on the calendar?' }).click();
+    const custom = page.locator('.report-dialog').filter({ hasText: 'Report a class that is not on the calendar' });
+    await expect(custom).toBeVisible();
+    await custom.getByLabel('Class').selectOption(c);
+    await custom.getByLabel('Date').fill(urgent);
+    await custom.getByLabel('Start time (Thai time)').fill('10:00');
+    await custom.getByLabel('Length (minutes)').fill('60');
+    await page.screenshot({ path: info.outputPath('teacher-unscheduled-dialog.png') });
+    await custom.getByRole('button', { name: 'Create and report' }).click();
+    await expect(custom).not.toBeVisible();
+    const urgentForm = forms.filter({ hasText: 'Not on calendar' });
+    await expect(urgentForm).toHaveCount(1);
+    await urgentForm.getByLabel('Note').fill('Urgent class before the calendar was updated');
+    await urgentForm.getByRole('button', { name: 'Submit for approval' }).click();
+    await expect(page.locator('.ops-message')).toHaveText('Saved');
+    await page.locator('.account-signout').click();
+    await signIn(page, 'demo.admin.a@example.test');
+    await page.waitForURL(/\/admin$/);
+    await page.goto('/admin/logs');
+    const report = page.locator('.ops-review').filter({ hasText: title });
+    await expect(report).toHaveCount(1);
+    await expect(report.locator('.report-unscheduled')).toHaveText('Not on calendar');
+    await expect(report.locator('.ops-evidence')).toContainText('Not on the calendar');
+    await page.screenshot({ path: info.outputPath('admin-unscheduled-review.png'), fullPage: true });
+    page.once('dialog', d => void d.accept('Please add the lessons covered'));
+    await report.getByRole('button', { name: 'Send back' }).click();
+    await expect(page.locator('.ops-message')).toHaveText('Saved');
+    await page.locator('.account-signout').click();
+    await signIn(page, 'demo.teacher.a@example.test');
+    await page.waitForURL(/\/teach$/);
+    await page.goto('/teach/logs');
+    const returned = page.locator('.ops-sessions li').filter({ hasText: title }).filter({ hasText: 'Needs changes' });
+    await expect(returned.locator('.report-unscheduled')).toHaveText('Not on calendar');
+    await returned.getByRole('button', { name: 'Write log' }).click();
+    const again = page.locator('.report-picked details.ops-panel').filter({ hasText: 'Not on calendar' });
+    await again.getByRole('button', { name: 'Withdraw this class' }).click();
+    await again.getByRole('button', { name: 'Tap again to withdraw' }).click();
+    await expect(page.locator('.ops-message')).toHaveText('Saved');
+    await expect(page.locator('.report-picked details.ops-panel').filter({ hasText: 'Not on calendar' })).toHaveCount(0);
+  } finally { cleanup(); }
 });

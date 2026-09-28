@@ -1,7 +1,7 @@
 export const reportsEn = {
   selectClass: '1. Choose a class', selectDay: '2. Pick a teaching day', selectSession: '3. Write your report',
   classPrompt: 'Choose a class to start', allClasses: 'All classes', historyClass: 'Historical report',
-  pastHelp: 'Pick any past scheduled session assigned to you. Drafts and returned reports can be edited and submitted again.',
+  pastHelp: 'Every past class you still need to report is on the calendar. Drafts and returned reports can be edited and submitted again.',
   noDay: 'No reportable session on this day. Pick a marked day or another month.', noReports: 'No reports yet.',
   reports: 'Reports by class', reportsCount: 'Reports', waiting: 'Waiting for approval', changes: 'Returned for changes',
   recordedAmount: 'Recorded pay', pendingAmount: 'Calculated during approval', historyAmount: 'Historical record — excluded from current pay',
@@ -9,6 +9,16 @@ export const reportsEn = {
   detail: 'Report details', duration: 'Minutes', guests: 'Guests', submittedAt: 'Submitted', author: 'Teacher',
   noNote: 'No note', noLessons: 'No lessons recorded', reviewError: 'Evidence could not be loaded. Try again.',
   retryEvidence: 'Retry evidence', reportStatus: 'Report status', allStatuses: 'All statuses',
+  selectDays: '2. Pick the days to report', dayHint: 'Numbers show how many classes still need a report that day. Tap a day to pick its class; pick several days to report them together, for example at the end of the pay period.',
+  allMyClasses: 'All my classes', pickTitle: 'Which class do you want to report?', pickHelp: 'This day has more than one class. Choose one or more.', addPicked: 'Add to my list', close: 'Close',
+  picked: 'Selected to report', pickedNone: 'Nothing selected yet. Tap a numbered day on the calendar.', pickMonth: 'Select every class this month', clearPicked: 'Clear list', removePicked: 'Remove from list', toReport: 'still to report',
+  customOpen: 'Class not on the calendar?', customTitle: 'Report a class that is not on the calendar', customHelp: 'For an urgent class the school has not scheduled yet. It is marked "Not on calendar" and the admin approves it or sends it back before it counts for pay.',
+  customClass: 'Class', customDate: 'Date', customTime: 'Start time (Thai time)', customMinutes: 'Length (minutes)', customRoom: 'Room (optional)', noRoom: 'No room', customCreate: 'Create and report', cancel: 'Cancel',
+  customFuture: 'Pick a time that has already started.', customError: 'Could not create the class. Check that it does not overlap another class of yours and that the pay period is open.',
+  unscheduled: 'Not on calendar', withdraw: 'Withdraw this class', withdrawConfirm: 'Tap again to withdraw',
+  payNow: 'This pay period', confirmedPay: 'Confirmed pay', confirmedLegend: 'Confirmed', estimatedLegend: 'Waiting for approval', payBarLabel: 'Pay so far',
+  classesReported: 'classes reported', ofScheduled: 'of', daysToPayday: 'days to payday', paydayToday: 'Payday is today', paydayPassed: 'Paid on', periodLabel: 'Pay period', todayLabel: 'Today', paydayLabel: 'Payday',
+  reportMix: 'Reports by status', totalReports: 'reports in total', draftLegend: 'Draft', historyLegend: 'History',
   approvedAmount: 'Approved recorded pay', awaiting: 'Submitted reports', payScope: 'Pay period amounts come from school calculations. The reports below include all visible dates.',
 } as const;
 type Widen<T> = T extends string ? string : { [K in keyof T]: Widen<T[K]> };

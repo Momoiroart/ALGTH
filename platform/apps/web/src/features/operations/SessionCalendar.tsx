@@ -12,9 +12,11 @@ export interface SessionCalendarProps {
   onSelectSession?: (session: Row) => void; locale: 'en' | 'th'; titleForSession: (session: Row) => string;
   /** Dense staff calendar uses a single day agenda outside the month grid. */
   summaryOnly?: boolean;
+  /** Days that hold something the user has picked (the report list), shown with a check ring. */
+  markedDays?: Set<string>;
 }
 
-export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, onSelectDate, onSelectSession, locale, titleForSession, summaryOnly = false }: SessionCalendarProps) {
+export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, onSelectDate, onSelectSession, locale, titleForSession, summaryOnly = false, markedDays }: SessionCalendarProps) {
   const copy = locale === 'en' ? calendarEn : calendarTh;
   const id = useId();
   const groups = groupSessionsByDay(sessions, month);
@@ -33,7 +35,7 @@ export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, 
     </header>
     <div className="calendar-weekdays" aria-hidden="true">{copy.weekdays.map((day) => <span key={day}>{day}</span>)}</div>
     <div className="calendar-days">
-      {monthDays(month).map((day, i) => day ? <div key={day} className="calendar-day" data-today={day === today} data-selected={day === selectedDate}>
+      {monthDays(month).map((day, i) => day ? <div key={day} className="calendar-day" data-today={day === today} data-selected={day === selectedDate} data-marked={markedDays?.has(day) || undefined}>
         <button type="button" className="calendar-date" data-cancelled={groups.get(day)?.some((s) => s.status === 'cancelled')} aria-label={`${copy.chooseDay}: ${formatDay(day)} · ${groups.get(day)?.length ?? 0} ${copy.sessionCount}${groups.get(day)?.some((s) => s.status === 'cancelled') ? ` · ${copy.statuses.cancelled}` : ''}`} aria-pressed={day === selectedDate} onClick={() => onSelectDate?.(day)}><time dateTime={day}>{Number(day.slice(-2))}</time>{!!groups.get(day)?.length && <small className="calendar-date-count" aria-hidden="true">{groups.get(day)!.length}</small>}</button>
         {!summaryOnly && <div className="calendar-day-sessions">{(groups.get(day) ?? []).map((s) => <button type="button" key={s.id} className="calendar-session" data-status={s.status} onClick={() => onSelectSession ? onSelectSession(s) : onSelectDate?.(day)}>
           <span>{time(s.starts_at)}–{time(s.ends_at)}</span><strong>{titleForSession(s)}</strong><small>{copy.statuses[s.status] ?? s.status}</small>
