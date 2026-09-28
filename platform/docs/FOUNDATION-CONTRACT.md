@@ -28,7 +28,7 @@ Requires an active student whose server-owned `must_change_password` is false. V
 - `course_versions`: UUID, org, course, version string, published flag, created_at.
 - `modules`: UUID, org, course, slug, localized title, sort_order.
 - `lessons`: UUID, org, course, module, slug, localized title, kind, sort_order, xp_reward. These are metadata fixtures in Phase 1, not full lessons or reward authorization.
-- `classes`: UUID, org, name, teacher_id, active/paused/archived status, `needs_admin_review` (true for a teacher's urgent class until an admin confirms it; 061000/071000, confirmation is audited).
+- `classes`: UUID, org, name, teacher_id, active/paused/archived status, `needs_admin_review` (true for a teacher's urgent class until an admin confirms it; 061000/071000, confirmation is audited), and `declined_at`/`declined_by`/`decline_reason` (082000: an admin may decline a pending urgent class with a 1-500 character reason through the private `decline_urgent_class_for_current_admin`, called only by GPT's wrapper; a declined class is archived, stays unconfirmed, is audited as `class.urgent_declined`, can never be confirmed, reopened or re-assigned, and its teacher can read only the class row and reason).
 - `class_courses`: org, class_id, course_id, version_id. A class can contain both Luau and Robotics; the version FK belongs to the same course and org.
 - `class_members`: org, class_id, student_id (references student_profiles), joined_at.
 - `class_lesson_access`: org, class_id, course_id, lesson_id, state (`hidden|locked|open`), open_at. Course must be assigned to this class. Open with a future open_at remains unavailable.
