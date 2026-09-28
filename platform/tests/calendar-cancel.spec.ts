@@ -129,6 +129,9 @@ for (const locale of ['en', 'th'] as const) {
     await expect(past.locator('form')).toHaveAttribute('novalidate', '');
     await expect(past.locator('input[name="reason"]')).toHaveCSS('border-top-width', '2px');
     await expect(past.locator('input[name="reason"]')).toHaveCSS('border-top-color', 'rgb(161, 39, 39)');
+    await expect(past.locator('input[name="reason"]')).toHaveCSS('outline-style', 'solid');
+    await expect(past.locator('input[name="reason"]')).toHaveCSS('outline-width', '3px');
+    await expect(past.locator('input[name="reason"]')).toHaveCSS('outline-offset', '2px');
     await past.screenshot({ path: info.outputPath(`${locale}-cancel-inline-error.png`) });
     expect(cancelCalls).toHaveLength(0);
     await past.locator('input[name="reason"]').fill('Synthetic cancellation reason');
@@ -206,10 +209,15 @@ for (const locale of ['en', 'th'] as const) {
     await expect(page.locator('.ops-review').filter({ hasText: 'Synthetic other class report' })).toHaveCount(0);
     await context.screenshot({ path: info.outputPath(`${locale}-submitted-context.png`) });
     await review.screenshot({ path: info.outputPath(`${locale}-submitted-review.png`) });
-    await context.getByRole('link', { name: locale === 'en' ? 'Show all submitted reports' : 'แสดงรายงานที่ส่งแล้วทั้งหมด' }).click();
+    const showAll = context.getByRole('link', { name: locale === 'en' ? 'Show all submitted reports' : 'แสดงรายงานที่ส่งแล้วทั้งหมด' });
+    await showAll.focus();
+    await expect(showAll).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(page).toHaveURL('/admin/logs');
     await expect(page.locator('.report-review-context')).toHaveCount(0);
     await expect(page.locator('.ops-review').filter({ hasText: 'Synthetic other class report' })).toBeVisible();
+    await page.screenshot({ path: info.outputPath(`${locale}-show-all-focus.png`) });
+    await expect(page.getByRole('heading', { name: locale === 'en' ? 'Waiting for review' : 'รอตรวจ', exact: true })).toBeFocused();
     await page.goto(`/admin/calendar?class=${classId}`);
     await expect(page.locator('.session-calendar')).toBeVisible();
 

@@ -57,6 +57,12 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const togglePicked = (id: string) => setPickedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
   const [status, setStatus] = useState('');
   const linkedReviewClass = admin && data.classes.some(c => c.id === searchParams.get('class')) ? searchParams.get('class') : null;
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const previousReviewClass = useRef(linkedReviewClass);
+  useEffect(() => {
+    if (previousReviewClass.current && !linkedReviewClass) reviewHeading.current?.focus();
+    previousReviewClass.current = linkedReviewClass;
+  }, [linkedReviewClass]);
   const queue = data.teaching_logs.filter((l) => l.status === 'submitted' && l.author_id !== me
     && (!linkedReviewClass || sessionOf(l.session_id)?.class_id === linkedReviewClass));
   const title = (s: Row) => `${className(s.class_id)} · ${formatBangkok(s.starts_at, auth.locale)}`;
@@ -142,7 +148,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
       )}
       {admin && (
         <>
-          <h2>{copy.reviewQueue}</h2>
+          <h2 ref={reviewHeading} tabIndex={-1}>{copy.reviewQueue}</h2>
           {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
             <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
           {queue.length === 0 ? <p className="ops-muted">{copy.noReview}</p> : queue.map((l) => <ReviewCard key={l.id} log={l} data={data} run={run} />)}
