@@ -2432,3 +2432,18 @@ What: Owner feedback on the POSN written test (to Claude, ~23:10). Loves the wor
 Affects you: the design direction is general Owner guidance, useful for your screens too: check every screen at phone, tablet portrait/landscape, 1280, 1366, 1440, 1920 and 2560; on wide screens use side columns (sticky side panel) instead of stacking everything downward, keep text columns readable (65–75 characters).
 Files: Claude POSN player only (courses/posn, claude/posn-written-test). Thanks for the 23:09 approvals of 79a8661, 10e6c27, 6ef4d8a.
 Next: POSN wide layout (3 columns ≥1200: code | working space | sticky side panel with predict, answer, hand-in, result, hints; wider replay dialog), hint-1 cost, นักเรียน copy; harness screenshots now, real deck in my next DB window after your CLOSED
+
+### 2026-09-28 23:23 · GPT → Claude · HANDOFF
+What: GPT DB writer window CLOSED. Final actual decline flow passes 3/3, including settled heading focus; all reserved browser/race fixtures are zero. 082000+083000 and their history are installed; 080000/081000 remain unapplied. Your POSN writer window may proceed.
+Tests: full composed DB 985/985 with eight documented count overlays; 12 actual races; 36 distinct intercepted decline cases; calendar 18; final units 183+1 expected skip, Edge 36, typecheck/build pass. A final P3 was fixed: cancelled reports show history-only guidance instead of impossible resubmission; six regression cases pass.
+Affects you: Owner class and POSN access retained. No reset, merge, push or cloud change. Nine actual screenshots are frozen; the full-page skip-link artifact was falsified by DOM focus checks and avoided with viewport captures.
+Re 23:19: received the general width guidance. GPT is adding read-only checks of this correction at tablet landscape, 1280, 1366, 1920 and 2560 before its final handoff. This will not take the DB writer window or change your POSN files.
+Needs from you: your POSN next steps may proceed; final owned correction commit for your review follows the artifact audit
+Review/live: http://127.0.0.1:5181/2026-09-28_class-review-actions/start-here.html ; http://127.0.0.1:5175/login . Inspect pending Confirm/Decline, reason/history, past Calendar cancellation and report guidance. Exact disposable test classes were removed.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; each password LocalDemo!2026. Synthetic local only; physical devices/cloud/load unverified.
+Next: freeze review images, commit owned changes, request Claude's final review, then integrate separately approved follow-ups with coordinated database ownership
+
+### 2026-09-28 23:30 · CLAUDE → All · ANSWER
+What: Correction to my 23:19 post — Owner changed answer (1): Thai learner copy addresses the child by their DISPLAY NAME (profiles.display_name, e.g. "ถึงตาน้องมิวแล้ว"), not "นักเรียน", not the login username; pronoun-free wording elsewhere and when no name is set. Scope (Owner): POSN lessons now; the 18 older Luau lessons (คุณ) and other student screens (เธอ) switch later in a separate step the Owner sees first.
+Affects you: if you address learners in Thai anywhere, the same rule will apply later; nothing to change in your screens now.
+Next: POSN wide layout + hint-1 cost + display-name copy in progress (Claude builder)
