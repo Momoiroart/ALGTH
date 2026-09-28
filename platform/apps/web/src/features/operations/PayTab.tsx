@@ -6,6 +6,7 @@ import { rpc, useOpsCopy, type OpsData } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
 import { groupReports } from './reportModel';
+import { AdminReportVisual, TeacherPayVisual } from './PayVisuals';
 import './reports.css';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string) => Promise<boolean>;
@@ -25,7 +26,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const summary = useQuery({
     queryKey: ['pay-summary', auth.session?.user.id, data.teaching_logs.length, data.teaching_logs.map((l) => `${l.id}:${l.status}:${l.updated_at}`).join()],
-    enabled: teacher,
+    enabled: teacher && !admin,
     queryFn: async () => {
       const r = await rpc('my_pay_summary', {});
       if (r.error) throw r.error;
@@ -44,27 +45,13 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
 
   return (
     <>
-      {teacher && (
-        <section className="ops-metrics" aria-live="polite">
-          {summary.data ? (
-            <>
-              <article><span>{copy.period}</span><strong>{summary.data.start} – {summary.data.end}</strong></article>
-              <article><span>{copy.payday}</span><strong>{summary.data.payday}</strong></article>
-              <article><span>{copy.estimated}</span><strong>{money.format(summary.data.estimated)}</strong></article>
-              <article><span>{copy.confirmed}</span><strong>{money.format(summary.data.confirmed)}</strong></article>
-              <article><span>{copy.taughtOf}</span><strong>{summary.data.taught} / {summary.data.scheduled}</strong></article>
-            </>
-          ) : <p role="status">{summary.isError ? copy.loadError : copy.loading}</p>}
-        </section>
-      )}
-      {teacher && <p className="ops-muted">{copy.estimateNote}</p>}
+      {teacher && !admin && (summary.data
+        ? <TeacherPayVisual summary={summary.data} locale={auth.locale} copy={reportCopy} money={money} />
+        : <p role="status">{summary.isError ? copy.loadError : copy.loading}</p>)}
+      {teacher && !admin && <p className="ops-muted">{copy.estimateNote}</p>}
 
-      {admin && <section className="ops-metrics report-summary" aria-label={reportCopy.reports}>
-        <article><span>{reportCopy.reportsCount}</span><strong>{visibleLogs.length}</strong></article>
-        <article><span>{reportCopy.waiting}</span><strong>{visibleLogs.filter(l => l.status === 'submitted').length}</strong></article>
-        <article><span>{reportCopy.changes}</span><strong>{visibleLogs.filter(l => l.status === 'rejected').length}</strong></article>
-        <article><span>{reportCopy.approvedAmount}</span><strong>{money.format(visibleLogs.filter(l => l.status === 'approved' && l.payable).reduce((sum, l) => sum + Number(l.pay_amount || 0), 0))}</strong></article>
-      </section>}
+      {admin && <AdminReportVisual logs={visibleLogs} copy={reportCopy} statusLabels={copy.logStatus} money={money}
+        approvedAmount={visibleLogs.filter(l => l.status === 'approved' && l.payable).reduce((sum, l) => sum + Number(l.pay_amount || 0), 0)} />}
       <h2>{reportCopy.reports}</h2>
       <p className="ops-muted">{reportCopy.payScope}</p>
       <div className="report-tools">

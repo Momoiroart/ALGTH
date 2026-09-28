@@ -99,6 +99,7 @@ export const opsEn = {
     'unverified-guests': 'Guest attendance cannot be verified',
     'lessons-without-activity': 'Covered lessons need matching student activity',
     'no-session': 'No matching session',
+    'unscheduled-session': 'Not on the calendar: created by the teacher',
     'session-cancelled': 'Session was cancelled',
     'teacher-not-assigned': 'Teacher not assigned to this session',
     'future-session': 'Session has not happened yet',

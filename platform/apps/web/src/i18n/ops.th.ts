@@ -98,6 +98,7 @@ export const opsTh: OpsCopy = {
     'unverified-guests': 'ยังยืนยันการเข้าเรียนของผู้เรียนรับเชิญไม่ได้',
     'lessons-without-activity': 'บทเรียนที่ระบุยังไม่มีกิจกรรมของนักเรียนที่ตรงกัน',
     'no-session': 'ไม่พบคาบเรียนที่ตรงกัน',
+    'unscheduled-session': 'ไม่อยู่ในตาราง ครูสร้างเอง',
     'session-cancelled': 'คาบนี้ถูกยกเลิก',
     'teacher-not-assigned': 'ครูไม่ได้ถูกมอบหมายคาบนี้',
     'future-session': 'คาบนี้ยังไม่ถึงเวลา',
