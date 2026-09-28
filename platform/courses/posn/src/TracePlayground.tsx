@@ -15,6 +15,7 @@ import { ReplayDialog } from './components/ReplayDialog.tsx';
 import { ResultCard } from './components/ResultCard.tsx';
 import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
+import { useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, pointsText, type Ctx } from './components/shared.ts';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { traceCopy } from './copy.ts';
@@ -101,6 +102,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const launcher = useRef<HTMLElement | null>(null);
   const answerRef = useRef<HTMLTextAreaElement>(null); const resultRef = useRef<HTMLHeadingElement>(null);
   const predictRef = useRef<HTMLButtonElement>(null); const workedRef = useRef<HTMLHeadingElement>(null); const diffRef = useRef<HTMLHeadingElement>(null);
+  const explainRef = useRef<HTMLHeadingElement>(null); const wide = useMedia(WIDE);
   const generation = useRef(0); const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; }; }, []);
 
@@ -125,6 +127,13 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   ];
   done.push(done[2] && done[3]);
 
+  /** Focuses a heading (announced once) and brings its whole card into view when it fits, so nothing needs a manual scroll. */
+  const reveal = (heading: HTMLElement | null, card: string) => {
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    const box = heading.closest(card) ?? heading;
+    box.scrollIntoView({ block: box.getBoundingClientRect().height <= window.innerHeight - 24 ? 'nearest' : 'start' });
+  };
   const update = (next: Worksheet) => {
     setSheet(next);
     const draft = serializeWorksheet(next);
@@ -145,7 +154,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     setSheet(handed); setAttempts(next); props.onProgress?.({ code: evidence.code, attempts: next });
     if (evidence.passed) setPassedOnce(true);
     setSaving(true); setError('');
-    requestAnimationFrame(() => resultRef.current?.focus());
+    requestAnimationFrame(() => reveal(resultRef.current, '.trace-result'));
     try { await props.onRun?.(evidence); if (evidence.passed) await props.onComplete?.(evidence); }
     catch { if (mounted.current && ticket === generation.current) setError(t.saveError); }
     finally { if (mounted.current) setSaving(false); }
@@ -157,7 +166,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   };
   const revealHint = () => { if (hints >= 2) return; const count = hints + 1; setHints(count); props.onHint?.({ count, answerRevealed: revealed }); };
   /** "Show where my paper first differs" is exactly Reveal hint 1, then the difference gets focus. */
-  const unlockDifference = () => { if (hints === 0) revealHint(); requestAnimationFrame(() => diffRef.current?.focus()); };
+  const unlockDifference = () => { if (hints === 0) revealHint(); requestAnimationFrame(() => reveal(diffRef.current, '.trace-diff')); };
   const showAnswer = () => { setRevealed(true); props.onHint?.({ count: hints, answerRevealed: true }); requestAnimationFrame(() => workedRef.current?.focus()); };
   const openReplay = (at: number) => { launcher.current = document.activeElement as HTMLElement | null; setReplay({ at }); };
   const closeReplay = () => { setReplay(null); launcher.current?.focus(); };
@@ -181,12 +190,17 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const active = focusColumn === null ? null : columnLine(lesson, code, table.columns[focusColumn]);
   const points = pointsText(t, lesson.points);
 
+  const predictCard = <PredictCard t={t} question={lesson.predict[locale]} prediction={prediction} locked={attempts > 0} compact={wide} firstRef={predictRef} onPredict={predict}/>;
+
+  // One DOM order at every width (= visual order = tab order). Narrow: steps, Predict, the sheet (code, working
+  // space, then the panel below). Wide (about 1200 px of player): code | working space | a sticky side panel
+  // that holds Predict, the answer box, the result and the hints, so the whole task fits in one screen.
   return (
     <ProseContext.Provider value={{ locale, words, learner }}>
-      <div className="trace-player" lang={locale}>
+      <div className="trace-player" lang={locale} data-wide={wide || undefined}>
         <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>
         <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1}/>
-        <PredictCard t={t} question={lesson.predict[locale]} prediction={prediction} locked={attempts > 0} firstRef={predictRef} onPredict={predict}/>
+        {!wide && predictCard}
         <section className="trace-sheet" aria-labelledby={`${id}-question`}>
           <header>
             <div className="trace-sheet-label">
@@ -194,7 +208,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               <span className="trace-chip">{points}</span>
             </div>
             <h2 id={`${id}-question`}>{lesson.number}. {lesson.prompt[locale]} ({points})</h2>
-            <p>{t.instruction}</p>
+            <p className="trace-instruction">{t.instruction}</p>
           </header>
           <div className="trace-code">
             <h3 className="trace-sr">{t.codeLabel}</h3>
@@ -203,20 +217,23 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
           <div className="trace-work">
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
               onEdit={editCell} onFocusColumn={setFocusColumn} onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
+          </div>
+          <div className="trace-panel">
+            {wide && predictCard}
             <AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
               onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }}
               onHandIn={skip => void handIn(skip)} onChoosePrediction={() => predictRef.current?.focus()}/>
             {attempts > 0 && sheet.last && lastMarks && (
               <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper} unlocked={unlocked} diffRef={diffRef} onUnlock={unlockDifference}
-                checks={checks.map((check, i) => ({ label: checkLabel(check)[locale], passed: lastMarks[i] }))}
-                onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference}/>
+                checks={checks.map((check, i) => ({ label: checkLabel(check)[locale], passed: lastMarks[i] }))} lessonPassed={passed}
+                onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
             )}
             <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintRounds={hintRounds} mine={mine} workedRef={workedRef}
               onReveal={revealHint} onAskAnswer={() => askConfirm('answer')}
               onWatchHint={i => openReplay(rounds.rows[Math.max(hintRounds[i] - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
           </div>
         </section>
-        {passed && <Explain ctx={ctx} facts={facts} same={same} onWatch={() => openReplay(0)} onPractise={() => askConfirm('practise')}/>}
+        {passed && <Explain ctx={ctx} facts={facts} same={same} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => askConfirm('practise')}/>}
         <Notebook ctx={ctx} note={note} onNote={changeNote}/>
         <p className="trace-source"><strong>{t.source}:</strong> <Prose text={lesson.source[locale]}/></p>
         {replay && (

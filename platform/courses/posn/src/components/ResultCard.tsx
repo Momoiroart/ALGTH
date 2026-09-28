@@ -2,7 +2,7 @@
 // and, when not yet right, where the paper and the computer first differ. Seeing that costs hint 1
 // (Owner, 28 Sep): until a hint is used the card offers it with its cost instead.
 import type { RefObject } from 'react';
-import { Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
+import { ArrowDown, Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
 import { fill, type Pause } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
 import { columnName, pointsText, type Ctx } from './shared.ts';
@@ -19,12 +19,14 @@ export function diffText(ctx: Ctx, pause: NonNullable<Pause>, limit: number): st
   }
 }
 
-export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, unlocked, diffRef, onUnlock, onWatch, onGoTo }: {
+export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, unlocked, diffRef, lessonPassed, onUnlock, onWatch, onGoTo, onWatchAll, onRecap }: {
   ctx: Ctx; attempts: number; answer: string; checks: { label: string; passed: boolean }[]; headingRef: RefObject<HTMLHeadingElement | null>;
   paper: { limit: number; pause: Pause } | null;
   /** Hint 1 (or more) is used: the first difference is shown. */
   unlocked: boolean; diffRef: RefObject<HTMLHeadingElement | null>;
-  onUnlock: () => void; onWatch: () => void; onGoTo: () => void;
+  /** The lesson is passed: the full replay and the recap are offered here too, not only at the bottom. */
+  lessonPassed: boolean;
+  onUnlock: () => void; onWatch: () => void; onGoTo: () => void; onWatchAll: () => void; onRecap: () => void;
 }) {
   const { id, t, lesson } = ctx; const passed = checks.every(check => check.passed);
   return (
@@ -56,6 +58,12 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
             <button type="button" className="trace-btn" onClick={onGoTo}><Crosshair size={18} aria-hidden="true"/>{t.goToBox}</button>
           </div>
           <p className="trace-help">{t.fixAgain}</p>
+        </div>
+      )}
+      {lessonPassed && (
+        <div className="trace-row">
+          <button type="button" className="trace-btn" data-primary="" onClick={onWatchAll}><Play size={18} aria-hidden="true"/>{t.watchComputer}</button>
+          <a className="trace-link" href={`#${id}-explain`} onClick={event => { event.preventDefault(); onRecap(); }}><ArrowDown size={18} aria-hidden="true"/>{t.seeRecap}</a>
         </div>
       )}
     </section>

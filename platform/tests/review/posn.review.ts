@@ -62,7 +62,7 @@ for (const locale of ['en', 'th'] as const) {
     runLocalSql(`update public.class_lesson_access set state='open',open_at=null where class_id='${learner.classId}' and lesson_id='${posnLesson}';`);
     await page.goto(`/learn/lesson/${posnLesson}`);
     await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
-    await shot(page, info, locale, '02-open', 'First open: the practice sheet', 'Step bar "Step 1 of 5 · Predict"; Predict first; label "Practice sheet · based on the POSN … 2560 theory paper · question 1 of 9" and a "1 point" chip (never "EXAM PAPER"); the 15 printed lines incl. conio.h and getch(); working space with round 1 given and only 3 rows; answer box; hints open from the start.', true);
+    await shot(page, info, locale, '02-open', 'First open: the practice sheet', 'PC (1440): three columns in one screen — the printed code | the working space | a side panel with Predict, the answer box and Hand in (hints below). Tablet/phone: Predict above the sheet. Step bar "Step 1 of 5 · Predict"; Predict first; label "Practice sheet · based on the POSN … 2560 theory paper · question 1 of 9" and a "1 point" chip (never "EXAM PAPER"); the 15 printed lines incl. conio.h and getch(); working space with round 1 given and only 3 rows; answer box; hints open from the start.', true);
 
     await page.locator(cell(1, 2)).focus();
     await shot(page, info, locale, '03-focus', 'A working-space box has focus', 'PC/tablet: line 9 of the code gets the arrow, a bar and "sum = sum + y;" underlined. Phone: the strip above the table reads "line 9 · sum = sum + y;". Faint formulas only in round 2.');
@@ -131,6 +131,33 @@ for (const locale of ['en', 'th'] as const) {
     await shot(page, info, locale, '08b-worked', 'The worked answer, filled from the compiled run', 'Worked answer "… 0 + 2 + 4 + … + 20 = 110 …", then the computer’s full table (11 rounds) and "Watch the computer trace it". The learner still hands in their own answer.');
   });
 }
+
+test.describe('wide screen (1920 x 1080)', () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+  for (const locale of ['en', 'th'] as const) {
+    test(`${locale} 1920: the whole task in one screen`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop', 'one wide pass, on the desktop project');
+      test.setTimeout(180_000);
+      const t = traceCopy[locale]; const learner = await learnerWithPosn(176 + (locale === 'en' ? 0 : 1), true);
+      await signIn(page, learner.username, locale);
+      await page.goto(`/learn/lesson/${posnLesson}`);
+      await expect(page.locator('.trace-player[data-wide]')).toBeVisible({ timeout: 30_000 });
+      await shot(page, info, locale, 'W1-open-1920', 'Wide screen: everything in one screen', 'At 1920 x 1080 nothing is below the fold: step bar, question, the printed code, the working space and the side panel (Predict, answer box, Hand in, hints). The player uses the width (up to 1760 px) instead of a narrow centre column.');
+      await page.getByRole('button', { name: t.more }).click();
+      await writeRounds(page, 1, 4, slip);
+      await page.locator(`#${id}-answer`).fill('112');
+      await handIn(page);
+      await expect(page.locator(`#${id}-result`)).toBeFocused({ timeout: 30_000 });
+      await shot(page, info, locale, 'W2-handed-in-1920', 'Wide: the result right under Hand in', 'Predict has shrunk to one line; the result card sits under Hand in in the side panel, next to the paper, with "Show where my paper first differs — uses hint 1".');
+      await page.getByRole('button', { name: t.diffUnlock }).click();
+      await expect(page.locator(`#${id}-diff`)).toBeVisible();
+      await shot(page, info, locale, 'W3-first-difference-1920', 'Wide: the first difference beside the paper', 'The flagged round-5 sum box (table, middle) and the difference card (side panel) are on screen together.');
+      await page.locator(`#${id}-diff`).getByRole('button', { name: t.watchToThere }).click();
+      await expect(page.locator('dialog.trace-replay[open] .trace-replay-table')).toBeVisible();
+      await shot(page, info, locale, 'W4-replay-1920', 'Wide replay: three columns', 'The replay dialog is wider: code | memory boxes, loop check, screen and sentence | the computer’s table (open, with "yours 22" flagged). Controls stay at the bottom.');
+    });
+  }
+});
 
 test('dark mode: contrast of the sheet, the result and the replay', async ({ page }, info) => {
   test.setTimeout(180_000);

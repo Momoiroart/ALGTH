@@ -43,6 +43,13 @@ describe('first open (EN)', () => {
     expect(tag(html, 'posn-2560-q1-r1-c1')).toContain('placeholder="x*2"');
     expect(tag(html, 'posn-2560-q1-r2-c1')).not.toContain('placeholder');
   });
+  it('narrow by default (server render): Predict first, then the sheet with code, working space and the panel in that order', () => {
+    const order = ['class="trace-predict"', 'class="trace-sheet"', 'class="trace-code"', 'class="trace-work"', 'class="trace-panel"', 'id="posn-2560-q1-answer"', 'class="trace-hints"'].map(part => html.indexOf(part));
+    expect(order.every(at => at > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(html).not.toContain('data-wide');
+    expect(html).toContain('<summary>How it’s marked: 1 point</summary>');
+  });
   it('starts at step 1 of 5 with hint 1 open and Show one answer locked', () => {
     expect(html).toContain('Step 1 of 5 · Predict');
     expect(html).toMatch(/<button type="button" class="trace-btn">(<svg[\s\S]*?<\/svg>)?Reveal hint 1 of 2<\/button>/);

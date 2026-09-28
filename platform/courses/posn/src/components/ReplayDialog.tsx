@@ -9,6 +9,7 @@ import { CodeView } from './CodeView.tsx';
 import { ComputerTable } from './ComputerTable.tsx';
 import { Prose } from './Prose.tsx';
 import { compilerName, type Ctx, type PlayerCopy } from './shared.ts';
+import { MEDIUM, useMedia, WIDE } from './useMedia.ts';
 
 const pauseReason = (t: PlayerCopy, reason: Exclude<Reason, 'all'>) =>
   reason === 'example' ? t.pausedExample : reason === 'hint1' ? t.pausedHint1 : reason === 'hint2' ? t.pausedHint2 : t.pausedPaper;
@@ -25,7 +26,8 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   const [playing, setPlaying] = useState(false); const [stopped, setStopped] = useState(false);
   const [guess, setGuess] = useState(''); const [wrong, setWrong] = useState(false); const [solved, setSolved] = useState('');
   const [allLines, setAllLines] = useState(false);
-  const [wide] = useState(() => typeof window === 'undefined' || typeof window.matchMedia !== 'function' || window.matchMedia('(min-width: 760px)').matches);
+  // Phone: a code window and the computer's table folded; tablet: all code, table open; wide: a third column for the table.
+  const medium = useMedia(MEDIUM); const wide = useMedia(WIDE);
   const watched = useRef(false);
 
   const stop = open && trap === '' ? lesson.quiz.find(quiz => quiz.at === at && quiz.at < gate.limit) : undefined;
@@ -91,7 +93,7 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   const check = () => { if (norm(guess) === right) finish('ok'); else setWrong(true); };
 
   return (
-    <dialog ref={ref} className="trace-replay" aria-labelledby={`${id}-replay-title`} onClose={onClose} onKeyDown={onKeyDown}>
+    <dialog ref={ref} className="trace-replay" data-wide={wide || undefined} aria-labelledby={`${id}-replay-title`} onClose={onClose} onKeyDown={onKeyDown}>
       <header className="trace-replay-head">
         <h2 id={`${id}-replay-title`}>{t.replayTitle}</h2>
         <p className="trace-replay-status"><Prose text={roundText ? `${status} · ${roundText}` : status}/></p>
@@ -100,8 +102,8 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
       <div className="trace-replay-body">
         <div className="trace-replay-code">
           <CodeView lines={code} active={step?.line ?? 0} hl={step?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}
-            around={wide || allLines ? undefined : 3}/>
-          {!wide && <button type="button" className="trace-btn" onClick={() => setAllLines(value => !value)}>{allLines ? t.showFewerLines : t.showAllLines}</button>}
+            around={medium || allLines ? undefined : 3}/>
+          {!medium && <button type="button" className="trace-btn" onClick={() => setAllLines(value => !value)}>{allLines ? t.showFewerLines : t.showAllLines}</button>}
         </div>
         <div className="trace-replay-state">
           <dl className="trace-boxes" aria-label={t.boxes}>
@@ -145,12 +147,15 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
               </div>
             </form>
           )}
-          <details className="trace-computer" open={wide}>
-            <summary>{t.computerTable}</summary>
-            <ComputerTable ctx={ctx} at={at} mine={mine} flag={flag} caption={t.computerTable}/>
-          </details>
+          {!wide && (
+            <details className="trace-computer" open={medium}>
+              <summary>{t.computerTable}</summary>
+              <ComputerTable ctx={ctx} at={at} mine={mine} flag={flag} caption={t.computerTable}/>
+            </details>
+          )}
           <p className="trace-help"><Prose text={fill(t.replaySource, { compiler: compilerName(trace) })}/></p>
         </div>
+        {wide && <div className="trace-replay-table"><ComputerTable ctx={ctx} at={at} mine={mine} flag={flag} caption={t.computerTable}/></div>}
       </div>
       <div className="trace-controls">
         <button type="button" className="trace-btn trace-ctl" aria-disabled={at === 0 || undefined} onClick={() => go(0)}><SkipBack size={20} aria-hidden="true"/><span className="trace-ctl-label">{t.start}</span></button>

@@ -21,9 +21,14 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
         aria-describedby={`${id}-answer-help ${id}-notice`} aria-invalid={notice === 'empty' ? true : undefined}
         onChange={event => onAnswer(event.target.value)}/>
       <p id={`${id}-notice`} role="alert" className="trace-error">{notice === 'empty' ? t.writeFirst : ''}</p>
-      <label className="trace-check"><input type="checkbox" checked={spaces} onChange={event => setSpaces(event.target.checked)}/>{t.showSpaces}</label>
+      <div className="trace-row trace-answer-tools">
+        <label className="trace-check"><input type="checkbox" checked={spaces} onChange={event => setSpaces(event.target.checked)}/>{t.showSpaces}</label>
+        <details className="trace-marking">
+          <summary>{fill(t.markSummary, { points: pointsText(t, lesson.points) })}</summary>
+          <p className="trace-help"><Prose text={fill(t.markScheme, { points: pointsText(t, lesson.points) })}/></p>
+        </details>
+      </div>
       {spaces && <p className="trace-preview">{t.checkerReads} <code translate="no" lang="en" dir="ltr">{read || t.emptyAnswer}</code></p>}
-      <p className="trace-help"><Prose text={fill(t.markScheme, { points: pointsText(t, lesson.points) })}/></p>
       <div className="trace-row">
         <button type="button" className="trace-btn" data-primary="" aria-disabled={saving || undefined} onClick={() => onHandIn()}>
           <Send size={18} aria-hidden="true"/>{saving ? t.handingIn : t.handIn}

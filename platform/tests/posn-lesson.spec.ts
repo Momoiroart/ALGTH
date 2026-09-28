@@ -214,10 +214,11 @@ test('C: keyboard only, reduced motion', async ({ page }, info) => {
   await page.goto(`/learn/lesson/${posnLesson}`);
   await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
 
-  // Tab order follows the page: skip link, predict, the code, then the working space.
+  // Tab order = visual order. Desktop 1440 is the wide layout: skip link, the code, the working space, then the
+  // side panel (Predict, the answer box). Narrow layouts put Predict first (SSR test covers that order).
+  await expect(page.locator('.trace-player[data-wide]')).toBeVisible();
   await page.locator('.trace-skip').focus();
   await expect(page.locator('.trace-skip')).toBeVisible();
-  for (const name of [t.pass, t.more, t.unsure]) { await page.keyboard.press('Tab'); await expect(page.getByRole('button', { name })).toBeFocused(); }
   await page.keyboard.press('Tab'); await expect(page.locator('.trace-code .trace-code-lines')).toBeFocused();
   await page.keyboard.press('Tab'); await expect(page.locator(cell(1, 0))).toBeFocused();
   // Enter moves cell to cell, then from the last cell to the answer box.
@@ -227,6 +228,9 @@ test('C: keyboard only, reduced motion', async ({ page }, info) => {
     await page.keyboard.type(grid[round][col]); await page.keyboard.press('Enter');
   }
   await expect(page.locator(`#${id}-answer`)).toBeFocused();
+  // In the side panel Predict comes right before the answer box.
+  await page.keyboard.press('Shift+Tab'); await expect(page.getByRole('button', { name: t.unsure })).toBeFocused();
+  await page.keyboard.press('Tab'); await expect(page.locator(`#${id}-answer`)).toBeFocused();
   // The skip link goes straight to the answer box.
   await page.locator('.trace-skip').focus(); await page.keyboard.press('Enter');
   await expect(page.locator(`#${id}-answer`)).toBeFocused();

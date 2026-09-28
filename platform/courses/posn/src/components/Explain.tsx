@@ -1,4 +1,5 @@
 // After a pass: watch the whole trace, compare the paper, exam habits and "Keep this idea".
+import type { RefObject } from 'react';
 import { Play, RotateCcw } from 'lucide-react';
 import { fill } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
@@ -6,13 +7,13 @@ import type { Ctx } from './shared.ts';
 
 const recapKeys = ['did', 'changed', 'bigIdea', 'tryAtHome'] as const;
 
-export function Explain({ ctx, facts, same, onWatch, onPractise }: {
-  ctx: Ctx; facts: Record<string, string | number>; same: number; onWatch: () => void; onPractise: () => void;
+export function Explain({ ctx, facts, same, headingRef, onWatch, onPractise }: {
+  ctx: Ctx; facts: Record<string, string | number>; same: number; headingRef: RefObject<HTMLHeadingElement | null>; onWatch: () => void; onPractise: () => void;
 }) {
   const { id, t, lesson, locale, rounds } = ctx;
   return (
-    <section className="trace-explain" aria-labelledby={`${id}-explain`}>
-      <h2 id={`${id}-explain`}>{t.steps[3]}</h2>
+    <section className="trace-explain" id={`${id}-explain`} aria-labelledby={`${id}-explain-title`}>
+      <h2 id={`${id}-explain-title`} tabIndex={-1} ref={headingRef}>{t.steps[3]}</h2>
       <div className="trace-row">
         <button type="button" className="trace-btn" data-primary="" onClick={onWatch}><Play size={18} aria-hidden="true"/>{t.watchComputer}</button>
       </div>
