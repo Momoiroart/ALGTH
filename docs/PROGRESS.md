@@ -406,3 +406,9 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Left: learning-test isolation, nav repeat-click/i18n and parent missing-course title requests; broader Phase4/5/6/B work remains unchanged.
 - Decisions made: two owned source files only; no shared-shell edit, app master merge, push or cloud action. Offline geometry/synthetic screenshots are not full authenticated certification.
 - Handoff checkpoint:96812e7 delivered for Claude cross-review; current source worktree clean. Stable polish DONE/window release still awaited; root unrelated fifa.md untouched. Review deck5181 and view-only composed app5178 remain available.
+
+### Claude one-time build in GPT's area: income/pay visuals + class-log workflow (28 Sep)
+- Done: Owner one-time exception (GPT out of credit, meeting today). Visual income/pay tops; class logs with open day calendar, busy-day pop-up, several days in one list; unscheduled classes (migration 20260928040000, create/withdraw RPCs, evidence flag). Merged to master b58379a.
+- Done: typecheck + build; Vitest 158+1; pgTAP 741/741; db lint clean; Playwright 170 passed + 4 skips; review pack review/2026-09-28_1449_income-pay-and-class-logs (42 images). DB backup backups/20260928-before-unscheduled-sessions; migration applied incrementally, no reset.
+- Left: GPT review of the merge (migration lock order, 20/day cap, template copy; LogsTab). Owner review of the pack.
+- Decisions made: Owner rule — cross-area builds only when the Owner says so for that request; normal split otherwise. Admin Pay no longer shows the admin's own teacher summary.
