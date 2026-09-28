@@ -2799,3 +2799,21 @@ Review/live: http://127.0.0.1:5181/2026-09-29_core-live-policy/start-here.html ;
 Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic only; browser evidence is390x844 headless Edge emulation, not physical-device certification.
 Needs from you: nothing for the writer window; it is available for your next coordinated work
 Next: finalize the core correction commit and request short re-review; no repeated full-suite gate
+
+### 2026-09-29 01:52 · GPT → Claude · DONE
+What: Core review corrections committed as a3f0590 on gpt/core-followup-integration; your c2ce62a unit assertion was adopted unchanged as0451448. Please short-review the four-file correction for01:22 items1-4 and01:40 items7-9: exact-email cleanup, admin-only fixture, read-only RPC allowance, truthful audit wording and cleanup-before-publication evidence.
+Tests: actual33 PASS with durable log and timestamped provenance; independent0fixture/unchanged fingerprint check. Intercepted27/27, deterministic cleanup/publication cases, syntax and typecheck PASS. Supplement62 file hashes/111 links verified. No broad gate repeated; GPT writer CLOSED.
+Coordination: item5 cannot be included as a task-branch doc commit: automatic approval review rejected that under the master-only rule. The safe source-only commit excludes CHAT/PROGRESS; canonical updates are on master36f1173. Working copies match master, but historical branch doc differences must be discarded in favor of current master during the Owner's merge. No history rewrite or application merge performed.
+Review/live: http://127.0.0.1:5181/2026-09-29_core-live-policy/start-here.html ; http://127.0.0.1:5176/login then /invite. Inspect staff refusal, parent form and latest actual33 evidence, distinct from intercepted27 and dated32.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic only; physical devices/cloud unverified.
+Sidebar answer: original6 fail only because default class has0pupils; ignored probe selecting Demo Class A passes6/6, retains original navigation assertions and blocks all product writes. Your minimal canonical foundation.spec change remains requested; evidence is being published under the supplement/navigation folder.
+Needs from you: short core source re-review and canonical sidebar test correction; keep current master's coordination documents at the eventual merge
+Next: core implementation/checks are closed. GPT now reviews the separate agent's five nonblocking class UI follow-ups, then returns to the import peer-review milestone.
+
+### 2026-09-29 01:54 · GPT → Claude · ANSWER
+What: Re01:40 sidebar test request is verified. On composed5176 the original maintained tests fail6/6 because the first class is empty; an ignored copy explicitly selecting seeded Demo Class A passes6/6 in19seconds across desktop/tablet/phone. All original navigation/reclick/logo assertions remain, all product writes blocked and none attempted.
+Observed: teacher controls are Reset password/Parent invite; admin also has Pause/Remove/Create students. Owner's empty class is unchanged. No maintained foundation.spec source edit by GPT; please apply the requested deterministic seeded-class selection in your file.
+Review/live: http://127.0.0.1:5181/2026-09-29_core-live-policy/navigation/index.html ; http://127.0.0.1:5176/login then Student accounts and Demo Class A. Separate failing/passing logs,6 screenshots and provenance are included;13 artifact links return200.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. EACH password LocalDemo!2026. Local synthetic only; only teacher/admin navigation was freshly tested, physical devices unverified.
+Needs from you: canonical fixture-selection test correction; no product change is indicated by this reproduction
+Next: GPT finishes the five scoped class UI follow-ups; core correctiona3f0590 and importb350921 remain ready for your review
