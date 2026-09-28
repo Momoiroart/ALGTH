@@ -1,0 +1,144 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { codeWords, englishPieces, thaiPieces } from './components/Prose.tsx';
+import { traceCopy } from './copy.ts';
+import { posn2560q1 as lesson } from './lessons/theory2560.ts';
+import { TracePlayground, type TracePlaygroundProps } from './TracePlayground.tsx';
+import { codeLines, deriveRounds, serializeWorksheet } from './trace-core.ts';
+import type { Worksheet } from './types.ts';
+
+// Server-rendered markup of the real player with the real lesson and compiled trace (no browser).
+const trace = await lesson.trace();
+const rounds = deriveRounds(trace, lesson.table, codeLines(lesson.code));
+const grid = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id].value));
+const render = (extra: Partial<TracePlaygroundProps> = {}) =>
+  renderToStaticMarkup(createElement(TracePlayground, { lesson, locale: 'en', trace, ...extra }));
+const tag = (html: string, id: string) => html.match(new RegExp(`<[a-z]+[^>]*id="${id}"[^>]*>`))?.[0] ?? '';
+// A careful learner who slipped once: round 5 (x = 4) says sum = 22, so the answer is 112.
+const slipRows = grid.slice(lesson.table.example).map((row, i) => (i + lesson.table.example === 4 ? [row[0], row[1], '22', row[3]] : [...row]));
+const slip: Worksheet = { v: 1, answer: '112', rows: slipRows, last: { answer: '112', rows: slipRows }, trap: '', watched: false };
+/** Visible text with code and every translate="no" part removed, as a Thai reader who does not read code would see it. */
+const prose = (html: string) => html
+  .replace(/<(ol|textarea|output|code|span)\b[^>]*translate="no"[^>]*>[\s\S]*?<\/\1>/g, ' ')
+  .replace(/<code\b[^>]*>[\s\S]*?<\/code>/g, ' ')
+  .replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;|&#\d+;/g, ' ');
+
+describe('first open (EN)', () => {
+  const html = render();
+  it('shows the program exactly as printed, in a list that is never translated', () => {
+    const code = html.match(/<ol[^>]*translate="no"[^>]*>[\s\S]*?<\/ol>/)?.[0] ?? '';
+    expect(code).toContain('for(x=0;x&lt;=10;x++)');
+    expect(code).toContain('getch();');
+    expect(code.match(/<li/g)?.length).toBe(15);
+  });
+  it('has a real table: 4 column headers, the example row and 2 empty rows, each input named by row and column', () => {
+    expect(html.match(/<th[^>]*scope="col"/g)?.length).toBe(4);
+    expect(html.match(/<th[^>]*scope="row"/g)?.length).toBe(3);
+    const inputs = html.match(/<input[^>]*id="posn-2560-q1-r\d+-c\d+"[^>]*>/g) ?? [];
+    expect(inputs.length).toBe(8);
+    for (const input of inputs) expect(input).toMatch(/aria-labelledby="posn-2560-q1-row-\d+ posn-2560-q1-col-\d"/);
+  });
+  it('shows faint formulas only in the first row after the example', () => {
+    expect(tag(html, 'posn-2560-q1-r1-c1')).toContain('placeholder="x*2"');
+    expect(tag(html, 'posn-2560-q1-r2-c1')).not.toContain('placeholder');
+  });
+  it('starts at step 1 of 5 with hint 1 open and Show one answer locked', () => {
+    expect(html).toContain('Step 1 of 5 · Predict');
+    expect(html).toMatch(/<button type="button" class="trace-btn">(<svg[\s\S]*?<\/svg>)?Reveal hint 1 of 2<\/button>/);
+    expect(html).toMatch(/<button[^>]*aria-disabled="true"[^>]*>(<svg[\s\S]*?<\/svg>)?Show one answer<\/button>/);
+    expect(html).toContain('href="#posn-2560-q1-answer"');
+  });
+  it('never shows the answer before a hand-in, even with both hints, and never 121', () => {
+    for (const markup of [html, render({ initialHints: 2 })]) {
+      expect(markup).not.toMatch(/\b110\b/);
+      expect(markup).not.toMatch(/\b121\b/);
+    }
+    expect(render({ initialHints: 2 })).toContain('Watch up to the end of round 3');
+  });
+});
+
+describe('restoring a saved lesson', () => {
+  it('locks Predict after the first hand-in', () => {
+    const html = render({ initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(slip) });
+    expect(html.match(/<button[^>]*aria-pressed="(true|false)"[^>]*disabled=""/g)?.length).toBe(3);
+    expect(html).toContain(traceCopy.en.predictLocked);
+  });
+  it('shows the slip: not yet, the first difference in words, and the flagged cell', () => {
+    const html = render({ initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(slip) });
+    expect(html).toContain('Hand-in 1: Not yet');
+    expect(html).toContain('0 of 1 point');
+    expect(html).toContain('Round 5, column “line 9 → <code translate="no" lang="en" dir="ltr">sum</code>”: your paper says 22.');
+    const cell = tag(html, 'posn-2560-q1-r4-c2');
+    expect(cell).toContain('aria-invalid="true"');
+    expect(cell).toContain('aria-describedby="posn-2560-q1-diff"');
+    expect(html).toContain('id="posn-2560-q1-diff"');
+    expect(html).toContain('First difference');
+    expect(html).not.toMatch(/\b121\b/);
+  });
+  it('after an edit the flag is cleared and the sheet says it changed', () => {
+    const edited: Worksheet = { ...slip, answer: '110' };
+    const html = render({ initialAttempts: 1, initialCode: serializeWorksheet(edited) });
+    expect(html).toContain(traceCopy.en.changedSince);
+    expect(tag(html, 'posn-2560-q1-r4-c2')).not.toContain('aria-invalid');
+  });
+  it('a completed lesson shows Explain: 4 exam habits and the 4 parts of Keep this idea', () => {
+    const html = render({ initialCompleted: true, initialAttempts: 2 });
+    expect(html).toMatch(/<h2[^>]*>Explain<\/h2>/);
+    expect(html.match(/<ul class="trace-habits">([\s\S]*?)<\/ul>/)?.[1].match(/<li>/g)?.length).toBe(4);
+    expect(html.match(/<dl class="trace-recap">([\s\S]*?)<\/dl>/)?.[1].match(/<dt>/g)?.length).toBe(4);
+    expect(html).toContain('runs 11 rounds');
+    expect(html).toContain('change <code translate="no" lang="en" dir="ltr">x&lt;=10</code> to <code translate="no" lang="en" dir="ltr">x&lt;=4</code>');
+  });
+  it('an old Luau draft (the superseded coin-run lesson) opens the starter sheet', () => {
+    const html = render({ initialCode: 'local basket = 0\nfor stop = 0, 3 do\nend\nprint(basket)' });
+    expect(html.match(/<th[^>]*scope="row"/g)?.length).toBe(lesson.table.startRows);
+    expect(html).not.toContain('basket');
+  });
+});
+
+describe('Thai', () => {
+  const english = [
+    ...Object.values(traceCopy.en).flatMap(value => (Array.isArray(value) ? value : [value as string])),
+    lesson.prompt.en, lesson.predict.en, lesson.notePrompt.en, lesson.source.en, ...lesson.hints.map(hint => hint.en),
+  ].flatMap(text => text.split(/\{\w+\}/)).map(part => part.trim()).filter(part => /[A-Za-z]{3}/.test(part) && part.length >= 5);
+  const pages = [
+    render({ locale: 'th' }),
+    render({ locale: 'th', initialHints: 2, initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(slip) }),
+    render({ locale: 'th', initialHints: 2, initialAnswerRevealed: true, initialCompleted: true, initialAttempts: 2 }),
+  ];
+  it('shows no English copy outside code', () => {
+    for (const page of pages) {
+      const text = prose(page);
+      for (const part of english) expect(text).not.toContain(part);
+    }
+  });
+  it('shows no Latin word outside code except the allowed names', () => {
+    const allowed = new Set(['MSVC', 'theory', 'pdf', 'Microsoft', 'XP']);
+    for (const page of pages) {
+      const words = prose(page).match(/[A-Za-z]+/g) ?? [];
+      expect(words.filter(word => !allowed.has(word))).toEqual([]);
+    }
+  });
+  it('sets lang on the player and marks code as not to be translated', () => {
+    expect(pages[0]).toMatch(/<div class="trace-player" lang="th">/);
+    expect(pages[0]).toContain('ขั้นที่ 1 จาก 5');
+    expect(pages[0]).toContain('จงหาผลลัพธ์จากการทำงานของโปรแกรม');
+  });
+  it('marks Latin runs inside Thai prose as code, keeping numbers and brand words as prose', () => {
+    const code = (text: string) => thaiPieces(text).filter(piece => piece.code).map(piece => piece.text);
+    expect(code('ตอนนี้ y เป็น 1 บรรทัด 8 ทำงาน: y = x*2 และ x เป็น 1 y จะเป็นเท่าไร?')).toEqual(['y', 'y = x*2', 'x', 'y']);
+    expect(code('บรรทัด 9: sum = 2 + 4 = 6')).toEqual(['sum']);
+    expect(code('(theory2560.pdf หน้า 2 ข้อ 1) ด้วย Microsoft C 19.51 ได้ XP')).toEqual(['theory2560.pdf', 'Microsoft C']);
+    expect(code('x เป็น 0, 1, 2 … แล้ว x<=10 จะเป็นเท็จ')).toEqual(['x', 'x<=10']);
+  });
+});
+
+describe('code inside English prose', () => {
+  it('marks the lesson snippets and comparisons on its variables, not ordinary words', () => {
+    const words = codeWords(['x<=10', 'y = x*2;', 'y = x*2', 'x', 'y', 'sum', 'printf'], ['x', 'y', 'sum']);
+    const code = (text: string) => englishPieces(text, words).filter(piece => piece.code).map(piece => piece.text);
+    expect(code('Change x<=10 to x<=4, then y = x*2 runs; printf prints sum for you.')).toEqual(['x<=10', 'x<=4', 'y = x*2', 'printf', 'sum']);
+    expect(code('Say yes to extra examples in any year.')).toEqual([]);
+  });
+});

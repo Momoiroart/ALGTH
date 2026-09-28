@@ -1,0 +1,227 @@
+// The POSN written-test player: practise the printed question by hand like the real test (answer box +
+// optional working space), then compare with "Computer's turn", a replay of the real MSVC run.
+// Host contract = the Luau player's (LessonPlaygroundProps without the Luau-only fields) plus `trace`.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { LearningEvidence } from '@algorithmics/course-sdk';
+import { AnswerBox } from './components/AnswerBox.tsx';
+import { CodeView } from './components/CodeView.tsx';
+import { ConfirmDialog } from './components/ConfirmDialog.tsx';
+import { Explain } from './components/Explain.tsx';
+import { HelpPanel } from './components/HelpPanel.tsx';
+import { Notebook } from './components/Notebook.tsx';
+import { PredictCard, type Prediction } from './components/PredictCard.tsx';
+import { Prose, ProseContext, codeWords } from './components/Prose.tsx';
+import { ReplayDialog } from './components/ReplayDialog.tsx';
+import { ResultCard } from './components/ResultCard.tsx';
+import { ScratchTable } from './components/ScratchTable.tsx';
+import { StepBar } from './components/StepBar.tsx';
+import { columnLine, copyFor, pointsText, type Ctx } from './components/shared.ts';
+import { POSN_CONTENT_VERSION } from './catalog.ts';
+import { traceCopy } from './copy.ts';
+import {
+  MAX_DRAFT, codeLines, deriveRounds, emptyWorksheet, fill, hintLimit, hlText, norm, outputChecks, paperLimit, paperRows,
+  parseWorksheet, replayLimit, serializeWorksheet, states, traceFacts, type OutputCheck,
+} from './trace-core.ts';
+import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet } from './types.ts';
+import './trace.css';
+
+export type { Prediction };
+export interface TracePlaygroundProps {
+  lesson: TraceLesson; locale: Locale;
+  /** The compiled trace; loaded from lesson.trace() (a lazy chunk) when not given. */
+  trace?: CompiledTrace;
+  initialCode?: string; initialHints?: number; initialAnswerRevealed?: boolean; initialAttempts?: number;
+  initialCompleted?: boolean; initialPrediction?: Prediction | null;
+  note?: string; onNoteChange?: (value: string) => void;
+  onProgress?: (value: { code: string; attempts: number }) => void;
+  onPredict?: (value: Prediction) => void;
+  onHint?: (value: { count: number; answerRevealed: boolean }) => void;
+  onRun?: (evidence: LearningEvidence<TraceResult>) => Promise<void> | void;
+  onComplete?: (evidence: LearningEvidence<TraceResult>) => Promise<void> | void;
+}
+
+export function TracePlayground(props: TracePlaygroundProps) {
+  return <Loader key={props.lesson.id} {...props}/>;
+}
+
+function Loader(props: TracePlaygroundProps) {
+  const [trace, setTrace] = useState<CompiledTrace | null>(props.trace ?? null); const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (trace) return;
+    let live = true;
+    props.lesson.trace().then(value => { if (live) setTrace(value); }, () => { if (live) setFailed(true); });
+    return () => { live = false; };
+    // Keyed by lesson id: the lesson does not change while mounted.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const t = copyFor(props.locale);
+  if (failed) return <p role="alert" className="trace-status" lang={props.locale}>{t.loadError}</p>;
+  if (!trace) return <p role="status" className="trace-status" lang={props.locale}>{t.loading}</p>;
+  return <Sheet {...props} trace={trace}/>;
+}
+
+/** Visible label of an output check, in both languages (the evidence keeps both). */
+const checkLabel = (check: OutputCheck): Copy => ({
+  en: check.line ? fill(traceCopy.en.checkLine, { n: check.line }) : traceCopy.en.checkCount,
+  th: check.line ? fill(traceCopy.th.checkLine, { n: check.line }) : traceCopy.th.checkCount,
+});
+
+function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
+  const { lesson, locale, trace } = props; const table = lesson.table; const id = lesson.id; const t = copyFor(locale);
+  const code = useMemo(() => codeLines(lesson.code), [lesson]);
+  const rounds = useMemo(() => deriveRounds(trace, table, code), [trace, table, code]);
+  const memory = useMemo(() => states(trace), [trace]);
+  const checks = useMemo(() => outputChecks(lesson.id, trace.stdout, lesson.spacing), [lesson, trace]);
+  const facts = useMemo(() => traceFacts(trace, rounds, table), [trace, rounds, table]);
+  const words = useMemo(() => {
+    const functions = code.flatMap(line => [...line.matchAll(/([A-Za-z_]\w*)\s*\(/g)].map(match => match[1])).filter(name => name !== 'for');
+    return codeWords([
+      ...code, ...trace.steps.map(step => hlText(code, step)), ...trace.steps.map(step => hlText(code, step).replace(/;$/, '')),
+      ...table.columns.flatMap(column => [column.code, column.code.replace(/;$/, ''), column.guide]), table.round.hl,
+      ...trace.vars, ...functions, ...functions.map(name => `${name}()`),
+    ], trace.vars);
+  }, [code, trace, table]);
+  const ctx: Ctx = { id, locale, t, lesson, trace, rounds, memory, code };
+
+  const [sheet, setSheet] = useState<Worksheet>(() => parseWorksheet(props.initialCode ?? lesson.starter, table));
+  const [attempts, setAttempts] = useState(props.initialAttempts ?? 0);
+  const [hints, setHints] = useState(Math.min(Math.max(props.initialHints ?? 0, 0), 2));
+  const [revealed, setRevealed] = useState(props.initialAnswerRevealed ?? false);
+  const [prediction, setPrediction] = useState<Prediction | null>(props.initialPrediction ?? null);
+  const [passedOnce, setPassedOnce] = useState(!!props.initialCompleted);
+  const [saving, setSaving] = useState(false); const [error, setError] = useState('');
+  const [notice, setNotice] = useState<'' | 'empty' | 'predict'>(''); const [nudged, setNudged] = useState(false);
+  const [focusColumn, setFocusColumn] = useState<number | null>(null);
+  const [replay, setReplay] = useState<{ at: number } | null>(null);
+  const [confirm, setConfirm] = useState<'answer' | 'practise' | null>(null);
+  const [note, setNote] = useState(props.note ?? '');
+  const launcher = useRef<HTMLElement | null>(null);
+  const answerRef = useRef<HTMLTextAreaElement>(null); const resultRef = useRef<HTMLHeadingElement>(null);
+  const predictRef = useRef<HTMLButtonElement>(null); const workedRef = useRef<HTMLHeadingElement>(null);
+  const generation = useRef(0); const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; }; }, []);
+
+  const lastMarks = sheet.last ? checks.map(check => check.test(sheet.last!.answer)) : null;
+  const passed = passedOnce || (!!lastMarks && lastMarks.every(Boolean));
+  const gateInput = { last: sheet.last, spacing: lesson.spacing };
+  const gate = replayLimit(trace, rounds, table, { passed, revealed, hints, ...gateInput });
+  const paper = sheet.last && !passed ? paperLimit(trace, rounds, table, paperRows(rounds, table, sheet.last.rows), sheet.last.answer, lesson.spacing) : null;
+  const changedSince = !!sheet.last && (sheet.answer !== sheet.last.answer || JSON.stringify(sheet.rows) !== JSON.stringify(sheet.last.rows));
+  const pause = paper?.pause;
+  const flag = pause && (pause.kind === 'wrong' || pause.kind === 'empty') && !changedSince ? { round: pause.round, col: pause.col, invalid: pause.kind === 'wrong' } : null;
+  const mine = paperRows(rounds, table, sheet.rows);
+  /** Each hint's replay: it reaches the end of this round (1-based) and opens at that round's start. */
+  const hintRounds = [1, 2].map(level => rounds.rows.filter(round => round.start < hintLimit(trace, rounds, table, { hints: level, ...gateInput })).length);
+  const handedRows = sheet.last ? paperRows(rounds, table, sheet.last.rows) : mine;
+  const same = rounds.rows.filter((round, r) => table.columns.every((column, c) => norm(handedRows[r]?.[c]) === round.cells[column.id]?.value)).length;
+  const done = [
+    !!prediction || attempts > 0, attempts > 0, passed,
+    passed && (sheet.watched || !!note.trim()),
+  ];
+  done.push(done[2] && done[3]);
+
+  const update = (next: Worksheet) => {
+    setSheet(next);
+    const draft = serializeWorksheet(next);
+    if (draft.length <= MAX_DRAFT) props.onProgress?.({ code: draft, attempts });
+  };
+  async function handIn(skipNudge = false) {
+    if (saving) return;
+    if (!sheet.answer.trim()) { setNotice('empty'); answerRef.current?.focus(); return; } // no run is recorded
+    if (!prediction && attempts === 0 && !nudged && !skipNudge) { setNudged(true); setNotice('predict'); return; }
+    setNotice(''); const ticket = ++generation.current; const next = attempts + 1;
+    const handed: Worksheet = { ...sheet, last: { answer: sheet.answer, rows: sheet.rows } };
+    const marks = checks.map(check => check.test(sheet.answer));
+    const evidence: LearningEvidence<TraceResult> = {
+      result: { error: null }, checks: checks.map((check, i) => ({ id: check.id, label: checkLabel(check), passed: marks[i] })),
+      passed: marks.every(Boolean), contentVersion: POSN_CONTENT_VERSION, lessonId: lesson.id, code: serializeWorksheet(handed),
+      attempts: next, hintsUsed: hints, answerRevealed: revealed, prediction,
+    };
+    setSheet(handed); setAttempts(next); props.onProgress?.({ code: evidence.code, attempts: next });
+    if (evidence.passed) setPassedOnce(true);
+    setSaving(true); setError('');
+    requestAnimationFrame(() => resultRef.current?.focus());
+    try { await props.onRun?.(evidence); if (evidence.passed) await props.onComplete?.(evidence); }
+    catch { if (mounted.current && ticket === generation.current) setError(t.saveError); }
+    finally { if (mounted.current) setSaving(false); }
+  }
+  const predict = (value: Prediction) => {
+    if (attempts > 0) return;
+    setPrediction(value); props.onPredict?.(value);
+    if (notice === 'predict') setNotice('');
+  };
+  const revealHint = () => { if (hints >= 2) return; const count = hints + 1; setHints(count); props.onHint?.({ count, answerRevealed: revealed }); };
+  const showAnswer = () => { setRevealed(true); props.onHint?.({ count: hints, answerRevealed: true }); requestAnimationFrame(() => workedRef.current?.focus()); };
+  const openReplay = (at: number) => { launcher.current = document.activeElement as HTMLElement | null; setReplay({ at }); };
+  const closeReplay = () => { setReplay(null); launcher.current?.focus(); };
+  const askConfirm = (kind: 'answer' | 'practise') => { launcher.current = document.activeElement as HTMLElement | null; setConfirm(kind); };
+  const closeConfirm = () => { setConfirm(null); launcher.current?.focus(); };
+  const editCell = (row: number, col: number, value: string) =>
+    update({ ...sheet, rows: sheet.rows.map((cells, r) => (r === row ? cells.map((cell, c) => (c === col ? value.slice(0, 12) : cell)) : cells)) });
+  const canAdd = sheet.rows.length + table.example < table.maxRows;
+  const canRemove = sheet.rows.length > 1 && sheet.rows[sheet.rows.length - 1].every(cell => !cell.trim());
+  const addRound = () => { if (canAdd) update({ ...sheet, rows: [...sheet.rows, table.columns.map(() => '')] }); };
+  const removeRound = () => { if (canRemove) update({ ...sheet, rows: sheet.rows.slice(0, -1) }); };
+  const practiseAgain = () => { update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); };
+  const changeNote = (value: string) => { setNote(value); props.onNoteChange?.(value); };
+  const goToDifference = () => {
+    const kind = pause?.kind;
+    const round = pause && 'round' in pause ? pause.round : table.example;
+    const col = pause && 'col' in pause ? pause.col : 0;
+    const target = kind === 'output' ? `${id}-answer` : `${id}-r${kind === 'blank' ? table.example : round}-c${col}`;
+    (document.getElementById(target) ?? document.getElementById(`${id}-add`) ?? answerRef.current)?.focus();
+  };
+  const active = focusColumn === null ? null : columnLine(lesson, code, table.columns[focusColumn]);
+  const points = pointsText(t, lesson.points);
+
+  return (
+    <ProseContext.Provider value={{ locale, words }}>
+      <div className="trace-player" lang={locale}>
+        <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>
+        <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1}/>
+        <PredictCard t={t} question={lesson.predict[locale]} prediction={prediction} locked={attempts > 0} firstRef={predictRef} onPredict={predict}/>
+        <section className="trace-sheet" aria-labelledby={`${id}-question`}>
+          <header>
+            <div className="trace-sheet-label">
+              <p>{fill(t.sheet, { paper: lesson.paper.name[locale], number: lesson.number, questions: lesson.paper.questions })}</p>
+              <span className="trace-chip">{points}</span>
+            </div>
+            <h2 id={`${id}-question`}>{lesson.number}. {lesson.prompt[locale]} ({points})</h2>
+            <p>{t.instruction}</p>
+          </header>
+          <div className="trace-code">
+            <h3 className="trace-sr">{t.codeLabel}</h3>
+            <CodeView lines={code} active={active?.line ?? 0} hl={active?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}/>
+          </div>
+          <div className="trace-work">
+            <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
+              onEdit={editCell} onFocusColumn={setFocusColumn} onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
+            <AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
+              onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }}
+              onHandIn={skip => void handIn(skip)} onChoosePrediction={() => predictRef.current?.focus()}/>
+            {attempts > 0 && sheet.last && lastMarks && (
+              <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper}
+                checks={checks.map((check, i) => ({ label: checkLabel(check)[locale], passed: lastMarks[i] }))}
+                onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference}/>
+            )}
+            <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintRounds={hintRounds} mine={mine} workedRef={workedRef}
+              onReveal={revealHint} onAskAnswer={() => askConfirm('answer')}
+              onWatchHint={i => openReplay(rounds.rows[Math.max(hintRounds[i] - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
+          </div>
+        </section>
+        {passed && <Explain ctx={ctx} facts={facts} same={same} onWatch={() => openReplay(0)} onPractise={() => askConfirm('practise')}/>}
+        <Notebook ctx={ctx} note={note} onNote={changeNote}/>
+        <p className="trace-source"><strong>{t.source}:</strong> <Prose text={lesson.source[locale]}/></p>
+        {replay && (
+          <ReplayDialog ctx={ctx} gate={gate} start={replay.at} open={!passed && !revealed} trap={sheet.trap} mine={mine}
+            flag={pause && (pause.kind === 'wrong' || pause.kind === 'empty') ? { round: pause.round, col: pause.col } : null}
+            onTrap={value => update({ ...sheet, trap: value })} onWatched={() => { if (!sheet.watched) update({ ...sheet, watched: true }); }} onClose={closeReplay}/>
+        )}
+        {confirm && (
+          <ConfirmDialog message={confirm === 'answer' ? t.confirmAnswer : t.confirmPractise} yes={confirm === 'answer' ? t.confirmYes : t.confirmPractiseYes} no={t.confirmNo}
+            onYes={() => { const kind = confirm; setConfirm(null); if (kind === 'answer') showAnswer(); else { practiseAgain(); launcher.current?.focus(); } }} onNo={closeConfirm}/>
+        )}
+      </div>
+    </ProseContext.Provider>
+  );
+}

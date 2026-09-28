@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { narrate } from './narrate.ts';
 import { posn2560q1 as lesson } from './lessons/theory2560.ts';
 import {
-  MAX_DRAFT, codeLines, deriveRounds, emptyWorksheet, lines, outputChecks, paperLimit, paperRows, parseWorksheet,
+  MAX_DRAFT, codeLines, deriveRounds, emptyWorksheet, hintLimit, lines, outputChecks, paperLimit, paperRows, parseWorksheet,
   replayLimit, serializeWorksheet, serverResult, show, states,
 } from './trace-core.ts';
 import type { Worksheet } from './types.ts';
@@ -84,6 +84,13 @@ describe('replay gates keep the no-hint bonus honest', () => {
     const slip = paperRows(rounds, table, learner(grid.map((row, r) => (r === 4 ? [row[0], row[1], '22', row[3]] : row))));
     expect(gate({ hints: 2, last: { answer: '112', rows: learner(slip) } })).toEqual({ limit: 27, reason: 'hint2' });
     expect(gate({ hints: 2, last: { answer: '90', rows: learner(grid.slice(0, 10)) } })).toEqual({ limit: 52, reason: 'hint2' });
+  });
+  it('each hint on its own (its "watch" button) ignores the paper but follows the slip for hint 2', () => {
+    const slip = learner(grid.map((row, r) => (r === 4 ? [row[0], row[1], '22', row[3]] : row)));
+    const short = { answer: '90', rows: learner(grid.slice(0, 10)) };
+    expect([0, 1, 2].map(hints => hintLimit(trace, rounds, table, { hints, last: null }))).toEqual([7, 12, 17]);
+    expect(hintLimit(trace, rounds, table, { hints: 1, last: short })).toBe(12);
+    expect(hintLimit(trace, rounds, table, { hints: 2, last: { answer: '112', rows: slip } })).toBe(27);
   });
   it('a pass or Show one answer opens everything', () => {
     expect(gate({ passed: true })).toEqual({ limit: 60, reason: 'all' });

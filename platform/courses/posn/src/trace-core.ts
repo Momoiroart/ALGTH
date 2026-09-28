@@ -75,7 +75,8 @@ export function outputChecks(lessonId: string, stdout: string, spacing: 'edges-f
 export const serverResult = (checks: { id: string; passed: boolean }[]) => ({ checks: checks.map(({ id, passed }) => ({ id, passed })), runtimeError: null });
 
 // ---- The learner's paper against the computer -------------------------------------------------
-const norm = (value: string | undefined) => String(value ?? '').trim().replace(/^\+(?=\d)/, '').replace(/^'(.)'$/, '$1');
+/** How the checker reads one working-space cell: trimmed, a leading + dropped, 'c' read as c. */
+export const norm = (value: string | undefined) => String(value ?? '').trim().replace(/^\+(?=\d)/, '').replace(/^'(.)'$/, '$1');
 /** Examples (from the trace) followed by the learner's rows: one string per column. */
 export const paperRows = (rounds: Rounds, table: TraceTable, rows: string[][]): string[][] =>
   [...rounds.rows.slice(0, table.example).map(round => table.columns.map(column => round.cells[column.id]?.value ?? '')), ...rows];
@@ -123,6 +124,19 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
 }
 
 export type Reason = 'all' | 'example' | 'hint1' | 'hint2' | 'paper';
+type Gate = { limit: number; reason: Reason };
+type GateInput = { hints: number; last: Worksheet['last']; spacing?: 'edges-free' | 'exact' };
+function gateOptions(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: GateInput): Gate[] {
+  const lastRound = rounds.rows.length - 1;
+  const through = (r: number) => rounds.rows[r + 1]?.start ?? rounds.exit?.at ?? trace.steps.length;
+  const paper = s.last ? paperLimit(trace, rounds, table, paperRows(rounds, table, s.last.rows), s.last.answer, s.spacing) : null;
+  const slip = paper?.pause && 'round' in paper.pause ? paper.pause.round : table.example + 1;
+  const options: Gate[] = [{ limit: through(table.example - 1), reason: 'example' }];
+  if (s.hints >= 1) options.push({ limit: through(Math.min(table.example, lastRound - 1)), reason: 'hint1' });
+  if (s.hints >= 2) options.push({ limit: through(Math.min(Math.max(table.example + 1, slip), lastRound - 1)), reason: 'hint2' });
+  if (paper) options.push({ limit: paper.limit, reason: 'paper' });
+  return options;
+}
 /**
  * The replay the learner may watch right now (exclusive step limit):
  *   passed or answer revealed -> everything;
@@ -130,17 +144,14 @@ export type Reason = 'all' | 'example' | 'hint1' | 'hint2' | 'paper';
  *   hint 2 -> through max(example + 1, the last hand-in's first difference) but never the last round,
  *   and the free replay of the last handed-in paper (paperLimit).
  */
-export function replayLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: { passed: boolean; revealed: boolean; hints: number; last: Worksheet['last']; spacing?: 'edges-free' | 'exact' }): { limit: number; reason: Reason } {
+export function replayLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: { passed: boolean; revealed: boolean } & GateInput): Gate {
   if (s.passed || s.revealed) return { limit: trace.steps.length, reason: 'all' };
-  const lastRound = rounds.rows.length - 1;
-  const through = (r: number) => rounds.rows[r + 1]?.start ?? rounds.exit?.at ?? trace.steps.length;
-  const paper = s.last ? paperLimit(trace, rounds, table, paperRows(rounds, table, s.last.rows), s.last.answer, s.spacing) : null;
-  const slip = paper?.pause && 'round' in paper.pause ? paper.pause.round : table.example + 1;
-  const options: { limit: number; reason: Reason }[] = [{ limit: through(table.example - 1), reason: 'example' }];
-  if (s.hints >= 1) options.push({ limit: through(Math.min(table.example, lastRound - 1)), reason: 'hint1' });
-  if (s.hints >= 2) options.push({ limit: through(Math.min(Math.max(table.example + 1, slip), lastRound - 1)), reason: 'hint2' });
-  if (paper) options.push({ limit: paper.limit, reason: 'paper' });
-  return options.reduce((a, b) => (b.limit > a.limit ? b : a));
+  return gateOptions(trace, rounds, table, s).reduce((a, b) => (b.limit > a.limit ? b : a));
+}
+/** What one hint level opens on its own (0 = the example round), ignoring the paper: drives the hint's "watch" button. */
+export function hintLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: GateInput): number {
+  const reason: Reason = s.hints >= 2 ? 'hint2' : s.hints === 1 ? 'hint1' : 'example';
+  return gateOptions(trace, rounds, table, s).find(option => option.reason === reason)!.limit;
 }
 
 // ---- Templates ------------------------------------------------------------------------------
