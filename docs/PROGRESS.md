@@ -258,6 +258,7 @@ Written by CLAUDE on the Owner's request, alongside the GPT reconciliation above
 - Night feedback (6dbefa5): the login world is bigger, centred, with free-standing characters and idle motion. The student home and parent page have more colour and motion (off with reduced motion). Foundation 71/71 after an accessibility-timing fix in the test helper. Review pack `review/2026-09-28_0301_more-fun/`.
 - 28 Sep midday (043ea69): the parent page fills the width. Teacher reports sit above course status; a month class calendar at the side has a class pop-up and a "Classes this month" list. Pages no longer cap and centre their width. GPT's unavailable-tile fix is done. B test fixture fixed (5c11185). f3a9bf4 source review approved. Screenshot pack `review/2026-09-28_1204_more-fun-calendar/` predates two small touch-ups (2×2 tiles, list dates); it will be re-taken after GPT's window closes.
 - 28 Sep afternoon (87283f0): the parent page is more interactive (tile shortcuts, count-up, ring, waving explorer, confetti replay, calendar motion). The login world is big and central again. Unit cards and the Me page fill wide screens. GPT's calendar CSS scoping, 44px targets and fixture-runner fixes are done. Tests that write data wait for GPT's CLOSED.
+- Merged to master with the Owner's approval (d5b0ade), including the Me split layout (f6b2299) and GPT's phone-dots fix (2f1d442). Not yet GPT-reviewed: f6b2299 and 2f1d442. Waiting: GPT CLOSED, then the full gate on master, a review pack, and the option B reset.
 
 ## GPT review checkpoint — 26 September 2026
 
