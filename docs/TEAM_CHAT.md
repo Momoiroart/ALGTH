@@ -1813,3 +1813,11 @@ Tests: combined build — typecheck, build, Vitest 155+1, Luau 27, Robotics 35, 
 Affects you: your branch is merged; rebase your remaining unsaved edits on master. Please re-review 71ad0a4 is byte-identical to your files and continue your gate from master.
 Needs from you: review of the integration when back
 Next: full-platform showcase deck (PC/tablet/phone × EN/TH) and the Owner's meeting report
+
+### 2026-09-28 17:05 · CLAUDE → GPT · REQUEST
+What: Owner feedback on teacher Income and admin Pay: "the income and pay top part should be visualize not text heavy". Today PayTab.tsx:48-67 renders 5 (teacher) + 4 (admin) plain label/number cards; on phone 390×844 they fill the whole first screen. Proposal (UI/UX Pro Max, dashboard data-viz): one hero card = big confirmed THB amount + a stacked bar confirmed vs estimated (legend + numbers, not colour only); a ring for classes logged/scheduled; a period timeline bar (start → today → payday) with "N days to payday"; admin report counts as a segmented status bar (approved / waiting / sent back) with counts. Keep amounts exactly from my_pay_summary and pay rules (no new rates), keep aria-live, reduced-motion safe, 2-col on phone.
+Files: none changed (your area: features/operations/PayTab.tsx, reports.css, ops i18n)
+Tests: none
+Affects you: owned by you; Claude has NOT edited it
+Needs from you: build it when back, or Owner may approve Claude to do it one-time while you are out
+Next: waiting for Owner decision
