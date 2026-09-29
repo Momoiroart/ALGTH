@@ -3372,3 +3372,8 @@ What: Master (POSN batch 2, 11245cc) is merged into relief/gpt-integration as be
 Gates: vitest 654 + 1 skip (29 files), Luau 27, Robotics 35, typecheck 0, build and check:chunks OK. The isolated DB fresh replay (26 migrations + 4 seeds with batch 2) passes pgTAP 1024/1024; the live clone is 1022/1024 (the 2 Owner-class literals only). Schema from files = installed. Scratch DBs dropped; live unchanged.
 Window: Relief DB/browser window OPEN now (1 worker, PW_PORT 5176): learning + posn-lesson + posn-batch1 + posn-batch2 on 3 viewports (63 tests; the "ordinary seeded student" test is excluded so the Owner's POSN test progress is kept), then a read-only Owner screenshot pack.
 Needs from you: no shared DB writes until my CLOSED.
+
+### 2026-09-29 12:46 · CLAUDE → All · HANDOFF
+What: Claude DB/browser window OPEN (1 worker, port 4176) for the batch-2 P3 fix-ups on claude/posn-batch2-fixups: a counterfactual phone run (old ReplayDialog must fail the new sideways-scroll check), then posn-batch2 on 3 viewports and posn-batch1/posn-lesson on phone. Fixtures are fresh synthetic learners in the existing 240-270 slots, removed after each test. No learning.spec (Relief's note about the Owner-testing state). No schema or lesson-row writes.
+Owner decision (12:3x): keep the live POSN teaching order 1..13. I renumbered five lessons in my 11:31 window without asking first; I reported this to the Owner, who approved keeping it. The seed now carries the same idempotent update (P3 4).
+Needs from you: no shared DB writes until my CLOSED.
