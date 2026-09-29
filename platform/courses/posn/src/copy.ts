@@ -66,7 +66,7 @@ export const traceCopy = {
     source: 'Source', loading: 'Opening the practice sheet…', loadError: 'The practice sheet could not open. Reload the page to try again.',
     hintN: 'Hint {n}', confirmPractiseYes: 'Clear and practise', showFewerLines: 'Show fewer lines', stepDone: 'done',
     // E2 sparse cells (TraceColumn.sparse): a line that did not run in a round leaves its box blank.
-    didNotRun: 'did not run', sparseCell: 'may be blank', sparseHelp: 'Some boxes in the table may stay blank: when a column’s line does not run in that row, leave its box blank or write -.',
+    didNotRun: 'did not run', sparseCell: 'may be blank', sparseHelp: 'Some boxes in the table may stay blank: when a column’s line does not run in that row, leave its box blank or write a dash (-).',
     // A long computer's table in the worked answer (over 40 rows) shows its first and last rows until the learner opens it.
     showAllRows: 'Show all {n} rows', showFewerRows: 'Show fewer rows',
   },
@@ -130,7 +130,7 @@ export const traceCopy = {
     noteTitle: 'ความคิดที่อยากเก็บไว้', practiseAgain: 'ฝึกอีกครั้ง', confirmPractise: 'ล้างพื้นที่ทดและคำตอบเพื่อฝึกอีกครั้งหรือไม่? XP และความคืบหน้ายังอยู่',
     source: 'แหล่งที่มา', loading: 'กำลังเปิดกระดาษฝึก…', loadError: 'เปิดกระดาษฝึกไม่ได้ ลองโหลดหน้านี้ใหม่อีกครั้ง',
     hintN: 'คำใบ้ที่ {n}', confirmPractiseYes: 'ล้างแล้วฝึกใหม่', showFewerLines: 'แสดงน้อยลง', stepDone: 'เสร็จแล้ว',
-    didNotRun: 'ไม่ได้ทำงาน', sparseCell: 'อาจเว้นว่าง', sparseHelp: 'บางช่องในตารางเว้นว่างได้: ถ้าบรรทัดของคอลัมน์นั้นไม่ได้ทำงานในแถวนั้น ให้เว้นว่างไว้หรือใส่ -',
+    didNotRun: 'ไม่ได้ทำงาน', sparseCell: 'อาจเว้นว่าง', sparseHelp: 'บางช่องในตารางเว้นว่างได้: ถ้าบรรทัดของคอลัมน์นั้นไม่ได้ทำงานในแถวนั้น ให้เว้นว่างไว้หรือใส่ขีด (-) ก็ได้',
     showAllRows: 'แสดงทั้ง {n} แถว', showFewerRows: 'แสดงแถวน้อยลง',
   },
 } as const;
