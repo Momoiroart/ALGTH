@@ -29,9 +29,20 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
   - Aggregates only; no real value read; no DB writes.
 - Done (Owner, 29 Sep ~21:4x): plan and data rules APPROVED with every default (merged 2dee9ed).
 - Done (Claude, 20:37): contract K1-K21 confirmed (K19 amended).
+- Done (Relief, 22:05): R3 counts-only toolkit on relief/migration-cli 93ab0bb (platform/scripts/migration).
+  - The one top-level handler; registered codes; the <5 rule; keyed refs; SHA-256; safe run folders.
+  - vitest 40/40, including a 26-scenario canary; four handler mutations are each caught. tsc is clean.
+  - REVIEW requested; Claude is reviewing tonight.
+- Done (Relief + helper, 22:05): K16/K17 E1-E4 on relief/migration-edge 04507e3.
+  - Status-first freeze and unfreeze with an actor audit row.
+  - Non-active, no-login and algonova refusals; the self-freeze case check.
+  - Edge units 46/46, each proven by a counterfactual. Merges only after C1 is installed.
+- Done (Relief helper, 22:2x): R13 privacy pack drafts r1 on relief/migration-privacy e86b14c (docs/privacy, 11 files, 17 adviser questions). C8 wording review is requested from Claude; the Owner sends the pack to the adviser on Wed.
+- In progress (Relief + 2 helpers): R4 projection and workbook on relief/migration-cli (project, tabs, layout, parsers, workbook reader and writer, CLI, canary). Due for Claude's review Thu 14:00.
 - Left:
   - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00).
-  - Build per the plan: Claude C1-C3 from Wed 08:00; Relief R2-R8 and E1-E7.
+  - Claude C1-C3 are committed on claude/ops-first-core (9e00f03); Relief's R15a review is Thu 13:00.
+  - Relief next: R4, then R5/R6 (SQL on scratch DBs against C1-C3), R2 in W2 Wed 17:00-19:00 after O3, then E5/E7 and R8.
   - Checkpoint Thu 1 Oct 20:00; go-live Tue 6 Oct or Plan B Wed 14 Oct.
 
 ### Reviews and pending GPT work
