@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(51);
+select plan(57);
 
 -- Relief R5 (docs/MIGRATION_PLAN.md 7.1; K14, K15, K21): migration runs and the admin import_* wrappers.
 -- Seed people: 1 admin A (+teacher), 2 teacher A, 3 other teacher, 4 pupil. Synthetic fixtures use ...0a0x ids,
@@ -58,9 +58,18 @@ select set_config('test.rooms',public.import_rooms(pg_temp.run(),
 select is((current_setting('test.rooms')::jsonb->>'created')::integer,2,'two new rooms are created');
 select is(current_setting('test.rooms')::jsonb->'errors','[{"row":3,"sqlstate":"22023","constraint":null}]'::jsonb,
  'a bad row is reported by row number and SQLSTATE only, and the others still apply');
-select is((public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Test Room 901"},{"row":2,"name":"Test Room 902"}]')->>'existing')::integer,2,
+select is((public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Test Room 901","branch":"Test Branch"},{"row":2,"name":"Test Room 902"}]')->>'existing')::integer,2,
  're-sending the page reuses the rooms (idempotent)');
+select is(public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Test Room 901","branch":"Other Branch"}]')->'errors','[{"row":1,"sqlstate":"23505","constraint":null}]'::jsonb,
+ 'a room name already used at another branch is a 23505 row error, never that branch''s room (R15a F5)');
 reset role;
+update public.rooms set active=false where name='Test Room 902' and org_id='11111111-1111-4111-8111-111111111111';
+select pg_temp.as_admin();
+set local role authenticated;
+select is(public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Test Room 902"}]')->'errors','[{"row":1,"sqlstate":"55000","constraint":null}]'::jsonb,
+ 'an inactive room of that name is a 55000 row error, not reused (R15a F5)');
+reset role;
+update public.rooms set active=true where name='Test Room 902' and org_id='11111111-1111-4111-8111-111111111111';
 select is((select row(branch,capacity,allow_shared)::text from public.rooms where name='Test Room 902' and org_id='11111111-1111-4111-8111-111111111111'),row('',12,true)::text,
  'the room keeps the trimmed canonical name, capacity and sharing the admin chose');
 select is((select count(*)::integer from import_private.migration_run_items where run_id=pg_temp.run() and entity='room'),2,'the run records the two rooms it created');
@@ -102,6 +111,9 @@ select is((select jsonb_agg(jsonb_build_object('row',e->'row','sqlstate',e->'sql
  '[{"row":2,"sqlstate":"22023"},{"row":3,"sqlstate":"22023"}]'::jsonb,'an unknown teacher ref and a source ref outside classdb: are row errors');
 select is((public.import_classes(pg_temp.run(),jsonb_build_array(jsonb_build_object('row',1,'source_ref','classdb:zz901','name','zz901 · changed',
   'teacher_ref','app:0000000000000a01')))->>'existing')::integer,1,'re-sending a known source_ref changes nothing (idempotent)');
+select throws_ok($$select public.import_classes(pg_temp.run(),'[{"row":1,"source_ref":"classdb:zz905","name":"zz905 · a","teacher_ref":"app:0000000000000a01"},
+ {"row":2,"source_ref":"classdb:zz905","name":"zz905 · b","teacher_ref":"app:0000000000000a01"}]')$$,'22023','Invalid class rows',
+ 'a page that repeats a source_ref is refused whole: two plan rows never become one class (R15a F1)');
 reset role;
 select is((select row(name,learning_platform,code,teacher_id)::text from public.classes where source_ref='classdb:zz901'),
  row('zz901 · Test Course · Sat 10:00','algonova','zz901','00000000-0000-4000-8000-000000000002'::uuid)::text,
@@ -156,6 +168,33 @@ set local role authenticated;
 select throws_ok($$select public.undo_migration_run(pg_temp.run())$$,'42501','Run has reports','undo is refused once a report points at a meeting of the run');
 reset role;
 delete from public.teaching_logs where id='e1000000-0000-4000-8000-000000000a01';
+-- A second run (R15a F2). a01 is also the first run's; a02 is only this run's; a03 is only this run's but still in a class.
+insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,phone,banned_until,created_at,updated_at)
+select '00000000-0000-0000-0000-000000000000',('00000000-0000-4000-8000-000000000'||n)::uuid,'authenticated','authenticated',
+ 'a0000000-0000-4000-8000-000000000'||n||'@nologin.algorithmics.invalid','$2a$10$synthetic.hash.'||n,null,null,now()+interval '100 years',now(),now()
+ from unnest(array['a02','a03']) n;
+insert into public.profiles(id,org_id,display_name,status)
+select ('00000000-0000-4000-8000-000000000'||n)::uuid,'11111111-1111-4111-8111-111111111111','Test Pupil '||upper(n),'roster_only' from unnest(array['a02','a03']) n;
+insert into public.student_profiles(user_id,org_id,username)
+select ('00000000-0000-4000-8000-000000000'||n)::uuid,'11111111-1111-4111-8111-111111111111',null from unnest(array['a02','a03']) n;
+insert into public.class_members(org_id,class_id,student_id)
+select '11111111-1111-4111-8111-111111111111',c.id,'00000000-0000-4000-8000-000000000a03' from public.classes c
+ where c.org_id='11111111-1111-4111-8111-111111111111' and c.source_ref is null order by c.id limit 1;
+select pg_temp.as_admin();
+set local role authenticated;
+select lives_ok($$select set_config('test.run2',public.begin_migration_run(repeat('d',64),pg_temp.files(),'2026-10-06','RD2','00000000000000f1')::text,true)$$,
+ 'a second run starts with the same ref key');
+reset role;
+set local role service_role;
+select is(public.record_migration_run_items('00000000-0000-4000-8000-000000000001',current_setting('test.run2')::uuid,'person',
+ array['00000000-0000-4000-8000-000000000a01','00000000-0000-4000-8000-000000000a02','00000000-0000-4000-8000-000000000a03']::uuid[]),3,
+ 'the second run records three people, one of them also the first run''s');
+reset role;
+select pg_temp.as_admin();
+set local role authenticated;
+select is(public.undo_migration_run(current_setting('test.run2')::uuid)->'people','["00000000-0000-4000-8000-000000000a02"]'::jsonb,
+ 'undoing the second run hands E7 only the pupil that no standing run and no class holds (R15a F2)');
+reset role;
 select pg_temp.as_admin();
 set local role authenticated;
 select set_config('test.undo',public.undo_migration_run(pg_temp.run())::text,true);

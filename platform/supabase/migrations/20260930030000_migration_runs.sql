@@ -98,7 +98,7 @@ end $$;
 create function public.import_rooms(p_run uuid, p_rows jsonb) returns jsonb
 language plpgsql security definer set search_path=pg_catalog as $$
 declare
- v_org uuid := import_private.require_admin(); v_row jsonb; v_id uuid; v_name text; v_branch text;
+ v_org uuid := import_private.require_admin(); v_row jsonb; v_id uuid; v_name text; v_branch text; v_found public.rooms;
  v_created integer := 0; v_existing integer := 0; v_rooms jsonb := '[]'; v_errors jsonb := '[]'; v_state text; v_constraint text;
 begin
  perform import_private.open_run(v_org, p_run);
@@ -114,7 +114,14 @@ begin
        or (v_row->>'capacity')::integer>200)) then
     raise exception 'Invalid room row' using errcode='22023';
    end if;
-   select r.id into v_id from public.rooms r where r.org_id=v_org and r.name=v_name;
+   v_id := null;
+   select * into v_found from public.rooms r where r.org_id=v_org and r.name=v_name;
+   if v_found.id is not null and v_found.branch is distinct from v_branch then
+    raise exception 'Room name used at another branch' using errcode='23505';
+   elsif v_found.id is not null and not v_found.active then
+    raise exception 'Room inactive' using errcode='55000';
+   end if;
+   v_id := v_found.id;
    if v_id is null then
     insert into public.rooms(org_id, name, branch, capacity, allow_shared)
     values (v_org, v_name, v_branch, coalesce((v_row->>'capacity')::integer, 8), coalesce((v_row->>'shared')::boolean, false))
@@ -189,6 +196,10 @@ declare
 begin
  perform import_private.open_run(v_org, p_run);
  perform import_private.check_page(p_rows, array['source_ref','name','teacher_ref','learning_platform','code','branch','weekly_pattern','starts_on','ends_on']);
+ if (select count(distinct x.value->>'source_ref') from jsonb_array_elements(p_rows) x where x.value ? 'source_ref')
+    <> (select count(*) from jsonb_array_elements(p_rows) x where x.value ? 'source_ref') then
+  raise exception 'Invalid class rows' using errcode='22023';
+ end if;
  for v_row in select x.value from jsonb_array_elements(p_rows) x loop
   begin
    if jsonb_typeof(v_row->'source_ref') is distinct from 'string' or (v_row->>'source_ref') !~ '^classdb:[a-z0-9][a-z0-9._-]{0,59}$'
@@ -303,7 +314,8 @@ end $$;
 
 -- 9. Undo (MIGRATION_PLAN section 9): refused once any report points at a meeting of the run's classes. Deletes the
 -- run's classes (their sessions and memberships go with them), the rooms it created that no meeting uses any more,
--- and the teacher links it made; returns the no-login people it created for E7 (remove-nologin-people).
+-- and the teacher links it made; returns for E7 (remove-nologin-people) the no-login people it recorded that no other
+-- standing run recorded too and that are in no class any more.
 create function public.undo_migration_run(p_run uuid) returns jsonb
 language plpgsql security definer set search_path=pg_catalog as $$
 declare
@@ -327,7 +339,10 @@ begin
   where i.run_id=p_run and i.entity='link' and i.entity_id=pr.person_id and pr.org_id=v_org and pr.source_ref like 'app:%';
  get diagnostics v_links = row_count;
  select coalesce(array_agg(i.entity_id order by i.entity_id), '{}') into v_people
-  from import_private.migration_run_items i where i.run_id=p_run and i.entity='person';
+  from import_private.migration_run_items i where i.run_id=p_run and i.entity='person'
+   and not exists(select 1 from import_private.migration_run_items o join import_private.migration_runs other on other.id=o.run_id
+     where o.entity='person' and o.entity_id=i.entity_id and o.run_id<>p_run and other.status<>'undone')
+   and not exists(select 1 from public.class_members m where m.org_id=v_org and m.student_id=i.entity_id);
  update import_private.migration_runs set status='undone', updated_at=now() where id=p_run and org_id=v_org;
  insert into public.audit_log(org_id, actor_id, action, entity, entity_id, detail)
  values (v_org, auth.uid(), 'migration.run_undone', 'migration_runs', p_run::text,
