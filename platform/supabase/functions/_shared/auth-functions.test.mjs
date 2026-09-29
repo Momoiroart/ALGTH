@@ -665,3 +665,15 @@ test('a missing pupil and a pupil of another school get the same 403, so the rep
   }
  }
 });
+test('an admin cannot pause or resume another admin: 403 admin_target, and nothing is written (Owner decision (a), 30 Sep)',async()=>{
+ for(const [frozen,targetStatus] of [[true,'active'],[false,'frozen']]){
+  const f=fixture({roles:['admin'],targetRoles:['admin','teacher'],targetStatus});
+  const response=await createHandler('freeze-account',f.client,settings)(request({user_id:pauseStudent,frozen}));
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error,'admin_target');
+  assert.deepEqual(f.calls,[]);
+ }
+ // A teacher target is still paused as before.
+ const f=fixture({roles:['admin'],targetRoles:['teacher']});
+ assert.equal((await createHandler('freeze-account',f.client,settings)(request({user_id:pauseStudent,frozen:true}))).status,200);
+});

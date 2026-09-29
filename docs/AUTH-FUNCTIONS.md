@@ -10,7 +10,7 @@ POST JSON contracts:
 - reset-student-password: {student_id}; same-organization admin, or teacher of an active/paused, admin-confirmed class containing that pupil. Returns temporary_password. Raises the password/onboarding gates before Auth changes; failed Auth update leaves the gates raised. Teachers cannot reset dual-role adult accounts.
 - invite-parent: {student_id,email}; same scope as password reset. Returns a token and expires_in_seconds=259200. Only a SHA256 digest and normalized intended recipient email are stored. No email is sent automatically.
 - accept-parent-invite: {token}; confirmed Auth email must match the recipient. The service-only transaction locks and consumes the unexpired invite once, creates/validates the organization profile and parent role, and links the child. Students cannot become guardians through this function.
-- freeze-account: {user_id,frozen:boolean}; same-organization admin, excluding self. Freezing first revokes profile access, then bans Auth; unfreezing first lifts the Auth ban, then grants profile access.
+- freeze-account: {user_id,frozen:boolean}; same-organization admin, excluding self and any admin (403 admin_target, both directions; Owner decision (a), 30 Sep: only the Owner pauses an admin, in the Supabase dashboard). Freezing first revokes profile access, then bans Auth; unfreezing first lifts the Auth ban, then grants profile access.
 
 Run pure synthetic checks with:
 

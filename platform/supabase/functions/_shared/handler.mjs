@@ -150,6 +150,10 @@ export function createHandler(action, client, settings) {
     requireValue(targetId!==user.id.toLowerCase() && typeof body.frozen==='boolean',400,'invalid_request');
     const target=checked(await client.from('profiles').select('org_id').eq('id',targetId).single());
     requireValue(target.org_id===actor.org_id,403,'account_access_denied');
+    // Owner decision (a), 30 Sep: an admin is never paused or resumed here, in either direction; only the Owner does
+    // that, in the Supabase dashboard. The panel shows an 'Admin' badge with no buttons for such a row.
+    const targetRoles=checked(await client.from('user_roles').select('role').eq('user_id',targetId).eq('org_id',actor.org_id).eq('role','admin'));
+    requireValue(!(targetRoles??[]).some(row=>row?.role==='admin'),403,'admin_target');
     // K17: the status moves first in both directions (active<->frozen, one row), so an
     // unban can never reopen a no-login (roster_only, history_only) or still-frozen account.
     const next=body.frozen?'frozen':'active', from=body.frozen?'active':'frozen';
