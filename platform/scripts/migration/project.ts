@@ -10,7 +10,7 @@ import {
   suggestBranch, suggestKind, suggestPayLevel, type IsoDate,
 } from './parse.ts';
 import { keyedRef } from './refs.ts';
-import { teacherFullName } from './privacy.ts';
+import { teacherFullName, teacherLabelHoldsContact } from './privacy.ts';
 import { holdsContact } from './screen.ts';
 import { TABS, type TabKey } from './tabs.ts';
 import type { Cell, Tab } from './workbook.ts';
@@ -260,7 +260,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
       contentIds.set(base, seen);
       rowId = seen === 1 ? base : `${base}-${seen}`;
     }
-    const rawLabel = cell(row, C.teacher), label = shownLabel(rawLabel);
+    const rawLabel = cell(row, C.teacher), label = teacherLabelHoldsContact(rawLabel) ? '' : rawLabel;
     if (label !== rawLabel || teacherFullName(label)) problems.push('name_review');
     entries.push({
       rowId, code, codeProblem, course, courseKey: labelKey(course), level: suggestPayLevel(bothCourses), kind: suggestKind(bothCourses),
@@ -301,6 +301,12 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     return list.join(' ');
   };
 
+  // The class codes of a group, so the admin can tell rows apart when their label is withheld (Claude 04:22 P3 #9):
+  // the first 5 in order, then '+N'. A code that is withheld stays out.
+  const codesOf = (group: ClassEntry[]) => {
+    const list = [...new Set(group.map(entry => shownCode(entry.code)).filter(Boolean))].sort();
+    return list.length > 5 ? `${list.slice(0, 5).join(' ')} +${list.length - 5}` : list.join(' ');
+  };
   // Rooms, branches and courses: one row per normalized source label; the admin picks canonical names (rule 12).
   const labelRows = (tab: 'rooms' | 'branches' | 'courses', prefix: string, keyOf: (entry: ClassEntry) => string, missing: Code,
     planExtra: (group: ClassEntry[]) => Record<string, string | null> = () => ({})) => {
@@ -320,7 +326,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
       const suggestion = tab === 'branches' && !decisions ? suggestBranch(rawLabel) : null;
       const unmapped = !decisions?.[tab === 'rooms' ? 'room' : tab === 'branches' ? 'branch' : 'course'] && !suggestion;
       const flags: Code[] = [...(unmapped ? [missing] : []), ...(withheld ? ['name_review' as const] : [])];
-      const row: Record<string, Cell> = { row_id: rowId, label, classes: group.length, problems: problemCells(flags), diff, ...decisions };
+      const row: Record<string, Cell> = { row_id: rowId, label, classes: group.length, codes: codesOf(group), problems: problemCells(flags), diff, ...decisions };
       if (suggestion) row.branch = suggestion;
       if (tab === 'rooms') row.branch = shownLabel(mode(group.map(entry => entry.branch)) ?? '');
       if (tab === 'courses') {

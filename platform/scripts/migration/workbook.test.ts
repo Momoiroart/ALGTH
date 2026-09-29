@@ -158,13 +158,17 @@ describe('readDecisions', () => {
     expect([...await readDecisions(file, ALL, EVERY)]).toEqual([['row:1', { pick: 'keep', nickname: 'มิ้นท์', code: 'ab12', time: '17:30',
       days: '1+3', minutes: '90', name: 'Room A', pay_level: 'python-start', kind: 'IL' }]]);
   });
-  it('refuses each validator\'s bad values at their row and column', async () => {
-    const bad: Record<string, string[]> = { pick: ['kee', 'keep it'], nickname: ['Mint Chok', 'Mint2', 'a@b'], code: ['abc12', 'a1'],
-      time: ['05:59', '22:01', '17.3'], days: ['Mon-Wed', '8', 'mon, funday'], minutes: ['14', '90.5'],
-      name: ['Room@home', 'ID 1234567', 'x'.repeat(61)], pay_level: ['python'], kind: ['reg'] };
+  it('refuses each validator\'s bad values at their row and column, and says which rule refused a name (Claude 04:22 P3 #6)', async () => {
+    const bad: Record<string, string[]> = { pick: ['kee', 'keep it', 'zoom', '0812345678'], nickname: ['Mint Chok', 'Mint2', 'a@b', 't.me', '0812345678'],
+      code: ['abc12', 'a1'], time: ['05:59', '22:01', '17.3'], days: ['Mon-Wed', '8', 'mon, funday'], minutes: ['14', '90.5'],
+      name: ['Room@home', 'ID 1234567', 'x'.repeat(61), 'Zoom Room', 'lin.ee/abc', 'Room 081 234 5678', '#NAME?'], pay_level: ['python'], kind: ['reg'] };
+    // Only the name validators (canonical names and the nickname) say why; the code is fixed, never the value.
+    const why: Record<string, string> = { 'nickname a@b': 'decision_address', 'nickname t.me': 'decision_address', 'nickname 0812345678': 'decision_long_number',
+      'name Room@home': 'decision_address', 'name ID 1234567': 'decision_meeting_word', 'name Zoom Room': 'decision_meeting_word',
+      'name lin.ee/abc': 'decision_address', 'name Room 081 234 5678': 'decision_long_number' };
     for (const [column, values] of Object.entries(bad)) for (const value of values)
       expect(await read(lines(ALL.columns.join(), row('row:1', {}), row('row:2', { [column]: value })), ALL, EVERY), `${column} ${value}`)
-        .toEqual({ code: 'decision_invalid', row: 3, column: ALL.columns.indexOf(column) + 1 });
+        .toEqual({ code: why[`${column} ${value}`] ?? 'decision_invalid', row: 3, column: ALL.columns.indexOf(column) + 1 });
   });
 });
 

@@ -2,10 +2,11 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { toCSV } from '../../apps/web/src/features/operations/csv.ts';
 import { parseCsv } from '../import/csv.ts';
+import type { Code } from './codes.ts';
 import { MigrationError } from './errors.ts';
 import { safeName } from './files.ts';
 import { BRANCH_NAMES, type BranchName } from './parse.ts';
-import { holdsAddress, holdsContact } from './screen.ts';
+import { contactReason, holdsAddress, holdsContact } from './screen.ts';
 
 /** A cell the tools write: text, a number, or null for an empty cell. */
 export type Cell = string | number | null;
@@ -100,7 +101,7 @@ export async function readDecisions(file: string, spec: TabSpec, validators: Rea
       const value = cells[column].trim();
       if (value === '') continue;
       const canonical = verdict(validator, value);
-      if (canonical === null) throw new MigrationError('decision_invalid', { row, column: column + 1 });
+      if (canonical === null) throw new MigrationError(refusal(validator, value), { row, column: column + 1 });
       values[decision] = canonical;
     }
     decisions.set(id, values);
@@ -183,6 +184,12 @@ const BRANCH_ALIASES: Record<string, BranchName> = { sy: 'Samyan', pk: 'Pinklao'
 const branch: Validator = value => {
   const text = value.normalize('NFC').replace(/\s+/gu, ' ').trim().toLowerCase();
   return BRANCH_ALIASES[text] ?? BRANCH_NAMES.find(name => name.toLowerCase() === text) ?? null;
+};
+
+/** The code for a refused decision: a name the contact screen refused says which rule did (Claude 04:22 P3 #6). */
+const refusal = (validator: Validator, value: string): Code => {
+  const reason = validator === canonicalName || validator === nickname ? contactReason(value) : null;
+  return reason ? `decision_${reason}` : 'decision_invalid';
 };
 
 /** Decision validators for readDecisions. Each returns the canonical value or null. */

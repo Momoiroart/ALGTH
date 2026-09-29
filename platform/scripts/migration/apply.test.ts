@@ -74,6 +74,15 @@ describe('apply steps', () => {
     expect(production.calls.map(([, name]) => name)).toEqual(['import_link_teachers']);
     expect(production.ctx.issues).toEqual([{ step: 'teachers', row_id: REF.b, code: 'missing' }]);
   });
+  it("counts a teacher whose label was withheld apart, and never sends it to provision-teacher (Claude 04:22 R4 P3 #8)", async () => {
+    const run = context('real-data', { import_link_teachers: () => ({ linked: 1, existing: 0, missing: [{ row: 2 }], errors: [] }) });
+    run.ctx.plan = { ...plan, teachers: plan.teachers.map(teacher => teacher.row_id === REF.b ? { ...teacher, label: '' } : teacher) };
+    await runStep('teachers', run.ctx);
+    expect(run.calls.map(([kind, name]) => `${kind}:${name}`)).toEqual(['edge:provision-teacher', 'rpc:import_link_teachers']);
+    expect(run.calls[0][2]).toEqual({ email: 'synthetic.a@example.test', display_name: 'Synthetic A' });
+    expect(run.ctx.counts.lines()).toEqual(expect.arrayContaining(['teachers.label_missing 1', 'teachers.provisioned 1', 'teachers.existing 0']));
+    expect(run.ctx.issues).toEqual([{ step: 'teachers', row_id: REF.b, code: 'label_missing' }, { step: 'teachers', row_id: REF.b, code: 'missing' }]);
+  });
   it('a teacher that already has a login counts as existing and the link step still runs', async () => {
     const run = context('real-data', { 'provision-teacher': () => { throw new MigrationError('edge_failed'); } });
     await runStep('teachers', run.ctx);

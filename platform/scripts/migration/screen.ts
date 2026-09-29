@@ -56,9 +56,18 @@ export function holdsAddress(text: string): boolean {
   return LINK.test(value) || MEET_CODE.test(value) || SPACED_MEET_CODE.test(plain(text));
 }
 
+/**
+ * Which rule finds a contact in the text, as a fixed word the CLI may print (Claude 04:22 P3 #6): an address or Meet
+ * code, a meeting word or labelled ID, or a long number; null when none does.
+ */
+export function contactReason(text: string): 'address' | 'meeting_word' | 'long_number' | null {
+  const value = fold(text);
+  if (LINK.test(value) || MEET_CODE.test(value) || SPACED_MEET_CODE.test(plain(text))) return 'address';
+  if (WORDS.test(value) || LABELLED.test(value)) return 'meeting_word';
+  return LONG_NUMBER.test(joinDigits(value)) ? 'long_number' : null;
+}
+
 /** True when the text may hold a meeting link, meeting ID, passcode or contact (then it is refused or withheld). */
 export function holdsContact(text: string): boolean {
-  const value = fold(text);
-  return WORDS.test(value) || LABELLED.test(value) || LINK.test(value) || MEET_CODE.test(value)
-    || SPACED_MEET_CODE.test(plain(text)) || LONG_NUMBER.test(joinDigits(value));
+  return contactReason(text) !== null;
 }

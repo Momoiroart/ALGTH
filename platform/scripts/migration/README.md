@@ -50,8 +50,11 @@ node scripts/migration/cli.ts project --classdb <csv> --registrations <csv> --ap
 - Codes: a code on more than two rows is a placeholder, on two a duplicate. Those, and missing codes, go to `02-codes` with content IDs; unique codes key `cls:<code>`, and an odd shape is flagged `code_shape`.
 - Schedule: weekdays (English or Thai), time range with the start-time column as fallback, `weekday_derived`, `multi_day`, `pattern_missing`, `unusual_duration` (not 60/90/120/180), and `end_date_suspect` (the end date is then treated as open). `slot_drift`: 3+ reports since `--drift-from` and most off the recorded weekday or start (30 minutes); the most common reported slot and its share are suggested.
 - Teachers: phone to application in memory only. The workbook and plan hold the keyed ref, email (Gmail, else the second email) and label; problems are `teacher_unmatched`, `teacher_multiple_applications` and `teacher_no_login_email`.
+  - A label is read after its teacher words and honorifics (ครู, Kru, Teacher, T., อาจารย์, อ., Khun, คุณ, Miss, Mr, Mrs, Ms, พี่). One word left gets the one-word screen a nickname gets (so 'ครูพาส' and 'T.Zoom' show); anything else gets the full screen.
+  - A label is flagged `name_review` when it may be a full name: two words or more, or one joined name. One bracketed word ('(Samyan)') or a number after the name is a note, not a word of it.
 - Pupils: `reg:` keyed refs, and the display name from the child-name field (bracketed nickname, else one word, else the first given name, which is flagged `name_review`), never a surname. Problems are `pupil_unregistered` and `pupil_duplicate_registration`.
 - Rooms, branches and courses: one row per normalized source label. The admin types canonical names (no links, IDs or passcodes); pay level and kind are suggested. Rows without a decision are `room_unmapped`, `branch_unmapped` or `course_unmapped`.
+  - Each row lists its classes' codes (`codes`: the first 5, then `+N`), so rows whose label is withheld can still be told apart.
 - Clashes: weekly teacher and room overlaps among suggested classes, within their own date ranges from go-live.
 - `--previous` (the Sunday diff): each row is `new`, `changed` or `same` against the earlier run's plan hashes, and the decisions read back from its workbook are carried for unchanged rows.
 - `workbook.ts` writes each tab as UTF-8 CSV with a BOM and CRLF, with every cell through the formula guard (`toCSV`, now in `apps/web/src/features/operations/csv.ts` so plain Node can load it; `domain.ts` re-exports it). It never overwrites a file. `readDecisions` reads back only the decision columns, by row ID. It requires the BOM that Excel's "CSV UTF-8" writes, and strict UTF-8, the same header and unique row IDs; each value is validated, so a Windows-874 save or a changed layout is refused with its position only.
@@ -97,6 +100,7 @@ The full run steps for the Owner are in docs/runbooks/migration-runs.md.
   - a changed load plan (`manifest.json` holds its SHA-256; `plan_changed`);
   - a plan without the schedule parts (project again);
   - decision rows `project` did not write (`workbook_row_id`), and a running class without run or skip (`decision_missing`);
+  - a decision value the validator refuses, at its row and column. A name or nickname refused by the contact screen says which rule refused it: `decision_address` (an address or Meet code), `decision_meeting_word` (a meeting word or labelled ID) or `decision_long_number`. Anything else is `decision_invalid`;
   - two classes that end with one code, or a code fix equal to a running-tab code (`duplicate_code`; the row IDs go to `duplicate-codes.json`);
   - room rows that would become one room (one exact name) but differ on sharing (`room_shared_mismatch`; the row IDs go to `room-sharing.json`), since `import_rooms` would keep the first row's flag without a word;
   - a second apply in the same folder (`run_busy`). `apply.lock` names its process, so a lock left by a crash is taken over: it is renamed aside (only one taker can), re-checked and then recreated with `wx`. A lock whose process is alive, or that cannot be read, stays busy.
@@ -105,6 +109,7 @@ The full run steps for the Owner are in docs/runbooks/migration-runs.md.
 - The state (`apply-state.json`) keeps IDs and counts only. It is written through a temp file after every page, and is tied to its plan and target. A step's counts replace those of its earlier attempt.
 - Steps (every one idempotent on the server; run a step again to resume):
   - `teachers`: only teachers of a class that would load (run, a code, a full weekly slot). On the real-data DB (dry runs), logins through provision-teacher, with the cards dropped in memory; on production, links only (8.3). Then `import_link_teachers`.
+    - A teacher whose every label was withheld is never sent to provision-teacher: it counts as `teachers.label_missing` and is listed by row ID (`label_missing`).
   - `rooms`: the admin's canonical names, branch and sharing, through `import_rooms`.
   - `classes`: `classdb:<code>` classes with the name `<code> · <course> · <Day HH:MM>` from canonical values.
     - The schedule fixes complete the readable parts field by field. A class still without a full weekly slot is skipped (`pattern_missing`).

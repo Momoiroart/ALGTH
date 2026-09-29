@@ -7,7 +7,7 @@ import { mapError } from './errors.ts';
 import { LAYOUT, type Role } from './layout.ts';
 import { project, type Inputs } from './project.ts';
 import { displayName } from './parse.ts';
-import { privacyCounts, teacherFullName } from './privacy.ts';
+import { privacyCounts, teacherFullName, teacherLabelHoldsContact } from './privacy.ts';
 import { holdsAddress, holdsContact } from './screen.ts';
 import { isWeakRefKey, parseRefKey } from './refs.ts';
 import { decide } from './workbook.ts';
@@ -352,5 +352,55 @@ describe("Claude's 04:22 verification of R4", () => {
     expect(JSON.stringify(result.tabs)).not.toContain('"code":""');
     const counts = privacyCounts({ names: ['pw12 \u00B7 Python Start \u00B7 Sat 10:00', 'id101 \u00B7 Game Design \u00B7 Sun 10:00'], displayNames: [], teacherLabels: [], roomNames: [], registrations: [] });
     expect(counts.names_with_contact).toBe(0);
+  });
+});
+
+describe("Claude's 04:22 verification of R4: teachers, label rows and test gaps (P3 #7-#10)", () => {
+  const tab = (result: ReturnType<typeof project>, name: string) => result.tabs.find(t => t.name === name)!.rows;
+  it('reads honorifics as a prefix, and one bracketed word or a number after the name as a note (P3 #7)', () => {
+    for (const label of ['อ.สมชาย', 'อ. สมชาย', 'อาจารย์สมชาย', 'อาจารย์ สมชาย', 'Khun Ann', 'คุณแอน', 'คุณ แอน', 'Miss Ann', 'Mr. Tee', 'Mr Tee',
+      'Ms Ann', 'Mrs. Ann', 'พี่แอน', 'พี่ แอน', 'ครู อ.สมชาย', 'T.Anna (Samyan)', 'ครูแอน (สามย่าน)', 'T.Anna 2', 'ครูแอน ๒', 'Teacher Ann [PK]'])
+      expect(teacherFullName(label), label).toBe(false);
+    for (const label of ['อ.สมชาย ใจดี', 'Khun Ann Smith', 'Miss Ann Smith', 'T.Ann (Ann Smith)', 'พี่แอน ใจดี', 'Mr. Somchai.Jaidee', 'ครูแอน 2 Smith'])
+      expect(teacherFullName(label), label).toBe(true);
+    const result = project(base([klass({ code: 'ab12', teacher: 'อ. สมชาย' }), klass({ code: 'cd34', teacher: 'T.Anna (Samyan)', days: 'Sun' })]), options);
+    for (const id of ['cls:ab12', 'cls:cd34']) expect(rowOf(result, '01-running-classes', id)!.problems, id).not.toContain('name_review');
+  });
+  it('screens a one-word teacher name after the prefix as a nickname is screened, and anything else in full (P3 #8)', () => {
+    for (const label of ['ครูพาส', 'T.Zoom', 'T.To', 'T.Me', 'ครู ซูม', 'Kru Line', 'อ.มีท', 'Teams'])
+      expect(teacherLabelHoldsContact(label), label).toBe(false);
+    for (const label of ['ครูแอน LINE anniekru', 'T.abc-defg-hij', 'ครู lin.ee/abc', 'T.0812345678', 'ครูแอน zoom 812 345 6789', 'Teacher t.me/abc',
+      'lin.ee', 'ครู แอน@example.test'])
+      expect(teacherLabelHoldsContact(label), label).toBe(true);
+    const result = project(base([klass({ code: 'ab12', teacher: 'ครูพาส' }), klass({ code: 'cd34', teacher: 'T.Zoom', days: 'Sun' })]), options);
+    expect(['cls:ab12', 'cls:cd34'].map(id => rowOf(result, '01-running-classes', id)!.teacher)).toEqual(['ครูพาส', 'T.Zoom']);
+  });
+  it('lists the class codes on the rooms, branches and courses rows, so withheld labels can be told apart (P3 #9)', () => {
+    const result = project(base([klass({ code: 'ab12', room: 'Zoom 1 pass 1234' }), klass({ code: 'cd34', room: 'Zoom 2 pass 5678', days: 'Sun' }),
+      klass({ code: 'ef56', room: 'Zoom 2 pass 5678', days: 'Mon' })]), options);
+    expect(tab(result, '04-rooms').map(row => [row.label, row.codes])).toEqual([['', 'ab12'], ['', 'cd34 ef56']]);
+    expect(tab(result, '05-branches').map(row => row.codes)).toEqual(['ab12 cd34 ef56']);
+    expect(tab(result, '06-courses').map(row => row.codes)).toEqual(['ab12 cd34 ef56']);
+    const many = project(base(['a16', 'a10', 'a11', 'a12', 'a13', 'a14', 'a15'].map(code => klass({ code }))), options);
+    expect(tab(many, '05-branches')[0].codes).toBe('a10 a11 a12 a13 a14 +2');
+  });
+  it('counts a room range as ordinary only after a whole room word (P3 #10)', () => {
+    for (const bad of ['Mushroom 101-102', 'Farm 812-345']) expect(holdsContact(bad), bad).toBe(true);
+    for (const fine of ['Room 101-102', 'rm 812-345', 'Classroom 101-102']) expect(holdsContact(fine), fine).toBe(false);
+  });
+  it("screens 100,000 characters of 'code-' in well under a second (P3 #10)", () => {
+    const started = performance.now();
+    holdsContact('code-'.repeat(20_000));
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+  it('keys the codes-tab row IDs of classes whose teacher has no phone (P3 #10)', () => {
+    const inputs = base([klass({ code: '', phone: '' }), klass({ code: '', phone: '', days: 'Sun' })]);
+    const ids = (ref: Uint8Array) => tab(project(inputs, { ...options, key: ref }), '02-codes').map(row => String(row.row_id));
+    const first = ids(key), second = ids(parseRefKey('fedcba9876543210'.repeat(4)));
+    expect(first).toHaveLength(2);
+    for (const id of first) expect(id).toMatch(/^row:[0-9a-f]{12}$/);
+    expect(new Set(first).size).toBe(2);
+    expect(first.some(id => second.includes(id))).toBe(false);
+    expect(ids(key)).toEqual(first);
   });
 });

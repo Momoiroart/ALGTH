@@ -28,7 +28,7 @@ const CODES = [
   'auth_bad_jwt', 'auth_not_admin', 'auth_validation_failed', 'auth_over_request_rate_limit', 'auth_failed',
   // R4 inputs and workbook (positions only).
   'file_not_utf8', 'layout_mismatch', 'workbook_not_utf8', 'workbook_layout_changed', 'workbook_row_width',
-  'workbook_row_id', 'workbook_invalid_tab', 'decision_invalid', 'decision_missing',
+  'workbook_row_id', 'workbook_invalid_tab', 'decision_invalid', 'decision_missing', 'decision_address', 'decision_meeting_word', 'decision_long_number',
   // R4 counts: files, entities and diff states.
   'classdb', 'registrations', 'applications', 'feedback', 'classes', 'candidates', 'suggested', 'teachers',
   'pupils', 'memberships', 'rooms', 'branches', 'courses', 'reports', 'linked', 'problems', 'tabs', 'clashes',
@@ -43,7 +43,7 @@ const CODES = [
   'terminal_required', 'plan_changed', 'run_state_invalid', 'http_failed', 'edge_failed', 'account_not_eligible',
   'provision_cleanup_required', 'adult_email_required', 'admin_required', 'purge_failed', 'auth_delete_failed',
   'apply', 'undo', 'step', 'created', 'existing', 'linked', 'missing', 'skipped', 'errors', 'removed', 'failed',
-  'provisioned', 'members_added', 'clash_count', 'closed_days', 'sessions', 'verify', 'privacy', 'run_has_reports',
+  'provisioned', 'label_missing', 'members_added', 'clash_count', 'closed_days', 'sessions', 'verify', 'privacy', 'run_has_reports',
   'run_unavailable', 'unknown_key', 'start_date_suspect', 'hidden', 'headers', 'recorded', 'checked', 'ref_key_changed',
   'room_missing', 'pending', 'run_busy', 'tls_failed', 'run_open', 'room_shared_mismatch',
   // migration_verify keys (MIGRATION_PLAN section 10), printed as verify.<key>.

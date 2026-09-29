@@ -92,6 +92,13 @@ async function teachers(context: StepContext) {
   if (context.targetKind !== 'production') {
     // Dry runs make the logins here; the cards come back and are dropped at once (8.3 makes the real ones in the app).
     for (const teacher of kept) {
+      // A label the projection withheld (rule 12) cannot name a login: counted apart and listed by row ID, not sent,
+      // so it no longer counts as 'existing' (Claude 04:22 R4 P3 #8). The link below then finds it missing.
+      if (!teacher.label) {
+        context.counts.add('teachers.label_missing');
+        context.issues.push({ step: 'teachers', row_id: teacher.row_id, code: 'label_missing' });
+        continue;
+      }
       try {
         await context.remote.edge('provision-teacher', { email: teacher.email, display_name: teacher.label });
         context.counts.add('teachers.provisioned');

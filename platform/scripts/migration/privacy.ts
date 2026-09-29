@@ -1,5 +1,5 @@
 import { displayName, isCodeShape, isJoinedName } from './parse.ts';
-import { holdsContact } from './screen.ts';
+import { holdsAddress, holdsContact } from './screen.ts';
 
 /**
  * Section 10 privacy checks, run on this PC with the originals (counts only). Tokens are compared in NFC lower case;
@@ -22,12 +22,25 @@ const fold = (value: string) => value.normalize('NFC').toLowerCase();
 // Words split on spaces, brackets, commas, middle dots and format characters (a zero-width joiner splits words, as
 // in displayName), so the verify count agrees with the projection.
 const words = (value: string) => fold(value).split(/[\s\p{Cf}()（）[\],.·]+/u).filter(Boolean);
-const TEACHER_PREFIX = /^\s*(ครู|kru|teacher|t\.)\s*/iu;
-/** A teacher label that may be a full name: two or more words after the prefix, or one joined name. */
+// The words and honorifics written before a teacher's name, one or more, in any case (Claude 04:22 P3 #7).
+const TEACHER_PREFIX = /^\s*(?:(?:ครู|kru|teacher|t\.|อาจารย์|อ\.|khun|คุณ|miss|mrs?\.?|ms\.?|พี่)\s*)+/iu;
+/**
+ * A teacher label that may be a full name: two or more words after the prefix, or one joined name. A note after the
+ * name is not a word of it (P3 #7): one bracketed word ('(Samyan)') or a number (' 2'). Two bracketed words still count.
+ */
 export const teacherFullName = (label: string) => {
-  const rest = label.normalize('NFC').replace(TEACHER_PREFIX, '');
-  const tokens = rest.split(/[\s\p{Cf}]+/u).filter(Boolean);
+  const rest = label.normalize('NFC').replace(TEACHER_PREFIX, '').replace(/[(（[][^\s()（）[\]]*[)）\]]/gu, ' ');
+  const tokens = rest.split(/[\s\p{Cf}()（）[\]]+/u).filter(token => token && !/^\p{Nd}+$/u.test(token));
   return tokens.length >= 2 || tokens.some(isJoinedName);
+};
+const ONE_WORD = /^[\p{L}\p{M}]+(?:['’.-][\p{L}\p{M}]+)*$/u;
+/**
+ * The contact screen for a teacher label (Claude 04:22 P3 #8). After the prefix, one word of letters gets the screen a
+ * nickname gets (an address or a Meet code), so 'ครูพาส', 'T.Zoom' and 'T.To' are shown; anything else, the full one.
+ */
+export const teacherLabelHoldsContact = (label: string) => {
+  const rest = label.normalize('NFC').replace(TEACHER_PREFIX, '').trim();
+  return ONE_WORD.test(rest) ? holdsAddress(rest) : holdsContact(label);
 };
 
 export function privacyCounts(input: PrivacyInput) {
