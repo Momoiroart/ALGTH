@@ -7,8 +7,11 @@ import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 
 export type Role = 'student' | 'parent' | 'teacher' | 'admin';
-export type Profile = { id: string; org_id: string; display_name: string; locale: 'th' | 'en'; status: 'active' | 'frozen' };
-export type StudentProfile = { user_id: string; org_id: string; username: string; must_change_password: boolean; onboarding_complete: boolean; avatar: Record<string, unknown>; theme_color: string; theme_mode: 'light' | 'dark' | 'system'; world_name: string };
+// roster_only: a pupil on a class roster with no login (ops-first migration, 20260930010000). Only 'active' may use the app.
+export type ProfileStatus = 'active' | 'frozen' | 'roster_only';
+export type Profile = { id: string; org_id: string; display_name: string; locale: 'th' | 'en'; status: ProfileStatus };
+// username is NULL until a login is given; a signed-in student always has one.
+export type StudentProfile = { user_id: string; org_id: string; username: string | null; must_change_password: boolean; onboarding_complete: boolean; avatar: Record<string, unknown>; theme_color: string; theme_mode: 'light' | 'dark' | 'system'; world_name: string };
 export const rolePaths: Record<Role, string> = { student: '/learn', parent: '/family', teacher: '/teach', admin: '/admin' };
 type State = { session: Session | null; profile: Profile | null; student: StudentProfile | null; roles: Role[]; status: 'loading' | 'ready' | 'error' };
 type AuthContextValue = State & { locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>; changeFirstPassword: (password: string) => Promise<void> };
