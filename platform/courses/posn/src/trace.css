@@ -57,15 +57,28 @@
 .trace-work,.trace-panel{display:grid;gap:20px;align-content:start}
 .trace-instruction{max-width:75ch}
 /* Tablet and small laptops: code | work, with the answer, result and hints under the working space.
-   The code column takes the width of its longest printed line (capped on .trace-code-lines), so no line of the
-   question is cut; the working space keeps at least 264 px (four 44 px boxes and the round column) and gives up the rest. */
+   The code column gets the width of its longest printed line first (up to the cap on .trace-code-lines), so no line of
+   the question is cut: the work column has no minimum and takes what is left. 2566m Q5's 49-character line needs about
+   500-530 px (16 px Consolas / Cascadia Mono), so at 834 px the work column keeps about 217-246 px of the sheet's 760.
+   The working space never squeezes a box below 44 px: its table keeps 58 px for the round column and 53 px per column
+   (box, padding, border), and when its column is narrower the working space scrolls sideways on its own (the 6 px
+   padding keeps focus rings inside it). The page itself never scrolls sideways. */
 @media(min-width:760px){
-  .trace-sheet{padding:20px;grid-template-columns:minmax(260px,max-content) minmax(264px,1fr);grid-template-areas:"head head" "code work" "code panel"}
+  .trace-sheet{padding:20px;grid-template-columns:minmax(260px,max-content) minmax(0,1fr);grid-template-areas:"head head" "code work" "code panel"}
   .trace-sheet>header{grid-area:head}.trace-code{grid-area:code;position:sticky;top:12px;align-self:start}.trace-work{grid-area:work}.trace-panel{grid-area:panel}
+  .trace-work{overflow:auto hidden;overscroll-behavior-x:contain;padding:6px;margin:-6px}
+  .trace-work .trace-table{min-width:calc(58px + 53px * var(--trace-cols,2))}
+  .trace-work .trace-table:has(col:nth-child(4)){--trace-cols:3}
+  .trace-work .trace-table:has(col:nth-child(5)){--trace-cols:4}
+  .trace-work .trace-table:has(col:nth-child(6)){--trace-cols:5}
 }
 /* Wide (the player sets data-wide from a live media query, so Predict moves into the panel in the same render):
-   code | working space | a sticky side panel with its own scroll, so the task stays in one screen. */
-.trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(360px,1fr) clamp(340px,27vw,420px);grid-template-areas:"head head head" "code work panel";column-gap:20px;row-gap:16px}
+   code | working space | a sticky side panel with its own scroll, so the task stays in one screen. As above, the code
+   column is served first and the working space takes the rest (at 1232-1366 px the old 360 px minimum cut 2566m Q5). */
+/* 760-1023 px (iPad portrait): a lesson with a line longer than 44 characters (2566m Q5) stacks the code above the work,
+   so the working space and answer keep the full width instead of a sliver beside the code. */
+@media(min-width:760px) and (max-width:1023px){.trace-player:not([data-wide]) .trace-sheet[data-long-code]{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "code" "work" "panel"}}
+.trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(0,1fr) clamp(340px,27vw,420px);grid-template-areas:"head head head" "code work panel";column-gap:20px;row-gap:16px}
 .trace-player[data-wide] .trace-sheet>header{grid-template-columns:minmax(0,1fr) minmax(0,75ch);grid-template-areas:"label label" "question text";column-gap:32px;align-items:center}
 .trace-player[data-wide] .trace-sheet-label{grid-area:label}
 .trace-player[data-wide] .trace-sheet>header h2{grid-area:question}
@@ -77,10 +90,12 @@
 .trace-player[data-wide] .trace-answer textarea{height:76px;min-height:76px}
 /* Where supported, the answer box grows with what the learner writes (a six-line answer is not squeezed into 76px). */
 @supports (field-sizing:content){.trace-player[data-wide] .trace-answer textarea{height:auto}}
-/* The code box: as wide as its longest line up to about 44 characters (then it scrolls sideways); a smaller font on
-   phones. Scroll shadows (covers that move with the text over shadows that stay put) show when text is hidden at
-   either side, because an overlay scrollbar only appears on hover or scroll. */
-.trace-code-lines{--trace-shade:color-mix(in srgb,var(--color-ink) 28%,transparent);list-style:none;font:clamp(13px,3.6vw,16px)/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;white-space:pre;overflow-x:auto;tab-size:4;max-width:calc(44ch + 72px);margin:0;padding:8px 8px 8px 0;border:1px solid var(--color-border);border-radius:var(--radius-control);color:var(--color-ink);
+/* The code box: as wide as its longest line up to about 50 characters (2566m Q5 prints 49; trace-data.test keeps
+   every lesson inside the cap; from 760 px the sheet's grid gives the code column this width before the working
+   space), then it scrolls sideways; a smaller font on phones. Scroll shadows (covers that move
+   with the text over shadows that stay put) show when text is hidden at either side, because an overlay scrollbar
+   only appears on hover or scroll. */
+.trace-code-lines{--trace-shade:color-mix(in srgb,var(--color-ink) 28%,transparent);list-style:none;font:clamp(13px,3.6vw,16px)/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;white-space:pre;overflow-x:auto;tab-size:4;max-width:calc(50ch + 72px);margin:0;padding:8px 8px 8px 0;border:1px solid var(--color-border);border-radius:var(--radius-control);color:var(--color-ink);
   background:linear-gradient(to right,var(--color-background) 40%,transparent) left/24px 100% no-repeat local,linear-gradient(to left,var(--color-background) 40%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,var(--trace-shade),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,var(--trace-shade),transparent) right/12px 100% no-repeat scroll,var(--color-background)}
 .trace-code-lines li{display:flex;align-items:baseline;min-height:24px;line-height:1.5;border-left:4px solid transparent}
 .trace-code-lines li[data-current]{background:var(--color-primary-soft);border-left-color:var(--color-primary)}
@@ -198,15 +213,22 @@
 .trace-boxes dd small{display:block;font:600 13px/1.4 var(--font-body,inherit);color:var(--color-muted)}
 .trace-lamp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .trace-lamp svg{color:var(--color-primary)}
-/* E7 "Finish this loop": right under the lamp it acts on (8 px), as wide as its words; on a phone the words wrap
-   inside the button, so the dialog never scrolls sideways. Size, focus ring and the disabled look come from .trace-btn. */
-.trace-loop-end{justify-self:start;max-width:100%;margin-top:-4px;text-align:start}
-/* Phone: the replay body scrolls under the fixed control bar, and the button sits below the boxes and the check, off the
-   first screen. It stays in place in the flow (same focus order) but sticks to the bottom of the body, full width, so it
-   is always in thumb reach. Disabled there without opacity, so nothing shows through it. */
+/* E7 "Finish this loop": one dock with the check lamp it acts on (only in a lesson that has the button; otherwise the
+   lamp stands alone, as before), 8 px under the lamp and as wide as its words; on a phone the words wrap inside the
+   button, so the dialog never scrolls sideways. Size, focus ring and the disabled look come from .trace-btn. */
+.trace-lamp-dock{display:grid;gap:8px;min-width:0}
+.trace-loop-end{justify-self:start;max-width:100%;text-align:start}
+/* Phone: the replay body scrolls under the fixed control bar, and the dock sits below the boxes, off the first screen.
+   It stays in the flow (same focus order: lamp, then button) but sticks to the bottom of the body, so the button is always
+   in thumb reach and never covers the lamp that shows where the jump landed. Compact (15 px lamp, 6 px gaps), opaque,
+   full width. It can only cover what comes before it (code, boxes), so a control focused there scrolls clear of it
+   (scroll-padding, WCAG 2.4.11). Disabled without opacity, so nothing shows through. */
 @media(max-width:759px){
-  .trace-replay .trace-loop-end{position:sticky;bottom:8px;z-index:1;justify-self:stretch;margin-top:0;box-shadow:0 0 0 6px var(--color-surface),0 6px 14px rgb(0 0 0 / .14)}
+  .trace-replay .trace-lamp-dock{position:sticky;bottom:8px;z-index:1;gap:6px;padding:6px 8px 8px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-surface);box-shadow:0 0 0 4px var(--color-surface),0 6px 14px rgb(0 0 0 / .14)}
+  .trace-replay .trace-lamp-dock .trace-lamp{font-size:15px;gap:2px 6px}
+  .trace-replay .trace-loop-end{justify-self:stretch;padding:8px 12px}
   .trace-replay .trace-loop-end[aria-disabled=true]{opacity:1;background:var(--color-surface);color:var(--color-muted);border-color:var(--color-border)}
+  .trace-replay-body:has(.trace-lamp-dock){scroll-padding-bottom:160px}
 }
 .trace-screen-box{display:grid;gap:4px}
 .trace-screen-box>span{font-weight:800}
@@ -222,6 +244,11 @@
 .trace-ctable caption{text-align:left;font-weight:800;padding-bottom:6px}
 .trace-ctable .trace-fold td{padding:8px;background:var(--color-background)}
 .trace-ctable .trace-fold .trace-btn{margin-inline:auto}
+/* E13 bands: each group of the computer's table opens with a "y = 2" row on the soft tint. Ink text only (never muted
+   on the tint): at least 4.5:1 with every theme colour, light and dark. The words carry the meaning; the tint and the
+   2 px rule only mark where a group starts. It spans the table, so it adds no width at 320 px. */
+.trace-ctable .trace-band th{background:var(--color-primary-soft);color:var(--color-ink);border-top:2px solid var(--color-primary);padding:4px 8px;text-align:start;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-ctable .trace-band code{background:none;border:0;padding:0}
 .trace-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--color-border)}
 .trace-slider{flex:1 1 160px;min-width:120px;height:var(--target-size);accent-color:var(--color-primary)}
 @media(max-width:759px){.trace-ctl{padding:8px}.trace-ctl-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}

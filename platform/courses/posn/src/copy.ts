@@ -48,6 +48,8 @@ export const traceCopy = {
     finishLoop: 'Finish this loop (line {line})',
     replayLabel: 'Replay', stepN: 'Step {n}', stepNofM: 'Step {n} of {m}', sliderText: 'Step {n}, line {line}, round {round}', beforeStart: 'Nothing has run yet.',
     roundNow: 'Round {round} · {var} = {value}', boxes: 'Memory boxes', noValue: 'no value yet', was: 'was {old}',
+    // A char below 32 prints no letter (2566m Q5's ch_print is char 0 until line 12 runs): the box shows its C escape (\0).
+    controlChar: 'no letter ({code})',
     loopCheck: 'Loop check', lampTrue: '{filled} is true: round {round} runs', lampFalse: '{filled} is false: the loop ends',
     loopCheckAt: 'Loop check, line {line}', checkAt: 'Check, line {line}',
     // Another loop counts passes, not rounds: "round" is kept for the table's own loop (lampTrue, condTrue).
@@ -73,6 +75,10 @@ export const traceCopy = {
     didNotRun: 'did not run', sparseCell: 'may be blank', sparseHelp: 'Some boxes in the table may stay blank: when a column’s line does not run in that row, leave its box blank or write a dash (-).',
     // A long computer's table in the worked answer (over 40 rows) shows its first and last rows until the learner opens it.
     showAllRows: 'Show all {n} rows', showFewerRows: 'Show fewer rows',
+    // E13 exit columns (at: 'exit'): the value when an inner loop's check is false. {code} is the check, as printed.
+    exitCell: '{var} when {code} is false, line {n}', exitFalse: 'false', loopEnds: 'when the loop ends', lineEnds: 'loop on line {n} ends',
+    // E13 bands (table.outer): the table's loop is false, but only this pass of it ends; the outer loop goes on.
+    lampFalseInner: '{filled} is false: the inner loop ends for {outerVar} = {outer}',
   },
   th: {
     steps: ['ทายก่อน', 'ลองทำ', 'แก้ไข', 'อธิบาย', 'เสร็จ'], stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก 5 · {name}', notNeeded: 'ไม่ต้องทำ',
@@ -117,6 +123,7 @@ export const traceCopy = {
     finishLoop: 'ไปจนลูปบรรทัด {line} จบ',
     replayLabel: 'รีเพลย์', stepN: 'ขั้นที่ {n}', stepNofM: 'ขั้นที่ {n} จาก {m}', sliderText: 'ขั้นที่ {n} บรรทัด {line} รอบที่ {round}', beforeStart: 'ยังไม่มีอะไรทำงาน',
     roundNow: 'รอบที่ {round} · {var} = {value}', boxes: 'กล่องความจำ', noValue: 'ยังไม่มีค่า', was: 'ค่าเดิม {old}',
+    controlChar: 'ไม่มีตัวอักษร ({code})',
     loopCheck: 'ตรวจเงื่อนไขลูป', lampTrue: '{filled} เป็นจริง: ทำรอบที่ {round}', lampFalse: '{filled} เป็นเท็จ: ลูปจบ',
     loopCheckAt: 'ตรวจเงื่อนไขลูป บรรทัด {line}', checkAt: 'ตรวจเงื่อนไข บรรทัด {line}',
     lampLoopTrue: '{filled} เป็นจริง: ลูปนี้วนครั้งที่ {round}', lampLoopFalse: '{filled} เป็นเท็จ: ลูปนี้จบ',
@@ -138,6 +145,8 @@ export const traceCopy = {
     hintN: 'คำใบ้ที่ {n}', confirmPractiseYes: 'ล้างแล้วฝึกใหม่', showFewerLines: 'แสดงน้อยลง', stepDone: 'เสร็จแล้ว',
     didNotRun: 'ไม่ได้ทำงาน', sparseCell: 'อาจเว้นว่าง', sparseHelp: 'บางช่องในตารางเว้นว่างได้: ถ้าบรรทัดของคอลัมน์นั้นไม่ได้ทำงานในแถวนั้น ให้เว้นว่างไว้หรือใส่ขีด (-) ก็ได้',
     showAllRows: 'แสดงทั้ง {n} แถว', showFewerRows: 'แสดงแถวน้อยลง',
+    exitCell: '{var} เมื่อ {code} เป็นเท็จ บรรทัด {n}', exitFalse: 'เป็นเท็จ', loopEnds: 'ตอนลูปจบ', lineEnds: 'ลูปบรรทัด {n} จบ',
+    lampFalseInner: '{filled} เป็นเท็จ: ลูปด้านในสำหรับ {outerVar} = {outer} จบ',
   },
 } as const;
 
@@ -162,6 +171,8 @@ export const narrationCopy = {
     compound: 'Line {line}: {hl} means {lhs} = {lhs} {op} {rhs}, so {lhs} = {old} {op} {filled} = {new}.',
     // E8: added after a body step that changes the table loop's own variable (a body x++), when the loop's update still runs.
     bodyUpdate: 'The loop’s own {own} on line {ownLine} still runs, before the loop checks again.',
+    // E13 bands (table.outer): the table's loop is false for this pass of the outer loop only.
+    condFalseInner: 'Line {line}: is {hl}? {filled} is false, so this pass of the inner loop ends for {outerVar} = {outer}.',
   },
   th: {
     decl: 'บรรทัด {line}: {hl} สร้างกล่องใหม่', init: 'บรรทัด {line}: {hl} ใส่ {new} ลงใน {var}',
@@ -177,6 +188,7 @@ export const narrationCopy = {
     runsOne: 'ทำบรรทัด {n}', runsMany: 'ทำบรรทัด {from}–{to}', skipOne: 'ข้ามบรรทัด {n}', skipMany: 'ข้ามบรรทัด {from}–{to}',
     compound: 'บรรทัด {line}: {hl} คือ {lhs} = {lhs} {op} {rhs} จึงได้ {lhs} = {old} {op} {filled} = {new}',
     bodyUpdate: 'ส่วน {own} ของลูปเองในบรรทัด {ownLine} ก็ยังทำงานตามปกติ ก่อนที่ลูปจะตรวจเงื่อนไขครั้งถัดไป',
+    condFalseInner: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นเท็จ ลูปด้านในสำหรับ {outerVar} = {outer} จึงจบ',
   },
 } as const;
 

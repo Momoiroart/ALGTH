@@ -58,8 +58,12 @@ batch.forEach((lesson, n) => {
     await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('.lesson-header h1')).toHaveText(lesson.title[locale]);
     await expect(page.locator(`#${lesson.id}-question`)).toContainText(lesson.prompt[locale]);
-    // The code as printed (2565: the blank line 2 and the paper's own indents kept), numbered from 1.
-    await expect(page.locator('.trace-code .trace-code-lines li code')).toHaveText(codeLines(lesson.code).map(line => line || ' '));
+    // The code as printed (2565: the blank line 2 and the paper's own indents kept), numbered from 1. Each line's exact
+    // text, leading spaces included: toHaveText collapses and trims whitespace, so it cannot see an indent.
+    const printed = codeLines(lesson.code).map(line => line || ' ');
+    const codeCells = page.locator('.trace-code .trace-code-lines li code');
+    await expect(codeCells).toHaveCount(printed.length);
+    expect(await codeCells.evaluateAll(cells => cells.map(cell => cell.textContent))).toEqual(printed);
     await expect(page.locator('.trace-code .trace-code-lines li .trace-ln')).toHaveText(codeLines(lesson.code).map((_, i) => String(i + 1)));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     // At 1440 x 900 no printed line of the question is cut: the code column is as wide as its longest line.
@@ -90,7 +94,11 @@ const q2rounds = deriveRounds(q2trace, q2.table, q2code); const q2memory = state
 const innerTrue = (r: number) => q2trace.steps.findIndex((step, i) => i > q2rounds.rows[r].start && step.kind === 'cond' && step.line === 9 && step.cond);
 /** The step just after that loop's FALSE check, found in the trace (not with loopEnd). */
 const afterFalse = (from: number) => q2trace.steps.findIndex((step, i) => i > from && step.kind === 'cond' && step.line === 9 && !step.cond) + 1;
-const at = async (dialog: Locator) => Number(await dialog.locator('.trace-slider').inputValue());
+/**
+ * The step the replay is on, from its status line ("Step 24 · Round 5 · x = 4", Thai "ขั้นที่ 24 · …"). Never the
+ * slider: a range input clamps its value to its max (the pause), so it could not show a step past the pause.
+ */
+const at = async (dialog: Locator) => Number(/^\D*(\d+)/.exec(await dialog.locator('.trace-replay-status').textContent() ?? '')?.[1] ?? NaN);
 
 test('E7 2565 Q2: Finish this loop plays the inner loop to its end, by button and Shift+ArrowRight, never past the pause', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'one representative desktop run (the phone layout is checked below)');
@@ -199,8 +207,8 @@ test('E7 2565 Q2: Finish this loop plays the inner loop to its end, by button an
 });
 
 // Phone 390 and 320 (Thai label; the English one is a little longer and is not run here): the replay never scrolls sideways, and the
-// Finish-this-loop button is a full 44 px target inside the dialog.
-test('E7 phone: the replay with the Finish this loop button has no sideways scroll at 390 and 320 px', async ({ page }, info) => {
+// Finish-this-loop button is a full 44 px target inside the dialog. After a jump the check lamp and the button are both on screen.
+test('E7 phone: the replay with the Finish this loop button has no sideways scroll at 390 and 320 px, and the lamp stays in view with it after a jump', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phone widths only');
   test.setTimeout(180_000);
   const t = copyFor('th', q2); const learner = freshLearner(300); removeFixture = learner.remove;
@@ -233,7 +241,25 @@ test('E7 phone: the replay with the Finish this loop button has no sideways scro
   await page.setViewportSize({ width: 390, height: 844 });
   expect((await new AxeBuilder({ page }).include('dialog.trace-replay[open]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
   await finish.click();
-  await expect.poll(() => at(dialog)).toBe(afterFalse(innerTrue(0)));
+  const land = afterFalse(innerTrue(0));
+  await expect.poll(() => at(dialog)).toBe(land);
+  // After the jump the lamp says where it landed ("… is false: this loop ends") and the button is disabled. Both share
+  // the dock at the bottom of the body, lamp above button, and both are on screen and uncovered at 390 and 320 px: the
+  // point at the centre of each is the element itself, not the control bar or the dock's other half.
+  const lamp = dialog.locator('.trace-lamp'); const landed = checkLamp(q2, q2trace, q2rounds, land, 'th', q2memory)!;
+  expect(landed.state).toBe(false);
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(lamp).toHaveAttribute('data-state', 'false');
+    await expect(lamp).toContainText(landed.text);
+    await expect(finish).toHaveAttribute('aria-disabled', 'true');
+    for (const part of [lamp, finish]) {
+      await expect(part).toBeInViewport({ ratio: 1 });
+      expect(await part.evaluate(element => { const r = element.getBoundingClientRect(); return element.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })).toBe(true);
+    }
+    const lampBox = (await lamp.boundingBox())!;
+    expect(lampBox.y + lampBox.height).toBeLessThanOrEqual((await finish.boundingBox())!.y);
+  }
   await page.keyboard.press('Escape');
   expect(errors).toEqual([]);
 });

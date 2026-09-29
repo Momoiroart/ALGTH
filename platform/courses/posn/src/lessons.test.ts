@@ -1,4 +1,4 @@
-// POSN batches 1, 2 and 3a (29 Sep 2026): per-lesson checks for every lesson after posn-2560-q1 (which has its own tests in
+// POSN batches 1, 2, 3a and 3b (29 Sep 2026): per-lesson checks for every lesson after posn-2560-q1 (which has its own tests in
 // TracePlayground.test.ts / trace-core.test.ts). Truth is the committed MSVC trace; the closed forms below only
 // re-check what deriveRounds reads from it. Server-rendered markup of the real player (no browser).
 // Code is read by PRINTED line number (lessonLines: the 2567m paper numbers its code from 8).
@@ -71,6 +71,29 @@ const expected: Record<string, { rows: string[][]; exit: string }> = {
     rows: range(21).map(r => r + 2).map(x => [String(x), String(x + 1), letter(65 + ((x + 1) % 25)), String(x + 1 + 2 * x * (x % 3 === 0 ? x + 1 : 1))]),
     exit: '23',
   },
+  // Batch 3b (E13). 2562 Q8: y = 0, 3, … 48; A is read when x>0 is false. Only y%6 == 0 rounds add (8 each: x = 48 … 6).
+  'posn-2562-q8': { rows: range(17).map(r => [String(3 * r), String(8 * (Math.floor(r / 2) + 1))]), exit: '51' },
+  // 2560 Q4: sum when x<=20 is false, then (y%3 == 0 only) sum % 26 and the letter; sum carries on between rounds.
+  'posn-2560-q4': {
+    rows: (() => {
+      let sum = 0;
+      return range(10).map(y => {
+        for (let x = 0; x <= 20; x++) { sum += x + y; if ((x * y) % 3 === 0) sum -= 1; }
+        const exit = String(sum);
+        if (y % 3 !== 0) return [String(y), exit, '', ''];
+        sum %= 26;
+        return [String(y), exit, String(sum), letter(65 + sum)];
+      });
+    })(),
+    exit: '10',
+  },
+  // 2566m Q5 (bands): a row per x pass, grouped by y = 1 … 5; the letter is 'A' + (y + (x-1)*5 - 1)%26; exit y = 6.
+  'posn-2566m-q5': { rows: range(30).map(r => [1 + Math.floor(r / 6), 1 + (r % 6)]).map(([y, x]) => [String(y), String(x), letter(65 + ((y + (x - 1) * 5 - 1) % 26))]), exit: '6' },
+  // 2565 Q9 (event rows + bands): x%3 == 0 (x = 0 … 18) and y%41 == 0 (y = 82, 41, 0); sum adds x + y; exit x = 21.
+  'posn-2565-q9': {
+    rows: (() => { const out: string[][] = []; let sum = 0; for (let x = 0; x <= 18; x += 3) for (const y of [82, 41, 0]) { sum += x + y; out.push([x, y, sum].map(String)); } return out; })(),
+    exit: '21',
+  },
 };
 
 const THAI = /[฀-๿]/;
@@ -82,7 +105,7 @@ const prose = (html: string) => html
 const decode = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
 /** The text as a whole word or number (not part of a longer one). */
 const word = (text: string) => new RegExp(`(^|[^\\w])${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\w]|$)`);
-const allowedLatin = new Set(['MSVC', 'theory', 'pdf', 'Microsoft', 'XP']);
+const allowedLatin = new Set(['MSVC', 'theory', 'pdf', 'Microsoft', 'C', 'XP']);
 const lessonTexts = (lesson: TraceLesson): Copy[] => [
   lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.notePrompt, lesson.source, lesson.citation, lesson.paper.name,
   ...Object.values(lesson.recap), ...lesson.hints, ...lesson.habits, ...lesson.quiz.flatMap(stop => [stop.prompt, stop.why, stop.notYet]),
@@ -92,15 +115,16 @@ const lessonTexts = (lesson: TraceLesson): Copy[] => [
 
 const batch = traceLessons.filter(lesson => lesson.id !== 'posn-2560-q1');
 
-it('batches 1, 2 and 3a ship 16 lessons in teaching order, each unit’s lessons together', () => {
+it('batches 1, 2, 3a and 3b ship 20 lessons in teaching order, each unit’s lessons together', () => {
   // Batch 2's order (2560 Q3, Q9, 2562 Q2, 2567m Q1, Q7, 2564 Q6) merged with batch 1's, units kept together;
-  // batch 3a adds 2564 Q1 after Q6 and the new unit 2565 (Q1, Q2) after 2564.
+  // batch 3a adds 2564 Q1 after Q6 and the new unit 2565 (Q1, Q2) after 2564; batch 3b puts each nested-loop lesson
+  // last in its unit (2560 Q4, 2562 Q8, 2565 Q9, 2566m Q5).
   expect(traceLessons.map(lesson => lesson.id)).toEqual([
-    'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2560-q9', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2567m-q7',
-    'posn-2564-q2', 'posn-2564-q6', 'posn-2564-q1', 'posn-2565-q1', 'posn-2565-q2', 'posn-2566m-q7', 'posn-2566m-q6',
-    'posn-2563-q2', 'posn-2563-q3',
+    'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2560-q9', 'posn-2560-q4', 'posn-2562-q2', 'posn-2562-q8',
+    'posn-2567m-q1', 'posn-2567m-q7', 'posn-2564-q2', 'posn-2564-q6', 'posn-2564-q1', 'posn-2565-q1', 'posn-2565-q2',
+    'posn-2565-q9', 'posn-2566m-q7', 'posn-2566m-q6', 'posn-2566m-q5', 'posn-2563-q2', 'posn-2563-q3',
   ]);
-  expect(traceLessons.map(lesson => lesson.order)).toEqual(range(16).map(i => i + 1));
+  expect(traceLessons.map(lesson => lesson.order)).toEqual(range(20).map(i => i + 1));
   // The course map and the teacher list sort by unit, then lesson: no unit may come back after another one.
   const units = traceLessons.map(lesson => lesson.module);
   expect(units.filter((unit, i) => i > 0 && unit !== units[i - 1] && units.slice(0, i).includes(unit))).toEqual([]);
@@ -122,6 +146,18 @@ for (const lesson of batch) {
     it('derives the expected rounds and loop exit from the trace', () => {
       expect(grid).toEqual(expected[lesson.id].rows);
       expect(rounds.exit?.value).toBe(expected[lesson.id].exit);
+    });
+    if (lesson.table.outer) it('E13 bands: one per TRUE check of the outer loop, and each row starts inside its own band', () => {
+      const outer = lesson.table.outer!;
+      const checks = trace.steps.flatMap((step, i) => (step.kind === 'cond' && step.line === outer.line ? [{ i, cond: step.cond }] : []));
+      expect(rounds.bands?.map(band => band.start)).toEqual(checks.filter(check => check.cond).map(check => check.i));
+      expect(rounds.exit?.at).toBe(checks.at(-1)?.i);
+      for (const round of rounds.rows) {
+        const band = rounds.bands![round.band!];
+        expect(round.start).toBeGreaterThan(band.start);
+        expect(round.start).toBeLessThan(rounds.bands![round.band! + 1]?.start ?? rounds.exit!.at);
+        expect(show(memory[round.start][outer.var])).toBe(band.value);
+      }
     });
     it('marks the compiled output right, and every known wrong answer wrong', () => {
       const checks = outputChecks(lesson.id, trace.stdout, lesson.spacing);
@@ -160,10 +196,22 @@ for (const lesson of batch) {
       render({ locale: locale as 'en' | 'th', initialHints: 2, initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(wrongOnce) }),
     ]);
     it('shows neither the answer nor a known wrong answer before a pass or Show one answer', () => {
+      // A one-letter line that the page shows anyway, as a word of the code or a value of an example row (2560 Q4: 'A'
+      // in ch = 'A' + sum, H in row 1), is checked only as part of the whole output; any other line on its own (2563 Q3: L).
+      const printed = lines(answer, lesson.spacing).map(line => line.trim());
+      const shownAnyway = (line: string) => line.length === 1 &&
+        (code.some(text => word(line).test(text)) || grid.slice(0, lesson.table.example).some(row => row.includes(line)));
+      const hidden = [...printed.filter(line => !shownAnyway(line)), facts.output, ...lesson.forbidden];
+      // The whole output as printed, one line under the other (a space may be shown as ·).
+      const block = new RegExp(printed.map(line => line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*\\n\\s*'));
+      const plain = (page: string) => decode(page).replace(/·/g, ' ');
       for (const page of before) {
         const text = decode(page);
-        for (const shown of [...lines(answer, lesson.spacing).map(line => line.trim()), ...lesson.forbidden]) expect(text).not.toMatch(word(shown));
+        for (const shown of hidden) expect(text).not.toMatch(word(shown));
+        if (printed.length > 1) expect(plain(page)).not.toMatch(block);
       }
+      // The block check can fire: the worked answer shows the same lines once it is revealed.
+      if (printed.length > 1) expect(plain(render({ initialHints: 2, initialAnswerRevealed: true }))).toMatch(block);
     });
     it('the worked answer states the compiled output (a multi-line or exact one as printed), and no wrong answer', () => {
       const page = render({ initialHints: 2, initialAnswerRevealed: true });
@@ -340,6 +388,11 @@ describe('review fixes (29 Sep): the replay never runs ahead, letters are quoted
     const indents = (id: string) => [...new Set(codeLines(find(id).code).map(line => line.length - line.trimStart().length).filter(Boolean))].sort((a, b) => a - b);
     expect(indents('posn-2563-q2')).toEqual([2, 5, 9]);
     expect(indents('posn-2563-q3')).toEqual([2, 5, 8, 11]);
+  });
+  it('2562: both questions keep the paper’s own indentation (Q2 columns 5 / 8 / 11, Q8 columns 5 / 8 / 12 / 15)', () => {
+    const indents = (id: string) => [...new Set(codeLines(find(id).code).map(line => line.length - line.trimStart().length).filter(Boolean))].sort((a, b) => a - b);
+    expect(indents('posn-2562-q2')).toEqual([5, 8, 11]);
+    expect(indents('posn-2562-q8')).toEqual([5, 8, 12, 15]);
   });
 });
 

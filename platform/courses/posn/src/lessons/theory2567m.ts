@@ -39,7 +39,7 @@ const q1Table: TraceTable = {
 };
 
 export const posn2567mq1: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q1', module: 'posn-2567m', order: 6, time: 15,
+  format: 'trace', id: 'posn-2567m-q1', module: 'posn-2567m', order: 8, time: 15,
   title: c('POSN 2567 practice paper (unofficial) · Question 1: find the output', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 1: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2567m, number: 1, points: 1,
   // TH = the paper's own words ("จงเขียนผลลัพธ์จากการรันโปรแกรมต่อไปนี้ (1 คะแนน)"); EN = our translation.
@@ -95,7 +95,7 @@ export const posn2567mq1: TraceLesson = {
   // 99 = first + last and 51 = rounds / 2 are facts of the printed code, not the answer; {total} is the answer.
   worked: c(
     'The program prints {output}. x starts at {first}, and x<=100 lets {last} in too, so line 14 runs {rounds} times and adds every number from {first} to {last}, one by one, into sum. Pair them from both ends: {first} + {last} = 99, 0 + 99 = 99, 1 + 98 = 99 … {rounds} numbers make 51 pairs, and every pair adds 99, so sum = 51 × 99 = {total}. When x becomes {exit}, x<=100 is false, the loop ends, and printf prints the word Sum, the spaces around = and the number: {output}.',
-    'โปรแกรมพิมพ์ {output} x เริ่มที่ {first} และ x<=100 ยอมให้ {last} ผ่านด้วย บรรทัด 14 จึงทำงาน {rounds} ครั้ง และบวกจำนวนเต็มทุกตัวตั้งแต่ {first} ถึง {last} เข้า sum ลองจับคู่จากหัวกับท้าย: {first} + {last} = 99, 0 + 99 = 99, 1 + 98 = 99 … ตัวเลข {rounds} ตัวจับได้ 51 คู่ แต่ละคู่รวมได้ 99 จึงได้ sum = 51 × 99 = {total} เมื่อ x เป็น {exit} เงื่อนไข x<=100 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์คำว่า Sum ช่องว่างรอบเครื่องหมาย = และตัวเลข: {output}',
+    'โปรแกรมพิมพ์ {output} ออกมา ค่า x เริ่มที่ {first} และ x<=100 ยอมให้ {last} ผ่านด้วย บรรทัด 14 จึงทำงาน {rounds} ครั้ง และบวกจำนวนเต็มทุกตัวตั้งแต่ {first} ถึง {last} เข้า sum ลองจับคู่จากหัวกับท้าย: {first} + {last} = 99, 0 + 99 = 99, 1 + 98 = 99 … ตัวเลข {rounds} ตัวจับได้ 51 คู่ แต่ละคู่รวมได้ 99 จึงได้ sum = 51 × 99 = {total} เมื่อ x เป็น {exit} เงื่อนไข x<=100 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์คำว่า Sum ช่องว่างรอบเครื่องหมาย = และตัวเลข: {output}',
   ),
   habits: [
     c('int x,sum = 0; gives a value to sum only. x has no value until the for loop puts -1 in it.',
@@ -166,7 +166,7 @@ const q7Table: TraceTable = {
 };
 
 export const posn2567mq7: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q7', module: 'posn-2567m', order: 7, time: 20,
+  format: 'trace', id: 'posn-2567m-q7', module: 'posn-2567m', order: 9, time: 20,
   title: c('POSN 2567 practice paper (unofficial) · Question 7: find the output', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2567m, number: 7, points: 2,
   // TH = the paper's words ("ถ้าหากรันโปรแกรมต่อไปนี้ (2 คะแนน)" … "ผลการรันโปรแกรม คือ", then the answer line "sum ……").
@@ -225,7 +225,7 @@ export const posn2567mq7: TraceLesson = {
   // No {series}: the column before the guard is m (0..9), which does not add up to sum. {sums} = sum after each round.
   worked: c(
     'The program prints {output}. The for on line 12 has no { }, so it controls the whole for on line 13: for each x from {first} to {last}, y goes from 2 to 10 (9 passes) and line 17 adds m + x in every pass. m changes only on line 16, when x+y is 7 or 14, and keeps its value in between, even from one round to the next. So each round starts with the m of the round before (5 in round 1, from line 10). After each round sum is {sums}. When x becomes {exit}, x < 10 is false, the loop ends, and printf prints the word sum, the spaces around =, the number, one more space and a new line: {output}.',
-    'โปรแกรมพิมพ์ {output} for ในบรรทัด 12 ไม่มี { } จึงควบคุม for ทั้งชุดในบรรทัด 13: สำหรับ x แต่ละค่าตั้งแต่ {first} ถึง {last} y จะเป็น 2 ถึง 10 (9 ครั้ง) และบรรทัด 17 บวก m + x ทุกครั้ง m เปลี่ยนเฉพาะที่บรรทัด 16 เมื่อ x+y เป็น 7 หรือ 14 และเก็บค่าเดิมไว้ระหว่างนั้น แม้ข้ามจากรอบหนึ่งไปอีกรอบ แต่ละรอบจึงเริ่มด้วย m ของรอบก่อน (รอบที่ 1 เป็น 5 จากบรรทัด 10) เมื่อจบแต่ละรอบ sum เป็น {sums} เมื่อ x เป็น {exit} เงื่อนไข x < 10 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์คำว่า sum ช่องว่างรอบเครื่องหมาย = ตัวเลข ช่องว่างอีกหนึ่งช่อง และขึ้นบรรทัดใหม่: {output}',
+    'โปรแกรมพิมพ์ {output} ออกมา ส่วน for ในบรรทัด 12 ไม่มี { } จึงควบคุม for ทั้งชุดในบรรทัด 13: สำหรับ x แต่ละค่าตั้งแต่ {first} ถึง {last} y จะเป็น 2 ถึง 10 (9 ครั้ง) และบรรทัด 17 บวก m + x ทุกครั้ง m เปลี่ยนเฉพาะที่บรรทัด 16 เมื่อ x+y เป็น 7 หรือ 14 และเก็บค่าเดิมไว้ระหว่างนั้น แม้ข้ามจากรอบหนึ่งไปอีกรอบ แต่ละรอบจึงเริ่มด้วย m ของรอบก่อน (รอบที่ 1 เป็น 5 จากบรรทัด 10) เมื่อจบแต่ละรอบ sum เป็น {sums} เมื่อ x เป็น {exit} เงื่อนไข x < 10 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์คำว่า sum ช่องว่างรอบเครื่องหมาย = ตัวเลข ช่องว่างอีกหนึ่งช่อง และขึ้นบรรทัดใหม่: {output}',
   ),
   habits: [
     c('Variables made outside main get their start values once, before main runs: x, y and sum start at 0 and m at 5. Nothing in the loops puts 5 back in m.',
@@ -243,7 +243,7 @@ export const posn2567mq7: TraceLesson = {
     did: c('You answered a camp 1 practice question by hand, like the real test, then checked every round of the outer loop against the computer’s recorded trace.',
       'ตอบโจทย์ข้อสอบฝึก สอวน. ค่าย 1 ด้วยมือเหมือนสอบจริง แล้วตรวจทุกรอบของลูปนอกกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
     changed: c('Each round ran line 17 nine times. m carried over: each round started with the m that line 16 left in the round before (5 in round 1), then line 16 made it x. sum grew {sums}.',
-      'แต่ละรอบบรรทัด 17 ทำงาน 9 ครั้ง m ส่งต่อข้ามรอบ: แต่ละรอบเริ่มด้วย m ที่บรรทัด 16 ทิ้งไว้ในรอบก่อน (รอบที่ 1 เป็น 5) แล้วบรรทัด 16 จึงเปลี่ยน m เป็น x sum เพิ่มเป็น {sums}'),
+      'แต่ละรอบบรรทัด 17 ทำงาน 9 ครั้ง m ส่งต่อข้ามรอบ: แต่ละรอบเริ่มด้วย m ที่บรรทัด 16 ทิ้งไว้ในรอบก่อน (รอบที่ 1 เป็น 5) แล้วบรรทัด 16 จึงเปลี่ยน m เป็น x ส่วน sum เพิ่มเป็น {sums}'),
     bigIdea: c('A variable remembers. int m = 5; happens once; after that, m holds whatever line 16 wrote last, across passes and across rounds. To trace a nested loop, carry every box’s value on from the pass before.',
       'ตัวแปรจำค่าไว้เสมอ int m = 5; ทำงานครั้งเดียว หลังจากนั้น m เก็บค่าล่าสุดที่บรรทัด 16 ใส่ไว้ ทั้งจากครั้งหนึ่งไปอีกครั้ง และจากรอบหนึ่งไปอีกรอบ เวลาไล่ลูปซ้อน ให้ใช้ค่าในกล่องต่อจากครั้งก่อนเสมอ'),
     tryAtHome: c('On paper, change the 7 on line 15 to 5 and trace round 1 (x = 0) again: in which passes does line 16 run now, and what is sum at the end of the round? Ask someone at home to check it with you.',

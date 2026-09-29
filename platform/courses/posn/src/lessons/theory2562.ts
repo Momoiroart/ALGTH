@@ -34,7 +34,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2562q2: TraceLesson = {
-  format: 'trace', id: 'posn-2562-q2', module: 'posn-2562', order: 5, time: 15,
+  format: 'trace', id: 'posn-2562-q2', module: 'posn-2562', order: 6, time: 15,
   title: c('POSN 2562 · Question 2: find the output', 'สอวน. 2562 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2562, number: 2, points: 4,
   // TH is the paper's own words (p.3: "จงเขียนผลลัพธ์จากการทำงานของโปรแกรมต่อไปนี้ (4 คะแนน)"); EN is our translation.
@@ -131,4 +131,136 @@ export const posn2562q2: TraceLesson = {
   forbidden: ['252', '630', '315', '2082', '3660', '3156'],
   starter: serializeWorksheet(emptyWorksheet(q2Table)),
   trace: () => import('../traces/posn-2562-q2.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// ---- Question 8 --------------------------------------------------------------------------------------------------
+// Page 9, question 8 (2 points). Tokens exactly as printed. The paper uses a proportional font; the indentation is the
+// paper's own, like Q2 (text layer 5 / 8 / 12 / 15 spaces, and the page image agrees: 28 / 44 / 66 / 83 px at about
+// 5.6 px per space). No printed line numbers, so the code counts from 1. Must equal exams/posn-2562-q8.display.txt.
+// Evidence: MSVC 19.51, 1,421 steps, stdout " 72" (no newline). Clean-copy fixes as Q2 (conio.h/getch, int main(void)).
+// Rows = the 17 rounds of the outer for (line 7, y = 0, 3, … 48). A is written only by A++ inside the inner loop, and
+// not in every round, so its column is an E13 exit column: A when the inner for's check (line 8, x>0) is false. Every
+// round runs the inner loop to its end, so the column is never sparse. A by round (trace): 8, 8, 16, 16, … 64, 72.
+// No {series}: the column before the guard is y. {sums} = A after each round.
+const q8Table: TraceTable = {
+  round: { line: 7, hl: 'y<=50', var: 'y' },
+  columns: [
+    { id: 'y', var: 'y', line: 7, code: 'y', at: 'start', guide: 'y + 3' },
+    // No faint formula: 'A + 8' would be wrong in round 2 (y = 3 adds nothing), which is the question's key idea.
+    { id: 'A', var: 'A', line: 8, code: 'x>0', at: 'exit', guard: true, guide: '' },
+  ],
+  // 17 rounds; room for a wrong 18th (y = 51), which pauses the replay as "extra" at the loop's exit.
+  example: 1, startRows: 4, maxRows: 20,
+};
+
+export const posn2562q8: TraceLesson = {
+  format: 'trace', id: 'posn-2562-q8', module: 'posn-2562', order: 7, time: 20,
+  title: c('POSN 2562 · Question 8: find the output', 'สอวน. 2562 ข้อ 8: หาผลลัพธ์ของโปรแกรม'),
+  paper: theory2562, number: 8, points: 2,
+  // TH is the paper's own words (p.9: "8. จงเขียนผลลัพธ์จากการทำโปรแกรมต่อไปนี้ (2 คะแนน)"); EN is our translation.
+  prompt: c('Write the output of the following program.', 'จงเขียนผลลัพธ์จากการทำโปรแกรมต่อไปนี้'),
+  citation: c('theory2562.pdf · page 9 · question 8', 'theory2562.pdf · หน้า 9 · ข้อ 8'),
+  source: c(
+    'Question from the POSN camp 1/2562 theory paper (theory2562.pdf, page 9, question 8), shown as printed. The answer and every replayed value come from this C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.',
+    'โจทย์จากข้อสอบภาคทฤษฎี สอวน. ค่ายที่ 1/2562 (theory2562.pdf หน้า 9 ข้อ 8) แสดงตามต้นฉบับ คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น',
+  ),
+  code: [
+    '#include "stdio.h"',
+    '#include "conio.h"',
+    'main()',
+    '{',
+    '     int x,y,A;',
+    '     A = 0;',
+    '     for(y=0; y<=50; y=y+3)',
+    '        for(x=50; x>0; x=x-2)',
+    '        {',
+    '            if((x%6) == (y%6))',
+    '               A++;',
+    '        }',
+    '     printf(" %d",A);',
+    '     getch();',
+    '}',
+  ].join('\n'),
+  // " 72": the leading space is forgiven (edges-free, Owner D4), so a number keyboard is enough.
+  spacing: 'edges-free', answerInput: 'numeric',
+  table: q8Table,
+  // The table loop (line 7) needs no entry. The inner for on line 8 is its own loop (its pass count restarts at each
+  // x=50), and the unbraced if on line 10 controls only line 11. conditionProblems() = [] against the trace.
+  conditions: [
+    { line: 8, hl: 'x>0', role: 'loop' },
+    { line: 10, hl: '(x%6) == (y%6)', role: 'if', then: 11 },
+  ],
+  copy: {
+    workingHelp: c('Optional, like the spare space on the paper. One row for each round of the loop on line 7 (one y): y as the round starts, then A when the loop on line 8 ends (x>0 is false).',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 7 (y หนึ่งค่า) เขียน y ตอนเริ่มรอบ แล้วเขียน A ตอนที่ลูปในบรรทัด 8 จบ (x>0 เป็นเท็จ)'),
+  },
+  // SPEC 3.4 put the quiz at step 176 (round 3, y = 6, the first A++: 8 -> 9), which only hint 2 or the paper replay
+  // open: the free replay ends at step 90 (round 2's check) and hint 1 at step 169 (round 3's), and every quiz must
+  // sit inside hint 1 (lessons.test). Two examples would move hint 1 past 176, but the second example (y = 3, A still
+  // 8) would give away the key idea for free. So the sheet keeps SPEC's one example, and the quiz moves to the end of
+  // round 2, which hint 1 opens: step 168, line 7's y=y+3 (y 3 -> 6), just after round 2 has added nothing to A.
+  // It catches the y=y+1 misreading (the 217 trap), and its "why" points at the key idea: y%6 takes turns, 0 and 3.
+  quiz: [{
+    at: 168, var: 'y',
+    prompt: c('The inner loop of round 2 (y = {y}) has ended: line 10 was false in every pass, so A is still {A}. Now line 7 runs y=y+3. What will y be?',
+      'ลูปด้านในของรอบที่ 2 (y เป็น {y}) จบแล้ว: บรรทัด 10 เป็นเท็จทุกครั้ง A จึงยังเป็น {A} ตอนนี้บรรทัด 7 ทำ y=y+3 แล้ว y จะเป็นเท่าไร?'),
+    why: c('y=y+3 adds 3 to y: {before} + 3. So y goes 0, 3, 6, 9 …, and y%6 takes turns: 0, 3, 0, 3 … Compare that with x%6 on line 10: x is always even.',
+      'y=y+3 บวก 3 เข้าไปใน y: {before} + 3 ดังนั้น y จึงเป็น 0, 3, 6, 9 … และ y%6 สลับกันเป็น 0, 3, 0, 3 … ลองเทียบกับ x%6 ในบรรทัด 10: x เป็นเลขคู่เสมอ'),
+    notYet: c('Not yet. Line 7 adds 3 to y, not 1: y=y+3.', 'ยังไม่ใช่ บรรทัด 7 เพิ่ม y ทีละ 3 ไม่ใช่ทีละ 1: y=y+3'),
+  }],
+  hints: [
+    c('Trace round 1 (y = 0) slowly. The for on line 8 starts x at 50 and takes 2 off each pass while x>0 is true. Line 11 runs A++ only when (x%6) == (y%6). With y = 0, which x pass that check? Does x = 0 ever reach line 10? Then look at round 2, where y is 3: what is y%6, and can x%6 ever be the same?',
+      '{learner}ลองไล่รอบที่ 1 (y = 0) ช้า ๆ: for ในบรรทัด 8 เริ่ม x ที่ 50 และลดลงทีละ 2 ขณะที่ x>0 เป็นจริง บรรทัด 11 ทำ A++ เฉพาะเมื่อ (x%6) == (y%6) เมื่อ y = 0 ค่า x ไหนผ่านเงื่อนไขนี้บ้าง? x = 0 ได้ไปถึงบรรทัด 10 หรือไม่? จากนั้นดูรอบที่ 2 ซึ่ง y เป็น 3: y%6 ได้เท่าไร และ x%6 มีโอกาสได้ค่าเดียวกันไหม?'),
+    c('y goes 0, 3, 6, … up to 48; at 51, y<=50 is false. Count those rounds. y%6 takes turns, 0 then 3. x is always even, so x%6 is 0, 2 or 4, never 3: every round where y%6 is 3 adds nothing. Every round where y%6 is 0 adds 1 for each multiple of 6 that x takes on its way down from 50 (x = 0 never reaches line 10). Nothing resets A, so add up what the rounds give.',
+      'y เป็น 0, 3, 6, … ไปจนถึง 48 พอเป็น 51 เงื่อนไข y<=50 ก็เป็นเท็จ {learner}ลองนับว่ามีกี่รอบ y%6 สลับกันเป็น 0 กับ 3 ส่วน x เป็นเลขคู่เสมอ x%6 จึงเป็น 0, 2 หรือ 4 ไม่เคยเป็น 3 รอบที่ y%6 เป็น 3 จึงไม่ได้บวกอะไรเลย ส่วนรอบที่ y%6 เป็น 0 จะบวก 1 ทุกครั้งที่ x เป็นพหุคูณของ 6 ระหว่างที่ลดลงจาก 50 (x = 0 ไม่ได้ไปถึงบรรทัด 10) และไม่มีบรรทัดไหนตั้ง A ใหม่ จึงนำค่าที่แต่ละรอบบวกเพิ่มมารวมกันได้เลย'),
+  ],
+  // {sums} = A after each round (read at line 8's false check, the last step before y=y+3). 9 (rounds where y%6 is 0)
+  // and 8 (multiples of 6 from 6 to 48) are facts of the printed code, not the answer; {total} is the answer.
+  worked: c(
+    'The program prints {output}. y runs {first}, 3, 6, …, {last}: {rounds} rounds; when y becomes {exit}, y<=50 is false. In every round the for on line 8 starts again at x = 50 and runs x = 50, 48, …, 2: at x = 0, x>0 is false, so 0 never reaches line 10. Line 11 runs A++ only when x%6 equals y%6. x is always even, so x%6 is 0, 2 or 4, never 3. y%6 takes turns, 0 then 3: a round where y%6 is 3 adds nothing, and a round where y%6 is 0 adds 1 for each multiple of 6 from 48 down to 6, which is 8. Nothing resets A, so it keeps counting: after each round A is {sums}. That is 9 rounds where y%6 is 0, each adding 8: 9 × 8 = {total}. printf then prints a space and the number, with no new line: {output}.',
+    'โปรแกรมพิมพ์ {output} ออกมา ส่วน y มีค่า {first}, 3, 6, …, {last} รวม {rounds} รอบ เมื่อ y เป็น {exit} เงื่อนไข y<=50 เป็นเท็จ ในทุกรอบ for ในบรรทัด 8 เริ่ม x ใหม่ที่ 50 และวน x = 50, 48, …, 2 พอ x เป็น 0 เงื่อนไข x>0 เป็นเท็จ 0 จึงไม่ได้ไปถึงบรรทัด 10 บรรทัด 11 ทำ A++ เฉพาะเมื่อ x%6 เท่ากับ y%6 ส่วน x เป็นเลขคู่เสมอ x%6 จึงเป็น 0, 2 หรือ 4 ไม่เคยเป็น 3 ส่วน y%6 สลับกันเป็น 0 กับ 3: รอบที่ y%6 เป็น 3 ไม่ได้บวกอะไรเลย และรอบที่ y%6 เป็น 0 บวก 1 ทุกครั้งที่ x เป็นพหุคูณของ 6 ตั้งแต่ 48 ลงมาถึง 6 ซึ่งมี 8 ค่า ไม่มีบรรทัดไหนตั้ง A ใหม่ A จึงนับต่อไปเรื่อย ๆ หลังจบแต่ละรอบ A เป็น {sums} รวมเป็น 9 รอบที่ y%6 เป็น 0 รอบละ 8: 9 × 8 = {total} จากนั้น printf พิมพ์ช่องว่างหนึ่งช่องแล้วตามด้วยตัวเลข โดยไม่ขึ้นบรรทัดใหม่: {output}',
+  ),
+  habits: [
+    c('int x,y,A; makes three boxes with no value. Line 6 puts 0 in A once, before both loops: nothing resets A, so it keeps counting through every round.',
+      'int x,y,A; สร้างกล่อง 3 กล่องที่ยังไม่มีค่า บรรทัด 6 ใส่ 0 ให้ A ครั้งเดียวก่อนลูปทั้งสองเริ่ม ไม่มีบรรทัดไหนตั้ง A ใหม่ A จึงนับสะสมไปทุกรอบ'),
+    c('for(y=0; y<=50; y=y+3) runs {rounds} rounds: y = {first}, 3, 6, … {last}. It goes up by 3, not by 1.',
+      'for(y=0; y<=50; y=y+3) วน {rounds} รอบ: y = {first}, 3, 6, … {last} เพิ่มทีละ 3 ไม่ใช่ทีละ 1'),
+    c('for(x=50; x>0; x=x-2) counts down in twos: 50, 48, …, 2. At x = 0, x>0 is false, so 0 never reaches line 10. This loop starts again at x = 50 in every round of y.',
+      'for(x=50; x>0; x=x-2) นับถอยหลังทีละ 2: 50, 48, …, 2 พอ x เป็น 0 เงื่อนไข x>0 เป็นเท็จ 0 จึงไม่ได้ไปถึงบรรทัด 10 และลูปนี้เริ่มใหม่ที่ x = 50 ทุกรอบของ y'),
+    c('(x%6) == (y%6) compares two remainders. List what each side can be before you trace: x is always even, so x%6 is 0, 2 or 4; y goes up in threes, so y%6 is 0 or 3.',
+      '(x%6) == (y%6) เปรียบเทียบเศษสองค่า ก่อนไล่โค้ดให้เขียนก่อนว่าแต่ละข้างเป็นค่าอะไรได้บ้าง: x เป็นเลขคู่เสมอ x%6 จึงเป็น 0, 2 หรือ 4 ส่วน y เพิ่มทีละ 3 y%6 จึงเป็น 0 หรือ 3'),
+    c('printf(" %d",A); prints a space, then the number, and no new line. The space at the start of the line does not count here (our practice rule). Only printf prints; getch() just waits for a key.',
+      'printf(" %d",A); พิมพ์ช่องว่างหนึ่งช่องแล้วตามด้วยตัวเลข และไม่ขึ้นบรรทัดใหม่ ช่องว่างที่หัวบรรทัดไม่นับในข้อนี้ (กติกาฝึกของเรา) มีแค่ printf ที่พิมพ์ออกมา getch() แค่รอให้กดปุ่ม'),
+  ],
+  recap: {
+    did: c('You answered a real POSN camp 1 question by hand, like the real test, then checked every round against the computer’s recorded trace.',
+      'ตอบข้อสอบ สอวน. ค่าย 1 ของจริงด้วยมือเหมือนสอบจริง แล้วตรวจทุกรอบกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('y ran {first}, 3, 6, …, {last}: {rounds} rounds, and the inner loop ran in full every time. The rounds took turns: when y%6 was 0, A went up by 8; when y%6 was 3, A stayed the same. After each round A was {sums}.',
+      'y มีค่า {first}, 3, 6, …, {last} รวม {rounds} รอบ และลูปด้านในวนครบทุกรอบ รอบต่าง ๆ สลับกัน: เมื่อ y%6 เป็น 0 A เพิ่มขึ้น 8 เมื่อ y%6 เป็น 3 A เท่าเดิม หลังจบแต่ละรอบ A เป็น {sums}'),
+    bigIdea: c('With a loop inside a loop, work out what one round of the outer loop does before you trace them all. Here y%6 has only two values and x%6 can never be 3, so every other round adds nothing: count the rounds that do add, then multiply.',
+      'เมื่อมีลูปซ้อนอยู่ในลูป ให้หาก่อนว่าลูปนอกหนึ่งรอบทำอะไร แล้วค่อยไล่ทั้งหมด ข้อนี้ y%6 มีแค่สองค่า และ x%6 ไม่มีทางเป็น 3 รอบเว้นรอบจึงไม่ได้บวกอะไรเลย นับรอบที่บวกจริงแล้วคูณ'),
+    tryAtHome: c('On paper, change y=y+3 to y=y+2 and write y%6 for the first few rounds. Which rounds add to A now, and how much? Ask someone at home to check your list with you.',
+      'บนกระดาษ ลองเปลี่ยน y=y+3 เป็น y=y+2 แล้วเขียน y%6 ของสองสามรอบแรก ตอนนี้รอบไหนบวกเข้า A บ้าง และบวกเท่าไร? ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('Why did every other round add nothing to A, and how will you spot a check that can never be true next time?',
+    'ทำไมรอบเว้นรอบจึงไม่ได้บวกอะไรเข้า A เลย และครั้งหน้า{learner}จะสังเกตเงื่อนไขที่ไม่มีทางเป็นจริงได้อย่างไร?'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  narration: {
+    // The only decl step is line 5 (A = 0, y=0 and x=50 are init steps).
+    decl: c('Line 5: int x,y,A; makes three boxes: x, y and A. None of them has a value yet: line 6 puts 0 in A, and the two for loops give x and y theirs.',
+      'บรรทัด 5: int x,y,A; สร้างกล่อง 3 กล่อง คือ x, y และ A ยังไม่มีกล่องไหนมีค่า บรรทัด 6 จะใส่ 0 ให้ A ส่วน x และ y ได้ค่าจากลูป for ทั้งสอง'),
+  },
+  // A line note is added to every step of its line, so none on lines 8, 10 or 11 (the inner loop: 1,381 steps).
+  // None on line 7 either: it would give away the quiz (y=y+3). Lines 6 and 13 run once.
+  // The Thai notes start with a Thai word, so a note never runs into the sentence before it.
+  lineNotes: {
+    6: c('This runs once, before both loops: nothing puts 0 back in A, so A keeps counting through every round.', 'บรรทัดนี้ทำงานครั้งเดียวก่อนลูปทั้งสองเริ่ม หลังจากนั้นไม่มีบรรทัดไหนตั้ง A กลับเป็น 0 A จึงนับสะสมไปทุกรอบ'),
+    13: c('The format is a space, then the number, with no \\n.', 'รูปแบบข้อความคือช่องว่างหนึ่งช่องแล้วตามด้วยตัวเลข และไม่มี \\n'),
+  },
+  // Each is the output of a misreading compiled with MSVC 19.51 (scratch variants, not shipped, all warning-free):
+  //   81 x>=0 (x = 0 counted: 9 a round); 136 every round adds 8 (x=x-1, or (x%6) == 0 with y%6 ignored);
+  //   217 y=y+1 (51 rounds). None of them is a value the trace records (A is 8 … 72, y 0 … 51, x 0 … 50).
+  forbidden: ['81', '136', '217'],
+  starter: serializeWorksheet(emptyWorksheet(q8Table)),
+  trace: () => import('../traces/posn-2562-q8.trace.json').then(module => module.default as CompiledTrace),
 };

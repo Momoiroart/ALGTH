@@ -50,7 +50,11 @@ batch.forEach((lesson, n) => {
     await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('.lesson-header h1')).toHaveText(lesson.title[locale]);
     await expect(page.locator(`#${lesson.id}-question`)).toContainText(lesson.prompt[locale]);
-    await expect(page.locator('.trace-code .trace-code-lines li code')).toHaveText(codeLines(lesson.code).map(line => line || ' '));
+    // Each line's exact text, leading spaces included (toHaveText collapses whitespace, so it cannot see an indent).
+    const printed = codeLines(lesson.code).map(line => line || ' ');
+    const codeCells = page.locator('.trace-code .trace-code-lines li code');
+    await expect(codeCells).toHaveCount(printed.length);
+    expect(await codeCells.evaluateAll(cells => cells.map(cell => cell.textContent))).toEqual(printed);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     // At 1440 x 900 no printed line of the question is cut: the code column is as wide as its longest line.
     if (project === 0) expect(await page.locator('.trace-code .trace-code-lines').evaluate(list => list.scrollWidth - list.clientWidth)).toBeLessThanOrEqual(0);

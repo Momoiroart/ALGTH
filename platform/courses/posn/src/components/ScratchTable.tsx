@@ -1,9 +1,11 @@
 // The optional working space: one row per round of the loop, one column per loop line in running order.
 // Never marked. Round 1 is a given example; the sheet starts with a few rows and is never pre-sized to
-// the true round count (counting the rounds is the trap).
+// the true round count (counting the rounds is the trap). For the same reason it never groups rows into the
+// computer's bands (E13 table.outer): that would show how many rows each pass of the outer loop makes.
 import { useEffect, useMemo, useRef, type FocusEvent, type KeyboardEvent } from 'react';
 import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
 import { columnInput, DID_NOT_RUN, fill, isCharVar } from '../trace-core.ts';
+import type { TraceColumn } from '../types.ts';
 import { Prose } from './Prose.tsx';
 import { columnLine, type Ctx } from './shared.ts';
 
@@ -22,6 +24,11 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
   const strip = focusColumn === null ? { line: table.round.line, hl: null } : columnLine(lesson, code, table.columns[focusColumn]);
   const stripCode = (code[strip.line - 1] ?? '').trim();
   const cellId = (round: number, col: number) => `${id}-r${round}-c${col}`;
+  // What a screen reader hears for a column header (before "a letter" / "may be blank").
+  const headText = (column: TraceColumn) =>
+    column.at === 'start' ? `${column.var}, ${t.roundStart}`
+    : column.at === 'exit' ? fill(t.exitCell, { var: column.var, code: column.code, n: column.line })
+    : `${fill(t.line, { n: column.line })}, ${column.code}, ${fill(t.writes, { var: column.var })}`;
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>, round: number, col: number) => {
     if (event.key !== 'Enter') return;
     event.preventDefault();
@@ -71,11 +78,14 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
             <td/>
             {table.columns.map((column, c) => (
               <th key={column.id} scope="col" id={`${id}-col-${c}`}>
-                <span className="trace-sr"><Prose text={(column.at === 'start' ? `${column.var}, ${t.roundStart}` : `${fill(t.line, { n: column.line })}, ${column.code}, ${fill(t.writes, { var: column.var })}`) + (kinds[c].letter ? `, ${t.letterCell}` : '') + (column.sparse ? `, ${t.sparseCell}` : '')}/></span>
+                <span className="trace-sr"><Prose text={headText(column) + (kinds[c].letter ? `, ${t.letterCell}` : '') + (column.sparse ? `, ${t.sparseCell}` : '')}/></span>
                 <span aria-hidden="true" className="trace-col-head">
                   {column.at === 'start'
                     ? <><code translate="no" lang="en" dir="ltr">{column.var}</code><small>{t.roundStart}</small></>
-                    : <><small>{fill(t.line, { n: column.line })}</small><code className="trace-col-code" translate="no" lang="en" dir="ltr">{column.code}</code><span>→ <code translate="no" lang="en" dir="ltr">{column.var}</code></span></>}
+                    : column.at === 'exit'
+                      // E13: "x<=20 false → sum, when the loop ends". The check stays on narrow sheets: it names the loop.
+                      ? <><code translate="no" lang="en" dir="ltr">{column.code}</code><span>{t.exitFalse} → <code translate="no" lang="en" dir="ltr">{column.var}</code></span><small>{t.loopEnds}</small></>
+                      : <><small>{fill(t.line, { n: column.line })}</small><code className="trace-col-code" translate="no" lang="en" dir="ltr">{column.code}</code><span>→ <code translate="no" lang="en" dir="ltr">{column.var}</code></span></>}
                   {kinds[c].letter && <small className="trace-col-kind">{t.letterCell}</small>}
                   {column.sparse && <small className="trace-col-kind">{t.sparseCell}</small>}
                 </span>

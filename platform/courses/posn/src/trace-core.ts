@@ -13,9 +13,17 @@ export type State = Record<string, CValue>;
 export const MAX_TRACE_STEPS = 8000;
 export const MAX_TRACE_BYTES = 600_000;
 
-export interface Cell { value: string; revealAt: number }
-export interface Round { start: number; end: number; cells: Record<string, Cell> }
-export interface Rounds { rows: Round[]; exit: { at: number; value: string } | null }
+/**
+ * revealAt: the step that shows the value in the computer's table. pauseAt (E13 exit cells only): a wrong or empty
+ * cell pauses the paper replay before this step, which comes before revealAt (see deriveRounds).
+ */
+export interface Cell { value: string; revealAt: number; pauseAt?: number }
+/** band: with table.outer (E13), the pass of the outer loop (0-based index into Rounds.bands) the row belongs to. */
+export interface Round { start: number; end: number; cells: Record<string, Cell>; band?: number }
+/** E13: one pass of table.outer: its TRUE check, and the outer variable there. */
+export interface Band { start: number; value: string }
+/** bands: only with table.outer, one per TRUE check of it (a band may hold no rows, e.g. with event rows). */
+export interface Rounds { rows: Round[]; exit: { at: number; value: string } | null; bands?: Band[] }
 
 /** How a learner would write a value: digits for ints, the letter for chars, "?" while unset. */
 export const show = (value: CValue | undefined): string =>
@@ -66,22 +74,36 @@ export const isCheckOf = (code: string[], step: TraceStep, check: CheckRef) => s
  * With table.rowsWhen (E3 event rows) a row starts at the first TRUE row check inside a round of the loop and ends
  * where that round ends (before the loop's next check); a round with no TRUE row check makes no row. The loop's
  * FALSE check is the exit either way.
+ * An at: 'exit' column (E13) holds its variable at the FALSE check of its inner loop in the round (the last one).
+ * Its value was written a few steps before that check (2560 Q4: sum = sum -1, then x++, then x<=20 is false), so the
+ * paper replay pauses earlier, at pauseAt: the step that put the final value in the variable (the first step of the
+ * round after which it holds that value up to the check; a later write of the same value comes after it). A round
+ * that leaves the variable as it was (2562 Q8 when A++ never runs) pauses at round.start + 1: the round has started
+ * (the paper has the row), nothing in it has run, and the value in memory is the one the paper's previous row holds.
+ * With table.outer (E13 bands) each TRUE outer check starts a band (Rounds.bands) and each row notes its band; the
+ * outer loop's FALSE check is the exit, and the FALSE checks of table.round only end a round.
  */
 export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: string[]): Rounds {
   const all = states(trace); const rows: Round[] = []; let exit: Rounds['exit'] = null; let current: Round | null = null;
-  const events = table.rowsWhen; let inLoop = false;
+  const events = table.rowsWhen; const outer = table.outer; const bands: Band[] = []; let inLoop = false;
   const isCheck = (step: TraceStep) => isCheckOf(code, step, table.round);
   const lastWrite = (name: string, upTo: number) => { for (let i = upTo; i >= 0; i--) if (trace.steps[i].set?.[name]) return i; return -1; };
   const open = (i: number) => {
-    const round: Round = { start: i, end: i, cells: {} };
+    const round: Round = outer ? { start: i, end: i, cells: {}, band: bands.length - 1 } : { start: i, end: i, cells: {} };
     for (const column of table.columns) if (column.at === 'start') round.cells[column.id] = { value: show(all[i][column.var]), revealAt: Math.max(lastWrite(column.var, i), i) };
     return round;
   };
+  const close = () => { if (current) rows.push(current); current = null; };
   trace.steps.forEach((step, i) => {
+    if (outer && isCheckOf(code, step, outer)) {
+      close(); inLoop = false;
+      if (step.cond) bands.push({ start: i, value: show(all[i][outer.var]) });
+      else exit = { at: i, value: show(all[i][outer.var]) };
+      return;
+    }
     if (isCheck(step)) {
-      if (current) rows.push(current);
-      current = null; inLoop = !!step.cond;
-      if (!step.cond) { exit = { at: i, value: show(all[i][table.round.var]) }; return; }
+      close(); inLoop = !!step.cond;
+      if (!step.cond) { if (!outer) exit = { at: i, value: show(all[i][table.round.var]) }; return; }
       // Event rows: this round of the loop makes a row only when one of the row checks is TRUE in it.
       if (!events) current = open(i);
       return;
@@ -91,11 +113,17 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
     current.end = i;
     for (const column of table.columns) {
       const written = step.set?.[column.var];
-      if (column.at !== 'start' && step.line === column.line && written) current.cells[column.id] = { value: show(written), revealAt: i };
+      if (!column.at && step.line === column.line && written) current.cells[column.id] = { value: show(written), revealAt: i };
+      // E13: the value when the inner loop ends, shown once its FALSE check has run; the paper pauses where it was written.
+      else if (column.at === 'exit' && step.cond === false && isCheckOf(code, step, { line: column.line, hl: column.code })) {
+        const value = show(all[i][column.var]); let held = i - 1;
+        while (held >= current.start && show(all[held][column.var]) === value) held--;
+        current.cells[column.id] = { value, revealAt: i, pauseAt: Math.max(held + 1, current.start + 1) };
+      }
     }
   });
-  if (current) rows.push(current);
-  return { rows, exit };
+  close();
+  return outer ? { rows, exit, bands } : { rows, exit };
 }
 
 /**
@@ -162,6 +190,7 @@ export type Pause =
  * an extra round, or printed text the answer does not already contain. Non-guard blanks (x, y) play.
  * A cell whose line did not run in that round (E2) matches a blank or a dash; a value written there differs, and
  * the replay then stops when that round is over (it has shown that the line did not run).
+ * A wrong or empty E13 exit cell stops at its pauseAt, before the step that wrote its value (not at the FALSE check).
  */
 export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, paper: string[][], answer: string, spacing: 'edges-free' | 'exact' = 'edges-free'): { limit: number; pause: Pause } {
   let best: { at: number; pause: Pause } = { at: trace.steps.length, pause: null };
@@ -174,9 +203,9 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
       const cell = round.cells[column.id];
       if (!cell) { if (!cellMatches(mine[c], cell)) offer(round.end + 1, { kind: 'wrong', round: r, col: c, mine: norm(mine[c]) }); return; }
       if (cell.revealAt < 0) return;
-      const value = norm(mine[c]);
-      if (value !== '' && value !== cell.value) offer(cell.revealAt, { kind: 'wrong', round: r, col: c, mine: value });
-      else if (value === '' && column.guard) offer(cell.revealAt, { kind: 'empty', round: r, col: c });
+      const value = norm(mine[c]); const at = cell.pauseAt ?? cell.revealAt;
+      if (value !== '' && value !== cell.value) offer(at, { kind: 'wrong', round: r, col: c, mine: value });
+      else if (value === '' && column.guard) offer(at, { kind: 'empty', round: r, col: c });
     });
   });
   const extra = paper.findIndex((row, r) => r >= rounds.rows.length && written(row));
@@ -244,12 +273,15 @@ export const fill = (template: string, values: Record<string, string | number>) 
  * the guard column, {sums} the guard column, one value per round, and {total} the guard's last value (what a running
  * sum ends at, e.g. the number inside "SUM = 87"); a round where that column's line did not run adds nothing, and a
  * table with no guard (or a guard in the first column) gives '' instead of failing.
+ * With table.outer (E13): {bands} = the outer loop's passes, {perBand} = rows in each band when every band has the
+ * same number (else ''), and {exit} is the outer loop's exit. Without it both are ''.
  */
 export function traceFacts(trace: CompiledTrace, rounds: Rounds, table: TraceTable) {
   const at = table.columns.findIndex(column => column.guard);
   const values = (column: TraceColumn | undefined) =>
     column ? rounds.rows.flatMap(round => (round.cells[column.id] ? [round.cells[column.id].value] : [])) : [];
   const guard = values(at >= 0 ? table.columns[at] : undefined);
+  const perBand = new Set(rounds.bands?.map((_, b) => rounds.rows.filter(round => round.band === b).length));
   return {
     output: lines(trace.stdout).join(' / '),
     series: values(at > 0 ? table.columns[at - 1] : undefined).join(' + '),
@@ -259,6 +291,8 @@ export function traceFacts(trace: CompiledTrace, rounds: Rounds, table: TraceTab
     exit: rounds.exit?.value ?? '',
     first: rounds.rows[0]?.cells[table.columns[0].id]?.value ?? '',
     last: rounds.rows.at(-1)?.cells[table.columns[0].id]?.value ?? '',
+    bands: rounds.bands?.length ?? '',
+    perBand: perBand.size === 1 ? [...perBand][0] : '',
   };
 }
 /**
