@@ -91,6 +91,7 @@ describe('staff accounts and parent invitations (Owner 28 Sep)', () => {
   it('treats teacher and admin accounts as staff, parents and adults without a role as not', () => {
     expect(isStaffAccount(['teacher'])).toBe(true);
     expect(isStaffAccount(['admin', 'teacher'])).toBe(true);
+    expect(isStaffAccount(['admin'])).toBe(true); // an admin-only account (the demo admins also teach)
     expect(isStaffAccount(['parent'])).toBe(false);
     expect(isStaffAccount([])).toBe(false);
   });

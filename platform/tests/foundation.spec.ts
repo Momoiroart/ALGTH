@@ -91,7 +91,7 @@ for (const locale of ['en','th'] as const) {
   test(`${locale} first login: own password, explorer onboarding, then straight to learning`, async ({page},info) => {
     const copy = locale === 'en'
       ? { first: 'Make this password yours', explorer: 'Choose your explorer', hello: 'Hello,' }
-      : { first: 'ตั้งรหัสผ่านของตัวเอง', explorer: 'เลือกนักสำรวจของเธอ', hello: 'สวัสดี' };
+      : { first: 'ตั้งรหัสผ่านของตัวเอง', explorer: 'เลือกนักสำรวจ', hello: 'สวัสดี' };
     const slot = ['desktop','tablet','phone'].indexOf(info.project.name) * 2 + (locale === 'th' ? 1 : 0) + 6 * info.repeatEachIndex;
     const student = freshFirstLoginStudent(slot);
     removeFixture = student.remove;
@@ -255,6 +255,10 @@ for (const adult of [{ user: 'demo.teacher.a@example.test', base: '/teach' }, { 
     await expect(page).toHaveURL(new RegExp(`${adult.base}/classes#accounts$`));
     const roster = page.locator('#accounts');
     await expect(roster).toBeInViewport();
+    // Choose the seeded class with a known roster: the first class in the list can be an empty one (for example a
+    // class the Owner created on the spot), which has no per-pupil account controls (GPT 01:44 reproduction).
+    await page.getByRole('combobox',{name:'Class',exact:true}).selectOption('c1000000-0000-4000-8000-000000000001');
+    await expect(page.getByRole('heading',{name:'Demo Class A',exact:true})).toBeVisible();
     await expect(roster.getByRole('button').first()).toBeVisible();
     await expect(nav.getByRole('link',{name:'Student accounts'})).toHaveAttribute('aria-current','page');
     await expect(nav.getByRole('link',{name:'Classes'})).not.toHaveAttribute('aria-current','page');

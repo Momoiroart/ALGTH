@@ -17,15 +17,23 @@ async function readOnlyFixture(page: Page, locale: Locale, actor: Actor) {
   const state = {
     blocked: [] as string[], calls: [] as Record<string, unknown>[],
     response: null as null | { status: number; json: Record<string, unknown> },
-    hold: false, release: undefined as undefined | (() => void), profileReads: 0,
+    hold: false, release: undefined as undefined | (() => void), profileReads: 0, adminOnlyRoleReads: 0,
   };
   await page.route('**/rest/v1/**', async route => {
     const request = route.request(); const url = new URL(request.url());
+    if (actor === 'admin' && request.method() === 'GET' && url.pathname.endsWith('/user_roles')) {
+      state.adminOnlyRoleReads++;
+      // The seeded admin also teaches. Supply the actual PostgREST row shape
+      // with only admin so this case cannot pass through the teacher role.
+      return route.fulfill({ status: 200, contentType: 'application/json',
+        body: JSON.stringify([{ role: 'admin', org_id: '11111111-1111-4111-8111-111111111111' }]) });
+    }
     if (request.method() === 'GET' || request.method() === 'HEAD') {
       if (url.pathname.endsWith('/profiles')) state.profileReads++;
       return route.continue();
     }
-    if (url.pathname.endsWith('/rpc/platform_health')) return route.continue();
+    // Both RPCs are SQL STABLE read functions despite PostgREST using POST.
+    if (url.pathname.endsWith('/rpc/platform_health') || url.pathname.endsWith('/rpc/get_teaching_context')) return route.continue();
     state.blocked.push(request.method() + ' ' + url.pathname);
     return route.abort();
   });
@@ -76,6 +84,9 @@ test('student demo still signs in to its own home without a data mutation', asyn
 });
 
 async function surfaceCheck(page: Page) {
+  // family.css fades each new .family-page child in (fam-rise, 0.45 s from opacity 0). Measure the settled
+  // page: mid-fade, axe reads the success message as low-contrast text.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => undefined))));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   const result = await new AxeBuilder({ page }).include('.family-accept')
     .withRules(['label', 'button-name', 'link-name', 'color-contrast']).analyze();
@@ -105,6 +116,7 @@ for (const locale of ['en', 'th'] as const) {
       await expect(page.locator('.family-staff-note')).toHaveText(t.staffAccount);
       await expect(page.locator('.family-accept form')).toHaveCount(0);
       await expect(page.getByRole('button', { name: t.acceptButton, exact: true })).toHaveCount(0);
+      if (actor === 'admin') expect(state.adminOnlyRoleReads).toBeGreaterThan(0);
       await surfaceCheck(page);
       // The explained recovery action is present and keyboard reachable.
       await page.locator('.language-switch select').focus();
@@ -114,7 +126,9 @@ for (const locale of ['en', 'th'] as const) {
       await expect(page.locator('.account-signout')).toBeFocused();
       await expect(page.locator('.account-signout')).toBeInViewport();
       await capture(page, info, actor === 'teacher' ? '01-teacher-refusal' : '02-admin-refusal', locale,
-        'Actual local synthetic staff login and role reads; no invitation API call or database mutation.');
+        actor === 'admin'
+          ? 'Actual local synthetic admin login; user_roles GET intercepted with an admin-only row. No invitation API call or database mutation.'
+          : 'Actual local synthetic teacher login and role reads; no invitation API call or database mutation.');
       expect(state.calls).toEqual([]); expect(state.blocked).toEqual([]);
     });
   }

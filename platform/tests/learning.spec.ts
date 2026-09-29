@@ -13,7 +13,7 @@ test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
 const foundations = ['find-the-platform', 'use-a-variable', 'make-it-solid', 'call-a-function', 'build-the-route'];
 const copy = {
   en: { keep: 'Keep building', unit: 'Unit', completed: 'Completed', total: 'Total', locked: 'Locked', mastered: 'Mastered', notOpen: 'This lesson is not open for your class yet.' },
-  th: { keep: 'สร้างต่อกันเลย', unit: 'หน่วยการเรียน', completed: 'เรียนจบแล้ว', total: 'ทั้งหมด', locked: 'ยังล็อกอยู่', mastered: 'ทำได้เองแล้ว', notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียนของเธอ' },
+  th: { keep: 'สร้างต่อกันเลย', unit: 'หน่วยการเรียน', completed: 'เรียนจบแล้ว', total: 'ทั้งหมด', locked: 'ยังล็อกอยู่', mastered: 'ทำได้เองแล้ว', notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียน' },
 };
 
 async function signIn(page: Page, user: string, locale: 'th' | 'en') {
@@ -27,7 +27,7 @@ async function signIn(page: Page, user: string, locale: 'th' | 'en') {
 const count = (page: Page, label: string) => page.locator('.course-map-counts div').filter({ has: page.locator('dt', { hasText: label }) }).locator('dd');
 
 test('student finishes Foundations and the progress survives logout', async ({ page }, info) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const project = ['desktop', 'tablet', 'phone'].indexOf(info.project.name);
   // Own practice student per screen size and repeat (slots 0-23), so parallel runs never share one.
   const slot = project * 8 + info.repeatEachIndex;
@@ -46,8 +46,15 @@ test('student finishes Foundations and the progress survives logout', async ({ p
     await page.goto(`/learn/lesson/f1100000-0000-4000-8000-00000000000${index + 1}`);
     await expect(page.locator('.cm-content')).toBeVisible({ timeout: 30_000 });
     await typeAndRun(page, lesson.solution);
-    await expect(page.locator('.lesson-celebration')).toBeVisible({ timeout: 30_000 });
+    // Extra margin for the first run on a fresh test server. The real cause of the old first-desktop failure was
+    // Vite discovering the lazily loaded Luau libraries and reloading the page mid-run; vite.config.ts now
+    // pre-bundles them (optimizeDeps), so this margin is only a safety net.
+    await expect(page.locator('.lesson-celebration')).toBeVisible({ timeout: index === 0 ? 90_000 : 30_000 });
     await expect(page.locator('.lesson-celebration')).toContainText('XP');
+    // The praise goes through LearnerText: never the raw slot; in Thai the display name as untranslated text.
+    await expect(page.locator('.lesson-celebration')).not.toContainText('{learner}');
+    const praisedName = page.locator('.lesson-celebration .learner-name[translate="no"]');
+    if (locale === 'th') await expect(praisedName).toHaveText(learner.displayName); else await expect(praisedName).toHaveCount(0);
   }
   await page.screenshot({ path: info.outputPath(`${locale}-foundations-done.png`), fullPage: true, animations: 'disabled' });
 
@@ -86,8 +93,9 @@ test('ordinary seeded student: Keep building opens a playable lesson, no dead st
   await expect(page.getByRole('link', { name: 'Open full studio' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'My experiment' })).toHaveCount(0);
   await page.goto('/learn/courses');
-  // Exactly the 18 real Luau lessons; the seed's placeholder lessons are not offered.
-  await expect(page.locator('.lesson-tile')).toHaveCount(18);
+  // Exactly the 18 real Luau lessons plus the 13 POSN written-test lessons (locked in Demo Other Class);
+  // the seed's placeholder lessons are not offered.
+  await expect(page.locator('.lesson-tile')).toHaveCount(31);
 });
 
 test('notebook edits survive leaving at once, signing out at once, and a failed save', async ({ page }, info) => {
@@ -131,7 +139,7 @@ test('notebook edits survive leaving at once, signing out at once, and a failed 
   // 3. The save fails: the page says so, and "Try saving again" sends the note once the network is back.
   await page.route('**/rest/v1/rpc/save_notebook', route => route.abort());
   await note.fill('third idea');
-  await expect(page.locator('.save-notice')).toHaveText('Not saved yet — your code is kept on this device.', { timeout: 10_000 });
+  await expect(page.locator('.save-notice')).toHaveText('Not saved yet — your work is kept on this device.', { timeout: 10_000 });
   await page.unroute('**/rest/v1/rpc/save_notebook');
   await page.getByRole('button', { name: 'Try saving again' }).click();
   await expect(page.locator('.save-notice')).toHaveText('Saved', { timeout: 10_000 });

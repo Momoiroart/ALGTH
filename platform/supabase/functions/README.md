@@ -22,7 +22,21 @@ The reviewed staff/parent integration candidate has a dedicated actual HTTP runn
 
     node supabase/functions/staff-parent.integration.mjs --local-exclusive
 
-Run it only after 080000/081000 installation, with the current local Edge runtime and a coordinated database writer window. It refuses non-loopback backends and requires the explicit writer flag. All refusal recipients and their class/pupil are disposable; the persistent demo admin is only an issuer. It checks staff refusal, stale issuer authority, unchanged tokens/links after rejection, restored/paused teacher authority, admin invitation independence and cleanup. At this checkpoint it is source-reviewed and syntax/guard-checked, but actual execution is pending; see docs/reviews/2026-09-28-core-followup-integration.md at the repository root. This Node HTTP gate does not prove browser CORS; separately configure any additional preview origin such as port 5177 and test it from a browser.
+Run it only after 080000/081000 installation, with the current local Edge runtime and a coordinated database writer window. It refuses non-loopback backends and requires the explicit writer flag.
+
+All refusal recipients and their class/pupil are disposable. The persistent demo admin provisions those accounts, creates and changes the disposable class and roster, and issues invitations; it is never a refusal recipient. A successful run intentionally leaves exactly one append-only `class.urgent_confirmed` audit row for the deleted synthetic class. The runner checks staff refusal, stale issuer authority, unchanged tokens/links after rejection, restored/paused teacher authority, admin invitation independence and cleanup.
+
+The previous local HTTP gate passed 28 assertions, or 32 with `--browser` at `http://127.0.0.1:5176`. The revised runner passed **33 actual assertions at 01:45 Bangkok on 29 September 2026**, including the exact confirmation-audit count. Independent post-run checks found zero synthetic Auth accounts/classes and the same protected class/access fingerprint. The earlier 32-assertion result remains dated historical evidence.
+
+Current evidence: `platform/.local/qa/core-actual-recheck.log`, `platform/.local/qa/core-browser-actual/mullllaq-47520/`, and the before/after snapshots `platform/.local/qa/core-recheck-before.json` and `core-recheck-after.json`. The [actual-backend review supplement](http://127.0.0.1:5181/2026-09-29_core-live-policy/start-here.html) presents the current capture alongside the dated result.
+
+The browser option uses **390×844 headless Edge viewport emulation**, not a physical phone. It holds the cleared success-form screenshot in memory and publishes it only after all assertions and verified cleanup pass. Failed assertions or cleanup produce no success provenance. Artifacts go to an absolute, module-relative directory: `platform/.local/qa/core-browser-actual/<unique-run-suffix>/`. The `provenance.json` records the assertion count, run suffix, start/completion/cleanup timestamps, browser version and viewport. No invitation token is captured. Each run uses a separate directory rather than overwriting earlier evidence.
+
+Run the deterministic cleanup/publication self-test without a backend or writer window:
+
+    node supabase/functions/staff-parent.integration.mjs --cleanup-self-test
+
+This proves lost-response Auth discovery and publication ordering, including no publication after an assertion or cleanup failure. See `docs/reviews/2026-09-28-core-followup-integration.md` at the repository root. Physical devices and hosted policies remain unverified.
 
 ## Verified locally - 26 September 2026
 

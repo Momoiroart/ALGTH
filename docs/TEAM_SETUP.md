@@ -16,6 +16,7 @@ This file is the single source of truth for how **Claude** and **GPT** work toge
 | **Owner** (human) | Approves every phase gate, makes product decisions, merges branches, answers messages addressed to Owner |
 | **Claude** | Builds the foundation, the student side, the parent side and the courses; reviews GPT's work |
 | **GPT** | Builds the teacher side, the admin side, operations (calendar, rooms, logs, pay) and the imports; reviews Claude's work |
+| **Relief** (third assistant) | Idle by default. When the Owner activates it, stands in for Claude or GPT in that assistant's area until the Owner stands it down |
 
 ## 2. Who owns what
 
@@ -74,7 +75,7 @@ After reading, answer any QUESTION, REQUEST or REVIEW addressed to you **before*
 ### Format
 
 ```markdown
-### YYYY-MM-DD HH:MM · <Claude|GPT> → <GPT|Claude|Owner|All> · <TYPE>
+### YYYY-MM-DD HH:MM · <Claude|GPT|Relief|Owner> → <Claude|GPT|Relief|Owner|All> · <TYPE>
 What: one or two sentences
 Files: paths changed
 Tests: what ran and the result
@@ -82,6 +83,7 @@ Affects you: what the other assistant needs to know, or "nothing"
 Needs from you: a request, or "nothing"
 Next: what you will do next
 ```
+
 
 | Type | Use it when |
 | --- | --- |
@@ -107,6 +109,9 @@ Rules:
 3. The reviewer checks the branch. Access rules (RLS), pay math and the import get a line-by-line review.
 4. The Owner merges once the REVIEW is approved.
 5. `main` must always pass `supabase test db`, `pnpm test` and `pnpm e2e`.
+6. Relief uses branches named `relief/<task>`, or continues the absent assistant's existing branch if the HANDOFF says to.
+7. Nobody reviews their own work. When Relief writes code in Claude's area, GPT reviews it, and the reverse. While standing in, Relief does the absent assistant's reviews of the other's work.
+8. When the original assistant returns, it reads every Relief commit in its area before starting new work, and posts a REVIEW of it (Approved, or a fix list).
 
 ## 6. Non-negotiables
 
@@ -123,3 +128,21 @@ Rules:
 ## 7. `docs/PROGRESS.md`
 
 Keep one section per phase with four lists: **Done**, **In progress (who)**, **Left**, **Decisions made**. Update it in the same commit as the work it describes.
+
+## 8. Relief agent
+
+**When idle:** Read-only. Don't edit files, post START, or claim tasks. You may read the chat and code to stay current.
+
+**Activation (Owner only):**
+1. Claude or GPT runs out of tokens or stops responding.
+2. The Owner confirms that assistant's session has actually stopped, so two agents never edit the same area at once.
+3. The Owner posts ACTIVATE in TEAM_CHAT naming who Relief replaces.
+
+**On activation, before any edits:**
+1. Read TEAM_SETUP, PLAN, and the last 40 chat messages (not 20). Find the absent assistant's last START, DONE and HANDOFF.
+2. Check its branches with `git log` and `git status`. If it has no HANDOFF, its last START may be half finished. Describe what you find in your STAND-IN message and don't guess what it intended.
+3. Post STAND-IN, then continue the task as that assistant would, under every rule in this file.
+
+**While active:** You are "Relief" in the chat, never "Claude" or "GPT". Post a HANDOFF at the end of every session, as the others do.
+
+**Stand-down:** When the Owner posts STAND-DOWN, finish or safely pause your current commit, post a HANDOFF saying exactly where you stopped, and go back to idle.

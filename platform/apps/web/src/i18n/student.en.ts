@@ -15,7 +15,7 @@ export const studentEn = {
   stateMastered: 'Mastered', stateCompleted: 'Completed', stateCurrent: 'Keep going', stateReady: 'Ready to start', stateLocked: 'Locked',
   lockedHint: 'Your teacher will open this soon.', keepBuilding: 'Keep building', allDone: 'You finished every open lesson!',
   worldTitle: 'My world', worldBody: 'Your world grows as you finish lessons. Decorating arrives soon.', backToLessons: 'Back to my lessons',
-  notOpen: 'This lesson is not open for your class yet.', notSaved: 'Not saved yet — your code is kept on this device.', saved: 'Saved',
+  notOpen: 'This lesson is not open for your class yet.', notSaved: 'Not saved yet — your work is kept on this device.', saved: 'Saved',
   trySaveAgain: 'Try saving again', didIt: 'You did it!', alreadyInStory: 'Already in your learning story', level: 'Level', visitWorld: 'Visit my world',
   explorerType: 'Explorer type', kindNames: ['Human', 'Robot', 'Alien'], robotColor: 'Robot color', alienColor: 'Alien color',
   faceLabel: 'Face', hairLabel: 'Hair', outfitColor: 'Outfit color', lowerLabel: 'Bottoms', lowers: ['Trousers', 'Skirt'],

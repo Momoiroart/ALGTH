@@ -5,3 +5,5 @@
 
 /* Phones and tablets use the floating Run button (PLAN: "Run button fixed at the bottom"). */
 @media(max-width:1023px){.luau-editor-actions>button:first-child{display:none}.luau-output{padding-bottom:72px}}
+/* The learner's display name in Thai lesson text: a long unbroken name wraps inside the guide column. */
+.learner-name{overflow-wrap:anywhere}

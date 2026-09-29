@@ -41,6 +41,9 @@ importers:
       '@algorithmics/luau':
         specifier: workspace:*
         version: link:../../courses/luau
+      '@algorithmics/posn':
+        specifier: workspace:*
+        version: link:../../courses/posn
       '@algorithmics/robotics':
         specifier: workspace:*
         version: link:../../courses/robotics
@@ -121,6 +124,21 @@ importers:
       '@types/three':
         specifier: 0.186.0
         version: 0.186.0
+
+  courses/posn:
+    dependencies:
+      '@algorithmics/course-sdk':
+        specifier: workspace:*
+        version: link:../../packages/course-sdk
+      lucide-react:
+        specifier: 1.48.0
+        version: 1.48.0(react@19.3.0)
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+      react-dom:
+        specifier: 19.3.0
+        version: 19.3.0(react@19.3.0)
 
   courses/robotics:
     dependencies:

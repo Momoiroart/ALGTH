@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
@@ -25,12 +25,13 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const [invite, setInvite] = useState('');
   const [declining, setDeclining] = useState(false);
   const [declineError, setDeclineError] = useState('');
+  const [declineCloses, setDeclineCloses] = useState(0);
   const declineLauncher = useRef<HTMLButtonElement>(null);
   const classHeading = useRef<HTMLHeadingElement>(null);
-  const closeDecline = () => {
-    setDeclining(false);
-    requestAnimationFrame(() => (declineLauncher.current ?? classHeading.current)?.focus());
-  };
+  const closeDecline = () => { setDeclining(false); setDeclineCloses(count => count + 1); };
+  // Focus in the commit that removes the dialog: a frame queued at close can run before it and find
+  // the inert launcher. After a refreshed decline the launcher is gone and the class heading takes focus.
+  useLayoutEffect(() => { if (declineCloses) (declineLauncher.current ?? classHeading.current)?.focus(); }, [declineCloses]);
   // One-time codes live only in memory and are dropped when the class or user changes.
   useEffect(() => { setCards([]); setInvite(''); setDeclining(false); setDeclineError(''); }, [classId, auth.session?.user.id]);
   useEffect(() => { setClassId(params.get('class') ?? ''); }, [params]);
@@ -149,17 +150,19 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       {declining && pendingReview && admin && <DeclineClassDialog className={selected.name} locale={locale}
         error={declineError} onClose={closeDecline} onConfirm={async reason => {
           setDeclineError('');
+          let invalidReason = false;
           const ok = await run(async () => {
             const result = await rpc('decline_urgent_class', { p_class: current, p_reason: reason });
-            if (result.error) setDeclineError(result.error.code === '55P03' ? t.declineBusy
+            invalidReason = result.error?.code === '22023';
+            if (result.error && !invalidReason) setDeclineError(result.error.code === '55P03' ? t.declineBusy
               : result.error.message === 'Pay period is locked' ? t.declineLocked
               : result.error.code === '55000' ? t.declineUnavailable
-              : result.error.code === '22023' ? t.declineReasonRequired : t.declineFailed);
-            else setClassId(current);
+              : t.declineFailed);
+            else if (!result.error) setClassId(current);
             return result;
           }, t.declineSaved, { showFailureMessage: false });
-          if (!ok) setDeclineError(value => value || t.declineFailed);
-          return ok;
+          if (!ok && !invalidReason) setDeclineError(value => value || t.declineFailed);
+          return { ok, invalidReason };
         }} />}
       <div className="ops-class-facts"><span>{name(selected.teacher_id)}</span><span>{roster.length} {roster.length === 1 ? t.student : t.students}</span>
         <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>

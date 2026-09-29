@@ -18,11 +18,13 @@ for (const role of ['teacher', 'admin'] as const) {
       await page.emulateMedia({ reducedMotion: motion });
       // Synthetic seeded accounts only. Permit read RPCs, fail on any attempted
       // school-data mutation; this test is safe during another team's DB window.
+      // All permitted RPCs are STABLE reads; teaching_log_evidence runs when Class logs
+      // shows a submitted report awaiting review.
       const blockedWrites: string[] = [];
       await page.route('**/rest/v1/**', async route => {
         const request = route.request();
         const read = ['GET', 'HEAD'].includes(request.method())
-          || /\/rpc\/(get_teaching_context|my_pay_summary|platform_health)(\?|$)/.test(request.url());
+          || /\/rpc\/(get_teaching_context|my_pay_summary|platform_health|teaching_log_evidence)(\?|$)/.test(request.url());
         if (read) await route.continue();
         else { blockedWrites.push(new URL(request.url()).pathname); await route.abort(); }
       });

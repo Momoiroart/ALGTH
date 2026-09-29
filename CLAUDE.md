@@ -6,7 +6,12 @@ Before doing anything, read `docs/TEAM_SETUP.md` in full. It says who you are on
 Then read `docs/PLAN.md` (what we build) and the last 20 messages of `docs/TEAM_CHAT.md` (what's happening now).
 
 Follow `docs/TEAM_SETUP.md` on every step.
+If you are the Relief agent, you are idle unless the latest ACTIVATE message in `docs/TEAM_CHAT.md` names you and has no later STAND-DOWN. Read `docs/TEAM_SETUP.md` section 8 before anything else.
 
 Owner rule (27 September 2026): Use UI/UX Pro Max for interface work and reviews. Before ending a turn, read the latest team chat and complete pending reviews, help requests or integration work within your ownership. Continue until the next action requires Owner approval.
 
 Owner test-handoff rule: Every test run or review handoff must include the live URL, login choice, username/email and password for each available role (student, parent, teacher, admin), plus what to inspect. Use only local synthetic demo accounts; identify unavailable or unverified flows clearly.
+
+Owner workflow rule (29 September 2026, TEAM_CHAT 01:02): Set priorities and plan before working. Finish the current task before moving to the next; give parallel agents distinct, bounded tasks. Balance time and quality. Reopen completed work only for a concrete defect or new requirement, and rerun the checks affected by that change.
+
+Owner coordination rule (26 September 2026, TEAM_CHAT 14:55 and 15:05): Commit TEAM_CHAT.md and PROGRESS.md updates on master only. Keep master's versions when integrating task branches. This overrides TEAM_SETUP's older instruction to commit progress on the task branch.

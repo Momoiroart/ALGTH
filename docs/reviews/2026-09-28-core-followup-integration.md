@@ -40,22 +40,42 @@ The source clone dump is private local backup material and is excluded from the 
 
 Source backup: `backups/20260928-before-core-followup-adoption/source-81bae8c.zip`, 488 verified entries, SHA256 `8b5ca21b62c856cb3ef9e3ad70e18741624df4a1f34fa68c860a737f25423493`.
 
+## Local installation completed — 29 September
+
+After Claude handed over the writer window, reviewed migrations 080000/081000 were installed atomically at 00:49 Bangkok. The private backup `backups/20260929-before-core-policy/public-and-history.sql` is 2,102,310 bytes, SHA256 `7ec9405a19b871ffe6ed243742276c2072cbe7ba12eba6632157eb1be445fd12`. Class/access fingerprint `7f41b88f667e15806f4a6e8b70350eec` matched before and after.
+
+The prior actual Auth/Edge/Postgres run passed 32 assertions, including a valid invitation accepted on port 5176 in **390×844 headless Edge viewport emulation**. This was not a physical-phone test. The installed-policy rollback suite passed 39/39. All refusal recipients, teacher, pupil and class were disposable and cleanup was verified.
+
+The persistent demo admin was not a refusal recipient: it provisioned the teacher and pupil, created and changed the synthetic class and roster, and issued invitations. The confirmed-class transition intentionally leaves exactly one append-only `class.urgent_confirmed` audit row per successful run after the class is removed. The revised runner asserts that count and discovers Auth identities after ambiguous provisioning responses.
+
+The revised runner passed **33 actual Auth/Edge/database/browser assertions at 01:45 Bangkok on 29 September 2026**. Independent SELECT checks found zero synthetic Auth accounts and zero synthetic classes after cleanup. The protected class/access fingerprint remained `7f41b88f667e15806f4a6e8b70350eec`. The writer window closed at 01:46; no migration, reset or cloud change was made.
+
+Evidence is preserved in `platform/.local/qa/core-actual-recheck.log`, the success capture and provenance under `platform/.local/qa/core-browser-actual/mullllaq-47520/`, and `platform/.local/qa/core-recheck-before.json` / `core-recheck-after.json`. Provenance records 33 assertions and verifies that cleanup completed before publication. The earlier 32-assertion run is retained as dated historical evidence.
+
+The current runner publishes browser evidence only after both the test and verified cleanup succeed. It writes the screenshot and `provenance.json` to `platform/.local/qa/core-browser-actual/<unique-run-suffix>/`, resolved from the module rather than the working directory. Provenance includes the assertion count, run suffix, start/completion/cleanup timestamps and explicit headless Edge emulation details. A failed test or cleanup writes no success provenance. The deterministic self-test verifies this ordering and lost-response cleanup without contacting a backend.
+
+The 29 September failure-diagnostic follow-up prints all four exact per-run synthetic email addresses when provisioning, assertions, cleanup or publication fail. This lets an operator find a late-completing account for manual cleanup. Successful runs do not emit this diagnostic; passwords, keys and invitation tokens are not added. The backend-free `--cleanup-self-test` covers provisioning failure, cleanup failure, simultaneous run/cleanup failure, publication failure and success, alongside the existing discovery/publication checks. Syntax and this focused self-test pass; no actual Auth or browser run was repeated for this diagnostic change. Evidence: `platform/.local/qa/core-diagnostics/`.
+
+**Remaining late-commit possibility:** a teacher provisioning request can time out after 20 seconds while Edge continues creating the account. Inventory and cleanup may complete before that late commit, so a failed run can still leave its disposable teacher behind. Printing the exact addresses is the minimum diagnostic correction, not a fix for that race. Bounded polling or coordinated completion tracking remains a separate follow-up; after a timeout, re-check the reported addresses after the outstanding request has finished.
+
+[Actual-backend supplement](http://127.0.0.1:5181/2026-09-29_core-live-policy/start-here.html) contains the actual-backend success capture and installation evidence. The earlier 28-image pack remains unchanged as dated isolated/intercepted evidence.
+
 ## Remaining verification
 
 - Fresh replay is reset-equivalent database evidence, not a claim that the shared stack or Supabase CLI was reset. The CLI orchestration itself was not exercised.
 - Initial student smoke checks blocked the read-only `get_my_course_map` RPC because the test treated every POST as a mutation. Its SQL STABLE SELECT implementation was verified, that exact RPC was allowed, and all three student checks then passed. No application change was needed. The original failure log is retained.
-- The actual HTTP Edge suite `supabase/functions/staff-parent.integration.mjs` is authored and independently source-reviewed but has not run. Its refusal recipients, teacher, pupil and class are disposable. The persistent demo admin is used only as issuer. It requires the coordinated local writer window and the reviewed policies installed.
-- Shared local 080000/081000 installation awaits Claude's database handover. Clone policy results do not prove installation in the shared application database.
-- A nonmutating empty-token probe found that port 5177 was refused by the current Edge runtime (403), while allowed port 5175 reached validation (400). Gateway OPTIONS returned 200 for both and was therefore insufficient evidence. The identical candidate now serves on already-allowed port 5176, leaving the shared runtime untouched; a real browser reads the expected 401 JSON from an invalid-authentication probe there. This verifies origin reachability, not invitation acceptance. Future Playwright runs must choose another explicit PW_PORT while 5176 serves this preview.
+- The revised actual HTTP/browser suite `supabase/functions/staff-parent.integration.mjs --local-exclusive --browser` passed 33 assertions with verified cleanup. Its 390×844 headless Edge viewport emulation is not physical-device certification; the earlier 32-assertion result remains dated evidence.
+- Shared local 080000/081000 installation is complete; this does not install hosted database policies.
+- A nonmutating empty-token probe found that port 5177 was refused by the current Edge runtime (403), while allowed port 5175 reached validation (400). Gateway OPTIONS returned 200 for both and was therefore insufficient evidence. The identical candidate now serves on already-allowed port 5176, leaving the shared runtime untouched; a real browser reads the expected 401 JSON from an invalid-authentication probe there. That probe verified origin reachability; the separate actual browser gate now also verifies valid invitation acceptance. Future Playwright runs must choose another explicit PW_PORT while 5176 serves this preview.
 - Physical devices, hosted database policies, production performance and pilot use are unverified. POSN's new player/layout is Claude's separate active work; this preview does not include it.
 
 ## Owner inspection
 
 [Integration preview](http://127.0.0.1:5176/login) · [Review deck](http://127.0.0.1:5181/2026-09-28_core-followup-integration/start-here.html) · [Previous class-review preview](http://127.0.0.1:5175/login)
 
-Sign in, then open `/invite`. Teacher/admin accounts should see the explanation to use a separate parent account, with a keyboard-accessible sign-out action. Parent accounts should see the labeled invitation form. The deck labels simulated success/error responses; there is no valid demonstration invitation to redeem in this handoff.
+Sign in, then open `/invite`. Teacher/admin accounts should see the explanation to use a separate parent account, with a keyboard-accessible sign-out action. Parent accounts should see the labeled invitation form. The original deck labels simulated responses. The new supplement shows actual acceptance; its disposable invitation was consumed and cleaned, so no valid reusable invitation is supplied.
 
-Final review pack: 28 images and 108 verified file hashes. Manifest SHA256 `4249659fe1a5962f7542d97b4785c129496d1bd42e3fa529774d9585d4b99fe5`; SHA256SUMS hash `59829cd08c112a169938755203cfc23185e767ab840beb12541ed4a0432abf15`. Original screenshot records retain their tested origin 5177; preferred navigation links now use verified 5176. All image/evidence links were checked; only the five changed links were rechecked after the origin correction.
+The dated review pack has 28 images and 108 verified file hashes. Manifest SHA256 `4249659fe1a5962f7542d97b4785c129496d1bd42e3fa529774d9585d4b99fe5`; SHA256SUMS hash `59829cd08c112a169938755203cfc23185e767ab840beb12541ed4a0432abf15`. Its original admin screenshots used the seeded admin+teacher account. The revised intercepted browser fixture supplies an admin-only role row and passes 27/27 at desktop, tablet and phone in EN/TH against 5176. The refreshed supplement publishes its log and 24 screenshots with individual provenance separately from the actual 33-assertion result; no invitation request escaped the interceptor. Its 62 file hashes and 111 local links verify. Original screenshots retain their tested origin 5177; preferred navigation links now use verified 5176. The dated pack is not presented as evidence of the newer runs.
 
 All accounts below are local synthetic accounts. Password for every role: `LocalDemo!2026`.
 

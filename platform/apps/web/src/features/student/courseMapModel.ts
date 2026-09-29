@@ -1,5 +1,6 @@
 // Pure course-map logic (no React, no network) so it can be unit tested.
 import { CONTENT_VERSION as luauVersion, lessonSlugs as luauSlugs } from '@algorithmics/luau/catalog';
+import { POSN_CONTENT_VERSION as posnVersion, lessonSlugs as posnSlugs } from '@algorithmics/posn/catalog';
 
 type Text = Record<string, string>;
 export type LessonState = 'mastered' | 'completed' | 'current' | 'ready' | 'locked';
@@ -18,8 +19,11 @@ export type MapRow = { id: string; slug: string; title: Text; course_id: string;
 export type ProgressRow = { lesson_id: string; status: 'started' | 'completed'; answer_revealed: boolean };
 
 // Course content ships with the app build. Only lessons whose content this build carries are
-// offered; other rows (placeholder records, another course version) are not shown.
-const shipped: Record<string, { version: string; slugs: ReadonlySet<string> }> = { luau: { version: luauVersion, slugs: luauSlugs } };
+// offered; other rows (placeholder records, another course version) are not shown. Keys are courses.slug.
+const shipped: Record<string, { version: string; slugs: ReadonlySet<string> }> = {
+  luau: { version: luauVersion, slugs: luauSlugs },
+  posn: { version: posnVersion, slugs: posnSlugs },
+};
 export const isPlayable = (row: Pick<MapRow, 'course_slug' | 'slug' | 'content_version'>) => {
   const course = shipped[row.course_slug];
   return !!course && course.version === row.content_version && course.slugs.has(row.slug);

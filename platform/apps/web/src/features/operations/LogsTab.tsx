@@ -7,7 +7,7 @@ import { formatBangkok } from './domain';
 import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
-import { reportableSessions, hasNoPayTemplate, urgentClassError } from './reportModel';
+import { reportableSessions, hasNoPayTemplate, urgentClassError, reportDisplayStatus } from './reportModel';
 import { addReportSelection, reportSelection } from './reportSelectionModel';
 import { SessionCalendar } from './SessionCalendar';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
@@ -25,6 +25,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const myLogs = data.teaching_logs.filter((l) => l.author_id === me).sort((a, b) => b.created_at.localeCompare(a.created_at));
   const toLog = reportableSessions(data.sessions, myLogs, me);
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
+  const statusLabels: Record<string, string> = { ...copy.logStatus, 'cancelled-history': reportCopy.cancelledHistory };
   const myClasses = data.classes.filter(c => data.sessions.some(s => s.class_id === c.id && s.teacher_id === me));
   const currentClasses = data.classes.filter(c => c.status !== 'archived' && c.teacher_id === me);
   const [searchParams] = useSearchParams();
@@ -55,7 +56,15 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const addPicked = (ids: string[]) => setPickedIds(prev => addReportSelection(prev, ids));
   const togglePicked = (id: string) => setPickedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
   const [status, setStatus] = useState('');
-  const queue = data.teaching_logs.filter((l) => l.status === 'submitted' && l.author_id !== me);
+  const linkedReviewClass = admin && data.classes.some(c => c.id === searchParams.get('class')) ? searchParams.get('class') : null;
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const previousReviewClass = useRef(linkedReviewClass);
+  useEffect(() => {
+    if (previousReviewClass.current && !linkedReviewClass) reviewHeading.current?.focus();
+    previousReviewClass.current = linkedReviewClass;
+  }, [linkedReviewClass]);
+  const queue = data.teaching_logs.filter((l) => l.status === 'submitted' && l.author_id !== me
+    && (!linkedReviewClass || sessionOf(l.session_id)?.class_id === linkedReviewClass));
   const title = (s: Row) => `${className(s.class_id)} · ${formatBangkok(s.starts_at, auth.locale)}`;
   const showMonthForDay = (day: string) => { if (isValidCalendarMonth(day.slice(0, 7))) setMonth(day.slice(0, 7)); };
 
@@ -115,19 +124,20 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
               setCreatedSessionId(session.id);
             }} />
           <h2>{copy.myLogs}</h2>
-          <label className="ops-field report-picker">{reportCopy.reportStatus}<select value={status} onChange={e => setStatus(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(copy.logStatus).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
+          <label className="ops-field report-picker">{reportCopy.reportStatus}<select value={status} onChange={e => setStatus(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(statusLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
           {myLogs.length === 0 && <p className="ops-muted">{reportCopy.noReports}</p>}
           <ul className="ops-sessions">
-            {myLogs.filter(l => !status || l.status === status).map((l) => {
+            {myLogs.filter(l => !status || reportDisplayStatus(l, sessionOf(l.session_id)) === status).map((l) => {
               const s = sessionOf(l.session_id);
               return (
-                <li key={l.id} data-status={l.status}>
+                <li key={l.id} data-status={reportDisplayStatus(l, s)}>
                   <div>
                     <strong>{s ? className(s.class_id) : ''}{s?.unscheduled && <span className="report-unscheduled">{reportCopy.unscheduled}</span>}</strong>
                     <span>{s && formatBangkok(s.starts_at, auth.locale)} · {copy.present}: {l.present}/{l.total}</span>
                     {l.review_reason && <span className="ops-flag">{copy.reason}: {l.review_reason}</span>}
+                    {reportDisplayStatus(l, s) === 'cancelled-history' && <span className="ops-muted">{reportCopy.cancelledReportHelp}</span>}
                   </div>
-                  <span className="ops-badge" data-status={l.status}>{copy.logStatus[l.status as keyof typeof copy.logStatus]}</span>
+                  <span className="ops-badge" data-status={reportDisplayStatus(l, s)}>{statusLabels[reportDisplayStatus(l, s)]}</span>
                   {s && (l.status === 'draft' || l.status === 'rejected') && toLog.some(x => x.id === s.id) && !pickedIds.includes(s.id) &&
                     <button type="button" className="report-edit" onClick={() => { addPicked([s.id]); const day = bangkokDay(s.starts_at); setSelectedDate(day); showMonthForDay(day); }}>{copy.writeLog}</button>}
                 </li>
@@ -138,7 +148,9 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
       )}
       {admin && (
         <>
-          <h2>{copy.reviewQueue}</h2>
+          <h2 ref={reviewHeading} tabIndex={-1}>{copy.reviewQueue}</h2>
+          {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
+            <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
           {queue.length === 0 ? <p className="ops-muted">{copy.noReview}</p> : queue.map((l) => <ReviewCard key={l.id} log={l} data={data} run={run} />)}
         </>
       )}
@@ -221,7 +233,7 @@ function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
         <strong>{s ? data.classes.find((c) => c.id === s.class_id)?.name : ''}{s?.unscheduled && <span className="report-unscheduled">{reportCopy.unscheduled}</span>}</strong>
         <span>{s && formatBangkok(s.starts_at, auth.locale)} · {data.profiles.find((p) => p.id === log.author_id)?.display_name}</span>
       </header>
-      {s && data.classes.some(c => c.id === s.class_id && c.needs_admin_review === true && !c.declined_at) && <p className="report-notice report-class-pending">{reportCopy.classPending}{' '}<Link to={`/admin/classes?class=${s.class_id}`}>{reportCopy.reviewClass}</Link></p>}
+      {s && data.classes.some(c => c.id === s.class_id && c.needs_admin_review === true && !c.declined_at) && <p className="report-notice report-class-pending">{reportCopy.classPending}{' '}<Link to={`/admin/classes?class=${s.class_id}`}>{reportCopy.confirmOrDeclineClass}</Link></p>}
       <p>{copy.present}: {log.present}/{log.total} · {log.lessons.join(', ')}{log.english ? ` · ${copy.english}` : ''}{log.is_ta ? ` · ${copy.ta}` : ''}</p>
       {log.note && <p className="ops-muted">{log.note}</p>}
       <div className="ops-evidence" role="status">
