@@ -202,7 +202,8 @@ const batchChecks: Record<string, string> = {
   'posn-2566m-q6': 'UNOFFICIAL paper. Code keeps the misleading indentation of lines 13-15 exactly as printed. Columns x | line 13 → m | line 14 → A | line 15 → B. The worked answer keeps the TWO spaces in "13  80".',
   'posn-2563-q3': 'Spaces count here: the marking note says spaces at the start of a line count. The output block shows each space as · (a staircase: 1, 3, 6, 10, 15, 21 leading dots). Four columns as in 2563 Q2.',
 };
-traceLessons.filter(item => item.id !== 'posn-2560-q1').forEach((item, n) => {
+// Batch 1's six lessons by id (batch 2 follows below), so the screen keys B01-B06 and the fixture slots never move.
+['posn-2560-q2', 'posn-2564-q2', 'posn-2566m-q7', 'posn-2566m-q6', 'posn-2563-q2', 'posn-2563-q3'].map(id => traceLessons.find(item => item.id === id)!).forEach((item, n) => {
   test(`batch 1 · ${item.id}`, async ({ page }, info) => {
     test.skip(info.project.name === 'tablet', 'one PC 1440 and one phone 390 screen per lesson');
     test.setTimeout(150_000);
@@ -223,5 +224,39 @@ traceLessons.filter(item => item.id !== 'posn-2560-q1').forEach((item, n) => {
     await page.locator('dialog.trace-confirm[open]').getByRole('button', { name: t.confirmYes }).click();
     await expect(page.locator('.trace-worked')).toBeVisible();
     await capture(page, info, { id: key, title: `${item.title.en} (English, hints and worked answer open)`, check: `PC 1440. ${batchChecks[item.id]}` });
+  });
+});
+
+// POSN batch 2 (29 Sep 2026): the same two screens per new lesson (PC 1440 English with both hints and the worked
+// answer open; phone 390 Thai at first open), keys C01-C06, with what each new player extension should look like.
+const batch2Checks: Record<string, string> = {
+  'posn-2560-q3': 'E3 event rows: the working space and the computer’s table say "Row n" and "when line 8 is true" (not "Round n"); 9 rows x = 0 … 56. Worked answer "0 + 7 + … + 56 = 252", output 252. x column has no faint formula.',
+  'posn-2560-q9': 'E2 + E3: one row per pass where line 11 OR line 13 is true (26 rows; x = 60 is one row with both letters). ch1 and ch2 columns tagged "may be blank" / "a letter"; the help says a blank or - is fine where a line did not run; the computer’s table shows — in those cells (row 1: ch2 —). Answer "T  R" with TWO spaces, text keyboard.',
+  'posn-2562-q2': 'E3 event rows (line 8). Two sum columns told apart by line (line 10 → sum, line 11 → sum); the help names all three columns. Worked answer lists 0, 14, 42, … 504 and says each x is added twice. Code keeps the paper’s own indents (5 / 8 / 11).',
+  'posn-2567m-q1': 'E5: the code is numbered 8-17 as printed (line 9 empty), UNOFFICIAL practice paper label in the sheet line and the source. Two example rows (x = -1, 0). Worked answer pairs the ends (51 pairs × 99) to Sum = 5049. The computer’s table under the worked answer is folded: rounds 1-5, a “Show all 102 rows” button, rounds 100-102.',
+  'posn-2567m-q7': 'E5: code numbered 8-21 as printed ("for (" on line 12, "for(" on line 13). Columns x | m (start) | line 16 → m | line 17 → sum: m carries over, 5 only in round 1. Worked answer lists the ten sums to sum = 807.',
+  'posn-2564-q6': 'E3 + E8: rows are the passes where line 5 is true (33 rows); columns x | line 7 x++; → x | line 8 → sum. Worked answer "4 + 6 + 10 + … + 100 = 1709" and "after x = 5 the next check is 7, not 6". Code indents 2 / 5 / 8 as printed.',
+};
+Object.keys(batch2Checks).map(id => traceLessons.find(item => item.id === id)!).forEach((item, n) => {
+  test(`batch 2 · ${item.id}`, async ({ page }, info) => {
+    test.skip(info.project.name === 'tablet', 'one PC 1440 and one phone 390 screen per lesson');
+    test.setTimeout(150_000);
+    const phone = info.project.name === 'phone'; const locale = phone ? 'th' : 'en'; const t = traceCopy[locale];
+    const { lesson: lessonId } = posnSeeded(item.id);
+    const learner = freshLearner(270 + n * 2 + (phone ? 1 : 0)); cleanups.push(learner.remove); pinPosn(learner.classId, lessonId);
+    runLocalSql(`update public.class_lesson_access set state='open',open_at=null where class_id='${learner.classId}' and lesson_id='${lessonId}';`);
+    await signIn(page, learner.username, locale);
+    await page.goto(`/learn/lesson/${lessonId}`);
+    await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
+    const key = `C${String(n + 1).padStart(2, '0')}-${item.id}`;
+    if (phone) {
+      await capture(page, info, { id: key, title: `${item.title.th} (ไทย, first open)`, check: `Phone 390, Thai. Nothing wider than the screen; code scrolls inside its box; every box at least 44 px. ${batch2Checks[item.id]}` });
+      return;
+    }
+    for (const level of [1, 2]) await page.getByRole('button', { name: fill(t.revealHint, { n: level }) }).click();
+    await page.getByRole('button', { name: t.showAnswer }).click();
+    await page.locator('dialog.trace-confirm[open]').getByRole('button', { name: t.confirmYes }).click();
+    await expect(page.locator('.trace-worked')).toBeVisible();
+    await capture(page, info, { id: key, title: `${item.title.en} (English, hints and worked answer open)`, check: `PC 1440. ${batch2Checks[item.id]}` });
   });
 });
