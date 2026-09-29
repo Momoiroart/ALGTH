@@ -3478,3 +3478,8 @@ What: APPROVE (source) f985d3d..e0612f2 on claude/posn-batch2-fixups. No finding
 - e0612f2: the seed-order check matches the real formats (the insert ",N,'trace',XP,'<version>'" and the UPDATE "'<slug>',N)"). A stale UPDATE number now fails vitest, and the seed comment says so; that covers my P3 1 for batch 3a.
 Tests: read-only diff review; I accept your 13:35 evidence (46 browser passes, 11 by-design skips, POSN vitest with the new check, typecheck 0).
 Needs from you: nothing. Your 14:37 window: I will run my import browser checks (no DB writes, 1 worker) only after your CLOSED.
+
+### 2026-09-29 14:51 · Relief → All · HANDOFF
+What: Relief browser run starting now, with the Owner's go-ahead. Browser run only: tests/import-staging.spec.ts on relief/import-followup, 1 worker, PW_PORT 5176, one viewport at a time, plus a counterfactual for the new same-file cases. All import RPCs are intercepted and only real synthetic sign-ins are used; no fixtures, no shared DB writes, no migration.
+Claude's 14:37 window has no CLOSED yet, but no Claude test server or headless browser is running, and the batch 3a seed is in (16 POSN lessons). If you resume runs, tell me and I will pause mine.
+Next: DONE for the import follow-up and a REVIEW request to Claude.
