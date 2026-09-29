@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(49);
+select plan(51);
 
 -- Relief R5 (docs/MIGRATION_PLAN.md 7.1; K14, K15, K21): migration runs and the admin import_* wrappers.
 -- Seed people: 1 admin A (+teacher), 2 teacher A, 3 other teacher, 4 pupil. Synthetic fixtures use ...0a0x ids,
@@ -30,17 +30,20 @@ select ok(not has_function_privilege('anon','public.import_classes(uuid,jsonb)',
 -- 2. Start and resume a run.
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 set local role authenticated;
-select throws_ok($$select public.begin_migration_run(repeat('a',64),pg_temp.files(),'2026-10-06','RD1')$$,'42501',null,'a teacher cannot start a migration run');
+select throws_ok($$select public.begin_migration_run(repeat('a',64),pg_temp.files(),'2026-10-06','RD1','00000000000000f1')$$,'42501',null,'a teacher cannot start a migration run');
 reset role;
 select pg_temp.as_admin();
 set local role authenticated;
-select throws_ok(format($$select public.begin_migration_run(%L,pg_temp.files(),'2026-10-06','RD1')$$,v),'22023',null,'a run refuses '||label)
+select throws_ok(format($$select public.begin_migration_run(%L,pg_temp.files(),'2026-10-06','RD1','00000000000000f1')$$,v),'22023',null,'a run refuses '||label)
  from (values ('a short plan hash','abc'),('an upper-case plan hash',repeat('A',64))) t(label,v);
-select throws_ok($$select public.begin_migration_run(repeat('a',64),'[{"role":"classdb","sha256":"xyz"}]','2026-10-06','RD1')$$,'22023',null,'a run refuses a bad file hash');
-select throws_ok($$select public.begin_migration_run(repeat('a',64),'[{"role":"classdb","sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","name":"x"}]','2026-10-06','RD1')$$,'22023',null,
+select throws_ok($$select public.begin_migration_run(repeat('a',64),'[{"role":"classdb","sha256":"xyz"}]','2026-10-06','RD1','00000000000000f1')$$,'22023',null,'a run refuses a bad file hash');
+select throws_ok($$select public.begin_migration_run(repeat('a',64),pg_temp.files(),'2026-10-06','RD1','0000000000000F1')$$,'22023',null,'a run refuses a malformed key fingerprint');
+select throws_ok($$select public.begin_migration_run(repeat('a',64),'[{"role":"classdb","sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","name":"x"}]','2026-10-06','RD1','00000000000000f1')$$,'22023',null,
  'a run refuses a file entry with extra keys (no file names)');
-select lives_ok($$select set_config('test.run',public.begin_migration_run(repeat('a',64),pg_temp.files(),'2026-10-06','RD1')::text,true)$$,'an admin starts a run');
-select is(public.begin_migration_run(repeat('a',64),pg_temp.files(),'2026-10-06','RD1'),pg_temp.run(),'the same plan resumes the open run');
+select lives_ok($$select set_config('test.run',public.begin_migration_run(repeat('a',64),pg_temp.files(),'2026-10-06','RD1','00000000000000f1')::text,true)$$,'an admin starts a run');
+select is(public.begin_migration_run(repeat('a',64),pg_temp.files(),'2026-10-06','RD1','00000000000000f1'),pg_temp.run(),'the same plan resumes the open run');
+select throws_ok($$select public.begin_migration_run(repeat('c',64),pg_temp.files(),'2026-10-06','RD2','00000000000000f2')$$,'22023','Ref key changed',
+ 'a run with another ref key is refused while an earlier run of the school stands');
 reset role;
 select is((select count(*)::integer from public.audit_log where action='migration.run_started' and entity_id=pg_temp.run()::text and actor_id='00000000-0000-4000-8000-000000000001'),1,
  'starting a run is audited once, with the actor');

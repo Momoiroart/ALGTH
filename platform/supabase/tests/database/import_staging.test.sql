@@ -31,7 +31,7 @@ select ok(not exists(select 1 from import_rpc_contract
  where not prosecdef or proconfig is distinct from array['search_path=pg_catalog']),
  'every read/write RPC is a fixed-path security definer');
 select is((select count(*)::integer from pg_proc p join pg_namespace n on n.oid=p.pronamespace
- where n.nspname='import_private'),9,'all nine private helpers are inventoried');
+ where n.nspname='import_private'),11,'all eleven private helpers are inventoried (nine import staging, plus R5 open_run and check_page)');
 select ok(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
  cross join unnest(array['anon','authenticated','service_role']) r
  where n.nspname='import_private' and has_function_privilege(r,p.oid,'execute')),

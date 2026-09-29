@@ -12,6 +12,9 @@ create table import_private.migration_runs (
  org_id uuid not null references public.orgs(id),
  created_by uuid not null,
  plan_sha256 text not null check (plan_sha256 ~ '^[0-9a-f]{64}$'),
+ -- Fingerprint of the key that made the plan's keyed refs (K11). Every run of a school uses one key, so a ref
+ -- always names the same person (Claude 22:28 P3 #8).
+ ref_key_fingerprint text not null check (ref_key_fingerprint ~ '^[0-9a-f]{16}$'),
  files jsonb not null check (jsonb_typeof(files)='array' and jsonb_array_length(files) between 1 and 8),
  go_live date not null,
  run_window text not null check (run_window ~ '^[A-Za-z0-9 _.:-]{1,40}$'),
@@ -62,8 +65,9 @@ begin
 end $$;
 revoke all on function import_private.open_run(uuid,uuid), import_private.check_page(jsonb,text[]) from public, anon, authenticated, service_role;
 
--- 2. Start (or resume) a run: the SHA-256 of the load plan, the file SHA-256s by role, the go-live date and the window.
-create function public.begin_migration_run(p_plan_sha256 text, p_files jsonb, p_go_live date, p_window text) returns uuid
+-- 2. Start (or resume) a run: the SHA-256 of the load plan, the file SHA-256s by role, the go-live date, the window
+-- and the ref-key fingerprint, which must match every earlier run of the school that was not undone.
+create function public.begin_migration_run(p_plan_sha256 text, p_files jsonb, p_go_live date, p_window text, p_key_fingerprint text) returns uuid
 language plpgsql security definer set search_path=pg_catalog as $$
 declare v_org uuid := import_private.require_admin(); v_id uuid;
 begin
@@ -72,14 +76,17 @@ begin
     or jsonb_array_length(p_files) not between 1 and 8
     or exists(select 1 from jsonb_array_elements(p_files) f where jsonb_typeof(f.value) is distinct from 'object'
      or exists(select 1 from jsonb_object_keys(f.value) k where k not in ('role','sha256'))
-     or coalesce(f.value->>'role','') !~ '^[a-z]{1,20}$' or coalesce(f.value->>'sha256','') !~ '^[0-9a-f]{64}$') then
+     or coalesce(f.value->>'role','') !~ '^[a-z]{1,20}$' or coalesce(f.value->>'sha256','') !~ '^[0-9a-f]{64}$')
+    or p_key_fingerprint is null or p_key_fingerprint !~ '^[0-9a-f]{16}$' then
   raise exception 'Invalid run' using errcode='22023';
  end if;
- perform pg_advisory_xact_lock(hashtextextended(v_org::text||':migration-run:'||p_plan_sha256, 0));
+ perform pg_advisory_xact_lock(hashtextextended(v_org::text||':migration-run', 0));
+ if exists(select 1 from import_private.migration_runs where org_id=v_org and status<>'undone' and ref_key_fingerprint<>p_key_fingerprint) then
+  raise exception 'Ref key changed' using errcode='22023'; end if;
  select id into v_id from import_private.migration_runs where org_id=v_org and plan_sha256=p_plan_sha256 and status='open';
  if v_id is not null then return v_id; end if;
- insert into import_private.migration_runs(org_id, created_by, plan_sha256, files, go_live, run_window)
- values (v_org, auth.uid(), p_plan_sha256, p_files, p_go_live, p_window) returning id into v_id;
+ insert into import_private.migration_runs(org_id, created_by, plan_sha256, ref_key_fingerprint, files, go_live, run_window)
+ values (v_org, auth.uid(), p_plan_sha256, p_key_fingerprint, p_files, p_go_live, p_window) returning id into v_id;
  insert into public.audit_log(org_id, actor_id, action, entity, entity_id, detail)
  values (v_org, auth.uid(), 'migration.run_started', 'migration_runs', v_id::text,
   jsonb_build_object('go_live', p_go_live, 'files', jsonb_array_length(p_files)));
@@ -326,11 +333,11 @@ begin
  return jsonb_build_object('classes', v_classes, 'rooms', v_rooms, 'links', v_links, 'people', to_jsonb(v_people));
 end $$;
 
-revoke all on function public.begin_migration_run(text,jsonb,date,text), public.import_rooms(uuid,jsonb),
+revoke all on function public.begin_migration_run(text,jsonb,date,text,text), public.import_rooms(uuid,jsonb),
  public.import_link_teachers(uuid,jsonb), public.import_classes(uuid,jsonb), public.close_migration_run(uuid,text,jsonb),
  public.migration_verify(uuid), public.undo_migration_run(uuid), public.record_migration_run_items(uuid,uuid,text,uuid[])
  from public, anon, authenticated, service_role;
-grant execute on function public.begin_migration_run(text,jsonb,date,text), public.import_rooms(uuid,jsonb),
+grant execute on function public.begin_migration_run(text,jsonb,date,text,text), public.import_rooms(uuid,jsonb),
  public.import_link_teachers(uuid,jsonb), public.import_classes(uuid,jsonb), public.close_migration_run(uuid,text,jsonb),
  public.migration_verify(uuid), public.undo_migration_run(uuid)
  to authenticated;
