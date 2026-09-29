@@ -1,11 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { demoOrg, runLocalSql, seedPassword } from './support/local-db';
+import { demoOrg, fixtureId, fixtureUsername, runLocalSql, seedPassword } from './support/local-db';
 
 // Real local Supabase regression. Run only in the coordinated DB writer window.
 // IDs are reserved for this suite; never reset an unknown account or Owner class.
 const admin = '00000000-0000-4000-8000-000000000001';
-const uuidTail = (n: number) => String(n).padStart(12, '0');
 const readSql = (sql: string) => {
   const env = { ...process.env };
   if (process.platform === 'win32') env.PATH = `C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH ?? ''}`;
@@ -16,13 +15,13 @@ const readSql = (sql: string) => {
 function fixture(info: TestInfo) {
   const slot = ['desktop', 'tablet', 'phone'].indexOf(info.project.name);
   expect(slot).toBeGreaterThanOrEqual(0);
-  const teacher = `bb84cafe-0000-4000-8000-${uuidTail(900 + slot)}`;
-  const classId = `ca84cafe-0000-4000-8000-${uuidTail(900 + slot)}`;
+  const teacher = fixtureId('bb84cafe', 900 + slot);
+  const classId = fixtureId('ca84cafe', 900 + slot);
   const sessions = Object.fromEntries(['draft', 'submitted', 'approved'].map((kind, index) =>
-    [kind, `5e84cafe-0000-4000-8000-${uuidTail(900 + slot * 10 + index)}`])) as Record<'draft' | 'submitted' | 'approved', string>;
+    [kind, fixtureId('5e84cafe', 900 + slot * 10 + index)])) as Record<'draft' | 'submitted' | 'approved', string>;
   const logs = Object.fromEntries(['draft', 'submitted', 'approved'].map((kind, index) =>
-    [kind, `1e84cafe-0000-4000-8000-${uuidTail(900 + slot * 10 + index)}`])) as Record<'draft' | 'submitted' | 'approved', string>;
-  const email = `decline-live-${slot}@example.test`;
+    [kind, fixtureId('1e84cafe', 900 + slot * 10 + index)])) as Record<'draft' | 'submitted' | 'approved', string>;
+  const email = `${fixtureUsername('decline-live', slot)}@example.test`;
   const title = `Synthetic decline ${info.project.name}`;
   const reason = `Synthetic review declined ${info.project.name}`;
 
@@ -81,12 +80,15 @@ async function signIn(page: Page, email: string, locale: 'en' | 'th') {
 }
 
 test('declining a pending class atomically cancels unapproved meetings and preserves approved pay', async ({ page }, info) => {
+  test.skip(process.env.CLASS_DECLINE_DB_WINDOW !== '1', 'Requires an explicitly coordinated local DB writer window.');
   test.setTimeout(240_000);
   const f = fixture(info);
   const locale = info.project.name === 'desktop' ? 'en' : 'th';
-  f.preflight();
+  let created = false;
   try {
+    f.preflight();
     f.create();
+    created = true;
     const approvedBefore = readSql(`select encode(convert_to(row_to_json(l)::text,'UTF8'),'hex') from public.teaching_logs l where id='${f.logs.approved}';`);
     const meetingBefore = readSql(`select encode(convert_to(row_to_json(s)::text,'UTF8'),'hex') from public.sessions s where id='${f.sessions.approved}';`);
     const auditBefore = Number(readSql(`select count(*) from public.audit_log where entity='classes' and entity_id='${f.classId}' and action='class.urgent_declined';`));
@@ -107,14 +109,14 @@ test('declining a pending class atomically cancels unapproved meetings and prese
     expect(readSql(`select status||':'||needs_admin_review from public.classes where id='${f.classId}';`)).toBe('active:true');
     await review.getByRole('button', { name: locale === 'en' ? 'Decline class' : 'ปฏิเสธชั้นเรียน' }).click();
     await dialog.locator('textarea[name="reason"]').fill('   ');
-    await dialog.locator('button.primary').click();
+    await dialog.locator('button.danger').click();
     await expect(dialog.locator('textarea[name="reason"]')).toBeFocused();
     await expect(dialog.locator('textarea[name="reason"]')).toHaveAttribute('aria-invalid', 'true');
     expect(Number(readSql(`select count(*) from public.audit_log where entity='classes' and entity_id='${f.classId}' and action='class.urgent_declined';`))).toBe(auditBefore);
 
     await dialog.locator('textarea[name="reason"]').fill(`  ${f.reason}  `);
     const request = page.waitForResponse(response => response.request().method() === 'POST' && response.url().endsWith('/rpc/decline_urgent_class'));
-    await dialog.locator('button.primary').click();
+    await dialog.locator('button.danger').click();
     const response = await request;
     expect(response.status()).toBe(200);
     expect(response.request().postDataJSON()).toEqual({ p_class: f.classId, p_reason: f.reason });
@@ -162,6 +164,6 @@ test('declining a pending class atomically cancels unapproved meetings and prese
   } finally {
     // Class/log/session rows and the dedicated auth identity are removed. Append-only
     // audit rows remain as synthetic evidence; assertions use per-run deltas.
-    f.cleanup();
+    if (created) f.cleanup();
   }
 });

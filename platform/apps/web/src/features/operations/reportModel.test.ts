@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { groupReports, hasNoPayTemplate, reportableSessions, urgentClassError } from './reportModel';
+import { groupReports, hasNoPayTemplate, reportableSessions, urgentClassError, reportDisplayStatus } from './reportModel';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '../auth/AuthProvider';
 import { PayTab } from './PayTab';
 import { LogForm } from './LogsTab';
+import { MemoryRouter } from 'react-router';
 import type { OpsData } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
@@ -87,7 +88,7 @@ describe('grouped report history', () => {
   it('renders real income component details for drafts, submissions, approvals and returned reports', () => {
     const logs = ['draft', 'submitted', 'approved', 'rejected'].map((status, i) => ({ id: String(i), status, session_id: String(i), author_id: 'teacher', lessons: ['synthetic-lesson'], present: 1, total: 2, note: 'Synthetic report note', payable: status === 'approved', pay_amount: 456, review_reason: status === 'rejected' ? 'Synthetic review reason' : '' }));
     const data = { teaching_logs: logs, sessions: logs.map(l => ({ id: l.id, class_id: 'class', starts_at: '2026-01-02T00:00:00Z', ends_at: '2026-01-02T01:30:00Z', pay_kind: 'regular' })), classes: [{ id: 'class', name: 'Synthetic class' }], profiles: [{ id: 'teacher', display_name: 'Demo Teacher' }], pay_rates: [], payouts: [] } as unknown as OpsData;
-    const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale: 'en', children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }));
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { children: createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale: 'en', children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }) }));
     for (const status of ['draft', 'submitted', 'approved', 'rejected']) expect(html).toContain(`data-status="${status}"`);
     expect(html).toContain('Synthetic review reason');
     expect(html).toContain('Synthetic report note');
@@ -95,6 +96,34 @@ describe('grouped report history', () => {
     expect(html).toContain('Calculated during approval');
     expect(html).toContain('Export approved logs');
     expect(html).toContain('Lock a finished pay period');
+  });
+});
+
+describe.each([['en', reportsEn], ['th', reportsTh]] as const)('cancelled history and report destination (%s)', (locale, copy) => {
+  it.each(['draft', 'rejected'])('shows neutral retained %s history and no editable/payable instruction', (status) => {
+    const data = { teaching_logs: [{ id: 'log', status, session_id: 'session', author_id: 'teacher', present: 1, total: 1 }],
+      sessions: [{ id: 'session', class_id: 'class', status: 'cancelled', starts_at: '2026-09-01T02:00:00Z', ends_at: '2026-09-01T03:30:00Z' }],
+      classes: [{ id: 'class', name: 'Synthetic cancelled class' }], profiles: [], pay_rates: [], payouts: [] } as unknown as OpsData;
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { children: createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale, children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }) }));
+    const report = html.match(/<article class="report-item"[^]*?<\/article>/)?.[0];
+    expect(report).toContain(copy.cancelledHistory);
+    expect(report).toContain(copy.cancelledAmount);
+    expect(report).toContain(copy.cancelledReportHelp);
+    expect(report).not.toContain(copy.changes);
+    expect(report).not.toContain(copy.resubmitHelp);
+    expect(report).not.toContain(copy.pendingAmount);
+    expect(reportDisplayStatus({ status }, { status: 'cancelled' })).toBe('cancelled-history');
+    expect(reportDisplayStatus({ status: 'approved' }, { status: 'cancelled' })).toBe('approved');
+    expect(reportDisplayStatus({ status: 'rejected' }, { status: 'scheduled' })).toBe('rejected');
+  });
+  it('opens the linked class reports, including approvals, without another class leaking into the list', () => {
+    const data = { teaching_logs: ['chosen', 'other'].map(id => ({ id, status: 'approved', session_id: id, author_id: 'teacher', present: 1, total: 1, note: `synthetic-note-${id}` })),
+      sessions: ['chosen', 'other'].map(id => ({ id, class_id: id, status: 'scheduled', starts_at: '2026-09-01T02:00:00Z', ends_at: '2026-09-01T03:30:00Z' })),
+      classes: ['chosen', 'other'].map(id => ({ id, name: `Synthetic ${id}` })), profiles: [], pay_rates: [], payouts: [] } as unknown as OpsData;
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/admin/pay?class=chosen'], children: createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale, children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }) }));
+    expect(html).toContain('synthetic-note-chosen');
+    expect(html).not.toContain('synthetic-note-other');
+    expect(html).toContain('data-status="approved"');
   });
 });
 

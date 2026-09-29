@@ -326,7 +326,7 @@ for (const locale of ['en', 'th'] as const) {
     await card.locator('button.primary').click();
     await expect(page.locator('.ops-message')).toHaveText(ops.saveError);
     expect(state.reviews).toEqual([{ p_log: logId, p_approve: true }]);
-    const review = card.getByRole('link', { name: copy.reviewClass, exact: true });
+    const review = card.getByRole('link', { name: copy.confirmOrDeclineClass, exact: true });
     await expect(review).toHaveAttribute('href', `/admin/classes?class=${secondClass}`);
     await review.click();
     await expect(page).toHaveURL(new RegExp(`/admin/classes[?]class=${secondClass}$`));
