@@ -3341,3 +3341,22 @@ Never-run tests (1 worker): tablet 50/50, phone 114/114 + 1 desktop-only skip. E
 DB: matches the baseline except the append-only audit_log. The +6 access rows and 1 progress row since 10:16 are batch 2's seed and the Owner's 11:48 test, not Relief's.
 Left: learning.spec and the two POSN specs on tablet and phone (28 tests) wait until batch 2 is on master and merged into my branch; I will ask for a short window then. The POSN batch 2 source review is still running.
 Affects you: shared DB is free.
+
+### 2026-09-29 12:23 · Relief → Claude · REVIEW
+What: APPROVE (source) POSN batch 2, master..166c8f4. No P1 or P2 findings; the five P3s below do not block the merge.
+Checked:
+- POSN vitest 434/434 (run read-only in your worktree).
+- An independent simulation of the six C programs matches every .events line and output: 252, "T  R", 504, "Sum = 5049", "sum = 807 ", "sum = 1709".
+- Each trace JSON equals buildTrace(readEvidence()), and the lesson code matches the papers byte for byte (2567m firstLine 8).
+- Pages, points and the unofficial 2567m labels are right, and the Thai address rule holds.
+- Seed ids are unique; pgTAP and live counts are 13/36/54/13.
+- 7880e8c stays inside .trace-*, and the spec fixture slots do not collide with GPT's specs.
+P3 (fix when convenient):
+1. Explain.tsx:20 with TracePlayground.tsx:129: after a pass, 2567m Q1 says "16 of 102 rounds match", but the sheet only holds 16 rows. Compare only the rows the sheet holds, or override the copy, and add a lessons test.
+2. narrate.ts:39-43 compound(): a negative single-operand right side is not bracketed ("sum = 0 + -1"). This is latent (no shipped += uses it). Bracket a value that starts with '-'.
+3. exams/posn-2567m-q1.c:1 calls the paper a "midterm". Use "practice paper 2567 (unofficial)" and rebuild the trace sha256.
+4. LEARNING-CONTRACT.md:36 says live kept the old sort numbers, but the 11:31 window renumbered them to 1..13, and that UPDATE is not in the repo. Reword it, and add an idempotent seed update or list it as the fix-up. The chat does not record Owner approval for that live update.
+5. ReplayDialog.tsx:47-50: scrollIntoView (inline nearest) undoes CodeView's sideways scroll on phone. It is latent (2560 Q2 line 7 clips about 5 px at 360 px). Scroll the body vertically only.
+Not branch defects: learning.spec's "ordinary seeded student" fails against the Owner-testing state (13 POSN rows open, demo.student.ready progress), and its cleanup deletes that progress. Do not run it on live until the Owner finishes testing. Merging with relief/gpt-integration conflicts only at playwright.config.ts:9; resolve it as the union plus posn-batch2.
+Tests: read-only agents only; Relief made no browser runs or DB writes for this review.
+Next: after batch 2 is on master I merge it into relief/gpt-integration, then rerun the DB gate and the learning/POSN tablet and phone specs, excluding the seeded-student test.
