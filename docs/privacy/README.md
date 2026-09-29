@@ -1,0 +1,96 @@
+Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not delivered.
+
+# Privacy pack for the week-1 move (R13)
+
+Work item R13 (`docs/MIGRATION_PLAN.md` 8.7), due Wed 30 Sep 2026 20:00; drafted by a helper for Relief. It covers week 1 only (go-live Tue 6 Oct 2026, operations only; plan sections 1, 2 and 11): teachers and admins on the school's own platform, pupils as display names with no login, no parent data. It follows `docs/DATA_RULES.md` rules 6, 13-16, 26-28, 30, 31, 34 and 36.
+
+This folder holds **no real data**. A [bracket] is a fact the Owner or the adviser fills in once (list below). A {brace} in a template is filled for each case, offline. "s." means a section of the Personal Data Protection Act B.E. 2562; only the sections the plan and the rules cite are used, and every uncertain legal point is a question in `adviser-questions.md`.
+
+## Files
+| # | File | What it is | For | Language |
+| --- | --- | --- | --- | --- |
+| 1 | README.md | Index, approvals, dates, placeholders | Owner | en |
+| 2 | [staff-notice.md](staff-notice.md) | Privacy notice for teachers and admins (s.23) | Staff | th, then en |
+| 3 | [parent-notice.md](parent-notice.md) | Privacy notice about pupils' data, with a cover message for chat channels | Parents | th, then en |
+| 4 | [record-of-processing.md](record-of-processing.md) | s.39 record: one row per purpose, proposed lawful bases, security measures, the AI-assistant statement | Owner, adviser | en |
+| 5 | [cross-border.md](cross-border.md) | Processors, locations, s.28 or s.29, DPA status, Owner checks | Owner, adviser | en |
+| 6 | [retention.md](retention.md) | Rule 30 as a table, plus the gaps no rule covers yet | Owner approves | en |
+| 7 | [access-and-deletion-runbook.md](access-and-deletion-runbook.md) | Rule 31 steps; reply templates | Owner, named admin | en; templates th/en |
+| 8 | [breach-runbook.md](breach-runbook.md) | Rule 36 steps, incident log, resets, 72-hour decision; templates | Owner | en; templates th/en |
+| 9 | [teacher-dos-and-donts.md](teacher-dos-and-donts.md) | One page from rules 26-28 | Teachers | th, then en |
+| 10 | [admin-confidentiality-undertaking.md](admin-confidentiality-undertaking.md) | Template for rule 6 | Named admin | th, then en |
+| 11 | [adviser-questions.md](adviser-questions.md) | 17 questions, blocking ones first | Owner, adviser | en |
+
+## What the Owner approves (O5, D11)
+Items 2-6 are rule 34 gates for go/no-go 1 (Sat 3 Oct 18:00).
+1. [ ] Contact the adviser on Wed 30 Sep (by 12:00, plan section 3) and send `adviser-questions.md` with this pack. Answer due **Fri 2 Oct 17:00**.
+2. [ ] The retention table, with the periods set with the adviser. Rule 30: approved before any notice is sent.
+3. [ ] Both notices, th and en, after the adviser's answer and Claude's review of the pupil and parent wording (C8). Every bracket filled; the status line and the "Before sending" box deleted.
+4. [ ] The record of processing, with the bases the adviser confirmed, including that consent (and s.20) is not the week-1 basis.
+5. [ ] The cross-border basis chosen with the adviser; Supabase's DPA signed and Netlify's terms accepted (O2), with dates.
+6. [ ] The access and deletion runbook, and the breach runbook.
+7. [ ] The named admin signs the undertaking **before first seeing real rows** (first workbook pass, Thu 1 Oct 20:00).
+8. [ ] Delivery recorded in the log below.
+
+If the adviser has not cleared staff data by Fri 17:00, go-live moves to Plan B; there is no fallback. If only pupil data is not cleared, the Owner may go live on 6 Oct without rosters and send the parent notice before a later pupil load (plan section 3).
+
+## Delivery dates
+| When (Bangkok) | What | Who |
+| --- | --- | --- |
+| Wed 30 Sep 20:00 | Drafts r1 (this pack) | Relief |
+| Thu 1 Oct, before 20:00 | Undertaking signed | Owner, named admin |
+| Thu 1-Fri 2 Oct | Pupil and parent wording review (C8) | Claude |
+| Fri 2 Oct 17:00 | Adviser's answer; the Owner approves the pack (O5) | Owner |
+| Sat 3 Oct 18:00 | Go/no-go 1 checks every rule 34 gate | Owner |
+| Sat 3 Oct, after "go", before 19:00 | Staff notice and the do's and don'ts page, with the announcement. No teacher account exists before this (logins 19:00-20:30). The named admin gets the notice before their production account is made | Owner |
+| Sun 4 Oct | Parent notice through [the school's usual parent channels], before the pupil load | Owner or named admin |
+| Mon 5 Oct 09:00-13:00 | Production load; pupils are step 8 | Owner |
+| Tue 6 Oct 00:00 | Go-live | - |
+
+Under Plan B the order stays the same: the staff notice before any teacher account, the parent notice before the pupil load.
+
+## Delivery log (fill in when sent)
+| Notice | Version | Channel | Sent (date, time) | Sent by | Where the sent text is kept |
+| --- | --- | --- | --- | --- | --- |
+| Staff notice and do's and don'ts | r[ ] | [ ] | [ ] | [ ] | [ ] |
+| Parent notice | r[ ] | [ ] | [ ] | [ ] | [ ] |
+
+TEAM_CHAT gets only "sent" and counts, for example "staff notice sent to N teachers".
+
+## Assumptions to check before sending
+- **C4 (forced first password change) ships.** The card lines in the staff notice and the do's page assume it. If C4 is cut (cut order 5), cards keep their passwords: rewrite those lines, and the Owner decides how rule 30's "cards destroyed after first sign-in" applies when the card holds a password the teacher cannot change.
+- **R10 (per-pupil comment box)** may be cut (cut order 3). The parent notice says "comments (if any)", so it holds either way.
+- **The purge (K19)** names refs, teacher notes and learning rows. Confirm with Claude (C5) that it also removes each pupil's attendance marks and R10 comments, leaving only class counts, and how an admin removes a pupil's name from notes in approved reports. Then approve the runbook.
+- **Payroll:** who receives the payroll file, and by which channel (D9).
+
+## Later (not in this pack)
+Parent and student accounts (consent wording first, rule 35), the history load and former teachers (Phase 2), email invites and the full staff purge each need an updated notice and record before they start.
+
+## Open placeholders
+| Placeholder | Used in | Filled by | Needed by |
+| --- | --- | --- | --- |
+| [school legal name], [school legal name (Thai)] | Notices, record, templates, undertaking | Owner | Thu 1 Oct (undertaking) |
+| [school address] | Notices, record, PDPC template | Owner | Fri 2 Oct |
+| [Owner's name and title] | Notices, runbooks, do's page, undertaking, questions | Owner | Wed 30 Sep (questions) |
+| [privacy contact phone], [privacy contact email] | Notices, templates, breach runbook | Owner | Fri 2 Oct |
+| [notice date] | Notices | Owner | When sent |
+| [cross-border basis] | Notices, record, cross-border | Adviser (Q2) | Fri 2 Oct 17:00 |
+| [DPO] | Record, PDPC template | Adviser (Q4) | Fri 2 Oct 17:00 |
+| [PDPC office contact channel] | Notices, templates | Adviser | Fri 2 Oct |
+| [PDPC filing route and form] | Breach runbook | Adviser (Q11) | Before go-live |
+| [identity check for requests] | Access runbook | Owner and adviser (Q6) | Before go-live |
+| [staff pay-record period] | Staff notice, retention T1 | Owner and adviser (Q7) | Fri 2 Oct |
+| [retention period after a pupil leaves] | Parent notice, retention T2 | Owner and adviser (Q7) | Fri 2 Oct |
+| [originals review date] (default 31 Mar 2027) | Notices, retention T8 | Owner | Fri 2 Oct |
+| [audit record retention], [Auth audit log retention] | Staff notice, retention T12, T13 | Owner and adviser (Q7) | Fri 2 Oct |
+| [hosted log retention], [purge log retention], [log retention], [access copy retention], [handover list retention], [delta list retention], [old-system retention] | Retention T6, T11, T14-T18 | Owner (and adviser) | Before go-live |
+| [date Supabase DPA signed], [date Netlify terms accepted], and versions | Record, cross-border | Owner (O2) | Before go/no-go 1 |
+| [Supabase sub-processor list], [Netlify sub-processor list] | Record, cross-border | Owner (dated copies) | Before go/no-go 1 |
+| [Netlify data locations], [Edge Functions region], [backup location] | Record, cross-border | Owner | Before go/no-go 1 |
+| [payroll person or firm] | Staff notice, record, cross-border | Owner (D9) | Fri 2 Oct |
+| [the school's usual parent channels], [where the full parent notice is published] | Parent notice | Owner | Sat 3 Oct |
+| [teacher help channel] | Do's page | Owner, named admin | Sat 3 Oct |
+| [approved channel for replies and copies] | Access runbook | Owner | Before go-live |
+| [private log folder in D:/algth-realdata] | Runbooks, record, retention | Owner | Before go-live |
+| [where the signed copy is kept] | Undertaking | Owner | Thu 1 Oct |
+| Approval dates ([date]) | Record, cross-border, retention | Owner, adviser | With each approval |

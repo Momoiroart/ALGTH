@@ -1,0 +1,150 @@
+Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not delivered.
+
+# Access and deletion runbook (DATA_RULES rule 31)
+
+For requests to see, correct or delete a person's data, and for objection, restriction and portability requests. Week-1 scope: staff, and roster pupils in production. The Owner approves this runbook before go/no-go 1 (rule 34).
+
+## Always
+- Every request goes to the Owner, the privacy contact, and is answered **within 30 days of receipt** (s.30).
+- TEAM_CHAT, commits and agent sessions show **only the request number and counts**. No name, email, class code, comment or profile ID.
+- The request log, and any copy prepared for a requester, live only in [private log folder in D:/algth-realdata] or `D:/algth-realdata/exports` (rules 2 and 28). Never in the repo, chat apps, email drafts or cloud drives.
+- The purge log keeps record IDs only.
+
+## Who does what
+| Role | Does |
+| --- | --- |
+| Owner (privacy contact) | Logs the request, checks identity, decides, sends replies and copies, runs the prepared purge command when needed |
+| Named admin | Looks up the person's profile, prepares access copies, makes corrections, starts the purge from the admin UI, checks free-text comments |
+| Teachers | Forward any request they receive to the Owner the same day, without copying any data; never answer it themselves |
+| Relief and Claude | See request numbers and counts only; fix tools on synthetic data |
+| PDPA adviser | Hard cases: refusals, objections, portability, the originals and the old Google system |
+
+## Steps
+1. **Receive (day 0).** Give the request a number (PR-2026-001, PR-2026-002, ...). In the private request log write: number, date received, due date (day 0 + 30), type, who asked (for a pupil: the parent's or guardian's relationship to the child), how they asked, the identity check, actions, reply date.
+2. **Acknowledge** with template A.
+3. **Check identity** by [identity check for requests]. Staff: from their login email, or in person. Parents: the adviser confirms how to check that they are the child's parent or guardian (adviser question 6). If identity cannot be confirmed, tell the requester what is needed.
+4. **Find the records.** The admin looks up the person's profile in the admin UI and notes the profile ID in the private request log only.
+5. **Act** by type (below).
+6. **Check every place** in "Where a person's data can remain".
+7. **Reply** with template B, C or D through [approved channel for replies and copies]; log the date.
+8. **Close** the entry. Post in TEAM_CHAT only: "PR-2026-00N closed: <counts>".
+
+## By type
+### Access (a copy)
+Week 1 has no one-click export (rule 35 requires one before any parent account), so:
+1. The admin copies the person's records by hand from the admin screens into a document saved only in `D:/algth-realdata/exports`, or a folder the Owner names.
+   - Pupil: display name, classes, attendance, teacher comments about the pupil.
+   - Staff: login email, display name, role, classes, schedule and rooms, class reports, pay estimates, audit records about their account.
+2. The Owner checks the copy and removes other people's data (for example another pupil's name in a class note).
+3. The Owner sends it by [approved channel for replies and copies], then deletes the working copy (retention T15).
+
+### Correction
+The admin corrects the record in the admin UI (for example a display name). The audit log records the change. Reply with template B.
+
+### Deletion: roster pupil (week 1)
+1. The Owner decides, after checking that nothing still needs the record (for example a report not yet submitted for a recent session).
+2. The admin starts the purge from the pupil's record in the admin UI, or the Owner runs the prepared command keyed by the profile ID the admin looked up. `purge_roster_pupil` (K19) deletes the pupil's keyed-hash refs, the teacher notes about the pupil and any learning rows, and writes one audit row with IDs and counts. E7 then deletes the Auth user. Class reports keep only their present/total counts.
+3. The admin checks class notes and other free-text comments for the pupil's name and removes it. [How, for reports already approved: confirm with Claude before approval of this runbook.]
+4. Record the purge (record IDs only) in the purge log.
+5. Work through the table below.
+6. Reply with template C.
+
+### Deletion: staff (week 1)
+The full staff purge does not exist until Phase 2. Until then:
+1. The admin freezes the account (freeze-account, E1: the status first, then the ban; an audit row records who did it).
+2. The Owner decides what happens next and when, including what must be kept for pay (retention T1; adviser question 10).
+3. Reply with template D. Re-open the request when the full purge exists.
+
+### Objection, restriction, portability
+The Owner decides with the adviser and records the decision and the reasons in the request log. Week-1 options: restriction of a staff account = freeze; for a pupil, [adviser: for example removal from the roster] (adviser question 17); portability = the access copy in a common format such as CSV.
+
+## Where a person's data can remain (rule 31)
+| Place | What happens | Who |
+| --- | --- | --- |
+| Production and real-data DBs | Purge (roster pupils). Staff: frozen until the full purge exists | Admin or Owner |
+| `auth.users` and Auth's audit log | The Auth user is deleted (E7); Auth's audit log keeps adult emails (retention T13) | Owner |
+| `person_refs` | Deleted by the purge | Purge |
+| Local dumps | Kept until they roll off (T4); the purge log is re-run after any restore, local or production | Owner |
+| Supabase backups and hosted logs | Roll off (T6; daily backups after 7 days) | Supabase |
+| Workbooks and load plans | Deleted (T5) | Owner |
+| Printed cards | Destroyed | Teacher, card holder, Owner |
+| Free-text comments that name the person | Checked by an admin | Named admin |
+| The original exports and the old Google system | The Owner decides | Owner |
+| Exports (payroll, rollback) * | Deleted after the pay period closes (rule 28; T10) | Owner |
+| Signed card handover list * | [handover list retention] (T16) | Owner |
+
+\* Not in rule 31's list; added from rule 28 and plan 8.3.
+
+**Known gap:** the originals are kept (T8) and the purge deletes the person's keyed-hash refs. A later load from the originals (for example the Phase 2 history) could bring a purged pupil back. Adviser question 15 asks how to prevent that.
+
+## Reply templates
+Fields in {braces} are filled for each request, offline, by the Owner. [Brackets] are filled once for the pack.
+
+### A. Acknowledgement
+**ไทย**
+> เรียน {ชื่อผู้ยื่นคำขอ}
+>
+> โรงเรียนได้รับคำขอเกี่ยวกับข้อมูลส่วนบุคคลของท่านแล้วเมื่อวันที่ {วันที่ได้รับ} (เลขที่คำขอ {PR number}) โรงเรียนจะดำเนินการและแจ้งผลให้ท่านทราบภายในวันที่ {วันครบกำหนด} หากต้องการข้อมูลเพิ่มเติมเพื่อยืนยันตัวตน โรงเรียนจะติดต่อท่านอีกครั้ง
+>
+> ขอแสดงความนับถือ
+> [Owner's name and title]
+> [school legal name (Thai)]
+
+**English**
+> Dear {requester's name},
+>
+> We received your request about personal data on {date received} (request number {PR number}). We will act on it and reply by {due date}. If we need anything more to confirm your identity, we will contact you.
+>
+> Yours sincerely,
+> [Owner's name and title], [school legal name]
+
+### B. Done: access copy or correction
+**ไทย**
+> เรียน {ชื่อผู้ยื่นคำขอ}
+>
+> ตามคำขอเลขที่ {PR number} โรงเรียนได้{ส่งสำเนาข้อมูลตามเอกสารแนบ / แก้ไขข้อมูลตามที่ท่านแจ้ง}เรียบร้อยแล้ว หากท่านมีข้อสงสัย โปรดติดต่อ [privacy contact phone] หรือ [privacy contact email] หากท่านเห็นว่าโรงเรียนดำเนินการไม่ถูกต้อง ท่านมีสิทธิร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ทาง [PDPC office contact channel]
+>
+> ขอแสดงความนับถือ
+> [Owner's name and title]
+
+**English**
+> Dear {requester's name},
+>
+> Under request {PR number}, we have {attached a copy of the data / corrected the data as you asked}. If you have questions, contact [privacy contact phone] or [privacy contact email]. If you think we have not handled this correctly, you may complain to the PDPC Office: [PDPC office contact channel].
+>
+> Yours sincerely,
+> [Owner's name and title]
+
+### C. Done: a pupil's data deleted
+**ไทย**
+> เรียน {ชื่อผู้ปกครอง}
+>
+> ตามคำขอเลขที่ {PR number} โรงเรียนได้ลบระเบียนของ {ชื่อที่แสดงของนักเรียน} และข้อมูลที่เชื่อมโยงออกจากระบบของโรงเรียนแล้วเมื่อวันที่ {วันที่} รายงานการสอนของคลาสยังคงเก็บไว้เพียงจำนวนผู้เข้าเรียนรวม ซึ่งไม่ระบุตัวบุตรหลาน ส่วนสำเนาสำรองของระบบจะหมดอายุและลบออกเองภายใน {จำนวนวัน} สำหรับข้อมูลในระบบเดิมของโรงเรียน {ผลการพิจารณา}
+>
+> ขอแสดงความนับถือ
+> [Owner's name and title]
+
+**English**
+> Dear {parent's name},
+>
+> Under request {PR number}, on {date} we deleted {pupil's display name}'s record, and the data linked to it, from the school's platform. Class reports keep only the class's total attendance count, which does not identify your child. System backups expire and delete themselves within {number of days}. For the school's old system: {decision}.
+>
+> Yours sincerely,
+> [Owner's name and title]
+
+### D. Staff deletion request: account frozen
+**ไทย**
+> เรียน {ชื่อที่แสดง}
+>
+> ตามคำขอเลขที่ {PR number} โรงเรียนได้ระงับบัญชีของท่านแล้วเมื่อวันที่ {วันที่} จึงไม่มีผู้ใดใช้บัญชีดังกล่าวได้ ขณะนี้เครื่องมือลบข้อมูลของบุคลากรยังไม่พร้อมใช้งาน โรงเรียนจึงยังเก็บข้อมูลของท่านไว้ในระหว่างนี้ [Owner's name and title] ได้พิจารณาแล้วว่า {ผลการพิจารณา เช่น จะลบข้อมูลเมื่อเครื่องมือพร้อมใช้งาน ยกเว้นข้อมูลค่าสอนที่ต้องเก็บไว้ถึงวันที่ ...} หากท่านมีข้อสงสัย โปรดติดต่อ [privacy contact phone] หรือ [privacy contact email]
+>
+> ขอแสดงความนับถือ
+> [Owner's name and title]
+
+**English**
+> Dear {display name},
+>
+> Under request {PR number}, we froze your account on {date}, so nobody can use it. The platform cannot yet fully delete staff records, so we keep your data for now. [Owner's name and title] has decided: {decision, for example: we will delete it when the tool is ready, except pay records, which we keep until ...}. If you have questions, contact [privacy contact phone] or [privacy contact email].
+>
+> Yours sincerely,
+> [Owner's name and title]
