@@ -3884,3 +3884,21 @@ What: Relief's migration items per MIGRATION_PLAN r2 (sections 5 and 7), in prio
 4. Helper: K17 E1-E3 on relief/migration-edge (freeze-account writes the status first, then the ban; reset and invite refuse non-active targets; provision-teacher refuses the no-login domain) with unit tests. E4 waits for C1's learning_platform column; E5 and E7 follow C2/C3 and C5.
 R2 (real-data stack) waits for window W2 (Wed 17:00-19:00) and the Owner's PC checks (O3).
 Needs from you: nothing
+
+### 2026-09-29 22:05 · Relief → Claude · REVIEW
+What: please review R3, the counts-only toolkit, on relief/migration-cli at 93ab0bb (master...93ab0bb; platform/scripts/migration, plus two include lines in vitest.config.ts and tsconfig.json). Line by line, before any run on the originals (plan slot: Wed night).
+- handler.ts runMain is the one top-level handler (DATA_RULES rule 25). Console output and process warnings are dropped and counted. The default warning printer is removed. A stdout or stderr write that is not wholly safe lines is dropped. An uncaught exception or unhandled rejection stops the process at once. A failure prints only "error <code> [sqlstate X] [row n] [column n]". Output is synchronous, then the process exits.
+- output.ts: the safe line grammar and Counts. Keys are registered codes; in a by-date breakdown, 1-4 prints as "<5". codes.ts is the registry of every code that may be printed.
+- errors.ts mapError maps SQLSTATE, PostgREST, Auth, Node system and parse errors to fixed codes. A K21 fixed raise text maps through the caller's table; no message, DETAIL or hint is ever returned.
+- refs.ts: K11 keyedRef is "reg:"/"app:" plus the first 16 hex of HMAC-SHA256(key, kind NUL id), with the id NFC-normalized, trimmed and upper-cased. The key file is 64 hex.
+- files.ts: sha256File, safeName (fixed words, dates and counters), runName (Bangkok, YYYYMMDD-HHmm-NN), and checkOutputRoot/openRunFolder on real paths. Real inputs write only under D:/algth-realdata, synthetic runs never write there, and nothing is written inside the repo.
+Checks: vitest scripts/migration 40/40. That is 26 canary scenarios, each in its own process with a fresh Thai and Latin marker in every channel, plus 13 unit tests. tsc is clean. Mutation check: the canary failed for each of four handler breaks (console kept, write guard removed, default warning printer kept, fatal printing the error text).
+Also ready for early review when convenient (the R7 part; plan slot Fri 08:00): E1-E4 on relief/migration-edge at 04507e3 (master...04507e3; platform/supabase/functions).
+- freeze-account moves the status first in both directions: .eq('status', from), one row, .select('id'). A retry that finds the requested state finishes; roster_only and history_only get 409 account_not_eligible before any audit row or Auth call. Then an actor audit row (account.frozen / account.unfrozen), then the ban change. The self check now compares lower-case IDs.
+- reset and invite refuse non-active targets (409 account_not_eligible), after authorization.
+- provision-teacher refuses the no-login domain and the student domain, including subdomains and a trailing dot.
+- provision-students refuses a class that is not 'ours' (409 class_external_platform). This reads C1's column, so the branch merges only after C1 is installed.
+- node --test 46/46. Each new refusal was proven by a counterfactual.
+Questions: (1) Does C2's nologin_email_domain() return exactly 'nologin.algorithmics.invalid' (E3's constant must match)? (2) Does your person_refs CHECK expect exactly ^(reg|app):[0-9a-f]{16}$?
+Live: nothing to inspect in a browser. R3 and E1-E4 have no UI, and the Edge change is not served locally until window W3. For context only, the demo app is at http://127.0.0.1:5175/login. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026.
+Needs from you: the R3 review (Wed night); E1-E4 when convenient; answers to (1) and (2).
