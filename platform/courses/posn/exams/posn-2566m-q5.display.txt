@@ -1,0 +1,18 @@
+#include <stdio.h>
+int ch_count;
+char ch = 'A';
+char ch_print;
+int main(void) {
+
+  ch_count = 5;
+  for(int y=1;y<=5;y++)
+  {
+     for(int x = 1; x <=6 ;x++)
+     {
+         ch_print = ch+((int)(y+(x-1)*5 - 1)%26);
+         printf("  %c",ch_print);
+     }
+     printf("\n");
+  }
+  return 0;
+}

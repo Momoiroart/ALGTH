@@ -10,7 +10,7 @@ rem   <id>.log, <id>.trace.log  compiler messages                (must hold the 
 rem   <id>.paper.log            compile-only check of the code exactly as printed on the paper
 rem Binaries and objects go to exams\build\ (git-ignored).
 setlocal
-set "EXAMS=posn-2560-q1 posn-2560-q2 posn-2560-q3 posn-2560-q9 posn-2562-q2 posn-2567m-q1 posn-2567m-q7 posn-2564-q2 posn-2564-q6 posn-2564-q1 posn-2565-q1 posn-2565-q2 posn-2566m-q7 posn-2566m-q6 posn-2563-q2 posn-2563-q3"
+set "EXAMS=posn-2560-q1 posn-2560-q2 posn-2560-q3 posn-2560-q9 posn-2560-q4 posn-2562-q2 posn-2562-q8 posn-2567m-q1 posn-2567m-q7 posn-2564-q2 posn-2564-q6 posn-2564-q1 posn-2565-q1 posn-2565-q2 posn-2565-q9 posn-2566m-q7 posn-2566m-q6 posn-2566m-q5 posn-2563-q2 posn-2563-q3"
 set "PATH=C:\Program Files (x86)\Microsoft Visual Studio\Installer;C:\Windows\System32;C:\Windows;%PATH%"
 where cl >nul 2>nul || call "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\Build\vcvars64.bat" >nul
 where cl >nul 2>nul || (echo cl.exe not found & exit /b 1)

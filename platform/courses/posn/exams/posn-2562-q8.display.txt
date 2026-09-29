@@ -1,0 +1,15 @@
+#include "stdio.h"
+#include "conio.h"
+main()
+{
+    int x,y,A;
+    A = 0;
+    for(y=0; y<=50; y=y+3)
+        for(x=50; x>0; x=x-2)
+        {
+            if((x%6) == (y%6))
+                A++;
+        }
+    printf(" %d",A);
+    getch();
+}

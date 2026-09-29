@@ -1,0 +1,10 @@
+#include <stdio.h>
+int x,y,sum = 0;
+int main(void) {
+  for(x = 0; x <= 20; x++)
+     for(y=100; y > -1; y--)
+         if ((x%3 == 0)&&(y%41)==0)
+             sum = sum + x + y;
+  printf("Sum = %d\n",sum);
+  return 0;
+}
