@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(44);
+select plan(49);
 
 -- Ops-first migration, C5: purge_roster_pupil (contract K19 in docs/MIGRATION_PLAN.md section 6, as amended by Claude
 -- on 29 Sep 20:37; DATA_RULES rules 25 and 31; K21 for errors). Written from the contract, not from the migration.
@@ -10,8 +10,12 @@ select plan(44);
 -- audit row with IDs and counts; E7 then deletes the Auth user, which cascades memberships, attendance, guardian
 -- links and parent invitations. Service functions run as service_role only with p_actor re-checked as an active admin
 -- of the school (K14 pattern), so a refused actor is asserted as 42501. The contract fixes no SQLSTATE for a refused
--- target, reason or replay, nor the argument types or the return shape: those accept the plausible refusal codes
--- (42501, 22023, P0002, 55000; 22001/22004/23514 for the reason) and anything else, including no error, fails.
+-- target or reason, nor the argument types: those accept the plausible refusal codes (42501, 22023, P0002, 55000;
+-- 22001/22004/23514 for the reason) and anything else, including no error, fails.
+-- Two behaviours E7 is built against come from platform/docs/FOUNDATION-CONTRACT.md K19 and are asserted exactly: a
+-- staff reference to the pupil stops the purge with 55000 before anything changes, and a repeat call with nothing
+-- left returns already_purged true with zero counts and writes no audit row (a repeat that finds new rows deletes
+-- them and writes one audit row marked repeat).
 -- The reason bounds (1-500) come from MIGRATION_CORE_DESIGN r2 section 3.6.
 -- Seed people: 1 admin A (+teacher), 2 teacher of class A, 3 teacher of other class, 4 and 5 active pupils,
 -- 6 parent A, 7 frozen admin, 8 admin B, 9 pupil B. Synthetic fixtures use ...0c0x ids: C1 the pupil to purge,
@@ -86,6 +90,67 @@ end $t$;
 -- Numbers in a result that are not zero (the request number, if numeric, is ignored).
 create function pg_temp.nonzero_numbers(v jsonb) returns integer language sql as $t$
  select count(*)::integer from jsonb_path_query(v,'strict $.**') x where jsonb_typeof(x)='number' and x<>'0'::jsonb and x::text<>pg_temp.req() $t$;
+-- A call's result in one line: its already_purged and total fields (FOUNDATION-CONTRACT K19) and how many numbers
+-- in it are not zero; a refused call stays 'error <SQLSTATE>'.
+create function pg_temp.summary(v text) returns text language sql as $t$
+ select case when v like 'error %' then v else
+  'already_purged='||coalesce(jsonb_path_query_first(v::jsonb,'$.**.already_purged')::text,'<none>')||
+  ' total='||coalesce(jsonb_path_query_first(v::jsonb,'$.**.total')::text,'<none>')||' nonzero='||pg_temp.nonzero_numbers(v::jsonb) end $t$;
+-- Every table whose rows E7's Auth delete removes: auth.users and everything that cascades from it, at any depth.
+create function pg_temp.e7_closure() returns setof regclass language sql stable as $t$
+ with recursive closure(rel) as (
+  select 'auth.users'::regclass
+  union
+  select c.conrelid::regclass from closure t join pg_constraint c on c.contype='f' and c.confrelid=t.rel and c.confdeltype='c')
+ select rel from closure $t$;
+-- Every FK on profiles that does not cascade (the staff columns of pin 2), with what the staff-refusal cases need:
+-- the column list to set and the pupil's profile columns it references.
+create function pg_temp.profile_blockers() returns table(tbl text, label text, setcols text, refcols text, has_org boolean)
+language sql stable as $t$
+ select c.conrelid::regclass::text,
+  c.conrelid::regclass::text||'('||(select string_agg(a.attname,',' order by k.i) from unnest(c.conkey) with ordinality k(n,i)
+   join pg_attribute a on a.attrelid=c.conrelid and a.attnum=k.n)||')',
+  (select string_agg(format('%I',a.attname),',' order by k.i) from unnest(c.conkey) with ordinality k(n,i)
+   join pg_attribute a on a.attrelid=c.conrelid and a.attnum=k.n),
+  (select string_agg(format('p.%I',a.attname),',' order by k.i) from unnest(c.confkey) with ordinality k(n,i)
+   join pg_attribute a on a.attrelid=c.confrelid and a.attnum=k.n),
+  exists(select 1 from pg_attribute a where a.attrelid=c.conrelid and a.attname='org_id' and not a.attisdropped)
+ from pg_constraint c where c.contype='f' and c.confrelid='public.profiles'::regclass and c.confdeltype<>'c' $t$;
+-- One case per staff FK: inside a block that is always rolled back, point one row of that table at C1 with triggers
+-- off, like the guardian-link fixture (G1/G3 keep a roster_only pupil out of every staff column, so no server path
+-- can do this), then call the purge as E7 does. The row is one whose staff column is already set (so CHECKs tied to
+-- it hold, such as a declined class's), in the pupil's school when there is one. Each case reports the call's
+-- result, whether any of C1's rows were deleted and how many audit rows it wrote.
+create function pg_temp.staff_refusals() returns text language plpgsql as $t$
+declare r record; n integer; res text; v_rows text; v_audit bigint; o text[]:='{}';
+ v_before text := pg_temp.purged_rows('00000000-0000-4000-8000-000000000c01');
+ v_mark bigint := (select coalesce(max(id),0) from public.audit_log);
+begin
+ for r in select * from pg_temp.profile_blockers() b order by b.label collate "C" loop
+  res:='<not run>'; v_rows:=''; v_audit:=0;
+  begin
+   execute 'set local session_replication_role = replica';
+   execute format('update %s t set (%s)=(select %s from public.profiles p where p.id=$1) where t.ctid=(select x.ctid from %s x order by (%s) is not null desc%s limit 1)',
+    r.tbl,r.setcols,r.refcols,r.tbl,r.setcols,case when r.has_org then ', x.org_id is distinct from $2' else '' end)
+    using '00000000-0000-4000-8000-000000000c01'::uuid,'11111111-1111-4111-8111-111111111111'::uuid;
+   get diagnostics n = row_count;
+   execute 'set local session_replication_role = origin';
+   if n=0 then res:='no row to point at the pupil';
+   else
+    execute 'set local role service_role';
+    res:=pg_temp.purge('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000c01',pg_temp.reason());
+    execute 'reset role';
+    v_rows:=case when pg_temp.purged_rows('00000000-0000-4000-8000-000000000c01')=v_before then 'nothing deleted' else 'rows deleted' end;
+    v_audit:=(select count(*) from public.audit_log where id>v_mark);
+   end if;
+   raise exception 'case done' using errcode='ZC561';
+  exception when others then
+   if sqlstate<>'ZC561' then res:='fixture error '||sqlstate; end if;
+  end;
+  o:=o||(r.label||'='||res||'|'||v_rows||'|audit+'||v_audit);
+ end loop;
+ return array_to_string(o,',');
+end $t$;
 create temp table marks(label text primary key, id bigint) on commit drop;
 create temp table saved(label text primary key, v text) on commit drop;
 
@@ -132,6 +197,27 @@ select is((select string_agg(c.conrelid::regclass::text||'->'||c.confrelid::regc
 select is((select coalesce(string_agg(c.conrelid::regclass::text,','),'') from pg_constraint c join pg_class t on t.oid=c.conrelid join pg_namespace n on n.oid=t.relnamespace
   where c.contype='f' and c.confrelid='auth.users'::regclass and c.confdeltype<>'c' and n.nspname in ('public','import_private')),'',
  'no app table holds a blocking FK to auth.users');
+-- Pin 5, the rest of E7's cascade: every row in the closure of auth.users is deleted by E7's Auth delete, after K19
+-- has already committed, so any FK into it that does not cascade leaves a pupil half-purged (23503). Pins 1 and 2
+-- cover student_profiles and profiles; nothing else may point into the closure except Auth's own SET NULL columns.
+-- The walk must reach the eight app tables of the E7 cascade path above, so it cannot pass by finding nothing.
+select is('blocking: '||coalesce((select string_agg(x,',' order by x collate "C") from (select c.conrelid::regclass::text||'('||
+   (select string_agg(a.attname,',' order by k.i) from unnest(c.conkey) with ordinality k(n,i) join pg_attribute a on a.attrelid=c.conrelid and a.attnum=k.n)||')->'||
+   c.confrelid::regclass::text||'/'||c.confdeltype::text x
+  from pg_constraint c join pg_class r on r.oid=c.conrelid join pg_namespace n on n.oid=r.relnamespace
+  where c.contype='f' and c.confrelid in (select pg_temp.e7_closure()) and c.confdeltype<>'c'
+   and c.confrelid not in ('public.profiles'::regclass,'public.student_profiles'::regclass)
+   and not (n.nspname='auth' and c.confdeltype='n')) s),'none')
+  ||'; reaches '||(select count(*) from pg_temp.e7_closure() e where e in ('public.profiles'::regclass,'public.student_profiles'::regclass,
+   'public.user_roles'::regclass,'public.person_refs'::regclass,'public.class_members'::regclass,'public.attendance'::regclass,
+   'public.guardian_links'::regclass,'public.parent_invites'::regclass)),
+ 'blocking: none; reaches 8',
+ 'pin: no FK into the rest of E7''s cascade (roles, refs, memberships, attendance, links, invitations, Auth rows) blocks it');
+-- Pin 6: no trigger fires on DELETE in that closure (one that raises, or writes a row that points back, would block
+-- E7 in the same way).
+select is((select coalesce(string_agg(tg.tgrelid::regclass::text||'.'||tg.tgname,',' order by tg.tgrelid::regclass::text collate "C",tg.tgname),'none')
+  from pg_trigger tg where tg.tgrelid in (select pg_temp.e7_closure()) and not tg.tgisinternal and (tg.tgtype::integer & 8)<>0),'none',
+ 'pin: no trigger fires on DELETE in E7''s cascade');
 
 -- Fixtures (owner-level code, like record_people_without_login and add_class_members_by_ref would leave them).
 insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,phone,banned_until,created_at,updated_at)
@@ -208,6 +294,26 @@ insert into public.guardian_links(org_id,guardian_id,student_id,verified_at) val
 insert into public.parent_invites(id,org_id,student_id,created_by,token_hash,recipient_email,expires_at) values
  ('a9000000-0000-4000-8000-000000000c01','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000c01','00000000-0000-4000-8000-000000000001',
   md5('c56 invite 1')||md5('c56 invite 2'),'test.parent.c01@example.test',now()+interval '1 day');
+-- Base rows for the staff-refusal cases, in staff tables the seed may leave empty (a declined class, pay, imports, and
+-- Relief's migration_runs once R5 is applied). They point at staff, never at a pupil.
+insert into public.classes(id,org_id,name,teacher_id,status,needs_admin_review,declined_at,declined_by,decline_reason) values
+ ('c1000000-0000-4000-8000-000000000c01','11111111-1111-4111-8111-111111111111','Synthetic declined class','00000000-0000-4000-8000-000000000002',
+  'archived',true,'1998-05-01 02:00Z','00000000-0000-4000-8000-000000000001','Synthetic decline');
+insert into public.payouts(org_id,period_start,teacher_id,amount,log_count) values
+ ('11111111-1111-4111-8111-111111111111','1998-05-01','00000000-0000-4000-8000-000000000002',0,0);
+insert into public.pay_periods(org_id,start_date,end_date,payday) values
+ ('11111111-1111-4111-8111-111111111111','1998-05-01','1998-05-15','1998-05-20');
+insert into import_private.import_batches(id,org_id,created_by,upload_key,source_kind,source_name,expected_bytes,expected_source_sha256) values
+ ('b1000000-0000-4000-8000-000000000c01','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000001',
+  'b2000000-0000-4000-8000-000000000c01','teaching_feedback_csv','synthetic.csv',1,repeat('a',64));
+insert into import_private.import_staging(org_id,batch_id,record_no) values
+ ('11111111-1111-4111-8111-111111111111','b1000000-0000-4000-8000-000000000c01',1);
+do $d$ begin
+ if to_regclass('import_private.migration_runs') is not null then
+  execute $x$insert into import_private.migration_runs(org_id,created_by,plan_sha256,ref_key_fingerprint,files,go_live,run_window)
+   values ('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000001',repeat('c',64),repeat('c',16),'[{}]','1998-06-01','synthetic')$x$;
+ end if;
+end $d$;
 set local session_replication_role = origin;
 select is(pg_temp.purged_rows('00000000-0000-4000-8000-000000000c01')||' / '||pg_temp.cascade_rows('00000000-0000-4000-8000-000000000c01'),
  'person_refs=2,teacher_notes=3,lesson_progress=4,predictions=1,code_snapshots=1,notebook_entries=1,activity_events=1,xp_ledger=5,inventory=1,world_placements=1,student_achievements=1'||
@@ -276,6 +382,23 @@ select is((select pg_temp.purged_rows('00000000-0000-4000-8000-000000000c01')||'
  (select v from saved where label='c1')||' # '||(select v from saved where label='c3')||' # audit+0 # others true',
  'refused calls deleted nothing, changed nobody else''s rows and wrote no audit row');
 
+-- A staff reference that points at the pupil (FOUNDATION-CONTRACT K19): the purge refuses with 55000 before it
+-- deletes or audits anything, because E7's Auth delete would fail on that reference. One case per FK on profiles
+-- that does not cascade, read from the catalog, so a staff column added to pin 2 is tested here too.
+select is(pg_temp.staff_refusals(),
+ (select string_agg(b.label||'=error 55000|nothing deleted|audit+0',',' order by b.label collate "C") from pg_temp.profile_blockers() b),
+ 'each staff reference to the pupil stops the purge with 55000, with nothing deleted or audited');
+select is((select string_agg(b.label,',' order by b.label collate "C") from pg_temp.profile_blockers() b
+  where b.label in ('classes(org_id,teacher_id)','classes(org_id,declined_by)','sessions(org_id,teacher_id)','sessions(org_id,created_by)',
+   'teaching_logs(org_id,author_id)','teaching_logs(org_id,reviewed_by)','payouts(org_id,teacher_id)','pay_rates(org_id,confirmed_by)',
+   'pay_periods(org_id,locked_by)','parent_invites(org_id,created_by)','teacher_notes(org_id,author_id)',
+   'import_private.import_batches(org_id,created_by)','import_private.import_staging(org_id,updated_by)')),
+ 'classes(org_id,declined_by),classes(org_id,teacher_id),import_private.import_batches(org_id,created_by),'||
+ 'import_private.import_staging(org_id,updated_by),parent_invites(org_id,created_by),pay_periods(org_id,locked_by),'||
+ 'pay_rates(org_id,confirmed_by),payouts(org_id,teacher_id),sessions(org_id,created_by),sessions(org_id,teacher_id),'||
+ 'teacher_notes(org_id,author_id),teaching_logs(org_id,author_id),teaching_logs(org_id,reviewed_by)',
+ 'the staff-refusal cases include the 13 staff columns K19 names');
+
 -- The purge, as Edge E7 calls it (service_role, p_actor = the verified admin), with a 500-character reason.
 insert into marks select 'purge',coalesce(max(id),0) from public.audit_log;
 set local role service_role;
@@ -313,17 +436,32 @@ select is((select coalesce(string_agg(m,',' order by m),'') from unnest(array['T
   where exists(select 1 from public.audit_log a where a.id>(select id from marks where label='purge') and strpos(to_jsonb(a)::text,m)>0)),'',
  'the audit row holds no name, reason, note text or old-system ref');
 
--- A second call for the same pupil: the contract leaves it open, so either a refusal with a documented code or a
--- no-op that reports zero counts. It must delete nothing either way.
+-- A second call for the same pupil, as E7 makes when it retries a failed Auth delete by id (FOUNDATION-CONTRACT
+-- K19): nothing is left, so it reports already_purged with zero counts and writes no second audit row.
 set local role service_role;
 select 1 where set_config('c56.second',pg_temp.purge('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000c01',pg_temp.reason()),true) is null;
 reset role;
-select ok(current_setting('c56.second') ~ '^error (42501|22023|P0002|55000)$'
-  or (current_setting('c56.second') !~ '^error ' and pg_temp.nonzero_numbers(current_setting('c56.second')::jsonb)=0),
- 'a second call is refused with a documented code or reports zero counts: '||current_setting('c56.second'));
+select is(pg_temp.summary(current_setting('c56.second'))||', audit rows '||(select count(*) from public.audit_log where id>(select id from marks where label='purge')),
+ 'already_purged=true total=0 nonzero=0, audit rows 1',
+ 'a second call reports already_purged with zero counts and writes no audit row');
 select is(pg_temp.others('00000000-0000-4000-8000-000000000c01')||' # '||pg_temp.cascade_rows('00000000-0000-4000-8000-000000000c01'),
  (select v from saved where label='others')||' # profile=roster_only,student_profiles=1,user_roles=1,class_members=2,attendance=2,guardian_links=1,parent_invites=1',
  'a second call changes nothing');
+-- A note written after the purge and before E7's Auth delete (that delete then fails on it, and E7 retries): the
+-- next call deletes it, reports it and writes one audit row marked repeat; the call after that is a no-op again.
+insert into public.teacher_notes(id,org_id,student_id,author_id,body) values
+ ('ae000000-0000-4000-8000-000000000c14','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000c01','00000000-0000-4000-8000-000000000002','Synthetic note qznoteq 4');
+insert into marks select 'late',coalesce(max(id),0) from public.audit_log;
+set local role service_role;
+select 1 where set_config('c56.late',pg_temp.purge('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000c01',pg_temp.reason()),true) is null;
+select 1 where set_config('c56.after',pg_temp.purge('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000c01',pg_temp.reason()),true) is null;
+reset role;
+select is(pg_temp.summary(current_setting('c56.late'))||' notes='||coalesce(jsonb_path_query_first(current_setting('c56.late')::jsonb,'$.**.teacher_notes')::text,'<none>')
+  ||' # audit '||coalesce((select string_agg('repeat='||coalesce(detail->>'repeat','<none>')||' total='||coalesce(detail->>'total','<none>'),',' order by id)
+   from public.audit_log where id>(select id from marks where label='late')),'<none>')
+  ||' # then '||pg_temp.summary(current_setting('c56.after')),
+ 'already_purged=false total=1 nonzero=2 notes=1 # audit repeat=true total=1 # then already_purged=true total=0 nonzero=0',
+ 'a note written between the purge and E7 is deleted by the next call, with one audit row marked repeat');
 
 -- E7: deleting the Auth user now succeeds and cascades the rest. Control: an unpurged pupil's delete is blocked.
 select throws_ok($$delete from auth.users where id='00000000-0000-4000-8000-000000000c02'$$,'23503',null,

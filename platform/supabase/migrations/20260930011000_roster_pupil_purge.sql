@@ -18,11 +18,14 @@
 -- It never deletes the Auth user, the profile or the memberships (E7's Auth delete does, by cascade).
 --
 -- Refusals come first, and nothing changes when one fires:
---   the 13 staff references to profiles that are NO ACTION (classes.teacher_id and declined_by, sessions.teacher_id
---   and created_by, teaching_logs.author_id and reviewed_by, payouts.teacher_id, pay_rates.confirmed_by,
+--   a staff reference to the pupil: any foreign key to profiles that does not cascade, read from the catalog at call
+--   time. On 29 Sep 2026 these are the 13 staff columns (classes.teacher_id and declined_by, sessions.teacher_id and
+--   created_by, teaching_logs.author_id and reviewed_by, payouts.teacher_id, pay_rates.confirmed_by,
 --   pay_periods.locked_by, parent_invites.created_by, teacher_notes.author_id, import_batches.created_by,
---   import_staging.updated_by) cannot point at a roster_only pupil through any server path; if one does, the purge
---   stops with 55000 'Purge blocked', because E7's Auth delete would fail on it.
+--   import_staging.updated_by), plus import_private.migration_runs.created_by once Relief's R5 migration is applied;
+--   a staff column added later is covered without a change here. None can point at a roster_only pupil through any
+--   server path; if one does, the purge stops with 55000 'Purge blocked', because E7's Auth delete would fail on it.
+--   Table and column names come from the catalog (regclass and %I quoting), the pupil's id is a bound parameter.
 --
 -- Idempotency (decided here): the purge always deletes whatever of the above still exists and returns the counts.
 -- A repeat call for a pupil already purged (refs, notes and learning rows gone; E7 not yet done, or its Auth delete
@@ -42,6 +45,7 @@ language plpgsql security definer set search_path=pg_catalog as $$
 declare
  v_org uuid := public.ops_admin_org(p_actor);
  v_status text; v_n integer; v_total integer := 0; v_deleted jsonb := '{}'::jsonb; v_before boolean;
+ v_fk record; v_hit boolean;
 begin
  if v_org is null then raise exception 'Admin access denied' using errcode='42501'; end if;
  -- p_request: the Owner's deletion-request number, or NULL for the undo of a migration run (E7 sends NULL then).
@@ -55,17 +59,19 @@ begin
  if v_status is distinct from 'roster_only' or not found then
   raise exception 'Roster pupil required' using errcode='42501'; end if;
 
- if exists(select 1 from public.classes c where c.teacher_id=p_user or c.declined_by=p_user)
-    or exists(select 1 from public.sessions s where s.teacher_id=p_user or s.created_by=p_user)
-    or exists(select 1 from public.teaching_logs l where l.author_id=p_user or l.reviewed_by=p_user)
-    or exists(select 1 from public.payouts x where x.teacher_id=p_user)
-    or exists(select 1 from public.pay_rates x where x.confirmed_by=p_user)
-    or exists(select 1 from public.pay_periods x where x.locked_by=p_user)
-    or exists(select 1 from public.parent_invites x where x.created_by=p_user)
-    or exists(select 1 from public.teacher_notes x where x.author_id=p_user)
-    or exists(select 1 from import_private.import_batches x where x.created_by=p_user)
-    or exists(select 1 from import_private.import_staging x where x.updated_by=p_user) then
-  raise exception 'Purge blocked' using errcode='55000'; end if;
+ for v_fk in
+  select c.conrelid::regclass::text as tbl,
+   (select string_agg(format('t.%I',a.attname),',' order by k.i) from unnest(c.conkey) with ordinality k(n,i)
+     join pg_attribute a on a.attrelid=c.conrelid and a.attnum=k.n) as cols,
+   (select string_agg(format('p.%I',a.attname),',' order by k.i) from unnest(c.confkey) with ordinality k(n,i)
+     join pg_attribute a on a.attrelid=c.confrelid and a.attnum=k.n) as refcols
+  from pg_constraint c where c.contype='f' and c.confrelid='public.profiles'::regclass and c.confdeltype<>'c'
+  order by 1, c.conname
+ loop
+  execute format('select exists(select 1 from %s t where (%s)=(select %s from public.profiles p where p.id=$1))',
+   v_fk.tbl, v_fk.cols, v_fk.refcols) into v_hit using p_user;
+  if v_hit then raise exception 'Purge blocked' using errcode='55000'; end if;
+ end loop;
 
  delete from public.person_refs x where x.org_id=v_org and x.person_id=p_user;
  get diagnostics v_n = row_count; v_deleted := v_deleted||jsonb_build_object('person_refs', v_n); v_total := v_total+v_n;
