@@ -119,16 +119,15 @@ test('E7 2565 Q2: Finish this loop plays the inner loop to its end, by button an
     const before = await at(dialog);
     if (await finish.getAttribute('aria-disabled') === 'true') await page.keyboard.press('ArrowRight');
     else await (press % 2 ? finish.click() : page.keyboard.press('Shift+ArrowRight'));
-    const now = await at(dialog);
-    expect(now).toBeGreaterThan(before);
-    expect(now).toBeLessThanOrEqual(free);
+    await expect.poll(() => at(dialog)).toBeGreaterThan(before);
+    expect(await at(dialog)).toBeLessThanOrEqual(free);
   }
-  expect(await at(dialog)).toBe(free);
+  await expect.poll(() => at(dialog)).toBe(free);
   await expect(dialog.locator('.trace-pause')).toHaveText(t.pausedExample);
   await expect(finish).toHaveAttribute('aria-disabled', 'true');
   await page.keyboard.press('Shift+ArrowRight');
   await finish.click();
-  expect(await at(dialog)).toBe(free);
+  await expect.poll(() => at(dialog)).toBe(free);
   await page.keyboard.press('Escape');
 
   // 2. After Show one answer (everything open, no quiz stops): from inside round 1 the button lands just after the
@@ -143,7 +142,7 @@ test('E7 2565 Q2: Finish this loop plays the inner loop to its end, by button an
   await page.keyboard.press('Home');
   // Next round: round 1's check (x<=22 true) has played; no inner loop runs yet (the table's own level).
   await page.keyboard.press('PageDown');
-  expect(await at(dialog)).toBe(q2rounds.rows[0].start + 1);
+  await expect.poll(() => at(dialog)).toBe(q2rounds.rows[0].start + 1);
   expect(loopEnd(q2, q2trace, q2code, q2rounds.rows[0].start + 1)).toBeNull();
   await expect(finish).toHaveAttribute('aria-disabled', 'true');
   const first = innerTrue(0); const land = afterFalse(first);
@@ -153,7 +152,7 @@ test('E7 2565 Q2: Finish this loop plays the inner loop to its end, by button an
   await expect(finish).toHaveText(label(9));
   expect((await new AxeBuilder({ page }).include('dialog.trace-replay[open]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
   await finish.click();
-  expect(await at(dialog)).toBe(land);
+  await expect.poll(() => at(dialog)).toBe(land);
   const lamp = checkLamp(q2, q2trace, q2rounds, land, 'en', q2memory)!;
   expect(lamp.state).toBe(false);
   expect(lamp.text).toMatch(/is false: this loop ends$/);
@@ -166,7 +165,7 @@ test('E7 2565 Q2: Finish this loop plays the inner loop to its end, by button an
   // 3. Shift+ArrowRight does the same, in round 21 (x = 22: 44 passes, the longest round).
   await page.keyboard.press('Home');
   for (let round = 0; round < 21; round++) await page.keyboard.press('PageDown');
-  expect(await at(dialog)).toBe(q2rounds.rows[20].start + 1);
+  await expect.poll(() => at(dialog)).toBe(q2rounds.rows[20].start + 1);
   const last = innerTrue(20); const lastLand = afterFalse(last);
   expect(loopEnd(q2, q2trace, q2code, last + 1)).toBe(lastLand);
   while (await at(dialog) < last + 1) await next.click();
@@ -176,7 +175,7 @@ test('E7 2565 Q2: Finish this loop plays the inner loop to its end, by button an
   expect(await at(dialog)).toBeLessThan(lastLand - 100);
   await next.focus();
   await page.keyboard.press('Shift+ArrowRight');
-  expect(await at(dialog)).toBe(lastLand);
+  await expect.poll(() => at(dialog)).toBe(lastLand);
   await expect(dialog.locator('.trace-lamp')).toContainText(checkLamp(q2, q2trace, q2rounds, lastLand, 'en', q2memory)!.text);
   await expect(dialog.locator('.trace-narration')).toHaveText(narrate(q2, q2trace, q2rounds, lastLand - 1, 'en', q2memory));
   await page.keyboard.press('Escape');
@@ -214,7 +213,7 @@ test('E7 phone: the replay with the Finish this loop button has no sideways scro
   await page.setViewportSize({ width: 390, height: 844 });
   expect((await new AxeBuilder({ page }).include('dialog.trace-replay[open]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
   await finish.click();
-  expect(await at(dialog)).toBe(afterFalse(innerTrue(0)));
+  await expect.poll(() => at(dialog)).toBe(afterFalse(innerTrue(0)));
   await page.keyboard.press('Escape');
   expect(errors).toEqual([]);
 });
