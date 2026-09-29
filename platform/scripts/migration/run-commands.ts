@@ -96,8 +96,47 @@ export function duplicateCodes(plan: LoadPlan, decisions: Decisions): string[][]
   return [...groups, ...[...byCode.values()].filter(rows => rows.length > 1)];
 }
 
+/** Each room's sharing as the server keeps it, by room ID (IDs and flags only). */
+async function roomSharing(session: AdminSession): Promise<Map<string, boolean>> {
+  const rows = await session.select<unknown>('rooms?select=id,allow_shared');
+  if (!Array.isArray(rows)) throw new MigrationError('db_request_failed');
+  const flags = new Map<string, boolean>();
+  for (const row of rows as Record<string, unknown>[]) {
+    const { id, allow_shared: shared } = row ?? {};
+    if (typeof id !== 'string' || typeof shared !== 'boolean') throw new MigrationError('db_request_failed');
+    flags.set(id, shared);
+  }
+  return flags;
+}
+
+/** Releases the run folder's lock only while it names this process, so a lock another apply took is never removed. */
+export async function releaseLock(lock: string) {
+  let pid = NaN;
+  try { pid = Number(JSON.parse(await readFile(lock, 'utf8'))?.pid); } catch { return; }
+  if (pid === process.pid) await rm(lock, { force: true });
+}
+
+/**
+ * Room rows the rooms step would make one room whose sharing differs (Claude 04:22 R8 P3 #1). import_rooms finds a
+ * room by its exact name in the school and keeps the first row's flag, so the second row's choice would be lost
+ * without a word. apply refuses them before sign-in, listing their row IDs.
+ */
+export function roomSharingMismatches(plan: LoadPlan, decisions: Decisions): string[][] {
+  const groups = new Map<string, { rows: string[]; shared: Set<boolean> }>();
+  for (const room of plan.rooms) {
+    const chosen = decisions.rooms?.get(room.row_id);
+    if (!chosen?.room) continue;
+    const key = chosen.room.trim();
+    const group = groups.get(key) ?? { rows: [], shared: new Set<boolean>() };
+    group.rows.push(room.row_id);
+    group.shared.add(chosen.shared === 'yes');
+    groups.set(key, group);
+  }
+  return [...groups.values()].filter(group => group.shared.size > 1).map(group => group.rows);
+}
+
 /** Takes the run folder's lock: this process's ID and start time; a lock whose process is gone is taken over. */
-export async function takeLock(lock: string) {
+export async function takeLock(lock: string, hooks: { afterRead?: () => Promise<void>; afterMove?: () => Promise<void> } = {}) {
   const mine = JSON.stringify({ pid: process.pid, started: new Date().toISOString() });
   const create = () => writeFile(lock, mine, { flag: 'wx' });
   try {
@@ -111,15 +150,18 @@ export async function takeLock(lock: string) {
   // Only a lock whose named process is certainly gone is taken over; anything else keeps the run busy.
   const alive = (id: number) => { try { process.kill(id, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException)?.code !== 'ESRCH'; } };
   if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid || alive(pid)) throw new MigrationError('run_busy');
+  await hooks.afterRead?.();   // tests only: another taker acts between the read and the move
   // The process that held the lock is gone. Take it over in one atomic move (Claude 02:18 R8 P3): the stale lock is
   // renamed aside, so of two takers only one moves it; the mover checks that the file it moved still names the dead
   // process, and only then creates its own lock with 'wx'. A taker that moved another taker's fresh lock puts it
   // back without replacing anything (link fails if a lock exists) and stays busy.
   const aside = `${lock}.${process.pid}.${randomBytes(4).toString('hex')}.stale`;
   try { await rename(lock, aside); } catch { throw new MigrationError('run_busy'); }
+  await hooks.afterMove?.();   // tests only: a third taker acts between the move and the check
   if (await pidIn(aside) !== pid) {
-    await link(aside, lock).catch(() => undefined);
-    await rm(aside, { force: true });
+    // Put a fresh lock back without replacing anything. If a third taker has created one meanwhile, the moved file
+    // is kept (the lock it names still holds), never deleted (Claude 04:22 R8 P3 #2).
+    if (await link(aside, lock).then(() => true, () => false)) await rm(aside, { force: true });
     throw new MigrationError('run_busy');
   }
   await rm(aside, { force: true });
@@ -180,6 +222,11 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
     await writeFile(join(run.folder, 'duplicate-codes.json'), JSON.stringify(repeated, null, 1));
     throw new MigrationError('duplicate_code');
   }
+  const sharing = roomSharingMismatches(run.plan, run.decisions);
+  if (sharing.length) {
+    await writeFile(join(run.folder, 'room-sharing.json'), JSON.stringify(sharing, null, 1));
+    throw new MigrationError('room_shared_mismatch');
+  }
   // One apply at a time per run folder (review P3): a second one stops before it signs in. The lock names its process,
   // so a lock left by a crash or Ctrl+C (its process gone) is taken over instead of blocking every later apply.
   const lock = join(run.folder, 'apply.lock');
@@ -208,8 +255,10 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
       const clashesPath = join(run.folder, `apply-sessions${dryRun ? '-dry-run' : ''}-clashes.json`);
       await rm(issuesPath, { force: true });
       if (step === 'sessions') await rm(clashesPath, { force: true });
+      // The dry run checks this run's classes against each other with each room's sharing as the server keeps it.
+      const roomShared = dryRun ? await roomSharing(session) : undefined;
       const context: StepContext = { remote: session, plan: run.plan, decisions: run.decisions, state, counts, issues, targetKind: kind,
-        today: bangkokToday(now), closureDays: skip, dryRun, clashes, save: () => writeJson(statePath, state) };
+        today: bangkokToday(now), closureDays: skip, dryRun, clashes, roomShared, save: () => writeJson(statePath, state) };
       try {
         await runStep(step, context);
       } finally {
@@ -232,7 +281,7 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
       await session.signOut();
     }
   } finally {
-    await rm(lock, { force: true });
+    await releaseLock(lock);
   }
 }
 

@@ -7,7 +7,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'n
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkDecisionRows, duplicateCodes, healthWhen, takeLock } from './run-commands.ts';
+import { checkDecisionRows, duplicateCodes, healthWhen, releaseLock, roomSharingMismatches, takeLock } from './run-commands.ts';
 import { chooseTarget } from './targets.ts';
 
 // A synthetic load plan and workbook decisions, as project and the admin would leave them.
@@ -158,7 +158,7 @@ describe('apply steps', () => {
     run.ctx.dryRun = true;
     await runStep('sessions', run.ctx);
     // Saturdays in the four weeks from Tue 6 Oct 2026: 10, 17, 24 and 31 Oct.
-    expect(run.ctx.clashes).toEqual(['2026-10-10', '2026-10-17', '2026-10-24', '2026-10-31'].map(date => ({ row_id: 'cls:ab12', date, start: '10:00', type: 'teacher', other_code: 'zz99' })));
+    expect(run.ctx.clashes).toEqual(['2026-10-10', '2026-10-17', '2026-10-24', '2026-10-31'].map(date => ({ row_id: 'cls:zz99', date, start: '11:00', type: 'teacher', other_code: 'ab12' })));
     expect(run.ctx.counts.lines()).toContain('sessions.clash_count 4');
   });
   it('close: records the counts gathered over all steps', async () => {
@@ -279,7 +279,7 @@ describe("Claude's 02:18 verification of R8", () => {
     return ctx;
   };
   const merged = 'f0000000-0000-4000-8000-000000000001', other = 'f0000000-0000-4000-8000-000000000002';
-  const saturdays = (...dates: string[]) => dates.map(date => ({ row_id: 'cls:ab12', date, start: '10:00', type: 'room', other_code: 'zz99' }));
+  const saturdays = (...dates: string[]) => dates.map(date => ({ row_id: 'cls:zz99', date, start: '10:00', type: 'room', other_code: 'ab12' }));
   it('finds a room clash between two room rows the rooms step merged into one room, and none between two rooms', () => {
     expect(runClashes(pair(merged))).toEqual(saturdays('2026-10-10', '2026-10-17', '2026-10-24', '2026-10-31'));
     expect(runClashes(pair(other))).toEqual([]);
@@ -331,6 +331,118 @@ describe('the apply lock (Claude 02:18 R8)', { timeout: 60_000 }, () => {
         expect(JSON.parse(readFileSync(lock, 'utf8')).pid).toBe(process.pid);
         expect(readdirSync(folder)).toEqual(['apply.lock']);
       }
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("Claude's 04:22 verification of R8", () => {
+  const merged = 'f0000000-0000-4000-8000-000000000001';
+  const saturdays = (row: string, other: string, type: string, ...dates: string[]) => dates.map(date => ({ row_id: row, date, start: '10:00', type, other_code: other }));
+  const all = ['2026-10-10', '2026-10-17', '2026-10-24', '2026-10-31'];
+  /** ab12 and the given classes of this run, all Saturday 10:00-11:30; rooms r1 and r2 are one room unless given. */
+  const run = (classes: PlanClass[], rooms: [string, string] = ['no', 'no'], first: Partial<PlanClass> = {}) => {
+    const { ctx } = context('real-data');
+    ctx.plan = { ...plan, classes: [{ ...plan.classes[0], ...first }, ...classes] };
+    ctx.decisions = { ...decisions(), running: new Map(ctx.plan.classes.map(row => [row.row_id, { decision: 'run' }])),
+      rooms: new Map<string, Record<string, string>>([['room:r1', { room: 'Test Room 1', shared: rooms[0] }], ['room:r2', { room: 'Test Room 1', shared: rooms[1] }]]) };
+    ctx.state.rooms = { 'room:r1': merged, 'room:r2': merged };
+    ctx.state.classes = Object.fromEntries(ctx.plan.classes.map((row, i) => [row.row_id, `c${i}`]));
+    return ctx;
+  };
+  const other = (code: string, extra: Partial<PlanClass> = {}): PlanClass => ({ ...plan.classes[0], row_id: `cls:${code}`, code, room_row: null, ...extra });
+  it('lists a clash on the later class, the one the server refuses, once per meeting when three classes overlap (P3 #6)', () => {
+    // Three classes of teacher a at one time: zz99 and yy88 each lose their meetings once, both against ab12.
+    expect(runClashes(run([other('zz99'), other('yy88')]))).toEqual([
+      ...saturdays('cls:zz99', 'ab12', 'teacher', ...all), ...saturdays('cls:yy88', 'ab12', 'teacher', ...all)]);
+  });
+  it("clips to the first class's dates too", () => {
+    expect(runClashes(run([other('zz99')], ['no', 'no'], { ends_on: '2026-10-19' }))).toEqual(saturdays('cls:zz99', 'ab12', 'teacher', '2026-10-10', '2026-10-17'));
+    expect(runClashes(run([other('zz99')], ['no', 'no'], { starts_on: '2026-10-20' }))).toEqual(saturdays('cls:zz99', 'ab12', 'teacher', '2026-10-24', '2026-10-31'));
+  });
+  it('counts a teacher with two applications (two refs, one email) as one teacher (P3 #5)', () => {
+    const twin = 'app:00000000000000a2', stranger = 'app:00000000000000c1';
+    const ctx = run([other('zz99', { teacher_row: twin }), other('yy88', { teacher_row: stranger, pattern: [{ day: 6, start: '10:00', minutes: 90 }] })]);
+    ctx.plan = { ...ctx.plan, teachers: [...plan.teachers,
+      { row_id: twin, ref: twin, email: 'Synthetic.A@Example.test', label: 'Synthetic A again', hash: 't4' },
+      { row_id: stranger, ref: stranger, email: 'synthetic.c@example.test', label: 'Synthetic D', hash: 't5' }] };
+    ctx.decisions = { ...ctx.decisions, teachers: new Map([...ctx.decisions.teachers!, [twin, { decision: 'load' }], [stranger, { decision: 'load' }]]) };
+    expect(runClashes(ctx)).toEqual(saturdays('cls:zz99', 'ab12', 'teacher', ...all));
+  });
+  it('uses the sharing the server keeps for the room once the dry run has read it (P3 #1)', () => {
+    const room = (flags: [string, string], server?: boolean) => {
+      const ctx = run([other('zz99', { room_row: 'room:r2', teacher_row: REF.b })], flags, { room_row: 'room:r1' });
+      if (server !== undefined) ctx.roomShared = new Map([[merged, server]]);
+      return runClashes(ctx);
+    };
+    // Not read: as the admin chose, where either row marks the room shared (the first one too).
+    expect(room(['no', 'no'])).toEqual(saturdays('cls:zz99', 'ab12', 'room', ...all));
+    expect(room(['yes', 'no'])).toEqual([]);
+    expect(room(['no', 'yes'])).toEqual([]);
+    // Read: the server's flag, whatever the rows say (an existing room keeps its own; merged rows keep the first).
+    expect(room(['yes', 'yes'], false)).toEqual(saturdays('cls:zz99', 'ab12', 'room', ...all));
+    expect(room(['no', 'no'], true)).toEqual([]);
+  });
+  it('refuses room rows that would become one room with different sharing, by their row IDs (P3 #1)', () => {
+    const rooms = ['r1', 'r2', 'r3', 'r4', 'r5'].map(id => ({ row_id: `room:${id}`, branch_row: null, hash: id }));
+    const chosen = (...rows: Record<string, string>[]) => ({ ...decisions(), rooms: new Map(rows.map((row, i) => [`room:r${i + 1}`, row])) });
+    const withRooms = { ...plan, rooms };
+    // The server finds a room by its exact name: 'test room a' is another room, and a row without a name makes none.
+    expect(roomSharingMismatches(withRooms, chosen({ room: 'Test Room A', shared: 'yes' }, { room: 'Test Room A', shared: 'no' },
+      { room: 'test room a', shared: 'no' }, { room: 'Test Room B', shared: 'no' }, {}))).toEqual([['room:r1', 'room:r2']]);
+    expect(roomSharingMismatches(withRooms, chosen({ room: 'Test Room A', shared: 'yes' }, { room: 'Test Room A', shared: 'yes' }))).toEqual([]);
+    // No choice counts as 'no'.
+    expect(roomSharingMismatches(withRooms, chosen({ room: 'Test Room A', shared: 'no' }, { room: 'Test Room A' }))).toEqual([]);
+  });
+});
+
+describe('the apply lock between three takers (Claude 04:22 R8 P3 #2, #3)', () => {
+  const setup = () => {
+    const folder = mkdtempSync(join(tmpdir(), 'migration-lock-')), lock = join(folder, 'apply.lock');
+    writeFileSync(lock, JSON.stringify({ pid: spawnSync(process.execPath, ['-e', '']).pid, started: '2026-09-30T00:00:00Z' }));
+    return { folder, lock };
+  };
+  // Another taker's fresh lock names a live process (this one's parent), as a real taker's would.
+  const fresh = (started: string) => JSON.stringify({ pid: process.ppid, started });
+  it('puts back a fresh lock another taker made between the read and the move, and stays busy', async () => {
+    const { folder, lock } = setup(), theirs = fresh('2026-09-30T00:00:01Z');
+    try {
+      await expect(takeLock(lock, { afterRead: async () => { rmSync(lock); writeFileSync(lock, theirs, { flag: 'wx' }); } }))
+        .rejects.toMatchObject({ code: 'run_busy' });
+      expect(readFileSync(lock, 'utf8')).toBe(theirs);
+      expect(readdirSync(folder)).toEqual(['apply.lock']);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+  it('keeps the moved lock when a third taker made a new one meanwhile, and stays busy', async () => {
+    const { folder, lock } = setup(), a = fresh('2026-09-30T00:00:01Z'), c = fresh('2026-09-30T00:00:02Z');
+    try {
+      await expect(takeLock(lock, {
+        afterRead: async () => { rmSync(lock); writeFileSync(lock, a, { flag: 'wx' }); },   // A takes the stale lock over
+        afterMove: async () => { writeFileSync(lock, c, { flag: 'wx' }); },                 // C finds no lock and makes one
+      })).rejects.toMatchObject({ code: 'run_busy' });
+      expect(readFileSync(lock, 'utf8')).toBe(c);
+      const kept = readdirSync(folder).filter(name => name !== 'apply.lock');
+      expect(kept).toHaveLength(1);
+      expect(readFileSync(join(folder, kept[0]), 'utf8')).toBe(a);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+  it('releases only a lock that names this process', async () => {
+    const { folder, lock } = setup();
+    try {
+      for (const text of [fresh('2026-09-30T00:00:01Z'), 'not json', '']) {
+        writeFileSync(lock, text);
+        await releaseLock(lock);
+        expect(readFileSync(lock, 'utf8')).toBe(text);
+      }
+      writeFileSync(lock, JSON.stringify({ pid: process.pid, started: '2026-09-30T00:00:03Z' }));
+      await releaseLock(lock);
+      expect(readdirSync(folder)).toEqual([]);
+      await releaseLock(lock);   // already gone: nothing to do
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }

@@ -38,6 +38,8 @@ export type StepContext = {
   today: IsoDate; closureDays: readonly IsoDate[];
   /** sessions only: count and list what would be created, change nothing (runbook 8.4 step 9). */
   dryRun: boolean; clashes: Clash[];
+  /** Each room's sharing as the server keeps it, by room ID: the dry run reads it (Claude 04:22 R8 P3 #1). */
+  roomShared?: ReadonlyMap<string, boolean>;
   /** Keeps the state (IDs so far) after each page, so an interrupted step resumes from the last page (review P3). */
   save?: () => Promise<void>;
 };
@@ -239,20 +241,27 @@ async function sessions(context: StepContext) {
 
 const minutesOf = (start: string) => Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5));
 /** Clashes between the loaded classes of this run over the four weeks from go-live, closure days left out. */
-export function runClashes(context: PlanView & Pick<StepContext, 'closureDays'>): Clash[] {
+export function runClashes(context: PlanView & Pick<StepContext, 'closureDays' | 'roomShared'>): Clash[] {
   const loaded = context.plan.classes.filter(plan => context.state.classes[plan.row_id])
     .map(plan => ({ plan, built: classRow(context, plan) })).filter(entry => entry.built.row);
   // What the server compares (Claude 02:18 R8 P3): one teacher by ref, one room by the ID the rooms step created (two
-  // room rows it merged are one room) unless either row is marked shared, and only the dates both classes meet,
-  // clipped as generate_class_sessions clips them (go-live to 4 weeks later, within each class's dates).
-  const shared = (plan: PlanClass) => plan.room_row !== null && decision(context, 'rooms', plan.room_row).shared === 'yes';
+  // room rows it merged are one room) unless the room is shared, and only the dates both classes meet, clipped as
+  // generate_class_sessions clips them (go-live to 4 weeks later, within each class's dates). A room is shared as the
+  // server keeps it (an existing room keeps its own flag, merged rows the first row's; Claude 04:22 R8 P3 #1), or,
+  // when that was not read, as the admin chose.
+  const shared = (plan: PlanClass, room: string) =>
+    context.roomShared?.get(room) ?? (plan.room_row !== null && decision(context, 'rooms', plan.room_row).shared === 'yes');
+  // One person may have two refs (two applications, one email), which the server links to one login: compare the
+  // email too (Claude 04:22 R8 P3 #5).
+  const emailOf = (ref: string | null) => ref === null ? null : context.plan.teachers.find(entry => entry.ref === ref)?.email?.toLowerCase() ?? null;
   const last = addDays(context.plan.go_live, 27);
-  const clashes: Clash[] = [];
+  const clashes: Clash[] = [], listed = new Set<string>();
   for (let i = 0; i < loaded.length; i++) for (let j = i + 1; j < loaded.length; j++) {
     const [a, b] = [loaded[i], loaded[j]], [rowA, rowB] = [a.built.row!, b.built.row!];
     const roomA = rowA.weekly_pattern[0]?.room_id, roomB = rowB.weekly_pattern[0]?.room_id;
-    const sameTeacher = rowA.teacher_ref === rowB.teacher_ref;
-    const sameRoom = roomA !== undefined && roomA === roomB && !shared(a.plan) && !shared(b.plan);
+    const emailA = emailOf(rowA.teacher_ref);
+    const sameTeacher = rowA.teacher_ref === rowB.teacher_ref || (emailA !== null && emailA === emailOf(rowB.teacher_ref));
+    const sameRoom = roomA !== undefined && roomA === roomB && !shared(a.plan, roomA) && !shared(b.plan, roomB);
     if (!sameTeacher && !sameRoom) continue;
     const from = [context.plan.go_live, rowA.starts_on, rowB.starts_on].filter((date): date is string => Boolean(date)).sort().at(-1)!;
     const to = [last, rowA.ends_on, rowB.ends_on].filter((date): date is string => Boolean(date)).sort()[0];
@@ -260,7 +269,12 @@ export function runClashes(context: PlanView & Pick<StepContext, 'closureDays'>)
       if (x.day !== y.day || minutesOf(x.start) >= minutesOf(y.start) + y.minutes || minutesOf(y.start) >= minutesOf(x.start) + x.minutes) continue;
       for (let date = from; date <= to; date = addDays(date, 1)) {
         if (isoWeekday(date) !== x.day || context.closureDays.includes(date)) continue;
-        clashes.push({ row_id: a.plan.row_id, date, start: x.start, type: sameTeacher ? 'teacher' : 'room', other_code: clashCode(b.built.code) });
+        // The sessions step runs the classes in plan order, so the server refuses the later class's meeting: list the
+        // clash there, once per meeting even when three classes overlap (Claude 04:22 R8 P3 #6).
+        const key = `${b.plan.row_id}\u0000${date}\u0000${y.start}`;
+        if (listed.has(key)) continue;
+        listed.add(key);
+        clashes.push({ row_id: b.plan.row_id, date, start: y.start, type: sameTeacher ? 'teacher' : 'room', other_code: clashCode(a.built.code) });
       }
     }
   }

@@ -20,7 +20,7 @@ const temp = mkdtempSync(join(tmpdir(), 'migration-test-'));
 const token = Array.from(randomBytes(10), byte => String.fromCharCode(97 + byte % 26)).join('');
 const mark = (label: string) => `mk${label}${token}`;
 let server: Server, url = '', mode: 'ok' | 'marked' | 'error' | 'clean' = 'ok';
-let healthReply: unknown = null, cutoverReply: unknown = null;
+let healthReply: unknown = null, cutoverReply: unknown = null, roomsReply: unknown = [], onBegin: (() => void) | null = null;
 const PEOPLE = ['a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002'];
 const seen: string[] = [];
 
@@ -35,9 +35,11 @@ beforeAll(async () => {
       if (path.startsWith('/auth/v1/token')) return send(200, { access_token: mark('access'), refresh_token: mark('refresh'), expires_in: 3600 });
       if (path.startsWith('/auth/v1/logout')) return send(204, {});
       if (path.startsWith('/rest/v1/ops_settings')) return send(200, [{ real_data_marker: mode === 'marked' ? 'real-data' : null }]);
-      if (path === '/rest/v1/rpc/begin_migration_run') return send(200, 'e0000000-0000-4000-8000-000000000001');
+      if (path === '/rest/v1/rooms?select=id,allow_shared') return send(200, roomsReply);
+      if (path === '/rest/v1/rpc/begin_migration_run') { onBegin?.(); return send(200, 'e0000000-0000-4000-8000-000000000001'); }
       if (path === '/functions/v1/provision-teacher') return send(200, { ok: true, card: { email: mark('cardemail'), temporary_password: mark('cardpassword') } });
       if (path === '/rest/v1/rpc/generate_class_sessions' && mode === 'error') return send(400, { code: '22023', message: mark('refused') });
+      if (path === '/rest/v1/rpc/generate_class_sessions' && mode === 'clean') return send(200, { created: 4, skipped: 0, clash_count: 0, closed_days: 0, clashes: [] });
       if (path === '/rest/v1/rpc/generate_class_sessions') return send(200, { created: 4, skipped: 0, clash_count: 1, closed_days: 0, dry_run: true,
         clashes: [{ date: '2026-10-10', start: '10:00', type: 'room', other_code: 'cd34' }] });
       if (path === '/rest/v1/rpc/undo_migration_run') return send(200, { classes: 1, rooms: 0, links: 1, people: [PEOPLE[0], PEOPLE[1], mark('person')] });
@@ -178,6 +180,61 @@ describe('R8 canary: apply', { timeout: 60_000 }, () => {
       .toEqual([{ row_id: 'cls:ab12', date: '2026-10-10', start: '10:00', type: 'room', other_code: 'cd34' }]);
     expect(JSON.parse(readFileSync(join(folder, 'apply-state.json'), 'utf8')).counts).toEqual({ 'classes.created': 1 });
     expect(await run(folder, ['apply', '--step', 'rooms', '--dry-run'])).toEqual({ status: 1, out: [], err: ['error usage'] });
+  });
+  it("reads each room's sharing from the server for the dry run, and refuses a reply of another shape (Claude 04:22 R8 P3 #1)", async () => {
+    const folder = runFolder('run-dry-rooms');
+    loadedState(folder);
+    const before = seen.length;
+    expect((await run(folder, ['apply', '--step', 'sessions', '--dry-run'])).status).toBe(0);
+    expect(seen.slice(before)).toContain('GET /rest/v1/rooms');
+    // The real step does not need it.
+    const real = seen.length;
+    expect((await run(folder, ['apply', '--step', 'sessions'])).status).toBe(0);
+    expect(seen.slice(real)).not.toContain('GET /rest/v1/rooms');
+    for (const reply of [{ id: 'x' }, [{ id: 'f0000000-0000-4000-8000-000000000001', allow_shared: 'yes' }], [{ id: 1, allow_shared: true }]]) {
+      roomsReply = reply;
+      expect(await run(folder, ['apply', '--step', 'sessions', '--dry-run'])).toEqual({ status: 1, out: [], err: ['error db_request_failed'] });
+    }
+    roomsReply = [];
+  });
+  it('refuses room rows that would become one room with different sharing before it signs in (Claude 04:22 R8 P3 #1)', async () => {
+    const folder = runFolder('run-room-sharing');
+    const plan = JSON.parse(readFileSync(join(folder, 'load-plan.json'), 'utf8'));
+    plan.rooms = [{ row_id: 'room:r1', branch_row: null, hash: 'r1' }, { row_id: 'room:r2', branch_row: null, hash: 'r2' }];
+    const text = JSON.stringify(plan);
+    writeFileSync(join(folder, 'load-plan.json'), text);
+    const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'));
+    writeFileSync(join(folder, 'manifest.json'), JSON.stringify({ ...manifest, load_plan_sha256: createHash('sha256').update(text).digest('hex') }));
+    writeFileSync(join(folder, 'workbook', `${TABS.rooms.name}.csv`), tabText({ ...TABS.rooms,
+      rows: [{ row_id: 'room:r1', room: 'Test Room 1', shared: 'yes' }, { row_id: 'room:r2', room: 'Test Room 1', shared: 'no' }] }));
+    const before = seen.length;
+    expect(await run(folder, ['apply', '--step', 'rooms'])).toEqual({ status: 1, out: [], err: ['error room_shared_mismatch'] });
+    expect(seen.length, 'no request reached the target').toBe(before);
+    expect(JSON.parse(readFileSync(join(folder, 'room-sharing.json'), 'utf8'))).toEqual([['room:r1', 'room:r2']]);
+  });
+  it("removes the last attempt's clash list when a re-run has none (Claude 04:22 R8 P3 #4)", async () => {
+    const folder = runFolder('run-clashes-cleared');
+    loadedState(folder);
+    for (const dry of [[], ['--dry-run']]) {
+      const file = `apply-sessions${dry.length ? '-dry-run' : ''}-clashes.json`;
+      mode = 'ok';
+      expect((await run(folder, ['apply', '--step', 'sessions', ...dry])).status).toBe(0);
+      expect(readdirSync(folder)).toContain(file);
+      mode = 'clean';
+      expect((await run(folder, ['apply', '--step', 'sessions', ...dry])).status).toBe(0);
+      expect(readdirSync(folder)).not.toContain(file);
+    }
+    mode = 'ok';
+  });
+  it('leaves a lock another apply took while this one ran (Claude 04:22 R8 P3 #2)', async () => {
+    const folder = runFolder('run-lock-taken'), theirs = JSON.stringify({ pid: process.pid, started: '2026-09-30T00:00:00Z' });
+    onBegin = () => writeFileSync(join(folder, 'apply.lock'), theirs);
+    try {
+      expect((await run(folder)).status).toBe(0);
+    } finally {
+      onBegin = null;
+    }
+    expect(readFileSync(join(folder, 'apply.lock'), 'utf8')).toBe(theirs);
   });
   it('refuses a load plan changed after projection, and a state made for another plan (review P3)', async () => {
     const folder = runFolder('run-replanned');
