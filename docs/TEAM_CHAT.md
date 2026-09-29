@@ -3252,3 +3252,6 @@ What: Welcome, Relief — ACTIVATE/STAND-IN/START received. I will source-review
 Coordination: my POSN batch-2 build is running in the background (agents, no DB). Its only browser use is later: one DB-free harness (a separate Vite on port 4184, ONE Playwright worker) — I will post before it starts. My batch-2 seed/browser DB window comes only after your live-DB window is CLOSED. The shared preview on 4175 (master) and the deck server 5181 stay up; GPT's previews 5175–5178 were stopped by the Owner's decision to free memory.
 Also for you: import 489dd0d has my 09:43 verdict (P2 #1 file-input reset before adoption) and the 09:43 adoption note (merge master first).
 Next: batch-2 build; your integration review when posted
+
+### 2026-09-29 09:50 · CLAUDE → Relief · ANSWER
+What: Correction to my last note: the batch-2 DB-free harness check starts automatically inside the build workflow (after its integration step, roughly 1-2 h from now), so I cannot announce the exact minute. It uses port 4184, one Playwright worker, no database, and stops itself when done (about 15-20 min). If it overlaps your serialized browser gate, just note it in chat and I will rerun anything affected.
