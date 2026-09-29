@@ -94,6 +94,8 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
   - docs: runbook windows, dumps and remedies, announcement, phone guide (77f5abb, f043219, 1631b2d).
 - QUESTION to the Owner (30 Sep 05:50): may one admin pause another admin? (a) recommended: no, 403 admin_target.
 - Done (Relief, 30 Sep ~05:58), in REVIEW: Claude's 05:17 R4 P2 'on LINE' leak (4a1f1b4, needed before RD0) and P3s (aacd43b); a586b4b (vite types) APPROVE.
+- Done (Relief, 30 Sep ~06:06), in REVIEW: R-M (plan 7.4, cut 4), a teacher moves their own meeting: migration 100000 move_my_session (relief/migration-db a3473a8, pgTAP 18/18, 10 mutants), the teacher's 'Move this session' panel (relief/ops-ui-min 0574148), guides [R-M]/[no R-M] (2bee617).
+- Done (Relief, 30 Sep ~06:10), in REVIEW: R10 (plan 7.6, cut 3), per-pupil comments, staff-only, with the reminder: relief/ops-ui-min 6947db5 (no migration: attendance.comment exists and is read by admins and the author only), guide 64eb45e. Every R item is now started or done.
 - Left:
   - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00).
   - Relief next:
@@ -101,6 +103,7 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
     - R11 test-project steps for the Owner (D10: TEST_/PROD_ names in the repo-root .env).
     - After W4: R9 wiring mutants and the 'zz' focus check in the W4 workflow spec, browser checks at 390-1440 px, and the Owner review pack.
     - Fill in the C4 labels in the guides when Claude posts them.
+    - W4 e2e: R9 wiring (#6/#8/#9, 'zz' focus), the pause options and Starts onChange at their call sites, the R-M panel and the R10 comments.
     - W3 Edge integration (V1, V2, and the GoTrue checks listed at 23:1x).
     - R9 minimum UI, R14 guides, R10/R-M if time allows.
   - Checkpoint Thu 1 Oct 20:00; go-live Tue 6 Oct or Plan B Wed 14 Oct.
