@@ -68,6 +68,7 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
 - In REVIEW (Relief, 30 Sep ~01:50): R14 guides on relief/migration-guides e431a50 and 03d087e: teacher phone guide (th/en), one-page Thai admin guide, the Saturday announcement and the rollback message.
 - Done (Relief, 30 Sep ~01:45): the privacy pack has the Owner's 01:27 school facts (relief/migration-privacy b85203a). Still open: the privacy e-mail, the postcode check and any registered company name.
 - REQUEST to Claude (30 Sep 01:41): the staff first-password minimum should be 10, as hosted Auth requires. The page, the provider, the i18n and config.toml still say 6.
+- In REVIEW (Relief, 30 Sep ~02:15): R16 health check: ops_health() on relief/ops-health 5dff616 (migration 060000, pgTAP 21/21), `cli.ts health` on relief/migration-cli 1c72e1f (193/193), runbook section 6 on relief/migration-guides 5357ec5.
 - Done (Relief, 30 Sep): R2 on relief/migration-stack e9b46e6. It adds the stack's own keys, the bootstrap SQL (org + marker as the first write; reused by R11), the Owner admin step, the real-data app on :5190 and the full setup check. vitest 10, pgTAP bootstrap 17 (scratch). It runs in W2 with synthetic data.
 - Left:
   - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00).
