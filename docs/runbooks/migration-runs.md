@@ -139,3 +139,17 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
 2. Stay on the old sheet and form, and apply the delta list back to the old sheet.
 3. Send the prepared rollback message.
 4. Retry on Plan B (Wed 14 Oct).
+
+## 6. Health check, morning and evening (Tue 6 to Mon 19 Oct; plan 8.6)
+
+In a plain terminal, from `platform/` (the Owner, or the named admin beside the Owner):
+1. `node scripts/real-data-stack.mjs allow-production`
+2. `node scripts/migration/cli.ts health --target production`: type the project ref, then the admin email and password.
+3. `node scripts/real-data-stack.mjs forbid-production`, every time, so no other command can reach production.
+4. Act on the block. Paste only the `health.*` lines into TEAM_CHAT, never anything else from the screen:
+   - `health.attention` above 0: a must-be-0 check failed, or the CLI saw a key it does not know. Tell the agents the key name.
+   - `reports_waiting_over_48h`: approve or return the waiting reports.
+   - `sessions_unreported_over_48h`, `reports_returned`, `reports_draft_over_48h`: remind the teachers in the help channel.
+   - `teachers_never_signed_in`: reach those teachers (cards, help channel).
+   - `classes_without_session_next_7d`: check those classes in the calendar (a skipped week or a missing weekly time).
+   - `classes_sessions_end_within_14d`: the generated weeks end on Mon 2 Nov. When this rises (from about 19 Oct), tell the agents: extending schedules is outside week 1 (plan section 11) and must be ready before then.
