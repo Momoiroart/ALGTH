@@ -188,3 +188,10 @@ describe('describedByFor (Claude 06:21 web #4)', () => {
     expect(describedByFor('r1', 'manage', 'r1-manage-code-help', { form: 'create' })).toBe('r1-manage-code-help');
   });
 });
+
+describe("friendlyError: admin_target (Owner decision (a), 30 Sep)", () => {
+  it('says an admin is paused only by the Owner, in both languages', () => {
+    expect(friendlyError({ code: 'admin_target' }, opsEn)).toBe(opsEn.errors.adminTarget);
+    expect(friendlyError({ code: 'admin_target' }, opsTh)).toBe(opsTh.errors.adminTarget);
+  });
+});

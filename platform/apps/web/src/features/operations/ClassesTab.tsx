@@ -206,11 +206,15 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       <p className="ops-muted">{copy.staffLostPhoneHelp}</p>
       <ul className="ops-staff-list">
         {staff.map((p) => {
+          // Owner decision (a), 30 Sep: an admin's row has an 'Admin' badge and no buttons; freeze-account refuses an admin
+          // target (403 admin_target), and only the Owner pauses an admin, in the Supabase dashboard.
           const paused = p.status === 'frozen', self = p.id === auth.session?.user.id;
+          const isAdmin = data.user_roles.some((r) => r.user_id === p.id && r.role === 'admin');
           return (
             <li key={p.id}>
-              <span><strong>{p.display_name}</strong> <span className="ops-badge" data-status={paused ? 'paused' : 'active'}>{paused ? copy.frozen : copy.accountActive}</span></span>
-              {!self && <div className="ops-student-actions" role="group" aria-label={`${copy.actions}: ${p.display_name}`}>
+              <span><strong>{p.display_name}</strong> <span className="ops-badge" data-status={paused ? 'paused' : 'active'}>{paused ? copy.frozen : copy.accountActive}</span>
+                {isAdmin && <> <span className="ops-badge" data-status="admin">{copy.adminBadge}</span></>}</span>
+              {!self && !isAdmin && <div className="ops-student-actions" role="group" aria-label={`${copy.actions}: ${p.display_name}`}>
                 <button type="button" onClick={() => toggleFreeze(p.id, !paused)}>{paused ? copy.unfreeze : copy.freeze}</button>
                 {paused && <span className="ops-pause-again">
                   <button type="button" className="ops-quiet" aria-describedby={`${ids}-staff-again-${p.id}`} onClick={() => toggleFreeze(p.id, true)}>{copy.pauseAgain}</button>

@@ -123,6 +123,7 @@ export function friendlyError(error: unknown, copy: OpsCopy): string {
   switch (code) {
     case '23P01': return copy.conflict;
     case 'account_not_eligible': return copy.errors.noLogin;
+    case 'admin_target': return copy.errors.adminTarget;
     case '42501': case 'admin_required': case 'student_access_denied': case 'staff_account': return copy.errors.denied;
     case '23505': return copy.errors.duplicate;
     case '22023': case '22P02': case '23502': case '23514': case 'invalid_request': case 'invalid_json': return copy.errors.invalid;

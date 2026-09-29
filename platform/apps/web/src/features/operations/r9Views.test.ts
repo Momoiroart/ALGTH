@@ -153,8 +153,9 @@ describe('R9 views: add existing, Algonova and IDs (Claude 04:25 P3 #8)', { time
   it("offers Pause for an active teacher, Resume and Pause again for a paused one, and nothing on the admin's own row (Claude 05:07 P3)", async () => {
     const { ClassesTab } = await import('./ClassesTab');
     const staff = [{ id: 't1', display_name: 'Synthetic Self', status: 'active' }, { id: 't2', display_name: 'Synthetic Active', status: 'active' },
-      { id: 't3', display_name: 'Synthetic Paused', status: 'frozen' }];
-    const data = { ...empty(), classes: [ours], profiles: staff, user_roles: staff.map((row) => ({ user_id: row.id, role: 'teacher' })) };
+      { id: 't3', display_name: 'Synthetic Paused', status: 'frozen' }, { id: 't4', display_name: 'Synthetic Other Admin', status: 'active' }];
+    const data = { ...empty(), classes: [ours], profiles: staff,
+      user_roles: [...staff.map((row) => ({ user_id: row.id, role: 'teacher' })), { user_id: 't4', role: 'admin' }] };
     const identity = as(['admin', 'teacher']);
     let html = '';
     try { html = render('/admin/classes', createElement(ClassesTab, { data, admin: true, run: async () => true })); } finally { identity.mockRestore(); }
@@ -166,6 +167,9 @@ describe('R9 views: add existing, Algonova and IDs (Claude 04:25 P3 #8)', { time
     expect(row('Synthetic Paused')).toContain(`>${opsEn.unfreeze}</button>`);
     expect(row('Synthetic Paused')).toContain(opsEn.pauseAgain);
     expect(row('Synthetic Paused')).toContain(`data-status="paused">${opsEn.frozen}</span>`);
+    // Owner decision (a): another admin's row has an 'Admin' badge and no buttons.
+    expect(row('Synthetic Other Admin')).toContain(`data-status="admin">${opsEn.adminBadge}</span>`);
+    expect(row('Synthetic Other Admin')).not.toContain('role="group"');
   });
   it('gives every element its own ID, with both class forms and a paused pupil on the page (#5)', async () => {
     const html = await page(['admin'], ours, ['u1', 'u2', 'u4']);
