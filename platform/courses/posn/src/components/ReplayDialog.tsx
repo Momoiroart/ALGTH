@@ -1,11 +1,11 @@
 // "Computer's turn": a native modal that replays the recorded MSVC run step by step, never past the
 // current gate (example, hints, the learner's own paper, or everything after a pass / Show one answer).
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronsRight, CircleCheck, CircleX, IterationCw, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from 'lucide-react';
 import { loopJump, replayKey } from '../jumps.ts';
 import { checkLamp, narrate, roundOf } from '../narrate.ts';
 import { fill, isCharVar, lines, literal, norm, seekTarget, show, type Reason } from '../trace-core.ts';
-import type { Worksheet } from '../types.ts';
+import type { CValue, Worksheet } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
 import { ComputerTable } from './ComputerTable.tsx';
 import { Prose } from './Prose.tsx';
@@ -14,6 +14,21 @@ import { MEDIUM, useMedia, WIDE } from './useMedia.ts';
 
 const pauseReason = (t: PlayerCopy, reason: Exclude<Reason, 'all'>) =>
   reason === 'example' ? t.pausedExample : reason === 'hint1' ? t.pausedHint1 : reason === 'hint2' ? t.pausedHint2 : t.pausedPaper;
+
+/**
+ * A char below 32 prints no letter (2566m Q5's ch_print is char 0 until line 12 runs), so a memory box shows its C
+ * escape as code (\0, \n) and a screen reader hears "no letter (0)". Display only: show() and the marking are unchanged.
+ */
+const ESCAPES: Record<number, string> = { 0: '\\0', 7: '\\a', 8: '\\b', 9: '\\t', 10: '\\n', 11: '\\v', 12: '\\f', 13: '\\r' };
+const isControl = (value: CValue | undefined): value is { t: 'char'; v: number } => value?.t === 'char' && value.v < 32;
+const ControlChar = ({ t, code }: { t: PlayerCopy; code: number }) => (
+  <><code translate="no" lang="en" dir="ltr" aria-hidden="true">{ESCAPES[code] ?? `\\x${code.toString(16).padStart(2, '0')}`}</code><span className="trace-sr">{fill(t.controlChar, { code })}</span></>
+);
+/** A template with its one {key} filled by a node (fill() fills text only). */
+const fillNode = (template: string, key: string, node: ReactNode) => {
+  const [head, ...tail] = template.split(`{${key}}`);
+  return <>{head}{node}{tail.join(`{${key}}`)}</>;
+};
 
 export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap, onWatched, onClose }: {
   ctx: Ctx; gate: { limit: number; reason: Reason }; start: number;
@@ -94,6 +109,12 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   const printed = trace.steps.slice(0, at).map(item => item.out ?? '').join('');
   // The latest checked condition (the table's loop, another loop or an if), labelled by its role.
   const lamp = checkLamp(lesson, trace, rounds, at, locale, memory);
+  const lampLine = (
+    <p className="trace-lamp" data-state={lamp ? String(lamp.state) : undefined}>
+      {lamp ? (lamp.state ? <CircleCheck size={18} aria-hidden="true"/> : <CircleX size={18} aria-hidden="true"/>) : null}
+      <strong>{lamp?.label ?? t.loopCheck}:</strong> {lamp ? <Prose text={lamp.text}/> : '—'}
+    </p>
+  );
   const status = open ? fill(t.stepN, { n: at }) : fill(t.stepNofM, { n: at, m: total });
   const roundText = r >= 0 ? fill(t.roundNow, { round: r + 1, var: table.round.var, value: literal(memory[rounds.rows[r].start][table.round.var]) }) : '';
   const reasonText = at === gate.limit && gate.reason !== 'all' ? pauseReason(t, gate.reason) : at === total ? fill(t.ended, { output: lines(trace.stdout, lesson.spacing).join(' / ') }) : '';
@@ -133,22 +154,24 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
                 <div key={name} data-changed={changed || undefined}>
                   <dt><code translate="no" lang="en" dir="ltr">{name}</code></dt>
                   <dd>
-                    {!value || value.t === 'unset' ? <><span aria-hidden="true">?</span><span className="trace-sr">{t.noValue}</span></> : <span translate="no">{show(value)}</span>}
-                    {changed && old && old.t !== 'unset' && <small>{fill(t.was, { old: show(old) })}</small>}
+                    {!value || value.t === 'unset' ? <><span aria-hidden="true">?</span><span className="trace-sr">{t.noValue}</span></>
+                      : isControl(value) ? <ControlChar t={t} code={value.v}/> : <span translate="no">{show(value)}</span>}
+                    {changed && old && old.t !== 'unset' && <small>{isControl(old) ? fillNode(t.was, 'old', <ControlChar t={t} code={old.v}/>) : fill(t.was, { old: show(old) })}</small>}
                   </dd>
                 </div>
               );
             })}
           </dl>
-          <p className="trace-lamp" data-state={lamp ? String(lamp.state) : undefined}>
-            {lamp ? (lamp.state ? <CircleCheck size={18} aria-hidden="true"/> : <CircleX size={18} aria-hidden="true"/>) : null}
-            <strong>{lamp?.label ?? t.loopCheck}:</strong> {lamp ? <Prose text={lamp.text}/> : '—'}
-          </p>
-          {loop && (
-            <button type="button" className="trace-btn trace-loop-end" aria-keyshortcuts="Shift+ArrowRight" aria-disabled={!canLoop || undefined} onClick={finishLoop}>
-              <IterationCw size={18} aria-hidden="true"/><span>{fill(t.finishLoop, { line: loop.line })}</span>
-            </button>
-          )}
+          {/* With "Finish this loop", the lamp and the button share one dock (sticky on a phone, so the button never
+              covers the lamp that shows where it landed); without it the lamp stands alone, as before. */}
+          {loop ? (
+            <div className="trace-lamp-dock">
+              {lampLine}
+              <button type="button" className="trace-btn trace-loop-end" aria-keyshortcuts="Shift+ArrowRight" aria-disabled={!canLoop || undefined} onClick={finishLoop}>
+                <IterationCw size={18} aria-hidden="true"/><span>{fill(t.finishLoop, { line: loop.line })}</span>
+              </button>
+            </div>
+          ) : lampLine}
           <div className="trace-screen-box">
             <span id={`${id}-screen`}>{t.screen}</span>
             <output className="trace-screen" aria-labelledby={`${id}-screen`}>{printed ? <span translate="no" lang="en" dir="ltr">{printed.replace(/\n/g, '↵\n')}</span> : t.nothingPrinted}</output>

@@ -112,6 +112,8 @@ const e13Band = fixture('fixture-e13', e13.display, e13.trace, e13BandTable, [{ 
 const check = (line: number, cond: boolean, nth = 0, run = trace) =>
   run.steps.map((step, i) => (step.kind === 'cond' && step.line === line && step.cond === cond ? i : -1)).filter(i => i >= 0)[nth];
 const count = (line: number, cond: boolean, run = trace) => run.steps.filter(step => step.kind === 'cond' && step.line === line && step.cond === cond).length;
+/** The last step in (from, to) that ran this line, by its index in a compiled run. */
+const lastRun = (line: number, from: number, to: number, run = trace) => { for (let i = to - 1; i > from; i--) if (run.steps[i].line === line) return i; return -1; };
 const grid = (rounds: Rounds, table: TraceTable) => rounds.rows.map(round => table.columns.map(column => round.cells[column.id]?.value ?? ''));
 /** The page's text with tags dropped and entities read (&lt; -> <). */
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -150,7 +152,11 @@ describe('E13 exit columns: the value where an inner loop ends', () => {
     exitRounds.rows.forEach((round, r) => {
       const end = check(7, false, r);
       expect(round.start < end && end <= round.end).toBe(true);
-      for (const id of ['x', 's']) expect(round.cells[id]).toEqual({ value: show(all[end][id]), revealAt: end });
+      for (const id of ['x', 's']) expect(round.cells[id]).toMatchObject({ value: show(all[end][id]), revealAt: end });
+      // A wrong paper pauses where the value was written: x at the x++ just before that check, s at line 9's last run.
+      expect(trace.steps[end - 1]).toMatchObject({ line: 7, kind: 'update' });
+      expect(round.cells.x.pauseAt).toBe(end - 1);
+      expect(round.cells.s.pauseAt).toBe(lastRun(9, round.start, end));
     });
     // s where the loop ends is what line 10 prints next; x has run one past y.
     expect(exitRounds.rows.map(round => round.cells.s.value)).toEqual(lines(trace.stdout)[0].split(' '));
@@ -174,7 +180,7 @@ describe('E13 exit columns: the value where an inner loop ends', () => {
   it('a sparse exit: no cell in a round where the loop never ran; a blank or a dash matches there', () => {
     expect(sparseRounds.rows.map(round => !!round.cells.while)).toEqual([false, true, false]);
     const end = check(10, false, 0, e13.trace);
-    expect(sparseRounds.rows[1].cells.while).toEqual({ value: lines(e13.trace.stdout)[0].split(' ')[1], revealAt: end });
+    expect(sparseRounds.rows[1].cells.while).toEqual({ value: lines(e13.trace.stdout)[0].split(' ')[1], revealAt: end, pauseAt: lastRun(11, sparseRounds.rows[1].start, end, e13.trace) });
     // The for on line 7 ends in every round: that column is never blank.
     expect(sparseRounds.rows.every(round => round.cells.for)).toBe(true);
     const right = lines(e13.trace.stdout).join('\n');
@@ -186,18 +192,26 @@ describe('E13 exit columns: the value where an inner loop ends', () => {
     const html = renderTable(sparseLesson, e13.trace, sparseRounds, sparseRounds.rows[0].end + 1);
     expect(html.match(/<span class="trace-sr">did not run<\/span>/g)?.length).toBe(1);
   });
-  it('a wrong exit cell is the first difference: the paper replay stops at that FALSE check, named “line 7 ends → s”', () => {
+  it('a wrong exit cell is the first difference: the paper replay stops before the step that wrote it, named “loop on line 7 ends → s”', () => {
     const right = lines(trace.stdout).join('\n');
     const paper = grid(exitRounds, exitTable);
     expect(paperLimit(trace, exitRounds, exitTable, paper, right)).toEqual({ limit: n, pause: null });
     const wrong = paper.map((row, r) => (r === 1 ? [row[0], row[1], '9'] : row));
     const found = paperLimit(trace, exitRounds, exitTable, wrong, right);
-    expect(found).toEqual({ limit: check(7, false, 1), pause: { kind: 'wrong', round: 1, col: 2, mine: '9' } });
-    expect(trace.steps[found.limit]).toMatchObject({ line: 7, kind: 'cond', cond: false });
+    // Not at the FALSE check (by then s has held its value for 4 steps): just before line 9 last adds to s in round 2.
+    const wrote = lastRun(9, exitRounds.rows[1].start, check(7, false, 1));
+    expect(found).toEqual({ limit: wrote, pause: { kind: 'wrong', round: 1, col: 2, mine: '9' } });
+    expect(trace.steps[found.limit].set?.s).toBeDefined();
+    expect(show(all[found.limit - 1].s)).not.toBe(exitRounds.rows[1].cells.s.value);
+    expect(show(all[found.limit].s)).toBe(exitRounds.rows[1].cells.s.value);
     const ctx = ctxFor(exitLesson, trace, exitRounds);
-    expect(diffText(ctx, found.pause!, found.limit)).toBe('Round 2, column “line 7 ends → s”: your paper says 9. The replay stops just before line 7.');
+    expect(diffText(ctx, found.pause!, found.limit)).toBe('Round 2, column “loop on line 7 ends → s”: your paper says 9. The replay stops just before line 9.');
     const empty = paper.map((row, r) => (r === 1 ? [row[0], row[1], ''] : row));
-    expect(paperLimit(trace, exitRounds, exitTable, empty, right)).toEqual({ limit: check(7, false, 1), pause: { kind: 'empty', round: 1, col: 2 } });
+    expect(paperLimit(trace, exitRounds, exitTable, empty, right)).toEqual({ limit: wrote, pause: { kind: 'empty', round: 1, col: 2 } });
+    // x (not a guard) left blank never pauses; written wrong, it pauses at its last x++, just before the FALSE check.
+    expect(paperLimit(trace, exitRounds, exitTable, paper.map((row, r) => (r === 1 ? [row[0], '', row[2]] : row)), right)).toEqual({ limit: n, pause: null });
+    expect(paperLimit(trace, exitRounds, exitTable, paper.map((row, r) => (r === 1 ? [row[0], '9', row[2]] : row)), right))
+      .toEqual({ limit: check(7, false, 1) - 1, pause: { kind: 'wrong', round: 1, col: 1, mine: '9' } });
     // The computer's table flags it and says "yours 9".
     const flagged = renderTable(exitLesson, trace, exitRounds, n, { mine: wrong, flag: { round: 1, col: 2 } });
     expect(flagged).toContain('<td data-flag="true"><span translate="no">2</span><span class="trace-yours">');
@@ -236,12 +250,12 @@ describe('E13 exit column headers', () => {
     expect(text(th)).toContain('s เมื่อ x<=y เป็นเท็จ บรรทัด 7');
     expect(th).toContain('<span>เป็นเท็จ → <code translate="no" lang="en" dir="ltr">s</code></span><small>ตอนลูปจบ</small>');
   });
-  it('the computer’s table and the difference card name it “line 7 ends → s”; the sticky strip marks x<=y on line 7', () => {
+  it('the computer’s table and the difference card name it “loop on line 7 ends → s”; the sticky strip marks x<=y on line 7', () => {
     const t = copyFor('en', exitLesson);
-    expect(columnName(t, exitTable.columns[2])).toBe('line 7 ends → s');
+    expect(columnName(t, exitTable.columns[2])).toBe('loop on line 7 ends → s');
     expect(columnName(copyFor('th', exitLesson), exitTable.columns[2])).toBe('ลูปบรรทัด 7 จบ → s');
     expect(columnName(t, exitTable.columns[0])).toBe('y');
-    expect(text(renderTable(exitLesson, trace, exitRounds, n).match(/<thead>[\s\S]*?<\/thead>/)![0])).toContain('line 7 ends → s');
+    expect(text(renderTable(exitLesson, trace, exitRounds, n).match(/<thead>[\s\S]*?<\/thead>/)![0])).toContain('loop on line 7 ends → s');
     const { line, hl } = columnLine(exitLesson, code, exitTable.columns[2]);
     expect(line).toBe(7);
     expect(code[line - 1].slice(hl![0], hl![1])).toBe('x<=y');
@@ -431,5 +445,100 @@ describe('E13 in Thai: no Latin word outside code', () => {
     expect(latin(render(exitLesson, { locale: 'th', initialHints: 2, initialAnswerRevealed: true }))).toEqual([]);
     expect(latin(render(bandLesson, { locale: 'th', initialHints: 2, initialAnswerRevealed: true }))).toEqual([]);
     for (const at of [check(7, false, 0) + 1, check(5, false) + 1]) expect(latin(renderReplay(bandLesson, bandRounds, at, 'th'))).toEqual([]);
+  });
+});
+
+/** A shipped lesson's replay (SSR) after `start` steps, under a gate. */
+function renderShipped(use: TraceLesson, run: CompiledTrace, start: number, { locale = 'en', limit = run.steps.length, reason = 'all' }: { locale?: Locale; limit?: number; reason?: 'all' | 'paper' } = {}) {
+  const rounds = deriveRounds(run, use.table, lessonLines(use));
+  return withProse(use, run, locale, createElement(ReplayDialog, {
+    ctx: ctxFor(use, run, rounds, locale), gate: { limit, reason }, start, open: reason !== 'all', trap: 'ok', mine: [], flag: null,
+    onTrap: () => undefined, onWatched: () => undefined, onClose: () => undefined,
+  }));
+}
+/** The inside of one memory box (its <dd>) in a rendered replay. */
+const box = (html: string, name: string) => html.match(new RegExp(`<dt><code translate="no" lang="en" dir="ltr">${name}</code></dt><dd>([\\s\\S]*?)</dd>`))?.[1] ?? '';
+
+describe('E13 exit cells: a wrong or blank one pauses the paper replay before its value is written (pauseAt)', () => {
+  it('every shipped exit cell: at the pause neither the memory box nor any sentence of the round so far shows the value, unless the paper already holds it', async () => {
+    let checked = 0; let kept = 0;
+    for (const use of traceLessons) {
+      const exits = use.table.columns.flatMap((column, c) => (column.at === 'exit' ? [c] : []));
+      if (!exits.length) continue;
+      const run = await use.trace(); const code8 = lessonLines(use); const memory = states(run);
+      const rounds = deriveRounds(run, use.table, code8); const right = grid(rounds, use.table); const answer = lines(run.stdout, use.spacing).join('\n');
+      expect(paperLimit(run, rounds, use.table, right, answer, use.spacing)).toEqual({ limit: run.steps.length, pause: null });
+      for (const c of exits) {
+        const column = use.table.columns[c];
+        rounds.rows.forEach((round, r) => {
+          const cell = round.cells[column.id];
+          // Example rows are given (never a pause); a sparse round has no cell.
+          if (!cell || r < use.table.example) return;
+          const at = cell.pauseAt!;
+          expect(round.start < at && at <= cell.revealAt).toBe(true);
+          const edit = (value: string) => right.map((row, k) => (k === r ? row.map((mine, j) => (j === c ? value : mine)) : row));
+          const other = cell.value === '0' ? '1' : '0';
+          expect(paperLimit(run, rounds, use.table, edit(other), answer, use.spacing)).toEqual({ limit: at, pause: { kind: 'wrong', round: r, col: c, mine: other } });
+          if (column.guard) expect(paperLimit(run, rounds, use.table, edit(''), answer, use.spacing)).toEqual({ limit: at, pause: { kind: 'empty', round: r, col: c } });
+          const value = (i: number) => show(memory[i][column.var]);
+          if (memory.slice(round.start, cell.revealAt + 1).every((_, k) => value(round.start + k) === cell.value)) {
+            // The round leaves it as it was (2562 Q8 when A++ never runs): the paper's row before already holds that value,
+            // and the pause is the round's first step, before anything in it runs.
+            expect(right.slice(0, r).flat()).toContain(cell.value);
+            expect(at).toBe(round.start + 1);
+            kept++;
+            return;
+          }
+          expect(value(at - 1)).not.toBe(cell.value);
+          // Sentences and the lamp are filled from memory only: hiding the value (when the variable holds it) must not
+          // change one sentence of the round up to the pause.
+          const hidden = memory.map(state => (show(state[column.var]) === cell.value ? { ...state, [column.var]: { t: 'int' as const, v: -987_654_321 } } : state));
+          for (let i = round.start; i < at; i++) for (const locale of ['en', 'th'] as const)
+            expect(narrate(use, run, rounds, i, locale, hidden)).toBe(narrate(use, run, rounds, i, locale, memory));
+          expect(checkLamp(use, run, rounds, at, 'en', hidden)).toEqual(checkLamp(use, run, rounds, at, 'en', memory));
+          checked++;
+        });
+      }
+    }
+    // Both kinds are pinned: 2560 Q4 and 2562 Q8 write their exit value in the round; 2562 Q8 also has rounds without A++.
+    expect(checked).toBeGreaterThanOrEqual(9 + 8);
+    expect(kept).toBeGreaterThanOrEqual(8);
+  });
+  it('2560 Q4, round 4 blank: the replay stops before line 14 writes the exit sum, not at the FALSE check 2 steps later', async () => {
+    const q4 = traceLessons.find(lesson => lesson.id === 'posn-2560-q4')!; const run = await q4.trace(); const code8 = lessonLines(q4);
+    const rounds = deriveRounds(run, q4.table, code8); const memory = states(run);
+    const c = q4.table.columns.findIndex(column => column.at === 'exit'); const cell = rounds.rows[3].cells[q4.table.columns[c].id];
+    const paper = grid(rounds, q4.table).map((row, r) => (r === 3 ? row.map((mine, j) => (j === c ? '' : mine)) : row));
+    const found = paperLimit(run, rounds, q4.table, paper, lines(run.stdout).join('\n'));
+    expect(found).toEqual({ limit: cell.pauseAt, pause: { kind: 'empty', round: 3, col: c } });
+    // Line 14 (sum = sum -1) is the last write; then x++ and x<=20 is false.
+    expect(run.steps[found.limit]).toMatchObject({ line: 14 });
+    expect(cell.revealAt - found.limit).toBe(2);
+    const exit = Number(cell.value);
+    const paused = renderShipped(q4, run, found.limit, { limit: found.limit, reason: 'paper' });
+    expect(text(box(paused, 'sum'))).toBe(String(exit + 1));
+    expect(text(paused.match(/<p class="trace-narration">([\s\S]*?)<\/p>/)![1])).not.toContain(String(exit));
+    // What the old pause (the FALSE check) showed: the answer in the box, and in the sentence one step back.
+    expect(text(box(renderShipped(q4, run, cell.revealAt), 'sum'))).toBe(String(exit));
+    expect(narrate(q4, run, rounds, found.limit, 'en', memory)).toContain(`Line 14: sum = ${exit + 1} -1 = ${exit}.`);
+  });
+});
+
+describe('char 0 in the replay’s memory boxes (2566m Q5: ch_print until line 12 runs)', () => {
+  it('shows \\0 as code with “no letter (0)” for a screen reader, in the box and in the “was” note; EN and TH; show() unchanged', async () => {
+    const q5 = traceLessons.find(lesson => lesson.id === 'posn-2566m-q5')!; const run = await q5.trace(); const memory = states(run);
+    const decl = run.steps.findIndex(step => step.set?.ch_print?.t === 'char');
+    const first = run.steps.findIndex(step => step.line === 12 && step.set?.ch_print);
+    expect(run.steps[decl]).toMatchObject({ kind: 'decl', set: { ch_print: { t: 'char', v: 0 } } });
+    expect(show(memory[decl].ch_print)).toBe(String.fromCharCode(0));
+    const zero = '<code translate="no" lang="en" dir="ltr" aria-hidden="true">\\0</code><span class="trace-sr">';
+    for (const [locale, said, was] of [['en', 'no letter (0)', 'was '], ['th', 'ไม่มีตัวอักษร (0)', 'ค่าเดิม ']] as const) {
+      for (let at = decl + 1; at <= first; at++) expect(box(renderShipped(q5, run, at, { locale }), 'ch_print')).toBe(`${zero}${said}</span>`);
+      const changed = box(renderShipped(q5, run, first + 1, { locale }), 'ch_print');
+      expect(changed).toBe(`<span translate="no">${show(memory[first].ch_print)}</span><small>${was}${zero}${said}</span></small>`);
+      for (let at = 0; at <= first + 1; at++) expect(renderShipped(q5, run, at, { locale })).not.toContain(String.fromCharCode(0));
+    }
+    // A letter is shown as before.
+    expect(box(renderShipped(q5, run, decl + 1), 'ch')).toBe(`<span translate="no">${show(memory[decl].ch)}</span>`);
   });
 });

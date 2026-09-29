@@ -114,6 +114,21 @@ describe('loopEnd: where "Finish this loop" lands', () => {
     for (const [id, line] of [['posn-2567m-q7', 13], ['posn-2563-q2', 8], ['posn-2563-q3', 9], ['posn-2564-q1', 8], ['posn-2565-q1', 8], ['posn-2565-q2', 9]] as const)
       expect(await buttonLine(id)).toBe(line);
   });
+  it('two inner loops open at once (2563 Q3: the for on line 11 inside the for on line 9): line 11 first, then line 9', async () => {
+    const q3 = traceLessons.find(entry => entry.id === 'posn-2563-q3')!; const run = await q3.trace(); const text = lessonLines(q3);
+    const at = (line: number, cond: boolean, from = 0) => run.steps.findIndex((step, i) => i >= from && step.kind === 'cond' && step.line === line && step.cond === cond);
+    // Inside the first pass of line 11's loop, which runs inside the first pass of line 9's: both are open.
+    const inner = at(11, true) + 1;
+    expect(at(9, true)).toBeLessThan(inner);
+    expect(at(9, false)).toBeGreaterThan(at(11, false));
+    expect(loopJump(q3, run, text, inner)).toEqual({ line: 11, to: at(11, false) + 1 });
+    // Landed after line 11 ends: line 9's loop is still running, so the button now finishes it.
+    const landed = at(11, false) + 1;
+    expect(loopJump(q3, run, text, landed)).toEqual({ line: 9, to: at(9, false) + 1 });
+    expect(checkLamp(q3, run, deriveRounds(run, q3.table, text), at(9, false) + 1, 'en', states(run))).toMatchObject({ label: 'Loop check, line 9', state: false });
+    // Then back at the table's level: no loop to finish until line 9 runs again.
+    expect(loopJump(q3, run, text, at(9, false) + 1)).toEqual({ line: 9, to: null });
+  });
   it('the button’s loop: the running one, else the last one checked, else the first; no button without a loop condition', () => {
     expect(loopJump(lesson, trace, code, 0)).toEqual({ line: 7, to: null });
     expect(loopJump(lesson, trace, code, inner.true(0) + 1)).toEqual({ line: 7, to: inner.false(0) + 1 });
@@ -191,6 +206,21 @@ describe('the "Finish this loop" button (SSR)', () => {
   });
   it('is not there when every loop holds the table’s rows, or with no loop condition', () => {
     for (const use of [nested, flat]) for (const start of [0, inner.true(0) + 1, n]) expect(renderReplay(start, { use })).not.toContain('trace-loop-end');
+  });
+  it('shares one dock with the check lamp (lamp, then button: the phone’s sticky bar); without the button the lamp stands alone', () => {
+    for (const start of [0, inner.true(0) + 1, inner.false(0) + 1, n]) {
+      const html = renderReplay(start);
+      const dock = html.match(/<div class="trace-lamp-dock">([\s\S]*?)<\/div>/)?.[1] ?? '';
+      // Exactly the lamp, then the button, in DOM (and focus) order; nothing else in the dock.
+      expect(dock).toMatch(/^<p class="trace-lamp"[^>]*>[\s\S]*?<\/p><button[^>]*class="trace-btn trace-loop-end"[^>]*>[\s\S]*?<\/button>$/);
+      expect(html.match(/class="trace-lamp"/g)?.length).toBe(1);
+      expect(html.match(/trace-lamp-dock/g)?.length).toBe(1);
+    }
+    for (const use of [nested, flat]) {
+      const html = renderReplay(inner.true(0) + 1, { use });
+      expect(html).not.toContain('trace-lamp-dock');
+      expect(html).toMatch(/<\/dl><p class="trace-lamp"[^>]*>[\s\S]*?<\/p><div class="trace-screen-box">/);
+    }
   });
 });
 

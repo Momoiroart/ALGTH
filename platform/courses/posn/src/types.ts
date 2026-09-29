@@ -38,7 +38,8 @@ export interface TraceColumn {
    * round, for a value written on more than one line (2560 Q4) or only sometimes (2562 Q8). Then `line` is that loop's
    * printed line and `code` its checked text exactly (e.g. 'x<=20'), listed in lesson.conditions as a 'loop'
    * (conditionProblems). If the loop ends twice in a round the last end counts; a round where it never ends has no
-   * cell (sparse).
+   * cell (sparse). The computer's table shows the cell at that FALSE check, but a wrong or blank one pauses the paper
+   * replay earlier, before the step that wrote the value (Cell.pauseAt), so the pause never shows it.
    */
   at?: 'start' | 'exit';
   /** Its values lead to the answer (sum): the free replay never shows one the learner has not written. */

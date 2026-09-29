@@ -21,8 +21,9 @@ const cache = new WeakMap<CompiledTrace, WeakMap<TraceLesson, Loops>>();
  * Loop checks here are the checks that read as 'loop' (roleOf), except a loop around the table's own rows (the for
  * around event rows, table.rowsWhen): finishing that would skip whole rows, which Next row and End already do
  * (2566m Q7). A loop runs from a TRUE check until a FALSE check of the same check (display line + checked text); of
- * the loops running at once, the one whose latest TRUE check came last is the innermost (two inner loops running at
- * once needs three nested loops, which no paper so far has). Cached per trace and lesson, like loopRounds.
+ * the loops running at once, the one whose latest TRUE check came last is the innermost. Two inner loops can be open
+ * at once: in 2563 Q3 the for on line 11 runs inside the for on line 9, inside the table's for on line 7, so the
+ * button finishes line 11 first, then line 9 (jumps.test). Cached per trace and lesson, like loopRounds.
  */
 function loops(lesson: TraceLesson, trace: CompiledTrace, code: string[]): Loops {
   let byLesson = cache.get(trace);

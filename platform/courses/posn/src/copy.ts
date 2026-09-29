@@ -48,6 +48,8 @@ export const traceCopy = {
     finishLoop: 'Finish this loop (line {line})',
     replayLabel: 'Replay', stepN: 'Step {n}', stepNofM: 'Step {n} of {m}', sliderText: 'Step {n}, line {line}, round {round}', beforeStart: 'Nothing has run yet.',
     roundNow: 'Round {round} · {var} = {value}', boxes: 'Memory boxes', noValue: 'no value yet', was: 'was {old}',
+    // A char below 32 prints no letter (2566m Q5's ch_print is char 0 until line 12 runs): the box shows its C escape (\0).
+    controlChar: 'no letter ({code})',
     loopCheck: 'Loop check', lampTrue: '{filled} is true: round {round} runs', lampFalse: '{filled} is false: the loop ends',
     loopCheckAt: 'Loop check, line {line}', checkAt: 'Check, line {line}',
     // Another loop counts passes, not rounds: "round" is kept for the table's own loop (lampTrue, condTrue).
@@ -74,7 +76,7 @@ export const traceCopy = {
     // A long computer's table in the worked answer (over 40 rows) shows its first and last rows until the learner opens it.
     showAllRows: 'Show all {n} rows', showFewerRows: 'Show fewer rows',
     // E13 exit columns (at: 'exit'): the value when an inner loop's check is false. {code} is the check, as printed.
-    exitCell: '{var} when {code} is false, line {n}', exitFalse: 'false', loopEnds: 'when the loop ends', lineEnds: 'line {n} ends',
+    exitCell: '{var} when {code} is false, line {n}', exitFalse: 'false', loopEnds: 'when the loop ends', lineEnds: 'loop on line {n} ends',
     // E13 bands (table.outer): the table's loop is false, but only this pass of it ends; the outer loop goes on.
     lampFalseInner: '{filled} is false: the inner loop ends for {outerVar} = {outer}',
   },
@@ -121,6 +123,7 @@ export const traceCopy = {
     finishLoop: 'ไปจนลูปบรรทัด {line} จบ',
     replayLabel: 'รีเพลย์', stepN: 'ขั้นที่ {n}', stepNofM: 'ขั้นที่ {n} จาก {m}', sliderText: 'ขั้นที่ {n} บรรทัด {line} รอบที่ {round}', beforeStart: 'ยังไม่มีอะไรทำงาน',
     roundNow: 'รอบที่ {round} · {var} = {value}', boxes: 'กล่องความจำ', noValue: 'ยังไม่มีค่า', was: 'ค่าเดิม {old}',
+    controlChar: 'ไม่มีตัวอักษร ({code})',
     loopCheck: 'ตรวจเงื่อนไขลูป', lampTrue: '{filled} เป็นจริง: ทำรอบที่ {round}', lampFalse: '{filled} เป็นเท็จ: ลูปจบ',
     loopCheckAt: 'ตรวจเงื่อนไขลูป บรรทัด {line}', checkAt: 'ตรวจเงื่อนไข บรรทัด {line}',
     lampLoopTrue: '{filled} เป็นจริง: ลูปนี้วนครั้งที่ {round}', lampLoopFalse: '{filled} เป็นเท็จ: ลูปนี้จบ',
