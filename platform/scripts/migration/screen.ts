@@ -11,8 +11,9 @@ const plain = (text: string) => text.normalize('NFKC').replace(/[\p{Cf}\p{Defaul
   .replace(/[。｡]/gu, '.').replace(/\s+/gu, ' ').trim();
 const fold = (text: string) => plain(text).toLowerCase();
 // Meeting services, and the words that introduce a passcode or a LINE contact (English and Thai). A passcode word
-// counts with digits glued to it too (Passcode4821, pw4821).
-const WORDS = /zoom|meet\.google|google\s?meet|\bmeet\b|jitsi|\bteams\b|webex|gather\.town|\b(?:pass(?:code|word|wd)?|pwd|pw)(?![a-z])|\bp\/w\b|\bline\b|รหัส|ไอดี|ไลน์|ลิงก์|ลิ้งค์|ลิงค์|ลิ้ง|ซูม|พาส|มีท|ทีมส์/u;
+// counts with digits glued to it too (Passcode4821, pw4821). 'line' and 'ไลน์' inside 'on-line', 'ออนไลน์' or
+// 'ออฟไลน์' are the Online branch, not LINE (Claude 04:22 P3 #1).
+const WORDS = /zoom|meet\.google|google\s?meet|\bmeet\b|jitsi|\bteams\b|webex|gather\.town|\b(?:pass(?:code|word|wd)?|pwd|pw)(?![a-z])|\bp\/w\b|(?<!\bon[- ]?)\bline\b|รหัส|ไอดี|(?<!ออน|ออฟ)ไลน์|ลิงก์|ลิ้งค์|ลิงค์|ลิ้ง|ซูม|พาส|มีท|ทีมส์/u;
 // 'id' or 'pin' before a digit (Thai digits too), and 'code' before a token with a digit ('Room ID A', 'Room Pin',
 // 'Code Combat' pass).
 const LABELLED = /\b(?:id|pin) ?[:#=.-]? ?\p{Nd}|\bcode ?[:#=.-]? ?(?=[a-z0-9\p{Nd}-]{0,40}\p{Nd})[a-z0-9\p{Nd}-]{3,}/u;
@@ -20,23 +21,40 @@ const LABELLED = /\b(?:id|pin) ?[:#=.-]? ?\p{Nd}|\bcode ?[:#=.-]? ?(?=[a-z0-9\p{
 // bit.ly), or any host followed by a path (lin.ee/..., meet.jit.si/..., forms.gle/..., rb.gy/...). The last one
 // starts only where a host can start.
 const LINK = /@|https?:|www\.|:\/\/|\b[a-z0-9-]{1,63}\.(?:com|net|org|us|io|me|co|th|gl|ly|app|link|info|biz|gg|at|town|si|ee|to|cc)\b|(?<![a-z0-9.-])[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})*\.[a-z]{2,63}\//u;
-// A Google Meet code: abc-defg-hij with a dash of any kind, a dot or an underscore between the parts. With spaces
-// only when the whole label is the code in lower case, so 'Art Club Two', written as a course would be, passes.
-const MEET_CODE = /\b[a-z]{3}[-–—._][a-z]{4}[-–—._][a-z]{3}\b/u;
-const SPACED_MEET_CODE = /^[a-z]{3} [a-z]{4} [a-z]{3}$/u;
+// A Google Meet code: abc-defg-hij with a dash of any kind, a dot or an underscore between the parts, next to any
+// character but a letter or digit, and not followed by a letter ('meet_abc-defg-hij', 'abc-defg-hij1'). With spaces only when the whole label is the code in lower
+// case (trailing punctuation allowed), so 'Art Club Two', written as a course would be, passes (Claude 04:22 P3 #5).
+const MEET_CODE = /(?<![a-z0-9])[a-z]{3}[-–—._][a-z]{4}[-–—._][a-z]{3}(?![a-z])/u;
+const SPACED_MEET_CODE = /^[a-z]{3} [a-z]{4} [a-z]{3}[.,;:!?]?$/u;
 // Shapes that hold digits but are not a contact: a year or term range, a school term, a room range (Claude P3 #9).
-// Each counts only when it stands alone: a digit up to 3 other characters away makes it part of a longer number,
-// as in 'Room 812-3456-7890' or '08-2512-2034' (Claude 02:18 P2).
-const alone = (shape: string) => String.raw`(?<!\p{Nd}[^\p{L}\p{Nd}]{0,3})(?:${shape})(?![^\p{L}\p{Nd}]{0,3}\p{Nd})`;
+// None may be the start of a longer number: two digits up to 3 other characters after it make it one ('Room 812-345 -
+// 6789'), while a single digit does not ('Room 101-102, 2F', 'Game Design 2025-2026 (2)'). The year range starts with
+// digits, so a digit up to 3 characters before it also makes it part of a number ('08-2512-2034', '8 - 2512-2034');
+// the word-led shapes check only what follows ('Floor 2 Room 201-202'; Claude 02:18 P2, 04:22 P3 #2). A room range
+// is room-shaped: one or two digits, or three, on both sides, with no leading zero ('Room 0812-3456', 'Room
+// 812-3456' are numbers; Claude 04:22 P3 #3). Room and term words in Thai and English, Thai digits in room ranges,
+// and two-digit second years ('2025-26', '2568/69') are ordinary too (P3 #6).
+const AFTER = String.raw`(?![^\p{L}\p{Nd}]{0,3}\p{Nd}{2})`, BEFORE = String.raw`(?<!\p{Nd}[^\p{L}\p{Nd}]{0,3})`;
+const D = '[0-9๐-๙]', D1 = '[1-9๑-๙]';
 const BENIGN = new RegExp([
-  String.raw`\b(?:19|20|25)\d{2} ?[-–—/] ?(?:19|20|25)\d{2}\b`,
-  String.raw`(?:เทอม|ภาค|\bterm) ?\d ?\/ ?(?:19|20|25)\d{2}`,
-  String.raw`(?:\broom|\brm|ห้อง) ?\d{1,4} ?[-–—] ?\d{1,4}`,
-].map(alone).join('|'), 'gu');
+  String.raw`${BEFORE}\b(?:19|20|25)\d{2} ?[-–—/] ?(?:(?:19|20|25)\d{2}|\d{2})\b${AFTER}`,
+  String.raw`(?:ภาคเรียนที่|ภาคเรียน|เทอม|ภาค|\bsemester|\bsem|\bterm) ?${D} ?\/ ?(?:19|20|25)\d{2}${AFTER}`,
+  String.raw`(?:\bclass ?rooms?|\brooms?|\brm|ห้องเรียน|ห้อง) ?(?:${D1}${D}? ?[-–—] ?${D1}${D}?|${D1}${D}{2} ?[-–—] ?${D1}${D}{2})(?!${D})${AFTER}`,
+].join('|'), 'gu');
 // Digits joined by any short run of other characters (spaces, dots, dashes of any kind, commas, middle dots, emoji)
 // count as one number: 812 3456 7890, 081–234–5678, 81·234·567.
 const joinDigits = (text: string) => text.replace(BENIGN, ' ').replace(/(?<=\p{Nd})[^\p{L}\p{Nd}]{1,3}(?=\p{Nd})/gu, '');
 const LONG_NUMBER = /\p{Nd}{5,}/u;
+
+/**
+ * The screen for one word (a pupil's display name or the nickname the admin types; Claude 04:22 P2): only what
+ * letters and ' . - can carry, an address or a Meet code. A word that is a meeting word ('Pass', 'Zoom', 'ไลน์') is an
+ * ordinary nickname; the callers refuse any number character on their own.
+ */
+export function holdsAddress(text: string): boolean {
+  const value = fold(text);
+  return LINK.test(value) || MEET_CODE.test(value) || SPACED_MEET_CODE.test(plain(text));
+}
 
 /** True when the text may hold a meeting link, meeting ID, passcode or contact (then it is refused or withheld). */
 export function holdsContact(text: string): boolean {

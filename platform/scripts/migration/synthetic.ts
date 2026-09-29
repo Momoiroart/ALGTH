@@ -38,7 +38,7 @@ function generator(seed: number) {
 
 const BRANCHES = [
   { label: 'Algorithmics Samyan', rooms: 5 }, { label: 'Algorithmics Pinklao', rooms: 4 },
-  { label: 'Algorithmics Ekkamai', rooms: 4 }, { label: 'Algorithmics Online', rooms: 6 },
+  { label: 'Algorithmics Ekkamai', rooms: 4 }, { label: 'Algorithmics ออนไลน์', rooms: 6 },
 ];
 const COURSES = ['Python Start', 'Python Start', 'Python Pro', 'Coding Knight', 'Coding Knight', 'Mars Academy', 'Game Design',
   'Game Design', 'Unity Game Design', 'Front-end', 'Robotics Lab'];
@@ -175,7 +175,7 @@ export function syntheticExports(options: SyntheticOptions = FULL_VOLUME): Recor
     const time = klass.timeText ?? `${hm(klass.start, '.')}-${hm(klass.start + klass.minutes, '.')}`;
     return {
       2: klass.status, 5: `ครูทดสอบ${pad(klass.teacher + 1)}`, 6: klass.course, 7: ddMonYy(klass.start_on), 8: klass.code.toUpperCase(),
-      11: days, 17: `Room ${klass.room + 1}`, 18: time, 19: BRANCHES[klass.branch].label, 21: klass.roster.join(' '),
+      11: days, 17: klass.branch === 3 ? `ห้อง ${klass.room + 1}` : `Room ${klass.room + 1}`, 18: time, 19: BRANCHES[klass.branch].label, 21: klass.roster.join(' '),
       25: klass === classes[40] ? '01Jan00' : klass.end_on ? ddMonYy(klass.end_on) : '', 42: index % 3 ? teacherPhone(klass.teacher) : `'${teacherPhone(klass.teacher)}`,
     } as Record<number, string>;
   });

@@ -64,6 +64,10 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const shownDate = (written: string) => { const text = written.trim(); return !text ? '' : parseDdMonyy(text) ?? '?'; };
 /** A label shown in the workbook, or '' when it may hold a link, meeting ID, passcode or contact (rule 12). */
 const shownLabel = (label: string) => holdsContact(label) ? '' : label;
+// A code of the observed shape (1-2 letters and 2-3 digits) cannot hold a contact, so it is never withheld: pw12 and
+// id101 are class codes (Claude 04:22 P3 #4).
+const codeHoldsContact = (code: string) => !isCodeShape(code) && holdsContact(code);
+const shownCode = (code: string) => codeHoldsContact(code) ? '' : code;
 const SCHEDULE_PROBLEMS: readonly Code[] = ['weekday_derived', 'multi_day', 'pattern_missing', 'unusual_duration', 'start_date_suspect', 'end_date_suspect', 'slot_drift'];
 
 const cell = (row: readonly string[], index: number) => (row[index] ?? '').trim();
@@ -216,7 +220,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     const problems: Code[] = [];
     if (codeProblem) problems.push(codeProblem);
     // An odd class code is shown on the codes tab: withheld and flagged when it may hold a contact (Claude P3 #3).
-    if (code && holdsContact(code)) problems.push('name_review');
+    if (code && codeHoldsContact(code)) problems.push('name_review');
     if (derived) problems.push('weekday_derived');
     if (days.length > 1) problems.push('multi_day');
     if (!days.length || !time || time.minutes === null) problems.push('pattern_missing');
@@ -375,7 +379,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
       previous?.hashes.get(`${entry.rowId}#${part}`) === sections[part] ? carriedDecisions(tab, entry.rowId) : undefined;
     planClasses.push({ ...plan, hash });
     const shared = {
-      row_id: entry.rowId, code: shownLabel(entry.code), course: shownLabel(entry.course), branch: shownLabel(entry.branch), teacher: entry.label,
+      row_id: entry.rowId, code: shownCode(entry.code), course: shownLabel(entry.course), branch: shownLabel(entry.branch), teacher: entry.label,
       days: dayNames(entry.days), start: entry.time ? formatHm(entry.time.start) : '', starts_on: shownDate(entry.writtenStart),
       ends_on: shownDate(entry.writtenEnd), suggested: entry.suggested ? 'yes' : 'no', diff,
     };
@@ -385,7 +389,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     const fixes = carriedFor('schedule', 'schedule');
     if (scheduleProblems.length || fixes) {
       schedule.push({
-        row_id: entry.rowId, code: shownLabel(entry.code), days: dayNames(entry.days), start: entry.time ? formatHm(entry.time.start) : '',
+        row_id: entry.rowId, code: shownCode(entry.code), days: dayNames(entry.days), start: entry.time ? formatHm(entry.time.start) : '',
         minutes: entry.time?.minutes ?? '', starts_on: shownDate(entry.writtenStart), ends_on: shownDate(entry.writtenEnd), problems: scheduleProblems.join(' '),
         drift_days: entry.drift ? entry.drift.days.map(day => DAY[day - 1]).join('+') : '', drift_start: entry.drift ? formatHm(entry.drift.start) : '',
         drift_share: entry.drift?.share ?? '', diff, ...fixes,

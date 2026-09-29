@@ -5,7 +5,7 @@ import { parseCsv } from '../import/csv.ts';
 import { MigrationError } from './errors.ts';
 import { safeName } from './files.ts';
 import { BRANCH_NAMES, type BranchName } from './parse.ts';
-import { holdsContact } from './screen.ts';
+import { holdsAddress, holdsContact } from './screen.ts';
 
 /** A cell the tools write: text, a number, or null for an empty cell. */
 export type Cell = string | number | null;
@@ -119,10 +119,11 @@ function choice(...options: string[]): Validator {
 
 const NICKNAME = /^[\p{L}\p{M}]+(?:['.-][\p{L}\p{M}]+)*$/u;
 /** The one admin-typed value: a single word of letters and marks (inner ' . - allowed), 1-40 code points, NFC, and
- * nothing contact-like ('t.me', 'lin.ee', 'abc-defg-hij'; Claude 02:18 P3 #5). */
+ * no address or Meet code ('t.me', 'lin.ee', 'abc-defg-hij'; Claude 02:18 P3 #5). A nickname that is a meeting word
+ * ('Pass', 'ซูม', 'พาสต้า') is fine (04:22 P2). */
 const nickname: Validator = value => {
   const text = value.trim().normalize('NFC');
-  return [...text].length <= 40 && NICKNAME.test(text) && /\p{L}/u.test(text) && !holdsContact(text) ? text : null;
+  return [...text].length <= 40 && NICKNAME.test(text) && /\p{L}/u.test(text) && !holdsAddress(text) ? text : null;
 };
 
 /** A class code: one or two letters and two or three digits, lower-cased. */

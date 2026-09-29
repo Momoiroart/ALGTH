@@ -8,7 +8,7 @@ import { LAYOUT, type Role } from './layout.ts';
 import { project, type Inputs } from './project.ts';
 import { displayName } from './parse.ts';
 import { privacyCounts, teacherFullName } from './privacy.ts';
-import { holdsContact } from './screen.ts';
+import { holdsAddress, holdsContact } from './screen.ts';
 import { isWeakRefKey, parseRefKey } from './refs.ts';
 import { decide } from './workbook.ts';
 
@@ -320,5 +320,37 @@ describe("Claude's 02:18 verification of R4", () => {
     const found = privacyCounts({ names: [], displayNames: ['ใจดี'], teacherLabels: [], roomNames: [],
       registrations: [{ childName: 'สมชาย​ใจดี', englishName: '' }] });
     expect(found.display_names_with_surname).toBe(1);
+  });
+});
+
+describe("Claude's 04:22 verification of R4", () => {
+  const tab = (result: ReturnType<typeof project>, name: string) => result.tabs.find(t => t.name === name)!.rows;
+  it('shows and accepts a one-word nickname that is also a meeting word, and still refuses an address or Meet code (P2)', () => {
+    for (const nick of ['Pass', 'พาส', 'Zoom', 'ซูม', 'Meet', 'มีท', 'Line', 'ไลน์', 'พาสต้า', 'Teams']) {
+      expect(displayName(`ด.ช. ทดลอง ดีใจ (${nick})`, '').name, nick).toBe(nick);
+      expect(decide.nickname(nick), nick).toBe(nick);
+    }
+    expect(displayName('(มีท)', '').name).toBe('มีท');
+    for (const bad of ['t.me', 'lin.ee', 'abc-defg-hij']) {
+      expect(displayName(`(${bad})`, '').name, bad).toBeNull();
+      expect(decide.nickname(bad), bad).toBeNull();
+      expect(holdsAddress(bad), bad).toBe(true);
+    }
+  });
+  it('passes the ordinary Online, room, term and year shapes, and still refuses the contact-like ones (P3 #1, #2, #3, #5, #6)', () => {
+    for (const fine of ['ออนไลน์ 1', 'Algorithmics ออนไลน์', 'Online Room 2', 'On-line', 'ออฟไลน์ Room 3', 'Floor 2 Room 201-202', 'ชั้น 2 ห้อง 201-202',
+      'ป.4 เทอม 1/2568', 'Room 101-102, 2F', 'Game Design 2025-2026 (2)', 'ห้องเรียน 3-4', 'Classroom 12-14', 'Rooms 1-2', 'ภาคเรียนที่ 2/2568',
+      'Semester 1/2026', 'ห้อง ๑๒-๑๓', 'Year 2025-26', 'ปี 2568/69', 'Room 101-102, Samyan', 'rm 12-14', 'Term 2/2026', 'Art Club Two'])
+      expect(holdsContact(fine), fine).toBe(false);
+    for (const bad of ['ทักไลน์', 'line @abc', 'LINE ID abc', 'on-line 0812345678', 'Room 812-3456 ext 7890', 'Room 812-3456 -- 7890', 'Room 0812-3456',
+      'ชั้นrm 0812-3456', 'Room 812-345 - 6789', '8 - 2512-2034', '08-2512-2034', 'meet_abc-defg-hij', 'Room_abc-defg-hij', 'abc-defg-hij1', 'abc defg hij.'])
+      expect(holdsContact(bad), bad).toBe(true);
+  });
+  it('never withholds a code of the observed shape, so pw12 and id101 stay codes (P3 #4)', () => {
+    const result = project(base([klass({ code: 'pw12', days: '', time: '' }), klass({ code: 'id101', days: 'Sun' })]), options);
+    expect(tab(result, '07-schedule').map(row => row.code)).toContain('pw12');
+    expect(JSON.stringify(result.tabs)).not.toContain('"code":""');
+    const counts = privacyCounts({ names: ['pw12 \u00B7 Python Start \u00B7 Sat 10:00', 'id101 \u00B7 Game Design \u00B7 Sun 10:00'], displayNames: [], teacherLabels: [], roomNames: [], registrations: [] });
+    expect(counts.names_with_contact).toBe(0);
   });
 });

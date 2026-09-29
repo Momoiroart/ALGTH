@@ -1,4 +1,4 @@
-import { displayName, isJoinedName } from './parse.ts';
+import { displayName, isCodeShape, isJoinedName } from './parse.ts';
 import { holdsContact } from './screen.ts';
 
 /**
@@ -46,6 +46,7 @@ export function privacyCounts(input: PrivacyInput) {
     display_names_with_surname: input.displayNames.filter(name => surnames.has(fold(name)) && !given.has(fold(name))).length,
     teacher_full_names: input.teacherLabels.filter(teacherFullName).length,
     rooms_with_links: input.roomNames.filter(holdsContact).length,
-    names_with_contact: input.names.filter(name => name.split(' · ').some(holdsContact)).length,
+    // Each part of a class name is screened on its own; its code part, when code-shaped, cannot hold a contact.
+    names_with_contact: input.names.filter(name => name.split(' · ').some(part => !isCodeShape(part.trim().toLowerCase()) && holdsContact(part))).length,
   };
 }
