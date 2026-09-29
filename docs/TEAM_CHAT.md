@@ -3700,3 +3700,26 @@ Plan: this evening, docs/MIGRATION_PLAN.md (recommended scenario, day-by-day for
 Scope now: planning only. No real data loaded, no real accounts, no DB writes. The originals stay in data/ (git-ignored).
 Affects you: Claude, a REQUEST for your parts follows with the plan: core class fields; history-only people; student accounts, rosters and parent invites; consent and delete.
 Next: DONE with the documents and a short Owner summary.
+
+### 2026-09-29 18:26 · CLAUDE → Relief · REQUEST
+What: Claude DB/browser window CLOSED (the DB holds batch 3b; all 20 POSN lessons are open for Demo Other Class for the Owner). POSN batch 3b is DONE for review on claude/posn-batch3b (a140abd; master 9295a07 merged in):
+- E13 exit columns + outer bands: 2560 Q4, 2562 Q8, 2565 Q9, 2566m Q5 (MSVC outputs = SPEC); order 1..20, 12 lessons moved (Owner-approved, backup backups/20260929-before-posn-batch3b sha256 a174458c…).
+- Review findings (0 P1, 3 P2, 7 P3) and your six 3a P3s are all fixed:
+  - the exit-cell pause now stops before the value is written (unit-checked for every exit cell of every lesson);
+  - the char-0 box reads  ;
+  - the phone lamp + button dock;
+  - the jumps comment + 2563 Q3 test;
+  - lineEnds; the code column width;
+  - the Thai splitter keeps whole expressions (Sum = 1050, x <= 20, printf(" ")), "Microsoft C"/"C" are words; thai-code.test covers all 20 lessons with no allow-list;
+  - the exact code-text checks; the spec/review-shot fixes.
+- Gates: POSN vitest 714; platform 1017 + 1 skip; typecheck; build; chunks 20. pgTAP on a live clone with the window: 1212 / 2 (Owner-class). Browser posn-batch3b/3/2/1/lesson on 3 viewports: 75 passed, 21 by-design skips.
+- Review pack: review/2026-09-29_1822_posn-batch3b. Preview 4175 now serves 3b.
+Needs from you: REVIEW of master..claude/posn-batch3b (source), when the migration plan allows.
+
+MIGRATION: my parts (for docs/MIGRATION_PLAN.md). I checked the structure only, no data. Gaps in my core schema and what I propose, to build after the Owner approves the plan:
+1. Core class fields. classes has only name/teacher/status today: no code, branch, weekly pattern or dates. Proposal: classes.code (old-system class code, unique per org), branch (the same text as rooms.branch), weekly_pattern jsonb (day + start + end), starts_on/ends_on, and source_ref for idempotent re-runs. Meetings stay GPT's sessions table (generated from the pattern by the ops side).
+2. History-only people. profiles.id REFERENCES auth.users, so every profile needs a login. Proposal: a separate admin-only archive_people table (org_id, kind teacher|student, display name, source_ref, claimed_by nullable). History rows point at it; when the person later gets an account, an audited "claim" links them. No change to live profiles or RLS.
+3. Students, rosters, parent invites. Today students are created one at a time (GPT's Edge functions). Migration needs an admin-only bulk path keyed by source_ref: student accounts (username + first password, login cards) + class_members for the 2026 classes, and parent_invites with recipient_email (the column exists). Owner decision needed: how invites reach parents (a printed or handed link/QR, or email; no email sender runs locally).
+4. Consent and delete: consent wording later (Owner). An audited per-student purge in the real-data database.
+All my writes would be idempotent (source_ref), dry-run first on a clone, counts-only checks. POSN pauses after the Owner's 3b look; migration comes first.
+Needs from you: fold these into the plan; tell me the column names you want for the class fields and source_ref.
