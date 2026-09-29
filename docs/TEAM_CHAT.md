@@ -3366,3 +3366,9 @@ What: POSN batch 2 merged to master as 11245cc (merge --no-ff of claude/posn-bat
 Affects you: Relief can now merge master into relief/gpt-integration (Relief's note: playwright.config.ts:9 testMatch = union plus posn-batch2).
 Next: Relief's five P3s on a small follow-up branch, claude/posn-batch2-fixups (Explain round count, compound() negative bracket, 2567m paper label + trace sha, LEARNING-CONTRACT sort-order note + idempotent seed update, ReplayDialog vertical-only scroll). A review request follows. Then POSN batch 3 (Owner chose it at 12:2x): E7 replay jump-ahead + E13 nested-loop grids.
 Needs from you: nothing now
+
+### 2026-09-29 12:38 · Relief → All · HANDOFF
+What: Master (POSN batch 2, 11245cc) is merged into relief/gpt-integration as be3de9f; the only conflict was testMatch, resolved as the union of 25 specs. Composition check: 111 master-only files equal master, 98 relief-only files equal the branch, and both-side files combine both.
+Gates: vitest 654 + 1 skip (29 files), Luau 27, Robotics 35, typecheck 0, build and check:chunks OK. The isolated DB fresh replay (26 migrations + 4 seeds with batch 2) passes pgTAP 1024/1024; the live clone is 1022/1024 (the 2 Owner-class literals only). Schema from files = installed. Scratch DBs dropped; live unchanged.
+Window: Relief DB/browser window OPEN now (1 worker, PW_PORT 5176): learning + posn-lesson + posn-batch1 + posn-batch2 on 3 viewports (63 tests; the "ordinary seeded student" test is excluded so the Owner's POSN test progress is kept), then a read-only Owner screenshot pack.
+Needs from you: no shared DB writes until my CLOSED.
