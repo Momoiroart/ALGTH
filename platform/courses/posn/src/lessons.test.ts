@@ -196,14 +196,22 @@ for (const lesson of batch) {
       render({ locale: locale as 'en' | 'th', initialHints: 2, initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(wrongOnce) }),
     ]);
     it('shows neither the answer nor a known wrong answer before a pass or Show one answer', () => {
-      // A one-letter line (2560 Q4: H, A, A, H) is also in the code ('A') and the example round (H), so it is checked
-      // only in the whole output, as {output} joins the lines ("H / A / A / H").
+      // A one-letter line that the page shows anyway, as a word of the code or a value of an example row (2560 Q4: 'A'
+      // in ch = 'A' + sum, H in row 1), is checked only as part of the whole output; any other line on its own (2563 Q3: L).
       const printed = lines(answer, lesson.spacing).map(line => line.trim());
-      const hidden = [...printed.filter(line => line.length > 1), facts.output, ...lesson.forbidden];
+      const shownAnyway = (line: string) => line.length === 1 &&
+        (code.some(text => word(line).test(text)) || grid.slice(0, lesson.table.example).some(row => row.includes(line)));
+      const hidden = [...printed.filter(line => !shownAnyway(line)), facts.output, ...lesson.forbidden];
+      // The whole output as printed, one line under the other (a space may be shown as ·).
+      const block = new RegExp(printed.map(line => line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*\\n\\s*'));
+      const plain = (page: string) => decode(page).replace(/·/g, ' ');
       for (const page of before) {
         const text = decode(page);
         for (const shown of hidden) expect(text).not.toMatch(word(shown));
+        if (printed.length > 1) expect(plain(page)).not.toMatch(block);
       }
+      // The block check can fire: the worked answer shows the same lines once it is revealed.
+      if (printed.length > 1) expect(plain(render({ initialHints: 2, initialAnswerRevealed: true }))).toMatch(block);
     });
     it('the worked answer states the compiled output (a multi-line or exact one as printed), and no wrong answer', () => {
       const page = render({ initialHints: 2, initialAnswerRevealed: true });
