@@ -248,8 +248,8 @@ export const posn2560q3: TraceLesson = {
       'ตอนนี้ sum เป็น {before} และ x เป็น {x} ซึ่งทำให้บรรทัด 8 เป็นจริง บรรทัด 9 จึงทำงาน: sum = sum+x แล้ว sum จะเป็นเท่าไร?'),
     why: c('Line 9 adds the x that passed line 8 to the old sum: {before} + {x}. Every x between the two rows failed line 8 and added nothing.',
       'บรรทัด 9 บวก x ที่ผ่านบรรทัด 8 เข้ากับ sum เดิม: {before} + {x} ส่วน x ทุกค่าระหว่างสองแถวนี้ไม่ผ่านบรรทัด 8 จึงไม่ได้บวกอะไรเพิ่ม'),
-    notYet: c('Not yet. Line 9 adds x itself, not 1 and not 7, and only the x values that pass line 8 have been added so far.',
-      'ยังไม่ใช่ บรรทัด 9 บวกค่า x เข้าไป ไม่ใช่บวก 1 หรือบวก 7 และที่ผ่านมาบวกเฉพาะ x ที่ผ่านบรรทัด 8 เท่านั้น'),
+    notYet: c('Not yet. Line 9 adds the x in the box ({x}) to the sum in the box ({before}); the passes between the rows added nothing.',
+      'ยังไม่ใช่ บรรทัด 9 บวก x ในกล่อง ({x}) เข้ากับ sum ในกล่อง ({before}) ส่วนการวนลูประหว่างสองแถวนี้ไม่ได้บวกอะไรเพิ่ม'),
   }],
   hints: [
     c('Line 9 runs only when line 8 is true. x%7 is the remainder when x is divided by 7, so (x%7)==0 means x divides by 7 exactly. Try a few x by hand: 0, 5, 7, 10, 14. Which of them reach line 9?',
@@ -258,13 +258,13 @@ export const posn2560q3: TraceLesson = {
       'x ที่ผ่านบรรทัด 8 คือพหุคูณของ 7 โดยเริ่มจาก 0 (0%7 เป็น 0) ลูปลองค่า x ไม่เกิน 60 เท่านั้น {learner}ลองเขียนพหุคูณของ 7 ที่ไม่เกิน 60 (7 × 9 = 63 เกินไปแล้ว) แล้วบวกกัน'),
   ],
   worked: c(
-    'The program prints {output}. The loop tries every x while x<=60 is true, but line 9 runs only when line 8 is true: x%7 must be 0, so x is a multiple of 7. Line 9 runs {rounds} times, for x = {first} … {last}, and adds {series} = {total}. x = 0 passes the check too, but adding 0 changes nothing. The next multiple of 7 is 63, which is past 60, so the loop has already ended. printf then prints {output}.',
-    'โปรแกรมพิมพ์ {output} ลูปลองทุกค่า x ขณะที่ x<=60 เป็นจริง แต่บรรทัด 9 ทำงานเฉพาะเมื่อบรรทัด 8 เป็นจริง: x%7 ต้องเป็น 0 นั่นคือ x เป็นพหุคูณของ 7 บรรทัด 9 ทำงาน {rounds} ครั้ง คือเมื่อ x = {first} … {last} และบวก {series} = {total} x = 0 ก็ผ่านเงื่อนไขด้วย แต่บวก 0 แล้วค่าไม่เปลี่ยน พหุคูณของ 7 ตัวถัดไปคือ 63 ซึ่งเกิน 60 ลูปจึงจบไปก่อนแล้ว จากนั้น printf พิมพ์ {output}',
+    'The program prints {output}. The loop tries every x while x<=60 is true, but line 9 runs only when line 8 is true: x%7 must be 0, so x is a multiple of 7. Line 9 runs {rounds} times, for x = {first}, 7, 14, …, {last}, and adds {series} = {total}. x = 0 passes the check too, but adding 0 changes nothing. The next multiple of 7 is 63, which is past 60, so the loop has already ended. printf then prints {output}.',
+    'โปรแกรมพิมพ์ {output} ลูปลองทุกค่า x ขณะที่ x<=60 เป็นจริง แต่บรรทัด 9 ทำงานเฉพาะเมื่อบรรทัด 8 เป็นจริง: x%7 ต้องเป็น 0 นั่นคือ x เป็นพหุคูณของ 7 บรรทัด 9 ทำงาน {rounds} ครั้ง คือเมื่อ x = {first}, 7, 14, …, {last} และบวก {series} = {total} ส่วน x = 0 ก็ผ่านเงื่อนไขด้วย แต่บวก 0 แล้วค่าไม่เปลี่ยน พหุคูณของ 7 ตัวถัดไปคือ 63 ซึ่งเกิน 60 ลูปจึงจบไปก่อนแล้ว จากนั้น printf พิมพ์ {output}',
   ),
   habits: [
     c('int x,sum = 0; gives a value to sum only. x has no value until the for loop puts 0 in it.', 'int x,sum = 0; ให้ค่าเฉพาะ sum ส่วน x ยังไม่มีค่าจนกว่าลูป for จะใส่ 0 ให้'),
     c('An if without { } controls only the next statement: line 9 runs only when line 8 is true.', 'if ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป: บรรทัด 9 ทำงานเฉพาะเมื่อบรรทัด 8 เป็นจริง'),
-    c('% gives the remainder of a division. (x%7)==0 means “x divides by 7 exactly”, so x is a multiple of 7.', 'เครื่องหมาย % ให้เศษจากการหาร (x%7)==0 หมายถึง x หารด้วย 7 ลงตัว นั่นคือ x เป็นพหุคูณของ 7'),
+    c('% gives the remainder after dividing. (x%7)==0 means “x divides by 7 exactly”, so x is a multiple of 7.', 'เครื่องหมาย % ให้เศษจากการหาร (x%7)==0 หมายถึง x หารด้วย 7 ลงตัว นั่นคือ x เป็นพหุคูณของ 7'),
     c('Check both ends: 0%7 is 0, so x = {first} passes line 8 (and adds 0). The last multiple of 7 that is not more than 60 is {last}.', 'ตรวจทั้งค่าแรกและค่าสุดท้าย: 0%7 เป็น 0 ดังนั้น x = {first} ก็ผ่านบรรทัด 8 (และบวก 0) ส่วนพหุคูณของ 7 ตัวสุดท้ายที่ไม่เกิน 60 คือ {last}'),
     c('Only printf prints. getch() just waits for a key.', 'มีแค่ printf ที่พิมพ์ออกมา getch() แค่รอให้กดปุ่ม'),
   ],
@@ -286,7 +286,7 @@ export const posn2560q3: TraceLesson = {
   },
   lineNotes: {
     // Thai notes start with a word: a leading symbol would run into the line number before it.
-    8: c('% gives the remainder of a division.', 'เครื่องหมาย % ให้เศษจากการหาร'),
+    8: c('% gives the remainder after dividing.', 'เครื่องหมาย % ให้เศษจากการหาร'),
     9: c('Line 9 runs only when line 8 is true.', 'บรรทัด 9 ทำงานเฉพาะเมื่อบรรทัด 8 เป็นจริง'),
   },
   // Each is the output of a misreading compiled with MSVC 19.51 (scratch variants, not shipped): 63 included
@@ -311,8 +311,9 @@ const q9Table: TraceTable = {
   round: { line: 9, hl: 'x<100', var: 'x' },
   rowsWhen: [{ line: 11, hl: '(x%5) == 0' }, { line: 13, hl: '(x%12) == 0' }],
   columns: [
-    // No faint formula for x: 'x+5' would give away the key idea (and is wrong at 12, 24, …).
-    { id: 'x', var: 'x', line: 9, code: 'x', at: 'start', guide: '' },
+    // No faint formula for x: 'x+5' would give away the key idea (and is wrong at 12, 24, …). line 11 = the first row
+    // check, as in the other event-row lessons (an at: 'start' column is read at the row's first TRUE check; not shown).
+    { id: 'x', var: 'x', line: 11, code: 'x', at: 'start', guide: '' },
     // Both letters lead to the answer, so both guard ({sums}/{total} read the first guard, ch1).
     { id: 'ch1', var: 'ch1', line: 12, code: 'ch1 = ch1 + 1;', guard: true, sparse: true, guide: 'ch1 + 1' },
     // No guide: row 2 (x = 10) is the first row after the example, and line 14 does not run in it.
@@ -368,31 +369,31 @@ export const posn2560q9: TraceLesson = {
     at: 44, var: 'ch1',
     prompt: c("ch1 is '{before}' right now. Line 11 is true for x = {x}, so line 12 runs: ch1 = ch1 + 1. What will ch1 be?",
       "ตอนนี้ ch1 เป็น '{before}' และ x เป็น {x} ซึ่งทำให้บรรทัด 11 เป็นจริง บรรทัด 12 จึงทำงาน: ch1 = ch1 + 1 แล้ว ch1 จะเป็นตัวอักษรอะไร?"),
-    why: c("A char is stored as its ASCII code, and the letters A to Z have codes in a row, so + 1 moves ch1 from '{before}' to the next letter. Line 12 runs only in rounds where x is a multiple of 5.",
-      "char เก็บเป็นรหัส ASCII และตัวอักษร A ถึง Z มีรหัสเรียงติดกัน + 1 จึงเลื่อน ch1 จาก '{before}' ไปเป็นตัวอักษรถัดไป บรรทัด 12 ทำงานเฉพาะรอบที่ x เป็นพหุคูณของ 5"),
+    why: c("A char is stored as its ASCII code, and the letters A to Z have codes in a row, so + 1 moves ch1 from '{before}' to the next letter. Line 12 runs only in passes where x is a multiple of 5.",
+      "char เก็บเป็นรหัส ASCII และตัวอักษร A ถึง Z มีรหัสเรียงติดกัน + 1 จึงเลื่อน ch1 จาก '{before}' ไปเป็นตัวอักษรถัดไป บรรทัด 12 ทำงานเฉพาะเมื่อ x เป็นพหุคูณของ 5"),
     notYet: c('Not yet. ch1 holds a letter, and + 1 gives the letter right after the one in the box, not a number.',
-      'ยังไม่ใช่ ch1 เก็บตัวอักษร + 1 จะได้ตัวอักษรที่อยู่ถัดจากตัวที่อยู่ในกล่อง ไม่ใช่ตัวเลข'),
+      'ยังไม่ใช่ ch1 เก็บตัวอักษร การ + 1 จึงได้ตัวอักษรที่อยู่ถัดจากตัวในกล่อง ไม่ใช่ตัวเลข'),
   }],
   hints: [
     c('Each if has no { }, so it controls only the next line: line 12 runs only when line 11 is true, and line 14 only when line 13 is true. (x%5) == 0 means x is divisible by 5 (no remainder), and (x%12) == 0 means x is divisible by 12. Try a few x by hand: 5, 10, 12, 60. Which lines run for each?',
       'if แต่ละตัวไม่มี { } จึงควบคุมแค่บรรทัดถัดไป: บรรทัด 12 ทำงานเฉพาะเมื่อบรรทัด 11 เป็นจริง และบรรทัด 14 ทำงานเฉพาะเมื่อบรรทัด 13 เป็นจริง (x%5) == 0 คือ x หารด้วย 5 ลงตัว (ไม่มีเศษ) และ (x%12) == 0 คือ x หารด้วย 12 ลงตัว {learner}ลองไล่ x บางค่าด้วยมือ: 5, 10, 12, 60 แต่ละค่าทำให้บรรทัดไหนทำงานบ้าง?'),
-    c("There is no need to trace 99 rounds. x goes from 1 to 99 (at 100, x<100 is false). Count the multiples of 5 in that range, then the multiples of 12; 60 is in both lists, so it counts for both. ch1 moves one letter on from 'A' for each multiple of 5, and ch2 moves one letter back from 'Z' for each multiple of 12. Then write the two letters the way printf prints them: two spaces between.",
-      "ไม่ต้องไล่ครบ 99 รอบ x เริ่มจาก 1 ถึง 99 (พอ x เป็น 100 เงื่อนไข x<100 เป็นเท็จ) {learner}ลองนับพหุคูณของ 5 ในช่วงนี้ แล้วนับพหุคูณของ 12 ค่า 60 อยู่ในทั้งสองกลุ่ม จึงนับให้ทั้งคู่ ch1 เลื่อนจาก 'A' ไปข้างหน้าหนึ่งตัวอักษรต่อพหุคูณของ 5 หนึ่งค่า และ ch2 ถอยจาก 'Z' หนึ่งตัวอักษรต่อพหุคูณของ 12 หนึ่งค่า จากนั้นเขียนตัวอักษรสองตัวตามที่ printf พิมพ์: เว้นสองช่องตรงกลาง"),
+    c("There is no need to trace all 99 passes. x goes from 1 to 99 (at 100, x<100 is false). Count the multiples of 5 in that range, then the multiples of 12; 60 is in both lists, so it counts for both. ch1 moves one letter on from 'A' for each multiple of 5, and ch2 moves one letter back from 'Z' for each multiple of 12. Then write the two letters the way printf prints them: two spaces between.",
+      "ไม่ต้องไล่ครบทั้ง 99 ครั้ง x เริ่มจาก 1 ถึง 99 (พอ x เป็น 100 เงื่อนไข x<100 เป็นเท็จ) {learner}ลองนับพหุคูณของ 5 ในช่วงนี้ แล้วนับพหุคูณของ 12 ค่า 60 อยู่ในทั้งสองกลุ่ม จึงนับให้ทั้งคู่ ch1 เลื่อนจาก 'A' ไปข้างหน้าหนึ่งตัวอักษรต่อพหุคูณของ 5 หนึ่งค่า และ ch2 ถอยจาก 'Z' หนึ่งตัวอักษรต่อพหุคูณของ 12 หนึ่งค่า จากนั้นเขียนตัวอักษรสองตัวตามที่ printf พิมพ์: เว้นสองช่องตรงกลาง"),
   ],
   // Filled from the trace: {output} "T  R", {exit} 100, {sums} = ch1 after each line-12 run (the first guard, rows
   // where line 12 did not run skipped): B, C, …, T. No {series}: there is no running sum. The worked text keeps the
   // double space (white-space: pre-wrap) and also says "two spaces" in words (as 2566m Q6 does).
   worked: c(
-    "The program prints {output}: the letter in ch1, two spaces, then the letter in ch2. x starts at 1 and the loop runs while x<100 is true, so the last round is x = 99; when x becomes {exit}, the loop ends. Each if has no { }, so it controls only the next line, and both ifs are checked in every round. Line 12 runs only when x is a multiple of 5, and each time ch1 moves one letter on: ch1 went {sums}. Line 14 runs only when x is a multiple of 12, and each time ch2, which started at 'Z', moves one letter back. x = 60 is a multiple of both, so both lines run in that round. After the loop, printf prints {output}.",
-    "โปรแกรมพิมพ์ {output} คือตัวอักษรใน ch1 เว้นสองช่อง แล้วตามด้วยตัวอักษรใน ch2 x เริ่มที่ 1 และลูปวนขณะที่ x<100 เป็นจริง รอบสุดท้ายจึงเป็น x = 99 เมื่อ x เป็น {exit} ลูปจบ if แต่ละตัวไม่มี { } จึงควบคุมแค่บรรทัดถัดไป และ if ทั้งสองถูกตรวจทุกรอบ บรรทัด 12 ทำงานเฉพาะเมื่อ x เป็นพหุคูณของ 5 และทุกครั้ง ch1 เลื่อนไปข้างหน้าหนึ่งตัวอักษร: ch1 เป็น {sums} บรรทัด 14 ทำงานเฉพาะเมื่อ x เป็นพหุคูณของ 12 และทุกครั้ง ch2 ซึ่งเริ่มที่ 'Z' ถอยหลังหนึ่งตัวอักษร x = 60 เป็นพหุคูณของทั้ง 5 และ 12 ในรอบนั้นจึงทำทั้งสองบรรทัด หลังจบลูป printf พิมพ์ {output}",
+    "The program prints {output}: the letter in ch1, two spaces, then the letter in ch2. x starts at 1 and the loop runs while x<100 is true, so the last pass is x = 99; when x becomes {exit}, the loop ends. Each if has no { }, so it controls only the next line, and both ifs are checked in every pass. Line 12 runs only when x is a multiple of 5, and each time ch1 moves one letter on: ch1 went {sums}. Line 14 runs only when x is a multiple of 12, and each time ch2, which started at 'Z', moves one letter back. x = 60 is a multiple of both, so both lines run in that pass. After the loop, printf prints {output}.",
+    "โปรแกรมพิมพ์ {output} คือตัวอักษรใน ch1 เว้นสองช่อง แล้วตามด้วยตัวอักษรใน ch2 x เริ่มที่ 1 และลูปวนขณะที่ x<100 เป็นจริง ลูปจึงวนครั้งสุดท้ายเมื่อ x = 99 เมื่อ x เป็น {exit} ลูปก็จบ ส่วน if แต่ละตัวไม่มี { } จึงควบคุมแค่บรรทัดถัดไป และ if ทั้งสองถูกตรวจทุกครั้งที่ลูปวน บรรทัด 12 ทำงานเฉพาะเมื่อ x เป็นพหุคูณของ 5 และทุกครั้ง ch1 เลื่อนไปข้างหน้าหนึ่งตัวอักษร: ch1 เปลี่ยนเป็น {sums} ตามลำดับ บรรทัด 14 ทำงานเฉพาะเมื่อ x เป็นพหุคูณของ 12 และทุกครั้ง ch2 ซึ่งเริ่มที่ 'Z' ถอยหลังหนึ่งตัวอักษร x = 60 เป็นพหุคูณของทั้ง 5 และ 12 เมื่อ x เป็น 60 จึงทำทั้งสองบรรทัด หลังจบลูป printf พิมพ์ {output}",
   ),
   habits: [
-    c('An if without { } controls only the one statement right after it: line 12 belongs to line 11, and line 14 to line 13. Both ifs are checked in every round, one after the other.',
-      'if ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป: บรรทัด 12 เป็นของบรรทัด 11 และบรรทัด 14 เป็นของบรรทัด 13 if ทั้งสองถูกตรวจทุกรอบ ทีละตัวตามลำดับ'),
+    c('An if without { } controls only the one statement right after it: line 12 belongs to line 11, and line 14 to line 13. Both ifs are checked in every pass, one after the other.',
+      'if ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป: บรรทัด 12 เป็นของบรรทัด 11 และบรรทัด 14 เป็นของบรรทัด 13 if ทั้งสองถูกตรวจทุกครั้งที่ลูปวน ทีละตัวตามลำดับ'),
     c('for(x = 1;x<100;x++) starts at 1 and stops before 100: x = 1 … 99. Check both ends before you count.',
       'for(x = 1;x<100;x++) เริ่มที่ 1 และหยุดก่อนถึง 100: x = 1 … 99 ตรวจทั้งค่าแรกและค่าสุดท้ายก่อนนับ'),
-    c('Counting beats tracing: the multiples of 5 up to 99 are 5, 10, …, 95, and the multiples of 12 are 12, 24, …, {last}. 60 is in both lists, so both letters change in that round.',
-      'นับเร็วกว่าไล่ทีละรอบ: พหุคูณของ 5 ถึง 99 คือ 5, 10, …, 95 และพหุคูณของ 12 คือ 12, 24, …, {last} ค่า 60 อยู่ในทั้งสองกลุ่ม ในรอบนั้นตัวอักษรจึงเปลี่ยนทั้งคู่'),
+    c('Counting beats tracing: the multiples of 5 up to 99 are 5, 10, …, 95, and the multiples of 12 are 12, 24, …, {last}. 60 is in both lists, so both letters change in that pass.',
+      'นับเร็วกว่าไล่ทีละครั้ง: พหุคูณของ 5 ถึง 99 คือ 5, 10, …, 95 และพหุคูณของ 12 คือ 12, 24, …, {last} ค่า 60 อยู่ในทั้งสองกลุ่ม เมื่อ x เป็น 60 ตัวอักษรจึงเปลี่ยนทั้งคู่'),
     c('A char is stored as a number (its ASCII code), and A to Z have codes in a row: ch1 + 1 is the next letter and ch2 - 1 the letter before. %c prints the letter, not the number.',
       'char เก็บเป็นตัวเลข (รหัส ASCII) และ A ถึง Z มีรหัสเรียงติดกัน ch1 + 1 คือตัวอักษรถัดไป และ ch2 - 1 คือตัวอักษรก่อนหน้า %c พิมพ์ออกมาเป็นตัวอักษร ไม่ใช่ตัวเลข'),
     c('Write exactly what is printed: printf("%c  %c\\n",ch1,ch2); puts two spaces between the letters. getch() just waits for a key.',
@@ -401,26 +402,26 @@ export const posn2560q9: TraceLesson = {
   recap: {
     did: c('You answered a real POSN camp 1 question by hand, like the real test, then checked each row where line 11 or 13 was true against the computer’s recorded trace.',
       'ตอบข้อสอบ สอวน. ค่าย 1 ของจริงด้วยมือเหมือนสอบจริง แล้วตรวจทุกแถวที่บรรทัด 11 หรือ 13 เป็นจริงกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
-    changed: c('The loop ran 99 rounds, but a letter changed in only {rounds} of them, from x = {first} to x = {last}. ch1 went {sums}, and ch2 moved back one letter in each round where x was a multiple of 12.',
-      'ลูปวน 99 รอบ แต่มีตัวอักษรเปลี่ยนแค่ {rounds} รอบ ตั้งแต่ x = {first} ถึง x = {last} ch1 เป็น {sums} ส่วน ch2 ถอยหลังหนึ่งตัวอักษรในทุกรอบที่ x เป็นพหุคูณของ 12'),
-    bigIdea: c('When a loop runs many rounds but an if lets only a few through, count the rounds that pass instead of tracing them all. And a letter moves like a number: + 1 is the next letter, - 1 the one before.',
-      'เมื่อลูปวนหลายรอบแต่ if ให้ผ่านเพียงไม่กี่รอบ ให้นับรอบที่ผ่านแทนการไล่ทุกรอบ และตัวอักษรเลื่อนได้เหมือนตัวเลข + 1 คือตัวอักษรถัดไป - 1 คือตัวอักษรก่อนหน้า'),
-    tryAtHome: c('On paper, change x<100 to x<=120 and work out the new output by counting multiples, without tracing every round. Ask someone at home to check your count with you.',
-      'บนกระดาษ ลองเปลี่ยน x<100 เป็น x<=120 แล้วหาผลลัพธ์ใหม่ด้วยการนับพหุคูณ โดยไม่ต้องไล่ทุกรอบ ชวนคนที่บ้านช่วยตรวจการนับด้วยกัน'),
+    changed: c('The loop ran 99 passes, but a letter changed in only {rounds} of them, from x = {first} to x = {last}. ch1 went {sums}, and ch2 moved back one letter in each pass where x was a multiple of 12.',
+      'ลูปวน 99 ครั้ง แต่มีตัวอักษรเปลี่ยนแค่ {rounds} ครั้ง ตั้งแต่ x = {first} ถึง x = {last} ch1 เปลี่ยนเป็น {sums} ตามลำดับ ส่วน ch2 ถอยหลังหนึ่งตัวอักษรทุกครั้งที่ x เป็นพหุคูณของ 12'),
+    bigIdea: c('When a loop runs many passes but an if lets only a few through, count those few instead of tracing every pass. And a letter moves like a number: + 1 is the next letter, - 1 the one before.',
+      'เมื่อลูปวนหลายครั้งแต่ if ให้ผ่านเพียงไม่กี่ครั้ง ให้นับเฉพาะครั้งที่ผ่านแทนการไล่ทุกครั้ง และตัวอักษรเลื่อนได้เหมือนตัวเลข + 1 คือตัวอักษรถัดไป - 1 คือตัวอักษรก่อนหน้า'),
+    tryAtHome: c('On paper, change x<100 to x<=120 and work out the new output by counting multiples, without tracing every pass. Ask someone at home to check your count with you.',
+      'บนกระดาษ ลองเปลี่ยน x<100 เป็น x<=120 แล้วหาผลลัพธ์ใหม่ด้วยการนับพหุคูณ โดยไม่ต้องไล่ทุกครั้ง ชวนคนที่บ้านช่วยตรวจการนับด้วยกัน'),
   },
-  notePrompt: c('Which shortcut saved you from tracing 99 rounds, and how will you check the first and the last x next time?',
-    'ทางลัดไหนที่ช่วยให้ไม่ต้องไล่ครบ 99 รอบ และครั้งหน้า{learner}จะตรวจค่า x ตัวแรกกับตัวสุดท้ายอย่างไร?'),
+  notePrompt: c('Which shortcut saved you from tracing 99 passes, and how will you check the first and the last x next time?',
+    'ทางลัดไหนที่ช่วยให้ไม่ต้องไล่ครบ 99 ครั้ง และครั้งหน้า{learner}จะตรวจค่า x ตัวแรกกับตัวสุดท้ายอย่างไร?'),
   predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
   // Two decl steps (lines 5 and 6): one narration.decl would replace both, so lineNotes carry the detail.
   narration: {},
   lineNotes: {
-    5: c('ch1 and ch2 each hold one character. Lines 7 and 8 give them their first letters.', 'ch1 และ ch2 เก็บตัวอักษรได้ตัวละหนึ่งตัว บรรทัด 7 และ 8 ใส่ตัวอักษรแรกให้'),
-    6: c('y is never used: it keeps no value, and nothing prints it.', 'โปรแกรมนี้ไม่ได้ใช้ y เลย y จึงไม่มีค่า และไม่มีบรรทัดไหนพิมพ์ y'),
+    5: c('ch1 and ch2 each hold one character. Lines 7 and 8 give them their starting letters.', 'ch1 และ ch2 เก็บตัวอักษรได้ตัวละหนึ่งตัว บรรทัด 7 และ 8 ใส่ตัวอักษรเริ่มต้นให้ทั้งสองกล่อง'),
+    6: c('y is never used: no line puts a value in it, and nothing prints it.', 'โปรแกรมนี้ไม่ได้ใช้ y เลย ไม่มีบรรทัดไหนใส่ค่าให้ y และไม่มีบรรทัดไหนพิมพ์ y'),
     // Thai notes start with a word: a leading symbol would run into the line number before it ("บรรทัด 11 %").
     11: c('% gives the remainder after dividing: (x%5) == 0 means x is divisible by 5.', 'เครื่องหมาย % ให้เศษจากการหาร (x%5) == 0 คือ x หารด้วย 5 ลงตัว'),
     12: c('A char is stored as its ASCII code, so + 1 gives the next letter.', 'char เก็บเป็นรหัส ASCII การ + 1 จึงได้ตัวอักษรถัดไป'),
-    13: c('This if is checked in every round too, even when line 11 was true.', 'บรรทัดนี้ถูกตรวจทุกรอบเช่นกัน แม้บรรทัด 11 จะเป็นจริงไปแล้ว'),
-    14: c('Subtracting 1 gives the letter before.', 'การลบ 1 ได้ตัวอักษรก่อนหน้า'),
+    13: c('This if is checked in every pass too, even when line 11 was true.', 'เงื่อนไขในบรรทัด 13 ถูกตรวจทุกครั้งที่ลูปวนเช่นกัน แม้บรรทัด 11 จะเป็นจริงไปแล้ว'),
+    14: c('Subtracting 1 gives the letter before.', 'การลบ 1 จะได้ตัวอักษรตัวก่อนหน้า'),
     16: c('The format has two spaces between the two %c, then \\n.', 'รูปแบบข้อความมีช่องว่างสองช่องระหว่าง %c ทั้งสองตัว แล้วตามด้วย \\n'),
   },
   // Each is the output of a misreading compiled with MSVC 19.51 (scratch variants, not shipped; lines() of stdout):

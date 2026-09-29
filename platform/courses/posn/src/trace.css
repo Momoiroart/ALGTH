@@ -113,8 +113,11 @@
 @media(max-width:759px){
   .trace-focus-line{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:2;min-height:44px;padding:8px 12px;background:var(--color-primary-soft);color:var(--color-ink);border-radius:12px;font-weight:700}
   .trace-focus-line code{background:none;border:0;padding:0}
-  .trace-table thead :where(th,td){position:sticky;top:44px;z-index:1}
+  .trace-table thead :where(th,td){position:sticky;top:var(--trace-strip,44px);z-index:1}
   .trace-table :where(th,td){padding:3px}
+  /* WCAG 2.4.11: a focused box or button scrolls clear of the sticky strip and headers (heights measured by ScratchTable). */
+  .trace-table input{scroll-margin-top:calc(var(--trace-sticky,132px) + 8px)}
+  .trace-scratch .trace-btn{scroll-margin-top:calc(var(--trace-strip,44px) + 8px)}
 }
 /* The code text in the column headers only when the working space itself is wide enough. */
 .trace-scratch{container-type:inline-size}
@@ -177,6 +180,8 @@
 .trace-replay-status{flex:1;min-width:0;font-weight:700}
 .trace-replay-body{overflow:auto;padding:12px 16px;display:grid;gap:16px;align-content:start}
 .trace-replay-code{display:grid;gap:8px;align-content:start;min-width:0}
+/* Phone: the running line is brought back into view with the three lines around it (ReplayDialog). */
+.trace-replay-code .trace-code-lines li{scroll-margin-block:72px}
 .trace-replay-state{display:grid;gap:12px;align-content:start;min-width:0}
 /* The replay's code column also takes its longest line (the running part is never cut). */
 @media(min-width:760px){.trace-replay-body{grid-template-columns:minmax(260px,max-content) minmax(264px,1fr)}}

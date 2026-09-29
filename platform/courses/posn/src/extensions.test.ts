@@ -241,13 +241,16 @@ describe('E3: event rows (the passes where an if is TRUE; the exit from the for)
   it('the player words the table in rows, with the row checks named, in English and Thai', () => {
     const html = render({ initialHints: 1 }, events);
     expect(html).toContain('Row 1 <small>example</small>');
-    expect(html).toContain('when line 13 or line 18 is true');
+    expect(html).toContain('when line 13 or 18 is true');
     expect(html).toContain('Add a row');
     expect(html).toContain('Watch up to the end of row 2');
     expect(html).not.toMatch(/>Round \d/);
     const th = render({ locale: 'th' }, events);
     expect(th).toContain('แถวที่ 1');
-    expect(th).toContain('เมื่อบรรทัด 13 หรือบรรทัด 18 เป็นจริง');
+    expect(th).toContain('เมื่อบรรทัด 13 หรือ 18 เป็นจริง');
+    // One row per pass, only the passes where a row check is true: "ครั้งที่" is never read as "pass number …".
+    expect(th).toContain('เขียนหนึ่งแถวต่อการวนลูปหนึ่งครั้ง เฉพาะครั้งที่บรรทัด 13 หรือ 18 เป็นจริง');
+    expect(th).toContain('พื้นที่ทด: หนึ่งแถวต่อการวนลูปหนึ่งครั้ง เฉพาะครั้งที่บรรทัด 13 หรือ 18 เป็นจริง');
     expect(renderReplay(eventRounds.rows[1].start + 1, events)).toContain('Row 2 · <code translate="no" lang="en" dir="ltr">x</code> = 5');
   });
   it('the Thai player shows no Latin word outside code with event rows and sparse cells (replay included)', () => {
@@ -268,12 +271,13 @@ describe('E3: event rows (the passes where an if is TRUE; the exit from the for)
     expect(playerCopy('en', lesson)).toBe(traceCopy.en);
     expect(playerCopy('th', lesson)).toBe(traceCopy.th);
   });
-  it('{when} names one, two or more row checks', () => {
+  it('{when} names one, two or more row checks, saying "line" once (short in a narrow column header)', () => {
     expect(whenText('en', [8])).toBe('line 8 is true');
-    expect(whenText('en', [11, 13, 11])).toBe('line 11 or line 13 is true');
-    expect(whenText('en', [8, 9, 11])).toBe('line 8, line 9 or line 11 is true');
+    expect(whenText('en', [11, 13, 11])).toBe('line 11 or 13 is true');
+    expect(whenText('en', [8, 9, 11])).toBe('line 8, 9 or 11 is true');
     expect(whenText('th', [8])).toBe('บรรทัด 8 เป็นจริง');
-    expect(whenText('th', [11, 13])).toBe('บรรทัด 11 หรือบรรทัด 13 เป็นจริง');
+    expect(whenText('th', [11, 13])).toBe('บรรทัด 11 หรือ 13 เป็นจริง');
+    expect(whenText('th', [8, 9, 11])).toBe('บรรทัด 8 9 หรือ 11 เป็นจริง');
   });
   it('row texts are real player texts with the same {placeholders} (plus {when}), and Thai is Thai', () => {
     const slots = (text: string) => [...text.matchAll(/\{\w+\}/g)].map(match => match[0]).filter(slot => slot !== '{when}').sort();
@@ -309,9 +313,9 @@ describe('E8: a body x++ and op= are updates, read naturally', () => {
     expect(say(at(19, 'update'), 'th')).toBe('บรรทัด 19: n -= x - 1 คือ n = n - (x - 1) จึงได้ n = 20 - (5 - 1) = 16');
   });
   it('a body x++ is an update of x, and the loop’s own x++ is still to come', () => {
-    expect(say(at(15, 'update'))).toBe('Line 15: x++ changes x from 3 to 4. The loop’s own x++ on line 11 still runs too, before the loop checks again.');
-    expect(say(at(15, 'update'), 'th')).toBe('บรรทัด 15: x++ เปลี่ยน x จาก 3 เป็น 4 ส่วน x++ ของลูปเองในบรรทัด 11 ยังทำงานตามปกติก่อนลูปตรวจเงื่อนไขครั้งถัดไป');
-    expect(say(at(15, 'update'), 'en', events)).toContain('The loop’s own x++ on line 11 still runs too');
+    expect(say(at(15, 'update'))).toBe('Line 15: x++ changes x from 3 to 4. The loop’s own x++ on line 11 still runs, before the loop checks again.');
+    expect(say(at(15, 'update'), 'th')).toBe('บรรทัด 15: x++ เปลี่ยน x จาก 3 เป็น 4 ส่วน x++ ของลูปเองในบรรทัด 11 ก็ยังทำงานตามปกติ ก่อนที่ลูปจะตรวจเงื่อนไขครั้งถัดไป');
+    expect(say(at(15, 'update'), 'en', events)).toContain('The loop’s own x++ on line 11 still runs,');
     // The loop's own update and a body step that changes another variable say nothing more.
     expect(say(at(11, 'update', 2))).toBe('Line 11: x++ changes x from 4 to 5.');
     expect(say(at(16, 'update'))).not.toContain('loop’s own');
@@ -328,9 +332,12 @@ describe('E8: a body x++ and op= are updates, read naturally', () => {
 
 // Narration and lamp text of every step of the 7 batch-1 lessons, in both languages, pinned byte for byte: the
 // extensions above must not change a word of them. (Digests taken before and after batch 2; they were equal.)
+// Re-pinned once, for posn-2566m-q6 only (batch-2 review): a plain copy on its line 7 (m = x;) now reads
+// "Line 7: m = x puts 0 in m." instead of the doubled "Line 7: m = 0 = 0." (steps 5, 12, 27 and 34, EN and TH).
+// Every other step of it, and the six other lessons, are unchanged.
 const shipped: Record<string, string> = {
   'posn-2560-q1': '40e3d48fb14c53be', 'posn-2560-q2': '3a5e7ebb9f85c5e8', 'posn-2564-q2': '9fb39382e2ef7192', 'posn-2566m-q7': '7077d39a1953d2b8',
-  'posn-2566m-q6': 'd1d5c422632cad6b', 'posn-2563-q2': 'ece52a31ef00ae41', 'posn-2563-q3': '96c5eca893e5a65a',
+  'posn-2566m-q6': 'e93ab8dfff331405', 'posn-2563-q2': 'ece52a31ef00ae41', 'posn-2563-q3': '96c5eca893e5a65a',
 };
 describe('the 7 shipped lessons read exactly as before', () => {
   for (const id of Object.keys(shipped)) it(id, async () => {

@@ -41,6 +41,13 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   }, [playing, at, canNext]);
   useEffect(() => { if (!watched.current && gate.reason === 'all' && at === total) { watched.current = true; onWatched(); } }, [at, gate.reason, total, onWatched]);
   useEffect(() => { if (stop) quizRef.current?.focus(); }, [stop]);
+  // Phone: the code window sits above the state, and the quiz focus scrolls the body down past it. Once no quiz stop is
+  // showing, each step (and the step after Check / Show me) brings the running line back into view, with the lines
+  // around it (scroll-margin in trace.css). A no-op while it is already in view.
+  useEffect(() => {
+    if (medium || stop) return;
+    ref.current?.querySelector('.trace-replay-code li[aria-current="step"]')?.scrollIntoView({ block: 'nearest' });
+  }, [at, stop, medium]);
 
   const go = (target: number) => { setPlaying(false); setStopped(false); setSolved(''); setWrong(false); setGuess(''); setAt(Math.max(0, Math.min(target, gate.limit))); };
   // Forward jumps (End, Go to the pause, the slider) land on an unanswered quiz stop instead of passing it.

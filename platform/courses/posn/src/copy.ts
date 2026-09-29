@@ -66,7 +66,7 @@ export const traceCopy = {
     source: 'Source', loading: 'Opening the practice sheet…', loadError: 'The practice sheet could not open. Reload the page to try again.',
     hintN: 'Hint {n}', confirmPractiseYes: 'Clear and practise', showFewerLines: 'Show fewer lines', stepDone: 'done',
     // E2 sparse cells (TraceColumn.sparse): a line that did not run in a round leaves its box blank.
-    didNotRun: 'did not run', sparseCell: 'may be blank', sparseHelp: 'Some boxes may stay blank: when a box’s line does not run, leave it blank or write -.',
+    didNotRun: 'did not run', sparseCell: 'may be blank', sparseHelp: 'Some boxes in the table may stay blank: when a column’s line does not run in that row, leave its box blank or write -.',
     // A long computer's table in the worked answer (over 40 rows) shows its first and last rows until the learner opens it.
     showAllRows: 'Show all {n} rows', showFewerRows: 'Show fewer rows',
   },
@@ -130,7 +130,7 @@ export const traceCopy = {
     noteTitle: 'ความคิดที่อยากเก็บไว้', practiseAgain: 'ฝึกอีกครั้ง', confirmPractise: 'ล้างพื้นที่ทดและคำตอบเพื่อฝึกอีกครั้งหรือไม่? XP และความคืบหน้ายังอยู่',
     source: 'แหล่งที่มา', loading: 'กำลังเปิดกระดาษฝึก…', loadError: 'เปิดกระดาษฝึกไม่ได้ ลองโหลดหน้านี้ใหม่อีกครั้ง',
     hintN: 'คำใบ้ที่ {n}', confirmPractiseYes: 'ล้างแล้วฝึกใหม่', showFewerLines: 'แสดงน้อยลง', stepDone: 'เสร็จแล้ว',
-    didNotRun: 'ไม่ได้ทำงาน', sparseCell: 'อาจเว้นว่าง', sparseHelp: 'บางช่องเว้นว่างได้: ถ้าบรรทัดของช่องนั้นไม่ได้ทำงาน ให้เว้นว่างไว้หรือใส่ -',
+    didNotRun: 'ไม่ได้ทำงาน', sparseCell: 'อาจเว้นว่าง', sparseHelp: 'บางช่องในตารางเว้นว่างได้: ถ้าบรรทัดของคอลัมน์นั้นไม่ได้ทำงานในแถวนั้น ให้เว้นว่างไว้หรือใส่ -',
     showAllRows: 'แสดงทั้ง {n} แถว', showFewerRows: 'แสดงแถวน้อยลง',
   },
 } as const;
@@ -155,7 +155,7 @@ export const narrationCopy = {
     // E8: lhs op= rhs, read as what it means ({rhs} and {filled} are bracketed when the right side has more than one operand).
     compound: 'Line {line}: {hl} means {lhs} = {lhs} {op} {rhs}, so {lhs} = {old} {op} {filled} = {new}.',
     // E8: added after a body step that changes the table loop's own variable (a body x++), when the loop's update still runs.
-    bodyUpdate: 'The loop’s own {own} on line {ownLine} still runs too, before the loop checks again.',
+    bodyUpdate: 'The loop’s own {own} on line {ownLine} still runs, before the loop checks again.',
   },
   th: {
     decl: 'บรรทัด {line}: {hl} สร้างกล่องใหม่', init: 'บรรทัด {line}: {hl} ใส่ {new} ลงใน {var}',
@@ -170,18 +170,18 @@ export const narrationCopy = {
     checkTrue: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นจริง', checkFalse: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นเท็จ',
     runsOne: 'ทำบรรทัด {n}', runsMany: 'ทำบรรทัด {from}–{to}', skipOne: 'ข้ามบรรทัด {n}', skipMany: 'ข้ามบรรทัด {from}–{to}',
     compound: 'บรรทัด {line}: {hl} คือ {lhs} = {lhs} {op} {rhs} จึงได้ {lhs} = {old} {op} {filled} = {new}',
-    bodyUpdate: 'ส่วน {own} ของลูปเองในบรรทัด {ownLine} ยังทำงานตามปกติก่อนลูปตรวจเงื่อนไขครั้งถัดไป',
+    bodyUpdate: 'ส่วน {own} ของลูปเองในบรรทัด {ownLine} ก็ยังทำงานตามปกติ ก่อนที่ลูปจะตรวจเงื่อนไขครั้งถัดไป',
   },
 } as const;
 
 /**
  * E3 event rows (TraceTable.rowsWhen): the player's round wording, as rows. Each has the same {placeholders} as the
- * text it replaces, plus {when} ("line 8 is true", "line 11 or line 13 is true"), filled from the row checks.
+ * text it replaces, plus {when} ("line 8 is true", "line 11 or 13 is true"), filled from the row checks.
  */
 export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
   en: {
     round: 'Row {n}', roundStart: 'when {when}',
-    workingHelp: 'Optional, like the spare space on the paper. Write a row only for the passes of the loop where {when}, in order. Each column is one line of the loop: write the value that line leaves in its box.',
+    workingHelp: 'Optional, like the spare space on the paper. Write one row for each pass of the loop where {when}, in order. Each column is one line of the loop: write the value that line leaves in its box.',
     workingCaption: 'Working space: one row for each pass of the loop where {when}',
     watchExample: 'Watch row 1 (free)', addRound: 'Add a row', removeRound: 'Remove the last row', maxRounds: 'The sheet has room for {n} rows.',
     diffWrong: 'Row {round}, column “{column}”: your paper says {mine}. The replay stops just before line {line}.',
@@ -195,8 +195,8 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
   },
   th: {
     round: 'แถวที่ {n}', roundStart: 'เมื่อ{when}',
-    workingHelp: 'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนแถวเฉพาะการวนลูปครั้งที่{when} เรียงตามลำดับ แต่ละคอลัมน์คือหนึ่งบรรทัดในลูป ให้เขียนค่าที่บรรทัดนั้นใส่ไว้ในกล่อง',
-    workingCaption: 'พื้นที่ทด: หนึ่งแถวต่อการวนลูปหนึ่งครั้งที่{when}',
+    workingHelp: 'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนลูปหนึ่งครั้ง เฉพาะครั้งที่{when} เรียงตามลำดับ แต่ละคอลัมน์คือหนึ่งบรรทัดในลูป ให้เขียนค่าที่บรรทัดนั้นใส่ไว้ในกล่อง',
+    workingCaption: 'พื้นที่ทด: หนึ่งแถวต่อการวนลูปหนึ่งครั้ง เฉพาะครั้งที่{when}',
     watchExample: 'ดูแถวที่ 1 (ฟรี)', addRound: 'เพิ่มแถว', removeRound: 'ลบแถวสุดท้าย', maxRounds: 'กระดาษมีที่สำหรับ {n} แถว',
     diffWrong: 'แถวที่ {round} คอลัมน์ “{column}”: ในกระดาษเขียนว่า {mine} รีเพลย์จะหยุดก่อนบรรทัด {line}',
     diffEmpty: 'แถวที่ {round} คอลัมน์ “{column}” ยังว่างอยู่ในกระดาษ รีเพลย์จะหยุดก่อนบรรทัด {line}',
@@ -208,11 +208,14 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     paperVsComputer: 'กระดาษเทียบกับคอมพิวเตอร์: ตรงกัน {same} จาก {rows} แถว',
   },
 };
-/** {when} for rowCopy: "line 8 is true", "line 11 or line 13 is true" / "บรรทัด 8 เป็นจริง", "บรรทัด 11 หรือบรรทัด 13 เป็นจริง". */
+/**
+ * {when} for rowCopy: "line 8 is true", "line 11 or 13 is true", "line 8, 9 or 11 is true" / "บรรทัด 8 เป็นจริง",
+ * "บรรทัด 11 หรือ 13 เป็นจริง", "บรรทัด 8 9 หรือ 11 เป็นจริง". "line" is said once, so a narrow column header stays short.
+ */
 export function whenText(locale: Locale, lines: readonly number[]): string {
-  const names = [...new Set(lines)].map(n => (locale === 'en' ? `line ${n}` : `บรรทัด ${n}`));
-  const list = names.length > 1 ? `${names.slice(0, -1).join(locale === 'en' ? ', ' : ' ')}${locale === 'en' ? ' or ' : ' หรือ'}${names.at(-1)}` : names[0] ?? '';
-  return locale === 'en' ? `${list} is true` : `${list} เป็นจริง`;
+  const numbers = [...new Set(lines)].map(String);
+  const list = numbers.length > 1 ? `${numbers.slice(0, -1).join(locale === 'en' ? ', ' : ' ')}${locale === 'en' ? ' or ' : ' หรือ '}${numbers.at(-1)}` : numbers[0] ?? '';
+  return locale === 'en' ? `line ${list} is true` : `บรรทัด ${list} เป็นจริง`;
 }
 
 type Widen<T> = { [K in keyof T]: T[K] extends readonly string[] ? readonly string[] : string };

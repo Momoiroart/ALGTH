@@ -1,7 +1,7 @@
 // The optional working space: one row per round of the loop, one column per loop line in running order.
 // Never marked. Round 1 is a given example; the sheet starts with a few rows and is never pre-sized to
 // the true round count (counting the rounds is the trap).
-import { useMemo, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, type FocusEvent, type KeyboardEvent } from 'react';
 import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
 import { columnInput, DID_NOT_RUN, fill, isCharVar } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
@@ -28,17 +28,45 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
     const next = document.getElementById(col + 1 < width ? cellId(round, col + 1) : cellId(round + 1, 0)) ?? document.getElementById(`${id}-answer`);
     next?.focus();
   };
+  // Below 760 px the "→ line N" strip and the column headers stick to the top of the screen (trace.css). Their measured
+  // heights set --trace-strip (where the headers stick) and --trace-sticky (the scroll margin that keeps a focused box
+  // clear of both).
+  const sectionRef = useRef<HTMLElement>(null); const stripRef = useRef<HTMLDivElement>(null); const headRef = useRef<HTMLTableSectionElement>(null);
+  useEffect(() => {
+    const section = sectionRef.current; const strip = stripRef.current; const head = headRef.current;
+    if (!section || !strip || !head || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      section.style.setProperty('--trace-strip', `${strip.offsetHeight}px`);
+      section.style.setProperty('--trace-sticky', `${strip.offsetHeight + head.offsetHeight}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(strip); observer.observe(head);
+    return () => observer.disconnect();
+  }, []);
+  // WCAG 2.4.11: focus moved up (Shift+Tab) can land a box under those sticky layers. After the browser's own scroll,
+  // a box they still cover is scrolled back into view below them (its scroll-margin-top is the sticky height).
+  const unobscure = (event: FocusEvent<HTMLElement>) => {
+    const target = event.target; const strip = stripRef.current;
+    if (!(target instanceof HTMLElement) || !strip) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement !== target || getComputedStyle(strip).display === 'none') return;
+      const head = headRef.current?.querySelector('th');
+      const cover = Math.max(strip.getBoundingClientRect().bottom, head?.getBoundingClientRect().bottom ?? 0);
+      if (target.getBoundingClientRect().top < cover) target.scrollIntoView({ block: 'nearest' });
+    });
+  };
   return (
-    <section className="trace-scratch" aria-labelledby={`${id}-work-title`}>
+    <section ref={sectionRef} className="trace-scratch" aria-labelledby={`${id}-work-title`} onFocus={unobscure}>
       <h3 id={`${id}-work-title`}>{t.workingTitle}</h3>
       <p id={`${id}-work-help`} className="trace-help"><Prose text={t.workingHelp}/>{sparse && <>{' '}<Prose text={t.sparseHelp}/></>}</p>
-      <div className="trace-focus-line" aria-hidden="true">
+      <div ref={stripRef} className="trace-focus-line" aria-hidden="true">
         <ArrowRight size={16} strokeWidth={2.5}/> {fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr">{stripCode}</code>
       </div>
       <table className="trace-table" aria-describedby={`${id}-work-help`}>
         <caption className="trace-sr">{t.workingCaption}</caption>
         <colgroup><col className="trace-col-round"/>{table.columns.map(column => <col key={column.id}/>)}</colgroup>
-        <thead>
+        <thead ref={headRef}>
           <tr>
             <td/>
             {table.columns.map((column, c) => (

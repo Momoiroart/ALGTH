@@ -81,7 +81,9 @@ export function narrate(lesson: TraceLesson, trace: CompiledTrace, rounds: Round
       if (COMPOUND.test(hl)) { sentence = fill(t.compound, { ...base, ...compound(hl, old) }); break; }
       if (step.kind === 'update' || INCREMENT.test(hl)) { sentence = fill(t.update, base); break; }
       const [lhs, rhs] = hl.split(/(?<![<>=!])=(?!=)/).map(part => part.trim());
-      sentence = fill(t.assign, { ...base, lhs, filled: substitute(rhs, old) });
+      const filled = substitute(rhs, old);
+      // A plain copy (m = x;) reads like a first value, "m = x puts 0 in m", never the doubled "m = 0 = 0".
+      sentence = filled === base.new ? fill(t.init, base) : fill(t.assign, { ...base, lhs, filled });
       break;
     }
     // A printed space is shown as · (like the answer box's "Show spaces"), so a lone space is never invisible; the

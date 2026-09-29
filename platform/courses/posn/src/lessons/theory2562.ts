@@ -92,7 +92,7 @@ export const posn2562q2: TraceLesson = {
   // No {series} (see the table note). {sums} = sum after line 11 in each row; {total} would equal {output}.
   worked: c(
     'The program prints {output}. The loop tries every x while x<=60 is true, but lines 10 and 11 run only when line 8 is true: x%7 must be 0, so x is a multiple of 7. That happens {rounds} times, for the multiples of 7 from {first} to {last}. Lines 10 and 11 are the same line, and both run, so each of these x is added twice: after each row, sum is {sums}. x = 0 passes the check too, but adding 0 changes nothing. When x<=60 becomes false, the loop ends and printf prints {output}.',
-    'โปรแกรมพิมพ์ {output} ลูปลองทุกค่า x ขณะที่ x<=60 เป็นจริง แต่บรรทัด 10 และ 11 ทำงานเฉพาะเมื่อบรรทัด 8 เป็นจริง: x%7 ต้องเป็น 0 นั่นคือ x เป็นพหุคูณของ 7 ซึ่งเกิดขึ้น {rounds} ครั้ง คือพหุคูณของ 7 ตั้งแต่ {first} ถึง {last} บรรทัด 10 และ 11 เป็นบรรทัดเดียวกันและทำงานทั้งคู่ x แต่ละค่าจึงถูกบวกสองครั้ง หลังจบแต่ละแถว sum เป็น {sums} x = 0 ก็ผ่านเงื่อนไขด้วย แต่บวก 0 แล้วค่าไม่เปลี่ยน เมื่อ x<=60 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์ {output}',
+    'โปรแกรมพิมพ์ {output} ลูปลองทุกค่า x ขณะที่ x<=60 เป็นจริง แต่บรรทัด 10 และ 11 ทำงานเฉพาะเมื่อบรรทัด 8 เป็นจริง: x%7 ต้องเป็น 0 นั่นคือ x เป็นพหุคูณของ 7 ซึ่งเกิดขึ้น {rounds} ครั้ง คือพหุคูณของ 7 ตั้งแต่ {first} ถึง {last} บรรทัด 10 และ 11 เป็นบรรทัดเดียวกันและทำงานทั้งคู่ x แต่ละค่าจึงถูกบวกสองครั้ง หลังจบแต่ละแถว sum เป็น {sums} ส่วน x = 0 ก็ผ่านเงื่อนไขด้วย แต่บวก 0 แล้วค่าไม่เปลี่ยน เมื่อ x<=60 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์ {output}',
   ),
   habits: [
     c('int x,sum = 0; gives a value to sum only. x has no value until line 6 puts 0 in it.', 'int x,sum = 0; ให้ค่าเฉพาะ sum ส่วน x ยังไม่มีค่าจนกว่าบรรทัด 6 จะใส่ 0 ให้'),
@@ -105,12 +105,12 @@ export const posn2562q2: TraceLesson = {
   recap: {
     did: c('You answered a real POSN camp 1 question by hand, like the real test, then checked each time line 8 was true against the computer’s recorded trace.',
       'ตอบข้อสอบ สอวน. ค่าย 1 ของจริงด้วยมือเหมือนสอบจริง แล้วตรวจทุกครั้งที่บรรทัด 8 เป็นจริงกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
-    changed: c('The loop checked line 8 for every x from 0 to 60, but lines 10 and 11 ran only {rounds} times, for the multiples of 7 from {first} to {last}. Each time, sum grew by x twice: {sums}.',
-      'ลูปตรวจบรรทัด 8 ทุกค่า x ตั้งแต่ 0 ถึง 60 แต่บรรทัด 10 และ 11 ทำงานแค่ {rounds} ครั้ง คือเมื่อ x เป็นพหุคูณของ 7 ตั้งแต่ {first} ถึง {last} แต่ละครั้ง sum เพิ่มขึ้นด้วย x สองครั้ง: {sums}'),
+    changed: c('The loop checked line 8 for every x from 0 to 60, but lines 10 and 11 ran only {rounds} times, for the multiples of 7 from {first} to {last}. Each time, x was added to sum twice, so sum went {sums}.',
+      'ลูปตรวจบรรทัด 8 ทุกค่า x ตั้งแต่ 0 ถึง 60 แต่บรรทัด 10 และ 11 ทำงานแค่ {rounds} ครั้ง คือเมื่อ x เป็นพหุคูณของ 7 ตั้งแต่ {first} ถึง {last} แต่ละครั้ง x ถูกบวกเข้า sum สองครั้ง sum จึงเป็น {sums} ตามลำดับ'),
     bigIdea: c('Every line runs, even one that repeats the line before it. First find which x pass the check, then count how many times each one is added.',
       'ทุกบรรทัดทำงาน แม้แต่บรรทัดที่ซ้ำกับบรรทัดก่อนหน้า หา x ที่ผ่านเงื่อนไขให้ได้ก่อน แล้วนับว่าแต่ละค่าถูกบวกกี่ครั้ง'),
     tryAtHome: c('On paper, change the 7 on line 8 to 5 and trace it in a table, one row for each time line 8 is true. Ask someone at home to check each row with you.',
-      'บนกระดาษ ลองเปลี่ยน 7 ในบรรทัด 8 เป็น 5 แล้วไล่โค้ดลงตาราง หนึ่งแถวต่อทุกครั้งที่บรรทัด 8 เป็นจริง ชวนคนที่บ้านช่วยตรวจทีละแถว'),
+      'บนกระดาษ ลองเปลี่ยน 7 ในบรรทัด 8 เป็น 5 แล้วไล่โค้ดลงตาราง เขียนหนึ่งแถวทุกครั้งที่บรรทัด 8 เป็นจริง ชวนคนที่บ้านช่วยตรวจทีละแถว'),
   },
   notePrompt: c('Lines 10 and 11 look the same. What does the second one do, and how will you spot a line like this next time?', 'บรรทัด 10 กับ 11 หน้าตาเหมือนกัน บรรทัดที่สองทำอะไร และครั้งหน้า{learner}จะสังเกตบรรทัดแบบนี้อย่างไร?'),
   predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),

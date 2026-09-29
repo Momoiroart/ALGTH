@@ -173,8 +173,8 @@ export const posn2564q6: TraceLesson = {
   // rowCopy (E3) words the table in rows ("when line 5 is true"); these two add what the columns are and where an
   // extra row most likely comes from (forgetting the skip gives more rows).
   copy: {
-    workingHelp: c('Optional, like the spare space on the paper. Write a row only for the passes of the loop where line 5 is true, in order: the x that line 5 checked, then x after line 7, then sum after line 8.',
-      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนแถวเฉพาะการวนลูปครั้งที่บรรทัด 5 เป็นจริง เรียงตามลำดับ: x ที่บรรทัด 5 ตรวจ แล้ว x หลังบรรทัด 7 แล้วตามด้วย sum หลังบรรทัด 8'),
+    workingHelp: c('Optional, like the spare space on the paper. Write one row for each pass of the loop where line 5 is true, in order: the x that line 5 checked, then x after line 7, then sum after line 8.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนลูปหนึ่งครั้ง เฉพาะครั้งที่บรรทัด 5 เป็นจริง เรียงตามลำดับ: x ที่บรรทัด 5 ตรวจ แล้ว x หลังบรรทัด 7 และ sum หลังบรรทัด 8'),
     diffExtra: c('Your paper has a row the computer never makes (row {round}). Look again at x<=100 on line {line}, and at which x line 5 really checks after each row.',
       'ในกระดาษมีแถวที่คอมพิวเตอร์ไม่ได้ทำ (แถวที่ {round}) ลองดู x<=100 ในบรรทัด {line} อีกครั้ง และดูว่าหลังแต่ละแถว บรรทัด 5 ตรวจ x ค่าไหนจริง ๆ'),
   },
@@ -204,11 +204,11 @@ export const posn2564q6: TraceLesson = {
     c('int x,y,sum = 0; sits outside main, so x, y and sum all start at 0: C sets variables outside functions to 0. y is never used.',
       'int x,y,sum = 0; อยู่นอก main ตัวแปร x, y และ sum จึงเริ่มที่ 0 ทั้งหมด เพราะภาษา C ตั้งค่าตัวแปรที่อยู่นอกฟังก์ชันเป็น 0 ส่วน y ไม่ได้ถูกใช้เลย'),
     c('A for without { } controls only the one statement after it. Here that statement is the whole if on line 5, with its { } block on lines 6 to 9.',
-      'for ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป ในข้อนี้คำสั่งนั้นคือ if ทั้งก้อนในบรรทัด 5 รวมกับบล็อก { } ในบรรทัด 6 ถึง 9'),
+      'for ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป ในข้อนี้คำสั่งนั้นคือ if ทั้งชุดในบรรทัด 5 รวมบล็อก { } ในบรรทัด 6 ถึง 9'),
     c('|| is true when at least one side is true: x divides by 3, or by 5, or by both (like 15).',
       'เครื่องหมาย || เป็นจริงเมื่อมีอย่างน้อยหนึ่งฝั่งเป็นจริง: x หารด้วย 3 ลงตัว หรือหารด้วย 5 ลงตัว หรือลงตัวทั้งคู่ (เช่น 15)'),
-    c('When the body changes the loop variable, the loop no longer visits every number. Here x goes up by 2 in a pass where line 5 is true (line 7, then the loop’s x++), and line 8 adds x after line 7 has changed it.',
-      'เมื่อในลูปมีคำสั่งที่เปลี่ยนตัวแปรของลูปเอง ลูปจะไม่ได้ไล่ครบทุกตัวเลขอีกต่อไป ในข้อนี้ x เพิ่มขึ้น 2 ในการวนครั้งที่บรรทัด 5 เป็นจริง (บรรทัด 7 แล้วตามด้วย x++ ของลูป) และบรรทัด 8 บวก x หลังจากบรรทัด 7 เปลี่ยนค่าไปแล้ว'),
+    c('When the body changes the loop variable, the loop no longer visits every number. Here x goes up by 2 in every pass where line 5 is true (line 7, then the loop’s x++), and line 8 adds x after line 7 has changed it.',
+      'เมื่อในลูปมีคำสั่งที่เปลี่ยนตัวแปรของลูปเอง ลูปจะไม่ได้ไล่ครบทุกตัวเลขอีกต่อไป ในข้อนี้ ทุกครั้งที่บรรทัด 5 เป็นจริง x จะเพิ่มขึ้น 2 (บรรทัด 7 แล้วตามด้วย x++ ของลูป) และบรรทัด 8 บวก x หลังจากบรรทัด 7 เปลี่ยนค่าไปแล้ว'),
     c('Write exactly what is printed: the word sum, the spaces around =, then the number. The format has no \\n, so nothing comes after the number.',
       'เขียนให้ตรงกับที่พิมพ์ออกมา ทั้งคำว่า sum ช่องว่างรอบเครื่องหมาย = และตัวเลข รูปแบบข้อความไม่มี \\n จึงไม่มีอะไรต่อท้ายตัวเลข'),
   ],
@@ -218,7 +218,7 @@ export const posn2564q6: TraceLesson = {
     changed: c('Line 5 was true {rounds} times, from x = {first} up to x = {last}. Each time, line 7 moved x on by 1 before line 8 added it, and the loop’s x++ moved it on again, so the number after it was never checked. sum ended at {total}.',
       'บรรทัด 5 เป็นจริง {rounds} ครั้ง ตั้งแต่ x = {first} จนถึง x = {last} ทุกครั้งบรรทัด 7 เลื่อน x ไป 1 ก่อนที่บรรทัด 8 จะบวกเข้า sum แล้ว x++ ของลูปก็เลื่อนไปอีก 1 ตัวเลขที่อยู่ถัดไปจึงไม่เคยถูกตรวจ สุดท้าย sum เป็น {total}'),
     bigIdea: c('When the loop body changes the loop variable, the loop skips numbers. Trace a few passes slowly to find the pattern before you add anything up.',
-      'เมื่อในลูปมีคำสั่งที่เปลี่ยนตัวแปรของลูปเอง ลูปจะข้ามตัวเลขบางตัวไป ไล่โค้ดช้า ๆ สักสองสามรอบให้เห็นรูปแบบก่อน แล้วจึงเริ่มบวก'),
+      'เมื่อในลูปมีคำสั่งที่เปลี่ยนตัวแปรของลูปเอง ลูปจะข้ามตัวเลขบางตัวไป ไล่โค้ดช้า ๆ สักสองสามรอบให้เห็นแบบรูปก่อน แล้วจึงเริ่มบวก'),
     tryAtHome: c('On paper, delete the x++ on line 7 and list the x from 1 to 20 that now reach line 8. Which numbers come back? Ask someone at home to check the list with you.',
       'บนกระดาษ ลองลบ x++ ในบรรทัด 7 แล้วเขียนค่า x ตั้งแต่ 1 ถึง 20 ที่ไปถึงบรรทัด 8 ตัวเลขไหนกลับมาบ้าง? ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
   },
@@ -230,7 +230,7 @@ export const posn2564q6: TraceLesson = {
     decl: c('Line 2: int x,y,sum = 0; makes three boxes outside main: x, y and sum. All three hold 0 before main starts; y is never used.',
       'บรรทัด 2: int x,y,sum = 0; สร้างกล่อง 3 กล่องไว้นอก main คือ x, y และ sum ทั้งสามกล่องมีค่า 0 ก่อน main เริ่มทำงาน ส่วน y ไม่ได้ถูกใช้เลย'),
   },
-  // Line 7 has no note: E8 narration already adds "the loop's own x++ on line 4 still runs too" after the body x++.
+  // Line 7 has no note: E8 narration already adds "the loop's own x++ on line 4 still runs" after the body x++.
   lineNotes: {
     // Thai notes start with a word: a leading symbol would run into the line number before it.
     5: c('|| needs only one side to be true.', 'เครื่องหมาย || ต้องการให้จริงแค่ฝั่งเดียว'),

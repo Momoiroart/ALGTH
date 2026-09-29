@@ -155,7 +155,81 @@ test('batch 2 interactions: E2 blank cells accepted, E3 event-row replay, E5 pri
   const body = q6trace.steps.findIndex(step => step.line === 7);
   for (let step = 0; step <= body; step++) await page.keyboard.press('ArrowRight');
   await expect(dialog.locator('li[aria-current="step"] .trace-ln')).toHaveText('7');
-  await expect(dialog.locator('.trace-narration')).toContainText('Line 7: x++ changes x from 3 to 4. The loop’s own x++ on line 4 still runs too, before the loop checks again.');
+  await expect(dialog.locator('.trace-narration')).toContainText('Line 7: x++ changes x from 3 to 4. The loop’s own x++ on line 4 still runs, before the loop checks again.');
+  await page.keyboard.press('Escape');
+  expect(errors).toEqual([]);
+});
+
+// Batch-2 review fixes, phone only (below 760 px the "→ line N" strip and the column headers are sticky).
+// P2 (WCAG 2.4.11): moving focus up the working space with Shift+Tab never leaves a box hidden under them, at 390 x 844
+// and at 720 x 450 (a 1440 x 900 laptop at 200% zoom). P3: after a quiz stop, stepping on keeps the running line in view.
+test('phone: Shift+Tab never hides a working-space box under the sticky headers; the replay keeps the running line in view after a quiz', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'the sticky strip and headers exist only below 760 px');
+  test.setTimeout(240_000);
+  const learner = freshLearner(262); removeFixture = learner.remove;
+  const seeded: Record<string, string> = {};
+  for (const id of ['posn-2560-q9', 'posn-2562-q2']) {
+    seeded[id] = posnSeeded(id).lesson; pinPosn(learner.classId, seeded[id]); open(learner.classId, seeded[id]);
+  }
+  const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+  const start = async (id: string) => {
+    await page.goto(`/learn/lesson/${seeded[id]}`);
+    await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
+  };
+
+  // P2 — 2560 Q9 in Thai, with 8 learner rows (24 boxes), so the table is taller than the screen.
+  await signIn(page, learner.username, 'th');
+  const q9 = 'posn-2560-q9';
+  await start(q9);
+  for (let add = 0; add < 6; add++) await page.locator(`#${q9}-add`).click();
+  const boxes = await page.locator('.trace-scratch .trace-table input').count();
+  expect(boxes).toBe(24);
+  // The focused box's centre is the box itself (not the strip or a header cell drawn over it).
+  const hidden = () => page.evaluate(() => {
+    const box = document.activeElement as HTMLElement; const rect = box.getBoundingClientRect();
+    return document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) !== box;
+  });
+  const walkUp = async () => {
+    await page.locator(`#${q9}-answer`).focus();
+    let seen = 0;
+    for (let press = 0; press < 60; press++) {
+      await page.keyboard.press('Shift+Tab');
+      const where = await page.evaluate(() => (document.activeElement?.closest('.trace-table') ? 'box' : document.activeElement?.closest('.trace-scratch') ? 'scratch' : 'out'));
+      if (where === 'out') break;
+      if (where === 'box') { seen++; await expect.poll(hidden).toBe(false); }
+    }
+    expect(seen).toBe(boxes);
+  };
+  await walkUp();
+  await page.setViewportSize({ width: 720, height: 450 });
+  await walkUp();
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  // P3 — 2562 Q2 (Thai): the usual slip (line 11 skipped: row 2 written 7 | 7 | 7) pauses the paper replay on the quiz
+  // stop (step 28; hint 1, which the first-difference card uses, opens up to step 49). The quiz input takes focus and
+  // scrolls the body down; after Show me and three Next steps the line that runs is inside the body's visible area.
+  const q2 = traceLessons.find(lesson => lesson.id === 'posn-2562-q2')!; const q2trace = traceOf(q2);
+  const q2rounds = deriveRounds(q2trace, q2.table, lessonLines(q2)); const t = copyFor('th', q2);
+  const mine = [['7', '7', '7']];
+  expect(paperLimit(q2trace, q2rounds, q2.table, paperRows(q2rounds, q2.table, mine), '0', q2.spacing).limit).toBe(q2.quiz[0].at);
+  await start(q2.id);
+  for (const [c, value] of mine[0].entries()) await page.locator(`#${q2.id}-r1-c${c}`).fill(value);
+  await page.getByRole('button', { name: t.more, exact: true }).click();
+  await page.locator(`#${q2.id}-answer`).fill('0');
+  await page.locator('.trace-answer .trace-btn[data-primary]').click();
+  await expect(page.locator(`#${q2.id}-result`)).toContainText(t.notYet);
+  await page.getByRole('button', { name: t.diffUnlock }).click();
+  await page.locator(`#${q2.id}-diff`).getByRole('button', { name: t.watchToThere }).click();
+  const dialog = page.locator('dialog.trace-replay[open]');
+  await expect(dialog.locator('.trace-quiz input')).toBeFocused();
+  await dialog.getByRole('button', { name: t.quizShow, exact: true }).click();
+  for (let step = 0; step < 3; step++) await dialog.getByRole('button', { name: t.next, exact: true }).click();
+  const inView = () => dialog.evaluate(element => {
+    const body = element.querySelector('.trace-replay-body')!.getBoundingClientRect();
+    const line = element.querySelector('.trace-replay-code li[aria-current="step"]')!.getBoundingClientRect();
+    return line.top >= body.top && line.bottom <= body.bottom;
+  });
+  await expect.poll(inView).toBe(true);
   await page.keyboard.press('Escape');
   expect(errors).toEqual([]);
 });
