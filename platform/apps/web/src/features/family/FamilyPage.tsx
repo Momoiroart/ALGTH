@@ -16,10 +16,11 @@ type Label = Record<string, string>;
 const label = (value: Label | null | undefined, locale: string, fallback = '') => value?.[locale] || value?.en || fallback;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** A child's class memberships in classes that learn here. A class on learn.algonova.id has no courses or lessons in
- * this app, so the family view (courses, lessons, schedule) leaves it out. RLS limits rows to classes the parent may see. */
+/** A child's class memberships, every class included. A class on learn.algonova.id stays in the class names, the
+ * schedule and the calendar; its learning side is already empty, because the course rule gives it no class_courses or
+ * lesson access, so course totals and open lessons need no platform filter. RLS limits rows to what the parent may see. */
 export const childClassMembers = (client: Pick<SupabaseClient, 'from'>, childId: string) =>
-  client.from('class_members').select('class_id,classes!inner(learning_platform)').eq('student_id', childId).eq('classes.learning_platform', 'ours');
+  client.from('class_members').select('class_id').eq('student_id', childId);
 
 /** Verified children of the signed-in parent. */
 function useChildren() {
