@@ -39,7 +39,7 @@ const q1Table: TraceTable = {
 };
 
 export const posn2567mq1: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q1', module: 'posn-2567m', order: 6, time: 15,
+  format: 'trace', id: 'posn-2567m-q1', module: 'posn-2567m', order: 8, time: 15,
   title: c('POSN 2567 practice paper (unofficial) · Question 1: find the output', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 1: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2567m, number: 1, points: 1,
   // TH = the paper's own words ("จงเขียนผลลัพธ์จากการรันโปรแกรมต่อไปนี้ (1 คะแนน)"); EN = our translation.
@@ -166,7 +166,7 @@ const q7Table: TraceTable = {
 };
 
 export const posn2567mq7: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q7', module: 'posn-2567m', order: 7, time: 20,
+  format: 'trace', id: 'posn-2567m-q7', module: 'posn-2567m', order: 9, time: 20,
   title: c('POSN 2567 practice paper (unofficial) · Question 7: find the output', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2567m, number: 7, points: 2,
   // TH = the paper's words ("ถ้าหากรันโปรแกรมต่อไปนี้ (2 คะแนน)" … "ผลการรันโปรแกรม คือ", then the answer line "sum ……").

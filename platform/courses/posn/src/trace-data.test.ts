@@ -85,10 +85,12 @@ for (const lesson of traceLessons) {
     it('slug is in the catalog', () => expect(lessonSlugs.has(lesson.id)).toBe(true));
     it('never shows a known wrong answer, and every worked number is filled from the trace', () => {
       const texts: Copy[] = [lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.recap.did, lesson.recap.changed, lesson.recap.bigIdea, lesson.recap.tryAtHome, lesson.notePrompt, lesson.source, lesson.citation, lesson.paper.name, ...lesson.hints, ...lesson.habits, ...Object.values(lesson.lineNotes).filter(Boolean) as Copy[], ...lesson.quiz.flatMap(stop => [stop.prompt, stop.why, stop.notYet]), ...Object.values(lesson.copy ?? {}) as Copy[]];
+      // A whole word or number, escaped: a wrong answer may hold a regex character (2566m Q5: 'B  G  L  Q  V  [').
+      const word = (text: string) => new RegExp(`(^|[^\\w])${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\w]|$)`);
       for (const copy of texts) for (const locale of ['en', 'th'] as const) {
         const text = fill(copy[locale], facts);
-        for (const wrong of lesson.forbidden) expect(text).not.toMatch(new RegExp(`\\b${wrong}\\b`));
-        expect(text).not.toMatch(/\{(output|series|total|sums|rounds|exit|first|last)\}/);
+        for (const wrong of lesson.forbidden) expect(text).not.toMatch(word(wrong));
+        expect(text).not.toMatch(/\{(output|series|total|sums|rounds|exit|first|last|bands|perBand)\}/);
       }
       // A running sum is shown as "{series} = {total}", and that total is what the program prints.
       for (const locale of ['en', 'th'] as const) if (lesson.worked[locale].includes('{series}')) {

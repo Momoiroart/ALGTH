@@ -44,7 +44,7 @@ const q1Table: TraceTable = {
 };
 
 export const posn2565q1: TraceLesson = {
-  format: 'trace', id: 'posn-2565-q1', module: 'posn-2565', order: 11, time: 20,
+  format: 'trace', id: 'posn-2565-q1', module: 'posn-2565', order: 13, time: 20,
   title: c('POSN 2565 · Question 1: find the output', 'สอวน. 2565 ข้อ 1: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2565, number: 1, points: 2,
   prompt,
@@ -180,7 +180,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2565q2: TraceLesson = {
-  format: 'trace', id: 'posn-2565-q2', module: 'posn-2565', order: 12, time: 25,
+  format: 'trace', id: 'posn-2565-q2', module: 'posn-2565', order: 14, time: 25,
   title: c('POSN 2565 · Question 2: find the output', 'สอวน. 2565 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2565, number: 2, points: 3,
   prompt,

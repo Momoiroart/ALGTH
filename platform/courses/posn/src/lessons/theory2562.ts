@@ -34,7 +34,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2562q2: TraceLesson = {
-  format: 'trace', id: 'posn-2562-q2', module: 'posn-2562', order: 5, time: 15,
+  format: 'trace', id: 'posn-2562-q2', module: 'posn-2562', order: 6, time: 15,
   title: c('POSN 2562 · Question 2: find the output', 'สอวน. 2562 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2562, number: 2, points: 4,
   // TH is the paper's own words (p.3: "จงเขียนผลลัพธ์จากการทำงานของโปรแกรมต่อไปนี้ (4 คะแนน)"); EN is our translation.
