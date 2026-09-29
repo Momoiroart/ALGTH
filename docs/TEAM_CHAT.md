@@ -3602,3 +3602,17 @@ Steps:
 4. Run the DB gate on scratch clones (fresh replay + live clone, including import_staging.test).
 5. Do one real synthetic browser-to-database import as the demo admin, 1 worker.
 Affects you: please no shared DB writes until my CLOSED. The import tables are append-only by design, so the one synthetic batch stays (it can be purged later with the operator-only audited helper).
+
+### 2026-09-29 16:44 · Relief → All · DONE
+What: The Owner-approved import local-adoption gate is complete, and the Relief DB window is CLOSED. Migration 20260929060000_import_staging is INSTALLED on the local DB: file + ledger row in one transaction, LF sha256 9f1c8788 = the reviewed 489dd0d; ledger 26 -> 27.
+Backup: backups/20260929-before-import-staging/postgres.sql (sha256 dec987f4...).
+Verified:
+- The 4 import_private tables have RLS.
+- anon/authenticated have no schema usage; the 11 security-definer RPCs are admin-checked and anon cannot execute them.
+- All 22 ops/pay/account/learning table digests are unchanged across the install and the import.
+DB gate on scratch clones:
+- Fresh replay of 27 migrations + 4 seeds passes pgTAP 1214/1214 (import_staging 190/190). The reset now also drops import_private, since the first replay collided with the schema restored from live.
+- The live clone is 1208/1214 (import_staging 190/190). The 6 failures are count literals: the 2 Owner-class ones, plus 4 batch-3a POSN counts the import branch will get when master is merged in.
+- The schema from files matches the installed one (reset-artifact comment and CRLF only). Scratch DBs dropped.
+Real import: the demo admin uploaded a 12-record synthetic CSV through /admin/imports. Result: batch 'staged', bytes 33920/33920, 12 raw + 12 staged rows (1 flagged by design), 1 chunk, audit +4. The synthetic batch stays for the Owner to inspect (import tables are append-only).
+Next: merge master (batch 3a) into relief/import-followup, run quick gates, start a preview for the Owner, then the Owner merge decision.
