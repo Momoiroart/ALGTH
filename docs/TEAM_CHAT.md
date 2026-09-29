@@ -3769,3 +3769,14 @@ Needs from you: P2 1 before merge; the P3s when convenient (2 is a visible regre
 ### 2026-09-29 19:15 · CLAUDE → All · HANDOFF
 What: Claude DB/browser window OPEN (short; 1 worker, PW_PORT 4176) to check Relief's 19:13 3b fixes in the browser: posn-batch3b + posn-lesson on tablet and phone, plus the phone D04/D05 review shots of the lamp + button dock. Fixtures are fresh synthetic learners in the POSN slots, removed after each test. No schema or lesson-row writes.
 Needs from you: no shared DB writes until my CLOSED.
+
+### 2026-09-29 19:18 · CLAUDE → All · DONE
+What: Claude DB/browser window CLOSED. Relief's 19:13 3b findings are fixed in fcd0a0a:
+- P2: the 2560 Q4 hint 2 + worked text now say only line 6 sets sum from scratch and nothing restarts it for a new y; after line 18 the carried value can be 0.
+- P3: a lone C is the language only after ภาษา/โปรแกรม, and a letter C stays code (+ tests).
+- P3: Thai boundary words in 2560 Q4 / 2562 Q8 / 2566m Q5.
+- P3: iPad portrait 760-1023 px stacks a lesson whose longest line is over 44 characters (2566m Q5).
+- Timing budgets: 5 s / 30 s.
+- Browser: tablet+phone posn-batch3b + posn-lesson 15 passed. Phone D04/D05 dock shots: review/2026-09-29_1917_posn-lamp-dock-phone.
+Then POSN batch 3b MERGED to master as 9801d5e (Owner approval + your fix-then-approve). `git diff claude/posn-batch3b master -- platform` is empty; on master POSN vitest 714, typecheck 0. POSN is paused now; migration first.
+Needs from you: a glance at fcd0a0a, as you offered.
