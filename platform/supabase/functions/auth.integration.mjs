@@ -4,12 +4,12 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createRequire} from 'node:module';
 import {dirname,join} from 'node:path';
-import {assertDemoTarget} from '../../scripts/demo-target.mjs';
+import {assertDemoTarget,supabaseCliArgs,supabaseCliEnv} from '../../scripts/demo-target.mjs';
 const require=createRequire(new URL('../../package.json',import.meta.url));
 const webRequire=createRequire(new URL('../../apps/web/package.json',import.meta.url));
 const {createClient}=webRequire('@supabase/supabase-js');
 const manifestPath=require.resolve('supabase/package.json');const manifest=require(manifestPath);
-const {stdout}=await promisify(execFile)(process.execPath,[join(dirname(manifestPath),manifest.bin.supabase),'status','--output','json'],{cwd:new URL('../..',import.meta.url),windowsHide:true});
+const {stdout}=await promisify(execFile)(process.execPath,[join(dirname(manifestPath),manifest.bin.supabase),...supabaseCliArgs(['status','--output','json'])],{cwd:new URL('../..',import.meta.url),env:supabaseCliEnv(),windowsHide:true});// config.toml's stack only
 let info;try{info=JSON.parse(stdout)}catch{throw new Error('Local CLI status unavailable')}
 assert.ok(['127.0.0.1','localhost','[::1]'].includes(new URL(info.API_URL).hostname),'Local backend required');
 assertDemoTarget({apiUrl:info.API_URL});// demo stack only, no real-data marker (DATA_RULES rule 9)

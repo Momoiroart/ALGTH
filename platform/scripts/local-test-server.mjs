@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { parseLocalStatus, safeLocalUrl } from './local-config.mjs';
-import { assertDemoTarget, DemoTargetError } from './demo-target.mjs';
+import { assertDemoTarget, DemoTargetError, supabaseCliArgs, supabaseCliEnv } from './demo-target.mjs';
 
 // Browser tests never create accounts or write data in the owner's hosted project.
 const require = createRequire(import.meta.url);
@@ -13,7 +13,8 @@ try {
   const environment = { ...process.env, SUPABASE_TELEMETRY_DISABLED: '1' };
   const pathKey = Object.keys(environment).find(key => key.toLowerCase() === 'path') || 'PATH';
   if (process.platform === 'win32') environment[pathKey] = `C:\\Program Files\\Docker\\Docker\\resources\\bin;${environment[pathKey] || ''}`;
-  const { stdout } = await promisify(execFile)(process.execPath, [cli, 'status', '-o', 'json'], { cwd: root, env: environment, maxBuffer: 1_000_000 });
+  // The CLI gets an explicit workdir and no SUPABASE_ variable, so it reports the stack config.toml names.
+  const { stdout } = await promisify(execFile)(process.execPath, [cli, ...supabaseCliArgs(['status', '-o', 'json'])], { cwd: root, env: supabaseCliEnv(environment), maxBuffer: 1_000_000 });
   const status = parseLocalStatus(stdout);
   const key = status.PUBLISHABLE_KEY || status.ANON_KEY;
   if (typeof key !== 'string' || !key) throw new Error('No local public key');

@@ -5,7 +5,7 @@ import { dirname, join, delimiter } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assertLoopbackPorts, parseLocalStatus, safeLocalUrl } from "./local-config.mjs";
 import { withLoopbackDockerEnv } from "./docker-loopback.mjs";
-import { assertDemoTarget } from "./demo-target.mjs";
+import { assertDemoStartAllowed, assertDemoTarget, supabaseCliArgs, supabaseCliEnv } from "./demo-target.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const require = createRequire(import.meta.url);
@@ -16,7 +16,9 @@ const network = "algorithmics-thailand-local";
 const localDirectory = join(root, ".local");
 mkdirSync(localDirectory, { recursive: true });
 
-const env = { ...process.env, SUPABASE_TELEMETRY_DISABLED: "1" };
+// No SUPABASE_ variable reaches the CLI, and every call names the workdir: its target comes only from
+// supabase/config.toml, the file assertDemoTarget reads (DATA_RULES rules 3 and 9).
+const env = supabaseCliEnv(process.env);
 if (process.platform === "win32") {
   const dockerDirectory = join(
     env.ProgramFiles ?? "C:\\Program Files",
@@ -71,7 +73,7 @@ function redact(output) {
 async function supabase(args, action) {
   // Reset recreates the database container: it must inherit the SAME network
   // as start, otherwise Storage/Auth lose DNS access to Postgres.
-  const run = (childEnv) => execute(process.execPath, [cli, "--network-id", network, ...args], childEnv);
+  const run = (childEnv) => execute(process.execPath, [cli, ...supabaseCliArgs(["--network-id", network, ...args])], childEnv);
   // Docker Desktop can ignore a bridge's default bind address. Set it in each
   // project container's creation request, without modifying Desktop settings.
   const result = action === "start" || action === "reset"
@@ -119,11 +121,7 @@ async function status() {
   // Status contains private keys; parse in memory and never log the raw result.
   const result = await execute(process.execPath, [
     cli,
-    "--network-id",
-    network,
-    "status",
-    "--output",
-    "json",
+    ...supabaseCliArgs(["--network-id", network, "status", "--output", "json"]),
   ]);
   if (result.code !== 0)
     throw new Error("Local Supabase is not running. Run pnpm db:start.");
@@ -185,6 +183,8 @@ async function writeLocalEnv() {
 const action = process.argv[2];
 try {
   if (action === "start") {
+    // DATA_RULES rule 3: one local stack at a time, and no .env file pointing the CLI elsewhere.
+    assertDemoStartAllowed();
     await ensureLoopbackNetwork();
     console.log(
       "Starting local Supabase. First startup downloads Docker images; sanitized log: .local/start.log",
@@ -194,8 +194,9 @@ try {
     console.log("Local Supabase started.");
     await writeLocalEnv();
   } else if (action === "reset") {
-    // DATA_RULES rules 3 and 9: never reset (or test, or lint) a database that carries the real-data marker.
-    assertDemoTarget();
+    // DATA_RULES rules 3 and 9: never reset (or test, or lint) a database that carries the real-data marker. Reset
+    // removes the whole Docker volume, so every database in the demo cluster is checked, not only postgres.
+    assertDemoTarget({ everyDatabase: true });
     console.log(
       "Resetting only this local development database from migrations and the seed files in supabase/seed/.",
     );

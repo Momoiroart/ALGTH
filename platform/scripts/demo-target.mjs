@@ -1,16 +1,25 @@
-// Test and review tooling runs only on the local demo stack (DATA_RULES rule 9; MIGRATION_PLAN C6).
+// Test and review tooling runs only on the local demo stack (DATA_RULES rules 3 and 9; MIGRATION_PLAN C6).
 // Every entry point that talks to a local database or serves the app for tests calls assertDemoTarget first:
 //   - the database must not carry the real-data marker (a row in public.ops_settings with real_data_marker set;
-//     the table may not exist yet, which counts as no marker);
+//     the table may not exist yet, which counts as no marker); `everyDatabase` checks every database in the demo
+//     cluster, for db:reset, which removes the whole Docker volume;
 //   - the database container must be the demo stack's (supabase_db_<project_id>) and publish Postgres only on
-//     loopback at the demo DB port; an API URL, when the caller uses one, must be loopback at the demo API port.
+//     loopback at the demo DB port; an API URL, when the caller uses one, must be loopback at the demo API port;
+//   - no other local Supabase stack may be running (rule 3: one local stack at a time);
+//   - no .env file the Supabase CLI reads (in platform/ or platform/supabase/) may set a SUPABASE_ variable, because
+//     the CLI would take its project id, ports or workdir from it while this guard reads config.toml.
+// Scripts that launch the Supabase CLI pass supabaseCliArgs() and supabaseCliEnv(), so the CLI's target also comes
+// only from supabase/config.toml: an explicit --workdir, and no SUPABASE_ variable from the caller's environment.
 // The demo project id and ports are read from supabase/config.toml, never guessed. The check runs once per process
 // and target (cached, including a refusal) and fails closed: anything it cannot verify is a refusal. Messages are
-// fixed text; nothing read from Docker or the database is ever echoed.
+// fixed text; nothing read from Docker, a file or the database is ever echoed.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/** The directory that holds supabase/ (the Supabase CLI's workdir and project root). */
+export const PLATFORM_ROOT = dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
 const CONFIG_PATH = fileURLToPath(new URL('../supabase/config.toml', import.meta.url));
 const DOCKER_DESKTOP = 'C:/Program Files/Docker/Docker/resources/bin/docker.exe';
 const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '[::1]'];
@@ -24,6 +33,8 @@ select count(*) from public.ops_settings where real_data_marker is not null;
 select 0;
 \\endif
 `;
+
+export const LIST_DATABASES_SQL = 'select datname from pg_database where datallowconn and not datistemplate order by 1;\n';
 
 export class DemoTargetError extends Error {
   constructor(reason) {
@@ -76,6 +87,46 @@ export function checkDbPorts(ports, config) {
     refuse(`the database container does not publish the demo DB port (supabase/config.toml [db] port ${config.dbPort}) on loopback only.`);
 }
 
+/**
+ * The environment for a Supabase CLI child process: the caller's, without any SUPABASE_ variable (the CLI takes
+ * SUPABASE_PROJECT_ID, SUPABASE_WORKDIR, SUPABASE_DB_PORT, SUPABASE_ENV, SUPABASE_CLI_BINARY_OVERRIDE and the like
+ * over config.toml), with telemetry off. Names are matched in any case, as Windows does.
+ */
+export function supabaseCliEnv(base = process.env) {
+  const env = {};
+  for (const [name, value] of Object.entries(base ?? {})) if (!/^SUPABASE_/i.test(name) && value !== undefined) env[name] = value;
+  env.SUPABASE_TELEMETRY_DISABLED = '1';
+  return env;
+}
+
+/** Supabase CLI arguments with an explicit --workdir, so the CLI never searches for another project directory. */
+export function supabaseCliArgs(args) {
+  return ['--workdir', PLATFORM_ROOT, ...args];
+}
+
+/** True when a .env text sets a SUPABASE_ variable other than SUPABASE_TELEMETRY_DISABLED. */
+export function envFileSetsSupabase(text) {
+  for (const match of String(text ?? '').matchAll(/^[ \t]*(?:export[ \t]+)?(SUPABASE_[A-Za-z0-9_]*)[ \t]*[=:]/gim))
+    if (match[1].toUpperCase() !== 'SUPABASE_TELEMETRY_DISABLED') return true;
+  return false;
+}
+
+/** The texts of the .env files the Supabase CLI (and its runtime) may load: platform/ and platform/supabase/. */
+function defaultCliEnvFiles() {
+  const texts = [];
+  for (const directory of [PLATFORM_ROOT, join(PLATFORM_ROOT, 'supabase')])
+    for (const name of readdirSync(directory))
+      if (/^\.env(\..+)?$/i.test(name) && name.toLowerCase() !== '.env.example') texts.push(readFileSync(join(directory, name), 'utf8'));
+  return texts;
+}
+
+/** Rule 3: every running supabase_* container belongs to the demo stack. */
+export function checkOtherStacks(names, config) {
+  if (!Array.isArray(names)) refuse('the running Docker containers could not be listed.');
+  if (names.some(name => /^supabase_/i.test(name) && !name.endsWith(`_${config.projectId}`)))
+    refuse('another local Supabase stack is running. Only one local stack runs at a time (DATA_RULES rule 3); stop it first.');
+}
+
 function defaultDocker() {
   const binary = process.platform === 'win32' && existsSync(DOCKER_DESKTOP) ? DOCKER_DESKTOP : 'docker';
   return (args, input) => execFileSync(binary, args, {
@@ -83,34 +134,23 @@ function defaultDocker() {
   });
 }
 
+const DATABASE_NAME = /^[A-Za-z0-9_]{1,63}$/;
+
 /**
- * A guard with its own cache. `readConfig()` returns the config.toml text; `docker(args, input)` runs the Docker CLI and
- * returns stdout (throws on failure). Tests pass fakes; tooling uses assertDemoTarget below.
+ * Guards with their own cache. `readConfig()` returns the config.toml text; `docker(args, input)` runs the Docker CLI
+ * and returns stdout (throws on failure); `readCliEnvFiles()` returns the texts of the .env files the Supabase CLI
+ * may load. Tests pass fakes; tooling uses assertDemoTarget and assertDemoStartAllowed below.
  */
-export function createDemoTargetGuard({ readConfig = () => readFileSync(CONFIG_PATH, 'utf8'), docker = defaultDocker() } = {}) {
+export function createDemoGuards({
+  readConfig = () => readFileSync(CONFIG_PATH, 'utf8'), docker = defaultDocker(), readCliEnvFiles = defaultCliEnvFiles,
+} = {}) {
   const verdicts = new Map();
-  return function assertDemoTarget({ container, database = 'postgres', apiUrl } = {}) {
-    const key = JSON.stringify([container ?? null, database, apiUrl ?? null]);
+  const cached = (key, check) => {
     const verdict = verdicts.get(key);
     if (verdict === true) return;
     if (verdict) throw verdict;
     try {
-      let text;
-      try { text = readConfig(); } catch { refuse('supabase/config.toml could not be read.'); }
-      const config = parseDemoConfig(text);
-      if (container !== undefined && container !== config.container) refuse('the database container is not the demo stack\'s.');
-      if (typeof database !== 'string' || !/^[A-Za-z0-9_]{1,63}$/.test(database)) refuse('the database name is not valid.');
-      if (apiUrl !== undefined) checkApiUrl(apiUrl, config);
-      let ports;
-      try { ports = JSON.parse(docker(['inspect', config.container, '--format', '{{json .NetworkSettings.Ports}}'])); }
-      catch { refuse('the demo database container is not running or could not be inspected.'); }
-      checkDbPorts(ports, config);
-      let marked;
-      try {
-        marked = String(docker(['exec', '-i', config.container, 'psql', '-U', 'postgres', '-d', database, '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1'], MARKER_SQL)).trim();
-      } catch { refuse('the real-data marker could not be checked.'); }
-      if (/^[1-9][0-9]*$/.test(marked)) refuse('the database carries the real-data marker (ops_settings.real_data_marker).');
-      if (marked !== '0') refuse('the real-data marker could not be checked.');
+      check();
       verdicts.set(key, true);
     } catch (error) {
       const refusal = error instanceof DemoTargetError ? error : new DemoTargetError('the demo target could not be verified.');
@@ -118,7 +158,64 @@ export function createDemoTargetGuard({ readConfig = () => readFileSync(CONFIG_P
       throw refusal;
     }
   };
+  // What every check needs first: the demo settings, and a Supabase CLI that no .env file can point elsewhere.
+  const demoStack = () => {
+    let text;
+    try { text = readConfig(); } catch { refuse('supabase/config.toml could not be read.'); }
+    const config = parseDemoConfig(text);
+    let envTexts;
+    try { envTexts = readCliEnvFiles(); } catch { refuse('the .env files the Supabase CLI reads could not be checked.'); }
+    if (!Array.isArray(envTexts) || envTexts.some(envFileSetsSupabase))
+      refuse('a .env file in platform/ or platform/supabase/ sets a SUPABASE_ variable, which the Supabase CLI would use to choose its target; remove it.');
+    return config;
+  };
+  const running = config => {
+    let names;
+    try { names = String(docker(['ps', '--format', '{{.Names}}'])).split(/\r?\n/).map(name => name.trim()).filter(Boolean); }
+    catch { refuse('the running Docker containers could not be listed.'); }
+    checkOtherStacks(names, config);
+  };
+  const psql = (config, database, sql) =>
+    String(docker(['exec', '-i', config.container, 'psql', '-U', 'postgres', '-d', database, '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1'], sql)).trim();
+
+  function assertDemoTarget({ container, database = 'postgres', apiUrl, everyDatabase = false } = {}) {
+    cached(JSON.stringify(['target', container ?? null, database, apiUrl ?? null, everyDatabase === true]), () => {
+      const config = demoStack();
+      if (container !== undefined && container !== config.container) refuse('the database container is not the demo stack\'s.');
+      if (typeof database !== 'string' || !DATABASE_NAME.test(database)) refuse('the database name is not valid.');
+      if (apiUrl !== undefined) checkApiUrl(apiUrl, config);
+      running(config);
+      let ports;
+      try { ports = JSON.parse(docker(['inspect', config.container, '--format', '{{json .NetworkSettings.Ports}}'])); }
+      catch { refuse('the demo database container is not running or could not be inspected.'); }
+      checkDbPorts(ports, config);
+      let databases = [database];
+      if (everyDatabase === true) {
+        try { databases = psql(config, 'postgres', LIST_DATABASES_SQL).split(/\r?\n/).map(name => name.trim()).filter(Boolean); }
+        catch { refuse('the databases of the demo stack could not be listed.'); }
+        if (databases.length === 0 || databases.some(name => !DATABASE_NAME.test(name))) refuse('the databases of the demo stack could not be listed.');
+      }
+      for (const name of databases) {
+        let marked;
+        try { marked = psql(config, name, MARKER_SQL); } catch { refuse('the real-data marker could not be checked.'); }
+        if (/^[1-9][0-9]*$/.test(marked)) refuse('the database carries the real-data marker (ops_settings.real_data_marker).');
+        if (marked !== '0') refuse('the real-data marker could not be checked.');
+      }
+    });
+  }
+
+  /** Before db:start, when the demo stack may not be running yet: settings readable, CLI not redirected, no other stack. */
+  function assertDemoStartAllowed() {
+    cached(JSON.stringify(['start']), () => running(demoStack()));
+  }
+
+  return { assertDemoTarget, assertDemoStartAllowed };
 }
 
-/** The shared guard for test and review tooling (one cache per process). */
-export const assertDemoTarget = createDemoTargetGuard();
+/** assertDemoTarget alone, with its own cache. */
+export function createDemoTargetGuard(deps) {
+  return createDemoGuards(deps).assertDemoTarget;
+}
+
+/** The shared guards for test and review tooling (one cache per process). */
+export const { assertDemoTarget, assertDemoStartAllowed } = createDemoGuards();
