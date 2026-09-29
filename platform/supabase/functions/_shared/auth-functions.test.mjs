@@ -53,7 +53,12 @@ test('bulk duplicate names fail before user creation',async()=>{const f=fixture(
 test('parent acceptance sends only hash and server-verified identity to transaction',async()=>{const f=fixture();const token=secret();const res=await createHandler('accept-parent-invite',f.client,settings)(request({token,user_id:'forged'}));assert.equal(res.status,200);assert.deepEqual(f.calls,[['rpc','accept_parent_token',{p_user:id,p_hash:await hash(token)}]])});
 test('teacher cannot freeze accounts',async()=>{const f=fixture({roles:['teacher']});assert.equal((await createHandler('freeze-account',f.client,settings)(request({user_id:id,frozen:true}))).status,403);assert.deepEqual(f.calls,[])});
 test('admin cannot freeze themselves',async()=>{const f=fixture({roles:['admin']});assert.equal((await createHandler('freeze-account',f.client,settings)(request({user_id:id,frozen:true}))).status,400);assert.deepEqual(f.calls,[])});
-test('admin cannot freeze themselves through an upper-case copy of their id',async()=>{const f=fixture({roles:['admin']});assert.equal((await createHandler('freeze-account',f.client,settings)(request({user_id:id.toUpperCase(),frozen:true}))).status,400);assert.deepEqual(f.calls,[])});
+test('admin cannot freeze themselves through an upper-case copy of their id',async()=>{
+ const self='abcdef01-2345-4678-89ab-cdef01234567';const f=fixture({roles:['admin'],targetRoles:['admin']});
+ f.client.auth.getUser=async()=>({data:{user:{id:self,email:'admin@example.test',email_confirmed_at:'2026-01-01'}}});
+ const response=await createHandler('freeze-account',f.client,settings)(request({user_id:self.toUpperCase(),frozen:true}));
+ assert.equal(response.status,400);assert.deepEqual(f.calls,[]);
+});
 
 test('parent acceptance maps the exact database staff refusal to a safe 403 code',async()=>{
  const f=fixture();const token=secret();
