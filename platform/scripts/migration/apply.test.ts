@@ -11,13 +11,13 @@ const plan: LoadPlan = {
   version: 1, go_live: '2026-10-06', as_of: '2026-10-04', drift_from: '2026-08-01',
   classes: [
     { row_id: 'cls:ab12', code: 'ab12', course_row: 'course:c1', branch_row: 'branch:b1', room_row: 'room:r1', teacher_row: REF.a,
-      pattern: [{ day: 6, start: '10:00', minutes: 90 }], starts_on: '2026-08-10', ends_on: null, members: [REF.p1, REF.p2], suggested: true, hash: 'h1' },
+      pattern: [{ day: 6, start: '10:00', minutes: 90 }], starts_on: '2026-08-10', ends_on: null, end_suspect: false, members: [REF.p1, REF.p2], suggested: true, hash: 'h1' },
     { row_id: 'cls:cd34', code: 'cd34', course_row: 'course:c1', branch_row: 'branch:b1', room_row: null, teacher_row: REF.b,
-      pattern: [{ day: 2, start: '17:00', minutes: 90 }], starts_on: '2026-10-08', ends_on: '2026-12-20', members: [REF.p3], suggested: true, hash: 'h2' },
+      pattern: [{ day: 2, start: '17:00', minutes: 90 }], starts_on: '2026-10-08', ends_on: '2026-12-20', end_suspect: false, members: [REF.p3], suggested: true, hash: 'h2' },
     { row_id: 'row:aaaaaaaaaaaa', code: '', course_row: null, branch_row: null, room_row: null, teacher_row: REF.a,
-      pattern: [], starts_on: '2026-09-20', ends_on: null, members: [], suggested: true, hash: 'h3' },
+      pattern: [], starts_on: '2026-09-20', ends_on: null, end_suspect: false, members: [], suggested: true, hash: 'h3' },
     { row_id: 'cls:ef56', code: 'ef56', course_row: null, branch_row: null, room_row: null, teacher_row: 'tel:0000000000000001',
-      pattern: [{ day: 1, start: '13:00', minutes: 60 }], starts_on: '2026-09-01', ends_on: null, members: [], suggested: true, hash: 'h4' },
+      pattern: [{ day: 1, start: '13:00', minutes: 60 }], starts_on: '2026-09-01', ends_on: null, end_suspect: false, members: [], suggested: true, hash: 'h4' },
   ],
   teachers: [
     { row_id: REF.a, ref: REF.a, email: 'synthetic.a@example.test', label: 'Synthetic A', hash: 't1' },
@@ -124,6 +124,20 @@ describe('apply steps', () => {
     const run = context('real-data', { import_classes: () => ({ created: 1, existing: 0, classes: [], errors: [{ row: 2, sqlstate: '22023', constraint: null }, { row: 9, sqlstate: 'Synthetic value' }] }) });
     await runStep('classes', run.ctx);
     expect(run.ctx.issues).toEqual([{ step: 'classes', row_id: 'cls:cd34', code: '22023' }, { step: 'classes', row_id: 'unknown', code: 'error' }]);
+  });
+  it('a suspect end date is loaded open unless the admin keeps it', () => {
+    const suspect = { ...plan.classes[0], ends_on: '2042-01-01', end_suspect: true };
+    const view = (end_date?: string) => ({ plan, decisions: { ...decisions(), schedule: new Map(end_date ? [['cls:ab12', { end_date }]] : []) },
+      state: { version: 1 as const, run_id: 'x', rooms: {}, classes: {}, counts: {} } });
+    expect(classRow(view(), suspect).row?.ends_on).toBeNull();
+    expect(classRow(view('keep'), suspect).row?.ends_on).toBe('2042-01-01');
+    expect(classRow(view('clear'), { ...suspect, end_suspect: false }).row?.ends_on).toBeNull();
+  });
+  it('keeps a teacher only through a class the admin runs', async () => {
+    const run = context('production', { import_link_teachers: body => ({ linked: (body.p_rows as unknown[]).length, existing: 0, missing: [], errors: [] }) });
+    run.ctx.decisions = { ...decisions(), running: new Map([['cls:ab12', { decision: 'run' }], ['cls:cd34', { decision: 'skip' }], ['cls:ef56', { decision: 'run' }]]) };
+    await runStep('teachers', run.ctx);
+    expect((run.calls[0][2].p_rows as { ref: string }[]).map(row => row.ref)).toEqual([REF.a]);
   });
   it('builds a class row for verify without a remote', () => {
     expect(classRow({ plan, decisions: decisions(), state: { version: 1, run_id: 'x', rooms: {}, classes: {}, counts: {} } }, plan.classes[0]).row?.name).toBe('ab12 · Test Course · Sat 10:00');

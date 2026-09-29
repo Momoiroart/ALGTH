@@ -36,14 +36,15 @@ async function openProjectedRun(folderArg: string | undefined, places: Places) {
   const real = await isRealInputs([folder], places);
   const planBytes = await readFile(join(folder, 'load-plan.json'));
   const plan = JSON.parse(planBytes.toString('utf8')) as LoadPlan;
-  const manifest = JSON.parse(await readFile(join(folder, 'manifest.json'), 'utf8')) as { files?: { role: string; sha256: string }[] };
-  if (plan?.version !== 1 || !Array.isArray(plan.classes) || !Array.isArray(manifest?.files)) throw new MigrationError('plan_changed');
+  const manifest = JSON.parse(await readFile(join(folder, 'manifest.json'), 'utf8')) as { files?: { role: string; sha256: string }[]; ref_key_fingerprint?: string };
+  if (plan?.version !== 1 || !Array.isArray(plan.classes) || !Array.isArray(manifest?.files)
+    || typeof manifest.ref_key_fingerprint !== 'string' || !/^[0-9a-f]{16}$/.test(manifest.ref_key_fingerprint)) throw new MigrationError('plan_changed');
   const decisions: Partial<Record<TabKey, Map<string, Record<string, string>>>> = {};
   for (const tab of Object.keys(TABS) as TabKey[]) {
     if (TABS[tab].decisions.length) decisions[tab] = await readDecisions(join(folder, 'workbook', `${TABS[tab].name}.csv`), TABS[tab], VALIDATORS[tab]);
   }
   checkDecisionRows(plan, decisions);
-  return { folder, real, plan, planSha: createHash('sha256').update(planBytes).digest('hex'), files: manifest.files, decisions };
+  return { folder, real, plan, planSha: createHash('sha256').update(planBytes).digest('hex'), files: manifest.files, fingerprint: manifest.ref_key_fingerprint, decisions };
 }
 
 /**
@@ -113,7 +114,7 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
     if (!state) {
       const runId = await session.rpc<string>('begin_migration_run', {
         p_plan_sha256: run.planSha, p_files: run.files.map(file => ({ role: file.role, sha256: file.sha256 })),
-        p_go_live: run.plan.go_live, p_window: values.window ?? 'apply',
+        p_go_live: run.plan.go_live, p_window: values.window ?? 'apply', p_key_fingerprint: run.fingerprint,
       });
       state = { version: 1, run_id: runId, rooms: {}, classes: {}, counts: {} };
       await writeFile(statePath, JSON.stringify(state, null, 1));

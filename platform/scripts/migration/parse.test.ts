@@ -99,8 +99,12 @@ describe('time fields', () => {
       ['17.00น.-18.30น.', range(1020, 90)], ['17.00 น. - 18.30 น.', range(1020, 90)], ['17.00น-18.30น', range(1020, 90)],
       ['17.00–18.30', range(1020, 90)], ['17.00~18.30', range(1020, 90)], ['17.00-18.30 (Sat)', range(1020, 90)],
       ['17:00-18:30Sat', range(1020, 90)], [' 13.30-15.00 ', range(810, 90)], ['06.00-07.00', range(360, 60)], ['20.30-22.00', range(1230, 90)],
-      ['17.00-18.30-19.00', range(1020, 90)],
     ]);
+  });
+  it('parseTimeRange sends a range with am/pm or a second time to review (null, so pattern_missing)', () => {
+    for (const value of ['17.00-18.30-19.00', '6.00-7.30 pm', '6.00-7.30pm', '10.00-11.30, 13.00-14.30', '10.00-11.30 / 13.00-14.30']) {
+      expect(parseTimeRange(value), value).toBeNull();
+    }
   });
   it('parseTimeRange refuses times outside 06:00-22:00, reversed or empty ranges and other shapes', () => {
     for (const value of ['05.30-07.00', '21.00-22.30', '18.30-17.00', '17.00-17.00', '24.00-25.00', '17.60-18.30', '17.00-18.60',

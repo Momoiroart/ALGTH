@@ -3,12 +3,13 @@
 import { runMain } from './handler.ts';
 
 // K21 and R5 fixed raise texts that deserve their own code; the text itself is never printed.
-const messages = new Map([['Run has reports', 'run_has_reports'], ['Run unavailable', 'run_unavailable']] as const);
+const messages = new Map([['Run has reports', 'run_has_reports'], ['Run unavailable', 'run_unavailable'], ['Ref key changed', 'ref_key_changed']] as const);
 
 await runMain(async io => {
   const [command, ...args] = process.argv.slice(2);
   const { MigrationError } = await import('./errors.ts');
   if (command === 'project') return (await import('./commands.ts')).projectCommand(io, args);
+  if (command === 'create-ref-key') return (await import('./commands.ts')).createRefKeyCommand(io, args);
   if (command === 'apply') return (await import('./run-commands.ts')).applyCommand(io, args);
   if (command === 'verify') return (await import('./run-commands.ts')).verifyCommand(io, args);
   if (command === 'undo') return (await import('./run-commands.ts')).undoCommand(io, args);

@@ -74,7 +74,7 @@ describe('R4 projection', () => {
   it('prints counts and problem codes only', () => {
     const lines = result.counts.lines();
     expect(lines).toEqual(expect.arrayContaining([
-      'classdb.rows 16', 'registrations.rows 6', 'applications.rows 5', 'feedback.rows 13', 'feedback.linked 11',
+      'classdb.rows 16', 'registrations.rows 6', 'applications.rows 5', 'feedback.rows 13', 'feedback.linked 12', 'classes.hidden 3',
       'classes.candidates 12', 'classes.suggested 10', 'tabs 9', 'clashes 2', 'pupils 5', 'memberships 5',
       'problems.slot_drift 1', 'problems.placeholder_code 1', 'problems.duplicate_code 1', 'problems.missing_code 1',
     ]));
@@ -96,12 +96,12 @@ describe('R4 projection', () => {
     expect(codes.every(r => /^row:[0-9a-f]{12}$/.test(String(r.row_id)) && r.decision === 'skip')).toBe(true);
   });
   it('flags schedule problems and suggests the reported slot for drift', () => {
-    expect(row('07-schedule', 'cls:cd34')).toMatchObject({ problems: 'slot_drift', drift_days: 'Thu', drift_start: '17:00', drift_share: '4/4' });
+    expect(row('07-schedule', 'cls:cd34')).toMatchObject({ problems: 'slot_drift', drift_days: 'Thu', drift_start: '17:00', drift_share: '4 of 4' });
     expect(row('07-schedule', 'cls:ij90')).toMatchObject({ problems: 'weekday_derived pattern_missing', days: 'Wed', start: '17:30' });
     expect(row('07-schedule', 'cls:kl12').problems).toBe('multi_day unusual_duration');
     expect(row('07-schedule', 'cls:mn34').problems).toBe('end_date_suspect');
     const mn34 = result.plan.classes.find(c => c.row_id === 'cls:mn34')!;
-    expect(mn34.ends_on).toBeNull();
+    expect([mn34.ends_on, mn34.end_suspect]).toEqual(['2000-01-01', true]);
     expect(result.plan.classes.find(c => c.row_id === 'cls:ab12')!.pattern).toEqual([{ day: 6, start: '10:00', minutes: 90 }]);
     expect(result.plan.classes.find(c => c.row_id === 'cls:kl12')!.pattern).toEqual([{ day: 1, start: '09:00', minutes: 195 }, { day: 3, start: '09:00', minutes: 195 }]);
   });
@@ -123,7 +123,8 @@ describe('R4 projection', () => {
     expect(result.plan.classes.find(c => c.row_id === 'cls:ab12')!.members).toEqual([ref('P001'), ref('P002')]);
   });
   it('lists weekly teacher and room clashes among suggested classes', () => {
-    expect(tab('08-clashes').rows.map(r => r.row_id)).toEqual(['clash:ab12-op56-teacher-6', 'clash:ab12-op56-room-6']);
+    expect(tab('08-clashes').rows.map(r => [r.type, r.code_a, r.code_b, r.day])).toEqual([['teacher', 'ab12', 'op56', 'Sat'], ['room', 'ab12', 'op56', 'Sat']]);
+    expect(tab('08-clashes').rows.every(r => /^clash:[0-9a-f]{12}$/.test(String(r.row_id)))).toBe(true);
   });
   it('maps rooms, branches and courses by label for the admin to name', () => {
     expect(tab('04-rooms').rows.find(r => r.label === 'Room 1')).toMatchObject({ classes: 5, problems: 'room_unmapped' });

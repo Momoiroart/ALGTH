@@ -51,9 +51,18 @@ function tally(context: StepContext, step: Step, rowIds: readonly string[], resu
   }
 }
 
-/** The teachers the admin kept, with a login email and an application ref (D6: others stay on the old sheet). */
+/** A class the admin runs: 'run' on the running tab, or on the codes tab with a code fix. */
+const runs = (context: PlanView, plan: PlanClass) => {
+  const chosen = plan.code ? decision(context, 'running', plan.row_id) : decision(context, 'codes', plan.row_id);
+  return chosen.decision === 'run' && Boolean(plan.code || chosen.code_fix);
+};
+/**
+ * The teachers the admin kept who teach at least one class the admin runs, with a login email and an application ref
+ * (rule 14; D6: the others stay on the old sheet).
+ */
 const keptTeachers = (context: PlanView) => context.plan.teachers.filter(teacher =>
-  decision(context, 'teachers', teacher.row_id).decision === 'load' && teacher.email !== null && teacher.ref !== null);
+  decision(context, 'teachers', teacher.row_id).decision === 'load' && teacher.email !== null && teacher.ref !== null
+  && context.plan.classes.some(plan => plan.teacher_row === teacher.row_id && runs(context, plan)));
 
 async function teachers(context: StepContext) {
   const kept = keptTeachers(context);
@@ -108,7 +117,8 @@ export function classRow(context: PlanView, plan: PlanClass) {
   const when = pattern.length ? `${pattern.map(slot => DAY[slot.day - 1]).join('+')} ${pattern[0].start}` : '';
   const name = [code, course, when].filter(Boolean).join(' · ').slice(0, 120);
   const branch = plan.branch_row ? decision(context, 'branches', plan.branch_row).branch ?? '' : '';
-  const ends = fix.end_date === 'clear' ? null : plan.ends_on;
+  // A suspect end date is loaded open unless the admin keeps it; 'clear' always opens it.
+  const ends = fix.end_date === 'clear' ? null : fix.end_date === 'keep' ? plan.ends_on : plan.end_suspect ? null : plan.ends_on;
   return {
     skip: null, code, row: {
       source_ref: `classdb:${code}`, name, teacher_ref: teacher.ref, learning_platform: 'algonova', code, branch,

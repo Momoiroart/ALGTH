@@ -83,9 +83,14 @@ export function parseWeekdays(value: string): number[] {
   return unique([...english, ...thai].filter((day): day is number => day !== undefined)).sort((a, b) => a - b);
 }
 
-/** 'hh.mm-hh.mm' at the start of the cell (also ':', 'น.', '–' or '~', spaces, trailing text) within 06:00-22:00; a later second range is ignored. */
+/**
+ * 'hh.mm-hh.mm' at the start of the cell (also ':', 'น.', '–' or '~', spaces, trailing text) within 06:00-22:00. A tail
+ * with am/pm or a second time means the cell says more than one range can hold, so it is null (pattern_missing).
+ */
 export function parseTimeRange(value: string): { start: number; minutes: number } | null {
-  const match = /^(\d{1,2})[.:](\d{2})\s*(?:น\.?)?\s*[-–~]\s*(\d{1,2})[.:](\d{2})(?!\d)/.exec(value.trim());
+  const text = value.trim();
+  const match = /^(\d{1,2})[.:](\d{2})\s*(?:น\.?)?\s*[-–~]\s*(\d{1,2})[.:](\d{2})(?!\d)/.exec(text);
+  if (match && /[ap]\.?\s*m\b|\d[.:]\d\d/i.test(text.slice(match[0].length))) return null;
   const start = match && clock(match[1], match[2]), end = match && clock(match[3], match[4]);
   return start !== null && end !== null && start >= EARLIEST && end <= LATEST && end > start ? { start, minutes: end - start } : null;
 }
@@ -138,9 +143,9 @@ export function labelKey(value: string): string {
   return value.normalize('NFC').replace(ZERO_WIDTH, '').trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
-/** Pupil IDs listed in one cell, split on whitespace , ; | or /, unique and in order. */
+/** Pupil IDs listed in one cell, split on whitespace , ; | / or +, unique and in order. */
 export function pidTokens(value: string): string[] {
-  return unique(value.split(/[\s,;|/]+/).map(token => token.trim()).filter(Boolean));
+  return unique(value.split(/[\s,;|/+]+/).map(token => token.trim()).filter(Boolean));
 }
 
 const CLOSED_WORDS = new Set(['close', 'closed', 'end', 'ended', 'finish', 'finished', 'cancel', 'cancelled', 'canceled', 'stop', 'stopped', 'drop', 'dropped']);

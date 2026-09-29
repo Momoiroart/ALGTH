@@ -1,16 +1,16 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { parseCsv } from '../import/csv.ts';
 import { MigrationError } from './errors.ts';
-import { checkOutputRoot, isInside, openRunFolder, PLACES, type Places } from './files.ts';
+import { checkOutputRoot, isDrivePath, isInside, openRunFolder, PLACES, type Places } from './files.ts';
 import type { Io } from './handler.ts';
 import { ROLES, type Role } from './layout.ts';
 import { project, type LoadPlan, type Previous } from './project.ts';
-import { parseRefKey } from './refs.ts';
+import { isWeakRefKey, parseRefKey, refKeyFingerprint } from './refs.ts';
 import { TABS, VALIDATORS, type TabKey } from './tabs.ts';
-import { readDecisions, writeTab } from './workbook.ts';
+import { readDecisions, tabText, writeTab } from './workbook.ts';
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const date = (value: string | undefined) => {
@@ -25,8 +25,52 @@ async function readExport(path: string) {
   const bytes = await readFile(path);
   let text: string;
   try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { throw new MigrationError('file_not_utf8'); }
-  const records = parseCsv(text, { maxRecords: 200_001, maxColumns: 128 });
+  // A trailing blank line parses as a record with one empty cell; it is dropped before the layout check.
+  const records = parseCsv(text, { maxRecords: 200_001, maxColumns: 128 }).filter(record => !(record.length === 1 && record[0] === ''));
   return { records, sha256: createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length };
+}
+
+/** The one ref-key file of real runs (DATA_RULES rule 15). */
+export const refKeyPath = (places: Places) => join(places.realData, 'keys', 'ref-key.txt');
+
+/**
+ * Header fingerprint (review P2): every header cell of every export, as keyed HMACs (no header text is kept),
+ * recorded at the first real run and compared at each later one, so a reordered or renamed column stops the run
+ * with its position instead of reading the wrong field. The file lives under the real-data root.
+ */
+async function checkHeaders(inputs: Record<Role, string[][]>, key: Uint8Array, places: Places) {
+  const current = Object.fromEntries(ROLES.map(role => [role, inputs[role][0].map((header, index) =>
+    createHash('sha256').update(key).update(`${role}:${index}:${header.normalize('NFC').trim()}`).digest('hex').slice(0, 16))]));
+  const path = join(places.realData, 'migration', 'header-fingerprint.json');
+  const stored = await readFile(path, 'utf8').then(text => JSON.parse(text) as Record<Role, string[]>).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (!stored) {
+    await mkdir(join(places.realData, 'migration'), { recursive: true });
+    await writeFile(path, JSON.stringify(current, null, 1), { flag: 'wx' });
+    return 'recorded' as const;
+  }
+  for (const role of ROLES) {
+    const was = stored[role] ?? [], now = current[role];
+    for (let index = 0; index < Math.max(was.length, now.length); index++) {
+      if (was[index] !== now[index]) throw new MigrationError('layout_mismatch', { row: 1, column: index + 1 });
+    }
+  }
+  return 'checked' as const;
+}
+
+/**
+ * `create-ref-key`: writes the one ref key (32 random bytes as 64 hex) to D:/algth-realdata/keys/ref-key.txt, once;
+ * it never overwrites. The Owner copies it into the password manager (rule 15). Prints counts only.
+ */
+export async function createRefKeyCommand(io: Io, args: readonly string[], places: Places = PLACES) {
+  if (args.length) throw new MigrationError('usage');
+  const realData = await realpath(places.realData);
+  if (!isDrivePath(realData)) throw new MigrationError('root_not_allowed');
+  await mkdir(join(realData, 'keys'), { recursive: true });
+  await writeFile(refKeyPath({ ...places, realData }), `${randomBytes(32).toString('hex')}\n`, { flag: 'wx' });
+  io.out('files 1');
 }
 
 /** The previous run for the Sunday diff: its load-plan hashes and the decisions read back from its workbook. */
@@ -65,19 +109,27 @@ export async function projectCommand(io: Io, args: readonly string[], places: Pl
   if (ROLES.some(role => !paths[role]) || !keyPath || !root) throw new MigrationError('usage');
   const options = { goLive: date(values['go-live']), asOf: date(values['as-of']), driftFrom: date(values['drift-from'] ?? '2026-08-01') };
   const sources = [...ROLES.map(role => paths[role]!), keyPath, ...(previous ? [previous] : [])];
-  // The hashing key of a real run stays with the real data (rule 15).
+  // A real run uses the one ref-key file under the real-data root, and never a weak or test key (rule 15).
   const { real } = await checkOutputRoot(root, sources, places);
-  if (real && !isInside(await realpath(places.realData).catch(() => places.realData), await realpath(keyPath))) throw new MigrationError('root_not_allowed');
   const key = parseRefKey(await readFile(keyPath, 'utf8'));
+  if (real) {
+    const [given, expected] = await Promise.all([realpath(keyPath), realpath(refKeyPath(places)).catch(() => '')]);
+    if (!expected || given.toLowerCase() !== expected.toLowerCase() || !isInside(await realpath(places.realData), given)) throw new MigrationError('root_not_allowed');
+    if (isWeakRefKey(key)) throw new MigrationError('ref_key_invalid');
+  }
   const inputs = {} as Record<Role, string[][]>, files = [];
   for (const role of ROLES) {
     const file = await readExport(paths[role]!);
     inputs[role] = file.records;
     files.push({ role, sha256: file.sha256, bytes: file.bytes, records: file.records.length });
   }
+  const headers = real ? await checkHeaders(inputs, key, places) : null;
   const before = previous ? await readPrevious(previous) : undefined;
   const { tabs, plan, counts } = project(inputs, { ...options, key }, before);
   counts.add('files', ROLES.length);
+  if (headers) counts.add(`headers.${headers}`);
+  // Every tab is checked before a folder exists, so a refused tab leaves nothing half-written.
+  for (const tab of tabs) tabText(tab);
   const { folder } = await openRunFolder(root, sources, now, places);
   await mkdir(join(folder, 'workbook'));
   for (const tab of tabs) await writeTab(join(folder, 'workbook'), tab);
@@ -85,6 +137,7 @@ export async function projectCommand(io: Io, args: readonly string[], places: Pl
   const manifest = {
     version: 1, command: 'project', run: basename(folder), created_at: now.toISOString(), files,
     go_live: options.goLive, as_of: options.asOf, drift_from: options.driftFrom, previous: previous ? basename(previous) : null,
+    ref_key_fingerprint: refKeyFingerprint(key),
     counts: counts.lines(),
   };
   await writeFile(join(folder, 'manifest.json'), JSON.stringify(manifest, null, 1), { flag: 'wx' });

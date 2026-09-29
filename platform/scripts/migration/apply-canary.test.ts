@@ -54,12 +54,12 @@ function runFolder(name: string) {
   const plan: LoadPlan = {
     version: 1, go_live: '2026-10-06', as_of: '2026-10-04', drift_from: '2026-08-01',
     classes: [{ row_id: 'cls:ab12', code: 'ab12', course_row: null, branch_row: null, room_row: null, teacher_row: ref,
-      pattern: [{ day: 6, start: '10:00', minutes: 90 }], starts_on: '2026-08-10', ends_on: null, members: [], suggested: true, hash: 'h' }],
+      pattern: [{ day: 6, start: '10:00', minutes: 90 }], starts_on: '2026-08-10', ends_on: null, end_suspect: false, members: [], suggested: true, hash: 'h' }],
     teachers: [{ row_id: ref, ref, email: `${mark('email')}@example.test`, label: mark('label'), hash: 't' }],
     pupils: [], rooms: [], branches: [], courses: [], clashes: [],
   };
   writeFileSync(join(folder, 'load-plan.json'), JSON.stringify(plan));
-  writeFileSync(join(folder, 'manifest.json'), JSON.stringify({ files: [{ role: 'classdb', sha256: 'c'.repeat(64) }] }));
+  writeFileSync(join(folder, 'manifest.json'), JSON.stringify({ files: [{ role: 'classdb', sha256: 'c'.repeat(64) }], ref_key_fingerprint: '00000000000000f1' }));
   const rows: Record<string, Record<string, string>[]> = { running: [{ row_id: 'cls:ab12', decision: 'run' }], teachers: [{ row_id: ref, decision: 'load', label: mark('tablabel') }] };
   for (const [tab, spec] of Object.entries(TABS)) {
     if (!spec.decisions.length) continue;
