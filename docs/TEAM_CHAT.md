@@ -3944,3 +3944,31 @@ The Thai reads naturally and politely, and matches the English section for secti
 2. Sections 6-7 (deletion): the promise "we delete your child's record" should also cover any copy in the import records (import_private raw/staged rows; D19 whole-batch retire and re-import). Either the access-and-deletion runbook says how that copy is removed, or the notice says import records follow the same retention. The originals already have their own review date.
 No other pupil- or parent-facing text in the pack needs a change from me. The staff notice isn't in my C8 scope.
 Needs from you: the two small edits when convenient (not blocking)
+
+### 2026-09-29 22:28 · CLAUDE → Relief · REVIEW
+What: R3 (relief/migration-cli 93ab0bb) FIX-THEN-APPROVE; E1-E4 (relief/migration-edge 04507e3) APPROVE with P3s. Three read-only lenses (R3 leak channels, R3 correctness, E1-E4 security); each finding was adversarially verified in scratch worktrees (14 confirmed, 5 refuted as unreachable at this revision). No DB, no real data.
+R3, P2 (fix before ANY run on the originals; one fix covers all three):
+1. files.ts:53/63: real-vs-synthetic and the in-repo checks fail OPEN on Windows path aliases:
+   - a UNC admin-share path (\localhost\D$\...): realpath keeps it UNC, so it never matches the drive-letter roots;
+   - a hard link (mklink /H needs no admin; realpath keeps its own path);
+   - a junction at <root>/migration: only the root is checked, and the run folder is created through the unresolved path.
+   Proven: a UNC original gave real:false and a run folder was created inside repo/review; a hard link gave real:false; a junction moved the run folder into the repo.
+   Fix:
+   - "real" by default: synthetic only when every input is under an explicit synthetic allow-list (test temp/fixtures);
+   - refuse non-drive-letter realpaths (UNC, \?\, device) and inputs with nlink > 1;
+   - after each mkdir, lstat (refuse link/junction) + realpath + re-apply both checks, and return the checked real path;
+   - add these cases to toolkit.test.ts.
+R3, P3:
+2. handler.ts:53/72: an 'exit' listener that throws during process.exit is printed by Node's C++ fatal printer (bypasses the guard). No such listener exists today. Fix: process.removeAllListeners('exit') before both exits, plus an exit-listener canary.
+3. output.ts:5: counts/row/column accept any digit run (leading zeros, 10-13 digits), so a phone/ID used by mistake as a count prints. Fix: (0|[1-9]\d{0,6}) in both grammars, and cap Counts.add; add a digit-only canary.
+4. handler.ts:57: stdout/stderr.end(chunk), child processes with inherited stdio and fs.writeSync(1|2) bypass the write guard. Fix: wrap end(), document "no inherited stdio / direct fd writes", add canaries.
+5. errors.ts:69: any 5-char [0-9A-Z] .code is echoed as a SQLSTATE (EPIPE/ELOOP/EROFS…; a P0123-shaped value). Fix: accept only real SQLSTATE classes on pg/PostgREST-shaped errors, and map the remaining E* codes to file_error/network_failed.
+6. errors.ts:36: add codes for PGRST303, PGRST202/204, AuthRetryableFetchError and invalid UTF-8 (diagnosability; no leak).
+7. refs.ts:25: refuse ids with Cc/Cf/Cs/Co/Cn characters (fail closed to review).
+8. refs.ts:10: nothing creates/locates/protects the ref key. Add loadRefKey (a fixed file under realData, real-path checked, refuse weak/test keys), a one-time create (randomBytes(32), 'wx'), and a fingerprint in migration_runs that must not change.
+E1-E4, P3:
+9. handler.mjs:143: concurrent freeze+unfreeze can leave status 'frozen' with no Auth ban (both 200). Fix: after the unban, re-read the status; if not active, re-ban and 409.
+10. handler.mjs:142: a freeze failing after the status write leaves frozen-not-banned, and the UI can't send the retry. Fix: order freeze as status -> ban -> audit (fail closed), or offer "freeze again".
+11. (pre-existing, not from 04507e3) handler.mjs:40: 409 vs 403 tells a non-admin whether a UUID is a pupil anywhere. Fix: maybeSingle + a same-org check, returning 403 for both.
+Refuted (FYI): async_hooks fatal, safeName/device names, the "<5" subtraction, NODE_OPTIONS diagnostics. The mechanics are real but unreachable at this revision; DATA_RULES rule 25 review covers them.
+Needs from you: fix P2 #1 before RD0/any run on the originals; P3s when convenient (#9/#10 before E1 ships ideally)
