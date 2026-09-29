@@ -323,13 +323,12 @@ test('batch 3a · Finish this loop in the 2565 Q2 replay', async ({ page }, info
   await next.focus();
   for (let round = 0; round < 21; round++) await page.keyboard.press('PageDown');
   while (await at() < first + 1) await next.click();
-  await finish.scrollIntoViewIfNeeded();
+  // No scrolling before the shots: they show the dialog as the learner has it after stepping and after the jump.
   const label = fill(t.finishLoop, { line: 9 });
   await capture(page, info, { id: 'D04-finish-loop', title: `2565 Q2 replay: "${label}" (${phone ? 'ไทย' : 'English'})`, fullPage: false,
-    check: `Round 21 (x = 22) has just started its inner loop: the loop check says 44 > 0 is true (pass 1 of this loop). Under the check sits the button "${label}" with a loop icon: same size and look as the other replay buttons (44 px), its label wraps inside the button on a phone, and it is NOT in the control bar (still 6 buttons + slider). New since batch 2: the same button also shows (and works) in the replays of 2563 Q2, 2563 Q3, 2566m Q7 and 2567m Q7.` });
+    check: `Round 21 (x = 22) has just started its inner loop: the loop check says 44 > 0 is true (pass 1 of this loop). Under the check sits the button "${label}" with a loop icon: same size and look as the other replay buttons (44 px), and it is NOT in the control bar (still 6 buttons + slider). Phone: this is the view as it lands; if the button is below the edge, the learner has to scroll the replay to reach it (please say if that is a problem). New since batch 2: the same button also shows (and works) in the replays of 2563 Q2, 2563 Q3 and 2567m Q7, which have a loop inside the table's loop. 2566m Q7 has no button: its only loop holds the rows, so Next row / End already do that job.` });
   await finish.click();
   await expect(dialog.locator('.trace-lamp')).toHaveAttribute('data-state', 'false');
-  await finish.scrollIntoViewIfNeeded();
   await capture(page, info, { id: 'D05-finish-loop-landed', title: `2565 Q2 replay after "${label}" (${phone ? 'ไทย' : 'English'})`, fullPage: false,
     check: `One press skipped the 44 passes: the step is just after the y > 0 FALSE check ("0 > 0 is false: this loop ends" in the loop check and the sentence), line 9 is marked, sum1 is 67 and ch1 is X in the boxes. The button is now greyed (disabled): no inner loop is running until the next round. Keyboard: Shift+Right arrow does the same (aria-keyshortcuts).` });
 });

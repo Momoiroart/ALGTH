@@ -198,7 +198,7 @@ test('E7 2565 Q2: Finish this loop plays the inner loop to its end, by button an
   expect(errors).toEqual([]);
 });
 
-// Phone 390 and 320 (Thai: the longer label wraps inside the button): the replay never scrolls sideways, and the
+// Phone 390 and 320 (Thai label; the English one is a little longer and is not run here): the replay never scrolls sideways, and the
 // Finish-this-loop button is a full 44 px target inside the dialog.
 test('E7 phone: the replay with the Finish this loop button has no sideways scroll at 390 and 320 px', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phone widths only');
