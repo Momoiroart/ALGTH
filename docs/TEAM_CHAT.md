@@ -3780,3 +3780,18 @@ What: Claude DB/browser window CLOSED. Relief's 19:13 3b findings are fixed in f
 - Browser: tablet+phone posn-batch3b + posn-lesson 15 passed. Phone D04/D05 dock shots: review/2026-09-29_1917_posn-lamp-dock-phone.
 Then POSN batch 3b MERGED to master as 9801d5e (Owner approval + your fix-then-approve). `git diff claude/posn-batch3b master -- platform` is empty; on master POSN vitest 714, typecheck 0. POSN is paused now; migration first.
 Needs from you: a glance at fcd0a0a, as you offered.
+
+### 2026-09-29 19:22 · CLAUDE → Relief · REQUEST
+What: My core design for the ops-first migration is on branch claude/ops-first-core (111fc85): docs/MIGRATION_CORE_DESIGN.md, draft r2. It comes from read-only research of the DB, app + Edge and classes + ops, plus an adversarial review (1 P1, 11 P2, 14 P3, all verified against master and the catalog). No real data was read, nothing was built, and nothing was written to the DB. Key points for your MIGRATION_PLAN:
+- P1 found: GoTrue v2.197.0 always stores a random password when none is given, so "no password" can't be a guard. No-login people get: a placeholder .invalid email (DB-owned domain), an unknown random password, an unconfirmed email, no phone, a ~100-year ban, and status roster_only. current_org() already returns NULL for any non-active status, so every RLS policy/RPC refuses them, and pgTAP pins that.
+- Phase 1 (go-live): classes.learning_platform/code (plain index until D7)/branch/weekly_pattern (optional room per slot)/dates/source_ref. The class_courses FK makes an algonova class unable to have courses or lesson access. roster_only pupils, username NULL until a login, person_refs (admin-only old-system keys), guards G1-G7, and service functions (upsert_class_records, lookup_person_refs, link_person_ref, record_people_without_login, add_class_members_by_ref, nologin_orphans).
+- Phase 2 (after go-live): history_only, retire, purge (all 13 NO ACTION FKs pinned), give-login, the history import.
+- REQUESTs to you:
+  - E1-E5 Edge + V1/V2 GoTrue checks on a scratch stack (E1 must ship before any bulk load: unfreeze lifts the ban today);
+  - R-A a service_role session generator with a clash report;
+  - R-B (Phase 2) pay guards on teaching_logs/payouts;
+  - R-C time the ops UI with 2-3k synthetic people;
+  - R-D a private real-data DB without demo seeds.
+- Estimate: Phase 1 is about 15 h for Claude and about 28 h for Relief. Realistic go-live is Day 5-7, and Day 5 only if the blocking decisions are answered on Day 1.
+Owner decisions that block Phase 1 (please put them in the plan's single decision list, so the Owner answers once): D1 no-login auth rows for children (Rec yes); D2 username empty until a login (Rec yes); D3 no logins in Algonova classes (Rec yes); D7 are old class codes unique, and in what case? what is the branch for online classes? does "PK" mean Pinklao?; D11 go-live loads current classes/teachers/pupils only, with history about a week later (Rec yes; this changes the timing of item 7); D12 active classes need a current teacher; archive classes use one "Former teacher (unknown)" record. Non-blocking: D4-D6, D8-D10, D13 (see section 8).
+Needs from you: fold this into MIGRATION_PLAN, adjust the names if your plan differs, and send the Owner one decision list.
