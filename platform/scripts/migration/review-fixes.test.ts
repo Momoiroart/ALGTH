@@ -8,7 +8,7 @@ import { LAYOUT, type Role } from './layout.ts';
 import { project, type Inputs } from './project.ts';
 import { displayName } from './parse.ts';
 import { privacyCounts, teacherFullName, teacherLabelHoldsContact } from './privacy.ts';
-import { holdsAddress, holdsContact } from './screen.ts';
+import { contactReason, holdsAddress, holdsContact, oneWordReason } from './screen.ts';
 import { isWeakRefKey, parseRefKey } from './refs.ts';
 import { decide } from './workbook.ts';
 
@@ -441,5 +441,37 @@ describe("Claude's 05:17 verification of R4: P3 #1-#3, #5 and #6", () => {
     for (const fine of ['Lab 101-102', 'Studio 201-202', 'ห้องแล็บ 101-102', 'ห้องคอม 301-302', 'Room 101/102', 'Room 101 & 102', 'Room 101+102',
       'Room 101, 102', 'Python 2025 #2', 'Game Design 2025 (2)'])
       expect(holdsContact(fine), fine).toBe(false);
+  });
+});
+
+describe("Claude's 06:21 review of R4: P3 #1-#5", () => {
+  const tab = (result: ReturnType<typeof project>, name: string) => result.tabs.find(t => t.name === name)!.rows;
+  it('never lets an honorific eat the start of a Meet code, and withholds a LINE ID glued to a word (#1, #2)', () => {
+    for (const label of ['msa-bcde-fgh', 'mra-bcde-fgh', 'MSA-BCDE-FGH', 'ครู msa-bcde-fgh', 'Ms msa-bcde-fgh', 'ครู line.kruann', 'T.line-kru.a',
+      'T.abc-defg-hij', 'Mr abc–defg–hij'])
+      expect(teacherLabelHoldsContact(label), label).toBe(true);
+    for (const label of ['T.Zoom', 'ครูพาส', 'T.Ann-Marie', 'Ms Kim-Ly', 'Mr. Tee', 'Miss Ann', 'T.To', 'T.Me', "Kru O'Neil"])
+      expect(teacherLabelHoldsContact(label), label).toBe(false);
+  });
+  it('drops only one bracketed word at the end, and never a bracketed joined name (#4)', () => {
+    for (const label of ['Ann (Smith) (Jones)', 'T.Ann (Ann.Smith)', '(Samyan) Ann', 'T.Ann (Smith) 2 (Jones)'])
+      expect(teacherFullName(label), label).toBe(true);
+    for (const label of ['T.Anna (Samyan)', 'ครูแอน (สามย่าน)', 'Teacher Ann [PK]', 'T.Anna 2'])
+      expect(teacherFullName(label), label).toBe(false);
+  });
+  it('gives a nickname only an address or a long number as its reason, and a name the full reason (#3)', () => {
+    expect(oneWordReason('Pass 2')).toBeNull();
+    expect(oneWordReason('Zoom')).toBeNull();
+    expect(oneWordReason('t.me')).toBe('address');
+    expect(oneWordReason('0812345678')).toBe('long_number');
+    expect(contactReason('Zoom lin.ee/abc')).toBe('address');
+  });
+  it('lists at most 5 codes, each once, and never a withheld code (#5)', () => {
+    const five = project(base(['a10', 'a11', 'a12', 'a13', 'a14'].map(code => klass({ code }))), options);
+    expect(tab(five, '05-branches')[0].codes).toBe('a10 a11 a12 a13 a14');
+    const six = project(base(['a10', 'a11', 'a12', 'a13', 'a14', 'a15'].map(code => klass({ code }))), options);
+    expect(tab(six, '05-branches')[0].codes).toBe('a10 a11 a12 a13 a14 +1');
+    const repeated = project(base([klass({ code: 'ab12' }), klass({ code: 'ab12', days: 'Sun' }), klass({ code: 'zoom 812 345 6789', days: 'Mon' })]), options);
+    expect(tab(repeated, '05-branches')[0].codes).toBe('ab12');
   });
 });

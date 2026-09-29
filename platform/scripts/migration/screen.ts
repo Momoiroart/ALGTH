@@ -77,6 +77,20 @@ export function contactReason(text: string): 'address' | 'meeting_word' | 'long_
   return LONG_NUMBER.test(joinDigits(value)) ? 'long_number' : null;
 }
 
+/** A Meet code anywhere in the text, with any dash, or spaced when it is the whole text (Claude 06:21 R4 P3 #1). */
+export function holdsMeetCode(text: string): boolean {
+  return MEET_CODE.test(fold(text)) || SPACED_MEET_CODE.test(plain(text));
+}
+
+/**
+ * The reason a one-word value (a nickname) is refused, as a fixed word: an address or Meet code, or a long number. A
+ * meeting word is never its reason, since the one-word screen allows meeting words (Claude 06:21 R4 P3 #3).
+ */
+export function oneWordReason(text: string): 'address' | 'long_number' | null {
+  if (holdsAddress(text)) return 'address';
+  return LONG_NUMBER.test(joinDigits(fold(text))) ? 'long_number' : null;
+}
+
 /** True when the text may hold a meeting link, meeting ID, passcode or contact (then it is refused or withheld). */
 export function holdsContact(text: string): boolean {
   return contactReason(text) !== null;

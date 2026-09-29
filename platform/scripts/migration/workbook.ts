@@ -6,7 +6,7 @@ import type { Code } from './codes.ts';
 import { MigrationError } from './errors.ts';
 import { safeName } from './files.ts';
 import { BRANCH_NAMES, suggestBranch, type BranchName } from './parse.ts';
-import { contactReason, holdsAddress, holdsContact } from './screen.ts';
+import { contactReason, holdsAddress, holdsContact, oneWordReason } from './screen.ts';
 
 /** A cell the tools write: text, a number, or null for an empty cell. */
 export type Cell = string | number | null;
@@ -193,7 +193,8 @@ const branch: Validator = value => {
 
 /** The code for a refused decision: a name the contact screen refused says which rule did (Claude 04:22 P3 #6). */
 const refusal = (validator: Validator, value: string): Code => {
-  const reason = validator === canonicalName || validator === nickname ? contactReason(value) : null;
+  // A nickname gets the one-word screen, so its reason is only an address or a long number (Claude 06:21 R4 P3 #3).
+  const reason = validator === canonicalName ? contactReason(value) : validator === nickname ? oneWordReason(value) : null;
   return reason ? `decision_${reason}` : 'decision_invalid';
 };
 

@@ -159,11 +159,12 @@ describe('readDecisions', () => {
       days: '1+3', minutes: '90', name: 'Room A', pay_level: 'python-start', kind: 'IL' }]]);
   });
   it('refuses each validator\'s bad values at their row and column, and says which rule refused a name (Claude 04:22 P3 #6)', async () => {
-    const bad: Record<string, string[]> = { pick: ['kee', 'keep it', 'zoom', '0812345678'], nickname: ['Mint Chok', 'Mint2', 'a@b', 't.me', '0812345678'],
+    const bad: Record<string, string[]> = { pick: ['kee', 'keep it', 'zoom', '0812345678'], nickname: ['Mint Chok', 'Mint2', 'a@b', 't.me', '0812345678', 'Pass 2'],
       code: ['abc12', 'a1'], time: ['05:59', '22:01', '17.3'], days: ['Mon-Wed', '8', 'mon, funday'], minutes: ['14', '90.5'],
-      name: ['Room@home', 'ID 1234567', 'x'.repeat(61), 'Zoom Room', 'lin.ee/abc', 'Room 081 234 5678', '#NAME?'], pay_level: ['python'], kind: ['reg'] };
+      name: ['Room@home', 'ID 1234567', 'x'.repeat(61), 'Zoom Room', 'lin.ee/abc', 'Room 081 234 5678', '#NAME?', 'Zoom lin.ee/abc'], pay_level: ['python'], kind: ['reg'] };
     // Only the name validators (canonical names and the nickname) say why; the code is fixed, never the value.
     const why: Record<string, string> = { 'nickname a@b': 'decision_address', 'nickname t.me': 'decision_address', 'nickname 0812345678': 'decision_long_number',
+      'name Zoom lin.ee/abc': 'decision_address',
       'name Room@home': 'decision_address', 'name ID 1234567': 'decision_meeting_word', 'name Zoom Room': 'decision_meeting_word',
       'name lin.ee/abc': 'decision_address', 'name Room 081 234 5678': 'decision_long_number' };
     for (const [column, values] of Object.entries(bad)) for (const value of values)

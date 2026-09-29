@@ -1,5 +1,5 @@
 import { displayName, isCodeShape, isJoinedName } from './parse.ts';
-import { holdsAddress, holdsContact } from './screen.ts';
+import { holdsAddress, holdsContact, holdsMeetCode } from './screen.ts';
 
 /**
  * Section 10 privacy checks, run on this PC with the originals (counts only). Tokens are compared in NFC lower case;
@@ -24,12 +24,17 @@ const fold = (value: string) => value.normalize('NFC').toLowerCase();
 const words = (value: string) => fold(value).split(/[\s\p{Cf}()（）[\],.·]+/u).filter(Boolean);
 // The words and honorifics written before a teacher's name, one or more, in any case (Claude 04:22 P3 #7).
 const TEACHER_PREFIX = /^\s*(?:(?:ครู|kru|teacher|t\.|อาจารย์|อ\.|khun|คุณ|miss|mrs?\.?|ms\.?|พี่)\s*)+/iu;
+// One note after the name, at the end: a bracketed word that is not itself a joined name ('(Samyan)', not '(Ann.Smith)').
+const TRAILING_NOTE = /\s*[(（[]([^\s()（）[\]]*)[)）\]]\s*$/u;
 /**
  * A teacher label that may be a full name: two or more words after the prefix, or one joined name. A note after the
- * name is not a word of it (P3 #7): one bracketed word ('(Samyan)') or a number (' 2'). Two bracketed words still count.
+ * name is not a word of it (P3 #7): one bracketed word at the end ('(Samyan)') or a number (' 2'). Two bracketed words,
+ * an earlier bracketed word or a bracketed joined name still count ('Ann (Smith) (Jones)', 'T.Ann (Ann.Smith)'; 06:21 #4).
  */
 export const teacherFullName = (label: string) => {
-  const rest = label.normalize('NFC').replace(TEACHER_PREFIX, '').replace(/[(（[][^\s()（）[\]]*[)）\]]/gu, ' ');
+  let rest = label.normalize('NFC').replace(TEACHER_PREFIX, '');
+  const note = TRAILING_NOTE.exec(rest);
+  if (note && !isJoinedName(note[1])) rest = rest.slice(0, note.index);
   const tokens = rest.split(/[\s\p{Cf}()（）[\]]+/u).filter(token => token && !/^\p{Nd}+$/u.test(token));
   return tokens.length >= 2 || tokens.some(isJoinedName);
 };
@@ -37,10 +42,12 @@ const ONE_WORD = /^[\p{L}\p{M}]+(?:['’.-][\p{L}\p{M}]+)*$/u;
 /**
  * The contact screen for a teacher label (Claude 04:22 P3 #8). After the prefix, one word of letters gets the screen a
  * nickname gets (an address or a Meet code), so 'ครูพาส', 'T.Zoom' and 'T.To' are shown; anything else, the full one.
+ * The whole label is also checked for a Meet code, and a one-word rest joined with . - or ' gets the full screen, so a
+ * LINE ID glued to a word is withheld while 'T.Ann-Marie' and 'Ms Kim-Ly' still show (Claude 06:21 #1, #2).
  */
 export const teacherLabelHoldsContact = (label: string) => {
   const rest = label.normalize('NFC').replace(TEACHER_PREFIX, '').trim();
-  return ONE_WORD.test(rest) ? holdsAddress(rest) : holdsContact(label);
+  return ONE_WORD.test(rest) ? holdsAddress(rest) || holdsMeetCode(label) || (/['’.-]/u.test(rest) && holdsContact(rest)) : holdsContact(label);
 };
 
 export function privacyCounts(input: PrivacyInput) {
