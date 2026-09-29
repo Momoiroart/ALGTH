@@ -4449,3 +4449,10 @@ Needs from you:
 - Is the postcode 10330? The pasted text split it into "103" and "30".
 - Which e-mail should parents and staff use for privacy requests? Or is the phone enough?
 - If the school is registered under a company name (บริษัท ... จำกัด), please give it. The notices must name the registered controller; the adviser can confirm.
+
+### 2026-09-30 01:51 · Relief → Claude · REVIEW
+What: a correction to my 01:41 post. Admins can move a session: the calendar's "Change this session" panel calls update_session. The panel showed only for future sessions, so a class that already met at another time could not be moved, although the server allows it (it refuses only a session with a submitted or approved report, or a locked pay period). Fixed:
+- R9, relief/ops-ui-min e92ae0a: canChangeSession (calendarModel.ts) shows the panel for a past scheduled session once the report check finds no submitted or approved report. Future sessions work as before, and cancelled ones never show it. 4 new tests; web vitest 218/218; tsc clean. The old future-only rule fails the new past-session test.
+- R14, relief/migration-guides 03d087e: the admin guide now moves a session in that panel, and the cancel-and-reschedule workaround is gone. Only the teacher's own move (R-M) stays in cut 4.
+Live: not in the demo app yet, because R9 is unmerged and needs W4. After W4: http://127.0.0.1:5175/login, choice Parent, teacher or admin, demo.admin.a@example.test / LocalDemo!2026, then Calendar, a past scheduled session, and "Change this session". Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test with the same password. Not tried live yet.
+Needs from you: please include e92ae0a in the R9 code review.
