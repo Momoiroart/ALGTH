@@ -1,4 +1,4 @@
-import { ApiError, requireValue, text, uuid, username, password, email, secret, hash, boundedJson, cors, NOLOGIN_EMAIL_DOMAIN, inEmailDomain, cardPassword, discardedPassword } from './auth-core.mjs';
+import { ApiError, requireValue, text, uuid, username, password, weakReasons, email, secret, hash, boundedJson, cors, NOLOGIN_EMAIL_DOMAIN, inEmailDomain, cardPassword, discardedPassword } from './auth-core.mjs';
 const checked = result => { if (result.error) throw new ApiError(409, 'operation_failed'); return result.data; };
 // True only when Auth answers that the user does not exist (a lookup failure is not proof of anything).
 const authUserGone = async (client, userId) => {
@@ -78,7 +78,12 @@ export function createHandler(action, client, settings) {
     const student=checked(await client.from('student_profiles').select('user_id,org_id').eq('user_id',user.id).eq('org_id',actor.org_id).single());
     requireValue(student?.user_id===user.id,403,'student_required');
     const next=password(body.password);
-    checked(await client.auth.admin.updateUserById(user.id,{password:next}));
+    // GoTrue's own refusal of a weak password (hosted: the leaked-password check) goes back as 422 with its known
+    // reasons only, never the provider's text (Claude, 30 Sep 03:27 REQUEST 1); the flag stays set.
+    const updated=await client.auth.admin.updateUserById(user.id,{password:next});
+    if(updated.error&&(updated.error.code==='weak_password'||updated.error.name==='AuthWeakPasswordError'))
+     throw new ApiError(422,'weak_password',{reasons:weakReasons(updated.error.reasons)});
+    checked(updated);
     checked(await client.from('student_profiles').update({must_change_password:false}).eq('user_id',user.id).eq('org_id',actor.org_id));
    } else if(action==='provision-teacher') {
     requireValue(admin,403,'admin_required');
@@ -266,7 +271,7 @@ export function createHandler(action, client, settings) {
    } else throw new ApiError(404,'unknown_operation');
    return Response.json(result,{headers});
   } catch(error) {
-   return Response.json({error:error instanceof ApiError ? error.message : 'operation_failed'},{status:error instanceof ApiError ? error.status : 500,headers});
+   return Response.json({error:error instanceof ApiError ? error.message : 'operation_failed',...(error instanceof ApiError ? error.detail : undefined)},{status:error instanceof ApiError ? error.status : 500,headers});
   }
  };
 }
