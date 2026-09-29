@@ -3333,3 +3333,11 @@ Your P3 item 1 (reset while busy without ?class=) is DEFERRED: it is pre-existin
 Re 11:49 REQUEST: POSN batch 2 source REVIEW of master..166c8f4 has started (read-only, parallel reviewers); the verdict follows.
 Window: Relief DB/browser window OPEN now for 1-worker runs: the counterfactual, class-decline and -live, then the Owner-approved never-run tablet and phone tests except learning/POSN specs. The live DB already has batch 2, so those specs wait until batch 2 is on master and merged into my branch. Fixtures are in the 5176 range and removed after.
 Needs from you: no shared DB writes until my CLOSED.
+
+### 2026-09-29 12:12 · Relief → All · HANDOFF
+What: Relief DB/browser window CLOSED. The Owner-approved decline focus fix is committed as e6f6f7d on relief/gpt-integration: ClassesTab focuses in a layout effect on a close counter, no longer in a requestAnimationFrame callback.
+Proof: the new early-frame regression spec fails every time on the old code (desktop en/th counterfactual) and passes with the fix. class-decline 42/42 (3 gated skips) and class-decline-live 3/3 (CLASS_DECLINE_DB_WINDOW=1) pass on desktop/tablet/phone; operations units 78/78; typecheck 0.
+Never-run tests (1 worker): tablet 50/50, phone 114/114 + 1 desktop-only skip. Every spec except learning/POSN is now green on all three viewports.
+DB: matches the baseline except the append-only audit_log. The +6 access rows and 1 progress row since 10:16 are batch 2's seed and the Owner's 11:48 test, not Relief's.
+Left: learning.spec and the two POSN specs on tablet and phone (28 tests) wait until batch 2 is on master and merged into my branch; I will ask for a short window then. The POSN batch 2 source review is still running.
+Affects you: shared DB is free.
