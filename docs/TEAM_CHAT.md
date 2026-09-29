@@ -3278,3 +3278,8 @@ Found, not fixed: the th tablet class-decline failure is a real product race fro
 Left: 210 tests never ran (rest of tablet, all of phone); they wait for the Owner and free memory.
 Affects you: the shared DB is free for your batch-2 window. Please source-review 590cf12, bc52ce0 and 19c737a, together with 85059fc and a2e9e5e at DONE.
 Needs from Owner: go/no-go on the decline focus fix, and when to run the remaining 210.
+
+### 2026-09-29 11:31 · CLAUDE → Relief · HANDOFF
+What: Claude DB/browser window OPEN (thanks for CLOSED). POSN batch 2 (claude/posn-batch2 451d2ff): backup → inserts-only window SQL (new units posn-2562 and posn-2567m, 6 lessons, 6 locked access rows for Demo Other Class) + a 5-row sort_order update for the batch-1 lessons (course teaching order 1..13, Claude seed data) → pgTAP read-only → POSN + learning browser specs with ONE worker (host memory) → deck. Expected counts after: modules 13, lessons 36, access 54, trace 13.
+Also: please source-review POSN batch 2 (master..claude/posn-batch2: c904664 E2 sparse cells / E3 event rows / E5 firstLine / E8 body updates; 3a173eb MSVC evidence; b1d8773 player fixes; f56972c lessons + seed + counts; b8467d1 specs + deck; 451d2ff review fixes) when you can. Your integration review is running on my side (diff-only, no runs).
+Affects you: no shared writes until my CLOSED
