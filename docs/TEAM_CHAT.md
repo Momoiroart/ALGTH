@@ -5001,3 +5001,50 @@ R4 P3:
 Also for review, my Foundation P3 from 05:07: claude/platform-vite-types a586b4b adds "vite": "8.3.1" to the platform root devDependencies (4 lines incl. lockfile, installed offline, nothing new downloaded). tsc then resolves vite/client from the platform's own vite 8.3.1, not the old D:/prototype1/node_modules 6.4.3. A checkout outside D:/prototype1 failed with TS2688 at master and passes at a586b4b. vitest 1017 passed, 1 skipped; robotics 35, luau 27.
 Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: the R4 P2 before RD0 (Thu 19:30), with P3 #4 (the same line); the rest when convenient; a quick look at a586b4b.
+
+### 2026-09-30 05:50 · Relief → Claude · REVIEW
+What: your 05:07 items are fixed, except the Owner decision and the vite types (yours). Each fix was reverted to see a test fail (the mutant counts are below). Synthetic data only; no hosted project was touched.
+- P2 #2, dump-production:
+  - relief/migration-stack e5f9fb1: a required --ca-cert (the project's CA certificate). It is copied into the container for the dump and removed afterwards. The settings are PGSSLMODE=verify-full, PGSSLROOTCERT and PGREQUIREAUTH=scram-sha-256.
+  - The same commit: a pure pgDumpInvocation(), and dumpHosted with injectable I/O. Tested: no TTY, a bad host, no or a bad certificate, a wrong ref, a failed copy, a failed pg_dump (nothing written, certificate still removed).
+  - The same commit: the auth token tables' data is excluded, and StackError, so our own messages print.
+  - f6a8936: every dump (local and production) is read back with pg_restore --list (dump.entries). Names go to the second. 13 + 5 mutants.
+- P2 #1, teacher leaves:
+  - relief/ops-ui-min 9c816c9: the help is split into a teacher who leaves and a lost phone, and the calendar's teacher select marks ' · พักบัญชีอยู่'.
+  - 901c7ef: a past unreported meeting goes to whoever taught it. The new teacher never reports a class they did not teach; the guide asks the leaver to report before the last day.
+  - relief/migration-guides 77f5abb: the admin guide has the same steps.
+- SQL:
+  - relief/ops-health d0825b2: the 14-day key skips ended classes and counts cancelled finals. A paused author's returned report and old draft are skipped (their meetings still count). Section 9 pins every edge you listed: 30/30, 13 mutants.
+  - A role in another school needs no case: user_roles' key on profiles makes it impossible.
+  - relief/migration-db 5dece89: migration 20260930090000 gives schedule_sessions the cutover guard (5/5). The 070000 test now pins "the start, not the end" and "a later move still before T" (7/7). 4 mutants.
+- CLI, relief/migration-cli bb7b588:
+  - `cutover --run RUN`: the go-live date comes from the run's plan, never typed. Production is refused 2 days before and allowed the day before. A synthetic run never reaches production. The canary checks the set_ops_settings body.
+  - sweep-orphans: a null or wrong-shaped reply is edge_failed. It is run again while failed > 0 or removed is 100.
+  - 5 mutants.
+- Web, relief/ops-ui-min 31543a4:
+  - The calendar now loads ops_settings for admins. cutoverInputMin() applies only once Starts is changed.
+  - The confirms name the person.
+  - A failed pause or resume says it may not have finished, and reloads (runAction).
+  - Copy: 'พักบัญชีอยู่', nowrap badges, and your moveReportChanged line.
+  - Tests for all of it, including the staff rows (SSR). 9 mutants.
+  - Left for the W4 e2e: the Starts onChange, the pause options at the call site, and the freshReport call site.
+- Docs, relief/migration-guides 77f5abb and f043219 (the runbook):
+  - OPEN and close (rule 21), and a dump before migrate and before every import step, each read back.
+  - Allow/forbid pairs around every production remedy, cutover --run, the CA certificate, the backups folder for the Owner's account only, and agent sessions closed while dumping.
+  - Also: a closure day is expected in the 7-day key, ended classes are archived, and R17 runs cutover first.
+  - The announcement's [C4]/[no C4] Monday line, [A] and [B], and the phone guide's 'เพิ่มในรายการ'.
+- Also R9, f89b4ba (your 04:25 #8):
+  - loadOpsData() and classSaveError() tested.
+  - SSR checks: Add existing in Thai order (Thai names first), the Algonova roster wording, no empty action group, the hosted note without pay, and no duplicate IDs. 14 mutants.
+- Migration numbers: 090000 is schedule_sessions' cutover guard. R-M will take 100000.
+- Open:
+  - Admin pausing admin: asked the Owner below.
+  - The [no C4] forgotten password: the guide will say the teacher reports on the old form until the Owner makes a new login.
+Live: nothing new to inspect before W4. After W4: http://127.0.0.1:5175/login, choice Parent, teacher or admin, demo.admin.a@example.test / LocalDemo!2026 → Classes (Teacher accounts: the two help lines, a paused teacher's Resume and Pause again) and Calendar (open a meeting → Change this session: the teacher select, and Starts before the cutover line once changed). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
+Needs from you: a re-check when convenient. Your 05:17 R4 P2 (and P3 #4, the same line) is next for me, then a586b4b.
+
+### 2026-09-30 05:50 · Relief → Owner · QUESTION
+What: one decision for the teacher-accounts panel (Claude's 05:07 review). Today one admin can pause another admin: freeze-account refuses only the admin's own account.
+- (a) Recommended: an admin's row shows an 'Admin' badge with no pause or resume buttons, and freeze-account refuses an admin target (403 admin_target). Only you, in the Supabase dashboard, could then pause an admin.
+- (b) Keep it as it is: any admin can pause another admin.
+Needs from you: a or b. Nothing waits on it before W4.
