@@ -11,13 +11,13 @@ const plan: LoadPlan = {
   version: 1, go_live: '2026-10-06', as_of: '2026-10-04', drift_from: '2026-08-01',
   classes: [
     { row_id: 'cls:ab12', code: 'ab12', course_row: 'course:c1', branch_row: 'branch:b1', room_row: 'room:r1', teacher_row: REF.a,
-      pattern: [{ day: 6, start: '10:00', minutes: 90 }], starts_on: '2026-08-10', ends_on: null, end_suspect: false, members: [REF.p1, REF.p2], suggested: true, hash: 'h1' },
+      pattern: [{ day: 6, start: '10:00', minutes: 90 }], parts: { days: [6], start: '10:00', minutes: 90 }, starts_on: '2026-08-10', ends_on: null, end_suspect: false, members: [REF.p1, REF.p2], suggested: true, hash: 'h1' },
     { row_id: 'cls:cd34', code: 'cd34', course_row: 'course:c1', branch_row: 'branch:b1', room_row: null, teacher_row: REF.b,
-      pattern: [{ day: 2, start: '17:00', minutes: 90 }], starts_on: '2026-10-08', ends_on: '2026-12-20', end_suspect: false, members: [REF.p3], suggested: true, hash: 'h2' },
+      pattern: [{ day: 2, start: '17:00', minutes: 90 }], parts: { days: [2], start: '17:00', minutes: 90 }, starts_on: '2026-10-08', ends_on: '2026-12-20', end_suspect: false, members: [REF.p3], suggested: true, hash: 'h2' },
     { row_id: 'row:aaaaaaaaaaaa', code: '', course_row: null, branch_row: null, room_row: null, teacher_row: REF.a,
-      pattern: [], starts_on: '2026-09-20', ends_on: null, end_suspect: false, members: [], suggested: true, hash: 'h3' },
+      pattern: [], parts: { days: [], start: null, minutes: null }, starts_on: '2026-09-20', ends_on: null, end_suspect: false, members: [], suggested: true, hash: 'h3' },
     { row_id: 'cls:ef56', code: 'ef56', course_row: null, branch_row: null, room_row: null, teacher_row: 'tel:0000000000000001',
-      pattern: [{ day: 1, start: '13:00', minutes: 60 }], starts_on: '2026-09-01', ends_on: null, end_suspect: false, members: [], suggested: true, hash: 'h4' },
+      pattern: [{ day: 1, start: '13:00', minutes: 60 }], parts: { days: [1], start: '13:00', minutes: 60 }, starts_on: '2026-09-01', ends_on: null, end_suspect: false, members: [], suggested: true, hash: 'h4' },
   ],
   teachers: [
     { row_id: REF.a, ref: REF.a, email: 'synthetic.a@example.test', label: 'Synthetic A', hash: 't1' },
@@ -31,7 +31,7 @@ const plan: LoadPlan = {
 const decisions = (): Decisions => ({
   running: new Map([['cls:ab12', { decision: 'run' }], ['cls:cd34', { decision: 'run' }], ['cls:ef56', { decision: 'run' }]]),
   codes: new Map([['row:aaaaaaaaaaaa', { decision: 'run', code_fix: 'gh78' }]]),
-  schedule: new Map([['cls:cd34', { days_fix: '4', start_fix: '17:30', end_date: 'clear' }]]),
+  schedule: new Map<string, Record<string, string>>([['cls:cd34', { days_fix: '4', start_fix: '17:30', end_date: 'clear' }], ['row:aaaaaaaaaaaa', { days_fix: '7', start_fix: '11:00', minutes_fix: '90' }]]),
   teachers: new Map([[REF.a, { decision: 'load' }], [REF.b, { decision: 'load' }], ['tel:0000000000000001', { decision: 'load' }]]),
   rooms: new Map<string, Record<string, string>>([['room:r1', { room: 'Test Room 1', shared: 'yes' }], ['room:r2', {}]]),
   branches: new Map([['branch:b1', { branch: 'Test Branch' }]]),
@@ -90,7 +90,8 @@ describe('apply steps', () => {
       code: 'ab12', branch: 'Test Branch', weekly_pattern: [{ day: 6, start: '10:00', minutes: 90, room_id: 'f0000000-0000-4000-8000-000000000001' }],
       starts_on: '2026-08-10', ends_on: null });
     expect(rows[1]).toMatchObject({ name: 'cd34 · Test Course · Thu 17:30', weekly_pattern: [{ day: 4, start: '17:30', minutes: 90 }], ends_on: null });
-    expect(rows[2]).toMatchObject({ code: 'gh78', name: 'gh78', weekly_pattern: [] });
+    // A codes-tab row takes schedule fixes too (review P3).
+    expect(rows[2]).toMatchObject({ code: 'gh78', name: 'gh78 · Sun 11:00', weekly_pattern: [{ day: 7, start: '11:00', minutes: 90 }] });
     expect(run.ctx.counts.lines()).toContain('classes.teacher_unmatched 1');
     expect(Object.keys(run.state.classes)).toEqual(['cls:ab12', 'cls:cd34', 'row:aaaaaaaaaaaa']);
   });
@@ -156,6 +157,14 @@ describe('apply steps', () => {
     run.ctx.decisions = { ...decisions(), running: new Map([['cls:ab12', { decision: 'run' }], ['cls:cd34', { decision: 'skip' }], ['cls:ef56', { decision: 'run' }]]) };
     await runStep('teachers', run.ctx);
     expect((run.calls[0][2].p_rows as { ref: string }[]).map(row => row.ref)).toEqual([REF.a]);
+  });
+  it('completes a schedule field by field from its readable parts, and skips a class still without one (review P2 #4)', () => {
+    const partial = { ...plan.classes[1], pattern: [], parts: { days: [2], start: '17:00', minutes: null } };
+    const view = (fixes: [string, Record<string, string>][]) => ({ plan: { ...plan, classes: [plan.classes[0], partial, ...plan.classes.slice(2)] },
+      decisions: { ...decisions(), schedule: new Map(fixes) }, state: { version: 1 as const, run_id: 'x', rooms: {}, classes: {}, counts: {} } });
+    expect(classRow(view([]), partial)).toEqual({ skip: 'pattern_missing' });
+    expect(classRow(view([['cls:cd34', { minutes_fix: '60' }]]), partial).row?.weekly_pattern).toEqual([{ day: 2, start: '17:00', minutes: 60 }]);
+    expect(classRow(view([['cls:cd34', { days_fix: '3+5' }]]), partial)).toEqual({ skip: 'pattern_missing' });
   });
   it('builds a class row for verify without a remote', () => {
     expect(classRow({ plan, decisions: decisions(), state: { version: 1, run_id: 'x', rooms: {}, classes: {}, counts: {} } }, plan.classes[0]).row?.name).toBe('ab12 · Test Course · Sat 10:00');

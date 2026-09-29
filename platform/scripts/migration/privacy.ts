@@ -1,4 +1,5 @@
 import { displayName } from './parse.ts';
+import { holdsContact } from './screen.ts';
 
 /**
  * Section 10 privacy checks, run on this PC with the originals (counts only). Tokens are compared in NFC lower case;
@@ -19,7 +20,6 @@ export type PrivacyInput = {
 
 const fold = (value: string) => value.normalize('NFC').toLowerCase();
 const words = (value: string) => fold(value).split(/[\s()（）[\],.·]+/u).filter(Boolean);
-const LINK = /@|http|www\.|:\/\/|\.[a-z]{2,}\/|\p{Nd}(?:[ .-]?\p{Nd}){6,}/iu;
 
 export function privacyCounts(input: PrivacyInput) {
   const given = new Set<string>(), surnames = new Set<string>();
@@ -36,6 +36,7 @@ export function privacyCounts(input: PrivacyInput) {
     names_with_pupil_name: input.names.filter(name => words(name).some(token => pupilTokens.has(token))).length,
     display_names_with_surname: input.displayNames.filter(name => surnames.has(fold(name)) && !given.has(fold(name))).length,
     teacher_full_names: input.teacherLabels.filter(label => words(label.replace(/^\s*(ครู|kru|teacher|t\.)\s*/iu, '')).length >= 2).length,
-    rooms_with_links: input.roomNames.filter(name => LINK.test(name)).length,
+    rooms_with_links: input.roomNames.filter(holdsContact).length,
+    names_with_contact: input.names.filter(holdsContact).length,
   };
 }

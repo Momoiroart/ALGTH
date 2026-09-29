@@ -215,10 +215,13 @@ describe('decide validators', () => {
     check(decide.minutes, [['90', '90'], [' 90 ', '90'], ['90.0', '90'], ['90.00', '90'], ['15', '15'], ['480', '480']],
       ['', '14', '481', '90.5', '90.000', '90.', '1,5', '-90', '1e2', '90 min', 'abc', '๙๐', '1000']);
   });
-  it('canonicalName collapses whitespace and refuses links, long numbers, hidden characters and Excel errors', () => {
-    check(decide.canonicalName, [['  Room   A ', 'Room A'], ['ห้อง 301', 'ห้อง 301'], ['Online\t1', 'Online 1'], ['Line\r\nbreak', 'Line break'],
-      ['Room B', 'Room B'], ['Branch 123456', 'Branch 123456'], ['Café', 'Café'], ['Lab 2.B/1', 'Lab 2.B/1'], ['x'.repeat(60), 'x'.repeat(60)]],
+  it('canonicalName collapses whitespace and refuses links, meeting words and codes, 5+ digit numbers, hidden characters and Excel errors', () => {
+    check(decide.canonicalName, [['  Room   A ', 'Room A'], ['ห้อง 301', 'ห้อง 301'], ['Online\t1', 'Online 1'], ['Room\r\nOne', 'Room One'],
+      ['Room B', 'Room B'], ['Branch 1234', 'Branch 1234'], ['Café', 'Café'], ['Lab 2.B/1', 'Lab 2.B/1'], ['Pinklao Room 2', 'Pinklao Room 2'], ['Python Start', 'Python Start'], ['x'.repeat(60), 'x'.repeat(60)]],
     ['', '   ', 'x'.repeat(61), 'a\u0000b', 'a\u200Bb', 'a\u202Eb', 'Room@home', 'HTTP://x', 'https zoom', 'www.example.test', 'zoom://x',
-      'meet.example.test/abc-defg-hij', 'ID 1234567', 'ID 812 3456 7890', 'Tel 02-123-4567', 'Pass ๑๒๓๔๕๖๗', '#NAME?', '#N/A', '#DIV/0!', '#VALUE!']);
+      'meet.example.test/abc-defg-hij', 'ID 1234567', 'ID 812 3456 7890', 'Tel 02-123-4567', 'Pass ๑๒๓๔๕๖๗', '#NAME?', '#N/A', '#DIV/0!', '#VALUE!',
+      // Rule 12 (review P2 #3): host-only links, Meet codes, passcodes and IDs with other separators, and meeting words.
+      'Branch 123456', 'zoom.us/j/81234', 'Room us02web.zoom.us', 'meet.google.com', 'abc-defg-hij', 'Zoom Room', 'Teams 3', 'Webex A',
+      'pwd 1234', 'passcode', 'รหัส 1234', 'ไอดี ห้อง', 'ID: 5', '812_345_67', '81/234/56', 'LINE @abc', 'Line room']);
   });
 });

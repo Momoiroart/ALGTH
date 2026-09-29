@@ -55,7 +55,7 @@ const CODES = [
   'anon_table_grants_must_be_0', 'rates_confirmed', 'pay_locks_enabled_must_be_0', 'imports_enabled_must_be_0',
   'cutover_is_go_live',
   // Local privacy checks on this PC (section 10), printed as privacy.<key>; each must be 0.
-  'names_with_pupil_name', 'display_names_with_surname', 'teacher_full_names', 'rooms_with_links',
+  'names_with_pupil_name', 'display_names_with_surname', 'teacher_full_names', 'rooms_with_links', 'names_with_contact',
 ] as const;
 
 export type Code = typeof CODES[number];

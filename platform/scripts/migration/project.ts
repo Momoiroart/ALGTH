@@ -10,6 +10,7 @@ import {
   suggestBranch, suggestKind, suggestPayLevel, type IsoDate,
 } from './parse.ts';
 import { keyedRef } from './refs.ts';
+import { holdsContact } from './screen.ts';
 import { TABS, type TabKey } from './tabs.ts';
 import type { Cell, Tab } from './workbook.ts';
 
@@ -29,9 +30,11 @@ export type Previous = {
 };
 
 export type Slot = { day: number; start: string; minutes: number };
+/** The readable parts of a class's schedule, so the admin's fixes can complete it field by field. */
+export type SlotParts = { days: number[]; start: string | null; minutes: number | null };
 export type PlanClass = {
   row_id: string; code: string; course_row: string | null; branch_row: string | null; room_row: string | null;
-  teacher_row: string | null; pattern: Slot[]; starts_on: IsoDate | null; ends_on: IsoDate | null;
+  teacher_row: string | null; pattern: Slot[]; parts: SlotParts; starts_on: IsoDate | null; ends_on: IsoDate | null;
   /** The written end date is implausible or unreadable: loaded open unless the admin decides 'keep'. */
   end_suspect: boolean; members: string[]; suggested: boolean; hash: string;
 };
@@ -55,7 +58,13 @@ const USUAL_MINUTES: ReadonlySet<number> = new Set([60, 90, 120, 180]);
 const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // A label that holds a link, an email or a run of 7+ digits (a phone) is never written (rule 12).
-const CONTACT = /@|https?:|www\.|:\/\/|\p{Nd}(?:[ .-]?\p{Nd}){6,}/u;
+// A written date is shown in the workbook only when it looks like a date; anything else shows as '?'.
+const DATE_LIKE = /^\d{1,2}[\s./-]?(?:[A-Za-z]{3,9}|\d{1,2})[\s./-]?\d{2,4}$/;
+const shownDate = (written: string) => { const text = written.trim(); return !text ? '' : DATE_LIKE.test(text) ? text : '?'; };
+/** A label shown in the workbook, or '' when it may hold a link, meeting ID, passcode or contact (rule 12). */
+const shownLabel = (label: string) => holdsContact(label) ? '' : label;
+// A teacher label that is 2+ words after a Kru/ครู/Teacher prefix may be a full name (section 10: display names only).
+const TEACHER_PREFIX = /^\s*(?:ครู|kru|teacher|t\.)\s*/iu;
 const SCHEDULE_PROBLEMS: readonly Code[] = ['weekday_derived', 'multi_day', 'pattern_missing', 'unusual_duration', 'start_date_suspect', 'end_date_suspect', 'slot_drift'];
 
 const cell = (row: readonly string[], index: number) => (row[index] ?? '').trim();
@@ -224,8 +233,8 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
       contentIds.set(base, seen);
       rowId = seen === 1 ? base : `${base}-${seen}`;
     }
-    const rawLabel = cell(row, C.teacher), label = CONTACT.test(rawLabel) ? '' : rawLabel;
-    if (label !== rawLabel) problems.push('name_review');
+    const rawLabel = cell(row, C.teacher), label = shownLabel(rawLabel);
+    if (label !== rawLabel || label.replace(TEACHER_PREFIX, '').trim().split(/[\s\p{Cf}]+/u).filter(Boolean).length >= 2) problems.push('name_review');
     entries.push({
       rowId, code, codeProblem, course, courseKey: labelKey(course), level: suggestPayLevel(bothCourses), kind: suggestKind(bothCourses),
       start, writtenStart, end, writtenEnd, endSuspect, days, time, room: cell(row, C.room), roomKey: roomKey(cell(row, C.room)),
@@ -238,7 +247,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
       entry.classes++;
       if (suggested && keyedByCode({ codeProblem })) entry.running++;
       teacher.problems.forEach(problem => entry.problems.add(problem));
-      if (label !== rawLabel) entry.problems.add('name_review');
+      if (problems.includes('name_review')) entry.problems.add('name_review');
       teachers.set(teacher.rowId, entry);
     }
   }
@@ -276,13 +285,16 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
       ids.set(source, rowId);
       plan.push({ row_id: rowId, ...extra, hash });
       const decisions = carried(tab, rowId, diff);
-      const label = tab === 'rooms' ? mode(group.map(entry => entry.room)) : tab === 'branches' ? mode(group.map(entry => entry.branch)) : mode(group.map(entry => entry.course));
+      const rawLabel = (tab === 'rooms' ? mode(group.map(entry => entry.room)) : tab === 'branches' ? mode(group.map(entry => entry.branch)) : mode(group.map(entry => entry.course))) ?? '';
+      // Rule 12: a label that may hold a meeting link, ID, passcode or contact is withheld and flagged.
+      const label = shownLabel(rawLabel), withheld = label !== rawLabel;
       // D4: a branch label that points at one of the four branches comes pre-filled; the admin confirms it.
-      const suggestion = tab === 'branches' && !decisions ? suggestBranch(label ?? '') : null;
+      const suggestion = tab === 'branches' && !decisions ? suggestBranch(rawLabel) : null;
       const unmapped = !decisions?.[tab === 'rooms' ? 'room' : tab === 'branches' ? 'branch' : 'course'] && !suggestion;
-      const row: Record<string, Cell> = { row_id: rowId, label: label ?? '', classes: group.length, problems: problemCells(unmapped ? [missing] : []), diff, ...decisions };
+      const flags: Code[] = [...(unmapped ? [missing] : []), ...(withheld ? ['name_review' as const] : [])];
+      const row: Record<string, Cell> = { row_id: rowId, label, classes: group.length, problems: problemCells(flags), diff, ...decisions };
       if (suggestion) row.branch = suggestion;
-      if (tab === 'rooms') row.branch = mode(group.map(entry => entry.branch)) ?? '';
+      if (tab === 'rooms') row.branch = shownLabel(mode(group.map(entry => entry.branch)) ?? '');
       if (tab === 'courses') {
         const level = mode(group.map(entry => entry.level)) ?? null, kind = mode(group.map(entry => entry.kind)) ?? 'regular';
         Object.assign(row, { suggested_level: level ?? '', suggested_kind: kind });
@@ -302,7 +314,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
   // Pupils on candidate rosters, one row each, keyed by the keyed ref of the student ID (K11). An ID that cannot be a
   // ref is skipped and counted, never a reason to stop the run.
   const pupils = new Map<string, { name: string | null; problems: Code[]; classes: string[]; running: boolean }>();
-  const membersOf = (entry: ClassEntry) => entry.pids.flatMap(pid => {
+  const membersOf = (entry: ClassEntry) => [...new Set(entry.pids.flatMap(pid => {
     const rowId = refOrNull('reg', pid, key);
     if (!rowId) { counts.add('pupils.skipped'); return []; }
     const running = entry.suggested && keyedByCode(entry);
@@ -317,46 +329,48 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     if (chosen && (chosen.review || !chosen.name)) problems.push('name_review');
     pupils.set(rowId, { name: chosen?.name ?? null, problems, classes: [reference(entry)], running });
     return [rowId];
-  });
+  }))];   // two spellings of one student ID are one member
 
   // Classes: the load plan entry, then the running (or codes) row and, when needed, a schedule row.
   const planClasses: PlanClass[] = [], running: Record<string, Cell>[] = [], codes: Record<string, Cell>[] = [], schedule: Record<string, Cell>[] = [];
   for (const entry of entries) {
     const pattern: Slot[] = entry.time?.minutes != null ? entry.days.map(day => ({ day, start: formatHm(entry.time!.start), minutes: entry.time!.minutes! })) : [];
+    const parts: SlotParts = { days: entry.days, start: entry.time ? formatHm(entry.time.start) : null, minutes: entry.time?.minutes ?? null };
     const members = membersOf(entry);
     counts.add('memberships', members.length);
     const plan = {
       row_id: entry.rowId, code: keyedByCode(entry) ? entry.code : '',
       course_row: courses.ids.get(entry.courseKey) ?? null, branch_row: branches.ids.get(entry.branchKey) ?? null,
-      room_row: rooms.ids.get(roomOf(entry)) ?? null, teacher_row: entry.teacherRow, pattern,
+      room_row: rooms.ids.get(roomOf(entry)) ?? null, teacher_row: entry.teacherRow, pattern, parts,
       starts_on: entry.start, ends_on: entry.end, end_suspect: entry.endSuspect, members, suggested: entry.suggested,
     };
     const hash = hashOf(plan), diff = diffOf(entry.rowId, hash);
     planClasses.push({ ...plan, hash });
     const shared = {
-      row_id: entry.rowId, code: entry.code, course: entry.course, branch: entry.branch, teacher: entry.label,
-      days: dayNames(entry.days), start: entry.time ? formatHm(entry.time.start) : '', starts_on: entry.writtenStart,
-      ends_on: entry.writtenEnd, suggested: entry.suggested ? 'yes' : 'no', diff,
+      row_id: entry.rowId, code: entry.code, course: shownLabel(entry.course), branch: shownLabel(entry.branch), teacher: entry.label,
+      days: dayNames(entry.days), start: entry.time ? formatHm(entry.time.start) : '', starts_on: shownDate(entry.writtenStart),
+      ends_on: shownDate(entry.writtenEnd), suggested: entry.suggested ? 'yes' : 'no', diff,
     };
-    if (!keyedByCode(entry)) {
-      codes.push({ ...shared, problems: problemCells(entry.problems), decision: 'skip', ...carried('codes', entry.rowId, diff) });
-      continue;
-    }
-    running.push({
-      ...shared, room: entry.room, minutes: entry.time?.minutes ?? '', last_report: entry.last ?? '', reports_since: entry.since.length,
-      status_hint: entry.hint, problems: problemCells(entry.problems), decision: entry.suggested ? 'run' : 'skip', ...carried('running', entry.rowId, diff),
-    });
-    // A schedule row while a schedule problem exists, or while the admin's fixes from the previous run still apply.
+    // A schedule row while a schedule problem exists, or while the admin's fixes from the previous run still apply;
+    // codes-tab rows get one too, so a class the admin runs with a code fix can have its schedule fixed.
     const scheduleProblems = entry.problems.filter(problem => SCHEDULE_PROBLEMS.includes(problem));
     const fixes = carried('schedule', entry.rowId, diff);
     if (scheduleProblems.length || fixes) {
       schedule.push({
         row_id: entry.rowId, code: entry.code, days: dayNames(entry.days), start: entry.time ? formatHm(entry.time.start) : '',
-        minutes: entry.time?.minutes ?? '', starts_on: entry.writtenStart, ends_on: entry.writtenEnd, problems: scheduleProblems.join(' '),
+        minutes: entry.time?.minutes ?? '', starts_on: shownDate(entry.writtenStart), ends_on: shownDate(entry.writtenEnd), problems: scheduleProblems.join(' '),
         drift_days: entry.drift ? DAY[entry.drift.days - 1] : '', drift_start: entry.drift ? formatHm(entry.drift.start) : '',
         drift_share: entry.drift?.share ?? '', diff, ...fixes,
       });
     }
+    if (!keyedByCode(entry)) {
+      codes.push({ ...shared, problems: problemCells(entry.problems), decision: 'skip', ...carried('codes', entry.rowId, diff) });
+      continue;
+    }
+    running.push({
+      ...shared, room: shownLabel(entry.room), minutes: entry.time?.minutes ?? '', last_report: entry.last ?? '', reports_since: entry.since.length,
+      status_hint: entry.hint, problems: problemCells(entry.problems), decision: entry.suggested ? 'run' : 'skip', ...carried('running', entry.rowId, diff),
+    });
   }
 
   // Teachers of candidate classes: email and label only, never phones (rule 12). 'load' is pre-filled only for a

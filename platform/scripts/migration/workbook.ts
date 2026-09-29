@@ -5,6 +5,7 @@ import { parseCsv } from '../import/csv.ts';
 import { MigrationError } from './errors.ts';
 import { safeName } from './files.ts';
 import { BRANCH_NAMES, type BranchName } from './parse.ts';
+import { holdsContact } from './screen.ts';
 
 /** A cell the tools write: text, a number, or null for an empty cell. */
 export type Cell = string | number | null;
@@ -163,17 +164,16 @@ const minutes: Validator = value => {
 };
 
 const HIDDEN = /[\p{Cc}\p{Cf}\p{Co}\p{Cs}]/u;
-const LINK = /@|http|www\.|:\/\/|\.[a-z]{2,}\//i;
-const LONG_NUMBER = /\p{Nd}(?:[ .-]?\p{Nd}){6,}/u;
 const EXCEL_ERROR = /^#(?:[a-z]+[!?]|div\/0!|n\/a|getting_data)$/i;
 /**
- * A room, branch or course name the admin picked: NFC, whitespace collapsed, 1-60 code points, nothing hidden. Online
- * rooms never hold meeting links, IDs or passcodes, so '@', links, host/paths and 7+ digit runs (also grouped, as in
- * 812 3456 7890) are refused, as are Excel error values such as #NAME?.
+ * A room, branch or course name the admin picked: NFC, whitespace collapsed, 1-60 code points, nothing hidden. Rule 12:
+ * names never hold meeting links, meeting IDs, passcodes or contacts, so the shared screen (screen.ts: meeting words,
+ * addresses with or without a scheme, Meet codes, 5+ digits once separators are removed) refuses them, as it refuses
+ * Excel error values such as #NAME?.
  */
 const canonicalName: Validator = value => {
   const text = value.normalize('NFC').replace(/\s+/gu, ' ').trim(), length = [...text].length;
-  return length >= 1 && length <= 60 && ![HIDDEN, LINK, LONG_NUMBER, EXCEL_ERROR].some(pattern => pattern.test(text)) ? text : null;
+  return length >= 1 && length <= 60 && !HIDDEN.test(text) && !EXCEL_ERROR.test(text) && !holdsContact(text) ? text : null;
 };
 
 /** D4: one of the four branches, by name or by its code (SY, PK, EK, ONL), in any case; returns the canonical name. */

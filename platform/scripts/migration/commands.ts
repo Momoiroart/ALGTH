@@ -123,9 +123,10 @@ export async function projectCommand(io: Io, args: readonly string[], places: Pl
     inputs[role] = file.records;
     files.push({ role, sha256: file.sha256, bytes: file.bytes, records: file.records.length });
   }
-  const headers = real ? await checkHeaders(inputs, key, places) : null;
   const before = previous ? await readPrevious(previous) : undefined;
+  // project checks every layout first, so a wrong file never becomes the recorded header fingerprint.
   const { tabs, plan, counts } = project(inputs, { ...options, key }, before);
+  const headers = real ? await checkHeaders(inputs, key, places) : null;
   counts.add('files', ROLES.length);
   if (headers) counts.add(`headers.${headers}`);
   // Every tab is checked before a folder exists, so a refused tab leaves nothing half-written.

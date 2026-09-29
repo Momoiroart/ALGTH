@@ -75,7 +75,8 @@ describe('R4 canary: project', () => {
     for (const allowed of [ok('label'), ok('course'), ok('room'), ok('branch'), ok('first'), `${ok('mail')}@example.test`]) expect(written).toContain(allowed);
     const plan = JSON.parse(readFileSync(join(run1, 'load-plan.json'), 'utf8'));
     expect(Object.keys(plan).sort()).toEqual(['as_of', 'branches', 'clashes', 'classes', 'courses', 'drift_from', 'go_live', 'pupils', 'rooms', 'teachers', 'version']);
-    expect(Object.keys(plan.classes[0]).sort()).toEqual(['branch_row', 'code', 'course_row', 'end_suspect', 'ends_on', 'hash', 'members', 'pattern', 'room_row', 'row_id', 'starts_on', 'suggested', 'teacher_row']);
+    expect(Object.keys(plan.classes[0]).sort()).toEqual(['branch_row', 'code', 'course_row', 'end_suspect', 'ends_on', 'hash', 'members', 'parts', 'pattern', 'room_row', 'row_id', 'starts_on', 'suggested', 'teacher_row']);
+    expect(Object.keys(plan.classes[0].parts).sort()).toEqual(['days', 'minutes', 'start']);
     expect(Object.keys(plan.teachers[0]).sort()).toEqual(['email', 'hash', 'label', 'ref', 'row_id']);
     expect(Object.keys(plan.pupils[0]).sort()).toEqual(['display_name', 'hash', 'row_id']);
     expect(Object.keys(plan.rooms[0]).sort()).toEqual(['branch_row', 'hash', 'row_id']);

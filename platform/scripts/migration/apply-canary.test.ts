@@ -54,7 +54,7 @@ function runFolder(name: string, duplicate = false) {
   const plan: LoadPlan = {
     version: 1, go_live: '2026-10-06', as_of: '2026-10-04', drift_from: '2026-08-01',
     classes: [{ row_id: 'cls:ab12', code: 'ab12', course_row: null, branch_row: null, room_row: null, teacher_row: ref,
-      pattern: [{ day: 6, start: '10:00', minutes: 90 }], starts_on: '2026-08-10', ends_on: null, end_suspect: false, members: [], suggested: true, hash: 'h' }],
+      pattern: [{ day: 6, start: '10:00', minutes: 90 }], parts: { days: [6], start: '10:00', minutes: 90 }, starts_on: '2026-08-10', ends_on: null, end_suspect: false, members: [], suggested: true, hash: 'h' }],
     teachers: [{ row_id: ref, ref, email: `${mark('email')}@example.test`, label: mark('label'), hash: 't' }],
     pupils: [], rooms: [], branches: [], courses: [], clashes: [],
   };

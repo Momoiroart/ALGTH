@@ -108,11 +108,14 @@ export function classRow(context: PlanView, plan: PlanClass) {
   if (!code) return { skip: 'missing_code' as Code };
   const teacher = context.plan.teachers.find(entry => entry.row_id === plan.teacher_row);
   if (!teacher || !keptTeachers(context).includes(teacher)) return { skip: 'teacher_unmatched' as Code };
-  const fix = plan.code ? decision(context, 'schedule', plan.row_id) : {};
-  const days = fix.days_fix ? fix.days_fix.split('+').map(Number) : [...new Set(plan.pattern.map(slot => slot.day))];
-  const start = fix.start_fix ?? plan.pattern[0]?.start, minutes = fix.minutes_fix ? Number(fix.minutes_fix) : plan.pattern[0]?.minutes;
+  // The admin's schedule fixes (running and codes-tab rows alike) complete the readable parts field by field.
+  const fix = decision(context, 'schedule', plan.row_id);
+  const days = fix.days_fix ? fix.days_fix.split('+').map(Number) : plan.parts.days;
+  const start = fix.start_fix ?? plan.parts.start, minutes = fix.minutes_fix ? Number(fix.minutes_fix) : plan.parts.minutes;
+  // A class still without a full weekly slot is not loaded (review P2 #4): an empty pattern would never get meetings.
+  if (!days.length || !start || !minutes) return { skip: 'pattern_missing' as Code };
   const room = plan.room_row ? context.state.rooms[plan.room_row] : undefined;
-  const pattern: (Slot & { room_id?: string })[] = start && minutes ? days.map(day => ({ day, start, minutes, ...(room ? { room_id: room } : {}) })) : [];
+  const pattern: (Slot & { room_id?: string })[] = days.map(day => ({ day, start, minutes, ...(room ? { room_id: room } : {}) }));
   const course = plan.course_row ? decision(context, 'courses', plan.course_row).course ?? '' : '';
   const when = pattern.length ? `${pattern.map(slot => DAY[slot.day - 1]).join('+')} ${pattern[0].start}` : '';
   const name = [code, course, when].filter(Boolean).join(' · ').slice(0, 120);

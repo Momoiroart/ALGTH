@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -6,6 +6,8 @@ import { createRefKeyCommand, projectCommand, refKeyPath } from './commands.ts';
 import { mapError } from './errors.ts';
 import { LAYOUT, type Role } from './layout.ts';
 import { project, type Inputs } from './project.ts';
+import { displayName } from './parse.ts';
+import { privacyCounts } from './privacy.ts';
 import { isWeakRefKey, parseRefKey } from './refs.ts';
 
 // Tests for the fixes from Relief's 29 Sep skeptic review of R4 and Claude's 22:28 review (P3 #8).
@@ -107,6 +109,13 @@ describe('real runs: the one ref key and the header fingerprint', () => {
     writeFileSync(join(temp, 'other-key.txt'), '0123456789abcdef'.repeat(4));
     expect(await caught(() => projectCommand(io, args(files, join(temp, 'other-key.txt')), places))).toEqual({ code: 'root_not_allowed' });
   });
+  it('records no header fingerprint when the first real run has a wrong layout (review P3)', async () => {
+    const files = exportsAt('narrow');
+    const narrow = records('classdb', [klass({ code: 'ab12' })]).map(row => row.slice(0, -1));
+    writeFileSync(files.classdb, narrow.map(row => row.map(value => `"${value}"`).join(',')).join('\r\n') + '\r\n');
+    expect(await caught(() => projectCommand(io, args(files, refKeyPath(places)), places))).toEqual({ code: 'layout_mismatch', row: 1, column: 54 });
+    expect(existsSync(join(places.realData, 'migration', 'header-fingerprint.json'))).toBe(false);
+  });
   it('records the header fingerprint at the first real run and stops a later run whose header changed', async () => {
     const first = await caught(() => projectCommand(io, args(exportsAt('two'), refKeyPath(places)), places));
     expect(first).toBeNull();
@@ -125,9 +134,52 @@ describe('D4 branches (Owner, 29 Sep)', () => {
     const labels = ['SY', 'Pinklao', 'สาขาเอกมัย', 'Online (Zoom)', 'Eakamai', 'Siam', 'SY / PK'];
     const result = project(base(labels.map((branch, index) => klass({ code: `ab${10 + index}`, branch }))), options);
     const rows = result.tabs.find(t => t.name === '05-branches')!.rows;
-    expect(Object.fromEntries(rows.map(row => [row.label, [row.branch ?? '', row.problems]]))).toEqual({
-      'SY': ['Samyan', ''], 'Pinklao': ['Pinklao', ''], 'สาขาเอกมัย': ['Ekkamai', ''], 'Online (Zoom)': ['Online', ''], 'Eakamai': ['Ekkamai', ''],
-      'Siam': ['', 'branch_unmapped'], 'SY / PK': ['', 'branch_unmapped'],
-    });
+    // 'Online (Zoom)' is withheld (rule 12: a meeting word) but still suggests Online.
+    expect(rows.map(row => [row.label, row.branch ?? '', row.problems])).toEqual([
+      ['SY', 'Samyan', ''], ['Pinklao', 'Pinklao', ''], ['สาขาเอกมัย', 'Ekkamai', ''], ['', 'Online', 'name_review'], ['Eakamai', 'Ekkamai', ''],
+      ['Siam', '', 'branch_unmapped'], ['SY / PK', '', 'branch_unmapped'],
+    ]);
   });
 });
+
+describe("Claude's 23:49 review of R4: rule 12 and privacy", () => {
+  const tab = (result: ReturnType<typeof project>, name: string) => result.tabs.find(t => t.name === name)!.rows;
+  it('withholds and flags a room label that may hold a meeting link, ID or passcode, everywhere it would show (P2 #3)', () => {
+    const result = project(base([klass({ code: 'ab12', room: 'Zoom 812 345 6789 pass 1234' }), klass({ code: 'cd34', room: 'Room 2', days: 'Sun' })]), options);
+    expect(tab(result, '04-rooms').map(row => [row.label, row.problems])).toEqual([['', 'room_unmapped name_review'], ['Room 2', 'room_unmapped']]);
+    expect(rowOf(result, '01-running-classes', 'cls:ab12')!.room).toBe('');
+    expect(JSON.stringify(result.tabs)).not.toContain('6789');
+  });
+  it('withholds a teacher label with a LINE ID, and flags one that may be a full name', () => {
+    const result = project(base([klass({ code: 'ab12', teacher: 'ครูแอน LINE anniekru' }), klass({ code: 'cd34', teacher: 'ครู Ann Smith', days: 'Sun' }),
+      klass({ code: 'ef56', teacher: 'ครูแอน', days: 'Mon' })]), options);
+    expect(['cls:ab12', 'cls:cd34', 'cls:ef56'].map(id => [rowOf(result, '01-running-classes', id)!.teacher, rowOf(result, '01-running-classes', id)!.problems]))
+      .toEqual([['', 'name_review'], ['ครู Ann Smith', 'name_review'], ['ครูแอน', '']]);
+    expect(JSON.stringify(result)).not.toContain('anniekru');
+  });
+  it('shows a written date only when it looks like a date', () => {
+    const result = project(base([klass({ code: 'ab12', start: '15Sep26' }), klass({ code: 'cd34', start: 'SEE NOTE 12', days: 'Sun' })]), options);
+    expect(rowOf(result, '01-running-classes', 'cls:ab12')!.starts_on).toBe('15Sep26');
+    expect(JSON.stringify(result.tabs)).not.toContain('SEE NOTE');
+  });
+  it('gives a codes-tab class a schedule row, keeps readable schedule parts and counts one member per student ID', () => {
+    const result = project(base([klass({ code: '', time: '', days: 'Sat', start: '28Sep26', roster: 'P001 p001' })],
+      [{ 1: 'P001', 2: 'x', 7: 'มิ้นท์' }]), options);
+    const [codesRow] = tab(result, '02-codes');
+    expect(tab(result, '07-schedule').map(row => row.row_id)).toContain(codesRow.row_id);
+    const planClass = result.plan.classes.find(row => row.row_id === codesRow.row_id)!;
+    expect(planClass.parts).toEqual({ days: [6], start: null, minutes: null });
+    expect(planClass.members).toHaveLength(1);
+  });
+  it('splits a display name on zero-width joiners and reviews a joined name', () => {
+    expect(displayName('สมชาย\u200Bใจดี', '')).toEqual({ name: 'สมชาย', review: true });
+    expect(displayName('somchai.jaidee', '')).toEqual({ name: 'somchai.jaidee', review: true });
+    expect(displayName('มิ้นท์', '')).toEqual({ name: 'มิ้นท์', review: false });
+  });
+  it('counts any shown name that may hold a contact (section 10)', () => {
+    const counts = privacyCounts({ names: ['ab12 · Python Start · Sat 10:00', 'Online Zoom 81234567'], displayNames: [], teacherLabels: [],
+      roomNames: ['Room 1', 'meet.google.com/abc-defg-hij'], registrations: [] });
+    expect(counts).toMatchObject({ names_with_contact: 1, rooms_with_links: 1 });
+  });
+});
+

@@ -206,7 +206,9 @@ describe('displayName', () => {
     for (const value of ['บอส2', '๒บอส', 'boss@example.test', 'สมชาย/บอส', '12:30', 'Smith, John', 'บอส\u0007', 'ก'.repeat(41)]) {
       expect(displayName(value, ''), value).toEqual({ name: null, review: true });
     }
-    expect(displayName('ก'.repeat(40), '')).toEqual({ name: 'ก'.repeat(40), review: false });
+    // A run of Thai letters over 10 code points may be a given name and surname written together: reviewed.
+    expect(displayName('ก'.repeat(40), '')).toEqual({ name: 'ก'.repeat(40), review: true });
+    expect(displayName('ก'.repeat(10), '')).toEqual({ name: 'ก'.repeat(10), review: false });
   });
   it('never returns a surname or a full name', () => {
     for (const [child, english, surname] of [['ด.ช. สมชาย ใจดี', '', 'ใจดี'], ['เด็กชายสมชาย ใจดี', '', 'ใจดี'], ['สมหญิง ใจงาม', '', 'ใจงาม'],

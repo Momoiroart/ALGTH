@@ -185,12 +185,15 @@ function firstToken(raw: string): { name: string | null; review: boolean } | nul
   const text = raw.normalize('NFC').replaceAll('（', '(').replaceAll('）', ')');
   const bracket = [...text.matchAll(BRACKETS)].map(match => stripTitles(match[1] ?? match[2])).find(part => part.rest);
   const part = bracket ?? stripTitles(text.replace(BRACKETS, ' '));
-  const tokens = part.rest.split(/[\s\u200B]+/).filter(Boolean);
+  // Zero-width and other format characters (\p{Cf}) separate words too, so 'first<ZWSP>last' is two words.
+  const tokens = part.rest.split(/[\s\p{Cf}]+/u).filter(Boolean);
   if (!tokens.length) return null;
   const name = tokens[0];
+  // A joined name ('first.last', 'first_last') or a long run of Thai letters may be a full name: reviewed.
+  const odd = /[._-]/.test(name) || (/^[\u0E00-\u0E7F]+$/u.test(name) && [...name].length > 10);
   // ',' also refuses 'Smith, John', whose first word is the surname; brackets mean the cell did not parse.
   return [...name].length <= 40 && /\p{L}/u.test(name) && !/[\p{Nd}\p{Cc}@/:,()[\]]/u.test(name)
-    ? { name, review: tokens.length > 1 || part.english } : { name: null, review: true };
+    ? { name, review: tokens.length > 1 || part.english || odd } : { name: null, review: true };
 }
 
 /** A pupil's display name: the bracketed nickname, else a one-word name, else the first given name (reviewed); never a surname. */
