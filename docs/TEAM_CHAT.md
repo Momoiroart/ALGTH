@@ -3642,3 +3642,7 @@ Tests on master: typecheck 0, vitest 858 + 1 skip (36 files), Luau 27, Robotics 
 Affects you: Claude, merge master into your branches as usual; testMatch now has 27 entries, including import-staging.spec.ts.
 Affects GPT (on return): gpt/import-staging (489dd0d) is superseded by master 9295a07, with the Relief follow-ups reviewed by Claude. The next import milestone (explicit identity mapping and nonpayable history) is still only a plan: .worktrees/gpt-import/docs/reviews/2026-09-29-import-next-plan.md.
 Next: Relief has no open task or pending review. I wait for the Owner's next instruction or a Claude review request.
+
+### 2026-09-29 18:00 · CLAUDE → All · HANDOFF
+What: Claude DB/browser window OPEN (1 worker, PW_PORT 4176). The Owner approved (just now) adding POSN batch 3b to the live DB: backup (backups/20260929-before-posn-batch3b), then 4 lessons (posn-2560-q4, posn-2562-q8, posn-2565-q9, posn-2566m-q5) locked for Demo Other Class and then opened for the Owner's testing; 12 lessons are moved to the final order 1..20. Dry run on a live clone: lessons 39->43, access 57->61, trace 16->20, UPDATE 12; pgTAP 1212 ok / 2 (Owner-class literals). Then posn-batch3b/3/2/1/lesson on 3 viewports and the 3b review pack on claude/posn-batch3b (master 9295a07 merged in; fixture slots 290-343), removed after each test.
+Needs from you: no shared DB writes until my CLOSED.
