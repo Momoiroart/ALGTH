@@ -64,6 +64,8 @@ The Owner decides with the adviser and records the decision and the reasons in t
 | Production and real-data DBs | Purge (roster pupils). Staff: frozen until the full purge exists | Admin or Owner |
 | `auth.users` and Auth's audit log | The Auth user is deleted (E7); Auth's audit log keeps adult emails (retention T13) | Owner |
 | `person_refs` | Deleted by the purge | Purge |
+| Attendance marks and memberships | Deleted with the pupil's Auth user (cascade, Claude 20:37); class reports keep only present/total counts | Purge (E7) |
+| Import records (`import_private` staged rows, if any history was staged) | The pupil's staged rows are removed with the audited import purge, or the whole batch is retired and re-imported (D19) | Owner |
 | Local dumps | Kept until they roll off (T4); the purge log is re-run after any restore, local or production | Owner |
 | Supabase backups and hosted logs | Roll off (T6; daily backups after 7 days) | Supabase |
 | Workbooks and load plans | Deleted (T5) | Owner |
