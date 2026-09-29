@@ -8,12 +8,12 @@ import { SessionCalendar } from './SessionCalendar';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { RoomManager } from './RoomManager';
-import { bangkokDay, bangkokMonth, canChangeSession, filterCalendarSessions, isValidCalendarMonth, type CalendarFilters } from './calendarModel';
+import { bangkokDay, bangkokMonth, canChangeSession, filterCalendarSessions, freshReport, isValidCalendarMonth, moveErrorText, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
 import { COURSE_RATES, bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
-import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
+import { friendlyError, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 
 type RpcError = { code?: string; message?: string };
 type Run = (fn: () => PromiseLike<{ error: RpcError | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
@@ -126,6 +126,10 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const selectedRoom = selected && data.rooms.find((room) => room.id === selected.room_id);
   const selectedBranch = denseBranchIdentity(selectedRoom?.branch);
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
+  // The cutover line T as the Starts and Ends inputs' minimum (Bangkok wall time), so a typo cannot move a meeting
+  // before the switch; update_session refuses it as well (migration 20260930070000).
+  const cutover = data.ops_settings?.find((row) => typeof row.cutover_at === 'string')?.cutover_at as string | undefined;
+  const cutoverMin = cutover ? `${bangkokDay(cutover)}T${new Date(Date.parse(cutover) + 7 * 3600000).toISOString().slice(11, 16)}` : undefined;
 
   const exportCalendar = () => {
     const mine = filtered.filter((s) => s.status === 'scheduled');
@@ -164,13 +168,15 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           </dl>
           {unavailableText && <p role="alert" className="ops-flag ops-calendar-dialog-unavailable">{unavailableText}</p>}
           {dialogError && <p ref={dialogErrorElement} tabIndex={-1} role="alert" className="ops-flag">{dialogError}</p>}
-          {admin && canChangeSession(selected, now, reportStatus.isSuccess ? reportStatus.data : undefined) && <fieldset disabled={mutationsDisabled} className="ops-workspace">
+          {admin && canChangeSession(selected, now, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.manage}</summary><form className="ops-form-grid" key={selected.id} onSubmit={(e) => {
               e.preventDefault(); const form = new FormData(e.currentTarget);
-              dialogAction(() => rpc('update_session', { p_id: selected.id, p_starts_at: bangkokInputToIso(String(form.get('start'))), p_ends_at: bangkokInputToIso(String(form.get('end'))), p_room: form.get('room') || null, p_teacher: form.get('teacher') }));
+              // Move-specific wording for update_session's refusals (Claude 30 Sep 03:13, e92ae0a P3 #2).
+              dialogAction(() => rpc('update_session', { p_id: selected.id, p_starts_at: bangkokInputToIso(String(form.get('start'))), p_ends_at: bangkokInputToIso(String(form.get('end'))), p_room: form.get('room') || null, p_teacher: form.get('teacher') }),
+                (error) => moveErrorText(error, calendarCopy, (other) => other.code === '23P01' ? copy.conflict : friendlyError(other, copy)));
             }}>
-              <label className="ops-field">{calendarCopy.start}<input type="datetime-local" name="start" required defaultValue={`${bangkokDay(selected.starts_at)}T${new Date(new Date(selected.starts_at).getTime() + 7 * 3600000).toISOString().slice(11, 16)}`} /></label>
-              <label className="ops-field">{calendarCopy.end}<input type="datetime-local" name="end" required defaultValue={`${bangkokDay(selected.ends_at)}T${new Date(new Date(selected.ends_at).getTime() + 7 * 3600000).toISOString().slice(11, 16)}`} /></label>
+              <label className="ops-field">{calendarCopy.start}<input type="datetime-local" name="start" required min={cutoverMin} defaultValue={`${bangkokDay(selected.starts_at)}T${new Date(new Date(selected.starts_at).getTime() + 7 * 3600000).toISOString().slice(11, 16)}`} /></label>
+              <label className="ops-field">{calendarCopy.end}<input type="datetime-local" name="end" required min={cutoverMin} defaultValue={`${bangkokDay(selected.ends_at)}T${new Date(new Date(selected.ends_at).getTime() + 7 * 3600000).toISOString().slice(11, 16)}`} /></label>
               <label className="ops-field">{copy.room}<select name="room" defaultValue={selected.room_id ?? ''}><option value="">{copy.noRoom}</option>{data.rooms.filter((r) => r.active || r.id === selected.room_id).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
               <label className="ops-field">{copy.teacher}<select name="teacher" defaultValue={selected.teacher_id}>{data.profiles.filter((p) => p.id === selected.teacher_id || teachers.some((t) => t.id === p.id)).map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}</select></label>
               <button type="submit">{calendarCopy.save}</button>

@@ -80,8 +80,24 @@ export function filterCalendarSessions(sessions: Row[], classes: Row[], classCou
 }
 /** Move-then-report (MIGRATION_PLAN 7.3): an admin moves a class that met at another time to the real
  *  time, so a past session stays changeable until a report is submitted. `report` is the checked
- *  status, null when none, undefined while unknown; update_session re-checks both on the server. */
+ *  status, null when none, undefined while unknown; update_session re-checks both on the server. A
+ *  known report closes the panel even for a future session (a device clock behind the server). */
 export function canChangeSession(session: Row, now: number, report: 'submitted' | 'approved' | null | undefined): boolean {
-  if (session.status !== 'scheduled') return false;
+  if (session.status !== 'scheduled' || report === 'submitted' || report === 'approved') return false;
   return new Date(session.starts_at).getTime() > now || report === null;
+}
+
+type ReportCheck = { isSuccess: boolean; isFetching: boolean; data?: 'submitted' | 'approved' | null };
+/** Only a fresh answer counts: while the check loads, refetches or failed, the report is unknown (Claude 30 Sep 03:13). */
+export const freshReport = (check: ReportCheck) => (check.isSuccess && !check.isFetching ? check.data ?? null : undefined);
+
+/** update_session's refusals as the change panel words them; anything else falls back to the caller's wording. */
+export function moveErrorText(error: { code?: string; message?: string }, copy: Record<'moveReportChanged' | 'moveTeacherUnavailable'
+  | 'moveRoomUnavailable' | 'moveLocked' | 'moveBeforeCutover' | 'sessionChanged', string>, fallback: (error: { code?: string; message?: string }) => string): string {
+  const known: Record<string, string> = {
+    'Session has a submitted log': copy.moveReportChanged, 'Teacher unavailable': copy.moveTeacherUnavailable,
+    'Room unavailable': copy.moveRoomUnavailable, 'Pay period is locked': copy.moveLocked,
+    'Meeting before cutover': copy.moveBeforeCutover, 'Session unavailable': copy.sessionChanged,
+  };
+  return Object.hasOwn(known, error.message ?? '') ? known[error.message!] : fallback(error);
 }

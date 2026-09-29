@@ -1,7 +1,9 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, filterCalendarSessions, groupSessionsByDay, isValidCalendarMonth, monthDays, shiftMonth } from './calendarModel';
+import { bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth } from './calendarModel';
+import { calendarEn } from '../../i18n/calendar.en';
+import { calendarTh } from '../../i18n/calendar.th';
 import { SessionCalendar } from './SessionCalendar';
 
 describe('Bangkok calendar', () => {
@@ -151,5 +153,29 @@ describe('changing a session (move-then-report)', () => {
   it('never offers a cancelled session', () => {
     expect(canChangeSession({ ...future, status: 'cancelled' }, now, null)).toBe(false);
     expect(canChangeSession({ ...past, status: 'cancelled' }, now, null)).toBe(false);
+  });
+  it('closes the panel on a known report even for a future session (a device clock behind the server)', () => {
+    expect(canChangeSession(future, now, 'submitted')).toBe(false);
+    expect(canChangeSession(future, now, 'approved')).toBe(false);
+  });
+  it('counts the report check only when it is fresh (Claude 03:13 e92ae0a P3 #1, #4)', () => {
+    expect(freshReport({ isSuccess: true, isFetching: false, data: null })).toBeNull();
+    expect(freshReport({ isSuccess: true, isFetching: false, data: 'submitted' })).toBe('submitted');
+    expect(freshReport({ isSuccess: true, isFetching: true, data: null })).toBeUndefined();
+    expect(freshReport({ isSuccess: false, isFetching: false, data: undefined })).toBeUndefined();
+    expect(canChangeSession(past, now, freshReport({ isSuccess: true, isFetching: true, data: null }))).toBe(false);
+  });
+  it('words the change refusals for a move, in both languages (P3 #2)', () => {
+    const fallback = () => 'fallback';
+    for (const copy of [calendarEn, calendarTh]) {
+      expect(moveErrorText({ code: '42501', message: 'Session has a submitted log' }, copy, fallback)).toBe(copy.moveReportChanged);
+      expect(moveErrorText({ code: '22023', message: 'Teacher unavailable' }, copy, fallback)).toBe(copy.moveTeacherUnavailable);
+      expect(moveErrorText({ code: '22023', message: 'Room unavailable' }, copy, fallback)).toBe(copy.moveRoomUnavailable);
+      expect(moveErrorText({ message: 'Pay period is locked' }, copy, fallback)).toBe(copy.moveLocked);
+      expect(moveErrorText({ code: '22023', message: 'Meeting before cutover' }, copy, fallback)).toBe(copy.moveBeforeCutover);
+      expect(moveErrorText({ code: '42501', message: 'Session unavailable' }, copy, fallback)).toBe(copy.sessionChanged);
+      expect(moveErrorText({ code: '23P01', message: 'conflicting key value' }, copy, fallback)).toBe('fallback');
+      expect(moveErrorText({ message: 'toString' }, copy, fallback)).toBe('fallback');
+    }
   });
 });

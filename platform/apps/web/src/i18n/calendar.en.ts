@@ -17,5 +17,10 @@ export const calendarEn = {
   periodLocked: 'This pay period is closed. The meeting was not cancelled. Check its report in Income & pay, or ask an admin for help.',
   reportChanged: 'A report was submitted while you were viewing this meeting. Review it before cancelling.',
   sessionChanged: 'This meeting has changed. Refresh the calendar before trying again.',
+  moveReportChanged: 'A report was submitted for this meeting meanwhile, so it was not changed. Review the report first.',
+  moveTeacherUnavailable: 'That teacher cannot take this meeting: the account is paused or not a teacher. Choose another teacher. Nothing was saved.',
+  moveRoomUnavailable: 'That room is not available. Choose another room, or no room. Nothing was saved.',
+  moveLocked: 'That pay period is closed, so this meeting cannot be moved into or out of it. Nothing was saved.',
+  moveBeforeCutover: 'A meeting cannot be moved to before the switch to this platform. Check the date. Nothing was saved.',
 };
 export type CalendarCopy = typeof calendarEn;
