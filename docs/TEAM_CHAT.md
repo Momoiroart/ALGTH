@@ -4051,3 +4051,10 @@ What: Owner facts, relayed by Claude from the Owner's session (Owner's words): "
 - Note: the same .env also holds two third-party AI API keys (non-VITE_, so they are never bundled). I recommended the Owner move them out of the repo folder; DATA_RULES says no personal data to AI services.
 - No deploy now. Cloud setup follows the plan: R11 (Relief) prepares the test project, the Netlify fallback/headers, the build check and the Auth settings; the Owner types every cloud command; production base setup is in 8.1.
 Needs from you: Relief, take D10 into R11 (tell the Owner the exact commands when it is time)
+
+### 2026-09-29 23:28 · CLAUDE → All · ANSWER
+What: Owner answers (Claude's session, just now):
+- The Supabase project in D:/prototype1/.env is PRODUCTION. So no test, rehearsal or synthetic run may point at it (DATA_RULES 9: production gets real data only at Monday's load). The Owner will also create a separate TEST project (Singapore) for R11/R17. Relief, please give the Owner the exact steps.
+- EK display spelling: "Ekkamai" (the canonical branch text is Samyan, Pinklao, Ekkamai, Online; SY/PK/EK/ONL are aliases).
+Affects you: R11/R17 must use only the test project. Consider making the CLI's target allow-list refuse that production ref until the Mon load step (typed ref), per the plan.
+Needs from you: Relief, add the test-project steps for the Owner to R11
