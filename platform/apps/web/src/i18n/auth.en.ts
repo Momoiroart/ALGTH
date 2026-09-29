@@ -4,6 +4,7 @@ export const authEn = {
   accountHelp: 'Ask your teacher if you need an account or forgot your password.', adultHelp: 'Use the account provided by your school.',
   loading: 'Opening your learning space…', retry: 'Try again', signOut: 'Sign out', accessTitle: 'This space is not available', accessBody: 'Your account does not have this role. Choose one of your available spaces.',
   frozenTitle: 'Your account is paused', frozenBody: 'Please ask your school for help. Your work has not been removed.',
+  noLoginTitle: 'Sign-in is not set up for this account', noLoginBody: 'This record is used for class lists only. Please ask your school to set up a sign-in.',
   setupTitle: 'Your account is not available yet', setupBody: 'Please ask your school to check your account and access.',
   firstTitle: 'Make this password yours', firstBody: 'Choose a password you can remember. Keep it private.', newPassword: 'Your new password', confirm: 'Type it again', savePassword: 'Save my password', saving: 'Saving…',
   passwordHint: 'Use at least 6 characters. A few words together can help.', mismatch: 'The two passwords do not match yet.', short: 'Use at least 6 characters.',

@@ -1,9 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { buildLessons, type CourseMap, type MapRow, type ProgressRow } from './courseMapModel';
 
 export { countLessons, finishedLessons, nextLesson, upcomingPath, type CourseMap, type LessonState, type MapLesson } from './courseMapModel';
+
+type Client = Pick<SupabaseClient, 'from'>;
+/** The student's classes on the course map: only classes that learn here (never those on learn.algonova.id, which
+ * have no courses in this app), active or paused (a paused class keeps its lessons). RLS limits rows to the student's own. */
+export const courseMapClasses = (client: Client) =>
+  client.from('classes').select('id,name').eq('learning_platform', 'ours').in('status', ['active', 'paused']);
 
 export function useCourseMap() {
   const auth = useAuth();
@@ -14,7 +21,7 @@ export function useCourseMap() {
         client.rpc('get_my_course_map'),
         client.from('courses').select('id,slug,title').eq('published', true),
         client.from('modules').select('id,course_id,title,sort_order'),
-        client.from('classes').select('id,name').eq('status', 'active'),
+        courseMapClasses(client),
         client.from('class_courses').select('class_id,course_id'),
         client.from('lesson_progress').select('lesson_id,status,answer_revealed').eq('student_id', auth.session!.user.id),
       ]);

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, Code2, MessageSquareText, Moon, Quote, Sparkles, Sprout, Trophy, Users, type LucideIcon } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
@@ -14,6 +15,11 @@ import './family.css';
 type Label = Record<string, string>;
 const label = (value: Label | null | undefined, locale: string, fallback = '') => value?.[locale] || value?.en || fallback;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** A child's class memberships in classes that learn here. A class on learn.algonova.id has no courses or lessons in
+ * this app, so the family view (courses, lessons, schedule) leaves it out. RLS limits rows to classes the parent may see. */
+export const childClassMembers = (client: Pick<SupabaseClient, 'from'>, childId: string) =>
+  client.from('class_members').select('class_id,classes!inner(learning_platform)').eq('student_id', childId).eq('classes.learning_platform', 'ours');
 
 /** Verified children of the signed-in parent. */
 function useChildren() {
@@ -44,7 +50,7 @@ function useChildDetails(childId: string | undefined) {
       client.from('activity_events').select('id,kind,lesson_id,created_at').eq('student_id', id).order('created_at', { ascending: false }).limit(30),
       client.from('activity_events').select('id', { count: 'exact', head: true }).eq('student_id', id).eq('kind', 'run').gte('created_at', weekAgo),
       client.from('student_achievements').select('achievement_id,awarded_at,achievements(name)').eq('student_id', id),
-      client.from('class_members').select('class_id').eq('student_id', id),
+      childClassMembers(client, id),
       client.from('teacher_notes').select('id,body,created_at').eq('student_id', id).eq('share_with_parents', true).order('created_at', { ascending: false }).limit(20),
     ]);
     if (progress.error || xp.error || events.error || weekRuns.error || awards.error || members.error) throw new Error('learning');
