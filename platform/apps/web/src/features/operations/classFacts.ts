@@ -79,6 +79,9 @@ export function opsSettingsRows(result: { data: Row[] | null; error: { code?: st
 export const payLocksShown = (settings: readonly Row[] | null | undefined) =>
   settings !== null && (!settings?.length || settings.some((row) => row.pay_locks_enabled === true));
 
+/** A teacher in a select: the name, and ' · Paused' for a paused account (Claude 05:07 P2 #1), as the class form shows. */
+export const teacherOptionText = (profile: Row, paused: string) => `${profile.display_name ?? ''}${profile.status === 'frozen' ? ` · ${paused}` : ''}`;
+
 /** A pupil's refs shortened for telling two pupils of one name apart: 'reg:1a2b3c'. Never the whole ref. */
 export const shortRef = (ref: unknown) => (typeof ref === 'string' && /^(reg|app|new):[0-9a-f]{16}$/.test(ref) ? ref.slice(0, 10) : '');
 

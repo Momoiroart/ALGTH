@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import {
-  addPupilWithoutLogin, branchesOf, classLabel, dateRange, isAlgonova, matchesClass, newPersonRef, NO_FILTER, opsSettingsRows, payLocksShown, pupilChoice, shortRef,
+  addPupilWithoutLogin, branchesOf, classLabel, dateRange, isAlgonova, matchesClass, newPersonRef, NO_FILTER, opsSettingsRows, payLocksShown, pupilChoice, shortRef, teacherOptionText,
   teacherIncomeShown, weeklyText,
 } from './classFacts';
 import { friendlyError } from './useOps';
@@ -161,5 +161,13 @@ describe('add pupil (no login): one ref per name and class (Claude 02:18 R9 P3 #
     f.setJoinFails(true);
     const other = await f.step(failed.pending, 'c2', 'Mint');
     expect(other.pending?.ref).toBe(refs[1]);
+  });
+});
+
+describe('teacherOptionText (Claude 05:07 P2 #1)', () => {
+  it("marks a paused teacher in a select, and only a paused one", () => {
+    expect(teacherOptionText({ display_name: 'Synthetic Teacher', status: 'frozen' }, opsTh.frozen)).toBe('Synthetic Teacher · พักบัญชี');
+    expect(teacherOptionText({ display_name: 'Synthetic Teacher', status: 'active' }, opsEn.frozen)).toBe('Synthetic Teacher');
+    expect(teacherOptionText({ display_name: 'Synthetic Pupil', status: 'roster_only' }, opsEn.frozen)).toBe('Synthetic Pupil');
   });
 });

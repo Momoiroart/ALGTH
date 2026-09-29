@@ -69,6 +69,9 @@ describe('R9 views', { timeout: 30_000 }, () => {
     expect(at(teacherAccountsEn.title)).toBeLessThan(at('ops-class-heading'));
     // The live count is a sentence, not '2 / 2'.
     expect(html).toContain('Showing 2 of 2 classes');
+    // A teacher who leaves and a lost phone are two cases with their own steps (Claude 05:07 P2 #1).
+    expect(html).toContain(opsEn.staffAccountsHelp);
+    expect(html).toContain(opsEn.staffLostPhoneHelp);
     expect(html).not.toContain('2 / 2');
   });
 });

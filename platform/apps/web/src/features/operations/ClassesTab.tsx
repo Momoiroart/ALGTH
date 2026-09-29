@@ -196,6 +196,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     <details className="ops-panel">
       <summary>{copy.staffAccounts}</summary>
       <p className="ops-muted">{copy.staffAccountsHelp}</p>
+      <p className="ops-muted">{copy.staffLostPhoneHelp}</p>
       <ul className="ops-staff-list">
         {staff.map((p) => {
           const paused = p.status === 'frozen', self = p.id === auth.session?.user.id;

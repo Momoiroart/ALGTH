@@ -14,6 +14,7 @@ import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
 import { COURSE_RATES, bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
 import { friendlyError, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
+import { teacherOptionText } from './classFacts';
 
 type RpcError = { code?: string; message?: string };
 type Run = (fn: () => PromiseLike<{ error: RpcError | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
@@ -179,7 +180,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
               <label className="ops-field">{calendarCopy.start}<input type="datetime-local" name="start" required min={cutoverMin} defaultValue={`${bangkokDay(selected.starts_at)}T${new Date(new Date(selected.starts_at).getTime() + 7 * 3600000).toISOString().slice(11, 16)}`} /></label>
               <label className="ops-field">{calendarCopy.end}<input type="datetime-local" name="end" required min={cutoverMin} defaultValue={`${bangkokDay(selected.ends_at)}T${new Date(new Date(selected.ends_at).getTime() + 7 * 3600000).toISOString().slice(11, 16)}`} /></label>
               <label className="ops-field">{copy.room}<select name="room" defaultValue={selected.room_id ?? ''}><option value="">{copy.noRoom}</option>{data.rooms.filter((r) => r.active || r.id === selected.room_id).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-              <label className="ops-field">{copy.teacher}<select name="teacher" defaultValue={selected.teacher_id}>{data.profiles.filter((p) => p.id === selected.teacher_id || teachers.some((t) => t.id === p.id)).map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}</select></label>
+              <label className="ops-field">{copy.teacher}<select name="teacher" defaultValue={selected.teacher_id}>{data.profiles.filter((p) => p.id === selected.teacher_id || teachers.some((t) => t.id === p.id)).map((p) => <option key={p.id} value={p.id}>{teacherOptionText(p, copy.frozen)}</option>)}</select></label>
               <button type="submit">{calendarCopy.save}</button>
             </form></details>
           </fieldset>}
