@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { assertDemoTarget, supabaseCliArgs, supabaseCliEnv } from '../../scripts/demo-target.mjs';
 
 // Auth provision may commit even if Edge loses its response. Discover exact,
 // unique per-run emails rather than trusting a returned card for cleanup.
@@ -120,10 +121,12 @@ const webRequire = createRequire(new URL('../../apps/web/package.json', import.m
 const { createClient } = webRequire('@supabase/supabase-js');
 const manifestPath = require.resolve('supabase/package.json');
 const manifest = require(manifestPath);
-const { stdout } = await promisify(execFile)(process.execPath, [join(dirname(manifestPath), manifest.bin.supabase), 'status', '--output', 'json'],
-  { cwd: new URL('../..', import.meta.url), windowsHide: true });
+// Explicit workdir, no SUPABASE_ variable: the CLI reports the stack config.toml names.
+const { stdout } = await promisify(execFile)(process.execPath, [join(dirname(manifestPath), manifest.bin.supabase), ...supabaseCliArgs(['status', '--output', 'json'])],
+  { cwd: new URL('../..', import.meta.url), env: supabaseCliEnv(), windowsHide: true });
 const info = JSON.parse(stdout);
 assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(new URL(info.API_URL).hostname), 'Local backend required');
+assertDemoTarget({ apiUrl: info.API_URL });   // demo stack only, no real-data marker (DATA_RULES rule 9)
 const settings = { auth: { persistSession: false, autoRefreshToken: false } };
 const service = createClient(info.API_URL, info.SERVICE_ROLE_KEY, settings);
 const org = '11111111-1111-4111-8111-111111111111';
