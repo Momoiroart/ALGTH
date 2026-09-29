@@ -478,9 +478,9 @@ async function app() {
 async function dump() {
   const folder = join(REAL_DATA_ROOT, "backups");
   mkdirSync(folder, { recursive: true });
-  const name = `${new Date(Date.now() + 7 * 3_600_000).toISOString().replace(/[-:]/g, "").slice(0, 13)}.dump`;
+  const name = dumpName("", Date.now());
   const target = join(folder, name);
-  if (existsSync(target)) throw new Error("A dump of this minute exists.");
+  if (existsSync(target)) throw new StackError("A dump of this second exists; run it again.");
   const result = await new Promise((resolveRun, reject) => {
     const chunks = [];
     const child = spawn("docker", ["exec", `supabase_db${SUFFIX}`, "pg_dump", "-U", "postgres", "-d", "postgres", "-Fc"], { env, windowsHide: true });
@@ -488,10 +488,11 @@ async function dump() {
     child.on("error", reject);
     child.on("close", (code) => resolveRun({ code, bytes: Buffer.concat(chunks) }));
   });
-  if (result.code !== 0 || !result.bytes.length) throw new Error("pg_dump failed; nothing was written.");
+  if (result.code !== 0 || !result.bytes.length) throw new StackError("pg_dump failed; nothing was written.");
   writeFileSync(target, result.bytes, { flag: "wx" });
   writeFileSync(`${target}.sha256`, `${createHash("sha256").update(result.bytes).digest("hex")}  ${name}\n`, { flag: "wx" });
   console.log(`dump.bytes ${result.bytes.length}`);
+  console.log(`dump.entries ${await checkDump(runDocker, `supabase_db${SUFFIX}`, target)}`);
 }
 
 /** The hosted project ref of the repo-root .env's PROD_ or TEST_ URL, or null; every other line is ignored. */
@@ -533,6 +534,29 @@ async function runningDbContainer() {
   const found = [`supabase_db${SUFFIX}`, `supabase_db${DEMO_SUFFIX}`].find((name) => names.includes(name));
   if (!found) throw new StackError("Start a local stack first: pg_dump runs in its database container.");
   return found;
+}
+
+/**
+ * A dump's file name, to the second in Bangkok time: rule 29 wants a dump before every import step, and steps can
+ * follow each other within a minute.
+ */
+export const dumpName = (prefix, now) => `${prefix}${new Date(now + 7 * 3_600_000).toISOString().replace(/[-:]/g, "").slice(0, 15)}.dump`;
+
+/**
+ * Reads a written dump back with pg_restore --list inside the database container (Claude 30 Sep 05:07 P3): a dump that
+ * cannot be read is no backup. Returns the number of archive entries; the listing itself is never printed.
+ */
+export async function checkDump(docker, container, file) {
+  const inside = "/tmp/algth-dump-check.dump";
+  if ((await docker(["cp", file, `${container}:${inside}`])).code !== 0) throw new StackError("The dump could not be copied for its check; do not rely on it.");
+  try {
+    const listed = await docker(["exec", container, "pg_restore", "--list", inside]);
+    const entries = listed.bytes.toString("utf8").split(/\r?\n/).filter((line) => /^\d+;/.test(line)).length;
+    if (listed.code !== 0 || entries === 0) throw new StackError("pg_restore could not read the dump; do not rely on it.");
+    return entries;
+  } finally {
+    await docker(["exec", container, "rm", "-f", inside]).catch(() => undefined);
+  }
 }
 
 /** Where the project's CA certificate is copied inside the container for one dump; removed afterwards. */
@@ -618,9 +642,9 @@ export async function dumpHosted(args, io = HOST_IO) {
   const invocation = pgDumpInvocation({ container, poolerHost, ref });
   const folder = io.folder(kind);
   mkdirSync(folder, { recursive: true });
-  const name = `${kind}-${new Date(io.now() + 7 * 3_600_000).toISOString().replace(/[-:]/g, "").slice(0, 13)}.dump`;
+  const name = dumpName(`${kind}-`, io.now());
   const target = join(folder, name);
-  if (existsSync(target)) throw new StackError("A dump of this minute exists.");
+  if (existsSync(target)) throw new StackError("A dump of this second exists; run it again.");
   if ((await io.docker(["cp", caCert, `${container}:${CA_IN_CONTAINER}`])).code !== 0)
     throw new StackError("The CA certificate could not be copied into the database container; nothing was dumped.");
   let result;
@@ -634,6 +658,7 @@ export async function dumpHosted(args, io = HOST_IO) {
   writeFileSync(target, result.bytes, { flag: "wx" });
   writeFileSync(`${target}.sha256`, `${createHash("sha256").update(result.bytes).digest("hex")}  ${name}\n`, { flag: "wx" });
   console.log(`dump.bytes ${result.bytes.length}`);
+  console.log(`dump.entries ${await checkDump(io.docker, container, target)}`);
 }
 
 export async function main(action) {

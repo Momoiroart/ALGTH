@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  APP_URL, CA_IN_CONTAINER, DUMP_EXCLUDED_DATA, dumpHosted, failureText, hostedRefFromEnv, pgDumpInvocation, POOLER_HOST, StackError, DISPLAY_NAME, EMAIL, PORTS, PROJECT_ID, ensureKeys, keyFingerprints, literal, ownKeys, passwordOk, prepare, productionFromEnv, readKeys,
+  APP_URL, CA_IN_CONTAINER, checkDump, DUMP_EXCLUDED_DATA, dumpHosted, dumpName, failureText, hostedRefFromEnv, pgDumpInvocation, POOLER_HOST, StackError, DISPLAY_NAME, EMAIL, PORTS, PROJECT_ID, ensureKeys, keyFingerprints, literal, ownKeys, passwordOk, prepare, productionFromEnv, readKeys,
   realDataConfig, sqlMessage, verifyJwt, withTarget,
 } from './real-data-stack.mjs';
 import { bindCreate } from './docker-loopback.mjs';
@@ -217,10 +217,16 @@ test('dump-production refuses before anything is asked or sent, and dumps with t
   const io = (overrides = {}) => ({
     isTTY: () => true, question: async (text) => { calls.push(['question', text]); return REF; }, hidden: async () => { calls.push(['hidden']); return 'synthetic-password-1'; },
     repoEnv: () => `TEST_VITE_SUPABASE_URL=https://${REF}.supabase.co\n`, container: async () => CONTAINER, folder: () => join(folder, 'dumps'),
-    docker: async (args, extra = {}) => { calls.push(['docker', args, extra]); return { code: 0, bytes: args[0] === 'exec' && args.includes('pg_dump') ? Buffer.from('PGDMP synthetic') : Buffer.alloc(0) }; },
+    docker: async (args, extra = {}) => { calls.push(['docker', args, extra]); return { code: 0, bytes: listing(args) }; },
     now: () => Date.parse('2026-10-03T08:00:00Z'), ...overrides,
   });
   const base = ['--target', 'test', '--pooler-host', HOST, '--ca-cert', ca];
+  // pg_dump's archive, and pg_restore's listing of it: two entries after its comment lines.
+  function listing(args) {
+    if (args.includes('pg_dump')) return Buffer.from('PGDMP synthetic');
+    if (args.includes('pg_restore')) return Buffer.from(';\n; Archive created at synthetic\n;\n101; 1259 1 TABLE public t1 postgres\n102; 1259 2 TABLE public t2 postgres\n');
+    return Buffer.alloc(0);
+  }
   const refused = async (args, overrides, pattern) => {
     calls.length = 0;
     await assert.rejects(dumpHosted(args, io(overrides)), (error) => error instanceof StackError && pattern.test(error.message));
@@ -247,9 +253,26 @@ test('dump-production refuses before anything is asked or sent, and dumps with t
     assert.deepEqual(docker[0][1], ['cp', ca, `${CONTAINER}:${CA_IN_CONTAINER}`]);
     assert.deepEqual(docker[1][2], { PGPASSWORD: 'synthetic-password-1', PGSSLMODE: 'verify-full', PGSSLROOTCERT: CA_IN_CONTAINER, PGREQUIREAUTH: 'scram-sha-256' });
     assert.deepEqual(docker[2][1], ['exec', CONTAINER, 'rm', '-f', CA_IN_CONTAINER]);
-    assert.deepEqual(readdirSync(join(folder, 'dumps')).sort(), ['test-20261003T1500.dump', 'test-20261003T1500.dump.sha256']);
+    // The written dump is read back with pg_restore inside the container, then its copy there is removed.
+    const written = join(folder, 'dumps', 'test-20261003T150000.dump');
+    assert.deepEqual(docker.slice(3).map(([, args]) => args), [['cp', written, `${CONTAINER}:/tmp/algth-dump-check.dump`],
+      ['exec', CONTAINER, 'pg_restore', '--list', '/tmp/algth-dump-check.dump'], ['exec', CONTAINER, 'rm', '-f', '/tmp/algth-dump-check.dump']]);
+    assert.deepEqual(readdirSync(join(folder, 'dumps')).sort(), ['test-20261003T150000.dump', 'test-20261003T150000.dump.sha256']);
     assert.ok(!JSON.stringify(docker.map(([, args]) => args)).includes('synthetic-password-1'));
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
+});
+
+test('a dump is named to the second, and is read back with pg_restore before it counts (Claude 05:07 P3)', async () => {
+  assert.equal(dumpName('production-', Date.parse('2026-10-05T02:03:04Z')), 'production-20261005T090304.dump');
+  assert.equal(dumpName('', Date.parse('2026-10-05T02:03:05Z')), '20261005T090305.dump');
+  const run = (code, text) => async (args) => ({ code: args.includes('pg_restore') ? code : 0, bytes: Buffer.from(args.includes('pg_restore') ? text : '') });
+  assert.equal(await checkDump(run(0, ';\n101; 1 TABLE a\n102; 2 TABLE b\n103; 3 INDEX c\n'), CONTAINER, 'x.dump'), 3);
+  for (const [code, text] of [[1, '101; 1 TABLE a\n'], [0, ';\n; only comments\n'], [0, '']])
+    await assert.rejects(checkDump(run(code, text), CONTAINER, 'x.dump'), StackError);
+  const removed = [];
+  await assert.rejects(checkDump(async (args) => { removed.push(args.join(' ')); return { code: args.includes('pg_restore') ? 1 : 0, bytes: Buffer.alloc(0) }; }, CONTAINER, 'x.dump'), StackError);
+  assert.equal(removed.at(-1), `exec ${CONTAINER} rm -f /tmp/algth-dump-check.dump`);
+  await assert.rejects(checkDump(async () => ({ code: 1, bytes: Buffer.alloc(0) }), CONTAINER, 'x.dump'), /could not be copied/);
 });
