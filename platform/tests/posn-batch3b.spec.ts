@@ -5,7 +5,7 @@ import { columnName, copyFor } from '../courses/posn/src/components/shared';
 import { traceCopy } from '../courses/posn/src/copy';
 import { traceLessons } from '../courses/posn/src/lessons';
 import { checkLamp, narrate } from '../courses/posn/src/narrate';
-import { codeLines, deriveRounds, fill, lessonLines, lines, paperLimit, paperRows, states } from '../courses/posn/src/trace-core';
+import { codeLines, deriveRounds, fill, lessonLines, lines, paperLimit, paperRows, show, states } from '../courses/posn/src/trace-core';
 import type { CompiledTrace, TraceLesson } from '../courses/posn/src/types';
 import { studentEn } from '../apps/web/src/i18n/student.en';
 import { studentTh } from '../apps/web/src/i18n/student.th';
@@ -16,10 +16,10 @@ import { readLocalSql, runLocalSql, seedPassword } from './support/local-db';
 // for a fresh synthetic learner whose class has only that lesson pinned (locked until the test opens it). The learner
 // predicts "first try", hands in exactly what the MSVC-compiled program prints (read from the committed trace, never
 // typed by hand) and gets the pass: 50 + 20 (no hint) + 10 (right prediction) = 80 XP. Then the E13 browser checks from
-// SPEC 2.5: 2560 Q4's exit column (its values, a wrong exit cell as the first difference, the paper replay at that
-// FALSE check), the band headers of 2566m Q5 (desktop, tablet, phone) and 2565 Q9 (bands with event rows), no sideways
-// scroll at 390 / 320 px, and axe on the replay and the worked table. Every fixture is removed after its test. Needs
-// the local DB.
+// SPEC 2.5: 2560 Q4's exit column (its values, a wrong exit cell as the first difference, the paper replay stopping
+// before the step that writes that value), the band headers of 2566m Q5 (desktop, tablet, phone; also its char-0 memory
+// box and its longest code line at 834, 1280 and 1366 px) and 2565 Q9 (bands with event rows), no sideways scroll at
+// 390 / 320 px, and axe on the replay and the worked table. Every fixture is removed after its test. Needs the local DB.
 // Fixture slots 312-329 (freshLearner): 312 + lesson * 3 + project for the passes, 324 the 2560 Q4 exit column,
 // 325-327 the 2566m Q5 bands (one per project), 328 the 2565 Q9 bands, 329 the phone widths. The review pack
 // (tests/review/posn.review.ts, batch 3b) uses 330-343. Free before this batch: 212-239, 282-289, 301 and 312-359
@@ -43,7 +43,14 @@ async function signIn(page: Page, user: string, locale: 'en' | 'th') {
 }
 const open = (classId: string, lessonId: string) =>
   runLocalSql(`update public.class_lesson_access set state='open',open_at=null where class_id='${classId}' and lesson_id='${lessonId}';`);
-const at = async (dialog: Locator) => Number(await dialog.locator('.trace-slider').inputValue());
+/**
+ * The step the replay is on, from its status line ("Step 207 · Round 2 · y = 1", Thai "ขั้นที่ 207 · …"). Never the
+ * slider: a range input clamps its value to its max (the pause), so it could not show a step past the pause.
+ */
+const at = async (dialog: Locator) => Number(/^\D*(\d+)/.exec(await dialog.locator('.trace-replay-status').textContent() ?? '')?.[1] ?? NaN);
+/** One memory box's value (its <dd>) in the replay, by variable name. */
+const memoryBox = (dialog: Locator, name: string) =>
+  dialog.locator('.trace-boxes > div').filter({ has: dialog.page().locator('dt', { hasText: new RegExp(`^${name}$`) }) }).locator('dd');
 const axe = async (page: Page, selector: string) =>
   (await new AxeBuilder({ page }).include(selector).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations;
 /** Hint 1 and 2, then Show one answer (confirmed): the worked answer and its computer's table open. */
@@ -81,9 +88,14 @@ batch.forEach((lesson, n) => {
     await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('.lesson-header h1')).toHaveText(lesson.title[locale]);
     await expect(page.locator(`#${lesson.id}-question`)).toContainText(lesson.prompt[locale]);
-    // The code as printed (2566m Q5: the blank line 6 and the paper's own indents kept), numbered as printed.
+    // The code as printed (2566m Q5: the blank line 6 and the paper's own indents kept; 2562 Q8: 5 / 8 / 12 / 15 spaces),
+    // numbered as printed. Each line's exact text, leading spaces included: toHaveText collapses and trims whitespace,
+    // so it cannot see an indent.
     const first = lesson.firstLine ?? 1;
-    await expect(page.locator('.trace-code .trace-code-lines li code')).toHaveText(codeLines(lesson.code).map(line => line || ' '));
+    const printed = codeLines(lesson.code).map(line => line || ' ');
+    const codeCells = page.locator('.trace-code .trace-code-lines li code');
+    await expect(codeCells).toHaveCount(printed.length);
+    expect(await codeCells.evaluateAll(cells => cells.map(cell => cell.textContent))).toEqual(printed);
     await expect(page.locator('.trace-code .trace-code-lines li .trace-ln')).toHaveText(codeLines(lesson.code).map((_, i) => String(first + i)));
     // The learner's sheet never groups its rows (the rows per band are part of the question).
     await expect(page.locator('.trace-scratch .trace-band, .trace-scratch th[scope="rowgroup"]')).toHaveCount(0);
@@ -109,7 +121,7 @@ batch.forEach((lesson, n) => {
 });
 
 // E13 exit column on 2560 Q4: sum when line 10's x<=20 is false. Every value and step is read from the committed trace.
-test('E13 2560 Q4: a wrong exit cell is the first difference, the paper replay stops at that FALSE check, and the computer’s table holds every exit value', async ({ page }, info) => {
+test('E13 2560 Q4: a wrong exit cell is the first difference, the paper replay stops before that sum is written, and the computer’s table holds every exit value', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'one representative desktop run (the phone widths are checked below)');
   test.setTimeout(240_000);
   const q4 = pick('posn-2560-q4'); const trace = traceOf(q4); const rounds = deriveRounds(trace, q4.table, lessonLines(q4)); const memory = states(trace);
@@ -124,9 +136,20 @@ test('E13 2560 Q4: a wrong exit cell is the first difference, the paper replay s
   const answer = lines(trace.stdout, q4.spacing)[0];
   const paper = paperLimit(trace, rounds, q4.table, paperRows(rounds, q4.table, mine), answer, q4.spacing);
   expect(paper.pause).toEqual({ kind: 'wrong', round: 1, col: exitCol, mine: wrong });
-  // The first difference is the exit cell itself: the replay stops just before line 10's FALSE check in round 2.
-  expect(paper.limit).toBe(rounds.rows[1].cells[exitColumn.id].revealAt);
-  expect(trace.steps[paper.limit]).toMatchObject({ line: 10, kind: 'cond', cond: false });
+  // The first difference is the exit cell itself. The replay stops at the cell's pauseAt, just before the step that
+  // puts round 2's exit value in sum (line 12, sum = 210 + 20+1), not at line 10's FALSE check (revealAt, where the
+  // computer's table shows the value) three steps later. Checked against the trace itself: the last write of sum
+  // before that FALSE check, which writes exactly the exit value.
+  const cell = rounds.rows[1].cells[exitColumn.id];
+  const falseCheck = trace.steps.findIndex((step, i) => i > rounds.rows[1].start && step.kind === 'cond' && step.line === exitColumn.line && !step.cond);
+  let written = falseCheck; while (!trace.steps[written].set?.sum) written--;
+  expect(paper.limit).toBe(cell.pauseAt);
+  expect([paper.limit, cell.revealAt]).toEqual([written, falseCheck]);
+  expect(show(trace.steps[written].set!.sum)).toBe(exits[1]);
+  // At the pause sum does not hold the answer yet, and the step is not on line 10: the difference card names its line.
+  const before = show(memory[paper.limit - 1].sum); const pauseLine = trace.steps[paper.limit].line;
+  expect(before).not.toBe(exits[1]);
+  expect(pauseLine).not.toBe(exitColumn.line);
 
   const learner = freshLearner(324); removeFixture = learner.remove;
   const { lesson: lessonId } = posnSeeded(q4.id); pinPosn(learner.classId, lessonId); open(learner.classId, lessonId);
@@ -147,16 +170,21 @@ test('E13 2560 Q4: a wrong exit cell is the first difference, the paper replay s
   await expect(page.locator(`#${q4.id}-result`)).toContainText(t.notYet);
   // Seeing the first difference costs hint 1: then it names the exit column and the line its replay stops before.
   await page.getByRole('button', { name: t.diffUnlock }).click();
-  await expect(page.locator(`#${q4.id}-diff`)).toContainText(fill(t.diffWrong, { round: 2, column: columnName(t, exitColumn), mine: wrong, line: 10 }));
+  await expect(page.locator(`#${q4.id}-diff`)).toContainText(fill(t.diffWrong, { round: 2, column: columnName(t, exitColumn), mine: wrong, line: pauseLine }));
   await expect(page.locator(`#${q4.id}-r1-c${exitCol}`)).toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator('.trace-scratch input[aria-invalid="true"]')).toHaveCount(1);
 
-  // Watch to there: the replay opens at that FALSE check, which has not played yet.
+  // Watch to there: the replay opens at the pause. Line 10's check has just come out true (the loop's last pass), and
+  // neither the sum box, the sentence nor the loop check shows round 2's exit value yet.
   await page.locator(`#${q4.id}-diff`).getByRole('button', { name: t.watchToThere }).click();
   const dialog = page.locator('dialog.trace-replay[open]');
   await expect(dialog).toBeVisible();
   await expect.poll(() => at(dialog)).toBe(paper.limit);
-  await expect(dialog.locator('.trace-narration')).toHaveText(narrate(q4, trace, rounds, paper.limit - 1, 'en', memory));
+  const sumBox = memoryBox(dialog, 'sum'); const narration = dialog.locator('.trace-narration'); const lamp = dialog.locator('.trace-lamp');
+  await expect(sumBox).toHaveText(before);
+  await expect(narration).toHaveText(narrate(q4, trace, rounds, paper.limit - 1, 'en', memory));
+  await expect(lamp).toContainText(checkLamp(q4, trace, rounds, paper.limit, 'en', memory)!.text);
+  for (const part of [sumBox, narration, lamp]) await expect(part).not.toContainText(exits[1]);
   const table = dialog.locator('.trace-replay-table .trace-ctable');
   await expect(table.locator('thead th').nth(exitCol)).toHaveText(columnName(t, exitColumn));
   await expect(table.locator('tbody tr')).toHaveCount(2);
@@ -168,14 +196,23 @@ test('E13 2560 Q4: a wrong exit cell is the first difference, the paper replay s
   await expect(flagged.locator(':scope > span[translate="no"]')).toHaveText('');
   await expect(flagged.locator('.trace-yours')).toContainText(fill(t.yours, { mine: wrong }));
   await expect(flagged.locator('.trace-yours')).toContainText(t.firstDifference);
-  // One step on: line 10's check is false, the loop ends, and the computer's value appears beside "yours".
-  await dialog.getByRole('button', { name: t.next, exact: true }).click();
+  // One step on: line 12 puts the exit value in the sum box ("was" the value before), but the computer's table waits.
+  const next = dialog.getByRole('button', { name: t.next, exact: true });
+  await next.click();
   await expect.poll(() => at(dialog)).toBe(paper.limit + 1);
-  await expect(dialog.locator('li[aria-current="step"] .trace-ln')).toHaveText('10');
-  await expect(dialog.locator('.trace-narration')).toHaveText(narrate(q4, trace, rounds, paper.limit, 'en', memory));
-  await expect(dialog.locator('.trace-narration')).toContainText('is false');
-  await expect(dialog.locator('.trace-lamp')).toHaveAttribute('data-state', 'false');
-  await expect(dialog.locator('.trace-lamp')).toContainText(checkLamp(q4, trace, rounds, paper.limit + 1, 'en', memory)!.text);
+  await expect(dialog.locator('li[aria-current="step"] .trace-ln')).toHaveText(String(pauseLine));
+  await expect(sumBox.locator(':scope > span[translate="no"]')).toHaveText(exits[1]);
+  await expect(sumBox.locator('small')).toHaveText(fill(t.was, { old: before }));
+  await expect(narration).toHaveText(narrate(q4, trace, rounds, paper.limit, 'en', memory));
+  await expect(flagged.locator(':scope > span[translate="no"]')).toHaveText('');
+  // On to line 10's FALSE check: the loop ends, and the computer's value appears beside "yours".
+  while (await at(dialog) < cell.revealAt + 1) await next.click();
+  await expect.poll(() => at(dialog)).toBe(cell.revealAt + 1);
+  await expect(dialog.locator('li[aria-current="step"] .trace-ln')).toHaveText(String(exitColumn.line));
+  await expect(narration).toHaveText(narrate(q4, trace, rounds, cell.revealAt, 'en', memory));
+  await expect(narration).toContainText('is false');
+  await expect(lamp).toHaveAttribute('data-state', 'false');
+  await expect(lamp).toContainText(checkLamp(q4, trace, rounds, cell.revealAt + 1, 'en', memory)!.text);
   await expect(flagged.locator(':scope > span[translate="no"]')).toHaveText(exits[1]);
   await expect(flagged.locator('.trace-yours')).toContainText(fill(t.yours, { mine: wrong }));
   expect(await axe(page, 'dialog.trace-replay[open]')).toEqual([]);
@@ -214,6 +251,22 @@ test('E13 2566m Q5: band headers in the computer’s table, never ahead of the r
   await signIn(page, learner.username, locale);
   await page.goto(`/learn/lesson/${lessonId}`);
   await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
+  // No printed line is cut: the code box holds line 12 (49 characters, the longest so far) whole on the tablet (834) and
+  // on the laptop sizes where the old grid squeezed the code column (1280 x 800, 1366 x 768; 1440 is checked above).
+  // The phone's code box scrolls sideways by design.
+  const cut = () => page.locator('.trace-code .trace-code-lines').evaluate(list => list.scrollWidth - list.clientWidth);
+  const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(Math.max(...q5.code.split('\n').map(line => line.length))).toBe(49);
+  if (project === 1) expect(await cut()).toBeLessThanOrEqual(0);
+  if (project === 0) {
+    for (const size of [{ width: 1280, height: 800 }, { width: 1366, height: 768 }]) {
+      await page.setViewportSize(size);
+      await expect(page.locator('.trace-player[data-wide]')).toBeVisible();
+      await expect.poll(cut).toBeLessThanOrEqual(0);
+      expect(await sideways()).toBeLessThanOrEqual(0);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
   await showAnswer(page, t);
 
   // The worked answer's table: all five bands, six rows each, rows numbered 1 … 30 across them.
@@ -237,6 +290,25 @@ test('E13 2566m Q5: band headers in the computer’s table, never ahead of the r
   await page.keyboard.press('PageDown');
   await expect.poll(() => at(dialog)).toBe(rounds.rows[0].start + 1);
   await expect(table.locator('th[scope="rowgroup"]')).toHaveText(bands.slice(0, 1));
+  // char 0: ch_print holds char 0 from its declaration (line 4) until line 12 first runs, which is the next step. Its
+  // box shows the C escape \0 as code and a screen reader hears "no letter (0)"; after line 12 the "was" note says the
+  // same. Never a raw NUL character in the page. The steps come from the trace.
+  const declared = trace.steps.findIndex(step => step.set?.ch_print?.t === 'char');
+  const line12 = trace.steps.findIndex(step => step.line === 12 && step.set?.ch_print);
+  expect(trace.steps[declared]).toMatchObject({ line: 4, kind: 'decl', set: { ch_print: { t: 'char', v: 0 } } });
+  expect(line12).toBe(rounds.rows[0].start + 1);
+  const chPrint = memoryBox(dialog, 'ch_print'); const zero = fill(t.controlChar, { code: 0 });
+  const noNul = async () => expect(await dialog.evaluate(element => element.textContent!.includes(String.fromCharCode(0)))).toBe(false);
+  await expect(chPrint.locator(':scope > code')).toHaveText('\\0');
+  await expect(chPrint.locator(':scope > .trace-sr')).toHaveText(zero);
+  await noNul();
+  await next.click();
+  await expect.poll(() => at(dialog)).toBe(line12 + 1);
+  await expect(chPrint.locator(':scope > span[translate="no"]')).toHaveText(show(states(trace)[line12].ch_print));
+  await expect(chPrint.locator('small code')).toHaveText('\\0');
+  await expect(chPrint.locator('small .trace-sr')).toHaveText(zero);
+  await noNul();
+  // From row 1 (one step in), Next row goes on to rows 2 … 6.
   for (let row = 1; row < 6; row++) await page.keyboard.press('PageDown');
   await expect.poll(() => at(dialog)).toBe(rounds.rows[5].start + 1);
   await expect(table.locator('th[scope="rowgroup"]')).toHaveText(bands.slice(0, 1));

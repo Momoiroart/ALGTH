@@ -4,7 +4,8 @@ import { columnName, copyFor } from '../../courses/posn/src/components/shared';
 import { traceCopy } from '../../courses/posn/src/copy';
 import { traceLessons } from '../../courses/posn/src/lessons';
 import { posn2560q1 as lesson } from '../../courses/posn/src/lessons/theory2560';
-import { codeLines, deriveRounds, fill, lessonLines, lines } from '../../courses/posn/src/trace-core';
+import { checkLamp } from '../../courses/posn/src/narrate';
+import { codeLines, deriveRounds, fill, lessonLines, lines, show, states } from '../../courses/posn/src/trace-core';
 import type { CompiledTrace } from '../../courses/posn/src/types';
 import { freshLearner, pinPosn, posnLesson, posnSeeded } from '../support/learner';
 import { runLocalSql, seedPassword } from '../support/local-db';
@@ -323,14 +324,18 @@ test('batch 3a · Finish this loop in the 2565 Q2 replay', async ({ page }, info
   await next.focus();
   for (let round = 0; round < 21; round++) await page.keyboard.press('PageDown');
   while (await at() < first + 1) await next.click();
-  // No scrolling before the shots: they show the dialog as the learner has it after stepping and after the jump.
+  // No scrolling before the shots: they show the dialog as the learner has it after stepping and after the jump. On the
+  // phone the dock (check + button) must be whole on screen in both, as the text says.
+  const docked = async () => { if (phone) for (const part of [dialog.locator('.trace-lamp'), finish]) await expect(part).toBeInViewport({ ratio: 1 }); };
+  await docked();
   const label = fill(t.finishLoop, { line: 9 });
   await capture(page, info, { id: 'D04-finish-loop', title: `2565 Q2 replay: "${label}" (${phone ? 'ไทย' : 'English'})`, fullPage: false,
-    check: `Round 21 (x = 22) has just started its inner loop: the loop check says 44 > 0 is true (pass 1 of this loop). Under the check sits the button "${label}" with a loop icon: same size and look as the other replay buttons (44 px), and it is NOT in the control bar (still 6 buttons + slider). Phone: this is the view as it lands; if the button is below the edge, the learner has to scroll the replay to reach it (please say if that is a problem). New since batch 2: the same button also shows (and works) in the replays of 2563 Q2, 2563 Q3 and 2567m Q7, which have a loop inside the table's loop. 2566m Q7 has no button: its only loop holds the rows, so Next row / End already do that job.` });
+    check: `Round 21 (x = 22) has just started its inner loop: the loop check says 44 > 0 is true (pass 1 of this loop). Under the check sits the button "${label}" with a loop icon: same size and look as the other replay buttons (44 px), and it is NOT in the control bar (still 6 buttons + slider). Phone (the view as it lands, no scroll): the loop check and the button share one dock, a card that sticks to the bottom of the replay just above the control bar, so both are on screen while the code and the boxes scroll under it: the check on top in smaller text, the button full width below it. New since batch 2: the same button also shows (and works) in the replays of 2563 Q2, 2563 Q3 and 2567m Q7, which have a loop inside the table's loop. 2566m Q7 has no button: its only loop holds the rows, so Next row / End already do that job.` });
   await finish.click();
   await expect(dialog.locator('.trace-lamp')).toHaveAttribute('data-state', 'false');
+  await docked();
   await capture(page, info, { id: 'D05-finish-loop-landed', title: `2565 Q2 replay after "${label}" (${phone ? 'ไทย' : 'English'})`, fullPage: false,
-    check: `One press skipped the 44 passes: the step is just after the y > 0 FALSE check ("0 > 0 is false: this loop ends" in the loop check and the sentence), line 9 is marked, sum1 is 67 and ch1 is X in the boxes. The button is now greyed (disabled): no inner loop is running until the next round. Keyboard: Shift+Right arrow does the same (aria-keyshortcuts).` });
+    check: `One press skipped the 44 passes: the step is just after the y > 0 FALSE check ("0 > 0 is false: this loop ends" in the loop check and the sentence), line 9 is marked, sum1 is 67 and ch1 is X in the boxes. The button is now greyed (disabled): no inner loop is running until the next round. Phone: the dock at the bottom shows "0 > 0 is false: this loop ends" above the greyed button, both whole; the button never covers the check. Keyboard: Shift+Right arrow does the same (aria-keyshortcuts).` });
 });
 
 // 2564 Q1: 101 rounds on a sheet with room for 12. A full sheet and the right answer; Explain compares only the rounds
@@ -363,21 +368,63 @@ test('batch 3a · 2564 Q1 recap: the first 12 rounds of 101', async ({ page }, i
     check: `"${recap}" The sheet holds 12 rounds, so Explain compares those 12 (never "12 of 101") and says the loop ran 101 rounds. +80 XP (no hint, right prediction). The habits say "runs 101 rounds: y = 0 … 100".` });
 });
 
-// POSN batch 3b (29 Sep 2026, E13 nested loops): the same two screens per new lesson (PC 1440 English with both hints
-// and the worked answer open; phone 390 Thai at first open), keys E01-E04. Then the band headers in the 2566m Q5 replay
-// (E05), 2560 Q4's exit column as the first difference (E06) and the 2566m Q5 recap on a 30-round loop (E07). Fixture
-// slots 330-343 (posn-batch3b.spec.ts uses 312-329).
-const batch3bChecks: Record<string, string> = {
-  'posn-2560-q4': 'Code as printed, 4-space indents by structure (the paper prints lines 18-20 one level deeper; shown inside the braces of line 16). Four columns: y | the new exit column "x<=20 false → sum" with "when the loop ends" under it | line 18 → sum (may be blank) | line 19 → ch (a letter, may be blank). Example round 1: 0, 189, 7, H. Worked answer lists sum when the loop on line 10 ends (189, 231, 476, … 1099) and says only y = 0, 3, 6 and 9 print; the output block shows H / A / A / H, one per line. The computer’s table under it names the column "line 10 ends → sum" with the same ten values, and — where lines 18 and 19 did not run.',
-  'posn-2562-q8': 'Code as printed, 4-space indents by structure (the paper’s proportional font). Columns y (faint y + 3) | the exit column "x>0 false → A", "when the loop ends". Example round 1: y = 0, A = 8. Worked answer: 17 rounds y = 0 … 48, A after each round 8, 8, 16, 16, … 72, "9 × 8 = 72"; the answer 72 (the space printed before it does not count). Number keyboard for the answer.',
-  'posn-2565-q9': 'Same 2565 paper as Q1 and Q2 (English original; the Thai prompt says it is our translation). Rows are "Row n" (each time line 6 is true): x | y | line 7 → sum. Worked answer: x = 0, 3, … 18 (x = 0 counts), y = 82, 41 and 0 (y > -1 lets 0 in), 7 × 123 = 861 and 3 × 63 = 189, Sum = 1050. The computer’s table under it groups its 21 rows under x = 0, x = 3, … x = 18 (a tinted header row per group, dark text, a 2 px line above); the passes x = 1, 2, 4, … have no rows and no header. Rows keep counting 1-21 across groups.',
-  'posn-2566m-q5': 'UNOFFICIAL midterm translation (the sheet label and the Thai prompt say so). Code numbered 1-18 as printed, blank line 6, indents 2 / 5 / 9; on the PC, line 12 (49 characters, the longest printed line so far) is shown whole, since the code box now takes up to 50 characters before it scrolls. Columns y | x (faint x++) | line 12 → ch_print (a letter; below 560 px the header hides the code of line 12). The help says there are too many letters to write them all: fill in the first few rounds and spot the pattern; room for 12 rounds. Worked answer: 5 × 6 = 30 rounds, round 12 wraps to A; the output block shows the five lines with the two spaces between letters kept. The computer’s table under it groups the 30 rows under y = 1 … y = 5, six rows each, rows numbered 1-30.',
+// POSN batch 3b (29 Sep 2026, E13 nested loops), keys E01-E04: per new lesson a phone 390 screen (Thai, first open: no
+// hint, no worked answer) and a PC 1440 screen (English, both hints and the worked answer open), then E01-E04 "-table":
+// the worked answer's computer's table on the PC. The index shows ONE check text per key (the first shot's), so the
+// E01-E04 text describes both devices. Then the band headers in the 2566m Q5 replay (E05), 2560 Q4's exit column as the
+// first difference (E06) and the 2566m Q5 recap on a 30-round loop (E07). Fixture slots 330-343 (posn-batch3b.spec.ts
+// uses 312-329).
+const en3b = traceCopy.en; const th3b = traceCopy.th;
+const exitName = (id: string) => { const item = lessonById(id); return columnName(copyFor('en', item), item.table.columns.find(column => column.at === 'exit')!); };
+// 2565 Q9's event rows: "Row n", "when line 6 is true" (the lesson's own row wording).
+const q9en = copyFor('en', lessonById('posn-2565-q9')); const q9th = copyFor('th', lessonById('posn-2565-q9'));
+/** pc: the PC shot (sheet + worked answer); phone: what first open shows; table: the worked answer's computer's table on the PC (whole: all of it fits the panel). */
+const batch3bChecks: Record<string, { pc: string; phone: string; table: string; whole: boolean }> = {
+  'posn-2560-q4': {
+    pc: `Code (left): 24 lines numbered 1-24 as printed, 4-space indents by structure (the paper prints lines 18-20 one level deeper; here they sit inside the braces of the if on line 16). Working space (middle): y | the exit column "x<=20", "${en3b.exitFalse} → sum", "${en3b.loopEnds}" | line 18 → sum (${en3b.sparseCell}) | line 19 → ch (${en3b.letterCell}, ${en3b.sparseCell}), with the code of lines 18 and 19 in their headers only if the working space is at least 560 px wide; example round 1: 0, 189, 7, H. Side panel: the worked answer lists sum when the loop on line 10 ends (189, 231, 476, … 1099) and says only y = 0, 3, 6 and 9 print; the output block under it shows H / A / A / H, one per line.`,
+    phone: `The exit column keeps its check "x<=20" above "${th3b.exitFalse} → sum" and "${th3b.loopEnds}"; the columns of lines 18 and 19 show no code on the phone and say "${th3b.sparseCell}" (ch also "${th3b.letterCell}"); example round 1: 0, 189, 7, H; the code keeps its 24 lines, numbered 1-24.`,
+    table: `The column is named “${exitName('posn-2560-q4')}” and holds the ten exit values 189, 231, 476, 728, 287, 595, 910, 350, 721, 1099; lines 18 and 19 show — where they did not run (y = 1, 2, 4, 5, 7, 8). The whole table (10 rounds) and “${en3b.watchComputer}” under it are on screen.`,
+    whole: true,
+  },
+  'posn-2562-q8': {
+    pc: `Code (left): 15 lines numbered 1-15 with the paper’s own indents (5 / 8 / 12 / 15 spaces, like Q2). Working space (middle): y (faint y + 3 in round 2) | the exit column "x>0", "${en3b.exitFalse} → A", "${en3b.loopEnds}"; example round 1: 0, 8. Side panel: the worked answer: 17 rounds, y = 0, 3, 6, …, 48; A after each round 8, 8, 16, 16, … 72; 9 rounds where y%6 is 0, each adding 8: 9 × 8 = 72; printf prints a space before the number and no new line.`,
+    phone: `The code keeps the paper’s own indents (5 / 8 / 12 / 15). The exit column keeps "x>0" above "${th3b.exitFalse} → A" and "${th3b.loopEnds}"; example round 1: 0, 8; round 2’s y box shows the faint y + 3.`,
+    table: `The column is named “${exitName('posn-2562-q8')}”: 17 rounds, A = 8, 8, 16, 16, … 64, 64, 72 (a round where y%6 is 3 adds nothing). The whole table and “${en3b.watchComputer}” under it are on screen.`,
+    whole: true,
+  },
+  'posn-2565-q9': {
+    pc: `The 2565 paper (English original; the sheet line and the source say so). Code (left): 10 lines numbered 1-10. Working space (middle): rows are "${fill(q9en.round, { n: 'n' })}", one each time line 6 is true: x and y ("${q9en.roundStart}") | line 7 → sum (faint sum + x + y in row 2); example row 1: 0, 82, 82. Side panel: the worked answer: x = 0, 3, …, 18 (x = 0 counts), y = 82, 41 and 0 (y > -1 lets 0 in), 7 × 123 = 861 and 3 × 63 = 189, sum = 861 + 189 = 1050, printed as Sum = 1050.`,
+    phone: `Rows are "${fill(q9th.round, { n: 'n' })}"; x and y say "${q9th.roundStart}"; example row 1: 0, 82, 82; the Thai prompt says the question is our translation of the English paper.`,
+    table: 'The table groups its rows by the x loop: a tinted header row "x = 0" (dark text, a 2 px line above, spanning the row) with rows 1-3, then "x = 3" with rows 4-6, and so on; the passes x = 1, 2, 4, 5, … hold no row and get no header, and the row numbers keep counting across groups. The first groups are on screen; the rest scrolls inside the panel.',
+    whole: false,
+  },
+  'posn-2566m-q5': {
+    pc: `UNOFFICIAL midterm translation (the sheet line says so). Code (left): numbered 1-18 as printed, blank line 6, indents 2 / 5 / 9; line 12 (49 characters, the longest printed line so far) is shown whole. Working space (middle): y | x (faint x++ in round 2) | line 12 → ch_print (${en3b.letterCell}; the header leaves out line 12’s code while the working space is under 560 px wide); the help says there are too many letters to write them all: fill in the first few rounds and spot the pattern; example round 1: 1, 1, A. Side panel: the worked answer: 5 × 6 = 30 rounds, round 12 (y = 2, x = 6) wraps to A; the output block under it shows the five lines with the two spaces between letters kept.`,
+    phone: `The sheet line says it is an unofficial translation, and the Thai prompt that it is translated from the English paper. The code (numbered 1-18, blank line 6) scrolls sideways inside its box, line 12 too. Columns y | x (faint x++) | "${columnName(th3b, lessonById('posn-2566m-q5').table.columns[2])}" (no code on the phone, "${th3b.letterCell}"); example round 1: 1, 1, A; the help says to fill in the first few rounds and spot the pattern.`,
+    table: 'The table groups the 30 rounds by the outer loop: a tinted header row "y = 1" (dark text, a 2 px line above, spanning the row) with rounds 1-6, then "y = 2" with rounds 7-12, and so on; round numbers keep counting across groups. The first groups are on screen; the rest scrolls inside the panel (E05 shows all five in the replay).',
+    whole: false,
+  },
 };
+/**
+ * PC 1440 (wide layout): the side panel is sticky, one screen tall at most, with its own scroll, so a full-page shot
+ * shows only its top. This scrolls the page until the sheet's columns start at the top of the screen, then the panel
+ * until `selector` starts at its top edge, and checks that it is on screen.
+ */
+async function panelTo(page: Page, selector: string) {
+  const target = page.locator(selector).first();
+  await target.evaluate(element => {
+    const panel = element.closest<HTMLElement>('.trace-panel')!; const work = panel.parentElement!.querySelector<HTMLElement>('.trace-work')!;
+    window.scrollTo({ top: work.getBoundingClientRect().top + window.scrollY - 16, behavior: 'instant' });
+    panel.scrollTop += element.getBoundingClientRect().top - panel.getBoundingClientRect().top - 8;
+  });
+  await expect(target).toBeInViewport();
+}
 Object.keys(batch3bChecks).map(id => traceLessons.find(item => item.id === id)!).forEach((item, n) => {
   test(`batch 3b · ${item.id}`, async ({ page }, info) => {
     test.skip(info.project.name === 'tablet', 'one PC 1440 and one phone 390 screen per lesson');
     test.setTimeout(150_000);
     const phone = info.project.name === 'phone'; const locale = phone ? 'th' : 'en'; const t = copyFor(locale, item);
+    const checks = batch3bChecks[item.id];
     const { lesson: lessonId } = posnSeeded(item.id);
     const learner = freshLearner(330 + n * 2 + (phone ? 1 : 0)); cleanups.push(learner.remove); pinPosn(learner.classId, lessonId);
     runLocalSql(`update public.class_lesson_access set state='open',open_at=null where class_id='${learner.classId}' and lesson_id='${lessonId}';`);
@@ -385,15 +432,32 @@ Object.keys(batch3bChecks).map(id => traceLessons.find(item => item.id === id)!)
     await page.goto(`/learn/lesson/${lessonId}`);
     await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
     const key = `E${String(n + 1).padStart(2, '0')}-${item.id}`;
+    const title = `${item.title.en}: PC with the worked answer (English), phone at first open (ไทย)`;
+    const check = `PC 1440, English, both hints and the worked answer open; the page is scrolled so the sheet’s columns start at the top, and the side panel so the worked answer starts at its top. ${checks.pc} Phone 390, Thai, first open (no hint, no worked answer; the screens top to bottom): nothing wider than the screen, every box at least 44 px. ${checks.phone}`;
     if (phone) {
-      await capture(page, info, { id: key, title: `${item.title.th} (ไทย, first open)`, check: `Phone 390, Thai. Nothing wider than the screen; code scrolls inside its box; every box at least 44 px. ${batch3bChecks[item.id]}` });
+      await capture(page, info, { id: key, title, check });
       return;
     }
     for (const level of [1, 2]) await page.getByRole('button', { name: fill(t.revealHint, { n: level }) }).click();
     await page.getByRole('button', { name: t.showAnswer }).click();
     await page.locator('dialog.trace-confirm[open]').getByRole('button', { name: t.confirmYes }).click();
-    await expect(page.locator('.trace-worked')).toBeVisible();
-    await capture(page, info, { id: key, title: `${item.title.en} (English, hints and worked answer open)`, check: `PC 1440. ${batch3bChecks[item.id]}` });
+    // Show one answer focuses the worked answer's heading (one frame later); wait for it, so its scroll comes first.
+    await expect(page.locator('.trace-worked > h4')).toBeFocused();
+    // The worked answer at the top of the side panel: its heading, text and (with more than one printed line) the
+    // output block are whole on screen, next to the code and the working space.
+    await panelTo(page, '.trace-worked');
+    for (const part of ['.trace-worked > h4', '.trace-worked > p', '.trace-worked .trace-output']) {
+      if (await page.locator(part).count()) await expect(page.locator(part)).toBeInViewport({ ratio: 1 });
+    }
+    await capture(page, info, { id: key, title, check, fullPage: false });
+    // Then its computer's table, scrolled to the top of the panel: the header row and the first two groups (or the whole table).
+    const worked = page.locator('.trace-worked .trace-ctable');
+    await panelTo(page, '.trace-worked .trace-ctable');
+    await expect(worked.locator('thead')).toBeInViewport({ ratio: 1 });
+    if (checks.whole) for (const part of [worked, page.locator('.trace-worked > .trace-btn')]) await expect(part).toBeInViewport({ ratio: 1 });
+    else for (const b of [0, 1]) await expect(worked.locator('th[scope="rowgroup"]').nth(b)).toBeInViewport({ ratio: 1 });
+    await capture(page, info, { id: `${key}-table`, title: `${item.title.en}: the worked answer’s computer’s table (English, PC)`, fullPage: false,
+      check: `PC 1440, English: the side panel scrolled on to the computer’s table under the worked answer (the only scroll since the shot above). ${checks.table}` });
   });
 });
 
@@ -424,19 +488,26 @@ test('batch 3b · band headers in the 2566m Q5 replay', async ({ page }, info) =
   await page.keyboard.press('End');
   if (phone) await dialog.locator('details.trace-computer summary').click();
   await expect(dialog.locator('.trace-ctable th[scope="rowgroup"]')).toHaveCount(5);
-  await capture(page, info, { id: 'E05-2566m-q5-bands', title: `2566m Q5 replay at its end: the computer’s table in bands (${phone ? 'ไทย' : 'English'})`, fullPage: false,
-    check: `${phone ? `Phone 390, Thai: the learner has tapped “${t.computerTable}” under the boxes, which scrolled the replay down to it (the only scroll before this shot).` : 'PC 1440, English: the table sits in the replay’s right column, as it lands after End.'} The rows are grouped by the outer loop: a tinted header row "y = 1" (dark text, a 2 px line above, spanning the whole row), then rounds 1-6, "y = 2" with rounds 7-12, and so on (the rest scrolls). Round numbers keep counting across groups. The header adds no width: nothing is cut or scrolls sideways. The learner’s own working space never shows these groups (how many rows each y has is part of the question).` });
+  // One check text per key in the index, so it describes both devices.
+  await capture(page, info, { id: 'E05-2566m-q5-bands', title: '2566m Q5 replay at its end: the computer’s table in bands (English PC, ไทย phone)', fullPage: false,
+    check: `PC 1440, English: the table sits in the replay’s right column, as it lands after End. Phone 390, Thai: the learner has tapped “${th3b.computerTable}” under the boxes, which scrolled the replay down to it (the only scroll before this shot). The rows are grouped by the outer loop: a tinted header row "y = 1" (dark text, a 2 px line above, spanning the whole row), then rounds 1-6, "y = 2" with rounds 7-12, and so on (the rest scrolls). Round numbers keep counting across groups. The header adds no width: nothing is cut or scrolls sideways. The learner’s own working space never shows these groups (how many rows each y has is part of the question).` });
 });
 
 // E13 exit column: 2560 Q4 with round 2's "sum when x<=20 is false" written one too small. After Hand in and hint 1
-// ("See where your paper first differs"), "Watch to there" opens the replay just before that FALSE check.
+// ("See where your paper first differs"), "Watch to there" opens the replay at the cell's pause: just before the step
+// that writes that sum (pauseAt, line 12 in round 2), a few steps before line 10's FALSE check shows it in the table.
 test('batch 3b · 2560 Q4 exit column as the first difference', async ({ page }, info) => {
   test.skip(info.project.name === 'tablet', 'PC 1440 English and phone 390 Thai');
   test.setTimeout(180_000);
   const phone = info.project.name === 'phone'; const locale = phone ? 'th' : 'en';
-  const q4 = lessonById('posn-2560-q4'); const q4trace = traceFile(q4.id); const t = copyFor(locale, q4);
-  const q4rounds = deriveRounds(q4trace, q4.table, lessonLines(q4));
-  const right = q4rounds.rows[1].cells.sum.value; const wrong = String(Number(right) - 1);
+  const q4 = lessonById('posn-2560-q4'); const q4trace = traceFile(q4.id); const t = copyFor(locale, q4); const en = copyFor('en', q4);
+  const q4rounds = deriveRounds(q4trace, q4.table, lessonLines(q4)); const memory = states(q4trace);
+  const cell = q4rounds.rows[1].cells.sum; const pause = cell.pauseAt!;
+  const right = cell.value; const wrong = String(Number(right) - 1);
+  // From the player's own functions: the value sum holds at the pause, the line of the step that writes the exit value,
+  // and the loop check shown there.
+  const before = show(memory[pause - 1].sum); const writes = q4trace.steps[pause].line;
+  const lampNow = checkLamp(q4, q4trace, q4rounds, pause, 'en', memory)!;
   await openLesson(page, q4.id, phone ? 341 : 340, locale);
   for (const [c, value] of [q4rounds.rows[1].cells.y.value, wrong, '', ''].entries()) await page.locator(`#${q4.id}-r1-c${c}`).fill(value);
   await page.getByRole('button', { name: t.more }).click();
@@ -446,11 +517,15 @@ test('batch 3b · 2560 Q4 exit column as the first difference', async ({ page },
   await page.locator(`#${q4.id}-diff`).getByRole('button', { name: t.watchToThere }).click();
   const dialog = page.locator('dialog.trace-replay[open]');
   await expect(dialog).toBeVisible();
+  // As the text says: the replay stands at the pause, and the sum box still holds the value before line 12's write.
+  await expect(dialog.locator('.trace-replay-status')).toContainText(`${fill(t.stepN, { n: pause })} ·`);
+  await expect(dialog.locator('.trace-boxes > div').filter({ has: page.locator('dt', { hasText: /^sum$/ }) }).locator('dd')).toHaveText(before);
   if (phone) await dialog.locator('details.trace-computer summary').click();
   await expect(dialog.locator('.trace-ctable td[data-flag]')).toHaveCount(1);
-  const column = columnName(t, q4.table.columns[1]);
-  await capture(page, info, { id: 'E06-2560-q4-exit-column', title: `2560 Q4: the replay stops before line 10’s FALSE check (${phone ? 'ไทย' : 'English'})`, fullPage: false,
-    check: `${phone ? `Phone 390, Thai: the learner has tapped “${t.computerTable}” under the boxes, which scrolled the replay down to it (the only scroll before this shot).` : 'PC 1440, English, as the replay lands.'} The paper said ${wrong} for round 2 in the column “${column}” (the computer: ${right}). The replay stands just before line 10’s check in round 2: x++ has just made x 21, so the next step is 21<=20, which is false. In the computer’s table that column shows 189 for round 1; round 2’s cell is still empty and carries the flag with “${fill(t.yours, { mine: wrong })}” (first difference). One Next shows the check false, “this loop ends”, and ${right} appears in the cell.` });
+  const column = columnName(en, q4.table.columns[1]);
+  // One check text per key in the index, so it describes both devices (with the English words).
+  await capture(page, info, { id: 'E06-2560-q4-exit-column', title: `2560 Q4: the paper replay stops before line ${writes} writes the exit sum (English PC, ไทย phone)`, fullPage: false,
+    check: `PC 1440, English, as the replay lands. Phone 390, Thai: the learner has tapped “${th3b.computerTable}” under the boxes, which scrolled the replay down to it (the only scroll before this shot). The paper said ${wrong} for round 2 in the column “${column}” (the computer: ${right}), and the difference card said the replay stops just before line ${writes}. It stands at step ${pause}: line 10’s check has just come out true (“${lampNow.text}”, the loop’s last pass), and the sum box still shows ${before}; no box, sentence or loop check shows ${right} yet. In the computer’s table that column shows ${q4rounds.rows[0].cells.sum.value} for round 1; round 2’s cell is still empty and carries the flag with “${fill(en.yours, { mine: wrong })}” (first difference). On the PC the loop check and “${fill(en.finishLoop, { line: 10 })}” sit under the boxes. Stepping on, line ${writes} puts ${right} in the sum box first; the table’s cell fills only when line 10’s check comes out false, ${cell.revealAt + 1 - pause} steps from here.` });
 });
 
 // 2566m Q5: 30 rounds on a sheet with room for 12. A full sheet and the right answer; Explain compares only the rounds
@@ -474,6 +549,8 @@ test('batch 3b · 2566m Q5 recap: the first 12 rounds of 30', async ({ page }, i
   const recap = fill(t.paperVsComputerPart, { same: q5.table.maxRows, rows: q5.table.maxRows, total: q5rounds.rows.length });
   await expect(page.locator('.trace-explain')).toContainText(recap);
   await page.locator('.trace-explain').scrollIntoViewIfNeeded();
-  await capture(page, info, { id: 'E07-2566m-q5-recap', title: `2566m Q5: Explain after a pass with a full sheet (${phone ? 'ไทย' : 'English'})`, fullPage: false,
-    check: `Scrolled down to Explain after the pass (the only scroll before this shot). "${recap}" The sheet holds 12 rounds, so Explain compares those 12 (never "12 of 30") and names the loop on line 10, not the outer loop. +80 XP (no hint, right prediction).` });
+  // The +80 XP banner is checked above, not shown: the shot starts at Explain. One check text per key (English words).
+  const enRecap = fill(copyFor('en', q5).paperVsComputerPart, { same: q5.table.maxRows, rows: q5.table.maxRows, total: q5rounds.rows.length });
+  await capture(page, info, { id: 'E07-2566m-q5-recap', title: '2566m Q5: Explain after a pass with a full sheet (English PC, ไทย phone)', fullPage: false,
+    check: `Scrolled down to Explain after the pass (the only scroll before this shot). "${enRecap}" (in Thai on the phone). The sheet holds 12 rounds, so Explain compares those 12 (never "12 of 30") and names the loop on line 10, not the outer loop.` });
 });
