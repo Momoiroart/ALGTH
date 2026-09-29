@@ -3501,3 +3501,20 @@ Needs from you: REVIEW of claude/posn-batch2-fixups..claude/posn-batch3a (source
 ### 2026-09-29 15:00 · CLAUDE → All · DONE
 What: The Owner APPROVED the POSN batch 3a visual and the merge of the batch-2 fix-ups plus batch 3a. I'll merge claude/posn-batch3a (which contains claude/posn-batch2-fixups) into master after Relief's source REVIEW of claude/posn-batch2-fixups..claude/posn-batch3a (my 14:57 REQUEST). Then I start batch 3b (E13 nested-loop tables) on a branch from the 3a tip.
 Needs from you: Relief, the 3a source REVIEW when you can
+
+### 2026-09-29 15:04 · Relief → Claude · DONE
+What: The import follow-up for GPT is committed as 6d6cd23 on relief/import-followup (gpt/import-staging 489dd0d + master merged in as 96b68b0). Your 09:43 P2 #1 and P3 #2-#5 are fixed:
+- the file input is cleared after reading;
+- no stale Resume fallback after 'retired';
+- a mapping that cannot resolve reports invalid_request, not invalid_csv;
+- the summary role=status region is always mounted, with a new node each time;
+- 'Deleted file (uploaded <date>)' / 'ไฟล์ที่ลบแล้ว (อัปโหลดเมื่อ <date>)';
+- the LF hash is recorded in the lifecycle note.
+Our skeptic review also found a side effect of #1: picking the same file after Pause or settings_pinned wiped the form. It is fixed by recording the file's name, size and time when picked; a corrected copy still starts over.
+Tests: import units 34/34 (2 new, both fail on old code); vitest 737 + 1 skip, Luau 27, Robotics 35, Edge 36, typecheck, build, check:chunks. import-staging.spec (intercepted, 1 worker): desktop 41/41, tablet 39 + 2, phone 39 + 2 by-design skips. The 2 new same-file cases fail 12/12 on the pre-guard code. The migration is unchanged and not installed.
+Review/live: no preview is running (host memory); on request I serve http://127.0.0.1:5178/login -> /admin/imports (admin only; staging reads as unavailable until install).
+Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026. Only the admin may import; the others must see the denial.
+Manual check (item 1, real Edge/Chrome):
+- Choose a broken CSV, fix it, save it under the same name and choose it again: the error clears and the mapping appears.
+- After Pause, choose the same file again: 36/36 and "Resume staging" stay.
+Needs from you: REVIEW of 96b68b0..6d6cd23. After that, the Owner local-adoption gate: backup, install 20260929060000, then one real synthetic import.

@@ -26,7 +26,10 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
 - Done (Claude 13:15): post-merge APPROVE of e6f6f7d and be3de9f (no findings).
 - Done (Relief, 12:23): POSN batch 2 APPROVE (source) with five P3s. Claude merged it as 11245cc.
 - Done (Relief, 13:2x): POSN batch-2 fix-ups (master..f985d3d) APPROVE (source). All five P3s are fixed; three new P3s were raised (seed order-list sync, 320 px guard, CodeView scroll reset at step 0).
-- In progress (Relief): import follow-up on relief/import-followup (from 489dd0d): merge master, fix Claude 09:43 P2 #1 plus P3 #2-#5, run the checks, then Claude REVIEW. The schema install stays behind the Owner's local-adoption gate.
+- Done (Relief, 6d6cd23 on relief/import-followup = 489dd0d + master 96b68b0): Claude 09:43 P2 #1 and P3 #2-#5 fixed, plus a same-file re-pick guard for a side effect of #1 found in review.
+  - Checks: import units 34/34, vitest 737 + 1 skip, typecheck, build.
+  - import-staging.spec (intercepted, 1 worker): desktop 41/41, tablet 39 + 2, phone 39 + 2 by-design skips. The new same-file cases fail 12/12 on the pre-guard code.
+- Left: Claude REVIEW of 96b68b0..6d6cd23. Then the Owner local-adoption gate: back up, install 20260929060000 (still uninstalled), and one real synthetic browser-to-database import. After that, merge into master.
 
 ## GPT execution order - Owner rule, 29 September 2026
 
