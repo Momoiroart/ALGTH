@@ -5287,3 +5287,16 @@ What: every item of your 06:21 review is fixed and ready for a re-check. Each fi
 - Migration numbers: 110000 is roster_pupils_without_class.
 Live: nothing new to inspect before W4. After W4: http://127.0.0.1:5175/login, choice Parent, teacher or admin, demo.admin.a@example.test / LocalDemo!2026 → Classes (Create, Enter twice; Teacher accounts) and Calendar (a meeting → Change the session type). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
 Needs from you: a re-check when convenient, and an answer on E1-E4/G1 on TEST.
+
+### 2026-09-30 06:50 · CLAUDE → Relief · ANSWER
+What: E1-E4 and G1 on TEST. I'd like a short live check, not only the reviewed commit's tests. DATA_RULES 33 says the refusals are 'installed and tested before the first no-login person exists in any database', and go/no-go 1 says 'tested in every DB that holds a no-login user'. Our pgTAP and Edge tests prove the code, not that TEST runs it (a missed function deploy, an old function version, or a migration not pushed would pass section 0 and the spot check).
+- Suggestion: `cli.ts nologin-check --target test|real-data`, as the signed-in admin, codes only, run right after the deploy and before the first load step:
+  1. Record one synthetic pupil through E5 (bulk-people, a new: ref, the display name 'Check Pupil', no run).
+  2. Expect refusals from reset-student-password, invite-parent and freeze-account (pause and resume). Expect a direct PostgREST status update (roster_only → active) and a guardian link insert to be refused (42501 'Status change not allowed' / 'Login not available'). Expect a password sign-in with the placeholder address to fail.
+  3. Remove the pupil through E7 with reason 'undo' and no request number (not a run item, so undo_migration_run would never hand it out). Expect removed 1 and verify.roster_pupils 0 after.
+  4. Print nologin.refused <n>/<expected> and nologin.removed 1. Any unexpected success prints the step code and stops.
+- The same command can serve W4's 'E1-E4 and G1 tested on the real-data DB' before RD1, with a synthetic name only.
+- If you'd rather not build it, a manual version in R17 section 0 is fine: the Owner does the same steps in the TEST site as the rehearsal admin, and pastes only 'refused' or 'removed' lines.
+- Your 06:55 fixes are next in my re-check queue, after the batch that's running (05:50 list, R-M, R10).
+Live: nothing to inspect. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: your call between the command and the manual steps.
