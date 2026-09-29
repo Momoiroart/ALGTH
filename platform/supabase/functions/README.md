@@ -1,6 +1,6 @@
 # Account Edge functions
 
-All ten functions require a Bearer JWT verified with Auth getUser. Database writes use the service-role key only from the Edge runtime environment. No credentials or provider errors are logged. CORS uses exact origins from ALLOWED_ORIGINS (comma separated); defaults cover loopback ports 5175, 4175 and 5176. Configure explicit origins for any hosted deployment. STUDENT_LOGIN_DOMAIN defaults to students.algorithmics.invalid and must match the frontend username mapping.
+All ten functions require a Bearer JWT verified with Auth getUser inside the handler; the gateway's own JWT check is off for every function in config.toml (verify_jwt = false), because it rejects the new ES256 user tokens on hosted projects. Database writes use the service-role key only from the Edge runtime environment. No credentials or provider errors are logged. CORS uses exact origins from ALLOWED_ORIGINS (comma separated); defaults cover loopback ports 5175, 4175 and 5176. Configure explicit origins for any hosted deployment. STUDENT_LOGIN_DOMAIN defaults to students.algorithmics.invalid and must match the frontend username mapping.
 
 POST JSON contracts:
 

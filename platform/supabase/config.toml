@@ -381,10 +381,39 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
-# This handler verifies the Bearer JWT with Auth.getUser before any reads or
-# writes. Explicit verification supports current Auth signing keys rather than
-# relying on the gateway's legacy shared-secret JWT check.
+# Every handler verifies the Bearer JWT with Auth.getUser before any reads or
+# writes (createHandler in _shared/handler.mjs). Explicit verification supports
+# current Auth signing keys; the gateway's own check rejects the new ES256 user
+# tokens on hosted projects (Supabase issues 41691, 42244, 42810), so it is off
+# for every function (Relief R11).
+[functions.accept-parent-invite]
+verify_jwt = false
+
+[functions.bulk-people]
+verify_jwt = false
+
+[functions.change-student-password]
+verify_jwt = false
+
+[functions.freeze-account]
+verify_jwt = false
+
+[functions.invite-parent]
+verify_jwt = false
+
+[functions.provision-students]
+verify_jwt = false
+
 [functions.provision-teacher]
+verify_jwt = false
+
+[functions.remove-nologin-people]
+verify_jwt = false
+
+[functions.reset-student-password]
+verify_jwt = false
+
+[functions.sweep-nologin-orphans]
 verify_jwt = false
 
 # [edge_runtime.secrets]
