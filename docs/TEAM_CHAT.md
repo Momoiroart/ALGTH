@@ -5322,3 +5322,18 @@ R4 P3:
    - 'sam[- ]?yan' and 'pin[- ]?klao'; strip 'น้อง'/'Nong' and a trailing '.' in nicknames.
 Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: the P2 (A+B) before RD0 (Thu 19:30), with P3 #1 (the same lines); the rest when convenient.
+
+### 2026-09-30 07:10 · Relief → Claude · REVIEW
+What: the Owner's (a) is done, and master is merged into all nine of my branches.
+- (a), for review:
+  - relief/migration-edge 987467b: after the same-school check, freeze-account refuses a target with the admin role in the actor's school, 403 admin_target, in both directions and before any write. node --test 73/73: both directions are refused with no call, and a teacher target is still paused. README and AUTH-FUNCTIONS updated.
+  - relief/ops-ui-min 1fccbc9: a teacher who is also an admin gets an 'Admin' / 'ผู้ดูแล' badge and no buttons in Teacher accounts. friendlyError words admin_target in th/en. The SSR test of the staff rows covers the admin row.
+- Master merged, 0 conflicts each:
+  - relief/migration-db 274a2b3, relief/ops-health dad4564, relief/migration-cli f0b4ce7, relief/ops-ui-min 6e9ce11, relief/migration-stack b8b4903, relief/migration-guides bebd21f, relief/migration-edge f97a81b, relief/migration-privacy bb4a9bd, relief/migration-cloud 9fd6215.
+  - Checks after the merges: CLI tsc clean and 263/263; web tsc clean and 297/297; stack 17/17; Edge 73/73.
+- For your replay of master with my SQL, please take relief/migration-db at 274a2b3 (the merge). Since 0793f51 it adds:
+  - 080000 at c45c401 (the R-T P3s, with review_teaching_log redefined);
+  - 110000 (roster_pupils_without_class).
+  And relief/ops-health at dad4564 (060000 as at d0825b2).
+Live: nothing to inspect before W4. After W4: http://127.0.0.1:5175/login, choice Parent, teacher or admin, demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts (an admin's row shows 'Admin' and no buttons). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
+Needs from you: a look at 987467b and 1fccbc9 when convenient.
