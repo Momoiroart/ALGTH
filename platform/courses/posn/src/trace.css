@@ -198,6 +198,9 @@
 .trace-boxes dd small{display:block;font:600 13px/1.4 var(--font-body,inherit);color:var(--color-muted)}
 .trace-lamp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .trace-lamp svg{color:var(--color-primary)}
+/* E7 "Finish this loop": right under the lamp it acts on (8 px), as wide as its words; on a phone the words wrap
+   inside the button, so the dialog never scrolls sideways. Size, focus ring and the disabled look come from .trace-btn. */
+.trace-loop-end{justify-self:start;max-width:100%;margin-top:-4px;text-align:start}
 .trace-screen-box{display:grid;gap:4px}
 .trace-screen-box>span{font-weight:800}
 .trace-screen{display:block;background:#10131c;color:#e8f0ff;font:16px/1.5 ui-monospace,Consolas,monospace;border-radius:12px;padding:8px 12px;min-height:44px;white-space:pre-wrap}

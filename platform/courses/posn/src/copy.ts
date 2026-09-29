@@ -44,6 +44,8 @@ export const traceCopy = {
     workedScreen: 'What the program prints:', workedScreenSpaces: 'What the program prints (each · is one space):',
     replayTitle: 'Computer’s turn', watchComputer: 'Watch the computer trace it', replaySource: 'Recorded from this C program compiled with {compiler}. Your browser only replays it.',
     close: 'Close', start: 'Start', back: 'Back one step', next: 'Next step', nextRound: 'Next round', play: 'Play', pause: 'Pause', end: 'End', toPause: 'Go to the pause', showAllLines: 'Show all lines',
+    // E7: the button under the check lamp that plays the rest of the running inner loop (jumps.ts).
+    finishLoop: 'Finish this loop (line {line})',
     replayLabel: 'Replay', stepN: 'Step {n}', stepNofM: 'Step {n} of {m}', sliderText: 'Step {n}, line {line}, round {round}', beforeStart: 'Nothing has run yet.',
     roundNow: 'Round {round} · {var} = {value}', boxes: 'Memory boxes', noValue: 'no value yet', was: 'was {old}',
     loopCheck: 'Loop check', lampTrue: '{filled} is true: round {round} runs', lampFalse: '{filled} is false: the loop ends',
@@ -112,6 +114,7 @@ export const traceCopy = {
     workedScreen: 'สิ่งที่โปรแกรมพิมพ์ออกมา:', workedScreenSpaces: 'สิ่งที่โปรแกรมพิมพ์ออกมา (· แต่ละจุดคือช่องว่าง 1 ช่อง):',
     replayTitle: 'ถึงตาคอมพิวเตอร์', watchComputer: 'ดูคอมพิวเตอร์ไล่โค้ด', replaySource: 'บันทึกจากโปรแกรม C นี้ที่คอมไพล์ด้วย {compiler} เบราว์เซอร์แค่เล่นซ้ำเท่านั้น',
     close: 'ปิด', start: 'เริ่มใหม่', back: 'ย้อนหนึ่งขั้น', next: 'ขั้นต่อไป', nextRound: 'รอบถัดไป', play: 'เล่น', pause: 'หยุด', end: 'ไปตอนจบ', toPause: 'ไปจุดที่หยุด', showAllLines: 'แสดงทุกบรรทัด',
+    finishLoop: 'ไปจนลูปบรรทัด {line} จบ',
     replayLabel: 'รีเพลย์', stepN: 'ขั้นที่ {n}', stepNofM: 'ขั้นที่ {n} จาก {m}', sliderText: 'ขั้นที่ {n} บรรทัด {line} รอบที่ {round}', beforeStart: 'ยังไม่มีอะไรทำงาน',
     roundNow: 'รอบที่ {round} · {var} = {value}', boxes: 'กล่องความจำ', noValue: 'ยังไม่มีค่า', was: 'ค่าเดิม {old}',
     loopCheck: 'ตรวจเงื่อนไขลูป', lampTrue: '{filled} เป็นจริง: ทำรอบที่ {round}', lampFalse: '{filled} เป็นเท็จ: ลูปจบ',

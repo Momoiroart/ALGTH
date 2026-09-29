@@ -1,7 +1,8 @@
 // "Computer's turn": a native modal that replays the recorded MSVC run step by step, never past the
 // current gate (example, hints, the learner's own paper, or everything after a pass / Show one answer).
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { ChevronsRight, CircleCheck, CircleX, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from 'lucide-react';
+import { ChevronsRight, CircleCheck, CircleX, IterationCw, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from 'lucide-react';
+import { loopJump, replayKey } from '../jumps.ts';
 import { checkLamp, narrate, roundOf } from '../narrate.ts';
 import { fill, isCharVar, lines, literal, norm, seekTarget, show, type Reason } from '../trace-core.ts';
 import type { Worksheet } from '../types.ts';
@@ -74,10 +75,15 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
     if (playing) { setPlaying(false); setStopped(true); return; }
     if (canNext) { setStopped(false); setSolved(''); setPlaying(true); }
   };
+  // E7: "Finish this loop" plays the rest of the running inner loop, through seek() like End (null: no button).
+  const loop = loopJump(lesson, trace, code, at);
+  const loopTo = loop?.to ?? null; const canLoop = canNext && loopTo !== null;
+  const finishLoop = () => { if (canNext && loopTo !== null) seek(loopTo); };
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     if ((event.target as HTMLElement).closest('input, textarea, select')) return;
-    const keys: Record<string, () => void> = { ArrowRight: next, ArrowLeft: back, PageDown: nextRound, PageUp: previousRound, Home: () => go(0), End: () => seek(gate.limit) };
-    const act = keys[event.key];
+    const act = replayKey(event.key, event.shiftKey && !!loop, {
+      next, back, nextRound, previousRound, finishLoop, start: () => go(0), end: () => seek(gate.limit),
+    });
     if (act) { event.preventDefault(); act(); }
   };
 
@@ -138,6 +144,11 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
             {lamp ? (lamp.state ? <CircleCheck size={18} aria-hidden="true"/> : <CircleX size={18} aria-hidden="true"/>) : null}
             <strong>{lamp?.label ?? t.loopCheck}:</strong> {lamp ? <Prose text={lamp.text}/> : '—'}
           </p>
+          {loop && (
+            <button type="button" className="trace-btn trace-loop-end" aria-keyshortcuts="Shift+ArrowRight" aria-disabled={!canLoop || undefined} onClick={finishLoop}>
+              <IterationCw size={18} aria-hidden="true"/><span>{fill(t.finishLoop, { line: loop.line })}</span>
+            </button>
+          )}
           <div className="trace-screen-box">
             <span id={`${id}-screen`}>{t.screen}</span>
             <output className="trace-screen" aria-labelledby={`${id}-screen`}>{printed ? <span translate="no" lang="en" dir="ltr">{printed.replace(/\n/g, '↵\n')}</span> : t.nothingPrinted}</output>

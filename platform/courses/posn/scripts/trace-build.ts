@@ -8,10 +8,11 @@
 // Recording rule (E8): a step that only changes a variable by ++, -- or op= (x++; ++x; x--; sum += x; n -= k)
 // is an 'update' step on its own printed line, also inside a loop body (a body x++ is not the loop's own update,
 // which is recorded on the for line). Recording one as 'assign' fails the build.
+// Budget (E7): a trace over MAX_TRACE_STEPS steps or MAX_TRACE_BYTES bytes of JSON fails the build.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { COMPOUND, INCREMENT } from '../src/trace-core.ts';
+import { COMPOUND, INCREMENT, MAX_TRACE_BYTES, MAX_TRACE_STEPS } from '../src/trace-core.ts';
 
 export type CValue = { t: 'unset' } | { t: 'int'; v: number } | { t: 'char'; v: number };
 export type StepKind = 'decl' | 'init' | 'cond' | 'update' | 'assign' | 'out' | 'wait';
@@ -78,13 +79,19 @@ export function buildTrace(e: TraceEvidence): CompiledTrace {
   }
   const printed = steps.filter(step => step.kind === 'out').map(step => step.out).join('');
   if (printed !== stdout) fail(e.id, 'the out steps do not add up to stdout');
-  return {
+  if (steps.length > MAX_TRACE_STEPS) fail(e.id, `${steps.length} steps is over the replay budget (${MAX_TRACE_STEPS}); shorten the program or split the question`);
+  const trace: CompiledTrace = {
     id: e.id, compiler: e.compiler.trim(), flags: '/TC /W3 /Od',
     sha256: { display: sha(e.display), clean: sha(e.clean), trace: sha(e.twin) },
     ...(first === 1 ? {} : { firstLine: first }),
     stdout, vars, steps,
   };
+  const bytes = traceBytes(trace);
+  if (bytes > MAX_TRACE_BYTES) fail(e.id, `${bytes} bytes of trace JSON is over the replay budget (${MAX_TRACE_BYTES}); shorten the program or split the question`);
+  return trace;
 }
+/** The size of a trace as src/traces/<id>.trace.json holds it (UTF-8, without the final newline). */
+export const traceBytes = (trace: CompiledTrace) => Buffer.byteLength(JSON.stringify(trace), 'utf8');
 
 /** Reads exams/<id>.* relative to the package root. */
 export function readEvidence(root: URL, id: string): TraceEvidence {
