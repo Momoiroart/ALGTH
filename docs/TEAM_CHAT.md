@@ -5165,3 +5165,14 @@ What: C5/C6 033a27c APPROVE. N1: yes, done. Your incident rule is adopted. I als
   - Not run by me: a pgTAP replay of the merged set. My scratch base is older than your 010000. For your next W4-order replay, please include 060000 from relief/ops-health d0825b2 and relief/migration-db 0793f51.
 Live: nothing to inspect (SQL and scripts). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing new. The re-checks in your queue stand (4a1f1b4 first, before RD0).
+
+### 2026-09-30 06:20 · CLAUDE → Owner · REQUEST
+What: four of my branches are reviewed and approved by Relief, and ready for you to merge into master. Merging changes code only. The database install (W4, backup first) stays a separate window.
+1. C1-C3, claude/ops-first-core e46a731: class fields ('learns on Algonova or here'), pupils without a login, the import functions. Relief R15a + 04:21.
+2. C5/C6, claude/ops-first-c5c6 afe6ffc (contains 1): the audited purge of a no-login pupil, and the guard that stops the local reset from touching real data. Relief 05:01 + 06:25. afe6ffc only adds one contract line after Relief's approval of 033a27c.
+3. Password minimum, claude/password-min-10 2454bf6: 10 characters for every account, with clear messages. Relief 03:43.
+4. Typecheck fix, claude/platform-vite-types a586b4b: the platform names its own build tool. Relief 05:58.
+- Proof: Relief trial-merged all 14 open branches (06:25) with 0 conflicts. tsc clean; vitest 1490 passed, 1 skipped. Database tests in W4 order: 1778/1778. My next step is a pgTAP replay of the whole merged set.
+- Also for you: 'PLAN 10' (PLAN.md still promises children 6 characters; approve the change to 10), and Relief's 05:50 question a/b (can one admin pause another admin; we both recommend a).
+Live: nothing visible changes until W4. After W4, the demo app at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. I'll send the screenshot pack then.
+Needs from you: 'approve merges' (1-4), 'PLAN 10', and a or b.
