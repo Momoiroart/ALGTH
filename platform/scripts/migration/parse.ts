@@ -231,8 +231,8 @@ export type BranchName = (typeof BRANCH_NAMES)[number];
 // The words that point at each branch in a source label: its short code (SY, PK, EK, ONL), its name (with the
 // spellings in use) or its Thai name.
 const BRANCH_WORDS: Record<BranchName, RegExp> = {
-  Samyan: /(?:^|[^a-z])(?:sy|sam ?yan)(?![a-z])|สามย่าน/u,
-  Pinklao: /(?:^|[^a-z])(?:pk|pin ?klao)(?![a-z])|ปิ่นเกล้า/u,
+  Samyan: /(?:^|[^a-z])(?:sy|sam[- ]?yan)(?![a-z])|สามย่าน/u,
+  Pinklao: /(?:^|[^a-z])(?:pk|pin[- ]?klao)(?![a-z])|ปิ่นเกล้า/u,
   Ekkamai: /(?:^|[^a-z])(?:ek|ea?kk?amai)(?![a-z])|เอกมัย/u,
   Online: /(?:^|[^a-z])(?:onl|on[-–— ]?line)(?![a-z])|ออน ?ไลน์/u,
 };

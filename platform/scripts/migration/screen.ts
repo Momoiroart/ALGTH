@@ -13,12 +13,16 @@ const fold = (text: string) => plain(text).toLowerCase();
 // Meeting services, and the words that introduce a passcode or a LINE contact (English and Thai). A passcode word
 // counts with digits glued to it too (Passcode4821, pw4821). 'line' and 'ไลน์' inside 'on-line', 'On–line', 'on line',
 // 'ออนไลน์', 'ออน ไลน์' or 'ออฟไลน์' are the Online branch, not LINE (Claude 04:22 P3 #1, 05:17 P3 #4). But 'line' before
-// an ID or ':', '#', '=', '@', and 'on line' after a contact verb ('Contact on LINE: …', 'Find us on LINE …'), are a
-// LINE contact again (Claude 05:17 P2).
+// an ID or ':', '=', '@' or '#' (not '#' and a short number, as in 'On-line #2'; 06:53 P3 #1), 'on line' after a contact
+// verb ('Contact on LINE: …', 'Find us on LINE …'; 05:17 P2), and 'on line' before an ID-shaped token (06:53 P2) are a
+// LINE contact again, and so is 'on LINE' in capitals, the app's own name (contactReason).
 const WORDS = new RegExp([
   String.raw`zoom|meet\.google|google\s?meet|\bmeet\b|jitsi|\bteams\b|webex|gather\.town`,
   String.raw`\b(?:pass(?:code|word|wd)?|pwd|pw)(?![a-z])|\bp\/w\b`,
-  String.raw`(?<!\bon[-–— ]?)\bline\b|\bline ?(?:id\b|[:#=@])`,
+  String.raw`(?<!\bon[-–— ]?)\bline\b|\bline ?(?:id\b|[:=@]|#(?! ?[0-9๐-๙]{1,2}(?![0-9๐-๙])))`,
+  // 'on line' followed by an ID-shaped token: a letter, and a digit or an inner . or _ (Claude 06:53 P2 (A)). Bounded,
+  // so a 100k cell takes milliseconds.
+  String.raw`(?:\bon[-–— ]?line\b|ออน ?ไลน์)[^\p{L}\p{Nd}]{0,3}(?=[a-z0-9._-]{0,40}[a-z])(?=[a-z0-9._-]{0,40}(?:\d|[._][a-z0-9]))[a-z0-9._-]{3,}`,
   String.raw`(?:\b(?:add|contact|chat|message|msg|find|dm|text|call)|ติดต่อ|แอด|ทัก)(?: ?(?:us|me|kru|teacher|ครู))? ?on[-–— ]?line\b`,
   String.raw`รหัส|ไอดี|(?<!ออน ?|ออฟ ?)ไลน์|ลิงก์|ลิ้งค์|ลิงค์|ลิ้ง|ซูม|พาส|มีท|ทีมส์`,
 ].join('|'), 'u');
@@ -70,10 +74,12 @@ export function holdsAddress(text: string): boolean {
  * Which rule finds a contact in the text, as a fixed word the CLI may print (Claude 04:22 P3 #6): an address or Meet
  * code, a meeting word or labelled ID, or a long number; null when none does.
  */
+// 'on LINE' with LINE in capitals is the app, whatever follows (Claude 06:53 P2 (B)); read on the case-kept text.
+const ON_LINE_APP = /\b[Oo]n[-–— ]?LINE\b/u;
 export function contactReason(text: string): 'address' | 'meeting_word' | 'long_number' | null {
   const value = fold(text);
   if (LINK.test(value) || MEET_CODE.test(value) || SPACED_MEET_CODE.test(plain(text))) return 'address';
-  if (WORDS.test(value) || LABELLED.test(value)) return 'meeting_word';
+  if (WORDS.test(value) || LABELLED.test(value) || ON_LINE_APP.test(plain(text))) return 'meeting_word';
   return LONG_NUMBER.test(joinDigits(value)) ? 'long_number' : null;
 }
 

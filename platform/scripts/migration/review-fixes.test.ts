@@ -475,3 +475,42 @@ describe("Claude's 06:21 review of R4: P3 #1-#5", () => {
     expect(tab(repeated, '05-branches')[0].codes).toBe('ab12');
   });
 });
+
+describe("Claude's 06:53 review of R4: 'on LINE <id>' (P2) and P3 #1, #3, #5", () => {
+  const tab = (result: ReturnType<typeof project>, name: string) => result.tabs.find(t => t.name === name)!.rows;
+  it("refuses a LINE ID after 'on LINE', with or without a verb, colon or ID word", () => {
+    for (const bad of ['ครูเอ on LINE kru_a', 'Contact Kru A on LINE kru_a', 'Follow us on LINE kru_a', 'Add friend on LINE kru_a', 'เพิ่มเพื่อน on LINE kru_a',
+      'Kru A on LINE (kru_a)', 'Room 3 (on LINE kru_a)', 'On LINE somchai99', 'Samyan on LINE kru_a', 'on–line kru_a', 'ครูเอ ออน ไลน์ kru_a',
+      'on line somchai99', 'on-line kru.a', 'On LINE krua']) {
+      expect(holdsContact(bad), bad).toBe(true);
+      expect(decide.canonicalName(bad), bad).toBeNull();
+    }
+    for (const fine of ['Python Start On-line Sat 10:00', 'ON LINE 2', 'On-line #1', 'On line #2', 'Python Start On-line #2', 'Online Room 2', 'ออนไลน์ 1',
+      'On-line 2', 'Python Start (On-line)'])
+      expect(holdsContact(fine), fine).toBe(false);
+  });
+  it('pins each contact verb and object, and each ID mark after line (#3)', () => {
+    for (const bad of ['add on line krua', 'contact on line krua', 'chat on line krua', 'message on line krua', 'msg on line krua', 'find on line krua',
+      'dm on line krua', 'text on line krua', 'call on line krua', 'ติดต่อ on line krua', 'แอด on line krua', 'ทัก on line krua',
+      'add us on line krua', 'add me on line krua', 'add kru on line krua', 'add teacher on line krua', 'แอดครู on line krua',
+      'line #krua', 'line =krua', 'line @krua', 'line: krua', 'line id krua'])
+      expect(holdsContact(bad), bad).toBe(true);
+    for (const bad of ['Room 81-234', 'Room 12-345']) expect(holdsContact(bad), bad).toBe(true);
+    expect(holdsContact('เทอม \u0e51/2568')).toBe(false);
+  });
+  it('never flags a code-shaped code for name review (#3)', () => {
+    const result = project(base([klass({ code: 'pw12' }), klass({ code: 'id101', days: 'Sun' })]), options);
+    for (const code of ['pw12', 'id101']) expect(String(rowOf(result, '01-running-classes', `cls:${code}`)!.problems), code).not.toContain('name_review');
+  });
+  it("screens 100,000 characters of 'on line' runs in well under a second", () => {
+    for (const cell of ['on line a'.repeat(11_000), 'on-line kru-'.repeat(8_400), 'ออน ไลน์ a'.repeat(10_000), 'on-line-'.repeat(12_500), 'on-line.'.repeat(12_500)]) {
+      const started = performance.now();
+      holdsContact(cell);
+      expect(performance.now() - started, cell.slice(0, 12)).toBeLessThan(500);
+    }
+  });
+  it("reads 'Sam-yan' and 'Pin-klao' as their branches (#5)", () => {
+    expect(decide.branch('Sam-yan')).toBe('Samyan');
+    expect(decide.branch('Pin-klao')).toBe('Pinklao');
+  });
+});

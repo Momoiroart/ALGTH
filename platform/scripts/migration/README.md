@@ -101,6 +101,7 @@ The full run steps for the Owner are in docs/runbooks/migration-runs.md.
   - a plan without the schedule parts (project again);
   - decision rows `project` did not write (`workbook_row_id`), and a running class without run or skip (`decision_missing`);
   - a decision value the validator refuses, at its row and column. A name or nickname refused by the contact screen says which rule refused it: `decision_address` (an address or Meet code), `decision_meeting_word` (a meeting word or labelled ID) or `decision_long_number`. Anything else is `decision_invalid`;
+    - known refusals of names that look ordinary (write them another way): a contact verb before 'online' ('Chat Online', 'Find Teacher Online', 'Add … Online'), 'On-line: Room 1' (write 'Online Room 1'), 'on LINE' in capitals, a level digit before a year range ('Python Start 1 2568-2569') and 'Room 99-100';
   - two classes that end with one code, or a code fix equal to a running-tab code (`duplicate_code`; the row IDs go to `duplicate-codes.json`);
   - room rows that would become one room (one exact name) but differ on sharing (`room_shared_mismatch`; the row IDs go to `room-sharing.json`), since `import_rooms` would keep the first row's flag without a word;
   - a second apply in the same folder (`run_busy`). `apply.lock` names its process, so a lock left by a crash is taken over: it is renamed aside (only one taker can), re-checked and then recreated with `wx`. A lock whose process is alive, or that cannot be read, stays busy.
