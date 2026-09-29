@@ -3,7 +3,8 @@
 Relief R14 (MIGRATION_PLAN 8.6; DATA_RULES rule 28). One page in each language, for the card envelope and the
 teachers' channel. Before printing, the Owner fills in the bracketed items (the site address, the help channel and
 hours), keeps the password lines for the case that applies ([C4] if the forced first password change ships, [no C4]
-if it is cut, cut order 5), then deletes this box and the other case.
+if it is cut, cut order 5), and the moved-class line for its case ([R-M] if teachers move their own sessions ships,
+[no R-M] if it is cut, cut order 4), then deletes this box and the other cases.
 
 ---
 
@@ -31,7 +32,10 @@ if it is cut, cut order 5), then deletes this box and the other case.
 รายงานของผู้ช่วยสอน (TA) ยังส่งในแบบฟอร์มเดิม
 
 ### 3. เวลาเรียนเปลี่ยน หรือมีคาบเพิ่ม
-- **คาบย้ายวันหรือเวลา:** แจ้งผู้ดูแลให้ย้ายคาบในระบบก่อน แล้วจึงรายงานคาบที่ย้ายแล้ว (ย้ายก่อน แล้วค่อยรายงาน)
+- **คาบย้ายวันหรือเวลา:** ย้ายก่อน แล้วค่อยรายงาน
+  - [R-M] เมนู **ตารางเรียน** → เปิดคาบนั้น → **"ย้ายคาบเรียนนี้"** ใส่เวลาที่เรียนจริง (ห่างจากเวลาเดิมไม่เกิน 7 วัน)
+    และจำนวนนาที แล้วแตะ **"บันทึกการแก้ไข"** จากนั้นจึงรายงานคาบนั้น ถ้าเกิน 7 วัน หรือส่งรายงานไปแล้ว ให้แจ้งผู้ดูแล
+  - [no R-M] แจ้งผู้ดูแลให้ย้ายคาบในระบบก่อน แล้วจึงรายงานคาบที่ย้ายแล้ว
 - **คาบพิเศษที่ไม่อยู่ในตาราง:** แตะ **"คาบไม่อยู่ในตาราง?"** เลือก **"ชั้นเรียนเดิม"** แล้วเลือกชั้นเรียน วันที่ เวลาเริ่ม
   และระยะเวลา จากนั้นรายงานตามปกติ ใช้เฉพาะคาบที่สอนเพิ่มจริงเท่านั้น ห้ามใส่ชื่อนักเรียนในชื่อชั้นเรียน
 
@@ -78,8 +82,11 @@ No card before your first class? Teach as usual, and report that class once you 
 Classes from 6 October are reported here only. Teaching assistant (TA) reports stay in the old form.
 
 ### 3. When a class moves, or an extra class happens
-- **A class moved to another day or time:** ask the admin to move it in the platform first, then report the moved
-  class (move first, then report).
+- **A class moved to another day or time:** move it first, then report it.
+  - [R-M] Open **Calendar**, then the session, and tap **"Move this session"**. Enter the time it really took place
+    (within 7 days of the planned one) and its minutes, tap **"Save changes"**, then report it. Past 7 days, or once
+    the report is sent, ask the admin.
+  - [no R-M] Ask the admin to move it in the platform first, then report the moved class.
 - **An extra class that is not on the calendar:** tap **"Class not on the calendar?"**, choose **"Existing class"**,
   then the class, date, start time and length, and report as usual. Use it only for classes you really taught in
   addition. Never put a pupil's name in a class name.
