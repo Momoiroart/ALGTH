@@ -419,6 +419,45 @@ export async function sweepOrphansCommand(io: Io, args: readonly string[], place
   for (const line of counts.lines()) io.out(line);
 }
 
+/**
+ * `sweep-classless --run RUN --request DR-YYYY-NNN (--target NAME | --target test | --url URL --anon-key KEY)`: the
+ * rollback clean-up (runbook section 5; Claude 30 Sep 06:21 R17 P2). A pupil added in the app with 'Add pupil (no
+ * login)' is not a run item, so after the load run's undo it is left in no class. This lists those pupils
+ * (roster_pupils_without_class, migration 20260930110000) and purges them through E7 with the Owner's deletion-request
+ * number, 25 at a time, until none are left or only pupils E7 already failed on remain. A write, so a listed production
+ * target is allowed only from the day before the run's go-live. Counts only: classless.removed, classless.failed.
+ */
+export async function sweepClasslessCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
+  const values = options(args, ['run', 'request', 'target', 'url', 'anon-key']);
+  if (!/^DR-\d{4}-\d{3}$/.test(values.request ?? '')) throw new MigrationError('usage');
+  const run = await openRunPlan(values.run, places);
+  const { session } = await connect(run.real, values, places, { today: bangkokToday(now), goLive: run.plan.go_live });
+  const failed = new Set<string>();
+  let removed = 0;
+  try {
+    for (let round = 0; round < 400; round++) {
+      const listed = await session.rpc<unknown>('roster_pupils_without_class', { p_limit: 100 });
+      // PostgREST returns setof uuid as a flat array; the one-column object form is accepted too.
+      const ids = Array.isArray(listed) ? listed.map(row => typeof row === 'string' ? row : (row as Record<string, unknown> | null)?.roster_pupils_without_class) : null;
+      if (!ids || ids.some(id => typeof id !== 'string' || !UUID.test(id))) throw new MigrationError('db_request_failed');
+      const fresh = (ids as string[]).filter(id => !failed.has(id));
+      if (!fresh.length) break;
+      for (let start = 0; start < fresh.length; start += 25) {
+        const page = fresh.slice(start, start + 25);
+        const reply = await session.edge<unknown>('remove-nologin-people', { user_ids: page, reason: 'request', request: values.request });
+        const done = new Set(reply && typeof reply === 'object' && Array.isArray((reply as { removed?: unknown }).removed) ? (reply as { removed: unknown[] }).removed : []);
+        for (const id of page) if (done.has(id)) removed++; else failed.add(id);
+      }
+    }
+  } finally {
+    await session.signOut();
+  }
+  const counts = new Counts();
+  counts.add('classless.removed', removed);
+  counts.add('classless.failed', failed.size);
+  for (const line of counts.lines()) io.out(line);
+}
+
 /** The counts ops_health returns (migration 20260930060000_ops_health.sql), in its order. */
 export const HEALTH_KEYS = ['reports_waiting', 'reports_waiting_over_48h', 'reports_returned', 'reports_draft_over_48h',
   'sessions_unreported_over_48h', 'teachers_active', 'teachers_never_signed_in', 'classes_without_session_next_7d',

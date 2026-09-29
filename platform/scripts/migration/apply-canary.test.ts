@@ -21,7 +21,7 @@ const token = Array.from(randomBytes(10), byte => String.fromCharCode(97 + byte 
 const mark = (label: string) => `mk${label}${token}`;
 let server: Server, url = '', mode: 'ok' | 'marked' | 'error' | 'clean' = 'ok';
 let healthReply: unknown = null, cutoverReply: unknown = null, cutoverBody: unknown = null, roomsReply: unknown = [], onBegin: (() => void) | null = null;
-let sweepReply: unknown = undefined;
+let sweepReply: unknown = undefined, classlessPages: unknown[][] = [], classlessBodies: unknown[] = [];
 const PEOPLE = ['a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002'];
 const seen: string[] = [];
 
@@ -48,7 +48,11 @@ beforeAll(async () => {
       if (path === '/rest/v1/rpc/ops_health') return send(200, healthReply);
       if (path === '/rest/v1/rpc/set_ops_settings') { cutoverBody = JSON.parse(body); return send(200, cutoverReply); }
       if (path === '/functions/v1/sweep-nologin-orphans') return send(200, sweepReply === undefined ? { ok: true, deleted: 2, failed: [PEOPLE[0], mark('orphan')] } : sweepReply);
-      if (path === '/functions/v1/remove-nologin-people') return send(200, { removed: [PEOPLE[0]], failed: [{ user_id: PEOPLE[1], code: mark('code') }] });
+      if (path === '/rest/v1/rpc/roster_pupils_without_class') return send(200, classlessPages.shift() ?? []);
+      if (path === '/functions/v1/remove-nologin-people') {
+        classlessBodies.push(JSON.parse(body));
+        return send(200, { removed: [PEOPLE[0]], failed: [{ user_id: PEOPLE[1], code: mark('code') }] });
+      }
       if (path === '/rest/v1/rpc/import_link_teachers') {
         if (mode === 'error') return send(409, { code: '23505', message: `Key (email)=(${mark('dberror')})`, details: mark('details'), hint: mark('hint') });
         if (mode === 'clean') return send(200, { linked: 1, existing: 0, missing: [], errors: [] });
@@ -386,5 +390,31 @@ describe('R16 canary: sweep-orphans (Claude 03:13 runbook P3)', { timeout: 60_00
       expect(seen.slice(before).at(-1)).toBe('POST /auth/v1/logout');
     }
     sweepReply = undefined;
+  });
+});
+
+describe('R17 P2 canary: sweep-classless (Claude 06:21)', { timeout: 60_000 }, () => {
+  const sweep = (extra: string[]) => cliRun(['sweep-classless', ...extra, '--url', url, '--anon-key', 'synthetic-anon-key-000000']);
+  it('purges the pupils an undo left in no class through E7 with the DR number, and prints counts only', async () => {
+    mode = 'ok';
+    const folder = runFolder('run-classless');
+    classlessPages = [[PEOPLE[0], PEOPLE[1]], [PEOPLE[1]]];
+    classlessBodies = [];
+    expect(await sweep(['--run', folder, '--request', 'DR-2026-001'])).toEqual({ status: 0, out: ['classless.failed 1', 'classless.removed 1', 'ok'], err: [] });
+    expect(classlessBodies).toEqual([{ user_ids: [PEOPLE[0], PEOPLE[1]], reason: 'request', request: 'DR-2026-001' }]);
+  });
+  it('refuses a missing or malformed request number, or no run, before it signs in', async () => {
+    const folder = runFolder('run-classless-refused'), before = seen.length;
+    for (const extra of [['--run', folder], ['--run', folder, '--request', 'DR-26-1'], ['--run', folder, '--request', 'dr-2026-001'], ['--request', 'DR-2026-001']])
+      expect(await sweep(extra), JSON.stringify(extra)).toEqual({ status: 1, out: [], err: ['error usage'] });
+    expect(seen.length).toBe(before);
+  });
+  it('refuses a list of another shape', async () => {
+    const folder = runFolder('run-classless-shape');
+    for (const page of [[mark('person')], [{ id: PEOPLE[0] }]]) {
+      classlessPages = [page as unknown[]];
+      expect(await sweep(['--run', folder, '--request', 'DR-2026-001'])).toEqual({ status: 1, out: [], err: ['error db_request_failed'] });
+    }
+    classlessPages = [];
   });
 });

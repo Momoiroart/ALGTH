@@ -1,4 +1,4 @@
-// Migration CLI (MIGRATION_PLAN 7.7, 8.6, R17): `node scripts/migration/cli.ts project|apply|verify|undo|cutover|health|sweep-orphans|synthetic-* ...`.
+// Migration CLI (MIGRATION_PLAN 7.7, 8.6, R17): `node scripts/migration/cli.ts project|apply|verify|undo|cutover|health|sweep-orphans|sweep-classless|synthetic-* ...`.
 // Only the handler is imported statically, so even a failure while loading prints a mapped code (rule 25).
 import { runMain } from './handler.ts';
 
@@ -17,6 +17,7 @@ await runMain(async io => {
   if (command === 'health') return (await import('./run-commands.ts')).healthCommand(io, args);
   if (command === 'cutover') return (await import('./run-commands.ts')).cutoverCommand(io, args);
   if (command === 'sweep-orphans') return (await import('./run-commands.ts')).sweepOrphansCommand(io, args);
+  if (command === 'sweep-classless') return (await import('./run-commands.ts')).sweepClasslessCommand(io, args);
   if (command === 'synthetic-exports') return (await import('./synthetic.ts')).syntheticExportsCommand(io, args);
   if (command === 'synthetic-decide') return (await import('./synthetic.ts')).syntheticDecideCommand(io, args);
   throw new MigrationError('usage');

@@ -186,6 +186,16 @@ node scripts/migration/cli.ts cutover --run <run folder> --target real-data|prod
 - A write, so a listed production target is allowed only from the day before that go-live (the Monday load), after its typed project ref and marker check.
 - The saved row is checked (T and pay locks off) and never printed; the output is `cutover.checked 1`. Run it before `verify`, which then shows `verify.cutover_is_go_live 1`.
 
+## Rollback clean-up (runbook section 5)
+
+```powershell
+node scripts/migration/cli.ts sweep-classless --run <load run folder> --request DR-YYYY-NNN --target production|real-data|test
+```
+
+- After the load run's undo, the pupils added in the app with 'Add pupil (no login)' (not run items) are left in no class. This lists them (`roster_pupils_without_class`, migration 20260930110000) and purges them through E7 with the Owner's deletion-request number, 25 at a time.
+- It stops when none are left, or when only pupils that E7 already failed on remain. It prints `classless.removed` and `classless.failed`, never an ID. Run it again while failed is above 0.
+- A write: a listed production target is allowed only from the day before the run's go-live.
+
 ## R16 orphan sweep
 
 ```powershell
