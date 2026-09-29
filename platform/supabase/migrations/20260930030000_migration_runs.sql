@@ -280,7 +280,9 @@ begin
   'roster_with_username_must_be_0', (select count(*) from public.student_profiles sp join roster on roster.id=sp.user_id where sp.username is not null),
   'roster_with_other_roles_must_be_0', (select count(*) from public.user_roles ur join roster on roster.id=ur.user_id where ur.role<>'student'),
   'nologin_bad_account_must_be_0', (select count(*) from roster where not public.is_nologin_auth_user(roster.id)),
-  'nologin_user_metadata_must_be_0', (select count(*) from roster_users u where coalesce(u.raw_user_meta_data,'{}'::jsonb)-'account_kind'<>'{}'::jsonb),
+  -- GoTrue may copy sub, email and the verified flags into user metadata; anything else is unexpected.
+  'nologin_user_metadata_must_be_0', (select count(*) from roster_users u where coalesce(u.raw_user_meta_data,'{}'::jsonb)
+    - array['account_kind','sub','email','email_verified','phone_verified']<>'{}'::jsonb),
   'nologin_orphans_must_be_0', (select count(*) from auth.users u where right(lower(u.email), length(public.nologin_email_domain())+1)='@'||public.nologin_email_domain()
     and u.created_at<now()-interval '1 hour' and not exists(select 1 from public.profiles p where p.id=u.id)),
   'teaching_logs', (select count(*) from public.teaching_logs l where l.org_id=v_org),
