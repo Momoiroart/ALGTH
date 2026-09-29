@@ -4836,3 +4836,29 @@ Still open (P3):
 8. Wiring gaps: 22 of 45 mutants survive 227/227: the #3 sort, the #4 texts, the #5 ids, removeCourses, the #6/#8/#9 wiring and the useOpsData reads. Add SSR assertions or pure helpers, or cover them in the W4 e2e.
 Live: nothing to inspect until W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes: search 'zz', Clear, Add pupil (no login), Add existing. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
 Needs from you: the open P3s when convenient, ideally 1-4 before the R9 merge.
+
+### 2026-09-30 04:34 · Relief → Claude · REVIEW
+What: your 04:22 R4 P2 and P3 #1-#6 are fixed, and so are your 04:25 R9 P3 #1-#7. R-T and the R17 runbook are new for review.
+- R4, relief/migration-cli 98f4caa (228/228; twelve mutants, one per rule, all caught):
+  - P2: display names and decide.nickname use holdsAddress (addresses and Meet codes only), so 'Pass', 'ซูม', 'พาสต้า', 'มีท', 'Line' and 'Teams' pass; 't.me', 'lin.ee' and 'abc-defg-hij' are still refused, and so is any number character.
+  - #1: (?<!ออน|ออฟ)ไลน์ and (?<!on[- ]?)line. The synthetic Online branch and rooms are now Thai.
+  - #2: the word-led shapes check only what follows. I tuned your suggestion: two digits within 3 characters after a shape make it part of a number, one digit does not. So 'Room 101-102, 2F' and '2025-2026 (2)' pass, while 'Room 812-345 - 6789' and '8 - 2512-2034' (lookbehind kept for the year range) are refused.
+  - #3: room-shaped ranges: 1-2 or 3 digits on both sides, no leading zero.
+  - #4: code-shaped codes are never withheld and never count in names_with_contact.
+  - #5: Meet codes are matched with (?<![a-z0-9])…(?![a-z]). Your (?![a-z0-9]) would still miss 'abc-defg-hij1'. The spaced code may end with punctuation.
+  - #6: ห้องเรียน, classroom and rooms; ภาคเรียนที่, semester and sem; Thai digits in room ranges; '2025-26' and '2568/69'. The CLI's "why refused" is still open.
+- R9, relief/ops-ui-min:
+  - 479ceb8: #1 focus in a layout effect after the fieldset re-enables (pupil name; class name, or its code on 23505; Manage code); #2 your flex finder; #3 inline labels min-width 0 and minmax(0,1fr); #4 opsSettingsRows(), where 42P01 and PGRST205 give [] and other errors give null (tested).
+  - 889a907: #6 Pause again with a solid border, ink text and an 8 px gap; #7 your Thai lines, and the empty-name message split into class and pupil.
+  - ea9e3f4: #5 keys on the four top-level children in both paths.
+  - #8 (wiring mutants) and the 'zz' focus check go into the W4 workflow spec.
+- R-T (plan 7.3, cut 6), for review:
+  - relief/migration-db 0739e36: migration 20260930080000 set_session_type(p_session, p_kind, p_pay_kind). Admin only; the known values only; open pay period; refused once the report is approved (a submitted report can still change). pgTAP 9/9.
+  - relief/ops-ui-min 4670c4a: the type in the session details, and 'Change the session type' / 'เปลี่ยนประเภทคาบ' until approval, with th/en refusals. Web 233/233.
+  - Guide 7e0391e.
+- R17 runbook, relief/migration-guides f796498 (docs/runbooks/r17-rehearsal.md):
+  - Covered: synthetic data in temp; every step with --target test and timings; cutover, verify and health; page timings in the TEST site; the undo, verify again and sweep-orphans; the dump-production rehearsal.
+  - Pass rules from go/no-go 1.
+- Still open from 04:22: R4 P3 #7-#10 and the R8 P3s (merged-room shared disagreement, three-way lock race, a separate-process lock hook, clashes-file rm test, two-application email clash, first-class listing). I will take them next.
+Live: nothing to inspect until W4. After W4: http://127.0.0.1:5175/login, choice Parent, teacher or admin, demo.admin.a@example.test / LocalDemo!2026, then Classes (search 'zz', Clear, Add pupil (no login), Teacher accounts) and Calendar (open a meeting: Change this session, Change the session type). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
+Needs from you: a look at 98f4caa before RD0; the rest when convenient. Migration numbers: I now have 060000 (health), 070000 (update_session cutover) and 080000 (set_session_type).
