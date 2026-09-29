@@ -185,9 +185,16 @@ test('phone: Shift+Tab never hides a working-space box under the sticky headers;
   const boxes = await page.locator('.trace-scratch .trace-table input').count();
   expect(boxes).toBe(24);
   // The focused box's centre is the box itself (not the strip or a header cell drawn over it).
+  // '' when the focused box's centre is the box itself; otherwise a short description of what covers it.
   const hidden = () => page.evaluate(() => {
     const box = document.activeElement as HTMLElement; const rect = box.getBoundingClientRect();
-    return document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) !== box;
+    const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) as HTMLElement | null;
+    if (top === box) return '';
+    const describe = (el: Element | null) => el ? `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${[...el.classList].join('.')}` : 'nothing';
+    const strip = document.querySelector('.trace-focus-line'); const cells = [...document.querySelectorAll('.trace-table thead :is(th,td)')];
+    const headBottom = Math.max(0, ...cells.map(cell => cell.getBoundingClientRect().bottom));
+    const section = box.closest('.trace-scratch') as HTMLElement | null;
+    return `${describe(box)} at y=${Math.round(rect.top)}..${Math.round(rect.bottom)} of ${innerHeight} is under ${describe(top)} (parent ${describe(top?.parentElement ?? null)}); strip bottom ${Math.round(strip?.getBoundingClientRect().bottom ?? -1)}, header bottom ${Math.round(headBottom)}, --trace-sticky ${section?.style.getPropertyValue('--trace-sticky')}, scroll-margin-top ${getComputedStyle(box).scrollMarginTop}, scrollY ${Math.round(scrollY)}`;
   });
   const walkUp = async () => {
     await page.locator(`#${q9}-answer`).focus();
@@ -196,7 +203,7 @@ test('phone: Shift+Tab never hides a working-space box under the sticky headers;
       await page.keyboard.press('Shift+Tab');
       const where = await page.evaluate(() => (document.activeElement?.closest('.trace-table') ? 'box' : document.activeElement?.closest('.trace-scratch') ? 'scratch' : 'out'));
       if (where === 'out') break;
-      if (where === 'box') { seen++; await expect.poll(hidden).toBe(false); }
+      if (where === 'box') { seen++; await expect.poll(hidden).toBe(''); }
     }
     expect(seen).toBe(boxes);
   };

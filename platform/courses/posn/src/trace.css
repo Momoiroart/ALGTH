@@ -116,8 +116,9 @@
   .trace-table thead :where(th,td){position:sticky;top:var(--trace-strip,44px);z-index:1}
   .trace-table :where(th,td){padding:3px}
   /* WCAG 2.4.11: a focused box or button scrolls clear of the sticky strip and headers (heights measured by ScratchTable). */
-  .trace-table input{scroll-margin-top:calc(var(--trace-sticky,132px) + 8px)}
-  .trace-scratch .trace-btn{scroll-margin-top:calc(var(--trace-strip,44px) + 8px)}
+  /* Specific enough to beat the shell's `.app-content [id]{scroll-margin-top:24px}` (these boxes and buttons have ids). */
+  .trace-scratch .trace-table input[id]{scroll-margin-top:calc(var(--trace-sticky,132px) + 8px)}
+  .trace-player .trace-scratch .trace-btn{scroll-margin-top:calc(var(--trace-strip,44px) + 8px)}
 }
 /* The code text in the column headers only when the working space itself is wide enough. */
 .trace-scratch{container-type:inline-size}
