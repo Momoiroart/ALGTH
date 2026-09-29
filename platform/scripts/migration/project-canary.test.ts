@@ -1,0 +1,97 @@
+import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, describe, expect, it } from 'vitest';
+import { LAYOUT, type Role } from './layout.ts';
+import { isSafeLine } from './output.ts';
+
+// R4 canary (MIGRATION_PLAN 7.8): the real CLI runs in its own process over four synthetic exports. Every column
+// outside the allow-list holds a "cx" marker; allowed free-text fields hold "ok" markers. Nothing may reach stdout,
+// stderr or a file or folder name; no cx marker, phone or raw ID may reach the workbook or the load plan; and the
+// load plan may only have its allow-listed fields.
+const cli = fileURLToPath(new URL('./cli.ts', import.meta.url));
+const temp = mkdtempSync(join(tmpdir(), 'migration-test-'));
+afterAll(() => rmSync(temp, { recursive: true, force: true }));
+const letters = () => Array.from(randomBytes(10), byte => String.fromCharCode(97 + byte % 26)).join('');
+const token = letters();
+const cx = (label: string) => `cx${label}${token}`;
+const ok = (label: string) => `ok${label}${token}`;
+const PHONE = '0811111111';
+
+function file(role: Role, name: string, rows: Record<number, string>[], mutate?: (text: string) => Buffer) {
+  const { width, headers } = LAYOUT[role];
+  const header = Array.from({ length: width }, (_, index) => headers[index] ?? `Synthetic column ${index}`);
+  const body = rows.map(values => Array.from({ length: width }, (_, index) => values[index] ?? cx(`${role}c${index}x`)));
+  const text = [header, ...body].map(row => row.map(value => `"${value.replaceAll('"', '""')}"`).join(',')).join('\r\n') + '\r\n';
+  const path = join(temp, name);
+  writeFileSync(path, mutate ? mutate(text) : text);
+  return path;
+}
+const exportsFor = (folder: string, mutate?: Partial<Record<Role, (text: string) => Buffer>>) => {
+  mkdirSync(join(temp, folder), { recursive: true });
+  return {
+    classdb: file('classdb', join(folder, 'classdb.csv'), [{
+      2: `${cx('status')} open`, 5: ok('label'), 6: `${ok('course')} Python Start`, 7: '10Aug26', 8: 'ab12', 11: 'Sat', 17: ok('room'),
+      18: '10.00-11.30', 19: ok('branch'), 20: ok('coursetwo'), 21: 'P001', 25: '', 29: '', 42: `'${PHONE}`,
+    }], mutate?.classdb),
+    registrations: file('registrations', join(folder, 'registrations.csv'), [{ 1: 'P001', 7: `ด.ช. ${ok('first')} ${cx('surname')}`, 13: `${cx('engfirst')} ${cx('englast')}` }], mutate?.registrations),
+    applications: file('applications', join(folder, 'applications.csv'), [{ 2: `${ok('mail')}@example.test`, 3: PHONE, 6: cx('appkey'), 42: `${cx('mailtwo')}@example.test` }], mutate?.applications),
+    feedback: file('feedback', join(folder, 'feedback.csv'), [{ 4: '26/9/2026 20:00:00', 6: `AB12 ${cx('classlabel')}`, 8: '26/9/2026 10:00:00' }], mutate?.feedback),
+  };
+};
+const keyFile = join(temp, 'ref-key.txt');
+writeFileSync(keyFile, 'ab'.repeat(32));
+
+function run(inputs: Record<Role, string>, out: string) {
+  mkdirSync(out, { recursive: true });
+  const args = [cli, 'project', '--classdb', inputs.classdb, '--registrations', inputs.registrations, '--applications', inputs.applications,
+    '--feedback', inputs.feedback, '--key', keyFile, '--root', out, '--go-live', '2026-10-06', '--as-of', '2026-10-04'];
+  const result = spawnSync(process.execPath, args, { encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '' }, timeout: 60_000 });
+  const lines = (text: string) => text.split('\n').filter(Boolean);
+  expect(result.stdout + result.stderr).not.toContain(token);
+  expect(result.stdout + result.stderr).not.toContain(PHONE);
+  for (const line of [...lines(result.stdout), ...lines(result.stderr)]) expect(isSafeLine(line), line).toBe(true);
+  return { status: result.status, out: lines(result.stdout), err: lines(result.stderr) };
+}
+const walk = (folder: string) => readdirSync(folder, { recursive: true, encoding: 'utf8' });
+
+describe('R4 canary: project', () => {
+  it('prints counts only and keeps every value outside the allow-list out of every file', () => {
+    const out = join(temp, 'out-ok');
+    const result = run(exportsFor('in-ok'), out);
+    expect(result.status).toBe(0);
+    expect(result.out).toEqual(expect.arrayContaining(['files 4', 'classes.suggested 1', 'pupils 1', 'teachers 1', 'ok']));
+    const names = walk(out);
+    expect(names.filter(name => name.endsWith('.csv'))).toHaveLength(9);
+    for (const name of names) expect(name).not.toContain(token);
+    const run1 = join(out, 'migration', readdirSync(join(out, 'migration'))[0]);
+    const written = names.filter(name => /\.(csv|json)$/.test(name)).map(name => readFileSync(join(out, name), 'utf8')).join('\n');
+    expect(written.match(new RegExp(`cx[a-z0-9]*${token}`, 'g'))).toBeNull();
+    for (const secret of [PHONE, PHONE.slice(1), 'P001']) expect(written).not.toContain(secret);
+    // Allowed fields do flow, so the check above is not vacuous.
+    for (const allowed of [ok('label'), ok('course'), ok('room'), ok('branch'), ok('first'), `${ok('mail')}@example.test`]) expect(written).toContain(allowed);
+    const plan = JSON.parse(readFileSync(join(run1, 'load-plan.json'), 'utf8'));
+    expect(Object.keys(plan).sort()).toEqual(['as_of', 'branches', 'clashes', 'classes', 'courses', 'drift_from', 'go_live', 'pupils', 'rooms', 'teachers', 'version']);
+    expect(Object.keys(plan.classes[0]).sort()).toEqual(['branch_row', 'code', 'course_row', 'ends_on', 'hash', 'members', 'pattern', 'room_row', 'row_id', 'starts_on', 'suggested', 'teacher_row']);
+    expect(Object.keys(plan.teachers[0]).sort()).toEqual(['email', 'hash', 'label', 'ref', 'row_id']);
+    expect(Object.keys(plan.pupils[0]).sort()).toEqual(['display_name', 'hash', 'row_id']);
+    for (const list of ['rooms', 'branches', 'courses']) expect(Object.keys(plan[list][0]).sort()).toEqual(['hash', 'row_id']);
+    const manifest = JSON.parse(readFileSync(join(run1, 'manifest.json'), 'utf8'));
+    expect(manifest.files.map((f: { role: string; sha256: string }) => [f.role, /^[0-9a-f]{64}$/.test(f.sha256)])).toEqual([['classdb', true], ['registrations', true], ['applications', true], ['feedback', true]]);
+  });
+  it('refuses a file that is not UTF-8 before writing anything', () => {
+    const out = join(temp, 'out-bytes');
+    const inputs = exportsFor('in-bytes', { registrations: text => Buffer.concat([Buffer.from(text, 'utf8'), Buffer.from([0xa1, 0xff])]) });
+    expect(run(inputs, out)).toEqual({ status: 1, out: [], err: ['error file_not_utf8'] });
+    expect(walk(out)).toEqual([]);
+  });
+  it('refuses a changed layout with the position only', () => {
+    const out = join(temp, 'out-layout');
+    const inputs = exportsFor('in-layout', { classdb: text => Buffer.from(text.replace('"9cid"', `"${cx('header')}"`), 'utf8') });
+    expect(run(inputs, out)).toEqual({ status: 1, out: [], err: ['error layout_mismatch row 1 column 9'] });
+    expect(walk(out)).toEqual([]);
+  });
+});

@@ -26,6 +26,18 @@ const CODES = [
   'auth_email_exists', 'auth_user_already_exists', 'auth_user_not_found', 'auth_user_banned',
   'auth_invalid_credentials', 'auth_email_not_confirmed', 'auth_weak_password', 'auth_session_expired',
   'auth_bad_jwt', 'auth_not_admin', 'auth_validation_failed', 'auth_over_request_rate_limit', 'auth_failed',
+  // R4 inputs and workbook (positions only).
+  'file_not_utf8', 'layout_mismatch', 'workbook_not_utf8', 'workbook_layout_changed', 'workbook_row_width',
+  'workbook_row_id', 'workbook_invalid_tab', 'decision_invalid', 'decision_missing',
+  // R4 counts: files, entities and diff states.
+  'classdb', 'registrations', 'applications', 'feedback', 'classes', 'candidates', 'suggested', 'teachers',
+  'pupils', 'memberships', 'rooms', 'branches', 'courses', 'reports', 'linked', 'problems', 'tabs', 'clashes',
+  'new', 'changed', 'same', 'carried',
+  // R4 problem codes (MIGRATION_PLAN 7.7).
+  'placeholder_code', 'duplicate_code', 'missing_code', 'code_shape', 'teacher_unmatched',
+  'teacher_multiple_applications', 'teacher_no_login_email', 'pupil_unregistered', 'pupil_duplicate_registration',
+  'name_review', 'weekday_derived', 'multi_day', 'pattern_missing', 'unusual_duration', 'end_date_suspect',
+  'slot_drift', 'class_ended', 'course_unmapped', 'room_unmapped', 'branch_unmapped',
 ] as const;
 
 export type Code = typeof CODES[number];

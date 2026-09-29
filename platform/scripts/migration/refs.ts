@@ -1,7 +1,8 @@
 import { createHmac } from 'node:crypto';
 import { MigrationError } from './errors.ts';
 
-export type RefKind = 'reg' | 'app';
+/** K11 kinds, plus 'tel' for workbook row IDs of teachers without an application (never stored in person_refs). */
+export type RefKind = 'reg' | 'app' | 'tel';
 
 /**
  * The ref key file holds 64 hex characters (32 random bytes). It lives in D:/algth-realdata and in the Owner's
@@ -20,7 +21,7 @@ export function parseRefKey(text: string): Uint8Array {
  */
 export function keyedRef(kind: RefKind, id: string, key: Uint8Array): string {
   if (key.length !== 32) throw new MigrationError('ref_key_invalid');
-  if (kind !== 'reg' && kind !== 'app') throw new MigrationError('ref_id_invalid');
+  if (kind !== 'reg' && kind !== 'app' && kind !== 'tel') throw new MigrationError('ref_id_invalid');
   const normalized = typeof id === 'string' ? id.normalize('NFC').trim().toUpperCase() : '';
   if (!normalized || normalized.length > 200 || /[\u0000-\u001f\u007f]/.test(normalized)) throw new MigrationError('ref_id_invalid');
   return `${kind}:${createHmac('sha256', key).update(`${kind}\u0000${normalized}`, 'utf8').digest('hex').slice(0, 16)}`;
