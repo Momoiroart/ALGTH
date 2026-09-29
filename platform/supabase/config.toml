@@ -226,6 +226,8 @@ enable_confirmations = false
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
 # true, as on the hosted projects (MIGRATION_PLAN 8.1). Staff change passwords through change-own-password, which
 # uses the admin update, so no reauthentication email is needed (C4). Takes effect at the next approved restart (W4).
+# It only covers sessions older than 24 hours: a fresh session can still set a password with PUT /user and no current
+# password. Hosted "require current password" closes that; an Owner decision at W4 (FOUNDATION-CONTRACT, C4).
 secure_password_change = true
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
 max_frequency = "1s"

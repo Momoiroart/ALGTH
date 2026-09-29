@@ -366,13 +366,13 @@ for (const locale of ['en','th'] as const) {
     const copy = locale === 'en' ? {
       forced: 'Choose a new password', voluntary: 'Change my password', card: 'Password on the card', current: 'Current password',
       cardEmpty: 'Type the password on the card.', cardWrong: 'This does not match the card. Check it and try again.',
-      same: 'Choose a password different from the current one.', short: 'This password is too short. Use at least 10 characters.',
+      same: 'Choose a password different from the one on the card.', short: 'This password is too short. Use at least 10 characters.',
       saved: 'New password saved. Please destroy the card now.', changed: /^Password changed\./, cont: 'Continue', back: 'Back', cancel: 'Cancel',
     } : {
       forced: 'ตั้งรหัสผ่านใหม่', voluntary: 'เปลี่ยนรหัสผ่าน', card: 'รหัสผ่านบนบัตร', current: 'รหัสผ่านปัจจุบัน',
-      cardEmpty: 'กรุณาพิมพ์รหัสผ่านบนบัตร', cardWrong: 'รหัสผ่านไม่ตรงกับบนบัตร กรุณาตรวจสอบแล้วลองอีกครั้ง',
-      same: 'กรุณาตั้งรหัสผ่านใหม่ที่ไม่ซ้ำกับรหัสผ่านปัจจุบัน', short: 'รหัสผ่านนี้ยังสั้นเกินไป ใช้อย่างน้อย 10 ตัวอักษร',
-      saved: 'บันทึกรหัสผ่านใหม่แล้ว กรุณาทำลายบัตรได้เลย', changed: /^เปลี่ยนรหัสผ่านแล้ว/, cont: 'ไปต่อ', back: 'กลับ', cancel: 'ยกเลิก',
+      cardEmpty: 'กรุณาพิมพ์รหัสผ่านบนบัตร', cardWrong: 'รหัสผ่านไม่ตรงกับที่พิมพ์ไว้บนบัตร กรุณาตรวจสอบแล้วลองอีกครั้ง',
+      same: 'กรุณาตั้งรหัสผ่านใหม่ที่ไม่ซ้ำกับรหัสผ่านบนบัตร', short: 'รหัสผ่านนี้ยังสั้นเกินไป ใช้อย่างน้อย 10 ตัวอักษร',
+      saved: 'บันทึกรหัสผ่านใหม่แล้ว กรุณาทำลายบัตรทันที', changed: /^เปลี่ยนรหัสผ่านแล้ว/, cont: 'ไปต่อ', back: 'กลับ', cancel: 'ยกเลิก',
     };
     const slot = ['desktop','tablet','phone'].indexOf(info.project.name) * 2 + (locale === 'th' ? 1 : 0) + 6 * info.repeatEachIndex;
     const teacher = freshFirstLoginTeacher(slot);
@@ -387,9 +387,12 @@ for (const locale of ['en','th'] as const) {
     await signIn(page,teacher.email,true,locale,seedPassword);
     await expect(page).toHaveURL(/\/account\/password$/);
     await expect(page.getByRole('heading',{level:1})).toHaveText(copy.forced);
+    await expect(page.getByRole('heading',{level:1})).toBeFocused(); // the page announces itself when it opens
     await expect(page.getByLabel(copy.card)).toBeVisible();
     await expect(page.locator('.app-navigation')).toHaveCount(0);
     await expect(page.locator('.account-password')).toHaveCount(0);
+    await expect(page.locator('.auth-role-switcher')).toHaveCount(0); // its links would only lead back here
+    await expect(page.locator('a.brand')).toHaveAttribute('href','/account/password');
     await expect(page.getByRole('link',{name:copy.cancel})).toHaveCount(0);
     await accessible(page);
     await page.goto('/teach'); await expect(page).toHaveURL(/\/account\/password$/);
@@ -405,6 +408,10 @@ for (const locale of ['en','th'] as const) {
     // A wrong card password goes to the server (one refusal row), and the message sits under the card box.
     await fill('LocalDemo!2025',chosen); await save();
     await expect(page.getByRole('alert')).toHaveText(copy.cardWrong); await expect(page.locator('#current-password')).toBeFocused();
+    expect(readLocalSql(`select must_change_password from public.profiles where id='${teacher.id}'`)).toBe('t');
+    // K20: the card typed as the NEW password (the boxes swapped) is a wrong card password, never a change.
+    await fill(chosen,seedPassword); await save();
+    await expect(page.getByRole('alert')).toHaveText(copy.cardWrong);
     expect(readLocalSql(`select must_change_password from public.profiles where id='${teacher.id}'`)).toBe('t');
 
     await fill(seedPassword,chosen); await save();
@@ -422,6 +429,7 @@ for (const locale of ['en','th'] as const) {
     const box = await link.boundingBox(); expect(box!.width).toBeGreaterThanOrEqual(44); expect(box!.height).toBeGreaterThanOrEqual(44);
     await link.click(); await expect(page).toHaveURL(/\/account\/password$/);
     await expect(page.getByRole('heading',{level:1})).toHaveText(copy.voluntary);
+    await expect(page.getByRole('heading',{level:1})).toBeFocused();
     await expect(page.getByLabel(copy.current)).toBeVisible();
     await accessible(page);
     await page.getByRole('link',{name:copy.cancel}).click(); await expect(page).toHaveURL(/\/teach$/);

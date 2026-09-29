@@ -19,14 +19,40 @@ export const rolePaths: Record<Role, string> = { student: '/learn', parent: '/fa
 export const isStaff = (roles: readonly Role[]) => roles.includes('teacher') || roles.includes('admin');
 /** Where a member of staff lands: the admin space first, as the shell's home does. */
 export const staffHome = (roles: readonly Role[]) => roles.includes('admin') ? '/admin' : '/teach';
+/**
+ * The staff space a person came from to /account/password: the link passes {from: <path>} as router state. A path in
+ * the teaching or admin space that the person may use is kept (so a teacher+admin who came from teaching goes back
+ * there); anything else falls back to staffHome.
+ */
+export function staffReturn(state: unknown, roles: readonly Role[]): string {
+  const from = (state as { from?: unknown } | null)?.from;
+  if (typeof from === 'string' && /^\/(teach|admin)(\/|$)/.test(from)) {
+    if (from.startsWith('/teach') ? roles.includes('teacher') : roles.includes('admin')) return from;
+  }
+  return staffHome(roles);
+}
 /** A flagged teacher or admin still has the card password: the forced first change comes before anything else. */
 export const needsStaffPassword = (profile: Profile | null, roles: readonly Role[]) => !!profile?.must_change_password && isStaff(roles);
 export const STAFF_PASSWORD_PATH = '/account/password';
 type State = { session: Session | null; profile: Profile | null; student: StudentProfile | null; roles: Role[]; status: 'loading' | 'ready' | 'error' };
-type AuthContextValue = State & { locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>; changeFirstPassword: (password: string) => Promise<void>; changeOwnPassword: (current: string, password: string) => Promise<{ othersSignedOut: boolean }> };
+export type AuthState = State;
+type AuthContextValue = State & { locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>; changeFirstPassword: (password: string) => Promise<void>; changeOwnPassword: (current: string, password: string, retry?: boolean) => Promise<{ othersSignedOut: boolean }> };
 const Context = createContext<AuthContextValue | null>(null);
 const empty: State = { session: null, profile: null, student: null, roles: [], status: 'loading' };
 const validRoles: Role[] = ['student', 'parent', 'teacher', 'admin'];
+/**
+ * After a failed profile load. A reload of the same signed-in user keeps what is on screen (RLS stays authoritative,
+ * and the next focus or sign-in reloads again), so a short outage right after saving never replaces a confirmation
+ * with the error view. Only a first load, or another user's, shows the error.
+ */
+export function afterFailedLoad(current: State, session: Session): State {
+  return current.status === 'ready' && current.session?.user.id === session.user.id ? current : { ...empty, session, status: 'error' };
+}
+/** After change-own-password and a read-back of false: the flag is cleared on screen at once (C4), so a failed reload
+ * cannot send the person back to the forced step. */
+export function withStaffPasswordChanged(current: State, userId: string): State {
+  return current.profile && current.profile.id === userId ? { ...current, profile: { ...current.profile, must_change_password: false } } : current;
+}
 
 export function AuthProvider({ children, locale = 'th' }: { children: ReactNode; locale?: 'th' | 'en' }) {
   const [state, setState] = useState<State>(empty);
@@ -53,7 +79,7 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
         if (result.data?.org_id === profile?.org_id) student = result.data as StudentProfile;
       }
       if (generation.current === ticket) setState({ session, profile, roles, student, status: 'ready' });
-    } catch { if (generation.current === ticket) setState({ ...empty, session, status: 'error' }); }
+    } catch { if (generation.current === ticket) setState(current => afterFailedLoad(current, session)); }
   }, []);
   const refresh = useCallback(async () => { const client = await getSupabaseClient(); const { data, error } = await client.auth.getSession(); if (error) throw error; await load(data.session); }, [load]);
   useEffect(() => {
@@ -88,8 +114,12 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     await refresh();
   };
   // Staff (C4): the same rules, then change-own-password; the page shows the result, then this reloads the profile.
-  const changeOwnPassword = async (current: string, password: string) => {
-    const result = await submitOwnPassword(getSupabaseClient, { id: state.session?.user.id || '', email: state.session?.user.email }, current, password);
+  // The read-back has confirmed that the flag is false, so the flag is cleared here at once: a failed reload cannot then
+  // send the person back to the forced step. `retry`: the same form again after "not confirmed" (see password.ts).
+  const changeOwnPassword = async (current: string, password: string, retry = false) => {
+    const userId = state.session?.user.id || '';
+    const result = await submitOwnPassword(getSupabaseClient, { id: userId, email: state.session?.user.email }, current, password, retry);
+    setState(old => withStaffPasswordChanged(old, userId));
     await refresh().catch(() => {});
     return result;
   };

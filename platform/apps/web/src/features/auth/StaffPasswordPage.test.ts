@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { thaiAddressWords } from '../../../../../packages/course-sdk/src/thai-address.ts';
 import * as auth from './AuthProvider';
-import { StaffPasswordPage } from './StaffPasswordPage';
+import { StaffPasswordPage, ownPasswordText } from './StaffPasswordPage';
+import { PasswordFields } from './PasswordFields';
 import { AccountControls } from '../shell/AccountControls';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
@@ -22,7 +23,8 @@ function mockAuth(locale: 'en' | 'th', state: { roles: auth.Role[]; flagged: boo
   } as unknown as ReturnType<typeof auth.useAuth>);
   vi.spyOn(auth, 'useAuthCopy').mockReturnValue((locale === 'en' ? authEn : authTh) as unknown as ReturnType<typeof auth.useAuthCopy>);
 }
-const render = (element: Parameters<typeof createElement>[0]) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(element)));
+const render = (element: Parameters<typeof createElement>[0], entry: string | { pathname: string; state?: unknown } = '/account/password') =>
+  renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [entry] }, createElement(element)));
 const inputs = (html: string) => Object.fromEntries([...html.matchAll(/<input[^>]*>/g)].map(match => [match[0].match(/id="([^"]+)"/)?.[1] ?? match[0].match(/name="([^"]+)"/)?.[1], match[0]]));
 
 describe('staff password page markup', () => {
@@ -31,12 +33,18 @@ describe('staff password page markup', () => {
     it(`${locale}: forced mode asks for the password on the card, has no Cancel, and names the card in the tips`, () => {
       mockAuth(locale, { roles: ['teacher'], flagged: true });
       const html = render(StaffPasswordPage);
-      expect(html).toContain(`<h1 id="staff-password-title">${t.staffForcedTitle}</h1>`);
+      // The heading takes the focus when the page opens (tabindex -1: focusable by script only).
+      expect(html).toContain(`<h1 id="staff-password-title" tabindex="-1">${t.staffForcedTitle}</h1>`);
       expect(html).toContain(`<p>${t.staffForcedBody}</p>`);
       expect(html).toContain(`<label for="current-password">${t.cardPassword}</label>`);
+      // The card box says it is the password used to sign in (still true if a change went through unrecorded).
+      expect(inputs(html)['current-password']).toContain('aria-describedby="current-password-help"');
+      expect(html).toContain(`<small id="current-password-help">${t.cardHint}</small>`);
       expect(html).toContain(`<label for="new-password">${t.staffNewPassword}</label>`);
-      expect(html).toContain(`<label for="confirm-password">${t.confirm}</label>`);
+      expect(html).toContain(`<label for="confirm-password">${t.staffConfirm}</label>`);
       expect(html).toContain(`<li>${t.tips.card}</li>`);
+      expect(html).toContain(`<li>${t.tips.cardLost}</li>`);
+      expect(html).not.toContain(t.tips.forgot);
       expect(html).not.toContain(t.cancel);
       expect(html).not.toContain('staff-password-cancel');
       expect(html).toContain(`>${t.saveNewPassword}</button>`);
@@ -47,14 +55,20 @@ describe('staff password page markup', () => {
     it(`${locale}: voluntary mode asks for the current password and offers Cancel back home`, () => {
       mockAuth(locale, { roles: ['teacher'], flagged: false });
       let html = render(StaffPasswordPage);
-      expect(html).toContain(`<h1 id="staff-password-title">${t.changePassword}</h1>`);
+      expect(html).toContain(`<h1 id="staff-password-title" tabindex="-1">${t.changePassword}</h1>`);
       expect(html).not.toContain(t.staffForcedBody);
       expect(html).toContain(`<label for="current-password">${t.currentPassword}</label>`);
+      expect(html).not.toContain('current-password-help');
       expect(html).not.toContain(t.tips.card);
+      expect(html).not.toContain(t.tips.cardLost);
+      expect(html).toContain(`<li>${t.tips.forgot}</li>`);
       expect(html).toMatch(new RegExp(`<a class="staff-password-cancel" href="/teach"[^>]*>${t.cancel}</a>`));
       vi.restoreAllMocks(); mockAuth(locale, { roles: ['admin', 'teacher'], flagged: false });
       html = render(StaffPasswordPage);
       expect(html).toMatch(/<a class="staff-password-cancel" href="\/admin"/);
+      // Opened from the teaching space (the top-bar link passes {from}), a teacher+admin goes back there.
+      html = render(StaffPasswordPage, { pathname: '/account/password', state: { from: '/teach/calendar' } });
+      expect(html).toMatch(/<a class="staff-password-cancel" href="\/teach\/calendar"/);
     });
   }
   it('gives password managers what they need: a hidden username and the right autocomplete on each box', () => {
@@ -76,7 +90,22 @@ describe('staff password page markup', () => {
     expect(boxes['new-password']).toMatch(/minlength="10"/i);
     expect(boxes['new-password']).toContain('aria-describedby="password-help"');
     expect(html).toMatch(/<form[^>]*novalidate=""/i);
-    expect(html).toContain('aria-pressed="false"');
+    // Phone keyboards never change a password, also when it shows as text: no capital, no autocorrect, no spell check.
+    for (const id of ['current-password', 'new-password', 'confirm-password']) {
+      expect(boxes[id], id).toMatch(/autocapitalize="none"/i);
+      expect(boxes[id], id).toMatch(/autocorrect="off"/i);
+      expect(boxes[id], id).toMatch(/spellcheck="false"/i);
+    }
+  });
+  it('gives each password row its own show button, a toggle with one fixed name', () => {
+    for (const [flagged, cardName] of [[true, authEn.showCard], [false, authEn.showCurrent]] as const) {
+      vi.restoreAllMocks(); mockAuth('en', { roles: ['teacher'], flagged });
+      const html = render(StaffPasswordPage);
+      // The card (or current) box and its button share one row, right after the box.
+      expect(html).toMatch(new RegExp(`<div class="auth-password"><input[^>]*id="current-password"[^>]*/><button type="button" aria-label="${cardName}" aria-pressed="false">`));
+      expect(html).toMatch(new RegExp(`<button type="button" class="auth-toggle" aria-pressed="false"><svg[^>]*aria-hidden="true"[^>]*>.*?</svg><span>${authEn.showNew}</span></button>`));
+      expect(html).not.toContain(authEn.hide);
+    }
   });
   it('puts the tips in a labelled side region after the card', () => {
     mockAuth('en', { roles: ['teacher'], flagged: false });
@@ -92,35 +121,42 @@ describe('"Change my password" in the top bar', () => {
     it(`${locale}: shows for a teacher and an admin, links to the page and keeps its name when only the icon shows`, () => {
       for (const roles of [['teacher'], ['admin', 'teacher']] as auth.Role[][]) {
         vi.restoreAllMocks(); mockAuth(locale, { roles, flagged: false });
-        const html = render(AccountControls);
+        const html = render(AccountControls, '/teach');
         const link = html.match(/<a[^>]*class="account-password"[^>]*>.*?<\/a>/)?.[0] ?? '';
         expect(link).toContain('href="/account/password"');
         expect(link).toContain(`title="${t.changePassword}"`);
         expect(link).toMatch(/<svg[^>]*class="lucide lucide-lock-keyhole"[^>]*aria-hidden="true"/);
         expect(link).toContain(`<span>${t.changePassword}</span>`);
+        expect(html).toContain('class="auth-role-switcher"');
       }
     });
     it(`${locale}: is hidden while the card password is still to be replaced, and for pupils, parents and paused accounts`, () => {
       for (const state of [{ roles: ['teacher'], flagged: true }, { roles: ['admin'], flagged: true }, { roles: ['student'], flagged: false }, { roles: ['parent'], flagged: false }, { roles: ['teacher'], flagged: false, status: 'frozen' }] as const) {
         vi.restoreAllMocks(); mockAuth(locale, { ...state, roles: [...state.roles] });
-        const html = render(AccountControls);
+        const html = render(AccountControls, '/teach');
         expect(html, JSON.stringify(state)).not.toContain('account-password');
         expect(html).toContain(t.signOut);
+        // While flagged, the space switcher is hidden too: its links would only lead back to the password step.
+        if (state.flagged) expect(html, JSON.stringify(state)).not.toContain('auth-role-switcher');
       }
     });
   }
 });
 
 describe('staff password texts', () => {
-  const staffProblems = ['currentEmpty', 'currentWrong', 'samePassword', 'tooManyTries'] as const;
+  const staffProblems = ['currentEmpty', 'currentWrong', 'samePassword', 'tooManyTries', 'staffPending', 'sessionEnded'] as const;
   for (const [name, t] of copies) {
     it(`${name}: every staff message has its own clear text, with a card version for the forced change`, () => {
       const problems = Object.keys(ownPasswordProblemField) as OwnPasswordProblem[];
-      const texts = [...problems.map(problem => t[problem]), t.cardEmpty, t.cardWrong];
+      const texts = [...problems.map(problem => t[problem]), t.cardEmpty, t.cardWrong, t.cardSame, t.cardTooManyTries, t.staffMismatch];
       for (const text of texts) expect(text.length).toBeGreaterThan(8);
       expect(new Set(texts).size).toBe(texts.length);
       for (const problem of staffProblems) expect(t[problem]).toBeTruthy();
       expect(t.tooManyTries).toContain('15');
+      expect(t.cardTooManyTries.startsWith(t.tooManyTries)).toBe(true);
+      // Staff "not confirmed" never suggests another password: Auth may already hold the new one.
+      expect(t.staffPending).toContain(t.saveNewPassword);
+      expect(t.staffPending).not.toBe(t.passwordPending);
     });
   }
   it('says exactly the agreed words', () => {
@@ -131,15 +167,87 @@ describe('staff password texts', () => {
     expect(authEn.staffForcedBody).toBe('The password on the card works for the first sign-in only. Choose a new password to continue.');
     expect(authTh.staffForcedBody).toBe('รหัสผ่านบนบัตรใช้ได้เฉพาะการเข้าสู่ระบบครั้งแรก กรุณาตั้งรหัสผ่านใหม่เพื่อใช้งานต่อ');
     expect(authEn.savedForced).toBe('New password saved. Please destroy the card now.');
-    expect(authTh.savedForced).toBe('บันทึกรหัสผ่านใหม่แล้ว กรุณาทำลายบัตรได้เลย');
+    expect(authTh.savedForced).toBe('บันทึกรหัสผ่านใหม่แล้ว กรุณาทำลายบัตรทันที');
+    expect(authTh.cardWrong).toBe('รหัสผ่านไม่ตรงกับที่พิมพ์ไว้บนบัตร กรุณาตรวจสอบแล้วลองอีกครั้ง');
+    expect([authEn.cardSame, authTh.cardSame]).toEqual(['Choose a password different from the one on the card.', 'กรุณาตั้งรหัสผ่านใหม่ที่ไม่ซ้ำกับรหัสผ่านบนบัตร']);
+    expect([authEn.staffConfirm, authTh.staffConfirm]).toEqual(['Type the new password again', 'พิมพ์รหัสผ่านใหม่อีกครั้ง']);
+    expect([authEn.cardHint, authTh.cardHint]).toEqual(['The same password used to sign in.', 'รหัสผ่านเดียวกับที่ใช้เข้าสู่ระบบ']);
+    expect(authTh.tips.manager).toBe('ให้ตัวจัดการรหัสผ่านของโทรศัพท์ช่วยจำได้');
     expect(authEn.tooManyTries).toBe('Too many tries. Please wait 15 minutes and try again.');
     expect(authTh.tooManyTries).toBe('ลองหลายครั้งเกินไป กรุณารอ 15 นาทีแล้วลองอีกครั้ง');
   });
   it('Thai staff texts use no pronouns', () => {
     const thai = [authTh.changePassword, authTh.staffForcedTitle, authTh.staffForcedBody, authTh.othersNotice, authTh.cardPassword, authTh.currentPassword,
       authTh.staffNewPassword, authTh.saveNewPassword, authTh.currentEmpty, authTh.cardEmpty, authTh.currentWrong, authTh.cardWrong, authTh.samePassword,
-      authTh.tooManyTries, authTh.savedForced, authTh.continueOn, authTh.changedOthers, authTh.changed, authTh.back, authTh.cancel, authTh.tipsTitle, ...Object.values(authTh.tips)];
+      authTh.tooManyTries, authTh.savedForced, authTh.continueOn, authTh.changedOthers, authTh.changed, authTh.back, authTh.cancel, authTh.tipsTitle, ...Object.values(authTh.tips),
+      authTh.cardHint, authTh.staffConfirm, authTh.showCard, authTh.showCurrent, authTh.showNew, authTh.cardSame, authTh.staffMismatch, authTh.cardTooManyTries,
+      authTh.staffPending, authTh.sessionEnded];
     expect(thai.flatMap(thaiAddressWords)).toEqual([]);
     expect(thai.join(' ')).not.toMatch(/ฉัน|ของคุณ|ท่าน/);
+  });
+});
+
+describe('where the staff password page returns, and what a reload does after a change', () => {
+  it('keeps the staff space the person came from, if the person may use it; otherwise the staff home', () => {
+    expect(auth.staffReturn({ from: '/teach/calendar' }, ['admin', 'teacher'])).toBe('/teach/calendar');
+    expect(auth.staffReturn({ from: '/teach' }, ['admin', 'teacher'])).toBe('/teach');
+    expect(auth.staffReturn({ from: '/admin/classes' }, ['admin', 'teacher'])).toBe('/admin/classes');
+    expect(auth.staffReturn(undefined, ['admin', 'teacher'])).toBe('/admin');
+    expect(auth.staffReturn({ from: '/admin' }, ['teacher'])).toBe('/teach');
+    expect(auth.staffReturn({ from: '/teach' }, ['admin'])).toBe('/admin');
+    for (const from of ['/learn', '/family', '//evil.example/teach', '/teacher-x', 'https://evil.example/admin', 42, null]) {
+      expect(auth.staffReturn({ from }, ['teacher']), String(from)).toBe('/teach');
+    }
+  });
+  const session = (id: string) => ({ user: { id } }) as unknown as NonNullable<auth.AuthState['session']>;
+  const ready: auth.AuthState = {
+    status: 'ready', session: session('synthetic-user'), student: null, roles: ['teacher'],
+    profile: { id: 'synthetic-user', org_id: 'synthetic-org', display_name: 'Test Teacher 1', locale: 'en', status: 'active', must_change_password: true },
+  };
+  it('a failed reload of the same user keeps the page (the success panel stays); a first load or another user shows the error', () => {
+    expect(auth.afterFailedLoad(ready, session('synthetic-user'))).toBe(ready);
+    expect(auth.afterFailedLoad({ ...ready, status: 'loading' }, session('synthetic-user')).status).toBe('error');
+    const other = auth.afterFailedLoad(ready, session('other-user'));
+    expect([other.status, other.profile, other.session?.user.id]).toEqual(['error', null, 'other-user']);
+  });
+  it('after a confirmed change the flag is cleared on screen at once, for that person only', () => {
+    expect(auth.withStaffPasswordChanged(ready, 'synthetic-user').profile?.must_change_password).toBe(false);
+    expect(auth.withStaffPasswordChanged(ready, 'other-user')).toBe(ready);
+    expect(auth.withStaffPasswordChanged({ ...ready, profile: null }, 'synthetic-user').profile).toBeNull();
+  });
+});
+
+describe('the staff page messages and the shown new password', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  for (const [locale, t] of copies) {
+    it(`${locale}: the card wording in forced mode, the staff wording for a mismatch, the rest as they are`, () => {
+      expect(['currentEmpty', 'currentWrong', 'samePassword', 'tooManyTries'].map(problem => ownPasswordText(t, problem as OwnPasswordProblem, true)))
+        .toEqual([t.cardEmpty, t.cardWrong, t.cardSame, t.cardTooManyTries]);
+      expect(['currentEmpty', 'currentWrong', 'samePassword', 'tooManyTries'].map(problem => ownPasswordText(t, problem as OwnPasswordProblem, false)))
+        .toEqual([t.currentEmpty, t.currentWrong, t.samePassword, t.tooManyTries]);
+      for (const forced of [true, false]) {
+        expect(ownPasswordText(t, 'mismatch', forced)).toBe(t.staffMismatch);
+        expect(ownPasswordText(t, 'staffPending', forced)).toBe(t.staffPending);
+        expect(ownPasswordText(t, 'sessionEnded', forced)).toBe(t.sessionEnded);
+        expect(ownPasswordText(t, 'pwned', forced)).toBe(t.pwned);
+      }
+    });
+  }
+  it('when shown, both new boxes are plain text that a phone keyboard still leaves alone, and the toggle keeps its name', () => {
+    mockAuth('en', { roles: ['teacher'], flagged: true });
+    const html = renderToStaticMarkup(createElement(PasswordFields, {
+      newLabel: authEn.staffNewPassword, confirmLabel: authEn.staffConfirm, toggleLabel: authEn.showNew, password: 'garden-river-lamp', confirm: 'garden-river-lamp',
+      show: true, errorField: null, errorId: 'own-password-error', message: () => null, onEdit: () => {}, onToggleShow: () => {},
+      passwordInput: { current: null }, confirmInput: { current: null },
+    }));
+    const boxes = inputs(html);
+    for (const id of ['new-password', 'confirm-password']) {
+      expect(boxes[id], id).toContain('type="text"');
+      expect(boxes[id], id).toMatch(/autocapitalize="none"/i);
+      expect(boxes[id], id).toMatch(/autocorrect="off"/i);
+      expect(boxes[id], id).toMatch(/spellcheck="false"/i);
+    }
+    expect(html).toMatch(new RegExp(`<button type="button" class="auth-toggle" aria-pressed="true"><svg[^>]*lucide-eye-off[^>]*>.*?</svg><span>${authEn.showNew}</span></button>`));
+    expect(html).not.toContain(authEn.hide);
   });
 });

@@ -14,17 +14,27 @@
 //  3. A verified MFA factor needs an aal2 token (403 mfa_required; ready for Phase 2 TOTP).
 //  4. The new password: under 10 characters 422 {error:'weak_password', reasons:['length']}; over 72 UTF-8 bytes or a
 //     control character U+0000-U+001F 400 invalid_request; equal to the current one 422 same_password.
-//  5. own_password_gate: 42501 -> 403 staff_required; 5 wrong current passwords in 15 minutes -> 429 too_many_attempts.
+//  5. own_password_gate: 42501 -> 403 staff_required; per person in 15 minutes, 5 wrong current passwords or 10 tries
+//     in all (wrong current passwords and started changes) -> 429 too_many_attempts. It also says whether a change is
+//     OPEN: started by this function (just before its Auth update) within the hour, and not recorded, failed or reset
+//     since (migration 20260930050000).
 //  6. The current password, checked by a password sign-in on a NEW anon client per check (never persisted, never
 //     refreshed, never shared between requests), which must return the caller; that session is signed out (scope
-//     local) in a finally. GoTrue 429 -> 429 too_many_attempts. A wrong current password: the new password is tried
-//     the same way, because a correct one means this is a resend after a lost reply (go to 8); otherwise one
-//     own_password_refused row and 403 current_password_incorrect (409 if that row cannot be written). Anything
-//     else -> 409 operation_failed.
-//  7. auth.admin.updateUserById(caller, {password}). weak_password -> 422 with the reasons limited to length,
-//     characters and pwned (the provider's message is never passed on); any other error -> 409. The flag is untouched.
-//  8. own_password_changed, only after Auth succeeded (K20); an error -> 409, and sending the same form again completes
-//     the change through the resend path of 6.
+//     local) in a finally. GoTrue 429 -> 429 too_many_attempts; anything but a right or wrong password -> 409
+//     operation_failed. A wrong current password: only while a change is open is the new password tried the same
+//     way, because a correct one means the reply of that change was lost (go to 8: the resend). Otherwise one
+//     own_password_refused row, counted by the gate (also when that second check got GoTrue's 429), then 403
+//     current_password_incorrect (429 after a 429; 409 if the row cannot be written).
+//  7. own_password_change_started opens the change (409 if it cannot be written; Auth is then not called), then
+//     auth.admin.updateUserById(caller, {password}). weak_password -> own_password_change_failed (best effort; it
+//     closes the change) and 422 with the reasons limited to length, characters and pwned (the provider's message is
+//     never passed on); any other error -> 409 operation_failed, and the change stays open because Auth may have
+//     applied the password before failing. The flag is untouched.
+//  8. own_password_changed, only after Auth succeeded (K20); the database records only an open change (55000
+//     otherwise). An error -> 409 changed_not_recorded: Auth holds the new password, and sending the same form again
+//     completes the change through the resend of 6. In the resend, 55000 means that no change of this function is
+//     waiting and the "new" password is simply the account's password (the card, for example): that is a wrong
+//     current password, so one own_password_refused row and 403 current_password_incorrect. The flag never clears so.
 //  9. auth.admin.signOut(<caller's token>, 'others'), best effort: other devices lose their refresh tokens (their
 //     access tokens work until they expire, at most 1 hour). GoTrue's admin password update may already have ended
 //     every session of the user, the caller's included; then the caller's session is gone and this sign-out finds
@@ -116,31 +126,43 @@ export function createOwnPasswordHandler(client, settings) {
           if (result?.data?.session) { try { await verifier.auth.signOut({ scope: 'local' }); } catch { /* best effort */ } }
         }
       };
+      // A wrong current password, counted by the gate. Fail closed: a guess that could not be counted is not confirmed
+      // as wrong either (409).
+      const refuse = async (status = 403, code = 'current_password_incorrect') => {
+        checked(await client.rpc('own_password_refused', { p_user: user.id }));
+        throw new ApiError(status, code);
+      };
       const currentCheck = await check(current);
       requireValue(currentCheck !== 'busy', 429, 'too_many_attempts');
       requireValue(currentCheck !== 'failed', 409, 'operation_failed');
       let resend = false;
       if (currentCheck === 'wrong') {
-        const nextCheck = await check(next);
-        requireValue(nextCheck !== 'busy', 429, 'too_many_attempts');
+        // Only an open change can have lost its reply; without one the new password is not even tried.
+        const nextCheck = gate.data.change_open === true ? await check(next) : 'wrong';
         if (nextCheck === 'ok') resend = true;
-        else {
-          // Fail closed: a wrong guess that could not be counted is not confirmed as wrong either.
-          checked(await client.rpc('own_password_refused', { p_user: user.id }));
-          throw new ApiError(403, 'current_password_incorrect');
-        }
+        else if (nextCheck === 'busy') await refuse(429, 'too_many_attempts');
+        else await refuse();
       }
 
-      // 7. The change itself. Nothing in the database moves unless this succeeds.
+      // 7. The change itself, opened in the database first. Nothing else in the database moves unless Auth succeeds.
       if (!resend) {
+        checked(await client.rpc('own_password_change_started', { p_user: user.id }));
         const updated = await client.auth.admin.updateUserById(user.id, { password: next });
         if (updated.error) {
-          if (updated.error.code === 'weak_password' || updated.error.name === 'AuthWeakPasswordError') throw weakPassword(weakReasons(updated.error.reasons));
+          if (updated.error.code === 'weak_password' || updated.error.name === 'AuthWeakPasswordError') {
+            // Nothing changed, so the change is closed (best effort: the reply is 422 either way).
+            try { await client.rpc('own_password_change_failed', { p_user: user.id }); } catch { /* best effort */ }
+            throw weakPassword(weakReasons(updated.error.reasons));
+          }
           throw new ApiError(409, 'operation_failed');
         }
       }
-      // 8. K20: the flag is cleared only now.
-      checked(await client.rpc('own_password_changed', { p_user: user.id }));
+      // 8. K20: the flag is cleared only now, and only for a change this function started.
+      const recorded = await client.rpc('own_password_changed', { p_user: user.id });
+      if (recorded.error) {
+        if (resend && recorded.error.code === '55000') await refuse();
+        throw new ApiError(409, 'changed_not_recorded');
+      }
       // 9. Other devices.
       let othersSignedOut = false;
       try {

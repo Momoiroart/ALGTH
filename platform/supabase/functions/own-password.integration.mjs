@@ -46,22 +46,28 @@ try {
  check(r.status===422&&r.data.error==='weak_password'&&JSON.stringify(r.data.reasons)==='["length"]','9 characters: 422 weak_password [length]');
  r=await call(token,{current_password:card,new_password:card});check(r.status===422&&r.data.error==='same_password','the same password: 422 same_password');
  r=await call(token,{current_password:`${card}x`,new_password:chosen});check(r.status===403&&r.data.error==='current_password_incorrect','a wrong card password: 403');
- const refusals=await service.from('audit_log').select('id').eq('action','account.password_change_refused').eq('entity_id',teacherId);
- check(!refusals.error&&refusals.data.length===1,'one refusal row');
+ const rows=async action=>{const result=await service.from('audit_log').select('detail').eq('action',action).eq('entity_id',teacherId).order('id');assert.ok(!result.error,'audit read failed');return result.data};
+ check((await rows('account.password_change_refused')).length===1,'one refusal row');
+ // K20: the card sent as the new password with a wrong current one is a wrong current password, never a change.
+ r=await call(token,{current_password:`${card}y`,new_password:card});check(r.status===403&&r.data.error==='current_password_incorrect','a wrong current password with the card as the new one: 403');
+ check((await rows('account.password_change_refused')).length===2,'counted as a refusal');
  check(await flag()===true,'refusals leave the flag raised');
+ check((await signIn(address,card)).ok,'the card still signs in (nothing was changed)');
  r=await call(token,{current_password:card,new_password:chosen});
  check(r.status===200&&r.data.ok===true&&typeof r.data.others_signed_out==='boolean','the card password and a new password: 200');
  check(await flag()===false,'the flag is cleared after Auth accepted the password');
+ check((await rows('account.password_change_started')).length===1,'one started row, written before the Auth update');
  check(!(await signIn(address,card)).ok,'the card password no longer works');
  const again=await signIn(address,chosen);check(again.ok,'the new password works');
  const other=await second.c.auth.refreshSession();check(!!other.error,'the other device cannot refresh its session');
  // Pinned for the record (GoTrue's admin password update may end every session, the caller's too): the web signs in
  // again with the new password after a change, so this device stays signed in either way.
  const mine=await first.c.auth.refreshSession();console.log(`# the caller's own refresh after the change: ${mine.error?'refused':'accepted'}; others_signed_out=${r.data.others_signed_out}`);
+ // The same form again after the change was recorded: nothing is waiting, so the card is simply a wrong current
+ // password (the resend of a lost reply is covered by own-password.test.mjs and staff_first_password.test.sql).
  r=await call(again.session.access_token,{current_password:card,new_password:chosen});
- check(r.status===200,'sending the same form again after a lost reply completes without a second update (resend path)');
- const changes=await service.from('audit_log').select('detail').eq('action','account.password_changed').eq('entity_id',teacherId).order('id');
- check(!changes.error&&JSON.stringify(changes.data.map(row=>row.detail))==='[{"forced":true},{"forced":false}]','each change is audited with forced only');
+ check(r.status===403&&r.data.error==='current_password_incorrect','the same form after a recorded change: 403, nothing recorded twice');
+ check(JSON.stringify((await rows('account.password_changed')).map(row=>row.detail))==='[{"forced":true}]','one change, audited with forced only');
  const weak=await service.auth.admin.updateUserById(teacherId,{password:'garden-99'});
  check(weak.error?.code==='weak_password','GoTrue itself refuses a 9-character admin update (minimum 10 after the W4 restart)');
  const staffOnly=await call((await signIn('demo.student.ready@students.algorithmics.invalid','LocalDemo!2026')).session.access_token,{current_password:'LocalDemo!2026',new_password:chosen});

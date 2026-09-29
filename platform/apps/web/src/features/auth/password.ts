@@ -126,13 +126,16 @@ export async function changeFirstPassword(getClient: () => Promise<SupabaseClien
 
 /* ---------- Staff: change-own-password (C4, K20) ---------- */
 
-/** What can go wrong on the staff password page. The PasswordProblem keys keep their student texts; the four staff
- * keys are also auth copy keys (currentEmpty and currentWrong have a card version for the forced first change). */
-export type OwnPasswordProblem = PasswordProblem | 'currentEmpty' | 'currentWrong' | 'samePassword' | 'tooManyTries';
+/** What can go wrong on the staff password page. The rule keys keep their first-password texts; the staff keys are also
+ * auth copy keys (several have a card version for the forced first change). The pupil's "not confirmed" is replaced by
+ * staffPending, whose text never suggests another password: for staff the change may already be in Auth. */
+export type OwnPasswordProblem = Exclude<PasswordProblem, 'passwordPending'> | 'currentEmpty' | 'currentWrong' | 'samePassword' | 'tooManyTries'
+  | 'staffPending' | 'sessionEnded';
 export type OwnPasswordField = 'current' | PasswordField;
 
 export const ownPasswordProblemField: Record<OwnPasswordProblem, OwnPasswordField> = {
-  ...passwordProblemField, currentEmpty: 'current', currentWrong: 'current', samePassword: 'password', tooManyTries: 'form',
+  empty: 'password', short: 'password', long: 'password', hiddenCharacter: 'password', pwned: 'password', weak: 'password', samePassword: 'password',
+  mismatch: 'confirm', currentEmpty: 'current', currentWrong: 'current', tooManyTries: 'form', staffPending: 'form', sessionEnded: 'form',
 };
 
 /** A refused staff password change. */
@@ -158,12 +161,12 @@ export function ownPasswordProblem(current: string, password: string, confirm?: 
 /**
  * Whether editing a box makes the message on screen out of date. The current box clears its own problems and "same
  * as current"; the new password clears its own problems (same as current included) and a mismatch; the second box
- * only a mismatch. "Too many tries" and "not confirmed" stay until the next Save.
+ * only a mismatch. The form-level messages ("too many tries", "not confirmed", "sign-in ended") stay until the next Save.
  */
 export function clearsOwnProblem(edited: 'current' | 'password' | 'confirm', problem: OwnPasswordProblem): boolean {
   if (edited === 'current') return ownPasswordProblemField[problem] === 'current' || problem === 'samePassword';
   if (problem === 'samePassword') return edited === 'password';
-  if (ownPasswordProblemField[problem] === 'current' || problem === 'tooManyTries') return false;
+  if (ownPasswordProblemField[problem] !== 'password' && ownPasswordProblemField[problem] !== 'confirm') return false;
   return clearsProblem(edited, problem as PasswordProblem);
 }
 
@@ -177,33 +180,89 @@ async function edgeErrorCode(error: unknown): Promise<string | null> {
   } catch { return null; }
 }
 
-/** What to tell a member of staff after a refused change. Unknown failures stay "not confirmed". */
+/** What to tell a member of staff after a refused change. Anything unknown, a network error included, is "not
+ * confirmed" (staffPending). */
 export async function ownPasswordFailure(error: unknown): Promise<OwnPasswordProblem> {
-  if (error instanceof OwnPasswordChangeError || error instanceof PasswordChangeError) return error.problem;
+  if (error instanceof OwnPasswordChangeError) return error.problem;
+  if (error instanceof PasswordChangeError) return error.problem === 'passwordPending' ? 'staffPending' : error.problem;
   const code = await edgeErrorCode(error);
   if (code === 'current_password_incorrect') return 'currentWrong';
   if (code === 'same_password') return 'samePassword';
   if (code === 'too_many_attempts') return 'tooManyTries';
-  return passwordFailure(error);
+  const reasons = await weakPasswordReasons(error);
+  if (!reasons) return 'staffPending';
+  if (reasons.includes('length')) return 'short';
+  if (reasons.includes('pwned')) return 'pwned';
+  return 'weak';
 }
+
+/** Edge replies after which Auth may already hold the new password: a 409 (an Auth error, or the record failed), and a
+ * 401 (an earlier change ended this device's session). No reply at all (a network error) is read the same way. */
+const MAYBE_CHANGED = new Set(['operation_failed', 'changed_not_recorded', 'authentication_required']);
 
 /**
  * The staff change: the checks first (no network call on a refusal), then change-own-password, then a read-back that
  * the flag is false. GoTrue's admin password update can end every session of the account, this one included, so the
  * page signs in again with the new password (best effort) and this device stays signed in. Returns whether the
  * function says other devices were signed out.
+ *
+ * When the outcome is unknown (no reply, a 409 or a 401), the new password is tried at once: if it signs in, Auth has
+ * it, and a change that is still flagged, or that the function says it could not record, is completed by sending the
+ * same form once more (the function's resend; it never makes a second Auth update). If it does not sign in, nothing
+ * changed. If that cannot be told either, the page says "not confirmed", and `retry` (the same form sent again after
+ * that) starts with the same test, so a change that already went through is never sent as a new one.
  */
 export async function changeOwnPassword(
-  getClient: () => Promise<SupabaseClient>, user: { id: string; email?: string | null }, current: string, password: string,
+  getClient: () => Promise<SupabaseClient>, user: { id: string; email?: string | null }, current: string, password: string, retry = false,
 ): Promise<{ othersSignedOut: boolean }> {
   const problem = ownPasswordProblem(current, password);
   if (problem) throw new OwnPasswordChangeError(problem);
   const client = await getClient();
-  const { data, error } = await client.functions.invoke('change-own-password', { body: { current_password: current, new_password: password } });
-  if (error) throw new OwnPasswordChangeError(await ownPasswordFailure(error));
-  if (data?.ok !== true) throw new OwnPasswordChangeError('passwordPending');
-  const verified = await client.from('profiles').select('must_change_password').eq('id', user.id).maybeSingle();
-  if (verified.error || verified.data?.must_change_password !== false) throw new OwnPasswordChangeError('passwordPending');
-  if (user.email) { try { await client.auth.signInWithPassword({ email: user.email, password }); } catch { /* the change itself succeeded */ } }
+  const send = () => client.functions.invoke('change-own-password', { body: { current_password: current, new_password: password } });
+  const readFlag = async (): Promise<boolean | null> => {
+    try {
+      const verified = await client.from('profiles').select('must_change_password').eq('id', user.id).maybeSingle();
+      return verified.error || typeof verified.data?.must_change_password !== 'boolean' ? null : verified.data.must_change_password;
+    } catch { return null; }
+  };
+  const newPasswordWorks = async (): Promise<'yes' | 'no' | 'unknown'> => {
+    if (!user.email) return 'unknown';
+    try {
+      const signedIn = await client.auth.signInWithPassword({ email: user.email, password });
+      if (!signedIn.error) return 'yes';
+      return signedIn.error.code === 'invalid_credentials' ? 'no' : 'unknown';
+    } catch { return 'unknown'; }
+  };
+  const settle = async (unrecorded: boolean): Promise<{ othersSignedOut: boolean } | 'no' | 'unknown'> => {
+    const works = await newPasswordWorks();
+    if (works !== 'yes') return works;
+    let othersSignedOut = false;
+    let flag = await readFlag();
+    if (flag !== false || unrecorded) {
+      const again = await send();
+      if (!again.error && again.data?.ok === true) othersSignedOut = again.data.others_signed_out === true;
+      flag = await readFlag();
+    }
+    if (flag !== false) throw new OwnPasswordChangeError('staffPending');
+    return { othersSignedOut };
+  };
+
+  if (retry) {
+    const settled = await settle(false);
+    if (typeof settled === 'object') return settled;
+    if (settled === 'unknown') throw new OwnPasswordChangeError('staffPending');
+    // 'no': the new password does not sign in, so nothing changed: send the form as a new change.
+  }
+  const { data, error } = await send();
+  if (error) {
+    const code = await edgeErrorCode(error);
+    if (code !== null && !MAYBE_CHANGED.has(code)) throw new OwnPasswordChangeError(await ownPasswordFailure(error));
+    const settled = await settle(code === 'changed_not_recorded');
+    if (typeof settled === 'object') return settled;
+    throw new OwnPasswordChangeError(settled === 'no' && code === 'authentication_required' ? 'sessionEnded' : 'staffPending');
+  }
+  if (data?.ok !== true) throw new OwnPasswordChangeError('staffPending');
+  if (await readFlag() !== false) throw new OwnPasswordChangeError('staffPending');
+  await newPasswordWorks();
   return { othersSignedOut: data.others_signed_out === true };
 }

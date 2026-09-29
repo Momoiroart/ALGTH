@@ -105,9 +105,13 @@
 .staff-password-done>svg{color:#1d7a46}:root[data-theme=dark] .staff-password-done>svg{color:#7ddc9f}
 .staff-password-done h1{font-size:24px;margin:0}
 .staff-password-done .auth-primary{min-width:160px}
+/* The show toggles: one fixed name, aria-pressed; the icon and the pressed colours show the state. */
+.auth-card .auth-toggle{display:inline-flex;align-items:center;justify-self:start;gap:8px}
+.auth-card .auth-toggle[aria-pressed=true],.auth-password button[aria-pressed=true]{background:var(--color-primary-soft,#eee7fb);border-color:var(--color-primary,#663bc4);color:var(--color-primary,#5830a8)}
+.staff-password-card h1:focus-visible{outline:3px solid var(--color-primary,#663bc4);outline-offset:2px}
 @media(min-width:1024px){
   .staff-password-layout{width:min(100%,860px);grid-template-columns:minmax(0,520px) minmax(0,300px);justify-content:center;align-items:start;gap:28px}
 }
-/* "Change my password" in the top bar (staff only): icon and text; icon-only below 640 px (platform-shell.css). */
+/* "Change my password" in the top bar (staff only): icon and text; icon-only below 768 px (platform-shell.css). */
 .account-password{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);background:var(--color-surface);color:inherit;border-radius:12px;padding:10px 14px;text-decoration:none;white-space:nowrap}
 .account-password.active{border-color:var(--color-primary,#663bc4);color:var(--color-primary,#663bc4)}

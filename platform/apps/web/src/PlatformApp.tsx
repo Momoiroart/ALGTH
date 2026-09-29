@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
 import { Blocks, BookOpen, CalendarDays, Globe2, Heart, Home, KeyRound, LayoutDashboard, Palette, Users, type LucideIcon } from 'lucide-react';
-import { AuthProvider, STAFF_PASSWORD_PATH, needsStaffPassword, staffHome, useAuth, type Role } from './features/auth/AuthProvider';
+import { AuthProvider, STAFF_PASSWORD_PATH, needsStaffPassword, staffReturn, useAuth, type Role } from './features/auth/AuthProvider';
 import { RoleGate } from './features/auth/RoleGate';
 import { LoginPage } from './features/auth/LoginPage';
 import { FirstPasswordPage } from './features/auth/FirstPasswordPage';
@@ -45,9 +45,12 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const auth = useAuth(); const location = useLocation(); const health = usePlatformHealth(); const t = language === 'en' ? en : th;
   const workspace = location.pathname.includes('/lesson/') || location.pathname.startsWith('/studio');
   const scenePage = location.pathname === '/login'; useHashScroll();
-  // The staff password page (C4) belongs to no role's space: there the shell shows the person's home space.
+  // The staff password page (C4) belongs to no role's space: there the shell shows the space the person came from
+  // (the top-bar link passes it), else the staff home space.
   const accountPage = location.pathname === STAFF_PASSWORD_PATH;
-  const activeRole: Role = accountPage ? (staffHome(auth.roles) === '/admin' ? 'admin' : 'teacher') : location.pathname.startsWith('/admin') ? 'admin' : location.pathname.startsWith('/teach') ? 'teacher' : location.pathname.startsWith('/family') ? 'parent' : 'student';
+  const activeRole: Role = accountPage ? (staffReturn(location.state, auth.roles).startsWith('/admin') ? 'admin' : 'teacher') : location.pathname.startsWith('/admin') ? 'admin' : location.pathname.startsWith('/teach') ? 'teacher' : location.pathname.startsWith('/family') ? 'parent' : 'student';
+  // While the card password still has to be replaced, every link leads to the password step, the brand included.
+  const flagged = needsStaffPassword(auth.profile, auth.roles);
   const base = activeRole === 'admin' ? '/admin' : '/teach'; const onAccounts = location.hash === '#accounts';
   const nav: { to: string; label: string; icon: LucideIcon; end?: boolean; active?: boolean }[] = activeRole === 'student' ? [
     { to: '/learn', label: t.nav.home, icon: Home, end: true },
@@ -62,8 +65,8 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     { to: `${base}/classes#accounts`, label: t.nav.studentAccounts, icon: KeyRound, active: location.pathname === `${base}/classes` && onAccounts },
   ];
   // No navigation while a teacher or admin still has the card password: every page leads to the password step.
-  const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname) && !needsStaffPassword(auth.profile, auth.roles);
-  return <div className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}`}><ThemeSync/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={!auth.session ? '/login' : auth.roles.includes(activeRole) ? roleHome[activeRole] : homeFor(auth.roles)} className="brand"><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav className="app-navigation" aria-label={t.nav.main}>{nav.map(({ icon: Icon, active, ...item }) => active === undefined
+  const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname) && !flagged;
+  return <div className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}`}><ThemeSync/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={!auth.session ? '/login' : flagged ? STAFF_PASSWORD_PATH : auth.roles.includes(activeRole) ? roleHome[activeRole] : homeFor(auth.roles)} className="brand"><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav className="app-navigation" aria-label={t.nav.main}>{nav.map(({ icon: Icon, active, ...item }) => active === undefined
     ? <NavLink key={item.to} to={item.to} end={item.end}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></NavLink>
     : <Link key={item.to} to={item.to} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>)}</nav>}<main className="app-content" id="main-content" tabIndex={-1}><Routes>
     <Route path="/login" element={<LoginPage/>}/>

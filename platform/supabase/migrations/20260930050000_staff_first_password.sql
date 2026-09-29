@@ -10,8 +10,10 @@
 --
 -- Service functions (SECURITY DEFINER, search_path=pg_catalog, EXECUTE for service_role only):
 --   mark_staff_password_temporary(p_actor, p_user)  reset-staff-password, before the Auth update (fails closed)
---   own_password_gate(p_user) -> {allowed, must_change}  change-own-password, before checking the current password
+--   own_password_gate(p_user) -> {allowed, must_change, change_open}  change-own-password, before any password check
 --   own_password_refused(p_user)                   change-own-password, after a wrong current password
+--   own_password_change_started(p_user)            change-own-password, just before the Auth update
+--   own_password_change_failed(p_user)             change-own-password, when Auth refused the new password
 --   own_password_changed(p_user) -> boolean         change-own-password, after Auth accepted the new password
 -- Admin read (SECURITY DEFINER, EXECUTE for authenticated only): staff_password_pending() -> (user_id, display_name).
 --
@@ -91,19 +93,43 @@ language sql stable security definer set search_path=pg_catalog as $$
 $$;
 revoke all on function public.own_password_staff_org(uuid) from public,anon,authenticated,service_role;
 
--- Before the current password is checked: at most 5 wrong current passwords per person in 15 minutes (the refusal
--- rows below), so a stolen session cannot use this function to guess the password. must_change tells the function
--- whether this is the forced first change (the audit row of the change keeps it).
+-- One change, in audit rows (IDs only, detail {}; entity 'profiles', entity_id the person):
+--   'account.password_change_started'  just before the Auth update (own_password_change_started)
+--   'account.password_change_failed'   Auth refused the new password, so nothing changed (own_password_change_failed)
+--   'account.password_changed'         recorded after Auth accepted it (own_password_changed, clears the flag)
+-- A change is OPEN while the newest of this person's started, failed, changed and reset ('account.password_reset')
+-- rows of the last hour is a started row: Auth may hold the new password and the database has not recorded it yet.
+-- Only an open change can be recorded, so the flag is never cleared without an Auth update that change-own-password
+-- started (K20): a request whose "new" password is simply the one the account already has (the card) records nothing.
+-- The same rule orders an admin's reset: a reset row after the start closes the change, and the reset's flag stays.
+-- Every writer of these rows holds the account lock (lock_account_roles), so their IDs follow the lock order.
+create function public.own_password_change_open(p_user uuid, p_org uuid) returns boolean
+language sql stable security definer set search_path=pg_catalog as $$
+ select coalesce((
+  select a.action='account.password_change_started' from public.audit_log a
+  where a.org_id=p_org and a.entity='profiles' and a.entity_id=p_user::pg_catalog.text
+   and a.action in ('account.password_change_started','account.password_change_failed','account.password_changed','account.password_reset')
+   and a.created_at>pg_catalog.now()-'1 hour'::pg_catalog.interval
+  order by a.id desc limit 1), false)
+$$;
+revoke all on function public.own_password_change_open(uuid,uuid) from public,anon,authenticated,service_role;
+
+-- Before any password is checked, per person in 15 minutes: at most 5 wrong current passwords (the refusal rows), so a
+-- stolen session cannot use this function to guess the password, and at most 10 tries in all (refusals and started
+-- changes), so nobody can loop changes or refusals against Auth's shared sign-in limit. must_change tells the function
+-- whether this is the forced first change; change_open whether a lost reply may still be completed (see above).
 create function public.own_password_gate(p_user uuid) returns jsonb
 language plpgsql stable security definer set search_path=pg_catalog as $$
-declare v_org pg_catalog.uuid := public.own_password_staff_org(p_user); v_flag pg_catalog.bool; v_refused pg_catalog.int8;
+declare v_org pg_catalog.uuid := public.own_password_staff_org(p_user); v_flag pg_catalog.bool; v_refused pg_catalog.int8; v_tries pg_catalog.int8;
 begin
  if v_org is null then raise exception 'Staff account required' using errcode='42501'; end if;
  select p.must_change_password into v_flag from public.profiles p where p.id=p_user;
- select pg_catalog.count(*) into v_refused from public.audit_log a
-  where a.org_id=v_org and a.action='account.password_change_refused' and a.entity='profiles'
+ select pg_catalog.count(*) filter (where a.action='account.password_change_refused'), pg_catalog.count(*) into v_refused, v_tries
+  from public.audit_log a
+  where a.org_id=v_org and a.action in ('account.password_change_refused','account.password_change_started') and a.entity='profiles'
    and a.entity_id=p_user::pg_catalog.text and a.created_at>pg_catalog.now()-'15 minutes'::pg_catalog.interval;
- return pg_catalog.jsonb_build_object('allowed',v_refused<5,'must_change',v_flag);
+ return pg_catalog.jsonb_build_object('allowed',v_refused<5 and v_tries<10,'must_change',v_flag,
+  'change_open',public.own_password_change_open(p_user,v_org));
 end $$;
 revoke all on function public.own_password_gate(uuid) from public,anon,authenticated;
 grant execute on function public.own_password_gate(uuid) to service_role;
@@ -120,19 +146,55 @@ end $$;
 revoke all on function public.own_password_refused(uuid) from public,anon,authenticated;
 grant execute on function public.own_password_refused(uuid) to service_role;
 
--- After Auth accepted the new password (K20: never before): clears the flag and writes 'account.password_changed'
--- with {forced: <the flag before>}. Returns the flag before, so a repeat (a resend after a lost reply) is harmless
--- and returns false. Same lock order as mark_staff_password_temporary (account lock, then the profile row), so a
--- concurrent reset is ordered before or after this, never lost in between.
+-- The account lock, then the profile row, then the staff check again under the row lock (a freeze or a role change
+-- commits before or after this, not between). Same lock order as mark_staff_password_temporary, so a concurrent reset
+-- is ordered before or after a change's rows, never lost in between. Returns the school and the flag.
+create function public.own_password_lock(p_user uuid, out o_org uuid, out o_flag boolean)
+language plpgsql security definer set search_path=pg_catalog as $$
+begin
+ perform public.lock_account_roles(p_user);
+ select p.org_id, p.must_change_password into o_org, o_flag from public.profiles p where p.id=p_user for update;
+ if o_org is null or public.own_password_staff_org(p_user) is distinct from o_org then
+  raise exception 'Staff account required' using errcode='42501'; end if;
+end $$;
+revoke all on function public.own_password_lock(uuid) from public,anon,authenticated,service_role;
+
+-- Just before the Auth update: one 'account.password_change_started' row, which opens the change and counts as a try.
+-- change-own-password makes no Auth update when this fails (fail closed).
+create function public.own_password_change_started(p_user uuid) returns void
+language plpgsql security definer set search_path=pg_catalog as $$
+declare v_org pg_catalog.uuid;
+begin
+ select l.o_org into v_org from public.own_password_lock(p_user) l;
+ insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
+ values(v_org,p_user,'account.password_change_started','profiles',p_user::pg_catalog.text,'{}'::pg_catalog.jsonb);
+end $$;
+revoke all on function public.own_password_change_started(uuid) from public,anon,authenticated;
+grant execute on function public.own_password_change_started(uuid) to service_role;
+
+-- Auth refused the new password (weak_password), so nothing changed: one 'account.password_change_failed' row, which
+-- closes the change. Any other Auth error leaves it open: Auth may have applied the password before the error.
+create function public.own_password_change_failed(p_user uuid) returns void
+language plpgsql security definer set search_path=pg_catalog as $$
+declare v_org pg_catalog.uuid;
+begin
+ select l.o_org into v_org from public.own_password_lock(p_user) l;
+ insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
+ values(v_org,p_user,'account.password_change_failed','profiles',p_user::pg_catalog.text,'{}'::pg_catalog.jsonb);
+end $$;
+revoke all on function public.own_password_change_failed(uuid) from public,anon,authenticated;
+grant execute on function public.own_password_change_failed(uuid) to service_role;
+
+-- After Auth accepted the new password (K20: never before), and only while the change is open (else 55000 'No
+-- password change to record'): clears the flag and writes 'account.password_changed' with {forced: <the flag
+-- before>}, which closes the change. Returns the flag before. A repeat finds the change closed and raises 55000.
 create function public.own_password_changed(p_user uuid) returns boolean
 language plpgsql security definer set search_path=pg_catalog as $$
 declare v_org pg_catalog.uuid; v_flag pg_catalog.bool;
 begin
- perform public.lock_account_roles(p_user);
- -- The staff check again, under the row lock (a freeze or a role change commits before or after this, not between).
- select p.org_id, p.must_change_password into v_org, v_flag from public.profiles p where p.id=p_user for update;
- if v_org is null or public.own_password_staff_org(p_user) is distinct from v_org then
-  raise exception 'Staff account required' using errcode='42501'; end if;
+ select l.o_org, l.o_flag into v_org, v_flag from public.own_password_lock(p_user) l;
+ if not public.own_password_change_open(p_user,v_org) then
+  raise exception 'No password change to record' using errcode='55000'; end if;
  update public.profiles set must_change_password=false where id=p_user and must_change_password;
  insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
  values(v_org,p_user,'account.password_changed','profiles',p_user::pg_catalog.text,pg_catalog.jsonb_build_object('forced',v_flag));
