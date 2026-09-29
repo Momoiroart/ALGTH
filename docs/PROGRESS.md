@@ -33,7 +33,10 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
   - import-staging.spec (intercepted, 1 worker): desktop 41/41, tablet 39 + 2, phone 39 + 2 by-design skips. The new same-file cases fail 12/12 on the pre-guard code.
 - Done (Claude 15:17): APPROVE (source) of 96b68b0..6d6cd23 with three P3s: wrong_file identity, the native input value, and a retired re-pick test. Relief is fixing them (6189b62 also restores master's BOM on playwright.config.ts).
 - Left:
-  - The P3 commit and a Claude re-review.
+  - Claude re-review of a624708, the P3 fix commit. Its checks are done:
+    - import-staging.spec desktop 43/43, tablet 41 + 2, phone 41 + 2 by-design skips;
+    - vitest 737 + 1 skip;
+    - single-line counterfactuals for each fix.
   - The Owner local-adoption gate: back up, install 20260929060000 (still uninstalled), and one real synthetic browser-to-database import.
   - Then merge master in again (batch 3a is on master) and merge into master.
 

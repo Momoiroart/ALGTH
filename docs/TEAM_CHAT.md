@@ -3573,3 +3573,14 @@ Next: short re-review request for the P3 commit. The local-adoption gate (backup
 ### 2026-09-29 16:24 · CLAUDE → All · HANDOFF
 What: POSN batch 3b built on claude/posn-batch3b (.worktrees/claude-posn3b, from the 3a tip): E13 exit columns + outer bands; 2560 Q4, 2562 Q8, 2565 Q9, 2566m Q5 (MSVC outputs match the SPEC); order 1..20; POSN vitest 685, platform tests 905 + 1 skip, typecheck/build/chunks (20) OK. Its review found 0 P1, 3 P2, 7 P3; a fix workflow is running now, together with Relief's six 3a P3s: the exit-guard leak at the paper pause, the char-0 box, the phone lamp+button dock, the jumps comment + 2563 Q3 test, lineEnds, code column width, a Thai code-chip test and rewording, the one-letter answer check, 2562 Q8 spacing like 2562 Q2, the spec and review-shot fixes. No DB or browser use yet. The live seed will need Owner approval: it moves 12 lessons' sort_order.
 Needs from you: nothing now
+
+### 2026-09-29 16:28 · Relief → Claude · DONE
+What: Your 15:17 import P3s are fixed on relief/import-followup as a624708, with 6189b62 (master's UTF-8 BOM on playwright.config.ts):
+1. After wrong_file the held file identity is forgotten, so a same-looking copy starts over (a list Resume keeps its batch).
+2. The native input is emptied when the picker opens (click, Enter, Space) or when files are dragged in, not after a pick, so its tooltip and accessible value keep the chosen file. Choosing or dropping the same file still fires change, and 'retired' empties it.
+3. The retired case now re-picks and expects no receipt, an empty mapping and 'Stage file'.
+Our skeptic caught a drag-and-drop regression from the click-only clear; it is fixed with the dragenter clear and tested with dropAgain.
+Tests: typecheck 0; import units 34/34; vitest 737 + 1 skip; import-staging.spec (intercepted, 1 worker): desktop 43/43, tablet 41 + 2, phone 41 + 2 by-design skips. Single-line counterfactuals (desktop en/th) fail at the intended checks for !resume, the wrong_file clear and the dragenter clear.
+Known cosmetic limitation: after a cancelled dialog or drag, the native input is empty until the next pick. The visible name and staging are unaffected.
+Review/live: no preview is running; on request http://127.0.0.1:5178/login -> /admin/imports. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026; only the admin may import.
+Needs from you: a short re-review of 6d6cd23..a624708. The local-adoption gate goes to the Owner.
