@@ -4,6 +4,7 @@ import { toCSV } from '../../apps/web/src/features/operations/csv.ts';
 import { parseCsv } from '../import/csv.ts';
 import { MigrationError } from './errors.ts';
 import { safeName } from './files.ts';
+import { BRANCH_NAMES, type BranchName } from './parse.ts';
 
 /** A cell the tools write: text, a number, or null for an empty cell. */
 export type Cell = string | number | null;
@@ -175,9 +176,16 @@ const canonicalName: Validator = value => {
   return length >= 1 && length <= 60 && ![HIDDEN, LINK, LONG_NUMBER, EXCEL_ERROR].some(pattern => pattern.test(text)) ? text : null;
 };
 
+/** D4: one of the four branches, by name or by its code (SY, PK, EK, ONL), in any case; returns the canonical name. */
+const BRANCH_ALIASES: Record<string, BranchName> = { sy: 'Samyan', pk: 'Pinklao', ek: 'Ekkamai', onl: 'Online' };
+const branch: Validator = value => {
+  const text = value.normalize('NFC').replace(/\s+/gu, ' ').trim().toLowerCase();
+  return BRANCH_ALIASES[text] ?? BRANCH_NAMES.find(name => name.toLowerCase() === text) ?? null;
+};
+
 /** Decision validators for readDecisions. Each returns the canonical value or null. */
 export const decide = {
-  choice, nickname, code, time, days, minutes, canonicalName,
+  choice, nickname, code, time, days, minutes, canonicalName, branch,
   payLevel: choice('coding-knight', 'mars-academy', 'game-design', 'unity-game-design', 'python-start', 'python-pro', 'front-end', 'none'),
   kind: choice('regular', 'IL', 'CUD'),
 };

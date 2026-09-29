@@ -7,7 +7,7 @@ import { Counts } from './output.ts';
 import {
   addDays, bangkokParts, codeTokens, displayName, formatHm, isCodeShape, isoWeekday, labelKey, normalizeCode,
   normalizePhone, parseDdMonyy, parseStartTime, parseTimeRange, parseWeekdays, pidTokens, roomKey, statusHint,
-  suggestKind, suggestPayLevel, type IsoDate,
+  suggestBranch, suggestKind, suggestPayLevel, type IsoDate,
 } from './parse.ts';
 import { keyedRef } from './refs.ts';
 import { TABS, type TabKey } from './tabs.ts';
@@ -276,9 +276,12 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
       ids.set(source, rowId);
       plan.push({ row_id: rowId, ...extra, hash });
       const decisions = carried(tab, rowId, diff);
-      const unmapped = !decisions?.[tab === 'rooms' ? 'room' : tab === 'branches' ? 'branch' : 'course'];
       const label = tab === 'rooms' ? mode(group.map(entry => entry.room)) : tab === 'branches' ? mode(group.map(entry => entry.branch)) : mode(group.map(entry => entry.course));
+      // D4: a branch label that points at one of the four branches comes pre-filled; the admin confirms it.
+      const suggestion = tab === 'branches' && !decisions ? suggestBranch(label ?? '') : null;
+      const unmapped = !decisions?.[tab === 'rooms' ? 'room' : tab === 'branches' ? 'branch' : 'course'] && !suggestion;
       const row: Record<string, Cell> = { row_id: rowId, label: label ?? '', classes: group.length, problems: problemCells(unmapped ? [missing] : []), diff, ...decisions };
+      if (suggestion) row.branch = suggestion;
       if (tab === 'rooms') row.branch = mode(group.map(entry => entry.branch)) ?? '';
       if (tab === 'courses') {
         const level = mode(group.map(entry => entry.level)) ?? null, kind = mode(group.map(entry => entry.kind)) ?? 'regular';

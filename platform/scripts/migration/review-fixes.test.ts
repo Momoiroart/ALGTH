@@ -119,3 +119,15 @@ describe('real runs: the one ref key and the header fingerprint', () => {
     expect(readdirSync(join(places.realData, 'migration')).filter(name => /^\d{8}-/.test(name))).toHaveLength(2);
   });
 });
+
+describe('D4 branches (Owner, 29 Sep)', () => {
+  it('pre-fills the canonical branch when a label points at exactly one of the four, and flags the rest', () => {
+    const labels = ['SY', 'Pinklao', 'สาขาเอกมัย', 'Online (Zoom)', 'Eakamai', 'Siam', 'SY / PK'];
+    const result = project(base(labels.map((branch, index) => klass({ code: `ab${10 + index}`, branch }))), options);
+    const rows = result.tabs.find(t => t.name === '05-branches')!.rows;
+    expect(Object.fromEntries(rows.map(row => [row.label, [row.branch ?? '', row.problems]]))).toEqual({
+      'SY': ['Samyan', ''], 'Pinklao': ['Pinklao', ''], 'สาขาเอกมัย': ['Ekkamai', ''], 'Online (Zoom)': ['Online', ''], 'Eakamai': ['Ekkamai', ''],
+      'Siam': ['', 'branch_unmapped'], 'SY / PK': ['', 'branch_unmapped'],
+    });
+  });
+});

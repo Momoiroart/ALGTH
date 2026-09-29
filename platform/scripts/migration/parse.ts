@@ -211,6 +211,24 @@ export function suggestPayLevel(courseLabel: string): CourseLevel | null {
   return PAY_LEVELS.find(([pattern]) => pattern.test(courseLabel))?.[1] ?? null;
 }
 
+/** D4 (Owner, 29 Sep): the four branches by their canonical names (K3: classes.branch and rooms.branch). */
+export const BRANCH_NAMES = ['Samyan', 'Pinklao', 'Ekkamai', 'Online'] as const;
+export type BranchName = (typeof BRANCH_NAMES)[number];
+// The words that point at each branch in a source label: its short code (SY, PK, EK, ONL), its name (with the
+// spellings in use) or its Thai name.
+const BRANCH_WORDS: Record<BranchName, RegExp> = {
+  Samyan: /(?:^|[^a-z])(?:sy|sam ?yan)(?![a-z])|สามย่าน/u,
+  Pinklao: /(?:^|[^a-z])(?:pk|pin ?klao)(?![a-z])|ปิ่นเกล้า/u,
+  Ekkamai: /(?:^|[^a-z])(?:ek|ea?kk?amai)(?![a-z])|เอกมัย/u,
+  Online: /(?:^|[^a-z])(?:onl|online)(?![a-z])|ออนไลน์/u,
+};
+/** The canonical branch a source label points at when exactly one matches; otherwise null (the admin names it). */
+export function suggestBranch(label: string): BranchName | null {
+  const text = label.normalize('NFC').toLowerCase();
+  const hits = BRANCH_NAMES.filter(name => BRANCH_WORDS[name].test(text));
+  return hits.length === 1 ? hits[0] : null;
+}
+
 /** 'CUD' for catch-up, else 'IL' for intro or trial, else 'regular'. */
 export function suggestKind(label: string): SessionKind {
   // Make-up classes (ชดเชย) stay 'regular': CUD is the catch-up rate only.

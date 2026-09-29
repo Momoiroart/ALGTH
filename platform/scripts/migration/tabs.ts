@@ -23,7 +23,7 @@ export const VALIDATORS: Readonly<Record<TabKey, Readonly<Record<string, Validat
   codes: { decision: decide.choice('run', 'skip'), code_fix: decide.code },
   teachers: { decision: decide.choice('load', 'skip') },
   rooms: { room: decide.canonicalName, shared: decide.choice('yes', 'no') },
-  branches: { branch: decide.canonicalName },
+  branches: { branch: decide.branch },
   courses: { course: decide.canonicalName, pay_level: decide.payLevel, kind: decide.kind },
   schedule: { days_fix: decide.days, start_fix: decide.time, minutes_fix: decide.minutes, end_date: decide.choice('keep', 'clear') },
   clashes: {},

@@ -193,6 +193,11 @@ describe('decide validators', () => {
   it('code lower-cases one or two letters and two or three digits', () => {
     check(decide.code, [['ab12', 'ab12'], [' AB123 ', 'ab123'], ['k01', 'k01']], ['', 'abc12', 'a1', 'a1234', 'ab-12', '12ab', 'ab 12', 'กข12', 'ab１２']);
   });
+  it('branch takes one of the four D4 branches by name or code, in any case, and returns the canonical name', () => {
+    check(decide.branch, [['Samyan', 'Samyan'], [' samyan ', 'Samyan'], ['SY', 'Samyan'], ['pk', 'Pinklao'], ['PINKLAO', 'Pinklao'],
+      ['EK', 'Ekkamai'], ['ekkamai', 'Ekkamai'], ['ONL', 'Online'], ['online', 'Online']],
+    ['', 'Siam', 'Samyan 2', 'S Y', 'Eakamai', 'สามย่าน', 'Online Zoom']);
+  });
   it('time reads typed and Excel forms as 24-hour HH:MM within 06:00-22:00', () => {
     check(decide.time, [['17:30', '17:30'], ['9:05', '09:05'], ['06:00', '06:00'], ['22:00', '22:00'], ['17:30:00', '17:30'], ['5:30 PM', '17:30'],
       ['5:30:00 pm', '17:30'], ['10:00 AM', '10:00'], ['12:15 PM', '12:15'], ['5:30PM', '17:30'], ['17.30', '17:30'], ['9.30', '09:30'],
