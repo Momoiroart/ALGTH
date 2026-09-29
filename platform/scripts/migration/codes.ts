@@ -1,0 +1,33 @@
+/**
+ * Every code the migration tools may print (DATA_RULES rule 25). Output keys and error codes come only from
+ * this list, so a source value can never reach stdout or stderr disguised as a code. Add codes here, never
+ * build one from data at a call site.
+ */
+const CODES = [
+  // The handler's own counters and generic counts.
+  'suppressed', 'console', 'warnings', 'writes', 'files', 'rows',
+  // Toolkit failures.
+  'internal_error', 'unregistered_code', 'unsafe_output', 'usage', 'syntax_error', 'module_not_found',
+  'timeout', 'aborted', 'network_failed', 'connection_refused', 'host_not_found',
+  'file_not_found', 'file_access_denied', 'file_is_directory', 'file_exists', 'file_busy', 'disk_full', 'file_error',
+  'unsafe_name', 'path_in_repo', 'root_not_allowed', 'run_folder_limit',
+  'ref_key_invalid', 'ref_id_invalid',
+  // CSV parser (scripts/import/csv.ts); positions only.
+  'csv_invalid_limit', 'csv_column_limit', 'csv_record_limit', 'csv_unexpected_character', 'csv_unclosed_quote',
+  'csv_missing_header', 'csv_invalid_column_index', 'csv_ambiguous_mapped_header', 'csv_missing_mapped_header',
+  'csv_reused_mapping',
+  // Postgres SQLSTATE and PostgREST (K21); a raise's fixed text maps through the caller's message table.
+  'db_unique_violation', 'db_foreign_key_violation', 'db_check_violation', 'db_not_null_violation',
+  'db_exclusion_violation', 'db_invalid_text', 'db_invalid_parameter', 'db_value_too_long', 'db_permission_denied',
+  'db_undefined_function', 'db_serialization_failure', 'db_deadlock', 'db_lock_not_available', 'db_query_canceled',
+  'db_connection_failed', 'db_raised', 'db_no_data_found', 'db_no_rows', 'db_jwt_rejected', 'db_request_failed',
+  'db_error',
+  // Supabase Auth (fixed GoTrue codes only).
+  'auth_email_exists', 'auth_user_already_exists', 'auth_user_not_found', 'auth_user_banned',
+  'auth_invalid_credentials', 'auth_email_not_confirmed', 'auth_weak_password', 'auth_session_expired',
+  'auth_bad_jwt', 'auth_not_admin', 'auth_validation_failed', 'auth_over_request_rate_limit', 'auth_failed',
+] as const;
+
+export type Code = typeof CODES[number];
+const registry: ReadonlySet<string> = new Set(CODES);
+export const isCode = (value: unknown): value is Code => typeof value === 'string' && registry.has(value);

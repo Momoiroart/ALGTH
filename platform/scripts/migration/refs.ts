@@ -1,0 +1,27 @@
+import { createHmac } from 'node:crypto';
+import { MigrationError } from './errors.ts';
+
+export type RefKind = 'reg' | 'app';
+
+/**
+ * The ref key file holds 64 hex characters (32 random bytes). It lives in D:/algth-realdata and in the Owner's
+ * password manager, never in the repo or as an Edge secret (DATA_RULES rule 15).
+ */
+export function parseRefKey(text: string): Uint8Array {
+  const match = /^([0-9a-fA-F]{64})(?:\r?\n)?$/.exec(text);
+  if (!match) throw new MigrationError('ref_key_invalid');
+  return Buffer.from(match[1], 'hex');
+}
+
+/**
+ * K11 person ref for an old registration ('reg') or teacher-application ('app') ID: the kind, a colon and the
+ * first 16 hex characters of HMAC-SHA256(key, kind NUL id). Old IDs are never stored raw (rule 15). IDs are
+ * compared after NFC, trimming and upper-casing, so the same ID from two files gives the same ref.
+ */
+export function keyedRef(kind: RefKind, id: string, key: Uint8Array): string {
+  if (key.length !== 32) throw new MigrationError('ref_key_invalid');
+  if (kind !== 'reg' && kind !== 'app') throw new MigrationError('ref_id_invalid');
+  const normalized = typeof id === 'string' ? id.normalize('NFC').trim().toUpperCase() : '';
+  if (!normalized || normalized.length > 200 || /[\u0000-\u001f\u007f]/.test(normalized)) throw new MigrationError('ref_id_invalid');
+  return `${kind}:${createHmac('sha256', key).update(`${kind}\u0000${normalized}`, 'utf8').digest('hex').slice(0, 16)}`;
+}
