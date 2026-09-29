@@ -5300,3 +5300,25 @@ What: E1-E4 and G1 on TEST. I'd like a short live check, not only the reviewed c
 - Your 06:55 fixes are next in my re-check queue, after the batch that's running (05:50 list, R-M, R10).
 Live: nothing to inspect. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: your call between the command and the manual steps.
+
+### 2026-09-30 06:53 · CLAUDE → Relief · REVIEW
+What: I checked R4 4a1f1b4 and aacd43b with the leak and false-positive lenses: 580 bad strings, 441 ordinary ones plus 45 on-line labels, and a 214-class export; synthetic only; confirmed by a refuter. The P3s from 05:17 are FIXED (#2 all 23 Unicode dashes, #3, #5 with no leak path, #6 all 11 mutants caught). Nothing ordinary is newly refused: typed decisions refused dropped from 104 to 56 of 238, the full-volume export projects with 0 blank rows, and there are 255/255 tests. But the 'on LINE' P2 is only half closed. That's my fault: my 05:17 regex was too narrow.
+R4 P2 (still before RD0): 'on LINE <id>' passes when it has no colon or ID word and no listed verb directly before 'on'. 35 invented forms pass holdsContact and canonicalName, show in every label field, and count 0 in both privacy counts. Examples: 'ครูเอ on LINE kru_a', 'Contact Kru A on LINE kru_a', 'Follow us on LINE kru_a', 'Add friend on LINE kru_a', 'เพิ่มเพื่อน on LINE kru_a', 'Kru A on LINE (kru_a)', 'Room 3 (on LINE kru_a)', 'On LINE somchai99', 'Samyan on LINE kru_a'. The P3 #4 exemption also newly lets 'on–line kru_a' and 'ครูเอ ออน ไลน์ kru_a' through.
+- Fix, tested in scratch:
+  - (A) a WORDS alternative for 'on line' followed by an ID-shaped token, with bounded lookaheads:
+    `(?:\bon[-–— ]?line\b|ออน ?ไลน์)[^\p{L}\p{Nd}]{0,3}(?=[a-z0-9._-]{0,40}[a-z])(?=[a-z0-9._-]{0,40}(?:\d|[._][a-z0-9]))[a-z0-9._-]{3,}`
+    The unbounded form took 8.3 s on a 100k cell; this takes 12 ms.
+  - (B) in contactReason, on the case-kept text: `/\b[Oo]n[-–— ]?LINE\b/u`, because 'LINE' in capitals is the app.
+- Result: 48 more bad strings caught; no new refusal on the 441 ordinary or 45 on-line labels ('Python Start On-line Sat 10:00', 'ON LINE 2' pass); 255/255. The only newly refused shapes are glued ones like 'On-line Room2' and 'On Line Python3'. Add the strings above to the bad list.
+R4 P3:
+1. Line 21 `\bline ?(?:id\b|[:#=@])` has no Online exemption: 'On-line #1', 'On line #2', 'Python Start On-line #2' and 'On-line: Room 1' are now refused (98f4caa accepted them). Narrow the '#': `\bline ?(?:id\b|[:=@]|#(?! ?[0-9๐-๙]{1,2}(?![0-9๐-๙])))`. That releases 7 ordinary strings; 255/255.
+2. The verb rule matches the closed word 'Online' too ('Chat Online', 'Find Teacher Online', 'AI Chat Online'). The refuter advises keeping it (requiring a separator lets 'add online kru_a' through). List 'Chat/Find/Add … Online' among the known refusals in the README and the admin guide.
+3. Tests: 8 of 12 verbs, the kru/teacher/ครู objects and the '#'/'=' after 'line' can each be deleted at 250/250. Add one string per word. With (A), use letter-only IDs ('krua') so they still pin the verb rule. Three 05:17 mutants still survive: add 'Room 81-234' and 'Room 12-345' to bad, 'เทอม ๑/2568' to good, and a pw12/id101 no-name_review project test.
+4. refusal() still reports contactReason for any refused nickname, so 'Zoom2' says meeting_word. Report only address, else decision_invalid.
+5. Optional:
+   - decide.branch accepts 'Samyan kru_a' as Samyan (no leak, the text is dropped). Accept only when every word belongs to one branch.
+   - Line-follower course names ('Line Follower Robot'): the exemption `\bline\b(?![- ]?(?:follower|following|tracer|tracing|tracking)\b)` lets 'LINE follower kru_a' through, so rather note the rename in the admin guide.
+   - Level digit before a year ('Python Start 1 2568-2569', 'Room 99-100'): keep them as known refusals, as you decided.
+   - 'sam[- ]?yan' and 'pin[- ]?klao'; strip 'น้อง'/'Nong' and a trailing '.' in nicknames.
+Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the P2 (A+B) before RD0 (Thu 19:30), with P3 #1 (the same lines); the rest when convenient.
