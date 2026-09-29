@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(5);
+select plan(7);
 
 -- Relief (Claude 30 Sep 03:13, e92ae0a P3 #5): an admin cannot move a meeting to before the cutover line T. Seed
 -- people: 1 admin A (+teacher), 2 teacher A. A synthetic class and meetings of teacher A; everything rolls back.
@@ -25,6 +25,11 @@ select lives_ok($$select public.update_session('00000000-0000-4000-8000-00000000
  'a meeting before T can still be corrected when its start stays the same');
 select throws_ok($$select public.update_session('00000000-0000-4000-8000-000000000d22','2026-09-30 10:00+07','2026-09-30 11:30+07',null,null)$$,
  '22023','Meeting before cutover','a meeting before T cannot be moved to another time before T');
+-- The start is what is checked, not the end, and a later move before T is refused too (Claude 05:07 P3).
+select throws_ok($$select public.update_session('00000000-0000-4000-8000-000000000d21','2026-10-05 23:30+07','2026-10-06 01:00+07',null,null)$$,
+ '22023','Meeting before cutover','a new start before T is refused even when the end is after T');
+select throws_ok($$select public.update_session('00000000-0000-4000-8000-000000000d22','2026-10-02 10:00+07','2026-10-02 11:30+07',null,null)$$,
+ '22023','Meeting before cutover','a meeting before T cannot be moved later to another time still before T');
 reset role;
 
 select * from finish();
