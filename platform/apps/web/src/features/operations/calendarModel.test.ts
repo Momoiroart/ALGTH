@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { canMoveMySession, minutesOf, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
+import { sessionTypeArgs, canMoveMySession, minutesOf, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { SessionCalendar } from './SessionCalendar';
@@ -226,5 +226,18 @@ describe('R-M: a teacher moves their own meeting (MIGRATION_PLAN 7.4)', () => {
     expect(moveErrorText({ code: '22023', message: 'Move too far' }, copy, () => 'x')).toBe('g');
     expect(moveErrorText({ code: '22023', message: 'Invalid move' }, copy, () => 'x')).toBe('h');
     expect(moveErrorText({ code: '23P01' }, copy, () => 'x')).toBe('x');
+  });
+});
+
+describe("R-T wiring (Claude 06:21 web #5, #6)", () => {
+  it('sends the meeting, its kind and its pay kind in their own places', () => {
+    const form = new Map<string, string>([['kind', 'intro'], ['payKind', 'IL']]);
+    expect(sessionTypeArgs('s1', form)).toEqual({ p_session: 's1', p_kind: 'intro', p_pay_kind: 'IL' });
+  });
+  it('words the IL refusal, and keeps the other refusals', () => {
+    const copy = { typeApproved: 'a', typeLocked: 'b', sessionChanged: 'c', typeIlMinutes: 'd' };
+    expect(typeErrorText({ code: '22023', message: 'IL needs 60 minutes' }, copy, () => 'x')).toBe('d');
+    expect(typeErrorText({ code: '42501', message: 'Session has an approved log' }, copy, () => 'x')).toBe('a');
+    expect(typeErrorText({ code: '23P01' }, copy, () => 'x')).toBe('x');
   });
 });

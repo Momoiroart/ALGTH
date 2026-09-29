@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import {
-  addPupilWithoutLogin, branchesOf, classLabel, dateRange, isAlgonova, matchesClass, newPersonRef, NO_FILTER, opsSettingsRows, payLocksShown, pupilChoice, shortRef, teacherOptionText, freezeConfirmText,
+  addPupilWithoutLogin, branchesOf, classLabel, dateRange, isAlgonova, matchesClass, newPersonRef, NO_FILTER, opsSettingsRows, payLocksShown, pupilChoice, shortRef, teacherOptionText, freezeConfirmText, describedByFor,
   teacherIncomeShown, weeklyText,
 } from './classFacts';
 import { friendlyError } from './useOps';
@@ -178,5 +178,13 @@ describe('freezeConfirmText (Claude 05:07 P3)', () => {
     expect(freezeConfirmText(opsTh, true, 'ครูทดลอง').startsWith('พักบัญชีของ ครูทดลอง ใช่ไหม')).toBe(true);
     expect(freezeConfirmText(opsEn, false, 'Synthetic Teacher')).toBe('Resume Synthetic Teacher’s account?');
     expect(freezeConfirmText(opsEn, true, '')).toContain('—');
+  });
+});
+
+describe('describedByFor (Claude 06:21 web #4)', () => {
+  it("adds the form's note to a field's help while the note shows", () => {
+    expect(describedByFor('r1', 'create', 'r1-class-name-help', null)).toBe('r1-class-name-help');
+    expect(describedByFor('r1', 'create', 'r1-class-name-help', { form: 'create' })).toBe('r1-class-name-help r1-create-note');
+    expect(describedByFor('r1', 'manage', 'r1-manage-code-help', { form: 'create' })).toBe('r1-manage-code-help');
   });
 });

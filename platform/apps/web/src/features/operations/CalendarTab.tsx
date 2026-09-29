@@ -8,7 +8,7 @@ import { SessionCalendar } from './SessionCalendar';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { RoomManager } from './RoomManager';
-import { bangkokDay, bangkokInput, bangkokMonth, canChangeSession, canMoveMySession, cutoverInputMin, minutesOf, moveMineRange, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, moveErrorText, typeErrorText, type CalendarFilters } from './calendarModel';
+import { bangkokDay, bangkokInput, bangkokMonth, canChangeSession, canMoveMySession, cutoverInputMin, sessionTypeArgs, minutesOf, moveMineRange, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, moveErrorText, typeErrorText, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
@@ -52,6 +52,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const selectedDate = controlledDate ?? localDate;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dialogError, setDialogError] = useState('');
+  // The type panel's own error, shown by its form (Claude 06:21 web #5), not at the top of the dialog.
+  const [typeError, setTypeError] = useState('');
   const [cancelReason, setCancelReason] = useState('');
   const [cancelInvalid, setCancelInvalid] = useState(false);
   const [cancelArmed, setCancelArmed] = useState(false);
@@ -122,7 +124,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   });
   // What the admin typed in Starts, for the cutover minimum; cleared when another meeting is opened.
   const [startTyped, setStartTyped] = useState<string | null>(null);
-  useEffect(() => { setStartTyped(null); }, [selected?.id]);
+  useEffect(() => { setStartTyped(null); setTypeError(''); }, [selected?.id]);
   useEffect(() => {
     // Reconnect/refetch can invalidate the selected row. A native modal must not
     // remain open without its content, otherwise it blocks the outside retry.
@@ -168,7 +170,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             <dt>{copy.branch}</dt><dd>{selectedBranch.name ? denseCopy.branchNames[selectedBranch.key] ?? selectedBranch.name : denseCopy.unassigned}</dd>
             <dt>{calendarCopy.course}</dt><dd>{(data.class_courses ?? []).filter((cc) => cc.class_id === selected.class_id).map((cc) => data.courses.find((c) => c.id === cc.course_id)).filter(Boolean).map((c) => c!.title?.[auth.locale] ?? c!.title?.en ?? c!.slug).join(' · ') || '—'}</dd>
             <dt>{copy.minutes}</dt><dd>{Math.round((new Date(selected.ends_at).getTime() - new Date(selected.starts_at).getTime()) / 60000)}</dd>
-            <dt>{copy.sessionType}</dt><dd>{(copy.kinds as Record<string, string>)[selected.kind] ?? selected.kind} · {(copy.payKinds as Record<string, string>)[selected.pay_kind] ?? selected.pay_kind}</dd>
+            <dt>{calendarCopy.sessionTypePay}</dt><dd>{(copy.kinds as Record<string, string>)[selected.kind] ?? selected.kind} · {(copy.payKinds as Record<string, string>)[selected.pay_kind] ?? selected.pay_kind}</dd>
             <dt>{calendarCopy.sessionStatus}</dt><dd>{calendarCopy.statuses[selected.status] ?? selected.status}</dd>
             <dt>{calendarCopy.classStatus}</dt><dd>{calendarCopy.classStatuses[data.classes.find((c) => c.id === selected.class_id)?.status] ?? ''}</dd>
             {selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
@@ -209,12 +211,21 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
               <p className="ops-muted">{calendarCopy.typeHelp}</p>
               <form className="ops-form-grid" key={`${selected.id}:${selected.kind}:${selected.pay_kind}`} onSubmit={(e) => {
                 e.preventDefault(); const form = new FormData(e.currentTarget);
-                dialogAction(() => rpc('set_session_type', { p_session: selected.id, p_kind: form.get('kind'), p_pay_kind: form.get('payKind') }),
-                  (error) => typeErrorText(error, calendarCopy, (other) => friendlyError(other, copy)));
+                setTypeError('');
+                void run(async () => {
+                  const result = await rpc('set_session_type', sessionTypeArgs(selected.id, form));
+                  if (result.error) {
+                    setTypeError(typeErrorText(result.error, calendarCopy, (other) => friendlyError(other, copy)));
+                    // An approval that raced the change closes the panel: read the report again (web #5).
+                    if (result.error.message === 'Session has an approved log') void reportStatus.refetch();
+                  }
+                  return result;
+                }, undefined, { showFailureMessage: false }).then((ok) => { if (ok) dialog.current?.close(); });
               }}>
                 <label className="ops-field">{copy.sessionType}<select name="kind" defaultValue={selected.kind}>{Object.entries(copy.kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
                 <label className="ops-field">{copy.payKind}<select name="payKind" defaultValue={selected.pay_kind}>{Object.entries(copy.payKinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
                 <button type="submit">{calendarCopy.saveType}</button>
+                {typeError && <p role="alert" className="ops-flag ops-form-note">{typeError}</p>}
               </form>
             </details>
           </fieldset>}

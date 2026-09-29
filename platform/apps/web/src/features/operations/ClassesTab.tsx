@@ -10,7 +10,7 @@ import './workflow.css';
 import { TeacherAccounts } from './TeacherAccounts';
 import { DeclineClassDialog } from './DeclineClassDialog';
 import {
-  addPupilWithoutLogin, branchesOf, classLabel, dateRange, freezeConfirmText, isAlgonova, matchesClass, NO_FILTER, pupilChoice, shortRef, teacherIncomeShown, weeklyText,
+  addPupilWithoutLogin, branchesOf, classLabel, dateRange, describedByFor, freezeConfirmText, isAlgonova, matchesClass, NO_FILTER, pupilChoice, shortRef, teacherIncomeShown, weeklyText,
   type ClassFilter, type PendingPupil,
 } from './classFacts';
 
@@ -51,10 +51,13 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const createName = useRef<HTMLInputElement>(null);
   const createCode = useRef<HTMLInputElement>(null);
   const manageCode = useRef<HTMLInputElement>(null);
+  const manageSave = useRef<HTMLButtonElement>(null);
+  const addExisting = useRef<HTMLButtonElement>(null);
   // The field to focus after a form's outcome. The page disables its fieldset while a write runs, so focus() only
   // works after the commit that enables it again: a counter drives a layout effect (Claude 04:25 R9 P3 #1).
-  const [focusField, setFocusField] = useState<{ field: 'pupil' | 'createName' | 'createCode' | 'manageCode'; n: number } | null>(null);
-  const focusAfter = (field: 'pupil' | 'createName' | 'createCode' | 'manageCode') => setFocusField((old) => ({ field, n: (old?.n ?? 0) + 1 }));
+  type FocusTarget = 'pupil' | 'createName' | 'createCode' | 'manageCode' | 'manageSave' | 'addExisting';
+  const [focusField, setFocusField] = useState<{ field: FocusTarget; n: number } | null>(null);
+  const focusAfter = (field: FocusTarget) => setFocusField((old) => ({ field, n: (old?.n ?? 0) + 1 }));
   const closeDecline = () => { setDeclining(false); setDeclineCloses(count => count + 1); };
   // Focus in the commit that removes the dialog: a frame queued at close can run before it and find
   // the inert launcher. After a refreshed decline the launcher is gone and the class heading takes focus.
@@ -63,7 +66,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   useLayoutEffect(() => { if (searchFocus) searchInput.current?.focus(); }, [searchFocus]);
   useLayoutEffect(() => {
     if (!focusField) return;
-    ({ pupil: pupilName, createName, createCode, manageCode })[focusField.field].current?.focus();
+    ({ pupil: pupilName, createName, createCode, manageCode, manageSave, addExisting })[focusField.field].current?.focus();
   }, [focusField]);
   useEffect(() => { setClassId(params.get('class') ?? ''); }, [params]);
 
@@ -89,7 +92,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const classFields = (form: 'create' | 'manage', current?: typeof selected) => opsFirst && <>
     <label className="ops-field">{copy.classCode}
       <input ref={form === 'create' ? createCode : manageCode} name="code" maxLength={60} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" title={copy.classCodeTitle} defaultValue={current?.code ?? ''} autoComplete="off"
-        aria-describedby={`${ids}-${form}-code-help`} aria-invalid={invalid(form, 'code')} />
+        aria-describedby={describedByFor(ids, form, `${ids}-${form}-code-help`, note)} aria-invalid={invalid(form, 'code')} />
       <small id={`${ids}-${form}-code-help`} className="ops-muted">{copy.classCodeHelp}</small>
     </label>
     <label className="ops-field">{copy.classBranch}
@@ -111,7 +114,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   } : {};
   /** Runs a form's write and shows its outcome next to its button; 23505 marks the code field (P3 #6). */
   const submitForm = (form: FormNote['form'], work: () => PromiseLike<{ error: unknown }>, success: string,
-    explain: (error: unknown) => string = (error) => friendlyError(error, copy)) => {
+    explain: (error: unknown) => string = (error) => friendlyError(error, copy), element?: HTMLFormElement) => {
     setNote(null);
     const box: { failure?: unknown } = {};
     void run(async () => {
@@ -123,9 +126,11 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     }, success, { showFailureMessage: false }).then((ok) => {
       const duplicate = !ok && (box.failure as { code?: unknown } | undefined)?.code === '23505';
       setNote(ok ? { form, kind: 'ok', text: success } : { form, kind: 'error', text: explain(box.failure ?? {}), field: duplicate ? 'code' : undefined });
-      // Focus: the code on a duplicate, else the class name after Create; Manage keeps its place otherwise.
+      // A created class leaves an empty form, so a second Enter cannot create it twice (Claude 06:21 web #1). Focus: the
+      // code on a duplicate, else the class name after Create, else Manage's Save button (web #2).
+      if (ok && form === 'create') element?.reset();
       if (duplicate) focusAfter(form === 'create' ? 'createCode' : 'manageCode');
-      else if (form === 'create') focusAfter('createName');
+      else focusAfter(form === 'create' ? 'createName' : 'manageSave');
     });
   };
   const formNote = (form: FormNote['form']) => note?.form === form && (
@@ -142,11 +147,11 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           submitForm('create', async () => {
             const c = await getSupabaseClient();
             return c.from('classes').insert({ org_id: auth.profile!.org_id, name: className, teacher_id: f.get('teacher'), ...classValues(f) });
-          }, copy.saved);
+          }, copy.saved, undefined, e.currentTarget);
         }}
       >
         <label className="ops-field">{copy.className}
-          <input ref={createName} name="name" required maxLength={120} aria-describedby={`${ids}-class-name-help`} aria-invalid={invalid('create', 'name')} />
+          <input ref={createName} name="name" required maxLength={120} aria-describedby={describedByFor(ids, 'create', `${ids}-class-name-help`, note)} aria-invalid={invalid('create', 'name')} />
           <small id={`${ids}-class-name-help`} className="ops-muted">{copy.classNameHelp}</small>
         </label>
         <label className="ops-field">{copy.teacher}
@@ -372,13 +377,13 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           <label className="ops-field">{t.assignedTeacher}<select name="teacher" required defaultValue={selected.teacher_id}>{data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacher.display_name}{teacher.status!=='active'?` · ${copy.frozen}`:''}</option>)}</select></label>
           <label className="ops-field">{t.classStatus}<select name="status" defaultValue={selected.status}><option value="active">{t.active}</option><option value="paused">{t.paused}</option><option value="archived">{t.archived}</option></select></label>
           {classFields('manage', selected)}
-          <button>{t.saveClass}</button>
+          <button ref={manageSave}>{t.saveClass}</button>
           {formNote('manage')}
         </form>
         {availableStudents.length ? <form className="ops-inline" onSubmit={e=>{
           e.preventDefault();const f=new FormData(e.currentTarget);
-          void run(async()=>{const client=await getSupabaseClient();return client.from('class_members').insert({org_id:auth.profile!.org_id,class_id:current,student_id:f.get('student')});});
-        }}><label>{t.addStudent}<select name="student" required>{availableStudents.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label><button>{t.add}</button></form> : <p>{t.noStudent}</p>}
+          void run(async()=>{const client=await getSupabaseClient();return client.from('class_members').insert({org_id:auth.profile!.org_id,class_id:current,student_id:f.get('student')});}).then(()=>focusAfter('addExisting'));
+        }}><label>{t.addStudent}<select name="student" required>{availableStudents.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label><button ref={addExisting}>{t.add}</button></form> : <p>{t.noStudent}</p>}
       </details>}
       {admin && <details className="ops-panel">
         <summary>{copy.addNoLogin}</summary>

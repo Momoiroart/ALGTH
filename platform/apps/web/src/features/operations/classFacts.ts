@@ -79,6 +79,10 @@ export function opsSettingsRows(result: { data: Row[] | null; error: { code?: st
 export const payLocksShown = (settings: readonly Row[] | null | undefined) =>
   settings !== null && (!settings?.length || settings.some((row) => row.pay_locks_enabled === true));
 
+/** A field's aria-describedby: its help, and its form's note while one shows (Claude 06:21 web #4). */
+export const describedByFor = (ids: string, form: string, help: string, note: { form: string } | null) =>
+  note?.form === form ? `${help} ${ids}-${form}-note` : help;
+
 /** The pause or resume confirm, naming the person (Claude 05:07 P3). */
 export const freezeConfirmText = (copy: { pauseConfirm: string; resumeConfirm: string }, frozen: boolean, name: string) =>
   (frozen ? copy.pauseConfirm : copy.resumeConfirm).replace('{name}', name || '—');

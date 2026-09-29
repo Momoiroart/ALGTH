@@ -28,6 +28,8 @@ export const calendarEn = {
   moveTooFar: 'Choose a time within 7 days of the planned one, or ask an admin to move it. Nothing was saved.',
   moveInvalid: 'Check the time and the length (15 to 480 minutes). Nothing was saved.',
   changeType: 'Change the session type',
+  sessionTypePay: 'Session type · pay type',
+  typeIlMinutes: 'IL is paid for 60-minute meetings only. Change the meeting’s end time first. Nothing was saved.',
   typeHelp: 'Possible until the report is approved: approval sets the pay. For an intro lesson, a make-up, a catch-up day or an individual lesson set up as a regular meeting.',
   saveType: 'Save the session type',
   typeApproved: 'This meeting’s report is approved, so its type cannot change. Nothing was saved.',

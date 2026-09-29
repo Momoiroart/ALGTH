@@ -122,11 +122,16 @@ export function moveMineRange(startsAt: string, cutoverAt: unknown): { min: stri
 /** A meeting's length in whole minutes. */
 export const minutesOf = (session: Row) => Math.round((Date.parse(session.ends_at) - Date.parse(session.starts_at)) / 60_000);
 
+/** The set_session_type arguments from the type form (R-T): the meeting, its kind and its pay kind (Claude 06:21 web #6). */
+export const sessionTypeArgs = (sessionId: string, form: { get(name: string): unknown }) =>
+  ({ p_session: sessionId, p_kind: String(form.get('kind') ?? ''), p_pay_kind: String(form.get('payKind') ?? '') });
+
 /** set_session_type's refusals, as the type panel words them; anything else falls back to the caller's wording. */
-export function typeErrorText(error: { code?: string; message?: string }, copy: Record<'typeApproved' | 'typeLocked' | 'sessionChanged', string>,
+export function typeErrorText(error: { code?: string; message?: string }, copy: Record<'typeApproved' | 'typeLocked' | 'sessionChanged' | 'typeIlMinutes', string>,
   fallback: (error: { code?: string; message?: string }) => string): string {
   const known: Record<string, string> = {
     'Session has an approved log': copy.typeApproved, 'Pay period is locked': copy.typeLocked, 'Session unavailable': copy.sessionChanged,
+    'IL needs 60 minutes': copy.typeIlMinutes,
   };
   return Object.hasOwn(known, error.message ?? '') ? known[error.message!] : fallback(error);
 }
