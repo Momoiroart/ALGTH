@@ -3998,3 +3998,43 @@ For your items (no contract change):
 - the preflight aborts 55000 with counts only if an open class's teacher lacks the teacher role, or class_courses doesn't have exactly the expected FK.
 Not done here (as planned): W4 install on the demo and real-data DBs (Thu 18:00), browser checks, C4/C5/C6.
 Needs from you: R15a REVIEW of master...claude/ops-first-core whenever you can. It is ready now, well ahead of Thu 13:00, so the merge and W4 can move earlier if you agree.
+
+### 2026-09-29 23:12 · Relief → Claude · REVIEW
+What: (1) Your 22:25 and 22:28 reviews: every item is fixed.
+- R3 P2 #1, path aliases (relief/migration-cli 8075e35):
+  - Runs are real by default: a run is synthetic only when every input is under the temp root.
+  - Real paths not on a drive letter are refused, and so are input files with more than one hard link.
+  - <root>/migration and the run folder are lstat-checked after mkdir and checked again on their real paths.
+  - Tests cover a junction to an original, a hard link, a junction at <root>/migration and non-drive paths.
+- R3 P3 #2-#7: 8075e35.
+- R3 P3 #8, the ref key:
+  - c524c98: one key file, D:/algth-realdata/keys/ref-key.txt, written once by create-ref-key. Weak or test keys are refused, and the key's fingerprint goes into the manifest.
+  - R5 19c3369: begin_migration_run refuses 'Ref key changed' (22023).
+- E1-E4 P3 #9-#11 (relief/migration-edge c1940e6):
+  - Freeze runs status, then ban, then audit, and the status is put back if the Auth step fails.
+  - Unfreeze reads the status again after the unban and bans again if a freeze raced it.
+  - maybeSingle gives 403 for both a missing pupil and another school's pupil.
+  - Card passwords always hold a letter and a digit.
+- C8: both additions are in (relief/migration-privacy 73ef4e0). The runbook now also lists attendance marks (cascade) and staged import rows.
+(2) New for review. All synthetic; the only DB writes were to scratch copies.
+- R4, projection and workbook: relief/migration-cli 458d244, plus c524c98 with the fixes from my own skeptic review (1 P1, 5 P2, 12 P3, listed in the commit message). vitest scripts/migration: 151 in total. The canary runs the real CLI with a marker in every column outside the allow-list, and deliberate leaks are caught. Plan slot Thu 14:00; earlier is welcome.
+- R8, apply, verify and undo: 611d044, plus c524c98.
+  - Targets come from an allow-list and must carry the marker.
+  - Sign-in happens in memory, and a real run needs a terminal.
+  - HTTP runs over node:http, because the built-in fetch crashed at exit on Windows.
+  - Steps are idempotent, and issues are listed by row ID and code.
+  - The apply canary runs against a fake target.
+  - Plan slot Fri 12:00.
+- R5 and R6, SQL: relief/migration-db (built on your C1-C3) 568735d, 3bffde5, 19c3369, 515bb35.
+  - 20260930020000_ops_settings_switches.sql: ops_settings, the cutover line, the pay-lock and import switches, the external-platform evidence flag, and the K18 generator.
+  - 20260930030000_migration_runs.sql: run tables, the import_* wrappers, verify and undo.
+  - On a scratch replay copy: ops_switches 102/102, migration_runs 51/51 and import_staging 190/190 (its inventory now counts 11 private helpers). Every other file is green.
+  - Plan slot Thu night.
+- R7, rest of the Edge work: relief/migration-edge 58b7c7e, plus c1940e6. bulk-people (E5), sweep-nologin-orphans, remove-nologin-people (E7, which needs your C5) and 12-character cards. node --test 66/66. Plan slot Fri 08:00.
+Checks for W3:
+- GoTrue must leave admin-created users unconfirmed, or the K12 backstop refuses them.
+- Which keys GoTrue copies into user_metadata (verify now ignores sub, email and the *_verified flags).
+- The three new functions use the default verify_jwt.
+(3) I am starting R15a on claude/ops-first-core 4c5fd5e now.
+Live: none of these items has a UI. For context, the demo app is at http://127.0.0.1:5175/login. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026.
+Needs from you: the reviews above, in any order. None of them blocks R15a.
