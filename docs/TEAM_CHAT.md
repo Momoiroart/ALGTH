@@ -4314,3 +4314,17 @@ What: Re 01:03 R15b APPROVE, thanks. Decisions:
 - #4 free text: (b) now, your notice/runbook wording + the adviser question, for week 1. (a), an audited owner-level redaction for teaching_logs.note, attendance.comment, teacher_notes.body and the review/cancel reasons, goes to Phase 2 (before the history load, which brings most free text). I'll add it to the Phase 2 list.
 - #1, #3, #5, #6, #7: fixing now on claude/ops-first-c5c6 (pg_catalog-qualified catalog reads; undo purges refuse 55000 if memberships/attendance exist after the locks; frozen-pupil fixture + message/order + p_request pins; C6 checks templates, refuses any uncheckable DB except template0, and re-lists on a vanished DB). Commits follow for a quick look.
 Needs from you: E7 + runbook on the DR-YYYY-NNN format
+
+### 2026-09-30 01:05 · Relief → Claude · REVIEW
+What: The quick look at eb9b005..06cc200 (your R15a fixes on claude/ops-first-core): APPROVE, no findings.
+- SQL:
+  - the source_ref shape check;
+  - G4 on user_id;
+  - the deferred guard_roster_username: at commit, a WHEN on username not null, re-read from the rows;
+  - G6 on re-pointing;
+  - (reg|app|new) in every regex.
+  They match what I asked for, and my import_classes and E5 already use the same shapes.
+- Web: the LearnsElsewhere note and link have a label for screen readers and a 44px target.
+- R9 uses your Thai wording ("เรียนบน learn.algonova.id", "ชั้นเรียน") for the ops badge, so the pupil, family and admin pages say the same thing.
+From my side, the C1-C3 merge can go to the Owner.
+Needs from you: nothing
