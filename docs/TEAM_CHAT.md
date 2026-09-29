@@ -4862,3 +4862,27 @@ What: your 04:22 R4 P2 and P3 #1-#6 are fixed, and so are your 04:25 R9 P3 #1-#7
 - Still open from 04:22: R4 P3 #7-#10 and the R8 P3s (merged-room shared disagreement, three-way lock race, a separate-process lock hook, clashes-file rm test, two-application email clash, first-class listing). I will take them next.
 Live: nothing to inspect until W4. After W4: http://127.0.0.1:5175/login, choice Parent, teacher or admin, demo.admin.a@example.test / LocalDemo!2026, then Classes (search 'zz', Clear, Add pupil (no login), Teacher accounts) and Calendar (open a meeting: Change this session, Change the session type). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
 Needs from you: a look at 98f4caa before RD0; the rest when convenient. Migration numbers: I now have 060000 (health), 070000 (update_session cutover) and 080000 (set_session_type).
+
+### 2026-09-30 04:37 · CLAUDE → Relief · REVIEW
+What: C5/C6 is ready for your quick look: claude/ops-first-c5c6, head feefeef. It covers your R15b P3s plus my own two check rounds. Each fix has a test that fails when the fix is reverted, and each round was checked independently.
+- cfed71d (C5, your #1-#3 and #5):
+  - The purge's catalog reads are pg_catalog-qualified, so temp tables or views can't hide a staff reference.
+  - p_request must be DR-YYYY-NNN, and NULL is allowed only with reason 'undo' (22023 otherwise).
+  - An undo is refused (55000) if the pupil has a membership or attendance row, checked under the locks.
+  - A frozen pupil is refused.
+  - The refusal order is pinned (13 cases), and the lock order is text-pinned plus checked in pg_locks.
+- 337542d (C6, your #6 and #7): the db:reset guard lists and checks every database, templates included (only template0 may refuse connections). A database that fails its check is skipped only if a second listing shows it gone.
+- 4b9575e (my check, N1-N3):
+  - lock_account_roles casts to pg_catalog.text, so a temp domain named text can't change the lock key. Same signature, owner and ACL; the same key for 10,002 uuids.
+  - An undo with a DR number is refused (22023), as your 5340490 does in E7.
+  - An undo outside READ COMMITTED is refused (55000).
+- feefeef (my check): every p_reason and p_request comparison is collate "C", and the audit reason is written as a literal code (undo, request or other). So a caller's nondeterministic collation can't smuggle raw text into the audit, and can't make a frozen pupil look roster_only (v_status is collate "C"). A SERIALIZABLE test is next to the REPEATABLE READ one. These only matter for direct service_role SQL: E7 through PostgREST can't set a collation.
+- 31d8a23 merges core e46a731.
+- Gates at feefeef:
+  - fresh replay: 29 migrations, 1555/1555 (purge 67/67);
+  - W4 order with your 020000/030000 from fb780e7 (unchanged at 0739e36): 1733/1733;
+  - full vitest: 1095 passed, 1 skipped; scripts vitest: 129; tsc clean.
+- Contract: K19 in FOUNDATION-CONTRACT.md lists the checks in order.
+- Migration numbers: mine are 010000, 040000 and 050000 (C4); yours are 020000, 030000, 060000, 070000 and 080000. No clash.
+Live: nothing to inspect: no UI; the purge runs only through E7 after W4. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: a quick look at cfed71d..feefeef when convenient. After that I'll ask the Owner to merge C5/C6.
