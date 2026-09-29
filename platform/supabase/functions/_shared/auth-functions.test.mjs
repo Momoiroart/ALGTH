@@ -319,15 +319,37 @@ test('a retry that finds the requested status finishes the Auth step and the aud
   assert.deepEqual(f.calls.slice(1),[['auth-update',pauseStudent,{ban_duration:ban}],audit(action)]);
  }
 });
-test('a failed Auth step puts the status back so the admin can retry; no provider text (review P3 #10)',async()=>{
- for(const frozen of [true,false]) {
-  const targetStatus=frozen?'active':'frozen';
-  const auth=fixture({roles:['admin'],targetStatus,updateError:true});const failed=await freeze(auth,frozen);
+test('a freeze whose ban fails stays frozen with no audit row and no provider text; the retry bans and audits (review P2 #1)',async()=>{
+ for(const throws of [false,true]) {
+  const f=fixture({roles:['admin']});const update=f.client.auth.admin.updateUserById;let fail=true;
+  f.client.auth.admin.updateUserById=async(...args)=>{
+   if(!fail) return update(...args);
+   f.calls.push(['auth-update',...args]);
+   if(throws) throw new Error('private_provider_message');
+   return {error:{message:'private_provider_message'}};
+  };
+  const failed=await freeze(f,true);
   assert.equal(failed.status,409);assert.deepEqual(await failed.json(),{error:'operation_failed'});
-  assert.deepEqual(auth.calls.map(call=>call[0]),['profiles','auth-update','profiles']);
-  assert.equal(auth.target.status,targetStatus,'the status is back where it was');
-  const logged=fixture({roles:['admin'],targetStatus,auditError:true});const refused=await freeze(logged,frozen);
-  assert.equal(refused.status,409);assert.deepEqual(await refused.json(),{error:'operation_failed'});
+  assert.equal(f.target.status,'frozen','fail closed: the status stays frozen');
+  assert.deepEqual(f.calls,[['profiles','update',{status:'frozen'}],['auth-update',pauseStudent,{ban_duration:'876000h'}]],'no write-back and no audit row');
+  fail=false;f.calls.length=0;
+  const retried=await freeze(f,true);
+  assert.equal(retried.status,200);assert.deepEqual(await retried.json(),{ok:true});assert.equal(f.target.status,'frozen');
+  assert.deepEqual(f.calls,[['profiles','update',{status:'frozen'}],['auth-update',pauseStudent,{ban_duration:'876000h'}],audit('account.frozen')]);
+ }
+});
+test('an unfreeze whose unban fails ends frozen, the only direction that puts the status back (review P2 #1)',async()=>{
+ const f=fixture({roles:['admin'],targetStatus:'frozen',updateError:true});const response=await freeze(f,false);
+ assert.equal(response.status,409);assert.deepEqual(await response.json(),{error:'operation_failed'});
+ assert.equal(f.target.status,'frozen');
+ assert.deepEqual(f.calls,[['profiles','update',{status:'active'}],['auth-update',pauseStudent,{ban_duration:'none'}],['profiles','update',{status:'frozen'}]],'no audit row');
+ assert.deepEqual(f.target.where,{id:pauseStudent,org_id:id,status:'active'},'the put-back only undoes the status this call wrote');
+});
+test('a failed audit row is reported without provider text, and a freeze still stays frozen',async()=>{
+ for(const frozen of [true,false]) {
+  const f=fixture({roles:['admin'],targetStatus:frozen?'active':'frozen',auditError:true});const response=await freeze(f,frozen);
+  assert.equal(response.status,409);assert.deepEqual(await response.json(),{error:'operation_failed'});
+  if(frozen) assert.equal(f.target.status,'frozen');
  }
 });
 test('password reset and parent invite refuse frozen and no-login pupils before any write',async()=>{
@@ -426,6 +448,23 @@ test('bulk-people refuses malformed people, members and run ids before any call'
   assert.equal(response.status,400,JSON.stringify(body).slice(0,120));assert.deepEqual(await response.json(),{error:'invalid_request'});assert.deepEqual(f.calls,[]);
  }
 });
+test('bulk-people accepts the K11 new: ref kind for people and members, and refuses look-alikes (Claude 23:47)',async()=>{
+ const refN='new:0f1e2d3c4b5a6978';
+ const f=bulkFixture({createdUserIds:[userB],rpcResults:{add_class_members_by_ref:{data:1}}});
+ const members=[{...joined,person_ref:refN}];
+ const response=await bulk(f,{people:[pupil(refN)],members});
+ assert.equal(response.status,200);
+ assert.deepEqual(await response.json(),{ok:true,created:1,existing:0,members_added:1,people:[{source_ref:refN,person_id:userB,created:true}]});
+ assert.deepEqual(f.calls[0],['rpc','lookup_person_refs',{p_actor:id,p_refs:[refN]}]);
+ assert.equal(f.calls.find(call=>call[1]==='record_people_without_login')[2].p_rows[0].source_ref,refN);
+ assert.deepEqual(f.calls.find(call=>call[1]==='add_class_members_by_ref')[2].p_rows,members);
+ for(const ref of ['NEW:0f1e2d3c4b5a6978','new:0F1E2D3C4B5A6978','new:0f1e2d3c4b5a697','new:0f1e2d3c4b5a69780','news:0f1e2d3c4b5a6978','new-0f1e2d3c4b5a6978']) {
+  for(const body of [{people:[pupil(ref)]},{people:[pupil(refA)],members:[{...joined,person_ref:ref}]}]) {
+   const g=bulkFixture();const refused=await bulk(g,body);
+   assert.equal(refused.status,400,ref);assert.deepEqual(await refused.json(),{error:'invalid_request'});assert.deepEqual(g.calls,[]);
+  }
+ }
+});
 test('bulk-people skips known refs, creates K12 no-login users for new refs, records them in one call, then run items and members',async()=>{
  const f=bulkFixture({createdUserIds:[userB,userC],rpcResults:{...knownA,record_migration_run_items:{data:2},add_class_members_by_ref:{data:2}}});
  const members=[joined,{class_ref:'classdb:ab12',person_ref:refB,joined_at:'2026-09-01T10:00:00+07:00'}];
@@ -455,7 +494,8 @@ test('bulk-people with only known refs creates no Auth user and puts the known n
  const response=await bulk(f,{people:[pupil(refA)],members:[joined],run_id:runId});
  assert.equal(response.status,200);
  assert.deepEqual(await response.json(),{ok:true,created:0,existing:1,members_added:1,people:[{source_ref:refA,person_id:personA,created:false}]});
- // A retry after a failed run-items step closes the gap: the insert is idempotent.
+ // A retry after a failed run-items step or a lost response closes the gap: the insert is idempotent, and the database
+ // drops a known person who is not this run's (another standing run's, or older than the run).
  assert.deepEqual(steps(f),['lookup_person_refs','record_migration_run_items','add_class_members_by_ref']);
  assert.deepEqual(f.calls.find(call=>call[1]==='record_migration_run_items')[2].p_ids,[personA]);
 });

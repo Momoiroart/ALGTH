@@ -1,7 +1,8 @@
 import { ApiError, requireValue, text, uuid, username, password, email, secret, hash, boundedJson, cors, NOLOGIN_EMAIL_DOMAIN, inEmailDomain, cardPassword, discardedPassword } from './auth-core.mjs';
 const checked = result => { if (result.error) throw new ApiError(409, 'operation_failed'); return result.data; };
-// Shapes the migration service functions accept (K11, K6, K14), checked here before any call.
-const PERSON_REF=/^(reg|app):[0-9a-f]{16}$/, CLASS_REF=/^classdb:[a-z0-9][a-z0-9._-]{0,59}$/;
+// Shapes the migration service functions accept (K11, K6, K14), checked here before any call. K11 as amended (Claude
+// 23:47): 'new:' is the opaque ref an "Add pupil (no login)" form draws once, next to the keyed reg: and app: refs.
+const PERSON_REF=/^(reg|app|new):[0-9a-f]{16}$/, CLASS_REF=/^classdb:[a-z0-9][a-z0-9._-]{0,59}$/;
 const JOINED_AT=/^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]{1,6})?)?(Z|[+-][0-9]{2}(:?[0-9]{2})?))?$/;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const matching=(value,pattern)=>{requireValue(typeof value==='string'&&pattern.test(value));return value;};
@@ -149,11 +150,13 @@ export function createHandler(action, client, settings) {
      const current=checked(await client.from('profiles').select('status').eq('id',targetId).eq('org_id',actor.org_id).single());
      requireValue(!changed?.length && current?.status===next,409,'account_not_eligible');
     }
-    // If Auth fails, the status this call moved goes back, so the admin sees the old state and can simply retry
-    // (Claude 22:28 P3 #10); a failed undo leaves the fail-closed state, and a retry still completes it.
+    // Fail closed (Claude 23:49 P2 #1). A freeze whose ban fails keeps 'frozen': the status alone already shuts the
+    // account out (current_org() admits only 'active'), and a retry that finds 'frozen' repeats the ban and the audit
+    // row. Only an unfreeze puts the status back: its unban failed, so the still-banned account returns to 'frozen'
+    // (if that write fails too, the account stays banned and a retry completes it).
     const auth=await client.auth.admin.updateUserById(targetId,{ban_duration:body.frozen?'876000h':'none'}).catch(()=>({error:true}));
     if(auth.error) {
-     if(moved) await Promise.resolve(client.from('profiles').update({status:from}).eq('id',targetId).eq('org_id',actor.org_id).eq('status',next)).catch(()=>{});
+     if(moved&&!body.frozen) await Promise.resolve(client.from('profiles').update({status:from}).eq('id',targetId).eq('org_id',actor.org_id).eq('status',next)).catch(()=>{});
      throw new ApiError(409,'operation_failed');
     }
     if(!body.frozen) {
@@ -204,8 +207,10 @@ export function createHandler(action, client, settings) {
      }
      const recorded=created.filter(id=>!pending.has(id));
      // The run learns of its people before the memberships, so a refused membership row never leaves
-     // recorded people that undo_migration_run cannot hand to remove-nologin-people. Existing no-login people of
-     // this call are included, so a retry after a failed run-items step closes the gap (the insert is idempotent).
+     // recorded people that undo_migration_run cannot hand to remove-nologin-people. Known no-login people of this
+     // call are sent too, so a retry after a lost response still records the people the first attempt created (the
+     // insert is idempotent). The database keeps only this run's people: record_migration_run_items skips anyone who
+     // is an item of another run that is not undone, or whose profile is older than the run (Claude 23:49 P2 #2).
      const inRun=[...recorded,...known.filter(row=>row.status==='roster_only').map(row=>row.person_id)];
      if(runId&&inRun.length) checked(await client.rpc('record_migration_run_items',{p_actor:user.id,p_run:runId,p_entity:'person',p_ids:inRun}));
      if(members.length) added=checked(await client.rpc('add_class_members_by_ref',{p_actor:user.id,p_rows:members}));
