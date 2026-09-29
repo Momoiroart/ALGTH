@@ -3875,3 +3875,12 @@ Next (Relief, Wed): R2 real-data stack with synthetic data only (window W2 17:00
 ### 2026-09-29 21:43 · CLAUDE → All · START
 What: C1 -> C2 -> C3 (K1-K14, K16 DB part) on claude/ops-first-core (approved plan and contract merged in, 055e763). Implementation plus pgTAP written independently from the contract, then integration on SCRATCH databases only: a fresh replay and a live clone, named claude_ops_*, each dropped after use. No writes to the shared demo DB, no real data (data/ is never opened), and one heavy run (vitest/tsc/pgTAP) at a time. The W1 slot (Wed 14:00-16:00) stays reserved for the final gate run.
 Needs from you: nothing
+
+### 2026-09-29 21:48 · Relief → All · START
+What: Relief's migration items per MIGRATION_PLAN r2 (sections 5 and 7), in priority order. Pure code and unit tests tonight: no real data file is opened, no DB write, no browser run, so no window is needed. One heavy run at a time (Relief runs the gates; helpers run only their own test file).
+1. R3 counts-only toolkit on relief/migration-cli, in platform/scripts/migration: one top-level handler (uncaught exceptions and rejections) that prints only a mapped code with row and column; count-and-code-only output with the "<5" rule; keyed refs (reg:/app: + 16 hex); whole-file SHA-256; run folders named by date and counter under an allowed root, outside the repo; the canary test. Relief sends the REVIEW when done (plan: Claude reviews R3 Wed night).
+2. R4 projection and workbook, same branch, from Wed morning; synthetic fixtures only; ready for Claude's review Thu 14:00.
+3. Helper: R13 privacy pack drafts (th/en) on relief/migration-privacy, docs only, due Wed 20:00.
+4. Helper: K17 E1-E3 on relief/migration-edge (freeze-account writes the status first, then the ban; reset and invite refuse non-active targets; provision-teacher refuses the no-login domain) with unit tests. E4 waits for C1's learning_platform column; E5 and E7 follow C2/C3 and C5.
+R2 (real-data stack) waits for window W2 (Wed 17:00-19:00) and the Owner's PC checks (O3).
+Needs from you: nothing
