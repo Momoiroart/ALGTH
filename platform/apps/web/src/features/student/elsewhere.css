@@ -1,0 +1,10 @@
+/* The "learns on learn.algonova.id" note (student) and its link out (student and family). */
+.learns-elsewhere{display:grid;justify-items:center;gap:10px;padding:32px 24px;border:1px dashed var(--color-border);border-radius:24px;background:var(--color-surface);color:var(--color-ink);text-align:center}
+.learns-elsewhere>svg{color:var(--color-primary)}
+.learns-elsewhere h2{margin:0;font-size:clamp(20px,2.4vw,26px);overflow-wrap:anywhere}
+.learns-elsewhere p{margin:0;max-width:46ch;color:var(--color-muted)}
+.algonova-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:14px;background:var(--color-primary);color:var(--color-on-primary,#fff);font-weight:800;text-decoration:none;overflow-wrap:anywhere}
+.algonova-link:hover{filter:brightness(1.08)}
+.algonova-link:focus-visible{outline:3px solid var(--color-primary);outline-offset:3px}
+.elsewhere-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:520px){.learns-elsewhere{padding:24px 16px}}

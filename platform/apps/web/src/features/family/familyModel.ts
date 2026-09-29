@@ -33,11 +33,21 @@ export function completedThisWeek(progress: ProgressRow[], now = Date.now()) {
   return progress.filter(row => row.status === 'completed' && row.completed_at && new Date(row.completed_at).getTime() >= since).length;
 }
 
-export type ChildStatus = 'active' | 'starting' | 'quiet' | 'waiting';
+/** True when the child has no course here and every class of theirs learns on learn.algonova.id (ops-first: such a
+ * class has no courses or lessons in this app). The page then says where the child learns, not "no course yet". A class
+ * here, or classes that could not be read, keep the usual text. */
+export function childLearnsElsewhere(classes: { learning_platform?: string | null; status?: string | null }[], courseCount: number) {
+  // Only running classes decide it, as on the child's own course map (courseMap.ts reads active and paused classes).
+  const running = classes.filter(row => !row.status || row.status === 'active' || row.status === 'paused');
+  return courseCount === 0 && running.length > 0 && running.every(row => row.learning_platform === 'algonova');
+}
+
+export type ChildStatus = 'active' | 'starting' | 'quiet' | 'waiting' | 'elsewhere';
 
 /** One word for a busy parent: is the child learning this week? */
-export function childStatus({ openLessons, completedTotal, completedWeek, runsWeek }: { openLessons: number; completedTotal: number; completedWeek: number; runsWeek: number }): ChildStatus {
+export function childStatus({ openLessons, completedTotal, completedWeek, runsWeek, learnsElsewhere = false }: { openLessons: number; completedTotal: number; completedWeek: number; runsWeek: number; learnsElsewhere?: boolean }): ChildStatus {
   if (completedWeek > 0 || runsWeek > 0) return 'active';
+  if (learnsElsewhere) return 'elsewhere';
   if (openLessons === 0) return 'waiting';
   if (completedTotal === 0) return 'starting';
   return 'quiet';

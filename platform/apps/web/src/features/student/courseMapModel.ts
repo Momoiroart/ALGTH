@@ -7,7 +7,10 @@ export type LessonState = 'mastered' | 'completed' | 'current' | 'ready' | 'lock
 export type MapLesson = { id: string; slug: string; title: Text; courseId: string; moduleId: string; sortOrder: number; state: LessonState };
 export type MapModule = { id: string; courseId: string; title: Text; sortOrder: number };
 export type CourseMap = {
+  /** The student's classes that learn here. */
   classes: { id: string; name: string; courseIds: string[] }[];
+  /** The student's classes that learn on learn.algonova.id: no courses or lessons here, only the note saying where. */
+  elsewhere: { id: string; name: string }[];
   courses: { id: string; slug: string; title: Text }[];
   modules: MapModule[];
   /** Every class together: a lesson is open when any of the student's classes opened it. */
@@ -17,6 +20,24 @@ export type CourseMap = {
 };
 export type MapRow = { id: string; slug: string; title: Text; course_id: string; course_slug: string; module_id: string; sort_order: number; content_version: string; class_id: string; access_state: 'open' | 'locked' };
 export type ProgressRow = { lesson_id: string; status: 'started' | 'completed'; answer_revealed: boolean };
+
+export type ClassRow = { id: string; name: string; learning_platform?: string | null };
+/** Splits the student's classes by where they learn. A row without learning_platform comes from a backend before
+ * migration 20260930010000, where every class learns here. */
+export function splitClasses(rows: ClassRow[]) {
+  const pick = ({ id, name }: ClassRow) => ({ id, name });
+  return {
+    here: rows.filter(row => (row.learning_platform ?? 'ours') === 'ours').map(pick),
+    elsewhere: rows.filter(row => row.learning_platform === 'algonova').map(pick),
+  };
+}
+
+/** True when the course map is empty only because every class of the student learns on learn.algonova.id: the page
+ * then says where the lessons are instead of promising that a lesson is coming. A class here, even one with no lesson
+ * open yet, keeps the usual "a lesson is coming" text. */
+export function learnsElsewhere(map: Pick<CourseMap, 'classes' | 'elsewhere' | 'lessons'>) {
+  return !map.lessons.length && !map.classes.length && map.elsewhere.length > 0;
+}
 
 // Course content ships with the app build. Only lessons whose content this build carries are
 // offered; other rows (placeholder records, another course version) are not shown. Keys are courses.slug.

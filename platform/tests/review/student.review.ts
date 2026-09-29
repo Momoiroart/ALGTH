@@ -32,7 +32,7 @@ test('student screens', async ({ page }, info) => {
   await expect(page).toHaveURL(/\/first-password$/);
   await page.locator('#new-password').fill('Explorer-garden');
   await capture(page, info, { id: '02-first-password', title: 'First sign-in: choose your own password',
-    check: 'Heading "Make this password yours". Under the first box, a strength bar and the words "A good start". A second box "Type it again". Button "Save my password".' });
+    check: 'Heading "Make this password yours". Under the first box, a strength bar (amber) and the words "Long enough" (the password is 15 characters; 10 is the minimum). A second box "Type it again". Button "Save my password".' });
   await page.locator('#confirm-password').fill('Explorer-garden');
   await page.locator('form .auth-primary').click();
 

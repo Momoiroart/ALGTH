@@ -38,4 +38,6 @@ export const studentTh: StudentCopy = {
   pathEnd: 'มาถึงปลายทางที่เปิดอยู่แล้ว บทเรียนใหม่จะปรากฏที่นี่เมื่อคุณครูเปิดให้',
   discoveriesTitle: 'การค้นพบของฉัน', discoveriesEmpty: 'เรียนบทแรกให้สำเร็จเพื่อรับตรา การค้นพบแรก',
   badgesTitle: 'ตรา', recentTitle: 'บทเรียนที่เรียนจบ', mastered: 'ทำได้เองแล้ว', finished: 'เรียนจบแล้ว',
+  elsewhereTitle: 'ชั้นเรียนนี้เรียนบน learn.algonova.id', elsewhereBody: 'บทเรียนอยู่บนเว็บไซต์นั้น จึงไม่แสดงที่นี่',
+  elsewhereLink: 'เปิด learn.algonova.id', newTab: 'เปิดในแท็บใหม่',
 };
