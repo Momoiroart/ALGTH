@@ -6,6 +6,7 @@
 // forced Windows termination and machine failure cannot run signal handlers.
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
+import { assertDemoTarget } from './demo-target.mjs';
 
 if (!process.argv.includes('--local-exclusive')) {
   throw new Error('Requires --local-exclusive after coordinating an exclusive local database QA window.');
@@ -13,6 +14,7 @@ if (!process.argv.includes('--local-exclusive')) {
 const docker = process.platform === 'win32' ? 'C:/Program Files/Docker/Docker/resources/bin/docker.exe' : 'docker';
 const container = 'supabase_db_algorithmics-thailand';
 const args = ['exec', '-i', container, 'psql', '-U', 'postgres', '-d', 'postgres', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=verbose'];
+assertDemoTarget({ container, database: 'postgres' });   // no real-data marker, demo stack only (DATA_RULES rule 9)
 const org = '11111111-1111-4111-8111-111111111111';
 const admin = '00000000-0000-4000-8000-000000000001';
 const teacherA = '00000000-0000-4000-8000-000000000002';

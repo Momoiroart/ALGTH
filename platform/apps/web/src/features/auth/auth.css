@@ -78,3 +78,12 @@
   .login-scene-bubble{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.login-scene *{animation:none!important;transition:none!important}}
+
+/* The strength words keep their line while empty, so the form does not jump when typing starts. */
+.auth-card form small.auth-strength{min-height:1.7em}
+/* The rule for the new password is read before typing, so it is body size, not a caption. */
+.auth-card #password-help{font-size:14px}
+/* An invalid box is marked on the box itself (UI/UX Pro Max: red border + the message under it), not only by
+   the focus ring. Border plus a 1px ring reads as 2px, like the other forms, without moving the layout. */
+.auth-card{--auth-danger:#9c263d}:root[data-theme=dark] .auth-card{--auth-danger:#ffb4ab}
+.auth-card input[aria-invalid=true]{border-color:var(--auth-danger);box-shadow:0 0 0 1px var(--auth-danger)}

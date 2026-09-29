@@ -5,6 +5,7 @@
 // ON_ERROR_STOP disconnects/rolls back on SQL failure; server timeouts bound interrupted runs.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { assertDemoTarget } from './demo-target.mjs';
 
 const args = process.argv.slice(2);
 assert.ok(args.length === 2 && args[0] === '--db', 'Use --db <scratch database>; there is no default.');
@@ -13,6 +14,7 @@ assert.match(database, /^(?:gpt|codex|scratch|test)_[a-z0-9_]{1,48}$/, 'Only exp
 assert.ok(!['postgres', 'template0', 'template1'].includes(database), 'Live/system databases are forbidden.');
 const docker = process.platform === 'win32' ? 'C:/Program Files/Docker/Docker/resources/bin/docker.exe' : 'docker';
 const dockerArgs = ['exec', '-i', 'supabase_db_algorithmics-thailand', 'psql', '-U', 'postgres', '-d', database, '-X', '-qAt', '-v', 'ON_ERROR_STOP=1'];
+assertDemoTarget({ container: 'supabase_db_algorithmics-thailand', database });   // DATA_RULES rule 9
 const id = (group, n) => `cf81${group}00-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const orgA = id('00', 1), orgB = id('00', 2);
 const admin = id('01', 1), teacher = id('01', 2), otherTeacher = id('01', 3);

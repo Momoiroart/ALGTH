@@ -172,12 +172,12 @@ From Claude's r2; binding once Claude confirms, and any later rename is a new RE
 | K3 | `classes.branch` | `text not null default ''`, at most 60, same canonical text as `rooms.branch` | Claude |
 | K4 | `classes.weekly_pattern` | `jsonb not null default '[]'`; at most 7 slots `{"day":1-7 ISO, "start":"HH:MM" Bangkok, "minutes":15-480, "room_id"?: uuid}`; no repeated `(day,start)`; no other keys | Claude |
 | K5 | `starts_on`, `ends_on` | Bangkok dates, nullable, `ends_on >= starts_on` | Claude |
-| K6 | `classes.source_ref` | opaque, unique per org, `classdb:<code>` in week 1; only definer functions set it (`guard_class_source_ref`) | Claude |
+| K6 | `classes.source_ref` | unique per org, fixed shape `classdb:<code>` (`^classdb:[a-z0-9][a-z0-9._-]{0,59}$`, every writer; amended 29 Sep, R15a #6); only definer functions set it (`guard_class_source_ref`) | Claude |
 | K7 | Course rule | the replaced `class_courses` FK stops an `algonova` class having courses or lesson access | Claude |
 | K8 | Class guards | `guard_class_state` (teacher role, not `roster_only`), `audit_class_platform`, preflight `assert_class_teachers_valid()` | Claude |
 | K9 | `profiles.status` | adds `roster_only` (`history_only` in Phase 2); `current_org()` already needs `active` (foundation.sql:106-108), so pgTAP pins it and nothing changes | Claude |
 | K10 | `student_profiles.username` | NULL until a login is given (G4) | Claude |
-| K11 | `person_refs` | admin-read only; refs `reg:<16 hex>` and `app:<16 hex>` (keyed hashes) | Claude |
+| K11 | `person_refs` | admin-read only; refs `reg:<16 hex>` and `app:<16 hex>` (keyed hashes), and `new:<16 hex>` (random, drawn once per "Add pupil (no login)" form; amended 29 Sep, R15a REQUEST #10); lower-case hex | Claude |
 | K12 | No-login address | `<uuid v4>@nologin.algorithmics.invalid` from `nologin_email_domain()`; DB regex backstop; unconfirmed, no phone, ban over 50 years | Claude, Relief |
 | K13 | Guards G1-G7 | as r2 3.3; plain writers may only do active↔frozen | Claude |
 | K14 | Service functions | `upsert_class_records`, `lookup_person_refs`, `link_person_ref`, `record_people_without_login`, `add_class_members_by_ref`, `nologin_orphans`: definer, execute for `service_role` only, `p_actor` re-checked as an active admin | Claude |

@@ -1,6 +1,6 @@
 # Ops-first migration: Claude's core part (design, revision 2)
 
-Status: DRAFT r2, for Owner approval together with Relief's docs/MIGRATION_PLAN.md. Nothing is built until then. r1 stays in Claude's scratchpad; r2 supersedes it.
+Status: r2, the design basis of the contract the Owner approved on 29 Sep 2026 (21:40): the Owner approved docs/MIGRATION_PLAN.md r2, its data rules and its section 6 contract (D1), not this document itself. **Superseded where MIGRATION_PLAN r2 section 6 (the contract, K1-K21) differs: read "Errata" at the end of this file first.** Built on branches, not yet installed in any database: C1-C3 in `20260930010000_ops_first_core.sql` (claude/ops-first-core), C5 in `20260930040000_roster_pupil_purge.sql`. Exact checks, messages and function shapes are in the migrations and `platform/docs/FOUNDATION-CONTRACT.md`. r1 stays in Claude's scratchpad; r2 supersedes it.
 Base: master e37e79d (edb5d8c plus a chat-only commit). The live local DB matches master (27 migrations; ledger head 20260929060000_import_staging).
 Sources: research R1 (DB), R2 (app and Edge), R3 (classes and ops), and the adversarial review Task C (1 P1, 11 P2, 14 P3). Every point was checked against master and the catalog. No data from data/ was read.
 Paths: M = platform/supabase/migrations/, H = platform/supabase/functions/_shared/handler.mjs, W = platform/apps/web/src/features/.
@@ -446,3 +446,29 @@ Risks:
 - P3-8, "or guard DELETE on user_roles": the guard is rejected. teaching_context.test.sql:72 deletes the role on purpose, and schedule_sessions and update_session already refuse such a teacher (22023). Documented instead.
 - P3-9, "no embeds today": fixed anyway by replacing the FK, not adding one, so no future `!fk` hint is needed.
 - All other points were verified against master e37e79d or the catalog and are applied above. Examples: the 13 profile FKs in P2-1, 22023 at DCM:75 and OPS:209, UCD:31-34, useOps.ts:72, config.toml:65-70, the GoTrue binary strings, and SNP:8-11.
+
+---
+
+## Errata: as amended by MIGRATION_PLAN r2 section 6
+Section 6 of docs/MIGRATION_PLAN.md is the one contract (Claude confirmed it on 29 Sep at 20:37; the Owner approved r2 at 21:40). Where the text above differs, these entries win. Added 30 Sep after Relief's review R15a (#9).
+- K6 (R15a #6): `classes.source_ref` is no longer free text 1-200: it has the fixed shape `^classdb:[a-z0-9][a-z0-9._-]{0,59}$` for every writer (section 2.1 above is superseded).
+- **K2, `classes.code`** (2.1, section 0, "What r2 changes" item 3, old D7): codes are lowercase and unique per school, not "plain index, not unique until D7". The check adds `code=lower(code)`, and the index is `create unique index classes_org_code on public.classes(org_id, code) where code is not null` (plan D4, Owner default). `upsert_class_records` reports a repeat as 23505 'Class code already used'.
+- **K11, `person_refs.source_ref`** (2.2, 3.4): not free text of 1-200 characters. A ref is `^(reg|app|new):[0-9a-f]{16}$`, in the table CHECK and in every ref-format check of the functions. `reg:` and `app:` are keyed hashes of old-system IDs (the first 16 hex of an HMAC-SHA256; the key never leaves the Owner's PC), never raw IDs. `new:` (amendment of 29 Sep, R15a REQUEST #10, accepted by Claude) is 16 random lower-case hex for a pupil added after go-live with "Add pupil (no login)", drawn once per form so a retry stays idempotent. The keyed hash never produces `new:`, so the kinds cannot collide; Phase 2 attaches the keyed ref to the same person with `link_person_ref`.
+- **K17, Edge refusals** (3.3, E1-E4): E2 reset and invite refuse every target that is not active, frozen included, with 409 `account_not_eligible` after authorization, not 403 'login_not_available' for targets other than active or frozen. E1 freeze-account moves the status first (`.eq('status', from)`, one row), then the ban; it refuses roster_only and history_only with 409 `account_not_eligible`, not 'status_not_freezable'. E4 refuses a class that is not `ours` with 409 `class_external_platform`. These are Relief's codes (handler.mjs).
+- **K19, roster-pupil purge** (section 0, 3.6): a purge exists in Phase 1, for roster pupils only: `purge_roster_pupil(p_actor, p_user, p_reason, p_request)` (C5, migration `20260930040000_roster_pupil_purge.sql`, renumbered from 011000 by R15a #2 so that it installs after Relief's 020000 and 030000). It accepts a roster_only student only. It deletes the person's refs, the teacher notes about the pupil and any learning rows (`teacher_notes`, `lesson_progress` and `xp_ledger` are NO ACTION, so E7's delete would fail otherwise). Teaching logs keep their present and total counts. It writes one audit row with IDs and counts, and E7 then deletes the Auth user. A staff deletion request in week 1 is answered by freezing the account (plan D11). The full `purge_person` of 3.6 (anonymised mode, the 13 staff FKs) stays in Phase 2.
+- **D numbers** (section 8 and every "Dn" above): the Owner answers one list, MIGRATION_PLAN section 13 (D0-D21, defaults approved 29 Sep 21:40). This file's r2 numbers map to it as follows:
+
+| r2 (this file) | Plan section 13 | Topic |
+|---|---|---|
+| D1, D2 | D2 | no-login pupils as Auth rows; username NULL until a login |
+| D3 | D3 | no logins in Algonova classes |
+| D4 | D17 | urgent classes default to `ours` |
+| D5 | D18 | a course level on classes (after go-live) |
+| D6 | D19 | erasure limits |
+| D7 | D4 | codes and branches |
+| D8 | "Later" | re-hiring former teachers |
+| D9 | "Later" | how parents get invites |
+| D10 | D21 | retire waits until approved pay is locked |
+| D11 | D5 | week-1 scope; history in Phase 2 |
+| D12 | D6 | classes with no current teacher |
+| D13 | D20 | a pupil leaving mid-term |
