@@ -110,6 +110,16 @@ insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000003','f1300000-0000-4000-8000-000025671001','locked') on conflict do nothing;
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000003','f1300000-0000-4000-8000-000025671007','locked') on conflict do nothing;
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000003','f1300000-0000-4000-8000-000025640006','locked') on conflict do nothing;
+-- A database seeded before batch 2 still has the batch-1 numbers (the inserts above never overwrite a row): move those
+-- five lessons to the teaching order. Idempotent; a no-op on a fresh seed. The local live database was renumbered in
+-- the 29 Sep 11:31 window and the Owner approved keeping 1..13 (TEAM_CHAT 29 Sep).
+update public.lessons set sort_order=v.sort_order from (values
+  ('f1300000-0000-4000-8000-000025640002'::uuid,'posn-2564-q2',8),
+  ('f1300000-0000-4000-8000-000025661007'::uuid,'posn-2566m-q7',10),
+  ('f1300000-0000-4000-8000-000025661006'::uuid,'posn-2566m-q6',11),
+  ('f1300000-0000-4000-8000-000025630002'::uuid,'posn-2563-q2',12),
+  ('f1300000-0000-4000-8000-000025630003'::uuid,'posn-2563-q3',13)
+) as v(id,slug,sort_order) where lessons.id=v.id and lessons.slug=v.slug and lessons.sort_order<>v.sort_order;
 
 -- Initial cosmetic catalog: data-only simple shapes rendered by the platform.
 insert into public.items(id,name,kind,rarity,price,asset)
