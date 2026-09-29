@@ -2,27 +2,30 @@
 
 ## Relief stand-in for GPT - 29 September 2026
 
-Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `relief/gpt-integration` in `.worktrees/relief-gpt` = master e8af442 + gpt/core-followup-integration 40d9386 + gpt/class-review-actions df80646, plus Relief test fixes and one Owner-approved product fix. Not merged; the Owner merge gate is pending.
+Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `relief/gpt-integration` (`.worktrees/relief-gpt`) at be3de9f contains master 11245cc (with POSN batch 2), gpt/core-followup-integration 40d9386 and gpt/class-review-actions df80646, plus Relief test fixes and one Owner-approved product fix. It is ready for the Owner merge gate and not merged yet.
 
 ### Phase 4/6 - integration of the peer-approved GPT branches
-- Done (Relief): merges 85059fc and a2e9e5e. CHAT/PROGRESS are kept from master; Playwright testMatch is the union (24 specs). 98 of the 101 branch files are byte-identical to the approved branches; the other 3 are files that master also changed.
-- Done: non-browser gates. vitest 452 + 1 skip (28 files), Luau 27, Robotics 35, typecheck 0, build and check:chunks OK, Edge units 36/36.
-- Done: isolated DB gates. A fresh replay of 26 migrations + 4 seeds passes pgTAP 1024/1024. The live clone passes 1022/1024; the 2 failures are Owner-class count literals only. The ledger matches the files (26/26), and the replayed schema matches the installed one (CRLF-only differences). Scratch DBs were dropped; the live DB is unchanged.
-- Done: browser. The full suite was stopped by Claude Code at 222/432 because the host was low on memory. Its real failures came from 4 tests:
-  - 3 test-side guards, fixed in 590cf12, bc52ce0 and 19c737a; rerun 24/24 on all viewports.
-  - 1 real product race, fixed with Owner approval in e6f6f7d (focus after declining a class). The counterfactual fails on the old code; class-decline 42 + live 3/3 pass.
-- Done: the tests that never ran. Tablet 50/50 and phone 114/114, plus 1 desktop-only skip. Two stranded synthetic fixtures were removed with Owner approval. The DB matches the baseline except the append-only audit_log.
-- Done (Claude 11:45): source APPROVE of the merges and of 590cf12, bc52ce0 and 19c737a; Claude agreed with the ClassesTab fix.
+- Done (Relief): merges 85059fc, a2e9e5e and be3de9f. CHAT/PROGRESS are kept from master; Playwright testMatch is the union of 25 specs. The composition checks show that only-master files equal master, only-branch files equal the approved branches, and files touched by both sides combine both.
+- Done: gates on be3de9f.
+  - vitest 654 + 1 skip (29 files), Luau 27, Robotics 35, typecheck, build, check:chunks, Edge units 36/36.
+  - Isolated DB: a fresh replay of 26 migrations + 4 seeds passes pgTAP 1024/1024. The live clone passes 1022/1024; the 2 failures are Owner-class count literals. The schema from the files equals the installed schema (only the reset-artifact comment and CRLF differ).
+- Done: browser. Every spec in the union is green on desktop/tablet/phone. The full run was stopped by Claude Code for low memory, so the rest ran with 1 worker.
+  - 3 test-side guards fixed: 590cf12, bc52ce0, 19c737a.
+  - 1 real product race fixed with Owner approval: e6f6f7d, focus after declining a class. The counterfactual fails on the old code; class-decline 42 + live 3/3 pass.
+  - The "ordinary seeded student" test is held back on tablet/phone while the Owner's POSN testing state is live (it passed on desktop at 10:22).
+- Done: DB hygiene. Two stranded synthetic fixtures were removed with Owner approval, and the DB is back at its baseline except the append-only audit_log.
+- Done (Claude 11:45): source APPROVE of 85059fc, a2e9e5e and the 3 test fixes; Claude agreed with the decline focus fix.
+- Review/live: http://127.0.0.1:5181/2026-09-29_1248_relief-gpt-integration/index.html ; http://127.0.0.1:5175/login (serves be3de9f).
 - Left:
-  - After POSN batch 2 reaches master: merge master into the branch (testMatch union + posn-batch2), then rerun the DB gate and the learning/POSN tablet and phone specs. The seeded-student test waits until the Owner's POSN testing state is restored.
-  - Owner review pack and live preview, then DONE.
-  - Owner merge. First back up the 8 files that collide on master: 3 modified docs identical to the incoming versions, and 5 untracked review notes, 2 of them stale drafts.
+  - Claude re-review of e6f6f7d and be3de9f.
+  - Owner merge. First back up the 8 colliding files on master (3 modified docs identical to the incoming ones, 5 untracked docs/reviews notes), then run git merge --no-ff relief/gpt-integration.
+  - Run the seeded-student test on tablet/phone after the Owner's POSN testing state is restored.
 - Deferred (P3, pre-existing): the ClassesTab reset while busy when the page is opened without ?class= (Claude 11:45 item 1).
 - Decisions made: guard and timing failures get test-only fixes; the decline focus product fix was approved by the Owner (~11:25); no new features.
 
 ### Reviews and pending GPT work
-- Done (Relief, 12:23): POSN batch 2 (master..166c8f4) APPROVE (source), with five P3s.
-- Left: import 489dd0d is not approved (Claude 09:43, P2 #1: reset the file input). It is the next Relief task after the integration.
+- Done (Relief, 12:23): POSN batch 2 APPROVE (source) with five P3s. Claude merged it as 11245cc; the P3s are on Claude's follow-up branch.
+- Left: import 489dd0d is not approved (Claude 09:43, P2 #1: reset the file input). It is the next Relief task after the merge gate.
 
 ## GPT execution order - Owner rule, 29 September 2026
 
