@@ -3,7 +3,7 @@ export const opsEn = {
   eyebrowTeacher: 'Teacher workspace',
   title: 'Classes, calendar and teaching',
   pages: 'Operations pages',
-  tabs: { classes: 'Classes', calendar: 'Calendar', logs: 'Class logs', pay: 'Income & pay', audit: 'Audit history' },
+  tabs: { classes: 'Classes', calendar: 'Calendar', logs: 'Class logs', pay: 'Income & pay', audit: 'Audit history', imports: 'Import history' },
   loading: 'Loading school operations…',
   loadError: 'Operations are unavailable right now.',
   refreshError: 'Could not refresh the list. Your screen is kept here. Try again to reload; saved changes will not be sent twice.',
