@@ -241,3 +241,43 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
     expect(html).toContain(`<option value="algonova">${opsTh.learnsOnAlgonova}</option>`);
   });
 });
+
+describe('teacher accounts panel (Claude 30 Sep 03:13 R14 P2 #2)', () => {
+  const data = {
+    classes: [], class_members: [], student_profiles: [], courses: [], course_versions: [], lessons: [], modules: [], class_courses: [],
+    class_lesson_access: [], lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [],
+    profiles: [
+      { id: 'me', display_name: 'Synthetic Admin', status: 'active' },
+      { id: 't-active', display_name: 'Synthetic Teacher A', status: 'active' },
+      { id: 't-paused', display_name: 'Synthetic Teacher B', status: 'frozen' },
+      { id: 'parent', display_name: 'Synthetic Parent', status: 'active' },
+    ],
+    user_roles: [{ user_id: 'me', role: 'admin' }, { user_id: 'me', role: 'teacher' }, { user_id: 't-active', role: 'teacher' },
+      { user_id: 't-paused', role: 'teacher' }, { user_id: 'parent', role: 'parent' }],
+  } satisfies OpsData;
+  const render = (admin: boolean) => {
+    const identity = vi.spyOn(auth, 'useAuth').mockReturnValue({
+      session: { user: { id: 'me' } }, locale: 'en', roles: admin ? ['admin', 'teacher'] : ['teacher'],
+      profile: { id: 'me', org_id: 'synthetic-org', display_name: 'Synthetic Admin', locale: 'en', status: 'active' },
+    } as ReturnType<typeof auth.useAuth>);
+    try {
+      return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/admin/classes'], children: createElement(ClassesTab, { data, admin, run: async () => true }) }));
+    } finally { identity.mockRestore(); }
+  };
+  const item = (html: string, name: string) => { const start = html.indexOf(`<strong>${name}</strong>`); return html.slice(start, html.indexOf('</li>', start)); };
+  it('lets an admin pause an active teacher, and resume or pause again a paused one, but never their own account', () => {
+    const html = render(true);
+    expect(html).toContain(`<summary>${opsEn.staffAccounts}</summary>`);
+    expect(item(html, 'Synthetic Teacher A')).toContain(`>${opsEn.freeze}</button>`);
+    expect(item(html, 'Synthetic Teacher A')).toContain(`>${opsEn.accountActive}</span>`);
+    const paused = item(html, 'Synthetic Teacher B');
+    expect(paused).toContain(`>${opsEn.unfreeze}</button>`);
+    expect(paused).toContain(`>${opsEn.pauseAgain}</button>`);
+    expect(paused).toContain(opsEn.pauseAgainStaffHelp);
+    expect(item(html, 'Synthetic Admin')).not.toContain('<button');
+    expect(html).not.toContain('<strong>Synthetic Parent</strong>');
+  });
+  it('shows no teacher accounts panel to a teacher', () => {
+    expect(render(false)).not.toContain(opsEn.staffAccounts);
+  });
+});

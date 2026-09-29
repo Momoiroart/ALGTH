@@ -84,6 +84,10 @@ export const opsEn = {
   nameRequired: 'Enter a name.',
   pauseAgain: 'Pause again',
   pauseAgainHelp: 'Use only if the pupil can still sign in.',
+  staffAccounts: 'Teacher accounts',
+  staffAccountsHelp: 'Pause a teacher who leaves or loses their phone on the same day. Their classes stay: give them another teacher under Teacher and student assignments.',
+  accountActive: 'Active',
+  pauseAgainStaffHelp: 'Use only if the teacher can still sign in.',
   rosterAlgonovaHelp: 'The pupils of this class. Their lessons and progress are on learn.algonova.id.',
   pupilsRegion: 'Pupils',
   errors: {

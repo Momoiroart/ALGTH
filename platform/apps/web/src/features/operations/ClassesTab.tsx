@@ -166,7 +166,41 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       <p className="ops-muted ops-class-count" aria-live="polite">{copy.classCount(shownClasses.length, visibleClasses.length)}</p>
     </div>
   ) : null;
-  const accounts = admin ? <TeacherAccounts onCreated={() => run(async () => ({ error: null }))} /> : null;
+  const toggleFreeze = (userId: string, frozen: boolean) => {
+    if (!window.confirm(copy.freezeConfirm)) return;
+    void run(async () => {
+      await edge('freeze-account', { user_id: userId, frozen });
+      return { error: null };
+    });
+  };
+  // Teacher accounts (Claude 30 Sep 03:13 R14 P2 #2; DATA_RULES 27): a teacher who leaves or loses a phone is paused the
+  // same day. freeze-account refuses the admin's own account, so that row has no buttons.
+  const staff = data.profiles.filter((p) => ['active', 'frozen'].includes(p.status) && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'))
+    .sort((a, b) => String(a.display_name ?? '').localeCompare(String(b.display_name ?? ''), 'th'));
+  const staffPanel = admin && staff.length > 0 ? (
+    <details className="ops-panel">
+      <summary>{copy.staffAccounts}</summary>
+      <p className="ops-muted">{copy.staffAccountsHelp}</p>
+      <ul className="ops-staff-list">
+        {staff.map((p) => {
+          const paused = p.status === 'frozen', self = p.id === auth.session?.user.id;
+          return (
+            <li key={p.id}>
+              <span><strong>{p.display_name}</strong> <span className="ops-badge" data-status={paused ? 'paused' : 'active'}>{paused ? copy.frozen : copy.accountActive}</span></span>
+              {!self && <div className="ops-student-actions" role="group" aria-label={`${copy.actions}: ${p.display_name}`}>
+                <button type="button" onClick={() => toggleFreeze(p.id, !paused)}>{paused ? copy.unfreeze : copy.freeze}</button>
+                {paused && <span className="ops-pause-again">
+                  <button type="button" className="ops-quiet" aria-describedby={`${ids}-staff-again-${p.id}`} onClick={() => toggleFreeze(p.id, true)}>{copy.pauseAgain}</button>
+                  <small id={`${ids}-staff-again-${p.id}`} className="ops-muted">{copy.pauseAgainStaffHelp}</small>
+                </span>}
+              </div>}
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  ) : null;
+  const accounts = admin ? <><TeacherAccounts onCreated={() => run(async () => ({ error: null }))} />{staffPanel}</> : null;
   // Both paths keep one order (finder, picker or the no-match status, new class, accounts), so a search that stops or
   // starts matching never remounts the search field (focus stays while typing) or the accounts panel with its
   // one-time card (Claude 02:18 R9 P2).
@@ -236,13 +270,6 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     }, copy.pupilAdded, { showFailureMessage: false }).then((ok) => {
       if (ok) { form.reset(); setNote({ form: 'pupil', kind: 'ok', text: copy.pupilAdded }); pupilName.current?.focus(); return; }
       setNote({ form: 'pupil', kind: 'error', text: box.result?.outcome === 'recorded' ? copy.pupilRecordedOnly : friendlyError(box.result?.error ?? {}, copy) });
-    });
-  };
-  const toggleFreeze = (userId: string, frozen: boolean) => {
-    if (!window.confirm(copy.freezeConfirm)) return;
-    void run(async () => {
-      await edge('freeze-account', { user_id: userId, frozen });
-      return { error: null };
     });
   };
 

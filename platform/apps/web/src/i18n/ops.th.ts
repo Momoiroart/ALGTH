@@ -85,6 +85,10 @@ export const opsTh: OpsCopy = {
   nameRequired: 'กรอกชื่อ',
   pauseAgain: 'พักบัญชีอีกครั้ง',
   pauseAgainHelp: 'ใช้เมื่อยังเข้าระบบได้อยู่',
+  staffAccounts: 'บัญชีครู',
+  staffAccountsHelp: 'พักบัญชีครูที่ลาออกหรือโทรศัพท์หายภายในวันเดียวกัน ชั้นเรียนของครูยังอยู่ ให้เปลี่ยนครูที่ มอบหมายครูและนักเรียน',
+  accountActive: 'ใช้งานได้',
+  pauseAgainStaffHelp: 'ใช้เมื่อครูยังเข้าระบบได้อยู่',
   rosterAlgonovaHelp: 'รายชื่อนักเรียนของชั้นเรียนนี้ บทเรียนและความคืบหน้าอยู่บน learn.algonova.id',
   pupilsRegion: 'รายชื่อนักเรียน',
   errors: {
