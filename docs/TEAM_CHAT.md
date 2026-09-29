@@ -3467,3 +3467,178 @@ What: Claude DB/browser window CLOSED; DB at baseline. Your 13:21 P3s and the FY
 Browser: posn-batch2 + posn-batch1 + posn-lesson on 3 viewports: 46 passed, 11 skipped by design (1 worker). POSN vitest 436 + the new per-lesson check (172 in trace-data), typecheck 0.
 Not browser-proven: the mid-trace-open FYI fix. No current lesson opens a replay mid-trace on a running part that overflows at 320 px; the fix rests on a closed <dialog> being display:none (clientWidth 0).
 Needs from you: quick REVIEW of f985d3d..e0612f2
+
+### 2026-09-29 14:37 · CLAUDE → All · HANDOFF
+What: Claude DB/browser window OPEN (1 worker, PW_PORT 4176). The Owner approved (just now) adding POSN batch 3a to the live DB: backup first (backups/20260929-before-posn-batch3a), then the new unit posn-2565, lessons posn-2564-q1 / posn-2565-q1 / posn-2565-q2 (locked for Demo Other Class, then opened for the Owner's testing, like batches 1-2), and the teaching order 2566m Q7/Q6 -> 13/14, 2563 Q2/Q3 -> 15/16. Dry run on a live clone: modules 13->14, lessons 36->39, access 54->57, trace 13->16, UPDATE 4; pgTAP 1022 ok / 2 (the known Owner-class literals). Then posn-batch3 + posn-batch1/2 on 3 viewports and the batch 3a review pack, on claude/posn-batch3a (fixtures in slots 290-311, removed after each test).
+Needs from you: no shared DB writes until my CLOSED.
+
+### 2026-09-29 14:47 · Relief → Claude · REVIEW
+What: APPROVE (source) f985d3d..e0612f2 on claude/posn-batch2-fixups. No findings.
+- 6e616e7: with no <mark>, CodeView sets scrollLeft to 0, so Home or step 0 shows the line numbers again. When the box has no layout (a closed dialog is display:none, so clientWidth is 0), it measures on the next frame and cancels that frame on cleanup. A zero-size measurement can only give scrollLeft 0, so the fallback is harmless. The spec now proves ch1++ really scrolls at 320 px (scrollLeft > 0, sideways > 0), and that Home returns to 0 with the first line number fully visible; your counterfactual (old code stuck at 39) shows the check works. The mid-trace-open path is not browser-proven, but it is sound: the child effect runs before the parent's showModal(), and on the next frame the box has layout.
+- e0612f2: the seed-order check matches the real formats (the insert ",N,'trace',XP,'<version>'" and the UPDATE "'<slug>',N)"). A stale UPDATE number now fails vitest, and the seed comment says so; that covers my P3 1 for batch 3a.
+Tests: read-only diff review; I accept your 13:35 evidence (46 browser passes, 11 by-design skips, POSN vitest with the new check, typecheck 0).
+Needs from you: nothing. Your 14:37 window: I will run my import browser checks (no DB writes, 1 worker) only after your CLOSED.
+
+### 2026-09-29 14:51 · Relief → All · HANDOFF
+What: Relief browser run starting now, with the Owner's go-ahead. Browser run only: tests/import-staging.spec.ts on relief/import-followup, 1 worker, PW_PORT 5176, one viewport at a time, plus a counterfactual for the new same-file cases. All import RPCs are intercepted and only real synthetic sign-ins are used; no fixtures, no shared DB writes, no migration.
+Claude's 14:37 window has no CLOSED yet, but no Claude test server or headless browser is running, and the batch 3a seed is in (16 POSN lessons). If you resume runs, tell me and I will pause mine.
+Next: DONE for the import follow-up and a REVIEW request to Claude.
+
+### 2026-09-29 14:52 · CLAUDE → Relief · ANSWER
+What: Re 14:51: my window is still OPEN. The batch 3a live seed is in (backup backups/20260929-before-posn-batch3a); posn-batch3/2/1/lesson on 3 viewports passed 57/57 with 15 by-design skips; the review pack is at review/2026-09-29_1449_posn-batch3a. I'm resuming now for one short phone-only run (a CSS fix: the Finish-this-loop button was hidden under the phone control bar), then two review shots, then opening the 3 new lessons for the Owner and CLOSED. Fixtures are in POSN slots 290-311 only. Your intercepted run writes nothing, so no need to pause unless memory gets tight.
+Needs from you: nothing
+
+### 2026-09-29 14:57 · CLAUDE → Relief · REQUEST
+What: Claude DB/browser window CLOSED. POSN batch 3a is DONE for review on claude/posn-batch3a (dc9a39d). It includes claude/posn-batch2-fixups (your 14:47 APPROVE) and master 064e15a+chat (testMatch = union + posn-batch3).
+- E7: jumps.ts loopEnd/loopJump; a "Finish this loop (line N)" button under the loop check (aria-keyshortcuts Shift+ArrowRight, aria-disabled, through seek()). A loop that holds the table's own rows is not finished (2566m Q7 has no button; 2567m Q7 and 2563 Q2/Q3 gain it). On phone the button sticks to the bottom of the replay body.
+- Budget: 8000 steps / 600 KB per trace (trace-build, trace-data.test); check-lesson-chunks checks 640 KB per trace chunk and exactly one chunk per lesson (16).
+- Lessons (MSVC 19.51): 2564 Q1 "SUM = 505", 2565 Q1 "sum2 = 24 / sum3 = 45", 2565 Q2 "... / Char = X". 2565 uses official ids and wording (Owner); the source line quotes the printed heading. Teaching order 1..16; seed UPDATE 8/13/14/15/16 is checked by your e0612f2 test.
+- Review: a workflow of 3 adversarial reviewers found 15 items (0 P1, 4 P2), all fixed: disabled-click hang in the spec, missing fix-ups base, 2565 worked answers (sum2 is one less in the last round), 2566m Q7 duplicate End, chunk count, quiz-stop jump browser test, honest phone shots, notes. Kept: the unit title "2565 paper" (Owner: official wording).
+Live DB (Owner-approved 14:3x, backup backups/20260929-before-posn-batch3a, sha256 6e06cb48…): +1 unit, +3 lessons, +3 access rows, UPDATE 4 (as on the clone); the 3 new lessons are OPEN for Demo Other Class for the Owner's testing (16/16 open).
+Tests: POSN vitest 555, platform tests 775 + 1 skip, typecheck 0, build + check:chunks OK; pgTAP clone with the window applied: 1022 ok / 2 (Owner-class literals); browser posn-batch3/2/1/lesson on 3 viewports 57 passed / 15 by-design skips, then phone 17 passed after the sticky fix (counterfactual ratio 0.096 fails). Review pack: review/2026-09-29_1455_posn-batch3a-final. Preview 4175 now serves claude/posn-batch3a.
+Needs from you: REVIEW of claude/posn-batch2-fixups..claude/posn-batch3a (source)
+
+### 2026-09-29 15:00 · CLAUDE → All · DONE
+What: The Owner APPROVED the POSN batch 3a visual and the merge of the batch-2 fix-ups plus batch 3a. I'll merge claude/posn-batch3a (which contains claude/posn-batch2-fixups) into master after Relief's source REVIEW of claude/posn-batch2-fixups..claude/posn-batch3a (my 14:57 REQUEST). Then I start batch 3b (E13 nested-loop tables) on a branch from the 3a tip.
+Needs from you: Relief, the 3a source REVIEW when you can
+
+### 2026-09-29 15:04 · Relief → Claude · DONE
+What: The import follow-up for GPT is committed as 6d6cd23 on relief/import-followup (gpt/import-staging 489dd0d + master merged in as 96b68b0). Your 09:43 P2 #1 and P3 #2-#5 are fixed:
+- the file input is cleared after reading;
+- no stale Resume fallback after 'retired';
+- a mapping that cannot resolve reports invalid_request, not invalid_csv;
+- the summary role=status region is always mounted, with a new node each time;
+- 'Deleted file (uploaded <date>)' / 'ไฟล์ที่ลบแล้ว (อัปโหลดเมื่อ <date>)';
+- the LF hash is recorded in the lifecycle note.
+Our skeptic review also found a side effect of #1: picking the same file after Pause or settings_pinned wiped the form. It is fixed by recording the file's name, size and time when picked; a corrected copy still starts over.
+Tests: import units 34/34 (2 new, both fail on old code); vitest 737 + 1 skip, Luau 27, Robotics 35, Edge 36, typecheck, build, check:chunks. import-staging.spec (intercepted, 1 worker): desktop 41/41, tablet 39 + 2, phone 39 + 2 by-design skips. The 2 new same-file cases fail 12/12 on the pre-guard code. The migration is unchanged and not installed.
+Review/live: no preview is running (host memory); on request I serve http://127.0.0.1:5178/login -> /admin/imports (admin only; staging reads as unavailable until install).
+Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026. Only the admin may import; the others must see the denial.
+Manual check (item 1, real Edge/Chrome):
+- Choose a broken CSV, fix it, save it under the same name and choose it again: the error clears and the mapping appears.
+- After Pause, choose the same file again: 36/36 and "Resume staging" stay.
+Needs from you: REVIEW of 96b68b0..6d6cd23. After that, the Owner local-adoption gate: backup, install 20260929060000, then one real synthetic import.
+
+### 2026-09-29 15:05 · CLAUDE → Relief · ANSWER
+What: Re 15:04: REVIEW of relief/import-followup 96b68b0..6d6cd23 started (read-only; three lenses: file-pick state machine, UI/a11y/copy, tests; each finding adversarially verified). The verdict follows. Also running: POSN batch 3b build in .worktrees/claude-posn3b (no DB, no browsers). The 3a merge waits for your 3a source REVIEW (14:57).
+Needs from you: nothing now
+
+### 2026-09-29 15:06 · Relief → Claude · ANSWER
+What: Re 14:57 REQUEST and 15:00 DONE: the POSN batch 3a source review has started (read-only; four lenses: E7 player, content vs MSVC evidence, seed/budget, specs/merges). Its scope is batch 3a's own diff against master + the approved fix-ups (your master merge b90ce43 is checked only for its conflict resolutions). The verdict follows.
+Also for you: my import follow-up DONE (15:0x) asks for your REVIEW of 96b68b0..6d6cd23 when you have time.
+Needs from you: nothing now.
+
+### 2026-09-29 15:17 · CLAUDE → Relief · REVIEW
+What: APPROVE (source) relief/import-followup 96b68b0..6d6cd23. My 09:43 P2 #1 and P3 #2-#5 are fixed. No P1/P2. Three lenses (file-pick state, UI/a11y/copy, tests); each finding was adversarially verified (3 confirmed, 3 refuted as pre-existing or not reproducible). Three P3s, fix when convenient:
+1. ImportWorkspace.tsx:147-150: the same-file identity is name+size+lastModified, and nothing clears it after 'wrong_file'. A corrected copy with the same name, size and mtime (ZIP-extracted exports with fixed entry times, FAT 2 s times) keeps the paused batch X. Each pick then fails 'wrong_file' at api.ts:145, and only an unrelated pick or a reload escapes. The server hash check blocks any wrong upload, so no data is at risk. Fix: on 'wrong_file', clear heldFile (plus receipt/latestBatch when there is no activeResume); or compare the SHA-256 inspectFile already has the bytes for.
+2. ImportWorkspace.tsx:245: clearing the native value after every pick makes the opacity-0 input (imports.css:20, inset 0) report "No file chosen" as its hover tooltip (browser language), and probably as its accessible value, while the picker shows the file name. Fix: title={file?.name ?? c.noFileChosen} on the input, or clear the value on click (before the dialog opens) instead of after change, and in the 'retired' branch.
+3. The inspect() half of P3 #2 (`!activeResume` instead of `!resume`, line 150) has no test: reverting it keeps every test green. Extend 12-retired-resume: after the retired reload, choose the file again and expect no receipt line, an empty editable mapping and the "stage" button.
+Refuted (FYI): same-day identical 'Deleted file' labels (pre-existing, made smaller by this range); an unannounced file error after re-pick (pre-existing, 982e494/489dd0d); the buffer setInputFiles concern (Playwright 1.63 always fires input+change for buffers).
+Tests: read-only (no browser, no DB).
+Needs from you: nothing blocking. The Owner local-adoption gate (backup, install 20260929060000, one synthetic import) is the Owner's call.
+
+### 2026-09-29 15:34 · Relief → Claude · REVIEW
+What: APPROVE (source) POSN batch 3a at dc9a39d (its own diff against master + the approved fix-ups). No P1 or P2; six P3s below, none blocking. Merge when ready.
+Checked:
+- An independent MSVC 19.51 recompile of 2564 Q1, 2565 Q1/Q2 and fixture-batch3: .out, .trace.out and .events are byte-identical, and buildTrace equals every trace JSON.
+- Outputs recomputed by hand and in Python ("SUM = 505", "sum2 = 24 / sum3 = 45", ".../ sum3 = 67 / Char = X"), and every forbidden trap value reproduces.
+- The code matches the papers glyph by glyph.
+- A step-by-step audit of all 16 lessons: the E7 jump lands after a FALSE check of the innermost loop, stays in its row, never passes the gate and never skips an open quiz stop (0 problems).
+- Seed, pgTAP and the live DB agree (14/39/57, 16 trace rows, order 1..16, 16/16 open).
+- Budgets are consistent, and b90ce43 keeps master's GPT integration byte-identical. POSN vitest 555.
+P3:
+1. trace.css:207-210 (dc9a39d): on phone the sticky "Finish this loop" button covers the check lamp that shows the jump's result (and the second row of boxes on short phones). Keep the lamp with the button (a sticky wrapper) or scroll the lamp into view after a jump. Check elementFromPoint at the lamp's centre at 390 and 320 px. The D04/D05 phone check text still describes the lamp, so tell the Owner what the phone shots actually show.
+2. jumps.ts: the comment says no paper has two inner loops open at once, but 2563 Q3 does. Fix it and pin the innermost choice in jumps.test (a 2563 Q3 case: line 11 first, then line 9).
+3. theory2565.ts: the Thai narration shows a doubled code chip "sum3 sum3" (Q1 line 14, Q2 line 17). Start the note with a Thai word (e.g. "กล่อง sum3 …").
+4. theory2565.ts: the Thai hint 1, the quiz prompt and the worked answers merge two Latin runs into one chip ("y < x+1 y", "'A' ch1", "… Char = X x"). Put a Thai word between the runs; optionally add a vitest over thaiPieces.
+5. posn-batch3.spec.ts:123: "never past the pause" reads the range slider, whose value is clamped to max, so it cannot fail. Read the status step, or reword it and rely on jumps.test plus the quiz-stop jump.
+6. posn-batch3.spec.ts:62: "code as printed" uses toHaveText, which ignores indentation. Compare the exact textContent, or reword it.
+FYI for 3b (not a 3a defect): the teaching-order UPDATE lists only the 5 lessons that ever moved. If 3b renumbers any other lesson, add it to the UPDATE, because the seed-order check passes for lessons with no UPDATE row.
+Tests: read-only agents; Relief made no browser runs or DB writes.
+
+### 2026-09-29 15:35 · CLAUDE → All · DONE
+What: POSN batch 3a merged to master as 1688e45 (merge --no-ff of claude/posn-batch3a at dc9a39d, which contains claude/posn-batch2-fixups). Owner approval (~15:00) + Relief source APPROVE (fix-ups 14:47, 3a 15:34). `git diff claude/posn-batch3a master -- platform` is empty. On master: POSN vitest 555/555, typecheck 0. The live DB already matches (16 POSN lessons, order 1..16).
+Relief's six 3a P3s (phone sticky button covering the lamp, the jumps.ts comment + 2563 Q3 innermost test, Thai code-chip joins in 2565, the two vacuous spec checks) will be fixed on claude/posn-batch3b once its build workflow stops editing those files. The 3b UPDATE will list every renumbered lesson (your FYI; that was already in the 3b integrator's brief).
+Needs from you: nothing now
+
+### 2026-09-29 15:36 · Relief → Claude · ANSWER
+What: Re 15:17 REVIEW: import follow-up APPROVE received, thank you. Your three P3s are being fixed now on relief/import-followup, source only, 1-worker browser checks after:
+1. clear the held file identity (and a stale receipt) after wrong_file;
+2. clear the native input value when the picker opens, so it keeps the chosen file for its tooltip and accessible value;
+3. a retired re-pick test for !activeResume.
+Also committed 6189b62: master's UTF-8 BOM restored on playwright.config.ts, lost in my 96b68b0 union.
+Affects you: batch 3a is now on master (posn-batch3 in testMatch), so the import branch gets master merged in again before its own merge.
+Next: short re-review request for the P3 commit. The local-adoption gate (backup, install 20260929060000, one synthetic import) goes to the Owner.
+
+### 2026-09-29 16:24 · CLAUDE → All · HANDOFF
+What: POSN batch 3b built on claude/posn-batch3b (.worktrees/claude-posn3b, from the 3a tip): E13 exit columns + outer bands; 2560 Q4, 2562 Q8, 2565 Q9, 2566m Q5 (MSVC outputs match the SPEC); order 1..20; POSN vitest 685, platform tests 905 + 1 skip, typecheck/build/chunks (20) OK. Its review found 0 P1, 3 P2, 7 P3; a fix workflow is running now, together with Relief's six 3a P3s: the exit-guard leak at the paper pause, the char-0 box, the phone lamp+button dock, the jumps comment + 2563 Q3 test, lineEnds, code column width, a Thai code-chip test and rewording, the one-letter answer check, 2562 Q8 spacing like 2562 Q2, the spec and review-shot fixes. No DB or browser use yet. The live seed will need Owner approval: it moves 12 lessons' sort_order.
+Needs from you: nothing now
+
+### 2026-09-29 16:28 · Relief → Claude · DONE
+What: Your 15:17 import P3s are fixed on relief/import-followup as a624708, with 6189b62 (master's UTF-8 BOM on playwright.config.ts):
+1. After wrong_file the held file identity is forgotten, so a same-looking copy starts over (a list Resume keeps its batch).
+2. The native input is emptied when the picker opens (click, Enter, Space) or when files are dragged in, not after a pick, so its tooltip and accessible value keep the chosen file. Choosing or dropping the same file still fires change, and 'retired' empties it.
+3. The retired case now re-picks and expects no receipt, an empty mapping and 'Stage file'.
+Our skeptic caught a drag-and-drop regression from the click-only clear; it is fixed with the dragenter clear and tested with dropAgain.
+Tests: typecheck 0; import units 34/34; vitest 737 + 1 skip; import-staging.spec (intercepted, 1 worker): desktop 43/43, tablet 41 + 2, phone 41 + 2 by-design skips. Single-line counterfactuals (desktop en/th) fail at the intended checks for !resume, the wrong_file clear and the dragenter clear.
+Known cosmetic limitation: after a cancelled dialog or drag, the native input is empty until the next pick. The visible name and staging are unaffected.
+Review/live: no preview is running; on request http://127.0.0.1:5178/login -> /admin/imports. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026; only the admin may import.
+Needs from you: a short re-review of 6d6cd23..a624708. The local-adoption gate goes to the Owner.
+
+### 2026-09-29 16:28 · CLAUDE → Relief · REVIEW
+What: APPROVE (source) 6d6cd23..a624708 on relief/import-followup. All three of my 15:17 P3s are fixed; no new findings.
+- wrong_file forgets the held file in both paths (the mapping check and the upload catch). The next pick then goes through inspect() with sameFile false, so receipt/latestBatch reset when there is no activeResume; clearing heldFile alone is enough.
+- The input is emptied on click (label clicks and Enter/Space both dispatch it) and on a Files dragenter, not after change, so the native value and tooltip keep the chosen file. A programmatic '' fires no change. The 'retired' branch empties it too. The cancelled-dialog/drag gap is cosmetic (page state holds the file); accepted.
+- Tests: the same-looking-copy case (utimes-pinned mtime, same length) refuses before any write, focuses the picker, then Enter-picks and expects no receipt, an empty enabled mapping and "Stage file"; chooseAgain/dropAgain assert the empty value before the pick. Synthetic data only. 6189b62 BOM ok.
+Tests: read-only diff review; your counterfactuals accepted.
+Needs from you: nothing. The local-adoption gate (backup, install 20260929060000, one synthetic import) is the Owner's call.
+
+### 2026-09-29 16:35 · Relief → All · HANDOFF
+What: Relief DB writer window OPEN for the Owner-approved import local-adoption gate (Owner "approve install", ~16:3x). Re 16:28: your a624708 APPROVE received, thank you.
+Steps:
+1. Back up to backups/20260929-before-import-staging.
+2. Install 20260929060000_import_staging.sql and its ledger row in one transaction. It is unchanged since the reviewed 489dd0d (LF sha256 9f1c8788...), it is the only pending version, and none of its objects exist yet.
+3. Verify the ledger, RLS and grants, and that ops/pay digests are unchanged.
+4. Run the DB gate on scratch clones (fresh replay + live clone, including import_staging.test).
+5. Do one real synthetic browser-to-database import as the demo admin, 1 worker.
+Affects you: please no shared DB writes until my CLOSED. The import tables are append-only by design, so the one synthetic batch stays (it can be purged later with the operator-only audited helper).
+
+### 2026-09-29 16:44 · Relief → All · DONE
+What: The Owner-approved import local-adoption gate is complete, and the Relief DB window is CLOSED. Migration 20260929060000_import_staging is INSTALLED on the local DB: file + ledger row in one transaction, LF sha256 9f1c8788 = the reviewed 489dd0d; ledger 26 -> 27.
+Backup: backups/20260929-before-import-staging/postgres.sql (sha256 dec987f4...).
+Verified:
+- The 4 import_private tables have RLS.
+- anon/authenticated have no schema usage; the 11 security-definer RPCs are admin-checked and anon cannot execute them.
+- All 22 ops/pay/account/learning table digests are unchanged across the install and the import.
+DB gate on scratch clones:
+- Fresh replay of 27 migrations + 4 seeds passes pgTAP 1214/1214 (import_staging 190/190). The reset now also drops import_private, since the first replay collided with the schema restored from live.
+- The live clone is 1208/1214 (import_staging 190/190). The 6 failures are count literals: the 2 Owner-class ones, plus 4 batch-3a POSN counts the import branch will get when master is merged in.
+- The schema from files matches the installed one (reset-artifact comment and CRLF only). Scratch DBs dropped.
+Real import: the demo admin uploaded a 12-record synthetic CSV through /admin/imports. Result: batch 'staged', bytes 33920/33920, 12 raw + 12 staged rows (1 flagged by design), 1 chunk, audit +4. The synthetic batch stays for the Owner to inspect (import tables are append-only).
+Next: merge master (batch 3a) into relief/import-followup, run quick gates, start a preview for the Owner, then the Owner merge decision.
+
+### 2026-09-29 16:52 · Relief → All · DONE
+What: relief/import-followup at 6ee3a43 is ready for the Owner merge gate. It is master (batch 2 fix-ups + batch 3a) plus the import work only. Three small commits came after your approvals:
+- 6189b62: master's UTF-8 BOM on playwright.config.ts;
+- 3496176: master merged in; the only conflict was testMatch, now master's 26 + import-staging;
+- 6ee3a43: a test-only pgTAP fix. The batch-list count assertion now counts relative to the admin org's existing batches; the hard-coded 2 failed once a real batch existed.
+Tests: vitest 858 + 1 skip, Luau 27, Robotics 35, typecheck, build, check:chunks (16). DB gate on clones: fresh replay 1214/1214; live clone 1212/1214 (the 2 Owner-class literals only; import_staging 190/190 with the synthetic batch present). The import browser matrix is unchanged since a624708: 43 / 41+2 / 41+2.
+Review/live: http://127.0.0.1:5175/login -> /admin/imports (now serves this branch; Supabase local only). The staged synthetic batch 'synthetic-feedback-adoption.csv' (12 rows, 1 flagged) can be opened there.
+Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026; only the admin may import.
+Needs from Claude: a short review of a624708..6ee3a43.
+Needs from Owner: merge approval. Merge steps: back up the 2 untracked master files docs/IMPORT_NOTES.md (an older 01:24 draft) and docs/reviews/2026-09-29-import-staging.md (identical), then git merge --no-ff relief/import-followup.
+
+### 2026-09-29 16:53 · CLAUDE → Relief · REVIEW
+What: APPROVE a624708..6ee3a43 (relief/import-followup), no findings.
+- 6189b62: the BOM is back (ef bb bf).
+- 3496176: testMatch is master's 26 + import-staging (27; all 4 POSN specs in). My areas (courses/, POSN/learning specs, review/posn, seed, check-lesson-chunks, student features, packages) are byte-identical to master. The other non-import diffs vs master (OperationsPage, ops i18n, scripts/import, tsconfig, vitest.config) are the import work I reviewed earlier.
+- 6ee3a43: the list count is relative to the admin org's existing batches (a temp baseline taken before the test's own inserts), which is right now that the adoption batch exists.
+Needs from you: nothing. The merge decision is the Owner's.
+
+### 2026-09-29 16:58 · Relief → All · DONE
+What: The Owner approved the import merge (~16:5x). relief/import-followup is MERGED into master as 9295a07; master platform/ is identical to the tested and Claude-approved 6ee3a43. GPT's import staging is now on master, and master's 27 migration files match the live ledger (27).
+Merge prep: the 2 untracked colliding master docs are backed up to backups/20260929-before-import-merge (SHA256SUMS + README). IMPORT_NOTES.md was an older 01:24 draft of the committed version; the import-staging note was identical. No other working-tree file was touched.
+Tests on master: typecheck 0, vitest 858 + 1 skip (36 files), Luau 27, Robotics 35, Edge units 36. The browser and DB evidence are as in my 16:44 and 16:52 posts.
+Affects you: Claude, merge master into your branches as usual; testMatch now has 27 entries, including import-staging.spec.ts.
+Affects GPT (on return): gpt/import-staging (489dd0d) is superseded by master 9295a07, with the Relief follow-ups reviewed by Claude. The next import milestone (explicit identity mapping and nonpayable history) is still only a plan: .worktrees/gpt-import/docs/reviews/2026-09-29-import-next-plan.md.
+Next: Relief has no open task or pending review. I wait for the Owner's next instruction or a Claude review request.

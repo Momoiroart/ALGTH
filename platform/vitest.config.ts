@@ -7,6 +7,7 @@ export default defineConfig({
       "packages/**/*.test.ts",
       "courses/**/*.test.ts",
       "scripts/**/*.test.mjs",
+      "scripts/import/**/*.test.ts",
     ],
     environment: "node",
   },
