@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(107);
+select plan(111);
 
 -- Ops-first migration, C2 (contract K9-K13) and C3 (K14): people without a login (roster_only), person_refs,
 -- the no-login address backstop, guards G1-G7 and the service functions (docs/MIGRATION_PLAN.md section 6;
@@ -69,6 +69,12 @@ from (values
  (941,'a0000000-0000-4000-8000-000000000941@nologin.algorithmics.invalid','x',null,null,now()+interval '100 years',now()-interval '2 hours'),
  (942,'a0000000-0000-4000-8000-000000000942@nologin.algorithmics.invalid','x',null,null,now()+interval '100 years',now()),
  (943,'test.orphan.943@example.test','x',null,null,null,now()-interval '2 hours')) v(n,email,pw,confirmed,phone,banned,created);
+-- Two ids with hex letters, for the upper-case uuid checks: a teacher and a no-login pupil.
+insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,phone,banned_until,created_at,updated_at) values
+ ('00000000-0000-0000-0000-000000000000','00000000-0000-4000-8000-0000000009ab','authenticated','authenticated','test.teacher.9ab@example.test','x',now(),null,null,now(),now()),
+ ('00000000-0000-0000-0000-000000000000','00000000-0000-4000-8000-0000000009cd','authenticated','authenticated','a0000000-0000-4000-8000-0000000009cd@nologin.algorithmics.invalid','x',null,null,now()+interval '100 years',now(),now());
+insert into public.profiles(id,org_id,display_name) values('00000000-0000-4000-8000-0000000009ab','11111111-1111-4111-8111-111111111111','Test Teacher 9ab');
+insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-0000000009ab','11111111-1111-4111-8111-111111111111','teacher');
 
 -- K9 status values, checked with triggers off so only the CHECK speaks.
 set local session_replication_role = replica;
@@ -86,6 +92,8 @@ select is((select string_agg(r||':'||p,',' order by r,p) from unnest(array['anon
  where has_table_privilege(r,to_regclass('public.person_refs')::oid,p)),'authenticated:SELECT',
  'browser roles may only read person_refs; writes go through definer functions');
 select is(pg_temp.try($$select public.nologin_email_domain()$$),'nologin.algorithmics.invalid','the no-login domain comes from nologin_email_domain() (K12)');
+select is((select string_agg(r||'='||has_function_privilege(r,'public.nologin_email_domain()','execute'),',' order by r) from unnest(array['anon','authenticated','service_role']) r),
+ 'anon=false,authenticated=false,service_role=true','nologin_email_domain() is executable by service_role only');
 select is((select coalesce(string_agg(g.fn,',' order by g.fn),'') from (values ('profiles','guard_profile_status'),('profiles','audit_profile_status'),
   ('user_roles','guard_no_login_roles'),('student_profiles','guard_student_username'),('guardian_links','guard_no_login_links'),
   ('parent_invites','guard_no_login_invites'),('class_members','guard_member_status')) g(tbl,fn)
@@ -175,6 +183,16 @@ reset role;
 select is((select count(*) from public.classes where org_id='11111111-1111-4111-8111-111111111111'),(select n from class_count),'a re-run adds no class');
 select is((select name from public.classes where org_id='11111111-1111-4111-8111-111111111111' and source_ref='classdb:tp901'),'tp901 renamed by admin',
  'a re-run never overwrites an admin edit');
+-- uuid text in either case (K4 and the teacher_id key say uuid), and a branch with surrounding spaces (a room's branch
+-- copied as typed): the row loads and is stored in canonical form (lower-case ids, trimmed branch as K3 requires).
+set local role service_role;
+select is(pg_temp.try($$select string_agg(source_ref||'|'||created,',') from public.upsert_class_records('00000000-0000-4000-8000-000000000001','[{"source_ref":"classdb:tp903","name":"tp903 Test Course Mon 17:00","branch":" Online ","learning_platform":"algonova",
+ "weekly_pattern":[{"day":1,"start":"17:00","minutes":60,"room_id":"E0000000-0000-4000-8000-000000000901"}],"teacher_id":"00000000-0000-4000-8000-0000000009AB"}]')$$),
+ 'classdb:tp903|true','a class row with an upper-case teacher_id and room_id and a spaced branch loads');
+reset role;
+select is(pg_temp.try($$select row(teacher_id,branch,weekly_pattern)::text from public.classes where org_id='11111111-1111-4111-8111-111111111111' and source_ref='classdb:tp903'$$),
+ row('00000000-0000-4000-8000-0000000009ab'::uuid,'Online','[{"day":1,"start":"17:00","minutes":60,"room_id":"e0000000-0000-4000-8000-000000000901"}]'::jsonb)::text,
+ 'it is stored with the canonical teacher id, room id and branch');
 set local role service_role;
 select throws_ok(format($$select * from public.upsert_class_records('00000000-0000-4000-8000-000000000001',%L::jsonb)$$,
  jsonb_build_array(jsonb_build_object('source_ref','classdb:tp9'||n,'name','Test Class '||n,'code','tp9'||n,'branch','Online','learning_platform','algonova',
@@ -209,6 +227,8 @@ select is(pg_temp.try($$select string_agg(source_ref||'|'||person_id||'|'||creat
  'a replay returns the same people, marked not created');
 select is(pg_temp.try($$select person_id||'|'||created from public.record_people_without_login('00000000-0000-4000-8000-000000000001',pg_temp.pupil_row('00000000-0000-4000-8000-000000000903','reg:0000000000000902','Test Pupil 3'))$$),
  '00000000-0000-4000-8000-000000000902|false','a known ref with a spare Auth user returns the existing pupil');
+select is(pg_temp.try($$select person_id||'|'||created from public.record_people_without_login('00000000-0000-4000-8000-000000000001',pg_temp.pupil_row('00000000-0000-4000-8000-0000000009CD','reg:00000000000009cd','Test Pupil CD'))$$),
+ '00000000-0000-4000-8000-0000000009cd|true','an upper-case user_id is accepted and recorded as the canonical uuid');
 reset role;
 select is(pg_temp.people_counts(array['00000000-0000-4000-8000-000000000902','00000000-0000-4000-8000-000000000906','00000000-0000-4000-8000-000000000903']::uuid[]),
  (select v from people_before),'replays write nothing (the spare Auth user gets no profile)');

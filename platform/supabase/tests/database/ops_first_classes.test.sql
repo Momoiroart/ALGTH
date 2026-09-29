@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(89);
+select plan(98);
 
 -- Ops-first migration, C1 (contract K1-K8) and K16's DB part (docs/MIGRATION_PLAN.md section 6, K2 per the
 -- Owner-approved D4 default; docs/MIGRATION_CORE_DESIGN.md r2 sections 2.1, 4 and 6). Written from the contract,
@@ -84,6 +84,15 @@ select throws_ok(format($$update public.classes set weekly_pattern=%L::jsonb whe
   ('a room_id that is not a uuid','[{"day":1,"start":"09:00","minutes":60,"room_id":"room-1"}]'),
   ('a room_id that is a number','[{"day":1,"start":"09:00","minutes":60,"room_id":901}]'),
   ('a slot that is not an object','[1]')) t(label,p);
+-- K4 says uuid, and uuid text is case-insensitive: an upper-case room_id is accepted from any writer and stored in
+-- canonical lower case, so readers can compare it as text.
+select ok(public.valid_weekly_pattern('[{"day":1,"start":"09:00","minutes":60,"room_id":"E0000000-0000-4000-8000-00000000090A"}]'),
+ 'valid_weekly_pattern accepts an upper-case room_id');
+select lives_ok($$update public.classes set weekly_pattern='[{"day":6,"start":"09:00","minutes":90,"room_id":"E0000000-0000-4000-8000-00000000090A"},{"day":6,"start":"13:30","minutes":60}]' where id='c0000000-0000-4000-8000-000000000901'$$,
+ 'a direct write with an upper-case room_id is accepted');
+select is((select weekly_pattern from public.classes where id='c0000000-0000-4000-8000-000000000901'),
+ '[{"day":6,"start":"09:00","minutes":90,"room_id":"e0000000-0000-4000-8000-00000000090a"},{"day":6,"start":"13:30","minutes":60}]'::jsonb,
+ 'the room_id is stored in lower case and the slots keep their order');
 
 -- K6 source_ref: opaque, unique per school, set only by owner-level (definer) code. Raw statements here run as
 -- postgres, which is what upsert_class_records runs as.
@@ -117,11 +126,15 @@ select throws_ok($$update public.classes set source_ref='classdb:service' where 
 select lives_ok($$update public.classes set weekly_pattern='[{"day":3,"start":"16:00","minutes":60}]',branch='Online' where id='c0000000-0000-4000-8000-000000000911'$$,
  'a plain service-role update of the other new columns still works (the pattern check runs for every writer)');
 reset role;
+-- A teacher never reaches guard_class_source_ref: RLS (class_admin) refuses every class insert and hides every class
+-- row from an UPDATE. These pin that policy; the guard itself is pinned by the admin and service-role cases above.
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 set local role authenticated;
+select throws_ok($$insert into public.classes(org_id,name,teacher_id) values('11111111-1111-4111-8111-111111111111','Test Class Teacher Plain','00000000-0000-4000-8000-000000000002')$$,
+ '42501',null,'RLS: a teacher cannot insert any class, even without a source_ref');
 select throws_ok($$insert into public.classes(org_id,name,teacher_id,source_ref) values('11111111-1111-4111-8111-111111111111','Test Class Teacher Ref','00000000-0000-4000-8000-000000000002','classdb:teacher')$$,
- '42501',null,'a teacher cannot insert a class with a source_ref');
-select is(pg_temp.affected($$update public.classes set source_ref='classdb:teacher'$$),0::bigint,'a teacher changes no source_ref');
+ '42501',null,'RLS: so a teacher cannot insert a class with a source_ref either');
+select is(pg_temp.affected($$update public.classes set source_ref='classdb:teacher'$$),0::bigint,'RLS: a teacher''s UPDATE reaches no class row');
 reset role;
 
 -- K7: the replaced class_courses FK. An algonova class has no courses, so no lesson access.
@@ -153,6 +166,7 @@ insert into public.class_members(org_id,class_id,student_id) values('11111111-11
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',true);
 set local role authenticated;
 select ok(jsonb_array_length(public.get_my_course_map())>0,'control: a pupil of an ours class has a course map');
+select ok((select count(*) from public.course_versions)>0,'control: a pupil of an ours class reads its course version (version_read)');
 reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000951',true);
 set local role authenticated;
@@ -162,8 +176,26 @@ select is((select count(*) from public.lessons)+(select count(*) from public.cla
  'an algonova-only pupil sees no lessons, class courses or lesson access');
 select ok(not public.can_view_lesson('f1000000-0000-4000-8000-000000000001') and not public.can_view_course('d1000000-0000-4000-8000-000000000001'),
  'can_view_lesson and can_view_course deny');
+select is((select count(*) from public.course_versions),0::bigint,'an algonova-only pupil reads no course version (version_read)');
 select throws_ok($$select public.save_lesson_draft('f1000000-0000-4000-8000-000000000001','print(1)','demo-v1')$$,'42501',null,
  'learning RPCs refuse (require_learning_lesson)');
+reset role;
+-- access_manage: the class's own teacher passes the policy, and the course rule still refuses lesson access.
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+set local role authenticated;
+select throws_ok($$insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c0000000-0000-4000-8000-000000000902','d1000000-0000-4000-8000-000000000001','f1000000-0000-4000-8000-000000000001','open')$$,
+ '23503',null,'the teacher of an algonova class cannot open a lesson in it (access_manage, then the course rule)');
+reset role;
+-- The ops side stays visible to the family (design r2 section 4: can_view_class and session_read are unchanged): a
+-- verified parent sees the algonova class and its meeting, and still no course or lesson access for it.
+insert into public.guardian_links(org_id,guardian_id,student_id,verified_at) values('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000951',now());
+insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values('5e000000-0000-4000-8000-000000000902','11111111-1111-4111-8111-111111111111','c0000000-0000-4000-8000-000000000902','00000000-0000-4000-8000-000000000002',now()+interval '2 days',now()+interval '2 days 1 hour');
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000006',true);
+set local role authenticated;
+select is((select count(*) from public.classes where id='c0000000-0000-4000-8000-000000000902')+(select count(*) from public.sessions where class_id='c0000000-0000-4000-8000-000000000902'),2::bigint,
+ 'a verified parent sees the algonova class and its meeting');
+select is((select count(*) from public.class_courses where class_id='c0000000-0000-4000-8000-000000000902')+(select count(*) from public.class_lesson_access where class_id='c0000000-0000-4000-8000-000000000902'),0::bigint,
+ 'and no class course or lesson access for it');
 reset role;
 
 -- K8 guards: guard_class_state (teacher role, not roster_only), audit_class_platform, guard_class_source_ref.
@@ -172,7 +204,7 @@ select is((select coalesce(string_agg(f,',' order by f),'') from unnest(array['g
  'all three class guards are installed on classes (by trigger or function name)');
 select is((select coalesce(string_agg(p.proname||'/'||r,',' order by p.proname,r),'') from pg_proc p join pg_namespace n on n.oid=p.pronamespace
  cross join unnest(array['anon','authenticated']) r
- where n.nspname='public' and p.proname in ('guard_class_state','audit_class_platform','guard_class_source_ref') and has_function_privilege(r,p.oid,'execute')),'',
+ where n.nspname='public' and p.proname in ('guard_class_state','audit_class_platform','guard_class_source_ref','normalize_class_pattern') and has_function_privilege(r,p.oid,'execute')),'',
  'browser roles cannot execute the class guard functions');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;

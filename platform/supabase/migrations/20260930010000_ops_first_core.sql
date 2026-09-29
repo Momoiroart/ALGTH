@@ -49,6 +49,7 @@ select public.assert_class_teachers_valid();
 -- helpers, the seeds and every existing fixture keep working unchanged.
 -- K4 slot: {"day":1-7 (ISO, Monday=1), "start":"HH:MM" (Bangkok, 24 h), "minutes":15-480, "room_id"?: uuid text}.
 -- At most 7 slots; day, start and minutes are required; room_id is the only optional key; no repeated (day,start).
+-- room_id is accepted in either case, like any uuid text, and stored in lower case (normalize_class_pattern below).
 -- Immutable, and false on any error (like import_private.valid_proposal). A slot's room is re-checked by the functions
 -- that use it (upsert_class_records here, session generation in operations): a CHECK cannot follow a foreign key.
 create function public.valid_weekly_pattern(p jsonb) returns boolean
@@ -64,7 +65,7 @@ begin
    or jsonb_typeof(s.value->'minutes') is distinct from 'number' or (s.value->>'minutes') !~ '^[1-9][0-9]{1,2}$'
    or (s.value->>'minutes')::integer not between 15 and 480
    or (s.value ? 'room_id' and (jsonb_typeof(s.value->'room_id') is distinct from 'string'
-    or (s.value->>'room_id') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'))) then
+    or (s.value->>'room_id') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'))) then
   return false;
  end if;
  if (select count(distinct (s.value->>'day')||' '||(s.value->>'start')) from jsonb_array_elements(p) s)<>jsonb_array_length(p) then
@@ -99,6 +100,23 @@ alter table public.classes
  add constraint classes_org_source_ref_key unique (org_id, source_ref),
  add constraint classes_org_id_platform_key unique (org_id, id, learning_platform);
 create unique index classes_org_code on public.classes(org_id, code) where code is not null;
+
+-- K4 storage: every writer's room_id is stored in lower case, so readers may compare it with rooms.id::text. Runs
+-- before the CHECK; anything that is not a well-formed slot list is left as it is for the CHECK to refuse.
+create function public.normalize_class_pattern() returns trigger
+language plpgsql security invoker set search_path=pg_catalog as $$
+begin
+ if jsonb_typeof(new.weekly_pattern)='array' and exists(select 1 from jsonb_array_elements(new.weekly_pattern) s
+   where jsonb_typeof(s.value->'room_id')='string' and s.value->>'room_id'<>lower(s.value->>'room_id')) then
+  new.weekly_pattern := (select jsonb_agg(case when jsonb_typeof(s.value->'room_id')='string'
+    then jsonb_set(s.value, '{room_id}', to_jsonb(lower(s.value->>'room_id'))) else s.value end order by s.n)
+   from jsonb_array_elements(new.weekly_pattern) with ordinality s(value, n));
+ end if;
+ return new;
+end $$;
+revoke all on function public.normalize_class_pattern() from public, anon, authenticated, service_role;
+create trigger normalize_class_pattern before insert or update of weekly_pattern on public.classes
+ for each row execute function public.normalize_class_pattern();
 
 -- 2. The course rule (K7): an algonova class never has class_courses rows, so it never has lesson access either
 -- (class_lesson_access references class_courses). The existing FK is REPLACED, not joined by a second one, so
@@ -383,7 +401,7 @@ begin
      or (v_row ? 'teacher_ref' and (jsonb_typeof(v_row->'teacher_ref') is distinct from 'string'
       or (v_row->>'teacher_ref') !~ '^(reg|app):[0-9a-f]{16}$'))
      or (v_row ? 'teacher_id' and (jsonb_typeof(v_row->'teacher_id') is distinct from 'string'
-      or (v_row->>'teacher_id') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'))
+      or (v_row->>'teacher_id') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'))
      or (v_row ? 'learning_platform' and jsonb_typeof(v_row->'learning_platform') is distinct from 'string')
      or (v_row ? 'code' and jsonb_typeof(v_row->'code') not in ('string','null'))
      or (v_row ? 'branch' and jsonb_typeof(v_row->'branch') is distinct from 'string')
@@ -396,14 +414,14 @@ begin
   v_name := btrim(v_row->>'name');
   v_platform := coalesce(v_row->>'learning_platform','ours');
   v_code := v_row->>'code';
-  v_branch := coalesce(v_row->>'branch','');
+  v_branch := btrim(coalesce(v_row->>'branch',''));   -- K3 canonical text is trimmed, like the name
   v_pattern := coalesce(v_row->'weekly_pattern','[]'::jsonb);
   v_status := coalesce(v_row->>'status','active');
   if v_ref<>btrim(v_ref) or length(v_ref) not between 1 and 200 or v_ref ~ '[[:cntrl:]]'
      or length(v_name) not between 1 and 120 or v_name ~ '[[:cntrl:]]'
      or v_platform not in ('ours','algonova') or v_status not in ('active','paused','archived')
      or (v_code is not null and (v_code<>btrim(v_code) or v_code<>lower(v_code) or length(v_code) not between 1 and 60 or v_code ~ '[[:cntrl:]]'))
-     or v_branch<>btrim(v_branch) or length(v_branch)>60
+     or length(v_branch)>60
      or coalesce(v_row->>'starts_on','0000-00-00') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
      or coalesce(v_row->>'ends_on','0000-00-00') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then
    raise exception 'Invalid class row' using errcode='22023'; end if;
@@ -478,7 +496,8 @@ begin
  if p_ref is null or p_ref !~ '^(reg|app):[0-9a-f]{16}$' then raise exception 'Invalid reference' using errcode='22023'; end if;
  if p_person is null or not exists(select 1 from public.profiles p where p.id=p_person and p.org_id=v_org) then
   raise exception 'Account access denied' using errcode='42501'; end if;
- -- Same per-reference lock as record_people_without_login, so a link and a record of one ref serialise.
+ -- Same per-reference lock as record_people_without_login, so a link and a record of one ref serialise. One lock
+ -- only, so it adds no ordering cycle.
  perform pg_advisory_xact_lock(hashtextextended('person-ref:'||v_org::text||':'||p_ref, 0));
  insert into public.person_refs(org_id, source_ref, person_id) values (v_org, p_ref, p_person)
  on conflict (org_id, source_ref) do nothing;
@@ -509,12 +528,19 @@ begin
  if v_org is null then raise exception 'Admin access denied' using errcode='42501'; end if;
  if p_rows is null or jsonb_typeof(p_rows) is distinct from 'array' then raise exception 'Invalid person rows' using errcode='22023'; end if;
  if jsonb_array_length(p_rows) not between 1 and 100 then raise exception 'Invalid person rows' using errcode='22023'; end if;
+ -- Lock order: every row's reference first, in sorted order (two overlapping calls then never wait on each other in a
+ -- cycle; link_person_ref takes the same lock for its one ref), then per row the account (lock_account_roles), then
+ -- the profile row. Rows that are not objects with a text source_ref lock nothing and are refused below.
+ for v_ref in select distinct x.value->>'source_ref' from jsonb_array_elements(p_rows) x
+   where jsonb_typeof(x.value)='object' and jsonb_typeof(x.value->'source_ref')='string' order by 1 loop
+  perform pg_advisory_xact_lock(hashtextextended('person-ref:'||v_org::text||':'||v_ref, 0));
+ end loop;
  for v_row in select x.value from jsonb_array_elements(p_rows) x loop
   v_rows := v_rows+1;
   if jsonb_typeof(v_row) is distinct from 'object' then raise exception 'Invalid person row' using errcode='22023'; end if;
   if exists(select 1 from jsonb_object_keys(v_row) k where k<>all(array['user_id','kind','status','display_name','source_ref']))
      or jsonb_typeof(v_row->'user_id') is distinct from 'string'
-     or (v_row->>'user_id') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+     or (v_row->>'user_id') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
      or jsonb_typeof(v_row->'source_ref') is distinct from 'string' or (v_row->>'source_ref') !~ '^(reg|app):[0-9a-f]{16}$'
      or jsonb_typeof(v_row->'kind') is distinct from 'string' or (v_row->>'kind') not in ('student','pupil')
      or (v_row ? 'status' and (jsonb_typeof(v_row->'status') is distinct from 'string' or (v_row->>'status')<>'roster_only'))
@@ -522,8 +548,7 @@ begin
      or length(btrim(v_row->>'display_name')) not between 1 and 100 or (v_row->>'display_name') ~ '[[:cntrl:]]' then
    raise exception 'Invalid person row' using errcode='22023'; end if;
   v_user := (v_row->>'user_id')::uuid; v_ref := v_row->>'source_ref'; v_name := btrim(v_row->>'display_name');
-  -- Lock order: the reference, then the account (lock_account_roles), then the profile row.
-  perform pg_advisory_xact_lock(hashtextextended('person-ref:'||v_org::text||':'||v_ref, 0));
+  -- The reference is already locked (above).
   select r.person_id into v_existing from public.person_refs r where r.org_id=v_org and r.source_ref=v_ref;
   if v_existing is not null then
    source_ref := v_ref; person_id := v_existing; created := false; return next;
