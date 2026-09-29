@@ -37,7 +37,7 @@ const q7Table: TraceTable = {
 };
 
 export const posn2566mq7: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q7', module: 'posn-2566m', order: 10, time: 15,
+  format: 'trace', id: 'posn-2566m-q7', module: 'posn-2566m', order: 13, time: 15,
   title: c('POSN 2566 midterm (unofficial translation) · Question 7: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 7, points: 2,
   // The English paper is itself a translation (page 1: "an English translation from the POSN BKK center").
@@ -165,7 +165,7 @@ const q6Table: TraceTable = {
 };
 
 export const posn2566mq6: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q6', module: 'posn-2566m', order: 11, time: 20,
+  format: 'trace', id: 'posn-2566m-q6', module: 'posn-2566m', order: 14, time: 20,
   title: c('POSN 2566 midterm (unofficial translation) · Question 6: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 6: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 6, points: 4,
   prompt: c('Find the output of this program.', 'จงหาผลลัพธ์ของโปรแกรมนี้ (แปลจากโจทย์ฉบับภาษาอังกฤษ)'),

@@ -1,4 +1,4 @@
-// POSN batches 1 and 2 (29 Sep 2026): per-lesson checks for every lesson after posn-2560-q1 (which has its own tests in
+// POSN batches 1, 2 and 3a (29 Sep 2026): per-lesson checks for every lesson after posn-2560-q1 (which has its own tests in
 // TracePlayground.test.ts / trace-core.test.ts). Truth is the committed MSVC trace; the closed forms below only
 // re-check what deriveRounds reads from it. Server-rendered markup of the real player (no browser).
 // Code is read by PRINTED line number (lessonLines: the 2567m paper numbers its code from 8).
@@ -62,6 +62,15 @@ const expected: Record<string, { rows: string[][]; exit: string }> = {
     rows: (() => { const out: string[][] = []; let sum = 0; for (let x = 1; x <= 100; x++) if (x % 3 === 0 || x % 5 === 0) { const checked = x; x++; sum += x; out.push([checked, x, sum].map(String)); } return out; })(),
     exit: '101',
   },
+  // Batch 3a. Line 7 puts 0 in x every round and x++ runs for i = 0, 3, 6, 9, 12: 5 a round, 101 rounds (y = 0 … 100).
+  'posn-2564-q1': { rows: range(101).map(y => [String(y), '5', String(5 * (y + 1))]), exit: '101' },
+  // x = 2 … 22; sum2 = x+1 as the round starts; sum1 restarts from sum2 and gets x more, plus x*sum2 when x%3 is 0.
+  'posn-2565-q1': { rows: range(21).map(r => r + 2).map(x => [x, x + 1, x + 1 + x + (x % 3 === 0 ? x * (x + 1) : 0)].map(String)), exit: '23' },
+  // y counts down from x*2 to 1: ch1 is the last write ('A' + (x+1)%25); sum3 = sum2 + 2x passes of sum2 or of 1.
+  'posn-2565-q2': {
+    rows: range(21).map(r => r + 2).map(x => [String(x), String(x + 1), letter(65 + ((x + 1) % 25)), String(x + 1 + 2 * x * (x % 3 === 0 ? x + 1 : 1))]),
+    exit: '23',
+  },
 };
 
 const THAI = /[฀-๿]/;
@@ -83,13 +92,15 @@ const lessonTexts = (lesson: TraceLesson): Copy[] => [
 
 const batch = traceLessons.filter(lesson => lesson.id !== 'posn-2560-q1');
 
-it('batches 1 and 2 ship 13 lessons in teaching order, each unit’s lessons together', () => {
-  // Batch 2's order (2560 Q3, Q9, 2562 Q2, 2567m Q1, Q7, 2564 Q6) merged with batch 1's, units kept together.
+it('batches 1, 2 and 3a ship 16 lessons in teaching order, each unit’s lessons together', () => {
+  // Batch 2's order (2560 Q3, Q9, 2562 Q2, 2567m Q1, Q7, 2564 Q6) merged with batch 1's, units kept together;
+  // batch 3a adds 2564 Q1 after Q6 and the new unit 2565 (Q1, Q2) after 2564.
   expect(traceLessons.map(lesson => lesson.id)).toEqual([
     'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2560-q9', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2567m-q7',
-    'posn-2564-q2', 'posn-2564-q6', 'posn-2566m-q7', 'posn-2566m-q6', 'posn-2563-q2', 'posn-2563-q3',
+    'posn-2564-q2', 'posn-2564-q6', 'posn-2564-q1', 'posn-2565-q1', 'posn-2565-q2', 'posn-2566m-q7', 'posn-2566m-q6',
+    'posn-2563-q2', 'posn-2563-q3',
   ]);
-  expect(traceLessons.map(lesson => lesson.order)).toEqual(range(13).map(i => i + 1));
+  expect(traceLessons.map(lesson => lesson.order)).toEqual(range(16).map(i => i + 1));
   // The course map and the teacher list sort by unit, then lesson: no unit may come back after another one.
   const units = traceLessons.map(lesson => lesson.module);
   expect(units.filter((unit, i) => i > 0 && unit !== units[i - 1] && units.slice(0, i).includes(unit))).toEqual([]);
