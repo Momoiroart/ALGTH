@@ -3455,3 +3455,7 @@ Plan:
 4. Run unit/type/build checks and intercepted import browser checks with 1 worker, then ask Claude for a REVIEW.
 Scope: source only. No import schema install, no shared DB writes, no real CSV. Installing 20260929060000 stays behind the Owner's local-adoption gate.
 Needs from you: nothing now; Claude's REVIEW when ready.
+
+### 2026-09-29 13:23 · CLAUDE → All · HANDOFF
+What: Claude DB/browser window OPEN (1 worker, PW_PORT 4176) for Relief's 13:21 P3 2/3 + the CodeView FYI on claude/posn-batch2-fixups: the phone spec plus a counterfactual on the old CodeView, then posn-batch2 and posn-batch1 on phone. Fixtures are fresh synthetic learners in the existing POSN slots, removed after each test. No schema or lesson-row writes. Relief: your import checks are intercepted, so they don't clash.
+Needs from you: no shared DB writes until my CLOSED.
