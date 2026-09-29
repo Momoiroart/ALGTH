@@ -163,12 +163,12 @@ test('batch 2 interactions: E2 blank cells accepted, E3 event-row replay, E5 pri
 // Batch-2 review fixes, phone only (below 760 px the "→ line N" strip and the column headers are sticky).
 // P2 (WCAG 2.4.11): moving focus up the working space with Shift+Tab never leaves a box hidden under them, at 390 x 844
 // and at 720 x 450 (a 1440 x 900 laptop at 200% zoom). P3: after a quiz stop, stepping on keeps the running line in view.
-test('phone: Shift+Tab never hides a working-space box under the sticky headers; the replay keeps the running line in view after a quiz', async ({ page }, info) => {
+test('phone: Shift+Tab never hides a working-space box under the sticky headers; the replay keeps the running line in view after a quiz and never cuts its running part sideways', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'the sticky strip and headers exist only below 760 px');
   test.setTimeout(240_000);
   const learner = freshLearner(262); removeFixture = learner.remove;
   const seeded: Record<string, string> = {};
-  for (const id of ['posn-2560-q9', 'posn-2562-q2']) {
+  for (const id of ['posn-2560-q9', 'posn-2562-q2', 'posn-2560-q2']) {
     seeded[id] = posnSeeded(id).lesson; pinPosn(learner.classId, seeded[id]); open(learner.classId, seeded[id]);
   }
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
@@ -237,6 +237,40 @@ test('phone: Shift+Tab never hides a working-space box under the sticky headers;
     return line.top >= body.top && line.bottom <= body.bottom;
   });
   await expect.poll(inView).toBe(true);
+  await page.keyboard.press('Escape');
+
+  // Relief P3 (29 Sep): a step brings the running line into view by scrolling the body up or down only, so the code
+  // box keeps CodeView's sideways scroll. At 320 px (the narrowest phone width; at 360 px line 7 still fits) the whole
+  // running part of 2560 Q2 line 7 (ch1++ at its end) stays inside the code box on every step of the free replay. With
+  // scrollIntoView the box was scrolled back to 0 and ch1++ was cut by 31 px (counterfactual run, 29 Sep).
+  await page.setViewportSize({ width: 320, height: 700 });
+  const q560 = traceLessons.find(lesson => lesson.id === 'posn-2560-q2')!; const t560 = copyFor('th', q560);
+  await start(q560.id);
+  await page.getByRole('button', { name: t560.watchExample }).click();
+  const replay = page.locator('dialog.trace-replay[open]'); const next = replay.getByRole('button', { name: t560.next, exact: true });
+  // Pixels of the running part (<mark>) outside the code box's visible width; 0 when it is all in view.
+  const cut = () => replay.evaluate(element => {
+    const mark = element.querySelector('.trace-replay-code mark'); const box = element.querySelector<HTMLElement>('.trace-replay-code .trace-code-lines');
+    if (!mark || !box) return 0;
+    const part = mark.getBoundingClientRect(); const left = box.getBoundingClientRect().left + box.clientLeft;
+    return Math.max(0, Math.round(left - part.left), Math.round(part.right - (left + box.clientWidth)));
+  });
+  const codeBox = replay.locator('.trace-replay-code .trace-code-lines');
+  const scrolled = () => codeBox.evaluate(box => box.scrollLeft);
+  let steps = 0; let line7 = 0; let sideways = 0;
+  while (await next.isEnabled() && steps < 30) {
+    await next.click(); steps++;
+    await expect.poll(cut).toBe(0);
+    if (await replay.locator('.trace-replay-code li[aria-current="step"] .trace-ln').textContent() === '7') line7++;
+    // ch1++ really needs the sideways scroll here, so the check above cannot pass by fitting (a font or gutter change).
+    if (await replay.locator('.trace-replay-code mark').textContent() === 'ch1++') { sideways++; expect(await scrolled()).toBeGreaterThan(0); }
+  }
+  expect(line7).toBeGreaterThan(1);
+  expect(sideways).toBeGreaterThan(0);
+  // Back at step 0 there is no running part: the box returns to the start and the line numbers show again.
+  await page.keyboard.press('Home');
+  await expect.poll(scrolled).toBe(0);
+  await expect(codeBox.locator('li').first().locator('.trace-ln')).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Escape');
   expect(errors).toEqual([]);
 });

@@ -44,6 +44,8 @@ export const traceCopy = {
     workedScreen: 'What the program prints:', workedScreenSpaces: 'What the program prints (each · is one space):',
     replayTitle: 'Computer’s turn', watchComputer: 'Watch the computer trace it', replaySource: 'Recorded from this C program compiled with {compiler}. Your browser only replays it.',
     close: 'Close', start: 'Start', back: 'Back one step', next: 'Next step', nextRound: 'Next round', play: 'Play', pause: 'Pause', end: 'End', toPause: 'Go to the pause', showAllLines: 'Show all lines',
+    // E7: the button under the check lamp that plays the rest of the running inner loop (jumps.ts).
+    finishLoop: 'Finish this loop (line {line})',
     replayLabel: 'Replay', stepN: 'Step {n}', stepNofM: 'Step {n} of {m}', sliderText: 'Step {n}, line {line}, round {round}', beforeStart: 'Nothing has run yet.',
     roundNow: 'Round {round} · {var} = {value}', boxes: 'Memory boxes', noValue: 'no value yet', was: 'was {old}',
     loopCheck: 'Loop check', lampTrue: '{filled} is true: round {round} runs', lampFalse: '{filled} is false: the loop ends',
@@ -61,6 +63,8 @@ export const traceCopy = {
     ended: 'The program ends. The screen shows {output}.', pausedAt: 'Paused at step {n}. {sentence}',
     quizTitle: 'Your turn', quizAnswer: 'Your answer for {var}', quizCheck: 'Check', quizShow: 'Show me', quizRight: 'Yes: {value}.',
     paperVsComputer: 'Your paper vs the computer: {same} of {rows} rounds match.', habitsTitle: 'Exam habits',
+    // A loop longer than the sheet (2567m Q1: 102 rounds, room for 16) is compared on the rows the sheet holds.
+    paperVsComputerPart: 'Your paper vs the computer’s first {rows} rounds: {same} of {rows} match. The loop ran {total} rounds in all.',
     recapTitle: 'Keep this idea', did: 'What you did', changed: 'What you found', bigIdea: 'Big idea', tryAtHome: 'Try at home',
     noteTitle: 'A thought worth keeping', practiseAgain: 'Practise again', confirmPractise: 'Clear your working space and answer to practise again? Your XP and progress stay.',
     source: 'Source', loading: 'Opening the practice sheet…', loadError: 'The practice sheet could not open. Reload the page to try again.',
@@ -110,6 +114,7 @@ export const traceCopy = {
     workedScreen: 'สิ่งที่โปรแกรมพิมพ์ออกมา:', workedScreenSpaces: 'สิ่งที่โปรแกรมพิมพ์ออกมา (· แต่ละจุดคือช่องว่าง 1 ช่อง):',
     replayTitle: 'ถึงตาคอมพิวเตอร์', watchComputer: 'ดูคอมพิวเตอร์ไล่โค้ด', replaySource: 'บันทึกจากโปรแกรม C นี้ที่คอมไพล์ด้วย {compiler} เบราว์เซอร์แค่เล่นซ้ำเท่านั้น',
     close: 'ปิด', start: 'เริ่มใหม่', back: 'ย้อนหนึ่งขั้น', next: 'ขั้นต่อไป', nextRound: 'รอบถัดไป', play: 'เล่น', pause: 'หยุด', end: 'ไปตอนจบ', toPause: 'ไปจุดที่หยุด', showAllLines: 'แสดงทุกบรรทัด',
+    finishLoop: 'ไปจนลูปบรรทัด {line} จบ',
     replayLabel: 'รีเพลย์', stepN: 'ขั้นที่ {n}', stepNofM: 'ขั้นที่ {n} จาก {m}', sliderText: 'ขั้นที่ {n} บรรทัด {line} รอบที่ {round}', beforeStart: 'ยังไม่มีอะไรทำงาน',
     roundNow: 'รอบที่ {round} · {var} = {value}', boxes: 'กล่องความจำ', noValue: 'ยังไม่มีค่า', was: 'ค่าเดิม {old}',
     loopCheck: 'ตรวจเงื่อนไขลูป', lampTrue: '{filled} เป็นจริง: ทำรอบที่ {round}', lampFalse: '{filled} เป็นเท็จ: ลูปจบ',
@@ -126,6 +131,7 @@ export const traceCopy = {
     ended: 'โปรแกรมจบแล้ว หน้าจอแสดง {output}', pausedAt: 'หยุดที่ขั้นที่ {n} {sentence}',
     quizTitle: 'ถึงตา{learner}แล้ว', quizAnswer: 'คำตอบสำหรับ {var}', quizCheck: 'ตรวจ', quizShow: 'ขอดูคำตอบ', quizRight: 'ใช่แล้ว: {value}',
     paperVsComputer: 'กระดาษเทียบกับคอมพิวเตอร์: ตรงกัน {same} จาก {rows} รอบ', habitsTitle: 'เคล็ดลับทำข้อสอบ',
+    paperVsComputerPart: 'กระดาษเทียบกับ {rows} รอบแรกของคอมพิวเตอร์: ตรงกัน {same} จาก {rows} รอบ ลูปวนทั้งหมด {total} รอบ',
     recapTitle: 'เก็บแนวคิดนี้ไว้', did: 'สิ่งที่ทำ', changed: 'สิ่งที่ค้นพบ', bigIdea: 'แนวคิดสำคัญ', tryAtHome: 'ลองทำที่บ้าน',
     noteTitle: 'ความคิดที่อยากเก็บไว้', practiseAgain: 'ฝึกอีกครั้ง', confirmPractise: 'ล้างพื้นที่ทดและคำตอบเพื่อฝึกอีกครั้งหรือไม่? XP และความคืบหน้ายังอยู่',
     source: 'แหล่งที่มา', loading: 'กำลังเปิดกระดาษฝึก…', loadError: 'เปิดกระดาษฝึกไม่ได้ ลองโหลดหน้านี้ใหม่อีกครั้ง',
@@ -192,6 +198,7 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     watchRound: 'Watch up to the end of row {round}', nextRound: 'Next row', sliderText: 'Step {n}, line {line}, row {round}',
     roundNow: 'Row {round} · {var} = {value}', pausedExample: 'The free replay covers the example row. Hint 1 opens more.',
     paperVsComputer: 'Your paper vs the computer: {same} of {rows} rows match.',
+    paperVsComputerPart: 'Your paper vs the computer’s first {rows} rows: {same} of {rows} match. The computer made {total} rows in all.',
   },
   th: {
     round: 'แถวที่ {n}', roundStart: 'เมื่อ{when}',
@@ -206,6 +213,7 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     watchRound: 'ดูรีเพลย์ถึงจบแถวที่ {round}', nextRound: 'แถวถัดไป', sliderText: 'ขั้นที่ {n} บรรทัด {line} แถวที่ {round}',
     roundNow: 'แถวที่ {round} · {var} = {value}', pausedExample: 'รีเพลย์ฟรีแสดงเฉพาะแถวตัวอย่าง คำใบ้ที่ 1 จะเปิดเพิ่ม',
     paperVsComputer: 'กระดาษเทียบกับคอมพิวเตอร์: ตรงกัน {same} จาก {rows} แถว',
+    paperVsComputerPart: 'กระดาษเทียบกับ {rows} แถวแรกของคอมพิวเตอร์: ตรงกัน {same} จาก {rows} แถว คอมพิวเตอร์ทำทั้งหมด {total} แถว',
   },
 };
 /**

@@ -198,6 +198,16 @@
 .trace-boxes dd small{display:block;font:600 13px/1.4 var(--font-body,inherit);color:var(--color-muted)}
 .trace-lamp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .trace-lamp svg{color:var(--color-primary)}
+/* E7 "Finish this loop": right under the lamp it acts on (8 px), as wide as its words; on a phone the words wrap
+   inside the button, so the dialog never scrolls sideways. Size, focus ring and the disabled look come from .trace-btn. */
+.trace-loop-end{justify-self:start;max-width:100%;margin-top:-4px;text-align:start}
+/* Phone: the replay body scrolls under the fixed control bar, and the button sits below the boxes and the check, off the
+   first screen. It stays in place in the flow (same focus order) but sticks to the bottom of the body, full width, so it
+   is always in thumb reach. Disabled there without opacity, so nothing shows through it. */
+@media(max-width:759px){
+  .trace-replay .trace-loop-end{position:sticky;bottom:8px;z-index:1;justify-self:stretch;margin-top:0;box-shadow:0 0 0 6px var(--color-surface),0 6px 14px rgb(0 0 0 / .14)}
+  .trace-replay .trace-loop-end[aria-disabled=true]{opacity:1;background:var(--color-surface);color:var(--color-muted);border-color:var(--color-border)}
+}
 .trace-screen-box{display:grid;gap:4px}
 .trace-screen-box>span{font-weight:800}
 .trace-screen{display:block;background:#10131c;color:#e8f0ff;font:16px/1.5 ui-monospace,Consolas,monospace;border-radius:12px;padding:8px 12px;min-height:44px;white-space:pre-wrap}

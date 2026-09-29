@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildTrace, lf, readEvidence } from '../scripts/trace-build.ts';
+import { buildTrace, lf, readEvidence, traceBytes } from '../scripts/trace-build.ts';
 import { lessonSlugs } from './catalog.ts';
 import { conditionProblems } from './conditions.ts';
 import { narrationCopy, traceCopy } from './copy.ts';
+import { loopEnd } from './jumps.ts';
 import { traceLessons } from './lessons.ts';
-import { deriveRounds, fill, lessonLines, lines, outputChecks, traceFacts } from './trace-core.ts';
-import type { Copy } from './types.ts';
+import { narrate } from './narrate.ts';
+import { deriveRounds, fill, lessonLines, lines, MAX_TRACE_BYTES, MAX_TRACE_STEPS, outputChecks, states, traceFacts } from './trace-core.ts';
+import type { CompiledTrace, Copy, TraceLesson } from './types.ts';
 
 // Evidence and lockstep checks for EVERY trace lesson. CI has no compiler: it re-derives the committed
 // trace JSON from the committed MSVC evidence and checks every id and text against it.
@@ -15,9 +17,11 @@ const read = (path: string) => lf(readFileSync(new URL(path, root), 'utf8'));
 const metadata = JSON.parse(read('lesson-metadata.json')) as { id: string; courseId: string; title: Copy; contentVersion: string; checkIds: string[] }[];
 const seed = read('../../supabase/seed/20_learning.sql');
 const THAI = /[฀-๿]/;
+const loaded: { lesson: TraceLesson; trace: CompiledTrace }[] = [];
 
 for (const lesson of traceLessons) {
   const trace = await lesson.trace();
+  loaded.push({ lesson, trace });
   // By printed line number: a paper may number its code from 7 or 8 (TraceLesson.firstLine).
   const code = lessonLines(lesson);
   const rounds = deriveRounds(trace, lesson.table, code);
@@ -51,6 +55,11 @@ for (const lesson of traceLessons) {
     });
     it('every checked condition has a role (lesson.conditions), and each if agrees with what the compiled program ran next', () =>
       expect(conditionProblems(lesson, trace, code)).toEqual([]));
+    it(`stays within the replay budget: ${MAX_TRACE_STEPS} steps and ${MAX_TRACE_BYTES} bytes of JSON (E7)`, () => {
+      expect(trace.steps.length).toBeLessThanOrEqual(MAX_TRACE_STEPS);
+      expect(traceBytes(trace)).toBeLessThanOrEqual(MAX_TRACE_BYTES);
+      expect(Buffer.byteLength(read(`src/traces/${lesson.id}.trace.json`))).toBeLessThanOrEqual(MAX_TRACE_BYTES + 1);
+    });
   });
   describe(`${lesson.id}: ids and text stay in lockstep`, () => {
     const ids = outputChecks(lesson.id, trace.stdout, lesson.spacing).map(check => check.id);
@@ -65,6 +74,13 @@ for (const lesson of traceLessons) {
       expect(row).toContain(`'${meta.contentVersion}'`);
       expect(row).toContain(JSON.stringify(lesson.title));
       expect(seed).toMatch(new RegExp(`insert into public\\.course_versions\\([^)]*\\) values\\('[^']*','[^']*','[^']*','${meta.contentVersion}',true\\)`));
+    });
+    it('the seed row’s sort_order and any teaching-order UPDATE row for it equal lesson.order', () => {
+      const row = seed.split('\n').find(line => line.startsWith('insert into public.lessons') && line.includes(`,'${lesson.id}',`))!;
+      expect(Number(row.match(new RegExp(`,(\\d+),'trace',\\d+,'${meta.contentVersion}'`))?.[1])).toBe(lesson.order);
+      // The idempotent UPDATE at the end of the batch-2 block runs on every seed: a stale number there would silently
+      // undo a later renumbering of the inserts.
+      for (const match of seed.matchAll(new RegExp(`'${lesson.id}',(\\d+)\\)`, 'g'))) expect(Number(match[1])).toBe(lesson.order);
     });
     it('slug is in the catalog', () => expect(lessonSlugs.has(lesson.id)).toBe(true));
     it('never shows a known wrong answer, and every worked number is filled from the trace', () => {
@@ -101,6 +117,34 @@ for (const lesson of traceLessons) {
     });
   });
 }
+
+describe('the replay budget (E7)', () => {
+  // Synthetic evidence: the fixture's own records with one of them repeated, so only the size changes.
+  const evidence = readEvidence(root, 'fixture-batch3');
+  const repeat = (record: string, times: number) => {
+    const first = lf(evidence.events).split('\n').find(line => line.startsWith(record))!;
+    return { ...evidence, events: `${`${first}\n`.repeat(times)}${evidence.events}` };
+  };
+  it('trace-build refuses a trace over the step budget', () => {
+    expect(() => buildTrace(repeat('S 5 cond', MAX_TRACE_STEPS))).toThrow(/^fixture-batch3: \d+ steps is over the replay budget \(8000\); shorten the program or split the question$/);
+    expect(buildTrace(repeat('S 5 cond', MAX_TRACE_STEPS - buildTrace(evidence).steps.length)).steps.length).toBe(MAX_TRACE_STEPS);
+  });
+  it('trace-build refuses a trace over the byte budget, even under the step budget', () => {
+    const big = repeat('S 4 decl', 7000);
+    expect(7000 + buildTrace(evidence).steps.length).toBeLessThan(MAX_TRACE_STEPS);
+    expect(() => buildTrace(big)).toThrow(/^fixture-batch3: \d+ bytes of trace JSON is over the replay budget \(600000\); shorten the program or split the question$/);
+  });
+  // A timing guard for the largest trace (the 2565 Q9 plan is ~6.5k steps): the replay's per-step work stays quick.
+  it('the largest lesson trace derives its rounds, facts, narration and loop jumps in under 1.5 s', () => {
+    const { lesson, trace } = loaded.reduce((a, b) => (b.trace.steps.length > a.trace.steps.length ? b : a));
+    const began = performance.now();
+    const code = lessonLines(lesson); const memory = states(trace);
+    const rounds = deriveRounds(trace, lesson.table, code);
+    traceFacts(trace, rounds, lesson.table);
+    for (let i = 0; i < trace.steps.length; i++) { narrate(lesson, trace, rounds, i, 'th', memory); loopEnd(lesson, trace, code, i); }
+    expect(performance.now() - began).toBeLessThan(1500);
+  });
+});
 
 describe('player copy', () => {
   it('has the same keys in English and Thai, and no Thai string is left in English', () => {

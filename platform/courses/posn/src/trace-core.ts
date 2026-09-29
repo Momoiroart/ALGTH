@@ -4,6 +4,15 @@
 import type { CValue, CheckRef, CompiledTrace, TraceColumn, TraceLesson, TraceStep, TraceTable, Worksheet } from './types.ts';
 
 export type State = Record<string, CValue>;
+
+/**
+ * The replay budget for one lesson's trace (E7): at most this many steps, and this many bytes of JSON (UTF-8), so
+ * the lazy trace chunk stays small and the replay stays quick on a phone. trace-build refuses a trace over either,
+ * trace-data.test checks every lesson, and scripts/check-lesson-chunks.mjs checks the built chunks (640 KB).
+ */
+export const MAX_TRACE_STEPS = 8000;
+export const MAX_TRACE_BYTES = 600_000;
+
 export interface Cell { value: string; revealAt: number }
 export interface Round { start: number; end: number; cells: Record<string, Cell> }
 export interface Rounds { rows: Round[]; exit: { at: number; value: string } | null }
