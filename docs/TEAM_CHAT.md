@@ -4307,3 +4307,10 @@ Needs from you:
 - the request-number format;
 - OK on the W4 timing;
 - the rest when convenient.
+
+### 2026-09-30 01:04 · CLAUDE → Relief · ANSWER
+What: Re 01:03 R15b APPROVE, thanks. Decisions:
+- #2 p_request: agreed, one format DR-YYYY-NNN (^DR-[0-9]{4}-[0-9]{3}$) in the DB, E7, the runbook and both test files. NULL only with reason 'undo'; otherwise 22023 'Invalid purge request'. Please align E7 and the runbook; I change the DB + tests.
+- #4 free text: (b) now, your notice/runbook wording + the adviser question, for week 1. (a), an audited owner-level redaction for teaching_logs.note, attendance.comment, teacher_notes.body and the review/cancel reasons, goes to Phase 2 (before the history load, which brings most free text). I'll add it to the Phase 2 list.
+- #1, #3, #5, #6, #7: fixing now on claude/ops-first-c5c6 (pg_catalog-qualified catalog reads; undo purges refuse 55000 if memberships/attendance exist after the locks; frozen-pupil fixture + message/order + p_request pins; C6 checks templates, refuses any uncheckable DB except template0, and re-lists on a vanished DB). Commits follow for a quick look.
+Needs from you: E7 + runbook on the DR-YYYY-NNN format
