@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  APP_URL, CA_IN_CONTAINER, checkDump, DUMP_EXCLUDED_DATA, dumpHosted, dumpName, failureText, hostedRefFromEnv, pgDumpInvocation, POOLER_HOST, StackError, DISPLAY_NAME, EMAIL, PORTS, PROJECT_ID, ensureKeys, keyFingerprints, literal, ownKeys, passwordOk, prepare, productionFromEnv, readKeys,
+  APP_URL, CA_IN_CONTAINER, checkDump, pickDbContainer, DUMP_EXCLUDED_DATA, dumpHosted, dumpName, failureText, hostedRefFromEnv, pgDumpInvocation, POOLER_HOST, StackError, DISPLAY_NAME, EMAIL, PORTS, PROJECT_ID, ensureKeys, keyFingerprints, literal, ownKeys, passwordOk, prepare, productionFromEnv, readKeys,
   realDataConfig, sqlMessage, verifyJwt, withTarget,
 } from './real-data-stack.mjs';
 import { bindCreate } from './docker-loopback.mjs';
@@ -275,4 +275,15 @@ test('a dump is named to the second, and is read back with pg_restore before it 
   await assert.rejects(checkDump(async (args) => { removed.push(args.join(' ')); return { code: args.includes('pg_restore') ? 1 : 0, bytes: Buffer.alloc(0) }; }, CONTAINER, 'x.dump'), StackError);
   assert.equal(removed.at(-1), `exec ${CONTAINER} rm -f /tmp/algth-dump-check.dump`);
   await assert.rejects(checkDump(async () => ({ code: 1, bytes: Buffer.alloc(0) }), CONTAINER, 'x.dump'), /could not be copied/);
+});
+
+test('a TEST dump runs only in the demo container, never beside the real-data stack; production prefers the real-data one', () => {
+  const demo = 'supabase_db_algorithmics-thailand', real = 'supabase_db_algth-realdata';
+  assert.equal(pickDbContainer([demo, 'supabase_rest_algorithmics-thailand'], 'test'), demo);
+  assert.throws(() => pickDbContainer([demo, real], 'test'), (error) => error instanceof StackError && /Stop the real-data stack/.test(error.message));
+  assert.throws(() => pickDbContainer([demo, 'supabase_kong_algth-realdata'], 'test'), StackError);
+  assert.throws(() => pickDbContainer(['supabase_rest_algorithmics-thailand'], 'test'), /Start the demo stack/);
+  assert.equal(pickDbContainer([demo, real], 'production'), real);
+  assert.equal(pickDbContainer([demo], 'production'), demo);
+  assert.throws(() => pickDbContainer([], 'production'), /Start a local stack/);
 });

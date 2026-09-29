@@ -522,18 +522,32 @@ export function failureText(error) {
   return error instanceof Error && /^[A-Z][A-Za-z0-9 ;:()'.,/-]{0,160}$/.test(error.message) ? error.message : "The real-data stack step failed.";
 }
 
-/** A running local Supabase database container (either stack; the same Postgres major version as hosted). */
-async function runningDbContainer() {
+/**
+ * The local database container a hosted dump runs pg_dump in (the same Postgres major version as hosted). Production:
+ * the real-data stack's, else the demo stack's. A TEST dump (synthetic data) runs only in the demo stack's, and never
+ * while any real-data container runs (Claude 30 Sep 06:21 docs P3).
+ */
+export function pickDbContainer(names, kind) {
+  const realData = `supabase_db${SUFFIX}`, demo = `supabase_db${DEMO_SUFFIX}`;
+  if (kind === "test") {
+    if (names.some((name) => name.includes(PROJECT_ID))) throw new StackError("Stop the real-data stack first: a TEST dump runs only in the demo stack's container.");
+    if (!names.includes(demo)) throw new StackError("Start the demo stack first: a TEST dump runs in its database container.");
+    return demo;
+  }
+  const found = [realData, demo].find((name) => names.includes(name));
+  if (!found) throw new StackError("Start a local stack first: pg_dump runs in its database container.");
+  return found;
+}
+
+async function runningDbContainer(kind) {
   const names = await new Promise((resolveNames, reject) => {
     const chunks = [];
     const child = spawn("docker", ["ps", "--format", "{{.Names}}"], { env, windowsHide: true });
     child.stdout.on("data", (chunk) => chunks.push(chunk));
     child.on("error", reject);
-    child.on("close", () => resolveNames(Buffer.concat(chunks).toString("utf8").split(/\r?\n/)));
+    child.on("close", () => resolveNames(Buffer.concat(chunks).toString("utf8").split(/\r?\n/).map((name) => name.trim()).filter(Boolean)));
   });
-  const found = [`supabase_db${SUFFIX}`, `supabase_db${DEMO_SUFFIX}`].find((name) => names.includes(name));
-  if (!found) throw new StackError("Start a local stack first: pg_dump runs in its database container.");
-  return found;
+  return pickDbContainer(names, kind);
 }
 
 /**
@@ -605,7 +619,7 @@ const HOST_IO = {
   },
   hidden: (text) => askHidden(text),
   repoEnv: () => { const file = join(root, "..", ".env"); return existsSync(file) ? readFileSync(file, "utf8") : ""; },
-  container: () => runningDbContainer(),
+  container: (kind) => runningDbContainer(kind),
   docker: runDocker,
   folder: (kind) => kind === "production" ? join(REAL_DATA_ROOT, "backups") : join(tmpdir(), "algth-test-dumps"),
   now: () => Date.now(),
@@ -638,7 +652,7 @@ export async function dumpHosted(args, io = HOST_IO) {
   if (typed !== ref) throw new StackError("The project ref does not match; nothing was dumped.");
   const password = await io.hidden("Database password (not shown): ");
   if (!password) throw new StackError("No password; nothing was dumped.");
-  const container = await io.container();
+  const container = await io.container(kind);
   const invocation = pgDumpInvocation({ container, poolerHost, ref });
   const folder = io.folder(kind);
   mkdirSync(folder, { recursive: true });
