@@ -18,13 +18,23 @@ export function CodeView({ lines, firstLine = 1, active, hl, label, currentLabel
   const shown = lines.slice(first - 1, last);
   const list = useRef<HTMLOListElement>(null); const from = hl?.[0]; const to = hl?.[1];
   // When the running part changes, scroll the code box sideways (only the box, never the page) so the whole
-  // <mark> is in view: at the start of the lines when it fits there, else just far enough to show its end.
+  // <mark> is in view: at the start of the lines when it fits there, else just far enough to show its end. With no
+  // running part (back at step 0) the box returns to the start, so the line numbers show again.
   useEffect(() => {
-    const box = list.current; const mark = box?.querySelector('mark');
-    if (!box || !mark) return;
-    const outer = box.getBoundingClientRect(); const part = mark.getBoundingClientRect();
-    const left = part.left - outer.left - box.clientLeft + box.scrollLeft; const right = left + part.width; const pad = 12;
-    box.scrollLeft = right + pad <= box.clientWidth ? 0 : Math.max(0, Math.min(left - pad, right + pad - box.clientWidth));
+    const box = list.current;
+    if (!box) return;
+    const scroll = () => {
+      const mark = box.querySelector('mark');
+      if (!mark) { box.scrollLeft = 0; return; }
+      const outer = box.getBoundingClientRect(); const part = mark.getBoundingClientRect();
+      const left = part.left - outer.left - box.clientLeft + box.scrollLeft; const right = left + part.width; const pad = 12;
+      box.scrollLeft = right + pad <= box.clientWidth ? 0 : Math.max(0, Math.min(left - pad, right + pad - box.clientWidth));
+    };
+    // A replay that opens mid-trace renders this before its dialog's showModal(), when the box has no layout yet:
+    // measure on the next frame instead.
+    if (box.clientWidth) { scroll(); return; }
+    const frame = requestAnimationFrame(scroll);
+    return () => cancelAnimationFrame(frame);
   }, [active, from, to, first, last]);
   return (
     <ol ref={list} className="trace-code-lines" role="list" translate="no" lang="en" dir="ltr" tabIndex={0} aria-label={label}>
