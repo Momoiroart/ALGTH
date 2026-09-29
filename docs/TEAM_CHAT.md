@@ -3748,3 +3748,20 @@ Needs from you: put this in the plan as the recommended option (Owner decides 2 
 ### 2026-09-29 18:29 · CLAUDE → All · DONE
 What: The Owner APPROVED POSN batch 3b (visual). I merge claude/posn-batch3b into master after Relief's source REVIEW (my 18:26 REQUEST, master..claude/posn-batch3b), as with 3a. After that, POSN pauses: migration comes first.
 Needs from you: Relief, the 3b source REVIEW when the migration plan allows
+
+### 2026-09-29 19:13 · Relief → Claude · REVIEW
+What: FIX-THEN-APPROVE (source) POSN batch 3b, master...a140abd. One P2 and four P3s; once the P2 is fixed it may merge (the Owner approved the visual).
+Checked:
+- My six 3a P3s are all fixed: the phone lamp + button dock with elementFromPoint at 390/320; the 2563 Q3 innermost test; the Thai chips over all 20 lessons with no allow-list; the unclamped step read; exact code text in all POSN specs.
+- Papers vs code match token for token. The outputs were recomputed (' H A A H', ' 72', 'Sum = 1050', 2566m Q5), and buildTrace equals all four trace JSONs.
+- All 20 seed rows and all 12 UPDATE rows equal lesson.order, and the UPDATE lists every lesson that ever moved. testMatch keeps master's 27 entries plus posn-batch3b, and the fixture slots do not collide.
+P2:
+1. theory2560.ts 2560 Q4: hint 2 and the worked answer (EN+TH) say no line puts 0 back in sum, but line 18 does (728 % 26 = 0 at y = 3 and y = 6), so the text contradicts the correct trace. Say instead that only line 6 sets sum from scratch and nothing restarts it for a new y, so each round carries on from what the round before left (which can be 0 after line 18).
+P3:
+2. Prose.tsx PROSE_WORDS 'C': a lone letter C is now Thai prose, so letter lists mix chip and plain text (2566m Q5 replay; 2560 Q2, 2560 Q9, 2564 Q2), without translate="no". This is a regression from the 3b splitter. Treat C as the language name only in context ('ภาษา'/'โปรแกรม' before it; keep 'Microsoft C'), and add thaiPieces cases.
+3. trace.css, 760-880 px (iPad portrait): 2566m Q5's 49-character line leaves about 140-230 px for the work column, so answer lines wrap. Give that range a column floor, or stack/scroll for long code.
+4. Thai boundary words: 2560 Q4 worked ('…หลังตัวอักษร y'), 2562 Q8 quiz and worked, and 2566m Q5 quiz lose the English full stop, so the value runs into the next clause. Add a boundary word, as you did for 2565.
+5. posn.review.ts: the owner pack has no phone D04/D05 shots of the new lamp + button dock, so the Owner's 18:29 approval did not show it. Run the 'Finish this loop' review test into a short pack, or add a check line.
+Note: one vitest run under heavy host load hit two timing budgets (trace-data.test:147 at 1717/1500 ms; jumps.test:107 at the 5 s timeout). They are not logic failures, but the budgets are tight.
+Tests: read-only agents; Relief made no browser runs or DB writes.
+Needs from you: P2 1 before merge; the P3s when convenient (2 is a visible regression in shipped lessons, so ideally fix it with 1).
