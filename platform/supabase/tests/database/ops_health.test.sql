@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(21);
+select plan(24);
 
 -- Relief R16 (docs/MIGRATION_PLAN.md 8.6): the admin health check. Seed people: 1 admin A (+teacher), 2 teacher A.
 -- Synthetic fixtures use ...0b.. ids, 'Test ...' names and zz9b.. codes; the meetings belong to a synthetic teacher, so
@@ -18,14 +18,30 @@ create function pg_temp.val(p_name text, p_key text) returns integer language sq
  select (current_setting('test.'||p_name)::jsonb->>p_key)::integer $t$;
 create function pg_temp.delta(p_name text, p_key text) returns integer language sql as $t$
  select pg_temp.val(p_name,p_key)-pg_temp.val('base',p_key) $t$;
-create function pg_temp.session(p_id text, p_class text, p_starts timestamptz, p_status text default 'scheduled') returns void language sql as $t$
+create function pg_temp.session(p_id text, p_class text, p_starts timestamptz, p_status text default 'scheduled', p_teacher text default 'b01',
+ p_org uuid default '11111111-1111-4111-8111-111111111111') returns void language sql as $t$
  insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,status,cancel_reason)
- values(('00000000-0000-4000-8000-000000000'||p_id)::uuid,'11111111-1111-4111-8111-111111111111',('00000000-0000-4000-8000-000000000'||p_class)::uuid,
-  '00000000-0000-4000-8000-000000000b01',p_starts,p_starts+interval '1 hour',p_status,case when p_status='cancelled' then 'Test reason' end) $t$;
-create function pg_temp.log(p_session text, p_status text, p_submitted timestamptz default null, p_updated timestamptz default now()) returns void language sql as $t$
+ values(('00000000-0000-4000-8000-000000000'||p_id)::uuid,p_org,('00000000-0000-4000-8000-000000000'||p_class)::uuid,
+  ('00000000-0000-4000-8000-000000000'||p_teacher)::uuid,p_starts,p_starts+interval '1 hour',p_status,case when p_status='cancelled' then 'Test reason' end) $t$;
+create function pg_temp.log(p_session text, p_status text, p_submitted timestamptz default null, p_updated timestamptz default now(),
+ p_author text default 'b01', p_org uuid default '11111111-1111-4111-8111-111111111111') returns void language sql as $t$
  insert into public.teaching_logs(org_id,session_id,author_id,status,submitted_at,updated_at)
- values('11111111-1111-4111-8111-111111111111',('00000000-0000-4000-8000-000000000'||p_session)::uuid,'00000000-0000-4000-8000-000000000b01',
+ values(p_org,('00000000-0000-4000-8000-000000000'||p_session)::uuid,('00000000-0000-4000-8000-000000000'||p_author)::uuid,
   p_status,p_submitted,p_updated) $t$;
+create function pg_temp.person(p_id text, p_org uuid, p_name text, p_status text, p_role text) returns void language plpgsql as $t$
+begin
+ insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,created_at,updated_at)
+ values('00000000-0000-0000-0000-000000000000',('00000000-0000-4000-8000-000000000'||p_id)::uuid,'authenticated','authenticated',
+  'test.'||p_id||'@example.test','$2a$10$synthetic.hash.'||p_id,now(),now(),now());
+ insert into public.profiles(id,org_id,display_name,status) values(('00000000-0000-4000-8000-000000000'||p_id)::uuid,p_org,p_name,p_status);
+ insert into public.user_roles(user_id,org_id,role) values(('00000000-0000-4000-8000-000000000'||p_id)::uuid,p_org,p_role);
+end $t$;
+create function pg_temp.weekly(p_id text, p_status text, p_starts integer, p_ends integer, p_org uuid default '11111111-1111-4111-8111-111111111111',
+ p_teacher text default 'b01') returns void language sql as $t$
+ insert into public.classes(id,org_id,name,teacher_id,status,learning_platform,code,branch,weekly_pattern,starts_on,ends_on)
+ values(('00000000-0000-4000-8000-000000000'||p_id)::uuid,p_org,'Test Class '||upper(p_id),('00000000-0000-4000-8000-000000000'||p_teacher)::uuid,
+  p_status,'algonova','zz9'||p_id,'Test Branch','[{"day":1,"start":"10:00","minutes":90}]'::jsonb,public.bangkok_date(now())+p_starts,
+  public.bangkok_date(now())+p_ends) $t$;
 
 -- 1. Surface and refusals.
 select ok((select p.prosecdef and p.provolatile='s' and p.proconfig=array['search_path=pg_catalog'] from pg_proc p
@@ -56,24 +72,20 @@ select is((select array_agg(key order by key collate "C") from jsonb_each(curren
 select is(array[pg_temp.val('base','pay_locks_enabled_must_be_0'),pg_temp.val('base','imports_enabled_must_be_0')],array[0,0],
  'both switches off count 0');
 
--- 3. A synthetic teacher who never signed in, and three weekly classes: B11 active since 20 days ago, B12 paused,
--- B13 starting in 10 days.
-insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,created_at,updated_at)
-values('00000000-0000-0000-0000-000000000000','00000000-0000-4000-8000-000000000b01','authenticated','authenticated',
- 'test.teacher.b01@example.test','$2a$10$synthetic.hash.b01',now(),now(),now());
-insert into public.profiles(id,org_id,display_name,status) values('00000000-0000-4000-8000-000000000b01','11111111-1111-4111-8111-111111111111','Test Teacher B01','active');
-insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000b01','11111111-1111-4111-8111-111111111111','teacher');
-insert into public.classes(id,org_id,name,teacher_id,status,learning_platform,code,branch,weekly_pattern,starts_on)
-select ('00000000-0000-4000-8000-000000000'||id)::uuid,'11111111-1111-4111-8111-111111111111','Test Class '||upper(id),
- '00000000-0000-4000-8000-000000000b01',status,'algonova','zz9'||id,'Test Branch','[{"day":1,"start":"10:00","minutes":90}]'::jsonb,
- public.bangkok_date(now())+starts
-from (values ('b11','active',-20),('b12','paused',-20),('b13','active',10)) t(id,status,starts);
+-- 3. A synthetic teacher who never signed in, an active parent (not a teacher), and weekly classes (days from today):
+-- B11 active since -20; B12 paused; B13 starts +10; B14 active, its only coming meeting cancelled; B15 ends +3;
+-- B16 starts +40; B17 ends +16 with its last meeting at +13 (its final week); B18 starts +3.
+select pg_temp.person('b01','11111111-1111-4111-8111-111111111111','Test Teacher B01','active','teacher');
+select pg_temp.person('b02','11111111-1111-4111-8111-111111111111','Test Parent B02','active','parent');
+select pg_temp.weekly(id,status,starts,ends) from (values ('b11','active',-20,null::integer),('b12','paused',-20,null),('b13','active',10,null),
+ ('b14','active',-20,null),('b15','active',-20,3),('b16','active',40,null),('b17','active',-20,16),('b18','active',3,null)) t(id,status,starts,ends);
 
 -- 4. Meetings of B11 and their reports (1 hour each; now is the transaction start).
 select pg_temp.session('c01','b11',now()-interval '3 days 2 hours');                       -- ended 3 days ago, no report
 select pg_temp.session('c02','b11',now()-interval '3 days 4 hours');                       -- submitted 3 days ago
 select pg_temp.log('c02','submitted',now()-interval '3 days');
-select pg_temp.session('c03','b11',now()-interval '1 day 2 hours');                        -- ended a day ago: not late yet
+select pg_temp.session('c03','b11',now()-interval '1 day 2 hours');                        -- ended a day ago, a fresh draft
+select pg_temp.log('c03','draft');
 select pg_temp.session('c04','b11',now()-interval '12 days');                              -- before the cutover line
 select pg_temp.session('c05','b11',now()-interval '3 days 6 hours','cancelled');           -- cancelled
 select pg_temp.session('c06','b11',now()-interval '3 days 8 hours');                       -- a draft nobody sent
@@ -84,25 +96,34 @@ select pg_temp.session('c08','b11',now()-interval '5 days');                    
 select pg_temp.log('c08','approved',now()-interval '5 days');
 select pg_temp.session('c09','b11',now()-interval '3 hours');                              -- submitted an hour ago
 select pg_temp.log('c09','submitted',now()-interval '1 hour');
+select pg_temp.session('c12','b11',now()-interval '4 days 3 hours','cancelled');           -- returned, then cancelled
+select pg_temp.log('c12','rejected',now()-interval '4 days');
+select pg_temp.session('c13','b11',now()-interval '5 days 3 hours','cancelled');           -- an old draft, then cancelled
+select pg_temp.log('c13','draft',null,now()-interval '3 days');
+select pg_temp.session('c15','b11',(select cutover_at from public.ops_settings where org_id='11111111-1111-4111-8111-111111111111')); -- at T exactly
+select pg_temp.session('c16','b14',now()+interval '1 day 2 hours','cancelled');            -- B14's only coming meeting
+select pg_temp.session('c17','b17',now()+interval '13 days');                              -- B17's last meeting, in its final week
 select pg_temp.take('now');
 select is(array[pg_temp.delta('now','reports_waiting'),pg_temp.delta('now','reports_waiting_over_48h'),
   pg_temp.delta('now','reports_returned'),pg_temp.delta('now','reports_draft_over_48h')],array[2,1,1,1],
- 'reports: two waiting (one over 48 hours), one returned, one draft nobody sent for 48 hours');
-select is(pg_temp.delta('now','sessions_unreported_over_48h'),3,
- 'unreported after 48 hours: no report, a draft and a returned report count; submitted, approved, recent, cancelled and pre-cutover meetings do not');
+ 'reports: two waiting (one over 48 hours), one returned, one old draft; a fresh draft and the reports of cancelled meetings do not count');
+select is(pg_temp.delta('now','sessions_unreported_over_48h'),4,
+ 'unreported after 48 hours: no report, a draft, a returned report and a meeting exactly at the cutover line count; submitted, approved, recent, cancelled and earlier meetings do not');
 select is(array[pg_temp.delta('now','teachers_active'),pg_temp.delta('now','teachers_never_signed_in')],array[1,1],
- 'the new teacher is active and has never signed in');
-select is(array[pg_temp.delta('now','classes_without_session_next_7d'),pg_temp.delta('now','classes_sessions_end_within_14d')],array[1,2],
- 'B11 has no meeting in the next 7 days; B11 and B13 run out within 14 days; paused B12 never counts');
+ 'the new teacher is active and has never signed in; an active parent is not a teacher');
+select is(pg_temp.delta('now','classes_without_session_next_7d'),3,
+ 'no meeting in the next 7 days: B11, B14 (a cancelled meeting is none) and B17; paused B12, B13, B16 and B18 that start later, and B15 that ends within the window do not count');
+select is(pg_temp.delta('now','classes_sessions_end_within_14d'),4,
+ 'running out within 14 days: B11, B13, B14 and B18; not B16 (starts in 40 days), B15 (ends first) or B17 (its last meeting is in its final week)');
 
 -- 5. Scheduling closes the gaps.
 select pg_temp.session('c10','b11',now()+interval '1 day');
 select pg_temp.take('next');
-select is(array[pg_temp.delta('next','classes_without_session_next_7d'),pg_temp.delta('next','classes_sessions_end_within_14d')],array[0,2],
- 'a meeting tomorrow clears the 7-day gap, but B11 still runs out within 14 days');
+select is(array[pg_temp.delta('next','classes_without_session_next_7d'),pg_temp.delta('next','classes_sessions_end_within_14d')],array[2,4],
+ 'a meeting tomorrow clears B11 from the 7-day count, but B11 still runs out within 14 days');
 select pg_temp.session('c11','b11',now()+interval '20 days');
 select pg_temp.take('later');
-select is(pg_temp.delta('later','classes_sessions_end_within_14d'),1,'a meeting in 20 days leaves only B13 running out');
+select is(pg_temp.delta('later','classes_sessions_end_within_14d'),3,'a meeting in 20 days leaves B13, B14 and B18 running out');
 update auth.users set last_sign_in_at=now() where id='00000000-0000-4000-8000-000000000b01';
 select pg_temp.take('signed');
 select is(pg_temp.delta('signed','teachers_never_signed_in'),0,'a first sign-in clears the teacher from the count');
@@ -130,7 +151,30 @@ from (values ('b31',interval '2 hours'),('b32',interval '10 minutes')) t(id,age)
 select pg_temp.take('orphans');
 select is(pg_temp.delta('orphans','nologin_orphans_must_be_0'),1,'a no-login user without a profile for over an hour is an orphan; a newer one waits for the sweep');
 
--- 7. An open migration run, then the switches by their effect.
+-- 7. Another school (Claude 30 Sep 03:13 R16 P3 #3): its teacher, classes, meetings, reports, roster pupil, open run
+-- and switches change nothing in this school's counts.
+insert into public.orgs(id,name) values('00000000-0000-4000-8000-000000000b90','Test Other School');
+select pg_temp.person('b91','00000000-0000-4000-8000-000000000b90','Test Teacher B91','active','teacher');
+select pg_temp.weekly('b92','active',-20,null,'00000000-0000-4000-8000-000000000b90','b91');
+select pg_temp.session('c91','b92',now()-interval '3 days','scheduled','b91','00000000-0000-4000-8000-000000000b90');
+select pg_temp.session('c92','b92',now()-interval '4 days','scheduled','b91','00000000-0000-4000-8000-000000000b90');
+select pg_temp.log('c92','rejected',now()-interval '4 days',now()-interval '4 days','b91','00000000-0000-4000-8000-000000000b90');
+select pg_temp.session('c93','b92',now()-interval '5 days','scheduled','b91','00000000-0000-4000-8000-000000000b90');
+select pg_temp.log('c93','draft',null,now()-interval '3 days','b91','00000000-0000-4000-8000-000000000b90');
+select pg_temp.session('c94','b92',now()-interval '6 days','scheduled','b91','00000000-0000-4000-8000-000000000b90');
+select pg_temp.log('c94','submitted',now()-interval '6 days',now()-interval '6 days','b91','00000000-0000-4000-8000-000000000b90');
+insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,phone,banned_until,created_at,updated_at)
+values('00000000-0000-0000-0000-000000000000','00000000-0000-4000-8000-000000000b95','authenticated','authenticated',
+ 'b0000000-0000-4000-8000-000000000b95@nologin.algorithmics.invalid','$2a$10$synthetic.hash.b95',null,null,null,now(),now());
+insert into public.profiles(id,org_id,display_name,status) values('00000000-0000-4000-8000-000000000b95','00000000-0000-4000-8000-000000000b90','Test Pupil B95','roster_only');
+insert into import_private.migration_runs(org_id,created_by,plan_sha256,ref_key_fingerprint,files,go_live,run_window)
+values('00000000-0000-4000-8000-000000000b90','00000000-0000-4000-8000-000000000b91',repeat('e',64),'00000000000000f9',
+ jsonb_build_array(jsonb_build_object('role','classdb','sha256',repeat('b',64))),'2026-10-06','RD1');
+insert into public.ops_settings(org_id,cutover_at,imports_enabled,pay_locks_enabled) values('00000000-0000-4000-8000-000000000b90',null,true,true);
+select pg_temp.take('otherschool');
+select is(current_setting('test.otherschool')::jsonb,current_setting('test.orphans')::jsonb,'nothing of another school counts here');
+
+-- 8. An open migration run, then the switches by their effect.
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
 select public.begin_migration_run(repeat('d',64),jsonb_build_array(jsonb_build_object('role','classdb','sha256',repeat('b',64))),
@@ -144,10 +188,12 @@ select is(pg_temp.val('locks','pay_locks_enabled_must_be_0'),1,'pay locks switch
 delete from public.ops_settings where org_id='11111111-1111-4111-8111-111111111111';
 select pg_temp.take('nosettings');
 select is(array[pg_temp.val('nosettings','pay_locks_enabled_must_be_0'),pg_temp.val('nosettings','imports_enabled_must_be_0'),
-  pg_temp.val('nosettings','sessions_unreported_over_48h')-pg_temp.val('bare','sessions_unreported_over_48h')],array[1,1,4],
- 'with no ops_settings row both switches count as on, and without a cutover line the old meeting counts too');
+  pg_temp.val('nosettings','sessions_unreported_over_48h')-pg_temp.val('bare','sessions_unreported_over_48h')],array[1,1,5],
+ 'with no ops_settings row both switches count as on, and without a cutover line the older meeting counts too');
 select ok((select bool_and(jsonb_typeof(value)='number') from jsonb_each(current_setting('test.nosettings')::jsonb)),
  'after every fixture, the health check still returns numbers only');
+select ok(pg_temp.val('nosettings','teachers_active')=pg_temp.val('base','teachers_active')+1,
+ 'the other school''s teacher never counts here');
 
 select * from finish();
 rollback;
