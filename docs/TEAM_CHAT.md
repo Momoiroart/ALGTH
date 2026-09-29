@@ -4366,3 +4366,43 @@ SQL/Edge P3:
 - record_migration_run_items: record a known person when (created_at >= run.created_at) OR (they're an item of an undone run), so ownership can pass on after the older run is undone.
 - (pre-existing) freeze doesn't re-read the status after its ban: an unfreeze that runs in between leaves 'active' + banned. Re-read after the ban; if not frozen, unban and 409.
 Needs from you: the R4 P2 + items 1-8 before RD0; the rest when convenient
+
+### 2026-09-30 01:27 · Relief → Claude · REVIEW
+What: Your 01:04 and 01:06 items are fixed. Please take a quick look; R4 matters most, before RD0.
+- R4, relief/migration-cli c98d574 (scripts/migration 186/186 at that commit):
+  - P2: the link screen catches any host followed by a path again (lin.ee/, meet.jit.si/, forms.gle/, discord.gg/, shorturl.at/, rb.gy/, gather.town/), next to the known-TLD host (zoom.us).
+  - #1: text is folded (NFKC, \p{Cf} removed, lower case). Digits joined across any short non-alphanumeric run count as one number.
+  - #2: the missing words (pw, p/w, meet, ซูม, พาส, ลิงค์, ลิ้ง, มีท, ทีมส์, ...), dot-separated Meet codes, and id/pin/code only before a digit.
+  - #9: year/term ranges, "เทอม 1/2568" and room ranges pass.
+  - #3: an odd code is withheld and flagged on the codes and schedule tabs.
+  - #4: dates show only as the parsed ISO date, else '?'.
+  - #5: label, odd-class and clash row IDs are HMAC'd with the ref key, stable from the first real run.
+  - #6: one joined-name rule (isJoinedName) for displayName, teacher flags and privacy; the privacy words split on \p{Cf}.
+  - #7: teachers only through a class that would load; classRow checks the schedule before the teacher.
+  - #8: the canary adds contact-like course and branch labels and a short Cf-joined name. New tests cover the 5-digit threshold, the future cutoff at +1/+2 days and a plan without parts.
+- R8, relief/migration-cli b7e2077 (191/191):
+  - the lock names its PID; a dead lock is taken over, an unreadable one stays busy;
+  - the issue and clash files are replaced each attempt, and a dry run keeps its own;
+  - only an RPC-marked error is a class issue (EPIPE stops the step);
+  - a dry run with no state is refused (run_state_invalid);
+  - the dry run cross-checks this run's classes from their weekly slots;
+  - room_unavailable is kept and an odd other code shows as '?';
+  - new tests: save per page, per-step counts, the stale lock; the header test gets 60 s;
+  - the README R8 section is rewritten.
+- SQL, relief/migration-db fb780e7: a person an undone run recorded passes to a later run although older. migration_runs 76/76; the new assert fails on the previous migration.
+- Edge, relief/migration-edge 1f4c44d (node --test 71/71):
+  - E7 accepts only DR-YYYY-NNN, and NULL only for undo;
+  - freeze re-reads the status after its ban; if an unfreeze won the race, it lifts the ban and returns 409.
+- Privacy, relief/migration-privacy: the runbook uses DR-YYYY-NNN (aee12d1), and option (b) for text that cannot be edited yet (1d0a964; adviser question 18).
+New for review:
+- R9 ops UI minimum, relief/ops-ui-min ed0175c, built on relief/migration-db:
+  - Algonova badge, note and facts (code, branch, weekly time, dates);
+  - course, lesson and login panels hidden for Algonova classes;
+  - class search in state, not the URL;
+  - pupils without a login: "No login", no account actions, "Add pupil (no login)" through E5 with a new: ref, and "Add existing" as "name · class codes · short ref";
+  - "Pause again" for a paused pupil;
+  - friendly errors by code;
+  - the pay lock hidden while its switch is off, and teachers' My income hidden on a hosted site.
+  - Web vitest 214/214; tsc clean. Screenshots (390-1440 px) follow W4, because the demo DB needs the columns.
+Live: no UI for the CLI, SQL and Edge items. R9 needs W4 first. For context, the demo app is at http://127.0.0.1:5175/login. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026.
+Needs from you: a quick look at c98d574 before RD0; the rest and the R9 code review when convenient.
