@@ -15,11 +15,11 @@ const c = (en: string, th: string): Copy => ({ en, th });
 export const theory2565: Paper = {
   // minutes: not printed on the paper (0 = unknown; not shown in the player).
   id: 'theory2565', year: 2565, questions: 11, points: 30, minutes: 0,
-  name: c('POSN camp 1 theory practice paper, 2565', 'ข้อสอบฝึกภาคทฤษฎี ค่าย 1 สอวน. ปี 2565'),
+  name: c('POSN Computer Olympiad camp 1/2565 theory paper', 'ข้อสอบภาคทฤษฎี คอมพิวเตอร์โอลิมปิก สอวน. ค่ายที่ 1/2565'),
 };
 const source = (page: number, question: number): Copy => c(
-  `Question ${question} from the POSN camp 1 theory practice paper, 2565 (theory2565.pdf, page ${page}). The paper is headed “POSN Theory Practice (AY2022)” and is printed in English: the English prompt follows its own instruction, and the Thai prompt is our translation. The code is shown as printed. The answer and every replayed value come from this C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.`,
-  `โจทย์ข้อ ${question} จากข้อสอบฝึกภาคทฤษฎี ค่าย 1 สอวน. ปี 2565 (theory2565.pdf หน้า ${page}) ข้อสอบฉบับนี้พิมพ์เป็นภาษาอังกฤษ โจทย์ภาษาไทยจึงเป็นคำแปลของเรา และโค้ดแสดงตามต้นฉบับ คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น`,
+  `Question ${question} from the POSN camp 1 theory paper, 2565 (theory2565.pdf, page ${page}). The paper is headed “POSN Theory Practice (AY2022)” and is printed in English: the English prompt follows its own instruction, and the Thai prompt is our translation. The code is shown as printed. The answer and every replayed value come from this C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.`,
+  `โจทย์ข้อ ${question} จากข้อสอบภาคทฤษฎี ค่าย 1 สอวน. ปี 2565 (theory2565.pdf หน้า ${page}) ข้อสอบฉบับนี้พิมพ์เป็นภาษาอังกฤษ โจทย์ภาษาไทยจึงเป็นคำแปลของเรา และโค้ดแสดงตามต้นฉบับ คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น`,
 );
 const prompt = c('Find the output of the following program.', 'จงหาผลลัพธ์ของโปรแกรมต่อไปนี้ (แปลจากโจทย์ฉบับภาษาอังกฤษ)');
 const predict = c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?');
@@ -44,9 +44,8 @@ const q1Table: TraceTable = {
 };
 
 export const posn2565q1: TraceLesson = {
-  // order: placeholder (SPEC teaching number); the integrator sets the final order when it registers the lesson.
   format: 'trace', id: 'posn-2565-q1', module: 'posn-2565', order: 11, time: 20,
-  title: c('POSN 2565 practice paper · Question 1: find the output', 'สอวน. 2565 ข้อสอบฝึก ข้อ 1: หาผลลัพธ์ของโปรแกรม'),
+  title: c('POSN 2565 · Question 1: find the output', 'สอวน. 2565 ข้อ 1: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2565, number: 1, points: 2,
   prompt,
   citation: c('theory2565.pdf · page 1 · question 1', 'theory2565.pdf · หน้า 1 · ข้อ 1'),
@@ -109,8 +108,8 @@ export const posn2565q1: TraceLesson = {
   // No {series}: the column before the guard is sum2, which does not add up to sum3. {sums} = sum3 after each round;
   // it lists 505 and 23, which is why the forbidden entries are whole printed lines, not bare numbers.
   worked: c(
-    'The program prints {output}. x runs from {first} to {last}: {rounds} rounds. In each round, line 7 starts sum1 again from sum2, and the for on line 8 runs x passes (y = 1 … x). Line 12 adds 1 in every pass; line 11 adds sum2 in every pass too, but only when x%3 is 0, because the if on line 10 has no { } and controls line 11 only. Line 14 then copies sum1 into sum3, and line 15 adds 1 to sum2. After each round sum3 is {sums}: it goes up and back down, because every round starts again from sum2. So only the last round decides sum3: x = {last}, {last}%3 is not 0, line 11 never runs, and sum3 = sum2 + {last} = {total}. sum2 started at 3 and went up once in each of the {rounds} rounds. When x becomes {exit}, x<=22 is false, the loop ends, and printf prints two lines: {output}.',
-    'โปรแกรมพิมพ์ {output} x มีค่าตั้งแต่ {first} ถึง {last} รวม {rounds} รอบ ในแต่ละรอบ บรรทัด 7 เริ่ม sum1 ใหม่จาก sum2 และ for ในบรรทัด 8 วน x ครั้ง (y = 1 … x) บรรทัด 12 บวก 1 ทุกครั้งที่วน ส่วนบรรทัด 11 บวก sum2 ทุกครั้งที่วนด้วย แต่เฉพาะเมื่อ x%3 เป็น 0 เพราะ if ในบรรทัด 10 ไม่มี { } จึงควบคุมแค่บรรทัด 11 จากนั้นบรรทัด 14 คัดลอก sum1 ไปใส่ sum3 และบรรทัด 15 บวก 1 ให้ sum2 เมื่อจบแต่ละรอบ sum3 เป็น {sums} ค่าขึ้นแล้วกลับลง เพราะทุกรอบเริ่มใหม่จาก sum2 รอบสุดท้ายจึงเป็นตัวตัดสิน sum3: x = {last} ซึ่ง {last}%3 ไม่เป็น 0 บรรทัด 11 จึงไม่ทำงานเลย และ sum3 = sum2 + {last} = {total} ส่วน sum2 เริ่มที่ 3 และเพิ่มขึ้นรอบละ 1 ครบ {rounds} รอบ เมื่อ x เป็น {exit} เงื่อนไข x<=22 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์สองบรรทัด: {output}',
+    'The program prints {output}. x runs from {first} to {last}: {rounds} rounds. In each round, line 7 starts sum1 again from sum2, and the for on line 8 runs x passes (y = 1 … x). Line 12 adds 1 in every pass; line 11 adds sum2 in every pass too, but only when x%3 is 0, because the if on line 10 has no { } and controls line 11 only. Line 14 then copies sum1 into sum3, and line 15 adds 1 to sum2. After each round sum3 is {sums}: it goes up and back down, because every round starts again from sum2. So only the last round decides sum3: x = {last}, {last}%3 is not 0, line 11 never runs, and line 12 adds 1 in each of the {last} passes. Line 14 runs before line 15, so in that round sum2 has not had its last ++ yet: it is one less than the sum2 that is printed, and sum3 = that sum2 + {last} = {total}. sum2 started at 3 and went up once in each of the {rounds} rounds. When x becomes {exit}, x<=22 is false, the loop ends, and printf prints two lines: {output}.',
+    'โปรแกรมพิมพ์ {output} x มีค่าตั้งแต่ {first} ถึง {last} รวม {rounds} รอบ ในแต่ละรอบ บรรทัด 7 เริ่ม sum1 ใหม่จาก sum2 และ for ในบรรทัด 8 วน x ครั้ง (y = 1 … x) บรรทัด 12 บวก 1 ทุกครั้งที่วน ส่วนบรรทัด 11 บวก sum2 ทุกครั้งที่วนด้วย แต่เฉพาะเมื่อ x%3 เป็น 0 เพราะ if ในบรรทัด 10 ไม่มี { } จึงควบคุมแค่บรรทัด 11 จากนั้นบรรทัด 14 คัดลอก sum1 ไปใส่ sum3 และบรรทัด 15 บวก 1 ให้ sum2 เมื่อจบแต่ละรอบ sum3 เป็น {sums} ค่าขึ้นแล้วกลับลง เพราะทุกรอบเริ่มใหม่จาก sum2 รอบสุดท้ายจึงเป็นตัวตัดสิน sum3: x = {last} ซึ่ง {last}%3 ไม่เป็น 0 บรรทัด 11 จึงไม่ทำงานเลย และบรรทัด 12 บวก 1 ครบ {last} ครั้ง บรรทัด 14 ทำงานก่อนบรรทัด 15 ในรอบนั้น sum2 จึงยังไม่ได้บวก 1 ครั้งสุดท้าย มีค่าน้อยกว่า sum2 ที่พิมพ์ออกมาอยู่ 1 ดังนั้น sum3 = sum2 ในตอนนั้น + {last} = {total} ส่วน sum2 เริ่มที่ 3 และเพิ่มขึ้นรอบละ 1 ครบ {rounds} รอบ เมื่อ x เป็น {exit} เงื่อนไข x<=22 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์สองบรรทัด: {output}',
   ),
   habits: [
     c('int x,y,sum1,sum2 = 3,sum3; gives a value to sum2 only: sum2 starts at 3, and x, y, sum1 and sum3 have no value until a line puts one in.',
@@ -125,8 +124,8 @@ export const posn2565q1: TraceLesson = {
       'เขียนให้ตรงกับที่พิมพ์ออกมา: สองบรรทัด แต่ละบรรทัดมีคำ (sum2 แล้วตามด้วย sum3) ช่องว่างรอบเครื่องหมาย = และตัวเลข'),
   ],
   recap: {
-    did: c('You answered a question from the POSN camp 1 practice paper by hand, like the real test, then checked every round of the outer loop against the computer’s recorded trace.',
-      'ตอบโจทย์จากข้อสอบฝึก สอวน. ค่าย 1 ด้วยมือเหมือนสอบจริง แล้วตรวจทุกรอบของลูปนอกกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    did: c('You answered a question from the POSN camp 1 paper by hand, like the real test, then checked every round of the outer loop against the computer’s recorded trace.',
+      'ตอบโจทย์จากข้อสอบ สอวน. ค่าย 1 ด้วยมือเหมือนสอบจริง แล้วตรวจทุกรอบของลูปนอกกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
     changed: c('sum3 went {sums}: it started again from sum2 every round, so it did not keep growing. sum2 went up by 1 in each of the {rounds} rounds, and the last round (x = {last}) set sum3 to {total}.',
       'sum3 เปลี่ยนเป็น {sums} เพราะเริ่มใหม่จาก sum2 ทุกรอบ จึงไม่ได้เพิ่มขึ้นเรื่อย ๆ ส่วน sum2 เพิ่มขึ้นรอบละ 1 ครบ {rounds} รอบ และรอบสุดท้าย (x = {last}) ทำให้ sum3 เป็น {total}'),
     bigIdea: c('Before tracing every round, look for a line that starts a box again in each round (like sum1 = sum2;). Then only the last round decides the answer: trace that round carefully, and count how often the other boxes change.',
@@ -146,7 +145,7 @@ export const posn2565q1: TraceLesson = {
   // inner-loop ideas live in the hints, habits and worked answer. Lines 7 and 14 run once a round.
   lineNotes: {
     7: c('Every round starts sum1 again from sum2 here.', 'ทุกรอบเริ่ม sum1 ใหม่จาก sum2 ที่บรรทัดนี้'),
-    14: c('The sum3 of the round before is replaced.', 'ค่า sum3 ของรอบก่อนถูกแทนที่'),
+    14: c('sum3 keeps only the value from the latest round.', 'sum3 เก็บแค่ค่าของรอบล่าสุด'),
   },
   // Each is the output of a misreading compiled with MSVC 19.51 (scratch variants, not shipped); all are warning-free:
   //   y < x (one pass fewer) -> sum3 = 44; y <= x+1 (one pass more) -> sum3 = 46; sum1 = sum2; moved before the loop
@@ -181,9 +180,8 @@ const q2Table: TraceTable = {
 };
 
 export const posn2565q2: TraceLesson = {
-  // order: placeholder (SPEC teaching number); the integrator sets the final order when it registers the lesson.
   format: 'trace', id: 'posn-2565-q2', module: 'posn-2565', order: 12, time: 25,
-  title: c('POSN 2565 practice paper · Question 2: find the output', 'สอวน. 2565 ข้อสอบฝึก ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
+  title: c('POSN 2565 · Question 2: find the output', 'สอวน. 2565 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2565, number: 2, points: 3,
   prompt,
   citation: c('theory2565.pdf · page 1 · question 2', 'theory2565.pdf · หน้า 1 · ข้อ 2'),
@@ -252,8 +250,8 @@ export const posn2565q2: TraceLesson = {
   // No {series}: the column before the guard is ch1 (letters). {sums} = sum3 after each round; it lists 946, which is
   // why that trap is forbidden as a whole printed line. The letter of the last round is stated only by {output}.
   worked: c(
-    "The program prints {output}. x runs from {first} to {last}: {rounds} rounds. In each round, line 8 starts sum1 again from sum2, and the for on line 9 counts y down from x*2 to 1: x*2 passes. In each pass the if/else runs one line: line 12 adds sum2 when x%3 is 0, otherwise line 14 adds 1. Line 15 runs in every pass and writes a new letter into ch1: 'A' moved on by (x+y)%25. After the inner loop, line 17 copies sum1 into sum3 and line 18 adds 1 to sum2. After each round sum3 is {sums}: every round starts again from sum2 and writes ch1 again, so the last round decides both: x = {last}, {last}%3 is not 0, so the else runs in all {last}*2 passes and sum3 = sum2 + {last}*2 = {total}. y counts down, so the last pass has y = 1, and the letter ch1 keeps is 'A' moved on by ({last}+1)%25. sum2 started at 3 and went up once in each of the {rounds} rounds. When x becomes {exit}, x<=22 is false, the loop ends, and printf prints three lines: {output}.",
-    "โปรแกรมพิมพ์ {output} x มีค่าตั้งแต่ {first} ถึง {last} รวม {rounds} รอบ ในแต่ละรอบ บรรทัด 8 เริ่ม sum1 ใหม่จาก sum2 และ for ในบรรทัด 9 นับ y ถอยหลังจาก x*2 ลงมาถึง 1 รวม x*2 ครั้ง ในการวนแต่ละครั้ง if/else ทำแค่หนึ่งบรรทัด: บรรทัด 12 บวก sum2 เมื่อ x%3 เป็น 0 ไม่อย่างนั้นบรรทัด 14 บวก 1 ส่วนบรรทัด 15 ทำงานทุกครั้งและเขียนตัวอักษรใหม่ลงใน ch1 คือ 'A' ที่เลื่อนไป (x+y)%25 ตัว เมื่อลูปในจบ บรรทัด 17 คัดลอก sum1 ไปใส่ sum3 และบรรทัด 18 บวก 1 ให้ sum2 เมื่อจบแต่ละรอบ sum3 เป็น {sums} ทุกรอบเริ่มใหม่จาก sum2 และเขียน ch1 ใหม่ รอบสุดท้ายจึงเป็นตัวตัดสินทั้งสองค่า: x = {last} ซึ่ง {last}%3 ไม่เป็น 0 else จึงทำงานครบทั้ง {last}*2 ครั้ง และ sum3 = sum2 + {last}*2 = {total} y นับถอยหลัง การวนครั้งสุดท้ายจึงมี y = 1 ตัวอักษรที่ ch1 เก็บไว้คือ 'A' ที่เลื่อนไป ({last}+1)%25 ตัว ส่วน sum2 เริ่มที่ 3 และเพิ่มขึ้นรอบละ 1 ครบ {rounds} รอบ เมื่อ x เป็น {exit} เงื่อนไข x<=22 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์สามบรรทัด: {output}",
+    "The program prints {output}. x runs from {first} to {last}: {rounds} rounds. In each round, line 8 starts sum1 again from sum2, and the for on line 9 counts y down from x*2 to 1: x*2 passes. In each pass the if/else runs one line: line 12 adds sum2 when x%3 is 0, otherwise line 14 adds 1. Line 15 runs in every pass and writes a new letter into ch1: 'A' moved on by (x+y)%25. After the inner loop, line 17 copies sum1 into sum3 and line 18 adds 1 to sum2. After each round sum3 is {sums}: every round starts again from sum2 and writes ch1 again, so the last round decides both: x = {last}, {last}%3 is not 0, so the else runs in all {last}*2 passes. Line 17 runs before line 18, so in that round sum2 has not had its last ++ yet: it is one less than the sum2 that is printed, and sum3 = that sum2 + {last}*2 = {total}. y counts down, so the last pass has y = 1, and the letter ch1 keeps is 'A' moved on by ({last}+1)%25. sum2 started at 3 and went up once in each of the {rounds} rounds. When x becomes {exit}, x<=22 is false, the loop ends, and printf prints three lines: {output}.",
+    "โปรแกรมพิมพ์ {output} x มีค่าตั้งแต่ {first} ถึง {last} รวม {rounds} รอบ ในแต่ละรอบ บรรทัด 8 เริ่ม sum1 ใหม่จาก sum2 และ for ในบรรทัด 9 นับ y ถอยหลังจาก x*2 ลงมาถึง 1 รวม x*2 ครั้ง ในการวนแต่ละครั้ง if/else ทำแค่หนึ่งบรรทัด: บรรทัด 12 บวก sum2 เมื่อ x%3 เป็น 0 ไม่อย่างนั้นบรรทัด 14 บวก 1 ส่วนบรรทัด 15 ทำงานทุกครั้งและเขียนตัวอักษรใหม่ลงใน ch1 คือ 'A' ที่เลื่อนไป (x+y)%25 ตัว เมื่อลูปในจบ บรรทัด 17 คัดลอก sum1 ไปใส่ sum3 และบรรทัด 18 บวก 1 ให้ sum2 เมื่อจบแต่ละรอบ sum3 เป็น {sums} ทุกรอบเริ่มใหม่จาก sum2 และเขียน ch1 ใหม่ รอบสุดท้ายจึงเป็นตัวตัดสินทั้งสองค่า: x = {last} ซึ่ง {last}%3 ไม่เป็น 0 else จึงทำงานครบทั้ง {last}*2 ครั้ง บรรทัด 17 ทำงานก่อนบรรทัด 18 ในรอบนั้น sum2 จึงยังไม่ได้บวก 1 ครั้งสุดท้าย มีค่าน้อยกว่า sum2 ที่พิมพ์ออกมาอยู่ 1 ดังนั้น sum3 = sum2 ในตอนนั้น + {last}*2 = {total} y นับถอยหลัง การวนครั้งสุดท้ายจึงมี y = 1 ตัวอักษรที่ ch1 เก็บไว้คือ 'A' ที่เลื่อนไป ({last}+1)%25 ตัว ส่วน sum2 เริ่มที่ 3 และเพิ่มขึ้นรอบละ 1 ครบ {rounds} รอบ เมื่อ x เป็น {exit} เงื่อนไข x<=22 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์สามบรรทัด: {output}",
   ),
   habits: [
     c("char ch = 'A',ch1; gives a value to ch only: ch holds the letter A and never changes. ch1 gets its first letter on line 15.",
@@ -268,8 +266,8 @@ export const posn2565q2: TraceLesson = {
       'เขียนให้ตรงกับที่พิมพ์ออกมา: สามบรรทัด คือ sum2 แล้ว sum3 และ Char ที่ขึ้นต้นด้วย C ตัวใหญ่ แต่ละบรรทัดมีช่องว่างรอบเครื่องหมาย = แล้วตามด้วยค่า'),
   ],
   recap: {
-    did: c('You answered a question from the POSN camp 1 practice paper by hand, like the real test, then checked every round of the outer loop against the computer’s recorded trace.',
-      'ตอบโจทย์จากข้อสอบฝึก สอวน. ค่าย 1 ด้วยมือเหมือนสอบจริง แล้วตรวจทุกรอบของลูปนอกกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    did: c('You answered a question from the POSN camp 1 paper by hand, like the real test, then checked every round of the outer loop against the computer’s recorded trace.',
+      'ตอบโจทย์จากข้อสอบ สอวน. ค่าย 1 ด้วยมือเหมือนสอบจริง แล้วตรวจทุกรอบของลูปนอกกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
     changed: c('sum3 went {sums}, starting again from sum2 every round, and ch1 ended every round on the letter of its last pass, y = 1. The last round (x = {last}) set both, and sum2 went up once in each of the {rounds} rounds.',
       'sum3 เปลี่ยนเป็น {sums} โดยเริ่มใหม่จาก sum2 ทุกรอบ และทุกรอบ ch1 จบที่ตัวอักษรของการวนครั้งสุดท้าย คือ y = 1 รอบสุดท้าย (x = {last}) เป็นตัวกำหนดทั้งสองค่า ส่วน sum2 เพิ่มขึ้นรอบละ 1 ครบ {rounds} รอบ'),
     bigIdea: c('A box written in every pass keeps only the last pass’s value, so find which pass is last: a loop that counts down ends at its smallest value. And a box started again every round (sum1 = sum2;) makes only the last round count.',
@@ -288,7 +286,7 @@ export const posn2565q2: TraceLesson = {
     4: c('Only sum2 gets a value here (3); the other boxes have none yet.', 'บรรทัดนี้ให้ค่าเฉพาะ sum2 (3) กล่องอื่นยังไม่มีค่า'),
     5: c('ch holds the letter A and never changes; ch1 has no value yet.', 'กล่อง ch เก็บตัวอักษร A และไม่เปลี่ยนเลย ส่วน ch1 ยังไม่มีค่า'),
     8: c('Every round starts sum1 again from sum2 here.', 'ทุกรอบเริ่ม sum1 ใหม่จาก sum2 ที่บรรทัดนี้'),
-    17: c('The sum3 of the round before is replaced.', 'ค่า sum3 ของรอบก่อนถูกแทนที่'),
+    17: c('sum3 keeps only the value from the latest round.', 'sum3 เก็บแค่ค่าของรอบล่าสุด'),
     22: c('%c prints ch1 as a letter.', 'รูปแบบ %c พิมพ์ ch1 เป็นตัวอักษร'),
   },
   // Each is the output of a misreading compiled with MSVC 19.51 (scratch variants, not shipped); all are warning-free:

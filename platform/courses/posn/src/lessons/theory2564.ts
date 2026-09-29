@@ -78,8 +78,8 @@ export const posn2564q1: TraceLesson = {
     at: 58, var: 'x',
     prompt: c('Round 2 has just started (y is {y}), and line 7 has run. Now i is {i}: line 9 finds (i%3)==0 true, so line 10 runs x++. What will x be?',
       'รอบที่ 2 เพิ่งเริ่ม (y เป็น {y}) และบรรทัด 7 ทำงานไปแล้ว ตอนนี้ i เป็น {i}: บรรทัด 9 พบว่า (i%3)==0 เป็นจริง บรรทัด 10 จึงทำ x++ แล้ว x จะเป็นเท่าไร?'),
-    why: c('Line 7 put 0 back in x when this round started, so x++ makes it {before} + 1. And i = {i} does pass line 9: {i}%3 is 0, so 0 counts as a multiple of 3. Every round counts again from 0.',
-      'บรรทัด 7 ใส่ 0 กลับเข้าไปใน x ตอนเริ่มรอบนี้ x++ จึงทำให้ได้ {before} + 1 และ i = {i} ก็ผ่านบรรทัด 9 จริง เพราะ {i}%3 ได้ 0 จึงนับว่าหารด้วย 3 ลงตัว ทุกรอบจึงเริ่มนับจาก 0 ใหม่'),
+    why: c('Line 7 put 0 back in x when this round started, so x++ makes it {before} + 1. And i = {i} does pass line 9: {i}%3 is 0, so 0 counts as a multiple of 3. Line 7 makes every round count x from 0 again.',
+      'บรรทัด 7 ใส่ 0 กลับเข้าไปใน x ตอนเริ่มรอบนี้ x++ จึงทำให้ได้ {before} + 1 และ i = {i} ก็ผ่านบรรทัด 9 จริง เพราะ {i}%3 ได้ 0 จึงนับว่าหารด้วย 3 ลงตัว และบรรทัด 7 ทำให้ทุกรอบเริ่มนับ x จาก 0 ใหม่'),
     notYet: c('Not yet. Look at x in the memory boxes: line 7 has just put 0 in it for this round, so the x from round 1 is gone. x++ adds 1 to what the box holds now.',
       'ยังไม่ใช่ ลองดู x ในกล่องความจำ บรรทัด 7 เพิ่งใส่ 0 ให้ x ในรอบนี้ ค่า x จากรอบที่ 1 จึงหายไปแล้ว ส่วน x++ จะบวก 1 ให้ค่าที่อยู่ในกล่องตอนนี้'),
   }],
@@ -101,6 +101,8 @@ export const posn2564q1: TraceLesson = {
       '(i%3)==0 เป็นจริงเมื่อ i หารด้วย 3 ลงตัว และ 0 ก็หารด้วย 3 ลงตัวเช่นกัน เพราะ 0%3 ได้ 0 เวลาเขียน i ที่ผ่านบรรทัด 9 ให้เริ่มจาก i = 0'),
     c('An if without { } controls only the next statement: line 9 decides only whether x++ runs. The for on line 8 has no { } either, so lines 8 to 10 are one loop, and line 11 runs once per round, after it.',
       'if ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป: บรรทัด 9 ตัดสินแค่ว่า x++ จะทำงานหรือไม่ for ในบรรทัด 8 ก็ไม่มี { } เช่นกัน บรรทัด 8 ถึง 10 จึงเป็นลูปเดียวกัน และบรรทัด 11 ทำงานรอบละครั้งหลังลูปนั้นจบ'),
+    c('for(int i = 0; …) on line 8 makes an i that exists only inside that for loop. The replay keeps its box after the loop only so you can see its last value.',
+      'for(int i = 0; …) ในบรรทัด 8 สร้างตัวแปร i ที่มีอยู่เฉพาะในลูป for นั้น รีเพลย์ยังแสดงกล่อง i หลังลูปจบไว้ให้ดูค่าสุดท้ายเท่านั้น'),
     c('Look for a line that resets a value inside the outer loop (x = 0; on line 7). When every round starts from the same place, every round adds the same amount: work out one round and multiply.',
       'มองหาบรรทัดที่ตั้งค่าใหม่ในลูปนอก (x = 0; ในบรรทัด 7) ถ้าทุกรอบเริ่มจากจุดเดียวกัน ทุกรอบก็จะบวกเท่ากัน หาค่าของรอบเดียวแล้วคูณ'),
     c('Write exactly what is printed: the word SUM in capitals, the spaces around =, and the number.', 'เขียนให้ตรงกับที่พิมพ์ออกมา ทั้งคำว่า SUM ตัวพิมพ์ใหญ่ ช่องว่างรอบเครื่องหมาย = และตัวเลข'),
@@ -123,14 +125,12 @@ export const posn2564q1: TraceLesson = {
     decl: c('Line 2: int x,y,sum; makes three boxes outside main: x, y and sum. C sets all three to 0 before main starts.',
       'บรรทัด 2: int x,y,sum; สร้างกล่อง 3 กล่องไว้นอก main คือ x, y และ sum ภาษา C ตั้งค่าทั้งสามกล่องเป็น 0 ก่อน main เริ่มทำงาน'),
   },
-  // A line note is added to every step of its line: lines 4 and 7 run once per round or less. Line 8's note (SPEC 2.3)
-  // is added to each of its 28 steps a round, so it is kept to one short sentence. No note on line 9 (13 steps a round).
+  // A line note is added to every step of its line: lines 4 and 7 run once per round or less. No note on lines 8 and 9
+  // (28 and 13 steps a round): int i's scope (SPEC 2.3) is an exam habit instead of a note repeated 2,828 times.
   // The Thai notes start with a Thai word, so a note never runs into the variable that ends the sentence before it.
   lineNotes: {
     4: c('This runs once, before the loop: nothing resets sum later.', 'ค่า 0 นี้ใส่ให้ sum ครั้งเดียวก่อนลูปเริ่ม หลังจากนั้นไม่มีบรรทัดไหนตั้ง sum ใหม่'),
     7: c('Every round starts x from 0 again.', 'ทุกรอบ x จะเริ่มนับจาก 0 ใหม่'),
-    8: c('int i = 0 makes an i that exists only inside this for loop; its box stays after the loop only so you can see it.',
-      'ตัวแปร i ที่สร้างด้วย int i = 0 มีอยู่เฉพาะในลูป for นี้ กล่อง i ที่ยังเห็นหลังลูปจบมีไว้ให้ดูค่าเท่านั้น'),
   },
   // Each is the output of a misreading compiled with MSVC 19.51 (scratch variants, not shipped; stdout "SUM = N"):
   //   500 y<100 (100 rounds); 404 i from 1 (0 not counted) or i<12 (12 not counted); 400 both of those with y<100;

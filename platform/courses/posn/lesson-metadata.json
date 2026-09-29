@@ -104,7 +104,7 @@
     "courseId": "posn",
     "module": "posn-2565",
     "order": 11,
-    "title": { "en": "POSN 2565 practice paper · Question 1: find the output", "th": "สอวน. 2565 ข้อสอบฝึก ข้อ 1: หาผลลัพธ์ของโปรแกรม" },
+    "title": { "en": "POSN 2565 · Question 1: find the output", "th": "สอวน. 2565 ข้อ 1: หาผลลัพธ์ของโปรแกรม" },
     "minutes": 20,
     "contentVersion": "posn-2026-09-v1",
     "checkIds": ["posn-2565-q1:0", "posn-2565-q1:1", "posn-2565-q1:2"]
@@ -114,7 +114,7 @@
     "courseId": "posn",
     "module": "posn-2565",
     "order": 12,
-    "title": { "en": "POSN 2565 practice paper · Question 2: find the output", "th": "สอวน. 2565 ข้อสอบฝึก ข้อ 2: หาผลลัพธ์ของโปรแกรม" },
+    "title": { "en": "POSN 2565 · Question 2: find the output", "th": "สอวน. 2565 ข้อ 2: หาผลลัพธ์ของโปรแกรม" },
     "minutes": 25,
     "contentVersion": "posn-2026-09-v1",
     "checkIds": ["posn-2565-q2:0", "posn-2565-q2:1", "posn-2565-q2:2", "posn-2565-q2:3"]
