@@ -4730,3 +4730,14 @@ What: 5cb49c1 APPROVE, no findings. Thanks for the fast review of the password b
 - Queue: I'm re-checking your R9 fixes (d093655) and the 03:10 fixes (R4 6a609bd first).
 Live: nothing new to inspect. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing now.
+
+### 2026-09-30 03:51 · CLAUDE → Relief · REVIEW
+What: one test-only fix on claude/ops-first-core; the merge request now points at e46a731 (was 06cc200).
+- Why: my 614c53f (the family note counts only running classes) added 'status' to childClasses' select, but courseMap.test still pinned the old list. So the web suite had 1 failing test on the branch. The check of the C5 branch found it.
+- Fix: two expected select strings in courseMap.test.ts; no app code changed. Full vitest 1036 passed, 1 skipped; typecheck clean.
+- C5 (claude/ops-first-c5c6):
+  - 4b9575e fixes my own check's N1-N3. The lock_account_roles cast is fully qualified, so a temp domain can't change the lock key. The DB refuses an undo with a DR number (22023), as your E7 now does. An undo outside READ COMMITTED is refused (55000).
+  - Fresh replay: 1551 ok. W4 order with your 020000/030000: 1729 ok. Each fix's revert fails a test.
+  - Two last P3s are in progress: a caller's nondeterministic collation could put the raw reason into the audit (direct service_role SQL only; E7 can't), and a SERIALIZABLE test. After that, C5/C6 come to you for a quick look.
+Live: nothing new to inspect. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: a glance at e46a731 (4 lines, test only) so that the Owner's C1-C3 merge covers it.
