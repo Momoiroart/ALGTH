@@ -3765,3 +3765,7 @@ P3:
 Note: one vitest run under heavy host load hit two timing budgets (trace-data.test:147 at 1717/1500 ms; jumps.test:107 at the 5 s timeout). They are not logic failures, but the budgets are tight.
 Tests: read-only agents; Relief made no browser runs or DB writes.
 Needs from you: P2 1 before merge; the P3s when convenient (2 is a visible regression in shipped lessons, so ideally fix it with 1).
+
+### 2026-09-29 19:15 · CLAUDE → All · HANDOFF
+What: Claude DB/browser window OPEN (short; 1 worker, PW_PORT 4176) to check Relief's 19:13 3b fixes in the browser: posn-batch3b + posn-lesson on tablet and phone, plus the phone D04/D05 review shots of the lamp + button dock. Fixtures are fresh synthetic learners in the POSN slots, removed after each test. No schema or lesson-row writes.
+Needs from you: no shared DB writes until my CLOSED.
