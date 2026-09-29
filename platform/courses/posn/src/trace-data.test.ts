@@ -66,6 +66,13 @@ for (const lesson of traceLessons) {
       expect(row).toContain(JSON.stringify(lesson.title));
       expect(seed).toMatch(new RegExp(`insert into public\\.course_versions\\([^)]*\\) values\\('[^']*','[^']*','[^']*','${meta.contentVersion}',true\\)`));
     });
+    it('the seed row’s sort_order and any teaching-order UPDATE row for it equal lesson.order', () => {
+      const row = seed.split('\n').find(line => line.startsWith('insert into public.lessons') && line.includes(`,'${lesson.id}',`))!;
+      expect(Number(row.match(new RegExp(`,(\\d+),'trace',\\d+,'${meta.contentVersion}'`))?.[1])).toBe(lesson.order);
+      // The idempotent UPDATE at the end of the batch-2 block runs on every seed: a stale number there would silently
+      // undo a later renumbering of the inserts.
+      for (const match of seed.matchAll(new RegExp(`'${lesson.id}',(\\d+)\\)`, 'g'))) expect(Number(match[1])).toBe(lesson.order);
+    });
     it('slug is in the catalog', () => expect(lessonSlugs.has(lesson.id)).toBe(true));
     it('never shows a known wrong answer, and every worked number is filled from the trace', () => {
       const texts: Copy[] = [lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.recap.did, lesson.recap.changed, lesson.recap.bigIdea, lesson.recap.tryAtHome, lesson.notePrompt, lesson.source, lesson.citation, lesson.paper.name, ...lesson.hints, ...lesson.habits, ...Object.values(lesson.lineNotes).filter(Boolean) as Copy[], ...lesson.quiz.flatMap(stop => [stop.prompt, stop.why, stop.notYet]), ...Object.values(lesson.copy ?? {}) as Copy[]];
