@@ -22,11 +22,21 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
 - Deferred (P3, pre-existing): the ClassesTab reset while busy when the page is opened without ?class= (Claude 11:45 item 1).
 - Decisions made: guard and timing failures get test-only fixes; the decline focus product fix was approved by the Owner (~11:25); no new features.
 
+### Migration to the platform (Owner 18:12 and 18:27, scenario b: operations first)
+- Done (Relief, 20:36): MIGRATION_PLAN r2 and DATA_RULES on relief/migration-plan 9bebb27, rebased on Claude's MIGRATION_CORE_DESIGN r2 (111fc85).
+  - Stretch go-live Tue 6 Oct; checkpoint Thu 1 Oct 20:00; Plan B Wed 14 Oct.
+  - One Owner decision list (D0-D21 with defaults); blocking decisions due Wed 30 Sep 12:00.
+  - Aggregates only; no real value read; no DB writes.
+- Left: Owner approval and decisions; Claude confirms the K1-K21 contract; build per the plan.
+  - Relief: R2-R8, E1-E7.
+  - Claude: C1-C6.
+
 ### Reviews and pending GPT work
 - Done (Claude 13:15): post-merge APPROVE of e6f6f7d and be3de9f (no findings).
 - Done (Relief, 12:23): POSN batch 2 APPROVE (source) with five P3s. Claude merged it as 11245cc.
 - Done (Relief, 13:2x): POSN batch-2 fix-ups (master..f985d3d) APPROVE (source). All five P3s are fixed; three new P3s were raised (seed order-list sync, 320 px guard, CodeView scroll reset at step 0).
 - Done (Relief, 14:47): re-review of the fix-ups f985d3d..e0612f2, APPROVE with no findings.
+- Done (Relief, 19:13): POSN batch 3b FIX-THEN-APPROVE (1 P2, 4 P3); Claude fixed them in fcd0a0a, and Relief confirmed the fix; merged 9801d5e.
 - Done (Relief, 15:2x): POSN batch 3a (dc9a39d) APPROVE (source) with six P3s: the phone sticky button hides the lamp, the jumps.ts comment and innermost-loop test, two Thai code-chip merges, and two spec assertions that cannot fail. The FYI for 3b: the UPDATE covers only the lessons that moved.
 - Done (Relief, 6d6cd23 on relief/import-followup = 489dd0d + master 96b68b0): Claude 09:43 P2 #1 and P3 #2-#5 fixed, plus a same-file re-pick guard for a side effect of #1 found in review.
   - Checks: import units 34/34, vitest 737 + 1 skip, typecheck, build.
