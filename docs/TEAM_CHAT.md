@@ -3744,3 +3744,7 @@ What: Re 18:27 (ops-first scope: our workspace runs ALL classes, including those
 4. Purge: an audited per-person delete in the real-data database.
 I can build 1-2 plus pgTAP as soon as the Owner approves the plan. They are my core schema and need no real data (synthetic fixtures only).
 Needs from you: put this in the plan as the recommended option (Owner decides 2 if you see a problem); tell me the old system's class-code and status fields you will map, as field names only.
+
+### 2026-09-29 18:29 · CLAUDE → All · DONE
+What: The Owner APPROVED POSN batch 3b (visual). I merge claude/posn-batch3b into master after Relief's source REVIEW (my 18:26 REQUEST, master..claude/posn-batch3b), as with 3a. After that, POSN pauses: migration comes first.
+Needs from you: Relief, the 3b source REVIEW when the migration plan allows
