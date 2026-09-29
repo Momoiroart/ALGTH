@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
-import { copyFor } from '../../courses/posn/src/components/shared';
+import { columnName, copyFor } from '../../courses/posn/src/components/shared';
 import { traceCopy } from '../../courses/posn/src/copy';
 import { traceLessons } from '../../courses/posn/src/lessons';
 import { posn2560q1 as lesson } from '../../courses/posn/src/lessons/theory2560';
@@ -361,4 +361,119 @@ test('batch 3a · 2564 Q1 recap: the first 12 rounds of 101', async ({ page }, i
   await page.locator('.trace-explain').scrollIntoViewIfNeeded();
   await capture(page, info, { id: 'D06-2564-q1-recap', title: `2564 Q1: Explain after a pass with a full sheet (${phone ? 'ไทย' : 'English'})`, fullPage: false,
     check: `"${recap}" The sheet holds 12 rounds, so Explain compares those 12 (never "12 of 101") and says the loop ran 101 rounds. +80 XP (no hint, right prediction). The habits say "runs 101 rounds: y = 0 … 100".` });
+});
+
+// POSN batch 3b (29 Sep 2026, E13 nested loops): the same two screens per new lesson (PC 1440 English with both hints
+// and the worked answer open; phone 390 Thai at first open), keys E01-E04. Then the band headers in the 2566m Q5 replay
+// (E05), 2560 Q4's exit column as the first difference (E06) and the 2566m Q5 recap on a 30-round loop (E07). Fixture
+// slots 330-343 (posn-batch3b.spec.ts uses 312-329).
+const batch3bChecks: Record<string, string> = {
+  'posn-2560-q4': 'Code as printed, 4-space indents by structure (the paper prints lines 18-20 one level deeper; shown inside the braces of line 16). Four columns: y | the new exit column "x<=20 false → sum" with "when the loop ends" under it | line 18 → sum (may be blank) | line 19 → ch (a letter, may be blank). Example round 1: 0, 189, 7, H. Worked answer lists sum when the loop on line 10 ends (189, 231, 476, … 1099) and says only y = 0, 3, 6 and 9 print; the output block shows H / A / A / H, one per line. The computer’s table under it names the column "line 10 ends → sum" with the same ten values, and — where lines 18 and 19 did not run.',
+  'posn-2562-q8': 'Code as printed, 4-space indents by structure (the paper’s proportional font). Columns y (faint y + 3) | the exit column "x>0 false → A", "when the loop ends". Example round 1: y = 0, A = 8. Worked answer: 17 rounds y = 0 … 48, A after each round 8, 8, 16, 16, … 72, "9 × 8 = 72"; the answer 72 (the space printed before it does not count). Number keyboard for the answer.',
+  'posn-2565-q9': 'Same 2565 paper as Q1 and Q2 (English original; the Thai prompt says it is our translation). Rows are "Row n" (each time line 6 is true): x | y | line 7 → sum. Worked answer: x = 0, 3, … 18 (x = 0 counts), y = 82, 41 and 0 (y > -1 lets 0 in), 7 × 123 = 861 and 3 × 63 = 189, Sum = 1050. The computer’s table under it groups its 21 rows under x = 0, x = 3, … x = 18 (a tinted header row per group, dark text, a 2 px line above); the passes x = 1, 2, 4, … have no rows and no header. Rows keep counting 1-21 across groups.',
+  'posn-2566m-q5': 'UNOFFICIAL midterm translation (the sheet label and the Thai prompt say so). Code numbered 1-18 as printed, blank line 6, indents 2 / 5 / 9; on the PC, line 12 (49 characters, the longest printed line so far) is shown whole, since the code box now takes up to 50 characters before it scrolls. Columns y | x (faint x++) | line 12 → ch_print (a letter; below 560 px the header hides the code of line 12). The help says there are too many letters to write them all: fill in the first few rounds and spot the pattern; room for 12 rounds. Worked answer: 5 × 6 = 30 rounds, round 12 wraps to A; the output block shows the five lines with the two spaces between letters kept. The computer’s table under it groups the 30 rows under y = 1 … y = 5, six rows each, rows numbered 1-30.',
+};
+Object.keys(batch3bChecks).map(id => traceLessons.find(item => item.id === id)!).forEach((item, n) => {
+  test(`batch 3b · ${item.id}`, async ({ page }, info) => {
+    test.skip(info.project.name === 'tablet', 'one PC 1440 and one phone 390 screen per lesson');
+    test.setTimeout(150_000);
+    const phone = info.project.name === 'phone'; const locale = phone ? 'th' : 'en'; const t = copyFor(locale, item);
+    const { lesson: lessonId } = posnSeeded(item.id);
+    const learner = freshLearner(330 + n * 2 + (phone ? 1 : 0)); cleanups.push(learner.remove); pinPosn(learner.classId, lessonId);
+    runLocalSql(`update public.class_lesson_access set state='open',open_at=null where class_id='${learner.classId}' and lesson_id='${lessonId}';`);
+    await signIn(page, learner.username, locale);
+    await page.goto(`/learn/lesson/${lessonId}`);
+    await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
+    const key = `E${String(n + 1).padStart(2, '0')}-${item.id}`;
+    if (phone) {
+      await capture(page, info, { id: key, title: `${item.title.th} (ไทย, first open)`, check: `Phone 390, Thai. Nothing wider than the screen; code scrolls inside its box; every box at least 44 px. ${batch3bChecks[item.id]}` });
+      return;
+    }
+    for (const level of [1, 2]) await page.getByRole('button', { name: fill(t.revealHint, { n: level }) }).click();
+    await page.getByRole('button', { name: t.showAnswer }).click();
+    await page.locator('dialog.trace-confirm[open]').getByRole('button', { name: t.confirmYes }).click();
+    await expect(page.locator('.trace-worked')).toBeVisible();
+    await capture(page, info, { id: key, title: `${item.title.en} (English, hints and worked answer open)`, check: `PC 1440. ${batch3bChecks[item.id]}` });
+  });
+});
+
+/** Opens a fresh learner's copy of one lesson (pinned and open) and returns its replay helpers. */
+async function openLesson(page: Page, lessonId: string, slot: number, locale: Locale) {
+  const { lesson: seeded } = posnSeeded(lessonId);
+  const learner = freshLearner(slot); cleanups.push(learner.remove); pinPosn(learner.classId, seeded);
+  runLocalSql(`update public.class_lesson_access set state='open',open_at=null where class_id='${learner.classId}' and lesson_id='${seeded}';`);
+  await signIn(page, learner.username, locale);
+  await page.goto(`/learn/lesson/${seeded}`);
+  await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
+}
+
+// E13 bands: 2566m Q5 after Show one answer, the replay played to its end (End). PC: the table in the replay's right
+// column; phone: the learner opens "The computer's table" under the boxes (the tap scrolls the replay to it).
+test('batch 3b · band headers in the 2566m Q5 replay', async ({ page }, info) => {
+  test.skip(info.project.name === 'tablet', 'PC 1440 English and phone 390 Thai');
+  test.setTimeout(180_000);
+  const phone = info.project.name === 'phone'; const locale = phone ? 'th' : 'en';
+  const q5 = lessonById('posn-2566m-q5'); const t = copyFor(locale, q5);
+  await openLesson(page, q5.id, phone ? 339 : 338, locale);
+  for (const level of [1, 2]) await page.getByRole('button', { name: fill(t.revealHint, { n: level }) }).click();
+  await page.getByRole('button', { name: t.showAnswer }).click();
+  await page.locator('dialog.trace-confirm[open]').getByRole('button', { name: t.confirmYes }).click();
+  await page.locator('.trace-worked').getByRole('button', { name: t.watchComputer }).click();
+  const dialog = page.locator('dialog.trace-replay[open]');
+  await dialog.getByRole('button', { name: t.next, exact: true }).focus();
+  await page.keyboard.press('End');
+  if (phone) await dialog.locator('details.trace-computer summary').click();
+  await expect(dialog.locator('.trace-ctable th[scope="rowgroup"]')).toHaveCount(5);
+  await capture(page, info, { id: 'E05-2566m-q5-bands', title: `2566m Q5 replay at its end: the computer’s table in bands (${phone ? 'ไทย' : 'English'})`, fullPage: false,
+    check: `${phone ? `Phone 390, Thai: the learner has tapped “${t.computerTable}” under the boxes, which scrolled the replay down to it (the only scroll before this shot).` : 'PC 1440, English: the table sits in the replay’s right column, as it lands after End.'} The rows are grouped by the outer loop: a tinted header row "y = 1" (dark text, a 2 px line above, spanning the whole row), then rounds 1-6, "y = 2" with rounds 7-12, and so on (the rest scrolls). Round numbers keep counting across groups. The header adds no width: nothing is cut or scrolls sideways. The learner’s own working space never shows these groups (how many rows each y has is part of the question).` });
+});
+
+// E13 exit column: 2560 Q4 with round 2's "sum when x<=20 is false" written one too small. After Hand in and hint 1
+// ("See where your paper first differs"), "Watch to there" opens the replay just before that FALSE check.
+test('batch 3b · 2560 Q4 exit column as the first difference', async ({ page }, info) => {
+  test.skip(info.project.name === 'tablet', 'PC 1440 English and phone 390 Thai');
+  test.setTimeout(180_000);
+  const phone = info.project.name === 'phone'; const locale = phone ? 'th' : 'en';
+  const q4 = lessonById('posn-2560-q4'); const q4trace = traceFile(q4.id); const t = copyFor(locale, q4);
+  const q4rounds = deriveRounds(q4trace, q4.table, lessonLines(q4));
+  const right = q4rounds.rows[1].cells.sum.value; const wrong = String(Number(right) - 1);
+  await openLesson(page, q4.id, phone ? 341 : 340, locale);
+  for (const [c, value] of [q4rounds.rows[1].cells.y.value, wrong, '', ''].entries()) await page.locator(`#${q4.id}-r1-c${c}`).fill(value);
+  await page.getByRole('button', { name: t.more }).click();
+  await page.locator(`#${q4.id}-answer`).fill(lines(q4trace.stdout, q4.spacing)[0]);
+  await handIn(page);
+  await page.getByRole('button', { name: t.diffUnlock }).click();
+  await page.locator(`#${q4.id}-diff`).getByRole('button', { name: t.watchToThere }).click();
+  const dialog = page.locator('dialog.trace-replay[open]');
+  await expect(dialog).toBeVisible();
+  if (phone) await dialog.locator('details.trace-computer summary').click();
+  await expect(dialog.locator('.trace-ctable td[data-flag]')).toHaveCount(1);
+  const column = columnName(t, q4.table.columns[1]);
+  await capture(page, info, { id: 'E06-2560-q4-exit-column', title: `2560 Q4: the replay stops before line 10’s FALSE check (${phone ? 'ไทย' : 'English'})`, fullPage: false,
+    check: `${phone ? `Phone 390, Thai: the learner has tapped “${t.computerTable}” under the boxes, which scrolled the replay down to it (the only scroll before this shot).` : 'PC 1440, English, as the replay lands.'} The paper said ${wrong} for round 2 in the column “${column}” (the computer: ${right}). The replay stands just before line 10’s check in round 2: x++ has just made x 21, so the next step is 21<=20, which is false. In the computer’s table that column shows 189 for round 1; round 2’s cell is still empty and carries the flag with “${fill(t.yours, { mine: wrong })}” (first difference). One Next shows the check false, “this loop ends”, and ${right} appears in the cell.` });
+});
+
+// 2566m Q5: 30 rounds on a sheet with room for 12. A full sheet and the right answer; Explain compares only the rounds
+// the sheet holds and says how many the loop on line 10 ran.
+test('batch 3b · 2566m Q5 recap: the first 12 rounds of 30', async ({ page }, info) => {
+  test.skip(info.project.name === 'tablet', 'PC 1440 English and phone 390 Thai');
+  test.setTimeout(180_000);
+  const phone = info.project.name === 'phone'; const locale = phone ? 'th' : 'en';
+  const q5 = lessonById('posn-2566m-q5'); const q5trace = traceFile(q5.id); const t = copyFor(locale, q5);
+  const q5rounds = deriveRounds(q5trace, q5.table, lessonLines(q5));
+  const q5grid = q5rounds.rows.map(round => q5.table.columns.map(column => round.cells[column.id].value));
+  await openLesson(page, q5.id, phone ? 343 : 342, locale);
+  await page.getByRole('button', { name: t.pass }).click();
+  for (let round = q5.table.example; round < q5.table.maxRows; round++) {
+    while (await page.locator(`#${q5.id}-r${round}-c0`).count() === 0) await page.locator(`#${q5.id}-add`).click();
+    for (let col = 0; col < q5.table.columns.length; col++) await page.locator(`#${q5.id}-r${round}-c${col}`).fill(q5grid[round][col]);
+  }
+  await page.locator(`#${q5.id}-answer`).fill(lines(q5trace.stdout, q5.spacing).join('\n'));
+  await handIn(page);
+  await expect(page.locator('.lesson-celebration')).toContainText('+80 XP', { timeout: 30_000 });
+  const recap = fill(t.paperVsComputerPart, { same: q5.table.maxRows, rows: q5.table.maxRows, total: q5rounds.rows.length });
+  await expect(page.locator('.trace-explain')).toContainText(recap);
+  await page.locator('.trace-explain').scrollIntoViewIfNeeded();
+  await capture(page, info, { id: 'E07-2566m-q5-recap', title: `2566m Q5: Explain after a pass with a full sheet (${phone ? 'ไทย' : 'English'})`, fullPage: false,
+    check: `Scrolled down to Explain after the pass (the only scroll before this shot). "${recap}" The sheet holds 12 rounds, so Explain compares those 12 (never "12 of 30") and names the loop on line 10, not the outer loop. +80 XP (no hint, right prediction).` });
 });

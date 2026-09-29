@@ -158,6 +158,12 @@ describe('player copy', () => {
     }
   });
   it('catalog slugs are exactly the shipped lessons', () => expect([...lessonSlugs].sort()).toEqual(traceLessons.map(lesson => lesson.id).sort()));
+  it('every printed line fits the code box’s cap in trace.css, so no line of a question is cut at 1440 px', () => {
+    const cap = Number(/\.trace-code-lines\{[^}]*max-width:calc\((\d+)ch \+ 72px\)/.exec(read('src/trace.css'))?.[1]);
+    expect(cap).toBeGreaterThan(0);
+    const longest = traceLessons.map(lesson => [lesson.id, Math.max(...lesson.code.split('\n').map(line => line.length))] as const);
+    expect(longest.filter(([, width]) => width > cap)).toEqual([]);
+  });
   it('POSN slugs never collide with Luau lesson ids (the course map keys playable lessons by course + slug)', () => {
     const luau = (JSON.parse(read('../luau/lesson-metadata.json')) as { id: string }[]).map(row => row.id);
     expect(luau.length).toBeGreaterThan(0);

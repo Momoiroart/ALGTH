@@ -77,10 +77,11 @@
 .trace-player[data-wide] .trace-answer textarea{height:76px;min-height:76px}
 /* Where supported, the answer box grows with what the learner writes (a six-line answer is not squeezed into 76px). */
 @supports (field-sizing:content){.trace-player[data-wide] .trace-answer textarea{height:auto}}
-/* The code box: as wide as its longest line up to about 44 characters (then it scrolls sideways); a smaller font on
-   phones. Scroll shadows (covers that move with the text over shadows that stay put) show when text is hidden at
-   either side, because an overlay scrollbar only appears on hover or scroll. */
-.trace-code-lines{--trace-shade:color-mix(in srgb,var(--color-ink) 28%,transparent);list-style:none;font:clamp(13px,3.6vw,16px)/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;white-space:pre;overflow-x:auto;tab-size:4;max-width:calc(44ch + 72px);margin:0;padding:8px 8px 8px 0;border:1px solid var(--color-border);border-radius:var(--radius-control);color:var(--color-ink);
+/* The code box: as wide as its longest line up to about 50 characters (2566m Q5 prints 49; trace-data.test keeps
+   every lesson inside the cap), then it scrolls sideways; a smaller font on phones. Scroll shadows (covers that move
+   with the text over shadows that stay put) show when text is hidden at either side, because an overlay scrollbar
+   only appears on hover or scroll. */
+.trace-code-lines{--trace-shade:color-mix(in srgb,var(--color-ink) 28%,transparent);list-style:none;font:clamp(13px,3.6vw,16px)/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;white-space:pre;overflow-x:auto;tab-size:4;max-width:calc(50ch + 72px);margin:0;padding:8px 8px 8px 0;border:1px solid var(--color-border);border-radius:var(--radius-control);color:var(--color-ink);
   background:linear-gradient(to right,var(--color-background) 40%,transparent) left/24px 100% no-repeat local,linear-gradient(to left,var(--color-background) 40%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,var(--trace-shade),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,var(--trace-shade),transparent) right/12px 100% no-repeat scroll,var(--color-background)}
 .trace-code-lines li{display:flex;align-items:baseline;min-height:24px;line-height:1.5;border-left:4px solid transparent}
 .trace-code-lines li[data-current]{background:var(--color-primary-soft);border-left-color:var(--color-primary)}
