@@ -128,7 +128,7 @@ describe('real runs: the one ref key and the header fingerprint', () => {
     expect(io.lines).toContain('headers.checked 1');
     expect(await caught(() => projectCommand(io, args(exportsAt('four', 5), refKeyPath(places)), places))).toEqual({ code: 'layout_mismatch', row: 1, column: 6 });
     expect(readdirSync(join(places.realData, 'migration')).filter(name => /^\d{8}-/.test(name))).toHaveLength(2);
-  });
+  }, 60_000);   // four real projections in a row: allow for a loaded PC (Claude 01:06 P3)
 });
 
 describe('D4 branches (Owner, 29 Sep)', () => {

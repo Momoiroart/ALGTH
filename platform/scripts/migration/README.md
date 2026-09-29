@@ -76,38 +76,53 @@ Tests:
 ## R8 apply, verify and undo
 
 ```powershell
-node scripts/migration/cli.ts apply --run <run folder> --step teachers|rooms|classes|pupils|sessions|close --target real-data [--window RD1] [--closure-days <file>]
+node scripts/migration/cli.ts apply --run <run folder> --step teachers|rooms|classes|pupils|sessions|close --target real-data [--window RD1] [--closure-days <file>] [--dry-run]
 node scripts/migration/cli.ts verify --run <run folder> --target real-data [--registrations <csv>]
 node scripts/migration/cli.ts undo --run <run folder> --target real-data
 ```
 
+The full run steps for the Owner are in docs/runbooks/migration-runs.md.
+
 - Targets (DATA_RULES rule 9):
-  - A run folder under `D:/algth-realdata` is real, and goes only to a target named in `D:/algth-realdata/targets.json`. That is the real-data DB on 127.0.0.1, or production at `https://<ref>.supabase.co`. The target must carry the matching `ops_settings.real_data_marker`, and for production the admin types the project ref first.
-  - A synthetic run (tests, the R17 rehearsal) takes `--url` and `--anon-key`, and refuses any listed or marked target.
+  - A run folder under `D:/algth-realdata` is real, and goes only to a target named in `D:/algth-realdata/targets.json`. The real-data launcher writes the real-data entry at bootstrap, and `allow-production` adds production for the Monday load.
+  - The target must carry the matching `ops_settings.real_data_marker`. Production is refused before the day before go-live, and the admin types its project ref before any password is asked for.
+  - A synthetic run (tests, the R17 rehearsal) takes `--target test`, which reads the TEST_ names of the repo-root .env, or `--url` and `--anon-key`. It is only ever a hosted supabase.co project or a local stack, and never a listed target (loopback URLs compared by port) or the PROD_ project.
 - Sign-in: the admin types their email and password at the prompt; the password is not echoed.
   - The session lives in memory only, is refreshed before the token expires, and is signed out at the end.
   - A real run needs an interactive terminal. The password never comes from a file, a pipe, an argument or an environment variable.
-- HTTP goes only to the target, over node:http(s) with no connection reuse, so the process exits cleanly. Error bodies are read only to pick a code.
-- Row checks: `apply` reads back only decision columns. Their row IDs must be the ones `project` wrote (`workbook_row_id`), and every class on the running tab needs run or skip (`decision_missing`).
-- Steps (every one idempotent on the server; re-run a step to resume):
-  - `teachers`: on the real-data DB (dry runs), logins through provision-teacher, with the cards dropped in memory; on production, links only (8.3). Then `import_link_teachers`.
+- HTTP goes only to the target, over node:http(s) with no connection reuse, so the process exits cleanly.
+  - Certificates are always checked (TLS 1.2 at least), and `NODE_TLS_REJECT_UNAUTHORIZED=0` is refused (`tls_failed`).
+  - Error bodies are read only to pick a code.
+- Before sign-in, apply refuses:
+  - a changed load plan (`manifest.json` holds its SHA-256; `plan_changed`);
+  - a plan without the schedule parts (project again);
+  - decision rows `project` did not write (`workbook_row_id`), and a running class without run or skip (`decision_missing`);
+  - two classes that end with one code, or a code fix equal to a running-tab code (`duplicate_code`; the row IDs go to `duplicate-codes.json`);
+  - a second apply in the same folder (`run_busy`). `apply.lock` names its process, so a lock left by a crash is taken over.
+- The state (`apply-state.json`) keeps IDs and counts only. It is written through a temp file after every page, and is tied to its plan and target. A step's counts replace those of its earlier attempt.
+- Steps (every one idempotent on the server; run a step again to resume):
+  - `teachers`: only teachers of a class that would load (run, a code, a full weekly slot). On the real-data DB (dry runs), logins through provision-teacher, with the cards dropped in memory; on production, links only (8.3). Then `import_link_teachers`.
   - `rooms`: the admin's canonical names, branch and sharing, through `import_rooms`.
   - `classes`: `classdb:<code>` classes with the name `<code> · <course> · <Day HH:MM>` from canonical values.
-    - The schedule fixes, a cleared end date and code fixes apply.
-    - A class whose teacher is not kept is skipped (D6).
+    - The schedule fixes complete the readable parts field by field. A class still without a full weekly slot is skipped (`pattern_missing`).
+    - A class whose named room the rooms step did not create is skipped (`room_missing`), and so is a class whose teacher is not kept (D6).
   - `pupils`: E5 `bulk-people` in pages of 25.
     - The nickname decision wins over the display name.
     - A pupil joins from the class start, or from today when the class starts later.
   - `sessions`: `generate_class_sessions` for 4 weeks from go-live, with the course's pay level and kind and the closure days.
-  - `close`: closes the run with the counts summed over all steps.
-- Files in the run folder:
-  - `apply-state.json` keeps IDs and counts only.
-  - `apply-<step>-issues.json` lists refused or missing rows by row ID and code (a SQLSTATE or `missing`), never a value.
+    - A class the server refuses is an issue by row ID, and the step goes on.
+    - `--dry-run` asks for a dry run and keeps no counts. It also checks this run's classes against each other from their weekly slots, since the server sees only existing meetings. It needs the classes step's state.
+  - `close`: closes the run with the counts of all steps.
+- Files in the run folder, replaced on each attempt:
+  - `apply-<step>[-dry-run]-issues.json` lists refused or missing rows by row ID and code (a SQLSTATE or `missing`), never a value.
+  - `apply-sessions[-dry-run]-clashes.json` lists clashes by class row ID, date, start, kind (teacher, room, room_unavailable) and the other class's code, or `?` for an odd one.
 - `verify` prints the server's section 10 counts as `verify.<check>`. With the registrations file it adds the local privacy counts (`privacy.*`, each must be 0).
 - `undo` calls `undo_migration_run`, which is refused once a report exists, then removes the run's no-login people through E7 in pages of 25.
+  - It can be run again: an undone run answers with the people still to remove, never one twice.
+  - `undo-people.json` records them (UUIDs only), with the ones E7 could not remove.
 - Tests:
-  - `session.test.ts` (8): sign-in, refresh, sign-out, codes only, allow-list and marker.
-  - `apply.test.ts` (10): every step against a fake remote, and the row checks.
-  - `apply-canary.test.ts` (3): the real CLI against a local fake target, with markers in every value, including the card the server returns and error bodies.
+  - `session.test.ts`: sign-in, refresh, sign-out, codes only, targets, the .env names and TLS.
+  - `apply.test.ts`: every step against a fake remote, the row checks, run clashes and saving per page.
+  - `apply-canary.test.ts`: the real CLI against a local fake target, with markers in every value, including the card the server returns and error bodies. It also covers the lock, the dry run, a changed plan, repeated counts and undo.
   - Mutation check, 29 Sep: keeping the card password in the state file made the canary fail.
 

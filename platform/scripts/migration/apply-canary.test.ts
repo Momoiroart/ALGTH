@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
@@ -138,6 +138,28 @@ describe('R8 canary: apply', { timeout: 60_000 }, () => {
     counts: { 'classes.created': 1 }, plan_sha256: createHash('sha256').update(readFileSync(join(folder, 'load-plan.json'))).digest('hex'),
     target: createHash('sha256').update(url).digest('hex').slice(0, 16),
   }));
+  it('takes over a lock whose process is gone, and never a lock it cannot read (Claude 01:06 P3)', async () => {
+    mode = 'ok';   // the server-error test above leaves the fake target failing
+    const folder = runFolder('run-stale-lock');
+    const gone = spawnSync(process.execPath, ['-e', '']).pid;
+    writeFileSync(join(folder, 'apply.lock'), JSON.stringify({ pid: gone, started: '2026-09-30T00:00:00Z' }));
+    const result = await run(folder);
+    expect(result.status).toBe(0);
+    expect(readdirSync(folder)).not.toContain('apply.lock');
+  });
+  it('refuses a dry run before the classes step made a run (Claude 01:06 P3)', async () => {
+    const folder = runFolder('run-dry-first'), before = seen.length;
+    expect(await run(folder, ['apply', '--step', 'sessions', '--dry-run'])).toEqual({ status: 1, out: [], err: ['error run_state_invalid'] });
+    expect(seen.slice(before)).not.toContain('POST /rest/v1/rpc/begin_migration_run');
+  });
+  it('replaces a step\'s counts on a re-run instead of adding them (Claude 01:06 P3)', async () => {
+    const folder = runFolder('run-twice');
+    loadedState(folder);
+    for (let attempt = 0; attempt < 2; attempt++) expect((await run(folder, ['apply', '--step', 'sessions'])).status).toBe(0);
+    expect(JSON.parse(readFileSync(join(folder, 'apply-state.json'), 'utf8')).counts)
+      .toEqual({ 'classes.created': 1, 'sessions.clash_count': 1, 'sessions.closed_days': 0, 'sessions.created': 4, 'sessions.skipped': 0 });
+    expect(JSON.parse(readFileSync(join(folder, 'apply-sessions-clashes.json'), 'utf8'))).toHaveLength(1);
+  });
   it('sessions --dry-run writes the clash list and keeps no counts (review P2 #7)', async () => {
     const folder = runFolder('run-dry');
     loadedState(folder);

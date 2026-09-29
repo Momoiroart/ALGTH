@@ -1,7 +1,8 @@
 import type { Code } from './codes.ts';
 import { MigrationError } from './errors.ts';
 import { Counts } from './output.ts';
-import { addDays, type IsoDate } from './parse.ts';
+import { addDays, isoWeekday, type IsoDate } from './parse.ts';
+import { holdsContact } from './screen.ts';
 import type { LoadPlan, PlanClass, Slot } from './project.ts';
 import type { TabKey } from './tabs.ts';
 
@@ -18,7 +19,10 @@ export type ApplyState = {
   plan_sha256: string; target: string;
 };
 /** A meeting the sessions step could not place: the class row ID, the date, the start, the kind of clash, the other class's code. */
-export type Clash = { row_id: string; date: string; start: string; type: 'teacher' | 'room'; other_code: string | null };
+export type Clash = { row_id: string; date: string; start: string; type: 'teacher' | 'room' | 'room_unavailable'; other_code: string | null };
+/** A class code as the clash file shows it: plain and not contact-like, else '?' (rule 12; the server's K2 codes may be odd). */
+const clashCode = (code: unknown) => code === null || code === undefined ? null
+  : typeof code === 'string' && /^[^\p{Cc}\p{Cf}]{1,60}$/u.test(code) && !holdsContact(code) ? code : '?';
 /** A row the server refused or could not match: its row ID and a code (a SQLSTATE or 'missing'), never a value. */
 export type Issue = { step: Step; row_id: string; code: string };
 export type Remote = {
@@ -209,9 +213,9 @@ async function sessions(context: StepContext) {
       });
     } catch (error) {
       // A class the server refuses (its teacher frozen, the class paused) is an issue by row ID, and the other
-      // classes still get their meetings (review R15a F4). Anything else (sign-in, network) stops the step.
-      const code = (error as { code?: unknown } | null)?.code;
-      if (error instanceof MigrationError || typeof code !== 'string' || !/^[0-9A-Z]{5}$/.test(code)) throw error;
+      // classes still get their meetings (review R15a F4). Anything else (sign-in, network, a Node error) stops the step.
+      const { code, rpc } = (error ?? {}) as { code?: unknown; rpc?: unknown };
+      if (rpc !== true || typeof code !== 'string' || !/^[0-9A-Z]{5}$/.test(code)) throw error;
       context.counts.add('sessions.errors');
       context.issues.push({ step: 'sessions', row_id: plan.row_id, code });
       continue;
@@ -221,13 +225,39 @@ async function sessions(context: StepContext) {
     for (const clash of Array.isArray(result.clashes) ? result.clashes as Record<string, unknown>[] : []) {
       const { date, start, type, other_code: other } = clash ?? {};
       if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || typeof start !== 'string' || !/^\d{2}:\d{2}$/.test(start)
-        || (type !== 'teacher' && type !== 'room') || (other !== null && (typeof other !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,59}$/.test(other)))) {
+        || (type !== 'teacher' && type !== 'room' && type !== 'room_unavailable')) {
         context.counts.add('sessions.errors');
         continue;
       }
-      context.clashes.push({ row_id: plan.row_id, date, start, type, other_code: other as string | null });
+      context.clashes.push({ row_id: plan.row_id, date, start, type, other_code: clashCode(other) });
     }
   }
+  // A dry run makes no meetings, so the server cannot see two classes of this run clash with each other: they are
+  // checked here from the weekly slots (the same teacher, or the same room unless the admin made it shared).
+  if (context.dryRun) for (const clash of runClashes(context)) { context.counts.add('sessions.clash_count'); context.clashes.push(clash); }
+}
+
+const minutesOf = (start: string) => Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5));
+/** Clashes between the loaded classes of this run over the four weeks from go-live, closure days left out. */
+export function runClashes(context: PlanView & Pick<StepContext, 'closureDays'>): Clash[] {
+  const loaded = context.plan.classes.filter(plan => context.state.classes[plan.row_id])
+    .map(plan => ({ plan, built: classRow(context, plan) })).filter(entry => entry.built.row);
+  const clashes: Clash[] = [];
+  for (let i = 0; i < loaded.length; i++) for (let j = i + 1; j < loaded.length; j++) {
+    const [a, b] = [loaded[i], loaded[j]];
+    const sameTeacher = a.plan.teacher_row !== null && a.plan.teacher_row === b.plan.teacher_row;
+    const sameRoom = a.plan.room_row !== null && a.plan.room_row === b.plan.room_row && decision(context, 'rooms', a.plan.room_row).shared !== 'yes';
+    if (!sameTeacher && !sameRoom) continue;
+    for (const x of a.built.row!.weekly_pattern) for (const y of b.built.row!.weekly_pattern) {
+      if (x.day !== y.day || minutesOf(x.start) >= minutesOf(y.start) + y.minutes || minutesOf(y.start) >= minutesOf(x.start) + x.minutes) continue;
+      for (let offset = 0; offset < 28; offset++) {
+        const date = addDays(context.plan.go_live, offset);
+        if (isoWeekday(date) !== x.day || context.closureDays.includes(date)) continue;
+        clashes.push({ row_id: a.plan.row_id, date, start: x.start, type: sameTeacher ? 'teacher' : 'room', other_code: clashCode(b.built.code) });
+      }
+    }
+  }
+  return clashes;
 }
 
 /** Closes the run as applied, with the counts every step has added to the state file. */

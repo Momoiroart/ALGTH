@@ -99,7 +99,7 @@ export class AdminSession {
     // Shaped for mapError: the SQLSTATE picks the code, and a short fixed K21 text (plain words, no quotes, digits
     // or brackets, so no value) is kept only to be matched against the caller's table. Nothing else survives.
     const fixed = typeof message === 'string' && /^[A-Z][a-z]+(?: [a-z]+){0,9}$/.test(message) ? message : '';
-    if (typeof code === 'string') throw Object.assign(new Error('rpc'), { code, message: fixed });
+    if (typeof code === 'string') throw Object.assign(new Error('rpc'), { code, message: fixed, rpc: true });
     throw new MigrationError(response.status === 401 ? 'auth_session_expired' : 'http_failed');
   }
   async select<T>(path: string): Promise<T> {

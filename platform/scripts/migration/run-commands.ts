@@ -95,6 +95,25 @@ export function duplicateCodes(plan: LoadPlan, decisions: Decisions): string[][]
   return [...groups, ...[...byCode.values()].filter(rows => rows.length > 1)];
 }
 
+/** Takes the run folder's lock: this process's ID and start time; a lock whose process is gone is taken over. */
+async function takeLock(lock: string) {
+  const mine = JSON.stringify({ pid: process.pid, started: new Date().toISOString() });
+  try {
+    await writeFile(lock, mine, { flag: 'wx' });
+    return;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code !== 'EEXIST') throw error;
+  }
+  let pid = NaN;
+  try { pid = Number(JSON.parse(await readFile(lock, 'utf8'))?.pid); } catch { pid = NaN; }
+  // Only a lock whose named process is certainly gone is taken over; anything else keeps the run busy.
+  const alive = (id: number) => { try { process.kill(id, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException)?.code !== 'ESRCH'; } };
+  if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid || alive(pid)) throw new MigrationError('run_busy');
+  // The process that held the lock is gone: take it over (a race with another taker still fails on 'wx').
+  await rm(lock, { force: true });
+  await writeFile(lock, mine, { flag: 'wx' }).catch(() => { throw new MigrationError('run_busy'); });
+}
+
 /**
  * Signs in to the chosen target and checks its marker; the caller signs out in finally. For production the admin
  * types the project ref before any password is asked for (review P3).
@@ -148,11 +167,10 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
     await writeFile(join(run.folder, 'duplicate-codes.json'), JSON.stringify(repeated, null, 1));
     throw new MigrationError('duplicate_code');
   }
-  // One apply at a time per run folder (review P3): a second one stops before it signs in.
+  // One apply at a time per run folder (review P3): a second one stops before it signs in. The lock names its process,
+  // so a lock left by a crash or Ctrl+C (its process gone) is taken over instead of blocking every later apply.
   const lock = join(run.folder, 'apply.lock');
-  await writeFile(lock, '', { flag: 'wx' }).catch((error: NodeJS.ErrnoException) => {
-    throw error?.code === 'EEXIST' ? new MigrationError('run_busy') : error;
-  });
+  await takeLock(lock);
   try {
     const { session, kind, target } = await connect(run.real, values, places, { today: bangkokToday(now), goLive: run.plan.go_live });
     try {
@@ -161,6 +179,8 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
       // The state belongs to one plan and one target: a re-projected plan or another target starts a new run folder.
       if (state && state.plan_sha256 !== run.planSha) throw new MigrationError('plan_changed');
       if (state && state.target !== target) throw new MigrationError('target_not_allowed');
+      // A dry run never starts a run: it needs the state of the classes step.
+      if (!state && dryRun) throw new MigrationError('run_state_invalid');
       if (!state) {
         const runId = await session.rpc<string>('begin_migration_run', {
           p_plan_sha256: run.planSha, p_files: run.files.map(file => ({ role: file.role, sha256: file.sha256 })),
@@ -170,6 +190,11 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
         await writeJson(statePath, state);
       }
       const counts = new Counts(), issues: Issue[] = [], clashes: Clash[] = [];
+      // This attempt's lists replace the last ones; a dry run keeps its own, apart from the real step's.
+      const issuesPath = join(run.folder, `apply-${step}${dryRun ? '-dry-run' : ''}-issues.json`);
+      const clashesPath = join(run.folder, `apply-sessions${dryRun ? '-dry-run' : ''}-clashes.json`);
+      await rm(issuesPath, { force: true });
+      if (step === 'sessions') await rm(clashesPath, { force: true });
       const context: StepContext = { remote: session, plan: run.plan, decisions: run.decisions, state, counts, issues, targetKind: kind,
         today: bangkokToday(now), closureDays: skip, dryRun, clashes, save: () => writeJson(statePath, state) };
       try {
@@ -186,8 +211,8 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
           }
         }
         await writeJson(statePath, state);
-        if (issues.length) await writeJson(join(run.folder, `apply-${step}-issues.json`), issues);
-        if (clashes.length) await writeJson(join(run.folder, `apply-sessions${dryRun ? '-dry-run' : ''}-clashes.json`), clashes);
+        if (issues.length) await writeJson(issuesPath, issues);
+        if (clashes.length) await writeJson(clashesPath, clashes);
       }
       for (const line of counts.lines()) io.out(line);
     } finally {

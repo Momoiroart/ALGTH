@@ -120,7 +120,7 @@ describe('apply steps', () => {
   });
   it('sessions: a class the server refuses is an issue by row ID, and the later classes still run (R15a F4)', async () => {
     const run = context('real-data', { generate_class_sessions: body => {
-      if (body.p_class === 'c1') throw Object.assign(new Error('rpc'), { code: '22023', message: 'Teacher unavailable' });
+      if (body.p_class === 'c1') throw Object.assign(new Error('rpc'), { code: '22023', message: 'Teacher unavailable', rpc: true });
       return { created: 4, skipped: 0, clash_count: 0, closed_days: 0 };
     } });
     run.state.classes['cls:ab12'] = 'c1';
@@ -135,6 +135,26 @@ describe('apply steps', () => {
     stopped.state.classes['cls:cd34'] = 'c2';
     await expect(runStep('sessions', stopped.ctx)).rejects.toThrow(MigrationError);
     expect(stopped.calls).toHaveLength(1);
+    // A Node error whose code happens to have five characters is not a server refusal (Claude 01:06 P3).
+    const node = context('real-data', { generate_class_sessions: () => { throw Object.assign(new Error('write'), { code: 'EPIPE' }); } });
+    node.state.classes['cls:ab12'] = 'c1';
+    await expect(runStep('sessions', node.ctx)).rejects.toThrow('write');
+    expect(node.ctx.issues).toEqual([]);
+  });
+  it('a dry run also lists clashes between two classes of this run from their weekly slots (Claude 01:06 P3)', async () => {
+    const run = context('real-data', { generate_class_sessions: () => ({ created: 4, skipped: 0, clash_count: 0, closed_days: 0, clashes: [] }) });
+    // ab12 (Sat 10:00-11:30, teacher a) and a second class of teacher a on Sat 11:00-12:00.
+    const second = { ...plan.classes[0], row_id: 'cls:zz99', code: 'zz99', room_row: null, pattern: [{ day: 6, start: '11:00', minutes: 60 }], parts: { days: [6], start: '11:00', minutes: 60 } };
+    run.ctx.plan = { ...plan, classes: [...plan.classes, second] };
+    run.ctx.decisions = { ...decisions(), running: new Map([...decisions().running!, ['cls:zz99', { decision: 'run' }]]) };
+    run.state.rooms['room:r1'] = 'f0000000-0000-4000-8000-000000000001';
+    run.state.classes['cls:ab12'] = 'c1';
+    run.state.classes['cls:zz99'] = 'c9';
+    run.ctx.dryRun = true;
+    await runStep('sessions', run.ctx);
+    // Saturdays in the four weeks from Tue 6 Oct 2026: 10, 17, 24 and 31 Oct.
+    expect(run.ctx.clashes).toEqual(['2026-10-10', '2026-10-17', '2026-10-24', '2026-10-31'].map(date => ({ row_id: 'cls:ab12', date, start: '10:00', type: 'teacher', other_code: 'zz99' })));
+    expect(run.ctx.counts.lines()).toContain('sessions.clash_count 4');
   });
   it('close: records the counts gathered over all steps', async () => {
     const run = context('real-data');
@@ -194,6 +214,22 @@ describe('apply steps', () => {
     run.ctx.decisions = { ...decisions(), schedule: new Map<string, Record<string, string>>([['row:aaaaaaaaaaaa', { days_fix: '7', start_fix: '11:00', minutes_fix: '90' }]]) };
     await runStep('teachers', run.ctx);
     expect((run.calls[0][2].p_rows as { ref: string }[]).map(row => row.ref)).toEqual([REF.a]);
+  });
+  it('keeps the IDs of every finished page when a later page fails (Claude 01:06 P3: save per page)', async () => {
+    const many = Array.from({ length: 101 }, (_, i) => ({ ...plan.classes[0], row_id: `cls:x${100 + i}`, code: `x${100 + i}` }));
+    let page = 0, saved = 0;
+    const run = context('real-data', { import_classes: body => {
+      if (++page === 2) throw Object.assign(new Error('rpc'), { code: '57014', rpc: true });
+      return { created: (body.p_rows as unknown[]).length, existing: 0, errors: [],
+        classes: (body.p_rows as { row: number }[]).map(row => ({ row: row.row, id: `c-${row.row}` })) };
+    } });
+    run.ctx.plan = { ...plan, classes: many };
+    run.ctx.decisions = { ...decisions(), running: new Map(many.map(row => [row.row_id, { decision: 'run' }])) };
+    run.state.rooms['room:r1'] = 'f0000000-0000-4000-8000-000000000001';
+    run.ctx.save = async () => { saved++; };
+    await expect(runStep('classes', run.ctx)).rejects.toThrow('rpc');
+    expect(Object.keys(run.state.classes)).toHaveLength(100);
+    expect(saved).toBe(1);
   });
   it('builds a class row for verify without a remote', () => {
     expect(classRow({ plan, decisions: decisions(), state: viewState() }, plan.classes[0]).row?.name).toBe('ab12 · Test Course · Sat 10:00');
