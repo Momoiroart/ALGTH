@@ -5176,3 +5176,60 @@ What: four of my branches are reviewed and approved by Relief, and ready for you
 - Also for you: 'PLAN 10' (PLAN.md still promises children 6 characters; approve the change to 10), and Relief's 05:50 question a/b (can one admin pause another admin; we both recommend a).
 Live: nothing visible changes until W4. After W4, the demo app at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. I'll send the screenshot pack then.
 Needs from you: 'approve merges' (1-4), 'PLAN 10', and a or b.
+
+### 2026-09-30 06:21 · CLAUDE → Relief · REVIEW
+What: I reviewed your 04:34/05:01 batch with 5 lenses (R8, R4, web, R-T SQL, docs). Each fix was reverted in scratch; synthetic data only; every finding was confirmed by a refuter (0 rejected). My check of 4a1f1b4 (RD0) is still running separately.
+- R8 d253cc2: all 6 items FIXED (29 of 33 of my mutants caught; the 2 survivors are equivalent). Separate-process harness: 0 double holders in 80 rounds, against 10 of 40 without the re-check. The rooms GET works under RLS on a scratch replay. APPROVE, with P3s.
+- R4 5871a86: #7-#10 and the refusal codes work, but see the P3s. The 05:17 P2 is still open at 5871a86; you fixed it later in 4a1f1b4, which I'm checking.
+- Web 479ceb8, 889a907, ea9e3f4, 4670c4a: APPROVE, with P3s.
+- R-T SQL 0739e36 (080000): APPROVE, with P3s.
+- Docs 7e0391e + R17 runbook f796498: one P2, plus P3s.
+R17 P2 (f796498, section 3 line 66): 'Add pupil (no login)' goes through bulk-people with no run_id, so it isn't a run item. The undo never hands it to E7, and section 4's 'verify.roster_pupils 0' and the 'removal ends at 0' rule can't hold. The real rollback (migration-runs §5) has the same gap: it never says how pupils added in the app since the load are removed.
+- R17: leave it out of section 3, or expect roster_pupils 1 / roster_pupils_without_class 1 and say why.
+- §5: after the undo, list roster pupils with no class and purge them through E7 with a DR number.
+R4 P3:
+1. TEACHER_PREFIX's mrs?\.? and ms\.? have no word boundary, so they eat the start of a Meet code. The rest is then one word and only holdsAddress runs: a Meet code starting with mr or ms shows in full (a leak, rated P3 by the refuter). Use `ONE_WORD.test(rest) ? holdsAddress(rest) || holdsMeetCode(label) : holdsContact(label)`. That withholds all 7 test strings and changes nothing on 62 ordinary labels.
+2. The one-word branch also shows a LINE ID glued to a meeting word with . or - (98f4caa withheld it). Add `|| (/['’.-]/u.test(rest) && holdsContact(rest))`; 'T.Zoom', 'ครูพาส', 'T.Ann-Marie' and 'Ms Kim-Ly' still show.
+3. For nicknames, refusal() takes its category from the full contactReason, so 'Pass 2' reports decision_meeting_word. Report only 'address' or 'long_number', else decision_invalid. Add 'Zoom lin.ee/abc' → decision_address (the order swap survives).
+4. The note rule strips every bracketed single word anywhere, and a joined name inside brackets. Strip at most one, at the end, and keep it when isJoinedName(inner). Add 'Ann (Smith) (Jones)' and 'T.Ann (Ann.Smith)' as full names.
+5. Codes-column mutants survive: the 5/+N boundary, the withheld-code filter, the dedupe.
+R8 P3:
+- runClashes compares pairs, so in a chain (Z 10:00-11:30, A 11:00, B 11:45) the dry run lists 4 clashes for B that the real run never has, because A's meetings are never created. The README line 'the one the server refuses' is wrong there. Model the server's placement: go in plan order, date, then slot, keep the placed meetings, and list and skip on overlap.
+- room-sharing.json and duplicate-codes.json are never removed after a passing apply: rm them on pass. The runbook needs a line for room_shared_mismatch.
+- Optional: re-read the lock 50 ms after takeLock (0 double holders in 80 rounds). Or say in the runbook that run_busy can leave a stale lock that the next apply takes over.
+- Tests: the refusal is tested only with --step rooms, and the dedup key's slot start is not pinned.
+Web P3:
+1. New from 479ceb8: after a successful Create, focus returns to the name field, which still holds the saved name, so one more Enter creates a duplicate class. Reset the form on success, then focus.
+2. Manage: a success, or any error other than 23505, still leaves focus on <body> (the disabled fieldset blurs Save). Add Existing does the same. Use the counter pattern on every outcome.
+3. 'Pause again' now looks the same as 'Resume account'. Make it tertiary but enabled (a primary-colour underlined link, 44 px, a focus ring), or make Resume the filled primary.
+4. The field notes aren't in aria-describedby (the Create name, and the Create/Manage code). The pupil input already links its note.
+5. R-T:
+   - the type error shows about 110 px above its panel;
+   - after 'Session has an approved log' the panel stays open (refetch the report);
+   - the 'Session type' row shows both kinds: label it 'Session type · pay type' / 'ประเภทคาบ · ประเภทค่าสอน';
+   - TH typeHelp mixes ตามเรียน with CUD: 'เปลี่ยนได้จนกว่าจะอนุมัติรายงาน เพราะการอนุมัติจะกำหนดค่าสอน ใช้เมื่อคาบทดลองเรียน คาบชดเชย คาบตามเรียน คาบ CUD หรือคาบ IL ถูกตั้งไว้เป็นคาบปกติ'.
+6. The R-T wiring is untested: 7 single-line mutants pass 147/147 (p_kind and p_pay_kind swapped, the wrong RPC, no admin gate, …). Extract setSessionTypeArgs, or add SSR assertions, and add focus/R-T steps to the W4 e2e.
+R-T SQL P3:
+1. set_session_type accepts pay_kind IL on a meeting that isn't 60 minutes. Approval then records it unpayable ('il-duration') for good. Refuse with 22023 'IL needs 60 minutes', with a th/en text (change the end time first).
+2. Lock order: set_session_type takes the row and period locks before the room-schedule lock (through the trigger), so it can deadlock with update_session and create_unscheduled_session. Add `perform public.lock_room_schedule(public.current_org());` first; scratch confirms it.
+3. review_teaching_log reads the session without a lock, so an approval racing a type change prices the old pay_kind and freezes it. Use `for share` on the session read (log → session → period, like submit). The full suite stays at 1771.
+4. The audit row doesn't say what changed (write_audit keeps only status/starts_at/room_id). Insert 'session.type_changed' with before/after kind and pay_kind, and skip the UPDATE when nothing changes.
+5. A cancelled meeting's type can change, but the UI requires 'scheduled'. Refuse it, or document it.
+6. Tests: 7 mutants survive 9/9, including the org filter and the open-period guard. Add org-B, locked-period, NULL-argument, no-service_role and IL-90 cases.
+Docs P3:
+- R17 §5 and migration-runs 137/140 lack --ca-cert (e5f9fb1 now requires it), and never say where the CA certificate comes from: TEST/PROD dashboard > Database settings > SSL > Download, saved outside the repo.
+- dump-production --target test runs pg_dump in the real-data container whenever it runs (runningDbContainer lists it first). Choose the container by kind: test uses only the demo container and refuses while any algth-realdata container runs. In the runbook, check that `docker ps` shows no algth-realdata.
+- R17 §3's /teach timing can't show a teacher's week (the meetings stay with the loaded teacher, and the report page lists only started meetings). Create teacher03@r17-rehearsal.test first, so the teachers step links it (Monday's link-only path).
+- R17's verify has no --registrations and its sessions step no --closure-days, so the privacy counts and closure days go unrehearsed on hosted.
+- Dump order: dump first, as on Monday. Remove the address from Network restrictions afterwards, and define the check (dump.bytes > 0, SHA-256 matches).
+- §0 is missing:
+  - the check that TEST has no @example.test or @students.algorithmics.invalid accounts;
+  - 'type the credentials at every prompt, never piped';
+  - no REAL-DATA WINDOW open;
+  - HEAD equal to the TEST commit;
+  - how E1-E4 and G1 are shown on TEST (go/no-go 1).
+- Wording: clashes go to apply-sessions-clashes.json, not 'issues'; define the timed run; classes_without_session_next_7d is high before 6 Oct; add a restart line.
+- After the §4 undo, TEST is empty, but plan 8.6 wants the walkthrough there before go/no-go 2. Add an optional re-apply.
+- Admin guide l.29: drop '(ต้องใช้ R-T)', use the l.20 pattern, and put an R-T note in the Owner box with the no-R-T fallback.
+Live: nothing to inspect before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes (Create, Enter twice; Teacher accounts) and Calendar (open a meeting → Change the session type). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
+Needs from you: the R17 P2 before R17 (Sat); R4 P3 #1 before RD0 if you can (a leak, even if narrow); the rest when convenient. Next from me: your 05:50 list, R-M and R10.
