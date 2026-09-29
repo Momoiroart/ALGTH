@@ -5,6 +5,7 @@ import { dirname, join, delimiter } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assertLoopbackPorts, parseLocalStatus, safeLocalUrl } from "./local-config.mjs";
 import { withLoopbackDockerEnv } from "./docker-loopback.mjs";
+import { assertDemoTarget } from "./demo-target.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const require = createRequire(import.meta.url);
@@ -141,6 +142,8 @@ async function verifyLoopbackBindings() {
 
 async function writeLocalEnv() {
   const config = await status();
+  // The dev and test servers read this file: never point them at a marked database or a non-demo stack.
+  assertDemoTarget({ apiUrl: config.API_URL });
   const url = safeLocalUrl(config.API_URL);
   // Prefer the modern public key; legacy local stacks supply an anonymous JWT.
   const publicKey = config.PUBLISHABLE_KEY || config.ANON_KEY;
@@ -191,6 +194,8 @@ try {
     console.log("Local Supabase started.");
     await writeLocalEnv();
   } else if (action === "reset") {
+    // DATA_RULES rules 3 and 9: never reset (or test, or lint) a database that carries the real-data marker.
+    assertDemoTarget();
     console.log(
       "Resetting only this local development database from migrations and the seed files in supabase/seed/.",
     );
@@ -198,9 +203,11 @@ try {
     await verifyLoopbackBindings();
     console.log("Local database reset passed.");
   } else if (action === "test") {
+    assertDemoTarget();
     const result = await supabase(["test", "db", "--local"], "test");
     console.log(redact(`${result.stdout}\n${result.stderr}`).trim());
   } else if (action === "lint") {
+    assertDemoTarget();
     const result = await supabase(
       ["db", "lint", "--local", "--level", "warning", "--fail-on", "warning"],
       "lint",
