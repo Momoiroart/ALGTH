@@ -333,7 +333,7 @@ begin
   'example_test_accounts_must_be_0', (select count(*) from auth.users u where lower(u.email) like '%@example.test'),
   'other_orgs_must_be_0', (select count(*) from public.orgs o where o.id<>v_org),
   'import_batches_must_be_0', (select count(*) from import_private.import_batches b where b.org_id=v_org),
-  'tables_without_rls_must_be_0', (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity),
+  'tables_without_rls_must_be_0', (select count(*) from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity),
   'anon_table_grants_must_be_0', (select count(*) from information_schema.role_table_grants g where g.grantee='anon' and g.table_schema='public'),
   'rates_confirmed', (select count(*) from public.pay_rates pr where pr.org_id=v_org and pr.confirmed_at is not null),
   'pay_locks_enabled_must_be_0', case when coalesce(v_settings.pay_locks_enabled, true) then 1 else 0 end,
