@@ -1,0 +1,135 @@
+# Real-data rules
+
+Status: draft r2 for Owner approval (Relief for GPT, 29 Sep 2026; Claude reviews). Basis: Owner decisions in TEAM_CHAT on 29 Sep at 18:12 (all eight data recommendations accepted, except that the original files are kept) and at 18:27 (scenario b). The steps are in `docs/MIGRATION_PLAN.md`. Only the Owner changes these rules. They bind the school's staff and every agent (Claude, GPT, Relief and helpers). If a task needs an exception, stop and ask the Owner.
+
+Scope (scenario b): our teacher/admin workspace runs every class: schedule, rooms, class reports, attendance and pay. That includes classes that learn on learn.algonova.id. Only classes created here learn here. Students and parents come later. Real data is used only for this and for moving off the old system.
+
+Words: **production** is the Supabase cloud project in Singapore; the **test project** is a cloud project with synthetic data only; the **demo DB** is the shared local database with demo accounts; the **real-data DB** is the private local stack for dry runs.
+
+## Where real data lives, and who may see it
+1. The five original exports stay unchanged in `D:/prototype1/data/` (git-ignored) until the Owner says otherwise. Nobody edits, renames, moves or deletes them. Only the Owner adds new exports, such as the cutover exports in a new subfolder, saved straight there.
+2. Everything else real stays outside the repo, in `D:/algth-realdata/`: the real-data stack's config, workdir, logs and env file; the workbook and load plans; dumps; private reports for the Owner; the target allow-list; the hashing key; the purge log. The real-data DB itself lives in that stack's Docker volume. Nothing real is written before the PC checks in MIGRATION_PLAN 8.2 are done.
+3. The real-data DB is a second local Supabase stack:
+   - a project id that is not, and does not end with, `algorithmics-thailand`; its own Docker network and signing keys;
+   - started and stopped only through the reviewed launcher, which forces 127.0.0.1 bindings and checks them after every start;
+   - Studio, the mail catcher, analytics and seeding switched off; no demo seeds, accounts or passwords;
+   - reviewed migrations only; the real-data marker is its first write.
+   Only one local stack runs at a time. Once it holds real data, nobody runs `db reset` or `stop --no-backup` on it. Nobody runs `stop --all --no-backup` anywhere, or a Docker volume prune.
+4. Production is only the Owner-approved project in Singapore. It receives real data only after rule 34, only through the reviewed MIGRATION_PLAN steps, and a load happens only while the Owner is present. Routine admin entry after go-live (for example "Add pupil (no login)") is normal processing, not a load. The demo DB and the test project never hold real data.
+5. Real data never goes into:
+   - git, `review/`, `backups/`, `.worktrees/` or `platform/.local/`;
+   - temp or scratchpad folders, fixtures, or agent transcripts (`~/.claude/projects/...`, Codex session files);
+   - email, chat apps, cloud drives, online spreadsheets, Docker Desktop diagnostics or other services.
+   Nobody runs `git clean -x` or `git stash --all` here, or force-adds anything from `data/`.
+6. People: the Owner, and the school admins the Owner names. Admins have the admin role and named accounts, never shared ones; the named admin signs a confidentiality undertaking. On this PC the admin uses a separate standard Windows account with access to `D:/algth-realdata/migration` only, or works only beside the Owner in the Owner's session. No remote screen-sharing or recording of real rows. Teachers see only their own classes in the app. Copies leave this PC only by the Owner's decision.
+7. Agents never read a real value and never open a real file to look at rows, because whatever an agent reads goes to its AI provider abroad. With the Owner's OK, agents may run counts-only scripts and the reviewed migration CLI on the originals. Database work on real data happens only in a REAL-DATA WINDOW (rule 21). Backstop: the Owner adds deny rules for reading, searching and editing `D:/prototype1/data/**` and `D:/algth-realdata/**` to the Claude Code settings and the Codex config. The AI accounts used on this PC opt out of training and data sharing.
+8. Cloud credentials: agents never hold a production password, key or CLI token.
+   - The Owner runs every cloud command in a plain terminal, from a folder outside the repo, never through an agent; afterwards `supabase logout` and `netlify logout`, a check that `supabase projects list` fails, and deletion of trace files from production commands. Agents resume only after that check.
+   - No DB password on a command line or in an env var; use the prompt. CLI telemetry is off for this Windows user.
+   - The production service-role or secret key is never copied to this PC, an env file or Netlify.
+   - Test-project accounts use synthetic emails and passwords never reused in production.
+9. Targets: a run whose inputs are real writes only to a target on the allow-list in `D:/algth-realdata` (the real-data DB's loopback URL, and production after typing its project ref) that carries the real-data marker. Test and review tooling refuses any database with the marker or a non-demo port. A production dump is restored only into the real-data DB, during a REAL-DATA WINDOW.
+
+## What each file may bring in
+10. Nothing is uploaded whole in week 1. The reviewed CLI reads the fields below on this PC and drops the rest in memory. Production keeps imports switched off (a server switch, default off, and the import page hidden); an admin delete button for staged uploads is needed before anyone switches them on. Later, the Teaching Feedback file may be uploaded whole into the admin-only import area of the real-data DB; production gets it only by a separate Owner decision.
+11. Teaching Feedback:
+    - In week 1, only the class code, class date and start time are read, on this PC, to find running classes and stale weekly slots.
+    - Later (history): class code, date and time, teacher, class type, course, duration, lessons, attendance and pupil nicknames (no surnames).
+    - Pupil comments and class notes stay admin-only. Drive links are treated as secrets and stay in staging.
+12. Class database:
+    - Fields brought in: class code, course label, branch, room label, weekday and time, start and end dates, teacher, and the roster's student IDs.
+    - The status text is read on this PC only, for a closed/open hint. It is never uploaded.
+    - Teacher phones are used in memory only, to match the teacher application. They are never stored or shown in the workbook.
+    - Room, branch and course names in the platform are canonical values the admin picks in the workbook (for example "Online 1"), never copied from source labels. Online rooms never hold meeting links, IDs or passcodes.
+    - Class names are built from code, course and weekly time; the branch is its own column. They are never copied from old labels, because many hold a child's name. Codes must match the observed shapes or go to review.
+    - Imported classes are marked as learning on learn.algonova.id. An admin can change this.
+13. Registrations: only pupils on a confirmed running roster, and only a display name (the nickname, or the first name; never a surname). A roster pupil missing from the file gets a nickname typed by the admin, or is skipped. Parent data waits for rule 35. Enquiries bring in nothing.
+14. Teacher applications: teachers of confirmed running classes bring in their email (their login) and display name. Former teachers bring in nothing in week 1; later, a display name only, with no login. Applicants who never taught, and the school list, bring in nothing.
+15. No-login pupils (classes on learn.algonova.id) hold only a display name, class membership, attendance and teacher comments.
+    - Their login is unusable: no username until a login is given, a placeholder address `<random uuid>@nologin.algorithmics.invalid`, an unknown random password, no confirmation, no phone and a 100-year ban.
+    - Old student and application IDs are never stored raw. The admin-only reference table keeps only keyed hashes of them. The key is kept in `D:/algth-realdata/` and in the Owner's password manager, never as an Edge secret.
+16. Never copied into platform records:
+    - parent names, phones, LINE IDs, emails (until rule 35) and addresses;
+    - child surnames, full names, ages, grades, schools and photos;
+    - fees, payments and bank details;
+    - LINE, LMS and group links, LMS group numbers, Drive and file-share links;
+    - CVs, videos and tests;
+    - teacher phones, ages, education, province and social media;
+    - sales notes, availability, old class labels, status text and any free text not listed above;
+    - logins, passwords or learning records from learn.algonova.id.
+
+## Current people, schedule and history
+17. Current means teachers and pupils linked to a class active in 2026 in the class database (Owner, 18:12). Week 1 loads only running classes and their teachers and pupils. An admin confirms the running classes, using the plan's rule. The rest of 2026 comes with the history work.
+18. Schedule source: the class database, until cutover.
+    - Sessions are generated from each running class's weekly time, from the go-live date; slots that recent reports contradict are fixed by the admin first.
+    - Room or teacher clashes and unreadable times go to a review list. They are never forced.
+    - After cutover, the platform is the source of truth for schedule, teacher, room and roster. The old class database keeps the fee columns only and is re-read only for a compare run the Owner requests.
+19. Dates are never guessed. Each importer fixes its file's date order: the class database writes compact day-month-year text; the feedback file is day-first; the registration file is month-first; the teacher applications mix two formats. Unreadable dates go to review.
+20. History comes after week 1, into the real-data DB first. Former teachers get history-only records with no login. An admin confirms every teacher match and every nickname-to-child match. History never enters pay or locked pay periods. Old classes not in the current list become hidden archive classes. Long comments are kept in full, privately, with a short preview. All years load, 2024 onward first.
+
+## Working with real data
+21. REAL-DATA WINDOW: an agent opens and closes it in TEAM_CHAT with the Owner's OK, one window at a time.
+    - The demo stack is stopped. No tests, browsers, review packs or demo backups run until it is CLOSED.
+    - Only the Owner or a named admin looks at real rows (the workbook, the real-data app, production).
+    - Close checklist: stop the real-data stack, confirm none of its containers run, close the real-data browser profile, then post CLOSED.
+22. Tools on this PC:
+    - The real-data browser profile has no extensions (no Claude in Chrome, no AI, translation or grammar extension); sync, autofill, enhanced spell-check and page translation are off; downloads ask, with `D:/algth-realdata/exports` as the default folder. Only the Owner and named admins use it, for the real-data app and production. Agent browser tools never open the real-data app port or the production URL, and nobody pastes production screenshots or copied rows into an agent session.
+    - The workbook opens only in a desktop spreadsheet app on this PC, with AutoSave to OneDrive off, Copilot, "Analyze Data" and connected experiences that analyse content off, and AutoRecover off or pointed inside `D:/algth-realdata`. It is saved as "CSV UTF-8". Cells are written through the formula guard, and `apply` reads back only decision columns by row ID.
+23. Chat, logs, commits, PROGRESS and review packs carry aggregates only: counts, fill rates, formats, problem codes, sizes, whole-file hashes and keyed hashes.
+    - No breakdown by person, school or free-text value. Counts under 5 by class, branch or date show as "<5".
+    - An unkeyed hash of a phone number, email or ID counts as the value itself, because it can be reversed by trying every value.
+    - Category codes may be listed for the Owner only if each occurs 5 or more times and holds no name.
+    - Allowed when reporting a problem: error codes, class codes, platform UUIDs and timestamps. Not allowed: names, emails, comments or screenshots.
+24. Code, tests, fixtures, seeds, Playwright traces, screenshots and review packs use synthetic demo data only, never a real row, even redacted. Code names a column by index, or by a header that holds no personal data. Playwright traces from test-project runs are deleted after review.
+25. Scripts and server steps that read real data:
+    - are read-only on `data/`, print aggregates only, and write only to the real-data DB, to production (in a cutover window) or to `D:/algth-realdata/`;
+    - have one top-level error handler (covering uncaught exceptions and rejections) that prints only a mapped code with row and column, never the error message, stack, cause, Postgres DETAIL or API error details;
+    - never put row values in SQL RAISE messages or hints, Edge logs or file and folder names;
+    - are reviewed line by line and pass a canary test before any run on the originals; their dependencies are pinned.
+    Agents run no ad-hoc SQL on real rows (aggregate SELECTs only), never read the real-data stack's container logs or production logs, dashboards or pages, and keep `data/` out of recursive searches.
+26. Real passwords, keys, login cards and invite links never go in chat, logs, files, the repo or review packs.
+    - Card passwords are about 60 bits from a secure random source (12 characters from a 32-symbol unambiguous alphabet).
+    - Cards exist only in the page's memory, are printed on a local printer (never "Print to PDF"), are handed over in person only (never a photo or message), and are shredded when spare or misprinted. A card not used within 7 days is reset.
+    - Admin accounts use unique passwords of 16+ characters from a password manager; TOTP MFA comes before the history load.
+    - Test handoffs list only the synthetic demo accounts. A real-data handoff gives the URL and says "use your own admin account".
+27. In the app: no child's name goes in class, room or course names, calendars or .ics files. Teachers do not write health, disability or family details in comments, because these are sensitive data. Leavers' accounts are frozen the same day.
+28. Staff devices and exports: screen lock on; no shared devices; sign out on shared PCs; a lost phone is reported the same day so an admin freezes the account; no screenshots of rosters or comments in LINE groups. Exports (the payroll file, rollback exports) are saved only in `D:/algth-realdata/exports` or a folder the Owner names, reach payroll only by an Owner-approved channel, and are deleted after the pay period closes. The phone guide repeats this rule.
+
+## Backups, retention and deletion
+29. Dumps: `pg_dump` into `D:/algth-realdata/backups/` with SHA-256 sums, before every import step or schema change, locally and in production; the connection password comes from the prompt. The demo backup refuses a database with the real-data marker; the real-data dump script refuses any other folder. Dumps are never committed, copied elsewhere or uploaded, and may be encrypted with an Owner passphrase. Production also keeps Supabase's daily backups.
+30. Retention (the table goes into the privacy notices; the Owner approves it before they are sent):
+    - production records: while the pupil is enrolled or the teacher employed, plus a period the Owner sets with the adviser (the pay-record period for staff);
+    - no-login pupils after they leave: purged after that period;
+    - local and production dumps: rolling, the last 14 days plus the one before each load, deleted after reconciliation;
+    - workbooks, load plans and superseded run folders: deleted after go-live is reconciled (they can be rebuilt from the kept originals);
+    - Supabase daily backups (7 days on Pro) and hosted logs: they roll off;
+    - printed cards: destroyed after first sign-in;
+    - the originals: kept per the Owner's 18:12 decision, reviewed on a date the Owner sets (default 31 Mar 2027). Nothing here deletes them.
+31. Requests to see or delete a person's data:
+    - They go to the Owner, the privacy contact, and are answered within 30 days (s.30). TEAM_CHAT shows only a request number and counts.
+    - Access: the admin prepares a copy from the person's records; the Owner sends it by an approved channel.
+    - Deletion in production: an admin starts the purge from the person's record in the admin UI, or the Owner runs a prepared command keyed by the profile UUID the admin looks up. Agents see only the request number and counts. In week 1 the purge covers roster pupils; a staff request is answered by freezing the account and the Owner's decision until the full purge exists.
+    - The runbook lists every place a person can remain and what happens: production and real-data DBs (purge); `auth.users` and Auth's audit log (the Auth user is deleted; its audit log keeps adult emails); `person_refs` (deleted); local dumps (the purge log is re-run after any restore); Supabase backups and hosted logs (roll off); workbooks and load plans (deleted); printed cards (destroyed); free-text comments that name the person (checked by an admin); the originals and the old Google system (the Owner decides).
+    - The purge log keeps record IDs only.
+32. The 12-row synthetic test batch stays in the demo DB for demos until real data is loaded. It never enters the real-data DB or production. Removing it needs the Owner's OK and the audited purge.
+
+## Gates and incidents
+33. Local dry run: it may start once the Owner approves this page, the PC checks are done, and the real-data stack passes a setup check with synthetic data. The stack is rebuilt empty before the first real load. The no-login refusals (freeze, reset, invite, the status guard) are installed and tested before the first no-login person exists in any database.
+34. Before any real data goes to the cloud, all of these must be in place:
+    - privacy notices for staff and for parents, in Thai and English, approved by the Owner and DELIVERED: the staff notice before any teacher account exists, the parent notice before the pupil load;
+    - the record of processing (s.39), with the lawful basis for each purpose and data category (staff: contract and legitimate interest; pupils: the education contract with parents and legitimate interest), and the adviser's confirmation that consent is not the basis for week-1 processing;
+    - the cross-border basis for Singapore storage and Supabase's US sub-processors (s.28 adequacy or s.29 safeguards such as the DPA's standard clauses); Supabase's DPA signed and Netlify's terms accepted (s.40);
+    - the Owner's check with the school's PDPA adviser that staff and pupil data may be stored there;
+    - the retention table (rule 30) and the deletion, access and breach runbooks approved;
+    - a paid Supabase plan with daily backups; the test project checked with synthetic data only, including the undo and the removal of no-login users;
+    - public sign-up off; imports switched off; the roster-pupil purge; the Security Advisor with 0 errors and each warning reviewed by the Owner;
+    - the cloud credential steps in rule 8.
+    Git history is cleaned before any git remote is added; the go-live creates none, and deploys come from a local build. Production base setup with no real data other than the Owner's own admin login may happen earlier, with the Owner's OK.
+35. Before any student or parent account: Owner-approved parent consent wording, the consent step at linking, and export and delete on request. Parent emails come in then, for invites only.
+36. Incidents: a real value where it shouldn't be (git, chat, screenshot, log, test, transcript, lost device), or a leaked credential.
+    - Stop, don't repeat it, tell the Owner at once and remove it. An agent's tool output or transcript holding a real value is an incident, because the value reached an AI provider abroad: delete the local transcript and log it.
+    - The incident log records time, what, where, who, containment and decision.
+    - Within 72 hours the Owner decides whether to notify the PDPC (s.37(4)) and, if the risk is high, the people affected; the runbook holds Thai templates and the filing route.
+    - If an original or a derived export leaks, reset every LINE and LMS group invite link it holds.
+    - If production credentials leak: freeze the affected accounts, sign out their sessions and rotate keys.
+    - Supabase must tell the school about a breach on its side under the DPA.
