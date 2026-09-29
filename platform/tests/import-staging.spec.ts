@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
@@ -27,6 +27,9 @@ const source = csv();
 const normalized = normalizeTeachingFeedbackCsv(source, TEACHING_FEEDBACK_51_MAPPING, { historyRange: range });
 const resumedMapping = { ...TEACHING_FEEDBACK_51_MAPPING, teacher: 6, className: 5 };
 const resumedRange = { from: '2026-09-01', to: '2026-09-30' };
+// 18:30 UTC is already the next day in Bangkok.
+const createdAt = '2026-09-28T18:30:00+00:00';
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 type MockRow = { record_no: number; raw_cells: string[]; proposal: unknown; problem_codes: string[]; disposition: 'pending' | 'skip'; revision: number; skip_reason: string | null };
 function initialRows(): MockRow[] { return normalized.rows.map(row => ({ record_no: row.record, raw_cells: row.rawCells, proposal: row.value, problem_codes: row.problems, disposition: 'pending', revision: 1, skip_reason: null })); }
 
@@ -42,11 +45,11 @@ async function fixture(page: Page, locale: Locale, options: { actor?: 'admin' | 
     mapping: partialStage ? resumedMapping : options.initial === 'staged' ? TEACHING_FEEDBACK_51_MAPPING : null as Record<string, number | null> | null,
     history: partialStage ? resumedRange : range,
     blocked: [] as string[], reads: [] as { name: string; args: Record<string, unknown> }[], writes: [] as { name: string; args: Record<string, unknown> }[],
-    failReads: Boolean(options.unavailable), failAfterReview: false, retireOnResume: false, retireOnReview: false, holdChunk: false, releaseChunk: undefined as (() => void) | undefined,
+    failReads: Boolean(options.unavailable), failAfterReview: false, retireOnResume: false, retireOnReview: false, retireOnStage: false, failNextBatchRead: false, holdChunk: false, releaseChunk: undefined as (() => void) | undefined,
   };
   if (options.initial === 'partial') state.chunks.set(0, Buffer.from(source).subarray(0, 262144));
   if (partialStage) { const bytes = Buffer.from(source); for (let offset = 0, chunk = 0; offset < bytes.length; offset += 262144, chunk++) state.chunks.set(chunk, bytes.subarray(offset, offset + 262144)); }
-  const batch = () => ({ id: batchId, source_kind: 'teaching_feedback_csv', source_name: state.status === 'purged' ? '[purged]' : 'synthetic-feedback.csv', status: state.status, expected_bytes: Buffer.byteLength(source), source_bytes: Buffer.byteLength(source), received_bytes: state.chunks.size ? [...state.chunks.values()].reduce((n, b) => n + b.byteLength, 0) : state.status === 'staged' ? Buffer.byteLength(source) : 0, chunk_count: state.chunks.size, raw_count: state.status === 'purged' ? savedRows.length : state.rows.length, stage_count: state.status === 'purged' ? savedRows.length : state.rows.length, total_count: state.mapping ? normalized.rows.length : state.rows.length, problem_count: state.status === 'purged' ? savedRows.filter(row => row.problem_codes.length).length : state.rows.filter(row => row.problem_codes.length).length, skipped_count: state.rows.filter(row => row.disposition === 'skip').length, revision: state.revision, duplicate_of: null, source_sha256: state.digest, expected_source_sha256: state.expectedHash, headers: state.status === 'purged' ? null : state.mapping ? headers : [], column_map: state.status === 'purged' ? null : state.mapping ?? {}, parser_version: state.status === 'purged' ? null : 'teaching-feedback-v1', history_from: state.history.from, history_to: state.history.to });
+  const batch = () => ({ id: batchId, source_kind: 'teaching_feedback_csv', source_name: state.status === 'purged' ? '[purged]' : 'synthetic-feedback.csv', status: state.status, expected_bytes: Buffer.byteLength(source), source_bytes: Buffer.byteLength(source), received_bytes: state.chunks.size ? [...state.chunks.values()].reduce((n, b) => n + b.byteLength, 0) : state.status === 'staged' ? Buffer.byteLength(source) : 0, chunk_count: state.chunks.size, raw_count: state.status === 'purged' ? savedRows.length : state.rows.length, stage_count: state.status === 'purged' ? savedRows.length : state.rows.length, total_count: state.mapping ? normalized.rows.length : state.rows.length, problem_count: state.status === 'purged' ? savedRows.filter(row => row.problem_codes.length).length : state.rows.filter(row => row.problem_codes.length).length, skipped_count: state.rows.filter(row => row.disposition === 'skip').length, revision: state.revision, duplicate_of: null, source_sha256: state.digest, expected_source_sha256: state.expectedHash, headers: state.status === 'purged' ? null : state.mapping ? headers : [], column_map: state.status === 'purged' ? null : state.mapping ?? {}, parser_version: state.status === 'purged' ? null : 'teaching-feedback-v1', history_from: state.history.from, history_to: state.history.to, created_at: createdAt });
   await page.route('**/rest/v1/**', async route => {
     const request = route.request(); const url = new URL(request.url()); const name = url.pathname.split('/').at(-1)!;
     if (request.method() === 'GET' || request.method() === 'HEAD' || name === 'platform_health' || name === 'get_my_course_map') return route.continue();
@@ -61,6 +64,7 @@ async function fixture(page: Page, locale: Locale, options: { actor?: 'admin' | 
       if (state.failReads) return error(options.unavailable ? 'PGRST202' : 'PGRST000');
       if (name === 'list_import_batches') return ok({ items: state.exists ? [batch()] : [], next_cursor: null, total_count: state.exists ? 1 : 0 });
       if (name === 'get_import_batch') {
+        if (state.failNextBatchRead) { state.failNextBatchRead = false; return error('PGRST000'); }
         if (state.retireOnResume) { state.retireOnResume = false; state.status = 'purged'; state.rows = []; state.mapping = null; }
         return ok(batch());
       }
@@ -89,6 +93,7 @@ async function fixture(page: Page, locale: Locale, options: { actor?: 'admin' | 
       state.status = 'sealed'; state.revision++; return ok(batch());
     }
     if (name === 'begin_import_stage') {
+      if (state.retireOnStage) { state.retireOnStage = false; state.status = 'discarded'; state.failNextBatchRead = true; return error('55000', 'Import is retired'); }
       if (state.mapping && (!isDeepStrictEqual(state.mapping, args.p_column_map) || state.history.from !== args.p_history_from || state.history.to !== args.p_history_to)) return error('22023', 'Stage retry differs');
       state.mapping = args.p_column_map; state.history = { from: args.p_history_from, to: args.p_history_to }; state.status = 'staging'; state.revision++; return ok(batch());
     }
@@ -125,10 +130,15 @@ async function selectBatch(page: Page, locale: Locale) {
   await page.getByRole('combobox', { name: c.chooseBatch, exact: true }).selectOption(batchId);
   await expect(page.locator('.import-table tbody tr')).toHaveCount(50);
 }
-async function uploadSetup(page: Page, locale: Locale, content = source, unmapped = true) {
+async function uploadSetup(page: Page, locale: Locale, content: string | { path: string } = source, unmapped = true) {
   const c = locale === 'en' ? importEn : importTh;
-  await page.locator('#import-file').setInputFiles({ name: 'synthetic-feedback.csv', mimeType: 'text/csv', buffer: Buffer.from(content) });
+  // A path is a real file on disk, so choosing it twice gives the same name, size and modified time.
+  // Each buffer becomes a new File stamped with the current time.
+  await page.locator('#import-file').setInputFiles(typeof content === 'string' ? { name: 'synthetic-feedback.csv', mimeType: 'text/csv', buffer: Buffer.from(content) } : content.path);
   await expect(page.locator('.import-file-action')).toContainText(c.chooseFileButton);
+  // The name comes from page state; the native input is emptied so the same file can be chosen again.
+  await expect(page.locator('.import-file-name')).toHaveText('synthetic-feedback.csv');
+  await expect(page.locator('#import-file')).toHaveValue('');
   await expect(page.getByRole('button', { name: c.template, exact: true })).toBeVisible();
   if (unmapped) await expect(page.locator('.import-mapping select').first()).toHaveValue('');
   await page.getByRole('button', { name: c.template, exact: true }).click();
@@ -207,6 +217,8 @@ for (const locale of ['en', 'th'] as const) {
     await page.getByLabel(c.from, { exact: true }).fill(range.from);
     await page.getByRole('checkbox', { name: c.confirmMapping }).check();
     await expect(page.getByLabel(c.from, { exact: true })).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#import-validation-summary')).toHaveAttribute('role', 'status');
+    await expect(page.locator('#import-validation-summary')).toBeEmpty();
     await surface(page); await page.locator('.import-upload').evaluate(el => el.scrollIntoView({ block: 'start' })); await capture(page, info, '01-explicit-mapping', locale);
     state.holdChunk = true;
     await page.getByRole('button', { name: c.stage, exact: true }).click();
@@ -237,6 +249,10 @@ for (const locale of ['en', 'th'] as const) {
   test(`hidden pupil mapping opens and focuses its own field error (${locale})`, async ({ page }, info) => {
     const state = await fixture(page, locale, { initial: 'empty' });
     await uploadSetup(page, locale);
+    // The live region is mounted empty, so the first failure is a content change that is announced.
+    const summary = page.locator('#import-validation-summary');
+    await expect(summary).toHaveAttribute('role', 'status');
+    await expect(summary).toBeEmpty();
     const details = page.locator('.import-student-mapping');
     await details.locator('summary').click();
     const pupil = details.getByRole('combobox').first();
@@ -249,6 +265,8 @@ for (const locale of ['en', 'th'] as const) {
     await expect(details).toHaveAttribute('open', '');
     await expect(core).toBeFocused();
     await expect(pupil).toHaveAttribute('aria-invalid', 'true');
+    await expect(summary).toHaveText(c.validationSummary);
+    await summary.locator('p').evaluate(node => node.setAttribute('data-announced', ''));
     await core.selectOption('4');
     await page.getByRole('checkbox', { name: c.confirmMapping }).check();
     await page.getByRole('button', { name: c.stage, exact: true }).click();
@@ -256,7 +274,9 @@ for (const locale of ['en', 'th'] as const) {
     await expect(pupil).toHaveAttribute('aria-invalid', 'true');
     await expect(pupil).toHaveAccessibleDescription(c.mappingRequired);
     await expect(page.locator('.import-upload [role="alert"]')).toHaveCount(0);
-    await expect(page.locator('#import-validation-summary')).toHaveAttribute('role', 'status');
+    // The same summary text comes back in a new node, so the repeated failure is announced again.
+    await expect(summary.locator('[data-announced]')).toHaveCount(0);
+    await expect(summary).toHaveText(c.validationSummary);
     expect(state.writes).toHaveLength(0);
     await surface(page, 'fieldError');
     await details.scrollIntoViewIfNeeded(); await capture(page, info, '08-pupil-field-error', locale);
@@ -269,10 +289,20 @@ for (const locale of ['en', 'th'] as const) {
     await expect(page.locator('#import-file-error')).toContainText(c.errors.invalid_csv);
     await expect(page.locator('#import-file-error')).toContainText(c.csvPosition.split('{record}')[0]);
     await expect(page.locator('#import-file')).toBeFocused();
+    // "Choose it again" needs an empty native value: the browser fires no change for the same path.
+    await expect(page.locator('#import-file')).toHaveValue('');
+    await expect(page.locator('.import-file-name')).toHaveText('synthetic-broken.csv');
+    await expect(page.locator('#import-file')).toHaveAccessibleDescription(new RegExp(literal(c.errors.invalid_csv)));
     await surface(page, 'fieldError');
     await capture(page, info, '10-file-syntax', locale);
     await page.locator('#import-file').setInputFiles({ name: 'synthetic-wide.csv', mimeType: 'text/csv', buffer: Buffer.from(Array.from({ length: 129 }, (_, i) => `H${i}`).join(',') + '\n' + Array(129).fill('x').join(',')) });
     await expect(page.locator('#import-file-error')).toContainText(c.errors.file_limits.replace('{columns}', '128'));
+    await expect(page.locator('#import-file')).toHaveValue('');
+    // The corrected file under the same name is read again and clears the file error.
+    await page.locator('#import-file').setInputFiles({ name: 'synthetic-broken.csv', mimeType: 'text/csv', buffer: Buffer.from(source) });
+    await expect(page.locator('#import-file-error')).toHaveCount(0);
+    await expect(page.locator('#import-file')).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByRole('button', { name: c.template, exact: true })).toBeVisible();
     expect(state.writes).toHaveLength(0);
   });
 
@@ -289,6 +319,38 @@ for (const locale of ['en', 'th'] as const) {
     await expect(page.locator('.import-upload > .import-error')).toHaveCount(0);
     await surface(page, 'resumeNote');
     await capture(page, info, '11-paused', locale);
+  });
+
+  test(`choosing the same file again after Pause keeps the saved batch and mapping (${locale})`, async ({ page }, info) => {
+    test.setTimeout(90_000); // Pause, read the same file again, then complete the resumed upload and staging.
+    const state = await fixture(page, locale, { initial: 'empty' });
+    const original = info.outputPath('synthetic-feedback.csv'); await writeFile(original, source);
+    await uploadSetup(page, locale, { path: original });
+    state.holdChunk = true;
+    await page.getByRole('button', { name: c.stage, exact: true }).click();
+    await expect.poll(() => Boolean(state.releaseChunk)).toBe(true);
+    await page.getByRole('button', { name: c.pause, exact: true }).click();
+    state.holdChunk = false; state.releaseChunk?.();
+    await expect(page.locator('.import-resume-note[role="status"]')).toHaveText(c.paused);
+    // A fresh upload, not Resume from the list: do what the paused note says and choose the same file again.
+    await page.locator('#import-file').setInputFiles(original);
+    // The note goes in the same render as any reset, so the checks below see the file read again.
+    await expect(page.getByText(c.paused, { exact: true })).toHaveCount(0);
+    const form = page.locator('.import-upload');
+    await expect(form.locator('.import-section-heading').filter({ hasText: c.mapping })).toContainText('36/36');
+    await expect(form.getByRole('button', { name: c.resume, exact: true })).toBeVisible();
+    await expect(form.getByText(c.resumeHelp, { exact: true })).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: c.confirmMapping })).not.toBeChecked();
+    await surface(page, 'resumeNote');
+    await form.evaluate(el => el.scrollIntoView({ block: 'start' })); await capture(page, info, '13-same-file-after-pause', locale);
+    await page.getByRole('checkbox', { name: c.confirmMapping }).check();
+    await form.getByRole('button', { name: c.resume, exact: true }).click();
+    await expect(page.getByText(c.complete, { exact: true })).toBeVisible();
+    // upload() calls begin_import_upload unless it has resumeBatchId: one call (the paused attempt) means it resumed.
+    expect(state.writes.filter(call => call.name === 'begin_import_upload')).toHaveLength(1);
+    expect(Buffer.concat([...state.chunks.values()]).toString('utf8')).toBe(source);
+    expect(state.rows).toHaveLength(120);
+    expect(state.blocked).toEqual([]);
   });
 
   test(`server pagination and filters keep selected private detail and reason (${locale})`, async ({ page }, info) => {
@@ -370,10 +432,14 @@ for (const locale of ['en', 'th'] as const) {
       await page.getByRole('combobox', { name: c.chooseBatch, exact: true }).selectOption(batchId);
       await expect(page.locator('.import-review')).toContainText(stateName === 'discarded' ? c.discardedHelp : c.purgedHelp);
       if (stateName === 'purged') {
-        await expect(page.locator('.import-review h3')).toHaveText(c.purgedName);
+        // Named by its upload date (created_at, Bangkok time), not a repeat of the badge; the Thai calendar year is checked.
+        const deletedName = locale === 'en' ? 'Deleted file \\(uploaded 29 Sept? 2026\\)' : 'ไฟล์ที่ลบแล้ว \\(อัปโหลดเมื่อ 29 ก\\.ย\\. 2569\\)';
+        await expect(page.locator('.import-review h3')).toHaveText(new RegExp(`^${deletedName}$`));
+        await expect(page.locator('.import-review .ops-badge')).toHaveText(c.state.purged);
+        await expect(page.locator(`.import-batch-picker option[value="${batchId}"]`)).toHaveText(new RegExp(`^${deletedName} · ${literal(c.state.purged)}$`));
         await expect(page.locator('.import-batch-picker select')).not.toContainText('[purged]');
         expect(state.rows).toHaveLength(0);
-      }
+      } else await expect(page.locator('.import-review h3')).toHaveText('synthetic-feedback.csv');
       await expect(page.locator('.import-review-grid')).toHaveCount(0);
       await expect(page.locator('.import-review').getByRole('button', { name: c.resume, exact: true })).toHaveCount(0);
       expect(state.writes).toHaveLength(0);
@@ -446,9 +512,46 @@ for (const locale of ['en', 'th'] as const) {
     await expect(page.locator('.import-review')).toContainText(c.purgedHelp);
     await expect(page.locator('.import-mapping select')).toHaveCount(0);
     await expect(page.locator('.import-upload').getByRole('button', { name: c.resume, exact: true })).toHaveCount(0);
+    // "Choose the original CSV again" must fire a change for the same path.
+    await expect(page.locator('.import-file-name')).toHaveText(c.noFileChosen);
+    await expect(page.locator('#import-file')).toHaveValue('');
     expect(state.writes.filter(call => call.name === 'begin_import_stage')).toHaveLength(0);
     expect(state.blocked).toEqual([]);
     await page.locator('.import-upload').scrollIntoViewIfNeeded(); await capture(page, info, '12-retired-resume', locale);
+  });
+
+  test(`retired mid-stage with a failed reload starts over instead of the stale resume (${locale})`, async ({ page }) => {
+    const state = await fixture(page, locale, { initial: 'partial-stage' });
+    await page.getByRole('combobox', { name: c.chooseBatch, exact: true }).selectOption(batchId);
+    await page.locator('.import-review').getByRole('button', { name: c.resume, exact: true }).click();
+    await page.locator('#import-file').setInputFiles({ name: 'synthetic-feedback.csv', mimeType: 'text/csv', buffer: Buffer.from(source) });
+    await expect(page.getByText(c.fixedSettings, { exact: true })).toBeVisible();
+    await page.getByRole('checkbox', { name: c.confirmMapping }).check();
+    state.retireOnStage = true; // begin_import_stage answers 'Import is retired'; the next batch read fails.
+    await page.locator('.import-upload').getByRole('button', { name: c.resume, exact: true }).click();
+    await expect(page.locator('.import-upload > .import-error')).toHaveText(c.errors.retired);
+    await expect(page.locator('.import-upload > .import-error')).toBeFocused();
+    expect(state.failNextBatchRead).toBe(false);
+    await expect(page.locator('.import-upload').getByText(c.resumeHelp, { exact: true })).toHaveCount(0);
+    await expect(page.locator('.import-review')).toContainText(c.discardedHelp);
+    await expect(page.locator('#import-file')).toHaveValue('');
+    await page.locator('#import-file').setInputFiles({ name: 'synthetic-feedback.csv', mimeType: 'text/csv', buffer: Buffer.from(source) });
+    // A fresh, unlocked file: no pinned note, an empty editable mapping and "Stage file", not "Resume".
+    await expect(page.getByRole('button', { name: c.template, exact: true })).toBeEnabled();
+    await expect(page.getByText(c.fixedSettings, { exact: true })).toHaveCount(0);
+    const teacher = page.getByRole('combobox', { name: c.fields.teacher, exact: true });
+    await expect(teacher).toBeEnabled();
+    await expect(teacher).toHaveValue('');
+    await expect(page.getByLabel(c.from, { exact: true })).toHaveValue(range.from);
+    await expect(page.locator('.import-upload').getByRole('button', { name: c.resume, exact: true })).toHaveCount(0);
+    await page.getByRole('checkbox', { name: c.confirmMapping }).check();
+    await page.locator('.import-upload').getByRole('button', { name: c.stage, exact: true }).click();
+    // The empty map is caught as field errors, never sent to the worker as a false CSV syntax problem.
+    await expect(page.getByRole('combobox', { name: c.fields.timestamp, exact: true })).toBeFocused();
+    await expect(page.locator('#import-validation-summary')).toHaveText(c.validationSummary);
+    await expect(page.locator('#import-file-error')).toHaveCount(0);
+    expect(state.writes.map(call => call.name)).toEqual(['begin_import_stage']);
+    expect(state.blocked).toEqual([]);
   });
 
   test(`retired review refreshes terminal status without repeating disposition (${locale})`, async ({ page }) => {
@@ -487,6 +590,43 @@ for (const locale of ['en', 'th'] as const) {
     expect(state.rows).toHaveLength(120);
     expect(state.blocked).toEqual([]);
     await page.locator('.import-upload').scrollIntoViewIfNeeded(); await capture(page, info, '10-pinned-recovery', locale);
+  });
+
+  test(`choosing the same file again keeps pinned settings locked; a corrected copy starts over (${locale})`, async ({ page }, info) => {
+    const state = await fixture(page, locale, { initial: 'partial-stage' });
+    const original = info.outputPath('synthetic-feedback.csv'); await writeFile(original, source);
+    await uploadSetup(page, locale, { path: original });
+    await page.getByRole('button', { name: c.stage, exact: true }).click();
+    await expect(page.getByText(c.errors.settings_pinned, { exact: true })).toBeVisible();
+    // A fresh upload, not Resume from the list: do what the alert says and choose the same file again.
+    await page.locator('#import-file').setInputFiles(original);
+    // The alert goes in the same render as any reset, so the checks below see the file read again.
+    await expect(page.getByText(c.errors.settings_pinned, { exact: true })).toHaveCount(0);
+    const form = page.locator('.import-upload');
+    const teacher = page.getByRole('combobox', { name: c.fields.teacher, exact: true });
+    await expect(teacher).toHaveValue('6');
+    await expect(teacher).toBeDisabled();
+    await expect(page.getByRole('combobox', { name: c.fields.className, exact: true })).toHaveValue('5');
+    for (const [label, day] of [[c.from, resumedRange.from], [c.to, resumedRange.to]]) {
+      await expect(page.getByLabel(label, { exact: true })).toHaveValue(day);
+      await expect(page.getByLabel(label, { exact: true })).toBeDisabled();
+    }
+    await expect(form.getByText(c.fixedSettings, { exact: true })).toBeVisible();
+    await expect(form.getByRole('button', { name: c.resume, exact: true })).toBeVisible();
+    await surface(page, 'resumeNote');
+    await form.evaluate(el => el.scrollIntoView({ block: 'start' })); await capture(page, info, '14-same-file-pinned', locale);
+    // A corrected copy saved under the same name (same size, new modified time) is a new file: nothing stays locked.
+    await writeFile(original, source.replace('Synthetic Teacher', 'Corrected Teacher'));
+    // Guarantee a later modified time even on file systems with 2-second timestamps.
+    await utimes(original, new Date(), new Date(Date.now() + 60_000));
+    await page.locator('#import-file').setInputFiles(original);
+    await expect(page.getByRole('button', { name: c.template, exact: true })).toBeEnabled();
+    await expect(teacher).toBeEnabled();
+    await expect(teacher).toHaveValue('');
+    await expect(form.getByText(c.fixedSettings, { exact: true })).toHaveCount(0);
+    await expect(form.getByRole('button', { name: c.stage, exact: true })).toBeVisible();
+    expect(state.writes.map(call => call.name)).toEqual(['begin_import_upload', 'begin_import_stage']);
+    expect(state.blocked).toEqual([]);
   });
 
   test(`wide layouts keep import review controls readable (${locale})`, async ({ page }, info) => {

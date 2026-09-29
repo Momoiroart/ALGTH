@@ -8,7 +8,7 @@ export const importEn = {
   confirmMapping: 'I checked the column mapping and history dates.', stage: 'Stage file', resume: 'Resume staging', pause: 'Pause', resumeHelp: 'Select the same original file to continue. Previously received data is kept.',
   receipt: 'Progress saved', complete: 'File staged for review.', paused: 'Paused. You can resume with the same file.', uploading: 'Saving original file…', staging: 'Preparing review rows…',
   fixedSettings: 'This batch keeps its original column mapping and history dates. Resume with the same file.',
-  discardedHelp: 'This batch was discarded. Choose the original file again to start a new batch with corrected settings.', purgedName: 'Deleted source',
+  discardedHelp: 'This batch was discarded. Choose the original file again to start a new batch with corrected settings.', purgedName: 'Deleted file (uploaded {date})',
   purgedHelp: 'The private source and rows were deleted. Counts remain for the audit record.',
   batches: 'Staged files', noBatches: 'No files staged yet.', chooseBatch: 'Choose a staged file', previous: 'Previous', next: 'Next', retry: 'Retry loading', loading: 'Loading…',
   state: { uploading: 'Upload incomplete', sealed: 'File received', staging: 'Staging incomplete', staged: 'Ready for review', duplicate: 'Duplicate file', discarded: 'Discarded', purged: 'Source deleted' },

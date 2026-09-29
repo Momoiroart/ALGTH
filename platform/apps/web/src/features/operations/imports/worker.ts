@@ -40,7 +40,9 @@ self.onmessage = (event: MessageEvent<{ kind?: 'prepare' | 'next'; bytes?: Array
     if (jsonbTextBytes(headers) > 63 * 1024) throw new Error('file_limits');
     if (event.data.mapping && event.data.historyRange) {
       if (event.data.historyRange.from < '1970-01-01' || event.data.historyRange.to > '2100-12-31') throw new Error('history_range_invalid');
-      normalizer = createTeachingFeedbackNormalizer(headers, event.data.mapping, { historyRange: event.data.historyRange });
+      // A mapping the headers cannot resolve is a settings problem, not CSV syntax: no source position.
+      try { normalizer = createTeachingFeedbackNormalizer(headers, event.data.mapping, { historyRange: event.data.historyRange }); }
+      catch (error) { throw error instanceof CsvError ? new Error('invalid_request') : error; }
       // Validate each proposal's size before any upload, without retaining a
       // full normalized copy. Original cells stay here for paged normalization.
       records.forEach((cells, index) => rowUploadPages([normalizer!.normalize(cells, index + 2)]));
@@ -52,7 +54,7 @@ self.onmessage = (event: MessageEvent<{ kind?: 'prepare' | 'next'; bytes?: Array
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
     const code = error instanceof CsvError ? ['csv_record_limit', 'csv_column_limit'].includes(error.code) ? 'file_limits' : 'invalid_csv'
-      : ['empty_file', 'file_limits', 'history_range_invalid', 'row_too_large'].includes(message) ? message : 'invalid_file';
+      : ['empty_file', 'file_limits', 'history_range_invalid', 'invalid_request', 'row_too_large'].includes(message) ? message : 'invalid_file';
     self.postMessage({ ok: false, code, ...(error instanceof CsvError ? { record: error.record, column: error.column } : {}) });
   }
 };

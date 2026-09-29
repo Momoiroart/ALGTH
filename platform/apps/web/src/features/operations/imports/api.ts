@@ -38,7 +38,7 @@ async function call(name: string, args: Json, signal?: AbortSignal, expectedActo
 
 function batch(row: Json): ImportBatch {
   return {
-    id: row.id, name: row.source_name, state: row.status, expectedBytes: row.expected_bytes,
+    id: row.id, name: row.source_name, state: row.status, createdAt: row.created_at ?? null, expectedBytes: row.expected_bytes,
     receivedBytes: row.received_bytes, totalRecords: row.expected_records ?? row.total_count ?? row.raw_count,
     stagedRecords: row.stage_count, problemRecords: row.problem_count, skippedRecords: row.skipped_count,
     revision: row.revision, duplicateOf: row.duplicate_of ?? null,

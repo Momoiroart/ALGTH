@@ -38,6 +38,18 @@ test('non-CSV failures do not invent source positions', async () => {
   expect(parser.prepare('name,note\nSynthetic,\0')).toEqual({ ok: false, code: 'invalid_file' });
 });
 
+test('an unresolvable mapping is a settings error, not a CSV syntax problem at record 1', async () => {
+  const parser = await worker();
+  const historyRange = { from: '2021-10-14', to: '2026-09-25' };
+  const narrow = 'name,note\nSynthetic,plain';
+  const wide = [Array.from({ length: 51 }, (_, index) => `Column ${index}`), Array<string>(51).fill('synthetic')].map(row => row.join(',')).join('\n');
+  // Empty (a stale locked resume), out-of-range and reused mappings.
+  for (const [text, mapping] of [[narrow, {}], [narrow, TEACHING_FEEDBACK_51_MAPPING], [wide, { ...TEACHING_FEEDBACK_51_MAPPING, teacher: 4 }]] as const)
+    expect(parser.prepare(text, { mapping, historyRange })).toEqual({ ok: false, code: 'invalid_request' });
+  expect(parser.prepare('name,note\nSynthetic,"PRIVATE', { mapping: {}, historyRange })).toEqual({ ok: false, code: 'invalid_csv', record: 2, column: 2 });
+  expect(parser.prepare(narrow, { mapping: {}, historyRange: { from: '2026-09-25', to: '2021-10-14' } })).toEqual({ ok: false, code: 'history_range_invalid' });
+});
+
 test('a multi-megabyte source cell returns row_too_large through the worker boundary', async () => {
   const parser = await worker();
   const headers = Array.from({ length: 51 }, (_, index) => `Column ${index}`);

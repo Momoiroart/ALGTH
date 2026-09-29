@@ -10,7 +10,7 @@ export type ImportPage<T> = { items: T[]; nextCursor: string | null; totalCount:
 
 /** A bounded server summary. Counts may overlap; skipped rows can have problems. */
 export type ImportBatch = {
-  id: string; name: string; state: ImportBatchState;
+  id: string; name: string; state: ImportBatchState; createdAt: string | null;
   expectedBytes: number; receivedBytes: number;
   totalRecords: number; stagedRecords: number; problemRecords: number; skippedRecords: number;
   revision: number; duplicateOf: string | null; canResume: boolean;

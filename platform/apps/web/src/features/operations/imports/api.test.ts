@@ -82,6 +82,18 @@ describe('private import API identity, cancellation and retry boundaries', () =>
     expect(result.stagedRecords).toBe(100);
   });
 
+  it('keeps the server creation time so a deleted file can be named by its date', async () => {
+    const created = '2026-09-28T18:30:00+00:00';
+    const row = { id: 'synthetic-purged', source_name: '[purged]', status: 'purged', created_at: created };
+    server = async ({ name }) => name === 'list_import_batches'
+      ? { data: { items: [row], next_cursor: null, total_count: 1 }, error: null }
+      : { data: row, error: null };
+    expect((await importApi.listBatches({})).items[0]).toMatchObject({ state: 'purged', createdAt: created });
+    expect(await importApi.loadBatch('synthetic-purged')).toMatchObject({ state: 'purged', createdAt: created });
+    server = async () => ({ data: { id: 'synthetic-undated', status: 'staged' }, error: null });
+    expect((await importApi.loadBatch('synthetic-undated')).createdAt).toBeNull();
+  });
+
   it.each(['discarded', 'purged'])('never offers Resume for a %s batch', async status => {
     server = async () => ({ data: { id: 'synthetic-retired', status }, error: null });
     const result = await importApi.loadBatch('synthetic-retired');

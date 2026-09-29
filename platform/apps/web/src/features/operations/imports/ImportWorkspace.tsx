@@ -21,7 +21,11 @@ function validHistoryDay(day: string): boolean {
 const emptyPage = <T,>(): ImportPage<T> => ({ items: [], nextCursor: null, totalCount: 0 });
 function code(error: unknown): string { return error instanceof Error ? error.message : 'request_failed'; }
 function errorText(error: string, c: ImportCopy): string { return (c.errors[error as keyof typeof c.errors] ?? c.errors.request_failed).replace('{columns}', String(MAX_IMPORT_COLUMNS)); }
-function batchName(batch: ImportBatch, c: ImportCopy): string { return batch.state === 'purged' ? c.purgedName : batch.name; }
+function batchName(batch: ImportBatch, c: ImportCopy, locale: 'th' | 'en'): string {
+  if (batch.state !== 'purged') return batch.name;
+  const created = new Date(batch.createdAt ?? '');
+  return c.purgedName.replace('{date}', Number.isNaN(created.getTime()) ? c.noValue : new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { dateStyle: 'medium', timeZone: 'Asia/Bangkok' }).format(created));
+}
 const FILE_ERRORS = new Set(['file_limits', 'invalid_file', 'invalid_csv', 'empty_file', 'row_too_large', 'wrong_file']);
 function issueText(problem: string, c: ImportCopy): string {
   const pupil = /^student_([1-8])_(orphan_details|comment_too_long)$/.exec(problem);
@@ -39,7 +43,8 @@ function Pages({ previous, next, disabled, c }: { previous?: () => void; next?: 
 }
 
 export function ImportWorkspace({ api }: { api: ImportApi }) {
-  const c = useAuth().locale === 'th' ? importTh : importEn;
+  const { locale } = useAuth();
+  const c = locale === 'th' ? importTh : importEn;
   const [page, setPage] = useState<ImportPage<ImportBatch>>(emptyPage);
   const [cursors, setCursors] = useState<string[]>([]);
   const [refresh, setRefresh] = useState(0);
@@ -71,14 +76,14 @@ export function ImportWorkspace({ api }: { api: ImportApi }) {
       <div className="import-batch-picker" aria-busy={loading}>
         <label className="ops-field">{c.chooseBatch}<select value={selected?.id ?? ''} disabled={loading || uploading || Boolean(error)} onChange={e => { const batch = page.items.find(item => item.id === e.target.value); if (batch) select(batch); }}>
           <option value="">{loading ? c.loading : c.chooseBatch}</option>
-          {selected && !page.items.some(item => item.id === selected.id) && <option value={selected.id}>{batchName(selected, c)} · {c.state[selected.state]}</option>}
-          {page.items.map(batch => <option key={batch.id} value={batch.id}>{batchName(batch, c)} · {c.state[batch.state]}</option>)}
+          {selected && !page.items.some(item => item.id === selected.id) && <option value={selected.id}>{batchName(selected, c, locale)} · {c.state[selected.state]}</option>}
+          {page.items.map(batch => <option key={batch.id} value={batch.id}>{batchName(batch, c, locale)} · {c.state[batch.state]}</option>)}
         </select></label>
         <Pages c={c} disabled={loading || uploading || Boolean(error)} previous={cursors.length ? () => setCursors(v => v.slice(0, -1)) : undefined} next={page.nextCursor ? () => setCursors(v => [...v, page.nextCursor!]) : undefined} />
       </div>
       {!loading && !error && page.totalCount === 0 && <p className="ops-muted">{c.noBatches}</p>}
     </section>
-    {selected && !uploading && <BatchReview key={selected.id} api={api} c={c} initial={selected} onResume={batch => { setResume(batch); setFileOpen(true); requestAnimationFrame(() => document.getElementById('import-file')?.focus()); }} onOriginal={id => { const known = page.items.find(item => item.id === id); setSelected(known ?? { ...selected, id, duplicateOf: null }); }} />}
+    {selected && !uploading && <BatchReview key={selected.id} api={api} c={c} locale={locale} initial={selected} onResume={batch => { setResume(batch); setFileOpen(true); requestAnimationFrame(() => document.getElementById('import-file')?.focus()); }} onOriginal={id => { const known = page.items.find(item => item.id === id); setSelected(known ?? { ...selected, id, duplicateOf: null }); }} />}
   </section>;
 }
 
@@ -93,6 +98,8 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
   const [receipt, setReceipt] = useState<ImportBatch | null>(null);
   const [error, setError] = useState('');
   const [invalidFields, setInvalidFields] = useState<Record<string, string>>({});
+  const [summaryKey, setSummaryKey] = useState(0);
+  const [resumeRetired, setResumeRetired] = useState(false);
   const [focusInvalid, setFocusInvalid] = useState('');
   const [sourcePosition, setSourcePosition] = useState<{ record?: number; column?: number } | null>(null);
   const [paused, setPaused] = useState(false);
@@ -104,10 +111,12 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
   const studentDetails = useRef<HTMLDetailsElement>(null);
   const controls = useRef<Record<string, HTMLElement | null>>({});
   const latestBatch = useRef<ImportBatch | null>(null);
+  const heldFile = useRef(''); // Name, size and modified time of `file`, read when it was chosen.
   const submitLock = useRef(false);
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
-    if (!resume) return;
+    // Leaving a list Resume forgets the held file, so picking it again starts over.
+    setResumeRetired(false); if (!resume) { heldFile.current = ''; return; }
     setReceipt(resume); latestBatch.current = resume; setDone(false); setConfirmed(false);
     if (Object.keys(resume.columnMap).length) setMapping(resume.columnMap);
     setRange(resume.historyRange);
@@ -128,10 +137,17 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
     if (!previous[field]) return previous;
     const next = { ...previous }; delete next[field]; return next;
   });
+  // After 'retired' the page's Resume snapshot is stale until a new Resume is chosen.
+  const activeResume = resumeRetired ? null : resume;
   async function inspect(next: File | null) {
     controller.current?.abort(); const task = new AbortController(); controller.current = task;
+    // The held file chosen again, as the Pause, resume and pinned-settings notes ask, keeps this form's batch and
+    // mapping. It is compared as it was when chosen (a browser may read a picked file's metadata from disk again),
+    // so a corrected copy saved under the same name has a new size or modified time and starts over.
+    const identity = next ? JSON.stringify([next.name, next.size, next.lastModified]) : '';
+    const sameFile = Boolean(file && next) && identity === heldFile.current; heldFile.current = identity;
     setFile(next); setInspection(null); setError(''); setSourcePosition(null); setPaused(false); setInvalidFields({}); setDone(false); setConfirmed(false); setProgress(null);
-    if (!resume) { setMapping({}); setReceipt(null); latestBatch.current = null; }
+    if (!activeResume && !sameFile) { setMapping({}); setReceipt(null); latestBatch.current = null; }
     if (!next) { setBusy(null); return; }
     setBusy('inspect');
     try { const result = await api.inspectFile(next, { signal: task.signal }); if (!task.signal.aborted) setInspection(result); }
@@ -139,7 +155,7 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
     finally { if (!task.signal.aborted) setBusy(null); }
   }
   const matched = IMPORT_FIELDS.filter(field => mapping[field] != null).length;
-  const currentBatch = receipt ?? resume;
+  const currentBatch = receipt ?? activeResume;
   const settingsLocked = Boolean(currentBatch?.canResume && Object.keys(currentBatch.columnMap).length);
   const fileError = FILE_ERRORS.has(error);
   const filePositionText = sourcePosition?.record ? c.csvPosition.replace('{record}', String(sourcePosition.record)).replace('{column}', sourcePosition.column ? String(sourcePosition.column) : c.noValue) : '';
@@ -173,7 +189,7 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
       else if (range.from && range.from > range.to) invalid.to = c.dateOrder;
     }
     if (!confirmed) invalid.confirm = c.confirmRequired;
-    if (Object.keys(invalid).length) { setInvalidFields(invalid); setFocusInvalid(Object.keys(invalid)[0]); return; }
+    if (Object.keys(invalid).length) { setInvalidFields(invalid); setFocusInvalid(Object.keys(invalid)[0]); setSummaryKey(v => v + 1); return; }
     if (!file || !inspection) return; // The field errors above own the user-visible path.
     submitLock.current = true; const task = new AbortController(); controller.current = task;
     setBusy('upload'); onUploading(true); setError(''); setSourcePosition(null); setPaused(false); setDone(false);
@@ -195,13 +211,13 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
           if (terminal?.state === 'discarded' || terminal?.state === 'purged') {
             latestBatch.current = terminal; setReceipt(terminal); onReceipt(terminal);
           } else { latestBatch.current = null; setReceipt(null); }
-          setFile(null); setInspection(null); setMapping({}); setRange(DEFAULT_RANGE); setConfirmed(false); setProgress(null); setInvalidFields({});
+          setFile(null); heldFile.current = ''; setInspection(null); setMapping({}); setRange(DEFAULT_RANGE); setConfirmed(false); setProgress(null); setInvalidFields({}); setResumeRetired(true);
         }
         if (failure === 'settings_pinned' && latestBatch.current) {
           setReceipt(latestBatch.current); setMapping(latestBatch.current.columnMap);
           setRange(latestBatch.current.historyRange); setConfirmed(false);
         }
-        if (failure === 'history_range_invalid') { setInvalidFields({ to: c.dateRange }); setFocusInvalid('to'); }
+        if (failure === 'history_range_invalid') { setInvalidFields({ to: c.dateRange }); setFocusInvalid('to'); setSummaryKey(v => v + 1); }
         if (e instanceof ImportSourceError) setSourcePosition({ record: e.record, column: e.column });
         setError(failure === 'history_range_invalid' ? '' : failure);
       }
@@ -220,12 +236,13 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
   const progressText = progress?.phase === 'uploading' ? c.uploading : progress?.phase === 'staging' ? c.staging : c.reading;
   const disabledReason = unavailable ? c.stageUnavailable : done ? c.stageComplete : '';
   return <form className="import-upload" onSubmit={submit} noValidate>
-    {Object.keys(invalidFields).length > 0 && <p id="import-validation-summary" className="import-resume-note" role="status">{c.validationSummary}</p>}
+    {/* Always mounted; each failed submit inserts a new node so a repeated failure is announced again. */}
+    <div id="import-validation-summary" role="status">{Object.keys(invalidFields).length > 0 && <p key={summaryKey} className="import-resume-note">{c.validationSummary}</p>}</div>
     <fieldset disabled={Boolean(busy)} aria-busy={Boolean(busy)}>
       <label className="ops-field import-file-picker" htmlFor="import-file">{c.file}<span className="import-file-action"><span>{c.chooseFileButton}</span><span className="import-file-name">{file?.name ?? c.noFileChosen}</span></span>
         <input ref={element => { fileInput.current = element; controls.current.file = element; }} id="import-file" type="file" accept=".csv,text/csv"
           aria-invalid={fileError || Boolean(invalidFields.file) || undefined} aria-describedby={fileError || invalidFields.file ? 'import-file-help import-file-error' : 'import-file-help'}
-          onChange={e => { clearInvalid('file'); void inspect(e.target.files?.[0] ?? null); }} /></label>
+          onChange={e => { const next = e.currentTarget.files?.[0] ?? null; e.currentTarget.value = ''; clearInvalid('file'); void inspect(next); }} /></label>
       <p id="import-file-help" className="ops-muted">{c.fileHelp}</p>
       {(fileError || invalidFields.file) && <p id="import-file-error" className="import-field-error">{fileError ? errorText(error, c) : invalidFields.file}{filePositionText && ` ${filePositionText}`}</p>}
       {currentBatch?.canResume && <p className="import-resume-note">{c.resumeHelp}</p>}
@@ -260,7 +277,7 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
   </form>;
 }
 
-function BatchReview({ api, c, initial, onResume, onOriginal }: { api: ImportApi; c: ImportCopy; initial: ImportBatch; onResume: (batch: ImportBatch) => void; onOriginal: (id: string) => void }) {
+function BatchReview({ api, c, locale, initial, onResume, onOriginal }: { api: ImportApi; c: ImportCopy; locale: 'th' | 'en'; initial: ImportBatch; onResume: (batch: ImportBatch) => void; onOriginal: (id: string) => void }) {
   const [batch, setBatch] = useState(initial);
   const [rows, setRows] = useState<ImportPage<ImportRowSummary>>(emptyPage);
   const [filter, setFilter] = useState<ImportRowFilter>('all');
@@ -331,7 +348,7 @@ function BatchReview({ api, c, initial, onResume, onOriginal }: { api: ImportApi
   const blocked = terminal || saving || loading || detailLoading || Boolean(error || detailError) || saveError === 'conflict' || saveError === 'retired';
   const current = detail?.record === selected ? detail : null;
   return <section className="import-review" aria-label={c.steps[2]}>
-    <div className="import-section-heading"><h3>{batchName(batch, c)}</h3><span className="ops-badge">{c.state[batch.state]}</span>{batch.canResume && !terminal && <button type="button" onClick={() => onResume(batch)} disabled={loading || Boolean(error)}>{c.resume}</button>}</div>
+    <div className="import-section-heading"><h3>{batchName(batch, c, locale)}</h3><span className="ops-badge">{c.state[batch.state]}</span>{batch.canResume && !terminal && <button type="button" onClick={() => onResume(batch)} disabled={loading || Boolean(error)}>{c.resume}</button>}</div>
     {terminal && <p className="import-resume-note" ref={terminalNoteRef} tabIndex={-1} role="status">{batch.state === 'discarded' ? c.discardedHelp : c.purgedHelp}</p>}
     {batch.state === 'duplicate' && <p>{c.duplicate} {batch.duplicateOf && <button type="button" onClick={() => onOriginal(batch.duplicateOf!)}>{c.openOriginal}</button>}</p>}
     {error && <ReadError error={error} retry={() => { focusDetail.current = true; setRefresh(v => v + 1); }} c={c} />}
