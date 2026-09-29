@@ -104,6 +104,24 @@ export function canChangeSessionType(session: Row, report: 'submitted' | 'approv
   return session.status === 'scheduled' && (report === null || report === 'submitted');
 }
 
+/**
+ * R-M (MIGRATION_PLAN 7.4): a teacher may move their own scheduled meeting while no report of it is submitted or
+ * approved (move_my_session, migration 20260930100000). `report` as for canChangeSession: unknown keeps it closed.
+ */
+export function canMoveMySession(session: Row, userId: string | undefined, report: 'submitted' | 'approved' | null | undefined): boolean {
+  return session.status === 'scheduled' && typeof userId === 'string' && session.teacher_id === userId && report === null;
+}
+
+/** The Starts range for a teacher's move: 7 days either side of the planned start, never before the cutover line. */
+export function moveMineRange(startsAt: string, cutoverAt: unknown): { min: string; max: string } {
+  const start = Date.parse(startsAt), week = 7 * 86_400_000;
+  const line = typeof cutoverAt === 'string' && Number.isFinite(Date.parse(cutoverAt)) ? Date.parse(cutoverAt) : Number.NEGATIVE_INFINITY;
+  return { min: bangkokInput(new Date(Math.max(start - week, line)).toISOString()), max: bangkokInput(new Date(start + week).toISOString()) };
+}
+
+/** A meeting's length in whole minutes. */
+export const minutesOf = (session: Row) => Math.round((Date.parse(session.ends_at) - Date.parse(session.starts_at)) / 60_000);
+
 /** set_session_type's refusals, as the type panel words them; anything else falls back to the caller's wording. */
 export function typeErrorText(error: { code?: string; message?: string }, copy: Record<'typeApproved' | 'typeLocked' | 'sessionChanged', string>,
   fallback: (error: { code?: string; message?: string }) => string): string {
@@ -119,11 +137,14 @@ export const freshReport = (check: ReportCheck) => (check.isSuccess && !check.is
 
 /** update_session's refusals as the change panel words them; anything else falls back to the caller's wording. */
 export function moveErrorText(error: { code?: string; message?: string }, copy: Record<'moveReportChanged' | 'moveTeacherUnavailable'
-  | 'moveRoomUnavailable' | 'moveLocked' | 'moveBeforeCutover' | 'sessionChanged', string>, fallback: (error: { code?: string; message?: string }) => string): string {
+  | 'moveRoomUnavailable' | 'moveLocked' | 'moveBeforeCutover' | 'sessionChanged' | 'moveTooFar' | 'moveInvalid', string>,
+  fallback: (error: { code?: string; message?: string }) => string): string {
   const known: Record<string, string> = {
     'Session has a submitted log': copy.moveReportChanged, 'Teacher unavailable': copy.moveTeacherUnavailable,
     'Room unavailable': copy.moveRoomUnavailable, 'Pay period is locked': copy.moveLocked,
     'Meeting before cutover': copy.moveBeforeCutover, 'Session unavailable': copy.sessionChanged,
+    // move_my_session's own refusals (R-M).
+    'Move too far': copy.moveTooFar, 'Invalid move': copy.moveInvalid,
   };
   return Object.hasOwn(known, error.message ?? '') ? known[error.message!] : fallback(error);
 }

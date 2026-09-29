@@ -8,7 +8,7 @@ import { SessionCalendar } from './SessionCalendar';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { RoomManager } from './RoomManager';
-import { bangkokDay, bangkokInput, bangkokMonth, canChangeSession, cutoverInputMin, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, moveErrorText, typeErrorText, type CalendarFilters } from './calendarModel';
+import { bangkokDay, bangkokInput, bangkokMonth, canChangeSession, canMoveMySession, cutoverInputMin, minutesOf, moveMineRange, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, moveErrorText, typeErrorText, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
@@ -109,7 +109,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const selected = visibleSessions.find((s) => s.id === selectedId);
   const reportStatus = useQuery({
     queryKey: ['calendar-session-report', auth.profile?.org_id, auth.session?.user.id, selected?.id],
-    enabled: admin && !unavailableText && selected?.status === 'scheduled',
+    // Admins read it for any meeting; a teacher for their own, to offer 'Move this session' (R-M).
+    enabled: (admin || (!!selected && selected.teacher_id === auth.session?.user.id)) && !unavailableText && selected?.status === 'scheduled',
     staleTime: 0,
     queryFn: async () => {
       const client = await getSupabaseClient();
@@ -174,6 +175,20 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           </dl>
           {unavailableText && <p role="alert" className="ops-flag ops-calendar-dialog-unavailable">{unavailableText}</p>}
           {dialogError && <p ref={dialogErrorElement} tabIndex={-1} role="alert" className="ops-flag">{dialogError}</p>}
+          {!admin && canMoveMySession(selected, auth.session?.user.id, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled} className="ops-workspace">
+            <details className="ops-panel"><summary>{calendarCopy.moveMine}</summary>
+              <p className="ops-muted">{calendarCopy.moveMineHelp}</p>
+              <form className="ops-form-grid" key={`mine-${selected.id}`} onSubmit={(e) => {
+                e.preventDefault(); const form = new FormData(e.currentTarget);
+                // R-M: the teacher's own move, with the same move wording as the admin's (plus its own two refusals).
+                dialogAction(() => rpc('move_my_session', { p_session: selected.id, p_starts_at: bangkokInputToIso(String(form.get('start'))), p_minutes: Number(form.get('minutes')) }),
+                  (error) => moveErrorText(error, calendarCopy, (other) => other.code === '23P01' ? copy.conflict : friendlyError(other, copy)));
+              }}>
+                <label className="ops-field">{calendarCopy.start}<input type="datetime-local" name="start" required min={moveMineRange(selected.starts_at, cutover).min} max={moveMineRange(selected.starts_at, cutover).max} defaultValue={bangkokInput(selected.starts_at)} /></label>
+                <label className="ops-field">{calendarCopy.minutes}<input type="number" name="minutes" required min={15} max={480} step={5} defaultValue={minutesOf(selected)} /></label>
+                <button type="submit">{calendarCopy.save}</button>
+              </form></details>
+          </fieldset>}
           {admin && canChangeSession(selected, now, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.manage}</summary><form className="ops-form-grid" key={selected.id} onSubmit={(e) => {
               e.preventDefault(); const form = new FormData(e.currentTarget);

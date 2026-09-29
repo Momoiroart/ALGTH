@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
+import { canMoveMySession, minutesOf, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { SessionCalendar } from './SessionCalendar';
@@ -202,5 +202,29 @@ describe('cutoverInputMin (Claude 30 Sep 05:07 P3)', () => {
     expect(cutoverInputMin(line, '2026-10-01T10:00', '2026-10-01T10:00')).toBeUndefined();
     expect(cutoverInputMin(line, '2026-10-01T10:00', '2026-10-02T10:00')).toBe('2026-10-06T00:00');
     for (const unread of [undefined, null, '', 'not a date', 42]) expect(cutoverInputMin(unread, '2026-10-01T10:00', '2026-10-02T10:00')).toBeUndefined();
+  });
+});
+
+describe('R-M: a teacher moves their own meeting (MIGRATION_PLAN 7.4)', () => {
+  const mine = { id: 's1', status: 'scheduled', teacher_id: 't1', starts_at: '2026-10-08T03:00:00Z', ends_at: '2026-10-08T04:30:00Z' };
+  it('offers the move only on the teacher\'s own scheduled meeting with no submitted or approved report', () => {
+    expect(canMoveMySession(mine, 't1', null)).toBe(true);
+    for (const report of ['submitted', 'approved', undefined] as const) expect(canMoveMySession(mine, 't1', report), String(report)).toBe(false);
+    expect(canMoveMySession(mine, 't2', null)).toBe(false);
+    expect(canMoveMySession(mine, undefined, null)).toBe(false);
+    expect(canMoveMySession({ ...mine, status: 'cancelled' }, 't1', null)).toBe(false);
+  });
+  it('keeps Starts within 7 days of the planned start and never before the cutover line, and reads the length', () => {
+    expect(moveMineRange(mine.starts_at, undefined)).toEqual({ min: '2026-10-01T10:00', max: '2026-10-15T10:00' });
+    expect(moveMineRange(mine.starts_at, '2026-10-05T17:00:00Z')).toEqual({ min: '2026-10-06T00:00', max: '2026-10-15T10:00' });
+    expect(moveMineRange(mine.starts_at, 'not a date')).toEqual({ min: '2026-10-01T10:00', max: '2026-10-15T10:00' });
+    expect(minutesOf(mine)).toBe(90);
+  });
+  it("words move_my_session's own refusals", () => {
+    const copy = { moveReportChanged: 'a', moveTeacherUnavailable: 'b', moveRoomUnavailable: 'c', moveLocked: 'd', moveBeforeCutover: 'e', sessionChanged: 'f',
+      moveTooFar: 'g', moveInvalid: 'h' };
+    expect(moveErrorText({ code: '22023', message: 'Move too far' }, copy, () => 'x')).toBe('g');
+    expect(moveErrorText({ code: '22023', message: 'Invalid move' }, copy, () => 'x')).toBe('h');
+    expect(moveErrorText({ code: '23P01' }, copy, () => 'x')).toBe('x');
   });
 });
