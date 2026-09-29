@@ -234,6 +234,9 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
     await writeFile(join(run.folder, 'room-sharing.json'), JSON.stringify(sharing, null, 1));
     throw new MigrationError('room_shared_mismatch');
   }
+  // Both checks passed: an earlier refusal's list is gone, so it never looks current (Claude 06:21 R8 P3).
+  await rm(join(run.folder, 'duplicate-codes.json'), { force: true });
+  await rm(join(run.folder, 'room-sharing.json'), { force: true });
   // One apply at a time per run folder (review P3): a second one stops before it signs in. The lock names its process,
   // so a lock left by a crash or Ctrl+C (its process gone) is taken over instead of blocking every later apply.
   const lock = join(run.folder, 'apply.lock');

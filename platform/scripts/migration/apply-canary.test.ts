@@ -216,6 +216,14 @@ describe('R8 canary: apply', { timeout: 60_000 }, () => {
     expect(await run(folder, ['apply', '--step', 'rooms'])).toEqual({ status: 1, out: [], err: ['error room_shared_mismatch'] });
     expect(seen.length, 'no request reached the target').toBe(before);
     expect(JSON.parse(readFileSync(join(folder, 'room-sharing.json'), 'utf8'))).toEqual([['room:r1', 'room:r2']]);
+    // Any step is refused the same way (Claude 06:21 R8 P3), and once the rows agree the old list is removed.
+    expect(await run(folder, ['apply', '--step', 'teachers'])).toEqual({ status: 1, out: [], err: ['error room_shared_mismatch'] });
+    writeFileSync(join(folder, 'workbook', `${TABS.rooms.name}.csv`), tabText({ ...TABS.rooms,
+      rows: [{ row_id: 'room:r1', room: 'Test Room 1', shared: 'yes' }, { row_id: 'room:r2', room: 'Test Room 1', shared: 'yes' }] }));
+    mode = 'clean';
+    expect((await run(folder, ['apply', '--step', 'teachers'])).status).toBe(0);
+    mode = 'ok';
+    expect(readdirSync(folder)).not.toContain('room-sharing.json');
   });
   it("removes the last attempt's clash list when a re-run has none (Claude 04:22 R8 P3 #4)", async () => {
     const folder = runFolder('run-clashes-cleared');

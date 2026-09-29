@@ -526,3 +526,20 @@ describe("Claude's 05:17 R4 P3 #3: code-shaped codes in the clash file", () => {
     expect(run.ctx.clashes.map((clash) => clash.other_code)).toEqual(['id101', '?']);
   });
 });
+
+describe("Claude's 06:21 review of R8: the server's placement", () => {
+  const saturdays = ['2026-10-10', '2026-10-17', '2026-10-24', '2026-10-31'];
+  const run = (classes: PlanClass[]) => {
+    const { ctx } = context('real-data');
+    ctx.plan = { ...plan, classes };
+    ctx.decisions = { ...decisions(), running: new Map(classes.map(row => [row.row_id, { decision: 'run' }])) };
+    ctx.state.classes = Object.fromEntries(classes.map((row, i) => [row.row_id, `c${i}`]));
+    return ctx;
+  };
+  const at = (code: string, start: string, minutes: number, extra: Partial<PlanClass> = {}): PlanClass =>
+    ({ ...plan.classes[0], row_id: `cls:${code}`, code, room_row: null, pattern: [{ day: 6, start, minutes }], parts: { days: [6], start, minutes }, ...extra });
+  it('lists only the meeting the server refuses in a chain: B meets, since A was never made', () => {
+    const clashes = runClashes(run([at('ab12', '10:00', 90), at('zz99', '11:00', 60), at('yy88', '11:45', 60)]));
+    expect(clashes).toEqual(saturdays.map(date => ({ row_id: 'cls:zz99', date, start: '11:00', type: 'teacher', other_code: 'ab12' })));
+  });
+});

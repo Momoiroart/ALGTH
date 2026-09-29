@@ -122,7 +122,8 @@ The full run steps for the Owner are in docs/runbooks/migration-runs.md.
     - `--dry-run` asks for a dry run and keeps no counts. It also checks this run's classes against each other from their weekly slots, since the server sees only existing meetings. It needs the classes step's state.
       - It compares what the server compares: the teacher by ref or by login email (two applications of one person), the room by the ID the rooms step created, and only the dates both classes meet.
       - A room is shared as the target keeps it: the dry run reads each room's ID and sharing flag (`db_request_failed` for a reply of another shape).
-      - A clash is listed on the later class in plan order (the one the server refuses), once per meeting.
+      - It places the meetings as the server does: classes in plan order, each over its dates and slots. A meeting that clashes with one already placed is listed on its own class and never placed, so in a chain (Z, A over Z, B over A only) only A is listed.
+  - A passing apply removes an earlier refusal's `duplicate-codes.json` and `room-sharing.json`.
   - `close`: closes the run with the counts of all steps.
 - Files in the run folder, replaced on each attempt:
   - `apply-<step>[-dry-run]-issues.json` lists refused or missing rows by row ID and code (a SQLSTATE or `missing`), never a value.
