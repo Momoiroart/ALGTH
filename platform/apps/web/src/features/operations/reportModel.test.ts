@@ -1,12 +1,59 @@
 import { describe, expect, it } from 'vitest';
-import { groupReports, reportableSessions } from './reportModel';
+import { groupReports, hasNoPayTemplate, reportableSessions, urgentClassError, reportDisplayStatus } from './reportModel';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '../auth/AuthProvider';
 import { PayTab } from './PayTab';
 import { LogForm } from './LogsTab';
+import { MemoryRouter } from 'react-router';
 import type { OpsData } from './useOps';
+import { reportsEn } from '../../i18n/reports.en';
+import { reportsTh } from '../../i18n/reports.th';
+
+describe.each([['en', reportsEn], ['th', reportsTh]] as const)('urgent meeting advice (%s)', (_locale, copy) => {
+  it('distinguishes conflicts, limits, locked periods and correctable fields', () => {
+    const cases = [
+      [{ code: '23P01', message: 'private database constraint detail' }, copy.customConflict],
+      [{ code: '22023', message: 'Too many unscheduled sessions today' }, copy.customLimit],
+      [{ code: '42501', message: 'Pay period is locked' }, copy.customLocked],
+      [{ code: '22023', message: 'Invalid class name' }, copy.customNameError],
+      [{ code: '42501', message: 'Class access denied' }, copy.customClassError],
+      [{ code: '22023', message: 'Room unavailable' }, copy.customRoomError],
+    ] as const;
+    for (const [error, expected] of cases) expect(urgentClassError(error, copy)).toBe(expected);
+  });
+  it('gives neutral localized guidance for unknown or missing errors without exposing server details', () => {
+    for (const error of [undefined, {}, { code: '22023', message: 'unrecognized private constraint value' },
+      { code: '42501', message: 'Teacher required' }, { message: 'Failed to fetch' }]) {
+      expect(urgentClassError(error, copy)).toBe(copy.customError);
+    }
+    // A common validation code alone must not falsely claim a timetable clash.
+    expect(urgentClassError({ code: '22023' }, copy)).not.toBe(copy.customConflict);
+  });
+});
+
+describe('missing pay-template notice', () => {
+  it('warns when no scheduled template exists or regular pay has no course level', () => {
+    expect(hasNoPayTemplate(undefined)).toBe(true);
+    for (const course_levels of [undefined, null, []]) {
+      expect(hasNoPayTemplate({ pay_kind: 'regular', course_levels })).toBe(true);
+    }
+  });
+  it('does not claim the known regular-pay level is missing, even for mixed levels', () => {
+    expect(hasNoPayTemplate({ pay_kind: 'regular', course_levels: ['L1'] })).toBe(false);
+    expect(hasNoPayTemplate({ pay_kind: 'regular', course_levels: ['L1', 'L2'] })).toBe(false);
+  });
+  it('does not require course levels for IL or CUD rates', () => {
+    for (const pay_kind of ['IL', 'CUD']) {
+      expect(hasNoPayTemplate({ pay_kind, course_levels: [] })).toBe(false);
+    }
+  });
+  it('does not treat teaching-assistant or English bonuses as a substitute for a regular base rate', () => {
+    expect(hasNoPayTemplate({ pay_kind: 'regular', course_levels: [], is_ta: true, english: true })).toBe(true);
+    expect(hasNoPayTemplate({ pay_kind: 'regular', course_levels: ['L1'], is_ta: true })).toBe(false);
+  });
+});
 
 describe('reportable real sessions', () => {
   const sessions = [
@@ -41,7 +88,7 @@ describe('grouped report history', () => {
   it('renders real income component details for drafts, submissions, approvals and returned reports', () => {
     const logs = ['draft', 'submitted', 'approved', 'rejected'].map((status, i) => ({ id: String(i), status, session_id: String(i), author_id: 'teacher', lessons: ['synthetic-lesson'], present: 1, total: 2, note: 'Synthetic report note', payable: status === 'approved', pay_amount: 456, review_reason: status === 'rejected' ? 'Synthetic review reason' : '' }));
     const data = { teaching_logs: logs, sessions: logs.map(l => ({ id: l.id, class_id: 'class', starts_at: '2026-01-02T00:00:00Z', ends_at: '2026-01-02T01:30:00Z', pay_kind: 'regular' })), classes: [{ id: 'class', name: 'Synthetic class' }], profiles: [{ id: 'teacher', display_name: 'Demo Teacher' }], pay_rates: [], payouts: [] } as unknown as OpsData;
-    const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale: 'en', children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }));
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { children: createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale: 'en', children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }) }));
     for (const status of ['draft', 'submitted', 'approved', 'rejected']) expect(html).toContain(`data-status="${status}"`);
     expect(html).toContain('Synthetic review reason');
     expect(html).toContain('Synthetic report note');
@@ -52,8 +99,37 @@ describe('grouped report history', () => {
   });
 });
 
+describe.each([['en', reportsEn], ['th', reportsTh]] as const)('cancelled history and report destination (%s)', (locale, copy) => {
+  it.each(['draft', 'rejected'])('shows neutral retained %s history and no editable/payable instruction', (status) => {
+    const data = { teaching_logs: [{ id: 'log', status, session_id: 'session', author_id: 'teacher', present: 1, total: 1 }],
+      sessions: [{ id: 'session', class_id: 'class', status: 'cancelled', starts_at: '2026-09-01T02:00:00Z', ends_at: '2026-09-01T03:30:00Z' }],
+      classes: [{ id: 'class', name: 'Synthetic cancelled class' }], profiles: [], pay_rates: [], payouts: [] } as unknown as OpsData;
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { children: createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale, children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }) }));
+    const report = html.match(/<article class="report-item"[^]*?<\/article>/)?.[0];
+    expect(report).toContain(copy.cancelledHistory);
+    expect(report).toContain(copy.cancelledAmount);
+    expect(report).toContain(copy.cancelledReportHelp);
+    expect(report).not.toContain(copy.changes);
+    expect(report).not.toContain(copy.resubmitHelp);
+    expect(report).not.toContain(copy.pendingAmount);
+    expect(reportDisplayStatus({ status }, { status: 'cancelled' })).toBe('cancelled-history');
+    expect(reportDisplayStatus({ status: 'approved' }, { status: 'cancelled' })).toBe('approved');
+    expect(reportDisplayStatus({ status: 'rejected' }, { status: 'scheduled' })).toBe('rejected');
+  });
+  it('opens the linked class reports, including approvals, without another class leaking into the list', () => {
+    const data = { teaching_logs: ['chosen', 'other'].map(id => ({ id, status: 'approved', session_id: id, author_id: 'teacher', present: 1, total: 1, note: `synthetic-note-${id}` })),
+      sessions: ['chosen', 'other'].map(id => ({ id, class_id: id, status: 'scheduled', starts_at: '2026-09-01T02:00:00Z', ends_at: '2026-09-01T03:30:00Z' })),
+      classes: ['chosen', 'other'].map(id => ({ id, name: `Synthetic ${id}` })), profiles: [], pay_rates: [], payouts: [] } as unknown as OpsData;
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/admin/pay?class=chosen'], children: createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale, children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }) }));
+    expect(html).toContain('synthetic-note-chosen');
+    expect(html).not.toContain('synthetic-note-other');
+    expect(html).toContain('data-status="approved"');
+  });
+});
+
 describe('historical report form roster', () => {
   const data = {
+    classes: [{ id: 'class', needs_admin_review: false }],
     class_members: [
       { class_id: 'class', student_id: 'early', joined_at: '1998-01-01T00:00:00Z' },
       { class_id: 'class', student_id: 'later', joined_at: '1999-01-03T00:00:00Z' },

@@ -6,6 +6,7 @@ export const opsEn = {
   tabs: { classes: 'Classes', calendar: 'Calendar', logs: 'Class logs', pay: 'Income & pay', audit: 'Audit history' },
   loading: 'Loading school operations…',
   loadError: 'Operations are unavailable right now.',
+  refreshError: 'Could not refresh the list. Your screen is kept here. Try again to reload; saved changes will not be sent twice.',
   retry: 'Try again',
   saved: 'Saved',
   saveError: 'Could not save. Check your permission, the required fields and schedule conflicts. Nothing partial was saved.',

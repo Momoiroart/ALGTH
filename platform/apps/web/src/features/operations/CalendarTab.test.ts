@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import { CalendarTab } from './CalendarTab';
 import type { OpsData } from './useOps';
@@ -21,7 +22,10 @@ describe('calendar role-view scope', () => {
       { id: 'other-session', class_id: 'other', teacher_id: 'other-teacher', starts_at, ends_at, status: 'scheduled' },
     ],
   } as unknown as OpsData;
-  const render = (admin: boolean, path = '/teach/calendar') => renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] }, createElement(CalendarTab, { data, admin, run: async () => true })));
+  const render = (admin: boolean, path = '/teach/calendar') => renderToStaticMarkup(
+    createElement(QueryClientProvider, { client: new QueryClient() },
+      createElement(MemoryRouter, { initialEntries: [path] },
+        createElement(CalendarTab, { data, admin, run: async () => true }))));
   it('shows only assigned sessions in the teacher view of a dual-role user', () => {
     const html = render(false);
     expect(html).toContain('My synthetic class');

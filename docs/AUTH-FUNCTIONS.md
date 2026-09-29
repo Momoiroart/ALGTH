@@ -1,13 +1,14 @@
 # Account Edge functions
 
-All six functions require a Bearer JWT verified with Auth getUser. Database writes use the service-role key only from the Edge runtime environment. No credentials or provider errors are logged. CORS uses exact origins from ALLOWED_ORIGINS (comma separated); defaults cover local ports 5175 and 4175. Configure explicit origins for any hosted deployment. STUDENT_LOGIN_DOMAIN defaults to students.algorithmics.invalid and must match the frontend username mapping.
+All seven functions require a Bearer JWT verified with Auth getUser. Database writes use the service-role key only from the Edge runtime environment. No credentials or provider errors are logged. CORS uses exact origins from ALLOWED_ORIGINS (comma separated); defaults cover loopback ports 5175, 4175 and 5176. Configure explicit origins for any hosted deployment. STUDENT_LOGIN_DOMAIN defaults to students.algorithmics.invalid and must match the frontend username mapping.
 
 POST JSON contracts:
 
 - change-student-password: {password}; active student only, 6-128 characters. Auth must succeed before the forced-change flag clears.
-- provision-students: {class_id, students:[{username,display_name}]}; 1-25 students, own active class for teachers or organization admin. Returns cards:[{user_id,username,temporary_password}]. Auth users are compensated on database/batch failure. A cleanup failure returns provision_cleanup_required and requires administrator investigation; it is not reported as success.
-- reset-student-password: {student_id}; scoped teacher/admin. Returns temporary_password. Raises the password/onboarding gates before Auth changes; failed Auth update leaves the gates raised. Teachers cannot reset dual-role adult accounts.
-- invite-parent: {student_id,email}; scoped teacher/admin. Returns a token and expires_in_seconds=259200. Only a SHA256 digest and normalized intended recipient email are stored. No email is sent automatically.
+- provision-students: {class_id, students:[{username,display_name}]}; 1-25 students, same-organization admin only, active or paused class (including a pending urgent class). Teachers are denied before any Auth write. Returns cards:[{user_id,username,temporary_password}]. Auth users are compensated on database/batch failure. A cleanup failure returns provision_cleanup_required and requires administrator investigation; it is not reported as success.
+- provision-teacher: {email,display_name}; same-organization admin only. Creates a disposable-password teacher account without assigning any class.
+- reset-student-password: {student_id}; same-organization admin, or teacher of an active/paused, admin-confirmed class containing that pupil. Returns temporary_password. Raises the password/onboarding gates before Auth changes; failed Auth update leaves the gates raised. Teachers cannot reset dual-role adult accounts.
+- invite-parent: {student_id,email}; same scope as password reset. Returns a token and expires_in_seconds=259200. Only a SHA256 digest and normalized intended recipient email are stored. No email is sent automatically.
 - accept-parent-invite: {token}; confirmed Auth email must match the recipient. The service-only transaction locks and consumes the unexpired invite once, creates/validates the organization profile and parent role, and links the child. Students cannot become guardians through this function.
 - freeze-account: {user_id,frozen:boolean}; same-organization admin, excluding self. Freezing first revokes profile access, then bans Auth; unfreezing first lifts the Auth ban, then grants profile access.
 
@@ -32,3 +33,7 @@ These checks do not send emails, use real identities, or contact any backend. Lo
 - Origin `http://127.0.0.1:5178` is rejected with 403 `origin_not_allowed`. That composed preview remains suitable for viewing pages, not account actions. Temporary GPT5175 preview was stopped to release the port to Claude's polish gate.
 - Full pgTAP before and after: **not green**. Nine suites pass; learning suite passes its first 21 assertions, then `learning.test.sql:24` sees multiple progress rows. The demo ready student already has progress for a different lesson from the fixture. Existing activity was preserved; Claude owns the requested test-isolation fix. This failure predates the Edge run and is identical afterward.
 - Evidence: `review/2026-09-27_2018_roles-and-sun/account-verification.html` and local-only `account-origin-check.mjs`. Earlier screenshots remain dated captures, not certification of Claude's changing polish checkout.
+
+## Staff-parent refusal response — 28 September 2026
+
+The accept-parent-invite handler maps only SQLSTATE 42501 with message `Staff accounts cannot be parents` to HTTP 403 `{error:"staff_account"}`. Other failures retain existing generic behavior; raw messages are not exposed. All 36 handler unit checks pass. Claude's 080000 policy and family message are source-approved but not adopted/applied here yet; actual staff-refusal end-to-end validation follows that integration.

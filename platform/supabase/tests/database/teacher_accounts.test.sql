@@ -22,10 +22,9 @@ select lives_ok($$select public.provision_teacher_record('00000000-0000-4000-800
 select is((select org_id::text||'|'||display_name||'|'||status from public.profiles where id='00000000-0000-4000-8000-000000000901'),'11111111-1111-4111-8111-111111111111|New Teacher|active','profile in the admin''s school, name trimmed');
 select is((select array_agg(role order by role) from public.user_roles where user_id='00000000-0000-4000-8000-000000000901'),array['teacher'],'only the teacher role is granted');
 select lives_ok($$select public.provision_teacher_record('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000901','New Teacher')$$,'repeating the call is harmless');
--- Existing accounts: an adult of the same school may also teach; other schools, frozen accounts and children may not.
-select lives_ok($$select public.provision_teacher_record('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000006','Ignored Name')$$,'a parent of the same school can also become a teacher');
-select is((select display_name from public.profiles where id='00000000-0000-4000-8000-000000000006'),'Demo Parent A','existing profile name is kept');
-select ok(exists(select 1 from public.user_roles where user_id='00000000-0000-4000-8000-000000000006' and role='parent'),'existing parent role is kept');
+-- Existing accounts: parents (Owner 28 Sep: staff are never parents), other schools, frozen accounts and children may not become teachers.
+select throws_ok($$select public.provision_teacher_record('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000006','Ignored Name')$$,'42501','Parent accounts cannot be staff','a parent account cannot also become a teacher');
+select is((select array_agg(role order by role) from public.user_roles where user_id='00000000-0000-4000-8000-000000000006'),array['parent'],'the parent keeps only the parent role');
 select throws_ok($$select public.provision_teacher_record('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000010','Other School')$$,'42501',null,'an account from another school cannot be taken over');
 select throws_ok($$select public.provision_teacher_record('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000005','Child')$$,'42501',null,'a student login never becomes staff');
 update public.profiles set status='frozen' where id='00000000-0000-4000-8000-000000000003';

@@ -10,6 +10,8 @@ import './denseDay.css';
 
 export interface DenseDayAgendaProps extends DenseDayInput {
   locale: 'en' | 'th';
+  /** Month data has not loaded; do not describe unknown results as empty. */
+  unavailableText?: string;
   onSelectSession: (session: Record<string, any>) => void;
   /** Resolve a multi-course class from the caller's existing class_courses data. */
   courseForSession?: (session: Record<string, any>) => string;
@@ -39,21 +41,21 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   return <section className="dense-day-agenda" aria-labelledby={`${id}-title`}>
     <header className="dense-day-heading">
       <div><h2 id={`${id}-title`}><time dateTime={validDate ? props.selectedDate : undefined}>{dateLabel}</time></h2><small>{copy.timezone}</small></div>
-      <p className="dense-day-total"><strong>{number(entries.length)}</strong> {copy.sessions}<span aria-hidden="true"> · </span>{number(countDenseClasses(entries))} {copy.classes}</p>
+      <p className="dense-day-total">{props.unavailableText ? <span>{props.unavailableText}</span> : <><strong>{number(entries.length)}</strong> {copy.sessions}<span aria-hidden="true"> · </span>{number(countDenseClasses(entries))} {copy.classes}</>}</p>
     </header>
     <div className="dense-day-controls">
       <label className="dense-day-search"><span>{copy.search}</span><span className="dense-day-search-input"><Search size={18} aria-hidden="true" /><input type="search" value={query} placeholder={copy.searchPlaceholder} onChange={(event) => setQuery(event.target.value)} /></span></label>
       <label className="dense-day-branch"><span>{copy.branch}</span><select value={branchKey} onChange={(event) => setBranchKey(event.target.value)}>
-        <option value="">{copy.allBranches} · {number(entries.length)}</option>
+        <option value="">{copy.allBranches} · {props.unavailableText ? '—' : number(entries.length)}</option>
         {branches.map((branch) => <option key={branch.key} value={branch.key}>{branchName(branch)} · {number(branch.sessionCount)}</option>)}
-        {selectedBranchAbsent && <option value={branchKey}>{absentBranchName} · {number(0)}</option>}
+        {selectedBranchAbsent && <option value={branchKey}>{absentBranchName} · {props.unavailableText ? '—' : number(0)}</option>}
       </select></label>
     </div>
     <div className="dense-day-result-line">
-      <p role="status" aria-live="polite" aria-atomic="true">{copy.showing} {number(filtered.length)} {copy.of} {number(entries.length)} {copy.sessions}</p>
+      <p role={props.unavailableText ? undefined : 'status'} aria-live={props.unavailableText ? 'off' : 'polite'} aria-atomic="true">{props.unavailableText ?? <>{copy.showing} {number(filtered.length)} {copy.of} {number(entries.length)} {copy.sessions}</>}</p>
       {(query || branchKey) && <button type="button" onClick={() => { setQuery(''); setBranchKey(''); }}>{copy.clearFilters}</button>}
     </div>
-    {entries.length === 0 ? <p className="dense-day-empty">{copy.noSessions}</p>
+    {props.unavailableText ? null : entries.length === 0 ? <p className="dense-day-empty">{copy.noSessions}</p>
       : filtered.length === 0 ? <p className="dense-day-empty">{copy.noMatches}</p>
         : <div className="dense-day-groups">{groups.map((group) => <section className="dense-day-group" key={group.key} aria-labelledby={`${id}-${group.key}`}>
           <h3 id={`${id}-${group.key}`}><MapPin size={18} aria-hidden="true" /><span>{branchName(group)}</span><small>{number(group.sessionCount)} {copy.sessions}</small></h3>

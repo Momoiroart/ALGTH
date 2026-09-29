@@ -82,3 +82,10 @@ export function gridRange(weeks: CalendarDay[][]) {
   const after = new Date(Date.parse(`${last}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
   return { from: new Date(`${first}T00:00:00+07:00`).toISOString(), to: new Date(`${after}T00:00:00+07:00`).toISOString() };
 }
+
+/** Owner 28 Sep: a teacher or admin account can never also be a parent (the database enforces it). */
+export const isStaffAccount = (roles: readonly string[]) => roles.some(role => role === 'teacher' || role === 'admin');
+
+/** Why accept-parent-invite failed, from its JSON error body: 'staff' when the account is a staff account. */
+export const inviteFailure = (body: unknown): 'staff' | 'other' =>
+  typeof body === 'object' && body !== null && (body as { error?: unknown }).error === 'staff_account' ? 'staff' : 'other';

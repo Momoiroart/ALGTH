@@ -1,24 +1,96 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../auth/AuthProvider';
+import { calendarEn } from '../../i18n/calendar.en';
+import { calendarTh } from '../../i18n/calendar.th';
 import { CalendarTab } from './CalendarTab';
 import { useCalendarData } from './calendarData';
-import { bangkokDay, bangkokMonth } from './calendarModel';
+import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import { useOpsAction, useOpsCopy } from './useOps';
 
 /** Keeps navigation state while loading only the selected calendar month. */
 export function CalendarWorkspace({ admin }: { admin: boolean }) {
+  const auth = useAuth();
   const copy = useOpsCopy();
-  const [month, setMonth] = useState(() => bangkokMonth(Date.now()));
-  const [selectedDate, setSelectedDate] = useState(() => bangkokDay(Date.now()));
+  const calendarCopy = auth.locale === 'en' ? calendarEn : calendarTh;
+  const [initial] = useState(() => {
+    const day = bangkokDay(Date.now());
+    const currentMonth = day.slice(0, 7);
+    const boundedMonth = currentMonth < MIN_CALENDAR_MONTH ? MIN_CALENDAR_MONTH
+      : currentMonth > MAX_CALENDAR_MONTH ? MAX_CALENDAR_MONTH : currentMonth;
+    return { month: boundedMonth, day: currentMonth === boundedMonth ? day : `${boundedMonth}-01` };
+  });
+  const [month, setMonth] = useState(initial.month);
+  const [selectedDate, setSelectedDate] = useState(initial.day);
   const query = useCalendarData(month);
   const action = useOpsAction(() => query.refetch());
-  if (query.isPending) return <p role="status">{copy.loading}</p>;
-  if (query.isError) return <><p role="alert">{copy.loadError}</p><button type="button" onClick={() => void query.refetch()}>{copy.retry}</button></>;
+  const retry = useRef<HTMLButtonElement>(null);
+  const workspace = useRef<HTMLDivElement>(null);
+  const retrying = useRef(false);
+  const retryGeneration = useRef(0);
+  const previousError = useRef(false);
+  const [retryBusy, setRetryBusy] = useState(false);
+  const [errorAttempt, setErrorAttempt] = useState(0);
+  const [recovered, setRecovered] = useState(false);
+  const hasError = query.isError || query.monthError;
+  async function retryCalendar() {
+    if (retrying.current) return;
+    const generation = ++retryGeneration.current;
+    retrying.current = true;
+    setRetryBusy(true);
+    setRecovered(false);
+    try {
+      const results = await (query.isError ? query.refetch() : query.retryMonth());
+      if (generation !== retryGeneration.current) return;
+      const failed = Array.isArray(results) ? results.some(result => result.isError) : results.isError;
+      if (failed) {
+        retrying.current = false;
+        setErrorAttempt(value => value + 1);
+        requestAnimationFrame(() => retry.current?.focus());
+      }
+    } catch {
+      if (generation !== retryGeneration.current) return;
+      retrying.current = false;
+      setErrorAttempt(value => value + 1);
+      requestAnimationFrame(() => retry.current?.focus());
+    } finally { if (generation === retryGeneration.current) setRetryBusy(false); }
+  }
+  useEffect(() => {
+    if (hasError && !previousError.current && document.activeElement === document.body)
+      requestAnimationFrame(() => retry.current?.focus());
+    if (!hasError && !!query.data && !query.monthPending && !retryBusy && retrying.current) {
+      retrying.current = false;
+      setRecovered(true);
+      requestAnimationFrame(() => workspace.current?.querySelector<HTMLInputElement>('.calendar-month-control input')?.focus());
+    }
+    if (hasError) setRecovered(false);
+    previousError.current = hasError;
+  }, [hasError, !!query.data, query.monthPending, retryBusy]);
+  if (query.isPending && !query.data) return <p role="status">{copy.loading}</p>;
+  if (query.isError && !query.data) return <><p key={errorAttempt} role="alert">{copy.loadError}</p><button ref={retry} type="button" disabled={retryBusy} onClick={() => void retryCalendar()}>{copy.retry}</button></>;
   return <>
     {action.message && <p role="status" className="ops-message">{action.message}</p>}
-    <fieldset disabled={action.busy} className="ops-workspace">
-      <CalendarTab data={query.data} run={action.run} admin={admin} month={month}
+    {recovered && <p role="status" className="ops-calendar-recovered">{calendarCopy.recovered}</p>}
+    {query.monthPending && <p role="status">{copy.loading}</p>}
+    {hasError && <div key={errorAttempt} role="alert"><p>{copy.loadError}</p><button ref={retry} type="button" disabled={retryBusy} onClick={() => void retryCalendar()}>{copy.retry}</button></div>}
+    <div ref={workspace} className="ops-workspace" aria-busy={query.monthPending || retryBusy}>
+      <CalendarTab data={query.data!} run={action.run} admin={admin} month={month}
         selectedDate={selectedDate} onSelectDate={setSelectedDate}
-        onMonthChange={value => { setMonth(value); setSelectedDate(`${value}-01`); }} />
-    </fieldset>
+        unavailableText={hasError ? copy.loadError : query.monthPending ? copy.loading : undefined}
+        mutationsDisabled={action.busy || query.monthPending || hasError}
+        onStaleDialogClosed={() => requestAnimationFrame(() => {
+          (retry.current ?? workspace.current?.querySelector<HTMLButtonElement>('.calendar-day[data-selected="true"] .calendar-date'))?.focus();
+        })}
+        onMonthChange={value => {
+          if (!isValidCalendarMonth(value)) return;
+          // A retry belongs to its month. An older unresolved request must not
+          // disable Retry or move focus after the viewer navigates elsewhere.
+          retryGeneration.current++;
+          retrying.current = false;
+          setRetryBusy(false);
+          setRecovered(false);
+          setMonth(value);
+          setSelectedDate(`${value}-01`);
+        }} />
+    </div>
   </>;
 }

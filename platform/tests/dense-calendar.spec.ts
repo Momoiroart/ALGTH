@@ -1,3 +1,4 @@
+import { capture } from './review/support';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { calendarEn } from '../apps/web/src/i18n/calendar.en';
@@ -87,7 +88,7 @@ for (const locale of ['en', 'th'] as const) {
     const f = denseFixture(info, locale);
     const copy = locale === 'en' ? denseCalendarEn : denseCalendarTh;
     const monthCopy = locale === 'en' ? calendarEn : calendarTh;
-    const requests: { path: string; body: Record<string, unknown> | null }[] = [];
+    const requests: { path: string; method: string; search: string; body: Record<string, unknown> | null }[] = [];
     f.cleanup();
     try {
       f.create();
@@ -95,7 +96,7 @@ for (const locale of ['en', 'th'] as const) {
       page.on('request', request => {
         const url = new URL(request.url());
         if (!url.pathname.startsWith('/rest/v1/')) return;
-        requests.push({ path: url.pathname, body: request.method() === 'POST' ? request.postDataJSON() as Record<string, unknown> : null });
+        requests.push({ path: url.pathname, method: request.method(), search: url.search, body: request.method() === 'POST' ? request.postDataJSON() as Record<string, unknown> : null });
       });
       await page.goto('/admin/calendar');
       const calendar = page.locator('.session-calendar');
@@ -116,6 +117,7 @@ for (const locale of ['en', 'th'] as const) {
       }
       await fitsAndAccessible(page);
       await page.screenshot({ path: info.outputPath(`${locale}-70-class-overview.png`), fullPage: true });
+      if (process.env.REVIEW_DIR) await capture(page, info, { id: `11-dense-overview-${locale}`, title: `70 simultaneous classes in three branches (${locale})`, check: "One day contains 70 sessions: Samyan24, Pinklao23, Eakamai23. The month shows a count; the agenda shows class identities and branch groups. Phone uses a stacked layout.", fullPage: true });
 
       const branch = agenda.getByRole('combobox', { name: copy.branch, exact: true });
       for (let i = 0; i < branches.length; i++) {
@@ -124,6 +126,7 @@ for (const locale of ['en', 'th'] as const) {
         await expect(agenda.locator('.dense-day-group')).toHaveCount(1);
       }
       await page.screenshot({ path: info.outputPath(`${locale}-filtered-eakamai-group.png`), fullPage: true });
+      if (process.env.REVIEW_DIR) await capture(page, info, { id: `12-dense-branch-${locale}`, title: `Find classes in one branch (${locale})`, check: "The branch filter narrows the 70-class day while preserving the overall total. Search also accepts class IDs, teachers and rooms.", fullPage: true });
       // Search the full final class ID, including digits hidden by visual
       // shortening. The 70th meeting must remain discoverable.
       await agenda.getByRole('searchbox', { name: copy.search, exact: true }).fill(f.classes[69]);
@@ -148,7 +151,15 @@ for (const locale of ['en', 'th'] as const) {
       expect(monthRequests.length).toBeGreaterThan(0);
       expect(monthRequests.some(request => request.body?.p_from === '2099-04-30T17:00:00.000Z' && request.body?.p_to === '2099-05-31T17:00:00.000Z')).toBe(true);
       const forbidden = new Set(['sessions', 'class_members', 'student_profiles', 'lessons', 'modules', 'class_lesson_access', 'lesson_progress', 'teaching_logs', 'attendance', 'pay_rates', 'payouts', 'audit_log', 'code_snapshots', 'predictions', 'notebook_entries', 'activity_events', 'xp_ledger', 'inventory', 'world_placements', 'student_achievements']);
-      expect(requests.filter(request => forbidden.has(request.path.slice('/rest/v1/'.length)))).toEqual([]);
+      // The opened meeting may read its own submitted/approved report status (admin cancellation guard, cf83444).
+      // Every other raw-table read, including any broader teaching_logs read, still fails.
+      const openedReportStatus = (request: typeof requests[number]) => {
+        const query = new URLSearchParams(request.search);
+        return request.path === '/rest/v1/teaching_logs' && request.method === 'GET'
+          && query.get('select') === 'status' && query.get('session_id') === `eq.${f.sessions[69]}`
+          && query.get('status') === 'in.(submitted,approved)' && query.get('limit') === '1';
+      };
+      expect(requests.filter(request => forbidden.has(request.path.slice('/rest/v1/'.length)) && !openedReportStatus(request))).toEqual([]);
       expect(requests.filter(request => request.path === '/rest/v1/rpc/get_teaching_context')).toEqual([]);
 
       const manager = page.locator('.room-manager');
@@ -170,6 +181,7 @@ for (const locale of ['en', 'th'] as const) {
         then raise exception 'Failed privacy change modified synthetic room or reservations'; end if;
       end $$;`);
       await page.screenshot({ path: info.outputPath(`${locale}-shared-room-conflict.png`), fullPage: true });
+      if (process.env.REVIEW_DIR) await capture(page, info, { id: `13-shared-room-${locale}`, title: `Shared room protection (${locale})`, check: "Class details identify approved shared rooms. The admin cannot make a busy shared room private until overlapping bookings are resolved; teacher overlap remains blocked.", fullPage: false });
     } finally {
       // Real append-only audit rows remain; no audit grants are bypassed.
       f.cleanup();
