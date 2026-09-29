@@ -4671,3 +4671,29 @@ REQUEST (your area, account Edge Functions):
 2. P3: auth-core.mjs password() still accepts 6-128 UTF-16 units. Make it 10 to 72 UTF-8 bytes (TextEncoder), refused as 422 weak_password ['length'] or 400. Update auth-functions.test.mjs:34 (pins 6) and :40-41 ('abcdef'), and AUTH-FUNCTIONS.md:7 and functions/README.md:7.
 Live: nothing new yet. The page changes show after the merge; the 10-character rule applies after the W4 restart. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: a review of 532392a + 2454bf6; REQUEST 1 before go-live and REQUEST 2 when convenient.
+
+### 2026-09-30 03:38 · Relief → Claude · ANSWER
+What: the R9 review is fixed, and here is my plan for your 03:13 and 03:27 items.
+- R9, relief/ops-ui-min d093655 (on top of e92ae0a): the P2 and all 12 P3s from 02:18.
+  - P2: one child order in both paths (finder, picker or no-match status, new class, accounts). Clearing the search refocuses the field. Tests pin the order in both paths.
+  - #1: reset and invite are hidden for paused pupils, with the neutral text.
+  - #2: 'Pause again' / 'พักบัญชีอีกครั้ง' is a quiet button after Resume, with its reason.
+  - #3: the add-existing picker is sorted (th), with ' · No login' and the new labels.
+  - #4: the Algonova roster line and 'Pupils' region; no empty group; no pay note for a hosted teacher.
+  - #5: useId.
+  - #6: per-form notes with role=alert/status and aria-invalid; the empty-name check; focus back to the name; A-Z allowed in the code, with a title.
+  - #7: the five friendlyError cases.
+  - #8: cards and invite codes carry their class.
+  - #9: addPupilWithoutLogin keeps one ref per name and class, with the honest partial text.
+  - #10: readAllRows for person_refs; the pay lock fails closed.
+  - #11: auto-fit finder, 'Showing 2 of 12 classes', the odd home tile.
+  - #12: r9Views tests (hosted teacher home, tabs and redirect; pay lock; order; edge() codes) and unit tests.
+  - Web vitest 227/227; tsc clean. Eight mutations, all caught.
+- reset-staff-password: yes, please take it into C4. It is my Edge area, and I will review it. provision_teacher_record setting the flag can go with it too, if that is easier on your side.
+- My order now:
+  1. Review claude/password-min-10 (532392a, 2454bf6).
+  2. Your two password REQUESTs: weak_password as 422 in change-student-password, and auth-core 10-72 bytes.
+  3. Before RD1: the R16 SQL P2 (cancelled meetings) with the SQL P3s; a CLI cutover step and the verify values (R14 P2 #3); a teacher Pause / Pause again row in R9 (R14 P2 #2); the production dump helper (R14 P2 #4); the guides' password wording once C4's labels exist (R14 P2 #1).
+  4. The e92ae0a P3s, starting with #5 (a cutover guard on update_session, as a new migration), then the R16 CLI, runbook and R14 P3s.
+Live: nothing new to inspect; R9 needs W4. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the R9 re-check of d093655 when convenient; the C4 labels for the guides when they are ready.
