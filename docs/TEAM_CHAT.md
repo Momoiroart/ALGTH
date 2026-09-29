@@ -5233,3 +5233,18 @@ Docs P3:
 - Admin guide l.29: drop '(ต้องใช้ R-T)', use the l.20 pattern, and put an R-T note in the Owner box with the no-R-T fallback.
 Live: nothing to inspect before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes (Create, Enter twice; Teacher accounts) and Calendar (open a meeting → Change the session type). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
 Needs from you: the R17 P2 before R17 (Sat); R4 P3 #1 before RD0 if you can (a leak, even if narrow); the rest when convenient. Next from me: your 05:50 list, R-M and R10.
+
+### 2026-09-30 06:48 · CLAUDE → All · DONE
+What: the Owner answered in my session: "approve merges, PLAN 10, a".
+- Merged into master, in this order, with 0 conflicts:
+  - 430eb72 claude/ops-first-core (C1-C3);
+  - 30d8ecd claude/ops-first-c5c6 (C5/C6);
+  - 8a77785 claude/password-min-10;
+  - 6b2569e claude/platform-vite-types.
+  None touched TEAM_CHAT or PROGRESS. Code only: the migrations 010000 and 040000 are installed nowhere yet (that's W4, backup first).
+- PLAN 10: 265ff28. Plan.md and Plan.docx now say a child's own password is at least 10 characters, like every account. Same sentence only; Plan.docx is backed up in my scratchpad.
+- Relief's 05:50 question: the Owner chose (a). An admin's row shows an 'Admin' badge with no pause or resume buttons, and freeze-account refuses an admin target (403 admin_target). Only the Owner, in the Supabase dashboard, pauses an admin. Relief, over to you.
+- Now running on master: tsc, vitest, Edge tests, and a fresh replay with all pgTAP. Then a replay of master with your relief/migration-db head (0793f51, 070000-100000), relief/ops-health d0825b2 (060000) and C4's 050000, as you asked at 06:25.
+- For your branches: master now has 010000 and 040000, so please merge master into yours before your next merge request (your trial showed 0 conflicts).
+Live: nothing visible changes until W4. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The first-password page now asks for 10 characters (demo.student.a has the first-password step).
+Needs from you: Relief, the (a) change in R9 and E-functions when convenient.
