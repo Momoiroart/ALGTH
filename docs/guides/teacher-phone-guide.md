@@ -23,6 +23,7 @@ if it is cut, cut order 5), then deletes this box and the other case.
 1. หน้าแรก แตะ **"เขียนรายงานการสอน"**
 2. **1. เลือกชั้นเรียน** แล้ว **2. เลือกวันที่จะรายงาน**
    - ตัวเลขบนปฏิทินคือจำนวนคาบที่ยังต้องรายงานในวันนั้น แตะวันเพื่อเลือกคาบ เลือกหลายวันเพื่อรายงานพร้อมกันได้
+   - วันที่มีหลายคาบ: ติ๊กคาบที่จะรายงาน แล้วแตะ **"เพิ่มในรายการ"**
 3. **3. เขียนรายงาน** กรอกผู้เข้าเรียน บทเรียนที่สอน และหมายเหตุถึงโรงเรียน แล้วส่งเพื่อรออนุมัติ
 4. รายงานที่มีสถานะ **"ต้องแก้ไข"** แก้แล้วส่งใหม่ได้จากหน้าเดิม
 
@@ -69,6 +70,7 @@ No card before your first class? Teach as usual, and report that class once you 
 2. **1. Choose a class**, then **2. Pick the days to report**.
    - The number on a day is how many classes still need a report that day. Tap a day to pick its class, or pick
      several days to report them together.
+   - A day with several classes: tick the ones to report, then tap **"Add to my list"**.
 3. **3. Write your report**: who came, the lessons taught and a note for the school, then submit it for approval.
 4. A report marked **"Needs changes"** can be fixed and submitted again from the same page.
 

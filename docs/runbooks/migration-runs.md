@@ -54,17 +54,19 @@ node scripts/migration/cli.ts project `
 
 ## 3. RD1 (Fri 20:00-23:00) and RD2 (Sat 12:00-15:00): dry runs on the real-data DB
 
-Only one local stack runs at a time: the demo stack is stopped for the whole window.
+First, with the Owner's OK, an agent posts OPEN for the window in TEAM_CHAT (rule 21). Only one local stack runs at a
+time: the demo stack is stopped for the whole window.
 
 ```powershell
 pnpm db:stop
 node scripts/real-data-stack.mjs prepare
 node scripts/real-data-stack.mjs start
+node scripts/real-data-stack.mjs dump
 node scripts/real-data-stack.mjs migrate
 node scripts/real-data-stack.mjs check
-node scripts/real-data-stack.mjs dump
 ```
 
+- `dump` comes before `migrate`: a dump before every schema change (rule 29).
 - `start` reuses the database volume, so `migrate` applies every migration merged since the last window (for example
   C5's 040000, which the undo rehearsal needs). It must print `migrate.ok 1` before `check`.
 
@@ -82,14 +84,19 @@ counts:
 
 ```powershell
 $run = "D:\algth-realdata\migration\<run>"
+node scripts/migration/cli.ts cutover --go-live 2026-10-06 --target real-data
+node scripts/real-data-stack.mjs dump
 node scripts/migration/cli.ts apply --run $run --target real-data --step teachers --window RD1
+node scripts/real-data-stack.mjs dump
 node scripts/migration/cli.ts apply --run $run --target real-data --step rooms
+node scripts/real-data-stack.mjs dump
 node scripts/migration/cli.ts apply --run $run --target real-data --step classes
+node scripts/real-data-stack.mjs dump
 node scripts/migration/cli.ts apply --run $run --target real-data --step pupils
 node scripts/migration/cli.ts apply --run $run --target real-data --step sessions --dry-run --closure-days D:\algth-realdata\closure-days.txt
+node scripts/real-data-stack.mjs dump
 node scripts/migration/cli.ts apply --run $run --target real-data --step sessions --closure-days D:\algth-realdata\closure-days.txt
 node scripts/migration/cli.ts apply --run $run --target real-data --step close
-node scripts/migration/cli.ts cutover --go-live 2026-10-06 --target real-data
 node scripts/migration/cli.ts verify --run $run --target real-data --registrations "D:\prototype1\data\<registrations export>.csv"
 ```
 
@@ -103,14 +110,19 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
   other class's code only). Settle each clash in the workbook, then run the real sessions step.
 - **Closure days:** `closure-days.txt` holds one `YYYY-MM-DD` per line, for the school's closed days in the four weeks
   from go-live.
-- **cutover:** sets the cutover line T (00:00 Bangkok on 6 Oct) with pay locks off, and prints `cutover.checked 1`.
+- **dump:** before every import step (rule 29). Each prints `dump.bytes` and `dump.entries`: the dump is read back with
+  `pg_restore --list` in the database container. An error line instead means there is no usable dump: stop there.
+  Names go to the second, so dumps a few seconds apart never collide.
+- **cutover:** runs first, as in plan 8.4 step 5. It sets the cutover line T (00:00 Bangkok on 6 Oct) with pay locks
+  off, and prints `cutover.checked 1`.
 - **verify:** every `verify.*_must_be_0` and `privacy.*` line must be 0, including
   `verify.pay_locks_enabled_must_be_0 0` and `verify.imports_enabled_must_be_0 0`. Also expect
   `verify.cutover_is_go_live 1`, and `verify.classes_not_algonova 0` for a load of the old system's classes.
 - **Spot checks:**
   - `node scripts/real-data-stack.mjs app` serves the app at http://127.0.0.1:5190.
-  - Only the Owner and the named admin open it, in the real-data browser profile (rule 22: no extensions, sync,
-    autofill or translation; downloads ask, into `D:\algth-realdata\exports`). Agents never do.
+  - Only the Owner and the named admin open it, in the real-data browser profile (rule 22: no extensions; sync,
+    autofill, enhanced spell-check and page translation off; downloads ask, into `D:\algth-realdata\exports`). Agents
+    never do.
   - Check 5 classes against the old sheet, then close the app window and stop the command with Ctrl+C.
 - **If a run is wrong:** run `node scripts/migration/cli.ts undo --run $run --target real-data`.
   - It is refused once a report exists.
@@ -131,30 +143,56 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
 1. Sunday: RD3. Project the fresh exports with `--previous <RD2 run>`, then review only the rows that are new or
    changed.
 2. Monday:
+   - With the Owner's OK, an agent posts OPEN for the load in TEAM_CHAT (rule 21).
+   - Run the real-data stack, not the demo one: `pnpm db:stop`, then `node scripts/real-data-stack.mjs start`.
+     `dump-production` runs pg_dump inside its database container.
+     - Plan section 4 says "R17 and production steps use no local stack"; `dump-production` is the exception, here
+       and in R17's dump rehearsal.
    - Note the time of Supabase's daily backup. Allow your address under Network restrictions for the morning (8.1).
-   - Dump production (rule 29). A local stack must be running (pg_dump runs in its database container). The pooler
-     host is the one the dashboard shows under Connect, Session pooler:
-     `node scripts/real-data-stack.mjs dump-production --pooler-host aws-N-<region>.pooler.supabase.com`
+   - Once, before the first dump: download the project's CA certificate (Dashboard, Project Settings, Database, SSL
+     Configuration, Download certificate) into `D:\algth-realdata\`. It is not a secret, but it stays with the rest.
+   - `D:\algth-realdata\backups` may be read by the Owner's Windows account only (folder Properties, Security). Close
+     every agent session (Claude Code and the others) while a production dump runs.
+   - Dump production (rule 29). The pooler host is the one the dashboard shows under Connect, Session pooler:
+     `node scripts/real-data-stack.mjs dump-production --pooler-host aws-N-<region>.pooler.supabase.com --ca-cert D:\algth-realdata\<certificate>.crt`
+     - TLS is checked against that certificate (verify-full), so a host with any other certificate never gets the
+       password; without the file it refuses to run.
      - It asks you to retype the project ref, then the database password (not shown). It writes
-       `D:\algth-realdata\backups\production-<time>.dump` and its `.sha256`, and prints `dump.bytes`.
-     - Rehearse it before Monday on the TEST project: add `--target test` (the dump goes to the temp folder).
+       `D:\algth-realdata\backups\production-<time>.dump` and its `.sha256`, and prints `dump.bytes` and `dump.entries`
+       (the dump read back with `pg_restore --list`). An error line instead means there is no usable dump: do not load.
+     - Rehearse it before Monday on the TEST project: add `--target test` and the TEST project's certificate (the dump
+       goes to the temp folder).
    - Then put production on the allow-list: `node scripts/real-data-stack.mjs allow-production`.
-3. The same steps as section 3, but with `--target production --window LOAD`, and a production dump before every
-   step (rule 29): run `dump-production` again before teachers, rooms, classes, pupils and sessions.
+3. Section 3's second block, from cutover to verify, with `--target production --window LOAD`, and
+   `dump-production` (with its `--pooler-host` and `--ca-cert`) in place of each `dump` line (rule 29): a production
+   dump before teachers, rooms, classes, pupils and sessions.
    - The CLI refuses production before Monday.
    - It asks for the typed project ref before any password.
    - Teachers were made in the app on Saturday; the teachers step only links them.
-4. `node scripts/migration/cli.ts cutover --go-live 2026-10-06 --target production`, then `verify` (the values in
-   section 3). Then an admin confirms the rates the Owner confirmed. Remove your address from Network restrictions.
-5. Afternoon:
+4. `verify` must show the values in section 3. Then an admin confirms the rates the Owner confirmed.
+5. Close the window (rule 21's close checklist; no local `dump`, since the real-data DB did not change):
+   ```powershell
+   node scripts/real-data-stack.mjs forbid-production
+   node scripts/real-data-stack.mjs stop
+   docker ps --filter "name=algth-realdata" --format "{{.Names}}"
+   ```
+   - The `docker ps` line must print nothing.
+   - Remove your address from Network restrictions.
+   - Close the real-data browser profile. Then an agent posts CLOSED in TEAM_CHAT, and only then: `pnpm db:start`.
+6. Afternoon:
    - spot checks on phones (admin and 3 teachers);
    - the delta list;
    - go/no-go 2 at 17:00.
-6. After the load: `node scripts/real-data-stack.mjs forbid-production`.
 
 ## 5. Rollback before T (plan section 9)
 
-1. Run `undo` on the load run: `--target production`, repeated until `undo.failed 0`.
+1. Undo the load run. Section 4 took production off the allow-list, so the undo gets its own pair:
+   ```powershell
+   node scripts/real-data-stack.mjs allow-production
+   node scripts/migration/cli.ts undo --run "D:\algth-realdata\migration\<load run>" --target production
+   node scripts/real-data-stack.mjs forbid-production
+   ```
+   - Repeat the undo line until `undo.failed 0`, and only then run forbid-production.
 2. Stay on the old sheet and form, and apply the delta list back to the old sheet.
 3. Send the prepared rollback message.
 4. Retry on Plan B (Wed 14 Oct).
@@ -165,7 +203,8 @@ In a plain terminal, from `platform/` (the Owner, or the named admin beside the 
 1. `node scripts/real-data-stack.mjs allow-production`
 2. `node scripts/migration/cli.ts health --target production`: type the project ref, then the admin email and password.
 3. `node scripts/real-data-stack.mjs forbid-production`, every time, so no other command can reach production.
-4. Act on the block. Paste only the `health.*` lines into TEAM_CHAT, never anything else from the screen:
+4. Act on the block. Paste only the `health.*` lines into TEAM_CHAT, never anything else from the screen. A remedy that
+   runs the CLI on production has its own allow-production and forbid-production lines, as written below:
    - `health.attention` above 0: a must-be-0 check failed, or a count was missing or unexpected. Tell the agents the key name.
    - An `error <code>` line instead of counts: tell the agents the code.
    - `reports_waiting_over_48h`: approve or return the waiting reports.
@@ -173,14 +212,33 @@ In a plain terminal, from `platform/` (the Owner, or the named admin beside the 
      (Calendar, Change this session). Then remind the teacher in the help channel.
    - `reports_returned`, `reports_draft_over_48h`: remind the teachers in the help channel.
    - `teachers_never_signed_in`: reach those teachers (cards, help channel).
-   - `classes_without_session_next_7d`: check those classes in the calendar (often a week skipped for a clash).
+   - `classes_without_session_next_7d`: check those classes in the calendar (often a week skipped for a clash). A
+     closure day in the next 7 days is expected: the classes that meet that day count until it has passed.
    - `classes_sessions_end_within_14d`: the generated weeks end on Mon 2 Nov, so this starts rising on Tue 13 Oct.
      Sessions for weeks 5-8 are due by about 20 Oct (plan section 4) and must exist before Tue 3 Nov: tell the agents.
+   - Ended classes should be archived, once their last meeting is reported (Classes, Teacher and student assignments,
+     Class status Archived, Save class settings). The two class keys above count active classes only.
    - `roster_pupils_without_class`: a pupil who left needs nothing; a pupil missing from a class goes back into it
      (Classes, Teacher and student assignments, Add an existing student).
-   - `migration_runs_open_must_be_0`: close the run with `apply --run <run> --target production --step close` (or undo it).
-   - `pay_locks_enabled_must_be_0`: run `cutover` again (it sets pay locks off). `imports_enabled_must_be_0`: tell the
-     agents at once; only owner SQL can change it.
-   - `nologin_orphans_must_be_0` (server-wide: an orphan has no school):
-     `node scripts/migration/cli.ts sweep-orphans --target production`, again while `orphans.failed` is above 0.
+   - `migration_runs_open_must_be_0`: close the run (or undo it):
+     ```powershell
+     node scripts/real-data-stack.mjs allow-production
+     node scripts/migration/cli.ts apply --run "D:\algth-realdata\migration\<run>" --target production --step close
+     node scripts/real-data-stack.mjs forbid-production
+     ```
+   - `pay_locks_enabled_must_be_0`: run cutover again (it sets pay locks off). Always the go-live date, never today:
+     a later date would move the cutover line and refuse the reports of every meeting before it.
+     ```powershell
+     node scripts/real-data-stack.mjs allow-production
+     node scripts/migration/cli.ts cutover --go-live 2026-10-06 --target production
+     node scripts/real-data-stack.mjs forbid-production
+     ```
+   - `imports_enabled_must_be_0`: tell the agents at once; only owner SQL can change it.
+   - `nologin_orphans_must_be_0` (server-wide: an orphan has no school): run the middle line again while
+     `orphans.failed` is above 0 or `orphans.removed` is 100 (one run removes at most 100).
+     ```powershell
+     node scripts/real-data-stack.mjs allow-production
+     node scripts/migration/cli.ts sweep-orphans --target production
+     node scripts/real-data-stack.mjs forbid-production
+     ```
    - `nologin_bad_account_must_be_0`: tell the agents at once (a no-login account lost its shape).

@@ -81,12 +81,16 @@ node scripts/migration/cli.ts sweep-orphans --target test
 ## 5. The production dump, rehearsed
 
 ```powershell
-node scripts/real-data-stack.mjs dump-production --target test --pooler-host aws-N-<region>.pooler.supabase.com
+node scripts/real-data-stack.mjs dump-production --target test --pooler-host aws-N-<region>.pooler.supabase.com --ca-cert <TEST certificate>.crt
 ```
 
 - A local stack must be running. Allow your address under the TEST project's Network restrictions first.
+- The TEST project's CA certificate comes from its dashboard (Project Settings, Database, SSL Configuration). TLS is
+  checked against it (verify-full): this rehearsal is the first run against a hosted pooler, so a refusal here is
+  worth a message to the agents before Monday.
 - It asks you to retype the TEST project ref, then the TEST database password (not shown). It prints `dump.bytes`
-  and writes the dump and its `.sha256` in the temp folder `algth-test-dumps`. Delete them after the check.
+  and `dump.entries` (the dump read back with `pg_restore --list`), and writes the dump and its `.sha256` in the
+  temp folder `algth-test-dumps`. Delete them after the check.
 
 ## 6. Report back (counts and times only)
 
