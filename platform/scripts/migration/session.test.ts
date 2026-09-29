@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { mapError } from './errors.ts';
 import { AdminSession } from './session.ts';
-import { checkMarker, chooseTarget, loadAllowList, type Listed } from './targets.ts';
+import { checkMarker, chooseTarget, loadAllowList, projectEnv, type Listed } from './targets.ts';
 
 type Call = { url: string; method: string; headers: Record<string, string>; body: unknown };
 /** A fake target: answers by path, records every call (URL, headers, body). */
@@ -87,6 +87,25 @@ describe('AdminSession', () => {
   });
 });
 
+const caughtSync = (work: () => unknown) => { try { work(); } catch (error) { return mapError(error); } return null; };
+
+describe('TLS (review P3)', () => {
+  it('maps certificate and TLS failures to tls_failed', () => {
+    for (const code of ['CERT_HAS_EXPIRED', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGNED_CERT_IN_CHAIN', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+      'ERR_TLS_CERT_ALTNAME_INVALID', 'ERR_SSL_WRONG_VERSION_NUMBER', 'EPROTO'])
+      expect(mapError(Object.assign(new Error('x'), { code })), code).toEqual({ code: 'tls_failed' });
+  });
+  it('refuses to work with certificate checks switched off', () => {
+    const before = process.env.NODE_TLS_REJECT_UNAUTHORIZED;
+    process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+    try {
+      expect(caughtSync(() => new AdminSession({ url: 'https://abcdefghijklmnopqrst.supabase.co', anonKey: 'k' }))).toEqual({ code: 'tls_failed' });
+    } finally {
+      if (before === undefined) delete process.env.NODE_TLS_REJECT_UNAUTHORIZED; else process.env.NODE_TLS_REJECT_UNAUTHORIZED = before;
+    }
+  });
+});
+
 describe('targets', () => {
   const temp = mkdtempSync(join(tmpdir(), 'migration-test-'));
   afterAll(() => rmSync(temp, { recursive: true, force: true }));
@@ -111,6 +130,34 @@ describe('targets', () => {
     expect(chooseTarget(false, listed, { url: 'http://127.0.0.1:54321/', anonKey: 'k' }).target.url).toBe('http://127.0.0.1:54321');
     expect(() => chooseTarget(false, listed, { url: 'http://127.0.0.1:55321', anonKey: 'k' })).toThrow();
     expect(() => chooseTarget(false, listed, { name: 'real-data' })).toThrow();
+  });
+  it('takes production only from the day before go-live (the Monday load)', () => {
+    const when = (today: string) => ({ today, goLive: '2026-10-06' });
+    expect(() => chooseTarget(true, listed, { name: 'production' })).toThrow();
+    expect(() => chooseTarget(true, listed, { name: 'production' }, undefined, when('2026-10-04'))).toThrow();
+    expect(chooseTarget(true, listed, { name: 'production' }, undefined, when('2026-10-05')).target.url).toBe('https://abcdefghijklmnopqrst.supabase.co');
+  });
+  it('allows a synthetic run only on a hosted project or a local stack, never a listed one or production (review P3)', () => {
+    const env = { test: { url: 'https://testtesttesttesttest.supabase.co', anonKey: 'sb_publishable_synthetic' }, productionUrl: 'https://prodprodprodprodprod.supabase.co' };
+    expect(chooseTarget(false, listed, { name: 'test' }, env).target).toEqual({ url: 'https://testtesttesttesttest.supabase.co', anonKey: 'sb_publishable_synthetic' });
+    expect(chooseTarget(false, listed, { url: 'https://zyxwvutsrqponmlkjihg.supabase.co/', anonKey: 'k' }, env).target.url).toBe('https://zyxwvutsrqponmlkjihg.supabase.co');
+    expect(chooseTarget(false, listed, { url: 'http://localhost:54321', anonKey: 'k' }, env).target.url).toBe('http://localhost:54321');
+    for (const url of ['http://localhost:55321', 'https://prodprodprodprodprod.supabase.co', 'https://abcdefghijklmnopqrst.supabase.co',
+      'https://example.com', 'http://10.0.0.5:54321', 'http://abcdefghijklmnopqrst.supabase.co', 'https://short.supabase.co'])
+      expect(caughtSync(() => chooseTarget(false, listed, { url, anonKey: 'k' }, env)), url).toEqual({ code: 'target_not_allowed' });
+    expect(caughtSync(() => chooseTarget(false, listed, { name: 'test' }, { test: null, productionUrl: null }))).toEqual({ code: 'target_not_allowed' });
+    expect(caughtSync(() => chooseTarget(false, listed, { name: 'production' }, env))).toEqual({ code: 'target_not_allowed' });
+    expect(caughtSync(() => chooseTarget(false, listed, { url: 'not a url', anonKey: 'k' }, env))).toEqual({ code: 'target_invalid' });
+  });
+  it('reads only the TEST and PROD project names from the repo-root .env', async () => {
+    mkdirSync(places.repo, { recursive: true });
+    expect(await projectEnv(places)).toEqual({ test: null, productionUrl: null });
+    writeFileSync(join(places.repo, '.env'), ['OTHER_API_KEY=synthetic-secret', 'TEST_VITE_SUPABASE_URL="https://testtesttesttesttest.supabase.co"',
+      'TEST_VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_synthetic', 'PROD_VITE_SUPABASE_URL=https://prodprodprodprodprod.supabase.co',
+      'VITE_SUPABASE_URL=https://ignoredignoredignored.supabase.co'].join('\r\n'));
+    const env = await projectEnv(places);
+    expect(env).toEqual({ test: { url: 'https://testtesttesttesttest.supabase.co', anonKey: 'sb_publishable_synthetic' }, productionUrl: 'https://prodprodprodprodprod.supabase.co' });
+    expect(JSON.stringify(env)).not.toContain('synthetic-secret');
   });
   it('checks the real-data marker after sign-in', async () => {
     const withMarker = (marker: string | null) => fake({ '/auth/v1/token': token(), '/rest/v1/ops_settings': () => [200, [{ real_data_marker: marker }]] });

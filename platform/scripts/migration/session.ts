@@ -17,8 +17,9 @@ export const nodeFetch: Fetch = (url, init) => new Promise((resolve, reject) => 
   const send = target.protocol === 'https:' ? httpsRequest : target.protocol === 'http:' ? httpRequest : null;
   if (!send) return reject(new MigrationError('target_invalid'));
   const body = typeof init.body === 'string' ? init.body : '';
+  // Certificates are always checked, TLS 1.2 at least (review P3); a switched-off check is refused in AdminSession.
   const request = send(target, {
-    method: init.method ?? 'GET', agent: false, timeout: 120_000,
+    method: init.method ?? 'GET', agent: false, timeout: 120_000, rejectUnauthorized: true, minVersion: 'TLSv1.2',
     headers: { ...(init.headers as Record<string, string>), ...(body ? { 'content-length': String(Buffer.byteLength(body)) } : {}) },
   }, response => {
     const chunks: Buffer[] = [];
@@ -60,6 +61,7 @@ export class AdminSession {
   constructor(target: Target, fetchImpl: Fetch = nodeFetch, now: () => number = Date.now) {
     const url = new URL(target.url);
     if (url.pathname !== '/' || url.search || url.hash || url.username || url.password) throw new MigrationError('target_invalid');
+    if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') throw new MigrationError('tls_failed');
     this.#target = { url: url.origin, anonKey: target.anonKey };
     this.#fetch = fetchImpl;
     this.#now = now;

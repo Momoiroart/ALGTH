@@ -15,7 +15,7 @@ import type { LoadPlan } from './project.ts';
 import { askCredentials, confirmProjectRef } from './prompt.ts';
 import { AdminSession } from './session.ts';
 import { TABS, VALIDATORS, type TabKey } from './tabs.ts';
-import { chooseTarget, checkMarker, loadAllowList } from './targets.ts';
+import { chooseTarget, checkMarker, loadAllowList, projectEnv } from './targets.ts';
 import { readDecisions } from './workbook.ts';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -93,18 +93,22 @@ export function duplicateCodes(plan: LoadPlan, decisions: Decisions): string[][]
   return [...groups, ...[...byCode.values()].filter(rows => rows.length > 1)];
 }
 
-/** Signs in to the chosen target and checks its marker; the caller signs out in finally. */
-async function connect(real: boolean, values: Record<string, string | undefined>, places: Places) {
+/**
+ * Signs in to the chosen target and checks its marker; the caller signs out in finally. For production the admin
+ * types the project ref before any password is asked for (review P3).
+ */
+async function connect(real: boolean, values: Record<string, string | undefined>, places: Places, when: { today: string; goLive: string }) {
   const allowList = await loadAllowList(places).catch((error: NodeJS.ErrnoException) => {
     if (!real && error?.code === 'ENOENT') return [];   // a PC without the real-data folder has no listed targets
     throw error;
   });
-  const { target, listed } = chooseTarget(real, allowList, { name: values.target, url: values.url, anonKey: values['anon-key'] });
+  const env = real ? { test: null, productionUrl: null } : await projectEnv(places);
+  const { target, listed } = chooseTarget(real, allowList, { name: values.target, url: values.url, anonKey: values['anon-key'] }, env, when);
   const session = new AdminSession(target);
+  if (listed?.kind === 'production') await confirmProjectRef(listed.project_ref!);
   const credentials = await askCredentials(real);
   await session.signIn(credentials.email, credentials.password);
   await checkMarker(session, listed);
-  if (listed?.kind === 'production') await confirmProjectRef(listed.project_ref!);
   return { session, kind: listed?.kind ?? 'synthetic' as const, target: targetId(target.url) };
 }
 
@@ -148,7 +152,7 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
     throw error?.code === 'EEXIST' ? new MigrationError('run_busy') : error;
   });
   try {
-    const { session, kind, target } = await connect(run.real, values, places);
+    const { session, kind, target } = await connect(run.real, values, places, { today: bangkokToday(now), goLive: run.plan.go_live });
     try {
       const statePath = join(run.folder, 'apply-state.json');
       let state = await readState(statePath);
@@ -196,13 +200,13 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
  * `verify --run RUN (--target NAME | --url URL --anon-key KEY) [--registrations FILE]`: the section 10 counts from the
  * server, and with the registrations file the local privacy counts. Counts only.
  */
-export async function verifyCommand(io: Io, args: readonly string[], places: Places = PLACES) {
+export async function verifyCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
   const values = options(args, ['run', 'target', 'url', 'anon-key', 'registrations']);
   const run = await openProjectedRun(values.run, places);
   const state = await readState(join(run.folder, 'apply-state.json'));
   if (!state) throw new MigrationError('run_state_invalid');
   const counts = new Counts();
-  const { session } = await connect(run.real, values, places);
+  const { session } = await connect(run.real, values, places, { today: bangkokToday(now), goLive: run.plan.go_live });
   try {
     const result = await session.rpc<Record<string, unknown>>('migration_verify', { p_run: state.run_id });
     for (const [key, value] of Object.entries(result ?? {})) {
@@ -236,13 +240,13 @@ export async function verifyCommand(io: Io, args: readonly string[], places: Pla
  * the server answers an undone run with the people still to remove (none twice), and undo-people.json records them
  * (UUIDs only) before the first E7 call and after every page, with the ones E7 could not remove (review P2 #6).
  */
-export async function undoCommand(io: Io, args: readonly string[], places: Places = PLACES) {
+export async function undoCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
   const values = options(args, ['run', 'target', 'url', 'anon-key']);
   const run = await openProjectedRun(values.run, places);
   const state = await readState(join(run.folder, 'apply-state.json'));
   if (!state) throw new MigrationError('run_state_invalid');
   const counts = new Counts(), peoplePath = join(run.folder, 'undo-people.json');
-  const { session, target } = await connect(run.real, values, places);
+  const { session, target } = await connect(run.real, values, places, { today: bangkokToday(now), goLive: run.plan.go_live });
   try {
     if (state.target !== target) throw new MigrationError('target_not_allowed');
     const undone = await session.rpc<{ classes: number; rooms: number; links: number; people: unknown[] }>('undo_migration_run', { p_run: state.run_id });

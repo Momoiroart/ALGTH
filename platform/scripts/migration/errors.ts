@@ -72,6 +72,9 @@ export function mapError(error: unknown, messages: ReadonlyMap<string, Code> = n
     if (field(error, '__isAuthError') === true) return { code: table(AUTH, code) ?? 'auth_failed' };
     const system = table(SYSTEM, code);
     if (system) return { code: system };
+    // A certificate or TLS failure (expired, self-signed, wrong host, bad protocol) is its own code (review P3).
+    if (typeof code === 'string' && (/^ERR_(?:TLS|SSL)_/.test(code) || /CERT|SELF_SIGNED|^UNABLE_TO_/.test(code) || code === 'EPROTO'))
+      return { code: 'tls_failed' };
     // Any other Node errno-style code (EPIPE, ...) is a file or network failure, never a SQLSTATE.
     if (typeof code === 'string' && /^E[A-Z0-9_]{2,}$/.test(code)) return { code: 'file_error' };
     if (name === 'AuthRetryableFetchError') return { code: 'network_failed' };
