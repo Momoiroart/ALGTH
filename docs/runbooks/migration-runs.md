@@ -84,7 +84,7 @@ counts:
 
 ```powershell
 $run = "D:\algth-realdata\migration\<run>"
-node scripts/migration/cli.ts cutover --go-live 2026-10-06 --target real-data
+node scripts/migration/cli.ts cutover --run $run --target real-data
 node scripts/real-data-stack.mjs dump
 node scripts/migration/cli.ts apply --run $run --target real-data --step teachers --window RD1
 node scripts/real-data-stack.mjs dump
@@ -226,11 +226,12 @@ In a plain terminal, from `platform/` (the Owner, or the named admin beside the 
      node scripts/migration/cli.ts apply --run "D:\algth-realdata\migration\<run>" --target production --step close
      node scripts/real-data-stack.mjs forbid-production
      ```
-   - `pay_locks_enabled_must_be_0`: run cutover again (it sets pay locks off). Always the go-live date, never today:
-     a later date would move the cutover line and refuse the reports of every meeting before it.
+   - `pay_locks_enabled_must_be_0`: run cutover again (it sets pay locks off), always with the load run: it takes the
+     go-live date from that run's plan. Never another run: a later date would move the cutover line and refuse the
+     reports of every meeting before it.
      ```powershell
      node scripts/real-data-stack.mjs allow-production
-     node scripts/migration/cli.ts cutover --go-live 2026-10-06 --target production
+     node scripts/migration/cli.ts cutover --run "D:\algth-realdata\migration\<load run>" --target production
      node scripts/real-data-stack.mjs forbid-production
      ```
    - `imports_enabled_must_be_0`: tell the agents at once; only owner SQL can change it.

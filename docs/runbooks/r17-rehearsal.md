@@ -36,6 +36,7 @@ node scripts/migration/cli.ts synthetic-decide --run $run
 Each step asks for the rehearsal admin's email and password, then prints counts.
 
 ```powershell
+node scripts/migration/cli.ts cutover --run $run --target test
 node scripts/migration/cli.ts apply --run $run --target test --step teachers --window R17
 node scripts/migration/cli.ts apply --run $run --target test --step rooms
 node scripts/migration/cli.ts apply --run $run --target test --step classes
@@ -43,7 +44,6 @@ node scripts/migration/cli.ts apply --run $run --target test --step pupils
 node scripts/migration/cli.ts apply --run $run --target test --step sessions --dry-run
 node scripts/migration/cli.ts apply --run $run --target test --step sessions
 node scripts/migration/cli.ts apply --run $run --target test --step close
-node scripts/migration/cli.ts cutover --go-live 2026-10-06 --target test
 node scripts/migration/cli.ts verify --run $run --target test
 node scripts/migration/cli.ts health --target test
 ```
