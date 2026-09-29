@@ -389,6 +389,11 @@ describe('review fixes (29 Sep): the replay never runs ahead, letters are quoted
     expect(indents('posn-2563-q2')).toEqual([2, 5, 9]);
     expect(indents('posn-2563-q3')).toEqual([2, 5, 8, 11]);
   });
+  it('2562: both questions keep the paper’s own indentation (Q2 columns 5 / 8 / 11, Q8 columns 5 / 8 / 12 / 15)', () => {
+    const indents = (id: string) => [...new Set(codeLines(find(id).code).map(line => line.length - line.trimStart().length).filter(Boolean))].sort((a, b) => a - b);
+    expect(indents('posn-2562-q2')).toEqual([5, 8, 11]);
+    expect(indents('posn-2562-q8')).toEqual([5, 8, 12, 15]);
+  });
 });
 
 // POSN batch 2 (29 Sep 2026): the four player extensions as the shipped lessons use them (extensions.test.ts covers

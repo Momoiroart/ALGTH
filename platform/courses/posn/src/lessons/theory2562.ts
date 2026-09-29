@@ -134,9 +134,9 @@ export const posn2562q2: TraceLesson = {
 };
 
 // ---- Question 8 --------------------------------------------------------------------------------------------------
-// Page 9, question 8 (2 points). Tokens exactly as printed. The paper uses a proportional font (text layer 5 / 8 / 12 /
-// 15 spaces); shown with 4-space steps by structure (4 / 8 / 12 / 16), like the 2560 lessons. No printed line numbers,
-// so the code counts from 1. Must equal exams/posn-2562-q8.display.txt (test).
+// Page 9, question 8 (2 points). Tokens exactly as printed. The paper uses a proportional font; the indentation is the
+// paper's own, like Q2 (text layer 5 / 8 / 12 / 15 spaces, and the page image agrees: 28 / 44 / 66 / 83 px at about
+// 5.6 px per space). No printed line numbers, so the code counts from 1. Must equal exams/posn-2562-q8.display.txt.
 // Evidence: MSVC 19.51, 1,421 steps, stdout " 72" (no newline). Clean-copy fixes as Q2 (conio.h/getch, int main(void)).
 // Rows = the 17 rounds of the outer for (line 7, y = 0, 3, … 48). A is written only by A++ inside the inner loop, and
 // not in every round, so its column is an E13 exit column: A when the inner for's check (line 8, x>0) is false. Every
@@ -169,16 +169,16 @@ export const posn2562q8: TraceLesson = {
     '#include "conio.h"',
     'main()',
     '{',
-    '    int x,y,A;',
-    '    A = 0;',
-    '    for(y=0; y<=50; y=y+3)',
+    '     int x,y,A;',
+    '     A = 0;',
+    '     for(y=0; y<=50; y=y+3)',
     '        for(x=50; x>0; x=x-2)',
     '        {',
     '            if((x%6) == (y%6))',
-    '                A++;',
+    '               A++;',
     '        }',
-    '    printf(" %d",A);',
-    '    getch();',
+    '     printf(" %d",A);',
+    '     getch();',
     '}',
   ].join('\n'),
   // " 72": the leading space is forgiven (edges-free, Owner D4), so a number keyboard is enough.

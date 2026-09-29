@@ -10,22 +10,22 @@
 #include "trace.h"
 int main(void)
 {
-    int x,y,A;
-    tr_step(5, "decl", "int x,y,A;"); tr_u("x"); tr_u("y"); tr_u("A"); tr_end();
-    A = 0;          tr_step(6, "init", "A = 0;");  tr_i("A", A); tr_end();
-    for(y=0, (tr_step(7, "init", "y=0"), tr_i("y", y), tr_end());
-        tr_cond(7, "y<=50", y<=50);
-        y=y+3, (tr_step(7, "update", "y=y+3"), tr_i("y", y), tr_end()))
+     int x,y,A;
+     tr_step(5, "decl", "int x,y,A;"); tr_u("x"); tr_u("y"); tr_u("A"); tr_end();
+     A = 0;          tr_step(6, "init", "A = 0;");  tr_i("A", A); tr_end();
+     for(y=0, (tr_step(7, "init", "y=0"), tr_i("y", y), tr_end());
+         tr_cond(7, "y<=50", y<=50);
+         y=y+3, (tr_step(7, "update", "y=y+3"), tr_i("y", y), tr_end()))
         for(x=50, (tr_step(8, "init", "x=50"), tr_i("x", x), tr_end());
             tr_cond(8, "x>0", x>0);
             x=x-2, (tr_step(8, "update", "x=x-2"), tr_i("x", x), tr_end()))
         {
             if(tr_cond(10, "(x%6) == (y%6)", (x%6) == (y%6)))
             {
-                A++;    tr_step(11, "update", "A++;"); tr_i("A", A); tr_end();
+               A++;    tr_step(11, "update", "A++;"); tr_i("A", A); tr_end();
             }
         }
-    tr_out(13, "printf(\" %d\",A);", " %d", A);
-    tr_step(14, "wait", "getch();"); tr_end();
-    return 0;
+     tr_out(13, "printf(\" %d\",A);", " %d", A);
+     tr_step(14, "wait", "getch();"); tr_end();
+     return 0;
 }
