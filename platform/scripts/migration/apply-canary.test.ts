@@ -44,6 +44,7 @@ beforeAll(async () => {
       // R16: a failing check, a registered key with a bad value and a marked key the CLI does not know.
       if (path === '/rest/v1/rpc/ops_health') return send(200, healthReply);
       if (path === '/rest/v1/rpc/set_ops_settings') return send(200, cutoverReply);
+      if (path === '/functions/v1/sweep-nologin-orphans') return send(200, { ok: true, deleted: 2, failed: [PEOPLE[0], mark('orphan')] });
       if (path === '/functions/v1/remove-nologin-people') return send(200, { removed: [PEOPLE[0]], failed: [{ user_id: PEOPLE[1], code: mark('code') }] });
       if (path === '/rest/v1/rpc/import_link_teachers') {
         if (mode === 'error') return send(409, { code: '23505', message: `Key (email)=(${mark('dberror')})`, details: mark('details'), hint: mark('hint') });
@@ -304,5 +305,15 @@ describe('R14 canary: cutover (Claude 03:13 R14 P2 #3)', { timeout: 60_000 }, ()
     const before = seen.length;
     for (const extra of [[], ['--go-live', '2026-02-30'], ['--go-live', '6 Oct']]) expect(await cutover(extra)).toEqual({ status: 1, out: [], err: ['error usage'] });
     expect(seen.length, 'no request reached the target').toBe(before);
+  });
+});
+
+describe('R16 canary: sweep-orphans (Claude 03:13 runbook P3)', { timeout: 60_000 }, () => {
+  it('calls the orphan sweep as the signed-in admin and prints counts only, never an ID', async () => {
+    mode = 'ok';
+    const before = seen.length;
+    expect(await cliRun(['sweep-orphans', '--url', url, '--anon-key', 'synthetic-anon-key-000000']))
+      .toEqual({ status: 0, out: ['orphans.failed 2', 'orphans.removed 2', 'ok'], err: [] });
+    expect(seen.slice(before)).toEqual(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'POST /functions/v1/sweep-nologin-orphans', 'POST /auth/v1/logout']);
   });
 });

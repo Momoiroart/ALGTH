@@ -336,6 +336,29 @@ export async function cutoverCommand(io: Io, args: readonly string[], places: Pl
   io.out('cutover.checked 1');
 }
 
+/**
+ * `sweep-orphans (--target NAME | --target test | --url URL --anon-key KEY)`: the health check's remedy for
+ * nologin_orphans_must_be_0 (Claude 30 Sep 03:13 R16 runbook P3). It calls the admin Edge function
+ * sweep-nologin-orphans, which deletes no-login Auth users that have had no profile for over an hour (at most 100
+ * a call), and prints counts only: orphans.removed and orphans.failed. Run it again while failed is above 0.
+ */
+export async function sweepOrphansCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
+  const values = options(args, ['target', 'url', 'anon-key']);
+  const real = values.target !== undefined && values.target !== 'test';
+  const { session } = await connect(real, values, places, healthWhen(now));
+  let removed: unknown, failed: unknown;
+  try {
+    ({ deleted: removed, failed } = await session.edge<{ deleted?: unknown; failed?: unknown }>('sweep-nologin-orphans', {}));
+  } finally {
+    await session.signOut();
+  }
+  if (!Number.isSafeInteger(removed) || (removed as number) < 0 || !Array.isArray(failed)) throw new MigrationError('edge_failed');
+  const counts = new Counts();
+  counts.add('orphans.removed', removed as number);
+  counts.add('orphans.failed', failed.length);
+  for (const line of counts.lines()) io.out(line);
+}
+
 /** The counts ops_health returns (migration 20260930060000_ops_health.sql), in its order. */
 export const HEALTH_KEYS = ['reports_waiting', 'reports_waiting_over_48h', 'reports_returned', 'reports_draft_over_48h',
   'sessions_unreported_over_48h', 'teachers_active', 'teachers_never_signed_in', 'classes_without_session_next_7d',

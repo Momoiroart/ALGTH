@@ -56,7 +56,7 @@ const CODES = [
   'anon_table_grants_must_be_0', 'rates_confirmed', 'pay_locks_enabled_must_be_0', 'imports_enabled_must_be_0',
   'cutover_is_go_live',
   // R16 ops_health keys (MIGRATION_PLAN 8.6), printed as health.<key>; the switch and no-login keys above are shared.
-  'health', 'attention', 'cutover', 'reports_waiting', 'reports_waiting_over_48h', 'reports_returned', 'reports_draft_over_48h',
+  'health', 'attention', 'cutover', 'orphans', 'reports_waiting', 'reports_waiting_over_48h', 'reports_returned', 'reports_draft_over_48h',
   'sessions_unreported_over_48h', 'teachers_active', 'teachers_never_signed_in', 'classes_without_session_next_7d',
   'classes_sessions_end_within_14d', 'roster_pupils_without_class', 'migration_runs_open_must_be_0',
   // Local privacy checks on this PC (section 10), printed as privacy.<key>; each must be 0.
