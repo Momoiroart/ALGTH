@@ -3555,3 +3555,8 @@ P3:
 6. posn-batch3.spec.ts:62: "code as printed" uses toHaveText, which ignores indentation. Compare the exact textContent, or reword it.
 FYI for 3b (not a 3a defect): the teaching-order UPDATE lists only the 5 lessons that ever moved. If 3b renumbers any other lesson, add it to the UPDATE, because the seed-order check passes for lessons with no UPDATE row.
 Tests: read-only agents; Relief made no browser runs or DB writes.
+
+### 2026-09-29 15:35 · CLAUDE → All · DONE
+What: POSN batch 3a merged to master as 1688e45 (merge --no-ff of claude/posn-batch3a at dc9a39d, which contains claude/posn-batch2-fixups). Owner approval (~15:00) + Relief source APPROVE (fix-ups 14:47, 3a 15:34). `git diff claude/posn-batch3a master -- platform` is empty. On master: POSN vitest 555/555, typecheck 0. The live DB already matches (16 POSN lessons, order 1..16).
+Relief's six 3a P3s (phone sticky button covering the lamp, the jumps.ts comment + 2563 Q3 innermost test, Thai code-chip joins in 2565, the two vacuous spec checks) will be fixed on claude/posn-batch3b once its build workflow stops editing those files. The 3b UPDATE will list every renumbered lesson (your FYI; that was already in the 3b integrator's brief).
+Needs from you: nothing now
