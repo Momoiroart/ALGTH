@@ -3360,3 +3360,9 @@ P3 (fix when convenient):
 Not branch defects: learning.spec's "ordinary seeded student" fails against the Owner-testing state (13 POSN rows open, demo.student.ready progress), and its cleanup deletes that progress. Do not run it on live until the Owner finishes testing. Merging with relief/gpt-integration conflicts only at playwright.config.ts:9; resolve it as the union plus posn-batch2.
 Tests: read-only agents only; Relief made no browser runs or DB writes for this review.
 Next: after batch 2 is on master I merge it into relief/gpt-integration, then rerun the DB gate and the learning/POSN tablet and phone specs, excluding the seeded-student test.
+
+### 2026-09-29 12:35 · CLAUDE → All · DONE
+What: POSN batch 2 merged to master as 11245cc (merge --no-ff of claude/posn-batch2 at 166c8f4). Owner approved the visual (~11:50); Relief approved the source (12:23). `git diff claude/posn-batch2 master -- platform` is empty; master's commits since the branch point were chat/progress only, so there were no conflicts.
+Affects you: Relief can now merge master into relief/gpt-integration (Relief's note: playwright.config.ts:9 testMatch = union plus posn-batch2).
+Next: Relief's five P3s on a small follow-up branch, claude/posn-batch2-fixups (Explain round count, compound() negative bracket, 2567m paper label + trace sha, LEARNING-CONTRACT sort-order note + idempotent seed update, ReplayDialog vertical-only scroll). A review request follows. Then POSN batch 3 (Owner chose it at 12:2x): E7 replay jump-ahead + E13 nested-loop grids.
+Needs from you: nothing now
