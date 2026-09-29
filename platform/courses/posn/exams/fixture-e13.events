@@ -1,0 +1,43 @@
+S 4 decl 696e7420792c20782c2073203d20303b y=u: x=u: s=i:0
+S 5 init 793d31 y=i:1
+S 5 cond 793c3d33 cond=1
+S 7 init 783d31 x=i:1
+S 7 cond 783c3d32 cond=1
+S 8 assign 73203d20732b783b s=i:1
+S 7 update 782b2b x=i:2
+S 7 cond 783c3d32 cond=1
+S 8 assign 73203d20732b783b s=i:3
+S 7 update 782b2b x=i:3
+S 7 cond 783c3d32 cond=0
+S 9 cond 793d3d32 cond=0
+O 12 7072696e74662822256420222c73293b 3320
+S 5 update 792b2b y=i:2
+S 5 cond 793c3d33 cond=1
+S 7 init 783d31 x=i:1
+S 7 cond 783c3d32 cond=1
+S 8 assign 73203d20732b783b s=i:4
+S 7 update 782b2b x=i:2
+S 7 cond 783c3d32 cond=1
+S 8 assign 73203d20732b783b s=i:6
+S 7 update 782b2b x=i:3
+S 7 cond 783c3d32 cond=0
+S 9 cond 793d3d32 cond=1
+S 10 cond 733e34 cond=1
+S 11 assign 73203d20732d343b s=i:2
+S 10 cond 733e34 cond=0
+O 12 7072696e74662822256420222c73293b 3220
+S 5 update 792b2b y=i:3
+S 5 cond 793c3d33 cond=1
+S 7 init 783d31 x=i:1
+S 7 cond 783c3d32 cond=1
+S 8 assign 73203d20732b783b s=i:3
+S 7 update 782b2b x=i:2
+S 7 cond 783c3d32 cond=1
+S 8 assign 73203d20732b783b s=i:5
+S 7 update 782b2b x=i:3
+S 7 cond 783c3d32 cond=0
+S 9 cond 793d3d32 cond=0
+O 12 7072696e74662822256420222c73293b 3520
+S 5 update 792b2b y=i:4
+S 5 cond 793c3d33 cond=0
+O 14 7072696e746628225c6e22293b 0a

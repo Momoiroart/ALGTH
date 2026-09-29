@@ -25,12 +25,22 @@ export interface CompiledTrace {
   stdout: string; vars: string[]; steps: TraceStep[];
 }
 
-/** A working-space column: the value of `var` at the start of a round, or right after line `line` runs. */
+/**
+ * A working-space column: the value of `var` at the start of a round, right after line `line` runs, or (at: 'exit')
+ * when an inner loop ends.
+ */
 export interface TraceColumn {
   id: string; var: string; line: number;
   /** Code shown in the column header, exactly as printed (never translated). */
   code: string;
-  at?: 'start';
+  /**
+   * 'start': the value when the round starts. 'exit' (E13): the value at the FALSE check of an inner loop in the
+   * round, for a value written on more than one line (2560 Q4) or only sometimes (2562 Q8). Then `line` is that loop's
+   * printed line and `code` its checked text exactly (e.g. 'x<=20'), listed in lesson.conditions as a 'loop'
+   * (conditionProblems). If the loop ends twice in a round the last end counts; a round where it never ends has no
+   * cell (sparse).
+   */
+  at?: 'start' | 'exit';
   /** Its values lead to the answer (sum): the free replay never shows one the learner has not written. */
   guard?: boolean;
   /** Faint formula shown only in the first row after the example, e.g. 'x*2'. Code, not prose. */
@@ -87,6 +97,14 @@ export interface TraceTable {
    * Example (2560 Q3): round: { line: 6, hl: 'x<=60', var: 'x' }, rowsWhen: [{ line: 8, hl: '(x%7)==0' }].
    */
   rowsWhen?: readonly CheckRef[];
+  /**
+   * E13 bands: the loop around `round` (2566m Q5: rows are the x passes, grouped by y). Each TRUE check of it starts a
+   * band, and its FALSE check is the table's exit ({exit}, an extra row's pause); the FALSE checks of `round` then only
+   * close a band ("this pass of the inner loop ends for y = 1"). The computer's table groups its rows under "y = 2"
+   * headers; the learner's sheet never does (the rows per band are part of the trap), so put `var` in an at: 'start'
+   * column. Must be listed in lesson.conditions as a 'loop' (conditionProblems).
+   */
+  outer?: { line: number; hl: string; var: string };
   columns: TraceColumn[];
   /** Rounds given as worked examples (read-only, filled from the trace). */
   example: number;

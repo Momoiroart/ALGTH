@@ -1,7 +1,7 @@
 // Condition roles: what each checked condition in the trace means (the table's loop, another loop, an if or
 // an else-if), read from lesson.conditions and the compiled trace. Pure: no React, no DOM, no copy.
 import { hlText, isCheckOf } from './trace-core.ts';
-import type { CompiledTrace, Condition, LineSpan, TraceLesson, TraceStep } from './types.ts';
+import type { CheckRef, CompiledTrace, Condition, LineSpan, TraceLesson, TraceStep } from './types.ts';
 
 export type CheckRole =
   | { role: 'table' }                                  // the table's own loop: "round N runs" / "the loop ends"
@@ -55,11 +55,29 @@ export function loopRounds(trace: CompiledTrace): number[] {
  * `else` disagrees with what the compiled program ran next (checked only when that span holds a traced step at all).
  * For event rows (table.rowsWhen): each row check must be listed as an 'if' / 'else-if', be TRUE at least once, and
  * be checked only inside a round of the table's loop (after its TRUE check, before its next check).
+ * E13: an at: 'exit' column's loop (line + code) and table.outer must be listed as a 'loop', and the table's loop must
+ * be checked only inside a pass of table.outer, so every row belongs to a band.
  */
 export function conditionProblems(lesson: TraceLesson, trace: CompiledTrace, code: string[]): string[] {
   const problems: string[] = [];
   const traced = (span: LineSpan) => trace.steps.some(step => within(step.line, span));
   const top = lesson.firstLine ?? 1;
+  const listedLoop = (check: CheckRef) => lesson.conditions?.some(item => item.role === 'loop' && item.line === check.line && (item.hl === undefined || item.hl === check.hl));
+  const { round, outer } = lesson.table;
+  for (const column of lesson.table.columns.filter(item => item.at === 'exit')) {
+    const name = `exit column "${column.id}" (line ${column.line} "${column.code}")`;
+    if (column.line === round.line && column.code === round.hl) problems.push(`${name}: this is the table's own loop; name an inner loop`);
+    else if (!listedLoop({ line: column.line, hl: column.code })) problems.push(`${name}: list this inner loop in lesson.conditions as a 'loop'`);
+  }
+  if (outer) {
+    const name = `outer loop line ${outer.line} "${outer.hl}"`;
+    if (!listedLoop(outer)) problems.push(`${name}: list it in lesson.conditions as a 'loop'`);
+    let inOuter = false;
+    trace.steps.forEach((step, i) => {
+      if (isCheckOf(code, step, outer)) inOuter = !!step.cond;
+      else if (isCheckOf(code, step, round) && !inOuter) problems.push(`${name}: step ${i} checks the table's loop outside a pass of the outer loop`);
+    });
+  }
   for (const check of lesson.table.rowsWhen ?? []) {
     const name = `row check line ${check.line} "${check.hl}"`;
     const entry = lesson.conditions?.find(item => item.line === check.line && (item.hl === undefined || item.hl === check.hl));

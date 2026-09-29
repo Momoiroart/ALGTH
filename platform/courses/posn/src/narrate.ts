@@ -9,12 +9,19 @@ export function roundOf(rounds: Rounds, i: number) {
   return rounds.rows.findIndex(round => i >= round.start && i <= round.end);
 }
 
-/** A checked condition at step i: its role, and the values its sentence and lamp are filled with. */
+/**
+ * A checked condition at step i: its role, and the values its sentence and lamp are filled with. inner: with
+ * table.outer (E13 bands), the table's loop is false here, which ends only this pass of it ({outerVar} = {outer}).
+ */
 function readCheck(lesson: TraceLesson, trace: CompiledTrace, rounds: Rounds, code: string[], i: number, all: State[]) {
-  const step = trace.steps[i]; const role = roleOf(lesson, code, step);
+  const step = trace.steps[i]; const role = roleOf(lesson, code, step); const outer = lesson.table.outer;
   const hl = hlText(code, step).replace(/;\s*$/, '');
   const round = role.role === 'table' ? roundOf(rounds, i) + 1 : role.role === 'loop' ? loopRounds(trace)[i] : 0;
-  return { role, cond: !!step.cond, values: { line: step.line, hl, filled: substitute(hl, before(all, i)), round } };
+  const inner = !!outer && !step.cond && isCheckOf(code, step, lesson.table.round);
+  return {
+    role, cond: !!step.cond, inner,
+    values: { line: step.line, hl, filled: substitute(hl, before(all, i)), round, outerVar: outer?.var ?? '', outer: outer ? literal(all[i][outer.var]) : '' },
+  };
 }
 
 /** "line 9 runs" / "lines 9–11 are skipped" (Thai: "ทำบรรทัด 9" / "ข้ามบรรทัด 9–11"). */
@@ -69,8 +76,9 @@ export function narrate(lesson: TraceLesson, trace: CompiledTrace, rounds: Round
     case 'decl': sentence = lesson.narration.decl?.[locale] ?? fill(t.decl, base); break;
     case 'init': sentence = fill(t.init, base); break;
     case 'cond': {
-      const { role, cond, values } = readCheck(lesson, trace, rounds, code, i, all);
-      if (role.role === 'table') sentence = fill(cond ? t.condTrue : t.condFalse, values);
+      const { role, cond, inner, values } = readCheck(lesson, trace, rounds, code, i, all);
+      if (inner) sentence = fill(t.condFalseInner, values);
+      else if (role.role === 'table') sentence = fill(cond ? t.condTrue : t.condFalse, values);
       else if (role.role === 'loop') sentence = fill(cond ? t.loopTrue : t.loopFalse, values);
       else if (role.role === 'if') {
         const parts = branch(locale, role, cond);
@@ -115,10 +123,10 @@ export function checkLamp(lesson: TraceLesson, trace: CompiledTrace, rounds: Rou
   while (i >= 0 && trace.steps[i].kind !== 'cond') i--;
   if (i < 0) return null;
   const t = playerCopy(locale, lesson); const code = lessonLines(lesson);
-  const { role, cond, values } = readCheck(lesson, trace, rounds, code, i, all);
+  const { role, cond, inner, values } = readCheck(lesson, trace, rounds, code, i, all);
   switch (role.role) {
-    case 'table': return { step: i, state: cond, label: t.loopCheck, text: fill(cond ? t.lampTrue : t.lampFalse, values) };
-    case 'loop': return { step: i, state: cond, label: fill(t.loopCheckAt, values), text: fill(cond ? t.lampLoopTrue : t.lampLoopFalse, values) };
+    case 'table': return { step: i, state: cond, label: t.loopCheck, text: fill(inner ? t.lampFalseInner : cond ? t.lampTrue : t.lampFalse, values) };
+    case 'loop': return { step: i, state: cond, label: fill(t.loopCheckAt, values), text: fill(inner ? t.lampFalseInner : cond ? t.lampLoopTrue : t.lampLoopFalse, values) };
     case 'if': {
       const parts = branch(locale, role, cond);
       return { step: i, state: cond, label: fill(t.checkAt, values), text: fill(t[ifKey(cond, parts, ['lampIfTrue', 'lampIfFalse', 'lampIfFalseElse'])], { ...values, ...parts }) };

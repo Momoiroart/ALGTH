@@ -222,6 +222,11 @@
 .trace-ctable caption{text-align:left;font-weight:800;padding-bottom:6px}
 .trace-ctable .trace-fold td{padding:8px;background:var(--color-background)}
 .trace-ctable .trace-fold .trace-btn{margin-inline:auto}
+/* E13 bands: each group of the computer's table opens with a "y = 2" row on the soft tint. Ink text only (never muted
+   on the tint): at least 4.5:1 with every theme colour, light and dark. The words carry the meaning; the tint and the
+   2 px rule only mark where a group starts. It spans the table, so it adds no width at 320 px. */
+.trace-ctable .trace-band th{background:var(--color-primary-soft);color:var(--color-ink);border-top:2px solid var(--color-primary);padding:4px 8px;text-align:start;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-ctable .trace-band code{background:none;border:0;padding:0}
 .trace-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--color-border)}
 .trace-slider{flex:1 1 160px;min-width:120px;height:var(--target-size);accent-color:var(--color-primary)}
 @media(max-width:759px){.trace-ctl{padding:8px}.trace-ctl-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}

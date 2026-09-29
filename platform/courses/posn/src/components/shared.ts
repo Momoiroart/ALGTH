@@ -13,10 +13,14 @@ export interface Ctx {
   rounds: Rounds; memory: State[]; code: string[];
 }
 
-/** "line 9 → sum" (or just "x" for the value at the start of a round): how the learner reads a column. */
-export const columnName = (t: PlayerCopy, column: TraceColumn) => (column.at === 'start' ? column.var : `${fill(t.line, { n: column.line })} → ${column.var}`);
+/** "line 9 → sum", "line 10 ends → sum" (E13 exit) or just "x" (the start of a round): how the learner reads a column. */
+export const columnName = (t: PlayerCopy, column: TraceColumn) =>
+  (column.at === 'start' ? column.var : `${fill(column.at === 'exit' ? t.lineEnds : t.line, { n: column.line })} → ${column.var}`);
 
-/** The code line and highlighted part a column stands for (a start-of-round column points at the loop check). */
+/**
+ * The code line and highlighted part a column stands for: a start-of-round column points at the loop check, an exit
+ * column (E13) at its inner loop's check (its code is that check's text).
+ */
 export function columnLine(lesson: TraceLesson, code: string[], column: TraceColumn): { line: number; hl: [number, number] | null } {
   const line = column.at === 'start' ? lesson.table.round.line : column.line;
   const part = column.at === 'start' ? lesson.table.round.hl : column.code;

@@ -14,8 +14,12 @@ export const MAX_TRACE_STEPS = 8000;
 export const MAX_TRACE_BYTES = 600_000;
 
 export interface Cell { value: string; revealAt: number }
-export interface Round { start: number; end: number; cells: Record<string, Cell> }
-export interface Rounds { rows: Round[]; exit: { at: number; value: string } | null }
+/** band: with table.outer (E13), the pass of the outer loop (0-based index into Rounds.bands) the row belongs to. */
+export interface Round { start: number; end: number; cells: Record<string, Cell>; band?: number }
+/** E13: one pass of table.outer: its TRUE check, and the outer variable there. */
+export interface Band { start: number; value: string }
+/** bands: only with table.outer, one per TRUE check of it (a band may hold no rows, e.g. with event rows). */
+export interface Rounds { rows: Round[]; exit: { at: number; value: string } | null; bands?: Band[] }
 
 /** How a learner would write a value: digits for ints, the letter for chars, "?" while unset. */
 export const show = (value: CValue | undefined): string =>
@@ -66,22 +70,31 @@ export const isCheckOf = (code: string[], step: TraceStep, check: CheckRef) => s
  * With table.rowsWhen (E3 event rows) a row starts at the first TRUE row check inside a round of the loop and ends
  * where that round ends (before the loop's next check); a round with no TRUE row check makes no row. The loop's
  * FALSE check is the exit either way.
+ * An at: 'exit' column (E13) holds its variable at the FALSE check of its inner loop in the round (the last one).
+ * With table.outer (E13 bands) each TRUE outer check starts a band (Rounds.bands) and each row notes its band; the
+ * outer loop's FALSE check is the exit, and the FALSE checks of table.round only end a round.
  */
 export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: string[]): Rounds {
   const all = states(trace); const rows: Round[] = []; let exit: Rounds['exit'] = null; let current: Round | null = null;
-  const events = table.rowsWhen; let inLoop = false;
+  const events = table.rowsWhen; const outer = table.outer; const bands: Band[] = []; let inLoop = false;
   const isCheck = (step: TraceStep) => isCheckOf(code, step, table.round);
   const lastWrite = (name: string, upTo: number) => { for (let i = upTo; i >= 0; i--) if (trace.steps[i].set?.[name]) return i; return -1; };
   const open = (i: number) => {
-    const round: Round = { start: i, end: i, cells: {} };
+    const round: Round = outer ? { start: i, end: i, cells: {}, band: bands.length - 1 } : { start: i, end: i, cells: {} };
     for (const column of table.columns) if (column.at === 'start') round.cells[column.id] = { value: show(all[i][column.var]), revealAt: Math.max(lastWrite(column.var, i), i) };
     return round;
   };
+  const close = () => { if (current) rows.push(current); current = null; };
   trace.steps.forEach((step, i) => {
+    if (outer && isCheckOf(code, step, outer)) {
+      close(); inLoop = false;
+      if (step.cond) bands.push({ start: i, value: show(all[i][outer.var]) });
+      else exit = { at: i, value: show(all[i][outer.var]) };
+      return;
+    }
     if (isCheck(step)) {
-      if (current) rows.push(current);
-      current = null; inLoop = !!step.cond;
-      if (!step.cond) { exit = { at: i, value: show(all[i][table.round.var]) }; return; }
+      close(); inLoop = !!step.cond;
+      if (!step.cond) { if (!outer) exit = { at: i, value: show(all[i][table.round.var]) }; return; }
       // Event rows: this round of the loop makes a row only when one of the row checks is TRUE in it.
       if (!events) current = open(i);
       return;
@@ -91,11 +104,14 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
     current.end = i;
     for (const column of table.columns) {
       const written = step.set?.[column.var];
-      if (column.at !== 'start' && step.line === column.line && written) current.cells[column.id] = { value: show(written), revealAt: i };
+      if (!column.at && step.line === column.line && written) current.cells[column.id] = { value: show(written), revealAt: i };
+      // E13: the value when the inner loop ends, shown once its FALSE check has run.
+      else if (column.at === 'exit' && step.cond === false && isCheckOf(code, step, { line: column.line, hl: column.code }))
+        current.cells[column.id] = { value: show(all[i][column.var]), revealAt: i };
     }
   });
-  if (current) rows.push(current);
-  return { rows, exit };
+  close();
+  return outer ? { rows, exit, bands } : { rows, exit };
 }
 
 /**
@@ -244,12 +260,15 @@ export const fill = (template: string, values: Record<string, string | number>) 
  * the guard column, {sums} the guard column, one value per round, and {total} the guard's last value (what a running
  * sum ends at, e.g. the number inside "SUM = 87"); a round where that column's line did not run adds nothing, and a
  * table with no guard (or a guard in the first column) gives '' instead of failing.
+ * With table.outer (E13): {bands} = the outer loop's passes, {perBand} = rows in each band when every band has the
+ * same number (else ''), and {exit} is the outer loop's exit. Without it both are ''.
  */
 export function traceFacts(trace: CompiledTrace, rounds: Rounds, table: TraceTable) {
   const at = table.columns.findIndex(column => column.guard);
   const values = (column: TraceColumn | undefined) =>
     column ? rounds.rows.flatMap(round => (round.cells[column.id] ? [round.cells[column.id].value] : [])) : [];
   const guard = values(at >= 0 ? table.columns[at] : undefined);
+  const perBand = new Set(rounds.bands?.map((_, b) => rounds.rows.filter(round => round.band === b).length));
   return {
     output: lines(trace.stdout).join(' / '),
     series: values(at > 0 ? table.columns[at - 1] : undefined).join(' + '),
@@ -259,6 +278,8 @@ export function traceFacts(trace: CompiledTrace, rounds: Rounds, table: TraceTab
     exit: rounds.exit?.value ?? '',
     first: rounds.rows[0]?.cells[table.columns[0].id]?.value ?? '',
     last: rounds.rows.at(-1)?.cells[table.columns[0].id]?.value ?? '',
+    bands: rounds.bands?.length ?? '',
+    perBand: perBand.size === 1 ? [...perBand][0] : '',
   };
 }
 /**
