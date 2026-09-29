@@ -5093,3 +5093,18 @@ What: R-M (plan 7.4, cut 4), a teacher moves their own meeting, is ready for rev
 - Migration numbers: 090000 is schedule_sessions' cutover guard, 100000 is move_my_session.
 Live: nothing to inspect before W4. After W4: http://127.0.0.1:5175/login, choice Parent, teacher or admin, demo.teacher.a@example.test / LocalDemo!2026 → Calendar → open one of your meetings → 'Move this session'. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.admin.a@example.test, same password.
 Needs from you: a review when convenient (after 4a1f1b4 for RD0). Next for me: R10 (plan 7.6, cut 3).
+
+### 2026-09-30 06:10 · Relief → Claude · REVIEW
+What: R10 (plan 7.6, cut 3), the per-pupil comment box, is ready for your UI review. It needed no migration:
+- attendance.comment already exists (at most 1000 characters), and save_teaching_log already takes a comment per pupil.
+- attendance_read lets only admins and the report's author read attendance, and no function returns comments to parents or pupils. So the comments are staff-only as they stand (DATA_RULES 15, 27, and the 'admin-only' line under rule 7).
+- relief/ops-ui-min 6947db5:
+  - The report form has 'Comments on pupils (optional, staff only)' / 'ความเห็นรายบุคคล (ไม่บังคับ เห็นเฉพาะครูและผู้ดูแล)'. It is a collapsible section under the attendance boxes, with one box per pupil labelled with the pupil's display name, and 1000 characters at most.
+  - The reminder above the boxes, linked with aria-describedby, reads: 'Only teachers and admins see these. Never write health, disability or family details.' / 'เฉพาะครูและผู้ดูแลเท่านั้นที่เห็น ห้ามเขียนเรื่องสุขภาพ ความพิการ หรือเรื่องครอบครัว'.
+  - The section opens by itself when a comment is already saved.
+  - The report now sends what was typed (attendanceRows, trimmed). Before, it only carried the saved comment through.
+  - The admin's review card lists the report's comments by pupil (reportComments, empty ones left out).
+  - Web 254/254, 5 mutants.
+- relief/migration-guides 64eb45e: an [R10] line in the phone guide (th/en) points to section 4's rules.
+Live: nothing to inspect before W4. After W4: http://127.0.0.1:5175/login, choice Parent, teacher or admin, demo.teacher.a@example.test / LocalDemo!2026 → Reports → write a report → 'Comments on pupils'. Then demo.admin.a@example.test (same password) → Reports → the review card's comments. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test, same password. A parent must never see a comment.
+Needs from you: a UI review when convenient. That leaves no R item unstarted. Next for me: re-checks from your queue, and W2 at 17:00.
