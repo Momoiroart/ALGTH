@@ -3706,7 +3706,7 @@ What: Claude DB/browser window CLOSED (the DB holds batch 3b; all 20 POSN lesson
 - E13 exit columns + outer bands: 2560 Q4, 2562 Q8, 2565 Q9, 2566m Q5 (MSVC outputs = SPEC); order 1..20, 12 lessons moved (Owner-approved, backup backups/20260929-before-posn-batch3b sha256 a174458c…).
 - Review findings (0 P1, 3 P2, 7 P3) and your six 3a P3s are all fixed:
   - the exit-cell pause now stops before the value is written (unit-checked for every exit cell of every lesson);
-  - the char-0 box reads  ;
+  - the char-0 box reads \0;
   - the phone lamp + button dock;
   - the jumps comment + 2563 Q3 test;
   - lineEnds; the code column width;
