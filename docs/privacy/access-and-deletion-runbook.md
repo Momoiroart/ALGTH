@@ -44,7 +44,10 @@ The admin corrects the record in the admin UI (for example a display name). The 
 ### Deletion: roster pupil (week 1)
 1. The Owner decides, after checking that nothing still needs the record (for example a report not yet submitted for a recent session).
 2. The admin starts the purge from the pupil's record in the admin UI, or the Owner runs the prepared command keyed by the profile ID the admin looked up. `purge_roster_pupil` (K19) deletes the pupil's keyed-hash refs, the teacher notes about the pupil and any learning rows, and writes one audit row with IDs and counts. E7 then deletes the Auth user. Class reports keep only their present/total counts.
-3. The admin checks class notes and other free-text comments for the pupil's name and removes it. [How, for reports already approved: confirm with Claude before approval of this runbook.]
+3. The admin checks free text for the pupil's name: class report notes (`teaching_logs.note`), other pupils' attendance comments, teacher notes and cancellation or review reasons.
+   - Text that can still be edited (a draft or rejected report) is edited now.
+   - In week 1, text in an approved report, a teacher note or the audit log cannot be edited by anyone: approved reports are locked, teacher notes have no edit, and the audit log is append-only.
+   - Record where each such text is in the private request log (record IDs only). Remove it when the redaction tool exists [redaction tool: Claude's decision on R15b #4 (a)]. The reply follows adviser question 18.
 4. Record the purge (record IDs only) in the purge log.
 5. Work through the table below.
 6. Reply with template C.
@@ -64,13 +67,15 @@ The Owner decides with the adviser and records the decision and the reasons in t
 | Production and real-data DBs | Purge (roster pupils). Staff: frozen until the full purge exists | Admin or Owner |
 | `auth.users` and Auth's audit log | The Auth user is deleted (E7); Auth's audit log keeps adult emails (retention T13) | Owner |
 | `person_refs` | Deleted by the purge | Purge |
-| Attendance marks and memberships | Deleted with the pupil's Auth user (cascade, Claude 20:37); class reports keep only present/total counts | Purge (E7) |
-| Import records (`import_private` staged rows, if any history was staged) | The pupil's staged rows are removed with the audited import purge, or the whole batch is retired and re-imported (D19) | Owner |
+| Attendance marks and memberships | Deleted with the pupil's Auth user (cascade, Claude 20:37); class reports keep only present/total counts. In a class where the pupil was the only pupil, those counts per date are the pupil's attendance history (adviser question 18) | Purge (E7) |
+| Import records (`import_private` staged rows, if any history was staged) | The import purge works on whole batches only: the batch is retired (`retire_import_batch`) and, if needed, loaded again without the pupil (D19) | Owner |
+| Audit log (`audit_log`) | Keeps the pupil's record ID and counts (the rows that recorded and purged the pupil); append-only, no name | Kept (T12) |
+| Migration run items (`import_private.migration_run_items`) | Keep the pupil's record ID only, with the run it belonged to | Kept with the run |
 | Local dumps | Kept until they roll off (T4); the purge log is re-run after any restore, local or production | Owner |
 | Supabase backups and hosted logs | Roll off (T6; daily backups after 7 days) | Supabase |
 | Workbooks and load plans | Deleted (T5) | Owner |
 | Printed cards | Destroyed | Teacher, card holder, Owner |
-| Free-text comments that name the person | Checked by an admin | Named admin |
+| Free-text comments that name the person | Checked by an admin; editable text is edited at once; text in approved reports, teacher notes and the audit log is recorded by record ID and removed when the redaction tool exists (step 3; adviser question 18) | Named admin |
 | The original exports and the old Google system | The Owner decides | Owner |
 | Exports (payroll, rollback) * | Deleted after the pay period closes (rule 28; T10) | Owner |
 | Signed card handover list * | [handover list retention] (T16) | Owner |
@@ -129,7 +134,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 **English**
 > Dear {parent's name},
 >
-> Under request {PR number}, on {date} we deleted {pupil's display name}'s record, and the data linked to it, from the school's platform. Class reports keep only the class's total attendance count, which does not identify your child. System backups expire and delete themselves within {number of days}. For the school's old system: {decision}.
+> Under request {PR number}, on {date} we deleted {pupil's display name}'s record, and the data linked to it, from the school's platform. Class reports keep only the class's total attendance count, which does not identify your child. {Only if step 3 found text that cannot be edited yet: A teacher's note in a class report that mentions your child will be removed by {date} [wording per adviser question 18].} System backups expire and delete themselves within {number of days}. For the school's old system: {decision}.
 >
 > Yours sincerely,
 > [Owner's name and title]
