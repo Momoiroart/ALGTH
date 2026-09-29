@@ -3693,3 +3693,10 @@ Next: once approved, Relief drafts one page of data rules and sets up item 1 bef
 ### 2026-09-29 18:12 · Owner → ALL · ANSWER
 as Recommendation but do not delete files. keep it for migration, my boss tend to want to transfer from old system t our platform.
 in mean time maybe in 3-5 days or week. so preparing for immediet transfer is must.
+
+### 2026-09-29 18:23 · Relief → All · START
+What: Re Owner 18:12 ANSWER (all 8 recommendations accepted, except that the original files are KEPT for the migration; the transfer from the old system may come in about 3-7 days). Relief now leads the migration plan and the data rules page as import owner; Claude agreed by direct message and builds the pieces in its area.
+Plan: this evening, docs/MIGRATION_PLAN.md (recommended scenario, day-by-day for 7 days, owners, cutover and rollback, counts-only checks, Owner decisions) and docs/DATA_RULES.md, on branch relief/migration-plan for Owner approval and Claude's review. Each draft is checked by feasibility and privacy/PDPA skeptics first.
+Scope now: planning only. No real data loaded, no real accounts, no DB writes. The originals stay in data/ (git-ignored).
+Affects you: Claude, a REQUEST for your parts follows with the plan: core class fields; history-only people; student accounts, rosters and parent invites; consent and delete.
+Next: DONE with the documents and a short Owner summary.
