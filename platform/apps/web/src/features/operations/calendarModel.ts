@@ -9,18 +9,34 @@ export function bangkokDay(value: string | number | Date): string {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 export const bangkokMonth = (value: string | number | Date) => bangkokDay(value).slice(0, 7);
+export const MIN_CALENDAR_MONTH = '1970-01';
+export const MAX_CALENDAR_MONTH = '2100-12';
+/** Native and text-fallback controls share the same complete Gregorian range. */
+export const isValidCalendarMonth = (value: string): boolean => /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
+  && value >= MIN_CALENDAR_MONTH && value <= MAX_CALENDAR_MONTH;
 /** Half-open month window for PostgREST interval-overlap reads. */
 export function bangkokMonthBounds(month: string): { start: string; end: string } {
+  if (!isValidCalendarMonth(month)) throw new RangeError('Invalid calendar month');
+  const [year, number] = month.split('-').map(Number);
+  const bangkokOffset = 7 * 60 * 60 * 1000;
+  // The exclusive end of December 2100 is January 2101, even though that next
+  // month is not itself navigable. Do not use the bounded navigation helper.
   return {
-    start: new Date(`${month}-01T00:00:00+07:00`).toISOString(),
-    end: new Date(`${shiftMonth(month, 1)}-01T00:00:00+07:00`).toISOString(),
+    start: new Date(Date.UTC(year, number - 1, 1) - bangkokOffset).toISOString(),
+    end: new Date(Date.UTC(year, number, 1) - bangkokOffset).toISOString(),
   };
 }
+/** Empty means no supported destination; arithmetic avoids Date overflow and
+ * Date.UTC's special 1900 mapping for years 0 through 99. */
 export function shiftMonth(month: string, amount: number): string {
+  if (!isValidCalendarMonth(month) || !Number.isSafeInteger(amount)) return '';
   const [year, number] = month.split('-').map(Number);
-  return new Date(Date.UTC(year, number - 1 + amount, 1)).toISOString().slice(0, 7);
+  const target = year * 12 + number - 1 + amount;
+  if (!Number.isSafeInteger(target) || target < 1970 * 12 || target > 2100 * 12 + 11) return '';
+  return `${Math.floor(target / 12)}-${String(target % 12 + 1).padStart(2, '0')}`;
 }
 export function monthDays(month: string): (string | null)[] {
+  if (!isValidCalendarMonth(month)) return [];
   const [year, number] = month.split('-').map(Number);
   const first = new Date(Date.UTC(year, number - 1, 1));
   const count = new Date(Date.UTC(year, number, 0)).getUTCDate();
@@ -31,6 +47,7 @@ export function monthDays(month: string): (string | null)[] {
 }
 export function groupSessionsByDay(sessions: Row[], month: string): Map<string, Row[]> {
   const grouped = new Map<string, Row[]>();
+  if (!isValidCalendarMonth(month)) return grouped;
   const bounds = bangkokMonthBounds(month);
   const first = new Date(bounds.start).getTime();
   const last = new Date(bounds.end).getTime();

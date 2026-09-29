@@ -1,11 +1,21 @@
 import type { CalendarCopy } from './calendar.en';
 export const calendarTh: CalendarCopy = {
+  recovered: 'อัปเดตปฏิทินแล้ว',
   month: 'เดือนในปฏิทิน', previous: 'เดือนก่อนหน้า', next: 'เดือนถัดไป', today: 'เดือนนี้',
   timezone: 'เวลาประเทศไทย · UTC+7', weekdays: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+  linkedClass: 'ชั้นเรียนจากลิงก์',
   all: 'ทั้งหมด', course: 'หลักสูตร', classStatus: 'สถานะชั้นเรียน', sessionStatus: 'สถานะคาบเรียน', accountStatus: 'สถานะบัญชีครู', activeAccount: 'ใช้งาน',
   statuses: { scheduled: 'ตามกำหนด', cancelled: 'ยกเลิกแล้ว' },
   classStatuses: { active: 'เปิดเรียน', paused: 'พักชั้นเรียน', archived: 'เก็บถาวร' },
   selectedDay: 'วันที่เลือก', noDaySessions: 'ไม่มีคาบเรียนในวันนี้', details: 'รายละเอียดคาบเรียน', close: 'ปิดรายละเอียด',
-  sessionCount: 'คาบเรียน', chooseDay: 'เลือกวัน', cancellation: 'เหตุผลที่ยกเลิก',
+  sessionCount: 'คาบเรียน', chooseDay: 'เลือกวัน', cancellation: 'เหตุผลที่ยกเลิก', reasonRequired: 'กรุณาระบุเหตุผลก่อนยกเลิก',
+  cancelHelp: 'ระบุเหตุผล แล้วกดยืนยันก่อนยกเลิกคาบเรียนนี้',
+  confirmCancel: 'ยืนยันการยกเลิก', confirmCancelHelp: 'การยืนยันจะยกเลิกคาบเรียน กด ยืนยันการยกเลิก เพื่อดำเนินการ หรือแก้ไขเหตุผลเพื่อเริ่มใหม่',
   manage: 'แก้ไขคาบเรียนนี้', start: 'เริ่ม (เวลาไทย)', end: 'สิ้นสุด (เวลาไทย)', save: 'บันทึกการแก้ไข',
+  checkingReports: 'กำลังตรวจสอบรายงานของคาบเรียนนี้…', reportCheckError: 'ตรวจสอบรายงานไม่ได้ โปรดลองอีกครั้งก่อนยกเลิกคาบเรียน',
+  submittedCannotCancel: 'มีรายงานที่ส่งแล้วสำหรับคาบเรียนนี้ ตรวจสอบหรือส่งกลับให้แก้ไขก่อนยกเลิก',
+  approvedCannotCancel: 'คาบเรียนนี้มีรายงานที่อนุมัติแล้ว จึงยกเลิกที่นี่ไม่ได้', classReports: 'ดูรายงานและค่าสอนของชั้นเรียน', reviewSubmittedReport: 'ตรวจรายงานที่ส่งแล้ว',
+  periodLocked: 'รอบค่าสอนนี้ปิดแล้ว คาบเรียนยังไม่ถูกยกเลิก ตรวจสอบรายงานที่หน้า รายได้และค่าสอน หรือติดต่อผู้ดูแลระบบ',
+  reportChanged: 'มีการส่งรายงานระหว่างที่คุณดูคาบเรียนนี้ โปรดตรวจสอบรายงานก่อนยกเลิก',
+  sessionChanged: 'คาบเรียนนี้เปลี่ยนแปลงแล้ว โปรดโหลดปฏิทินใหม่ก่อนลองอีกครั้ง',
 };

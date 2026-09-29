@@ -1,10 +1,14 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
-import { bangkokDay, bangkokMonth, bangkokMonthBounds, filterCalendarSessions, groupSessionsByDay, monthDays, shiftMonth } from './calendarModel';
+import { describe, expect, it, vi } from 'vitest';
+import { bangkokDay, bangkokMonth, bangkokMonthBounds, filterCalendarSessions, groupSessionsByDay, isValidCalendarMonth, monthDays, shiftMonth } from './calendarModel';
 import { SessionCalendar } from './SessionCalendar';
 
 describe('Bangkok calendar', () => {
+  it('accepts only complete Gregorian month keys before navigating or querying', () => {
+    for (const valid of ['1970-01','2026-01','2028-02','2100-12']) expect(isValidCalendarMonth(valid)).toBe(true);
+    for (const invalid of ['','0000-01','0001-01','0099-12','1969-12','2101-01','9999-12','10000-01','2026-0','2026-00','2026-13','2026-1','2026-01-02','abcd-09']) expect(isValidCalendarMonth(invalid)).toBe(false);
+  });
   it('places UTC evening across the Bangkok month boundary', () => {
     expect(bangkokDay('2026-09-30T18:00:00Z')).toBe('2026-10-01');
     expect(bangkokMonth('2026-09-30T18:00:00Z')).toBe('2026-10');
@@ -14,10 +18,48 @@ describe('Bangkok calendar', () => {
     expect(shiftMonth('2026-12', 1)).toBe('2027-01');
     expect(shiftMonth('2026-01', -1)).toBe('2025-12');
   });
+  it('never emits a month outside the supported years, including unsafe shifts', () => {
+    expect(shiftMonth('1970-02', -1)).toBe('1970-01');
+    expect(shiftMonth('2100-11', 1)).toBe('2100-12');
+    expect(shiftMonth('1970-01', -1)).toBe('');
+    expect(shiftMonth('2100-12', 1)).toBe('');
+    for (const month of ['0001-01','0099-12','9999-12','10000-01','2026-0','']) expect(shiftMonth(month, 1)).toBe('');
+    for (const amount of [Infinity,-Infinity,NaN,0.5,Number.MAX_VALUE,Number.MAX_SAFE_INTEGER,-Number.MAX_SAFE_INTEGER]) expect(shiftMonth('2026-09', amount)).toBe('');
+  });
   it('returns the exact Bangkok month window, including leap month and year rollover', () => {
     expect(bangkokMonthBounds('2026-09')).toEqual({ start: '2026-08-31T17:00:00.000Z', end: '2026-09-30T17:00:00.000Z' });
     expect(bangkokMonthBounds('2028-02')).toEqual({ start: '2028-01-31T17:00:00.000Z', end: '2028-02-29T17:00:00.000Z' });
     expect(bangkokMonthBounds('2026-12').end).toBe('2026-12-31T17:00:00.000Z');
+    expect(bangkokMonthBounds('1970-01')).toEqual({ start: '1969-12-31T17:00:00.000Z', end: '1970-01-31T17:00:00.000Z' });
+    expect(bangkokMonthBounds('2100-12')).toEqual({ start: '2100-11-30T17:00:00.000Z', end: '2100-12-31T17:00:00.000Z' });
+  });
+  it('refuses unsupported query months and cannot map years 1 to 99 into the 1900s', () => {
+    for (const month of ['0001-01','0099-12','1969-12','2101-01','9999-12','2026-0']) {
+      expect(() => bangkokMonthBounds(month)).toThrow('Invalid calendar month');
+      expect(monthDays(month)).toEqual([]);
+      expect(groupSessionsByDay([], month).size).toBe(0);
+    }
+    const first = monthDays('1970-01');
+    expect(first.slice(0, 4)).toEqual([null,null,null,null]);
+    expect(first[4]).toBe('1970-01-01');
+    expect(monthDays('2100-02').filter(Boolean)).toHaveLength(28);
+  });
+  it('disables only the outward navigation arrow at each year limit', () => {
+    const render = (month: string) => renderToStaticMarkup(createElement(SessionCalendar, { sessions: [], month, onMonthChange: () => {}, locale: 'en', titleForSession: () => '' }));
+    const first = render('1970-01'); const last = render('2100-12');
+    expect(first).toMatch(/aria-label="Previous month"[^>]*disabled=""/);
+    expect(first).not.toMatch(/aria-label="Next month"[^>]*disabled=""/);
+    expect(last).toMatch(/aria-label="Next month"[^>]*disabled=""/);
+    expect(last).not.toMatch(/aria-label="Previous month"[^>]*disabled=""/);
+    expect(first).toContain('min="1970-01"');
+    expect(last).toContain('max="2100-12"');
+  });
+  it('does not let Today emit an unsupported month when the device clock is wrong', () => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.parse('9999-12-01T00:00:00Z'));
+    try {
+      const html = renderToStaticMarkup(createElement(SessionCalendar, { sessions: [], month: '2026-09', onMonthChange: () => {}, locale: 'en', titleForSession: () => '' }));
+      expect(html).toMatch(/<button type="button" disabled="">This month<\/button>/);
+    } finally { clock.mockRestore(); }
   });
   it('renders leap February and correct leading weekday gaps', () => {
     const days = monthDays('2028-02');
@@ -62,6 +104,12 @@ describe('Bangkok calendar', () => {
     expect(html).not.toContain('calendar-day-sessions');
     expect(html).not.toContain('calendar-mobile-agenda');
     expect(html).not.toContain('Class session-69');
+  });
+  it('hides stale numeric day badges while their accessible count is unavailable', () => {
+    const html = renderToStaticMarkup(createElement(SessionCalendar, { summaryOnly: true, sessions: [rows[0]], month: '2026-09', onMonthChange: () => {}, locale: 'en', titleForSession: () => 'Known class', unavailableText: 'Operations are unavailable' }));
+    expect(html).toContain('Operations are unavailable');
+    expect(html).not.toContain('calendar-date-count');
+    expect(html).not.toContain('1 sessions');
   });
   it('counts overnight sessions on both overlapping days while excluding exact-midnight adjacent dates', () => {
     const meetings = [

@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { readAllRows } from './pagedRead';
-import { bangkokMonthBounds } from './calendarModel';
+import { bangkokMonthBounds, isValidCalendarMonth } from './calendarModel';
 import type { OpsData, Row } from './useOps';
 
 export function calendarMonthRange(month: string) {
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error('Invalid calendar month');
+  if (!isValidCalendarMonth(month)) throw new Error('Invalid calendar month');
   const bounds = bangkokMonthBounds(month);
   return { from: bounds.start, to: bounds.end };
 }
@@ -14,11 +15,11 @@ export function calendarMonthRange(month: string) {
 /** Calendar reads omit learner data, payroll and history outside the visible month. */
 export function useCalendarData(month: string) {
   const auth = useAuth();
-  return useQuery({
-    queryKey: ['calendar', auth.session?.user.id, auth.profile?.org_id, month], enabled: !!auth.profile,
+  const identity = [auth.session?.user.id, auth.profile?.org_id];
+  const metadata = useQuery({
+    queryKey: ['calendar-metadata', ...identity], enabled: !!auth.profile,
     queryFn: async () => {
       const client = await getSupabaseClient();
-      const range = calendarMonthRange(month);
       const data: OpsData = { classes: [], profiles: [], user_roles: [], class_members: [], student_profiles: [], courses: [], course_versions: [], lessons: [], modules: [], class_courses: [], class_lesson_access: [], lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [] };
       const tables = ['classes','user_roles','courses','class_courses','rooms'] as const;
       await Promise.all(tables.map(async table => {
@@ -29,20 +30,50 @@ export function useCalendarData(month: string) {
           return query.range(from,to);
         });
       }));
-      data.sessions = await readAllRows<Row>((from,to) => client.rpc('get_calendar_sessions',{p_from:range.from,p_to:range.to}).order('starts_at').order('id').range(from,to));
       // Only teacher metadata is needed here. Do not download learner profiles.
-      const teacherIds = [...new Set([...data.user_roles.map(row => row.user_id), ...data.sessions.map(row => row.teacher_id)])];
+      const teacherIds = [...new Set(data.user_roles.map(row => row.user_id))];
       for (let offset = 0; offset < teacherIds.length; offset += 100) {
         const ids = teacherIds.slice(offset, offset + 100);
         data.profiles.push(...await readAllRows<Row>((from, to) => client.from('profiles').select('id,display_name,status').in('id', ids).order('id').range(from, to)));
       }
-      if (auth.roles.includes('teacher')) {
-        const context = await client.rpc('get_teaching_calendar_context',{p_from:range.from,p_to:range.to});
-        if (context.error) throw new Error('Calendar context unavailable');
-        const existing = new Set(data.classes.map(row=>row.id));
-        for (const row of context.data?.classes ?? []) if (!existing.has(row.id)) { data.classes.push(row); existing.add(row.id); }
-      }
       return data;
     },
   });
+  const meetings = useQuery({
+    queryKey: ['calendar', ...identity, month], enabled: !!auth.profile,
+    queryFn: async () => {
+      const client = await getSupabaseClient();
+      const range = calendarMonthRange(month);
+      const sessions = await readAllRows<Row>((from,to) => client.rpc('get_calendar_sessions',{p_from:range.from,p_to:range.to}).order('starts_at').order('id').range(from,to));
+      let classes: Row[] = [];
+      if (auth.roles.includes('teacher')) {
+        const context = await client.rpc('get_teaching_calendar_context',{p_from:range.from,p_to:range.to});
+        if (context.error) throw new Error('Calendar context unavailable');
+        classes = context.data?.classes ?? [];
+      }
+      // Preserve names/status for assigned session teachers even if their teacher
+      // role was removed later. The IDs come only from this month's RLS result.
+      const profiles: Row[] = [];
+      const teacherIds = [...new Set(sessions.map(row => row.teacher_id))];
+      for (let offset = 0; offset < teacherIds.length; offset += 100) {
+        profiles.push(...await readAllRows<Row>((from, to) => client.from('profiles').select('id,display_name,status')
+          .in('id', teacherIds.slice(offset, offset + 100)).order('id').range(from, to)));
+      }
+      return { sessions, classes, profiles };
+    },
+  });
+  const data = useMemo(() => {
+    if (!metadata.data) return undefined;
+    const classes = new Map(metadata.data.classes.map(row => [row.id, row]));
+    for (const row of meetings.data?.classes ?? []) if (!classes.has(row.id)) classes.set(row.id, row);
+    const profiles = new Map(metadata.data.profiles.map(row => [row.id, row]));
+    for (const row of meetings.data?.profiles ?? []) profiles.set(row.id, row);
+    return { ...metadata.data, classes: [...classes.values()], profiles: [...profiles.values()], sessions: meetings.isError ? [] : meetings.data?.sessions ?? [] };
+  }, [metadata.data, meetings.data, meetings.isError]);
+  return {
+    data, isPending: metadata.isPending, isError: metadata.isError,
+    monthPending: meetings.isPending, monthError: meetings.isError,
+    refetch: () => Promise.all([metadata.refetch(), meetings.refetch()]),
+    retryMonth: () => meetings.refetch(),
+  };
 }

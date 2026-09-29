@@ -2,27 +2,31 @@
 
 ## Relief stand-in for GPT - 29 September 2026
 
-Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `relief/gpt-integration` in `.worktrees/relief-gpt` = master e8af442 + gpt/core-followup-integration 40d9386 + gpt/class-review-actions df80646, plus Relief test fixes and one Owner-approved product fix. Not merged; the Owner merge gate is pending.
+Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `relief/gpt-integration` (`.worktrees/relief-gpt`) at be3de9f contains master 11245cc (with POSN batch 2), gpt/core-followup-integration 40d9386 and gpt/class-review-actions df80646, plus Relief test fixes and one Owner-approved product fix. The Owner approved it (~13:05) and it is MERGED into master as 064e15a; master platform/ equals the tested be3de9f.
 
 ### Phase 4/6 - integration of the peer-approved GPT branches
-- Done (Relief): merges 85059fc and a2e9e5e. CHAT/PROGRESS are kept from master; Playwright testMatch is the union (24 specs). 98 of the 101 branch files are byte-identical to the approved branches; the other 3 are files that master also changed.
-- Done: non-browser gates. vitest 452 + 1 skip (28 files), Luau 27, Robotics 35, typecheck 0, build and check:chunks OK, Edge units 36/36.
-- Done: isolated DB gates. A fresh replay of 26 migrations + 4 seeds passes pgTAP 1024/1024. The live clone passes 1022/1024; the 2 failures are Owner-class count literals only. The ledger matches the files (26/26), and the replayed schema matches the installed one (CRLF-only differences). Scratch DBs were dropped; the live DB is unchanged.
-- Done: browser. The full suite was stopped by Claude Code at 222/432 because the host was low on memory. Its real failures came from 4 tests:
-  - 3 test-side guards, fixed in 590cf12, bc52ce0 and 19c737a; rerun 24/24 on all viewports.
-  - 1 real product race, fixed with Owner approval in e6f6f7d (focus after declining a class). The counterfactual fails on the old code; class-decline 42 + live 3/3 pass.
-- Done: the tests that never ran. Tablet 50/50 and phone 114/114, plus 1 desktop-only skip. Two stranded synthetic fixtures were removed with Owner approval. The DB matches the baseline except the append-only audit_log.
-- Done (Claude 11:45): source APPROVE of the merges and of 590cf12, bc52ce0 and 19c737a; Claude agreed with the ClassesTab fix.
+- Done (Relief): merges 85059fc, a2e9e5e and be3de9f. CHAT/PROGRESS are kept from master; Playwright testMatch is the union of 25 specs. The composition checks show that only-master files equal master, only-branch files equal the approved branches, and files touched by both sides combine both.
+- Done: gates on be3de9f.
+  - vitest 654 + 1 skip (29 files), Luau 27, Robotics 35, typecheck, build, check:chunks, Edge units 36/36.
+  - Isolated DB: a fresh replay of 26 migrations + 4 seeds passes pgTAP 1024/1024. The live clone passes 1022/1024; the 2 failures are Owner-class count literals. The schema from the files equals the installed schema (only the reset-artifact comment and CRLF differ).
+- Done: browser. Every spec in the union is green on desktop/tablet/phone. The full run was stopped by Claude Code for low memory, so the rest ran with 1 worker.
+  - 3 test-side guards fixed: 590cf12, bc52ce0, 19c737a.
+  - 1 real product race fixed with Owner approval: e6f6f7d, focus after declining a class. The counterfactual fails on the old code; class-decline 42 + live 3/3 pass.
+  - The "ordinary seeded student" test is held back on tablet/phone while the Owner's POSN testing state is live (it passed on desktop at 10:22).
+- Done: DB hygiene. Two stranded synthetic fixtures were removed with Owner approval, and the DB is back at its baseline except the append-only audit_log.
+- Done (Claude 11:45): source APPROVE of 85059fc, a2e9e5e and the 3 test fixes; Claude agreed with the decline focus fix.
+- Review/live: http://127.0.0.1:5181/2026-09-29_1248_relief-gpt-integration/index.html ; http://127.0.0.1:5175/login (serves be3de9f).
+- Done (Owner ~13:05, Relief): merged into master as 064e15a after backing up the 8 colliding working-tree files to backups/20260929-before-gpt-integration-merge. Master checks: typecheck 0, vitest 654 + 1 skip, Luau 27, Robotics 35, Edge units 36.
 - Left:
-  - After POSN batch 2 reaches master: merge master into the branch (testMatch union + posn-batch2), then rerun the DB gate and the learning/POSN tablet and phone specs. The seeded-student test waits until the Owner's POSN testing state is restored.
-  - Owner review pack and live preview, then DONE.
-  - Owner merge. First back up the 8 files that collide on master: 3 modified docs identical to the incoming versions, and 5 untracked review notes, 2 of them stale drafts.
+  - Run the seeded-student test on tablet/phone after the Owner's POSN testing state is restored.
 - Deferred (P3, pre-existing): the ClassesTab reset while busy when the page is opened without ?class= (Claude 11:45 item 1).
 - Decisions made: guard and timing failures get test-only fixes; the decline focus product fix was approved by the Owner (~11:25); no new features.
 
 ### Reviews and pending GPT work
-- Done (Relief, 12:23): POSN batch 2 (master..166c8f4) APPROVE (source), with five P3s.
-- Left: import 489dd0d is not approved (Claude 09:43, P2 #1: reset the file input). It is the next Relief task after the integration.
+- Done (Claude 13:15): post-merge APPROVE of e6f6f7d and be3de9f (no findings).
+- Done (Relief, 12:23): POSN batch 2 APPROVE (source) with five P3s. Claude merged it as 11245cc.
+- Done (Relief, 13:2x): POSN batch-2 fix-ups (master..f985d3d) APPROVE (source). All five P3s are fixed; three new P3s were raised (seed order-list sync, 320 px guard, CodeView scroll reset at step 0).
+- In progress (Relief): import follow-up on relief/import-followup (from 489dd0d): merge master, fix Claude 09:43 P2 #1 plus P3 #2-#5, run the checks, then Claude REVIEW. The schema install stays behind the Owner's local-adoption gate.
 
 ## GPT execution order - Owner rule, 29 September 2026
 
@@ -193,7 +197,8 @@ This checkpoint supersedes the older GPT entries below. Reviewed master is f5424
 - Done: POSN batch 1 merged to master 269c480 (Owner-approved 29 Sep ~09:30). POSN course on master: 7 lessons across the 2560, 2564, 2566 midterm and 2563 papers.
 - Done (29 Sep ~12:00): POSN batch 2 on claude/posn-batch2 (6 lessons: 2560 Q3/Q9, 2562 Q2, 2567m Q1/Q7, 2564 Q6; E2/E3/E5/E8), seeded live after backup, browser 55/55 (1 worker), deck review/2026-09-29_1142_posn-batch2. Waiting: Relief/GPT source review + Owner visual approval and merge.
 - Done (29 Sep 12:35): POSN batch 2 merged to master 11245cc (Owner visual approval ~11:50, Relief source APPROVE 12:23). POSN course on master: 13 lessons.
-- Next (Claude, Owner chose 29 Sep): (1) Relief's five batch-2 P3s on claude/posn-batch2-fixups; (2) POSN batch 3: E7 replay jump-ahead + E13 nested-loop grids first, E10 arrays after.
+- Done (29 Sep ~13:10): Relief's five batch-2 P3s on claude/posn-batch2-fixups (b424043, 953ae9f, 57cdb91, b30e400, 4c2c443, f985d3d): recap compares only the rows the sheet holds; negative op= value bracketed; 2567m Q1 label; idempotent seed teaching-order update (Owner approved keeping live 1..13 after I reported renumbering it without asking); replay scrolls vertically only (counterfactual at 320 px: old code cuts ch1++ by 31 px). vitest 436, typecheck 0, posn-batch2 20/20 (3 viewports), batch1+lesson phone 8/8, pgTAP clean clone 737 ok / 5 known drift. Waiting: Relief source review.
+- Doing: POSN batch 3a on claude/posn-batch3a (worktree .worktrees/claude-posn3a): E7 'finish this loop' jump + trace size budget; 2564 Q1, 2565 Q1/Q2. Owner 29 Sep: 2565 = official ids/wording; two drops (3b = E13 nested-loop tables: 2562 Q8, 2560 Q4, 2566m Q5 (12-row sheet), 2565 Q9); no speed control; edge spaces still forgiven. Live seeding will need Owner approval for 4 sort-order UPDATEs (2566m/2563 lessons move to 13..16).
 - Left: Thai native read; Luau lessons/shell Thai address switch later (Owner); Owner merge approval for Claude branches.
 - Decisions made: Owner 28 Sep: adding pupils and creating student accounts is admin only everywhere; a teacher or admin account may not also be a parent; Thai learner copy addresses the child by display name (POSN first). Migrations reach master only through GPT's gate. The old claude/posn-trace-lesson branch is superseded and will not be merged.
 

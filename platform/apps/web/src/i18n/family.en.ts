@@ -42,5 +42,6 @@ export const familyEn = {
   acceptIntro: 'Use the invitation code from your teacher. Your confirmed account email must match the invitation.',
   checkingAccount: 'Checking your account…', signInFirst: 'Sign in with the adult account named in your invitation first.',
   signIn: 'Sign in', acceptLinked: 'Your child is linked.', openFamily: 'Open family space', acceptButton: 'Accept invitation',
+  staffAccount: 'This is a teacher or admin account. Staff accounts cannot also be parent accounts. To follow your child, sign out and sign in with a separate parent account (a different email), then use the invitation there.',
 };
 export type FamilyCopy = typeof familyEn;
