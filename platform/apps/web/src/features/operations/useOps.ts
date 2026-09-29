@@ -17,7 +17,7 @@ const tables = [
 ] as const;
 // Admin-only extras (R9): the pupils' old-system refs for "Add existing", and the school's switches. An older backend
 // without these tables gives none, and the screens behave as before.
-export type OpsData = Record<(typeof tables)[number], Row[]> & { person_refs?: Row[]; ops_settings?: Row[] };
+export type OpsData = Record<(typeof tables)[number], Row[]> & { person_refs?: Row[]; ops_settings?: Row[] | null };
 
 export function useOpsCopy() {
   return useAuth().locale === 'en' ? opsEn : opsTh;
@@ -41,11 +41,12 @@ export function useOpsData() {
       }));
       const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as OpsData;
       if (auth.roles.includes('admin')) {
-        const optional = async (table: 'person_refs' | 'ops_settings', order: string) => {
-          const r = await client.from(table).select('*').order(order).limit(5000);
-          return r.error ? [] : r.data ?? [];
-        };
-        [data.person_refs, data.ops_settings] = await Promise.all([optional('person_refs', 'source_ref'), optional('ops_settings', 'org_id')]);
+        // Admin reads an older backend may lack. The refs are read page by page past PostgREST's max_rows; a failed
+        // ops_settings read is null, so the pay-lock panel stays hidden (fail closed; Claude 02:18 R9 P3 #10).
+        [data.person_refs, data.ops_settings] = await Promise.all([
+          readAllRows<Row>((from, to) => client.from('person_refs').select('*').order('source_ref').order('person_id').range(from, to)).catch(() => []),
+          client.from('ops_settings').select('*').order('org_id').then((r) => r.error ? null : r.data ?? []),
+        ]);
       }
       // Historical reporting metadata is read-only. Current class management
       // still checks teacher_id and is enforced by the unchanged core RLS.
@@ -96,7 +97,8 @@ export function useOpsAction(refetch: () => unknown) {
 /** A friendly message for a failed write, chosen by its code (7.6); the server's own text is never shown. */
 export function friendlyError(error: unknown, copy: OpsCopy): string {
   const code = (error as { code?: unknown } | null)?.code, message = (error as { message?: unknown } | null)?.message;
-  if (message === 'Class learns on another platform') return copy.errors.otherPlatform;
+  if (message === 'Class learns on another platform' || code === 'class_external_platform') return copy.errors.otherPlatform;
+  if (message === 'Class teacher not allowed') return copy.errors.teacherNotAllowed;
   switch (code) {
     case '23P01': return copy.conflict;
     case 'account_not_eligible': return copy.errors.noLogin;
@@ -105,6 +107,7 @@ export function friendlyError(error: unknown, copy: OpsCopy): string {
     case '22023': case '22P02': case '23502': case '23514': case 'invalid_request': case 'invalid_json': return copy.errors.invalid;
     case '23503': case '55000': return copy.errors.unavailable;
     case '40001': case '40P01': case '55P03': return copy.errors.busy;
+    case 'provision_cleanup_required': return copy.errors.cleanup;
     default: return copy.saveError;
   }
 }

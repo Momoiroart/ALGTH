@@ -23,9 +23,17 @@
 .ops-class-facts a:hover { background:var(--color-primary-soft); }
 .ops-badge[data-status='pending-review'] { background:var(--color-primary-soft); color:var(--color-primary); }
 /* R9 (7.6): class search, the Algonova badge and note, and the no-match state. */
-.ops-class-finder { display:grid; grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto; gap:0 16px; align-items:end; margin:8px 0; }
+.ops-class-finder { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:0 16px; align-items:end; margin:8px 0; }
 .ops-class-finder input[type='search'] { min-height:44px; }
-.ops-class-count { margin:10px 0; white-space:nowrap; }
+.ops-class-count { grid-column:1/-1; margin:4px 0 8px; }
+/* Claude 02:18 R9 P3 #3, #6, #2, #11: long picker options never overflow; a form's note sits by its button; the
+   repeat pause is visibly secondary to Resume; an odd last home tile spans the row instead of leaving a hole. */
+.ops-inline select { max-width:100%; }
+.ops-form-note { flex-basis:100%; margin:6px 0 0; }
+.ops-page .ops-student-actions .ops-quiet { background:transparent; border-style:dashed; color:var(--color-muted); }
+.ops-pause-again { display:grid; gap:2px; }
+.ops-pause-again small { font-size:12px; line-height:1.4; }
+.ops-task-grid > :last-child:nth-child(odd) { grid-column:1/-1; }
 .ops-badge[data-status='algonova'] { background:var(--color-surface); color:var(--color-primary); border:1px solid var(--color-primary); }
 .ops-class-note { max-width:65ch; margin:6px 0 10px; line-height:1.5; }
 .ops-no-match { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:12px 0; }

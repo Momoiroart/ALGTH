@@ -208,7 +208,7 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
     const html = render(true, '/admin/classes?class=algo');
     expect(html).toContain(`<summary>${opsEn.addNoLogin}</summary>`);
     expect(html).toContain('<input required="" maxLength="100" autoComplete="off" name="display_name"/>');
-    expect(html).toContain('<option value="waiting">Synthetic Waiting · new:fedcba</option>');
+    expect(html).toContain('<option value="waiting">Synthetic Waiting · new:fedcba · No login</option>');
     expect(html).not.toContain('<option value="paused">Synthetic Paused');
   });
   it('gives a teacher no admin tools, and no account action for a pupil without a login', () => {
@@ -216,17 +216,27 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
     expect(html).not.toContain(opsEn.addNoLogin);
     expect(html).not.toContain('role="search"');
     expect(rowOf(html, 'Synthetic Roster')).not.toContain('<button');
+    // No empty action group either (Claude 02:18 R9 P3 #4).
+    expect(rowOf(html, 'Synthetic Roster')).not.toContain('role="group"');
+  });
+  it('offers no reset or invite for a paused pupil, and keeps Pause again secondary with its reason (Claude 02:18 R9 P3 #1, #2)', () => {
+    const row = rowOf(render(true, '/admin/classes?class=algo'), 'Synthetic Paused');
+    for (const action of [opsEn.resetPassword, opsEn.parentInvite]) expect(row).not.toContain(`>${action}</button>`);
+    expect(row).toContain(`>${opsEn.unfreeze}</button>`);
+    expect(row).toMatch(new RegExp(`class="ops-quiet" aria-describedby="([^"]+)">${opsEn.pauseAgain}</button><small id="\\1"`));
+    expect(row).toContain(opsEn.pauseAgainHelp);
+    expect(row.indexOf(opsEn.unfreeze)).toBeLessThan(row.indexOf(opsEn.pauseAgain));
   });
   it('searches classes in the page (not the URL) and shows the count', () => {
     const html = render(true, '/admin/classes');
     expect(html).toContain(`<div role="search" class="ops-class-finder" aria-label="${opsEn.classFinder}">`);
     expect(html).toContain('<option value="Samyan">Samyan</option>');
-    expect(html).toContain('2 / 2');
+    expect(html).toContain('Showing 2 of 2 classes');
   });
   it('warns against pupil names in the class name and asks for the ops-first fields (th)', () => {
     const html = render(true, '/admin/classes', 'th');
     expect(html).toContain(opsTh.classNameHelp);
-    expect(html).toContain('pattern="[a-z0-9][a-z0-9._-]*"');
+    expect(html).toContain(String.raw`pattern="[A-Za-z0-9][A-Za-z0-9._\-]*"`);
     expect(html).toContain('<option value="Ekkamai">Ekkamai</option>');
     expect(html).toContain(`<option value="algonova">${opsTh.learnsOnAlgonova}</option>`);
   });

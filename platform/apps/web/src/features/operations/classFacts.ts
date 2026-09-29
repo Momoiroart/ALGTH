@@ -62,8 +62,12 @@ export const branchesOf = (classes: readonly Row[]) =>
  */
 export const teacherIncomeShown = (url = backendConfig?.url) => !url || isLoopbackUrl(url);
 
-/** The pay-period lock is shown only where the school's switch allows it: no ops_settings row (the demo), or locks on. */
-export const payLocksShown = (settings: readonly Row[] | undefined) => !settings?.length || settings.some((row) => row.pay_locks_enabled === true);
+/**
+ * The pay-period lock is shown only where the school's switch allows it: no ops_settings row (the demo), or locks on.
+ * A failed read (null) hides it (fail closed).
+ */
+export const payLocksShown = (settings: readonly Row[] | null | undefined) =>
+  settings !== null && (!settings?.length || settings.some((row) => row.pay_locks_enabled === true));
 
 /** A pupil's refs shortened for telling two pupils of one name apart: 'reg:1a2b3c'. Never the whole ref. */
 export const shortRef = (ref: unknown) => (typeof ref === 'string' && /^(reg|app|new):[0-9a-f]{16}$/.test(ref) ? ref.slice(0, 10) : '');
@@ -75,13 +79,41 @@ export function newPersonRef(random: (length: number) => ArrayLike<number> = (le
 
 /**
  * "name · class codes · short ref" for the add-existing picker (7.6), so two pupils with one name can be told apart
- * without showing a surname: their other classes' codes and a short ref, or the username of a pupil with a login.
+ * without showing a surname: their other classes' codes and a short ref, or the username of a pupil with a login. A
+ * pupil without a login ends with the given label (' · No login').
  */
-export function pupilChoice(userId: string, data: { profiles: Row[]; class_members: Row[]; classes: Row[]; student_profiles: Row[]; person_refs?: Row[] }): string {
-  const name = data.profiles.find((row) => row.id === userId)?.display_name ?? '';
+export function pupilChoice(userId: string, data: { profiles: Row[]; class_members: Row[]; classes: Row[]; student_profiles: Row[]; person_refs?: Row[] },
+  noLogin = ''): string {
+  const profile = data.profiles.find((row) => row.id === userId), name = profile?.display_name ?? '';
   const codes = data.class_members.filter((row) => row.student_id === userId)
     .map((row) => data.classes.find((c) => c.id === row.class_id)?.code).filter((code): code is string => typeof code === 'string' && code !== '');
   const ref = shortRef(data.person_refs?.find((row) => row.person_id === userId)?.source_ref);
   const username = data.student_profiles.find((row) => row.user_id === userId)?.username;
-  return [name, [...new Set(codes)].sort().join(' '), ref || (typeof username === 'string' ? username : '')].filter(Boolean).join(' · ');
+  return [name, [...new Set(codes)].sort().join(' '), ref || (typeof username === 'string' ? username : ''),
+    profile?.status === 'roster_only' ? noLogin : ''].filter(Boolean).join(' · ');
+}
+
+/** One "Add pupil (no login)" attempt in progress: its new: ref belongs to this name in this class only. */
+export type PendingPupil = { ref: string; classId: string; name: string };
+
+/**
+ * "Add pupil (no login)" (7.6; Claude 02:18 R9 P3 #9): E5 records the pupil under a new: ref, then the class membership
+ * is written. The ref is kept after any failure, so pressing Add again for the same name and class reuses it and E5
+ * returns the same pupil; a different name or class draws a new ref, so it can never join the pupil recorded before.
+ * 'recorded' means E5 kept the pupil but the membership write failed.
+ */
+export async function addPupilWithoutLogin(input: {
+  pending: PendingPupil | null; classId: string; name: string;
+  record: (ref: string, name: string) => Promise<string | null>;
+  join: (personId: string) => PromiseLike<{ error: unknown }>;
+  draw?: () => string;
+}): Promise<{ pending: PendingPupil | null; outcome: 'added' | 'recorded' | 'failed'; error?: unknown }> {
+  const same = input.pending?.classId === input.classId && input.pending.name === input.name;
+  const attempt = same && input.pending ? input.pending : { ref: (input.draw ?? newPersonRef)(), classId: input.classId, name: input.name };
+  let person: string | null;
+  try { person = await input.record(attempt.ref, attempt.name); } catch (error) { return { pending: attempt, outcome: 'failed', error }; }
+  if (!person) return { pending: attempt, outcome: 'failed', error: { code: 'edge_failed' } };
+  const joined = await Promise.resolve(input.join(person)).catch((error: unknown) => ({ error }));
+  if (joined.error) return { pending: attempt, outcome: 'recorded', error: joined.error };
+  return { pending: null, outcome: 'added' };
 }

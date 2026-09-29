@@ -36,7 +36,7 @@ export const workflowEn = {
   noClasses: 'No assigned classes yet.', active: 'Active', archived: 'Archived',
   manageClass: 'Teacher and student assignments', assignedTeacher: 'Class teacher', classStatus: 'Class status',
   saveClass: 'Save class settings', assignmentHelp: 'Changing the class teacher does not change the teacher on existing sessions or past reports.',
-  addStudent: 'Add an existing student', add: 'Add to class', noStudent: 'No more active students to add.',
+  addStudent: 'Add an existing student', add: 'Add to class', noStudent: 'No other pupils to add.',
   removeStudent: 'Remove from this class', removeConfirm: 'Remove this student from this class? Their account and saved learning will remain.',
   rosterHelp: 'Account tools stay beside each student. Scroll sideways to compare lesson progress.',
   teacherRosterHelp: 'You can view your pupils here. Only admins add, move or remove pupils and create student accounts.',

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import {
-  branchesOf, classLabel, dateRange, isAlgonova, matchesClass, newPersonRef, NO_FILTER, payLocksShown, pupilChoice, shortRef,
+  addPupilWithoutLogin, branchesOf, classLabel, dateRange, isAlgonova, matchesClass, newPersonRef, NO_FILTER, payLocksShown, pupilChoice, shortRef,
   teacherIncomeShown, weeklyText,
 } from './classFacts';
 import { friendlyError } from './useOps';
@@ -66,6 +66,11 @@ describe('class facts', () => {
     };
     expect(pupilChoice('p1', data)).toBe('Mint · ab123 cd45 · reg:012345');
     expect(pupilChoice('p2', data)).toBe('Mint · mint.k');
+    // A pupil without a login says so in the add-existing picker (Claude 02:18 R9 P3 #3).
+    const withRoster = { ...data, profiles: [...data.profiles, { id: 'p3', display_name: 'Ploy', status: 'roster_only' }],
+      student_profiles: [...data.student_profiles, { user_id: 'p3', username: null }] };
+    expect(pupilChoice('p3', withRoster, 'No login')).toBe('Ploy · No login');
+    expect(pupilChoice('p2', withRoster, 'No login')).toBe('Mint · mint.k');
   });
   it('hides teachers\' My income on a hosted site and the pay lock while the switch is off', () => {
     expect(teacherIncomeShown('http://127.0.0.1:54321')).toBe(true);
@@ -75,6 +80,8 @@ describe('class facts', () => {
     expect(payLocksShown([])).toBe(true);
     expect(payLocksShown([{ pay_locks_enabled: false }])).toBe(false);
     expect(payLocksShown([{ pay_locks_enabled: true }])).toBe(true);
+    // A settings read that failed hides the lock (fail closed; P3 #10).
+    expect(payLocksShown(null)).toBe(false);
   });
 });
 
@@ -92,6 +99,62 @@ describe('friendly errors (7.6)', () => {
       expect(friendlyError({ code: 'edge_failed' }, copy)).toBe(copy.saveError);
       expect(friendlyError(new Error('private detail'), copy)).toBe(copy.saveError);
       expect(friendlyError(null, copy)).toBe(copy.saveError);
+      // Claude 02:18 R9 P3 #7.
+      expect(friendlyError({ code: 'class_external_platform' }, copy)).toBe(copy.errors.otherPlatform);
+      expect(friendlyError({ code: '42501', message: 'Class teacher not allowed' }, copy)).toBe(copy.errors.teacherNotAllowed);
+      expect(friendlyError({ code: 'provision_cleanup_required' }, copy)).toBe(copy.errors.cleanup);
     }
+    expect(opsTh.errors.denied.startsWith('คุณ')).toBe(false);
+    expect(opsEn.errors.cleanup).not.toMatch(/nothing partial/i);
+  });
+});
+
+describe('add pupil (no login): one ref per name and class (Claude 02:18 R9 P3 #9)', () => {
+  const refs = ['new:0000000000000001', 'new:0000000000000002', 'new:0000000000000003'];
+  const flow = () => {
+    const recorded: [string, string][] = [];
+    let drawn = 0, joinFails = false, recordFails = false;
+    const people = new Map<string, string>();
+    const step = (pending: Parameters<typeof addPupilWithoutLogin>[0]['pending'], classId: string, name: string) => addPupilWithoutLogin({
+      pending, classId, name, draw: () => refs[drawn++],
+      record: async (ref, shown) => {
+        if (recordFails) throw Object.assign(new Error('edge'), { code: 'edge_failed' });
+        recorded.push([ref, shown]);
+        if (!people.has(ref)) people.set(ref, `person-${people.size + 1}`);
+        return people.get(ref)!;
+      },
+      join: async () => ({ error: joinFails ? { code: '42501' } : null }),
+    });
+    return { recorded, step, setJoinFails: (value: boolean) => { joinFails = value; }, setRecordFails: (value: boolean) => { recordFails = value; } };
+  };
+  it('clears the attempt after a full success', async () => {
+    const f = flow();
+    expect(await f.step(null, 'c1', 'Mint')).toEqual({ pending: null, outcome: 'added' });
+    expect(f.recorded).toEqual([[refs[0], 'Mint']]);
+  });
+  it('keeps the ref after a partial failure, reuses it for the same name and class, and draws a new one otherwise', async () => {
+    const f = flow();
+    f.setJoinFails(true);
+    const partial = await f.step(null, 'c1', 'Mint');
+    expect(partial).toMatchObject({ outcome: 'recorded', pending: { ref: refs[0], classId: 'c1', name: 'Mint' } });
+    f.setJoinFails(false);
+    expect(await f.step(partial.pending, 'c1', 'Mint')).toEqual({ pending: null, outcome: 'added' });
+    expect(f.recorded.map(([ref]) => ref)).toEqual([refs[0], refs[0]]);
+    // A different name after a partial failure gets its own pupil, never Mint's.
+    f.setJoinFails(true);
+    const again = await f.step(null, 'c1', 'Mint');
+    f.setJoinFails(false);
+    expect(await f.step(again.pending, 'c1', 'Ploy')).toEqual({ pending: null, outcome: 'added' });
+    expect(f.recorded.at(-1)).toEqual([refs[2], 'Ploy']);
+  });
+  it('draws a new ref for another class, and keeps the ref when recording itself failed', async () => {
+    const f = flow();
+    f.setRecordFails(true);
+    const failed = await f.step(null, 'c1', 'Mint');
+    expect(failed).toMatchObject({ outcome: 'failed', pending: { ref: refs[0] } });
+    f.setRecordFails(false);
+    f.setJoinFails(true);
+    const other = await f.step(failed.pending, 'c2', 'Mint');
+    expect(other.pending?.ref).toBe(refs[1]);
   });
 });

@@ -62,8 +62,11 @@ export const opsEn = {
   clearSearch: 'Clear the search',
   learnsOnAlgonova: 'Learns on learn.algonova.id',
   algonovaHelp: 'Lessons, progress and logins for this class are on learn.algonova.id. Here you keep its roster, schedule, reports and pay.',
+  algonovaHelpNoPay: 'Lessons, progress and logins for this class are on learn.algonova.id. Here you keep its roster, schedule and reports.',
+  classCount: (shown: number, total: number) => `Showing ${shown} of ${total} classes`,
   classCode: 'Code',
-  classCodeHelp: 'Lower-case letters and digits, as in the class database (for example ab123).',
+  classCodeHelp: 'Letters and digits as in the class database (for example ab123), then . _ or - if needed. Saved in lower case.',
+  classCodeTitle: 'Start with a letter or digit; then letters, digits, . _ or -',
   classBranch: 'Branch',
   noBranch: 'No branch',
   classPlatform: 'Where pupils learn',
@@ -77,15 +80,23 @@ export const opsEn = {
   addNoLoginName: 'Nickname or first name',
   addNoLoginButton: 'Add pupil',
   pupilAdded: 'Pupil added to this class',
+  pupilRecordedOnly: 'Pupil recorded, not yet in this class. Press Add pupil again.',
+  nameRequired: 'Enter a name.',
   pauseAgain: 'Pause again',
+  pauseAgainHelp: 'Use only if the pupil can still sign in.',
+  rosterAlgonovaHelp: 'The pupils of this class. Their lessons and progress are on learn.algonova.id.',
+  pupilsRegion: 'Pupils',
   errors: {
     denied: 'You do not have permission for this. Nothing was saved.',
     invalid: 'Some details are not valid. Check the fields and try again.',
     duplicate: 'That already exists, for example the same class code. Nothing was saved.',
     unavailable: 'This cannot be done for this item right now. Nothing was saved.',
     busy: 'Someone else is changing the same item. Wait a moment and try again.',
-    noLogin: 'This pupil has no login, so account actions are not available.',
+    noLogin: 'This account is paused or has no login here, so this action is not available.',
     otherPlatform: 'This class learns on learn.algonova.id, so courses and lessons are not set here.',
+    teacherNotAllowed: 'Choose an active teacher for this class. Nothing was saved.',
+    removeCourses: 'Remove this class’s courses first, then switch it to learn.algonova.id. Nothing was saved.',
+    cleanup: 'Account setup needs an administrator to check it. Do not try again until the incomplete account has been checked.',
   },
   // Calendar
   upcoming: 'Upcoming sessions',
@@ -185,5 +196,7 @@ export const opsEn = {
   system: 'System',
 } as const;
 
-type Widen<T> = T extends string ? string : T extends readonly string[] ? readonly string[] : { [K in keyof T]: Widen<T[K]> };
+// Functions (counts in a sentence) keep their own type; strings and string lists widen so Thai can differ.
+type Widen<T> = T extends string ? string : T extends readonly string[] ? readonly string[] : T extends (...args: never[]) => unknown ? T
+  : { [K in keyof T]: Widen<T[K]> };
 export type OpsCopy = Widen<typeof opsEn>;
