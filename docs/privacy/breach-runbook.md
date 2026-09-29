@@ -17,7 +17,7 @@ When unsure, treat it as an incident and tell the Owner.
 
 ## First hour
 1. **Stop.** Do not repeat the value: do not forward, screenshot, quote or paste it anywhere, including into an agent session.
-2. **Tell the Owner at once:** [privacy contact phone]. An agent posts a one-line alert in TEAM_CHAT with no value, then stops the task.
+2. **Tell the Owner at once:** 092 753 5000. An agent posts a one-line alert in TEAM_CHAT with no value, then stops the task.
 3. **Remove it** (containment table below).
 4. **Start the incident log.** Note the time the school learned of it: the 72-hour period runs from then (adviser question 11).
 
@@ -85,10 +85,10 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 > **เรื่อง** แจ้งเหตุการละเมิดข้อมูลส่วนบุคคล
 > **เรียน** สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล
 >
-> [school legal name (Thai)] ในฐานะผู้ควบคุมข้อมูลส่วนบุคคล ขอแจ้งเหตุการละเมิดข้อมูลส่วนบุคคลตามมาตรา 37 (4) แห่งพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 โดยมีรายละเอียดดังนี้
+> Algorithmics Thailand ในฐานะผู้ควบคุมข้อมูลส่วนบุคคล ขอแจ้งเหตุการละเมิดข้อมูลส่วนบุคคลตามมาตรา 37 (4) แห่งพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 โดยมีรายละเอียดดังนี้
 >
-> 1. ผู้ควบคุมข้อมูลส่วนบุคคล: [school legal name (Thai)] ที่อยู่ [school address]
-> 2. ผู้ประสานงาน: [Owner's name and title] โทรศัพท์ [privacy contact phone] อีเมล [privacy contact email]
+> 1. ผู้ควบคุมข้อมูลส่วนบุคคล: Algorithmics Thailand ที่อยู่ แอมพาร์ค จุฬา (I'm Park Chula) 353 Soi Chula 9 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330
+> 2. ผู้ประสานงาน: [Owner's name and title] โทรศัพท์ 092 753 5000 อีเมล [privacy contact email]
 > 3. เจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคล: [DPO]
 > 4. วันและเวลาที่เกิดเหตุ: {วันเวลา หรือช่วงเวลาที่คาดว่าเกิดเหตุ}
 > 5. วันและเวลาที่โรงเรียนทราบเหตุ: {วันเวลา}
@@ -105,17 +105,17 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 >
 > ขอแสดงความนับถือ
 > [Owner's name and title]
-> [school legal name (Thai)]
+> Algorithmics Thailand
 > {วันที่}
 
 **English**
 > **Subject:** Notification of a personal data breach
 > **To:** Office of the Personal Data Protection Committee
 >
-> [school legal name], as data controller, notifies a personal data breach under s.37(4) of the Personal Data Protection Act B.E. 2562:
+> Algorithmics Thailand, as data controller, notifies a personal data breach under s.37(4) of the Personal Data Protection Act B.E. 2562:
 >
-> 1. Controller: [school legal name], [school address]
-> 2. Contact: [Owner's name and title], [privacy contact phone], [privacy contact email]
+> 1. Controller: Algorithmics Thailand, I'm Park Chula, 353 Soi Chula 9, Wang Mai, Pathum Wan, Bangkok 10330
+> 2. Contact: [Owner's name and title], 092 753 5000, [privacy contact email]
 > 3. Data protection officer: [DPO]
 > 4. Date and time of the incident: {date and time, or the likely period}
 > 5. Date and time the school learned of it: {date and time}
@@ -129,7 +129,7 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 > 13. If notified more than 72 hours after the school learned of it, the reason: {reason}
 >
 > Yours faithfully,
-> [Owner's name and title], [school legal name]
+> [Owner's name and title], Algorithmics Thailand
 > {date}
 
 ### Template 2. People affected: parents
@@ -143,10 +143,10 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 >
 > ท่านอาจพิจารณา{สิ่งที่ผู้ปกครองทำได้ เช่น ระมัดระวังข้อความหรือการติดต่อที่อ้างชื่อโรงเรียนหรือชื่อบุตรหลานของท่าน}
 >
-> โรงเรียนขออภัยเป็นอย่างยิ่งในเหตุที่เกิดขึ้น หากท่านมีข้อสงสัยหรือประสงค์จะใช้สิทธิเกี่ยวกับข้อมูลของบุตรหลาน โปรดติดต่อ [Owner's name and title] โทรศัพท์ [privacy contact phone] อีเมล [privacy contact email] ทั้งนี้ ท่านมีสิทธิร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ทาง [PDPC office contact channel]
+> โรงเรียนขออภัยเป็นอย่างยิ่งในเหตุที่เกิดขึ้น หากท่านมีข้อสงสัยหรือประสงค์จะใช้สิทธิเกี่ยวกับข้อมูลของบุตรหลาน โปรดติดต่อ [Owner's name and title] โทรศัพท์ 092 753 5000 อีเมล [privacy contact email] ทั้งนี้ ท่านมีสิทธิร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ทาง [PDPC office contact channel]
 >
 > ขอแสดงความนับถือ
-> [school legal name (Thai)]
+> Algorithmics Thailand
 > {วันที่}
 
 **English**
@@ -160,10 +160,10 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 >
 > You may wish to {what parents can do, for example be careful with messages or calls that use the school's or your child's name}.
 >
-> We apologise. For questions, or to use your rights over your child's data, contact [Owner's name and title]: [privacy contact phone], [privacy contact email]. You may also complain to the PDPC Office: [PDPC office contact channel].
+> We apologise. For questions, or to use your rights over your child's data, contact [Owner's name and title]: 092 753 5000, [privacy contact email]. You may also complain to the PDPC Office: [PDPC office contact channel].
 >
 > Yours sincerely,
-> [school legal name]
+> Algorithmics Thailand
 > {date}
 
 ### Template 3. People affected: staff
@@ -177,10 +177,10 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 >
 > สิ่งที่ขอให้ท่านดำเนินการ: {เช่น รับบัตรเข้าระบบใบใหม่ด้วยตนเองที่สาขา แล้วตั้งรหัสผ่านใหม่ และหากท่านใช้รหัสผ่านเดียวกันกับบริการอื่น โปรดเปลี่ยนรหัสผ่านของบริการนั้นด้วย}
 >
-> โรงเรียนขออภัยในเหตุที่เกิดขึ้น หากมีข้อสงสัย โปรดติดต่อ [Owner's name and title] โทรศัพท์ [privacy contact phone] อีเมล [privacy contact email] ทั้งนี้ ท่านมีสิทธิร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ทาง [PDPC office contact channel]
+> โรงเรียนขออภัยในเหตุที่เกิดขึ้น หากมีข้อสงสัย โปรดติดต่อ [Owner's name and title] โทรศัพท์ 092 753 5000 อีเมล [privacy contact email] ทั้งนี้ ท่านมีสิทธิร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ทาง [PDPC office contact channel]
 >
 > ขอแสดงความนับถือ
-> [school legal name (Thai)]
+> Algorithmics Thailand
 > {วันที่}
 
 **English**
@@ -194,10 +194,10 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 >
 > Please {what the person should do, for example collect a new sign-in card in person at your branch and set a new password; if you used the same password elsewhere, change it there too}.
 >
-> We apologise. For questions, contact [Owner's name and title]: [privacy contact phone], [privacy contact email]. You may also complain to the PDPC Office: [PDPC office contact channel].
+> We apologise. For questions, contact [Owner's name and title]: 092 753 5000, [privacy contact email]. You may also complain to the PDPC Office: [PDPC office contact channel].
 >
 > Yours sincerely,
-> [school legal name]
+> Algorithmics Thailand
 > {date}
 
 ### Template 4. Request to delete a misdirected message
@@ -206,11 +206,11 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 >
 > {ข้อความ / ภาพ} ที่ส่งเข้ามาในกลุ่มนี้เมื่อ {วันเวลา} เป็นการส่งผิดโดยไม่ได้ตั้งใจ และมีข้อมูลส่วนบุคคลของผู้อื่น ขอความกรุณาทุกท่านลบ{ข้อความ / ภาพ}ดังกล่าวออกจากเครื่องของท่าน รวมถึงอัลบั้มภาพและแชตที่อาจส่งต่อไปแล้ว และงดส่งต่อ ขอขอบพระคุณที่ให้ความร่วมมือ
 >
-> [school legal name (Thai)]
+> Algorithmics Thailand
 
 **English**
 > Dear all,
 >
 > The {message / image} posted in this group at {date and time} was sent by mistake and contains other people's personal data. Please delete it from your device, including your photo album and any chat you may have forwarded it to, and do not share it further. Thank you for your help.
 >
-> [school legal name]
+> Algorithmics Thailand

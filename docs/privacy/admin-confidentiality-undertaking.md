@@ -8,7 +8,7 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 
 ### หนังสือรับรองการรักษาความลับของข้อมูลส่วนบุคคล (สำหรับผู้ดูแลระบบ)
 
-ข้าพเจ้า {ชื่อ-นามสกุล} ผู้ดูแลระบบ (admin) ของ [school legal name (Thai)] ("โรงเรียน") ขอให้คำรับรองต่อโรงเรียนว่า
+ข้าพเจ้า {ชื่อ-นามสกุล} ผู้ดูแลระบบ (admin) ของ Algorithmics Thailand ("โรงเรียน") ขอให้คำรับรองต่อโรงเรียนว่า
 
 1. ข้าพเจ้าจะใช้ข้อมูลส่วนบุคคลของครู นักเรียน และผู้ปกครองที่ข้าพเจ้าเข้าถึงได้ เฉพาะเพื่องานของโรงเรียนที่ได้รับมอบหมาย และเท่าที่จำเป็นต่องานนั้น และจะเก็บรักษาไว้เป็นความลับ
 2. ข้าพเจ้าจะใช้บัญชีผู้ดูแลระบบในชื่อของข้าพเจ้าเท่านั้น ไม่ใช้บัญชีร่วมกับผู้อื่น ไม่เปิดเผยรหัสผ่าน และใช้รหัสผ่านที่ไม่ซ้ำกับบริการอื่น ยาวอย่างน้อย 16 ตัวอักษร จากโปรแกรมจัดการรหัสผ่าน รวมทั้งใช้การยืนยันตัวตนสองขั้นตอนเมื่อโรงเรียนเปิดใช้
@@ -34,7 +34,7 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 
 ### Confidentiality undertaking for school admins
 
-I, {full name}, an admin of [school legal name] ("the school"), undertake to the school that:
+I, {full name}, an admin of Algorithmics Thailand ("the school"), undertake to the school that:
 
 1. I will use the personal data of teachers, pupils and parents that I can access only for the school work I am given, and only as far as that work needs, and I will keep it confidential.
 2. I will use only my own named admin account, never share it or its password, and use a unique password of at least 16 characters from a password manager, with two-step sign-in (MFA) once the school turns it on.

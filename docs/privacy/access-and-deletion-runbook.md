@@ -95,7 +95,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 >
 > ขอแสดงความนับถือ
 > [Owner's name and title]
-> [school legal name (Thai)]
+> Algorithmics Thailand
 
 **English**
 > Dear {requester's name},
@@ -103,13 +103,13 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 > We received your request about personal data on {date received} (request number {DR number}). We will act on it and reply by {due date}. If we need anything more to confirm your identity, we will contact you.
 >
 > Yours sincerely,
-> [Owner's name and title], [school legal name]
+> [Owner's name and title], Algorithmics Thailand
 
 ### B. Done: access copy or correction
 **ไทย**
 > เรียน {ชื่อผู้ยื่นคำขอ}
 >
-> ตามคำขอเลขที่ {DR number} โรงเรียนได้{ส่งสำเนาข้อมูลตามเอกสารแนบ / แก้ไขข้อมูลตามที่ท่านแจ้ง}เรียบร้อยแล้ว หากท่านมีข้อสงสัย โปรดติดต่อ [privacy contact phone] หรือ [privacy contact email] หากท่านเห็นว่าโรงเรียนดำเนินการไม่ถูกต้อง ท่านมีสิทธิร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ทาง [PDPC office contact channel]
+> ตามคำขอเลขที่ {DR number} โรงเรียนได้{ส่งสำเนาข้อมูลตามเอกสารแนบ / แก้ไขข้อมูลตามที่ท่านแจ้ง}เรียบร้อยแล้ว หากท่านมีข้อสงสัย โปรดติดต่อ 092 753 5000 หรือ [privacy contact email] หากท่านเห็นว่าโรงเรียนดำเนินการไม่ถูกต้อง ท่านมีสิทธิร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ทาง [PDPC office contact channel]
 >
 > ขอแสดงความนับถือ
 > [Owner's name and title]
@@ -117,7 +117,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 **English**
 > Dear {requester's name},
 >
-> Under request {DR number}, we have {attached a copy of the data / corrected the data as you asked}. If you have questions, contact [privacy contact phone] or [privacy contact email]. If you think we have not handled this correctly, you may complain to the PDPC Office: [PDPC office contact channel].
+> Under request {DR number}, we have {attached a copy of the data / corrected the data as you asked}. If you have questions, contact 092 753 5000 or [privacy contact email]. If you think we have not handled this correctly, you may complain to the PDPC Office: [PDPC office contact channel].
 >
 > Yours sincerely,
 > [Owner's name and title]
@@ -143,7 +143,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 **ไทย**
 > เรียน {ชื่อที่แสดง}
 >
-> ตามคำขอเลขที่ {DR number} โรงเรียนได้ระงับบัญชีของท่านแล้วเมื่อวันที่ {วันที่} จึงไม่มีผู้ใดใช้บัญชีดังกล่าวได้ ขณะนี้เครื่องมือลบข้อมูลของบุคลากรยังไม่พร้อมใช้งาน โรงเรียนจึงยังเก็บข้อมูลของท่านไว้ในระหว่างนี้ [Owner's name and title] ได้พิจารณาแล้วว่า {ผลการพิจารณา เช่น จะลบข้อมูลเมื่อเครื่องมือพร้อมใช้งาน ยกเว้นข้อมูลค่าสอนที่ต้องเก็บไว้ถึงวันที่ ...} หากท่านมีข้อสงสัย โปรดติดต่อ [privacy contact phone] หรือ [privacy contact email]
+> ตามคำขอเลขที่ {DR number} โรงเรียนได้ระงับบัญชีของท่านแล้วเมื่อวันที่ {วันที่} จึงไม่มีผู้ใดใช้บัญชีดังกล่าวได้ ขณะนี้เครื่องมือลบข้อมูลของบุคลากรยังไม่พร้อมใช้งาน โรงเรียนจึงยังเก็บข้อมูลของท่านไว้ในระหว่างนี้ [Owner's name and title] ได้พิจารณาแล้วว่า {ผลการพิจารณา เช่น จะลบข้อมูลเมื่อเครื่องมือพร้อมใช้งาน ยกเว้นข้อมูลค่าสอนที่ต้องเก็บไว้ถึงวันที่ ...} หากท่านมีข้อสงสัย โปรดติดต่อ 092 753 5000 หรือ [privacy contact email]
 >
 > ขอแสดงความนับถือ
 > [Owner's name and title]
@@ -151,7 +151,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 **English**
 > Dear {display name},
 >
-> Under request {DR number}, we froze your account on {date}, so nobody can use it. The platform cannot yet fully delete staff records, so we keep your data for now. [Owner's name and title] has decided: {decision, for example: we will delete it when the tool is ready, except pay records, which we keep until ...}. If you have questions, contact [privacy contact phone] or [privacy contact email].
+> Under request {DR number}, we froze your account on {date}, so nobody can use it. The platform cannot yet fully delete staff records, so we keep your data for now. [Owner's name and title] has decided: {decision, for example: we will delete it when the tool is ready, except pay records, which we keep until ...}. If you have questions, contact 092 753 5000 or [privacy contact email].
 >
 > Yours sincerely,
 > [Owner's name and title]

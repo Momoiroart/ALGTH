@@ -4,8 +4,8 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 
 | | |
 | --- | --- |
-| Controller | [school legal name] ("Algorithmics Thailand"), [school address] |
-| Privacy contact | [Owner's name and title], [privacy contact phone], [privacy contact email] |
+| Controller | Algorithmics Thailand, I'm Park Chula, 353 Soi Chula 9, Wang Mai, Pathum Wan, Bangkok 10330 |
+| Privacy contact | [Owner's name and title], 092 753 5000, [privacy contact email] |
 | Data protection officer | [DPO] (adviser question 4) |
 | Scope | The school's own platform from go-live (Tue 6 Oct 2026), week 1 (operations only), and the move from the old system |
 | Version | r1 draft. Kept by the Owner; updated before every new purpose (Phase 2 history, parent and student accounts) |

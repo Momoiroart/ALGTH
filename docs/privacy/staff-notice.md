@@ -20,9 +20,9 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 ตั้งแต่วันอังคารที่ 6 ตุลาคม 2569 เป็นต้นไป โรงเรียนจะย้ายงานตารางสอน ห้องเรียน รายงานการสอน และการบันทึกการเข้าเรียน จากชีตและแบบฟอร์ม Google เดิมมาไว้ในระบบเว็บของโรงเรียนเอง โรงเรียนจึงขอแจ้งให้ท่านทราบว่าจะเก็บข้อมูลส่วนบุคคลใดของท่าน ใช้เพื่อวัตถุประสงค์ใด ผู้ใดเข้าถึงได้ เก็บไว้ที่ใดและนานเท่าใด รวมทั้งสิทธิของท่านตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562
 
 #### 1. ผู้ควบคุมข้อมูลส่วนบุคคลและช่องทางติดต่อ
-[school legal name (Thai)] ("Algorithmics Thailand" หรือ "โรงเรียน") ตั้งอยู่ที่ [school address] เป็นผู้ควบคุมข้อมูลส่วนบุคคลตามประกาศนี้
+Algorithmics Thailand ("โรงเรียน") ตั้งอยู่ที่ แอมพาร์ค จุฬา (I'm Park Chula) 353 Soi Chula 9 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330 เป็นผู้ควบคุมข้อมูลส่วนบุคคลตามประกาศนี้
 
-หากท่านมีข้อสงสัยหรือประสงค์จะใช้สิทธิ โปรดติดต่อ [Owner's name and title] ผู้รับผิดชอบเรื่องข้อมูลส่วนบุคคลของโรงเรียน โทรศัพท์ [privacy contact phone] อีเมล [privacy contact email]
+หากท่านมีข้อสงสัยหรือประสงค์จะใช้สิทธิ โปรดติดต่อ [Owner's name and title] ผู้รับผิดชอบเรื่องข้อมูลส่วนบุคคลของโรงเรียน โทรศัพท์ 092 753 5000 อีเมล [privacy contact email]
 
 #### 2. ข้อมูลที่โรงเรียนเก็บในระบบ
 | ประเภทข้อมูล | รายละเอียด |
@@ -98,7 +98,7 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 หากโรงเรียนจะใช้ข้อมูลของท่านในลักษณะใหม่ เช่น การนำรายงานการสอนย้อนหลังจากระบบเดิมเข้าสู่ระบบ โรงเรียนจะปรับปรุงประกาศนี้และแจ้งให้ท่านทราบก่อน
 
 ขอแสดงความนับถือ
-[school legal name (Thai)]
+Algorithmics Thailand
 วันที่ประกาศ: [notice date]
 
 ---
@@ -113,7 +113,7 @@ Dear teachers and colleagues,
 From Tuesday 6 October 2026, class schedules, rooms, class reports and attendance move from the old Google sheets and form to the school's own web platform. This notice explains what personal data the school keeps about you there, why, who can see it, where it is stored and for how long, and your rights under Thailand's Personal Data Protection Act B.E. 2562 (2019).
 
 #### 1. Who is responsible
-[school legal name] ("Algorithmics Thailand", "the school"), [school address], is the data controller for this notice. For questions, or to use your rights, contact [Owner's name and title], the school's privacy contact: [privacy contact phone], [privacy contact email].
+Algorithmics Thailand ("the school"), I'm Park Chula, 353 Soi Chula 9, Wang Mai, Pathum Wan, Bangkok 10330, is the data controller for this notice. For questions, or to use your rights, contact [Owner's name and title], the school's privacy contact: 092 753 5000, [privacy contact email].
 
 #### 2. What we keep
 | Data | Details |
@@ -185,5 +185,5 @@ Please follow the attached "Do's and don'ts for teachers", especially: never wri
 #### 9. Changes to this notice
 Before we use your data in a new way, for example loading past class reports from the old system, we will update this notice and tell you first.
 
-[school legal name]
+Algorithmics Thailand
 Date of notice: [notice date]

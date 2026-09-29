@@ -19,7 +19,7 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 
 Algorithmics Thailand ขอขอบพระคุณที่ไว้วางใจให้โรงเรียนดูแลการเรียนของบุตรหลานของท่าน ตั้งแต่วันอังคารที่ 6 ตุลาคม 2569 เป็นต้นไป ครูของโรงเรียนจะบันทึกตารางเรียนและการเข้าเรียนในระบบเว็บของโรงเรียนเอง แทนชีตและแบบฟอร์มเดิม ท่านไม่ต้องดำเนินการใด ๆ เพิ่มเติม แต่โรงเรียนขอเรียนให้ทราบว่าจะบันทึกข้อมูลใดของบุตรหลาน ใช้เพื่ออะไร ใครเห็นได้บ้าง และท่านมีสิทธิอย่างไร ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562
 
-ผู้ควบคุมข้อมูลส่วนบุคคลตามประกาศนี้คือ [school legal name (Thai)] ("Algorithmics Thailand") ตั้งอยู่ที่ [school address]
+ผู้ควบคุมข้อมูลส่วนบุคคลตามประกาศนี้คือ Algorithmics Thailand ตั้งอยู่ที่ แอมพาร์ค จุฬา (I'm Park Chula) 353 Soi Chula 9 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330
 
 #### 1. ข้อมูลของบุตรหลานที่บันทึกในระบบ
 - **ชื่อที่ใช้แสดงในระบบ** ได้แก่ ชื่อเล่นหรือชื่อจริงเท่านั้น โดยไม่มีนามสกุล
@@ -72,13 +72,13 @@ Algorithmics Thailand ขอขอบพระคุณที่ไว้วา�
 - ขอรับข้อมูลในรูปแบบที่ใช้งานได้ทั่วไป หรือขอให้ส่งต่อไปยังผู้อื่น
 - ร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ทาง [PDPC office contact channel]
 
-โปรดส่งคำขอถึง [Owner's name and title] ผู้รับผิดชอบเรื่องข้อมูลส่วนบุคคลของโรงเรียน โทรศัพท์ [privacy contact phone] อีเมล [privacy contact email] โรงเรียนอาจขอยืนยันว่าท่านเป็นผู้ปกครองของนักเรียนก่อน และจะตอบภายใน 30 วันนับแต่วันที่ได้รับคำขอ
+โปรดส่งคำขอถึง [Owner's name and title] ผู้รับผิดชอบเรื่องข้อมูลส่วนบุคคลของโรงเรียน โทรศัพท์ 092 753 5000 อีเมล [privacy contact email] โรงเรียนอาจขอยืนยันว่าท่านเป็นผู้ปกครองของนักเรียนก่อน และจะตอบภายใน 30 วันนับแต่วันที่ได้รับคำขอ
 
 #### 8. การปรับปรุงประกาศ
 หากโรงเรียนจะใช้ข้อมูลของบุตรหลานในลักษณะใหม่ โรงเรียนจะปรับปรุงประกาศนี้และแจ้งให้ท่านทราบก่อน
 
 ขอแสดงความนับถือ
-[school legal name (Thai)]
+Algorithmics Thailand
 วันที่ประกาศ: [notice date]
 
 ---
@@ -92,7 +92,7 @@ Dear parents,
 
 Thank you for trusting Algorithmics Thailand with your child's learning. From Tuesday 6 October 2026, our teachers will record class schedules and attendance in the school's own web platform instead of the old sheets and form. You do not need to do anything. This notice explains what we record about your child, why, who can see it, and your rights under Thailand's Personal Data Protection Act B.E. 2562 (2019).
 
-The data controller is [school legal name] ("Algorithmics Thailand"), [school address].
+The data controller is Algorithmics Thailand, I'm Park Chula, 353 Soi Chula 9, Wang Mai, Pathum Wan, Bangkok 10330.
 
 #### 1. What we record about your child
 - **Display name:** a nickname or first name only, never a surname.
@@ -146,12 +146,12 @@ You can ask us to:
 
 You can also complain to the Office of the Personal Data Protection Committee (PDPC Office): [PDPC office contact channel].
 
-Send requests to [Owner's name and title], the school's privacy contact: [privacy contact phone], [privacy contact email]. We may first check that you are the child's parent or guardian, and we reply within 30 days of receiving the request.
+Send requests to [Owner's name and title], the school's privacy contact: 092 753 5000, [privacy contact email]. We may first check that you are the child's parent or guardian, and we reply within 30 days of receiving the request.
 
 #### 8. Changes to this notice
 Before we use your child's data in a new way, we will update this notice and tell you first.
 
-[school legal name]
+Algorithmics Thailand
 Date of notice: [notice date]
 
 ---
@@ -161,13 +161,13 @@ Date of notice: [notice date]
 **ภาษาไทย**
 
 เรียน ท่านผู้ปกครอง
-ตั้งแต่วันอังคารที่ 6 ตุลาคม 2569 ครูของ Algorithmics Thailand จะบันทึกการเข้าเรียนในระบบเว็บของโรงเรียนเอง ระบบจะเก็บเพียงชื่อเล่นหรือชื่อจริงของบุตรหลาน (ไม่มีนามสกุล) คลาสที่เรียน การเข้าเรียน และความเห็นของครู โดยยังไม่เก็บข้อมูลของผู้ปกครอง ท่านไม่ต้องดำเนินการใด ๆ เพิ่มเติม รายละเอียดทั้งหมดอยู่ในประกาศความเป็นส่วนตัวที่ [where the full parent notice is published] หากมีข้อสงสัย โปรดติดต่อ [privacy contact phone] หรือ [privacy contact email]
+ตั้งแต่วันอังคารที่ 6 ตุลาคม 2569 ครูของ Algorithmics Thailand จะบันทึกการเข้าเรียนในระบบเว็บของโรงเรียนเอง ระบบจะเก็บเพียงชื่อเล่นหรือชื่อจริงของบุตรหลาน (ไม่มีนามสกุล) คลาสที่เรียน การเข้าเรียน และความเห็นของครู โดยยังไม่เก็บข้อมูลของผู้ปกครอง ท่านไม่ต้องดำเนินการใด ๆ เพิ่มเติม รายละเอียดทั้งหมดอยู่ในประกาศความเป็นส่วนตัวที่ [where the full parent notice is published] หากมีข้อสงสัย โปรดติดต่อ 092 753 5000 หรือ [privacy contact email]
 ขอขอบพระคุณ
 Algorithmics Thailand
 
 **English**
 
 Dear parents,
-From Tuesday 6 October 2026, Algorithmics Thailand teachers will record attendance in the school's own web platform. It keeps only your child's nickname or first name (no surname), their class, attendance and teachers' comments, and no parent details. You do not need to do anything. The full privacy notice is at [where the full parent notice is published]. Questions: [privacy contact phone] or [privacy contact email].
+From Tuesday 6 October 2026, Algorithmics Thailand teachers will record attendance in the school's own web platform. It keeps only your child's nickname or first name (no surname), their class, attendance and teachers' comments, and no parent details. You do not need to do anything. The full privacy notice is at [where the full parent notice is published]. Questions: 092 753 5000 or [privacy contact email].
 Thank you,
 Algorithmics Thailand

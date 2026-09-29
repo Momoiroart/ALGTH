@@ -2,7 +2,7 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 
 # Questions for the school's PDPA adviser
 
-From [Owner's name and title], [school legal name]. **Questions 1-4 are needed by Fri 2 Oct 2026 17:00**: go/no-go 1 on Sat 3 Oct depends on them. Questions 5-10 are needed before the notices go out (staff Sat 3 Oct, parents Sun 4 Oct). Questions 11-17 when you can.
+From [Owner's name and title], Algorithmics Thailand. **Questions 1-4 are needed by Fri 2 Oct 2026 17:00**: go/no-go 1 on Sat 3 Oct depends on them. Questions 5-10 are needed before the notices go out (staff Sat 3 Oct, parents Sun 4 Oct). Questions 11-17 when you can.
 
 ## The short version
 From Tue 6 Oct 2026 the school runs class operations on its own web platform. Teachers and admins sign in. Pupils appear only as a display name (nickname or first name, never a surname) in class rosters, attendance and teacher comments, with no login. No parent data enters the platform. The database and sign-in are hosted by Supabase in Singapore; the web app's files by Netlify. Both are US companies with sub-processors. The old Google sheets and form stay for fees, and for late reports until 27 Oct. Some classes learn on learn.algonova.id, a separate platform; the school copies no logins or learning records from it. Details are in this pack: the two notices, `record-of-processing.md`, `cross-border.md` and `retention.md`.

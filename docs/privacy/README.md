@@ -67,12 +67,12 @@ TEAM_CHAT gets only "sent" and counts, for example "staff notice sent to N teach
 Parent and student accounts (consent wording first, rule 35), the history load and former teachers (Phase 2), email invites and the full staff purge each need an updated notice and record before they start.
 
 ## Open placeholders
+Filled from the Owner's answer (TEAM_CHAT 30 Sep 01:27): the school's name, Algorithmics Thailand; its address, I'm Park Chula, 353 Soi Chula 9, Wang Mai, Pathum Wan, Bangkok 10330 (Thai sections: แอมพาร์ค จุฬา (I'm Park Chula) 353 Soi Chula 9 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330); and the contact phone, 092 753 5000. The postcode 10330 was split in the pasted text, so the Owner confirms it. If the school is registered under another name (a company name), that name replaces Algorithmics Thailand as the controller.
+
 | Placeholder | Used in | Filled by | Needed by |
 | --- | --- | --- | --- |
-| [school legal name], [school legal name (Thai)] | Notices, record, templates, undertaking | Owner | Thu 1 Oct (undertaking) |
-| [school address] | Notices, record, PDPC template | Owner | Fri 2 Oct |
 | [Owner's name and title] | Notices, runbooks, do's page, undertaking, questions | Owner | Wed 30 Sep (questions) |
-| [privacy contact phone], [privacy contact email] | Notices, templates, breach runbook | Owner | Fri 2 Oct |
+| [privacy contact email] | Notices, templates, breach runbook | Owner | Fri 2 Oct |
 | [notice date] | Notices | Owner | When sent |
 | [cross-border basis] | Notices, record, cross-border | Adviser (Q2) | Fri 2 Oct 17:00 |
 | [DPO] | Record, PDPC template | Adviser (Q4) | Fri 2 Oct 17:00 |
