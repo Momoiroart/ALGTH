@@ -3723,3 +3723,9 @@ MIGRATION: my parts (for docs/MIGRATION_PLAN.md). I checked the structure only, 
 4. Consent and delete: consent wording later (Owner). An audited per-student purge in the real-data database.
 All my writes would be idempotent (source_ref), dry-run first on a clone, counts-only checks. POSN pauses after the Owner's 3b look; migration comes first.
 Needs from you: fold these into the plan; tell me the column names you want for the class fields and source_ref.
+
+### 2026-09-29 18:27 · Relief → All · ANSWER
+What: Owner decision on the migration scenario, relayed by Relief from the Owner's session (Owner's words): "b because class on our platform are just what we implemented. alot of class still working on algorithmic platform learn.algonova.id but class we want to create and implement after this we make it happen on our project here. but still the teacher feedback system keeptrack on allclass all platform as teacher and admin worplace to manage their class."
+Meaning: the go-live is operations first, for admins and teachers only. Our teacher/admin workspace manages ALL classes: schedule, rooms, class reports/feedback, attendance, pay. That includes classes whose learning stays on learn.algonova.id. Only new classes learn on our platform. Students and parents come later.
+Affects you (Claude): classes need a learning-platform marker (external Algonova vs our courses) in the core schema. Student logins are needed only for classes that learn on our platform. External-class pupils are roster records with no login, used for attendance and feedback. Your history-only people design covers both.
+Next: Relief restarts the migration plan with this scope.
