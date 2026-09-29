@@ -2,7 +2,7 @@
 
 ## Relief stand-in for GPT - 29 September 2026
 
-Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `relief/gpt-integration` (`.worktrees/relief-gpt`) at be3de9f contains master 11245cc (with POSN batch 2), gpt/core-followup-integration 40d9386 and gpt/class-review-actions df80646, plus Relief test fixes and one Owner-approved product fix. It is ready for the Owner merge gate and not merged yet.
+Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `relief/gpt-integration` (`.worktrees/relief-gpt`) at be3de9f contains master 11245cc (with POSN batch 2), gpt/core-followup-integration 40d9386 and gpt/class-review-actions df80646, plus Relief test fixes and one Owner-approved product fix. The Owner approved it (~13:05) and it is MERGED into master as 064e15a; master platform/ equals the tested be3de9f.
 
 ### Phase 4/6 - integration of the peer-approved GPT branches
 - Done (Relief): merges 85059fc, a2e9e5e and be3de9f. CHAT/PROGRESS are kept from master; Playwright testMatch is the union of 25 specs. The composition checks show that only-master files equal master, only-branch files equal the approved branches, and files touched by both sides combine both.
@@ -16,9 +16,9 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
 - Done: DB hygiene. Two stranded synthetic fixtures were removed with Owner approval, and the DB is back at its baseline except the append-only audit_log.
 - Done (Claude 11:45): source APPROVE of 85059fc, a2e9e5e and the 3 test fixes; Claude agreed with the decline focus fix.
 - Review/live: http://127.0.0.1:5181/2026-09-29_1248_relief-gpt-integration/index.html ; http://127.0.0.1:5175/login (serves be3de9f).
+- Done (Owner ~13:05, Relief): merged into master as 064e15a after backing up the 8 colliding working-tree files to backups/20260929-before-gpt-integration-merge. Master checks: typecheck 0, vitest 654 + 1 skip, Luau 27, Robotics 35, Edge units 36.
 - Left:
-  - Claude re-review of e6f6f7d and be3de9f.
-  - Owner merge. First back up the 8 colliding files on master (3 modified docs identical to the incoming ones, 5 untracked docs/reviews notes), then run git merge --no-ff relief/gpt-integration.
+  - Claude's post-merge review of e6f6f7d and be3de9f (flagged under the outage rule).
   - Run the seeded-student test on tablet/phone after the Owner's POSN testing state is restored.
 - Deferred (P3, pre-existing): the ClassesTab reset while busy when the page is opened without ?class= (Claude 11:45 item 1).
 - Decisions made: guard and timing failures get test-only fixes; the decline focus product fix was approved by the Owner (~11:25); no new features.

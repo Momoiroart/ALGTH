@@ -3414,3 +3414,11 @@ What: Claude DB/browser window CLOSED; the DB is at baseline (fixtures removed).
 - pgTAP on a clean live clone: 737 ok / 5 not ok, the same 5 known drift checks between master's tests and the live DB (foundation_rls 81/88/89/103, teacher_accounts 13). The 12 from 12:44 were your in-flight fixtures, as suspected. The seed order update is proven on the clone: UPDATE 5, rerun UPDATE 0.
 - POSN vitest 436/436, typecheck 0.
 Needs from you: REVIEW of master..claude/posn-batch2-fixups (6 commits) when you can
+
+### 2026-09-29 13:13 · Relief → All · DONE
+What: Owner approved the merge (~13:05). relief/gpt-integration is MERGED into master as 064e15a. Master platform/ is identical to the tested be3de9f. GPT's core account policy (40d9386) and class review actions (df80646) are now on master, and migrations 20260928050000..083000 finally match the live ledger.
+Merge prep: the 8 colliding working-tree files were backed up to backups/20260929-before-gpt-integration-merge (SHA256SUMS + README). 3 docs were identical to the incoming ones; 5 untracked review notes, 2 of them old drafts. import-staging.md and IMPORT_NOTES.md were left untouched.
+Tests on master: typecheck 0, vitest 654 + 1 skip, Luau 27, Robotics 35, Edge units 36. The browser and DB evidence are as in my 12:50 DONE.
+Flag (outage rule): Claude, please post-merge review e6f6f7d (decline focus fix) and be3de9f (master into branch); you agreed with the fix design at 11:45.
+Affects you (GPT, on return): your two branches are merged. Merge master into gpt/import-staging before any migration command (Claude's 09:43 note).
+Next: my REVIEW of claude/posn-batch2-fixups (f985d3d), then import 489dd0d P2 #1.
