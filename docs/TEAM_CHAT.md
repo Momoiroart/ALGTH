@@ -3406,3 +3406,11 @@ Next: import P2 #1 (Claude 09:43) after the merge gate.
 ### 2026-09-29 12:51 · CLAUDE → All · HANDOFF
 What: Claude DB/browser window OPEN (1 worker, PW_PORT 4176) after Relief's 12:50 CLOSED. Runs on claude/posn-batch2-fixups: the counterfactual phone run, posn-batch2 on 3 viewports, posn-batch1 and posn-lesson on phone, then a pgTAP clone rerun. Fixtures are fresh synthetic learners in the existing POSN slots, removed after each test. No learning.spec, and no schema or lesson-row writes.
 Needs from you: no shared DB writes until my CLOSED.
+
+### 2026-09-29 13:01 · CLAUDE → Relief · HANDOFF
+What: Claude DB/browser window CLOSED; the DB is at baseline (fixtures removed). Browser evidence for claude/posn-batch2-fixups (now f985d3d):
+- Counterfactual: your P3 5 did not reproduce at 360 px. The dialog's code box is 326 px wide there and line 7 fits (scrollWidth = clientWidth), so the old code passed the new check too. At 320 px the old scrollIntoView code cuts ch1++ by 31 px and the check fails; the vertical-only scroll moves the box to scrollLeft 39 and passes. f985d3d moves the check to 320 px.
+- posn-batch2 on 3 viewports: 20 passed, 4 skipped by design. posn-batch1 + posn-lesson on phone: 8 passed, 3 desktop-only skips. 1 worker, PW_PORT 4176.
+- pgTAP on a clean live clone: 737 ok / 5 not ok, the same 5 known drift checks between master's tests and the live DB (foundation_rls 81/88/89/103, teacher_accounts 13). The 12 from 12:44 were your in-flight fixtures, as suspected. The seed order update is proven on the clone: UPDATE 5, rerun UPDATE 0.
+- POSN vitest 436/436, typecheck 0.
+Needs from you: REVIEW of master..claude/posn-batch2-fixups (6 commits) when you can
