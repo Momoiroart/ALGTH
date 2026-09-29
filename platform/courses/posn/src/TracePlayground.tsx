@@ -10,7 +10,7 @@ import { Explain } from './components/Explain.tsx';
 import { HelpPanel } from './components/HelpPanel.tsx';
 import { Notebook } from './components/Notebook.tsx';
 import { PredictCard, type Prediction } from './components/PredictCard.tsx';
-import { Prose, ProseContext, cleanName, codeWords } from './components/Prose.tsx';
+import { Prose, ProseContext, cleanName, codeWords, conditionParts } from './components/Prose.tsx';
 import { ReplayDialog } from './components/ReplayDialog.tsx';
 import { ResultCard } from './components/ResultCard.tsx';
 import { ScratchTable } from './components/ScratchTable.tsx';
@@ -70,7 +70,7 @@ const checkLabel = (check: OutputCheck): Copy => ({
 });
 
 function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
-  const { lesson, locale, trace } = props; const table = lesson.table; const id = lesson.id; const t = copyFor(locale);
+  const { lesson, locale, trace } = props; const table = lesson.table; const id = lesson.id; const t = copyFor(locale, lesson);
   const code = useMemo(() => codeLines(lesson.code), [lesson]);
   const rounds = useMemo(() => deriveRounds(trace, table, code), [trace, table, code]);
   const memory = useMemo(() => states(trace), [trace]);
@@ -78,12 +78,15 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const facts = useMemo(() => traceFacts(trace, rounds, table), [trace, rounds, table]);
   const words = useMemo(() => {
     const functions = code.flatMap(line => [...line.matchAll(/([A-Za-z_]\w*)\s*\(/g)].map(match => match[1])).filter(name => name !== 'for');
+    // Every checked condition also gives its parts ((x%3)==0, x%3 …), so prose that quotes one marks it as code whole.
+    const checks = [table.round.hl, ...(lesson.conditions ?? []).flatMap(entry => (entry.hl ? [entry.hl] : [])),
+      ...trace.steps.filter(step => step.kind === 'cond').map(step => hlText(code, step))];
     return codeWords([
       ...code, ...trace.steps.map(step => hlText(code, step)), ...trace.steps.map(step => hlText(code, step).replace(/;$/, '')),
       ...table.columns.flatMap(column => [column.code, column.code.replace(/;$/, ''), column.guide]), table.round.hl,
-      ...trace.vars, ...functions, ...functions.map(name => `${name}()`),
+      ...checks.flatMap(conditionParts), ...trace.vars, ...functions, ...functions.map(name => `${name}()`),
     ], trace.vars);
-  }, [code, trace, table]);
+  }, [code, trace, table, lesson]);
   const ctx: Ctx = { id, locale, t, lesson, trace, rounds, memory, code };
   const learner = cleanName(props.learnerName);
 
@@ -131,7 +134,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   /** Each hint's replay: it reaches the end of this round (1-based) and opens at that round's start. */
   const hintRounds = [1, 2].map(level => rounds.rows.filter(round => round.start < hintLimit(trace, rounds, table, { hints: level, ...gateInput })).length);
   const handedRows = sheet.last ? paperRows(rounds, table, sheet.last.rows) : mine;
-  const same = rounds.rows.filter((round, r) => table.columns.every((column, c) => norm(handedRows[r]?.[c]) === round.cells[column.id]?.value)).length;
+  // A cell whose line did not run in that round (an if branch) matches a blank.
+  const same = rounds.rows.filter((round, r) => table.columns.every((column, c) => norm(handedRows[r]?.[c]) === (round.cells[column.id]?.value ?? ''))).length;
   const done = [
     !!prediction || attempts > 0, attempts > 0, passed,
     passed && (sheet.watched || !!note.trim()),

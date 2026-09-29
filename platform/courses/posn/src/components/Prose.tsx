@@ -19,6 +19,38 @@ export function codeWords(snippets: string[], vars: string[] = []): RegExp | nul
   return new RegExp(`(?<![A-Za-z0-9_])(?:${compare}${unique.map(escape).join('|')})(?![A-Za-z0-9_])`, 'g');
 }
 
+/** True when the parentheses in `text` are balanced. */
+const balanced = (text: string) => {
+  let depth = 0;
+  for (const char of text) { if (char === '(') depth++; else if (char === ')' && --depth < 0) return false; }
+  return depth === 0;
+};
+/** True when one pair of parentheses wraps the whole of `text`: "(x%3)" yes, "(x%3)==(0)" no. */
+const wrapped = (text: string) => {
+  if (!text.startsWith('(') || !text.endsWith(')')) return false;
+  let depth = 0;
+  for (let i = 0; i < text.length - 1; i++) { if (text[i] === '(') depth++; else if (text[i] === ')' && --depth === 0) return false; }
+  return true;
+};
+/**
+ * The pieces of a checked condition that prose may quote, so each is marked as code whole (not "(" [x] "%3)==0"):
+ * each side of && and ||, each with its outer parentheses and without, and each side of a comparison.
+ * '((x%3)==0)&&((x%5)==0)' -> '((x%3)==0)', '(x%3)==0', 'x%3', '((x%5)==0)', '(x%5)==0', 'x%5'.
+ */
+export function conditionParts(condition: string): string[] {
+  const out: string[] = [];
+  const add = (text: string) => {
+    let part = text.trim();
+    while (part && balanced(part)) { out.push(part); if (!wrapped(part)) break; part = part.slice(1, -1).trim(); }
+  };
+  for (const side of condition.split(/&&|\|\|/)) {
+    add(side);
+    let inner = side.trim(); while (wrapped(inner)) inner = inner.slice(1, -1).trim();
+    for (const operand of inner.split(/==|!=|<=|>=|<|>/)) if (operand.trim() !== inner) add(operand);
+  }
+  return [...new Set(out)].filter(part => /[A-Za-z]/.test(part));
+}
+
 export type Piece = { text: string; code: boolean };
 const LATIN_RUN = /[!-~](?:[ -~]*[!-~])?/g;
 const SEPARATOR = /([:,] +)/;

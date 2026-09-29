@@ -25,7 +25,7 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
         <label className="trace-check"><input type="checkbox" checked={spaces} onChange={event => setSpaces(event.target.checked)}/>{t.showSpaces}</label>
         <details className="trace-marking">
           <summary>{fill(t.markSummary, { points: pointsText(t, lesson.points) })}</summary>
-          <p className="trace-help"><Prose text={fill(t.markScheme, { points: pointsText(t, lesson.points) })}/></p>
+          <p className="trace-help"><Prose text={fill(lesson.spacing === 'exact' ? t.markSchemeExact : t.markScheme, { points: pointsText(t, lesson.points) })}/></p>
         </details>
       </div>
       {spaces && <p className="trace-preview">{t.checkerReads} <code translate="no" lang="en" dir="ltr">{read || t.emptyAnswer}</code></p>}

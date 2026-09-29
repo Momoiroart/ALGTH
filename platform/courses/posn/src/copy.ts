@@ -1,4 +1,6 @@
 // All player text, English and Thai. Lesson-specific text lives in the lesson data (lessons/*.ts).
+import type { Locale, TraceLesson } from './types.ts';
+
 // {name} placeholders are filled by fill() in trace-core.ts; {learner} is the learner's display name (see Prose). Code tokens stay Latin and are wrapped in
 // <code translate="no"> by the components, never translated.
 export const traceCopy = {
@@ -19,10 +21,11 @@ export const traceCopy = {
     showSpaces: 'Show spaces', checkerReads: 'The checker reads:',
     markSummary: 'How it’s marked: {points}',
     markScheme: '{points} when every printed line is exactly right. Spaces at the start or end of a line don’t count (our practice rule). Like the real paper, only the answer box is marked; the working space is for you.',
+    markSchemeExact: '{points} when every printed line is exactly right. In this question the spaces at the start of a line count; spaces at the end of a line don’t (our practice rule). Like the real paper, only the answer box is marked; the working space is for you.',
     handIn: 'Hand in my answer', handingIn: 'Checking…', writeFirst: 'Write your answer in the answer box first.', changedSince: 'Changed since you handed in',
     saveError: 'Your answer was checked, but the result could not be saved. Hand in again to retry.',
     resultTitle: 'Hand-in {n}:', notYet: 'Not yet: the program prints something different.', exact: 'Exactly right!', score: '{got} of {points}',
-    yourAnswer: 'Your answer:', emptyAnswer: '(empty)', right: 'right', notYetShort: 'not yet',
+    yourAnswer: 'Your answer:', yourAnswerSpaces: 'Your answer (each · is one space):', emptyAnswer: '(empty)', right: 'right', notYetShort: 'not yet',
     checkLine: 'Line {n} of the output is exactly right', checkCount: 'No missing or extra lines',
     diffTitle: 'Where your paper and the computer first differ',
     diffWrong: 'Round {round}, column “{column}”: your paper says {mine}. The replay stops just before line {line}.',
@@ -38,11 +41,18 @@ export const traceCopy = {
     watchRound: 'Watch up to the end of round {round}', showAnswer: 'Show one answer', showAnswerLocked: 'Opens after both hints.',
     confirmAnswer: 'Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson.',
     confirmYes: 'Open it', confirmNo: 'Not now', workedTitle: 'Worked answer', computerTable: 'The computer’s table',
+    workedScreen: 'What the program prints:', workedScreenSpaces: 'What the program prints (each · is one space):',
     replayTitle: 'Computer’s turn', watchComputer: 'Watch the computer trace it', replaySource: 'Recorded from this C program compiled with {compiler}. Your browser only replays it.',
     close: 'Close', start: 'Start', back: 'Back one step', next: 'Next step', nextRound: 'Next round', play: 'Play', pause: 'Pause', end: 'End', toPause: 'Go to the pause', showAllLines: 'Show all lines',
     replayLabel: 'Replay', stepN: 'Step {n}', stepNofM: 'Step {n} of {m}', sliderText: 'Step {n}, line {line}, round {round}', beforeStart: 'Nothing has run yet.',
     roundNow: 'Round {round} · {var} = {value}', boxes: 'Memory boxes', noValue: 'no value yet', was: 'was {old}',
     loopCheck: 'Loop check', lampTrue: '{filled} is true: round {round} runs', lampFalse: '{filled} is false: the loop ends',
+    loopCheckAt: 'Loop check, line {line}', checkAt: 'Check, line {line}',
+    // Another loop counts passes, not rounds: "round" is kept for the table's own loop (lampTrue, condTrue).
+    lampLoopTrue: '{filled} is true: pass {round} of this loop runs', lampLoopFalse: '{filled} is false: this loop ends',
+    lampIfTrue: '{filled} is true: {then}', lampIfFalse: '{filled} is false: {then}', lampIfFalseElse: '{filled} is false: {then}, {else}',
+    lampCheckTrue: '{filled} is true', lampCheckFalse: '{filled} is false',
+    letterCell: 'a letter', quizLetterHelp: "Type the letter, with or without quotes (' ').",
     screen: 'Screen', nothingPrinted: '(nothing printed yet)', yours: 'yours {mine}', firstDifference: 'First difference',
     pausedPaper: 'Paused here: this is where your paper and the computer first differ. Fix it and hand in again.',
     pausedExample: 'The free replay covers the example round. Hint 1 opens more.',
@@ -73,10 +83,11 @@ export const traceCopy = {
     showSpaces: 'แสดงช่องว่าง', checkerReads: 'เครื่องตรวจอ่านได้ว่า:',
     markSummary: 'วิธีตรวจ: {points}',
     markScheme: 'ได้ {points} เมื่อทุกบรรทัดที่พิมพ์ตรงทุกตัวอักษร ช่องว่างที่หัวหรือท้ายบรรทัดไม่นับ (กติกาฝึกของเรา) เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
+    markSchemeExact: 'ได้ {points} เมื่อทุกบรรทัดที่พิมพ์ตรงทุกตัวอักษร ข้อนี้นับช่องว่างที่หัวบรรทัดด้วย ส่วนช่องว่างท้ายบรรทัดไม่นับ (กติกาฝึกของเรา) เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
     handIn: 'ส่งคำตอบ', handingIn: 'กำลังตรวจ…', writeFirst: 'เขียนคำตอบในช่องคำตอบก่อนนะ', changedSince: 'แก้ไขหลังส่งคำตอบแล้ว',
     saveError: 'ตรวจคำตอบแล้ว แต่ยังบันทึกผลไม่ได้ ส่งคำตอบอีกครั้งเพื่อบันทึก',
     resultTitle: 'ส่งครั้งที่ {n}:', notYet: 'ยังไม่ใช่: โปรแกรมพิมพ์ออกมาไม่ตรงกับคำตอบนี้', exact: 'ถูกต้องเป๊ะ {learner}!', score: '{got} จาก {points}',
-    yourAnswer: 'คำตอบที่ส่ง:', emptyAnswer: '(ว่าง)', right: 'ถูก', notYetShort: 'ยังไม่ใช่',
+    yourAnswer: 'คำตอบที่ส่ง:', yourAnswerSpaces: 'คำตอบที่ส่ง (· แต่ละจุดคือช่องว่าง 1 ช่อง):', emptyAnswer: '(ว่าง)', right: 'ถูก', notYetShort: 'ยังไม่ใช่',
     checkLine: 'บรรทัดที่ {n} ของผลลัพธ์ตรงทุกตัวอักษร', checkCount: 'ไม่มีบรรทัดขาดหรือเกิน',
     diffTitle: 'จุดแรกที่กระดาษต่างจากคอมพิวเตอร์',
     diffWrong: 'รอบที่ {round} คอลัมน์ “{column}”: ในกระดาษเขียนว่า {mine} รีเพลย์จะหยุดก่อนบรรทัด {line}',
@@ -92,11 +103,17 @@ export const traceCopy = {
     watchRound: 'ดูรีเพลย์ถึงจบรอบที่ {round}', showAnswer: 'ดูตัวอย่างคำตอบ', showAnswerLocked: 'เปิดได้หลังใช้คำใบ้ครบ 2 ข้อ',
     confirmAnswer: 'เปิดตัวอย่างคำตอบหรือไม่? ยังต้องเขียนและส่งคำตอบเอง แต่จะไม่ได้โบนัสการไม่ใช้คำใบ้ในบทเรียนนี้',
     confirmYes: 'เปิดเลย', confirmNo: 'ยังก่อน', workedTitle: 'ตัวอย่างคำตอบ', computerTable: 'ตารางของคอมพิวเตอร์',
+    workedScreen: 'สิ่งที่โปรแกรมพิมพ์ออกมา:', workedScreenSpaces: 'สิ่งที่โปรแกรมพิมพ์ออกมา (· แต่ละจุดคือช่องว่าง 1 ช่อง):',
     replayTitle: 'ถึงตาคอมพิวเตอร์', watchComputer: 'ดูคอมพิวเตอร์ไล่โค้ด', replaySource: 'บันทึกจากโปรแกรม C นี้ที่คอมไพล์ด้วย {compiler} เบราว์เซอร์แค่เล่นซ้ำเท่านั้น',
     close: 'ปิด', start: 'เริ่มใหม่', back: 'ย้อนหนึ่งขั้น', next: 'ขั้นต่อไป', nextRound: 'รอบถัดไป', play: 'เล่น', pause: 'หยุด', end: 'ไปตอนจบ', toPause: 'ไปจุดที่หยุด', showAllLines: 'แสดงทุกบรรทัด',
     replayLabel: 'รีเพลย์', stepN: 'ขั้นที่ {n}', stepNofM: 'ขั้นที่ {n} จาก {m}', sliderText: 'ขั้นที่ {n} บรรทัด {line} รอบที่ {round}', beforeStart: 'ยังไม่มีอะไรทำงาน',
     roundNow: 'รอบที่ {round} · {var} = {value}', boxes: 'กล่องความจำ', noValue: 'ยังไม่มีค่า', was: 'ค่าเดิม {old}',
     loopCheck: 'ตรวจเงื่อนไขลูป', lampTrue: '{filled} เป็นจริง: ทำรอบที่ {round}', lampFalse: '{filled} เป็นเท็จ: ลูปจบ',
+    loopCheckAt: 'ตรวจเงื่อนไขลูป บรรทัด {line}', checkAt: 'ตรวจเงื่อนไข บรรทัด {line}',
+    lampLoopTrue: '{filled} เป็นจริง: ลูปนี้วนครั้งที่ {round}', lampLoopFalse: '{filled} เป็นเท็จ: ลูปนี้จบ',
+    lampIfTrue: '{filled} เป็นจริง: {then}', lampIfFalse: '{filled} เป็นเท็จ: {then}', lampIfFalseElse: '{filled} เป็นเท็จ: {then} แล้ว{else}',
+    lampCheckTrue: '{filled} เป็นจริง', lampCheckFalse: '{filled} เป็นเท็จ',
+    letterCell: 'ตัวอักษร', quizLetterHelp: "พิมพ์ตัวอักษรนั้นได้เลย จะมีเครื่องหมาย ' ' ครอบหรือไม่ก็ได้",
     screen: 'หน้าจอ', nothingPrinted: '(ยังไม่มีอะไรพิมพ์ออกมา)', yours: 'ในกระดาษ {mine}', firstDifference: 'จุดแรกที่ต่างกัน',
     pausedPaper: 'หยุดตรงนี้: นี่คือจุดแรกที่กระดาษต่างจากคอมพิวเตอร์ แก้แล้วส่งคำตอบอีกครั้ง',
     pausedExample: 'รีเพลย์ฟรีแสดงเฉพาะรอบตัวอย่าง คำใบ้ที่ 1 จะเปิดเพิ่ม',
@@ -119,11 +136,37 @@ export const narrationCopy = {
     condTrue: 'Line {line}: is {hl}? {filled} is true, so round {round} runs.', condFalse: 'Line {line}: is {hl}? {filled} is false, so the loop ends.',
     update: 'Line {line}: {hl} changes {var} from {old} to {new}.', assign: 'Line {line}: {lhs} = {filled} = {new}.',
     out: 'Line {line}: printf prints {text} on the screen.', wait: 'Line {line}: {hl} waits for a key. It prints nothing.',
+    // Used instead of out when the printed text has a space (shown as ·).
+    outSpaces: 'Line {line}: printf prints {text} on the screen (each · is one space).',
+    // Checks other than the table's loop (lesson.conditions). {then}/{else} are the pieces below. Another loop
+    // counts passes ("pass 2"), so "round" always means the table's own loop.
+    loopTrue: 'Line {line}: is {hl}? {filled} is true, so this loop runs pass {round}.',
+    loopFalse: 'Line {line}: is {hl}? {filled} is false, so this loop ends.',
+    ifTrue: 'Line {line}: is {hl}? {filled} is true, so {then}.', ifFalse: 'Line {line}: is {hl}? {filled} is false, so {then}.',
+    ifFalseElse: 'Line {line}: is {hl}? {filled} is false, so {then} and {else}.',
+    checkTrue: 'Line {line}: is {hl}? {filled} is true.', checkFalse: 'Line {line}: is {hl}? {filled} is false.',
+    runsOne: 'line {n} runs', runsMany: 'lines {from}–{to} run', skipOne: 'line {n} is skipped', skipMany: 'lines {from}–{to} are skipped',
   },
   th: {
     decl: 'บรรทัด {line}: {hl} สร้างกล่องใหม่', init: 'บรรทัด {line}: {hl} ใส่ {new} ลงใน {var}',
     condTrue: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นจริง จึงทำรอบที่ {round}', condFalse: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นเท็จ ลูปจึงจบ',
     update: 'บรรทัด {line}: {hl} เปลี่ยน {var} จาก {old} เป็น {new}', assign: 'บรรทัด {line}: {lhs} = {filled} = {new}',
     out: 'บรรทัด {line}: printf พิมพ์ {text} ออกทางหน้าจอ', wait: 'บรรทัด {line}: {hl} รอให้กดปุ่ม ไม่ได้พิมพ์อะไร',
+    outSpaces: 'บรรทัด {line}: printf พิมพ์ {text} ออกทางหน้าจอ (· แต่ละจุดคือช่องว่าง 1 ช่อง)',
+    loopTrue: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นจริง ลูปนี้จึงวนครั้งที่ {round}',
+    loopFalse: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นเท็จ ลูปนี้จึงจบ',
+    ifTrue: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นจริง จึง{then}', ifFalse: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นเท็จ จึง{then}',
+    ifFalseElse: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นเท็จ จึง{then} แล้ว{else}',
+    checkTrue: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นจริง', checkFalse: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นเท็จ',
+    runsOne: 'ทำบรรทัด {n}', runsMany: 'ทำบรรทัด {from}–{to}', skipOne: 'ข้ามบรรทัด {n}', skipMany: 'ข้ามบรรทัด {from}–{to}',
   },
 } as const;
+
+type Widen<T> = { [K in keyof T]: T[K] extends readonly string[] ? readonly string[] : string };
+/** The player copy for one language (EN and TH have the same keys: checked in trace-data.test). */
+export type PlayerCopy = Widen<typeof traceCopy.en>;
+/** The player copy for one language, with the lesson's own rewording (TraceLesson.copy) where it has one. */
+export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'>): PlayerCopy {
+  const own = Object.entries(lesson?.copy ?? {}).flatMap(([key, value]) => (value ? [[key, value[locale]] as const] : []));
+  return own.length ? { ...traceCopy[locale], ...Object.fromEntries(own) } : traceCopy[locale];
+}

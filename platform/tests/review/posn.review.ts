@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { traceCopy } from '../../courses/posn/src/copy';
+import { traceLessons } from '../../courses/posn/src/lessons';
 import { posn2560q1 as lesson } from '../../courses/posn/src/lessons/theory2560';
 import { codeLines, deriveRounds, fill, lines } from '../../courses/posn/src/trace-core';
 import type { CompiledTrace } from '../../courses/posn/src/types';
-import { freshLearner, pinPosn, posnLesson } from '../support/learner';
+import { freshLearner, pinPosn, posnLesson, posnSeeded } from '../support/learner';
 import { runLocalSql, seedPassword } from '../support/local-db';
 import { capture } from './support';
 
@@ -188,4 +189,39 @@ test('teacher: the Classes view of Demo Other Class (GPT area, screenshot only)'
   await page.goto('/teach/classes');
   await page.waitForLoadState('networkidle');
   await capture(page, info, { id: '14-teacher-classes', title: 'Teacher → Classes (Demo Other Class)', check: 'Screenshot only (GPT’s page, unchanged): the class lists the course "POSN code tracing" with its lesson, locked. The teacher opens it here for the class.', fullPage: true });
+});
+
+// POSN batch 1 (29 Sep 2026): one PC 1440 screen (English, both hints and the worked answer open, so the compiled
+// output, the working-space columns and the computer's table are all visible) and one phone 390 screen (Thai, first
+// open) per new lesson. Synthetic learners only, each with just that lesson pinned and open.
+const batchChecks: Record<string, string> = {
+  'posn-2560-q2': 'Code as printed (13 lines, conio.h/getch kept). Columns ch1 (tagged "a letter") | x | line 9 → y. Worked answer "… 2 + 2 + … + 2 = 52 …", exit character "[" named, the computer’s table has 26 rounds A…Z.',
+  'posn-2564-q2': 'Code as printed (printf/return 2 spaces in, as on the paper). Four columns y | line 9 → i | line 10 → n | line 11 → sum (boxes stay 44 px wide on a phone). Worked answer "2 + 5 + 10 + 0 + … = 87" and SUM = 87; 21 rounds. Text keyboard for the answer ("SUM = …").',
+  'posn-2566m-q7': 'UNOFFICIAL paper: sheet label says "unofficial English translation …", Thai prompt says it is a translation. Rows are "Row n" (each time line 6 is true), not "Round n"; x column has no faint formula. Worked answer "0 + 15 + … + 90 = 315", output SUM = 315.',
+  'posn-2563-q2': 'Nested loops; ch1 columns tagged "a letter". Worked answer says "the 6 rows shown below" and the output block shows the six rows exactly (A B C D E F / H I J K L M / …).',
+  'posn-2566m-q6': 'UNOFFICIAL paper. Code keeps the misleading indentation of lines 13-15 exactly as printed. Columns x | line 13 → m | line 14 → A | line 15 → B. The worked answer keeps the TWO spaces in "13  80".',
+  'posn-2563-q3': 'Spaces count here: the marking note says spaces at the start of a line count. The output block shows each space as · (a staircase: 1, 3, 6, 10, 15, 21 leading dots). Four columns as in 2563 Q2.',
+};
+traceLessons.filter(item => item.id !== 'posn-2560-q1').forEach((item, n) => {
+  test(`batch 1 · ${item.id}`, async ({ page }, info) => {
+    test.skip(info.project.name === 'tablet', 'one PC 1440 and one phone 390 screen per lesson');
+    test.setTimeout(150_000);
+    const phone = info.project.name === 'phone'; const locale = phone ? 'th' : 'en'; const t = traceCopy[locale];
+    const { lesson: lessonId } = posnSeeded(item.id);
+    const learner = freshLearner(200 + n * 2 + (phone ? 1 : 0)); cleanups.push(learner.remove); pinPosn(learner.classId, lessonId);
+    runLocalSql(`update public.class_lesson_access set state='open',open_at=null where class_id='${learner.classId}' and lesson_id='${lessonId}';`);
+    await signIn(page, learner.username, locale);
+    await page.goto(`/learn/lesson/${lessonId}`);
+    await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
+    const key = `B${String(n + 1).padStart(2, '0')}-${item.id}`;
+    if (phone) {
+      await capture(page, info, { id: key, title: `${item.title.th} (ไทย, first open)`, check: `Phone 390, Thai. Nothing wider than the screen; code scrolls inside its box. ${batchChecks[item.id]}` });
+      return;
+    }
+    for (const level of [1, 2]) await page.getByRole('button', { name: fill(t.revealHint, { n: level }) }).click();
+    await page.getByRole('button', { name: t.showAnswer }).click();
+    await page.locator('dialog.trace-confirm[open]').getByRole('button', { name: t.confirmYes }).click();
+    await expect(page.locator('.trace-worked')).toBeVisible();
+    await capture(page, info, { id: key, title: `${item.title.en} (English, hints and worked answer open)`, check: `PC 1440. ${batchChecks[item.id]}` });
+  });
 });

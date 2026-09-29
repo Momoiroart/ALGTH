@@ -1,0 +1,15 @@
+#include <stdio.h>
+char str[] = {'A','K','F','C'};
+int x,y,sum = 0;
+int main(void) {
+    x = 0;
+    for(y = 0 ; y <= 20; y++)
+    {
+        x = y%4;
+        int i = 3 - x;
+        int n = str[i]-'A';
+        sum = sum + n;
+    }
+  printf("SUM = %d\n",sum);
+  return 0;
+}

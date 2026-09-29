@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildTrace, lf, readEvidence } from '../scripts/trace-build.ts';
 import { lessonSlugs } from './catalog.ts';
+import { conditionProblems } from './conditions.ts';
 import { narrationCopy, traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
 import { codeLines, deriveRounds, fill, lines, outputChecks, traceFacts } from './trace-core.ts';
@@ -35,6 +36,8 @@ for (const lesson of traceLessons) {
     it('every quiz stop asks about a value the trace really writes at that step', () => {
       for (const stop of lesson.quiz) expect(trace.steps[stop.at].set?.[stop.var] === undefined).toBe(false);
     });
+    it('every checked condition has a role (lesson.conditions), and each if agrees with what the compiled program ran next', () =>
+      expect(conditionProblems(lesson, trace, codeLines(lesson.code))).toEqual([]));
   });
   describe(`${lesson.id}: ids and text stay in lockstep`, () => {
     const ids = outputChecks(lesson.id, trace.stdout, lesson.spacing).map(check => check.id);
@@ -52,14 +55,32 @@ for (const lesson of traceLessons) {
     });
     it('slug is in the catalog', () => expect(lessonSlugs.has(lesson.id)).toBe(true));
     it('never shows a known wrong answer, and every worked number is filled from the trace', () => {
-      const texts: Copy[] = [lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.recap.did, lesson.recap.changed, lesson.recap.bigIdea, lesson.recap.tryAtHome, lesson.notePrompt, lesson.source, lesson.citation, ...lesson.hints, ...lesson.habits, ...Object.values(lesson.lineNotes).filter(Boolean) as Copy[], ...lesson.quiz.flatMap(stop => [stop.prompt, stop.why, stop.notYet])];
+      const texts: Copy[] = [lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.recap.did, lesson.recap.changed, lesson.recap.bigIdea, lesson.recap.tryAtHome, lesson.notePrompt, lesson.source, lesson.citation, lesson.paper.name, ...lesson.hints, ...lesson.habits, ...Object.values(lesson.lineNotes).filter(Boolean) as Copy[], ...lesson.quiz.flatMap(stop => [stop.prompt, stop.why, stop.notYet]), ...Object.values(lesson.copy ?? {}) as Copy[]];
       for (const copy of texts) for (const locale of ['en', 'th'] as const) {
         const text = fill(copy[locale], facts);
         for (const wrong of lesson.forbidden) expect(text).not.toMatch(new RegExp(`\\b${wrong}\\b`));
-        expect(text).not.toMatch(/\{(output|series|sums|rounds|exit|first|last)\}/);
+        expect(text).not.toMatch(/\{(output|series|total|sums|rounds|exit|first|last)\}/);
       }
-      expect(fill(lesson.worked.en, facts)).toContain(`${facts.series} = ${answer}`);
-      for (const copy of lesson.hints) for (const locale of ['en', 'th'] as const) expect(copy[locale]).not.toMatch(new RegExp(`\\b${answer}\\b`));
+      // A running sum is shown as "{series} = {total}", and that total is what the program prints.
+      for (const locale of ['en', 'th'] as const) if (lesson.worked[locale].includes('{series}')) {
+        expect(fill(lesson.worked[locale], facts)).toContain(`${facts.series} = ${facts.total}`);
+        expect(answer).toMatch(new RegExp(`(^|[^\\w])${facts.total}([^\\w]|$)`));
+      }
+      // A one-line answer is stated in the worked answer; a multi-line or exact-spacing one is shown under it as printed.
+      if (lines(trace.stdout, lesson.spacing).length === 1 && lesson.spacing !== 'exact') for (const locale of ['en', 'th'] as const) expect(lesson.worked[locale]).toContain('{output}');
+      for (const copy of lesson.hints) for (const locale of ['en', 'th'] as const) {
+        expect(copy[locale]).not.toContain(answer);
+        if (/^\d+$/.test(facts.total)) expect(copy[locale]).not.toMatch(new RegExp(`\\b${facts.total}\\b`));
+      }
+    });
+    it('rewords only real player texts, in both languages, with the same {placeholders}', () => {
+      const slots = (text: string) => [...text.matchAll(/\{\w+\}/g)].map(match => match[0]).sort();
+      for (const [key, copy] of Object.entries(lesson.copy ?? {}) as [keyof typeof traceCopy.en, Copy][]) {
+        expect(typeof traceCopy.en[key]).toBe('string');
+        for (const locale of ['en', 'th'] as const) expect(slots(copy[locale])).toEqual(slots(String(traceCopy[locale][key])));
+        expect(copy.th).toMatch(THAI);
+        expect(copy.th === copy.en).toBe(false);
+      }
     });
     it('every lesson text exists in both languages, and the Thai text is Thai', () => {
       const all: Copy[] = [lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.notePrompt, lesson.source, lesson.citation, lesson.paper.name, ...Object.values(lesson.recap), ...lesson.hints, ...lesson.habits];

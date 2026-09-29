@@ -1,7 +1,7 @@
 // Pure logic for the POSN written-test player: no React, no DOM, no network.
 // Everything the learner is shown or marked against is derived from the compiled trace plus the
 // lesson's table config; no value is typed by hand.
-import type { CValue, CompiledTrace, TraceStep, TraceTable, Worksheet } from './types.ts';
+import type { CValue, CompiledTrace, TraceColumn, TraceStep, TraceTable, Worksheet } from './types.ts';
 
 export type State = Record<string, CValue>;
 export interface Cell { value: string; revealAt: number }
@@ -11,6 +11,16 @@ export interface Rounds { rows: Round[]; exit: { at: number; value: string } | n
 /** How a learner would write a value: digits for ints, the letter for chars, "?" while unset. */
 export const show = (value: CValue | undefined): string =>
   !value || value.t === 'unset' ? '?' : value.t === 'char' ? String.fromCharCode(value.v) : String(value.v);
+/** A value as C writes it inside code and sentences: a char as a C literal ('A', '['), anything else as show(). */
+export const literal = (value: CValue | undefined): string => (value?.t === 'char' ? `'${show(value)}'` : show(value));
+/** A letter the learner wrote (already read by norm), quoted like C when its column holds a char: I -> 'I'. */
+export const quoteIf = (char: boolean, text: string) => (char && text !== '' ? `'${text}'` : text);
+
+/** The trace stores this variable as a char (a letter): the learner writes the letter, e.g. A (or 'A'). */
+export const isCharVar = (trace: CompiledTrace, name: string) => trace.steps.some(step => step.set?.[name]?.t === 'char');
+/** The keyboard for a working-space column: its own setting, else text for a char variable, else numeric. */
+export const columnInput = (trace: CompiledTrace, column: TraceColumn): 'numeric' | 'text' =>
+  column.input ?? (isCharVar(trace, column.var) ? 'text' : 'numeric');
 
 /** Every variable after each step: states[i] is the memory right AFTER steps[i] ran. */
 export function states(trace: CompiledTrace): State[] {
@@ -26,7 +36,9 @@ export const hlText = (code: string[], step: TraceStep) => (code[step.line - 1] 
 /**
  * Rounds of the table's loop. A round starts at a TRUE check of table.round and ends before the next
  * check. A cell holds its variable right after the LAST run of its column's line in that round (or, for
- * at:'start', the value when the round starts). revealAt = the step that first makes that value visible.
+ * at:'start', the value when the round starts). revealAt = the step that first makes that value visible:
+ * never before its round starts, so a variable written once before the loop (x = 2) does not show every
+ * round of the computer's table (and the round count) at step 1.
  */
 export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: string[]): Rounds {
   const all = states(trace); const rows: Round[] = []; let exit: Rounds['exit'] = null; let current: Round | null = null;
@@ -38,7 +50,7 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
       current = null;
       if (!step.cond) { exit = { at: i, value: show(all[i][table.round.var]) }; return; }
       const round: Round = { start: i, end: i, cells: {} };
-      for (const column of table.columns) if (column.at === 'start') round.cells[column.id] = { value: show(all[i][column.var]), revealAt: lastWrite(column.var, i) };
+      for (const column of table.columns) if (column.at === 'start') round.cells[column.id] = { value: show(all[i][column.var]), revealAt: Math.max(lastWrite(column.var, i), i) };
       current = round;
       return;
     }
@@ -52,6 +64,13 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
   if (current) rows.push(current);
   return { rows, exit };
 }
+
+/**
+ * The computer's table after `at` steps: a row appears only once its round has started (its TRUE check has run)
+ * and one of its cells is revealed, so the table never shows more rows than the rounds played so far.
+ */
+export const visibleRounds = (rounds: Rounds, table: TraceTable, at: number): Round[] =>
+  rounds.rows.filter(round => round.start < at && table.columns.some(column => (round.cells[column.id]?.revealAt ?? Infinity) < at));
 
 // ---- The answer box: marked like paper -------------------------------------------------------
 /** CRLF -> LF; blank lines around the whole answer and spaces at line ENDS never count; spaces INSIDE a
@@ -169,23 +188,35 @@ export function hintLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTabl
 // ---- Templates ------------------------------------------------------------------------------
 export const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (all, key: string) => (key in values ? String(values[key]) : all));
-/** Values for worked-answer and recap templates, all taken from the compiled trace. */
+/**
+ * Values for worked-answer and recap templates, all taken from the compiled trace. {series} is the column before
+ * the guard column, {sums} the guard column, one value per round, and {total} the guard's last value (what a running
+ * sum ends at, e.g. the number inside "SUM = 87"); a round where that column's line did not run adds nothing, and a
+ * table with no guard (or a guard in the first column) gives '' instead of failing.
+ */
 export function traceFacts(trace: CompiledTrace, rounds: Rounds, table: TraceTable) {
-  const guard = table.columns.find(column => column.guard)!;
-  const adds = table.columns[table.columns.indexOf(guard) - 1];
+  const at = table.columns.findIndex(column => column.guard);
+  const values = (column: TraceColumn | undefined) =>
+    column ? rounds.rows.flatMap(round => (round.cells[column.id] ? [round.cells[column.id].value] : [])) : [];
+  const guard = values(at >= 0 ? table.columns[at] : undefined);
   return {
     output: lines(trace.stdout).join(' / '),
-    series: rounds.rows.map(round => round.cells[adds.id].value).join(' + '),
-    sums: rounds.rows.map(round => round.cells[guard.id].value).join(', '),
+    series: values(at > 0 ? table.columns[at - 1] : undefined).join(' + '),
+    sums: guard.join(', '),
+    total: guard.at(-1) ?? '',
     rounds: rounds.rows.length,
     exit: rounds.exit?.value ?? '',
     first: rounds.rows[0]?.cells[table.columns[0].id]?.value ?? '',
     last: rounds.rows.at(-1)?.cells[table.columns[0].id]?.value ?? '',
   };
 }
-/** An expression with each variable replaced by its value: 'sum + y' -> '2 + 4'. */
+/**
+ * An expression with each variable replaced by its value: 'sum + y' -> '2 + 4', "ch1 <= 'Z'" -> "'A' <= 'Z'".
+ * A char value is written as a C literal; the program's own quoted literals ('B', "%c") are left as they are.
+ */
 export const substitute = (expression: string, memory: State) =>
-  expression.replace(/[A-Za-z_]\w*/g, name => (name in memory ? show(memory[name]) : name));
+  expression.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[A-Za-z_]\w*/g, token =>
+    (/^['"]/.test(token) || !(token in memory) ? token : literal(memory[token])));
 
 // ---- The draft: total parser, small serializer ----------------------------------------------------
 export const MAX_DRAFT = 20000; const CELL = 12; const ANSWER = 2000;

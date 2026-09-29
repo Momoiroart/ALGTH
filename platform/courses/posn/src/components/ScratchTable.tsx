@@ -1,9 +1,9 @@
 // The optional working space: one row per round of the loop, one column per loop line in running order.
 // Never marked. Round 1 is a given example; the sheet starts with a few rows and is never pre-sized to
 // the true round count (counting the rounds is the trap).
-import type { KeyboardEvent } from 'react';
+import { useMemo, type KeyboardEvent } from 'react';
 import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
-import { fill } from '../trace-core.ts';
+import { columnInput, fill, isCharVar } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
 import { columnLine, type Ctx } from './shared.ts';
 
@@ -14,7 +14,9 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
   onEdit: (row: number, col: number, value: string) => void; onFocusColumn: (col: number | null) => void;
   onWatchExample: () => void; onAdd: () => void; onRemove: () => void;
 }) {
-  const { id, t, lesson, rounds, code } = ctx; const table = lesson.table; const width = table.columns.length;
+  const { id, t, lesson, rounds, code, trace } = ctx; const table = lesson.table; const width = table.columns.length;
+  // A char column holds a letter: a text keyboard and "a letter" under its header (the cell reads 'A' as A).
+  const kinds = useMemo(() => table.columns.map(column => ({ input: columnInput(trace, column), letter: isCharVar(trace, column.var) })), [trace, table]);
   const strip = focusColumn === null ? { line: table.round.line, hl: null } : columnLine(lesson, code, table.columns[focusColumn]);
   const stripCode = (code[strip.line - 1] ?? '').trim();
   const cellId = (round: number, col: number) => `${id}-r${round}-c${col}`;
@@ -27,7 +29,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
   return (
     <section className="trace-scratch" aria-labelledby={`${id}-work-title`}>
       <h3 id={`${id}-work-title`}>{t.workingTitle}</h3>
-      <p id={`${id}-work-help`} className="trace-help">{t.workingHelp}</p>
+      <p id={`${id}-work-help`} className="trace-help"><Prose text={t.workingHelp}/></p>
       <div className="trace-focus-line" aria-hidden="true">
         <ArrowRight size={16} strokeWidth={2.5}/> {fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr">{stripCode}</code>
       </div>
@@ -39,11 +41,12 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
             <td/>
             {table.columns.map((column, c) => (
               <th key={column.id} scope="col" id={`${id}-col-${c}`}>
-                <span className="trace-sr"><Prose text={column.at === 'start' ? `${column.var}, ${t.roundStart}` : `${fill(t.line, { n: column.line })}, ${column.code}, ${fill(t.writes, { var: column.var })}`}/></span>
+                <span className="trace-sr"><Prose text={(column.at === 'start' ? `${column.var}, ${t.roundStart}` : `${fill(t.line, { n: column.line })}, ${column.code}, ${fill(t.writes, { var: column.var })}`) + (kinds[c].letter ? `, ${t.letterCell}` : '')}/></span>
                 <span aria-hidden="true" className="trace-col-head">
                   {column.at === 'start'
                     ? <><code translate="no" lang="en" dir="ltr">{column.var}</code><small>{t.roundStart}</small></>
                     : <><small>{fill(t.line, { n: column.line })}</small><code className="trace-col-code" translate="no" lang="en" dir="ltr">{column.code}</code><span>→ <code translate="no" lang="en" dir="ltr">{column.var}</code></span></>}
+                  {kinds[c].letter && <small className="trace-col-kind">{t.letterCell}</small>}
                 </span>
               </th>
             ))}
@@ -67,7 +70,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
                   const flagged = !!flag && flag.round === round && flag.col === c;
                   return (
                     <td key={c} data-flag={flagged || undefined}>
-                      <input id={cellId(round, c)} value={value} maxLength={12} inputMode="numeric" enterKeyHint="next" autoComplete="off" autoCorrect="off"
+                      <input id={cellId(round, c)} value={value} maxLength={12} inputMode={kinds[c].input} enterKeyHint="next" autoComplete="off" autoCorrect="off"
                         autoCapitalize="off" spellCheck={false} aria-labelledby={`${id}-row-${round} ${id}-col-${c}`}
                         placeholder={i === 0 ? table.columns[c].guide : undefined}
                         aria-invalid={flagged && flag.invalid ? true : undefined} aria-describedby={flagged ? `${id}-diff` : undefined}

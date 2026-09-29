@@ -3,14 +3,18 @@
 // (Owner, 28 Sep): until a hint is used the card offers it with its cost instead.
 import type { RefObject } from 'react';
 import { ArrowDown, Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
-import { fill, type Pause } from '../trace-core.ts';
+import { fill, isCharVar, quoteIf, type Pause } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
 import { columnName, pointsText, type Ctx } from './shared.ts';
 
 export function diffText(ctx: Ctx, pause: NonNullable<Pause>, limit: number): string {
   const { t, lesson, trace } = ctx; const line = trace.steps[limit]?.line ?? '';
   switch (pause.kind) {
-    case 'wrong': return fill(t.diffWrong, { round: pause.round + 1, column: columnName(t, lesson.table.columns[pause.col]), mine: pause.mine, line });
+    case 'wrong': {
+      // A letter is quoted like C ("your paper says 'I'"), so it never reads as a word.
+      const column = lesson.table.columns[pause.col];
+      return fill(t.diffWrong, { round: pause.round + 1, column: columnName(t, column), mine: quoteIf(isCharVar(trace, column.var), pause.mine), line });
+    }
     case 'empty': return fill(t.diffEmpty, { round: pause.round + 1, column: columnName(t, lesson.table.columns[pause.col]), line });
     case 'missing': return fill(t.diffMissing, { rows: pause.round, line });
     case 'extra': return fill(t.diffExtra, { round: pause.round + 1, line });
@@ -29,11 +33,19 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
   onUnlock: () => void; onWatch: () => void; onGoTo: () => void; onWatchAll: () => void; onRecap: () => void;
 }) {
   const { id, t, lesson } = ctx; const passed = checks.every(check => check.passed);
+  // The handed-in answer as its own block, every line starting at the same left edge, so its shape (rows, a
+  // staircase of spaces) is shown as written. Where spaces count, each is a · (like the worked answer).
+  const exact = lesson.spacing === 'exact';
   return (
     <section className="trace-result" aria-labelledby={`${id}-result`} data-passed={passed || undefined}>
       <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>
       <p className="trace-score">{fill(t.score, { got: passed ? lesson.points : 0, points: pointsText(t, lesson.points) })}</p>
-      <p>{t.yourAnswer} <code className="trace-echo" translate="no" lang="en" dir="ltr">{answer.trim() ? answer : t.emptyAnswer}</code></p>
+      {answer.trim() ? (
+        <div className="trace-echo-box">
+          <p id={`${id}-echo`} className="trace-echo-label">{exact ? t.yourAnswerSpaces : t.yourAnswer}</p>
+          <pre className="trace-echo" aria-labelledby={`${id}-echo`} translate="no" lang="en" dir="ltr">{exact ? answer.replace(/ /g, '·') : answer}</pre>
+        </div>
+      ) : <p>{t.yourAnswer} {t.emptyAnswer}</p>}
       <ul className="trace-checks">
         {checks.map(check => (
           <li key={check.label} data-passed={check.passed || undefined}>

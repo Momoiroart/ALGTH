@@ -2,8 +2,8 @@
 // current gate (example, hints, the learner's own paper, or everything after a pass / Show one answer).
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronsRight, CircleCheck, CircleX, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from 'lucide-react';
-import { narrate, roundOf } from '../narrate.ts';
-import { before, fill, hlText, lines, norm, seekTarget, show, substitute, type Reason } from '../trace-core.ts';
+import { checkLamp, narrate, roundOf } from '../narrate.ts';
+import { fill, isCharVar, lines, literal, norm, seekTarget, show, type Reason } from '../trace-core.ts';
 import type { Worksheet } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
 import { ComputerTable } from './ComputerTable.tsx';
@@ -72,18 +72,18 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   const r = at > 0 ? roundOf(rounds, at - 1) : -1;
   const sentence = step ? narrate(lesson, trace, rounds, at - 1, locale, memory) : t.beforeStart;
   const printed = trace.steps.slice(0, at).map(item => item.out ?? '').join('');
-  let lamp = -1;
-  for (let i = at - 1; i >= 0; i--) { const item = trace.steps[i]; if (item.kind === 'cond' && item.line === table.round.line) { lamp = i; break; } }
-  const lampStep = lamp >= 0 ? trace.steps[lamp] : null;
-  const lampText = lampStep ? fill(lampStep.cond ? t.lampTrue : t.lampFalse, { filled: substitute(hlText(code, lampStep), before(memory, lamp)), round: roundOf(rounds, lamp) + 1 }) : '';
+  // The latest checked condition (the table's loop, another loop or an if), labelled by its role.
+  const lamp = checkLamp(lesson, trace, rounds, at, locale, memory);
   const status = open ? fill(t.stepN, { n: at }) : fill(t.stepNofM, { n: at, m: total });
-  const roundText = r >= 0 ? fill(t.roundNow, { round: r + 1, var: table.round.var, value: show(memory[rounds.rows[r].start][table.round.var]) }) : '';
-  const reasonText = at === gate.limit && gate.reason !== 'all' ? pauseReason(t, gate.reason) : at === total ? fill(t.ended, { output: lines(trace.stdout).join(' / ') }) : '';
+  const roundText = r >= 0 ? fill(t.roundNow, { round: r + 1, var: table.round.var, value: literal(memory[rounds.rows[r].start][table.round.var]) }) : '';
+  const reasonText = at === gate.limit && gate.reason !== 'all' ? pauseReason(t, gate.reason) : at === total ? fill(t.ended, { output: lines(trace.stdout, lesson.spacing).join(' / ') }) : '';
   const sliderText = step ? fill(t.sliderText, { n: at, line: step.line, round: r >= 0 ? r + 1 : '–' }) : t.beforeStart;
 
   const quizMemory = stop ? memory[stop.at - 1] ?? {} : {};
   const quizValues: Record<string, string> = stop ? { ...Object.fromEntries(trace.vars.map(name => [name, show(quizMemory[name])])), before: show(quizMemory[stop.var]) } : {};
   const right = stop ? show(memory[stop.at][stop.var]) : '';
+  // A char answer is a letter: a text keyboard, and 'A' is read as A (norm).
+  const letter = !!stop && isCharVar(trace, stop.var);
   const finish = (how: 'ok' | 'shown') => {
     if (!stop) return;
     const message = `${fill(t.quizRight, { value: right })} ${fill(stop.why[locale], quizValues)}`;
@@ -120,9 +120,9 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
               );
             })}
           </dl>
-          <p className="trace-lamp" data-state={lampStep ? String(!!lampStep.cond) : undefined}>
-            {lampStep ? (lampStep.cond ? <CircleCheck size={18} aria-hidden="true"/> : <CircleX size={18} aria-hidden="true"/>) : null}
-            <strong>{t.loopCheck}:</strong> {lampText ? <Prose text={lampText}/> : '—'}
+          <p className="trace-lamp" data-state={lamp ? String(lamp.state) : undefined}>
+            {lamp ? (lamp.state ? <CircleCheck size={18} aria-hidden="true"/> : <CircleX size={18} aria-hidden="true"/>) : null}
+            <strong>{lamp?.label ?? t.loopCheck}:</strong> {lamp ? <Prose text={lamp.text}/> : '—'}
           </p>
           <div className="trace-screen-box">
             <span id={`${id}-screen`}>{t.screen}</span>
@@ -138,8 +138,9 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
               <h3 id={`${id}-quiz-title`}><Prose text={t.quizTitle}/></h3>
               <p><Prose text={fill(stop.prompt[locale], quizValues)}/></p>
               <label htmlFor={`${id}-quiz`}><Prose text={fill(t.quizAnswer, { var: stop.var })}/></label>
-              <input id={`${id}-quiz`} ref={quizRef} value={guess} inputMode="numeric" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={12}
-                aria-invalid={wrong || undefined} aria-describedby={`${id}-quiz-note`} onChange={event => { setGuess(event.target.value); setWrong(false); }}/>
+              {letter && <p id={`${id}-quiz-help`} className="trace-help"><Prose text={t.quizLetterHelp}/></p>}
+              <input id={`${id}-quiz`} ref={quizRef} value={guess} inputMode={letter ? 'text' : 'numeric'} autoComplete="off" autoCorrect="off" autoCapitalize={letter ? 'off' : undefined} spellCheck={false} maxLength={12}
+                aria-invalid={wrong || undefined} aria-describedby={letter ? `${id}-quiz-help ${id}-quiz-note` : `${id}-quiz-note`} onChange={event => { setGuess(event.target.value); setWrong(false); }}/>
               <p id={`${id}-quiz-note`} className="trace-error" aria-live="polite">{wrong ? <Prose text={stop.notYet[locale]}/> : null}</p>
               <div className="trace-row">
                 <button type="submit" className="trace-btn" data-primary="">{t.quizCheck}</button>
