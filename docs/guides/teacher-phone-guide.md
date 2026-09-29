@@ -4,7 +4,8 @@ Relief R14 (MIGRATION_PLAN 8.6; DATA_RULES rule 28). One page in each language, 
 teachers' channel. Before printing, the Owner fills in the bracketed items (the site address, the help channel and
 hours), keeps the password lines for the case that applies ([C4] if the forced first password change ships, [no C4]
 if it is cut, cut order 5), and the moved-class line for its case ([R-M] if teachers move their own sessions ships,
-[no R-M] if it is cut, cut order 4), then deletes this box and the other cases.
+[no R-M] if it is cut, cut order 4). The [R10] lines stay only if the per-pupil comment box ships (cut order 3). Then
+the Owner deletes this box and the other cases.
 
 ---
 
@@ -26,6 +27,7 @@ if it is cut, cut order 5), and the moved-class line for its case ([R-M] if teac
    - ตัวเลขบนปฏิทินคือจำนวนคาบที่ยังต้องรายงานในวันนั้น แตะวันเพื่อเลือกคาบ เลือกหลายวันเพื่อรายงานพร้อมกันได้
    - วันที่มีหลายคาบ: ติ๊กคาบที่จะรายงาน แล้วแตะ **"เพิ่มในรายการ"**
 3. **3. เขียนรายงาน** กรอกผู้เข้าเรียน บทเรียนที่สอน และหมายเหตุถึงโรงเรียน แล้วส่งเพื่อรออนุมัติ
+   - [R10] **"ความเห็นรายบุคคล"** (ไม่บังคับ): สั้นๆ คนละช่อง เห็นเฉพาะครูและผู้ดูแล และใช้กฎในข้อ 4 เช่นกัน
 4. รายงานที่มีสถานะ **"ต้องแก้ไข"** แก้แล้วส่งใหม่ได้จากหน้าเดิม
 
 **กฎวันที่:** คาบก่อนวันที่ 6 ตุลาคม 2569 ยังรายงานในแบบฟอร์มเดิม (เปิดถึงวันที่ 27 ตุลาคม 2569) คาบตั้งแต่วันที่ 6 ตุลาคม รายงานในระบบนี้เท่านั้น
@@ -76,6 +78,8 @@ No card before your first class? Teach as usual, and report that class once you 
      several days to report them together.
    - A day with several classes: tick the ones to report, then tap **"Add to my list"**.
 3. **3. Write your report**: who came, the lessons taught and a note for the school, then submit it for approval.
+   - [R10] **"Comments on pupils"** (optional): short, one box per pupil. Only teachers and admins see them, and the
+     rules in section 4 apply to them too.
 4. A report marked **"Needs changes"** can be fixed and submitted again from the same page.
 
 **The date rule:** classes before 6 October 2026 are still reported in the old form (open until 27 October 2026).
