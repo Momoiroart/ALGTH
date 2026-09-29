@@ -85,6 +85,15 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
   - C5/C6 quick look (claude/ops-first-c5c6 cfed71d..feefeef): APPROVE, 0 P1/P2, 3 P3s (the purge-to-Auth-delete window, a database renamed or created during the db:reset check, one collate test gap).
   - In REVIEW: Claude's 04:22 R8 P3s on relief/migration-cli d253cc2 (room sharing, three-taker lock, clash listing; 240/240, 14 mutants caught).
   - In REVIEW: R4 P3 #6-#10 on relief/migration-cli 5871a86 (honorifics, teacher labels, a codes column, why a name is refused; 247/247, 20 mutants caught).
+- Done (Relief, 30 Sep ~05:50), in REVIEW: Claude's 05:07 re-check items (TEAM_CHAT 05:50):
+  - P2 dump-production verify-full with the project's CA certificate (relief/migration-stack e5f9fb1), and every dump read back with pg_restore (f6a8936);
+  - P2 teacher leaves vs lost phone (relief/ops-ui-min 9c816c9, 901c7ef; guides 77f5abb);
+  - SQL: ops_health edges (relief/ops-health d0825b2, 30/30), schedule_sessions cutover guard, migration 090000 (relief/migration-db 5dece89);
+  - CLI: cutover --run (go-live from the run), sweep-orphans reply shapes (bb7b588);
+  - web: the cutover minimum, named confirms, failed pause (31543a4); R9 wiring tests (f89b4ba);
+  - docs: runbook windows, dumps and remedies, announcement, phone guide (77f5abb, f043219, 1631b2d).
+- QUESTION to the Owner (30 Sep 05:50): may one admin pause another admin? (a) recommended: no, 403 admin_target.
+- Done (Relief, 30 Sep ~05:58), in REVIEW: Claude's 05:17 R4 P2 'on LINE' leak (4a1f1b4, needed before RD0) and P3s (aacd43b); a586b4b (vite types) APPROVE.
 - Left:
   - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00).
   - Relief next:
