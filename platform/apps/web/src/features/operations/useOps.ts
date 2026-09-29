@@ -4,6 +4,7 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
+import type { OpsCopy } from '../../i18n/ops.en';
 import { readAllRows } from './pagedRead';
 
 // Every read goes through RLS with the signed-in user's session; there is no
@@ -14,7 +15,9 @@ const tables = [
   'classes', 'profiles', 'user_roles', 'class_members', 'student_profiles', 'courses', 'course_versions', 'lessons',
   'modules', 'class_courses', 'class_lesson_access', 'lesson_progress', 'rooms', 'sessions', 'teaching_logs', 'attendance', 'pay_rates', 'payouts', 'audit_log',
 ] as const;
-export type OpsData = Record<(typeof tables)[number], Row[]>;
+// Admin-only extras (R9): the pupils' old-system refs for "Add existing", and the school's switches. An older backend
+// without these tables gives none, and the screens behave as before.
+export type OpsData = Record<(typeof tables)[number], Row[]> & { person_refs?: Row[]; ops_settings?: Row[] };
 
 export function useOpsCopy() {
   return useAuth().locale === 'en' ? opsEn : opsTh;
@@ -37,6 +40,13 @@ export function useOpsData() {
         });
       }));
       const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as OpsData;
+      if (auth.roles.includes('admin')) {
+        const optional = async (table: 'person_refs' | 'ops_settings', order: string) => {
+          const r = await client.from(table).select('*').order(order).limit(5000);
+          return r.error ? [] : r.data ?? [];
+        };
+        [data.person_refs, data.ops_settings] = await Promise.all([optional('person_refs', 'source_ref'), optional('ops_settings', 'org_id')]);
+      }
       // Historical reporting metadata is read-only. Current class management
       // still checks teacher_id and is enforced by the unchanged core RLS.
       if (auth.roles.includes('teacher')) {
@@ -74,14 +84,29 @@ export function useOpsAction(refetch: () => unknown) {
     } catch (error) {
       // Dialogs with their own accessible error should not leave a second
       // page-level failure behind when they close. Other actions keep it.
-      if (options.showFailureMessage !== false)
-        setMessage((error as { code?: string })?.code === '23P01' ? copy.conflict : copy.saveError);
+      if (options.showFailureMessage !== false) setMessage(friendlyError(error, copy));
       return false;
     } finally {
       setBusy(false);
     }
   }
   return { busy, message, run };
+}
+
+/** A friendly message for a failed write, chosen by its code (7.6); the server's own text is never shown. */
+export function friendlyError(error: unknown, copy: OpsCopy): string {
+  const code = (error as { code?: unknown } | null)?.code, message = (error as { message?: unknown } | null)?.message;
+  if (message === 'Class learns on another platform') return copy.errors.otherPlatform;
+  switch (code) {
+    case '23P01': return copy.conflict;
+    case 'account_not_eligible': return copy.errors.noLogin;
+    case '42501': case 'admin_required': case 'student_access_denied': case 'staff_account': return copy.errors.denied;
+    case '23505': return copy.errors.duplicate;
+    case '22023': case '22P02': case '23502': case '23514': case 'invalid_request': case 'invalid_json': return copy.errors.invalid;
+    case '23503': case '55000': return copy.errors.unavailable;
+    case '40001': case '40P01': case '55P03': return copy.errors.busy;
+    default: return copy.saveError;
+  }
 }
 
 export async function rpc(name: string, args: Record<string, unknown>) {
@@ -92,7 +117,13 @@ export async function rpc(name: string, args: Record<string, unknown>) {
 export async function edge(name: string, body: Record<string, unknown>) {
   const client = await getSupabaseClient();
   const r = await client.functions.invoke(name, { body });
-  if (r.error || !r.data?.ok) throw new Error('account');
+  if (r.error || !r.data?.ok) {
+    // The function's refusal code (never its text) chooses the friendly message.
+    let code: unknown = r.data?.error;
+    const context = (r.error as { context?: unknown } | null)?.context;
+    if (!code && context instanceof Response) code = await context.clone().json().then((value: { error?: unknown } | null) => value?.error, () => undefined);
+    throw Object.assign(new Error('account'), { code: typeof code === 'string' && /^[a-z_]{3,40}$/.test(code) ? code : 'edge_failed' });
+  }
   return r.data;
 }
 

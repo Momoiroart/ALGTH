@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest';
+import { opsEn } from '../../i18n/ops.en';
+import { opsTh } from '../../i18n/ops.th';
+import {
+  branchesOf, classLabel, dateRange, isAlgonova, matchesClass, newPersonRef, NO_FILTER, payLocksShown, pupilChoice, shortRef,
+  teacherIncomeShown, weeklyText,
+} from './classFacts';
+import { friendlyError } from './useOps';
+
+// R9 (MIGRATION_PLAN 7.6): the admin class screen's facts, the browser-only class search and the friendly errors.
+describe('class facts', () => {
+  it('writes a K4 weekly pattern as days and times in either language, and skips malformed slots', () => {
+    const pattern = [{ day: 6, start: '10:00', minutes: 90 }, { day: 7, start: '09:30', minutes: 60, room_id: 'r1' }];
+    expect(weeklyText(pattern, 'en')).toBe('Sat 10:00–11:30, Sun 09:30–10:30');
+    expect(weeklyText(pattern, 'th')).toBe('ส. 10:00–11:30, อา. 09:30–10:30');
+    expect(weeklyText([{ day: 8, start: '10:00', minutes: 90 }, { day: 1, start: '9:00', minutes: 60 }, { day: 2, start: '17:00', minutes: 0 }], 'en')).toBe('');
+    expect(weeklyText(null, 'en')).toBe('');
+  });
+  it('writes the class dates, open-ended or not', () => {
+    expect(dateRange('2026-10-03', '2026-12-20', 'en', 'from')).toBe('3 Oct 2026 – 20 Dec 2026');
+    expect(dateRange('2026-10-03', null, 'en', 'from')).toBe('from 3 Oct 2026');
+    expect(dateRange(null, null, 'en', 'from')).toBe('');
+    expect(dateRange('03/10/2026', null, 'en', 'from')).toBe('');
+    expect(dateRange('2026-10-03', null, 'th', 'ตั้งแต่')).toMatch(/^ตั้งแต่ 3 /);
+  });
+  it('labels a class by its code first and knows an Algonova class', () => {
+    expect(classLabel({ code: 'ab123', name: 'Python Start Sat' })).toBe('ab123 · Python Start Sat');
+    expect(classLabel({ code: null, name: 'Demo Class A' })).toBe('Demo Class A');
+    expect(isAlgonova({ learning_platform: 'algonova' })).toBe(true);
+    expect(isAlgonova({ learning_platform: 'ours' })).toBe(false);
+    expect(isAlgonova({})).toBe(false);
+  });
+  it('searches code, name and branch in the browser, word by word, with branch and platform filters', () => {
+    const classes = [
+      { code: 'ab123', name: 'Python Start Sat', branch: 'Samyan', learning_platform: 'algonova' },
+      { code: 'cd45', name: 'Game Design', branch: 'Pinklao', learning_platform: 'algonova' },
+      { code: null, name: 'Luau Lab ห้อง 2', branch: '', learning_platform: 'ours' },
+      { name: 'Old backend class' },
+    ];
+    const names = (filter: Partial<typeof NO_FILTER>) => classes.filter(row => matchesClass(row, { ...NO_FILTER, ...filter })).map(row => row.name);
+    expect(names({})).toHaveLength(4);
+    expect(names({ query: 'AB1' })).toEqual(['Python Start Sat']);
+    expect(names({ query: 'samyan python' })).toEqual(['Python Start Sat']);
+    expect(names({ query: 'ห้อง' })).toEqual(['Luau Lab ห้อง 2']);
+    expect(names({ branch: 'Pinklao' })).toEqual(['Game Design']);
+    expect(names({ platform: 'ours' })).toEqual(['Luau Lab ห้อง 2', 'Old backend class']);
+    expect(names({ platform: 'algonova', query: 'zz' })).toEqual([]);
+    expect(branchesOf(classes)).toEqual(['Pinklao', 'Samyan']);
+  });
+  it('shortens a ref to its kind and six hex, and draws new: refs of the K11 shape', () => {
+    expect(shortRef('reg:0123456789abcdef')).toBe('reg:012345');
+    expect(shortRef('new:fedcba9876543210')).toBe('new:fedcba');
+    expect(shortRef('reg:0123')).toBe('');
+    expect(shortRef(undefined)).toBe('');
+    expect(newPersonRef(() => [0, 1, 2, 171, 205, 239, 16, 255])).toBe('new:000102abcdef10ff');
+    expect(newPersonRef()).toMatch(/^new:[0-9a-f]{16}$/);
+    expect(newPersonRef()).not.toBe(newPersonRef());
+  });
+  it('tells two pupils of one name apart by their class codes and short ref, or a login pupil by username', () => {
+    const data = {
+      profiles: [{ id: 'p1', display_name: 'Mint' }, { id: 'p2', display_name: 'Mint' }],
+      class_members: [{ class_id: 'c1', student_id: 'p1' }, { class_id: 'c2', student_id: 'p1' }, { class_id: 'c1', student_id: 'p1' }],
+      classes: [{ id: 'c1', code: 'ab123' }, { id: 'c2', code: 'cd45' }],
+      student_profiles: [{ user_id: 'p1', username: null }, { user_id: 'p2', username: 'mint.k' }],
+      person_refs: [{ person_id: 'p1', source_ref: 'reg:0123456789abcdef' }],
+    };
+    expect(pupilChoice('p1', data)).toBe('Mint · ab123 cd45 · reg:012345');
+    expect(pupilChoice('p2', data)).toBe('Mint · mint.k');
+  });
+  it('hides teachers\' My income on a hosted site and the pay lock while the switch is off', () => {
+    expect(teacherIncomeShown('http://127.0.0.1:54321')).toBe(true);
+    expect(teacherIncomeShown('http://127.0.0.1:55321')).toBe(true);
+    expect(teacherIncomeShown('https://abcdefghijklmnopqrst.supabase.co')).toBe(false);
+    expect(payLocksShown(undefined)).toBe(true);
+    expect(payLocksShown([])).toBe(true);
+    expect(payLocksShown([{ pay_locks_enabled: false }])).toBe(false);
+    expect(payLocksShown([{ pay_locks_enabled: true }])).toBe(true);
+  });
+});
+
+describe('friendly errors (7.6)', () => {
+  it('chooses a message by code in both languages and never shows the server text', () => {
+    for (const copy of [opsEn, opsTh]) {
+      expect(friendlyError({ code: '23P01' }, copy)).toBe(copy.conflict);
+      expect(friendlyError({ code: '42501', message: 'Class learns on another platform' }, copy)).toBe(copy.errors.otherPlatform);
+      expect(friendlyError({ code: '42501', message: 'Admin access denied' }, copy)).toBe(copy.errors.denied);
+      expect(friendlyError({ code: 'account_not_eligible' }, copy)).toBe(copy.errors.noLogin);
+      expect(friendlyError({ code: '23505', message: 'Class code already used' }, copy)).toBe(copy.errors.duplicate);
+      expect(friendlyError({ code: '22023' }, copy)).toBe(copy.errors.invalid);
+      expect(friendlyError({ code: '55P03' }, copy)).toBe(copy.errors.busy);
+      expect(friendlyError({ code: '55000' }, copy)).toBe(copy.errors.unavailable);
+      expect(friendlyError({ code: 'edge_failed' }, copy)).toBe(copy.saveError);
+      expect(friendlyError(new Error('private detail'), copy)).toBe(copy.saveError);
+      expect(friendlyError(null, copy)).toBe(copy.saveError);
+    }
+  });
+});

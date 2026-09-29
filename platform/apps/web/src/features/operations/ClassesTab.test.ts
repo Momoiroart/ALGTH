@@ -6,6 +6,8 @@ import { AuthProvider } from '../auth/AuthProvider';
 import * as auth from '../auth/AuthProvider';
 import { ClassesTab } from './ClassesTab';
 import type { OpsData } from './useOps';
+import { opsEn } from '../../i18n/ops.en';
+import { opsTh } from '../../i18n/ops.th';
 
 // Render the actual workspace with an empty organization rather than a replica model.
 describe('class workspace empty state', () => {
@@ -129,5 +131,103 @@ describe('pending class discovery', () => {
     expect(html).toContain('Synthetic Pupil');
     expect(html).not.toContain('class="ops-student-actions"');
     expect(html).not.toContain('role="group"');
+  });
+});
+
+describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
+  const org = 'synthetic-org';
+  const data = {
+    classes: [
+      { id: 'algo', teacher_id: 'teacher', name: 'Python Start Sat', status: 'active', needs_admin_review: false, learning_platform: 'algonova',
+        code: 'ab123', branch: 'Samyan', weekly_pattern: [{ day: 6, start: '10:00', minutes: 90 }], starts_on: '2026-08-10', ends_on: null, source_ref: 'classdb:ab123' },
+      { id: 'ours', teacher_id: 'teacher', name: 'Luau Lab', status: 'active', needs_admin_review: false, learning_platform: 'ours',
+        code: null, branch: '', weekly_pattern: [], starts_on: null, ends_on: null, source_ref: null },
+    ],
+    profiles: [
+      { id: 'teacher', display_name: 'Synthetic Teacher', status: 'active' },
+      { id: 'roster', display_name: 'Synthetic Roster', status: 'roster_only' },
+      { id: 'paused', display_name: 'Synthetic Paused', status: 'frozen' },
+      { id: 'waiting', display_name: 'Synthetic Waiting', status: 'roster_only' },
+    ],
+    user_roles: [{ user_id: 'teacher', role: 'teacher' }],
+    class_members: [{ class_id: 'algo', student_id: 'roster' }, { class_id: 'algo', student_id: 'paused' }, { class_id: 'ours', student_id: 'waiting' }],
+    student_profiles: [
+      { user_id: 'roster', username: null, must_change_password: true },
+      { user_id: 'paused', username: 'synthetic.paused', must_change_password: false },
+      { user_id: 'waiting', username: null, must_change_password: true },
+    ],
+    courses: [], course_versions: [{ id: 'v1', course_id: 'c1', version: 1, published: true }], lessons: [], modules: [], class_courses: [], class_lesson_access: [],
+    lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [],
+    person_refs: [{ person_id: 'roster', source_ref: 'reg:0123456789abcdef' }, { person_id: 'waiting', source_ref: 'new:fedcba9876543210' }],
+  } satisfies OpsData;
+  const render = (admin: boolean, url: string, locale: 'en' | 'th' = 'en') => {
+    const identity = vi.spyOn(auth, 'useAuth').mockReturnValue({
+      session: { user: { id: 'teacher' } }, locale, roles: [admin ? 'admin' : 'teacher'],
+      profile: { id: 'teacher', org_id: org, display_name: 'Synthetic Teacher', locale, status: 'active' },
+    } as ReturnType<typeof auth.useAuth>);
+    try {
+      return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [url], children:
+        createElement(ClassesTab, { data, admin, run: async () => true }) }));
+    } finally { identity.mockRestore(); }
+  };
+  const rowOf = (html: string, name: string) => {
+    const start = html.indexOf(`<th scope="row">${name}`);
+    return html.slice(start, html.indexOf('</tr>', start));
+  };
+
+  it('shows an Algonova class by code, badge, branch, weekly time and dates, without course, lesson or login panels', () => {
+    const html = render(true, '/admin/classes?class=algo');
+    expect(html).toContain('<option value="algo" selected="">ab123 · Python Start Sat</option>');
+    expect(html).toContain('data-status="algonova">Learns on learn.algonova.id</span>');
+    expect(html).toContain(opsEn.algonovaHelp);
+    expect(html).toContain('<strong>ab123</strong>');
+    expect(html).toContain('<span>Samyan</span>');
+    expect(html).toContain('<span>Sat 10:00–11:30</span>');
+    expect(html).toContain('<span>from 10 Aug 2026</span>');
+    for (const hidden of [opsEn.assignCourse, opsEn.createStudents, opsEn.lessonAccess]) expect(html).not.toContain(hidden);
+  });
+  it('keeps the course, lesson and login panels for a class that learns here', () => {
+    const html = render(true, '/admin/classes?class=ours');
+    for (const shown of [opsEn.assignCourse, opsEn.createStudents, opsEn.lessonAccess]) expect(html).toContain(shown);
+    expect(html).not.toContain('data-status="algonova"');
+    expect(html).toContain(`<span>${opsEn.noWeekly}</span>`);
+  });
+  it('shows a pupil without a login as "No login" with a short ref, and offers no account action for them', () => {
+    const row = rowOf(render(true, '/admin/classes?class=algo'), 'Synthetic Roster');
+    expect(row).toContain('<small>reg:012345</small>');
+    expect(row).toContain(`<td>${opsEn.noLogin}</td>`);
+    for (const action of [opsEn.resetPassword, opsEn.parentInvite, opsEn.freeze, opsEn.unfreeze, opsEn.pauseAgain]) expect(row).not.toContain(`>${action}</button>`);
+    expect(row).toContain('>Remove from this class</button>');
+  });
+  it('offers "Pause again" next to "Resume account" for a paused pupil', () => {
+    const row = rowOf(render(true, '/admin/classes?class=algo'), 'Synthetic Paused');
+    expect(row).toContain(`>${opsEn.unfreeze}</button>`);
+    expect(row).toContain(`>${opsEn.pauseAgain}</button>`);
+  });
+  it('lets an admin add a pupil without a login, and pick a no-login pupil from another class by short ref', () => {
+    const html = render(true, '/admin/classes?class=algo');
+    expect(html).toContain(`<summary>${opsEn.addNoLogin}</summary>`);
+    expect(html).toContain('<input required="" maxLength="100" autoComplete="off" name="display_name"/>');
+    expect(html).toContain('<option value="waiting">Synthetic Waiting · new:fedcba</option>');
+    expect(html).not.toContain('<option value="paused">Synthetic Paused');
+  });
+  it('gives a teacher no admin tools, and no account action for a pupil without a login', () => {
+    const html = render(false, '/teach/classes?class=algo');
+    expect(html).not.toContain(opsEn.addNoLogin);
+    expect(html).not.toContain('role="search"');
+    expect(rowOf(html, 'Synthetic Roster')).not.toContain('<button');
+  });
+  it('searches classes in the page (not the URL) and shows the count', () => {
+    const html = render(true, '/admin/classes');
+    expect(html).toContain(`<div role="search" class="ops-class-finder" aria-label="${opsEn.classFinder}">`);
+    expect(html).toContain('<option value="Samyan">Samyan</option>');
+    expect(html).toContain('2 / 2');
+  });
+  it('warns against pupil names in the class name and asks for the ops-first fields (th)', () => {
+    const html = render(true, '/admin/classes', 'th');
+    expect(html).toContain(opsTh.classNameHelp);
+    expect(html).toContain('pattern="[a-z0-9][a-z0-9._-]*"');
+    expect(html).toContain('<option value="Ekkamai">Ekkamai</option>');
+    expect(html).toContain(`<option value="algonova">${opsTh.learnsOnAlgonova}</option>`);
   });
 });

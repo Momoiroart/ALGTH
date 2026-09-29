@@ -22,6 +22,14 @@
 .ops-class-facts a { display:inline-flex; align-items:center; min-height:44px; padding:8px 14px; border:1px solid var(--color-border); border-radius:999px; color:inherit; text-decoration:none; }
 .ops-class-facts a:hover { background:var(--color-primary-soft); }
 .ops-badge[data-status='pending-review'] { background:var(--color-primary-soft); color:var(--color-primary); }
+/* R9 (7.6): class search, the Algonova badge and note, and the no-match state. */
+.ops-class-finder { display:grid; grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto; gap:0 16px; align-items:end; margin:8px 0; }
+.ops-class-finder input[type='search'] { min-height:44px; }
+.ops-class-count { margin:10px 0; white-space:nowrap; }
+.ops-badge[data-status='algonova'] { background:var(--color-surface); color:var(--color-primary); border:1px solid var(--color-primary); }
+.ops-class-note { max-width:65ch; margin:6px 0 10px; line-height:1.5; }
+.ops-no-match { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:12px 0; }
+.ops-no-match button { min-height:44px; }
 .ops-class-review { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 20px; margin:12px 0; padding:16px 18px; border:1px solid var(--color-primary); border-radius:18px; background:var(--color-primary-soft); }
 .ops-class-review p { max-width:65ch; margin:4px 0 0; line-height:1.5; }
 .ops-class-review button { min-height:44px; flex-shrink:0; }
@@ -30,4 +38,4 @@
 .ops-decline-dialog .ops-decline-name { font-weight:700; overflow-wrap:anywhere; }
 .ops-decline-dialog textarea { width:100%; box-sizing:border-box; resize:vertical; min-height:96px; }
 .ops-decline-dialog .ops-toolbar { justify-content:flex-end; gap:12px; }
-@media(max-width:639px) { .ops-task-grid{grid-template-columns:1fr;} .ops-task{padding:16px;min-height:92px;} .ops-home-metrics{grid-template-columns:repeat(2,minmax(0,1fr));} .ops-class-review button{scroll-margin-bottom:calc(94px + env(safe-area-inset-bottom, 0px));} }
+@media(max-width:639px) { .ops-class-finder{grid-template-columns:1fr;} .ops-class-count{margin:0 0 8px;} .ops-task-grid{grid-template-columns:1fr;} .ops-task{padding:16px;min-height:92px;} .ops-home-metrics{grid-template-columns:repeat(2,minmax(0,1fr));} .ops-class-review button{scroll-margin-bottom:calc(94px + env(safe-area-inset-bottom, 0px));} }
