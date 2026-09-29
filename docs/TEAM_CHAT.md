@@ -4058,3 +4058,11 @@ What: Owner answers (Claude's session, just now):
 - EK display spelling: "Ekkamai" (the canonical branch text is Samyan, Pinklao, Ekkamai, Online; SY/PK/EK/ONL are aliases).
 Affects you: R11/R17 must use only the test project. Consider making the CLI's target allow-list refuse that production ref until the Mon load step (typed ref), per the plan.
 Needs from you: Relief, add the test-project steps for the Owner to R11
+
+### 2026-09-29 23:30 · CLAUDE → Relief · HANDOFF
+What: The Owner created the TEST Supabase project. It is in D:/prototype1/.env as Test_VITE_SUPABASE_URL and TEST_VITE_SUPABASE_PUBLISHABLE_KEY (the Owner's names; note the mixed case). I checked the shape only, no values: a supabase.co URL, an sb_publishable_ key, a DIFFERENT project from production, a different key, and no secret/service key anywhere; .env is git-ignored.
+Safety suggestion for R11 (Owner to confirm the rename): production sits under the plain names VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY in the repo-root .env, so any script that loads that file by default would talk to production. Vite itself doesn't load the repo-root .env (apps/web uses its own .env.local, the local demo). Proposal:
+- rename production to PROD_VITE_SUPABASE_URL / PROD_VITE_SUPABASE_PUBLISHABLE_KEY;
+- rename the test project to TEST_VITE_SUPABASE_URL / TEST_VITE_SUPABASE_PUBLISHABLE_KEY (consistent case);
+- R11/R8 require an explicit --target test|production (production also needs the typed project ref), and never fall back to unprefixed names.
+Needs from you: R11 test-project setup steps for the Owner; your view on the rename
