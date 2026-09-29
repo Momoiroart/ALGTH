@@ -240,9 +240,10 @@ test('phone: Shift+Tab never hides a working-space box under the sticky headers;
   await page.keyboard.press('Escape');
 
   // Relief P3 (29 Sep): a step brings the running line into view by scrolling the body up or down only, so the code
-  // box keeps CodeView's sideways scroll. At 360 px the whole running part of 2560 Q2 line 7 (ch1++ at its end) stays
-  // inside the code box on every step of the free replay (it was cut by about 5 px when the page scrolled the line).
-  await page.setViewportSize({ width: 360, height: 780 });
+  // box keeps CodeView's sideways scroll. At 320 px (the narrowest phone width; at 360 px line 7 still fits) the whole
+  // running part of 2560 Q2 line 7 (ch1++ at its end) stays inside the code box on every step of the free replay. With
+  // scrollIntoView the box was scrolled back to 0 and ch1++ was cut by 31 px (counterfactual run, 29 Sep).
+  await page.setViewportSize({ width: 320, height: 700 });
   const q560 = traceLessons.find(lesson => lesson.id === 'posn-2560-q2')!; const t560 = copyFor('th', q560);
   await start(q560.id);
   await page.getByRole('button', { name: t560.watchExample }).click();
