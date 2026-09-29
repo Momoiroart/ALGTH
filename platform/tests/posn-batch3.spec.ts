@@ -225,6 +225,10 @@ test('E7 phone: the replay with the Finish this loop button has no sideways scro
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.x).toBeGreaterThanOrEqual(frame.x);
     expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
+    // In thumb reach without scrolling: the whole button is on screen, and its centre is the button itself (not the
+    // control bar or the boxes drawn over it). It sits below the boxes and the check, so it sticks to the body's bottom.
+    await expect(finish).toBeInViewport({ ratio: 1 });
+    expect(await finish.evaluate(button => { const r = button.getBoundingClientRect(); return button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })).toBe(true);
   }
   await page.setViewportSize({ width: 390, height: 844 });
   expect((await new AxeBuilder({ page }).include('dialog.trace-replay[open]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
