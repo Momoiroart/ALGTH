@@ -60,7 +60,7 @@ Owner-approved 29 Sep 2026 (MIGRATION_PLAN r2 section 6, K1-K14 and the DB part 
   - `nologin_email_domain()` is executable by `service_role` only.
 - Phase 2 (not built): `history_only`, give-login, retire, the full purge (staff and `history_only` people), re-enrol, membership end dates.
 
-## Roster-pupil purge, K19 (migration 20260930015000)
+## Roster-pupil purge, K19 (migration 20260930011000)
 
 - `purge_roster_pupil(p_actor uuid, p_user uuid, p_reason text, p_request text) -> jsonb`: SECURITY DEFINER, EXECUTE for `service_role` only. Edge E7 (`remove-nologin-people`) calls it, then deletes the Auth user. Phase 1 purges `roster_only` pupils only; a staff deletion request is answered by freezing the account (D11).
 - Checks, in order, each with nothing changed: `p_actor` must be an active admin (42501 'Admin access denied'); `p_user` not NULL, `p_reason` 1-500 characters and not blank, `p_request` NULL (an undo of a migration run) or `^[A-Za-z0-9._-]{1,64}$` (22023 'Invalid purge request'); `p_user` must be a `roster_only` profile with a student profile in the admin's school (42501 'Roster pupil required', also for unknown ids, other schools, active pupils and staff); none of the 13 staff references to profiles (class teacher or decliner, session teacher or creator, log author or reviewer, payout teacher, rate confirmer, period locker, invite creator, note author, import batch creator or staging updater) may point at the pupil (55000 'Purge blocked').

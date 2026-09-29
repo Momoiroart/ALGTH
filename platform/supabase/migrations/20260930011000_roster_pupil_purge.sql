@@ -9,7 +9,7 @@
 -- This function deletes what would otherwise stay behind or block that delete:
 --   - person_refs of the pupil (old-system keys; they cascade anyway, but go now so the purge is visible at once);
 --   - teacher_notes ABOUT the pupil (student_id);
---   - every learning row whose foreign key to student_profiles is NO ACTION. From pg_constraint on 30 Sep 2026
+--   - every learning row whose foreign key to student_profiles is NO ACTION. From pg_constraint on 29 Sep 2026
 --     (live-clone catalog with 20260930010000 applied), all ten NO ACTION references to student_profiles:
 --     activity_events, code_snapshots, inventory, lesson_progress, notebook_entries, predictions,
 --     student_achievements, teacher_notes, world_placements, xp_ledger. world_placements also references inventory
