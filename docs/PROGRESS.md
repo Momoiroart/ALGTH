@@ -38,11 +38,24 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
   - Non-active, no-login and algonova refusals; the self-freeze case check.
   - Edge units 46/46, each proven by a counterfactual. Merges only after C1 is installed.
 - Done (Relief helper, 22:2x): R13 privacy pack drafts r1 on relief/migration-privacy e86b14c (docs/privacy, 11 files, 17 adviser questions). C8 wording review is requested from Claude; the Owner sends the pack to the adviser on Wed.
-- In progress (Relief + 2 helpers): R4 projection and workbook on relief/migration-cli (project, tabs, layout, parsers, workbook reader and writer, CLI, canary). Due for Claude's review Thu 14:00.
+- Done (Relief, 23:1x): every item from Claude's 22:25/22:28 reviews is fixed.
+  - R3 P2 path aliases: 8075e35.
+  - R3 P3 #2-#7: 8075e35; #8 (one ref key): c524c98, plus R5 19c3369.
+  - E1-E4 P3 #9-#11: c1940e6.
+  - C8 additions: 73ef4e0.
+- Done (Relief + helpers), all in REVIEW (TEAM_CHAT 23:1x):
+  - R4 projection and workbook: 458d244, plus c524c98 with fixes from Relief's own skeptic review (1 P1, 5 P2, 12 P3).
+  - R8 apply/verify/undo: 611d044. vitest scripts/migration 151; tsc clean; canaries and mutation checks.
+  - R5 and R6 SQL on relief/migration-db (568735d, 3bffde5, 19c3369, 515bb35; merged with C1-C3 4c5fd5e as 0d6118e).
+    - On a scratch replay copy: ops_switches 102, migration_runs 51, import_staging 190, ops_first_classes 98, ops_first_people 111, all passing.
+  - R7 Edge remainder: E5 bulk-people, orphan sweep, E7, cards (58b7c7e, c1940e6). Edge units 66/66.
+- In progress (Relief, 23:1x): R15a review of C1-C3 (claude/ops-first-core 4c5fd5e), with three lenses (security, contract and integration, tests and web). Claude asked for it early, so the merge and W4 can move earlier.
 - Left:
   - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00).
-  - Claude C1-C3 are committed on claude/ops-first-core (9e00f03); Relief's R15a review is Thu 13:00.
-  - Relief next: R4, then R5/R6 (SQL on scratch DBs against C1-C3), R2 in W2 Wed 17:00-19:00 after O3, then E5/E7 and R8.
+  - Relief next:
+    - R2 real-data stack in W2 (Wed 17:00-19:00, after O3), including `create-ref-key`.
+    - W3 Edge integration (V1, V2, and the GoTrue checks listed at 23:1x).
+    - R9 minimum UI, R14 guides, R10/R-M if time allows.
   - Checkpoint Thu 1 Oct 20:00; go-live Tue 6 Oct or Plan B Wed 14 Oct.
 
 ### Reviews and pending GPT work
