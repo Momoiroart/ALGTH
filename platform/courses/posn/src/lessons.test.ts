@@ -451,4 +451,26 @@ describe('batch 2: E2 sparse cells, E3 event rows, E5 printed line numbers and E
     expect(copyFor('th', lesson).pausedExample).toBe('รีเพลย์ฟรีแสดงเฉพาะสองรอบตัวอย่าง คำใบ้ที่ 1 จะเปิดเพิ่ม');
     expect(copyFor('en', lesson).diffBlank).toMatch(/^Your working space is empty after the two example rounds\./);
   });
+  it('2567m Q1 (102 rounds, room for 16): the recap compares only the rounds the sheet holds and says how many the loop ran', async () => {
+    const { lesson, trace, grid } = await load('posn-2567m-q1');
+    expect([grid.length, lesson.table.maxRows]).toEqual([102, 16]);
+    const answer = lines(trace.stdout, lesson.spacing).join('\n');
+    const handIn = (rows: string[][], locale: 'en' | 'th' = 'en') => {
+      const sheet: Worksheet = { v: 1, answer, rows, last: { answer, rows }, trap: 'ok', watched: true };
+      return html(lesson, trace, { locale, initialCompleted: true, initialAttempts: 1, initialCode: serializeWorksheet(sheet) });
+    };
+    const full = grid.slice(lesson.table.example, lesson.table.maxRows);
+    expect(handIn(full)).toContain('Your paper vs the computer’s first 16 rounds: 16 of 16 match. The loop ran 102 rounds in all.');
+    expect(handIn(full, 'th')).toContain('กระดาษเทียบกับ 16 รอบแรกของคอมพิวเตอร์: ตรงกัน 16 จาก 16 รอบ ลูปวนทั้งหมด 102 รอบ');
+    expect(handIn(full)).not.toContain('of 102');
+    // Three learner rows after the two examples: 5 of the 16 match.
+    expect(handIn(full.slice(0, 3))).toContain(fill(traceCopy.en.paperVsComputerPart, { same: 5, rows: 16, total: 102 }));
+    // A loop that fits its sheet keeps the plain wording (2564 Q6: 33 rows, room for 40).
+    const q6 = await load('posn-2564-q6');
+    const rows = q6.grid.slice(q6.lesson.table.example);
+    const q6answer = lines(q6.trace.stdout, q6.lesson.spacing).join('\n');
+    const sheet: Worksheet = { v: 1, answer: q6answer, rows, last: { answer: q6answer, rows }, trap: 'ok', watched: true };
+    const page = html(q6.lesson, q6.trace, { initialCompleted: true, initialAttempts: 1, initialCode: serializeWorksheet(sheet) });
+    expect(page).toContain(fill(copyFor('en', q6.lesson).paperVsComputer, { same: 33, rows: 33 }));
+  });
 });

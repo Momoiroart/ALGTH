@@ -61,6 +61,8 @@ export const traceCopy = {
     ended: 'The program ends. The screen shows {output}.', pausedAt: 'Paused at step {n}. {sentence}',
     quizTitle: 'Your turn', quizAnswer: 'Your answer for {var}', quizCheck: 'Check', quizShow: 'Show me', quizRight: 'Yes: {value}.',
     paperVsComputer: 'Your paper vs the computer: {same} of {rows} rounds match.', habitsTitle: 'Exam habits',
+    // A loop longer than the sheet (2567m Q1: 102 rounds, room for 16) is compared on the rows the sheet holds.
+    paperVsComputerPart: 'Your paper vs the computer’s first {rows} rounds: {same} of {rows} match. The loop ran {total} rounds in all.',
     recapTitle: 'Keep this idea', did: 'What you did', changed: 'What you found', bigIdea: 'Big idea', tryAtHome: 'Try at home',
     noteTitle: 'A thought worth keeping', practiseAgain: 'Practise again', confirmPractise: 'Clear your working space and answer to practise again? Your XP and progress stay.',
     source: 'Source', loading: 'Opening the practice sheet…', loadError: 'The practice sheet could not open. Reload the page to try again.',
@@ -126,6 +128,7 @@ export const traceCopy = {
     ended: 'โปรแกรมจบแล้ว หน้าจอแสดง {output}', pausedAt: 'หยุดที่ขั้นที่ {n} {sentence}',
     quizTitle: 'ถึงตา{learner}แล้ว', quizAnswer: 'คำตอบสำหรับ {var}', quizCheck: 'ตรวจ', quizShow: 'ขอดูคำตอบ', quizRight: 'ใช่แล้ว: {value}',
     paperVsComputer: 'กระดาษเทียบกับคอมพิวเตอร์: ตรงกัน {same} จาก {rows} รอบ', habitsTitle: 'เคล็ดลับทำข้อสอบ',
+    paperVsComputerPart: 'กระดาษเทียบกับ {rows} รอบแรกของคอมพิวเตอร์: ตรงกัน {same} จาก {rows} รอบ ลูปวนทั้งหมด {total} รอบ',
     recapTitle: 'เก็บแนวคิดนี้ไว้', did: 'สิ่งที่ทำ', changed: 'สิ่งที่ค้นพบ', bigIdea: 'แนวคิดสำคัญ', tryAtHome: 'ลองทำที่บ้าน',
     noteTitle: 'ความคิดที่อยากเก็บไว้', practiseAgain: 'ฝึกอีกครั้ง', confirmPractise: 'ล้างพื้นที่ทดและคำตอบเพื่อฝึกอีกครั้งหรือไม่? XP และความคืบหน้ายังอยู่',
     source: 'แหล่งที่มา', loading: 'กำลังเปิดกระดาษฝึก…', loadError: 'เปิดกระดาษฝึกไม่ได้ ลองโหลดหน้านี้ใหม่อีกครั้ง',
@@ -192,6 +195,7 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     watchRound: 'Watch up to the end of row {round}', nextRound: 'Next row', sliderText: 'Step {n}, line {line}, row {round}',
     roundNow: 'Row {round} · {var} = {value}', pausedExample: 'The free replay covers the example row. Hint 1 opens more.',
     paperVsComputer: 'Your paper vs the computer: {same} of {rows} rows match.',
+    paperVsComputerPart: 'Your paper vs the computer’s first {rows} rows: {same} of {rows} match. The computer made {total} rows in all.',
   },
   th: {
     round: 'แถวที่ {n}', roundStart: 'เมื่อ{when}',
@@ -206,6 +210,7 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     watchRound: 'ดูรีเพลย์ถึงจบแถวที่ {round}', nextRound: 'แถวถัดไป', sliderText: 'ขั้นที่ {n} บรรทัด {line} แถวที่ {round}',
     roundNow: 'แถวที่ {round} · {var} = {value}', pausedExample: 'รีเพลย์ฟรีแสดงเฉพาะแถวตัวอย่าง คำใบ้ที่ 1 จะเปิดเพิ่ม',
     paperVsComputer: 'กระดาษเทียบกับคอมพิวเตอร์: ตรงกัน {same} จาก {rows} แถว',
+    paperVsComputerPart: 'กระดาษเทียบกับ {rows} แถวแรกของคอมพิวเตอร์: ตรงกัน {same} จาก {rows} แถว คอมพิวเตอร์ทำทั้งหมด {total} แถว',
   },
 };
 /**

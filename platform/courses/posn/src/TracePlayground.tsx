@@ -125,8 +125,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   /** Each hint's replay: it reaches the end of this round (1-based) and opens at that round's start. */
   const hintRounds = [1, 2].map(level => rounds.rows.filter(round => round.start < hintLimit(trace, rounds, table, { hints: level, ...gateInput })).length);
   const handedRows = sheet.last ? paperRows(rounds, table, sheet.last.rows) : mine;
-  // A cell whose line did not run in that round (an if branch) matches a blank or a dash (E2).
-  const same = rounds.rows.filter((round, r) => table.columns.every((column, c) => cellMatches(handedRows[r]?.[c], round.cells[column.id]))).length;
+  // A cell whose line did not run in that round (an if branch) matches a blank or a dash (E2). Only the rounds the sheet
+  // can hold are compared (a loop may run longer than table.maxRows: Explain says so).
+  const same = rounds.rows.slice(0, table.maxRows).filter((round, r) => table.columns.every((column, c) => cellMatches(handedRows[r]?.[c], round.cells[column.id]))).length;
   const done = [
     !!prediction || attempts > 0, attempts > 0, passed,
     passed && (sheet.watched || !!note.trim()),
