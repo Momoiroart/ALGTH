@@ -114,6 +114,18 @@ describe('R8 canary: apply', { timeout: 60_000 }, () => {
     expect(seen.length, 'no request reached the target').toBe(before);
     expect(JSON.parse(readFileSync(join(folder, 'duplicate-codes.json'), 'utf8'))).toEqual([['cls:ab12', 'row:bbbbbbbbbbbb']]);
   });
+  it('refuses a load plan written before the schedule parts existed (plan_changed)', async () => {
+    const folder = runFolder('run-old-plan');
+    const plan = JSON.parse(readFileSync(join(folder, 'load-plan.json'), 'utf8'));
+    delete plan.classes[0].parts;
+    const text = JSON.stringify(plan);
+    writeFileSync(join(folder, 'load-plan.json'), text);
+    const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'));
+    writeFileSync(join(folder, 'manifest.json'), JSON.stringify({ ...manifest, load_plan_sha256: createHash('sha256').update(text).digest('hex') }));
+    const before = seen.length;
+    expect(await run(folder)).toEqual({ status: 1, out: [], err: ['error plan_changed'] });
+    expect(seen.length).toBe(before);
+  });
   it('lets only one apply work in a run folder at a time (review P3)', async () => {
     const folder = runFolder('run-locked'), before = seen.length;
     writeFileSync(join(folder, 'apply.lock'), '');

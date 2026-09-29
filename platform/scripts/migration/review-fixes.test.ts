@@ -7,7 +7,8 @@ import { mapError } from './errors.ts';
 import { LAYOUT, type Role } from './layout.ts';
 import { project, type Inputs } from './project.ts';
 import { displayName } from './parse.ts';
-import { privacyCounts } from './privacy.ts';
+import { privacyCounts, teacherFullName } from './privacy.ts';
+import { holdsContact } from './screen.ts';
 import { isWeakRefKey, parseRefKey } from './refs.ts';
 
 // Tests for the fixes from Relief's 29 Sep skeptic review of R4 and Claude's 22:28 review (P3 #8).
@@ -32,7 +33,8 @@ describe('R4 review fixes', () => {
     expect(rowOf(result, '07-schedule', 'cls:ab12')!.problems).toContain('end_date_suspect');
     expect(result.plan.classes.find(c => c.row_id === 'cls:ab12')).toMatchObject({ ends_on: null, end_suspect: true, suggested: true });
     for (const id of ['cls:cd34', 'cls:ef56']) expect(rowOf(result, '07-schedule', id)!.problems, id).toContain('start_date_suspect');
-    expect(rowOf(result, '01-running-classes', 'cls:cd34')!.starts_on).toBe('15/09/2026');
+    // The workbook shows only the date read from the cell, or '?' (Claude P3 #4).
+    expect(rowOf(result, '01-running-classes', 'cls:cd34')!.starts_on).toBe('?');
   });
   it('withholds a teacher label that holds a phone, link or email, and flags it', () => {
     const result = project(base([klass({ code: 'ab12', teacher: 'ครูเอ 081-111-1111' })]), options);
@@ -159,7 +161,7 @@ describe("Claude's 23:49 review of R4: rule 12 and privacy", () => {
   });
   it('shows a written date only when it looks like a date', () => {
     const result = project(base([klass({ code: 'ab12', start: '15Sep26' }), klass({ code: 'cd34', start: 'SEE NOTE 12', days: 'Sun' })]), options);
-    expect(rowOf(result, '01-running-classes', 'cls:ab12')!.starts_on).toBe('15Sep26');
+    expect(rowOf(result, '01-running-classes', 'cls:ab12')!.starts_on).toBe('2026-09-15');
     expect(JSON.stringify(result.tabs)).not.toContain('SEE NOTE');
   });
   it('gives a codes-tab class a schedule row, keeps readable schedule parts and counts one member per student ID', () => {
@@ -207,6 +209,61 @@ describe("Claude's 23:49 review of R4: correctness", () => {
   it('keeps Room 3.1 and Room 31 apart', () => {
     const result = project(base([klass({ code: 'ab12', room: 'Room 3.1' }), klass({ code: 'cd34', room: 'Room 31', days: 'Sun' })]), options);
     expect(result.tabs.find(t => t.name === '04-rooms')!.rows.map(r => r.label)).toEqual(['Room 3.1', 'Room 31']);
+  });
+});
+
+describe("Claude's 01:06 verification of R4", () => {
+  const tab = (result: ReturnType<typeof project>, name: string) => result.tabs.find(t => t.name === name)!.rows;
+  it('screens host-with-path links on any domain, folded text, joined digits and the missing words (P2, #1, #2)', () => {
+    for (const bad of ['lin.ee/abc123', 'meet.jit.si/room', 'forms.gle/x1', 'discord.gg/abc', 'shorturl.at/xyz', 'rb.gy/abc', 'gather.town/app/x',
+      'zoom.us', 'ｚｏｏｍ ｐａｓｓ', 'zo\u200Bom', '081–234–5678', '081·234·5678', '81,234,567', '812😀345', '12345', 'pw 1234', 'p/w: abc',
+      'code abc123', 'ซูม', 'พาส 1234', 'ลิงค์', 'ลิ้ง', 'มีท', 'ทีมส์', 'abc.defg.hij', 'meet abc defg hij', 'ID 5', 'pin: 9'])
+      expect(holdsContact(bad), bad).toBe(true);
+    for (const fine of ['Room 101-102', 'เทอม 1/2568', 'Game Design 2025-2026', 'Room Pin', 'Room ID A', 'Code Combat', 'Room 1234', 'Pinklao Room 2',
+      'Python Start', 'Online', 'ห้อง 301', 'Samyan'])
+      expect(holdsContact(fine), fine).toBe(false);
+  });
+  it('withholds a contact-like label on every tab, a contact-like odd code included (#3, #8)', () => {
+    const result = project(base([klass({ code: 'lin.ee/x1', start: '28Sep26' }), klass({ code: 'ab12', days: 'Sun' })]), options);
+    const [codesRow] = tab(result, '02-codes');
+    expect(codesRow.code).toBe('');
+    expect(String(codesRow.problems)).toContain('name_review');
+    expect(JSON.stringify(result.tabs)).not.toContain('lin.ee');
+  });
+  it('shows only a date read from the cell, never the written text (#4)', () => {
+    const result = project(base([klass({ code: 'ab12', start: '123456' }), klass({ code: 'cd34', start: '12 Passcode 2025', days: 'Sun' }),
+      klass({ code: 'ef56', start: '21234567', days: 'Mon' })]), options);
+    for (const id of ['cls:ab12', 'cls:cd34', 'cls:ef56']) expect(rowOf(result, '01-running-classes', id)!.starts_on, id).toBe('?');
+    expect(JSON.stringify(result.tabs)).not.toMatch(/123456|Passcode|21234567/);
+  });
+  it('keys label row IDs with the ref key, so a withheld label cannot be found by hashing guesses (#5)', () => {
+    const inputs = base([klass({ code: 'ab12', room: 'Zoom 812 345 6789' })]);
+    const one = tab(project(inputs, options), '04-rooms')[0].row_id;
+    const other = tab(project(inputs, { ...options, key: parseRefKey('fedcba9876543210'.repeat(4)) }), '04-rooms')[0].row_id;
+    expect(one).toMatch(/^room:[0-9a-f]{12}$/);
+    expect(one).not.toBe(other);
+    expect(tab(project(inputs, options), '04-rooms')[0].row_id).toBe(one);
+  });
+  it('counts and flags a teacher label written as one joined name, and splits words on format characters (#6)', () => {
+    expect(teacherFullName('ครู Somchai.Jaidee')).toBe(true);
+    expect(teacherFullName('ครูสมชายใจดีมากมายหลายคำ')).toBe(true);
+    expect(teacherFullName('ครูแอน')).toBe(false);
+    expect(teacherFullName('Kru Ann\u200BSmith')).toBe(true);
+    expect(privacyCounts({ names: [], displayNames: [], teacherLabels: ['Teacher Mint.Kaew', 'ครูแอน'], roomNames: [], registrations: [] }).teacher_full_names).toBe(1);
+    const result = project(base([klass({ code: 'ab12', teacher: 'ครู Somchai.Jaidee' })]), options);
+    expect(rowOf(result, '01-running-classes', 'cls:ab12')!.problems).toContain('name_review');
+  });
+  it('drops a report dated two days after as-of, and keeps one dated tomorrow (#8, future cutoff)', () => {
+    const inputs = base([klass({ code: 'ab12', start: '01Jan26' })]);
+    const on = (date: string) => { const [y, m, d] = date.split('-').map(Number); return { 4: `${d}/${m}/${y} 20:00:00`, 6: 'AB12 class', 8: `${d}/${m}/${y} 10:00:00` }; };
+    const tomorrow = project({ ...inputs, feedback: records('feedback', [on('2026-10-05')]) }, options);
+    expect(rowOf(tomorrow, '01-running-classes', 'cls:ab12')!.last_report).toBe('2026-10-05');
+    const later = project({ ...inputs, feedback: records('feedback', [on('2026-10-06')]) }, options);
+    expect(rowOf(later, '01-running-classes', 'cls:ab12')?.last_report ?? '').not.toBe('2026-10-06');
+    expect(later.counts.lines()).toContain('reports.skipped 1');
+  });
+  it('splits a display name on a zero-width space inside a short name (#8, Cf split)', () => {
+    expect(displayName('มิ้นท์\u200Bแก้ว', '')).toEqual({ name: 'มิ้นท์', review: true });
   });
 });
 

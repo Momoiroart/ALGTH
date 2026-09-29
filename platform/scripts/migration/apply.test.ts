@@ -187,6 +187,14 @@ describe('apply steps', () => {
       { row_id: 'cls:ab12', date: '2026-10-17', start: '10:00', type: 'teacher', other_code: null }]);
     expect(run.ctx.counts.lines()).toContain('sessions.errors 1');
   });
+  it('provisions and links a teacher only through a class that would load (Claude 01:06 #7)', async () => {
+    const run = context('production', { import_link_teachers: body => ({ linked: (body.p_rows as unknown[]).length, existing: 0, missing: [], errors: [] }) });
+    // cd34 (teacher b) keeps a day and a start but has no length and no fix: it would be skipped as pattern_missing.
+    run.ctx.plan = { ...plan, classes: plan.classes.map(row => row.row_id === 'cls:cd34' ? { ...row, pattern: [], parts: { days: [2], start: '17:00', minutes: null } } : row) };
+    run.ctx.decisions = { ...decisions(), schedule: new Map<string, Record<string, string>>([['row:aaaaaaaaaaaa', { days_fix: '7', start_fix: '11:00', minutes_fix: '90' }]]) };
+    await runStep('teachers', run.ctx);
+    expect((run.calls[0][2].p_rows as { ref: string }[]).map(row => row.ref)).toEqual([REF.a]);
+  });
   it('builds a class row for verify without a remote', () => {
     expect(classRow({ plan, decisions: decisions(), state: viewState() }, plan.classes[0]).row?.name).toBe('ab12 · Test Course · Sat 10:00');
   });

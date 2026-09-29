@@ -1,4 +1,4 @@
-import { displayName } from './parse.ts';
+import { displayName, isJoinedName } from './parse.ts';
 import { holdsContact } from './screen.ts';
 
 /**
@@ -19,7 +19,16 @@ export type PrivacyInput = {
 };
 
 const fold = (value: string) => value.normalize('NFC').toLowerCase();
-const words = (value: string) => fold(value).split(/[\s()（）[\],.·]+/u).filter(Boolean);
+// Words split on spaces, brackets, commas, middle dots and format characters (a zero-width joiner splits words, as
+// in displayName), so the verify count agrees with the projection.
+const words = (value: string) => fold(value).split(/[\s\p{Cf}()（）[\],.·]+/u).filter(Boolean);
+const TEACHER_PREFIX = /^\s*(ครู|kru|teacher|t\.)\s*/iu;
+/** A teacher label that may be a full name: two or more words after the prefix, or one joined name. */
+export const teacherFullName = (label: string) => {
+  const rest = label.normalize('NFC').replace(TEACHER_PREFIX, '');
+  const tokens = rest.split(/[\s\p{Cf}]+/u).filter(Boolean);
+  return tokens.length >= 2 || tokens.some(isJoinedName);
+};
 
 export function privacyCounts(input: PrivacyInput) {
   const given = new Set<string>(), surnames = new Set<string>();
@@ -35,7 +44,7 @@ export function privacyCounts(input: PrivacyInput) {
   return {
     names_with_pupil_name: input.names.filter(name => words(name).some(token => pupilTokens.has(token))).length,
     display_names_with_surname: input.displayNames.filter(name => surnames.has(fold(name)) && !given.has(fold(name))).length,
-    teacher_full_names: input.teacherLabels.filter(label => words(label.replace(/^\s*(ครู|kru|teacher|t\.)\s*/iu, '')).length >= 2).length,
+    teacher_full_names: input.teacherLabels.filter(teacherFullName).length,
     rooms_with_links: input.roomNames.filter(holdsContact).length,
     names_with_contact: input.names.filter(holdsContact).length,
   };

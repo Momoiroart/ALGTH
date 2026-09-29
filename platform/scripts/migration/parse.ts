@@ -183,6 +183,12 @@ function stripTitles(value: string): { rest: string; english: boolean } {
   return { rest, english };
 }
 
+/** A name written as one token that may join a given name and a surname: 'first.last', 'first_last', or a run of more
+ * than 10 Thai letters. Such a name is reviewed (displayName), flagged (teacher labels) and counted (privacy). */
+export function isJoinedName(token: string): boolean {
+  return /[._-]/.test(token) || (/^[\u0E00-\u0E7F]+$/u.test(token) && [...token].length > 10);
+}
+
 /** One name cell's first token (the first non-empty bracket wins), or null when the cell holds no name text. */
 function firstToken(raw: string): { name: string | null; review: boolean } | null {
   const text = raw.normalize('NFC').replaceAll('（', '(').replaceAll('）', ')');
@@ -192,8 +198,7 @@ function firstToken(raw: string): { name: string | null; review: boolean } | nul
   const tokens = part.rest.split(/[\s\p{Cf}]+/u).filter(Boolean);
   if (!tokens.length) return null;
   const name = tokens[0];
-  // A joined name ('first.last', 'first_last') or a long run of Thai letters may be a full name: reviewed.
-  const odd = /[._-]/.test(name) || (/^[\u0E00-\u0E7F]+$/u.test(name) && [...name].length > 10);
+  const odd = isJoinedName(name);
   // ',' also refuses 'Smith, John', whose first word is the surname; brackets mean the cell did not parse.
   return [...name].length <= 40 && /\p{L}/u.test(name) && !/[\p{Nd}\p{Cc}@/:,()[\]]/u.test(name)
     ? { name, review: tokens.length > 1 || part.english || odd } : { name: null, review: true };

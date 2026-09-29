@@ -72,7 +72,14 @@ const runs = (context: PlanView, plan: PlanClass) => {
  */
 const keptTeachers = (context: PlanView) => context.plan.teachers.filter(teacher =>
   decision(context, 'teachers', teacher.row_id).decision === 'load' && teacher.email !== null && teacher.ref !== null
-  && context.plan.classes.some(plan => plan.teacher_row === teacher.row_id && runs(context, plan)));
+  && context.plan.classes.some(plan => plan.teacher_row === teacher.row_id && wouldLoad(context, plan)));
+/** A class the admin runs whose schedule is complete once the admin's fixes apply (the checks classRow makes first). */
+function wouldLoad(context: PlanView, plan: PlanClass) {
+  if (!runs(context, plan)) return false;
+  const fix = decision(context, 'schedule', plan.row_id);
+  const days = fix.days_fix ? fix.days_fix.split('+') : plan.parts.days;
+  return days.length > 0 && Boolean(fix.start_fix ?? plan.parts.start) && Boolean(fix.minutes_fix ?? plan.parts.minutes);
+}
 
 async function teachers(context: StepContext) {
   const kept = keptTeachers(context);
@@ -120,14 +127,15 @@ export function classRow(context: PlanView, plan: PlanClass) {
   if (running.decision !== 'run') return { skip: null };
   const code = finalCode(context, plan);
   if (!code) return { skip: 'missing_code' as Code };
-  const teacher = context.plan.teachers.find(entry => entry.row_id === plan.teacher_row);
-  if (!teacher || !keptTeachers(context).includes(teacher)) return { skip: 'teacher_unmatched' as Code };
   // The admin's schedule fixes (running and codes-tab rows alike) complete the readable parts field by field.
   const fix = decision(context, 'schedule', plan.row_id);
   const days = fix.days_fix ? fix.days_fix.split('+').map(Number) : plan.parts.days;
   const start = fix.start_fix ?? plan.parts.start, minutes = fix.minutes_fix ? Number(fix.minutes_fix) : plan.parts.minutes;
   // A class still without a full weekly slot is not loaded (review P2 #4): an empty pattern would never get meetings.
+  // Checked before the teacher, whose own check (wouldLoad) already leaves such a class out.
   if (!days.length || !start || !minutes) return { skip: 'pattern_missing' as Code };
+  const teacher = context.plan.teachers.find(entry => entry.row_id === plan.teacher_row);
+  if (!teacher || !keptTeachers(context).includes(teacher)) return { skip: 'teacher_unmatched' as Code };
   const room = plan.room_row ? context.state.rooms[plan.room_row] : undefined;
   // A room the admin named but the rooms step did not create stops the class: it would load without its room for good.
   if (plan.room_row && !room && decision(context, 'rooms', plan.room_row).room) return { skip: 'room_missing' as Code };

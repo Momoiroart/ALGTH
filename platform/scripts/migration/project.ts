@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import type { CourseLevel, SessionKind } from '../../packages/pay/src/index.ts';
 import { parseSessionTime, parseTimestamp } from '../import/history.ts';
 import type { Code } from './codes.ts';
@@ -10,6 +10,7 @@ import {
   suggestBranch, suggestKind, suggestPayLevel, type IsoDate,
 } from './parse.ts';
 import { keyedRef } from './refs.ts';
+import { teacherFullName } from './privacy.ts';
 import { holdsContact } from './screen.ts';
 import { TABS, type TabKey } from './tabs.ts';
 import type { Cell, Tab } from './workbook.ts';
@@ -58,17 +59,17 @@ const USUAL_MINUTES: ReadonlySet<number> = new Set([60, 90, 120, 180]);
 const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // A label that holds a link, an email or a run of 7+ digits (a phone) is never written (rule 12).
-// A written date is shown in the workbook only when it looks like a date; anything else shows as '?'.
-const DATE_LIKE = /^\d{1,2}[\s./-]?(?:[A-Za-z]{3,9}|\d{1,2})[\s./-]?\d{2,4}$/;
-const shownDate = (written: string) => { const text = written.trim(); return !text ? '' : DATE_LIKE.test(text) ? text : '?'; };
+// A written date shows in the workbook only as the date read from it (YYYY-MM-DD), else '?' (Claude P3 #4): the
+// written text itself never reaches the workbook.
+const shownDate = (written: string) => { const text = written.trim(); return !text ? '' : parseDdMonyy(text) ?? '?'; };
 /** A label shown in the workbook, or '' when it may hold a link, meeting ID, passcode or contact (rule 12). */
 const shownLabel = (label: string) => holdsContact(label) ? '' : label;
-// A teacher label that is 2+ words after a Kru/ครู/Teacher prefix may be a full name (section 10: display names only).
-const TEACHER_PREFIX = /^\s*(?:ครู|kru|teacher|t\.)\s*/iu;
 const SCHEDULE_PROBLEMS: readonly Code[] = ['weekday_derived', 'multi_day', 'pattern_missing', 'unusual_duration', 'start_date_suspect', 'end_date_suspect', 'slot_drift'];
 
 const cell = (row: readonly string[], index: number) => (row[index] ?? '').trim();
-const short = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex').slice(0, 12);
+/** A row ID from source text, keyed with the ref key (Claude P3 #5): a withheld label (a phone, a meeting ID) cannot be
+ * found again by hashing guesses. Stable across runs with the one ref key. */
+const keyedId = (key: Uint8Array, value: string) => createHmac('sha256', key).update(`algth:row-id:v1\u0000${value}`, 'utf8').digest('hex').slice(0, 12);
 const hashOf = (value: object) => createHash('sha256').update(JSON.stringify(value), 'utf8').digest('hex').slice(0, 16);
 /**
  * The parts of a class each decision tab depends on (review P3: a Sunday re-projection keeps the admin's decisions
@@ -214,6 +215,8 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     const candidate = (last !== null && last >= addDays(asOf, -42)) || startRecent || suggested || (startSuspect && !ended && hint !== 'closed');
     const problems: Code[] = [];
     if (codeProblem) problems.push(codeProblem);
+    // An odd class code is shown on the codes tab: withheld and flagged when it may hold a contact (Claude P3 #3).
+    if (code && holdsContact(code)) problems.push('name_review');
     if (derived) problems.push('weekday_derived');
     if (days.length > 1) problems.push('multi_day');
     if (!days.length || !time || time.minutes === null) problems.push('pattern_missing');
@@ -248,13 +251,13 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     // A unique, well-formed code keys the class; other rows get a content ID (allow-listed fields only).
     let rowId = `cls:${code}`;
     if (!keyedByCode({ codeProblem })) {
-      const base = `row:${short(JSON.stringify([code, writtenStart, writtenEnd, days, time, course, teacher.rowId]))}`;
+      const base = `row:${keyedId(key, JSON.stringify([code, writtenStart, writtenEnd, days, time, course, teacher.rowId]))}`;
       const seen = (contentIds.get(base) ?? 0) + 1;
       contentIds.set(base, seen);
       rowId = seen === 1 ? base : `${base}-${seen}`;
     }
     const rawLabel = cell(row, C.teacher), label = shownLabel(rawLabel);
-    if (label !== rawLabel || label.replace(TEACHER_PREFIX, '').trim().split(/[\s\p{Cf}]+/u).filter(Boolean).length >= 2) problems.push('name_review');
+    if (label !== rawLabel || teacherFullName(label)) problems.push('name_review');
     entries.push({
       rowId, code, codeProblem, course, courseKey: labelKey(course), level: suggestPayLevel(bothCourses), kind: suggestKind(bothCourses),
       start, writtenStart, end, writtenEnd, endSuspect, days, time, room: cell(row, C.room), roomKey: roomKey(cell(row, C.room)),
@@ -302,7 +305,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     const ids = new Map<string, string>(), plan: (PlanRow & Record<string, string | null>)[] = [], rows: Record<string, Cell>[] = [];
     for (const [source, group] of groups) {
       const extra = planExtra(group);
-      const rowId = `${prefix}:${short(source)}`, hash = hashOf({ row_id: rowId, ...extra }), diff = diffOf(rowId, hash);
+      const rowId = `${prefix}:${keyedId(key, `${tab}\u0000${source}`)}`, hash = hashOf({ row_id: rowId, ...extra }), diff = diffOf(rowId, hash);
       ids.set(source, rowId);
       plan.push({ row_id: rowId, ...extra, hash });
       const decisions = carried(tab, rowId, diff);
@@ -372,7 +375,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
       previous?.hashes.get(`${entry.rowId}#${part}`) === sections[part] ? carriedDecisions(tab, entry.rowId) : undefined;
     planClasses.push({ ...plan, hash });
     const shared = {
-      row_id: entry.rowId, code: entry.code, course: shownLabel(entry.course), branch: shownLabel(entry.branch), teacher: entry.label,
+      row_id: entry.rowId, code: shownLabel(entry.code), course: shownLabel(entry.course), branch: shownLabel(entry.branch), teacher: entry.label,
       days: dayNames(entry.days), start: entry.time ? formatHm(entry.time.start) : '', starts_on: shownDate(entry.writtenStart),
       ends_on: shownDate(entry.writtenEnd), suggested: entry.suggested ? 'yes' : 'no', diff,
     };
@@ -382,7 +385,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     const fixes = carriedFor('schedule', 'schedule');
     if (scheduleProblems.length || fixes) {
       schedule.push({
-        row_id: entry.rowId, code: entry.code, days: dayNames(entry.days), start: entry.time ? formatHm(entry.time.start) : '',
+        row_id: entry.rowId, code: shownLabel(entry.code), days: dayNames(entry.days), start: entry.time ? formatHm(entry.time.start) : '',
         minutes: entry.time?.minutes ?? '', starts_on: shownDate(entry.writtenStart), ends_on: shownDate(entry.writtenEnd), problems: scheduleProblems.join(' '),
         drift_days: entry.drift ? entry.drift.days.map(day => DAY[day - 1]).join('+') : '', drift_start: entry.drift ? formatHm(entry.drift.start) : '',
         drift_share: entry.drift?.share ?? '', diff, ...fixes,
@@ -436,7 +439,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     for (const day of a.days.filter(day => b.days.includes(day))) {
       const types = [a.teacherRow && a.teacherRow === b.teacherRow ? 'teacher' : '', roomOf(a) && roomOf(a) === roomOf(b) ? 'room' : ''].filter(Boolean);
       for (const type of types) {
-        const rowId = `clash:${short(JSON.stringify([a.rowId, b.rowId, type, day]))}`, hash = hashOf({ row_id: rowId }), diff = diffOf(rowId, hash);
+        const rowId = `clash:${keyedId(key, JSON.stringify([a.rowId, b.rowId, type, day]))}`, hash = hashOf({ row_id: rowId }), diff = diffOf(rowId, hash);
         planClashes.push({ row_id: rowId, hash });
         clashRows.push({ row_id: rowId, type, code_a: a.code, code_b: b.code, day: DAY[day - 1], start_a: formatHm(aStart), end_a: formatHm(aEnd), start_b: formatHm(bStart), end_b: formatHm(bEnd), diff });
       }

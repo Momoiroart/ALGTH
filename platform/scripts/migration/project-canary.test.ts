@@ -99,10 +99,13 @@ describe('R4 canary: project', () => {
           19: 'Pinklao', 20: '', 21: 'P003 P004', 25: '01Jan00', 29: '', 42: `'${PHONE}` },
         { 2: 'open', 5: ok('labelthree'), 6: 'Mars Academy', 7: '01Jul26', 8: 'CD34', 11: 'Tue', 17: 'Room 31', 18: '17.00-18.30',
           19: 'Pinklao', 20: '', 21: 'P005', 25: '', 29: '', 42: `'${PHONE}` },
+        // A course and a branch label that hold contacts, on a running class and a codes-tab class.
+        { 2: 'open', 5: ok('labelfour'), 6: `Python lin.ee/${cx('courselink')}`, 7: '20Sep26', 8: 'gh78', 11: 'Wed', 17: 'Room 4', 18: '10.00-11.30',
+          19: `Samyan ${cx('branchphone')} 081-222-3333`, 20: '', 21: '', 25: '', 29: '', 42: `'${PHONE}` },
       ]),
       registrations: file('registrations', join(folder, 'registrations.csv'), [
         { 1: 'P002', 7: `${ok('dupone')} ${cx('dupsurname')}` }, { 1: 'P002', 7: `${ok('duptwo')}` },
-        { 1: 'P004', 7: '', 13: `${ok('engonly')} ${cx('englastonly')}` }, { 1: 'P005', 7: `${ok('joined')}\u200B${cx('joinedsurname')}` },
+        { 1: 'P004', 7: '', 13: `${ok('engonly')} ${cx('englastonly')}` }, { 1: 'P005', 7: `ok${token.slice(0, 8)}\u200Bcx${token.slice(0, 8)}` },
       ]),
       applications: file('applications', join(folder, 'applications.csv'), [{ 2: `${ok('mailtwo')}@example.test`, 3: PHONE, 6: cx('appkeytwo') }]),
       feedback: file('feedback', join(folder, 'feedback.csv'), [
@@ -117,7 +120,8 @@ describe('R4 canary: project', () => {
     for (const name of names) expect(name).not.toContain(token);
     const written = names.filter(name => /\.(csv|json)$/.test(name)).map(name => readFileSync(join(out, name), 'utf8')).join('\n');
     expect(written.match(new RegExp(`cx[a-z0-9]*${token}`, 'g'))).toBeNull();
-    for (const secret of [PHONE, OTHER, OTHER.slice(1), 'P002', 'P003', 'zoom.us']) expect(written).not.toContain(secret);
+    for (const secret of [PHONE, OTHER, OTHER.slice(1), 'P002', 'P003', 'zoom.us', 'lin.ee', '081-222-3333', `cx${token.slice(0, 8)}`]) expect(written).not.toContain(secret);
+    expect(written).toContain(`ok${token.slice(0, 8)}`);
     // The allowed fields of these paths do flow, so the check above is not vacuous.
     for (const allowed of [ok('labelthree'), ok('duptwo'), ok('engonly')]) expect(written).toContain(allowed);
   });
