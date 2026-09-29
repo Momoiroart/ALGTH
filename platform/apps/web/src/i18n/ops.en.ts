@@ -89,7 +89,7 @@ export const opsEn = {
   pauseAgain: 'Pause again',
   pauseAgainHelp: 'Use only if the pupil can still sign in.',
   staffAccounts: 'Teacher accounts',
-  staffAccountsHelp: 'A teacher who leaves: pause the account the same day, and give each of their classes another teacher under Teacher and student assignments. Then open each remaining meeting, and each past one not yet reported, in the Calendar: Change this session, Teacher.',
+  staffAccountsHelp: 'A teacher who leaves: ask them to report every class they taught, pause the account the same day, and give each of their classes another teacher under Teacher and student assignments. Then open each remaining meeting in the Calendar: Change this session, Teacher. A past meeting not yet reported goes to whoever taught it.',
   staffLostPhoneHelp: 'A lost phone: pause the account the same day and resume it when the phone is replaced. Keep the class teacher.',
   accountActive: 'Active',
   pauseAgainStaffHelp: 'Use only if the teacher can still sign in.',
