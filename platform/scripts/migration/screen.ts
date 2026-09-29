@@ -11,9 +11,17 @@ const plain = (text: string) => text.normalize('NFKC').replace(/[\p{Cf}\p{Defaul
   .replace(/[。｡]/gu, '.').replace(/\s+/gu, ' ').trim();
 const fold = (text: string) => plain(text).toLowerCase();
 // Meeting services, and the words that introduce a passcode or a LINE contact (English and Thai). A passcode word
-// counts with digits glued to it too (Passcode4821, pw4821). 'line' and 'ไลน์' inside 'on-line', 'ออนไลน์' or
-// 'ออฟไลน์' are the Online branch, not LINE (Claude 04:22 P3 #1).
-const WORDS = /zoom|meet\.google|google\s?meet|\bmeet\b|jitsi|\bteams\b|webex|gather\.town|\b(?:pass(?:code|word|wd)?|pwd|pw)(?![a-z])|\bp\/w\b|(?<!\bon[- ]?)\bline\b|รหัส|ไอดี|(?<!ออน|ออฟ)ไลน์|ลิงก์|ลิ้งค์|ลิงค์|ลิ้ง|ซูม|พาส|มีท|ทีมส์/u;
+// counts with digits glued to it too (Passcode4821, pw4821). 'line' and 'ไลน์' inside 'on-line', 'On–line', 'on line',
+// 'ออนไลน์', 'ออน ไลน์' or 'ออฟไลน์' are the Online branch, not LINE (Claude 04:22 P3 #1, 05:17 P3 #4). But 'line' before
+// an ID or ':', '#', '=', '@', and 'on line' after a contact verb ('Contact on LINE: …', 'Find us on LINE …'), are a
+// LINE contact again (Claude 05:17 P2).
+const WORDS = new RegExp([
+  String.raw`zoom|meet\.google|google\s?meet|\bmeet\b|jitsi|\bteams\b|webex|gather\.town`,
+  String.raw`\b(?:pass(?:code|word|wd)?|pwd|pw)(?![a-z])|\bp\/w\b`,
+  String.raw`(?<!\bon[-–— ]?)\bline\b|\bline ?(?:id\b|[:#=@])`,
+  String.raw`(?:\b(?:add|contact|chat|message|msg|find|dm|text|call)|ติดต่อ|แอด|ทัก)(?: ?(?:us|me|kru|teacher|ครู))? ?on[-–— ]?line\b`,
+  String.raw`รหัส|ไอดี|(?<!ออน ?|ออฟ ?)ไลน์|ลิงก์|ลิ้งค์|ลิงค์|ลิ้ง|ซูม|พาส|มีท|ทีมส์`,
+].join('|'), 'u');
 // 'id' or 'pin' before a digit (Thai digits too), and 'code' before a token with a digit ('Room ID A', 'Room Pin',
 // 'Code Combat' pass).
 const LABELLED = /\b(?:id|pin) ?[:#=.-]? ?\p{Nd}|\bcode ?[:#=.-]? ?(?=[a-z0-9\p{Nd}-]{0,40}\p{Nd})[a-z0-9\p{Nd}-]{3,}/u;

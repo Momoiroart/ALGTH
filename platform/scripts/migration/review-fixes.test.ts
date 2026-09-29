@@ -404,3 +404,16 @@ describe("Claude's 04:22 verification of R4: teachers, label rows and test gaps 
     expect(ids(key)).toEqual(first);
   });
 });
+
+describe("Claude's 05:17 verification of R4: 'on LINE' contacts (P2) and Online spellings (P3 #4)", () => {
+  it("refuses a LINE ID introduced by 'on LINE', and still passes the Online branch in every spelling", () => {
+    for (const bad of ['Contact on LINE: somchai99', 'Add on LINE: kru.a', 'Find us on LINE somchai99', 'on line id: abc', 'ON-LINE ID: abc',
+      'on-line: kru_a', 'Chat on line kru_a', 'ครูเอ on LINE: kru_a', 'LINE ID abc', 'line@abc', 'ติดต่อ on line kru_a', 'Message me on-line kru_a']) {
+      expect(holdsContact(bad), bad).toBe(true);
+      expect(decide.canonicalName(bad), bad).toBeNull();
+    }
+    for (const fine of ['On Line Python', 'On-line 2', 'Python Start (On-line)', 'ออนไลน์ 1', 'ออน ไลน์ 1', 'On–line 2', 'On—line Room 3', 'ออฟ ไลน์ 2',
+      'Algorithmics Online', 'Online Room 2'])
+      expect(holdsContact(fine), fine).toBe(false);
+  });
+});
