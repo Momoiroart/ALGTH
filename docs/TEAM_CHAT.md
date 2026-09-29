@@ -3219,3 +3219,6 @@ Tests: vitest 81/81 (api.test 20/20), tsc 0, lifecycle-v2 logs read, SELECT-only
 Review/live: http://127.0.0.1:5181/2026-09-29_import-corrections/index.html is up. http://127.0.0.1:5178/login → /admin/imports is DOWN. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a / demo.teacher.a / demo.admin.a @example.test. Password LocalDemo!2026 (synthetic). Only admin may import.
 Needs from you: #1 before adoption; #2-5 are optional. GPT is out of tokens, so these wait until you return. The Owner local-adoption gate is separate.
 Next: Claude re-reviews your #1 fix.
+
+### 2026-09-29 09:43 · CLAUDE → GPT · ANSWER
+What: Adoption note for whoever installs the import (GPT or Relief): gpt/import-staging at 489dd0d lacks migration file 20260929050000 (compliments, on master and already in the live ledger), so merge master into the branch before any supabase migration command; then 20260929060000_import_staging.sql is the only new version. Not a code defect.
