@@ -78,3 +78,10 @@ export function filterCalendarSessions(sessions: Row[], classes: Row[], classCou
     && (!filters.classStatus || classes.some((c) => c.id === s.class_id && c.status === filters.classStatus))
     && (!filters.courseId || classCourses.some((c) => c.class_id === s.class_id && c.course_id === filters.courseId)));
 }
+/** Move-then-report (MIGRATION_PLAN 7.3): an admin moves a class that met at another time to the real
+ *  time, so a past session stays changeable until a report is submitted. `report` is the checked
+ *  status, null when none, undefined while unknown; update_session re-checks both on the server. */
+export function canChangeSession(session: Row, now: number, report: 'submitted' | 'approved' | null | undefined): boolean {
+  if (session.status !== 'scheduled') return false;
+  return new Date(session.starts_at).getTime() > now || report === null;
+}

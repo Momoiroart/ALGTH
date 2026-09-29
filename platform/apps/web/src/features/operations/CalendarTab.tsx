@@ -8,7 +8,7 @@ import { SessionCalendar } from './SessionCalendar';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { RoomManager } from './RoomManager';
-import { bangkokDay, bangkokMonth, filterCalendarSessions, isValidCalendarMonth, type CalendarFilters } from './calendarModel';
+import { bangkokDay, bangkokMonth, canChangeSession, filterCalendarSessions, isValidCalendarMonth, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
@@ -164,7 +164,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           </dl>
           {unavailableText && <p role="alert" className="ops-flag ops-calendar-dialog-unavailable">{unavailableText}</p>}
           {dialogError && <p ref={dialogErrorElement} tabIndex={-1} role="alert" className="ops-flag">{dialogError}</p>}
-          {admin && selected.status === 'scheduled' && new Date(selected.starts_at).getTime() > now && <fieldset disabled={mutationsDisabled} className="ops-workspace">
+          {admin && canChangeSession(selected, now, reportStatus.isSuccess ? reportStatus.data : undefined) && <fieldset disabled={mutationsDisabled} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.manage}</summary><form className="ops-form-grid" key={selected.id} onSubmit={(e) => {
               e.preventDefault(); const form = new FormData(e.currentTarget);
               dialogAction(() => rpc('update_session', { p_id: selected.id, p_starts_at: bangkokInputToIso(String(form.get('start'))), p_ends_at: bangkokInputToIso(String(form.get('end'))), p_room: form.get('room') || null, p_teacher: form.get('teacher') }));

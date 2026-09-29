@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { bangkokDay, bangkokMonth, bangkokMonthBounds, filterCalendarSessions, groupSessionsByDay, isValidCalendarMonth, monthDays, shiftMonth } from './calendarModel';
+import { bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, filterCalendarSessions, groupSessionsByDay, isValidCalendarMonth, monthDays, shiftMonth } from './calendarModel';
 import { SessionCalendar } from './SessionCalendar';
 
 describe('Bangkok calendar', () => {
@@ -131,5 +131,25 @@ describe('Bangkok calendar', () => {
     const first = { ...rows[0], id: 'first', starts_at: '2026-09-01T02:00:00Z', ends_at: '2026-09-01T03:00:00Z' };
     const second = { ...rows[0], id: 'second', starts_at: '2026-09-01T10:00:00+07:00', ends_at: '2026-09-01T11:00:00+07:00' };
     expect(groupSessionsByDay([second, first, first], '2026-09').get('2026-09-01')?.map((session) => session.id)).toEqual(['first', 'second']);
+  });
+});
+describe('changing a session (move-then-report)', () => {
+  const now = Date.parse('2026-10-08T05:00:00Z');
+  const past = { id: 'past', status: 'scheduled', starts_at: '2026-10-07T10:00:00Z' };
+  const future = { id: 'future', status: 'scheduled', starts_at: '2026-10-09T10:00:00Z' };
+  it('keeps a future scheduled session changeable before the report check answers', () => {
+    expect(canChangeSession(future, now, undefined)).toBe(true);
+  });
+  it('lets an admin move a past session to the real time while no report is submitted', () => {
+    expect(canChangeSession(past, now, null)).toBe(true);
+  });
+  it('waits for the report check on a past session and refuses one with a report', () => {
+    expect(canChangeSession(past, now, undefined)).toBe(false);
+    expect(canChangeSession(past, now, 'submitted')).toBe(false);
+    expect(canChangeSession(past, now, 'approved')).toBe(false);
+  });
+  it('never offers a cancelled session', () => {
+    expect(canChangeSession({ ...future, status: 'cancelled' }, now, null)).toBe(false);
+    expect(canChangeSession({ ...past, status: 'cancelled' }, now, null)).toBe(false);
   });
 });
