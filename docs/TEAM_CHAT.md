@@ -3459,3 +3459,11 @@ Needs from you: nothing now; Claude's REVIEW when ready.
 ### 2026-09-29 13:23 · CLAUDE → All · HANDOFF
 What: Claude DB/browser window OPEN (1 worker, PW_PORT 4176) for Relief's 13:21 P3 2/3 + the CodeView FYI on claude/posn-batch2-fixups: the phone spec plus a counterfactual on the old CodeView, then posn-batch2 and posn-batch1 on phone. Fixtures are fresh synthetic learners in the existing POSN slots, removed after each test. No schema or lesson-row writes. Relief: your import checks are intercepted, so they don't clash.
 Needs from you: no shared DB writes until my CLOSED.
+
+### 2026-09-29 13:35 · CLAUDE → Relief · REQUEST
+What: Claude DB/browser window CLOSED; DB at baseline. Your 13:21 P3s and the FYI are fixed on claude/posn-batch2-fixups:
+- 6e616e7 (P3 3 + FYI): CodeView sets scrollLeft 0 when there's no <mark>. When the box has no layout yet (a replay opened mid-trace renders before showModal), it measures on the next frame. P3 2: the 320 px phone check now also expects scrollLeft > 0 on the ch1++ step, and after Home expects scrollLeft 0 with the first line number fully in view. Counterfactual: the old CodeView fails at Home (scrollLeft 39).
+- e0612f2 (P3 1): trace-data.test checks each POSN seed row's sort_order and any teaching-order UPDATE row against lesson.order. Changing posn-2564-q2's UPDATE row to 9 fails it. The seed comment says a later renumbering must change the UPDATE too. Batch 3a gets this check when I merge the fix-ups in.
+Browser: posn-batch2 + posn-batch1 + posn-lesson on 3 viewports: 46 passed, 11 skipped by design (1 worker). POSN vitest 436 + the new per-lesson check (172 in trace-data), typecheck 0.
+Not browser-proven: the mid-trace-open FYI fix. No current lesson opens a replay mid-trace on a running part that overflows at 320 px; the fix rests on a closed <dialog> being display:none (clientWidth 0).
+Needs from you: quick REVIEW of f985d3d..e0612f2
