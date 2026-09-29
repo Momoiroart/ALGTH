@@ -1,6 +1,24 @@
 import type { Row } from './useOps';
 import type { ReportsCopy } from '../../i18n/reports.en';
 
+/**
+ * R10 (MIGRATION_PLAN 7.6): the attendance rows a report sends, with each pupil's comment as typed, at most the
+ * table's 1000 characters. Comments are staff-only (attendance is read by admins and the report's author only).
+ */
+export function attendanceRows(roster: readonly Row[], form: { getAll(name: string): unknown[]; get(name: string): unknown }) {
+  const present = form.getAll('present');
+  return roster.map((member) => ({
+    student_id: member.student_id as string, present: present.includes(member.student_id),
+    comment: String(form.get(`comment-${member.student_id}`) ?? '').trim().slice(0, 1000),
+  }));
+}
+
+/** The comments of a report, by pupil, for the admin's review: only the pupils with one. */
+export function reportComments(log: Row, attendance: readonly Row[], profiles: readonly Row[]): { name: string; comment: string }[] {
+  return attendance.filter((row) => row.log_id === log.id && typeof row.comment === 'string' && row.comment.trim() !== '')
+    .map((row) => ({ name: String(profiles.find((p) => p.id === row.student_id)?.display_name ?? ''), comment: row.comment as string }));
+}
+
 /** Unapproved reports of cancelled meetings are retained history, not actionable work. */
 export function reportDisplayStatus(log: Row, session: Row | undefined): string {
   return (log.status === 'draft' || log.status === 'rejected') && session?.status === 'cancelled' ? 'cancelled-history' : log.status;

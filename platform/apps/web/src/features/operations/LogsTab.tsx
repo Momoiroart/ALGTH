@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -7,7 +7,7 @@ import { formatBangkok } from './domain';
 import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
-import { reportableSessions, hasNoPayTemplate, urgentClassError, reportDisplayStatus } from './reportModel';
+import { attendanceRows, reportableSessions, reportComments, hasNoPayTemplate, urgentClassError, reportDisplayStatus } from './reportModel';
 import { addReportSelection, reportSelection } from './reportSelectionModel';
 import { SessionCalendar } from './SessionCalendar';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
@@ -168,10 +168,13 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   const roster = data.class_members.filter((m) => m.org_id === session.org_id && m.class_id === session.class_id && new Date(m.joined_at).getTime() <= new Date(session.ends_at).getTime());
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const [open, setOpen] = useState(initiallyOpen);
+  const ids = useId();
+  // R10: each pupil's comment, staff-only; the saved one is the starting text.
+  const commentOf = (studentId: string) => String(data.attendance.find(a => a.log_id === existing?.id && a.student_id === studentId)?.comment ?? '');
 
   async function save(form: HTMLFormElement, submit: boolean) {
     const f = new FormData(form);
-    const attendance = roster.map((m) => ({ student_id: m.student_id, present: f.getAll('present').includes(m.student_id), comment: data.attendance.find(a => a.log_id === existing?.id && a.student_id === m.student_id)?.comment ?? '' }));
+    const attendance = attendanceRows(roster, f);
     const lessons = String(f.get('lessons') || '').split(/[,\s]+/).map((x) => x.trim()).filter(Boolean);
     await run(async () => {
       const saved = await rpc('save_teaching_log', {
@@ -196,6 +199,15 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
             <label key={m.student_id}><input type="checkbox" name="present" value={m.student_id} defaultChecked={existing ? data.attendance.some(a => a.log_id === existing.id && a.student_id === m.student_id && a.present) : true} />{name(m.student_id)}</label>
           ))}
         </fieldset>}
+        {roster.length > 0 && <details className="ops-panel report-comments" open={roster.some((m) => commentOf(m.student_id) !== '')}>
+          <summary>{copy.pupilComments}</summary>
+          <p className="ops-muted" id={`${ids}-comment-help`}>{copy.pupilCommentsHelp}</p>
+          {roster.map((m) => (
+            <label key={m.student_id} className="ops-field">{name(m.student_id)}
+              <textarea name={`comment-${m.student_id}`} rows={2} maxLength={1000} defaultValue={commentOf(m.student_id)} aria-describedby={`${ids}-comment-help`} />
+            </label>
+          ))}
+        </details>}
         <label className="ops-field">{copy.guests}<input type="number" name="guests" min={0} max={50} defaultValue={existing?.guests ?? 0} /></label>
         <label className="ops-check"><input type="checkbox" name="english" defaultChecked={existing?.english} />{copy.english}</label>
         <label className="ops-check"><input type="checkbox" name="ta" defaultChecked={existing?.is_ta} />{copy.ta}</label>
@@ -236,6 +248,10 @@ function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
       {s && data.classes.some(c => c.id === s.class_id && c.needs_admin_review === true && !c.declined_at) && <p className="report-notice report-class-pending">{reportCopy.classPending}{' '}<Link to={`/admin/classes?class=${s.class_id}`}>{reportCopy.confirmOrDeclineClass}</Link></p>}
       <p>{copy.present}: {log.present}/{log.total} · {log.lessons.join(', ')}{log.english ? ` · ${copy.english}` : ''}{log.is_ta ? ` · ${copy.ta}` : ''}</p>
       {log.note && <p className="ops-muted">{log.note}</p>}
+      {reportComments(log, data.attendance, data.profiles).length > 0 && <details className="report-comments-review">
+        <summary>{copy.pupilCommentsReview} ({reportComments(log, data.attendance, data.profiles).length})</summary>
+        <ul>{reportComments(log, data.attendance, data.profiles).map((row, i) => <li key={i}><strong>{row.name}</strong>: {row.comment}</li>)}</ul>
+      </details>}
       <div className="ops-evidence" role="status">
         <b>{copy.evidence}:</b>{' '}
         {evidence.data ? (evidence.data.matches ? copy.evidenceOk : evidence.data.flags.map((f) => copy.flags[f] ?? f).join(' · ')) : evidence.isError ? reportCopy.reviewError : copy.loading}
