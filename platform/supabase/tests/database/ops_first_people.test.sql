@@ -1,0 +1,348 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=public,extensions,pg_catalog;
+select plan(100);
+
+-- Ops-first migration, C2 (contract K9-K13) and C3 (K14): people without a login (roster_only), person_refs,
+-- the no-login address backstop, guards G1-G7 and the service functions (docs/MIGRATION_PLAN.md section 6;
+-- docs/MIGRATION_CORE_DESIGN.md r2 sections 2.2, 3 and 6). Written from the contract, not from the migration.
+-- Where the contract fixes no message, only the SQLSTATE is asserted; where it fixes no SQLSTATE either
+-- (G3, G4, G5 and a few input checks), the plausible refusal codes are accepted and anything else, including
+-- no error at all, fails. Seed people: 1 admin A (+teacher), 2 teacher of class A, 3 teacher of other class,
+-- 4 and 5 pupils, 6 parent A, 7 frozen admin, 8 admin B, 9 pupil B. Synthetic fixtures use ...09xx ids.
+-- Everything rolls back.
+
+-- Runs a statement that yields one value; returns the value, or the error, so a broken call fails one
+-- assertion instead of aborting the file.
+create function pg_temp.try(statement text) returns text language plpgsql as $t$
+declare v text;
+begin execute statement into v; return coalesce(v,'<null>');
+exception when others then return 'error '||sqlstate||': '||sqlerrm; end $t$;
+create function pg_temp.sqlstate_of(statement text) returns text language plpgsql as $t$
+begin execute statement; return 'no error';
+exception when others then return sqlstate; end $t$;
+create function pg_temp.pupil_row(p_user text,p_ref text,p_name text default 'Test Pupil',p_kind text default 'student') returns jsonb
+language sql as $t$ select jsonb_build_array(jsonb_build_object('user_id',p_user,'kind',p_kind,'status','roster_only','display_name',p_name,'source_ref',p_ref)) $t$;
+create function pg_temp.pupils() returns jsonb language sql as $t$ select '[
+ {"user_id":"00000000-0000-4000-8000-000000000902","kind":"student","status":"roster_only","display_name":"Test Pupil 2","source_ref":"reg:0000000000000902"},
+ {"user_id":"00000000-0000-4000-8000-000000000906","kind":"student","status":"roster_only","display_name":"Test Pupil 6","source_ref":"reg:0000000000000906"}]'::jsonb $t$;
+create function pg_temp.members() returns jsonb language sql as $t$ select '[
+ {"class_ref":"classdb:tp901","person_ref":"reg:0000000000000902","joined_at":"2026-09-05T09:00:00+07:00"},
+ {"class_ref":"classdb:tp901","person_ref":"reg:0000000000000906","joined_at":"2026-09-05T09:00:00+07:00"}]'::jsonb $t$;
+-- Row keys for upsert_class_records: the contract names no keys, so these use the class column names, with
+-- the teacher given as teacher_id (an account id) or teacher_ref (a linked person ref).
+create function pg_temp.class_rows() returns jsonb language sql as $t$ select '[
+ {"source_ref":"classdb:tp901","name":"tp901 Test Course Sat 09:00","code":"tp901","branch":"Online","learning_platform":"algonova",
+  "weekly_pattern":[{"day":6,"start":"09:00","minutes":90,"room_id":"e0000000-0000-4000-8000-000000000901"}],
+  "starts_on":"2026-09-05","ends_on":"2026-12-26","status":"active","teacher_id":"00000000-0000-4000-8000-000000000002"},
+ {"source_ref":"classdb:tp902","name":"tp902 Test Course Sun 13:00","code":"tp902","branch":"Online","learning_platform":"algonova",
+  "weekly_pattern":[{"day":7,"start":"13:00","minutes":60}],
+  "starts_on":"2026-09-06","status":"active","teacher_ref":"app:0000000000000002"}]'::jsonb $t$;
+create function pg_temp.people_counts(p_ids uuid[]) returns text language plpgsql as $t$
+begin return concat_ws('|',(select count(*) from public.profiles where id=any(p_ids)),(select count(*) from public.student_profiles where user_id=any(p_ids)),
+ (select count(*) from public.user_roles where user_id=any(p_ids)),(select count(*) from public.person_refs where person_id=any(p_ids))); end $t$;
+create temp table marks(label text primary key, id bigint) on commit drop;
+
+-- Synthetic Auth users, as Edge E5 would leave them (and bad variants for the backstop).
+insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,phone,banned_until,created_at,updated_at)
+select '00000000-0000-0000-0000-000000000000',('00000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'authenticated','authenticated',email,pw,confirmed,phone,banned,created,created
+from (values
+ (901,'a0000000-0000-4000-8000-000000000901@nologin.algorithmics.invalid','$2a$10$synthetic.hash.901',null::timestamptz,null::text,now()+interval '100 years',now()),
+ (902,'a0000000-0000-4000-8000-000000000902@nologin.algorithmics.invalid','$2a$10$synthetic.hash.902',null,null,now()+interval '100 years',now()),
+ (903,'a0000000-0000-4000-8000-000000000903@nologin.algorithmics.invalid','$2a$10$synthetic.hash.903',null,null,now()+interval '100 years',now()),
+ (904,'a0000000-0000-4000-8000-000000000904@nologin.algorithmics.invalid','$2a$10$synthetic.hash.904',null,null,now()+interval '100 years',now()),
+ (905,'test.adult.905@example.test','$2a$10$synthetic.hash.905',now(),null,null,now()),
+ (906,'a0000000-0000-4000-8000-000000000906@nologin.algorithmics.invalid',null,null,null,now()+interval '100 years',now()-interval '2 hours'),
+ (907,'a0000000-0000-4000-8000-000000000907@nologin.algorithmics.invalid',null,null,null,now()+interval '100 years',now()),
+ (911,'a0000000-0000-4000-8000-000000000911@nologin.algorithmics.invalid','x',null,null,null,now()),
+ (912,'a0000000-0000-4000-8000-000000000912@nologin.algorithmics.invalid','x',now(),null,now()+interval '100 years',now()),
+ (913,'test.pupil.913@nologin.algorithmics.invalid','x',null,null,now()+interval '100 years',now()),
+ (914,'a0000000-0000-4000-8000-000000000914@students.algorithmics.invalid','x',null,null,now()+interval '100 years',now()),
+ (915,'a0000000-0000-4000-8000-000000000915@nologin.algorithmics.invalid','x',null,'10000000915',now()+interval '100 years',now()),
+ (916,'a0000000-0000-4000-8000-000000000916@nologin.algorithmics.invalid','x',null,null,now()+interval '10 years',now()),
+ (917,'a0000000-0000-1000-8000-000000000917@nologin.algorithmics.invalid','x',null,null,now()+interval '100 years',now()),
+ (918,'a0000000-0000-4000-8000-000000000918@nologin.algorithmics.invalid.example.test','x',null,null,now()+interval '100 years',now()),
+ (921,'a0000000-0000-4000-8000-000000000921@nologin.algorithmics.invalid','x',null,null,now()+interval '100 years',now()),
+ (922,'a0000000-0000-4000-8000-000000000922@nologin.algorithmics.invalid','x',null,null,now()+interval '100 years',now()),
+ (923,'a0000000-0000-4000-8000-000000000923@nologin.algorithmics.invalid','x',null,null,now()+interval '100 years',now()),
+ (941,'a0000000-0000-4000-8000-000000000941@nologin.algorithmics.invalid','x',null,null,now()+interval '100 years',now()-interval '2 hours'),
+ (942,'a0000000-0000-4000-8000-000000000942@nologin.algorithmics.invalid','x',null,null,now()+interval '100 years',now()),
+ (943,'test.orphan.943@example.test','x',null,null,null,now()-interval '2 hours')) v(n,email,pw,confirmed,phone,banned,created);
+
+-- K9 status values, checked with triggers off so only the CHECK speaks.
+set local session_replication_role = replica;
+select lives_ok($$insert into public.profiles(id,org_id,display_name,status) values('00000000-0000-4000-8000-000000000907','11111111-1111-4111-8111-111111111111','Test Pupil 7','roster_only')$$,
+ 'the status check accepts roster_only');
+select throws_ok(format($$update public.profiles set status=%L where id='00000000-0000-4000-8000-000000000907'$$,s),'23514',null,'the status check rejects '||s)
+ from unnest(array['deleted','history_only']) s;
+delete from public.profiles where id='00000000-0000-4000-8000-000000000907';
+set local session_replication_role = origin;
+select ok(regexp_replace(pg_get_functiondef('public.current_org()'::regprocedure),'\s','','g') like '%status=''active''%',
+ 'current_org() still admits only active accounts (K9 pin: never rewritten to <>''frozen'')');
+select col_is_null('public','student_profiles','username','student_profiles.username may be NULL until a login is given (K10)');
+select is((select relrowsecurity from pg_class where oid=to_regclass('public.person_refs')),true,'person_refs exists with RLS enabled (K11)');
+select is((select string_agg(r||':'||p,',' order by r,p) from unnest(array['anon','authenticated']) r cross join unnest(array['SELECT','INSERT','UPDATE','DELETE']) p
+ where has_table_privilege(r,to_regclass('public.person_refs')::oid,p)),'authenticated:SELECT',
+ 'browser roles may only read person_refs; writes go through definer functions');
+select is(pg_temp.try($$select public.nologin_email_domain()$$),'nologin.algorithmics.invalid','the no-login domain comes from nologin_email_domain() (K12)');
+select is((select coalesce(string_agg(g.fn,',' order by g.fn),'') from (values ('profiles','guard_profile_status'),('profiles','audit_profile_status'),
+  ('user_roles','guard_no_login_roles'),('student_profiles','guard_student_username'),('guardian_links','guard_no_login_links'),
+  ('parent_invites','guard_no_login_invites'),('class_members','guard_member_status')) g(tbl,fn)
+ where not exists(select 1 from pg_trigger t join pg_proc p on p.oid=t.tgfoid where t.tgrelid=('public.'||g.tbl)::regclass and g.fn in (t.tgname,p.proname) and not t.tgisinternal)),'',
+ 'guards G1-G7 are installed on their tables (by trigger or function name) (K13)');
+select is((select coalesce(string_agg(p.proname||'/'||r,',' order by p.proname,r),'') from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+ cross join unnest(array['anon','authenticated']) r where n.nspname='public' and has_function_privilege(r,p.oid,'execute') and p.proname in
+ ('guard_profile_status','audit_profile_status','guard_no_login_roles','guard_student_username','guard_no_login_links','guard_no_login_invites','guard_member_status')),'',
+ 'browser roles cannot execute the guard functions');
+
+-- K14: definer functions for service_role only; the actor is re-checked inside.
+create temp table k14 on commit drop as select p.oid,p.proname,p.prosecdef,p.proconfig,p.proargnames from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+ where n.nspname='public' and p.proname in ('upsert_class_records','lookup_person_refs','link_person_ref','record_people_without_login','add_class_members_by_ref','nologin_orphans');
+select is((select string_agg(distinct proname,',' order by proname) from k14),
+ 'add_class_members_by_ref,link_person_ref,lookup_person_refs,nologin_orphans,record_people_without_login,upsert_class_records','all six K14 service functions exist');
+select is((select coalesce(string_agg(proname,','),'') from k14 where not has_function_privilege('service_role',oid,'execute')),'','the service role can execute every K14 function');
+select is((select coalesce(string_agg(proname||'/'||r,',' order by proname,r),'') from k14 cross join unnest(array['anon','authenticated']) r where has_function_privilege(r,oid,'execute')),'',
+ 'anon and authenticated cannot execute any K14 function (the CLI goes through Relief''s wrappers)');
+select is((select coalesce(string_agg(proname,','),'') from k14 where not prosecdef or proconfig is distinct from array['search_path=pg_catalog'] or proargnames[1] is distinct from 'p_actor'),'',
+ 'every K14 function is a fixed-path security definer whose first argument is p_actor');
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+select throws_ok($$select * from public.lookup_person_refs('00000000-0000-4000-8000-000000000001',array['reg:0000000000000901'])$$,'42501',null,
+ 'even an admin browser session cannot call a K14 function directly');
+reset role;
+select set_config('request.jwt.claim.sub','',true);
+
+-- Owner-level fixtures: a roster_only pupil (G1 lets definer-level code insert it), and an active adult.
+select lives_ok($$insert into public.profiles(id,org_id,display_name,status) values('00000000-0000-4000-8000-000000000901','11111111-1111-4111-8111-111111111111','Test Pupil 1','roster_only');
+ insert into public.student_profiles(user_id,org_id,username) values('00000000-0000-4000-8000-000000000901','11111111-1111-4111-8111-111111111111',null);
+ insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000901','11111111-1111-4111-8111-111111111111','student');
+ insert into public.person_refs(org_id,source_ref,person_id) values('11111111-1111-4111-8111-111111111111','reg:0000000000000901','00000000-0000-4000-8000-000000000901')$$,
+ 'owner-level code records a roster_only pupil with no username, the student role and a reg: ref');
+insert into public.profiles(id,org_id,display_name) values('00000000-0000-4000-8000-000000000905','11111111-1111-4111-8111-111111111111','Test Pupil 5b');
+insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000905','11111111-1111-4111-8111-111111111111','student');
+-- K11 ref format: reg:<16 hex> or app:<16 hex> (keyed hashes, never raw ids).
+select throws_ok(format($$insert into public.person_refs(org_id,source_ref,person_id) values('11111111-1111-4111-8111-111111111111',%L,'00000000-0000-4000-8000-000000000905')$$,r),
+ '23514',null,'person_refs rejects '||label)
+ from (values ('another prefix','pid:0000000000000905'),('15 hex digits','reg:000000000000905'),('a non-hex digit','reg:000000000000090g')) t(label,r);
+
+-- link_person_ref: an existing account (a teacher from provision-teacher) gets an old-system key.
+insert into marks select 'link',coalesce(max(id),0) from public.audit_log;
+set local role service_role;
+select lives_ok($$select public.link_person_ref('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','app:0000000000000002')$$,
+ 'an admin links a teacher account to its application ref');
+reset role;
+select is((select count(*)::integer from public.audit_log where id>(select id from marks where label='link') and action='person.ref_linked' and actor_id='00000000-0000-4000-8000-000000000001'),1,
+ 'the link is audited as person.ref_linked with the admin as actor');
+set local role service_role;
+select lives_ok($$select public.link_person_ref('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','app:0000000000000002')$$,
+ 'linking the same ref to the same person again is a no-op');
+select throws_ok($$select public.link_person_ref('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000003','app:0000000000000002')$$,
+ '23505',null,'a ref already linked to another person is refused');
+select throws_ok($$select public.link_person_ref('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000003','app:0000000000000003')$$,
+ '42501',null,'a teacher actor cannot link refs');
+select matches(pg_temp.sqlstate_of($$select public.link_person_ref('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000009','reg:0000000000000009')$$),
+ '^(42501|22023|23503)$','an admin cannot link a person of another school');
+reset role;
+select is((select string_agg(org_id||'|'||person_id,',') from public.person_refs where source_ref='app:0000000000000002'),
+ '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000002','exactly one ref row, in the admin''s school, for the teacher');
+
+-- upsert_class_records: imported classes keyed by source_ref; later admin edits are never overwritten.
+insert into public.rooms(id,org_id,name,branch,active) values
+ ('e0000000-0000-4000-8000-000000000901','11111111-1111-4111-8111-111111111111','Test Room 901','Online',true),
+ ('e0000000-0000-4000-8000-000000000902','11111111-1111-4111-8111-111111111111','Test Room 902','Online',false),
+ ('e0000000-0000-4000-8000-000000000903','22222222-2222-4222-8222-222222222222','Test Room 903','Online',true);
+insert into marks select 'upsert',coalesce(max(id),0) from public.audit_log;
+set local role service_role;
+select is(pg_temp.try($$select string_agg(source_ref||'|'||created,',' order by source_ref) from public.upsert_class_records('00000000-0000-4000-8000-000000000001',pg_temp.class_rows())$$),
+ 'classdb:tp901|true,classdb:tp902|true','the service role loads two algonova classes');
+reset role;
+select is((select count(*)::integer from public.audit_log where id>(select id from marks where label='upsert')),1,'the load writes one audit row per call');
+select is(pg_temp.try($$select row(name,code,branch,learning_platform,teacher_id,status,starts_on,ends_on,weekly_pattern)::text from public.classes where org_id='11111111-1111-4111-8111-111111111111' and source_ref='classdb:tp901'$$),
+ row('tp901 Test Course Sat 09:00','tp901','Online','algonova','00000000-0000-4000-8000-000000000002'::uuid,'active','2026-09-05'::date,'2026-12-26'::date,
+  '[{"day":6,"start":"09:00","minutes":90,"room_id":"e0000000-0000-4000-8000-000000000901"}]'::jsonb)::text,
+ 'every field of the class is stored as given, with source_ref set');
+select is(pg_temp.try($$select row(teacher_id,starts_on,ends_on)::text from public.classes where org_id='11111111-1111-4111-8111-111111111111' and source_ref='classdb:tp902'$$),
+ row('00000000-0000-4000-8000-000000000002'::uuid,'2026-09-06'::date,null::date)::text,'a teacher given by linked ref resolves to that teacher');
+update public.classes set name='tp901 renamed by admin' where org_id='11111111-1111-4111-8111-111111111111' and source_ref='classdb:tp901';
+create temp table class_count on commit drop as select count(*) n from public.classes where org_id='11111111-1111-4111-8111-111111111111';
+set local role service_role;
+select is(pg_temp.try($$select string_agg(u.source_ref||'|'||(u.class_id=c.id)||'|'||u.created,',' order by u.source_ref)
+ from public.upsert_class_records('00000000-0000-4000-8000-000000000001',pg_temp.class_rows()) u
+ join public.classes c on c.org_id='11111111-1111-4111-8111-111111111111' and c.source_ref=u.source_ref$$),
+ 'classdb:tp901|true|false,classdb:tp902|true|false','a re-run returns the same class ids, marked not created');
+reset role;
+select is((select count(*) from public.classes where org_id='11111111-1111-4111-8111-111111111111'),(select n from class_count),'a re-run adds no class');
+select is((select name from public.classes where org_id='11111111-1111-4111-8111-111111111111' and source_ref='classdb:tp901'),'tp901 renamed by admin',
+ 'a re-run never overwrites an admin edit');
+set local role service_role;
+select throws_ok(format($$select * from public.upsert_class_records('00000000-0000-4000-8000-000000000001',%L::jsonb)$$,
+ jsonb_build_array(jsonb_build_object('source_ref','classdb:tp9'||n,'name','Test Class '||n,'code','tp9'||n,'branch','Online','learning_platform','algonova',
+  'weekly_pattern',jsonb_build_array(jsonb_build_object('day',1,'start','17:00','minutes',60,'room_id',room)),'status','active','teacher_id','00000000-0000-4000-8000-000000000002'))),
+ '22023',null,'a slot room that '||label||' is refused')
+ from (values (11,'does not exist','e0000000-0000-4000-8000-000000000999'),(12,'is inactive','e0000000-0000-4000-8000-000000000902'),
+  (13,'belongs to another school','e0000000-0000-4000-8000-000000000903')) t(n,label,room);
+select throws_ok($$select * from public.upsert_class_records('00000000-0000-4000-8000-000000000002',pg_temp.class_rows())$$,'42501',null,'a teacher actor cannot load classes');
+select throws_ok($$select * from public.upsert_class_records('00000000-0000-4000-8000-000000000007',pg_temp.class_rows())$$,'42501',null,'a frozen admin actor cannot load classes');
+select matches(pg_temp.sqlstate_of($$select * from public.upsert_class_records('00000000-0000-4000-8000-000000000001','[{"source_ref":"classdb:tp914","name":"Test Class 914","code":"tp914","branch":"Online","learning_platform":"algonova","weekly_pattern":[],"status":"active","teacher_id":"00000000-0000-4000-8000-000000000005"}]')$$),
+ '^(42501|22023)$','a class cannot be loaded with a pupil as its teacher');
+reset role;
+
+-- record_people_without_login: pupils only in Phase 1; the Auth row must be a K12 placeholder.
+insert into marks select 'record',coalesce(max(id),0) from public.audit_log;
+set local role service_role;
+select is(pg_temp.try($$select string_agg(source_ref||'|'||person_id||'|'||created,',' order by source_ref) from public.record_people_without_login('00000000-0000-4000-8000-000000000001',pg_temp.pupils())$$),
+ 'reg:0000000000000902|00000000-0000-4000-8000-000000000902|true,reg:0000000000000906|00000000-0000-4000-8000-000000000906|true',
+ 'the service role records two pupils without a login (a stored password does not matter)');
+reset role;
+select is((select row(p.org_id,p.display_name,p.status,s.username,(select array_agg(r.role) from public.user_roles r where r.user_id=p.id),
+  (select array_agg(f.source_ref) from public.person_refs f where f.person_id=p.id))::text
+ from public.profiles p join public.student_profiles s on s.user_id=p.id and s.org_id=p.org_id where p.id='00000000-0000-4000-8000-000000000902'),
+ row('11111111-1111-4111-8111-111111111111'::uuid,'Test Pupil 2','roster_only',null::text,array['student'],array['reg:0000000000000902'])::text,
+ 'profile, student row without a username, the student role only, and the ref are written');
+select ok((select count(*) from public.audit_log where id>(select id from marks where label='record') and actor_id='00000000-0000-4000-8000-000000000001')>0,
+ 'recording people is audited with the admin as actor');
+create temp table people_before on commit drop as select pg_temp.people_counts(array['00000000-0000-4000-8000-000000000902','00000000-0000-4000-8000-000000000906','00000000-0000-4000-8000-000000000903']::uuid[]) v;
+set local role service_role;
+select is(pg_temp.try($$select string_agg(source_ref||'|'||person_id||'|'||created,',' order by source_ref) from public.record_people_without_login('00000000-0000-4000-8000-000000000001',pg_temp.pupils())$$),
+ 'reg:0000000000000902|00000000-0000-4000-8000-000000000902|false,reg:0000000000000906|00000000-0000-4000-8000-000000000906|false',
+ 'a replay returns the same people, marked not created');
+select is(pg_temp.try($$select person_id||'|'||created from public.record_people_without_login('00000000-0000-4000-8000-000000000001',pg_temp.pupil_row('00000000-0000-4000-8000-000000000903','reg:0000000000000902','Test Pupil 3'))$$),
+ '00000000-0000-4000-8000-000000000902|false','a known ref with a spare Auth user returns the existing pupil');
+reset role;
+select is(pg_temp.people_counts(array['00000000-0000-4000-8000-000000000902','00000000-0000-4000-8000-000000000906','00000000-0000-4000-8000-000000000903']::uuid[]),
+ (select v from people_before),'replays write nothing (the spare Auth user gets no profile)');
+set local role service_role;
+select throws_ok(format($$select * from public.record_people_without_login('00000000-0000-4000-8000-000000000001',%L::jsonb)$$,pg_temp.pupil_row(u,'reg:'||lpad(n::text,16,'0'))),
+ '42501',null,'the no-login backstop refuses an Auth user that '||label)
+ from (values (911,'is not banned'),(912,'has a confirmed email'),(913,'has a local part that is not a uuid'),(914,'uses the student login domain'),
+  (915,'has a phone number'),(916,'is banned for only 10 years'),(917,'has a uuid local part that is not v4'),(918,'uses a look-alike domain')) t(n,label)
+ cross join lateral (select '00000000-0000-4000-8000-'||lpad(n::text,12,'0') u) x;
+select throws_ok($$select * from public.record_people_without_login('00000000-0000-4000-8000-000000000001',pg_temp.pupil_row('00000000-0000-4000-8000-000000000921','reg:0000000000000921','Test Teacher 21','teacher'))$$,
+ '22023',null,'Phase 1 records pupils only: the teacher kind is refused');
+select throws_ok($$select * from public.record_people_without_login('00000000-0000-4000-8000-000000000001',pg_temp.pupil_row('00000000-0000-4000-8000-000000000922','reg:0000000000000922',repeat('x',101)))$$,
+ '22023',null,'a 101-character name is refused');
+select throws_ok($$select * from public.record_people_without_login('00000000-0000-4000-8000-000000000001',pg_temp.pupil_row('00000000-0000-4000-8000-000000000922','reg:0000000000000922','   '))$$,
+ '22023',null,'a blank name is refused');
+select matches(pg_temp.sqlstate_of($$select * from public.record_people_without_login('00000000-0000-4000-8000-000000000001',pg_temp.pupil_row('00000000-0000-4000-8000-000000000923','pid:0000000000000923'))$$),
+ '^(22023|23514)$','a ref outside the reg:/app: keyed-hash format is refused');
+select throws_ok($$select * from public.record_people_without_login('00000000-0000-4000-8000-000000000002',pg_temp.pupil_row('00000000-0000-4000-8000-000000000921','reg:0000000000000921'))$$,
+ '42501',null,'a teacher actor cannot record people');
+select throws_ok($$select * from public.record_people_without_login('00000000-0000-4000-8000-000000000007',pg_temp.pupil_row('00000000-0000-4000-8000-000000000921','reg:0000000000000921'))$$,
+ '42501',null,'a frozen admin actor cannot record people');
+reset role;
+select is(pg_temp.people_counts(array(select ('00000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid from unnest(array[911,912,913,914,915,916,917,918,921,922,923]) n)),
+ '0|0|0|0','refused calls wrote nothing');
+
+-- lookup_person_refs: the dedupe step before any createUser.
+set local role service_role;
+select is(pg_temp.try($$select string_agg(source_ref||'|'||person_id||'|'||status,',' order by source_ref) from public.lookup_person_refs('00000000-0000-4000-8000-000000000001',array['reg:0000000000000902','reg:0000000000000999','app:0000000000000002'])$$),
+ 'app:0000000000000002|00000000-0000-4000-8000-000000000002|active,reg:0000000000000902|00000000-0000-4000-8000-000000000902|roster_only',
+ 'lookup returns only known refs, with the person and the status');
+select is(pg_temp.try($$select count(*)::text from public.lookup_person_refs('00000000-0000-4000-8000-000000000008',array['reg:0000000000000902'])$$),'0',
+ 'another school''s admin finds nothing');
+select throws_ok($$select * from public.lookup_person_refs('00000000-0000-4000-8000-000000000002',array['reg:0000000000000902'])$$,'42501',null,'a teacher actor cannot look up refs');
+
+-- add_class_members_by_ref: joined_at is required, never in the future, and kept.
+select is(pg_temp.try($$select public.add_class_members_by_ref('00000000-0000-4000-8000-000000000001',pg_temp.members())::text$$),'2',
+ 'two roster_only pupils join the imported class by ref');
+reset role;
+select is((select string_agg(m.student_id||'|'||(m.joined_at='2026-09-05T09:00:00+07:00'::timestamptz),',' order by m.student_id) from public.class_members m
+ join public.classes c on c.id=m.class_id where c.org_id='11111111-1111-4111-8111-111111111111' and c.source_ref='classdb:tp901'),
+ '00000000-0000-4000-8000-000000000902|true,00000000-0000-4000-8000-000000000906|true','the memberships keep the given joined_at');
+set local role service_role;
+select is(pg_temp.try($$select public.add_class_members_by_ref('00000000-0000-4000-8000-000000000001',pg_temp.members())::text$$),'0','a replay adds nobody');
+select throws_ok($$select public.add_class_members_by_ref('00000000-0000-4000-8000-000000000001','[{"class_ref":"classdb:tp902","person_ref":"reg:0000000000000902","joined_at":"2099-01-01T00:00:00Z"}]')$$,
+ '22023',null,'a future joined_at is refused');
+select throws_ok($$select public.add_class_members_by_ref('00000000-0000-4000-8000-000000000001','[{"class_ref":"classdb:tp902","person_ref":"reg:0000000000000902"}]')$$,
+ '22023',null,'joined_at is required');
+select throws_ok($$select public.add_class_members_by_ref('00000000-0000-4000-8000-000000000002','[{"class_ref":"classdb:tp902","person_ref":"reg:0000000000000902","joined_at":"2026-09-06T13:00:00+07:00"}]')$$,
+ '42501',null,'a teacher actor cannot add members');
+
+-- nologin_orphans: no-login-domain Auth users with no profile, more than 1 hour old (906 is old but recorded).
+select is(pg_temp.try($$select coalesce(string_agg(x::text,',' order by x),'') from public.nologin_orphans('00000000-0000-4000-8000-000000000001') x where x::text like '00000000-0000-4000-8000-0000000009%'$$),
+ '00000000-0000-4000-8000-000000000941','orphans are no-login-domain Auth users with no profile, older than 1 hour');
+select throws_ok($$select * from public.nologin_orphans('00000000-0000-4000-8000-000000000002')$$,'42501',null,'a teacher actor cannot list orphans');
+reset role;
+
+-- G1 status matrix: plain writers (service_role, e.g. the Edge freeze) only do active<->frozen. G2 audits.
+insert into marks select 'status',coalesce(max(id),0) from public.audit_log;
+set local role service_role;
+select lives_ok($$update public.profiles set status='frozen' where id='00000000-0000-4000-8000-000000000005'$$,'a plain writer freezes an active account');
+select lives_ok($$update public.profiles set status='active' where id='00000000-0000-4000-8000-000000000005'$$,'a plain writer unfreezes it');
+select throws_ok($$update public.profiles set status='roster_only' where id='00000000-0000-4000-8000-000000000004'$$,'42501','Status change not allowed',
+ 'a plain writer cannot turn a login account into roster_only');
+select throws_ok($$update public.profiles set status='active' where id='00000000-0000-4000-8000-000000000901'$$,'42501',null,'a plain writer cannot activate a roster_only pupil');
+select throws_ok($$update public.profiles set status='frozen' where id='00000000-0000-4000-8000-000000000901'$$,'42501',null,'a plain writer cannot freeze a roster_only pupil');
+select throws_ok($$insert into public.profiles(id,org_id,display_name,status) values('00000000-0000-4000-8000-000000000904','11111111-1111-4111-8111-111111111111','Test Pupil 4','roster_only')$$,
+ '42501',null,'a plain writer cannot insert a roster_only person');
+reset role;
+select throws_ok($$update public.profiles set status='active' where id='00000000-0000-4000-8000-000000000901'$$,'42501',null,
+ 'even owner-level code cannot activate a pupil whose username is NULL');
+select is((select string_agg((detail->>'before')||'>'||(detail->>'after'),',' order by id) from public.audit_log
+ where id>(select id from marks where label='status') and entity='profiles' and entity_id='00000000-0000-4000-8000-000000000005'),
+ 'active>frozen,frozen>active','G2: each status change writes one audit row with the old and new status');
+
+-- G3-G6 as a plain writer: a roster_only pupil gets no login features.
+set local role service_role;
+select matches(pg_temp.sqlstate_of(format($$insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000901','11111111-1111-4111-8111-111111111111',%L)$$,r)),
+ '^(42501|23514|22023)$','G3: a roster_only pupil cannot get the '||r||' role') from unnest(array['teacher','parent','admin']) r;
+select lives_ok($$insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000901','11111111-1111-4111-8111-111111111111','student') on conflict do nothing$$,
+ 'G3: the student role stays allowed');
+select matches(pg_temp.sqlstate_of($$update public.student_profiles set username=null where user_id='00000000-0000-4000-8000-000000000005'$$),
+ '^(42501|23514|22023)$','G4: an active pupil cannot lose the username');
+select matches(pg_temp.sqlstate_of($$insert into public.student_profiles(user_id,org_id,username) values('00000000-0000-4000-8000-000000000905','11111111-1111-4111-8111-111111111111',null)$$),
+ '^(42501|23514|22023)$','G4: an active account cannot get a student row without a username');
+select matches(pg_temp.sqlstate_of($$insert into public.guardian_links(org_id,guardian_id,student_id) values('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000901')$$),
+ '^(42501|23514|22023)$','G5: a roster_only pupil cannot get a guardian link');
+select throws_ok($$insert into public.parent_invites(id,org_id,student_id,created_by,token_hash,recipient_email,expires_at) values('a9000000-0000-4000-8000-000000000901','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000901','00000000-0000-4000-8000-000000000001',repeat('f',64),'test.parent.901@example.test',now()+interval '1 day')$$,
+ '42501','Login not available','G6: no parent invitation for a roster_only pupil');
+reset role;
+
+-- G7: rosters accept roster_only pupils (admin REST insert), and the class teacher sees them.
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+select lives_ok($$insert into public.class_members(org_id,class_id,student_id) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000901')$$,
+ 'G7: an admin adds a roster_only pupil to a class roster');
+reset role;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+set local role authenticated;
+select is((select string_agg(p.display_name,',') from public.class_members m join public.profiles p on p.id=m.student_id
+ where m.class_id='c1000000-0000-4000-8000-000000000001' and m.student_id='00000000-0000-4000-8000-000000000901'),'Test Pupil 1',
+ 'the class teacher sees the no-login pupil on the roster');
+reset role;
+
+-- A roster_only JWT (never issued, but pinned): current_org() is NULL, so RLS and RPCs deny everything.
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000901',true);
+set local role authenticated;
+select is(public.current_org(),null::uuid,'a roster_only pupil has no active organization');
+select ok(not public.has_role('student'),'a roster_only pupil holds no usable role');
+select is((select count(*) from public.profiles)+(select count(*) from public.student_profiles)+(select count(*) from public.user_roles)+(select count(*) from public.person_refs),0::bigint,
+ 'RLS shows a roster_only pupil no people rows, not even their own');
+select is((select count(*) from public.classes)+(select count(*) from public.class_members)+(select count(*) from public.lessons),0::bigint,
+ 'RLS shows no class or lesson rows although the pupil is enrolled in a class with open lessons');
+select is(public.get_my_course_map(),'[]'::jsonb,'the course map is empty');
+select throws_ok($$select public.update_my_preferences('en',null,null)$$,'42501',null,'write RPCs refuse a roster_only pupil');
+reset role;
+
+-- person_refs: admin-read only, per school; no direct writes.
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+select is((select count(*)::integer from public.person_refs where source_ref in ('reg:0000000000000901','reg:0000000000000902','reg:0000000000000906','app:0000000000000002')),4,
+ 'an admin reads the school''s refs');
+select throws_ok($$insert into public.person_refs(org_id,source_ref,person_id) values('11111111-1111-4111-8111-111111111111','reg:0000000000000905','00000000-0000-4000-8000-000000000905')$$,
+ '42501',null,'an admin cannot write refs directly');
+reset role;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000008',true);
+set local role authenticated;
+select is((select count(*)::integer from public.person_refs where org_id='11111111-1111-4111-8111-111111111111'),0,'another school''s admin reads none of them');
+reset role;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+set local role authenticated;
+select is((select count(*)::integer from public.person_refs),0,'a teacher reads no refs, not even the own one');
+reset role;
+set local role anon;
+select throws_ok($$select * from public.person_refs$$,'42501',null,'anonymous cannot read refs');
+reset role;
+
+select * from finish();
+rollback;
