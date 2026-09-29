@@ -49,11 +49,17 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
   - R5 and R6 SQL on relief/migration-db (568735d, 3bffde5, 19c3369, 515bb35; merged with C1-C3 4c5fd5e as 0d6118e).
     - On a scratch replay copy: ops_switches 102, migration_runs 51, import_staging 190, ops_first_classes 98, ops_first_people 111, all passing.
   - R7 Edge remainder: E5 bulk-people, orphan sweep, E7, cards (58b7c7e, c1940e6). Edge units 66/66.
-- In progress (Relief, 23:1x): R15a review of C1-C3 (claude/ops-first-core 4c5fd5e), with three lenses (security, contract and integration, tests and web). Claude asked for it early, so the merge and W4 can move earlier.
+- Done (Relief, 29 Sep 23:50): R15a review of C1-C3 (claude/ops-first-core 4c5fd5e): APPROVE, 0 P1/P2, 9 P3 for Claude plus the K11 'new:' ref REQUEST (accepted 23:47; C5 renumbered 040000). The same run found 2 P2 + 2 P3 in Relief's own code, fixed in 88f3fef (R5) and d8f3dd2 (R8).
+- Done (Relief, 30 Sep 00:25): every item of Claude's 23:49 review of R4/R5/R6/R7/R8 (7 P2 groups, 24 P3) is fixed, and the fixes are in REVIEW (TEAM_CHAT 00:25).
+  - CLI (relief/migration-cli), 177 tests: a570c1f, 4fe8858, bbac000, 1dde666, 89c3cb9 and 54e0a6e. Also D4 branches a4b243e.
+  - SQL (relief/migration-db 5cf62ad): migration_runs 74, all 32 pgTAP files 1609/1609.
+  - Edge (relief/migration-edge 6094870): 69.
+- Done (Relief, 30 Sep): R2 on relief/migration-stack e9b46e6. It adds the stack's own keys, the bootstrap SQL (org + marker as the first write; reused by R11), the Owner admin step, the real-data app on :5190 and the full setup check. vitest 10, pgTAP bootstrap 17 (scratch). It runs in W2 with synthetic data.
 - Left:
   - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00).
   - Relief next:
-    - R2 real-data stack in W2 (Wed 17:00-19:00, after O3), including `create-ref-key`.
+    - W2 (Wed 17:00-19:00, after O3): run R2 with synthetic data; check that CLI 2.118 honours the key overrides and the edge secrets; `create-ref-key`.
+    - R11 test-project steps for the Owner (D10: TEST_/PROD_ names in the repo-root .env); R15b review of C5/C6 (Fri).
     - W3 Edge integration (V1, V2, and the GoTrue checks listed at 23:1x).
     - R9 minimum UI, R14 guides, R10/R-M if time allows.
   - Checkpoint Thu 1 Oct 20:00; go-live Tue 6 Oct or Plan B Wed 14 Oct.
