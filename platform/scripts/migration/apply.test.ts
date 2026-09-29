@@ -7,7 +7,8 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'n
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkDecisionRows, duplicateCodes, takeLock } from './run-commands.ts';
+import { checkDecisionRows, duplicateCodes, healthWhen, takeLock } from './run-commands.ts';
+import { chooseTarget } from './targets.ts';
 
 // A synthetic load plan and workbook decisions, as project and the admin would leave them.
 const REF = { a: 'app:00000000000000a1', b: 'app:00000000000000b1', p1: 'reg:0000000000000001', p2: 'reg:0000000000000002', p3: 'reg:0000000000000003' };
@@ -333,5 +334,14 @@ describe('the apply lock (Claude 02:18 R8)', { timeout: 60_000 }, () => {
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }
+  });
+});
+
+describe('the health check target (Claude 03:13 R16 CLI P3 #4)', () => {
+  it('reaches a listed production target on any day, while a load is refused before the day before go-live', () => {
+    const production = { name: 'production', kind: 'production' as const, url: 'https://abcdefghijklmnopqrst.supabase.co', anon_key: 'synthetic-anon-key-000000', project_ref: 'abcdefghijklmnopqrst' };
+    for (const day of ['2026-09-30T12:00:00Z', '2026-12-25T01:00:00Z'])
+      expect(chooseTarget(true, [production], { name: 'production' }, undefined, healthWhen(new Date(day))).listed?.kind).toBe('production');
+    expect(() => chooseTarget(true, [production], { name: 'production' }, undefined, { today: '2026-09-30', goLive: '2026-10-06' })).toThrow('target_not_allowed');
   });
 });

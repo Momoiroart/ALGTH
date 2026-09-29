@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { parseCsv } from '../import/csv.ts';
 import { classRow, runStep, STEPS, type ApplyState, type Clash, type Decisions, type Issue, type Step, type StepContext } from './apply.ts';
-import { isCode } from './codes.ts';
+import { isCode, type Code } from './codes.ts';
 import { MigrationError } from './errors.ts';
 import { isRealInputs, PLACES, type Places } from './files.ts';
 import type { Io } from './handler.ts';
@@ -140,7 +140,8 @@ async function connect(real: boolean, values: Record<string, string | undefined>
   if (listed?.kind === 'production') await confirmProjectRef(listed.project_ref!);
   const credentials = await askCredentials(real);
   await session.signIn(credentials.email, credentials.password);
-  await checkMarker(session, listed);
+  // The callers sign out in their finally, which a refused marker never reaches: sign out here (Claude 03:13).
+  try { await checkMarker(session, listed); } catch (error) { await session.signOut().catch(() => undefined); throw error; }
   return { session, kind: listed?.kind ?? 'synthetic' as const, target: targetId(target.url) };
 }
 
@@ -281,27 +282,43 @@ export async function verifyCommand(io: Io, args: readonly string[], places: Pla
 export async function healthCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
   const values = options(args, ['target', 'url', 'anon-key']);
   const real = values.target !== undefined && values.target !== 'test';
-  const today = bangkokToday(now);
-  const { session } = await connect(real, values, places, { today, goLive: today });
+  const { session } = await connect(real, values, places, healthWhen(now));
   const counts = new Counts();
   let attention = 0;
   try {
-    const result = await session.rpc<Record<string, unknown>>('ops_health', {});
-    for (const [key, value] of Object.entries(result ?? {})) {
-      if (isCode(key) && typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) {
+    const result = await session.rpc<unknown>('ops_health', {});
+    // Only one object of counts is an answer; null, a list, a number or a page is refused (Claude 03:13 R16 CLI P3 #1).
+    if (!result || typeof result !== 'object' || Array.isArray(result)) throw new MigrationError('db_request_failed');
+    const reply = result as Record<string, unknown>;
+    // The 15 keys the migration returns, and nothing else (P3 #2): a missing or malformed count and any extra key
+    // each need attention, so a partial or odd reply can never read as all clear.
+    for (const key of HEALTH_KEYS) {
+      const value = reply[key];
+      if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) {
         counts.add(`health.${key}`, value);
         if (key.endsWith('_must_be_0') && value > 0) attention++;
       } else {
-        counts.add('health.unknown_key');
+        counts.add('health.missing');
         attention++;
       }
     }
+    const extra = Object.keys(reply).filter((key) => !(HEALTH_KEYS as readonly string[]).includes(key)).length;
+    if (extra) { counts.add('health.unknown_key', extra); attention += extra; }
   } finally {
     await session.signOut();
   }
   counts.add('health.attention', attention);
   for (const line of counts.lines()) io.out(line);
 }
+
+/** The counts ops_health returns (migration 20260930060000_ops_health.sql), in its order. */
+export const HEALTH_KEYS = ['reports_waiting', 'reports_waiting_over_48h', 'reports_returned', 'reports_draft_over_48h',
+  'sessions_unreported_over_48h', 'teachers_active', 'teachers_never_signed_in', 'classes_without_session_next_7d',
+  'classes_sessions_end_within_14d', 'roster_pupils_without_class', 'nologin_bad_account_must_be_0', 'nologin_orphans_must_be_0',
+  'migration_runs_open_must_be_0', 'pay_locks_enabled_must_be_0', 'imports_enabled_must_be_0'] as const satisfies readonly Code[];
+
+/** The health check only reads, so it treats every day as go-live: a listed production target is allowed on any day. */
+export const healthWhen = (now: Date) => ({ today: bangkokToday(now), goLive: bangkokToday(now) });
 
 /**
  * `undo --run RUN (--target NAME | --url URL --anon-key KEY)`: MIGRATION_PLAN section 9. Undoes the run on the server

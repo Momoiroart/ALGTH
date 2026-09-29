@@ -136,7 +136,7 @@ node scripts/migration/cli.ts health --target test   # or --url and --anon-key: 
 
 - An admin runs it each morning and evening for the two weeks after the switch (MIGRATION_PLAN 8.6), in a plain terminal. It signs in like `apply`, calls `ops_health` (migration 20260930060000, admin only) and signs out.
 - It only reads, so it takes no run folder, and a listed production target works on any day. Production still asks for its project ref first, and the marker must match.
-- Output is counts only: `health.<key> <n>`, then `health.attention <n>`, which counts the `_must_be_0` checks that are not 0 plus any key the CLI does not know.
+- Output is counts only: the 15 `health.<key> <n>` lines, then `health.attention <n>`: the `_must_be_0` checks that are not 0, plus each missing or malformed count (`health.missing`) and each key the migration does not return (`health.unknown_key`, never printed by name). A reply that is not one object of counts is `error db_request_failed`. A refused marker still signs out.
 - What the keys mean:
   - `reports_waiting`, `reports_waiting_over_48h`: submitted reports to approve (over 48 h: overdue).
   - `reports_returned`: reports sent back to the teacher.

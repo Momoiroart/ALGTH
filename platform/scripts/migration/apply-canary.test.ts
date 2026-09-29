@@ -20,6 +20,7 @@ const temp = mkdtempSync(join(tmpdir(), 'migration-test-'));
 const token = Array.from(randomBytes(10), byte => String.fromCharCode(97 + byte % 26)).join('');
 const mark = (label: string) => `mk${label}${token}`;
 let server: Server, url = '', mode: 'ok' | 'marked' | 'error' | 'clean' = 'ok';
+let healthReply: unknown = null;
 const PEOPLE = ['a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002'];
 const seen: string[] = [];
 
@@ -41,8 +42,7 @@ beforeAll(async () => {
         clashes: [{ date: '2026-10-10', start: '10:00', type: 'room', other_code: 'cd34' }] });
       if (path === '/rest/v1/rpc/undo_migration_run') return send(200, { classes: 1, rooms: 0, links: 1, people: [PEOPLE[0], PEOPLE[1], mark('person')] });
       // R16: a failing check, a registered key with a bad value and a marked key the CLI does not know.
-      if (path === '/rest/v1/rpc/ops_health') return send(200, { reports_waiting: 2, nologin_orphans_must_be_0: 1, pay_locks_enabled_must_be_0: 0,
-        teachers_active: mark('value'), [mark('key')]: 5 });
+      if (path === '/rest/v1/rpc/ops_health') return send(200, healthReply);
       if (path === '/functions/v1/remove-nologin-people') return send(200, { removed: [PEOPLE[0]], failed: [{ user_id: PEOPLE[1], code: mark('code') }] });
       if (path === '/rest/v1/rpc/import_link_teachers') {
         if (mode === 'error') return send(409, { code: '23505', message: `Key (email)=(${mark('dberror')})`, details: mark('details'), hint: mark('hint') });
@@ -83,9 +83,9 @@ function runFolder(name: string, duplicate = false) {
 function run(folder: string, command: string[] = ['apply', '--step', 'teachers']) {
   return cliRun([...command, '--run', folder, '--url', url, '--anon-key', 'synthetic-anon-key-000000']);
 }
-function cliRun(args: string[]) {
+function cliRun(args: string[], cwd?: string) {
   return new Promise<{ status: number | null; out: string[]; err: string[] }>(resolve => {
-    const child = spawn(process.execPath, [cli, ...args], { env: { ...process.env, NODE_OPTIONS: '' } });
+    const child = spawn(process.execPath, [cli, ...args], { env: { ...process.env, NODE_OPTIONS: '' }, cwd });
     let stdout = '', stderr = '';
     child.stdout.on('data', chunk => { stdout += chunk; });
     child.stderr.on('data', chunk => { stderr += chunk; });
@@ -238,13 +238,45 @@ describe('R8 canary: apply', { timeout: 60_000 }, () => {
 });
 
 describe('R16 canary: health', { timeout: 60_000 }, () => {
-  it('prints the server counts as health.<key>, flags a failing check and unknown keys, and signs out', async () => {
+  const KEYS = ['reports_waiting', 'reports_waiting_over_48h', 'reports_returned', 'reports_draft_over_48h', 'sessions_unreported_over_48h',
+    'teachers_active', 'teachers_never_signed_in', 'classes_without_session_next_7d', 'classes_sessions_end_within_14d',
+    'roster_pupils_without_class', 'nologin_bad_account_must_be_0', 'nologin_orphans_must_be_0', 'migration_runs_open_must_be_0',
+    'pay_locks_enabled_must_be_0', 'imports_enabled_must_be_0'];
+  const health = (cwd?: string) => cliRun(['health', '--url', url, '--anon-key', 'synthetic-anon-key-000000'], cwd);
+  it('prints the 15 counts and flags a failing check; nothing is written to disk; it signs out', async () => {
     mode = 'ok';
-    const before = seen.length;
-    expect(await cliRun(['health', '--url', url, '--anon-key', 'synthetic-anon-key-000000'])).toEqual({ status: 0,
-      out: ['health.attention 3', 'health.nologin_orphans_must_be_0 1', 'health.pay_locks_enabled_must_be_0 0', 'health.reports_waiting 2',
-        'health.unknown_key 2', 'ok'], err: [] });
+    healthReply = Object.fromEntries(KEYS.map((key, index) => [key, key === 'nologin_orphans_must_be_0' ? 1 : key.endsWith('_must_be_0') ? 0 : index]));
+    const before = seen.length, cwd = mkdtempSync(join(temp, 'health-cwd-'));
+    const result = await health(cwd);
+    expect(result.status).toBe(0);
+    expect(result.out).toEqual([...KEYS.map((key, index) => `health.${key} ${key === 'nologin_orphans_must_be_0' ? 1 : key.endsWith('_must_be_0') ? 0 : index}`),
+      'health.attention 1'].sort().concat('ok'));
+    expect(readdirSync(cwd)).toEqual([]);
     expect(seen.slice(before)).toEqual(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'POST /rest/v1/rpc/ops_health', 'POST /auth/v1/logout']);
+  });
+  it('counts a missing, negative or fractional value and any extra key as attention, and never prints an extra key (Claude 03:13)', async () => {
+    healthReply = { ...Object.fromEntries(KEYS.slice(2).map(key => [key, 0])), reports_returned: -1, reports_draft_over_48h: 1.5,
+      attention: 7, unknown_key: 3, [mark('key')]: 5, teachers_active: mark('value') };
+    const result = await health();
+    expect(result.status).toBe(0);
+    // reports_waiting and reports_waiting_over_48h missing, -1, 1.5 and the marked value: 5; three extra keys.
+    expect(result.out).toContain('health.missing 5');
+    expect(result.out).toContain('health.unknown_key 3');
+    expect(result.out).toContain('health.attention 8');
+    expect(result.out.filter(line => line.startsWith('health.attention '))).toHaveLength(1);
+  });
+  it('refuses a reply that is not one object of counts', async () => {
+    for (const reply of [null, [], 42, 'page']) {
+      healthReply = reply;
+      expect(await health(), JSON.stringify(reply)).toEqual({ status: 1, out: [], err: ['error db_request_failed'] });
+    }
+  });
+  it('signs out when the marker check refuses the target (Claude 03:13)', async () => {
+    mode = 'marked';
+    const before = seen.length;
+    expect(await health()).toEqual({ status: 1, out: [], err: ['error target_marker_found'] });
+    mode = 'ok';
+    expect(seen.slice(before)).toEqual(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'POST /auth/v1/logout']);
   });
   it('takes no run folder', async () => {
     const before = seen.length;
