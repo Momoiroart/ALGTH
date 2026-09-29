@@ -1,0 +1,2 @@
+posn-2560-q3.paper.c
+build\posn-2560-q3.paper.c(12): warning C4996: 'getch': The POSIX name for this item is deprecated. Instead, use the ISO C and C++ conformant name: _getch. See online help for details.

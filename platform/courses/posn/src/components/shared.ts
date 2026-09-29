@@ -4,8 +4,8 @@ import { fill, type Rounds, type State } from '../trace-core.ts';
 import type { CompiledTrace, Locale, TraceColumn, TraceLesson } from '../types.ts';
 
 export type { PlayerCopy };
-/** The player copy for one language, with the lesson's own rewording (TraceLesson.copy) when a lesson is given. */
-export const copyFor = (locale: Locale, lesson?: Pick<TraceLesson, 'copy'>): PlayerCopy => playerCopy(locale, lesson);
+/** The player copy for one language, with row wording for event rows and the lesson's own rewording when a lesson is given. */
+export const copyFor = (locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table'>>): PlayerCopy => playerCopy(locale, lesson);
 
 /** Everything a presentational component may read about the lesson being played. */
 export interface Ctx {

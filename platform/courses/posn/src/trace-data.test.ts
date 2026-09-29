@@ -5,7 +5,7 @@ import { lessonSlugs } from './catalog.ts';
 import { conditionProblems } from './conditions.ts';
 import { narrationCopy, traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
-import { codeLines, deriveRounds, fill, lines, outputChecks, traceFacts } from './trace-core.ts';
+import { deriveRounds, fill, lessonLines, lines, outputChecks, traceFacts } from './trace-core.ts';
 import type { Copy } from './types.ts';
 
 // Evidence and lockstep checks for EVERY trace lesson. CI has no compiler: it re-derives the committed
@@ -18,7 +18,9 @@ const THAI = /[฀-๿]/;
 
 for (const lesson of traceLessons) {
   const trace = await lesson.trace();
-  const rounds = deriveRounds(trace, lesson.table, codeLines(lesson.code));
+  // By printed line number: a paper may number its code from 7 or 8 (TraceLesson.firstLine).
+  const code = lessonLines(lesson);
+  const rounds = deriveRounds(trace, lesson.table, code);
   const facts = traceFacts(trace, rounds, lesson.table);
   const answer = lines(trace.stdout, lesson.spacing).join('\n');
   describe(`${lesson.id}: truth comes from the compiled C`, () => {
@@ -31,13 +33,24 @@ for (const lesson of traceLessons) {
     it('has a round for every table row the learner could need, and a loop exit', () => {
       expect(rounds.rows.length).toBeGreaterThan(lesson.table.example);
       expect(rounds.exit === null).toBe(false);
-      for (const round of rounds.rows) for (const column of lesson.table.columns) expect(round.cells[column.id]?.revealAt ?? -1).toBeGreaterThan(-1);
+      for (const round of rounds.rows) for (const column of lesson.table.columns) if (!column.sparse) expect(round.cells[column.id]?.revealAt ?? -1).toBeGreaterThan(-1);
+    });
+    it('a sparse column really has rounds where its line did not run, and a column that always has a value keeps every row written', () => {
+      for (const column of lesson.table.columns.filter(item => item.sparse)) {
+        expect(rounds.rows.some(round => !round.cells[column.id])).toBe(true);
+        expect(rounds.rows.some(round => round.cells[column.id])).toBe(true);
+      }
+      expect(lesson.table.columns.some(column => !column.sparse)).toBe(true);
+    });
+    it('numbers the code as printed: the lesson and the trace start at the same line', () => {
+      expect(lesson.firstLine ?? 1).toBe(trace.firstLine ?? 1);
+      expect(trace.steps.every(step => step.line >= (lesson.firstLine ?? 1) && step.line <= code.length)).toBe(true);
     });
     it('every quiz stop asks about a value the trace really writes at that step', () => {
       for (const stop of lesson.quiz) expect(trace.steps[stop.at].set?.[stop.var] === undefined).toBe(false);
     });
     it('every checked condition has a role (lesson.conditions), and each if agrees with what the compiled program ran next', () =>
-      expect(conditionProblems(lesson, trace, codeLines(lesson.code))).toEqual([]));
+      expect(conditionProblems(lesson, trace, code)).toEqual([]));
   });
   describe(`${lesson.id}: ids and text stay in lockstep`, () => {
     const ids = outputChecks(lesson.id, trace.stdout, lesson.spacing).map(check => check.id);

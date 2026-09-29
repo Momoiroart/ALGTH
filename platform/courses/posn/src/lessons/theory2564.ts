@@ -31,7 +31,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2564q2: TraceLesson = {
-  format: 'trace', id: 'posn-2564-q2', module: 'posn-2564', order: 3, time: 20,
+  format: 'trace', id: 'posn-2564-q2', module: 'posn-2564', order: 8, time: 20,
   title: c('POSN 2564 · Question 2: find the output', 'สอวน. 2564 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2564, number: 2, points: 2,
   prompt: c('Find the output of the following program.', 'จงหาผลลัพธ์ของโปรแกรมต่อไปนี้'),
@@ -112,4 +112,139 @@ export const posn2564q2: TraceLesson = {
   forbidden: ['85', '108'],
   starter: serializeWorksheet(emptyWorksheet(q2Table)),
   trace: () => import('../traces/posn-2564-q2.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// Page 5 (top), question 6 (3 points). Tokens exactly as printed (digits that the page sets in a smaller font are the
+// same tokens; || has no spaces). The paper uses a proportional font; the indentation is measured on the page image
+// with this paper's space width (about 4.8 px: Q2's 4-space step is 19 px): for 2, if 5, { 5, body 8, } 5, printf 2,
+// return 2. No printed line numbers, so the code counts from 1. Must equal exams/posn-2564-q6.display.txt (test).
+// Evidence: MSVC 19.51, 271 steps, stdout "sum = 1709" (no newline). No compile fixes: the printed code is standard C.
+// Rows (E3 event rows): one row for each pass of the for on line 4 in which the if on line 5 is TRUE: 33 rows,
+// x = 3, 5, 9, 12 … 99, out of 67 passes. Lines 7 and 8 run in every row, so no column is sparse. The for's FALSE
+// check (x = 101) is {exit} and where an extra row stops.
+// E8: the body x++ on line 7 is an 'update' step; its narration adds that the loop's own x++ on line 4 still runs.
+//   - facts.series = the x++ column (the column before the guard): '4 + 6 + 10 + … + 100' (33 terms).
+//   - facts.total = 1709; facts.first = 3, facts.last = 99 (the x that line 5 checked in the first and last row).
+//   - {sums} is not used: it is a 33-number list. No forbidden number is a partial sum (checked).
+// Column 1 has no faint formula: any formula for the next checked x would give away the key idea (the skip).
+const q6Table: TraceTable = {
+  round: { line: 4, hl: 'x<=100', var: 'x' },
+  rowsWhen: [{ line: 5, hl: '((x%3)==0)||((x%5)==0)' }],
+  columns: [
+    { id: 'x', var: 'x', line: 5, code: 'x', at: 'start', guide: '' },
+    { id: 'x7', var: 'x', line: 7, code: 'x++;', guide: 'x + 1' },
+    { id: 'sum', var: 'sum', line: 8, code: 'sum = sum+x;', guard: true, guide: 'sum + x' },
+  ],
+  // 33 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 4, maxRows: 40,
+};
+
+export const posn2564q6: TraceLesson = {
+  format: 'trace', id: 'posn-2564-q6', module: 'posn-2564', order: 9, time: 20,
+  title: c('POSN 2564 · Question 6: find the output', 'สอวน. 2564 ข้อ 6: หาผลลัพธ์ของโปรแกรม'),
+  paper: theory2564, number: 6, points: 3,
+  // The paper's own words (Thai original): "6. จงหาผลลัพธ์ของโปรแกรมต่อไปนี้ (3 คะแนน)".
+  prompt: c('Find the output of the following program.', 'จงหาผลลัพธ์ของโปรแกรมต่อไปนี้'),
+  citation: c('theory2564.pdf · page 5 · question 6', 'theory2564.pdf · หน้า 5 · ข้อ 6'),
+  source: c(
+    'Question from the POSN camp 1/2564 theory paper (theory2564.pdf, page 5, question 6), shown as printed. The answer and every replayed value come from this C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.',
+    'โจทย์จากข้อสอบภาคทฤษฎี สอวน. ค่ายที่ 1/2564 (theory2564.pdf หน้า 5 ข้อ 6) แสดงตามต้นฉบับ คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น',
+  ),
+  code: [
+    '#include <stdio.h>',
+    'int x,y,sum = 0;',
+    'int main(void) {',
+    '  for(x=1;x<=100;x++)',
+    '     if(((x%3)==0)||((x%5)==0))',
+    '     {',
+    '        x++;',
+    '        sum = sum+x;',
+    '     }',
+    '  printf("sum = %d",sum);',
+    '  return 0;',
+    '}',
+  ].join('\n'),
+  // "sum = 1709": a word and spaces, so a text keyboard. No \n is printed; the marking reads lines, so that is fine.
+  spacing: 'edges-free', answerInput: 'text',
+  table: q6Table,
+  // The row check (line 5) is an if whose then-lines are its { } block, lines 7-8. The for on line 4 holds the rows
+  // (no entry). conditionProblems() = [] against the trace.
+  conditions: [{ line: 5, hl: '((x%3)==0)||((x%5)==0)', role: 'if', then: [7, 8] }],
+  // rowCopy (E3) words the table in rows ("when line 5 is true"); these two add what the columns are and where an
+  // extra row most likely comes from (forgetting the skip gives more rows).
+  copy: {
+    workingHelp: c('Optional, like the spare space on the paper. Write one row for each pass of the loop where line 5 is true, in order: the x that line 5 checked, then x after line 7, then sum after line 8.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนลูปหนึ่งครั้ง เฉพาะครั้งที่บรรทัด 5 เป็นจริง เรียงตามลำดับ: x ที่บรรทัด 5 ตรวจ แล้ว x หลังบรรทัด 7 และ sum หลังบรรทัด 8'),
+    diffExtra: c('Your paper has a row the computer never makes (row {round}). Look again at x<=100 on line {line}, and at which x line 5 really checks after each row.',
+      'ในกระดาษมีแถวที่คอมพิวเตอร์ไม่ได้ทำ (แถวที่ {round}) ลองดู x<=100 ในบรรทัด {line} อีกครั้ง และดูว่าหลังแต่ละแถว บรรทัด 5 ตรวจ x ค่าไหนจริง ๆ'),
+  },
+  // Step 17 = line 4, the loop's own x++ right after row 2 (x = 5 passed line 5; line 7 made x 6; line 8 made sum 10):
+  // x 6 -> 7, so 6 is never checked. The free replay stops at step 14 (row 2's TRUE check), hint 1 at step 25 (row 3's
+  // check), so the stop opens with hint 1 or a paper replay.
+  quiz: [{
+    at: 17, var: 'x',
+    prompt: c('Line 7 has just made x {x}, and line 8 has added it: sum is {sum}. Now the loop’s own x++ on line 4 runs. What will x be?',
+      'บรรทัด 7 เพิ่งทำให้ x เป็น {x} และบรรทัด 8 บวกค่านี้เข้าไปแล้ว: sum เป็น {sum} ตอนนี้ x++ ของลูปเองในบรรทัด 4 ทำงาน แล้ว x จะเป็นเท่าไร?'),
+    why: c('The loop’s x++ runs at the end of every pass, even after line 7 has added 1: {x} + 1. So line 5 never checks {x} itself: the number right after an x that passes line 5 is skipped.',
+      'x++ ของลูปทำงานตอนจบการวนทุกครั้ง แม้บรรทัด 7 จะบวก 1 ไปแล้ว: {x} + 1 บรรทัด 5 จึงไม่เคยตรวจ {x} เลย ตัวเลขที่อยู่ถัดจาก x ที่ผ่านบรรทัด 5 จะถูกข้ามไป'),
+    notYet: c('Not yet. Look at x in the memory boxes: line 7 has already changed it. The loop’s x++ adds 1 more to that value.',
+      'ยังไม่ใช่ ลองดู x ในกล่องความจำ บรรทัด 7 เปลี่ยนค่า x ไปแล้ว และ x++ ของลูปจะบวก 1 เพิ่มจากค่านั้นอีกครั้ง'),
+  }],
+  hints: [
+    c('Line 5 is true when x divides by 3 or by 5: || needs only one side. When it is true, line 7 adds 1 to x first, line 8 adds that new x to sum, and then the loop’s own x++ on line 4 adds 1 again. Trace x = 3 and x = 5 by hand: after each one, which x does line 5 check next?',
+      'บรรทัด 5 เป็นจริงเมื่อ x หารด้วย 3 ลงตัว หรือหารด้วย 5 ลงตัว เพราะ || ต้องการให้จริงแค่ฝั่งเดียว เมื่อเป็นจริง บรรทัด 7 จะบวก 1 ให้ x ก่อน บรรทัด 8 จึงนำ x ค่าใหม่ไปบวกเข้า sum แล้ว x++ ของลูปเองในบรรทัด 4 ก็บวก 1 อีกครั้ง {learner}ลองไล่ x = 3 และ x = 5 ด้วยมือ: หลังแต่ละค่า บรรทัด 5 จะตรวจ x ค่าไหนต่อ?'),
+    c('Each time line 5 is true for some x, line 8 adds x + 1, and the next x that line 5 checks is x + 2: the number right after it is never checked, even when it divides by 3 or 5. List the x that line 5 really checks and passes, add 1 to each, and add them up. Then write the answer the way printf prints it: the word sum, the spaces around =, then the number.',
+      'ทุกครั้งที่บรรทัด 5 เป็นจริงสำหรับ x ค่าหนึ่ง บรรทัด 8 จะบวก x + 1 และ x ค่าถัดไปที่บรรทัด 5 ตรวจคือ x + 2 ตัวเลขที่อยู่ถัดจากค่านั้นจึงไม่ถูกตรวจเลย แม้จะหารด้วย 3 หรือ 5 ลงตัว {learner}ลองเขียน x ที่บรรทัด 5 ตรวจจริงและผ่าน บวก 1 ให้แต่ละค่า แล้วบวกทั้งหมดเข้าด้วยกัน จากนั้นเขียนคำตอบตามที่ printf พิมพ์: คำว่า sum ช่องว่างรอบเครื่องหมาย = แล้วตามด้วยตัวเลข'),
+  ],
+  worked: c(
+    'The program prints {output}. Line 5 is true when x divides by 3 or by 5. Each time it is true, line 7 adds 1 to x, line 8 adds that new x to sum, and then the loop’s own x++ on line 4 adds 1 more, so the number right after each x that passes is never checked: after x = 5 the next check is 7, not 6. Line 5 is true {rounds} times, from x = {first} up to x = {last}, and line 8 adds {series} = {total}. When x becomes {exit}, x<=100 is false, the loop ends, and printf prints {output}, with no new line after it.',
+    'โปรแกรมพิมพ์ {output} บรรทัด 5 เป็นจริงเมื่อ x หารด้วย 3 ลงตัวหรือหารด้วย 5 ลงตัว ทุกครั้งที่เป็นจริง บรรทัด 7 บวก 1 ให้ x บรรทัด 8 นำ x ค่าใหม่นั้นไปบวกเข้า sum แล้ว x++ ของลูปเองในบรรทัด 4 ก็บวก 1 อีกครั้ง ตัวเลขที่อยู่ถัดจาก x ที่ผ่านจึงไม่ถูกตรวจเลย: หลัง x = 5 บรรทัด 5 ตรวจ 7 ไม่ใช่ 6 บรรทัด 5 เป็นจริง {rounds} ครั้ง ตั้งแต่ x = {first} จนถึง x = {last} และบรรทัด 8 บวก {series} = {total} เมื่อ x เป็น {exit} เงื่อนไข x<=100 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์ {output} โดยไม่ขึ้นบรรทัดใหม่',
+  ),
+  habits: [
+    c('int x,y,sum = 0; sits outside main, so x, y and sum all start at 0: C sets variables outside functions to 0. y is never used.',
+      'int x,y,sum = 0; อยู่นอก main ตัวแปร x, y และ sum จึงเริ่มที่ 0 ทั้งหมด เพราะภาษา C ตั้งค่าตัวแปรที่อยู่นอกฟังก์ชันเป็น 0 ส่วน y ไม่ได้ถูกใช้เลย'),
+    c('A for without { } controls only the one statement after it. Here that statement is the whole if on line 5, with its { } block on lines 6 to 9.',
+      'for ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป ในข้อนี้คำสั่งนั้นคือ if ทั้งชุดในบรรทัด 5 รวมบล็อก { } ในบรรทัด 6 ถึง 9'),
+    c('|| is true when at least one side is true: x divides by 3, or by 5, or by both (like 15).',
+      'เครื่องหมาย || เป็นจริงเมื่อมีอย่างน้อยหนึ่งฝั่งเป็นจริง: x หารด้วย 3 ลงตัว หรือหารด้วย 5 ลงตัว หรือลงตัวทั้งคู่ (เช่น 15)'),
+    c('When the body changes the loop variable, the loop no longer visits every number. Here x goes up by 2 in every pass where line 5 is true (line 7, then the loop’s x++), and line 8 adds x after line 7 has changed it.',
+      'เมื่อในลูปมีคำสั่งที่เปลี่ยนตัวแปรของลูปเอง ลูปจะไม่ได้ไล่ครบทุกตัวเลขอีกต่อไป ในข้อนี้ ทุกครั้งที่บรรทัด 5 เป็นจริง x จะเพิ่มขึ้น 2 (บรรทัด 7 แล้วตามด้วย x++ ของลูป) และบรรทัด 8 บวก x หลังจากบรรทัด 7 เปลี่ยนค่าไปแล้ว'),
+    c('Write exactly what is printed: the word sum, the spaces around =, then the number. The format has no \\n, so nothing comes after the number.',
+      'เขียนให้ตรงกับที่พิมพ์ออกมา ทั้งคำว่า sum ช่องว่างรอบเครื่องหมาย = และตัวเลข รูปแบบข้อความไม่มี \\n จึงไม่มีอะไรต่อท้ายตัวเลข'),
+  ],
+  recap: {
+    did: c('You answered a real POSN camp 1 question by hand, like the real test, then checked each time line 5 was true against the computer’s recorded trace.',
+      'ตอบข้อสอบ สอวน. ค่าย 1 ของจริงด้วยมือเหมือนสอบจริง แล้วตรวจทุกครั้งที่บรรทัด 5 เป็นจริงกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('Line 5 was true {rounds} times, from x = {first} up to x = {last}. Each time, line 7 moved x on by 1 before line 8 added it, and the loop’s x++ moved it on again, so the number after it was never checked. sum ended at {total}.',
+      'บรรทัด 5 เป็นจริง {rounds} ครั้ง ตั้งแต่ x = {first} จนถึง x = {last} ทุกครั้งบรรทัด 7 เลื่อน x ไป 1 ก่อนที่บรรทัด 8 จะบวกเข้า sum แล้ว x++ ของลูปก็เลื่อนไปอีก 1 ตัวเลขที่อยู่ถัดไปจึงไม่เคยถูกตรวจ สุดท้าย sum เป็น {total}'),
+    bigIdea: c('When the loop body changes the loop variable, the loop skips numbers. Trace a few passes slowly to find the pattern before you add anything up.',
+      'เมื่อในลูปมีคำสั่งที่เปลี่ยนตัวแปรของลูปเอง ลูปจะข้ามตัวเลขบางตัวไป ไล่โค้ดช้า ๆ สักสองสามรอบให้เห็นแบบรูปก่อน แล้วจึงเริ่มบวก'),
+    tryAtHome: c('On paper, delete the x++ on line 7 and list the x from 1 to 20 that now reach line 8. Which numbers come back? Ask someone at home to check the list with you.',
+      'บนกระดาษ ลองลบ x++ ในบรรทัด 7 แล้วเขียนค่า x ตั้งแต่ 1 ถึง 20 ที่ไปถึงบรรทัด 8 ตัวเลขไหนกลับมาบ้าง? ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('Which numbers did line 5 never check, and how will you spot a loop variable that changes inside the loop next time?',
+    'ตัวเลขไหนที่บรรทัด 5 ไม่เคยตรวจ และครั้งหน้า{learner}จะสังเกตตัวแปรของลูปที่ถูกเปลี่ยนในลูปอย่างไร?'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  narration: {
+    // The only decl step is line 2 (x=1 on line 4 is an init step).
+    decl: c('Line 2: int x,y,sum = 0; makes three boxes outside main: x, y and sum. All three hold 0 before main starts; y is never used.',
+      'บรรทัด 2: int x,y,sum = 0; สร้างกล่อง 3 กล่องไว้นอก main คือ x, y และ sum ทั้งสามกล่องมีค่า 0 ก่อน main เริ่มทำงาน ส่วน y ไม่ได้ถูกใช้เลย'),
+  },
+  // Line 7 has no note: E8 narration already adds "the loop's own x++ on line 4 still runs" after the body x++.
+  lineNotes: {
+    // Thai notes start with a word: a leading symbol would run into the line number before it.
+    5: c('|| needs only one side to be true.', 'เครื่องหมาย || ต้องการให้จริงแค่ฝั่งเดียว'),
+    8: c('Line 7 has just changed x, so sum adds the new x.', 'บรรทัด 7 เพิ่งเปลี่ยน x ไป sum จึงบวก x ค่าใหม่'),
+    10: c('The format has no \\n, so no new line follows.', 'รูปแบบข้อความไม่มี \\n จึงไม่ขึ้นบรรทัดใหม่'),
+  },
+  // Each is the output of a misreading compiled with MSVC 19.51 (scratch variants, not shipped; stdout "sum = N"):
+  //   2418 the body x++ ignored (plain sum of the multiples of 3 or 5 up to 100); 2465 every multiple plus 1, no skip
+  //   (x+1 added but the loop still visits every x; also the body x++ read as replacing the loop's x++); 1676 sum
+  //   before x++ (adds the multiple itself, skip kept); 321 || read as &&; 1716 only (x%3)==0; 1070 only (x%5)==0;
+  //   3374 the { } ignored (the if controls only x++, sum = sum+x runs every pass).
+  // Not a trap: x<100 instead of x<=100 also prints 1709 (100 is never checked: 99 passes, line 7 makes 100, the
+  // loop's x++ makes 101). 1709 alone is the right number, so it cannot be forbidden.
+  forbidden: ['2418', '2465', '1676', '321', '1716', '1070', '3374'],
+  starter: serializeWorksheet(emptyWorksheet(q6Table)),
+  trace: () => import('../traces/posn-2564-q6.trace.json').then(module => module.default as CompiledTrace),
 };

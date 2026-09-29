@@ -1,7 +1,7 @@
 // One plain sentence per replayed step, in English or Thai, built only from compiled trace values.
 import { roleOf, loopRounds, spanLines, type CheckRole } from './conditions.ts';
 import { narrationCopy, playerCopy } from './copy.ts';
-import { before, codeLines, fill, hlText, literal, states, substitute, type Rounds, type State } from './trace-core.ts';
+import { before, COMPOUND, fill, hlText, INCREMENT, isCheckOf, lessonLines, literal, states, substitute, type Rounds, type State } from './trace-core.ts';
 import type { CompiledTrace, LineSpan, Locale, TraceLesson } from './types.ts';
 
 /** Which round (0-based) a step belongs to, or -1 before the first round / after the loop. */
@@ -30,8 +30,34 @@ function branch(locale: Locale, role: Extract<CheckRole, { role: 'if' }>, cond: 
 /** The template for an if check: true, false, or false with an else that runs. */
 const ifKey = <K extends string>(cond: boolean, parts: { else?: string }, keys: [K, K, K]) => (cond ? keys[0] : parts.else === undefined ? keys[1] : keys[2]);
 
+/** An operand that needs no brackets when it follows another operator: a name, a number, a[i] or 'c'. */
+const simple = (expression: string) => /^(?:[A-Za-z_]\w*(?:\[[^\]]*\])?|\d+|'(?:\\.|[^'\\])')$/.test(expression.trim());
+/**
+ * lhs op= rhs (E8) read as what it means: "sum += x means sum = sum + x, so sum = 3 + 4 = 7". A rhs that is more than
+ * one operand is bracketed (n -= x - 1 means n = n - (x - 1)).
+ */
+function compound(hl: string, old: State) {
+  const [, lhs, op, rhs] = COMPOUND.exec(hl)!;
+  const wrap = (text: string) => (simple(rhs) ? text : `(${text})`);
+  return { lhs, op, rhs: wrap(rhs), filled: wrap(substitute(rhs, old)) };
+}
+/**
+ * E8: a step inside the table's loop body that changes the loop's own variable (a body x++), when the loop's own
+ * update (the 'update' step on the loop's line) still runs before its next check: that update, else -1.
+ */
+function ownUpdate(lesson: TraceLesson, trace: CompiledTrace, code: string[], i: number): number {
+  const round = lesson.table.round; const step = trace.steps[i];
+  if ((step.kind !== 'update' && step.kind !== 'assign') || step.line === round.line || !step.set?.[round.var]) return -1;
+  for (let j = i + 1; j < trace.steps.length; j++) {
+    const next = trace.steps[j];
+    if (isCheckOf(code, next, round)) return -1;
+    if (next.kind === 'update' && next.line === round.line && next.set?.[round.var]) return j;
+  }
+  return -1;
+}
+
 export function narrate(lesson: TraceLesson, trace: CompiledTrace, rounds: Rounds, i: number, locale: Locale, all: State[] = states(trace)): string {
-  const t = narrationCopy[locale]; const code = codeLines(lesson.code); const step = trace.steps[i];
+  const t = narrationCopy[locale]; const code = lessonLines(lesson); const step = trace.steps[i];
   const hl = hlText(code, step).replace(/;\s*$/, ''); const old = before(all, i); const now = all[i];
   const changed = Object.keys(step.set ?? {})[0] ?? '';
   // A char value is written like C writes it ('Z' to '['), so "from Z to [" never reads as broken code.
@@ -50,10 +76,14 @@ export function narrate(lesson: TraceLesson, trace: CompiledTrace, rounds: Round
       } else sentence = fill(cond ? t.checkTrue : t.checkFalse, values);
       break;
     }
-    case 'update': sentence = fill(t.update, base); break;
-    case 'assign': {
+    // x++ changes x; x += k reads as what it means (E8), whether it was recorded as an update or an assignment.
+    case 'update': case 'assign': {
+      if (COMPOUND.test(hl)) { sentence = fill(t.compound, { ...base, ...compound(hl, old) }); break; }
+      if (step.kind === 'update' || INCREMENT.test(hl)) { sentence = fill(t.update, base); break; }
       const [lhs, rhs] = hl.split(/(?<![<>=!])=(?!=)/).map(part => part.trim());
-      sentence = fill(t.assign, { ...base, lhs, filled: substitute(rhs, old) });
+      const filled = substitute(rhs, old);
+      // A plain copy (m = x;) reads like a first value, "m = x puts 0 in m", never the doubled "m = 0 = 0".
+      sentence = filled === base.new ? fill(t.init, base) : fill(t.assign, { ...base, lhs, filled });
       break;
     }
     // A printed space is shown as · (like the answer box's "Show spaces"), so a lone space is never invisible; the
@@ -65,6 +95,9 @@ export function narrate(lesson: TraceLesson, trace: CompiledTrace, rounds: Round
     }
     case 'wait': sentence = fill(t.wait, base); break;
   }
+  // A body x++ is not the loop's own x++: say that the loop's own update still comes (E8).
+  const own = ownUpdate(lesson, trace, code, i);
+  if (own >= 0) sentence = `${sentence} ${fill(t.bodyUpdate, { own: hlText(code, trace.steps[own]).replace(/;\s*$/, ''), ownLine: trace.steps[own].line })}`;
   const note = lesson.lineNotes[step.line]?.[locale];
   return note ? `${sentence} ${note}` : sentence;
 }
@@ -79,7 +112,7 @@ export function checkLamp(lesson: TraceLesson, trace: CompiledTrace, rounds: Rou
   let i = Math.min(at, trace.steps.length) - 1;
   while (i >= 0 && trace.steps[i].kind !== 'cond') i--;
   if (i < 0) return null;
-  const t = playerCopy(locale, lesson); const code = codeLines(lesson.code);
+  const t = playerCopy(locale, lesson); const code = lessonLines(lesson);
   const { role, cond, values } = readCheck(lesson, trace, rounds, code, i, all);
   switch (role.role) {
     case 'table': return { step: i, state: cond, label: t.loopCheck, text: fill(cond ? t.lampTrue : t.lampFalse, values) };

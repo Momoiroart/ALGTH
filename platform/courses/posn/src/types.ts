@@ -10,11 +10,18 @@ export type PlayerCopyKey = { [K in keyof typeof traceCopy.en]: (typeof traceCop
 
 export type CValue = { t: 'unset' } | { t: 'int'; v: number } | { t: 'char'; v: number };
 export type StepKind = 'decl' | 'init' | 'cond' | 'update' | 'assign' | 'out' | 'wait';
-/** One executed step. line = the line number as printed on the paper; hl = [start, end) of the part that ran. */
+/**
+ * One executed step. line = the line number as printed on the paper (from TraceLesson.firstLine on); hl = [start, end)
+ * of the part that ran. A step that only changes a variable by ++, -- or op= is kind 'update' on its own printed line,
+ * also inside a loop body: a body x++ is narrated as an update of x, and the loop's own x++ is the 'update' on the
+ * for line (E8; trace-build refuses such a step recorded as 'assign').
+ */
 export interface TraceStep { line: number; hl: [number, number]; kind: StepKind; set?: Record<string, CValue>; cond?: boolean; out?: string }
 export interface CompiledTrace {
   id: string; compiler: string; flags: string;
   sha256: { display: string; clean: string; trace: string };
+  /** The printed number of the code's first line when it is not 1 (exams/<id>.first-line); = TraceLesson.firstLine (test). */
+  firstLine?: number;
   stdout: string; vars: string[]; steps: TraceStep[];
 }
 
@@ -30,27 +37,56 @@ export interface TraceColumn {
   guide: string;
   /** Keyboard for this column's cells. Default: 'text' when the trace stores `var` as a char (a letter), else 'numeric'. */
   input?: 'numeric' | 'text';
+  /**
+   * E2 sparse cells: the column's line does not run in every round (e.g. the sum under an if that is false). In such
+   * a round the cell has no value: the computer's table shows "—" ("did not run") once the round is over, the learner
+   * may leave it blank or write - (also – or —), and a blank there never counts as a difference. A written value
+   * there is a difference, found when that round ends. {series}/{sums}/{total} skip such rounds. The header says the
+   * box may be blank. Required when a round has no cell for the column (test), and only then; the table needs at
+   * least one column that is not sparse, so a row is never all blank.
+   */
+  sparse?: boolean;
 }
 /** Display lines a branch runs: one line, or an inclusive [first, last] range. */
 export type LineSpan = number | readonly [number, number];
 /**
  * What a checked condition means, for the replay's narration and its check lamp. A 'cond' step uses the entry
  * with its display line (and, when given, its exact checked text `hl`, for a line with two checks).
- * The table's own loop check (table.round) needs no entry: it says "round N runs" / "the loop ends".
+ * The table's own loop check (table.round) needs no entry: it says "round N runs" / "the loop ends" (with
+ * table.rowsWhen, where rows are not rounds, it reads as 'loop' below, entry or not).
  *  - 'loop': any other loop's check (an inner or outer loop). True: "this loop runs pass n" (passes, so "round"
  *    always means the table's own loop), with n counted from the trace (it restarts after that loop's false check,
  *    or at a for-init right before the check); false: "this loop ends". A while loop left by break is not
  *    supported (its count would carry on).
- *  - 'if' / 'else-if': true: `then` runs; false: `then` is skipped (and `else` runs, when given). Also the way to
- *    say that the table's rounds are the TRUE checks of an if (list table.round's line as 'if').
+ *  - 'if' / 'else-if': true: `then` runs; false: `then` is skipped (and `else` runs, when given). Every
+ *    table.rowsWhen check must be listed as one (E3 event rows). (posn-2566m-q7's older form lists table.round's line.)
  * A check with no entry that is not the table's loop is read neutrally ("… is true."); the lesson test requires an entry.
  */
 export type Condition =
   | { line: number; hl?: string; role: 'loop' }
   | { line: number; hl?: string; role: 'if' | 'else-if'; then: LineSpan; else?: LineSpan };
+/** A checked condition by its printed line and exact checked text (as in the code). */
+export interface CheckRef { line: number; hl: string }
 export interface TraceTable {
-  /** A round starts at each TRUE check of this loop condition. */
+  /**
+   * A round starts at each TRUE check of this loop condition, and its FALSE check ends the table ({exit}).
+   * With `rowsWhen`, this is the loop that encloses the row checks: its FALSE check is still the exit.
+   * (posn-2566m-q7 predates rowsWhen: its `round` is the if itself, so each TRUE check starts a row and the last
+   * FALSE if-check is the exit. New lessons use rowsWhen.)
+   */
   round: { line: number; hl: string; var: string };
+  /**
+   * E3 event rows: the table has one row for each round of the `round` loop in which at least one of these checks is
+   * TRUE (instead of one row per round). A row starts at the first TRUE row check of that round and ends where the
+   * round ends; a round where every row check is false makes no row. Each entry must be an 'if' or 'else-if' in
+   * lesson.conditions and must be checked inside the loop (conditionProblems). The loop's own checks are read as
+   * another loop ("this loop runs pass n", "this loop ends"), and {exit} and an extra row stop at its FALSE check.
+   * {rounds} counts rows. The player words the table in rows ("Row 2", "Add a row", "when line 8 is true"): see
+   * rowCopy in copy.ts; lesson.copy may still reword any of it. A column at: 'start' holds the value at the row's
+   * first TRUE check; other columns hold the last value their line writes in the row.
+   * Example (2560 Q3): round: { line: 6, hl: 'x<=60', var: 'x' }, rowsWhen: [{ line: 8, hl: '(x%7)==0' }].
+   */
+  rowsWhen?: readonly CheckRef[];
   columns: TraceColumn[];
   /** Rounds given as worked examples (read-only, filled from the trace). */
   example: number;
@@ -75,6 +111,13 @@ export interface TraceLesson {
   citation: Copy;
   source: Copy;                  // bilingual: the Thai UI never shows English-only text
   code: string;                  // as printed; equals exams/<id>.display.txt (test)
+  /**
+   * E5: the number printed beside the first line of `code` (default 1), for a paper whose code starts at line 7 or 8.
+   * Every line number in the lesson and the trace is the PRINTED number: the code view counts from it, and trace
+   * steps, table.round, columns, conditions, lineNotes and narration all use it. Equals the trace's firstLine
+   * (exams/<id>.first-line). Read the code with lessonLines(lesson), never codeLines(lesson.code).
+   */
+  firstLine?: number;
   spacing: 'edges-free' | 'exact';
   answerInput: 'numeric' | 'text';
   table: TraceTable;

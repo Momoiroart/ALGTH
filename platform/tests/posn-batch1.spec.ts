@@ -18,7 +18,9 @@ let removeFixture: (() => void) | undefined;
 test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
 
 const projects = ['desktop', 'tablet', 'phone'];
-const batch = traceLessons.filter(lesson => lesson.id !== 'posn-2560-q1');
+// Batch 1's six lessons by id (batch 2 has its own spec, posn-batch2.spec.ts), so the fixture slots below never move.
+const batch1 = ['posn-2560-q2', 'posn-2564-q2', 'posn-2566m-q7', 'posn-2566m-q6', 'posn-2563-q2', 'posn-2563-q3'];
+const batch = batch1.map(id => traceLessons.find(lesson => lesson.id === id)!);
 
 async function signIn(page: Page, user: string, locale: 'en' | 'th') {
   await page.goto('/login');

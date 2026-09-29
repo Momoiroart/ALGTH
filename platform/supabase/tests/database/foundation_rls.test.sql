@@ -91,12 +91,12 @@ select is((select count(*) from public.guardian_links),2::bigint,'admin sees ver
 select is((select count(id) from public.parent_invites),1::bigint,'admin sees only own invitation metadata');
 select is(pg_temp.affected($$update public.courses set title=title$$),3::bigint,'course_admin updates own org only');
 select is(pg_temp.affected($$update public.course_versions set version=version$$),4::bigint,'version_admin updates own org only');
-select is(pg_temp.affected($$update public.modules set title=title$$),11::bigint,'module_admin updates own org only');
-select is(pg_temp.affected($$update public.lessons set title=title$$),30::bigint,'lesson_admin updates own org only');
+select is(pg_temp.affected($$update public.modules set title=title$$),13::bigint,'module_admin updates own org only');
+select is(pg_temp.affected($$update public.lessons set title=title$$),36::bigint,'lesson_admin updates own org only');
 select is(pg_temp.affected($$update public.classes set name=name$$),2::bigint,'class_admin updates own org only');
 select is(pg_temp.affected($$update public.class_courses set version_id=version_id$$),4::bigint,'class_course_admin updates own org only');
 select is(pg_temp.affected($$update public.class_members set joined_at=joined_at$$),2::bigint,'member_manage admin updates own org only');
-select is(pg_temp.affected($$update public.class_lesson_access set state=state$$),48::bigint,'access_manage admin updates own org only');
+select is(pg_temp.affected($$update public.class_lesson_access set state=state$$),54::bigint,'access_manage admin updates own org only');
 select throws_ok($$insert into public.courses(org_id,slug,title) values('22222222-2222-4222-8222-222222222222','illicit','{}')$$,'42501',null,'admin cannot insert foreign-tenant course');
 select throws_ok($$update public.courses set org_id='22222222-2222-4222-8222-222222222222' where id='d1000000-0000-4000-8000-000000000001'$$,'42501',null,'admin cannot reassign course tenant');
 select throws_ok($$update public.profiles set status='active'$$,'42501',null,'even admin uses server account-management boundary');

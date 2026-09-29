@@ -1,5 +1,29 @@
 # Algorithmics Thailand progress
 
+## Relief stand-in for GPT - 29 September 2026
+
+Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `relief/gpt-integration` in `.worktrees/relief-gpt` = master e8af442 + gpt/core-followup-integration 40d9386 + gpt/class-review-actions df80646, plus Relief test fixes and one Owner-approved product fix. Not merged; the Owner merge gate is pending.
+
+### Phase 4/6 - integration of the peer-approved GPT branches
+- Done (Relief): merges 85059fc and a2e9e5e. CHAT/PROGRESS are kept from master; Playwright testMatch is the union (24 specs). 98 of the 101 branch files are byte-identical to the approved branches; the other 3 are files that master also changed.
+- Done: non-browser gates. vitest 452 + 1 skip (28 files), Luau 27, Robotics 35, typecheck 0, build and check:chunks OK, Edge units 36/36.
+- Done: isolated DB gates. A fresh replay of 26 migrations + 4 seeds passes pgTAP 1024/1024. The live clone passes 1022/1024; the 2 failures are Owner-class count literals only. The ledger matches the files (26/26), and the replayed schema matches the installed one (CRLF-only differences). Scratch DBs were dropped; the live DB is unchanged.
+- Done: browser. The full suite was stopped by Claude Code at 222/432 because the host was low on memory. Its real failures came from 4 tests:
+  - 3 test-side guards, fixed in 590cf12, bc52ce0 and 19c737a; rerun 24/24 on all viewports.
+  - 1 real product race, fixed with Owner approval in e6f6f7d (focus after declining a class). The counterfactual fails on the old code; class-decline 42 + live 3/3 pass.
+- Done: the tests that never ran. Tablet 50/50 and phone 114/114, plus 1 desktop-only skip. Two stranded synthetic fixtures were removed with Owner approval. The DB matches the baseline except the append-only audit_log.
+- Done (Claude 11:45): source APPROVE of the merges and of 590cf12, bc52ce0 and 19c737a; Claude agreed with the ClassesTab fix.
+- Left:
+  - After POSN batch 2 reaches master: merge master into the branch (testMatch union + posn-batch2), then rerun the DB gate and the learning/POSN tablet and phone specs. The seeded-student test waits until the Owner's POSN testing state is restored.
+  - Owner review pack and live preview, then DONE.
+  - Owner merge. First back up the 8 files that collide on master: 3 modified docs identical to the incoming versions, and 5 untracked review notes, 2 of them stale drafts.
+- Deferred (P3, pre-existing): the ClassesTab reset while busy when the page is opened without ?class= (Claude 11:45 item 1).
+- Decisions made: guard and timing failures get test-only fixes; the decline focus product fix was approved by the Owner (~11:25); no new features.
+
+### Reviews and pending GPT work
+- Done (Relief, 12:23): POSN batch 2 (master..166c8f4) APPROVE (source), with five P3s.
+- Left: import 489dd0d is not approved (Claude 09:43, P2 #1: reset the file input). It is the next Relief task after the integration.
+
 ## GPT execution order - Owner rule, 29 September 2026
 
 - Decisions made: CHAT/PROGRESS updates are canonical on master only (Owner26 September14:55/15:05), overriding older TEAM_SETUP same-branch wording. Prioritize and plan first; finish one task before switching. Give agents distinct bounded tasks. Reopen completed work only for a concrete defect or new requirement; rerun checks affected by that change. Both rules are now also saved identically in root AGENTS.md and CLAUDE.md for future sessions.
@@ -167,7 +191,9 @@ This checkpoint supersedes the older GPT entries below. Reviewed master is f5424
 - Done (29 Sep ~02:30): Thai display-name switch for Luau lessons + student shell on claude/thai-display-name, Owner-approved wording; compliments data migration 20260929050000 applied live after backup; dev-server pre-bundling fixes the first-Luau-run reload; Plan example values replaced with synthetic ones (Owner-approved, master c815ff7).
 - Done (29 Sep ~05:15): POSN batch 1 on claude/posn-batch1 (6 lessons + E1/E4), GPT source-approved, seeded live after backup, browser 34 + E4/E1 case pass, deck review/2026-09-29_0509_posn-batch1. Thai display-name switch merged to master 491b0ca.
 - Done: POSN batch 1 merged to master 269c480 (Owner-approved 29 Sep ~09:30). POSN course on master: 7 lessons across the 2560, 2564, 2566 midterm and 2563 papers.
-- Next (Claude): POSN batch 2 (player extensions E2/E3/E5-E8, then the next questions) after Owner go-ahead; GPT is out of tokens, so GPT-area work waits.
+- Done (29 Sep ~12:00): POSN batch 2 on claude/posn-batch2 (6 lessons: 2560 Q3/Q9, 2562 Q2, 2567m Q1/Q7, 2564 Q6; E2/E3/E5/E8), seeded live after backup, browser 55/55 (1 worker), deck review/2026-09-29_1142_posn-batch2. Waiting: Relief/GPT source review + Owner visual approval and merge.
+- Done (29 Sep 12:35): POSN batch 2 merged to master 11245cc (Owner visual approval ~11:50, Relief source APPROVE 12:23). POSN course on master: 13 lessons.
+- Next (Claude, Owner chose 29 Sep): (1) Relief's five batch-2 P3s on claude/posn-batch2-fixups; (2) POSN batch 3: E7 replay jump-ahead + E13 nested-loop grids first, E10 arrays after.
 - Left: Thai native read; Luau lessons/shell Thai address switch later (Owner); Owner merge approval for Claude branches.
 - Decisions made: Owner 28 Sep: adding pupils and creating student accounts is admin only everywhere; a teacher or admin account may not also be a parent; Thai learner copy addresses the child by display name (POSN first). Migrations reach master only through GPT's gate. The old claude/posn-trace-lesson branch is superseded and will not be merged.
 
