@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  APP_URL, DISPLAY_NAME, EMAIL, PORTS, PROJECT_ID, ensureKeys, keyFingerprints, literal, ownKeys, passwordOk, prepare, productionFromEnv, readKeys,
+  APP_URL, hostedRefFromEnv, POOLER_HOST, DISPLAY_NAME, EMAIL, PORTS, PROJECT_ID, ensureKeys, keyFingerprints, literal, ownKeys, passwordOk, prepare, productionFromEnv, readKeys,
   realDataConfig, sqlMessage, verifyJwt, withTarget,
 } from './real-data-stack.mjs';
 import { bindCreate } from './docker-loopback.mjs';
@@ -173,3 +173,12 @@ test('the allow-list keeps one entry per name, and production comes only from th
   assert.deepEqual(withTarget(list, 'production', null).map((item) => item.name), ['real-data']);
 });
 
+test("dump-production reads only the PROD_ or TEST_ URL of the .env and the pooler host the dashboard shows (R14 P2 #4)", () => {
+  const text = "PROD_VITE_SUPABASE_URL=https://abcdefghijklmnopqrst.supabase.co\nTEST_VITE_SUPABASE_URL='https://bcdefghijklmnopqrstu.supabase.co'\nOTHER=x";
+  assert.equal(hostedRefFromEnv(text, "PROD"), "abcdefghijklmnopqrst");
+  assert.equal(hostedRefFromEnv(text, "TEST"), "bcdefghijklmnopqrstu");
+  assert.equal(hostedRefFromEnv("PROD_VITE_SUPABASE_URL=http://127.0.0.1:54321", "PROD"), null);
+  assert.equal(hostedRefFromEnv("", "PROD"), null);
+  for (const host of ["aws-0-ap-southeast-1.pooler.supabase.com", "aws-1-ap-southeast-1.pooler.supabase.com"]) assert.ok(POOLER_HOST.test(host), host);
+  for (const host of ["db.abcdefghijklmnopqrst.supabase.co", "aws-0-ap-southeast-1.pooler.supabase.com.evil.test", "127.0.0.1", ""]) assert.ok(!POOLER_HOST.test(host), host);
+});

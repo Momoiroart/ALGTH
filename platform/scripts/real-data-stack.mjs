@@ -14,6 +14,7 @@ import {
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
@@ -492,6 +493,79 @@ async function dump() {
   console.log(`dump.bytes ${result.bytes.length}`);
 }
 
+/** The hosted project ref of the repo-root .env's PROD_ or TEST_ URL, or null; every other line is ignored. */
+export function hostedRefFromEnv(text, prefix) {
+  for (const line of text.split(/\r?\n/)) {
+    const match = /^(PROD|TEST)_VITE_SUPABASE_URL=(.*)$/.exec(line.trim());
+    if (!match || match[1] !== prefix) continue;
+    const hosted = HOSTED.exec(match[2].trim().replace(/^(['"])(.*)\1$/, "$2"));
+    return hosted ? hosted[1] : null;
+  }
+  return null;
+}
+/** The session pooler host as the dashboard shows it under Connect: aws-N-<region>.pooler.supabase.com. */
+export const POOLER_HOST = /^aws-[0-9]+-[a-z0-9-]+\.pooler\.supabase\.com$/;
+
+/** A running local Supabase database container (either stack; the same Postgres major version as hosted). */
+async function runningDbContainer() {
+  const names = await new Promise((resolveNames, reject) => {
+    const chunks = [];
+    const child = spawn("docker", ["ps", "--format", "{{.Names}}"], { env, windowsHide: true });
+    child.stdout.on("data", (chunk) => chunks.push(chunk));
+    child.on("error", reject);
+    child.on("close", () => resolveNames(Buffer.concat(chunks).toString("utf8").split(/\r?\n/)));
+  });
+  const found = [`supabase_db${SUFFIX}`, `supabase_db${DEMO_SUFFIX}`].find((name) => names.includes(name));
+  if (!found) throw new Error("Start a local stack first: pg_dump runs in its database container.");
+  return found;
+}
+
+/**
+ * Rule 29, plan 8.4 step 4 and section 9 (Claude 30 Sep 03:13 R14 P2 #4): a dump of production before every load
+ * step. The Owner runs it in a plain terminal after allowing their address under Network restrictions (8.1), retypes
+ * the project ref, and types the database password with echo off: never an argument, a file or this process's own
+ * environment. pg_dump runs in a local Supabase database container against the session pooler with TLS required; the
+ * password reaches it only through the docker CLI's environment (-e PGPASSWORD, no value on the command line). The
+ * dump and its .sha256 go to D:/algth-realdata/backups. `--target test` dumps the TEST project (synthetic data) to the
+ * system temp folder instead, to rehearse the command.
+ */
+async function dumpHosted(args) {
+  const option = (name) => { const at = args.indexOf(`--${name}`); return at >= 0 ? args[at + 1] : undefined; };
+  const kind = option("target") ?? "production";
+  if (kind !== "production" && kind !== "test") throw new Error("--target is production or test.");
+  const poolerHost = option("pooler-host");
+  if (!POOLER_HOST.test(poolerHost ?? "")) throw new Error("Give --pooler-host as the dashboard shows it under Connect, Session pooler.");
+  if (!process.stdin.isTTY) throw new Error("dump-production needs the Owner at an interactive terminal.");
+  const repoEnv = join(root, "..", ".env");
+  const ref = hostedRefFromEnv(existsSync(repoEnv) ? readFileSync(repoEnv, "utf8") : "", kind === "production" ? "PROD" : "TEST");
+  if (!ref) throw new Error(`The .env has no valid ${kind === "production" ? "PROD_" : "TEST_"}VITE_SUPABASE_URL.`);
+  const lines = createInterface({ input: process.stdin, output: process.stdout });
+  const typed = (await lines.question(`Type the ${kind} project ref to confirm: `)).trim();
+  lines.close();
+  if (typed !== ref) throw new Error("The project ref does not match; nothing was dumped.");
+  const password = await askHidden("Database password (not shown): ");
+  if (!password) throw new Error("No password; nothing was dumped.");
+  const container = await runningDbContainer();
+  const folder = kind === "production" ? join(REAL_DATA_ROOT, "backups") : join(tmpdir(), "algth-test-dumps");
+  mkdirSync(folder, { recursive: true });
+  const name = `${kind}-${new Date(Date.now() + 7 * 3_600_000).toISOString().replace(/[-:]/g, "").slice(0, 13)}.dump`;
+  const target = join(folder, name);
+  if (existsSync(target)) throw new Error("A dump of this minute exists.");
+  const result = await new Promise((resolveRun, reject) => {
+    const chunks = [];
+    const child = spawn("docker", ["exec", "-i", "-e", "PGPASSWORD", "-e", "PGSSLMODE", container, "pg_dump", "-h", poolerHost, "-p", "5432",
+      "-U", `postgres.${ref}`, "-d", "postgres", "-Fc"], { env: { ...env, PGPASSWORD: password, PGSSLMODE: "require" }, windowsHide: true });
+    child.stdout.on("data", (chunk) => chunks.push(chunk));
+    child.stderr.resume();   // pg_dump's messages may name objects; they are dropped, never printed
+    child.on("error", reject);
+    child.on("close", (code) => resolveRun({ code, bytes: Buffer.concat(chunks) }));
+  });
+  if (result.code !== 0 || !result.bytes.length) throw new Error("pg_dump failed (check the pooler host, the password and Network restrictions); nothing was written.");
+  writeFileSync(target, result.bytes, { flag: "wx" });
+  writeFileSync(`${target}.sha256`, `${createHash("sha256").update(result.bytes).digest("hex")}  ${name}\n`, { flag: "wx" });
+  console.log(`dump.bytes ${result.bytes.length}`);
+}
+
 export async function main(action) {
   if (resolve(STACK).replaceAll("\\", "/").toLowerCase() !== "d:/algth-realdata/stack") throw new Error("Unexpected stack folder.");
   if (action === "prepare") {
@@ -518,6 +592,7 @@ export async function main(action) {
   if (action === "admin") return admin();
   if (action === "app") return app();
   if (action === "dump") return dump();
+  if (action === "dump-production") return dumpHosted(process.argv.slice(3));
   if (action === "stop") { await supabase(["stop"]); console.log("stop.ok 1"); return; }
   if (action === "rebuild") {
     // Rule 33: rebuilt empty before the first real load (and plan RD2: from an empty rebuild). A dump comes first,
@@ -533,7 +608,7 @@ export async function main(action) {
     console.log("rebuild.ok 1");
     return;
   }
-  throw new Error("Usage: node scripts/real-data-stack.mjs prepare|start|status|migrate|check|bootstrap|admin|app|dump|stop|rebuild|allow-production|forbid-production");
+  throw new Error("Usage: node scripts/real-data-stack.mjs prepare|start|status|migrate|check|bootstrap|admin|app|dump|dump-production|stop|rebuild|allow-production|forbid-production");
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
