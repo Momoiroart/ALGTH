@@ -87,6 +87,21 @@ export function canChangeSession(session: Row, now: number, report: 'submitted' 
   return new Date(session.starts_at).getTime() > now || report === null;
 }
 
+/** R-T (MIGRATION_PLAN 7.3): a meeting's type can change until its report is approved (approval sets the pay); a
+ *  submitted report can still change. `report` as for canChangeSession: unknown (undefined) keeps the panel closed. */
+export function canChangeSessionType(session: Row, report: 'submitted' | 'approved' | null | undefined): boolean {
+  return session.status === 'scheduled' && (report === null || report === 'submitted');
+}
+
+/** set_session_type's refusals, as the type panel words them; anything else falls back to the caller's wording. */
+export function typeErrorText(error: { code?: string; message?: string }, copy: Record<'typeApproved' | 'typeLocked' | 'sessionChanged', string>,
+  fallback: (error: { code?: string; message?: string }) => string): string {
+  const known: Record<string, string> = {
+    'Session has an approved log': copy.typeApproved, 'Pay period is locked': copy.typeLocked, 'Session unavailable': copy.sessionChanged,
+  };
+  return Object.hasOwn(known, error.message ?? '') ? known[error.message!] : fallback(error);
+}
+
 type ReportCheck = { isSuccess: boolean; isFetching: boolean; data?: 'submitted' | 'approved' | null };
 /** Only a fresh answer counts: while the check loads, refetches or failed, the report is unknown (Claude 30 Sep 03:13). */
 export const freshReport = (check: ReportCheck) => (check.isSuccess && !check.isFetching ? check.data ?? null : undefined);

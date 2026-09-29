@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth } from './calendarModel';
+import { bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { SessionCalendar } from './SessionCalendar';
@@ -164,6 +164,20 @@ describe('changing a session (move-then-report)', () => {
     expect(freshReport({ isSuccess: true, isFetching: true, data: null })).toBeUndefined();
     expect(freshReport({ isSuccess: false, isFetching: false, data: undefined })).toBeUndefined();
     expect(canChangeSession(past, now, freshReport({ isSuccess: true, isFetching: true, data: null }))).toBe(false);
+  });
+  it('lets the type change until the report is approved, and waits for a fresh check (R-T)', () => {
+    expect(canChangeSessionType(past, null)).toBe(true);
+    expect(canChangeSessionType(past, 'submitted')).toBe(true);
+    expect(canChangeSessionType(past, 'approved')).toBe(false);
+    expect(canChangeSessionType(past, undefined)).toBe(false);
+    expect(canChangeSessionType({ ...future, status: 'cancelled' }, null)).toBe(false);
+    const fallback = () => 'fallback';
+    for (const copy of [calendarEn, calendarTh]) {
+      expect(typeErrorText({ code: '42501', message: 'Session has an approved log' }, copy, fallback)).toBe(copy.typeApproved);
+      expect(typeErrorText({ message: 'Pay period is locked' }, copy, fallback)).toBe(copy.typeLocked);
+      expect(typeErrorText({ code: '42501', message: 'Session unavailable' }, copy, fallback)).toBe(copy.sessionChanged);
+      expect(typeErrorText({ code: '22023', message: 'Invalid session type' }, copy, fallback)).toBe('fallback');
+    }
   });
   it('words the change refusals for a move, in both languages (P3 #2)', () => {
     const fallback = () => 'fallback';

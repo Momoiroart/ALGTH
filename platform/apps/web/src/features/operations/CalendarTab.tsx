@@ -8,7 +8,7 @@ import { SessionCalendar } from './SessionCalendar';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { RoomManager } from './RoomManager';
-import { bangkokDay, bangkokMonth, canChangeSession, filterCalendarSessions, freshReport, isValidCalendarMonth, moveErrorText, type CalendarFilters } from './calendarModel';
+import { bangkokDay, bangkokMonth, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, moveErrorText, typeErrorText, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
@@ -162,6 +162,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             <dt>{copy.branch}</dt><dd>{selectedBranch.name ? denseCopy.branchNames[selectedBranch.key] ?? selectedBranch.name : denseCopy.unassigned}</dd>
             <dt>{calendarCopy.course}</dt><dd>{(data.class_courses ?? []).filter((cc) => cc.class_id === selected.class_id).map((cc) => data.courses.find((c) => c.id === cc.course_id)).filter(Boolean).map((c) => c!.title?.[auth.locale] ?? c!.title?.en ?? c!.slug).join(' · ') || '—'}</dd>
             <dt>{copy.minutes}</dt><dd>{Math.round((new Date(selected.ends_at).getTime() - new Date(selected.starts_at).getTime()) / 60000)}</dd>
+            <dt>{copy.sessionType}</dt><dd>{(copy.kinds as Record<string, string>)[selected.kind] ?? selected.kind} · {(copy.payKinds as Record<string, string>)[selected.pay_kind] ?? selected.pay_kind}</dd>
             <dt>{calendarCopy.sessionStatus}</dt><dd>{calendarCopy.statuses[selected.status] ?? selected.status}</dd>
             <dt>{calendarCopy.classStatus}</dt><dd>{calendarCopy.classStatuses[data.classes.find((c) => c.id === selected.class_id)?.status] ?? ''}</dd>
             {selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
@@ -181,6 +182,21 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
               <label className="ops-field">{copy.teacher}<select name="teacher" defaultValue={selected.teacher_id}>{data.profiles.filter((p) => p.id === selected.teacher_id || teachers.some((t) => t.id === p.id)).map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}</select></label>
               <button type="submit">{calendarCopy.save}</button>
             </form></details>
+          </fieldset>}
+          {/* R-T (MIGRATION_PLAN 7.3): the type can change until the report is approved. */}
+          {admin && canChangeSessionType(selected, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled} className="ops-workspace">
+            <details className="ops-panel"><summary>{calendarCopy.changeType}</summary>
+              <p className="ops-muted">{calendarCopy.typeHelp}</p>
+              <form className="ops-form-grid" key={`${selected.id}:${selected.kind}:${selected.pay_kind}`} onSubmit={(e) => {
+                e.preventDefault(); const form = new FormData(e.currentTarget);
+                dialogAction(() => rpc('set_session_type', { p_session: selected.id, p_kind: form.get('kind'), p_pay_kind: form.get('payKind') }),
+                  (error) => typeErrorText(error, calendarCopy, (other) => friendlyError(other, copy)));
+              }}>
+                <label className="ops-field">{copy.sessionType}<select name="kind" defaultValue={selected.kind}>{Object.entries(copy.kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+                <label className="ops-field">{copy.payKind}<select name="payKind" defaultValue={selected.pay_kind}>{Object.entries(copy.payKinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+                <button type="submit">{calendarCopy.saveType}</button>
+              </form>
+            </details>
           </fieldset>}
           {admin && selected.status === 'scheduled' && !unavailableText && (reportStatus.isPending
             ? <p role="status" className="ops-muted">{calendarCopy.checkingReports}</p>

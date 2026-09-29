@@ -22,5 +22,10 @@ export const calendarEn = {
   moveRoomUnavailable: 'That room is not available. Choose another room, or no room. Nothing was saved.',
   moveLocked: 'That pay period is closed, so this meeting cannot be moved into or out of it. Nothing was saved.',
   moveBeforeCutover: 'A meeting cannot be moved to before the switch to this platform. Check the date. Nothing was saved.',
+  changeType: 'Change the session type',
+  typeHelp: 'Possible until the report is approved: approval sets the pay. For an intro lesson, a make-up, a catch-up day or an individual lesson set up as a regular meeting.',
+  saveType: 'Save the session type',
+  typeApproved: 'This meeting’s report is approved, so its type cannot change. Nothing was saved.',
+  typeLocked: 'That pay period is closed, so this meeting’s type cannot change. Nothing was saved.',
 };
 export type CalendarCopy = typeof calendarEn;
