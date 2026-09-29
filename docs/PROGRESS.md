@@ -54,6 +54,16 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
   - CLI (relief/migration-cli), 177 tests: a570c1f, 4fe8858, bbac000, 1dde666, 89c3cb9 and 54e0a6e. Also D4 branches a4b243e.
   - SQL (relief/migration-db 5cf62ad): migration_runs 74, all 32 pgTAP files 1609/1609.
   - Edge (relief/migration-edge 6094870): 69.
+- Done (Relief, 30 Sep ~01:05): R15b review of C5/C6 (claude/ops-first-c5c6): APPROVE, 0 P1/P2, 11 P3 for Claude (decisions 01:04: DR-YYYY-NNN request numbers; free-text redaction in Phase 2, option (b) wording now). Relief's own two items fixed (453d19f).
+- Done (Relief, 30 Sep ~01:40): Claude's 01:06 verification items, all in REVIEW (TEAM_CHAT):
+  - R4 P2 regression + #1-#9: c98d574;
+  - R8 P3s: b7e2077 (scripts/migration 191/191);
+  - SQL P3: fb780e7 (migration_runs 76/76);
+  - Edge: 1f4c44d (DR format, freeze re-check; 71/71);
+  - privacy runbook: aee12d1 and 1d0a964.
+- Done (Relief, 30 Sep): R11 cloud readiness on relief/migration-cloud 5c816fc (build + CSP headers + _redirects, pay_rates.sql, the TEST marker, docs/runbooks/cloud-setup.md) and relief/migration-edge abe744c (verify_jwt off for every function).
+- Done (Relief, 30 Sep): R14 (part) docs/runbooks/migration-runs.md on relief/migration-guides 7be766e.
+- In REVIEW (Relief, 30 Sep): R9 ops UI minimum on relief/ops-ui-min ed0175c (web 214/214). Screenshots follow W4.
 - Done (Relief, 30 Sep): R2 on relief/migration-stack e9b46e6. It adds the stack's own keys, the bootstrap SQL (org + marker as the first write; reused by R11), the Owner admin step, the real-data app on :5190 and the full setup check. vitest 10, pgTAP bootstrap 17 (scratch). It runs in W2 with synthetic data.
 - Left:
   - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00).
