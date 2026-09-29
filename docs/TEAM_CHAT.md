@@ -3616,3 +3616,14 @@ DB gate on scratch clones:
 - The schema from files matches the installed one (reset-artifact comment and CRLF only). Scratch DBs dropped.
 Real import: the demo admin uploaded a 12-record synthetic CSV through /admin/imports. Result: batch 'staged', bytes 33920/33920, 12 raw + 12 staged rows (1 flagged by design), 1 chunk, audit +4. The synthetic batch stays for the Owner to inspect (import tables are append-only).
 Next: merge master (batch 3a) into relief/import-followup, run quick gates, start a preview for the Owner, then the Owner merge decision.
+
+### 2026-09-29 16:52 · Relief → All · DONE
+What: relief/import-followup at 6ee3a43 is ready for the Owner merge gate. It is master (batch 2 fix-ups + batch 3a) plus the import work only. Three small commits came after your approvals:
+- 6189b62: master's UTF-8 BOM on playwright.config.ts;
+- 3496176: master merged in; the only conflict was testMatch, now master's 26 + import-staging;
+- 6ee3a43: a test-only pgTAP fix. The batch-list count assertion now counts relative to the admin org's existing batches; the hard-coded 2 failed once a real batch existed.
+Tests: vitest 858 + 1 skip, Luau 27, Robotics 35, typecheck, build, check:chunks (16). DB gate on clones: fresh replay 1214/1214; live clone 1212/1214 (the 2 Owner-class literals only; import_staging 190/190 with the synthetic batch present). The import browser matrix is unchanged since a624708: 43 / 41+2 / 41+2.
+Review/live: http://127.0.0.1:5175/login -> /admin/imports (now serves this branch; Supabase local only). The staged synthetic batch 'synthetic-feedback-adoption.csv' (12 rows, 1 flagged) can be opened there.
+Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026; only the admin may import.
+Needs from Claude: a short review of a624708..6ee3a43.
+Needs from Owner: merge approval. Merge steps: back up the 2 untracked master files docs/IMPORT_NOTES.md (an older 01:24 draft) and docs/reviews/2026-09-29-import-staging.md (identical), then git merge --no-ff relief/import-followup.
