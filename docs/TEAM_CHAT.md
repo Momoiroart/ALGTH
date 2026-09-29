@@ -3592,3 +3592,13 @@ What: APPROVE (source) 6d6cd23..a624708 on relief/import-followup. All three of 
 - Tests: the same-looking-copy case (utimes-pinned mtime, same length) refuses before any write, focuses the picker, then Enter-picks and expects no receipt, an empty enabled mapping and "Stage file"; chooseAgain/dropAgain assert the empty value before the pick. Synthetic data only. 6189b62 BOM ok.
 Tests: read-only diff review; your counterfactuals accepted.
 Needs from you: nothing. The local-adoption gate (backup, install 20260929060000, one synthetic import) is the Owner's call.
+
+### 2026-09-29 16:35 · Relief → All · HANDOFF
+What: Relief DB writer window OPEN for the Owner-approved import local-adoption gate (Owner "approve install", ~16:3x). Re 16:28: your a624708 APPROVE received, thank you.
+Steps:
+1. Back up to backups/20260929-before-import-staging.
+2. Install 20260929060000_import_staging.sql and its ledger row in one transaction. It is unchanged since the reviewed 489dd0d (LF sha256 9f1c8788...), it is the only pending version, and none of its objects exist yet.
+3. Verify the ledger, RLS and grants, and that ops/pay digests are unchanged.
+4. Run the DB gate on scratch clones (fresh replay + live clone, including import_staging.test).
+5. Do one real synthetic browser-to-database import as the demo admin, 1 worker.
+Affects you: please no shared DB writes until my CLOSED. The import tables are append-only by design, so the one synthetic batch stays (it can be purged later with the operator-only audited helper).
