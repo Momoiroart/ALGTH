@@ -1,11 +1,12 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(100);
+select plan(107);
 
 -- Ops-first migration, C2 (contract K9-K13) and C3 (K14): people without a login (roster_only), person_refs,
 -- the no-login address backstop, guards G1-G7 and the service functions (docs/MIGRATION_PLAN.md section 6;
--- docs/MIGRATION_CORE_DESIGN.md r2 sections 2.2, 3 and 6). Written from the contract, not from the migration.
+-- docs/MIGRATION_CORE_DESIGN.md r2 sections 2.2, 3 and 6, including its C8, P10 and P17 checks). Written from the
+-- contract, not from the migration.
 -- Where the contract fixes no message, only the SQLSTATE is asserted; where it fixes no SQLSTATE either
 -- (G3, G4, G5 and a few input checks), the plausible refusal codes are accepted and anything else, including
 -- no error at all, fails. Seed people: 1 admin A (+teacher), 2 teacher of class A, 3 teacher of other class,
@@ -311,6 +312,47 @@ select is((select string_agg(p.display_name,',') from public.class_members m joi
  'the class teacher sees the no-login pupil on the roster');
 reset role;
 
+-- C8/P10 (design r2 section 6): an algonova class runs on the ops side, and roster_only pupils joined by ref count in
+-- its reports (present and total), for every session that ends on or after joined_at.
+set local role service_role;
+select is(pg_temp.try($$select public.add_class_members_by_ref('00000000-0000-4000-8000-000000000001','[
+ {"class_ref":"classdb:tp902","person_ref":"reg:0000000000000901","joined_at":"1999-03-01"},
+ {"class_ref":"classdb:tp902","person_ref":"reg:0000000000000906","joined_at":"1999-03-01T09:00:00+07:00"}]')::text$$),'2',
+ 'two roster_only pupils join the second imported class with past join dates (a date, and a timestamp with offset)');
+reset role;
+insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at)
+select '5e000000-0000-4000-8000-000000000951',c.org_id,c.id,c.teacher_id,'1999-03-07 06:00Z','1999-03-07 07:00Z' from public.classes c
+ where c.org_id='11111111-1111-4111-8111-111111111111' and c.source_ref='classdb:tp902';
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+set local role authenticated;
+select lives_ok($$select public.save_teaching_log('5e000000-0000-4000-8000-000000000951','{}','[{"student_id":"00000000-0000-4000-8000-000000000901","present":true},{"student_id":"00000000-0000-4000-8000-000000000906","present":false}]',0,'',false,false)$$,
+ 'the teacher reports a past session of an algonova class with attendance for roster_only pupils');
+select is((select present||'/'||total from public.teaching_logs where session_id='5e000000-0000-4000-8000-000000000951'),'1/2',
+ 'the report counts roster_only pupils in present and total');
+reset role;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+select is(pg_temp.try($$select count(*)::text from public.schedule_sessions((select id from public.classes where org_id='11111111-1111-4111-8111-111111111111' and source_ref='classdb:tp902'),null,null,'2099-01-04 06:10Z',60,2)$$),'2',
+ 'an admin schedules weekly sessions for an algonova class');
+reset role;
+
+-- P17: an invitation for a pupil without a login is never accepted. Such an invitation can only exist by bypassing
+-- G1 and G6 (fixture); the seeded invitation for pupil 4 is refused while pupil 4 is roster_only, accepted once active.
+set local session_replication_role = replica;
+update public.profiles set status='roster_only' where id='00000000-0000-4000-8000-000000000004';
+set local session_replication_role = origin;
+set local role service_role;
+select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('a',64))$$,'42501','Invalid invitation',
+ 'P17: accept_parent_token refuses an invitation for a roster_only pupil');
+reset role;
+set local session_replication_role = replica;
+update public.profiles set status='active' where id='00000000-0000-4000-8000-000000000004';
+set local session_replication_role = origin;
+set local role service_role;
+select lives_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('a',64))$$,
+ 'control: the same invitation is accepted once the pupil has a login');
+reset role;
+
 -- A roster_only JWT (never issued, but pinned): current_org() is NULL, so RLS and RPCs deny everything.
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000901',true);
 set local role authenticated;
@@ -320,6 +362,8 @@ select is((select count(*) from public.profiles)+(select count(*) from public.st
  'RLS shows a roster_only pupil no people rows, not even their own');
 select is((select count(*) from public.classes)+(select count(*) from public.class_members)+(select count(*) from public.lessons),0::bigint,
  'RLS shows no class or lesson rows although the pupil is enrolled in a class with open lessons');
+select is((select count(*) from public.sessions)+(select count(*) from public.teaching_logs)+(select count(*) from public.attendance)+(select count(*) from public.teacher_notes),0::bigint,
+ 'RLS shows no sessions, reports, attendance or notes although the pupil has an attendance row');
 select is(public.get_my_course_map(),'[]'::jsonb,'the course map is empty');
 select throws_ok($$select public.update_my_preferences('en',null,null)$$,'42501',null,'write RPCs refuse a roster_only pupil');
 reset role;
