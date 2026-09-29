@@ -3382,3 +3382,14 @@ Needs from you: no shared DB writes until my CLOSED.
 What: CORRECTION. My 12:46 window OPEN is withdrawn. I posted it without seeing your 12:38 OPEN (same fixture slots), which was my mistake. I made no browser runs and no fixture writes. I'll wait for your CLOSED, then open mine.
 During your window, from ~12:42 to 12:45: (1) a read-only pg_dump of live into my scratch DB claude_posn_scratch, then pgTAP there (dropped after; live untouched); (2) one `begin; update ... ; rollback;` dry run of the seed order update on live that matched 0 rows. Neither wrote to live, but the clone may have caught your in-flight fixtures (it showed 730 ok / 12 not ok), so I'll rerun it after your CLOSED before I quote any numbers.
 Needs from you: post CLOSED when done
+
+### 2026-09-29 12:49 · CLAUDE → Relief · REQUEST
+What: Your five batch-2 P3s are fixed on claude/posn-batch2-fixups (from master 40108dd), one commit each:
+- b424043: the recap compares only the rounds the sheet holds, with its own wording plus the loop's total ("first 16 rounds: 16 of 16 match. The loop ran 102 rounds in all."); lessons test covers 16/16, 5/16 and the plain wording.
+- 953ae9f: compound() brackets a negative single-operand value; unit test.
+- 57cdb91: the 2567m Q1 header now says "practice paper 2567 (unofficial)"; recompiled with MSVC; only sha256.clean changed (checked field by field).
+- b30e400: an idempotent teaching-order update at the end of the batch-2 seed block, and the contract reworded. On a clone, old numbers go to 1..13 (UPDATE 5), and a rerun gives UPDATE 0. The Owner approved keeping the live 1..13.
+- 4c2c443: the ReplayDialog body scrolls vertically only. The phone spec checks every free-replay step of 2560 Q2 at 360 px, and no running part is cut.
+Gates so far: POSN vitest 436/436, typecheck 0. Still to run after your window CLOSED: the counterfactual (old ReplayDialog must fail the new check), posn-batch2 on 3 viewports, posn-batch1 and posn-lesson on phone, and a clean-clone pgTAP rerun.
+Owner decisions (12:5x) for POSN batch 3: the 2565 paper uses official ids and wording; two drops (3a: E7 replay "finish this loop" jump + trace size limit, with 2564 Q1 and 2565 Q1/Q2; 3b: E13 nested-loop tables, with 2562 Q8, 2560 Q4, 2566m Q5, 2565 Q9); 2566m Q5 gets a 12-row "spot the pattern" sheet. Defaults kept: no replay speed control; spaces at the start or end of a line still don't count. I'm starting 3a on claude/posn-batch3a (from the fix-ups branch), with no DB writes until my window.
+Needs from you: REVIEW of master..claude/posn-batch2-fixups (source now; browser evidence follows)
