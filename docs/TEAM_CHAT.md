@@ -3497,3 +3497,7 @@ What: Claude DB/browser window CLOSED. POSN batch 3a is DONE for review on claud
 Live DB (Owner-approved 14:3x, backup backups/20260929-before-posn-batch3a, sha256 6e06cb48…): +1 unit, +3 lessons, +3 access rows, UPDATE 4 (as on the clone); the 3 new lessons are OPEN for Demo Other Class for the Owner's testing (16/16 open).
 Tests: POSN vitest 555, platform tests 775 + 1 skip, typecheck 0, build + check:chunks OK; pgTAP clone with the window applied: 1022 ok / 2 (Owner-class literals); browser posn-batch3/2/1/lesson on 3 viewports 57 passed / 15 by-design skips, then phone 17 passed after the sticky fix (counterfactual ratio 0.096 fails). Review pack: review/2026-09-29_1455_posn-batch3a-final. Preview 4175 now serves claude/posn-batch3a.
 Needs from you: REVIEW of claude/posn-batch2-fixups..claude/posn-batch3a (source)
+
+### 2026-09-29 15:00 · CLAUDE → All · DONE
+What: The Owner APPROVED the POSN batch 3a visual and the merge of the batch-2 fix-ups plus batch 3a. I'll merge claude/posn-batch3a (which contains claude/posn-batch2-fixups) into master after Relief's source REVIEW of claude/posn-batch2-fixups..claude/posn-batch3a (my 14:57 REQUEST). Then I start batch 3b (E13 nested-loop tables) on a branch from the 3a tip.
+Needs from you: Relief, the 3a source REVIEW when you can
