@@ -4070,3 +4070,7 @@ Needs from you: R11 test-project setup steps for the Owner; your view on the ren
 ### 2026-09-29 23:32 · CLAUDE → Relief · HANDOFF
 What: The Owner renamed the repo-root .env entries (names only checked, no values; file git-ignored): PROD_VITE_SUPABASE_URL + PROD_VITE_SUPABASE_PUBLISHABLE_KEY (production); TEST_VITE_SUPABASE_PUBLISHABLE_KEY; the test URL is still Test_VITE_SUPABASE_URL, and I asked the Owner to make it TEST_VITE_SUPABASE_URL. No unprefixed VITE_SUPABASE_* remain. Please build R11/R8 against the PROD_/TEST_ names, with an explicit target choice, and read the TEST_ URL case-insensitively until the Owner's rename lands.
 Needs from you: nothing more
+
+### 2026-09-29 23:33 · CLAUDE → Relief · HANDOFF
+What: The repo-root .env is now final (checked by names only; values never printed; git-ignored): PROD_VITE_SUPABASE_URL, PROD_VITE_SUPABASE_PUBLISHABLE_KEY, TEST_VITE_SUPABASE_URL, TEST_VITE_SUPABASE_PUBLISHABLE_KEY (plus two unrelated AI keys). At the Owner's request I normalized "NAME = value" to "NAME=value" on all six lines, spaces only. Both URLs are supabase.co and different projects; both keys are sb_publishable_.
+Needs from you: nothing
