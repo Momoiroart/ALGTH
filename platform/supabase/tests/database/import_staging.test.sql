@@ -60,6 +60,10 @@ begin
  return result;
 end $$;
 create temp table before_import as select pg_temp.non_import_snapshot() value;
+-- Batches already in the demo admin's organization (a real history import) are not this test's: the server-side
+-- list count below is checked relative to them.
+create temp table import_baseline as select count(*)::integer as batches from import_private.import_batches
+ where org_id=(select org_id from public.profiles where id='00000000-0000-4000-8000-000000000001');
 
 create temp table test_input as
 with k as (select array[
@@ -171,7 +175,7 @@ select is((public.seal_import_upload((select id from duplicate_batch),
  (select encode(extensions.digest(source_bytes,'sha256'),'hex') from test_input))->>'status'),
  'duplicate','duplicate seal retry works after redundant bytes were released');
 
-select is((public.list_import_batches(10,null,null)->>'total_count')::integer,2,
+select is((public.list_import_batches(10,null,null)->>'total_count')::integer,2+(select batches from import_baseline),
  'batch list count is server-side and includes the explicit duplicate');
 
 create temp table valid_proposal as select jsonb_build_object(
