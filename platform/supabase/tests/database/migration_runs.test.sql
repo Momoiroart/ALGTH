@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(74);
+select plan(76);
 
 -- Relief R5 (docs/MIGRATION_PLAN.md 7.1; K14, K15, K21): migration runs and the admin import_* wrappers.
 -- Seed people: 1 admin A (+teacher), 2 teacher A, 3 other teacher, 4 pupil. Synthetic fixtures use ...0a0x ids,
@@ -315,5 +315,17 @@ select is((select run_row_locked from lock_trace order by n limit 1),false,
  'import_rooms takes the room-schedule lock before it locks the run row, the order undo uses');
 do $$ begin execute current_setting('test.lock_def'); end $$;
 
+-- Ownership passes on (Claude 01:06 P3): a person an undone run recorded is recorded by a later run, although older.
+update public.profiles set created_at=now()-interval '1 hour' where id='00000000-0000-4000-8000-000000000a03';
+select pg_temp.as_admin();
+set local role authenticated;
+select lives_ok($$select set_config('test.run3',public.begin_migration_run(repeat('e',64),pg_temp.files(),'2026-10-06','RD3','00000000000000f1')::text,true)$$,
+ 'a third plan starts once the second run is undone');
+reset role;
+set local role service_role;
+select is(public.record_migration_run_items('00000000-0000-4000-8000-000000000001',current_setting('test.run3')::uuid,'person',
+ array['00000000-0000-4000-8000-000000000a03','00000000-0000-4000-8000-000000000a05']::uuid[]),1,
+ 'a03, recorded by the undone second run, passes to the new run although older; a05, never a run''s, stays skipped');
+reset role;
 select * from finish();
 rollback;

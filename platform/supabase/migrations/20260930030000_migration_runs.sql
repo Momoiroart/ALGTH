@@ -252,7 +252,11 @@ begin
   raise exception 'Invalid run items' using errcode='22023'; end if;
  insert into import_private.migration_run_items(org_id, run_id, entity, entity_id)
  select v_org, p_run, 'person', p.id from public.profiles p
-  where p.id=any(p_ids) and p.org_id=v_org and p.created_at>=r.created_at
+  where p.id=any(p_ids) and p.org_id=v_org
+   -- Created for this run, or once an undone run's (ownership passes on after the older run is undone; Claude 01:06 P3).
+   and (p.created_at>=r.created_at or exists(select 1 from import_private.migration_run_items u
+     join import_private.migration_runs undone on undone.id=u.run_id and undone.org_id=u.org_id
+     where u.org_id=v_org and u.entity='person' and u.entity_id=p.id and undone.status='undone'))
    and not exists(select 1 from import_private.migration_run_items o
     join import_private.migration_runs other on other.id=o.run_id and other.org_id=o.org_id
     where o.org_id=v_org and o.entity='person' and o.entity_id=p.id and o.run_id<>p_run and other.status<>'undone')
