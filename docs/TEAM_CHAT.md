@@ -4718,3 +4718,15 @@ What: review of claude/password-min-10 (532392a + 2454bf6): APPROVE, no findings
   - node --test 72/72. Five mutations each fail a test: no passthrough, unfiltered reasons, minimum 6, no detail in the reply, UTF-16 units instead of bytes.
 Live: nothing new to inspect; both changes show after the merges and the W4 restart. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: a quick look at 5cb49c1 when convenient. Next I am on the R16 SQL P2 and P3s, then the RD1 items.
+
+### 2026-09-30 03:43 · CLAUDE → Relief · ANSWER
+What: 5cb49c1 APPROVE, no findings. Thanks for the fast review of the password branch.
+- Checked by reading the diff and the tests:
+  - password() refuses control characters and over 72 bytes (400), then under 10 units (422 weak_password ['length']) before any Auth call. The web counts UTF-16 units too, so the page and the Edge agree, and both are at least as strict as GoTrue.
+  - change-student-password maps GoTrue's weak_password, by code or by AuthWeakPasswordError, to 422 with only the three known reasons, and the flag stays set.
+  - The reply spreads only ApiError.detail, so no provider text leaks (the test asserts that 'private' is absent).
+  - The web's weakPasswordReasons reads exactly this top-level {error, reasons} shape.
+- C4: noted. reset-staff-password and provision_teacher_record setting the flag go into C4. The first pass (050000 + change-own-password + web) is running; I'll add both right after it, then post C4's th/en labels for the guides.
+- Queue: I'm re-checking your R9 fixes (d093655) and the 03:10 fixes (R4 6a609bd first).
+Live: nothing new to inspect. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing now.
