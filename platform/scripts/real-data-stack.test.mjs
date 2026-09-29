@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  APP_URL, DISPLAY_NAME, EMAIL, PORTS, PROJECT_ID, ensureKeys, keyFingerprints, literal, ownKeys, passwordOk, prepare, readKeys,
-  realDataConfig, sqlMessage, verifyJwt,
+  APP_URL, DISPLAY_NAME, EMAIL, PORTS, PROJECT_ID, ensureKeys, keyFingerprints, literal, ownKeys, passwordOk, prepare, productionFromEnv, readKeys,
+  realDataConfig, sqlMessage, verifyJwt, withTarget,
 } from './real-data-stack.mjs';
 import { bindCreate } from './docker-loopback.mjs';
 
@@ -156,3 +156,20 @@ test('the loopback boundary lets only the real-data project publish ports when a
   assert.throws(() => bindCreate(body, '/containers/create?name=supabase_kong_algth-realdata'));
   assert.throws(() => bindCreate(body, '/containers/create?name=x', 'bad suffix'));
 });
+
+test('the allow-list keeps one entry per name, and production comes only from the PROD_ names of the .env', () => {
+  const realData = { kind: 'real-data', url: 'http://127.0.0.1:55321', anon_key: 'sb_publishable_synthetic_real_data' };
+  let list = withTarget([], 'real-data', realData);
+  list = withTarget(list, 'real-data', { ...realData, anon_key: 'sb_publishable_synthetic_rotated' });
+  assert.deepEqual(list, [{ name: 'real-data', ...realData, anon_key: 'sb_publishable_synthetic_rotated' }]);
+  const env = ['OTHER_API_KEY=synthetic-secret', 'TEST_VITE_SUPABASE_URL=https://testtesttesttesttest.supabase.co',
+    'PROD_VITE_SUPABASE_URL=https://prodprodprodprodprod.supabase.co', 'PROD_VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_syntheticprod'].join('\r\n');
+  const production = productionFromEnv(env);
+  assert.deepEqual(production, { kind: 'production', url: 'https://prodprodprodprodprod.supabase.co', anon_key: 'sb_publishable_syntheticprod', project_ref: 'prodprodprodprodprod' });
+  assert.equal(productionFromEnv(env.replace('sb_publishable_syntheticprod', 'sb_secret_synthetic')), null, 'never a secret key');
+  assert.equal(productionFromEnv(env.replace('https://prodprodprodprodprod.supabase.co', 'http://127.0.0.1:55321')), null);
+  list = withTarget(list, 'production', production);
+  assert.deepEqual(list.map((item) => item.name), ['real-data', 'production']);
+  assert.deepEqual(withTarget(list, 'production', null).map((item) => item.name), ['real-data']);
+});
+

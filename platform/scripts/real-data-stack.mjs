@@ -5,6 +5,7 @@
 // 127.0.0.1 bindings. Only reviewed migrations and Edge functions are copied in (prepare). It prints fixed text and
 // counts only, never a key, a URL with credentials or a row value. Usage:
 //   node scripts/real-data-stack.mjs prepare|start|status|migrate|check|bootstrap|admin|app|dump|stop|rebuild
+//   node scripts/real-data-stack.mjs allow-production|forbid-production   (the migration CLI's allow-list, Monday load)
 // The Owner runs admin (it asks for the Owner's email and password) in a plain terminal, never through an agent.
 import { spawn } from "node:child_process";
 import {
@@ -334,6 +335,32 @@ async function check() {
   if (!ok) throw new Error("The setup check failed.");
 }
 
+// ---- the migration CLI's allow-list (D:/algth-realdata/targets.json, DATA_RULES rule 9) ----
+const TARGETS = join(REAL_DATA_ROOT, "targets.json");
+const HOSTED = /^https:\/\/([a-z0-9]{20})\.supabase\.co$/;
+function readTargets() {
+  if (!existsSync(TARGETS)) return [];
+  const list = JSON.parse(readFileSync(TARGETS, "utf8"));
+  if (!Array.isArray(list)) throw new Error("The target list is not valid.");
+  return list;
+}
+/** Puts one entry by name (or removes it with null); the other entries stay. The file holds no password, only public keys. */
+export function withTarget(list, name, entry) {
+  return [...list.filter((item) => item?.name !== name), ...(entry ? [{ name, ...entry }] : [])];
+}
+const writeTargets = (list) => writeFileSync(TARGETS, `${JSON.stringify(list, null, 1)}\n`);
+/** The production entry from the PROD_ URL and publishable key of the repo-root .env; every other line is ignored. */
+export function productionFromEnv(text) {
+  const found = new Map();
+  for (const line of text.split(/\r?\n/)) {
+    const match = /^PROD_VITE_SUPABASE_(URL|PUBLISHABLE_KEY)=(.*)$/.exec(line.trim());
+    if (match) found.set(match[1], match[2].trim().replace(/^(['"])(.*)\1$/, "$2"));
+  }
+  const url = found.get("URL"), key = found.get("PUBLISHABLE_KEY");
+  if (!url || !HOSTED.test(url) || !key || !/^sb_publishable_[A-Za-z0-9_-]{10,200}$/.test(key)) return null;
+  return { kind: "production", url, anon_key: key, project_ref: HOSTED.exec(url)[1] };
+}
+
 /** The first write (7.8): the school's org row and its marker, together; imports and pay locks off. */
 async function bootstrap() {
   await verifyBindings();
@@ -344,6 +371,16 @@ async function bootstrap() {
   const result = await psql(sql, true);
   if (result.code !== 0) throw new Error(sqlMessage(result.stderr, "The bootstrap step failed; nothing was printed from it."));
   console.log(`bootstrap.marker ${(await marker()) === "real-data" ? 1 : 0}`);
+  await registerStack();
+}
+
+/** The real-data DB on the migration CLI's allow-list: its loopback URL and this stack's own publishable key. */
+async function registerStack() {
+  const status = await stackStatus();
+  const key = status.PUBLISHABLE_KEY || status.ANON_KEY;
+  if (safeLocalUrl(status.API_URL) !== API_URL || typeof key !== "string" || key.length < 20) throw new Error("The stack reported no usable public key.");
+  writeTargets(withTarget(readTargets(), "real-data", { kind: "real-data", url: API_URL, anon_key: key }));
+  console.log("targets.real_data 1");
 }
 
 function askHidden(question) {
@@ -467,6 +504,17 @@ export async function main(action) {
   if (action === "migrate") { await supabase(["migration", "up", "--local"]); console.log("migrate.ok 1"); return; }
   if (action === "check") return check();
   if (action === "bootstrap") return bootstrap();
+  if (action === "allow-production") {
+    // Monday load only (8.4): the Owner adds production from the repo-root .env; the CLI still refuses it before the
+    // day before go-live and asks for the typed project ref.
+    const repoEnv = join(root, "..", ".env");
+    const entry = productionFromEnv(existsSync(repoEnv) ? readFileSync(repoEnv, "utf8") : "");
+    if (!entry) throw new Error("The .env has no valid PROD_ URL and publishable key.");
+    writeTargets(withTarget(readTargets(), "production", entry));
+    console.log("targets.production 1");
+    return;
+  }
+  if (action === "forbid-production") { writeTargets(withTarget(readTargets(), "production", null)); console.log("targets.production 0"); return; }
   if (action === "admin") return admin();
   if (action === "app") return app();
   if (action === "dump") return dump();
@@ -485,7 +533,7 @@ export async function main(action) {
     console.log("rebuild.ok 1");
     return;
   }
-  throw new Error("Usage: node scripts/real-data-stack.mjs prepare|start|status|migrate|check|bootstrap|admin|app|dump|stop|rebuild");
+  throw new Error("Usage: node scripts/real-data-stack.mjs prepare|start|status|migrate|check|bootstrap|admin|app|dump|stop|rebuild|allow-production|forbid-production");
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
