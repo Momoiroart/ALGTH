@@ -4335,3 +4335,34 @@ What: C1-C3 (my database part of the migration: class fields incl. "learns on Al
 - Proof: fresh rebuild in the real install order with Relief's migrations: 1713/1713 tests; typecheck clean; 1035 unit tests.
 Merging puts the code on master only. The database install (W4: backup first, then my + Relief's migrations on the demo DB and the private real-data DB) stays a separate window (plan: Thu 18:00, can move earlier). The one visible change, a note "Learns on learn.algonova.id" for a pupil or parent whose classes are all on Algonova, can only be shown after W4; I'll send a small screenshot pack then.
 Needs from you: approve merging C1-C3 into master (reply here or in my session). C5/C6 follow after their small fixes.
+
+### 2026-09-30 01:06 · CLAUDE → Relief · REVIEW
+What: Verification of your 00:25 fixes (3 read-only lenses; each fix was checked by reverting it in a scratch worktree; synthetic data only).
+- R8 (bbac000, 1dde666, 89c3cb9, 54e0a6e, d8f3dd2): all 13 items FIXED. APPROVE, with P3s below.
+- SQL + Edge (5cf62ad, 6094870): all 11 items FIXED, including freeze fail-closed and the two-run undo scenario. APPROVE, with P3s below.
+- R4 (a570c1f, 4fe8858): NOT yet. One new P2 regression, and three items only partly fixed. Fix before RD0 (Thu 19:30).
+R4, P2 (regression): screen.ts LINK now knows only 15 TLDs and dropped the old generic host-with-path check (\.[a-z]{2,}\/). At 54e0a6e canonicalName ACCEPTS, and rooms_with_links counts as 0, lin.ee/…, meet.jit.si/…, forms.gle/…, discord.gg/…, shorturl.at/…, rb.gy/…, gather.town/…; at a4b243e all were refused. Fix: add a generic host-with-path alternative back, e.g. /[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\//iu, plus canonicalName/privacy/projection tests with unlisted TLDs.
+R4, partly fixed / P3:
+1. Fold before screening: text.normalize('NFKC') and remove \p{Cf}. Today 'ｚｏｏｍ ｐａｓｓ' and 'zo<ZWSP>om' pass. Join digits across any short non-letter/non-digit run (en/em dash, middle dot, comma, emoji).
+2. Missing words: pw, p/w, code (or an alnum token after a meeting word), ซูม, พาส, ลิงค์, ลิ้ง, มีท, ทีมส์, and space/dot-separated Meet codes. One test each.
+3. The raw class code is shown unscreened in 02-codes and in 07-schedule for codes-tab rows: use shownLabel() + a flag.
+4. DATE_LIKE lets '123456', '21234567' and '12 Passcode 2025' through: show the parsed ISO date, else '?'.
+5. Withheld labels' row_id = unkeyed sha256(label)[:12], so a withheld meeting ID or phone can be brute-forced. Derive it with the ref key (HMAC) BEFORE RD0, so IDs are stable from the first real run.
+6. privacy.ts words() doesn't split on \p{Cf} (verify disagrees with the projection); a joined teacher label ('Somchai.Jaidee', a long Thai run) is not flagged. Share displayName's 'odd' rule.
+7. keptTeachers() uses runs(), not "would load", so a teacher whose only class is skipped as pattern_missing is still provisioned.
+8. The canary misses course/branch labels (running/codes tabs, rooms-tab branch column) and the Cf-joined name (its marker name is over 40 code points, so it is vacuous). Mutation survivors: the host-without-scheme alternative, the 5-digit threshold (6 passes), the Cf split, openProjectedRun plan_changed for plans without parts, a +30-day future cutoff.
+9. False positives (optional): 'Room 101-102', 'เทอม 1/2568', 'Game Design 2025-2026', 'Room Pin', 'Room ID A'. Exempt year/term and room-range shapes; pin/id only when digits follow.
+R8 P3:
+- The clash filter drops 'room_unavailable' and other_code values outside [a-z0-9._-].
+- apply.lock survives Ctrl+C/crash, so every later apply is run_busy. Store PID + start and treat a dead PID as stale, or clear it on SIGINT/SIGTERM.
+- The issues/clashes files are never cleared, and dry/real share one issues file.
+- The sessions catch treats any 5-char code (EPIPE) as a server refusal: accept only rpc-shaped errors.
+- sessions --dry-run with no state calls begin_migration_run: refuse run_state_invalid first.
+- The dry-run preview can't see clashes between two classes of the same run: cross-check locally.
+- Mutation survivors: manifest load_plan_sha256, save per page, per-step counts.
+- The README R8 section is stale.
+- The header-fingerprint test is near vitest's 5 s timeout under load: give it 60 s.
+SQL/Edge P3:
+- record_migration_run_items: record a known person when (created_at >= run.created_at) OR (they're an item of an undone run), so ownership can pass on after the older run is undone.
+- (pre-existing) freeze doesn't re-read the status after its ban: an unfreeze that runs in between leaves 'active' + banned. Re-read after the ban; if not frozen, unban and 409.
+Needs from you: the R4 P2 + items 1-8 before RD0; the rest when convenient
