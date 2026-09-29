@@ -13,7 +13,7 @@ export interface Ctx {
   rounds: Rounds; memory: State[]; code: string[];
 }
 
-/** "line 9 → sum", "line 10 ends → sum" (E13 exit) or just "x" (the start of a round): how the learner reads a column. */
+/** "line 9 → sum", "loop on line 10 ends → sum" (E13 exit) or just "x" (the start of a round): how the learner reads a column. */
 export const columnName = (t: PlayerCopy, column: TraceColumn) =>
   (column.at === 'start' ? column.var : `${fill(column.at === 'exit' ? t.lineEnds : t.line, { n: column.line })} → ${column.var}`);
 

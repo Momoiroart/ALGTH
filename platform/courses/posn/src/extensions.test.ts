@@ -341,9 +341,11 @@ describe('E8: a body x++ and op= are updates, read naturally', () => {
 // Re-pinned once, for posn-2566m-q6 only (batch-2 review): a plain copy on its line 7 (m = x;) now reads
 // "Line 7: m = x puts 0 in m." instead of the doubled "Line 7: m = 0 = 0." (steps 5, 12, 27 and 34, EN and TH).
 // Every other step of it, and the six other lessons, are unchanged.
+// Re-pinned 29 Sep (batch 3b): Thai line notes on 2560 Q1 line 10, 2564 Q2 line 3 and 2563 Q2/Q3 lines 9/12 and 14/18 now
+// start with a Thai word (thai-code.test), so a code chip never joins the sentence before it. English unchanged.
 const shipped: Record<string, string> = {
-  'posn-2560-q1': '40e3d48fb14c53be', 'posn-2560-q2': '3a5e7ebb9f85c5e8', 'posn-2564-q2': '9fb39382e2ef7192', 'posn-2566m-q7': '7077d39a1953d2b8',
-  'posn-2566m-q6': 'e93ab8dfff331405', 'posn-2563-q2': 'ece52a31ef00ae41', 'posn-2563-q3': '96c5eca893e5a65a',
+  'posn-2560-q1': '8ce3c24377cf3c9b', 'posn-2560-q2': '3a5e7ebb9f85c5e8', 'posn-2564-q2': 'e0f796f581f6753b', 'posn-2566m-q7': '7077d39a1953d2b8',
+  'posn-2566m-q6': 'e93ab8dfff331405', 'posn-2563-q2': '3809ff46e2e3c13b', 'posn-2563-q3': 'daf685528c3b08d9',
 };
 describe('the 7 shipped lessons read exactly as before', () => {
   for (const id of Object.keys(shipped)) it(id, async () => {

@@ -86,7 +86,7 @@ export const posn2560q1: TraceLesson = {
   },
   lineNotes: {
     8: c('Whatever was in y before is replaced.', 'ค่าเดิมใน y ถูกแทนที่'),
-    10: c('sum has already used y, so this +1 does not reach sum.', 'sum ใช้ y ไปแล้ว +1 นี้จึงไม่ถูกบวกเข้า sum'),
+    10: c('sum has already used y, so this +1 does not reach sum.', 'ตอนนี้ sum ใช้ y ไปแล้ว +1 นี้จึงไม่ถูกบวกเข้า sum'),
   },
   forbidden: ['121'],
   starter: serializeWorksheet(emptyWorksheet(q1Table)),

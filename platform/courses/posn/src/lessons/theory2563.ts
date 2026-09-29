@@ -95,8 +95,8 @@ export const posn2563q2: TraceLesson = {
       "ใน ASCII ซึ่งเป็นรหัสตัวอักษรที่คอมพิวเตอร์ใช้ ตัวอักษรพิมพ์ใหญ่มีรหัสเรียงตามลำดับ 'B'+x+y จึงคือเลื่อนจาก B ไป x+y ตัว ส่วน ch1++ ส่งตัวอักษรเดิมให้ printf แล้วจึงเลื่อน ch1 ไปหนึ่งตัว"),
     c('for(y=0;y<=5;y++) runs {rounds} rounds: y = {first} … {last}. Each round prints one row, then printf("\\n") starts a new line.',
       'for(y=0;y<=5;y++) วน {rounds} รอบ: y = {first} … {last} แต่ละรอบพิมพ์หนึ่งแถว แล้ว printf("\\n") ขึ้นบรรทัดใหม่'),
-    c('Write exactly what is printed: the letters, the spaces between them and the line breaks. printf("%c ",…) puts a space after every letter, so each row ends with a space; spaces at the end of a line don’t count here. m is never printed.',
-      'เขียนให้ตรงกับที่พิมพ์ออกมา ทั้งตัวอักษร ช่องว่างระหว่างตัวอักษร และการขึ้นบรรทัดใหม่ printf("%c ",…) เว้นวรรคหลังตัวอักษรทุกตัว ทุกแถวจึงจบด้วยช่องว่าง ช่องว่างท้ายบรรทัดไม่นับในแบบฝึกนี้ ส่วน m ไม่เคยถูกพิมพ์'),
+    c('Write exactly what is printed: the letters, the spaces between them and the line breaks. printf("%c ",ch1++) puts a space after every letter, so each row ends with a space; spaces at the end of a line don’t count here. m is never printed.',
+      'เขียนให้ตรงกับที่พิมพ์ออกมา ทั้งตัวอักษร ช่องว่างระหว่างตัวอักษร และการขึ้นบรรทัดใหม่ printf("%c ",ch1++) เว้นวรรคหลังตัวอักษรทุกตัว ทุกแถวจึงจบด้วยช่องว่าง ช่องว่างท้ายบรรทัดไม่นับในแบบฝึกนี้ ส่วน m ไม่เคยถูกพิมพ์'),
   ],
   recap: {
     did: c('By hand, like the real test, you answered a POSN camp 1 question with a loop inside a loop, then checked every row against the computer’s recorded trace.',
@@ -115,9 +115,9 @@ export const posn2563q2: TraceLesson = {
   lineNotes: {
     4: c('x, y and m have no value yet.', 'x, y และ m ยังไม่มีค่า'),
     5: c('ch1 starts as the letter A.', 'ch1 เริ่มต้นเป็นตัวอักษร A'),
-    9: c('printf gets the letter ch1 had before the ++.', 'printf ได้ตัวอักษรที่ ch1 มีอยู่ก่อน ++'),
+    9: c('printf gets the letter ch1 had before the ++.', 'คำสั่ง printf ได้ตัวอักษรที่ ch1 มีอยู่ก่อน ++'),
     11: c("It starts again from 'B': the letter ch1 had is replaced.", "เริ่มนับใหม่จาก 'B' ตัวอักษรเดิมใน ch1 ถูกแทนที่"),
-    12: c('m is never printed, so it does not change the output.', 'm ไม่เคยถูกพิมพ์ จึงไม่มีผลต่อผลลัพธ์'),
+    12: c('m is never printed, so it does not change the output.', 'ตัวแปร m ไม่เคยถูกพิมพ์ จึงไม่มีผลต่อผลลัพธ์'),
   },
   // Wrong rows (each absent from the true output and from every lesson text):
   //   'G H I J K L' row 2 if x were 5 after the inner loop ('B'+5+0), or if ch1 carried on from ch1++;
@@ -243,9 +243,9 @@ export const posn2563q3: TraceLesson = {
     5: c('x, y, z and m have no value yet.', 'x, y, z และ m ยังไม่มีค่า'),
     6: c('ch1 starts as the letter A.', 'ch1 เริ่มต้นเป็นตัวอักษร A'),
     12: c('That is one space: it is printed on every pass of the loop on line 11, even when no letter follows.', 'นั่นคือช่องว่าง 1 ช่อง พิมพ์ทุกครั้งที่ลูปบรรทัด 11 วน แม้จะไม่มีตัวอักษรตามมา'),
-    14: c('printf gets the letter ch1 had before the ++, and prints no space after it.', 'printf ได้ตัวอักษรที่ ch1 มีอยู่ก่อน ++ และไม่พิมพ์ช่องว่างตามหลัง'),
+    14: c('printf gets the letter ch1 had before the ++, and prints no space after it.', 'คำสั่ง printf ได้ตัวอักษรที่ ch1 มีอยู่ก่อน ++ และไม่พิมพ์ช่องว่างตามหลัง'),
     17: c("It starts again from 'B': the letter ch1 had is replaced.", "เริ่มนับใหม่จาก 'B' ตัวอักษรเดิมใน ch1 ถูกแทนที่"),
-    18: c('m is never printed, so it does not change the output.', 'm ไม่เคยถูกพิมพ์ จึงไม่มีผลต่อผลลัพธ์'),
+    18: c('m is never printed, so it does not change the output.', 'ตัวแปร m ไม่เคยถูกพิมพ์ จึงไม่มีผลต่อผลลัพธ์'),
   },
   // Whole wrong rows, each printed by a misreading compiled with MSVC 19.51 (scratch variants, not shipped): x taken
   // as 5 after the x loop, line 17 ignored, z < x (x spaces), ++ch1, a space after every letter ("%c "), x>y.

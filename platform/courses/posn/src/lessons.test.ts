@@ -105,7 +105,7 @@ const prose = (html: string) => html
 const decode = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
 /** The text as a whole word or number (not part of a longer one). */
 const word = (text: string) => new RegExp(`(^|[^\\w])${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\w]|$)`);
-const allowedLatin = new Set(['MSVC', 'theory', 'pdf', 'Microsoft', 'XP']);
+const allowedLatin = new Set(['MSVC', 'theory', 'pdf', 'Microsoft', 'C', 'XP']);
 const lessonTexts = (lesson: TraceLesson): Copy[] => [
   lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.notePrompt, lesson.source, lesson.citation, lesson.paper.name,
   ...Object.values(lesson.recap), ...lesson.hints, ...lesson.habits, ...lesson.quiz.flatMap(stop => [stop.prompt, stop.why, stop.notYet]),

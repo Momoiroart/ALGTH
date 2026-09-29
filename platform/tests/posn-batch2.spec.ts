@@ -56,7 +56,11 @@ batch.forEach((lesson, n) => {
     await expect(page.locator('.lesson-header h1')).toHaveText(lesson.title[locale]);
     await expect(page.locator(`#${lesson.id}-question`)).toContainText(lesson.prompt[locale]);
     // The code as printed, numbered as printed (2567m from 8).
-    await expect(page.locator('.trace-code .trace-code-lines li code')).toHaveText(codeLines(lesson.code).map(line => line || ' '));
+    // Each line's exact text, leading spaces included (toHaveText collapses whitespace, so it cannot see an indent).
+    const printed = codeLines(lesson.code).map(line => line || ' ');
+    const codeCells = page.locator('.trace-code .trace-code-lines li code');
+    await expect(codeCells).toHaveCount(printed.length);
+    expect(await codeCells.evaluateAll(cells => cells.map(cell => cell.textContent))).toEqual(printed);
     const first = lesson.firstLine ?? 1;
     await expect(page.locator('.trace-code .trace-code-lines li .trace-ln')).toHaveText(codeLines(lesson.code).map((_, i) => String(first + i)));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

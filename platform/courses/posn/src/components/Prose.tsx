@@ -77,19 +77,43 @@ export function conditionParts(condition: string): string[] {
 export type Piece = { text: string; code: boolean };
 const LATIN_RUN = /[!-~](?:[ -~]*[!-~])?/g;
 const SEPARATOR = /([:,] +)/;
-const PROSE_WORDS = /^(?:MSVC|Microsoft|XP)$/;
+// The compiler's and the language's names are words, not code: "Microsoft C 19.51", "โปรแกรม C นี้".
+const PROSE_WORDS = /^(?:MSVC|Microsoft|Microsoft C|C|XP)$/;
 const hasLetter = (text: string) => /[A-Za-z]/.test(text);
+/** An operator standing alone between spaces ('=' in 'Sum = 1050'), or glued to the operand after it ('-1' in 'sum -1'). */
+const OPERATOR = /^(?:[-+*/%]|==|!=|<=|>=|<|>|=|&&|\|\|)$/;
+const GLUED = /^(?:[-+*/%]|==|!=|<=|>=|<|>|=)[-\w'(]/;
+const OPERAND = /^[-+]?[\w'(]/;
+/** Ends a value: a name, number or quoted letter, perhaps with closing brackets ('y)' yes, a lone ')' no). */
+const ENDS_OPERAND = /[\w'][)\]]*$/;
+const count = (text: string, char: string) => text.split(char).length - 1;
 
-/** A Latin run inside Thai: the part from the first to the last token with a letter is code. */
+/**
+ * A Latin run inside Thai: the part from the first to the last token with a letter is code, together with the
+ * operators and operands joined to it by spaces, so an expression stays whole: 'Sum = 1050', 'x <= 20', 'y > -1',
+ * 'y+(x-1)*5 - 1)%26)'. A number on its own ('3 รอบ') stays prose.
+ */
 function latinPart(part: string): Piece[] {
-  const tokens = part.split(/( +)/);
-  const first = tokens.findIndex(hasLetter);
+  // A space inside a string literal (printf(" "), "%c ") belongs to it: hide it while splitting, restore it after.
+  const tokens = part.replace(/"[^"]*"/g, text => text.replace(/ /g, '\u0001')).split(/( +)/).map(token => token.replace(/\u0001/g, ' '));
+  let first = tokens.findIndex(hasLetter);
   if (first < 0) return [{ text: part, code: false }];
   let last = tokens.length - 1; while (!hasLetter(tokens[last])) last--;
+  // Tokens sit at even indices, the spaces between them at odd ones.
+  for (;;) {
+    if (last + 2 < tokens.length && GLUED.test(tokens[last + 2])) last += 2;
+    else if (last + 4 < tokens.length && OPERATOR.test(tokens[last + 2]) && OPERAND.test(tokens[last + 4])) last += 4;
+    else break;
+  }
+  while (first >= 4 && OPERATOR.test(tokens[first - 2]) && ENDS_OPERAND.test(tokens[first - 4])) first -= 4;
   let before = tokens.slice(0, first).join(''); let core = tokens.slice(first, last + 1).join(''); let after = tokens.slice(last + 1).join('');
   if (core.startsWith('(') && !core.includes(')')) { before += '('; core = core.slice(1); }
-  const end = /[?!]+$|\.$|\)$/.exec(core);
-  if (end && !(end[0] === ')' && core.includes('('))) { after = end[0] + after; core = core.slice(0, -end[0].length); }
+  // Punctuation after the expression is prose, and so is a closing bracket it never opened ('x = 1):'); ';' ends a statement.
+  for (;;) {
+    const mark = /[:,.?!]$/.test(core) || (core.endsWith(')') && count(core, '(') < count(core, ')'));
+    if (!mark) break;
+    after = core.slice(-1) + after; core = core.slice(0, -1);
+  }
   return [{ text: before, code: false }, { text: core, code: !PROSE_WORDS.test(core) }, { text: after, code: false }].filter(piece => piece.text);
 }
 
