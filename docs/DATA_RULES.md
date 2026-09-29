@@ -1,6 +1,6 @@
 # Real-data rules
 
-Status: draft r2 for Owner approval (Relief for GPT, 29 Sep 2026; Claude reviews). Basis: Owner decisions in TEAM_CHAT on 29 Sep at 18:12 (all eight data recommendations accepted, except that the original files are kept) and at 18:27 (scenario b). The steps are in `docs/MIGRATION_PLAN.md`. Only the Owner changes these rules. They bind the school's staff and every agent (Claude, GPT, Relief and helpers). If a task needs an exception, stop and ask the Owner.
+Status: r2 APPROVED by the Owner on 29 Sep 2026 at 21:40, with the migration plan (Relief for GPT). Basis: Owner decisions in TEAM_CHAT on 29 Sep at 18:12 (all eight data recommendations accepted, except that the original files are kept) and at 18:27 (scenario b). The steps are in `docs/MIGRATION_PLAN.md`. Only the Owner changes these rules. They bind the school's staff and every agent (Claude, GPT, Relief and helpers). If a task needs an exception, stop and ask the Owner.
 
 Scope (scenario b): our teacher/admin workspace runs every class: schedule, rooms, class reports, attendance and pay. That includes classes that learn on learn.algonova.id. Only classes created here learn here. Students and parents come later. Real data is used only for this and for moving off the old system.
 
