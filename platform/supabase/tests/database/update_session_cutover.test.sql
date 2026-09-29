@@ -1,0 +1,31 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=public,extensions,pg_catalog;
+select plan(5);
+
+-- Relief (Claude 30 Sep 03:13, e92ae0a P3 #5): an admin cannot move a meeting to before the cutover line T. Seed
+-- people: 1 admin A (+teacher), 2 teacher A. A synthetic class and meetings of teacher A; everything rolls back.
+delete from public.ops_settings where org_id='11111111-1111-4111-8111-111111111111';
+insert into public.ops_settings(org_id,cutover_at,imports_enabled,pay_locks_enabled)
+values('11111111-1111-4111-8111-111111111111','2026-10-06 00:00+07',false,false);
+insert into public.classes(id,org_id,name,teacher_id,status)
+values('00000000-0000-4000-8000-000000000d11','11111111-1111-4111-8111-111111111111','Test Class D11','00000000-0000-4000-8000-000000000002','active');
+insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values
+ ('00000000-0000-4000-8000-000000000d21','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000d11','00000000-0000-4000-8000-000000000002','2026-10-08 10:00+07','2026-10-08 11:30+07'),
+ ('00000000-0000-4000-8000-000000000d22','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000d11','00000000-0000-4000-8000-000000000002','2026-10-01 10:00+07','2026-10-01 11:30+07');
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+select throws_ok($$select public.update_session('00000000-0000-4000-8000-000000000d21','2026-10-05 10:00+07','2026-10-05 11:30+07',null,null)$$,
+ '22023','Meeting before cutover','a meeting after T cannot be moved to before T');
+select lives_ok($$select public.update_session('00000000-0000-4000-8000-000000000d21','2026-10-06 00:00+07','2026-10-06 01:30+07',null,null)$$,
+ 'a meeting can be moved to T exactly');
+select lives_ok($$select public.update_session('00000000-0000-4000-8000-000000000d21','2026-10-09 17:00+07','2026-10-09 18:30+07',null,null)$$,
+ 'a meeting can be moved within the platform''s time');
+select lives_ok($$select public.update_session('00000000-0000-4000-8000-000000000d22','2026-10-01 10:00+07','2026-10-01 11:30+07',null,null)$$,
+ 'a meeting before T can still be corrected when its start stays the same');
+select throws_ok($$select public.update_session('00000000-0000-4000-8000-000000000d22','2026-09-30 10:00+07','2026-09-30 11:30+07',null,null)$$,
+ '22023','Meeting before cutover','a meeting before T cannot be moved to another time before T');
+reset role;
+
+select * from finish();
+rollback;
