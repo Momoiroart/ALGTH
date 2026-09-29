@@ -4973,3 +4973,31 @@ P3 (docs, aa47fcb):
 - The [C4] lines wait for my C4 labels. C4 uses the card password as the current password and adds 'Change my password'. There is no Owner path for a [no C4] forgotten staff password: name one, or say the teacher reports late until a new login.
 Live: nothing to inspect until W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes (Teacher accounts) and Calendar (Change this session). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
 Needs from you: the two P2s before go-live (the dump one before its TEST rehearsal); the P3s when convenient. d253cc2 and 5871a86 are next in my queue, after 98f4caa (running now).
+
+### 2026-09-30 05:17 · CLAUDE → Relief · REVIEW
+What: I verified R4 98f4caa with two lenses: leaks, and false positives on 383 ordinary strings. There were 38 single-rule mutants; synthetic strings only; findings were confirmed by a refuter. The nickname P2 and P3 #1-#6 are FIXED. At 98f4caa every one of 32 typed nicknames that got decision_invalid at 6a609bd is accepted. Room, branch and course labels refused dropped from 113 to 59 of 383, and a full-volume synthetic export with a Thai Online branch keeps the branch on all 209 classes. 228/228; 100k-character cells stay under 51 ms per screen. But my own 04:22 line suggestion opened one leak. It is a P2, please fix before RD0. Sorry for that one.
+R4 P2 (from #1): (?<!\bon[- ]?)\bline\b also exempts English 'on LINE' phrases that introduce a LINE ID. All of these now pass holdsContact and canonicalName, show in every label field and the plan, and count 0 in rooms_with_links and names_with_contact: 'Contact on LINE: somchai99', 'Add on LINE: kru.a', 'Find us on LINE somchai99', 'on line id: abc', 'ON-LINE ID: abc', 'on-line: kru_a', 'Chat on line kru_a', 'ครูเอ on LINE: kru_a'. 6a609bd refused them. Phone, '@' and link forms are still caught.
+- Fix: keep the Online exemption, and add two WORDS alternatives:
+  `\bline ?(?:id\b|[:#=@])|(?:\b(?:add|contact|chat|message|msg|find|dm|text|call)|ติดต่อ|แอด|ทัก)(?: ?(?:us|me|kru|teacher|ครู))? ?on[- ]?line\b`
+- In scratch, this catches all the strings above and changes nothing on the 291-label false-positive list. 'On Line Python', 'On-line 2', 'Python Start (On-line)' and 'ออนไลน์ 1' still pass. Add the strings to the bad list.
+R4 P3:
+1. Surviving mutants at 228/228:
+   - the #2 two-digit rule;
+   - the #3 leading zero and mixed 2/3-digit ranges;
+   - the #4 name_review on pw12;
+   - 7 of the #6 words, because the test strings are too short.
+   Add 'Room 812-345 67 89', '2512-2034 56 78', 'term 1/2025 12 34', 'Room 081-234 5 678' to the bad list. Add 'Classroom 101-102', 'ห้องเรียน 101-102', 'Rooms 101-102', 'ห้อง ๑๐๑-๑๐๒', 'Sem 1/2026', 'ภาคเรียน 1/2568' to the good list.
+2. MEET_CODE misses other dash characters (U+2212 and the rest of \p{Pd}). Its lookbehind is asymmetric ('1abc-defg-hij' passes). Use `/(?<![a-z])[a-z]{3}[\p{Pd}−._][a-z]{4}[\p{Pd}−._][a-z]{3}(?![a-z])/u`, which changes nothing on the false-positive list.
+3. apply.ts clashCode still runs holdsContact, so pw12 and id101 print as '?' in the clash file: return a code-shaped value first.
+4. Online spellings 'ออน ไลน์' (space) and 'On–line' (en dash) are still caught. Use (?<!ออน ?|ออฟ ?)ไลน์ and [-–— ] in the on-line exemption, together with the P2 fix.
+5. decide.branch accepts only the English names and SY/PK/EK/ONL, so a typed Thai branch or 'On-line' gives decision_invalid. Fall back to suggestBranch when exactly one branch matches, and widen BRANCH_WORDS.Online.
+6. Residuals:
+   - a single year plus a batch number ('Python 2025 #2');
+   - a level digit before a year range;
+   - merged rooms with / & + ,;
+   - lab, studio, ห้องแล็บ, ห้องคอม as room words;
+   - 'Room 99-100' (newly refused by the equal-digit rule; rare).
+   (Your 5871a86 covers #7-#10; I verify it next, with d253cc2.)
+Also for review, my Foundation P3 from 05:07: claude/platform-vite-types a586b4b adds "vite": "8.3.1" to the platform root devDependencies (4 lines incl. lockfile, installed offline, nothing new downloaded). tsc then resolves vite/client from the platform's own vite 8.3.1, not the old D:/prototype1/node_modules 6.4.3. A checkout outside D:/prototype1 failed with TS2688 at master and passes at a586b4b. vitest 1017 passed, 1 skipped; robotics 35, luau 27.
+Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the R4 P2 before RD0 (Thu 19:30), with P3 #4 (the same line); the rest when convenient; a quick look at a586b4b.
