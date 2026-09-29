@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
-import { readFile, realpath, writeFile } from 'node:fs/promises';
+import { readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { parseCsv } from '../import/csv.ts';
-import { classRow, runStep, STEPS, type ApplyState, type Decisions, type Issue, type Step, type StepContext } from './apply.ts';
+import { classRow, runStep, STEPS, type ApplyState, type Clash, type Decisions, type Issue, type Step, type StepContext } from './apply.ts';
 import { isCode } from './codes.ts';
 import { MigrationError } from './errors.ts';
 import { isRealInputs, PLACES, type Places } from './files.ts';
@@ -19,14 +19,22 @@ import { chooseTarget, checkMarker, loadAllowList } from './targets.ts';
 import { readDecisions } from './workbook.ts';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-function options(args: readonly string[], names: readonly string[]) {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+function options(args: readonly string[], names: readonly string[], flags: readonly string[] = []) {
   try {
-    return parseArgs({ args: [...args], strict: true, allowPositionals: false, options: Object.fromEntries(names.map(name => [name, { type: 'string' }])) })
-      .values as Record<string, string | undefined>;
+    return parseArgs({ args: [...args], strict: true, allowPositionals: false, options: Object.fromEntries([
+      ...names.map(name => [name, { type: 'string' }]), ...flags.map(name => [name, { type: 'boolean' }])]) })
+      .values as Record<string, string | boolean | undefined> as Record<string, string | undefined>;
   } catch {
     throw new MigrationError('usage');
   }
 }
+/** Writes JSON through a temp file and a rename, so an interrupted write never leaves half a file (review P3). */
+async function writeJson(path: string, value: unknown) {
+  await writeFile(`${path}.tmp`, JSON.stringify(value, null, 1));
+  await rename(`${path}.tmp`, path);
+}
+const targetId = (url: string) => createHash('sha256').update(url).digest('hex').slice(0, 16);
 
 /** A projected run: its folder (real path), whether it is real, the load plan and its SHA-256, the manifest and the decisions. */
 async function openProjectedRun(folderArg: string | undefined, places: Places) {
@@ -68,18 +76,21 @@ export function checkDecisionRows(plan: LoadPlan, decisions: Decisions) {
 }
 
 /**
- * Classes the admin runs whose final codes repeat (the running code, or the code fix on the codes tab), as groups of
- * row IDs. Two such rows would load as one class with both rosters (review R15a F1), so apply refuses them.
+ * Codes that would make two classes one, as groups of row IDs: two classes the admin runs with the same final code
+ * (the running code, or the code fix on the codes tab; review R15a F1), and a code fix equal to the code of any class
+ * on the running tab, run or skipped (review P2 #5: that code belongs to another class). apply refuses them all.
  */
 export function duplicateCodes(plan: LoadPlan, decisions: Decisions): string[][] {
-  const byCode = new Map<string, string[]>();
+  const keyed = new Map(plan.classes.filter(row => row.code).map(row => [row.code, row.row_id]));
+  const byCode = new Map<string, string[]>(), groups: string[][] = [];
   for (const row of plan.classes) {
     const chosen = row.code ? decisions.running?.get(row.row_id) : decisions.codes?.get(row.row_id);
     const code = row.code || chosen?.code_fix;
     if (chosen?.decision !== 'run' || !code) continue;
+    if (!row.code && keyed.has(code) && decisions.running?.get(keyed.get(code)!)?.decision !== 'run') groups.push([keyed.get(code)!, row.row_id]);
     byCode.set(code, [...(byCode.get(code) ?? []), row.row_id]);
   }
-  return [...byCode.values()].filter(rows => rows.length > 1);
+  return [...groups, ...[...byCode.values()].filter(rows => rows.length > 1)];
 }
 
 /** Signs in to the chosen target and checks its marker; the caller signs out in finally. */
@@ -94,14 +105,15 @@ async function connect(real: boolean, values: Record<string, string | undefined>
   await session.signIn(credentials.email, credentials.password);
   await checkMarker(session, listed);
   if (listed?.kind === 'production') await confirmProjectRef(listed.project_ref!);
-  return { session, kind: listed?.kind ?? 'synthetic' as const };
+  return { session, kind: listed?.kind ?? 'synthetic' as const, target: targetId(target.url) };
 }
 
 async function readState(path: string): Promise<ApplyState | null> {
   const text = await readFile(path, 'utf8').catch((error: NodeJS.ErrnoException) => { if (error.code === 'ENOENT') return null; throw error; });
   if (text === null) return null;
   const state = JSON.parse(text) as ApplyState;
-  if (state?.version !== 1 || typeof state.run_id !== 'string') throw new MigrationError('run_state_invalid');
+  if (state?.version !== 1 || typeof state.run_id !== 'string' || typeof state.plan_sha256 !== 'string' || typeof state.target !== 'string')
+    throw new MigrationError('run_state_invalid');
   return state;
 }
 
@@ -115,12 +127,13 @@ async function closureDays(path: string | undefined) {
 
 /**
  * `apply --run RUN --step teachers|rooms|classes|pupils|sessions|close (--target NAME | --url URL --anon-key KEY)
- * [--window LABEL] [--closure-days FILE]`: one step against one target, as the admin who signs in at the prompt.
+ * [--window LABEL] [--closure-days FILE] [--dry-run]`: one step against one target, as the admin who signs in at the
+ * prompt. --dry-run (sessions only) counts and lists what would be created and changes nothing.
  */
 export async function applyCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
-  const values = options(args, ['run', 'step', 'target', 'url', 'anon-key', 'window', 'closure-days']);
-  const step = values.step as Step;
-  if (!STEPS.includes(step)) throw new MigrationError('usage');
+  const values = options(args, ['run', 'step', 'target', 'url', 'anon-key', 'window', 'closure-days'], ['dry-run']);
+  const step = values.step as Step, dryRun = (values['dry-run'] as unknown) === true;
+  if (!STEPS.includes(step) || (dryRun && step !== 'sessions')) throw new MigrationError('usage');
   const run = await openProjectedRun(values.run, places);
   const skip = await closureDays(values['closure-days']);
   const repeated = duplicateCodes(run.plan, run.decisions);
@@ -129,34 +142,53 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
     await writeFile(join(run.folder, 'duplicate-codes.json'), JSON.stringify(repeated, null, 1));
     throw new MigrationError('duplicate_code');
   }
-  const { session, kind } = await connect(run.real, values, places);
+  // One apply at a time per run folder (review P3): a second one stops before it signs in.
+  const lock = join(run.folder, 'apply.lock');
+  await writeFile(lock, '', { flag: 'wx' }).catch((error: NodeJS.ErrnoException) => {
+    throw error?.code === 'EEXIST' ? new MigrationError('run_busy') : error;
+  });
   try {
-    const statePath = join(run.folder, 'apply-state.json');
-    let state = await readState(statePath);
-    if (!state) {
-      const runId = await session.rpc<string>('begin_migration_run', {
-        p_plan_sha256: run.planSha, p_files: run.files.map(file => ({ role: file.role, sha256: file.sha256 })),
-        p_go_live: run.plan.go_live, p_window: values.window ?? 'apply', p_key_fingerprint: run.fingerprint,
-      });
-      state = { version: 1, run_id: runId, rooms: {}, classes: {}, counts: {} };
-      await writeFile(statePath, JSON.stringify(state, null, 1));
-    }
-    const counts = new Counts(), issues: Issue[] = [];
-    const context: StepContext = { remote: session, plan: run.plan, decisions: run.decisions, state, counts, issues, targetKind: kind, today: bangkokToday(now), closureDays: skip };
+    const { session, kind, target } = await connect(run.real, values, places);
     try {
-      await runStep(step, context);
-    } finally {
-      // Whatever was done is kept (IDs and counts), so a re-run resumes; issues list row IDs and codes only.
-      for (const line of counts.lines()) {
-        const [key, value] = line.split(' ');
-        if (/^\d+$/.test(value)) state.counts[key] = (state.counts[key] ?? 0) + Number(value);
+      const statePath = join(run.folder, 'apply-state.json');
+      let state = await readState(statePath);
+      // The state belongs to one plan and one target: a re-projected plan or another target starts a new run folder.
+      if (state && state.plan_sha256 !== run.planSha) throw new MigrationError('plan_changed');
+      if (state && state.target !== target) throw new MigrationError('target_not_allowed');
+      if (!state) {
+        const runId = await session.rpc<string>('begin_migration_run', {
+          p_plan_sha256: run.planSha, p_files: run.files.map(file => ({ role: file.role, sha256: file.sha256 })),
+          p_go_live: run.plan.go_live, p_window: values.window ?? 'apply', p_key_fingerprint: run.fingerprint,
+        });
+        state = { version: 1, run_id: runId, rooms: {}, classes: {}, counts: {}, plan_sha256: run.planSha, target };
+        await writeJson(statePath, state);
       }
-      await writeFile(statePath, JSON.stringify(state, null, 1));
-      if (issues.length) await writeFile(join(run.folder, `apply-${step}-issues.json`), JSON.stringify(issues, null, 1));
+      const counts = new Counts(), issues: Issue[] = [], clashes: Clash[] = [];
+      const context: StepContext = { remote: session, plan: run.plan, decisions: run.decisions, state, counts, issues, targetKind: kind,
+        today: bangkokToday(now), closureDays: skip, dryRun, clashes };
+      try {
+        await runStep(step, context);
+      } finally {
+        // Whatever was done is kept (IDs, and this step's counts, replacing those of an earlier attempt), so a re-run
+        // resumes without counting twice; issues and clashes list row IDs, codes, dates and times only. A dry run
+        // keeps no counts.
+        if (!dryRun) {
+          for (const key of Object.keys(state.counts)) if (key.startsWith(`${step}.`)) delete state.counts[key];
+          for (const line of counts.lines()) {
+            const [key, value] = line.split(' ');
+            if (/^\d+$/.test(value)) state.counts[key] = Number(value);
+          }
+        }
+        await writeJson(statePath, state);
+        if (issues.length) await writeJson(join(run.folder, `apply-${step}-issues.json`), issues);
+        if (clashes.length) await writeJson(join(run.folder, `apply-sessions${dryRun ? '-dry-run' : ''}-clashes.json`), clashes);
+      }
+      for (const line of counts.lines()) io.out(line);
+    } finally {
+      await session.signOut();
     }
-    for (const line of counts.lines()) io.out(line);
   } finally {
-    await session.signOut();
+    await rm(lock, { force: true });
   }
 }
 
@@ -200,25 +232,36 @@ export async function verifyCommand(io: Io, args: readonly string[], places: Pla
 
 /**
  * `undo --run RUN (--target NAME | --url URL --anon-key KEY)`: MIGRATION_PLAN section 9. Undoes the run on the server
- * (refused once a report exists), then removes its no-login people through E7 in pages of 25.
+ * (refused once a report exists), then removes its no-login people through E7 in pages of 25. It can be run again:
+ * the server answers an undone run with the people still to remove (none twice), and undo-people.json records them
+ * (UUIDs only) before the first E7 call and after every page, with the ones E7 could not remove (review P2 #6).
  */
 export async function undoCommand(io: Io, args: readonly string[], places: Places = PLACES) {
   const values = options(args, ['run', 'target', 'url', 'anon-key']);
   const run = await openProjectedRun(values.run, places);
   const state = await readState(join(run.folder, 'apply-state.json'));
   if (!state) throw new MigrationError('run_state_invalid');
-  const counts = new Counts();
-  const { session } = await connect(run.real, values, places);
+  const counts = new Counts(), peoplePath = join(run.folder, 'undo-people.json');
+  const { session, target } = await connect(run.real, values, places);
   try {
-    const undone = await session.rpc<{ classes: number; rooms: number; links: number; people: string[] }>('undo_migration_run', { p_run: state.run_id });
+    if (state.target !== target) throw new MigrationError('target_not_allowed');
+    const undone = await session.rpc<{ classes: number; rooms: number; links: number; people: unknown[] }>('undo_migration_run', { p_run: state.run_id });
     counts.add('undo.classes', undone.classes);
     counts.add('undo.rooms', undone.rooms);
     counts.add('undo.linked', undone.links);
-    for (let i = 0; i < undone.people.length; i += 25) {
-      const result = await session.edge<{ removed: string[]; failed: unknown[] }>('remove-nologin-people', { user_ids: undone.people.slice(i, i + 25), reason: 'undo' });
-      counts.add('undo.removed', result.removed.length);
-      counts.add('undo.failed', result.failed.length);
+    let pending = (Array.isArray(undone.people) ? undone.people : []).filter((id): id is string => typeof id === 'string' && UUID.test(id));
+    const failed: string[] = [];
+    await writeJson(peoplePath, { run_id: state.run_id, pending, failed });
+    while (pending.length) {
+      const page = pending.slice(0, 25);
+      const result = await session.edge<{ removed: unknown[]; failed: unknown[] }>('remove-nologin-people', { user_ids: page, reason: 'undo' });
+      const removed = new Set(Array.isArray(result.removed) ? result.removed : []);
+      counts.add('undo.removed', page.filter(id => removed.has(id)).length);
+      failed.push(...page.filter(id => !removed.has(id)));
+      pending = pending.slice(page.length);
+      await writeJson(peoplePath, { run_id: state.run_id, pending, failed });
     }
+    counts.add('undo.failed', failed.length);
   } finally {
     await session.signOut();
   }

@@ -39,16 +39,19 @@ const decisions = (): Decisions => ({
   roster: new Map<string, Record<string, string>>([[REF.p1, { decision: 'load' }], [REF.p2, { decision: 'load', nickname: 'มิ้นท์' }], [REF.p3, { decision: 'load' }]]),
 });
 type Call = [kind: 'rpc' | 'edge', name: string, body: Record<string, unknown>];
+/** The state verify and classRow read: the rooms step has created the named room. */
+const viewState = (): ApplyState => ({ version: 1, run_id: 'x', rooms: { 'room:r1': 'f0000000-0000-4000-8000-000000000001' }, classes: {}, counts: {}, plan_sha256: 'p', target: 't' });
 function context(targetKind: StepContext['targetKind'], answers: Record<string, (body: Record<string, unknown>) => unknown> = {}) {
   const calls: Call[] = [];
   const answer = (name: string, body: Record<string, unknown>) => (answers[name] ? answers[name](body) : {});
-  const state: ApplyState = { version: 1, run_id: 'e0000000-0000-4000-8000-000000000001', rooms: {}, classes: {}, counts: {} };
+  const state: ApplyState = { version: 1, run_id: 'e0000000-0000-4000-8000-000000000001', rooms: {}, classes: {}, counts: {}, plan_sha256: 'p', target: 't' };
   const ctx: StepContext = {
     remote: {
       async rpc<T>(name: string, body: Record<string, unknown>) { calls.push(['rpc', name, body]); return answer(name, body) as T; },
       async edge<T>(name: string, body: Record<string, unknown>) { calls.push(['edge', name, body]); return answer(name, body) as T; },
     },
     plan, decisions: decisions(), state, counts: new Counts(), issues: [], targetKind, today: '2026-10-05', closureDays: ['2026-10-13'],
+    dryRun: false, clashes: [],
   };
   return { ctx, calls, state };
 }
@@ -141,13 +144,14 @@ describe('apply steps', () => {
   });
   it('page errors and missing rows become issues by row ID and code, never values', async () => {
     const run = context('real-data', { import_classes: () => ({ created: 1, existing: 0, classes: [], errors: [{ row: 2, sqlstate: '22023', constraint: null }, { row: 9, sqlstate: 'Synthetic value' }] }) });
+    run.state.rooms['room:r1'] = 'f0000000-0000-4000-8000-000000000001';
     await runStep('classes', run.ctx);
     expect(run.ctx.issues).toEqual([{ step: 'classes', row_id: 'cls:cd34', code: '22023' }, { step: 'classes', row_id: 'unknown', code: 'error' }]);
   });
   it('a suspect end date is loaded open unless the admin keeps it', () => {
     const suspect = { ...plan.classes[0], ends_on: '2042-01-01', end_suspect: true };
     const view = (end_date?: string) => ({ plan, decisions: { ...decisions(), schedule: new Map(end_date ? [['cls:ab12', { end_date }]] : []) },
-      state: { version: 1 as const, run_id: 'x', rooms: {}, classes: {}, counts: {} } });
+      state: viewState() });
     expect(classRow(view(), suspect).row?.ends_on).toBeNull();
     expect(classRow(view('keep'), suspect).row?.ends_on).toBe('2042-01-01');
     expect(classRow(view('clear'), { ...suspect, end_suspect: false }).row?.ends_on).toBeNull();
@@ -161,13 +165,30 @@ describe('apply steps', () => {
   it('completes a schedule field by field from its readable parts, and skips a class still without one (review P2 #4)', () => {
     const partial = { ...plan.classes[1], pattern: [], parts: { days: [2], start: '17:00', minutes: null } };
     const view = (fixes: [string, Record<string, string>][]) => ({ plan: { ...plan, classes: [plan.classes[0], partial, ...plan.classes.slice(2)] },
-      decisions: { ...decisions(), schedule: new Map(fixes) }, state: { version: 1 as const, run_id: 'x', rooms: {}, classes: {}, counts: {} } });
+      decisions: { ...decisions(), schedule: new Map(fixes) }, state: viewState() });
     expect(classRow(view([]), partial)).toEqual({ skip: 'pattern_missing' });
     expect(classRow(view([['cls:cd34', { minutes_fix: '60' }]]), partial).row?.weekly_pattern).toEqual([{ day: 2, start: '17:00', minutes: 60 }]);
     expect(classRow(view([['cls:cd34', { days_fix: '3+5' }]]), partial)).toEqual({ skip: 'pattern_missing' });
   });
+  it('skips a class whose named room the rooms step did not create (review P3), and loads one whose room was left unnamed', () => {
+    expect(classRow({ plan, decisions: decisions(), state: { ...viewState(), rooms: {} } }, plan.classes[0])).toEqual({ skip: 'room_missing' });
+    const unnamed = { ...decisions(), rooms: new Map<string, Record<string, string>>([['room:r1', {}], ['room:r2', {}]]) };
+    expect(classRow({ plan, decisions: unnamed, state: { ...viewState(), rooms: {} } }, plan.classes[0]).row?.weekly_pattern).toEqual([{ day: 6, start: '10:00', minutes: 90 }]);
+  });
+  it('sessions --dry-run asks for a dry run and keeps a checked clash list by class row ID (review P2 #7)', async () => {
+    const run = context('real-data', { generate_class_sessions: () => ({ created: 4, skipped: 0, clash_count: 3, closed_days: 0, clashes: [
+      { date: '2026-10-10', start: '10:00', type: 'room', other_code: 'cd34' }, { date: '2026-10-17', start: '10:00', type: 'teacher', other_code: null },
+      { date: 'Saturday', start: '10:00', type: 'room', other_code: 'Synthetic value' }] }) });
+    run.state.classes['cls:ab12'] = 'c1';
+    run.ctx.dryRun = true;
+    await runStep('sessions', run.ctx);
+    expect(run.calls[0][2].p_dry_run).toBe(true);
+    expect(run.ctx.clashes).toEqual([{ row_id: 'cls:ab12', date: '2026-10-10', start: '10:00', type: 'room', other_code: 'cd34' },
+      { row_id: 'cls:ab12', date: '2026-10-17', start: '10:00', type: 'teacher', other_code: null }]);
+    expect(run.ctx.counts.lines()).toContain('sessions.errors 1');
+  });
   it('builds a class row for verify without a remote', () => {
-    expect(classRow({ plan, decisions: decisions(), state: { version: 1, run_id: 'x', rooms: {}, classes: {}, counts: {} } }, plan.classes[0]).row?.name).toBe('ab12 · Test Course · Sat 10:00');
+    expect(classRow({ plan, decisions: decisions(), state: viewState() }, plan.classes[0]).row?.name).toBe('ab12 · Test Course · Sat 10:00');
   });
 });
 
@@ -179,12 +200,18 @@ describe('decision rows read back', () => {
     const missing = { ...decisions(), running: new Map([['cls:ab12', { decision: 'run' }]]) };
     expect(mapError((() => { try { checkDecisionRows(plan, missing); } catch (error) { return error; } })())).toEqual({ code: 'decision_missing' });
   });
+  it('refuses a code fix equal to the code of a class on the running tab, even a skipped one (review P2 #5)', () => {
+    const onSkipped = { ...decisions(), running: new Map([['cls:ab12', { decision: 'skip' }], ['cls:cd34', { decision: 'run' }], ['cls:ef56', { decision: 'run' }]]),
+      codes: new Map([['row:aaaaaaaaaaaa', { decision: 'run', code_fix: 'ab12' }]]) };
+    expect(duplicateCodes(plan, onSkipped)).toEqual([['cls:ab12', 'row:aaaaaaaaaaaa']]);
+  });
   it('finds classes the admin runs whose final codes repeat, by row ID (R15a F1)', () => {
     expect(duplicateCodes(plan, decisions())).toEqual([]);
     const fixedToRunning = { ...decisions(), codes: new Map([['row:aaaaaaaaaaaa', { decision: 'run', code_fix: 'ab12' }]]) };
     expect(duplicateCodes(plan, fixedToRunning)).toEqual([['cls:ab12', 'row:aaaaaaaaaaaa']]);
+    // A code fix may not take the code of a skipped class either (review P2 #5; its own test is above).
     const skipped = { ...fixedToRunning, running: new Map([['cls:ab12', { decision: 'skip' }], ['cls:cd34', { decision: 'run' }], ['cls:ef56', { decision: 'run' }]]) };
-    expect(duplicateCodes(plan, skipped), 'a skipped class keeps no code').toEqual([]);
+    expect(duplicateCodes(plan, skipped)).toEqual([['cls:ab12', 'row:aaaaaaaaaaaa']]);
     const skippedFix = { ...decisions(), codes: new Map([['row:aaaaaaaaaaaa', { decision: 'skip', code_fix: 'ab12' }]]) };
     expect(duplicateCodes(plan, skippedFix)).toEqual([]);
   });

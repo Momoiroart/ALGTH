@@ -12,7 +12,13 @@ import type { TabKey } from './tabs.ts';
  * keeps IDs only (the run, and the room and class IDs by row ID).
  */
 export type Decisions = Readonly<Partial<Record<TabKey, ReadonlyMap<string, Readonly<Record<string, string>>>>>>;
-export type ApplyState = { version: 1; run_id: string; rooms: Record<string, string>; classes: Record<string, string>; counts: Record<string, number> };
+export type ApplyState = {
+  version: 1; run_id: string; rooms: Record<string, string>; classes: Record<string, string>; counts: Record<string, number>;
+  /** The plan and the target this state belongs to (SHA-256 of the load plan; first 16 hex of the target URL's SHA-256). */
+  plan_sha256: string; target: string;
+};
+/** A meeting the sessions step could not place: the class row ID, the date, the start, the kind of clash, the other class's code. */
+export type Clash = { row_id: string; date: string; start: string; type: 'teacher' | 'room'; other_code: string | null };
 /** A row the server refused or could not match: its row ID and a code (a SQLSTATE or 'missing'), never a value. */
 export type Issue = { step: Step; row_id: string; code: string };
 export type Remote = {
@@ -26,6 +32,8 @@ export type StepContext = {
   /** 'real-data' dry runs create teacher logins (cards dropped in memory); production only links logins made in the app. */
   targetKind: 'real-data' | 'production' | 'synthetic';
   today: IsoDate; closureDays: readonly IsoDate[];
+  /** sessions only: count and list what would be created, change nothing (runbook 8.4 step 9). */
+  dryRun: boolean; clashes: Clash[];
 };
 type PageResult = { created?: number; existing?: number; linked?: number; missing?: unknown[]; errors?: { row: number; sqlstate: string }[] };
 
@@ -100,11 +108,14 @@ async function rooms(context: StepContext) {
   }
 }
 
+/** A class's final code: its own, or the admin's code fix on the codes tab. */
+const finalCode = (context: PlanView, plan: PlanClass) => plan.code || decision(context, 'codes', plan.row_id).code_fix;
+
 /** The class as loaded: its code (or the admin's fix), the pattern with the admin's schedule fixes and room, and the name. */
 export function classRow(context: PlanView, plan: PlanClass) {
   const running = plan.code ? decision(context, 'running', plan.row_id) : decision(context, 'codes', plan.row_id);
   if (running.decision !== 'run') return { skip: null };
-  const code = plan.code || running.code_fix;
+  const code = finalCode(context, plan);
   if (!code) return { skip: 'missing_code' as Code };
   const teacher = context.plan.teachers.find(entry => entry.row_id === plan.teacher_row);
   if (!teacher || !keptTeachers(context).includes(teacher)) return { skip: 'teacher_unmatched' as Code };
@@ -115,6 +126,8 @@ export function classRow(context: PlanView, plan: PlanClass) {
   // A class still without a full weekly slot is not loaded (review P2 #4): an empty pattern would never get meetings.
   if (!days.length || !start || !minutes) return { skip: 'pattern_missing' as Code };
   const room = plan.room_row ? context.state.rooms[plan.room_row] : undefined;
+  // A room the admin named but the rooms step did not create stops the class: it would load without its room for good.
+  if (plan.room_row && !room && decision(context, 'rooms', plan.room_row).room) return { skip: 'room_missing' as Code };
   const pattern: (Slot & { room_id?: string })[] = days.map(day => ({ day, start, minutes, ...(room ? { room_id: room } : {}) }));
   const course = plan.course_row ? decision(context, 'courses', plan.course_row).course ?? '' : '';
   const when = pattern.length ? `${pattern.map(slot => DAY[slot.day - 1]).join('+')} ${pattern[0].start}` : '';
@@ -155,7 +168,7 @@ async function pupils(context: StepContext) {
   });
   for (const page of pages(people, 25)) {
     const members = loaded.flatMap(plan => {
-      const code = classRow(context, plan).code!;
+      const code = finalCode(context, plan);
       // A member counts from the class start, or from today when the class starts later (K14: never in the future).
       const joined = plan.starts_on && plan.starts_on <= context.today ? plan.starts_on : context.today;
       return plan.members.filter(ref => page.some(person => person.source_ref === ref))
@@ -175,12 +188,12 @@ async function sessions(context: StepContext) {
     const id = context.state.classes[plan.row_id];
     if (!id) continue;
     const course = plan.course_row ? decision(context, 'courses', plan.course_row) : {};
-    let result: { created: number; skipped: number; clash_count: number; closed_days: number };
+    let result: { created: number; skipped: number; clash_count: number; closed_days: number; clashes?: unknown };
     try {
       result = await context.remote.rpc('generate_class_sessions', {
         p_class: id, p_from: context.plan.go_live, p_to: addDays(context.plan.go_live, 27), p_kind: 'weekly',
         p_pay_kind: course.kind ?? 'regular', p_course_levels: course.pay_level && course.pay_level !== 'none' ? [course.pay_level] : [],
-        p_skip_dates: context.closureDays, p_dry_run: false,
+        p_skip_dates: context.closureDays, p_dry_run: context.dryRun,
       });
     } catch (error) {
       // A class the server refuses (its teacher frozen, the class paused) is an issue by row ID, and the other
@@ -192,6 +205,16 @@ async function sessions(context: StepContext) {
       continue;
     }
     for (const key of ['created', 'skipped', 'clash_count', 'closed_days'] as const) context.counts.add(`sessions.${key}`, result[key]);
+    // The clash list for the admin to settle (rule 18): shapes checked, so only dates, times, kinds and codes are kept.
+    for (const clash of Array.isArray(result.clashes) ? result.clashes as Record<string, unknown>[] : []) {
+      const { date, start, type, other_code: other } = clash ?? {};
+      if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || typeof start !== 'string' || !/^\d{2}:\d{2}$/.test(start)
+        || (type !== 'teacher' && type !== 'room') || (other !== null && (typeof other !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,59}$/.test(other)))) {
+        context.counts.add('sessions.errors');
+        continue;
+      }
+      context.clashes.push({ row_id: plan.row_id, date, start, type, other_code: other as string | null });
+    }
   }
 }
 

@@ -45,6 +45,7 @@ const CODES = [
   'apply', 'undo', 'step', 'created', 'existing', 'linked', 'missing', 'skipped', 'errors', 'removed', 'failed',
   'provisioned', 'members_added', 'clash_count', 'closed_days', 'sessions', 'verify', 'privacy', 'run_has_reports',
   'run_unavailable', 'unknown_key', 'start_date_suspect', 'hidden', 'headers', 'recorded', 'checked', 'ref_key_changed',
+  'room_missing', 'pending', 'run_busy',
   // migration_verify keys (MIGRATION_PLAN section 10), printed as verify.<key>.
   'classes_not_algonova', 'classes_without_code_must_be_0', 'classes_without_branch', 'classes_without_pattern',
   'classes_without_start', 'classes_without_sessions', 'sessions_outside_dates_must_be_0',

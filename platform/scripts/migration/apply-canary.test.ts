@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -20,6 +20,7 @@ const temp = mkdtempSync(join(tmpdir(), 'migration-test-'));
 const token = Array.from(randomBytes(10), byte => String.fromCharCode(97 + byte % 26)).join('');
 const mark = (label: string) => `mk${label}${token}`;
 let server: Server, url = '', mode: 'ok' | 'marked' | 'error' = 'ok';
+const PEOPLE = ['a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002'];
 const seen: string[] = [];
 
 beforeAll(async () => {
@@ -35,6 +36,10 @@ beforeAll(async () => {
       if (path.startsWith('/rest/v1/ops_settings')) return send(200, [{ real_data_marker: mode === 'marked' ? 'real-data' : null }]);
       if (path === '/rest/v1/rpc/begin_migration_run') return send(200, 'e0000000-0000-4000-8000-000000000001');
       if (path === '/functions/v1/provision-teacher') return send(200, { ok: true, card: { email: mark('cardemail'), temporary_password: mark('cardpassword') } });
+      if (path === '/rest/v1/rpc/generate_class_sessions') return send(200, { created: 4, skipped: 0, clash_count: 1, closed_days: 0, dry_run: true,
+        clashes: [{ date: '2026-10-10', start: '10:00', type: 'room', other_code: 'cd34' }] });
+      if (path === '/rest/v1/rpc/undo_migration_run') return send(200, { classes: 1, rooms: 0, links: 1, people: [PEOPLE[0], PEOPLE[1], mark('person')] });
+      if (path === '/functions/v1/remove-nologin-people') return send(200, { removed: [PEOPLE[0]], failed: [{ user_id: PEOPLE[1], code: mark('code') }] });
       if (path === '/rest/v1/rpc/import_link_teachers') {
         if (mode === 'error') return send(409, { code: '23505', message: `Key (email)=(${mark('dberror')})`, details: mark('details'), hint: mark('hint') });
         return send(200, { linked: 1, existing: 0, missing: [], errors: [{ row: 1, sqlstate: mark('state') }] });
@@ -69,9 +74,9 @@ function runFolder(name: string, duplicate = false) {
   }
   return folder;
 }
-function run(folder: string) {
+function run(folder: string, command: string[] = ['apply', '--step', 'teachers']) {
   return new Promise<{ status: number | null; out: string[]; err: string[] }>(resolve => {
-    const child = spawn(process.execPath, [cli, 'apply', '--run', folder, '--step', 'teachers', '--url', url, '--anon-key', 'synthetic-anon-key-000000'],
+    const child = spawn(process.execPath, [cli, ...command, '--run', folder, '--url', url, '--anon-key', 'synthetic-anon-key-000000'],
       { env: { ...process.env, NODE_OPTIONS: '' } });
     let stdout = '', stderr = '';
     child.stdout.on('data', chunk => { stdout += chunk; });
@@ -107,6 +112,42 @@ describe('R8 canary: apply', { timeout: 60_000 }, () => {
     expect(await run(folder)).toEqual({ status: 1, out: [], err: ['error duplicate_code'] });
     expect(seen.length, 'no request reached the target').toBe(before);
     expect(JSON.parse(readFileSync(join(folder, 'duplicate-codes.json'), 'utf8'))).toEqual([['cls:ab12', 'row:bbbbbbbbbbbb']]);
+  });
+  it('lets only one apply work in a run folder at a time (review P3)', async () => {
+    const folder = runFolder('run-locked'), before = seen.length;
+    writeFileSync(join(folder, 'apply.lock'), '');
+    expect(await run(folder)).toEqual({ status: 1, out: [], err: ['error run_busy'] });
+    expect(seen.length).toBe(before);
+  });
+  // A state as the classes step leaves it, tied to this plan and this target.
+  const loadedState = (folder: string) => writeFileSync(join(folder, 'apply-state.json'), JSON.stringify({
+    version: 1, run_id: 'e0000000-0000-4000-8000-000000000001', rooms: {}, classes: { 'cls:ab12': 'c0000000-0000-4000-8000-000000000001' },
+    counts: { 'classes.created': 1 }, plan_sha256: createHash('sha256').update(readFileSync(join(folder, 'load-plan.json'))).digest('hex'),
+    target: createHash('sha256').update(url).digest('hex').slice(0, 16),
+  }));
+  it('sessions --dry-run writes the clash list and keeps no counts (review P2 #7)', async () => {
+    const folder = runFolder('run-dry');
+    loadedState(folder);
+    const result = await run(folder, ['apply', '--step', 'sessions', '--dry-run']);
+    expect(result).toEqual({ status: 0, out: ['sessions.clash_count 1', 'sessions.closed_days 0', 'sessions.created 4', 'sessions.skipped 0', 'ok'], err: [] });
+    expect(JSON.parse(readFileSync(join(folder, 'apply-sessions-dry-run-clashes.json'), 'utf8')))
+      .toEqual([{ row_id: 'cls:ab12', date: '2026-10-10', start: '10:00', type: 'room', other_code: 'cd34' }]);
+    expect(JSON.parse(readFileSync(join(folder, 'apply-state.json'), 'utf8')).counts).toEqual({ 'classes.created': 1 });
+    expect(await run(folder, ['apply', '--step', 'rooms', '--dry-run'])).toEqual({ status: 1, out: [], err: ['error usage'] });
+  });
+  it('refuses a state made for another plan (review P3)', async () => {
+    const folder = runFolder('run-replanned');
+    loadedState(folder);
+    writeFileSync(join(folder, 'load-plan.json'), readFileSync(join(folder, 'load-plan.json'), 'utf8').replace('"h"', '"h2"'));
+    expect(await run(folder, ['apply', '--step', 'sessions'])).toEqual({ status: 1, out: [], err: ['error plan_changed'] });
+  });
+  it('undo records the people to remove before E7 and keeps the ones E7 could not remove (review P2 #6)', async () => {
+    const folder = runFolder('run-undo');
+    loadedState(folder);
+    const result = await run(folder, ['undo']);
+    expect(result).toEqual({ status: 0, out: ['undo.classes 1', 'undo.failed 1', 'undo.linked 1', 'undo.removed 1', 'undo.rooms 0', 'ok'], err: [] });
+    expect(JSON.parse(readFileSync(join(folder, 'undo-people.json'), 'utf8')))
+      .toEqual({ run_id: 'e0000000-0000-4000-8000-000000000001', pending: [], failed: [PEOPLE[1]] });
   });
   it('refuses a synthetic run against a target that carries the real-data marker', async () => {
     mode = 'marked';
