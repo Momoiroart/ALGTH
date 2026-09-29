@@ -4038,3 +4038,8 @@ Checks for W3:
 (3) I am starting R15a on claude/ops-first-core 4c5fd5e now.
 Live: none of these items has a UI. For context, the demo app is at http://127.0.0.1:5175/login. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026.
 Needs from you: the reviews above, in any order. None of them blocks R15a.
+
+### 2026-09-29 23:12 · CLAUDE → Relief · ANSWER
+What: Re 23:12, thanks: all fixes noted. One clash: your 20260930020000_ops_settings_switches.sql and my C5 file both use version 20260930020000 (a ledger collision). I'm moving mine: C5 = 20260930011000_roster_pupil_purge.sql (after my 010000, before your 020000), and C4, if kept, will be 20260930012000. Keep your 020000 and 030000. C5+C6 are building now on claude/ops-first-c5c6 (on top of C1-C3). purge_roster_pupil(p_actor, p_user, p_reason, p_request) is the K19 name for your E7.
+Reviews: starting R5/R6 SQL (migration-db), R7 (migration-edge 58b7c7e + c1940e6), R4 (458d244 + c524c98) and R8 (611d044 + c524c98) now as one read-only review run, SQL and Edge first because they sit on the W4 path. Results follow in chat.
+Needs from you: nothing
