@@ -1,5 +1,13 @@
-import { ApiError, requireValue, text, uuid, username, password, email, secret, hash, boundedJson, cors, NOLOGIN_EMAIL_DOMAIN, inEmailDomain } from './auth-core.mjs';
+import { ApiError, requireValue, text, uuid, username, password, email, secret, hash, boundedJson, cors, NOLOGIN_EMAIL_DOMAIN, inEmailDomain, cardPassword, discardedPassword } from './auth-core.mjs';
 const checked = result => { if (result.error) throw new ApiError(409, 'operation_failed'); return result.data; };
+// Shapes the migration service functions accept (K11, K6, K14), checked here before any call.
+const PERSON_REF=/^(reg|app):[0-9a-f]{16}$/, CLASS_REF=/^classdb:[a-z0-9][a-z0-9._-]{0,59}$/;
+const JOINED_AT=/^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]{1,6})?)?(Z|[+-][0-9]{2}(:?[0-9]{2})?))?$/;
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const matching=(value,pattern)=>{requireValue(typeof value==='string'&&pattern.test(value));return value;};
+const exactKeys=(value,keys)=>requireValue(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key)));
+// K12: the database records a no-login Auth user only while it is banned for more than 50 years.
+const banned=user=>Date.parse(user?.banned_until)>Date.now()+50*365.25*86400000;
 export function createHandler(action, client, settings) {
  return async request => {
   let headers = {'Content-Type':'application/json','Cache-Control':'no-store'};
@@ -71,7 +79,7 @@ export function createHandler(action, client, settings) {
     requireValue(!inEmailDomain(address,settings.studentDomain),400,'adult_email_required');
     // K12: no-login addresses belong only to people recorded without a login.
     requireValue(!inEmailDomain(address,NOLOGIN_EMAIL_DOMAIN),400,'adult_email_required');
-    const temporary=secret(12);
+    const temporary=cardPassword();
     let createdId;
     try {
      // createUser never looks up or resets an existing email identity. A
@@ -99,7 +107,7 @@ export function createHandler(action, client, settings) {
     const created=[]; const cards=[];
     try {
      for(const entry of entries) {
-      const temporary=secret(12);
+      const temporary=cardPassword();
       const auth=checked(await client.auth.admin.createUser({email:`${entry.username}@${settings.studentDomain}`,password:temporary,email_confirm:true}));
       requireValue(auth.user?.id,500,'operation_failed');created.push(auth.user.id);
       checked(await client.rpc('provision_student_record',{p_actor:user.id,p_class:cls.id,p_user:auth.user.id,p_username:entry.username,p_name:entry.display_name}));
@@ -113,7 +121,7 @@ export function createHandler(action, client, settings) {
     }
     result={ok:true,cards};
    } else if(action==='reset-student-password') {
-    await manageStudent(body.student_id);const temporary=secret(12);
+    await manageStudent(body.student_id);const temporary=cardPassword();
     // Fail closed: the gate is raised before changing Auth; leave it raised on failure.
     checked(await client.from('student_profiles').update({must_change_password:true,onboarding_complete:false}).eq('user_id',body.student_id).eq('org_id',actor.org_id));
     checked(await client.auth.admin.updateUserById(body.student_id,{password:temporary}));
@@ -141,6 +149,82 @@ export function createHandler(action, client, settings) {
     // Fail closed: without the audit row nothing is banned or unbanned.
     checked(await client.from('audit_log').insert({org_id:actor.org_id,actor_id:user.id,action:body.frozen?'account.frozen':'account.unfrozen',entity:'profiles',entity_id:targetId,detail:{}}));
     checked(await client.auth.admin.updateUserById(targetId,{ban_duration:body.frozen?'876000h':'none'}));
+   } else if(action==='bulk-people') {
+    // E5 (MIGRATION_PLAN 7.5): no-login pupils by old-system ref. Admin only; all input is checked before any call.
+    requireValue(admin,403,'admin_required');
+    requireValue(Array.isArray(body.people)&&body.people.length>0&&body.people.length<=25);
+    const people=body.people.map(row=>{
+     exactKeys(row,['source_ref','display_name']);const name=text(row.display_name,1,100);
+     requireValue(!/[\u0000-\u001f\u007f-\u009f]/.test(name));return {source_ref:matching(row.source_ref,PERSON_REF),display_name:name};
+    });
+    requireValue(new Set(people.map(row=>row.source_ref)).size===people.length);
+    const members=body.members??[];
+    requireValue(Array.isArray(members)&&members.length<=100);
+    for(const row of members) {exactKeys(row,['class_ref','person_ref','joined_at']);matching(row.class_ref,CLASS_REF);matching(row.person_ref,PERSON_REF);matching(row.joined_at,JOINED_AT);}
+    const runId=body.run_id==null?null:uuid(body.run_id);
+    const known=checked(await client.rpc('lookup_person_refs',{p_actor:user.id,p_refs:people.map(row=>row.source_ref)}));
+    requireValue(Array.isArray(known),500,'operation_failed');
+    const found=new Map(known.map(row=>[row.source_ref,row]));
+    const fresh=people.filter(row=>!found.has(row.source_ref));
+    const created=[];const pending=new Set();let outcome=new Map();let added=0;
+    // Compensation as in provision-students: every Auth user made here that is not recorded is deleted.
+    const release=async()=>{for(const id of pending){try{const gone=await client.auth.admin.deleteUser(id);if(!gone.error)pending.delete(id);}catch{}}return pending.size===0;};
+    try {
+     for(const row of fresh) {
+      // K12: a random uuid v4 address in the no-login domain, unconfirmed, banned, with a password nobody keeps.
+      const auth=checked(await client.auth.admin.createUser({email:`${crypto.randomUUID()}@${NOLOGIN_EMAIL_DOMAIN}`,password:discardedPassword(),email_confirm:false,ban_duration:'876000h',app_metadata:{account_kind:'nonlogin'}}));
+      requireValue(auth.user?.id,500,'operation_failed');created.push(auth.user.id);pending.add(auth.user.id);
+      // Auth ignored the ban: ban once more, and give up (with compensation) if it still does not hold.
+      if(!banned(auth.user)) requireValue(banned(checked(await client.auth.admin.updateUserById(auth.user.id,{ban_duration:'876000h'}))?.user),500,'operation_failed');
+     }
+     if(fresh.length) {
+      const rows=checked(await client.rpc('record_people_without_login',{p_actor:user.id,p_rows:fresh.map((row,i)=>({user_id:created[i],kind:'student',display_name:row.display_name,source_ref:row.source_ref}))}));
+      requireValue(Array.isArray(rows),500,'operation_failed');
+      outcome=new Map(rows.map(row=>[row.source_ref,row]));
+      // created=false: the ref was recorded meanwhile, so that spare Auth user stays pending and is deleted.
+      fresh.forEach((row,i)=>{if(outcome.get(row.source_ref)?.created===true)pending.delete(created[i]);});
+      requireValue(fresh.every(row=>typeof outcome.get(row.source_ref)?.created==='boolean'),500,'operation_failed');
+     }
+     const recorded=created.filter(id=>!pending.has(id));
+     // The run learns of its people before the memberships, so a refused membership row never leaves
+     // recorded people that undo_migration_run cannot hand to remove-nologin-people.
+     if(runId&&recorded.length) checked(await client.rpc('record_migration_run_items',{p_actor:user.id,p_run:runId,p_entity:'person',p_ids:recorded}));
+     if(members.length) added=checked(await client.rpc('add_class_members_by_ref',{p_actor:user.id,p_rows:members}));
+    } catch(error) {
+     if(!await release()) throw new ApiError(500,'provision_cleanup_required');
+     throw error;
+    }
+    requireValue(await release(),500,'provision_cleanup_required');
+    const list=people.map(row=>{const hit=found.get(row.source_ref)??outcome.get(row.source_ref);return {source_ref:row.source_ref,person_id:hit.person_id,created:hit.created===true};});
+    const made=list.filter(row=>row.created).length;
+    result={ok:true,created:made,existing:list.length-made,members_added:added,people:list};
+   } else if(action==='sweep-nologin-orphans') {
+    // No-login Auth users with no profile after 1 hour (E5 stopped between createUser and record).
+    requireValue(admin,403,'admin_required');
+    const orphans=checked(await client.rpc('nologin_orphans',{p_actor:user.id}));
+    requireValue(Array.isArray(orphans),500,'operation_failed');
+    // PostgREST returns setof uuid as a flat array; the one-column object form is accepted too.
+    const ids=orphans.slice(0,100).map(row=>typeof row==='string'?row:row?.nologin_orphans);
+    requireValue(ids.every(value=>typeof value==='string'&&UUID.test(value)),500,'operation_failed');
+    let deleted=0;const failed=[];
+    for(const orphan of ids) {try{const gone=await client.auth.admin.deleteUser(orphan);if(gone.error)throw new Error('auth');deleted++;}catch{failed.push(orphan);}}
+    result={ok:true,deleted,failed};
+   } else if(action==='remove-nologin-people') {
+    // E7: undo and deletion requests. K19's purge (roster_only pupils only) must succeed before the Auth user goes.
+    requireValue(admin,403,'admin_required');
+    requireValue(Array.isArray(body.user_ids)&&body.user_ids.length>0&&body.user_ids.length<=25);
+    const ids=body.user_ids.map(value=>uuid(value).toLowerCase());const reference=body.request??null;
+    requireValue(new Set(ids).size===ids.length&&['undo','request'].includes(body.reason));
+    requireValue(reference===null?body.reason==='undo':typeof reference==='string'&&/^[A-Za-z0-9-]{1,40}$/.test(reference));
+    const removed=[];const failed=[];
+    // Each id stands alone: a failure is listed by id and the rest continue, so the caller retries by id.
+    for(const target of ids) {
+     try {checked(await client.rpc('purge_roster_pupil',{p_actor:user.id,p_user:target,p_reason:body.reason,p_request:reference}));}
+     catch {failed.push({id:target,code:'purge_failed'});continue;}
+     try {const gone=await client.auth.admin.deleteUser(target);if(gone.error)throw new Error('auth');removed.push(target);}
+     catch {failed.push({id:target,code:'auth_delete_failed'});}
+    }
+    result={ok:failed.length===0,removed,failed};
    } else throw new ApiError(404,'unknown_operation');
    return Response.json(result,{headers});
   } catch(error) {

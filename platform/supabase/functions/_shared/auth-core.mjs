@@ -32,6 +32,18 @@ export function inEmailDomain(address, domain) {
 export function secret(bytes = 24) {
   return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), byte => byte.toString(16).padStart(2, '0')).join('');
 }
+// DATA_RULES 26, MIGRATION_PLAN 7.5: every temporary password shown on a card is 12 characters from a
+// 32-symbol alphabet without I, O, 0 or 1 (about 60 bits, CSPRNG). 256 is a multiple of 32, so byte % 32
+// is unbiased. Tokens keep secret().
+export const CARD_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export function cardPassword() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => CARD_ALPHABET[byte % 32]).join('');
+}
+// K12: a no-login Auth user's password is set once and never shown or stored: 48 random bytes as 64
+// base64url characters. GoTrue hashes with bcrypt, which takes at most 72 bytes, so 96 hex would not fit.
+export function discardedPassword() {
+  return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(48)))).replaceAll('+', '-').replaceAll('/', '_');
+}
 export async function hash(value) {
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))), byte => byte.toString(16).padStart(2, '0')).join('');
 }
