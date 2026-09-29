@@ -20,14 +20,19 @@
 -- Refusals come first, in this order, and nothing changes when one fires:
 --   1. p_actor is not an active admin: 42501 'Admin access denied';
 --   2. a bad argument: 22023 'Invalid purge request'. p_user is NULL; p_reason is NULL, blank or over 500 characters;
---      p_request is not the Owner's deletion-request number DR-YYYY-NNN (^DR-[0-9]{4}-[0-9]{3}$, R15b #2); or
---      p_request is NULL with a reason other than 'undo' (NULL means the undo of a migration run, which E7 sends);
+--      p_request is not the Owner's deletion-request number DR-YYYY-NNN (^DR-[0-9]{4}-[0-9]{3}$, R15b #2);
+--      p_request is NULL with a reason other than 'undo' (NULL means the undo of a migration run, which E7 sends); or
+--      p_request is a DR number with the reason 'undo' (the audit row would call a request purge an undo, and undo's
+--      rule in 4 would not run; R15b lens N2);
 --   3. p_user is not a roster_only pupil of the admin's school (checked under the locks below): 42501 'Roster pupil
 --      required';
---   4. an undo (p_request NULL) for a pupil who has a class membership or an attendance row: 55000 'Purge blocked'.
---      Undo hands out only pupils with neither; one who joined a class or was marked since then is refused here,
---      checked under the locks, so the membership and attendance do not go with the pupil (R15b #3). A purge by
---      deletion request (a DR number) removes them by design;
+--   4. an undo (p_request NULL) for a pupil who has a class membership or an attendance row, or an undo in a
+--      transaction that is not READ COMMITTED: 55000 'Purge blocked'. Undo hands out only pupils with neither; one who
+--      joined a class or was marked since then is refused here, checked under the locks, so the membership and
+--      attendance do not go with the pupil (R15b #3). The check must see what was committed up to the moment the locks
+--      were granted; under REPEATABLE READ or SERIALIZABLE it would read the caller's older snapshot, so undo runs only
+--      in READ COMMITTED (the default, and what E7's calls get; R15b lens N3). A purge by deletion request (a DR number)
+--      removes memberships and attendance by design, so neither rule applies to it;
 --   5. a staff reference to the pupil: any foreign key to profiles that does not cascade, read from the catalog at call
 --   time. On 29 Sep 2026 these are the 13 staff columns (classes.teacher_id and declined_by, sessions.teacher_id and
 --   created_by, teaching_logs.author_id and reviewed_by, payouts.teacher_id, pay_rates.confirmed_by,
@@ -37,10 +42,12 @@
 --   server path; if one does, the purge stops with 55000 'Purge blocked', because E7's Auth delete would fail on it.
 --   Table and column names come from the catalog (regclass and %I quoting), the pupil's id is a bound parameter.
 -- Every catalog table and every type the body names is written pg_catalog.<name> (R15b #1): a caller's temporary
--- table is searched before pg_catalog for relation and type names even with search_path=pg_catalog, so a temp table
--- called pg_constraint would otherwise hide every staff reference. integer and boolean are SQL keywords that always
--- mean pg_catalog.int4 and pg_catalog.bool. (lock_account_roles, which this calls, casts p_user::text: a temp table
--- named text makes the purge fail there, before anything changes, which is fail-closed.)
+-- table or type is searched before pg_catalog for relation and type names even with search_path=pg_catalog, so a temp
+-- table called pg_constraint would otherwise hide every staff reference. The declarations name pg_catalog.int4 and
+-- pg_catalog.bool too, although the keywords integer and boolean would mean the same. lock_account_roles, which this
+-- calls, is replaced below with the same qualification (R15b lens N1): it cast p_user::text, and a caller's
+-- temporary DOMAIN named text (over varchar(1), say) turned that into the first character of the id, so the purge
+-- silently locked 'account-roles:0' instead of the pupil's key. Only a temp table named text failed closed there.
 --
 -- Idempotency (decided here): the purge always deletes whatever of the above still exists and returns the counts.
 -- A repeat call for a pupil already purged (refs, notes and learning rows gone; E7 not yet done, or its Auth delete
@@ -55,19 +62,31 @@
 -- student profile row FOR UPDATE, so a concurrent status change, role grant, membership, note or learning write that
 -- references the pupil waits for the purge.
 
+-- The per-account lock of staff_not_parents (20260928080000), replaced with the same signature, language, volatility,
+-- security definer, search_path, owner and grants (CREATE OR REPLACE keeps the owner and the ACL: owner only), and the
+-- same lock key. The only change: every type and function in the body is written pg_catalog.<name> (R15b lens N1), so
+-- a caller's temporary type named text cannot change the key. Every path that takes this lock gets the fix.
+create or replace function public.lock_account_roles(p_user uuid) returns void
+language sql volatile security definer set search_path=pg_catalog as $$
+ select pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('account-roles:'||p_user::pg_catalog.text,0))
+$$;
+revoke all on function public.lock_account_roles(uuid) from public, anon, authenticated, service_role;
+
 create function public.purge_roster_pupil(p_actor uuid,p_user uuid,p_reason text,p_request text) returns jsonb
 language plpgsql security definer set search_path=pg_catalog as $$
 declare
  v_org pg_catalog.uuid := public.ops_admin_org(p_actor);
- v_status pg_catalog.text; v_n integer; v_total integer := 0; v_deleted pg_catalog.jsonb := '{}'::pg_catalog.jsonb;
- v_before boolean; v_fk pg_catalog.record; v_hit boolean;
+ v_status pg_catalog.text; v_n pg_catalog.int4; v_total pg_catalog.int4 := 0;
+ v_deleted pg_catalog.jsonb := '{}'::pg_catalog.jsonb;
+ v_before pg_catalog.bool; v_fk pg_catalog.record; v_hit pg_catalog.bool;
 begin
  if v_org is null then raise exception 'Admin access denied' using errcode='42501'; end if;
- -- p_request: the Owner's deletion-request number DR-YYYY-NNN, or NULL with reason 'undo' for the undo of a
- -- migration run (E7 sends NULL then).
+ -- p_request: the deletion-request number DR-YYYY-NNN from the Owner, or NULL with reason 'undo' for the undo of a
+ -- migration run (E7 sends NULL then). A DR number never comes with reason 'undo' (R15b lens N2).
  if p_user is null or p_reason is null or length(p_reason)>500 or length(btrim(p_reason))=0
     or (p_request is null and p_reason is distinct from 'undo')
-    or (p_request is not null and p_request !~ '^DR-[0-9]{4}-[0-9]{3}$') then
+    or (p_request is not null and p_request !~ '^DR-[0-9]{4}-[0-9]{3}$')
+    or (p_request is not null and p_reason = 'undo') then
   raise exception 'Invalid purge request' using errcode='22023'; end if;
 
  perform public.lock_account_roles(p_user);
@@ -75,8 +94,10 @@ begin
  perform 1 from public.student_profiles s where s.user_id=p_user and s.org_id=v_org for update;
  if v_status is distinct from 'roster_only' or not found then
   raise exception 'Roster pupil required' using errcode='42501'; end if;
- -- Undo's rule, checked again under the locks: no class membership and no attendance row.
- if p_request is null and (exists(select 1 from public.class_members m where m.student_id=p_user)
+ -- The undo rule, checked again under the locks: no class membership and no attendance row, read in READ COMMITTED
+ -- so the check sees what was committed before the locks were granted, not an older snapshot (R15b lens N3).
+ if p_request is null and (pg_catalog.current_setting('transaction_isolation') is distinct from 'read committed'
+    or exists(select 1 from public.class_members m where m.student_id=p_user)
     or exists(select 1 from public.attendance a where a.student_id=p_user)) then
   raise exception 'Purge blocked' using errcode='55000'; end if;
 

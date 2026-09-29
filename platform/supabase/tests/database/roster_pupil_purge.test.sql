@@ -1,9 +1,92 @@
+-- Ops-first migration, C5: purge_roster_pupil. Two cases need a transaction of their own, so they run first, in this
+-- new session, each rolled back; each keeps its result in a psql variable (\gset) that the plan below asserts.
+--   c56_domain (R15b lens N1): the first purge call of the session, made as service_role (like E7) after that role
+--   created temporary DOMAINs named text (over varchar(1)), uuid and int8. pg_temp is searched before pg_catalog for
+--   type names, even with search_path=pg_catalog. Before the fix, lock_account_roles cast p_user::text, which became
+--   the first character of the id, so the purge went ahead holding the lock 'account-roles:0' and not the pupil's.
+--   c56_rr (R15b lens N3): an undo in a REPEATABLE READ transaction. The isolation level is fixed at the first
+--   statement of a transaction, so this cannot run inside the plan's transaction.
+-- Their pupil C8 (...0c08) is a synthetic roster_only pupil of school A with one ref, and no role, membership or
+-- attendance (no role, so no trigger has taken the account lock before the purge does).
+begin;
+set local search_path=public,extensions,pg_catalog;
+insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,phone,banned_until,created_at,updated_at) values
+ ('00000000-0000-0000-0000-000000000000','00000000-0000-4000-8000-000000000c08','authenticated','authenticated',
+  'a0000000-0000-4000-8000-000000000c08@nologin.algorithmics.invalid','$2a$10$synthetic.hash.c08',null,null,now()+interval '100 years',now(),now());
+insert into public.profiles(id,org_id,display_name,status) values
+ ('00000000-0000-4000-8000-000000000c08','11111111-1111-4111-8111-111111111111','Test Pupil C8','roster_only');
+insert into public.student_profiles(user_id,org_id) values ('00000000-0000-4000-8000-000000000c08','11111111-1111-4111-8111-111111111111');
+insert into public.person_refs(org_id,source_ref,person_id) values
+ ('11111111-1111-4111-8111-111111111111','reg:000000000000c081','00000000-0000-4000-8000-000000000c08');
+-- Both helpers are made before the domains exist, so their own argument and result types are the real ones.
+create function pg_temp.pre_call(p_user uuid,p_reason text,p_request text) returns text language plpgsql as $t$
+begin
+ perform public.purge_roster_pupil('00000000-0000-4000-8000-000000000001',p_user,p_reason,p_request);
+ return 'ok';
+exception when others then return sqlstate||' '||sqlerrm;
+end $t$;
+create function pg_temp.key_held(k text) returns boolean language sql stable as $t$
+ select exists(select 1 from pg_locks l where l.locktype='advisory' and l.pid=pg_backend_pid() and l.granted and l.objsubid=1
+  and ((l.classid::text::bigint<<32)|l.objid::text::bigint)=hashtextextended(k,0)) $t$;
+select 1 where set_config('c56.key_before',pg_temp.key_held('account-roles:00000000-0000-4000-8000-000000000c08')::text,true) is null;
+-- While the domains exist, the statements here name no type.
+set local role service_role;
+create domain pg_temp.text as pg_catalog.varchar(1);
+create domain pg_temp.uuid as pg_catalog.varchar(1);
+create domain pg_temp.int8 as pg_catalog.int4;
+select 1 where set_config('c56.domain_call',pg_temp.pre_call('00000000-0000-4000-8000-000000000c08','Synthetic deletion request','DR-2026-002'),true) is null;
+drop domain pg_temp.text;
+drop domain pg_temp.uuid;
+drop domain pg_temp.int8;
+reset role;
+select 'purge '||current_setting('c56.domain_call')||', refs left '||(select count(*) from public.person_refs where person_id='00000000-0000-4000-8000-000000000c08')
+ ||', pupil key held '||current_setting('c56.key_before')||' -> '||pg_temp.key_held('account-roles:00000000-0000-4000-8000-000000000c08')
+ ||', account-roles:0 held '||pg_temp.key_held('account-roles:0') as c56_domain \gset
+rollback;
+
+begin;
+set transaction isolation level repeatable read;
+set local search_path=public,extensions,pg_catalog;
+insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,phone,banned_until,created_at,updated_at) values
+ ('00000000-0000-0000-0000-000000000000','00000000-0000-4000-8000-000000000c08','authenticated','authenticated',
+  'a0000000-0000-4000-8000-000000000c08@nologin.algorithmics.invalid','$2a$10$synthetic.hash.c08',null,null,now()+interval '100 years',now(),now());
+insert into public.profiles(id,org_id,display_name,status) values
+ ('00000000-0000-4000-8000-000000000c08','11111111-1111-4111-8111-111111111111','Test Pupil C8','roster_only');
+insert into public.student_profiles(user_id,org_id) values ('00000000-0000-4000-8000-000000000c08','11111111-1111-4111-8111-111111111111');
+insert into public.person_refs(org_id,source_ref,person_id) values
+ ('11111111-1111-4111-8111-111111111111','reg:000000000000c081','00000000-0000-4000-8000-000000000c08');
+create function pg_temp.pre_call(p_user uuid,p_reason text,p_request text) returns text language plpgsql as $t$
+begin
+ perform public.purge_roster_pupil('00000000-0000-4000-8000-000000000001',p_user,p_reason,p_request);
+ return 'ok';
+exception when others then return sqlstate||' '||sqlerrm;
+end $t$;
+-- An undo of C8 (who has no membership and no attendance, so READ COMMITTED would purge them), an undo of an unknown
+-- pupil (the roster check comes first), then a purge of C8 by request (the rule is undo's only).
+set local role service_role;
+select 1 where set_config('c56.rr_undo',pg_temp.pre_call('00000000-0000-4000-8000-000000000c08','undo',null),true) is null;
+select 1 where set_config('c56.rr_unknown',pg_temp.pre_call('00000000-0000-4000-8000-000000000cfd','undo',null),true) is null;
+reset role;
+select 1 where set_config('c56.rr_left','refs '||(select count(*) from public.person_refs where person_id='00000000-0000-4000-8000-000000000c08')
+ ||', audit+'||(select count(*) from public.audit_log where entity_id='00000000-0000-4000-8000-000000000c08'),true) is null;
+set local role service_role;
+select 1 where set_config('c56.rr_request',pg_temp.pre_call('00000000-0000-4000-8000-000000000c08','request','DR-2026-002'),true) is null;
+reset role;
+select current_setting('transaction_isolation')||': undo '||current_setting('c56.rr_undo')||' ('||current_setting('c56.rr_left')||')'
+ ||' | unknown pupil, undo '||current_setting('c56.rr_unknown')
+ ||' | request '||current_setting('c56.rr_request')||' (refs '||(select count(*) from public.person_refs where person_id='00000000-0000-4000-8000-000000000c08')||')'
+ as c56_rr \gset
+rollback;
+-- The purge's PL/pgSQL statements were planned above; forget those plans, so the temp-table cases below (R15b #1)
+-- plan them afresh, as the first calls of a new session would.
+discard plans;
+
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(59);
+select plan(63);
 
--- Ops-first migration, C5: purge_roster_pupil (contract K19 in docs/MIGRATION_PLAN.md section 6, as amended by Claude
+-- purge_roster_pupil (contract K19 in docs/MIGRATION_PLAN.md section 6, as amended by Claude
 -- on 29 Sep 20:37; DATA_RULES rules 25 and 31; K21 for errors). Written from the contract, not from the migration.
 -- K19: roster_only student only; deletes the pupil's refs, the teacher notes ABOUT the pupil and any learning rows
 -- (these are NO ACTION, so E7's Auth delete would fail otherwise); teaching logs keep their present/total counts; one
@@ -17,12 +100,13 @@ select plan(59);
 -- staff reference to the pupil stops the purge with 55000 before anything changes; a repeat call with nothing left
 -- returns already_purged true with zero counts and writes no audit row (a repeat that finds new rows deletes them and
 -- writes one audit row marked repeat); p_request is a deletion-request number DR-YYYY-NNN, or NULL only with reason
--- 'undo' (R15b #2); an undo refuses a pupil who has a class membership or an attendance row (R15b #3).
+-- 'undo' (R15b #2), and a DR number never comes with reason 'undo' (R15b lens N2); an undo refuses a pupil who has a
+-- class membership or an attendance row (R15b #3), and runs only in READ COMMITTED (R15b lens N3).
 -- The reason bounds (1-500) come from MIGRATION_CORE_DESIGN r2 section 3.6.
 -- Seed people: 1 admin A (+teacher), 2 teacher of class A, 3 teacher of other class, 4 and 5 active pupils,
 -- 6 parent A, 7 frozen admin, 8 admin B, 9 pupil B. Synthetic fixtures use ...0c0x ids: C1 the pupil to purge,
 -- C2 another roster_only pupil of school A, C3 a roster_only pupil of school B, C4-C6 roster_only pupils of school A
--- for the undo cases, C7 a frozen pupil of school A. Everything rolls back.
+-- for the undo cases, C7 a frozen pupil of school A (C8 is only in the two transactions above). Everything rolls back.
 
 -- p_request: a deletion-request number in the one format FOUNDATION-CONTRACT K19 fixes (R15b #2).
 create function pg_temp.req() returns text language sql immutable as $t$ select 'DR-2026-001'::text $t$;
@@ -162,7 +246,8 @@ end $t$;
 -- author of note C21 (a staff reference, like the staff-refusal cases); then, as service_role (like Relief's proof),
 -- make the temp tables, call the purge as E7 does, drop them again, and report the result, whether any of C1's rows
 -- were deleted and how many audit rows were written. Statements that run while the temp tables exist name no type
--- and no catalog table without pg_catalog.
+-- and no catalog table without pg_catalog. Case 3 reaches the staff check too: the helpers the purge calls
+-- (ops_admin_org, lock_account_roles) name no type without pg_catalog either (R15b lens N1; temp DOMAINs are c56_domain).
 create function pg_temp.shadow_cases() returns text language plpgsql as $t$
 declare r record; t text; res text; v_rows text; v_audit bigint; o text[]:='{}';
  v_admin uuid := '00000000-0000-4000-8000-000000000001'; v_req text := pg_temp.req();
@@ -189,8 +274,6 @@ begin
    res:=pg_temp.call(v_admin,v_c1,'Synthetic deletion request',v_req);
    foreach t in array r.names loop execute format('drop table pg_temp.%I',t); end loop;
    execute 'reset role';
-   -- Case 3 reports any refusal alike: a type-named table also reaches the helpers the purge calls (outside K19).
-   if r.n=3 and res<>'ok' then res:='refused'; end if;
    v_rows:=case when pg_temp.purged_rows(v_c1)=v_before then 'nothing deleted' else 'rows deleted' end;
    v_audit:=(select count(*) from public.audit_log where id>v_mark);
    raise exception 'case done' using errcode='ZC561';
@@ -383,18 +466,35 @@ select is(pg_temp.purged_rows('00000000-0000-4000-8000-000000000c01')||' / '||pg
  'fixture: the pupil to purge has refs, notes, learning rows, memberships, attendance, a link and an invitation');
 insert into saved values ('others',pg_temp.others('00000000-0000-4000-8000-000000000c01')),
  ('c1',pg_temp.purged_rows('00000000-0000-4000-8000-000000000c01')||' / '||pg_temp.cascade_rows('00000000-0000-4000-8000-000000000c01')),
- ('c3',pg_temp.purged_rows('00000000-0000-4000-8000-000000000c03')||' / '||pg_temp.cascade_rows('00000000-0000-4000-8000-000000000c03'));
+ ('c3',pg_temp.purged_rows('00000000-0000-4000-8000-000000000c03')||' / '||pg_temp.cascade_rows('00000000-0000-4000-8000-000000000c03')),
+ ('c4',pg_temp.purged_rows('00000000-0000-4000-8000-000000000c04'));
 insert into marks select 'refusals',coalesce(max(id),0) from public.audit_log;
 
+-- R15b lens N1, from the first transaction of this file (c56_domain): with the caller's temporary domains named text,
+-- uuid and int8 in place, the purge still took the pupil's own account lock, and not 'account-roles:0'.
+select is(:'c56_domain'::text,
+ 'purge ok, refs left 0, pupil key held false -> true, account-roles:0 held false',
+ 'a caller''s temp domain named text (varchar(1)), uuid or int8 cannot move the account lock the purge takes off the pupil');
+-- lock_account_roles is replaced by the purge migration with only its body qualified: same arguments and result,
+-- language, volatility, security definer and search_path, the same owner as before (the purge's owner, as both come
+-- from the migrations) and EXECUTE for that owner only.
+select is((select string_agg(pg_get_function_identity_arguments(p.oid)||' -> '||format_type(p.prorettype,null)||', '||l.lanname||', volatile '||(p.provolatile='v')
+   ||', definer '||p.prosecdef||', '||array_to_string(p.proconfig,',')||', same owner '||(p.proowner=(select q.proowner from pg_proc q join pg_namespace m on m.oid=q.pronamespace
+    where m.nspname='public' and q.proname='purge_roster_pupil'))
+   ||', others may execute '||(select count(*) from aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a where a.privilege_type='EXECUTE' and a.grantee<>p.proowner),' ; ')
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace join pg_language l on l.oid=p.prolang where n.nspname='public' and p.proname='lock_account_roles'),
+ 'p_user uuid -> void, sql, volatile true, definer true, search_path=pg_catalog, same owner true, others may execute 0',
+ 'lock_account_roles keeps its signature, definer rights, search_path, owner and owner-only EXECUTE');
+
 -- R15b #1: temporary tables that a service_role session names after a catalog table or a type change nothing. These
--- are the first calls in this session that run the purge, because PL/pgSQL keeps each statement's plan for the
--- session (a temp table made later would not reach a statement already planned; E7's sessions are new ones). Before
--- the fix, cases 1 and 2 purged C1 past the staff reference (E7's Auth delete then failed with 23503, leaving a
--- half-purged pupil). Type names cannot open that door: case 3 fails closed.
+-- are the first calls that run the purge after DISCARD PLANS (above), because PL/pgSQL keeps each statement's plan
+-- for the session (a temp table made later would not reach a statement already planned; E7's sessions are new ones).
+-- Before the fix, cases 1 and 2 purged C1 past the staff reference (E7's Auth delete then failed with 23503, leaving
+-- a half-purged pupil). Case 3, tables named after types, reaches the staff check as well.
 select is(pg_temp.shadow_cases(),
  '1 an empty pg_constraint, staff reference: 55000 Purge blocked|nothing deleted|audit+0 ; '||
  '2 a pg_attribute that calls teacher_notes.author_id "id", staff reference: 55000 Purge blocked|nothing deleted|audit+0 ; '||
- '3 tables named jsonb, text, uuid, regclass and record, staff reference: refused|nothing deleted|audit+0',
+ '3 tables named jsonb, text, uuid, regclass and record, staff reference: 55000 Purge blocked|nothing deleted|audit+0',
  'a caller''s temp tables named pg_constraint, pg_attribute or a type cannot hide a staff reference from the purge');
 
 -- Browser roles cannot call it, even an admin session.
@@ -477,7 +577,8 @@ select is((select string_agg(v.label||': '||pg_temp.call(v.a::uuid,v.u::uuid,v.r
   (10,'other school''s roster pupil','00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000c03',pg_temp.reason(),pg_temp.req()),
   (11,'admin of another school','00000000-0000-4000-8000-000000000008','00000000-0000-4000-8000-000000000c01',pg_temp.reason(),pg_temp.req()),
   (12,'unknown pupil','00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000cfe',pg_temp.reason(),pg_temp.req()),
-  (13,'roster pupil with memberships and attendance, undo','00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000c01','undo',null)
+  (13,'roster pupil with memberships and attendance, undo','00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000c01','undo',null),
+  (14,'frozen pupil, undo with a request number','00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000c07','undo',pg_temp.req())
  ) v(n,label,a,u,r,q)),
  'unknown actor, no pupil, no reason, bad request: 42501 Admin access denied | teacher actor: 42501 Admin access denied | '||
  'frozen admin actor: 42501 Admin access denied | no pupil: 22023 Invalid purge request | '||
@@ -485,9 +586,18 @@ select is((select string_agg(v.label||': '||pg_temp.call(v.a::uuid,v.u::uuid,v.r
  'frozen pupil, undo: 42501 Roster pupil required | active pupil with attendance, undo: 42501 Roster pupil required | '||
  'teacher as the pupil: 42501 Roster pupil required | other school''s roster pupil: 42501 Roster pupil required | '||
  'admin of another school: 42501 Roster pupil required | unknown pupil: 42501 Roster pupil required | '||
- 'roster pupil with memberships and attendance, undo: 55000 Purge blocked',
+ 'roster pupil with memberships and attendance, undo: 55000 Purge blocked | '||
+ 'frozen pupil, undo with a request number: 22023 Invalid purge request',
  'refusals come in the contract''s order with fixed messages: admin, then arguments, then a roster pupil (a frozen pupil is refused), then undo''s rule');
+-- A deletion-request number with the reason 'undo' is a bad argument too (R15b lens N2): the audit row would call a
+-- purge by request an undo, and the undo rule would not run. C4 is a roster pupil with no membership and no
+-- attendance, so this call would purge C4 if the check were missing.
+select 1 where set_config('c56.undo_dr',pg_temp.call('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000c04','undo','DR-2026-003'),true) is null;
 reset role;
+select is(current_setting('c56.undo_dr')||' # C4 unchanged '||(pg_temp.purged_rows('00000000-0000-4000-8000-000000000c04')=(select v from saved where label='c4'))
+  ||' # audit+'||(select count(*) from public.audit_log where id>(select id from marks where label='refusals')),
+ '22023 Invalid purge request # C4 unchanged true # audit+0',
+ 'a DR number with the reason ''undo'' is refused (22023 ''Invalid purge request''), with nothing deleted or audited');
 select is((select pg_temp.purged_rows('00000000-0000-4000-8000-000000000c01')||' / '||pg_temp.cascade_rows('00000000-0000-4000-8000-000000000c01')
   ||' # '||pg_temp.purged_rows('00000000-0000-4000-8000-000000000c03')||' / '||pg_temp.cascade_rows('00000000-0000-4000-8000-000000000c03')
   ||' # audit+'||(select count(*) from public.audit_log where id>(select id from marks where label='refusals'))
@@ -512,12 +622,15 @@ select is((select string_agg(b.label,',' order by b.label collate "C") from pg_t
  'teacher_notes(org_id,author_id),teaching_logs(org_id,author_id),teaching_logs(org_id,reviewed_by)',
  'the staff-refusal cases include the 13 staff columns K19 names');
 -- R15b #1 for the declarations, which PL/pgSQL resolves once per session (so the temp-table cases cannot reach them):
--- outside string literals and comments, the body names no catalog table or type without pg_catalog.
-select is((select coalesce(string_agg(distinct m[2],',' order by m[2]),'none') from pg_proc p join pg_namespace n on n.oid=p.pronamespace
-  cross join lateral regexp_matches(regexp_replace(regexp_replace(p.prosrc,'''[^'']*''','','g'),'--[^\n]*','','g'),
-   '(^|[^.[:alnum:]_])(pg_(?!catalog\M)[a-z_]+|jsonb|text|uuid|regclass|record|name|oid)\M','g') m
-  where n.nspname='public' and p.proname='purge_roster_pupil'),'none',
- 'the purge body writes pg_catalog.<name> for every catalog table and type it names');
+-- outside comments and string literals, the purge body and lock_account_roles (R15b lens N1) name no catalog table
+-- or type without pg_catalog. The list holds every type the purge declares or casts to (uuid, text, int4 and
+-- integer, jsonb, bool and boolean, record, regclass) and the other common ones.
+select is((select coalesce(string_agg(distinct p.proname||':'||m[2],',' order by p.proname||':'||m[2]),'none') from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  cross join lateral regexp_matches(regexp_replace(regexp_replace(p.prosrc,'--[^\n]*','','g'),'''[^'']*''','','g'),
+   '(^|[^.[:alnum:]_])(pg_(?!catalog\M)[a-z_]+|jsonb|json|text|varchar|uuid|regclass|regtype|regproc|record|name|oid|date|timestamptz|timestamp|'||
+   'int2|int4|int8|integer|bigint|smallint|numeric|bool|boolean)\M','g') m
+  where n.nspname='public' and p.proname in ('purge_roster_pupil','lock_account_roles')),'none',
+ 'the purge body and lock_account_roles write pg_catalog.<name> for every catalog table and type they name');
 -- Lock order (staff_not_parents): the account lock, then the profile and student profile rows FOR UPDATE, before
 -- the pupil checks and any delete. No purge race script exists and pgTAP runs one session, so this is a text pin on
 -- the body; the undo cases below check that the account lock is really held after a purge.
@@ -657,6 +770,13 @@ select is(current_setting('c56.req5')||' # refs '||(select count(*) from public.
   ||' # memberships '||(select count(*) from public.class_members where student_id='00000000-0000-4000-8000-000000000c05'),
  'ok # refs 0 # memberships 1',
  'a purge of the same pupil by deletion request goes ahead; the membership is left for E7''s cascade');
+-- R15b lens N3, from the second transaction of this file (c56_rr): the undo rule must read what was committed when
+-- the locks were granted, so an undo runs only in READ COMMITTED, like this file's own transaction, where C4's undo
+-- above went ahead. In REPEATABLE READ the same undo of a pupil with no membership and no attendance is refused after
+-- the roster check (an unknown pupil still gets 'Roster pupil required'), and a purge by request is not affected.
+select is(:'c56_rr'::text,
+ 'repeatable read: undo 55000 Purge blocked (refs 1, audit+0) | unknown pupil, undo 42501 Roster pupil required | request ok (refs 0)',
+ 'an undo in a REPEATABLE READ transaction is refused (55000) with nothing deleted or audited; a purge by request is not');
 
 select * from finish();
 rollback;
