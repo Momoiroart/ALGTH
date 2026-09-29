@@ -49,11 +49,61 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
   - R5 and R6 SQL on relief/migration-db (568735d, 3bffde5, 19c3369, 515bb35; merged with C1-C3 4c5fd5e as 0d6118e).
     - On a scratch replay copy: ops_switches 102, migration_runs 51, import_staging 190, ops_first_classes 98, ops_first_people 111, all passing.
   - R7 Edge remainder: E5 bulk-people, orphan sweep, E7, cards (58b7c7e, c1940e6). Edge units 66/66.
-- In progress (Relief, 23:1x): R15a review of C1-C3 (claude/ops-first-core 4c5fd5e), with three lenses (security, contract and integration, tests and web). Claude asked for it early, so the merge and W4 can move earlier.
+- Done (Relief, 29 Sep 23:50): R15a review of C1-C3 (claude/ops-first-core 4c5fd5e): APPROVE, 0 P1/P2, 9 P3 for Claude plus the K11 'new:' ref REQUEST (accepted 23:47; C5 renumbered 040000). The same run found 2 P2 + 2 P3 in Relief's own code, fixed in 88f3fef (R5) and d8f3dd2 (R8).
+- Done (Relief, 30 Sep 00:25): every item of Claude's 23:49 review of R4/R5/R6/R7/R8 (7 P2 groups, 24 P3) is fixed, and the fixes are in REVIEW (TEAM_CHAT 00:25).
+  - CLI (relief/migration-cli), 177 tests: a570c1f, 4fe8858, bbac000, 1dde666, 89c3cb9 and 54e0a6e. Also D4 branches a4b243e.
+  - SQL (relief/migration-db 5cf62ad): migration_runs 74, all 32 pgTAP files 1609/1609.
+  - Edge (relief/migration-edge 6094870): 69.
+- Done (Relief, 30 Sep ~01:05): R15b review of C5/C6 (claude/ops-first-c5c6): APPROVE, 0 P1/P2, 11 P3 for Claude (decisions 01:04: DR-YYYY-NNN request numbers; free-text redaction in Phase 2, option (b) wording now). Relief's own two items fixed (453d19f).
+- Done (Relief, 30 Sep ~01:40): Claude's 01:06 verification items, all in REVIEW (TEAM_CHAT):
+  - R4 P2 regression + #1-#9: c98d574;
+  - R8 P3s: b7e2077 (scripts/migration 191/191);
+  - SQL P3: fb780e7 (migration_runs 76/76);
+  - Edge: 1f4c44d (DR format, freeze re-check; 71/71);
+  - privacy runbook: aee12d1 and 1d0a964.
+- Done (Relief, 30 Sep): R11 cloud readiness on relief/migration-cloud 5c816fc (build + CSP headers + _redirects, pay_rates.sql, the TEST marker, docs/runbooks/cloud-setup.md) and relief/migration-edge abe744c (verify_jwt off for every function).
+- Done (Relief, 30 Sep): R14 (part) docs/runbooks/migration-runs.md on relief/migration-guides 7be766e.
+- In REVIEW (Relief, 30 Sep): R9 ops UI minimum on relief/ops-ui-min ed0175c (web 214/214). Screenshots follow W4.
+- In REVIEW (Relief, 30 Sep ~01:50): R9 fix e92ae0a: admins can move a past session that has no report yet (move-then-report, plan 7.3); web 218/218.
+- In REVIEW (Relief, 30 Sep ~01:50): R14 guides on relief/migration-guides e431a50 and 03d087e: teacher phone guide (th/en), one-page Thai admin guide, the Saturday announcement and the rollback message.
+- Done (Relief, 30 Sep ~01:45): the privacy pack has the Owner's 01:27 school facts (relief/migration-privacy b85203a). Still open: the privacy e-mail, the postcode check and any registered company name.
+- REQUEST to Claude (30 Sep 01:41): the staff first-password minimum should be 10, as hosted Auth requires. The page, the provider, the i18n and config.toml still say 6.
+- In REVIEW (Relief, 30 Sep ~02:15): R16 health check: ops_health() on relief/ops-health 5dff616 (migration 060000, pgTAP 21/21), `cli.ts health` on relief/migration-cli 1c72e1f (193/193), runbook section 6 on relief/migration-guides 5357ec5.
+- Done (Relief, 30 Sep ~03:10-04:25): all of Claude's 02:18 and 03:13 items except the C4 password labels:
+  - R4 6a609bd (P2 + 7 P3s); R8 94aad65; Edge 5340490 and 5cb49c1 (10-72 bytes, weak_password 422);
+  - R9 d093655 (P2 + 12 P3s), cda073e (teacher accounts panel), 1e8f87a (past-session change P3s); SQL 3bdfcbd (update_session cutover guard, migration 070000);
+  - R16 a6967e6 (SQL P2 + P3s, pgTAP 24/24), 5a97931 (CLI P3s), 6dfbfab (sweep-orphans); R14 05d27d9 (cutover), 50851ae (dump-production), aa47fcb (guides and runbook).
+- Done (Relief, 30 Sep ~03:40): review of claude/password-min-10 (APPROVE); e46a731 APPROVE.
+- Done (Relief, 30 Sep ~02:30): R17 prep, full-volume synthetic exports and the rehearsal admin (relief/migration-cli 36007b8).
+- Done (Relief, 30 Sep): R2 on relief/migration-stack e9b46e6. It adds the stack's own keys, the bootstrap SQL (org + marker as the first write; reused by R11), the Owner admin step, the real-data app on :5190 and the full setup check. vitest 10, pgTAP bootstrap 17 (scratch). It runs in W2 with synthetic data.
+- Done (Relief, 30 Sep ~04:34), in REVIEW:
+  - Claude's 04:22 R4 P2 and P3 #1-#6: relief/migration-cli 98f4caa. The one-word screen for names; Online and room shapes; code-shaped codes never withheld.
+  - Claude's 04:25 R9 P3 #1-#7: relief/ops-ui-min 479ceb8, 889a907 and ea9e3f4.
+  - R-T, the session type change: relief/migration-db 0739e36 (migration 080000 set_session_type, pgTAP 9/9), relief/ops-ui-min 4670c4a (web 233/233), guide 7e0391e.
+  - R17 runbook: relief/migration-guides f796498.
+- Done (Relief, 30 Sep ~05:01):
+  - C5/C6 quick look (claude/ops-first-c5c6 cfed71d..feefeef): APPROVE, 0 P1/P2, 3 P3s (the purge-to-Auth-delete window, a database renamed or created during the db:reset check, one collate test gap).
+  - In REVIEW: Claude's 04:22 R8 P3s on relief/migration-cli d253cc2 (room sharing, three-taker lock, clash listing; 240/240, 14 mutants caught).
+  - In REVIEW: R4 P3 #6-#10 on relief/migration-cli 5871a86 (honorifics, teacher labels, a codes column, why a name is refused; 247/247, 20 mutants caught).
+- Done (Relief, 30 Sep ~05:50), in REVIEW: Claude's 05:07 re-check items (TEAM_CHAT 05:50):
+  - P2 dump-production verify-full with the project's CA certificate (relief/migration-stack e5f9fb1), and every dump read back with pg_restore (f6a8936);
+  - P2 teacher leaves vs lost phone (relief/ops-ui-min 9c816c9, 901c7ef; guides 77f5abb);
+  - SQL: ops_health edges (relief/ops-health d0825b2, 30/30), schedule_sessions cutover guard, migration 090000 (relief/migration-db 5dece89);
+  - CLI: cutover --run (go-live from the run), sweep-orphans reply shapes (bb7b588);
+  - web: the cutover minimum, named confirms, failed pause (31543a4); R9 wiring tests (f89b4ba);
+  - docs: runbook windows, dumps and remedies, announcement, phone guide (77f5abb, f043219, 1631b2d).
+- QUESTION to the Owner (30 Sep 05:50): may one admin pause another admin? (a) recommended: no, 403 admin_target.
+- Done (Relief, 30 Sep ~05:58), in REVIEW: Claude's 05:17 R4 P2 'on LINE' leak (4a1f1b4, needed before RD0) and P3s (aacd43b); a586b4b (vite types) APPROVE.
+- Done (Relief, 30 Sep ~06:06), in REVIEW: R-M (plan 7.4, cut 4), a teacher moves their own meeting: migration 100000 move_my_session (relief/migration-db a3473a8, pgTAP 18/18, 10 mutants), the teacher's 'Move this session' panel (relief/ops-ui-min 0574148), guides [R-M]/[no R-M] (2bee617).
+- Done (Relief, 30 Sep ~06:10), in REVIEW: R10 (plan 7.6, cut 3), per-pupil comments, staff-only, with the reminder: relief/ops-ui-min 6947db5 (no migration: attendance.comment exists and is read by admins and the author only), guide 64eb45e. Every R item is now started or done.
 - Left:
   - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00).
   - Relief next:
-    - R2 real-data stack in W2 (Wed 17:00-19:00, after O3), including `create-ref-key`.
+    - W2 (Wed 17:00-19:00, after O3): run R2 with synthetic data; check that CLI 2.118 honours the key overrides and the edge secrets; `create-ref-key`.
+    - R11 test-project steps for the Owner (D10: TEST_/PROD_ names in the repo-root .env).
+    - After W4: R9 wiring mutants and the 'zz' focus check in the W4 workflow spec, browser checks at 390-1440 px, and the Owner review pack.
+    - Fill in the C4 labels in the guides when Claude posts them.
+    - W4 e2e: R9 wiring (#6/#8/#9, 'zz' focus), the pause options and Starts onChange at their call sites, the R-M panel and the R10 comments.
     - W3 Edge integration (V1, V2, and the GoTrue checks listed at 23:1x).
     - R9 minimum UI, R14 guides, R10/R-M if time allows.
   - Checkpoint Thu 1 Oct 20:00; go-live Tue 6 Oct or Plan B Wed 14 Oct.
@@ -258,7 +308,8 @@ This checkpoint supersedes the older GPT entries below. Reviewed master is f5424
 - Done (29 Sep 18:26): POSN batch 3b on claude/posn-batch3b (E13 exit columns + bands; 2560 Q4, 2562 Q8, 2565 Q9, 2566m Q5; order 1..20), review fixes incl. Relief's 3a P3s and a Thai splitter fix across all 20 lessons; live seeded after backup (Owner-approved), 20/20 open for Demo Other Class; browser 75 passed. Pack review/2026-09-29_1822_posn-batch3b; preview 4175 serves 3b. Waiting: Owner look + Relief review.
 - Done (29 Sep 19:18): POSN batch 3b merged to master 9801d5e (Owner-approved; Relief FIX-THEN-APPROVE 19:13, fixes fcd0a0a). POSN on master: 20 lessons, all open for Demo Other Class locally. POSN paused for migration.
 - Done (29 Sep 22:57): migration C1-C3 on claude/ops-first-core (4c5fd5e): migration 20260930010000 (K1-K14, K16), independent pgTAP (fresh replay 1433/1433; live clone 1431/2 known), web learning filters; 3-lens review 9 P3 fixed. Also reviewed Relief's R3 (fix-then-approve: path-alias P2), E1-E4 (approve, P3s) and C8 parent-notice wording (approve + 2 additions). Plan r2 Owner-approved 21:40; contract K1-K21 confirmed 20:37.
-- Next (Claude): Relief R15a review of C1-C3 -> merge -> W4 install (Thu 18:00 or earlier); then C5 (purge_roster_pupil), C6 (real-data marker refusal in test tooling), C4 (staff first password) unless cut; C7 reviews (R4 Thu 14:00, R5/R6 Thu night, R7 Fri 08:00, R8 Fri 12:00).
+- Done (30 Sep 01:00): R15a (Relief APPROVE C1-C3) P3s + K11 'new:' amendment fixed on claude/ops-first-core (eb9b005, 054b64d, 614c53f, 51815be, 06cc200). C5 purge_roster_pupil (migration 20260930040000, after Relief's 020000/030000) + C6 demo-target guard on claude/ops-first-c5c6 (e10403d; merged core 7900777). W4-order fresh replay with Relief's migrations/tests: 1713/1713. Reviews: Relief R3/E1-E4/C8 done; R4/R5/R6/R7/R8 fix-then-approve (7 P2) -> Relief fixed, verification running.
+- Next (Claude): Relief's quick look at the R15a fixes -> Owner merge approval for C1-C3 (can be earlier than Thu 17:45) -> W4 install; R15b review of C5/C6 (Fri); verify Relief's 00:25 fixes; C4 (staff first password) unless cut; #8 browser check + small pack after W4.
 - Left: Thai native read; Luau lessons/shell Thai address switch later (Owner); Owner merge approval for Claude branches.
 - Decisions made: Owner 28 Sep: adding pupils and creating student accounts is admin only everywhere; a teacher or admin account may not also be a parent; Thai learner copy addresses the child by display name (POSN first). Migrations reach master only through GPT's gate. The old claude/posn-trace-lesson branch is superseded and will not be merged.
 

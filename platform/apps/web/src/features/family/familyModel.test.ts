@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { bangkokDay, childCourseTotals, childStatus, completedThisWeek, gridRange, groupMoments, inviteFailure, isStaffAccount, monthGrid, nextOpenLesson } from './familyModel';
+import { familyEn } from '../../i18n/family.en';
+import { familyTh } from '../../i18n/family.th';
+import { bangkokDay, childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, gridRange, groupMoments, inviteFailure, isStaffAccount, monthGrid, nextOpenLesson } from './familyModel';
 
 const now = Date.parse('2026-09-27T12:00:00Z');
 const classCourses = [{ class_id: 'class-a', course_id: 'luau' }, { class_id: 'class-b', course_id: 'robotics' }];
@@ -52,6 +54,40 @@ describe('childStatus', () => {
     expect(childStatus({ openLessons: 0, completedTotal: 0, completedWeek: 0, runsWeek: 0 })).toBe('waiting');
     expect(childStatus({ openLessons: 3, completedTotal: 0, completedWeek: 0, runsWeek: 0 })).toBe('starting');
     expect(childStatus({ openLessons: 3, completedTotal: 2, completedWeek: 0, runsWeek: 0 })).toBe('quiet');
+  });
+  // R15a #8: a child whose every class learns on learn.algonova.id was shown "Waiting for the first lesson".
+  it('says the child learns on learn.algonova.id instead of waiting, unless there was activity here this week', () => {
+    expect(childStatus({ openLessons: 0, completedTotal: 0, completedWeek: 0, runsWeek: 0, learnsElsewhere: true })).toBe('elsewhere');
+    expect(childStatus({ openLessons: 0, completedTotal: 0, completedWeek: 0, runsWeek: 2, learnsElsewhere: true })).toBe('active');
+    expect(familyEn.status.elsewhere.title).toBe('Learns on learn.algonova.id');
+    expect(familyTh.status.elsewhere.title).toBe('เรียนบน learn.algonova.id');
+  });
+});
+
+// R15a #8: the parent of a child whose only classes are on learn.algonova.id saw "no course yet".
+describe('childLearnsElsewhere', () => {
+  const algonova = { learning_platform: 'algonova' }; const ours = { learning_platform: 'ours' };
+  it('is true when every class of the child learns on learn.algonova.id and no course is here', () => {
+    expect(childLearnsElsewhere([algonova], 0)).toBe(true);
+    expect(childLearnsElsewhere([algonova, algonova], 0)).toBe(true);
+  });
+  it('keeps "no course yet" for a class here, a course here, no readable class, or an older backend without the column', () => {
+    expect(childLearnsElsewhere([algonova, ours], 0)).toBe(false);
+    expect(childLearnsElsewhere([algonova], 1)).toBe(false);
+    expect(childLearnsElsewhere([], 0)).toBe(false);
+    expect(childLearnsElsewhere([{}], 0)).toBe(false);
+  });
+  it('counts only running classes, like the child’s own course map (archived ones never decide it)', () => {
+    const archived = (row: object) => ({ ...row, status: 'archived' });
+    // The only other class is archived and learns here: the child sees the Algonova note, so the parent does too.
+    expect(childLearnsElsewhere([{ ...algonova, status: 'active' }, archived(ours)], 0)).toBe(true);
+    // The only class is an archived Algonova one: nothing running, so no Algonova note.
+    expect(childLearnsElsewhere([archived(algonova)], 0)).toBe(false);
+    expect(childLearnsElsewhere([{ ...algonova, status: 'paused' }], 0)).toBe(true);
+  });
+  it('has the parent text in both languages', () => {
+    expect(familyEn.elsewhereCourses).toBe('Learns on learn.algonova.id. Lessons and progress are shown there.');
+    expect(familyTh.elsewhereCourses).toBe('เรียนบน learn.algonova.id บทเรียนและความก้าวหน้าแสดงอยู่ที่นั่น');
   });
 });
 
