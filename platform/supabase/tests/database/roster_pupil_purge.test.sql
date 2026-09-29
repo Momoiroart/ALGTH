@@ -1,4 +1,4 @@
--- Ops-first migration, C5: purge_roster_pupil. Two cases need a transaction of their own, so they run first, in this
+-- Ops-first migration, C5: purge_roster_pupil. Three cases need a transaction of their own, so they run first, in this
 -- new session, each rolled back; each keeps its result in a psql variable (\gset) that the plan below asserts.
 --   c56_domain (R15b lens N1): the first purge call of the session, made as service_role (like E7) after that role
 --   created temporary DOMAINs named text (over varchar(1)), uuid and int8. pg_temp is searched before pg_catalog for
@@ -6,6 +6,8 @@
 --   the first character of the id, so the purge went ahead holding the lock 'account-roles:0' and not the pupil's.
 --   c56_rr (R15b lens N3): an undo in a REPEATABLE READ transaction. The isolation level is fixed at the first
 --   statement of a transaction, so this cannot run inside the plan's transaction.
+--   c56_ser (R15b recheck P3-2): the same undo in a SERIALIZABLE transaction, which also reads one snapshot, so a
+--   check narrowed to REPEATABLE READ fails here.
 -- Their pupil C8 (...0c08) is a synthetic roster_only pupil of school A with one ref, and no role, membership or
 -- attendance (no role, so no trigger has taken the account lock before the purge does).
 begin;
@@ -77,6 +79,39 @@ select current_setting('transaction_isolation')||': undo '||current_setting('c56
  ||' | request '||current_setting('c56.rr_request')||' (refs '||(select count(*) from public.person_refs where person_id='00000000-0000-4000-8000-000000000c08')||')'
  as c56_rr \gset
 rollback;
+
+-- The same three calls in a SERIALIZABLE transaction (R15b recheck P3-2).
+begin;
+set transaction isolation level serializable;
+set local search_path=public,extensions,pg_catalog;
+insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,phone,banned_until,created_at,updated_at) values
+ ('00000000-0000-0000-0000-000000000000','00000000-0000-4000-8000-000000000c08','authenticated','authenticated',
+  'a0000000-0000-4000-8000-000000000c08@nologin.algorithmics.invalid','$2a$10$synthetic.hash.c08',null,null,now()+interval '100 years',now(),now());
+insert into public.profiles(id,org_id,display_name,status) values
+ ('00000000-0000-4000-8000-000000000c08','11111111-1111-4111-8111-111111111111','Test Pupil C8','roster_only');
+insert into public.student_profiles(user_id,org_id) values ('00000000-0000-4000-8000-000000000c08','11111111-1111-4111-8111-111111111111');
+insert into public.person_refs(org_id,source_ref,person_id) values
+ ('11111111-1111-4111-8111-111111111111','reg:000000000000c081','00000000-0000-4000-8000-000000000c08');
+create function pg_temp.pre_call(p_user uuid,p_reason text,p_request text) returns text language plpgsql as $t$
+begin
+ perform public.purge_roster_pupil('00000000-0000-4000-8000-000000000001',p_user,p_reason,p_request);
+ return 'ok';
+exception when others then return sqlstate||' '||sqlerrm;
+end $t$;
+set local role service_role;
+select 1 where set_config('c56.ser_undo',pg_temp.pre_call('00000000-0000-4000-8000-000000000c08','undo',null),true) is null;
+select 1 where set_config('c56.ser_unknown',pg_temp.pre_call('00000000-0000-4000-8000-000000000cfd','undo',null),true) is null;
+reset role;
+select 1 where set_config('c56.ser_left','refs '||(select count(*) from public.person_refs where person_id='00000000-0000-4000-8000-000000000c08')
+ ||', audit+'||(select count(*) from public.audit_log where entity_id='00000000-0000-4000-8000-000000000c08'),true) is null;
+set local role service_role;
+select 1 where set_config('c56.ser_request',pg_temp.pre_call('00000000-0000-4000-8000-000000000c08','request','DR-2026-002'),true) is null;
+reset role;
+select current_setting('transaction_isolation')||': undo '||current_setting('c56.ser_undo')||' ('||current_setting('c56.ser_left')||')'
+ ||' | unknown pupil, undo '||current_setting('c56.ser_unknown')
+ ||' | request '||current_setting('c56.ser_request')||' (refs '||(select count(*) from public.person_refs where person_id='00000000-0000-4000-8000-000000000c08')||')'
+ as c56_ser \gset
+rollback;
 -- The purge's PL/pgSQL statements were planned above; forget those plans, so the temp-table cases below (R15b #1)
 -- plan them afresh, as the first calls of a new session would.
 discard plans;
@@ -84,7 +119,7 @@ discard plans;
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(63);
+select plan(67);
 
 -- purge_roster_pupil (contract K19 in docs/MIGRATION_PLAN.md section 6, as amended by Claude
 -- on 29 Sep 20:37; DATA_RULES rules 25 and 31; K21 for errors). Written from the contract, not from the migration.
@@ -106,7 +141,8 @@ select plan(63);
 -- Seed people: 1 admin A (+teacher), 2 teacher of class A, 3 teacher of other class, 4 and 5 active pupils,
 -- 6 parent A, 7 frozen admin, 8 admin B, 9 pupil B. Synthetic fixtures use ...0c0x ids: C1 the pupil to purge,
 -- C2 another roster_only pupil of school A, C3 a roster_only pupil of school B, C4-C6 roster_only pupils of school A
--- for the undo cases, C7 a frozen pupil of school A (C8 is only in the two transactions above). Everything rolls back.
+-- for the undo cases, C7 a frozen pupil of school A, C9 a roster_only pupil of school A with one ref and no membership
+-- or attendance for the collation cases (C8 is only in the three transactions above). Everything rolls back.
 
 -- p_request: a deletion-request number in the one format FOUNDATION-CONTRACT K19 fixes (R15b #2).
 create function pg_temp.req() returns text language sql immutable as $t$ select 'DR-2026-001'::text $t$;
@@ -284,6 +320,54 @@ begin
  end loop;
  return array_to_string(o,' ; ');
 end $t$;
+-- R15b recheck P3-1: the caller's collation. A PL/pgSQL function takes the collation of the call for its text
+-- arguments and text variables, and a service_role session may create a nondeterministic ICU collation in pg_temp.
+-- Each case runs in a block that is always rolled back: as service_role, create the collation, call the purge directly
+-- with the reason in it (as a direct SQL session would), then report the result, whether any of the pupil's rows were
+-- deleted and the reason of each audit row written ('none' if none). C9 is a roster pupil with no membership and no
+-- attendance, so any undo that passes the argument check purges C9; C7 is frozen.
+create function pg_temp.collation_cases(p_cases integer[]) returns text language plpgsql as $t$
+declare r record; res text; v_rows text; v_audit text; v_before text; o text[]:='{}';
+ v_mark bigint := (select coalesce(max(id),0) from public.audit_log);
+begin
+ for r in select * from (values
+   (1,'''UNDO'', case-insensitive, no request','00000000-0000-4000-8000-000000000c09',$c$'UNDO'$c$,null::text,'c56_ci',
+    $c$create collation pg_temp.c56_ci (provider = icu, locale = 'und-u-ks-level2', deterministic = false)$c$),
+   (2,'''undo''+zero-width space, und nondeterministic, no request','00000000-0000-4000-8000-000000000c09',$c$E'undo\u200b'$c$,null,'c56_und',
+    $c$create collation pg_temp.c56_und (provider = icu, locale = 'und', deterministic = false)$c$),
+   (3,'''undo''+soft hyphen, und nondeterministic, no request','00000000-0000-4000-8000-000000000c09',$c$E'undo\u00ad'$c$,null,'c56_und',
+    $c$create collation pg_temp.c56_und (provider = icu, locale = 'und', deterministic = false)$c$),
+   (4,'''REQUEST'', case-insensitive, DR number','00000000-0000-4000-8000-000000000c09',$c$'REQUEST'$c$,'DR-2026-004','c56_ci',
+    $c$create collation pg_temp.c56_ci (provider = icu, locale = 'und-u-ks-level2', deterministic = false)$c$),
+   (5,'''undo'', case-insensitive, no request (control)','00000000-0000-4000-8000-000000000c09',$c$'undo'$c$,null,'c56_ci',
+    $c$create collation pg_temp.c56_ci (provider = icu, locale = 'und-u-ks-level2', deterministic = false)$c$),
+   -- ICU rules that make every letter equal at the primary level and read ro, st, er_, on and ly as one letter each,
+   -- so that 'frozen' (f,ro,z,e,n) equals 'roster_only' (ro,st,er_,on,ly).
+   (6,'frozen pupil, ''undo'' where frozen equals roster_only, no request','00000000-0000-4000-8000-000000000c07',$c$'undo'$c$,null,'c56_merge',
+    $c$create collation pg_temp.c56_merge (provider = icu, locale = 'und-u-ks-level1', deterministic = false,
+     rules = $r$&a=b=c=d=e=f=g=h=i=j=k=l=m=n=o=p=q=r=s=t=u=v=w=x=y=z=ro=st='er_'=on=ly$r$)$c$)
+  ) v(n,label,pupil,reason,req,coll,ddl) where v.n=any(p_cases) order by n loop
+  res:='<not run>'; v_rows:=''; v_audit:=''; v_before:=pg_temp.purged_rows(r.pupil::uuid);
+  begin
+   execute 'set local role service_role';
+   execute r.ddl;
+   begin
+    execute format('select public.purge_roster_pupil($1,$2,%s collate pg_temp.%I,$3)',r.reason,r.coll)
+     using '00000000-0000-4000-8000-000000000001'::uuid,r.pupil::uuid,r.req;
+    res:='ok';
+   exception when others then res:=sqlstate||' '||sqlerrm;
+   end;
+   execute 'reset role';
+   v_rows:=case when pg_temp.purged_rows(r.pupil::uuid)=v_before then 'nothing deleted' else 'rows deleted' end;
+   v_audit:=coalesce((select string_agg(coalesce(a.detail->>'reason','<no reason>'),',' order by a.id) from public.audit_log a where a.id>v_mark),'none');
+   raise exception 'case done' using errcode='ZC561';
+  exception when others then
+   if sqlstate<>'ZC561' then res:='fixture error '||sqlstate||' '||sqlerrm; end if;
+  end;
+  o:=o||(r.n||' '||r.label||': '||res||'|'||v_rows||'|audit reason '||v_audit);
+ end loop;
+ return array_to_string(o,' ; ');
+end $t$;
 create temp table marks(label text primary key, id bigint) on commit drop;
 create temp table saved(label text primary key, v text) on commit drop;
 
@@ -356,7 +440,7 @@ select is((select coalesce(string_agg(tg.tgrelid::regclass::text||'.'||tg.tgname
 insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,phone,banned_until,created_at,updated_at)
 select '00000000-0000-0000-0000-000000000000',('00000000-0000-4000-8000-'||lpad(n,12,'0'))::uuid,'authenticated','authenticated',
  'a0000000-0000-4000-8000-'||lpad(n,12,'0')||'@nologin.algorithmics.invalid','$2a$10$synthetic.hash.'||n,null,null,now()+interval '100 years',now(),now()
-from unnest(array['c01','c02','c03','c04','c05','c06','c07']) n;
+from unnest(array['c01','c02','c03','c04','c05','c06','c07','c09']) n;
 insert into public.profiles(id,org_id,display_name,status) values
  ('00000000-0000-4000-8000-000000000c01','11111111-1111-4111-8111-111111111111','Test Pupil C1','roster_only'),
  ('00000000-0000-4000-8000-000000000c02','11111111-1111-4111-8111-111111111111','Test Pupil C2','roster_only'),
@@ -364,7 +448,8 @@ insert into public.profiles(id,org_id,display_name,status) values
  ('00000000-0000-4000-8000-000000000c04','11111111-1111-4111-8111-111111111111','Test Pupil C4','roster_only'),
  ('00000000-0000-4000-8000-000000000c05','11111111-1111-4111-8111-111111111111','Test Pupil C5','roster_only'),
  ('00000000-0000-4000-8000-000000000c06','11111111-1111-4111-8111-111111111111','Test Pupil C6','roster_only'),
- ('00000000-0000-4000-8000-000000000c07','11111111-1111-4111-8111-111111111111','Test Pupil C7','frozen');
+ ('00000000-0000-4000-8000-000000000c07','11111111-1111-4111-8111-111111111111','Test Pupil C7','frozen'),
+ ('00000000-0000-4000-8000-000000000c09','11111111-1111-4111-8111-111111111111','Test Pupil C9','roster_only');
 insert into public.student_profiles(user_id,org_id,username) select id,org_id,case when status='frozen' then 'test.frozen.c07' end
  from public.profiles where id::text like '00000000-0000-4000-8000-000000000c0_';
 insert into public.user_roles(user_id,org_id,role) select id,org_id,'student' from public.profiles where id::text like '00000000-0000-4000-8000-000000000c0_'
@@ -377,7 +462,8 @@ insert into public.person_refs(org_id,source_ref,person_id) values
  ('11111111-1111-4111-8111-111111111111','reg:000000000000c041','00000000-0000-4000-8000-000000000c04'),
  ('11111111-1111-4111-8111-111111111111','reg:000000000000c051','00000000-0000-4000-8000-000000000c05'),
  ('11111111-1111-4111-8111-111111111111','reg:000000000000c061','00000000-0000-4000-8000-000000000c06'),
- ('11111111-1111-4111-8111-111111111111','reg:000000000000c071','00000000-0000-4000-8000-000000000c07');
+ ('11111111-1111-4111-8111-111111111111','reg:000000000000c071','00000000-0000-4000-8000-000000000c07'),
+ ('11111111-1111-4111-8111-111111111111','reg:000000000000c901','00000000-0000-4000-8000-000000000c09');
 -- Rosters: C1 in class A and the other class, C2 in class A. Two past reports: class A 2/3 (C1 present, C2 absent,
 -- pupil 4 present) and the other class 1/1 (C1 present).
 insert into public.class_members(org_id,class_id,student_id,joined_at) values
@@ -605,6 +691,27 @@ select is((select pg_temp.purged_rows('00000000-0000-4000-8000-000000000c01')||'
  (select v from saved where label='c1')||' # '||(select v from saved where label='c3')||' # audit+0 # others true',
  'refused calls deleted nothing, changed nobody else''s rows and wrote no audit row');
 
+-- R15b recheck P3-1 (K19, K21): a reason in the caller's own nondeterministic collation is compared as its exact
+-- text. 'UNDO' and 'undo' with a zero-width space or a soft hyphen are not 'undo', so without a request number they
+-- are refused before anything changes; with a DR number 'REQUEST' is purged and audited as the code 'other', never as
+-- the text given, and the DR pattern does not fail on the collation (K21's fixed messages). The control: 'undo'
+-- itself in the same collation is an undo.
+select is(pg_temp.collation_cases(array[1,2,3,4,5]),
+ '1 ''UNDO'', case-insensitive, no request: 22023 Invalid purge request|nothing deleted|audit reason none ; '||
+ '2 ''undo''+zero-width space, und nondeterministic, no request: 22023 Invalid purge request|nothing deleted|audit reason none ; '||
+ '3 ''undo''+soft hyphen, und nondeterministic, no request: 22023 Invalid purge request|nothing deleted|audit reason none ; '||
+ '4 ''REQUEST'', case-insensitive, DR number: ok|rows deleted|audit reason other ; '||
+ '5 ''undo'', case-insensitive, no request (control): ok|rows deleted|audit reason undo',
+ 'a reason in a caller''s nondeterministic collation is refused, or audited only as the code undo, request or other');
+-- The pupil check does not follow the caller's collation either: in one where 'frozen' equals 'roster_only', a frozen
+-- pupil is still refused (K19: roster_only pupils only).
+select is(pg_temp.collation_cases(array[6]),
+ '6 frozen pupil, ''undo'' where frozen equals roster_only, no request: 42501 Roster pupil required|nothing deleted|audit reason none',
+ 'a caller''s collation in which frozen equals roster_only cannot purge a frozen pupil');
+select is(pg_temp.others('00000000-0000-4000-8000-000000000c01')||' # audit+'||(select count(*) from public.audit_log where id>(select id from marks where label='refusals')),
+ (select v from saved where label='others')||' # audit+0',
+ 'the collation cases left every row and the audit log as they were');
+
 -- A staff reference that points at the pupil (FOUNDATION-CONTRACT K19): the purge refuses with 55000 before it
 -- deletes or audits anything, because E7's Auth delete would fail on that reference. One case per FK on profiles
 -- that does not cascade, read from the catalog, so a staff column added to pin 2 is tested here too.
@@ -777,6 +884,11 @@ select is(current_setting('c56.req5')||' # refs '||(select count(*) from public.
 select is(:'c56_rr'::text,
  'repeatable read: undo 55000 Purge blocked (refs 1, audit+0) | unknown pupil, undo 42501 Roster pupil required | request ok (refs 0)',
  'an undo in a REPEATABLE READ transaction is refused (55000) with nothing deleted or audited; a purge by request is not');
+-- R15b recheck P3-2, from the third transaction of this file (c56_ser): SERIALIZABLE reads one snapshot as well, so
+-- the same undo is refused there too.
+select is(:'c56_ser'::text,
+ 'serializable: undo 55000 Purge blocked (refs 1, audit+0) | unknown pupil, undo 42501 Roster pupil required | request ok (refs 0)',
+ 'an undo in a SERIALIZABLE transaction is refused (55000) with nothing deleted or audited; a purge by request is not');
 
 select * from finish();
 rollback;

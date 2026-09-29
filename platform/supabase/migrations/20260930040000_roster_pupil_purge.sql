@@ -48,6 +48,16 @@
 -- calls, is replaced below with the same qualification (R15b lens N1): it cast p_user::text, and a caller's
 -- temporary DOMAIN named text (over varchar(1), say) turned that into the first character of the id, so the purge
 -- silently locked 'account-roles:0' instead of the pupil's key. Only a temp table named text failed closed there.
+-- Every comparison of p_reason, p_request or v_status is made in the collation pg_catalog."C" (R15b recheck P3-1); the
+-- other text comparisons in the body (the audit lookup, the isolation level) have no operand in the caller's
+-- collation. A PL/pgSQL function takes the caller's collation for its text arguments and its text variables, and a
+-- service_role session can create a nondeterministic ICU collation in pg_temp: 'UNDO' under a case-insensitive one,
+-- or 'undo' with a zero-width space or a soft hyphen under locale 'und' with deterministic=false, compared equal to
+-- 'undo', and the audit row then stored that text as the reason; a tailored one (ICU rules) even made 'frozen' equal
+-- 'roster_only'. So the argument check compares p_reason and p_request with COLLATE pg_catalog."C" (the DR pattern
+-- also no longer fails with "nondeterministic collations are not supported" under such a caller, which broke K21's
+-- fixed messages), v_status is declared COLLATE pg_catalog."C" for the roster check, and the audit reason is a
+-- literal chosen by a CASE on the C-collated p_reason, never p_reason itself.
 --
 -- Idempotency (decided here): the purge always deletes whatever of the above still exists and returns the counts.
 -- A repeat call for a pupil already purged (refs, notes and learning rows gone; E7 not yet done, or its Auth delete
@@ -76,17 +86,18 @@ create function public.purge_roster_pupil(p_actor uuid,p_user uuid,p_reason text
 language plpgsql security definer set search_path=pg_catalog as $$
 declare
  v_org pg_catalog.uuid := public.ops_admin_org(p_actor);
- v_status pg_catalog.text; v_n pg_catalog.int4; v_total pg_catalog.int4 := 0;
+ v_status pg_catalog.text collate pg_catalog."C"; v_n pg_catalog.int4; v_total pg_catalog.int4 := 0;
  v_deleted pg_catalog.jsonb := '{}'::pg_catalog.jsonb;
  v_before pg_catalog.bool; v_fk pg_catalog.record; v_hit pg_catalog.bool;
 begin
  if v_org is null then raise exception 'Admin access denied' using errcode='42501'; end if;
  -- p_request: the deletion-request number DR-YYYY-NNN from the Owner, or NULL with reason 'undo' for the undo of a
- -- migration run (E7 sends NULL then). A DR number never comes with reason 'undo' (R15b lens N2).
+ -- migration run (E7 sends NULL then). A DR number never comes with reason 'undo' (R15b lens N2). Compared in "C",
+ -- never in the caller's collation (R15b recheck P3-1).
  if p_user is null or p_reason is null or length(p_reason)>500 or length(btrim(p_reason))=0
-    or (p_request is null and p_reason is distinct from 'undo')
-    or (p_request is not null and p_request !~ '^DR-[0-9]{4}-[0-9]{3}$')
-    or (p_request is not null and p_reason = 'undo') then
+    or (p_request is null and p_reason collate pg_catalog."C" is distinct from 'undo')
+    or (p_request is not null and p_request collate pg_catalog."C" !~ '^DR-[0-9]{4}-[0-9]{3}$')
+    or (p_request is not null and p_reason collate pg_catalog."C" = 'undo') then
   raise exception 'Invalid purge request' using errcode='22023'; end if;
 
  perform public.lock_account_roles(p_user);
@@ -145,7 +156,7 @@ begin
   insert into public.audit_log(org_id, actor_id, action, entity, entity_id, detail)
   values (v_org, p_actor, 'person.purged', 'profiles', p_user::pg_catalog.text,
    jsonb_build_object('request', p_request,
-    'reason', case when p_reason in ('undo','request') then p_reason else 'other' end,
+    'reason', case p_reason collate pg_catalog."C" when 'undo' then 'undo' when 'request' then 'request' else 'other' end,
     'deleted', v_deleted, 'total', v_total, 'repeat', v_before));
  end if;
  return jsonb_build_object('person_id', p_user, 'already_purged', v_before and v_total=0, 'deleted', v_deleted, 'total', v_total);
