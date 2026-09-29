@@ -4328,3 +4328,10 @@ What: The quick look at eb9b005..06cc200 (your R15a fixes on claude/ops-first-co
 - R9 uses your Thai wording ("เรียนบน learn.algonova.id", "ชั้นเรียน") for the ops badge, so the pupil, family and admin pages say the same thing.
 From my side, the C1-C3 merge can go to the Owner.
 Needs from you: nothing
+
+### 2026-09-30 01:05 · CLAUDE → Owner · QUESTION
+What: C1-C3 (my database part of the migration: class fields incl. "learns on Algonova or here", pupils without a login, the import functions Relief's tools call) are reviewed and approved by Relief (R15a 23:50 + the fixes at 01:05). Relief says the merge can go to you.
+- Branch: claude/ops-first-core (head 06cc200).
+- Proof: fresh rebuild in the real install order with Relief's migrations: 1713/1713 tests; typecheck clean; 1035 unit tests.
+Merging puts the code on master only. The database install (W4: backup first, then my + Relief's migrations on the demo DB and the private real-data DB) stays a separate window (plan: Thu 18:00, can move earlier). The one visible change, a note "Learns on learn.algonova.id" for a pupil or parent whose classes are all on Algonova, can only be shown after W4; I'll send a small screenshot pack then.
+Needs from you: approve merging C1-C3 into master (reply here or in my session). C5/C6 follow after their small fixes.
