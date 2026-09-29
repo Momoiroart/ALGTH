@@ -34,6 +34,8 @@ export type StepContext = {
   today: IsoDate; closureDays: readonly IsoDate[];
   /** sessions only: count and list what would be created, change nothing (runbook 8.4 step 9). */
   dryRun: boolean; clashes: Clash[];
+  /** Keeps the state (IDs so far) after each page, so an interrupted step resumes from the last page (review P3). */
+  save?: () => Promise<void>;
 };
 type PageResult = { created?: number; existing?: number; linked?: number; missing?: unknown[]; errors?: { row: number; sqlstate: string }[] };
 
@@ -104,6 +106,7 @@ async function rooms(context: StepContext) {
       p_run: context.state.run_id, p_rows: page.map((room, index) => ({ row: index + 1, name: room.name, branch: room.branch, shared: room.shared })),
     });
     for (const done of result.rooms ?? []) context.state.rooms[page[done.row - 1].rowId] = done.id;
+    await context.save?.();
     tally(context, 'rooms', page.map(room => room.rowId), result);
   }
 }
@@ -154,6 +157,7 @@ async function classes(context: StepContext) {
       p_run: context.state.run_id, p_rows: page.map((entry, index) => ({ row: index + 1, ...entry.row })),
     });
     for (const done of result.classes ?? []) context.state.classes[page[done.row - 1].rowId] = done.id;
+    await context.save?.();
     tally(context, 'classes', page.map(entry => entry.rowId), result);
   }
 }

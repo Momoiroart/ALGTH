@@ -171,7 +171,7 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
       }
       const counts = new Counts(), issues: Issue[] = [], clashes: Clash[] = [];
       const context: StepContext = { remote: session, plan: run.plan, decisions: run.decisions, state, counts, issues, targetKind: kind,
-        today: bangkokToday(now), closureDays: skip, dryRun, clashes };
+        today: bangkokToday(now), closureDays: skip, dryRun, clashes, save: () => writeJson(statePath, state) };
       try {
         await runStep(step, context);
       } finally {
