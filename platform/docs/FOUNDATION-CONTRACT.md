@@ -78,6 +78,7 @@ Owner-approved 29 Sep 2026 (MIGRATION_PLAN r2 section 6, K1-K14 and the DB part 
   - any `class_members` insert or update for a pupil with the mark: 42501 'Pupil removed'. DELETE is not guarded, so an admin can still take the pupil off a roster. So nothing joins a class after an undo, E7's retry passes check 4 and returns `already_purged`, and no membership is dropped by E7's cascade without a word;
   - any `class_members` insert or update for a `roster_only` pupil in a transaction that is not READ COMMITTED: 55000 'Membership blocked'. A write that waited for the purge's locks (G7 reads the profile FOR SHARE) looks for the mark in its next statement, which in READ COMMITTED sees the committed purge; REPEATABLE READ or SERIALIZABLE would read an older snapshot without it. Every server path (PostgREST, Edge, the import functions) is READ COMMITTED. `scripts/purge-member-race.mjs` runs both orders with two sessions on a scratch copy.
   - The purge itself and E7's retry are unchanged: a repeat call returns `already_purged` as above.
+  - Attendance: `save_teaching_log` (Relief's 020000, from relief/migration-db 0793f51) takes FOR SHARE on the `class_members` rows its attendance names before its membership check. An admin's removal of that membership therefore waits for the save, and once the save commits, its attendance row makes an undo refuse under check 4 (55000 'Purge blocked'). No attendance row can reach a pupil after an undo has committed (the race the 05:01 check reproduced).
 
 ## Local synthetic fixtures
 
