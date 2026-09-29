@@ -1,0 +1,108 @@
+import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { isSafeLine } from './output.ts';
+import type { LoadPlan } from './project.ts';
+import { TABS } from './tabs.ts';
+import { tabText } from './workbook.ts';
+
+// R8 canary: the real CLI runs `apply` in its own process against a local fake target. Every value it handles
+// (emails, labels, names, the card the server returns, error bodies) holds a marker; none may reach stdout, stderr,
+// the state file or a file name, and every printed line must be safe.
+const cli = fileURLToPath(new URL('./cli.ts', import.meta.url));
+const temp = mkdtempSync(join(tmpdir(), 'migration-test-'));
+const token = Array.from(randomBytes(10), byte => String.fromCharCode(97 + byte % 26)).join('');
+const mark = (label: string) => `mk${label}${token}`;
+let server: Server, url = '', mode: 'ok' | 'marked' | 'error' = 'ok';
+const seen: string[] = [];
+
+beforeAll(async () => {
+  server = createServer((request, response) => {
+    let body = '';
+    request.on('data', chunk => { body += chunk; });
+    request.on('end', () => {
+      const path = request.url ?? '';
+      seen.push(`${request.method} ${path.split('?')[0]}`);
+      const send = (status: number, value: unknown) => { response.writeHead(status, { 'content-type': 'application/json' }); response.end(JSON.stringify(value)); };
+      if (path.startsWith('/auth/v1/token')) return send(200, { access_token: mark('access'), refresh_token: mark('refresh'), expires_in: 3600 });
+      if (path.startsWith('/auth/v1/logout')) return send(204, {});
+      if (path.startsWith('/rest/v1/ops_settings')) return send(200, [{ real_data_marker: mode === 'marked' ? 'real-data' : null }]);
+      if (path === '/rest/v1/rpc/begin_migration_run') return send(200, 'e0000000-0000-4000-8000-000000000001');
+      if (path === '/functions/v1/provision-teacher') return send(200, { ok: true, card: { email: mark('cardemail'), temporary_password: mark('cardpassword') } });
+      if (path === '/rest/v1/rpc/import_link_teachers') {
+        if (mode === 'error') return send(409, { code: '23505', message: `Key (email)=(${mark('dberror')})`, details: mark('details'), hint: mark('hint') });
+        return send(200, { linked: 1, existing: 0, missing: [], errors: [{ row: 1, sqlstate: mark('state') }] });
+      }
+      send(404, { message: mark('notfound') });
+    });
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+afterAll(async () => { await new Promise(resolve => server.close(resolve)); rmSync(temp, { recursive: true, force: true }); });
+
+function runFolder(name: string) {
+  const folder = join(temp, name);
+  mkdirSync(join(folder, 'workbook'), { recursive: true });
+  const ref = 'app:00000000000000a1';
+  const plan: LoadPlan = {
+    version: 1, go_live: '2026-10-06', as_of: '2026-10-04', drift_from: '2026-08-01',
+    classes: [{ row_id: 'cls:ab12', code: 'ab12', course_row: null, branch_row: null, room_row: null, teacher_row: ref,
+      pattern: [{ day: 6, start: '10:00', minutes: 90 }], starts_on: '2026-08-10', ends_on: null, members: [], suggested: true, hash: 'h' }],
+    teachers: [{ row_id: ref, ref, email: `${mark('email')}@example.test`, label: mark('label'), hash: 't' }],
+    pupils: [], rooms: [], branches: [], courses: [], clashes: [],
+  };
+  writeFileSync(join(folder, 'load-plan.json'), JSON.stringify(plan));
+  writeFileSync(join(folder, 'manifest.json'), JSON.stringify({ files: [{ role: 'classdb', sha256: 'c'.repeat(64) }] }));
+  const rows: Record<string, Record<string, string>[]> = { running: [{ row_id: 'cls:ab12', decision: 'run' }], teachers: [{ row_id: ref, decision: 'load', label: mark('tablabel') }] };
+  for (const [tab, spec] of Object.entries(TABS)) {
+    if (!spec.decisions.length) continue;
+    writeFileSync(join(folder, 'workbook', `${spec.name}.csv`), tabText({ ...spec, rows: rows[tab] ?? [] }));
+  }
+  return folder;
+}
+function run(folder: string) {
+  return new Promise<{ status: number | null; out: string[]; err: string[] }>(resolve => {
+    const child = spawn(process.execPath, [cli, 'apply', '--run', folder, '--step', 'teachers', '--url', url, '--anon-key', 'synthetic-anon-key-000000'],
+      { env: { ...process.env, NODE_OPTIONS: '' } });
+    let stdout = '', stderr = '';
+    child.stdout.on('data', chunk => { stdout += chunk; });
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    child.stdin.end(`${mark('admin')}@example.test\n${mark('password')}\n`);
+    child.on('close', status => {
+      const lines = (text: string) => text.split('\n').filter(Boolean);
+      expect(stdout + stderr).not.toContain(token);
+      for (const line of [...lines(stdout), ...lines(stderr)]) expect(isSafeLine(line), line).toBe(true);
+      resolve({ status, out: lines(stdout), err: lines(stderr) });
+    });
+  });
+}
+
+describe('R8 canary: apply', { timeout: 60_000 }, () => {
+  it('provisions, links and prints counts only; the card and every value stay out of output and files', async () => {
+    const folder = runFolder('run-ok');
+    const result = await run(folder);
+    expect(result).toEqual({ status: 0, out: ['teachers.errors 1', 'teachers.existing 0', 'teachers.linked 1', 'teachers.missing 0', 'teachers.provisioned 1', 'ok'], err: [] });
+    expect(seen).toEqual(expect.arrayContaining(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'POST /rest/v1/rpc/begin_migration_run',
+      'POST /functions/v1/provision-teacher', 'POST /rest/v1/rpc/import_link_teachers', 'POST /auth/v1/logout']));
+    const state = readFileSync(join(folder, 'apply-state.json'), 'utf8'), issues = readFileSync(join(folder, 'apply-teachers-issues.json'), 'utf8');
+    expect(state + issues).not.toContain(token);
+    expect(JSON.parse(issues)).toEqual([{ step: 'teachers', row_id: 'app:00000000000000a1', code: 'error' }]);
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) expect(name).not.toContain(token);
+  });
+  it('maps a server error to its code without any of the body', async () => {
+    mode = 'error';
+    expect(await run(runFolder('run-error'))).toEqual({ status: 1, out: [], err: ['error db_unique_violation'] });
+  });
+  it('refuses a synthetic run against a target that carries the real-data marker', async () => {
+    mode = 'marked';
+    expect(await run(runFolder('run-marked'))).toEqual({ status: 1, out: [], err: ['error target_marker_found'] });
+    mode = 'ok';
+  });
+});

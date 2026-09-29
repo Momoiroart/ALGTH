@@ -78,7 +78,8 @@ describe('R4 canary: project', () => {
     expect(Object.keys(plan.classes[0]).sort()).toEqual(['branch_row', 'code', 'course_row', 'ends_on', 'hash', 'members', 'pattern', 'room_row', 'row_id', 'starts_on', 'suggested', 'teacher_row']);
     expect(Object.keys(plan.teachers[0]).sort()).toEqual(['email', 'hash', 'label', 'ref', 'row_id']);
     expect(Object.keys(plan.pupils[0]).sort()).toEqual(['display_name', 'hash', 'row_id']);
-    for (const list of ['rooms', 'branches', 'courses']) expect(Object.keys(plan[list][0]).sort()).toEqual(['hash', 'row_id']);
+    expect(Object.keys(plan.rooms[0]).sort()).toEqual(['branch_row', 'hash', 'row_id']);
+    for (const list of ['branches', 'courses']) expect(Object.keys(plan[list][0]).sort()).toEqual(['hash', 'row_id']);
     const manifest = JSON.parse(readFileSync(join(run1, 'manifest.json'), 'utf8'));
     expect(manifest.files.map((f: { role: string; sha256: string }) => [f.role, /^[0-9a-f]{64}$/.test(f.sha256)])).toEqual([['classdb', true], ['registrations', true], ['applications', true], ['feedback', true]]);
   });

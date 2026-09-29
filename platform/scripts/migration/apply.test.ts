@@ -1,0 +1,141 @@
+import { describe, expect, it } from 'vitest';
+import { classRow, runStep, type ApplyState, type Decisions, type StepContext } from './apply.ts';
+import { MigrationError, mapError } from './errors.ts';
+import { Counts } from './output.ts';
+import type { LoadPlan } from './project.ts';
+import { checkDecisionRows } from './run-commands.ts';
+
+// A synthetic load plan and workbook decisions, as project and the admin would leave them.
+const REF = { a: 'app:00000000000000a1', b: 'app:00000000000000b1', p1: 'reg:0000000000000001', p2: 'reg:0000000000000002', p3: 'reg:0000000000000003' };
+const plan: LoadPlan = {
+  version: 1, go_live: '2026-10-06', as_of: '2026-10-04', drift_from: '2026-08-01',
+  classes: [
+    { row_id: 'cls:ab12', code: 'ab12', course_row: 'course:c1', branch_row: 'branch:b1', room_row: 'room:r1', teacher_row: REF.a,
+      pattern: [{ day: 6, start: '10:00', minutes: 90 }], starts_on: '2026-08-10', ends_on: null, members: [REF.p1, REF.p2], suggested: true, hash: 'h1' },
+    { row_id: 'cls:cd34', code: 'cd34', course_row: 'course:c1', branch_row: 'branch:b1', room_row: null, teacher_row: REF.b,
+      pattern: [{ day: 2, start: '17:00', minutes: 90 }], starts_on: '2026-10-08', ends_on: '2026-12-20', members: [REF.p3], suggested: true, hash: 'h2' },
+    { row_id: 'row:aaaaaaaaaaaa', code: '', course_row: null, branch_row: null, room_row: null, teacher_row: REF.a,
+      pattern: [], starts_on: '2026-09-20', ends_on: null, members: [], suggested: true, hash: 'h3' },
+    { row_id: 'cls:ef56', code: 'ef56', course_row: null, branch_row: null, room_row: null, teacher_row: 'tel:0000000000000001',
+      pattern: [{ day: 1, start: '13:00', minutes: 60 }], starts_on: '2026-09-01', ends_on: null, members: [], suggested: true, hash: 'h4' },
+  ],
+  teachers: [
+    { row_id: REF.a, ref: REF.a, email: 'synthetic.a@example.test', label: 'Synthetic A', hash: 't1' },
+    { row_id: REF.b, ref: REF.b, email: 'synthetic.b@example.test', label: 'Synthetic B', hash: 't2' },
+    { row_id: 'tel:0000000000000001', ref: null, email: null, label: 'Synthetic C', hash: 't3' },
+  ],
+  pupils: [{ row_id: REF.p1, display_name: 'Synthetic One', hash: 'p1' }, { row_id: REF.p2, display_name: null, hash: 'p2' }, { row_id: REF.p3, display_name: 'Synthetic Three', hash: 'p3' }],
+  rooms: [{ row_id: 'room:r1', branch_row: 'branch:b1', hash: 'r1' }, { row_id: 'room:r2', branch_row: null, hash: 'r2' }],
+  branches: [{ row_id: 'branch:b1', hash: 'b1' }], courses: [{ row_id: 'course:c1', hash: 'c1' }], clashes: [],
+};
+const decisions = (): Decisions => ({
+  running: new Map([['cls:ab12', { decision: 'run' }], ['cls:cd34', { decision: 'run' }], ['cls:ef56', { decision: 'run' }]]),
+  codes: new Map([['row:aaaaaaaaaaaa', { decision: 'run', code_fix: 'gh78' }]]),
+  schedule: new Map([['cls:cd34', { days_fix: '4', start_fix: '17:30', end_date: 'clear' }]]),
+  teachers: new Map([[REF.a, { decision: 'load' }], [REF.b, { decision: 'load' }], ['tel:0000000000000001', { decision: 'load' }]]),
+  rooms: new Map<string, Record<string, string>>([['room:r1', { room: 'Test Room 1', shared: 'yes' }], ['room:r2', {}]]),
+  branches: new Map([['branch:b1', { branch: 'Test Branch' }]]),
+  courses: new Map([['course:c1', { course: 'Test Course', pay_level: 'python-start', kind: 'regular' }]]),
+  roster: new Map<string, Record<string, string>>([[REF.p1, { decision: 'load' }], [REF.p2, { decision: 'load', nickname: 'มิ้นท์' }], [REF.p3, { decision: 'load' }]]),
+});
+type Call = [kind: 'rpc' | 'edge', name: string, body: Record<string, unknown>];
+function context(targetKind: StepContext['targetKind'], answers: Record<string, (body: Record<string, unknown>) => unknown> = {}) {
+  const calls: Call[] = [];
+  const answer = (name: string, body: Record<string, unknown>) => (answers[name] ? answers[name](body) : {});
+  const state: ApplyState = { version: 1, run_id: 'e0000000-0000-4000-8000-000000000001', rooms: {}, classes: {}, counts: {} };
+  const ctx: StepContext = {
+    remote: {
+      async rpc<T>(name: string, body: Record<string, unknown>) { calls.push(['rpc', name, body]); return answer(name, body) as T; },
+      async edge<T>(name: string, body: Record<string, unknown>) { calls.push(['edge', name, body]); return answer(name, body) as T; },
+    },
+    plan, decisions: decisions(), state, counts: new Counts(), issues: [], targetKind, today: '2026-10-05', closureDays: ['2026-10-13'],
+  };
+  return { ctx, calls, state };
+}
+
+describe('apply steps', () => {
+  it('teachers: a dry run creates logins and drops the cards, then links; production only links', async () => {
+    const dry = context('real-data', { import_link_teachers: () => ({ linked: 2, existing: 0, missing: [], errors: [] }) });
+    await runStep('teachers', dry.ctx);
+    expect(dry.calls.map(([kind, name]) => `${kind}:${name}`)).toEqual(['edge:provision-teacher', 'edge:provision-teacher', 'rpc:import_link_teachers']);
+    expect(dry.calls[0][2]).toEqual({ email: 'synthetic.a@example.test', display_name: 'Synthetic A' });
+    expect(dry.calls[2][2].p_rows).toEqual([{ row: 1, email: 'synthetic.a@example.test', ref: REF.a }, { row: 2, email: 'synthetic.b@example.test', ref: REF.b }]);
+    expect(dry.ctx.counts.lines()).toEqual(['teachers.existing 0', 'teachers.linked 2', 'teachers.missing 0', 'teachers.errors 0', 'teachers.provisioned 2'].sort());
+    const production = context('production', { import_link_teachers: () => ({ linked: 1, existing: 0, missing: [{ row: 2 }], errors: [] }) });
+    await runStep('teachers', production.ctx);
+    expect(production.calls.map(([, name]) => name)).toEqual(['import_link_teachers']);
+    expect(production.ctx.issues).toEqual([{ step: 'teachers', row_id: REF.b, code: 'missing' }]);
+  });
+  it('a teacher that already has a login counts as existing and the link step still runs', async () => {
+    const run = context('real-data', { 'provision-teacher': () => { throw new MigrationError('edge_failed'); } });
+    await runStep('teachers', run.ctx);
+    expect(run.calls.at(-1)![1]).toBe('import_link_teachers');
+    expect(run.ctx.counts.lines()).toContain('teachers.existing 2');
+  });
+  it('rooms: only named rooms, with the canonical branch and sharing; IDs are kept by row ID', async () => {
+    const run = context('real-data', { import_rooms: () => ({ created: 1, existing: 0, rooms: [{ row: 1, id: 'f0000000-0000-4000-8000-000000000001' }], errors: [] }) });
+    await runStep('rooms', run.ctx);
+    expect(run.calls[0][2]).toEqual({ p_run: run.state.run_id, p_rows: [{ row: 1, name: 'Test Room 1', branch: 'Test Branch', shared: true }] });
+    expect(run.state.rooms).toEqual({ 'room:r1': 'f0000000-0000-4000-8000-000000000001' });
+    expect(run.ctx.counts.lines()).toContain('rooms.skipped 1');
+  });
+  it('classes: names from canonical values, schedule fixes, a cleared end date, code fixes, and D6 skips', async () => {
+    const run = context('real-data', { import_classes: body => ({ created: (body.p_rows as unknown[]).length, existing: 0,
+      classes: (body.p_rows as { row: number }[]).map(row => ({ row: row.row, id: `c000000${row.row}-0000-4000-8000-000000000000` })), errors: [] }) });
+    run.state.rooms['room:r1'] = 'f0000000-0000-4000-8000-000000000001';
+    await runStep('classes', run.ctx);
+    const rows = run.calls[0][2].p_rows as Record<string, unknown>[];
+    expect(rows.map(row => row.source_ref)).toEqual(['classdb:ab12', 'classdb:cd34', 'classdb:gh78']);
+    expect(rows[0]).toEqual({ row: 1, source_ref: 'classdb:ab12', name: 'ab12 · Test Course · Sat 10:00', teacher_ref: REF.a, learning_platform: 'algonova',
+      code: 'ab12', branch: 'Test Branch', weekly_pattern: [{ day: 6, start: '10:00', minutes: 90, room_id: 'f0000000-0000-4000-8000-000000000001' }],
+      starts_on: '2026-08-10', ends_on: null });
+    expect(rows[1]).toMatchObject({ name: 'cd34 · Test Course · Thu 17:30', weekly_pattern: [{ day: 4, start: '17:30', minutes: 90 }], ends_on: null });
+    expect(rows[2]).toMatchObject({ code: 'gh78', name: 'gh78', weekly_pattern: [] });
+    expect(run.ctx.counts.lines()).toContain('classes.teacher_unmatched 1');
+    expect(Object.keys(run.state.classes)).toEqual(['cls:ab12', 'cls:cd34', 'row:aaaaaaaaaaaa']);
+  });
+  it('pupils: nicknames win, members join from the class start or today, pages carry the run', async () => {
+    const run = context('real-data', { 'bulk-people': () => ({ created: 3, existing: 0, members_added: 3 }) });
+    run.state.classes['cls:ab12'] = 'c1'; run.state.classes['cls:cd34'] = 'c2';
+    await runStep('pupils', run.ctx);
+    expect(run.calls).toHaveLength(1);
+    expect(run.calls[0][2]).toEqual({
+      people: [{ source_ref: REF.p1, display_name: 'Synthetic One' }, { source_ref: REF.p2, display_name: 'มิ้นท์' }, { source_ref: REF.p3, display_name: 'Synthetic Three' }],
+      members: [{ class_ref: 'classdb:ab12', person_ref: REF.p1, joined_at: '2026-08-10' }, { class_ref: 'classdb:ab12', person_ref: REF.p2, joined_at: '2026-08-10' },
+        { class_ref: 'classdb:cd34', person_ref: REF.p3, joined_at: '2026-10-05' }],
+      run_id: run.state.run_id,
+    });
+  });
+  it('sessions: four weeks from go-live with the course pay level, kind and closure days', async () => {
+    const run = context('real-data', { generate_class_sessions: () => ({ created: 4, skipped: 0, clash_count: 1, closed_days: 0 }) });
+    run.state.classes['cls:ab12'] = 'c1';
+    await runStep('sessions', run.ctx);
+    expect(run.calls[0][2]).toEqual({ p_class: 'c1', p_from: '2026-10-06', p_to: '2026-11-02', p_kind: 'weekly', p_pay_kind: 'regular',
+      p_course_levels: ['python-start'], p_skip_dates: ['2026-10-13'], p_dry_run: false });
+    expect(run.ctx.counts.lines()).toEqual(['sessions.clash_count 1', 'sessions.closed_days 0', 'sessions.created 4', 'sessions.skipped 0']);
+  });
+  it('close: records the counts gathered over all steps', async () => {
+    const run = context('real-data');
+    run.state.counts = { 'classes.created': 3 };
+    await runStep('close', run.ctx);
+    expect(run.calls).toEqual([['rpc', 'close_migration_run', { p_run: run.state.run_id, p_status: 'applied', p_counts: { 'classes.created': 3 } }]]);
+  });
+  it('page errors and missing rows become issues by row ID and code, never values', async () => {
+    const run = context('real-data', { import_classes: () => ({ created: 1, existing: 0, classes: [], errors: [{ row: 2, sqlstate: '22023', constraint: null }, { row: 9, sqlstate: 'Synthetic value' }] }) });
+    await runStep('classes', run.ctx);
+    expect(run.ctx.issues).toEqual([{ step: 'classes', row_id: 'cls:cd34', code: '22023' }, { step: 'classes', row_id: 'unknown', code: 'error' }]);
+  });
+  it('builds a class row for verify without a remote', () => {
+    expect(classRow({ plan, decisions: decisions(), state: { version: 1, run_id: 'x', rooms: {}, classes: {}, counts: {} } }, plan.classes[0]).row?.name).toBe('ab12 · Test Course · Sat 10:00');
+  });
+});
+
+describe('decision rows read back', () => {
+  it('must be rows project wrote, and every running class needs a decision', () => {
+    expect(() => checkDecisionRows(plan, decisions())).not.toThrow();
+    const unknown = { ...decisions(), rooms: new Map([['room:zz', { room: 'X' }]]) };
+    expect(mapError((() => { try { checkDecisionRows(plan, unknown); } catch (error) { return error; } })())).toEqual({ code: 'workbook_row_id' });
+    const missing = { ...decisions(), running: new Map([['cls:ab12', { decision: 'run' }]]) };
+    expect(mapError((() => { try { checkDecisionRows(plan, missing); } catch (error) { return error; } })())).toEqual({ code: 'decision_missing' });
+  });
+});

@@ -38,6 +38,24 @@ const CODES = [
   'teacher_multiple_applications', 'teacher_no_login_email', 'pupil_unregistered', 'pupil_duplicate_registration',
   'name_review', 'weekday_derived', 'multi_day', 'pattern_missing', 'unusual_duration', 'end_date_suspect',
   'slot_drift', 'class_ended', 'course_unmapped', 'room_unmapped', 'branch_unmapped',
+  // R8 apply, verify and undo: targets, session and steps.
+  'target_not_allowed', 'target_marker_missing', 'target_marker_found', 'target_ref_mismatch', 'target_invalid',
+  'terminal_required', 'plan_changed', 'run_state_invalid', 'http_failed', 'edge_failed', 'account_not_eligible',
+  'provision_cleanup_required', 'adult_email_required', 'admin_required', 'purge_failed', 'auth_delete_failed',
+  'apply', 'undo', 'step', 'created', 'existing', 'linked', 'missing', 'skipped', 'errors', 'removed', 'failed',
+  'provisioned', 'members_added', 'clash_count', 'closed_days', 'sessions', 'verify', 'privacy', 'run_has_reports',
+  'run_unavailable', 'unknown_key',
+  // migration_verify keys (MIGRATION_PLAN section 10), printed as verify.<key>.
+  'classes_not_algonova', 'classes_without_code_must_be_0', 'classes_without_branch', 'classes_without_pattern',
+  'classes_without_start', 'classes_without_sessions', 'sessions_outside_dates_must_be_0',
+  'sessions_before_cutover_must_be_0', 'members', 'members_after_first_session_must_be_0', 'roster_pupils',
+  'roster_with_username_must_be_0', 'roster_with_other_roles_must_be_0', 'nologin_bad_account_must_be_0',
+  'nologin_user_metadata_must_be_0', 'nologin_orphans_must_be_0', 'teaching_logs', 'attendance', 'payouts',
+  'example_test_accounts_must_be_0', 'other_orgs_must_be_0', 'import_batches_must_be_0', 'tables_without_rls_must_be_0',
+  'anon_table_grants_must_be_0', 'rates_confirmed', 'pay_locks_enabled_must_be_0', 'imports_enabled_must_be_0',
+  'cutover_is_go_live',
+  // Local privacy checks on this PC (section 10), printed as privacy.<key>; each must be 0.
+  'names_with_pupil_name', 'display_names_with_surname', 'teacher_full_names', 'rooms_with_links',
 ] as const;
 
 export type Code = typeof CODES[number];

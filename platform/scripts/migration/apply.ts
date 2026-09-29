@@ -1,0 +1,187 @@
+import type { Code } from './codes.ts';
+import { MigrationError } from './errors.ts';
+import { Counts } from './output.ts';
+import { addDays, type IsoDate } from './parse.ts';
+import type { LoadPlan, PlanClass, Slot } from './project.ts';
+import type { TabKey } from './tabs.ts';
+
+/**
+ * R8 `apply` steps (MIGRATION_PLAN 7.7, 8.3, 8.4). Names and values come from the load plan, which `project` wrote
+ * from the originals; only validated decisions come from the workbook (the admin-typed nickname is the one typed
+ * value). Every step is idempotent on the server, so a step can be re-run after an interruption. The state file
+ * keeps IDs only (the run, and the room and class IDs by row ID).
+ */
+export type Decisions = Readonly<Partial<Record<TabKey, ReadonlyMap<string, Readonly<Record<string, string>>>>>>;
+export type ApplyState = { version: 1; run_id: string; rooms: Record<string, string>; classes: Record<string, string>; counts: Record<string, number> };
+/** A row the server refused or could not match: its row ID and a code (a SQLSTATE or 'missing'), never a value. */
+export type Issue = { step: Step; row_id: string; code: string };
+export type Remote = {
+  rpc<T>(name: string, args: Record<string, unknown>): Promise<T>;
+  edge<T>(name: string, body: Record<string, unknown>): Promise<T>;
+};
+export type Step = 'teachers' | 'rooms' | 'classes' | 'pupils' | 'sessions' | 'close';
+export const STEPS: readonly Step[] = ['teachers', 'rooms', 'classes', 'pupils', 'sessions', 'close'];
+export type StepContext = {
+  remote: Remote; plan: LoadPlan; decisions: Decisions; state: ApplyState; counts: Counts; issues: Issue[];
+  /** 'real-data' dry runs create teacher logins (cards dropped in memory); production only links logins made in the app. */
+  targetKind: 'real-data' | 'production' | 'synthetic';
+  today: IsoDate; closureDays: readonly IsoDate[];
+};
+type PageResult = { created?: number; existing?: number; linked?: number; missing?: unknown[]; errors?: { row: number; sqlstate: string }[] };
+
+const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/** What classRow needs: verify builds class names with it too, without a remote. */
+export type PlanView = Pick<StepContext, 'plan' | 'decisions' | 'state'>;
+const decision = (context: PlanView, tab: TabKey, rowId: string) => context.decisions[tab]?.get(rowId) ?? {};
+const pages = <T>(items: readonly T[], size: number) => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, i * size + size));
+/** Page results into counts, and refused or missing rows into issues by row ID (codes only, never values). */
+function tally(context: StepContext, step: Step, rowIds: readonly string[], result: PageResult) {
+  for (const key of ['created', 'existing', 'linked'] as const) if (typeof result[key] === 'number') context.counts.add(`${step}.${key}`, result[key]!);
+  const rowId = (row: unknown) => typeof row === 'number' && rowIds[row - 1] ? rowIds[row - 1] : 'unknown';
+  if (Array.isArray(result.missing)) {
+    context.counts.add(`${step}.missing`, result.missing.length);
+    for (const entry of result.missing) context.issues.push({ step, row_id: rowId((entry as { row?: unknown })?.row), code: 'missing' });
+  }
+  if (Array.isArray(result.errors)) {
+    context.counts.add(`${step}.errors`, result.errors.length);
+    for (const entry of result.errors) {
+      const code = typeof entry?.sqlstate === 'string' && /^[0-9A-Z]{5}$/.test(entry.sqlstate) ? entry.sqlstate : 'error';
+      context.issues.push({ step, row_id: rowId(entry?.row), code });
+    }
+  }
+}
+
+/** The teachers the admin kept, with a login email and an application ref (D6: others stay on the old sheet). */
+const keptTeachers = (context: PlanView) => context.plan.teachers.filter(teacher =>
+  decision(context, 'teachers', teacher.row_id).decision === 'load' && teacher.email !== null && teacher.ref !== null);
+
+async function teachers(context: StepContext) {
+  const kept = keptTeachers(context);
+  if (context.targetKind !== 'production') {
+    // Dry runs make the logins here; the cards come back and are dropped at once (8.3 makes the real ones in the app).
+    for (const teacher of kept) {
+      try {
+        await context.remote.edge('provision-teacher', { email: teacher.email, display_name: teacher.label });
+        context.counts.add('teachers.provisioned');
+      } catch (error) {
+        if (!(error instanceof MigrationError) || error.code !== 'edge_failed') throw error;
+        context.counts.add('teachers.existing');   // most often the login already exists; the link below checks
+      }
+    }
+  }
+  for (const page of pages(kept, 100)) {
+    const rows = page.map((teacher, index) => ({ row: index + 1, email: teacher.email, ref: teacher.ref }));
+    tally(context, 'teachers', page.map(teacher => teacher.row_id), await context.remote.rpc<PageResult>('import_link_teachers', { p_run: context.state.run_id, p_rows: rows }));
+  }
+}
+
+async function rooms(context: StepContext) {
+  const wanted = context.plan.rooms.flatMap(room => {
+    const chosen = decision(context, 'rooms', room.row_id);
+    if (!chosen.room) { context.counts.add('rooms.skipped'); return []; }
+    const branch = room.branch_row ? decision(context, 'branches', room.branch_row).branch ?? '' : '';
+    return [{ rowId: room.row_id, name: chosen.room, branch, shared: chosen.shared === 'yes' }];
+  });
+  for (const page of pages(wanted, 100)) {
+    const result = await context.remote.rpc<PageResult & { rooms: { row: number; id: string }[] }>('import_rooms', {
+      p_run: context.state.run_id, p_rows: page.map((room, index) => ({ row: index + 1, name: room.name, branch: room.branch, shared: room.shared })),
+    });
+    for (const done of result.rooms ?? []) context.state.rooms[page[done.row - 1].rowId] = done.id;
+    tally(context, 'rooms', page.map(room => room.rowId), result);
+  }
+}
+
+/** The class as loaded: its code (or the admin's fix), the pattern with the admin's schedule fixes and room, and the name. */
+export function classRow(context: PlanView, plan: PlanClass) {
+  const running = plan.code ? decision(context, 'running', plan.row_id) : decision(context, 'codes', plan.row_id);
+  if (running.decision !== 'run') return { skip: null };
+  const code = plan.code || running.code_fix;
+  if (!code) return { skip: 'missing_code' as Code };
+  const teacher = context.plan.teachers.find(entry => entry.row_id === plan.teacher_row);
+  if (!teacher || !keptTeachers(context).includes(teacher)) return { skip: 'teacher_unmatched' as Code };
+  const fix = plan.code ? decision(context, 'schedule', plan.row_id) : {};
+  const days = fix.days_fix ? fix.days_fix.split('+').map(Number) : [...new Set(plan.pattern.map(slot => slot.day))];
+  const start = fix.start_fix ?? plan.pattern[0]?.start, minutes = fix.minutes_fix ? Number(fix.minutes_fix) : plan.pattern[0]?.minutes;
+  const room = plan.room_row ? context.state.rooms[plan.room_row] : undefined;
+  const pattern: (Slot & { room_id?: string })[] = start && minutes ? days.map(day => ({ day, start, minutes, ...(room ? { room_id: room } : {}) })) : [];
+  const course = plan.course_row ? decision(context, 'courses', plan.course_row).course ?? '' : '';
+  const when = pattern.length ? `${pattern.map(slot => DAY[slot.day - 1]).join('+')} ${pattern[0].start}` : '';
+  const name = [code, course, when].filter(Boolean).join(' · ').slice(0, 120);
+  const branch = plan.branch_row ? decision(context, 'branches', plan.branch_row).branch ?? '' : '';
+  const ends = fix.end_date === 'clear' ? null : plan.ends_on;
+  return {
+    skip: null, code, row: {
+      source_ref: `classdb:${code}`, name, teacher_ref: teacher.ref, learning_platform: 'algonova', code, branch,
+      weekly_pattern: pattern, starts_on: plan.starts_on, ends_on: ends,
+    },
+  };
+}
+
+async function classes(context: StepContext) {
+  const wanted = context.plan.classes.flatMap(plan => {
+    const built = classRow(context, plan);
+    if (built.skip) context.counts.add(`classes.${built.skip}`);
+    return built.row ? [{ rowId: plan.row_id, row: built.row }] : [];
+  });
+  for (const page of pages(wanted, 100)) {
+    const result = await context.remote.rpc<PageResult & { classes: { row: number; id: string }[] }>('import_classes', {
+      p_run: context.state.run_id, p_rows: page.map((entry, index) => ({ row: index + 1, ...entry.row })),
+    });
+    for (const done of result.classes ?? []) context.state.classes[page[done.row - 1].rowId] = done.id;
+    tally(context, 'classes', page.map(entry => entry.rowId), result);
+  }
+}
+
+async function pupils(context: StepContext) {
+  const loaded = context.plan.classes.filter(plan => context.state.classes[plan.row_id]);
+  const people = context.plan.pupils.flatMap(pupil => {
+    const chosen = decision(context, 'roster', pupil.row_id);
+    const name = chosen.nickname ?? pupil.display_name;
+    if (chosen.decision !== 'load' || !name || !loaded.some(plan => plan.members.includes(pupil.row_id))) { context.counts.add('pupils.skipped'); return []; }
+    return [{ source_ref: pupil.row_id, display_name: name }];
+  });
+  for (const page of pages(people, 25)) {
+    const members = loaded.flatMap(plan => {
+      const code = classRow(context, plan).code!;
+      // A member counts from the class start, or from today when the class starts later (K14: never in the future).
+      const joined = plan.starts_on && plan.starts_on <= context.today ? plan.starts_on : context.today;
+      return plan.members.filter(ref => page.some(person => person.source_ref === ref))
+        .map(ref => ({ class_ref: `classdb:${code}`, person_ref: ref, joined_at: joined }));
+    });
+    const result = await context.remote.edge<{ created: number; existing: number; members_added: number }>('bulk-people', {
+      people: page, members, run_id: context.state.run_id,
+    });
+    context.counts.add('pupils.created', result.created);
+    context.counts.add('pupils.existing', result.existing);
+    context.counts.add('pupils.members_added', result.members_added);
+  }
+}
+
+async function sessions(context: StepContext) {
+  for (const plan of context.plan.classes) {
+    const id = context.state.classes[plan.row_id];
+    if (!id) continue;
+    const course = plan.course_row ? decision(context, 'courses', plan.course_row) : {};
+    const result = await context.remote.rpc<{ created: number; skipped: number; clash_count: number; closed_days: number }>('generate_class_sessions', {
+      p_class: id, p_from: context.plan.go_live, p_to: addDays(context.plan.go_live, 27), p_kind: 'weekly',
+      p_pay_kind: course.kind ?? 'regular', p_course_levels: course.pay_level && course.pay_level !== 'none' ? [course.pay_level] : [],
+      p_skip_dates: context.closureDays, p_dry_run: false,
+    });
+    for (const key of ['created', 'skipped', 'clash_count', 'closed_days'] as const) context.counts.add(`sessions.${key}`, result[key]);
+  }
+}
+
+/** Closes the run as applied, with the counts every step has added to the state file. */
+async function close(context: StepContext) {
+  await context.remote.rpc('close_migration_run', { p_run: context.state.run_id, p_status: 'applied', p_counts: context.state.counts });
+}
+
+export async function runStep(step: Step, context: StepContext) {
+  if (step === 'teachers') return teachers(context);
+  if (step === 'rooms') return rooms(context);
+  if (step === 'classes') return classes(context);
+  if (step === 'pupils') return pupils(context);
+  if (step === 'sessions') return sessions(context);
+  return close(context);
+}
+

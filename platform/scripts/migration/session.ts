@@ -1,0 +1,129 @@
+import { request as httpRequest } from 'node:http';
+import { request as httpsRequest } from 'node:https';
+import { isCode, type Code } from './codes.ts';
+import { MigrationError } from './errors.ts';
+
+/** One Supabase target: the only host the CLI contacts (MIGRATION_PLAN 7.7). */
+export type Target = { url: string; anonKey: string };
+type Fetch = (url: string, init: RequestInit) => Promise<Response>;
+
+/**
+ * A minimal fetch over node:http(s) with no connection reuse. The built-in fetch keeps pooled sockets and worker
+ * handles open, and on Windows exiting right after it can abort in libuv with a native message outside the
+ * handler's control; closed sockets let the CLI exit cleanly. Bodies are capped at 8 MiB; a request times out at 2 min.
+ */
+export const nodeFetch: Fetch = (url, init) => new Promise((resolve, reject) => {
+  const target = new URL(url);
+  const send = target.protocol === 'https:' ? httpsRequest : target.protocol === 'http:' ? httpRequest : null;
+  if (!send) return reject(new MigrationError('target_invalid'));
+  const body = typeof init.body === 'string' ? init.body : '';
+  const request = send(target, {
+    method: init.method ?? 'GET', agent: false, timeout: 120_000,
+    headers: { ...(init.headers as Record<string, string>), ...(body ? { 'content-length': String(Buffer.byteLength(body)) } : {}) },
+  }, response => {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    response.on('data', (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > 8 * 1024 * 1024) { request.destroy(); return reject(new MigrationError('http_failed')); }
+      chunks.push(chunk);
+    });
+    response.on('end', () => resolve(new Response(response.statusCode === 204 ? null : Buffer.concat(chunks), { status: response.statusCode ?? 502 })));
+    response.on('error', () => reject(new MigrationError('http_failed')));
+  });
+  request.on('timeout', () => request.destroy(new MigrationError('timeout')));
+  request.on('error', error => reject(error));
+  request.end(body);
+});
+type Tokens = { access: string; refresh: string; expiresAt: number };
+
+// Edge refusal codes that may be printed; any other Edge failure prints edge_failed.
+const EDGE_CODES = ['account_not_eligible', 'provision_cleanup_required', 'adult_email_required', 'admin_required'];
+
+/** The body as JSON, or null; a body is read to pick a code and is never printed or returned in an error. */
+async function json(response: Response): Promise<unknown> {
+  try { return await response.json(); } catch { return null; }
+}
+const field = (value: unknown, key: string) => value !== null && typeof value === 'object' ? (value as Record<string, unknown>)[key] : undefined;
+
+/**
+ * An admin session held in memory only (DATA_RULES rule 8 spirit: nothing is written down). Every request goes to
+ * the one target URL; the access token is refreshed before it expires (jwt_expiry 3600 s) and signOut ends it.
+ * Errors carry codes only: a PostgREST error keeps its SQLSTATE and exact message for mapError's K21 table, an
+ * Auth or HTTP failure becomes a registered code; no response body is ever printed.
+ */
+export class AdminSession {
+  readonly #target: Target;
+  readonly #fetch: Fetch;
+  readonly #now: () => number;
+  #tokens: Tokens | null = null;
+  constructor(target: Target, fetchImpl: Fetch = nodeFetch, now: () => number = Date.now) {
+    const url = new URL(target.url);
+    if (url.pathname !== '/' || url.search || url.hash || url.username || url.password) throw new MigrationError('target_invalid');
+    this.#target = { url: url.origin, anonKey: target.anonKey };
+    this.#fetch = fetchImpl;
+    this.#now = now;
+  }
+  #headers(auth = true) {
+    const headers: Record<string, string> = { apikey: this.#target.anonKey, 'content-type': 'application/json' };
+    if (auth && this.#tokens) headers.authorization = `Bearer ${this.#tokens.access}`;
+    return headers;
+  }
+  async #token(body: Record<string, string>, grant: 'password' | 'refresh_token') {
+    const response = await this.#fetch(`${this.#target.url}/auth/v1/token?grant_type=${grant}`, { method: 'POST', headers: this.#headers(false), body: JSON.stringify(body) });
+    const data = await json(response);
+    const access = field(data, 'access_token'), refresh = field(data, 'refresh_token'), expires = field(data, 'expires_in');
+    if (!response.ok || typeof access !== 'string' || typeof refresh !== 'string' || typeof expires !== 'number') {
+      this.#tokens = null;
+      throw new MigrationError(response.status === 400 ? 'auth_invalid_credentials' : 'auth_failed');
+    }
+    this.#tokens = { access, refresh, expiresAt: this.#now() + expires * 1000 };
+  }
+  async signIn(email: string, password: string) {
+    await this.#token({ email, password }, 'password');
+  }
+  /** Refreshes the token when less than 5 minutes are left, so long runs never use an expired one. */
+  async #fresh() {
+    if (!this.#tokens) throw new MigrationError('auth_session_expired');
+    if (this.#tokens.expiresAt - this.#now() < 300_000) await this.#token({ refresh_token: this.#tokens.refresh }, 'refresh_token');
+  }
+  async rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
+    if (!/^[a-z_][a-z0-9_]{0,62}$/.test(name)) throw new MigrationError('internal_error');
+    await this.#fresh();
+    const response = await this.#fetch(`${this.#target.url}/rest/v1/rpc/${name}`, { method: 'POST', headers: this.#headers(), body: JSON.stringify(args) });
+    const data = await json(response);
+    if (response.ok) return data as T;
+    const code = field(data, 'code'), message = field(data, 'message');
+    // Shaped for mapError: the SQLSTATE picks the code, and a short fixed K21 text (plain words, no quotes, digits
+    // or brackets, so no value) is kept only to be matched against the caller's table. Nothing else survives.
+    const fixed = typeof message === 'string' && /^[A-Z][a-z]+(?: [a-z]+){0,9}$/.test(message) ? message : '';
+    if (typeof code === 'string') throw Object.assign(new Error('rpc'), { code, message: fixed });
+    throw new MigrationError(response.status === 401 ? 'auth_session_expired' : 'http_failed');
+  }
+  async select<T>(path: string): Promise<T> {
+    if (!/^[a-z_]+\?select=[a-z_,]+$/.test(path)) throw new MigrationError('internal_error');
+    await this.#fresh();
+    const response = await this.#fetch(`${this.#target.url}/rest/v1/${path}`, { method: 'GET', headers: this.#headers() });
+    const data = await json(response);
+    if (!response.ok) throw new MigrationError(response.status === 401 ? 'auth_session_expired' : 'http_failed');
+    return data as T;
+  }
+  async edge<T>(name: string, body: Record<string, unknown>): Promise<T> {
+    if (!/^[a-z][a-z0-9-]{0,62}$/.test(name)) throw new MigrationError('internal_error');
+    await this.#fresh();
+    const response = await this.#fetch(`${this.#target.url}/functions/v1/${name}`, { method: 'POST', headers: this.#headers(), body: JSON.stringify(body) });
+    const data = await json(response);
+    if (response.ok) return data as T;
+    const code = field(data, 'error');
+    throw new MigrationError(typeof code === 'string' && EDGE_CODES.includes(code) && isCode(code) ? code as Code : 'edge_failed');
+  }
+  /** Ends the session on the server and forgets the tokens; a failure here still forgets them. */
+  async signOut() {
+    const tokens = this.#tokens;
+    this.#tokens = null;
+    if (!tokens) return;
+    try {
+      await this.#fetch(`${this.#target.url}/auth/v1/logout?scope=local`, { method: 'POST', headers: { ...this.#headers(false), authorization: `Bearer ${tokens.access}` } });
+    } catch { /* the tokens are gone from memory either way */ }
+  }
+}

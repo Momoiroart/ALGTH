@@ -36,10 +36,11 @@ export type PlanClass = {
 export type PlanTeacher = { row_id: string; ref: string | null; email: string | null; label: string; hash: string };
 export type PlanPupil = { row_id: string; display_name: string | null; hash: string };
 export type PlanRow = { row_id: string; hash: string };
+export type PlanRoom = PlanRow & { branch_row: string | null };
 export type LoadPlan = {
   version: 1; go_live: IsoDate; as_of: IsoDate; drift_from: IsoDate;
   classes: PlanClass[]; teachers: PlanTeacher[]; pupils: PlanPupil[];
-  rooms: PlanRow[]; branches: PlanRow[]; courses: PlanRow[]; clashes: PlanRow[];
+  rooms: PlanRoom[]; branches: PlanRow[]; courses: PlanRow[]; clashes: PlanRow[];
 };
 export type Projection = { tabs: Tab[]; plan: LoadPlan; counts: Counts };
 
@@ -240,14 +241,16 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
   };
 
   // Rooms, branches and courses: one row per normalized source label; the admin picks canonical names (rule 12).
-  const labelRows = (tab: 'rooms' | 'branches' | 'courses', prefix: string, keyOf: (entry: ClassEntry) => string, missing: Code) => {
+  const labelRows = (tab: 'rooms' | 'branches' | 'courses', prefix: string, keyOf: (entry: ClassEntry) => string, missing: Code,
+    planExtra: (group: ClassEntry[]) => Record<string, string | null> = () => ({})) => {
     const groups = new Map<string, ClassEntry[]>();
     for (const entry of entries) { const group = keyOf(entry); if (group) push(groups, group, entry); }
-    const ids = new Map<string, string>(), plan: PlanRow[] = [], rows: Record<string, Cell>[] = [];
+    const ids = new Map<string, string>(), plan: (PlanRow & Record<string, string | null>)[] = [], rows: Record<string, Cell>[] = [];
     for (const [source, group] of groups) {
-      const rowId = `${prefix}:${short(source)}`, hash = hashOf({ row_id: rowId }), diff = diffOf(rowId, hash);
+      const extra = planExtra(group);
+      const rowId = `${prefix}:${short(source)}`, hash = hashOf({ row_id: rowId, ...extra }), diff = diffOf(rowId, hash);
       ids.set(source, rowId);
-      plan.push({ row_id: rowId, hash });
+      plan.push({ row_id: rowId, ...extra, hash });
       const decisions = carried(tab, rowId, diff);
       const unmapped = !decisions?.[tab === 'rooms' ? 'room' : tab === 'branches' ? 'branch' : 'course'];
       const label = tab === 'rooms' ? mode(group.map(entry => entry.room)) : tab === 'branches' ? mode(group.map(entry => entry.branch)) : mode(group.map(entry => entry.course));
@@ -263,8 +266,10 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     counts.add(tab, rows.length);
     return { ids, plan, rows };
   };
-  const rooms = labelRows('rooms', 'room', entry => entry.roomKey, 'room_unmapped');
   const branches = labelRows('branches', 'branch', entry => entry.branchKey, 'branch_unmapped');
+  // A room's branch is its classes' most common branch, mapped by the admin on the branches tab.
+  const rooms = labelRows('rooms', 'room', entry => entry.roomKey, 'room_unmapped',
+    group => ({ branch_row: branches.ids.get(mode(group.map(entry => entry.branchKey)) ?? '') ?? null }));
   const courses = labelRows('courses', 'course', entry => entry.courseKey, 'course_unmapped');
 
   // Pupils on candidate rosters, one row each, keyed by the keyed ref of the student ID (K11).
@@ -373,7 +378,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
   counts.add('tabs', tabs.length);
   const plan: LoadPlan = {
     version: 1, go_live: goLive, as_of: asOf, drift_from: driftFrom, classes: planClasses, teachers: planTeachers, pupils: planPupils,
-    rooms: rooms.plan, branches: branches.plan, courses: courses.plan, clashes: planClashes,
+    rooms: rooms.plan as PlanRoom[], branches: branches.plan, courses: courses.plan, clashes: planClashes,
   };
   return { tabs, plan, counts };
 }

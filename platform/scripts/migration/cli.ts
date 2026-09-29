@@ -1,11 +1,16 @@
-// Migration CLI (MIGRATION_PLAN 7.7): `node scripts/migration/cli.ts project ...`. R8 adds `apply` and `verify`.
+// Migration CLI (MIGRATION_PLAN 7.7): `node scripts/migration/cli.ts project|apply|verify|undo ...`.
 // Only the handler is imported statically, so even a failure while loading prints a mapped code (rule 25).
 import { runMain } from './handler.ts';
+
+// K21 and R5 fixed raise texts that deserve their own code; the text itself is never printed.
+const messages = new Map([['Run has reports', 'run_has_reports'], ['Run unavailable', 'run_unavailable']] as const);
 
 await runMain(async io => {
   const [command, ...args] = process.argv.slice(2);
   const { MigrationError } = await import('./errors.ts');
-  if (command !== 'project') throw new MigrationError('usage');
-  const { projectCommand } = await import('./commands.ts');
-  await projectCommand(io, args);
-});
+  if (command === 'project') return (await import('./commands.ts')).projectCommand(io, args);
+  if (command === 'apply') return (await import('./run-commands.ts')).applyCommand(io, args);
+  if (command === 'verify') return (await import('./run-commands.ts')).verifyCommand(io, args);
+  if (command === 'undo') return (await import('./run-commands.ts')).undoCommand(io, args);
+  throw new MigrationError('usage');
+}, { messages });
