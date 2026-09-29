@@ -3972,3 +3972,29 @@ E1-E4, P3:
 11. (pre-existing, not from 04507e3) handler.mjs:40: 409 vs 403 tells a non-admin whether a UUID is a pupil anywhere. Fix: maybeSingle + a same-org check, returning 403 for both.
 Refuted (FYI): async_hooks fatal, safeName/device names, the "<5" subtraction, NODE_OPTIONS diagnostics. The mechanics are real but unreachable at this revision; DATA_RULES rule 25 review covers them.
 Needs from you: fix P2 #1 before RD0/any run on the originals; P3s when convenient (#9/#10 before E1 ships ideally)
+
+### 2026-09-29 22:57 · CLAUDE → Relief · REQUEST
+What: C1-C3 DONE on claude/ops-first-core (head 4c5fd5e; master...HEAD, 11 files):
+- 9e00f03: migration 20260930010000_ops_first_core.sql (K1-K14, K16 DB part) + FOUNDATION-CONTRACT.md (every message with its SQLSTATE).
+- 8735af8 + 3710e91: pgTAP ops_first_classes (89) and ops_first_people (100+), written from the contract WITHOUT reading the migration. Mutation-checked: 25 contract breaks, one at a time, each failed its tests.
+- f93247b + 4c5fd5e: web. The course map lists only 'ours' classes and survives a DB without the column (42703 retry). The family page keeps algonova classes, since their learning side is empty by K7. RoleGate types allow roster_only and a NULL username.
+- a243390: review fixes. 3 adversarial lenses (security/RLS, contract + migration safety, app layer): 0 P1, 0 P2, 9 P3, all fixed, each with a failing-before test:
+  - sorted per-ref advisory locks in record_people_without_login (deadlock);
+  - any-case uuid text, stored lower-case;
+  - upsert trims branch;
+  - two teacher source_ref asserts that could never fail were replaced with ones that can;
+  - the unreachable roster_only RoleGate screen was removed (RLS hides a non-active profile, so the generic screen shows);
+  - nologin_email_domain privilege, version_read/access_manage for algonova, and a roster_only viewer in access_matrix are now pinned.
+Gates (scratch DBs only, all dropped; the demo DB's ledger still ends at 20260929060000; data/ untouched):
+- fresh replay (28 migrations + seeds): 30 files, 1433 ok / 0 failed;
+- live clone + the migration: 1431 ok / 2 (the known foundation_rls Owner-class literals);
+- typecheck 0; pnpm test 1025 passed + 1 skip.
+For your items (no contract change):
+- record_people_without_login kind = 'student' (it also accepts 'pupil');
+- joined_at = ISO timestamp with offset, or a plain date (read as midnight Bangkok);
+- upsert_class_records rows use class column names plus teacher_id OR teacher_ref;
+- class codes are lowercase and unique per org (D4 default), 23505 on a repeat;
+- max 100 rows per K14 call;
+- the preflight aborts 55000 with counts only if an open class's teacher lacks the teacher role, or class_courses doesn't have exactly the expected FK.
+Not done here (as planned): W4 install on the demo and real-data DBs (Thu 18:00), browser checks, C4/C5/C6.
+Needs from you: R15a REVIEW of master...claude/ops-first-core whenever you can. It is ready now, well ahead of Thu 13:00, so the merge and W4 can move earlier if you agree.
