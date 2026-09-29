@@ -43,10 +43,17 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   useEffect(() => { if (stop) quizRef.current?.focus(); }, [stop]);
   // Phone: the code window sits above the state, and the quiz focus scrolls the body down past it. Once no quiz stop is
   // showing, each step (and the step after Check / Show me) brings the running line back into view, with the lines
-  // around it (scroll-margin in trace.css). A no-op while it is already in view.
+  // around it (scroll-margin in trace.css). A no-op while it is already in view. Only the body scrolls, and only up or
+  // down: scrollIntoView would also scroll the code box sideways and undo CodeView's scroll to the running part.
   useEffect(() => {
     if (medium || stop) return;
-    ref.current?.querySelector('.trace-replay-code li[aria-current="step"]')?.scrollIntoView({ block: 'nearest' });
+    const body = ref.current?.querySelector<HTMLElement>('.trace-replay-body');
+    const line = body?.querySelector<HTMLElement>('.trace-replay-code li[aria-current="step"]');
+    if (!body || !line) return;
+    const margin = parseFloat(getComputedStyle(line).scrollMarginTop) || 0;
+    const view = body.getBoundingClientRect(); const box = line.getBoundingClientRect();
+    if (box.top - margin < view.top) body.scrollTop -= view.top - (box.top - margin);
+    else if (box.bottom + margin > view.bottom) body.scrollTop += Math.min(box.bottom + margin - view.bottom, box.top - margin - view.top);
   }, [at, stop, medium]);
 
   const go = (target: number) => { setPlaying(false); setStopped(false); setSolved(''); setWrong(false); setGuess(''); setAt(Math.max(0, Math.min(target, gate.limit))); };

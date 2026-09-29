@@ -163,12 +163,12 @@ test('batch 2 interactions: E2 blank cells accepted, E3 event-row replay, E5 pri
 // Batch-2 review fixes, phone only (below 760 px the "→ line N" strip and the column headers are sticky).
 // P2 (WCAG 2.4.11): moving focus up the working space with Shift+Tab never leaves a box hidden under them, at 390 x 844
 // and at 720 x 450 (a 1440 x 900 laptop at 200% zoom). P3: after a quiz stop, stepping on keeps the running line in view.
-test('phone: Shift+Tab never hides a working-space box under the sticky headers; the replay keeps the running line in view after a quiz', async ({ page }, info) => {
+test('phone: Shift+Tab never hides a working-space box under the sticky headers; the replay keeps the running line in view after a quiz and never cuts its running part sideways', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'the sticky strip and headers exist only below 760 px');
   test.setTimeout(240_000);
   const learner = freshLearner(262); removeFixture = learner.remove;
   const seeded: Record<string, string> = {};
-  for (const id of ['posn-2560-q9', 'posn-2562-q2']) {
+  for (const id of ['posn-2560-q9', 'posn-2562-q2', 'posn-2560-q2']) {
     seeded[id] = posnSeeded(id).lesson; pinPosn(learner.classId, seeded[id]); open(learner.classId, seeded[id]);
   }
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
@@ -237,6 +237,30 @@ test('phone: Shift+Tab never hides a working-space box under the sticky headers;
     return line.top >= body.top && line.bottom <= body.bottom;
   });
   await expect.poll(inView).toBe(true);
+  await page.keyboard.press('Escape');
+
+  // Relief P3 (29 Sep): a step brings the running line into view by scrolling the body up or down only, so the code
+  // box keeps CodeView's sideways scroll. At 360 px the whole running part of 2560 Q2 line 7 (ch1++ at its end) stays
+  // inside the code box on every step of the free replay (it was cut by about 5 px when the page scrolled the line).
+  await page.setViewportSize({ width: 360, height: 780 });
+  const q560 = traceLessons.find(lesson => lesson.id === 'posn-2560-q2')!; const t560 = copyFor('th', q560);
+  await start(q560.id);
+  await page.getByRole('button', { name: t560.watchExample }).click();
+  const replay = page.locator('dialog.trace-replay[open]'); const next = replay.getByRole('button', { name: t560.next, exact: true });
+  // Pixels of the running part (<mark>) outside the code box's visible width; 0 when it is all in view.
+  const cut = () => replay.evaluate(element => {
+    const mark = element.querySelector('.trace-replay-code mark'); const box = element.querySelector<HTMLElement>('.trace-replay-code .trace-code-lines');
+    if (!mark || !box) return 0;
+    const part = mark.getBoundingClientRect(); const left = box.getBoundingClientRect().left + box.clientLeft;
+    return Math.max(0, Math.round(left - part.left), Math.round(part.right - (left + box.clientWidth)));
+  });
+  let steps = 0; let line7 = 0;
+  while (await next.isEnabled() && steps < 30) {
+    await next.click(); steps++;
+    await expect.poll(cut).toBe(0);
+    if (await replay.locator('.trace-replay-code li[aria-current="step"] .trace-ln').textContent() === '7') line7++;
+  }
+  expect(line7).toBeGreaterThan(1);
   await page.keyboard.press('Escape');
   expect(errors).toEqual([]);
 });
