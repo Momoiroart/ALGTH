@@ -7,7 +7,8 @@ import { ThemePreferences } from '../shell/ThemePreferences';
 import { Avatar } from './Avatar';
 import { LearnerText } from './LearnerText';
 import { Onboarding } from './Onboarding';
-import { countLessons, finishedLessons, nextLesson, upcomingPath, useCourseMap, type CourseMap, type LessonState, type MapLesson } from './courseMap';
+import { countLessons, finishedLessons, learnsElsewhere, nextLesson, upcomingPath, useCourseMap, type CourseMap, type LessonState, type MapLesson } from './courseMap';
+import { EmptyCourseMap, LearnsElsewhere } from './LearnsElsewhere';
 import { useStudentCopy } from './copy';
 import { levelFor, useHighlights, XP_PER_LEVEL, type Highlights } from './highlights';
 import './student.css';
@@ -37,6 +38,8 @@ function CourseMapView() {
   if (data.isPending) return <DataState loading/>;
   if (data.isError) return <DataState error retry={() => void data.refetch()}/>;
   const map = data.data;
+  // Every class learns on learn.algonova.id: say where the lessons are, not an empty map of zero counts.
+  if (learnsElsewhere(map)) return <LearnsElsewhere t={t}/>;
   const courseIds = classId ? map.classes.find(item => item.id === classId)?.courseIds ?? [] : map.courses.map(course => course.id);
   const modules = map.modules.filter(module => courseIds.includes(module.courseId));
   const moduleId = params.get('unit') ?? '';
@@ -139,7 +142,7 @@ function HomeSummary({ map, highlights }: { map: CourseMap; highlights?: Highlig
   const all = countLessons(map.lessons);
   const stars = map.lessons.filter(lesson => lesson.state === 'mastered').length;
   const unitName = (moduleId: string) => { const module = map.modules.find(item => item.id === moduleId); return module ? module.title[auth.locale] || module.title.en : ''; };
-  if (!map.lessons.length) return <DataState empty={t.noLessons}/>;
+  if (!map.lessons.length) return <EmptyCourseMap map={map} t={t}/>;
   return <>
     <div className="home-grid">
       <section className="next-card">

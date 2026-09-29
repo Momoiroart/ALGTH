@@ -1,9 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
-import { buildLessons, type CourseMap, type MapRow, type ProgressRow } from './courseMapModel';
+import { buildLessons, splitClasses, type ClassRow, type CourseMap, type MapRow, type ProgressRow } from './courseMapModel';
 
-export { countLessons, finishedLessons, nextLesson, upcomingPath, type CourseMap, type LessonState, type MapLesson } from './courseMapModel';
+export { countLessons, finishedLessons, learnsElsewhere, nextLesson, upcomingPath, type CourseMap, type LessonState, type MapLesson } from './courseMapModel';
+
+type Client = Pick<SupabaseClient, 'from'>;
+/** The student's classes, active or paused (a paused class keeps its lessons), split by where they learn: `here` feeds
+ * the course map; `elsewhere` (learn.algonova.id, no courses in this app) only lets the page say where the lessons are
+ * when no class learns here. RLS limits rows to the student's own. A backend without migration 20260930010000 has no
+ * learning_platform column (42703) and no class that learns elsewhere, so the map then asks without that column
+ * instead of failing to load. */
+export async function courseMapClasses(client: Client) {
+  const statuses = ['active', 'paused'];
+  const first = await client.from('classes').select('id,name,learning_platform').in('status', statuses);
+  const result = first.error?.code === '42703' ? await client.from('classes').select('id,name').in('status', statuses) : first;
+  if (result.error) return { error: result.error, here: [], elsewhere: [] };
+  return { error: null, ...splitClasses(result.data as ClassRow[]) };
+}
 
 export function useCourseMap() {
   const auth = useAuth();
@@ -14,7 +29,7 @@ export function useCourseMap() {
         client.rpc('get_my_course_map'),
         client.from('courses').select('id,slug,title').eq('published', true),
         client.from('modules').select('id,course_id,title,sort_order'),
-        client.from('classes').select('id,name').eq('status', 'active'),
+        courseMapClasses(client),
         client.from('class_courses').select('class_id,course_id'),
         client.from('lesson_progress').select('lesson_id,status,answer_revealed').eq('student_id', auth.session!.user.id),
       ]);
@@ -24,11 +39,12 @@ export function useCourseMap() {
       const lessons = buildLessons(rows, done, moduleOrder);
       const usedModules = new Set(lessons.map(lesson => lesson.moduleId));
       return {
-        classes: classes.data.map(item => ({ id: item.id, name: item.name, courseIds: classCourses.data.filter(link => link.class_id === item.id).map(link => link.course_id) })),
+        classes: classes.here.map(item => ({ id: item.id, name: item.name, courseIds: classCourses.data.filter(link => link.class_id === item.id).map(link => link.course_id) })),
+        elsewhere: classes.elsewhere,
         courses: courses.data.filter(course => lessons.some(lesson => lesson.courseId === course.id)),
         modules: modules.data.filter(module => usedModules.has(module.id)).map(module => ({ id: module.id, courseId: module.course_id, title: module.title, sortOrder: module.sort_order })).sort((a, b) => a.sortOrder - b.sortOrder),
         lessons,
-        byClass: new Map(classes.data.map(item => [item.id, buildLessons(rows, done, moduleOrder, item.id)])),
+        byClass: new Map(classes.here.map(item => [item.id, buildLessons(rows, done, moduleOrder, item.id)])),
       };
     },
   });

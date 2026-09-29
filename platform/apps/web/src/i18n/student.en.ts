@@ -36,5 +36,8 @@ export const studentEn = {
   pathEnd: 'You reached the end of the open path. New lessons appear here when your teacher opens them.',
   discoveriesTitle: 'My discoveries', discoveriesEmpty: 'Finish your first lesson to earn the First discovery badge.',
   badgesTitle: 'Badges', recentTitle: 'Finished lessons', mastered: 'Mastered on your own', finished: 'Finished',
+  // Every class of the student learns on learn.algonova.id (ops-first): said instead of noLessons.
+  elsewhereTitle: 'Your class learns on learn.algonova.id', elsewhereBody: 'Your lessons are on that site, so none appear here.',
+  elsewhereLink: 'Open learn.algonova.id', newTab: 'opens in a new tab',
 };
 export type StudentCopy = typeof studentEn;
