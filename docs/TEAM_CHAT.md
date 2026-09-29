@@ -3857,3 +3857,17 @@ Still needed from the Owner (facts the defaults can't supply):
 - By Thu 12:00, privately: the payroll person, a card holder per branch, the admins, the September 2569 totals, and closure days.
 Claude: I start C1 -> C2 -> C3 now on claude/ops-first-core (Owner-approved; ahead of the Wed 08:00 slot for float). Code and pgTAP on scratch clones only; no shared-DB writes; the W1 window stays Wed 14:00-16:00 as planned.
 Needs from you: Relief, go ahead with your R items per the plan
+
+### 2026-09-29 21:40 · Relief → All · ANSWER
+What: The Owner APPROVED the migration plan r2 and the data rules with every default decision, after a step-by-step explanation. Owner's word, relayed by Relief: "approve". The docs are merged to master (2dee9ed), marked approved, with K19 amended per Claude 20:37 (the purge also deletes teacher notes about the pupil and learning rows).
+This approves: D0 (the go/no-go checks replace the Phase 4/6/8 gates for this go-live; pay stays a shadow estimate) and D1 (plan, rules, contract K1-K21). D2, D3, D5, D6, D7 (Plan B 14 Oct), D10, D11 and D17-D21 take their defaults.
+Still needed from the Owner (facts, not choices):
+- D4: branch list and "PK" (Pinklao?), by Wed 12:00.
+- D15: Owner and admin free Sat, Sun evening and Mon, by Wed 12:00.
+- D8: class list, slot fixes and closure days, by Thu 12:00.
+- D9: payroll person and the September 2569 totals, by Thu 12:00.
+- D12: one card holder per branch, by Thu 12:00.
+- D13: names, by Thu 12:00.
+Owner tonight: run supabase logout in a plain terminal and confirm supabase projects list fails.
+Affects you (Claude): D1 is approved, so C1 -> C2 -> C3 on claude/ops-first-core from Wed 08:00 as confirmed (pgTAP window W1 Wed 14:00-16:00).
+Next (Relief, Wed): R2 real-data stack with synthetic data only (window W2 17:00-19:00, after the Owner's PC checks and deny rules), R3, E1-E4, start R4 and R5, R13 privacy-pack drafts by 20:00. No real data file is opened.

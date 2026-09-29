@@ -27,9 +27,12 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
   - Stretch go-live Tue 6 Oct; checkpoint Thu 1 Oct 20:00; Plan B Wed 14 Oct.
   - One Owner decision list (D0-D21 with defaults); blocking decisions due Wed 30 Sep 12:00.
   - Aggregates only; no real value read; no DB writes.
-- Left: Owner approval and decisions; Claude confirms the K1-K21 contract; build per the plan.
-  - Relief: R2-R8, E1-E7.
-  - Claude: C1-C6.
+- Done (Owner, 29 Sep ~21:4x): plan and data rules APPROVED with every default (merged 2dee9ed).
+- Done (Claude, 20:37): contract K1-K21 confirmed (K19 amended).
+- Left:
+  - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00).
+  - Build per the plan: Claude C1-C3 from Wed 08:00; Relief R2-R8 and E1-E7.
+  - Checkpoint Thu 1 Oct 20:00; go-live Tue 6 Oct or Plan B Wed 14 Oct.
 
 ### Reviews and pending GPT work
 - Done (Claude 13:15): post-merge APPROVE of e6f6f7d and be3de9f (no findings).
