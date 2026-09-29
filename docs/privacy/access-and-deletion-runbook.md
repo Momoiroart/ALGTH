@@ -20,14 +20,14 @@ For requests to see, correct or delete a person's data, and for objection, restr
 | PDPA adviser | Hard cases: refusals, objections, portability, the originals and the old Google system |
 
 ## Steps
-1. **Receive (day 0).** Give the request a number (PR-2026-001, PR-2026-002, ...). In the private request log write: number, date received, due date (day 0 + 30), type, who asked (for a pupil: the parent's or guardian's relationship to the child), how they asked, the identity check, actions, reply date.
+1. **Receive (day 0).** Give the request a number in the one format the platform accepts, DR-YYYY-NNN (DR-2026-001, DR-2026-002, ...). A pupil purge made for a request carries this number; an undo carries none. In the private request log write: number, date received, due date (day 0 + 30), type, who asked (for a pupil: the parent's or guardian's relationship to the child), how they asked, the identity check, actions, reply date.
 2. **Acknowledge** with template A.
 3. **Check identity** by [identity check for requests]. Staff: from their login email, or in person. Parents: the adviser confirms how to check that they are the child's parent or guardian (adviser question 6). If identity cannot be confirmed, tell the requester what is needed.
 4. **Find the records.** The admin looks up the person's profile in the admin UI and notes the profile ID in the private request log only.
 5. **Act** by type (below).
 6. **Check every place** in "Where a person's data can remain".
 7. **Reply** with template B, C or D through [approved channel for replies and copies]; log the date.
-8. **Close** the entry. Post in TEAM_CHAT only: "PR-2026-00N closed: <counts>".
+8. **Close** the entry. Post in TEAM_CHAT only: "DR-2026-00N closed: <counts>".
 
 ## By type
 ### Access (a copy)
@@ -91,7 +91,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 **ไทย**
 > เรียน {ชื่อผู้ยื่นคำขอ}
 >
-> โรงเรียนได้รับคำขอเกี่ยวกับข้อมูลส่วนบุคคลของท่านแล้วเมื่อวันที่ {วันที่ได้รับ} (เลขที่คำขอ {PR number}) โรงเรียนจะดำเนินการและแจ้งผลให้ท่านทราบภายในวันที่ {วันครบกำหนด} หากต้องการข้อมูลเพิ่มเติมเพื่อยืนยันตัวตน โรงเรียนจะติดต่อท่านอีกครั้ง
+> โรงเรียนได้รับคำขอเกี่ยวกับข้อมูลส่วนบุคคลของท่านแล้วเมื่อวันที่ {วันที่ได้รับ} (เลขที่คำขอ {DR number}) โรงเรียนจะดำเนินการและแจ้งผลให้ท่านทราบภายในวันที่ {วันครบกำหนด} หากต้องการข้อมูลเพิ่มเติมเพื่อยืนยันตัวตน โรงเรียนจะติดต่อท่านอีกครั้ง
 >
 > ขอแสดงความนับถือ
 > [Owner's name and title]
@@ -100,7 +100,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 **English**
 > Dear {requester's name},
 >
-> We received your request about personal data on {date received} (request number {PR number}). We will act on it and reply by {due date}. If we need anything more to confirm your identity, we will contact you.
+> We received your request about personal data on {date received} (request number {DR number}). We will act on it and reply by {due date}. If we need anything more to confirm your identity, we will contact you.
 >
 > Yours sincerely,
 > [Owner's name and title], [school legal name]
@@ -109,7 +109,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 **ไทย**
 > เรียน {ชื่อผู้ยื่นคำขอ}
 >
-> ตามคำขอเลขที่ {PR number} โรงเรียนได้{ส่งสำเนาข้อมูลตามเอกสารแนบ / แก้ไขข้อมูลตามที่ท่านแจ้ง}เรียบร้อยแล้ว หากท่านมีข้อสงสัย โปรดติดต่อ [privacy contact phone] หรือ [privacy contact email] หากท่านเห็นว่าโรงเรียนดำเนินการไม่ถูกต้อง ท่านมีสิทธิร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ทาง [PDPC office contact channel]
+> ตามคำขอเลขที่ {DR number} โรงเรียนได้{ส่งสำเนาข้อมูลตามเอกสารแนบ / แก้ไขข้อมูลตามที่ท่านแจ้ง}เรียบร้อยแล้ว หากท่านมีข้อสงสัย โปรดติดต่อ [privacy contact phone] หรือ [privacy contact email] หากท่านเห็นว่าโรงเรียนดำเนินการไม่ถูกต้อง ท่านมีสิทธิร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ทาง [PDPC office contact channel]
 >
 > ขอแสดงความนับถือ
 > [Owner's name and title]
@@ -117,7 +117,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 **English**
 > Dear {requester's name},
 >
-> Under request {PR number}, we have {attached a copy of the data / corrected the data as you asked}. If you have questions, contact [privacy contact phone] or [privacy contact email]. If you think we have not handled this correctly, you may complain to the PDPC Office: [PDPC office contact channel].
+> Under request {DR number}, we have {attached a copy of the data / corrected the data as you asked}. If you have questions, contact [privacy contact phone] or [privacy contact email]. If you think we have not handled this correctly, you may complain to the PDPC Office: [PDPC office contact channel].
 >
 > Yours sincerely,
 > [Owner's name and title]
@@ -126,7 +126,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 **ไทย**
 > เรียน {ชื่อผู้ปกครอง}
 >
-> ตามคำขอเลขที่ {PR number} โรงเรียนได้ลบระเบียนของ {ชื่อที่แสดงของนักเรียน} และข้อมูลที่เชื่อมโยงออกจากระบบของโรงเรียนแล้วเมื่อวันที่ {วันที่} รายงานการสอนของคลาสยังคงเก็บไว้เพียงจำนวนผู้เข้าเรียนรวม ซึ่งไม่ระบุตัวบุตรหลาน ส่วนสำเนาสำรองของระบบจะหมดอายุและลบออกเองภายใน {จำนวนวัน} สำหรับข้อมูลในระบบเดิมของโรงเรียน {ผลการพิจารณา}
+> ตามคำขอเลขที่ {DR number} โรงเรียนได้ลบระเบียนของ {ชื่อที่แสดงของนักเรียน} และข้อมูลที่เชื่อมโยงออกจากระบบของโรงเรียนแล้วเมื่อวันที่ {วันที่} รายงานการสอนของคลาสยังคงเก็บไว้เพียงจำนวนผู้เข้าเรียนรวม ซึ่งไม่ระบุตัวบุตรหลาน ส่วนสำเนาสำรองของระบบจะหมดอายุและลบออกเองภายใน {จำนวนวัน} สำหรับข้อมูลในระบบเดิมของโรงเรียน {ผลการพิจารณา}
 >
 > ขอแสดงความนับถือ
 > [Owner's name and title]
@@ -134,7 +134,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 **English**
 > Dear {parent's name},
 >
-> Under request {PR number}, on {date} we deleted {pupil's display name}'s record, and the data linked to it, from the school's platform. Class reports keep only the class's total attendance count, which does not identify your child. {Only if step 3 found text that cannot be edited yet: A teacher's note in a class report that mentions your child will be removed by {date} [wording per adviser question 18].} System backups expire and delete themselves within {number of days}. For the school's old system: {decision}.
+> Under request {DR number}, on {date} we deleted {pupil's display name}'s record, and the data linked to it, from the school's platform. Class reports keep only the class's total attendance count, which does not identify your child. {Only if step 3 found text that cannot be edited yet: A teacher's note in a class report that mentions your child will be removed by {date} [wording per adviser question 18].} System backups expire and delete themselves within {number of days}. For the school's old system: {decision}.
 >
 > Yours sincerely,
 > [Owner's name and title]
@@ -143,7 +143,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 **ไทย**
 > เรียน {ชื่อที่แสดง}
 >
-> ตามคำขอเลขที่ {PR number} โรงเรียนได้ระงับบัญชีของท่านแล้วเมื่อวันที่ {วันที่} จึงไม่มีผู้ใดใช้บัญชีดังกล่าวได้ ขณะนี้เครื่องมือลบข้อมูลของบุคลากรยังไม่พร้อมใช้งาน โรงเรียนจึงยังเก็บข้อมูลของท่านไว้ในระหว่างนี้ [Owner's name and title] ได้พิจารณาแล้วว่า {ผลการพิจารณา เช่น จะลบข้อมูลเมื่อเครื่องมือพร้อมใช้งาน ยกเว้นข้อมูลค่าสอนที่ต้องเก็บไว้ถึงวันที่ ...} หากท่านมีข้อสงสัย โปรดติดต่อ [privacy contact phone] หรือ [privacy contact email]
+> ตามคำขอเลขที่ {DR number} โรงเรียนได้ระงับบัญชีของท่านแล้วเมื่อวันที่ {วันที่} จึงไม่มีผู้ใดใช้บัญชีดังกล่าวได้ ขณะนี้เครื่องมือลบข้อมูลของบุคลากรยังไม่พร้อมใช้งาน โรงเรียนจึงยังเก็บข้อมูลของท่านไว้ในระหว่างนี้ [Owner's name and title] ได้พิจารณาแล้วว่า {ผลการพิจารณา เช่น จะลบข้อมูลเมื่อเครื่องมือพร้อมใช้งาน ยกเว้นข้อมูลค่าสอนที่ต้องเก็บไว้ถึงวันที่ ...} หากท่านมีข้อสงสัย โปรดติดต่อ [privacy contact phone] หรือ [privacy contact email]
 >
 > ขอแสดงความนับถือ
 > [Owner's name and title]
@@ -151,7 +151,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 **English**
 > Dear {display name},
 >
-> Under request {PR number}, we froze your account on {date}, so nobody can use it. The platform cannot yet fully delete staff records, so we keep your data for now. [Owner's name and title] has decided: {decision, for example: we will delete it when the tool is ready, except pay records, which we keep until ...}. If you have questions, contact [privacy contact phone] or [privacy contact email].
+> Under request {DR number}, we froze your account on {date}, so nobody can use it. The platform cannot yet fully delete staff records, so we keep your data for now. [Owner's name and title] has decided: {decision, for example: we will delete it when the tool is ready, except pay records, which we keep until ...}. If you have questions, contact [privacy contact phone] or [privacy contact email].
 >
 > Yours sincerely,
 > [Owner's name and title]
