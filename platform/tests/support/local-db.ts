@@ -1,7 +1,9 @@
 import { execFileSync } from 'node:child_process';
+import { assertDemoTarget } from '../../scripts/demo-target.mjs';
 
 // LOCAL DEVELOPMENT ONLY. Runs SQL as the database owner inside the local Docker Supabase
-// container, for browser-test fixtures. It can never reach the hosted project.
+// container, for browser-test fixtures. It can never reach the hosted project, and it refuses a
+// database with the real-data marker or a container that is not the demo stack's (DATA_RULES rule 9).
 const container = 'supabase_db_algorithmics-thailand';
 
 export const seedPassword = 'LocalDemo!2026';
@@ -18,6 +20,7 @@ export const fixtureId = (prefix: string, suffix: number) => `${prefix}-0000-400
 export const fixtureUsername = (kind: string, slot: number) => `demo.${kind}.${runner}.${slot}`;
 
 export function runLocalSql(sql: string) {
+  assertDemoTarget({ container, database: 'postgres' });
   const env = { ...process.env };
   if (process.platform === 'win32') env.PATH = `C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH ?? ''}`;
   execFileSync('docker', ['exec', '-i', container, 'psql', '-U', 'postgres', '-d', 'postgres', '-q', '-v', 'ON_ERROR_STOP=1'], { input: `begin;\n${sql}\ncommit;`, env, stdio: ['pipe', 'ignore', 'pipe'] });
@@ -25,6 +28,7 @@ export function runLocalSql(sql: string) {
 
 /** Reads one value (first column of the first row, as text) from the local database. Test assertions only. */
 export function readLocalSql(sql: string) {
+  assertDemoTarget({ container, database: 'postgres' });
   const env = { ...process.env };
   if (process.platform === 'win32') env.PATH = `C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH ?? ''}`;
   return execFileSync('docker', ['exec', '-i', container, 'psql', '-U', 'postgres', '-d', 'postgres', '-At', '-v', 'ON_ERROR_STOP=1'], { input: sql, env, encoding: 'utf8' }).trim().split('\n')[0] ?? '';

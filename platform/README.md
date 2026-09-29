@@ -40,6 +40,8 @@ Use the same `npm exec --yes --package=pnpm@10.34.5 --` prefix if pnpm is not on
 
 Use `pnpm db:status` for a key-free status summary and `pnpm db:stop` to stop the stack while retaining local Docker volumes.
 
+Test and review tooling runs only on the local demo stack (DATA_RULES rules 3 and 9). `scripts/demo-target.mjs` (`assertDemoTarget`) refuses, once per process and failing closed, a database whose `public.ops_settings` has a `real_data_marker` (for `db:reset`, every database in the demo cluster, because reset removes the whole volume), a database container that is not `supabase_db_<project_id>` publishing the `[db]` port on loopback, an API URL off the `[api]` port (both ports read from `supabase/config.toml`), any other running `supabase_*` stack (one local stack at a time), and a `.env*` file in `platform/` or `platform/supabase/` that sets a `SUPABASE_` variable. Every script that launches the Supabase CLI passes `--workdir` and strips `SUPABASE_` variables from its environment (`supabaseCliArgs`, `supabaseCliEnv`), so the CLI acts on the stack `config.toml` names, the one the guard checked. It guards `db:reset`, `test:db`, `db:lint`, `env:local`, `db:start` (before start: no other stack, no redirecting `.env`; after: its env step), the Playwright test server (every Playwright config, including review packs), `tests/support/local-db.ts`, the race and check scripts in `scripts/`, and the Edge integration scripts.
+
 ## Boundaries
 
 - `apps/web`: React + TypeScript, Vite, React Router and TanStack Query; all visible copy is in `src/i18n/{th,en}.ts`.

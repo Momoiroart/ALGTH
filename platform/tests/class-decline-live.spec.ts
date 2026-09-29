@@ -1,11 +1,13 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { assertDemoTarget } from '../scripts/demo-target.mjs';
 import { demoOrg, fixtureId, fixtureUsername, runLocalSql, seedPassword } from './support/local-db';
 
 // Real local Supabase regression. Run only in the coordinated DB writer window.
 // IDs are reserved for this suite; never reset an unknown account or Owner class.
 const admin = '00000000-0000-4000-8000-000000000001';
 const readSql = (sql: string) => {
+  assertDemoTarget({ container: 'supabase_db_algorithmics-thailand', database: 'postgres' });
   const env = { ...process.env };
   if (process.platform === 'win32') env.PATH = `C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH ?? ''}`;
   return execFileSync('docker', ['exec', '-i', 'supabase_db_algorithmics-thailand', 'psql', '-U', 'postgres', '-d', 'postgres', '-X', '-At', '-v', 'ON_ERROR_STOP=1'],

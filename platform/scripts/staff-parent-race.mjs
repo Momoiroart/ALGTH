@@ -6,6 +6,7 @@
 // for ordering, and removes its fixtures afterwards.
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
+import { assertDemoTarget } from './demo-target.mjs';
 
 const dbIndex = process.argv.indexOf('--db');
 const db = dbIndex > 0 ? process.argv[dbIndex + 1] : '';
@@ -13,6 +14,7 @@ if (!db) throw new Error('Pass --db <database>.');
 if (db === 'postgres' && !process.argv.includes('--local-exclusive')) throw new Error('The shared database needs --local-exclusive (your own writer window).');
 const docker = process.platform === 'win32' ? 'C:/Program Files/Docker/Docker/resources/bin/docker.exe' : 'docker';
 const base = ['exec', '-i', 'supabase_db_algorithmics-thailand', 'psql', '-U', 'postgres', '-d', db, '-X', '-qAt'];
+assertDemoTarget({ container: 'supabase_db_algorithmics-thailand', database: db });   // DATA_RULES rule 9
 const org = '11111111-1111-4111-8111-111111111111';
 const admin = '00000000-0000-4000-8000-000000000001';
 const teacherA = '00000000-0000-4000-8000-000000000002';
