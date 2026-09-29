@@ -178,11 +178,12 @@ node scripts/migration/cli.ts apply --run <run folder> --step teachers|rooms|cla
 ## R14 cutover line
 
 ```powershell
-node scripts/migration/cli.ts cutover --go-live 2026-10-06 --target real-data|production|test
+node scripts/migration/cli.ts cutover --run <run folder> --target real-data|production|test
 ```
 
-- Sets the school's cutover line T (ops_settings.cutover_at) to 00:00 Bangkok on the go-live day through `set_ops_settings`, with pay locks kept off (D9), as the signed-in admin. Until then cutover_at is NULL and the date-rule backstop is off.
-- A write, so a listed production target is allowed only from the day before go-live (the Monday load), after its typed project ref and marker check.
+- Sets the school's cutover line T (ops_settings.cutover_at) to 00:00 Bangkok on the run's go-live day through `set_ops_settings`, with pay locks kept off (D9), as the signed-in admin. Until then cutover_at is NULL and the date-rule backstop is off.
+- The date comes from the run's load plan, never typed: a wrong date would move T, and would open production early. Like apply, a run folder under the real-data root reaches only listed targets, and a synthetic one never does.
+- A write, so a listed production target is allowed only from the day before that go-live (the Monday load), after its typed project ref and marker check.
 - The saved row is checked (T and pay locks off) and never printed; the output is `cutover.checked 1`. Run it before `verify`, which then shows `verify.cutover_is_go_live 1`.
 
 ## R16 orphan sweep
@@ -191,4 +192,4 @@ node scripts/migration/cli.ts cutover --go-live 2026-10-06 --target real-data|pr
 node scripts/migration/cli.ts sweep-orphans --target production|real-data|test
 ```
 
-- The remedy when `health.nologin_orphans_must_be_0` is above 0: no-login Auth users that have had no profile for over an hour (E5 stopped between creating and recording them). It calls the admin Edge function `sweep-nologin-orphans` (at most 100 a call) and prints `orphans.removed` and `orphans.failed`, never an ID. Run it again while failed is above 0. Like `health`, a listed production target works on any day.
+- The remedy when `health.nologin_orphans_must_be_0` is above 0: no-login Auth users that have had no profile for over an hour (E5 stopped between creating and recording them). It calls the admin Edge function `sweep-nologin-orphans` (at most 100 a call) and prints `orphans.removed` and `orphans.failed`, never an ID. Run it again while failed is above 0 or removed is 100. A reply of any other shape is `edge_failed`. Like `health`, a listed production target works on any day.

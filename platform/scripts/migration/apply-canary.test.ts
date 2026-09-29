@@ -20,7 +20,8 @@ const temp = mkdtempSync(join(tmpdir(), 'migration-test-'));
 const token = Array.from(randomBytes(10), byte => String.fromCharCode(97 + byte % 26)).join('');
 const mark = (label: string) => `mk${label}${token}`;
 let server: Server, url = '', mode: 'ok' | 'marked' | 'error' | 'clean' = 'ok';
-let healthReply: unknown = null, cutoverReply: unknown = null, roomsReply: unknown = [], onBegin: (() => void) | null = null;
+let healthReply: unknown = null, cutoverReply: unknown = null, cutoverBody: unknown = null, roomsReply: unknown = [], onBegin: (() => void) | null = null;
+let sweepReply: unknown = undefined;
 const PEOPLE = ['a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002'];
 const seen: string[] = [];
 
@@ -45,8 +46,8 @@ beforeAll(async () => {
       if (path === '/rest/v1/rpc/undo_migration_run') return send(200, { classes: 1, rooms: 0, links: 1, people: [PEOPLE[0], PEOPLE[1], mark('person')] });
       // R16: a failing check, a registered key with a bad value and a marked key the CLI does not know.
       if (path === '/rest/v1/rpc/ops_health') return send(200, healthReply);
-      if (path === '/rest/v1/rpc/set_ops_settings') return send(200, cutoverReply);
-      if (path === '/functions/v1/sweep-nologin-orphans') return send(200, { ok: true, deleted: 2, failed: [PEOPLE[0], mark('orphan')] });
+      if (path === '/rest/v1/rpc/set_ops_settings') { cutoverBody = JSON.parse(body); return send(200, cutoverReply); }
+      if (path === '/functions/v1/sweep-nologin-orphans') return send(200, sweepReply === undefined ? { ok: true, deleted: 2, failed: [PEOPLE[0], mark('orphan')] } : sweepReply);
       if (path === '/functions/v1/remove-nologin-people') return send(200, { removed: [PEOPLE[0]], failed: [{ user_id: PEOPLE[1], code: mark('code') }] });
       if (path === '/rest/v1/rpc/import_link_teachers') {
         if (mode === 'error') return send(409, { code: '23505', message: `Key (email)=(${mark('dberror')})`, details: mark('details'), hint: mark('hint') });
@@ -345,7 +346,8 @@ describe('R16 canary: health', { timeout: 60_000 }, () => {
 });
 
 describe('R14 canary: cutover (Claude 03:13 R14 P2 #3)', { timeout: 60_000 }, () => {
-  const cutover = (extra: string[] = ['--go-live', '2026-10-06']) => cliRun(['cutover', ...extra, '--url', url, '--anon-key', 'synthetic-anon-key-000000']);
+  const folder = runFolder('run-cutover');
+  const cutover = (extra: string[] = ['--run', folder]) => cliRun(['cutover', ...extra, '--url', url, '--anon-key', 'synthetic-anon-key-000000']);
   it('sets T to 00:00 Bangkok on the go-live day with pay locks off, checks the saved row and prints no value of it', async () => {
     mode = 'ok';
     cutoverReply = { org_id: mark('org'), cutover_at: '2026-10-05T17:00:00+00:00', pay_locks_enabled: false, imports_enabled: false,
@@ -353,14 +355,16 @@ describe('R14 canary: cutover (Claude 03:13 R14 P2 #3)', { timeout: 60_000 }, ()
     const before = seen.length;
     expect(await cutover()).toEqual({ status: 0, out: ['cutover.checked 1', 'ok'], err: [] });
     expect(seen.slice(before)).toEqual(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'POST /rest/v1/rpc/set_ops_settings', 'POST /auth/v1/logout']);
+    // T from the run's load plan (go-live 2026-10-06), at 00:00 Bangkok, with pay locks off (Claude 05:07 P3).
+    expect(cutoverBody).toEqual({ p_cutover_at: '2026-10-06T00:00:00+07:00', p_pay_locks_enabled: false });
   });
-  it('refuses a saved row that does not match, and a missing or impossible date before it signs in', async () => {
+  it('refuses a saved row that does not match, and a missing run or a typed date before it signs in', async () => {
     for (const reply of [{ cutover_at: '2026-10-06T00:00:00+00:00', pay_locks_enabled: false }, { cutover_at: '2026-10-05T17:00:00Z', pay_locks_enabled: true }, null]) {
       cutoverReply = reply;
       expect(await cutover(), JSON.stringify(reply)).toEqual({ status: 1, out: [], err: ['error db_request_failed'] });
     }
     const before = seen.length;
-    for (const extra of [[], ['--go-live', '2026-02-30'], ['--go-live', '6 Oct']]) expect(await cutover(extra)).toEqual({ status: 1, out: [], err: ['error usage'] });
+    for (const extra of [[], ['--go-live', '2026-10-06'], ['--run', folder, '--go-live', '2026-10-06']]) expect(await cutover(extra)).toEqual({ status: 1, out: [], err: ['error usage'] });
     expect(seen.length, 'no request reached the target').toBe(before);
   });
 });
@@ -372,5 +376,15 @@ describe('R16 canary: sweep-orphans (Claude 03:13 runbook P3)', { timeout: 60_00
     expect(await cliRun(['sweep-orphans', '--url', url, '--anon-key', 'synthetic-anon-key-000000']))
       .toEqual({ status: 0, out: ['orphans.failed 2', 'orphans.removed 2', 'ok'], err: [] });
     expect(seen.slice(before)).toEqual(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'POST /functions/v1/sweep-nologin-orphans', 'POST /auth/v1/logout']);
+  });
+  it('refuses a reply of another shape without a crash, and signs out (Claude 05:07 P3)', async () => {
+    for (const reply of [null, [], { ok: true }, { ok: true, deleted: -1, failed: [] }, { ok: true, deleted: 1.5, failed: [] }, { ok: true, deleted: 1, failed: 'x' }]) {
+      sweepReply = reply;
+      const before = seen.length;
+      expect(await cliRun(['sweep-orphans', '--url', url, '--anon-key', 'synthetic-anon-key-000000']), JSON.stringify(reply))
+        .toEqual({ status: 1, out: [], err: ['error edge_failed'] });
+      expect(seen.slice(before).at(-1)).toBe('POST /auth/v1/logout');
+    }
+    sweepReply = undefined;
   });
 });

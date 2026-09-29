@@ -38,7 +38,8 @@ async function writeJson(path: string, value: unknown) {
 const targetId = (url: string) => createHash('sha256').update(url).digest('hex').slice(0, 16);
 
 /** A projected run: its folder (real path), whether it is real, the load plan and its SHA-256, the manifest and the decisions. */
-async function openProjectedRun(folderArg: string | undefined, places: Places) {
+/** A run folder's load plan and manifest, checked against each other (plan_changed otherwise). */
+async function openRunPlan(folderArg: string | undefined, places: Places) {
   if (!folderArg) throw new MigrationError('usage');
   const folder = await realpath(folderArg);
   // Real by default: only a run folder under a synthetic root (the temp folder) counts as synthetic.
@@ -51,12 +52,18 @@ async function openProjectedRun(folderArg: string | undefined, places: Places) {
     || !plan.classes.every(row => Array.isArray(row?.parts?.days))
     || typeof manifest.ref_key_fingerprint !== 'string' || !/^[0-9a-f]{16}$/.test(manifest.ref_key_fingerprint)
     || manifest.load_plan_sha256 !== planSha) throw new MigrationError('plan_changed');
+  return { folder, real, plan, planSha, files: manifest.files, fingerprint: manifest.ref_key_fingerprint };
+}
+
+/** A run folder with its workbook decisions read back and checked. */
+async function openProjectedRun(folderArg: string | undefined, places: Places) {
+  const run = await openRunPlan(folderArg, places);
   const decisions: Partial<Record<TabKey, Map<string, Record<string, string>>>> = {};
   for (const tab of Object.keys(TABS) as TabKey[]) {
-    if (TABS[tab].decisions.length) decisions[tab] = await readDecisions(join(folder, 'workbook', `${TABS[tab].name}.csv`), TABS[tab], VALIDATORS[tab]);
+    if (TABS[tab].decisions.length) decisions[tab] = await readDecisions(join(run.folder, 'workbook', `${TABS[tab].name}.csv`), TABS[tab], VALIDATORS[tab]);
   }
-  checkDecisionRows(plan, decisions);
-  return { folder, real, plan, planSha, files: manifest.files, fingerprint: manifest.ref_key_fingerprint, decisions };
+  checkDecisionRows(run.plan, decisions);
+  return { ...run, decisions };
 }
 
 /**
@@ -362,17 +369,19 @@ export async function healthCommand(io: Io, args: readonly string[], places: Pla
 }
 
 /**
- * `cutover --go-live YYYY-MM-DD (--target NAME | --target test | --url URL --anon-key KEY)`: sets the school's cutover
- * line T to 00:00 Bangkok on the go-live day through set_ops_settings, pay locks off (D9), as the signed-in admin
- * (Claude 30 Sep 03:13 R14 P2 #3). Before it, cutover_at is NULL and the date-rule backstop is off. It is a write, so
- * production is allowed only from the day before go-live. The reply row is checked, never printed: cutover.checked 1.
+ * `cutover --run RUN (--target NAME | --target test | --url URL --anon-key KEY)`: sets the school's cutover line T to
+ * 00:00 Bangkok on the run's go-live day through set_ops_settings, pay locks off (D9), as the signed-in admin (Claude
+ * 30 Sep 03:13 R14 P2 #3). The date comes from the run's load plan and is never typed (Claude 05:07 P3): a wrong date
+ * would move T, and would also open production early. Before it, cutover_at is NULL and the date-rule backstop is off.
+ * It is a write, so production is allowed only from the day before that go-live. The reply row is checked, never
+ * printed: cutover.checked 1.
  */
 export async function cutoverCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
-  const values = options(args, ['target', 'url', 'anon-key', 'go-live']);
-  const goLive = values['go-live'] ?? '';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(goLive) || addDays(goLive, 0) !== goLive) throw new MigrationError('usage');
-  const real = values.target !== undefined && values.target !== 'test';
-  const { session } = await connect(real, values, places, { today: bangkokToday(now), goLive });
+  const values = options(args, ['run', 'target', 'url', 'anon-key']);
+  const run = await openRunPlan(values.run, places);
+  const goLive = run.plan.go_live;
+  if (typeof goLive !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(goLive) || addDays(goLive, 0) !== goLive) throw new MigrationError('plan_changed');
+  const { session } = await connect(run.real, values, places, { today: bangkokToday(now), goLive });
   const at = `${goLive}T00:00:00+07:00`;
   try {
     const row = await session.rpc<unknown>('set_ops_settings', { p_cutover_at: at, p_pay_locks_enabled: false });
@@ -389,18 +398,20 @@ export async function cutoverCommand(io: Io, args: readonly string[], places: Pl
  * `sweep-orphans (--target NAME | --target test | --url URL --anon-key KEY)`: the health check's remedy for
  * nologin_orphans_must_be_0 (Claude 30 Sep 03:13 R16 runbook P3). It calls the admin Edge function
  * sweep-nologin-orphans, which deletes no-login Auth users that have had no profile for over an hour (at most 100
- * a call), and prints counts only: orphans.removed and orphans.failed. Run it again while failed is above 0.
+ * a call), and prints counts only: orphans.removed and orphans.failed. Run it again while failed is above 0 or removed
+ * is 100. A reply of any other shape is edge_failed (Claude 05:07 P3).
  */
 export async function sweepOrphansCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
   const values = options(args, ['target', 'url', 'anon-key']);
   const real = values.target !== undefined && values.target !== 'test';
   const { session } = await connect(real, values, places, healthWhen(now));
-  let removed: unknown, failed: unknown;
+  let reply: unknown;
   try {
-    ({ deleted: removed, failed } = await session.edge<{ deleted?: unknown; failed?: unknown }>('sweep-nologin-orphans', {}));
+    reply = await session.edge<unknown>('sweep-nologin-orphans', {});
   } finally {
     await session.signOut();
   }
+  const { deleted: removed, failed } = (reply !== null && typeof reply === 'object' && !Array.isArray(reply) ? reply : {}) as { deleted?: unknown; failed?: unknown };
   if (!Number.isSafeInteger(removed) || (removed as number) < 0 || !Array.isArray(failed)) throw new MigrationError('edge_failed');
   const counts = new Counts();
   counts.add('orphans.removed', removed as number);

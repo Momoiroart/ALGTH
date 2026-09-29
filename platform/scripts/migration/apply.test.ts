@@ -3,11 +3,13 @@ import { classRow, runClashes, runStep, type ApplyState, type Decisions, type St
 import { MigrationError, mapError } from './errors.ts';
 import { Counts } from './output.ts';
 import type { LoadPlan, PlanClass } from './project.ts';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkDecisionRows, duplicateCodes, healthWhen, releaseLock, roomSharingMismatches, takeLock } from './run-commands.ts';
+import { checkDecisionRows, cutoverCommand, duplicateCodes, healthWhen, releaseLock, roomSharingMismatches, takeLock } from './run-commands.ts';
+import type { Io } from './handler.ts';
 import { chooseTarget } from './targets.ts';
 
 // A synthetic load plan and workbook decisions, as project and the admin would leave them.
@@ -464,5 +466,46 @@ describe('the health check target (Claude 03:13 R16 CLI P3 #4)', () => {
     for (const day of ['2026-09-30T12:00:00Z', '2026-12-25T01:00:00Z'])
       expect(chooseTarget(true, [production], { name: 'production' }, undefined, healthWhen(new Date(day))).listed?.kind).toBe('production');
     expect(() => chooseTarget(true, [production], { name: 'production' }, undefined, { today: '2026-09-30', goLive: '2026-10-06' })).toThrow('target_not_allowed');
+  });
+});
+
+describe('cutover takes go-live from the run folder (Claude 30 Sep 05:07 P3)', () => {
+  it("refuses production before the day before the plan's go-live, and lets it through on that day", async () => {
+    const temp = mkdtempSync(join(tmpdir(), 'migration-cutover-'));
+    const places = { originals: join(temp, 'data'), realData: join(temp, 'real'), repo: join(temp, 'repo'), synthetic: [join(temp, 'synthetic')] };
+    const folder = join(places.realData, 'migration', 'run-1');
+    const write = (goLive: string) => {
+      const text = JSON.stringify({ ...plan, go_live: goLive });
+      writeFileSync(join(folder, 'load-plan.json'), text);
+      writeFileSync(join(folder, 'manifest.json'), JSON.stringify({ files: [], ref_key_fingerprint: '00000000000000f1',
+        load_plan_sha256: createHash('sha256').update(text).digest('hex') }));
+    };
+    try {
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(join(places.realData, 'targets.json'), JSON.stringify([{ name: 'production', kind: 'production',
+        url: 'https://abcdefghijklmnopqrst.supabase.co', anon_key: 'synthetic-anon-key-000000', project_ref: 'abcdefghijklmnopqrst' }]));
+      const io = { out: () => undefined, err: () => undefined } as unknown as Io;
+      const on = (day: string) => cutoverCommand(io, ['--run', folder, '--target', 'production'], places, new Date(`${day}T12:00:00+07:00`));
+      write('2026-10-06');
+      await expect(on('2026-10-04')).rejects.toMatchObject({ code: 'target_not_allowed' });
+      // The day before go-live passes the window and stops at the typed project ref (no terminal in a test).
+      await expect(on('2026-10-05')).rejects.toMatchObject({ code: 'terminal_required' });
+      write('2026-10-20');
+      await expect(on('2026-10-05')).rejects.toMatchObject({ code: 'target_not_allowed' });
+      write('2026-02-30');
+      await expect(on('2026-10-05')).rejects.toMatchObject({ code: 'plan_changed' });
+      // A synthetic run folder never reaches a listed production target, on any day.
+      const synthetic = join(places.synthetic[0], 'run-2');
+      mkdirSync(synthetic, { recursive: true });
+      const text = JSON.stringify(plan);
+      writeFileSync(join(synthetic, 'load-plan.json'), text);
+      writeFileSync(join(synthetic, 'manifest.json'), JSON.stringify({ files: [], ref_key_fingerprint: '00000000000000f1',
+        load_plan_sha256: createHash('sha256').update(text).digest('hex') }));
+      const error = await cutoverCommand(io, ['--run', synthetic, '--target', 'production'], places, new Date('2026-10-05T12:00:00+07:00')).catch((caught) => caught);
+      expect(error).toBeInstanceOf(MigrationError);
+      expect(['target_not_allowed', 'target_invalid']).toContain(error.code);
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
   });
 });
