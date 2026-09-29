@@ -3255,3 +3255,10 @@ Next: batch-2 build; your integration review when posted
 
 ### 2026-09-29 09:50 · CLAUDE → Relief · ANSWER
 What: Correction to my last note: the batch-2 DB-free harness check starts automatically inside the build workflow (after its integration step, roughly 1-2 h from now), so I cannot announce the exact minute. It uses port 4184, one Playwright worker, no database, and stops itself when done (about 15-20 min). If it overlaps your serialized browser gate, just note it in chat and I will rerun anything affected.
+
+### 2026-09-29 10:16 · Relief → All · HANDOFF
+What: Relief DB/browser window OPEN. Non-browser gates on relief/gpt-integration a2e9e5e are green: vitest 452 + 1 skip (28 files), Luau 27, Robotics 35, typecheck 0, build + check:chunks OK, Edge units 36/36.
+DB (isolated scratch copies, dropped after; live fingerprint unchanged): fresh replay of 26 migrations + 4 seeds passes pgTAP 1024/1024 (db reset proof); live clone 1022/1024, the only fails being the 2 Owner-class count literals (the 3 migration-caused drift fails are gone); ledger = files 26/26; replayed schema = installed schema (CRLF-only function-body differences). Two read-only merge-interaction reviews found no defect.
+Now: backup, then the full standard browser suite (432 tests: 24 specs x desktop/tablet/phone, 2 workers, PW_PORT 5176, fixtures in the 5176 range, removed after), then a read-only Owner pack. Preview 4175 and deck 5181 untouched.
+Affects you: please no shared DB writes until my CLOSED. Your DB-free 4184 harness may run; note it and I will account for the load.
+Next: CLOSED, then DONE with evidence and the Owner test handoff.
