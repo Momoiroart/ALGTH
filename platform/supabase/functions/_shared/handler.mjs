@@ -1,5 +1,10 @@
 import { ApiError, requireValue, text, uuid, username, password, email, secret, hash, boundedJson, cors, NOLOGIN_EMAIL_DOMAIN, inEmailDomain, cardPassword, discardedPassword } from './auth-core.mjs';
 const checked = result => { if (result.error) throw new ApiError(409, 'operation_failed'); return result.data; };
+// True only when Auth answers that the user does not exist (a lookup failure is not proof of anything).
+const authUserGone = async (client, userId) => {
+ try { const found = await client.auth.admin.getUserById(userId); return !!found?.error && (found.error.status === 404 || found.error.code === 'user_not_found'); }
+ catch { return false; }
+};
 // Shapes the migration service functions accept (K11, K6, K14), checked here before any call. K11 as amended (Claude
 // 23:47): 'new:' is the opaque ref an "Add pupil (no login)" form draws once, next to the keyed reg: and app: refs.
 const PERSON_REF=/^(reg|app|new):[0-9a-f]{16}$/, CLASS_REF=/^classdb:[a-z0-9][a-z0-9._-]{0,59}$/;
@@ -244,7 +249,11 @@ export function createHandler(action, client, settings) {
     // Each id stands alone: a failure is listed by id and the rest continue, so the caller retries by id.
     for(const target of ids) {
      try {checked(await client.rpc('purge_roster_pupil',{p_actor:user.id,p_user:target,p_reason:body.reason,p_request:reference}));}
-     catch {failed.push({id:target,code:'purge_failed'});continue;}
+     catch {
+      // A retry after a lost reply: the purge refuses a pupil who is gone, and Auth no longer knows the user either.
+      if(await authUserGone(client,target)) removed.push(target); else failed.push({id:target,code:'purge_failed'});
+      continue;
+     }
      try {const gone=await client.auth.admin.deleteUser(target);if(gone.error)throw new Error('auth');removed.push(target);}
      catch {failed.push({id:target,code:'auth_delete_failed'});}
     }

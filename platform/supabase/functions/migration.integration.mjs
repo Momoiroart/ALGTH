@@ -1,18 +1,21 @@
 // W3 (Relief R7; MIGRATION_PLAN 7.5, V1/V2, K12): explicit local-only synthetic integration of the migration Edge
 // functions on the demo stack, once W4 has installed C1-C3, R5/R6 and C5. Never prints tokens, passwords, addresses or
-// provider errors. Run: node supabase/functions/migration.integration.mjs (from platform/, with functions served).
+// provider errors. Run: node supabase/functions/migration.integration.mjs (from platform/, with functions served). Needs
+// Claude's C6 (scripts/demo-target.mjs): until C6 merges the import fails, so the script cannot run anywhere.
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createRequire} from 'node:module';
 import {dirname,join} from 'node:path';
+import {assertDemoTarget,supabaseCliArgs,supabaseCliEnv} from '../../scripts/demo-target.mjs';
 const require=createRequire(new URL('../../package.json',import.meta.url));
 const webRequire=createRequire(new URL('../../apps/web/package.json',import.meta.url));
 const {createClient}=webRequire('@supabase/supabase-js');
 const manifestPath=require.resolve('supabase/package.json');const manifest=require(manifestPath);
-const {stdout}=await promisify(execFile)(process.execPath,[join(dirname(manifestPath),manifest.bin.supabase),'status','--output','json'],{cwd:new URL('../..',import.meta.url),windowsHide:true});
+const {stdout}=await promisify(execFile)(process.execPath,[join(dirname(manifestPath),manifest.bin.supabase),...supabaseCliArgs(['status','--output','json'])],{cwd:new URL('../..',import.meta.url),env:supabaseCliEnv(),windowsHide:true});// config.toml's stack only
 let info;try{info=JSON.parse(stdout)}catch{throw new Error('Local CLI status unavailable')}
 assert.ok(['127.0.0.1','localhost','[::1]'].includes(new URL(info.API_URL).hostname),'Local backend required');
+assertDemoTarget({apiUrl:info.API_URL});// demo stack only, no real-data marker (DATA_RULES rule 9)
 const publicKey=info.ANON_KEY;const service=createClient(info.API_URL,info.SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const client=()=>createClient(info.API_URL,publicKey,{auth:{persistSession:false,autoRefreshToken:false}});
 async function login(email,password='LocalDemo!2026'){const c=client();const result=await c.auth.signInWithPassword({email,password});assert.ok(!result.error,'Synthetic login failed');return result.data.session.access_token}

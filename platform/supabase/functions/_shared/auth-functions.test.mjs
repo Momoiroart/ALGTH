@@ -629,6 +629,16 @@ test('remove-nologin-people lists each failure by id, never deletes after a fail
  assert.deepEqual(await (await remove(thrown,{user_ids:[userB],reason:'undo'})).json(),{ok:false,removed:[],failed:[{id:userB,code:'auth_delete_failed'}]});
 });
 
+test('remove-nologin-people counts a pupil who is already gone as removed, and only on a clear not-found (R15b P3)',async()=>{
+ const refuse={rpcResults:{purge_roster_pupil:()=>({error:{message:'private_database_detail'}})}};
+ const gone=fixture({roles:['admin'],...refuse});gone.client.auth.admin.getUserById=async()=>({error:{status:404,code:'user_not_found'}});
+ assert.deepEqual(await (await remove(gone,{user_ids:[userB],reason:'undo'})).json(),{ok:true,removed:[userB],failed:[]});
+ assert.equal(gone.calls.some(call=>call[0]==='delete'),false,'nothing is deleted twice');
+ for(const lookup of [async()=>({data:{user:{id:userB}}}),async()=>({error:{status:500}}),async()=>{throw new Error('private_transport_detail')}]) {
+  const kept=fixture({roles:['admin'],...refuse});kept.client.auth.admin.getUserById=lookup;
+  assert.deepEqual(await (await remove(kept,{user_ids:[userB],reason:'undo'})).json(),{ok:false,removed:[],failed:[{id:userB,code:'purge_failed'}]});
+ }
+});
 test('a missing pupil and a pupil of another school get the same 403, so the reply says nothing about an ID (review P3 #11)',async()=>{
  for(const roles of [['teacher'],['admin']]) for(const [action,body] of pausedRequests.slice(1)) {
   const missing=fixture({roles,targetMissing:true});const elsewhere=fixture({roles,targetOrg:'22222222-2222-4222-8222-222222222222'});
