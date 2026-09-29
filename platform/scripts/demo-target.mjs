@@ -3,7 +3,9 @@
 //   - the database must not carry the real-data marker (a row in public.ops_settings with real_data_marker set;
 //     the table may not exist yet, which counts as no marker); `everyDatabase` checks every database in the demo
 //     cluster, templates included, for db:reset, which removes the whole Docker volume. Only template0 may refuse
-//     connections; a database dropped while the others are checked is skipped once a second listing shows it gone;
+//     connections; a database dropped while the others are checked is skipped once a second listing shows it gone,
+//     and a last listing after the checks may hold only databases that passed (the same oid and name), so one
+//     renamed or created in the meantime is a refusal;
 //   - the database container must be the demo stack's (supabase_db_<project_id>) and publish Postgres only on
 //     loopback at the demo DB port; an API URL, when the caller uses one, must be loopback at the demo API port;
 //   - no other local Supabase stack may be running (rule 3: one local stack at a time);
@@ -36,8 +38,9 @@ select 0;
 `;
 
 // psql script: every database in the cluster, templates and databases that refuse connections included (db:reset
-// wipes them all), one `name|t` or `name|f` line each by whether it accepts connections (R15b #6).
-export const LIST_DATABASES_SQL = 'select datname, datallowconn from pg_catalog.pg_database order by 1;\n';
+// wipes them all), one `oid|name|t` or `oid|name|f` line each by whether it accepts connections (R15b #6). The oid
+// tells a database renamed into a checked name apart from the one that was checked (Relief 05:01 P3-2).
+export const LIST_DATABASES_SQL = 'select oid, datname, datallowconn from pg_catalog.pg_database order by 2;\n';
 // The one database that may refuse connections: Postgres keeps template0 unconnectable. Any other database that
 // refuses them cannot be checked, which is a refusal.
 const UNCONNECTABLE_TEMPLATE = 'template0';
@@ -183,16 +186,16 @@ export function createDemoGuards({
   };
   const psql = (config, database, sql) =>
     String(docker(['exec', '-i', config.container, 'psql', '-U', 'postgres', '-d', database, '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1'], sql)).trim();
-  // Every database of the demo cluster: a Map of name -> whether it accepts connections.
+  // Every database of the demo cluster: a Map of name -> { oid, connectable } (whether it accepts connections).
   const listDatabases = config => {
     let rows;
     try { rows = psql(config, 'postgres', LIST_DATABASES_SQL).split(/\r?\n/).map(row => row.trim()).filter(Boolean); }
     catch { refuse('the databases of the demo stack could not be listed.'); }
     const databases = new Map();
     for (const row of rows) {
-      const match = /^([A-Za-z0-9_]{1,63})\|([tf])$/.exec(row);
-      if (!match) refuse('the databases of the demo stack could not be listed.');
-      databases.set(match[1], match[2] === 't');
+      const match = /^([1-9][0-9]{0,9})\|([A-Za-z0-9_]{1,63})\|([tf])$/.exec(row);
+      if (!match || databases.has(match[2])) refuse('the databases of the demo stack could not be listed.');
+      databases.set(match[2], { oid: match[1], connectable: match[3] === 't' });
     }
     if (databases.size === 0) refuse('the databases of the demo stack could not be listed.');
     return databases;
@@ -209,8 +212,9 @@ export function createDemoGuards({
       try { ports = JSON.parse(docker(['inspect', config.container, '--format', '{{json .NetworkSettings.Ports}}'])); }
       catch { refuse('the demo database container is not running or could not be inspected.'); }
       checkDbPorts(ports, config);
-      const databases = everyDatabase === true ? listDatabases(config) : new Map([[database, true]]);
-      for (const [name, connectable] of databases) {
+      const databases = everyDatabase === true ? listDatabases(config) : new Map([[database, { oid: '', connectable: true }]]);
+      const passed = new Set();   // `oid|name` of every database whose marker check passed
+      for (const [name, { oid, connectable }] of databases) {
         if (!connectable) {
           if (name === UNCONNECTABLE_TEMPLATE) continue;
           refuse('a database of the demo stack does not accept connections, so its real-data marker could not be checked.');
@@ -225,7 +229,16 @@ export function createDemoGuards({
         }
         if (/^[1-9][0-9]*$/.test(marked)) refuse('the database carries the real-data marker (ops_settings.real_data_marker).');
         if (marked !== '0') refuse('the real-data marker could not be checked.');
+        passed.add(`${oid}|${name}`);
       }
+      // Relief 05:01 P3-2: each listing shows only what existed when it ran, and the second one only asks whether a
+      // failed name is gone. A database renamed during the checks (skipped under its old name) or created during them
+      // was never checked, so list once more: every database there must have passed under the same oid and name,
+      // except template0 while it refuses connections.
+      if (everyDatabase === true)
+        for (const [name, { oid, connectable }] of listDatabases(config))
+          if (!(name === UNCONNECTABLE_TEMPLATE && !connectable) && !passed.has(`${oid}|${name}`))
+            refuse('the databases of the demo stack changed while they were being checked; run it again.');
     });
   }
 

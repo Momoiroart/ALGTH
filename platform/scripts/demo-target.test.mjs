@@ -32,10 +32,10 @@ const SECRET = 'SYNTHETIC_PRIVATE_VALUE';
 // `docker ps` names: the demo stack's containers and one that is not Supabase's.
 const RUNNING = [CONTAINER, 'supabase_kong_demo-stack', 'synthetic-unrelated'];
 
-// A fake Docker CLI. psql calls answer the database list (LIST_DATABASES_SQL) with `databases` (a string, or an
-// array of answers for consecutive listings, the last one repeated; an Error entry fails that listing), and the
-// marker check with markers[<database>] or `marker`; a database in `unreachable` fails its marker check.
-function fakeDocker({ ports = PORTS, marker = '0\n', markers = {}, names = RUNNING, databases = 'postgres|t\n',
+// A fake Docker CLI. psql calls answer the database list (LIST_DATABASES_SQL, `oid|name|t` lines) with `databases` (a
+// string, or an array of answers for consecutive listings, the last one repeated; an Error entry fails that listing),
+// and the marker check with markers[<database>] or `marker`; a database in `unreachable` fails its marker check.
+function fakeDocker({ ports = PORTS, marker = '0\n', markers = {}, names = RUNNING, databases = '5|postgres|t\n',
   inspectFails = false, psqlFails = false, psFails = false, listFails = false, unreachable = [] } = {}) {
   const calls = [];
   let listings = 0;
@@ -276,20 +276,50 @@ describe('only one local stack runs at a time (DATA_RULES rule 3)', () => {
 });
 
 describe('db:reset checks every database in the demo cluster', () => {
-  const cluster = '_supabase|t\npostgres|t\nscratch_copy|t\ntemplate0|f\ntemplate1|t\n';
+  const cluster = '16384|_supabase|t\n5|postgres|t\n16500|scratch_copy|t\n4|template0|f\n1|template1|t\n';
   const listings = calls => calls.filter(call => call.input === demo.LIST_DATABASES_SQL).length;
 
-  it('lists every database, templates and unconnectable ones included, with whether it accepts connections', () => {
+  it('lists every database, templates and unconnectable ones included, with its oid and whether it accepts connections', () => {
     // db:reset wipes the templates too; the listing must not leave any database out (R15b #6).
-    expect(demo.LIST_DATABASES_SQL).toMatch(/^select datname, datallowconn from pg_catalog\.pg_database order by 1;\n$/);
+    expect(demo.LIST_DATABASES_SQL).toMatch(/^select oid, datname, datallowconn from pg_catalog\.pg_database order by 2;\n$/);
   });
 
-  it('checks each database for the marker, template1 included, and skips only an unconnectable template0', () => {
+  it('checks each database for the marker, template1 included, skips only an unconnectable template0, and lists once more at the end', () => {
     const { assert, calls } = guard({ databases: cluster });
     expect(() => assert({ everyDatabase: true })).not.toThrow();
     expect(execDatabases(calls)).toEqual(['_supabase', 'postgres', 'scratch_copy', 'template1']);
     expect(calls.find(call => call.input === demo.LIST_DATABASES_SQL)?.args).toEqual(expect.arrayContaining([CONTAINER, '-d', 'postgres']));
-    expect(listings(calls)).toBe(1);
+    expect(listings(calls)).toBe(2);
+    expect(calls.at(-1).input).toBe(demo.LIST_DATABASES_SQL);
+  });
+
+  // Relief 05:01 P3-2: the last listing, after every check, holds only databases that passed under the same oid and
+  // name; anything else was never checked. Each case changes the cluster only after the first listing.
+  it.each([
+    ['one renamed during the check (skipped under its old name, never checked under the new one)',
+      { databases: [cluster, cluster.replace('16500|scratch_copy|', '16500|scratch_keep|')], unreachable: ['scratch_copy'] }],
+    ['one created during the check', { databases: [cluster, `${cluster}16600|scratch_new|t\n`] }],
+    ['one dropped after its check and another renamed into its name (a new oid)',
+      { databases: [cluster, cluster.replace('16500|scratch_copy|', '16700|scratch_copy|')] }],
+    ['template0 accepting connections by the end (never checked)', { databases: [cluster, cluster.replace('4|template0|f', '4|template0|t')] }],
+  ])('refuses when the cluster holds %s', (_label, options) => {
+    const { assert, calls } = guard(options);
+    const error = refusal(() => assert({ everyDatabase: true }));
+    expect(error).toBeInstanceOf(DemoTargetError);
+    expect(error.message).toMatch(/changed while they were being checked/);
+    expect(error.message).not.toMatch(/scratch|template0|16[0-9]{3}/);
+    expect(execDatabases(calls)).not.toContain('scratch_keep');
+    expect(execDatabases(calls)).not.toContain('scratch_new');
+    expect(calls.at(-1).input).toBe(demo.LIST_DATABASES_SQL);
+  });
+
+  it('refuses when the last listing fails or cannot be read', () => {
+    for (const last of [new Error(`psql: ERROR ${SECRET}`), `${SECRET}\n`, '5|postgres|t\n5|postgres|t\n']) {
+      const error = refusal(() => guard({ databases: [cluster, last] }).assert({ everyDatabase: true }));
+      expect(error).toBeInstanceOf(DemoTargetError);
+      expect(error.message).toMatch(/could not be listed/);
+      expect(error.message).not.toContain(SECRET);
+    }
   });
 
   it('refuses a marked template1', () => {
@@ -299,8 +329,8 @@ describe('db:reset checks every database in the demo cluster', () => {
   });
 
   it.each([
-    ['a scratch database', 'postgres|t\nscratch_locked|f\n'],
-    ['template1', 'postgres|t\ntemplate0|f\ntemplate1|f\n'],
+    ['a scratch database', '5|postgres|t\n16501|scratch_locked|f\n'],
+    ['template1', '5|postgres|t\n4|template0|f\n1|template1|f\n'],
   ])('refuses when %s does not accept connections, so its marker cannot be checked', (_label, databases) => {
     const { assert, calls } = guard({ databases });
     const error = refusal(() => assert({ everyDatabase: true }));
@@ -311,16 +341,17 @@ describe('db:reset checks every database in the demo cluster', () => {
   });
 
   it('checks template0 like any other database when it accepts connections', () => {
-    const error = refusal(() => guard({ databases: 'postgres|t\ntemplate0|t\n', markers: { template0: '1\n' } }).assert({ everyDatabase: true }));
+    const error = refusal(() => guard({ databases: '5|postgres|t\n4|template0|t\n', markers: { template0: '1\n' } }).assert({ everyDatabase: true }));
     expect(error.message).toMatch(/real-data marker/);
   });
 
   it('skips a database dropped between the listing and its check, once a second listing shows it gone', () => {
-    // R15b #7: a scratch database dropped mid-check made db:reset refuse; it is gone, not unchecked.
-    const { assert, calls } = guard({ databases: [cluster, cluster.replace('scratch_copy|t\n', '')], unreachable: ['scratch_copy'] });
+    // R15b #7: a scratch database dropped mid-check made db:reset refuse; it is gone, not unchecked. The last listing
+    // (Relief 05:01 P3-2) shows it gone too.
+    const { assert, calls } = guard({ databases: [cluster, cluster.replace('16500|scratch_copy|t\n', '')], unreachable: ['scratch_copy'] });
     expect(() => assert({ everyDatabase: true })).not.toThrow();
     expect(execDatabases(calls)).toEqual(['_supabase', 'postgres', 'scratch_copy', 'template1']);
-    expect(listings(calls)).toBe(2);
+    expect(listings(calls)).toBe(3);
   });
 
   it.each([
@@ -353,10 +384,13 @@ describe('db:reset checks every database in the demo cluster', () => {
   it.each([
     ['the list cannot be read', { listFails: true }],
     ['the list is empty', { databases: '' }],
-    ['a name is not a plain identifier', { databases: `postgres|t\n${SECRET}; x|t\n` }],
-    ['a line has no connection flag', { databases: 'postgres|t\nscratch_copy\n' }],
-    ['a line has another flag', { databases: 'postgres|t\nscratch_copy|x\n' }],
-    ['a line has an extra field', { databases: 'postgres|t|t\n' }],
+    ['a name is not a plain identifier', { databases: `5|postgres|t\n16500|${SECRET}; x|t\n` }],
+    ['a line has no connection flag', { databases: '5|postgres|t\n16500|scratch_copy\n' }],
+    ['a line has another flag', { databases: '5|postgres|t\n16500|scratch_copy|x\n' }],
+    ['a line has an extra field', { databases: '5|postgres|t|t\n' }],
+    ['a line has no oid', { databases: '5|postgres|t\nscratch_copy|t\n' }],
+    ['an oid is not a number', { databases: '5|postgres|t\nx|scratch_copy|t\n' }],
+    ['a name is listed twice', { databases: '5|postgres|t\n6|postgres|t\n' }],
   ])('fails closed when %s', (_label, options) => {
     const error = refusal(() => guard(options).assert({ everyDatabase: true }));
     expect(error).toBeInstanceOf(DemoTargetError);

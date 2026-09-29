@@ -8,6 +8,8 @@
 --   statement of a transaction, so this cannot run inside the plan's transaction.
 --   c56_ser (R15b recheck P3-2): the same undo in a SERIALIZABLE transaction, which also reads one snapshot, so a
 --   check narrowed to REPEATABLE READ fails here.
+--   c56_rr_g7 and c56_ser_g7 (Relief 05:01 P3-1), from the same two transactions: G7 refuses a roster_only pupil's
+--   membership outside READ COMMITTED, where its mark lookup could miss a purge that committed after the snapshot.
 -- Their pupil C8 (...0c08) is a synthetic roster_only pupil of school A with one ref, and no role, membership or
 -- attendance (no role, so no trigger has taken the account lock before the purge does).
 begin;
@@ -63,6 +65,12 @@ begin
  return 'ok';
 exception when others then return sqlstate||' '||sqlerrm;
 end $t$;
+create function pg_temp.try_sql(p_sql text) returns text language plpgsql as $t$
+begin
+ execute p_sql;
+ return 'ok';
+exception when others then return sqlstate||' '||sqlerrm;
+end $t$;
 -- An undo of C8 (who has no membership and no attendance, so READ COMMITTED would purge them), an undo of an unknown
 -- pupil (the roster check comes first), then a purge of C8 by request (the rule is undo's only).
 set local role service_role;
@@ -71,13 +79,24 @@ select 1 where set_config('c56.rr_unknown',pg_temp.pre_call('00000000-0000-4000-
 reset role;
 select 1 where set_config('c56.rr_left','refs '||(select count(*) from public.person_refs where person_id='00000000-0000-4000-8000-000000000c08')
  ||', audit+'||(select count(*) from public.audit_log where entity_id='00000000-0000-4000-8000-000000000c08'),true) is null;
+-- G7 in REPEATABLE READ (Relief 05:01 P3-1): a membership for roster_only C8 (not purged) is refused, one for active
+-- pupil 5 is not. Owner-level code, as the rule holds for every writer.
+select 1 where set_config('c56.rr_g7_roster',pg_temp.try_sql('insert into public.class_members(org_id,class_id,student_id) values '||
+ '(''11111111-1111-4111-8111-111111111111'',''c1000000-0000-4000-8000-000000000001'',''00000000-0000-4000-8000-000000000c08'')'),true) is null;
+select 1 where set_config('c56.rr_g7_active',pg_temp.try_sql('insert into public.class_members(org_id,class_id,student_id) values '||
+ '(''11111111-1111-4111-8111-111111111111'',''c1000000-0000-4000-8000-000000000001'',''00000000-0000-4000-8000-000000000005'')'),true) is null;
 set local role service_role;
 select 1 where set_config('c56.rr_request',pg_temp.pre_call('00000000-0000-4000-8000-000000000c08','request','DR-2026-002'),true) is null;
 reset role;
+select 1 where set_config('c56.rr_g7_purged',pg_temp.try_sql('insert into public.class_members(org_id,class_id,student_id) values '||
+ '(''11111111-1111-4111-8111-111111111111'',''c1000000-0000-4000-8000-000000000001'',''00000000-0000-4000-8000-000000000c08'')'),true) is null;
 select current_setting('transaction_isolation')||': undo '||current_setting('c56.rr_undo')||' ('||current_setting('c56.rr_left')||')'
  ||' | unknown pupil, undo '||current_setting('c56.rr_unknown')
  ||' | request '||current_setting('c56.rr_request')||' (refs '||(select count(*) from public.person_refs where person_id='00000000-0000-4000-8000-000000000c08')||')'
  as c56_rr \gset
+select current_setting('transaction_isolation')||': roster pupil '||current_setting('c56.rr_g7_roster')||' | active pupil '||current_setting('c56.rr_g7_active')
+ ||' | purged pupil '||current_setting('c56.rr_g7_purged')||' (C8 memberships '
+ ||(select count(*) from public.class_members where student_id='00000000-0000-4000-8000-000000000c08')||')' as c56_rr_g7 \gset
 rollback;
 
 -- The same three calls in a SERIALIZABLE transaction (R15b recheck P3-2).
@@ -98,19 +117,34 @@ begin
  return 'ok';
 exception when others then return sqlstate||' '||sqlerrm;
 end $t$;
+create function pg_temp.try_sql(p_sql text) returns text language plpgsql as $t$
+begin
+ execute p_sql;
+ return 'ok';
+exception when others then return sqlstate||' '||sqlerrm;
+end $t$;
 set local role service_role;
 select 1 where set_config('c56.ser_undo',pg_temp.pre_call('00000000-0000-4000-8000-000000000c08','undo',null),true) is null;
 select 1 where set_config('c56.ser_unknown',pg_temp.pre_call('00000000-0000-4000-8000-000000000cfd','undo',null),true) is null;
 reset role;
 select 1 where set_config('c56.ser_left','refs '||(select count(*) from public.person_refs where person_id='00000000-0000-4000-8000-000000000c08')
  ||', audit+'||(select count(*) from public.audit_log where entity_id='00000000-0000-4000-8000-000000000c08'),true) is null;
+select 1 where set_config('c56.ser_g7_roster',pg_temp.try_sql('insert into public.class_members(org_id,class_id,student_id) values '||
+ '(''11111111-1111-4111-8111-111111111111'',''c1000000-0000-4000-8000-000000000001'',''00000000-0000-4000-8000-000000000c08'')'),true) is null;
+select 1 where set_config('c56.ser_g7_active',pg_temp.try_sql('insert into public.class_members(org_id,class_id,student_id) values '||
+ '(''11111111-1111-4111-8111-111111111111'',''c1000000-0000-4000-8000-000000000001'',''00000000-0000-4000-8000-000000000005'')'),true) is null;
 set local role service_role;
 select 1 where set_config('c56.ser_request',pg_temp.pre_call('00000000-0000-4000-8000-000000000c08','request','DR-2026-002'),true) is null;
 reset role;
+select 1 where set_config('c56.ser_g7_purged',pg_temp.try_sql('insert into public.class_members(org_id,class_id,student_id) values '||
+ '(''11111111-1111-4111-8111-111111111111'',''c1000000-0000-4000-8000-000000000001'',''00000000-0000-4000-8000-000000000c08'')'),true) is null;
 select current_setting('transaction_isolation')||': undo '||current_setting('c56.ser_undo')||' ('||current_setting('c56.ser_left')||')'
  ||' | unknown pupil, undo '||current_setting('c56.ser_unknown')
  ||' | request '||current_setting('c56.ser_request')||' (refs '||(select count(*) from public.person_refs where person_id='00000000-0000-4000-8000-000000000c08')||')'
  as c56_ser \gset
+select current_setting('transaction_isolation')||': roster pupil '||current_setting('c56.ser_g7_roster')||' | active pupil '||current_setting('c56.ser_g7_active')
+ ||' | purged pupil '||current_setting('c56.ser_g7_purged')||' (C8 memberships '
+ ||(select count(*) from public.class_members where student_id='00000000-0000-4000-8000-000000000c08')||')' as c56_ser_g7 \gset
 rollback;
 -- The purge's PL/pgSQL statements were planned above; forget those plans, so the temp-table cases below (R15b #1)
 -- plan them afresh, as the first calls of a new session would.
@@ -119,7 +153,7 @@ discard plans;
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(67);
+select plan(73);
 
 -- purge_roster_pupil (contract K19 in docs/MIGRATION_PLAN.md section 6, as amended by Claude
 -- on 29 Sep 20:37; DATA_RULES rules 25 and 31; K21 for errors). Written from the contract, not from the migration.
@@ -341,6 +375,10 @@ begin
     $c$create collation pg_temp.c56_ci (provider = icu, locale = 'und-u-ks-level2', deterministic = false)$c$),
    (5,'''undo'', case-insensitive, no request (control)','00000000-0000-4000-8000-000000000c09',$c$'undo'$c$,null,'c56_ci',
     $c$create collation pg_temp.c56_ci (provider = icu, locale = 'und-u-ks-level2', deterministic = false)$c$),
+   -- Relief 05:01 P3-3: the check that refuses a DR number with the reason 'undo' compares in "C" as well, so 'UNDO'
+   -- with a DR number is a purge by request (audited 'other'), not refused as if it were 'undo'.
+   (7,'''UNDO'', case-insensitive, DR number','00000000-0000-4000-8000-000000000c09',$c$'UNDO'$c$,'DR-2026-005','c56_ci',
+    $c$create collation pg_temp.c56_ci (provider = icu, locale = 'und-u-ks-level2', deterministic = false)$c$),
    -- ICU rules that make every letter equal at the primary level and read ro, st, er_, on and ly as one letter each,
    -- so that 'frozen' (f,ro,z,e,n) equals 'roster_only' (ro,st,er_,on,ly).
    (6,'frozen pupil, ''undo'' where frozen equals roster_only, no request','00000000-0000-4000-8000-000000000c07',$c$'undo'$c$,null,'c56_merge',
@@ -366,6 +404,61 @@ begin
   end;
   o:=o||(r.n||' '||r.label||': '||res||'|'||v_rows||'|audit reason '||v_audit);
  end loop;
+ return array_to_string(o,' ; ');
+end $t$;
+-- One statement, as 'ok' or '<SQLSTATE> <message>'.
+create function pg_temp.try_sql(p_sql text) returns text language plpgsql as $t$
+begin
+ execute p_sql;
+ return 'ok';
+exception when others then return sqlstate||' '||sqlerrm;
+end $t$;
+-- E7's undo call (reason 'undo', no request number): its result, or 'error <SQLSTATE>'.
+create function pg_temp.undo_call(p_user uuid) returns text language plpgsql as $t$
+begin
+ return public.purge_roster_pupil('00000000-0000-4000-8000-000000000001',p_user,'undo',null)::text;
+exception when others then return 'error '||sqlstate;
+end $t$;
+-- Relief 05:01 P3-1: G7 keeps a purged pupil out of class rosters until E7's Auth delete. C1 is purged by request and
+-- still has its two memberships (E7's cascade removes them). Each case runs one roster write, as the admin through
+-- REST (authenticated, member_manage) or as service_role, and reports 'ok <rows>' or the error; C2, a roster_only
+-- pupil who was not purged, is the control. The whole block is rolled back.
+create function pg_temp.g7_cases() returns text language plpgsql as $t$
+declare r record; res text; n bigint; o text[]:='{}';
+begin
+ begin
+  for r in select * from (values
+    (1,'admin updates C1''s membership','authenticated',
+     $s$update public.class_members set joined_at=joined_at where class_id='c1000000-0000-4000-8000-000000000001' and student_id='00000000-0000-4000-8000-000000000c01'$s$),
+    (2,'admin takes C1 off the other class','authenticated',
+     $s$delete from public.class_members where class_id='c1000000-0000-4000-8000-000000000002' and student_id='00000000-0000-4000-8000-000000000c01'$s$),
+    (3,'admin adds C1 back','authenticated',
+     $s$insert into public.class_members(org_id,class_id,student_id) values ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000c01')$s$),
+    (4,'service_role adds C1','service_role',
+     $s$insert into public.class_members(org_id,class_id,student_id) values ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000c01')$s$),
+    (5,'control: admin adds C2','authenticated',
+     $s$insert into public.class_members(org_id,class_id,student_id) values ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000c02')$s$),
+    (6,'control: admin updates C2''s membership','authenticated',
+     $s$update public.class_members set joined_at=joined_at where class_id='c1000000-0000-4000-8000-000000000001' and student_id='00000000-0000-4000-8000-000000000c02'$s$)
+   ) v(n,label,who,stmt) order by n loop
+   begin
+    perform set_config('request.jwt.claim.sub',case when r.who='authenticated' then '00000000-0000-4000-8000-000000000001' else '' end,true);
+    execute format('set local role %I',r.who);
+    execute r.stmt;
+    get diagnostics n = row_count;
+    res:='ok '||n;
+    execute 'reset role';
+    perform set_config('request.jwt.claim.sub','',true);
+   exception when others then res:=sqlstate||' '||sqlerrm;   -- the role and the claim go back with the block
+   end;
+   o:=o||(r.n||' '||r.label||': '||res);
+  end loop;
+  o:=o||('# C1 in '||(select count(*) from public.class_members where student_id='00000000-0000-4000-8000-000000000c01')
+   ||', C2 in '||(select count(*) from public.class_members where student_id='00000000-0000-4000-8000-000000000c02'));
+  raise exception 'case done' using errcode='ZC561';
+ exception when others then
+  if sqlstate<>'ZC561' then o:=o||('fixture error '||sqlstate||' '||sqlerrm); end if;
+ end;
  return array_to_string(o,' ; ');
 end $t$;
 create temp table marks(label text primary key, id bigint) on commit drop;
@@ -571,6 +664,25 @@ select is((select string_agg(pg_get_function_identity_arguments(p.oid)||' -> '||
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace join pg_language l on l.oid=p.prolang where n.nspname='public' and p.proname='lock_account_roles'),
  'p_user uuid -> void, sql, volatile true, definer true, search_path=pg_catalog, same owner true, others may execute 0',
  'lock_account_roles keeps its signature, definer rights, search_path, owner and owner-only EXECUTE');
+-- G7 (guard_member_status) is replaced by the purge migration too (Relief 05:01 P3-1): the same shape, and the same
+-- trigger (row level, before insert or update of class_members, enabled).
+select is((select string_agg(pg_get_function_identity_arguments(p.oid)||'-> '||format_type(p.prorettype,null)||', '||l.lanname
+   ||', definer '||p.prosecdef||', '||array_to_string(p.proconfig,',')||', same owner '||(p.proowner=(select q.proowner from pg_proc q join pg_namespace m on m.oid=q.pronamespace
+    where m.nspname='public' and q.proname='purge_roster_pupil'))
+   ||', others may execute '||(select count(*) from aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a where a.privilege_type='EXECUTE' and a.grantee<>p.proowner),' ; ')
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace join pg_language l on l.oid=p.prolang where n.nspname='public' and p.proname='guard_member_status')
+  ||' | '||(select coalesce(string_agg(tg.tgname||' row '||((tg.tgtype::integer&1)<>0)||' before '||((tg.tgtype::integer&2)<>0)||' insert '||((tg.tgtype::integer&4)<>0)
+   ||' delete '||((tg.tgtype::integer&8)<>0)||' update '||((tg.tgtype::integer&16)<>0)||' columns '||cardinality(tg.tgattr::int2[])||' enabled '||tg.tgenabled::text,','),'none')
+  from pg_trigger tg where tg.tgrelid='public.class_members'::regclass and not tg.tgisinternal and tg.tgfoid='public.guard_member_status'::regproc),
+ '-> trigger, plpgsql, definer true, search_path=pg_catalog, same owner true, others may execute 0 | '||
+ 'guard_member_status row true before true insert true delete false update true columns 0 enabled O',
+ 'G7 keeps its signature, definer rights, search_path, owner, owner-only EXECUTE and its trigger on class_members');
+-- The mark lookup (G7's and the purge's already_purged) has a partial index of its own: purge rows only, by school
+-- and pupil id, compared in "C".
+select is(pg_get_indexdef(to_regclass('public.audit_log_person_purged')),
+ 'CREATE INDEX audit_log_person_purged ON public.audit_log USING btree (org_id, entity_id COLLATE "C") '||
+ 'WHERE (((action COLLATE "C") = ''person.purged''::text) AND ((entity COLLATE "C") = ''profiles''::text))',
+ 'the person.purged mark is indexed by school and pupil id');
 
 -- R15b #1: temporary tables that a service_role session names after a catalog table or a type change nothing. These
 -- are the first calls that run the purge after DISCARD PLANS (above), because PL/pgSQL keeps each statement's plan
@@ -695,13 +807,15 @@ select is((select pg_temp.purged_rows('00000000-0000-4000-8000-000000000c01')||'
 -- text. 'UNDO' and 'undo' with a zero-width space or a soft hyphen are not 'undo', so without a request number they
 -- are refused before anything changes; with a DR number 'REQUEST' is purged and audited as the code 'other', never as
 -- the text given, and the DR pattern does not fail on the collation (K21's fixed messages). The control: 'undo'
--- itself in the same collation is an undo.
-select is(pg_temp.collation_cases(array[1,2,3,4,5]),
+-- itself in the same collation is an undo. 'UNDO' with a DR number (Relief 05:01 P3-3) is not 'undo' either, so it is
+-- a purge by request audited as 'other', where a check in the caller's collation would refuse it as undo + DR number.
+select is(pg_temp.collation_cases(array[1,2,3,4,5,7]),
  '1 ''UNDO'', case-insensitive, no request: 22023 Invalid purge request|nothing deleted|audit reason none ; '||
  '2 ''undo''+zero-width space, und nondeterministic, no request: 22023 Invalid purge request|nothing deleted|audit reason none ; '||
  '3 ''undo''+soft hyphen, und nondeterministic, no request: 22023 Invalid purge request|nothing deleted|audit reason none ; '||
  '4 ''REQUEST'', case-insensitive, DR number: ok|rows deleted|audit reason other ; '||
- '5 ''undo'', case-insensitive, no request (control): ok|rows deleted|audit reason undo',
+ '5 ''undo'', case-insensitive, no request (control): ok|rows deleted|audit reason undo ; '||
+ '7 ''UNDO'', case-insensitive, DR number: ok|rows deleted|audit reason other',
  'a reason in a caller''s nondeterministic collation is refused, or audited only as the code undo, request or other');
 -- The pupil check does not follow the caller's collation either: in one where 'frozen' equals 'roster_only', a frozen
 -- pupil is still refused (K19: roster_only pupils only).
@@ -736,8 +850,8 @@ select is((select coalesce(string_agg(distinct p.proname||':'||m[2],',' order by
   cross join lateral regexp_matches(regexp_replace(regexp_replace(p.prosrc,'--[^\n]*','','g'),'''[^'']*''','','g'),
    '(^|[^.[:alnum:]_])(pg_(?!catalog\M)[a-z_]+|jsonb|json|text|varchar|uuid|regclass|regtype|regproc|record|name|oid|date|timestamptz|timestamp|'||
    'int2|int4|int8|integer|bigint|smallint|numeric|bool|boolean)\M','g') m
-  where n.nspname='public' and p.proname in ('purge_roster_pupil','lock_account_roles')),'none',
- 'the purge body and lock_account_roles write pg_catalog.<name> for every catalog table and type they name');
+  where n.nspname='public' and p.proname in ('purge_roster_pupil','lock_account_roles','guard_member_status')),'none',
+ 'the purge body, lock_account_roles and G7 write pg_catalog.<name> for every catalog table and type they name');
 -- Lock order (staff_not_parents): the account lock, then the profile and student profile rows FOR UPDATE, before
 -- the pupil checks and any delete. No purge race script exists and pgTAP runs one session, so this is a text pin on
 -- the body; the undo cases below check that the account lock is really held after a purge.
@@ -785,6 +899,14 @@ select is((select coalesce(string_agg(m,',' order by m),'') from unnest(array['T
   where exists(select 1 from public.audit_log a where a.id>(select id from marks where label='purge') and strpos(to_jsonb(a)::text,m)>0)),'',
  'the audit row holds no name, reason, note text or old-system ref');
 
+-- Relief 05:01 P3-1: between the purge and E7's Auth delete, G7 refuses every roster write that would keep or put C1
+-- in a class (42501 'Pupil removed'), by the admin or by service_role; taking C1 off a roster still works, and C2 (not
+-- purged) is not affected. Before the fix, cases 1, 3 and 4 were 'ok 1'.
+select is(pg_temp.g7_cases(),
+ '1 admin updates C1''s membership: 42501 Pupil removed ; 2 admin takes C1 off the other class: ok 1 ; '||
+ '3 admin adds C1 back: 42501 Pupil removed ; 4 service_role adds C1: 42501 Pupil removed ; '||
+ '5 control: admin adds C2: ok 1 ; 6 control: admin updates C2''s membership: ok 1 ; # C1 in 1, C2 in 2',
+ 'a purged pupil cannot be added to a class or have a membership changed until E7 runs; removal and other pupils are unaffected');
 -- A second call for the same pupil, as E7 makes when it retries a failed Auth delete by id (FOUNDATION-CONTRACT
 -- K19): nothing is left, so it reports already_purged with zero counts and writes no second audit row.
 set local role service_role;
@@ -870,6 +992,24 @@ select is(current_setting('c56.undo4')||' # '||pg_temp.purged_rows('00000000-000
  'an undo purges a roster pupil with no membership and no attendance; its audit row has no request number and reason undo');
 select is((select v from saved where label='lock4 before')||' -> '||pg_temp.account_lock_held('00000000-0000-4000-8000-000000000c04'),'false -> true',
  'the purge takes the pupil''s account lock (lock_account_roles) and holds it until the transaction ends');
+-- Relief 05:01 P3-1, the undo side: after C4's undo and before E7's Auth delete, the admin tries to add C4 to class A.
+-- G7 refuses (42501 'Pupil removed'), so E7's retry of the undo still finds no membership and reports already_purged
+-- with zero counts and no audit row. Before the fix the add went through and the retry was refused (55000).
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+select 1 where set_config('c56.add4',pg_temp.try_sql('insert into public.class_members(org_id,class_id,student_id) values '||
+ '(''11111111-1111-4111-8111-111111111111'',''c1000000-0000-4000-8000-000000000001'',''00000000-0000-4000-8000-000000000c04'')'),true) is null;
+reset role;
+select set_config('request.jwt.claim.sub','',true);
+insert into marks select 'retry4',coalesce(max(id),0) from public.audit_log;
+set local role service_role;
+select 1 where set_config('c56.retry4',pg_temp.undo_call('00000000-0000-4000-8000-000000000c04'),true) is null;
+reset role;
+select is(current_setting('c56.add4')||' # retry '||pg_temp.summary(current_setting('c56.retry4'))
+  ||' # memberships '||(select count(*) from public.class_members where student_id='00000000-0000-4000-8000-000000000c04')
+  ||' # audit+'||(select count(*) from public.audit_log where id>(select id from marks where label='retry4')),
+ '42501 Pupil removed # retry already_purged=true total=0 nonzero=0 # memberships 0 # audit+0',
+ 'after an undo, an admin cannot add the pupil to a class, and E7''s retry of the undo reports already_purged');
 set local role service_role;
 select 1 where set_config('c56.req5',pg_temp.call('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000c05','request',pg_temp.req()),true) is null;
 reset role;
@@ -889,6 +1029,16 @@ select is(:'c56_rr'::text,
 select is(:'c56_ser'::text,
  'serializable: undo 55000 Purge blocked (refs 1, audit+0) | unknown pupil, undo 42501 Roster pupil required | request ok (refs 0)',
  'an undo in a SERIALIZABLE transaction is refused (55000) with nothing deleted or audited; a purge by request is not');
+-- Relief 05:01 P3-1, from the same two transactions (c56_rr_g7, c56_ser_g7): G7's mark lookup reads the transaction's
+-- snapshot, which in REPEATABLE READ or SERIALIZABLE may predate a purge that committed while G7 waited for its lock,
+-- so a roster_only pupil's membership is refused there (55000 'Membership blocked'); an active pupil's is not, and a
+-- purge the transaction can see is refused as 'Pupil removed'.
+select is(:'c56_rr_g7'::text,
+ 'repeatable read: roster pupil 55000 Membership blocked | active pupil ok | purged pupil 42501 Pupil removed (C8 memberships 0)',
+ 'G7 in REPEATABLE READ refuses a roster_only pupil''s membership (55000), not an active pupil''s');
+select is(:'c56_ser_g7'::text,
+ 'serializable: roster pupil 55000 Membership blocked | active pupil ok | purged pupil 42501 Pupil removed (C8 memberships 0)',
+ 'G7 in SERIALIZABLE refuses a roster_only pupil''s membership (55000), not an active pupil''s');
 
 select * from finish();
 rollback;

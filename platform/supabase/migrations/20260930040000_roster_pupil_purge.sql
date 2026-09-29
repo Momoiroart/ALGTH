@@ -49,8 +49,9 @@
 -- temporary DOMAIN named text (over varchar(1), say) turned that into the first character of the id, so the purge
 -- silently locked 'account-roles:0' instead of the pupil's key. Only a temp table named text failed closed there.
 -- Every comparison of p_reason, p_request or v_status is made in the collation pg_catalog."C" (R15b recheck P3-1); the
--- other text comparisons in the body (the audit lookup, the isolation level) have no operand in the caller's
--- collation. A PL/pgSQL function takes the caller's collation for its text arguments and its text variables, and a
+-- isolation-level check has no operand in the caller's collation, and the audit lookup (columns and literals only)
+-- compares in "C" too, so that it is the same lookup as G7's and uses the index at the end of this file.
+-- A PL/pgSQL function takes the caller's collation for its text arguments and its text variables, and a
 -- service_role session can create a nondeterministic ICU collation in pg_temp: 'UNDO' under a case-insensitive one,
 -- or 'undo' with a zero-width space or a soft hyphen under locale 'und' with deterministic=false, compared equal to
 -- 'undo', and the audit row then stored that text as the reason; a tailored one (ICU rules) even made 'frozen' equal
@@ -65,6 +66,9 @@
 -- earlier 'person.purged' audit row exists for this pupil. A repeat call that still finds rows (for example a note
 -- written between the first purge and E7's Auth delete) deletes them and writes one more audit row.
 -- Once E7 has deleted the Auth user the profile is gone, and a further call raises 'Roster pupil required'.
+-- That 'person.purged' row is also the mark that keeps a purged pupil out of class rosters until E7's Auth delete:
+-- G7 (guard_member_status, replaced at the end of this file) refuses any class_members insert or update for a pupil
+-- with the mark (Relief 05:01 P3-1).
 --
 -- Error contract (K21): fixed messages and SQLSTATEs, never a row value. The audit row carries IDs and counts only:
 -- never the name, never p_reason (free text); the reason is reduced to the code 'undo', 'request' or 'other'.
@@ -150,8 +154,9 @@ begin
  delete from public.activity_events x where x.org_id=v_org and x.student_id=p_user;
  get diagnostics v_n = row_count; v_deleted := v_deleted||jsonb_build_object('activity_events', v_n); v_total := v_total+v_n;
 
- v_before := exists(select 1 from public.audit_log a where a.org_id=v_org and a.action='person.purged'
-  and a.entity='profiles' and a.entity_id=p_user::pg_catalog.text);
+ -- The mark lookup, word for word the one G7 makes below (and served by the index made for it).
+ v_before := exists(select 1 from public.audit_log a where a.org_id=v_org and a.action collate pg_catalog."C"='person.purged'
+  and a.entity collate pg_catalog."C"='profiles' and a.entity_id collate pg_catalog."C"=p_user::pg_catalog.text);
  if not v_before or v_total>0 then
   insert into public.audit_log(org_id, actor_id, action, entity, entity_id, detail)
   values (v_org, p_actor, 'person.purged', 'profiles', p_user::pg_catalog.text,
@@ -163,3 +168,50 @@ begin
 end $$;
 revoke all on function public.purge_roster_pupil(uuid,uuid,text,text) from public, anon, authenticated;
 grant execute on function public.purge_roster_pupil(uuid,uuid,text,text) to service_role;
+
+-- G7 after a purge (Relief 05:01 P3-1). The undo rule (check 4) holds only until the purge commits, and E7 deletes the
+-- Auth user in a later step. In between (while deleteUser runs, or after auth_delete_failed and before the retry) G7
+-- accepted the pupil into a class: E7's Auth delete then cascaded the new membership away without a word, or E7's undo
+-- retry was refused (55000) and the pupil stayed in the class with refs and learning rows already gone.
+-- The mark is the purge's own 'person.purged' audit row (entity 'profiles', entity_id the pupil id, org_id the school):
+-- the purge writes it in the transaction that deletes the rows, and audit_log is append-only for every role (UPDATE,
+-- DELETE and TRUNCATE are refused by trigger; 20260927010000), so it stays until E7's Auth delete removes the pupil.
+-- G7 now refuses any class_members insert or update for a pupil with that mark (42501 'Pupil removed'). DELETE is not
+-- guarded, so an admin can still take a purged pupil off a roster. The purge is unchanged: a repeat call (E7's retry)
+-- still returns already_purged, and since no membership can be added after the purge, an undo retry passes check 4.
+-- Race with a purge: G7 first reads the pupil's profile FOR SHARE, which waits for the purge's FOR UPDATE until the
+-- purge commits. In READ COMMITTED the mark lookup is the function's next statement, which takes a new snapshot after
+-- that wait and so sees the committed mark (scripts/purge-member-race.mjs runs this with two sessions). REPEATABLE READ
+-- or SERIALIZABLE would read the transaction's older snapshot, where a purge that committed after it is invisible (a
+-- row that was only locked FOR UPDATE raises no serialization error), so a membership write for a roster_only pupil
+-- outside READ COMMITTED is refused (55000 'Membership blocked'), as check 4 does for an undo. Every server path
+-- (PostgREST, Edge, the import functions) runs READ COMMITTED. A purged pupil stays roster_only until E7 (G1 allows no
+-- other change except Phase 2's give-login), so the rule covers every pupil the purge can mark.
+-- Both lookups (G7's and the purge's already_purged) compare in "C" and use this partial index: only purge rows, keyed
+-- by school and pupil id, so a membership write costs one index probe however long the audit log grows.
+create index audit_log_person_purged on public.audit_log (org_id, entity_id collate pg_catalog."C")
+ where action collate pg_catalog."C" = 'person.purged' and entity collate pg_catalog."C" = 'profiles';
+
+-- G7 of 20260930010000, replaced with the same signature, language, security definer, search_path, owner and grants
+-- (CREATE OR REPLACE keeps the owner and the ACL: owner only) and the same trigger. The status rule is unchanged; the
+-- mark and isolation rules above are new. Every type and function is written pg_catalog.<name>, and every text
+-- comparison is made in "C" (v_status is declared so), as in the purge.
+create or replace function public.guard_member_status() returns trigger
+language plpgsql security definer set search_path=pg_catalog as $$
+declare v_status pg_catalog.text collate pg_catalog."C";
+begin
+ select p.status into v_status from public.profiles p where p.id=new.student_id and p.org_id=new.org_id for share;
+ if not found then return new; end if;
+ if v_status not in ('active','frozen','roster_only') then
+  raise exception 'Pupil not available' using errcode='42501'; end if;
+ -- A statement of its own, after the FOR SHARE wait: in READ COMMITTED it reads a snapshot taken after the purge
+ -- committed.
+ if exists(select 1 from public.audit_log a where a.org_id=new.org_id and a.action collate pg_catalog."C"='person.purged'
+    and a.entity collate pg_catalog."C"='profiles' and a.entity_id collate pg_catalog."C"=new.student_id::pg_catalog.text) then
+  raise exception 'Pupil removed' using errcode='42501'; end if;
+ if v_status='roster_only'
+    and pg_catalog.current_setting('transaction_isolation') collate pg_catalog."C" is distinct from 'read committed' then
+  raise exception 'Membership blocked' using errcode='55000'; end if;
+ return new;
+end $$;
+revoke all on function public.guard_member_status() from public, anon, authenticated, service_role;
