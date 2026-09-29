@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(24);
+select plan(30);
 
 -- Relief R16 (docs/MIGRATION_PLAN.md 8.6): the admin health check. Seed people: 1 admin A (+teacher), 2 teacher A.
 -- Synthetic fixtures use ...0b.. ids, 'Test ...' names and zz9b.. codes; the meetings belong to a synthetic teacher, so
@@ -18,6 +18,8 @@ create function pg_temp.val(p_name text, p_key text) returns integer language sq
  select (current_setting('test.'||p_name)::jsonb->>p_key)::integer $t$;
 create function pg_temp.delta(p_name text, p_key text) returns integer language sql as $t$
  select pg_temp.val(p_name,p_key)-pg_temp.val('base',p_key) $t$;
+create function pg_temp.delta2(p_name text, p_base text, p_key text) returns integer language sql as $t$
+ select pg_temp.val(p_name,p_key)-pg_temp.val(p_base,p_key) $t$;
 create function pg_temp.session(p_id text, p_class text, p_starts timestamptz, p_status text default 'scheduled', p_teacher text default 'b01',
  p_org uuid default '11111111-1111-4111-8111-111111111111') returns void language sql as $t$
  insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,status,cancel_reason)
@@ -194,6 +196,56 @@ select ok((select bool_and(jsonb_typeof(value)='number') from jsonb_each(current
  'after every fixture, the health check still returns numbers only');
 select ok(pg_temp.val('nosettings','teachers_active')=pg_temp.val('base','teachers_active')+1,
  'the other school''s teacher never counts here');
+
+-- 9. The edges (Claude 30 Sep 05:07 P3: boundary mutants survived). A fresh baseline with the cutover line 10 days ago.
+-- A role in another school needs no case: user_roles' key (org_id, user_id) on profiles makes the role's school the
+-- person's own.
+insert into public.ops_settings(org_id,cutover_at,imports_enabled,pay_locks_enabled)
+values('11111111-1111-4111-8111-111111111111',now()-interval '10 days',false,false);
+select pg_temp.take('edge0');
+-- Weekly classes of B01 (days from today): E01 ends +6, E02 ends +5, E03 meets at +6 days 12 hours, E04 starts +14,
+-- E05 starts +15, E06 last meets at +13 days 23 hours, E07 at +14 days 1 hour, E08 ended yesterday (last met 20 days
+-- ago), E09 meets at +3 days and its later meeting (+20 days 12 hours) is cancelled, E10 has no weekly slot.
+select pg_temp.weekly(id,'active',starts,ends) from (values ('e01',-20,6),('e02',-20,5),('e03',-20,null::integer),('e04',14,null),('e05',15,null),
+ ('e06',-20,null),('e07',-20,null),('e08',-40,-1),('e09',-20,null)) t(id,starts,ends);
+insert into public.classes(id,org_id,name,teacher_id,status,learning_platform,code,branch,weekly_pattern,starts_on)
+values('00000000-0000-4000-8000-000000000e10','11111111-1111-4111-8111-111111111111','Test Class E10','00000000-0000-4000-8000-000000000b01',
+ 'active','algonova','zz9e10','Test Branch','[]'::jsonb,public.bangkok_date(now())-20);
+select pg_temp.session('e33','e03',now()+interval '6 days 12 hours');
+select pg_temp.session('e36','e06',now()+interval '13 days 23 hours');
+select pg_temp.session('e37','e07',now()+interval '14 days 1 hour');
+select pg_temp.session('e38','e08',now()-interval '20 days');
+select pg_temp.session('e39','e09',now()+interval '3 days');
+select pg_temp.session('e3a','e09',now()+interval '20 days 12 hours','cancelled');
+-- Meetings of B11 an hour long: E21 ended 59 hours ago with a draft saved 30 hours ago; E22 ended 69 hours ago with a
+-- draft saved 50 hours ago; E23 ended 50 hours ago; E24 ended 30 hours ago.
+select pg_temp.session('e21','b11',now()-interval '60 hours');
+select pg_temp.log('e21','draft',null,now()-interval '30 hours');
+select pg_temp.session('e22','b11',now()-interval '70 hours');
+select pg_temp.log('e22','draft',null,now()-interval '50 hours');
+select pg_temp.session('e23','b11',now()-interval '51 hours');
+select pg_temp.session('e24','b11',now()-interval '31 hours');
+-- A paused teacher (E41), and a paused author (E42) with a returned report and an old draft in a paused class.
+select pg_temp.person('e41','11111111-1111-4111-8111-111111111111','Test Teacher E41','frozen','teacher');
+select pg_temp.person('e42','11111111-1111-4111-8111-111111111111','Test Teacher E42','frozen','teacher');
+select pg_temp.weekly('e11','paused',-20,null,'11111111-1111-4111-8111-111111111111','e42');
+select pg_temp.session('e31','e11',now()-interval '4 days','scheduled','e42');
+select pg_temp.log('e31','rejected',now()-interval '4 days',now()-interval '4 days','e42');
+select pg_temp.session('e32','e11',now()-interval '5 days','scheduled','e42');
+select pg_temp.log('e32','draft',null,now()-interval '3 days','e42');
+select pg_temp.take('edge');
+select is(pg_temp.delta2('edge','edge0','classes_without_session_next_7d'),3,
+ '7-day edges: E01 (ends at +6) counts, E02 (ends at +5) does not, a meeting at +6 days 12 hours clears E03; E06 and E07 have none in 7 days');
+select is(pg_temp.delta2('edge','edge0','classes_sessions_end_within_14d'),3,
+ '14-day edges: E03, E04 (starts at +14) and E06 (last meeting under 14 days away) count; E05 (+15), E07 (over 14 days), E08 (ended) and E09 (a later cancelled meeting) do not');
+select is(array[pg_temp.delta2('edge','edge0','reports_draft_over_48h'),pg_temp.delta2('edge','edge0','reports_returned')],array[1,0],
+ 'a draft saved 50 hours ago counts and one saved 30 hours ago does not; a paused author''s returned report and old draft do not');
+select is(pg_temp.delta2('edge','edge0','sessions_unreported_over_48h'),5,
+ 'meetings that ended 59, 69 and 50 hours ago count, 30 hours ago does not; a paused author''s two meetings still count');
+select is(array[pg_temp.delta2('edge','edge0','teachers_active'),pg_temp.delta2('edge','edge0','teachers_never_signed_in')],array[0,0],
+ 'paused teachers are neither active nor waiting to sign in');
+select ok((select count(*) from public.classes where id='00000000-0000-4000-8000-000000000e10')=1,
+ 'the class without a weekly slot exists, and counted in neither class key above');
 
 select * from finish();
 rollback;
