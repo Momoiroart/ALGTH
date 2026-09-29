@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto';
-import { readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { createHash, randomBytes } from 'node:crypto';
+import { link, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { parseCsv } from '../import/csv.ts';
@@ -96,22 +96,33 @@ export function duplicateCodes(plan: LoadPlan, decisions: Decisions): string[][]
 }
 
 /** Takes the run folder's lock: this process's ID and start time; a lock whose process is gone is taken over. */
-async function takeLock(lock: string) {
+export async function takeLock(lock: string) {
   const mine = JSON.stringify({ pid: process.pid, started: new Date().toISOString() });
+  const create = () => writeFile(lock, mine, { flag: 'wx' });
   try {
-    await writeFile(lock, mine, { flag: 'wx' });
+    await create();
     return;
   } catch (error) {
     if ((error as NodeJS.ErrnoException)?.code !== 'EEXIST') throw error;
   }
-  let pid = NaN;
-  try { pid = Number(JSON.parse(await readFile(lock, 'utf8'))?.pid); } catch { pid = NaN; }
+  const pidIn = async (path: string) => { try { return Number(JSON.parse(await readFile(path, 'utf8'))?.pid); } catch { return NaN; } };
+  const pid = await pidIn(lock);
   // Only a lock whose named process is certainly gone is taken over; anything else keeps the run busy.
   const alive = (id: number) => { try { process.kill(id, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException)?.code !== 'ESRCH'; } };
   if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid || alive(pid)) throw new MigrationError('run_busy');
-  // The process that held the lock is gone: take it over (a race with another taker still fails on 'wx').
-  await rm(lock, { force: true });
-  await writeFile(lock, mine, { flag: 'wx' }).catch(() => { throw new MigrationError('run_busy'); });
+  // The process that held the lock is gone. Take it over in one atomic move (Claude 02:18 R8 P3): the stale lock is
+  // renamed aside, so of two takers only one moves it; the mover checks that the file it moved still names the dead
+  // process, and only then creates its own lock with 'wx'. A taker that moved another taker's fresh lock puts it
+  // back without replacing anything (link fails if a lock exists) and stays busy.
+  const aside = `${lock}.${process.pid}.${randomBytes(4).toString('hex')}.stale`;
+  try { await rename(lock, aside); } catch { throw new MigrationError('run_busy'); }
+  if (await pidIn(aside) !== pid) {
+    await link(aside, lock).catch(() => undefined);
+    await rm(aside, { force: true });
+    throw new MigrationError('run_busy');
+  }
+  await rm(aside, { force: true });
+  await create().catch(() => { throw new MigrationError('run_busy'); });
 }
 
 /**

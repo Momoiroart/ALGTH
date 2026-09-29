@@ -242,16 +242,23 @@ const minutesOf = (start: string) => Number(start.slice(0, 2)) * 60 + Number(sta
 export function runClashes(context: PlanView & Pick<StepContext, 'closureDays'>): Clash[] {
   const loaded = context.plan.classes.filter(plan => context.state.classes[plan.row_id])
     .map(plan => ({ plan, built: classRow(context, plan) })).filter(entry => entry.built.row);
+  // What the server compares (Claude 02:18 R8 P3): one teacher by ref, one room by the ID the rooms step created (two
+  // room rows it merged are one room) unless either row is marked shared, and only the dates both classes meet,
+  // clipped as generate_class_sessions clips them (go-live to 4 weeks later, within each class's dates).
+  const shared = (plan: PlanClass) => plan.room_row !== null && decision(context, 'rooms', plan.room_row).shared === 'yes';
+  const last = addDays(context.plan.go_live, 27);
   const clashes: Clash[] = [];
   for (let i = 0; i < loaded.length; i++) for (let j = i + 1; j < loaded.length; j++) {
-    const [a, b] = [loaded[i], loaded[j]];
-    const sameTeacher = a.plan.teacher_row !== null && a.plan.teacher_row === b.plan.teacher_row;
-    const sameRoom = a.plan.room_row !== null && a.plan.room_row === b.plan.room_row && decision(context, 'rooms', a.plan.room_row).shared !== 'yes';
+    const [a, b] = [loaded[i], loaded[j]], [rowA, rowB] = [a.built.row!, b.built.row!];
+    const roomA = rowA.weekly_pattern[0]?.room_id, roomB = rowB.weekly_pattern[0]?.room_id;
+    const sameTeacher = rowA.teacher_ref === rowB.teacher_ref;
+    const sameRoom = roomA !== undefined && roomA === roomB && !shared(a.plan) && !shared(b.plan);
     if (!sameTeacher && !sameRoom) continue;
-    for (const x of a.built.row!.weekly_pattern) for (const y of b.built.row!.weekly_pattern) {
+    const from = [context.plan.go_live, rowA.starts_on, rowB.starts_on].filter((date): date is string => Boolean(date)).sort().at(-1)!;
+    const to = [last, rowA.ends_on, rowB.ends_on].filter((date): date is string => Boolean(date)).sort()[0];
+    for (const x of rowA.weekly_pattern) for (const y of rowB.weekly_pattern) {
       if (x.day !== y.day || minutesOf(x.start) >= minutesOf(y.start) + y.minutes || minutesOf(y.start) >= minutesOf(x.start) + x.minutes) continue;
-      for (let offset = 0; offset < 28; offset++) {
-        const date = addDays(context.plan.go_live, offset);
+      for (let date = from; date <= to; date = addDays(date, 1)) {
         if (isoWeekday(date) !== x.day || context.closureDays.includes(date)) continue;
         clashes.push({ row_id: a.plan.row_id, date, start: x.start, type: sameTeacher ? 'teacher' : 'room', other_code: clashCode(b.built.code) });
       }

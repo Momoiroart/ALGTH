@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { classRow, runStep, type ApplyState, type Decisions, type StepContext } from './apply.ts';
+import { classRow, runClashes, runStep, type ApplyState, type Decisions, type StepContext } from './apply.ts';
 import { MigrationError, mapError } from './errors.ts';
 import { Counts } from './output.ts';
-import type { LoadPlan } from './project.ts';
-import { checkDecisionRows, duplicateCodes } from './run-commands.ts';
+import type { LoadPlan, PlanClass } from './project.ts';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { checkDecisionRows, duplicateCodes, takeLock } from './run-commands.ts';
 
 // A synthetic load plan and workbook decisions, as project and the admin would leave them.
 const REF = { a: 'app:00000000000000a1', b: 'app:00000000000000b1', p1: 'reg:0000000000000001', p2: 'reg:0000000000000002', p3: 'reg:0000000000000003' };
@@ -258,5 +262,76 @@ describe('decision rows read back', () => {
     expect(duplicateCodes(plan, skipped)).toEqual([['cls:ab12', 'row:aaaaaaaaaaaa']]);
     const skippedFix = { ...decisions(), codes: new Map([['row:aaaaaaaaaaaa', { decision: 'skip', code_fix: 'ab12' }]]) };
     expect(duplicateCodes(plan, skippedFix)).toEqual([]);
+  });
+});
+
+describe("Claude's 02:18 verification of R8", () => {
+  // ab12 (teacher a, room row r1) and zz99 (teacher b, room row r2), both Saturday 10:00-11:30.
+  const pair = (roomTwo: string, extra: Partial<PlanClass> = {}, sharedTwo = 'no') => {
+    const second: PlanClass = { ...plan.classes[0], row_id: 'cls:zz99', code: 'zz99', room_row: 'room:r2', teacher_row: REF.b, ...extra };
+    const { ctx } = context('real-data');
+    ctx.plan = { ...plan, classes: [plan.classes[0], second] };
+    ctx.decisions = { ...decisions(), running: new Map([['cls:ab12', { decision: 'run' }], ['cls:zz99', { decision: 'run' }]]),
+      rooms: new Map<string, Record<string, string>>([['room:r1', { room: 'Test Room 1', shared: 'no' }], ['room:r2', { room: 'Test Room 1', shared: sharedTwo }]]) };
+    ctx.state.rooms = { 'room:r1': 'f0000000-0000-4000-8000-000000000001', 'room:r2': roomTwo };
+    ctx.state.classes = { 'cls:ab12': 'c1', 'cls:zz99': 'c9' };
+    return ctx;
+  };
+  const merged = 'f0000000-0000-4000-8000-000000000001', other = 'f0000000-0000-4000-8000-000000000002';
+  const saturdays = (...dates: string[]) => dates.map(date => ({ row_id: 'cls:ab12', date, start: '10:00', type: 'room', other_code: 'zz99' }));
+  it('finds a room clash between two room rows the rooms step merged into one room, and none between two rooms', () => {
+    expect(runClashes(pair(merged))).toEqual(saturdays('2026-10-10', '2026-10-17', '2026-10-24', '2026-10-31'));
+    expect(runClashes(pair(other))).toEqual([]);
+  });
+  it('lets a room either row marks shared hold both classes', () => {
+    expect(runClashes(pair(merged, {}, 'yes'))).toEqual([]);
+  });
+  it('clips the dates to both classes, and skips closure days', () => {
+    expect(runClashes(pair(merged, { ends_on: '2026-10-19' }))).toEqual(saturdays('2026-10-10', '2026-10-17'));
+    expect(runClashes(pair(merged, { starts_on: '2026-10-20' }))).toEqual(saturdays('2026-10-24', '2026-10-31'));
+    const closed = pair(merged);
+    closed.closureDays = ['2026-10-17'];
+    expect(runClashes(closed)).toEqual(saturdays('2026-10-10', '2026-10-24', '2026-10-31'));
+  });
+  it("keeps a server clash of type room_unavailable, and shows '?' for a contact-like other code", async () => {
+    const run = context('real-data', { generate_class_sessions: () => ({ created: 3, skipped: 1, clash_count: 1, closed_days: 0, clashes: [
+      { date: '2026-10-24', start: '10:00', type: 'room_unavailable', other_code: 'zoom 812 345 6789' }] }) });
+    run.state.classes['cls:ab12'] = 'c1';
+    run.ctx.dryRun = true;
+    await runStep('sessions', run.ctx);
+    expect(run.ctx.clashes).toEqual([{ row_id: 'cls:ab12', date: '2026-10-24', start: '10:00', type: 'room_unavailable', other_code: '?' }]);
+  });
+  it('keeps the room IDs of every finished page when a later page fails (save per page)', async () => {
+    const rooms = Array.from({ length: 101 }, (_, i) => ({ row_id: `room:x${100 + i}`, branch_row: 'branch:b1', hash: `r${i}` }));
+    let page = 0, saved = 0;
+    const run = context('real-data', { import_rooms: body => {
+      if (++page === 2) throw Object.assign(new Error('rpc'), { code: '57014', rpc: true });
+      return { created: (body.p_rows as unknown[]).length, existing: 0, errors: [],
+        rooms: (body.p_rows as { row: number }[]).map(row => ({ row: row.row, id: `r-${row.row}` })) };
+    } });
+    run.ctx.plan = { ...plan, rooms };
+    run.ctx.decisions = { ...decisions(), rooms: new Map(rooms.map((room, i) => [room.row_id, { room: `Test Room ${i}`, shared: 'no' }])) };
+    run.ctx.save = async () => { saved++; };
+    await expect(runStep('rooms', run.ctx)).rejects.toThrow('rpc');
+    expect(Object.keys(run.state.rooms)).toHaveLength(100);
+    expect(saved).toBe(1);
+  });
+});
+
+describe('the apply lock (Claude 02:18 R8)', { timeout: 60_000 }, () => {
+  it('lets exactly one of two takers take over a lock whose process is gone, and leaves no stale file', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'migration-lock-')), lock = join(folder, 'apply.lock');
+    try {
+      for (let round = 0; round < 5; round++) {
+        writeFileSync(lock, JSON.stringify({ pid: spawnSync(process.execPath, ['-e', '']).pid, started: '2026-09-30T00:00:00Z' }));
+        const results = await Promise.allSettled([takeLock(lock), takeLock(lock)]);
+        expect(results.filter(result => result.status === 'fulfilled'), `round ${round}`).toHaveLength(1);
+        expect(results.find(result => result.status === 'rejected')).toMatchObject({ reason: { code: 'run_busy' } });
+        expect(JSON.parse(readFileSync(lock, 'utf8')).pid).toBe(process.pid);
+        expect(readdirSync(folder)).toEqual(['apply.lock']);
+      }
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 });

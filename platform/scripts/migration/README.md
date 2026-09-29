@@ -98,7 +98,7 @@ The full run steps for the Owner are in docs/runbooks/migration-runs.md.
   - a plan without the schedule parts (project again);
   - decision rows `project` did not write (`workbook_row_id`), and a running class without run or skip (`decision_missing`);
   - two classes that end with one code, or a code fix equal to a running-tab code (`duplicate_code`; the row IDs go to `duplicate-codes.json`);
-  - a second apply in the same folder (`run_busy`). `apply.lock` names its process, so a lock left by a crash is taken over.
+  - a second apply in the same folder (`run_busy`). `apply.lock` names its process, so a lock left by a crash is taken over: it is renamed aside (only one taker can), re-checked and then recreated with `wx`. A lock whose process is alive, or that cannot be read, stays busy.
 - The state (`apply-state.json`) keeps IDs and counts only. It is written through a temp file after every page, and is tied to its plan and target. A step's counts replace those of its earlier attempt.
 - Steps (every one idempotent on the server; run a step again to resume):
   - `teachers`: only teachers of a class that would load (run, a code, a full weekly slot). On the real-data DB (dry runs), logins through provision-teacher, with the cards dropped in memory; on production, links only (8.3). Then `import_link_teachers`.
@@ -111,7 +111,7 @@ The full run steps for the Owner are in docs/runbooks/migration-runs.md.
     - A pupil joins from the class start, or from today when the class starts later.
   - `sessions`: `generate_class_sessions` for 4 weeks from go-live, with the course's pay level and kind and the closure days.
     - A class the server refuses is an issue by row ID, and the step goes on.
-    - `--dry-run` asks for a dry run and keeps no counts. It also checks this run's classes against each other from their weekly slots, since the server sees only existing meetings. It needs the classes step's state.
+    - `--dry-run` asks for a dry run and keeps no counts. It also checks this run's classes against each other from their weekly slots, since the server sees only existing meetings. It compares what the server compares: the teacher by ref, the room by the ID the rooms step created (unless either row is shared), and only the dates both classes meet. It needs the classes step's state.
   - `close`: closes the run with the counts of all steps.
 - Files in the run folder, replaced on each attempt:
   - `apply-<step>[-dry-run]-issues.json` lists refused or missing rows by row ID and code (a SQLSTATE or `missing`), never a value.

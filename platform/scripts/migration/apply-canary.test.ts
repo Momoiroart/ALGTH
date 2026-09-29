@@ -19,7 +19,7 @@ const cli = fileURLToPath(new URL('./cli.ts', import.meta.url));
 const temp = mkdtempSync(join(tmpdir(), 'migration-test-'));
 const token = Array.from(randomBytes(10), byte => String.fromCharCode(97 + byte % 26)).join('');
 const mark = (label: string) => `mk${label}${token}`;
-let server: Server, url = '', mode: 'ok' | 'marked' | 'error' = 'ok';
+let server: Server, url = '', mode: 'ok' | 'marked' | 'error' | 'clean' = 'ok';
 const PEOPLE = ['a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002'];
 const seen: string[] = [];
 
@@ -36,6 +36,7 @@ beforeAll(async () => {
       if (path.startsWith('/rest/v1/ops_settings')) return send(200, [{ real_data_marker: mode === 'marked' ? 'real-data' : null }]);
       if (path === '/rest/v1/rpc/begin_migration_run') return send(200, 'e0000000-0000-4000-8000-000000000001');
       if (path === '/functions/v1/provision-teacher') return send(200, { ok: true, card: { email: mark('cardemail'), temporary_password: mark('cardpassword') } });
+      if (path === '/rest/v1/rpc/generate_class_sessions' && mode === 'error') return send(400, { code: '22023', message: mark('refused') });
       if (path === '/rest/v1/rpc/generate_class_sessions') return send(200, { created: 4, skipped: 0, clash_count: 1, closed_days: 0, dry_run: true,
         clashes: [{ date: '2026-10-10', start: '10:00', type: 'room', other_code: 'cd34' }] });
       if (path === '/rest/v1/rpc/undo_migration_run') return send(200, { classes: 1, rooms: 0, links: 1, people: [PEOPLE[0], PEOPLE[1], mark('person')] });
@@ -45,6 +46,7 @@ beforeAll(async () => {
       if (path === '/functions/v1/remove-nologin-people') return send(200, { removed: [PEOPLE[0]], failed: [{ user_id: PEOPLE[1], code: mark('code') }] });
       if (path === '/rest/v1/rpc/import_link_teachers') {
         if (mode === 'error') return send(409, { code: '23505', message: `Key (email)=(${mark('dberror')})`, details: mark('details'), hint: mark('hint') });
+        if (mode === 'clean') return send(200, { linked: 1, existing: 0, missing: [], errors: [] });
         return send(200, { linked: 1, existing: 0, missing: [], errors: [{ row: 1, sqlstate: mark('state') }] });
       }
       send(404, { message: mark('notfound') });
@@ -195,6 +197,38 @@ describe('R8 canary: apply', { timeout: 60_000 }, () => {
     expect(result).toEqual({ status: 0, out: ['undo.classes 1', 'undo.failed 1', 'undo.linked 1', 'undo.removed 1', 'undo.rooms 0', 'ok'], err: [] });
     expect(JSON.parse(readFileSync(join(folder, 'undo-people.json'), 'utf8')))
       .toEqual({ run_id: 'e0000000-0000-4000-8000-000000000001', pending: [], failed: [PEOPLE[1]] });
+  });
+  it('refuses a load plan that no longer matches the manifest before it signs in (Claude 02:18 R8)', async () => {
+    const folder = runFolder('run-tampered'), before = seen.length;
+    writeFileSync(join(folder, 'load-plan.json'), readFileSync(join(folder, 'load-plan.json'), 'utf8').replace('"h"', '"h2"'));
+    expect(await run(folder)).toEqual({ status: 1, out: [], err: ['error plan_changed'] });
+    expect(seen.length, 'no request reached the target').toBe(before);
+  });
+  it('never takes over a lock whose process is alive (Claude 02:18 R8)', async () => {
+    const folder = runFolder('run-live-lock'), before = seen.length, lock = JSON.stringify({ pid: process.pid, started: '2026-09-30T00:00:00Z' });
+    writeFileSync(join(folder, 'apply.lock'), lock);
+    expect(await run(folder)).toEqual({ status: 1, out: [], err: ['error run_busy'] });
+    expect(readFileSync(join(folder, 'apply.lock'), 'utf8')).toBe(lock);
+    expect(seen.length).toBe(before);
+  });
+  it("removes the last attempt's issue list when a re-run has none (Claude 02:18 R8)", async () => {
+    mode = 'ok';
+    const folder = runFolder('run-issues-cleared');
+    expect((await run(folder)).status).toBe(0);
+    expect(readdirSync(folder)).toContain('apply-teachers-issues.json');
+    mode = 'clean';
+    expect((await run(folder)).status).toBe(0);
+    expect(readdirSync(folder)).not.toContain('apply-teachers-issues.json');
+    mode = 'ok';
+  });
+  it("keeps a dry run's issues in their own file (Claude 02:18 R8)", async () => {
+    const folder = runFolder('run-dry-issues');
+    loadedState(folder);
+    mode = 'error';
+    expect((await run(folder, ['apply', '--step', 'sessions', '--dry-run'])).status).toBe(0);
+    mode = 'ok';
+    expect(JSON.parse(readFileSync(join(folder, 'apply-sessions-dry-run-issues.json'), 'utf8'))).toEqual([{ step: 'sessions', row_id: 'cls:ab12', code: '22023' }]);
+    expect(readdirSync(folder)).not.toContain('apply-sessions-issues.json');
   });
   it('refuses a synthetic run against a target that carries the real-data marker', async () => {
     mode = 'marked';

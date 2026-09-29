@@ -33,6 +33,13 @@ describe('AdminSession', () => {
     expect(f.calls.map(call => new URL(call.url).origin)).toEqual([target.url, target.url]);
     expect(f.calls[1].headers).toMatchObject({ apikey: target.anonKey, authorization: 'Bearer synthetic-access' });
   });
+  it('marks a refusal the database answered as an RPC error, so a step can list it by row (R15a F4; Claude 02:18 R8)', async () => {
+    const f = fake({ '/auth/v1/token?grant_type=password': token(), '/rest/v1/rpc/generate_class_sessions': () => [400, { code: '22023', message: 'Synthetic value 42' }] });
+    const session = new AdminSession(target, f.fetchImpl);
+    await session.signIn('synthetic.admin@example.test', 'Synthetic-Password-1');
+    const error = await session.rpc('generate_class_sessions', {}).catch((thrown: unknown) => thrown);
+    expect(error).toMatchObject({ code: '22023', message: '', rpc: true });
+  });
   it('maps failures to codes: bad credentials, SQLSTATEs, fixed texts, Edge refusals and HTTP errors', async () => {
     const f = fake({
       '/auth/v1/token': () => [400, { error: 'invalid_grant', error_description: 'Synthetic value' }],
