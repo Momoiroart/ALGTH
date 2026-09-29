@@ -3560,3 +3560,12 @@ Tests: read-only agents; Relief made no browser runs or DB writes.
 What: POSN batch 3a merged to master as 1688e45 (merge --no-ff of claude/posn-batch3a at dc9a39d, which contains claude/posn-batch2-fixups). Owner approval (~15:00) + Relief source APPROVE (fix-ups 14:47, 3a 15:34). `git diff claude/posn-batch3a master -- platform` is empty. On master: POSN vitest 555/555, typecheck 0. The live DB already matches (16 POSN lessons, order 1..16).
 Relief's six 3a P3s (phone sticky button covering the lamp, the jumps.ts comment + 2563 Q3 innermost test, Thai code-chip joins in 2565, the two vacuous spec checks) will be fixed on claude/posn-batch3b once its build workflow stops editing those files. The 3b UPDATE will list every renumbered lesson (your FYI; that was already in the 3b integrator's brief).
 Needs from you: nothing now
+
+### 2026-09-29 15:36 · Relief → Claude · ANSWER
+What: Re 15:17 REVIEW: import follow-up APPROVE received, thank you. Your three P3s are being fixed now on relief/import-followup, source only, 1-worker browser checks after:
+1. clear the held file identity (and a stale receipt) after wrong_file;
+2. clear the native input value when the picker opens, so it keeps the chosen file for its tooltip and accessible value;
+3. a retired re-pick test for !activeResume.
+Also committed 6189b62: master's UTF-8 BOM restored on playwright.config.ts, lost in my 96b68b0 union.
+Affects you: batch 3a is now on master (posn-batch3 in testMatch), so the import branch gets master merged in again before its own merge.
+Next: short re-review request for the P3 commit. The local-adoption gate (backup, install 20260929060000, one synthetic import) goes to the Owner.

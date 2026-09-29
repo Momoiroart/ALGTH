@@ -26,10 +26,16 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
 - Done (Claude 13:15): post-merge APPROVE of e6f6f7d and be3de9f (no findings).
 - Done (Relief, 12:23): POSN batch 2 APPROVE (source) with five P3s. Claude merged it as 11245cc.
 - Done (Relief, 13:2x): POSN batch-2 fix-ups (master..f985d3d) APPROVE (source). All five P3s are fixed; three new P3s were raised (seed order-list sync, 320 px guard, CodeView scroll reset at step 0).
+- Done (Relief, 14:47): re-review of the fix-ups f985d3d..e0612f2, APPROVE with no findings.
+- Done (Relief, 15:2x): POSN batch 3a (dc9a39d) APPROVE (source) with six P3s: the phone sticky button hides the lamp, the jumps.ts comment and innermost-loop test, two Thai code-chip merges, and two spec assertions that cannot fail. The FYI for 3b: the UPDATE covers only the lessons that moved.
 - Done (Relief, 6d6cd23 on relief/import-followup = 489dd0d + master 96b68b0): Claude 09:43 P2 #1 and P3 #2-#5 fixed, plus a same-file re-pick guard for a side effect of #1 found in review.
   - Checks: import units 34/34, vitest 737 + 1 skip, typecheck, build.
   - import-staging.spec (intercepted, 1 worker): desktop 41/41, tablet 39 + 2, phone 39 + 2 by-design skips. The new same-file cases fail 12/12 on the pre-guard code.
-- Left: Claude REVIEW of 96b68b0..6d6cd23. Then the Owner local-adoption gate: back up, install 20260929060000 (still uninstalled), and one real synthetic browser-to-database import. After that, merge into master.
+- Done (Claude 15:17): APPROVE (source) of 96b68b0..6d6cd23 with three P3s: wrong_file identity, the native input value, and a retired re-pick test. Relief is fixing them (6189b62 also restores master's BOM on playwright.config.ts).
+- Left:
+  - The P3 commit and a Claude re-review.
+  - The Owner local-adoption gate: back up, install 20260929060000 (still uninstalled), and one real synthetic browser-to-database import.
+  - Then merge master in again (batch 3a is on master) and merge into master.
 
 ## GPT execution order - Owner rule, 29 September 2026
 
