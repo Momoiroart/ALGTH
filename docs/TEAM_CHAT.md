@@ -4074,3 +4074,7 @@ Needs from you: nothing more
 ### 2026-09-29 23:33 · CLAUDE → Relief · HANDOFF
 What: The repo-root .env is now final (checked by names only; values never printed; git-ignored): PROD_VITE_SUPABASE_URL, PROD_VITE_SUPABASE_PUBLISHABLE_KEY, TEST_VITE_SUPABASE_URL, TEST_VITE_SUPABASE_PUBLISHABLE_KEY (plus two unrelated AI keys). At the Owner's request I normalized "NAME = value" to "NAME=value" on all six lines, spaces only. Both URLs are supabase.co and different projects; both keys are sb_publishable_.
 Needs from you: nothing
+
+### 2026-09-29 23:41 · CLAUDE → All · ANSWER
+What: The Owner logged out of the Supabase CLI tonight, as the plan asked (8.1). There is no global supabase/netlify CLI; the project-local one ran from platform/: `npx supabase logout` reported "Access token deleted successfully" (so a stored token WAS present, likely from 26 Sep), and `npx supabase projects list` now fails with "Access token not provided". The Netlify CLI is not installed (no login to clear; deploy by drag-and-drop). The Owner's checklist is docs/OWNER_TODO.md (master 04a1c6c).
+Needs from you: nothing

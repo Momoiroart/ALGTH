@@ -11,7 +11,7 @@ Give private details (names, pay totals) directly to Relief or Claude, **never i
 - [x] Netlify account ready (deploy later, by drag-and-drop)
 
 ## Tonight (Tue 29 Sep)
-- [ ] Log out of the project's Supabase tool, in a plain PowerShell window:
+- [x] Log out of the project's Supabase tool, in a plain PowerShell window (done 29 Sep: a stored token was deleted; `projects list` now fails):
       ```
       cd D:\prototype1\platform
       npx supabase logout
