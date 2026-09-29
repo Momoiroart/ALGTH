@@ -70,6 +70,17 @@ const SCHEDULE_PROBLEMS: readonly Code[] = ['weekday_derived', 'multi_day', 'pat
 const cell = (row: readonly string[], index: number) => (row[index] ?? '').trim();
 const short = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex').slice(0, 12);
 const hashOf = (value: object) => createHash('sha256').update(JSON.stringify(value), 'utf8').digest('hex').slice(0, 16);
+/**
+ * The parts of a class each decision tab depends on (review P3: a Sunday re-projection keeps the admin's decisions
+ * where their inputs did not change). run/skip and code fixes follow the class itself; schedule fixes its schedule.
+ * The previous run's values are recomputed from its load plan, keyed '<row_id>#running' and '<row_id>#schedule'.
+ */
+export const tabHashes = (row: Omit<PlanClass, 'hash' | 'members' | 'suggested' | 'room_row' | 'parts'> & { parts?: SlotParts }) => ({
+  running: hashOf({ row_id: row.row_id, code: row.code, course_row: row.course_row, branch_row: row.branch_row, teacher_row: row.teacher_row,
+    starts_on: row.starts_on, ends_on: row.ends_on }),
+  schedule: hashOf({ row_id: row.row_id, pattern: row.pattern, parts: row.parts ?? null, starts_on: row.starts_on, ends_on: row.ends_on,
+    end_suspect: row.end_suspect }),
+});
 const pidKey = (pid: string) => pid.normalize('NFC').trim().toUpperCase();
 const dayNames = (days: readonly number[]) => days.map(day => DAY[day - 1]).join('+');
 /** A keyed ref, or null when the ID cannot be one (too long, hidden characters): the row is flagged, the run goes on. */
@@ -271,11 +282,12 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     counts.add(state);
     return state;
   };
-  const carried = (tab: TabKey, rowId: string, diff: string) => {
-    const decisions = diff === 'same' ? previous?.decisions[tab]?.get(rowId) : undefined;
+  const carriedDecisions = (tab: TabKey, rowId: string) => {
+    const decisions = previous?.decisions[tab]?.get(rowId);
     if (decisions && Object.keys(decisions).length) { counts.add('carried'); return decisions; }
     return undefined;
   };
+  const carried = (tab: TabKey, rowId: string, diff: string) => diff === 'same' ? carriedDecisions(tab, rowId) : undefined;
   const problemCells = (problems: Iterable<Code>) => {
     const list = [...new Set(problems)];
     list.forEach(problem => counts.add(`problems.${problem}`));
@@ -353,7 +365,11 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
       room_row: rooms.ids.get(roomOf(entry)) ?? null, teacher_row: entry.teacherRow, pattern, parts,
       starts_on: entry.start, ends_on: entry.end, end_suspect: entry.endSuspect, members, suggested: entry.suggested,
     };
-    const hash = hashOf(plan), diff = diffOf(entry.rowId, hash);
+    const hash = hashOf(plan), diff = diffOf(entry.rowId, hash), sections = tabHashes(plan);
+    // A class's decisions carry per tab: its run/skip and code fix while the class is the same, its schedule fixes while
+    // its schedule is the same, even when something else about it changed.
+    const carriedFor = (tab: TabKey, part: 'running' | 'schedule') =>
+      previous?.hashes.get(`${entry.rowId}#${part}`) === sections[part] ? carriedDecisions(tab, entry.rowId) : undefined;
     planClasses.push({ ...plan, hash });
     const shared = {
       row_id: entry.rowId, code: entry.code, course: shownLabel(entry.course), branch: shownLabel(entry.branch), teacher: entry.label,
@@ -363,7 +379,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     // A schedule row while a schedule problem exists, or while the admin's fixes from the previous run still apply;
     // codes-tab rows get one too, so a class the admin runs with a code fix can have its schedule fixed.
     const scheduleProblems = entry.problems.filter(problem => SCHEDULE_PROBLEMS.includes(problem));
-    const fixes = carried('schedule', entry.rowId, diff);
+    const fixes = carriedFor('schedule', 'schedule');
     if (scheduleProblems.length || fixes) {
       schedule.push({
         row_id: entry.rowId, code: entry.code, days: dayNames(entry.days), start: entry.time ? formatHm(entry.time.start) : '',
@@ -373,12 +389,12 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
       });
     }
     if (!keyedByCode(entry)) {
-      codes.push({ ...shared, problems: problemCells(entry.problems), decision: 'skip', ...carried('codes', entry.rowId, diff) });
+      codes.push({ ...shared, problems: problemCells(entry.problems), decision: 'skip', ...carriedFor('codes', 'running') });
       continue;
     }
     running.push({
       ...shared, room: shownLabel(entry.room), minutes: entry.time?.minutes ?? '', last_report: entry.last ?? '', reports_since: entry.since.length,
-      status_hint: entry.hint, problems: problemCells(entry.problems), decision: entry.suggested ? 'run' : 'skip', ...carried('running', entry.rowId, diff),
+      status_hint: entry.hint, problems: problemCells(entry.problems), decision: entry.suggested ? 'run' : 'skip', ...carriedFor('running', 'running'),
     });
   }
 

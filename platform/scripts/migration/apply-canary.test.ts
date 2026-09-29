@@ -65,7 +65,8 @@ function runFolder(name: string, duplicate = false) {
   };
   if (duplicate) plan.classes.push({ ...plan.classes[0], row_id: 'row:bbbbbbbbbbbb', code: '', hash: 'h2' });
   writeFileSync(join(folder, 'load-plan.json'), JSON.stringify(plan));
-  writeFileSync(join(folder, 'manifest.json'), JSON.stringify({ files: [{ role: 'classdb', sha256: 'c'.repeat(64) }], ref_key_fingerprint: '00000000000000f1' }));
+  writeFileSync(join(folder, 'manifest.json'), JSON.stringify({ files: [{ role: 'classdb', sha256: 'c'.repeat(64) }], ref_key_fingerprint: '00000000000000f1',
+    load_plan_sha256: createHash('sha256').update(readFileSync(join(folder, 'load-plan.json'))).digest('hex') }));
   const rows: Record<string, Record<string, string>[]> = { running: [{ row_id: 'cls:ab12', decision: 'run' }], teachers: [{ row_id: ref, decision: 'load', label: mark('tablabel') }] };
   if (duplicate) rows.codes = [{ row_id: 'row:bbbbbbbbbbbb', decision: 'run', code_fix: 'AB12' }];
   for (const [tab, spec] of Object.entries(TABS)) {
@@ -135,11 +136,18 @@ describe('R8 canary: apply', { timeout: 60_000 }, () => {
     expect(JSON.parse(readFileSync(join(folder, 'apply-state.json'), 'utf8')).counts).toEqual({ 'classes.created': 1 });
     expect(await run(folder, ['apply', '--step', 'rooms', '--dry-run'])).toEqual({ status: 1, out: [], err: ['error usage'] });
   });
-  it('refuses a state made for another plan (review P3)', async () => {
+  it('refuses a load plan changed after projection, and a state made for another plan (review P3)', async () => {
     const folder = runFolder('run-replanned');
     loadedState(folder);
-    writeFileSync(join(folder, 'load-plan.json'), readFileSync(join(folder, 'load-plan.json'), 'utf8').replace('"h"', '"h2"'));
+    const changed = readFileSync(join(folder, 'load-plan.json'), 'utf8').replace('"h"', '"h2"');
+    writeFileSync(join(folder, 'load-plan.json'), changed);
     expect(await run(folder, ['apply', '--step', 'sessions'])).toEqual({ status: 1, out: [], err: ['error plan_changed'] });
+    // With the manifest re-written to the new plan, the state (made for the old plan) still refuses it.
+    const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'));
+    writeFileSync(join(folder, 'manifest.json'), JSON.stringify({ ...manifest, load_plan_sha256: createHash('sha256').update(changed).digest('hex') }));
+    const before = seen.length;
+    expect(await run(folder, ['apply', '--step', 'sessions'])).toEqual({ status: 1, out: [], err: ['error plan_changed'] });
+    expect(seen.slice(before)).toContain('POST /auth/v1/token');
   });
   it('undo records the people to remove before E7 and keeps the ones E7 could not remove (review P2 #6)', async () => {
     const folder = runFolder('run-undo');

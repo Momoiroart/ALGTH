@@ -44,16 +44,18 @@ async function openProjectedRun(folderArg: string | undefined, places: Places) {
   const real = await isRealInputs([folder], places);
   const planBytes = await readFile(join(folder, 'load-plan.json'));
   const plan = JSON.parse(planBytes.toString('utf8')) as LoadPlan;
-  const manifest = JSON.parse(await readFile(join(folder, 'manifest.json'), 'utf8')) as { files?: { role: string; sha256: string }[]; ref_key_fingerprint?: string };
+  const manifest = JSON.parse(await readFile(join(folder, 'manifest.json'), 'utf8')) as { files?: { role: string; sha256: string }[]; ref_key_fingerprint?: string; load_plan_sha256?: string };
+  const planSha = createHash('sha256').update(planBytes).digest('hex');
   if (plan?.version !== 1 || !Array.isArray(plan.classes) || !Array.isArray(manifest?.files)
     || !plan.classes.every(row => Array.isArray(row?.parts?.days))
-    || typeof manifest.ref_key_fingerprint !== 'string' || !/^[0-9a-f]{16}$/.test(manifest.ref_key_fingerprint)) throw new MigrationError('plan_changed');
+    || typeof manifest.ref_key_fingerprint !== 'string' || !/^[0-9a-f]{16}$/.test(manifest.ref_key_fingerprint)
+    || manifest.load_plan_sha256 !== planSha) throw new MigrationError('plan_changed');
   const decisions: Partial<Record<TabKey, Map<string, Record<string, string>>>> = {};
   for (const tab of Object.keys(TABS) as TabKey[]) {
     if (TABS[tab].decisions.length) decisions[tab] = await readDecisions(join(folder, 'workbook', `${TABS[tab].name}.csv`), TABS[tab], VALIDATORS[tab]);
   }
   checkDecisionRows(plan, decisions);
-  return { folder, real, plan, planSha: createHash('sha256').update(planBytes).digest('hex'), files: manifest.files, fingerprint: manifest.ref_key_fingerprint, decisions };
+  return { folder, real, plan, planSha, files: manifest.files, fingerprint: manifest.ref_key_fingerprint, decisions };
 }
 
 /**

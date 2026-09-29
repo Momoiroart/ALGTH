@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LAYOUT, type Role } from './layout.ts';
-import { project, type Inputs } from './project.ts';
+import { project, tabHashes, type Inputs } from './project.ts';
 import { parseRefKey, keyedRef } from './refs.ts';
 import { tabText } from './workbook.ts';
 
@@ -137,7 +137,9 @@ describe('R4 projection', () => {
   });
   it('marks new, changed and same rows against a previous run and carries decisions for unchanged rows', () => {
     const hashes = new Map([...result.plan.classes, ...result.plan.teachers, ...result.plan.pupils, ...result.plan.rooms].map(r => [r.row_id, r.hash]));
+    for (const row of result.plan.classes) Object.entries(tabHashes(row)).forEach(([part, value]) => hashes.set(`${row.row_id}#${part}`, value));
     hashes.set('cls:cd34', 'different');
+    hashes.set('cls:cd34#running', 'different');
     hashes.delete('cls:op56');
     const decisions = { running: new Map([['cls:ab12', { decision: 'skip' }], ['cls:cd34', { decision: 'skip' }]]) };
     const again = project(inputs, options, { hashes, decisions });
@@ -146,5 +148,20 @@ describe('R4 projection', () => {
     expect(running.find(r => r.row_id === 'cls:cd34')).toMatchObject({ diff: 'changed', decision: 'run' });
     expect(running.find(r => r.row_id === 'cls:op56')).toMatchObject({ diff: 'new' });
     expect(again.counts.lines()).toEqual(expect.arrayContaining(['carried 1']));
+  });
+  it('keeps run/skip when only the schedule changed, and schedule fixes when only the class changed (review P3)', () => {
+    const hashes = new Map(result.plan.classes.map(r => [r.row_id, r.hash]));
+    for (const row of result.plan.classes) Object.entries(tabHashes(row)).forEach(([part, value]) => hashes.set(`${row.row_id}#${part}`, value));
+    hashes.set('cls:cd34', 'different');
+    hashes.set('cls:cd34#schedule', 'different');
+    const decisions = { running: new Map([['cls:cd34', { decision: 'skip' }]]), schedule: new Map([['cls:cd34', { minutes_fix: '60' }]]) };
+    const again = project(inputs, options, { hashes, decisions });
+    expect(again.tabs.find(t => t.name === '01-running-classes')!.rows.find(r => r.row_id === 'cls:cd34')).toMatchObject({ diff: 'changed', decision: 'skip' });
+    expect(again.tabs.find(t => t.name === '07-schedule')!.rows.find(r => r.row_id === 'cls:cd34')?.minutes_fix).toBeUndefined();
+    hashes.set('cls:cd34#schedule', tabHashes(result.plan.classes.find(r => r.row_id === 'cls:cd34')!).schedule);
+    hashes.set('cls:cd34#running', 'different');
+    const third = project(inputs, options, { hashes, decisions });
+    expect(third.tabs.find(t => t.name === '01-running-classes')!.rows.find(r => r.row_id === 'cls:cd34')).toMatchObject({ decision: 'run' });
+    expect(third.tabs.find(t => t.name === '07-schedule')!.rows.find(r => r.row_id === 'cls:cd34')).toMatchObject({ minutes_fix: '60' });
   });
 });

@@ -7,7 +7,7 @@ import { MigrationError } from './errors.ts';
 import { checkOutputRoot, isDrivePath, isInside, openRunFolder, PLACES, type Places } from './files.ts';
 import type { Io } from './handler.ts';
 import { ROLES, type Role } from './layout.ts';
-import { project, type LoadPlan, type Previous } from './project.ts';
+import { project, tabHashes, type LoadPlan, type Previous } from './project.ts';
 import { isWeakRefKey, parseRefKey, refKeyFingerprint } from './refs.ts';
 import { TABS, VALIDATORS, type TabKey } from './tabs.ts';
 import { readDecisions, tabText, writeTab } from './workbook.ts';
@@ -81,6 +81,11 @@ async function readPrevious(folder: string): Promise<Previous> {
   for (const list of [plan.classes, plan.teachers, plan.pupils, plan.rooms, plan.branches, plan.courses, plan.clashes]) {
     for (const row of list) hashes.set(row.row_id, row.hash);
   }
+  for (const row of plan.classes) {
+    const parts = tabHashes(row);
+    hashes.set(`${row.row_id}#running`, parts.running);
+    hashes.set(`${row.row_id}#schedule`, parts.schedule);
+  }
   const decisions: Partial<Record<TabKey, Map<string, Record<string, string>>>> = {};
   for (const tab of Object.keys(TABS) as TabKey[]) {
     if (TABS[tab].decisions.length) decisions[tab] = await readDecisions(join(folder, 'workbook', `${TABS[tab].name}.csv`), TABS[tab], VALIDATORS[tab]);
@@ -134,11 +139,14 @@ export async function projectCommand(io: Io, args: readonly string[], places: Pl
   const { folder } = await openRunFolder(root, sources, now, places);
   await mkdir(join(folder, 'workbook'));
   for (const tab of tabs) await writeTab(join(folder, 'workbook'), tab);
-  await writeFile(join(folder, 'load-plan.json'), JSON.stringify(plan, null, 1), { flag: 'wx' });
+  const planText = JSON.stringify(plan, null, 1);
+  await writeFile(join(folder, 'load-plan.json'), planText, { flag: 'wx' });
   const manifest = {
     version: 1, command: 'project', run: basename(folder), created_at: now.toISOString(), files,
     go_live: options.goLive, as_of: options.asOf, drift_from: options.driftFrom, previous: previous ? basename(previous) : null,
     ref_key_fingerprint: refKeyFingerprint(key),
+    // apply, verify and undo refuse a load plan changed after projection (review P3).
+    load_plan_sha256: createHash('sha256').update(planText, 'utf8').digest('hex'),
     counts: counts.lines(),
   };
   await writeFile(join(folder, 'manifest.json'), JSON.stringify(manifest, null, 1), { flag: 'wx' });
