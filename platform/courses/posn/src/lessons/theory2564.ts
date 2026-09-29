@@ -11,6 +11,136 @@ export const theory2564: Paper = {
   name: c('POSN Computer Olympiad camp 1/2564 theory paper', 'ข้อสอบภาคทฤษฎี คอมพิวเตอร์โอลิมปิก สอวน. ค่ายที่ 1/2564'),
 };
 
+// Page 2, question 1 (2 points). Tokens exactly as printed. The paper uses a proportional font (4 / 8 / 11 / 14
+// spaces measured on the page); shown with 4-space steps (if at 12, x++ at 16), and printf and return keep the
+// paper's half step (2 spaces), as in Q2. No compile fixes. Must equal exams/posn-2564-q1.display.txt (test).
+// Evidence: MSVC 19.51, 5,055 steps, stdout "SUM = 505\n".
+// 101 rounds (y = 0 … 100), 50 steps each: the sheet holds 12, so the worked answer multiplies instead of listing
+// rows (no {series}, no {sums}: {sums} lists 500 and 400, the outputs of two traps). x is the last x++ of the round
+// (always 5). Its column has no faint formula: 'x++' under the example's 5 would read as 6, the "x never reset" trap.
+// int i (C99) lives only inside the for; the replay keeps its box (13 after each inner loop), as SPEC 2.3 says.
+const q1Table: TraceTable = {
+  round: { line: 5, hl: 'y <= 100', var: 'y' },
+  columns: [
+    { id: 'y', var: 'y', line: 5, code: 'y', at: 'start', guide: 'y++' },
+    { id: 'x', var: 'x', line: 10, code: 'x++;', guide: '' },
+    { id: 'sum', var: 'sum', line: 11, code: 'sum = sum + x;', guard: true, guide: 'sum + x' },
+  ],
+  example: 1, startRows: 4, maxRows: 12,
+};
+
+export const posn2564q1: TraceLesson = {
+  format: 'trace', id: 'posn-2564-q1', module: 'posn-2564', order: 10, time: 20,
+  title: c('POSN 2564 · Question 1: find the output', 'สอวน. 2564 ข้อ 1: หาผลลัพธ์ของโปรแกรม'),
+  paper: theory2564, number: 1, points: 2,
+  // The paper's own words (Thai original): "1. จงหาผลลัพธ์ของโปรแกรมต่อไปนี้ (2 คะแนน)".
+  prompt: c('Find the output of the following program.', 'จงหาผลลัพธ์ของโปรแกรมต่อไปนี้'),
+  citation: c('theory2564.pdf · page 2 · question 1', 'theory2564.pdf · หน้า 2 · ข้อ 1'),
+  source: c(
+    'Question from the POSN camp 1/2564 theory paper (theory2564.pdf, page 2, question 1), shown as printed. The answer and every replayed value come from this C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.',
+    'โจทย์จากข้อสอบภาคทฤษฎี สอวน. ค่ายที่ 1/2564 (theory2564.pdf หน้า 2 ข้อ 1) แสดงตามต้นฉบับ คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น',
+  ),
+  code: [
+    '#include <stdio.h>',
+    'int x,y,sum;',
+    'int main(void) {',
+    '    sum = 0;',
+    '    for(y = 0; y <= 100 ; y++)',
+    '    {',
+    '        x = 0;',
+    '        for(int i = 0; i <= 12;i++)',
+    '            if ((i%3)==0)',
+    '                x++;',
+    '        sum = sum + x;',
+    '    }',
+    '  printf("SUM = %d\\n",sum);',
+    '  return 0;',
+    '}',
+  ].join('\n'),
+  // "SUM = 505": a word and spaces, so a text keyboard.
+  spacing: 'edges-free', answerInput: 'text',
+  table: q1Table,
+  // The table loop (line 5) needs no entry. The inner for on line 8 is its own loop (its pass count restarts at each
+  // int i = 0); the unbraced if on line 9 controls only line 10. conditionProblems() = [] against the trace.
+  conditions: [
+    { line: 8, hl: 'i <= 12', role: 'loop' },
+    { line: 9, hl: '(i%3)==0', role: 'if', then: 10 },
+  ],
+  copy: {
+    workingHelp: c('Optional, like the spare space on the paper. One row for each round of the loop on line 5 (one y): y as the round starts, x after the last x++ of the round, then sum after line 11. This loop has too many rounds to write them all: fill in the first few, spot the pattern, then work out the rest.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 5 (y หนึ่งค่า) เขียน y ตอนเริ่มรอบ แล้วเขียน x หลัง x++ ครั้งสุดท้ายของรอบ และ sum หลังบรรทัด 11 ลูปนี้มีหลายรอบเกินกว่าจะเขียนครบ ให้เขียนสองสามรอบแรก หาแบบรูป แล้วคิดส่วนที่เหลือ'),
+    maxRounds: c('The sheet has room for {n} rounds: enough to see the pattern.', 'กระดาษมีที่สำหรับ {n} รอบ พอให้เห็นแบบรูป'),
+  },
+  // Step 58 = round 2 (y = 1), line 10, the first x++ (i = 0; step 57 found (i%3)==0 true): x 0 -> 1, since line 7
+  // has just reset it. The likely slips are 6 (x carried over from round 1) and 0 (0 not counted as a multiple of 3).
+  // Opens with hint 1 (the free replay stops at step 53, round 2's check; hint 1 opens up to step 103, round 3's).
+  quiz: [{
+    at: 58, var: 'x',
+    prompt: c('Round 2 has just started (y is {y}), and line 7 has run. Now i is {i}: line 9 finds (i%3)==0 true, so line 10 runs x++. What will x be?',
+      'รอบที่ 2 เพิ่งเริ่ม (y เป็น {y}) และบรรทัด 7 ทำงานไปแล้ว ตอนนี้ i เป็น {i}: บรรทัด 9 พบว่า (i%3)==0 เป็นจริง บรรทัด 10 จึงทำ x++ แล้ว x จะเป็นเท่าไร?'),
+    why: c('Line 7 put 0 back in x when this round started, so x++ makes it {before} + 1. And i = {i} does pass line 9: {i}%3 is 0, so 0 counts as a multiple of 3. Every round counts again from 0.',
+      'บรรทัด 7 ใส่ 0 กลับเข้าไปใน x ตอนเริ่มรอบนี้ x++ จึงทำให้ได้ {before} + 1 และ i = {i} ก็ผ่านบรรทัด 9 จริง เพราะ {i}%3 ได้ 0 จึงนับว่าหารด้วย 3 ลงตัว ทุกรอบจึงเริ่มนับจาก 0 ใหม่'),
+    notYet: c('Not yet. Look at x in the memory boxes: line 7 has just put 0 in it for this round, so the x from round 1 is gone. x++ adds 1 to what the box holds now.',
+      'ยังไม่ใช่ ลองดู x ในกล่องความจำ บรรทัด 7 เพิ่งใส่ 0 ให้ x ในรอบนี้ ค่า x จากรอบที่ 1 จึงหายไปแล้ว ส่วน x++ จะบวก 1 ให้ค่าที่อยู่ในกล่องตอนนี้'),
+  }],
+  hints: [
+    c('Trace round 1 (y = 0) slowly. Line 7 sets x to 0. Then the for on line 8 tries i = 0, 1, 2 … 12, and the if on line 9 lets x++ run only when (i%3)==0. Which i pass? Check i = 0 as well: what is 0%3? Then line 11 adds x to sum.',
+      '{learner}ลองไล่รอบที่ 1 (y = 0) ช้า ๆ: บรรทัด 7 ตั้ง x เป็น 0 แล้ว for ในบรรทัด 8 ลอง i = 0, 1, 2 … 12 และ if ในบรรทัด 9 ให้ x++ ทำงานเฉพาะเมื่อ (i%3)==0 แล้ว i ค่าไหนผ่านบ้าง? อย่าลืมตรวจ i = 0 ด้วย: 0%3 ได้เท่าไร? จากนั้นบรรทัด 11 บวก x เข้า sum'),
+    c('Line 7 puts 0 back in x at the start of every round, so every round adds the same x to sum. No need to write every round: count them instead. y goes 0, 1, 2 … When does y <= 100 become false, so how many rounds are there? Multiply, then write the answer the way printf prints it: the word SUM in capitals, the spaces around =, then the number.',
+      'บรรทัด 7 ใส่ 0 กลับเข้าไปใน x ทุกครั้งที่เริ่มรอบใหม่ ทุกรอบจึงบวก x ค่าเดียวกันเข้า sum ไม่ต้องเขียนครบทุกรอบ {learner}ลองนับจำนวนรอบแทน: y เป็น 0, 1, 2 … แล้ว y <= 100 จะเป็นเท็จเมื่อไร จึงมีกี่รอบ? คูณกัน แล้วเขียนคำตอบตามที่ printf พิมพ์: คำว่า SUM ตัวพิมพ์ใหญ่ ช่องว่างรอบเครื่องหมาย = แล้วตามด้วยตัวเลข'),
+  ],
+  // 5 (the multiples of 3 from 0 to 12) is a fact of the printed code, not the answer; {total} is the answer.
+  worked: c(
+    'The program prints {output}. y runs {first} … {last}, which is {rounds} rounds: <= lets 100 in. Each round, line 7 puts 0 back in x, then the for on line 8 tries i = 0 … 12, and line 10 runs x++ only when (i%3)==0: for i = 0, 3, 6, 9 and 12. 0 counts too, because 0%3 is 0. So x is 5 at the end of every round, and line 11 adds that same 5 to sum: 5 × {rounds} = {total}. When y becomes {exit}, y <= 100 is false, the loop ends, and printf prints the word SUM, the spaces around = and the number: {output}.',
+    'โปรแกรมพิมพ์ {output} ค่า y ไล่จาก {first} ถึง {last} รวม {rounds} รอบ เพราะ <= ยอมให้ 100 ผ่านด้วย ในแต่ละรอบ บรรทัด 7 ใส่ 0 กลับเข้าไปใน x แล้ว for ในบรรทัด 8 ลอง i = 0 … 12 และบรรทัด 10 ทำ x++ เฉพาะเมื่อ (i%3)==0 คือเมื่อ i เป็น 0, 3, 6, 9 และ 12 ค่า 0 ก็นับด้วย เพราะ 0%3 ได้ 0 ตอนจบทุกรอบ x จึงเป็น 5 และบรรทัด 11 บวก 5 นี้เข้า sum ทุกรอบ: 5 × {rounds} = {total} เมื่อ y เป็น {exit} เงื่อนไข y <= 100 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์คำว่า SUM ช่องว่างรอบเครื่องหมาย = และตัวเลข: {output}',
+  ),
+  habits: [
+    c('for(y = 0; y <= 100 ; y++) runs {rounds} rounds: y = {first} … {last}. A loop that starts at 0 and uses <= runs one round more than its last number.',
+      'for(y = 0; y <= 100 ; y++) วน {rounds} รอบ: y = {first} … {last} ลูปที่เริ่มจาก 0 และใช้ <= จะวนมากกว่าตัวเลขสุดท้ายหนึ่งรอบ'),
+    c('(i%3)==0 is true when i divides by 3, and 0 divides by 3 too: 0%3 is 0. When you list the i that pass line 9, start with i = 0.',
+      '(i%3)==0 เป็นจริงเมื่อ i หารด้วย 3 ลงตัว และ 0 ก็หารด้วย 3 ลงตัวเช่นกัน เพราะ 0%3 ได้ 0 เวลาเขียน i ที่ผ่านบรรทัด 9 ให้เริ่มจาก i = 0'),
+    c('An if without { } controls only the next statement: line 9 decides only whether x++ runs. The for on line 8 has no { } either, so lines 8 to 10 are one loop, and line 11 runs once per round, after it.',
+      'if ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป: บรรทัด 9 ตัดสินแค่ว่า x++ จะทำงานหรือไม่ for ในบรรทัด 8 ก็ไม่มี { } เช่นกัน บรรทัด 8 ถึง 10 จึงเป็นลูปเดียวกัน และบรรทัด 11 ทำงานรอบละครั้งหลังลูปนั้นจบ'),
+    c('Look for a line that resets a value inside the outer loop (x = 0; on line 7). When every round starts from the same place, every round adds the same amount: work out one round and multiply.',
+      'มองหาบรรทัดที่ตั้งค่าใหม่ในลูปนอก (x = 0; ในบรรทัด 7) ถ้าทุกรอบเริ่มจากจุดเดียวกัน ทุกรอบก็จะบวกเท่ากัน หาค่าของรอบเดียวแล้วคูณ'),
+    c('Write exactly what is printed: the word SUM in capitals, the spaces around =, and the number.', 'เขียนให้ตรงกับที่พิมพ์ออกมา ทั้งคำว่า SUM ตัวพิมพ์ใหญ่ ช่องว่างรอบเครื่องหมาย = และตัวเลข'),
+  ],
+  recap: {
+    did: c('You answered a real POSN camp 1 question by hand, like the real test, then checked the rounds against the computer’s recorded trace.',
+      'ตอบข้อสอบ สอวน. ค่าย 1 ของจริงด้วยมือเหมือนสอบจริง แล้วตรวจรอบต่าง ๆ กับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('Line 7 reset x to 0 every round, and x++ ran for i = 0, 3, 6, 9 and 12, so every round added 5. y ran {first} … {last}: {rounds} rounds, not 100, so sum ended at {total}.',
+      'บรรทัด 7 ตั้ง x เป็น 0 ใหม่ทุกรอบ และ x++ ทำงานเมื่อ i เป็น 0, 3, 6, 9 และ 12 ทุกรอบจึงบวก 5 ส่วน y มีค่า {first} … {last} รวม {rounds} รอบ ไม่ใช่ 100 รอบ sum จึงจบที่ {total}'),
+    bigIdea: c('With a loop inside a loop, trace one round of the outer loop in full first. If a line resets the count every round, all the rounds are the same: count the rounds and multiply.',
+      'เมื่อมีลูปซ้อนอยู่ในลูป ให้ไล่ลูปนอกหนึ่งรอบให้ครบก่อน ถ้ามีบรรทัดที่ตั้งค่าใหม่ทุกรอบ ทุกรอบจะเหมือนกัน นับจำนวนรอบแล้วคูณ'),
+    tryAtHome: c('On paper, move x = 0; out of the loop, up to line 4 beside sum = 0;, and trace the first three rounds in a table. How much does each round add now? Ask someone at home to check each row with you.',
+      'บนกระดาษ ลองย้าย x = 0; ออกไปไว้บรรทัด 4 ข้าง sum = 0; (นอกลูป) แล้วไล่สามรอบแรกลงตาราง ตอนนี้แต่ละรอบบวกเข้า sum เท่าไร? ชวนคนที่บ้านช่วยตรวจทีละแถว'),
+  },
+  notePrompt: c('Which i was easiest to miss, and how will you check the first value of a loop next time?',
+    'i ค่าไหนที่พลาดง่ายที่สุด และครั้งหน้า{learner}จะตรวจค่าแรกของลูปอย่างไร?'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  narration: {
+    // The only decl step is line 2 (int i = 0 on line 8 is an init step).
+    decl: c('Line 2: int x,y,sum; makes three boxes outside main: x, y and sum. C sets all three to 0 before main starts.',
+      'บรรทัด 2: int x,y,sum; สร้างกล่อง 3 กล่องไว้นอก main คือ x, y และ sum ภาษา C ตั้งค่าทั้งสามกล่องเป็น 0 ก่อน main เริ่มทำงาน'),
+  },
+  // A line note is added to every step of its line: lines 4 and 7 run once per round or less. Line 8's note (SPEC 2.3)
+  // is added to each of its 28 steps a round, so it is kept to one short sentence. No note on line 9 (13 steps a round).
+  // The Thai notes start with a Thai word, so a note never runs into the variable that ends the sentence before it.
+  lineNotes: {
+    4: c('This runs once, before the loop: nothing resets sum later.', 'ค่า 0 นี้ใส่ให้ sum ครั้งเดียวก่อนลูปเริ่ม หลังจากนั้นไม่มีบรรทัดไหนตั้ง sum ใหม่'),
+    7: c('Every round starts x from 0 again.', 'ทุกรอบ x จะเริ่มนับจาก 0 ใหม่'),
+    8: c('int i = 0 makes an i that exists only inside this for loop; its box stays after the loop only so you can see it.',
+      'ตัวแปร i ที่สร้างด้วย int i = 0 มีอยู่เฉพาะในลูป for นี้ กล่อง i ที่ยังเห็นหลังลูปจบมีไว้ให้ดูค่าเท่านั้น'),
+  },
+  // Each is the output of a misreading compiled with MSVC 19.51 (scratch variants, not shipped; stdout "SUM = N"):
+  //   500 y<100 (100 rounds); 404 i from 1 (0 not counted) or i<12 (12 not counted); 400 both of those with y<100;
+  //   25755 x = 0; removed (x never reset). 500 and 400 are also real sums (after rounds 100 and 80), so those two
+  //   forbid the whole printed line, not the bare number.
+  forbidden: ['SUM = 500', '404', 'SUM = 400', '25755'],
+  starter: serializeWorksheet(emptyWorksheet(q1Table)),
+  trace: () => import('../traces/posn-2564-q1.trace.json').then(module => module.default as CompiledTrace),
+};
+
 // Page 3, question 2 (2 points). Tokens exactly as printed. The loop body uses 4-space steps; printf and return
 // are printed half a step in (2 spaces), as on the page. Must equal exams/posn-2564-q2.display.txt (test).
 // Evidence: MSVC 19.51, 132 steps, stdout "SUM = 87\n". The twin records str[0..3] (read from the program's
