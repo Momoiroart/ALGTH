@@ -304,6 +304,16 @@ test('an unfreeze that races a freeze bans again and reports the conflict (revie
  assert.deepEqual(f.calls.filter(call=>call[0]==='auth-update').map(call=>call[2].ban_duration),['none','876000h']);
  assert.equal(f.calls.some(call=>call[0]==='audit_log'),false);
 });
+test('a freeze that races an unfreeze lifts its ban again and reports the conflict (Claude 01:06 P3)',async()=>{
+ const f=fixture({roles:['admin']});
+ // The concurrent unfreeze lands between our status write and our ban, so the account is active again.
+ const update=f.client.auth.admin.updateUserById;
+ f.client.auth.admin.updateUserById=async(...args)=>{const result=await update(...args);if(args[1].ban_duration==='876000h')f.target.status='active';return result;};
+ const response=await freeze(f,true);
+ assert.equal(response.status,409);assert.deepEqual(await response.json(),{error:'account_not_eligible'});
+ assert.deepEqual(f.calls.filter(call=>call[0]==='auth-update').map(call=>call[2].ban_duration),['876000h','none']);
+ assert.equal(f.calls.some(call=>call[0]==='audit_log'),false);
+});
 test('no-login and history-only people are never frozen, unfrozen, audited or sent to Auth',async()=>{
  for(const targetStatus of ['roster_only','history_only']) for(const frozen of [true,false]) {
   const f=fixture({roles:['admin'],targetStatus});const response=await freeze(f,frozen);
@@ -599,7 +609,7 @@ test('remove-nologin-people is admin-only and checks every input before any call
  for(const body of [
   {reason:'undo'},{user_ids:[],reason:'undo'},{user_ids:many,reason:'undo'},{user_ids:userB,reason:'undo'},{user_ids:['not-a-uuid'],reason:'undo'},
   {user_ids:[letteredUser,letteredUser.toUpperCase()],reason:'undo'},{user_ids:[userB]},{user_ids:[userB],reason:'purge'},
-  {user_ids:[userB],reason:'request'},{user_ids:[userB],reason:'request',request:''},{user_ids:[userB],reason:'request',request:'DSR 1'},
+  {user_ids:[userB],reason:'request'},{user_ids:[userB],reason:'request',request:''},{user_ids:[userB],reason:'request',request:'DSR 1'},{user_ids:[userB],reason:'request',request:'Somchai.Testname'},{user_ids:[userB],reason:'request',request:'DR-26-001'},{user_ids:[userB],reason:'request',request:'dr-2026-001'},
   {user_ids:[userB],reason:'request',request:'x'.repeat(41)},{user_ids:[userB],reason:'undo',request:42},
  ]) {
   const f=fixture({roles:['admin']});const response=await remove(f,body);
@@ -608,11 +618,11 @@ test('remove-nologin-people is admin-only and checks every input before any call
 });
 test('remove-nologin-people purges, then deletes, each id in order',async()=>{
  const f=fixture({roles:['admin']});
- const response=await remove(f,{user_ids:[userB,letteredUser.toUpperCase()],reason:'request',request:'DSR-2026-001'});
+ const response=await remove(f,{user_ids:[userB,letteredUser.toUpperCase()],reason:'request',request:'DR-2026-001'});
  assert.equal(response.status,200);assert.deepEqual(await response.json(),{ok:true,removed:[userB,letteredUser],failed:[]});
  assert.deepEqual(f.calls,[
-  ['rpc','purge_roster_pupil',{p_actor:id,p_user:userB,p_reason:'request',p_request:'DSR-2026-001'}],['delete',userB],
-  ['rpc','purge_roster_pupil',{p_actor:id,p_user:letteredUser,p_reason:'request',p_request:'DSR-2026-001'}],['delete',letteredUser],
+  ['rpc','purge_roster_pupil',{p_actor:id,p_user:userB,p_reason:'request',p_request:'DR-2026-001'}],['delete',userB],
+  ['rpc','purge_roster_pupil',{p_actor:id,p_user:letteredUser,p_reason:'request',p_request:'DR-2026-001'}],['delete',letteredUser],
  ]);
  const undo=fixture({roles:['admin']});assert.equal((await remove(undo,{user_ids:[userB],reason:'undo'})).status,200);
  assert.deepEqual(undo.calls,[['rpc','purge_roster_pupil',{p_actor:id,p_user:userB,p_reason:'undo',p_request:null}],['delete',userB]]);

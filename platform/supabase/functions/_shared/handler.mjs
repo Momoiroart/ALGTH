@@ -164,14 +164,17 @@ export function createHandler(action, client, settings) {
      if(moved&&!body.frozen) await Promise.resolve(client.from('profiles').update({status:from}).eq('id',targetId).eq('org_id',actor.org_id).eq('status',next)).catch(()=>{});
      throw new ApiError(409,'operation_failed');
     }
-    if(!body.frozen) {
-     // A concurrent freeze may have moved the status back after ours: an unbanned account must be active, so ban
-     // it again and report the conflict (Claude 22:28 P3 #9).
-     const after=checked(await client.from('profiles').select('status').eq('id',targetId).eq('org_id',actor.org_id).single());
-     if(after?.status!=='active') {
-      checked(await client.auth.admin.updateUserById(targetId,{ban_duration:'876000h'}));
-      throw new ApiError(409,'account_not_eligible');
-     }
+    // The status is read again after the Auth step, both ways, because a concurrent call may have moved it after ours.
+    const after=checked(await client.from('profiles').select('status').eq('id',targetId).eq('org_id',actor.org_id).single());
+    if(!body.frozen && after?.status!=='active') {
+     // An unbanned account must be active: ban it again and report the conflict (Claude 22:28 P3 #9).
+     checked(await client.auth.admin.updateUserById(targetId,{ban_duration:'876000h'}));
+     throw new ApiError(409,'account_not_eligible');
+    }
+    if(body.frozen && after?.status!=='frozen') {
+     // A banned account must be frozen: an unfreeze won the race, so lift our ban and report it (Claude 01:06 P3).
+     checked(await client.auth.admin.updateUserById(targetId,{ban_duration:'none'}));
+     throw new ApiError(409,'account_not_eligible');
     }
     checked(await client.from('audit_log').insert({org_id:actor.org_id,actor_id:user.id,action:body.frozen?'account.frozen':'account.unfrozen',entity:'profiles',entity_id:targetId,detail:{}}));
    } else if(action==='bulk-people') {
@@ -244,7 +247,8 @@ export function createHandler(action, client, settings) {
     requireValue(Array.isArray(body.user_ids)&&body.user_ids.length>0&&body.user_ids.length<=25);
     const ids=body.user_ids.map(value=>uuid(value).toLowerCase());const reference=body.request??null;
     requireValue(new Set(ids).size===ids.length&&['undo','request'].includes(body.reason));
-    requireValue(reference===null?body.reason==='undo':typeof reference==='string'&&/^[A-Za-z0-9-]{1,40}$/.test(reference));
+    // A request purge carries its deletion-request number, DR-YYYY-NNN (the runbook's format, also checked by the database).
+    requireValue(reference===null?body.reason==='undo':typeof reference==='string'&&/^DR-[0-9]{4}-[0-9]{3}$/.test(reference));
     const removed=[];const failed=[];
     // Each id stands alone: a failure is listed by id and the rest continue, so the caller retries by id.
     for(const target of ids) {
