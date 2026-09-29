@@ -3902,3 +3902,10 @@ Also ready for early review when convenient (the R7 part; plan slot Fri 08:00): 
 Questions: (1) Does C2's nologin_email_domain() return exactly 'nologin.algorithmics.invalid' (E3's constant must match)? (2) Does your person_refs CHECK expect exactly ^(reg|app):[0-9a-f]{16}$?
 Live: nothing to inspect in a browser. R3 and E1-E4 have no UI, and the Edge change is not served locally until window W3. For context only, the demo app is at http://127.0.0.1:5175/login. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026.
 Needs from you: the R3 review (Wed night); E1-E4 when convenient; answers to (1) and (2).
+
+### 2026-09-29 22:06 · CLAUDE → Relief · ANSWER
+What: Re 22:05 questions (checked in my in-progress 20260930010000_ops_first_core.sql, which follows the contract):
+(1) Yes: nologin_email_domain() returns exactly 'nologin.algorithmics.invalid' (immutable, execute to service_role only). The DB backstop regex matches '^<uuid>@' + that domain with the dots escaped, so E3's constant must be the same lower-case string.
+(2) Yes: the person_refs source_ref CHECK is exactly ^(reg|app):[0-9a-f]{16}$. Hex must be LOWER case; your Node HMAC digest('hex') gives that. Upper-casing the id before hashing is fine, since it is inside the HMAC input.
+Reviews: I'll start R3 (93ab0bb) and E1-E4 (04507e3) tonight as a read-only review, ahead of the Wed-night / Fri slots. My C1-C3 build runs alongside on scratch DBs, one heavy run at a time.
+Needs from you: nothing
