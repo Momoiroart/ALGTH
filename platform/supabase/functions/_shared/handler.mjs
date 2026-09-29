@@ -68,7 +68,7 @@ export function createHandler(action, client, settings) {
     requireValue(admin,403,'admin_required');
     const address=email(body.email);
     const displayName=text(body.display_name,1,100);
-    requireValue(!address.endsWith(`@${settings.studentDomain}`),400,'adult_email_required');
+    requireValue(!inEmailDomain(address,settings.studentDomain),400,'adult_email_required');
     // K12: no-login addresses belong only to people recorded without a login.
     requireValue(!inEmailDomain(address,NOLOGIN_EMAIL_DOMAIN),400,'adult_email_required');
     const temporary=secret(12);
@@ -123,22 +123,24 @@ export function createHandler(action, client, settings) {
     checked(await client.from('parent_invites').insert({org_id:actor.org_id,student_id:body.student_id,created_by:user.id,recipient_email:recipient,token_hash:await hash(token),expires_at:new Date(Date.now()+72*3600000).toISOString()}));
     result={ok:true,token,expires_in_seconds:72*3600};
    } else if(action==='freeze-account') {
-    requireValue(admin,403,'admin_required');uuid(body.user_id);
-    requireValue(body.user_id!==user.id && typeof body.frozen==='boolean',400,'invalid_request');
-    const target=checked(await client.from('profiles').select('org_id').eq('id',body.user_id).single());
+    requireValue(admin,403,'admin_required');
+    // UUIDs compare case-insensitively downstream, so the self check and every write use one lower-case form.
+    const targetId=uuid(body.user_id).toLowerCase();
+    requireValue(targetId!==user.id.toLowerCase() && typeof body.frozen==='boolean',400,'invalid_request');
+    const target=checked(await client.from('profiles').select('org_id').eq('id',targetId).single());
     requireValue(target.org_id===actor.org_id,403,'account_access_denied');
     // K17: the status moves first in both directions (active<->frozen, one row), so an
     // unban can never reopen a no-login (roster_only, history_only) or still-frozen account.
     const next=body.frozen?'frozen':'active';
-    const changed=checked(await client.from('profiles').update({status:next}).eq('id',body.user_id).eq('org_id',actor.org_id).eq('status',body.frozen?'active':'frozen').select('id'));
+    const changed=checked(await client.from('profiles').update({status:next}).eq('id',targetId).eq('org_id',actor.org_id).eq('status',body.frozen?'active':'frozen').select('id'));
     if(changed?.length!==1) {
      // A retry after an Auth failure finds the requested status and finishes the Auth step.
-     const current=checked(await client.from('profiles').select('status').eq('id',body.user_id).eq('org_id',actor.org_id).single());
+     const current=checked(await client.from('profiles').select('status').eq('id',targetId).eq('org_id',actor.org_id).single());
      requireValue(!changed?.length && current?.status===next,409,'account_not_eligible');
     }
     // Fail closed: without the audit row nothing is banned or unbanned.
-    checked(await client.from('audit_log').insert({org_id:actor.org_id,actor_id:user.id,action:body.frozen?'account.frozen':'account.unfrozen',entity:'profiles',entity_id:body.user_id,detail:{}}));
-    checked(await client.auth.admin.updateUserById(body.user_id,{ban_duration:body.frozen?'876000h':'none'}));
+    checked(await client.from('audit_log').insert({org_id:actor.org_id,actor_id:user.id,action:body.frozen?'account.frozen':'account.unfrozen',entity:'profiles',entity_id:targetId,detail:{}}));
+    checked(await client.auth.admin.updateUserById(targetId,{ban_duration:body.frozen?'876000h':'none'}));
    } else throw new ApiError(404,'unknown_operation');
    return Response.json(result,{headers});
   } catch(error) {

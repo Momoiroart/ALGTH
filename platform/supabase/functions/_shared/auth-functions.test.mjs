@@ -53,6 +53,7 @@ test('bulk duplicate names fail before user creation',async()=>{const f=fixture(
 test('parent acceptance sends only hash and server-verified identity to transaction',async()=>{const f=fixture();const token=secret();const res=await createHandler('accept-parent-invite',f.client,settings)(request({token,user_id:'forged'}));assert.equal(res.status,200);assert.deepEqual(f.calls,[['rpc','accept_parent_token',{p_user:id,p_hash:await hash(token)}]])});
 test('teacher cannot freeze accounts',async()=>{const f=fixture({roles:['teacher']});assert.equal((await createHandler('freeze-account',f.client,settings)(request({user_id:id,frozen:true}))).status,403);assert.deepEqual(f.calls,[])});
 test('admin cannot freeze themselves',async()=>{const f=fixture({roles:['admin']});assert.equal((await createHandler('freeze-account',f.client,settings)(request({user_id:id,frozen:true}))).status,400);assert.deepEqual(f.calls,[])});
+test('admin cannot freeze themselves through an upper-case copy of their id',async()=>{const f=fixture({roles:['admin']});assert.equal((await createHandler('freeze-account',f.client,settings)(request({user_id:id.toUpperCase(),frozen:true}))).status,400);assert.deepEqual(f.calls,[])});
 
 test('parent acceptance maps the exact database staff refusal to a safe 403 code',async()=>{
  const f=fixture();const token=secret();
@@ -318,6 +319,12 @@ test('password reset and parent invite refuse frozen and no-login pupils before 
   }
   const outsider=fixture({roles:['teacher'],targetStatus,classTeacher:newTeacherId});
   assert.equal((await createHandler(action,outsider.client,settings)(request(body))).status,403,'no status hint without access');assert.deepEqual(outsider.calls,[]);
+ }
+});
+test('teacher provisioning refuses the student login domain, its subdomains and a trailing dot before createUser',async()=>{
+ for(const address of ['x@students.algorithmics.local','x@a.students.algorithmics.local','x@students.algorithmics.local.']) {
+  const f=fixture({roles:['admin']});const response=await createHandler('provision-teacher',f.client,settings)(request({...teacherBody,email:address}));
+  assert.equal(response.status,400);assert.deepEqual(await response.json(),{error:'adult_email_required'});assert.deepEqual(f.calls,[]);
  }
 });
 test('teacher provisioning refuses the no-login domain and its subdomains before createUser',async()=>{
