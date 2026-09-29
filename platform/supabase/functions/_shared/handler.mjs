@@ -1,4 +1,4 @@
-import { ApiError, requireValue, text, uuid, username, password, email, secret, hash, boundedJson, cors } from './auth-core.mjs';
+import { ApiError, requireValue, text, uuid, username, password, email, secret, hash, boundedJson, cors, NOLOGIN_EMAIL_DOMAIN, inEmailDomain } from './auth-core.mjs';
 const checked = result => { if (result.error) throw new ApiError(409, 'operation_failed'); return result.data; };
 export function createHandler(action, client, settings) {
  return async request => {
@@ -29,8 +29,11 @@ export function createHandler(action, client, settings) {
    const roles = checked(await client.from('user_roles').select('role').eq('user_id',user.id).eq('org_id',actor.org_id)).map(row=>row.role);
    const admin = roles.includes('admin');
    const manageClass = async classId => {
-    const record = checked(await client.from('classes').select('id,org_id,status').eq('id',uuid(classId)).single());
-    requireValue(record.org_id === actor.org_id && ['active','paused'].includes(record.status),403,'class_access_denied');return record;
+    const record = checked(await client.from('classes').select('id,org_id,status,learning_platform').eq('id',uuid(classId)).single());
+    requireValue(record.org_id === actor.org_id && ['active','paused'].includes(record.status),403,'class_access_denied');
+    // K16: an algonova class learns elsewhere and its pupils get no login. The database
+    // refuses too; this stops the batch before any Auth user exists (fail closed).
+    requireValue(record.learning_platform === 'ours',409,'class_external_platform');return record;
    };
    const manageStudent = async studentId => {
     uuid(studentId);
@@ -47,6 +50,10 @@ export function createHandler(action, client, settings) {
      const classes=checked(await client.from('classes').select('id').eq('org_id',actor.org_id).eq('teacher_id',user.id).eq('needs_admin_review',false).in('status',['active','paused']));
      requireValue(classes.some(c=>memberships.some(m=>m.class_id===c.id)),403,'student_access_denied');
     }
+    // K17: only an active pupil gets a new password or a parent link. Checked after
+    // authorization, so a caller without access still sees 403, not the status.
+    const profile=checked(await client.from('profiles').select('status').eq('id',studentId).eq('org_id',actor.org_id).single());
+    requireValue(profile?.status==='active',409,'account_not_eligible');
     return target;
    };
    let result={ok:true};
@@ -62,6 +69,8 @@ export function createHandler(action, client, settings) {
     const address=email(body.email);
     const displayName=text(body.display_name,1,100);
     requireValue(!address.endsWith(`@${settings.studentDomain}`),400,'adult_email_required');
+    // K12: no-login addresses belong only to people recorded without a login.
+    requireValue(!inEmailDomain(address,NOLOGIN_EMAIL_DOMAIN),400,'adult_email_required');
     const temporary=secret(12);
     let createdId;
     try {
@@ -118,13 +127,18 @@ export function createHandler(action, client, settings) {
     requireValue(body.user_id!==user.id && typeof body.frozen==='boolean',400,'invalid_request');
     const target=checked(await client.from('profiles').select('org_id').eq('id',body.user_id).single());
     requireValue(target.org_id===actor.org_id,403,'account_access_denied');
-    if(body.frozen) {
-     checked(await client.from('profiles').update({status:'frozen'}).eq('id',body.user_id).eq('org_id',actor.org_id));
-     checked(await client.auth.admin.updateUserById(body.user_id,{ban_duration:'876000h'}));
-    } else {
-     checked(await client.auth.admin.updateUserById(body.user_id,{ban_duration:'none'}));
-     checked(await client.from('profiles').update({status:'active'}).eq('id',body.user_id).eq('org_id',actor.org_id));
+    // K17: the status moves first in both directions (active<->frozen, one row), so an
+    // unban can never reopen a no-login (roster_only, history_only) or still-frozen account.
+    const next=body.frozen?'frozen':'active';
+    const changed=checked(await client.from('profiles').update({status:next}).eq('id',body.user_id).eq('org_id',actor.org_id).eq('status',body.frozen?'active':'frozen').select('id'));
+    if(changed?.length!==1) {
+     // A retry after an Auth failure finds the requested status and finishes the Auth step.
+     const current=checked(await client.from('profiles').select('status').eq('id',body.user_id).eq('org_id',actor.org_id).single());
+     requireValue(!changed?.length && current?.status===next,409,'account_not_eligible');
     }
+    // Fail closed: without the audit row nothing is banned or unbanned.
+    checked(await client.from('audit_log').insert({org_id:actor.org_id,actor_id:user.id,action:body.frozen?'account.frozen':'account.unfrozen',entity:'profiles',entity_id:body.user_id,detail:{}}));
+    checked(await client.auth.admin.updateUserById(body.user_id,{ban_duration:body.frozen?'876000h':'none'}));
    } else throw new ApiError(404,'unknown_operation');
    return Response.json(result,{headers});
   } catch(error) {

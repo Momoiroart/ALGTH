@@ -22,6 +22,13 @@ export function email(value) {
   const result = text(value, 3, 254).toLowerCase();
   requireValue(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result)); return result;
 }
+// K12: must equal the database's nologin_email_domain().
+export const NOLOGIN_EMAIL_DOMAIN = 'nologin.algorithmics.invalid';
+// True for the domain itself and any subdomain; trailing dots are ignored.
+export function inEmailDomain(address, domain) {
+  const host = address.slice(address.lastIndexOf('@') + 1).toLowerCase().replace(/\.+$/, '');
+  return host === domain || host.endsWith(`.${domain}`);
+}
 export function secret(bytes = 24) {
   return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), byte => byte.toString(16).padStart(2, '0')).join('');
 }

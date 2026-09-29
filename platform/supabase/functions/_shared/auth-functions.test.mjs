@@ -1,21 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {password,username,email,hash,secret,boundedJson,cors} from './auth-core.mjs';
+import {password,username,email,hash,secret,boundedJson,cors,NOLOGIN_EMAIL_DOMAIN,inEmailDomain} from './auth-core.mjs';
 import {createHandler} from './handler.mjs';
 const id='11111111-1111-4111-8111-111111111111';
 const settings={origins:'http://127.0.0.1:5175',studentDomain:'students.algorithmics.local'};
 const request=(body={},headers={})=>new Request('http://localhost/function',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer synthetic',...headers},body:JSON.stringify(body)});
-function fixture({roles=['student'],status='active',authError=false,updateError=false,rpcError=false,createError=false,cleanupError=false,cleanupThrows=false,createdUserId=id,classStatus='active',classOrg=id,classTeacher=id,classNeedsReview=false,extraClasses=[],targetOrg=id,targetRoles=['student'],member=true,memberStudent='33333333-3333-4333-8333-333333333333'}={}) {
- const calls=[];
- const classRecord={id,org_id:classOrg,status:classStatus,teacher_id:classTeacher,needs_admin_review:classNeedsReview};
+function fixture({roles=['student'],status='active',authError=false,updateError=false,rpcError=false,createError=false,cleanupError=false,cleanupThrows=false,createdUserId=id,classStatus='active',classOrg=id,classTeacher=id,classNeedsReview=false,extraClasses=[],targetOrg=id,targetRoles=['student'],member=true,memberStudent='33333333-3333-4333-8333-333333333333',targetStatus='active',classPlatform='ours',auditError=false}={}) {
+ const calls=[];const target={status:targetStatus};
+ const classRecord={id,org_id:classOrg,status:classStatus,teacher_id:classTeacher,needs_admin_review:classNeedsReview,learning_platform:classPlatform};
  const client={auth:{getUser:async()=>authError?{error:{}}:{data:{user:{id,email:'parent@example.test',email_confirmed_at:'2026-01-01'}}},admin:{
  updateUserById:async(...args)=>{calls.push(['auth-update',...args]);return updateError?{error:{message:'private_provider_message'}}:{data:{user:{id}}}},
  createUser:async(value)=>{calls.push(['create',value]);return createError?{error:{message:'private_duplicate_provider_message'},data:{user:{id:createdUserId}}}:{data:{user:{id:createdUserId}}}},deleteUser:async(user)=>{calls.push(['delete',user]);if(cleanupThrows)throw new Error('private_cleanup_provider_message');return cleanupError?{error:{message:'private_cleanup_provider_message'}}:{data:{}}}}},
  rpc:async(name,args)=>{calls.push(['rpc',name,args]);return rpcError?{error:{}}:{data:null}},
- from:table=>{let operation='select',selection='*';const filters=new Map();const query={select(columns='*'){selection=columns;return query},eq(key,value){filters.set(key,[value]);return query},in(key,values){filters.set(key,values);return query},update(value){operation='update';calls.push([table,'update',value]);return query},insert(value){operation='insert';calls.push([table,'insert',value]);return query},single(){return Promise.resolve(queryResult(true))},then(resolve,reject){return Promise.resolve(queryResult(false)).then(resolve,reject)}};
+ from:table=>{let operation='select',selection='*',change;const filters=new Map();const query={select(columns='*'){selection=columns;return query},eq(key,value){filters.set(key,[value]);return query},in(key,values){filters.set(key,values);return query},update(value){operation='update';change=value;selection=null;calls.push([table,'update',value]);return query},insert(value){operation='insert';calls.push([table,'insert',value]);return query},single(){return Promise.resolve(queryResult(true))},then(resolve,reject){return Promise.resolve(queryResult(false)).then(resolve,reject)}};
  function queryResult(single){
+  const one=key=>filters.get(key)?.[0];
+  // Any profile other than the actor is the target; a conditional update changes it only when all filters match.
+  if(table==='profiles'&&operation==='update'){
+   target.where=Object.fromEntries([...filters].map(([key,values])=>[key,values[0]]));
+   const hit=filters.has('id')&&(one('org_id')??targetOrg)===targetOrg&&(one('status')??target.status)===target.status;if(hit)target.status=change.status;
+   return{data:selection&&(hit?[{id:one('id')}]:[])};
+  }
+  if(table==='audit_log'&&auditError)return{error:{message:'private_audit_provider_message'}};
   if(operation!=='select')return{data:null};
-  if(table==='profiles')return{data:{id,org_id:id,status}};
+  if(table==='profiles')return{data:one('id')===id?{id,org_id:id,status}:{id:one('id'),org_id:targetOrg,status:target.status}};
   if(table==='user_roles')return{data:(filters.get('user_id')?.[0]===id?roles:targetRoles).map(role=>({role}))};
   if(table==='student_profiles')return{data:{user_id:filters.get('user_id')?.[0]??id,org_id:targetOrg}};
   if(table==='class_members'){
@@ -29,7 +37,7 @@ function fixture({roles=['student'],status='active',authError=false,updateError=
   }
   return{data:[]};
  }return query}};
- return{client,calls,classRecord};
+ return{client,calls,classRecord,target};
 }
 test('password bounds and username normalization are explicit',()=>{assert.equal(password('123456'),'123456');for(const v of ['12345','x'.repeat(129),'abc\nxyz'])assert.throws(()=>password(v));assert.equal(username('child-01'),'child-01');for(const v of ['Xchild','a','x@y'])assert.throws(()=>username(v));assert.equal(email(' PARENT@example.test '),'parent@example.test')});
 test('tokens are random and only SHA256 digest is stored',async()=>{const one=secret(),two=secret();assert.match(one,/^[a-f0-9]{48}$/);assert.notEqual(one,two);assert.match(await hash(one),/^[a-f0-9]{64}$/);assert.notEqual(await hash(one),one)});
@@ -259,4 +267,72 @@ test('pending and reviewed class teachers still cannot freeze accounts',async()=
   const response=await createHandler('freeze-account',f.client,settings)(request({user_id:pauseStudent,frozen:true}));
   assert.equal(response.status,403);assert.deepEqual(await response.json(),{error:'admin_required'});assert.deepEqual(f.calls,[]);
  }
+});
+
+// K17 (migration plan section 6) and 7.5: status first, one actor audit row, then Auth.
+const freeze=(f,frozen)=>createHandler('freeze-account',f.client,settings)(request({user_id:pauseStudent,frozen}));
+const audit=action=>['audit_log','insert',{org_id:id,actor_id:id,action,entity:'profiles',entity_id:pauseStudent,detail:{}}];
+test('freeze moves the status from active first, then writes the actor audit row, then bans',async()=>{
+ const f=fixture({roles:['admin']});const response=await freeze(f,true);
+ assert.equal(response.status,200);assert.deepEqual(await response.json(),{ok:true});
+ assert.deepEqual(f.target.where,{id:pauseStudent,org_id:id,status:'active'});assert.equal(f.target.status,'frozen');
+ assert.deepEqual(f.calls,[['profiles','update',{status:'frozen'}],audit('account.frozen'),['auth-update',pauseStudent,{ban_duration:'876000h'}]]);
+});
+test('unfreeze moves the status from frozen before it lifts the ban',async()=>{
+ const f=fixture({roles:['admin'],targetStatus:'frozen'});const response=await freeze(f,false);
+ assert.equal(response.status,200);assert.deepEqual(await response.json(),{ok:true});
+ assert.deepEqual(f.target.where,{id:pauseStudent,org_id:id,status:'frozen'});assert.equal(f.target.status,'active');
+ assert.deepEqual(f.calls,[['profiles','update',{status:'active'}],audit('account.unfrozen'),['auth-update',pauseStudent,{ban_duration:'none'}]]);
+});
+test('no-login and history-only people are never frozen, unfrozen, audited or sent to Auth',async()=>{
+ for(const targetStatus of ['roster_only','history_only']) for(const frozen of [true,false]) {
+  const f=fixture({roles:['admin'],targetStatus});const response=await freeze(f,frozen);
+  assert.equal(response.status,409);assert.deepEqual(await response.json(),{error:'account_not_eligible'});
+  assert.deepEqual(f.calls,[['profiles','update',{status:frozen?'frozen':'active'}]],'only the unmatched conditional update may run');
+  assert.equal(f.target.status,targetStatus);
+ }
+});
+test('a retry that finds the requested status finishes the audit and Auth steps',async()=>{
+ for(const [targetStatus,frozen,ban,action] of [['frozen',true,'876000h','account.frozen'],['active',false,'none','account.unfrozen']]) {
+  const f=fixture({roles:['admin'],targetStatus});const response=await freeze(f,frozen);
+  assert.equal(response.status,200);assert.equal(f.target.status,targetStatus);
+  assert.deepEqual(f.calls.slice(1),[audit(action),['auth-update',pauseStudent,{ban_duration:ban}]]);
+ }
+});
+test('a failed Auth or audit step after the status write fails closed without provider text',async()=>{
+ for(const frozen of [true,false]) {
+  const targetStatus=frozen?'active':'frozen';
+  const auth=fixture({roles:['admin'],targetStatus,updateError:true});const failed=await freeze(auth,frozen);
+  assert.equal(failed.status,409);assert.deepEqual(await failed.json(),{error:'operation_failed'});
+  assert.deepEqual(auth.calls.map(call=>call[0]),['profiles','audit_log','auth-update']);
+  const logged=fixture({roles:['admin'],targetStatus,auditError:true});const refused=await freeze(logged,frozen);
+  assert.equal(refused.status,409);assert.deepEqual(await refused.json(),{error:'operation_failed'});
+  assert.equal(logged.calls.some(call=>call[0]==='auth-update'),false,'no ban change without its audit row');
+ }
+});
+test('password reset and parent invite refuse frozen and no-login pupils before any write',async()=>{
+ for(const [action,body] of pausedRequests.slice(1)) for(const targetStatus of ['frozen','roster_only']) {
+  for(const roles of [['admin'],['teacher']]) {
+   const f=fixture({roles,targetStatus});const response=await createHandler(action,f.client,settings)(request(body));
+   assert.equal(response.status,409);assert.deepEqual(await response.json(),{error:'account_not_eligible'});assert.deepEqual(f.calls,[]);
+  }
+  const outsider=fixture({roles:['teacher'],targetStatus,classTeacher:newTeacherId});
+  assert.equal((await createHandler(action,outsider.client,settings)(request(body))).status,403,'no status hint without access');assert.deepEqual(outsider.calls,[]);
+ }
+});
+test('teacher provisioning refuses the no-login domain and its subdomains before createUser',async()=>{
+ assert.equal(NOLOGIN_EMAIL_DOMAIN,'nologin.algorithmics.invalid');
+ assert.equal(inEmailDomain('x@notnologin.algorithmics.invalid',NOLOGIN_EMAIL_DOMAIN),false);
+ for(const address of ['x@nologin.algorithmics.invalid','X@NOLOGIN.Algorithmics.INVALID','x@staff.nologin.algorithmics.invalid','x@nologin.algorithmics.invalid.']) {
+  const f=fixture({roles:['admin']});const response=await createHandler('provision-teacher',f.client,settings)(request({...teacherBody,email:address}));
+  assert.equal(response.status,400);assert.deepEqual(await response.json(),{error:'adult_email_required'});assert.deepEqual(f.calls,[]);
+ }
+});
+test('pupil provisioning refuses an algonova class before createUser; an ours class still provisions',async()=>{
+ const f=fixture({roles:['admin'],classPlatform:'algonova'});
+ const response=await createHandler('provision-students',f.client,settings)(request(pausedRequests[0][1]));
+ assert.equal(response.status,409);assert.deepEqual(await response.json(),{error:'class_external_platform'});assert.deepEqual(f.calls,[]);
+ const ours=fixture({roles:['admin'],classPlatform:'ours',createdUserId:pauseStudent});
+ assert.equal((await createHandler('provision-students',ours.client,settings)(request(pausedRequests[0][1]))).status,200);
+ assert.deepEqual(ours.calls.map(call=>call[0]),['create','rpc']);
 });
