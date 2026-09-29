@@ -1,8 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { freshFirstLoginStudent, seedPassword } from './support/first-login-student';
+import { freshFirstLoginTeacher } from './support/first-login-staff';
 import { freshLearner } from './support/learner';
-import { runLocalSql } from './support/local-db';
+import { readLocalSql, runLocalSql } from './support/local-db';
 
 // Teacher/admin home headings: accept GPT's redesigned workflow titles too (gpt/teacher-admin-workflow).
 // Fixture accounts are removed after every test, pass or fail, so the seeded demo school
@@ -357,3 +358,84 @@ test('parent glance tiles say "unavailable" when the schedule or notes cannot lo
   await expect(page.locator('.family-tile', { hasText: 'From the teacher' }).locator('strong')).toHaveText('Unavailable right now');
   await expect(page.locator('.family-reports')).toContainText('Teacher notes are unavailable.');
 });
+
+// C4 (K20): the staff password. Needs migration 20260930050000 and the change-own-password function on the local
+// stack (W4 or later). Every run uses its own flagged synthetic teacher (card password = the public demo password).
+for (const locale of ['en','th'] as const) {
+  test(`${locale} staff first sign-in: the card password, then a new one; "Change my password" later`, async ({page},info) => {
+    const copy = locale === 'en' ? {
+      forced: 'Choose a new password', voluntary: 'Change my password', card: 'Password on the card', current: 'Current password',
+      cardEmpty: 'Type the password on the card.', cardWrong: 'This does not match the card. Check it and try again.',
+      same: 'Choose a password different from the current one.', short: 'This password is too short. Use at least 10 characters.',
+      saved: 'New password saved. Please destroy the card now.', changed: /^Password changed\./, cont: 'Continue', back: 'Back', cancel: 'Cancel',
+    } : {
+      forced: 'ตั้งรหัสผ่านใหม่', voluntary: 'เปลี่ยนรหัสผ่าน', card: 'รหัสผ่านบนบัตร', current: 'รหัสผ่านปัจจุบัน',
+      cardEmpty: 'กรุณาพิมพ์รหัสผ่านบนบัตร', cardWrong: 'รหัสผ่านไม่ตรงกับบนบัตร กรุณาตรวจสอบแล้วลองอีกครั้ง',
+      same: 'กรุณาตั้งรหัสผ่านใหม่ที่ไม่ซ้ำกับรหัสผ่านปัจจุบัน', short: 'รหัสผ่านนี้ยังสั้นเกินไป ใช้อย่างน้อย 10 ตัวอักษร',
+      saved: 'บันทึกรหัสผ่านใหม่แล้ว กรุณาทำลายบัตรได้เลย', changed: /^เปลี่ยนรหัสผ่านแล้ว/, cont: 'ไปต่อ', back: 'กลับ', cancel: 'ยกเลิก',
+    };
+    const slot = ['desktop','tablet','phone'].indexOf(info.project.name) * 2 + (locale === 'th' ? 1 : 0) + 6 * info.repeatEachIndex;
+    const teacher = freshFirstLoginTeacher(slot);
+    removeFixture = teacher.remove;
+    const chosen = `Teacher-${slot}-river-lamp`; const later = `Teacher-${slot}-cloud-tree`;
+    const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+    const save = () => page.locator('.staff-password-actions .auth-primary').click();
+    const fill = async (current: string, next: string, confirm = next) => {
+      await page.locator('#current-password').fill(current); await page.locator('#new-password').fill(next); await page.locator('#confirm-password').fill(confirm);
+    };
+
+    await signIn(page,teacher.email,true,locale,seedPassword);
+    await expect(page).toHaveURL(/\/account\/password$/);
+    await expect(page.getByRole('heading',{level:1})).toHaveText(copy.forced);
+    await expect(page.getByLabel(copy.card)).toBeVisible();
+    await expect(page.locator('.app-navigation')).toHaveCount(0);
+    await expect(page.locator('.account-password')).toHaveCount(0);
+    await expect(page.getByRole('link',{name:copy.cancel})).toHaveCount(0);
+    await accessible(page);
+    await page.goto('/teach'); await expect(page).toHaveURL(/\/account\/password$/);
+
+    await save();
+    await expect(page.getByRole('alert')).toHaveText(copy.cardEmpty); await expect(page.locator('#current-password')).toBeFocused();
+    await expect(page.locator('#current-password')).toHaveAttribute('aria-invalid','true');
+    await fill(seedPassword,'short-pw9'); await save();
+    await expect(page.getByRole('alert')).toHaveText(copy.short); await expect(page.locator('#new-password')).toBeFocused();
+    await expect(page.locator('#confirm-password')).toHaveValue('');
+    await fill(seedPassword,seedPassword); await save();
+    await expect(page.getByRole('alert')).toHaveText(copy.same); await expect(page.locator('#new-password')).toBeFocused();
+    // A wrong card password goes to the server (one refusal row), and the message sits under the card box.
+    await fill('LocalDemo!2025',chosen); await save();
+    await expect(page.getByRole('alert')).toHaveText(copy.cardWrong); await expect(page.locator('#current-password')).toBeFocused();
+    expect(readLocalSql(`select must_change_password from public.profiles where id='${teacher.id}'`)).toBe('t');
+
+    await fill(seedPassword,chosen); await save();
+    await expect(page.locator('.staff-password-done[role=status]')).toBeVisible(); // the dev footer has a status too
+    await expect(page.getByRole('heading',{level:1})).toHaveText(copy.saved); await expect(page.getByRole('heading',{level:1})).toBeFocused();
+    expect(readLocalSql(`select must_change_password from public.profiles where id='${teacher.id}'`)).toBe('f');
+    await page.screenshot({path:info.outputPath(`${locale}-staff-first-password-done.png`),fullPage:true,animations:'disabled'});
+    await page.getByRole('button',{name:copy.cont}).click();
+    await expect(page).toHaveURL(/\/teach$/);
+    await expect(page.locator('.app-navigation')).toBeVisible();
+
+    // "Change my password": in the top bar (icon-only on a phone, same name), 44 x 44 or larger; Cancel goes home.
+    const link = page.getByRole('link',{name:copy.voluntary});
+    await expect(link).toBeVisible();
+    const box = await link.boundingBox(); expect(box!.width).toBeGreaterThanOrEqual(44); expect(box!.height).toBeGreaterThanOrEqual(44);
+    await link.click(); await expect(page).toHaveURL(/\/account\/password$/);
+    await expect(page.getByRole('heading',{level:1})).toHaveText(copy.voluntary);
+    await expect(page.getByLabel(copy.current)).toBeVisible();
+    await accessible(page);
+    await page.getByRole('link',{name:copy.cancel}).click(); await expect(page).toHaveURL(/\/teach$/);
+    await link.click();
+    await fill(chosen,later); await save();
+    await expect(page.getByRole('heading',{level:1})).toHaveText(copy.changed);
+    await page.screenshot({path:info.outputPath(`${locale}-staff-change-password-done.png`),fullPage:true,animations:'disabled'});
+    await page.getByRole('button',{name:copy.back}).click(); await expect(page).toHaveURL(/\/teach$/);
+
+    await page.locator('.account-signout').click(); await expect(page).toHaveURL(/\/login$/);
+    await signIn(page,teacher.email,true,locale,seedPassword); await expect(page.getByRole('alert')).toBeVisible();
+    await signIn(page,teacher.email,true,locale,chosen); await expect(page.getByRole('alert')).toBeVisible();
+    await signIn(page,teacher.email,true,locale,later); await expect(page).toHaveURL(/\/teach$/);
+    expect(errors).toEqual([]);
+  });
+}
+

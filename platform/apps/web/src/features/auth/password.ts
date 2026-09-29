@@ -123,3 +123,87 @@ export async function changeFirstPassword(getClient: () => Promise<SupabaseClien
   const verified = await client.from('student_profiles').select('must_change_password').eq('user_id', userId).maybeSingle();
   if (verified.error || verified.data?.must_change_password !== false) throw new PasswordChangeError('passwordPending');
 }
+
+/* ---------- Staff: change-own-password (C4, K20) ---------- */
+
+/** What can go wrong on the staff password page. The PasswordProblem keys keep their student texts; the four staff
+ * keys are also auth copy keys (currentEmpty and currentWrong have a card version for the forced first change). */
+export type OwnPasswordProblem = PasswordProblem | 'currentEmpty' | 'currentWrong' | 'samePassword' | 'tooManyTries';
+export type OwnPasswordField = 'current' | PasswordField;
+
+export const ownPasswordProblemField: Record<OwnPasswordProblem, OwnPasswordField> = {
+  ...passwordProblemField, currentEmpty: 'current', currentWrong: 'current', samePassword: 'password', tooManyTries: 'form',
+};
+
+/** A refused staff password change. */
+export class OwnPasswordChangeError extends Error {
+  readonly problem: OwnPasswordProblem;
+  constructor(problem: OwnPasswordProblem) { super(problem); this.name = 'OwnPasswordChangeError'; this.problem = problem; }
+}
+
+/**
+ * The checks before any network call, in this order: the current password is typed (a current password over 72 bytes
+ * cannot be anyone's password, so it is simply wrong), the new password's rules, different from the current one,
+ * then the second box (skipped when `confirm` is undefined, for the provider call).
+ */
+export function ownPasswordProblem(current: string, password: string, confirm?: string): OwnPasswordProblem | null {
+  if (!current) return 'currentEmpty';
+  if (bytes(current) > MAX_PASSWORD_BYTES) return 'currentWrong';
+  const rule = passwordRuleProblem(password);
+  if (rule) return rule;
+  if (password === current) return 'samePassword';
+  return confirm === undefined || password === confirm ? null : 'mismatch';
+}
+
+/**
+ * Whether editing a box makes the message on screen out of date. The current box clears its own problems and "same
+ * as current"; the new password clears its own problems (same as current included) and a mismatch; the second box
+ * only a mismatch. "Too many tries" and "not confirmed" stay until the next Save.
+ */
+export function clearsOwnProblem(edited: 'current' | 'password' | 'confirm', problem: OwnPasswordProblem): boolean {
+  if (edited === 'current') return ownPasswordProblemField[problem] === 'current' || problem === 'samePassword';
+  if (problem === 'samePassword') return edited === 'password';
+  if (ownPasswordProblemField[problem] === 'current' || problem === 'tooManyTries') return false;
+  return clearsProblem(edited, problem as PasswordProblem);
+}
+
+/** The error code of an Edge Function reply (supabase-js keeps the Response on the error's `context`), or null. */
+async function edgeErrorCode(error: unknown): Promise<string | null> {
+  const context = (error as { context?: { clone?: () => { json: () => Promise<unknown> } } } | null)?.context;
+  if (typeof context?.clone !== 'function') return null;
+  try {
+    const body = await context.clone().json() as { error?: unknown } | null;
+    return typeof body?.error === 'string' ? body.error : null;
+  } catch { return null; }
+}
+
+/** What to tell a member of staff after a refused change. Unknown failures stay "not confirmed". */
+export async function ownPasswordFailure(error: unknown): Promise<OwnPasswordProblem> {
+  if (error instanceof OwnPasswordChangeError || error instanceof PasswordChangeError) return error.problem;
+  const code = await edgeErrorCode(error);
+  if (code === 'current_password_incorrect') return 'currentWrong';
+  if (code === 'same_password') return 'samePassword';
+  if (code === 'too_many_attempts') return 'tooManyTries';
+  return passwordFailure(error);
+}
+
+/**
+ * The staff change: the checks first (no network call on a refusal), then change-own-password, then a read-back that
+ * the flag is false. GoTrue's admin password update can end every session of the account, this one included, so the
+ * page signs in again with the new password (best effort) and this device stays signed in. Returns whether the
+ * function says other devices were signed out.
+ */
+export async function changeOwnPassword(
+  getClient: () => Promise<SupabaseClient>, user: { id: string; email?: string | null }, current: string, password: string,
+): Promise<{ othersSignedOut: boolean }> {
+  const problem = ownPasswordProblem(current, password);
+  if (problem) throw new OwnPasswordChangeError(problem);
+  const client = await getClient();
+  const { data, error } = await client.functions.invoke('change-own-password', { body: { current_password: current, new_password: password } });
+  if (error) throw new OwnPasswordChangeError(await ownPasswordFailure(error));
+  if (data?.ok !== true) throw new OwnPasswordChangeError('passwordPending');
+  const verified = await client.from('profiles').select('must_change_password').eq('id', user.id).maybeSingle();
+  if (verified.error || verified.data?.must_change_password !== false) throw new OwnPasswordChangeError('passwordPending');
+  if (user.email) { try { await client.auth.signInWithPassword({ email: user.email, password }); } catch { /* the change itself succeeded */ } }
+  return { othersSignedOut: data.others_signed_out === true };
+}

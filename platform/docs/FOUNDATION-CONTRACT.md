@@ -4,7 +4,7 @@ Implementation assumptions for Phase 1; these are not additional owner decisions
 
 ## Accounts and client queries
 
-- `profiles`: `id` (Auth user UUID), `org_id`, `display_name`, `locale` (`th|en`), `status` (`active|frozen|roster_only`; see the ops-first section), `created_at`. No email/password columns.
+- `profiles`: `id` (Auth user UUID), `org_id`, `display_name`, `locale` (`th|en`), `status` (`active|frozen|roster_only`; see the ops-first section), `must_change_password` (staff only; see the C4 section), `created_at`. No email/password columns.
 - `user_roles`: `user_id`, `org_id`, `role` (`student|parent|teacher|admin`), composite primary key. Multiple roles are supported within one organization.
 - `student_profiles`: `user_id`, `org_id`, globally unique lowercase `username` (NULL only for a pupil without a login), `must_change_password`, `onboarding_complete`, `avatar` JSON object (8 KiB maximum), `theme_color` (`#RRGGBB`), `theme_mode` (`light|dark|system`), `world_name` (80 characters maximum).
 - Query profile by `id`, roles by `user_id`, and student profile only for students. Frozen callers see zero application rows, including their profile/roles; show a generic account-unavailable screen. A stale JWT does not bypass a frozen profile.
@@ -62,6 +62,22 @@ Owner-approved 29 Sep 2026 (MIGRATION_PLAN r2 section 6, K1-K14 and the DB part 
   - `nologin_email_domain()` is executable by `service_role` only.
 - Phase 2 (not built): `history_only`, give-login, retire, the full purge, re-enrol, membership end dates. The roster-pupil purge (K19, `purge_roster_pupil`) is Phase 1, in migration 20260930040000.
 
+## Staff password, C4 (migration 20260930050000, contract K20)
+
+MIGRATION_PLAN section 6, K20: `profiles.must_change_password boolean not null default false`, set by `provision_teacher_record` and `reset-staff-password`, cleared by `change-own-password` (minimum 10) after Auth succeeds. Where this section and the lines above differ, this section wins.
+
+- The flag: readable by the person (`profile_read`) and by an admin of the school; no browser role has INSERT or UPDATE on `profiles`, so nobody can set or clear it through PostgREST. Server code changes it only through the functions below; `service_role` keeps table ALL on `profiles` for freeze-account, and any other direct service write of the flag is a defect. No backfill (demo staff stay unflagged; seed 011 is flagged).
+- `provision_teacher_record` (replaced, same body and lock order): a NEW account starts flagged (the card password). Giving the teacher role to an existing adult of the school does not set it.
+- Service functions (SECURITY DEFINER, `search_path=pg_catalog`, every catalog name and type in the body written `pg_catalog.<name>`, EXECUTE for `service_role` only; fixed messages, no row values):
+  - `mark_staff_password_temporary(p_actor, p_user) -> void`, for reset-staff-password BEFORE its Auth update (fail closed): `p_actor` an active admin; `p_user` someone else in that school, active, with the teacher role and neither admin nor student. Otherwise 42501 'Account access denied'. Sets the flag; one audit row `account.password_reset`, detail `{}`.
+  - `own_password_gate(p_user) -> jsonb {allowed, must_change}`: `p_user` active with the teacher or admin role, else 42501 'Staff account required'. `allowed` is false once 5 `account.password_change_refused` rows for that person exist within 15 minutes.
+  - `own_password_refused(p_user) -> void`: that audit row, detail `{}` (same staff check).
+  - `own_password_changed(p_user) -> boolean`: same staff check, under the account lock and the profile row lock; clears the flag and writes `account.password_changed` with `{forced: <flag before>}`; returns the flag before, so a repeat returns false.
+- Admin read `staff_password_pending() -> table(user_id, display_name)` (SECURITY DEFINER, stable, EXECUTE for `authenticated` only): the caller must be an active admin (42501 'Admin access denied'); active people of the caller's school with the teacher or admin role and the flag set, by name. IDs and names only (plan 8.3 step 8).
+- Edge `change-own-password` (Claude; Relief reviews): teachers and admins only; body exactly `{current_password, new_password}`. Order and replies: see `supabase/functions/README.md` and `_shared/own-password.mjs`. The current password is checked by a password sign-in on a new anon client per check (signed out at once); Auth is updated with the admin API; the flag is cleared only after that; other sessions are signed out (best effort). A resend after a lost reply completes without a second Auth update.
+- Web: `Profile.must_change_password` (the profile select names the column, so 050000 must be applied before this build ships). A flagged teacher or admin is sent to `/account/password` from every page (RoleGate) and from the login page; the navigation is hidden while flagged. The page asks for the "Password on the card" in forced mode (no Cancel), the "Current password" otherwise. "Change my password" sits in the top bar for unflagged staff (icon-only below 768 px). After a change the page signs in again with the new password, because GoTrue's admin update may end every session of the account.
+- Not in C4: enforcing the flag in the API (it is a page gate; RLS is unchanged), password change for parents and pupils (pupils keep change-student-password), a "flagged since" date, and email notices.
+
 ## Local synthetic fixtures
 
 Only `db reset --local` should load the seed files in supabase/seed/. Never upload these demo accounts to hosted production. All demo passwords are deliberately public: `LocalDemo!2026`.
@@ -78,6 +94,7 @@ Only `db reset --local` should load the seed files in supabase/seed/. Never uplo
 | demo.admin.b@example.test | School B admin + teacher | 008 |
 | demo.student.b | Ready School B student | 009 |
 | demo.parent.b@example.test | School B verified parent | 010 |
+| demo.teacher.first@example.test | School A teacher who still has the card password (C4 forced first change; card password = the demo password) | 011 |
 
 User IDs: `00000000-0000-4000-8000-` plus twelve-digit suffix. Org A: `11111111-1111-4111-8111-111111111111`; org B: `22222222-2222-4222-8222-222222222222`.
 

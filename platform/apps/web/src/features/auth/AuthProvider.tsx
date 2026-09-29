@@ -2,19 +2,28 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import type { Session } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { flushPendingSaves } from '../../lib/pending-saves';
-import { changeFirstPassword as submitFirstPassword } from './password';
+import { changeFirstPassword as submitFirstPassword, changeOwnPassword as submitOwnPassword } from './password';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 
 export type Role = 'student' | 'parent' | 'teacher' | 'admin';
 // roster_only: a pupil on a class roster with no login (ops-first migration, 20260930010000). Only 'active' may use the app.
 export type ProfileStatus = 'active' | 'frozen' | 'roster_only';
-export type Profile = { id: string; org_id: string; display_name: string; locale: 'th' | 'en'; status: ProfileStatus };
+// must_change_password (C4, K20): a teacher or admin still has the card password and must choose a new one first.
+// Migration 20260930050000 must be applied before this build ships: the profile select below names the column.
+export type Profile = { id: string; org_id: string; display_name: string; locale: 'th' | 'en'; status: ProfileStatus; must_change_password: boolean };
 // username is NULL until a login is given; a signed-in student always has one.
 export type StudentProfile = { user_id: string; org_id: string; username: string | null; must_change_password: boolean; onboarding_complete: boolean; avatar: Record<string, unknown>; theme_color: string; theme_mode: 'light' | 'dark' | 'system'; world_name: string };
 export const rolePaths: Record<Role, string> = { student: '/learn', parent: '/family', teacher: '/teach', admin: '/admin' };
+/** Teachers and admins are staff: they change the own password on /account/password (C4). */
+export const isStaff = (roles: readonly Role[]) => roles.includes('teacher') || roles.includes('admin');
+/** Where a member of staff lands: the admin space first, as the shell's home does. */
+export const staffHome = (roles: readonly Role[]) => roles.includes('admin') ? '/admin' : '/teach';
+/** A flagged teacher or admin still has the card password: the forced first change comes before anything else. */
+export const needsStaffPassword = (profile: Profile | null, roles: readonly Role[]) => !!profile?.must_change_password && isStaff(roles);
+export const STAFF_PASSWORD_PATH = '/account/password';
 type State = { session: Session | null; profile: Profile | null; student: StudentProfile | null; roles: Role[]; status: 'loading' | 'ready' | 'error' };
-type AuthContextValue = State & { locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>; changeFirstPassword: (password: string) => Promise<void> };
+type AuthContextValue = State & { locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>; changeFirstPassword: (password: string) => Promise<void>; changeOwnPassword: (current: string, password: string) => Promise<{ othersSignedOut: boolean }> };
 const Context = createContext<AuthContextValue | null>(null);
 const empty: State = { session: null, profile: null, student: null, roles: [], status: 'loading' };
 const validRoles: Role[] = ['student', 'parent', 'teacher', 'admin'];
@@ -31,7 +40,7 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     try {
       const client = await getSupabaseClient();
       const [profileResult, rolesResult] = await Promise.all([
-        client.from('profiles').select('id,org_id,display_name,locale,status').eq('id', session.user.id).maybeSingle(),
+        client.from('profiles').select('id,org_id,display_name,locale,status,must_change_password').eq('id', session.user.id).maybeSingle(),
         client.from('user_roles').select('role,org_id').eq('user_id', session.user.id),
       ]);
       if (profileResult.error || rolesResult.error) throw new Error('profile');
@@ -78,7 +87,13 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     await submitFirstPassword(getSupabaseClient, state.session?.user.id || '', password);
     await refresh();
   };
-  return <Context.Provider value={{ ...state, locale, refresh, signIn, signOut, changeFirstPassword }}>{children}</Context.Provider>;
+  // Staff (C4): the same rules, then change-own-password; the page shows the result, then this reloads the profile.
+  const changeOwnPassword = async (current: string, password: string) => {
+    const result = await submitOwnPassword(getSupabaseClient, { id: state.session?.user.id || '', email: state.session?.user.email }, current, password);
+    await refresh().catch(() => {});
+    return result;
+  };
+  return <Context.Provider value={{ ...state, locale, refresh, signIn, signOut, changeFirstPassword, changeOwnPassword }}>{children}</Context.Provider>;
 }
 export function useAuth() { const value = useContext(Context); if (!value) throw new Error('AuthProvider required'); return value; }
 export function useAuthCopy() { return useAuth().locale === 'en' ? authEn : authTh; }

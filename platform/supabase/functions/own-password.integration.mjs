@@ -1,0 +1,72 @@
+// change-own-password (C4, K20) against the LOCAL stack: real Auth, real Edge runtime, real database.
+// It creates Auth users, so it runs only in a coordinated writer window (W4 or later) after 20260930050000 is applied
+// and change-own-password is served:
+//   node supabase/functions/own-password.integration.mjs --local-exclusive
+// Synthetic only. Never prints tokens, passwords or provider messages. Refuses a non-loopback backend. The disposable
+// teacher is deleted at the end, also after a failure (its append-only audit rows stay, IDs only).
+import assert from 'node:assert/strict';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {createRequire} from 'node:module';
+import {dirname,join} from 'node:path';
+if(!process.argv.includes('--local-exclusive'))throw new Error('Pass --local-exclusive: this runner writes Auth users (writer window only)');
+const require=createRequire(new URL('../../package.json',import.meta.url));
+const webRequire=createRequire(new URL('../../apps/web/package.json',import.meta.url));
+const {createClient}=webRequire('@supabase/supabase-js');
+const manifestPath=require.resolve('supabase/package.json');const manifest=require(manifestPath);
+const {stdout}=await promisify(execFile)(process.execPath,[join(dirname(manifestPath),manifest.bin.supabase),'status','--output','json'],{cwd:new URL('../..',import.meta.url),windowsHide:true});
+let info;try{info=JSON.parse(stdout)}catch{throw new Error('Local CLI status unavailable')}
+assert.ok(['127.0.0.1','localhost','[::1]'].includes(new URL(info.API_URL).hostname),'Local backend required');
+const options={auth:{persistSession:false,autoRefreshToken:false}};
+const service=createClient(info.API_URL,info.SERVICE_ROLE_KEY,options);
+const client=()=>createClient(info.API_URL,info.ANON_KEY,options);
+const authenticated=token=>createClient(info.API_URL,info.ANON_KEY,{...options,global:{headers:{Authorization:`Bearer ${token}`}}});
+let passed=0;const check=(condition,label)=>{assert.ok(condition,label);passed++;console.log(`ok ${passed} - ${label}`)};
+async function signIn(email,password){const c=client();const result=await c.auth.signInWithPassword({email,password});return{c,ok:!result.error&&!!result.data.session,session:result.data.session}}
+async function call(token,body){
+ const response=await fetch(`${info.API_URL}/functions/v1/change-own-password`,{method:'POST',headers:{apikey:info.ANON_KEY,authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
+ let data;try{data=await response.json()}catch{throw new Error('Edge returned non-JSON')}return{status:response.status,data};
+}
+const suffix=`${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
+const address=`c4.teacher.${suffix}@example.test`;
+const chosen=`river-lamp-${suffix}`;let teacherId;
+try {
+ const admin=await signIn('demo.admin.a@example.test','LocalDemo!2026');assert.ok(admin.ok,'Synthetic admin login failed');
+ const created=await fetch(`${info.API_URL}/functions/v1/provision-teacher`,{method:'POST',headers:{apikey:info.ANON_KEY,authorization:`Bearer ${admin.session.access_token}`,'content-type':'application/json'},body:JSON.stringify({email:address,display_name:`C4 Synthetic ${suffix}`}),signal:AbortSignal.timeout(20000)}).then(r=>r.json());
+ teacherId=created.card?.user_id;const card=created.card?.temporary_password;
+ check(teacherId&&card,'the admin creates a disposable teacher and gets a card');
+ const flag=async()=>(await service.from('profiles').select('must_change_password').eq('id',teacherId).single()).data?.must_change_password;
+ check(await flag()===true,'the new teacher is flagged (provision_teacher_record)');
+ const first=await signIn(address,card);check(first.ok,'the card password signs in');
+ const own=await authenticated(first.session.access_token).from('profiles').select('must_change_password').eq('id',teacherId).single();
+ check(!own.error&&own.data.must_change_password===true,'the teacher reads the own flag (the web gate)');
+ const second=await signIn(address,card);check(second.ok,'a second device signs in with the card');
+ const token=first.session.access_token;
+ let r=await call(token,{current_password:card,new_password:'garden-99'});
+ check(r.status===422&&r.data.error==='weak_password'&&JSON.stringify(r.data.reasons)==='["length"]','9 characters: 422 weak_password [length]');
+ r=await call(token,{current_password:card,new_password:card});check(r.status===422&&r.data.error==='same_password','the same password: 422 same_password');
+ r=await call(token,{current_password:`${card}x`,new_password:chosen});check(r.status===403&&r.data.error==='current_password_incorrect','a wrong card password: 403');
+ const refusals=await service.from('audit_log').select('id').eq('action','account.password_change_refused').eq('entity_id',teacherId);
+ check(!refusals.error&&refusals.data.length===1,'one refusal row');
+ check(await flag()===true,'refusals leave the flag raised');
+ r=await call(token,{current_password:card,new_password:chosen});
+ check(r.status===200&&r.data.ok===true&&typeof r.data.others_signed_out==='boolean','the card password and a new password: 200');
+ check(await flag()===false,'the flag is cleared after Auth accepted the password');
+ check(!(await signIn(address,card)).ok,'the card password no longer works');
+ const again=await signIn(address,chosen);check(again.ok,'the new password works');
+ const other=await second.c.auth.refreshSession();check(!!other.error,'the other device cannot refresh its session');
+ // Pinned for the record (GoTrue's admin password update may end every session, the caller's too): the web signs in
+ // again with the new password after a change, so this device stays signed in either way.
+ const mine=await first.c.auth.refreshSession();console.log(`# the caller's own refresh after the change: ${mine.error?'refused':'accepted'}; others_signed_out=${r.data.others_signed_out}`);
+ r=await call(again.session.access_token,{current_password:card,new_password:chosen});
+ check(r.status===200,'sending the same form again after a lost reply completes without a second update (resend path)');
+ const changes=await service.from('audit_log').select('detail').eq('action','account.password_changed').eq('entity_id',teacherId).order('id');
+ check(!changes.error&&JSON.stringify(changes.data.map(row=>row.detail))==='[{"forced":true},{"forced":false}]','each change is audited with forced only');
+ const weak=await service.auth.admin.updateUserById(teacherId,{password:'garden-99'});
+ check(weak.error?.code==='weak_password','GoTrue itself refuses a 9-character admin update (minimum 10 after the W4 restart)');
+ const staffOnly=await call((await signIn('demo.student.ready@students.algorithmics.invalid','LocalDemo!2026')).session.access_token,{current_password:'LocalDemo!2026',new_password:chosen});
+ check(staffOnly.status===403&&staffOnly.data.error==='staff_required','a student is refused (403 staff_required)');
+} finally {
+ if(teacherId){const removed=await service.auth.admin.deleteUser(teacherId);if(removed.error)console.log('# cleanup failed: delete the disposable C4 teacher by hand');}
+}
+console.log(`# ${passed} passed`);

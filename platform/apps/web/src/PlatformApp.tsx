@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
 import { Blocks, BookOpen, CalendarDays, Globe2, Heart, Home, KeyRound, LayoutDashboard, Palette, Users, type LucideIcon } from 'lucide-react';
-import { AuthProvider, useAuth, type Role } from './features/auth/AuthProvider';
+import { AuthProvider, STAFF_PASSWORD_PATH, needsStaffPassword, staffHome, useAuth, type Role } from './features/auth/AuthProvider';
 import { RoleGate } from './features/auth/RoleGate';
 import { LoginPage } from './features/auth/LoginPage';
 import { FirstPasswordPage } from './features/auth/FirstPasswordPage';
+import { StaffPasswordPage } from './features/auth/StaffPasswordPage';
 import { AccountControls } from './features/shell/AccountControls';
 import { ThemeSync } from './features/shell/ThemeSync';
 import { Onboarding } from './features/student/Onboarding';
@@ -44,7 +45,9 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const auth = useAuth(); const location = useLocation(); const health = usePlatformHealth(); const t = language === 'en' ? en : th;
   const workspace = location.pathname.includes('/lesson/') || location.pathname.startsWith('/studio');
   const scenePage = location.pathname === '/login'; useHashScroll();
-  const activeRole: Role = location.pathname.startsWith('/admin') ? 'admin' : location.pathname.startsWith('/teach') ? 'teacher' : location.pathname.startsWith('/family') ? 'parent' : 'student';
+  // The staff password page (C4) belongs to no role's space: there the shell shows the person's home space.
+  const accountPage = location.pathname === STAFF_PASSWORD_PATH;
+  const activeRole: Role = accountPage ? (staffHome(auth.roles) === '/admin' ? 'admin' : 'teacher') : location.pathname.startsWith('/admin') ? 'admin' : location.pathname.startsWith('/teach') ? 'teacher' : location.pathname.startsWith('/family') ? 'parent' : 'student';
   const base = activeRole === 'admin' ? '/admin' : '/teach'; const onAccounts = location.hash === '#accounts';
   const nav: { to: string; label: string; icon: LucideIcon; end?: boolean; active?: boolean }[] = activeRole === 'student' ? [
     { to: '/learn', label: t.nav.home, icon: Home, end: true },
@@ -58,13 +61,15 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     // Account controls (reset password, new student cards) live in each class roster, so this opens that section.
     { to: `${base}/classes#accounts`, label: t.nav.studentAccounts, icon: KeyRound, active: location.pathname === `${base}/classes` && onAccounts },
   ];
-  const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname);
+  // No navigation while a teacher or admin still has the card password: every page leads to the password step.
+  const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname) && !needsStaffPassword(auth.profile, auth.roles);
   return <div className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}`}><ThemeSync/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={!auth.session ? '/login' : auth.roles.includes(activeRole) ? roleHome[activeRole] : homeFor(auth.roles)} className="brand"><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav className="app-navigation" aria-label={t.nav.main}>{nav.map(({ icon: Icon, active, ...item }) => active === undefined
     ? <NavLink key={item.to} to={item.to} end={item.end}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></NavLink>
     : <Link key={item.to} to={item.to} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>)}</nav>}<main className="app-content" id="main-content" tabIndex={-1}><Routes>
     <Route path="/login" element={<LoginPage/>}/>
     <Route path="/first-password" element={<RoleGate roles={['student']} allowPasswordChange><FirstPasswordPage/></RoleGate>}/>
     <Route path="/onboarding" element={<RoleGate roles={['student']} allowOnboarding><Onboarding/></RoleGate>}/>
+    <Route path={STAFF_PASSWORD_PATH} element={<RoleGate roles={['teacher','admin']} allowPasswordChange><StaffPasswordPage/></RoleGate>}/>
     <Route path="/learn" element={<RoleGate roles={['student']}><StudentHome/></RoleGate>}/>
     <Route path="/learn/courses" element={<RoleGate roles={['student']}><StudentHome courseList/></RoleGate>}/>
     <Route path="/learn/lesson/:lessonId" element={<RoleGate roles={['student']}><Suspense fallback={<DataState loading/>}><LessonPage/></Suspense></RoleGate>}/>

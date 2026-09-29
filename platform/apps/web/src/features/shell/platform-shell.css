@@ -10,3 +10,10 @@
 
 /* In-page targets opened from the menu (e.g. #accounts) keep a little room above them. */
 .app-content [id]{scroll-margin-top:24px}
+/* C4: "Change my password" (staff) is icon-only below 768 px, like Sign out below 640 px; its text stays the link's
+   name and its title. From 768 px icon and text: between 640 and 767 px the English label would wrap the top bar. */
+@media(max-width:767px){.account-password{padding:8px;font-size:0;gap:0;min-width:44px;justify-content:center}.account-password svg{width:20px;height:20px}}
+/* ...and on narrow phones (360 px Android) the bar gives the two account buttons room on one line: tighter spacing below
+   390 px; below 360 px the brand name is kept for screen readers but not drawn. */
+@media(max-width:389px){.app-topbar{padding:8px 12px;gap:8px}.app-topbar .brand{gap:8px}.app-topbar .brand b{font-size:16px}.app-topbar .account-controls{gap:6px}}
+@media(max-width:359px){.app-topbar .brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}

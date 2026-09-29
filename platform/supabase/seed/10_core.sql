@@ -17,16 +17,18 @@ begin
  (7,'demo.frozen@example.test','Demo Frozen Account','admin'),
  (8,'demo.admin.b@example.test','Demo Admin B','admin'),
  (9,'demo.student.b@students.algorithmics.invalid','Demo Student B','student'),
- (10,'demo.parent.b@example.test','Demo Parent B','parent')) v(n,email,display_name,role)
+ (10,'demo.parent.b@example.test','Demo Parent B','parent'),
+ (11,'demo.teacher.first@example.test','Demo Teacher First','teacher')) v(n,email,display_name,role)
  loop
  uid:=('00000000-0000-4000-8000-'||lpad(r.n::text,12,'0'))::uuid;
- oid:=case when r.n<8 then '11111111-1111-4111-8111-111111111111'::uuid else '22222222-2222-4222-8222-222222222222'::uuid end;
+ oid:=case when r.n<8 or r.n=11 then '11111111-1111-4111-8111-111111111111'::uuid else '22222222-2222-4222-8222-222222222222'::uuid end;
  insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change_token_new,email_change)
  values('00000000-0000-0000-0000-000000000000',uid,'authenticated','authenticated',r.email,extensions.crypt('LocalDemo!2026',extensions.gen_salt('bf')),now(),'{"provider":"email","providers":["email"]}',jsonb_build_object('display_name',r.display_name),now(),now(),'','','','')
  on conflict(id) do nothing;
  insert into auth.identities(id,user_id,identity_data,provider,provider_id,last_sign_in_at,created_at,updated_at)
  values(uid,uid,jsonb_build_object('sub',uid::text,'email',r.email,'email_verified',true),'email',uid::text,now(),now(),now()) on conflict(provider_id,provider) do nothing;
- insert into public.profiles(id,org_id,display_name,status) values(uid,oid,r.display_name,case when r.n=7 then 'frozen' else 'active' end) on conflict do nothing;
+ -- 011 is a teacher who has not replaced the card password yet (C4, K20): the forced first change shows at sign-in.
+ insert into public.profiles(id,org_id,display_name,status,must_change_password) values(uid,oid,r.display_name,case when r.n=7 then 'frozen' else 'active' end,r.n=11) on conflict do nothing;
  insert into public.user_roles(user_id,org_id,role) values(uid,oid,r.role) on conflict do nothing;
  if r.n in (1,7,8) then insert into public.user_roles(user_id,org_id,role) values(uid,oid,'teacher') on conflict do nothing; end if;
  if r.role='student' then

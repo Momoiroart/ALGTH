@@ -9,8 +9,9 @@ import { authTh } from '../../i18n/auth.th';
 import { AuthProvider } from './AuthProvider';
 import { FirstPasswordPage } from './FirstPasswordPage';
 import {
-  LONG_PASSWORD_LENGTH, MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH, PasswordChangeError, changeFirstPassword, clearsProblem, firstPasswordProblem,
-  passwordFailure, passwordProblemField, passwordRuleProblem, passwordStrength, strengthMeterValue, weakPasswordReasons, type PasswordProblem,
+  LONG_PASSWORD_LENGTH, MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH, OwnPasswordChangeError, PasswordChangeError, changeFirstPassword, changeOwnPassword,
+  clearsOwnProblem, clearsProblem, firstPasswordProblem, ownPasswordFailure, ownPasswordProblem, ownPasswordProblemField, passwordFailure,
+  passwordProblemField, passwordRuleProblem, passwordStrength, strengthMeterValue, weakPasswordReasons, type OwnPasswordProblem, type PasswordProblem,
 } from './password';
 
 // Synthetic values only. Relief's REQUEST (TEAM_CHAT 2026-09-30 01:41): hosted Auth requires 10 characters,
@@ -237,4 +238,106 @@ describe('first-password page markup', () => {
       expect(html).not.toContain('role="alert"');
     });
   }
+});
+
+// C4 (K20): the staff page (change-own-password). Synthetic values only.
+describe('the staff password checks', () => {
+  const card = 'SYNTHCARD234'; const chosen = 'garden-river-lamp';
+  it("come in this order: current typed, the new password's rules, not the current one, then the second box", () => {
+    expect(ownPasswordProblem('', '', '')).toBe('currentEmpty');
+    expect(ownPasswordProblem('', chosen, 'other')).toBe('currentEmpty');
+    expect(ownPasswordProblem(card, '', '')).toBe('empty');
+    expect(ownPasswordProblem(card, nine, nine)).toBe('short');
+    expect(ownPasswordProblem(card, 'ก'.repeat(25), 'ก'.repeat(25))).toBe('long');
+    expect(ownPasswordProblem(card, `garden${String.fromCharCode(9)}flower7`, '')).toBe('hiddenCharacter');
+    expect(ownPasswordProblem(card, card, card)).toBe('samePassword');
+    expect(ownPasswordProblem(card, card, 'different')).toBe('samePassword');
+    expect(ownPasswordProblem(card, chosen, `${chosen}x`)).toBe('mismatch');
+    expect(ownPasswordProblem(card, chosen, chosen)).toBeNull();
+    expect(ownPasswordProblem(card, chosen)).toBeNull(); // no second box: the provider call
+  });
+  it('call a current password over 72 bytes wrong without asking anyone (no password can be that long)', () => {
+    expect(ownPasswordProblem('ก'.repeat(25), chosen, chosen)).toBe('currentWrong');
+    expect(ownPasswordProblem('ก'.repeat(24), chosen, chosen)).toBeNull();
+  });
+  it('put each message under its own box', () => {
+    expect(ownPasswordProblemField).toEqual({
+      empty: 'password', short: 'password', long: 'password', hiddenCharacter: 'password', pwned: 'password', weak: 'password', samePassword: 'password',
+      mismatch: 'confirm', currentEmpty: 'current', currentWrong: 'current', passwordPending: 'form', tooManyTries: 'form',
+    });
+  });
+  it('clear a message when the box it is about is edited, and keep "too many tries" and "not confirmed"', () => {
+    const problems = Object.keys(ownPasswordProblemField) as OwnPasswordProblem[];
+    const cleared = (box: 'current' | 'password' | 'confirm') => problems.filter(problem => clearsOwnProblem(box, problem)).sort();
+    expect(cleared('current')).toEqual(['currentEmpty', 'currentWrong', 'samePassword']);
+    expect(cleared('password')).toEqual(['empty', 'hiddenCharacter', 'long', 'mismatch', 'pwned', 'samePassword', 'short', 'weak']);
+    expect(cleared('confirm')).toEqual(['mismatch']);
+  });
+});
+
+describe('the staff password change', () => {
+  const card = 'SYNTHCARD234'; const chosen = 'garden-river-lamp';
+  const user = { id: 'synthetic-teacher', email: 'synthetic.teacher@example.test' };
+  function staffClient(invoke: { data: unknown; error: unknown }, verified: { data: unknown; error: unknown } = { data: { must_change_password: false }, error: null }, signIn: () => Promise<unknown> = async () => ({ data: {}, error: null })) {
+    const calls = { invoke: vi.fn(async () => invoke), eq: vi.fn(() => ({ maybeSingle: async () => verified })), signIn: vi.fn(signIn), select: vi.fn() };
+    const client = {
+      functions: { invoke: calls.invoke }, auth: { signInWithPassword: calls.signIn },
+      from: vi.fn((table: string) => ({ select: (columns: string) => { calls.select(table, columns); return { eq: calls.eq }; } })),
+    } as unknown as SupabaseClient;
+    return { getClient: vi.fn(async () => client), ...calls };
+  }
+  const problemOfOwn = async (promise: Promise<unknown>) => {
+    try { await promise; return 'resolved'; } catch (error) { return error instanceof OwnPasswordChangeError ? error.problem : `other:${String(error)}`; }
+  };
+  it('refuses before any network call', async () => {
+    const fake = staffClient({ data: { ok: true, others_signed_out: true }, error: null });
+    for (const [current, next, problem] of [['', chosen, 'currentEmpty'], [card, nine, 'short'], [card, card, 'samePassword'], ['ก'.repeat(25), chosen, 'currentWrong']] as const) {
+      expect(await problemOfOwn(changeOwnPassword(fake.getClient, user, current, next))).toBe(problem);
+    }
+    expect(fake.getClient).not.toHaveBeenCalled();
+  });
+  it('sends both passwords to change-own-password, reads the flag back, then signs in again with the new password', async () => {
+    const fake = staffClient({ data: { ok: true, others_signed_out: true }, error: null });
+    await expect(changeOwnPassword(fake.getClient, user, card, chosen)).resolves.toEqual({ othersSignedOut: true });
+    expect(fake.invoke).toHaveBeenCalledWith('change-own-password', { body: { current_password: card, new_password: chosen } });
+    expect(fake.select).toHaveBeenCalledWith('profiles', 'must_change_password');
+    expect(fake.eq).toHaveBeenCalledWith('id', user.id);
+    expect(fake.signIn).toHaveBeenCalledWith({ email: user.email, password: chosen });
+    expect(fake.invoke.mock.invocationCallOrder[0]).toBeLessThan(fake.eq.mock.invocationCallOrder[0]);
+    expect(fake.eq.mock.invocationCallOrder[0]).toBeLessThan(fake.signIn.mock.invocationCallOrder[0]);
+  });
+  it('says only what the function says about other devices, and a failed sign-in again does not undo the success', async () => {
+    let fake = staffClient({ data: { ok: true, others_signed_out: false }, error: null });
+    await expect(changeOwnPassword(fake.getClient, user, card, chosen)).resolves.toEqual({ othersSignedOut: false });
+    fake = staffClient({ data: { ok: true }, error: null }, undefined, async () => { throw new TypeError('offline'); });
+    await expect(changeOwnPassword(fake.getClient, user, card, chosen)).resolves.toEqual({ othersSignedOut: false });
+    fake = staffClient({ data: { ok: true, others_signed_out: true }, error: null });
+    await changeOwnPassword(fake.getClient, { id: user.id, email: null }, card, chosen);
+    expect(fake.signIn).not.toHaveBeenCalled();
+  });
+  it('maps each Edge refusal to its own message', async () => {
+    for (const [body, status, problem] of [
+      [{ error: 'current_password_incorrect' }, 403, 'currentWrong'], [{ error: 'same_password' }, 422, 'samePassword'],
+      [{ error: 'too_many_attempts' }, 429, 'tooManyTries'], [{ error: 'weak_password', reasons: ['pwned'] }, 422, 'pwned'],
+      [{ error: 'weak_password', reasons: ['length'] }, 422, 'short'], [{ error: 'weak_password', reasons: ['characters'] }, 422, 'weak'],
+      [{ error: 'staff_required' }, 403, 'passwordPending'], [{ error: 'mfa_required' }, 403, 'passwordPending'],
+      [{ error: 'operation_failed' }, 409, 'passwordPending'], [{ error: 'invalid_request' }, 400, 'passwordPending'],
+    ] as const) {
+      const fake = staffClient({ data: null, error: edgeReply(body, status) });
+      expect(await problemOfOwn(changeOwnPassword(fake.getClient, user, card, chosen)), body.error).toBe(problem);
+      expect(fake.signIn).not.toHaveBeenCalled();
+    }
+    expect(await ownPasswordFailure(new FunctionsFetchError(new TypeError('offline')))).toBe('passwordPending');
+    expect(await ownPasswordFailure(new PasswordChangeError('long'))).toBe('long');
+  });
+  it('is "not confirmed" when the reply is not ok or the flag still reads true', async () => {
+    for (const fake of [
+      staffClient({ data: { ok: false }, error: null }),
+      staffClient({ data: { ok: true }, error: null }, { data: { must_change_password: true }, error: null }),
+      staffClient({ data: { ok: true }, error: null }, { data: null, error: { message: 'synthetic' } }),
+    ]) {
+      expect(await problemOfOwn(changeOwnPassword(fake.getClient, user, card, chosen))).toBe('passwordPending');
+      expect(fake.signIn).not.toHaveBeenCalled();
+    }
+  });
 });

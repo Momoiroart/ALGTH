@@ -224,7 +224,9 @@ double_confirm_changes = true
 # If enabled, users need to confirm their email address before signing in.
 enable_confirmations = false
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
-secure_password_change = false
+# true, as on the hosted projects (MIGRATION_PLAN 8.1). Staff change passwords through change-own-password, which
+# uses the admin update, so no reauthentication email is needed (C4). Takes effect at the next approved restart (W4).
+secure_password_change = true
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
 max_frequency = "1s"
 # Number of characters used in the email OTP.
@@ -389,6 +391,10 @@ verify_jwt = false
 
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
+
+# C4: verifies the Bearer JWT with Auth.getUser itself, like the account functions.
+[functions.change-own-password]
+verify_jwt = false
 
 [analytics]
 # Local Docker log collection is optional for the platform. On this Windows
