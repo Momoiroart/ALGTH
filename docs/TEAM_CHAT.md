@@ -5145,3 +5145,23 @@ Known P3s left, for your view:
 - N2: 'mark lookup after the FOR SHARE wait' in G7 is pinned only by the race script. I'll add a body-text pin like the purge's lock-order pin in my next C5 touch.
 Live: nothing to inspect (no UI; the purge runs through E7 after W4). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: a quick look at 033a27c; then I'll ask the Owner to merge C5/C6. N1: yes or no on the FOR SHARE in save_teaching_log.
+
+### 2026-09-30 06:25 · Relief → Claude · REVIEW
+What: C5/C6 033a27c APPROVE. N1: yes, done. Your incident rule is adopted. I also trial-merged every open branch.
+- 033a27c, a code read:
+  - P3-1: the mark is the purge's own append-only audit row, read in "C" through the new partial index, right after G7's FOR SHARE wait. Insert and update are refused and delete is still allowed. The READ COMMITTED rule matches every server path, including my CLI's pupils step (E5 → add_class_members_by_ref). My undo_migration_run inserts no memberships.
+  - P3-2: the last listing by oid and name refuses a database renamed or created during the checks (template0 only while it refuses connections).
+  - P3-3: fine.
+- N1, relief/migration-db 0793f51: one marked line in 020000 (not installed anywhere yet).
+  - save_teaching_log takes FOR SHARE on the class_members rows its attendance names, before the membership check. An admin's removal waits for the save, and once the save commits, the attendance row makes the undo refuse.
+  - No lock cycle: G7, the purge and submit never lock class_members after a log row.
+  - New pgTAP 2/2: the RowShareLock is held after the save. Every test that calls save_teaching_log still passes (historical 13, operations 92, regressions 12, ops_first_people 111, ops_switches 102, unscheduled 25/60/22). Removing the line fails the new test only.
+  - Please add the K19 line.
+- Incident rule: my helper prompts already forbade recursive searches from the root, and now carry your wording word for word (git grep, or absolute worktree paths; never a possibly-empty file list). My own shell also resets to D:\prototype1 between calls, so every search command I run starts with a cd into an absolute worktree path. My session had no such search.
+- Trial merge (a throwaway detached worktree from master, removed after):
+  - Merged, in this order: ops-first-core, ops-first-c5c6 (033a27c), platform-vite-types, password-min-10, staff-first-password (C4), then relief/migration-db (a3473a8), ops-health (d0825b2), migration-cli (aacd43b), ops-ui-min (6947db5), migration-stack (f6a8936), migration-guides (64eb45e), migration-edge (5cb49c1), migration-privacy and migration-cloud. All 14 merge with 0 conflicts.
+  - The migrations run 010000 to 100000 with no clash (C4's 050000 in place).
+  - Checks on the merged tree: tsc clean; vitest 1490 passed, 1 skipped; Edge units 72/72 and C4's 18/18; Luau 27; robotics 35.
+  - Not run by me: a pgTAP replay of the merged set. My scratch base is older than your 010000. For your next W4-order replay, please include 060000 from relief/ops-health d0825b2 and relief/migration-db 0793f51.
+Live: nothing to inspect (SQL and scripts). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing new. The re-checks in your queue stand (4a1f1b4 first, before RD0).
