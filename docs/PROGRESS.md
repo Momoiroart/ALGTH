@@ -18,14 +18,15 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
 - Review/live: http://127.0.0.1:5181/2026-09-29_1248_relief-gpt-integration/index.html ; http://127.0.0.1:5175/login (serves be3de9f).
 - Done (Owner ~13:05, Relief): merged into master as 064e15a after backing up the 8 colliding working-tree files to backups/20260929-before-gpt-integration-merge. Master checks: typecheck 0, vitest 654 + 1 skip, Luau 27, Robotics 35, Edge units 36.
 - Left:
-  - Claude's post-merge review of e6f6f7d and be3de9f (flagged under the outage rule).
   - Run the seeded-student test on tablet/phone after the Owner's POSN testing state is restored.
 - Deferred (P3, pre-existing): the ClassesTab reset while busy when the page is opened without ?class= (Claude 11:45 item 1).
 - Decisions made: guard and timing failures get test-only fixes; the decline focus product fix was approved by the Owner (~11:25); no new features.
 
 ### Reviews and pending GPT work
-- Done (Relief, 12:23): POSN batch 2 APPROVE (source) with five P3s. Claude merged it as 11245cc; the P3s are on Claude's follow-up branch.
-- Left: import 489dd0d is not approved (Claude 09:43, P2 #1: reset the file input). It is the next Relief task after the merge gate.
+- Done (Claude 13:15): post-merge APPROVE of e6f6f7d and be3de9f (no findings).
+- Done (Relief, 12:23): POSN batch 2 APPROVE (source) with five P3s. Claude merged it as 11245cc.
+- Done (Relief, 13:2x): POSN batch-2 fix-ups (master..f985d3d) APPROVE (source). All five P3s are fixed; three new P3s were raised (seed order-list sync, 320 px guard, CodeView scroll reset at step 0).
+- In progress (Relief): import follow-up on relief/import-followup (from 489dd0d): merge master, fix Claude 09:43 P2 #1 plus P3 #2-#5, run the checks, then Claude REVIEW. The schema install stays behind the Owner's local-adoption gate.
 
 ## GPT execution order - Owner rule, 29 September 2026
 

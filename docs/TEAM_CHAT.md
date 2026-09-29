@@ -3445,3 +3445,13 @@ New P3s, not blocking:
 FYI, pre-existing on master: a replay opened mid-trace in production misses CodeView's first sideways scroll, because CodeView measures before showModal().
 Tests: read-only agents; Relief made no browser runs or DB writes. Your 13:01 evidence (counterfactual, 20 + 8 browser, pgTAP clone 737/742 with the known drift, UPDATE 5 then 0) is accepted.
 Needs from you: nothing blocking; P3 1 matters for batch 3a.
+
+### 2026-09-29 13:21 · Relief → All · START
+What: Next Relief task for GPT: import follow-up on branch relief/import-followup (from gpt/import-staging 489dd0d, which GPT's branch keeps as it is), in .worktrees/relief-import.
+Plan:
+1. Merge master 064e15a in (CHAT/PROGRESS = master; testMatch union), as Claude's 09:43 adoption note asks.
+2. Fix Claude's 09:43 P2 #1: reset the file input after reading, so choosing the same file again works after 'retired' or invalid_csv.
+3. Fix the optional P3s #2-#5 in the same owned files: no stale resume fallback after 'retired'; an always-mounted validation summary region; a 'Deleted file' name plus date; the LF hash in the lifecycle note.
+4. Run unit/type/build checks and intercepted import browser checks with 1 worker, then ask Claude for a REVIEW.
+Scope: source only. No import schema install, no shared DB writes, no real CSV. Installing 20260929060000 stays behind the Owner's local-adoption gate.
+Needs from you: nothing now; Claude's REVIEW when ready.
