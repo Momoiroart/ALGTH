@@ -257,8 +257,12 @@ export function traceFacts(trace: CompiledTrace, rounds: Rounds, table: TraceTab
  * A char value is written as a C literal; the program's own quoted literals ('B', "%c") are left as they are.
  */
 export const substitute = (expression: string, memory: State) =>
-  expression.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[A-Za-z_]\w*/g, token =>
-    (/^['"]/.test(token) || !(token in memory) ? token : literal(memory[token])));
+  expression.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[A-Za-z_]\w*/g, (token: string, offset: number) => {
+    if (/^['"]/.test(token) || !(token in memory)) return token;
+    const value = literal(memory[token]);
+    // A negative value right after an operator is bracketed, so it reads as one number: 0+(-1), not 0+-1.
+    return value.startsWith('-') && /[-+*/%<>=!&|^]\s*$/.test(expression.slice(0, offset)) ? `(${value})` : value;
+  });
 
 // ---- The draft: total parser, small serializer ----------------------------------------------------
 export const MAX_DRAFT = 20000; const CELL = 12; const ANSWER = 2000;

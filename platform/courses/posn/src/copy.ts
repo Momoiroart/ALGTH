@@ -67,6 +67,8 @@ export const traceCopy = {
     hintN: 'Hint {n}', confirmPractiseYes: 'Clear and practise', showFewerLines: 'Show fewer lines', stepDone: 'done',
     // E2 sparse cells (TraceColumn.sparse): a line that did not run in a round leaves its box blank.
     didNotRun: 'did not run', sparseCell: 'may be blank', sparseHelp: 'Some boxes may stay blank: when a box’s line does not run, leave it blank or write -.',
+    // A long computer's table in the worked answer (over 40 rows) shows its first and last rows until the learner opens it.
+    showAllRows: 'Show all {n} rows', showFewerRows: 'Show fewer rows',
   },
   th: {
     steps: ['ทายก่อน', 'ลองทำ', 'แก้ไข', 'อธิบาย', 'เสร็จ'], stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก 5 · {name}', notNeeded: 'ไม่ต้องทำ',
@@ -129,6 +131,7 @@ export const traceCopy = {
     source: 'แหล่งที่มา', loading: 'กำลังเปิดกระดาษฝึก…', loadError: 'เปิดกระดาษฝึกไม่ได้ ลองโหลดหน้านี้ใหม่อีกครั้ง',
     hintN: 'คำใบ้ที่ {n}', confirmPractiseYes: 'ล้างแล้วฝึกใหม่', showFewerLines: 'แสดงน้อยลง', stepDone: 'เสร็จแล้ว',
     didNotRun: 'ไม่ได้ทำงาน', sparseCell: 'อาจเว้นว่าง', sparseHelp: 'บางช่องเว้นว่างได้: ถ้าบรรทัดของช่องนั้นไม่ได้ทำงาน ให้เว้นว่างไว้หรือใส่ -',
+    showAllRows: 'แสดงทั้ง {n} แถว', showFewerRows: 'แสดงแถวน้อยลง',
   },
 } as const;
 

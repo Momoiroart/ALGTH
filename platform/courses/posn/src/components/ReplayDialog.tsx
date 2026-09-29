@@ -141,7 +141,7 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
               {letter && <p id={`${id}-quiz-help`} className="trace-help"><Prose text={t.quizLetterHelp}/></p>}
               <input id={`${id}-quiz`} ref={quizRef} value={guess} inputMode={letter ? 'text' : 'numeric'} autoComplete="off" autoCorrect="off" autoCapitalize={letter ? 'off' : undefined} spellCheck={false} maxLength={12}
                 aria-invalid={wrong || undefined} aria-describedby={letter ? `${id}-quiz-help ${id}-quiz-note` : `${id}-quiz-note`} onChange={event => { setGuess(event.target.value); setWrong(false); }}/>
-              <p id={`${id}-quiz-note`} className="trace-error" aria-live="polite">{wrong ? <Prose text={stop.notYet[locale]}/> : null}</p>
+              <p id={`${id}-quiz-note`} className="trace-error" aria-live="polite">{wrong ? <Prose text={fill(stop.notYet[locale], quizValues)}/> : null}</p>
               <div className="trace-row">
                 <button type="submit" className="trace-btn" data-primary="">{t.quizCheck}</button>
                 <button type="button" className="trace-btn" onClick={() => finish('shown')}>{t.quizShow}</button>
