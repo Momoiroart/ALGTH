@@ -1,0 +1,73 @@
+# Owner to-do: moving to the platform
+
+Plan: `docs/MIGRATION_PLAN.md` (approved 29 Sep 21:40) · Data rules: `docs/DATA_RULES.md`
+Go-live **Tue 6 Oct** (stretch) · Plan B **Wed 14 Oct** if the Thu 20:00 checkpoint is missed.
+Give private details (names, pay totals) directly to Relief or Claude, **never in TEAM_CHAT**.
+
+## Done
+- [x] Approve the migration plan, data rules and all default decisions (Tue 29 Sep)
+- [x] Branch list: Samyan (SY), Pinklao (PK), Ekkamai (EK), Online (ONL)
+- [x] Supabase production project + test project created; `.env` uses `PROD_` / `TEST_` names
+- [x] Netlify account ready (deploy later, by drag-and-drop)
+
+## Tonight (Tue 29 Sep)
+- [ ] Log out of the project's Supabase tool, in a plain PowerShell window:
+      ```
+      cd D:\prototype1\platform
+      npx supabase logout
+      npx supabase projects list
+      ```
+      The last command should **fail** ("access token not provided"). Netlify's tool isn't installed, so there is nothing to log out there.
+- [ ] Optional: delete the old folder `C:\Users\wee__\.supabase\traces` (old command logs).
+
+## Wednesday 30 Sep, by 12:00
+- [ ] Post in TEAM_CHAT that **you and one admin** are free **Sat 3 (about 8 h), Sun 4 evening, Mon 5 09:00-17:00**.
+- [ ] Send `docs/privacy/` (with `adviser-questions.md`) to the **PDPA adviser**; questions 1-4 need an answer by **Fri 17:00**.
+- [ ] Give Relief the school's **legal name (TH + EN), address, and privacy contact phone + email** for the notices.
+- [ ] Supabase, both projects:
+  - [ ] Pro plan, region **Singapore**, **daily backups** on
+  - [ ] two-factor login (MFA) on your Supabase account
+  - [ ] sign the **DPA** (data processing agreement) in the dashboard
+  - [ ] do not connect or upload anything yet
+- [ ] PC safety checks (before anyone opens the real files):
+  - [ ] BitLocker on D: and the system drive; Windows Firewall on
+  - [ ] leave `D:\prototype1\data` and `D:\algth-realdata` out of OneDrive, File History, other backups and Windows Search
+  - [ ] clipboard sync off; no screen-sharing of real rows
+  - [ ] "deny" rules so Claude Code and Codex cannot read those two folders (ask Claude to add Claude's)
+  - [ ] your admin uses a separate standard Windows account, or works only beside you
+
+## Thursday 1 Oct
+- [ ] **By 12:00:** settle the **one class code used twice**; list closure days (besides 13 and 23 Oct)
+- [ ] **By 12:00, privately:** the **payroll person**, **September 2569 per-teacher pay totals**, one **card holder per branch**, your **admin(s)**
+- [ ] ~17:45 approve merging Claude's part (C1-C3) when Relief's review passes
+- [ ] Your admin signs the **confidentiality undertaking** (`docs/privacy/admin-confidentiality-undertaking.md`) before 20:00
+- [ ] **20:00 checkpoint:** keep 6 Oct, or switch to Plan B (14 Oct)
+- [ ] **20:00-23:00:** first pass of the class spreadsheet with your admin (about 60 time fixes)
+
+## Friday 2 Oct
+- [ ] Approve merges as Relief/Claude ask
+- [ ] Second spreadsheet pass with your admin
+- [ ] PDPA adviser's answer by **17:00**; approve the staff and parent notices
+- [ ] **20:00-23:00:** practice run 1 on the private copy (with Relief)
+
+## Saturday 3 Oct (about 8 h)
+- [ ] Morning: cloud rehearsal with fake data (you type the test admin password)
+- [ ] 12:00-15:00: practice run 2
+- [ ] Afternoon: production setup (you type every cloud command; Relief gives them one at a time)
+- [ ] **18:00 go/no-go 1**
+- [ ] If go: staff notice + announcement; create teacher logins and print cards (19:00-20:30)
+
+## Sunday 4 Oct
+- [ ] Card holders hand cards to teachers in person
+- [ ] Send the parent notice
+- [ ] **18:00** freeze the old class sheet; **19:00-21:00** fresh exports + review of changed rows
+
+## Monday 5 Oct
+- [ ] **09:00-13:00** production load (you present)
+- [ ] Afternoon: spot checks, phone sign-ins with 3 teachers
+- [ ] **17:00 go/no-go 2** with your boss
+
+## Tuesday 6 Oct: go-live
+- [ ] Class reports only in the platform (TA reports stay on the form; late reports on the form until 27 Oct)
+- [ ] About 30 min a day for two weeks of hypercare
+- [ ] Fri 9 Oct payroll file · Fri 16 Oct payday
