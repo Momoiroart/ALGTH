@@ -45,8 +45,10 @@ export function createHandler(action, client, settings) {
    };
    const manageStudent = async studentId => {
     uuid(studentId);
-    const target = checked(await client.from('student_profiles').select('user_id,org_id').eq('user_id',studentId).single());
-    requireValue(target.org_id === actor.org_id,403,'student_access_denied');
+    // maybeSingle: a missing pupil and another school's pupil both answer 403, so the reply says nothing about
+    // whether an ID exists (Claude 22:28 P3 #11).
+    const target = checked(await client.from('student_profiles').select('user_id,org_id').eq('user_id',studentId).maybeSingle());
+    requireValue(target && target.org_id === actor.org_id,403,'student_access_denied');
     // A teacher must never reset an administrator's credentials through a dual-role account.
     const targetRoles=checked(await client.from('user_roles').select('role').eq('user_id',studentId));
     requireValue(admin || targetRoles.every(row=>row.role==='student'),403,'student_access_denied');
@@ -139,16 +141,31 @@ export function createHandler(action, client, settings) {
     requireValue(target.org_id===actor.org_id,403,'account_access_denied');
     // K17: the status moves first in both directions (active<->frozen, one row), so an
     // unban can never reopen a no-login (roster_only, history_only) or still-frozen account.
-    const next=body.frozen?'frozen':'active';
-    const changed=checked(await client.from('profiles').update({status:next}).eq('id',targetId).eq('org_id',actor.org_id).eq('status',body.frozen?'active':'frozen').select('id'));
-    if(changed?.length!==1) {
-     // A retry after an Auth failure finds the requested status and finishes the Auth step.
+    const next=body.frozen?'frozen':'active', from=body.frozen?'active':'frozen';
+    const changed=checked(await client.from('profiles').update({status:next}).eq('id',targetId).eq('org_id',actor.org_id).eq('status',from).select('id'));
+    const moved=changed?.length===1;
+    if(!moved) {
+     // A retry finds the requested status and finishes the Auth step and the audit row.
      const current=checked(await client.from('profiles').select('status').eq('id',targetId).eq('org_id',actor.org_id).single());
      requireValue(!changed?.length && current?.status===next,409,'account_not_eligible');
     }
-    // Fail closed: without the audit row nothing is banned or unbanned.
+    // If Auth fails, the status this call moved goes back, so the admin sees the old state and can simply retry
+    // (Claude 22:28 P3 #10); a failed undo leaves the fail-closed state, and a retry still completes it.
+    const auth=await client.auth.admin.updateUserById(targetId,{ban_duration:body.frozen?'876000h':'none'}).catch(()=>({error:true}));
+    if(auth.error) {
+     if(moved) await Promise.resolve(client.from('profiles').update({status:from}).eq('id',targetId).eq('org_id',actor.org_id).eq('status',next)).catch(()=>{});
+     throw new ApiError(409,'operation_failed');
+    }
+    if(!body.frozen) {
+     // A concurrent freeze may have moved the status back after ours: an unbanned account must be active, so ban
+     // it again and report the conflict (Claude 22:28 P3 #9).
+     const after=checked(await client.from('profiles').select('status').eq('id',targetId).eq('org_id',actor.org_id).single());
+     if(after?.status!=='active') {
+      checked(await client.auth.admin.updateUserById(targetId,{ban_duration:'876000h'}));
+      throw new ApiError(409,'account_not_eligible');
+     }
+    }
     checked(await client.from('audit_log').insert({org_id:actor.org_id,actor_id:user.id,action:body.frozen?'account.frozen':'account.unfrozen',entity:'profiles',entity_id:targetId,detail:{}}));
-    checked(await client.auth.admin.updateUserById(targetId,{ban_duration:body.frozen?'876000h':'none'}));
    } else if(action==='bulk-people') {
     // E5 (MIGRATION_PLAN 7.5): no-login pupils by old-system ref. Admin only; all input is checked before any call.
     requireValue(admin,403,'admin_required');
@@ -187,8 +204,10 @@ export function createHandler(action, client, settings) {
      }
      const recorded=created.filter(id=>!pending.has(id));
      // The run learns of its people before the memberships, so a refused membership row never leaves
-     // recorded people that undo_migration_run cannot hand to remove-nologin-people.
-     if(runId&&recorded.length) checked(await client.rpc('record_migration_run_items',{p_actor:user.id,p_run:runId,p_entity:'person',p_ids:recorded}));
+     // recorded people that undo_migration_run cannot hand to remove-nologin-people. Existing no-login people of
+     // this call are included, so a retry after a failed run-items step closes the gap (the insert is idempotent).
+     const inRun=[...recorded,...known.filter(row=>row.status==='roster_only').map(row=>row.person_id)];
+     if(runId&&inRun.length) checked(await client.rpc('record_migration_run_items',{p_actor:user.id,p_run:runId,p_entity:'person',p_ids:inRun}));
      if(members.length) added=checked(await client.rpc('add_class_members_by_ref',{p_actor:user.id,p_rows:members}));
     } catch(error) {
      if(!await release()) throw new ApiError(500,'provision_cleanup_required');

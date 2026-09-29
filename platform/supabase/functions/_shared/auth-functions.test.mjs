@@ -9,14 +9,14 @@ const request=(body={},headers={})=>new Request('http://localhost/function',{met
 // or a function of the args), deleteErrors fails deleteUser for those ids, and the ignore*Ban options drop the
 // GoTrue-style banned_until (microseconds, about 100 years ahead) from the createUser or updateUserById reply.
 const banUntil=new Date(Date.now()+876000*3600000).toISOString().replace('Z','456Z');
-function fixture({roles=['student'],status='active',authError=false,updateError=false,rpcError=false,createError=false,cleanupError=false,cleanupThrows=false,createdUserId=id,classStatus='active',classOrg=id,classTeacher=id,classNeedsReview=false,extraClasses=[],targetOrg=id,targetRoles=['student'],member=true,memberStudent='33333333-3333-4333-8333-333333333333',targetStatus='active',classPlatform='ours',auditError=false,createdUserIds=null,rpcResults={},deleteErrors=[],ignoreCreateBan=false,ignoreUpdateBan=false}={}) {
+function fixture({roles=['student'],status='active',authError=false,updateError=false,rpcError=false,createError=false,cleanupError=false,cleanupThrows=false,createdUserId=id,classStatus='active',classOrg=id,classTeacher=id,classNeedsReview=false,extraClasses=[],targetOrg=id,targetRoles=['student'],member=true,memberStudent='33333333-3333-4333-8333-333333333333',targetStatus='active',targetMissing=false,classPlatform='ours',auditError=false,createdUserIds=null,rpcResults={},deleteErrors=[],ignoreCreateBan=false,ignoreUpdateBan=false}={}) {
  const calls=[];const target={status:targetStatus};let made=0;
  const classRecord={id,org_id:classOrg,status:classStatus,teacher_id:classTeacher,needs_admin_review:classNeedsReview,learning_platform:classPlatform};
  const client={auth:{getUser:async()=>authError?{error:{}}:{data:{user:{id,email:'parent@example.test',email_confirmed_at:'2026-01-01'}}},admin:{
  updateUserById:async(...args)=>{calls.push(['auth-update',...args]);return updateError?{error:{message:'private_provider_message'}}:{data:{user:{id,...(args[1]?.ban_duration==='876000h'&&!ignoreUpdateBan?{banned_until:banUntil}:{})}}}},
  createUser:async(value)=>{calls.push(['create',value]);const user={id:createdUserIds?createdUserIds[made++]:createdUserId,...(value.ban_duration==='876000h'&&!ignoreCreateBan?{banned_until:banUntil}:{})};return createError?{error:{message:'private_duplicate_provider_message'},data:{user}}:{data:{user}}},deleteUser:async(user)=>{calls.push(['delete',user]);if(cleanupThrows)throw new Error('private_cleanup_provider_message');return cleanupError||deleteErrors.includes(user)?{error:{message:'private_cleanup_provider_message'}}:{data:{}}}}},
  rpc:async(name,args)=>{calls.push(['rpc',name,args]);if(rpcError)return{error:{}};const reply=rpcResults[name];return typeof reply==='function'?reply(args):reply??{data:null}},
- from:table=>{let operation='select',selection='*',change;const filters=new Map();const query={select(columns='*'){selection=columns;return query},eq(key,value){filters.set(key,[value]);return query},in(key,values){filters.set(key,values);return query},update(value){operation='update';change=value;selection=null;calls.push([table,'update',value]);return query},insert(value){operation='insert';calls.push([table,'insert',value]);return query},single(){return Promise.resolve(queryResult(true))},then(resolve,reject){return Promise.resolve(queryResult(false)).then(resolve,reject)}};
+ from:table=>{let operation='select',selection='*',change;const filters=new Map();const query={select(columns='*'){selection=columns;return query},eq(key,value){filters.set(key,[value]);return query},in(key,values){filters.set(key,values);return query},update(value){operation='update';change=value;selection=null;calls.push([table,'update',value]);return query},insert(value){operation='insert';calls.push([table,'insert',value]);return query},single(){return Promise.resolve(queryResult(true))},maybeSingle(){return Promise.resolve(queryResult(true)).then(result=>result.error?{data:null}:result)},then(resolve,reject){return Promise.resolve(queryResult(false)).then(resolve,reject)}};
  function queryResult(single){
   const one=key=>filters.get(key)?.[0];
   // Any profile other than the actor is the target; a conditional update changes it only when all filters match.
@@ -29,7 +29,7 @@ function fixture({roles=['student'],status='active',authError=false,updateError=
   if(operation!=='select')return{data:null};
   if(table==='profiles')return{data:one('id')===id?{id,org_id:id,status}:{id:one('id'),org_id:targetOrg,status:target.status}};
   if(table==='user_roles')return{data:(filters.get('user_id')?.[0]===id?roles:targetRoles).map(role=>({role}))};
-  if(table==='student_profiles')return{data:{user_id:filters.get('user_id')?.[0]??id,org_id:targetOrg}};
+  if(table==='student_profiles')return targetMissing?(single?{error:{code:'PGRST116'},data:null}:{data:[]}):{data:{user_id:filters.get('user_id')?.[0]??id,org_id:targetOrg}};
   if(table==='class_members'){
    const membership={class_id:id,org_id:targetOrg,student_id:memberStudent};
    return{data:member&&[...filters].every(([key,values])=>values.includes(membership[key]))?[{class_id:id}]:[]};
@@ -282,17 +282,27 @@ test('pending and reviewed class teachers still cannot freeze accounts',async()=
 // K17 (migration plan section 6) and 7.5: status first, one actor audit row, then Auth.
 const freeze=(f,frozen)=>createHandler('freeze-account',f.client,settings)(request({user_id:pauseStudent,frozen}));
 const audit=action=>['audit_log','insert',{org_id:id,actor_id:id,action,entity:'profiles',entity_id:pauseStudent,detail:{}}];
-test('freeze moves the status from active first, then writes the actor audit row, then bans',async()=>{
+test('freeze moves the status from active first, then bans, then writes the actor audit row',async()=>{
  const f=fixture({roles:['admin']});const response=await freeze(f,true);
  assert.equal(response.status,200);assert.deepEqual(await response.json(),{ok:true});
  assert.deepEqual(f.target.where,{id:pauseStudent,org_id:id,status:'active'});assert.equal(f.target.status,'frozen');
- assert.deepEqual(f.calls,[['profiles','update',{status:'frozen'}],audit('account.frozen'),['auth-update',pauseStudent,{ban_duration:'876000h'}]]);
+ assert.deepEqual(f.calls,[['profiles','update',{status:'frozen'}],['auth-update',pauseStudent,{ban_duration:'876000h'}],audit('account.frozen')]);
 });
-test('unfreeze moves the status from frozen before it lifts the ban',async()=>{
+test('unfreeze moves the status from frozen before it lifts the ban, re-checks it, then audits',async()=>{
  const f=fixture({roles:['admin'],targetStatus:'frozen'});const response=await freeze(f,false);
  assert.equal(response.status,200);assert.deepEqual(await response.json(),{ok:true});
  assert.deepEqual(f.target.where,{id:pauseStudent,org_id:id,status:'frozen'});assert.equal(f.target.status,'active');
- assert.deepEqual(f.calls,[['profiles','update',{status:'active'}],audit('account.unfrozen'),['auth-update',pauseStudent,{ban_duration:'none'}]]);
+ assert.deepEqual(f.calls,[['profiles','update',{status:'active'}],['auth-update',pauseStudent,{ban_duration:'none'}],audit('account.unfrozen')]);
+});
+test('an unfreeze that races a freeze bans again and reports the conflict (review P3 #9)',async()=>{
+ const f=fixture({roles:['admin'],targetStatus:'frozen'});
+ // The concurrent freeze lands between our unban and our re-check.
+ const update=f.client.auth.admin.updateUserById;
+ f.client.auth.admin.updateUserById=async(...args)=>{const result=await update(...args);if(args[1].ban_duration==='none')f.target.status='frozen';return result;};
+ const response=await freeze(f,false);
+ assert.equal(response.status,409);assert.deepEqual(await response.json(),{error:'account_not_eligible'});
+ assert.deepEqual(f.calls.filter(call=>call[0]==='auth-update').map(call=>call[2].ban_duration),['none','876000h']);
+ assert.equal(f.calls.some(call=>call[0]==='audit_log'),false);
 });
 test('no-login and history-only people are never frozen, unfrozen, audited or sent to Auth',async()=>{
  for(const targetStatus of ['roster_only','history_only']) for(const frozen of [true,false]) {
@@ -302,22 +312,22 @@ test('no-login and history-only people are never frozen, unfrozen, audited or se
   assert.equal(f.target.status,targetStatus);
  }
 });
-test('a retry that finds the requested status finishes the audit and Auth steps',async()=>{
+test('a retry that finds the requested status finishes the Auth step and the audit row',async()=>{
  for(const [targetStatus,frozen,ban,action] of [['frozen',true,'876000h','account.frozen'],['active',false,'none','account.unfrozen']]) {
   const f=fixture({roles:['admin'],targetStatus});const response=await freeze(f,frozen);
   assert.equal(response.status,200);assert.equal(f.target.status,targetStatus);
-  assert.deepEqual(f.calls.slice(1),[audit(action),['auth-update',pauseStudent,{ban_duration:ban}]]);
+  assert.deepEqual(f.calls.slice(1),[['auth-update',pauseStudent,{ban_duration:ban}],audit(action)]);
  }
 });
-test('a failed Auth or audit step after the status write fails closed without provider text',async()=>{
+test('a failed Auth step puts the status back so the admin can retry; no provider text (review P3 #10)',async()=>{
  for(const frozen of [true,false]) {
   const targetStatus=frozen?'active':'frozen';
   const auth=fixture({roles:['admin'],targetStatus,updateError:true});const failed=await freeze(auth,frozen);
   assert.equal(failed.status,409);assert.deepEqual(await failed.json(),{error:'operation_failed'});
-  assert.deepEqual(auth.calls.map(call=>call[0]),['profiles','audit_log','auth-update']);
+  assert.deepEqual(auth.calls.map(call=>call[0]),['profiles','auth-update','profiles']);
+  assert.equal(auth.target.status,targetStatus,'the status is back where it was');
   const logged=fixture({roles:['admin'],targetStatus,auditError:true});const refused=await freeze(logged,frozen);
   assert.equal(refused.status,409);assert.deepEqual(await refused.json(),{error:'operation_failed'});
-  assert.equal(logged.calls.some(call=>call[0]==='auth-update'),false,'no ban change without its audit row');
  }
 });
 test('password reset and parent invite refuse frozen and no-login pupils before any write',async()=>{
@@ -433,19 +443,21 @@ test('bulk-people skips known refs, creates K12 no-login users for new refs, rec
  assert.notEqual(creates[0].email,creates[1].email);assert.notEqual(creates[0].password,creates[1].password);
  assert.deepEqual(f.calls.slice(3),[
   ['rpc','record_people_without_login',{p_actor:id,p_rows:[{user_id:userB,kind:'student',display_name:'Synthetic B',source_ref:refB},{user_id:userC,kind:'student',display_name:'Synthetic C',source_ref:refC}]}],
-  ['rpc','record_migration_run_items',{p_actor:id,p_run:runId,p_entity:'person',p_ids:[userB,userC]}],
+  ['rpc','record_migration_run_items',{p_actor:id,p_run:runId,p_entity:'person',p_ids:[userB,userC,personA]}],
   ['rpc','add_class_members_by_ref',{p_actor:id,p_rows:members}],
  ]);
  const reply=JSON.stringify(body);
  for(const value of creates) {assert.equal(reply.includes(value.password),false);assert.equal(reply.includes(value.email),false);}
  assert.equal(reply.includes('@'),false);assert.equal(reply.includes('password'),false);
 });
-test('bulk-people with only known refs creates no Auth user and records no run items',async()=>{
- const f=bulkFixture({rpcResults:{...knownA,add_class_members_by_ref:{data:1}}});
+test('bulk-people with only known refs creates no Auth user and puts the known no-login people in the run',async()=>{
+ const f=bulkFixture({rpcResults:{...knownA,record_migration_run_items:{data:1},add_class_members_by_ref:{data:1}}});
  const response=await bulk(f,{people:[pupil(refA)],members:[joined],run_id:runId});
  assert.equal(response.status,200);
  assert.deepEqual(await response.json(),{ok:true,created:0,existing:1,members_added:1,people:[{source_ref:refA,person_id:personA,created:false}]});
- assert.deepEqual(steps(f),['lookup_person_refs','add_class_members_by_ref']);
+ // A retry after a failed run-items step closes the gap: the insert is idempotent.
+ assert.deepEqual(steps(f),['lookup_person_refs','record_migration_run_items','add_class_members_by_ref']);
+ assert.deepEqual(f.calls.find(call=>call[1]==='record_migration_run_items')[2].p_ids,[personA]);
 });
 test('bulk-people bans once more when Auth ignored the ban, and compensates when the ban still does not hold',async()=>{
  const f=bulkFixture({createdUserIds:[userB],ignoreCreateBan:true});
@@ -575,4 +587,14 @@ test('remove-nologin-people lists each failure by id, never deletes after a fail
  f.client.rpc=async()=>{throw new Error('private_transport_detail')};
  assert.deepEqual(await (await remove(f,{user_ids:[userB],reason:'undo'})).json(),{ok:false,removed:[],failed:[{id:userB,code:'purge_failed'}]});
  assert.deepEqual(await (await remove(thrown,{user_ids:[userB],reason:'undo'})).json(),{ok:false,removed:[],failed:[{id:userB,code:'auth_delete_failed'}]});
+});
+
+test('a missing pupil and a pupil of another school get the same 403, so the reply says nothing about an ID (review P3 #11)',async()=>{
+ for(const roles of [['teacher'],['admin']]) for(const [action,body] of pausedRequests.slice(1)) {
+  const missing=fixture({roles,targetMissing:true});const elsewhere=fixture({roles,targetOrg:'22222222-2222-4222-8222-222222222222'});
+  for(const f of [missing,elsewhere]) {
+   const response=await createHandler(action,f.client,settings)(request(body));
+   assert.equal(response.status,403);assert.deepEqual(await response.json(),{error:'student_access_denied'});
+  }
+ }
 });

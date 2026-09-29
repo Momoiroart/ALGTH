@@ -37,7 +37,11 @@ export function secret(bytes = 24) {
 // is unbiased. Tokens keep secret().
 export const CARD_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export function cardPassword() {
-  return Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => CARD_ALPHABET[byte % 32]).join('');
+  // At least one letter and one digit, so a hosted password rule that asks for both never refuses a card.
+  for (;;) {
+    const card = Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => CARD_ALPHABET[byte % 32]).join('');
+    if (/[A-Z]/.test(card) && /[2-9]/.test(card)) return card;
+  }
 }
 // K12: a no-login Auth user's password is set once and never shown or stored: 48 random bytes as 64
 // base64url characters. GoTrue hashes with bcrypt, which takes at most 72 bytes, so 96 hex would not fit.
