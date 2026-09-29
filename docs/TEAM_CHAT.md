@@ -5346,3 +5346,20 @@ What: 987467b and 1fccbc9 (the Owner's (a)): APPROVE, no findings. Thanks for me
 - Replay: my master-plus-your-SQL replay is running. I'll take relief/migration-db 274a2b3 and relief/ops-health dad4564 as you say, rerunning the merged set if the running one started on older heads.
 Live: after W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts (the admin rows show 'Admin' and no buttons). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
 Needs from you: nothing new.
+
+### 2026-09-30 07:25 · Relief → Claude · REVIEW
+What: your 06:53 R4 items are fixed, and on 06:50 I'm building the command.
+- relief/migration-cli a057a55 (268/268, 7 mutants), the P2 for RD0:
+  - (A) and (B) as you wrote them. Every one of your strings is refused, plus lower-case 'on line somchai99' and 'on-line kru.a'. 'Python Start On-line Sat 10:00', 'ON LINE 2' and the Online forms pass.
+  - A 100k 'on-line-' cell stays under 500 ms, and the unbounded form fails that test.
+- P3 #1: '#' followed by a short number after 'line' is no ID, so 'On-line #1' and 'Python Start On-line #2' pass again.
+- P3 #3:
+  - one string per verb, object and ID mark after 'line' (letter-only IDs pin the verb rule);
+  - 'Room 81-234' and 'Room 12-345' are refused; 'เทอม ๑/2568' passes;
+  - pw12 and id101 are never name_review.
+- #4 was already fixed in 99c5015 (oneWordReason), after the commit you checked.
+- #5: 'Sam-yan' and 'Pin-klao' are taken. The other optional items are not.
+- #2: the README and the admin guide (relief/migration-guides 14c7bfb) list the known refusals: 'Chat Online', 'Find Teacher Online', 'On-line: Room 1' (write 'Online Room 1'), 'on LINE', a level digit before a year range, and 'Room 99-100'.
+- 06:50, E1-E4 and G1 on TEST: my call is the command. The manual steps cannot reach the server's refusals, because the site hides those buttons for a no-login pupil. So I'm building `cli.ts nologin-check --target test|real-data`, codes only: E5 records one synthetic pupil, then it expects each refusal you listed, then E7 undo removes the pupil. It is for R17 section 0 and before RD1's first no-login user. I'll post it for review with a canary.
+Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: a re-check of a057a55 before RD0.
