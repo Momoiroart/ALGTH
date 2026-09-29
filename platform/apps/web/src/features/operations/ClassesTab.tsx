@@ -48,12 +48,23 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const classHeading = useRef<HTMLHeadingElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const pupilName = useRef<HTMLInputElement>(null);
+  const createName = useRef<HTMLInputElement>(null);
+  const createCode = useRef<HTMLInputElement>(null);
+  const manageCode = useRef<HTMLInputElement>(null);
+  // The field to focus after a form's outcome. The page disables its fieldset while a write runs, so focus() only
+  // works after the commit that enables it again: a counter drives a layout effect (Claude 04:25 R9 P3 #1).
+  const [focusField, setFocusField] = useState<{ field: 'pupil' | 'createName' | 'createCode' | 'manageCode'; n: number } | null>(null);
+  const focusAfter = (field: 'pupil' | 'createName' | 'createCode' | 'manageCode') => setFocusField((old) => ({ field, n: (old?.n ?? 0) + 1 }));
   const closeDecline = () => { setDeclining(false); setDeclineCloses(count => count + 1); };
   // Focus in the commit that removes the dialog: a frame queued at close can run before it and find
   // the inert launcher. After a refreshed decline the launcher is gone and the class heading takes focus.
   useLayoutEffect(() => { if (declineCloses) (declineLauncher.current ?? classHeading.current)?.focus(); }, [declineCloses]);
   // After 'Clear the search', focus goes back to the search field (Claude 02:18 R9 P2).
   useLayoutEffect(() => { if (searchFocus) searchInput.current?.focus(); }, [searchFocus]);
+  useLayoutEffect(() => {
+    if (!focusField) return;
+    ({ pupil: pupilName, createName, createCode, manageCode })[focusField.field].current?.focus();
+  }, [focusField]);
   useEffect(() => { setClassId(params.get('class') ?? ''); }, [params]);
 
   const visibleClasses = data.classes
@@ -77,7 +88,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   // Each form has its own IDs, so the Create and Manage forms never share one (P3 #5). Codes are saved in lower case.
   const classFields = (form: 'create' | 'manage', current?: typeof selected) => opsFirst && <>
     <label className="ops-field">{copy.classCode}
-      <input name="code" maxLength={60} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" title={copy.classCodeTitle} defaultValue={current?.code ?? ''} autoComplete="off"
+      <input ref={form === 'create' ? createCode : manageCode} name="code" maxLength={60} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" title={copy.classCodeTitle} defaultValue={current?.code ?? ''} autoComplete="off"
         aria-describedby={`${ids}-${form}-code-help`} aria-invalid={invalid(form, 'code')} />
       <small id={`${ids}-${form}-code-help`} className="ops-muted">{copy.classCodeHelp}</small>
     </label>
@@ -109,9 +120,13 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         if (result.error) box.failure = result.error;
         return result as { error: { code?: string; message?: string } | null };
       } catch (error) { box.failure = error; throw error; }
-    }, success, { showFailureMessage: false }).then((ok) => setNote(ok ? { form, kind: 'ok', text: success } : {
-      form, kind: 'error', text: explain(box.failure ?? {}), field: (box.failure as { code?: unknown } | undefined)?.code === '23505' ? 'code' : undefined,
-    }));
+    }, success, { showFailureMessage: false }).then((ok) => {
+      const duplicate = !ok && (box.failure as { code?: unknown } | undefined)?.code === '23505';
+      setNote(ok ? { form, kind: 'ok', text: success } : { form, kind: 'error', text: explain(box.failure ?? {}), field: duplicate ? 'code' : undefined });
+      // Focus: the code on a duplicate, else the class name after Create; Manage keeps its place otherwise.
+      if (duplicate) focusAfter(form === 'create' ? 'createCode' : 'manageCode');
+      else if (form === 'create') focusAfter('createName');
+    });
   };
   const formNote = (form: FormNote['form']) => note?.form === form && (
     <p id={`${ids}-${form}-note`} className={note.kind === 'error' ? 'ops-flag ops-form-note' : 'ops-muted ops-form-note'} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p>
@@ -123,7 +138,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget), className = String(f.get('name') ?? '').trim();
-          if (!className) { setNote({ form: 'create', kind: 'error', text: copy.nameRequired, field: 'name' }); return; }
+          if (!className) { setNote({ form: 'create', kind: 'error', text: copy.nameRequired, field: 'name' }); focusAfter('createName'); return; }
           submitForm('create', async () => {
             const c = await getSupabaseClient();
             return c.from('classes').insert({ org_id: auth.profile!.org_id, name: className, teacher_id: f.get('teacher'), ...classValues(f) });
@@ -131,7 +146,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         }}
       >
         <label className="ops-field">{copy.className}
-          <input name="name" required maxLength={120} aria-describedby={`${ids}-class-name-help`} aria-invalid={invalid('create', 'name')} />
+          <input ref={createName} name="name" required maxLength={120} aria-describedby={`${ids}-class-name-help`} aria-invalid={invalid('create', 'name')} />
           <small id={`${ids}-class-name-help`} className="ops-muted">{copy.classNameHelp}</small>
         </label>
         <label className="ops-field">{copy.teacher}
@@ -249,7 +264,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   };
   const addPupil = (form: HTMLFormElement) => {
     const displayName = String(new FormData(form).get('display_name') ?? '').trim();
-    if (!displayName) { setNote({ form: 'pupil', kind: 'error', text: copy.nameRequired, field: 'name' }); pupilName.current?.focus(); return; }
+    if (!displayName) { setNote({ form: 'pupil', kind: 'error', text: copy.nameRequired, field: 'name' }); focusAfter('pupil'); return; }
     setNote(null);
     const box: { result?: Awaited<ReturnType<typeof addPupilWithoutLogin>> } = {};
     void run(async () => {
@@ -268,7 +283,8 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       setPendingPupil(result.pending);
       return { error: result.outcome === 'added' ? null : (result.error ?? { code: 'edge_failed' }) as { code?: string } };
     }, copy.pupilAdded, { showFailureMessage: false }).then((ok) => {
-      if (ok) { form.reset(); setNote({ form: 'pupil', kind: 'ok', text: copy.pupilAdded }); pupilName.current?.focus(); return; }
+      focusAfter('pupil');
+      if (ok) { form.reset(); setNote({ form: 'pupil', kind: 'ok', text: copy.pupilAdded }); return; }
       setNote({ form: 'pupil', kind: 'error', text: box.result?.outcome === 'recorded' ? copy.pupilRecordedOnly : friendlyError(box.result?.error ?? {}, copy) });
     });
   };

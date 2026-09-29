@@ -6,6 +6,7 @@ import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import type { OpsCopy } from '../../i18n/ops.en';
 import { readAllRows } from './pagedRead';
+import { opsSettingsRows } from './classFacts';
 
 // Every read goes through RLS with the signed-in user's session; there is no
 // privileged client here. Rows are loosely typed because they come straight
@@ -45,7 +46,7 @@ export function useOpsData() {
         // ops_settings read is null, so the pay-lock panel stays hidden (fail closed; Claude 02:18 R9 P3 #10).
         [data.person_refs, data.ops_settings] = await Promise.all([
           readAllRows<Row>((from, to) => client.from('person_refs').select('*').order('source_ref').order('person_id').range(from, to)).catch(() => []),
-          client.from('ops_settings').select('*').order('org_id').then((r) => r.error ? null : r.data ?? []),
+          client.from('ops_settings').select('*').order('org_id').then((r) => opsSettingsRows(r)),
         ]);
       }
       // Historical reporting metadata is read-only. Current class management

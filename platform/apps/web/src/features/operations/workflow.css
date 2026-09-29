@@ -23,12 +23,16 @@
 .ops-class-facts a:hover { background:var(--color-primary-soft); }
 .ops-badge[data-status='pending-review'] { background:var(--color-primary-soft); color:var(--color-primary); }
 /* R9 (7.6): class search, the Algonova badge and note, and the no-match state. */
-.ops-class-finder { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:0 16px; align-items:end; margin:8px 0; }
+.ops-class-finder { display:flex; flex-wrap:wrap; gap:0 16px; align-items:flex-end; margin:8px 0; }
+.ops-class-finder > .ops-field { flex:1 1 auto; min-width:0; }
+.ops-class-finder > .ops-field:first-child { flex:2 1 260px; }
+.ops-class-finder select { max-width:100%; }
 .ops-class-finder input[type='search'] { min-height:44px; }
-.ops-class-count { grid-column:1/-1; margin:4px 0 8px; }
+.ops-class-count { flex-basis:100%; margin:4px 0 8px; }
 /* Claude 02:18 R9 P3 #3, #6, #2, #11: long picker options never overflow; a form's note sits by its button; the
    repeat pause is visibly secondary to Resume; an odd last home tile spans the row instead of leaving a hole. */
 .ops-inline select { max-width:100%; }
+.ops-inline label { min-width:0; grid-template-columns:minmax(0,1fr); }
 .ops-form-note { flex-basis:100%; margin:6px 0 0; }
 .ops-page .ops-student-actions .ops-quiet { background:transparent; border-style:dashed; color:var(--color-muted); }
 .ops-pause-again { display:grid; gap:2px; }
@@ -49,4 +53,4 @@
 .ops-decline-dialog .ops-decline-name { font-weight:700; overflow-wrap:anywhere; }
 .ops-decline-dialog textarea { width:100%; box-sizing:border-box; resize:vertical; min-height:96px; }
 .ops-decline-dialog .ops-toolbar { justify-content:flex-end; gap:12px; }
-@media(max-width:639px) { .ops-class-finder{grid-template-columns:1fr;} .ops-class-count{margin:0 0 8px;} .ops-task-grid{grid-template-columns:1fr;} .ops-task{padding:16px;min-height:92px;} .ops-home-metrics{grid-template-columns:repeat(2,minmax(0,1fr));} .ops-class-review button{scroll-margin-bottom:calc(94px + env(safe-area-inset-bottom, 0px));} }
+@media(max-width:639px) { .ops-class-finder>.ops-field{flex-basis:100%;} .ops-class-count{margin:0 0 8px;} .ops-task-grid{grid-template-columns:1fr;} .ops-task{padding:16px;min-height:92px;} .ops-home-metrics{grid-template-columns:repeat(2,minmax(0,1fr));} .ops-class-review button{scroll-margin-bottom:calc(94px + env(safe-area-inset-bottom, 0px));} }

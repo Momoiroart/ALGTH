@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import {
-  addPupilWithoutLogin, branchesOf, classLabel, dateRange, isAlgonova, matchesClass, newPersonRef, NO_FILTER, payLocksShown, pupilChoice, shortRef,
+  addPupilWithoutLogin, branchesOf, classLabel, dateRange, isAlgonova, matchesClass, newPersonRef, NO_FILTER, opsSettingsRows, payLocksShown, pupilChoice, shortRef,
   teacherIncomeShown, weeklyText,
 } from './classFacts';
 import { friendlyError } from './useOps';
@@ -82,6 +82,11 @@ describe('class facts', () => {
     expect(payLocksShown([{ pay_locks_enabled: true }])).toBe(true);
     // A settings read that failed hides the lock (fail closed; P3 #10).
     expect(payLocksShown(null)).toBe(false);
+    // An older backend without the table behaves as before; any other error hides the lock (Claude 04:25 #4).
+    for (const code of ['42P01', 'PGRST205']) expect(payLocksShown(opsSettingsRows({ data: null, error: { code } }))).toBe(true);
+    expect(payLocksShown(opsSettingsRows({ data: null, error: { code: '42501' } }))).toBe(false);
+    expect(opsSettingsRows({ data: [{ pay_locks_enabled: false }], error: null })).toEqual([{ pay_locks_enabled: false }]);
+    expect(opsSettingsRows({ data: null, error: null })).toEqual([]);
   });
 });
 

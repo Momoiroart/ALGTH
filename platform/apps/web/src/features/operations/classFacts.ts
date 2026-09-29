@@ -63,6 +63,16 @@ export const branchesOf = (classes: readonly Row[]) =>
 export const teacherIncomeShown = (url = backendConfig?.url) => !url || isLoopbackUrl(url);
 
 /**
+ * The ops_settings rows as the admin data keeps them (Claude 04:25 R9 P3 #4): an older backend without the table
+ * (42P01, PGRST205) has no switch, so it gives [] and behaves as before; any other failed read gives null, which
+ * hides the pay lock (fail closed).
+ */
+export function opsSettingsRows(result: { data: Row[] | null; error: { code?: string } | null }): Row[] | null {
+  if (!result.error) return result.data ?? [];
+  return result.error.code === '42P01' || result.error.code === 'PGRST205' ? [] : null;
+}
+
+/**
  * The pay-period lock is shown only where the school's switch allows it: no ops_settings row (the demo), or locks on.
  * A failed read (null) hides it (fail closed).
  */
