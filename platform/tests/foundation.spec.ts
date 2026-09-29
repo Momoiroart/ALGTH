@@ -90,8 +90,8 @@ test('student login has username input, password visibility, useful failure and 
 for (const locale of ['en','th'] as const) {
   test(`${locale} first login: own password, explorer onboarding, then straight to learning`, async ({page},info) => {
     const copy = locale === 'en'
-      ? { first: 'Make this password yours', explorer: 'Choose your explorer', hello: 'Hello,', short: 'This password is too short. Use at least 10 characters.' }
-      : { first: 'ตั้งรหัสผ่านของตัวเอง', explorer: 'เลือกนักสำรวจ', hello: 'สวัสดี', short: 'รหัสผ่านนี้ยังสั้นเกินไป ใช้อย่างน้อย 10 ตัวอักษร' };
+      ? { first: 'Make this password yours', explorer: 'Choose your explorer', hello: 'Hello,', short: 'This password is too short. Use at least 10 characters.', mismatch: 'The two passwords do not match yet.' }
+      : { first: 'ตั้งรหัสผ่านของตัวเอง', explorer: 'เลือกนักสำรวจ', hello: 'สวัสดี', short: 'รหัสผ่านนี้ยังสั้นเกินไป ใช้อย่างน้อย 10 ตัวอักษร', mismatch: 'รหัสผ่านทั้งสองช่องยังไม่ตรงกัน' };
     const slot = ['desktop','tablet','phone'].indexOf(info.project.name) * 2 + (locale === 'th' ? 1 : 0) + 6 * info.repeatEachIndex;
     const student = freshFirstLoginStudent(slot);
     removeFixture = student.remove;
@@ -110,9 +110,19 @@ for (const locale of ['en','th'] as const) {
     await expect(page.locator('#new-password:invalid')).toHaveCount(1); await expect(page).toHaveURL(/\/first-password$/);
     await expect(page.getByRole('alert')).toHaveText(copy.short); await expect(page.locator('#new-password')).toBeFocused();
     await expect(page.locator('#new-password')).toHaveAttribute('aria-invalid', 'true');
+    // The refused password is gone from the second box, and the message goes as soon as the box it is about
+    // changes, so "too short" never sits under a meter that already says "long enough".
+    await expect(page.locator('#confirm-password')).toHaveValue('');
+    await page.locator('#new-password').fill('short-pw9123');
+    await expect(page.getByRole('alert')).toHaveCount(0); await expect(page.locator('#new-password')).not.toHaveAttribute('aria-invalid', 'true');
+    // A mismatch: its own text, under the second box, with focus and aria-invalid there only.
     await page.locator('#new-password').fill(newPassword); await page.locator('#confirm-password').fill(`${newPassword}x`);
-    await page.locator('form .auth-primary').click(); await expect(page.getByRole('alert')).toBeVisible();
-    await page.locator('#new-password').fill(newPassword); await page.locator('#confirm-password').fill(newPassword);
+    await page.locator('form .auth-primary').click();
+    await expect(page.getByRole('alert')).toHaveText(copy.mismatch); await expect(page.locator('#confirm-password')).toBeFocused();
+    await expect(page.locator('#confirm-password')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#new-password')).not.toHaveAttribute('aria-invalid', 'true');
+    await page.locator('#confirm-password').fill(newPassword);
+    await expect(page.getByRole('alert')).toHaveCount(0); await expect(page.locator('#confirm-password')).not.toHaveAttribute('aria-invalid', 'true');
     await page.locator('form .auth-primary').click();
 
     await expect(page).toHaveURL(/\/onboarding$/);

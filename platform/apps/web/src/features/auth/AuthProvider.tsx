@@ -68,8 +68,9 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     await load(data.session);
   };
   const signOut = async () => { await flushPendingSaves(); const client = await getSupabaseClient(); const { error } = await client.auth.signOut(); if (error) throw new Error('network'); generation.current++; setState({ ...empty, status: 'ready' }); };
-  // Length rules (MIN_PASSWORD_LENGTH for every role) run before any network call; GoTrue's weak_password
-  // reasons come back as PasswordChangeError problems ('short', 'pwned', 'weak'), anything else as 'passwordPending'.
+  // The password rules (MIN_PASSWORD_LENGTH for every role, 72 UTF-8 bytes, no control characters) run before any
+  // network call; GoTrue's weak_password reasons come back as PasswordChangeError problems ('short', 'pwned',
+  // 'weak'), anything else as 'passwordPending'.
   const changeFirstPassword = async (password: string) => {
     await submitFirstPassword(getSupabaseClient, state.session?.user.id || '', password);
     await refresh();

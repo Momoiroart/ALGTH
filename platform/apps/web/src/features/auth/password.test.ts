@@ -9,8 +9,8 @@ import { authTh } from '../../i18n/auth.th';
 import { AuthProvider } from './AuthProvider';
 import { FirstPasswordPage } from './FirstPasswordPage';
 import {
-  LONG_PASSWORD_LENGTH, MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH, PasswordChangeError, changeFirstPassword, firstPasswordProblem,
-  passwordFailure, passwordLengthProblem, passwordProblemField, passwordStrength, weakPasswordReasons, type PasswordProblem,
+  LONG_PASSWORD_LENGTH, MAX_PASSWORD_BYTES, MIN_PASSWORD_LENGTH, PasswordChangeError, changeFirstPassword, clearsProblem, firstPasswordProblem,
+  passwordFailure, passwordProblemField, passwordRuleProblem, passwordStrength, strengthMeterValue, weakPasswordReasons, type PasswordProblem,
 } from './password';
 
 // Synthetic values only. Relief's REQUEST (TEAM_CHAT 2026-09-30 01:41): hosted Auth requires 10 characters,
@@ -33,36 +33,77 @@ describe('one password minimum for every role', () => {
     expect(LONG_PASSWORD_LENGTH).toBe(16);
     expect(MAX_PASSWORD_BYTES).toBe(72);
   });
-  it('refuses 9 characters and accepts 10 (Latin and Thai)', () => {
+  it('refuses an empty box with its own problem, 9 characters as short, and accepts 10 (Latin and Thai)', () => {
     expect(nine).toHaveLength(9); expect(ten).toHaveLength(10);
-    expect(passwordLengthProblem('')).toBe('short');
-    expect(passwordLengthProblem(nine)).toBe('short');
-    expect(passwordLengthProblem(ten)).toBeNull();
-    expect(passwordLengthProblem('สวนดอกไม้ส')).toBeNull(); // 10 Thai code units
-    expect(passwordLengthProblem('สวนดอกไม้')).toBe('short'); // 9
+    expect(passwordRuleProblem('')).toBe('empty');
+    expect(passwordRuleProblem(nine)).toBe('short');
+    expect(passwordRuleProblem(ten)).toBeNull();
+    expect(passwordRuleProblem('สวนดอกไม้ส')).toBeNull(); // 10 Thai code units
+    expect(passwordRuleProblem('สวนดอกไม้')).toBe('short'); // 9
   });
   it('refuses more than 72 UTF-8 bytes, which GoTrue cannot hash (a Thai letter is 3 bytes)', () => {
-    expect(passwordLengthProblem('a'.repeat(72))).toBeNull();
-    expect(passwordLengthProblem('a'.repeat(73))).toBe('long');
-    expect(passwordLengthProblem('ก'.repeat(24))).toBeNull();
-    expect(passwordLengthProblem('ก'.repeat(25))).toBe('long');
+    expect(passwordRuleProblem('a'.repeat(72))).toBeNull();
+    expect(passwordRuleProblem('a'.repeat(73))).toBe('long');
+    expect(passwordRuleProblem('ก'.repeat(24))).toBeNull();
+    expect(passwordRuleProblem('ก'.repeat(25))).toBe('long');
   });
-  it('checks the length before the second box', () => {
+  it('refuses the control characters the Edge Function refuses (a pasted tab), and nothing else', () => {
+    const tab = String.fromCharCode(9);
+    for (const pasted of [`garden${tab}flower7`, `สวนดอก${tab}ไม้สวย`, `garden${String.fromCharCode(0)}flower`, `garden${String.fromCharCode(0x1f)}flower`]) {
+      expect(passwordRuleProblem(pasted), JSON.stringify(pasted)).toBe('hiddenCharacter');
+    }
+    for (const typed of ['garden flower7', 'garden~flower7', `garden${String.fromCharCode(0x7f)}flower`, 'สวนดอกไม้สวย 12']) {
+      expect(passwordRuleProblem(typed), JSON.stringify(typed)).toBeNull();
+    }
+    expect(passwordRuleProblem(`pw${tab}1`)).toBe('short'); // the length is still said first
+  });
+  it('checks the new password before the second box', () => {
+    const tabbed = `garden${String.fromCharCode(9)}flower7`;
+    expect(firstPasswordProblem('', '')).toBe('empty');
+    expect(firstPasswordProblem('', ten)).toBe('empty');
     expect(firstPasswordProblem(nine, nine)).toBe('short');
     expect(firstPasswordProblem(nine, 'different')).toBe('short');
+    expect(firstPasswordProblem(tabbed, tabbed)).toBe('hiddenCharacter');
     expect(firstPasswordProblem(ten, `${ten}x`)).toBe('mismatch');
+    expect(firstPasswordProblem(ten, '')).toBe('mismatch');
     expect(firstPasswordProblem(ten, ten)).toBeNull();
   });
-  it('rates by length only: 0 empty, 1 below 10, 2 for 10-15, 3 from 16', () => {
-    expect([0, 1, 9, 10, 15, 16, 40].map(n => passwordStrength('x'.repeat(n)))).toEqual([0, 1, 1, 2, 2, 3, 3]);
+  it('rates by length only: empty, below 10, 10-15, from 16', () => {
+    expect([0, 1, 9, 10, 15, 16, 40].map(n => passwordStrength('x'.repeat(n)))).toEqual(['empty', 'tooShort', 'tooShort', 'enough', 'enough', 'nice', 'nice']);
+    expect(strengthMeterValue).toEqual({ empty: 0, tooShort: 1, enough: 2, nice: 3, tooLong: 1 });
+  });
+  it('never shows green for a password the page refuses as too long', () => {
+    expect(passwordStrength('ก'.repeat(24))).toBe('nice'); // 72 bytes: accepted
+    expect(passwordStrength('ก'.repeat(25))).toBe('tooLong'); // 75 bytes: refused
+    expect(passwordStrength('a'.repeat(72))).toBe('nice');
+    expect(passwordStrength('a'.repeat(73))).toBe('tooLong');
+    // The meter says "too long" exactly when the rules refuse the password as 'long' (Thai, Latin, emoji).
+    for (let n = 1; n <= 40; n++) {
+      for (const password of ['ก'.repeat(n), 'a'.repeat(n * 2), '\u{1F642}'.repeat(n)]) {
+        expect(passwordStrength(password) === 'tooLong', `${n} ${password.length}`).toBe(passwordRuleProblem(password) === 'long');
+      }
+    }
+    expect(strengthMeterValue.tooLong).toBeLessThan(2); // below low=2: the red region
+  });
+});
+
+describe('a message goes away when its box is edited', () => {
+  it('the new password clears its own problems and a mismatch; the second box clears only a mismatch; "not confirmed" stays', () => {
+    const problems = Object.keys(passwordProblemField) as PasswordProblem[];
+    expect(problems.filter(problem => clearsProblem('password', problem)).sort()).toEqual(['empty', 'hiddenCharacter', 'long', 'mismatch', 'pwned', 'short', 'weak']);
+    expect(problems.filter(problem => clearsProblem('confirm', problem))).toEqual(['mismatch']);
+    expect(clearsProblem('password', 'passwordPending')).toBe(false);
+    expect(clearsProblem('confirm', 'passwordPending')).toBe(false);
   });
 });
 
 describe('the first-password change', () => {
-  it('refuses 9 characters before any network call', async () => {
+  it('refuses an empty box, 9 characters, too many bytes and a pasted tab before any network call', async () => {
     const fake = fakeClient({ data: { ok: true }, error: null });
+    expect(await problemOf(changeFirstPassword(fake.getClient, 'synthetic-user', ''))).toBe('empty');
     expect(await problemOf(changeFirstPassword(fake.getClient, 'synthetic-user', nine))).toBe('short');
     expect(await problemOf(changeFirstPassword(fake.getClient, 'synthetic-user', 'ก'.repeat(25)))).toBe('long');
+    expect(await problemOf(changeFirstPassword(fake.getClient, 'synthetic-user', `garden${String.fromCharCode(9)}flower7`))).toBe('hiddenCharacter');
     expect(fake.getClient).not.toHaveBeenCalled();
     expect(fake.invoke).not.toHaveBeenCalled();
   });
@@ -117,15 +158,18 @@ describe('GoTrue weak_password reasons', () => {
 
 describe('where each message goes', () => {
   it('shows password problems under the new password, a mismatch under the second box, the rest by the button', () => {
-    expect(passwordProblemField).toEqual({ short: 'password', long: 'password', pwned: 'password', weak: 'password', mismatch: 'confirm', passwordPending: 'form' });
+    expect(passwordProblemField).toEqual({
+      empty: 'password', short: 'password', long: 'password', hiddenCharacter: 'password', pwned: 'password', weak: 'password',
+      mismatch: 'confirm', passwordPending: 'form',
+    });
   });
 });
 
 describe('password texts in both languages', () => {
   const problems = Object.keys(passwordProblemField) as PasswordProblem[];
   for (const [name, t] of [['en', authEn], ['th', authTh]] as const) {
-    it(`${name}: the hint and "too short" say ${MIN_PASSWORD_LENGTH}, never 6`, () => {
-      for (const text of [t.passwordHint, t.short]) {
+    it(`${name}: the hint, "too short" and "empty" say ${MIN_PASSWORD_LENGTH}, never 6`, () => {
+      for (const text of [t.passwordHint, t.short, t.empty]) {
         expect(text).toContain(String(MIN_PASSWORD_LENGTH));
         expect(text).not.toMatch(/(^|\D)6(\D|$)/);
       }
@@ -135,23 +179,42 @@ describe('password texts in both languages', () => {
       for (const text of texts) expect(text.length).toBeGreaterThan(15);
       expect(new Set(texts).size).toBe(problems.length);
     });
-    it(`${name}: three distinct meter words and a meter label`, () => {
-      expect(new Set(t.strength).size).toBe(3);
+    it(`${name}: a distinct word for each meter state and a meter label`, () => {
+      expect(Object.keys(t.strength).sort()).toEqual(['enough', 'nice', 'tooLong', 'tooShort']);
+      expect(new Set(Object.values(t.strength)).size).toBe(4);
       expect(t.strengthLabel.length).toBeGreaterThan(3);
+    });
+    it(`${name}: a leaked password is not described as a data leak, and "weak" assumes no character rule`, () => {
+      // HIBP only means the text is on public lists; a child or parent must not read it as a breach notice.
+      expect(t.pwned).not.toMatch(/leak|breach|รั่ว|หลุด/i);
+      // config.toml has password_requirements = "" and MIGRATION_PLAN 8.1 sets none, so no digit advice.
+      expect(t.weak).not.toMatch(/number|digit|ตัวเลข/i);
     });
   }
   it('says what each problem is in plain words', () => {
     expect(authEn.passwordHint).toBe('Use at least 10 characters. A few words together can help.');
     expect(authEn.short).toBe('This password is too short. Use at least 10 characters.');
-    expect(authEn.pwned).toContain('appeared in a data leak');
-    expect(authEn.weak).toContain('Choose a stronger one');
-    expect(authTh.passwordHint).toBe('ใช้อย่างน้อย 10 ตัวอักษร ลองใช้คำหลายคำต่อกันเพื่อช่วยจำ');
+    expect(authEn.empty).toBe('Type a new password of at least 10 characters.');
+    expect(authEn.pwned).toBe('This password is on a list of easy-to-guess passwords. Choose a different one, for example a few words together.');
+    expect(authEn.weak).toBe('This password is not strong enough. Choose a stronger one that is harder to guess.');
+    expect(authEn.hiddenCharacter).toContain('Type the password instead of pasting it');
+    expect(authEn.strength.tooLong).toBe('Too long for the system');
+    // A leaked password still arrives as a plain 409 until the Edge passes GoTrue's reasons through, so
+    // "not confirmed" also offers another password. It stays true when the password was saved but the
+    // read-back failed, so it never says "not saved".
+    expect(authEn.passwordPending).toBe('Your new password could not be confirmed. Try again, or choose a different password.');
+    // Thai: "a few words" (ไม่กี่คำ), like the English and the too-long message: 25 Thai letters is over the limit.
+    expect(authTh.passwordHint).toBe('ใช้อย่างน้อย 10 ตัวอักษร ลองนำคำไม่กี่คำมาต่อกันเพื่อให้จำง่าย');
     expect(authTh.short).toContain('ใช้อย่างน้อย 10 ตัวอักษร');
-    expect(authTh.pwned).toContain('ข้อมูลรั่วไหล');
-    expect(authTh.weak).toContain('เดายากขึ้น');
+    expect(authTh.empty).toBe('พิมพ์รหัสผ่านใหม่อย่างน้อย 10 ตัวอักษร');
+    expect(authTh.pwned).toBe('รหัสผ่านนี้อยู่ในรายการรหัสผ่านที่เดาได้ง่าย ลองเลือกรหัสผ่านอื่น เช่น นำคำไม่กี่คำมาต่อกัน');
+    expect(authTh.weak).toBe('รหัสผ่านนี้ยังเดาได้ง่ายเกินไป ลองเลือกรหัสผ่านที่เดายากขึ้น');
+    expect(authTh.hiddenCharacter).toContain('แทนการวาง');
+    expect(authTh.strength.tooLong).toBe('ยาวเกินกว่าที่ระบบรับได้');
+    expect(authTh.passwordPending).toBe('ยังยืนยันรหัสผ่านใหม่ไม่ได้ ลองอีกครั้ง หรือเลือกรหัสผ่านอื่น');
   });
   it('Thai password texts stay pronoun-free', () => {
-    const thai = [authTh.passwordHint, authTh.strengthLabel, ...authTh.strength, ...problems.map(problem => authTh[problem])];
+    const thai = [authTh.passwordHint, authTh.strengthLabel, ...Object.values(authTh.strength), ...problems.map(problem => authTh[problem])];
     expect(thai.flatMap(thaiAddressWords)).toEqual([]);
   });
 });
@@ -169,6 +232,7 @@ describe('first-password page markup', () => {
       expect(html).toMatch(/<form[^>]*novalidate=""/i);
       expect(html).toContain(`<small id="password-help">${t.passwordHint}</small>`);
       expect(html).toMatch(new RegExp(`<meter[^>]*aria-label="${t.strengthLabel}"`));
+      expect(html).not.toContain('aria-valuetext'); // empty box: no value text yet
       expect(html).toContain('<small class="auth-strength" aria-live="polite"></small>');
       expect(html).not.toContain('role="alert"');
     });
