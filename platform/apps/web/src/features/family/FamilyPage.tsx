@@ -1,13 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, Code2, MessageSquareText, Moon, Quote, Sparkles, Sprout, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, Code2, Globe2, MessageSquareText, Moon, Quote, Sparkles, Sprout, Trophy, Users, type LucideIcon } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { Avatar } from '../student/Avatar';
+import { AlgonovaLink } from '../student/LearnsElsewhere';
 import { useFamilyCopy } from './copy';
 import { FamilyCalendar } from './FamilyCalendar';
-import { childCourseTotals, childStatus, completedThisWeek, groupMoments, nextOpenLesson, openLessonIds, type ChildStatus } from './familyModel';
+import { childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, groupMoments, nextOpenLesson, openLessonIds, type ChildStatus } from './familyModel';
 import './family.css';
 
 // The family page is read in a spare minute: who, how is it going, what's next, what did the teacher
@@ -21,6 +22,15 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
  * lesson access, so course totals and open lessons need no platform filter. RLS limits rows to what the parent may see. */
 export const childClassMembers = (client: Pick<SupabaseClient, 'from'>, childId: string) =>
   client.from('class_members').select('class_id').eq('student_id', childId);
+
+/** The child's classes with where each one learns, so a child whose every class is on learn.algonova.id is told so. A
+ * backend without migration 20260930010000 has no learning_platform column (42703; every class learns here), so the
+ * names are then read without it instead of failing. */
+export async function childClasses(client: Pick<SupabaseClient, 'from'>, classIds: string[]) {
+  const result = await client.from('classes').select('id,name,learning_platform').in('id', classIds);
+  if (result.error?.code !== '42703') return result;
+  return await client.from('classes').select('id,name').in('id', classIds);
+}
 
 /** Verified children of the signed-in parent. */
 function useChildren() {
@@ -60,7 +70,7 @@ function useChildDetails(childId: string | undefined) {
     const [classCourses, access, classes, sessions] = classIds.length ? await Promise.all([
       client.from('class_courses').select('class_id,course_id').in('class_id', classIds),
       client.from('class_lesson_access').select('class_id,lesson_id,state,open_at').in('class_id', classIds),
-      client.from('classes').select('id,name').in('id', classIds),
+      childClasses(client, classIds),
       client.from('sessions').select('id,class_id,starts_at').in('class_id', classIds).eq('status', 'scheduled').gte('starts_at', new Date().toISOString()).order('starts_at').limit(10),
     ]) : [none, none, none, none];
     if (classCourses.error || access.error) throw new Error('courses');
@@ -77,7 +87,7 @@ function useChildDetails(childId: string | undefined) {
       courses: courses.data as { id: string; title: Label; slug: string }[], lessons: lessonRows,
       totals: childCourseTotals(classIds, classCourses.data, access.data, lessonRows, progress.data, courses.data.map(course => course.id)),
       open: openLessonIds(classIds, access.data),
-      classIds, classes: (classes.data ?? []) as { id: string; name: string }[], classesUnavailable: !!classes.error,
+      classIds, classes: (classes.data ?? []) as { id: string; name: string; learning_platform?: string | null }[], classesUnavailable: !!classes.error,
       sessions: sessions.data ?? [], sessionsUnavailable: !!sessions.error,
     };
   } });
@@ -104,7 +114,7 @@ function InviteForm() {
   </form></details>;
 }
 
-const statusIcon: Record<ChildStatus, LucideIcon> = { active: Sparkles, starting: Sprout, quiet: Moon, waiting: CalendarDays };
+const statusIcon: Record<ChildStatus, LucideIcon> = { active: Sparkles, starting: Sprout, quiet: Moon, waiting: CalendarDays, elsewhere: Globe2 };
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -162,7 +172,8 @@ export function FamilyPage() {
   if (data) {
     const completed = new Set(data.progress.filter(row => row.status === 'completed').map(row => row.lesson_id));
     const week = weekCount; const open = openCount; const done = doneCount;
-    const status = childStatus({ openLessons: open, completedTotal: completed.size, completedWeek: week, runsWeek: data.weekRuns });
+    const elsewhere = childLearnsElsewhere(data.classes, data.totals.length);
+    const status = childStatus({ openLessons: open, completedTotal: completed.size, completedWeek: week, runsWeek: data.weekRuns, learnsElsewhere: elsewhere });
     const StatusIcon = statusIcon[status]; const next = data.sessions[0]; const note = data.notes[0];
     const moments = groupMoments(data.events);
     const courses = [...data.totals].sort((a, b) => courseName(a.courseId).localeCompare(courseName(b.courseId)));
@@ -176,7 +187,7 @@ export function FamilyPage() {
       </section>
       <div className="family-tiles">
         <Tile icon={BookOpen} title={t.tileWeek} value={t.tileWeekValue(weekShown)} sub={t.tileWeekSub(data.weekRuns)} target="family-moments"/>
-        <Tile icon={CheckCircle2} title={t.tileCourse} value={open ? `${percentShown}%` : '–'} sub={open ? t.tileCourseSub(done, open) : t.tileCourseNone} target="family-courses" art={open ? <TileRing share={done / open}/> : undefined}/>
+        <Tile icon={CheckCircle2} title={t.tileCourse} value={open ? `${percentShown}%` : '–'} sub={open ? t.tileCourseSub(done, open) : elsewhere ? t.tileCourseElsewhere : t.tileCourseNone} target="family-courses" art={open ? <TileRing share={done / open}/> : undefined}/>
         {/* A failed request says so; it never pretends there is nothing scheduled or nothing written. */}
         <Tile icon={CalendarDays} title={t.tileNext} value={data.sessionsUnavailable ? t.tileUnavailable : next ? day(next.starts_at) : t.tileNextNone} sub={!data.sessionsUnavailable && next ? className(next.class_id) : undefined} target="family-calendar"/>
         <Tile icon={MessageSquareText} title={t.tileNote} value={data.notesUnavailable ? t.tileUnavailable : note ? note.body : t.tileNoteNone} sub={!data.notesUnavailable && note ? date(note.created_at) : undefined} target="family-reports"/>
@@ -189,7 +200,7 @@ export function FamilyPage() {
         </>}
       </section>
       <section className="family-panel family-courses" id="family-courses"><h2><BookOpen size={20} aria-hidden="true"/>{t.courses}</h2>
-        {!courses.length ? <p>{t.noCourses}</p> : courses.map(total => {
+        {!courses.length ? elsewhere ? <><p>{t.elsewhereCourses}</p><AlgonovaLink label={t.elsewhereLink} newTab={t.newTab}/></> : <p>{t.noCourses}</p> : courses.map(total => {
           const upNext = nextOpenLesson(total.courseId, data.lessons, data.open, completed);
           return <div className="family-course" key={total.courseId}>
             <h3>{courseName(total.courseId)}</h3>
