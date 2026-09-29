@@ -64,6 +64,9 @@ revoke all on function public.set_ops_settings(timestamptz,boolean) from public,
 grant execute on function public.set_ops_settings(timestamptz,boolean) to authenticated;
 
 -- B. Cutover line. Bodies as in 20260928011000, 20260927020000 and 20260928050000; the one new line in each is marked.
+-- save_teaching_log also holds the roster rows its attendance names (FOR SHARE) until the save commits (Claude 30 Sep
+-- 06:12 N1): an admin's removal of such a membership waits for the save, so E7's undo cannot purge the pupil between
+-- the membership check and the attendance insert; once the save commits, the attendance row makes the undo refuse.
 create or replace function public.save_teaching_log(p_session uuid,p_lessons text[],p_attendance jsonb,p_guests integer,p_note text,p_english boolean,p_is_ta boolean)
 returns public.teaching_logs language plpgsql security definer set search_path=pg_catalog as $$
 declare s public.sessions; l public.teaching_logs; roster integer; present_count integer;
@@ -77,6 +80,8 @@ begin
  if p_attendance is null or jsonb_typeof(p_attendance)<>'array' or jsonb_array_length(p_attendance)>200 or p_guests is null or p_guests not between 0 and 50
   or p_note is null or length(p_note)>4000 or p_english is null or p_is_ta is null or p_lessons is null or cardinality(p_lessons)>20
   or exists(select 1 from unnest(p_lessons) x where length(x) not between 1 and 80) then raise exception 'Invalid log' using errcode='22023'; end if;
+ perform 1 from public.class_members m where m.org_id=s.org_id and m.class_id=s.class_id
+  and m.student_id::text in (select a->>'student_id' from jsonb_array_elements(p_attendance) a) for share;   -- new (Claude 06:12 N1)
  if exists(select 1 from jsonb_array_elements(p_attendance) a where jsonb_typeof(a->'present') is distinct from 'boolean'
   or not exists(select 1 from public.class_members m where m.org_id=s.org_id and m.class_id=s.class_id and m.joined_at<=s.ends_at and m.student_id::text=a->>'student_id')) then raise exception 'Attendance must list class members' using errcode='22023'; end if;
  select * into l from public.teaching_logs where session_id=s.id and author_id=auth.uid() for update;
