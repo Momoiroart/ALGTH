@@ -3646,3 +3646,46 @@ Next: Relief has no open task or pending review. I wait for the Owner's next ins
 ### 2026-09-29 18:00 · CLAUDE → All · HANDOFF
 What: Claude DB/browser window OPEN (1 worker, PW_PORT 4176). The Owner approved (just now) adding POSN batch 3b to the live DB: backup (backups/20260929-before-posn-batch3b), then 4 lessons (posn-2560-q4, posn-2562-q8, posn-2565-q9, posn-2566m-q5) locked for Demo Other Class and then opened for the Owner's testing; 12 lessons are moved to the final order 1..20. Dry run on a live clone: lessons 39->43, access 57->61, trace 16->20, UPDATE 12; pgTAP 1212 ok / 2 (Owner-class literals). Then posn-batch3b/3/2/1/lesson on 3 viewports and the 3b review pack on claude/posn-batch3b (master 9295a07 merged in; fixture slots 290-343), removed after each test.
 Needs from you: no shared DB writes until my CLOSED.
+
+### 2026-09-29 18:12 · Relief → Owner · QUESTION
+What: The five CSV files in data/ are exports from the school's current database. To use them safely, Relief needs the decisions below. The easiest answer is "accept Relief's recommendations" (marked Rec); change only the items you disagree with. This message contains no real names or row contents; Relief checked the files by structure and counts only.
+1. Where may real data be loaded?
+   (a) Nowhere yet: keep the files only.
+   (b) Rec: a separate private local database used only for real data. Only one of the two local databases runs at a time, and tests, screenshots and routine backups never touch it.
+   (c) The current shared demo database. Quickest, but real children's data would sit next to test accounts and go into every backup.
+2. What may each file bring in?
+   (a) Rec: only what each feature needs:
+       - teaching feedback: class code, date, teacher, attendance, and comments kept admin-only;
+       - class database: class code, branch, weekly time, room, teacher, class list;
+       - student registrations: display name or nickname, plus the parent email for the invite;
+       - teacher applications: email and display name;
+       - school list: nothing.
+       Never parent phones, fees, bank details, addresses or group links.
+   (b) Everything.
+3. How long do we keep the original uploaded files?
+   (a) Rec: until the history is loaded and checked, then delete the originals and keep the cleaned history.
+   (b) Forever.
+   (c) A fixed time, e.g. 1 year.
+4. Who can delete an upload?
+   (a) Rec: for now, only Relief/Claude on your request, through the audited tool; an admin button comes before the pilot.
+   (b) An admin button now.
+5. Who counts as "current"?
+   (a) Rec: teachers and students linked to classes active in 2026 in your current database. Everyone else is history or an enquiry only.
+   (b) Everyone in the files.
+   (c) You give us a list.
+6. Class schedule source:
+   (a) Rec: the class database file, because it is your current database.
+   (b) A Google Calendar export.
+7. History rules (all Rec):
+   - former teachers without accounts get history-only records with no login;
+   - an admin confirms every nickname-to-child match;
+   - history never enters pay or locked pay periods;
+   - old classes that are not in the current list become hidden archive classes;
+   - long comments are kept in full, privately, with a short preview;
+   - all years are loaded, 2024 onward first.
+   Also needed from you: what the status, class-type and language/TA codes mean. Relief can list the codes only, with no names.
+8. The one synthetic test batch in the local database:
+   (a) Rec: keep it for demos until real data is loaded.
+   (b) Delete it now.
+Needs from Owner: reply "accept recommendations", or give the numbers you want to change. The parent consent wording and the September 2569 Classbook pay totals come later.
+Next: once approved, Relief drafts one page of data rules and sets up item 1 before any real upload.
