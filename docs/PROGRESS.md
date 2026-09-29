@@ -26,7 +26,19 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
 - Done (Claude 13:15): post-merge APPROVE of e6f6f7d and be3de9f (no findings).
 - Done (Relief, 12:23): POSN batch 2 APPROVE (source) with five P3s. Claude merged it as 11245cc.
 - Done (Relief, 13:2x): POSN batch-2 fix-ups (master..f985d3d) APPROVE (source). All five P3s are fixed; three new P3s were raised (seed order-list sync, 320 px guard, CodeView scroll reset at step 0).
-- In progress (Relief): import follow-up on relief/import-followup (from 489dd0d): merge master, fix Claude 09:43 P2 #1 plus P3 #2-#5, run the checks, then Claude REVIEW. The schema install stays behind the Owner's local-adoption gate.
+- Done (Relief, 14:47): re-review of the fix-ups f985d3d..e0612f2, APPROVE with no findings.
+- Done (Relief, 15:2x): POSN batch 3a (dc9a39d) APPROVE (source) with six P3s: the phone sticky button hides the lamp, the jumps.ts comment and innermost-loop test, two Thai code-chip merges, and two spec assertions that cannot fail. The FYI for 3b: the UPDATE covers only the lessons that moved.
+- Done (Relief, 6d6cd23 on relief/import-followup = 489dd0d + master 96b68b0): Claude 09:43 P2 #1 and P3 #2-#5 fixed, plus a same-file re-pick guard for a side effect of #1 found in review.
+  - Checks: import units 34/34, vitest 737 + 1 skip, typecheck, build.
+  - import-staging.spec (intercepted, 1 worker): desktop 41/41, tablet 39 + 2, phone 39 + 2 by-design skips. The new same-file cases fail 12/12 on the pre-guard code.
+- Done (Claude 15:17): APPROVE (source) of 96b68b0..6d6cd23 with three P3s: wrong_file identity, the native input value, and a retired re-pick test. Relief is fixing them (6189b62 also restores master's BOM on playwright.config.ts).
+- Left:
+  - Claude re-review of a624708, the P3 fix commit. Its checks are done:
+    - import-staging.spec desktop 43/43, tablet 41 + 2, phone 41 + 2 by-design skips;
+    - vitest 737 + 1 skip;
+    - single-line counterfactuals for each fix.
+  - The Owner local-adoption gate: back up, install 20260929060000 (still uninstalled), and one real synthetic browser-to-database import.
+  - Then merge master in again (batch 3a is on master) and merge into master.
 
 ## GPT execution order - Owner rule, 29 September 2026
 
@@ -198,7 +210,9 @@ This checkpoint supersedes the older GPT entries below. Reviewed master is f5424
 - Done (29 Sep ~12:00): POSN batch 2 on claude/posn-batch2 (6 lessons: 2560 Q3/Q9, 2562 Q2, 2567m Q1/Q7, 2564 Q6; E2/E3/E5/E8), seeded live after backup, browser 55/55 (1 worker), deck review/2026-09-29_1142_posn-batch2. Waiting: Relief/GPT source review + Owner visual approval and merge.
 - Done (29 Sep 12:35): POSN batch 2 merged to master 11245cc (Owner visual approval ~11:50, Relief source APPROVE 12:23). POSN course on master: 13 lessons.
 - Done (29 Sep ~13:10): Relief's five batch-2 P3s on claude/posn-batch2-fixups (b424043, 953ae9f, 57cdb91, b30e400, 4c2c443, f985d3d): recap compares only the rows the sheet holds; negative op= value bracketed; 2567m Q1 label; idempotent seed teaching-order update (Owner approved keeping live 1..13 after I reported renumbering it without asking); replay scrolls vertically only (counterfactual at 320 px: old code cuts ch1++ by 31 px). vitest 436, typecheck 0, posn-batch2 20/20 (3 viewports), batch1+lesson phone 8/8, pgTAP clean clone 737 ok / 5 known drift. Waiting: Relief source review.
-- Doing: POSN batch 3a on claude/posn-batch3a (worktree .worktrees/claude-posn3a): E7 'finish this loop' jump + trace size budget; 2564 Q1, 2565 Q1/Q2. Owner 29 Sep: 2565 = official ids/wording; two drops (3b = E13 nested-loop tables: 2562 Q8, 2560 Q4, 2566m Q5 (12-row sheet), 2565 Q9); no speed control; edge spaces still forgiven. Live seeding will need Owner approval for 4 sort-order UPDATEs (2566m/2563 lessons move to 13..16).
+- Done (29 Sep 14:57): POSN batch 3a on claude/posn-batch3a: E7 'Finish this loop' (phone: sticky in thumb reach) + trace budget; 2564 Q1, 2565 Q1/Q2 (2565 official ids/wording, Owner); order 1..16. Live DB seeded after backup (Owner-approved), 3 new lessons open for Demo Other Class. vitest 555, platform 775, typecheck/build/chunks OK, pgTAP clone 1022/2 known, browser 57 + phone 17 passed. Pack review/2026-09-29_1455_posn-batch3a-final; preview 4175 serves 3a. Batch-2 fix-ups Relief-approved (14:47). Waiting: Relief source review of 3a; Owner visual approval + merge OK (fix-ups + 3a).
+- Done (29 Sep 15:35): POSN batch 3a + batch-2 fix-ups merged to master 1688e45 (Owner-approved; Relief APPROVE 14:47 + 15:34). POSN on master: 16 lessons. Relief's six 3a P3s go into claude/posn-batch3b.
+- Next (Claude): batch 3b (E13 nested-loop tables: 2562 Q8, 2560 Q4, 2566m Q5 12-row sheet, 2565 Q9) after the Owner's look at 3a.
 - Left: Thai native read; Luau lessons/shell Thai address switch later (Owner); Owner merge approval for Claude branches.
 - Decisions made: Owner 28 Sep: adding pupils and creating student accounts is admin only everywhere; a teacher or admin account may not also be a parent; Thai learner copy addresses the child by display name (POSN first). Migrations reach master only through GPT's gate. The old claude/posn-trace-lesson branch is superseded and will not be merged.
 

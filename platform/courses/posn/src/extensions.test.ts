@@ -15,7 +15,7 @@ import { copyFor, type Ctx } from './components/shared.ts';
 import { conditionProblems, roleOf } from './conditions.ts';
 import { playerCopy, rowCopy, traceCopy, whenText } from './copy.ts';
 import { traceLessons } from './lessons.ts';
-import { checkLamp, narrate } from './narrate.ts';
+import { checkLamp, compound, narrate } from './narrate.ts';
 import { TracePlayground } from './TracePlayground.tsx';
 import {
   cellMatches, codeLines, deriveRounds, emptyWorksheet, fill, hintLimit, hlText, lessonLines, lines, paperLimit,
@@ -311,6 +311,12 @@ describe('E8: a body x++ and op= are updates, read naturally', () => {
     expect(say(at(19, 'update'))).toBe('Line 19: n -= x - 1 means n = n - (x - 1), so n = 20 - (5 - 1) = 16.');
     expect(say(at(16, 'update'), 'th')).toBe('บรรทัด 16: sum += x คือ sum = sum + x จึงได้ sum = 0 + 4 = 4');
     expect(say(at(19, 'update'), 'th')).toBe('บรรทัด 19: n -= x - 1 คือ n = n - (x - 1) จึงได้ n = 20 - (5 - 1) = 16');
+  });
+  it('a negative value on the right is bracketed too (no "0 + -1")', () => {
+    const int = (v: number) => ({ t: 'int' as const, v });
+    expect(compound('sum += x', { sum: int(0), x: int(-1) })).toEqual({ lhs: 'sum', op: '+', rhs: 'x', filled: '(-1)' });
+    expect(compound('sum -= x', { sum: int(0), x: int(4) })).toEqual({ lhs: 'sum', op: '-', rhs: 'x', filled: '4' });
+    expect(compound('n -= x - 1', { n: int(20), x: int(-5) }).filled).toBe('(-5 - 1)');
   });
   it('a body x++ is an update of x, and the loop’s own x++ is still to come', () => {
     expect(say(at(15, 'update'))).toBe('Line 15: x++ changes x from 3 to 4. The loop’s own x++ on line 11 still runs, before the loop checks again.');

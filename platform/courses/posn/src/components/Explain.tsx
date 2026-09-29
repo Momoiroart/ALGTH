@@ -11,13 +11,17 @@ export function Explain({ ctx, facts, same, headingRef, onWatch, onPractise }: {
   ctx: Ctx; facts: Record<string, string | number>; same: number; headingRef: RefObject<HTMLHeadingElement | null>; onWatch: () => void; onPractise: () => void;
 }) {
   const { id, t, lesson, locale, rounds } = ctx;
+  // The sheet holds at most table.maxRows rounds; only those are compared (same counts the same rounds).
+  const rows = Math.min(rounds.rows.length, lesson.table.maxRows);
   return (
     <section className="trace-explain" id={`${id}-explain`} aria-labelledby={`${id}-explain-title`}>
       <h2 id={`${id}-explain-title`} tabIndex={-1} ref={headingRef}>{t.steps[3]}</h2>
       <div className="trace-row">
         <button type="button" className="trace-btn" data-primary="" onClick={onWatch}><Play size={18} aria-hidden="true"/>{t.watchComputer}</button>
       </div>
-      <p>{fill(t.paperVsComputer, { same, rows: rounds.rows.length })}</p>
+      <p>{rows < rounds.rows.length
+        ? fill(t.paperVsComputerPart, { same, rows, total: rounds.rows.length })
+        : fill(t.paperVsComputer, { same, rows })}</p>
       <h3>{t.habitsTitle}</h3>
       <ul className="trace-habits">{lesson.habits.map((habit, i) => <li key={i}><Prose text={fill(habit[locale], facts)}/></li>)}</ul>
       <h3>{t.recapTitle}</h3>
