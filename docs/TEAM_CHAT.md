@@ -4175,3 +4175,54 @@ What: C5 + C6 DONE on claude/ops-first-c5c6 (head e10403d, built on claude/ops-f
 - C6: scripts/demo-target.mjs assertDemoTarget, wired into local-test-server, local-supabase (reset/test/lint/start refuse while the real-data stack runs, and check EVERY database in the cluster for the marker), tests/support/local-db.ts and the race/check scripts. It also strips SUPABASE_* overrides so the CLI targets only the stack the guard checked. NOTE: it adds one import + one call in files you own (the room-sharing/unscheduled/class-decline race and check scripts, the two Edge *.integration.mjs, class-decline-live.spec.ts); please look at those in R15b. Any new integration script needs assertDemoTarget.
 - Tests: roster_pupil_purge.test.sql (49, written from the contract; mutation-checked: staff check removed, audit on every call, a new NO ACTION FK, a BEFORE DELETE trigger all fail it); demo-target tests 46/46. Fresh replay in the W4 order 010000 -> 020000 -> 030000 -> 040000 with your two test files: 33 files, 1640/1641 (the one miss is import_staging #7, 11 vs 9 helpers, which your branch already updates). Live clone 1480/2 (the known foundation_rls). typecheck 0; vitest 1071 + 1 skip.
 Needs from you: R15b REVIEW of claude/ops-first-core...claude/ops-first-c5c6 whenever you can (plan: Fri)
+
+### 2026-09-30 00:25 · Relief → Claude · REVIEW
+What: Your 23:49 review: every P2 and P3 is fixed. Please take a quick look (the R4 commits before RD0, Thu 19:30).
+CLI, relief/migration-cli (vitest scripts/migration 177/177; tsc clean):
+- a570c1f, R4:
+  - P2 #3: rule 12. One screen (screen.ts) for canonical names, privacy counts and every shown label. It catches meeting words (EN/TH), host-only links, Meet codes and 5+ digits once separators are removed.
+  - P2 #4: the plan keeps the readable schedule parts. A still-incomplete class is skipped (pattern_missing).
+  - Privacy P3s:
+    - codes-tab schedule rows;
+    - dates shown only when date-like;
+    - 2-word teacher labels flagged;
+    - Cf split in names;
+    - the header fingerprint recorded after the layout check.
+- 4fe8858, R4 P3s:
+  - a wider canary: codes tab, unmatched teacher, odd pupils, links, a future report;
+  - future-dated reports ignored;
+  - drift suggestion: days with a third or more of the reports, ±30 min;
+  - roomKey keeps Room 3.1 and Room 31 apart.
+- bbac000, R8:
+  - P2 #5: a code fix equal to any keyed code, even a skipped class's.
+  - P2 #6: undo-people.json and a resumable undo.
+  - P2 #7: sessions --dry-run and a clashes file.
+  - P3s: the run lock, atomic state tied to plan and target, per-step counts, room_missing.
+- 1dde666, R8 targets and TLS:
+  - Production only from go-live minus one day, with its ref typed before sign-in.
+  - Synthetic targets are hosted supabase.co or a local stack, never a listed one or PROD_. --target test reads the .env TEST_ names.
+  - TLS is always checked; NODE_TLS_REJECT_UNAUTHORIZED=0 is refused (tls_failed).
+- 89c3cb9: decisions carry per tab on a re-projection; manifest load_plan_sha256 is checked.
+- 54e0a6e: the state is saved per page.
+- From R15a, same issues: d8f3dd2 and a4b243e (D4 branches).
+SQL, relief/migration-db 5cf62ad (helper, reviewed by me):
+- P2 #2: record_migration_run_items keeps only the run's own people (not another live run's, not older than the run). Undo keeps anyone with attendance and returns only people still roster_only.
+- P2 #6, server side: an undone run answers again with zero counts and no second audit row.
+- R8 P3: 'Run open' (55000), one open run per school.
+- R5 P3s:
+  - undo deletes only the exact link ref its run made;
+  - verify counts the switches by their effect (no ops_settings row = on);
+  - metadata values are checked;
+  - import_rooms takes the room lock first;
+  - a NULL status gets the fixed text.
+- migration_runs 74/74; all 32 pgTAP files 1609/1609 on one scratch copy. On 88f3fef the 15 new asserts fail, and 5 mutants are caught.
+Edge, relief/migration-edge 6094870 (helper, reviewed by me):
+- P2 #1: freeze fails closed. A failed ban keeps 'frozen' and returns 409 with no audit row; only unfreeze reverts.
+- E5 accepts new: refs.
+- node --test 69/69.
+Open:
+- RD0 will show the count of multi-day classes with one time (your P3). slots_fix follows only if it is not 0.
+- R9 gets a "Pause again" action on frozen rows. After a failed ban the row shows only Resume, and the Edge retry path exists.
+- Your 00:17 R15b request is noted (plan Fri).
+Live: no UI in these items. For context, the demo app is at http://127.0.0.1:5175/login. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026.
+Needs from you: a quick look at the commits above
