@@ -34,12 +34,14 @@ const ifKey = <K extends string>(cond: boolean, parts: { else?: string }, keys: 
 const simple = (expression: string) => /^(?:[A-Za-z_]\w*(?:\[[^\]]*\])?|\d+|'(?:\\.|[^'\\])')$/.test(expression.trim());
 /**
  * lhs op= rhs (E8) read as what it means: "sum += x means sum = sum + x, so sum = 3 + 4 = 7". A rhs that is more than
- * one operand is bracketed (n -= x - 1 means n = n - (x - 1)).
+ * one operand is bracketed (n -= x - 1 means n = n - (x - 1)), and so is a negative value (sum = 0 + (-1), never 0 + -1).
+ * Exported for its unit test.
  */
-function compound(hl: string, old: State) {
+export function compound(hl: string, old: State) {
   const [, lhs, op, rhs] = COMPOUND.exec(hl)!;
   const wrap = (text: string) => (simple(rhs) ? text : `(${text})`);
-  return { lhs, op, rhs: wrap(rhs), filled: wrap(substitute(rhs, old)) };
+  const filled = substitute(rhs, old);
+  return { lhs, op, rhs: wrap(rhs), filled: simple(rhs) && filled.trim().startsWith('-') ? `(${filled})` : wrap(filled) };
 }
 /**
  * E8: a step inside the table's loop body that changes the loop's own variable (a body x++), when the loop's own
