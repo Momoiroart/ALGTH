@@ -163,7 +163,7 @@ export const passwordOk = (password, email) => {
 export const literal = (value) => `'${String(value).replaceAll("'", "''")}'`;
 // Fixed messages the bootstrap SQL raises; anything else is reported as a generic failure.
 const SQL_MESSAGES = ["Not an empty database", "Unknown marker", "Invalid school name", "Invalid account", "Invalid display name",
-  "Expected one school", "The school has no marker", "Account already set up"];
+  "Expected one school", "The school has no settings", "Account already set up"];
 export const sqlMessage = (stderr, fallback) => SQL_MESSAGES.find((message) => String(stderr).includes(`ERROR:  ${message}`)) ?? fallback;
 
 // ---- process helpers (fixed text only; CLI output is never printed, only its exit code) ----

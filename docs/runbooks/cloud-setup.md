@@ -1,0 +1,142 @@
+# Cloud setup: the TEST project, then production
+
+Relief R11. See MIGRATION_PLAN 8.1 and DATA_RULES rules 8 and 34. The TEST project comes first, for the synthetic
+rehearsal R17 (Sat 08:30). The production base setup is the same run with the production values in section 7, and
+only with the Owner's OK.
+
+## 0. Rules for every cloud step
+
+- **The Owner types every command below in a plain terminal (Windows Terminal or PowerShell), never through an
+  agent.** A `!` command in an agent session puts the prompt and its output into the transcript.
+- **Pause the agents before `supabase login` and resume them only after `supabase logout`.** The login token opens
+  every project of the Supabase account, production included. Step 2.10 checks that it is gone.
+- **Nothing here goes into chat.** No key, password, token, project ref, or screenshot of the dashboard. Paste back
+  only the lines the steps name, such as `build.problems 0`.
+- **Never `supabase link` inside `D:\prototype1`.** Work in the export folder of one reviewed commit. Claude or
+  Relief names the commit in chat.
+- **Never `db push --include-seed`.** The seeds hold the demo accounts and their public password.
+
+Before you start:
+- The repo-root `.env` holds `TEST_VITE_SUPABASE_URL`, `TEST_VITE_SUPABASE_PUBLISHABLE_KEY`,
+  `PROD_VITE_SUPABASE_URL` and `PROD_VITE_SUPABASE_PUBLISHABLE_KEY`.
+- The TEST project's database password is in your password manager.
+- In the commands below, `<sha>` is the reviewed commit, `<test-ref>` is the 20 letters in the TEST project URL, and
+  `<test-site>` is the TEST site on Netlify.
+
+## 1. Dashboard settings (TEST project)
+
+1. Project settings > General: the region is Southeast Asia (Singapore).
+2. Authentication > Sign In / Providers > Email: sign-ups **off** ("Allow new users to sign up" off).
+3. Authentication > Settings (Passwords and Sessions):
+   - minimum password length **10**;
+   - "Secure password change" **on**;
+   - leaked-password protection **on**;
+   - an inactivity timeout (proposal: 12 hours).
+   - GoTrue's update-user path skips the Edge minimum, so this setting is the real floor.
+4. Authentication > URL Configuration: the Site URL is `https://<test-site>.netlify.app`. The redirect URLs list
+   holds that address only.
+5. Leave the JWT expiry at 3600 seconds.
+6. Database > Backups: daily backups on (Pro plan).
+7. Settings > Data API: exposed schemas `public` only (plus `graphql_public` if it is listed; nothing else).
+
+## 2. Database and functions (terminal)
+
+```powershell
+mkdir D:\algth-cloud -Force
+git -C D:\prototype1 archive --format=zip -o D:\algth-cloud\deploy-<sha>.zip <sha> platform
+Expand-Archive D:\algth-cloud\deploy-<sha>.zip D:\algth-cloud\deploy-<sha>
+cd D:\algth-cloud\deploy-<sha>\platform
+pnpm install --offline --frozen-lockfile
+npx supabase login
+npx supabase link --project-ref <test-ref>
+npx supabase db push --dry-run
+```
+
+1. Pause the agents before `supabase login`. It opens the browser.
+2. `supabase link` asks for the TEST database password: take it from the password manager.
+3. `db push --dry-run` lists the migrations it would apply. Check that the list matches the files in
+   `supabase\migrations` and that no seed file is listed. Then:
+
+```powershell
+npx supabase db push
+npx supabase functions deploy
+npx supabase secrets set ALLOWED_ORIGINS=https://<test-site>.netlify.app
+npx supabase unlink
+npx supabase logout
+npx supabase projects list
+```
+
+4. `functions deploy` with no name deploys every function in `supabase\functions`. Each one checks the sign-in
+   itself, so the gateway's JWT check is off in `config.toml` (it rejects the new ES256 tokens; Supabase issues
+   41691, 42244 and 42810).
+5. `ALLOWED_ORIGINS` is the only secret to set. `STUDENT_LOGIN_DOMAIN` keeps its default, which the web app also
+   uses.
+6. The last command must fail with "Access token not provided". Only then resume the agents.
+7. Delete `D:\algth-cloud\deploy-<sha>` and its zip. Its `supabase\.temp` holds the project ref.
+
+## 3. School bootstrap (dashboard SQL editor)
+
+Each block runs as one query, so it is one transaction. The script files are in the repo:
+`platform\supabase\bootstrap\`.
+
+1. School and settings: paste this line, then the whole of `school.sql`, and press Run.
+   ```sql
+   select set_config('algth.marker', 'test', true), set_config('algth.org_name', 'Algorithmics Thailand', true);
+   ```
+   On the TEST project the marker is `test`. The school stays unmarked, because the synthetic rehearsal refuses any
+   marked target. Production uses `production` (section 7).
+2. Pay rates: paste the whole of `pay_rates.sql` and press Run. The nine provisional rates load unconfirmed, from
+   1 October 2026.
+3. The admin account:
+   - Authentication > Users > Add user: the rehearsal admin's email and a 16+ character password from the password
+     manager, with "Auto Confirm User" on.
+   - Copy the new user's ID.
+   - Paste this line, then the whole of `admin.sql`, and press Run:
+   ```sql
+   select set_config('algth.admin_user', '<user id>', true), set_config('algth.admin_name', 'Rehearsal Admin', true);
+   ```
+4. Check:
+   ```sql
+   select (select count(*) from public.orgs) as schools, s.real_data_marker is null as unmarked, s.imports_enabled, s.pay_locks_enabled,
+     (select count(*) from public.pay_rates where confirmed_at is null) as unconfirmed_rates from public.ops_settings s;
+   ```
+   Expected: `1, true, false, false, 9`.
+5. Advisors > Security Advisor: 0 errors. Read every warning and tell Relief about it in words (no screenshot).
+
+## 4. Web app build and deploy (terminal, then Netlify)
+
+```powershell
+cd D:\prototype1\platform
+node scripts\cloud-build.mjs --target test --commit <sha>
+```
+
+- The script builds from a clean export of `<sha>` in `D:\algth-cloud\test-<sha>`. It uses only the TEST URL and
+  publishable key. It adds the Netlify `_headers` (CSP: the app may contact only the TEST project; no referrer; no
+  framing) and ships the `_redirects` file.
+- It then checks the bundle: no local address, no secret or service key, no production project, and the TEST project
+  present.
+- Paste back only `build.problems 0`.
+- In Netlify, open the TEST site > Deploys, and drag the folder printed after `build.folder` onto the page.
+- Then open `https://<test-site>.netlify.app`, sign in as the rehearsal admin, and check that the admin pages load.
+
+## 5. What agents may do with the TEST project
+
+- The TEST project holds synthetic data only. The migration CLI reaches it for R17 with `--target test`.
+- Agents still never hold its database password or a CLI token. Every command in sections 2 and 3 stays with the
+  Owner.
+
+## 6. After a new reviewed commit
+
+Repeat section 2 from the export with the new `<sha>`. `db push` applies only the new migrations. Then repeat
+section 4. Do not repeat the bootstrap.
+
+## 7. Production (base setup Thu or Fri, with the Owner's OK; the load on Monday)
+
+Same steps, with these differences:
+- the production ref and database password;
+- `ALLOWED_ORIGINS` = the production site's address only;
+- marker `production` in step 3.1;
+- the admin is the Owner's own account, with TOTP MFA set up before the history load (plan 8.1);
+- the build uses `--target production`.
+
+On Saturday, only section 2 runs again (an incremental `db push` and the functions deploy), then section 4.

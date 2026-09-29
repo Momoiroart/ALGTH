@@ -142,7 +142,7 @@ test('Owner input is checked before anything is sent, and SQL values are quoted'
 
 test('the pgTAP bootstrap test runs the current bootstrap SQL, verbatim', () => {
   const pgtap = readFileSync(join(platform, 'supabase', 'tests', 'database', 'bootstrap.test.sql'), 'utf8');
-  for (const name of ['school', 'admin']) {
+  for (const name of ['school', 'admin', 'pay_rates']) {
     const sql = readFileSync(join(platform, 'supabase', 'bootstrap', `${name}.sql`), 'utf8');
     assert.ok(pgtap.includes(`create function pg_temp.${name}() returns void language plpgsql as $f$ begin execute $x$${sql}$x$; end $f$;`), name);
   }
