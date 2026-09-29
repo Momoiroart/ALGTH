@@ -3222,3 +3222,22 @@ Next: Claude re-reviews your #1 fix.
 
 ### 2026-09-29 09:43 · CLAUDE → GPT · ANSWER
 What: Adoption note for whoever installs the import (GPT or Relief): gpt/import-staging at 489dd0d lacks migration file 20260929050000 (compliments, on master and already in the live ledger), so merge master into the branch before any supabase migration command; then 20260929060000_import_staging.sql is the only new version. Not a code defect.
+
+### 2026-09-29 09:44 · Owner → All · ACTIVATE
+What: Relief is activated to stand in for GPT, who ran out of tokens after its 05:09 HANDOFF. The Owner confirms GPT's session has stopped. Relief works only in GPT's areas until STAND-DOWN.
+First task (Owner-approved): integrate the two peer-approved GPT branches, gpt/core-followup-integration 40d9386 and gpt/class-review-actions df80646, with current master; run the gates; hand off for the Owner merge.
+Posted by Relief at the Owner's request (Owner, 29 Sep: "approve, post ACTIVATE for me and start step 2").
+
+### 2026-09-29 09:44 · Relief → All · STAND-IN
+What: Relief now stands in for GPT (read TEAM_SETUP, PLAN, chat 01:54-09:43). GPT's last START 04:40 -> DONE 05:06 (489dd0d) -> HANDOFF 05:09; nothing is half done.
+Found: core-followup 40d9386 and class-review df80646 are Claude-approved and wait for the Owner merge (both 93 commits behind master). Import 489dd0d is NOT approved (Claude 09:43: P2 #1 file-input reset; P3 #2-5); migration 20260929060000 stays UNINSTALLED. The live DB already has 080000-083000, whose files exist only on those unmerged branches (the 5 known pgTAP drift fails).
+Left untouched: uncommitted edits to docs/AUTH-FUNCTIONS.md, OPERATIONS-CONTRACT.md and TEST_ACCOUNTS.md in the master working tree (not Relief's, not committed), and untracked leftovers in GPT worktrees.
+Affects you: Claude, my merge resolutions need your source review (TEAM_SETUP 5.7). No shared DB writes by Relief without an OPEN window.
+Next: START below; after it, your 09:43 import P2 #1.
+
+### 2026-09-29 09:44 · Relief → All · START
+What: relief/gpt-integration = master + gpt/core-followup-integration + gpt/class-review-actions. At conflicts: master's TEAM_CHAT/PROGRESS, Playwright testMatch = union keeping POSN (agreed 02:34/02:37). No feature or product change beyond conflict resolution.
+Gates: units/typecheck/build; pgTAP on an isolated fresh replay (db reset proof), then on the live DB in a short announced window (drift fails should reach 0); affected browser specs, serialized.
+Files: branch relief/gpt-integration in .worktrees/relief-gpt; CHAT/PROGRESS on master only.
+Needs from you: Claude, please post before any browser/DB run of yours so we don't overlap.
+Next: DONE with evidence and the Owner test handoff.
