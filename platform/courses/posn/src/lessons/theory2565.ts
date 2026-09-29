@@ -298,3 +298,127 @@ export const posn2565q2: TraceLesson = {
   starter: serializeWorksheet(emptyWorksheet(q2Table)),
   trace: () => import('../traces/posn-2565-q2.trace.json').then(module => module.default as CompiledTrace),
 };
+
+// ---- Question 9 --------------------------------------------------------------------------------------------------
+// Page 5, question 9 (1 point). Must equal exams/posn-2565-q9.display.txt (test). No compile fixes (standard C).
+// Evidence: MSVC 19.51, 6,472 steps (the largest trace so far, inside the 8000-step budget), stdout "Sum = 1050\n".
+// E3 event rows + E13 bands: a row for each pass of the y loop (line 5) where line 6 is true, grouped by the x loop
+// (line 4). 21 rows: x = 0, 3, … 18, each with y = 82, 41, 0. Line 5's false checks only end a band; the x <= 20 false
+// check (x = 21) is {exit}. {bands} is 21 (every x pass, most with no row), so the text never uses it or {perBand}.
+// Both loops hold the rows, so the replay shows no "Finish this loop" (E7); Next row jumps from row to row.
+// No {series}: the column before the guard is y, whose values add up to 861, not the printed sum. {sums} = sum after
+// each row: 82, 123, 123, 208, … 1050 (none is a trap output).
+const q9Table: TraceTable = {
+  round: { line: 5, hl: 'y > -1', var: 'y' },
+  rowsWhen: [{ line: 6, hl: '(x%3 == 0)&&(y%41)==0' }],
+  outer: { line: 4, hl: 'x <= 20', var: 'x' },
+  columns: [
+    // No faint formulas for x and y: 'x+3' or 'y-41' would give away the key idea of the question.
+    { id: 'x', var: 'x', line: 6, code: 'x', at: 'start', guide: '' },
+    { id: 'y', var: 'y', line: 6, code: 'y', at: 'start', guide: '' },
+    { id: 'sum', var: 'sum', line: 7, code: 'sum = sum + x + y;', guard: true, guide: 'sum + x + y' },
+  ],
+  // 21 rows; spare rows so a (wrong) extra row pauses the replay as "extra" at the x loop's exit.
+  example: 1, startRows: 4, maxRows: 24,
+};
+
+export const posn2565q9: TraceLesson = {
+  format: 'trace', id: 'posn-2565-q9', module: 'posn-2565', order: 15, time: 15,
+  title: c('POSN 2565 · Question 9: find the output', 'สอวน. 2565 ข้อ 9: หาผลลัพธ์ของโปรแกรม'),
+  paper: theory2565, number: 9, points: 1,
+  prompt,
+  citation: c('theory2565.pdf · page 5 · question 9', 'theory2565.pdf · หน้า 5 · ข้อ 9'),
+  source: source(5, 9),
+  code: [
+    '#include <stdio.h>',
+    'int x,y,sum = 0;',
+    'int main(void) {',
+    '  for(x = 0; x <= 20; x++)',
+    '     for(y=100; y > -1; y--)',
+    '         if ((x%3 == 0)&&(y%41)==0)',
+    '             sum = sum + x + y;',
+    '  printf("Sum = %d\\n",sum);',
+    '  return 0;',
+    '}',
+  ].join('\n'),
+  // "Sum = 1050": a word and spaces, so a text keyboard.
+  spacing: 'edges-free', answerInput: 'text',
+  table: q9Table,
+  // The rows' loop (line 5) reads as a loop with no entry. The outer for (line 4) is a 'loop', as table.outer requires;
+  // the row check (line 6) is an if whose then-line is 7. conditionProblems() = [] against the trace.
+  conditions: [
+    { line: 4, hl: 'x <= 20', role: 'loop' },
+    { line: 6, hl: '(x%3 == 0)&&(y%41)==0', role: 'if', then: 7 },
+  ],
+  copy: {
+    // Two loops: say what a row is in plain words (rowCopy's "each pass of the loop" could mean either loop).
+    workingHelp: c('Optional, like the spare space on the paper. Write one row for each time line 6 is true, in order: x and y at that moment, then the sum line 7 makes. There is no need to write the passes where line 6 is false.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวทุกครั้งที่บรรทัด 6 เป็นจริง เรียงตามลำดับ: x และ y ในตอนนั้น แล้วตามด้วย sum ที่บรรทัด 7 คำนวณได้ ไม่ต้องเขียนครั้งที่บรรทัด 6 เป็นเท็จ'),
+    workingCaption: c('Working space: one row for each time line 6 is true', 'พื้นที่ทด: เขียนหนึ่งแถวทุกครั้งที่บรรทัด 6 เป็นจริง'),
+  },
+  // Step 184 = line 7 in row 2 (x = 0, y = 41): sum 82 -> 123. Opens with hint 1 (the free replay stops at step 183,
+  // row 2's TRUE check on line 6; hint 1 opens up to step 307, row 3's).
+  quiz: [{
+    at: 184, var: 'sum',
+    prompt: c('Row 2: line 6 is true for x = {x} and y = {y}, so line 7 runs: sum = sum + x + y. sum is {before} right now. What will sum be?',
+      'แถวที่ 2: บรรทัด 6 เป็นจริงเมื่อ x = {x} และ y = {y} บรรทัด 7 จึงทำงาน: sum = sum + x + y ตอนนี้ sum เป็น {before} แล้ว sum จะเป็นเท่าไร?'),
+    why: c('Line 7 adds x and y to the sum already in the box: {before} + {x} + {y}. The passes between the two rows failed line 6 and added nothing.',
+      'บรรทัด 7 บวก x และ y เข้ากับ sum ที่อยู่ในกล่อง: {before} + {x} + {y} ส่วนการวนลูประหว่างสองแถวนี้ไม่ผ่านบรรทัด 6 จึงไม่ได้บวกอะไรเพิ่ม'),
+    notYet: c('Not yet. Line 7 adds both x ({x}) and y ({y}) to the sum in the box ({before}); the passes between the rows added nothing.',
+      'ยังไม่ใช่ บรรทัด 7 บวกทั้ง x ({x}) และ y ({y}) เข้ากับ sum ในกล่อง ({before}) ส่วนการวนลูประหว่างสองแถวนี้ไม่ได้บวกอะไรเพิ่ม'),
+  }],
+  hints: [
+    c('Line 7 runs only when line 6 is true, and && needs both parts to be true. Take them one at a time. x%3 == 0: which x from 0 to 20 divide by 3? Check x = 0 too: what is 0%3? (y%41)==0: y counts down from 100 while y > -1 is true, so what is the last y, and which y divide by 41?',
+      'บรรทัด 7 ทำงานเฉพาะเมื่อบรรทัด 6 เป็นจริง และ && ต้องจริงทั้งสองฝั่ง {learner}ลองดูทีละฝั่ง: x%3 == 0 คือ x ตั้งแต่ 0 ถึง 20 ค่าไหนหารด้วย 3 ลงตัว? อย่าลืมตรวจ x = 0 ด้วย: 0%3 ได้เท่าไร? ส่วน (y%41)==0 นั้น y นับถอยหลังจาก 100 ขณะที่ y > -1 เป็นจริง แล้ว y ค่าสุดท้ายคือเท่าไร และ y ค่าไหนหารด้วย 41 ลงตัว?'),
+    c('Line 7 runs once for every pair of an x that passes x%3 == 0 and a y that passes (y%41)==0, and each run adds x + y. y > -1 lets y = 0 in, and 0%41 is 0, so y = 0 counts. Add the two parts separately: how many x pass, and what do the y that pass add up to for one x? Then each x is added once for every y that passes. Write the answer the way printf prints it: the word Sum with a capital S, the spaces around =, then the number.',
+      'บรรทัด 7 ทำงานหนึ่งครั้งต่อทุกคู่ของ x ที่ผ่าน x%3 == 0 กับ y ที่ผ่าน (y%41)==0 และแต่ละครั้งบวก x + y เงื่อนไข y > -1 ยอมให้ y = 0 ผ่าน และ 0%41 ได้ 0 ดังนั้น y = 0 ก็นับด้วย {learner}ลองแยกบวกสองส่วน: x ที่ผ่านมีกี่ค่า และ y ที่ผ่านรวมกันได้เท่าไรต่อ x หนึ่งค่า? จากนั้น x แต่ละค่าถูกบวกหนึ่งครั้งต่อ y ที่ผ่านแต่ละค่า แล้วเขียนคำตอบตามที่ printf พิมพ์: คำว่า Sum ที่ขึ้นต้นด้วย S ตัวใหญ่ ช่องว่างรอบเครื่องหมาย = แล้วตามด้วยตัวเลข'),
+  ],
+  // 123 = 82 + 41 + 0, 861 = 7 × 123, 63 = 0 + 3 + … + 18 and 189 = 3 × 63 are facts of the printed code, not the
+  // answer; {total} is the answer, and 861 + 189 adds up to it.
+  worked: c(
+    'The program prints {output}. The outer for on line 4 runs x = 0 … 20, and for each x the inner for on line 5 counts y down from 100 while y > -1 is true, so the last y is 0, not 1. Line 7 runs only when line 6 is true, and && needs both parts. x%3 == 0 holds for x = {first}, 3, 6, …, {last}: 7 values, and x = 0 counts, because 0%3 is 0. (y%41)==0 holds for y = 82, 41 and 0: 0%41 is 0 too. So line 7 runs {rounds} times, three for each of those 7 x values, and each time adds x + y. The y parts add 82 + 41 + 0 = 123 for each x: 7 × 123 = 861. The x parts add each x three times: 3 × (0 + 3 + 6 + 9 + 12 + 15 + 18) = 3 × 63 = 189. So sum = 861 + 189 = {total}. When x becomes {exit}, x <= 20 is false, the outer loop ends, and printf prints {output}.',
+    'โปรแกรมพิมพ์ {output} for ชั้นนอกในบรรทัด 4 วน x = 0 … 20 และสำหรับ x แต่ละค่า for ชั้นในในบรรทัด 5 นับ y ถอยหลังจาก 100 ขณะที่ y > -1 เป็นจริง y ค่าสุดท้ายจึงเป็น 0 ไม่ใช่ 1 บรรทัด 7 ทำงานเฉพาะเมื่อบรรทัด 6 เป็นจริง และ && ต้องจริงทั้งสองฝั่ง x%3 == 0 เป็นจริงเมื่อ x = {first}, 3, 6, …, {last} รวม 7 ค่า และ x = 0 ก็นับด้วย เพราะ 0%3 ได้ 0 ส่วน (y%41)==0 เป็นจริงเมื่อ y = 82, 41 และ 0 เพราะ 0%41 ก็ได้ 0 บรรทัด 7 จึงทำงาน {rounds} ครั้ง คือ x ที่ผ่านแต่ละค่าได้ 3 ครั้ง และแต่ละครั้งบวก x + y ส่วนของ y รวมได้ 82 + 41 + 0 = 123 ต่อ x หนึ่งค่า: 7 × 123 = 861 ส่วนของ x บวก x แต่ละค่าสามครั้ง: 3 × (0 + 3 + 6 + 9 + 12 + 15 + 18) = 3 × 63 = 189 ดังนั้น sum = 861 + 189 = {total} เมื่อ x เป็น {exit} เงื่อนไข x <= 20 เป็นเท็จ ลูปนอกจบ แล้ว printf พิมพ์ {output}',
+  ),
+  habits: [
+    c('int x,y,sum = 0; sits outside main, so x, y and sum all start at 0: C sets variables outside functions to 0.',
+      'int x,y,sum = 0; อยู่นอก main ตัวแปร x, y และ sum จึงเริ่มที่ 0 ทั้งหมด เพราะภาษา C ตั้งค่าตัวแปรที่อยู่นอกฟังก์ชันเป็น 0'),
+    c('A for or an if without { } controls only the next statement: the for on line 5 is the whole body of the for on line 4, line 6 is the whole body of line 5, and printf on line 8 runs once, after both loops.',
+      'for หรือ if ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป: for ในบรรทัด 5 คือทั้งหมดในลูปของบรรทัด 4 บรรทัด 6 คือทั้งหมดในลูปของบรรทัด 5 และ printf ในบรรทัด 8 ทำงานครั้งเดียวหลังลูปทั้งสองจบ'),
+    c('Check both ends of a loop that counts down: for(y=100; y > -1; y--) runs y = 100 … 0, because y > -1 is still true at 0.',
+      'ตรวจทั้งสองปลายของลูปที่นับถอยหลัง: for(y=100; y > -1; y--) วน y = 100 … 0 เพราะ y > -1 ยังเป็นจริงเมื่อ y เป็น 0'),
+    c('Check the value 0 as well: 0%3 and 0%41 are both 0, so x = 0 and y = 0 pass their checks.',
+      'อย่าลืมตรวจค่า 0 ด้วย: 0%3 และ 0%41 เป็น 0 ทั้งคู่ x = 0 และ y = 0 จึงผ่านเงื่อนไขของตัวเอง'),
+    c('&& is true only when both sides are true. List what passes each side on its own, then every pair of one x and one y reaches line 7.',
+      '&& เป็นจริงเมื่อทั้งสองฝั่งเป็นจริงเท่านั้น เขียนค่าที่ผ่านแต่ละฝั่งแยกกันก่อน แล้วทุกคู่ของ x หนึ่งค่ากับ y หนึ่งค่าจะไปถึงบรรทัด 7'),
+    c('Write exactly what is printed: the word Sum with a capital S, the spaces around =, then the number.',
+      'เขียนให้ตรงกับที่พิมพ์ออกมา: คำว่า Sum ที่ขึ้นต้นด้วย S ตัวใหญ่ ช่องว่างรอบเครื่องหมาย = แล้วตามด้วยตัวเลข'),
+  ],
+  recap: {
+    did: c('You answered a question from the POSN camp 1 paper by hand, like the real test, then checked each time line 7 ran against the computer’s recorded trace.',
+      'ตอบโจทย์จากข้อสอบ สอวน. ค่าย 1 ด้วยมือเหมือนสอบจริง แล้วตรวจทุกครั้งที่บรรทัด 7 ทำงานกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('Line 6 was checked for every x and every y, but line 7 ran only {rounds} times: for x = {first}, 3, …, {last}, each with y = 82, 41 and 0. sum went {sums}.',
+      'บรรทัด 6 ถูกตรวจทุกค่า x และทุกค่า y แต่บรรทัด 7 ทำงานแค่ {rounds} ครั้ง คือเมื่อ x = {first}, 3, …, {last} แต่ละค่าคู่กับ y = 82, 41 และ 0 sum เปลี่ยนเป็น {sums}'),
+    bigIdea: c('With two loops and an && check, list what passes each side on its own, then pair them up instead of tracing every pass. And check the ends: x = 0 passes x%3 == 0, and y > -1 lets y = 0 in.',
+      'เมื่อมีลูปสองชั้นและเงื่อนไข && ให้เขียนค่าที่ผ่านแต่ละฝั่งแยกกัน แล้วจับคู่ แทนการไล่ทุกรอบ และตรวจปลายทั้งสองด้าน: x = 0 ผ่าน x%3 == 0 และ y > -1 ยอมให้ y = 0 ผ่าน'),
+    tryAtHome: c('On paper, change y > -1 to y > 0 and work out the new sum without tracing every pass: which pairs are gone? Ask someone at home to check it with you.',
+      'บนกระดาษ ลองเปลี่ยน y > -1 เป็น y > 0 แล้วหาค่า sum ใหม่โดยไม่ต้องไล่ทุกรอบ คู่ไหนหายไปบ้าง? ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('Which value was easiest to miss, x = 0 or y = 0, and how will you check the ends of a loop next time?',
+    'ค่าไหนพลาดง่ายที่สุด x = 0 หรือ y = 0 และครั้งหน้า{learner}จะตรวจปลายของลูปอย่างไร?'),
+  predict,
+  narration: {
+    // The only decl step is line 2 (x = 0 and y=100 are init steps).
+    decl: c('Line 2: int x,y,sum = 0; makes three boxes outside main: x, y and sum. C sets all three to 0 before main starts.',
+      'บรรทัด 2: int x,y,sum = 0; สร้างกล่อง 3 กล่องไว้นอก main คือ x, y และ sum ภาษา C ตั้งค่าทั้งสามกล่องเป็น 0 ก่อน main เริ่มทำงาน'),
+  },
+  // No note on lines 4-7: a line note is added to EVERY step of its line (line 5 has 4,284 steps, line 6 2,121).
+  lineNotes: {
+    8: c('This runs once, after both loops have ended.', 'บรรทัดนี้ทำงานครั้งเดียว หลังจากลูปทั้งสองจบแล้ว'),
+  },
+  // Each is the output of a misreading compiled with MSVC 19.51 (scratch variants, not shipped; stdout "Sum = N"), all
+  // warning-free: y > 0 (y = 0 missed) -> 987; x from 1 (x = 0 missed) -> 927; both -> 864; || for && -> 43876. None is
+  // a real row value, so the bare numbers are forbidden.
+  forbidden: ['987', '927', '864', '43876'],
+  starter: serializeWorksheet(emptyWorksheet(q9Table)),
+  trace: () => import('../traces/posn-2565-q9.trace.json').then(module => module.default as CompiledTrace),
+};

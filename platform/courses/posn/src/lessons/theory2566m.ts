@@ -252,3 +252,146 @@ export const posn2566mq6: TraceLesson = {
   starter: serializeWorksheet(emptyWorksheet(q6Table)),
   trace: () => import('../traces/posn-2566m-q6.trace.json').then(module => module.default as CompiledTrace),
 };
+
+// ---- Question 5 --------------------------------------------------------------------------------------------------
+// Page 6, question 5 (5 points). Monospaced font: indents 2 / 5 / 9 and the blank line 6 copied exactly as printed; the
+// paper numbers its lines 1-18 itself. Must equal exams/posn-2566m-q5.display.txt. No compile fixes.
+// Evidence: MSVC 19.51, 151 steps, stdout five lines "  A  F  K  P  U  Z" … "  E  J  O  T  Y  D".
+// E13 bands: rows = the 30 rounds of the inner for (line 10), grouped by the outer for (line 8, y = 1 … 5). Its false
+// checks only end a band; the outer y<=5 false check (y = 6) is {exit}. The sheet holds 12 rounds (Owner, 29 Sep: "spot
+// the pattern", like 2564 Q1), so the recap compares those 12. ch_print is a char: letter input for the cells and quiz.
+// Both loops hold the rows, so the replay shows no "Finish this loop" (E7).
+// Facts: {bands} 5, {perBand} 6, {rounds} 30, {first} 1 and {last} 5 (the y column), {exit} 6.
+const q5Table: TraceTable = {
+  round: { line: 10, hl: 'x <=6', var: 'x' },
+  outer: { line: 8, hl: 'y<=5', var: 'y' },
+  columns: [
+    { id: 'y', var: 'y', line: 10, code: 'y', at: 'start', guide: '' },
+    { id: 'x', var: 'x', line: 10, code: 'x', at: 'start', guide: 'x++' },
+    // No faint formula: 'ch_print + 5' leads to the no-%26 trap, and line 12 itself does not fit in the box.
+    { id: 'ch_print', var: 'ch_print', line: 12, code: 'ch_print = ch+((int)(y+(x-1)*5 - 1)%26);', guard: true, guide: '' },
+  ],
+  example: 1, startRows: 4, maxRows: 12,
+};
+
+export const posn2566mq5: TraceLesson = {
+  format: 'trace', id: 'posn-2566m-q5', module: 'posn-2566m', order: 18, time: 25,
+  title: c('POSN 2566 midterm (unofficial translation) · Question 5: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 5: หาผลลัพธ์ของโปรแกรม'),
+  paper: theory2566m, number: 5, points: 5,
+  // The paper's own words: "5. Find the output of the following program (5 points)".
+  prompt: c('Find the output of the following program.', 'จงหาผลลัพธ์ของโปรแกรมต่อไปนี้ (แปลจากโจทย์ฉบับภาษาอังกฤษ)'),
+  citation: c('theory2566m-unofficial.pdf · page 6 · question 5', 'theory2566m-unofficial.pdf · หน้า 6 · ข้อ 5'),
+  source: source(6, 5),
+  code: [
+    '#include <stdio.h>',
+    'int ch_count;',
+    "char ch = 'A';",
+    'char ch_print;',
+    'int main(void) {',
+    '',
+    '  ch_count = 5;',
+    '  for(int y=1;y<=5;y++)',
+    '  {',
+    '     for(int x = 1; x <=6 ;x++)',
+    '     {',
+    '         ch_print = ch+((int)(y+(x-1)*5 - 1)%26);',
+    '         printf("  %c",ch_print);',
+    '     }',
+    '     printf("\\n");',
+    '  }',
+    '  return 0;',
+    '}',
+  ].join('\n'),
+  // Five lines of letters with two spaces before each: a text keyboard. The spaces at the start of a line never
+  // count (edges-free, Owner 29 Sep); the two between the letters do.
+  spacing: 'edges-free', answerInput: 'text',
+  table: q5Table,
+  // The table loop (line 10) needs no entry; the outer for (line 8) is a 'loop', as table.outer requires.
+  conditions: [{ line: 8, hl: 'y<=5', role: 'loop' }],
+  copy: {
+    workingHelp: c('Optional, like the spare space on the paper. One row for each round of the loop on line 10 (one letter): y and x as the round starts, then the letter line 12 puts in ch_print. This program prints too many letters to write them all: fill in the first few rounds, spot the pattern, then work out the rest.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 10 (ตัวอักษรหนึ่งตัว): y และ x ตอนเริ่มรอบ แล้วตามด้วยตัวอักษรที่บรรทัด 12 ใส่ลงใน ch_print โปรแกรมนี้พิมพ์ตัวอักษรเยอะเกินกว่าจะเขียนครบ ให้เขียนสองสามรอบแรก หาแบบรูป แล้วคิดส่วนที่เหลือ'),
+    // Rendered as plain text (a table caption, not Prose), so no code token in it.
+    workingCaption: c('Working space: one row for each round of the loop on line 10', 'พื้นที่ทด: หนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 10'),
+    maxRounds: c('The sheet has room for {n} rounds: enough to see the pattern.', 'กระดาษมีที่สำหรับ {n} รอบ พอให้เห็นแบบรูป'),
+    // Inner spaces count: the answer box says where the spaces go. Plain text (not Prose), so no code token in it.
+    answerHelp: c('Write exactly what it prints, one line for each printed line. Two spaces go before every letter: the spaces between the letters count, the ones at the start of a line don’t.',
+      'เขียนให้ตรงกับที่พิมพ์ออกมา หนึ่งบรรทัดต่อหนึ่งบรรทัดที่พิมพ์ ตัวอักษรทุกตัวมีช่องว่างสองช่องนำหน้า ช่องว่างระหว่างตัวอักษรนับด้วย ส่วนช่องว่างที่ต้นบรรทัดไม่นับ'),
+    // "The loop" alone could be read as the outer for: these are the rounds of the inner one.
+    paperVsComputerPart: c('Your paper vs the computer’s first {rows} rounds: {same} of {rows} match. The loop on line 10 ran {total} rounds in all.',
+      'กระดาษเทียบกับ {rows} รอบแรกของคอมพิวเตอร์: ตรงกัน {same} จาก {rows} รอบ ลูปในบรรทัด 10 วนทั้งหมด {total} รอบ'),
+    // The quiz answer is a letter: quoted, so "Yes: 'F'." never reads as a word.
+    quizRight: c("Yes: '{value}'.", "ใช่แล้ว: '{value}'"),
+  },
+  // Step 12 = line 12 in round 2 (y = 1, x = 2): ch_print 'A' -> 'F'. The likely slips are 'B' (+1 per x, the rows and
+  // columns swapped) and 'G' (the - 1 missed). Opens with hint 1 (the free replay stops at step 11, the start of
+  // round 2; hint 1 opens up to step 15, the start of round 3).
+  quiz: [{
+    at: 12, var: 'ch_print',
+    prompt: c("Round 2: y is {y} and x is {x}. ch_print is '{before}' right now. Line 12 runs: ch_print = ch+((int)(y+(x-1)*5 - 1)%26), and ch is '{ch}'. What will ch_print be?",
+      "รอบที่ 2: y เป็น {y} และ x เป็น {x} ตอนนี้ ch_print เป็น '{before}' บรรทัด 12 ทำงาน: ch_print = ch+((int)(y+(x-1)*5 - 1)%26) และ ch เป็น '{ch}' ch_print จะเป็นตัวอักษรอะไร?"),
+    why: c("Here y+(x-1)*5 - 1 is {y}+({x}-1)*5 - 1. That is less than 26, so %26 leaves it as it is, and ch_print is '{ch}' moved that many letters on. Each next x moves 5 letters further.",
+      "ตอนนี้ y+(x-1)*5 - 1 คือ {y}+({x}-1)*5 - 1 ซึ่งน้อยกว่า 26 %26 จึงไม่เปลี่ยนค่า ch_print จึงเป็น '{ch}' ที่เลื่อนไปเท่านั้นตัว และ x ค่าถัดไปแต่ละค่าจะเลื่อนไปอีก 5 ตัว"),
+    notYet: c("Not yet. Use y and x as they are in the memory boxes now: work out y+(x-1)*5 - 1 first (the * before the -), then count that many letters on from '{ch}'.",
+      "ยังไม่ใช่ ใช้ค่า y และ x ที่อยู่ในกล่องความจำตอนนี้ คิด y+(x-1)*5 - 1 ก่อน (คูณก่อนลบ) แล้วนับจาก '{ch}' ไปเท่านั้นตัว"),
+  }],
+  hints: [
+    c("Start with the example round (y = 1, x = 1). Line 12 works out y+(x-1)*5 - 1 (the * before the -), keeps the remainder after dividing by 26 (%26), and moves that many letters on from ch, which holds 'A'. The (int) changes nothing here, and ch_count is never used. Line 13 then prints two spaces and the letter. For each y, the for on line 10 runs x = 1 … 6. How much does the next x add to the number, and when does line 15 start a new line?",
+      "{learner}ลองเริ่มจากรอบตัวอย่าง (y = 1, x = 1): บรรทัด 12 คิด y+(x-1)*5 - 1 (คูณก่อนลบ) แล้วเอาเศษจากการหารด้วย 26 (%26) และเลื่อนจาก ch ซึ่งเก็บ 'A' ไปเท่านั้นตัว ส่วน (int) ไม่ได้เปลี่ยนอะไร และไม่มีบรรทัดไหนใช้ ch_count เลย จากนั้นบรรทัด 13 พิมพ์ช่องว่างสองช่องแล้วตามด้วยตัวอักษร สำหรับ y แต่ละค่า for ในบรรทัด 10 วน x = 1 … 6 แล้ว x ค่าถัดไปทำให้ตัวเลขเพิ่มขึ้นเท่าไร และบรรทัด 15 ขึ้นบรรทัดใหม่เมื่อไร?"),
+    c("Too many rounds to write them all: fill in the first few, then spot the pattern. Along a line, x goes up by 1, so the number goes up by 5. Each new y adds 1, so each line starts one letter later than the line before. In the last column x = 6: once the number reaches 26, %26 takes 26 away, so the letter starts again from 'A'. Line 15 is outside the { } of the inner loop, so the output has one line for each y. Write every line the way printf prints it: two spaces before every letter.",
+      "รอบเยอะเกินกว่าจะเขียนครบ ให้เขียนสองสามรอบแรก แล้วหาแบบรูป ในบรรทัดเดียวกัน x เพิ่มทีละ 1 ตัวเลขจึงเพิ่มทีละ 5 ส่วน y ที่เพิ่มขึ้น 1 ทำให้แต่ละบรรทัดเริ่มช้ากว่าบรรทัดก่อนหนึ่งตัวอักษร ในคอลัมน์สุดท้าย x = 6: เมื่อตัวเลขถึง 26 แล้ว %26 จะหัก 26 ออก ตัวอักษรจึงเริ่มใหม่จาก 'A' บรรทัด 15 อยู่นอก { } ของลูปใน ผลลัพธ์จึงมีหนึ่งบรรทัดต่อ y หนึ่งค่า แล้วเขียนทุกบรรทัดตามที่ printf พิมพ์: ช่องว่างสองช่องหน้าตัวอักษรทุกตัว"),
+  ],
+  // No {series} (the column before the guard is x) and no {output} (its " / " joins would hide the double spaces): the
+  // five lines are shown under the text as printed. Round 12 (y = 2, x = 6) is where %26 first wraps; the worked
+  // arithmetic for it is checkable against the end of the second printed line.
+  worked: c(
+    "The outer for on line 8 runs y = {first} … {last}, and for each y the inner for on line 10 runs x = 1 … 6: {bands} × {perBand} = {rounds} rounds, one letter each. Line 12 works out y+(x-1)*5 - 1, keeps the remainder after dividing by 26 (%26), and moves that many letters on from ch, which holds 'A'. The (int) changes nothing here, and ch_count is never used. Along a line x goes up by 1, so the number goes up by 5 and the letter moves 5 on. Each new y adds 1, so each line starts one letter later than the line before: the letters run down the columns. In the last column x = 6, so the number is y + 24, which is 26 or more from y = 2 on, and %26 takes 26 away. Round 12 (y = 2, x = 6) gives 2+(6-1)*5 - 1 = 26, and 26%26 = 0, so it prints ch itself. Line 13 prints two spaces before every letter, and line 15, after the inner loop, ends the line. When y becomes {exit}, y<=5 is false, the loop ends, and the program has printed {bands} lines, one for each y:",
+    "for ชั้นนอกในบรรทัด 8 วน y = {first} … {last} และสำหรับ y แต่ละค่า for ชั้นในในบรรทัด 10 วน x = 1 … 6: {bands} × {perBand} = {rounds} รอบ รอบละหนึ่งตัวอักษร บรรทัด 12 คิด y+(x-1)*5 - 1 เอาเศษจากการหารด้วย 26 (%26) แล้วเลื่อนจาก ch ซึ่งเก็บ 'A' ไปเท่านั้นตัว ส่วน (int) ไม่ได้เปลี่ยนอะไร และไม่มีบรรทัดไหนใช้ ch_count ในบรรทัดเดียวกัน x เพิ่มทีละ 1 ตัวเลขจึงเพิ่มทีละ 5 และตัวอักษรเลื่อนไปทีละ 5 ตัว y ที่เพิ่มขึ้น 1 ทำให้แต่ละบรรทัดเริ่มช้ากว่าบรรทัดก่อนหนึ่งตัวอักษร ตัวอักษรจึงเรียงลงตามคอลัมน์ ในคอลัมน์สุดท้าย x = 6 ตัวเลขจึงเป็น y + 24 ซึ่งถึง 26 ขึ้นไปตั้งแต่ y = 2 และ %26 หัก 26 ออก รอบที่ 12 (y = 2, x = 6) ได้ 2+(6-1)*5 - 1 = 26 และ 26%26 = 0 จึงพิมพ์ตัวอักษรใน ch เอง บรรทัด 13 พิมพ์ช่องว่างสองช่องหน้าตัวอักษรทุกตัว และบรรทัด 15 ซึ่งอยู่หลังลูปใน ขึ้นบรรทัดใหม่ เมื่อ y เป็น {exit} เงื่อนไข y<=5 เป็นเท็จ ลูปจบ และโปรแกรมพิมพ์ครบ {bands} บรรทัด บรรทัดละหนึ่งค่า y:",
+  ),
+  habits: [
+    c('for(int y=1;y<=5;y++) runs {bands} passes, and for(int x = 1; x <=6 ;x++) runs {perBand} rounds inside each pass: {bands} × {perBand} = {rounds} rounds, one letter each. The inner x changes fastest.',
+      'for(int y=1;y<=5;y++) วน {bands} ครั้ง และ for(int x = 1; x <=6 ;x++) วน {perBand} รอบในแต่ละครั้ง: {bands} × {perBand} = {rounds} รอบ รอบละหนึ่งตัวอักษร x ของลูปในเปลี่ยนเร็วที่สุด'),
+    c('int y and int x in the for lines make a y and an x that exist only inside their for loops. The replay keeps their boxes after the loops only so you can see the last values.',
+      'int y และ int x ในบรรทัด for สร้างตัวแปร y และ x ที่มีอยู่เฉพาะในลูป for ของตัวเอง รีเพลย์ยังแสดงกล่องทั้งสองหลังลูปจบไว้ให้ดูค่าสุดท้ายเท่านั้น'),
+    c("In ASCII, the letter code computers use, capital letters are numbered in order, so a letter plus a number moves that many letters on: 'A' + 2 is 'C'.",
+      "ใน ASCII ซึ่งเป็นรหัสตัวอักษรที่คอมพิวเตอร์ใช้ ตัวอักษรพิมพ์ใหญ่มีรหัสเรียงตามลำดับ ตัวอักษรบวกตัวเลขจึงเลื่อนไปเท่านั้นตัว: 'A' + 2 คือ 'C'"),
+    c("% gives the remainder after dividing. A number %26 is always 0 to 25, so the letter never goes past 'Z': it starts again from 'A'.",
+      "เครื่องหมาย % ให้เศษจากการหาร ตัวเลขใด ๆ %26 ได้ 0 ถึง 25 เสมอ ตัวอักษรจึงไม่เลย 'Z' แต่เริ่มใหม่จาก 'A'"),
+    c('Find the braces before you trace: line 15 comes after the } of the inner loop, so it runs once for each y and ends one printed line.',
+      'หาวงเล็บปีกกาก่อนไล่โค้ด: บรรทัด 15 อยู่หลัง } ของลูปใน จึงทำงานครั้งเดียวต่อ y หนึ่งค่า และจบบรรทัดที่พิมพ์ไปหนึ่งบรรทัด'),
+    c('Write exactly what is printed: printf("  %c",ch_print); puts two spaces before every letter. The spaces at the start of a line don’t count in this practice, but the two spaces between the letters do.',
+      'เขียนให้ตรงกับที่พิมพ์ออกมา: printf("  %c",ch_print); เว้นสองช่องหน้าตัวอักษรทุกตัว ช่องว่างที่ต้นบรรทัดไม่นับในแบบฝึกนี้ แต่ช่องว่างสองช่องระหว่างตัวอักษรนับด้วย'),
+  ],
+  recap: {
+    did: c('You answered a camp 1 midterm question by hand, like the real test, then checked the first rounds against the computer’s recorded trace.',
+      'ตอบโจทย์ข้อสอบกลางค่าย 1 สอวน. ด้วยมือเหมือนสอบจริง แล้วตรวจรอบแรก ๆ กับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('The inner loop ran {perBand} rounds for each of the {bands} values of y: {rounds} letters in all. Along a line each letter was 5 on from the one before, each line started one letter after the line before, and from y = 2 on, %26 took the last letter of the line past Z, back to the start of the alphabet.',
+      'ลูปในวน {perBand} รอบสำหรับ y แต่ละค่า ทั้งหมด {bands} ค่า รวม {rounds} ตัวอักษร ในบรรทัดเดียวกันตัวอักษรแต่ละตัวห่างจากตัวก่อนหน้า 5 ตัว แต่ละบรรทัดเริ่มถัดจากบรรทัดก่อนหนึ่งตัวอักษร และตั้งแต่ y = 2 เป็นต้นไป %26 ทำให้ตัวอักษรสุดท้ายของบรรทัดเลย Z แล้ววนกลับไปต้นตัวอักษร'),
+    bigIdea: c('With a loop inside a loop, the inner variable changes fastest. Work out one line in full, then see how the next line shifts. And % keeps a number in range, so the letters wrap from Z back to A.',
+      'เมื่อมีลูปซ้อนอยู่ในลูป ตัวแปรของลูปในเปลี่ยนเร็วที่สุด คิดหนึ่งบรรทัดให้ครบก่อน แล้วดูว่าบรรทัดถัดไปเลื่อนไปอย่างไร และเครื่องหมาย % ทำให้ตัวเลขอยู่ในช่วง ตัวอักษรจึงวนจาก Z กลับไป A'),
+    tryAtHome: c('On paper, change the 5 in y+(x-1)*5 - 1 to 4 and write the first two lines. Which letters come out now? Ask someone at home to check them with you.',
+      'บนกระดาษ ลองเปลี่ยนเลข 5 ใน y+(x-1)*5 - 1 เป็น 4 แล้วเขียนสองบรรทัดแรก ตอนนี้ได้ตัวอักษรอะไรบ้าง? ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('Which part of line 12 was easiest to get wrong, and how will you check it next time?', 'ส่วนไหนของบรรทัด 12 ที่พลาดง่ายที่สุด และครั้งหน้า{learner}จะตรวจอย่างไร?'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  // Three decl steps (lines 2, 3 and 4): one narration.decl would replace all three, so lineNotes carry the detail.
+  narration: {},
+  // No note on lines 10, 12 or 13: a line note is added to EVERY step of its line, and those run in every round of the
+  // inner loop. Lines 2-4 and 7 run once; line 15 once for each y.
+  lineNotes: {
+    2: c('ch_count is made outside main, so C sets it to 0 before main starts.', 'กล่อง ch_count ถูกสร้างไว้นอก main ภาษา C จึงตั้งค่าเป็น 0 ก่อน main เริ่มทำงาน'),
+    3: c('ch holds the letter A and never changes.', 'กล่อง ch เก็บตัวอักษร A และไม่เปลี่ยนเลย'),
+    // The trace records ch_print as the char 0 here: its box shows no letter until line 12.
+    4: c('C sets ch_print to 0 before main starts. 0 is not a letter: line 12 puts the first letter in.', 'ภาษา C ตั้งค่า ch_print เป็น 0 ก่อน main เริ่มทำงาน ค่า 0 ไม่ใช่ตัวอักษร บรรทัด 12 จึงเป็นบรรทัดที่ใส่ตัวอักษรตัวแรก'),
+    7: c('ch_count is never used again: this line changes nothing that is printed.', 'ไม่มีบรรทัดไหนใช้ ch_count อีก บรรทัดนี้จึงไม่ได้เปลี่ยนสิ่งที่พิมพ์ออกมาเลย'),
+    15: c('This is after the inner loop, so it runs once for each y and starts a new line.', 'บรรทัดนี้อยู่หลังลูปใน จึงทำงานครั้งเดียวต่อ y หนึ่งค่า และขึ้นบรรทัดใหม่'),
+  },
+  // Each is a printed line (edges trimmed) of a misreading compiled with MSVC 19.51 (scratch variants, not shipped):
+  //   no %26 -> line 2 'B  G  L  Q  V  [' (its line 1 equals the true line 1, so only line 2 is forbidden); the two for
+  //   lines swapped -> six lines of five letters, the first 'A  B  C  D  E'.
+  //   Not forbidden: ((y+x-1)*5 - 1) prints the true line 5 first, and dropping the - 1 prints the true lines 2-5 first:
+  //   the first line of each is a real line.
+  forbidden: ['B  G  L  Q  V  [', 'A  B  C  D  E'],
+  starter: serializeWorksheet(emptyWorksheet(q5Table)),
+  trace: () => import('../traces/posn-2566m-q5.trace.json').then(module => module.default as CompiledTrace),
+};
