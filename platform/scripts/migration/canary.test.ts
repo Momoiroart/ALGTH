@@ -54,6 +54,9 @@ describe('canary: synthetic values never reach the output', () => {
     ['throw-object', failed('error internal_error')],
     ['load-failure', failed('error internal_error')],
     ['syntax', failed('error syntax_error')],
+    ['exit-listener', passed()],
+    ['end-write', passed(['suppressed.writes 2'])],
+    ['digit-count', failed('error unsafe_output')],
     ['run-folder', passed([], ['files 1'])],
     ['no-such-scenario', failed('error usage')],
   ])('%s', (scenario, expected) => {

@@ -90,7 +90,7 @@ describe('AdminSession', () => {
 describe('targets', () => {
   const temp = mkdtempSync(join(tmpdir(), 'migration-test-'));
   afterAll(() => rmSync(temp, { recursive: true, force: true }));
-  const places = { originals: join(temp, 'data'), realData: join(temp, 'real'), repo: join(temp, 'repo') };
+  const places = { originals: join(temp, 'data'), realData: join(temp, 'real'), repo: join(temp, 'repo'), synthetic: [temp] };
   mkdirSync(places.realData);
   const listed: Listed[] = [
     { name: 'real-data', kind: 'real-data', url: 'http://127.0.0.1:55321', anon_key: 'synthetic-anon-key-000001' },

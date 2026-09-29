@@ -6,7 +6,7 @@ import { parseCsv } from '../import/csv.ts';
 import { classRow, runStep, STEPS, type ApplyState, type Decisions, type Issue, type Step, type StepContext } from './apply.ts';
 import { isCode } from './codes.ts';
 import { MigrationError } from './errors.ts';
-import { PLACES, type Places } from './files.ts';
+import { isRealInputs, PLACES, type Places } from './files.ts';
 import type { Io } from './handler.ts';
 import { LAYOUT } from './layout.ts';
 import { Counts } from './output.ts';
@@ -15,7 +15,7 @@ import type { LoadPlan } from './project.ts';
 import { askCredentials, confirmProjectRef } from './prompt.ts';
 import { AdminSession } from './session.ts';
 import { TABS, VALIDATORS, type TabKey } from './tabs.ts';
-import { chooseTarget, checkMarker, isRealRun, loadAllowList } from './targets.ts';
+import { chooseTarget, checkMarker, loadAllowList } from './targets.ts';
 import { readDecisions } from './workbook.ts';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -32,8 +32,8 @@ function options(args: readonly string[], names: readonly string[]) {
 async function openProjectedRun(folderArg: string | undefined, places: Places) {
   if (!folderArg) throw new MigrationError('usage');
   const folder = await realpath(folderArg);
-  const realData = await realpath(places.realData).catch(() => places.realData);
-  const real = isRealRun(folder, { ...places, realData });
+  // Real by default: only a run folder under a synthetic root (the temp folder) counts as synthetic.
+  const real = await isRealInputs([folder], places);
   const planBytes = await readFile(join(folder, 'load-plan.json'));
   const plan = JSON.parse(planBytes.toString('utf8')) as LoadPlan;
   const manifest = JSON.parse(await readFile(join(folder, 'manifest.json'), 'utf8')) as { files?: { role: string; sha256: string }[] };

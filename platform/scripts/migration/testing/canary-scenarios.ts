@@ -53,12 +53,16 @@ const scenarios: Record<string, Scenario> = {
   async 'throw-object'(_io, marker) { throw { toString: () => marker, code: marker, message: marker, name: marker }; },
   async 'load-failure'() { await import('./canary-load-failure.ts'); },
   async syntax(_io, marker) { JSON.parse(`{"${marker}":`); },
+  // P3 #2 and #4: an exit listener that throws, end(chunk) on both streams, and a phone used as a count.
+  async 'exit-listener'(_io, marker) { process.on('exit', () => { throw leaky(marker); }); },
+  async 'end-write'(_io, marker) { process.stdout.end(`${marker}\n`); process.stderr.end(`rows 1\n${marker}\n`); },
+  async 'digit-count'() { new Counts().add('rows', 811111111); },
   // Files: contents may hold values (the workbook does), names never do.
   async 'run-folder'(io, marker, folder) {
     const input = join(folder, 'synthetic-input.csv'), out = join(folder, 'out');
     await writeFile(input, `a\n${marker}\n`);
     await mkdir(out, { recursive: true });
-    const places = { originals: join(folder, 'originals'), realData: join(folder, 'real-data'), repo: join(folder, 'repo') };
+    const places = { originals: join(folder, 'originals'), realData: join(folder, 'real-data'), repo: join(folder, 'repo'), synthetic: [folder] };
     const { folder: run } = await openRunFolder(out, [input], new Date('2026-10-01T12:30:00Z'), places);
     await writeFile(join(run, safeName('workbook.csv')), marker);
     io.out('files 1');

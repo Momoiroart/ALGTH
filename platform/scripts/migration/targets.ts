@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { MigrationError } from './errors.ts';
-import { isInside, PLACES, type Places } from './files.ts';
+import { PLACES, type Places } from './files.ts';
 import type { AdminSession, Target } from './session.ts';
 
 /**
@@ -52,5 +52,3 @@ export async function checkMarker(session: AdminSession, listed: Listed | null) 
   if (markers.length !== 1 || markers[0] !== listed.kind) throw new MigrationError('target_marker_missing');
 }
 
-/** A run folder under the real-data root holds a real projection. */
-export const isRealRun = (runFolder: string, places: Places = PLACES) => isInside(places.realData, runFolder);

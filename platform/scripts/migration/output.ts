@@ -2,8 +2,12 @@ import { isCode } from './codes.ts';
 import { MigrationError, type Failure } from './errors.ts';
 
 const DATE = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
-const COUNT_LINE = /^([a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*(?:\.\d{4}-\d{2}-\d{2})?) (\d+|<5)$/;
-const ERROR_LINE = /^error ([a-z][a-z0-9_]*)(?: sqlstate [0-9A-Z]{5})?(?: row \d+)?(?: column \d+)?$/;
+// Numbers are 0-9999999 with no leading zero (P3, Claude 22:28): a phone or an ID used as a count cannot print.
+const NUMBER = '(?:0|[1-9]\\d{0,6})';
+const COUNT_LINE = new RegExp(`^([a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)*(?:\\.\\d{4}-\\d{2}-\\d{2})?) (${NUMBER}|<5)$`);
+const ERROR_LINE = new RegExp(`^error ([a-z][a-z0-9_]*)(?: sqlstate [0-9A-Z]{5})?(?: row ${NUMBER})?(?: column ${NUMBER})?$`);
+/** The largest count or position that may print. */
+export const MAX_NUMBER = 9_999_999;
 
 /** A report key: registered codes joined by dots, optionally ending in a date for a by-date breakdown. */
 function keyParts(key: string) {
@@ -38,13 +42,13 @@ export function failureLine(failure: Failure): string {
 export class Counts {
   readonly #values = new Map<string, number>();
   add(key: string, by = 1) {
-    if (keyParts(key)?.dated !== false || !Number.isSafeInteger(by) || by < 0) throw new MigrationError('unsafe_output');
+    if (keyParts(key)?.dated !== false || !Number.isSafeInteger(by) || by < 0 || (this.#values.get(key) ?? 0) + by > MAX_NUMBER) throw new MigrationError('unsafe_output');
     this.#values.set(key, (this.#values.get(key) ?? 0) + by);
   }
   /** One count in a by-date breakdown (a Bangkok date, YYYY-MM-DD); 1-4 print as "<5". */
   addByDate(key: string, date: string, by = 1) {
     const dated = `${key}.${date}`;
-    if (keyParts(dated)?.dated !== true || !Number.isSafeInteger(by) || by < 0) throw new MigrationError('unsafe_output');
+    if (keyParts(dated)?.dated !== true || !Number.isSafeInteger(by) || by < 0 || (this.#values.get(dated) ?? 0) + by > MAX_NUMBER) throw new MigrationError('unsafe_output');
     this.#values.set(dated, (this.#values.get(dated) ?? 0) + by);
   }
   lines(): string[] {

@@ -23,6 +23,6 @@ export function keyedRef(kind: RefKind, id: string, key: Uint8Array): string {
   if (key.length !== 32) throw new MigrationError('ref_key_invalid');
   if (kind !== 'reg' && kind !== 'app' && kind !== 'tel') throw new MigrationError('ref_id_invalid');
   const normalized = typeof id === 'string' ? id.normalize('NFC').trim().toUpperCase() : '';
-  if (!normalized || normalized.length > 200 || /[\u0000-\u001f\u007f]/.test(normalized)) throw new MigrationError('ref_id_invalid');
+  if (!normalized || normalized.length > 200 || /[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}]/u.test(normalized)) throw new MigrationError('ref_id_invalid');
   return `${kind}:${createHmac('sha256', key).update(`${kind}\u0000${normalized}`, 'utf8').digest('hex').slice(0, 16)}`;
 }

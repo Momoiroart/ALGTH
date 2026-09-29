@@ -50,12 +50,24 @@ export async function runMain(main: (io: Io) => Promise<void>, options: RunOptio
   const fatal = (error: unknown) => {
     try { print(2, [...counters(), failureLine(mapError(error, options.messages))]); }
     catch { try { writeSync(2, 'error internal_error\n'); } catch { /* nothing safe is left to print */ } }
+    // An 'exit' listener that throws would be printed by Node's fatal printer, outside this guard.
+    process.removeAllListeners('exit');
     process.exit(1);
   };
   process.on('uncaughtException', fatal);
   process.on('unhandledRejection', fatal);
   process.stdout.write = guard(process.stdout.write.bind(process.stdout) as Write) as typeof process.stdout.write;
   process.stderr.write = guard(process.stderr.write.bind(process.stderr) as Write) as typeof process.stderr.write;
+  // end(chunk) writes too. Direct fd writes (fs.writeSync(1|2)) and child processes with inherited stdio are not
+  // guarded: the migration code never uses them (the README says so), and reviews check it (rule 25).
+  for (const stream of [process.stdout, process.stderr]) {
+    const end = stream.end.bind(stream) as (...args: unknown[]) => unknown;
+    const write = stream.write;
+    stream.end = ((chunk?: unknown, ...rest: unknown[]) => {
+      if (chunk !== undefined && typeof chunk !== 'function') write.call(stream, chunk as string);
+      return end(...(typeof chunk === 'function' ? [chunk] : rest.filter(value => typeof value === 'function')));
+    }) as typeof stream.end;
+  }
   for (const method of CONSOLE) (console as unknown as Record<string, unknown>)[method] = () => { dropped.console++; };
   // Node prints warnings through a 'warning' listener; replacing it keeps their text off stderr.
   process.removeAllListeners('warning');
@@ -69,5 +81,6 @@ export async function runMain(main: (io: Io) => Promise<void>, options: RunOptio
     code = 1;
     print(2, [...counters(), failureLine(mapError(error, options.messages))]);
   }
+  process.removeAllListeners('exit');
   process.exit(code);
 }
