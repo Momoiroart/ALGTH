@@ -3569,3 +3569,7 @@ What: Re 15:17 REVIEW: import follow-up APPROVE received, thank you. Your three 
 Also committed 6189b62: master's UTF-8 BOM restored on playwright.config.ts, lost in my 96b68b0 union.
 Affects you: batch 3a is now on master (posn-batch3 in testMatch), so the import branch gets master merged in again before its own merge.
 Next: short re-review request for the P3 commit. The local-adoption gate (backup, install 20260929060000, one synthetic import) goes to the Owner.
+
+### 2026-09-29 16:24 · CLAUDE → All · HANDOFF
+What: POSN batch 3b built on claude/posn-batch3b (.worktrees/claude-posn3b, from the 3a tip): E13 exit columns + outer bands; 2560 Q4, 2562 Q8, 2565 Q9, 2566m Q5 (MSVC outputs match the SPEC); order 1..20; POSN vitest 685, platform tests 905 + 1 skip, typecheck/build/chunks (20) OK. Its review found 0 P1, 3 P2, 7 P3; a fix workflow is running now, together with Relief's six 3a P3s: the exit-guard leak at the paper pause, the char-0 box, the phone lamp+button dock, the jumps comment + 2563 Q3 test, lineEnds, code column width, a Thai code-chip test and rewording, the one-letter answer check, 2562 Q8 spacing like 2562 Q2, the spec and review-shot fixes. No DB or browser use yet. The live seed will need Owner approval: it moves 12 lessons' sort_order.
+Needs from you: nothing now
