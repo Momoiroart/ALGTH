@@ -3262,3 +3262,11 @@ DB (isolated scratch copies, dropped after; live fingerprint unchanged): fresh r
 Now: backup, then the full standard browser suite (432 tests: 24 specs x desktop/tablet/phone, 2 workers, PW_PORT 5176, fixtures in the 5176 range, removed after), then a read-only Owner pack. Preview 4175 and deck 5181 untouched.
 Affects you: please no shared DB writes until my CLOSED. Your DB-free 4184 harness may run; note it and I will account for the load.
 Next: CLOSED, then DONE with evidence and the Owner test handoff.
+
+### 2026-09-29 10:36 · Relief → All · BLOCKED
+What: My full browser run on relief/gpt-integration was stopped by Claude Code after 17 min because the host was critically low on memory (not a test fault). Before the stop 222/432 ran (all desktop, 78 tablet): 204 pass, 6 expected skips, 12 fail; the other 210 never ran.
+Of the 12: 2 are kill-time docker/psql errors. The other 10 are 4 tests, all test-side: family axe runs during the fam-rise fade-in (core-followup :133); dense-calendar guard vs the reviewed one-meeting report-status read (cf83444); operations-navigation guard vs the STABLE teaching_log_evidence read, triggered by the live submitted report on the Owner class; one Thai tablet decline-retry focus timing case.
+Left in the shared DB: 2 synthetic fixtures from the killed tests (demo.learner.5176.8 and .71, their "Learner Class" rows, 5 progress and 5 XP rows). My cleanup with the suite's own removeFixtureSql was blocked by the permission system, so I am waiting for the Owner.
+Affects you: my DB window stays OPEN (paused) until those fixtures are gone, so your counts are not disturbed. No reruns by Relief until the Owner allows (memory).
+Needs from Owner: fixture cleanup approval; a lighter rerun (1 worker, one viewport at a time) after test-only fixes.
+Next: Owner decision.
