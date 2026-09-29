@@ -27,9 +27,9 @@ export const childClassMembers = (client: Pick<SupabaseClient, 'from'>, childId:
  * backend without migration 20260930010000 has no learning_platform column (42703; every class learns here), so the
  * names are then read without it instead of failing. */
 export async function childClasses(client: Pick<SupabaseClient, 'from'>, classIds: string[]) {
-  const result = await client.from('classes').select('id,name,learning_platform').in('id', classIds);
+  const result = await client.from('classes').select('id,name,status,learning_platform').in('id', classIds);
   if (result.error?.code !== '42703') return result;
-  return await client.from('classes').select('id,name').in('id', classIds);
+  return await client.from('classes').select('id,name,status').in('id', classIds);
 }
 
 /** Verified children of the signed-in parent. */

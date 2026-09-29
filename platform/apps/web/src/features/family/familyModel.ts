@@ -36,8 +36,10 @@ export function completedThisWeek(progress: ProgressRow[], now = Date.now()) {
 /** True when the child has no course here and every class of theirs learns on learn.algonova.id (ops-first: such a
  * class has no courses or lessons in this app). The page then says where the child learns, not "no course yet". A class
  * here, or classes that could not be read, keep the usual text. */
-export function childLearnsElsewhere(classes: { learning_platform?: string | null }[], courseCount: number) {
-  return courseCount === 0 && classes.length > 0 && classes.every(row => row.learning_platform === 'algonova');
+export function childLearnsElsewhere(classes: { learning_platform?: string | null; status?: string | null }[], courseCount: number) {
+  // Only running classes decide it, as on the child's own course map (courseMap.ts reads active and paused classes).
+  const running = classes.filter(row => !row.status || row.status === 'active' || row.status === 'paused');
+  return courseCount === 0 && running.length > 0 && running.every(row => row.learning_platform === 'algonova');
 }
 
 export type ChildStatus = 'active' | 'starting' | 'quiet' | 'waiting' | 'elsewhere';

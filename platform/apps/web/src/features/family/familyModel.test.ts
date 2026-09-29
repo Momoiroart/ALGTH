@@ -77,6 +77,14 @@ describe('childLearnsElsewhere', () => {
     expect(childLearnsElsewhere([], 0)).toBe(false);
     expect(childLearnsElsewhere([{}], 0)).toBe(false);
   });
+  it('counts only running classes, like the child’s own course map (archived ones never decide it)', () => {
+    const archived = (row: object) => ({ ...row, status: 'archived' });
+    // The only other class is archived and learns here: the child sees the Algonova note, so the parent does too.
+    expect(childLearnsElsewhere([{ ...algonova, status: 'active' }, archived(ours)], 0)).toBe(true);
+    // The only class is an archived Algonova one: nothing running, so no Algonova note.
+    expect(childLearnsElsewhere([archived(algonova)], 0)).toBe(false);
+    expect(childLearnsElsewhere([{ ...algonova, status: 'paused' }], 0)).toBe(true);
+  });
   it('has the parent text in both languages', () => {
     expect(familyEn.elsewhereCourses).toBe('Learns on learn.algonova.id. Lessons and progress are shown there.');
     expect(familyTh.elsewhereCourses).toBe('เรียนบน learn.algonova.id บทเรียนและความก้าวหน้าแสดงอยู่ที่นั่น');
