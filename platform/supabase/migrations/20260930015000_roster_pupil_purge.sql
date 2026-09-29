@@ -1,0 +1,105 @@
+-- Roster-pupil purge (Claude C5). Contract K19 as amended by Claude on 29 Sep 20:37 (docs/MIGRATION_PLAN.md
+-- section 6; DATA_RULES rule 31). Phase 1 covers roster_only pupils only; a staff deletion request is answered by
+-- freezing the account until the Phase 2 purge exists (D11).
+--
+-- purge_roster_pupil(p_actor, p_user, p_reason, p_request) is the database half of a deletion. Edge E7
+-- (remove-nologin-people) calls it as service_role and then deletes the Auth user. That Auth delete cascades
+-- profiles, student_profiles, user_roles, class_members, attendance, guardian_links, parent_invites (for the pupil)
+-- and any person_refs left. teaching_logs are not touched: they keep their stored present/total counts.
+-- This function deletes what would otherwise stay behind or block that delete:
+--   - person_refs of the pupil (old-system keys; they cascade anyway, but go now so the purge is visible at once);
+--   - teacher_notes ABOUT the pupil (student_id);
+--   - every learning row whose foreign key to student_profiles is NO ACTION. From pg_constraint on 30 Sep 2026
+--     (live-clone catalog with 20260930010000 applied), all ten NO ACTION references to student_profiles:
+--     activity_events, code_snapshots, inventory, lesson_progress, notebook_entries, predictions,
+--     student_achievements, teacher_notes, world_placements, xp_ledger. world_placements also references inventory
+--     (NO ACTION), so it is deleted first. The K19 pgTAP file pins this list against the catalog, so a new NO ACTION
+--     reference fails that test until this function handles it.
+-- It never deletes the Auth user, the profile or the memberships (E7's Auth delete does, by cascade).
+--
+-- Refusals come first, and nothing changes when one fires:
+--   the 13 staff references to profiles that are NO ACTION (classes.teacher_id and declined_by, sessions.teacher_id
+--   and created_by, teaching_logs.author_id and reviewed_by, payouts.teacher_id, pay_rates.confirmed_by,
+--   pay_periods.locked_by, parent_invites.created_by, teacher_notes.author_id, import_batches.created_by,
+--   import_staging.updated_by) cannot point at a roster_only pupil through any server path; if one does, the purge
+--   stops with 55000 'Purge blocked', because E7's Auth delete would fail on it.
+--
+-- Idempotency (decided here): the purge always deletes whatever of the above still exists and returns the counts.
+-- A repeat call for a pupil already purged (refs, notes and learning rows gone; E7 not yet done, or its Auth delete
+-- failed and E7 retries) returns zero counts with already_purged=true and writes no audit row. already_purged means an
+-- earlier 'person.purged' audit row exists for this pupil. A repeat call that still finds rows (for example a note
+-- written between the first purge and E7's Auth delete) deletes them and writes one more audit row.
+-- Once E7 has deleted the Auth user the profile is gone, and a further call raises 'Roster pupil required'.
+--
+-- Error contract (K21): fixed messages and SQLSTATEs, never a row value. The audit row carries IDs and counts only:
+-- never the name, never p_reason (free text); the reason is reduced to the code 'undo', 'request' or 'other'.
+-- Lock order (staff_not_parents): the account advisory lock (lock_account_roles), then the pupil's profile row and
+-- student profile row FOR UPDATE, so a concurrent status change, role grant, membership, note or learning write that
+-- references the pupil waits for the purge.
+
+create function public.purge_roster_pupil(p_actor uuid,p_user uuid,p_reason text,p_request text) returns jsonb
+language plpgsql security definer set search_path=pg_catalog as $$
+declare
+ v_org uuid := public.ops_admin_org(p_actor);
+ v_status text; v_n integer; v_total integer := 0; v_deleted jsonb := '{}'::jsonb; v_before boolean;
+begin
+ if v_org is null then raise exception 'Admin access denied' using errcode='42501'; end if;
+ -- p_request: the Owner's deletion-request number, or NULL for the undo of a migration run (E7 sends NULL then).
+ if p_user is null or p_reason is null or length(p_reason)>500 or length(btrim(p_reason))=0
+    or (p_request is not null and p_request !~ '^[A-Za-z0-9._-]{1,64}$') then
+  raise exception 'Invalid purge request' using errcode='22023'; end if;
+
+ perform public.lock_account_roles(p_user);
+ select p.status into v_status from public.profiles p where p.id=p_user and p.org_id=v_org for update;
+ perform 1 from public.student_profiles s where s.user_id=p_user and s.org_id=v_org for update;
+ if v_status is distinct from 'roster_only' or not found then
+  raise exception 'Roster pupil required' using errcode='42501'; end if;
+
+ if exists(select 1 from public.classes c where c.teacher_id=p_user or c.declined_by=p_user)
+    or exists(select 1 from public.sessions s where s.teacher_id=p_user or s.created_by=p_user)
+    or exists(select 1 from public.teaching_logs l where l.author_id=p_user or l.reviewed_by=p_user)
+    or exists(select 1 from public.payouts x where x.teacher_id=p_user)
+    or exists(select 1 from public.pay_rates x where x.confirmed_by=p_user)
+    or exists(select 1 from public.pay_periods x where x.locked_by=p_user)
+    or exists(select 1 from public.parent_invites x where x.created_by=p_user)
+    or exists(select 1 from public.teacher_notes x where x.author_id=p_user)
+    or exists(select 1 from import_private.import_batches x where x.created_by=p_user)
+    or exists(select 1 from import_private.import_staging x where x.updated_by=p_user) then
+  raise exception 'Purge blocked' using errcode='55000'; end if;
+
+ delete from public.person_refs x where x.org_id=v_org and x.person_id=p_user;
+ get diagnostics v_n = row_count; v_deleted := v_deleted||jsonb_build_object('person_refs', v_n); v_total := v_total+v_n;
+ delete from public.teacher_notes x where x.org_id=v_org and x.student_id=p_user;
+ get diagnostics v_n = row_count; v_deleted := v_deleted||jsonb_build_object('teacher_notes', v_n); v_total := v_total+v_n;
+ delete from public.world_placements x where x.org_id=v_org and x.student_id=p_user;   -- before inventory (its FK)
+ get diagnostics v_n = row_count; v_deleted := v_deleted||jsonb_build_object('world_placements', v_n); v_total := v_total+v_n;
+ delete from public.inventory x where x.org_id=v_org and x.student_id=p_user;
+ get diagnostics v_n = row_count; v_deleted := v_deleted||jsonb_build_object('inventory', v_n); v_total := v_total+v_n;
+ delete from public.student_achievements x where x.org_id=v_org and x.student_id=p_user;
+ get diagnostics v_n = row_count; v_deleted := v_deleted||jsonb_build_object('student_achievements', v_n); v_total := v_total+v_n;
+ delete from public.xp_ledger x where x.org_id=v_org and x.student_id=p_user;
+ get diagnostics v_n = row_count; v_deleted := v_deleted||jsonb_build_object('xp_ledger', v_n); v_total := v_total+v_n;
+ delete from public.lesson_progress x where x.org_id=v_org and x.student_id=p_user;
+ get diagnostics v_n = row_count; v_deleted := v_deleted||jsonb_build_object('lesson_progress', v_n); v_total := v_total+v_n;
+ delete from public.predictions x where x.org_id=v_org and x.student_id=p_user;
+ get diagnostics v_n = row_count; v_deleted := v_deleted||jsonb_build_object('predictions', v_n); v_total := v_total+v_n;
+ delete from public.code_snapshots x where x.org_id=v_org and x.student_id=p_user;
+ get diagnostics v_n = row_count; v_deleted := v_deleted||jsonb_build_object('code_snapshots', v_n); v_total := v_total+v_n;
+ delete from public.notebook_entries x where x.org_id=v_org and x.student_id=p_user;
+ get diagnostics v_n = row_count; v_deleted := v_deleted||jsonb_build_object('notebook_entries', v_n); v_total := v_total+v_n;
+ delete from public.activity_events x where x.org_id=v_org and x.student_id=p_user;
+ get diagnostics v_n = row_count; v_deleted := v_deleted||jsonb_build_object('activity_events', v_n); v_total := v_total+v_n;
+
+ v_before := exists(select 1 from public.audit_log a where a.org_id=v_org and a.action='person.purged'
+  and a.entity='profiles' and a.entity_id=p_user::text);
+ if not v_before or v_total>0 then
+  insert into public.audit_log(org_id, actor_id, action, entity, entity_id, detail)
+  values (v_org, p_actor, 'person.purged', 'profiles', p_user::text,
+   jsonb_build_object('request', p_request,
+    'reason', case when p_reason in ('undo','request') then p_reason else 'other' end,
+    'deleted', v_deleted, 'total', v_total, 'repeat', v_before));
+ end if;
+ return jsonb_build_object('person_id', p_user, 'already_purged', v_before and v_total=0, 'deleted', v_deleted, 'total', v_total);
+end $$;
+revoke all on function public.purge_roster_pupil(uuid,uuid,text,text) from public, anon, authenticated;
+grant execute on function public.purge_roster_pupil(uuid,uuid,text,text) to service_role;
