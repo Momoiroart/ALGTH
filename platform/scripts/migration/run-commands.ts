@@ -66,6 +66,21 @@ export function checkDecisionRows(plan: LoadPlan, decisions: Decisions) {
   }
 }
 
+/**
+ * Classes the admin runs whose final codes repeat (the running code, or the code fix on the codes tab), as groups of
+ * row IDs. Two such rows would load as one class with both rosters (review R15a F1), so apply refuses them.
+ */
+export function duplicateCodes(plan: LoadPlan, decisions: Decisions): string[][] {
+  const byCode = new Map<string, string[]>();
+  for (const row of plan.classes) {
+    const chosen = row.code ? decisions.running?.get(row.row_id) : decisions.codes?.get(row.row_id);
+    const code = row.code || chosen?.code_fix;
+    if (chosen?.decision !== 'run' || !code) continue;
+    byCode.set(code, [...(byCode.get(code) ?? []), row.row_id]);
+  }
+  return [...byCode.values()].filter(rows => rows.length > 1);
+}
+
 /** Signs in to the chosen target and checks its marker; the caller signs out in finally. */
 async function connect(real: boolean, values: Record<string, string | undefined>, places: Places) {
   const allowList = await loadAllowList(places).catch((error: NodeJS.ErrnoException) => {
@@ -107,6 +122,12 @@ export async function applyCommand(io: Io, args: readonly string[], places: Plac
   if (!STEPS.includes(step)) throw new MigrationError('usage');
   const run = await openProjectedRun(values.run, places);
   const skip = await closureDays(values['closure-days']);
+  const repeated = duplicateCodes(run.plan, run.decisions);
+  if (repeated.length) {
+    // Row IDs only, for the admin to fix in the workbook; nothing is sent to the target.
+    await writeFile(join(run.folder, 'duplicate-codes.json'), JSON.stringify(repeated, null, 1));
+    throw new MigrationError('duplicate_code');
+  }
   const { session, kind } = await connect(run.real, values, places);
   try {
     const statePath = join(run.folder, 'apply-state.json');

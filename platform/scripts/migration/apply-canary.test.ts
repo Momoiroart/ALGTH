@@ -47,7 +47,7 @@ beforeAll(async () => {
 });
 afterAll(async () => { await new Promise(resolve => server.close(resolve)); rmSync(temp, { recursive: true, force: true }); });
 
-function runFolder(name: string) {
+function runFolder(name: string, duplicate = false) {
   const folder = join(temp, name);
   mkdirSync(join(folder, 'workbook'), { recursive: true });
   const ref = 'app:00000000000000a1';
@@ -58,9 +58,11 @@ function runFolder(name: string) {
     teachers: [{ row_id: ref, ref, email: `${mark('email')}@example.test`, label: mark('label'), hash: 't' }],
     pupils: [], rooms: [], branches: [], courses: [], clashes: [],
   };
+  if (duplicate) plan.classes.push({ ...plan.classes[0], row_id: 'row:bbbbbbbbbbbb', code: '', hash: 'h2' });
   writeFileSync(join(folder, 'load-plan.json'), JSON.stringify(plan));
   writeFileSync(join(folder, 'manifest.json'), JSON.stringify({ files: [{ role: 'classdb', sha256: 'c'.repeat(64) }], ref_key_fingerprint: '00000000000000f1' }));
   const rows: Record<string, Record<string, string>[]> = { running: [{ row_id: 'cls:ab12', decision: 'run' }], teachers: [{ row_id: ref, decision: 'load', label: mark('tablabel') }] };
+  if (duplicate) rows.codes = [{ row_id: 'row:bbbbbbbbbbbb', decision: 'run', code_fix: 'AB12' }];
   for (const [tab, spec] of Object.entries(TABS)) {
     if (!spec.decisions.length) continue;
     writeFileSync(join(folder, 'workbook', `${spec.name}.csv`), tabText({ ...spec, rows: rows[tab] ?? [] }));
@@ -99,6 +101,12 @@ describe('R8 canary: apply', { timeout: 60_000 }, () => {
   it('maps a server error to its code without any of the body', async () => {
     mode = 'error';
     expect(await run(runFolder('run-error'))).toEqual({ status: 1, out: [], err: ['error db_unique_violation'] });
+  });
+  it('refuses two classes that end with the same code before it signs in, listing their row IDs (R15a F1)', async () => {
+    const folder = runFolder('run-duplicate', true), before = seen.length;
+    expect(await run(folder)).toEqual({ status: 1, out: [], err: ['error duplicate_code'] });
+    expect(seen.length, 'no request reached the target').toBe(before);
+    expect(JSON.parse(readFileSync(join(folder, 'duplicate-codes.json'), 'utf8'))).toEqual([['cls:ab12', 'row:bbbbbbbbbbbb']]);
   });
   it('refuses a synthetic run against a target that carries the real-data marker', async () => {
     mode = 'marked';

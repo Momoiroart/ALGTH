@@ -172,11 +172,22 @@ async function sessions(context: StepContext) {
     const id = context.state.classes[plan.row_id];
     if (!id) continue;
     const course = plan.course_row ? decision(context, 'courses', plan.course_row) : {};
-    const result = await context.remote.rpc<{ created: number; skipped: number; clash_count: number; closed_days: number }>('generate_class_sessions', {
-      p_class: id, p_from: context.plan.go_live, p_to: addDays(context.plan.go_live, 27), p_kind: 'weekly',
-      p_pay_kind: course.kind ?? 'regular', p_course_levels: course.pay_level && course.pay_level !== 'none' ? [course.pay_level] : [],
-      p_skip_dates: context.closureDays, p_dry_run: false,
-    });
+    let result: { created: number; skipped: number; clash_count: number; closed_days: number };
+    try {
+      result = await context.remote.rpc('generate_class_sessions', {
+        p_class: id, p_from: context.plan.go_live, p_to: addDays(context.plan.go_live, 27), p_kind: 'weekly',
+        p_pay_kind: course.kind ?? 'regular', p_course_levels: course.pay_level && course.pay_level !== 'none' ? [course.pay_level] : [],
+        p_skip_dates: context.closureDays, p_dry_run: false,
+      });
+    } catch (error) {
+      // A class the server refuses (its teacher frozen, the class paused) is an issue by row ID, and the other
+      // classes still get their meetings (review R15a F4). Anything else (sign-in, network) stops the step.
+      const code = (error as { code?: unknown } | null)?.code;
+      if (error instanceof MigrationError || typeof code !== 'string' || !/^[0-9A-Z]{5}$/.test(code)) throw error;
+      context.counts.add('sessions.errors');
+      context.issues.push({ step: 'sessions', row_id: plan.row_id, code });
+      continue;
+    }
     for (const key of ['created', 'skipped', 'clash_count', 'closed_days'] as const) context.counts.add(`sessions.${key}`, result[key]);
   }
 }

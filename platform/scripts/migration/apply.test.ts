@@ -3,7 +3,7 @@ import { classRow, runStep, type ApplyState, type Decisions, type StepContext } 
 import { MigrationError, mapError } from './errors.ts';
 import { Counts } from './output.ts';
 import type { LoadPlan } from './project.ts';
-import { checkDecisionRows } from './run-commands.ts';
+import { checkDecisionRows, duplicateCodes } from './run-commands.ts';
 
 // A synthetic load plan and workbook decisions, as project and the admin would leave them.
 const REF = { a: 'app:00000000000000a1', b: 'app:00000000000000b1', p1: 'reg:0000000000000001', p2: 'reg:0000000000000002', p3: 'reg:0000000000000003' };
@@ -114,6 +114,24 @@ describe('apply steps', () => {
       p_course_levels: ['python-start'], p_skip_dates: ['2026-10-13'], p_dry_run: false });
     expect(run.ctx.counts.lines()).toEqual(['sessions.clash_count 1', 'sessions.closed_days 0', 'sessions.created 4', 'sessions.skipped 0']);
   });
+  it('sessions: a class the server refuses is an issue by row ID, and the later classes still run (R15a F4)', async () => {
+    const run = context('real-data', { generate_class_sessions: body => {
+      if (body.p_class === 'c1') throw Object.assign(new Error('rpc'), { code: '22023', message: 'Teacher unavailable' });
+      return { created: 4, skipped: 0, clash_count: 0, closed_days: 0 };
+    } });
+    run.state.classes['cls:ab12'] = 'c1';
+    run.state.classes['cls:cd34'] = 'c2';
+    await runStep('sessions', run.ctx);
+    expect(run.calls.map(call => call[2].p_class)).toEqual(['c1', 'c2']);
+    expect(run.ctx.issues).toEqual([{ step: 'sessions', row_id: 'cls:ab12', code: '22023' }]);
+    expect(run.ctx.counts.lines()).toContain('sessions.errors 1');
+    expect(run.ctx.counts.lines()).toContain('sessions.created 4');
+    const stopped = context('real-data', { generate_class_sessions: () => { throw new MigrationError('auth_session_expired'); } });
+    stopped.state.classes['cls:ab12'] = 'c1';
+    stopped.state.classes['cls:cd34'] = 'c2';
+    await expect(runStep('sessions', stopped.ctx)).rejects.toThrow(MigrationError);
+    expect(stopped.calls).toHaveLength(1);
+  });
   it('close: records the counts gathered over all steps', async () => {
     const run = context('real-data');
     run.state.counts = { 'classes.created': 3 };
@@ -151,5 +169,14 @@ describe('decision rows read back', () => {
     expect(mapError((() => { try { checkDecisionRows(plan, unknown); } catch (error) { return error; } })())).toEqual({ code: 'workbook_row_id' });
     const missing = { ...decisions(), running: new Map([['cls:ab12', { decision: 'run' }]]) };
     expect(mapError((() => { try { checkDecisionRows(plan, missing); } catch (error) { return error; } })())).toEqual({ code: 'decision_missing' });
+  });
+  it('finds classes the admin runs whose final codes repeat, by row ID (R15a F1)', () => {
+    expect(duplicateCodes(plan, decisions())).toEqual([]);
+    const fixedToRunning = { ...decisions(), codes: new Map([['row:aaaaaaaaaaaa', { decision: 'run', code_fix: 'ab12' }]]) };
+    expect(duplicateCodes(plan, fixedToRunning)).toEqual([['cls:ab12', 'row:aaaaaaaaaaaa']]);
+    const skipped = { ...fixedToRunning, running: new Map([['cls:ab12', { decision: 'skip' }], ['cls:cd34', { decision: 'run' }], ['cls:ef56', { decision: 'run' }]]) };
+    expect(duplicateCodes(plan, skipped), 'a skipped class keeps no code').toEqual([]);
+    const skippedFix = { ...decisions(), codes: new Map([['row:aaaaaaaaaaaa', { decision: 'skip', code_fix: 'ab12' }]]) };
+    expect(duplicateCodes(plan, skippedFix)).toEqual([]);
   });
 });
