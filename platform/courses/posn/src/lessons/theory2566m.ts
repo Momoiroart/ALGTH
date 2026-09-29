@@ -112,7 +112,7 @@ export const posn2566mq7: TraceLesson = {
     'โปรแกรมพิมพ์ {output} ลูปลองทุกค่า x ขณะที่ x<100 เป็นจริง แต่บรรทัด 7 ทำงานเฉพาะเมื่อบรรทัด 6 เป็นจริง: x%3 และ x%5 ต้องเป็น 0 ทั้งคู่ นั่นคือ x เป็นพหุคูณของ 15 บรรทัด 7 ทำงาน {rounds} ครั้ง และบวก {series} = {total} x = 0 ก็ผ่านเงื่อนไขด้วย แต่บวก 0 แล้วค่าไม่เปลี่ยน เมื่อ x<100 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์คำว่า SUM ช่องว่างรอบเครื่องหมาย = ค่าของ sum และช่องว่างอีกหนึ่งช่อง: {output}',
   ),
   habits: [
-    c('int sum = 0; sits outside main, so sum already holds 0 when main starts.', 'int sum = 0; อยู่นอก main sum จึงมีค่า 0 ตั้งแต่ก่อน main เริ่มทำงาน'),
+    c('int sum = 0; sits outside main, so sum already holds 0 when main starts.', 'int sum = 0; อยู่นอก main ตัวแปร sum จึงมีค่า 0 ตั้งแต่ก่อน main เริ่มทำงาน'),
     c('An if without { } controls only the next statement: line 7 runs only when line 6 is true.', 'if ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป: บรรทัด 7 ทำงานเฉพาะเมื่อบรรทัด 6 เป็นจริง'),
     c('&& is true only when both sides are true. Divisible by 3 and by 5 means divisible by 15.', '&& เป็นจริงเมื่อทั้งสองฝั่งเป็นจริงเท่านั้น หารด้วย 3 ลงตัวและหารด้วย 5 ลงตัว ก็คือหารด้วย 15 ลงตัว'),
     c('Check the first value too: 0%3 and 0%5 are both 0, so x = 0 passes line 6.', 'ตรวจค่าแรกด้วย: 0%3 และ 0%5 เป็น 0 ทั้งคู่ x = 0 จึงผ่านบรรทัด 6'),
@@ -329,7 +329,7 @@ export const posn2566mq5: TraceLesson = {
   quiz: [{
     at: 12, var: 'ch_print',
     prompt: c("Round 2: y is {y} and x is {x}. ch_print is '{before}' right now. Line 12 runs: ch_print = ch+((int)(y+(x-1)*5 - 1)%26), and ch is '{ch}'. What will ch_print be?",
-      "รอบที่ 2: y เป็น {y} และ x เป็น {x} ตอนนี้ ch_print เป็น '{before}' บรรทัด 12 ทำงาน: ch_print = ch+((int)(y+(x-1)*5 - 1)%26) และ ch เป็น '{ch}' ch_print จะเป็นตัวอักษรอะไร?"),
+      "รอบที่ 2: y เป็น {y} และ x เป็น {x} ตอนนี้ ch_print เป็น '{before}' บรรทัด 12 ทำงาน: ch_print = ch+((int)(y+(x-1)*5 - 1)%26) และ ch เป็น '{ch}' แล้ว ch_print จะเป็นตัวอักษรอะไร?"),
     why: c("Here y+(x-1)*5 - 1 is {y}+({x}-1)*5 - 1. That is less than 26, so %26 leaves it as it is, and ch_print is '{ch}' moved that many letters on. Each next x moves 5 letters further.",
       "ตอนนี้ y+(x-1)*5 - 1 คือ {y}+({x}-1)*5 - 1 ซึ่งน้อยกว่า 26 %26 จึงไม่เปลี่ยนค่า ch_print จึงเป็น '{ch}' ที่เลื่อนไปเท่านั้นตัว และ x ค่าถัดไปแต่ละค่าจะเลื่อนไปอีก 5 ตัว"),
     notYet: c("Not yet. Use y and x as they are in the memory boxes now: work out y+(x-1)*5 - 1 first (the * before the -), then count that many letters on from '{ch}'.",

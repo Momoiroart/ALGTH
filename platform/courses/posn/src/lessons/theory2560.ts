@@ -544,7 +544,7 @@ export const posn2560q9: TraceLesson = {
   // double space (white-space: pre-wrap) and also says "two spaces" in words (as 2566m Q6 does).
   worked: c(
     "The program prints {output}: the letter in ch1, two spaces, then the letter in ch2. x starts at 1 and the loop runs while x<100 is true, so the last pass is x = 99; when x becomes {exit}, the loop ends. Each if has no { }, so it controls only the next line, and both ifs are checked in every pass. Line 12 runs only when x is a multiple of 5, and each time ch1 moves one letter on: ch1 went {sums}. Line 14 runs only when x is a multiple of 12, and each time ch2, which started at 'Z', moves one letter back. x = 60 is a multiple of both, so both lines run in that pass. After the loop, printf prints {output}.",
-    "โปรแกรมพิมพ์ {output} คือตัวอักษรใน ch1 เว้นสองช่อง แล้วตามด้วยตัวอักษรใน ch2 x เริ่มที่ 1 และลูปวนขณะที่ x<100 เป็นจริง ลูปจึงวนครั้งสุดท้ายเมื่อ x = 99 เมื่อ x เป็น {exit} ลูปก็จบ ส่วน if แต่ละตัวไม่มี { } จึงควบคุมแค่บรรทัดถัดไป และ if ทั้งสองถูกตรวจทุกครั้งที่ลูปวน บรรทัด 12 ทำงานเฉพาะเมื่อ x เป็นพหุคูณของ 5 และทุกครั้ง ch1 เลื่อนไปข้างหน้าหนึ่งตัวอักษร: ch1 เปลี่ยนเป็น {sums} ตามลำดับ บรรทัด 14 ทำงานเฉพาะเมื่อ x เป็นพหุคูณของ 12 และทุกครั้ง ch2 ซึ่งเริ่มที่ 'Z' ถอยหลังหนึ่งตัวอักษร x = 60 เป็นพหุคูณของทั้ง 5 และ 12 เมื่อ x เป็น 60 จึงทำทั้งสองบรรทัด หลังจบลูป printf พิมพ์ {output}",
+    "โปรแกรมพิมพ์ {output} คือตัวอักษรใน ch1 เว้นสองช่อง แล้วตามด้วยตัวอักษรใน ch2 ส่วน x เริ่มที่ 1 และลูปวนขณะที่ x<100 เป็นจริง ลูปจึงวนครั้งสุดท้ายเมื่อ x = 99 เมื่อ x เป็น {exit} ลูปก็จบ ส่วน if แต่ละตัวไม่มี { } จึงควบคุมแค่บรรทัดถัดไป และ if ทั้งสองถูกตรวจทุกครั้งที่ลูปวน บรรทัด 12 ทำงานเฉพาะเมื่อ x เป็นพหุคูณของ 5 และทุกครั้ง ch1 เลื่อนไปข้างหน้าหนึ่งตัวอักษร: ch1 เปลี่ยนเป็น {sums} ตามลำดับ บรรทัด 14 ทำงานเฉพาะเมื่อ x เป็นพหุคูณของ 12 และทุกครั้ง ch2 ซึ่งเริ่มที่ 'Z' ถอยหลังหนึ่งตัวอักษร x = 60 เป็นพหุคูณของทั้ง 5 และ 12 เมื่อ x เป็น 60 จึงทำทั้งสองบรรทัด หลังจบลูป printf พิมพ์ {output}",
   ),
   habits: [
     c('An if without { } controls only the one statement right after it: line 12 belongs to line 11, and line 14 to line 13. Both ifs are checked in every pass, one after the other.',
@@ -562,7 +562,7 @@ export const posn2560q9: TraceLesson = {
     did: c('You answered a real POSN camp 1 question by hand, like the real test, then checked each row where line 11 or 13 was true against the computer’s recorded trace.',
       'ตอบข้อสอบ สอวน. ค่าย 1 ของจริงด้วยมือเหมือนสอบจริง แล้วตรวจทุกแถวที่บรรทัด 11 หรือ 13 เป็นจริงกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
     changed: c('The loop ran 99 passes, but a letter changed in only {rounds} of them, from x = {first} to x = {last}. ch1 went {sums}, and ch2 moved back one letter in each pass where x was a multiple of 12.',
-      'ลูปวน 99 ครั้ง แต่มีตัวอักษรเปลี่ยนแค่ {rounds} ครั้ง ตั้งแต่ x = {first} ถึง x = {last} ch1 เปลี่ยนเป็น {sums} ตามลำดับ ส่วน ch2 ถอยหลังหนึ่งตัวอักษรทุกครั้งที่ x เป็นพหุคูณของ 12'),
+      'ลูปวน 99 ครั้ง แต่มีตัวอักษรเปลี่ยนแค่ {rounds} ครั้ง ตั้งแต่ x = {first} ถึง x = {last} โดย ch1 เปลี่ยนเป็น {sums} ตามลำดับ ส่วน ch2 ถอยหลังหนึ่งตัวอักษรทุกครั้งที่ x เป็นพหุคูณของ 12'),
     bigIdea: c('When a loop runs many passes but an if lets only a few through, count those few instead of tracing every pass. And a letter moves like a number: + 1 is the next letter, - 1 the one before.',
       'เมื่อลูปวนหลายครั้งแต่ if ให้ผ่านเพียงไม่กี่ครั้ง ให้นับเฉพาะครั้งที่ผ่านแทนการไล่ทุกครั้ง และตัวอักษรเลื่อนได้เหมือนตัวเลข + 1 คือตัวอักษรถัดไป - 1 คือตัวอักษรก่อนหน้า'),
     tryAtHome: c('On paper, change x<100 to x<=120 and work out the new output by counting multiples, without tracing every pass. Ask someone at home to check your count with you.',
@@ -578,7 +578,7 @@ export const posn2560q9: TraceLesson = {
     6: c('y is never used: no line puts a value in it, and nothing prints it.', 'โปรแกรมนี้ไม่ได้ใช้ y เลย ไม่มีบรรทัดไหนใส่ค่าให้ y และไม่มีบรรทัดไหนพิมพ์ y'),
     // Thai notes start with a word: a leading symbol would run into the line number before it ("บรรทัด 11 %").
     11: c('% gives the remainder after dividing: (x%5) == 0 means x is divisible by 5.', 'เครื่องหมาย % ให้เศษจากการหาร (x%5) == 0 คือ x หารด้วย 5 ลงตัว'),
-    12: c('A char is stored as its ASCII code, so + 1 gives the next letter.', 'char เก็บเป็นรหัส ASCII การ + 1 จึงได้ตัวอักษรถัดไป'),
+    12: c('A char is stored as its ASCII code, so + 1 gives the next letter.', 'ตัวแปรชนิด char เก็บเป็นรหัส ASCII การ + 1 จึงได้ตัวอักษรถัดไป'),
     13: c('This if is checked in every pass too, even when line 11 was true.', 'เงื่อนไขในบรรทัด 13 ถูกตรวจทุกครั้งที่ลูปวนเช่นกัน แม้บรรทัด 11 จะเป็นจริงไปแล้ว'),
     14: c('Subtracting 1 gives the letter before.', 'การลบ 1 จะได้ตัวอักษรตัวก่อนหน้า'),
     16: c('The format has two spaces between the two %c, then \\n.', 'รูปแบบข้อความมีช่องว่างสองช่องระหว่าง %c ทั้งสองตัว แล้วตามด้วย \\n'),
