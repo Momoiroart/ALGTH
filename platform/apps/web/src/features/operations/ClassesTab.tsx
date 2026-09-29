@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { bangkokInputToIso } from './domain';
-import { edge, friendlyError, localized, rpc, useOpsCopy, type OpsData } from './useOps';
+import { classSaveError, edge, friendlyError, localized, rpc, useOpsCopy, type OpsData } from './useOps';
 import { workflowEn } from '../../i18n/workflow.en';
 import { workflowTh } from '../../i18n/workflow.th';
 import './workflow.css';
@@ -364,7 +364,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           // Switching a class with courses to learn.algonova.id is refused (23503, K7): say what to do first (P3 #7).
           const toAlgonova = f.get('learning_platform') === 'algonova' && !algonova;
           submitForm('manage', async()=>{const client=await getSupabaseClient();return client.from('classes').update({teacher_id:f.get('teacher'),status:f.get('status'),...classValues(f)}).eq('id',current).eq('org_id',auth.profile!.org_id);},
-            copy.saved, (error) => (error as { code?: unknown } | null)?.code === '23503' && toAlgonova && hasCourses ? copy.errors.removeCourses : friendlyError(error, copy));
+            copy.saved, (error) => classSaveError(error, copy, { toAlgonova, hasCourses }));
         }}>
           <label className="ops-field">{t.assignedTeacher}<select name="teacher" required defaultValue={selected.teacher_id}>{data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacher.display_name}{teacher.status!=='active'?` · ${copy.frozen}`:''}</option>)}</select></label>
           <label className="ops-field">{t.classStatus}<select name="status" defaultValue={selected.status}><option value="active">{t.active}</option><option value="paused">{t.paused}</option><option value="archived">{t.archived}</option></select></label>

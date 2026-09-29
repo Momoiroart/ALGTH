@@ -7,7 +7,8 @@ import { AuthProvider } from '../auth/AuthProvider';
 import * as auth from '../auth/AuthProvider';
 import { opsEn } from '../../i18n/ops.en';
 import { teacherAccountsEn } from '../../i18n/teacherAccounts.en';
-import type { OpsData } from './useOps';
+import { workflowEn } from '../../i18n/workflow.en';
+import type { OpsData, Row } from './useOps';
 
 // R9 wiring (Claude 02:18 R9 P3 #12): what a hosted teacher and a school with its switches off actually see.
 const site = vi.hoisted(() => ({ hosted: false, client: null as unknown }));
@@ -100,5 +101,56 @@ describe('edge() codes (P3 #12)', () => {
     await expect(edge('bulk-people', {})).rejects.toMatchObject({ code: 'edge_failed' });
     invoke({ data: { ok: true, people: [] }, error: null });
     await expect(edge('bulk-people', {})).resolves.toEqual({ ok: true, people: [] });
+  });
+});
+
+describe('R9 views: add existing, Algonova and IDs (Claude 04:25 P3 #8)', { timeout: 30_000 }, () => {
+  const as = (roles: string[]) => vi.spyOn(auth, 'useAuth').mockReturnValue({
+    session: { user: { id: 't1' } }, locale: 'en', roles,
+    profile: { id: 't1', org_id: 'synthetic-org', display_name: 'Synthetic Staff', locale: 'en', status: 'active' },
+  } as ReturnType<typeof auth.useAuth>);
+  const profiles = [{ id: 't1', display_name: 'Synthetic Teacher', status: 'active' }, { id: 'u1', display_name: 'Zed Synthetic', status: 'active' },
+    { id: 'u2', display_name: 'Ann Synthetic', status: 'roster_only' }, { id: 'u3', display_name: 'มานี', status: 'active' },
+    { id: 'u4', display_name: 'Bee Synthetic', status: 'frozen' }];
+  const student_profiles = [{ user_id: 'u1', username: 'zed.s' }, { user_id: 'u2', username: null }, { user_id: 'u3', username: 'manee' },
+    { user_id: 'u4', username: 'bee.s' }];
+  const ours = { id: 'c1', name: 'Synthetic A', code: 'ab12', status: 'active', teacher_id: 't1', learning_platform: 'ours', branch: 'Samyan' };
+  const algonova = { ...ours, learning_platform: 'algonova' };
+  const page = async (roles: string[], klass: Row, members: string[] = []) => {
+    const { ClassesTab } = await import('./ClassesTab');
+    const data = { ...empty(), classes: [klass], profiles, student_profiles, user_roles: [{ user_id: 't1', role: 'teacher' }],
+      class_members: members.map((student_id) => ({ class_id: klass.id, student_id })) };
+    const identity = as(roles);
+    try { return render('/admin/classes', createElement(ClassesTab, { data, admin: roles.includes('admin'), run: async () => true })); } finally { identity.mockRestore(); }
+  };
+  it('lists the pupils to add by name in Thai order, marks one without a login, and leaves out a paused one (#3)', async () => {
+    const select = /<select name="student"[^>]*>(.*?)<\/select>/s.exec(await page(['admin'], ours))?.[1] ?? '';
+    expect([...select.matchAll(/<option[^>]*>(.*?)<\/option>/g)].map((match) => match[1]))
+      .toEqual(['มานี · manee', `Ann Synthetic · ${opsEn.noLogin}`, 'Zed Synthetic · zed.s']);   // Thai order: Thai names first
+  });
+  it('shows an Algonova class as a roster of pupils, without the progress wording (#4)', async () => {
+    const html = await page(['admin'], algonova, ['u1', 'u2']);
+    expect(html).toContain(opsEn.rosterAlgonovaHelp);
+    expect(html).toContain(`aria-label="${opsEn.pupilsRegion}"`);
+    expect(html).not.toContain(workflowEn.rosterHelp);
+    expect(html).not.toContain(`aria-label="${opsEn.progressGrid}"`);
+    expect(await page(['admin'], ours, ['u1'])).toContain(`aria-label="${opsEn.progressGrid}"`);
+  });
+  it("draws a pupil's action group only when it holds a button, and tells a hosted teacher nothing about pay (#4)", async () => {
+    const teacher = await page(['teacher'], algonova, ['u1', 'u2']);
+    expect(teacher).toContain('role="group"');
+    expect(teacher).not.toMatch(/role="group"[^>]*><\/div>/);
+    expect(teacher).toContain(opsEn.algonovaHelp);
+    site.hosted = true;
+    const hosted = await page(['teacher'], algonova, ['u2']);
+    expect(hosted).toContain(opsEn.algonovaHelpNoPay);
+    expect(hosted).not.toContain(opsEn.algonovaHelp);
+    expect(await page(['admin'], algonova, ['u2'])).toContain(opsEn.algonovaHelp);
+  });
+  it('gives every element its own ID, with both class forms and a paused pupil on the page (#5)', async () => {
+    const html = await page(['admin'], ours, ['u1', 'u2', 'u4']);
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+    expect(ids.length).toBeGreaterThan(3);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });
 });

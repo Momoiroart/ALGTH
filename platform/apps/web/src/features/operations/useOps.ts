@@ -24,46 +24,53 @@ export function useOpsCopy() {
   return useAuth().locale === 'en' ? opsEn : opsTh;
 }
 
+type OpsClient = Awaited<ReturnType<typeof getSupabaseClient>>;
+/**
+ * Every table the operations pages read, through RLS as the signed-in user. A plain function, so a test can check the
+ * reads (Claude 04:25 R9 P3 #8): admins also read the pupils' refs page by page past PostgREST's max_rows, and the
+ * school's switches, where a missing table is [] and any other failed read is null.
+ */
+export async function loadOpsData(client: OpsClient, roles: readonly string[]): Promise<OpsData> {
+  const composite: Partial<Record<typeof tables[number],string[]>> = {student_profiles:['user_id'],user_roles:['user_id','role'],class_courses:['class_id','course_id'],class_members:['class_id','student_id'],class_lesson_access:['class_id','lesson_id'],lesson_progress:['student_id','lesson_id'],attendance:['log_id','student_id']};
+  const results = await Promise.all(tables.map(async t => {
+    if(t==='audit_log') {const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
+    return readAllRows<Row>((from,to)=>{
+      let query=client.from(t).select('*');
+      for(const column of composite[t]??['id'])query=query.order(column);
+      return query.range(from,to);
+    });
+  }));
+  const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as OpsData;
+  if (roles.includes('admin')) {
+    // Admin reads an older backend may lack. The refs are read page by page past PostgREST's max_rows; a failed
+    // ops_settings read is null, so the pay-lock panel stays hidden (fail closed; Claude 02:18 R9 P3 #10).
+    [data.person_refs, data.ops_settings] = await Promise.all([
+      readAllRows<Row>((from, to) => client.from('person_refs').select('*').order('source_ref').order('person_id').range(from, to)).catch(() => []),
+      client.from('ops_settings').select('*').order('org_id').then((r) => opsSettingsRows(r)),
+    ]);
+  }
+  // Historical reporting metadata is read-only. Current class management
+  // still checks teacher_id and is enforced by the unchanged core RLS.
+  if (roles.includes('teacher')) {
+    const context = await client.rpc('get_teaching_context');
+    if (context.error) throw new Error('load');
+    for (const table of ['classes','profiles','class_members'] as const) {
+      const key = (row:Row) => table === 'class_members' ? `${row.class_id}:${row.student_id}` : row.id;
+      const existing = new Set(data[table].map(key));
+      for (const row of context.data?.[table] ?? []) if (!existing.has(key(row))) {
+        data[table].push(row); existing.add(key(row));
+      }
+    }
+  }
+  return data;
+}
+
 export function useOpsData() {
   const auth = useAuth();
   return useQuery({
     queryKey: ['operations', auth.session?.user.id],
     enabled: !!auth.profile,
-    queryFn: async () => {
-      const client = await getSupabaseClient();
-      const composite: Partial<Record<typeof tables[number],string[]>> = {student_profiles:['user_id'],user_roles:['user_id','role'],class_courses:['class_id','course_id'],class_members:['class_id','student_id'],class_lesson_access:['class_id','lesson_id'],lesson_progress:['student_id','lesson_id'],attendance:['log_id','student_id']};
-      const results = await Promise.all(tables.map(async t => {
-        if(t==='audit_log') {const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
-        return readAllRows<Row>((from,to)=>{
-          let query=client.from(t).select('*');
-          for(const column of composite[t]??['id'])query=query.order(column);
-          return query.range(from,to);
-        });
-      }));
-      const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as OpsData;
-      if (auth.roles.includes('admin')) {
-        // Admin reads an older backend may lack. The refs are read page by page past PostgREST's max_rows; a failed
-        // ops_settings read is null, so the pay-lock panel stays hidden (fail closed; Claude 02:18 R9 P3 #10).
-        [data.person_refs, data.ops_settings] = await Promise.all([
-          readAllRows<Row>((from, to) => client.from('person_refs').select('*').order('source_ref').order('person_id').range(from, to)).catch(() => []),
-          client.from('ops_settings').select('*').order('org_id').then((r) => opsSettingsRows(r)),
-        ]);
-      }
-      // Historical reporting metadata is read-only. Current class management
-      // still checks teacher_id and is enforced by the unchanged core RLS.
-      if (auth.roles.includes('teacher')) {
-        const context = await client.rpc('get_teaching_context');
-        if (context.error) throw new Error('load');
-        for (const table of ['classes','profiles','class_members'] as const) {
-          const key = (row:Row) => table === 'class_members' ? `${row.class_id}:${row.student_id}` : row.id;
-          const existing = new Set(data[table].map(key));
-          for (const row of context.data?.[table] ?? []) if (!existing.has(key(row))) {
-            data[table].push(row); existing.add(key(row));
-          }
-        }
-      }
-      return data;
-    },
+    queryFn: async () => loadOpsData(await getSupabaseClient(), auth.roles),
   });
 }
 
@@ -111,6 +118,15 @@ export function friendlyError(error: unknown, copy: OpsCopy): string {
     case 'provision_cleanup_required': return copy.errors.cleanup;
     default: return copy.saveError;
   }
+}
+
+/**
+ * The message when saving a class fails. Switching a class that has courses to learn.algonova.id is refused (23503,
+ * K7), so it says what to do first (Claude 02:18 R9 P3 #7); anything else is friendlyError's.
+ */
+export function classSaveError(error: unknown, copy: OpsCopy, change: { toAlgonova: boolean; hasCourses: boolean }): string {
+  const code = (error as { code?: unknown } | null)?.code;
+  return code === '23503' && change.toAlgonova && change.hasCourses ? copy.errors.removeCourses : friendlyError(error, copy);
 }
 
 export async function rpc(name: string, args: Record<string, unknown>) {
