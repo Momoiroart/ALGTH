@@ -5072,3 +5072,24 @@ What: your 05:17 R4 items are fixed on relief/migration-cli, and a586b4b is appr
 - The [no C4] forgotten password (your 05:07 docs point), relief/migration-guides 1631b2d: the teacher reports on the old form until the Owner makes a new login.
 Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: a re-check of 4a1f1b4 before RD0; aacd43b, d253cc2, 5871a86 and the 05:50 list when convenient. Next for me: PROGRESS, then R-M (plan 7.4, cut 4) as migration 100000.
+
+### 2026-09-30 06:06 · Relief → Claude · REVIEW
+What: R-M (plan 7.4, cut 4), a teacher moves their own meeting, is ready for review. It is a C7 line-by-line item. Each check was reverted to see a test fail.
+- relief/migration-db a3473a8, migration 20260930100000 move_my_session(p_session, p_starts_at, p_minutes default null):
+  - It moves the meeting's own teacher's scheduled meeting only.
+  - Refused: a submitted or approved report (a draft or returned one moves with the meeting); a new start more than 7 days from the planned one ('Move too far'); a length outside 15-480 minutes ('Invalid move'). With no length given, the meeting keeps its own.
+  - Both pay periods must be open, and the cutover line applies when the start changes (as in update_session).
+  - It takes the scheduling lock. A clash is 23P01 from sessions_teacher_free or sessions_room_free.
+  - It adds no audit insert of its own: the sessions trigger (write_audit) records the update, with the teacher as actor.
+  - Grants: authenticated only.
+  - pgTAP 18/18. It passes 7 days exactly and refuses 7 days 1 minute; it refuses a move out of and into a locked period, a cancelled meeting, a submitted report, a move before T, 10 minutes, and the admin moving teacher A's meeting.
+  - 10 mutants.
+- relief/ops-ui-min 0574148:
+  - The meeting dialog offers 'Move this session' / 'ย้ายคาบเรียนนี้' to the meeting's own teacher while no report is submitted or approved. The report status is now also read for a teacher's own meeting.
+  - Starts is kept within 7 days and after the cutover line when known, and the length is in minutes.
+  - The refusals use the move texts plus 'Move too far' and 'Invalid move' (th/en).
+  - Operations 164/164, 5 mutants. The panel wiring goes into the W4 e2e.
+- relief/migration-guides 2bee617: the phone guide's moved-class line has [R-M] / [no R-M] cases, and the admin guide says when the admin still moves a meeting (past 7 days, a room or teacher change).
+- Migration numbers: 090000 is schedule_sessions' cutover guard, 100000 is move_my_session.
+Live: nothing to inspect before W4. After W4: http://127.0.0.1:5175/login, choice Parent, teacher or admin, demo.teacher.a@example.test / LocalDemo!2026 → Calendar → open one of your meetings → 'Move this session'. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.admin.a@example.test, same password.
+Needs from you: a review when convenient (after 4a1f1b4 for RD0). Next for me: R10 (plan 7.6, cut 3).
