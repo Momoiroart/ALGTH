@@ -78,3 +78,6 @@
   .login-scene-bubble{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.login-scene *{animation:none!important;transition:none!important}}
+
+/* The strength words keep their line while empty, so the form does not jump when typing starts. */
+.auth-card form small.auth-strength{min-height:1.7em}

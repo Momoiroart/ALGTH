@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import type { Session } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { flushPendingSaves } from '../../lib/pending-saves';
+import { changeFirstPassword as submitFirstPassword } from './password';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 
@@ -67,13 +68,10 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     await load(data.session);
   };
   const signOut = async () => { await flushPendingSaves(); const client = await getSupabaseClient(); const { error } = await client.auth.signOut(); if (error) throw new Error('network'); generation.current++; setState({ ...empty, status: 'ready' }); };
+  // Length rules (MIN_PASSWORD_LENGTH for every role) run before any network call; GoTrue's weak_password
+  // reasons come back as PasswordChangeError problems ('short', 'pwned', 'weak'), anything else as 'passwordPending'.
   const changeFirstPassword = async (password: string) => {
-    if (password.length < 6) throw new Error('short');
-    const client = await getSupabaseClient();
-    const { data, error } = await client.functions.invoke('change-student-password', { body: { password } });
-    if (error || data?.ok !== true) throw new Error('passwordPending');
-    const verified = await client.from('student_profiles').select('must_change_password').eq('user_id', state.session?.user.id || '').maybeSingle();
-    if (verified.error || verified.data?.must_change_password !== false) throw new Error('passwordPending');
+    await submitFirstPassword(getSupabaseClient, state.session?.user.id || '', password);
     await refresh();
   };
   return <Context.Provider value={{ ...state, locale, refresh, signIn, signOut, changeFirstPassword }}>{children}</Context.Provider>;

@@ -90,8 +90,8 @@ test('student login has username input, password visibility, useful failure and 
 for (const locale of ['en','th'] as const) {
   test(`${locale} first login: own password, explorer onboarding, then straight to learning`, async ({page},info) => {
     const copy = locale === 'en'
-      ? { first: 'Make this password yours', explorer: 'Choose your explorer', hello: 'Hello,' }
-      : { first: 'ตั้งรหัสผ่านของตัวเอง', explorer: 'เลือกนักสำรวจ', hello: 'สวัสดี' };
+      ? { first: 'Make this password yours', explorer: 'Choose your explorer', hello: 'Hello,', short: 'This password is too short. Use at least 10 characters.' }
+      : { first: 'ตั้งรหัสผ่านของตัวเอง', explorer: 'เลือกนักสำรวจ', hello: 'สวัสดี', short: 'รหัสผ่านนี้ยังสั้นเกินไป ใช้อย่างน้อย 10 ตัวอักษร' };
     const slot = ['desktop','tablet','phone'].indexOf(info.project.name) * 2 + (locale === 'th' ? 1 : 0) + 6 * info.repeatEachIndex;
     const student = freshFirstLoginStudent(slot);
     removeFixture = student.remove;
@@ -103,9 +103,13 @@ for (const locale of ['en','th'] as const) {
     await expect(page.getByRole('heading',{level:1})).toHaveText(copy.first);
     await accessible(page);
     await page.goto('/learn'); await expect(page).toHaveURL(/\/first-password$/);
-    await page.locator('#new-password').fill('abc'); await page.locator('#confirm-password').fill('abc');
+    // 9 characters: one short of the minimum for every role (hosted Auth: 10). Refused on the page, in the
+    // page's language, under the field, and focus goes back to it.
+    await page.locator('#new-password').fill('short-pw9'); await page.locator('#confirm-password').fill('short-pw9');
     await page.locator('form .auth-primary').click();
     await expect(page.locator('#new-password:invalid')).toHaveCount(1); await expect(page).toHaveURL(/\/first-password$/);
+    await expect(page.getByRole('alert')).toHaveText(copy.short); await expect(page.locator('#new-password')).toBeFocused();
+    await expect(page.locator('#new-password')).toHaveAttribute('aria-invalid', 'true');
     await page.locator('#new-password').fill(newPassword); await page.locator('#confirm-password').fill(`${newPassword}x`);
     await page.locator('form .auth-primary').click(); await expect(page.getByRole('alert')).toBeVisible();
     await page.locator('#new-password').fill(newPassword); await page.locator('#confirm-password').fill(newPassword);
