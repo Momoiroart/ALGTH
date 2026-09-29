@@ -610,7 +610,7 @@ test('remove-nologin-people is admin-only and checks every input before any call
   {reason:'undo'},{user_ids:[],reason:'undo'},{user_ids:many,reason:'undo'},{user_ids:userB,reason:'undo'},{user_ids:['not-a-uuid'],reason:'undo'},
   {user_ids:[letteredUser,letteredUser.toUpperCase()],reason:'undo'},{user_ids:[userB]},{user_ids:[userB],reason:'purge'},
   {user_ids:[userB],reason:'request'},{user_ids:[userB],reason:'request',request:''},{user_ids:[userB],reason:'request',request:'DSR 1'},{user_ids:[userB],reason:'request',request:'Somchai.Testname'},{user_ids:[userB],reason:'request',request:'DR-26-001'},{user_ids:[userB],reason:'request',request:'dr-2026-001'},
-  {user_ids:[userB],reason:'request',request:'x'.repeat(41)},{user_ids:[userB],reason:'undo',request:42},
+  {user_ids:[userB],reason:'request',request:'x'.repeat(41)},{user_ids:[userB],reason:'undo',request:42},{user_ids:[userB],reason:'undo',request:'DR-2026-001'},
  ]) {
   const f=fixture({roles:['admin']});const response=await remove(f,body);
   assert.equal(response.status,400,JSON.stringify(body).slice(0,120));assert.deepEqual(await response.json(),{error:'invalid_request'});assert.deepEqual(f.calls,[]);

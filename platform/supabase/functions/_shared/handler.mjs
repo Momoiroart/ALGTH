@@ -247,8 +247,9 @@ export function createHandler(action, client, settings) {
     requireValue(Array.isArray(body.user_ids)&&body.user_ids.length>0&&body.user_ids.length<=25);
     const ids=body.user_ids.map(value=>uuid(value).toLowerCase());const reference=body.request??null;
     requireValue(new Set(ids).size===ids.length&&['undo','request'].includes(body.reason));
-    // A request purge carries its deletion-request number, DR-YYYY-NNN (the runbook's format, also checked by the database).
-    requireValue(reference===null?body.reason==='undo':typeof reference==='string'&&/^DR-[0-9]{4}-[0-9]{3}$/.test(reference));
+    // A request purge carries its deletion-request number, DR-YYYY-NNN (the runbook's format, also checked by the
+    // database); an undo carries none (Claude 02:18 Edge P3).
+    requireValue(reference===null?body.reason==='undo':body.reason==='request'&&typeof reference==='string'&&/^DR-[0-9]{4}-[0-9]{3}$/.test(reference));
     const removed=[];const failed=[];
     // Each id stands alone: a failure is listed by id and the rest continue, so the caller retries by id.
     for(const target of ids) {
