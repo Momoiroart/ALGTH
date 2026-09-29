@@ -40,10 +40,11 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
   - DB gate: fresh replay 1214/1214; live clone 1212/1214 (Owner-class only).
   - vitest 858 + 1 skip, typecheck, build.
   - Preview http://127.0.0.1:5175 serves the branch.
-- Left:
-  - Claude review of a624708..6ee3a43.
-  - Owner merge approval (back up the 2 untracked master docs first).
-  - Later: explicit identity matching and nonpayable history (GPT's plan, not started).
+- Done (Claude 16:53): a624708..6ee3a43 APPROVE.
+- Done (Owner ~16:5x, Relief): MERGED into master as 9295a07, after backing up 2 untracked docs to backups/20260929-before-import-merge.
+  - Master checks: typecheck 0, vitest 858 + 1 skip, Luau 27, Robotics 35, Edge 36.
+  - 27 migration files = live ledger 27.
+- Left (GPT's plan, not started): explicit identity matching and nonpayable history materialization (docs/reviews/2026-09-29-import-next-plan.md in the gpt-import worktree).
 
 ## GPT execution order - Owner rule, 29 September 2026
 
