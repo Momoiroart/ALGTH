@@ -247,11 +247,25 @@ for (const locale of ['en', 'th'] as const) {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeVisible();
     expect(state.calls).toHaveLength(failures.length + 1);
+    // A busy browser can run a frame before React commits the refreshed class, so run
+    // first-level frame callbacks as early microtasks. Nested calls (animation loops) keep
+    // the real scheduler and cannot spin in microtasks.
+    const restoreFrames = await page.evaluateHandle(() => {
+      const frame = window.requestAnimationFrame;
+      let early = false;
+      window.requestAnimationFrame = callback => {
+        if (early) return frame.call(window, callback);
+        queueMicrotask(() => { early = true; try { callback(performance.now()); } finally { early = false; } });
+        return 0;
+      };
+      return () => { window.requestAnimationFrame = frame; };
+    });
     state.release?.();
     await expect(dialog).toHaveCount(0);
     await expect(page.locator('.ops-class-declined')).toContainText(reason);
     await expect(page.locator('.ops-message')).toHaveText(t.declineSaved);
     await expect(page.getByRole('heading', { name: className, exact: true })).toBeFocused();
+    await restoreFrames.evaluate(restore => restore());
     expect(state.calls).toEqual(Array.from({ length: failures.length + 1 }, () => ({ p_class: classId, p_reason: reason })));
     expect(state.blocked).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
