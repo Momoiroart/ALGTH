@@ -101,7 +101,7 @@ Row Level Security in Postgres enforces every rule below, so a bug in the fronte
 | Teaching logs and pay | — | — | Own, write while draft or rejected | All, approve or reject |
 | Pay rates | — | — | Read | Read + write |
 
-Student logins: Supabase Auth needs an email, so an Edge Function creates each child as `username@students.<your-domain>` with a one-time code printed on a login card. At first sign-in the child picks their own password (at least 6 characters, with a show/hide eye and a strength meter in kid words). The login page takes a username and maps it to that address, so kids never see an email. A teacher can reset a forgotten password back to a new one-time code. The service-role key stays inside Edge Functions, never in the browser.
+Student logins: Supabase Auth needs an email, so an Edge Function creates each child as `username@students.<your-domain>` with a one-time code printed on a login card. At first sign-in the child picks their own password (at least 10 characters, the same minimum as every other account, with a show/hide eye and a strength meter in kid words). The login page takes a username and maps it to that address, so kids never see an email. A teacher can reset a forgotten password back to a new one-time code. The service-role key stays inside Edge Functions, never in the browser.
 
 ## Student experience
 

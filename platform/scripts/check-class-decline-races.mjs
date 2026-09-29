@@ -8,11 +8,13 @@
 // chosen to guess which writer won. COMMIT is never pre-fed to a blocked worker.
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
+import { assertDemoTarget } from './demo-target.mjs';
 
 if (!process.argv.includes('--local-exclusive')) throw new Error('Requires a coordinated --local-exclusive database writer window.');
 const cleanupOnly = process.argv.includes('--cleanup-only');
 const docker = process.platform === 'win32' ? 'C:/Program Files/Docker/Docker/resources/bin/docker.exe' : 'docker';
 const args = ['exec', '-i', 'supabase_db_algorithmics-thailand', 'psql', '-U', 'postgres', '-d', 'postgres', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=verbose'];
+assertDemoTarget({ container: 'supabase_db_algorithmics-thailand', database: 'postgres' });   // DATA_RULES rule 9
 const org = '11111111-1111-4111-8111-111111111111';
 const admin = '00000000-0000-4000-8000-000000000001';
 const teacherA = 'bb83cafe-0000-4000-8000-000000000001';
