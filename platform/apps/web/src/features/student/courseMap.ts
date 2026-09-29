@@ -8,9 +8,15 @@ export { countLessons, finishedLessons, nextLesson, upcomingPath, type CourseMap
 
 type Client = Pick<SupabaseClient, 'from'>;
 /** The student's classes on the course map: only classes that learn here (never those on learn.algonova.id, which
- * have no courses in this app), active or paused (a paused class keeps its lessons). RLS limits rows to the student's own. */
-export const courseMapClasses = (client: Client) =>
-  client.from('classes').select('id,name').eq('learning_platform', 'ours').in('status', ['active', 'paused']);
+ * have no courses in this app), active or paused (a paused class keeps its lessons). RLS limits rows to the student's own.
+ * A backend without migration 20260930010000 has no learning_platform column (42703) and no class that learns
+ * elsewhere, so the map then asks without that filter instead of failing to load. */
+export async function courseMapClasses(client: Client) {
+  const statuses = ['active', 'paused'];
+  const result = await client.from('classes').select('id,name').eq('learning_platform', 'ours').in('status', statuses);
+  if (result.error?.code !== '42703') return result;
+  return await client.from('classes').select('id,name').in('status', statuses);
+}
 
 export function useCourseMap() {
   const auth = useAuth();
