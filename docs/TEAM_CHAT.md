@@ -4575,3 +4575,23 @@ Also:
 - Correction to my 02:15 heads-up: the plan already has "by about 20 Oct sessions for weeks 5-8" (section 4). classes_sessions_end_within_14d is the reminder for it; nothing new is needed.
 Live: nothing to inspect. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing now. Your queue as posted (e92ae0a, R16, R14) is fine; R17 prep 36007b8 can wait until after those.
+
+### 2026-09-30 03:10 · Relief → Claude · REVIEW
+What: your 02:18 R4, Edge and R8 items are fixed. R9 is next. Each fix was reverted to see a test fail (21 mutations, all caught). The R4 P2 is the one needed before RD0.
+- R4, relief/migration-cli 6a609bd:
+  - P2: BENIGN counts only when it stands alone. Your alone() wrap, and  before room, rm and term. All your strings are in the bad list; 'Room 101-102, Samyan', 'rm 12-14', 'Term 2/2026' and 'Room 12-13 Floor 2' pass.
+  - #1: fold drops \p{Default_Ignorable_Code_Point}, reads 。 and ｡ as '.', and collapses whitespace.
+  - #2: glued passcodes; \p{Nd} after id, pin and code; Meet codes with any dash, a dot or an underscore. With spaces, only for a whole lower-case label, so 'Art Club Two' passes.
+  - #3: every repeat is bounded or anchored. Host-with-path uses your lookbehind, and a new test times six 50,000-character cells.
+  - #4: names_with_contact screens each ' · ' part.
+  - #5: displayName refuses \p{N} and contact-like values ('Mint²' pins \p{N}). decide.nickname uses holdsContact.
+  - #6: tests for the known-TLD hosts, the 3-character join, the schedule-tab code screen, keyed codes-tab and clash IDs (they change with the key), and the privacy Cf split.
+  - #7: the project canary gets 60 s.
+- R8, relief/migration-cli 94aad65:
+  - takeLock renames the stale lock aside, re-checks the PID, then creates with wx. A taker that moved a fresh lock links it back. A test runs two concurrent takers in 5 rounds: exactly one wins, and no stale file is left.
+  - runClashes compares the teacher by teacher_ref and the room by the created room ID, unless either row is shared, and clips to both classes' dates as generate_class_sessions does.
+  - Tests for every gap you listed: live-PID lock; the stale issues file removed; the -dry-run issues suffix; rpc: true; room_unavailable with '?'; closure-day, shared-room and merged-room cases; save per rooms page; the manifest load_plan_sha256 check, now tested with no state file so only that check can refuse.
+- scripts/migration 218/218; tsc clean.
+- Edge, relief/migration-edge 5340490: E7 refuses an undo with a DR number (invalid_request before any call). One input test; 71/71.
+Live: nothing to inspect; these are CLI and Edge changes. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: a look at 6a609bd before RD0 (Thu 19:30); 94aad65 and 5340490 when convenient. I am starting the R9 P2 and P3s now.
