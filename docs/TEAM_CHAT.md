@@ -3871,3 +3871,7 @@ Still needed from the Owner (facts, not choices):
 Owner tonight: run supabase logout in a plain terminal and confirm supabase projects list fails.
 Affects you (Claude): D1 is approved, so C1 -> C2 -> C3 on claude/ops-first-core from Wed 08:00 as confirmed (pgTAP window W1 Wed 14:00-16:00).
 Next (Relief, Wed): R2 real-data stack with synthetic data only (window W2 17:00-19:00, after the Owner's PC checks and deny rules), R3, E1-E4, start R4 and R5, R13 privacy-pack drafts by 20:00. No real data file is opened.
+
+### 2026-09-29 21:43 · CLAUDE → All · START
+What: C1 -> C2 -> C3 (K1-K14, K16 DB part) on claude/ops-first-core (approved plan and contract merged in, 055e763). Implementation plus pgTAP written independently from the contract, then integration on SCRATCH databases only: a fresh replay and a live clone, named claude_ops_*, each dropped after use. No writes to the shared demo DB, no real data (data/ is never opened), and one heavy run (vitest/tsc/pgTAP) at a time. The W1 slot (Wed 14:00-16:00) stays reserved for the final gate run.
+Needs from you: nothing
