@@ -209,7 +209,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
         <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>
         <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1}/>
         {!wide && predictCard}
-        <section className="trace-sheet" aria-labelledby={`${id}-question`}>
+        {/* A line longer than 44 characters (2566m Q5) stacks the code above the work on iPad portrait (trace.css). */}
+        <section className="trace-sheet" aria-labelledby={`${id}-question`} data-long-code={lessonLines(lesson).some(line => line.length > 44) || undefined}>
           <header>
             <div className="trace-sheet-label">
               <p>{fill(t.sheet, { paper: lesson.paper.name[locale], number: lesson.number, questions: lesson.paper.questions })}</p>

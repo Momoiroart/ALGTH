@@ -148,7 +148,9 @@ describe('Thai', () => {
     expect(code('ตอนนี้ y เป็น 1 บรรทัด 8 ทำงาน: y = x*2 และ x เป็น 1 y จะเป็นเท่าไร?')).toEqual(['y', 'y = x*2', 'x', 'y']);
     expect(code('บรรทัด 9: sum = 2 + 4 = 6 แล้ว 3 รอบ')).toEqual(['sum = 2 + 4 = 6']);
     expect(code('เงื่อนไข x <= 20 และ y > -1 เป็นเท็จ printf(" ") พิมพ์')).toEqual(['x <= 20', 'y > -1', 'printf(" ")']);
-    expect(code('(theory2560.pdf หน้า 2 ข้อ 1) ด้วย Microsoft C 19.51 ได้ XP และโปรแกรม C นี้')).toEqual(['theory2560.pdf']);
+    expect(code('(theory2560.pdf หน้า 2 ข้อ 1) ด้วย Microsoft C 19.51 ได้ XP และโปรแกรม C นี้ ภาษา C ตั้งค่า')).toEqual(['theory2560.pdf']);
+    // A lone C is the language only after ภาษา / โปรแกรม; a letter C stays code like A and B.
+    expect(code('str[3] เป็น C และตัวอักษร A, B, C')).toEqual(['str[3]', 'C', 'A', 'B', 'C']);
     expect(code('x เป็น 0, 1, 2 … แล้ว x<=10 จะเป็นเท็จ')).toEqual(['x', 'x<=10']);
   });
 });

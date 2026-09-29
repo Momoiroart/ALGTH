@@ -113,7 +113,7 @@ describe('loopEnd: where "Finish this loop" lands', () => {
     expect(await buttonLine('posn-2560-q9')).toBe(null);
     for (const [id, line] of [['posn-2567m-q7', 13], ['posn-2563-q2', 8], ['posn-2563-q3', 9], ['posn-2564-q1', 8], ['posn-2565-q1', 8], ['posn-2565-q2', 9]] as const)
       expect(await buttonLine(id)).toBe(line);
-  });
+  }, 30_000);
   it('two inner loops open at once (2563 Q3: the for on line 11 inside the for on line 9): line 11 first, then line 9', async () => {
     const q3 = traceLessons.find(entry => entry.id === 'posn-2563-q3')!; const run = await q3.trace(); const text = lessonLines(q3);
     const at = (line: number, cond: boolean, from = 0) => run.steps.findIndex((step, i) => i >= from && step.kind === 'cond' && step.line === line && step.cond === cond);

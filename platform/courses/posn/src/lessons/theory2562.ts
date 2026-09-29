@@ -205,7 +205,7 @@ export const posn2562q8: TraceLesson = {
     prompt: c('The inner loop of round 2 (y = {y}) has ended: line 10 was false in every pass, so A is still {A}. Now line 7 runs y=y+3. What will y be?',
       'ลูปด้านในของรอบที่ 2 (y เป็น {y}) จบแล้ว: บรรทัด 10 เป็นเท็จทุกครั้ง A จึงยังเป็น {A} ตอนนี้บรรทัด 7 ทำ y=y+3 แล้ว y จะเป็นเท่าไร?'),
     why: c('y=y+3 adds 3 to y: {before} + 3. So y goes 0, 3, 6, 9 …, and y%6 takes turns: 0, 3, 0, 3 … Compare that with x%6 on line 10: x is always even.',
-      'y=y+3 บวก 3 เข้าไปใน y: {before} + 3 y จึงเป็น 0, 3, 6, 9 … และ y%6 สลับกันเป็น 0, 3, 0, 3 … ลองเทียบกับ x%6 ในบรรทัด 10: x เป็นเลขคู่เสมอ'),
+      'y=y+3 บวก 3 เข้าไปใน y: {before} + 3 ดังนั้น y จึงเป็น 0, 3, 6, 9 … และ y%6 สลับกันเป็น 0, 3, 0, 3 … ลองเทียบกับ x%6 ในบรรทัด 10: x เป็นเลขคู่เสมอ'),
     notYet: c('Not yet. Line 7 adds 3 to y, not 1: y=y+3.', 'ยังไม่ใช่ บรรทัด 7 เพิ่ม y ทีละ 3 ไม่ใช่ทีละ 1: y=y+3'),
   }],
   hints: [
@@ -218,7 +218,7 @@ export const posn2562q8: TraceLesson = {
   // and 8 (multiples of 6 from 6 to 48) are facts of the printed code, not the answer; {total} is the answer.
   worked: c(
     'The program prints {output}. y runs {first}, 3, 6, …, {last}: {rounds} rounds; when y becomes {exit}, y<=50 is false. In every round the for on line 8 starts again at x = 50 and runs x = 50, 48, …, 2: at x = 0, x>0 is false, so 0 never reaches line 10. Line 11 runs A++ only when x%6 equals y%6. x is always even, so x%6 is 0, 2 or 4, never 3. y%6 takes turns, 0 then 3: a round where y%6 is 3 adds nothing, and a round where y%6 is 0 adds 1 for each multiple of 6 from 48 down to 6, which is 8. Nothing resets A, so it keeps counting: after each round A is {sums}. That is 9 rounds where y%6 is 0, each adding 8: 9 × 8 = {total}. printf then prints a space and the number, with no new line: {output}.',
-    'โปรแกรมพิมพ์ {output} y มีค่า {first}, 3, 6, …, {last} รวม {rounds} รอบ เมื่อ y เป็น {exit} เงื่อนไข y<=50 เป็นเท็จ ในทุกรอบ for ในบรรทัด 8 เริ่ม x ใหม่ที่ 50 และวน x = 50, 48, …, 2 พอ x เป็น 0 เงื่อนไข x>0 เป็นเท็จ 0 จึงไม่ได้ไปถึงบรรทัด 10 บรรทัด 11 ทำ A++ เฉพาะเมื่อ x%6 เท่ากับ y%6 ส่วน x เป็นเลขคู่เสมอ x%6 จึงเป็น 0, 2 หรือ 4 ไม่เคยเป็น 3 ส่วน y%6 สลับกันเป็น 0 กับ 3: รอบที่ y%6 เป็น 3 ไม่ได้บวกอะไรเลย และรอบที่ y%6 เป็น 0 บวก 1 ทุกครั้งที่ x เป็นพหุคูณของ 6 ตั้งแต่ 48 ลงมาถึง 6 ซึ่งมี 8 ค่า ไม่มีบรรทัดไหนตั้ง A ใหม่ A จึงนับต่อไปเรื่อย ๆ หลังจบแต่ละรอบ A เป็น {sums} รวมเป็น 9 รอบที่ y%6 เป็น 0 รอบละ 8: 9 × 8 = {total} จากนั้น printf พิมพ์ช่องว่างหนึ่งช่องแล้วตามด้วยตัวเลข โดยไม่ขึ้นบรรทัดใหม่: {output}',
+    'โปรแกรมพิมพ์ {output} ออกมา ส่วน y มีค่า {first}, 3, 6, …, {last} รวม {rounds} รอบ เมื่อ y เป็น {exit} เงื่อนไข y<=50 เป็นเท็จ ในทุกรอบ for ในบรรทัด 8 เริ่ม x ใหม่ที่ 50 และวน x = 50, 48, …, 2 พอ x เป็น 0 เงื่อนไข x>0 เป็นเท็จ 0 จึงไม่ได้ไปถึงบรรทัด 10 บรรทัด 11 ทำ A++ เฉพาะเมื่อ x%6 เท่ากับ y%6 ส่วน x เป็นเลขคู่เสมอ x%6 จึงเป็น 0, 2 หรือ 4 ไม่เคยเป็น 3 ส่วน y%6 สลับกันเป็น 0 กับ 3: รอบที่ y%6 เป็น 3 ไม่ได้บวกอะไรเลย และรอบที่ y%6 เป็น 0 บวก 1 ทุกครั้งที่ x เป็นพหุคูณของ 6 ตั้งแต่ 48 ลงมาถึง 6 ซึ่งมี 8 ค่า ไม่มีบรรทัดไหนตั้ง A ใหม่ A จึงนับต่อไปเรื่อย ๆ หลังจบแต่ละรอบ A เป็น {sums} รวมเป็น 9 รอบที่ y%6 เป็น 0 รอบละ 8: 9 × 8 = {total} จากนั้น printf พิมพ์ช่องว่างหนึ่งช่องแล้วตามด้วยตัวเลข โดยไม่ขึ้นบรรทัดใหม่: {output}',
   ),
   habits: [
     c('int x,y,A; makes three boxes with no value. Line 6 puts 0 in A once, before both loops: nothing resets A, so it keeps counting through every round.',

@@ -77,8 +77,10 @@ export function conditionParts(condition: string): string[] {
 export type Piece = { text: string; code: boolean };
 const LATIN_RUN = /[!-~](?:[ -~]*[!-~])?/g;
 const SEPARATOR = /([:,] +)/;
-// The compiler's and the language's names are words, not code: "Microsoft C 19.51", "โปรแกรม C นี้".
-const PROSE_WORDS = /^(?:MSVC|Microsoft|Microsoft C|C|XP)$/;
+// The compiler's name is a word, not code: "Microsoft C 19.51". A lone C is the language only after ภาษา or โปรแกรม
+// (thaiPieces); anywhere else ("str[3] เป็น C", "A, B, C") it is a letter, so it stays code.
+const PROSE_WORDS = /^(?:MSVC|Microsoft|Microsoft C|XP)$/;
+const LANGUAGE_BEFORE = /(?:ภาษา|โปรแกรม)\s*$/;
 const hasLetter = (text: string) => /[A-Za-z]/.test(text);
 /** An operator standing alone between spaces ('=' in 'Sum = 1050'), or glued to the operand after it ('-1' in 'sum -1'). */
 const OPERATOR = /^(?:[-+*/%]|==|!=|<=|>=|<|>|=|&&|\|\|)$/;
@@ -123,7 +125,8 @@ export function thaiPieces(text: string): Piece[] {
   for (const match of text.matchAll(LATIN_RUN)) {
     const start = match.index ?? 0;
     if (start > at) out.push({ text: text.slice(at, start), code: false });
-    for (const part of match[0].split(SEPARATOR)) if (part) out.push(...latinPart(part));
+    const before = text.slice(0, start);
+    for (const part of match[0].split(SEPARATOR)) if (part) out.push(...(part.trim() === 'C' && LANGUAGE_BEFORE.test(before) ? [{ text: part, code: false }] : latinPart(part)));
     at = start + match[0].length;
   }
   if (at < text.length) out.push({ text: text.slice(at), code: false });

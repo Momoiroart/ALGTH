@@ -75,6 +75,9 @@
 /* Wide (the player sets data-wide from a live media query, so Predict moves into the panel in the same render):
    code | working space | a sticky side panel with its own scroll, so the task stays in one screen. As above, the code
    column is served first and the working space takes the rest (at 1232-1366 px the old 360 px minimum cut 2566m Q5). */
+/* 760-1023 px (iPad portrait): a lesson with a line longer than 44 characters (2566m Q5) stacks the code above the work,
+   so the working space and answer keep the full width instead of a sliver beside the code. */
+@media(min-width:760px) and (max-width:1023px){.trace-player:not([data-wide]) .trace-sheet[data-long-code]{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "code" "work" "panel"}}
 .trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(0,1fr) clamp(340px,27vw,420px);grid-template-areas:"head head head" "code work panel";column-gap:20px;row-gap:16px}
 .trace-player[data-wide] .trace-sheet>header{grid-template-columns:minmax(0,1fr) minmax(0,75ch);grid-template-areas:"label label" "question text";column-gap:32px;align-items:center}
 .trace-player[data-wide] .trace-sheet-label{grid-area:label}

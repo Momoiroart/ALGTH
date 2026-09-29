@@ -329,9 +329,9 @@ export const posn2566mq5: TraceLesson = {
   quiz: [{
     at: 12, var: 'ch_print',
     prompt: c("Round 2: y is {y} and x is {x}. ch_print is '{before}' right now. Line 12 runs: ch_print = ch+((int)(y+(x-1)*5 - 1)%26), and ch is '{ch}'. What will ch_print be?",
-      "รอบที่ 2: y เป็น {y} และ x เป็น {x} ตอนนี้ ch_print เป็น '{before}' บรรทัด 12 ทำงาน: ch_print = ch+((int)(y+(x-1)*5 - 1)%26) และ ch เป็น '{ch}' แล้ว ch_print จะเป็นตัวอักษรอะไร?"),
+      "รอบที่ 2: y เป็น {y} และ x เป็น {x} ตอนนี้ ch_print เป็น '{before}' แล้วบรรทัด 12 ทำงาน: ch_print = ch+((int)(y+(x-1)*5 - 1)%26) และ ch เป็น '{ch}' แล้ว ch_print จะเป็นตัวอักษรอะไร?"),
     why: c("Here y+(x-1)*5 - 1 is {y}+({x}-1)*5 - 1. That is less than 26, so %26 leaves it as it is, and ch_print is '{ch}' moved that many letters on. Each next x moves 5 letters further.",
-      "ตอนนี้ y+(x-1)*5 - 1 คือ {y}+({x}-1)*5 - 1 ซึ่งน้อยกว่า 26 %26 จึงไม่เปลี่ยนค่า ch_print จึงเป็น '{ch}' ที่เลื่อนไปเท่านั้นตัว และ x ค่าถัดไปแต่ละค่าจะเลื่อนไปอีก 5 ตัว"),
+      "ตอนนี้ y+(x-1)*5 - 1 คือ {y}+({x}-1)*5 - 1 ซึ่งน้อยกว่า 26 การ %26 จึงไม่เปลี่ยนค่า ดังนั้น ch_print จึงเป็น '{ch}' ที่เลื่อนไปเท่านั้นตัว และ x ค่าถัดไปแต่ละค่าจะเลื่อนไปอีก 5 ตัว"),
     notYet: c("Not yet. Use y and x as they are in the memory boxes now: work out y+(x-1)*5 - 1 first (the * before the -), then count that many letters on from '{ch}'.",
       "ยังไม่ใช่ ใช้ค่า y และ x ที่อยู่ในกล่องความจำตอนนี้ คิด y+(x-1)*5 - 1 ก่อน (คูณก่อนลบ) แล้วนับจาก '{ch}' ไปเท่านั้นตัว"),
   }],

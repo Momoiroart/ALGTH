@@ -144,7 +144,9 @@ describe('the replay budget (E7)', () => {
     const rounds = deriveRounds(trace, lesson.table, code);
     traceFacts(trace, rounds, lesson.table);
     for (let i = 0; i < trace.steps.length; i++) { narrate(lesson, trace, rounds, i, 'th', memory); loopEnd(lesson, trace, code, i); }
-    expect(performance.now() - began).toBeLessThan(1500);
+    // Measured at about 50 ms; the budget leaves room for a busy host (a loaded run took 1.7 s) while still catching a
+    // quadratic slip, which takes many seconds on a 6,000-step trace.
+    expect(performance.now() - began).toBeLessThan(5000);
   });
 });
 
