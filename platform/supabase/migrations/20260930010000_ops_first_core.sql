@@ -1,6 +1,7 @@
 -- Ops-first go-live, Phase 1 core (Claude). Owner-approved 29 Sep 2026 (D1 and the section 13 defaults).
--- Binding contract: docs/MIGRATION_PLAN.md section 6, K1-K14 and the DB part of K16. Design: MIGRATION_CORE_DESIGN r2
--- sections 2-3.4 (Phase 1 only: roster_only people; history_only, give-login, retire and purge are Phase 2).
+-- Binding contract: docs/MIGRATION_PLAN.md section 6, K1-K14 (K11 as amended 29 Sep: new: refs) and the DB part of
+-- K16. Design: MIGRATION_CORE_DESIGN r2 sections 2-3.4 (Phase 1 only: roster_only people; history_only, give-login,
+-- retire and purge are Phase 2).
 --   C1 classes: learning_platform, code, branch, weekly_pattern, starts_on/ends_on, source_ref (K1-K6); the class_courses
 --      FK replacement that keeps an algonova class free of courses and lesson access (K7); class guards (K8).
 --   C2 people: profiles.status 'roster_only' (K9); student_profiles.username NULL until a login (K10); person_refs
@@ -92,10 +93,12 @@ alter table public.classes
   constraint classes_weekly_pattern_check check (public.valid_weekly_pattern(weekly_pattern)),
  add column starts_on date,   -- Bangkok date
  add column ends_on date,     -- Bangkok date
- -- K6: opaque old-system key ('classdb:<code>' in week 1), set only by definer functions (guard_class_source_ref).
+ -- K6: old-system key, set only by definer functions (guard_class_source_ref). Pupils, parents and teachers can read
+ -- it, so its shape is fixed: 'classdb:<code>' (week 1), the code in lower case, starting with a letter or digit, then
+ -- letters, digits, '.', '_' or '-', at most 60 characters (K2's maximum; the same shape Relief's import_classes and
+ -- the CLI use). A K2 code outside that alphabet (a space, a slash) is a valid code but is never imported this way.
  add column source_ref text
-  constraint classes_source_ref_check check (source_ref is null or (source_ref=btrim(source_ref)
-   and length(source_ref) between 1 and 200 and source_ref !~ '[[:cntrl:]]')),
+  constraint classes_source_ref_check check (source_ref is null or source_ref ~ '^classdb:[a-z0-9][a-z0-9._-]{0,59}$'),
  add constraint classes_dates_check check (starts_on is null or ends_on is null or ends_on>=starts_on),
  add constraint classes_org_source_ref_key unique (org_id, source_ref),
  add constraint classes_org_id_platform_key unique (org_id, id, learning_platform);
@@ -194,11 +197,15 @@ comment on function public.current_org() is
 -- K10: NULL until a login is given (G4 below keeps it non-NULL for every active or frozen account).
 alter table public.student_profiles alter column username drop not null;
 
--- K11: old-system keys, stored only as keyed hashes (never raw IDs), admin-read only, many per person.
+-- K11 (amended 29 Sep, R15a REQUEST #10): person keys, admin-read only, many per person. Three opaque kinds, each
+-- '<kind>:' + 16 lower-case hex: reg: and app: are keyed hashes of old-system IDs (never raw IDs); new: is 16 random
+-- hex for a pupil added after go-live ("Add pupil (no login)"), drawn once per form so retries stay idempotent. The
+-- keyed hash never produces new:, so a new: ref never collides with a reg:/app: ref; Phase 2 attaches the keyed ref
+-- to the same person with link_person_ref. Every ref-format check below uses this one pattern.
 -- A separate table: a profiles column would be visible to teachers and guardians (profile_read and its grant).
 create table public.person_refs (
  org_id uuid not null,
- source_ref text not null constraint person_refs_source_ref_check check (source_ref ~ '^(reg|app):[0-9a-f]{16}$'),
+ source_ref text not null constraint person_refs_source_ref_check check (source_ref ~ '^(reg|app|new):[0-9a-f]{16}$'),
  person_id uuid not null,
  created_at timestamptz not null default now(),
  primary key (org_id, source_ref),
@@ -233,7 +240,8 @@ revoke all on function public.is_nologin_auth_user(uuid) from public, anon, auth
 -- G1 status matrix (the DB backstop for the account functions). Any writer (for example the freeze-account function
 -- under service_role) may only switch active <-> frozen. Owner-level definer code (current_user postgres or
 -- supabase_admin) may also insert roster_only people and, in Phase 2, give a roster_only pupil a login
--- (roster_only -> active). Everything else is refused, and no account becomes active or frozen without a username.
+-- (roster_only -> active: username first, then the status, in one transaction; see G4). Everything else is refused,
+-- and no account becomes active or frozen without a username.
 -- SECURITY INVOKER on purpose: current_user must be the role running the statement.
 create function public.guard_profile_status() returns trigger
 language plpgsql security invoker set search_path=pg_catalog as $$
@@ -277,7 +285,9 @@ revoke all on function public.guard_no_login_roles() from public, anon, authenti
 create trigger guard_no_login_roles before insert or update on public.user_roles
  for each row execute function public.guard_no_login_roles();
 
--- G4: a username may be NULL only while the account has no login (not active or frozen).
+-- G4 (K10: username NULL until a login is given), in two halves.
+-- a) A username may be NULL only while the account has no login (not active or frozen). Also on a change of user_id,
+--    so re-pointing a student row cannot hand a login account a NULL username.
 create function public.guard_student_username() returns trigger
 language plpgsql security definer set search_path=pg_catalog as $$
 declare v_status text;
@@ -290,8 +300,27 @@ begin
  return new;
 end $$;
 revoke all on function public.guard_student_username() from public, anon, authenticated, service_role;
-create trigger guard_student_username before insert or update of username on public.student_profiles
+create trigger guard_student_username before insert or update of username, user_id on public.student_profiles
  for each row execute function public.guard_student_username();
+
+-- b) A roster_only pupil has no username, for every writer, owner-level code included. Checked at COMMIT (a deferred
+--    constraint trigger); that is the one carve-out, and the Phase 2 give-login path: owner-level code sets the
+--    username and switches roster_only -> active (G1) in ONE transaction, so the pupil is active by commit. A username
+--    still on a roster_only pupil at commit is refused. The row is re-read at commit (NEW may be stale). Profiles need
+--    no twin trigger: roster_only is only ever set by INSERT (G1 refuses every change to it), and a student row can
+--    only follow its profile (FK), so the student-row events (insert, username, user_id) cover every path.
+create function public.guard_roster_username() returns trigger
+language plpgsql security definer set search_path=pg_catalog as $$
+begin
+ if exists(select 1 from public.student_profiles s join public.profiles p on p.id=s.user_id and p.org_id=s.org_id
+   where s.user_id=new.user_id and s.username is not null and p.status='roster_only') then
+  raise exception 'Login not available' using errcode='42501'; end if;
+ return null;
+end $$;
+revoke all on function public.guard_roster_username() from public, anon, authenticated, service_role;
+create constraint trigger guard_roster_username after insert or update of username, user_id on public.student_profiles
+ deferrable initially deferred for each row when (new.username is not null)
+ execute function public.guard_roster_username();
 
 -- G5: guardian links only between login accounts. Takes the guardian's account lock first (the same lock
 -- guard_staff_guardian_links takes after it), then both profiles FOR SHARE in id order.
@@ -308,7 +337,8 @@ revoke all on function public.guard_no_login_links() from public, anon, authenti
 create trigger guard_no_login_links before insert or update on public.guardian_links
  for each row execute function public.guard_no_login_links();
 
--- G6: no parent invitation for a pupil without a login. A missing pupil is left to the foreign key.
+-- G6: no parent invitation for a pupil without a login, on insert and when an invitation is re-pointed (org_id,
+-- student_id). A missing pupil is left to the foreign key.
 create function public.guard_no_login_invites() returns trigger
 language plpgsql security definer set search_path=pg_catalog as $$
 declare v_status text;
@@ -319,7 +349,7 @@ begin
  return new;
 end $$;
 revoke all on function public.guard_no_login_invites() from public, anon, authenticated, service_role;
-create trigger guard_no_login_invites before insert on public.parent_invites
+create trigger guard_no_login_invites before insert or update of org_id, student_id on public.parent_invites
  for each row execute function public.guard_no_login_invites();
 
 -- G7: memberships read the pupil's profile FOR SHARE, so a status change and a roster write serialise. Phase 1 accepts
@@ -371,10 +401,11 @@ language sql stable security definer set search_path=pg_catalog as $$
 $$;
 revoke all on function public.ops_admin_org(uuid) from public, anon, authenticated, service_role;
 
--- Classes from the old class database. Row keys: source_ref, name, teacher_ref or teacher_id (exactly one; the teacher
--- must already be provisioned and linked), and optionally learning_platform, code, branch, weekly_pattern, starts_on,
--- ends_on ('YYYY-MM-DD') and status. Omitted optional keys take the column defaults. A known source_ref returns the
--- existing class with created=false and changes nothing, so later admin edits are never overwritten.
+-- Classes from the old class database. Row keys: source_ref ('classdb:<code>', the K6 shape), name, teacher_ref (a K11
+-- ref) or teacher_id (exactly one; the teacher must already be provisioned and linked), and optionally
+-- learning_platform, code, branch, weekly_pattern, starts_on, ends_on ('YYYY-MM-DD') and status. Omitted optional keys
+-- take the column defaults. A known source_ref returns the existing class with created=false and changes nothing, so
+-- later admin edits are never overwritten.
 -- One audit row per call ('class.records_upserted', counts and the created class ids).
 create function public.upsert_class_records(p_actor uuid,p_rows jsonb)
 returns table(source_ref text, class_id uuid, created boolean)
@@ -399,7 +430,7 @@ begin
      or (v_row ? 'teacher_ref')=(v_row ? 'teacher_id')
      or jsonb_typeof(v_row->'name') is distinct from 'string'
      or (v_row ? 'teacher_ref' and (jsonb_typeof(v_row->'teacher_ref') is distinct from 'string'
-      or (v_row->>'teacher_ref') !~ '^(reg|app):[0-9a-f]{16}$'))
+      or (v_row->>'teacher_ref') !~ '^(reg|app|new):[0-9a-f]{16}$'))
      or (v_row ? 'teacher_id' and (jsonb_typeof(v_row->'teacher_id') is distinct from 'string'
       or (v_row->>'teacher_id') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'))
      or (v_row ? 'learning_platform' and jsonb_typeof(v_row->'learning_platform') is distinct from 'string')
@@ -417,7 +448,7 @@ begin
   v_branch := btrim(coalesce(v_row->>'branch',''));   -- K3 canonical text is trimmed, like the name
   v_pattern := coalesce(v_row->'weekly_pattern','[]'::jsonb);
   v_status := coalesce(v_row->>'status','active');
-  if v_ref<>btrim(v_ref) or length(v_ref) not between 1 and 200 or v_ref ~ '[[:cntrl:]]'
+  if v_ref !~ '^classdb:[a-z0-9][a-z0-9._-]{0,59}$'   -- the K6 shape (classes_source_ref_check), refused as a row error
      or length(v_name) not between 1 and 120 or v_name ~ '[[:cntrl:]]'
      or v_platform not in ('ours','algonova') or v_status not in ('active','paused','archived')
      or (v_code is not null and (v_code<>btrim(v_code) or v_code<>lower(v_code) or length(v_code) not between 1 and 60 or v_code ~ '[[:cntrl:]]'))
@@ -493,7 +524,7 @@ language plpgsql security definer set search_path=pg_catalog as $$
 declare v_org uuid := public.ops_admin_org(p_actor); v_existing uuid; v_n integer;
 begin
  if v_org is null then raise exception 'Admin access denied' using errcode='42501'; end if;
- if p_ref is null or p_ref !~ '^(reg|app):[0-9a-f]{16}$' then raise exception 'Invalid reference' using errcode='22023'; end if;
+ if p_ref is null or p_ref !~ '^(reg|app|new):[0-9a-f]{16}$' then raise exception 'Invalid reference' using errcode='22023'; end if;
  if p_person is null or not exists(select 1 from public.profiles p where p.id=p_person and p.org_id=v_org) then
   raise exception 'Account access denied' using errcode='42501'; end if;
  -- Same per-reference lock as record_people_without_login, so a link and a record of one ref serialise. One lock
@@ -541,7 +572,7 @@ begin
   if exists(select 1 from jsonb_object_keys(v_row) k where k<>all(array['user_id','kind','status','display_name','source_ref']))
      or jsonb_typeof(v_row->'user_id') is distinct from 'string'
      or (v_row->>'user_id') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-     or jsonb_typeof(v_row->'source_ref') is distinct from 'string' or (v_row->>'source_ref') !~ '^(reg|app):[0-9a-f]{16}$'
+     or jsonb_typeof(v_row->'source_ref') is distinct from 'string' or (v_row->>'source_ref') !~ '^(reg|app|new):[0-9a-f]{16}$'
      or jsonb_typeof(v_row->'kind') is distinct from 'string' or (v_row->>'kind') not in ('student','pupil')
      or (v_row ? 'status' and (jsonb_typeof(v_row->'status') is distinct from 'string' or (v_row->>'status')<>'roster_only'))
      or jsonb_typeof(v_row->'display_name') is distinct from 'string'

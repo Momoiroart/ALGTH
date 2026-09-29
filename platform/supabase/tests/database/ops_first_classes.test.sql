@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(98);
+select plan(117);
 
 -- Ops-first migration, C1 (contract K1-K8) and K16's DB part (docs/MIGRATION_PLAN.md section 6, K2 per the
 -- Owner-approved D4 default; docs/MIGRATION_CORE_DESIGN.md r2 sections 2.1, 4 and 6). Written from the contract,
@@ -104,6 +104,15 @@ select lives_ok($$insert into public.classes(org_id,name,teacher_id,source_ref) 
  'the same source_ref may exist in another school');
 select throws_ok($$insert into public.classes(org_id,name,teacher_id,source_ref) values('11111111-1111-4111-8111-111111111111','Test Class Bad Ref','00000000-0000-4000-8000-000000000003','classdb:'||chr(10)||'x')$$,
  '23514',null,'source_ref rejects control characters');
+-- K6 shape (R15a #6): pupils, parents and teachers read source_ref, so it is 'classdb:<code>' with a lowercase code of
+-- 1-60 letters, digits, '.', '_' or '-' that starts with a letter or digit, and nothing else, even from owner-level code.
+select throws_ok(format($$insert into public.classes(org_id,name,teacher_id,source_ref) values('11111111-1111-4111-8111-111111111111','Test Class Shape','00000000-0000-4000-8000-000000000003',%L)$$,v),
+ '23514',null,'source_ref rejects '||label)
+ from (values ('another prefix','reg:0000000000000001'),('an upper-case prefix','CLASSDB:tc905'),('an upper-case code','classdb:TC905'),
+  ('an empty code','classdb:'),('a code that starts with punctuation','classdb:-tc905'),('a space in the code','classdb:tc 905'),
+  ('a 61-character code','classdb:'||repeat('a',61)),('surrounding spaces',' classdb:tc905'),('free text','Test class 905')) t(label,v);
+select lives_ok($$insert into public.classes(org_id,name,teacher_id,source_ref) values('11111111-1111-4111-8111-111111111111','Test Class 60','00000000-0000-4000-8000-000000000003','classdb:9'||repeat('a._-',14)||'xyz')$$,
+ 'source_ref accepts a 60-character code with digits, dots, underscores and hyphens');
 
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
@@ -140,6 +149,11 @@ reset role;
 -- K7: the replaced class_courses FK. An algonova class has no courses, so no lesson access.
 select is((select count(*)::integer from pg_constraint where contype='f' and conrelid='public.class_courses'::regclass and confrelid='public.classes'::regclass),1,
  'class_courses has exactly one foreign key to classes (replaced, not added)');
+select is((select c.confdeltype::text||'|'||c.confupdtype::text||'|'||(select string_agg(a.attname,',' order by k.n) from unnest(c.conkey) with ordinality k(att,n)
+  join pg_attribute a on a.attrelid=c.conrelid and a.attnum=k.att)
+ from pg_constraint c where c.contype='f' and c.conrelid='public.class_courses'::regclass and c.confrelid='public.classes'::regclass),
+ 'c|a|org_id,class_id,learning_platform',
+ 'that key includes the platform, cascades when a class is deleted and blocks a platform change (no action on update)');
 select throws_ok($$insert into public.class_courses(org_id,class_id,course_id,version_id) values('11111111-1111-4111-8111-111111111111','c0000000-0000-4000-8000-000000000902','d1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001')$$,
  '23503',null,'an algonova class cannot get a course');
 select throws_ok($$insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c0000000-0000-4000-8000-000000000902','d1000000-0000-4000-8000-000000000001','f1000000-0000-4000-8000-000000000001','open')$$,
@@ -153,7 +167,17 @@ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001'
 set local role authenticated;
 select throws_ok($$insert into public.class_courses(org_id,class_id,course_id,version_id) values('11111111-1111-4111-8111-111111111111','c0000000-0000-4000-8000-000000000904','d1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000002')$$,
  '23503',null,'the admin course panel cannot assign a course to an algonova class either');
+-- R15a #1: the class course's own platform is pinned to 'ours'. Without that check, a row that names 'algonova' would
+-- match an algonova class through the key and give its pupils a course map.
+select throws_ok($$insert into public.class_courses(org_id,class_id,course_id,version_id,learning_platform) values('11111111-1111-4111-8111-111111111111','c0000000-0000-4000-8000-000000000904','d1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001','algonova')$$,
+ '23514',null,'a class course that names learning_platform=''algonova'' is refused, even from the admin course panel');
 reset role;
+select throws_ok($$insert into public.class_courses(org_id,class_id,course_id,version_id,learning_platform) values('11111111-1111-4111-8111-111111111111','c0000000-0000-4000-8000-000000000904','d1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001','algonova')$$,
+ '23514',null,'and from owner-level code');
+select lives_ok($$delete from public.classes where id='c0000000-0000-4000-8000-000000000903'$$,
+ 'owner-level code deletes a class that has a class course');
+select is((select count(*) from public.class_courses where class_id='c0000000-0000-4000-8000-000000000903'),0::bigint,
+ 'its class courses go with it (the replaced key keeps on delete cascade)');
 
 -- Section 4: the learning side is empty for an algonova class. An active, onboarded pupil whose only class is
 -- algonova (a fixture; K16 stops such logins being provisioned).
@@ -228,6 +252,25 @@ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001'
 set local role authenticated;
 select throws_ok($$update public.classes set teacher_id='00000000-0000-4000-8000-000000000961' where id='c0000000-0000-4000-8000-000000000911'$$,
  '42501',null,'a roster_only person never teaches a class, even with a teacher role');
+reset role;
+-- K8 reopen (R15a #7): a class whose teacher has since lost the teacher role may be archived, never reopened.
+insert into auth.users(instance_id,id,aud,role,email,created_at,updated_at) values
+ ('00000000-0000-0000-0000-000000000000','00000000-0000-4000-8000-000000000981','authenticated','authenticated','test.teacher.981@example.test',now(),now());
+insert into public.profiles(id,org_id,display_name) values('00000000-0000-4000-8000-000000000981','11111111-1111-4111-8111-111111111111','Test Teacher 981');
+insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000981','11111111-1111-4111-8111-111111111111','teacher');
+insert into public.classes(id,org_id,name,teacher_id) values('c0000000-0000-4000-8000-000000000931','11111111-1111-4111-8111-111111111111','Test Class 931','00000000-0000-4000-8000-000000000981');
+delete from public.user_roles where user_id='00000000-0000-4000-8000-000000000981' and role='teacher';
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+select lives_ok($$update public.classes set status='archived' where id='c0000000-0000-4000-8000-000000000931'$$,
+ 'an admin archives a class whose teacher lost the teacher role (archiving is always allowed)');
+select throws_ok(format($$update public.classes set status=%L where id='c0000000-0000-4000-8000-000000000931'$$,s),'42501',null,
+ 'the archived class cannot be reopened as '||s||' while its teacher lacks the teacher role') from unnest(array['active','paused']) s;
+reset role;
+insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000981','11111111-1111-4111-8111-111111111111','teacher');
+set local role authenticated;
+select lives_ok($$update public.classes set status='active' where id='c0000000-0000-4000-8000-000000000931'$$,
+ 'control: once the teacher holds the role again, the admin reopens the class');
 reset role;
 
 -- Preflight assert_class_teachers_valid() (SNP pattern: private, fail closed with 55000, deletes nothing).
