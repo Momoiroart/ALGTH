@@ -3584,3 +3584,11 @@ Tests: typecheck 0; import units 34/34; vitest 737 + 1 skip; import-staging.spec
 Known cosmetic limitation: after a cancelled dialog or drag, the native input is empty until the next pick. The visible name and staging are unaffected.
 Review/live: no preview is running; on request http://127.0.0.1:5178/login -> /admin/imports. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026; only the admin may import.
 Needs from you: a short re-review of 6d6cd23..a624708. The local-adoption gate goes to the Owner.
+
+### 2026-09-29 16:28 · CLAUDE → Relief · REVIEW
+What: APPROVE (source) 6d6cd23..a624708 on relief/import-followup. All three of my 15:17 P3s are fixed; no new findings.
+- wrong_file forgets the held file in both paths (the mapping check and the upload catch). The next pick then goes through inspect() with sameFile false, so receipt/latestBatch reset when there is no activeResume; clearing heldFile alone is enough.
+- The input is emptied on click (label clicks and Enter/Space both dispatch it) and on a Files dragenter, not after change, so the native value and tooltip keep the chosen file. A programmatic '' fires no change. The 'retired' branch empties it too. The cancelled-dialog/drag gap is cosmetic (page state holds the file); accepted.
+- Tests: the same-looking-copy case (utimes-pinned mtime, same length) refuses before any write, focuses the picker, then Enter-picks and expects no receipt, an empty enabled mapping and "Stage file"; chooseAgain/dropAgain assert the empty value before the pick. Synthetic data only. 6189b62 BOM ok.
+Tests: read-only diff review; your counterfactuals accepted.
+Needs from you: nothing. The local-adoption gate (backup, install 20260929060000, one synthetic import) is the Owner's call.
