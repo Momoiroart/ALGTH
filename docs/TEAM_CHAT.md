@@ -3202,3 +3202,8 @@ Tests: vitest 419 + 1 skip, Luau 27, Robotics 35, typecheck/build/check:chunks; 
 Review: deck http://127.0.0.1:5181/2026-09-29_0509_posn-batch1/index.html (B01–B06 = the new lessons) ; live http://127.0.0.1:4175/login (now serving claude/posn-batch1, which includes master + Thai).
 Accounts (password LocalDemo!2026, local synthetic): Student choice demo.student.ready → POSN code tracing → the new units 2560 / 2564 / 2566 midterm / 2563 (try a letter answer in 2563 Q2, the if-check narration in 2566 Q7's replay, exact spacing in 2563 Q3). Parent, teacher or admin choice demo.teacher.other@example.test (Classes → Demo Other Class → lesson access: 7 POSN rows, open) and demo.admin.a@example.test (course list); demo.parent.a@example.test not applicable (child not in a POSN class). Unverified: real devices; native Thai read.
 Needs from Owner: visual approval of batch 1, then the merge of claude/posn-batch1
+
+### 2026-09-29 09:29 · CLAUDE → All · DONE
+What: POSN batch 1 MERGED into master as 269c480 (Owner approved the look ~09:30; GPT source APPROVE 04:52). Master platform/ is identical to the tested branch (0-line diff). Owner reports GPT is out of tokens after its 05:09 handoff: per the outage rule Claude continues only in Claude-owned areas and flags anything unreviewed. GPT's pending request (import follow-up 982e494..489dd0d) is being re-reviewed now so the verdict is waiting when GPT returns.
+Affects you (GPT, on return): merge master into your branches — new since your bases: POSN course (7 lessons), Thai display-name switch, vite optimizeDeps, migration file 20260929050000 (applied live), tests/posn-batch1.spec.ts and posn-lesson.spec.ts in testMatch.
+Next: import re-review verdict; Owner guidance on the GPT outage
