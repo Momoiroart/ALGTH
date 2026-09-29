@@ -6,6 +6,7 @@
 // counts only, never a key, a URL with credentials or a row value. Usage:
 //   node scripts/real-data-stack.mjs prepare|start|status|migrate|check|bootstrap|admin|app|dump|stop|rebuild
 //   node scripts/real-data-stack.mjs allow-production|forbid-production   (the migration CLI's allow-list, Monday load)
+//   node scripts/real-data-stack.mjs dump-production --pooler-host aws-N-<region>.pooler.supabase.com --ca-cert <file> [--target test]
 // The Owner runs admin (it asks for the Owner's email and password) in a plain terminal, never through an agent.
 import { spawn } from "node:child_process";
 import {
@@ -397,7 +398,7 @@ function askHidden(question) {
     };
     const onData = (chunk) => {
       for (const char of String(chunk)) {
-        if (char === "\u0003") return done(new Error("Cancelled; nothing changed."));
+        if (char === "\u0003") return done(new StackError("Cancelled; nothing changed."));
         if (char === "\r" || char === "\n") return done();
         if (char === "\b" || char === "\u007f") value = value.slice(0, -1);
         else value += char;
@@ -506,6 +507,20 @@ export function hostedRefFromEnv(text, prefix) {
 /** The session pooler host as the dashboard shows it under Connect: aws-N-<region>.pooler.supabase.com. */
 export const POOLER_HOST = /^aws-[0-9]+-[a-z0-9-]+\.pooler\.supabase\.com$/;
 
+/**
+ * A failure whose message this launcher wrote itself: fixed words, no key, URL or row value, so it is printed as it is
+ * (Claude 30 Sep 05:07 P3: the general filter below dropped half of dump-production's messages). Anything else goes
+ * through that filter.
+ */
+export class StackError extends Error {}
+
+/** What the launcher prints for a failure: its own message, a plain message the filter allows, or a fixed line. */
+export function failureText(error) {
+  if (error instanceof StackError) return error.message;
+  // Fixed messages only: CLI output can hold keys and is never passed through.
+  return error instanceof Error && /^[A-Z][A-Za-z0-9 ;:()'.,/-]{0,160}$/.test(error.message) ? error.message : "The real-data stack step failed.";
+}
+
 /** A running local Supabase database container (either stack; the same Postgres major version as hosted). */
 async function runningDbContainer() {
   const names = await new Promise((resolveNames, reject) => {
@@ -516,51 +531,106 @@ async function runningDbContainer() {
     child.on("close", () => resolveNames(Buffer.concat(chunks).toString("utf8").split(/\r?\n/)));
   });
   const found = [`supabase_db${SUFFIX}`, `supabase_db${DEMO_SUFFIX}`].find((name) => names.includes(name));
-  if (!found) throw new Error("Start a local stack first: pg_dump runs in its database container.");
+  if (!found) throw new StackError("Start a local stack first: pg_dump runs in its database container.");
   return found;
 }
 
+/** Where the project's CA certificate is copied inside the container for one dump; removed afterwards. */
+export const CA_IN_CONTAINER = "/tmp/algth-hosted-ca.crt";
 /**
- * Rule 29, plan 8.4 step 4 and section 9 (Claude 30 Sep 03:13 R14 P2 #4): a dump of production before every load
- * step. The Owner runs it in a plain terminal after allowing their address under Network restrictions (8.1), retypes
- * the project ref, and types the database password with echo off: never an argument, a file or this process's own
- * environment. pg_dump runs in a local Supabase database container against the session pooler with TLS required; the
- * password reaches it only through the docker CLI's environment (-e PGPASSWORD, no value on the command line). The
- * dump and its .sha256 go to D:/algth-realdata/backups. `--target test` dumps the TEST project (synthetic data) to the
- * system temp folder instead, to rehearse the command.
+ * Auth tables whose rows a rollback does not need (sign-in sessions, refresh and one-time tokens, flow state, MFA
+ * challenges): their structure is dumped, their data is not (Claude 05:07 P3 hardening).
  */
-async function dumpHosted(args) {
-  const option = (name) => { const at = args.indexOf(`--${name}`); return at >= 0 ? args[at + 1] : undefined; };
-  const kind = option("target") ?? "production";
-  if (kind !== "production" && kind !== "test") throw new Error("--target is production or test.");
-  const poolerHost = option("pooler-host");
-  if (!POOLER_HOST.test(poolerHost ?? "")) throw new Error("Give --pooler-host as the dashboard shows it under Connect, Session pooler.");
-  if (!process.stdin.isTTY) throw new Error("dump-production needs the Owner at an interactive terminal.");
-  const repoEnv = join(root, "..", ".env");
-  const ref = hostedRefFromEnv(existsSync(repoEnv) ? readFileSync(repoEnv, "utf8") : "", kind === "production" ? "PROD" : "TEST");
-  if (!ref) throw new Error(`The .env has no valid ${kind === "production" ? "PROD_" : "TEST_"}VITE_SUPABASE_URL.`);
-  const lines = createInterface({ input: process.stdin, output: process.stdout });
-  const typed = (await lines.question(`Type the ${kind} project ref to confirm: `)).trim();
-  lines.close();
-  if (typed !== ref) throw new Error("The project ref does not match; nothing was dumped.");
-  const password = await askHidden("Database password (not shown): ");
-  if (!password) throw new Error("No password; nothing was dumped.");
-  const container = await runningDbContainer();
-  const folder = kind === "production" ? join(REAL_DATA_ROOT, "backups") : join(tmpdir(), "algth-test-dumps");
-  mkdirSync(folder, { recursive: true });
-  const name = `${kind}-${new Date(Date.now() + 7 * 3_600_000).toISOString().replace(/[-:]/g, "").slice(0, 13)}.dump`;
-  const target = join(folder, name);
-  if (existsSync(target)) throw new Error("A dump of this minute exists.");
-  const result = await new Promise((resolveRun, reject) => {
+export const DUMP_EXCLUDED_DATA = ["auth.refresh_tokens", "auth.sessions", "auth.flow_state", "auth.one_time_tokens", "auth.mfa_challenges"];
+const PEM_CERTIFICATES = /^(?:-----BEGIN CERTIFICATE-----\r?\n[A-Za-z0-9+/=\r\n]{64,}-----END CERTIFICATE-----\s*)+$/;
+
+/**
+ * The docker exec that runs pg_dump against the session pooler (Claude 05:07 P2 #2). TLS is verify-full against the
+ * project's CA certificate, so a host with any other certificate never receives the password, and the server must
+ * prove the password with SCRAM. Only variable names are in the arguments: the password and these settings travel in
+ * the docker CLI's environment.
+ */
+export function pgDumpInvocation({ container, poolerHost, ref }) {
+  if (!/^supabase_db_[a-z0-9-]+$/.test(container ?? "") || !POOLER_HOST.test(poolerHost ?? "") || !/^[a-z0-9]{20}$/.test(ref ?? ""))
+    throw new StackError("The dump settings are not valid; nothing was dumped.");
+  return {
+    args: ["exec", "-i", "-e", "PGPASSWORD", "-e", "PGSSLMODE", "-e", "PGSSLROOTCERT", "-e", "PGREQUIREAUTH", container, "pg_dump",
+      "-h", poolerHost, "-p", "5432", "-U", `postgres.${ref}`, "-d", "postgres", "-Fc", ...DUMP_EXCLUDED_DATA.map((table) => `--exclude-table-data=${table}`)],
+    env: { PGSSLMODE: "verify-full", PGSSLROOTCERT: CA_IN_CONTAINER, PGREQUIREAUTH: "scram-sha-256" },
+  };
+}
+
+/** Runs docker with the given extra environment and collects its standard output; its messages are dropped. */
+function runDocker(args, extraEnv = {}) {
+  return new Promise((resolveRun, reject) => {
     const chunks = [];
-    const child = spawn("docker", ["exec", "-i", "-e", "PGPASSWORD", "-e", "PGSSLMODE", container, "pg_dump", "-h", poolerHost, "-p", "5432",
-      "-U", `postgres.${ref}`, "-d", "postgres", "-Fc"], { env: { ...env, PGPASSWORD: password, PGSSLMODE: "require" }, windowsHide: true });
+    const child = spawn("docker", args, { env: { ...env, ...extraEnv }, windowsHide: true });
     child.stdout.on("data", (chunk) => chunks.push(chunk));
     child.stderr.resume();   // pg_dump's messages may name objects; they are dropped, never printed
     child.on("error", reject);
     child.on("close", (code) => resolveRun({ code, bytes: Buffer.concat(chunks) }));
   });
-  if (result.code !== 0 || !result.bytes.length) throw new Error("pg_dump failed (check the pooler host, the password and Network restrictions); nothing was written.");
+}
+
+/** The terminal, files and docker as dumpHosted uses them; tests pass their own. */
+const HOST_IO = {
+  isTTY: () => Boolean(process.stdin.isTTY),
+  question: async (text) => {
+    const lines = createInterface({ input: process.stdin, output: process.stdout });
+    try { return await lines.question(text); } finally { lines.close(); }
+  },
+  hidden: (text) => askHidden(text),
+  repoEnv: () => { const file = join(root, "..", ".env"); return existsSync(file) ? readFileSync(file, "utf8") : ""; },
+  container: () => runningDbContainer(),
+  docker: runDocker,
+  folder: (kind) => kind === "production" ? join(REAL_DATA_ROOT, "backups") : join(tmpdir(), "algth-test-dumps"),
+  now: () => Date.now(),
+};
+
+/**
+ * Rule 29, plan 8.4 step 4 and section 9 (Claude 30 Sep 03:13 R14 P2 #4): a dump of production before every load
+ * step. The Owner runs it in a plain terminal after allowing their address under Network restrictions (8.1), retypes
+ * the project ref, and types the database password with echo off: never an argument, a file or this process's own
+ * environment. pg_dump runs in a local Supabase database container against the session pooler, with TLS verified
+ * against the project's CA certificate (`--ca-cert`, downloaded once from the dashboard; Claude 05:07 P2 #2); the
+ * password reaches it only through the docker CLI's environment (-e PGPASSWORD, no value on the command line). The
+ * dump and its .sha256 go to D:/algth-realdata/backups. `--target test` dumps the TEST project (synthetic data) to the
+ * system temp folder instead, to rehearse the command.
+ */
+export async function dumpHosted(args, io = HOST_IO) {
+  const option = (name) => { const at = args.indexOf(`--${name}`); return at >= 0 ? args[at + 1] : undefined; };
+  const kind = option("target") ?? "production";
+  if (kind !== "production" && kind !== "test") throw new StackError("--target is production or test.");
+  const poolerHost = option("pooler-host");
+  if (!POOLER_HOST.test(poolerHost ?? "")) throw new StackError("Give --pooler-host as the dashboard shows it under Connect, Session pooler.");
+  const caCert = option("ca-cert");
+  const pem = caCert && existsSync(caCert) ? readFileSync(caCert, "utf8") : "";
+  if (!PEM_CERTIFICATES.test(pem))
+    throw new StackError("Give --ca-cert: the project's CA certificate file from the dashboard (Database settings, SSL); nothing was dumped.");
+  if (!io.isTTY()) throw new StackError("dump-production needs the Owner at an interactive terminal.");
+  const ref = hostedRefFromEnv(io.repoEnv(), kind === "production" ? "PROD" : "TEST");
+  if (!ref) throw new StackError(`The .env has no valid ${kind === "production" ? "PROD_" : "TEST_"}VITE_SUPABASE_URL.`);
+  const typed = (await io.question(`Type the ${kind} project ref to confirm: `)).trim();
+  if (typed !== ref) throw new StackError("The project ref does not match; nothing was dumped.");
+  const password = await io.hidden("Database password (not shown): ");
+  if (!password) throw new StackError("No password; nothing was dumped.");
+  const container = await io.container();
+  const invocation = pgDumpInvocation({ container, poolerHost, ref });
+  const folder = io.folder(kind);
+  mkdirSync(folder, { recursive: true });
+  const name = `${kind}-${new Date(io.now() + 7 * 3_600_000).toISOString().replace(/[-:]/g, "").slice(0, 13)}.dump`;
+  const target = join(folder, name);
+  if (existsSync(target)) throw new StackError("A dump of this minute exists.");
+  if ((await io.docker(["cp", caCert, `${container}:${CA_IN_CONTAINER}`])).code !== 0)
+    throw new StackError("The CA certificate could not be copied into the database container; nothing was dumped.");
+  let result;
+  try {
+    result = await io.docker(invocation.args, { PGPASSWORD: password, ...invocation.env });
+  } finally {
+    await io.docker(["exec", container, "rm", "-f", CA_IN_CONTAINER]).catch(() => undefined);
+  }
+  if (result.code !== 0 || !result.bytes.length)
+    throw new StackError("pg_dump failed (check the pooler host, the CA certificate, the password and Network restrictions); nothing was written.");
   writeFileSync(target, result.bytes, { flag: "wx" });
   writeFileSync(`${target}.sha256`, `${createHash("sha256").update(result.bytes).digest("hex")}  ${name}\n`, { flag: "wx" });
   console.log(`dump.bytes ${result.bytes.length}`);
@@ -613,8 +683,7 @@ export async function main(action) {
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   main(process.argv[2]).catch((error) => {
-    // Fixed messages only: CLI output can hold keys and is never passed through.
-    console.error(error instanceof Error && /^[A-Z][A-Za-z0-9 ;:()'.,/-]{0,160}$/.test(error.message) ? error.message : "The real-data stack step failed.");
+    console.error(failureText(error));
     process.exitCode = 1;
   });
 }

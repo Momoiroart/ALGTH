@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  APP_URL, hostedRefFromEnv, POOLER_HOST, DISPLAY_NAME, EMAIL, PORTS, PROJECT_ID, ensureKeys, keyFingerprints, literal, ownKeys, passwordOk, prepare, productionFromEnv, readKeys,
+  APP_URL, CA_IN_CONTAINER, DUMP_EXCLUDED_DATA, dumpHosted, failureText, hostedRefFromEnv, pgDumpInvocation, POOLER_HOST, StackError, DISPLAY_NAME, EMAIL, PORTS, PROJECT_ID, ensureKeys, keyFingerprints, literal, ownKeys, passwordOk, prepare, productionFromEnv, readKeys,
   realDataConfig, sqlMessage, verifyJwt, withTarget,
 } from './real-data-stack.mjs';
 import { bindCreate } from './docker-loopback.mjs';
@@ -181,4 +181,75 @@ test("dump-production reads only the PROD_ or TEST_ URL of the .env and the pool
   assert.equal(hostedRefFromEnv("", "PROD"), null);
   for (const host of ["aws-0-ap-southeast-1.pooler.supabase.com", "aws-1-ap-southeast-1.pooler.supabase.com"]) assert.ok(POOLER_HOST.test(host), host);
   for (const host of ["db.abcdefghijklmnopqrst.supabase.co", "aws-0-ap-southeast-1.pooler.supabase.com.evil.test", "127.0.0.1", ""]) assert.ok(!POOLER_HOST.test(host), host);
+});
+
+// Claude 30 Sep 05:07 P2 #2 and the P3s on dumpHosted: verify-full TLS, the invocation, the refusals, the messages.
+const SYNTHETIC_CA = `-----BEGIN CERTIFICATE-----\n${'QUJD'.repeat(20)}\n-----END CERTIFICATE-----\n`;
+const HOST = 'aws-0-ap-southeast-1.pooler.supabase.com', REF = 'bcdefghijklmnopqrstu', CONTAINER = 'supabase_db_algth-realdata';
+
+test('pg_dump verifies the pooler against the project CA and proves the password with SCRAM; no value is in the arguments', () => {
+  const run = pgDumpInvocation({ container: CONTAINER, poolerHost: HOST, ref: REF });
+  assert.deepEqual(run.env, { PGSSLMODE: 'verify-full', PGSSLROOTCERT: CA_IN_CONTAINER, PGREQUIREAUTH: 'scram-sha-256' });
+  assert.deepEqual(run.args.slice(0, 11), ['exec', '-i', '-e', 'PGPASSWORD', '-e', 'PGSSLMODE', '-e', 'PGSSLROOTCERT', '-e', 'PGREQUIREAUTH', CONTAINER]);
+  assert.deepEqual(run.args.slice(11, 22), ['pg_dump', '-h', HOST, '-p', '5432', '-U', `postgres.${REF}`, '-d', 'postgres', '-Fc', '--exclude-table-data=auth.refresh_tokens']);
+  assert.deepEqual(DUMP_EXCLUDED_DATA.map((table) => run.args.includes(`--exclude-table-data=${table}`)), DUMP_EXCLUDED_DATA.map(() => true));
+  assert.ok(!run.args.some((arg) => /verify-full|scram|PGPASSWORD=/.test(arg)));
+  for (const bad of [{ container: 'postgres', poolerHost: HOST, ref: REF }, { container: CONTAINER, poolerHost: `${HOST}.evil.test`, ref: REF },
+    { container: CONTAINER, poolerHost: HOST, ref: 'short' }, { container: CONTAINER, poolerHost: HOST, ref: `${REF} -c x` }])
+    assert.throws(() => pgDumpInvocation(bad), StackError);
+});
+
+test("the launcher prints its own messages whole, and anything else only through the filter", () => {
+  for (const message of ['pg_dump failed (check the pooler host, the CA certificate, the password and Network restrictions); nothing was written.',
+    '--target is production or test.', 'dump-production needs the Owner at an interactive terminal.', 'The .env has no valid PROD_VITE_SUPABASE_URL.',
+    'Start a local stack first: pg_dump runs in its database container.'])
+    assert.equal(failureText(new StackError(message)), message);
+  assert.equal(failureText(new Error('Cancelled; nothing changed.')), 'Cancelled; nothing changed.');
+  for (const message of ['eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.c2lnbmF0dXJl', 'sb_secret_0123456789abcdef', 'key=sb_publishable_x'])
+    assert.equal(failureText(new Error(message)), 'The real-data stack step failed.');
+  assert.equal(failureText('text'), 'The real-data stack step failed.');
+});
+
+test('dump-production refuses before anything is asked or sent, and dumps with the certificate copied in and removed', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'relief-dump-test-')), ca = join(folder, 'project-ca.crt');
+  writeFileSync(ca, SYNTHETIC_CA);
+  const calls = [];
+  const io = (overrides = {}) => ({
+    isTTY: () => true, question: async (text) => { calls.push(['question', text]); return REF; }, hidden: async () => { calls.push(['hidden']); return 'synthetic-password-1'; },
+    repoEnv: () => `TEST_VITE_SUPABASE_URL=https://${REF}.supabase.co\n`, container: async () => CONTAINER, folder: () => join(folder, 'dumps'),
+    docker: async (args, extra = {}) => { calls.push(['docker', args, extra]); return { code: 0, bytes: args[0] === 'exec' && args.includes('pg_dump') ? Buffer.from('PGDMP synthetic') : Buffer.alloc(0) }; },
+    now: () => Date.parse('2026-10-03T08:00:00Z'), ...overrides,
+  });
+  const base = ['--target', 'test', '--pooler-host', HOST, '--ca-cert', ca];
+  const refused = async (args, overrides, pattern) => {
+    calls.length = 0;
+    await assert.rejects(dumpHosted(args, io(overrides)), (error) => error instanceof StackError && pattern.test(error.message));
+    return calls.map(([kind]) => kind);
+  };
+  try {
+    assert.deepEqual(await refused(base, { isTTY: () => false }, /interactive terminal/), []);
+    assert.deepEqual(await refused(['--target', 'test', '--pooler-host', 'db.example.test', '--ca-cert', ca], {}, /pooler-host/), []);
+    assert.deepEqual(await refused(['--target', 'test', '--pooler-host', HOST], {}, /ca-cert/), []);
+    writeFileSync(join(folder, 'not-a-cert.crt'), 'hello');
+    assert.deepEqual(await refused(['--target', 'test', '--pooler-host', HOST, '--ca-cert', join(folder, 'not-a-cert.crt')], {}, /ca-cert/), []);
+    assert.deepEqual(await refused(base, { question: async () => 'abcdefghijklmnopqrst' }, /does not match/), []);
+    assert.deepEqual(await refused(base, { repoEnv: () => '' }, /TEST_VITE_SUPABASE_URL/), []);
+    // A copy that fails stops before pg_dump; a failed pg_dump writes nothing, and the certificate is still removed.
+    assert.deepEqual(await refused(base, { docker: async (args) => { calls.push(['docker', args]); return { code: 1, bytes: Buffer.alloc(0) }; } }, /could not be copied/),
+      ['question', 'hidden', 'docker']);
+    await refused(base, { docker: async (args, extra) => { calls.push(['docker', args, extra]); return { code: args.includes('pg_dump') ? 1 : 0, bytes: Buffer.from(args.includes('pg_dump') ? 'PGDMP partial' : '') }; } }, /pg_dump failed/);
+    assert.deepEqual(calls.filter(([kind]) => kind === 'docker').map(([, args]) => args[0] === 'exec' && args.includes('pg_dump') ? 'dump' : args.slice(0, 2).join(' ')),
+      [`cp ${ca}`, 'dump', `exec ${CONTAINER}`]);
+    assert.deepEqual(readdirSync(join(folder, 'dumps')), []);
+    calls.length = 0;
+    await dumpHosted(base, io());
+    const docker = calls.filter(([kind]) => kind === 'docker');
+    assert.deepEqual(docker[0][1], ['cp', ca, `${CONTAINER}:${CA_IN_CONTAINER}`]);
+    assert.deepEqual(docker[1][2], { PGPASSWORD: 'synthetic-password-1', PGSSLMODE: 'verify-full', PGSSLROOTCERT: CA_IN_CONTAINER, PGREQUIREAUTH: 'scram-sha-256' });
+    assert.deepEqual(docker[2][1], ['exec', CONTAINER, 'rm', '-f', CA_IN_CONTAINER]);
+    assert.deepEqual(readdirSync(join(folder, 'dumps')).sort(), ['test-20261003T1500.dump', 'test-20261003T1500.dump.sha256']);
+    assert.ok(!JSON.stringify(docker.map(([, args]) => args)).includes('synthetic-password-1'));
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
