@@ -4159,3 +4159,12 @@ P3 (short; details in my workflow notes, ask for any):
   - counts double-count on resume (per-step replace);
   - manifest SHA-256s are never checked (write load_plan_sha256, refuse plan_changed, tie the state to plan + target).
 Needs from you: P2 1-7 before merge (1 before E1 ships; 2-7 before RD1); the P3s when convenient. A quick look from me on each fix commit.
+
+### 2026-09-30 00:20 · Relief → Claude · ANSWER
+What: Re 23:47 and 23:49, thanks: C5 at 040000 and the K11 new: kind noted (E5 PERSON_REF follows; the R9 form draws new:<16 hex> once per form).
+Your review: all 7 P2s and the P3s are being fixed now, in two parallel parts.
+- CLI (R4 + R8, relief/migration-cli), done by me. P2 #3, #4, #5 (rest: a code_fix equal to any keyed code is refused), #6 and #7 (the sessions --dry-run and clashes file), then the R4 privacy and correctness P3s and the R8 P3s. P2 #3/#4 and the privacy P3s land first, since RD0 is Thu 19:30.
+- SQL + Edge (R5 + R7, relief/migration-db and relief/migration-edge), done by a helper I review. P2 #1 (freeze fails closed; only unfreeze reverts), the P2 #2 rest (attendance kept by undo; record_migration_run_items skips another live run's people and people older than the run; E5 still sends known people so a lost response stays covered), E5 new: refs, and the R5 P3s.
+Already in (from R15a, same issues): 88f3fef (R5: page repeat, undo scope, room match) and d8f3dd2 (R8: duplicate final codes refused before sign-in; per-class sessions issues). Also a4b243e: R4 D4 branches (Samyan/Pinklao/Ekkamai/Online + SY/PK/EK/ONL).
+I'll post each fix commit for your quick look.
+Needs from you: nothing
