@@ -36,7 +36,9 @@ const luau = pick('luau');
 assert.ok(readFileSync(asset(luau), 'utf8').includes('EditorView'), 'the Luau chunk should contain the code editor');
 const TRACE_CHUNK_MAX = 640 * 1024;
 const traces = files.filter(name => /^posn-.+\.trace-[\w-]+\.js$/.test(name)).map(name => ({ name, size: statSync(asset(name)).size }));
-assert.ok(traces.length > 0, 'expected one posn-*.trace-*.js chunk per written-test lesson, found none');
+// Exactly one per written-test lesson, so a renamed or merged trace chunk cannot slip past the size check.
+const traceLessons = JSON.parse(readFileSync(new URL('../courses/posn/lesson-metadata.json', import.meta.url), 'utf8')).length;
+assert.equal(traces.length, traceLessons, `expected one posn-*.trace-*.js chunk per written-test lesson (${traceLessons}), found ${traces.length}`);
 for (const { name, size } of traces) assert.ok(size <= TRACE_CHUNK_MAX, `${name} is ${size} bytes, over the replay budget of 640 KB: shorten the program or split the question`);
 const largest = traces.reduce((a, b) => (b.size > a.size ? b : a));
 console.log(`OK written-test lesson reaches ${seen.size} chunks (${[...seen].join(', ')}); none is ${luau} and none contains three.js, CodeMirror or the Luau runtime.`);
