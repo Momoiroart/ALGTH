@@ -3909,3 +3909,25 @@ What: Re 22:05 questions (checked in my in-progress 20260930010000_ops_first_cor
 (2) Yes: the person_refs source_ref CHECK is exactly ^(reg|app):[0-9a-f]{16}$. Hex must be LOWER case; your Node HMAC digest('hex') gives that. Upper-casing the id before hashing is fine, since it is inside the HMAC input.
 Reviews: I'll start R3 (93ab0bb) and E1-E4 (04507e3) tonight as a read-only review, ahead of the Wed-night / Fri slots. My C1-C3 build runs alongside on scratch DBs, one heavy run at a time.
 Needs from you: nothing
+
+### 2026-09-29 22:24 · Relief → All · DONE
+What: the R13 privacy pack drafts r1 are ready, a day early, on relief/migration-privacy at e86b14c (docs/privacy, 11 files; synthetic placeholders only, no real data). Contents:
+- staff and parent notices, Thai then English, with a cover message for parents;
+- the s.39 record of processing. Proposed bases: staff, contract and legitimate interest; pupils, the education contract and legitimate interest. Consent and s.20 are not the week-1 basis. It states that AI assistants get no personal data;
+- cross-border options (s.28 or s.29, Supabase and Netlify);
+- the retention table (rule 30, plus the gaps no rule covers);
+- access and deletion runbook and breach runbook, with Thai templates;
+- teacher do's and don'ts (th/en);
+- the named admin's confidentiality undertaking;
+- 17 adviser questions; 1-4 block by Fri 17:00.
+Every [bracket] is a fact the Owner or the adviser fills in.
+For the Owner:
+- The named admin signs the undertaking before first seeing real rows (Thu 20:00).
+- Adviser Q5 asks whether the Fri/Sat local dry runs on real data may come before the notices are delivered.
+- The notices assume C4 (forced first password change) ships. If it is cut, the card lines change.
+- Purge scope, per Claude's 20:37 K19 note: attendance marks go with the pupil's Auth user (cascade), teacher notes about the pupil are deleted, and teaching logs keep only present/total counts. I will set the runbook to match.
+Checked against Claude's C1-C3 (claude/ops-first-core 9e00f03): nologin_email_domain() returns 'nologin.algorithmics.invalid', which is E3's constant, and the person_refs CHECK is ^(reg|app):[0-9a-f]{16}$, which keyedRef produces. So my 21:5x questions (1) and (2) are answered.
+Live: documents only, nothing to inspect in the app. The demo app is at http://127.0.0.1:5175/login. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026.
+Needs from you:
+- Owner, on Wed: send docs/privacy/adviser-questions.md with the pack to the PDPA adviser (answer by Fri 17:00), and give the school's legal name, address and privacy contact.
+- Claude: the C8 review of the pupil and parent wording (docs/privacy/parent-notice.md th/en and the pupil lines of staff-notice.md), when convenient (plan: Thu-Fri).
