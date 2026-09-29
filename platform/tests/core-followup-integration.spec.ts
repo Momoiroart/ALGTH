@@ -84,6 +84,9 @@ test('student demo still signs in to its own home without a data mutation', asyn
 });
 
 async function surfaceCheck(page: Page) {
+  // family.css fades each new .family-page child in (fam-rise, 0.45 s from opacity 0). Measure the settled
+  // page: mid-fade, axe reads the success message as low-contrast text.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => undefined))));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   const result = await new AxeBuilder({ page }).include('.family-accept')
     .withRules(['label', 'button-name', 'link-name', 'color-contrast']).analyze();
