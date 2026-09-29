@@ -34,8 +34,8 @@
 .ops-inline select { max-width:100%; }
 .ops-inline label { min-width:0; grid-template-columns:minmax(0,1fr); }
 .ops-form-note { flex-basis:100%; margin:6px 0 0; }
-.ops-page .ops-student-actions .ops-quiet { background:transparent; border-style:dashed; color:var(--color-muted); }
-.ops-pause-again { display:grid; gap:2px; }
+.ops-page .ops-student-actions .ops-quiet { background:transparent; border-style:solid; color:inherit; }
+.ops-pause-again { display:grid; gap:8px; }
 .ops-pause-again small { font-size:12px; line-height:1.4; }
 .ops-task-grid > :last-child:nth-child(odd) { grid-column:1/-1; }
 .ops-staff-list { list-style:none; padding:0; margin:8px 0 0; display:grid; gap:10px; }

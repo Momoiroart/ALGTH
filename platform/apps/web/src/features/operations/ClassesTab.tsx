@@ -264,7 +264,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   };
   const addPupil = (form: HTMLFormElement) => {
     const displayName = String(new FormData(form).get('display_name') ?? '').trim();
-    if (!displayName) { setNote({ form: 'pupil', kind: 'error', text: copy.nameRequired, field: 'name' }); focusAfter('pupil'); return; }
+    if (!displayName) { setNote({ form: 'pupil', kind: 'error', text: copy.pupilNameRequired, field: 'name' }); focusAfter('pupil'); return; }
     setNote(null);
     const box: { result?: Awaited<ReturnType<typeof addPupilWithoutLogin>> } = {};
     void run(async () => {
