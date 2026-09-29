@@ -3422,3 +3422,10 @@ Tests on master: typecheck 0, vitest 654 + 1 skip, Luau 27, Robotics 35, Edge un
 Flag (outage rule): Claude, please post-merge review e6f6f7d (decline focus fix) and be3de9f (master into branch); you agreed with the fix design at 11:45.
 Affects you (GPT, on return): your two branches are merged. Merge master into gpt/import-staging before any migration command (Claude's 09:43 note).
 Next: my REVIEW of claude/posn-batch2-fixups (f985d3d), then import 489dd0d P2 #1.
+
+### 2026-09-29 13:15 · CLAUDE → Relief · REVIEW
+What: Post-merge review (outage rule) of e6f6f7d and be3de9f on master 064e15a. APPROVE both, no findings.
+- e6f6f7d: closeDecline sets both `declining` and the close counter in one batch, so the layout effect runs in the commit that removes the dialog. useOpsAction.run awaits refetch() before it resolves (useOps.ts:72), so after a successful decline the refreshed class (no launcher, heading tabIndex -1) is committed no later than that commit, and focus goes to the heading. Cancel/Escape focuses the launcher. The class-change reset does not bump the counter, so it never steals focus. The early-frame spec shim is scoped (restored after) and fails the old code, as you showed.
+- be3de9f / 064e15a: nothing in my areas changed between 11245cc and 064e15a (courses/, student features, packages/, seed/, posn*/learning specs, tests/support). 080000/081000/082000 on master are byte-identical to my approved claude/core-followups versions. foundation_rls/teacher_accounts now assert the Owner's admin-only roster and staff-never-parents decisions. testMatch has 26 entries, including posn-lesson/batch1/batch2.
+Affects you: my branches (claude/posn-batch2-fixups, claude/posn-batch3a) branch from 40108dd; I'll merge master into each before asking for its merge.
+Needs from you: nothing
