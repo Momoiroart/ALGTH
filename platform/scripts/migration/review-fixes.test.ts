@@ -417,3 +417,29 @@ describe("Claude's 05:17 verification of R4: 'on LINE' contacts (P2) and Online 
       expect(holdsContact(fine), fine).toBe(false);
   });
 });
+
+describe("Claude's 05:17 verification of R4: P3 #1-#3, #5 and #6", () => {
+  it('refuses a benign shape inside a longer number, and passes long ordinary ranges after every room and term word (#1)', () => {
+    for (const bad of ['Room 812-345 67 89', '2512-2034 56 78', 'term 1/2025 12 34', 'Room 081-234 5 678', 'Lab 0812-345', 'Studio 812-345 67 89',
+      'Room 812/3456', 'Room 812,345,678', '2025 6789', '0 2025 6789', '0812 2025'])
+      expect(holdsContact(bad), bad).toBe(true);
+    for (const fine of ['Classroom 101-102', 'ห้องเรียน 101-102', 'Rooms 101-102', 'ห้อง \u0e51\u0e50\u0e51-\u0e51\u0e50\u0e52', 'Sem 1/2026', 'ภาคเรียน 1/2568',
+      'Term 2/2026', 'rm 201-202'])
+      expect(holdsContact(fine), fine).toBe(false);
+  });
+  it('catches a Meet code with any dash and with a digit before it (#2)', () => {
+    for (const bad of ['abc\u2212defg\u2212hij', 'abc\u2010defg\u2010hij', 'abc\u2015defg\u2015hij', '1abc-defg-hij', 'Room 1abc-defg-hij'])
+      expect(holdsContact(bad), bad).toBe(true);
+    expect(holdsContact('Art Club Two')).toBe(false);
+  });
+  it('reads a typed branch in Thai or another spelling when it points at exactly one branch (#5)', () => {
+    const cases: [string, string | null][] = [['สามย่าน', 'Samyan'], ['สาขาเอกมัย', 'Ekkamai'], ['ปิ่นเกล้า', 'Pinklao'], ['On-line', 'Online'], ['On–line', 'Online'],
+      ['ออน ไลน์', 'Online'], ['ออนไลน์', 'Online'], ['Samyan Pinklao', null], ['Bangna', null], ['', null]];
+    for (const [typed, branch] of cases) expect(decide.branch(typed), typed).toBe(branch);
+  });
+  it('passes lab and studio rooms, merged rooms and a single year before a batch number (#6)', () => {
+    for (const fine of ['Lab 101-102', 'Studio 201-202', 'ห้องแล็บ 101-102', 'ห้องคอม 301-302', 'Room 101/102', 'Room 101 & 102', 'Room 101+102',
+      'Room 101, 102', 'Python 2025 #2', 'Game Design 2025 (2)'])
+      expect(holdsContact(fine), fine).toBe(false);
+  });
+});

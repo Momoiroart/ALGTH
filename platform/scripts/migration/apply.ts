@@ -1,7 +1,7 @@
 import type { Code } from './codes.ts';
 import { MigrationError } from './errors.ts';
 import { Counts } from './output.ts';
-import { addDays, isoWeekday, type IsoDate } from './parse.ts';
+import { addDays, isCodeShape, isoWeekday, type IsoDate } from './parse.ts';
 import { holdsContact } from './screen.ts';
 import type { LoadPlan, PlanClass, Slot } from './project.ts';
 import type { TabKey } from './tabs.ts';
@@ -21,8 +21,9 @@ export type ApplyState = {
 /** A meeting the sessions step could not place: the class row ID, the date, the start, the kind of clash, the other class's code. */
 export type Clash = { row_id: string; date: string; start: string; type: 'teacher' | 'room' | 'room_unavailable'; other_code: string | null };
 /** A class code as the clash file shows it: plain and not contact-like, else '?' (rule 12; the server's K2 codes may be odd). */
+// A code of the observed shape (pw12, id101) cannot hold a contact and shows as it is (Claude 05:17 P3 #3).
 const clashCode = (code: unknown) => code === null || code === undefined ? null
-  : typeof code === 'string' && /^[^\p{Cc}\p{Cf}]{1,60}$/u.test(code) && !holdsContact(code) ? code : '?';
+  : typeof code === 'string' && (isCodeShape(code) || (/^[^\p{Cc}\p{Cf}]{1,60}$/u.test(code) && !holdsContact(code))) ? code : '?';
 /** A row the server refused or could not match: its row ID and a code (a SQLSTATE or 'missing'), never a value. */
 export type Issue = { step: Step; row_id: string; code: string };
 export type Remote = {

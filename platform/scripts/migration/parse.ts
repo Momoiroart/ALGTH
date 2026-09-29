@@ -234,7 +234,7 @@ const BRANCH_WORDS: Record<BranchName, RegExp> = {
   Samyan: /(?:^|[^a-z])(?:sy|sam ?yan)(?![a-z])|สามย่าน/u,
   Pinklao: /(?:^|[^a-z])(?:pk|pin ?klao)(?![a-z])|ปิ่นเกล้า/u,
   Ekkamai: /(?:^|[^a-z])(?:ek|ea?kk?amai)(?![a-z])|เอกมัย/u,
-  Online: /(?:^|[^a-z])(?:onl|online)(?![a-z])|ออนไลน์/u,
+  Online: /(?:^|[^a-z])(?:onl|on[-–— ]?line)(?![a-z])|ออน ?ไลน์/u,
 };
 /** The canonical branch a source label points at when exactly one matches; otherwise null (the admin names it). */
 export function suggestBranch(label: string): BranchName | null {

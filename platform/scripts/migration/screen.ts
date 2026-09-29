@@ -29,10 +29,10 @@ const LABELLED = /\b(?:id|pin) ?[:#=.-]? ?\p{Nd}|\bcode ?[:#=.-]? ?(?=[a-z0-9\p{
 // bit.ly), or any host followed by a path (lin.ee/..., meet.jit.si/..., forms.gle/..., rb.gy/...). The last one
 // starts only where a host can start.
 const LINK = /@|https?:|www\.|:\/\/|\b[a-z0-9-]{1,63}\.(?:com|net|org|us|io|me|co|th|gl|ly|app|link|info|biz|gg|at|town|si|ee|to|cc)\b|(?<![a-z0-9.-])[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63})*\.[a-z]{2,63}\//u;
-// A Google Meet code: abc-defg-hij with a dash of any kind, a dot or an underscore between the parts, next to any
-// character but a letter or digit, and not followed by a letter ('meet_abc-defg-hij', 'abc-defg-hij1'). With spaces only when the whole label is the code in lower
+// A Google Meet code: abc-defg-hij with any dash (\p{Pd} and the minus sign), a dot or an underscore between the parts,
+// with no letter on either side ('meet_abc-defg-hij', 'abc-defg-hij1', '1abc-defg-hij'; Claude 05:17 P3 #2). With spaces only when the whole label is the code in lower
 // case (trailing punctuation allowed), so 'Art Club Two', written as a course would be, passes (Claude 04:22 P3 #5).
-const MEET_CODE = /(?<![a-z0-9])[a-z]{3}[-–—._][a-z]{4}[-–—._][a-z]{3}(?![a-z])/u;
+const MEET_CODE = /(?<![a-z])[a-z]{3}[\p{Pd}−._][a-z]{4}[\p{Pd}−._][a-z]{3}(?![a-z])/u;
 const SPACED_MEET_CODE = /^[a-z]{3} [a-z]{4} [a-z]{3}[.,;:!?]?$/u;
 // Shapes that hold digits but are not a contact: a year or term range, a school term, a room range (Claude P3 #9).
 // None may be the start of a longer number: two digits up to 3 other characters after it make it one ('Room 812-345 -
@@ -41,13 +41,15 @@ const SPACED_MEET_CODE = /^[a-z]{3} [a-z]{4} [a-z]{3}[.,;:!?]?$/u;
 // the word-led shapes check only what follows ('Floor 2 Room 201-202'; Claude 02:18 P2, 04:22 P3 #2). A room range
 // is room-shaped: one or two digits, or three, on both sides, with no leading zero ('Room 0812-3456', 'Room
 // 812-3456' are numbers; Claude 04:22 P3 #3). Room and term words in Thai and English, Thai digits in room ranges,
-// and two-digit second years ('2025-26', '2568/69') are ordinary too (P3 #6).
+// and two-digit second years ('2025-26', '2568/69') are ordinary too (P3 #6). So are lab and studio rooms, merged
+// rooms ('Room 101/102', 'Room 101 & 102') and a single year, as in 'Python 2025 #2' (Claude 05:17 P3 #6).
 const AFTER = String.raw`(?![^\p{L}\p{Nd}]{0,3}\p{Nd}{2})`, BEFORE = String.raw`(?<!\p{Nd}[^\p{L}\p{Nd}]{0,3})`;
 const D = '[0-9๐-๙]', D1 = '[1-9๑-๙]';
 const BENIGN = new RegExp([
   String.raw`${BEFORE}\b(?:19|20|25)\d{2} ?[-–—/] ?(?:(?:19|20|25)\d{2}|\d{2})\b${AFTER}`,
   String.raw`(?:ภาคเรียนที่|ภาคเรียน|เทอม|ภาค|\bsemester|\bsem|\bterm) ?${D} ?\/ ?(?:19|20|25)\d{2}${AFTER}`,
-  String.raw`(?:\bclass ?rooms?|\brooms?|\brm|ห้องเรียน|ห้อง) ?(?:${D1}${D}? ?[-–—] ?${D1}${D}?|${D1}${D}{2} ?[-–—] ?${D1}${D}{2})(?!${D})${AFTER}`,
+  String.raw`(?:\bclass ?rooms?|\brooms?|\brm|\blab|\bstudio|ห้องเรียน|ห้องแล็บ|ห้องคอม|ห้อง) ?(?:${D1}${D}? ?[-–—/&+,] ?${D1}${D}?|${D1}${D}{2} ?[-–—/&+,] ?${D1}${D}{2})(?!${D})${AFTER}`,
+  String.raw`${BEFORE}\b(?:19|20|25)\d{2}\b${AFTER}`,
 ].join('|'), 'gu');
 // Digits joined by any short run of other characters (spaces, dots, dashes of any kind, commas, middle dots, emoji)
 // count as one number: 812 3456 7890, 081–234–5678, 81·234·567.

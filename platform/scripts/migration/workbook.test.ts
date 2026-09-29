@@ -199,8 +199,8 @@ describe('decide validators', () => {
   });
   it('branch takes one of the four D4 branches by name or code, in any case, and returns the canonical name', () => {
     check(decide.branch, [['Samyan', 'Samyan'], [' samyan ', 'Samyan'], ['SY', 'Samyan'], ['pk', 'Pinklao'], ['PINKLAO', 'Pinklao'],
-      ['EK', 'Ekkamai'], ['ekkamai', 'Ekkamai'], ['ONL', 'Online'], ['online', 'Online']],
-    ['', 'Siam', 'Samyan 2', 'S Y', 'Eakamai', 'สามย่าน', 'Online Zoom']);
+      ['EK', 'Ekkamai'], ['ekkamai', 'Ekkamai'], ['ONL', 'Online'], ['online', 'Online'], ['Eakamai', 'Ekkamai'], ['สามย่าน', 'Samyan']],
+    ['', 'Siam', 'Samyan 2', 'S Y', 'Online Zoom', 'Samyan Pinklao']);
   });
   it('time reads typed and Excel forms as 24-hour HH:MM within 06:00-22:00', () => {
     check(decide.time, [['17:30', '17:30'], ['9:05', '09:05'], ['06:00', '06:00'], ['22:00', '22:00'], ['17:30:00', '17:30'], ['5:30 PM', '17:30'],

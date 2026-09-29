@@ -5,7 +5,7 @@ import { parseCsv } from '../import/csv.ts';
 import type { Code } from './codes.ts';
 import { MigrationError } from './errors.ts';
 import { safeName } from './files.ts';
-import { BRANCH_NAMES, type BranchName } from './parse.ts';
+import { BRANCH_NAMES, suggestBranch, type BranchName } from './parse.ts';
 import { contactReason, holdsAddress, holdsContact } from './screen.ts';
 
 /** A cell the tools write: text, a number, or null for an empty cell. */
@@ -179,11 +179,16 @@ const canonicalName: Validator = value => {
   return length >= 1 && length <= 60 && !HIDDEN.test(text) && !EXCEL_ERROR.test(text) && !holdsContact(text) ? text : null;
 };
 
-/** D4: one of the four branches, by name or by its code (SY, PK, EK, ONL), in any case; returns the canonical name. */
+/**
+ * D4: one of the four branches, by name or by its code (SY, PK, EK, ONL), in any case, or any spelling that points at
+ * exactly one of them ('สามย่าน', 'On-line'; Claude 05:17 P3 #5) with no digit and no contact ('Samyan 2' may be a
+ * room, 'Online Zoom' holds a meeting word); returns the canonical name.
+ */
 const BRANCH_ALIASES: Record<string, BranchName> = { sy: 'Samyan', pk: 'Pinklao', ek: 'Ekkamai', onl: 'Online' };
 const branch: Validator = value => {
   const text = value.normalize('NFC').replace(/\s+/gu, ' ').trim().toLowerCase();
-  return BRANCH_ALIASES[text] ?? BRANCH_NAMES.find(name => name.toLowerCase() === text) ?? null;
+  return BRANCH_ALIASES[text] ?? BRANCH_NAMES.find(name => name.toLowerCase() === text)
+    ?? (/\p{Nd}/u.test(text) || holdsContact(text) ? null : suggestBranch(text));
 };
 
 /** The code for a refused decision: a name the contact screen refused says which rule did (Claude 04:22 P3 #6). */

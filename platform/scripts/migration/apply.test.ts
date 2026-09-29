@@ -509,3 +509,20 @@ describe('cutover takes go-live from the run folder (Claude 30 Sep 05:07 P3)', (
     }
   });
 });
+
+describe("Claude's 05:17 R4 P3 #3: code-shaped codes in the clash file", () => {
+  it('shows pw12 and id101 as they are, from the dry run and from the server', async () => {
+    const { ctx } = context('real-data');
+    const pw = { ...plan.classes[0], row_id: 'cls:pw12', code: 'pw12', room_row: null };
+    const id = { ...plan.classes[0], row_id: 'cls:id101', code: 'id101', room_row: null };
+    ctx.plan = { ...plan, classes: [pw, id] };
+    ctx.decisions = { ...decisions(), running: new Map([['cls:pw12', { decision: 'run' }], ['cls:id101', { decision: 'run' }]]) };
+    ctx.state.classes = { 'cls:pw12': 'c1', 'cls:id101': 'c2' };
+    expect(runClashes(ctx).map((clash) => clash.other_code)).toEqual(['pw12', 'pw12', 'pw12', 'pw12']);
+    const run = context('real-data', { generate_class_sessions: () => ({ created: 3, skipped: 1, clash_count: 1, closed_days: 0, clashes: [
+      { date: '2026-10-10', start: '10:00', type: 'teacher', other_code: 'id101' }, { date: '2026-10-17', start: '10:00', type: 'room', other_code: 'zoom 812 345 6789' }] }) });
+    run.state.classes['cls:ab12'] = 'c1';
+    await runStep('sessions', run.ctx);
+    expect(run.ctx.clashes.map((clash) => clash.other_code)).toEqual(['id101', '?']);
+  });
+});

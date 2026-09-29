@@ -64,7 +64,7 @@ node scripts/migration/cli.ts project --classdb <csv> --registrations <csv> --ap
   - codes: run/skip plus `code_fix`;
   - teachers: load/skip;
   - rooms: `room` and shared yes/no;
-  - branches: `branch`;
+  - branches: `branch`: Samyan, Pinklao, Ekkamai or Online by name or code (SY, PK, EK, ONL), or any spelling that points at exactly one of them (Thai names, On-line) with no digit and no contact;
   - courses: `course`, `pay_level` and `kind`;
   - schedule: `days_fix`, `start_fix`, `minutes_fix` and `end_date` keep/clear;
   - roster: load/skip plus `nickname` (the one typed value: a single word, 1-40 characters).
