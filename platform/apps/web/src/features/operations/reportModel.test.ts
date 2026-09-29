@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupReports, reportableSessions } from './reportModel';
+import { groupReports, hasNoPayTemplate, reportableSessions, urgentClassError } from './reportModel';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -7,6 +7,52 @@ import { AuthProvider } from '../auth/AuthProvider';
 import { PayTab } from './PayTab';
 import { LogForm } from './LogsTab';
 import type { OpsData } from './useOps';
+import { reportsEn } from '../../i18n/reports.en';
+import { reportsTh } from '../../i18n/reports.th';
+
+describe.each([['en', reportsEn], ['th', reportsTh]] as const)('urgent meeting advice (%s)', (_locale, copy) => {
+  it('distinguishes conflicts, limits, locked periods and correctable fields', () => {
+    const cases = [
+      [{ code: '23P01', message: 'private database constraint detail' }, copy.customConflict],
+      [{ code: '22023', message: 'Too many unscheduled sessions today' }, copy.customLimit],
+      [{ code: '42501', message: 'Pay period is locked' }, copy.customLocked],
+      [{ code: '22023', message: 'Invalid class name' }, copy.customNameError],
+      [{ code: '42501', message: 'Class access denied' }, copy.customClassError],
+      [{ code: '22023', message: 'Room unavailable' }, copy.customRoomError],
+    ] as const;
+    for (const [error, expected] of cases) expect(urgentClassError(error, copy)).toBe(expected);
+  });
+  it('gives neutral localized guidance for unknown or missing errors without exposing server details', () => {
+    for (const error of [undefined, {}, { code: '22023', message: 'unrecognized private constraint value' },
+      { code: '42501', message: 'Teacher required' }, { message: 'Failed to fetch' }]) {
+      expect(urgentClassError(error, copy)).toBe(copy.customError);
+    }
+    // A common validation code alone must not falsely claim a timetable clash.
+    expect(urgentClassError({ code: '22023' }, copy)).not.toBe(copy.customConflict);
+  });
+});
+
+describe('missing pay-template notice', () => {
+  it('warns when no scheduled template exists or regular pay has no course level', () => {
+    expect(hasNoPayTemplate(undefined)).toBe(true);
+    for (const course_levels of [undefined, null, []]) {
+      expect(hasNoPayTemplate({ pay_kind: 'regular', course_levels })).toBe(true);
+    }
+  });
+  it('does not claim the known regular-pay level is missing, even for mixed levels', () => {
+    expect(hasNoPayTemplate({ pay_kind: 'regular', course_levels: ['L1'] })).toBe(false);
+    expect(hasNoPayTemplate({ pay_kind: 'regular', course_levels: ['L1', 'L2'] })).toBe(false);
+  });
+  it('does not require course levels for IL or CUD rates', () => {
+    for (const pay_kind of ['IL', 'CUD']) {
+      expect(hasNoPayTemplate({ pay_kind, course_levels: [] })).toBe(false);
+    }
+  });
+  it('does not treat teaching-assistant or English bonuses as a substitute for a regular base rate', () => {
+    expect(hasNoPayTemplate({ pay_kind: 'regular', course_levels: [], is_ta: true, english: true })).toBe(true);
+    expect(hasNoPayTemplate({ pay_kind: 'regular', course_levels: ['L1'], is_ta: true })).toBe(false);
+  });
+});
 
 describe('reportable real sessions', () => {
   const sessions = [
@@ -54,6 +100,7 @@ describe('grouped report history', () => {
 
 describe('historical report form roster', () => {
   const data = {
+    classes: [{ id: 'class', needs_admin_review: false }],
     class_members: [
       { class_id: 'class', student_id: 'early', joined_at: '1998-01-01T00:00:00Z' },
       { class_id: 'class', student_id: 'later', joined_at: '1999-01-03T00:00:00Z' },

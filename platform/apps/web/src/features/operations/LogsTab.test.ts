@@ -11,6 +11,7 @@ import type { OpsData } from './useOps';
 describe('saved teaching log form', () => {
   const existing = { id: 'log', updated_at: 'saved', status: 'draft', guests: 2, lessons: ['find-the-platform'], note: 'Synthetic note' };
   const data = {
+    classes: [{ id: 'class', needs_admin_review: false }],
     class_members: [{ class_id: 'class', student_id: 'present', joined_at: '1999-01-01T00:00:00Z' }, { class_id: 'class', student_id: 'absent', joined_at: '1999-01-01T00:00:00Z' }],
     attendance: [{ log_id: 'log', student_id: 'present', present: true }, { log_id: 'log', student_id: 'absent', present: false }],
     profiles: [{ id: 'present', display_name: 'Demo Present' }, { id: 'absent', display_name: 'Demo Absent' }],

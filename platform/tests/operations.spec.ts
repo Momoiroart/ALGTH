@@ -117,7 +117,7 @@ test('teacher picks several days, reports an unscheduled class, and the admin se
     await page.getByRole('button', { name: 'Class not on the calendar?' }).click();
     const custom = page.locator('.report-dialog').filter({ hasText: 'Report a class that is not on the calendar' });
     await expect(custom).toBeVisible();
-    await custom.getByLabel('Class').selectOption(c);
+    await custom.getByRole('combobox', { name: 'Class', exact: true }).selectOption(c);
     await custom.getByLabel('Date').fill(urgent);
     await custom.getByLabel('Start time (Thai time)').fill('10:00');
     await custom.getByLabel('Length (minutes)').fill('60');

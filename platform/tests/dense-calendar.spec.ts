@@ -1,3 +1,4 @@
+import { capture } from './review/support';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { calendarEn } from '../apps/web/src/i18n/calendar.en';
@@ -116,6 +117,7 @@ for (const locale of ['en', 'th'] as const) {
       }
       await fitsAndAccessible(page);
       await page.screenshot({ path: info.outputPath(`${locale}-70-class-overview.png`), fullPage: true });
+      if (process.env.REVIEW_DIR) await capture(page, info, { id: `11-dense-overview-${locale}`, title: `70 simultaneous classes in three branches (${locale})`, check: "One day contains 70 sessions: Samyan24, Pinklao23, Eakamai23. The month shows a count; the agenda shows class identities and branch groups. Phone uses a stacked layout.", fullPage: true });
 
       const branch = agenda.getByRole('combobox', { name: copy.branch, exact: true });
       for (let i = 0; i < branches.length; i++) {
@@ -124,6 +126,7 @@ for (const locale of ['en', 'th'] as const) {
         await expect(agenda.locator('.dense-day-group')).toHaveCount(1);
       }
       await page.screenshot({ path: info.outputPath(`${locale}-filtered-eakamai-group.png`), fullPage: true });
+      if (process.env.REVIEW_DIR) await capture(page, info, { id: `12-dense-branch-${locale}`, title: `Find classes in one branch (${locale})`, check: "The branch filter narrows the 70-class day while preserving the overall total. Search also accepts class IDs, teachers and rooms.", fullPage: true });
       // Search the full final class ID, including digits hidden by visual
       // shortening. The 70th meeting must remain discoverable.
       await agenda.getByRole('searchbox', { name: copy.search, exact: true }).fill(f.classes[69]);
@@ -170,6 +173,7 @@ for (const locale of ['en', 'th'] as const) {
         then raise exception 'Failed privacy change modified synthetic room or reservations'; end if;
       end $$;`);
       await page.screenshot({ path: info.outputPath(`${locale}-shared-room-conflict.png`), fullPage: true });
+      if (process.env.REVIEW_DIR) await capture(page, info, { id: `13-shared-room-${locale}`, title: `Shared room protection (${locale})`, check: "Class details identify approved shared rooms. The admin cannot make a busy shared room private until overlapping bookings are resolved; teacher overlap remains blocked.", fullPage: false });
     } finally {
       // Real append-only audit rows remain; no audit grants are bypassed.
       f.cleanup();

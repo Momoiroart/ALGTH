@@ -66,7 +66,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
             <header><strong>{session ? formatBangkok(session.starts_at, auth.locale) : reportCopy.historyClass}</strong><span className="ops-badge" data-status={log.status}>{copy.logStatus[log.status as keyof typeof copy.logStatus]}</span></header>
             <dl className="report-detail">
               {admin && <div><dt>{reportCopy.author}</dt><dd>{name(log.author_id)}</dd></div>}
-              <div><dt>{copy.present}</dt><dd>{log.present}/{log.total} {log.guests > 0 && `(+${log.guests} ${reportCopy.guests})`}</dd></div>
+              <div><dt>{copy.present}</dt><dd>{log.present}/{log.total} {log.guests > 0 && `(${log.guests === 1 ? reportCopy.includesOneGuest : reportCopy.includesGuests.replace('{count}', String(log.guests))})`}</dd></div>
               <div><dt>{copy.lessonsCovered}</dt><dd>{log.lessons?.join(', ') || reportCopy.noLessons}</dd></div>
               {session && <div><dt>{reportCopy.duration}</dt><dd>{Math.round((new Date(session.ends_at).getTime() - new Date(session.starts_at).getTime()) / 60000)}</dd></div>}
               <div><dt>{copy.payKind}</dt><dd>{session ? copy.payKinds[session.pay_kind as keyof typeof copy.payKinds] : reportCopy.historyClass}</dd></div>
@@ -76,7 +76,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
             {(log.english || log.is_ta) && <p>{[log.english && copy.english, log.is_ta && copy.ta].filter(Boolean).join(' / ')}</p>}
             <p className="ops-muted">{copy.note}: {log.note || reportCopy.noNote}</p>
             {log.review_reason && <p className="ops-flag">{copy.reason}: {log.review_reason}</p>}
-            {log.status === 'rejected' && <p className="ops-muted">{reportCopy.resubmitHelp}</p>}
+            {log.status === 'rejected' && <p className="ops-muted">{session?.status === 'cancelled' ? reportCopy.cancelledReportHelp : reportCopy.resubmitHelp}</p>}
           </article>)}
         </details>)}
       </div>

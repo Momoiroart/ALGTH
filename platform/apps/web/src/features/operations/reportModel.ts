@@ -1,4 +1,20 @@
 import type { Row } from './useOps';
+import type { ReportsCopy } from '../../i18n/reports.en';
+
+/** Only known server errors get specific advice; never expose raw database text. */
+export function urgentClassError(error: { code?: string; message?: string } | undefined, copy: ReportsCopy) {
+  if (error?.code === '23P01') return copy.customConflict;
+  if (error?.message === 'Too many unscheduled sessions today') return copy.customLimit;
+  if (error?.message === 'Pay period is locked') return copy.customLocked;
+  if (error?.message === 'Invalid class name') return copy.customNameError;
+  if (error?.message === 'Class access denied') return copy.customClassError;
+  if (error?.message === 'Room unavailable') return copy.customRoomError;
+  return copy.customError;
+}
+
+export function hasNoPayTemplate(session: Row | undefined) {
+  return !session || (session.pay_kind === 'regular' && !session.course_levels?.length);
+}
 
 /** Mirror current RPC eligibility; older sessions have no arbitrary lookback cutoff. */
 export function reportableSessions(sessions: Row[], logs: Row[], teacherId: string | undefined, now = Date.now()) {

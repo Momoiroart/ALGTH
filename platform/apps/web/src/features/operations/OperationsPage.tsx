@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { AuditTab, PayTab } from './PayTab';
@@ -30,9 +31,31 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   const copy = useOpsCopy();
   const auth = useAuth();
   const location = useLocation();
+  const tabsRef = useRef<HTMLElement>(null);
   const tab = tabFromPath(location.pathname);
   const base = admin ? '/admin' : '/teach';
   const tabs = (Object.keys(segments) as Tab[]).filter((t) => admin || t !== 'audit');
+
+  useLayoutEffect(() => {
+    const nav = tabsRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active) return;
+    const revealActiveTab = () => {
+      const strip = nav.getBoundingClientRect();
+      const link = active.getBoundingClientRect();
+      const left = strip.left + nav.clientLeft;
+      const right = left + nav.clientWidth;
+      const delta = link.left < left ? link.left - left : link.right > right ? link.right - right : 0;
+      // Move only this strip, never the document or focus. Instant scrolling
+      // also respects reduced motion on route entry and translated label changes.
+      if (delta) nav.scrollBy({ left: delta, behavior: 'instant' });
+    };
+    revealActiveTab();
+    const observer = new ResizeObserver(revealActiveTab);
+    observer.observe(nav);
+    observer.observe(active);
+    return () => observer.disconnect();
+  }, [location.pathname, auth.locale]);
 
   return (
     <section className="ops-page">
@@ -40,7 +63,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
         <p className="eyebrow">{admin ? copy.eyebrowAdmin : copy.eyebrowTeacher}</p>
         <h1>{copy.title}</h1>
       </header>
-      <nav className="ops-tabs" aria-label={copy.pages}>
+      <nav ref={tabsRef} className="ops-tabs" aria-label={copy.pages}>
         {tabs.map((t) => (
           <NavLink key={t} to={`${base}/${segments[t][admin ? 'admin' : 'teach']}`} aria-current={tab === t ? 'page' : undefined}>
             {copy.tabs[t]}
@@ -56,16 +79,47 @@ function OperationsFields({ tab, admin }: { tab: Exclude<Tab, 'calendar'>; admin
   const copy = useOpsCopy();
   const query = useOpsData();
   const action = useOpsAction(() => query.refetch());
-  if (query.isPending) return <p role="status">{copy.loading}</p>;
-  if (query.isError) return <><p role="alert">{copy.loadError}</p><button type="button" onClick={() => void query.refetch()}>{copy.retry}</button></>;
-  const props = { data: query.data, run: action.run, admin };
+  const workspace = useRef<HTMLFieldSetElement>(null);
+  const retry = useRef<HTMLButtonElement>(null);
+  const retrying = useRef(false);
+  const previousError = useRef(false);
+  useEffect(() => {
+    if (query.isError && !previousError.current) {
+      // A modal makes the outside Retry inert. Release it before disabling
+      // stale edits; the dialog's controlled values survive its close event.
+      const dialogs = workspace.current?.querySelectorAll<HTMLDialogElement>('dialog[open]');
+      dialogs?.forEach(dialog => dialog.close());
+      if (dialogs?.length || document.activeElement === document.body)
+        requestAnimationFrame(() => retry.current?.focus());
+    }
+    if (retrying.current && !query.isFetching && (query.data || query.isError)) {
+      retrying.current = false;
+      requestAnimationFrame(() => {
+        if (query.isError) retry.current?.focus();
+        else if (document.activeElement === document.body) {
+          const note = workspace.current?.querySelector<HTMLTextAreaElement>('.report-picked textarea[name="note"]');
+          if (note && !note.disabled && note.getClientRects().length) note.focus();
+          else (workspace.current?.querySelector<HTMLElement>('.report-picked summary')
+            ?? workspace.current?.querySelector<HTMLElement>('select, button'))?.focus();
+        }
+      });
+    }
+    previousError.current = query.isError;
+  }, [query.isError, query.isFetching, !!query.data]);
+  const retryRead = () => { retrying.current = true; void query.refetch(); };
+  if (query.isPending && !query.data) return <p role="status">{copy.loading}</p>;
+  if (query.isError && !query.data) return <><p role="alert">{copy.loadError}</p><button ref={retry} type="button" onClick={retryRead}>{copy.retry}</button></>;
+  // A successful write can be followed by a failed read. Keep the children and
+  // their returned session/drafts mounted; Retry must only repeat the read.
+  const props = { data: query.data!, run: action.run, admin };
   return <>
       {action.message && <p role="status" className="ops-message">{action.message}</p>}
-      <fieldset disabled={action.busy} className="ops-workspace">
+      {query.isError && <div className="ops-refresh-error" role="alert"><p>{copy.refreshError}</p><button ref={retry} type="button" disabled={query.isFetching} onClick={retryRead}>{query.isFetching ? copy.loading : copy.retry}</button></div>}
+      <fieldset ref={workspace} disabled={action.busy || query.isError} className="ops-workspace" aria-busy={query.isFetching}>
         {tab === 'classes' && <ClassesTab {...props} />}
         {tab === 'logs' && <LogsTab {...props} />}
         {tab === 'pay' && <PayTab {...props} />}
-        {tab === 'audit' && admin && <AuditTab data={query.data} />}
+        {tab === 'audit' && admin && <AuditTab data={query.data!} />}
       </fieldset>
     </>;
 }

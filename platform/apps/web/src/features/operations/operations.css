@@ -14,6 +14,9 @@
 .ops-tabs a[aria-current='page'] { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
 
 .ops-message { padding: 10px 16px; border-radius: 14px; background: var(--color-primary-soft); color: var(--color-primary); }
+.ops-refresh-error { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin: 12px 0; padding: 12px 16px; border: 1px solid var(--color-border); border-left: 4px solid #b3261e; border-radius: 14px; background: var(--color-surface); }
+.ops-refresh-error p { margin: 0; color: #b3261e; font-weight: 600; }
+.ops-refresh-error button { flex: none; }
 .ops-workspace { border: 0; padding: 0; margin: 0; min-width: 0; }
 .ops-field { display: grid; gap: 6px; margin: 10px 0; }
 .ops-check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
