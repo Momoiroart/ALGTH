@@ -1,39 +1,49 @@
 // Real-data stack launcher (Relief R2; MIGRATION_PLAN 7.8, DATA_RULES rules 2, 3, 21, 25, 29, 33).
 // The private local Supabase stack for dry runs lives entirely under D:/algth-realdata/stack: its own project id
-// (algth-realdata), ports (5532x), Docker network and signing keys; Studio, the mail catcher, analytics and seeding
-// are off; every start goes through the loopback boundary and is checked for 127.0.0.1 bindings. Only reviewed
-// migrations and Edge functions are copied in (prepare). It prints fixed text and counts only, never a key, a URL
-// with credentials or a row value. Usage:
-//   node scripts/real-data-stack.mjs prepare|start|status|migrate|check|dump|stop|rebuild
+// (algth-realdata), ports (5532x), Docker network and keys (JWT secret, API keys, ES256 signing key); Studio, the
+// mail catcher, analytics and seeding are off; every start goes through the loopback boundary and is checked for
+// 127.0.0.1 bindings. Only reviewed migrations and Edge functions are copied in (prepare). It prints fixed text and
+// counts only, never a key, a URL with credentials or a row value. Usage:
+//   node scripts/real-data-stack.mjs prepare|start|status|migrate|check|bootstrap|admin|app|dump|stop|rebuild
+// The Owner runs admin (it asks for the Owner's email and password) in a plain terminal, never through an agent.
 import { spawn } from "node:child_process";
-import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  createHash, createHmac, createPublicKey, generateKeyPairSync, randomBytes, randomUUID, timingSafeEqual, verify as verifySignature,
+} from "node:crypto";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { request as httpRequest } from "node:http";
 import { createRequire } from "node:module";
 import { delimiter, dirname, join, resolve } from "node:path";
+import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { assertLoopbackPorts, parseLocalStatus, safeLocalUrl } from "./local-config.mjs";
-import { withLoopbackDockerEnv } from "./docker-loopback.mjs";
+import { DEMO_SUFFIX, withLoopbackDockerEnv } from "./docker-loopback.mjs";
 
 export const PROJECT_ID = "algth-realdata";
 export const SUFFIX = `_${PROJECT_ID}`;
 export const NETWORK = `${PROJECT_ID}-local`;
 export const REAL_DATA_ROOT = "D:/algth-realdata";
 export const STACK = join(REAL_DATA_ROOT, "stack");
-const DEMO_SUFFIX = "_algorithmics-thailand";
+const DEMO_NETWORK = "algorithmics-thailand-local";
 // Each demo port moves to its own real-data port, so both configurations can never bind the same one.
 export const PORTS = { 54321: 55321, 54322: 55322, 54320: 55320, 54329: 55329, 54323: 55323, 54324: 55324, 54327: 55327, 8083: 8093 };
-// Sections switched off (rule 3), and the site the real-data app is served from.
+// Sections switched off (rule 3), and the site the real-data app is served from (the only origin the functions allow).
 const OFF = ["studio", "local_smtp", "analytics", "db.seed", "db.pooler"];
 export const APP_URL = "http://127.0.0.1:5190";
+export const API_URL = "http://127.0.0.1:55321";
+export const ORG_NAME = "Algorithmics Thailand";
 
 /**
- * The real-data config from the demo config: project id, ports, the services rule 3 turns off, no seed files, and
- * Auth pointed at the real-data app. Refuses a demo config it does not recognize, so a changed template stops here.
+ * The real-data config from the demo config: project id, ports, the services rule 3 turns off, no seed files, Auth
+ * pointed at the real-data app and signing with the stack's own key, and the functions allowing only that app.
+ * Refuses a demo config it does not recognize, so a changed template stops here.
  */
 export function realDataConfig(demo) {
-  let section = "", seenOff = new Set(), seenPorts = new Set();
+  let section = "", signing = false;
+  const seenOff = new Set(), seenPorts = new Set();
+  if (/^\[edge_runtime\.secrets\]\s*$/m.test(demo)) throw new Error("The demo config changed; review the real-data transform first.");
   const lines = demo.replace(/\r\n/g, "\n").split("\n").map((line) => {
-    const header = /^\[([a-z_.0-9]+)\]\s*$/.exec(line);
+    const header = /^\[([a-z_.0-9-]+)\]\s*$/.exec(line);
     if (header) { section = header[1]; return line; }
     if (/^project_id\s*=/.test(line)) return `project_id = "${PROJECT_ID}"`;
     const port = /^(\s*[a-z_]*port\s*=\s*)(\d+)\s*$/.exec(line);
@@ -48,13 +58,112 @@ export function realDataConfig(demo) {
     if (section === "auth" && /^site_url\s*=/.test(line)) return `site_url = "${APP_URL}"`;
     if (section === "auth" && /^additional_redirect_urls\s*=/.test(line)) return `additional_redirect_urls = ["${APP_URL}"]`;
     if (section === "auth" && /^enable_signup\s*=/.test(line)) return "enable_signup = false";
+    if (section === "auth" && /^#?\s*signing_keys_path\s*=/.test(line)) { signing = true; return 'signing_keys_path = "./signing_keys.json"'; }
     return line;
   });
   const missing = OFF.filter((name) => !seenOff.has(name));
-  if (missing.length || !lines.includes(`project_id = "${PROJECT_ID}"`) || seenPorts.size !== Object.keys(PORTS).length)
+  if (missing.length || !signing || !lines.includes(`project_id = "${PROJECT_ID}"`) || seenPorts.size !== Object.keys(PORTS).length)
     throw new Error("The demo config changed; review the real-data transform first.");
-  return lines.join("\n");
+  return `${lines.join("\n").replace(/\n*$/, "\n")}\n# Real-data stack: the functions accept only the real-data app.\n[edge_runtime.secrets]\nALLOWED_ORIGINS = "${APP_URL}"\n`;
 }
+
+// ---- the stack's own keys (rule 3): written once under the stack folder, never printed or overwritten ----
+const KEY_FIELDS = ["ANON_KEY", "SERVICE_ROLE_KEY", "PUBLISHABLE_KEY", "SECRET_KEY", "JWT_SECRET"];
+const keysFile = (stack) => join(stack, "keys", "stack-keys.json");
+const signingFile = (stack) => join(stack, "supabase", "signing_keys.json");
+const demoFile = (stack) => join(stack, "keys", "demo-fingerprints.json");
+
+/** Creates the JWT secret, the API keys and the ES256 signing key once; existing files are kept as they are. */
+export function ensureKeys(stack = STACK) {
+  mkdirSync(join(stack, "keys"), { recursive: true });
+  mkdirSync(join(stack, "supabase"), { recursive: true });
+  if (!existsSync(keysFile(stack))) {
+    const keys = {
+      jwt_secret: randomBytes(32).toString("hex"),
+      publishable_key: `sb_publishable_${randomBytes(24).toString("base64url")}`,
+      secret_key: `sb_secret_${randomBytes(24).toString("base64url")}`,
+    };
+    writeFileSync(keysFile(stack), `${JSON.stringify(keys)}\n`, { flag: "wx" });
+  }
+  if (!existsSync(signingFile(stack))) {
+    const { privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+    const jwk = { ...privateKey.export({ format: "jwk" }), kid: randomUUID(), alg: "ES256", use: "sig", key_ops: ["sign", "verify"], ext: true };
+    // The CLI reads local signing keys as an array.
+    writeFileSync(signingFile(stack), `${JSON.stringify([jwk])}\n`, { flag: "wx" });
+  }
+  return readKeys(stack);
+}
+
+export function readKeys(stack = STACK) {
+  let keys, jwks;
+  try {
+    keys = JSON.parse(readFileSync(keysFile(stack), "utf8"));
+    jwks = JSON.parse(readFileSync(signingFile(stack), "utf8"));
+  } catch {
+    throw new Error("The stack keys are missing or unreadable. Run prepare.");
+  }
+  const jwk = Array.isArray(jwks) && jwks.length === 1 ? jwks[0] : null;
+  if (!/^[0-9a-f]{64}$/.test(keys?.jwt_secret ?? "") || !/^sb_publishable_[\w-]{32}$/.test(keys?.publishable_key ?? "")
+    || !/^sb_secret_[\w-]{32}$/.test(keys?.secret_key ?? "") || jwk?.kty !== "EC" || jwk.crv !== "P-256" || jwk.alg !== "ES256"
+    || typeof jwk.d !== "string" || typeof jwk.x !== "string" || typeof jwk.y !== "string" || !/^[0-9a-f-]{36}$/.test(jwk.kid ?? ""))
+    throw new Error("The stack keys are not valid.");
+  return { ...keys, jwk };
+}
+
+/** SHA-256 of each key the CLI reports; only these fingerprints of the demo stack's keys are ever stored. */
+export function keyFingerprints(status) {
+  const values = KEY_FIELDS.map((field) => status?.[field]).filter((value) => typeof value === "string" && value.length >= 16);
+  return [...new Set(values.map((value) => createHash("sha256").update(value).digest("hex")))].sort();
+}
+
+/** True when the token is signed with the stack's JWT secret (HS256) or its signing key (ES256, same kid). */
+export function verifyJwt(token, keys) {
+  const parts = typeof token === "string" ? token.split(".") : [];
+  if (parts.length !== 3) return false;
+  let header;
+  try { header = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8")); } catch { return false; }
+  const data = Buffer.from(`${parts[0]}.${parts[1]}`);
+  const signature = Buffer.from(parts[2], "base64url");
+  if (header?.alg === "HS256") {
+    const expected = createHmac("sha256", keys.jwt_secret).update(data).digest();
+    return expected.length === signature.length && timingSafeEqual(expected, signature);
+  }
+  if (header?.alg === "ES256" && header.kid === keys.jwk.kid) {
+    try {
+      const key = createPublicKey({ key: { kty: "EC", crv: "P-256", x: keys.jwk.x, y: keys.jwk.y }, format: "jwk" });
+      return verifySignature("sha256", data, { key, dsaEncoding: "ieee-p1363" }, signature);
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+/**
+ * The stack uses its own keys when the CLI reports our JWT secret, both JWT API keys verify with our secret or
+ * signing key, and none of its keys equals a key of the demo stack (which runs on the CLI's shared defaults).
+ */
+export function ownKeys(status, keys, demoFingerprints) {
+  const demo = new Set(demoFingerprints);
+  const demoMatches = keyFingerprints(status).filter((hash) => demo.has(hash)).length;
+  const signed = ["ANON_KEY", "SERVICE_ROLE_KEY"].every((field) => verifyJwt(status?.[field], keys));
+  return { own: status?.JWT_SECRET === keys.jwt_secret && signed && demoMatches === 0 ? 1 : 0, demoMatches };
+}
+
+// ---- Owner input and SQL values ----
+export const EMAIL = /^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,24}$/;
+export const DISPLAY_NAME = /^(?!\s)[^\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}]{1,80}(?<!\s)$/u;
+export const passwordOk = (password, email) => {
+  const name = email.split("@")[0];
+  return password.length >= 16 && Buffer.byteLength(password) <= 72 && !/[\p{Cc}\p{Cf}]/u.test(password)
+    && (name.length < 4 || !password.toLowerCase().includes(name));
+};
+/** A SQL string literal (standard_conforming_strings is on, so only quotes need doubling). */
+export const literal = (value) => `'${String(value).replaceAll("'", "''")}'`;
+// Fixed messages the bootstrap SQL raises; anything else is reported as a generic failure.
+const SQL_MESSAGES = ["Not an empty database", "Unknown marker", "Invalid school name", "Invalid account", "Invalid display name",
+  "Expected one school", "The school has no marker", "Account already set up"];
+export const sqlMessage = (stderr, fallback) => SQL_MESSAGES.find((message) => String(stderr).includes(`ERROR:  ${message}`)) ?? fallback;
 
 // ---- process helpers (fixed text only; CLI output is never printed, only its exit code) ----
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -63,9 +172,9 @@ if (process.platform === "win32") {
   const docker = join(env.ProgramFiles ?? "C:\\Program Files", "Docker", "Docker", "resources", "bin");
   if (existsSync(join(docker, "docker.exe"))) env.PATH = `${docker}${delimiter}${env.PATH ?? ""}`;
 }
-function execute(file, args, childEnv = env, input) {
+function execute(file, args, { childEnv = env, input, cwd = STACK } = {}) {
   return new Promise((resolveRun, reject) => {
-    const child = spawn(file, args, { cwd: STACK, env: childEnv, windowsHide: true, stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"] });
+    const child = spawn(file, args, { cwd, env: childEnv, windowsHide: true, stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"] });
     let stdout = "", stderr = "";
     child.stdout.on("data", (chunk) => { stdout += chunk; });
     child.stderr.on("data", (chunk) => { stderr += chunk; });
@@ -79,34 +188,65 @@ function cliPath() {
   const manifestPath = require.resolve("supabase/package.json");
   return join(dirname(manifestPath), JSON.parse(readFileSync(manifestPath, "utf8")).bin.supabase);
 }
+// The stack's own keys go to the CLI as overrides, the same on every call (a stack refuses conflicting ones).
+const stackEnv = (keys) => ({
+  ...env, SUPABASE_AUTH_JWT_SECRET: keys.jwt_secret, SUPABASE_AUTH_PUBLISHABLE_KEY: keys.publishable_key, SUPABASE_AUTH_SECRET_KEY: keys.secret_key,
+});
 async function supabase(args, loopback = false) {
-  const run = (childEnv) => execute(process.execPath, [cliPath(), "--workdir", STACK, "--network-id", NETWORK, ...args], childEnv);
-  const result = loopback ? await withLoopbackDockerEnv(env, run, SUFFIX) : await run(env);
+  const childEnv = stackEnv(readKeys());
+  const run = (runEnv) => execute(process.execPath, [cliPath(), "--workdir", STACK, "--network-id", NETWORK, ...args], { childEnv: runEnv });
+  const result = loopback ? await withLoopbackDockerEnv(childEnv, run, SUFFIX) : await run(childEnv);
   if (result.code !== 0) throw new Error(`The Supabase CLI step failed (${args[0]}); nothing was printed from it.`);
   return result;
 }
-const psql = (sql) => execute("docker", ["exec", "-i", `supabase_db${SUFFIX}`, "psql", "-U", "postgres", "-d", "postgres", "-X", "-qAt", "-v", "ON_ERROR_STOP=1"], env, sql);
+const stackStatus = async () => parseLocalStatus((await supabase(["status", "--output", "json"])).stdout);
+const psql = (sql, single = false) => execute("docker", ["exec", "-i", `supabase_db${SUFFIX}`, "psql", "-U", "postgres", "-d", "postgres", "-X", "-qAt",
+  "-v", "ON_ERROR_STOP=1", ...(single ? ["-1"] : [])], { input: sql });
 async function scalar(sql) {
   const result = await psql(sql);
   if (result.code !== 0) throw new Error("A database check failed; nothing was printed from it.");
   return result.stdout.trim();
 }
 async function containers(suffix) {
-  const list = await execute("docker", ["ps", "--format", "{{.Names}}"]);
+  const list = await execute("docker", ["ps", "--format", "{{.Names}}"], { cwd: root });
   if (list.code !== 0) throw new Error("Docker is unavailable.");
   return list.stdout.split(/\r?\n/).filter((name) => name.startsWith("supabase_") && name.endsWith(suffix));
 }
+/** A request to the stack's API on 127.0.0.1 (node:http, no keep-alive); at most 1 MiB is read back. */
+function api(method, path, { headers = {}, body } = {}) {
+  return new Promise((resolveResponse, reject) => {
+    const payload = body === undefined ? undefined : Buffer.from(JSON.stringify(body));
+    const request = httpRequest(`${API_URL}${path}`, {
+      method, agent: false, timeout: 30_000,
+      headers: { ...headers, ...(payload ? { "content-type": "application/json", "content-length": payload.length } : {}) },
+    }, (response) => {
+      const chunks = [];
+      let size = 0;
+      response.on("data", (chunk) => {
+        size += chunk.length;
+        if (size > 1_048_576) request.destroy(new Error("The local API answer was too large."));
+        else chunks.push(chunk);
+      });
+      response.on("end", () => resolveResponse({ status: response.statusCode ?? 0, headers: response.headers, text: Buffer.concat(chunks).toString("utf8") }));
+      response.on("error", () => reject(new Error("The local API is unavailable.")));
+    });
+    request.on("timeout", () => request.destroy(new Error("The local API did not answer.")));
+    request.on("error", () => reject(new Error("The local API is unavailable.")));
+    request.end(payload);
+  });
+}
 
 // ---- steps ----
-/** Copies the reviewed migrations and Edge functions from this checkout and writes the real-data config. */
+/** Copies the reviewed migrations and Edge functions from this checkout, writes the real-data config and the keys. */
 export function prepare(repoPlatform = root, stack = STACK) {
   const source = join(repoPlatform, "supabase");
-  mkdirSync(join(stack, "supabase"), { recursive: true });
+  ensureKeys(stack);
   writeFileSync(join(stack, "supabase", "config.toml"), realDataConfig(readFileSync(join(source, "config.toml"), "utf8")));
   for (const folder of ["migrations", "functions"]) {
     rmSync(join(stack, "supabase", folder), { recursive: true, force: true });
     cpSync(join(source, folder), join(stack, "supabase", folder), { recursive: true, filter: (path) => !/\.(test|integration)\.mjs$/.test(path) });
   }
+  writeFileSync(join(stack, "supabase", "functions", ".env"), `ALLOWED_ORIGINS=${APP_URL}\n`);
   const files = readdirSync(join(stack, "supabase", "migrations")).filter((name) => name.endsWith(".sql")).sort();
   const digest = createHash("sha256");
   for (const name of files) digest.update(name).update(readFileSync(join(stack, "supabase", "migrations", name)));
@@ -114,10 +254,28 @@ export function prepare(repoPlatform = root, stack = STACK) {
   return files.length;
 }
 
+/** While the demo stack runs, stores the fingerprints of its keys (the CLI defaults) for the check. */
+async function recordDemoFingerprints() {
+  if (!(await containers(DEMO_SUFFIX)).length) return 0;
+  const result = await execute(process.execPath, [cliPath(), "--network-id", DEMO_NETWORK, "status", "--output", "json"], { cwd: root });
+  if (result.code !== 0) throw new Error("Could not read the demo stack status; nothing was printed from it.");
+  const hashes = keyFingerprints(parseLocalStatus(result.stdout));
+  if (!hashes.length) throw new Error("The demo stack reported no keys.");
+  writeFileSync(demoFile(STACK), `${JSON.stringify(hashes)}\n`);
+  return hashes.length;
+}
+function readDemoFingerprints() {
+  try {
+    const hashes = JSON.parse(readFileSync(demoFile(STACK), "utf8"));
+    if (Array.isArray(hashes) && hashes.length && hashes.every((hash) => /^[0-9a-f]{64}$/.test(hash))) return hashes;
+  } catch { /* reported below */ }
+  throw new Error("Run prepare once while the demo stack runs, so the check can compare keys.");
+}
+
 async function verifyBindings() {
   const names = await containers(SUFFIX);
   if (!names.length) throw new Error("No running real-data containers.");
-  const inspected = await execute("docker", ["inspect", ...names, "--format", "{{json .NetworkSettings.Ports}}"]);
+  const inspected = await execute("docker", ["inspect", ...names, "--format", "{{json .NetworkSettings.Ports}}"], { cwd: root });
   if (inspected.code !== 0) throw new Error("Could not verify Docker port bindings.");
   for (const line of inspected.stdout.trim().split(/\r?\n/)) assertLoopbackPorts(parseLocalStatus(line));
   // Rule 3: Studio, the mail catcher and analytics must not run.
@@ -129,6 +287,7 @@ async function start() {
   // Rule 3: one local stack at a time.
   if ((await containers(DEMO_SUFFIX)).length) throw new Error("The demo stack is running. Stop it first (pnpm db:stop).");
   if (!existsSync(join(STACK, "supabase", "config.toml"))) throw new Error("Run prepare first.");
+  readKeys();
   let network = await execute("docker", ["network", "inspect", NETWORK]);
   if (network.code !== 0) {
     const created = await execute("docker", ["network", "create", "-o", "com.docker.network.bridge.host_binding_ipv4=127.0.0.1", NETWORK]);
@@ -142,22 +301,138 @@ async function start() {
 
 /** The marker (ops_settings.real_data_marker) of the school, if any. */
 const marker = () => scalar("select coalesce(string_agg(coalesce(real_data_marker,'none'),','),'') from public.ops_settings;");
+const tableCount = (schema, table) => scalar(`select count(*) from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname=${literal(schema)} and c.relname=${literal(table)};`).then(Number);
 
 /**
- * The setup check (7.8) with synthetic data: loopback bindings and disabled services, no demo accounts or rows,
- * the marker, and that the demo tooling would refuse this database (it carries the marker, on a non-demo port).
+ * The setup check (7.8) with synthetic data: loopback bindings and disabled services, the stack's own keys and
+ * signing key, the functions allowing only the real-data app, no demo accounts, rows or seeds, and the marker.
  */
 async function check() {
+  const keys = readKeys();
+  const own = ownKeys(await stackStatus(), keys, readDemoFingerprints());
+  let signingKey = 0;
+  try { signingKey = JSON.parse((await api("GET", "/auth/v1/.well-known/jwks.json")).text).keys.some((key) => key.kid === keys.jwk.kid) ? 1 : 0; } catch { signingKey = 0; }
+  // provision-teacher checks the origin before the sign-in: the app's origin gets 401 (no sign-in), the demo's 403.
+  const probe = (origin) => api("POST", "/functions/v1/provision-teacher", { headers: { origin }, body: {} });
+  const appOrigin = await probe(APP_URL);
+  const demoOrigin = await probe("http://127.0.0.1:5175");
   const counts = {
     containers: await verifyBindings(),
     demo_accounts: Number(await scalar("select count(*) from auth.users where lower(email) like '%@example.test';")),
     demo_org_rows: Number(await scalar("select count(*) from public.orgs where id in ('11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222');")),
+    edge_app_origin: appOrigin.status === 401 ? 1 : 0,
+    edge_demo_origin_refused: demoOrigin.status === 403 ? 1 : 0,
+    keys_demo_matches: own.demoMatches,
+    keys_own: own.own,
     marker: (await marker()) === "real-data" ? 1 : 0,
-    seed_files: Number(await scalar("select count(*) from supabase_migrations.schema_migrations where name like 'seed%';")),
+    seed_files: (await tableCount("supabase_migrations", "seed_files")) ? Number(await scalar("select count(*) from supabase_migrations.seed_files;")) : 0,
+    signing_key: signingKey,
   };
-  const ok = counts.demo_accounts === 0 && counts.demo_org_rows === 0 && counts.marker === 1 && counts.seed_files === 0;
+  const ok = counts.demo_accounts === 0 && counts.demo_org_rows === 0 && counts.edge_app_origin === 1 && counts.edge_demo_origin_refused === 1
+    && counts.keys_demo_matches === 0 && counts.keys_own === 1 && counts.marker === 1 && counts.seed_files === 0 && counts.signing_key === 1;
   for (const [key, value] of Object.entries(counts)) console.log(`check.${key} ${value}`);
   if (!ok) throw new Error("The setup check failed.");
+}
+
+/** The first write (7.8): the school's org row and its marker, together; imports and pay locks off. */
+async function bootstrap() {
+  await verifyBindings();
+  if (!(await tableCount("public", "ops_settings"))) throw new Error("The ops_settings migration is not installed.");
+  if ((await marker()) === "real-data" && Number(await scalar("select count(*) from public.orgs;")) === 1) { console.log("bootstrap.already 1"); return; }
+  const sql = `select set_config('algth.marker', 'real-data', true), set_config('algth.org_name', ${literal(ORG_NAME)}, true);\n`
+    + readFileSync(join(root, "supabase", "bootstrap", "school.sql"), "utf8");
+  const result = await psql(sql, true);
+  if (result.code !== 0) throw new Error(sqlMessage(result.stderr, "The bootstrap step failed; nothing was printed from it."));
+  console.log(`bootstrap.marker ${(await marker()) === "real-data" ? 1 : 0}`);
+}
+
+function askHidden(question) {
+  return new Promise((resolveAnswer, reject) => {
+    const input = process.stdin;
+    let value = "";
+    const done = (error) => {
+      input.setRawMode(false);
+      input.pause();
+      input.off("data", onData);
+      process.stdout.write("\n");
+      if (error) reject(error); else resolveAnswer(value);
+    };
+    const onData = (chunk) => {
+      for (const char of String(chunk)) {
+        if (char === "\u0003") return done(new Error("Cancelled; nothing changed."));
+        if (char === "\r" || char === "\n") return done();
+        if (char === "\b" || char === "\u007f") value = value.slice(0, -1);
+        else value += char;
+      }
+    };
+    process.stdout.write(question);
+    input.setRawMode(true);
+    input.setEncoding("utf8");
+    input.on("data", onData);
+    input.resume();
+  });
+}
+
+/** The Owner's admin login on the real-data DB: asked at the terminal, kept in memory, never printed or stored. */
+async function admin() {
+  if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Error("The admin step needs the Owner at a terminal.");
+  await verifyBindings();
+  if ((await marker()) !== "real-data") throw new Error("Run bootstrap first.");
+  const prompt = createInterface({ input: process.stdin, output: process.stdout });
+  let email, name;
+  try {
+    email = (await prompt.question("Admin email: ")).trim().toLowerCase();
+    name = (await prompt.question("Display name: ")).normalize("NFC").trim();
+  } finally {
+    prompt.close();
+  }
+  if (!EMAIL.test(email) || email.endsWith(".test") || email.endsWith(".invalid")) throw new Error("That email is not valid; nothing changed.");
+  if (!DISPLAY_NAME.test(name)) throw new Error("That display name is not valid; nothing changed.");
+  const password = await askHidden("Password (16 to 72 characters): ");
+  if (password !== await askHidden("Password again: ")) throw new Error("The passwords differ; nothing changed.");
+  if (!passwordOk(password, email)) throw new Error("Use 16 to 72 characters that do not contain the email name; nothing changed.");
+  const status = await stackStatus();
+  const serviceKey = status.SERVICE_ROLE_KEY || status.SECRET_KEY;
+  if (typeof serviceKey !== "string" || !serviceKey) throw new Error("The stack reported no service key.");
+  const auth = { apikey: serviceKey, authorization: `Bearer ${serviceKey}` };
+  const created = await api("POST", "/auth/v1/admin/users", { headers: auth, body: { email, password, email_confirm: true } });
+  if (created.status === 422) throw new Error("An account with this email exists; nothing changed.");
+  let id;
+  try { id = JSON.parse(created.text).id; } catch { id = undefined; }
+  if (![200, 201].includes(created.status) || !/^[0-9a-f-]{36}$/.test(id ?? "")) throw new Error("The Auth step failed; nothing was printed from it.");
+  const sql = `select set_config('algth.admin_user', ${literal(id)}, true), set_config('algth.admin_name', ${literal(name)}, true);\n`
+    + readFileSync(join(root, "supabase", "bootstrap", "admin.sql"), "utf8");
+  const result = await psql(sql, true);
+  if (result.code !== 0) {
+    // Take the new login away again, so a retry starts clean.
+    await api("DELETE", `/auth/v1/admin/users/${id}`, { headers: auth }).catch(() => undefined);
+    throw new Error(`${sqlMessage(result.stderr, "The admin step failed")}; the new login was removed.`);
+  }
+  console.log("admin.created 1");
+}
+
+/** The web app on 127.0.0.1:5190 against the real-data API. For the Owner and the named admin only; agents never open it. */
+async function app() {
+  await verifyBindings();
+  const status = await stackStatus();
+  if (safeLocalUrl(status.API_URL) !== API_URL) throw new Error("The stack API is not on its real-data port.");
+  const publicKey = status.PUBLISHABLE_KEY || status.ANON_KEY;
+  if (typeof publicKey !== "string" || !publicKey) throw new Error("The stack reported no public key.");
+  const web = join(root, "apps", "web");
+  const manifest = createRequire(join(web, "package.json")).resolve("vite/package.json");
+  const vite = join(dirname(manifest), JSON.parse(readFileSync(manifest, "utf8")).bin.vite);
+  // Process variables win over apps/web/.env.local (the demo settings) in vite.config.ts.
+  const child = spawn(process.execPath, [vite, "--host", "127.0.0.1", "--port", "5190", "--strictPort"], {
+    cwd: web, windowsHide: true, stdio: ["ignore", "pipe", "pipe"],
+    env: { ...env, VITE_SUPABASE_URL: API_URL, VITE_SUPABASE_PUBLISHABLE_KEY: publicKey },
+  });
+  let ready = false;
+  child.stdout.on("data", (chunk) => {
+    if (!ready && /ready in/i.test(String(chunk))) { ready = true; console.log(`app.url ${APP_URL}`); }
+  });
+  child.stderr.on("data", () => undefined);
+  const code = await new Promise((resolveExit) => child.on("close", resolveExit));
+  if (!ready || code !== 0) throw new Error("The real-data app stopped.");
 }
 
 /** pg_dump into D:/algth-realdata/backups with its SHA-256 (rule 29); the dump never goes anywhere else. */
@@ -182,17 +457,24 @@ async function dump() {
 
 export async function main(action) {
   if (resolve(STACK).replaceAll("\\", "/").toLowerCase() !== "d:/algth-realdata/stack") throw new Error("Unexpected stack folder.");
-  if (action === "prepare") { console.log(`prepare.migrations ${prepare()}`); return; }
+  if (action === "prepare") {
+    console.log(`prepare.migrations ${prepare()}`);
+    console.log(`prepare.demo_fingerprints ${await recordDemoFingerprints()}`);
+    return;
+  }
   if (action === "start") { console.log(`start.containers ${await start()}`); return; }
-  if (action === "status") { console.log(`status.api ${safeLocalUrl(parseLocalStatus((await supabase(["status", "--output", "json"])).stdout).API_URL) === "http://127.0.0.1:55321" ? 1 : 0}`); return; }
+  if (action === "status") { console.log(`status.api ${safeLocalUrl((await stackStatus()).API_URL) === API_URL ? 1 : 0}`); return; }
   if (action === "migrate") { await supabase(["migration", "up", "--local"]); console.log("migrate.ok 1"); return; }
   if (action === "check") return check();
+  if (action === "bootstrap") return bootstrap();
+  if (action === "admin") return admin();
+  if (action === "app") return app();
   if (action === "dump") return dump();
   if (action === "stop") { await supabase(["stop"]); console.log("stop.ok 1"); return; }
   if (action === "rebuild") {
     // Rule 33: rebuilt empty before the first real load (and plan RD2: from an empty rebuild). A dump comes first,
     // and the Owner types the confirmation; seeds are off, so the database comes back with migrations only.
-    if (!process.stdin.isTTY) throw new Error("rebuild needs the Owner at a terminal.");
+    if (!process.stdin.isTTY) throw new Error("Rebuild needs the Owner at a terminal.");
     await dump();
     process.stdout.write("Type REBUILD to empty the real-data database: ");
     const typed = await new Promise((resolveLine) => process.stdin.once("data", (chunk) => resolveLine(String(chunk).trim())));
@@ -203,7 +485,7 @@ export async function main(action) {
     console.log("rebuild.ok 1");
     return;
   }
-  throw new Error("Usage: node scripts/real-data-stack.mjs prepare|start|status|migrate|check|dump|stop|rebuild");
+  throw new Error("Usage: node scripts/real-data-stack.mjs prepare|start|status|migrate|check|bootstrap|admin|app|dump|stop|rebuild");
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {

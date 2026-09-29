@@ -1,10 +1,14 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { createHmac, createPrivateKey, sign } from 'node:crypto';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { APP_URL, PORTS, PROJECT_ID, prepare, realDataConfig } from './real-data-stack.mjs';
+import {
+  APP_URL, DISPLAY_NAME, EMAIL, PORTS, PROJECT_ID, ensureKeys, keyFingerprints, literal, ownKeys, passwordOk, prepare, readKeys,
+  realDataConfig, sqlMessage, verifyJwt,
+} from './real-data-stack.mjs';
 import { bindCreate } from './docker-loopback.mjs';
 
 const platform = fileURLToPath(new URL('..', import.meta.url));
@@ -13,6 +17,24 @@ const section = (text, name) => {
   const start = text.indexOf(`\n[${name}]\n`);
   const end = text.indexOf('\n[', start + 1);
   return text.slice(start, end < 0 ? undefined : end);
+};
+const withStack = (callback) => {
+  const stack = mkdtempSync(join(tmpdir(), 'real-data-stack-'));
+  try {
+    return callback(stack);
+  } finally {
+    rmSync(stack, { recursive: true, force: true });
+  }
+};
+const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+const hs256 = (secret, payload) => {
+  const data = `${part({ alg: 'HS256', typ: 'JWT' })}.${part(payload)}`;
+  return `${data}.${createHmac('sha256', secret).update(data).digest('base64url')}`;
+};
+const es256 = (jwk, payload, kid = jwk.kid) => {
+  const data = `${part({ alg: 'ES256', typ: 'JWT', kid })}.${part(payload)}`;
+  const key = createPrivateKey({ key: { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y, d: jwk.d }, format: 'jwk' });
+  return `${data}.${sign('sha256', Buffer.from(data), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 };
 
 test('the real-data config has its own project, ports, no Studio, mail catcher, analytics, pooler or seeds', () => {
@@ -29,21 +51,100 @@ test('the real-data config has its own project, ports, no Studio, mail catcher, 
   assert.match(section(config, 'edge_runtime'), /\nenabled = true\n/);
 });
 
+test('the real-data config signs with the stack key and its functions allow only the real-data app', () => {
+  const config = realDataConfig(demo);
+  assert.match(section(config, 'auth'), /\nsigning_keys_path = "\.\/signing_keys\.json"\n/);
+  assert.equal(config.match(/^\[edge_runtime\.secrets\]$/gm).length, 1);
+  assert.match(section(config, 'edge_runtime.secrets'), new RegExp(`\nALLOWED_ORIGINS = "${APP_URL}"\n`));
+  assert.doesNotMatch(config, /5175|4175|5176/, 'no demo origin');
+});
+
 test('a demo config the transform does not recognize is refused', () => {
   assert.throws(() => realDataConfig(demo.replace('port = 54329', 'port = 54330')), /Unmapped port/);
   assert.throws(() => realDataConfig(demo.replace('[analytics]', '[analytics_renamed]')), /review the real-data transform/);
+  assert.throws(() => realDataConfig(demo.replace(/^# signing_keys_path.*$/m, '')), /review the real-data transform/);
+  assert.throws(() => realDataConfig(`${demo}\n[edge_runtime.secrets]\nX = "1"\n`), /review the real-data transform/);
 });
 
-test('prepare copies migrations and functions without test or integration runners, and records their digest', () => {
-  const stack = mkdtempSync(join(tmpdir(), 'real-data-stack-'));
-  try {
-    const count = prepare(platform, stack);
-    assert.equal(count, readdirSync(join(platform, 'supabase', 'migrations')).filter(name => name.endsWith('.sql')).length);
-    assert.equal(readdirSync(join(stack, 'supabase', 'functions', '_shared')).some(name => /\.(test|integration)\.mjs$/.test(name)), false);
-    assert.match(readFileSync(join(stack, 'migrations.sha256'), 'utf8'), /^[0-9a-f]{64} {2}\d+ migrations\n$/);
-    assert.match(readFileSync(join(stack, 'supabase', 'config.toml'), 'utf8'), new RegExp(`project_id = "${PROJECT_ID}"`));
-  } finally {
-    rmSync(stack, { recursive: true, force: true });
+test('prepare copies migrations and functions without test or integration runners, and records their digest', () => withStack((stack) => {
+  const count = prepare(platform, stack);
+  assert.equal(count, readdirSync(join(platform, 'supabase', 'migrations')).filter(name => name.endsWith('.sql')).length);
+  assert.equal(readdirSync(join(stack, 'supabase', 'functions', '_shared')).some(name => /\.(test|integration)\.mjs$/.test(name)), false);
+  assert.match(readFileSync(join(stack, 'migrations.sha256'), 'utf8'), /^[0-9a-f]{64} {2}\d+ migrations\n$/);
+  assert.match(readFileSync(join(stack, 'supabase', 'config.toml'), 'utf8'), new RegExp(`project_id = "${PROJECT_ID}"`));
+  assert.equal(readFileSync(join(stack, 'supabase', 'functions', '.env'), 'utf8'), `ALLOWED_ORIGINS=${APP_URL}\n`);
+}));
+
+test('the stack keys are made once, kept on every later prepare, and refused when damaged', () => withStack((stack) => {
+  const first = ensureKeys(stack);
+  assert.match(first.jwt_secret, /^[0-9a-f]{64}$/);
+  assert.match(first.publishable_key, /^sb_publishable_[\w-]{32}$/);
+  assert.match(first.secret_key, /^sb_secret_[\w-]{32}$/);
+  assert.equal(first.jwk.crv, 'P-256');
+  const signing = JSON.parse(readFileSync(join(stack, 'supabase', 'signing_keys.json'), 'utf8'));
+  assert.ok(Array.isArray(signing) && signing.length === 1, 'the CLI reads an array');
+  prepare(platform, stack);
+  assert.deepEqual(readKeys(stack), first, 'prepare keeps the keys');
+  assert.deepEqual(ensureKeys(stack), first);
+  writeFileSync(join(stack, 'keys', 'stack-keys.json'), JSON.stringify({ ...first, jwt_secret: 'short' }));
+  assert.throws(() => readKeys(stack), /not valid/);
+  rmSync(join(stack, 'keys', 'stack-keys.json'));
+  assert.throws(() => readKeys(stack), /missing or unreadable/);
+}));
+
+test('only tokens signed with the stack secret or the stack signing key verify', () => withStack((stack) => {
+  const keys = ensureKeys(stack);
+  const other = withStack((otherStack) => ensureKeys(otherStack));
+  const claims = { role: 'service_role', iss: 'supabase-demo' };
+  assert.equal(verifyJwt(hs256(keys.jwt_secret, claims), keys), true);
+  assert.equal(verifyJwt(es256(keys.jwk, claims), keys), true);
+  assert.equal(verifyJwt(hs256(other.jwt_secret, claims), keys), false);
+  assert.equal(verifyJwt(es256(other.jwk, claims, keys.jwk.kid), keys), false, 'another key under our kid');
+  assert.equal(verifyJwt(es256(keys.jwk, claims, other.jwk.kid), keys), false, 'our key under another kid');
+  const [head, body] = hs256(keys.jwt_secret, claims).split('.');
+  assert.equal(verifyJwt(`${part({ alg: 'none' })}.${body}.`, keys), false);
+  assert.equal(verifyJwt(`${head}.${body}`, keys), false);
+  assert.equal(verifyJwt(undefined, keys), false);
+}));
+
+test('the key check needs our secret, our signatures and no key shared with the demo stack', () => withStack((stack) => {
+  const keys = ensureKeys(stack);
+  const status = {
+    ANON_KEY: hs256(keys.jwt_secret, { role: 'anon' }), SERVICE_ROLE_KEY: es256(keys.jwk, { role: 'service_role' }),
+    PUBLISHABLE_KEY: keys.publishable_key, SECRET_KEY: keys.secret_key, JWT_SECRET: keys.jwt_secret, API_URL: 'http://127.0.0.1:55321',
+  };
+  const demoStatus = { ANON_KEY: 'a'.repeat(40), SERVICE_ROLE_KEY: 'b'.repeat(40), PUBLISHABLE_KEY: 'c'.repeat(40), SECRET_KEY: 'd'.repeat(40), JWT_SECRET: 'e'.repeat(40) };
+  const demoHashes = keyFingerprints(demoStatus);
+  assert.equal(demoHashes.length, 5);
+  assert.deepEqual(ownKeys(status, keys, demoHashes), { own: 1, demoMatches: 0 });
+  assert.deepEqual(ownKeys({ ...status, SECRET_KEY: demoStatus.SECRET_KEY }, keys, demoHashes), { own: 0, demoMatches: 1 }, 'a default secret key');
+  assert.equal(ownKeys({ ...status, JWT_SECRET: 'f'.repeat(64) }, keys, demoHashes).own, 0, 'another JWT secret');
+  assert.equal(ownKeys({ ...status, ANON_KEY: hs256('f'.repeat(64), { role: 'anon' }) }, keys, demoHashes).own, 0, 'a key signed elsewhere');
+  assert.equal(ownKeys({ ...status, SERVICE_ROLE_KEY: undefined }, keys, demoHashes).own, 0, 'a missing key');
+  assert.equal(keyFingerprints(status).some((hash) => JSON.stringify(status).includes(hash)), false, 'fingerprints only');
+}));
+
+test('Owner input is checked before anything is sent, and SQL values are quoted', () => {
+  assert.ok(EMAIL.test('owner.name@school.co.th'));
+  for (const bad of ['Owner@School.com', 'owner@school', "o'wner@school.com", 'owner@school.com\n', 'a@b.c']) assert.equal(EMAIL.test(bad), false, bad);
+  assert.ok(DISPLAY_NAME.test('ครูใหญ่ Owner'));
+  for (const bad of ['', ' lead', 'trail ', 'a\u200bb', 'a\u0000b', 'x'.repeat(81)]) assert.equal(DISPLAY_NAME.test(bad), false, JSON.stringify(bad));
+  assert.equal(passwordOk('correct horse battery staple', 'owner@school.co.th'), true);
+  assert.equal(passwordOk('short-password', 'owner@school.co.th'), false);
+  assert.equal(passwordOk('owner-1234567890abcdef', 'owner@school.co.th'), false, 'contains the email name');
+  assert.equal(passwordOk('x'.repeat(73), 'owner@school.co.th'), false, 'over 72 bytes');
+  assert.equal(passwordOk('a bus to the airport, quickly', 'ab@school.co.th'), true, 'a short email name is not searched for');
+  assert.equal(passwordOk('ก'.repeat(25), 'owner@school.co.th'), false, '75 bytes in UTF-8');
+  assert.equal(literal("O'Brien"), "'O''Brien'");
+  assert.equal(sqlMessage('psql:<stdin>:9: ERROR:  Not an empty database\nCONTEXT: ...', 'fallback'), 'Not an empty database');
+  assert.equal(sqlMessage('ERROR:  duplicate key value violates unique constraint', 'fallback'), 'fallback');
+});
+
+test('the pgTAP bootstrap test runs the current bootstrap SQL, verbatim', () => {
+  const pgtap = readFileSync(join(platform, 'supabase', 'tests', 'database', 'bootstrap.test.sql'), 'utf8');
+  for (const name of ['school', 'admin']) {
+    const sql = readFileSync(join(platform, 'supabase', 'bootstrap', `${name}.sql`), 'utf8');
+    assert.ok(pgtap.includes(`create function pg_temp.${name}() returns void language plpgsql as $f$ begin execute $x$${sql}$x$; end $f$;`), name);
   }
 });
 
