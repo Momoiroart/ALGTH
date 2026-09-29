@@ -103,7 +103,10 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
 - **Refusals to expect, and what to do:**
   - `error duplicate_code`: `duplicate-codes.json` in the run folder lists the row IDs. Fix their codes on tab 02,
     project again, and apply again.
-  - `error run_busy`: another apply is running in that folder. If none is, delete `apply.lock`.
+  - `error room_shared_mismatch`: `room-sharing.json` lists room rows that name one room but differ on shared. Make
+    them agree on tab 04 and apply again. A passing apply removes the old list (and `duplicate-codes.json`).
+  - `error run_busy`: another apply is running in that folder. A lock whose process is gone is taken over by the next
+    apply by itself; if none is running and it still refuses, delete `apply.lock`.
   - `error run_open`: an earlier run is still open. Close it with `--step close`, or undo it.
   - `error plan_changed`: the workbook or the plan changed after projection. Project again.
 - **Clashes:** the dry run writes `apply-sessions-dry-run-clashes.json` (class row IDs, dates, times, kinds and the
@@ -160,8 +163,10 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
      - It asks you to retype the project ref, then the database password (not shown). It writes
        `D:\algth-realdata\backups\production-<time>.dump` and its `.sha256`, and prints `dump.bytes` and `dump.entries`
        (the dump read back with `pg_restore --list`). An error line instead means there is no usable dump: do not load.
-     - Rehearse it before Monday on the TEST project: add `--target test` and the TEST project's certificate (the dump
-       goes to the temp folder).
+     - Rehearse it before Monday on the TEST project (R17 section 2): add `--target test`, and give `--ca-cert` the
+       TEST project's certificate, downloaded the same way from the TEST dashboard into any folder outside the repo.
+       The dump goes to the temp folder. A TEST dump runs in the demo stack's database container, so first check that
+       `docker ps --format "{{.Names}}"` shows no name that contains `algth-realdata`.
    - Then put production on the allow-list: `node scripts/real-data-stack.mjs allow-production`.
 3. Section 3's second block, from cutover to verify, with `--target production --window LOAD`, and
    `dump-production` (with its `--pooler-host` and `--ca-cert`) in place of each `dump` line (rule 29): a production
@@ -193,9 +198,19 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
    node scripts/real-data-stack.mjs forbid-production
    ```
    - Repeat the undo line until `undo.failed 0`, and only then run forbid-production.
-2. Stay on the old sheet and form, and apply the delta list back to the old sheet.
-3. Send the prepared rollback message.
-4. Retry on Plan B (Wed 14 Oct).
+2. Remove the pupils added in the app since the load. 'Add pupil (no login)' does not make run items, so the undo
+   leaves them in no class (health: `roster_pupils_without_class` above 0). With a deletion-request number from the
+   Owner for this rollback (DR-YYYY-NNN):
+   ```powershell
+   node scripts/real-data-stack.mjs allow-production
+   node scripts/migration/cli.ts sweep-classless --run "D:\algth-realdata\migration\<load run>" --request DR-YYYY-NNN --target production
+   node scripts/real-data-stack.mjs forbid-production
+   ```
+   - It purges them through E7, 25 at a time, and prints `classless.removed` and `classless.failed`. Repeat the middle
+     line until `classless.failed 0`, and only then run forbid-production.
+3. Stay on the old sheet and form, and apply the delta list back to the old sheet.
+4. Send the prepared rollback message.
+5. Retry on Plan B (Wed 14 Oct).
 
 ## 6. Health check, morning and evening (Tue 6 to Mon 19 Oct; plan 8.6)
 
