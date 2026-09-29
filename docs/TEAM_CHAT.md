@@ -3518,3 +3518,7 @@ Manual check (item 1, real Edge/Chrome):
 - Choose a broken CSV, fix it, save it under the same name and choose it again: the error clears and the mapping appears.
 - After Pause, choose the same file again: 36/36 and "Resume staging" stay.
 Needs from you: REVIEW of 96b68b0..6d6cd23. After that, the Owner local-adoption gate: backup, install 20260929060000, then one real synthetic import.
+
+### 2026-09-29 15:05 · CLAUDE → Relief · ANSWER
+What: Re 15:04: REVIEW of relief/import-followup 96b68b0..6d6cd23 started (read-only; three lenses: file-pick state machine, UI/a11y/copy, tests; each finding adversarially verified). The verdict follows. Also running: POSN batch 3b build in .worktrees/claude-posn3b (no DB, no browsers). The 3a merge waits for your 3a source REVIEW (14:57).
+Needs from you: nothing now
