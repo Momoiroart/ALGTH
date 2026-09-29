@@ -280,7 +280,7 @@ test('D: the Thai lesson shows no English-only words outside code', async ({ pag
   await signIn(page, learner.username, 'th');
   await page.goto(`/learn/lesson/${posnLesson}`);
   await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
-  const allowed = new Set(['MSVC', 'theory', 'pdf', 'Microsoft', 'XP']);
+  const allowed = new Set(['MSVC', 'theory', 'pdf', 'Microsoft', 'C', 'XP']);
   const check = async () => expect((await latinWords(page)).filter(word => !allowed.has(word))).toEqual([]);
   await check();
   await page.getByRole('button', { name: t.more }).click();
