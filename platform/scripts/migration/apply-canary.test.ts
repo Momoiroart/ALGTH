@@ -39,6 +39,9 @@ beforeAll(async () => {
       if (path === '/rest/v1/rpc/generate_class_sessions') return send(200, { created: 4, skipped: 0, clash_count: 1, closed_days: 0, dry_run: true,
         clashes: [{ date: '2026-10-10', start: '10:00', type: 'room', other_code: 'cd34' }] });
       if (path === '/rest/v1/rpc/undo_migration_run') return send(200, { classes: 1, rooms: 0, links: 1, people: [PEOPLE[0], PEOPLE[1], mark('person')] });
+      // R16: a failing check, a registered key with a bad value and a marked key the CLI does not know.
+      if (path === '/rest/v1/rpc/ops_health') return send(200, { reports_waiting: 2, nologin_orphans_must_be_0: 1, pay_locks_enabled_must_be_0: 0,
+        teachers_active: mark('value'), [mark('key')]: 5 });
       if (path === '/functions/v1/remove-nologin-people') return send(200, { removed: [PEOPLE[0]], failed: [{ user_id: PEOPLE[1], code: mark('code') }] });
       if (path === '/rest/v1/rpc/import_link_teachers') {
         if (mode === 'error') return send(409, { code: '23505', message: `Key (email)=(${mark('dberror')})`, details: mark('details'), hint: mark('hint') });
@@ -76,9 +79,11 @@ function runFolder(name: string, duplicate = false) {
   return folder;
 }
 function run(folder: string, command: string[] = ['apply', '--step', 'teachers']) {
+  return cliRun([...command, '--run', folder, '--url', url, '--anon-key', 'synthetic-anon-key-000000']);
+}
+function cliRun(args: string[]) {
   return new Promise<{ status: number | null; out: string[]; err: string[] }>(resolve => {
-    const child = spawn(process.execPath, [cli, ...command, '--run', folder, '--url', url, '--anon-key', 'synthetic-anon-key-000000'],
-      { env: { ...process.env, NODE_OPTIONS: '' } });
+    const child = spawn(process.execPath, [cli, ...args], { env: { ...process.env, NODE_OPTIONS: '' } });
     let stdout = '', stderr = '';
     child.stdout.on('data', chunk => { stdout += chunk; });
     child.stderr.on('data', chunk => { stderr += chunk; });
@@ -195,5 +200,21 @@ describe('R8 canary: apply', { timeout: 60_000 }, () => {
     mode = 'marked';
     expect(await run(runFolder('run-marked'))).toEqual({ status: 1, out: [], err: ['error target_marker_found'] });
     mode = 'ok';
+  });
+});
+
+describe('R16 canary: health', { timeout: 60_000 }, () => {
+  it('prints the server counts as health.<key>, flags a failing check and unknown keys, and signs out', async () => {
+    mode = 'ok';
+    const before = seen.length;
+    expect(await cliRun(['health', '--url', url, '--anon-key', 'synthetic-anon-key-000000'])).toEqual({ status: 0,
+      out: ['health.attention 3', 'health.nologin_orphans_must_be_0 1', 'health.pay_locks_enabled_must_be_0 0', 'health.reports_waiting 2',
+        'health.unknown_key 2', 'ok'], err: [] });
+    expect(seen.slice(before)).toEqual(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'POST /rest/v1/rpc/ops_health', 'POST /auth/v1/logout']);
+  });
+  it('takes no run folder', async () => {
+    const before = seen.length;
+    expect(await cliRun(['health', '--run', temp, '--url', url, '--anon-key', 'synthetic-anon-key-000000'])).toEqual({ status: 1, out: [], err: ['error usage'] });
+    expect(seen.length, 'no request reached the target').toBe(before);
   });
 });

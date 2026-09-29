@@ -126,3 +126,25 @@ The full run steps for the Owner are in docs/runbooks/migration-runs.md.
   - `apply-canary.test.ts`: the real CLI against a local fake target, with markers in every value, including the card the server returns and error bodies. It also covers the lock, the dry run, a changed plan, repeated counts and undo.
   - Mutation check, 29 Sep: keeping the card password in the state file made the canary fail.
 
+
+## R16 health check
+
+```powershell
+node scripts/migration/cli.ts health --target production|real-data
+node scripts/migration/cli.ts health --target test   # or --url and --anon-key: a synthetic target
+```
+
+- An admin runs it each morning and evening for the two weeks after the switch (MIGRATION_PLAN 8.6), in a plain terminal. It signs in like `apply`, calls `ops_health` (migration 20260930060000, admin only) and signs out.
+- It only reads, so it takes no run folder, and a listed production target works on any day. Production still asks for its project ref first, and the marker must match.
+- Output is counts only: `health.<key> <n>`, then `health.attention <n>`, which counts the `_must_be_0` checks that are not 0 plus any key the CLI does not know.
+- What the keys mean:
+  - `reports_waiting`, `reports_waiting_over_48h`: submitted reports to approve (over 48 h: overdue).
+  - `reports_returned`: reports sent back to the teacher.
+  - `reports_draft_over_48h`: drafts nobody sent for 48 h. A save or submit that failed in the browser leaves this; the server sees nothing else of it.
+  - `sessions_unreported_over_48h`: meetings from the cutover line that ended over 48 h ago with no submitted or approved report.
+  - `teachers_active`, `teachers_never_signed_in`.
+  - `classes_without_session_next_7d`: active weekly classes with no meeting in the next 7 days, often a week skipped for a clash (the database refuses double bookings).
+  - `classes_sessions_end_within_14d`: active weekly classes whose generated meetings run out within 14 days.
+  - `roster_pupils_without_class`: pupils without a login in no class.
+  - Must be 0: `nologin_bad_account_must_be_0`, `nologin_orphans_must_be_0` (no profile after 1 hour), `migration_runs_open_must_be_0`, `pay_locks_enabled_must_be_0`, `imports_enabled_must_be_0`.
+- Tests: pgTAP `ops_health.test.sql` (21, on relief/ops-health); `apply-canary.test.ts` runs `health` against the fake target with a failing check and marked keys.

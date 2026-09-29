@@ -1,4 +1,4 @@
-// Migration CLI (MIGRATION_PLAN 7.7): `node scripts/migration/cli.ts project|apply|verify|undo ...`.
+// Migration CLI (MIGRATION_PLAN 7.7, 8.6): `node scripts/migration/cli.ts project|apply|verify|undo|health ...`.
 // Only the handler is imported statically, so even a failure while loading prints a mapped code (rule 25).
 import { runMain } from './handler.ts';
 
@@ -14,5 +14,6 @@ await runMain(async io => {
   if (command === 'apply') return (await import('./run-commands.ts')).applyCommand(io, args);
   if (command === 'verify') return (await import('./run-commands.ts')).verifyCommand(io, args);
   if (command === 'undo') return (await import('./run-commands.ts')).undoCommand(io, args);
+  if (command === 'health') return (await import('./run-commands.ts')).healthCommand(io, args);
   throw new MigrationError('usage');
 }, { messages });

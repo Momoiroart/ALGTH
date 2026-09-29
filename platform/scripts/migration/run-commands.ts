@@ -262,6 +262,37 @@ export async function verifyCommand(io: Io, args: readonly string[], places: Pla
 }
 
 /**
+ * `health (--target NAME | --target test | --url URL --anon-key KEY)`: MIGRATION_PLAN 8.6, each morning and evening
+ * for two weeks after T. Prints the server's counts (ops_health, admin only) as health.<key>, and health.attention: how
+ * many _must_be_0 checks are not 0, plus any key the server sent that is not a registered count. It only reads, so it
+ * needs no run folder, and a listed production target is allowed on any day (the day-before-go-live rule guards writes).
+ */
+export async function healthCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
+  const values = options(args, ['target', 'url', 'anon-key']);
+  const real = values.target !== undefined && values.target !== 'test';
+  const today = bangkokToday(now);
+  const { session } = await connect(real, values, places, { today, goLive: today });
+  const counts = new Counts();
+  let attention = 0;
+  try {
+    const result = await session.rpc<Record<string, unknown>>('ops_health', {});
+    for (const [key, value] of Object.entries(result ?? {})) {
+      if (isCode(key) && typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) {
+        counts.add(`health.${key}`, value);
+        if (key.endsWith('_must_be_0') && value > 0) attention++;
+      } else {
+        counts.add('health.unknown_key');
+        attention++;
+      }
+    }
+  } finally {
+    await session.signOut();
+  }
+  counts.add('health.attention', attention);
+  for (const line of counts.lines()) io.out(line);
+}
+
+/**
  * `undo --run RUN (--target NAME | --url URL --anon-key KEY)`: MIGRATION_PLAN section 9. Undoes the run on the server
  * (refused once a report exists), then removes its no-login people through E7 in pages of 25. It can be run again:
  * the server answers an undone run with the people still to remove (none twice), and undo-people.json records them
