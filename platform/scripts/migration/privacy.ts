@@ -46,6 +46,6 @@ export function privacyCounts(input: PrivacyInput) {
     display_names_with_surname: input.displayNames.filter(name => surnames.has(fold(name)) && !given.has(fold(name))).length,
     teacher_full_names: input.teacherLabels.filter(teacherFullName).length,
     rooms_with_links: input.roomNames.filter(holdsContact).length,
-    names_with_contact: input.names.filter(holdsContact).length,
+    names_with_contact: input.names.filter(name => name.split(' · ').some(holdsContact)).length,
   };
 }

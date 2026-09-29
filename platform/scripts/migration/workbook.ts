@@ -118,10 +118,11 @@ function choice(...options: string[]): Validator {
 }
 
 const NICKNAME = /^[\p{L}\p{M}]+(?:['.-][\p{L}\p{M}]+)*$/u;
-/** The one admin-typed value: a single word of letters and marks (inner ' . - allowed), 1-40 code points, NFC. */
+/** The one admin-typed value: a single word of letters and marks (inner ' . - allowed), 1-40 code points, NFC, and
+ * nothing contact-like ('t.me', 'lin.ee', 'abc-defg-hij'; Claude 02:18 P3 #5). */
 const nickname: Validator = value => {
   const text = value.trim().normalize('NFC');
-  return [...text].length <= 40 && NICKNAME.test(text) && /\p{L}/u.test(text) ? text : null;
+  return [...text].length <= 40 && NICKNAME.test(text) && /\p{L}/u.test(text) && !holdsContact(text) ? text : null;
 };
 
 /** A class code: one or two letters and two or three digits, lower-cased. */

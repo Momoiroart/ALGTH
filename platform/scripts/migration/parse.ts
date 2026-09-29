@@ -1,4 +1,5 @@
 /** Pure field parsers for the R4 projection (MIGRATION_PLAN 7.7). No filesystem, clock, randomness or logging; dates are never guessed. */
+import { holdsContact } from './screen.ts';
 import type { CourseLevel, SessionKind } from '../../packages/pay/src/index.ts';
 
 /** A Bangkok calendar date, 'YYYY-MM-DD'. */
@@ -199,8 +200,9 @@ function firstToken(raw: string): { name: string | null; review: boolean } | nul
   if (!tokens.length) return null;
   const name = tokens[0];
   const odd = isJoinedName(name);
-  // ',' also refuses 'Smith, John', whose first word is the surname; brackets mean the cell did not parse.
-  return [...name].length <= 40 && /\p{L}/u.test(name) && !/[\p{Nd}\p{Cc}@/:,()[\]]/u.test(name)
+  // ',' also refuses 'Smith, John', whose first word is the surname; brackets mean the cell did not parse. Any number
+  // character (superscripts too) or a contact-like value ('t.me', 'abc-defg-hij') is never shown (Claude 02:18 P3 #5).
+  return [...name].length <= 40 && /\p{L}/u.test(name) && !/[\p{N}\p{Cc}@/:,()[\]]/u.test(name) && !holdsContact(name)
     ? { name, review: tokens.length > 1 || part.english || odd } : { name: null, review: true };
 }
 

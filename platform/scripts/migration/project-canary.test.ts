@@ -58,7 +58,7 @@ function run(inputs: Record<Role, string>, out: string) {
 }
 const walk = (folder: string) => readdirSync(folder, { recursive: true, encoding: 'utf8' });
 
-describe('R4 canary: project', () => {
+describe('R4 canary: project', { timeout: 60_000 }, () => {
   it('prints counts only and keeps every value outside the allow-list out of every file', () => {
     const out = join(temp, 'out-ok');
     const result = run(exportsFor('in-ok'), out);

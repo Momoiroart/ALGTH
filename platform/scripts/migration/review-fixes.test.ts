@@ -10,6 +10,7 @@ import { displayName } from './parse.ts';
 import { privacyCounts, teacherFullName } from './privacy.ts';
 import { holdsContact } from './screen.ts';
 import { isWeakRefKey, parseRefKey } from './refs.ts';
+import { decide } from './workbook.ts';
 
 // Tests for the fixes from Relief's 29 Sep skeptic review of R4 and Claude's 22:28 review (P3 #8).
 const key = parseRefKey('0123456789abcdef'.repeat(4));
@@ -267,3 +268,57 @@ describe("Claude's 01:06 verification of R4", () => {
   });
 });
 
+describe("Claude's 02:18 verification of R4", () => {
+  const tab = (result: ReturnType<typeof project>, name: string) => result.tabs.find(t => t.name === name)!.rows;
+  it('refuses a benign shape inside a longer number (P2), and the fold, word and Meet code gaps (P3 #1, #2, #6)', () => {
+    for (const bad of ['Room 812-3456-7890', 'ห้อง 845-123-4567', 'Room 081-234-5678', 'Python Room 081-234-5678', 'ครูเอ 08-2512-2034',
+      '251-2034-2012', 'room 812-3456-7890', 'Platform 0812-3456', 'Online 08-2512-2034',
+      'zo͏om', 'zo️om', 'lin。ee/abc', 'lin｡ee/abc', '081  -  234  -  5678', 'Passcode4821', 'pw4821', 'pwd4821', 'Password9x7k',
+      'pin ๔๘๒๑', 'id ๕', 'code ๑๒๓', 'abc–defg–hij', 'abc_defg_hij', 'abc defg hij', 't.me', 'bit.ly',
+      '081 · 234 · 5678'])
+      expect(holdsContact(bad), bad).toBe(true);
+    for (const fine of ['Room 101-102, Samyan', 'rm 12-14', 'Term 2/2026', 'Room 12-13 Floor 2', 'Art Club Two', 'Room 101-102', 'เทอม 1/2568',
+      'Game Design 2025-2026', 'Passage Club', 'Compass Room', 'Pinklao Room 2', 'Room Pin', 'Code Combat'])
+      expect(holdsContact(fine), fine).toBe(false);
+  });
+  it('screens a 50,000-character cell in well under a second (P3 #3)', () => {
+    for (const cell of ['a.'.repeat(25_000), 'a-'.repeat(25_000), 'code'.repeat(12_500), '1 '.repeat(25_000), 'x'.repeat(50_000), 'room 1-'.repeat(7_000)]) {
+      const started = performance.now();
+      holdsContact(cell);
+      expect(performance.now() - started, cell.slice(0, 12)).toBeLessThan(500);
+    }
+  });
+  it('screens the parts of a class name separately (P3 #4)', () => {
+    const count = (names: string[]) => privacyCounts({ names, displayNames: [], teacherLabels: [], roomNames: [], registrations: [] }).names_with_contact;
+    expect(count(['a12 · 360 Video · Sat 10:00'])).toBe(0);
+    expect(count(['a12 · Zoom 360 · Sat 10:00', 'b34 · Python Start · Sun 812 3456'])).toBe(2);
+  });
+  it('never shows a contact-like or numbered pupil name, and refuses such a nickname (P3 #5)', () => {
+    for (const cell of ['ด.ช. ทดลอง ดีใจ (t.me)', 'Som¹²³⁴⁵⁶⁷⁸⁹', '(abc-defg-hij)', '(lin.ee)', 'Mint²'])
+      expect(displayName(cell, '').name, cell).toBeNull();
+    expect(displayName('ด.ญ. ทดลอง ดีใจ (มะลิ)', '').name).toBe('มะลิ');
+    for (const bad of ['t.me', 'lin.ee', 'abc-defg-hij']) expect(decide.nickname(bad), bad).toBeNull();
+    expect(decide.nickname('Mint')).toBe('Mint');
+  });
+  it('keys code-problem and clash row IDs with the ref key (P3 #6)', () => {
+    const inputs = base([klass({ code: 'ab12' }), klass({ code: 'ab12', start: '01Jan25' }), klass({ code: 'ef56' }), klass({ code: 'gh78' })]);
+    const ids = (ref: Uint8Array) => { const result = project(inputs, { ...options, key: ref }); return [...tab(result, '02-codes'), ...tab(result, '08-clashes')].map(row => String(row.row_id)); };
+    const first = ids(key), second = ids(parseRefKey('fedcba9876543210'.repeat(4)));
+    expect(first.filter(id => id.startsWith('row:')).length).toBeGreaterThan(0);
+    expect(first.filter(id => id.startsWith('clash:')).length).toBeGreaterThan(0);
+    expect(first.some(id => second.includes(id))).toBe(false);
+    expect(first.join(' ')).not.toMatch(/ab12|ef56|gh78/);
+  });
+  it('withholds a contact-like code on the schedule tab (P3 #6)', () => {
+    const result = project(base([klass({ code: 'zoom 8123456789', days: '', time: '' })]), options);
+    const rows = tab(result, '07-schedule');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].code).toBe('');
+    expect(JSON.stringify(result.tabs)).not.toMatch(/zoom|8123456789/i);
+  });
+  it('splits the privacy words on format characters (P3 #6)', () => {
+    const found = privacyCounts({ names: [], displayNames: ['ใจดี'], teacherLabels: [], roomNames: [],
+      registrations: [{ childName: 'สมชาย​ใจดี', englishName: '' }] });
+    expect(found.display_names_with_surname).toBe(1);
+  });
+});
