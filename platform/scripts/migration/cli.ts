@@ -3,7 +3,8 @@
 import { runMain } from './handler.ts';
 
 // K21 and R5 fixed raise texts that deserve their own code; the text itself is never printed.
-const messages = new Map([['Run has reports', 'run_has_reports'], ['Run unavailable', 'run_unavailable'], ['Ref key changed', 'ref_key_changed']] as const);
+const messages = new Map([['Run has reports', 'run_has_reports'], ['Run unavailable', 'run_unavailable'], ['Ref key changed', 'ref_key_changed'],
+  ['Run open', 'run_open']] as const);
 
 await runMain(async io => {
   const [command, ...args] = process.argv.slice(2);
