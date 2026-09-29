@@ -1,7 +1,7 @@
 // Pure logic for the POSN written-test player: no React, no DOM, no network.
 // Everything the learner is shown or marked against is derived from the compiled trace plus the
 // lesson's table config; no value is typed by hand.
-import type { CValue, CompiledTrace, TraceColumn, TraceStep, TraceTable, Worksheet } from './types.ts';
+import type { CValue, CheckRef, CompiledTrace, TraceColumn, TraceLesson, TraceStep, TraceTable, Worksheet } from './types.ts';
 
 export type State = Record<string, CValue>;
 export interface Cell { value: string; revealAt: number }
@@ -30,30 +30,54 @@ export function states(trace: CompiledTrace): State[] {
 /** Memory before steps[i] ran. */
 export const before = (all: State[], i: number): State => (i > 0 ? all[i - 1] : {});
 
-export const codeLines = (code: string) => code.replace(/\r\n?/g, '\n').split('\n');
+/**
+ * The code by PRINTED line number: index line - 1 holds printed line `line`. A paper that numbers its code from
+ * `first` (E5, e.g. 8) gets first - 1 empty entries in front, so every lookup by a printed number stays code[line - 1].
+ */
+export const codeLines = (code: string, first = 1) => [...Array.from({ length: Math.max(first - 1, 0) }, () => ''), ...code.replace(/\r\n?/g, '\n').split('\n')];
+/** The lesson's code by printed line number (TraceLesson.firstLine): use this, never codeLines(lesson.code). */
+export const lessonLines = (lesson: Pick<TraceLesson, 'code' | 'firstLine'>) => codeLines(lesson.code, lesson.firstLine);
 export const hlText = (code: string[], step: TraceStep) => (code[step.line - 1] ?? '').slice(step.hl[0], step.hl[1]);
+
+/** x++ / ++x / x-- / --x, alone (a trailing ; allowed): recorded as an 'update' step (E8). */
+export const INCREMENT = /^\s*(?:(?:\+\+|--)\s*[A-Za-z_]\w*|[A-Za-z_]\w*\s*(?:\+\+|--))\s*;?\s*$/;
+/** lhs op= rhs (+= -= *= /= %=), a trailing ; allowed: [, lhs, op, rhs]. Never ==, <=, >=, !=. Also an 'update' step (E8). */
+export const COMPOUND = /^\s*([A-Za-z_]\w*(?:\s*\[[^\]]*\])?)\s*([-+*/%])=(?!=)\s*(.+?)\s*;?\s*$/;
+
+/** The step is this check: a 'cond' step on the same printed line with exactly this checked text. */
+export const isCheckOf = (code: string[], step: TraceStep, check: CheckRef) => step.kind === 'cond' && step.line === check.line && hlText(code, step) === check.hl;
 
 /**
  * Rounds of the table's loop. A round starts at a TRUE check of table.round and ends before the next
  * check. A cell holds its variable right after the LAST run of its column's line in that round (or, for
  * at:'start', the value when the round starts). revealAt = the step that first makes that value visible:
  * never before its round starts, so a variable written once before the loop (x = 2) does not show every
- * round of the computer's table (and the round count) at step 1.
+ * round of the computer's table (and the round count) at step 1. A column whose line did not run in a round has
+ * no cell in it (E2, TraceColumn.sparse).
+ * With table.rowsWhen (E3 event rows) a row starts at the first TRUE row check inside a round of the loop and ends
+ * where that round ends (before the loop's next check); a round with no TRUE row check makes no row. The loop's
+ * FALSE check is the exit either way.
  */
 export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: string[]): Rounds {
   const all = states(trace); const rows: Round[] = []; let exit: Rounds['exit'] = null; let current: Round | null = null;
-  const isCheck = (step: TraceStep) => step.kind === 'cond' && step.line === table.round.line && hlText(code, step) === table.round.hl;
+  const events = table.rowsWhen; let inLoop = false;
+  const isCheck = (step: TraceStep) => isCheckOf(code, step, table.round);
   const lastWrite = (name: string, upTo: number) => { for (let i = upTo; i >= 0; i--) if (trace.steps[i].set?.[name]) return i; return -1; };
+  const open = (i: number) => {
+    const round: Round = { start: i, end: i, cells: {} };
+    for (const column of table.columns) if (column.at === 'start') round.cells[column.id] = { value: show(all[i][column.var]), revealAt: Math.max(lastWrite(column.var, i), i) };
+    return round;
+  };
   trace.steps.forEach((step, i) => {
     if (isCheck(step)) {
       if (current) rows.push(current);
-      current = null;
+      current = null; inLoop = !!step.cond;
       if (!step.cond) { exit = { at: i, value: show(all[i][table.round.var]) }; return; }
-      const round: Round = { start: i, end: i, cells: {} };
-      for (const column of table.columns) if (column.at === 'start') round.cells[column.id] = { value: show(all[i][column.var]), revealAt: Math.max(lastWrite(column.var, i), i) };
-      current = round;
+      // Event rows: this round of the loop makes a row only when one of the row checks is TRUE in it.
+      if (!events) current = open(i);
       return;
     }
+    if (events && !current && inLoop && step.cond && events.some(check => isCheckOf(code, step, check))) { current = open(i); return; }
     if (!current) return;
     current.end = i;
     for (const column of table.columns) {
@@ -70,7 +94,9 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
  * and one of its cells is revealed, so the table never shows more rows than the rounds played so far.
  */
 export const visibleRounds = (rounds: Rounds, table: TraceTable, at: number): Round[] =>
-  rounds.rows.filter(round => round.start < at && table.columns.some(column => (round.cells[column.id]?.revealAt ?? Infinity) < at));
+  rounds.rows.filter(round => round.start < at && (table.columns.some(column => (round.cells[column.id]?.revealAt ?? Infinity) < at) || roundOver(round, at)));
+/** The round has played to its end: a column with no cell in it did not run there (E2), so the table can say so. */
+export const roundOver = (round: Round, at: number) => round.end < at;
 
 // ---- The answer box: marked like paper -------------------------------------------------------
 /** CRLF -> LF; blank lines around the whole answer and spaces at line ENDS never count; spaces INSIDE a
@@ -96,6 +122,18 @@ export const serverResult = (checks: { id: string; passed: boolean }[]) => ({ ch
 // ---- The learner's paper against the computer -------------------------------------------------
 /** How the checker reads one working-space cell: trimmed, a leading + dropped, 'c' read as c. */
 export const norm = (value: string | undefined) => String(value ?? '').trim().replace(/^\+(?=\d)/, '').replace(/^'(.)'$/, '$1');
+/** What the computer's table shows for a cell whose line did not run in that round (E2). */
+export const DID_NOT_RUN = '—';
+/** A learner's "this line did not run" mark, already read by norm: -, – or —. */
+export const isDash = (value: string) => /^[-–—]$/.test(value);
+/**
+ * One working-space cell against the computer's: equal to its value; where the column's line did not run in that
+ * round (no cell, E2), a blank or a dash matches and anything else is a difference.
+ */
+export const cellMatches = (mine: string | undefined, cell: Cell | undefined) => {
+  const value = norm(mine);
+  return cell ? value === cell.value : value === '' || isDash(value);
+};
 /** Examples (from the trace) followed by the learner's rows: one string per column. */
 export const paperRows = (rounds: Rounds, table: TraceTable, rows: string[][]): string[][] =>
   [...rounds.rows.slice(0, table.example).map(round => table.columns.map(column => round.cells[column.id]?.value ?? '')), ...rows];
@@ -113,6 +151,8 @@ export type Pause =
  * It never plays a step that shows something not already on the paper: a written cell that differs,
  * a guard cell (sum) that is empty, a round the paper does not have, the loop exit when the paper has
  * an extra round, or printed text the answer does not already contain. Non-guard blanks (x, y) play.
+ * A cell whose line did not run in that round (E2) matches a blank or a dash; a value written there differs, and
+ * the replay then stops when that round is over (it has shown that the line did not run).
  */
 export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, paper: string[][], answer: string, spacing: 'edges-free' | 'exact' = 'edges-free'): { limit: number; pause: Pause } {
   let best: { at: number; pause: Pause } = { at: trace.steps.length, pause: null };
@@ -122,7 +162,9 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
     const mine = paper[r];
     if (!written(mine)) { offer(round.start, { kind: 'missing', round: r }); return; }
     table.columns.forEach((column, c) => {
-      const cell = round.cells[column.id]; if (!cell || cell.revealAt < 0) return;
+      const cell = round.cells[column.id];
+      if (!cell) { if (!cellMatches(mine[c], cell)) offer(round.end + 1, { kind: 'wrong', round: r, col: c, mine: norm(mine[c]) }); return; }
+      if (cell.revealAt < 0) return;
       const value = norm(mine[c]);
       if (value !== '' && value !== cell.value) offer(cell.revealAt, { kind: 'wrong', round: r, col: c, mine: value });
       else if (value === '' && column.guard) offer(cell.revealAt, { kind: 'empty', round: r, col: c });

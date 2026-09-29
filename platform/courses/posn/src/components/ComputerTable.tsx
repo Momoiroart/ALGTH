@@ -1,7 +1,7 @@
 // The computer's own table, filled from the compiled trace up to the replay step. Where the learner's
 // sheet has a different value it says "yours X"; the first difference gets a flag.
 import { Flag } from 'lucide-react';
-import { fill, isCharVar, norm, quoteIf, visibleRounds } from '../trace-core.ts';
+import { DID_NOT_RUN, fill, isCharVar, isDash, norm, quoteIf, roundOver, visibleRounds } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
 import { columnName, type Ctx } from './shared.ts';
 
@@ -24,12 +24,16 @@ export function ComputerTable({ ctx, at, mine, flag, caption }: {
             <th scope="row">{fill(t.round, { n: r + 1 })}</th>
             {table.columns.map((column, c) => {
               const cell = round.cells[column.id]; const shown = !!cell && cell.revealAt < at;
+              // E2: the column's line did not run in this round, and the round is over: "—" (read as "did not run").
+              const skipped = !cell && roundOver(round, at);
               const yours = norm(mine[r]?.[c]); const flagged = !!flag && flag.round === r && flag.col === c;
-              const differs = yours !== '' && ((shown && yours !== cell.value) || flagged);
+              const differs = yours !== '' && ((shown && yours !== cell.value) || (skipped && !isDash(yours)) || flagged);
               // The cell keeps the bare letter; the learner's letter in "yours 'I'" is quoted, so it never reads as a word.
               return (
                 <td key={column.id} data-flag={flagged || undefined}>
-                  <span translate="no">{shown ? cell.value : ''}</span>
+                  {skipped
+                    ? <span className="trace-skipped"><span aria-hidden="true">{DID_NOT_RUN}</span><span className="trace-sr">{t.didNotRun}</span></span>
+                    : <span translate="no">{shown ? cell.value : ''}</span>}
                   {differs && <span className="trace-yours">{flagged && <Flag size={14} aria-hidden="true"/>}{fill(t.yours, { mine: quoteIf(isCharVar(trace, column.var), yours) })}{flagged && <span className="trace-sr"> ({t.firstDifference})</span>}</span>}
                 </td>
               );

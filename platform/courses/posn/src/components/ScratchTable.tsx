@@ -3,7 +3,7 @@
 // the true round count (counting the rounds is the trap).
 import { useMemo, type KeyboardEvent } from 'react';
 import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
-import { columnInput, fill, isCharVar } from '../trace-core.ts';
+import { columnInput, DID_NOT_RUN, fill, isCharVar } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
 import { columnLine, type Ctx } from './shared.ts';
 
@@ -17,6 +17,8 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
   const { id, t, lesson, rounds, code, trace } = ctx; const table = lesson.table; const width = table.columns.length;
   // A char column holds a letter: a text keyboard and "a letter" under its header (the cell reads 'A' as A).
   const kinds = useMemo(() => table.columns.map(column => ({ input: columnInput(trace, column), letter: isCharVar(trace, column.var) })), [trace, table]);
+  // E2: a sparse column's box may stay blank (its line does not run in every round): the header and the help say so.
+  const sparse = table.columns.some(column => column.sparse);
   const strip = focusColumn === null ? { line: table.round.line, hl: null } : columnLine(lesson, code, table.columns[focusColumn]);
   const stripCode = (code[strip.line - 1] ?? '').trim();
   const cellId = (round: number, col: number) => `${id}-r${round}-c${col}`;
@@ -29,7 +31,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
   return (
     <section className="trace-scratch" aria-labelledby={`${id}-work-title`}>
       <h3 id={`${id}-work-title`}>{t.workingTitle}</h3>
-      <p id={`${id}-work-help`} className="trace-help"><Prose text={t.workingHelp}/></p>
+      <p id={`${id}-work-help`} className="trace-help"><Prose text={t.workingHelp}/>{sparse && <>{' '}<Prose text={t.sparseHelp}/></>}</p>
       <div className="trace-focus-line" aria-hidden="true">
         <ArrowRight size={16} strokeWidth={2.5}/> {fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr">{stripCode}</code>
       </div>
@@ -41,12 +43,13 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
             <td/>
             {table.columns.map((column, c) => (
               <th key={column.id} scope="col" id={`${id}-col-${c}`}>
-                <span className="trace-sr"><Prose text={(column.at === 'start' ? `${column.var}, ${t.roundStart}` : `${fill(t.line, { n: column.line })}, ${column.code}, ${fill(t.writes, { var: column.var })}`) + (kinds[c].letter ? `, ${t.letterCell}` : '')}/></span>
+                <span className="trace-sr"><Prose text={(column.at === 'start' ? `${column.var}, ${t.roundStart}` : `${fill(t.line, { n: column.line })}, ${column.code}, ${fill(t.writes, { var: column.var })}`) + (kinds[c].letter ? `, ${t.letterCell}` : '') + (column.sparse ? `, ${t.sparseCell}` : '')}/></span>
                 <span aria-hidden="true" className="trace-col-head">
                   {column.at === 'start'
                     ? <><code translate="no" lang="en" dir="ltr">{column.var}</code><small>{t.roundStart}</small></>
                     : <><small>{fill(t.line, { n: column.line })}</small><code className="trace-col-code" translate="no" lang="en" dir="ltr">{column.code}</code><span>→ <code translate="no" lang="en" dir="ltr">{column.var}</code></span></>}
                   {kinds[c].letter && <small className="trace-col-kind">{t.letterCell}</small>}
+                  {column.sparse && <small className="trace-col-kind">{t.sparseCell}</small>}
                 </span>
               </th>
             ))}
@@ -57,7 +60,12 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
             <tr key={`example-${r}`} data-example="">
               <th scope="row">{fill(t.round, { n: r + 1 })}{' '}<small>{t.example}</small></th>
               {table.columns.map(column => (
-                <td key={column.id}><span translate="no">{round.cells[column.id]?.value ?? ''}</span><span className="trace-sr"> {t.given}</span></td>
+                <td key={column.id}>
+                  {round.cells[column.id] || !column.sparse
+                    ? <span translate="no">{round.cells[column.id]?.value ?? ''}</span>
+                    : <span className="trace-skipped"><span aria-hidden="true">{DID_NOT_RUN}</span><span className="trace-sr">{t.didNotRun}</span></span>}
+                  <span className="trace-sr"> {t.given}</span>
+                </td>
               ))}
             </tr>
           ))}

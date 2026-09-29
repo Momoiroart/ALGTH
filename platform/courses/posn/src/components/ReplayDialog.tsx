@@ -101,7 +101,7 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
       </header>
       <div className="trace-replay-body">
         <div className="trace-replay-code">
-          <CodeView lines={code} active={step?.line ?? 0} hl={step?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}
+          <CodeView lines={code} firstLine={lesson.firstLine} active={step?.line ?? 0} hl={step?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}
             around={medium || allLines ? undefined : 3}/>
           {!medium && <button type="button" className="trace-btn" onClick={() => setAllLines(value => !value)}>{allLines ? t.showFewerLines : t.showAllLines}</button>}
         </div>
