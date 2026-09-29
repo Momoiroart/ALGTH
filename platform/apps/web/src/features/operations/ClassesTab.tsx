@@ -3,14 +3,14 @@ import { Link, useSearchParams } from 'react-router';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { bangkokInputToIso } from './domain';
-import { classSaveError, edge, friendlyError, localized, rpc, useOpsCopy, type OpsData } from './useOps';
+import { classSaveError, edge, friendlyError, localized, rpc, useOpsCopy, type ActionOptions, type OpsData } from './useOps';
 import { workflowEn } from '../../i18n/workflow.en';
 import { workflowTh } from '../../i18n/workflow.th';
 import './workflow.css';
 import { TeacherAccounts } from './TeacherAccounts';
 import { DeclineClassDialog } from './DeclineClassDialog';
 import {
-  addPupilWithoutLogin, branchesOf, classLabel, dateRange, isAlgonova, matchesClass, NO_FILTER, pupilChoice, shortRef, teacherIncomeShown, weeklyText,
+  addPupilWithoutLogin, branchesOf, classLabel, dateRange, freezeConfirmText, isAlgonova, matchesClass, NO_FILTER, pupilChoice, shortRef, teacherIncomeShown, weeklyText,
   type ClassFilter, type PendingPupil,
 } from './classFacts';
 
@@ -21,7 +21,7 @@ type Card = { username: string; temporary_password: string };
 /** A form's own error or confirmation, shown next to its button (Claude 02:18 R9 P3 #6). */
 type FormNote = { form: 'create' | 'manage' | 'pupil'; kind: 'error' | 'ok'; text: string; field?: 'code' | 'name' };
 const NO_CARDS = { classId: '', list: [] as Card[] }, NO_INVITE = { classId: '', token: '' };
-type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
+type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
 
 export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
   const auth = useAuth();
@@ -181,12 +181,14 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       <p className="ops-muted ops-class-count" aria-live="polite">{copy.classCount(shownClasses.length, visibleClasses.length)}</p>
     </div>
   ) : null;
+  // The confirm names the person (Claude 05:07 P3). A failed pause or resume may have half happened (the account
+  // paused, its sign-in not yet blocked), so it says so and reloads, instead of 'nothing was saved'.
   const toggleFreeze = (userId: string, frozen: boolean) => {
-    if (!window.confirm(copy.freezeConfirm)) return;
+    if (!window.confirm(freezeConfirmText(copy, frozen, String(data.profiles.find((p) => p.id === userId)?.display_name ?? '')))) return;
     void run(async () => {
       await edge('freeze-account', { user_id: userId, frozen });
       return { error: null };
-    });
+    }, copy.saved, { failureMessage: frozen ? copy.pauseFailed : copy.resumeFailed, reloadOnFailure: true });
   };
   // Teacher accounts (Claude 30 Sep 03:13 R14 P2 #2; DATA_RULES 27): a teacher who leaves or loses a phone is paused the
   // same day. freeze-account refuses the admin's own account, so that row has no buttons.

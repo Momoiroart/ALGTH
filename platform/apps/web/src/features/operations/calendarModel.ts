@@ -9,6 +9,17 @@ export function bangkokDay(value: string | number | Date): string {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 export const bangkokMonth = (value: string | number | Date) => bangkokDay(value).slice(0, 7);
+/** A datetime-local value in Bangkok wall time: 'YYYY-MM-DDTHH:MM'. */
+export const bangkokInput = (value: string) => `${bangkokDay(value)}T${new Date(Date.parse(value) + 7 * 3_600_000).toISOString().slice(11, 16)}`;
+/**
+ * The cutover line T as the Starts and Ends inputs' minimum, only once the admin has changed Starts (Claude 30 Sep
+ * 05:07 P3): update_session refuses only a new start before T (migration 20260930070000), so a meeting before T can
+ * still get another room or teacher. No readable T, or an unchanged start: no minimum.
+ */
+export function cutoverInputMin(cutoverAt: unknown, originalStart: string, typedStart: string | null): string | undefined {
+  if (typeof cutoverAt !== 'string' || !Number.isFinite(Date.parse(cutoverAt)) || typedStart === null || typedStart === originalStart) return undefined;
+  return bangkokInput(cutoverAt);
+}
 export const MIN_CALENDAR_MONTH = '1970-01';
 export const MAX_CALENDAR_MONTH = '2100-12';
 /** Native and text-fallback controls share the same complete Gregorian range. */

@@ -79,6 +79,10 @@ export function opsSettingsRows(result: { data: Row[] | null; error: { code?: st
 export const payLocksShown = (settings: readonly Row[] | null | undefined) =>
   settings !== null && (!settings?.length || settings.some((row) => row.pay_locks_enabled === true));
 
+/** The pause or resume confirm, naming the person (Claude 05:07 P3). */
+export const freezeConfirmText = (copy: { pauseConfirm: string; resumeConfirm: string }, frozen: boolean, name: string) =>
+  (frozen ? copy.pauseConfirm : copy.resumeConfirm).replace('{name}', name || '—');
+
 /** A teacher in a select: the name, and ' · Paused' for a paused account (Claude 05:07 P2 #1), as the class form shows. */
 export const teacherOptionText = (profile: Row, paused: string) => `${profile.display_name ?? ''}${profile.status === 'frozen' ? ` · ${paused}` : ''}`;
 

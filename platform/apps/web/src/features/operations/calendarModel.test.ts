@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
+import { bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { SessionCalendar } from './SessionCalendar';
@@ -191,5 +191,16 @@ describe('changing a session (move-then-report)', () => {
       expect(moveErrorText({ code: '23P01', message: 'conflicting key value' }, copy, fallback)).toBe('fallback');
       expect(moveErrorText({ message: 'toString' }, copy, fallback)).toBe('fallback');
     }
+  });
+});
+
+describe('cutoverInputMin (Claude 30 Sep 05:07 P3)', () => {
+  it('gives the cutover line as the minimum only once Starts is changed, and nothing without a readable line', () => {
+    const line = '2026-10-05T17:00:00Z';   // Tue 6 Oct 00:00 in Bangkok
+    expect(bangkokInput(line)).toBe('2026-10-06T00:00');
+    expect(cutoverInputMin(line, '2026-10-01T10:00', null)).toBeUndefined();
+    expect(cutoverInputMin(line, '2026-10-01T10:00', '2026-10-01T10:00')).toBeUndefined();
+    expect(cutoverInputMin(line, '2026-10-01T10:00', '2026-10-02T10:00')).toBe('2026-10-06T00:00');
+    for (const unread of [undefined, null, '', 'not a date', 42]) expect(cutoverInputMin(unread, '2026-10-01T10:00', '2026-10-02T10:00')).toBeUndefined();
   });
 });

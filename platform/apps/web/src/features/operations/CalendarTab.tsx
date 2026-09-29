@@ -8,7 +8,7 @@ import { SessionCalendar } from './SessionCalendar';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { RoomManager } from './RoomManager';
-import { bangkokDay, bangkokMonth, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, moveErrorText, typeErrorText, type CalendarFilters } from './calendarModel';
+import { bangkokDay, bangkokInput, bangkokMonth, canChangeSession, cutoverInputMin, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, moveErrorText, typeErrorText, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
@@ -119,6 +119,9 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
       return (result.data?.[0]?.status as 'approved' | 'submitted' | undefined) ?? null;
     },
   });
+  // What the admin typed in Starts, for the cutover minimum; cleared when another meeting is opened.
+  const [startTyped, setStartTyped] = useState<string | null>(null);
+  useEffect(() => { setStartTyped(null); }, [selected?.id]);
   useEffect(() => {
     // Reconnect/refetch can invalidate the selected row. A native modal must not
     // remain open without its content, otherwise it blocks the outside retry.
@@ -127,10 +130,11 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const selectedRoom = selected && data.rooms.find((room) => room.id === selected.room_id);
   const selectedBranch = denseBranchIdentity(selectedRoom?.branch);
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
-  // The cutover line T as the Starts and Ends inputs' minimum (Bangkok wall time), so a typo cannot move a meeting
-  // before the switch; update_session refuses it as well (migration 20260930070000).
-  const cutover = data.ops_settings?.find((row) => typeof row.cutover_at === 'string')?.cutover_at as string | undefined;
-  const cutoverMin = cutover ? `${bangkokDay(cutover)}T${new Date(Date.parse(cutover) + 7 * 3600000).toISOString().slice(11, 16)}` : undefined;
+  // The cutover line T as the Starts and Ends inputs' minimum (Bangkok wall time) once Starts is changed, so a typo
+  // cannot move a meeting before the switch; update_session refuses it as well (migration 20260930070000).
+  const cutover = data.ops_settings?.find((row) => typeof row.cutover_at === 'string')?.cutover_at;
+  const originalStart = selected ? bangkokInput(selected.starts_at) : '';
+  const cutoverMin = cutoverInputMin(cutover, originalStart, startTyped);
 
   const exportCalendar = () => {
     const mine = filtered.filter((s) => s.status === 'scheduled');
@@ -177,8 +181,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
               dialogAction(() => rpc('update_session', { p_id: selected.id, p_starts_at: bangkokInputToIso(String(form.get('start'))), p_ends_at: bangkokInputToIso(String(form.get('end'))), p_room: form.get('room') || null, p_teacher: form.get('teacher') }),
                 (error) => moveErrorText(error, calendarCopy, (other) => other.code === '23P01' ? copy.conflict : friendlyError(other, copy)));
             }}>
-              <label className="ops-field">{calendarCopy.start}<input type="datetime-local" name="start" required min={cutoverMin} defaultValue={`${bangkokDay(selected.starts_at)}T${new Date(new Date(selected.starts_at).getTime() + 7 * 3600000).toISOString().slice(11, 16)}`} /></label>
-              <label className="ops-field">{calendarCopy.end}<input type="datetime-local" name="end" required min={cutoverMin} defaultValue={`${bangkokDay(selected.ends_at)}T${new Date(new Date(selected.ends_at).getTime() + 7 * 3600000).toISOString().slice(11, 16)}`} /></label>
+              <label className="ops-field">{calendarCopy.start}<input type="datetime-local" name="start" required min={cutoverMin} defaultValue={originalStart} onChange={(e) => setStartTyped(e.currentTarget.value)} /></label>
+              <label className="ops-field">{calendarCopy.end}<input type="datetime-local" name="end" required min={cutoverMin} defaultValue={bangkokInput(selected.ends_at)} /></label>
               <label className="ops-field">{copy.room}<select name="room" defaultValue={selected.room_id ?? ''}><option value="">{copy.noRoom}</option>{data.rooms.filter((r) => r.active || r.id === selected.room_id).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
               <label className="ops-field">{copy.teacher}<select name="teacher" defaultValue={selected.teacher_id}>{data.profiles.filter((p) => p.id === selected.teacher_id || teachers.some((t) => t.id === p.id)).map((p) => <option key={p.id} value={p.id}>{teacherOptionText(p, copy.frozen)}</option>)}</select></label>
               <button type="submit">{calendarCopy.save}</button>

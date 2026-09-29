@@ -25,6 +25,8 @@ export function useOpsCopy() {
 }
 
 type OpsClient = Awaited<ReturnType<typeof getSupabaseClient>>;
+/** The school's switches (ops_settings) as the pages keep them: [] without the table, null for any other failed read. */
+export const readOpsSettings = async (client: OpsClient) => opsSettingsRows(await client.from('ops_settings').select('*').order('org_id'));
 /**
  * Every table the operations pages read, through RLS as the signed-in user. A plain function, so a test can check the
  * reads (Claude 04:25 R9 P3 #8): admins also read the pupils' refs page by page past PostgREST's max_rows, and the
@@ -46,7 +48,7 @@ export async function loadOpsData(client: OpsClient, roles: readonly string[]): 
     // ops_settings read is null, so the pay-lock panel stays hidden (fail closed; Claude 02:18 R9 P3 #10).
     [data.person_refs, data.ops_settings] = await Promise.all([
       readAllRows<Row>((from, to) => client.from('person_refs').select('*').order('source_ref').order('person_id').range(from, to)).catch(() => []),
-      client.from('ops_settings').select('*').order('org_id').then((r) => opsSettingsRows(r)),
+      readOpsSettings(client),
     ]);
   }
   // Historical reporting metadata is read-only. Current class management
@@ -75,30 +77,41 @@ export function useOpsData() {
 }
 
 type Result = { error: { code?: string } | null };
+/**
+ * showFailureMessage: false for dialogs with their own accessible error. failureMessage replaces the friendly text,
+ * and reloadOnFailure reloads the data, for a write whose outcome is unsure after a failure (a pause).
+ */
+export type ActionOptions = { showFailureMessage?: boolean; failureMessage?: string; reloadOnFailure?: boolean };
+
+/** Runs one write, shows a status and reloads the data (useOpsAction's body, a plain function for tests). */
+export async function runAction(fn: () => PromiseLike<Result>, ui: { setBusy: (busy: boolean) => void; setMessage: (text: string) => void;
+  refetch: () => unknown; copy: OpsCopy }, success: string, options: ActionOptions = {}): Promise<boolean> {
+  ui.setBusy(true);
+  ui.setMessage('');
+  try {
+    const result = await fn();
+    if (result.error) throw result.error;
+    ui.setMessage(success);
+    await ui.refetch();
+    return true;
+  } catch (error) {
+    // Dialogs with their own accessible error should not leave a second
+    // page-level failure behind when they close. Other actions keep it.
+    if (options.showFailureMessage !== false) ui.setMessage(options.failureMessage ?? friendlyError(error, ui.copy));
+    if (options.reloadOnFailure) await Promise.resolve(ui.refetch()).catch(() => undefined);
+    return false;
+  } finally {
+    ui.setBusy(false);
+  }
+}
 
 /** Runs one write, shows a friendly status and reloads the data. */
 export function useOpsAction(refetch: () => unknown) {
   const copy = useOpsCopy();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  async function run(fn: () => PromiseLike<Result>, success: string = copy.saved, options: { showFailureMessage?: boolean } = {}) {
-    setBusy(true);
-    setMessage('');
-    try {
-      const result = await fn();
-      if (result.error) throw result.error;
-      setMessage(success);
-      await refetch();
-      return true;
-    } catch (error) {
-      // Dialogs with their own accessible error should not leave a second
-      // page-level failure behind when they close. Other actions keep it.
-      if (options.showFailureMessage !== false) setMessage(friendlyError(error, copy));
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }
+  const run = (fn: () => PromiseLike<Result>, success: string = copy.saved, options: ActionOptions = {}) =>
+    runAction(fn, { setBusy, setMessage, refetch, copy }, success, options);
   return { busy, message, run };
 }
 

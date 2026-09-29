@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { opsEn } from '../../i18n/ops.en';
-import { classSaveError, loadOpsData, type Row } from './useOps';
+import { classSaveError, loadOpsData, runAction, type Row } from './useOps';
+import { loadCalendarMetadata } from './calendarData';
 
 // Claude 04:25 R9 P3 #8: the admin reads and the class-save message, checked as plain functions.
 type Page = { data: Row[] | null; error: { code?: string } | null };
@@ -11,7 +12,7 @@ function backend(tables: Record<string, Row[]>, errors: Record<string, { code: s
     from(table: string) {
       let from = 0, to = Number.POSITIVE_INFINITY, limit = Number.POSITIVE_INFINITY;
       const query = {
-        select: () => query, order: () => query,
+        select: () => query, order: () => query, eq: () => query, in: () => query,
         range: (first: number, last: number) => { from = first; to = last; return query; },
         limit: (count: number) => { limit = count; return query; },
         then<T>(resolve: (page: Page) => T, reject?: (error: unknown) => T) {
@@ -55,5 +56,39 @@ describe('classSaveError (Claude 02:18 R9 P3 #7)', () => {
     expect(classSaveError(refused, opsEn, { toAlgonova: false, hasCourses: true })).toBe(opsEn.errors.unavailable);
     expect(classSaveError(refused, opsEn, { toAlgonova: true, hasCourses: false })).toBe(opsEn.errors.unavailable);
     expect(classSaveError({ code: '23505' }, opsEn, { toAlgonova: true, hasCourses: true })).toBe(opsEn.errors.duplicate);
+  });
+});
+
+describe('loadCalendarMetadata (Claude 30 Sep 05:07 P3: the cutover minimum never applied)', () => {
+  it("reads the school's switches for an admin, null when that read fails, and not at all for a teacher", async () => {
+    const settings = [{ org_id: 'o1', cutover_at: '2026-10-05T17:00:00Z', pay_locks_enabled: false }];
+    const client = (errors = {}) => backend({ ops_settings: settings }, errors).client as unknown as Parameters<typeof loadCalendarMetadata>[0];
+    expect((await loadCalendarMetadata(client(), ['admin'])).ops_settings).toEqual(settings);
+    expect((await loadCalendarMetadata(client({ ops_settings: { code: '42501' } }), ['admin'])).ops_settings).toBeNull();
+    const { client: teacherClient, requests } = backend({ ops_settings: settings });
+    expect((await loadCalendarMetadata(teacherClient as unknown as Parameters<typeof loadCalendarMetadata>[0], ['teacher'])).ops_settings).toBeUndefined();
+    expect(requests).not.toContain('ops_settings');
+  });
+});
+
+describe('runAction (Claude 30 Sep 05:07 P3: a failed pause is not "nothing was saved")', () => {
+  const ui = () => {
+    const log: string[] = [];
+    return { log, setBusy: (busy: boolean) => { log.push(`busy ${busy}`); }, setMessage: (text: string) => { log.push(`message ${text}`); },
+      refetch: async () => { log.push('reload'); }, copy: opsEn };
+  };
+  it('shows its own text and reloads after a failed pause; other failures keep the friendly text and no reload', async () => {
+    const pause = ui();
+    expect(await runAction(async () => { throw { code: 'edge_failed' }; }, pause, opsEn.saved, { failureMessage: opsEn.pauseFailed, reloadOnFailure: true })).toBe(false);
+    expect(pause.log).toEqual(['busy true', 'message ', `message ${opsEn.pauseFailed}`, 'reload', 'busy false']);
+    const other = ui();
+    expect(await runAction(async () => ({ error: { code: '23505' } }), other, opsEn.saved)).toBe(false);
+    expect(other.log).toEqual(['busy true', 'message ', `message ${opsEn.errors.duplicate}`, 'busy false']);
+    const quiet = ui();
+    await runAction(async () => ({ error: { code: '23505' } }), quiet, opsEn.saved, { showFailureMessage: false });
+    expect(quiet.log).toEqual(['busy true', 'message ', 'busy false']);
+    const done = ui();
+    expect(await runAction(async () => ({ error: null }), done, 'Synthetic saved')).toBe(true);
+    expect(done.log).toEqual(['busy true', 'message ', 'message Synthetic saved', 'reload', 'busy false']);
   });
 });
