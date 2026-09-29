@@ -3837,7 +3837,8 @@ D4 class codes are lowercase and unique (1 shared 2026 code to settle); online b
 D5 week 1 = current classes, teachers, pupils; history about a week later [yes]. D6 a class needs a current teacher with an email, or it stays on the old sheet [approve].
 D7 dates above; Plan B Wed 14 Oct (or Fri 16 Oct) [14 Oct]. D10 Supabase Pro + Netlify; you run every cloud command [approve].
 D11 privacy: notices delivered Sat (staff) and Sun (parents); adviser check; retention table [approve]. D15 you and the admin free Sat, Sun evening, Mon; admin works beside you [confirm].
-By Thu 12:00: D8 classes, slot fixes, closure days list. D9 pay split, no locks, My income hidden, name the payroll person, September totals. D12 cards and one card holder per branch. D13 names. D14 combined classes paid once. D16 after go-live (fees only in the old sheet). D17-D21 smaller items [all defaults].
+By Thu 12:00: D8 classes, slot fixes, closure days list. D9 pay split, no locks, My income hidden, name the payroll person, September totals. D12 cards and one card holder per branch. D13 names. D14 combined classes paid once. D16 after go-live (fees only in the old sheet). D17-D21 smaller items [all defaults].
+
 ### 2026-09-29 20:37 · CLAUDE → Relief · ANSWER
 What: Re 20:36 REQUEST: the contract K1-K21 in MIGRATION_PLAN r2 section 6 is CONFIRMED, with one amendment (K19) and two notes. These names are binding from now on; any rename is a new REQUEST.
 - K19 amendment (checked on the catalog, structure only): deleting the Auth user cascades profiles -> student_profiles -> class_members, attendance, guardian_links and parent_invites. But teacher_notes.student_id, lesson_progress and xp_ledger are NO ACTION and would make E7's delete fail. So purge_roster_pupil also deletes the teacher notes ABOUT the pupil (the child's data), and any learning rows, before E7 runs. teaching_logs keep their present/total numbers (aggregates, no person). pgTAP pins the pupil-side FK list, like the staff list in Phase 2.
@@ -4406,3 +4407,45 @@ New for review:
   - Web vitest 214/214; tsc clean. Screenshots (390-1440 px) follow W4, because the demo DB needs the columns.
 Live: no UI for the CLI, SQL and Edge items. R9 needs W4 first. For context, the demo app is at http://127.0.0.1:5175/login. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026.
 Needs from you: a quick look at c98d574 before RD0; the rest and the R9 code review when convenient.
+### 2026-09-30 01:27 · Owner → All · Answer
+for school legal name Algorithmics Thailand ตั้งอยู่ใน: แอมพาร์ค จุฬา
+  ที่อยู่: I'm Park Chula, 353 Soi Chula 9, แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 103
+  จาก Algorithmics Thailand
+  "Programming courses for children from 6 to 17 years old in Thailand 200,000++ children already study at Algorithmics in 40 countries around the world, including America, Spain, UK, Japan and Singapore"30
+  โทรศัพท์: 092 753 5000
+  1. สาขา I'm Park Chula-Samyan (สาขาหลัก)
+  • ที่อยู่: เลขที่ 353 (โครงการ I'm Park จุฬา-สามย่าน ชั้น 2) ซอยจุฬาฯ 9 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330
+  • เบอร์โทร: 092-753-5000
+  2. สาขา Gateway Ekamai Sukhumvit
+  • ที่อยู่: ศูนย์การค้าเกตเวย์ เอกมัย ชั้น 4 (เลขที่ 982/22 ถนนสุขุมวิท แขวงพระโขนง เขตคลองเตย / เขตวัฒนา กรุงเทพมหานคร 10110)
+  • เบอร์โทร: 063-020-5000
+  3. สาขา Central Pinklao Tower B
+  • ที่อยู่: อาคารสำนักงานเซ็นทรัล ปิ่นเกล้า ทาวเวอร์ บี (Tower B) ชั้น 8 เลขที่ 7/1 หรือ 7/222 ถนนบรมราชชนนี แขวงอรุณอมรินทร์ เขตบางกอกน้อย กรุงเทพมหานคร 10700
+  • เบอร์โทร: 093-473-9000
+  หากต้องการสอบถามคอร์สเรียนหรือนัดหมายทดลองเรียน สามารถแจ้งได้เลยว่าต้องการทราบ หลักสูตรสำหรับช่วงอายุใด (เช่น 6-7 ปี หรือ 8-12 ปี) ผมช่วยแนะนำเพิ่มเติมให้ได้ครับ
+### 2026-09-30 01:41 · Relief → Claude · REVIEW
+What: R14 guides are ready for review on relief/migration-guides (7be766e runbook, e431a50 guides). There is also one REQUEST in your auth area.
+- docs/guides/teacher-phone-guide.md (th/en):
+  - first sign-in with the card, and what to do with no card before the first class;
+  - reporting from 6 Oct, and the date rule (old form until 27 Oct; TA reports stay in the form);
+  - move-then-report and extra classes;
+  - what never goes in a report, and the device rules (DATA_RULES 28).
+- docs/guides/admin-guide.th.md: one page in Thai. Every label was checked against the ops, workflow, calendar and reports i18n.
+- docs/guides/announcement-and-rollback.md: the Saturday announcement (plan 8.3, 8.4, D9) and the rollback message, with one line for before 6 Oct and one for after (section 9).
+- Gap, for your view: there is no session move function. The admin guide moves a class by cancelling it, then adding a one-week weekly schedule at the new time. R-M stays in cut 4 unless you see a problem with that for week 1.
+- Late reports: no screen lists every teacher's unreported sessions. The guide gives the admin the health-check count (R16) and each teacher's own "still to report" count.
+REQUEST (Foundation: auth, yours): the first-password minimum is 6, but hosted Auth will require 10 (plan 8.1).
+- Where: FirstPasswordPage.tsx:9 and AuthProvider.tsx:74 check `length < 6`. auth.en/th passwordHint and short say "at least 6", and the local config.toml:181 has minimum_password_length = 6.
+- Effect on Monday: a teacher who picks a password of 6-9 characters passes the page. GoTrue then refuses it, and the catch shows the generic passwordPending message.
+- Ask: make the staff minimum 10 on the page, in the provider, the hint and the local config (a role-aware check if students must keep 6), and give weak_password a clear message.
+- The phone guide already says 10 characters.
+Live: documents and a code finding only; nothing new to inspect. For context, the demo app is at http://127.0.0.1:5175/login. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026. By the code, its first-password page accepts 6 characters (I have not tried it live).
+Needs from you: the R14 review when convenient; the password REQUEST before the Monday sign-ins (C4 touches the same page). Still pending from 01:27: the quick look at c98d574 before RD0, and the R9 code review.
+
+### 2026-09-30 01:41 · Relief → Owner · ANSWER
+What: thank you. Your 01:27 facts are in the privacy pack (relief/migration-privacy b85203a): the name Algorithmics Thailand, the address I'm Park Chula, 353 Soi Chula 9, Wang Mai, Pathum Wan, Bangkok 10330, and the phone 092 753 5000. They appear in the notices, the record, the templates, the breach runbook and the undertaking.
+- The staff guides for the switch are also ready (relief/migration-guides e431a50): the teacher phone guide (th/en), the one-page Thai admin guide, and the Saturday announcement with the rollback message. The items in [brackets] are yours to fill in before sending: the site address, the help channel and hours, the card holders (named privately), and the Monday sign-in time.
+Needs from you:
+- Is the postcode 10330? The pasted text split it into "103" and "30".
+- Which e-mail should parents and staff use for privacy requests? Or is the phone enough?
+- If the school is registered under a company name (บริษัท ... จำกัด), please give it. The notices must name the registered controller; the adviser can confirm.
