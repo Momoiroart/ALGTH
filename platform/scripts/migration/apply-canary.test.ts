@@ -20,7 +20,7 @@ const temp = mkdtempSync(join(tmpdir(), 'migration-test-'));
 const token = Array.from(randomBytes(10), byte => String.fromCharCode(97 + byte % 26)).join('');
 const mark = (label: string) => `mk${label}${token}`;
 let server: Server, url = '', mode: 'ok' | 'marked' | 'error' | 'clean' = 'ok';
-let healthReply: unknown = null;
+let healthReply: unknown = null, cutoverReply: unknown = null;
 const PEOPLE = ['a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002'];
 const seen: string[] = [];
 
@@ -43,6 +43,7 @@ beforeAll(async () => {
       if (path === '/rest/v1/rpc/undo_migration_run') return send(200, { classes: 1, rooms: 0, links: 1, people: [PEOPLE[0], PEOPLE[1], mark('person')] });
       // R16: a failing check, a registered key with a bad value and a marked key the CLI does not know.
       if (path === '/rest/v1/rpc/ops_health') return send(200, healthReply);
+      if (path === '/rest/v1/rpc/set_ops_settings') return send(200, cutoverReply);
       if (path === '/functions/v1/remove-nologin-people') return send(200, { removed: [PEOPLE[0]], failed: [{ user_id: PEOPLE[1], code: mark('code') }] });
       if (path === '/rest/v1/rpc/import_link_teachers') {
         if (mode === 'error') return send(409, { code: '23505', message: `Key (email)=(${mark('dberror')})`, details: mark('details'), hint: mark('hint') });
@@ -281,6 +282,27 @@ describe('R16 canary: health', { timeout: 60_000 }, () => {
   it('takes no run folder', async () => {
     const before = seen.length;
     expect(await cliRun(['health', '--run', temp, '--url', url, '--anon-key', 'synthetic-anon-key-000000'])).toEqual({ status: 1, out: [], err: ['error usage'] });
+    expect(seen.length, 'no request reached the target').toBe(before);
+  });
+});
+
+describe('R14 canary: cutover (Claude 03:13 R14 P2 #3)', { timeout: 60_000 }, () => {
+  const cutover = (extra: string[] = ['--go-live', '2026-10-06']) => cliRun(['cutover', ...extra, '--url', url, '--anon-key', 'synthetic-anon-key-000000']);
+  it('sets T to 00:00 Bangkok on the go-live day with pay locks off, checks the saved row and prints no value of it', async () => {
+    mode = 'ok';
+    cutoverReply = { org_id: mark('org'), cutover_at: '2026-10-05T17:00:00+00:00', pay_locks_enabled: false, imports_enabled: false,
+      real_data_marker: null, updated_by: mark('actor') };
+    const before = seen.length;
+    expect(await cutover()).toEqual({ status: 0, out: ['cutover.checked 1', 'ok'], err: [] });
+    expect(seen.slice(before)).toEqual(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'POST /rest/v1/rpc/set_ops_settings', 'POST /auth/v1/logout']);
+  });
+  it('refuses a saved row that does not match, and a missing or impossible date before it signs in', async () => {
+    for (const reply of [{ cutover_at: '2026-10-06T00:00:00+00:00', pay_locks_enabled: false }, { cutover_at: '2026-10-05T17:00:00Z', pay_locks_enabled: true }, null]) {
+      cutoverReply = reply;
+      expect(await cutover(), JSON.stringify(reply)).toEqual({ status: 1, out: [], err: ['error db_request_failed'] });
+    }
+    const before = seen.length;
+    for (const extra of [[], ['--go-live', '2026-02-30'], ['--go-live', '6 Oct']]) expect(await cutover(extra)).toEqual({ status: 1, out: [], err: ['error usage'] });
     expect(seen.length, 'no request reached the target').toBe(before);
   });
 });

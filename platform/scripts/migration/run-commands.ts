@@ -9,6 +9,7 @@ import { MigrationError } from './errors.ts';
 import { isRealInputs, PLACES, type Places } from './files.ts';
 import type { Io } from './handler.ts';
 import { LAYOUT } from './layout.ts';
+import { addDays } from './parse.ts';
 import { Counts } from './output.ts';
 import { privacyCounts } from './privacy.ts';
 import type { LoadPlan } from './project.ts';
@@ -309,6 +310,30 @@ export async function healthCommand(io: Io, args: readonly string[], places: Pla
   }
   counts.add('health.attention', attention);
   for (const line of counts.lines()) io.out(line);
+}
+
+/**
+ * `cutover --go-live YYYY-MM-DD (--target NAME | --target test | --url URL --anon-key KEY)`: sets the school's cutover
+ * line T to 00:00 Bangkok on the go-live day through set_ops_settings, pay locks off (D9), as the signed-in admin
+ * (Claude 30 Sep 03:13 R14 P2 #3). Before it, cutover_at is NULL and the date-rule backstop is off. It is a write, so
+ * production is allowed only from the day before go-live. The reply row is checked, never printed: cutover.checked 1.
+ */
+export async function cutoverCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
+  const values = options(args, ['target', 'url', 'anon-key', 'go-live']);
+  const goLive = values['go-live'] ?? '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(goLive) || addDays(goLive, 0) !== goLive) throw new MigrationError('usage');
+  const real = values.target !== undefined && values.target !== 'test';
+  const { session } = await connect(real, values, places, { today: bangkokToday(now), goLive });
+  const at = `${goLive}T00:00:00+07:00`;
+  try {
+    const row = await session.rpc<unknown>('set_ops_settings', { p_cutover_at: at, p_pay_locks_enabled: false });
+    const saved = row && typeof row === 'object' && !Array.isArray(row) ? row as Record<string, unknown> : {};
+    if (typeof saved.cutover_at !== 'string' || Date.parse(saved.cutover_at) !== Date.parse(at) || saved.pay_locks_enabled !== false)
+      throw new MigrationError('db_request_failed');
+  } finally {
+    await session.signOut();
+  }
+  io.out('cutover.checked 1');
 }
 
 /** The counts ops_health returns (migration 20260930060000_ops_health.sql), in its order. */

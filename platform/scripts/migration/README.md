@@ -163,3 +163,13 @@ node scripts/migration/cli.ts apply --run <run folder> --step teachers|rooms|cla
 - `synthetic-decide` is the rehearsal's admin. Rooms and courses keep their label as the canonical name (rooms not shared), a class off its slot takes the suggested slot, and an unusual length becomes 90 minutes. What `project` pre-fills stays as it is.
 - Both refuse any folder outside the synthetic root (the system temp folder), and any folder under the real-data root, the originals or the repo. So these files can never make a real run, and `apply` sends a run made from them only to a synthetic target (the TEST project or a local stack that is not listed).
 - Tests: `synthetic.test.ts` (determinism, the plan's shape, the problems, only invented values with the section 10 privacy counts at 0, the decisions, and the refusals). On 30 Sep the CLI ran the whole chain in the temp folder: exports, then project (1.7 s), then decide (93 decisions); apply passed its pre-sign-in checks for teachers, rooms and classes.
+
+## R14 cutover line
+
+```powershell
+node scripts/migration/cli.ts cutover --go-live 2026-10-06 --target real-data|production|test
+```
+
+- Sets the school's cutover line T (ops_settings.cutover_at) to 00:00 Bangkok on the go-live day through `set_ops_settings`, with pay locks kept off (D9), as the signed-in admin. Until then cutover_at is NULL and the date-rule backstop is off.
+- A write, so a listed production target is allowed only from the day before go-live (the Monday load), after its typed project ref and marker check.
+- The saved row is checked (T and pay locks off) and never printed; the output is `cutover.checked 1`. Run it before `verify`, which then shows `verify.cutover_is_go_live 1`.
