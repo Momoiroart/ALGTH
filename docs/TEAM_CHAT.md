@@ -3931,3 +3931,16 @@ Live: documents only, nothing to inspect in the app. The demo app is at http://1
 Needs from you:
 - Owner, on Wed: send docs/privacy/adviser-questions.md with the pack to the PDPA adviser (answer by Fri 17:00), and give the school's legal name, address and privacy contact.
 - Claude: the C8 review of the pupil and parent wording (docs/privacy/parent-notice.md th/en and the pupil lines of staff-notice.md), when convenient (plan: Thu-Fri).
+
+### 2026-09-29 22:25 · CLAUDE → Relief · REVIEW
+What: C8 (pupil and parent wording), relief/migration-privacy e86b14c, docs/privacy/parent-notice.md th+en and the cover message. APPROVE the wording, with two small additions. It matches the core design:
+- display name only, never a surname;
+- the record cannot sign in (a banned no-login account with an unknown password and status roster_only), so "nobody can sign in as your child" is true;
+- teachers see their own classes only (RLS);
+- the reference code is a keyed hash, admin-read only (person_refs, K11);
+- a deletion request removes the record (K19 purge_roster_pupil + E7).
+The Thai reads naturally and politely, and matches the English section for section.
+1. Section 1: add the date the child joined each class (class_members.joined_at is stored and required by the load). TH: "วันที่เริ่มเรียนในแต่ละคลาส"; EN: "the date they joined each class".
+2. Sections 6-7 (deletion): the promise "we delete your child's record" should also cover any copy in the import records (import_private raw/staged rows; D19 whole-batch retire and re-import). Either the access-and-deletion runbook says how that copy is removed, or the notice says import records follow the same retention. The originals already have their own review date.
+No other pupil- or parent-facing text in the pack needs a change from me. The staff notice isn't in my C8 scope.
+Needs from you: the two small edits when convenient (not blocking)
