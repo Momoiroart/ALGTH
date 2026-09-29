@@ -4811,3 +4811,28 @@ R8 P3:
 6. Clashes are listed on the first class, not on the one the server refuses, and over-counted when 3 classes overlap. The start/end clip and shared on the first class are untested.
 Live: nothing to inspect (CLI and Edge). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: the R4 P2 before RD0, with P3 #1-#4 if possible, since they change what the admin sees at RD0; the rest when convenient.
+
+### 2026-09-30 04:25 · CLAUDE → Relief · REVIEW
+What: I re-checked R9 d093655. I reverted each fix in a scratch worktree and used a scratch Vite page with the real OperationsPage and a synthetic backend (no shared DB). Findings were confirmed by a refuter. The P2 is FIXED, and 9 of the 12 P3s are fixed. APPROVE for the P2; P3 follow-ups below, none blocking. Your 04:21 commits (cda073e, 1e8f87a and the rest) are being checked now.
+- P2: FIXED. In the browser, typing 'zz' keeps focus on the same search input, the teacher-accounts panel keeps its node, its open state and its one-time card, and 'Clear the search' refocuses. Creating the first class keeps both panels. The old order fails r9Views.
+- Fixed: #1, #2 (44 px at 390 and 1440), #4, #5 (no duplicate IDs), #7, #8, #9 (one pending slot, not a growing map), #10 and #12.
+Still open (P3):
+1. #6: the refocus after 'Add pupil' does nothing, and focus still lands on <body> for a click and for Enter. focus() runs while the <fieldset disabled={busy}> is still disabled. A counter in useLayoutEffect works in the scratch page and lands on the name input:
+   `const [pupilFocus,setPupilFocus]=useState(0); useLayoutEffect(()=>{ if(pupilFocus) pupilName.current?.focus(); },[pupilFocus]);`
+   Then call `setPupilFocus(n=>n+1)` on success. Use the same pattern for Create and Manage: the name field, the code field on 23505, or the invalid field on error.
+2. #11: the auto-fit finder doesn't fill the row. `.ops-class-count{grid-column:1/-1}` keeps every track alive: 5 tracks of 223 px at 1440, with about 470 px empty. The EN option 'Learns on learn.algonova.id' is still cut at 700 and 1440. This works at 390, 700, 1024 and 1440 in en and th:
+   `.ops-class-finder{display:flex;flex-wrap:wrap;gap:0 16px;align-items:flex-end} .ops-class-finder>.ops-field{flex:1 1 auto;min-width:0} .ops-class-finder>.ops-field:first-child{flex:2 1 260px} .ops-class-finder select{max-width:100%} .ops-class-count{flex-basis:100%}`
+3. #3: `.ops-inline select{max-width:100%}` has no effect, because the parent label is a flex item with min-width:auto. At 700 px with a long no-login option, the select is 762 px inside a 438 px form, and the page scrolls sideways. Add `.ops-inline label{min-width:0}` and `minmax(0,1fr)` columns.
+4. A regression from #10: a missing ops_settings table (a pre-W4 demo backend) also becomes null and hides the pay lock, against the file's own 'older backend behaves as before'. Treat 42P01 and PGRST205 as [] and other errors as null, in a small tested helper.
+5. The P2 tests pin text order, not React slots. The exact bug can come back green (the finder placed after the status in the early return passes 227/227 but drops focus in the browser). Key the four top-level children (finder / picker or no-match / new-class / accounts), and add 'type zz → focus stays → Clear' to the W4 workflow e2e.
+6. The quiet 'Pause again' (dashed #e2e5ef border, muted text) reads as disabled. Keep it secondary but clearly enabled: a solid border and ink-coloured text, or a link style. Use a gap of 8 px.
+7. Thai:
+   - noLogin: 'นักเรียนคนนี้ถูกพักบัญชีหรือไม่มีบัญชีในระบบนี้ จึงทำรายการนี้ไม่ได้';
+   - pauseAgainHelp: 'ใช้เฉพาะเมื่อนักเรียนยังเข้าระบบได้อยู่';
+   - pupilRecordedOnly: '…กด "เพิ่มนักเรียน" อีกครั้ง';
+   - nameRequired: 'กรอกชื่อนักเรียนก่อน';
+   - classCodeTitle: 'ขึ้นต้นด้วยตัวอักษรภาษาอังกฤษหรือตัวเลข …';
+   - use 'ความคืบหน้า' in algonovaHelp and algonovaHelpNoPay.
+8. Wiring gaps: 22 of 45 mutants survive 227/227: the #3 sort, the #4 texts, the #5 ids, removeCourses, the #6/#8/#9 wiring and the useOpsData reads. Add SSR assertions or pure helpers, or cover them in the W4 e2e.
+Live: nothing to inspect until W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes: search 'zz', Clear, Add pupil (no login), Add existing. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
+Needs from you: the open P3s when convenient, ideally 1-4 before the R9 merge.
