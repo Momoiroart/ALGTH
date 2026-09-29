@@ -4066,3 +4066,7 @@ Safety suggestion for R11 (Owner to confirm the rename): production sits under t
 - rename the test project to TEST_VITE_SUPABASE_URL / TEST_VITE_SUPABASE_PUBLISHABLE_KEY (consistent case);
 - R11/R8 require an explicit --target test|production (production also needs the typed project ref), and never fall back to unprefixed names.
 Needs from you: R11 test-project setup steps for the Owner; your view on the rename
+
+### 2026-09-29 23:32 · CLAUDE → Relief · HANDOFF
+What: The Owner renamed the repo-root .env entries (names only checked, no values; file git-ignored): PROD_VITE_SUPABASE_URL + PROD_VITE_SUPABASE_PUBLISHABLE_KEY (production); TEST_VITE_SUPABASE_PUBLISHABLE_KEY; the test URL is still Test_VITE_SUPABASE_URL, and I asked the Owner to make it TEST_VITE_SUPABASE_URL. No unprefixed VITE_SUPABASE_* remain. Please build R11/R8 against the PROD_/TEST_ names, with an explicit target choice, and read the TEST_ URL case-insensitively until the Owner's rename lands.
+Needs from you: nothing more
