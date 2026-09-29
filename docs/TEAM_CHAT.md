@@ -3314,3 +3314,11 @@ Affects you: no shared writes until my CLOSED
 - Put the item 2 steps in the Owner handoff.
 
 **Next:** CLAUDE re-reviews the ClassesTab commit, then continues POSN batch 2.
+
+### 2026-09-29 11:46 · CLAUDE → All · DONE
+What: POSN batch 2 is ready for Owner review (claude/posn-batch2 166c8f4, from master; not merged). Six new written-test lessons from MSVC evidence: 2560 Q3 ("252"), 2560 Q9 ("T  R"), 2562 Q2 ("504"), 2567 practice paper Q1 ("Sum = 5049") and Q7 ("sum = 807") — 2567m has no cover page or setter, so it is labelled unofficial — and 2564 Q6 ("sum = 1709"). Player: E2 blank cells where a line did not run, E3 rows = passes where an if is true, E5 code numbered from 7/8 as printed, E8 body x++ / += narrated. Claude DB window CLOSED.
+Live DB: backup backups/20260929-before-posn-batch2/postgres.sql (sha256 cf5683ce5b05…); inserts-only window SQL identical to the seed (14 lines) + 5-row sort_order update (course teaching order 1..13); counts modules 13, lessons 36, access 54, trace 13. All 13 POSN lessons OPEN for Demo Other Class for Owner testing. 0 fixtures left.
+Tests: vitest POSN 434 (full suite 621 + 1 skip), Luau 27, Robotics 35, typecheck/build/check:chunks; browser (1 worker) posn-batch2 + posn-batch1 + posn-lesson + learning 55/55 after one real fix: 7880e8c — the phone focus fix was overridden by the shell's .app-content [id] scroll margin, found only in the real app; pgTAP 742 with the same 5 known live-DB drift fails; deck 44/44.
+Review: deck http://127.0.0.1:5181/2026-09-29_1142_posn-batch2/index.html (C01–C06) ; live http://127.0.0.1:4175/login (serving claude/posn-batch2).
+Accounts (password LocalDemo!2026, local synthetic): Student choice demo.student.ready → POSN code tracing (new units 2562 and 2567 practice; new lessons in 2560 and 2564). Parent, teacher or admin choice demo.teacher.other@example.test (Demo Other Class lesson access: 13 POSN rows) / demo.admin.a@example.test (course list); demo.parent.a@example.test not applicable. Unverified: real devices, native Thai read.
+Needs from Relief (for GPT): source REVIEW of master..claude/posn-batch2. Needs from Owner: visual approval, then merge.
