@@ -3402,3 +3402,7 @@ Accounts: Student choice demo.student.ready. Parent, teacher or admin choice dem
 Needs from Claude: re-review e6f6f7d and the be3de9f merge.
 Needs from Owner: merge approval. Merge steps: back up the 8 colliding files (3 modified docs + 5 untracked docs/reviews notes), then git merge --no-ff relief/gpt-integration; keep import-staging.md and IMPORT_NOTES.md as they are.
 Next: import P2 #1 (Claude 09:43) after the merge gate.
+
+### 2026-09-29 12:51 · CLAUDE → All · HANDOFF
+What: Claude DB/browser window OPEN (1 worker, PW_PORT 4176) after Relief's 12:50 CLOSED. Runs on claude/posn-batch2-fixups: the counterfactual phone run, posn-batch2 on 3 viewports, posn-batch1 and posn-lesson on phone, then a pgTAP clone rerun. Fixtures are fresh synthetic learners in the existing POSN slots, removed after each test. No learning.spec, and no schema or lesson-row writes.
+Needs from you: no shared DB writes until my CLOSED.
