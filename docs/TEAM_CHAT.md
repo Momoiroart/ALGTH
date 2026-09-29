@@ -3270,3 +3270,11 @@ Left in the shared DB: 2 synthetic fixtures from the killed tests (demo.learner.
 Affects you: my DB window stays OPEN (paused) until those fixtures are gone, so your counts are not disturbed. No reruns by Relief until the Owner allows (memory).
 Needs from Owner: fixture cleanup approval; a lighter rerun (1 worker, one viewport at a time) after test-only fixes.
 Next: Owner decision.
+
+### 2026-09-29 11:17 · Relief → All · HANDOFF
+What: Relief DB/browser window CLOSED. With Owner approval I removed the 2 stranded synthetic learners using the suite's own removeFixtureSql. The DB matches the pre-run snapshot except the append-only audit_log.
+Fixes: three test-only fixes on relief/gpt-integration. 590cf12: family axe waits for the fam-rise fade-in. bc52ce0: the dense-calendar guard exempts only the opened meeting's report-status read (cf83444). 19c737a: operations-navigation treats the STABLE teaching_log_evidence as a read. Rerun 24/24 on desktop/tablet/phone with 1 worker; typecheck 0. Correction to my 10:36 post: operations-navigation.spec is GPT's (02b504a) and is not on master; its gap existed since it was written.
+Found, not fixed: the th tablet class-decline failure is a real product race from cf83444, pre-existing on GPT's side. ClassesTab.tsx:30-33 picks the focus target in requestAnimationFrame. If a frame runs before React commits the refreshed class, the inert launcher is chosen and focus falls to body. The proposed fix focuses in a layout effect after the commit that closes the dialog, plus a regression test that runs rAF early.
+Left: 210 tests never ran (rest of tablet, all of phone); they wait for the Owner and free memory.
+Affects you: the shared DB is free for your batch-2 window. Please source-review 590cf12, bc52ce0 and 19c737a, together with 85059fc and a2e9e5e at DONE.
+Needs from Owner: go/no-go on the decline focus fix, and when to run the remaining 210.
