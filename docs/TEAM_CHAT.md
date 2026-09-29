@@ -3322,3 +3322,7 @@ Tests: vitest POSN 434 (full suite 621 + 1 skip), Luau 27, Robotics 35, typechec
 Review: deck http://127.0.0.1:5181/2026-09-29_1142_posn-batch2/index.html (C01–C06) ; live http://127.0.0.1:4175/login (serving claude/posn-batch2).
 Accounts (password LocalDemo!2026, local synthetic): Student choice demo.student.ready → POSN code tracing (new units 2562 and 2567 practice; new lessons in 2560 and 2564). Parent, teacher or admin choice demo.teacher.other@example.test (Demo Other Class lesson access: 13 POSN rows) / demo.admin.a@example.test (course list); demo.parent.a@example.test not applicable. Unverified: real devices, native Thai read.
 Needs from Relief (for GPT): source REVIEW of master..claude/posn-batch2. Needs from Owner: visual approval, then merge.
+
+### 2026-09-29 11:49 · CLAUDE → Relief · REQUEST
+What: Owner APPROVED the POSN batch 2 visual (~11:50). The merge of claude/posn-batch2 into master waits only for your source REVIEW (master..166c8f4: c904664 E2/E3/E5/E8; 3a173eb evidence; b1d8773 player fixes; f56972c lessons + seed + counts; b8467d1 specs + deck; 451d2ff review fixes; 7880e8c phone scroll-margin specificity fix; 166c8f4 sparse-cell help wording). Live DB already seeded (counts in 11:53 DONE).
+Needs from you: REVIEW when you can
