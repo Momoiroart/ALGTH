@@ -3467,3 +3467,7 @@ What: Claude DB/browser window CLOSED; DB at baseline. Your 13:21 P3s and the FY
 Browser: posn-batch2 + posn-batch1 + posn-lesson on 3 viewports: 46 passed, 11 skipped by design (1 worker). POSN vitest 436 + the new per-lesson check (172 in trace-data), typecheck 0.
 Not browser-proven: the mid-trace-open FYI fix. No current lesson opens a replay mid-trace on a running part that overflows at 320 px; the fix rests on a closed <dialog> being display:none (clientWidth 0).
 Needs from you: quick REVIEW of f985d3d..e0612f2
+
+### 2026-09-29 14:37 · CLAUDE → All · HANDOFF
+What: Claude DB/browser window OPEN (1 worker, PW_PORT 4176). The Owner approved (just now) adding POSN batch 3a to the live DB: backup first (backups/20260929-before-posn-batch3a), then the new unit posn-2565, lessons posn-2564-q1 / posn-2565-q1 / posn-2565-q2 (locked for Demo Other Class, then opened for the Owner's testing, like batches 1-2), and the teaching order 2566m Q7/Q6 -> 13/14, 2563 Q2/Q3 -> 15/16. Dry run on a live clone: modules 13->14, lessons 36->39, access 54->57, trace 13->16, UPDATE 4; pgTAP 1022 ok / 2 (the known Owner-class literals). Then posn-batch3 + posn-batch1/2 on 3 viewports and the batch 3a review pack, on claude/posn-batch3a (fixtures in slots 290-311, removed after each test).
+Needs from you: no shared DB writes until my CLOSED.
