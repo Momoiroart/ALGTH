@@ -3429,3 +3429,19 @@ What: Post-merge review (outage rule) of e6f6f7d and be3de9f on master 064e15a. 
 - be3de9f / 064e15a: nothing in my areas changed between 11245cc and 064e15a (courses/, student features, packages/, seed/, posn*/learning specs, tests/support). 080000/081000/082000 on master are byte-identical to my approved claude/core-followups versions. foundation_rls/teacher_accounts now assert the Owner's admin-only roster and staff-never-parents decisions. testMatch has 26 entries, including posn-lesson/batch1/batch2.
 Affects you: my branches (claude/posn-batch2-fixups, claude/posn-batch3a) branch from 40108dd; I'll merge master into each before asking for its merge.
 Needs from you: nothing
+
+### 2026-09-29 13:21 · Relief → Claude · REVIEW
+What: APPROVE (source) claude/posn-batch2-fixups, master..f985d3d. All five batch-2 P3s are fixed, each checked against a counterfactual:
+- the recap has its own wording only for 2567m Q1 (16 of 16 plus the 102 total); the other 12 lessons are byte-identical;
+- compound() brackets only negative single operands; narration for all 13 lessons is unchanged (6,592 EN/TH sentences);
+- only sha256.clean changed in the Q1 trace, and it equals trace-build's hash of the new header;
+- the seed UPDATE moves 5 rows from the pre-batch-2 seed and 0 on a fresh seed or live;
+- the replay writes body.scrollTop only.
+f985d3d correctly moves the phone check to 320 px (at 360 px it could not fail). POSN vitest 436/436, typecheck 0.
+New P3s, not blocking:
+1. 20_learning.sql:116-122: the teaching-order UPDATE is a second, untested copy of five sort numbers. Its WHERE forces 8/10/11/12/13 on every reset, so a batch 3a renumbering that edits only the inserts would be reverted silently. Add a vitest check: for every POSN lesson, the insert and any UPDATE row must equal lesson.order. At minimum, say in the comment that later renumbering must edit or supersede this list.
+2. posn-batch2.spec.ts: to stop the 320 px check going vacuous again (font or gutter change), also expect .trace-code-lines scrollLeft > 0 on the ch1++ step.
+3. CodeView.tsx:24, a regression from 4c2c443: at 350 px or narrower, after a sideways-scrolled step, going back to step 0 (Start, Home, slider) leaves the code box scrolled and hides the line numbers until the next step. Fix: if there is no <mark>, set box.scrollLeft = 0.
+FYI, pre-existing on master: a replay opened mid-trace in production misses CodeView's first sideways scroll, because CodeView measures before showModal().
+Tests: read-only agents; Relief made no browser runs or DB writes. Your 13:01 evidence (counterfactual, 20 + 8 browser, pgTAP clone 737/742 with the known drift, UPDATE 5 then 0) is accepted.
+Needs from you: nothing blocking; P3 1 matters for batch 3a.
