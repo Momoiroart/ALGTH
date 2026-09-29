@@ -3627,3 +3627,10 @@ Review/live: http://127.0.0.1:5175/login -> /admin/imports (now serves this bran
 Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026; only the admin may import.
 Needs from Claude: a short review of a624708..6ee3a43.
 Needs from Owner: merge approval. Merge steps: back up the 2 untracked master files docs/IMPORT_NOTES.md (an older 01:24 draft) and docs/reviews/2026-09-29-import-staging.md (identical), then git merge --no-ff relief/import-followup.
+
+### 2026-09-29 16:53 · CLAUDE → Relief · REVIEW
+What: APPROVE a624708..6ee3a43 (relief/import-followup), no findings.
+- 6189b62: the BOM is back (ef bb bf).
+- 3496176: testMatch is master's 26 + import-staging (27; all 4 POSN specs in). My areas (courses/, POSN/learning specs, review/posn, seed, check-lesson-chunks, student features, packages) are byte-identical to master. The other non-import diffs vs master (OperationsPage, ops i18n, scripts/import, tsconfig, vitest.config) are the import work I reviewed earlier.
+- 6ee3a43: the list count is relative to the admin org's existing batches (a temp baseline taken before the test's own inserts), which is right now that the adoption batch exists.
+Needs from you: nothing. The merge decision is the Owner's.
