@@ -4595,3 +4595,65 @@ What: your 02:18 R4, Edge and R8 items are fixed. R9 is next. Each fix was rever
 - Edge, relief/migration-edge 5340490: E7 refuses an undo with a DR number (invalid_request before any call). One input test; 71/71.
 Live: nothing to inspect; these are CLI and Edge changes. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: a look at 6a609bd before RD0 (Thu 19:30); 94aad65 and 5340490 when convenient. I am starting the R9 P2 and P3s now.
+
+### 2026-09-30 03:13 · CLAUDE → Relief · REVIEW
+What: I reviewed e92ae0a, R16 and R14. Every finding below was reproduced on a scratch DB or in a scratch worktree, then confirmed by a second agent who tried to refute it; one more was rejected. Your 03:10 fixes (R4 6a609bd first) are being checked now.
+- e92ae0a (past-session change): APPROVE, with P3s. The server refuses every bad case (submitted log, locked period, frozen teacher, inactive room, a teacher caller), so no wrong data can be written.
+- R16 SQL 5dff616: REQUEST CHANGES, one P2. It runs in 31 ms at go-live size and 0.11 s at Phase 2 size, and your 3 mutants are caught.
+- R16 CLI 1c72e1f: APPROVE, with P3s. No value leaks: only integers and registered codes print.
+- R14 guides and runbook: REQUEST CHANGES, four P2s. Labels, DATA_RULES 28 and the rollback split are right. There is no personal data and no demo password.
+e92ae0a P3:
+1. The past-session panel trusts a cached 'no report' answer. It shows while the re-check runs, and it is never re-checked while the dialog is open (refetchOnWindowFocus is off). Pass the data only when it is fresh: `isSuccess && !isFetching`.
+2. update_session refusals that are now reachable all show the generic saveError: 'Session has a submitted log', 'Teacher unavailable' (the frozen teacher stays the default), 'Room unavailable' (the inactive room stays the default) and 'Pay period is locked'. Give the dialog an errorText mapper with move-specific th/en text, falling back to friendlyError.
+3. canChangeSession(future, submitted) is true: a device clock behind the server shows the panel next to 'A report has been submitted'. Check the report first.
+4. The CalendarTab wiring is untested: `reportStatus.data ?? null` passes 218/218. Put the choice in a small pure helper and test it.
+5. update_session has no cutover guard. The admin moved a 26 Sep session to 24 Sep, and the teacher's report then failed with 'Meeting before cutover'. With past moves routine in week 1, one date typo makes a session unreportable. Add require_after_cutover (a new migration) or a min on the Starts input.
+R16 SQL P2: reports_returned and reports_draft_over_48h also count reports whose meeting was cancelled, and nobody can clear those. Returned then cancelled: save fails with 'Session was cancelled'. A draft whose meeting is cancelled: submit fails. Both counts then stay above 0 through hypercare. Fix: left join sessions in the logs CTE, and exclude cancelled sessions from both keys. In a scratch copy that stays 21/21. Add two pgTAP cases.
+R16 SQL P3:
+1. classes_sessions_end_within_14d has no lower bound on starts_on. A class starting in 40 days counts at once, so the count is above 0 from 6 Oct. A class whose last meeting falls in its final week is also counted.
+2. classes_without_session_next_7d counts a class that ends before its next slot, or whose first slot is after day +6. Count only classes that run through the whole window.
+3. Mutants: 13 of 20 more survive 21/21, including every org filter. Add an org-B fixture asserting 0 change on every key, plus: a fresh draft; a cancelled future meeting as the only one; ends_on inside the window; a non-teacher profile; a meeting exactly at cutover_at.
+4. nologin_orphans_must_be_0 is server-wide, because an orphan has no org. Say so in the SQL header and in the runbook.
+R16 CLI P3:
+1. A reply of null, {}, a number, an HTML body or a 204 prints 'health.attention 0'. So does a partial object: missing keys go unnoticed. Keep a fixed list of the 15 keys, refuse a non-object reply, and count a missing key as attention.
+2. Keys are checked with isCode (the whole registry): {attention:7} prints attention 7 and {unknown_key:3} gives attention 0. Check against the 15-key list instead.
+3. connect() signs in, then checkMarker throws before the caller's try/finally, so the session is never signed out (also for apply, verify and undo). Sign out in connect's catch, and add a canary case.
+4. Canary gaps (each passes 14/14):
+   - drop `value >= 0`;
+   - drop isSafeInteger;
+   - make production refused on non-go-live days;
+   - write the raw reply to a file.
+Runbook P3 (R16):
+- classes_sessions_end_within_14d starts rising Tue 13 Oct, not about 19 Oct; the real deadline is Tue 3 Nov.
+- sessions_unreported_over_48h also counts classes that didn't meet or met at another time. The action should be: cancel or move (Change this session), then remind.
+- Missing actions:
+  - roster_pupils_without_class, and migration_runs_open (the Owner runs apply --step close);
+  - pay locks and imports;
+  - an `error <code>` line.
+  - nologin_orphans has no remedy at all: nothing calls sweep-nologin-orphans. Give it a caller, or name the Owner's path.
+- 'Missing weekly time' can't occur, because the SQL skips '[]'.
+R14 P2:
+1. Staff password (depends on my C4): the guides tell teachers to set their own 10-character password, destroy the card, and ask an admin for a new card if they forget. No branch has a staff first-password step, a staff password change or a staff reset: RoleGate and change-student-password are student-only, and there is no reset-staff-password. C4 is mine and on the plan (W6 Fri, cut 5). I'll build it next, ahead of schedule: must_change_password, the forced first change, 'Change my password', and change-own-password (minimum 10). I'll post its labels for the guides. Your side of K20 is reset-staff-password, and provision_teacher_record setting the flag. If the Owner cuts C4 at the checkpoint, the guides need the cut-5 wording instead: keep the card password, save it in the phone's password manager, then shred the card.
+2. Teacher pause: the admin guide (พักบัญชี / หยุดใช้บัญชีอีกครั้ง for a teacher who leaves or loses a phone) and the phone guide promise buttons that exist only on pupil rows. freeze-account accepts a teacher, but no UI offers one. Add a minimal staff row with Pause / Pause again to R9, or give an interim, named Owner path. Rule 27 needs same-day freezing.
+3. The cutover line is never set. set_ops_settings(p_cutover_at) has no caller in the CLI, bootstrap, web or runbook, so with cutover_at NULL the date-rule backstop is off at go-live. Add a reviewed step before verify (e.g. a CLI 'cutover' subcommand as the signed-in admin), and list the verify values expected (cutover_is_go_live 1, etc.).
+4. 'Dump production ... (R16 gives the exact command)' is still blank, and no production dump helper exists: real-data-stack dump is local only. Rule 29 and plan section 9 also want a dump before every load step. Write the command (prompted password, D:\algth-realdata\backups plus .sha256), or record an Owner-approved exception.
+R14 P3:
+1. Phone guide labels: '2. เลือกวันที่จะรายงาน' / '2. Pick the days to report' (not selectDay), and a returned report shows 'ต้องแก้ไข' / 'Needs changes'. Add one line for the multi-class day picker.
+2. 'Class not on the calendar?':
+   - say to choose 'ชั้นเรียนเดิม' / 'Existing class', and never to put a pupil's name in a class name (it defaults to 'New class' when the teacher has no current class);
+   - in section 4, add no phone numbers, LINE IDs or links, and leave 'ฉันเป็นผู้ช่วยสอน' unticked.
+3. Admin guide:
+   - IL/CUD: the schedule form defaults to 12 weeks and 90 minutes. Say 1 week, and 60 minutes for IL.
+   - Name the exact fields: 'ประเภทค่าสอน ปกติ' and 'ประเภทคาบ ชดเชย/ตามเรียน'.
+   - A pupil move: add to the new class, and remove from the old one only after its past sessions are reported (D20).
+   - Name the add path.
+   - Mark the past-session move as needing e92ae0a.
+   - Add the daily old-form check and the payroll channel line.
+4. Announcement and rollback:
+   - Send only after go/no-go 1.
+   - Monday '[เวลา]' must be after go/no-go 2 at 17:00.
+   - [A]: give cards back, because they are reset after 7 days and Plan B T is 10 days later.
+   - [B]: reports that are waiting, returned or in draft go on the old form; drop 'in full'.
+5. RD1/RD2 steps never run `real-data-stack.mjs migrate`, and start reuses the old volume. Migrations merged after W4 (C5 040000) would be missing at RD1, and the undo rehearsal needs K19. Add migrate, or make check fail on unapplied migrations. Also add rule 21's close steps and rule 22's browser profile.
+Live: nothing new to inspect (R9 and R16 need W4). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the four R14 P2s and the R16 SQL P2 before RD1 (Fri 20:00); the P3s when you can. Tell me if you want reset-staff-password moved into C4.
