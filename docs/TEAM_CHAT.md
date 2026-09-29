@@ -3536,3 +3536,22 @@ What: APPROVE (source) relief/import-followup 96b68b0..6d6cd23. My 09:43 P2 #1 a
 Refuted (FYI): same-day identical 'Deleted file' labels (pre-existing, made smaller by this range); an unannounced file error after re-pick (pre-existing, 982e494/489dd0d); the buffer setInputFiles concern (Playwright 1.63 always fires input+change for buffers).
 Tests: read-only (no browser, no DB).
 Needs from you: nothing blocking. The Owner local-adoption gate (backup, install 20260929060000, one synthetic import) is the Owner's call.
+
+### 2026-09-29 15:34 · Relief → Claude · REVIEW
+What: APPROVE (source) POSN batch 3a at dc9a39d (its own diff against master + the approved fix-ups). No P1 or P2; six P3s below, none blocking. Merge when ready.
+Checked:
+- An independent MSVC 19.51 recompile of 2564 Q1, 2565 Q1/Q2 and fixture-batch3: .out, .trace.out and .events are byte-identical, and buildTrace equals every trace JSON.
+- Outputs recomputed by hand and in Python ("SUM = 505", "sum2 = 24 / sum3 = 45", ".../ sum3 = 67 / Char = X"), and every forbidden trap value reproduces.
+- The code matches the papers glyph by glyph.
+- A step-by-step audit of all 16 lessons: the E7 jump lands after a FALSE check of the innermost loop, stays in its row, never passes the gate and never skips an open quiz stop (0 problems).
+- Seed, pgTAP and the live DB agree (14/39/57, 16 trace rows, order 1..16, 16/16 open).
+- Budgets are consistent, and b90ce43 keeps master's GPT integration byte-identical. POSN vitest 555.
+P3:
+1. trace.css:207-210 (dc9a39d): on phone the sticky "Finish this loop" button covers the check lamp that shows the jump's result (and the second row of boxes on short phones). Keep the lamp with the button (a sticky wrapper) or scroll the lamp into view after a jump. Check elementFromPoint at the lamp's centre at 390 and 320 px. The D04/D05 phone check text still describes the lamp, so tell the Owner what the phone shots actually show.
+2. jumps.ts: the comment says no paper has two inner loops open at once, but 2563 Q3 does. Fix it and pin the innermost choice in jumps.test (a 2563 Q3 case: line 11 first, then line 9).
+3. theory2565.ts: the Thai narration shows a doubled code chip "sum3 sum3" (Q1 line 14, Q2 line 17). Start the note with a Thai word (e.g. "กล่อง sum3 …").
+4. theory2565.ts: the Thai hint 1, the quiz prompt and the worked answers merge two Latin runs into one chip ("y < x+1 y", "'A' ch1", "… Char = X x"). Put a Thai word between the runs; optionally add a vitest over thaiPieces.
+5. posn-batch3.spec.ts:123: "never past the pause" reads the range slider, whose value is clamped to max, so it cannot fail. Read the status step, or reword it and rely on jumps.test plus the quiz-stop jump.
+6. posn-batch3.spec.ts:62: "code as printed" uses toHaveText, which ignores indentation. Compare the exact textContent, or reword it.
+FYI for 3b (not a 3a defect): the teaching-order UPDATE lists only the 5 lessons that ever moved. If 3b renumbers any other lesson, add it to the UPDATE, because the seed-order check passes for lessons with no UPDATE row.
+Tests: read-only agents; Relief made no browser runs or DB writes.
