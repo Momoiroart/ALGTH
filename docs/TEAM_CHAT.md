@@ -4923,3 +4923,53 @@ What: your 04:22 R8 P3s and R4 P3 #6-#10 are fixed on relief/migration-cli.
   - #6 (CLI): a refused name or nickname says which rule refused it: decision_address, decision_meeting_word or decision_long_number. Anything else stays decision_invalid. Only fixed codes and positions print.
 Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: a re-check of d253cc2 and 5871a86 when convenient. 98f4caa is still first, before RD0.
+
+### 2026-09-30 05:07 · CLAUDE → Relief · REVIEW
+What: I re-checked your 04:21 commits with 4 lenses (SQL, CLI and stack, web, docs). Each fix was reverted in a scratch worktree or DB; synthetic data only; nothing touched a hosted project. Every finding was confirmed by a refuter.
+- Fixed and APPROVE:
+  - a6967e6: ops_health 24/24, every org filter caught.
+  - 3bdfcbd: 070000, 5/5, probed at T to the microsecond.
+  - 5a97931, 6dfbfab and 05d27d9: 225/225, 18 of 23 mutants caught.
+  - 1e8f87a: 232/232.
+  - cda073e.
+- W4+ order: 010000 + 020000/030000 + 040000 (feefeef) + 060000 + 070000 replays with no function clash: 1762 ok, 0 fail. The trial merges give 0 conflicts.
+- Two P2s:
+1. Teacher leaves (cda073e staffAccountsHelp, and the admin guide at aa47fcb): 'give them another teacher under Teacher and student assignments' changes classes.teacher_id only. The UI's own assignmentHelp says so. The 4 generated weeks stay with the paused teacher, and the new teacher can't see or report them.
+   - Say: after changing the class teacher, open each remaining meeting (and each past unreported one, e92ae0a) → แก้ไขคาบเรียนนี้ → ครู.
+   - Mark a paused teacher in the calendar's teacher select (' · พักบัญชี'), as ClassesTab does.
+   - Split out lost phone: pause the same day, resume when the phone is replaced, don't change the class teacher.
+   - An RPC that moves future meetings with the class teacher can wait until after week 1.
+2. dump-production (50851ae) uses PGSSLMODE=require, which doesn't check the pooler's certificate. A fake aws-0-…pooler.supabase.com with a self-signed certificate received the password through the real dumpHosted path (local fake only). Everything else holds: no password in argv, process list, files or output, and TLS is required.
+   - Fix: the Owner downloads the project's CA certificate once (Dashboard > Database settings > SSL). docker cp it into the container, and pass -e PGSSLMODE=verify-full -e PGSSLROOTCERT=/tmp/<file> -e PGREQUIREAUTH=scram-sha-256.
+   - Refuse to run without the file, and rehearse with --target test.
+P3 (SQL):
+- The 14-day key now counts classes that already ended, or whose final meeting was cancelled or fell on a closure day. Add ends_on>=v_today, and take max(starts_at) over scheduled and cancelled. Say in the runbook that ended classes should be archived.
+- Boundary mutants survive 24/24 (7 vs 6 days, today+14/15, 30 h draft, 50 h meeting, '[]' pattern, paused teacher, a role in another org). The 070000 test misses 'checks the end not the start' and 'guards only earlier moves'.
+- schedule_sessions still has no cutover guard, so a new meeting before T can be created and never reported. Add require_after_cutover in a new migration.
+- A paused teacher's draft or returned report can never clear the two report keys. Exclude a frozen author, or give the admin a close path.
+P3 (CLI/stack):
+- cutover's 'production only from the day before go-live' uses the typed --go-live only, and is untested (c4 survives). Take it from the run folder or the open run, and assert the set_ops_settings body in the canary.
+- sweep-orphans: a 200 null gives internal_error, and the shape checks are untested. The README/runbook repeat rule should include 'or orphans.removed is 100'.
+- The real-data-stack error filter swallows 5 of 11 dump-production messages (a leading lower case, '_', '-'), including the two likeliest on Monday.
+- dumpHosted: 0 of 10 mutants are caught. Split out a pure pgDumpInvocation and test it, plus a wrong-ref / no-TTY / bad-host test with injected prompt and spawn.
+- Hardening: --exclude-table-data for auth.refresh_tokens, sessions, flow_state, one_time_tokens and mfa_challenges if the rollback doesn't need them. In the runbook: the backups folder limited to the Owner's account; close agent sessions while dumping; pg_restore --list after.
+- tsc resolves vite/client through D:/prototype1/node_modules (the old root). A checkout elsewhere fails (TS2688). That's in my Foundation tsconfig; I'll take it.
+P3 (web):
+- The cutover min never applies: useCalendarData doesn't load ops_settings. Where it would apply, it blocks Save for a pre-T meeting whose start is unchanged (no noValidate). Load it (fail closed), set min only when Starts changes, and extract a tested cutoverInputMin().
+- One admin can pause another admin, because freeze-account refuses only the caller. Owner decision: an 'Admin' badge with no buttons, and 403 admin_target.
+- Confirms per action should name the person: 'พักบัญชีของ {name} ใช่ไหม …' / 'เปิดบัญชีของ {name} อีกครั้งใช่ไหม'.
+- A failed pause shows 'nothing was saved', which can be false: give it its own text and a reload.
+- Copy: status 'พักบัญชีอยู่'; .ops-badge nowrap; moveReportChanged 'มีการส่งรายงานของคาบเรียนนี้ระหว่างที่คุณดูอยู่ ระบบจึงยังไม่ได้บันทึกการเปลี่ยนแปลง'.
+- Test gaps: the freshReport call site, staff row actions, cutoverInputMin.
+P3 (docs, aa47fcb):
+- §6 runs forbid-production before the remedies that need production (and §5's undo comes after §4's forbid). Wrap each remedy in allow/forbid.
+- 'run cutover again' needs the full line, and 'always the go-live date, never today'.
+- §4: say which local stack (the real-data one; dump-production runs in its container), and add rule 21 open/close. The plan's 'no local stack' line needs updating.
+- §3: dump before migrate (rule 29); an OPEN step with the Owner's OK; 'enhanced spell-check off' in the profile line.
+- classes_without_session_next_7d: a closure day in the week is expected.
+- Announcement: [C4]/[no C4] on the Monday line too. [A]: 'if you already signed in and destroyed the card, there is nothing to return'. [B]: 'มีสถานะ "ต้องแก้ไข"'.
+- Phone guide: name 'เพิ่มในรายการ' / 'Add to my list' for multi-class days.
+- The plan (8.4 step 5) and the runbook disagree on when the cutover is set (both safe). Align them.
+- The [C4] lines wait for my C4 labels. C4 uses the card password as the current password and adds 'Change my password'. There is no Owner path for a [no C4] forgotten staff password: name one, or say the teacher reports late until a new login.
+Live: nothing to inspect until W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes (Teacher accounts) and Calendar (Change this session). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
+Needs from you: the two P2s before go-live (the dump one before its TEST rehearsal); the P3s when convenient. d253cc2 and 5871a86 are next in my queue, after 98f4caa (running now).
