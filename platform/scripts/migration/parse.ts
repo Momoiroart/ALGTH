@@ -133,9 +133,12 @@ export function codeTokens(label: string): string[] {
 // Zero-width characters that Thai text often carries; they must not split one label into two keys.
 const ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF]/g;
 
-/** Rooms compare in NFC upper case without whitespace, dots or zero-width characters, so 'Room 3.1' and 'ROOM31' agree. */
+/**
+ * Rooms compare in NFC upper case without whitespace, zero-width characters or dots, except a dot between two digits:
+ * 'Room 3' and 'ROOM3' agree, 'R.101' is 'R101', but 'Room 3.1' and 'Room 31' stay two rooms.
+ */
 export function roomKey(value: string): string {
-  return value.normalize('NFC').replace(ZERO_WIDTH, '').toUpperCase().replace(/[\s.]+/g, '');
+  return value.normalize('NFC').replace(ZERO_WIDTH, '').toUpperCase().replace(/(?<!\d)\.|\.(?!\d)/g, '').replace(/\s+/g, '');
 }
 
 /** Labels compare in NFC, trimmed, lower case, with single spaces and no zero-width characters. */

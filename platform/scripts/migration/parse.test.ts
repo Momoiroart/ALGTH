@@ -157,7 +157,7 @@ describe('codes and keys', () => {
       ['รหัส ab12 ห้อง 3', ['ab12', '3']], ['', []]]);
   });
   it('roomKey and labelKey', () => {
-    check(roomKey, [[' Room 3.1 ', 'ROOM31'], ['room 3', 'ROOM3'], ['R.101 ', 'R101'], ['ห้อง 2', 'ห้อง2'], ['', '']]);
+    check(roomKey, [[' Room 3.1 ', 'ROOM3.1'], ['Room 31', 'ROOM31'], ['Rm. 3.', 'RM3'], ['room 3', 'ROOM3'], ['R.101 ', 'R101'], ['ห้อง 2', 'ห้อง2'], ['', '']]);
     check(labelKey, [['  Python   Start\tSat ', 'python start sat'], ['Café', 'café'], ['', '']]);
   });
   it('pidTokens splits on whitespace , ; | and /', () => {

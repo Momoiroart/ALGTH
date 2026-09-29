@@ -85,6 +85,42 @@ describe('R4 canary: project', () => {
     expect(manifest.ref_key_fingerprint).toMatch(/^[0-9a-f]{16}$/);
     expect(manifest.files.map((f: { role: string; sha256: string }) => [f.role, /^[0-9a-f]{64}$/.test(f.sha256)])).toEqual([['classdb', true], ['registrations', true], ['applications', true], ['feedback', true]]);
   });
+  it('keeps every value outside the allow-list out on the other paths too: codes tab, unmatched teacher, odd pupils (review P3)', () => {
+    const folder = 'in-paths';
+    mkdirSync(join(temp, folder), { recursive: true });
+    const OTHER = '0899999999';
+    const inputs = {
+      classdb: file('classdb', join(folder, 'classdb.csv'), [
+        // No code (codes tab), a teacher phone with no application, an unreadable time and a meeting link in the room.
+        { 2: cx('status'), 5: `${ok('labeltwo')} LINE ${cx('lineid')}`, 6: 'Python Start', 7: '28Sep26', 8: '', 11: 'Sun', 17: `zoom.us/j/${cx('meeting')}`,
+          18: cx('time'), 19: 'SY', 20: '', 21: 'P002 p002', 25: '', 29: '', 42: OTHER },
+        // One code on two rows (codes tab, duplicate_code); pupils without a registration or with an English name only.
+        { 2: 'open', 5: ok('labelthree'), 6: 'Mars Academy', 7: `${cx('startnote')} 12`, 8: 'cd34', 11: 'Mon/Wed', 17: 'Room 3.1', 18: '17.00-18.30',
+          19: 'Pinklao', 20: '', 21: 'P003 P004', 25: '01Jan00', 29: '', 42: `'${PHONE}` },
+        { 2: 'open', 5: ok('labelthree'), 6: 'Mars Academy', 7: '01Jul26', 8: 'CD34', 11: 'Tue', 17: 'Room 31', 18: '17.00-18.30',
+          19: 'Pinklao', 20: '', 21: 'P005', 25: '', 29: '', 42: `'${PHONE}` },
+      ]),
+      registrations: file('registrations', join(folder, 'registrations.csv'), [
+        { 1: 'P002', 7: `${ok('dupone')} ${cx('dupsurname')}` }, { 1: 'P002', 7: `${ok('duptwo')}` },
+        { 1: 'P004', 7: '', 13: `${ok('engonly')} ${cx('englastonly')}` }, { 1: 'P005', 7: `${ok('joined')}\u200B${cx('joinedsurname')}` },
+      ]),
+      applications: file('applications', join(folder, 'applications.csv'), [{ 2: `${ok('mailtwo')}@example.test`, 3: PHONE, 6: cx('appkeytwo') }]),
+      feedback: file('feedback', join(folder, 'feedback.csv'), [
+        { 4: '26/9/2026 20:00:00', 6: `CD34 ${cx('labelfb')}`, 8: '26/9/2026 17:00:00' },
+        { 4: '30/10/2026 20:00:00', 6: `CD34 ${cx('future')}`, 8: '30/10/2026 17:00:00' },
+      ]),
+    };
+    const out = join(temp, 'out-paths');
+    const result = run(inputs, out);
+    expect(result.status).toBe(0);
+    const names = walk(out);
+    for (const name of names) expect(name).not.toContain(token);
+    const written = names.filter(name => /\.(csv|json)$/.test(name)).map(name => readFileSync(join(out, name), 'utf8')).join('\n');
+    expect(written.match(new RegExp(`cx[a-z0-9]*${token}`, 'g'))).toBeNull();
+    for (const secret of [PHONE, OTHER, OTHER.slice(1), 'P002', 'P003', 'zoom.us']) expect(written).not.toContain(secret);
+    // The allowed fields of these paths do flow, so the check above is not vacuous.
+    for (const allowed of [ok('labelthree'), ok('duptwo'), ok('engonly')]) expect(written).toContain(allowed);
+  });
   it('refuses a file that is not UTF-8 before writing anything', () => {
     const out = join(temp, 'out-bytes');
     const inputs = exportsFor('in-bytes', { registrations: text => Buffer.concat([Buffer.from(text, 'utf8'), Buffer.from([0xa1, 0xff])]) });

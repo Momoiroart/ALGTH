@@ -183,3 +183,30 @@ describe("Claude's 23:49 review of R4: rule 12 and privacy", () => {
   });
 });
 
+describe("Claude's 23:49 review of R4: correctness", () => {
+  const reportOn = (code: string, date: string, time: string) => {
+    const [y, m, d] = date.split('-').map(Number);
+    return { 4: `${d}/${m}/${y} 20:00:00`, 6: `${code.toUpperCase()} class`, 8: `${d}/${m}/${y} ${time}:00` };
+  };
+  it('does not count a report dated after tomorrow as the latest', () => {
+    const inputs = base([klass({ code: 'ab12', start: '01Jan26' })]);
+    const feedback = records('feedback', [reportOn('ab12', '2026-09-26', '10:00'), reportOn('ab12', '2026-11-30', '10:00')]);
+    const result = project({ ...inputs, feedback }, options);
+    expect(rowOf(result, '01-running-classes', 'cls:ab12')!.last_report).toBe('2026-09-26');
+    expect(result.counts.lines()).toContain('reports.skipped 1');
+  });
+  it('suggests a drifted slot within 30 minutes and keeps both days of a class that moved to two days', () => {
+    // Recorded Sat 10:00; reported Mon and Wed around 17:00 (16:50, 17:00, 17:10, 17:05).
+    const inputs = base([klass({ code: 'ab12', start: '01Aug26', days: 'Sat', time: '10.00-11.30' })]);
+    const feedback = records('feedback', [reportOn('ab12', '2026-09-07', '16:50'), reportOn('ab12', '2026-09-09', '17:00'),
+      reportOn('ab12', '2026-09-14', '17:10'), reportOn('ab12', '2026-09-16', '17:05')]);
+    const row = rowOf(project({ ...inputs, feedback }, options), '07-schedule', 'cls:ab12')!;
+    expect(row).toMatchObject({ problems: 'slot_drift', drift_days: 'Mon+Wed', drift_share: '4 of 4' });
+    expect(['16:50', '17:00', '17:05', '17:10']).toContain(row.drift_start);
+  });
+  it('keeps Room 3.1 and Room 31 apart', () => {
+    const result = project(base([klass({ code: 'ab12', room: 'Room 3.1' }), klass({ code: 'cd34', room: 'Room 31', days: 'Sun' })]), options);
+    expect(result.tabs.find(t => t.name === '04-rooms')!.rows.map(r => r.label)).toEqual(['Room 3.1', 'Room 31']);
+  });
+});
+

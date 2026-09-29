@@ -97,7 +97,7 @@ type ClassEntry = {
   kind: SessionKind; start: IsoDate | null; writtenStart: string; end: IsoDate | null; writtenEnd: string; endSuspect: boolean;
   days: number[]; time: Time | null; room: string; roomKey: string; branch: string; branchKey: string; label: string;
   teacherRow: string | null; pids: string[]; hint: 'closed' | 'open' | 'unknown'; last: IsoDate | null; since: Report[];
-  suggested: boolean; problems: Code[]; drift: { days: number; start: number; share: string } | null;
+  suggested: boolean; problems: Code[]; drift: { days: number[]; start: number; share: string } | null;
 };
 
 /** A class keyed by its own code: unique and of an observed shape. Every other row goes to the codes tab (7.7, rule 12). */
@@ -131,6 +131,8 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     const session = submitted ? parseSessionTime(cell(row, F.session), submitted).value : null;
     const parts = session ? bangkokParts(session) : null;
     if (!parts) continue;
+    // A class date after tomorrow (as of) is a typing slip: it must not count as the latest report (review P3).
+    if (parts.date > addDays(asOf, 1)) { counts.add('reports.skipped'); continue; }
     const linked = new Set(codeTokens(cell(row, F.label)).filter(token => linkable.has(token)));
     if (linked.size !== 1) continue;
     push(reports, [...linked][0], parts);
@@ -215,9 +217,16 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
     if (since.length >= 3 && time && days.length) {
       const matching = since.filter(report => days.includes(report.weekday) && Math.abs(report.minutes - time.start) <= 30).length;
       if (matching * 2 < since.length) {
-        const common = mode(since.map(report => `${report.weekday}|${report.minutes}`))!.split('|').map(Number);
-        const share = since.filter(report => report.weekday === common[0] && report.minutes === common[1]).length;
-        drift = { days: common[0], start: common[1], share: `${share} of ${since.length}` };
+        // The suggestion (review P3): every weekday with at least a third of the reports (a multi-day class keeps its
+        // days), else the most common one; and the start that the most of their reports fall within 30 minutes of.
+        const perDay = new Map<number, number>();
+        for (const report of since) perDay.set(report.weekday, (perDay.get(report.weekday) ?? 0) + 1);
+        const frequent = [...perDay].filter(([, n]) => n * 3 >= since.length).map(([day]) => day).sort((a, b) => a - b);
+        const suggestedDays = frequent.length ? frequent : [Number(mode(since.map(report => String(report.weekday))))];
+        const onDays = since.filter(report => suggestedDays.includes(report.weekday));
+        const near = (minutes: number) => onDays.filter(report => Math.abs(report.minutes - minutes) <= 30).length;
+        const start = onDays.map(report => report.minutes).reduce((best, minutes) => near(minutes) > near(best) ? minutes : best, onDays[0].minutes);
+        drift = { days: suggestedDays, start, share: `${near(start)} of ${since.length}` };
         problems.push('slot_drift');
       }
     }
@@ -359,7 +368,7 @@ export function project(inputs: Inputs, options: ProjectOptions, previous?: Prev
       schedule.push({
         row_id: entry.rowId, code: entry.code, days: dayNames(entry.days), start: entry.time ? formatHm(entry.time.start) : '',
         minutes: entry.time?.minutes ?? '', starts_on: shownDate(entry.writtenStart), ends_on: shownDate(entry.writtenEnd), problems: scheduleProblems.join(' '),
-        drift_days: entry.drift ? DAY[entry.drift.days - 1] : '', drift_start: entry.drift ? formatHm(entry.drift.start) : '',
+        drift_days: entry.drift ? entry.drift.days.map(day => DAY[day - 1]).join('+') : '', drift_start: entry.drift ? formatHm(entry.drift.start) : '',
         drift_share: entry.drift?.share ?? '', diff, ...fixes,
       });
     }
