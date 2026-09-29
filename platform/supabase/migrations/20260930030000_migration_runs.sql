@@ -32,8 +32,11 @@ create table import_private.migration_run_items (
  run_id uuid not null,
  entity text not null check (entity in ('room','class','link','person')),
  entity_id uuid not null,
+ -- A 'link' item keeps the exact ref the run linked to that teacher, so undo removes that link only, never one another
+ -- run made (Claude 23:49 P3). Every other item has ''.
+ ref text not null default '' check ((entity='link' and ref ~ '^app:[0-9a-f]{16}$') or (entity<>'link' and ref='')),
  created_at timestamptz not null default now(),
- primary key (run_id, entity, entity_id),
+ primary key (run_id, entity, entity_id, ref),
  foreign key (org_id, run_id) references import_private.migration_runs(org_id, id) on delete cascade
 );
 create index migration_run_items_entity on import_private.migration_run_items(org_id, entity, entity_id);
@@ -66,7 +69,8 @@ end $$;
 revoke all on function import_private.open_run(uuid,uuid), import_private.check_page(jsonb,text[]) from public, anon, authenticated, service_role;
 
 -- 2. Start (or resume) a run: the SHA-256 of the load plan, the file SHA-256s by role, the go-live date, the window
--- and the ref-key fingerprint, which must match every earlier run of the school that was not undone.
+-- and the ref-key fingerprint, which must match every earlier run of the school that was not undone. The same plan
+-- resumes its open run; another plan is refused while any run of the school is still open.
 create function public.begin_migration_run(p_plan_sha256 text, p_files jsonb, p_go_live date, p_window text, p_key_fingerprint text) returns uuid
 language plpgsql security definer set search_path=pg_catalog as $$
 declare v_org uuid := import_private.require_admin(); v_id uuid;
@@ -85,6 +89,9 @@ begin
   raise exception 'Ref key changed' using errcode='22023'; end if;
  select id into v_id from import_private.migration_runs where org_id=v_org and plan_sha256=p_plan_sha256 and status='open';
  if v_id is not null then return v_id; end if;
+ -- One open run per school (Claude 23:49 R8 P3): a new plan waits until the open run is closed or undone.
+ if exists(select 1 from import_private.migration_runs where org_id=v_org and status='open') then
+  raise exception 'Run open' using errcode='55000'; end if;
  insert into import_private.migration_runs(org_id, created_by, plan_sha256, ref_key_fingerprint, files, go_live, run_window)
  values (v_org, auth.uid(), p_plan_sha256, p_key_fingerprint, p_files, p_go_live, p_window) returning id into v_id;
  insert into public.audit_log(org_id, actor_id, action, entity, entity_id, detail)
@@ -95,15 +102,16 @@ end $$;
 
 -- 3. Rooms by the canonical names the admin picked in the workbook. An existing room of that name is reused as it is.
 -- Row keys: row, name (1-60), branch (0-60), shared (boolean), capacity (1-200, default 8).
+-- Lock order as undo_migration_run: the school's room schedule first, then the run row (Claude 23:49 P3).
 create function public.import_rooms(p_run uuid, p_rows jsonb) returns jsonb
 language plpgsql security definer set search_path=pg_catalog as $$
 declare
  v_org uuid := import_private.require_admin(); v_row jsonb; v_id uuid; v_name text; v_branch text; v_found public.rooms;
  v_created integer := 0; v_existing integer := 0; v_rooms jsonb := '[]'; v_errors jsonb := '[]'; v_state text; v_constraint text;
 begin
+ perform public.lock_room_schedule(v_org);
  perform import_private.open_run(v_org, p_run);
  perform import_private.check_page(p_rows, array['name','branch','shared','capacity']);
- perform public.lock_room_schedule(v_org);
  for v_row in select x.value from jsonb_array_elements(p_rows) x loop
   begin
    v_name := btrim(v_row->>'name'); v_branch := btrim(coalesce(v_row->>'branch',''));
@@ -169,7 +177,7 @@ begin
    if v_person is null then
     v_missing := v_missing||jsonb_build_object('row', (v_row->>'row')::integer);
    elsif public.link_person_ref(auth.uid(), v_person, v_ref) then
-    insert into import_private.migration_run_items(org_id, run_id, entity, entity_id) values (v_org, p_run, 'link', v_person)
+    insert into import_private.migration_run_items(org_id, run_id, entity, entity_id, ref) values (v_org, p_run, 'link', v_person, v_ref)
     on conflict do nothing;
     v_linked := v_linked+1;
    else
@@ -226,19 +234,29 @@ begin
 end $$;
 
 -- 6. For E5 bulk-people (service_role, like K14): records the no-login people a run created, so undo can hand them
--- to E7. p_actor is the verified caller and must be an active admin of the run's school.
+-- to E7. p_actor is the verified caller and must be an active admin of the run's school. E5 also sends the known
+-- no-login people of its call, so a retry after a lost response still records what the first attempt created; only
+-- the run's own people are recorded: a person who is an item of another run that is not undone, or whose profile is
+-- older than this run, is skipped (Claude 23:49 P2 #2). Returns the number of people recorded by this call.
 create function public.record_migration_run_items(p_actor uuid, p_run uuid, p_entity text, p_ids uuid[]) returns integer
 language plpgsql security definer set search_path=pg_catalog as $$
-declare v_org uuid := public.ops_admin_org(p_actor); v_n integer;
+declare v_org uuid := public.ops_admin_org(p_actor); r import_private.migration_runs; v_n integer;
 begin
  if v_org is null then raise exception 'Admin access denied' using errcode='42501'; end if;
  if p_entity is distinct from 'person' or p_ids is null or cardinality(p_ids) not between 1 and 100 or array_position(p_ids, null) is not null then
   raise exception 'Invalid run items' using errcode='22023'; end if;
- perform import_private.open_run(v_org, p_run);
+ -- The school's run lock (as begin_migration_run), then the run row: two runs never both claim one person.
+ perform pg_advisory_xact_lock(hashtextextended(v_org::text||':migration-run', 0));
+ select * into r from import_private.open_run(v_org, p_run);
  if exists(select 1 from unnest(p_ids) i where not exists(select 1 from public.profiles p where p.id=i and p.org_id=v_org and p.status='roster_only')) then
   raise exception 'Invalid run items' using errcode='22023'; end if;
  insert into import_private.migration_run_items(org_id, run_id, entity, entity_id)
- select v_org, p_run, 'person', i from unnest(p_ids) i on conflict do nothing;
+ select v_org, p_run, 'person', p.id from public.profiles p
+  where p.id=any(p_ids) and p.org_id=v_org and p.created_at>=r.created_at
+   and not exists(select 1 from import_private.migration_run_items o
+    join import_private.migration_runs other on other.id=o.run_id and other.org_id=o.org_id
+    where o.org_id=v_org and o.entity='person' and o.entity_id=p.id and o.run_id<>p_run and other.status<>'undone')
+ on conflict do nothing;
  get diagnostics v_n = row_count;
  return v_n;
 end $$;
@@ -248,7 +266,8 @@ create function public.close_migration_run(p_run uuid, p_status text, p_counts j
 language plpgsql security definer set search_path=pg_catalog as $$
 declare v_org uuid := import_private.require_admin();
 begin
- if p_status not in ('applied','failed') or p_counts is null or jsonb_typeof(p_counts) is distinct from 'object'
+ -- A NULL status is refused here with the fixed text, before the NOT NULL column could echo the row (Claude 23:49 P3).
+ if p_status is null or p_status not in ('applied','failed') or p_counts is null or jsonb_typeof(p_counts) is distinct from 'object'
     or octet_length(p_counts::text)>8192
     or exists(select 1 from jsonb_each(p_counts) e where e.key !~ '^[a-z][a-z0-9_.]{0,63}$' or jsonb_typeof(e.value) is distinct from 'number') then
   raise exception 'Invalid run' using errcode='22023'; end if;
@@ -263,11 +282,16 @@ end $$;
 -- in the CLI on this PC.
 create function public.migration_verify(p_run uuid) returns jsonb
 language plpgsql stable security definer set search_path=pg_catalog as $$
-declare v_org uuid := import_private.require_admin(); r import_private.migration_runs; v_cutover timestamptz; v jsonb;
+declare
+ v_org uuid := import_private.require_admin(); r import_private.migration_runs; v_settings public.ops_settings;
+ v_cutover timestamptz; v jsonb;
 begin
  select * into r from import_private.migration_runs where id=p_run and org_id=v_org;
  if r.id is null then raise exception 'Run unavailable' using errcode='42501'; end if;
- select s.cutover_at into v_cutover from public.ops_settings s where s.org_id=v_org;
+ -- The switches count by their effect (Claude 23:49 P3). With no ops_settings row, lock_pay_period and
+ -- begin_import_upload refuse nothing, so both switches count as on, and there is no cutover line.
+ select * into v_settings from public.ops_settings s where s.org_id=v_org;
+ v_cutover := v_settings.cutover_at;
  with run_classes as (select c.* from public.classes c where c.org_id=v_org and c.source_ref like 'classdb:%'),
   run_sessions as (select s.* from public.sessions s join run_classes c on c.id=s.class_id),
   roster as (select p.id from public.profiles p where p.org_id=v_org and p.status='roster_only'),
@@ -291,9 +315,16 @@ begin
   'roster_with_username_must_be_0', (select count(*) from public.student_profiles sp join roster on roster.id=sp.user_id where sp.username is not null),
   'roster_with_other_roles_must_be_0', (select count(*) from public.user_roles ur join roster on roster.id=ur.user_id where ur.role<>'student'),
   'nologin_bad_account_must_be_0', (select count(*) from roster where not public.is_nologin_auth_user(roster.id)),
-  -- GoTrue may copy sub, email and the verified flags into user metadata; anything else is unexpected.
-  'nologin_user_metadata_must_be_0', (select count(*) from roster_users u where coalesce(u.raw_user_meta_data,'{}'::jsonb)
-    - array['account_kind','sub','email','email_verified','phone_verified']<>'{}'::jsonb),
+  -- GoTrue may copy sub, email and the verified flags into user metadata. They pass only with the values GoTrue writes
+  -- for a no-login user: its own id and address, both flags false (Claude 23:49 P3). Anything else is unexpected.
+  'nologin_user_metadata_must_be_0', (select count(*) from roster_users u
+    cross join lateral (select coalesce(u.raw_user_meta_data,'{}'::jsonb) as m) x
+    where case when jsonb_typeof(x.m)<>'object' then true
+     else x.m-array['account_kind','sub','email','email_verified','phone_verified']<>'{}'::jsonb
+      or (x.m ? 'sub' and x.m->'sub' is distinct from to_jsonb(u.id::text))
+      or (x.m ? 'email' and x.m->'email' is distinct from to_jsonb(u.email::text))
+      or (x.m ? 'email_verified' and x.m->'email_verified' is distinct from 'false'::jsonb)
+      or (x.m ? 'phone_verified' and x.m->'phone_verified' is distinct from 'false'::jsonb) end),
   'nologin_orphans_must_be_0', (select count(*) from auth.users u where right(lower(u.email), length(public.nologin_email_domain())+1)='@'||public.nologin_email_domain()
     and u.created_at<now()-interval '1 hour' and not exists(select 1 from public.profiles p where p.id=u.id)),
   'teaching_logs', (select count(*) from public.teaching_logs l where l.org_id=v_org),
@@ -305,48 +336,59 @@ begin
   'tables_without_rls_must_be_0', (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity),
   'anon_table_grants_must_be_0', (select count(*) from information_schema.role_table_grants g where g.grantee='anon' and g.table_schema='public'),
   'rates_confirmed', (select count(*) from public.pay_rates pr where pr.org_id=v_org and pr.confirmed_at is not null),
-  'pay_locks_enabled_must_be_0', (select count(*) from public.ops_settings s where s.org_id=v_org and s.pay_locks_enabled),
-  'imports_enabled_must_be_0', (select count(*) from public.ops_settings s where s.org_id=v_org and s.imports_enabled),
-  'cutover_is_go_live', (select count(*) from public.ops_settings s where s.org_id=v_org and s.cutover_at is not null and public.bangkok_date(s.cutover_at)=r.go_live)
+  'pay_locks_enabled_must_be_0', case when coalesce(v_settings.pay_locks_enabled, true) then 1 else 0 end,
+  'imports_enabled_must_be_0', case when coalesce(v_settings.imports_enabled, true) then 1 else 0 end,
+  'cutover_is_go_live', case when v_cutover is not null and public.bangkok_date(v_cutover)=r.go_live then 1 else 0 end
  ) into v;
  return v;
 end $$;
 
 -- 9. Undo (MIGRATION_PLAN section 9): refused once any report points at a meeting of the run's classes. Deletes the
 -- run's classes (their sessions and memberships go with them), the rooms it created that no meeting uses any more,
--- and the teacher links it made; returns for E7 (remove-nologin-people) the no-login people it recorded that no other
--- standing run recorded too and that are in no class any more.
+-- and the exact teacher links it made (a link another run made stays); returns for E7 (remove-nologin-people) the
+-- no-login people it recorded that are still roster_only, that no other standing run recorded too, that are in no class
+-- any more and that have no attendance marks (Claude 23:49 P2 #2). Resumable (Claude 23:49 P2 #6): a call on a run that
+-- is already undone deletes nothing, writes no audit row and returns zero counts with the same people rule, so a lost
+-- response strands nobody and a person E7 has removed is not returned again. Lock order: the room schedule, then the
+-- run row (as import_rooms).
 create function public.undo_migration_run(p_run uuid) returns jsonb
 language plpgsql security definer set search_path=pg_catalog as $$
 declare
  v_org uuid := import_private.require_admin(); r import_private.migration_runs;
- v_classes integer; v_rooms integer; v_links integer; v_people uuid[];
+ v_classes integer := 0; v_rooms integer := 0; v_links integer := 0; v_people uuid[];
 begin
  perform public.lock_room_schedule(v_org);
  select * into r from import_private.migration_runs where id=p_run and org_id=v_org for update;
- if r.id is null or r.status not in ('open','applied','failed') then raise exception 'Run unavailable' using errcode='42501'; end if;
- if exists(select 1 from public.teaching_logs l join public.sessions s on s.id=l.session_id
-    join import_private.migration_run_items i on i.run_id=p_run and i.entity='class' and i.entity_id=s.class_id) then
-  raise exception 'Run has reports' using errcode='42501'; end if;
- delete from public.classes c using import_private.migration_run_items i
-  where i.run_id=p_run and i.entity='class' and i.entity_id=c.id and c.org_id=v_org;
- get diagnostics v_classes = row_count;
- delete from public.rooms rm using import_private.migration_run_items i
-  where i.run_id=p_run and i.entity='room' and i.entity_id=rm.id and rm.org_id=v_org
-   and not exists(select 1 from public.sessions s where s.room_id=rm.id);
- get diagnostics v_rooms = row_count;
- delete from public.person_refs pr using import_private.migration_run_items i
-  where i.run_id=p_run and i.entity='link' and i.entity_id=pr.person_id and pr.org_id=v_org and pr.source_ref like 'app:%';
- get diagnostics v_links = row_count;
+ if r.id is null then raise exception 'Run unavailable' using errcode='42501'; end if;
+ if r.status<>'undone' then
+  if exists(select 1 from public.teaching_logs l join public.sessions s on s.id=l.session_id
+     join import_private.migration_run_items i on i.run_id=p_run and i.entity='class' and i.entity_id=s.class_id) then
+   raise exception 'Run has reports' using errcode='42501'; end if;
+  delete from public.classes c using import_private.migration_run_items i
+   where i.run_id=p_run and i.entity='class' and i.entity_id=c.id and c.org_id=v_org;
+  get diagnostics v_classes = row_count;
+  delete from public.rooms rm using import_private.migration_run_items i
+   where i.run_id=p_run and i.entity='room' and i.entity_id=rm.id and rm.org_id=v_org
+    and not exists(select 1 from public.sessions s where s.room_id=rm.id);
+  get diagnostics v_rooms = row_count;
+  delete from public.person_refs pr using import_private.migration_run_items i
+   where i.run_id=p_run and i.entity='link' and pr.org_id=v_org and pr.source_ref=i.ref and pr.person_id=i.entity_id;
+  get diagnostics v_links = row_count;
+ end if;
  select coalesce(array_agg(i.entity_id order by i.entity_id), '{}') into v_people
   from import_private.migration_run_items i where i.run_id=p_run and i.entity='person'
-   and not exists(select 1 from import_private.migration_run_items o join import_private.migration_runs other on other.id=o.run_id
-     where o.entity='person' and o.entity_id=i.entity_id and o.run_id<>p_run and other.status<>'undone')
-   and not exists(select 1 from public.class_members m where m.org_id=v_org and m.student_id=i.entity_id);
- update import_private.migration_runs set status='undone', updated_at=now() where id=p_run and org_id=v_org;
- insert into public.audit_log(org_id, actor_id, action, entity, entity_id, detail)
- values (v_org, auth.uid(), 'migration.run_undone', 'migration_runs', p_run::text,
-  jsonb_build_object('classes', v_classes, 'rooms', v_rooms, 'links', v_links, 'people', cardinality(v_people)));
+   and exists(select 1 from public.profiles p where p.id=i.entity_id and p.org_id=v_org and p.status='roster_only')
+   and not exists(select 1 from import_private.migration_run_items o
+     join import_private.migration_runs other on other.id=o.run_id and other.org_id=o.org_id
+     where o.org_id=v_org and o.entity='person' and o.entity_id=i.entity_id and o.run_id<>p_run and other.status<>'undone')
+   and not exists(select 1 from public.class_members m where m.org_id=v_org and m.student_id=i.entity_id)
+   and not exists(select 1 from public.attendance a where a.org_id=v_org and a.student_id=i.entity_id);
+ if r.status<>'undone' then
+  update import_private.migration_runs set status='undone', updated_at=now() where id=p_run and org_id=v_org;
+  insert into public.audit_log(org_id, actor_id, action, entity, entity_id, detail)
+  values (v_org, auth.uid(), 'migration.run_undone', 'migration_runs', p_run::text,
+   jsonb_build_object('classes', v_classes, 'rooms', v_rooms, 'links', v_links, 'people', cardinality(v_people)));
+ end if;
  return jsonb_build_object('classes', v_classes, 'rooms', v_rooms, 'links', v_links, 'people', to_jsonb(v_people));
 end $$;
 
