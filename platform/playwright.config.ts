@@ -1,4 +1,4 @@
-import { defineConfig } from "@playwright/test";
+﻿import { defineConfig } from "@playwright/test";
 
 // Browser tests start their own server on PW_PORT (default 5176), so a dev server left running
 // on 5176 for the Owner does not block a test run.
