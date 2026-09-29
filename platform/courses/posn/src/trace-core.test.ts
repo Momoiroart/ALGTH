@@ -103,7 +103,8 @@ describe('replay gates keep the no-hint bonus honest', () => {
     expect(gate({ passed: true })).toEqual({ limit: 60, reason: 'all' });
     expect(gate({ revealed: true })).toEqual({ limit: 60, reason: 'all' });
   });
-  it('never shows the answer before a pass or reveal (random papers, answers and hint levels)', () => {
+  // 3,000 random cases: CPU-bound, so it gets room when the whole suite runs in parallel (5 s timed out once under load).
+  it('never shows the answer before a pass or reveal (random papers, answers and hint levels)', { timeout: 30_000 }, () => {
     let seed = 7; const rand = (n: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
     const answerLine = lines(trace.stdout)[0]; const lastSum = grid.at(-1)![2];
     // Narration depends only on the step, so say every step once (keeps the 3,000 cases fast).

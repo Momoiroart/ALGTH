@@ -73,7 +73,7 @@ describe('POSN written-test lessons', () => {
   });
   test('another POSN version, an unknown slug or the wrong course is never offered', () => {
     expect(isPlayable(posn({ content_version: 'posn-2026-01-v0' }))).toBe(false);
-    expect(isPlayable(posn({ slug: 'posn-2560-q9' }))).toBe(false);
+    expect(isPlayable(posn({ slug: 'posn-2599-q1' }))).toBe(false);
     expect(isPlayable(posn({ course_slug: 'luau' }))).toBe(false);
     expect(isPlayable(posn({ content_version: version }))).toBe(false);
   });

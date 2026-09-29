@@ -41,6 +41,13 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   }, [playing, at, canNext]);
   useEffect(() => { if (!watched.current && gate.reason === 'all' && at === total) { watched.current = true; onWatched(); } }, [at, gate.reason, total, onWatched]);
   useEffect(() => { if (stop) quizRef.current?.focus(); }, [stop]);
+  // Phone: the code window sits above the state, and the quiz focus scrolls the body down past it. Once no quiz stop is
+  // showing, each step (and the step after Check / Show me) brings the running line back into view, with the lines
+  // around it (scroll-margin in trace.css). A no-op while it is already in view.
+  useEffect(() => {
+    if (medium || stop) return;
+    ref.current?.querySelector('.trace-replay-code li[aria-current="step"]')?.scrollIntoView({ block: 'nearest' });
+  }, [at, stop, medium]);
 
   const go = (target: number) => { setPlaying(false); setStopped(false); setSolved(''); setWrong(false); setGuess(''); setAt(Math.max(0, Math.min(target, gate.limit))); };
   // Forward jumps (End, Go to the pause, the slider) land on an unanswered quiz stop instead of passing it.
@@ -101,7 +108,7 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
       </header>
       <div className="trace-replay-body">
         <div className="trace-replay-code">
-          <CodeView lines={code} active={step?.line ?? 0} hl={step?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}
+          <CodeView lines={code} firstLine={lesson.firstLine} active={step?.line ?? 0} hl={step?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}
             around={medium || allLines ? undefined : 3}/>
           {!medium && <button type="button" className="trace-btn" onClick={() => setAllLines(value => !value)}>{allLines ? t.showFewerLines : t.showAllLines}</button>}
         </div>
@@ -141,7 +148,7 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
               {letter && <p id={`${id}-quiz-help`} className="trace-help"><Prose text={t.quizLetterHelp}/></p>}
               <input id={`${id}-quiz`} ref={quizRef} value={guess} inputMode={letter ? 'text' : 'numeric'} autoComplete="off" autoCorrect="off" autoCapitalize={letter ? 'off' : undefined} spellCheck={false} maxLength={12}
                 aria-invalid={wrong || undefined} aria-describedby={letter ? `${id}-quiz-help ${id}-quiz-note` : `${id}-quiz-note`} onChange={event => { setGuess(event.target.value); setWrong(false); }}/>
-              <p id={`${id}-quiz-note`} className="trace-error" aria-live="polite">{wrong ? <Prose text={stop.notYet[locale]}/> : null}</p>
+              <p id={`${id}-quiz-note`} className="trace-error" aria-live="polite">{wrong ? <Prose text={fill(stop.notYet[locale], quizValues)}/> : null}</p>
               <div className="trace-row">
                 <button type="submit" className="trace-btn" data-primary="">{t.quizCheck}</button>
                 <button type="button" className="trace-btn" onClick={() => finish('shown')}>{t.quizShow}</button>

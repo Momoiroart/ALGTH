@@ -46,7 +46,7 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintRounds, mine, worke
               <pre className="trace-output" aria-labelledby={`${id}-worked-screen`} translate="no" lang="en" dir="ltr">{screen}</pre>
             </div>
           )}
-          <ComputerTable ctx={ctx} at={ctx.trace.steps.length} mine={mine} flag={null} caption={t.computerTable}/>
+          <ComputerTable ctx={ctx} at={ctx.trace.steps.length} mine={mine} flag={null} caption={t.computerTable} fold/>
           <button type="button" className="trace-btn" onClick={onWatchAll}><Play size={18} aria-hidden="true"/>{t.watchComputer}</button>
         </div>
       )}

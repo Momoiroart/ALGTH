@@ -1,11 +1,11 @@
 // Condition roles: what each checked condition in the trace means (the table's loop, another loop, an if or
 // an else-if), read from lesson.conditions and the compiled trace. Pure: no React, no DOM, no copy.
-import { hlText } from './trace-core.ts';
+import { hlText, isCheckOf } from './trace-core.ts';
 import type { CompiledTrace, Condition, LineSpan, TraceLesson, TraceStep } from './types.ts';
 
 export type CheckRole =
   | { role: 'table' }                                  // the table's own loop: "round N runs" / "the loop ends"
-  | { role: 'loop' }                                   // another loop: "this loop runs pass n" / "this loop ends"
+  | { role: 'loop' }                                   // another loop (or the loop around event rows): "this loop runs pass n" / "this loop ends"
   | { role: 'if'; then: LineSpan; else?: LineSpan }    // if and else-if read the same
   | { role: 'check' };                                 // not declared: read neutrally ("… is true.")
 
@@ -17,7 +17,8 @@ export function roleOf(lesson: TraceLesson, code: string[], step: TraceStep): Ch
   const entry = conditionFor(lesson, code, step);
   if (entry && entry.role !== 'loop') return entry.else === undefined ? { role: 'if', then: entry.then } : { role: 'if', then: entry.then, else: entry.else };
   const round = lesson.table.round;
-  if (step.line === round.line && hlText(code, step) === round.hl) return { role: 'table' };
+  // With event rows (table.rowsWhen) the rows are not the loop's rounds, so its checks count passes like another loop.
+  if (step.line === round.line && hlText(code, step) === round.hl) return lesson.table.rowsWhen ? { role: 'loop' } : { role: 'table' };
   return entry ? { role: 'loop' } : { role: 'check' };
 }
 
@@ -50,12 +51,26 @@ export function loopRounds(trace: CompiledTrace): number[] {
 
 /**
  * Lesson-data problems with the checks, measured against the compiled trace (empty = fine):
- * a check with no role, an entry that matches no check, a span outside the code, or an if whose `then` / `else`
- * disagrees with what the compiled program ran next (checked only when that span holds a traced step at all).
+ * a check with no role, an entry that matches no check, a span outside the printed code, or an if whose `then` /
+ * `else` disagrees with what the compiled program ran next (checked only when that span holds a traced step at all).
+ * For event rows (table.rowsWhen): each row check must be listed as an 'if' / 'else-if', be TRUE at least once, and
+ * be checked only inside a round of the table's loop (after its TRUE check, before its next check).
  */
 export function conditionProblems(lesson: TraceLesson, trace: CompiledTrace, code: string[]): string[] {
   const problems: string[] = [];
   const traced = (span: LineSpan) => trace.steps.some(step => within(step.line, span));
+  const top = lesson.firstLine ?? 1;
+  for (const check of lesson.table.rowsWhen ?? []) {
+    const name = `row check line ${check.line} "${check.hl}"`;
+    const entry = lesson.conditions?.find(item => item.line === check.line && (item.hl === undefined || item.hl === check.hl));
+    if (!entry || entry.role === 'loop') problems.push(`${name}: list it in lesson.conditions as an 'if' or 'else-if'`);
+    if (!trace.steps.some(step => step.cond && isCheckOf(code, step, check))) problems.push(`${name}: never TRUE in the trace, so it makes no row`);
+    let inLoop = false;
+    trace.steps.forEach((step, i) => {
+      if (isCheckOf(code, step, lesson.table.round)) inLoop = !!step.cond;
+      else if (isCheckOf(code, step, check) && !inLoop) problems.push(`${name}: step ${i} is checked outside a round of the loop on line ${lesson.table.round.line}`);
+    });
+  }
   for (const entry of lesson.conditions ?? []) {
     const name = `line ${entry.line}${entry.hl === undefined ? '' : ` "${entry.hl}"`}`;
     if (!trace.steps.some(step => step.kind === 'cond' && conditionFor({ ...lesson, conditions: [entry] }, code, step)))
@@ -63,7 +78,7 @@ export function conditionProblems(lesson: TraceLesson, trace: CompiledTrace, cod
     if (entry.role === 'loop') continue;
     for (const span of entry.else === undefined ? [entry.then] : [entry.then, entry.else]) {
       const [first, last] = spanLines(span);
-      if (!(first >= 1 && last <= code.length && first <= last)) problems.push(`${name}: lines ${first}-${last} are not in the code`);
+      if (!(first >= top && last <= code.length && first <= last)) problems.push(`${name}: lines ${first}-${last} are not in the code`);
     }
   }
   trace.steps.forEach((step, i) => {

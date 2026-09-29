@@ -6,7 +6,8 @@
 // A {learner} slot takes the learner's display name (user data: plain text, never translated); without a
 // name the sentence is written without it (Thai reads naturally without a pronoun).
 import { createContext, Fragment, useContext, type ReactNode } from 'react';
-import type { Locale } from '../types.ts';
+import { COMPOUND, hlText } from '../trace-core.ts';
+import type { CompiledTrace, Locale, TraceLesson } from '../types.ts';
 
 export const ProseContext = createContext<{ locale: Locale; words: RegExp | null; learner: string }>({ locale: 'en', words: null, learner: '' });
 
@@ -17,6 +18,28 @@ export function codeWords(snippets: string[], vars: string[] = []): RegExp | nul
   if (!unique.length) return null;
   const compare = vars.length ? `(?:${vars.map(escape).join('|')})(?:<=|>=|==|!=|<|>)-?\\d+|` : '';
   return new RegExp(`(?<![A-Za-z0-9_])(?:${compare}${unique.map(escape).join('|')})(?![A-Za-z0-9_])`, 'g');
+}
+
+/**
+ * The lesson's code for English prose (codeWords): its lines, every part that runs, the columns, each checked
+ * condition and its parts, the variables and functions, and what each op= means. `code` is by printed line number.
+ */
+export function lessonWords(lesson: TraceLesson, trace: CompiledTrace, code: string[]): RegExp | null {
+  const table = lesson.table;
+  const functions = code.flatMap(line => [...line.matchAll(/([A-Za-z_]\w*)\s*\(/g)].map(match => match[1])).filter(name => name !== 'for');
+  // Every checked condition also gives its parts ((x%3)==0, x%3 …), so prose that quotes one marks it as code whole.
+  const checks = [table.round.hl, ...(lesson.conditions ?? []).flatMap(entry => (entry.hl ? [entry.hl] : [])),
+    ...trace.steps.filter(step => step.kind === 'cond').map(step => hlText(code, step))];
+  // E8: "sum += x means sum = sum + x" marks the meaning as code whole, like the line itself.
+  const meanings = trace.steps.flatMap(step => {
+    const parts = COMPOUND.exec(hlText(code, step)); if (!parts) return [];
+    const [, lhs, op, rhs] = parts; return [`${lhs} = ${lhs} ${op} ${rhs}`, `${lhs} = ${lhs} ${op} (${rhs})`];
+  });
+  return codeWords([
+    ...code, ...trace.steps.map(step => hlText(code, step)), ...trace.steps.map(step => hlText(code, step).replace(/;$/, '')),
+    ...table.columns.flatMap(column => [column.code, column.code.replace(/;$/, ''), column.guide]), table.round.hl,
+    ...checks.flatMap(conditionParts), ...trace.vars, ...functions, ...functions.map(name => `${name}()`), ...meanings,
+  ], trace.vars);
 }
 
 /** True when the parentheses in `text` are balanced. */

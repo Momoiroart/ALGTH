@@ -3,12 +3,17 @@
 import { useEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 
-export function CodeView({ lines, active, hl, label, currentLabel, labelLang, around }: {
-  lines: string[]; active: number; hl?: [number, number] | null; label: string; currentLabel: string; labelLang: string;
+export function CodeView({ lines, firstLine = 1, active, hl, label, currentLabel, labelLang, around }: {
+  /** The code by printed line number (lessonLines): lines[n - 1] is printed line n. */
+  lines: string[];
+  /** The number printed beside the first line of code (E5, TraceLesson.firstLine); lines above it are not shown. */
+  firstLine?: number;
+  active: number; hl?: [number, number] | null; label: string; currentLabel: string; labelLang: string;
   /** Show only this many lines either side of the active line (phone replay). */
   around?: number;
 }) {
-  const first = around === undefined || !active ? 1 : Math.max(1, active - around);
+  const top = Math.max(firstLine, 1);
+  const first = around === undefined || !active ? top : Math.max(top, active - around);
   const last = around === undefined || !active ? lines.length : Math.min(lines.length, active + around);
   const shown = lines.slice(first - 1, last);
   const list = useRef<HTMLOListElement>(null); const from = hl?.[0]; const to = hl?.[1];
