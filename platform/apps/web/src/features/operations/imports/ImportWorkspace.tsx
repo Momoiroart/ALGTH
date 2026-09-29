@@ -143,7 +143,9 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
     controller.current?.abort(); const task = new AbortController(); controller.current = task;
     // The held file chosen again, as the Pause, resume and pinned-settings notes ask, keeps this form's batch and
     // mapping. It is compared as it was when chosen (a browser may read a picked file's metadata from disk again),
-    // so a corrected copy saved under the same name has a new size or modified time and starts over.
+    // so a corrected copy saved under the same name has a new size or modified time and starts over. A copy that
+    // only looks the same is refused as 'wrong_file', which forgets the held file, so the next pick starts over
+    // (a Resume chosen from the list keeps its batch).
     const identity = next ? JSON.stringify([next.name, next.size, next.lastModified]) : '';
     const sameFile = Boolean(file && next) && identity === heldFile.current; heldFile.current = identity;
     setFile(next); setInspection(null); setError(''); setSourcePosition(null); setPaused(false); setInvalidFields({}); setDone(false); setConfirmed(false); setProgress(null);
@@ -168,7 +170,7 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
         const index = mapping[field];
         return index != null && (!Number.isInteger(index) || index < 0 || index >= inspection.headers.length);
       })) {
-        setInvalidFields({}); setError('wrong_file'); return;
+        setInvalidFields({}); heldFile.current = ''; setError('wrong_file'); return;
       }
       if (!settingsLocked) {
         const used = new Set<number>();
@@ -203,6 +205,7 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
       if (task.signal.aborted) setPaused(true);
       else {
         const failure = code(e);
+        if (failure === 'wrong_file') heldFile.current = '';
         if (failure === 'retired') {
           let terminal = latestBatch.current;
           if (terminal && terminal.state !== 'discarded' && terminal.state !== 'purged') {
@@ -211,7 +214,7 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
           if (terminal?.state === 'discarded' || terminal?.state === 'purged') {
             latestBatch.current = terminal; setReceipt(terminal); onReceipt(terminal);
           } else { latestBatch.current = null; setReceipt(null); }
-          setFile(null); heldFile.current = ''; setInspection(null); setMapping({}); setRange(DEFAULT_RANGE); setConfirmed(false); setProgress(null); setInvalidFields({}); setResumeRetired(true);
+          setFile(null); heldFile.current = ''; if (fileInput.current) fileInput.current.value = ''; setInspection(null); setMapping({}); setRange(DEFAULT_RANGE); setConfirmed(false); setProgress(null); setInvalidFields({}); setResumeRetired(true);
         }
         if (failure === 'settings_pinned' && latestBatch.current) {
           setReceipt(latestBatch.current); setMapping(latestBatch.current.columnMap);
@@ -240,9 +243,13 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
     <div id="import-validation-summary" role="status">{Object.keys(invalidFields).length > 0 && <p key={summaryKey} className="import-resume-note">{c.validationSummary}</p>}</div>
     <fieldset disabled={Boolean(busy)} aria-busy={Boolean(busy)}>
       <label className="ops-field import-file-picker" htmlFor="import-file">{c.file}<span className="import-file-action"><span>{c.chooseFileButton}</span><span className="import-file-name">{file?.name ?? c.noFileChosen}</span></span>
+        {/* Emptied as the picker opens (a click, which Enter and Space also send) or as files are dragged in, not after a
+            pick: the input keeps the chosen file for its hover text and accessible value, and choosing or dropping the
+            same file again still fires change. A cancelled dialog or drag leaves it empty until the next pick. */}
         <input ref={element => { fileInput.current = element; controls.current.file = element; }} id="import-file" type="file" accept=".csv,text/csv"
           aria-invalid={fileError || Boolean(invalidFields.file) || undefined} aria-describedby={fileError || invalidFields.file ? 'import-file-help import-file-error' : 'import-file-help'}
-          onChange={e => { const next = e.currentTarget.files?.[0] ?? null; e.currentTarget.value = ''; clearInvalid('file'); void inspect(next); }} /></label>
+          onClick={e => { e.currentTarget.value = ''; }} onDragEnter={e => { if (e.dataTransfer.types.includes('Files')) e.currentTarget.value = ''; }}
+          onChange={e => { const next = e.currentTarget.files?.[0] ?? null; clearInvalid('file'); void inspect(next); }} /></label>
       <p id="import-file-help" className="ops-muted">{c.fileHelp}</p>
       {(fileError || invalidFields.file) && <p id="import-file-error" className="import-field-error">{fileError ? errorText(error, c) : invalidFields.file}{filePositionText && ` ${filePositionText}`}</p>}
       {currentBatch?.canResume && <p className="import-resume-note">{c.resumeHelp}</p>}

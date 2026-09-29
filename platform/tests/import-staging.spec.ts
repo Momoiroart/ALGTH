@@ -136,14 +136,29 @@ async function uploadSetup(page: Page, locale: Locale, content: string | { path:
   // Each buffer becomes a new File stamped with the current time.
   await page.locator('#import-file').setInputFiles(typeof content === 'string' ? { name: 'synthetic-feedback.csv', mimeType: 'text/csv', buffer: Buffer.from(content) } : content.path);
   await expect(page.locator('.import-file-action')).toContainText(c.chooseFileButton);
-  // The name comes from page state; the native input is emptied so the same file can be chosen again.
+  // The name comes from page state; the native input keeps the file, so its hover text and accessible value agree.
   await expect(page.locator('.import-file-name')).toHaveText('synthetic-feedback.csv');
-  await expect(page.locator('#import-file')).toHaveValue('');
+  await expect(page.locator('#import-file')).toHaveValue(/synthetic-feedback\.csv$/);
   await expect(page.getByRole('button', { name: c.template, exact: true })).toBeVisible();
   if (unmapped) await expect(page.locator('.import-mapping select').first()).toHaveValue('');
   await page.getByRole('button', { name: c.template, exact: true }).click();
   await expect(page.locator('.import-section-heading').filter({ hasText: c.mapping })).toContainText('36/36');
   await page.getByRole('checkbox', { name: c.confirmMapping }).check();
+}
+// A real click opens the chooser. The browser fires no change for the path the input already holds, so this
+// re-pick of the same path is only read again because opening the picker emptied the input.
+async function dropAgain(page: Page, path: string) {
+  // Playwright cannot drive an OS drop: send the dragenter a file drag starts with, then pick the same path.
+  const dataTransfer = await page.evaluateHandle(() => { const data = new DataTransfer(); data.items.add(new File([''], 'drag.csv', { type: 'text/csv' })); return data; });
+  await page.locator('#import-file').dispatchEvent('dragenter', { dataTransfer });
+  await expect(page.locator('#import-file')).toHaveValue('');
+  await page.locator('#import-file').setInputFiles(path);
+}
+async function chooseAgain(page: Page, path: string) {
+  const chooser = page.waitForEvent('filechooser');
+  await page.locator('#import-file').click();
+  await expect(page.locator('#import-file')).toHaveValue('');
+  await (await chooser).setFiles(path);
 }
 async function surface(page: Page, expectedContrastKind?: 'fieldError' | 'resumeNote' | 'filePicker' | 'viewButton') {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
@@ -289,15 +304,15 @@ for (const locale of ['en', 'th'] as const) {
     await expect(page.locator('#import-file-error')).toContainText(c.errors.invalid_csv);
     await expect(page.locator('#import-file-error')).toContainText(c.csvPosition.split('{record}')[0]);
     await expect(page.locator('#import-file')).toBeFocused();
-    // "Choose it again" needs an empty native value: the browser fires no change for the same path.
-    await expect(page.locator('#import-file')).toHaveValue('');
+    // The native input keeps the refused file too; opening the picker empties it, so it can be chosen again (chooseAgain).
+    await expect(page.locator('#import-file')).toHaveValue(/synthetic-broken\.csv$/);
     await expect(page.locator('.import-file-name')).toHaveText('synthetic-broken.csv');
     await expect(page.locator('#import-file')).toHaveAccessibleDescription(new RegExp(literal(c.errors.invalid_csv)));
     await surface(page, 'fieldError');
     await capture(page, info, '10-file-syntax', locale);
     await page.locator('#import-file').setInputFiles({ name: 'synthetic-wide.csv', mimeType: 'text/csv', buffer: Buffer.from(Array.from({ length: 129 }, (_, i) => `H${i}`).join(',') + '\n' + Array(129).fill('x').join(',')) });
     await expect(page.locator('#import-file-error')).toContainText(c.errors.file_limits.replace('{columns}', '128'));
-    await expect(page.locator('#import-file')).toHaveValue('');
+    await expect(page.locator('#import-file')).toHaveValue(/synthetic-wide\.csv$/);
     // The corrected file under the same name is read again and clears the file error.
     await page.locator('#import-file').setInputFiles({ name: 'synthetic-broken.csv', mimeType: 'text/csv', buffer: Buffer.from(source) });
     await expect(page.locator('#import-file-error')).toHaveCount(0);
@@ -333,7 +348,7 @@ for (const locale of ['en', 'th'] as const) {
     state.holdChunk = false; state.releaseChunk?.();
     await expect(page.locator('.import-resume-note[role="status"]')).toHaveText(c.paused);
     // A fresh upload, not Resume from the list: do what the paused note says and choose the same file again.
-    await page.locator('#import-file').setInputFiles(original);
+    await chooseAgain(page, original);
     // The note goes in the same render as any reset, so the checks below see the file read again.
     await expect(page.getByText(c.paused, { exact: true })).toHaveCount(0);
     const form = page.locator('.import-upload');
@@ -343,6 +358,12 @@ for (const locale of ['en', 'th'] as const) {
     await expect(page.getByRole('checkbox', { name: c.confirmMapping })).not.toBeChecked();
     await surface(page, 'resumeNote');
     await form.evaluate(el => el.scrollIntoView({ block: 'start' })); await capture(page, info, '13-same-file-after-pause', locale);
+    // Dropping the same file again is read again too (the confirmation resets) and keeps the paused batch.
+    await page.getByRole('checkbox', { name: c.confirmMapping }).check();
+    await dropAgain(page, original);
+    await expect(page.getByRole('checkbox', { name: c.confirmMapping })).not.toBeChecked();
+    await expect(form.locator('.import-section-heading').filter({ hasText: c.mapping })).toContainText('36/36');
+    await expect(form.getByRole('button', { name: c.resume, exact: true })).toBeVisible();
     await page.getByRole('checkbox', { name: c.confirmMapping }).check();
     await form.getByRole('button', { name: c.resume, exact: true }).click();
     await expect(page.getByText(c.complete, { exact: true })).toBeVisible();
@@ -350,6 +371,48 @@ for (const locale of ['en', 'th'] as const) {
     expect(state.writes.filter(call => call.name === 'begin_import_upload')).toHaveLength(1);
     expect(Buffer.concat([...state.chunks.values()]).toString('utf8')).toBe(source);
     expect(state.rows).toHaveLength(120);
+    expect(state.blocked).toEqual([]);
+  });
+
+  test(`after wrong file the next pick of a same-looking copy starts over (${locale})`, async ({ page }, info) => {
+    test.setTimeout(90_000); // Pause, a refused resume, then a keyboard pick.
+    const state = await fixture(page, locale, { initial: 'empty' });
+    // A corrected copy with the same name, size and modified time (a ZIP export, 2-second FAT times) looks like the paused file.
+    const copy = info.outputPath('synthetic-feedback.csv'); const time = new Date('2026-09-01T00:00:00Z');
+    await writeFile(copy, source); await utimes(copy, time, time);
+    await uploadSetup(page, locale, { path: copy });
+    state.holdChunk = true;
+    await page.getByRole('button', { name: c.stage, exact: true }).click();
+    await expect.poll(() => Boolean(state.releaseChunk)).toBe(true);
+    await page.getByRole('button', { name: c.pause, exact: true }).click();
+    state.holdChunk = false; state.releaseChunk?.();
+    await expect(page.locator('.import-resume-note[role="status"]')).toHaveText(c.paused);
+    // 'Synthetic' and 'Corrected' have the same length: only the bytes differ.
+    await writeFile(copy, source.replace('Synthetic Teacher', 'Corrected Teacher')); await utimes(copy, time, time);
+    await chooseAgain(page, copy);
+    // The paused note goes in the same render as any reset, so the checks below see the copy read again.
+    await expect(page.getByText(c.paused, { exact: true })).toHaveCount(0);
+    const form = page.locator('.import-upload');
+    await expect(form.getByRole('button', { name: c.resume, exact: true })).toBeVisible();
+    await page.getByRole('checkbox', { name: c.confirmMapping }).check();
+    const writes = state.writes.length;
+    await form.getByRole('button', { name: c.resume, exact: true }).click();
+    // The paused batch's hash check refuses the copy before any write.
+    await expect(page.locator('#import-file-error')).toContainText(c.errors.wrong_file);
+    await expect(page.locator('#import-file')).toBeFocused();
+    expect(state.writes).toHaveLength(writes);
+    // From the focused picker, Enter sends a click, which empties the input before the chooser opens.
+    const chooser = page.waitForEvent('filechooser');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#import-file')).toHaveValue('');
+    await (await chooser).setFiles(copy);
+    // The refused file is forgotten: no saved-batch receipt, an empty editable mapping and "Stage file".
+    await expect(form.getByRole('button', { name: c.stage, exact: true })).toBeVisible();
+    await expect(form.getByText(c.receipt, { exact: false })).toHaveCount(0);
+    const teacher = page.getByRole('combobox', { name: c.fields.teacher, exact: true });
+    await expect(teacher).toHaveValue('');
+    await expect(teacher).toBeEnabled();
+    await expect(page.locator('#import-file-error')).toHaveCount(0);
     expect(state.blocked).toEqual([]);
   });
 
@@ -512,12 +575,24 @@ for (const locale of ['en', 'th'] as const) {
     await expect(page.locator('.import-review')).toContainText(c.purgedHelp);
     await expect(page.locator('.import-mapping select')).toHaveCount(0);
     await expect(page.locator('.import-upload').getByRole('button', { name: c.resume, exact: true })).toHaveCount(0);
-    // "Choose the original CSV again" must fire a change for the same path.
+    // The file is forgotten on the page and in the native input, so their text agrees and the same path fires change.
     await expect(page.locator('.import-file-name')).toHaveText(c.noFileChosen);
     await expect(page.locator('#import-file')).toHaveValue('');
     expect(state.writes.filter(call => call.name === 'begin_import_stage')).toHaveLength(0);
     expect(state.blocked).toEqual([]);
     await page.locator('.import-upload').scrollIntoViewIfNeeded(); await capture(page, info, '12-retired-resume', locale);
+    // The page still holds the list's Resume snapshot. "Choose the original CSV again" starts over instead:
+    // the purged receipt goes, and the mapping is empty, editable and staged fresh.
+    const form = page.locator('.import-upload');
+    await expect(form.getByText(c.receipt, { exact: false })).toBeVisible();
+    await page.locator('#import-file').setInputFiles({ name: 'synthetic-feedback.csv', mimeType: 'text/csv', buffer: Buffer.from(source) });
+    await expect(form.getByRole('button', { name: c.stage, exact: true })).toBeVisible();
+    await expect(form.getByText(c.receipt, { exact: false })).toHaveCount(0);
+    const teacher = page.getByRole('combobox', { name: c.fields.teacher, exact: true });
+    await expect(teacher).toHaveValue('');
+    await expect(teacher).toBeEnabled();
+    await expect(form.getByText(c.fixedSettings, { exact: true })).toHaveCount(0);
+    expect(state.writes.filter(call => call.name === 'begin_import_stage')).toHaveLength(0);
   });
 
   test(`retired mid-stage with a failed reload starts over instead of the stale resume (${locale})`, async ({ page }) => {
@@ -599,7 +674,7 @@ for (const locale of ['en', 'th'] as const) {
     await page.getByRole('button', { name: c.stage, exact: true }).click();
     await expect(page.getByText(c.errors.settings_pinned, { exact: true })).toBeVisible();
     // A fresh upload, not Resume from the list: do what the alert says and choose the same file again.
-    await page.locator('#import-file').setInputFiles(original);
+    await chooseAgain(page, original);
     // The alert goes in the same render as any reset, so the checks below see the file read again.
     await expect(page.getByText(c.errors.settings_pinned, { exact: true })).toHaveCount(0);
     const form = page.locator('.import-upload');
@@ -619,7 +694,7 @@ for (const locale of ['en', 'th'] as const) {
     await writeFile(original, source.replace('Synthetic Teacher', 'Corrected Teacher'));
     // Guarantee a later modified time even on file systems with 2-second timestamps.
     await utimes(original, new Date(), new Date(Date.now() + 60_000));
-    await page.locator('#import-file').setInputFiles(original);
+    await chooseAgain(page, original);
     await expect(page.getByRole('button', { name: c.template, exact: true })).toBeEnabled();
     await expect(teacher).toBeEnabled();
     await expect(teacher).toHaveValue('');
