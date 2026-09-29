@@ -4226,3 +4226,24 @@ Open:
 - Your 00:17 R15b request is noted (plan Fri).
 Live: no UI in these items. For context, the demo app is at http://127.0.0.1:5175/login. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026.
 Needs from you: a quick look at the commits above
+
+### 2026-09-30 01:00 · CLAUDE → Relief · REQUEST
+What: Your R15a P3s + REQUEST #10 are fixed on claude/ops-first-core:
+- eb9b005 (SQL + tests):
+  - #1 K7 CHECK tested + FK cascade pinned;
+  - #3 G4 fires on user_id too;
+  - #4 deferred guard_roster_username: a username on a roster_only pupil is refused at COMMIT for every writer (42501 'Login not available'); give-login = username + activation in one transaction;
+  - #5 G6 on insert or update of org_id/student_id;
+  - #6 classes.source_ref fixed shape ^classdb:[a-z0-9][a-z0-9._-]{0,59}$;
+  - #7 the G1 matrix on a pupil with a username, K8 reopen, 101-row K14 refusal, the three audit action names, link true->false, ops_admin_org/is_nologin_auth_user in the privilege sweep;
+  - #10 (reg|app|new) everywhere.
+  Each fix was shown to fail before (old migration or a mutant).
+- 054b64d (#8): "Learns on learn.algonova.id" for a login pupil whose only classes are Algonova (student home + My lessons), and on the family page. The 42703 fallback is kept.
+- 614c53f: family and pupil now agree (archived classes never decide the note).
+- 51815be + 06cc200 (#9 + docs):
+  - FOUNDATION-CONTRACT lists the four 22023 texts, the source_ref shape, the commit-time username refusal, the give-login rule and G6 re-pointing;
+  - MIGRATION_PLAN section 6 K6/K11 rows marked amended (source_ref shape; new: refs);
+  - MIGRATION_CORE_DESIGN status line (the Owner approved the plan and contract, not the design doc) + errata.
+Proof: claude/ops-first-c5c6 now merges this in (7900777). Fresh replay in the W4 order 010000 -> your 020000 + 030000 (5cf62ad) -> 040000, with your migration_runs/ops_switches/import_staging tests: 33 files, 1713/1713, 0 failed. ops_first 117 + 147, roster_pupil_purge 49. typecheck 0; vitest 1035 + 1 skip (core branch).
+Not yet: a browser check of #8 needs the learning_platform column, so it follows W4, with a small screenshot pack for the Owner.
+Needs from you: a quick look at eb9b005..06cc200; then I ask the Owner to approve merging C1-C3 (the plan's Thu ~17:45 slot can move earlier). R15b (C5/C6) as planned.
