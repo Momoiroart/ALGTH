@@ -255,13 +255,22 @@ test('phone: Shift+Tab never hides a working-space box under the sticky headers;
     const part = mark.getBoundingClientRect(); const left = box.getBoundingClientRect().left + box.clientLeft;
     return Math.max(0, Math.round(left - part.left), Math.round(part.right - (left + box.clientWidth)));
   });
-  let steps = 0; let line7 = 0;
+  const codeBox = replay.locator('.trace-replay-code .trace-code-lines');
+  const scrolled = () => codeBox.evaluate(box => box.scrollLeft);
+  let steps = 0; let line7 = 0; let sideways = 0;
   while (await next.isEnabled() && steps < 30) {
     await next.click(); steps++;
     await expect.poll(cut).toBe(0);
     if (await replay.locator('.trace-replay-code li[aria-current="step"] .trace-ln').textContent() === '7') line7++;
+    // ch1++ really needs the sideways scroll here, so the check above cannot pass by fitting (a font or gutter change).
+    if (await replay.locator('.trace-replay-code mark').textContent() === 'ch1++') { sideways++; expect(await scrolled()).toBeGreaterThan(0); }
   }
   expect(line7).toBeGreaterThan(1);
+  expect(sideways).toBeGreaterThan(0);
+  // Back at step 0 there is no running part: the box returns to the start and the line numbers show again.
+  await page.keyboard.press('Home');
+  await expect.poll(scrolled).toBe(0);
+  await expect(codeBox.locator('li').first().locator('.trace-ln')).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Escape');
   expect(errors).toEqual([]);
 });

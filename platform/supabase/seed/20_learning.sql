@@ -126,7 +126,9 @@ insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state
 -- A database seeded before batch 3a still has older numbers (the inserts above never overwrite a row): batch 1's
 -- (2564 Q2 3, 2566m Q7/Q6 4/5, 2563 Q2/Q3 6/7) or batch 2's (2566m 10/11, 2563 12/13). Move those five lessons to the
 -- final teaching order above. Idempotent; a no-op on a fresh seed. The local live database was renumbered to 1..13 in
--- the 29 Sep 11:31 window (Owner-approved, TEAM_CHAT 29 Sep); batch 3a's window moves 2566m and 2563 to 13..16.
+-- the 29 Sep 11:31 window (Owner-approved, TEAM_CHAT 29 Sep); batch 3a's live window moves 2566m and 2563 to 13..16
+-- once the Owner approves it. This UPDATE runs on every seed, so a later renumbering must change these numbers too
+-- (courses/posn/src/trace-data.test.ts checks them against lesson.order).
 update public.lessons set sort_order=v.sort_order from (values
   ('f1300000-0000-4000-8000-000025640002'::uuid,'posn-2564-q2',8),
   ('f1300000-0000-4000-8000-000025661007'::uuid,'posn-2566m-q7',13),
