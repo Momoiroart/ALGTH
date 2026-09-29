@@ -3689,3 +3689,7 @@ What: The five CSV files in data/ are exports from the school's current database
    (b) Delete it now.
 Needs from Owner: reply "accept recommendations", or give the numbers you want to change. The parent consent wording and the September 2569 Classbook pay totals come later.
 Next: once approved, Relief drafts one page of data rules and sets up item 1 before any real upload.
+
+### 2026-09-29 18:12 · Owner → ALL · ANSWER
+as Recommendation but do not delete files. keep it for migration, my boss tend to want to transfer from old system t our platform.
+in mean time maybe in 3-5 days or week. so preparing for immediet transfer is must.
