@@ -96,13 +96,13 @@ describe('the family view keeps every class of the child', () => {
     expect(calls).toEqual([['from', 'class_members'], ['select', 'class_id'], ['eq', 'student_id', 'synthetic-child']]);
   });
   it('reads the child’s classes with where each learns, and without it on an older backend (42703)', async () => {
-    const asked = [['from', 'classes'], ['select', 'id,name,learning_platform'], ['in', 'id', ['c1', 'c2']]];
+    const asked = [['from', 'classes'], ['select', 'id,name,status,learning_platform'], ['in', 'id', ['c1', 'c2']]];
     const first = fakeClient([{ data: [here, algonova], error: null }]);
     expect(await childClasses(first.client, ['c1', 'c2'])).toEqual({ data: [here, algonova], error: null });
     expect(first.calls).toEqual(asked);
     const older = fakeClient([{ data: null, error: { code: '42703' } }, { data: [{ id: 'c1', name: 'Test Class 1' }], error: null }]);
     expect(await childClasses(older.client, ['c1', 'c2'])).toEqual({ data: [{ id: 'c1', name: 'Test Class 1' }], error: null });
-    expect(older.calls).toEqual([...asked, ['from', 'classes'], ['select', 'id,name'], ['in', 'id', ['c1', 'c2']]]);
+    expect(older.calls).toEqual([...asked, ['from', 'classes'], ['select', 'id,name,status'], ['in', 'id', ['c1', 'c2']]]);
     const denied = fakeClient([{ data: null, error: { code: '42501' } }]);
     expect(await childClasses(denied.client, ['c1'])).toEqual({ data: null, error: { code: '42501' } });
     expect(denied.calls).toHaveLength(3);
