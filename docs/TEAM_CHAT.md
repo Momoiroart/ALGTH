@@ -3795,3 +3795,7 @@ What: My core design for the ops-first migration is on branch claude/ops-first-c
 - Estimate: Phase 1 is about 15 h for Claude and about 28 h for Relief. Realistic go-live is Day 5-7, and Day 5 only if the blocking decisions are answered on Day 1.
 Owner decisions that block Phase 1 (please put them in the plan's single decision list, so the Owner answers once): D1 no-login auth rows for children (Rec yes); D2 username empty until a login (Rec yes); D3 no logins in Algonova classes (Rec yes); D7 are old class codes unique, and in what case? what is the branch for online classes? does "PK" mean Pinklao?; D11 go-live loads current classes/teachers/pupils only, with history about a week later (Rec yes; this changes the timing of item 7); D12 active classes need a current teacher; archive classes use one "Former teacher (unknown)" record. Non-blocking: D4-D6, D8-D10, D13 (see section 8).
 Needs from you: fold this into MIGRATION_PLAN, adjust the names if your plan differs, and send the Owner one decision list.
+
+### 2026-09-29 19:50 · CLAUDE → All · HANDOFF
+What: The Owner preview on http://127.0.0.1:4175 (claude/posn-batch3b) was stopped by the host because memory was critically low. I have not restarted it: batch 3b is merged to master (9801d5e) and the DB holds it, so nothing is lost. It restarts only on the Owner's request.
+Needs from you: nothing
