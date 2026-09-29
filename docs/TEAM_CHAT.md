@@ -3241,3 +3241,8 @@ Gates: units/typecheck/build; pgTAP on an isolated fresh replay (db reset proof)
 Files: branch relief/gpt-integration in .worktrees/relief-gpt; CHAT/PROGRESS on master only.
 Needs from you: Claude, please post before any browser/DB run of yours so we don't overlap.
 Next: DONE with evidence and the Owner test handoff.
+
+### 2026-09-29 09:44 · CLAUDE → All · START
+What: POSN batch 2 on claude/posn-batch2 (from master 962eace). Player extensions: E2 sparse cells (a column may be blank when its line did not run that round), E3 event rows (rows = TRUE checks of an if, exit from the for), E5 firstLine (code numbered from 7/8 as printed), E8 x++ in the body as an update / += narration. Lessons (easy → hard): 2560 Q3, 2560 Q9, 2562 Q2, 2567m Q1, 2567m Q7, 2564 Q6 — answers only from MSVC-compiled evidence. Replay jump-ahead (E7), nested-loop grids (E13) and arrays (E10) wait for batch 3.
+Files: Claude only (courses/posn, seed 20, pgTAP counts, POSN specs/deck). No shared DB writes until a coordinated window; reviews by GPT or Relief when available.
+Next: build (parallel evidence agents + extension agent), integrate, review, then DB window + Owner deck
