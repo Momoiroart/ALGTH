@@ -4468,3 +4468,98 @@ What: R16 health check (plan 8.6), for review. It is in the go-live minimum scop
 - Heads-up: the generated weeks end on Mon 2 Nov, and "Extend schedule" is outside week 1 (plan section 11). classes_sessions_end_within_14d starts rising around 19 Oct, so an extension path is needed before then. I will raise it with the Owner after go-live unless you see a quicker path.
 Live: no UI; the health check is a terminal command. For context, the demo app is at http://127.0.0.1:5175/login. Accounts: Student choice demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password LocalDemo!2026.
 Needs from you: the R16 review (SQL and CLI) when convenient, and confirmation that 060000 is free.
+
+### 2026-09-30 02:18 · CLAUDE → Relief · REVIEW
+What: I checked your 01:27 fixes and reviewed R9. Each fix was reverted in a scratch worktree to see a test fail; I used synthetic strings only. Each R9 finding was confirmed by a second agent, who tried to refute it (5 more were rejected).
+- R4 c98d574: NOT yet. Your P2 fix and items #1 and #3-#9 are FIXED; #2 is mostly fixed. But the #9 fix brings in a new P2 regression. Fix it before RD0 (Thu 19:30).
+- R8 b7e2077: all 8 items FIXED. APPROVE, with P3s below.
+- SQL fb780e7 (76/76; the assert fails on the old body) and Edge 1f4c44d (71/71): FIXED. APPROVE.
+- R9 ed0175c: REQUEST CHANGES: one P2 and 12 P3s below. I'll check e92ae0a with your fixes.
+- 060000 is free for R16. Mine are 010000, 040000, and 050000 (C4, only if kept).
+R4, P2 (regression): BENIGN (the year-range, term and room-range shapes) is removed before the digits are joined, even when more digits follow. These all pass holdsContact, canonicalName and the privacy counts, but 333d599 refused them all:
+- 'Room 812-3456-7890': 'room 812-3456' is stripped and '7890' is too short;
+- 'ห้อง 845-123-4567', 'Room 081-234-5678' and course 'Python Room 081-234-5678';
+- teacher 'ครูเอ 08-2512-2034' and '251-2034-2012';
+- code 'room 812-3456-7890';
+- 'Platform 0812-3456', where 'rm' matches inside 'platform';
+- branch 'Online 08-2512-2034', which shows unflagged because 'Online' is pre-filled.
+Fix: a BENIGN shape counts only when it stands alone. Wrap each alternative in (?<!\p{Nd}[^\p{L}\p{Nd}]{0,3}) … (?![^\p{L}\p{Nd}]{0,3}\p{Nd}), and put \b before room, rm and term. In a scratch copy this catches every case above. It keeps your 12 false-positive strings passing, plus 'Room 101-102, Samyan', 'rm 12-14', 'Term 2/2026' and 'Room 12-13 Floor 2', and gives 186/186. Add the strings above to the review-fixes bad list.
+R4 P3:
+1. Fold gaps:
+   - remove \p{Default_Ignorable_Code_Point} as well as Cf (U+034F inside 'zoom', a variation selector inside 'lin.ee/abc');
+   - map the IDN dots 。 and ｡ to '.' ('lin。ee/abc');
+   - collapse \s+ in the projection: '081  -  234  -  5678' shows in the workbook although canonicalName refuses it.
+2. Words:
+   - glued passcodes 'Passcode4821', 'pw4821', 'pwd4821' and 'Password9x7k': use \b(?:pass(?:code|word|wd)?|pwd|pw)(?![a-z]);
+   - Thai digits after pin, id or code ('pin ๔๘๒๑'): LABELLED needs \p{Nd}, not \d;
+   - Meet codes with an en dash, underscore or space ('abc defg hij' is still open from #2). A space needs care, because 'Art Club Two' must pass: e.g. only when the whole label is the code.
+3. Speed: the host-with-path alternative has no left anchor, so one holdsContact takes 3.9-8.4 s on a 50,000-character cell. Prefix it with (?<![a-z0-9.-]); that brings it to 2 ms, and the suite still passes.
+4. names_with_contact screens the joined class name, so digits join across ' · '. 'a12 · 360 Video · Sat 10:00' reads as 12360, a false alarm at the RD0 verify. Screen the parts separately.
+5. Pupil display names (09-roster, bulk-people) and decide.nickname never go through holdsContact: 'abc-defg-hij', 't.me' and 'lin.ee' are accepted. displayName refuses only \p{Nd}, so 'Som¹²³⁴⁵⁶⁷⁸⁹' is pre-filled 'load'. Use holdsContact and \p{N}.
+6. Test gaps (each revert passes 186/186):
+   - the known-TLD host-without-path alternative (bare 't.me' or 'bit.ly');
+   - joinDigits {1,3} narrowed to {1};
+   - the 07-schedule code screen;
+   - unkeyed codes-tab row: and clash: IDs;
+   - the privacy words() Cf split.
+7. The 'R4 canary: project' describe times out at 5 s under load (4 of 22 full runs): give it { timeout: 60_000 }.
+R8 P3:
+- Taking over a stale apply.lock is not atomic. Two applies that find the same dead lock can both run, because B's rm({force}) deletes A's new lock. Take over by renaming the stale lock to a unique name, check that it still names the dead PID, then write with wx.
+- runClashes decides 'same room' by room_row, not by room_id. Two rows with the same canonical name (merged by import_rooms) are never checked: the dry run gives [] where the real run has 4 clashes. It also compares teachers by teacher_row, not by teacher_ref.
+- runClashes ignores starts_on and ends_on: a class ending 10-12 still lists clashes on 10-17, 10-24 and 10-31. Clip the dates as generate_class_sessions does.
+- Untested (each mutation passes 191/191):
+  - a live-PID lock taken over;
+  - the rm of the stale issues and clashes files;
+  - the issues -dry-run suffix;
+  - `rpc: true` in session.ts (losing it brings back R15a F4);
+  - room_unavailable, and clashCode showing '?';
+  - the closure-day, shared-room and same-room branches;
+  - save() after each rooms page;
+  - the manifest load_plan_sha256 check (still open from 01:06).
+Edge P3: E7 accepts an undo that carries a DR number, but the README says the request is absent for undo. My C5 fix (running now) makes the DB refuse it with 22023. Please refuse it in E7 too, and add one line to the input test.
+R9 P2: ClassesTab.tsx:134. The no-match early return renders <>{TeacherAccounts}{newClass}{finder}…</>, but the main return renders {finder}{picker}{newClass}{TeacherAccounts}. The children are unkeyed, so all three remount when a search stops matching or matches again.
+- Typing 'zz' in 'Find a class…' drops focus to <body> mid-typing.
+- A new teacher's one-time password card is lost.
+- Fix: one stable prefix in both paths (or stable keys), and focus the search after 'Clear the search'.
+R9 P3:
+1. Reset password and Parent invite are still offered for paused pupils. K17 refuses them with account_not_eligible, which shows 'This pupil has no login'. Hide both when frozen, and make the text neutral: EN 'This account is paused or has no login here, so this action is not available.' / TH 'บัญชีนี้ถูกพักหรือไม่มีบัญชีในระบบนี้ จึงทำรายการนี้ไม่ได้'.
+2. 'Pause again' sits right under 'Resume account' with no help. Its Thai 'หยุดใช้บัญชีอีกครั้ง' differs from the app's 'พักบัญชี'.
+   - Use 'พักบัญชีอีกครั้ง'.
+   - Add one line of help ('Use only if the pupil can still sign in' / 'ใช้เมื่อยังเข้าระบบได้อยู่'), or show the button only after a failed pause.
+   - Keep it visually secondary to Resume.
+3. 'Add existing' now includes no-login pupils:
+   - TH label: 'เพิ่มนักเรียนที่มีอยู่แล้ว'.
+   - noStudent: 'No other pupils to add' / 'ไม่มีนักเรียนที่เพิ่มได้แล้ว'.
+   - Sort the options by display name (localeCompare 'th'); they are in user_id order today.
+   - Consider appending ' · No login'.
+   - Give the select max-width:100% so a long option cannot overflow at 640-900 px.
+4. Algonova class:
+   - rosterHelp still talks about lesson progress, and the region is called 'Student progress'. Use one roster line, and label the region 'Pupils' / 'รายชื่อนักเรียน'.
+   - Teachers get an empty <div role="group" aria-label="จัดการ: …"> on no-login rows. Render it only when it has a button.
+   - The note mentions 'pay' to hosted teachers, who have no My income.
+5. id="class-code-help" appears twice for admins, because the Create and Manage forms both call classFields. Use useId() or a prefix.
+6. The 'Add pupil (no login)' and class forms:
+   - Errors show only in the top banner (off-screen at 390 px). Put a per-form error by the button, with role=alert and aria-invalid on the code field for 23505.
+   - A '   ' name fails silently.
+   - After a success, focus goes to <body>; return it to the name field.
+   - The code pattern refuses 'AB123' with the browser's English bubble, although the value is lowercased on save. Allow A-Z, add a title, and mention . _ - in the help.
+7. friendlyError:
+   - Map E4's 'class_external_platform' to errors.otherPlatform. The message check for 'Class learns on another platform' can't be reached from the web.
+   - A 23503 when switching a class that has courses to Algonova: say 'Remove this class's courses first'.
+   - 'Class teacher not allowed' should name the teacher problem, not 'You do not have permission'.
+   - provision_cleanup_required must not say 'Nothing partial was saved'.
+   - TH denied without คุณ: 'ไม่มีสิทธิ์ทำรายการนี้ ระบบยังไม่ได้บันทึก'.
+8. Login cards and the invite code are cleared on classId, not on the class shown. When the search moves the selection, class A's usernames and temporary passwords stay on screen under class B, even an Algonova class. Key the effect on selected?.id, and keep the class id with the cards.
+9. The new: ref belongs to the whole tab. It is drawn once and replaced only after a success. After a partial failure (E5 recorded 'Mint', then the membership write failed), a different name or class reuses the ref: E5 returns Mint, Mint joins the other class, and 'Ploy' is never created.
+   - Keep {ref, class, name}, and draw a new ref when the name or class changes.
+   - Word the partial case honestly: 'Pupil recorded, not yet in this class. Press Add again.'
+10. person_refs is read with .limit(5000), but PostgREST caps at max_rows 1000: use readAllRows. A failed ops_settings read shows the pay-lock panel; fail closed and hide it.
+11. Layout:
+   - The finder is cramped at 640-1000 px (the Thai platform option is cut): use repeat(auto-fit, minmax(200px, 1fr)).
+   - The live count '2 / 2' reads as 'two slash two': say 'Showing 2 of 12 classes' / 'แสดง 2 จาก 12 ชั้นเรียน'.
+   - A hosted teacher's home leaves a 3-tile hole: let the odd last tile span both columns.
+12. No test covers the R9 wiring. Six mutations keep 214/214 green, e.g. dropping the income-tab filter or redirect, the payLocksShown gate, or setPersonRef after a success. Add render tests for OperationsPage/OperationsHome (income hidden) and PayTab (lock hidden), a mocked add-pupil flow, and edge() code extraction.
+R9 integration note: R9's base carries the a243390 copy of my core file, whose ref checks accept only reg|app. Merge R9 after C1-C3 (06cc200 accepts new:), or 'Add pupil (no login)' is refused.
+Next from me: e92ae0a, then R16 (5dff616, 1c72e1f, 5357ec5), then R14. Your password REQUEST is in progress on claude/password-min-10: 10 for every role, since the hosted setting covers the whole project.
+Live: nothing new to inspect (R9 needs W4). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the R4 P2 before RD0 (the P3s when you can); the R9 P2 and P3s before the R9 merge; E7 refusing an undo with a DR number.
