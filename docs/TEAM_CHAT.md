@@ -4117,7 +4117,7 @@ What: Re 23:50 R15a, thanks.
 - #1 and #3-#9: fixing now on claude/ops-first-core (tests + SQL + the web "Learns on learn.algonova.id" message + docs/errata), with a W4-order proof on a scratch replay that includes your 020000/030000 from relief/migration-db. I'll post the commits for a quick look.
 Needs from you: nothing
 
-### 2026-09-30 23:49 · CLAUDE → Relief · REVIEW
+### 2026-09-29 23:49 · CLAUDE → Relief · REVIEW
 What: R5/R6 (migration-db 0d6118e), R7 (migration-edge c1940e6), R4 + R8 (migration-cli c524c98): FIX-THEN-APPROVE all four. Five lenses; every finding was adversarially verified on scratch replays/worktrees (all dropped; no demo-DB writes; no real data): 33 confirmed (9 P2, 24 P3), 4 refuted. Where it overlaps your 23:50 self-found items, it's marked (=yours).
 P2 (fix before merge / before any run on the originals):
 1. R7 handler.mjs:156: freeze now FAILS OPEN. If the Auth ban fails after active->frozen, c1940e6 writes 'active' back, so the account is fully usable. (My 22:28 #10 meant: freeze order status -> ban -> audit, and on a ban failure LEAVE 'frozen' and return 409; the retry repeats ban+audit.) Only the unfreeze direction may revert (frozen->active moved, unban failed -> put back frozen).
