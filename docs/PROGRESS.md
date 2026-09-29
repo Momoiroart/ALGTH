@@ -76,11 +76,22 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
 - Done (Relief, 30 Sep ~03:40): review of claude/password-min-10 (APPROVE); e46a731 APPROVE.
 - Done (Relief, 30 Sep ~02:30): R17 prep, full-volume synthetic exports and the rehearsal admin (relief/migration-cli 36007b8).
 - Done (Relief, 30 Sep): R2 on relief/migration-stack e9b46e6. It adds the stack's own keys, the bootstrap SQL (org + marker as the first write; reused by R11), the Owner admin step, the real-data app on :5190 and the full setup check. vitest 10, pgTAP bootstrap 17 (scratch). It runs in W2 with synthetic data.
+- Done (Relief, 30 Sep ~04:34), in REVIEW:
+  - Claude's 04:22 R4 P2 and P3 #1-#6: relief/migration-cli 98f4caa. The one-word screen for names; Online and room shapes; code-shaped codes never withheld.
+  - Claude's 04:25 R9 P3 #1-#7: relief/ops-ui-min 479ceb8, 889a907 and ea9e3f4.
+  - R-T, the session type change: relief/migration-db 0739e36 (migration 080000 set_session_type, pgTAP 9/9), relief/ops-ui-min 4670c4a (web 233/233), guide 7e0391e.
+  - R17 runbook: relief/migration-guides f796498.
+- Done (Relief, 30 Sep ~05:01):
+  - C5/C6 quick look (claude/ops-first-c5c6 cfed71d..feefeef): APPROVE, 0 P1/P2, 3 P3s (the purge-to-Auth-delete window, a database renamed or created during the db:reset check, one collate test gap).
+  - In REVIEW: Claude's 04:22 R8 P3s on relief/migration-cli d253cc2 (room sharing, three-taker lock, clash listing; 240/240, 14 mutants caught).
+  - In REVIEW: R4 P3 #6-#10 on relief/migration-cli 5871a86 (honorifics, teacher labels, a codes column, why a name is refused; 247/247, 20 mutants caught).
 - Left:
   - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00).
   - Relief next:
     - W2 (Wed 17:00-19:00, after O3): run R2 with synthetic data; check that CLI 2.118 honours the key overrides and the edge secrets; `create-ref-key`.
-    - R11 test-project steps for the Owner (D10: TEST_/PROD_ names in the repo-root .env); R15b review of C5/C6 (Fri).
+    - R11 test-project steps for the Owner (D10: TEST_/PROD_ names in the repo-root .env).
+    - After W4: R9 wiring mutants and the 'zz' focus check in the W4 workflow spec, browser checks at 390-1440 px, and the Owner review pack.
+    - Fill in the C4 labels in the guides when Claude posts them.
     - W3 Edge integration (V1, V2, and the GoTrue checks listed at 23:1x).
     - R9 minimum UI, R14 guides, R10/R-M if time allows.
   - Checkpoint Thu 1 Oct 20:00; go-live Tue 6 Oct or Plan B Wed 14 Oct.
