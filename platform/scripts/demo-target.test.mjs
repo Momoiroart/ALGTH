@@ -32,11 +32,13 @@ const SECRET = 'SYNTHETIC_PRIVATE_VALUE';
 // `docker ps` names: the demo stack's containers and one that is not Supabase's.
 const RUNNING = [CONTAINER, 'supabase_kong_demo-stack', 'synthetic-unrelated'];
 
-// A fake Docker CLI. psql calls answer the database list (LIST_DATABASES_SQL) with `databases`, and the marker
-// check with markers[<database>] or `marker`.
-function fakeDocker({ ports = PORTS, marker = '0\n', markers = {}, names = RUNNING, databases = 'postgres\n',
-  inspectFails = false, psqlFails = false, psFails = false, listFails = false } = {}) {
+// A fake Docker CLI. psql calls answer the database list (LIST_DATABASES_SQL) with `databases` (a string, or an
+// array of answers for consecutive listings, the last one repeated; an Error entry fails that listing), and the
+// marker check with markers[<database>] or `marker`; a database in `unreachable` fails its marker check.
+function fakeDocker({ ports = PORTS, marker = '0\n', markers = {}, names = RUNNING, databases = 'postgres|t\n',
+  inspectFails = false, psqlFails = false, psFails = false, listFails = false, unreachable = [] } = {}) {
   const calls = [];
+  let listings = 0;
   const docker = (args, input) => {
     calls.push({ args, input });
     if (args[0] === 'ps') {
@@ -50,10 +52,16 @@ function fakeDocker({ ports = PORTS, marker = '0\n', markers = {}, names = RUNNI
     if (args[0] === 'exec') {
       if (input !== undefined && input === demo.LIST_DATABASES_SQL) {
         if (listFails) throw new Error(`psql: ERROR ${SECRET}`);
-        return databases;
+        const answers = Array.isArray(databases) ? databases : [databases];
+        const answer = answers[Math.min(listings, answers.length - 1)];
+        listings += 1;
+        if (answer instanceof Error) throw answer;
+        return answer;
       }
       if (psqlFails) throw new Error(`psql: ERROR ${SECRET}`);
-      return markers[args[args.indexOf('-d') + 1]] ?? marker;
+      const database = args[args.indexOf('-d') + 1];
+      if (unreachable.includes(database)) throw new Error(`psql: FATAL: database "${database}" does not exist ${SECRET}`);
+      return markers[database] ?? marker;
     }
     throw new Error('unexpected docker call');
   };
@@ -268,13 +276,69 @@ describe('only one local stack runs at a time (DATA_RULES rule 3)', () => {
 });
 
 describe('db:reset checks every database in the demo cluster', () => {
-  const cluster = 'postgres\n_supabase\nscratch_copy\n';
+  const cluster = '_supabase|t\npostgres|t\nscratch_copy|t\ntemplate0|f\ntemplate1|t\n';
+  const listings = calls => calls.filter(call => call.input === demo.LIST_DATABASES_SQL).length;
 
-  it('checks each connectable database for the marker', () => {
+  it('lists every database, templates and unconnectable ones included, with whether it accepts connections', () => {
+    // db:reset wipes the templates too; the listing must not leave any database out (R15b #6).
+    expect(demo.LIST_DATABASES_SQL).toMatch(/^select datname, datallowconn from pg_catalog\.pg_database order by 1;\n$/);
+  });
+
+  it('checks each database for the marker, template1 included, and skips only an unconnectable template0', () => {
     const { assert, calls } = guard({ databases: cluster });
     expect(() => assert({ everyDatabase: true })).not.toThrow();
-    expect(execDatabases(calls)).toEqual(['postgres', '_supabase', 'scratch_copy']);
+    expect(execDatabases(calls)).toEqual(['_supabase', 'postgres', 'scratch_copy', 'template1']);
     expect(calls.find(call => call.input === demo.LIST_DATABASES_SQL)?.args).toEqual(expect.arrayContaining([CONTAINER, '-d', 'postgres']));
+    expect(listings(calls)).toBe(1);
+  });
+
+  it('refuses a marked template1', () => {
+    const error = refusal(() => guard({ databases: cluster, markers: { template1: '1\n' } }).assert({ everyDatabase: true }));
+    expect(error).toBeInstanceOf(DemoTargetError);
+    expect(error.message).toMatch(/real-data marker/);
+  });
+
+  it.each([
+    ['a scratch database', 'postgres|t\nscratch_locked|f\n'],
+    ['template1', 'postgres|t\ntemplate0|f\ntemplate1|f\n'],
+  ])('refuses when %s does not accept connections, so its marker cannot be checked', (_label, databases) => {
+    const { assert, calls } = guard({ databases });
+    const error = refusal(() => assert({ everyDatabase: true }));
+    expect(error).toBeInstanceOf(DemoTargetError);
+    expect(error.message).toMatch(/does not accept connections/);
+    expect(error.message).not.toMatch(/scratch_locked|template1/);
+    expect(execDatabases(calls)).toEqual(['postgres']);
+  });
+
+  it('checks template0 like any other database when it accepts connections', () => {
+    const error = refusal(() => guard({ databases: 'postgres|t\ntemplate0|t\n', markers: { template0: '1\n' } }).assert({ everyDatabase: true }));
+    expect(error.message).toMatch(/real-data marker/);
+  });
+
+  it('skips a database dropped between the listing and its check, once a second listing shows it gone', () => {
+    // R15b #7: a scratch database dropped mid-check made db:reset refuse; it is gone, not unchecked.
+    const { assert, calls } = guard({ databases: [cluster, cluster.replace('scratch_copy|t\n', '')], unreachable: ['scratch_copy'] });
+    expect(() => assert({ everyDatabase: true })).not.toThrow();
+    expect(execDatabases(calls)).toEqual(['_supabase', 'postgres', 'scratch_copy', 'template1']);
+    expect(listings(calls)).toBe(2);
+  });
+
+  it.each([
+    ['it is still listed', { databases: cluster, unreachable: ['scratch_copy'] }, /real-data marker could not be checked/],
+    ['the second listing fails', { databases: [cluster, new Error(`psql: ERROR ${SECRET}`)], unreachable: ['scratch_copy'] }, /could not be listed/],
+    ['the second listing cannot be read', { databases: [cluster, `${SECRET}\n`], unreachable: ['scratch_copy'] }, /could not be listed/],
+  ])('still fails closed when a database cannot be checked and %s', (_label, options, message) => {
+    const { assert, calls } = guard(options);
+    const error = refusal(() => assert({ everyDatabase: true }));
+    expect(error).toBeInstanceOf(DemoTargetError);
+    expect(error.message).toMatch(message);
+    expect(error.message).not.toMatch(new RegExp(`${SECRET}|scratch_copy`));
+    expect(execDatabases(calls)).not.toContain('template1');
+  });
+
+  it('does not skip an unreachable database outside db:reset (a single target that cannot be checked is refused)', () => {
+    const error = refusal(() => guard({ unreachable: ['claude_scratch_1'] }).assert({ database: 'claude_scratch_1' }));
+    expect(error.message).toMatch(/real-data marker could not be checked/);
   });
 
   it('refuses a marked sibling database that the postgres-only check does not see', () => {
@@ -289,7 +353,10 @@ describe('db:reset checks every database in the demo cluster', () => {
   it.each([
     ['the list cannot be read', { listFails: true }],
     ['the list is empty', { databases: '' }],
-    ['a name is not a plain identifier', { databases: `postgres\n${SECRET}; x\n` }],
+    ['a name is not a plain identifier', { databases: `postgres|t\n${SECRET}; x|t\n` }],
+    ['a line has no connection flag', { databases: 'postgres|t\nscratch_copy\n' }],
+    ['a line has another flag', { databases: 'postgres|t\nscratch_copy|x\n' }],
+    ['a line has an extra field', { databases: 'postgres|t|t\n' }],
   ])('fails closed when %s', (_label, options) => {
     const error = refusal(() => guard(options).assert({ everyDatabase: true }));
     expect(error).toBeInstanceOf(DemoTargetError);
