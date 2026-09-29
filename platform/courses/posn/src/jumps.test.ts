@@ -52,7 +52,8 @@ const lesson: TraceLesson = {
 };
 const code = lessonLines(lesson);
 const rounds = deriveRounds(trace, table, code);
-// Two loops that read as 'loop' at once: event rows on the inner for (line 7), and the outer for (line 5) listed as a loop.
+// Event rows on the inner for (line 7), with the outer for (line 5) listed as a loop: both loops read as 'loop', and both
+// hold the table's rows (the 2566m Q7 shape), so neither is an inner loop to finish.
 const eventTable: TraceTable = { ...table, round: { line: 7, hl: 'x<=y', var: 'x' }, rowsWhen: [{ line: 8, hl: 'x%2==1' }] };
 const nested: TraceLesson = { ...lesson, table: eventTable, conditions: [{ line: 5, hl: 'y<=3', role: 'loop' }, lesson.conditions![1]], starter: serializeWorksheet(emptyWorksheet(eventTable)) };
 // Only the table's loop and an if: no 'loop' condition, so no button.
@@ -93,27 +94,30 @@ describe('loopEnd: where "Finish this loop" lands', () => {
     expect(loopEnd(lesson, trace, code, inner.false(0) + 2)).toBe(null);
     for (const at of [outer.false(0), outer.false(0) + 1, n, n + 5]) expect(loopEnd(lesson, trace, code, at)).toBe(null);
   });
-  it('two loops running: the innermost wins, then the one around it', () => {
+  it('a loop that holds the table’s rows is not an inner loop: no jump and no button (it would skip whole rows)', () => {
     expect(roleOf(nested, code, trace.steps[outer.true(0)]).role).toBe('loop');
     expect(roleOf(nested, code, trace.steps[inner.true(0)]).role).toBe('loop');
-    expect(loopEnd(nested, trace, code, 0)).toBe(null);
-    expect(loopEnd(nested, trace, code, outer.true(0) + 1)).toBe(outer.false(0) + 1);
-    expect(loopEnd(nested, trace, code, inner.true(0) + 1)).toBe(inner.false(0) + 1);
-    // The inner loop ended; the outer one is still running.
-    expect(loopEnd(nested, trace, code, inner.false(0) + 1)).toBe(outer.false(0) + 1);
-    expect(loopEnd(nested, trace, code, inner.true(3) + 1)).toBe(inner.false(2) + 1);
-    expect(loopEnd(nested, trace, code, outer.false(0) + 1)).toBe(null);
-    // Cached per trace AND lesson: the same step in the one-loop lesson still says null.
-    expect(loopEnd(lesson, trace, code, outer.true(0) + 1)).toBe(null);
+    for (let at = 0; at <= n; at++) {
+      expect(loopEnd(nested, trace, code, at)).toBe(null);
+      expect(loopJump(nested, trace, code, at)).toBe(null);
+    }
+    // Cached per trace AND lesson: the one-loop lesson still jumps from the same step.
+    expect(loopEnd(lesson, trace, code, inner.true(0) + 1)).toBe(inner.false(0) + 1);
+  });
+  it('shipped lessons: 2566m Q7’s only loop holds its rows (no button); the nested-loop lessons finish their inner for', async () => {
+    const buttonLine = async (id: string) => {
+      const use = traceLessons.find(entry => entry.id === id)!;
+      return loopJump(use, await use.trace(), lessonLines(use), 0)?.line ?? null;
+    };
+    expect(await buttonLine('posn-2566m-q7')).toBe(null);
+    expect(await buttonLine('posn-2560-q9')).toBe(null);
+    for (const [id, line] of [['posn-2567m-q7', 13], ['posn-2563-q2', 8], ['posn-2563-q3', 9], ['posn-2564-q1', 8], ['posn-2565-q1', 8], ['posn-2565-q2', 9]] as const)
+      expect(await buttonLine(id)).toBe(line);
   });
   it('the button’s loop: the running one, else the last one checked, else the first; no button without a loop condition', () => {
     expect(loopJump(lesson, trace, code, 0)).toEqual({ line: 7, to: null });
     expect(loopJump(lesson, trace, code, inner.true(0) + 1)).toEqual({ line: 7, to: inner.false(0) + 1 });
     expect(loopJump(lesson, trace, code, inner.false(0) + 1)).toEqual({ line: 7, to: null });
-    expect(loopJump(nested, trace, code, 0)).toEqual({ line: 5, to: null });
-    expect(loopJump(nested, trace, code, inner.true(0) + 1)).toEqual({ line: 7, to: inner.false(0) + 1 });
-    expect(loopJump(nested, trace, code, inner.false(0) + 1)).toEqual({ line: 5, to: outer.false(0) + 1 });
-    expect(loopJump(nested, trace, code, n)).toEqual({ line: 5, to: null });
     for (let at = 0; at <= n; at++) expect(loopJump(flat, trace, code, at)).toBe(null);
   });
   it('every shipped lesson: a jump always moves forward and lands just after a FALSE loop check', async () => {
@@ -185,10 +189,8 @@ describe('the "Finish this loop" button (SSR)', () => {
     expect(tag).toContain('aria-keyshortcuts="Shift+ArrowRight"');
     expect(button(renderReplay(0, { locale: 'th' }))).toContain('aria-disabled="true"');
   });
-  it('names the running loop when two run at once, and is not there for a lesson with no loop condition', () => {
-    expect(button(renderReplay(inner.false(0) + 1, { use: nested }))).toContain('Finish this loop (line 5)');
-    expect(button(renderReplay(inner.true(0) + 1, { use: nested }))).toContain('Finish this loop (line 7)');
-    for (const start of [0, inner.true(0) + 1, n]) expect(renderReplay(start, { use: flat })).not.toContain('trace-loop-end');
+  it('is not there when every loop holds the table’s rows, or with no loop condition', () => {
+    for (const use of [nested, flat]) for (const start of [0, inner.true(0) + 1, n]) expect(renderReplay(start, { use })).not.toContain('trace-loop-end');
   });
 });
 

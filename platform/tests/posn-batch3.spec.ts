@@ -126,13 +126,29 @@ test('E7 2565 Q2: Finish this loop plays the inner loop to its end, by button an
   await expect(dialog.locator('.trace-pause')).toHaveText(t.pausedExample);
   await expect(finish).toHaveAttribute('aria-disabled', 'true');
   await page.keyboard.press('Shift+ArrowRight');
-  await finish.click();
+  // A disabled button does nothing: click it without Playwright's wait for an enabled element.
+  await finish.click({ force: true });
   await expect.poll(() => at(dialog)).toBe(free);
+  await page.keyboard.press('Escape');
+
+  // 1b. Hint 1 opens up to the end of round 2, with the quiz stop inside round 2's inner loop. From inside that loop
+  // the loop's end lies past the unanswered quiz, so the jump stops ON the quiz (seek), and the quiz input takes focus.
+  const quiz = q2.quiz[0].at; const inner = innerTrue(1) + 1;
+  expect(loopEnd(q2, q2trace, q2code, inner)).toBeGreaterThan(quiz);
+  await page.getByRole('button', { name: fill(t.revealHint, { n: 1 }) }).click();
+  await page.getByRole('button', { name: fill(t.watchRound, { round: 2 }) }).click();
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => at(dialog)).toBe(q2rounds.rows[1].start);
+  while (await at(dialog) < inner) await dialog.getByRole('button', { name: t.next, exact: true }).click();
+  await expect(finish).not.toHaveAttribute('aria-disabled', 'true');
+  await finish.click();
+  await expect.poll(() => at(dialog)).toBe(quiz);
+  await expect(dialog.locator('.trace-quiz input')).toBeFocused();
   await page.keyboard.press('Escape');
 
   // 2. After Show one answer (everything open, no quiz stops): from inside round 1 the button lands just after the
   // y > 0 FALSE check, and the lamp says this loop ends.
-  for (const level of [1, 2]) await page.getByRole('button', { name: fill(t.revealHint, { n: level }) }).click();
+  await page.getByRole('button', { name: fill(t.revealHint, { n: 2 }) }).click();
   await page.getByRole('button', { name: t.showAnswer }).click();
   await page.locator('dialog.trace-confirm[open]').getByRole('button', { name: t.confirmYes }).click();
   await page.locator('.trace-worked').getByRole('button', { name: t.watchComputer }).click();
