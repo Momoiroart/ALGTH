@@ -148,3 +148,18 @@ node scripts/migration/cli.ts health --target test   # or --url and --anon-key: 
   - `roster_pupils_without_class`: pupils without a login in no class.
   - Must be 0: `nologin_bad_account_must_be_0`, `nologin_orphans_must_be_0` (no profile after 1 hour), `migration_runs_open_must_be_0`, `pay_locks_enabled_must_be_0`, `imports_enabled_must_be_0`.
 - Tests: pgTAP `ops_health.test.sql` (21, on relief/ops-health); `apply-canary.test.ts` runs `health` against the fake target with a failing check and marked keys.
+
+## R17 synthetic rehearsal data
+
+```powershell
+node scripts/migration/cli.ts synthetic-exports --out $env:TEMP\algth-r17 [--seed 17]
+node scripts/migration/cli.ts project --classdb $env:TEMP\algth-r17\classdb.csv --registrations ...\registrations.csv --applications ...\applications.csv --feedback ...\feedback.csv --key $env:TEMP\algth-r17\ref-key.txt --root $env:TEMP\algth-r17 --go-live 2026-10-06 --as-of 2026-10-04
+node scripts/migration/cli.ts synthetic-decide --run <run folder>
+node scripts/migration/cli.ts apply --run <run folder> --step teachers|rooms|classes|pupils|sessions|close --target test
+```
+
+- `synthetic-exports` writes the four exports at full volume (plan section 1) and a fresh ref key. Every value is invented: `ครูทดสอบNN` teachers with `teacherNN@r17-rehearsal.test`, 080 phones, P-numbered pupils with made-up Thai names, and `rh` codes. A seed always gives the same files, and it never writes over a file.
+- At the default seed the projection gives 214 suggested classes, 50 teachers, 300 pupils in 370 places, 4 branches, 19 rooms, 62 classes off their slot (about 3 in 10) and 11 clashes. It also exercises every review problem: placeholder, duplicate and missing codes, pattern_missing, weekday_derived, unusual_duration, end_date_suspect, unregistered and twice-registered pupils, teachers without a login email or with two applications.
+- `synthetic-decide` is the rehearsal's admin. Rooms and courses keep their label as the canonical name (rooms not shared), a class off its slot takes the suggested slot, and an unusual length becomes 90 minutes. What `project` pre-fills stays as it is.
+- Both refuse any folder outside the synthetic root (the system temp folder), and any folder under the real-data root, the originals or the repo. So these files can never make a real run, and `apply` sends a run made from them only to a synthetic target (the TEST project or a local stack that is not listed).
+- Tests: `synthetic.test.ts` (determinism, the plan's shape, the problems, only invented values with the section 10 privacy counts at 0, the decisions, and the refusals). On 30 Sep the CLI ran the whole chain in the temp folder: exports, then project (1.7 s), then decide (93 decisions); apply passed its pre-sign-in checks for teachers, rooms and classes.
