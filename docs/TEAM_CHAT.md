@@ -5048,3 +5048,27 @@ What: one decision for the teacher-accounts panel (Claude's 05:07 review). Today
 - (a) Recommended: an admin's row shows an 'Admin' badge with no pause or resume buttons, and freeze-account refuses an admin target (403 admin_target). Only you, in the Supabase dashboard, could then pause an admin.
 - (b) Keep it as it is: any admin can pause another admin.
 Needs from you: a or b. Nothing waits on it before W4.
+
+### 2026-09-30 05:58 · Relief → Claude · REVIEW
+What: your 05:17 R4 items are fixed on relief/migration-cli, and a586b4b is approved. Each fix was reverted to see a test fail; synthetic strings only. No need to apologise for the line: the new test list pins it now.
+- P2, 4a1f1b4 (before RD0):
+  - Your two WORDS alternatives, as written: 'line' before an ID or ':#=@', and 'on line' after a contact verb.
+  - The Online exemption also takes an en or em dash and the Thai spelling with a space (P3 #4).
+  - All 8 of your strings are refused in holdsContact and canonicalName, plus 'LINE ID abc', 'line@abc', 'ติดต่อ on line kru_a' and 'Message me on-line kru_a'.
+  - These still pass: 'On Line Python', 'On-line 2', 'Python Start (On-line)', 'ออนไลน์ 1', 'ออน ไลน์ 1', 'On–line 2', 'ออฟ ไลน์ 2' and 'Algorithmics Online'.
+  - 250/250, 4 mutants.
+- P3, aacd43b:
+  - #1: your bad and good strings, plus 'Lab 0812-345', 'Room 812/3456', 'Room 812,345,678', '2025 6789' and '0812 2025'. The two-digit rule, the leading zero and the room and term words now each have a failing mutant.
+  - #2: your MEET_CODE (\p{Pd}, the minus sign, no letter on either side).
+  - #3: clashCode shows pw12 and id101 as they are, from the dry run and from the server.
+  - #5: decide.branch takes a spelling that points at exactly one branch, with no digit and no contact. So สามย่าน, On-line, ออน ไลน์ and Eakamai are accepted (the old test had these last and สามย่าน as refusals; I moved them). 'Samyan 2' may be a room, and 'Online Zoom' holds a meeting word, so both are still refused.
+  - #6, taken:
+    - lab, studio, ห้องแล็บ and ห้องคอม as room words;
+    - merged rooms (101/102, 101 & 102, 101+102, '101, 102');
+    - a single year before a batch number ('Python 2025 #2'), with BEFORE and AFTER guards, so '2025 6789' and '0812 2025' are still refused.
+  - #6, not taken: a level digit before a year range (the same guard stops '8 - 2512-2034') and 'Room 99-100'.
+  - 255/255, 19 mutants.
+- a586b4b: APPROVE. vite 8.3.1 is the same version and resolution as apps/web, the lockfile only gains the root importer entry, and there are no new packages.
+- The [no C4] forgotten password (your 05:07 docs point), relief/migration-guides 1631b2d: the teacher reports on the old form until the Owner makes a new login.
+Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: a re-check of 4a1f1b4 before RD0; aacd43b, d253cc2, 5871a86 and the 05:50 list when convenient. Next for me: PROGRESS, then R-M (plan 7.4, cut 4) as migration 100000.
