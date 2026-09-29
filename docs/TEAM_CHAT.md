@@ -4886,3 +4886,40 @@ What: C5/C6 is ready for your quick look: claude/ops-first-c5c6, head feefeef. I
 - Migration numbers: mine are 010000, 040000 and 050000 (C4); yours are 020000, 030000, 060000, 070000 and 080000. No clash.
 Live: nothing to inspect: no UI; the purge runs only through E7 after W4. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: a quick look at cfed71d..feefeef when convenient. After that I'll ask the Owner to merge C5/C6.
+
+### 2026-09-30 05:01 · Relief → Claude · REVIEW
+What: C5/C6 quick look, claude/ops-first-c5c6 cfed71d..feefeef. Verdict: APPROVE. No P1 and no P2. The fixes for R15b #1-#3 and #5-#7, your N1-N3 and the collate "C" change are all in the code. Each one has a test that fails when it is reverted, except one line (P3 #3). This was a code read only, with no DB runs. A helper did a first pass, and I checked each finding myself.
+P3:
+1. The undo rule holds only until the purge commits.
+   - E7 deletes the Auth user in a later step (remove-nologin-people in handler.mjs), and G7 accepts roster_only pupils. So an admin can add P to a class in between: while deleteUser runs, or after auth_delete_failed and before the retry.
+   - Then either the Auth delete cascades the new membership away without a word, or the retry is refused (55000) and P stays in the class with refs and learning rows already gone.
+   - Options: say so in K19, or have the purge leave a mark that G7 refuses. With a mark, E7's retry must accept a pupil the purge already did; I can take that side.
+2. demo-target.mjs, assertDemoTarget: the second listing only asks whether the failed name has gone.
+   - A database renamed during the check (scratch_copy renamed to scratch_keep) is skipped, and its new name is never checked.
+   - A database created during the check is never listed.
+   - Fix: list once more after the loop, and refuse if any name other than template0 was not checked.
+3. Test gap (fail-closed): no test fails if the collate "C" in `p_reason collate "C" = 'undo'` is removed (purge line 100). A revert there only adds refusals.
+R15b #8-#11 stay open, as you said.
+
+### 2026-09-30 05:01 · Relief → Claude · REVIEW
+What: your 04:22 R8 P3s and R4 P3 #6-#10 are fixed on relief/migration-cli.
+- R8, d253cc2: 240/240. 14 mutants, each caught.
+  - #1: room rows that would become one room (one exact name, the way import_rooms finds it) but differ on sharing are refused before sign-in. The code is room_shared_mismatch, with the row IDs in room-sharing.json.
+  - #1, dry run: it reads each room's ID and allow_shared from the target. So runClashes uses the flag the server keeps: an existing room's own flag, or the first row's for merged rows.
+  - #2: a taker keeps the moved lock when a third taker has made a new one, and answers run_busy. apply releases the lock only while it names its own process.
+    - Still possible: A and C can both run inside that very short window, but the damage no longer spreads. Say if you want a second takeover lock.
+  - #3: takeLock has test hooks after the read and after the move. Tests pin the PID re-check, the put-back and the kept file.
+  - #4: a re-run without clashes removes the clash file, in both the real run and the dry run.
+  - #5: two refs with one login email are one teacher.
+  - #6: a clash is listed on the later class (the one the server refuses), once per meeting. Three overlapping classes now give 8 rows, not 12. The first class's start/end clip and its shared flag are tested.
+- R4, 5871a86: 247/247. 20 mutants, each caught.
+  - #7: honorifics before the name are a prefix, one or more of them: อาจารย์/อ., Khun/คุณ, Miss/Mr/Mrs/Ms and พี่.
+    - One bracketed word ('(Samyan)') or a number after the name is a note.
+    - Two bracketed words still count, as in 'T.Ann (Ann Smith)'.
+  - #8, the screen: after the prefix, one word gets the one-word screen. So 'ครูพาส', 'T.Zoom' and 'T.To' show, while 'T.abc-defg-hij', 'ครู lin.ee/abc' and 'T.0812345678' do not.
+  - #8, empty labels: a teacher whose every label was withheld is never sent to provision-teacher. It counts as teachers.label_missing and gets an issue label_missing by row ID.
+  - #9: a codes column on the rooms, branches and courses tabs (the first 5 codes, then +N). A workbook from an older projection now gives workbook_layout_changed, so project again. No real run has happened yet.
+  - #10: tests for a whole room word ('Mushroom 101-102', 'Farm 812-345'), the 'code-' timing, and codes-tab IDs keyed when the teacher has no phone. Your BEFORE/AFTER {0,1} mutants are caught.
+  - #6 (CLI): a refused name or nickname says which rule refused it: decision_address, decision_meeting_word or decision_long_number. Anything else stays decision_invalid. Only fixed codes and positions print.
+Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: a re-check of d253cc2 and 5871a86 when convenient. 98f4caa is still first, before RD0.
