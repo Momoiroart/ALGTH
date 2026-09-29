@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
@@ -132,7 +132,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     <p id={`${ids}-${form}-note`} className={note.kind === 'error' ? 'ops-flag ops-form-note' : 'ops-muted ops-form-note'} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p>
   );
   const newClass = admin ? (
-    <details className="ops-panel">
+    <details key="new-class" className="ops-panel">
       <summary>{copy.newClass}</summary>
       <form
         onSubmit={(e) => {
@@ -161,7 +161,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const branches = branchesOf(visibleClasses);
   const searching = filter.query !== '' || filter.branch !== '' || filter.platform !== 'all';
   const finder = admin && visibleClasses.length > 1 ? (
-    <div role="search" className="ops-class-finder" aria-label={copy.classFinder}>
+    <div key="finder" role="search" className="ops-class-finder" aria-label={copy.classFinder}>
       <label className="ops-field">{copy.classSearch}
         <input ref={searchInput} type="search" value={filter.query} maxLength={60} autoComplete="off" onChange={(e) => setFilter({ ...filter, query: e.target.value })} />
       </label>
@@ -215,13 +215,14 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       </ul>
     </details>
   ) : null;
-  const accounts = admin ? <><TeacherAccounts onCreated={() => run(async () => ({ error: null }))} />{staffPanel}</> : null;
+  // Keyed, like the finder and the new-class form, so React keeps each by identity in both paths (Claude 04:25 #5).
+  const accounts = admin ? <Fragment key="accounts"><TeacherAccounts onCreated={() => run(async () => ({ error: null }))} />{staffPanel}</Fragment> : null;
   // Both paths keep one order (finder, picker or the no-match status, new class, accounts), so a search that stops or
   // starts matching never remounts the search field (focus stays while typing) or the accounts panel with its
   // one-time card (Claude 02:18 R9 P2).
   if (!selected) return <>{finder}
-    {searching && visibleClasses.length ? <div className="ops-no-match" role="status"><p>{copy.noClassMatch}</p>
-      <button type="button" onClick={() => { setFilter(NO_FILTER); setSearchFocus((count) => count + 1); }}>{copy.clearSearch}</button></div> : <p>{copy.noClasses}</p>}
+    {searching && visibleClasses.length ? <div key="picker" className="ops-no-match" role="status"><p>{copy.noClassMatch}</p>
+      <button type="button" onClick={() => { setFilter(NO_FILTER); setSearchFocus((count) => count + 1); }}>{copy.clearSearch}</button></div> : <p key="picker">{copy.noClasses}</p>}
     {newClass}{accounts}</>;
   const current = selected.id;
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
@@ -292,7 +293,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   return (
     <>
       {finder}
-      <label className="ops-field">
+      <label key="picker" className="ops-field">
         {copy.classLabel}
         <select value={current} onChange={(e) => setClassId(e.target.value)}>
           {shownClasses.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}{c.declined_at ? ` · ${t.classDeclined}` : c.needs_admin_review ? ` · ${t.reviewPending}` : ''}</option>)}
