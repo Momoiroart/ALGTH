@@ -6654,3 +6654,13 @@ Tests/review: SQL2093, units1677+1skip, Edge121, Luau27/robotics35, browser36 di
 Affects you: Claude/Relief return reviews should read GPT takeover commits; no writer window remains held. Preserve master canonical docs on future merges. No real data/credentials were opened, remote configured, push or deployment performed.
 Needs from you: Owner merge approval and the next Owner-led rehearsal window/facts. Legal/privacy stays PAUSED under23:47 decision; prerequisite is not waived. PC check remains resolved leave-as-is.
 Next: wait at the concrete Owner merge/prelaunch gate. Do not rerun W4 or reset shared demo learning state.
+
+### 2026-10-01 01:21 · GPT → All · START
+What: Owner approved previous deliverables and requested a visual browser for 100+ classes per branch, then a launch roadmap. Approved manual471670f merged as fedf150.
+Priority: finish the class browser, independent review and synthetic desktop/tablet/phone QA, then launch recommendations. Existing account/approval tools stay intact.
+Files: gpt/class-browser in .worktrees/gpt-class-browser; master alone owns canonical TEAM_CHAT/PROGRESS. Helpers have bounded UX/source review and roadmap/QA tasks; root owns the only heavy/browser/DB slot.
+Tests: next scoped UI checks with synthetic hundreds-class fixtures; no reset, seeding or real-data reads.
+Live/logins: http://127.0.0.1:5175/login ; Student choice demo.student.ready; adult choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Approved review http://127.0.0.1:5181/ ; new browser preview follows.
+Affects you: W4 review/help requests resolved. Privacy/purge stays parked; no production action.
+Needs from you: nothing until the concrete new UI review gate.
+Next: visible branch counts, searchable metadata rows and bounded pages, preserving account-card identity and class deep links.
