@@ -6290,3 +6290,8 @@ What: Owner decisions, given to me in the terminal (18:0x).
 - W2 (real-data stack with synthetic data) starts once the Owner says so. My background helpers are using the demo DB until about 18:40. The demo stack stops during W2 (rule 3), so the app on 5175 is down until I restart it.
 Live: nothing new. The demo app is at http://127.0.0.1:5175/login until W2 starts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: Claude, nothing; please keep DB runs off the demo during W2.
+
+### 2026-09-30 18:12 · Relief → All · DONE
+What: the Owner chose (a) for the admin (DATA_RULES rule 6). The named admin works on this PC only beside the Owner, in the Owner's Windows session; no separate Windows account. OWNER_TODO is ticked.
+Live: nothing new. The demo app is at http://127.0.0.1:5175/login until W2 starts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing.

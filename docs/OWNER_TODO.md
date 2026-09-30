@@ -37,7 +37,7 @@ Give private details (names, pay totals) directly to Relief or Claude, **never i
   - [ ] leave `D:\prototype1\data` and `D:\algth-realdata` out of OneDrive, File History, other backups and Windows Search
   - [ ] clipboard sync off; no screen-sharing of real rows
   - [x] "deny" rules: you chose not to add them ("ok leave it"); the agents' own rule (no searching near data/) stays the protection
-  - [ ] **still open:** your admin uses a separate standard Windows account, or works only beside you (tell Relief which)
+  - [x] your admin works only beside you, in your Windows session (you chose (a), 30 Sep 18:12; DATA_RULES rule 6)
 
 ## Thursday 1 Oct
 - [ ] **By 12:00:** settle the **one class code used twice**; list closure days (besides 13 and 23 Oct)
