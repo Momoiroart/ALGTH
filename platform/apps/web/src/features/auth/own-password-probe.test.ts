@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withCancelableTokenChecks } from '../../lib/auth-token-check';
 import { probeAuthOptions } from '../../lib/backend-client';
 import { forgetOwnPasswordMemory, readReloadMarker, readUnconfirmed, rememberUnconfirmed } from './own-password-memory';
@@ -12,7 +12,8 @@ import { OWN_PASSWORD_TIMEOUT_MS, OwnPasswordChangeError, changeOwnPassword, own
 // reply through the real clients, and a control shows that the old design (probing on the app's client) fails them.
 // Review of 3c59802: the handover's own token check (setSession's GET /user) is cancelled when the app's client moves
 // on (the app's client sends it through withCancelableTokenChecks, as backend-client does); the Save stops when the app's
-// client changes person; every probe client is disposed.
+// client changes person; every probe client is disposed. Relief's 11:23 review: a probe is disposed also when a call
+// never answers; two tabs on one stored session, the take-back with a /logout that never answers, and the known limit.
 const URL_BASE = 'http://127.0.0.1:54321';
 const KEY = 'synthetic-publishable-key';
 const teacher = { id: '00000000-0000-4000-8000-0000000c4a01', email: 'synthetic.teacher@example.test' };
@@ -265,14 +266,133 @@ describe('the sign-in probe with the real auth-js client (Relief\'s 09:18 P1)', 
       vi.useRealTimers();
       reply.resolve(new Response(JSON.stringify(t.server.sessionFor(teacher)), { status: 200, headers: { 'Content-Type': 'application/json' } }));
       await settle();
-      expect(t.probe).toHaveBeenCalledTimes(3);
+      // A sign-in that never answers (Relief's 11:23 P3 #3): its probe is disposed when the page stops waiting.
+      t.server.control.tokenReply = body => body.password === 'meadow-cloud-fern' ? new Promise<Response>(() => {}) : null;
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const never = problemOf(changeOwnPassword(t.clients, teacher, chosen, 'meadow-cloud-fern'));
+      await vi.advanceTimersByTimeAsync(OWN_PASSWORD_TIMEOUT_MS);
+      expect(await never).toBe('staffPending');
+      vi.useRealTimers();
+      await settle();
+      expect(t.probe).toHaveBeenCalledTimes(4);
       const probeAdded = added.filter(type => type === 'visibilitychange').length - own;
-      expect(probeAdded, 'each probe added its listener').toBe(3);
+      expect(probeAdded, 'each probe added its listener').toBe(4);
       expect(removed.filter(type => type === 'visibilitychange').length, 'and each one was removed').toBe(probeAdded);
     } finally {
       vi.useRealTimers();
       await app?.auth.dispose();
       vi.unstubAllGlobals();
     }
+  });
+});
+
+// Relief's 11:23 P3 #1, #2 and #6: two tabs of the app on one shared storage, with auth-js's own BroadcastChannel between
+// them (window and document are stubbed, so auth-js takes its browser path and opens the channel). Tab A saves; tab B
+// signs out while A's handover is on its way.
+let tabSets = 0;
+async function twoTabs() {
+  const server = backend();
+  const stored = new Map<string, string>();
+  /** When set, A's save of the probe's session (refresh-2) waits for it: a way to hold A between its token check and the save. */
+  let gate: Promise<void> | null = null; let gated = false;
+  const storage = {
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string): void | Promise<void> => {
+      if (gate && value.includes('"refresh-2"')) { gated = true; return gate.then(() => { stored.set(key, value); }); }
+      stored.set(key, value);
+    },
+    removeItem: (key: string) => { stored.delete(key); },
+  };
+  tabSets += 1;
+  const tab = (name: string) => {
+    const client = createClient(URL_BASE, KEY, {
+      auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false, storageKey: `synthetic-tabs-${tabSets}`, storage },
+      global: { fetch: withCancelableTokenChecks(server.fetch) },
+    });
+    const events: string[] = [];
+    client.auth.onAuthStateChange((event, session) => { if (event !== 'INITIAL_SESSION') events.push(`${event}:${session ? session.user.id === teacher.id ? 'teacher' : 'other' : '-'}`); });
+    return { name, client, events };
+  };
+  const a = tab('A'); const b = tab('B');
+  const who = async (t: typeof a) => { const { data } = await t.client.auth.getSession(); return data.session ? data.session.user.id === teacher.id ? 'teacher' : 'other' : null; };
+  const probes: SupabaseClient[] = [];
+  const clients: OwnPasswordClients = { app: async () => a.client, probe: async () => { const made = createClient(URL_BASE, KEY, { auth: probeAuthOptions(), global: { fetch: server.fetch } }); probes.push(made); return made; } };
+  expect((await a.client.auth.signInWithPassword({ email: teacher.email, password: card })).error).toBeNull();
+  await settle();
+  expect([await who(a), await who(b)]).toEqual(['teacher', 'teacher']);
+  server.control.functionReply = async () => new Response(JSON.stringify({ ok: true, others_signed_out: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const hold = () => { let open!: () => void; gate = new Promise<void>(resolve => { open = resolve; }); return () => { gate = null; open(); }; };
+  return { server, stored, a, b, who, clients, probes, hold, isGated: () => gated, dispose: async () => { for (const client of [a.client, b.client, ...probes]) await client.auth.dispose(); } };
+}
+
+describe('two tabs on one stored session (Relief\'s 11:23 P3 #1, #2, #6)', () => {
+  let tabs: Awaited<ReturnType<typeof twoTabs>> | undefined;
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {}); // auth-js: "Multiple GoTrueClient instances" (two tabs in one process)
+    vi.stubGlobal('window', { addEventListener: () => {}, removeEventListener: () => {}, location: { href: 'http://127.0.0.1:5175/account/password' } });
+    vi.stubGlobal('document', { visibilityState: 'visible' });
+  });
+  afterEach(async () => { await tabs?.dispose(); tabs = undefined; vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+  it('another tab\'s Sign out that reaches this tab before its token check answers: the check is cancelled, nothing lands in the shared storage', async () => {
+    tabs = await twoTabs();
+    const check = later<Response>();
+    tabs.server.control.userReply = session => session === 'session-2' ? check.promise : null;
+    const saved = changeOwnPassword(tabs.clients, teacher, card, chosen);
+    await settle();
+    expect(tabs.server.log.at(-1), 'the handover\'s token check is on its way').toBe('user:session-2');
+    const [marksA, marksB] = [tabs.a.events.length, tabs.b.events.length];
+    await tabs.b.client.auth.signOut();
+    await expect(saved, 'the change itself is confirmed').resolves.toEqual({ othersSignedOut: true, earlier: false });
+    check.resolve(new Response(JSON.stringify({ id: teacher.id, aud: 'authenticated', role: 'authenticated', email: teacher.email, app_metadata: {}, user_metadata: {}, created_at: '2026-09-30T00:00:00Z' }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    await settle();
+    expect([await tabs.who(tabs.a), await tabs.who(tabs.b)]).toEqual([null, null]);
+    expect([...tabs.stored.keys()], 'nothing stored').toEqual([]);
+    expect(tabs.a.events.slice(marksA), 'tab A: only the other tab\'s sign-out').toEqual(['SIGNED_OUT:-']);
+    expect(tabs.b.events.slice(marksB), 'tab B: its own sign-out, and nothing after it').toEqual(['SIGNED_OUT:-']);
+    expect(tabs.server.log.filter(line => line === 'logout:local:session-2'), 'the probe\'s session is ended on the server').toHaveLength(1);
+  });
+
+  it('a Sign out seen after the check answered but before the session landed: taken back at once, even when /logout never answers', async () => {
+    // The take-back branch (Relief's 11:23 P3 #2). The shared storage holds A between its token check and its save, and
+    // B's Sign out reaches A in that moment. Every /logout of the probe's session never answers.
+    tabs = await twoTabs();
+    tabs.server.control.logoutReply = session => session === 'session-2' ? new Promise<Response>(() => {}) : null;
+    const open = tabs.hold();
+    const saved = changeOwnPassword(tabs.clients, teacher, card, chosen);
+    await settle();
+    expect(tabs.isGated(), 'the token check answered; the save waits').toBe(true);
+    const marksB = tabs.b.events.length;
+    await tabs.b.client.auth.signOut();
+    await settle(); // B's SIGNED_OUT reaches A: the move is seen
+    open(); // the save completes: the staff session lands in the shared storage, and is taken back
+    await expect(saved).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await settle();
+    expect([await tabs.who(tabs.a), await tabs.who(tabs.b)], 'both tabs signed out').toEqual([null, null]);
+    expect([...tabs.stored.keys()], 'nothing stored').toEqual([]);
+    expect(tabs.b.events.slice(marksB), 'tab B: its sign-out, the landing for a moment, then the take-back').toEqual(['SIGNED_OUT:-', 'SIGNED_IN:teacher', 'SIGNED_OUT:-']);
+    expect(tabs.server.log.filter(line => line === 'logout:local:session-2'), 'only the probe\'s /logout went to the server; the take-back never waited on it').toHaveLength(1);
+  });
+
+  it('known limit: a Sign out that reaches this tab only after its session landed is not taken back (README, K20)', async () => {
+    // B signs out while A is between its token check and its save, but A handles B's event only after the save. This is
+    // the window of milliseconds documented as a known limit: the staff session stays in the shared storage, and tab B
+    // shows the account again (Sign out there ends it). If this starts failing, the limit may be closed: update the
+    // README (change-own-password) and FOUNDATION-CONTRACT K20.
+    tabs = await twoTabs();
+    const open = tabs.hold();
+    const saved = changeOwnPassword(tabs.clients, teacher, card, chosen);
+    await settle();
+    expect(tabs.isGated()).toBe(true);
+    const marksB = tabs.b.events.length;
+    await tabs.b.client.auth.signOut(); // done, but its event has not reached A yet
+    open();
+    await expect(saved).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await settle();
+    expect(await tabs.who(tabs.b), 'the staff session is in the shared storage again').toBe('teacher');
+    expect(tabs.b.events.slice(marksB)).toEqual(['SIGNED_OUT:-', 'SIGNED_IN:teacher']);
+    await tabs.b.client.auth.signOut();
+    await settle();
+    expect([await tabs.who(tabs.a), await tabs.who(tabs.b)], 'Sign out again ends it').toEqual([null, null]);
   });
 });

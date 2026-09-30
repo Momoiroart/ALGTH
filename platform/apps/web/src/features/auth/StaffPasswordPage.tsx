@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { CircleCheck, Eye, EyeOff, LockKeyhole } from 'lucide-react';
 import { staffLeave, staffReturn, useAuth, useAuthCopy, type OwnPasswordDone } from './AuthProvider';
 import { PasswordFields } from './PasswordFields';
 import {
   OwnPasswordChangeError, clearsOwnProblem, ownPasswordAfterFailure, ownPasswordFailure, ownPasswordProblem, ownPasswordProblemField, ownPasswordSavePlan,
-  type OwnPasswordField, type OwnPasswordProblem,
+  type OwnPasswordField, type OwnPasswordForm, type OwnPasswordProblem,
 } from './password';
 import { OWN_PASSWORD_MEMORY_MS, forgetReloadMarker, readReloadMarker, readUnconfirmed, rememberUnconfirmed, type ReloadMarker } from './own-password-memory';
 import './auth.css';
@@ -51,6 +51,9 @@ import './auth.css';
  * check is cancelled); a Save whose person is no longer the one signed in (another tab) stops with "sign-in ended" and
  * sends nothing more; the catch below keeps nothing for anyone but the person signed in now, and the same form kept
  * again keeps its first 55 minutes (own-password-memory.ts); every probe client is disposed.
+ * Relief's 11:23 review: with earlierIsCurrent the first box is not marked aria-invalid (its message says what to type
+ * there; CurrentPasswordField); the catch, the focus and the first box are functions of their own (ownPasswordSaveFailed,
+ * ownPasswordFocus, CurrentPasswordField) so that each is unit-tested.
  */
 type Done = { othersSignedOut: boolean; earlier: boolean };
 /** A confirmed change the provider kept (pure): shown when it is this person's and younger than 55 minutes, in the mode it
@@ -89,6 +92,54 @@ export function ownPasswordText(t: ReturnType<typeof useAuthCopy>, problem: OwnP
   if (forced && problem === 'tooManyTries') return t.cardTooManyTries;
   return t[problem];
 }
+/** Problems whose box text must be replaced, so the focus selects it: a wrong or refused password, and earlierIsCurrent
+ * (the first box is to take the earlier new password). */
+const SELECT_ON_FOCUS: ReadonlySet<OwnPasswordProblem> = new Set(['currentWrong', 'pwned', 'weak', 'samePassword', 'earlierIsCurrent']);
+/** Where the focus goes for a message (pure): the box it sits under, with its text selected when that has to be replaced;
+ * a form-level message focuses Save. */
+export function ownPasswordFocus(problem: OwnPasswordProblem): { field: OwnPasswordField; select: boolean } {
+  return { field: ownPasswordProblemField[problem], select: SELECT_ON_FOCUS.has(problem) };
+}
+/**
+ * The page's catch after a failed Save: the problem to show. "Not confirmed" (and "too many tries" that carries a form)
+ * keeps the form whose outcome is unknown, for the next Save to test first (own-password-memory.ts: only for the person
+ * signed in now); any other outcome forgets it; a refusal that no Save changes also reloads the account (paused, no
+ * longer staff, or an admin's new card on its way: the reload shows what the account may do now).
+ */
+export async function ownPasswordSaveFailed(error: unknown, userId: string, typed: OwnPasswordForm, forced: boolean, refresh: () => Promise<void>): Promise<OwnPasswordProblem> {
+  const refused = await ownPasswordFailure(error);
+  const next = ownPasswordAfterFailure(refused, userId, error instanceof OwnPasswordChangeError ? error.form : typed);
+  rememberUnconfirmed(next.pending, forced);
+  if (next.refresh) void refresh().catch(() => {});
+  return refused;
+}
+/**
+ * The first box: the password on the card (forced) or the current one, with its own show button, its message and, when
+ * forced, the card hint. aria-invalid marks a problem with what the box holds. earlierIsCurrent is not one: its message
+ * tells the person what to type in this box, so the box is not marked invalid while that message stays (Relief's 11:23
+ * P3 #5); the message still describes the box.
+ */
+export function CurrentPasswordField({ forced, value, show, problem, message, onEdit, onToggleShow, input }: {
+  forced: boolean; value: string; show: boolean; problem: OwnPasswordProblem | null; message: ReactNode;
+  onEdit: (value: string) => void; onToggleShow: () => void; input: RefObject<HTMLInputElement | null>;
+}) {
+  const t = useAuthCopy();
+  const here = problem !== null && ownPasswordProblemField[problem] === 'current';
+  const describedBy = [here ? 'own-password-error' : '', forced ? 'current-password-help' : ''].filter(Boolean).join(' ') || undefined;
+  return <>
+    <label htmlFor="current-password">{forced ? t.cardPassword : t.currentPassword}</label>
+    <div className="auth-password">
+      <input ref={input} id="current-password" autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+        type={show ? 'text' : 'password'} value={value} onChange={event => onEdit(event.target.value)} required
+        aria-invalid={(here && problem !== 'earlierIsCurrent') || undefined} aria-describedby={describedBy}/>
+      <button type="button" aria-label={forced ? t.showCard : t.showCurrent} aria-pressed={show} onClick={onToggleShow}>
+        {show ? <EyeOff size={20} aria-hidden="true"/> : <Eye size={20} aria-hidden="true"/>}
+      </button>
+    </div>
+    {message}
+    {forced && <small id="current-password-help">{t.cardHint}</small>}
+  </>;
+}
 
 export function StaffPasswordPage() {
   const auth = useAuth(); const t = useAuthCopy(); const navigate = useNavigate(); const location = useLocation();
@@ -122,11 +173,11 @@ export function StaffPasswordPage() {
   }, [kept, userId]); // auth.ownPasswordDoneSeen is stable (useCallback)
   useEffect(() => {
     if (!failure || busy) return;
-    const field = ownPasswordProblemField[failure.problem];
+    const { field, select } = ownPasswordFocus(failure.problem);
     if (field === 'form') { if (!saveButton.current?.form?.contains(document.activeElement)) saveButton.current?.focus(); return; }
     const input = field === 'current' ? currentInput.current : field === 'password' ? passwordInput.current : confirmInput.current;
     input?.focus();
-    if (['currentWrong', 'pwned', 'weak', 'samePassword', 'earlierIsCurrent'].includes(failure.problem)) input?.select();
+    if (select) input?.select();
   }, [failure, busy]);
   useEffect(() => { if (done) doneHeading.current?.focus(); }, [done]);
 
@@ -151,12 +202,7 @@ export function StaffPasswordPage() {
       await auth.changeOwnPassword(current, password, plan);
       rememberUnconfirmed(null, forced);
     } catch (error) {
-      const refused = await ownPasswordFailure(error);
-      const next = ownPasswordAfterFailure(refused, userId, error instanceof OwnPasswordChangeError ? error.form : { current, password });
-      rememberUnconfirmed(next.pending, forced);
-      // Paused, no longer staff, or an admin's new card on its way: the reload shows what the account may do now.
-      if (next.refresh) void auth.refresh().catch(() => {});
-      fail(refused);
+      fail(await ownPasswordSaveFailed(error, userId, { current, password }, forced, auth.refresh));
     } finally { saving.current = false; setBusy(false); }
   };
   // Cancel, Back and Continue: one step back after the top-bar link, else replace the page (see staffLeave).
@@ -168,7 +214,6 @@ export function StaffPasswordPage() {
   const text = (problem: OwnPasswordProblem) => ownPasswordText(t, problem, forced, start.reloadHint);
   const field = failure ? ownPasswordProblemField[failure.problem] : null;
   const message = (at: OwnPasswordField) => failure && field === at ? <p key={failure.attempt} id="own-password-error" role="alert" className="auth-error">{text(failure.problem)}</p> : null;
-  const currentDescribedBy = [field === 'current' ? 'own-password-error' : '', forced ? 'current-password-help' : ''].filter(Boolean).join(' ') || undefined;
 
   // Before migration 20260930050000 (no flag column) change-own-password cannot work: the page is not offered.
   if (auth.passwordChangeAvailable === false) return <Navigate to={home} replace/>;
@@ -189,17 +234,8 @@ export function StaffPasswordPage() {
         <form noValidate onSubmit={submit}>
           {/* For password managers: the account this password belongs to. Never shown or sent. */}
           <input hidden readOnly type="email" name="username" autoComplete="username" value={auth.session?.user.email ?? ''}/>
-          <label htmlFor="current-password">{forced ? t.cardPassword : t.currentPassword}</label>
-          <div className="auth-password">
-            <input ref={currentInput} id="current-password" autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-              type={showCurrent ? 'text' : 'password'} value={current} onChange={event => edited('current', event.target.value)} required
-              aria-invalid={field === 'current' || undefined} aria-describedby={currentDescribedBy}/>
-            <button type="button" aria-label={forced ? t.showCard : t.showCurrent} aria-pressed={showCurrent} onClick={() => setShowCurrent(value => !value)}>
-              {showCurrent ? <EyeOff size={20} aria-hidden="true"/> : <Eye size={20} aria-hidden="true"/>}
-            </button>
-          </div>
-          {message('current')}
-          {forced && <small id="current-password-help">{t.cardHint}</small>}
+          <CurrentPasswordField forced={forced} value={current} show={showCurrent} problem={failure?.problem ?? null} message={message('current')}
+            onEdit={value => edited('current', value)} onToggleShow={() => setShowCurrent(value => !value)} input={currentInput}/>
           <PasswordFields newLabel={t.staffNewPassword} confirmLabel={t.staffConfirm} toggleLabel={t.showNew} password={password} confirm={confirm} show={show}
             errorField={field} errorId="own-password-error" message={message}
             onEdit={edited} onToggleShow={() => setShow(value => !value)} passwordInput={passwordInput} confirmInput={confirmInput}/>

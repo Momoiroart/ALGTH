@@ -10,7 +10,8 @@ import type { PendingOwnChange } from './password';
  * - After a reload only a sessionStorage marker survives: the person's ID, when, and whether the change was the forced
  *   one; never a password.
  * - The 55 minutes count from the first time a form is kept: the same form kept again (a Save that tested it and still
- *   could not confirm it) keeps its time, and so does its marker (review of 3c59802).
+ *   could not confirm it) keeps its time, and so does its marker (review of 3c59802), also when that Save ends after
+ *   minute 55: the form and the marker then go at once (Relief's 11:23 P3 #4).
  * - Only the person signed in now can have a form kept: a Save that ends after that person signed out, or after another
  *   person's session loaded (another tab, or auth-js dropping the session), keeps nothing (review of 3c59802).
  * Storage can be missing or throw (a private window, blocked site data): every access is guarded, and the in-memory
@@ -45,13 +46,17 @@ export function forgetReloadMarker() {
 }
 
 /** Keep an unconfirmed change (the form in memory, the marker in sessionStorage), or forget both (null). The same form
- * of the same person keeps the time it was first kept; a change of anyone but the person signed in now is not kept. */
+ * of the same person keeps the time it was first kept; a change of anyone but the person signed in now is not kept.
+ * "The same form" is compared with the entry still in memory, expired or not: a Save that tested the kept form before
+ * minute 55 and ends after it keeps the first time, so that form goes at once instead of starting 55 new minutes
+ * (Relief's 11:23 P3 #4). An entry dropped by an earlier read is gone, so the next form kept starts its own time. */
 export function rememberUnconfirmed(pending: PendingOwnChange | null, forced: boolean, now = Date.now()) {
   if (!pending) { unconfirmed = null; forgetReloadMarker(); return; }
   if (signedInNow !== undefined && signedInNow !== pending.userId) return;
-  const kept = readUnconfirmed(now);
+  const kept = unconfirmed;
   const same = kept !== null && kept.userId === pending.userId && kept.form.current === pending.form.current && kept.form.password === pending.form.password;
-  const at = same && unconfirmed ? unconfirmed.at : now;
+  const at = same ? kept.at : now;
+  if (!(now - at < OWN_PASSWORD_MEMORY_MS)) { unconfirmed = null; forgetReloadMarker(); return; }
   unconfirmed = { ...pending, at };
   try { window.sessionStorage.setItem(RELOAD_MARKER, JSON.stringify({ userId: pending.userId, at, forced })); } catch { /* memory only */ }
 }

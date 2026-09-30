@@ -1,5 +1,5 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
-import { cancelableTokenCheck } from '../../lib/auth-token-check';
+import { cancelableTokenCheck, signOutWithoutNetwork } from '../../lib/auth-token-check';
 
 /**
  * One password rule for every role (students, parents, teachers, admins). Hosted Auth (GoTrue) has a
@@ -310,20 +310,38 @@ export async function changeOwnPassword(
       return verified.error || typeof verified.data?.must_change_password !== 'boolean' ? null : verified.data.must_change_password;
     } catch { return null; }
   };
-  // A probe client that is finished with: its session is ended on the server first when nobody will use it (scope
-  // local: that session only), then the client is disposed (auth-js adds a window 'visibilitychange' listener for every
-  // client, and only dispose() removes it; review of 3c59802). Best effort; safe to call twice.
-  const release = (probe: SupabaseClient, end: boolean) => {
-    void (end ? probe.auth.signOut({ scope: 'local' }) : Promise.resolve()).catch(() => {})
-      .then(() => probe.auth.dispose?.()).catch(() => {});
+  // A probe client is disposed as soon as it is finished with, and FIRST: auth-js adds a window 'visibilitychange'
+  // listener for every client, and only dispose() removes it, so a call that never answers (a sign-in, a handover, a
+  // /logout) must not keep it (review of 3c59802; Relief's 11:23 P3 #3). dispose() leaves the probe's session in its
+  // memory, so that session can still be ended on the server afterwards (scope local: that session only) when nobody
+  // will use it. Each probe is disposed once, and its session ended at most once; best effort.
+  const dispose = (probe: SupabaseClient) => {
+    try { void probe.auth.dispose?.()?.catch(() => {}); } catch { /* best effort */ }
   };
-  /** 'moved': the app's client holds another person or nobody, so nothing was handed over (or it was cancelled). */
+  const endSession = (probe: SupabaseClient) => {
+    try { void probe.auth.signOut({ scope: 'local' }).catch(() => {}); } catch { /* best effort */ }
+  };
+  const release = (probe: SupabaseClient, end: boolean) => { dispose(probe); if (end) endSession(probe); };
+  /**
+   * 'moved': the app's client holds another person or nobody, so nothing was handed over (or it was cancelled).
+   *
+   * Known limit (Relief's 11:23 P3 #1; functions README, change-own-password; FOUNDATION-CONTRACT K20): the tabs share
+   * the app's stored session, and another tab's Sign out or sign-in reaches this tab as an event a moment later
+   * (auth-js's BroadcastChannel). If that event is handled after this tab's token check was read, a window of
+   * milliseconds, auth-js has already saved the staff session into the shared storage and announced it, so the other
+   * tab shows the staff account signed in again; Sign out there ends it. Cancelling the handover when the tab turns
+   * hidden would narrow that window, but it is not done: on a phone, opening the password manager during Save hides the
+   * page, and GoTrue's password update has ended this device's session, so a cancelled handover would sign the person
+   * out within the hour, which is far more likely than the race.
+   */
   const handOver = async (probe: SupabaseClient, session: Session): Promise<'done' | 'moved'> => {
+    // From here on the probe is only needed to end its session, which works after dispose().
+    dispose(probe);
     let signedInNow: string | null;
     try { signedInNow = (await withinTime(client.auth.getSession(), OWN_PASSWORD_TIMEOUT_MS)).data.session?.user.id ?? null; } catch {
-      release(probe, true); return 'done';
+      endSession(probe); return 'done';
     }
-    if (signedInNow !== user.id) { release(probe, true); return 'moved'; }
+    if (signedInNow !== user.id) { endSession(probe); return 'moved'; }
     // From here on, a sign-out or another person's session on the app's client means the handover must not land. auth-js
     // setSession checks the token over the network before it saves the session and announces SIGNED_IN, so that check is
     // cancelled at once (auth-token-check.ts: the app's client sends it through withCancelableTokenChecks); auth-js then
@@ -333,17 +351,23 @@ export async function changeOwnPassword(
     const cancel = new AbortController();
     const { data: watch } = client.auth.onAuthStateChange((_event, next) => {
       if (moved || (next && next.user.id === user.id)) return;
-      moved = true; cancel.abort(); release(probe, true);
+      moved = true; cancel.abort(); endSession(probe);
     });
     const tokenCheck = cancelableTokenCheck(session.access_token, cancel.signal);
     const landed = client.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token }).then(async result => {
       watch.subscription.unsubscribe(); tokenCheck();
-      if (!moved) { release(probe, !!result.error); return; }
-      // A check that answered in the instant before the move was seen: the session that landed is taken back.
+      if (!moved) { if (result.error) endSession(probe); return; }
+      // The move was seen after the check had answered but before the session landed: the session that landed is taken
+      // back. This device is cleared first, at once and without the network: its /logout is refused locally, and auth-js
+      // then removes the stored session and announces SIGNED_OUT anyway (auth-token-check.ts), so a /logout that never
+      // answers cannot keep the account stored and announced (Relief's 11:23 P3 #2). The session is ended on the server
+      // by the probe, which holds the same session (started when the move was seen).
       if (result.error) return;
       const now = await client.auth.getSession();
-      if (now.data.session?.access_token === session.access_token) await client.auth.signOut({ scope: 'local' });
-    }, () => { watch.subscription.unsubscribe(); tokenCheck(); if (!moved) release(probe, false); });
+      if (now.data.session?.access_token !== session.access_token) return;
+      const done = signOutWithoutNetwork(session.access_token);
+      try { await client.auth.signOut({ scope: 'local' }); } finally { done(); }
+    }, () => { watch.subscription.unsubscribe(); tokenCheck(); });
     try { await withinTime(landed, OWN_PASSWORD_TIMEOUT_MS); } catch {
       // Best effort: the password is changed either way. A handover still on its way is left to land or be cancelled.
     }
@@ -357,8 +381,10 @@ export async function changeOwnPassword(
     try { answer = probe.auth.signInWithPassword({ email: user.email, password: value }); } catch { release(probe, false); return 'unknown'; }
     let signedIn: Awaited<typeof answer>;
     try { signedIn = await withinTime(answer, OWN_PASSWORD_TIMEOUT_MS); } catch {
-      // Too late, or no reply: a later answer lands in the probe, which is dropped; a session it brings is ended.
-      void answer.then(late => { release(probe, !!late?.data?.session); }, () => { release(probe, false); });
+      // Too late, or no reply: the probe is disposed now (the reply may never come); a later answer lands in it and is
+      // dropped with it, and a session that answer brings is ended.
+      dispose(probe);
+      void answer.then(late => { if (late?.data?.session) endSession(probe); }, () => {});
       return 'unknown';
     }
     if (signedIn.error) { release(probe, false); return signedIn.error.code === 'invalid_credentials' ? 'no' : 'unknown'; }

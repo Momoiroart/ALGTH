@@ -72,6 +72,25 @@ describe('the staff page memory of an unconfirmed change', () => {
     rememberUnconfirmed(mine, true, t0 + 200 * 60_000);
     expect(readUnconfirmed(t0 + 200 * 60_000 + OWN_PASSWORD_MEMORY_MS - 1)).toEqual(mine);
   });
+  it('a Save that tested the kept form before minute 55 and ends after it keeps the first time, so the form goes at once (Relief\'s 11:23 P3 #4)', () => {
+    const t0 = 1_000_000;
+    rememberUnconfirmed(mine, true, t0);
+    // Save 2 starts at minute 54 (the page reads the kept form as the earlier one), and ends at minute 56, still unconfirmed.
+    expect(readUnconfirmed(t0 + 54 * 60_000)).toEqual(mine);
+    rememberUnconfirmed({ userId: mine.userId, form: { ...form } }, true, t0 + 56 * 60_000);
+    expect(readReloadMarker(t0 + 56 * 60_000), 'no new 55 minutes for the marker').toBeNull();
+    expect(readUnconfirmed(t0 + 56 * 60_000), 'no new 55 minutes for the form').toBeNull();
+    expect(storage.items.size, 'nothing left in storage').toBe(0);
+    // A new form at that moment starts its own time; so does the same form once the old entry was dropped by a read.
+    rememberUnconfirmed(mine, true, t0);
+    const other = { userId: mine.userId, form: { current: form.current, password: 'window-cloud-tree' } };
+    rememberUnconfirmed(other, true, t0 + 56 * 60_000);
+    expect(readUnconfirmed(t0 + 60 * 60_000)).toEqual(other);
+    rememberUnconfirmed(mine, true, t0);
+    expect(readUnconfirmed(t0 + 55 * 60_000)).toBeNull();
+    rememberUnconfirmed(mine, true, t0 + 56 * 60_000);
+    expect(readUnconfirmed(t0 + 60 * 60_000), 'a Save that started after the old form was gone is a new change').toEqual(mine);
+  });
   it('keeps nothing for anyone but the person signed in now: a Save that ends after a sign-out or another person\'s sign-in (review of 3c59802)', () => {
     for (const now of [null, 'synthetic-teacher-b']) {
       forgetOwnPasswordMemory(now);

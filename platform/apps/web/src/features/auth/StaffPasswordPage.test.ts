@@ -1,18 +1,21 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { thaiAddressWords } from '../../../../../packages/course-sdk/src/thai-address.ts';
 import * as auth from './AuthProvider';
-import { StaffPasswordPage, isPlainClick, keptOwnPasswordDone, ownPasswordText, staffPasswordStart } from './StaffPasswordPage';
-import { brandTarget } from '../../PlatformApp';
+import {
+  CurrentPasswordField, StaffPasswordPage, isPlainClick, keptOwnPasswordDone, ownPasswordFocus, ownPasswordSaveFailed, ownPasswordText, staffPasswordStart,
+} from './StaffPasswordPage';
+import PlatformApp, { brandTarget } from '../../PlatformApp';
 import { PasswordFields } from './PasswordFields';
 import { AccountControls } from '../shell/AccountControls';
 import { RoleSwitcher } from '../shell/RoleSwitcher';
-import { OWN_PASSWORD_MEMORY_MS, rememberUnconfirmed } from './own-password-memory';
+import { OWN_PASSWORD_MEMORY_MS, forgetOwnPasswordMemory, readReloadMarker, readUnconfirmed, rememberUnconfirmed } from './own-password-memory';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
-import { ownPasswordProblemField, type OwnPasswordProblem } from './password';
+import { OwnPasswordChangeError, ownPasswordProblemField, type OwnPasswordProblem } from './password';
 
 // C4 (K20). Synthetic values only. The page's submit and retry decisions are pure functions tested in password.test.ts
 // (ownPasswordSavePlan, ownPasswordAfterFailure, changeOwnPassword); the interactive states in a real browser, a lost
@@ -447,5 +450,123 @@ describe('the staff page messages and the shown new password', () => {
     }
     expect(html).toMatch(new RegExp(`<button type="button" class="auth-toggle" aria-pressed="true"><svg[^>]*lucide-eye-off[^>]*>.*?</svg><span>${authEn.showNew}</span></button>`));
     expect(html).not.toContain(authEn.hide);
+  });
+});
+
+describe('"the earlier new password works now" on the first box (Relief\'s 11:23 P3 #5 and #6)', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  const field = (forced: boolean, problem: OwnPasswordProblem | null) => {
+    mockAuth('en', { roles: ['teacher'], flagged: forced });
+    const message = problem ? createElement('p', { id: 'own-password-error', role: 'alert', className: 'auth-error' }, ownPasswordText(authEn, problem, forced)) : null;
+    return renderToStaticMarkup(createElement(CurrentPasswordField, {
+      forced, value: 'garden-river-lamp', show: false, problem, message, onEdit: () => {}, onToggleShow: () => {}, input: { current: null },
+    }));
+  };
+  it('is not marked aria-invalid while its message asks for the earlier new password there; the message still describes the box', () => {
+    for (const forced of [true, false]) {
+      const html = field(forced, 'earlierIsCurrent');
+      const box = inputs(html)['current-password'] ?? '';
+      expect(box, `forced ${forced}`).not.toContain('aria-invalid');
+      expect(box).toContain(`aria-describedby="${forced ? 'own-password-error current-password-help' : 'own-password-error'}"`);
+      expect(html).toContain(`</div><p id="own-password-error" role="alert" class="auth-error">${authEn.earlierIsCurrent}</p>`);
+    }
+  });
+  it('a problem with what the box holds still marks it invalid; a message elsewhere or none leaves it alone', () => {
+    for (const problem of ['currentEmpty', 'currentWrong'] as const) {
+      const box = inputs(field(false, problem))['current-password'] ?? '';
+      expect(box, problem).toContain('aria-invalid="true"');
+      expect(box, problem).toContain('aria-describedby="own-password-error"');
+    }
+    for (const problem of [null, 'mismatch', 'staffPending', 'samePassword'] as const) {
+      const box = inputs(field(true, problem))['current-password'] ?? '';
+      expect(box, String(problem)).not.toContain('aria-invalid');
+      expect(box, String(problem)).toContain('aria-describedby="current-password-help"');
+    }
+  });
+  it('takes the focus with its text selected, so the earlier new password can be typed over it at once', () => {
+    expect(ownPasswordFocus('earlierIsCurrent')).toEqual({ field: 'current', select: true });
+    expect(ownPasswordFocus('currentWrong')).toEqual({ field: 'current', select: true });
+    expect(ownPasswordFocus('currentEmpty')).toEqual({ field: 'current', select: false });
+    expect(ownPasswordFocus('pwned')).toEqual({ field: 'password', select: true });
+    expect(ownPasswordFocus('mismatch')).toEqual({ field: 'confirm', select: false });
+    expect(ownPasswordFocus('staffPending')).toEqual({ field: 'form', select: false });
+  });
+});
+
+describe('the page\'s catch after a failed Save writes the memory (Relief\'s 11:23 P3 #6)', () => {
+  const form = { current: 'SYNTHCARD234', password: 'garden-river-lamp' };
+  const typed = { current: 'SYNTHCARD234', password: 'window-cloud-tree' };
+  let storage: Map<string, string>;
+  beforeEach(() => {
+    storage = new Map();
+    vi.stubGlobal('window', { sessionStorage: { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => { storage.set(key, value); }, removeItem: (key: string) => { storage.delete(key); } } });
+    forgetOwnPasswordMemory('synthetic-user'); // AuthProvider loaded this person
+  });
+  afterEach(() => { rememberUnconfirmed(null, false); forgetOwnPasswordMemory(null); vi.unstubAllGlobals(); });
+  it('"not confirmed" keeps the form the error carries (or the boxes, for an error without one), and a marker with the mode', async () => {
+    const refresh = vi.fn(async () => {});
+    expect(await ownPasswordSaveFailed(new OwnPasswordChangeError('staffPending', form), 'synthetic-user', typed, true, refresh)).toBe('staffPending');
+    expect(readUnconfirmed()).toEqual({ userId: 'synthetic-user', form });
+    expect(readReloadMarker()).toEqual({ userId: 'synthetic-user', forced: true });
+    rememberUnconfirmed(null, false);
+    expect(await ownPasswordSaveFailed(new TypeError('offline'), 'synthetic-user', typed, false, refresh)).toBe('staffPending');
+    expect(readUnconfirmed(), 'no reply at all: the boxes typed').toEqual({ userId: 'synthetic-user', form: typed });
+    expect(readReloadMarker()).toEqual({ userId: 'synthetic-user', forced: false });
+    rememberUnconfirmed(null, false);
+    expect(await ownPasswordSaveFailed(new OwnPasswordChangeError('tooManyTries', form), 'synthetic-user', typed, true, refresh)).toBe('tooManyTries');
+    expect(readUnconfirmed(), 'too many tries with a form whose new password works').toEqual({ userId: 'synthetic-user', form });
+    expect(refresh).not.toHaveBeenCalled();
+  });
+  it('a known outcome forgets the form and the marker; a refusal no Save changes also reloads the account', async () => {
+    for (const [problem, reloads] of [['earlierIsCurrent', false], ['currentWrong', false], ['sessionEnded', false], ['tooManyTries', false], ['staffBlocked', true]] as const) {
+      rememberUnconfirmed({ userId: 'synthetic-user', form }, true);
+      const refresh = vi.fn(async () => {});
+      expect(await ownPasswordSaveFailed(new OwnPasswordChangeError(problem), 'synthetic-user', typed, true, refresh), problem).toBe(problem);
+      expect([readUnconfirmed(), readReloadMarker()], problem).toEqual([null, null]);
+      expect(storage.size, problem).toBe(0);
+      expect(refresh, problem).toHaveBeenCalledTimes(reloads ? 1 : 0);
+    }
+    // A failed reload is swallowed (the message still shows).
+    const failing = vi.fn(() => Promise.reject(new Error('offline')));
+    await expect(ownPasswordSaveFailed(new OwnPasswordChangeError('staffBlocked'), 'synthetic-user', typed, true, failing)).resolves.toBe('staffBlocked');
+  });
+  it('keeps nothing once another person\'s session loaded, or nobody is signed in', async () => {
+    for (const now of ['synthetic-other', null]) {
+      forgetOwnPasswordMemory(now);
+      await ownPasswordSaveFailed(new OwnPasswordChangeError('staffPending', form), 'synthetic-user', typed, true, async () => {});
+      expect([readUnconfirmed(), readReloadMarker()], String(now)).toEqual([null, null]);
+    }
+  });
+});
+
+describe('the shell during a forced Save (Relief\'s 09:18 P3 #4; 11:23 P3 #6)', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  const shell = (entry: string | { pathname: string; state?: unknown } = '/account/password') => renderToStaticMarkup(
+    createElement(QueryClientProvider, { client: new QueryClient() }, createElement(MemoryRouter, { initialEntries: [entry] }, createElement(PlatformApp))));
+  const brandOf = (html: string) => html.match(/<a [^>]*class="brand[^"]*"[^>]*>/)?.[0] ?? '';
+  it('hides the menu and leads the brand to the password step while a forced change is on its way, even with the flag read as false', () => {
+    mockAuth('en', { roles: ['admin', 'teacher'], flagged: false, passwordSaving: true, passwordSavingForced: true });
+    const html = shell();
+    expect(html).toContain('<main class="app-content"');
+    expect(html).not.toContain('app-navigation');
+    expect(brandOf(html)).toContain('href="/account/password"');
+    expect(brandOf(html)).toContain('aria-disabled="true"');
+    expect(html).not.toContain('auth-role-switcher');
+    expect(html).toContain(`<button class="auth-primary" aria-disabled="true">${authEn.saving}</button>`);
+  });
+  it('shows the menu, held, during a voluntary change; and as usual once nothing is on its way', () => {
+    mockAuth('en', { roles: ['admin', 'teacher'], flagged: false, passwordSaving: true });
+    let html = shell();
+    let nav = html.match(/<nav class="app-navigation"[^>]*>.*?<\/nav>/)?.[0] ?? '';
+    expect(nav).not.toBe('');
+    expect(nav.match(/<a /g)?.length).toBe(nav.match(/aria-disabled="true"/g)?.length);
+    expect(brandOf(html)).toContain('href="/admin"');
+    vi.restoreAllMocks(); mockAuth('en', { roles: ['admin', 'teacher'], flagged: false });
+    html = shell({ pathname: '/account/password', state: { from: '/admin' } });
+    nav = html.match(/<nav class="app-navigation"[^>]*>.*?<\/nav>/)?.[0] ?? '';
+    expect(nav).toContain('href="/admin/classes"');
+    expect(nav).not.toContain('aria-disabled');
+    vi.restoreAllMocks(); mockAuth('en', { roles: ['admin', 'teacher'], flagged: true });
+    expect(shell(), 'flagged: no menu').not.toContain('app-navigation');
   });
 });

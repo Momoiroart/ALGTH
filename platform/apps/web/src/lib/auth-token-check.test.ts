@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { cancelableTokenCheck, withCancelableTokenChecks } from './auth-token-check';
+import { cancelableTokenCheck, signOutWithoutNetwork, withCancelableTokenChecks } from './auth-token-check';
 import { appClientGlobal } from './backend-client';
 
 // C4, review of 3c59802: only the handover's own token check (GET /auth/v1/user with the handed-over access token) can
@@ -48,6 +48,31 @@ describe('the cancelable token check of the app\'s client', () => {
     release();
     await expect(fetch(USER, { method: 'GET', headers: bearer('synthetic-access-2') })).rejects.toMatchObject({ name: 'AbortError' });
     releaseNewer();
+  });
+
+  it('refuses a registered token\'s POST /auth/v1/logout at once, without the network, until released (Relief\'s 11:23 P3 #2)', async () => {
+    const inner = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(null, { status: 204 }));
+    const fetch = withCancelableTokenChecks(inner);
+    const LOGOUT = 'http://127.0.0.1:54321/auth/v1/logout?scope=local';
+    const release = signOutWithoutNetwork('synthetic-access-2');
+    await expect(fetch(LOGOUT, { method: 'POST', headers: bearer('synthetic-access-2') })).rejects.toMatchObject({ name: 'AbortError' });
+    expect(inner, 'never sent').not.toHaveBeenCalled();
+    // Only that token's /logout: another token, another path or method, and the token check all pass.
+    for (const [input, init] of [
+      [LOGOUT, { method: 'POST', headers: bearer('synthetic-access-3') }],
+      [LOGOUT, { method: 'POST' }],
+      [USER, { method: 'GET', headers: bearer('synthetic-access-2') }],
+      ['http://127.0.0.1:54321/rest/v1/profiles', { method: 'POST', headers: bearer('synthetic-access-2') }],
+      [LOGOUT, { method: 'GET', headers: bearer('synthetic-access-2') }],
+    ] as const) await expect(fetch(input, init), `${String(input)} ${init.method}`).resolves.toBeInstanceOf(Response);
+    release(); release(); // a second release changes nothing
+    await expect(fetch(LOGOUT, { method: 'POST', headers: bearer('synthetic-access-2') }), 'released: sent again').resolves.toBeInstanceOf(Response);
+    // Two registrations of one token: the first release leaves the second in force.
+    const first = signOutWithoutNetwork('synthetic-access-4'); const second = signOutWithoutNetwork('synthetic-access-4');
+    first();
+    await expect(fetch(LOGOUT, { method: 'POST', headers: bearer('synthetic-access-4') })).rejects.toMatchObject({ name: 'AbortError' });
+    second();
+    await expect(fetch(LOGOUT, { method: 'POST', headers: bearer('synthetic-access-4') })).resolves.toBeInstanceOf(Response);
   });
 
   it('is the fetch of the app\'s client (backend-client), which sends through the global fetch of the moment', async () => {
