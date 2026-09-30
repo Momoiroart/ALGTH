@@ -87,3 +87,38 @@
    the focus ring. Border plus a 1px ring reads as 2px, like the other forms, without moving the layout. */
 .auth-card{--auth-danger:#9c263d}:root[data-theme=dark] .auth-card{--auth-danger:#ffb4ab}
 .auth-card input[aria-invalid=true]{border-color:var(--auth-danger);box-shadow:0 0 0 1px var(--auth-danger)}
+
+/* C4 staff password page. One column on a phone (the card first, the tips under it); from 1024 px the card (at most
+   520 px) and a short tips column side by side, both starting at the top, in one scroll. */
+.staff-password-page{place-items:start center}
+.staff-password-layout{width:min(100%,520px);display:grid;gap:20px}
+.staff-password-page .staff-password-card{width:100%}
+.staff-password-tips{border:1px solid var(--color-border,var(--line,#e2e5ef));border-radius:24px;padding:22px 24px;background:var(--color-surface,#fff)}
+.staff-password-tips h2{font-size:17px;line-height:1.5;margin:0 0 10px}
+.staff-password-tips ul{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px;line-height:1.7;color:var(--color-muted,var(--muted,#5a657a))}
+.auth-card form small.staff-password-note{font-size:14px;margin-top:4px}
+.staff-password-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-top:9px}
+.staff-password-actions .auth-primary{flex:1 1 200px;margin-top:0}
+.staff-password-cancel{flex:0 1 auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border:1px solid var(--color-border,var(--line,#e2e5ef));border-radius:12px;color:inherit;text-decoration:none;font-weight:700}
+.staff-password-cancel:focus-visible,.staff-password-done h1:focus-visible{outline:3px solid var(--color-primary,#663bc4);outline-offset:2px}
+/* While saving: Save, Cancel, Sign out and every link that leaves the page are aria-disabled, so they keep the focus
+   and look paused; a press does nothing. "Saving…" is also said once through a polite live region that is not drawn. */
+.auth-card .staff-password-actions .auth-primary[aria-disabled=true]{opacity:.65;cursor:progress}
+.staff-password-cancel[aria-disabled=true],.account-signout[aria-disabled=true],.account-password[aria-disabled=true],.auth-role-switcher a[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.staff-password-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.staff-password-done{display:grid;gap:14px;justify-items:start}
+.staff-password-done>svg{color:#1d7a46}:root[data-theme=dark] .staff-password-done>svg{color:#7ddc9f}
+.staff-password-done h1{font-size:24px;margin:0}
+.staff-password-done .auth-primary{min-width:160px}
+/* The show toggles: one fixed name, aria-pressed; the icon and the pressed colours show the state. */
+.auth-card .auth-toggle{display:inline-flex;align-items:center;justify-self:start;gap:8px}
+.auth-card .auth-toggle[aria-pressed=true],.auth-password button[aria-pressed=true]{background:var(--color-primary-soft,#eee7fb);border-color:var(--color-primary,#663bc4);color:var(--color-primary,#5830a8)}
+.staff-password-card h1:focus-visible{outline:3px solid var(--color-primary,#663bc4);outline-offset:2px}
+/* The view that replaces a page (paused, no access) focuses its heading when it appears: the same frame. */
+.auth-state h1:focus-visible{outline:3px solid var(--color-primary,#663bc4);outline-offset:2px}
+@media(min-width:1024px){
+  .staff-password-layout{width:min(100%,860px);grid-template-columns:minmax(0,520px) minmax(0,300px);justify-content:center;align-items:start;gap:28px}
+}
+/* "Change my password" in the top bar (staff only): icon and text; icon-only below 768 px (platform-shell.css). */
+.account-password{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);background:var(--color-surface);color:inherit;border-radius:12px;padding:10px 14px;text-decoration:none;white-space:nowrap}
+.account-password.active{border-color:var(--color-primary,#663bc4);color:var(--color-primary,#663bc4)}

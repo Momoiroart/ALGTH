@@ -84,8 +84,9 @@ reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
 select ok(public.has_role('admin') and public.has_role('teacher'),'one account may hold multiple roles');
-select is((select count(*) from public.profiles),7::bigint,'admin sees own org including frozen account, not foreign org');
-select is((select count(*) from public.user_roles),9::bigint,'admin sees own organization roles');
+-- 8 and 10 since C4 added the synthetic first-sign-in teacher 011 to school A (seed 10_core).
+select is((select count(*) from public.profiles),8::bigint,'admin sees own org including frozen account, not foreign org');
+select is((select count(*) from public.user_roles),10::bigint,'admin sees own organization roles');
 select is((select count(*) from public.student_profiles),2::bigint,'admin sees only own organization students');
 select is((select count(*) from public.guardian_links),2::bigint,'admin sees verified and pending links in own org');
 select is((select count(id) from public.parent_invites),1::bigint,'admin sees only own invitation metadata');

@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
 import { useAuth, useAuthCopy } from './AuthProvider';
-import {
-  MIN_PASSWORD_LENGTH, clearsProblem, firstPasswordProblem, passwordFailure, passwordProblemField, passwordStrength, strengthMeterValue,
-  type PasswordField, type PasswordProblem,
-} from './password';
+import { clearsProblem, firstPasswordProblem, passwordFailure, passwordProblemField, type PasswordField, type PasswordProblem } from './password';
+import { PasswordFields } from './PasswordFields';
 import './auth.css';
 
 // UI/UX Pro Max forms rules: the message sits directly under the field it is about (error-placement), says
@@ -52,21 +50,9 @@ export function FirstPasswordPage() {
   };
   const field = failure ? passwordProblemField[failure.problem] : null;
   const message = (at: PasswordField) => failure && field === at ? <p key={failure.attempt} id="first-password-error" role="alert" className="auth-error">{t[failure.problem]}</p> : null;
-  const strength = passwordStrength(password);
-  const strengthWord = strength === 'empty' ? '' : t.strength[strength];
   return <section className="auth-page"><section className="auth-card"><h1>{t.firstTitle}</h1><p>{t.firstBody}</p><form noValidate onSubmit={submit}>
-    <label htmlFor="new-password">{t.newPassword}</label>
-    <input ref={passwordInput} id="new-password" autoComplete="new-password" type={show ? 'text' : 'password'} value={password} onChange={event => edited('password', event.target.value)} required minLength={MIN_PASSWORD_LENGTH} aria-invalid={field === 'password' || undefined} aria-describedby={field === 'password' ? 'first-password-error password-help' : 'password-help'}/>
-    {message('password')}
-    <small id="password-help">{t.passwordHint}</small>
-    {/* By length only: red below the minimum, amber when long enough, green when nice and long, red again when
-        too long for the system. The word is also the meter's value text, so it is not read as a percentage. */}
-    <meter min={0} max={3} low={2} high={2.5} optimum={3} value={strengthMeterValue[strength]} aria-label={t.strengthLabel} aria-valuetext={strengthWord || undefined}/>
-    <small className="auth-strength" aria-live="polite">{strengthWord}</small>
-    <label htmlFor="confirm-password">{t.confirm}</label>
-    <input ref={confirmInput} id="confirm-password" autoComplete="new-password" type={show ? 'text' : 'password'} value={confirm} onChange={event => edited('confirm', event.target.value)} required aria-invalid={field === 'confirm' || undefined} aria-describedby={field === 'confirm' ? 'first-password-error' : undefined}/>
-    {message('confirm')}
-    <button type="button" aria-pressed={show} onClick={() => setShow(value => !value)}>{show ? t.hide : t.show}</button>
+    <PasswordFields newLabel={t.newPassword} password={password} confirm={confirm} show={show} errorField={field} errorId="first-password-error" message={message}
+      onEdit={edited} onToggleShow={() => setShow(value => !value)} passwordInput={passwordInput} confirmInput={confirmInput}/>
     {message('form')}
     <button ref={saveButton} className="auth-primary" disabled={busy}>{busy ? t.saving : t.savePassword}</button>
   </form></section></section>;
