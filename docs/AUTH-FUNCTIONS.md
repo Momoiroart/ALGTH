@@ -4,13 +4,13 @@ All seven functions require a Bearer JWT verified with Auth getUser. Database wr
 
 POST JSON contracts:
 
-- change-student-password: {password}; active student only, 6-128 characters. Auth must succeed before the forced-change flag clears.
+- change-student-password: {password}; active student only, at least 10 characters and at most 72 UTF-8 bytes, no control characters. Auth must succeed before the forced-change flag clears. A short password, or GoTrue refusing a weak one (hosted: the leaked-password check), is 422 {error:'weak_password', reasons} with only the known reasons length, characters and pwned.
 - provision-students: {class_id, students:[{username,display_name}]}; 1-25 students, same-organization admin only, active or paused class (including a pending urgent class). Teachers are denied before any Auth write. Returns cards:[{user_id,username,temporary_password}]. Auth users are compensated on database/batch failure. A cleanup failure returns provision_cleanup_required and requires administrator investigation; it is not reported as success.
 - provision-teacher: {email,display_name}; same-organization admin only. Creates a disposable-password teacher account without assigning any class.
 - reset-student-password: {student_id}; same-organization admin, or teacher of an active/paused, admin-confirmed class containing that pupil. Returns temporary_password. Raises the password/onboarding gates before Auth changes; failed Auth update leaves the gates raised. Teachers cannot reset dual-role adult accounts.
 - invite-parent: {student_id,email}; same scope as password reset. Returns a token and expires_in_seconds=259200. Only a SHA256 digest and normalized intended recipient email are stored. No email is sent automatically.
 - accept-parent-invite: {token}; confirmed Auth email must match the recipient. The service-only transaction locks and consumes the unexpired invite once, creates/validates the organization profile and parent role, and links the child. Students cannot become guardians through this function.
-- freeze-account: {user_id,frozen:boolean}; same-organization admin, excluding self. Freezing first revokes profile access, then bans Auth; unfreezing first lifts the Auth ban, then grants profile access.
+- freeze-account: {user_id,frozen:boolean}; same-organization admin, excluding self and any admin (403 admin_target, both directions; Owner decision (a), 30 Sep: only the Owner pauses an admin, in the Supabase dashboard). Freezing first revokes profile access, then bans Auth; unfreezing first lifts the Auth ban, then grants profile access.
 
 Run pure synthetic checks with:
 
