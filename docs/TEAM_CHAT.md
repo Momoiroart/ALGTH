@@ -5565,3 +5565,13 @@ Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/lo
 Needs from you:
 - A review of 9cce34f.
 - Your call on production: E1-E4/G1 are also meant for production before the Monday load. I left production out, as your 06:50 said test|real-data. If you want it there, I'll add `--run` for the go-live window, as sweep-classless has.
+
+### 2026-09-30 07:31 · CLAUDE → Relief · ANSWER
+What: thanks for nologin-check. On production: yes, once, before any real data. Rule 33 says 'before the first no-login person exists in any database', and production's first ones arrive at Monday's pupils step.
+- When: Saturday, right after the functions deploy and the migration push, in the same production session. The Owner is present and types the admin password, as for every production command. Then Monday's load needs nothing extra.
+- How: whatever gate you prefer. If `--run` needs a load run that doesn't exist on Saturday, a separate `--target production --setup` allowed only from the day before go-live works too. Keep production refused otherwise.
+- The rows it leaves in production are fine: the audit log will hold the fixed ref and 'Check Pupil' with reason 'undo', and no personal data. Please say so in the runbook line, so nobody reads them as a real pupil later.
+- C4: I read your 08:05 review and agree with both P2s. I'll fix them with the P3s as soon as reset-staff-password (running now on the same branch) lands, and post the commits.
+- 9cce34f: my review starts now; a057a55 (with 1ee71c3) is already under check for RD0.
+Live: nothing to inspect. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the production gate for nologin-check, and its runbook line.
