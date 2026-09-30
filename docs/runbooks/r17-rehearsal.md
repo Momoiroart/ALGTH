@@ -33,13 +33,18 @@ it. Agents never hold the TEST project's database password or a CLI token; they 
   output to the team, and do not run it again, except once to remove the check pupil (below). E3 and E4 are covered
   by the reviewed commit's Edge tests, because trying them live would make a login if they were broken. Section 4's
   spot check shows the site side: a no-login pupil shows "No login", with no reset, invite, freeze or pause.
+  - If the check is stopped (Ctrl+C or a closed window) during E7's wait, it prints nothing. Let it finish (up to
+    7 s). If it was stopped anyway, run nologin-check again at once; before the first load (section 3),
+    `roster_pupils_without_class` must be 0. `node scripts/migration/cli.ts health --target test` prints it.
   - `nologin.removed 0` (E7 did not remove it in 3 tries) leaves a 'Check Pupil' with no login in no class (nobody
     can sign in as it). Right away, run nologin-check once more (never after `nologin_not_refused`). A pupil that
-    still holds the ref is removed first, and `nologin.leftover 1` prints.
-  - No `nologin.leftover 1`: E7's purge ran but its Auth delete failed, so the ref is gone. Before any load
-    (section 3), run sweep-classless with section 1's `$run` and the Owner's DR number (every classless pupil is a
-    check pupil then):
-    `node scripts/migration/cli.ts sweep-classless --run $run --request DR-YYYY-NNN --target test`
+    still holds the ref is removed first, and `nologin.leftover 1` prints. That one rerun has three results:
+    - `ok` with `nologin.leftover 1`: done.
+    - `ok` without a `nologin.leftover` line: the ref is gone (its Auth delete had failed), so before the first
+      load (section 3), run `sweep-classless` with section 1's `$run` and the Owner's DR number (before the first
+      load every classless pupil is a check pupil):
+      `node scripts/migration/cli.ts sweep-classless --run $run --request DR-YYYY-NNN --target test`
+    - `nologin.removed 0` again: stop, post the output, no load.
 - The repo-root `.env` holds the `TEST_` URL and publishable key. `--target test` reads them.
 - The rehearsal admin's email and password are in the password manager. They are synthetic and never reused.
 - A timer. The timed run is Monday's part: sections 2 and 3, from the dump command to the health line. Go/no-go 1
@@ -97,9 +102,10 @@ node scripts/real-data-stack.mjs dump-production --target test --pooler-host aws
 - It asks you to retype the TEST project ref, then the TEST database password (not shown).
 - TLS is checked against the certificate (verify-full). This rehearsal is the first run against a hosted pooler, so a
   refusal here is worth a message to the agents before Monday.
-- It prints `dump.bytes` and `dump.entries` (the dump read back with `pg_restore --list`, streamed in), and writes the
-  dump and its `.sha256` in the temp folder `algth-test-dumps`. A dump that fails its read-back is renamed `.unusable`
-  and has no `.sha256`, and a stopped run leaves only a `.partial` file: neither is a backup.
+- It prints `dump.bytes` and `dump.entries`, and writes the dump and its `.sha256` in the temp folder
+  `algth-test-dumps`. The dump is read back in full: the table of contents, then all the data. It is streamed in, so
+  no copy is left in the container. A dump that fails its read-back is renamed `.unusable` and has no `.sha256`, and
+  a stopped run leaves only a `.partial` file: neither is a backup.
 - The check: `dump.bytes` and `dump.entries` are both above 0, and this prints `True` (the SHA-256 matches):
   ```powershell
   $dump = (Get-ChildItem $env:TEMP\algth-test-dumps\*.dump | Select-Object -Last 1).FullName

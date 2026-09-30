@@ -88,12 +88,18 @@ node scripts/real-data-stack.mjs check
   ```
   It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending: no apply in this window.
   Post the output to the team, and do not run it again, except once to remove the check pupil (below).
+  - If the check is stopped (Ctrl+C or a closed window) during E7's wait, it prints nothing. Let it finish (up to
+    7 s). If it was stopped anyway, run nologin-check again at once; before the first apply,
+    `roster_pupils_without_class` must be 0. `node scripts/migration/cli.ts health --target real-data` prints it.
   - `nologin.removed 0` (E7 did not remove it in 3 tries) leaves a 'Check Pupil' with no login in no class (nobody
     can sign in as it). Right away, run nologin-check once more (never after `nologin_not_refused`). A pupil that
-    still holds the ref is removed first, and `nologin.leftover 1` prints.
-  - No `nologin.leftover 1`: E7's purge ran but its Auth delete failed, so the ref is gone. Before any apply, run
-    sweep-classless with the Owner's DR number (every classless pupil is a check pupil then):
-    `node scripts/migration/cli.ts sweep-classless --run D:\algth-realdata\migration\<latest run> --request DR-YYYY-NNN --target real-data`
+    still holds the ref is removed first, and `nologin.leftover 1` prints. That one rerun has three results:
+    - `ok` with `nologin.leftover 1`: done.
+    - `ok` without a `nologin.leftover` line: the ref is gone (its Auth delete had failed), so before the first
+      apply, run `sweep-classless` with the Owner's DR number (before the first apply every classless pupil is a
+      check pupil):
+      `node scripts/migration/cli.ts sweep-classless --run D:\algth-realdata\migration\<latest run> --request DR-YYYY-NNN --target real-data`
+    - `nologin.removed 0` again: stop, post the output, no apply in this window.
 
 Project again with the same exports (RD2: add `--previous D:\algth-realdata\migration\<RD1 run>`, so the admin's
 decisions carry over), then apply one step at a time. Each step asks for the admin's email and password, and prints
@@ -130,9 +136,11 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
   other class's code only). Settle each clash in the workbook, then run the real sessions step.
 - **Closure days:** `closure-days.txt` holds one `YYYY-MM-DD` per line, for the school's closed days in the four weeks
   from go-live.
-- **dump:** before every import step (rule 29). Each prints `dump.bytes` and `dump.entries`: the dump is read back with
-  `pg_restore --list` in the database container. An error line instead means there is no usable dump: stop there.
-  Names go to the second, so dumps a few seconds apart never collide.
+- **dump:** before every import step (rule 29). Each prints `dump.bytes` and `dump.entries`. In the database
+  container, the dump is read back in full: the table of contents, then all the data. An error line instead means
+  there is no usable dump: stop there. A dump that fails its read-back is renamed `.unusable`, and a stopped run
+  leaves only a `.partial` file: neither is ever a backup. Names go to the second, so dumps a few seconds apart never
+  collide.
 - **cutover:** runs first, as in plan 8.4 step 5. It sets the cutover line T (00:00 Bangkok on 6 Oct) with pay locks
   off, and prints `cutover.checked 1` and `cutover.go_live.<go-live date> 1` (for this plan
   `cutover.go_live.2026-10-06 1`). Any other date: stop.
@@ -179,10 +187,11 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
      - TLS is checked against that certificate (verify-full), so a host with any other certificate never gets the
        password; without the file it refuses to run.
      - It asks you to retype the project ref, then the database password (not shown). It writes
-       `D:\algth-realdata\backups\production-<time>.dump` and its `.sha256`, and prints `dump.bytes` and `dump.entries`
-       (the dump read back with `pg_restore --list`, streamed in, so no copy is left in the container). An error line
-       instead means there is no usable dump: do not load. A dump that fails its read-back is renamed `.unusable`
-       and has no `.sha256`, and a stopped run leaves only a `.partial` file: neither is a backup.
+       `D:\algth-realdata\backups\production-<time>.dump` and its `.sha256`, and prints `dump.bytes` and `dump.entries`.
+       The dump is read back in full: the table of contents, then all the data. It is streamed in, so no copy is left
+       in the container. An error line instead means there is no usable dump: do not load. A dump that fails its
+       read-back is renamed `.unusable` and has no `.sha256`, and a stopped run leaves only a `.partial` file: neither
+       is a backup.
      - Rehearse it before Monday on the TEST project (R17 section 2): add `--target test`, and give `--ca-cert` the
        TEST project's certificate, downloaded the same way from the TEST dashboard into any folder outside the repo.
        The dump goes to the temp folder. A TEST dump runs in the demo stack's database container, so first check that
@@ -274,8 +283,11 @@ In a plain terminal, from `platform/` (the Owner, or the named admin beside the 
      closure day in the next 7 days is expected: the classes that meet that day count until it has passed.
    - `classes_sessions_end_within_14d`: the generated weeks end on Mon 2 Nov, so this starts rising on Tue 13 Oct.
      Sessions for weeks 5-8 are due by about 20 Oct (plan section 4) and must exist before Tue 3 Nov: tell the agents.
-     A window generated again never makes a start again that a meeting was moved away from, by its teacher or an
-     admin (K18), so a moved meeting is not created twice.
+     - In a window generated again, a meeting's first planned start is never made again (K18), so a meeting that its
+       teacher or an admin moved is not created twice. A slot a meeting only passed through, or a wrong week an admin
+       corrected, is made normally.
+     - Before changing a class's weekly pattern, move or cancel its generated meetings. Otherwise a window generated
+       again adds meetings at the new time beside the old ones.
    - Ended classes should be archived, once their last meeting is reported (Classes, Teacher and student assignments,
      Class status Archived, Save class settings). The two class keys above count active classes only.
    - `roster_pupils_without_class`: a pupil who left needs nothing; a pupil missing from a class goes back into it
