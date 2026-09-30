@@ -155,7 +155,7 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
 2. Monday:
    - With the Owner's OK, an agent posts OPEN for the load in TEAM_CHAT (rule 21).
    - Run the real-data stack, not the demo one: `pnpm db:stop`, then `node scripts/real-data-stack.mjs start`.
-     `dump-production` runs pg_dump inside its database container.
+     `dump-production` runs pg_dump only inside its database container, and refuses while any demo container runs.
      - Plan section 4 says "R17 and production steps use no local stack"; `dump-production` is the exception, here
        and in R17's dump rehearsal.
    - Note the time of Supabase's daily backup. Allow your address under Network restrictions for the morning (8.1).
@@ -169,7 +169,9 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
        password; without the file it refuses to run.
      - It asks you to retype the project ref, then the database password (not shown). It writes
        `D:\algth-realdata\backups\production-<time>.dump` and its `.sha256`, and prints `dump.bytes` and `dump.entries`
-       (the dump read back with `pg_restore --list`). An error line instead means there is no usable dump: do not load.
+       (the dump read back with `pg_restore --list`, streamed in, so no copy is left in the container). An error line
+       instead means there is no usable dump: do not load. A dump that fails its read-back is renamed `.unusable`
+       and has no `.sha256`.
      - Rehearse it before Monday on the TEST project (R17 section 2): add `--target test`, and give `--ca-cert` the
        TEST project's certificate, downloaded the same way from the TEST dashboard into any folder outside the repo.
        The dump goes to the temp folder. A TEST dump runs in the demo stack's database container, so first check that

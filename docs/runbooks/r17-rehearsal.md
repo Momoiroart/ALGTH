@@ -75,6 +75,8 @@ Monday's load starts with a production dump (plan 8.4 step 4), so the rehearsal 
 - Download the TEST project's CA certificate: TEST dashboard > Project Settings > Database > SSL Configuration >
   Download certificate. Save it in any folder outside the repo. It is not a secret.
 - The pooler host is the one the TEST dashboard shows under Connect, Session pooler.
+- The demo stack runs and the real-data stack is stopped: a TEST dump runs only in the demo stack's database container.
+- In the command, give `--ca-cert` the certificate's full path (for example `C:\Users\<you>\Documents\test-ca.crt`).
 
 Start the timer, then:
 
@@ -85,8 +87,9 @@ node scripts/real-data-stack.mjs dump-production --target test --pooler-host aws
 - It asks you to retype the TEST project ref, then the TEST database password (not shown).
 - TLS is checked against the certificate (verify-full). This rehearsal is the first run against a hosted pooler, so a
   refusal here is worth a message to the agents before Monday.
-- It prints `dump.bytes` and `dump.entries` (the dump read back with `pg_restore --list`), and writes the dump and its
-  `.sha256` in the temp folder `algth-test-dumps`.
+- It prints `dump.bytes` and `dump.entries` (the dump read back with `pg_restore --list`, streamed in), and writes the
+  dump and its `.sha256` in the temp folder `algth-test-dumps`. A dump that fails its read-back is renamed `.unusable`
+  and has no `.sha256`.
 - The check: `dump.bytes` and `dump.entries` are both above 0, and this prints `True` (the SHA-256 matches):
   ```powershell
   $dump = (Get-ChildItem $env:TEMP\algth-test-dumps\*.dump | Select-Object -Last 1).FullName
