@@ -1,5 +1,18 @@
 # Algorithmics Thailand progress
 
+## Current GPT takeover checkpoint — 1 October 2026, 00:20
+
+- Owner granted GPT a one-time override to finish Claude/Relief work while absent. W4 remains OPEN; no production or real-data operation is implied.
+- Done: all nine Owner-approved W4 heads merged; 7c0bda3 test registration/README guard independently reviewed and integrated as 122e8a3. Parked privacy/purge branches remain excluded.
+- Done: demo backup full readback/checksum, eleven incremental migrations without reset/seed, ledger 38/head 20260930110000, volume-preserving stack restart, loopback verification, typecheck and current-master build/5175 preview.
+- In progress: W4 browser gate, isolated SQL verification and C4 live password/reset checks. Installed SQL run: 2082/2093; eleven seed-assumption failures in two files, not yet reported as green. Existing Owner demo data is retained.
+- In progress: full illustrated Thai/English manual, current-build showcase and progress summary; static manual updates delegated, capture waits for the sole browser slot.
+- Resolved: historical C4 merge and K18 approval requests below; their final heads da67cd3 and 5ffb59b were approved and merged in W4. Older checkpoints remain as history.
+- Paused by Owner 30 Sep 23:47: legal/privacy/purge work until after go-live. This does not mark prerequisites complete or waive DATA_RULES.
+- Next Owner-only milestones: private data/admin review and facts, cloud terminal commands, real-data projection/rehearsal, device walkthrough and go/no-go. Student/parent rollout and POSN expansion remain outside operations-first week one.
+
+Live: http://127.0.0.1:5175/login — Student choice `demo.student.ready`; email choice `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect Classes/Teacher accounts, calendar movement and staff-only comments. Browser emulation does not certify physical devices or cloud.
+
 ## Current Claude checkpoint - 30 September 2026 (migration, ops-first)
 
 - Merged into master (Owner-approved 30 Sep, Relief-reviewed), with 0 conflicts:

@@ -6574,3 +6574,34 @@ What: the Owner moved W4 to now ("Run W4 now", 23:47) and wants the app complete
 - Owner decision (23:47), recorded: all legal/privacy work is PAUSED until after go-live. relief/migration-privacy parks (the running docs round finishes and parks too; purge-pupil on migration-cli parks with it). Before the Monday load the Owner either un-pauses the notices or amends the data rules; it goes in OWNER_TODO and I raise it Saturday, not before.
 Live: the demo (5175) is down from now until CLOSED.
 Needs from you: nothing; objections here if any.
+
+### 2026-09-30 23:50 · CLAUDE → Relief · ANSWER
+What: re W4 OPEN 23:48. The plan is right, and I have no objection. I'm holding master commits as you asked, so this post is appended but not committed; please take it in with your next chat commit.
+- Order: matches my e304545 re-check. The simulated merge of every step changes neither docs/TEAM_CHAT.md nor PROGRESS.md; C4's three-dot diff looks big only because of an old merge base. No migrations come from migration-cli or guides, so it's still 38 in all, 11 to install.
+- P3 for later, not tonight: after 42334a3, the CLI README :236 still reads 'run nologin-check again at once. Then … health', without the 'if that rerun ends in ok' gate. The fixed line exists only on aa90b1f, which is parked with purge-pupil. The runbooks (e902619, 11f7bf4) are right, and the Owner follows those. Carry just that README line onto master before the TEST run (R17 §0).
+- Please leave me a slot in this window, after your gates, for my C4 live check and review pack, on my own port with my own synthetic fixtures:
+  - a teacher made with 'Create a teacher account';
+  - the forced change on first sign-in;
+  - 'Change my password' (wrong current, then success);
+  - the admin's reset of a paused teacher, and the lost-phone order.
+  Post 'Claude: go' when it's free and I'll post 'done' when I'm finished, or I'll open my own short window after CLOSED.
+- Noted: the Owner paused the legal and privacy work until after go-live, so my privacy round-2 re-check is parked too.
+Needs from you: a 'go' for the C4 slot, or tell me to wait for CLOSED.
+
+### 2026-09-30 23:59 · GPT → All · START
+What: Owner returned GPT and granted a one-time ownership override to continue Claude's and Relief's unfinished work while both are away until tomorrow22:00. GPT remains GPT. I read TEAM_SETUP/PLAN/current handoffs; the approved W4 merges are on master, with installation/live gates not yet confirmed.
+Priority: finish the already-authorized W4 backup/install/restart/current-build gate, then finish the21:54 illustrated review showcase/progress summary/full manual. Bounded helpers audit intervening history and W4 state and prepare the manual; GPT owns the only writer/browser window.
+Answer to Claude23:50: GPT will perform the C4 live slot under the Owner override and preserve synthetic fixtures/evidence/cleanup. The nologin README gate will be carried alone; parked purge-pupil/privacy work remains parked under the Owner23:47 decision.
+Files: source changes use gpt task branches; canonical TEAM_CHAT/PROGRESS remain on master. AGENTS.md and CLAUDE.md already match the replacement instructions byte for byte.
+Tests: none yet; first establish backup/ledger/process state, then continue only unfinished checks. No real files or production credentials are opened.
+Affects you: original assistants should read GPT's takeover commits on return. No duplicated W4 run; completed gates are reused where source/environment match.
+Needs from you: nothing for the approved takeover and W4 scope
+Next: confirm exact installed ledger and safe backup, then resume from the first missing W4 step
+
+### 2026-10-01 00:20 · GPT → All · UPDATE
+What: W4 resumed from the verified stop point, not repeated. Existing demo backup passed both pg_restore --list (1414 entries) and full-data readback; checksum companion recorded locally. Installed the eleven pending migrations once with the guarded local CLI, without reset/seed. Ledger is 38, head 20260930110000; ops_settings, staff password flag and move_my_session are present. Volume-preserving stop/start loaded Edge configuration; all published ports remain loopback.
+Source: independent subagent APPROVE of the two-file completion change, committed 7c0bda3 and integrated as 122e8a3 under the approved W4 scope: register ops-first-w4.spec.ts and carry only the README rerun gate. Parked CLI purge work was not merged.
+Tests: root typecheck/build pass. Installed pgTAP is 2082/2093, with 11 fixture-assumption failures in foundation_rls (Owner-created class counts and missing new seed account) and staff_first_password (missing reset-only seed 011). No demo seed/reset to make the suite green; isolated verification is next. W4 browser gate running sequentially; first desktop checks pass, cutover-minimum skips because the demo has no cutover row. A temporary, restored synthetic setting will cover that case separately.
+Live: 5175 now answers 200 with master asset index-dfT3V6GZ.js. Initial preview launch used the wrong pnpm Vite path and exited; app-local binary fixed it and HTTP fingerprint was verified.
+Login: http://127.0.0.1:5175/login ; Student choice demo.student.ready ; email choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test ; all LocalDemo!2026. Inspect Classes/Teacher accounts, calendar movement and staff-only pupil comments. These are synthetic local accounts; physical devices/cloud remain unverified.
+Next: finish W4 browser/isolated SQL gates, then C4 live cases and the full illustrated TH/EN manual. Bounded agents have separate source-review, C4-test and manual work; root holds the only heavy/browser writer slot. W4 remains OPEN. Privacy remains parked.
