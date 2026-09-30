@@ -249,6 +249,8 @@ In a plain terminal, from `platform/` (the Owner, or the named admin beside the 
      closure day in the next 7 days is expected: the classes that meet that day count until it has passed.
    - `classes_sessions_end_within_14d`: the generated weeks end on Mon 2 Nov, so this starts rising on Tue 13 Oct.
      Sessions for weeks 5-8 are due by about 20 Oct (plan section 4) and must exist before Tue 3 Nov: tell the agents.
+     A window generated again never makes a start again that a meeting was moved away from, by its teacher or an
+     admin (K18), so a moved meeting is not created twice.
    - Ended classes should be archived, once their last meeting is reported (Classes, Teacher and student assignments,
      Class status Archived, Save class settings). The two class keys above count active classes only.
    - `roster_pupils_without_class`: a pupil who left needs nothing; a pupil missing from a class goes back into it

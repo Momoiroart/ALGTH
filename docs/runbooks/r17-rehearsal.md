@@ -79,7 +79,6 @@ Monday's load starts with a production dump (plan 8.4 step 4), so the rehearsal 
 - Download the TEST project's CA certificate: TEST dashboard > Project Settings > Database > SSL Configuration >
   Download certificate. Save it in any folder outside the repo. It is not a secret.
 - The pooler host is the one the TEST dashboard shows under Connect, Session pooler.
-- The demo stack runs and the real-data stack is stopped: a TEST dump runs only in the demo stack's database container.
 - In the command, give `--ca-cert` the certificate's full path (for example `C:\Users\<you>\Documents\test-ca.crt`).
 
 Start the timer, then:
