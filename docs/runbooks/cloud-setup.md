@@ -160,11 +160,11 @@ node scripts/real-data-stack.mjs forbid-production
 
 - Run forbid-production whatever the ending.
 - It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending: no load on production. Post the
-  output to the team, and do not run it again, except once to remove the check pupil (below).
-- If the check is stopped (Ctrl+C or a closed window) during E7's wait, it prints nothing. Let it finish (up to 7 s).
-  If it was stopped anyway, run the three lines again at once; before the first load, `roster_pupils_without_class`
-  must be 0. To read it, run the three lines with `node scripts/migration/cli.ts health --target production` as the
-  middle line.
+  output to the team, and do not run it again, except as below.
+- If the check is stopped (Ctrl+C or a closed window) during E7's wait, it prints nothing. Let it run until its last
+  line (the waits alone take 7 s). If it was stopped anyway, run the three lines again at once. Then run the three
+  lines with `node scripts/migration/cli.ts health --target production` as the middle line: if
+  `roster_pupils_without_class` is above 0, run `sweep-classless` as below; if it is 0, nothing more.
 - `nologin.removed 0` (E7 did not remove it in 3 tries) leaves a 'Check Pupil' with no login in no class (nobody can
   sign in as it). The way out: right away, run the three lines again (never after `nologin_not_refused`). A pupil
   that still holds the ref is removed first, and `nologin.leftover 1` prints. That one rerun has three results:
