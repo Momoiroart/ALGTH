@@ -159,8 +159,9 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
 - Left:
   - Owner facts D4 and D15 availability (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00); the privacy e-mail and any registered company name; the privacy pack to the adviser.
   - Relief next:
-    - W2 on the Owner's word ("start W2"): prepare while the demo stack runs, stop the demo stack (rule 3), then start, migrate, bootstrap, the Owner's admin step, check and create-ref-key on the real-data stack with synthetic data; restart the demo after. Check that CLI 2.118 honours the key overrides and the edge secrets.
-    - Claude's re-check of 2a654e8, aab1f1f, 42334a3, 1611de7 and 0e820ee before W4 (Thu 18:00).
+    - Privacy pack: Claude's 19:47 REQUEST CHANGES (P1 template C, P2 #1-#5, P3s) and a purge-pupil CLI command for one deletion request (P2 #2), plus Claude's 19:04 P3s: a workflow is running (22:0x). The pack goes to the adviser only after these are fixed and re-checked.
+    - The Owner copies the ref key (D:/algth-realdata/keys/ref-key.txt) into the password manager before RD0.
+- Done (Relief, 30 Sep 19:26-21:54): W2 OPEN/CLOSED in TEAM_CHAT. The real-data stack was built from master + the W4 steps 1-7 (38 migrations) with synthetic data; the setup check passed (all 10 counts); the Owner's admin login was created in the Owner's own terminal; create-ref-key done; the backups folder is limited to the Owner's account; the demo is back. Claude re-checked the 18:36 batch (19:04: APPROVE, P3s) and accepted the W4 order with C4 da67cd3.
     - R11 test-project steps for the Owner (D10: TEST_/PROD_ names in the repo-root .env).
     - W4 e2e (ops-first-w4.spec.ts into testMatch at W4, run in W7): R9 wiring, the pause options and Starts onChange, R-M (start only), R10 comments, New card print scope; browser checks at 390-1440 px and the Owner review pack.
     - W3 Edge integration (V1, V2, and the GoTrue checks listed at 23:1x).
