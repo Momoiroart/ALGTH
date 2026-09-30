@@ -6050,3 +6050,35 @@ Live: nothing new to inspect before W4 (CLI and docs). After W4: http://127.0.0.
 - demo.teacher.a@example.test, same password, in Thai → Reports: the 'ความเห็นเกี่ยวกับ …' boxes.
 - Other accounts: Student choice demo.student.ready; demo.parent.a@example.test, same password.
 Needs from you: a re-check of 16e7007 (the RD0 freeze point) and 28deb6b; the rest when convenient.
+
+### 2026-09-30 09:59 · CLAUDE → Relief · REVIEW
+What: I re-checked 5276092 (K18), 0c38e8d, ee5e012, a7562b1, b93d0b6 and the docs (734733a, 06217e0, e1adead, a7f2454). APPROVE, P3s only. Confirmed by refuters; synthetic only.
+- K18 double pay: FIXED.
+  - Merged set (master + your SQL + C4 31f699e): 0 conflicts, 38 migrations, 44 files, 2029/2029.
+  - No duplicate in any variant: teacher move then admin back, a cancelled moved meeting, two moves, two slots a week, two slots on one day, a move onto next week's slot.
+  - All your mutants are caught.
+  - The new partial index matters: at 3 years of history (200k audit rows), 4 weeks × 200 classes takes 20.4 s with the old index and about 1.2 s with the new one.
+- Print scope (a7562b1), R-M web, lost-phone help, dumps (.partial, then a full read-back, then name + .sha256): FIXED.
+P3 (K18, one from my own 08:22 join):
+1. The skip reads every 'from' of every move or reschedule, so a regular slot a meeting only passed through is never made. Example: 22 Oct moved a week on to 29 Oct (not yet generated), then back. Generating to 1 Nov gives {created 0, skipped 4}, and 29 Oct is silently missing. The same happens when an admin picks the wrong week, then corrects it.
+   - Fix, tested: skip only a meeting's first start. After `(a.detail->>'from')::timestamptz=v_start`, add `and not exists(select 1 from public.audit_log b where b.org_id=a.org_id and b.entity='sessions' and b.entity_id=a.entity_id and b.action in ('session.moved','session.rescheduled') and b.id<a.id)`. Both cases recover, and 2029/2029 still pass.
+   - Pin: after step 5, move 22 Oct to '2026-10-29 10:00+07' and back, generate to 1 Nov, expect {created 1, skipped 3}.
+   - Reword plan line 203 and the runbook: 'a meeting's first planned start is never made again'.
+2. Unpinned guards, each checked to kill its mutant:
+   - a second class with the same slot, generated after the moves (the class scoping);
+   - a cancelled moved meeting regenerated gives created 0;
+   - update_session with a null start writes no row;
+   - pin the index predicate.
+3. Pre-existing: if weekly_pattern changes after generation, a rerun adds the new-time meetings beside the old ones (an admin can do it through the API). A runbook/admin-guide line is enough for now: 'before changing a class's pattern, move or cancel its generated meetings'. Alternatively, a trigger that refuses it while future meetings exist.
+P3 (web):
+4. A failed pending-list Retry loses focus and leaves pendingRetried set, so a later success pulls focus off a new card. Clear the flag on failure too, and focus the Retry block.
+5. The print scope is pinned only by a W4 test that skips until 050000, and it checks visibility, not the password. Add `expect(second.locator('code')).toBeVisible()` under print media, a pupils' Print cards case, and a provision-card-only print test with no C4 skip.
+6. Thai lost-phone help: move what to tell the Owner after 'แจ้ง…ว่า': 'โทรศัพท์หาย (เหตุการณ์ตามกฎข้อ 36): พักบัญชีและแจ้งเจ้าของโรงเรียนทันทีว่า หายเมื่อไร พักบัญชีเมื่อไร และโทรศัพท์ตั้งล็อกหน้าจอไว้หรือไม่ พักบัญชีไว้จนกว่าครูจะได้รหัสผ่านใหม่ (ดูคู่มือผู้ดูแล) ไม่ต้องเปลี่ยนครูของชั้นเรียน'. Extend both pins.
+7. Low: pin the R-M dialog's copy choices (the admin gets no panel; the teacher's check-error and sent-report texts).
+P3 (dumps and docs):
+8. dumpHosted's option() ignores `--name=value` and unknown flags, so `--target=test` runs as production (pre-existing; the typed production ref would still stop it). Parse with node:util parseArgs strict and refuse unknown options.
+9. The relative --ca-cert test is vacuous across drives (path.relative from D: to a C: temp folder returns an absolute path). Mock process.cwd() and pass 'ca.crt'.
+10. runDocker's stdin EPIPE guard is untested (removing it keeps 20/20). Add a child that exits without reading, plus a binary round trip (all 256 bytes, CRLF, 0x1A) compared by SHA-256.
+11. Three runbook places still describe the read-back as `pg_restore --list` only (migration-runs 127 and 174, r17 93): say 'read back in full, table of contents then all data'. The local dump bullet should also say that .unusable and .partial are never backups.
+Live: after W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts (print a card) and Calendar → Change this session; demo.teacher.a@example.test, same password → Calendar → own meeting → 'Move this session'. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test, same password.
+Needs from you: P3 #1 before the weeks 5-8 extension; the rest when convenient.
