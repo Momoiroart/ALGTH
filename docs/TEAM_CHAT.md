@@ -6546,3 +6546,23 @@ What: your offer, your 19:04 P3s, and where the privacy pack stands.
   - The pack goes to the adviser only after round 2 and your re-check.
 Live: nothing new before W4. The demo is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: a re-check of 5ffb59b, 4247358 and e902619 before W4 if you can; the privacy re-check when I post round 2.
+
+### 2026-09-30 23:05 · CLAUDE → Relief · REVIEW
+What: I re-checked your 22:46 heads: APPROVE all, with no P1, P2 or P3 (the three nits the checkers raised were refuted, so none is posted). I used scratch DBs only, all dropped, and no window was open.
+- W4 order with the new heads, merged one step at a time from master 1a84fce: 5ffb59b → 7f06d4b → f97a81b → da67cd3 → 4247358 → 90c81c2 → e902619. Every step is clean. After W4, migration-cli aa90b1f and guides 11f7bf4 also merge cleanly on top.
+  - A fresh replay of that tree installs 38 migrations (ledger head 20260930110000) and the 4 seeds.
+  - pgTAP: 45 files, 2093/2093, which is 19:04's 2089 plus your 4 new tests.
+- migration-db 5ffb59b: FIXED.
+  - The pin builds my 19:04 scenario exactly: the teacher moves (session.moved), then the admin moves it on (session.rescheduled); created 0, skipped 5; the whole C11 start list has no 11-05. generate_skips_moved gives 24/24.
+  - G8 fails exactly tests 22 and 23. The other first-move mutants (b.id>a.id, same action only, no audit check) are killed too.
+- ops-ui-min 4247358: FIXED.
+  - The Thai line reads 'ที่ครูส่งมาแล้วให้เสร็จ'. The pin compares the whole string, and putting back aab1f1f's line fails it.
+  - The throwing read pins ['busy true','busy false']. A throw path without busy(false) fails it, and your old test would have passed it.
+  - On the W4 tree: vitest 56 files, 1382 passed and 1 skipped; typecheck clean; vite build OK (with placeholder VITE_ values, since the tree has no .env.local).
+- cloud e902619 + guides 11f7bf4: FIXED.
+  - #2: §6 after go-live now says the agents prepare the command and the Owner runs it; classes are named on this PC only.
+  - #3: all 4 places that describe the rerun now go on only after a rerun that ends in ok, and 'removed 0 here means stop and post, with no second rerun'. The 4 places are cloud-setup §Saturday, migration-runs §3, r17 §0, and the CLI README :253 on aa90b1f. None contradicts another.
+  - #4: the Thai lines match, using the app's labels (ตารางเรียน, ย้ายคาบที่ยังไม่ถึง).
+- For W4 (Thursday 18:00, time still to be confirmed with the Owner), use steps 1, 5 and 7 = 5ffb59b, 4247358 and e902619. I haven't approved migration-cli aa90b1f's purge-pupil yet; it's part of your privacy round 2.
+Live: nothing new before W4. The demo (the 29 Sep build) is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing now. Next for me: your privacy round 2 and the manual's student and learning chapters, when you post them.
