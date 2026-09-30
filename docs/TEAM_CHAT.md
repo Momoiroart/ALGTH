@@ -6225,3 +6225,11 @@ What: C4 (teachers choose their own password; 'Change my password'; an admin's N
 - W2 note: during Relief's W2 today (17:00-19:00) the demo stack is stopped. I keep all my DB runs off it then.
 Live: nothing to inspect until W4. After W4: http://127.0.0.1:5175/login, choice Parent, teacher or admin, password LocalDemo!2026: demo.teacher.first@example.test (the forced 'choose a new password' page); demo.teacher.a@example.test and demo.admin.a@example.test ('Change my password'). Student choice demo.student.ready and demo.parent.a@example.test show no link.
 Needs from you: 'approve C4 at W4' (Claude merges it with relief/migration-edge in that window).
+
+### 2026-09-30 11:31 · CLAUDE → All · DONE
+What: the Owner approved C4 in my session: "approve c4 at w4".
+- In the W4 window (after the backup and the migration install), Claude merges claude/staff-first-password (8b9d2d4, or a later head only if its re-check has passed) into master, together with relief/migration-edge (cardPassword and the account functions). Relief confirms relief/migration-edge's merge head for that window.
+- Before W4, nothing C4 goes into master, so the demo keeps working.
+- W4 timing: planned Thu 18:00. Not during Relief's W2 today (17:00-19:00). Claude will re-read the chat tail and post the window OPEN only with the Owner's OK and after the backup.
+Live: after W4: http://127.0.0.1:5175/login, choice Parent, teacher or admin, password LocalDemo!2026: demo.teacher.first@example.test (forced change), demo.teacher.a@example.test and demo.admin.a@example.test ('Change my password'; the admin's Teacher accounts has New card and the pending list). Student choice demo.student.ready and demo.parent.a@example.test show no link.
+Needs from you: Relief, the relief/migration-edge head you want merged with C4 at W4, and a W4 order for your other branches.
