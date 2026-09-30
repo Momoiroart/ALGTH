@@ -16,7 +16,7 @@ import { cpSync, createReadStream, existsSync, mkdirSync, readFileSync, readdirS
 import { request as httpRequest } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join, resolve } from "node:path";
+import { basename, delimiter, dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { assertLoopbackPorts, parseLocalStatus, safeLocalUrl } from "./local-config.mjs";
@@ -475,24 +475,15 @@ async function app() {
 }
 
 /** pg_dump into D:/algth-realdata/backups with its SHA-256 (rule 29); the dump never goes anywhere else. */
-async function dump() {
-  const folder = join(REAL_DATA_ROOT, "backups");
-  mkdirSync(folder, { recursive: true });
-  const name = dumpName("", Date.now());
-  const target = join(folder, name);
-  if (existsSync(target)) throw new StackError("A dump of this second exists; run it again.");
-  const result = await new Promise((resolveRun, reject) => {
-    const chunks = [];
-    const child = spawn("docker", ["exec", `supabase_db${SUFFIX}`, "pg_dump", "-U", "postgres", "-d", "postgres", "-Fc"], { env, windowsHide: true });
-    child.stdout.on("data", (chunk) => chunks.push(chunk));
-    child.on("error", reject);
-    child.on("close", (code) => resolveRun({ code, bytes: Buffer.concat(chunks) }));
-  });
+export async function dumpLocal(io = { docker: runDocker, folder: join(REAL_DATA_ROOT, "backups"), now: () => Date.now() }) {
+  mkdirSync(io.folder, { recursive: true });
+  const target = join(io.folder, dumpName("", io.now()));
+  if (existsSync(target) || existsSync(`${target}.partial`)) throw new StackError("A dump of this second exists; run it again.");
+  const container = `supabase_db${SUFFIX}`;
+  const result = await io.docker(["exec", container, "pg_dump", "-U", "postgres", "-d", "postgres", "-Fc"]);
   if (result.code !== 0 || !result.bytes.length) throw new StackError("pg_dump failed; nothing was written.");
-  writeFileSync(target, result.bytes, { flag: "wx" });
-  writeFileSync(`${target}.sha256`, `${createHash("sha256").update(result.bytes).digest("hex")}  ${name}\n`, { flag: "wx" });
   console.log(`dump.bytes ${result.bytes.length}`);
-  console.log(`dump.entries ${await readBack(runDocker, `supabase_db${SUFFIX}`, target)}`);
+  console.log(`dump.entries ${await storeDump(io.docker, container, target, result.bytes)}`);
 }
 
 /** The hosted project ref of the repo-root .env's PROD_ or TEST_ URL, or null; every other line is ignored. */
@@ -558,28 +549,39 @@ async function runningDbContainer(kind) {
 export const dumpName = (prefix, now) => `${prefix}${new Date(now + 7 * 3_600_000).toISOString().replace(/[-:]/g, "").slice(0, 15)}.dump`;
 
 /**
- * Reads a written dump back with pg_restore --list in the database container (Claude 30 Sep 05:07 P3): a dump that
- * cannot be read is no backup. The file goes in on stdin, so no copy of it is ever left in a container (Claude 30 Sep
- * 07:10 P2 #2). Returns the number of archive entries; the listing itself is never printed.
+ * Reads a written dump back in the database container (Claude 30 Sep 05:07 P3): a dump that cannot be read is no
+ * backup. pg_restore --list reads the header and table of contents, then pg_restore -f /dev/null reads the whole
+ * archive, data included, so a dump cut short in its data fails too (Claude 08:22 P3); both need exit 0. The file goes
+ * in on stdin, so no copy of it is ever left in a container (07:10 P2 #2). Returns the number of archive entries; the
+ * listing itself is never printed.
  */
+export const UNUSABLE = "pg_restore could not read the dump, so it was set aside as .unusable; do not rely on it.";
 export async function checkDump(docker, container, file) {
   const listed = await docker(["exec", "-i", container, "pg_restore", "--list"], {}, file);
   const entries = listed.bytes.toString("utf8").split(/\r?\n/).filter((line) => /^\d+;/.test(line)).length;
-  if (listed.code !== 0 || entries === 0) throw new StackError("pg_restore could not read the dump, so it was renamed .unusable; do not rely on it.");
+  if (listed.code !== 0 || entries === 0) throw new StackError(UNUSABLE);
+  if ((await docker(["exec", "-i", container, "pg_restore", "-f", "/dev/null"], {}, file)).code !== 0) throw new StackError(UNUSABLE);
   return entries;
 }
 
 /**
- * checkDump for a dump just written: one that fails is renamed *.unusable and loses its .sha256, so it never looks
- * like a checked backup (Claude 30 Sep 07:10 P3).
+ * Keeps a finished dump (Claude 30 Sep 08:22 P3): written first as <name>.partial and read back in full, and only then
+ * renamed to <name> beside its .sha256. One that fails the read-back becomes <name>.unusable with no .sha256, and an
+ * interrupted run (Ctrl-C, a docker hang) leaves only a .partial: never a .dump with a checksum that was not read back.
  */
-export async function readBack(docker, container, target) {
+export async function storeDump(docker, container, target, bytes) {
+  const partial = `${target}.partial`;
+  writeFileSync(partial, bytes, { flag: "wx" });
+  let entries;
   try {
-    return await checkDump(docker, container, target);
+    entries = await checkDump(docker, container, partial);
   } catch (error) {
-    try { renameSync(target, `${target}.unusable`); rmSync(`${target}.sha256`, { force: true }); } catch { /* the message still says so */ }
+    try { renameSync(partial, `${target}.unusable`); } catch { /* the message still says so */ }
     throw error;
   }
+  renameSync(partial, target);
+  writeFileSync(`${target}.sha256`, `${createHash("sha256").update(bytes).digest("hex")}  ${basename(target)}\n`, { flag: "wx" });
+  return entries;
 }
 
 /** Where the project's CA certificate is copied inside the container for one dump; removed afterwards. */
@@ -591,7 +593,9 @@ export const CA_IN_CONTAINER = "/tmp/algth-hosted-ca.crt";
 export const DUMP_EXCLUDED_DATA = ["auth.refresh_tokens", "auth.sessions", "auth.flow_state", "auth.one_time_tokens", "auth.mfa_challenges",
   // mfa_amr_claims rows point at sessions, whose rows are excluded (a restore would break that key); the OAuth and
   // passkey tables hold short-lived state only (Claude 30 Sep 07:10 P3). A name with no table is simply skipped.
-  "auth.mfa_amr_claims", "auth.oauth_authorizations", "auth.oauth_client_states", "auth.webauthn_challenges"];
+  "auth.mfa_amr_claims", "auth.oauth_authorizations", "auth.oauth_client_states", "auth.webauthn_challenges",
+  // saml_relay_states rows point at flow_state, whose rows are excluded (Claude 08:22 P3).
+  "auth.saml_relay_states"];
 const PEM_CERTIFICATES = /^(?:-----BEGIN CERTIFICATE-----\r?\n[A-Za-z0-9+/=\r\n]{64,}-----END CERTIFICATE-----\s*)+$/;
 
 /**
@@ -612,12 +616,12 @@ export function pgDumpInvocation({ container, poolerHost, ref }) {
 
 /**
  * Runs docker with the given extra environment and collects its standard output; its messages are dropped. With
- * `inputFile`, that file is streamed to its standard input (the dump read-back).
+ * `inputFile`, that file is streamed to its standard input (the dump read-back). `program` is for tests only.
  */
-function runDocker(args, extraEnv = {}, inputFile = undefined) {
+export function runDocker(args, extraEnv = {}, inputFile = undefined, program = "docker") {
   return new Promise((resolveRun, reject) => {
     const chunks = [];
-    const child = spawn("docker", args, { env: { ...env, ...extraEnv }, windowsHide: true });
+    const child = spawn(program, args, { env: { ...env, ...extraEnv }, windowsHide: true });
     if (inputFile !== undefined) {
       child.stdin.on("error", () => undefined);   // pg_restore may stop reading early; its exit code tells
       const input = createReadStream(inputFile);
@@ -666,6 +670,8 @@ export async function dumpHosted(args, io = HOST_IO) {
   const pem = caCert && existsSync(caCert) && statSync(caCert).isFile() ? readFileSync(caCert, "utf8") : "";
   if (!PEM_CERTIFICATES.test(pem))
     throw new StackError("Give --ca-cert: the project's CA certificate file from the dashboard (Database settings, SSL); nothing was dumped.");
+  // The container first, so a wrong stack is refused before any password is asked for (Claude 08:22 P3).
+  const container = await io.container(kind);
   if (!io.isTTY()) throw new StackError("dump-production needs the Owner at an interactive terminal.");
   const ref = hostedRefFromEnv(io.repoEnv(), kind === "production" ? "PROD" : "TEST");
   if (!ref) throw new StackError(`The .env has no valid ${kind === "production" ? "PROD_" : "TEST_"}VITE_SUPABASE_URL.`);
@@ -673,13 +679,12 @@ export async function dumpHosted(args, io = HOST_IO) {
   if (typed !== ref) throw new StackError("The project ref does not match; nothing was dumped.");
   const password = await io.hidden("Database password (not shown): ");
   if (!password) throw new StackError("No password; nothing was dumped.");
-  const container = await io.container(kind);
   const invocation = pgDumpInvocation({ container, poolerHost, ref });
   const folder = io.folder(kind);
   mkdirSync(folder, { recursive: true });
   const name = dumpName(`${kind}-`, io.now());
   const target = join(folder, name);
-  if (existsSync(target)) throw new StackError("A dump of this second exists; run it again.");
+  if (existsSync(target) || existsSync(`${target}.partial`)) throw new StackError("A dump of this second exists; run it again.");
   if ((await io.docker(["cp", caCert, `${container}:${CA_IN_CONTAINER}`])).code !== 0)
     throw new StackError("The CA certificate could not be copied into the database container; nothing was dumped.");
   let result;
@@ -690,10 +695,8 @@ export async function dumpHosted(args, io = HOST_IO) {
   }
   if (result.code !== 0 || !result.bytes.length)
     throw new StackError("pg_dump failed (check the pooler host, the CA certificate, the password and Network restrictions); nothing was written.");
-  writeFileSync(target, result.bytes, { flag: "wx" });
-  writeFileSync(`${target}.sha256`, `${createHash("sha256").update(result.bytes).digest("hex")}  ${name}\n`, { flag: "wx" });
   console.log(`dump.bytes ${result.bytes.length}`);
-  console.log(`dump.entries ${await readBack(io.docker, container, target)}`);
+  console.log(`dump.entries ${await storeDump(io.docker, container, target, result.bytes)}`);
 }
 
 export async function main(action) {
@@ -721,14 +724,14 @@ export async function main(action) {
   if (action === "forbid-production") { writeTargets(withTarget(readTargets(), "production", null)); console.log("targets.production 0"); return; }
   if (action === "admin") return admin();
   if (action === "app") return app();
-  if (action === "dump") return dump();
+  if (action === "dump") return dumpLocal();
   if (action === "dump-production") return dumpHosted(process.argv.slice(3));
   if (action === "stop") { await supabase(["stop"]); console.log("stop.ok 1"); return; }
   if (action === "rebuild") {
     // Rule 33: rebuilt empty before the first real load (and plan RD2: from an empty rebuild). A dump comes first,
     // and the Owner types the confirmation; seeds are off, so the database comes back with migrations only.
     if (!process.stdin.isTTY) throw new Error("Rebuild needs the Owner at a terminal.");
-    await dump();
+    await dumpLocal();
     process.stdout.write("Type REBUILD to empty the real-data database: ");
     const typed = await new Promise((resolveLine) => process.stdin.once("data", (chunk) => resolveLine(String(chunk).trim())));
     process.stdin.pause();
