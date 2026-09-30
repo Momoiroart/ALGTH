@@ -19,6 +19,7 @@ import { tmpdir } from "node:os";
 import { basename, delimiter, dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { assertLoopbackPorts, parseLocalStatus, safeLocalUrl } from "./local-config.mjs";
 import { DEMO_SUFFIX, withLoopbackDockerEnv } from "./docker-loopback.mjs";
 
@@ -635,6 +636,25 @@ export function runDocker(args, extraEnv = {}, inputFile = undefined, program = 
   });
 }
 
+export const DUMP_USAGE = "Usage: node scripts/real-data-stack.mjs dump-production --pooler-host <host> --ca-cert <file> [--target test]; nothing was dumped.";
+/**
+ * dump-production's options, read strictly (Claude 30 Sep 09:59 P3 #8): `--name value` and `--name=value` alike, each
+ * at most once, and nothing else. An unknown flag, a missing value, a repeat or a stray word is the usage error, so
+ * `--target=test` can never run as production.
+ */
+export function dumpOptions(args) {
+  let parsed;
+  try {
+    parsed = parseArgs({ args, strict: true, allowPositionals: false, tokens: true,
+      options: { target: { type: "string" }, "pooler-host": { type: "string" }, "ca-cert": { type: "string" } } });
+  } catch {
+    throw new StackError(DUMP_USAGE);
+  }
+  const names = parsed.tokens.filter((token) => token.kind === "option").map((token) => token.name);
+  if (new Set(names).size !== names.length) throw new StackError(DUMP_USAGE);
+  return parsed.values;
+}
+
 /** The terminal, files and docker as dumpHosted uses them; tests pass their own. */
 const HOST_IO = {
   isTTY: () => Boolean(process.stdin.isTTY),
@@ -661,12 +681,12 @@ const HOST_IO = {
  * system temp folder instead, to rehearse the command.
  */
 export async function dumpHosted(args, io = HOST_IO) {
-  const option = (name) => { const at = args.indexOf(`--${name}`); return at >= 0 ? args[at + 1] : undefined; };
-  const kind = option("target") ?? "production";
+  const options = dumpOptions(args);
+  const kind = options.target ?? "production";
   if (kind !== "production" && kind !== "test") throw new StackError("--target is production or test.");
-  const poolerHost = option("pooler-host");
+  const poolerHost = options["pooler-host"];
   if (!POOLER_HOST.test(poolerHost ?? "")) throw new StackError("Give --pooler-host as the dashboard shows it under Connect, Session pooler.");
-  const caCert = option("ca-cert") ? resolve(option("ca-cert")) : undefined;
+  const caCert = options["ca-cert"] ? resolve(options["ca-cert"]) : undefined;
   const pem = caCert && existsSync(caCert) && statSync(caCert).isFile() ? readFileSync(caCert, "utf8") : "";
   if (!PEM_CERTIFICATES.test(pem))
     throw new StackError("Give --ca-cert: the project's CA certificate file from the dashboard (Database settings, SSL); nothing was dumped.");

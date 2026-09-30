@@ -1,12 +1,12 @@
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
-import { createHmac, createPrivateKey, sign } from 'node:crypto';
+import { createHash, createHmac, createPrivateKey, sign } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  APP_URL, CA_IN_CONTAINER, checkDump, pickDbContainer, storeDump, dumpLocal, runDocker, UNUSABLE, DUMP_EXCLUDED_DATA, dumpHosted, dumpName, failureText, hostedRefFromEnv, pgDumpInvocation, POOLER_HOST, StackError, DISPLAY_NAME, EMAIL, PORTS, PROJECT_ID, ensureKeys, keyFingerprints, literal, ownKeys, passwordOk, prepare, productionFromEnv, readKeys,
+  APP_URL, CA_IN_CONTAINER, checkDump, pickDbContainer, storeDump, dumpLocal, runDocker, UNUSABLE, DUMP_EXCLUDED_DATA, DUMP_USAGE, dumpHosted, dumpName, failureText, hostedRefFromEnv, pgDumpInvocation, POOLER_HOST, StackError, DISPLAY_NAME, EMAIL, PORTS, PROJECT_ID, ensureKeys, keyFingerprints, literal, ownKeys, passwordOk, prepare, productionFromEnv, readKeys,
   realDataConfig, sqlMessage, verifyJwt, withTarget,
 } from './real-data-stack.mjs';
 import { bindCreate } from './docker-loopback.mjs';
@@ -371,17 +371,86 @@ test('dump-production on production: the PROD ref, the real-data container, the 
     rmSync(join(folder, 'backups'), { recursive: true, force: true });
     await assert.rejects(dumpHosted(args, io({ code: 1, bytes: Buffer.alloc(0) })), (error) => error instanceof StackError && /unusable/.test(error.message));
     assert.deepEqual(readdirSync(join(folder, 'backups')), ['production-20261005T090304.dump.unusable']);
-    // A relative --ca-cert is resolved to its full path, and a folder is not a certificate.
+    // A relative --ca-cert is resolved to its full path, and a folder is not a certificate. The working folder is mocked
+    // to the one holding ca.crt, so the name given is relative on any drive (Claude 09:59 P3 #9).
     rmSync(join(folder, 'backups'), { recursive: true, force: true });
+    writeFileSync(join(folder, 'ca.crt'), SYNTHETIC_CA);
+    assert.ok(!isAbsolute('ca.crt'));
     calls.length = 0;
-    await dumpHosted(['--target', 'production', '--pooler-host', HOST, '--ca-cert', relative(process.cwd(), ca)], io({ code: 0, bytes: Buffer.from('101; 1 TABLE a\n') }));
-    assert.equal(calls.find(([kind]) => kind === 'docker')[1][1], ca);
+    const cwd = vi.spyOn(process, 'cwd').mockReturnValue(folder);
+    try {
+      await dumpHosted(['--target', 'production', '--pooler-host', HOST, '--ca-cert', 'ca.crt'], io({ code: 0, bytes: Buffer.from('101; 1 TABLE a\n') }));
+    } finally {
+      cwd.mockRestore();
+    }
+    assert.equal(calls.find(([kind]) => kind === 'docker')[1][1], join(folder, 'ca.crt'));
     await assert.rejects(dumpHosted(['--target', 'production', '--pooler-host', HOST, '--ca-cert', folder], io({ code: 0, bytes: Buffer.alloc(0) })), /ca-cert/);
     // A wrong stack is refused before any question or password.
     calls.length = 0;
     await assert.rejects(dumpHosted(args, { ...io({ code: 0, bytes: Buffer.alloc(0) }), container: async () => { throw new StackError('Stop the demo stack first.'); } }),
       /Stop the demo stack/);
     assert.deepEqual(calls, []);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('dump-production reads its options strictly: --name=value as --name value; an unknown flag, a repeat or a stray word is the usage error (Claude 09:59 P3 #8)', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'relief-dump-args-test-')), ca = join(folder, 'project-ca.crt');
+  writeFileSync(ca, SYNTHETIC_CA);
+  const calls = [];
+  let second = 0;
+  const io = {
+    isTTY: () => true, question: async (text) => { calls.push(`question ${text}`); return REF; }, hidden: async () => 'synthetic-password-1',
+    repoEnv: () => `TEST_VITE_SUPABASE_URL=https://${REF}.supabase.co\n`,
+    container: async (kind) => { calls.push(`container ${kind}`); return CONTAINER; }, folder: (kind) => { calls.push(`folder ${kind}`); return join(folder, kind); },
+    docker: async (args) => ({ code: 0, bytes: Buffer.from(args.includes('pg_dump') ? 'PGDMP synthetic' : args.includes('pg_restore') ? '101; 1 TABLE a\n' : '') }),
+    now: () => Date.parse('2026-10-03T08:00:00Z') + 1000 * second++,
+  };
+  const asTest = ['container test', 'question Type the test project ref to confirm: ', 'folder test'];
+  try {
+    // --target=test rehearses on TEST (it used to be skipped, so the run was production), alone or with every option so.
+    for (const args of [['--target=test', '--pooler-host', HOST, '--ca-cert', ca], ['--target=test', `--pooler-host=${HOST}`, `--ca-cert=${ca}`],
+      ['--target', 'test', '--pooler-host', HOST, '--ca-cert', ca]]) {
+      calls.length = 0;
+      await dumpHosted(args, io);
+      assert.deepEqual(calls, asTest, JSON.stringify(args));
+    }
+    assert.deepEqual(readdirSync(join(folder, 'test')).filter((name) => name.endsWith('.dump')).length, 3);
+    // Anything else stops before any container, question or docker call, with the usage line.
+    calls.length = 0;
+    for (const bad of [['--target', 'test', '--pooler-host', HOST, '--ca-cert', ca, '--bogus'], ['--target', 'test', '--pooler-host', HOST, '--ca-cert', ca, '--force=yes'],
+      ['--target', 'test', '--target', 'production', '--pooler-host', HOST, '--ca-cert', ca], ['--target=test', '--target=production', '--pooler-host', HOST, '--ca-cert', ca],
+      ['--target', 'test', '--pooler-host', HOST, '--ca-cert'], ['--target', '--pooler-host', HOST, '--ca-cert', ca], ['-t', 'test', '--pooler-host', HOST, '--ca-cert', ca],
+      ['test', '--pooler-host', HOST, '--ca-cert', ca], ['--pooler-host', HOST, '--ca-cert', ca, '--', 'test']])
+      await assert.rejects(dumpHosted(bad, io), (error) => error instanceof StackError && error.message === DUMP_USAGE, JSON.stringify(bad));
+    assert.deepEqual(calls, []);
+    assert.equal(failureText(new StackError(DUMP_USAGE)), DUMP_USAGE);
+    assert.equal(DUMP_USAGE, 'Usage: node scripts/real-data-stack.mjs dump-production --pooler-host <host> --ca-cert <file> [--target test]; nothing was dumped.');
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test("runDocker swallows the broken pipe of a child that exits without reading, and streams binary input byte for byte (Claude 09:59 P3 #10)", async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'relief-rundocker-test-'));
+  try {
+    // The child exits without reading its stdin. 8 MB is far past any pipe buffer, so the rest of the input hits a
+    // closed pipe (EPIPE): runDocker must swallow it, and the exit code tells.
+    const unread = join(folder, 'unread.bin');
+    writeFileSync(unread, Buffer.alloc(8 * 1024 * 1024, 0x5a));
+    const early = await runDocker(['-e', 'process.exit(3)'], {}, unread, process.execPath);
+    assert.deepEqual([early.code, early.bytes.length], [3, 0]);
+    // A broken pipe reported after the exit still falls inside this test (unguarded, it is an unhandled error).
+    await new Promise((resolveWait) => setTimeout(resolveWait, 300));
+    // Every byte value, CRLF, a lone CR and LF, and 0x1A (Ctrl-Z, a text-mode end of file), over many chunks.
+    const pattern = Buffer.concat([Buffer.from(Array.from({ length: 256 }, (_, value) => value)), Buffer.from([0x0d, 0x0a, 0x0a, 0x0d, 0x1a, 0x0d, 0x0a, 0x1a, 0x00])]);
+    const binary = Buffer.concat(Array.from({ length: 4096 }, () => pattern));
+    const file = join(folder, 'binary.bin');
+    writeFileSync(file, binary);
+    const echoed = await runDocker(['-e', 'process.stdin.pipe(process.stdout)'], {}, file, process.execPath);
+    const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+    assert.deepEqual([echoed.code, echoed.bytes.length, sha256(echoed.bytes)], [0, binary.length, sha256(binary)]);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
