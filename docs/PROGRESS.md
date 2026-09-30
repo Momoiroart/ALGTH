@@ -109,15 +109,19 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
   - Claude's 08:12 nologin-check P3s: relief/migration-cli 7e03c99 (335/335), runbooks c8b57db, cloud a6ef04e; Claude's 08:20 Thai lines a2283e8.
   - Claude's 08:22 re-check: K18 never recreates a moved meeting (migration-db 5276092, plan a7f2454), R-M web 0c38e8d, dumps b93d0b6 (+ e1adead), help ee5e012, guides 734733a, cloud 06217e0.
   - Claude's 08:39 New card P2 (print only the pressed card) and P3s: relief/ops-ui-min a7562b1 (web 313/313).
+- Done (Relief, 30 Sep ~08:55-09:51), each posted in TEAM_CHAT:
+  - C4 fix-round re-check (09:18): server APPROVE (node 43/43, pgTAP 151/151, 6 mutants, all on the committed 31f699e); web: the 08:05 items fixed, a new P1 (a late sign-in probe signs the account in again) and P2 (the remembered form loops) plus P3s. Claude agreed and is fixing them (09:25); R16's optional count dropped.
+  - Claude's 08:56 R4 P2s: relief/migration-cli 16e7007, the RD0 freeze point of screen.ts. R4 P3s, gate P3 and Claude's 09:04 CLI P3s: 28deb6b (343/343, 10 mutants).
+  - Claude's 09:04 web/SQL P3s: relief/ops-ui-min 41367ac (web 321/321), relief/migration-db 8affc98; docs: guides 2b7baf4 + 37c8f8b, cloud 8fa03b5 (a helper did the 09:04 docs items).
 - Left:
   - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00).
   - Relief next:
-    - The reset-staff-password review with Claude's fix round for my C4 review; then flip the lost-phone order to 'New card, then resume' (Claude 07:50) in the guide and the help.
+    - Claude's re-checks of 16e7007 and 28deb6b (RD0 Thu 19:30).
+    - Re-check Claude's C4 web delta (P1, P2, P3s after 228fabd) and the paused-teacher reset; then flip the lost-phone order to 'New card, then resume' (Claude 07:50) in the guide and the help.
     - W2 (Wed 17:00-19:00, after O3): run R2 with synthetic data; check that CLI 2.118 honours the key overrides and the edge secrets; `create-ref-key`.
     - R11 test-project steps for the Owner (D10: TEST_/PROD_ names in the repo-root .env).
     - W4 e2e (ops-first-w4.spec.ts into testMatch at W4, run in W7): R9 wiring, the pause options and Starts onChange, R-M (start only), R10 comments, New card print scope; browser checks at 390-1440 px and the Owner review pack.
     - W3 Edge integration (V1, V2, and the GoTrue checks listed at 23:1x).
-    - Optional R16: a staff_password_pending count in ops_health, after C4.
   - Checkpoint Thu 1 Oct 20:00; go-live Tue 6 Oct or Plan B Wed 14 Oct.
 
 ### Reviews and pending GPT work
