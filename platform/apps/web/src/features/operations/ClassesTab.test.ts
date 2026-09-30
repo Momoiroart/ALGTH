@@ -1,6 +1,7 @@
-import { createElement } from 'react';
+import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../auth/AuthProvider';
 import * as auth from '../auth/AuthProvider';
@@ -8,6 +9,9 @@ import { ClassesTab } from './ClassesTab';
 import type { OpsData } from './useOps';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
+
+// ClassesTab reads the staff pending list with react-query (C4), inside the app's QueryClientProvider as here.
+const renderWithQuery = (node: ReactElement) => renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() }, node));
 
 // Render the actual workspace with an empty organization rather than a replica model.
 describe('class workspace empty state', () => {
@@ -17,7 +21,7 @@ describe('class workspace empty state', () => {
     courses: [], course_versions: [], lessons: [], modules: [], class_courses: [], class_lesson_access: [],
     lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [],
   } satisfies OpsData;
-  const render = (admin: boolean) => renderToStaticMarkup(createElement(MemoryRouter, {children:createElement(AuthProvider, { locale: 'en', children:
+  const render = (admin: boolean) => renderWithQuery(createElement(MemoryRouter, {children:createElement(AuthProvider, { locale: 'en', children:
     createElement(ClassesTab, { data, admin, run: async () => true }) })}));
   it('allows an admin to create the first class using an available teacher', () => {
     const html = render(true);
@@ -68,7 +72,7 @@ describe('reviewed teacher class controls', () => {
           profile: { id: 'teacher', org_id: 'synthetic-org', display_name: 'Synthetic Teacher', locale, status: 'active' },
         } as ReturnType<typeof auth.useAuth>);
         try {
-          const html = renderToStaticMarkup(createElement(MemoryRouter, { children:
+          const html = renderWithQuery(createElement(MemoryRouter, { children:
             createElement(ClassesTab, { data, admin: false, run: async () => true }) }));
           expect(html).toContain('<h2>Synthetic reviewed class</h2>');
           expect(html).toContain('Synthetic Pupil');
@@ -107,7 +111,7 @@ describe('pending class discovery', () => {
       profile: { id: 'teacher', org_id: 'synthetic-org', display_name: 'Synthetic Teacher', locale: 'en', status: 'active' },
     } as ReturnType<typeof auth.useAuth>);
     try {
-      return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [url], children:
+      return renderWithQuery(createElement(MemoryRouter, { initialEntries: [url], children:
         createElement(ClassesTab, { data, admin, run: async () => true }) }));
     } finally { identity.mockRestore(); }
   };
@@ -166,7 +170,7 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
       profile: { id: 'teacher', org_id: org, display_name: 'Synthetic Teacher', locale, status: 'active' },
     } as ReturnType<typeof auth.useAuth>);
     try {
-      return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [url], children:
+      return renderWithQuery(createElement(MemoryRouter, { initialEntries: [url], children:
         createElement(ClassesTab, { data, admin, run: async () => true }) }));
     } finally { identity.mockRestore(); }
   };
@@ -261,7 +265,7 @@ describe('teacher accounts panel (Claude 30 Sep 03:13 R14 P2 #2)', () => {
       profile: { id: 'me', org_id: 'synthetic-org', display_name: 'Synthetic Admin', locale: 'en', status: 'active' },
     } as ReturnType<typeof auth.useAuth>);
     try {
-      return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/admin/classes'], children: createElement(ClassesTab, { data, admin, run: async () => true }) }));
+      return renderWithQuery(createElement(MemoryRouter, { initialEntries: ['/admin/classes'], children: createElement(ClassesTab, { data, admin, run: async () => true }) }));
     } finally { identity.mockRestore(); }
   };
   const item = (html: string, name: string) => { const start = html.indexOf(`<strong>${name}</strong>`); return html.slice(start, html.indexOf('</li>', start)); };
