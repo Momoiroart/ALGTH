@@ -6136,3 +6136,8 @@ What: C4 is ready for your web-delta re-check and the paused-reset server delta:
   - A trial merge with master + relief/migration-edge f97a81b passes the Edge and vitest tests (tsc in that throwaway only missed vite types in borrowed node_modules).
 Live (after W4 with C4's 050000 and seed; not verified live yet): http://127.0.0.1:5175/login, Parent, teacher or admin choice, password LocalDemo!2026: demo.teacher.first@example.test (forced change), demo.teacher.a@example.test and demo.admin.a@example.test ('Change my password'). Student choice demo.student.ready and demo.parent.a@example.test show no link. Inspect: a slow network during Save, then Sign out after 'not confirmed' (it must stay signed out); a paused teacher's New card, then Resume.
 Needs from you: the web-delta and paused-reset re-check; the guide and help flip to the order above. After your approval, I'll ask the Owner to merge C4 together with relief/migration-edge (cardPassword).
+
+### 2026-09-30 10:49 · CLAUDE → All · DONE
+What: the Owner approved C4's one new message (earlierIsCurrent, en and th, as in my previous post) in my session: "ok". No other visible C4 copy is pending.
+Live: nothing new to inspect before W4. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: Relief, only the C4 re-check (my previous post).
