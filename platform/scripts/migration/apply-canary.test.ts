@@ -23,8 +23,10 @@ let server: Server, url = '', mode: 'ok' | 'marked' | 'error' | 'clean' = 'ok';
 let healthReply: unknown = null, cutoverReply: unknown = null, cutoverBody: unknown = null, roomsReply: unknown = [], onBegin: (() => void) | null = null;
 let sweepReply: unknown = undefined, classlessPages: unknown[][] = [], classlessBodies: unknown[] = [];
 // nologin-check: E5's reply, the probe answers in call order, every body sent, ops_health replies in order, E7's reply.
-let nologinRecord: unknown = null, nologinAnswers: [number, unknown][] = [], nologinBodies: [string, unknown][] = [];
-let healthReplies: unknown[] = [], removeReply: unknown = undefined;
+// E5 and E7 answer from their lists in call order, the last answer repeating.
+let nologinRecords: unknown[] = [], nologinAnswers: [number, unknown][] = [], nologinBodies: [string, unknown][] = [];
+let healthReplies: unknown[] = [], removeReplies: unknown[] | undefined = undefined;
+const next = (list: unknown[]) => (list.length > 1 ? list.shift() : list[0]);
 const PEOPLE = ['a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002'];
 const seen: string[] = [];
 
@@ -49,7 +51,7 @@ beforeAll(async () => {
       if (path === '/rest/v1/rpc/undo_migration_run') return send(200, { classes: 1, rooms: 0, links: 1, people: [PEOPLE[0], PEOPLE[1], mark('person')] });
       // R16: a failing check, a registered key with a bad value and a marked key the CLI does not know.
       if (path === '/rest/v1/rpc/ops_health') return send(200, healthReplies.length ? healthReplies.shift() : healthReply);
-      if (path === '/functions/v1/bulk-people') { nologinBodies.push(['POST bulk-people', JSON.parse(body)]); return send(200, nologinRecord); }
+      if (path === '/functions/v1/bulk-people') { nologinBodies.push(['POST bulk-people', JSON.parse(body)]); return send(200, next(nologinRecords)); }
       if (['/functions/v1/reset-student-password', '/functions/v1/invite-parent', '/functions/v1/freeze-account', '/rest/v1/guardian_links'].includes(path)
         || path.startsWith('/rest/v1/profiles')) {
         nologinBodies.push([`${request.method} ${path.replace(/^\/(?:functions\/v1|rest\/v1)\//, '')}`, JSON.parse(body)]);
@@ -59,9 +61,9 @@ beforeAll(async () => {
       if (path === '/rest/v1/rpc/set_ops_settings') { cutoverBody = JSON.parse(body); return send(200, cutoverReply); }
       if (path === '/functions/v1/sweep-nologin-orphans') return send(200, sweepReply === undefined ? { ok: true, deleted: 2, failed: [PEOPLE[0], mark('orphan')] } : sweepReply);
       if (path === '/rest/v1/rpc/roster_pupils_without_class') return send(200, classlessPages.shift() ?? []);
-      if (path === '/functions/v1/remove-nologin-people' && removeReply !== undefined) {
+      if (path === '/functions/v1/remove-nologin-people' && removeReplies !== undefined) {
         nologinBodies.push(['POST remove-nologin-people', JSON.parse(body)]);
-        return send(200, removeReply);
+        return send(200, next(removeReplies));
       }
       if (path === '/functions/v1/remove-nologin-people') {
         classlessBodies.push(JSON.parse(body));
@@ -441,16 +443,20 @@ describe('R17 P2 canary: sweep-classless (Claude 06:21)', { timeout: 60_000 }, (
   });
 });
 
-describe('nologin-check: E1, E2 and G1 on a live target (Claude 30 Sep 06:50)', { timeout: 60_000 }, () => {
-  const pupil = PEOPLE[0], ref = 'new:000000000000c4ec';
+describe('nologin-check: E1, E2 and G1 on a live target (Claude 30 Sep 06:50, 08:12)', { timeout: 60_000 }, () => {
+  const pupil = PEOPLE[0], leftover = PEOPLE[1], ref = 'new:000000000000c4ec';
   const check = () => cliRun(['nologin-check', '--url', url, '--anon-key', 'synthetic-anon-key-000000']);
   const health = (classless: number, bad = 0) => ({ roster_pupils_without_class: classless, nologin_bad_account_must_be_0: bad, reports_waiting: mark('extra') });
   const refused: [number, unknown] = [409, { error: 'account_not_eligible', message: mark('edge') }];
   const denied: [number, unknown] = [403, { code: '42501', message: mark('denied'), details: mark('details') }];
   const six = (): [number, unknown][] => [refused, refused, refused, refused, denied, denied];
-  function arm({ created = true, answers = six(), healths = [health(3), health(4), health(3)] as unknown[], remove = { ok: true, removed: [pupil], failed: [] } as unknown } = {}) {
-    nologinRecord = { ok: true, created: created ? 1 : 0, existing: created ? 0 : 1, members_added: 0, people: [{ source_ref: ref, person_id: pupil, created }] };
-    nologinAnswers = answers; healthReplies = healths; removeReply = remove; nologinBodies = [];
+  const made = (who: string, created: boolean) => ({ ok: true, created: created ? 1 : 0, existing: created ? 0 : 1, members_added: 0,
+    people: [{ source_ref: ref, person_id: who, created }] });
+  const gone = (who: string) => ({ ok: true, removed: [who], failed: [] });
+  // Health reads of a clean run: before, after E5, after the six probes, after E7.
+  function arm({ records = [made(pupil, true)] as unknown[], answers = six(), healths = [health(3), health(4), health(4), health(3)] as unknown[],
+    removes = [gone(pupil)] as unknown[] } = {}) {
+    nologinRecords = records; nologinAnswers = answers; healthReplies = healths; removeReplies = removes; nologinBodies = [];
   }
   const probes = [
     ['POST reset-student-password', { student_id: pupil }],
@@ -461,68 +467,105 @@ describe('nologin-check: E1, E2 and G1 on a live target (Claude 30 Sep 06:50)', 
     ['POST guardian_links', { guardian_id: pupil, student_id: pupil }],
   ];
   const record = ['POST bulk-people', { people: [{ source_ref: ref, display_name: 'Check Pupil' }] }];
-  const removal = ['POST remove-nologin-people', { user_ids: [pupil], reason: 'undo' }];
-  afterAll(() => { removeReply = undefined; healthReplies = []; });
+  const removal = (who = pupil) => ['POST remove-nologin-people', { user_ids: [who], reason: 'undo' }];
+  afterAll(() => { removeReplies = undefined; healthReplies = []; });
 
-  it('records the pupil, gets six refusals in order, removes it with an undo, and prints counts only', async () => {
+  it('records the pupil, gets six refusals in order, checks they changed nothing, removes it with an undo, and prints counts only', async () => {
     arm();
     expect(await check()).toEqual({ status: 0, err: [], out: ['health.nologin_bad_account_must_be_0 0', 'nologin.expected 6', 'nologin.recorded 1',
       'nologin.refused 6', 'nologin.removed 1', 'ok'] });
-    expect(nologinBodies).toEqual([record, ...probes, removal]);
+    expect(nologinBodies).toEqual([record, ...probes, removal()]);
     expect(healthReplies).toEqual([]);
   });
   it('stops at the first answer that is not a refusal, prints its step, and still removes the pupil', async () => {
-    arm({ answers: [refused, refused, [200, { ok: true, note: mark('ok') }]] });
+    arm({ answers: [refused, refused, [200, { ok: true, note: mark('ok') }]], healths: [health(3), health(4), health(3)] });
     expect(await check()).toEqual({ status: 1, err: ['error nologin_not_refused'], out: ['health.nologin_bad_account_must_be_0 0',
       'nologin.expected 6', 'nologin.recorded 1', 'nologin.refused 2', 'nologin.removed 1', 'nologin.step 3'] });
-    expect(nologinBodies).toEqual([record, ...probes.slice(0, 3), removal]);
-    arm({ answers: [refused, refused, refused, refused, [204, null]] });
+    expect(nologinBodies).toEqual([record, ...probes.slice(0, 3), removal()]);
+    arm({ answers: [refused, refused, refused, refused, [204, null]], healths: [health(3), health(4), health(3)] });
     expect(await check()).toMatchObject({ status: 1, err: ['error nologin_not_refused'] });
-    expect(nologinBodies).toEqual([record, ...probes.slice(0, 5), removal]);
+    expect(nologinBodies).toEqual([record, ...probes.slice(0, 5), removal()]);
   });
-  it('another refusal is not the expected one (a wrong code, a wrong status, a server error): nologin_probe_failed', async () => {
+  it("another refusal is not the expected one (a wrong code, a wrong status, a server error, anon's 401): nologin_probe_failed", async () => {
     for (const answer of [[403, { error: 'student_access_denied' }], [400, { error: 'account_not_eligible' }], [409, { error: 'operation_failed' }],
       [500, { error: mark('crash') }]] as [number, unknown][]) {
-      arm({ answers: [answer] });
+      arm({ answers: [answer], healths: [health(3), health(4), health(3)] });
       const result = await check();
       expect(result).toMatchObject({ status: 1, err: ['error nologin_probe_failed'] });
       expect(result.out).toEqual(expect.arrayContaining(['nologin.refused 0', 'nologin.step 1', 'nologin.removed 1']));
     }
-    arm({ answers: [refused, refused, refused, refused, [403, { code: '42P01' }], denied] });
-    const fifth = await check();
-    expect(fifth).toMatchObject({ status: 1, err: ['error nologin_probe_failed'] });
-    expect(fifth.out).toEqual(expect.arrayContaining(['nologin.refused 4', 'nologin.step 5']));
-    arm({ answers: [refused, refused, refused, refused, denied, [409, { code: '42501' }]] });
+    // A 401 with 42501 means the write ran as anon: the admin's wall was not tested (Claude 08:12 P3 #4).
+    for (const [fifth, step] of [[[403, { code: '42P01' }], 'nologin.step 5'], [[401, { code: '42501' }], 'nologin.step 5']] as [[number, unknown], string][]) {
+      arm({ answers: [refused, refused, refused, refused, fifth, denied], healths: [health(3), health(4), health(3)] });
+      const result = await check();
+      expect(result).toMatchObject({ status: 1, err: ['error nologin_probe_failed'] });
+      expect(result.out).toEqual(expect.arrayContaining(['nologin.refused 4', step]));
+    }
+    arm({ answers: [refused, refused, refused, refused, denied, [409, { code: '42501' }]], healths: [health(3), health(4), health(3)] });
     const last = await check();
     expect(last).toMatchObject({ status: 1, err: ['error nologin_probe_failed'] });
     expect(last.out).toContain('nologin.step 6');
   });
   it('an Auth user that is not locked, or a pupil that is not a classless roster pupil, stops before any refusal is tried', async () => {
     for (const healths of [[health(3), health(4, 1), health(3)], [health(3), health(3), health(3)]]) {
-      arm({ healths, remove: { ok: true, removed: [pupil], failed: [] } });
+      arm({ healths });
       const result = await check();
       expect(result).toMatchObject({ status: 1, err: ['error nologin_account_unsafe'] });
-      expect(nologinBodies).toEqual([record, removal]);
+      expect(nologinBodies).toEqual([record, removal()]);
     }
   });
-  it('finds a pupil that an earlier run left behind by its ref, and removes it', async () => {
-    arm({ created: false, healths: [health(4), health(4), health(3)] });
+  it('checks that the six refusals changed nothing: the Auth user still locked, the pupil still classless (Claude 08:12 P3 #3)', async () => {
+    for (const checked of [health(4, 1), health(3), health(5)]) {
+      arm({ healths: [health(3), health(4), checked, health(3)] });
+      const result = await check();
+      expect(result).toMatchObject({ status: 1, err: ['error nologin_account_unsafe'] });
+      expect(result.out).toEqual(expect.arrayContaining(['nologin.refused 6', 'nologin.removed 1']));
+      expect(nologinBodies).toEqual([record, ...probes, removal()]);
+    }
+  });
+  it('removes a pupil an earlier run left behind first, then checks a pupil of its own (Claude 08:12 P3 #2)', async () => {
+    arm({ records: [made(leftover, false), made(pupil, true)], removes: [gone(leftover), gone(pupil)],
+      healths: [health(4), health(3), health(4), health(4), health(3)] });
+    expect(await check()).toEqual({ status: 0, err: [], out: ['health.nologin_bad_account_must_be_0 0', 'nologin.expected 6', 'nologin.leftover 1',
+      'nologin.recorded 1', 'nologin.refused 6', 'nologin.removed 1', 'ok'] });
+    expect(nologinBodies).toEqual([record, removal(leftover), record, ...probes, removal()]);
+    // A leftover that cannot be removed: no probe runs.
+    arm({ records: [made(leftover, false)], removes: [{ ok: false, removed: [], failed: [{ id: leftover, code: 'purge_failed' }] }], healths: [health(4)] });
+    expect(await check()).toEqual({ status: 1, err: ['error nologin_not_removed'], out: ['nologin.removed 0'] });
+    expect(nologinBodies).toEqual([record, removal(leftover), removal(leftover), removal(leftover)]);
+    // Removed, but E5 then still finds it: nothing is probed.
+    arm({ records: [made(leftover, false), made(leftover, false)], removes: [gone(leftover)], healths: [health(4), health(3)] });
+    expect(await check()).toMatchObject({ status: 1, err: ['error edge_failed'] });
+    expect(nologinBodies).toEqual([record, removal(leftover), record]);
+  });
+  it('tries E7 up to three times, so a purge whose Auth delete failed completes (Claude 08:12 P3 #1)', async () => {
+    const failed = { ok: false, removed: [], failed: [{ id: pupil, code: 'auth_delete_failed' }] };
+    arm({ removes: [failed, failed, gone(pupil)] });
     expect(await check()).toMatchObject({ status: 0, out: expect.arrayContaining(['nologin.refused 6', 'nologin.removed 1', 'ok']) });
+    expect(nologinBodies.slice(-3)).toEqual([removal(), removal(), removal()]);
   });
   it('a removal that does not happen prints removed 0 and nologin_not_removed', async () => {
-    for (const [remove, healths] of [[{ ok: false, removed: [], failed: [{ id: pupil, code: 'purge_failed' }] }, [health(3), health(4)]],
-      [{ ok: true, removed: [pupil], failed: [] }, [health(3), health(4), health(4)]], [{ removed: mark('odd') }, [health(3), health(4)]]] as [unknown, unknown[]][]) {
-      arm({ remove, healths });
+    // E7 never names the pupil (failed, another pupil, an odd reply), or the classless count does not go back.
+    for (const [removes, healths] of [
+      [[{ ok: false, removed: [], failed: [{ id: pupil, code: 'purge_failed' }] }], [health(3), health(4), health(4), health(3)]],
+      [[{ ok: true, removed: [PEOPLE[1]], failed: [] }], [health(3), health(4), health(4), health(3)]],
+      [[{ removed: mark('odd') }], [health(3), health(4), health(4), health(3)]],
+      [[gone(pupil)], [health(3), health(4), health(4), health(4)]]] as [unknown[], unknown[]][]) {
+      arm({ removes, healths });
       const result = await check();
       expect(result).toMatchObject({ status: 1, err: ['error nologin_not_removed'] });
       expect(result.out).toEqual(expect.arrayContaining(['nologin.refused 6', 'nologin.removed 0']));
     }
   });
-  it('a malformed E5 reply stops before any refusal; a marked target is refused before any write', async () => {
-    arm();
-    nologinRecord = { ok: true, people: [{ source_ref: ref, person_id: mark('id'), created: true }] };
-    expect(await check()).toMatchObject({ status: 1, err: ['error edge_failed'] });
-    expect(nologinBodies).toEqual([record]);
+  it('an E5 reply that is not exactly the check pupil stops before any refusal; a marked target is refused before any write', async () => {
+    for (const odd of [{ ok: true, people: [{ source_ref: ref, person_id: mark('id'), created: true }] },
+      { ok: true, people: [{ source_ref: 'new:00000000000000aa', person_id: pupil, created: true }] },
+      { ok: true, people: [{ source_ref: ref, person_id: pupil, created: 'yes' }] },
+      { ok: true, people: [made(pupil, true).people[0], made(leftover, true).people[0]] }]) {
+      arm({ records: [odd] });
+      expect(await check()).toMatchObject({ status: 1, err: ['error edge_failed'] });
+      expect(nologinBodies).toEqual([record]);
+    }
     arm();
     mode = 'marked';
     try {

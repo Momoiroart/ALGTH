@@ -481,13 +481,14 @@ const PROBES: readonly Probe[] = [
 ];
 /**
  * Refused means the expected refusal exactly: an Edge function answers 409 account_not_eligible (E1 and E2 refuse a
- * target that is not active), and PostgREST answers 401 or 403 with 42501 (no browser role may write profiles or
- * guardian_links; G1 is the database's backstop behind that). A success is allowed; anything else failed.
+ * target that is not active), and PostgREST answers 403 with 42501 (the signed-in admin may not write profiles or
+ * guardian_links). A 401 means the write ran as anon, so the admin's wall was not tested (Claude 08:12 P3 #4). A
+ * success is allowed; anything else failed.
  */
 function probeOutcome(probe: Probe, reply: ProbeReply): 'refused' | 'allowed' | 'failed' {
   if (reply.status >= 200 && reply.status < 300) return 'allowed';
   if ('edge' in probe) return reply.status === 409 && reply.word === 'account_not_eligible' ? 'refused' : 'failed';
-  return (reply.status === 401 || reply.status === 403) && reply.word === '42501' ? 'refused' : 'failed';
+  return reply.status === 403 && reply.word === '42501' ? 'refused' : 'failed';
 }
 /** Two ops_health counts: roster pupils in no class, and no-login people whose Auth user is not locked (must be 0). */
 async function nologinCounts(session: AdminSession) {
@@ -534,13 +535,23 @@ export async function nologinCheckCommand(io: Io, args: readonly string[], place
   const { session } = await connect(real, values, places, when, { production });
   const counts = new Counts();
   try {
-    const before = await nologinCounts(session);
-    const reply = await session.edge<unknown>('bulk-people', { people: [{ source_ref: CHECK_REF, display_name: 'Check Pupil' }] });
-    const people = reply && typeof reply === 'object' ? (reply as { people?: unknown }).people : undefined;
-    const person = Array.isArray(people) && people.length === 1 && people[0] && typeof people[0] === 'object' ? people[0] as Record<string, unknown> : null;
-    if (!person || person.source_ref !== CHECK_REF || typeof person.person_id !== 'string' || !UUID.test(person.person_id)
-      || typeof person.created !== 'boolean') throw new MigrationError('edge_failed');
-    const user = person.person_id, fresh = person.created;
+    let base = await nologinCounts(session);
+    let pupil = await recordCheckPupil(session);
+    if (!pupil.created) {
+      // A pupil an earlier run left behind holds the ref (Claude 08:12 P3 #2). It is removed first (E7's undo refuses
+      // anyone but a roster pupil in no class), and the checks run only on a pupil this run records.
+      const cleared = await removeCheckPupil(session, pupil.user);
+      const after = cleared ? await nologinCounts(session) : null;
+      if (!after || after.classless !== base.classless - 1) {
+        counts.add('nologin.removed', 0);
+        throw new MigrationError('nologin_not_removed');
+      }
+      counts.add('nologin.leftover');
+      base = after;
+      pupil = await recordCheckPupil(session);
+      if (!pupil.created) throw new MigrationError('edge_failed');
+    }
+    const user = pupil.user;
     counts.add('nologin.recorded');
     // Whatever stops the checks (a refusal missing, a database or network error), the pupil is removed below.
     let failure: unknown = null;
@@ -549,7 +560,7 @@ export async function nologinCheckCommand(io: Io, args: readonly string[], place
       counts.add('health.nologin_bad_account_must_be_0', recorded.bad);
       // A new pupil is a roster pupil in no class, so the classless count grows by one; anything else is not a
       // no-login pupil (or a locked Auth user) and no refusal is tried.
-      if (recorded.bad !== 0 || recorded.classless !== before.classless + (fresh ? 1 : 0)) throw new MigrationError('nologin_account_unsafe');
+      if (recorded.bad !== 0 || recorded.classless !== base.classless + 1) throw new MigrationError('nologin_account_unsafe');
       counts.add('nologin.expected', PROBES.length);
       counts.add('nologin.refused', 0);
       for (const [index, probe] of PROBES.entries()) {
@@ -561,19 +572,16 @@ export async function nologinCheckCommand(io: Io, args: readonly string[], place
         }
         counts.add('nologin.refused');
       }
+      // The refusals changed nothing (Claude 08:12 P3 #3): the Auth user is still locked, and the pupil is still a
+      // roster pupil in no class.
+      const checked = await nologinCounts(session);
+      if (checked.bad !== 0 || checked.classless !== recorded.classless) throw new MigrationError('nologin_account_unsafe');
     } catch (error) {
       failure = error;
     }
     // E7 removes the pupil, also after a stopped check: the pupil is in no class, so the undo rule allows it.
-    let removed = false;
-    try {
-      const gone = await session.edge<unknown>('remove-nologin-people', { user_ids: [user], reason: 'undo' });
-      const list = gone && typeof gone === 'object' ? (gone as { removed?: unknown }).removed : undefined;
-      removed = Array.isArray(list) && list.includes(user)
-        && (await nologinCounts(session)).classless === before.classless - (fresh ? 0 : 1);
-    } catch {
-      removed = false;
-    }
+    let removed = await removeCheckPupil(session, user);
+    if (removed) removed = await nologinCounts(session).then((after) => after.classless === base.classless, () => false);
     counts.add('nologin.removed', removed ? 1 : 0);
     if (failure !== null) throw failure;
     if (!removed) throw new MigrationError('nologin_not_removed');
@@ -581,6 +589,31 @@ export async function nologinCheckCommand(io: Io, args: readonly string[], place
     await session.signOut();
     for (const line of counts.lines()) io.out(line);
   }
+}
+
+/** E5 records the check pupil by the fixed ref; the reply must name that ref, a UUID and whether this call made it. */
+async function recordCheckPupil(session: AdminSession) {
+  const reply = await session.edge<unknown>('bulk-people', { people: [{ source_ref: CHECK_REF, display_name: 'Check Pupil' }] });
+  const people = reply && typeof reply === 'object' ? (reply as { people?: unknown }).people : undefined;
+  const person = Array.isArray(people) && people.length === 1 && people[0] && typeof people[0] === 'object' ? people[0] as Record<string, unknown> : null;
+  if (!person || person.source_ref !== CHECK_REF || typeof person.person_id !== 'string' || !UUID.test(person.person_id)
+    || typeof person.created !== 'boolean') throw new MigrationError('edge_failed');
+  return { user: person.person_id, created: person.created };
+}
+
+/**
+ * E7's undo for the check pupil, up to 3 times: E7 is idempotent per ID, so a purge whose Auth delete failed is
+ * completed by the next call (Claude 08:12 P3 #1). True once E7 names this pupil as removed.
+ */
+async function removeCheckPupil(session: AdminSession, user: string) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const gone = await session.edge<unknown>('remove-nologin-people', { user_ids: [user], reason: 'undo' });
+      const list = gone && typeof gone === 'object' ? (gone as { removed?: unknown }).removed : undefined;
+      if (Array.isArray(list) && list.includes(user)) return true;
+    } catch { /* E7 again */ }
+  }
+  return false;
 }
 
 /** The counts ops_health returns (migration 20260930060000_ops_health.sql), in its order. */
