@@ -149,7 +149,8 @@ Same steps, with these differences:
 On Saturday, only section 2 runs again (an incremental `db push` and the functions deploy), then section 4.
 
 Then, still on Saturday and before any real data, the no-login check runs on production once (MIGRATION_PLAN K17, rule 33;
-Claude 30 Sep 07:31). It asks you to retype the project ref, then the admin's email and password:
+Claude 30 Sep 07:31). One terminal only. Note the time of the check. It asks you to retype the project ref, then the
+admin's email and password:
 
 ```powershell
 node scripts/real-data-stack.mjs allow-production
@@ -157,9 +158,19 @@ node scripts/migration/cli.ts nologin-check --target production --run D:\algth-r
 node scripts/real-data-stack.mjs forbid-production
 ```
 
+- Run forbid-production whatever the ending.
 - It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending: no load on production. Post the
-  output to the team, and do not run it again. One terminal only. `nologin.removed 0` leaves a 'Check Pupil' with no
-  login in no class (nobody can sign in as it); the team removes it.
+  output to the team, and do not run it again, except once to remove the check pupil (below).
+- `nologin.removed 0` (E7 did not remove it in 3 tries) leaves a 'Check Pupil' with no login in no class (nobody can
+  sign in as it). The way out:
+  - Right away, run the three lines again (never after `nologin_not_refused`). A pupil that still holds the ref is
+    removed first, and `nologin.leftover 1` prints.
+  - No `nologin.leftover 1`: E7's purge ran but its Auth delete failed, so the ref is gone. Before any load, run
+    sweep-classless with the Owner's DR number (every classless pupil is a check pupil then). Production takes it only
+    from the day before go-live, so run it on Monday, after allow-production and before the load's first step:
+    `node scripts/migration/cli.ts sweep-classless --run D:\algth-realdata\migration\<latest run> --request DR-YYYY-NNN --target production`
 - It works only from 3 days before the run's go-live to the day before it.
-- It leaves audit rows for a synthetic pupil, 'Check Pupil' (ref `new:000000000000c4ec`), recorded and then removed with
-  reason undo. Those rows are the check's, not a real pupil's, and hold no personal data.
+- It records a synthetic pupil, 'Check Pupil' (ref `new:000000000000c4ec`), and removes it with reason undo. Its audit
+  rows hold IDs and counts only, never the name or the ref: E5 writes `person.recorded_without_login` (rows 1,
+  created 1, and the pupil's ID), and E7 writes `person.purged` for that ID (no request number, reason undo, total 1).
+  They hold no personal data, and the time you noted shows they are the check's.
