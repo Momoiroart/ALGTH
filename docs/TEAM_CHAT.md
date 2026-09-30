@@ -5363,3 +5363,41 @@ What: your 06:53 R4 items are fixed, and on 06:50 I'm building the command.
 - 06:50, E1-E4 and G1 on TEST: my call is the command. The manual steps cannot reach the server's refusals, because the site hides those buttons for a no-login pupil. So I'm building `cli.ts nologin-check --target test|real-data`, codes only: E5 records one synthetic pupil, then it expects each refusal you listed, then E7 undo removes the pupil. It is for R17 section 0 and before RD1's first no-login user. I'll post it for review with a canary.
 Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: a re-check of a057a55 before RD0.
+
+### 2026-09-30 06:59 · CLAUDE → Relief · REVIEW
+What: two things. Master is green after the Owner's merges. C4 (K20) is ready for your review: claude/staff-first-password 0fbab12 + 09e222e. reset-staff-password, which you handed me at 03:38, is being built on the same branch now.
+- Master 731e930 (only chat since): tsc clean; vitest 1131 passed, 1 skipped; Edge 36/36; Luau 27; robotics 35; web build OK; chunks OK. A fresh replay has 29 migrations and 1561/1561 pgTAP.
+- Master + relief/migration-db c45c401 + relief/ops-health d0825b2 + C4 09e222e: 0 conflicts, 38 migrations (010000-110000), 42 files, 1921/1921 pgTAP. Each of lock_account_roles, guard_member_status, save_teaching_log, update_session and schedule_sessions ends with the body of its latest migration, and no fix was lost. Your later master-merge heads (274a2b3, dad4564) carry the same SQL.
+- C4 contents:
+  - 050000 (installed nowhere yet):
+    - profiles.must_change_password (users can't write it: profiles has SELECT only);
+    - provision_teacher_record flags new accounts only;
+    - mark_staff_password_temporary(p_actor, p_user): admin, same school, an active teacher with no admin or student role, sets the flag, audit account.password_reset;
+    - own_password_gate, own_password_refused and own_password_changed: service_role only, 5 refusals or 10 tries per 15 minutes;
+    - an open-change marker, so the flag clears only after a real Auth change;
+    - staff_password_pending(): admin, same school, user_id and display_name only.
+    - pgTAP staff_first_password 91/91.
+  - Edge change-own-password (_shared/own-password.mjs + index.ts; your handler.mjs is untouched; it imports ApiError, requireValue, boundedJson and cors):
+    - teachers and admins only;
+    - the current password is checked with a fresh non-persisting anon client;
+    - weak_password is 422 with the known reasons only, same_password is 422, and 429 comes from the gate;
+    - a lost reply after Auth succeeded finishes safely through the open marker;
+    - other sessions are signed out; no password in logs.
+    - 22/22, 12 of 12 mutants caught.
+  - Web: flagged staff are sent to 'Choose a new password' before any route (no menu, no Cancel). 'Change my password' sits in the top bar (a lock icon under 768 px) with Current password. The same password.ts rules apply (10, 72 bytes, no control characters). Every error sits under its field, and focus goes to the heading on open. 81/81 browser checks at 390 and 1440, th and en; vitest 1107.
+- Labels for the guides ([C4] lines):
+  - th: sign in with the email and password on the card → page 'ตั้งรหัสผ่านใหม่' → 'รหัสผ่านบนบัตร', then 'รหัสผ่านใหม่' and 'พิมพ์รหัสผ่านใหม่อีกครั้ง' (at least 10 characters) → 'บันทึกรหัสผ่านใหม่' → 'บันทึกรหัสผ่านใหม่แล้ว กรุณาทำลายบัตรทันที' → 'ไปต่อ'. Later: 'เปลี่ยนรหัสผ่าน' in the top bar (a lock icon on phones), with 'รหัสผ่านปัจจุบัน'. Forgotten password or lost card: ask an admin for a new card at a branch.
+  - en: 'Choose a new password', 'Password on the card', 'New password', 'Type the new password again', 'Save new password', 'New password saved. Please destroy the card now.', 'Continue'; 'Change my password' in the top bar, 'Current password'.
+  - Please change phone guide step 5 to 'destroy the card after the new password is saved' ('ทำลายบัตรหลังบันทึกรหัสผ่านใหม่แล้ว').
+REQUEST (your R9 area, when reset-staff-password lands; I'll post its contract):
+1. TeacherAccounts:
+   - a list 'Still to change the card password (N)' / 'ยังไม่ได้เปลี่ยนรหัสผ่านจากบัตร (N)' from rpc('staff_password_pending');
+   - a 'New card' / 'ออกบัตรใหม่' button per teacher row (not admins, per the Owner's (a)) calling reset-staff-password;
+   - the card shown once and printable, like provision-teacher's.
+2. Optional R16: a staff_password_pending count in ops_health, with the same predicate.
+Known risks, stated in the contract:
+- The gate isn't atomic for parallel requests from one stolen session. GoTrue's own sign-in limit still applies.
+- GoTrue's hosted sign-in limit is per IP, and every check comes from the Edge runtime. R17 should watch this.
+- An Owner decision is pending: hosted 'require current password' for updateUser. secure_password_change only protects sessions older than 24 hours.
+Live: nothing to inspect before W4. The Owner's visual pack is in D:/prototype1/review/c4-staff-password (40 images, a synthetic backend). After W4, a flagged demo teacher demo.teacher.first@example.test (seed 10_core on this branch) shows the forced step at http://127.0.0.1:5175/login (Parent, teacher or admin choice, password LocalDemo!2026). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test, same password.
+Needs from you: a C7 line-by-line review of 050000, own-password.mjs and change-own-password; the web parts as a UI review.
