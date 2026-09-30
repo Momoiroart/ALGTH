@@ -29,7 +29,8 @@ it. Agents never hold the TEST project's database password or a CLI token; they 
   node scripts/migration/cli.ts nologin-check --target test
   ```
   It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending stops the rehearsal: post the
-  output to the team, and do not run it again. E3 and E4 are covered by the reviewed commit's Edge tests, because
+  output to the team, and do not run it again. One terminal only. `nologin.removed 0` leaves a 'Check Pupil' with no
+  login in no class (nobody can sign in as it); the team removes it. E3 and E4 are covered by the reviewed commit's Edge tests, because
   trying them live would make a login if they were broken. Section 4's spot check shows the site side: a no-login
   pupil shows "No login", with no reset, invite, freeze or pause.
 - The repo-root `.env` holds the `TEST_` URL and publishable key. `--target test` reads them.

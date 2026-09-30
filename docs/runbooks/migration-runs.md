@@ -85,7 +85,8 @@ node scripts/real-data-stack.mjs check
   node scripts/migration/cli.ts nologin-check --target real-data
   ```
   It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending: no apply in this window.
-  Post the output to the team, and do not run it again.
+  Post the output to the team, and do not run it again. One terminal only. `nologin.removed 0` leaves a 'Check Pupil'
+  with no login in no class (nobody can sign in as it); the team removes it.
 
 Project again with the same exports (RD2: add `--previous D:\algth-realdata\migration\<RD1 run>`, so the admin's
 decisions carry over), then apply one step at a time. Each step asks for the admin's email and password, and prints
