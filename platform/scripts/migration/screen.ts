@@ -20,15 +20,21 @@ const WORDS = new RegExp([
   String.raw`zoom|meet\.google|google\s?meet|\bmeet\b|jitsi|\bteams\b|webex|gather\.town`,
   String.raw`\b(?:pass(?:code|word|wd)?|pwd|pw)(?![a-z])|\bp\/w\b`,
   String.raw`(?<!\bon[-–— ]?)\bline\b|\bline ?(?:id\b|[:=@]|#(?! ?[0-9๐-๙]{1,2}(?![0-9๐-๙])))`,
-  // 'on line' followed by an ID-shaped token: a letter, and a digit or an inner . or _ (Claude 06:53 P2 (A)). Bounded,
-  // so a 100k cell takes milliseconds.
-  String.raw`(?:\bon[-–— ]?line\b|ออน ?ไลน์)[^\p{L}\p{Nd}]{0,3}(?=[a-z0-9._-]{0,40}[a-z])(?=[a-z0-9._-]{0,40}(?:\d|[._][a-z0-9]))[a-z0-9._-]{3,}`,
+  // 'on line' followed by an ID-shaped token: a letter, and a digit or an inner . or _ (Claude 06:53 P2 (A)), after up
+  // to 6 marks ('on line --> kru_a') and a '#N' ('Online #1 kru_a'; 07:37 P2 and P3 #2). A grade or level token is not
+  // an ID ('Online P.4', 'Online Gr.2', 'Online Sat10:00'; 07:37 P3 #1). Bounded, so a 100k cell takes milliseconds.
+  String.raw`(?:\bon[-–— ]?line\b|ออน ?ไลน์)[^\p{L}\p{Nd}]{0,6}(?:#[ ]?[0-9๐-๙]{1,2}[^\p{L}\p{Nd}]{1,3})?(?![a-z]{1,3}\.?\d{1,2}(?:-\d{1,2})?(?![a-z0-9._-]))(?=[a-z0-9._-]{0,40}[a-z])(?=[a-z0-9._-]{0,40}(?:\d|[._][a-z0-9]))[a-z0-9._-]{3,}`,
   String.raw`(?:\b(?:add|contact|chat|message|msg|find|dm|text|call)|ติดต่อ|แอด|ทัก)(?: ?(?:us|me|kru|teacher|ครู))? ?on[-–— ]?line\b`,
   String.raw`รหัส|ไอดี|(?<!ออน ?|ออฟ ?)ไลน์|ลิงก์|ลิ้งค์|ลิงค์|ลิ้ง|ซูม|พาส|มีท|ทีมส์`,
 ].join('|'), 'u');
 // 'id' or 'pin' before a digit (Thai digits too), and 'code' before a token with a digit ('Room ID A', 'Room Pin',
-// 'Code Combat' pass).
-const LABELLED = /\b(?:id|pin) ?[:#=.-]? ?\p{Nd}|\bcode ?[:#=.-]? ?(?=[a-z0-9\p{Nd}-]{0,40}\p{Nd})[a-z0-9\p{Nd}-]{3,}/u;
+// 'Code Combat' pass). 'id' before an ID-shaped token, or after ':' or '=' before any word of three letters or more,
+// is a LINE ID too ('ID: kru_a', 'Teacher ID: somchai', '(ID kru.a)'; Claude 07:37 P2, his tested fix). Only glued,
+// contrived words are newly refused ('Python IDLE3', 'Idea2Code'); 'Idea Lab' and 'Identity 101' pass.
+const LABELLED = new RegExp([
+  String.raw`\b(?:id|pin) ?[:#=.-]? ?\p{Nd}|\bcode ?[:#=.-]? ?(?=[a-z0-9\p{Nd}-]{0,40}\p{Nd})[a-z0-9\p{Nd}-]{3,}`,
+  String.raw`\bid ?[:=]? ?(?=[a-z0-9._-]{0,40}[a-z])(?=[a-z0-9._-]{0,40}(?:\d|[._][a-z0-9]))[a-z0-9._-]{3,}|\bid ?[:=] ?[a-z][a-z0-9._-]{2,}`,
+].join('|'), 'u');
 // An address: '@', a scheme, 'www.', a host with a common top-level domain even without a scheme (zoom.us, t.me,
 // bit.ly), or any host followed by a path (lin.ee/..., meet.jit.si/..., forms.gle/..., rb.gy/...). The last one
 // starts only where a host can start.

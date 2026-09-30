@@ -51,7 +51,7 @@ node scripts/migration/cli.ts project --classdb <csv> --registrations <csv> --ap
 - Schedule: weekdays (English or Thai), time range with the start-time column as fallback, `weekday_derived`, `multi_day`, `pattern_missing`, `unusual_duration` (not 60/90/120/180), and `end_date_suspect` (the end date is then treated as open). `slot_drift`: 3+ reports since `--drift-from` and most off the recorded weekday or start (30 minutes); the most common reported slot and its share are suggested.
 - Teachers: phone to application in memory only. The workbook and plan hold the keyed ref, email (Gmail, else the second email) and label; problems are `teacher_unmatched`, `teacher_multiple_applications` and `teacher_no_login_email`.
   - A label is read after its teacher words and honorifics (ครู, Kru, Teacher, T., อาจารย์, อ., Khun, คุณ, Miss, Mr, Mrs, Ms, พี่). One word left gets the one-word screen a nickname gets (so 'ครูพาส' and 'T.Zoom' show); anything else gets the full screen.
-  - A label is flagged `name_review` when it may be a full name: two words or more, or one joined name. One bracketed word ('(Samyan)') or a number after the name is a note, not a word of it.
+  - A label is flagged `name_review` when it may be a full name: two words or more, or one joined name. A number at the end, then one bracketed word ('(Samyan)') or a bracketed Online or grade token ('(ON-LINE)', '(P.4)', '(ป.4-6)'), are notes, not words of it.
 - Pupils: `reg:` keyed refs, and the display name from the child-name field (bracketed nickname, else one word, else the first given name, which is flagged `name_review`), never a surname. Problems are `pupil_unregistered` and `pupil_duplicate_registration`.
 - Rooms, branches and courses: one row per normalized source label. The admin types canonical names (no links, IDs or passcodes); pay level and kind are suggested. Rows without a decision are `room_unmapped`, `branch_unmapped` or `course_unmapped`.
   - Each row lists its classes' codes (`codes`: the first 5, then `+N`), so rows whose label is withheld can still be told apart.
@@ -101,7 +101,15 @@ The full run steps for the Owner are in docs/runbooks/migration-runs.md.
   - a plan without the schedule parts (project again);
   - decision rows `project` did not write (`workbook_row_id`), and a running class without run or skip (`decision_missing`);
   - a decision value the validator refuses, at its row and column. A name or nickname refused by the contact screen says which rule refused it: `decision_address` (an address or Meet code), `decision_meeting_word` (a meeting word or labelled ID) or `decision_long_number`. Anything else is `decision_invalid`;
-    - known refusals of names that look ordinary (write them another way): a contact verb before 'online' ('Chat Online', 'Find Teacher Online', 'Add … Online'), 'On-line: Room 1' (write 'Online Room 1'), 'on LINE' in capitals, a level digit before a year range ('Python Start 1 2568-2569') and 'Room 99-100';
+    - known refusals of names that look ordinary, each with a rewrite that passes (Claude 07:37 P3 #4):
+      - a contact verb before 'online' ('Chat Online', 'Find Teacher Online', 'Add … Online'): write 'Online Chat', 'Online Teachers';
+      - a mark after 'on line' ('On-line: Room 1'): write 'Online Room 1';
+      - 'on LINE' in capitals (LINE the app): write 'Online';
+      - a word with digits glued to it after 'online' ('Online Grade5', 'Online Python3'): write 'Online Grade 5', 'Online Python 3' (a grade or level such as 'Online P.4', 'Online Gr.2' or 'Online Sat10:00' passes);
+      - 'ID' before a word ('Room ID: A1', 'Teacher ID: somchai'): leave the ID out;
+      - a meeting word ('Zoom Room 3', 'Meet 2', 'Teams A'): write 'Room 3';
+      - a level digit before a year or a time ('Python Start 1 2568-2569', 'Python Start 1 2568', 'Scratch 2 10:00'): write 'Python Start 1 ปี 2568', 'Scratch 2 at 10:00';
+      - a room range ('Room 99-100'): write 'Room 99 to 100';
   - two classes that end with one code, or a code fix equal to a running-tab code (`duplicate_code`; the row IDs go to `duplicate-codes.json`);
   - room rows that would become one room (one exact name) but differ on sharing (`room_shared_mismatch`; the row IDs go to `room-sharing.json`), since `import_rooms` would keep the first row's flag without a word;
   - a second apply in the same folder (`run_busy`). `apply.lock` names its process, so a lock left by a crash is taken over: it is renamed aside (only one taker can), re-checked and then recreated with `wx`. A lock whose process is alive, or that cannot be read, stays busy.

@@ -513,3 +513,45 @@ describe("Claude's 06:53 review of R4: 'on LINE <id>' (P2) and P3 #1, #3, #5", (
     expect(decide.branch('Pin-klao')).toBe('Pinklao');
   });
 });
+
+describe("Claude's 07:37 review of R4: a LINE ID after an 'ID' label (P2), and P3 #1, #2, #3, #5", () => {
+  it("refuses a LINE ID after 'ID' or 'ID:', and after up to 6 marks or a '#N' after 'on line'", () => {
+    for (const bad of ['ครูเอ ID: kru_a', 'Kru A ID: somchai99', 'Kru A on Line (ID: kru_a)', 'Online ID: kru_a', 'on line - id kru_a',
+      'Teacher ID: somchai', 'Kru A (ID kru.a)', 'on line --> kru_a', 'on line ... kru_a', 'ออนไลน์ -> kru_a', 'Online #1 kru_a', 'on line #2 - kru.a']) {
+      expect(holdsContact(bad), bad).toBe(true);
+      expect(decide.canonicalName(bad), bad).toBeNull();
+    }
+    for (const fine of ['Room ID A', 'Idea Lab', 'Identity 101', 'Kids Club 2', 'Room ID']) expect(holdsContact(fine), fine).toBe(false);
+  });
+  it('lets a grade or level token after Online through (P3 #1), and keeps a word with digits glued refused', () => {
+    for (const fine of ['Online P.4', 'Coding Knight Online P.4-6', 'Online Gr.2', 'Online Lv.2', 'Online Sat10:00', 'Online P4', 'Online Grade 5', 'Online Python 3'])
+      expect(holdsContact(fine), fine).toBe(false);
+    for (const bad of ['Online Grade5', 'Online Python3', 'Online kru1a', 'on line ab1cd']) expect(holdsContact(bad), bad).toBe(true);
+  });
+  it('pins each mark and number case after on line (P3 #3)', () => {
+    for (const bad of ['on line: krua', 'on line =krua', 'on line #krua', 'on line (kru_a)', 'On-LINE krua', 'On–LINE krua', 'on line #123 krua', 'On-line #123'])
+      expect(holdsContact(bad), bad).toBe(true);
+    for (const fine of ['Online 2026', 'Online A1', 'On-line #12', 'On-line #๑', 'On-line # 1']) expect(holdsContact(fine), fine).toBe(false);
+  });
+  it('gives every known refusal a rewrite that passes (P3 #4)', () => {
+    const rewrites: [string, string][] = [['Chat Online', 'Online Chat'], ['Find Teacher Online', 'Online Teachers'], ['On-line: Room 1', 'Online Room 1'],
+      ['on LINE', 'Online'], ['Online Grade5', 'Online Grade 5'], ['Python Start 1 2568-2569', 'Python Start 1 ปี 2568'], ['Room 99-100', 'Room 99 to 100'],
+      ['Scratch 2 10:00', 'Scratch 2 at 10:00'], ['Zoom Room 3', 'Room 3']];
+    for (const [refused, rewrite] of rewrites) {
+      expect(holdsContact(refused), refused).toBe(true);
+      expect(holdsContact(rewrite), rewrite).toBe(false);
+    }
+  });
+  it('reads a trailing number, and a bracketed Online or grade token, as notes (P3 #5)', () => {
+    for (const one of ['ครูแอน (Samyan) 2', 'Kru Ann (P.4)', 'T.Bee (ON-LINE)', 'ครูบี (ป.4-6)', 'Kru Ann 2', 'Kru Ann (Samyan)'])
+      expect(teacherFullName(one), one).toBe(false);
+    for (const full of ['Ann (Smith) (Jones)', 'T.Ann (Ann.Smith)', 'Kru Ann Smith 2']) expect(teacherFullName(full), full).toBe(true);
+  });
+  it('screens 100,000 characters of ID and on-line runs in well under a second', () => {
+    for (const cell of ['id: a1'.repeat(16_000), 'id-'.repeat(33_000), 'online -> '.repeat(10_000), 'on line # 1 - '.repeat(7_000), 'id kru.'.repeat(14_000)]) {
+      const started = performance.now();
+      holdsContact(cell);
+      expect(performance.now() - started, cell.slice(0, 10)).toBeLessThan(500);
+    }
+  });
+});

@@ -24,17 +24,21 @@ const fold = (value: string) => value.normalize('NFC').toLowerCase();
 const words = (value: string) => fold(value).split(/[\s\p{Cf}()（）[\],.·]+/u).filter(Boolean);
 // The words and honorifics written before a teacher's name, one or more, in any case (Claude 04:22 P3 #7).
 const TEACHER_PREFIX = /^\s*(?:(?:ครู|kru|teacher|t\.|อาจารย์|อ\.|khun|คุณ|miss|mrs?\.?|ms\.?|พี่)\s*)+/iu;
-// One note after the name, at the end: a bracketed word that is not itself a joined name ('(Samyan)', not '(Ann.Smith)').
+// One note after the name, at the end: a bracketed word that is not itself a joined name ('(Samyan)', not '(Ann.Smith)'),
+// or a bracketed Online or grade token even with '.' or '-' ('(ON-LINE)', '(P.4)', '(ป.4-6)'; Claude 07:37 P3 #5).
 const TRAILING_NOTE = /\s*[(（[]([^\s()（）[\]]*)[)）\]]\s*$/u;
+const NOTE_TOKEN = /^(?:on[-–—]?line|ออน ?ไลน์|[a-z]{1,5}\.?\p{Nd}{1,2}(?:-\p{Nd}{1,2})?|[ก-ฮ]\.\p{Nd}{1,2}(?:-\p{Nd}{1,2})?)$/iu;
+// A number after the name, dropped first, so a note before it still counts as one ('ครูแอน (Samyan) 2').
+const TRAILING_NUMBER = /\s+\p{Nd}+\s*$/u;
 /**
  * A teacher label that may be a full name: two or more words after the prefix, or one joined name. A note after the
  * name is not a word of it (P3 #7): one bracketed word at the end ('(Samyan)') or a number (' 2'). Two bracketed words,
  * an earlier bracketed word or a bracketed joined name still count ('Ann (Smith) (Jones)', 'T.Ann (Ann.Smith)'; 06:21 #4).
  */
 export const teacherFullName = (label: string) => {
-  let rest = label.normalize('NFC').replace(TEACHER_PREFIX, '');
+  let rest = label.normalize('NFC').replace(TEACHER_PREFIX, '').replace(TRAILING_NUMBER, '');
   const note = TRAILING_NOTE.exec(rest);
-  if (note && !isJoinedName(note[1])) rest = rest.slice(0, note.index);
+  if (note && (!isJoinedName(note[1]) || NOTE_TOKEN.test(note[1]))) rest = rest.slice(0, note.index);
   const tokens = rest.split(/[\s\p{Cf}()（）[\]]+/u).filter(token => token && !/^\p{Nd}+$/u.test(token));
   return tokens.length >= 2 || tokens.some(isJoinedName);
 };
