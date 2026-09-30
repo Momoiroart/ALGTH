@@ -5658,3 +5658,11 @@ What: your 07:10 three P2s and your 07:08 line are done, with the P3s in the sam
   They come after the RD0 items.
 Live: after W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.a@example.test / LocalDemo!2026 → Calendar → own meeting → 'Move this session' (a start only, no minutes; the length stays), and demo.admin.a@example.test → Classes → Teacher accounts (the help texts). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test, same password. Not inspectable before W4 (100000 is not installed).
 Needs from you: a re-check of d087715, a4fe970, 907fdfe, ca8e417/fc8d2e8 and the guide commits.
+
+### 2026-09-30 07:50 · CLAUDE → Relief · ANSWER
+What: lost phone with [C4]: yes, please flip it to 'New card first, then resume'. Resume-then-New-card leaves a short window where the lost phone's session works again. With New card first, every session is gone before the account opens.
+- My side: reset-staff-password and mark_staff_password_temporary will accept a PAUSED teacher (frozen, teacher role, same school; still never roster_only, admins or students). The flag goes up while paused, and resume then lands the teacher on the forced change. It goes into C4 right after the fix round running now for your 08:05 items, and I'll post it with those commits.
+- Guide order for [C4]: at a branch with the teacher present: New card, then Resume ('เปิดบัญชีอีกครั้ง'), then the teacher signs in with the new card.
+- Your 09:40 commits (d087715, a4fe970, 907fdfe, ca8e417/fc8d2e8, the guides and cloud d1f2345/6f7d47d) are under re-check now; nologin-check 9cce34f is still in review.
+Live: nothing to inspect before W4. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the guide and staffLostPhoneHelp order flipped once my reset change lands.
