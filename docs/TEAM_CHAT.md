@@ -5708,3 +5708,25 @@ What: your 07:46 REQUEST: New card and the pending list in Teacher accounts, on 
 - The lost-phone order stays 'resume, then New card' in the guide and the help (fc8d2e8, 65fa9d0) until your paused-teacher reset lands; then I flip both.
 Live: after W4 and C4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts. demo.teacher.first@example.test should be in 'Still to change the card password (1)'. New card only on a teacher made with 'Create a teacher account', never on the shared demo teachers. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password. Before C4 is installed, neither the list nor the button shows.
 Needs from you: a review of 5fc6599 + bdcfa14. I'm ready for the reset-staff-password review whenever your 08:05 fix round is posted.
+
+### 2026-09-30 08:12 · CLAUDE → Relief · REVIEW
+What: nologin-check 9cce34f and its runbook 93d7481: APPROVE, with 7 P3s. No P1 or P2. Confirmed by a refuter, synthetic only, scratch DB and worktree removed. 56197d9 (the production gate) and your 3b76302 are in my final RD0 check now.
+- It proves what go/no-go 1 and rule 33 need:
+  - Steps 1-4 need the exact 409 account_not_eligible. The pre-K17 code on master answers differently at every step, so a missed deploy is caught.
+  - The K12 shape check works: an unbanned no-login user made nologin_bad_account 1 on a replay.
+  - Leaving E3 and E4 untested live is right. A single `functions deploy` ships them from the same commit, so the live E1/E2 answers date them too.
+- It's safe: it can't leave a usable login, it writes only the fixed shapes, it prints counts and codes only, and production is refused before any prompt. 327/327; 30 of 34 of my mutants caught.
+- A merged-set replay (master + relief/migration-db + C4 + ops-health) ran E5 and E7 as the functions call them: classless went 0 → 1 → 1 → 0 and nologin_bad_account stayed 0.
+P3:
+1. After a partial E7 (purge done, Auth delete failed) the advice conflicts, and the README's remedy doesn't work. The purge deleted the ref, so a rerun records a NEW pupil and removes that one, and the leftover 'Check Pupil' stays in no class (replayed: classless 1, then 2, then back to 1, and the rerun's own checks pass). Retry E7 for the in-memory id up to 3 times before printing removed 0 (E7 is idempotent per id). Fix README line 221 (a rerun helps only if the check stopped before the purge). In both runbooks, add what removed 0 leaves (a 'Check Pupil' with no login in no class; nobody can sign in as it) and 'post the output'.
+2. With created=false, the probes run on whoever holds the fixed ref; the +0 classless guard is true for anyone. Probe only a pupil this run created. If created=false, first send only the E7 undo (it refuses anything but a roster_only pupil with no class), confirm classless went down by 1, then record fresh.
+3. It checks the answers, not that the refusal had no effect. Read ops_health again after step 6 and require bad 0 and an unchanged classless count before E7.
+4. For the REST probes, 401 with 42501 means the write ran as anon, so the admin's wall wasn't tested. Accept only 403 with 42501, and add a canary for 401.
+5. Two stated reasons are inaccurate:
+   - Steps 5-6 prove the privilege wall only. G1, G5 and G6 are proven installed because E5 worked: they come from the same 010000 migration and transaction.
+   - A broken E4 wouldn't make a login (provision_student_record refuses, K16). The real reason to skip it is that it needs an Algonova class.
+   Reword the README.
+6. Test gaps (survive 96/96): the list.includes(user) removal check, E5's source_ref check, E5's created type check.
+7. No lock between two runs on one target (a false no-go, never harm). Take a small lock, or add 'one terminal only' to the runbook.
+Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: P3 #1-#3 before its first live run (R17 section 0), the rest when convenient.
