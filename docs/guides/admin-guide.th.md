@@ -38,13 +38,16 @@ Relief R14 (MIGRATION_PLAN 8.6). ใช้คู่กับการสอน�
 - **ชื่อที่ระบบไม่รับในเวิร์กบุ๊ก** (ชื่อห้อง สาขา คอร์ส): ชื่อที่ดูเหมือนช่องทางติดต่อ ให้เขียนแบบนี้แทน
   - 'Chat Online', 'Find Teacher Online' → 'Online Chat', 'Online Teachers'
   - 'On-line: Room 1', 'on LINE' → 'Online Room 1', 'Online'
-  - ตัวเลขติดกับคำหลัง Online เช่น 'Online Grade5', 'Online Python3' → 'Online Grade 5', 'Online Python 3'
-    ('Online P.4', 'Online Gr.2' และ 'Online Sat10:00' ใช้ได้)
-  - 'ID' ตามด้วยคำ เช่น 'Teacher ID: somchai' → ไม่ต้องใส่ ID
+  - ตัวเลขติดกับคำหลัง Online เช่น 'Online Grade5', 'Online Python3', 'Online AB1' → 'Online Grade 5', 'Online Python 3', 'Online AB 1'
+    (ชั้น ระดับ ห้อง หรือวัน เช่น 'Online P.4', 'Online Gr.2', 'Online Rm.5' และ 'Online Sat10:00' ใช้ได้)
+  - หลัง Online ให้เว้นวรรค ห้ามต่อด้วย '-' หรือ '.' เช่น 'Online-P.4', 'Online.A1' → 'Online P.4', 'Online A1'
+    และคำที่มีจุด เวลาแบบ am/pm หรือลำดับที่ เช่น 'Online T.Bee', 'Online 10am', 'Online 2nd' → 'Online T. Bee', 'Online 10:00', 'Online No. 2'
+  - 'ID' ตามด้วยคำ (คั่นด้วย ':' '=' หรือเครื่องหมายไม่เกิน 3 ตัวก็ตาม) เช่น 'Room ID: Lab', 'Teacher ID: somchai', 'Student ID - P.4' → ไม่ต้องใส่ ID เช่น 'Room Lab', 'Student P.4'
+  - คำที่ขึ้นต้นด้วย ID แล้วมีเลขต่อ เช่น 'IDEA-1' → 'Idea 1'
   - คำประชุมออนไลน์ เช่น 'Zoom Room 3', 'Meet 2' → 'Room 3'
   - เลขระดับตามด้วยปีหรือเวลา เช่น 'Python Start 1 2568-2569', 'Scratch 2 10:00' → 'Python Start 1 ปี 2568', 'Scratch 2 at 10:00'
   - ช่วงห้อง 'Room 99-100' → 'Room 99 to 100'
-- **ก่อน RD0 ตรวจด้วยตาอีกครั้ง:** ชื่อครู ห้อง และคอร์สที่มี 'on line', 'online' หรือ 'ID' ตามด้วยคำ ต้องไม่ใช่ไอดีไลน์หรือช่องทางติดต่อ
+- **ก่อน RD0 ตรวจด้วยตาอีกครั้ง:** ชื่อครู ห้อง และคอร์สที่มี 'on line', 'online', 'ออนไลน์' หรือ 'ID' ตามด้วยคำ ต้องไม่ใช่ไอดีไลน์หรือช่องทางติดต่อ
 
 **นักเรียน**
 - **นักเรียนใหม่ที่เรียนบน learn.algonova.id:** เมนู **ชั้นเรียน** → เลือกชั้นเรียน → **เพิ่มนักเรียน (ไม่มีบัญชีเข้าระบบ)**

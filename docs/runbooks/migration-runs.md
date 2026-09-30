@@ -294,6 +294,8 @@ In a plain terminal, from `platform/` (the Owner, or the named admin beside the 
      node scripts/migration/cli.ts cutover --run "D:\algth-realdata\migration\<load run>" --target production
      node scripts/real-data-stack.mjs forbid-production
      ```
+     It must print `cutover.checked 1` and `cutover.go_live.2026-10-06 1` (the load run's go-live date). Any other
+     date: stop and tell the agents.
    - `imports_enabled_must_be_0`: tell the agents at once; only owner SQL can change it.
    - `nologin_orphans_must_be_0` (server-wide: an orphan has no school): run the middle line again while
      `orphans.failed` is above 0 or `orphans.removed` is 100 (one run removes at most 100).

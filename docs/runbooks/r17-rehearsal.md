@@ -166,13 +166,14 @@ To start again after a stop:
 
 ```powershell
 node scripts/migration/cli.ts undo --run $run --target test
-node scripts/migration/cli.ts verify --run $run --target test
 node scripts/migration/cli.ts sweep-orphans --target test
+node scripts/migration/cli.ts verify --run $run --target test
 ```
 
 - Repeat `undo` until `undo.failed 0`; `undo-people.json` in the run folder keeps the IDs still to remove.
-- After the undo, verify shows `verify.classes 0`, `verify.sessions 0`, `verify.roster_pupils 0`, and every
-  `_must_be_0` line 0. `sweep-orphans` then shows `orphans.failed 0`.
+- Then repeat `sweep-orphans` while `orphans.failed` is above 0 or `orphans.removed` is 100 (one run removes at most
+  100), as in migration-runs section 5.
+- Verify comes last: `verify.classes 0`, `verify.sessions 0`, `verify.roster_pupils 0`, and every `_must_be_0` line 0.
 - The teacher logins the rehearsal made (teacher03's too) stay in the TEST project; they are synthetic.
 
 ## 6. Optional: load again for the walkthrough
