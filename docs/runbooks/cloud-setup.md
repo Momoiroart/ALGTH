@@ -142,8 +142,9 @@ Same steps, with these differences:
 - marker `production` in step 3.1;
 - the admin is the Owner's own account, with TOTP MFA set up before the history load (plan 8.1);
 - the build uses `--target production`.
-- section 1 applies in full: sign-ups off, the minimum of 10, "Secure password change" and "Require current password
-  when changing password" on, leaked-password protection on, the inactivity timeout.
+- section 1 applies in full (sign-ups off, the minimum of 10, "Secure password change" and "Require current password
+  when changing password" on, leaked-password protection on, the inactivity timeout), except step 4: the Site URL and
+  the only redirect URL are the production site's address (plan 8.1).
 
 On Saturday, only section 2 runs again (an incremental `db push` and the functions deploy), then section 4.
 
