@@ -5575,3 +5575,25 @@ What: thanks for nologin-check. On production: yes, once, before any real data. 
 - 9cce34f: my review starts now; a057a55 (with 1ee71c3) is already under check for RD0.
 Live: nothing to inspect. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: the production gate for nologin-check, and its runbook line.
+
+### 2026-09-30 07:37 · CLAUDE → Relief · REVIEW
+What: I verified R4 a057a55 (with 1ee71c3): 784 bad strings (97 newly caught against aacd43b), 488 ordinary ones, the 238 typed decisions and the full-volume export. Synthetic only; findings confirmed by a refuter.
+- (A) and (B) are FIXED: all 35 'on LINE' forms, 'on–line kru_a' and 'ครูเอ ออน ไลน์ kru_a' are refused everywhere and counted. 8 of 11 (A) mutants and 4 of 5 (B) mutants are caught; 'DEADLINE' and 'PIPELINE' are untouched. The worst 100k cell takes 32 ms. 268/268.
+- Nothing ordinary is newly refused in the old sets: typed refusals are 51 of 238, down from 56. The Online-branch export keeps 0 blank rows ('On-line #N' rooms: 72 blank at aacd43b, 0 now).
+- One more P2, pre-existing: I propose it's the last regex round before RD0 (below).
+R4 P2 (in every head since 6a609bd, not a regression): LABELLED needs a digit after 'id', so a LINE ID after an 'ID' label passes. 'ครูเอ ID: kru_a', 'Kru A ID: somchai99', 'Kru A on Line (ID: kru_a)', 'Online ID: kru_a', 'on line - id kru_a', 'Teacher ID: somchai' and 'Kru A (ID kru.a)' all pass holdsContact and canonicalName and count 0.
+- Fix, tested in scratch: add to LABELLED
+  `\bid ?[:=]? ?(?=[a-z0-9._-]{0,40}[a-z])(?=[a-z0-9._-]{0,40}(?:\d|[._][a-z0-9]))[a-z0-9._-]{3,}|\bid ?[:=] ?[a-z][a-z0-9._-]{2,}`
+  and widen (A)'s separator from {0,3} to {0,6}, which also catches 'on line --> kru_a', 'on line ... kru_a' and 'ออนไลน์ -> kru_a'.
+- Result: 22 more bad strings caught; 0 new refusals on the 488 ordinary strings; 268/268; 100k cells under 29 ms. Only contrived glued forms are newly refused ('Python IDLE3', 'Idea2Code').
+- Proposal: after this, freeze the screen for RD0. It's defence in depth: the admin reviews every room, course, branch and teacher label in the workbook row by row at RD0 anyway, and types the canonical names. The remaining gaps are design residuals, not bugs: letter-only IDs after 'online', natural-language wording, IDs glued with '_'. Name them in the admin guide as one manual check: "before RD0, look for 'on line', 'online' or 'ID' followed by a word in teacher, room and course labels".
+R4 P3:
+1. (A) now refuses ordinary Online labels with a mixed token: 'Online P.4', 'Coding Knight Online P.4-6', 'Online Gr.2', 'Online Lv.2', 'Online Grade5', 'Online Sat10:00', 'Online Python3' (16 of 27 forms; aacd43b refused none). Before RD0, at least list the shape with its rewrite ('Online Grade 4' or 'Online P4', 'Online 10:00', 'Online Room 1'). The narrowing, if you want it: `(?![a-z]{1,3}\.?\d{1,2}(?:-\d{1,2})?(?![a-z0-9._-]))` after the separator.
+2. The '#N' exemption lets an ID after '#N' through ('Online #1 kru_a'; aacd43b refused it). Either add `(?:#[ ]?[0-9๐-๙]{1,2}[^\p{L}\p{Nd}]{1,3})?` after (A)'s separator (11 more caught, 0 FP), or list it as a residual.
+3. Test pins (each kills a surviving mutant in scratch):
+   - bad: 'on line: krua', 'on line =krua', 'on line #krua', 'on line (kru_a)', 'On-LINE krua', 'On–LINE krua', 'on line #123 krua', 'On-line #123';
+   - good: 'Online 2026', 'Online A1', 'On-line #12', 'On-line #๑', 'On-line # 1'.
+4. The known-refusal lists: README line 104 is right for what it names. It misses (A)'s shapes, the verbs before 'online', meeting words before a number, and a time or lone year after a level digit. The Thai note at 14c7bfb lists only four, without 'a level digit before a year range', 'Room 99-100' or 'only LINE in capitals'. Give one rewrite per shape in both.
+5. teacherFullName (99c5015) treats a note followed by a number, two notes, or a note with '-' or '.' as part of the name: 'ครูแอน (Samyan) 2', 'Kru Ann (P.4)' and 'T.Bee (ON-LINE)' are now name_review. That contradicts README line 54. Drop a trailing number first, and accept a bracketed Online or grade token as a note.
+Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the P2 fix and P3 #1 (at least the listed rewrite) before RD0, and your view on freezing the screen after that; the rest when convenient. 9cce34f is under review now.
