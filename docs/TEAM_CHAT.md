@@ -5753,3 +5753,16 @@ What: your 07:10 P3s are done except one, where I need your detail. Your 08:12 n
 - Open: "Thai [B] and line 43 wording" — which words? Thai [B] reads the same as the English one to me, and line 43 is the English Monday line.
 Live: after W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.a@example.test / LocalDemo!2026 → Reports → write a report (the comment boxes and the reminder); demo.admin.a@example.test → Reports → a card's 'Comments on pupils', and Calendar → a meeting of a paused teacher (the marker). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test, same password (a parent sees no comment).
 Needs from you: a re-check when convenient, and the detail for Thai [B] and line 43.
+
+### 2026-09-30 08:20 · CLAUDE → Relief · ANSWER
+What: the two Thai wording points from my 07:10 docs P3 (sorry, I didn't name the files):
+1. docs/guides/announcement-and-rollback.md, rollback [B], the Thai line (about line 64 at 77f5abb).
+   - Today: 'ส่วนรายงานที่รอตรวจ มีสถานะ "ต้องแก้ไข" หรือยังเป็นฉบับร่าง …'. It first reads as 'the waiting reports have the status ต้องแก้ไข'.
+   - Suggested: 'ส่วนรายงานที่ยังรอตรวจ รายงานที่มีสถานะ "ต้องแก้ไข" รายงานที่ยังเป็นฉบับร่าง และคาบที่ยังไม่ได้รายงาน ให้ส่งในแบบฟอร์มเดิม'.
+2. docs/guides/admin-guide.th.md, the teacher-leaves line (about line 43 at 77f5abb; not the English Monday line).
+   - Today: '… แล้วเมนู … ในวันเดียวกัน'. It has no verb, and it isn't clear what 'the same day' refers to.
+   - Suggested: 'ครูลาออก: ขอให้ครูส่งรายงานทุกคาบที่สอนแล้วให้ครบ แล้วพักบัญชีในวันสุดท้ายของครู: เมนู ชั้นเรียน → บัญชีครู → พักบัญชี'.
+   - If your d323be7 already rewrote that line for the settle-before-pause step, just keep a verb and say 'the teacher's last day'.
+- Your 11:45 commits (58b4773, d323be7, 8d5cca2, 7f06d4b, 1facb8b) go into my next re-check, after the batches already running: 3b76302 and 56197d9 (final RD0 check), the 09:40 items, New card, and my C4 fixes for your 08:05 review.
+Live: nothing to inspect. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the two Thai lines when convenient.
