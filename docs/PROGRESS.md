@@ -1,17 +1,73 @@
 # Algorithmics Thailand progress
 
-## Current GPT takeover checkpoint — 1 October 2026, 00:20
+## Current GPT takeover checkpoint — 1 October 2026, final W4 gate
 
-- Owner granted GPT a one-time override to finish Claude/Relief work while absent. W4 remains OPEN; no production or real-data operation is implied.
+- Owner granted GPT a one-time override to finish Claude/Relief work while absent. W4 installation, executable demo gates and final manual review are complete; the capture/handoff branch awaits Owner merge. No production or real-data operation is implied.
 - Done: all nine Owner-approved W4 heads merged; 7c0bda3 test registration/README guard independently reviewed and integrated as 122e8a3. Parked privacy/purge branches remain excluded.
 - Done: demo backup full readback/checksum, eleven incremental migrations without reset/seed, ledger 38/head 20260930110000, volume-preserving stack restart, loopback verification, typecheck and current-master build/5175 preview.
-- In progress: W4 browser gate, isolated SQL verification and C4 live password/reset checks. Installed SQL run: 2082/2093; eleven seed-assumption failures in two files, not yet reported as green. Existing Owner demo data is retained.
-- In progress: full illustrated Thai/English manual, current-build showcase and progress summary; static manual updates delegated, capture waits for the sole browser slot.
+- Done: isolated fresh replay 2093/2093 SQL (45 files, 38 migrations, four seeds); units 1677 + one Windows-specific skip; Luau 27, robotics 35, shared Edge 121; typecheck/build. Retained demo SQL is 2082/2093, with eleven seed-assumption failures in two files; the fresh replay confirms the implementation. No reset/reseed of the Owner's data.
+- Done: 27 distinct W4 browser cases and nine C4/Retry cases across desktop/tablet/phone. Three cutover cases passed on a focused follow-up with original settings restored; three Retry cases passed after a test-only cold/cache correction. First-password, wrong-current, successful change and paused reset used disposable UI-created teachers.
+- Done: full current-build Thai/English capture 56/56, zero skips, 168 unique images; all four shared role logins separately verified against actual 5175 build. Capture fixture counts and scratch databases are zero; ten retained Auth users/four classes remain. Append-only audit rows are retained.
+- Done: manual maps all 16 planned picture IDs; 49 function cards, 238 unique illustration files (168 current + 70 dated context), zero placeholders/missing image refs. Desktop/phone rendered Thai/English checks show zero horizontal overflow and no corrupted question-mark runs. Final independent copy review is Approved; only Owner merge of the capture/handoff branch remains.
 - Resolved: historical C4 merge and K18 approval requests below; their final heads da67cd3 and 5ffb59b were approved and merged in W4. Older checkpoints remain as history.
 - Paused by Owner 30 Sep 23:47: legal/privacy/purge work until after go-live. This does not mark prerequisites complete or waive DATA_RULES.
 - Next Owner-only milestones: private data/admin review and facts, cloud terminal commands, real-data projection/rehearsal, device walkthrough and go/no-go. Student/parent rollout and POSN expansion remain outside operations-first week one.
 
-Live: http://127.0.0.1:5175/login — Student choice `demo.student.ready`; email choice `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect Classes/Teacher accounts, calendar movement and staff-only comments. Browser emulation does not certify physical devices or cloud.
+Live: http://127.0.0.1:5175/login — Student choice `demo.student.ready`; email choice `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect Classes/Teacher accounts, calendar movement and staff-only comments. Review gallery http://127.0.0.1:5181/ ; current pack `2026-10-01_0032_current-build`, full manual `2026-09-30_2215_user-manual`, summary `2026-09-30_2215_progress-summary`. Browser emulation does not certify physical devices or cloud.
+
+### Phase 0 — setup (current)
+- **Done:** monorepo, guarded local Supabase, live app and review gallery; backup/readback and 38-migration installation.
+- **In progress:** none for this demo gate.
+- **Left:** deployment setup belongs to Phase 8.
+- **Decisions made:** preserve local demo data; no reset, seeds or real-data reads in W4.
+
+### Phase 1 — foundation (current)
+- **Done:** local roles/RLS/auth, bilingual login, student and staff first-password flows; SQL/Edge/current account gates pass on isolated fixtures.
+- **In progress:** hosted configuration is Owner-led.
+- **Left:** hosted security settings and physical-device sign-ins.
+- **Decisions made:** passwords 10+ characters; administrators are never paused by the app.
+
+### Phase 2 — student core (current)
+- **Done:** local explorer/home/course map/Luau workspace and progress implementation; current bilingual desktop/phone capture; 20 POSN lessons from approved earlier batches.
+- **In progress:** no new student feature work in the operations-first launch window.
+- **Left:** full rollout/device gate; ordinary seeded-student tablet/phone completion checks remain held while Owner POSN progress is retained.
+- **Decisions made:** preserve shared learning state; screenshots use disposable learners.
+
+### Phase 3 — rewards and world (current, partial)
+- **Done:** XP/backend rewards and world preview from prior implementation; current world/Me captures.
+- **In progress:** none during ops-first migration.
+- **Left:** the full gift/item/wardrobe/world-editor roadmap and its rollout gate are not certified by W4.
+- **Decisions made:** current pictures demonstrate available UI, not completion of every planned reward feature.
+
+### Phase 4 — teacher studio (current)
+- **Done:** merged classes/rosters, reviewed-class account actions, lesson access/progress tools and current staff password flows; move/report/comment gates pass.
+- **In progress:** Owner-led rehearsal with actual staff/class facts.
+- **Left:** real-volume timing and staff device walkthrough.
+- **Decisions made:** administrators create accounts; teachers do not create pupil accounts or edit rosters.
+
+### Phase 5 — parent view (current)
+- **Done:** local linked-child dashboard/calendar/invitation flow and Algonova status, captured in both languages.
+- **In progress:** none for week one.
+- **Left:** parent rollout and remaining weekly-summary/world requirements are not certified by this capture; physical-device gate remains.
+- **Decisions made:** parent/student rollout follows operations-first week one.
+
+### Phase 6 — operations/pay/import (current, launch gate pending)
+- **Done:** local class/room/calendar/report/approval/pay-shadow/export/audit and import staging; reviewed migration CLI/health/runbooks; all W4 operations installed and checked.
+- **In progress:** R17 rehearsal and R18/R19 migration/pay reconciliation await Owner facts and terminal window.
+- **Left:** actual projections, September Classbook reconciliation, hosted rehearsal and launch approval; deferred history/Google Calendar imports remain outside week one.
+- **Decisions made:** roster-only pupils have no login; imports/pay locks stay off in launch settings; never invent rates.
+
+### Phase 7 — robotics (current, partial)
+- **Done:** simulator/audio/playback package; 35 package checks pass.
+- **In progress:** none in operations-first migration.
+- **Left:** certify the platform course/reward integration and physical robot upload/device behavior.
+- **Decisions made:** no hardware success is claimed without the robot.
+
+### Phase 8 — cloud/pilot (current, not launched)
+- **Done:** approved cloud/private-stack tooling and synthetic rehearsal preparations; current full manual/showcase.
+- **In progress:** Owner merge/review and Oct 1 checkpoint decisions.
+- **Left:** Owner-executed cloud setup, private-data review/load, real-volume/device checks and the two-week pilot.
+- **Decisions made:** 6 Oct is conditional; fallback 14 Oct. Legal/privacy work is paused, not waived. No remote/push/deploy in this takeover.
 
 ## Current Claude checkpoint - 30 September 2026 (migration, ops-first)
 
