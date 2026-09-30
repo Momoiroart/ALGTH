@@ -196,6 +196,15 @@ describe('R9 views: add existing, Algonova and IDs (Claude 04:25 P3 #8)', { time
       expect(html).toContain(`>${opsEn.pendingTitle(1)}</h3>`);
       expect(/class="ops-staff-pending".*?<li>Synthetic Active<\/li>/s.test(html)).toBe(true);
       expect(html).not.toContain(opsEn.pendingLoading);
+      // A later read that failed: the Retry block, which can take focus after a failed Retry (Claude 09:59 P3 #4), and no
+      // New card until the list loads again.
+      const failed = new QueryClient();
+      failed.setQueryData(['staff-password-pending', 'synthetic-org'], [{ user_id: 't2', display_name: 'Synthetic Active' }]);
+      await failed.prefetchQuery({ queryKey: ['staff-password-pending', 'synthetic-org'], retry: false,
+        queryFn: () => Promise.reject(Object.assign(new Error('synthetic refusal'), { code: '42501' })) });
+      const retry = render('/admin/classes', createElement(ClassesTab, { data, admin: true, run: async () => true }), failed);
+      expect(retry).toContain(`<div tabindex="-1" role="alert" class="ops-flag ops-staff-pending"><p>${opsEn.pendingError}</p><button type="button">${opsEn.retry}</button></div>`);
+      expect(retry).not.toContain(`>${opsEn.newCard}</button>`);
     } finally { identity.mockRestore(); }
   });
   it('gives every element its own ID, with both class forms and a paused pupil on the page (#5)', async () => {

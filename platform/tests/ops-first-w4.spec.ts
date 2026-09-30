@@ -1,9 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
-import { demoOrg, fixtureId, readLocalSql, removeFixtureSql, runLocalSql, seedPassword, studentAccountSql } from './support/local-db';
+import { demoOrg, fixtureId, readLocalSql, removeFixtureSql, runLocalSql, runner, seedPassword, studentAccountSql } from './support/local-db';
 
 // W4/W7 gate (Relief; MIGRATION_PLAN 7.4 and 7.6): the interaction wiring the SSR tests cannot reach. Claude's 04:25
 // R9 P3 #5 and #8 ('zz' keeps focus, Clear refocuses), the 05:07 web P3s (the named pause confirm and a reload after a
-// pause), R10 (per-pupil comments reach the admin, never a parent) and R-M (a teacher moves their own meeting).
+// pause), R10 (per-pupil comments reach the admin, never a parent), R-M (a teacher moves their own meeting) and what
+// each Print prints: a teacher's card alone with its password, the pupils' cards without a teacher's card (08:39 P2,
+// 09:59 P3 #5).
 // Synthetic fixtures only, removed after each test. Tests that need a W4 migration skip until it is installed.
 // Add this file to playwright.config.ts testMatch at W4, after the migrations are in.
 const teacherA = '00000000-0000-4000-8000-000000000002';
@@ -220,12 +222,85 @@ test('New card: Print prints only its own card, never the other card or the page
     await second.getByRole('button', { name: 'Print card' }).click();
     await page.emulateMedia({ media: 'print' });
     await expect(second).toBeVisible();
+    // The password itself prints, not only the card around it (Claude 09:59 P3 #5).
+    await expect(second.locator('code')).toBeVisible();
     await expect(first).toBeHidden();
     await expect(page.locator('.ops-tabs')).toBeHidden();
     // When printing ends the mark goes, and the page prints as before: no teacher card in it.
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     await expect(second).toBeHidden();
     await expect(first).toBeHidden();
+    await page.emulateMedia({ media: 'screen' });
+  } finally {
+    cleanup();
+  }
+});
+
+test("Create a teacher account: Print prints that card alone, with its password (Claude 09:59 P3 #5)", async ({ page }, info) => {
+  // No C4 needed: the card is provision-teacher's, from 'Create a teacher account', never a shared demo teacher's.
+  const email = `w4.printcard.${runner}.${info.project.name}@example.test`;
+  const cleanup = () => runLocalSql(`delete from auth.users where email='${email}';`);
+  cleanup();
+  try {
+    await login(page, 'demo.admin.a@example.test');
+    await page.goto('/admin/classes');
+    const accounts = page.locator('details.teacher-accounts');
+    await accounts.locator('summary').click();
+    await accounts.getByLabel('Teacher name').fill(`W4 Print Card ${info.project.name}`);
+    await accounts.getByLabel('Teacher email').fill(email);
+    await accounts.getByRole('button', { name: 'Create teacher' }).click();
+    const card = accounts.locator('.staff-card');
+    await expect(card).toBeVisible();
+    await page.evaluate(() => { window.print = () => undefined; });
+    await card.getByRole('button', { name: 'Print card' }).click();
+    await page.emulateMedia({ media: 'print' });
+    await expect(card).toBeVisible();
+    await expect(card.locator('code')).toBeVisible();
+    await expect(page.locator('.ops-tabs')).toBeHidden();
+    // When printing ends the mark goes, and the page prints as before: no teacher card in it.
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await expect(card).toBeHidden();
+    await page.emulateMedia({ media: 'screen' });
+  } finally {
+    cleanup();
+  }
+});
+
+test("Print cards prints the pupils' cards with their passwords, never a teacher's card beside them (Claude 09:59 P3 #5)", async ({ page }, info) => {
+  const slot = slotOf(info.project.name);
+  const c = fixtureId('ca200000', 960 + slot), title = `W4 cards ${info.project.name}`;
+  const email = `w4.pupilcards.${runner}.${info.project.name}@example.test`, pupil = `w4.card.${runner}.${slot}`;
+  const cleanup = () => runLocalSql(`delete from auth.users where email='${email}';
+    delete from auth.users where id in (select user_id from public.student_profiles where username='${pupil}');
+    delete from public.classes where id='${c}';`);
+  cleanup();
+  try {
+    // A class that learns here (the pupils' cards panel is not shown for learn.algonova.id).
+    runLocalSql(`insert into public.classes(id,org_id,name,teacher_id) values('${c}','${demoOrg}','${title}','${teacherA}');`);
+    await login(page, 'demo.admin.a@example.test');
+    await page.goto(`/admin/classes?class=${c}`);
+    // A teacher's card is on screen first, from 'Create a teacher account'.
+    const accounts = page.locator('details.teacher-accounts');
+    await accounts.locator('summary').click();
+    await accounts.getByLabel('Teacher name').fill(`W4 Pupil Cards ${info.project.name}`);
+    await accounts.getByLabel('Teacher email').fill(email);
+    await accounts.getByRole('button', { name: 'Create teacher' }).click();
+    const teacherCard = accounts.locator('.staff-card');
+    await expect(teacherCard).toBeVisible();
+    // Then one pupil's card, from 'Create students and print login cards'.
+    const create = page.locator('details.ops-panel').filter({ has: page.locator('summary', { hasText: 'Create students and print login cards' }) });
+    await create.locator('summary').click();
+    await create.locator('textarea[name="students"]').fill(`${pupil},W4 Card Pupil`);
+    await create.getByRole('button', { name: 'Create accounts' }).click();
+    const pupilCards = page.locator('section.ops-cards:not(.staff-card)');
+    await expect(pupilCards).toContainText(pupil);
+    await page.evaluate(() => { window.print = () => undefined; });
+    await pupilCards.getByRole('button', { name: 'Print cards' }).click();
+    await page.emulateMedia({ media: 'print' });
+    await expect(pupilCards).toBeVisible();
+    await expect(pupilCards.locator('code')).toBeVisible();
+    await expect(teacherCard).toBeHidden();
+    await expect(page.locator('.ops-tabs')).toBeHidden();
     await page.emulateMedia({ media: 'screen' });
   } finally {
     cleanup();

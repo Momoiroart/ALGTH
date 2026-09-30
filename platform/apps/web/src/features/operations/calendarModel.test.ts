@@ -250,6 +250,29 @@ describe('R-M: a teacher moves their own meeting (MIGRATION_PLAN 7.4)', () => {
     expect(moveMineErrorText({ code: '22023', message: 'Move too far' }, copy, () => 'x')).toBe('g');
     expect(moveMineErrorText({ code: '23P01' }, copy, () => 'x')).toBe('x');
   });
+  it("pins the dialog's copy choices in both languages: no panel for an admin, the teacher's own check error and sent-report words (Claude 09:59 P3 #7)", () => {
+    const done = { isSuccess: true, isFetching: false, isError: false, data: null };
+    const failed = { isSuccess: false, isFetching: false, isError: true, data: undefined };
+    const who = (admin: boolean) => ({ userId: 't1', admin, unavailable: false, classStatus: 'active' });
+    // An admin has 'Change this session' instead, even on a meeting they teach themselves.
+    for (const check of [done, failed]) expect(moveMinePanel(mine, who(true), check)).toBeNull();
+    expect(moveMinePanel(mine, who(false), failed)).toBe('retry');
+    const sent = { code: '42501', message: 'Session has a submitted log' };
+    for (const [copy, checkError, reportSent] of [
+      [calendarEn, 'Could not check its reports. Try again before moving it.',
+        'The report for this meeting has been sent, so it cannot be moved. Ask an admin to return it first. Nothing was saved.'],
+      [calendarTh, 'ตรวจสอบรายงานไม่ได้ โปรดลองอีกครั้งก่อนย้ายคาบเรียน',
+        'รายงานของคาบนี้ส่งไปแล้ว จึงย้ายไม่ได้ ขอให้ผู้ดูแลส่งรายงานกลับมาก่อน ระบบยังไม่ได้บันทึก'],
+    ] as const) {
+      // The teacher's Retry speaks of moving, never of the cancel panel's 'before cancelling'.
+      expect(copy.moveMineCheckError).toBe(checkError);
+      expect(copy.moveMineCheckError).not.toBe(copy.reportCheckError);
+      // A sent report is the admin's to return: the teacher's words, while the admin's move keeps 'submitted meanwhile'.
+      expect(moveMineErrorText(sent, copy, () => 'x')).toBe(reportSent);
+      expect(moveErrorText(sent, copy, () => 'x')).toBe(copy.moveReportChanged);
+      expect(copy.moveReportChanged).not.toBe(reportSent);
+    }
+  });
   it("words move_my_session's own refusals", () => {
     const copy = { moveReportChanged: 'a', moveTeacherUnavailable: 'b', moveRoomUnavailable: 'c', moveLocked: 'd', moveBeforeCutover: 'e', sessionChanged: 'f',
       moveTooFar: 'g', moveInvalid: 'h' };

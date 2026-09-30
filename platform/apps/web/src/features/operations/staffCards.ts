@@ -30,6 +30,18 @@ export function pendingView(query: { isPending: boolean; isError: boolean; error
 }
 
 /**
+ * The pending list's Retry (Claude 08:39 P3 #6; 09:59 P3 #4): one read of the list, then focus moves once, to the list's
+ * heading when it loaded, or back to the Retry block when it failed again (after a list that once loaded, the block
+ * stays on screen while it runs, so no change of view can tell). Nothing is left waiting, so a later read of the list
+ * (after New card or a new teacher account) never pulls focus off a new card.
+ */
+export async function runPendingRetry(refetch: () => Promise<{ isSuccess: boolean }>, focus: (target: 'heading' | 'retry') => void): Promise<void> {
+  let loaded = false;
+  try { loaded = (await refetch()).isSuccess; } catch { /* a read that throws is a failed Retry too */ }
+  focus(loaded ? 'heading' : 'retry');
+}
+
+/**
  * New card (C4; Claude 30 Sep 07:46 and 07:50): once C4 is installed (the pending list loaded), on every teacher row
  * but the admin's own and other admins' (the Owner's (a)). A paused teacher gets one too: for a lost phone, the new
  * card comes before the resume, so the lost phone's session is gone before the account opens.

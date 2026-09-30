@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import { canGiveNewCard, isMissingFunction, isStaffCard, newCardErrorText, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, requestNewCard, runNewCard,
-  type NewCardAction } from './staffCards';
+  runPendingRetry, type NewCardAction } from './staffCards';
 
 describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () => {
   it('takes a card only whole, and pending rows only as ID and name', () => {
@@ -23,6 +23,36 @@ describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () =
     expect(pendingView({ isPending: false, isError: true, error: { code: '42501' } })).toBe('retry');
     expect(pendingView({ isPending: true, isError: false, error: null })).toBe('loading');
     expect(pendingView({ isPending: false, isError: false, error: null, data: [] })).toBe('list');
+  });
+  it("Retry moves focus once, after its own read: the list's heading when it loaded, else the Retry block (Claude 09:59 P3 #4)", async () => {
+    const focus: string[] = [];
+    let answer: 'loaded' | 'failed' | 'throws' = 'failed';
+    const reads: string[] = [];
+    const refetch = async () => {
+      reads.push(answer);
+      if (answer === 'throws') throw new Error('synthetic offline');
+      return { isSuccess: answer === 'loaded' };
+    };
+    // Focus waits for the read: nothing moves while it runs.
+    let release: (value: { isSuccess: boolean }) => void = () => undefined;
+    const running = runPendingRetry(() => new Promise((resolve) => { release = resolve; }), (target) => focus.push(target));
+    await Promise.resolve();
+    expect(focus).toEqual([]);
+    release({ isSuccess: false });
+    await running;
+    expect(focus).toEqual(['retry']);
+    // A failed Retry leaves nothing waiting: the list that later loads after New card (its own read, not a Retry)
+    // does not pull focus off the new card.
+    await runPendingRetry(refetch, (target) => focus.push(target));
+    answer = 'loaded';
+    await refetch();
+    expect(focus).toEqual(['retry', 'retry']);
+    // A Retry that loads goes to the heading; a read that throws is a failed Retry.
+    await runPendingRetry(refetch, (target) => focus.push(target));
+    answer = 'throws';
+    await runPendingRetry(refetch, (target) => focus.push(target));
+    expect(focus).toEqual(['retry', 'retry', 'heading', 'retry']);
+    expect(reads).toEqual(['failed', 'loaded', 'loaded', 'throws']);
   });
   it('offers New card once C4 is installed, on every teacher row but the own and other admins\' (paused ones too)', () => {
     expect(canGiveNewCard(true, { self: false, isAdmin: false })).toBe(true);
@@ -83,9 +113,12 @@ describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () =
     expect(print).toContain('body:has(.staff-card[data-print])');
     expect(print).not.toMatch(/body:has\(\.staff-card\)/);
   });
-  it('the lost-phone help: an incident, the Owner told at once, paused until a new password (Claude 08:22)', () => {
-    expect(opsEn.staffLostPhoneHelp).toMatch(/incident \(rule 36\).*tell the Owner at once.*paused until the teacher has a new password/);
-    expect(opsTh.staffLostPhoneHelp).toMatch(/แจ้งเจ้าของโรงเรียนทันที.*กฎข้อ 36.*พักบัญชีไว้จนกว่าครูจะได้รหัสผ่านใหม่/);
+  it('the lost-phone help: an incident, the Owner told at once and what to say, paused until a new password, the class teacher kept (Claude 08:22, 09:59 P3 #6)', () => {
+    expect(opsEn.staffLostPhoneHelp).toBe('A lost phone is an incident (rule 36): pause the account and tell the Owner at once (when it was lost, when you '
+      + 'paused it, and whether the phone had a screen lock). Keep it paused until the teacher has a new password (see the admin guide). Keep the class teacher.');
+    // Thai: what to tell the Owner follows 'แจ้ง…ว่า' (Claude's words, 09:59).
+    expect(opsTh.staffLostPhoneHelp).toBe('โทรศัพท์หาย (เหตุการณ์ตามกฎข้อ 36): พักบัญชีและแจ้งเจ้าของโรงเรียนทันทีว่า หายเมื่อไร พักบัญชีเมื่อไร '
+      + 'และโทรศัพท์ตั้งล็อกหน้าจอไว้หรือไม่ พักบัญชีไว้จนกว่าครูจะได้รหัสผ่านใหม่ (ดูคู่มือผู้ดูแล) ไม่ต้องเปลี่ยนครูของชั้นเรียน');
   });
   it("words each of reset-staff-password's refusals in both languages, and never passes the server's text on", () => {
     for (const copy of [opsEn, opsTh]) {
