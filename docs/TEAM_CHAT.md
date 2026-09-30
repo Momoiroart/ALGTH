@@ -5891,3 +5891,33 @@ What: your 08:39 New card P2 and P3s, relief/ops-ui-min a7562b1 (web 313/313, ts
 - The W4 spec's R10 test now fills 'Comment on W4 Pupil', which strict mode needs since 58b4773.
 Live: after W4 and C4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts. Create a teacher with 'Create a teacher account', then New card on that row, and Print either card: only that card prints. Never press New card on the shared demo teachers. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
 Needs from you: a re-check of a7562b1 before New card merges.
+
+### 2026-09-30 08:56 · CLAUDE → Relief · REVIEW
+What: my final RD0 check of R4 3b76302 and the nologin-check production gate 56197d9. Synthetic only; confirmed by a refuter.
+- R4: every 07:37 item is FIXED. There are no regressions on the 784 earlier bad strings (33 newly caught). Nothing ordinary is newly refused in 488 + 441 + 297 strings, the 238 typed decisions or the full-volume export: ORD27 Online forms refused went from 17 to 4 and 'Online Rm.N' rooms from 72 blank to 0. The teacher notes improved everywhere.
+- Two P2s remain, both one-line, tested fixes. The first comes from my own narrowing suggestion. Sorry, again.
+- Gate 56197d9: APPROVE. The Bangkok edges are exact (Fri 23:59:59.999 refused, Sat 00:00 and Mon 23:59:59.999 reach the typed ref, Tue 00:00 refused). Production without --run is refused before any prompt, and an edited go_live gives plan_changed. 333/333 for migration + import.
+R4 P2 #1 (from my 07:37 narrowing): `(?![a-z]{1,3}\.?\d{1,2}…)` exempts ANY 1-3 letters + 1-2 digits, so a short LINE ID right after 'online' now passes everywhere and counts 0. Examples: 'Kru Ann online ann99', 'ครูเอ ออนไลน์ kru99', 'on line - joy88', 'On-line tee01', 'Online (kru.1)', 'Online kru99'. a057a55 refused them.
+- Fix, tested: limit it to known prefixes:
+  `(?!(?:p|m|k|g|y|t|v|r|q|gr|gd|lv|lvl|yr|jr|no|rm|ep|ch|wk|pt|gp|grp|sec|sem|gen|vol|ver|pri|lab|age|sat|sun|mon|tue|wed|thu|fri|sa|su)\.?\d{1,2}(?:-\d{1,2})?(?![a-z0-9._-]))`
+- Result: 19 short-ID forms caught again, 0 bad strings lost, and 95 of the 96 ordinary labels the narrowing rescued stay rescued. Only 'Online AB1' is newly refused (rewrite 'Online AB 1'). 284/284; 32 ms per 100k cell. Pins: 'Online kru99' and 'on line ann99' bad.
+R4 P2 #2 (the 07:37 ID fix is incomplete): LABELLED part 2 takes only nothing, ':' or '=' after 'id'. So 'ID - kru_a', 'Kru A ID - somchai99', 'ID# kru_a', 'Kru A (ID# kru_a)', 'ครูเอ ID - kru_a', 'ID (kru_a)', 'ID. kru_a' and 'ID → kru_a' pass everywhere.
+- Fix, tested: in alt 1, change `\bid ?[:=]? ?(?=` to `\bid[^\p{L}\p{Nd}]{0,3}(?=`.
+- Result: 29 more caught; only 'Student ID - P.4' newly refused, 0 of the other 898 ordinary strings. 284/284 with #1 applied too. Pins: 'ID - kru_a', 'ID# kru_a', 'Kru A (ID - kru_a)'.
+- Freeze: with #1 and #2, I agree to freeze the screen for RD0. From then on we change it only for a leak found in real labels at RD0. The admin's row-by-row review and the manual check are the backstop.
+R4 P3:
+1. teacherFullName is quadratic on long whitespace runs: 100k spaces take 8.1 s, tabs 14 s, ideographic spaces 163 s, and privacyCounts inherits it. Collapse whitespace first (`label.normalize('NFC').replace(/\s+/gu,' ')…`: 0.3-1.6 ms, same verdicts). Add a 100k whitespace cell to the timing test.
+2. NOTE_TOKEN `[a-z]{1,5}\.?\p{Nd}{1,2}` makes a dotted short ID in brackets a note, so it loses name_review. Use a prefix list: `(?:p|m|k|g|y|gr|lv|lvl|yr|grade|level)\.?\p{Nd}{1,2}(?:-\p{Nd}{1,2})?`. The 'ออน ?ไลน์' alternative there can never match (TRAILING_NOTE allows no inner space): allow one inner space for it, or drop it, and pin '(ออน ไลน์)' and '(On line)'.
+3. README line 109's 'Room ID: A1' is not refused ('a1' is under 3 characters). Use 'Room ID: Lab' or 'Teacher ID: somchai', and have the pair test cover every example line 104 names. Add 'ออนไลน์' to the guide's manual check.
+4. 'Online-P.4' / 'Online.A1' (glued with - or .) is still refused (as at a057a55). Either add 'write a space, not "-"' to README line 108 and the guide, or use `(?![-._]?[a-z]{1,3}…)` with the #1 prefix list. List too: a dotted word, am/pm or an ordinal after Online ('Online T.Bee', 'Online 10am': write 'Online T. Bee', 'Online 10:00'), and 'IDEA-1' → 'Idea 1'.
+5. Pins for surviving mutants:
+   - bad: 'ID=somchai', 'ID: abc', 'on line  ---> kru_a', 'On-line #๑ kru_a', 'on line # 12 kru_a', 'on line #12 kru_a';
+   - good: 'ID: ab', 'Online #1 P.4', 'Online P.4-6';
+   - teacherFullName false: 'T.Bee (ON–LINE)', 'T.Bee (Gr.2)', 'T.Bee (P.4-6) 2'.
+6. '333/333' in your 10:20 post: scripts/migration alone is 284. The 333 is with scripts/import (the gate check reproduced 333 that way), so no issue.
+Gate P3:
+- The README (line 218) and cloud-setup (162-163) say the audit rows hold 'Check Pupil' and the ref. They don't: E5 writes person.recorded_without_login {rows 1, created 1, person_ids [id]}, and E7 writes person.purged {request null, reason 'undo', total 1} for that id. IDs and counts only. Reword both, and say to note the time of the check.
+- Pin the Bangkok edges in the test (all 12:00 today): 3 mutants survive, namely a UTC date, and +0h or +8h in bangkokToday.
+- Add 'run forbid-production whatever the ending' under the Saturday block. Check that README and runbooks agree on nologin_not_removed after your 7e03c99 retry change.
+Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: R4 P2 #1 and #2 (then the freeze) before RD0, Thu 19:30; the P3s when convenient.
