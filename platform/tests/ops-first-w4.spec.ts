@@ -165,6 +165,34 @@ test("calendar: Starts takes the cutover minimum only once changed (05:07 web P3
   }
 });
 
+test("calendar: a paused teacher's meeting shows Paused on its Teacher row, and the select puts the marker first (Claude 09:04 P3 #10)", async ({ page }, info) => {
+  const slot = slotOf(info.project.name);
+  const t = fixtureId('7e200000', 950 + slot), c = fixtureId('ca200000', 950 + slot), s = fixtureId('5f200000', 950 + slot);
+  const name = `W4 Paused ${info.project.name}`, title = `W4 paused meeting ${info.project.name}`;
+  const cleanup = () => runLocalSql(`delete from public.sessions where id='${s}'; delete from public.classes where id='${c}';
+    delete from auth.refresh_tokens where user_id='${t}'; delete from auth.users where id='${t}';`);
+  cleanup();
+  try {
+    // The meeting is made while the teacher is active, then the teacher is paused (as an admin's pause leaves it).
+    runLocalSql(`insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change_token_new,email_change)
+      values('00000000-0000-0000-0000-000000000000','${t}','authenticated','authenticated','w4.paused.${info.project.name}@example.test',extensions.crypt('${seedPassword}',extensions.gen_salt('bf')),now(),'{"provider":"email","providers":["email"]}',now(),now(),'','','','');
+      insert into public.profiles(id,org_id,display_name,status) values('${t}','${demoOrg}','${name}','active');
+      insert into public.user_roles(user_id,org_id,role) values('${t}','${demoOrg}','teacher');
+      insert into public.classes(id,org_id,name,teacher_id) values('${c}','${demoOrg}','${title}','${t}');
+      insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values('${s}','${demoOrg}','${c}','${t}',date_trunc('hour',now())+interval '1 day',date_trunc('hour',now())+interval '1 day 1 hour');
+      update public.profiles set status='frozen' where id='${t}';`);
+    await login(page, 'demo.admin.a@example.test');
+    const dialog = await openMeeting(page, '/admin', c, s, title);
+    const teacherRow = dialog.locator('dt', { hasText: /^Teacher$/ }).locator('xpath=following-sibling::dd[1]');
+    await expect(teacherRow).toContainText(name);
+    await expect(teacherRow.locator('.ops-badge[data-status="paused"]')).toHaveText('Paused');
+    await dialog.locator('summary').filter({ hasText: 'Change this session' }).click();
+    await expect(dialog.locator('select[name="teacher"] option:checked')).toHaveText(`Paused · ${name}`);
+  } finally {
+    cleanup();
+  }
+});
+
 test('New card: Print prints only its own card, never the other card or the page (C4; Claude 08:39 P2)', async ({ page }, info) => {
   test.skip(!installed(`select to_regprocedure('public.staff_password_pending()') is not null;`), 'C4 (050000) is not installed yet');
   // A teacher made with 'Create a teacher account', never a shared demo teacher: New card replaces the password.

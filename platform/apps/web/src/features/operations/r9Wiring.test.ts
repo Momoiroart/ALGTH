@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { opsEn } from '../../i18n/ops.en';
-import { classSaveError, loadOpsData, runAction, type Row } from './useOps';
+import { classSaveError, friendlyError, loadOpsData, runAction, type Row } from './useOps';
+import { freezeRunOptions } from './classFacts';
 import { loadCalendarMetadata } from './calendarData';
 
 // Claude 04:25 R9 P3 #8: the admin reads and the class-save message, checked as plain functions.
@@ -101,5 +102,21 @@ describe('runAction (Claude 30 Sep 05:07 P3: a failed pause is not "nothing was 
     const done = ui();
     expect(await runAction(async () => ({ error: null }), done, 'Synthetic saved')).toBe(true);
     expect(done.log).toEqual(['busy true', 'message ', 'message Synthetic saved', 'reload', 'busy false']);
+  });
+});
+
+describe('freezeRunOptions: the options ClassesTab gives every pause and resume (Claude 09:04 P3 #10)', () => {
+  const ui = () => {
+    const log: string[] = [];
+    return { log, setBusy: () => undefined, setMessage: (text: string) => { if (text) log.push(text); }, refetch: async () => { log.push('reload'); }, copy: opsEn };
+  };
+  it("says it may have half happened only when unsure, words a definite refusal, and reloads after any failure", async () => {
+    for (const [frozen, unsure] of [[true, opsEn.pauseFailed], [false, opsEn.resumeFailed]] as const) {
+      const run = ui();
+      expect(await runAction(async () => { throw { code: 'edge_failed' }; }, run, opsEn.saved, freezeRunOptions(opsEn, frozen))).toBe(false);
+      expect(await runAction(async () => ({ error: { code: 'operation_failed' } }), run, opsEn.saved, freezeRunOptions(opsEn, frozen))).toBe(false);
+      expect(await runAction(async () => ({ error: { code: 'admin_target' } }), run, opsEn.saved, freezeRunOptions(opsEn, frozen))).toBe(false);
+      expect(run.log).toEqual([unsure, 'reload', unsure, 'reload', friendlyError({ code: 'admin_target' }, opsEn), 'reload']);
+    }
   });
 });

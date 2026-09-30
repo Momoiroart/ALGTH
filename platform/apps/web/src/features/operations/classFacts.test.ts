@@ -216,3 +216,10 @@ describe("friendlyError: admin_target (Owner decision (a), 30 Sep)", () => {
     expect(friendlyError({ code: 'admin_target' }, opsTh)).toBe(opsTh.errors.adminTarget);
   });
 });
+
+describe('account_not_eligible wording (Claude 09:04 P3 #11)', () => {
+  it('speaks of the account, not a pupil, in both languages: a paused teacher gets it too', () => {
+    expect(friendlyError({ code: 'account_not_eligible' }, opsTh)).toBe('บัญชีนี้ถูกพักหรือไม่มีบัญชีเข้าระบบ จึงทำรายการนี้ไม่ได้');
+    expect(friendlyError({ code: 'account_not_eligible' }, opsEn)).toBe('This account is paused or has no login here, so this action is not available.');
+  });
+});

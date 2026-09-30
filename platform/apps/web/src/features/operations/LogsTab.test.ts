@@ -7,6 +7,7 @@ import { AuthProvider } from '../auth/AuthProvider';
 import { LogForm } from './LogsTab';
 import type { OpsData } from './useOps';
 import { opsEn } from '../../i18n/ops.en';
+import { opsTh } from '../../i18n/ops.th';
 
 // Exercise the actual form's initial render with persisted server records, not a replica model.
 describe('saved teaching log form', () => {
@@ -61,6 +62,19 @@ describe('R10: per-pupil comments (MIGRATION_PLAN 7.6)', () => {
     const help = /<p class="ops-muted" id="([^"]+)">/.exec(html)?.[1];
     expect(help).toBeTruthy();
     expect(html).toContain(`aria-describedby="${help}"`);
+  });
+  it('gives the reminder and names the boxes in Thai too (Claude 09:04 P3 #7, #10)', () => {
+    const html = renderToStaticMarkup(createElement(AuthProvider, { locale: 'th', children:
+      createElement(LogForm, { session: { id: 'session', class_id: 'class', ends_at: '1999-01-02T04:00:00Z' }, data, existing: undefined, title: 'Synthetic class', run: async () => true }) }));
+    expect(html).toContain(opsTh.pupilComments);
+    expect(html).toContain(opsTh.pupilCommentsHelp);
+    expect(html).toMatch(/ความเห็นเกี่ยวกับ Demo One<textarea name="comment-p1"/);
+  });
+  it('the reminder names who sees the comments and every kind of detail never to write, in both languages (Claude 09:04 P3 #10)', () => {
+    for (const phrase of ["Only you and the school's admins", 'health', 'disability', 'family', 'surnames', 'phone numbers', 'LINE IDs', 'addresses'])
+      expect(opsEn.pupilCommentsHelp, phrase).toContain(phrase);
+    for (const phrase of ['เฉพาะคุณและผู้ดูแลระบบของโรงเรียน', 'สุขภาพ', 'ความพิการ', 'ครอบครัว', 'นามสกุล', 'เบอร์โทร', 'ไอดีไลน์', 'ที่อยู่'])
+      expect(opsTh.pupilCommentsHelp, phrase).toContain(phrase);
   });
   it('keeps the comments closed for a new report', () => {
     const html = render();

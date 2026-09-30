@@ -103,6 +103,9 @@ export const freezeFailureText = (error: unknown, copy: { pauseFailed: string; r
   const code = (error as { code?: unknown } | null)?.code;
   return code === 'operation_failed' || code === 'edge_failed' ? (frozen ? copy.pauseFailed : copy.resumeFailed) : undefined;
 };
+/** The run options of a pause or resume in ClassesTab: freezeFailureText's wording, and a reload after any failure. */
+export const freezeRunOptions = (copy: { pauseFailed: string; resumeFailed: string }, frozen: boolean) =>
+  ({ failureMessage: (error: unknown) => freezeFailureText(error, copy, frozen), reloadOnFailure: true });
 
 /** A pupil's refs shortened for telling two pupils of one name apart: 'reg:1a2b3c'. Never the whole ref. */
 export const shortRef = (ref: unknown) => (typeof ref === 'string' && /^(reg|app|new):[0-9a-f]{16}$/.test(ref) ? ref.slice(0, 10) : '');

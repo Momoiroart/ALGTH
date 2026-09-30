@@ -39,6 +39,17 @@ function useSelectedFilterOption(rows: Row[], id: string, identity: string) {
   return current ?? (previous.identity === identity && previous.row?.id === id ? previous.row : undefined);
 }
 
+/** A meeting's Teacher row: the name, and a Paused badge while that teacher is paused (Claude 07:10 web P3; 09:04 P3 #10). */
+export function MeetingTeacher({ profiles, teacherId, paused }: { profiles: Row[]; teacherId: string; paused: string }) {
+  const teacher = profiles.find((p) => p.id === teacherId);
+  return <>{teacher?.display_name ?? ''}{teacher?.status === 'frozen' && <> <span className="ops-badge" data-status="paused">{paused}</span></>}</>;
+}
+/** The admin's teacher select for a meeting (update_session): sessionTeacherOptions, the paused marker first (09:04 P3 #10). */
+export function MeetingTeacherSelect({ profiles, roles, teacherId, label, paused }: { profiles: Row[]; roles: Row[]; teacherId: string; label: string; paused: string }) {
+  return <label className="ops-field">{label}<select name="teacher" defaultValue={teacherId}>{sessionTeacherOptions(profiles, roles, teacherId).map((p) =>
+    <option key={p.id} value={p.id}>{teacherOptionText(p, paused)}</option>)}</select></label>;
+}
+
 export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthChange, selectedDate: controlledDate, onSelectDate, unavailableText, mutationsDisabled = false, onStaleDialogClosed }: CalendarTabProps) {
   const auth = useAuth();
   const location = useLocation();
@@ -92,7 +103,6 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const changeFilter = (key: keyof CalendarFilters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
   const className = (id: string) => data.classes.find((c) => c.id === id)?.name ?? '';
   const roomName = (id: string | null) => (id && data.rooms.find((r) => r.id === id)?.name) || copy.noRoom;
-  const teacherName = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const courseName = (classId: string) => (data.class_courses ?? []).filter((cc) => cc.class_id === classId)
     .map((cc) => data.courses.find((c) => c.id === cc.course_id)).filter(Boolean)
     .map((c) => c!.title?.[auth.locale] ?? c!.title?.en ?? c!.slug).join(' · ');
@@ -168,7 +178,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           <dl>
             <dt>{denseCopy.classId}</dt><dd>{selected.class_id}</dd>
             <dt>{copy.when}</dt><dd>{formatBangkok(selected.starts_at, auth.locale)} – {formatBangkok(selected.ends_at, auth.locale)}</dd>
-            <dt>{copy.teacher}</dt><dd>{teacherName(selected.teacher_id)}{data.profiles.find((p) => p.id === selected.teacher_id)?.status === 'frozen' && <> <span className="ops-badge" data-status="paused">{copy.frozen}</span></>}</dd>
+            <dt>{copy.teacher}</dt><dd><MeetingTeacher profiles={data.profiles} teacherId={selected.teacher_id} paused={copy.frozen} /></dd>
             <dt>{copy.room}</dt><dd>{roomName(selected.room_id)}{(selected.room_shared === true || selectedRoom?.allow_shared === true) && <span className="ops-badge calendar-shared-room">{denseCopy.sharedRoom}</span>}</dd>
             <dt>{copy.branch}</dt><dd>{selectedBranch.name ? denseCopy.branchNames[selectedBranch.key] ?? selectedBranch.name : denseCopy.unassigned}</dd>
             <dt>{calendarCopy.course}</dt><dd>{(data.class_courses ?? []).filter((cc) => cc.class_id === selected.class_id).map((cc) => data.courses.find((c) => c.id === cc.course_id)).filter(Boolean).map((c) => c!.title?.[auth.locale] ?? c!.title?.en ?? c!.slug).join(' · ') || '—'}</dd>
@@ -205,7 +215,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
               <label className="ops-field">{calendarCopy.start}<input type="datetime-local" name="start" required min={cutoverMin} defaultValue={originalStart} onChange={(e) => setStartTyped(e.currentTarget.value)} /></label>
               <label className="ops-field">{calendarCopy.end}<input type="datetime-local" name="end" required min={cutoverMin} defaultValue={bangkokInput(selected.ends_at)} /></label>
               <label className="ops-field">{copy.room}<select name="room" defaultValue={selected.room_id ?? ''}><option value="">{copy.noRoom}</option>{data.rooms.filter((r) => r.active || r.id === selected.room_id).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-              <label className="ops-field">{copy.teacher}<select name="teacher" defaultValue={selected.teacher_id}>{sessionTeacherOptions(data.profiles, data.user_roles, selected.teacher_id).map((p) => <option key={p.id} value={p.id}>{teacherOptionText(p, copy.frozen)}</option>)}</select></label>
+              <MeetingTeacherSelect profiles={data.profiles} roles={data.user_roles} teacherId={selected.teacher_id} label={copy.teacher} paused={copy.frozen} />
               <button type="submit">{calendarCopy.save}</button>
             </form></details>
           </fieldset>}

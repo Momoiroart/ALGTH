@@ -285,3 +285,28 @@ describe('teacher accounts panel (Claude 30 Sep 03:13 R14 P2 #2)', () => {
     expect(render(false)).not.toContain(opsEn.staffAccounts);
   });
 });
+
+describe("the class form's teacher select (Claude 09:04 P3 #8)", () => {
+  for (const [locale, copy] of [['en', opsEn], ['th', opsTh]] as const) {
+    it(`puts the paused marker first for the class's paused teacher, as the calendar does (${locale})`, () => {
+      const data = {
+        classes: [{ id: 'c1', teacher_id: 'teacher', name: 'Synthetic class', status: 'active', needs_admin_review: false }],
+        profiles: [{ id: 'teacher', display_name: 'Synthetic Teacher', status: 'frozen' }, { id: 'other', display_name: 'Synthetic Other', status: 'active' }],
+        user_roles: [{ user_id: 'teacher', role: 'teacher' }, { user_id: 'other', role: 'teacher' }, { user_id: 'admin', role: 'admin' }],
+        class_members: [], student_profiles: [],
+        courses: [], course_versions: [], lessons: [], modules: [], class_courses: [], class_lesson_access: [],
+        lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [],
+      } satisfies OpsData;
+      const identity = vi.spyOn(auth, 'useAuth').mockReturnValue({
+        session: { user: { id: 'admin' } }, locale, roles: ['admin'],
+        profile: { id: 'admin', org_id: 'synthetic-org', display_name: 'Synthetic Admin', locale, status: 'active' },
+      } as ReturnType<typeof auth.useAuth>);
+      try {
+        const html = renderWithQuery(createElement(MemoryRouter, { children: createElement(ClassesTab, { data, admin: true, run: async () => true }) }));
+        expect(html).toContain(`<option value="teacher" selected="">${copy.frozen} · Synthetic Teacher</option>`);
+        expect(html).toContain('<option value="other">Synthetic Other</option>');
+        expect(html).not.toContain(`Synthetic Teacher · ${copy.frozen}`);
+      } finally { identity.mockRestore(); }
+    });
+  }
+});

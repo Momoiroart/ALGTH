@@ -13,7 +13,7 @@ import { StaffCardView } from './StaffCard';
 import { canGiveNewCard, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard } from './staffCards';
 import { DeclineClassDialog } from './DeclineClassDialog';
 import {
-  addPupilWithoutLogin, branchesOf, classLabel, dateRange, describedByFor, freezeConfirmText, freezeFailureText, isAlgonova, matchesClass, NO_FILTER, pupilChoice, shortRef, teacherIncomeShown, weeklyText,
+  addPupilWithoutLogin, branchesOf, classLabel, dateRange, describedByFor, freezeConfirmText, freezeRunOptions, isAlgonova, matchesClass, NO_FILTER, pupilChoice, shortRef, teacherIncomeShown, teacherOptionText, weeklyText,
   type ClassFilter, type PendingPupil,
 } from './classFacts';
 
@@ -211,7 +211,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     void run(async () => {
       await edge('freeze-account', { user_id: userId, frozen });
       return { error: null };
-    }, copy.saved, { failureMessage: (error) => freezeFailureText(error, copy, frozen), reloadOnFailure: true });
+    }, copy.saved, freezeRunOptions(copy, frozen));
   };
   // New card (C4; Claude 30 Sep 07:46 REQUEST): the confirm names the teacher, and the card shows once, in this
   // component's state only. The pending list is reloaded after each New card and each new teacher account.
@@ -417,7 +417,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           submitForm('manage', async()=>{const client=await getSupabaseClient();return client.from('classes').update({teacher_id:f.get('teacher'),status:f.get('status'),...classValues(f)}).eq('id',current).eq('org_id',auth.profile!.org_id);},
             copy.saved, (error) => classSaveError(error, copy, { toAlgonova, hasCourses }));
         }}>
-          <label className="ops-field">{t.assignedTeacher}<select name="teacher" required defaultValue={selected.teacher_id}>{data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacher.display_name}{teacher.status!=='active'?` · ${copy.frozen}`:''}</option>)}</select></label>
+          <label className="ops-field">{t.assignedTeacher}<select name="teacher" required defaultValue={selected.teacher_id}>{data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacherOptionText(teacher, copy.frozen)}</option>)}</select></label>
           <label className="ops-field">{t.classStatus}<select name="status" defaultValue={selected.status}><option value="active">{t.active}</option><option value="paused">{t.paused}</option><option value="archived">{t.archived}</option></select></label>
           {classFields('manage', selected)}
           <button ref={manageSave}>{t.saveClass}</button>
