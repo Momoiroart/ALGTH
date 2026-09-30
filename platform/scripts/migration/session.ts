@@ -115,6 +115,19 @@ export class AdminSession {
     if (!response.ok) throw new MigrationError(response.status === 401 ? 'auth_session_expired' : 'http_failed');
     return data as T;
   }
+  /**
+   * One row by its id, as the signed-in admin (RLS applies): GET <table>?select=<columns>&id=eq.<id>, for purge-pupil.
+   * The table and the columns are fixed words (a-z and _, columns joined by commas) and the id is a lower-case UUID,
+   * so no value can add a filter or name another table. The rows come back as sent; the caller checks their shape.
+   */
+  async selectById<T>(table: string, columns: string, id: string): Promise<T> {
+    if (!/^[a-z_]+$/.test(table) || !/^[a-z_]+(?:,[a-z_]+)*$/.test(columns) || !UUID.test(id)) throw new MigrationError('internal_error');
+    await this.#fresh();
+    const response = await this.#fetch(`${this.#target.url}/rest/v1/${table}?select=${columns}&id=eq.${id}`, { method: 'GET', headers: this.#headers() });
+    const data = await json(response);
+    if (!response.ok) throw new MigrationError(response.status === 401 ? 'auth_session_expired' : 'http_failed');
+    return data as T;
+  }
   async edge<T>(name: string, body: Record<string, unknown>): Promise<T> {
     if (!/^[a-z][a-z0-9-]{0,62}$/.test(name)) throw new MigrationError('internal_error');
     await this.#fresh();

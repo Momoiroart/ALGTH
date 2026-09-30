@@ -8,6 +8,7 @@ Counts-only tooling for the move off the old system (MIGRATION_PLAN r2 sections 
 - `output.ts`: the only line shapes (`<key> <count>`, `ok`, the error line) and `Counts`. Keys are registered codes joined by dots. In a by-date breakdown, counts 1-4 print as `<5` (rule 23).
 - `codes.ts`: the registry of every printable code. A code is never built from data.
 - `errors.ts`: `MigrationError(code, {row, column})` and `mapError`. `mapError` maps SQLSTATE, PostgREST, Auth, Node system and parse errors to fixed codes. A database raise's exact fixed text maps through the caller's table (K21).
+- `options.ts` · `options(args, names, flags)`: every command's options. An unknown option, a positional, a missing value or an option given twice (`--user A --user B`) is `error usage`. Node's parseArgs would keep only the last of a repeat, so the command would act on it without a word.
 - `refs.ts`: `keyedRef('reg' | 'app', id, key)` gives the K11 refs `reg:<16 hex>` / `app:<16 hex>` (HMAC-SHA256 over kind NUL id after NFC, trim and upper-case). `parseRefKey` reads the 64-hex key file kept in `D:/algth-realdata`.
 - `files.ts`:
   - `sha256File`;
@@ -212,19 +213,33 @@ node scripts/migration/cli.ts sweep-classless --run <load run folder> --request 
 ## Deleting one pupil on request
 
 ```powershell
-node scripts/migration/cli.ts purge-pupil --run <load run folder> --user <pupil UUID> --request DR-YYYY-NNN --target production|real-data|test
+node scripts/migration/cli.ts purge-pupil --user <pupil UUID> --request DR-YYYY-NNN --target production|real-data|test
 ```
 
-- One deletion request, one pupil. As the signed-in admin, it asks E7 (`remove-nologin-people`) to purge exactly this pupil, with reason 'request' and the Owner's DR number. E7 runs the K19 purge, then deletes the pupil's Auth user. Its audit row `person.purged` keeps the DR number, with IDs and counts only.
-- `--run`, the targets and the DR format are those of `sweep-classless`. It is a write: a listed production target is allowed from the day before the run's go-live, and on any day after it. Production asks for its project ref first.
-- Find the UUID on this PC only. In the Supabase dashboard, open Table Editor, then `profiles`, search the display name, and copy that row's `id`. Its `status` must be `roster_only`: E7 removes only a pupil without a login, of this school. If two rows have that name, tell them apart by class (`class_members`) first. Type the UUID only into this command, never into chat or a file. No agent ever sees it.
-- A missing or malformed UUID or DR number, or no `--run`, is refused before sign-in (`error usage`). An upper-case UUID is read as lower case.
-- The pupil need not leave their class first: a purge by DR number also removes the pupil's class places and attendance marks (only an undo refuses a pupil in a class).
-- It prints counts only, never a name, a ref or the UUID: `purge.failed 0`, `purge.removed 1`, `ok`.
-- If E7 did not remove the pupil, it prints `purge.failed 1`, `purge.removed 0` and `error pupil_not_removed`. An E7 or network failure prints its code only. Either way, run the same command once more: E7 is idempotent per ID, so a purge whose Auth delete failed completes. If it still does not print `purge.removed 1`, stop and post the output.
-- E7 counts an ID that Auth does not know as removed, so that a retry after a lost reply ends well. So `purge.removed 1` also prints for an ID that was never a pupil, such as the row's `org_id` copied by mistake. Check it: filter `profiles` on that `id`. It must find no row.
-- Send the parent template C only after `purge.removed 1` and that check.
-- Tests: `apply-canary.test.ts` runs it against the fake target (the E7 body, counts, the refusals before sign-in, replies that are not a removal, a marked target); `apply.test.ts` pins the production gate.
+- One deletion request, one pupil. It takes no run folder: load plans are deleted after go-live (DATA_RULES rule 30), and requests come later.
+- Targets as for `health`, and for `nologin-check` without `--run`. `--target test`, or `--url` and `--anon-key`, is a synthetic target. Any other name is real and must be listed in `targets.json`, with the matching marker.
+  - Production works on any day, but only while it is listed, and only after its typed project ref.
+  - The privacy runbook runs three lines: `allow-production`, `purge-pupil`, `forbid-production`.
+- Before it runs, the Owner picks the right pupil, on this PC only:
+  - In the Supabase dashboard, open Table Editor, then `profiles`, and search the display name. The row's `status` must be `roster_only`.
+  - If two rows have that name, tell them apart by class (`class_members`).
+  - Copy that row's `id` into this command only, never into chat or a file. No agent ever sees it.
+- What it checks and does, as the signed-in admin:
+  1. It reads that one profile: `profiles`, columns `id` and `status`, filtered by the exact UUID. It needs exactly one row, with status `roster_only`. Anything else stops it with `error pupil_not_found`, and nothing else is called, so nothing is deleted. A wrong ID, another school's pupil and a pupil with a login all stop here.
+  2. E7 (`remove-nologin-people`) purges exactly this pupil, with reason 'request' and the DR number: the K19 purge, then the Auth user. The audit row `person.purged` keeps the DR number, with IDs and counts only.
+     - The pupil need not leave their class first: a purge by DR number also removes the pupil's class places and attendance marks (only an undo refuses a pupil in a class).
+  3. When E7 names the pupil as removed, it reads the same profile again. There must be no row; otherwise it ends with `error pupil_not_removed`. E7 alone would also name an ID that Auth does not know, so `purge.removed 1` means the record is really gone.
+- Refused before sign-in, with `error usage`: a missing or malformed UUID or DR number, `--run`, and an option typed twice (for example `--user A --user B`; every command refuses a repeat). An upper-case UUID is read as lower case.
+- The output, counts only, never a name, a ref or the UUID:
+  - removed: `purge.failed 0`, `purge.removed 1`, `ok`;
+  - not removed: `purge.failed 1`, `purge.removed 0`, `error pupil_not_removed`;
+  - any other ending prints only its error line, for example `error pupil_not_found`, `error edge_failed`, `error network_failed`, `error admin_required`, `error target_not_allowed`, `error target_marker_found`, `error terminal_required` or `error usage`.
+- On any error, run the same line once more: E7 is safe to repeat, so a purge whose Auth delete failed completes. If it fails again, tell the agents the code only.
+  - For the agents: `pupil_not_found` on that second try, after a first try that ended in another error, can mean the first try removed the pupil and only its reply was lost. No later run can then print `purge.removed 1`. The Owner's search of the display name, as above, tells which it is.
+- Send the parent template C only after `purge.removed 1`.
+- Tests:
+  - `apply-canary.test.ts` runs it against the fake target: the reads before and after E7, the E7 body and the counts; the refusals before sign-in (`--run`, repeats); a wrong or non-roster ID (`pupil_not_found`, no E7 call); a profile still there after E7 (`pupil_not_removed`); E7 replies that are not a removal; E7, read and network errors; a marked target.
+  - `apply.test.ts` pins the targets (production on any day while listed, the test rule) and a repeat refused by every command. `session.test.ts` pins the narrow read.
 
 ## No-login check (E1, E2 and G1 on a live target)
 

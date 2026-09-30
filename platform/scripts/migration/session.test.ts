@@ -204,3 +204,28 @@ describe('AdminSession probes for nologin-check (Claude 30 Sep 06:50)', () => {
     expect(f.calls).toHaveLength(3);
   });
 });
+
+describe("AdminSession.selectById for purge-pupil (Relief's check of purge-pupil, P2 #1)", () => {
+  const pupil = 'a0000000-0000-4000-8000-000000000001';
+  it('reads one row by its exact id as the signed-in admin, and refuses any other table, column list or id', async () => {
+    const f = fake({ '/auth/v1/token?grant_type=password': token(), '/rest/v1/profiles?': () => [200, [{ id: pupil, status: 'roster_only' }]] });
+    const session = new AdminSession(target, f.fetchImpl);
+    await session.signIn('synthetic.admin@example.test', 'Synthetic-Password-1');
+    expect(await session.selectById('profiles', 'id,status', pupil)).toEqual([{ id: pupil, status: 'roster_only' }]);
+    expect(f.calls[1]).toMatchObject({ method: 'GET', url: `${target.url}/rest/v1/profiles?select=id,status&id=eq.${pupil}`, body: null,
+      headers: { apikey: target.anonKey, authorization: 'Bearer synthetic-access' } });
+    for (const [table, columns, id] of [['profiles?x=1', 'id', pupil], ['Profiles', 'id', pupil], ['', 'id', pupil], ['profiles', '*', pupil],
+      ['profiles', 'id,', pupil], ['profiles', 'id,status&status=eq.active', pupil], ['profiles', '', pupil], ['profiles', 'id', pupil.toUpperCase()],
+      ['profiles', 'id', `${pupil}&status=eq.active`], ['profiles', 'id', `${pupil},x`], ['profiles', 'id', '']])
+      expect(await caught(() => session.selectById(table, columns, id)), `${table} ${columns} ${id}`).toEqual({ code: 'internal_error' });
+    expect(f.calls).toHaveLength(2);
+  });
+  it('maps a failed read to a code and keeps nothing of the body', async () => {
+    for (const [status, code] of [[500, 'http_failed'], [401, 'auth_session_expired']] as [number, string][]) {
+      const f = fake({ '/auth/v1/token?grant_type=password': token(), '/rest/v1/profiles?': () => [status, { message: 'Synthetic value 42' }] });
+      const session = new AdminSession(target, f.fetchImpl);
+      await session.signIn('synthetic.admin@example.test', 'Synthetic-Password-1');
+      expect(await caught(() => session.selectById('profiles', 'id,status', pupil))).toEqual({ code });
+    }
+  });
+});

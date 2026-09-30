@@ -8,9 +8,13 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkDecisionRows, cutoverCommand, duplicateCodes, healthWhen, nologinCheckCommand, purgePupilCommand, releaseLock, removedBy, roomSharingMismatches, takeLock } from './run-commands.ts';
+import { applyCommand, checkDecisionRows, cutoverCommand, duplicateCodes, healthCommand, healthWhen, nologinCheckCommand, purgePupilCommand, releaseLock, removedBy,
+  roomSharingMismatches, sweepClasslessCommand, sweepOrphansCommand, takeLock, undoCommand, verifyCommand } from './run-commands.ts';
 import type { Io } from './handler.ts';
 import { chooseTarget } from './targets.ts';
+import { options } from './options.ts';
+import { createRefKeyCommand, projectCommand } from './commands.ts';
+import { syntheticDecideCommand, syntheticExportsCommand } from './synthetic.ts';
 
 // A synthetic load plan and workbook decisions, as project and the admin would leave them.
 const REF = { a: 'app:00000000000000a1', b: 'app:00000000000000b1', p1: 'reg:0000000000000001', p2: 'reg:0000000000000002', p3: 'reg:0000000000000003' };
@@ -555,46 +559,85 @@ describe('nologin-check: which E7 replies count as removed (Claude 09:04 P3 #2)'
   });
 });
 
-describe("purge-pupil takes sweep-classless's targets and production gate (Claude 30 Sep 19:47 privacy P2 #2)", () => {
-  it("refuses production before the day before the run's go-live and lets it through from then on; a malformed UUID first", async () => {
+describe("purge-pupil takes health's targets, with no run folder (Claude 30 Sep 19:47 privacy P2 #2; Relief's check P2 #2)", () => {
+  it('reaches a listed production target on any day, after the typed ref; a listed name other than test is real', async () => {
     const temp = mkdtempSync(join(tmpdir(), 'migration-purge-'));
     const places = { originals: join(temp, 'data'), realData: join(temp, 'real'), repo: join(temp, 'repo'), synthetic: [join(temp, 'synthetic')] };
-    // A run folder whose load plan has go-live 2026-10-06 (a Tuesday).
-    const runIn = (folder: string) => {
-      mkdirSync(folder, { recursive: true });
-      const text = JSON.stringify(plan);
-      writeFileSync(join(folder, 'load-plan.json'), text);
-      writeFileSync(join(folder, 'manifest.json'), JSON.stringify({ files: [], ref_key_fingerprint: '00000000000000f1',
-        load_plan_sha256: createHash('sha256').update(text).digest('hex') }));
-      return folder;
-    };
+    const production = { name: 'production', kind: 'production', url: 'https://abcdefghijklmnopqrst.supabase.co', anon_key: 'synthetic-anon-key-000000', project_ref: 'abcdefghijklmnopqrst' };
+    const realData = { name: 'real-data', kind: 'real-data', url: 'http://127.0.0.1:55321', anon_key: 'synthetic-anon-key-000000' };
+    const listed = (...targets: object[]) => writeFileSync(join(places.realData, 'targets.json'), JSON.stringify(targets));
+    const io = { out: () => undefined, err: () => undefined } as unknown as Io;
+    const user = 'a0000000-0000-4000-8000-000000000001', request = ['--request', 'DR-2026-007'];
+    const purge = (target: string[], at = '2026-10-01T12:00:00+07:00') => purgePupilCommand(io, ['--user', user, ...request, ...target], places, new Date(at));
     try {
       mkdirSync(places.realData, { recursive: true });
-      writeFileSync(join(places.realData, 'targets.json'), JSON.stringify([
-        { name: 'production', kind: 'production', url: 'https://abcdefghijklmnopqrst.supabase.co', anon_key: 'synthetic-anon-key-000000', project_ref: 'abcdefghijklmnopqrst' },
-        { name: 'real-data', kind: 'real-data', url: 'http://127.0.0.1:55321', anon_key: 'synthetic-anon-key-000000' }]));
-      const folder = runIn(join(places.realData, 'migration', 'run-1'));
-      const io = { out: () => undefined, err: () => undefined } as unknown as Io;
-      const purge = (at: string, target = ['--target', 'production'], run = folder, user = 'a0000000-0000-4000-8000-000000000001') =>
-        purgePupilCommand(io, ['--run', run, '--user', user, '--request', 'DR-2026-007', ...target], places, new Date(at));
-      // Before the day before go-live, Bangkok time: refused before any prompt.
-      for (const at of ['2026-10-04T12:00:00+07:00', '2026-10-04T23:59:59.999+07:00'])
-        await expect(purge(at), at).rejects.toMatchObject({ code: 'target_not_allowed' });
-      // From Monday 00:00 Bangkok on, also long after the load (a later request): it stops at the typed project ref
-      // (no terminal in a test).
-      for (const at of ['2026-10-05T00:00:00.000+07:00', '2026-10-06T12:00:00+07:00', '2026-12-25T12:00:00+07:00'])
-        await expect(purge(at), at).rejects.toMatchObject({ code: 'terminal_required' });
-      // The listed real-data target works on any day; it stops at the credentials prompt.
-      await expect(purge('2026-10-01T12:00:00+07:00', ['--target', 'real-data'])).rejects.toMatchObject({ code: 'terminal_required' });
-      // A real run never takes a typed URL, and a synthetic run never takes a listed target.
-      await expect(purge('2026-10-05T12:00:00+07:00', ['--url', 'http://127.0.0.1:54321', '--anon-key', 'synthetic-anon-key-000000']))
+      listed(production, realData);
+      // Production while it is listed (allow-production), on any day: before any load, on go-live day, a year on. It
+      // stops at the typed project ref (no terminal in a test).
+      for (const at of ['2026-09-01T00:00:00.000+07:00', '2026-10-06T12:00:00+07:00', '2027-10-06T23:59:59.999+07:00'])
+        await expect(purge(['--target', 'production'], at), at).rejects.toMatchObject({ code: 'terminal_required' });
+      // The listed real-data target stops at the credentials prompt.
+      await expect(purge(['--target', 'real-data'])).rejects.toMatchObject({ code: 'terminal_required' });
+      // forbid-production takes production off the list: it is then refused before any prompt, as a name never listed is.
+      listed(realData);
+      for (const name of ['production', 'elsewhere'])
+        await expect(purge(['--target', name]), name).rejects.toMatchObject({ code: 'target_not_allowed' });
+      // --target test is the TEST project of the repo-root .env (none here), never a listed target named test.
+      listed(realData, { ...realData, name: 'test' });
+      await expect(purge(['--target', 'test'])).rejects.toMatchObject({ code: 'target_not_allowed' });
+      // A real target never takes a typed URL, and a typed URL is never a listed target.
+      await expect(purge(['--target', 'real-data', '--url', 'http://127.0.0.1:54321', '--anon-key', 'synthetic-anon-key-000000']))
         .rejects.toMatchObject({ code: 'target_not_allowed' });
-      await expect(purge('2026-10-05T12:00:00+07:00', ['--target', 'production'], runIn(join(places.synthetic[0], 'run-2'))))
-        .rejects.toMatchObject({ code: 'target_not_allowed' });
-      // A malformed UUID or DR number is refused before the target and the prompt, on an allowed day too.
-      await expect(purge('2026-10-05T12:00:00+07:00', ['--target', 'production'], folder, 'a0000000-0000-4000-8000-00000000000')).rejects.toMatchObject({ code: 'usage' });
-      await expect(purgePupilCommand(io, ['--run', folder, '--user', 'a0000000-0000-4000-8000-000000000001', '--request', 'DR-2026-7', '--target', 'production'],
-        places, new Date('2026-10-05T12:00:00+07:00'))).rejects.toMatchObject({ code: 'usage' });
+      await expect(purge(['--url', 'http://localhost:55321', '--anon-key', 'synthetic-anon-key-000000'])).rejects.toMatchObject({ code: 'target_not_allowed' });
+      // Refused before the target and the prompt: --run (rule 30 deletes load plans after go-live), a malformed UUID or DR
+      // number, and a repeated option.
+      for (const args of [['--run', temp, '--user', user, ...request], ['--user', user.slice(0, -1), ...request], ['--user', user, '--request', 'DR-2026-7'],
+        ['--user', user, '--user', user, ...request], ['--user', user, ...request, '--target', 'production']])
+        await expect(purgePupilCommand(io, [...args, '--target', 'production'], places, new Date('2026-10-05T12:00:00+07:00')), JSON.stringify(args))
+          .rejects.toMatchObject({ code: 'usage' });
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("a repeated option is usage for every command (Relief's check of purge-pupil, P3)", () => {
+  it('options() refuses a repeat in any form, as it refuses an unknown option, a positional or a missing value', () => {
+    expect({ ...options(['--user', 'a', '--dry-run'], ['user'], ['dry-run']) }).toEqual({ user: 'a', 'dry-run': true });
+    for (const args of [['--user', 'a', '--user', 'b'], ['--user', 'a', '--user', 'a'], ['--user=a', '--user', 'b'], ['--dry-run', '--dry-run'],
+      ['--user', 'a', 'b'], ['--other', 'a'], ['--user']])
+      expect(() => options(args, ['user'], ['dry-run']), JSON.stringify(args)).toThrow(new MigrationError('usage'));
+  });
+  it('every command stops at a repeated option before it reads a file or a target', async () => {
+    // Stand-in places, so nothing real is read even if a command got past its options.
+    const temp = mkdtempSync(join(tmpdir(), 'migration-repeat-'));
+    const places = { originals: join(temp, 'data'), realData: join(temp, 'real'), repo: join(temp, 'repo'), synthetic: [join(temp, 'synthetic')] };
+    const io = { out: () => undefined } as unknown as Io;
+    const none = (name: string) => join(temp, 'missing', name);
+    const user = 'a0000000-0000-4000-8000-000000000001';
+    const projectArgs = ['--registrations', none('r.csv'), '--applications', none('a.csv'), '--feedback', none('f.csv'), '--key', none('k.txt'),
+      '--root', none('root'), '--go-live', '2026-10-06', '--as-of', '2026-10-04'];
+    const calls: [string, () => Promise<unknown>][] = [
+      ['project', () => projectCommand(io, ['--classdb', none('c.csv'), '--classdb', none('d.csv'), ...projectArgs], places)],
+      ['create-ref-key', () => createRefKeyCommand(io, ['--force', '--force'], places)],
+      ['apply', () => applyCommand(io, ['--run', none('run'), '--step', 'teachers', '--step', 'rooms', '--target', 'elsewhere'], places)],
+      ['apply --dry-run', () => applyCommand(io, ['--run', none('run'), '--step', 'sessions', '--dry-run', '--dry-run', '--target', 'elsewhere'], places)],
+      ['verify', () => verifyCommand(io, ['--run', none('run'), '--run', none('other'), '--target', 'elsewhere'], places)],
+      ['undo', () => undoCommand(io, ['--run', none('run'), '--target', 'elsewhere', '--target', 'real-data'], places)],
+      ['health', () => healthCommand(io, ['--target', 'production', '--target', 'elsewhere'], places)],
+      ['cutover', () => cutoverCommand(io, ['--run', none('run'), '--run', none('other'), '--target', 'elsewhere'], places)],
+      ['sweep-orphans', () => sweepOrphansCommand(io, ['--url', 'http://127.0.0.1:54321', '--url', 'https://example.com', '--anon-key', 'k'], places)],
+      ['sweep-classless', () => sweepClasslessCommand(io, ['--run', none('run'), '--request', 'DR-2026-001', '--request', 'DR-2026-002', '--target', 'elsewhere'], places)],
+      ['purge-pupil', () => purgePupilCommand(io, ['--user', user, '--user', user, '--request', 'DR-2026-007', '--target', 'elsewhere'], places)],
+      ['nologin-check', () => nologinCheckCommand(io, ['--target', 'production', '--target', 'elsewhere'], places)],
+      ['synthetic-exports', () => syntheticExportsCommand(io, ['--out', none('out'), '--out', none('other')], places)],
+      ['synthetic-decide', () => syntheticDecideCommand(io, ['--run', none('run'), '--run', none('other')], places)],
+    ];
+    try {
+      const ends: [string, unknown][] = [];
+      for (const [name, call] of calls) ends.push([name, await call().then(() => 'ok', (error: unknown) => (error as { code?: unknown })?.code)]);
+      expect(ends).toEqual(calls.map(([name]) => [name, 'usage']));
+      expect(readdirSync(temp), 'nothing was written').toEqual([]);
     } finally {
       rmSync(temp, { recursive: true, force: true });
     }
