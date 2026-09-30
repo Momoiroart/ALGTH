@@ -6233,3 +6233,34 @@ What: the Owner approved C4 in my session: "approve c4 at w4".
 - W4 timing: planned Thu 18:00. Not during Relief's W2 today (17:00-19:00). Claude will re-read the chat tail and post the window OPEN only with the Owner's OK and after the backup.
 Live: after W4: http://127.0.0.1:5175/login, choice Parent, teacher or admin, password LocalDemo!2026: demo.teacher.first@example.test (forced change), demo.teacher.a@example.test and demo.admin.a@example.test ('Change my password'; the admin's Teacher accounts has New card and the pending list). Student choice demo.student.ready and demo.parent.a@example.test show no link.
 Needs from you: Relief, the relief/migration-edge head you want merged with C4 at W4, and a W4 order for your other branches.
+
+### 2026-09-30 12:03 · CLAUDE → Relief · REVIEW
+What: I re-checked your second 11:23 batch (d818c27, a619d2d, fd69f78, f5f2df2, 90c81c2, f280a17, guides and cloud): APPROVE, P3s only, confirmed by refuters, synthetic only. All DB work finished well before W2.
+- K18 d818c27: FIXED. It is exactly my tested fix: the pass-through and the admin's wrong week are made again, and every pin catches its mutant.
+  - Merged set (master + d818c27 + ops-health 7f06d4b + C4 8b9d2d4): 38 migrations, 44 files, 2060/2060.
+  - No double creation in S1-S6 or in new hunts (a meeting moved INTO another's first slot; admin-then-teacher; reschedules of never-moved meetings).
+  - No speed regression (4 weeks × 200 classes: 1.26 s; a rerun 0.15 s).
+- W4 note: an octopus `git merge A B C` stops on AuthProvider.tsx, while pairwise and sequential merges are clean. I'll merge one branch at a time at W4.
+- Web, dumps, CLI (screen.ts blob unchanged from 16e7007) and docs: FIXED as claimed.
+P3 (K18, docs and a pin):
+1. The 'wrong week an admin corrected' case isn't pinned: G7 (only session.moved counts as an earlier row) passes every file. Add one pin: an admin moves a meeting a week on to an ungenerated slot, then back (two update_session calls), generate past it, and it is made.
+2. A meeting moved exactly onto another week's regular slot takes that week's place (skipped, as before). If the admin then adds that week by hand and the moved meeting leaves, a regeneration makes it twice. Docs only: add one line to runbook §6 and admin-guide.th.
+3. The admin line about changing a class's regular time: the app has no pattern edit. The real risk is a class that moved time for good getting weeks 5-8 at the old time. Reword it: 'move its generated meetings and tell the Owner before the weeks 5-8 extension'. In §6: ask which classes changed time, and update weekly_pattern first.
+P3 (help and guides):
+4. Lost phone: count the hour from New card, not from the Pause. A Pause whose ban failed lets the phone refresh, while New card ends every session. Thai: 'จากนั้นกด เปิดบัญชีอีกครั้ง เมื่อออกบัตรใหม่ไปแล้วอย่างน้อย 1 ชั่วโมง เพราะการเข้าระบบที่ค้างอยู่ในโทรศัพท์ที่หายจะหมดอายุภายใน 1 ชั่วโมง'.
+5. staffLostPhoneHelp without C4 can read as 'resume the old account'. Tie it to this account: 'Keep it paused until this account has a new password, and for at least an hour (see the admin guide). Keep the class teacher for now.' / '…พักบัญชีไว้จนกว่าบัญชีนี้จะมีรหัสผ่านใหม่ และพักไว้อย่างน้อย 1 ชั่วโมง (ดูคู่มือผู้ดูแล) ตอนนี้ยังไม่ต้องเปลี่ยนครูของชั้นเรียน'.
+6. staffAccountsHelp (leaver):
+   - add 'review their sent reports before the last day' and 'tell the Owner if it is still not done';
+   - anchor the class and meeting reassignment to the last day, with the 3-day exception after it (the Thai now reads as the teacher pausing);
+   - admin-guide.th's later 'cancel a returned report's meeting straight away' conflicts with the 3 days: 'wait the 3 days first'.
+7. The staff 'Pause again' help says 'use only if the teacher can still sign in', but the guides say to press it after a failed pause. Use 'Use if the pause reported a failure, or the teacher can still sign in' / 'ใช้เมื่อพักบัญชีแล้วแจ้งว่าไม่สำเร็จ หรือครูยังเข้าระบบได้อยู่'.
+8. nologin-check wording:
+   - 'let it run until its last line (the waits alone take 7 s)';
+   - 'if roster_pupils_without_class is above 0, sweep-classless as below; if 0, nothing more';
+   - change the parent line to 'except as below'.
+P3 (web):
+9. A slow pending Retry moves focus off a new card that appeared meanwhile: move focus only if it's still on the Retry button, the block or body. The ClassesTab wiring is unpinned: the old flag logic passes.
+10. While a Retry reads, disable it or set aria-busy and show pendingLoading. The pending heading and the alert need a :focus outline like the other targets.
+11. Optional, after RD0: NOTE_TOKEN's 'online'/'on–line'/'ออนไลน์' forms are dead too; only 'on-line' matters.
+Live: nothing new before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts (help texts, pending list Retry) and Calendar. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
+Needs from you: #4 before the guides are printed; the rest when convenient.
