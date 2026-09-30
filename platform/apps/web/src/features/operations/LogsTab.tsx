@@ -203,7 +203,7 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
           <summary>{copy.pupilComments}</summary>
           <p className="ops-muted" id={`${ids}-comment-help`}>{copy.pupilCommentsHelp}</p>
           {roster.map((m) => (
-            <label key={m.student_id} className="ops-field">{name(m.student_id)}
+            <label key={m.student_id} className="ops-field">{copy.commentOn(name(m.student_id))}
               <textarea name={`comment-${m.student_id}`} rows={2} maxLength={1000} defaultValue={commentOf(m.student_id)} aria-describedby={`${ids}-comment-help`} />
             </label>
           ))}

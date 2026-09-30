@@ -78,10 +78,11 @@ export function useOpsData() {
 
 type Result = { error: { code?: string } | null };
 /**
- * showFailureMessage: false for dialogs with their own accessible error. failureMessage replaces the friendly text,
- * and reloadOnFailure reloads the data, for a write whose outcome is unsure after a failure (a pause).
+ * showFailureMessage: false for dialogs with their own accessible error. failureMessage replaces the friendly text (a
+ * function may pick it by the error, or leave it to friendlyError with undefined), and reloadOnFailure reloads the
+ * data, for a write whose outcome is unsure after a failure (a pause).
  */
-export type ActionOptions = { showFailureMessage?: boolean; failureMessage?: string; reloadOnFailure?: boolean };
+export type ActionOptions = { showFailureMessage?: boolean; failureMessage?: string | ((error: unknown) => string | undefined); reloadOnFailure?: boolean };
 
 /** Runs one write, shows a status and reloads the data (useOpsAction's body, a plain function for tests). */
 export async function runAction(fn: () => PromiseLike<Result>, ui: { setBusy: (busy: boolean) => void; setMessage: (text: string) => void;
@@ -97,7 +98,8 @@ export async function runAction(fn: () => PromiseLike<Result>, ui: { setBusy: (b
   } catch (error) {
     // Dialogs with their own accessible error should not leave a second
     // page-level failure behind when they close. Other actions keep it.
-    if (options.showFailureMessage !== false) ui.setMessage(options.failureMessage ?? friendlyError(error, ui.copy));
+    const custom = typeof options.failureMessage === 'function' ? options.failureMessage(error) : options.failureMessage;
+    if (options.showFailureMessage !== false) ui.setMessage(custom ?? friendlyError(error, ui.copy));
     if (options.reloadOnFailure) await Promise.resolve(ui.refetch()).catch(() => undefined);
     return false;
   } finally {

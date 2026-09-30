@@ -88,7 +88,21 @@ export const freezeConfirmText = (copy: { pauseConfirm: string; resumeConfirm: s
   (frozen ? copy.pauseConfirm : copy.resumeConfirm).replace('{name}', name || '—');
 
 /** A teacher in a select: the name, and ' · Paused' for a paused account (Claude 05:07 P2 #1), as the class form shows. */
-export const teacherOptionText = (profile: Row, paused: string) => `${profile.display_name ?? ''}${profile.status === 'frozen' ? ` · ${paused}` : ''}`;
+// The paused marker comes first, so a narrow select never cuts it off (Claude 30 Sep 07:10 web P3).
+export const teacherOptionText = (profile: Row, paused: string) => profile.status === 'frozen' ? `${paused} · ${profile.display_name ?? ''}` : String(profile.display_name ?? '');
+
+/** The teachers a meeting can move to (update_session): active teachers, and the meeting's own teacher even when paused. */
+export const sessionTeacherOptions = (profiles: Row[], roles: Row[], current: string) => profiles.filter((p) => p.id === current
+  || (p.status === 'active' && roles.some((r) => r.user_id === p.id && r.role === 'teacher')));
+
+/**
+ * A failed pause or resume: 'it may have half happened' only when the outcome is unsure (no answer, or the Auth step
+ * failed); a definite refusal (an admin, a no-login pupil, no access) is worded by friendlyError (Claude 30 Sep 07:10).
+ */
+export const freezeFailureText = (error: unknown, copy: { pauseFailed: string; resumeFailed: string }, frozen: boolean) => {
+  const code = (error as { code?: unknown } | null)?.code;
+  return code === 'operation_failed' || code === 'edge_failed' ? (frozen ? copy.pauseFailed : copy.resumeFailed) : undefined;
+};
 
 /** A pupil's refs shortened for telling two pupils of one name apart: 'reg:1a2b3c'. Never the whole ref. */
 export const shortRef = (ref: unknown) => (typeof ref === 'string' && /^(reg|app|new):[0-9a-f]{16}$/.test(ref) ? ref.slice(0, 10) : '');

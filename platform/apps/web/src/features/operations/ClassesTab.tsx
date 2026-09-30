@@ -13,7 +13,7 @@ import { StaffCardView } from './StaffCard';
 import { canGiveNewCard, pendingRows, pendingView, requestNewCard, type StaffCard } from './staffCards';
 import { DeclineClassDialog } from './DeclineClassDialog';
 import {
-  addPupilWithoutLogin, branchesOf, classLabel, dateRange, describedByFor, freezeConfirmText, isAlgonova, matchesClass, NO_FILTER, pupilChoice, shortRef, teacherIncomeShown, weeklyText,
+  addPupilWithoutLogin, branchesOf, classLabel, dateRange, describedByFor, freezeConfirmText, freezeFailureText, isAlgonova, matchesClass, NO_FILTER, pupilChoice, shortRef, teacherIncomeShown, weeklyText,
   type ClassFilter, type PendingPupil,
 } from './classFacts';
 
@@ -210,7 +210,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     void run(async () => {
       await edge('freeze-account', { user_id: userId, frozen });
       return { error: null };
-    }, copy.saved, { failureMessage: frozen ? copy.pauseFailed : copy.resumeFailed, reloadOnFailure: true });
+    }, copy.saved, { failureMessage: (error) => freezeFailureText(error, copy, frozen), reloadOnFailure: true });
   };
   // New card (C4; Claude 30 Sep 07:46 REQUEST): the confirm names the teacher, and the card shows once, in this
   // component's state only. The pending list is reloaded after each New card and each new teacher account.

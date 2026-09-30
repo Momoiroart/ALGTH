@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import {
-  addPupilWithoutLogin, branchesOf, classLabel, dateRange, isAlgonova, matchesClass, newPersonRef, NO_FILTER, opsSettingsRows, payLocksShown, pupilChoice, shortRef, teacherOptionText, freezeConfirmText, describedByFor,
+  addPupilWithoutLogin, branchesOf, classLabel, dateRange, isAlgonova, matchesClass, newPersonRef, NO_FILTER, opsSettingsRows, payLocksShown, pupilChoice, shortRef, teacherOptionText, freezeConfirmText, freezeFailureText, sessionTeacherOptions, describedByFor,
   teacherIncomeShown, weeklyText,
 } from './classFacts';
 import { friendlyError } from './useOps';
@@ -166,9 +166,30 @@ describe('add pupil (no login): one ref per name and class (Claude 02:18 R9 P3 #
 
 describe('teacherOptionText (Claude 05:07 P2 #1)', () => {
   it("marks a paused teacher in a select, and only a paused one", () => {
-    expect(teacherOptionText({ display_name: 'Synthetic Teacher', status: 'frozen' }, opsTh.frozen)).toBe('Synthetic Teacher · พักบัญชีอยู่');
+    // The marker comes first, so a narrow select never cuts it off (Claude 07:10 web P3).
+    expect(teacherOptionText({ display_name: 'Synthetic Teacher', status: 'frozen' }, opsTh.frozen)).toBe('พักบัญชีอยู่ · Synthetic Teacher');
     expect(teacherOptionText({ display_name: 'Synthetic Teacher', status: 'active' }, opsEn.frozen)).toBe('Synthetic Teacher');
     expect(teacherOptionText({ display_name: 'Synthetic Pupil', status: 'roster_only' }, opsEn.frozen)).toBe('Synthetic Pupil');
+  });
+});
+
+describe('sessionTeacherOptions and freezeFailureText (Claude 30 Sep 07:10 web P3s)', () => {
+  it("offers active teachers, and the meeting's own teacher even when paused", () => {
+    const profiles = [{ id: 't1', status: 'active' }, { id: 't2', status: 'frozen' }, { id: 't3', status: 'frozen' }, { id: 'p1', status: 'active' },
+      { id: 'a1', status: 'active' }];
+    const roles = [{ user_id: 't1', role: 'teacher' }, { user_id: 't2', role: 'teacher' }, { user_id: 't3', role: 'teacher' }, { user_id: 'p1', role: 'parent' },
+      { user_id: 'a1', role: 'admin' }];
+    expect(sessionTeacherOptions(profiles, roles, 't2').map((p) => p.id)).toEqual(['t1', 't2']);
+    expect(sessionTeacherOptions(profiles, roles, 't1').map((p) => p.id)).toEqual(['t1']);
+  });
+  it("says a pause may have half happened only when the outcome is unsure; a definite refusal is friendlyError's", () => {
+    for (const code of ['operation_failed', 'edge_failed']) {
+      expect(freezeFailureText({ code }, opsEn, true)).toBe(opsEn.pauseFailed);
+      expect(freezeFailureText({ code }, opsTh, false)).toBe(opsTh.resumeFailed);
+    }
+    for (const code of ['admin_target', 'account_not_eligible', 'admin_required', 'account_access_denied', 'invalid_request', undefined])
+      expect(freezeFailureText({ code }, opsEn, true), String(code)).toBeUndefined();
+    expect(freezeFailureText(null, opsEn, true)).toBeUndefined();
   });
 });
 

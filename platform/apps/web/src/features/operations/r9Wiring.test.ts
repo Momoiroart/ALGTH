@@ -71,6 +71,17 @@ describe('loadCalendarMetadata (Claude 30 Sep 05:07 P3: the cutover minimum neve
   });
 });
 
+describe('runAction with a failure message chosen by the error (Claude 30 Sep 07:10 web P3)', () => {
+  it('uses the chosen text, or friendlyError when the choice is undefined', async () => {
+    const shown: string[] = [];
+    const ui = { setBusy: () => undefined, setMessage: (text: string) => { if (text) shown.push(text); }, refetch: () => undefined, copy: opsEn };
+    const pick = (error: unknown) => (error as { code?: string }).code === 'edge_failed' ? opsEn.pauseFailed : undefined;
+    await runAction(async () => { throw { code: 'edge_failed' }; }, ui, opsEn.saved, { failureMessage: pick });
+    await runAction(async () => ({ error: { code: 'admin_target' } }), ui, opsEn.saved, { failureMessage: pick });
+    expect(shown).toEqual([opsEn.pauseFailed, opsEn.errors.adminTarget]);
+  });
+});
+
 describe('runAction (Claude 30 Sep 05:07 P3: a failed pause is not "nothing was saved")', () => {
   const ui = () => {
     const log: string[] = [];

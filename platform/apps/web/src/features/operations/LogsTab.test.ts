@@ -52,10 +52,12 @@ describe('R10: per-pupil comments (MIGRATION_PLAN 7.6)', () => {
   it("gives each pupil a labelled comment box under the reminder, starting from the saved comment", () => {
     const html = render({ id: 'log', updated_at: 'saved', status: 'draft', guests: 0, lessons: [], note: '' });
     expect(html).toContain(opsEn.pupilComments);
-    expect(html).toContain(opsEn.pupilCommentsHelp);
+    // The markup escapes the apostrophe of "school's".
+    expect(html).toContain(opsEn.pupilCommentsHelp.replaceAll("'", '&#x27;'));
     expect(html).toMatch(/<details class="ops-panel report-comments" open="">/);
-    expect(html).toMatch(/Demo One<textarea name="comment-p1"[^>]*maxLength="1000"[^>]*>Synthetic comment one<\/textarea>/);
-    expect(html).toMatch(/Demo Two<textarea name="comment-p2"[^>]*><\/textarea>/);
+    // Each box is named 'Comment on {name}', apart from the pupil's attendance box (Claude 07:10 R10 P3).
+    expect(html).toMatch(/Comment on Demo One<textarea name="comment-p1"[^>]*maxLength="1000"[^>]*>Synthetic comment one<\/textarea>/);
+    expect(html).toMatch(/Comment on Demo Two<textarea name="comment-p2"[^>]*><\/textarea>/);
     const help = /<p class="ops-muted" id="([^"]+)">/.exec(html)?.[1];
     expect(help).toBeTruthy();
     expect(html).toContain(`aria-describedby="${help}"`);
