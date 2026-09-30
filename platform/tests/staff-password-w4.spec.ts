@@ -240,6 +240,31 @@ test('pending card-password list: Retry is busy and disabled, then focuses the f
     await expect(failure).toContainText('Could not check who still has a card password.');
     await expect(retry).toBeEnabled();
 
+    // With no cached list, Query refetch is pending: the initial error block is replaced by loading.
+    // Once a list has loaded, a failed refresh keeps that cache and can retain a disabled Retry button.
+    mode = 'held-failure'; hold();
+    await retry.focus();
+    await retry.press('Enter');
+    await expect(failure).toHaveCount(0);
+    await expect(panel.getByText('Checking who still has a card password…', { exact: true })).toBeVisible();
+    gate!.release();
+    await expect(retry).toBeEnabled();
+    await visibleFocusRing(failure);
+    mode = 'held-success'; hold();
+    await retry.focus();
+    await retry.press('Enter');
+    await expect(failure).toHaveCount(0);
+    gate!.release();
+    await visibleFocusRing(panel.locator('.ops-staff-pending h3'));
+
+    // Router navigation preserves the successful cached list. Its failed refresh takes the warm Retry path.
+    mode = 'fail';
+    const tabs = page.getByRole('navigation', { name: 'Operations pages', exact: true });
+    await tabs.getByRole('link', { name: 'Calendar', exact: true }).click();
+    await tabs.getByRole('link', { name: 'Classes', exact: true }).click();
+    await staffPanel(page);
+    await expect(retry).toBeEnabled();
+
     mode = 'held-failure'; hold();
     await retry.focus();
     await retry.press('Enter');
