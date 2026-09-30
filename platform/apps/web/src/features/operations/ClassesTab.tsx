@@ -10,7 +10,7 @@ import { workflowTh } from '../../i18n/workflow.th';
 import './workflow.css';
 import { TeacherAccounts } from './TeacherAccounts';
 import { StaffCardView } from './StaffCard';
-import { canGiveNewCard, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry } from './staffCards';
+import { canGiveNewCard, focusStillOnRetry, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry } from './staffCards';
 import { DeclineClassDialog } from './DeclineClassDialog';
 import {
   addPupilWithoutLogin, branchesOf, classLabel, dateRange, describedByFor, freezeConfirmText, freezeRunOptions, isAlgonova, matchesClass, NO_FILTER, pupilChoice, shortRef, teacherIncomeShown, teacherOptionText, weeklyText,
@@ -41,6 +41,8 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const pendingRetryBlock = useRef<HTMLDivElement>(null);
   // Where the pending list's Retry sends focus once its read ends (runPendingRetry); a counter, as focusField below.
   const [pendingFocus, setPendingFocus] = useState<{ target: 'heading' | 'retry'; n: number } | null>(null);
+  // True while the Retry's own read runs: its button is disabled and the list's loading text shows (Claude 12:03 P3 #10).
+  const [pendingRetrying, setPendingRetrying] = useState(false);
   const staffActor = useRef(auth.session?.user.id);
   staffActor.current = auth.session?.user.id;
   useEffect(() => { dispatchNewCard({ type: 'actorChanged' }); }, [auth.session?.user.id]);
@@ -221,11 +223,14 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     dispatch: dispatchNewCard, refetch: () => pending.refetch(), actorNow: () => staffActor.current, copy }, userId, name);
   const pendingShown = pendingView(pending);
   // After a Retry, focus goes to the list's heading when it loaded, else back to the Retry block (Claude 08:39 P3 #6,
-  // 09:59 P3 #4). Only the Retry's own read moves focus, once.
+  // 09:59 P3 #4). Only the Retry's own read moves focus, once, and only if focus is still on the Retry, its block or the
+  // body, so a new card that appeared during a slow read keeps it (12:03 P3 #9).
   useLayoutEffect(() => {
     if (pendingFocus) (pendingFocus.target === 'heading' ? pendingHeading : pendingRetryBlock).current?.focus();
   }, [pendingFocus]);
-  const retryPending = () => void runPendingRetry(() => pending.refetch(), (target) => setPendingFocus((old) => ({ target, n: (old?.n ?? 0) + 1 })));
+  const retryPending = () => void runPendingRetry({ refetch: () => pending.refetch(), busy: setPendingRetrying,
+    focusFree: () => focusStillOnRetry(document, pendingRetryBlock.current),
+    focus: (target) => setPendingFocus((old) => ({ target, n: (old?.n ?? 0) + 1 })) });
   // Teacher accounts (Claude 30 Sep 03:13 R14 P2 #2; DATA_RULES 27): a teacher who leaves or loses a phone is paused the
   // same day. freeze-account refuses the admin's own account, so that row has no buttons.
   const staff = data.profiles.filter((p) => ['active', 'frozen'].includes(p.status) && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'))
@@ -235,9 +240,9 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       <summary ref={staffSummary}>{copy.staffAccounts}</summary>
       <p className="ops-muted ops-staff-help">{copy.staffAccountsHelp}</p>
       <p className="ops-muted ops-staff-help">{copy.staffLostPhoneHelp}</p>
-      {pendingShown === 'loading' && <p role="status" className="ops-muted ops-staff-help">{copy.pendingLoading}</p>}
-      {pendingShown === 'retry' && <div ref={pendingRetryBlock} tabIndex={-1} role="alert" className="ops-flag ops-staff-pending"><p>{copy.pendingError}</p>
-        <button type="button" onClick={retryPending}>{copy.retry}</button></div>}
+      {(pendingShown === 'loading' || (pendingShown === 'retry' && pendingRetrying)) && <p role="status" className="ops-muted ops-staff-help">{copy.pendingLoading}</p>}
+      {pendingShown === 'retry' && <div ref={pendingRetryBlock} tabIndex={-1} role="alert" aria-busy={pendingRetrying || undefined} className="ops-flag ops-staff-pending"><p>{copy.pendingError}</p>
+        <button type="button" disabled={pendingRetrying} onClick={retryPending}>{copy.retry}</button></div>}
       {pendingShown === 'list' && <section className="ops-staff-pending" aria-labelledby={`${ids}-pending`}>
         <h3 id={`${ids}-pending`} ref={pendingHeading} tabIndex={-1}>{copy.pendingTitle(pending.data!.length)}</h3>
         {pending.data!.length > 0 && <ul>{pending.data!.map((row) => <li key={row.user_id}>{row.display_name}</li>)}</ul>}

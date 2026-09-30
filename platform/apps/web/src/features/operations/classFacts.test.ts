@@ -225,9 +225,22 @@ describe('account_not_eligible wording (Claude 09:04 P3 #11)', () => {
 });
 
 describe("staffAccountsHelp: the Owner's leaver exception (DATA_RULES 27, 30 Sep)", () => {
-  it('pauses on the last day, and keeps the account open at most 3 days only to fix a returned report', () => {
-    expect(opsEn.staffAccountsHelp).toContain('pause the account on their last day. If a report was returned for changes, the account may stay open up to 3 days more, only to fix and resend it; then pause it anyway.');
-    expect(opsTh.staffAccountsHelp).toContain('และพักบัญชีในวันสุดท้ายของครู ถ้ายังมีรายงานที่ถูกส่งกลับให้แก้ เปิดบัญชีไว้ได้ไม่เกิน 3 วันหลังวันสุดท้าย เพื่อแก้และส่งรายงานนั้นเท่านั้น จากนั้นพักบัญชี');
+  it('reviews sent reports before the last day; on it the admin pauses and reassigns; then the 3-day exception, and the Owner told if still not done (Claude 12:03 P3 #6)', () => {
+    expect(opsEn.staffAccountsHelp).toBe('A teacher who leaves: ask them to report every class they taught, and review their sent reports before the last '
+      + 'day. On their last day, pause the account, give each of their classes another teacher under Teacher and student assignments, and open each '
+      + 'remaining meeting in the Calendar: Change this session, Teacher. A past meeting not yet reported goes to whoever taught it; if the leaver taught '
+      + 'it and never reported it, tell the Owner. If a report was returned for changes, the account may stay open up to 3 days after the last day, only '
+      + 'to fix and resend it; then pause it anyway, and tell the Owner if it is still not done.');
+    // Thai: the admin (ผู้ดูแล) pauses the account, not the teacher, and does so on the teacher's last day.
+    expect(opsTh.staffAccountsHelp).toBe('ครูลาออก: ขอให้ครูส่งรายงานทุกคาบที่สอนไปแล้ว ผู้ดูแลตรวจรายงานที่ครูส่งมาให้เสร็จก่อนวันสุดท้าย '
+      + 'ในวันสุดท้ายของครู ผู้ดูแลพักบัญชีของครู เปลี่ยนครูของแต่ละชั้นเรียนที่ "มอบหมายครูและนักเรียน" แล้วเปิดคาบเรียนที่เหลือทุกคาบในตารางเรียน: '
+      + '"แก้ไขคาบเรียนนี้" > "ครู" ส่วนคาบที่ผ่านไปแล้วแต่ยังไม่มีรายงาน ให้เลือกครูที่สอนคาบนั้นจริง ถ้าเป็นคาบที่ครูที่ลาออกสอนเองแต่ไม่ได้รายงาน '
+      + 'ให้แจ้งเจ้าของโรงเรียน ถ้ายังมีรายงานที่ถูกส่งกลับให้แก้ เปิดบัญชีไว้ได้ไม่เกิน 3 วันหลังวันสุดท้าย เพื่อให้ครูแก้และส่งรายงานนั้นเท่านั้น '
+      + 'จากนั้นผู้ดูแลพักบัญชี ถ้ายังแก้ไม่เสร็จ ให้แจ้งเจ้าของโรงเรียน');
+    expect(opsTh.staffAccountsHelp).not.toContain('ขอให้ส่งรายงานทุกคาบที่สอนไปแล้ว และพักบัญชี');
+    // The class and meeting reassignment is anchored to the last day, and the 3-day exception comes after it.
+    for (const [copy, lastDay, exception] of [[opsEn, 'On their last day', 'up to 3 days after'], [opsTh, 'ในวันสุดท้ายของครู', 'ไม่เกิน 3 วันหลังวันสุดท้าย']] as const)
+      expect(copy.staffAccountsHelp.indexOf(lastDay)).toBeLessThan(copy.staffAccountsHelp.indexOf(exception));
     for (const copy of [opsEn, opsTh]) expect(copy.staffAccountsHelp).not.toMatch(/the same day|ภายในวันเดียวกัน/);
   });
 });

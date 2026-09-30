@@ -30,15 +30,31 @@ export function pendingView(query: { isPending: boolean; isError: boolean; error
 }
 
 /**
- * The pending list's Retry (Claude 08:39 P3 #6; 09:59 P3 #4): one read of the list, then focus moves once, to the list's
- * heading when it loaded, or back to the Retry block when it failed again (after a list that once loaded, the block
- * stays on screen while it runs, so no change of view can tell). Nothing is left waiting, so a later read of the list
- * (after New card or a new teacher account) never pulls focus off a new card.
+ * The pending list's Retry (Claude 08:39 P3 #6; 09:59 P3 #4; 12:03 P3 #9, #10): busy while its one read runs (the
+ * button disabled, the list's loading text shown), then focus moves once, to the list's heading when it loaded, or back
+ * to the Retry block when it failed again (after a list that once loaded, the block stays on screen while it runs, so no
+ * change of view can tell). Focus moves only if it is still where the Retry left it (focusFree), so a new card that
+ * appeared during a slow read keeps it. Nothing is left waiting, so a later read of the list (after New card or a new
+ * teacher account) never pulls focus off a new card.
  */
-export async function runPendingRetry(refetch: () => Promise<{ isSuccess: boolean }>, focus: (target: 'heading' | 'retry') => void): Promise<void> {
+export async function runPendingRetry(deps: {
+  refetch: () => Promise<{ isSuccess: boolean }>; busy: (on: boolean) => void; focusFree: () => boolean; focus: (target: 'heading' | 'retry') => void;
+}): Promise<void> {
   let loaded = false;
-  try { loaded = (await refetch()).isSuccess; } catch { /* a read that throws is a failed Retry too */ }
-  focus(loaded ? 'heading' : 'retry');
+  deps.busy(true);
+  try { loaded = (await deps.refetch()).isSuccess; } catch { /* a read that throws is a failed Retry too */ }
+  deps.busy(false);
+  if (deps.focusFree()) deps.focus(loaded ? 'heading' : 'retry');
+}
+
+/**
+ * Focus is still where a Retry left it (Claude 12:03 P3 #9): on the Retry button or its block, or on no element (the
+ * body: the pressed button was disabled while the list was read, or it left the page with its block when the list
+ * loaded). Anywhere else, such as a new card, it stays.
+ */
+export function focusStillOnRetry(doc: Pick<Document, 'activeElement' | 'body'>, retryBlock: Pick<Node, 'contains'> | null): boolean {
+  const active = doc.activeElement;
+  return active === null || active === doc.body || (retryBlock !== null && retryBlock.contains(active));
 }
 
 /**

@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
-import { canGiveNewCard, isMissingFunction, isStaffCard, newCardErrorText, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, requestNewCard, runNewCard,
-  runPendingRetry, type NewCardAction } from './staffCards';
+import { canGiveNewCard, focusStillOnRetry, isMissingFunction, isStaffCard, newCardErrorText, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, requestNewCard,
+  runNewCard, runPendingRetry, type NewCardAction } from './staffCards';
 
 describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () => {
   it('takes a card only whole, and pending rows only as ID and name', () => {
@@ -33,9 +33,11 @@ describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () =
       if (answer === 'throws') throw new Error('synthetic offline');
       return { isSuccess: answer === 'loaded' };
     };
+    const retry = (read: () => Promise<{ isSuccess: boolean }>) =>
+      runPendingRetry({ refetch: read, busy: () => undefined, focusFree: () => true, focus: (target) => focus.push(target) });
     // Focus waits for the read: nothing moves while it runs.
     let release: (value: { isSuccess: boolean }) => void = () => undefined;
-    const running = runPendingRetry(() => new Promise((resolve) => { release = resolve; }), (target) => focus.push(target));
+    const running = retry(() => new Promise((resolve) => { release = resolve; }));
     await Promise.resolve();
     expect(focus).toEqual([]);
     release({ isSuccess: false });
@@ -43,16 +45,59 @@ describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () =
     expect(focus).toEqual(['retry']);
     // A failed Retry leaves nothing waiting: the list that later loads after New card (its own read, not a Retry)
     // does not pull focus off the new card.
-    await runPendingRetry(refetch, (target) => focus.push(target));
+    await retry(refetch);
     answer = 'loaded';
     await refetch();
     expect(focus).toEqual(['retry', 'retry']);
     // A Retry that loads goes to the heading; a read that throws is a failed Retry.
-    await runPendingRetry(refetch, (target) => focus.push(target));
+    await retry(refetch);
     answer = 'throws';
-    await runPendingRetry(refetch, (target) => focus.push(target));
+    await retry(refetch);
     expect(focus).toEqual(['retry', 'retry', 'heading', 'retry']);
     expect(reads).toEqual(['failed', 'loaded', 'loaded', 'throws']);
+  });
+  it('Retry is busy only while its read runs, and moves focus only if focus is still free after it (Claude 12:03 P3 #9, #10)', async () => {
+    const log: string[] = [];
+    let free = true;
+    let release: (value: { isSuccess: boolean }) => void = () => undefined;
+    const retry = () => runPendingRetry({ refetch: () => { log.push('read'); return new Promise((resolve) => { release = resolve; }); },
+      busy: (on) => log.push(`busy ${on}`), focusFree: () => { log.push(`free? ${free}`); return free; }, focus: (target) => log.push(`focus ${target}`) });
+    // Busy from the press to the read's end; the focus check comes after the read, never before it.
+    let running = retry();
+    await Promise.resolve();
+    expect(log).toEqual(['busy true', 'read']);
+    release({ isSuccess: true });
+    await running;
+    expect(log).toEqual(['busy true', 'read', 'busy false', 'free? true', 'focus heading']);
+    // A new card took focus during a slow read: the Retry, loaded or failed, leaves focus where it is.
+    for (const isSuccess of [true, false]) {
+      log.length = 0;
+      running = retry();
+      free = false;
+      release({ isSuccess });
+      await running;
+      expect(log).toEqual(['busy true', 'read', 'busy false', 'free? false']);
+      free = true;
+    }
+  });
+  it("counts focus as free on the Retry button, its block or the body, and nowhere else (Claude 12:03 P3 #9)", () => {
+    const node = (parent: object | null = null) => ({ parent });
+    const body = node(), block = node(body), button = node(block), card = node(body);
+    const contains = (outer: object) => ({ contains: (inner: unknown) => {
+      for (let at = inner as { parent: object | null } | null; at; at = at.parent as typeof at) if (at === outer) return true;
+      return false;
+    } });
+    const doc = (activeElement: object | null) => ({ activeElement, body }) as unknown as Pick<Document, 'activeElement' | 'body'>;
+    const retryBlock = contains(block) as Pick<Node, 'contains'>;
+    expect(focusStillOnRetry(doc(button), retryBlock)).toBe(true);
+    expect(focusStillOnRetry(doc(block), retryBlock)).toBe(true);
+    expect(focusStillOnRetry(doc(body), retryBlock)).toBe(true);
+    expect(focusStillOnRetry(doc(null), retryBlock)).toBe(true);
+    // The list loaded and the block left the page: only the body still counts.
+    expect(focusStillOnRetry(doc(body), null)).toBe(true);
+    expect(focusStillOnRetry(doc(button), null)).toBe(false);
+    // A new card (or anything else) that has focus keeps it.
+    expect(focusStillOnRetry(doc(card), retryBlock)).toBe(false);
   });
   it('offers New card once C4 is installed, on every teacher row but the own and other admins\' (paused ones too)', () => {
     expect(canGiveNewCard(true, { self: false, isAdmin: false })).toBe(true);
@@ -113,13 +158,26 @@ describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () =
     expect(print).toContain('body:has(.staff-card[data-print])');
     expect(print).not.toMatch(/body:has\(\.staff-card\)/);
   });
-  it('the lost-phone help: an incident, the Owner told at once and what to say, paused until a new password, the class teacher kept (Claude 08:22, 09:59 P3 #6)', () => {
+  it("gives the pending list's heading and its Retry alert a visible focus ring, as the card's heading (Claude 12:03 P3 #10)", () => {
+    const css = readFileSync(new URL('./staffCard.css', import.meta.url), 'utf8');
+    const ring = 'outline: 3px solid var(--color-primary); outline-offset: 4px;';
+    expect(css).toContain(`.staff-card h3:focus { ${ring} }`);
+    expect(css).toContain(`.ops-staff-pending h3:focus, .ops-staff-pending[role='alert']:focus { ${ring} }`);
+    // The Retry that is reading looks disabled, not like the enabled .ops-page button.
+    expect(css).toContain('.ops-staff-pending button:disabled { opacity: .58; cursor: progress; }');
+  });
+  it('the lost-phone help: an incident, the Owner told at once and what to say, this account paused until it has a new password, the class teacher kept for now (Claude 08:22, 09:59 P3 #6, 12:03 P3 #5)', () => {
     expect(opsEn.staffLostPhoneHelp).toBe('A lost phone is an incident (rule 36): pause the account and tell the Owner at once (when it was lost, when you '
-      + 'paused it, and whether the phone had a screen lock). Keep it paused until the teacher has a new password, and for at least an hour (see the admin '
-      + 'guide). Keep the class teacher.');
-    // Thai: what to tell the Owner follows 'แจ้ง…ว่า' (Claude's words, 09:59).
+      + 'paused it, and whether the phone had a screen lock). Keep it paused until this account has a new password, and for at least an hour (see the '
+      + 'admin guide). Keep the class teacher for now.');
+    // Thai: what to tell the Owner follows 'แจ้ง…ว่า' (Claude's words, 09:59); the ending in Claude's words (12:03).
     expect(opsTh.staffLostPhoneHelp).toBe('โทรศัพท์หาย (เหตุการณ์ตามกฎข้อ 36): พักบัญชีและแจ้งเจ้าของโรงเรียนทันทีว่า หายเมื่อไร พักบัญชีเมื่อไร '
-      + 'และโทรศัพท์ตั้งล็อกหน้าจอไว้หรือไม่ พักบัญชีไว้จนกว่าครูจะได้รหัสผ่านใหม่ และอย่างน้อย 1 ชั่วโมง (ดูคู่มือผู้ดูแล) ไม่ต้องเปลี่ยนครูของชั้นเรียน');
+      + 'และโทรศัพท์ตั้งล็อกหน้าจอไว้หรือไม่ พักบัญชีไว้จนกว่าบัญชีนี้จะมีรหัสผ่านใหม่ และพักไว้อย่างน้อย 1 ชั่วโมง (ดูคู่มือผู้ดูแล) '
+      + 'ตอนนี้ยังไม่ต้องเปลี่ยนครูของชั้นเรียน');
+  });
+  it("the staff 'Pause again' help: after a pause that reported a failure, or while the teacher can still sign in (Claude 12:03 P3 #7)", () => {
+    expect(opsEn.pauseAgainStaffHelp).toBe('Use if the pause reported a failure, or the teacher can still sign in.');
+    expect(opsTh.pauseAgainStaffHelp).toBe('ใช้เมื่อพักบัญชีแล้วแจ้งว่าไม่สำเร็จ หรือครูยังเข้าระบบได้อยู่');
   });
   it("words each of reset-staff-password's refusals in both languages, and never passes the server's text on", () => {
     for (const copy of [opsEn, opsTh]) {

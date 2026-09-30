@@ -205,6 +205,9 @@ describe('R9 views: add existing, Algonova and IDs (Claude 04:25 P3 #8)', { time
       const retry = render('/admin/classes', createElement(ClassesTab, { data, admin: true, run: async () => true }), failed);
       expect(retry).toContain(`<div tabindex="-1" role="alert" class="ops-flag ops-staff-pending"><p>${opsEn.pendingError}</p><button type="button">${opsEn.retry}</button></div>`);
       expect(retry).not.toContain(`>${opsEn.newCard}</button>`);
+      // Before a Retry is pressed: the block above is not busy, its button not disabled, and no loading text shows (Claude
+      // 12:03 P3 #10; a Retry's own read is tested in a page in ClassesTabRetry.test.ts).
+      expect(retry).not.toContain(opsEn.pendingLoading);
     } finally { identity.mockRestore(); }
   });
   it('gives every element its own ID, with both class forms and a paused pupil on the page (#5)', async () => {

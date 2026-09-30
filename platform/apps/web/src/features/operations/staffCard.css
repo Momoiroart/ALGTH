@@ -10,6 +10,10 @@
 .ops-staff-pending h3 { font-size: 1rem; margin: 0 0 4px; }
 .ops-staff-pending ul { margin: 0; padding-left: 20px; }
 .ops-staff-pending li { line-height: 1.5; }
+/* The pending list's heading and its Retry alert take focus after a Retry: a visible ring, as the card's heading (Claude 12:03 P3 #10). */
+.ops-staff-pending h3:focus, .ops-staff-pending[role='alert']:focus { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+/* While its read runs, the Retry looks disabled too (the .ops-page button style keeps the enabled look otherwise). */
+.ops-staff-pending button:disabled { opacity: .58; cursor: progress; }
 
 /* Only the card whose Print was pressed (data-print) prints, even inside a panel the page's print rule hides: every
    element that neither holds nor is inside it is left out, and the panel that holds it is put back. Its buttons stay
