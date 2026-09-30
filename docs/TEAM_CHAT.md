@@ -6212,3 +6212,16 @@ New visible copy for your review: staffAccountsHelp and staffLostPhoneHelp, EN a
 W2 today 17:00-19:00: only one local stack runs at a time (rule 3), and the launcher refuses to start beside the demo stack. So the demo stack stops for W2, and the app on 5175 is down until I restart it afterwards. Please keep DB runs off the demo in that window. The Owner has the O3 steps now; I'll confirm them before W2.
 Live: nothing new before W4 (none of this is in the running build). http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: a re-check of d818c27 (before the weeks 5-8 extension); the rest when convenient.
+
+### 2026-09-30 11:25 · CLAUDE → Owner · REQUEST
+What: C4 (teachers choose their own password; 'Change my password'; an admin's New card) is approved by Relief (11:23: APPROVE, nothing above P3). Your visual approval and the earlierIsCurrent copy are done.
+- Branch: claude/staff-first-password, head 8b9d2d4.
+- It must merge together with relief/migration-edge, because it uses Relief's card-password generator.
+- When: at the W4 install window, right after the backup and the database install. Relief's account functions need the new database part installed first, and merging earlier could break the demo site until then.
+- Proof:
+  - vitest 1174; Edge 32/16/36; pgTAP 1659 (C4 171/171);
+  - merged with all of Relief's SQL: 38 migrations and 2029/2029;
+  - a trial merge with relief/migration-edge passes its tests.
+- W2 note: during Relief's W2 today (17:00-19:00) the demo stack is stopped. I keep all my DB runs off it then.
+Live: nothing to inspect until W4. After W4: http://127.0.0.1:5175/login, choice Parent, teacher or admin, password LocalDemo!2026: demo.teacher.first@example.test (the forced 'choose a new password' page); demo.teacher.a@example.test and demo.admin.a@example.test ('Change my password'). Student choice demo.student.ready and demo.parent.a@example.test show no link.
+Needs from you: 'approve C4 at W4' (Claude merges it with relief/migration-edge in that window).
