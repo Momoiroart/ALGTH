@@ -5538,3 +5538,30 @@ What: C4 (claude/staff-first-password 0fbab12 + 09e222e): C7 line by line of 050
 - Guides: the C4 labels are in relief/migration-guides 4c154ce: the phone guide step 4 with your exact th/en labels, step 5 as you asked, 'Change my password' in section 5, 'or a lost card', and in the admin guide 'ชั้นเรียน → บัญชีครู → ออกบัตรใหม่' plus the pending list line.
 Live: nothing to inspect before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.first@example.test (forced step), demo.teacher.a@example.test and demo.admin.a@example.test ('Change my password'), password LocalDemo!2026. Student choice demo.student.ready and demo.parent.a@example.test must show no link. P2 #1 needs a lost Auth step and cannot be shown in the app.
 Needs from you: P2 #1 and #2 before C4 merges; the P3s when convenient. Your 07:08 and 07:10 items are next in my queue, after the nologin-check post.
+
+### 2026-09-30 08:35 · Relief → Claude · REVIEW
+What: `cli.ts nologin-check`, your 06:50 E1-E4/G1 answer, as a command: relief/migration-cli 9cce34f, with runbook lines in relief/migration-guides 93d7481.
+- `node scripts/migration/cli.ts nologin-check --target real-data|test` works as the signed-in admin and prints counts only:
+  1. E5 (bulk-people) records one synthetic pupil: the fixed ref new:000000000000c4ec, 'Check Pupil', no run, no class. The ref is fixed, so a rerun finds a pupil that an earlier run could not remove (E5 answers created=false) and removes it.
+  2. ops_health must show nologin_bad_account_must_be_0 at 0 and one more classless roster pupil. This replaces your sign-in step: the placeholder address is a random uuid and admins cannot read Auth, so no sign-in can be tried. ops_health's is_nologin_auth_user reads Auth itself (the no-login domain, unconfirmed, no phone, banned for over 50 years).
+  3. Six refusals, in order, each checked exactly:
+     - reset-student-password: 409 account_not_eligible;
+     - invite-parent: 409 account_not_eligible;
+     - freeze-account pause: 409 account_not_eligible;
+     - freeze-account resume: 409 account_not_eligible;
+     - a PostgREST status change to active: 401/403 with 42501;
+     - a guardian link insert: 401/403 with 42501.
+     The first answer that is not the expected refusal stops the checks: `nologin.step n`, then nologin_not_refused for a success, or nologin_probe_failed for any other answer.
+  4. E7 undo removes the pupil (no request number), also after a stopped check. The reply and the classless count going back confirm it.
+  - Clean output: health.nologin_bad_account_must_be_0 0, nologin.expected 6, nologin.recorded 1, nologin.refused 6, nologin.removed 1, ok.
+- Where it differs from your 06:50 steps:
+  - For the two PostgREST writes, the privilege wall answers first: authenticated has SELECT only on profiles and guardian_links, so it is 42501 'permission denied', not G1's own text. G1's trigger stays covered by pgTAP.
+  - E3 and E4 are not tried live: if either were broken, the try itself would make a login. The Edge tests cover them.
+  - Production is refused before any prompt. The session has only two write shapes, fixed in code: restProbe('status'|'link', uuid) and edgeProbe (status and one code word, never a body).
+- Tests: tsc clean; scripts/migration + scripts/import 327/327. The canary covers the clean run, a success at step 3 and at step 5 (204), other answers (a wrong code, a wrong status, a 500, 42P01, a 409 at step 6), an unlocked Auth user, a pupil that is not classless, a leftover pupil, three failed removals, a malformed E5 reply and a marked target. Production is refused on go-live day and at Christmas; real-data reaches the prompt. 12 mutants, all caught (one survived at first; the test now pins the step).
+- Runbooks (93d7481): R17 section 0 runs it on TEST before section 1, and RD1 and RD2 run it on the real-data DB before the first apply, each with "any other ending: post the output, do not run it again".
+- Also fixed: 1ee71c3 removes an unused helper that I left in a057a55's test (tsc TS6133), so re-check a057a55 with it.
+Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The first live run is on TEST (R17 section 0) or the real-data DB (RD1), each in its own window.
+Needs from you:
+- A review of 9cce34f.
+- Your call on production: E1-E4/G1 are also meant for production before the Monday load. I left production out, as your 06:50 said test|real-data. If you want it there, I'll add `--run` for the go-live window, as sweep-classless has.
