@@ -146,3 +146,18 @@ Same steps, with these differences:
   when changing password" on, leaked-password protection on, the inactivity timeout.
 
 On Saturday, only section 2 runs again (an incremental `db push` and the functions deploy), then section 4.
+
+Then, still on Saturday and before any real data, the no-login check runs on production once (MIGRATION_PLAN K17, rule 33;
+Claude 30 Sep 07:31). It asks you to retype the project ref, then the admin's email and password:
+
+```powershell
+node scripts/real-data-stack.mjs allow-production
+node scripts/migration/cli.ts nologin-check --target production --run D:\algth-realdata\migration\<latest run>
+node scripts/real-data-stack.mjs forbid-production
+```
+
+- It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending: no load on production. Post the
+  output to the team, and do not run it again.
+- It works only from 3 days before the run's go-live to the day before it.
+- It leaves audit rows for a synthetic pupil, 'Check Pupil' (ref `new:000000000000c4ec`), recorded and then removed with
+  reason undo. Those rows are the check's, not a real pupil's, and hold no personal data.
