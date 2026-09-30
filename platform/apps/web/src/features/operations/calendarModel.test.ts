@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { sessionTypeArgs, canMoveMySession, minutesOf, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
+import { sessionTypeArgs, canMoveMySession, moveMineArgs, moveMinePanel, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { SessionCalendar } from './SessionCalendar';
@@ -214,11 +214,27 @@ describe('R-M: a teacher moves their own meeting (MIGRATION_PLAN 7.4)', () => {
     expect(canMoveMySession(mine, undefined, null)).toBe(false);
     expect(canMoveMySession({ ...mine, status: 'cancelled' }, 't1', null)).toBe(false);
   });
-  it('keeps Starts within 7 days of the planned start and never before the cutover line, and reads the length', () => {
+  it('keeps Starts within 7 days of the start, and not before the cutover line when it is known', () => {
     expect(moveMineRange(mine.starts_at, undefined)).toEqual({ min: '2026-10-01T10:00', max: '2026-10-15T10:00' });
     expect(moveMineRange(mine.starts_at, '2026-10-05T17:00:00Z')).toEqual({ min: '2026-10-06T00:00', max: '2026-10-15T10:00' });
     expect(moveMineRange(mine.starts_at, 'not a date')).toEqual({ min: '2026-10-01T10:00', max: '2026-10-15T10:00' });
-    expect(minutesOf(mine)).toBe(90);
+  });
+  it('sends the meeting and the new start only, never a length (Claude 07:10 P2 #1)', () => {
+    const form = new Map<string, unknown>([['start', '2026-10-09T17:00'], ['minutes', '480']]);
+    expect(moveMineArgs('s1', form)).toEqual({ p_session: 's1', p_starts_at: '2026-10-09T10:00:00.000Z' });
+  });
+  it("shows the own teacher the panel, the report check, or its Retry, never nothing (Claude 07:10 web P3)", () => {
+    const done = (data: 'submitted' | 'approved' | null) => ({ isSuccess: true, isFetching: false, isError: false, data });
+    const loading = { isSuccess: false, isFetching: true, isError: false, data: undefined };
+    const failed = { isSuccess: false, isFetching: false, isError: true, data: undefined };
+    expect(moveMinePanel(mine, 't1', done(null))).toBe('move');
+    expect(moveMinePanel(mine, 't1', loading)).toBe('checking');
+    expect(moveMinePanel(mine, 't1', { ...done(null), isFetching: true })).toBe('checking');
+    expect(moveMinePanel(mine, 't1', failed)).toBe('retry');
+    expect(moveMinePanel(mine, 't1', { ...failed, isFetching: true })).toBe('checking');
+    for (const report of ['submitted', 'approved'] as const) expect(moveMinePanel(mine, 't1', done(report)), report).toBeNull();
+    for (const [session, user] of [[mine, 't2'], [mine, undefined], [{ ...mine, status: 'cancelled' }, 't1']] as const)
+      for (const check of [done(null), loading, failed]) expect(moveMinePanel(session, user, check)).toBeNull();
   });
   it("words move_my_session's own refusals", () => {
     const copy = { moveReportChanged: 'a', moveTeacherUnavailable: 'b', moveRoomUnavailable: 'c', moveLocked: 'd', moveBeforeCutover: 'e', sessionChanged: 'f',

@@ -1,4 +1,5 @@
 import type { Row } from './useOps';
+import { bangkokInputToIso } from './domain';
 
 /** Stable Gregorian keys regardless of the viewer's computer timezone. */
 export function bangkokDay(value: string | number | Date): string {
@@ -112,15 +113,22 @@ export function canMoveMySession(session: Row, userId: string | undefined, repor
   return session.status === 'scheduled' && typeof userId === 'string' && session.teacher_id === userId && report === null;
 }
 
-/** The Starts range for a teacher's move: 7 days either side of the planned start, never before the cutover line. */
+/**
+ * The Starts range for a teacher's move: 7 days either side of the meeting's start, and not before the cutover line
+ * when it is known. A teacher cannot read that line (ops_settings is admin-only), and the server counts the 7 days
+ * from the planned start before any move, so the server's refusal ('Move too far', 'Meeting before cutover') words
+ * the rest (Claude 30 Sep 07:10 web P3).
+ */
 export function moveMineRange(startsAt: string, cutoverAt: unknown): { min: string; max: string } {
   const start = Date.parse(startsAt), week = 7 * 86_400_000;
   const line = typeof cutoverAt === 'string' && Number.isFinite(Date.parse(cutoverAt)) ? Date.parse(cutoverAt) : Number.NEGATIVE_INFINITY;
   return { min: bangkokInput(new Date(Math.max(start - week, line)).toISOString()), max: bangkokInput(new Date(start + week).toISOString()) };
 }
 
-/** A meeting's length in whole minutes. */
-export const minutesOf = (session: Row) => Math.round((Date.parse(session.ends_at) - Date.parse(session.starts_at)) / 60_000);
+/** The move_my_session arguments from the teacher's form: the meeting and the new start. The length is never sent: it
+ *  sets the pay, so it stays the admin's (Claude 30 Sep 07:10 P2 #1). */
+export const moveMineArgs = (sessionId: string, form: { get(name: string): unknown }) =>
+  ({ p_session: sessionId, p_starts_at: bangkokInputToIso(String(form.get('start') ?? '')) });
 
 /** The set_session_type arguments from the type form (R-T): the meeting, its kind and its pay kind (Claude 06:21 web #6). */
 export const sessionTypeArgs = (sessionId: string, form: { get(name: string): unknown }) =>
@@ -139,6 +147,19 @@ export function typeErrorText(error: { code?: string; message?: string }, copy: 
 type ReportCheck = { isSuccess: boolean; isFetching: boolean; data?: 'submitted' | 'approved' | null };
 /** Only a fresh answer counts: while the check loads, refetches or failed, the report is unknown (Claude 30 Sep 03:13). */
 export const freshReport = (check: ReportCheck) => (check.isSuccess && !check.isFetching ? check.data ?? null : undefined);
+
+/**
+ * What the meeting's own teacher sees for 'Move this session' (R-M): the panel, the report check while it runs, or the
+ * check's Retry, so the panel never just disappears (Claude 30 Sep 07:10 web P3). Nothing for anyone else, for a
+ * meeting that is not scheduled, or once a report is submitted or approved.
+ */
+export function moveMinePanel(session: Row, userId: string | undefined, check: ReportCheck & { isError: boolean }): 'move' | 'checking' | 'retry' | null {
+  if (session.status !== 'scheduled' || typeof userId !== 'string' || session.teacher_id !== userId) return null;
+  if (check.isError && !check.isFetching) return 'retry';
+  const report = freshReport(check);
+  if (report === undefined) return 'checking';
+  return canMoveMySession(session, userId, report) ? 'move' : null;
+}
 
 /** update_session's refusals as the change panel words them; anything else falls back to the caller's wording. */
 export function moveErrorText(error: { code?: string; message?: string }, copy: Record<'moveReportChanged' | 'moveTeacherUnavailable'

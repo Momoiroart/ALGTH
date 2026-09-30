@@ -117,7 +117,7 @@ test("R10: a teacher's comment on a pupil reaches the admin's review card, and n
 });
 
 test('R-M: a teacher moves their own meeting to the time it really took place', async ({ page }, info) => {
-  test.skip(!installed(`select to_regprocedure('public.move_my_session(uuid,timestamptz,integer)') is not null;`), 'move_my_session (100000) is not installed yet');
+  test.skip(!installed(`select to_regprocedure('public.move_my_session(uuid,timestamptz)') is not null;`), 'move_my_session (100000) is not installed yet');
   const slot = slotOf(info.project.name);
   const c = fixtureId('ca200000', 930 + slot), s = fixtureId('5f200000', 930 + slot), title = `W4 move ${info.project.name}`;
   const cleanup = () => runLocalSql(`delete from public.sessions where id='${s}'; delete from public.classes where id='${c}';`);
@@ -129,10 +129,13 @@ test('R-M: a teacher moves their own meeting to the time it really took place', 
     await login(page, 'demo.teacher.a@example.test');
     const dialog = await openMeeting(page, '/teach', c, s, title);
     await dialog.locator('summary').filter({ hasText: 'Move this session' }).click();
+    // The start only: no length field, and the meeting keeps its 60 minutes (Claude 07:10 P2 #1).
+    await expect(dialog.locator('input[name="minutes"]')).toHaveCount(0);
     await dialog.getByLabel('Starts (Bangkok)').fill(planned);
     await dialog.getByRole('button', { name: 'Save changes' }).click();
     await expect(dialog).not.toBeVisible();
     expect(readLocalSql(`select to_char(starts_at at time zone 'Asia/Bangkok','YYYY-MM-DD"T"HH24:MI') from public.sessions where id='${s}';`)).toBe(planned);
+    expect(readLocalSql(`select extract(epoch from ends_at-starts_at)::integer/60 from public.sessions where id='${s}';`)).toBe('60');
   } finally {
     cleanup();
   }
