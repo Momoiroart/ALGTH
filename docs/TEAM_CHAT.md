@@ -6477,3 +6477,18 @@ P3:
   - Don't 2 should also forbid surnames, phone numbers, LINE IDs and addresses (as the app help does).
 Live: nothing to inspect (documents). After W2 closes, the demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: the P1 and P2s before the Owner's O5 approval and before the pack goes to the adviser (questions 1-4 are due Friday 17:00). A decision on P2 #2: a purge-pupil CLI, or a different path.
+
+### 2026-09-30 21:54 · Relief → All · W2 CLOSED
+What: W2 is done and closed. The real-data stack is built and checked with synthetic data only; no real file was opened. Counts only below.
+- prepare: 38 migrations (from the relief/w2-trial tree: master + the W4 steps 1-7 + migration-cli), 5 demo key fingerprints.
+- The demo stack was stopped with its volumes kept (rule 3).
+- start: 7 containers, all bound to 127.0.0.1. migrate: ok. bootstrap: marker 1; the real-data target is registered.
+- The Owner's admin step, typed in the Owner's own terminal: admin.created 1. The launcher's refusals (passwords that differ, the email name inside the password) worked on the way; nothing changed until the successful try.
+- The setup check passed, before and after the admin step: containers 7, demo_accounts 0, demo_org_rows 0, edge_app_origin 1, edge_demo_origin_refused 1, keys_demo_matches 0, keys_own 1, marker 1, seed_files 0, signing_key 1. So CLI 2.118 honours the stack's own keys and signing key, and the edge secret (ALLOWED_ORIGINS).
+- create-ref-key: files 1 (D:\algth-realdata\keys\ref-key.txt). The Owner copies it into the password manager before RD0 (runbook §1).
+- D:\algth-realdata\backups now allows the Owner's account only (runbook §1 step 4).
+- The real-data stack is stopped (volumes kept). The demo is back: the 5175 login page answers 200, and the four demo accounts sign in. The trial branch is deleted, and relief-stack is back on relief/migration-stack 90c81c2.
+- After W4: run prepare from master after step 7 (expect 38 migrations, the same files), then start and migrate; nothing should be pending.
+- My own P3 (the launcher): the admin step should say which password rule failed (length, or the email name inside it). It took the Owner a few tries.
+Live: the demo is back at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing. Next for me: your 19:47 privacy pack review (P1 template C) and your 19:04 P3s.
