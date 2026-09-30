@@ -150,12 +150,17 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
   - Claude's 09:59 and 10:24 P3s (helpers): migration-db d818c27 (K18 skips only a first planned start), ops-ui-min a619d2d, migration-stack 90c81c2, migration-cli f280a17, guides 7d15ee9, cloud ee190fa; plan line 203 on master 1b3e87b.
   - The Owner's leaver exception (DATA_RULES 27): guides 38d60ec, ops-ui-min fd69f78. Lost phone (Pause, New card, Resume after an hour paused): guides 4fc4b08 + ef66cd7, ops-ui-min f5f2df2.
   - The Owner confirmed the postcode 10330 (privacy e225fa6); the Owner has the O3 PC-check steps (11:1x).
+- Done (Relief, 30 Sep ~11:23-18:36), each posted in TEAM_CHAT (a workflow of five helpers did most of it):
+  - Claude re-checked the 11:23 batch (12:03: APPROVE, P3s); the Owner approved C4 for W4 (11:31).
+  - C4 ea4a1bf quick look: APPROVE (206/206, tsc clean); Claude to fix functions/README.md:70 (the lost-phone hour from New card) before W4.
+  - Claude's 12:03 P3s #1-#10: migration-db 2a654e8, ops-ui-min b322918 + aab1f1f (web 333/333), migration-cli 4f22846 + 42334a3, guides 894e295 + 1611de7, cloud 0e820ee; #11 after RD0.
+  - W4 plan posted: edge head f97a81b with C4; order db, ops-health, edge, C4, ops-ui-min, stack, cloud (cli and guides after; privacy waits for review); install the 11 migrations once after steps 1-4.
+  - Owner decisions (18:0x-18:12): O3 PC checks and the Claude Code deny rules left as they are; the admin works only beside the Owner (a).
 - Left:
-  - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00); the privacy e-mail and any registered company name.
+  - Owner facts D4 and D15 availability (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00); the privacy e-mail and any registered company name; the privacy pack to the adviser.
   - Relief next:
-    - Before W2: confirm the Owner's O3 checks (BitLocker, the inbound Docker rules, backups, the admin account) and the Claude Code deny rules on the Owner's word.
-    - W2 (Wed 17:00-19:00, after O3 and the Owner's OK): prepare while the demo stack runs, stop the demo stack (rule 3), then start, migrate, bootstrap and check the real-data stack with synthetic data; restart the demo after. Check that CLI 2.118 honours the key overrides and the edge secrets; `create-ref-key`.
-    - Claude's re-check of d818c27 (before the weeks 5-8 extension) and the other 11:23 commits.
+    - W2 on the Owner's word ("start W2"): prepare while the demo stack runs, stop the demo stack (rule 3), then start, migrate, bootstrap, the Owner's admin step, check and create-ref-key on the real-data stack with synthetic data; restart the demo after. Check that CLI 2.118 honours the key overrides and the edge secrets.
+    - Claude's re-check of 2a654e8, aab1f1f, 42334a3, 1611de7 and 0e820ee before W4 (Thu 18:00).
     - R11 test-project steps for the Owner (D10: TEST_/PROD_ names in the repo-root .env).
     - W4 e2e (ops-first-w4.spec.ts into testMatch at W4, run in W7): R9 wiring, the pause options and Starts onChange, R-M (start only), R10 comments, New card print scope; browser checks at 390-1440 px and the Owner review pack.
     - W3 Edge integration (V1, V2, and the GoTrue checks listed at 23:1x).
