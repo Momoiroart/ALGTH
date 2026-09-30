@@ -109,7 +109,7 @@ export const opsEn = {
   pendingError: 'Could not check who still has a card password.',
   newCardErrors: {
     notEligible: 'This account cannot get a new card here.',
-    notConfirmed: 'Not confirmed. The old password may still work, and the teacher stays in the list above. Press New card again.',
+    notConfirmed: (name: string) => `Not confirmed for ${name}. The old password may still work. Press New card again.`,
     tryAgain: 'A password change is in progress for this account. Try again in a minute.',
     adminOnly: 'Only an admin can give a new card.',
     mfa: 'Confirm your sign-in with your authenticator code first, then try again.',

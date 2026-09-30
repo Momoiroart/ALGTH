@@ -18,6 +18,7 @@ export function TeacherAccounts({ onCreated }: { onCreated?: () => unknown }) {
   const [error, setError] = useState('');
   const [card, setCard] = useState<TeacherCard | null>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
+  const summary = useRef<HTMLElement>(null);
   const actor = useRef(auth.session?.user.id);
   actor.current = auth.session?.user.id;
   const mounted = useRef(true);
@@ -27,7 +28,7 @@ export function TeacherAccounts({ onCreated }: { onCreated?: () => unknown }) {
   if (!auth.roles.includes('admin')) return null;
 
   return <details className="ops-panel teacher-accounts">
-    <summary>{copy.title}</summary>
+    <summary ref={summary}>{copy.title}</summary>
     <p className="ops-muted" id={`${id}-help`}>{copy.help}</p>
     <form aria-describedby={`${id}-help`} aria-busy={busy} onSubmit={async (event) => {
       event.preventDefault();
@@ -69,6 +70,7 @@ export function TeacherAccounts({ onCreated }: { onCreated?: () => unknown }) {
     </form>
     {error && <p role="alert" ref={errorRef} tabIndex={-1} className="ops-flag">{error}</p>}
     {card && <StaffCardView card={card} heading={copy.created} help={copy.cardHelp}
-      labels={{ email: copy.email, password: copy.initialPassword, print: copy.print, clear: copy.clear }} onClear={() => setCard(null)} />}
+      labels={{ email: copy.email, password: copy.initialPassword, print: copy.print, clear: copy.clear }}
+      onClear={() => { setCard(null); summary.current?.focus(); }} />}
   </details>;
 }

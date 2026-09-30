@@ -40,23 +40,57 @@ export const canGiveNewCard = (ready: boolean, row: { self: boolean; isAdmin: bo
  * One New card request: the body is the teacher's ID only, and the answer counts only as a whole card for that teacher.
  * Anything else is not confirmed (the password may have changed); a refusal gets its own words.
  */
-export async function requestNewCard(call: (name: string, body: Record<string, unknown>) => Promise<unknown>, userId: string, copy: OpsCopy)
+export async function requestNewCard(call: (name: string, body: Record<string, unknown>) => Promise<unknown>, userId: string, copy: OpsCopy, name: string)
   : Promise<{ card: StaffCard } | { error: string }> {
   try {
     const reply = await call('reset-staff-password', { user_id: userId }) as { card?: unknown } | null;
     const card = reply?.card;
-    return isStaffCard(card) && card.user_id === userId ? { card } : { error: copy.newCardErrors.notConfirmed };
+    return isStaffCard(card) && card.user_id === userId ? { card } : { error: copy.newCardErrors.notConfirmed(name) };
   } catch (error) {
-    return { error: newCardErrorText((error as { code?: unknown } | null)?.code, copy) };
+    return { error: newCardErrorText((error as { code?: unknown } | null)?.code, copy, name) };
   }
 }
 
+/** The New card panel's state (Claude 30 Sep 08:39 P3 #1): whose card is being made, the card shown once, the error. */
+export type NewCardState = { busy: string | null; card: (StaffCard & { name: string }) | null; error: string };
+export const NO_NEW_CARD: NewCardState = { busy: null, card: null, error: '' };
+export type NewCardAction = { type: 'start'; userId: string } | { type: 'finish'; result: { card: StaffCard } | { error: string }; name: string }
+  | { type: 'clear' } | { type: 'actorChanged' };
+export function newCardReducer(state: NewCardState, action: NewCardAction): NewCardState {
+  switch (action.type) {
+    // A new request forgets the last card and error, so two passwords are never on screen together.
+    case 'start': return { busy: action.userId, card: null, error: '' };
+    case 'finish': return 'card' in action.result ? { busy: null, card: { ...action.result.card, name: action.name }, error: '' }
+      : { busy: null, card: null, error: action.result.error };
+    case 'clear': return { ...state, card: null };
+    // Another admin signed in: nothing of the last one's stays.
+    case 'actorChanged': return NO_NEW_CARD;
+  }
+}
+
+/**
+ * One New card, start to finish (08:39 P3 #1): nothing while another runs or when the confirm is declined; the answer
+ * is kept only while the same admin is signed in; the pending list is read again either way.
+ */
+export async function runNewCard(deps: {
+  state: NewCardState; confirm: (text: string) => boolean; call: (name: string, body: Record<string, unknown>) => Promise<unknown>;
+  dispatch: (action: NewCardAction) => void; refetch: () => unknown; actorNow: () => string | undefined; copy: OpsCopy;
+}, userId: string, name: string): Promise<void> {
+  if (deps.state.busy !== null || !deps.confirm(deps.copy.newCardConfirm(name))) return;
+  const requester = deps.actorNow();
+  deps.dispatch({ type: 'start', userId });
+  const result = await requestNewCard(deps.call, userId, deps.copy, name);
+  deps.dispatch(deps.actorNow() === requester ? { type: 'finish', result, name } : { type: 'actorChanged' });
+  void deps.refetch();
+}
+
 /** reset-staff-password's refusals, as the staff panel words them (Claude 07:46 REQUEST #3); the server's text never shows. */
-export function newCardErrorText(code: unknown, copy: OpsCopy): string {
+export function newCardErrorText(code: unknown, copy: OpsCopy, name: string): string {
   switch (code) {
     case 'account_not_eligible': return copy.newCardErrors.notEligible;
-    // A failed Auth step, or no answer at all: the password may have changed, and the teacher stays in the list.
-    case 'operation_failed': case 'edge_failed': return copy.newCardErrors.notConfirmed;
+    // A failed Auth step, or no answer at all: the password may have changed (08:39 P3 #2: named, and no promise about
+    // the list).
+    case 'operation_failed': case 'edge_failed': return copy.newCardErrors.notConfirmed(name);
     case 'try_again': return copy.newCardErrors.tryAgain;
     case 'admin_required': return copy.newCardErrors.adminOnly;
     case 'mfa_required': return copy.newCardErrors.mfa;

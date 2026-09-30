@@ -1,4 +1,6 @@
 .staff-card { min-width: 0; }
+/* One column, so the email and password are never squeezed into a narrow cell (Claude 08:39 P3 #5). */
+.ops-cards.staff-card > div { grid-template-columns: minmax(0, 1fr); }
 .staff-card article { min-width: 0; }
 .staff-card span, .staff-card code { overflow-wrap: anywhere; word-break: break-word; }
 .staff-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
@@ -9,10 +11,12 @@
 .ops-staff-pending ul { margin: 0; padding-left: 20px; }
 .ops-staff-pending li { line-height: 1.5; }
 
-/* Only the card prints, even inside a panel the page's print rule hides: every element that neither holds nor is
-   inside the card is left out, and the panel that holds it is put back. Its buttons stay hidden (.ops-cards button). */
+/* Only the card whose Print was pressed (data-print) prints, even inside a panel the page's print rule hides: every
+   element that neither holds nor is inside it is left out, and the panel that holds it is put back. Its buttons stay
+   hidden (.ops-cards button). Without a marked card, the page prints as before (the pupils' cards). */
 @media print {
-  body:has(.staff-card) *:not(:has(.staff-card)):not(.staff-card):not(.staff-card *) { display: none !important; }
-  body:has(.staff-card) .ops-page > :has(.staff-card), body:has(.staff-card) .ops-workspace > :has(.staff-card) { display: block !important; }
-  .staff-card { border: 1px solid #000; break-inside: avoid; }
+  body:has(.staff-card[data-print]) *:not(:has(.staff-card[data-print])):not(.staff-card[data-print]):not(.staff-card[data-print] *) { display: none !important; }
+  body:has(.staff-card[data-print]) .ops-page > :has(.staff-card[data-print]),
+  body:has(.staff-card[data-print]) .ops-workspace > :has(.staff-card[data-print]) { display: block !important; }
+  .ops-cards.staff-card[data-print] { border: 1px solid #000; break-inside: avoid; }
 }

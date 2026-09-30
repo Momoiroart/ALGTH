@@ -99,7 +99,8 @@ test("R10: a teacher's comment on a pupil reaches the admin's review card, and n
     const form = page.locator('details.ops-panel').filter({ hasText: title }).first();
     await expect(form).toBeVisible();
     await form.locator('details.report-comments summary').click();
-    await form.getByLabel('W4 Pupil').fill(comment);
+    // The box is 'Comment on {name}', apart from the pupil's attendance box (Claude 07:10 R10 P3).
+    await form.getByLabel('Comment on W4 Pupil').fill(comment);
     await form.getByRole('button', { name: 'Submit for approval' }).click();
     await expect(page.locator('.ops-message')).toHaveText('Saved');
     await page.locator('.account-signout').click();
@@ -159,6 +160,45 @@ test("calendar: Starts takes the cutover minimum only once changed (05:07 web P3
     await expect(starts).not.toHaveAttribute('min', /.+/);
     await starts.fill(cutover.replace(/T\d\d:\d\d$/, 'T00:00'));
     await expect(starts).toHaveAttribute('min', cutover);
+  } finally {
+    cleanup();
+  }
+});
+
+test('New card: Print prints only its own card, never the other card or the page (C4; Claude 08:39 P2)', async ({ page }, info) => {
+  test.skip(!installed(`select to_regprocedure('public.staff_password_pending()') is not null;`), 'C4 (050000) is not installed yet');
+  // A teacher made with 'Create a teacher account', never a shared demo teacher: New card replaces the password.
+  const email = `w4.newcard.${info.project.name}@example.test`, name = `W4 New Card ${info.project.name}`;
+  const cleanup = () => runLocalSql(`delete from auth.users where email='${email}';`);
+  cleanup();
+  try {
+    await login(page, 'demo.admin.a@example.test');
+    await page.goto('/admin/classes');
+    const accounts = page.locator('details.teacher-accounts');
+    await accounts.locator('summary').click();
+    await accounts.getByLabel('Teacher name').fill(name);
+    await accounts.getByLabel('Teacher email').fill(email);
+    await accounts.getByRole('button', { name: 'Create teacher' }).click();
+    const first = accounts.locator('.staff-card');
+    await expect(first).toBeVisible();
+    const panel = page.locator('details.ops-panel').filter({ has: page.getByText('Teacher accounts', { exact: true }) });
+    await panel.locator('summary').click();
+    page.on('dialog', (dialog) => { void dialog.accept(); });
+    await panel.locator('li').filter({ hasText: name }).getByRole('button', { name: 'New card' }).click();
+    const second = panel.locator('.staff-card');
+    await expect(second).toBeVisible();
+    // Printing is stubbed so the mark stays; the print media then shows only the marked card.
+    await page.evaluate(() => { window.print = () => undefined; });
+    await second.getByRole('button', { name: 'Print card' }).click();
+    await page.emulateMedia({ media: 'print' });
+    await expect(second).toBeVisible();
+    await expect(first).toBeHidden();
+    await expect(page.locator('.ops-tabs')).toBeHidden();
+    // When printing ends the mark goes, and the page prints as before: no teacher card in it.
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await expect(second).toBeHidden();
+    await expect(first).toBeHidden();
+    await page.emulateMedia({ media: 'screen' });
   } finally {
     cleanup();
   }

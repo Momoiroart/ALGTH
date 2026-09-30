@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
@@ -10,7 +10,7 @@ import { workflowTh } from '../../i18n/workflow.th';
 import './workflow.css';
 import { TeacherAccounts } from './TeacherAccounts';
 import { StaffCardView } from './StaffCard';
-import { canGiveNewCard, pendingRows, pendingView, requestNewCard, type StaffCard } from './staffCards';
+import { canGiveNewCard, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard } from './staffCards';
 import { DeclineClassDialog } from './DeclineClassDialog';
 import {
   addPupilWithoutLogin, branchesOf, classLabel, dateRange, describedByFor, freezeConfirmText, freezeFailureText, isAlgonova, matchesClass, NO_FILTER, pupilChoice, shortRef, teacherIncomeShown, weeklyText,
@@ -34,14 +34,15 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     queryKey: ['staff-password-pending', auth.profile?.org_id], enabled: admin, staleTime: 0, retry: false,
     queryFn: async () => { const result = await rpc('staff_password_pending', {}); if (result.error) throw result.error; return pendingRows(result.data); },
   });
-  const [staffCard, setStaffCard] = useState<(StaffCard & { name: string }) | null>(null);
-  const [newCardError, setNewCardError] = useState('');
-  const [newCardBusy, setNewCardBusy] = useState<string | null>(null);
+  const [newCard, dispatchNewCard] = useReducer(newCardReducer, NO_NEW_CARD);
   const newCardErrorRef = useRef<HTMLParagraphElement>(null);
+  const staffSummary = useRef<HTMLElement>(null);
+  const pendingHeading = useRef<HTMLHeadingElement>(null);
+  const [pendingRetried, setPendingRetried] = useState(false);
   const staffActor = useRef(auth.session?.user.id);
   staffActor.current = auth.session?.user.id;
-  useEffect(() => { setStaffCard(null); setNewCardError(''); }, [auth.session?.user.id]);
-  useEffect(() => { if (newCardError) newCardErrorRef.current?.focus(); }, [newCardError]);
+  useEffect(() => { dispatchNewCard({ type: 'actorChanged' }); }, [auth.session?.user.id]);
+  useEffect(() => { if (newCard.error) newCardErrorRef.current?.focus(); }, [newCard.error]);
   const copy = useOpsCopy();
   const locale = auth.locale;
   const [params] = useSearchParams();
@@ -214,32 +215,25 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   };
   // New card (C4; Claude 30 Sep 07:46 REQUEST): the confirm names the teacher, and the card shows once, in this
   // component's state only. The pending list is reloaded after each New card and each new teacher account.
-  const giveNewCard = async (userId: string, name: string) => {
-    if (newCardBusy !== null || !window.confirm(copy.newCardConfirm(name))) return;
-    const requester = auth.session?.user.id;
-    setNewCardBusy(userId); setNewCardError(''); setStaffCard(null);
-    const result = await requestNewCard(edge, userId, copy);
-    if (staffActor.current === requester) {
-      if ('card' in result) setStaffCard({ ...result.card, name }); else setNewCardError(result.error);
-    }
-    setNewCardBusy(null);
-    void pending.refetch();
-  };
+  const giveNewCard = (userId: string, name: string) => runNewCard({ state: newCard, confirm: (text) => window.confirm(text), call: edge,
+    dispatch: dispatchNewCard, refetch: () => pending.refetch(), actorNow: () => staffActor.current, copy }, userId, name);
   const pendingShown = pendingView(pending);
+  // After a Retry that worked, focus goes to the list's heading (Claude 08:39 P3 #6).
+  useEffect(() => { if (pendingRetried && pendingShown === 'list') { pendingHeading.current?.focus(); setPendingRetried(false); } }, [pendingRetried, pendingShown]);
   // Teacher accounts (Claude 30 Sep 03:13 R14 P2 #2; DATA_RULES 27): a teacher who leaves or loses a phone is paused the
   // same day. freeze-account refuses the admin's own account, so that row has no buttons.
   const staff = data.profiles.filter((p) => ['active', 'frozen'].includes(p.status) && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'))
     .sort((a, b) => String(a.display_name ?? '').localeCompare(String(b.display_name ?? ''), 'th'));
   const staffPanel = admin && staff.length > 0 ? (
     <details className="ops-panel">
-      <summary>{copy.staffAccounts}</summary>
+      <summary ref={staffSummary}>{copy.staffAccounts}</summary>
       <p className="ops-muted ops-staff-help">{copy.staffAccountsHelp}</p>
       <p className="ops-muted ops-staff-help">{copy.staffLostPhoneHelp}</p>
       {pendingShown === 'loading' && <p role="status" className="ops-muted ops-staff-help">{copy.pendingLoading}</p>}
       {pendingShown === 'retry' && <div role="alert" className="ops-flag ops-staff-pending"><p>{copy.pendingError}</p>
-        <button type="button" onClick={() => void pending.refetch()}>{copy.retry}</button></div>}
+        <button type="button" onClick={() => { setPendingRetried(true); void pending.refetch(); }}>{copy.retry}</button></div>}
       {pendingShown === 'list' && <section className="ops-staff-pending" aria-labelledby={`${ids}-pending`}>
-        <h3 id={`${ids}-pending`}>{copy.pendingTitle(pending.data!.length)}</h3>
+        <h3 id={`${ids}-pending`} ref={pendingHeading} tabIndex={-1}>{copy.pendingTitle(pending.data!.length)}</h3>
         {pending.data!.length > 0 && <ul>{pending.data!.map((row) => <li key={row.user_id}>{row.display_name}</li>)}</ul>}
       </section>}
       <ul className="ops-staff-list">
@@ -253,11 +247,12 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
               <span><strong>{p.display_name}</strong> <span className="ops-badge" data-status={paused ? 'paused' : 'active'}>{paused ? copy.frozen : copy.accountActive}</span>
                 {isAdmin && <> <span className="ops-badge" data-status="admin">{copy.adminBadge}</span></>}</span>
               {!self && !isAdmin && <div className="ops-student-actions" role="group" aria-label={`${copy.actions}: ${p.display_name}`}>
-                {canGiveNewCard(pending.isSuccess, { self, isAdmin }) && <button type="button" disabled={newCardBusy !== null}
-                  onClick={() => void giveNewCard(p.id, String(p.display_name ?? ''))}>{newCardBusy === p.id ? copy.newCardBusy : copy.newCard}</button>}
-                <button type="button" onClick={() => toggleFreeze(p.id, !paused)}>{paused ? copy.unfreeze : copy.freeze}</button>
+                {canGiveNewCard(pending.isSuccess, { self, isAdmin }) && <button type="button" disabled={newCard.busy !== null}
+                  onClick={() => void giveNewCard(p.id, String(p.display_name ?? ''))}>{newCard.busy === p.id ? copy.newCardBusy : copy.newCard}</button>}
+                {/* No pause or resume while a new card is being made (Claude 08:39 P3 #6). */}
+                <button type="button" disabled={newCard.busy !== null} onClick={() => toggleFreeze(p.id, !paused)}>{paused ? copy.unfreeze : copy.freeze}</button>
                 {paused && <span className="ops-pause-again">
-                  <button type="button" className="ops-quiet" aria-describedby={`${ids}-staff-again-${p.id}`} onClick={() => toggleFreeze(p.id, true)}>{copy.pauseAgain}</button>
+                  <button type="button" className="ops-quiet" disabled={newCard.busy !== null} aria-describedby={`${ids}-staff-again-${p.id}`} onClick={() => toggleFreeze(p.id, true)}>{copy.pauseAgain}</button>
                   <small id={`${ids}-staff-again-${p.id}`} className="ops-muted">{copy.pauseAgainStaffHelp}</small>
                 </span>}
               </div>}
@@ -265,9 +260,10 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           );
         })}
       </ul>
-      {newCardError && <p ref={newCardErrorRef} tabIndex={-1} role="alert" className="ops-flag">{newCardError}</p>}
-      {staffCard && <StaffCardView card={staffCard} heading={copy.newCardDone(staffCard.name)} help={copy.newCardHelp}
-        labels={{ email: copy.cardEmail, password: copy.cardPassword, print: copy.printCard, clear: copy.clearCard }} onClear={() => setStaffCard(null)} />}
+      {newCard.error && <p ref={newCardErrorRef} tabIndex={-1} role="alert" className="ops-flag">{newCard.error}</p>}
+      {newCard.card && <StaffCardView card={newCard.card} heading={copy.newCardDone(newCard.card.name)} help={copy.newCardHelp}
+        labels={{ email: copy.cardEmail, password: copy.cardPassword, print: copy.printCard, clear: copy.clearCard }}
+        onClear={() => { dispatchNewCard({ type: 'clear' }); staffSummary.current?.focus(); }} />}
     </details>
   ) : null;
   // Keyed, like the finder and the new-class form, so React keeps each by identity in both paths (Claude 04:25 #5).
