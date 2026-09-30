@@ -54,7 +54,7 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 | ย้ายข้อมูลจากระบบเดิมให้ถูกต้องและไม่ซ้ำซ้อน | อีเมล ชื่อที่แสดง รหัสอ้างอิงจากระบบเดิม | ประโยชน์โดยชอบด้วยกฎหมายของโรงเรียน (มาตรา 24 (5)) |
 | ดูแลความปลอดภัยของระบบ ตรวจสอบย้อนหลัง และแก้ปัญหาการใช้งาน | บันทึกการดำเนินการ บันทึกการเข้าสู่ระบบและข้อมูลทางเทคนิค | ประโยชน์โดยชอบด้วยกฎหมายของโรงเรียน (มาตรา 24 (5)) |
 
-อีเมลที่ใช้เข้าสู่ระบบและชื่อที่แสดงของท่านจำเป็นสำหรับบัญชีของท่าน หากไม่มีข้อมูลนี้ ท่านจะรายงานคลาสที่สอนในระบบไม่ได้ และโรงเรียนจะจัดเตรียมค่าสอนของคลาสเหล่านั้นไม่ได้ [adviser confirms: s.23(2)]
+อีเมลที่ใช้เข้าสู่ระบบและชื่อที่แสดงของท่านจำเป็นสำหรับบัญชีของท่าน หากไม่มีข้อมูลนี้ ท่านจะรายงานคลาสที่สอนในระบบไม่ได้ และโรงเรียนจะจัดเตรียมค่าสอนของคลาสเหล่านั้นในระบบไม่ได้ [adviser confirms: s.23(2)]
 
 โรงเรียนไม่ขายข้อมูลของท่าน ไม่นำไปใช้เพื่อการตลาด และไม่ใช้การตัดสินใจโดยอัตโนมัติที่มีผลต่อท่าน การอนุมัติรายงานและการจ่ายค่าสอนพิจารณาโดยบุคคลเสมอ
 
@@ -150,7 +150,7 @@ We do **not** put your phone number, age, education, bank details or address int
 | Move records from the old system accurately, without duplicates | Email, display name, old-system reference | The school's legitimate interests (s.24(5)) |
 | Keep the platform secure, keep audit records and fix problems | Audit, sign-in and technical records | The school's legitimate interests (s.24(5)) |
 
-Your login email and display name are needed for your account. Without them you cannot report classes in the platform, and pay for those classes cannot be prepared. [adviser confirms: s.23(2)]
+Your login email and display name are needed for your account. Without them you cannot report classes in the platform, and pay for those classes cannot be prepared in the platform. [adviser confirms: s.23(2)]
 
 We do not sell your data, use it for marketing or make automated decisions about you. People approve reports and decide pay.
 

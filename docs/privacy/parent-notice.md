@@ -50,7 +50,7 @@ Algorithmics Thailand ขอขอบพระคุณที่ไว้วา�
 | จัดคลาสและตารางเรียน บันทึกการเข้าเรียน และให้ครูติดตามการเรียนของบุตรหลาน | จำเป็นเพื่อปฏิบัติตามสัญญาการเรียนที่ท่านทำไว้กับโรงเรียน (มาตรา 24 (3)) และประโยชน์โดยชอบด้วยกฎหมายของโรงเรียน (มาตรา 24 (5)) |
 | ดูแลคุณภาพการสอน บริหารคลาส และย้ายข้อมูลจากระบบเดิมให้ถูกต้อง | ประโยชน์โดยชอบด้วยกฎหมายของโรงเรียน (มาตรา 24 (5)) |
 
-ชื่อที่แสดงและคลาสของบุตรหลานเป็นข้อมูลที่จำเป็นต่อการจัดการเรียนการสอนและการบันทึกการเข้าเรียน [adviser confirms: s.23(2)]
+ชื่อที่แสดงและคลาสของบุตรหลานเป็นข้อมูลที่จำเป็นต่อการจัดการเรียนการสอน หากไม่มีข้อมูลนี้ โรงเรียนจะไม่สามารถจัดบุตรหลานเข้าคลาสหรือบันทึกการเข้าเรียนได้ [adviser confirms: s.23(2)]
 
 โรงเรียนไม่ขายข้อมูล ไม่นำไปใช้เพื่อการตลาด และไม่ใช้การตัดสินใจโดยอัตโนมัติเกี่ยวกับบุตรหลาน
 
@@ -127,7 +127,7 @@ For now your child has no login. Their record cannot be used to sign in, so nobo
 | Run your child's classes and schedule, record attendance, and let teachers follow their learning | Needed for the education contract you made with the school (s.24(3)), and the school's legitimate interests (s.24(5)) |
 | Look after teaching quality, manage classes, and move records from the old system accurately | The school's legitimate interests (s.24(5)) |
 
-Your child's display name and class are needed to run the class and record attendance. [adviser confirms: s.23(2)]
+Your child's display name and class are needed to run the class. Without them the school cannot place your child in a class or record attendance. [adviser confirms: s.23(2)]
 
 We do not sell the data, use it for marketing or make automated decisions about your child.
 
@@ -172,13 +172,13 @@ Date of notice: [notice date]
 **ภาษาไทย**
 
 เรียน ท่านผู้ปกครอง
-ตั้งแต่วันอังคารที่ 6 ตุลาคม 2569 ครูของ Algorithmics Thailand จะบันทึกการเข้าเรียนในระบบเว็บของโรงเรียนเอง ระบบจะเก็บเพียงชื่อเล่นหรือชื่อจริงของบุตรหลาน (ไม่มีนามสกุล) คลาสที่เรียน การเข้าเรียน และความเห็นของครู โดยยังไม่เก็บข้อมูลของผู้ปกครอง ท่านไม่ต้องดำเนินการใด ๆ เพิ่มเติม รายละเอียดทั้งหมดอยู่ในประกาศความเป็นส่วนตัวที่ [where the full parent notice is published] หากมีข้อสงสัย โปรดติดต่อ 092 753 5000 หรือ [privacy contact email]
+ตั้งแต่วันอังคารที่ 6 ตุลาคม 2569 ครูของ Algorithmics Thailand จะบันทึกการเข้าเรียนในระบบเว็บของโรงเรียนเอง ระบบจะเก็บชื่อเล่นหรือชื่อจริงของบุตรหลาน (ไม่มีนามสกุล) คลาสที่เรียน การเข้าเรียน และความเห็นของครู โดยยังไม่เก็บข้อมูลของผู้ปกครอง ท่านไม่ต้องดำเนินการใด ๆ เพิ่มเติม รายละเอียดทั้งหมดอยู่ในประกาศความเป็นส่วนตัวที่ [where the full parent notice is published] หากมีข้อสงสัย โปรดติดต่อ 092 753 5000 หรือ [privacy contact email]
 ขอขอบพระคุณ
 Algorithmics Thailand
 
 **English**
 
 Dear parents,
-From Tuesday 6 October 2026, Algorithmics Thailand teachers will record attendance in the school's own web platform. It keeps only your child's nickname or first name (no surname), their class, attendance and teachers' comments, and no parent details. You do not need to do anything. The full privacy notice is at [where the full parent notice is published]. Questions: 092 753 5000 or [privacy contact email].
+From Tuesday 6 October 2026, Algorithmics Thailand teachers will record attendance in the school's own web platform. It keeps your child's nickname or first name (no surname), their class, attendance and teachers' comments, but no parent details. You do not need to do anything. The full privacy notice is at [where the full parent notice is published]. Questions: 092 753 5000 or [privacy contact email].
 Thank you,
 Algorithmics Thailand

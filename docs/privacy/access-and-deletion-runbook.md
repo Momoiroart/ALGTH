@@ -20,10 +20,11 @@ For requests to see, correct or delete a person's data, and for objection, restr
 | PDPA adviser | Hard cases: refusals, objections, portability, the originals and the old Google system |
 
 ## Steps
-1. **Receive (day 0).** Give the request a number in the one format the platform accepts, DR-YYYY-NNN (DR-2026-001, DR-2026-002, ...). A pupil purge made for a request carries this number; an undo carries none. In the private request log write: number, date received, due date (day 0 + 30), type, who asked (for a pupil: the parent's or guardian's relationship to the child), how they asked, the identity check, actions, reply date.
+1. **Receive (day 0).** Give the request a number in the one format the platform accepts, DR-YYYY-NNN (DR-2026-001, DR-2026-002, ...). A pupil purge made for a request carries this number; an undo carries none. For a leaver's purge (retention T3), see "Deletion: roster pupil". In the private request log write: number, date received, due date (day 0 + 30), type, who asked (for a pupil: the parent's or guardian's relationship to the child), how they asked, the identity check, actions, reply date.
 2. **Acknowledge** with template A.
 3. **Check identity** by [identity check for requests]. Staff: from their login email, or in person. Parents: the adviser confirms how to check that they are the child's parent or guardian (adviser question 6). If identity cannot be confirmed, tell the requester what is needed.
-4. **Find the records.** The admin finds the person in the admin screens. For a pupil's deletion, the Owner finds the pupil's profile ID (a UUID) on the school PC only, for example in the Supabase dashboard: Table Editor, table `profiles`, filter by the display name, and take the `id` of the row whose status is `roster_only`. If more than one pupil has that name, match the class in `class_members` (`student_id`, `class_id`). The ID goes only into the private request log; no agent ever sees it.
+4. **Find the records.** The admin finds the person in the admin screens. For a pupil's deletion, the Owner finds the pupil's profile ID (a UUID) on the school PC only, for example in the Supabase dashboard: Table Editor, table `profiles`, filter by the display name, and take the `id` of the row whose status is `roster_only`. If more than one pupil has that name, match the class in `class_members` (`student_id`, `class_id`). The ID goes only into the private logs (request log, purge log) and the purge command. Never paste it anywhere else: not into chat, email, the repo or another file. No agent ever sees it.
+   - Before the purge (pupil deletion, step 2), the Owner also writes in the private request log the pupil's class IDs (`class_members.class_id`) and whether any report of those classes had a total of 1 (`teaching_logs.total`). The purge removes the memberships, so this cannot be looked up afterwards. Template C's attendance sentence (a one-pupil class or not) comes from this note.
 5. **Act** by type (below).
 6. **Check every place** in "Where a person's data can remain".
 7. **Reply** with template B, C or D through [approved channel for replies and copies]; log the date.
@@ -42,27 +43,32 @@ Week 1 has no one-click export (rule 35 requires one before any parent account),
 The admin corrects the record in the admin UI (for example a display name). The audit log records the change. Reply with template B.
 
 ### Deletion: roster pupil (week 1)
+A leaver's purge after the T2 period (retention T3) follows steps 1-5 too; with no requester, there is no reply. It is not a request, but E7 accepts only the reason `request` with a DR number (or an undo). Proposed [Owner decides]: log it in the request log as type 'retention T3', with a number from the same DR series.
+
 1. The Owner decides, after checking that nothing still needs the record (for example a report not yet submitted for a recent session).
-2. **The Owner runs the purge,** with the profile ID from step 4 and the request number, in a plain terminal from `D:\prototype1\platform`. It runs on production the same way as `sweep-classless` in the migration runbook (`docs/runbooks/migration-runs.md`):
+2. **The Owner runs the purge.** First, on this PC, the Owner confirms the display name: in the dashboard's `profiles` table, the row with the ID from step 4 of "Steps" has the display name from the request and the status `roster_only`. The class note of that step is already written. Then the Owner runs these lines in a plain terminal from `D:\prototype1\platform`, with that ID and the request number. Production is allowed on any day, but only while it is on the allow-list, and only after the Owner types its project ref. The command takes no run folder (load plans are deleted after go-live, T5).
    ```powershell
    node scripts/real-data-stack.mjs allow-production
-   node scripts/migration/cli.ts purge-pupil --run "D:\algth-realdata\migration\<load run>" --user <pupil UUID> --request DR-YYYY-NNN --target production
+   node scripts/migration/cli.ts purge-pupil --user <pupil UUID> --request DR-YYYY-NNN --target production
    node scripts/real-data-stack.mjs forbid-production
    ```
-   - Type the project ref, then the admin email and password. The command signs in as that admin and asks E7 (`remove-nologin-people`) to remove this one pupil, with the reason `request` and the request number.
+   - Type the project ref, then the admin email and password. The command signs in as that admin.
+   - Its own checks: first it reads that one profile (`id` and `status` only). The ID must be a roster pupil of the school (one row, status `roster_only`); otherwise it stops with `error pupil_not_found` and deletes nothing. Then it asks E7 (`remove-nologin-people`) to remove this one pupil, with the reason `request` and the request number. When E7 names the pupil as removed, it reads the profile again: the record must be gone. So `purge.removed 1` means the record is really gone.
    - `purge_roster_pupil` (K19) deletes the pupil's keyed-hash refs, the teacher notes about the pupil and any learning rows, and writes one audit row with IDs and counts. E7 then deletes the Auth user. That also deletes the pupil's class memberships and attendance marks, with the comments on the pupil. Class reports keep only their present/total counts.
    - A pupil who is still in a class needs no step first: a purge with a request number removes the memberships by design (K19).
-   - It prints counts only, never a name, a ref or the ID: `purge.removed 1`, `purge.failed 0`, then `ok`.
-   - `error usage`: the ID or the request number is malformed. Nothing was sent. Check both and run the line again.
-   - `purge.failed 1`: run the same line again. If it fails again, check that the ID is the pupil's (status `roster_only`), then tell the agents the count lines only.
-   - Send template C only after the command reports the pupil removed (`purge.removed 1`).
+   - It prints counts only, never a name, a ref or the ID, in this order: `purge.failed 0`, `purge.removed 1`, then `ok`.
+   - If the pupil was not removed, it prints `purge.failed 1`, `purge.removed 0`, then `error pupil_not_removed`.
+   - Any other ending prints only an error line, such as `error pupil_not_found` (not a roster pupil of the school; nothing deleted), `error edge_failed`, `error network_failed`, `error admin_required`, `error target_not_allowed`, `error target_marker_found`, `error terminal_required` or `error usage` (an option missing, malformed or given twice; nothing sent).
+   - On any error, run the same line once more (E7 is safe to repeat). If it fails again, tell the agents the code only.
+   - After the last try, run the forbid-production line, also after an error, so no other command can reach production.
+   - Send template C only after `purge.removed 1`.
 3. The admin checks free text for the pupil's name: the "Note for the school" in class reports (บันทึกถึงโรงเรียน, `teaching_logs.note`), the "Comments on pupils" about other pupils (ความเห็นรายบุคคล), teacher notes and cancellation or review reasons.
    - Text that can still be edited (a draft or rejected report) is edited now.
    - In week 1, text in an approved report, a teacher note or the audit log cannot be edited by anyone: approved reports are locked, teacher notes have no edit, and the audit log is append-only.
    - Record where each such text is in the private request log (record IDs only). Remove it when the redaction tool exists [redaction tool: Claude's decision on R15b #4 (a)]. The reply follows adviser question 18.
 4. Record the purge (record IDs only) in the purge log.
 5. Work through the table below.
-6. Reply with template C, only after step 2 printed `purge.removed 1`.
+6. Reply with template C, only after step 2 printed `purge.removed 1`. Its attendance sentence comes from the class note of step 4 of "Steps".
 
 ### Deletion: staff (week 1)
 The full staff purge does not exist until Phase 2. Until then:
@@ -96,7 +102,10 @@ The Owner decides with the adviser and records the decision and the reasons in t
 
 **Known gaps:**
 - The originals are kept (T8) and the purge deletes the person's keyed-hash refs. A later load from the originals (for example the Phase 2 history) could bring a purged pupil back. Adviser question 15 asks how to prevent that.
-- The real-data DB on the school PC may still hold the pupil from the dry runs, under a different profile ID, and it has no dashboard to find that ID. The Owner decides whether to rebuild it empty, or to purge the pupil there too (the step 2 line with `--target real-data`; no allow-production line).
+- The real-data DB on the school PC may still hold the pupil from the dry runs, under a different profile ID. It has no dashboard (Studio is off, rule 3), so that ID cannot be looked up there. The Owner decides what to do:
+  - rebuild it empty with the launcher, as before the first real load (`node scripts/real-data-stack.mjs rebuild`: it takes a dump first, which rolls off under T4, and asks the Owner to type REBUILD);
+  - or restore into it a production dump taken after the purge, like the optional RD4 restore (DATA_RULES rule 9: a production dump goes only into the real-data DB, in a REAL-DATA WINDOW);
+  - or, only if the pupil's ID there can be found another way, purge the pupil there with the step 2 line and `--target real-data` (no allow-production line).
 
 ## Reply templates
 Fields in {braces} are filled for each request, offline, by the Owner. [Brackets] are filled once for the pack. In template A, keep {ของบุตรหลาน} and "your child's" only for a parent's request. Every template is signed Algorithmics Thailand.
@@ -138,6 +147,8 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 > [Owner's name and title], Algorithmics Thailand
 
 ### C. Done: a pupil's data deleted
+Send it only after `purge.removed 1`. Pick the attendance sentence from the class note written before the purge (step 4 of "Steps"): if any report of the pupil's classes had a total of 1, use the one-pupil sentence.
+
 **ไทย**
 > เรียน {ชื่อผู้ปกครอง}
 >
