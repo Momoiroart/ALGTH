@@ -202,8 +202,8 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const staffPanel = admin && staff.length > 0 ? (
     <details className="ops-panel">
       <summary>{copy.staffAccounts}</summary>
-      <p className="ops-muted">{copy.staffAccountsHelp}</p>
-      <p className="ops-muted">{copy.staffLostPhoneHelp}</p>
+      <p className="ops-muted ops-staff-help">{copy.staffAccountsHelp}</p>
+      <p className="ops-muted ops-staff-help">{copy.staffLostPhoneHelp}</p>
       <ul className="ops-staff-list">
         {staff.map((p) => {
           // Owner decision (a), 30 Sep: an admin's row has an 'Admin' badge and no buttons; freeze-account refuses an admin
