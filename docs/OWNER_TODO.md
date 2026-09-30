@@ -4,6 +4,10 @@ Plan: `docs/MIGRATION_PLAN.md` (approved 29 Sep 21:40) · Data rules: `docs/DATA
 Go-live **Tue 6 Oct** (stretch) · Plan B **Wed 14 Oct** if the Thu 20:00 checkpoint is missed.
 Give private details (names, pay totals) directly to Relief or Claude, **never in TEAM_CHAT**.
 
+Current checkpoint, 1 Oct: all nine W4 merges and the eleven incremental demo migrations are installed (38 total); current-master preview is on 5175. Source/unit/database/browser gates pass on their isolated synthetic fixtures; illustrated manual capture is in progress. GPT is finishing the absent assistants' work under the Owner's one-time override.
+
+Owner decision 30 Sep 23:47: **legal/privacy work is paused until after go-live**. Adviser, legal-name/contact, confidentiality and notice items below are parked; old due dates are historical, not an instruction to restart them. They are not marked complete. At the Saturday gate, the Owner must unpause or amend the applicable data rules before a real-data/cloud load; agents cannot waive that prerequisite. PC checks remain resolved by the Owner's leave-as-is choice.
+
 ## Done
 - [x] Approve the migration plan, data rules and all default decisions (Tue 29 Sep)
 - [x] Branch list: Samyan (SY), Pinklao (PK), Ekkamai (EK), Online (ONL)
@@ -12,6 +16,7 @@ Give private details (names, pay totals) directly to Relief or Claude, **never i
 - [x] Wed 30 Sep: merges of C1-C3, C5/C6, the 10-character password and the typecheck fix approved and merged; plan text changed to 10 characters; admins are never paused in the app (a); "require the current password" on for the live project
 - [x] Wed 30 Sep: school name, address and phone given to Relief (legal company name and privacy email still open)
 - [x] Wed 30 Sep: C4 screens approved (teacher password pages; the five small points kept as they are)
+- [x] Wed 30 Sep / Thu 1 Oct: "Run W4 now" approved; nine reviewed heads merged, backup fully read back, eleven demo migrations installed without reset/seed and current app restarted/built
 
 ## Tonight (Tue 29 Sep)
 - [x] Log out of the project's Supabase tool, in a plain PowerShell window (done 29 Sep: a stored token was deleted; `projects list` now fails):
