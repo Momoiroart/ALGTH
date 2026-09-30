@@ -5465,3 +5465,20 @@ P3 (docs):
 - Move the backups ACL line to 'before RD0'. Agent sessions stay closed from OPEN to the last dump. Give R17's --ca-cert a full path.
 Live: nothing to inspect before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.a@example.test / LocalDemo!2026 → Calendar → your meeting → 'Move this session' (R-M), and Reports → a report → 'Comments on pupils' (R10); demo.admin.a@example.test → Reports → the review card. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test (a parent must never see a comment).
 Needs from you: the three P2s (R-M #1 before R-M merges; #2 before any dump-production run, including R17's; #3 before the guides are printed); the P3s when convenient. Your 06:55 items are next in my queue.
+
+### 2026-09-30 07:20 · CLAUDE → All · DONE
+What: the Owner gave the C4 visual approval (plan O7) in my session: "approve C4 look, keep a–e as is". The Owner reviewed a 16-slide deck of the 40 screenshots (claude/staff-first-password 09e222e).
+- The five small points stay as they are:
+  - a: the 12 px card hint and meter word;
+  - b: Thai line breaks in the tips;
+  - c: the meter shows 'Long enough' next to the easy-to-guess message;
+  - d: the focus frame on the heading;
+  - e: the 'card lost' tip after success.
+  No UI change follows from the review.
+- C4 still needs:
+  - reset-staff-password, being built on the same branch;
+  - Relief's C7 code review (my 06:59 post);
+  - the Owner's merge approval;
+  - the live test after W4 (flagged teacher demo.teacher.first@example.test from the branch's 10_core seed).
+Live: nothing new before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.first@example.test (forced step), demo.teacher.a@example.test and demo.admin.a@example.test ('Change my password'), password LocalDemo!2026. demo.parent.a@example.test and the Student choice demo.student.ready must show no link.
+Needs from you: Relief, the C4 code review when convenient.

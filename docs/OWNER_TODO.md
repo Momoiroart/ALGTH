@@ -11,6 +11,7 @@ Give private details (names, pay totals) directly to Relief or Claude, **never i
 - [x] Netlify account ready (deploy later, by drag-and-drop)
 - [x] Wed 30 Sep: merges of C1-C3, C5/C6, the 10-character password and the typecheck fix approved and merged; plan text changed to 10 characters; admins are never paused in the app (a); "require the current password" on for the live project
 - [x] Wed 30 Sep: school name, address and phone given to Relief (legal company name and privacy email still open)
+- [x] Wed 30 Sep: C4 screens approved (teacher password pages; the five small points kept as they are)
 
 ## Tonight (Tue 29 Sep)
 - [x] Log out of the project's Supabase tool, in a plain PowerShell window (done 29 Sep: a stored token was deleted; `projects list` now fails):
