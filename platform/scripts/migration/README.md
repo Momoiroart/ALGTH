@@ -198,6 +198,30 @@ node scripts/migration/cli.ts sweep-classless --run <load run folder> --request 
 - It stops when none are left, or when only pupils that E7 already failed on remain. It prints `classless.removed` and `classless.failed`, never an ID. Run it again while failed is above 0.
 - A write: a listed production target is allowed only from the day before the run's go-live.
 
+## No-login check (E1, E2 and G1 on a live target)
+
+```powershell
+node scripts/migration/cli.ts nologin-check --target real-data|test
+```
+
+- Run it right after a deploy and before the first load step, on the TEST project and on the real-data DB (MIGRATION_PLAN K17: E1-E4 and G1 tested in every DB that holds a no-login pupil; Claude 30 Sep 06:50). It never runs on production: a listed production target is refused before any prompt.
+- As the signed-in admin it records one synthetic pupil through E5 (`bulk-people`: the fixed ref `new:000000000000c4ec`, the name 'Check Pupil', no run, no class). ops_health must then show `nologin_bad_account_must_be_0` at 0 and one more roster pupil in no class. That is the Auth check: the placeholder address is random and admins cannot read Auth, so a sign-in cannot be tried; ops_health reads Auth itself (the no-login domain, unconfirmed, no phone, banned).
+- Then it expects six refusals, in this order (step n):
+  1. `reset-student-password`: 409 account_not_eligible (E2).
+  2. `invite-parent` (to nologin.check.parent@example.test): 409 account_not_eligible (E2).
+  3. `freeze-account` pause: 409 account_not_eligible (E1).
+  4. `freeze-account` resume: 409 account_not_eligible (E1).
+  5. A PostgREST status change to active (PATCH profiles): 401 or 403 with 42501. No browser role may write profiles, and G1 is the database's backstop behind that.
+  6. A PostgREST guardian link to the pupil (POST guardian_links): 401 or 403 with 42501.
+- The first answer that is not the expected refusal stops the checks. It prints `nologin.step n`, then `nologin_not_refused` for a success, or `nologin_probe_failed` for any other answer (another code, another status, a server error).
+- Then E7 removes the pupil with reason undo and no request number, also after a stopped check. The removal is confirmed by E7's reply and by the classless count going back.
+- The output, counts only: `health.nologin_bad_account_must_be_0 0`, `nologin.expected 6`, `nologin.recorded 1`, `nologin.refused 6`, `nologin.removed 1`, `ok`.
+- Other failures:
+  - `nologin_account_unsafe`: the Auth user is not locked, or the pupil is not a classless roster pupil. No refusal is tried and the pupil is removed.
+  - `nologin_not_removed` (`nologin.removed 0`): run the command again. E5 finds the same pupil by its fixed ref, and the rerun removes it.
+- Any `nologin_not_refused` stops the rollout: no load on that database. Keep the output, post it to the team, and do not run the command again, because the pupil may no longer be a no-login pupil and E7 may refuse it.
+- E3 (provision-teacher refuses the no-login domain) and E4 (no logins in Algonova classes) are not tried live: if either were broken, the try itself would make a login. `node --test` covers them in the Edge suite, and W3's local run too.
+
 ## R16 orphan sweep
 
 ```powershell

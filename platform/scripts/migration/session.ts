@@ -40,6 +40,11 @@ type Tokens = { access: string; refresh: string; expiresAt: number };
 
 // Edge refusal codes that may be printed; any other Edge failure prints edge_failed.
 const EDGE_CODES = ['account_not_eligible', 'provision_cleanup_required', 'adult_email_required', 'admin_required'];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** What an expected refusal answered (nologin-check): the HTTP status and one fixed word, never the body. */
+export type ProbeReply = { status: number; word: string | null };
+/** Only a short code word or a SQLSTATE survives; any other text (a message, a value) becomes null. */
+const word = (value: unknown) => typeof value === 'string' && /^(?:[a-z][a-z_]{0,40}|[0-9A-Z]{5})$/.test(value) ? value : null;
 
 /** The body as JSON, or null; a body is read to pick a code and is never printed or returned in an error. */
 async function json(response: Response): Promise<unknown> {
@@ -118,6 +123,30 @@ export class AdminSession {
     if (response.ok) return data as T;
     const code = field(data, 'error');
     throw new MigrationError(typeof code === 'string' && EDGE_CODES.includes(code) && isCode(code) ? code as Code : 'edge_failed');
+  }
+  /**
+   * An Edge call that must be refused (nologin-check): the HTTP status and the reply's error word, never the body.
+   * A refusal is an answer here, not an error; a transport failure still throws.
+   */
+  async edgeProbe(name: string, body: Record<string, unknown>): Promise<ProbeReply> {
+    if (!/^[a-z][a-z0-9-]{0,62}$/.test(name)) throw new MigrationError('internal_error');
+    await this.#fresh();
+    const response = await this.#fetch(`${this.#target.url}/functions/v1/${name}`, { method: 'POST', headers: this.#headers(), body: JSON.stringify(body) });
+    return { status: response.status, word: word(field(await json(response), 'error')) };
+  }
+  /**
+   * A browser-style write that the database must refuse (nologin-check), in one of two fixed shapes: the pupil's
+   * status set to active (PATCH profiles), or a guardian link to the pupil (POST guardian_links). Nothing else can be
+   * written this way. The HTTP status and the PostgREST SQLSTATE come back, never the body.
+   */
+  async restProbe(kind: 'status' | 'link', user: string): Promise<ProbeReply> {
+    if (!UUID.test(user)) throw new MigrationError('internal_error');
+    await this.#fresh();
+    const [method, path, body]: [string, string, Record<string, string>] = kind === 'status'
+      ? ['PATCH', `profiles?id=eq.${user}`, { status: 'active' }]
+      : ['POST', 'guardian_links', { guardian_id: user, student_id: user }];
+    const response = await this.#fetch(`${this.#target.url}/rest/v1/${path}`, { method, headers: { ...this.#headers(), prefer: 'return=minimal' }, body: JSON.stringify(body) });
+    return { status: response.status, word: word(field(await json(response), 'code')) };
   }
   /** Ends the session on the server and forgets the tokens; a failure here still forgets them. */
   async signOut() {

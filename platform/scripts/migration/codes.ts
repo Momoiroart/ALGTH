@@ -46,6 +46,8 @@ const CODES = [
   'provisioned', 'label_missing', 'members_added', 'clash_count', 'closed_days', 'sessions', 'verify', 'privacy', 'run_has_reports',
   'run_unavailable', 'unknown_key', 'start_date_suspect', 'hidden', 'headers', 'recorded', 'checked', 'ref_key_changed',
   'room_missing', 'pending', 'run_busy', 'tls_failed', 'run_open', 'room_shared_mismatch',
+  // nologin-check (E1, E2 and G1 on a live target, Claude 30 Sep 06:50), printed as nologin.<key>.
+  'nologin', 'expected', 'refused', 'nologin_not_refused', 'nologin_probe_failed', 'nologin_account_unsafe', 'nologin_not_removed',
   // migration_verify keys (MIGRATION_PLAN section 10), printed as verify.<key>.
   'classes_not_algonova', 'classes_without_code_must_be_0', 'classes_without_branch', 'classes_without_pattern',
   'classes_without_start', 'classes_without_sessions', 'sessions_outside_dates_must_be_0',

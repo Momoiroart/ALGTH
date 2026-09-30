@@ -14,7 +14,7 @@ import { Counts } from './output.ts';
 import { privacyCounts } from './privacy.ts';
 import type { LoadPlan } from './project.ts';
 import { askCredentials, confirmProjectRef } from './prompt.ts';
-import { AdminSession } from './session.ts';
+import { AdminSession, type ProbeReply } from './session.ts';
 import { TABS, VALIDATORS, type TabKey } from './tabs.ts';
 import { chooseTarget, checkMarker, loadAllowList, projectEnv } from './targets.ts';
 import { readDecisions } from './workbook.ts';
@@ -179,13 +179,16 @@ export async function takeLock(lock: string, hooks: { afterRead?: () => Promise<
  * Signs in to the chosen target and checks its marker; the caller signs out in finally. For production the admin
  * types the project ref before any password is asked for (review P3).
  */
-async function connect(real: boolean, values: Record<string, string | undefined>, places: Places, when: { today: string; goLive: string }) {
+async function connect(real: boolean, values: Record<string, string | undefined>, places: Places, when: { today: string; goLive: string },
+  { production = true }: { production?: boolean } = {}) {
   const allowList = await loadAllowList(places).catch((error: NodeJS.ErrnoException) => {
     if (!real && error?.code === 'ENOENT') return [];   // a PC without the real-data folder has no listed targets
     throw error;
   });
   const env = real ? { test: null, productionUrl: null } : await projectEnv(places);
   const { target, listed } = chooseTarget(real, allowList, { name: values.target, url: values.url, anonKey: values['anon-key'] }, env, when);
+  // A command that must never touch production refuses it here, before any prompt (nologin-check).
+  if (listed?.kind === 'production' && !production) throw new MigrationError('target_not_allowed');
   const session = new AdminSession(target);
   if (listed?.kind === 'production') await confirmProjectRef(listed.project_ref!);
   const credentials = await askCredentials(real);
@@ -459,6 +462,108 @@ export async function sweepClasslessCommand(io: Io, args: readonly string[], pla
   counts.add('classless.removed', removed);
   counts.add('classless.failed', failed.size);
   for (const line of counts.lines()) io.out(line);
+}
+
+// nologin-check's synthetic pupil. The ref is fixed ('new:' and 16 hex, K11), so a rerun finds a pupil that an earlier
+// run could not remove (E5 answers created=false for a known ref) and removes it.
+const CHECK_REF = 'new:000000000000c4ec';
+/** The refusals nologin-check expects, in order; step n is PROBES[n - 1] (MIGRATION_PLAN K17 E1-E2, K13 G1). */
+type Probe = { edge: string; body: (user: string) => Record<string, unknown> } | { rest: 'status' | 'link' };
+const PROBES: readonly Probe[] = [
+  { edge: 'reset-student-password', body: user => ({ student_id: user }) },
+  { edge: 'invite-parent', body: user => ({ student_id: user, email: 'nologin.check.parent@example.test' }) },
+  { edge: 'freeze-account', body: user => ({ user_id: user, frozen: true }) },
+  { edge: 'freeze-account', body: user => ({ user_id: user, frozen: false }) },
+  { rest: 'status' },
+  { rest: 'link' },
+];
+/**
+ * Refused means the expected refusal exactly: an Edge function answers 409 account_not_eligible (E1 and E2 refuse a
+ * target that is not active), and PostgREST answers 401 or 403 with 42501 (no browser role may write profiles or
+ * guardian_links; G1 is the database's backstop behind that). A success is allowed; anything else failed.
+ */
+function probeOutcome(probe: Probe, reply: ProbeReply): 'refused' | 'allowed' | 'failed' {
+  if (reply.status >= 200 && reply.status < 300) return 'allowed';
+  if ('edge' in probe) return reply.status === 409 && reply.word === 'account_not_eligible' ? 'refused' : 'failed';
+  return (reply.status === 401 || reply.status === 403) && reply.word === '42501' ? 'refused' : 'failed';
+}
+/** Two ops_health counts: roster pupils in no class, and no-login people whose Auth user is not locked (must be 0). */
+async function nologinCounts(session: AdminSession) {
+  const reply = await session.rpc<unknown>('ops_health', {});
+  const count = (key: string) => {
+    const value = reply && typeof reply === 'object' && !Array.isArray(reply) ? (reply as Record<string, unknown>)[key] : undefined;
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new MigrationError('db_request_failed');
+    return value;
+  };
+  return { classless: count('roster_pupils_without_class'), bad: count('nologin_bad_account_must_be_0') };
+}
+
+/**
+ * `nologin-check (--target NAME | --target test | --url URL --anon-key KEY)`: E1, E2 and G1 on a live target, before
+ * its first no-login pupil (Claude 30 Sep 06:50; MIGRATION_PLAN K17: tested in every DB that holds one). As the
+ * signed-in admin, it records one synthetic pupil through E5 (bulk-people: the fixed ref, 'Check Pupil', no run, no
+ * class), checks through ops_health that its Auth user is locked (placeholder address, unconfirmed, banned: the
+ * address is random and admins cannot read Auth, so a sign-in cannot be tried), then expects six refusals in order:
+ * reset-student-password, invite-parent, freeze-account pause, freeze-account resume, a PostgREST status change to
+ * active and a guardian link insert. The first answer that is not the expected refusal stops the checks
+ * (nologin.step n, then nologin_not_refused for a success or nologin_probe_failed for another answer). Then, also
+ * after a stopped check, E7 removes the pupil (reason undo, no request number), confirmed by the reply and by the
+ * classless count going back. Never production. Counts only: nologin.recorded, nologin.expected, nologin.refused,
+ * nologin.removed and health.nologin_bad_account_must_be_0.
+ */
+export async function nologinCheckCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
+  const values = options(args, ['target', 'url', 'anon-key']);
+  const real = values.target !== undefined && values.target !== 'test';
+  const { session } = await connect(real, values, places, healthWhen(now), { production: false });
+  const counts = new Counts();
+  try {
+    const before = await nologinCounts(session);
+    const reply = await session.edge<unknown>('bulk-people', { people: [{ source_ref: CHECK_REF, display_name: 'Check Pupil' }] });
+    const people = reply && typeof reply === 'object' ? (reply as { people?: unknown }).people : undefined;
+    const person = Array.isArray(people) && people.length === 1 && people[0] && typeof people[0] === 'object' ? people[0] as Record<string, unknown> : null;
+    if (!person || person.source_ref !== CHECK_REF || typeof person.person_id !== 'string' || !UUID.test(person.person_id)
+      || typeof person.created !== 'boolean') throw new MigrationError('edge_failed');
+    const user = person.person_id, fresh = person.created;
+    counts.add('nologin.recorded');
+    // Whatever stops the checks (a refusal missing, a database or network error), the pupil is removed below.
+    let failure: unknown = null;
+    try {
+      const recorded = await nologinCounts(session);
+      counts.add('health.nologin_bad_account_must_be_0', recorded.bad);
+      // A new pupil is a roster pupil in no class, so the classless count grows by one; anything else is not a
+      // no-login pupil (or a locked Auth user) and no refusal is tried.
+      if (recorded.bad !== 0 || recorded.classless !== before.classless + (fresh ? 1 : 0)) throw new MigrationError('nologin_account_unsafe');
+      counts.add('nologin.expected', PROBES.length);
+      counts.add('nologin.refused', 0);
+      for (const [index, probe] of PROBES.entries()) {
+        const answer = 'edge' in probe ? await session.edgeProbe(probe.edge, probe.body(user)) : await session.restProbe(probe.rest, user);
+        const outcome = probeOutcome(probe, answer);
+        if (outcome !== 'refused') {
+          counts.add('nologin.step', index + 1);
+          throw new MigrationError(outcome === 'allowed' ? 'nologin_not_refused' : 'nologin_probe_failed');
+        }
+        counts.add('nologin.refused');
+      }
+    } catch (error) {
+      failure = error;
+    }
+    // E7 removes the pupil, also after a stopped check: the pupil is in no class, so the undo rule allows it.
+    let removed = false;
+    try {
+      const gone = await session.edge<unknown>('remove-nologin-people', { user_ids: [user], reason: 'undo' });
+      const list = gone && typeof gone === 'object' ? (gone as { removed?: unknown }).removed : undefined;
+      removed = Array.isArray(list) && list.includes(user)
+        && (await nologinCounts(session)).classless === before.classless - (fresh ? 0 : 1);
+    } catch {
+      removed = false;
+    }
+    counts.add('nologin.removed', removed ? 1 : 0);
+    if (failure !== null) throw failure;
+    if (!removed) throw new MigrationError('nologin_not_removed');
+  } finally {
+    await session.signOut();
+    for (const line of counts.lines()) io.out(line);
+  }
 }
 
 /** The counts ops_health returns (migration 20260930060000_ops_health.sql), in its order. */

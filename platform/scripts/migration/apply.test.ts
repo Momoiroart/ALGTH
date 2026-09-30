@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkDecisionRows, cutoverCommand, duplicateCodes, healthWhen, releaseLock, roomSharingMismatches, takeLock } from './run-commands.ts';
+import { checkDecisionRows, cutoverCommand, duplicateCodes, healthWhen, nologinCheckCommand, releaseLock, roomSharingMismatches, takeLock } from './run-commands.ts';
 import type { Io } from './handler.ts';
 import { chooseTarget } from './targets.ts';
 
@@ -541,5 +541,25 @@ describe("Claude's 06:21 review of R8: the server's placement", () => {
   it('lists only the meeting the server refuses in a chain: B meets, since A was never made', () => {
     const clashes = runClashes(run([at('ab12', '10:00', 90), at('zz99', '11:00', 60), at('yy88', '11:45', 60)]));
     expect(clashes).toEqual(saturdays.map(date => ({ row_id: 'cls:zz99', date, start: '11:00', type: 'teacher', other_code: 'ab12' })));
+  });
+});
+
+describe('nologin-check never reaches production (Claude 30 Sep 06:50)', () => {
+  it('refuses a listed production target before any prompt, even on go-live day; a listed real-data target reaches the prompt', async () => {
+    const temp = mkdtempSync(join(tmpdir(), 'migration-nologin-'));
+    const places = { originals: join(temp, 'data'), realData: join(temp, 'real'), repo: join(temp, 'repo'), synthetic: [join(temp, 'synthetic')] };
+    try {
+      mkdirSync(places.realData, { recursive: true });
+      writeFileSync(join(places.realData, 'targets.json'), JSON.stringify([
+        { name: 'production', kind: 'production', url: 'https://abcdefghijklmnopqrst.supabase.co', anon_key: 'synthetic-anon-key-000000', project_ref: 'abcdefghijklmnopqrst' },
+        { name: 'real-data', kind: 'real-data', url: 'http://127.0.0.1:55321', anon_key: 'synthetic-anon-key-000000' }]));
+      const io = { out: () => undefined, err: () => undefined } as unknown as Io;
+      for (const day of ['2026-10-05', '2026-10-06', '2026-12-25'])
+        await expect(nologinCheckCommand(io, ['--target', 'production'], places, new Date(`${day}T12:00:00+07:00`))).rejects.toMatchObject({ code: 'target_not_allowed' });
+      // No terminal in a test: the real-data target passes the target check and stops at the credentials prompt.
+      await expect(nologinCheckCommand(io, ['--target', 'real-data'], places)).rejects.toMatchObject({ code: 'terminal_required' });
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
   });
 });

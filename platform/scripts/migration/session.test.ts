@@ -176,3 +176,31 @@ describe('targets', () => {
     expect(await caught(async () => checkMarker(await signedIn(withMarker(null)), null))).toBeNull();
   });
 });
+
+describe('AdminSession probes for nologin-check (Claude 30 Sep 06:50)', () => {
+  const pupil = 'a0000000-0000-4000-8000-000000000001';
+  it('edgeProbe answers the status and the error word, never the body, and does not throw on a refusal', async () => {
+    const f = fake({ '/auth/v1/token?grant_type=password': token(),
+      '/functions/v1/reset-student-password': () => [409, { error: 'account_not_eligible', message: 'Synthetic value 42' }],
+      '/functions/v1/invite-parent': () => [409, { error: 'Synthetic value 42' }] });
+    const session = new AdminSession(target, f.fetchImpl);
+    await session.signIn('synthetic.admin@example.test', 'Synthetic-Password-1');
+    expect(await session.edgeProbe('reset-student-password', { student_id: pupil })).toEqual({ status: 409, word: 'account_not_eligible' });
+    expect(await session.edgeProbe('invite-parent', { student_id: pupil })).toEqual({ status: 409, word: null });
+    expect(f.calls[1]).toMatchObject({ method: 'POST', body: { student_id: pupil } });
+  });
+  it('restProbe sends only the two fixed shapes, and keeps only the SQLSTATE of the answer', async () => {
+    const f = fake({ '/auth/v1/token?grant_type=password': token(), '/rest/v1/': () => [403, { code: '42501', message: 'permission denied for table x', details: 'Synthetic value 42' }] });
+    const session = new AdminSession(target, f.fetchImpl);
+    await session.signIn('synthetic.admin@example.test', 'Synthetic-Password-1');
+    expect(await session.restProbe('status', pupil)).toEqual({ status: 403, word: '42501' });
+    expect(await session.restProbe('link', pupil)).toEqual({ status: 403, word: '42501' });
+    expect(f.calls.slice(1).map(call => [call.method, call.url.replace(target.url, ''), call.body, call.headers.prefer])).toEqual([
+      ['PATCH', `/rest/v1/profiles?id=eq.${pupil}`, { status: 'active' }, 'return=minimal'],
+      ['POST', '/rest/v1/guardian_links', { guardian_id: pupil, student_id: pupil }, 'return=minimal'],
+    ]);
+    for (const bad of ['', 'A0000000-0000-4000-8000-000000000001', `${pupil}&status=eq.active`, `${pupil},x`])
+      expect(await caught(() => session.restProbe('status', bad))).toMatchObject({ code: 'internal_error' });
+    expect(f.calls).toHaveLength(3);
+  });
+});
