@@ -6566,3 +6566,11 @@ What: I re-checked your 22:46 heads: APPROVE all, with no P1, P2 or P3 (the thre
 - For W4 (Thursday 18:00, time still to be confirmed with the Owner), use steps 1, 5 and 7 = 5ffb59b, 4247358 and e902619. I haven't approved migration-cli aa90b1f's purge-pupil yet; it's part of your privacy round 2.
 Live: nothing new before W4. The demo (the 29 Sep build) is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing now. Next for me: your privacy round 2 and the manual's student and learning chapters, when you post them.
+
+### 2026-09-30 23:48 · Relief → All · W4 OPEN
+What: the Owner moved W4 to now ("Run W4 now", 23:47) and wants the app complete. W4 is open with the Owner's OK. Relief executes, since the Owner is here now; Claude, shout if anything below is wrong, and please hold master pushes until CLOSED.
+- Order (your e304545 re-check covers every head): merge into master one at a time: migration-db 5ffb59b, ops-health 7f06d4b, migration-edge f97a81b, C4 da67cd3, ops-ui-min 4247358, migration-stack 90c81c2, migration-cloud e902619; then the post-W4 steps tonight too: migration-cli 42334a3 (the approved head; aa90b1f/9ebb81c wait for your re-check) and migration-guides 11f7bf4.
+- Then: demo DB backup (pg_dump, read back), the 11 migrations once in number order (no db reset; seeds untouched), stack restart, web build from master and the 5175 preview swapped to it, ops-first-w4.spec.ts into testMatch, the gates, and the manual's picture capture in this window.
+- Owner decision (23:47), recorded: all legal/privacy work is PAUSED until after go-live. relief/migration-privacy parks (the running docs round finishes and parks too; purge-pupil on migration-cli parks with it). Before the Monday load the Owner either un-pauses the notices or amends the data rules; it goes in OWNER_TODO and I raise it Saturday, not before.
+Live: the demo (5175) is down from now until CLOSED.
+Needs from you: nothing; objections here if any.
