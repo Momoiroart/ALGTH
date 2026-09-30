@@ -266,16 +266,18 @@ test('K20: the card password sent as the new one with a wrong current one never 
   f = fixture({ gate: gateReply({ change_open: true }), changed: { error: { code: '55000', message: 'private' } } });
   r = await run(f, request({ current_password: 'any-wrong-guess', new_password: card }));
   assert.deepEqual([r.status, r.body], [403, { error: 'current_password_incorrect' }]);
-  assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn', 'signIn', 'signOutCheck', 'own_password_changed', 'own_password_refused']);
+  // The new password is a second check, so it passes the gate again first (one try per check).
+  assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn', 'own_password_gate', 'signIn', 'signOutCheck', 'own_password_changed', 'own_password_refused']);
   assert.ok(!names(f.calls).includes('update') && !names(f.calls).includes('own_password_change_started'));
 });
 
-test('an open change: the new password is tried on a new client; a wrong one is one refusal row and 403', async () => {
+test('an open change: the new password passes the gate again and is tried on a new client; a wrong one is one refusal row and 403', async () => {
   const f = fixture({ gate: gateReply({ change_open: true }) });
   const r = await run(f, request({ current_password: other, new_password: chosen }));
   assert.deepEqual([r.status, r.body], [403, { error: 'current_password_incorrect' }]);
   assert.deepEqual(f.calls.slice(3), [
-    ['rpc', 'own_password_gate', { p_user: id }], ['signIn', 0, 'other'], ['signIn', 1, 'chosen'],
+    ['rpc', 'own_password_gate', { p_user: id }], ['signIn', 0, 'other'],
+    ['rpc', 'own_password_gate', { p_user: id }], ['signIn', 1, 'chosen'],
     ['rpc', 'own_password_refused', { p_user: id }],
   ]);
   assert.notEqual(f.verifiers[0], f.verifiers[1], 'a new verifier client for every check');
@@ -287,7 +289,7 @@ test('a technical failure of the resend check (a 500 or a network error) is 409 
     const f = fixture({ gate: gateReply({ change_open: true }), passwords: { [card]: 'ok', [chosen]: outcome } });
     const r = await run(f, request({ current_password: other, new_password: chosen }));
     assert.deepEqual([r.status, r.body], [409, { error: 'operation_failed' }], outcome);
-    assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn', 'signIn'], outcome);
+    assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn', 'own_password_gate', 'signIn'], outcome);
   }
 });
 
@@ -304,7 +306,29 @@ test('GoTrue 429: on the current password 429 with nothing written; on the secon
   f = fixture({ gate: gateReply({ change_open: true }), passwords: { [other]: 'wrong', [chosen]: 'busy' } });
   r = await run(f, request({ current_password: other, new_password: chosen }));
   assert.deepEqual([r.status, r.body], [429, { error: 'too_many_attempts' }]);
-  assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn', 'signIn', 'own_password_refused']);
+  assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn', 'own_password_gate', 'signIn', 'own_password_refused']);
+});
+
+test('the second check passes the gate again: blocked, one refusal row for the wrong current password and 429; a reset or a closed change, no second check', async () => {
+  // Security review of 31f699e: while a change is open a request makes two password checks, so each needs its own try.
+  const second = replies => { let n = 0; return () => replies[Math.min(n++, replies.length - 1)]; };
+  let f = fixture({ gate: second([gateReply({ change_open: true }), gateReply({ allowed: false, change_open: true })]) });
+  let r = await run(f, request({ current_password: other, new_password: chosen }));
+  assert.deepEqual([r.status, r.body], [429, { error: 'too_many_attempts' }]);
+  assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn', 'own_password_gate', 'own_password_refused']);
+  for (const [again, label] of [[gateReply({ reset_pending: true, change_open: false }), 'a reset pending since the first gate'],
+    [gateReply({ change_open: false }), 'the change closed since the first gate']]) {
+    f = fixture({ gate: second([gateReply({ change_open: true }), again]) });
+    r = await run(f, request({ current_password: other, new_password: chosen }));
+    assert.deepEqual([r.status, r.body], [403, { error: 'current_password_incorrect' }], label);
+    assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn', 'own_password_gate', 'own_password_refused'], label);
+  }
+  for (const [again, status, error] of [[{ error: { code: '42501', message: 'private' } }, 403, 'staff_required'], [{ data: null }, 409, 'operation_failed']]) {
+    f = fixture({ gate: second([gateReply({ change_open: true }), again]) });
+    r = await run(f, request({ current_password: other, new_password: chosen }));
+    assert.deepEqual([r.status, r.body], [status, { error }], error);
+    assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn', 'own_password_gate'], error);
+  }
 });
 
 test('any other check failure is 409 with no Auth update: provider error, network, and a sign-in that returns another user', async () => {
@@ -358,7 +382,7 @@ test('the flag is cleared only after Auth succeeded; if that fails, 409 changed_
   failFlag = false; open = true; f.calls.length = 0;
   r = await run(f); // the same form again: the card no longer works, the chosen password does, and the change is open
   assert.deepEqual([r.status, r.body], [200, { ok: true, others_signed_out: true }]);
-  assert.deepEqual(names(f.calls), ['getUser', 'from', 'from', 'own_password_gate', 'signIn', 'signIn', 'signOutCheck', 'own_password_changed', 'signOutOthers']);
+  assert.deepEqual(names(f.calls), ['getUser', 'from', 'from', 'own_password_gate', 'signIn', 'own_password_gate', 'signIn', 'signOutCheck', 'own_password_changed', 'signOutOthers']);
   assert.ok(!names(f.calls).includes('update') && !names(f.calls).includes('own_password_change_started'), 'no second start or Auth update');
   assert.ok(!names(f.calls).includes('own_password_refused'), 'a resend is not a wrong password');
 });
@@ -375,10 +399,16 @@ test('a resend that the database cannot record for another reason is 409 changed
  * of the Auth hash that own_password_change_started keeps, and Auth itself (the password, and a new hash on every
  * applied update). `auth.update`: 'ok'; 'fail', a GoTrue 500 that did not apply; or 'lost', applied and then an error
  * (a timeout after the write). `fingerprintRule: false` is the SQL before this fix: any open change is recorded.
+ * The gate counts as the SQL does: at most 10 tries, and at most 5 wrong passwords, where every try is wrong until a
+ * started row shows its current password was right (never fewer than the refusal rows). `holdSignIns(n)`: every
+ * password check waits until the gate has been called n more times, so parallel requests all pass (or meet) the gate
+ * before any of them has checked a password or written a refusal row (the order the security review forced).
  */
 function sqlFake({ fingerprintRule = true } = {}) {
   const db = { rows: [], flag: true, print: null };
-  const auth = { password: card, hash: 1, update: 'ok' };
+  const auth = { password: card, hash: 1, update: 'ok', signIns: 0 };
+  const barrier = { gates: 0, until: 0, release: () => {}, wait: Promise.resolve() };
+  const holdSignIns = n => { barrier.until = barrier.gates + n; barrier.wait = new Promise(resolve => { barrier.release = resolve; }); };
   const row = action => { db.rows.push({ id: db.rows.length + 1, action }); return db.rows.length; };
   const count = action => db.rows.filter(entry => entry.action === action).length;
   const open = () => [...db.rows].reverse().find(entry => ['started', 'failed', 'changed', 'reset'].includes(entry.action))?.action === 'started';
@@ -397,7 +427,9 @@ function sqlFake({ fingerprintRule = true } = {}) {
     },
     rpc: async name => {
       if (name === 'own_password_gate') {
-        const allowed = count('refused') < 5 && count('attempt') < 10;
+        barrier.gates += 1; if (barrier.gates >= barrier.until) barrier.release();
+        const wrong = Math.max(count('refused'), count('attempt') - count('started'));
+        const allowed = wrong < 5 && count('attempt') < 10;
         if (allowed) row('attempt');
         return done({ allowed, change_open: open(), reset_pending: false, reset: null });
       }
@@ -425,14 +457,68 @@ function sqlFake({ fingerprintRule = true } = {}) {
   };
   const verifier = () => ({
     auth: {
-      signInWithPassword: async ({ password }) => password === auth.password
-        ? done({ user: { id }, session: { access_token: 'synthetic-session' } })
-        : { data: { user: null, session: null }, error: { status: 400, code: 'invalid_credentials', message: 'private' } },
+      signInWithPassword: async ({ password }) => {
+        await barrier.wait;
+        auth.signIns += 1;
+        return password === auth.password
+          ? done({ user: { id }, session: { access_token: 'synthetic-session' } })
+          : { data: { user: null, session: null }, error: { status: 400, code: 'invalid_credentials', message: 'private' } };
+      },
       signOut: async () => ({ error: null }),
     },
   });
-  return { db, auth, count, handler: createOwnPasswordHandler(client, { origins, verifier }) };
+  return { db, auth, count, holdSignIns, handler: createOwnPasswordHandler(client, { origins, verifier }) };
 }
+
+const statuses = results => Object.entries(results.reduce((all, { status }) => ({ ...all, [status]: (all[status] ?? 0) + 1 }), {}))
+  .sort(([a], [b]) => a - b).map(([status, n]) => `${n}x${status}`).join(' ');
+
+test('parallel wrong guesses (security review of 31f699e): 14 at once still get 5 password checks, as 14 in a row do', async () => {
+  // Every gate runs before any sign-in, so no refusal row exists yet when the 6th request meets the gate: the tries
+  // that have not proved right count as wrong.
+  let f = sqlFake(); f.holdSignIns(14);
+  const guess = n => request({ current_password: `wrong-guess-${n}`, new_password: chosen });
+  const parallel = await Promise.all(Array.from({ length: 14 }, (_, n) => run(f, guess(n))));
+  assert.equal(statuses(parallel), '5x403 9x429');
+  assert.deepEqual([f.auth.signIns, f.count('attempt'), f.count('refused')], [5, 5, 5], 'five sign-ins, five try rows, five refusal rows');
+  // The same in a row: 5 wrong, then 429, the card included.
+  f = sqlFake();
+  const inRow = [];
+  for (let n = 0; n < 6; n += 1) inRow.push((await run(f, guess(n))).status);
+  inRow.push((await run(f, request())).status);
+  assert.deepEqual(inRow, [403, 403, 403, 403, 403, 429, 429]);
+  assert.equal(f.auth.signIns, 5);
+});
+
+test('a right current password takes no wrong one back, and adds none: 4 wrong, the card, then one more wrong, then 429', async () => {
+  const f = sqlFake(); f.auth.update = 'fail'; // Auth never applies, so the card keeps working and every try is a new change
+  const results = [];
+  for (let n = 0; n < 4; n += 1) results.push((await run(f, request({ current_password: `wrong-guess-${n}`, new_password: chosen }))).status);
+  results.push((await run(f, request())).status); // the card: right, so its try is not a wrong one (409: Auth failed)
+  // The change is open now, so a wrong current password is followed by a check of the new one: its own try, and the 5th wrong.
+  results.push((await run(f, request({ current_password: 'wrong-guess-4', new_password: other }))).status);
+  results.push((await run(f, request())).status);
+  assert.deepEqual(results, [403, 403, 403, 403, 409, 429, 429]);
+  assert.deepEqual([f.count('attempt'), f.count('started'), f.auth.signIns], [6, 1, 6]);
+});
+
+test('an open change and parallel {guess, guess} pairs: every password check is one try, so still at most 5 wrong checks', async () => {
+  const f = sqlFake(); f.auth.update = 'fail';
+  let r = await run(f, request()); // {card -> chosen}: the Auth update fails without applying; the change stays open
+  assert.deepEqual([r.status, f.db.flag, f.auth.password], [409, true, card]);
+  const before = f.auth.signIns; f.holdSignIns(12);
+  const pairs = Array.from({ length: 12 }, (_, n) => request({ current_password: `wrong-guess-${n}`, new_password: `wrong-guess-new-${n}` }));
+  const results = await Promise.all(pairs.map(req => run(f, req)));
+  assert.equal(statuses(results), '12x429', 'five pass the first gate; their second check meets a full gate');
+  assert.equal(f.auth.signIns - before, 5, 'five password checks, not ten or eighteen');
+  assert.deepEqual([f.count('attempt'), f.count('refused'), f.db.flag, f.auth.password], [6, 5, true, card]);
+  // After a lost reply the resend still completes (two tries, both within the limits).
+  const g = sqlFake(); g.auth.update = 'lost';
+  assert.equal((await run(g, request())).status, 409);
+  g.auth.update = 'ok';
+  r = await run(g, request());
+  assert.deepEqual([r.status, g.db.flag, g.count('attempt'), g.count('started'), g.count('changed')], [200, false, 3, 1, 1]);
+});
 
 test("Relief's probe (P2 #1): after an Auth update that failed without applying, {current: any text, new: the card} never clears the flag", async () => {
   const f = sqlFake(); f.auth.update = 'fail';
@@ -479,10 +565,11 @@ test('other devices: a failed sign-out says so; a session already ended by the p
   assert.deepEqual((await run(f)).body, { ok: true, others_signed_out: true });
 });
 
-test('a caller without an Auth email is refused before any password check', async () => {
+test('a caller without an Auth email is refused before the gate counts a try, and before any password check', async () => {
   const f = fixture({ user: { email: undefined } });
   const r = await run(f);
   assert.deepEqual([r.status, r.body], [409, { error: 'operation_failed' }]);
+  assert.deepEqual(names(f.calls), ['getUser', 'from', 'from']);
   assert.equal(f.verifiers.length, 0);
 });
 

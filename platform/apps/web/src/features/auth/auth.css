@@ -101,10 +101,10 @@
 .staff-password-actions .auth-primary{flex:1 1 200px;margin-top:0}
 .staff-password-cancel{flex:0 1 auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border:1px solid var(--color-border,var(--line,#e2e5ef));border-radius:12px;color:inherit;text-decoration:none;font-weight:700}
 .staff-password-cancel:focus-visible,.staff-password-done h1:focus-visible{outline:3px solid var(--color-primary,#663bc4);outline-offset:2px}
-/* While saving: Save, Cancel and Sign out are aria-disabled, so they keep the focus and look paused; a press does
-   nothing. "Saving…" is also said once through a polite live region that is not drawn. */
+/* While saving: Save, Cancel, Sign out and every link that leaves the page are aria-disabled, so they keep the focus
+   and look paused; a press does nothing. "Saving…" is also said once through a polite live region that is not drawn. */
 .auth-card .staff-password-actions .auth-primary[aria-disabled=true]{opacity:.65;cursor:progress}
-.staff-password-cancel[aria-disabled=true],.account-signout[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.staff-password-cancel[aria-disabled=true],.account-signout[aria-disabled=true],.account-password[aria-disabled=true],.auth-role-switcher a[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 .staff-password-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .staff-password-done{display:grid;gap:14px;justify-items:start}
 .staff-password-done>svg{color:#1d7a46}:root[data-theme=dark] .staff-password-done>svg{color:#7ddc9f}
@@ -114,6 +114,8 @@
 .auth-card .auth-toggle{display:inline-flex;align-items:center;justify-self:start;gap:8px}
 .auth-card .auth-toggle[aria-pressed=true],.auth-password button[aria-pressed=true]{background:var(--color-primary-soft,#eee7fb);border-color:var(--color-primary,#663bc4);color:var(--color-primary,#5830a8)}
 .staff-password-card h1:focus-visible{outline:3px solid var(--color-primary,#663bc4);outline-offset:2px}
+/* The view that replaces a page (paused, no access) focuses its heading when it appears: the same frame. */
+.auth-state h1:focus-visible{outline:3px solid var(--color-primary,#663bc4);outline-offset:2px}
 @media(min-width:1024px){
   .staff-password-layout{width:min(100%,860px);grid-template-columns:minmax(0,520px) minmax(0,300px);justify-content:center;align-items:start;gap:28px}
 }

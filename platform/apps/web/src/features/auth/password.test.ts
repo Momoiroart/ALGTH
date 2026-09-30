@@ -436,6 +436,16 @@ describe('the staff password change', () => {
     expect(fake.signIn).toHaveBeenCalledWith({ email: user.email, password: chosen });
     expect(fake.invoke).toHaveBeenCalledWith('change-own-password', { body: { current_password: card, new_password: chosen }, timeout: OWN_PASSWORD_TIMEOUT_MS });
   });
+  it('only the current box edited after "not confirmed": the password saved is the one typed last, so no "earlier try" line', async () => {
+    // Review of 31f699e: fixing a typo in the current (card) box keeps the new password; the earlier change is completed
+    // and the success panel must not say that the password saved is not the one typed last.
+    let fake = staffClient({ invokes: [ok(true)], flags: [flagIs(true), flagIs(false)], signIn: password => password === chosen ? 'ok' : 'wrong' });
+    await expect(changeOwnPassword(fake.getClient, user, 'SYNTHCARD235', chosen, { earlier: earlierForm })).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    expect(fake.invoke).toHaveBeenCalledWith('change-own-password', { body: { current_password: card, new_password: chosen }, timeout: OWN_PASSWORD_TIMEOUT_MS });
+    fake = staffClient({ invokes: [ok()], flags: [flagIs(false)], signIn: password => password === chosen ? 'ok' : 'wrong' });
+    await expect(changeOwnPassword(fake.getClient, user, 'SYNTHCARD235', chosen, { earlier: earlierForm })).resolves.toEqual({ othersSignedOut: false, earlier: false });
+    expect(fake.invoke).not.toHaveBeenCalled();
+  });
   it('edited boxes after "not confirmed": the earlier change never happened, so the boxes are sent as a new change', async () => {
     const fake = staffClient({ invokes: [ok()], signIn: password => password === later ? 'ok' : 'wrong' });
     await expect(changeOwnPassword(fake.getClient, user, card, later, { earlier: earlierForm })).resolves.toEqual({ othersSignedOut: true, earlier: false });

@@ -3,6 +3,7 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { flushPendingSaves } from '../../lib/pending-saves';
 import { changeFirstPassword as submitFirstPassword, changeOwnPassword as submitOwnPassword, type OwnPasswordPlan, type OwnPasswordResult } from './password';
+import { forgetOwnPasswordMemory } from './own-password-memory';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 
@@ -11,7 +12,8 @@ export type Role = 'student' | 'parent' | 'teacher' | 'admin';
 export type ProfileStatus = 'active' | 'frozen' | 'roster_only';
 // must_change_password (C4, K20): a teacher or admin still has the card password and must choose a new one first.
 // Migration 20260930050000 adds the column. A build that reaches a database without it still signs everyone in
-// (selectProfile reads the profile again without the column, and nobody can be flagged there).
+// (selectProfile reads the profile again without the column, and nobody can be flagged there), and offers no password
+// change (change-own-password needs the same migration: passwordChangeAvailable is false).
 export type Profile = { id: string; org_id: string; display_name: string; locale: 'th' | 'en'; status: ProfileStatus; must_change_password: boolean };
 // username is NULL until a login is given; a signed-in student always has one.
 export type StudentProfile = { user_id: string; org_id: string; username: string | null; must_change_password: boolean; onboarding_complete: boolean; avatar: Record<string, unknown>; theme_color: string; theme_mode: 'light' | 'dark' | 'system'; world_name: string };
@@ -49,9 +51,25 @@ export function staffLeave(state: unknown, key: string, roles: readonly Role[]):
 /** A flagged teacher or admin still has the card password: the forced first change comes before anything else. */
 export const needsStaffPassword = (profile: Profile | null, roles: readonly Role[]) => !!profile?.must_change_password && isStaff(roles);
 export const STAFF_PASSWORD_PATH = '/account/password';
+/**
+ * While a staff password change is on its way (C4), every link that would leave the page is held like Sign out: it keeps
+ * the focus (aria-disabled, never `disabled`), looks paused, and a press or Enter does nothing, so the page is there to
+ * show the result (Relief's P3 #9; the menu, the brand, the space switcher and "Change my password" too, review of
+ * 31f699e). Spread onto a Link or NavLink; nothing while not saving.
+ */
+export function heldWhileSaving(saving: boolean | undefined): { 'aria-disabled'?: true; onClick?: (event: { preventDefault: () => void }) => void } {
+  return saving === true ? { 'aria-disabled': true, onClick: event => event.preventDefault() } : {};
+}
+/** A confirmed staff password change, kept by the provider until a staff password page shows it: the page that saved,
+ * or the next one if that page was left while saving (the browser's Back). `forced`: the flag when the Save began. */
+export type OwnPasswordDone = OwnPasswordResult & { userId: string; forced: boolean; at: number };
 type State = { session: Session | null; profile: Profile | null; student: StudentProfile | null; roles: Role[]; status: 'loading' | 'ready' | 'error' };
 export type AuthState = State;
-type AuthContextValue = State & { locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>; changeFirstPassword: (password: string) => Promise<void>; changeOwnPassword: (current: string, password: string, plan?: OwnPasswordPlan) => Promise<OwnPasswordResult>; passwordSaving: boolean };
+type AuthContextValue = State & {
+  locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>;
+  changeFirstPassword: (password: string) => Promise<void>; changeOwnPassword: (current: string, password: string, plan?: OwnPasswordPlan) => Promise<OwnPasswordResult>;
+  passwordSaving: boolean; passwordChangeAvailable: boolean; ownPasswordDone: OwnPasswordDone | null; ownPasswordDoneSeen: (done: OwnPasswordDone) => void;
+};
 const Context = createContext<AuthContextValue | null>(null);
 const empty: State = { session: null, profile: null, student: null, roles: [], status: 'loading' };
 const validRoles: Role[] = ['student', 'parent', 'teacher', 'admin'];
@@ -75,24 +93,33 @@ const missingColumn = (error: unknown) => ['42703', 'PGRST204'].includes(String(
  * The signed-in person's profile (Relief's P2 #2). Until migration 20260930050000 is installed, must_change_password
  * does not exist and PostgREST refuses a select that names it, which would stop every sign-in, in every role. So on
  * 42703 or PGRST204 the profile is read again without the column and the flag counts as false: without that migration
- * nobody can be flagged. Any other error is returned as it is.
+ * nobody can be flagged. `flagColumn` says which it was: without the column change-own-password cannot work either (it
+ * needs the same migration), so the page is not offered (review of 31f699e). Any other error is returned as it is.
  */
-export async function selectProfile(client: SupabaseClient, userId: string): Promise<{ data: Profile | null; error: unknown }> {
+export async function selectProfile(client: SupabaseClient, userId: string): Promise<{ data: Profile | null; error: unknown; flagColumn: boolean }> {
   const full = await client.from('profiles').select(`${PROFILE_COLUMNS},must_change_password`).eq('id', userId).maybeSingle();
-  if (!full.error || !missingColumn(full.error)) return { data: full.data as Profile | null, error: full.error };
+  if (!full.error || !missingColumn(full.error)) return { data: full.data as Profile | null, error: full.error, flagColumn: true };
   const older = await client.from('profiles').select(PROFILE_COLUMNS).eq('id', userId).maybeSingle();
-  if (older.error) return { data: null, error: older.error };
-  return { data: older.data ? { ...(older.data as Omit<Profile, 'must_change_password'>), must_change_password: false } : null, error: null };
+  if (older.error) return { data: null, error: older.error, flagColumn: false };
+  return { data: older.data ? { ...(older.data as Omit<Profile, 'must_change_password'>), must_change_password: false } : null, error: null, flagColumn: false };
 }
 
 export function AuthProvider({ children, locale = 'th' }: { children: ReactNode; locale?: 'th' | 'en' }) {
   const [state, setState] = useState<State>(empty);
-  // A staff password change is on its way (C4): Sign out waits for its answer (Relief's P3 #9).
+  // A staff password change is on its way (C4): Sign out and every link that leaves the page wait for its answer
+  // (Relief's P3 #9).
   const [passwordSaving, setPasswordSaving] = useState(false);
+  // False once the profile had to be read without must_change_password (no migration 20260930050000 yet).
+  const [passwordChangeAvailable, setPasswordChangeAvailable] = useState(true);
+  // A confirmed change that no page has shown yet (see OwnPasswordDone).
+  const [ownPasswordDone, setOwnPasswordDone] = useState<OwnPasswordDone | null>(null);
   const generation = useRef(0);
   const load = useCallback(async (session: Session | null) => {
     const ticket = ++generation.current;
-    if (!session) { setState({ ...empty, status: 'ready' }); return; }
+    // The staff page's memory of an unconfirmed change belongs to the person signed in: gone at sign-out, and never
+    // handed to another person's session (review of 31f699e).
+    forgetOwnPasswordMemory(session?.user.id ?? null);
+    if (!session) { setOwnPasswordDone(null); setState({ ...empty, status: 'ready' }); return; }
     // Reloading the same signed-in user (after saving settings) keeps the page on screen; only a new
     // or different session starts from a loading state.
     setState(current => (current.status === 'ready' && current.session?.user.id === session.user.id ? { ...current, session } : { ...empty, session, status: 'loading' }));
@@ -111,7 +138,7 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
         if (result.error) throw new Error('student');
         if (result.data?.org_id === profile?.org_id) student = result.data as StudentProfile;
       }
-      if (generation.current === ticket) setState({ session, profile, roles, student, status: 'ready' });
+      if (generation.current === ticket) { setPasswordChangeAvailable(profileResult.flagColumn); setState({ session, profile, roles, student, status: 'ready' }); }
     } catch { if (generation.current === ticket) setState(current => afterFailedLoad(current, session)); }
   }, []);
   const refresh = useCallback(async () => { const client = await getSupabaseClient(); const { data, error } = await client.auth.getSession(); if (error) throw error; await load(data.session); }, [load]);
@@ -138,7 +165,7 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     if (error) throw new Error(error.status === 429 ? 'busy' : 'invalid');
     await load(data.session);
   };
-  const signOut = async () => { await flushPendingSaves(); const client = await getSupabaseClient(); const { error } = await client.auth.signOut(); if (error) throw new Error('network'); generation.current++; setState({ ...empty, status: 'ready' }); };
+  const signOut = async () => { await flushPendingSaves(); const client = await getSupabaseClient(); const { error } = await client.auth.signOut(); if (error) throw new Error('network'); generation.current++; forgetOwnPasswordMemory(null); setOwnPasswordDone(null); setState({ ...empty, status: 'ready' }); };
   // The password rules (MIN_PASSWORD_LENGTH for every role, 72 UTF-8 bytes, no control characters) run before any
   // network call; GoTrue's weak_password reasons come back as PasswordChangeError problems ('short', 'pwned',
   // 'weak'), anything else as 'passwordPending'.
@@ -150,17 +177,20 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
   // is cleared here at once (a failed reload cannot then send the person back to the forced step), and the page shows
   // the result at once: the reload of the profile is not awaited (Relief's P3 #6), so the menu never comes back while
   // the form still says "Saving…". `plan`: an earlier unconfirmed form to test first, or a read-back after a reload.
+  // The result is also kept (ownPasswordDone) until a page shows it, in case the page was left while saving.
   const changeOwnPassword = async (current: string, password: string, plan: OwnPasswordPlan = {}) => {
-    const userId = state.session?.user.id || '';
+    const userId = state.session?.user.id || ''; const forced = !!state.profile?.must_change_password;
     setPasswordSaving(true);
     try {
       const result = await submitOwnPassword(getSupabaseClient, { id: userId, email: state.session?.user.email }, current, password, plan);
       setState(old => withStaffPasswordChanged(old, userId));
+      setOwnPasswordDone({ ...result, userId, forced, at: Date.now() });
       void refresh().catch(() => {});
       return result;
     } finally { setPasswordSaving(false); }
   };
-  return <Context.Provider value={{ ...state, locale, refresh, signIn, signOut, changeFirstPassword, changeOwnPassword, passwordSaving }}>{children}</Context.Provider>;
+  const ownPasswordDoneSeen = useCallback((done: OwnPasswordDone) => { setOwnPasswordDone(old => old === done ? null : old); }, []);
+  return <Context.Provider value={{ ...state, locale, refresh, signIn, signOut, changeFirstPassword, changeOwnPassword, passwordSaving, passwordChangeAvailable, ownPasswordDone, ownPasswordDoneSeen }}>{children}</Context.Provider>;
 }
 export function useAuth() { const value = useContext(Context); if (!value) throw new Error('AuthProvider required'); return value; }
 export function useAuthCopy() { return useAuth().locale === 'en' ? authEn : authTh; }

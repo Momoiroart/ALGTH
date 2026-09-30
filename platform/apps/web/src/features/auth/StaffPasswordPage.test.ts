@@ -4,9 +4,11 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { thaiAddressWords } from '../../../../../packages/course-sdk/src/thai-address.ts';
 import * as auth from './AuthProvider';
-import { StaffPasswordPage, ownPasswordText } from './StaffPasswordPage';
+import { StaffPasswordPage, keptOwnPasswordDone, ownPasswordText, staffPasswordStart } from './StaffPasswordPage';
 import { PasswordFields } from './PasswordFields';
 import { AccountControls } from '../shell/AccountControls';
+import { RoleSwitcher } from '../shell/RoleSwitcher';
+import { rememberUnconfirmed } from './own-password-memory';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 import { ownPasswordProblemField, type OwnPasswordProblem } from './password';
@@ -16,9 +18,10 @@ import { ownPasswordProblemField, type OwnPasswordProblem } from './password';
 // reply included, are in the e2e spec at W4 (tests/foundation.spec.ts). Here: the markup each mode starts with, the
 // top-bar link, the return paths, and the texts.
 const copies = [['en', authEn], ['th', authTh]] as const;
-function mockAuth(locale: 'en' | 'th', state: { roles: auth.Role[]; flagged: boolean; status?: auth.ProfileStatus; passwordSaving?: boolean }) {
+function mockAuth(locale: 'en' | 'th', state: { roles: auth.Role[]; flagged: boolean; status?: auth.ProfileStatus; passwordSaving?: boolean; passwordChangeAvailable?: boolean }) {
   vi.spyOn(auth, 'useAuth').mockReturnValue({
     status: 'ready', locale, student: null, roles: state.roles, passwordSaving: state.passwordSaving ?? false,
+    passwordChangeAvailable: state.passwordChangeAvailable ?? true, ownPasswordDone: null, ownPasswordDoneSeen: () => {},
     session: { user: { id: 'synthetic-user', email: 'synthetic.teacher@example.test' } },
     profile: { id: 'synthetic-user', org_id: 'synthetic-org', display_name: 'Test Teacher 1', locale, status: state.status ?? 'active', must_change_password: state.flagged },
     refresh: async () => {}, signOut: async () => {}, changeOwnPassword: async () => ({ othersSignedOut: true, earlier: false }),
@@ -160,6 +163,99 @@ describe('Sign out while a staff password change is on its way (Relief\'s P3 #9)
   });
 });
 
+describe('while a staff password change is on its way, nothing leaves the page (review of 31f699e)', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  it('holds "Change my password" and the space switcher like Sign out; nothing is held otherwise', () => {
+    mockAuth('en', { roles: ['admin', 'teacher'], flagged: false, passwordSaving: true });
+    let html = render(AccountControls, '/account/password');
+    expect(html).toMatch(/<a [^>]*aria-disabled="true"[^>]*class="account-password/);
+    expect(render(RoleSwitcher, '/account/password').match(/aria-disabled="true"/g)).toHaveLength(2);
+    vi.restoreAllMocks(); mockAuth('en', { roles: ['admin', 'teacher'], flagged: false });
+    html = render(AccountControls, '/teach');
+    expect(html).not.toContain('aria-disabled');
+    expect(render(RoleSwitcher, '/teach')).not.toContain('aria-disabled');
+  });
+  it('a page opened while an earlier page\'s change is still on its way waits for it: "Saving…", and Save and Cancel held', () => {
+    // The browser's Back during "Saving…" and then the page again: a second change must not start meanwhile.
+    mockAuth('en', { roles: ['teacher'], flagged: false, passwordSaving: true });
+    const html = render(StaffPasswordPage);
+    expect(html).toContain(`<button class="auth-primary" aria-disabled="true">${authEn.saving}</button>`);
+    expect(html).toMatch(/<a class="staff-password-cancel" aria-disabled="true" href="\/teach"/);
+    expect(html).toContain(`<p class="staff-password-live" aria-live="polite">${authEn.saving}</p>`);
+  });
+});
+
+describe('a result that arrives after the page was left (the browser Back during "Saving…"; review of 31f699e)', () => {
+  const kept = (extra: Partial<auth.OwnPasswordDone> = {}): auth.OwnPasswordDone => ({ userId: 'u1', forced: true, othersSignedOut: true, earlier: false, at: 1000, ...extra });
+  it('is shown by the next page of the same person, in the mode it was saved in, for up to an hour', () => {
+    expect(keptOwnPasswordDone(kept(), 'u1', 1000)).toEqual({ forced: true, done: { othersSignedOut: true, earlier: false } });
+    expect(keptOwnPasswordDone(kept({ forced: false, earlier: true }), 'u1', 1000 + 3600_000 - 1)).toEqual({ forced: false, done: { othersSignedOut: true, earlier: true } });
+  });
+  it('is never shown to another person, with no one signed in, after an hour, or when there is none', () => {
+    expect(keptOwnPasswordDone(kept(), 'u2', 1000)).toBeNull();
+    expect(keptOwnPasswordDone(kept(), '', 1000)).toBeNull();
+    expect(keptOwnPasswordDone(kept(), 'u1', 1000 + 3600_000)).toBeNull();
+    expect(keptOwnPasswordDone(null, 'u1', 1000)).toBeNull();
+    expect(keptOwnPasswordDone(undefined, 'u1', 1000)).toBeNull();
+  });
+});
+
+describe('before migration 20260930050000 (review of 31f699e)', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  it('offers no password change: no top-bar link, and the page returns to the staff space instead of showing the form', () => {
+    mockAuth('en', { roles: ['teacher'], flagged: false, passwordChangeAvailable: false });
+    const controls = render(AccountControls, '/teach');
+    expect(controls).not.toContain('account-password');
+    expect(controls).toContain(authEn.signOut);
+    expect(render(StaffPasswordPage)).not.toContain('<form');
+  });
+});
+
+describe('after a reload that followed "not confirmed" (review of 31f699e)', () => {
+  const marker = (userId: string, forced: boolean) => ({ userId, forced });
+  it('opens a forced change that went through on its success panel; a forced page still flagged gets the reload line', () => {
+    expect(staffPasswordStart(false, 'u1', marker('u1', true), false)).toEqual({ forced: true, done: { othersSignedOut: false, earlier: true }, reloadHint: false, clearMarker: true });
+    expect(staffPasswordStart(true, 'u1', marker('u1', true), false)).toEqual({ forced: true, done: null, reloadHint: true, clearMarker: false });
+    expect(staffPasswordStart(true, 'u1', marker('u1', false), false), 'an admin reset since a voluntary try').toEqual({ forced: true, done: null, reloadHint: true, clearMarker: false });
+  });
+  it('changes nothing without a reload of this person: no marker, another person\'s, the form still in memory, a voluntary one', () => {
+    for (const [flagged, userId, found, inMemory] of [
+      [false, 'u1', null, false], [true, 'u1', null, false], [false, 'u1', marker('u2', true), false], [true, 'u1', marker('u2', true), false],
+      [false, 'u1', marker('u1', true), true], [true, 'u1', marker('u1', true), true], [false, 'u1', marker('u1', false), false], [false, '', marker('', true), false],
+    ] as const) {
+      expect(staffPasswordStart(flagged, userId, found, inMemory), JSON.stringify([flagged, userId, found, inMemory]))
+        .toEqual({ forced: flagged, done: null, reloadHint: false, clearMarker: false });
+    }
+  });
+  for (const [locale, t] of copies) {
+    it(`${locale}: the success panel names "the earlier try" in the heading's description, with the card tips`, () => {
+      const storage = new Map<string, string>();
+      vi.stubGlobal('window', { sessionStorage: { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => { storage.set(key, value); }, removeItem: (key: string) => { storage.delete(key); } } });
+      try {
+        rememberUnconfirmed({ userId: 'synthetic-user', form: { current: 'SYNTHCARD234', password: 'garden-river-lamp' } }, true);
+        rememberUnconfirmed(null, true); // the reload loses the form in memory ...
+        storage.set('c4.staffPasswordUnconfirmed', JSON.stringify({ userId: 'synthetic-user', at: Date.now(), forced: true })); // ... not the marker
+        mockAuth(locale, { roles: ['teacher'], flagged: false });
+        const html = render(StaffPasswordPage);
+        expect(html).toContain('<div class="staff-password-done" role="status">');
+        expect(html).toContain(`<h1 id="staff-password-title" tabindex="-1" aria-describedby="staff-password-earlier">${t.savedForced}</h1>`);
+        expect(html).toContain(`<p id="staff-password-earlier">${t.savedEarlier}</p>`);
+        expect(html).toContain(`>${t.continueOn}</button>`);
+        expect(html).toContain(`<li>${t.tips.card}</li>`);
+        expect(html).toContain(`<li>${t.tips.cardLost}</li>`);
+        expect(html).not.toContain('<form');
+      } finally { vi.unstubAllGlobals(); vi.restoreAllMocks(); }
+    });
+    it(`${locale}: "does not match the card" after a reload says to type the same passwords again; nothing else changes`, () => {
+      expect(ownPasswordText(t, 'currentWrong', true, true)).toBe(`${t.cardWrong} ${t.reloadRetry}`);
+      expect(ownPasswordText(t, 'currentWrong', true, false)).toBe(t.cardWrong);
+      expect(ownPasswordText(t, 'currentWrong', false, true)).toBe(t.currentWrong);
+      expect(ownPasswordText(t, 'tooManyTries', true, true)).toBe(t.cardTooManyTries);
+      expect(t.reloadRetry).toContain(t.saveNewPassword);
+    });
+  }
+});
+
 describe('staff password texts', () => {
   const staffProblems = ['currentEmpty', 'currentWrong', 'samePassword', 'tooManyTries', 'staffPending', 'sessionEnded', 'staffBlocked'] as const;
   for (const [name, t] of copies) {
@@ -198,13 +294,16 @@ describe('staff password texts', () => {
     // P3 #8: the change that went through was an earlier Save's, not the boxes typed last.
     expect(authEn.savedEarlier).toBe('The new password saved is the one from the earlier try, not the one typed last.');
     expect(authTh.savedEarlier).toBe('รหัสผ่านใหม่ที่บันทึกไว้คือรหัสผ่านที่พิมพ์ในครั้งก่อน ไม่ใช่ที่พิมพ์ล่าสุด');
+    // Review of 31f699e: after a reload, "does not match the card" may mean the change reached Auth before the reload.
+    expect(authEn.reloadRetry).toBe('If a new password was typed before this page reloaded, type the same passwords again and press “Save new password”.');
+    expect(authTh.reloadRetry).toBe('หากพิมพ์รหัสผ่านใหม่ไว้ก่อนที่หน้านี้จะโหลดใหม่ กรุณาพิมพ์รหัสผ่านชุดเดิมอีกครั้ง แล้วกด “บันทึกรหัสผ่านใหม่”');
   });
   it('Thai staff texts use no pronouns', () => {
     const thai = [authTh.changePassword, authTh.staffForcedTitle, authTh.staffForcedBody, authTh.othersNotice, authTh.cardPassword, authTh.currentPassword,
       authTh.staffNewPassword, authTh.saveNewPassword, authTh.currentEmpty, authTh.cardEmpty, authTh.currentWrong, authTh.cardWrong, authTh.samePassword,
       authTh.tooManyTries, authTh.savedForced, authTh.continueOn, authTh.changedOthers, authTh.changed, authTh.back, authTh.cancel, authTh.tipsTitle, ...Object.values(authTh.tips),
       authTh.cardHint, authTh.staffConfirm, authTh.showCard, authTh.showCurrent, authTh.showNew, authTh.cardSame, authTh.staffMismatch, authTh.cardTooManyTries,
-      authTh.staffPending, authTh.sessionEnded, authTh.staffBlocked, authTh.savedEarlier];
+      authTh.staffPending, authTh.sessionEnded, authTh.staffBlocked, authTh.savedEarlier, authTh.reloadRetry];
     expect(thai.flatMap(thaiAddressWords)).toEqual([]);
     expect(thai.join(' ')).not.toMatch(/ฉัน|ของคุณ|ท่าน/);
   });

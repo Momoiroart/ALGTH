@@ -23,7 +23,9 @@ describe('account gate', () => {
   for (const [locale, t] of [['en', authEn], ['th', authTh]] as const) {
     it(`shows the generic unavailable screen to an account that is not active, as the app really loads it (${locale})`, () => {
       const html = render({ profile: null, roles: [], student: null }, locale);
-      expect(html).toContain(t.setupTitle);
+      // The heading takes the focus when the view appears (tabindex -1: by script only), so a screen reader hears it
+      // (a paused account reached straight from the staff password form; review of 31f699e).
+      expect(html).toContain(`<h1 tabindex="-1">${t.setupTitle}</h1>`);
       expect(html).toContain(t.setupBody);
       expect(html).not.toContain('inside the app');
     });

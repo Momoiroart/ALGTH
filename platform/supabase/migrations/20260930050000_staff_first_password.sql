@@ -12,7 +12,7 @@
 --   mark_staff_password_temporary(p_actor, p_user) -> bigint  reset-staff-password, before the Auth update (fails closed)
 --   staff_password_reset_done(p_actor, p_user, p_reset)       reset-staff-password, after Auth accepted the card
 --   own_password_gate(p_user) -> {allowed, change_open, reset_pending, reset}
---                                                  change-own-password, before any password check (writes the try)
+--                                                  change-own-password, before each password check (writes the try)
 --   own_password_refused(p_user)                   change-own-password, after a wrong current password
 --   own_password_change_started(p_user, p_reset)   change-own-password, just before the Auth update
 --   own_password_change_failed(p_user)             change-own-password, when Auth refused the new password
@@ -30,7 +30,10 @@
 --     (staff_password_reset_done), at most for the lease: while it is pending no change starts (the old password may
 --     still pass the current-password check), and a change whose check came before a newer reset cannot start either
 --     (the gate hands out the newest reset ID; own_password_change_started compares it under the account lock).
--- Known limit: two resets of the same person at the same moment (two admins) are not ordered in Auth.
+-- Known limits: two resets of the same person at the same moment (two admins) are not ordered in Auth; nor are two own
+-- changes of the same person at the same moment (two tabs pressing Save together): each is recorded in the lock
+-- order, but the Auth update that lands last wins, so one tab may say "saved" for the password the other tab set. One
+-- of the two passwords just typed works (the web tries its own after a 409); an admin's new card if neither is known.
 --
 -- Error contract (K21): every RAISE has a fixed message and SQLSTATE and never carries a row value. Audit rows carry
 -- IDs and booleans only, never a name or a password.
@@ -164,7 +167,7 @@ $$;
 revoke all on function public.own_password_staff_org(uuid) from public,anon,authenticated,service_role;
 
 -- One change, in audit rows (IDs only, detail {}; entity 'profiles', entity_id the person):
---   'account.password_change_attempt'  the gate let a request go on to check passwords (own_password_gate)
+--   'account.password_change_attempt'  the gate let a password check go on (own_password_gate)
 --   'account.password_change_started'  just before the Auth update (own_password_change_started)
 --   'account.password_change_failed'   Auth refused the new password, so nothing changed (own_password_change_failed)
 --   'account.password_changed'         recorded after Auth accepted it (own_password_changed, clears the flag)
@@ -224,35 +227,44 @@ revoke all on function public.own_password_lock(uuid) from public,anon,authentic
 
 -- What the gate reports (no API role; own_password_gate reads it under the account lock). Per person in 15 minutes,
 -- and only rows after the person's newest reset (a reset ends every session of the account, so tries from before it
--- protect nothing and must not hold up the forced change with the new card): at most 5 wrong current passwords (the
--- refusal rows), so a stolen session cannot use this function to guess the password, and at most 10 tries in all (the
--- attempt rows: each is one request that went on to check passwords), so nobody can loop checks against Auth's shared
--- sign-in limit. change_open: whether a lost reply may still be completed (see above); reset_pending: whether an
--- admin's reset is still pending (then no change may start: change-own-password answers 409 try_again); reset: the
--- newest reset's ID (or NULL), for own_password_change_started.
+-- protect nothing and must not hold up the forced change with the new card):
+--   - at most 10 TRIES (the attempt rows: each is one password check that the gate let go on; change-own-password passes
+--     the gate once per check, so a request that also tries the new password passes it twice), so nobody can loop
+--     checks against Auth's shared sign-in limit;
+--   - at most 5 WRONG passwords, so a stolen session cannot use this function to guess the password. Every try counts
+--     as wrong until its current password proves right, i.e. until its request writes a started row (only a right
+--     current password leads to own_password_change_started): wrong = tries - started rows, and never fewer than the
+--     refusal rows. So requests that all pass the gate at once, before any of them has written a refusal row, are held
+--     to 5 as well (security review of 31f699e, P3), and a try that ended without an answer (a network error, a 409)
+--     counts as wrong too (fail closed). A right password does not take earlier wrong ones back.
+-- change_open: whether a lost reply may still be completed (see above); reset_pending: whether an admin's reset is
+-- still pending (then no change may start: change-own-password answers 409 try_again); reset: the newest reset's ID
+-- (or NULL), for own_password_change_started.
 create function public.own_password_gate_state(p_user uuid, p_org uuid) returns jsonb
 language plpgsql stable security definer set search_path=pg_catalog as $$
-declare v_refused pg_catalog.int8; v_tries pg_catalog.int8; v_reset pg_catalog.int8; v_pending pg_catalog.bool;
+declare v_refused pg_catalog.int8; v_tries pg_catalog.int8; v_started pg_catalog.int8; v_reset pg_catalog.int8; v_pending pg_catalog.bool;
 begin
  select s.o_reset, s.o_pending into v_reset, v_pending from public.own_password_reset_state(p_user,p_org) s;
  select pg_catalog.count(*) filter (where a.action='account.password_change_refused'),
-        pg_catalog.count(*) filter (where a.action='account.password_change_attempt') into v_refused, v_tries
+        pg_catalog.count(*) filter (where a.action='account.password_change_attempt'),
+        pg_catalog.count(*) filter (where a.action='account.password_change_started') into v_refused, v_tries, v_started
   from public.audit_log a
-  where a.org_id=p_org and a.action in ('account.password_change_refused','account.password_change_attempt') and a.entity='profiles'
-   and a.entity_id=p_user::pg_catalog.text and a.created_at>pg_catalog.now()-'15 minutes'::pg_catalog.interval
+  where a.org_id=p_org and a.action in ('account.password_change_refused','account.password_change_attempt','account.password_change_started')
+   and a.entity='profiles' and a.entity_id=p_user::pg_catalog.text and a.created_at>pg_catalog.now()-'15 minutes'::pg_catalog.interval
    and a.id>coalesce(v_reset,0);
- return pg_catalog.jsonb_build_object('allowed',v_refused<5 and v_tries<10,
+ return pg_catalog.jsonb_build_object('allowed',greatest(v_refused,v_tries-v_started)<5 and v_tries<10,
   'change_open',public.own_password_change_open(p_user,p_org,'1 hour'::pg_catalog.interval),
   'reset_pending',coalesce(v_pending,false),'reset',v_reset);
 end $$;
 revoke all on function public.own_password_gate_state(uuid,uuid) from public,anon,authenticated,service_role;
 
--- Before any password is checked. The account lock, the profile row and the staff check first (own_password_lock:
--- 42501 'Staff account required'), then own_password_gate_state; when the request may go on (allowed, and no reset
+-- Before each password check. The account lock, the profile row and the staff check first (own_password_lock:
+-- 42501 'Staff account required'), then own_password_gate_state; when the check may go on (allowed, and no reset
 -- pending) the gate writes its 'account.password_change_attempt' row itself, still under the lock, so concurrent
--- requests of one person are counted one after another: one stolen session gets at most 10 password checks per 15
--- minutes (Relief's 08:05 review, P3 #4). A blocked or pending gate writes nothing. Refusal rows are written after a
--- wrong current password, as before (own_password_refused).
+-- requests of one person are counted one after another (Relief's 08:05 review, P3 #4): one stolen session gets at most
+-- 10 password checks and at most 5 wrong passwords per 15 minutes, however many requests it sends at once (the try
+-- counts as wrong until a started row shows its current password was right). A blocked or pending gate writes nothing.
+-- Refusal rows are still written after a wrong current password (own_password_refused), for the audit and as a floor.
 create function public.own_password_gate(p_user uuid) returns jsonb
 language plpgsql volatile security definer set search_path=pg_catalog as $$
 declare v_org pg_catalog.uuid; v_state pg_catalog.jsonb;

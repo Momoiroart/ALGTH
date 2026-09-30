@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { CircleCheck, Eye, EyeOff, LockKeyhole } from 'lucide-react';
-import { staffLeave, staffReturn, useAuth, useAuthCopy } from './AuthProvider';
+import { staffLeave, staffReturn, useAuth, useAuthCopy, type OwnPasswordDone } from './AuthProvider';
 import { PasswordFields } from './PasswordFields';
 import {
   OwnPasswordChangeError, clearsOwnProblem, ownPasswordAfterFailure, ownPasswordFailure, ownPasswordProblem, ownPasswordProblemField, ownPasswordSavePlan,
-  type OwnPasswordField, type OwnPasswordProblem, type PendingOwnChange,
+  type OwnPasswordField, type OwnPasswordProblem,
 } from './password';
+import { OWN_PASSWORD_MEMORY_MS, forgetReloadMarker, readReloadMarker, readUnconfirmed, rememberUnconfirmed, type ReloadMarker } from './own-password-memory';
 import './auth.css';
 
 /**
@@ -33,31 +34,42 @@ import './auth.css';
  * with edited boxes or after leaving the page, and after a reload the forced change reads the flag back first (P3
  * #8); Cancel, Back and Continue go back one step or replace the page, so the browser's Back never reopens the form
  * (P3 #11).
+ * Review of 31f699e: the unconfirmed form lives at most an hour and goes at sign-out or with another person's session
+ * (own-password-memory.ts); while saving, every link that leaves the page is held too (heldWhileSaving), and a result
+ * that arrives after the page was left anyway (the browser's Back) is kept by the provider and shown by the next page,
+ * which waits ("Saving…") instead of starting a second change; after a reload a forced change that went through opens
+ * on its success panel, and a wrong card adds a line to type the same passwords again; "the earlier try" line is named
+ * by the success heading (aria-describedby) and shows only when the new password saved is not the one typed last;
+ * before migration 20260930050000 the page is not offered.
  */
-/** The unconfirmed change, in memory only: it outlives leaving the page (the SPA keeps this module), not a reload. */
-let unconfirmedChange: PendingOwnChange | null = null;
-/** After a reload only this survives: the person's ID for up to an hour (the server keeps a lost change open that
- * long), never a password. */
-const RELOAD_MARKER = 'c4.staffPasswordUnconfirmed';
-function readReloadMarker(): string | null {
-  try {
-    const stored = JSON.parse(window.sessionStorage.getItem(RELOAD_MARKER) ?? 'null') as { userId?: unknown; at?: unknown } | null;
-    return typeof stored?.userId === 'string' && typeof stored.at === 'number' && Date.now() - stored.at < 3600_000 ? stored.userId : null;
-  } catch { return null; }
+type Done = { othersSignedOut: boolean; earlier: boolean };
+/** A confirmed change the provider kept (pure): shown when it is this person's and younger than an hour, in the mode it
+ * was saved in (a forced change keeps the forced wording and the card tips on a page opened after the flag cleared). */
+export function keptOwnPasswordDone(kept: OwnPasswordDone | null | undefined, userId: string, now = Date.now()): { forced: boolean; done: Done } | null {
+  if (!kept || !userId || kept.userId !== userId || !(now - kept.at < OWN_PASSWORD_MEMORY_MS)) return null;
+  return { forced: kept.forced, done: { othersSignedOut: kept.othersSignedOut, earlier: kept.earlier } };
 }
-function rememberUnconfirmed(pending: PendingOwnChange | null) {
-  unconfirmedChange = pending;
-  try {
-    if (pending) window.sessionStorage.setItem(RELOAD_MARKER, JSON.stringify({ userId: pending.userId, at: Date.now() }));
-    else window.sessionStorage.removeItem(RELOAD_MARKER);
-  } catch { /* no storage: the in-memory copy still works until a reload */ }
+/**
+ * What the page opens with (pure). A reload marker of this person, with no form in memory, means the page was reloaded
+ * after "not confirmed". If that change was the forced one and the flag already reads false, it went through and was
+ * recorded: the page opens on the forced success panel (with "the earlier try"), and the marker goes. If the page is
+ * still forced, a "wrong card" answer may mean the change reached Auth but was not recorded: `reloadHint` adds a line
+ * to type the same passwords as before the reload (the server's resend then completes that change).
+ */
+export function staffPasswordStart(flagged: boolean, userId: string, marker: ReloadMarker | null, formInMemory: boolean):
+  { forced: boolean; done: Done | null; reloadHint: boolean; clearMarker: boolean } {
+  const reloaded = !!userId && marker?.userId === userId && !formInMemory;
+  if (reloaded && marker?.forced === true && !flagged) return { forced: true, done: { othersSignedOut: false, earlier: true }, reloadHint: false, clearMarker: true };
+  return { forced: flagged, done: null, reloadHint: reloaded && flagged, clearMarker: false };
 }
 /** The message for a problem on this page. The card wording in forced mode: the only current password such a person
- * has is the one on the card. The page has two new-password boxes besides the current one, so a mismatch names them. */
-export function ownPasswordText(t: ReturnType<typeof useAuthCopy>, problem: OwnPasswordProblem, forced: boolean): string {
+ * has is the one on the card. The page has two new-password boxes besides the current one, so a mismatch names them.
+ * `reloadHint` (a forced page opened after a reload that followed "not confirmed"): "does not match the card" gets one
+ * more line, since the card may no longer work because that change reached Auth (staffPasswordStart). */
+export function ownPasswordText(t: ReturnType<typeof useAuthCopy>, problem: OwnPasswordProblem, forced: boolean, reloadHint = false): string {
   if (problem === 'mismatch') return t.staffMismatch;
   if (forced && problem === 'currentEmpty') return t.cardEmpty;
-  if (forced && problem === 'currentWrong') return t.cardWrong;
+  if (forced && problem === 'currentWrong') return reloadHint ? `${t.cardWrong} ${t.reloadRetry}` : t.cardWrong;
   if (forced && problem === 'samePassword') return t.cardSame;
   if (forced && problem === 'tooManyTries') return t.cardTooManyTries;
   return t[problem];
@@ -65,18 +77,34 @@ export function ownPasswordText(t: ReturnType<typeof useAuthCopy>, problem: OwnP
 
 export function StaffPasswordPage() {
   const auth = useAuth(); const t = useAuthCopy(); const navigate = useNavigate(); const location = useLocation();
-  const [forced] = useState(() => !!auth.profile?.must_change_password);
+  const userId = auth.session?.user.id ?? '';
+  const [start] = useState(() => staffPasswordStart(!!auth.profile?.must_change_password, userId, readReloadMarker(), readUnconfirmed()?.userId === userId));
+  // The mode is fixed when the page opens; only a confirmed change sets it (to the mode that change was saved in).
+  const [forced, setForced] = useState(start.forced);
   const home = staffReturn(location.state, auth.roles);
   const [current, setCurrent] = useState(''); const [password, setPassword] = useState(''); const [confirm, setConfirm] = useState('');
   const [show, setShow] = useState(false); const [showCurrent, setShowCurrent] = useState(false); const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<{ problem: OwnPasswordProblem; attempt: number } | null>(null);
-  const [done, setDone] = useState<{ othersSignedOut: boolean; earlier: boolean } | null>(null);
+  const [done, setDone] = useState<Done | null>(start.done);
   const attempts = useRef(0);
-  // The busy guard: Save stays focusable while saving (aria-disabled), so a second press must do nothing.
+  // The busy guard: Save stays focusable while saving (aria-disabled), so a second press must do nothing. A change of
+  // this person that a page left while saving started is still on its way too: this page waits for it.
   const saving = useRef(false);
+  const waiting = busy || auth.passwordSaving === true;
   const currentInput = useRef<HTMLInputElement>(null); const passwordInput = useRef<HTMLInputElement>(null); const confirmInput = useRef<HTMLInputElement>(null);
   const saveButton = useRef<HTMLButtonElement>(null); const title = useRef<HTMLHeadingElement>(null); const doneHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus(); }, []);
+  useEffect(() => { if (start.clearMarker) forgetReloadMarker(); }, [start]);
+  // A confirmed change of this person, saved on this page or on one that was left while saving: shown here, once.
+  const kept = auth.ownPasswordDone;
+  useEffect(() => {
+    if (!kept || kept.userId !== userId) return;
+    auth.ownPasswordDoneSeen?.(kept);
+    const shown = keptOwnPasswordDone(kept, userId);
+    if (!shown) return;
+    setForced(shown.forced); setDone(shown.done);
+    setCurrent(''); setPassword(''); setConfirm(''); setShow(false); setShowCurrent(false); setFailure(null);
+  }, [kept, userId]); // auth.ownPasswordDoneSeen is stable (useCallback)
   useEffect(() => {
     if (!failure || busy) return;
     const field = ownPasswordProblemField[failure.problem];
@@ -97,20 +125,20 @@ export function StaffPasswordPage() {
     setFailure(old => old && clearsOwnProblem(box, old.problem) ? null : old);
   };
   const submit = async (event: FormEvent) => {
-    event.preventDefault(); if (saving.current) return;
+    event.preventDefault(); if (saving.current || auth.passwordSaving === true) return;
     const problem = ownPasswordProblem(current, password, confirm);
     if (problem) { fail(problem); return; }
-    const userId = auth.session?.user.id ?? '';
-    const plan = ownPasswordSavePlan(unconfirmedChange, readReloadMarker(), userId, forced);
+    const plan = ownPasswordSavePlan(readUnconfirmed(), readReloadMarker()?.userId ?? null, userId, forced);
     saving.current = true; setBusy(true); setFailure(null);
     try {
-      const result = await auth.changeOwnPassword(current, password, plan);
-      rememberUnconfirmed(null);
-      setCurrent(''); setPassword(''); setConfirm(''); setShow(false); setShowCurrent(false); setDone(result);
+      // The provider keeps the result until a page shows it (the effect above): this page, or the next one if this one
+      // was left while saving. The boxes are emptied there.
+      await auth.changeOwnPassword(current, password, plan);
+      rememberUnconfirmed(null, forced);
     } catch (error) {
       const refused = await ownPasswordFailure(error);
       const next = ownPasswordAfterFailure(refused, userId, error instanceof OwnPasswordChangeError ? error.form : { current, password });
-      rememberUnconfirmed(next.pending);
+      rememberUnconfirmed(next.pending, forced);
       // Paused, no longer staff, or an admin's new card on its way: the reload shows what the account may do now.
       if (next.refresh) void auth.refresh().catch(() => {});
       fail(refused);
@@ -121,18 +149,23 @@ export function StaffPasswordPage() {
     const way = staffLeave(location.state, location.key, auth.roles);
     if ('back' in way) void navigate(-1); else void navigate(way.to, { replace: true });
   };
-  const cancel = (event: MouseEvent) => { event.preventDefault(); if (!busy) leave(); };
-  const text = (problem: OwnPasswordProblem) => ownPasswordText(t, problem, forced);
+  const cancel = (event: MouseEvent) => { event.preventDefault(); if (!waiting) leave(); };
+  const text = (problem: OwnPasswordProblem) => ownPasswordText(t, problem, forced, start.reloadHint);
   const field = failure ? ownPasswordProblemField[failure.problem] : null;
   const message = (at: OwnPasswordField) => failure && field === at ? <p key={failure.attempt} id="own-password-error" role="alert" className="auth-error">{text(failure.problem)}</p> : null;
   const currentDescribedBy = [field === 'current' ? 'own-password-error' : '', forced ? 'current-password-help' : ''].filter(Boolean).join(' ') || undefined;
 
+  // Before migration 20260930050000 (no flag column) change-own-password cannot work: the page is not offered.
+  if (auth.passwordChangeAvailable === false) return <Navigate to={home} replace/>;
   return <section className="auth-page staff-password-page"><div className="staff-password-layout">
     <section className="auth-card staff-password-card" aria-labelledby="staff-password-title">
       {done ? <div className="staff-password-done" role="status">
         <CircleCheck size={40} aria-hidden="true"/>
-        <h1 id="staff-password-title" ref={doneHeading} tabIndex={-1}>{forced ? t.savedForced : done.othersSignedOut ? t.changedOthers : t.changed}</h1>
-        {done.earlier && <p>{t.savedEarlier}</p>}
+        {/* The heading takes the focus; "the earlier try" is part of its description, so a screen reader says it too. */}
+        <h1 id="staff-password-title" ref={doneHeading} tabIndex={-1} aria-describedby={done.earlier ? 'staff-password-earlier' : undefined}>
+          {forced ? t.savedForced : done.othersSignedOut ? t.changedOthers : t.changed}
+        </h1>
+        {done.earlier && <p id="staff-password-earlier">{t.savedEarlier}</p>}
         <button type="button" className="auth-primary" onClick={leave}>{forced ? t.continueOn : t.back}</button>
       </div> : <>
         <span className="auth-mark" aria-hidden="true"><LockKeyhole size={30}/></span>
@@ -158,10 +191,10 @@ export function StaffPasswordPage() {
           <small className="staff-password-note">{t.othersNotice}</small>
           {message('form')}
           <div className="staff-password-actions">
-            <button ref={saveButton} className="auth-primary" aria-disabled={busy || undefined}>{busy ? t.saving : t.saveNewPassword}</button>
-            {!forced && <Link className="staff-password-cancel" to={home} onClick={cancel} aria-disabled={busy || undefined}>{t.cancel}</Link>}
+            <button ref={saveButton} className="auth-primary" aria-disabled={waiting || undefined}>{waiting ? t.saving : t.saveNewPassword}</button>
+            {!forced && <Link className="staff-password-cancel" to={home} onClick={cancel} aria-disabled={waiting || undefined}>{t.cancel}</Link>}
           </div>
-          <p className="staff-password-live" aria-live="polite">{busy ? t.saving : ''}</p>
+          <p className="staff-password-live" aria-live="polite">{waiting ? t.saving : ''}</p>
         </form>
       </>}
     </section>

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
-import { selectProfile } from './AuthProvider';
+import { heldWhileSaving, selectProfile } from './AuthProvider';
 
 // Relief's 08:05 review, P2 #2: a web build that reaches a database without migration 20260930050000 (the demo stack
 // before W4, or a web deploy before the migration push) must still sign everyone in. Synthetic values only.
@@ -23,28 +23,42 @@ function profileClient(withFlag: { data: unknown; error: unknown }, withoutFlag:
 describe('the profile select before and after migration 20260930050000', () => {
   it('reads the flag when the column exists, with one select', async () => {
     const fake = profileClient({ data: { ...profile, must_change_password: true }, error: null });
-    await expect(selectProfile(fake.client, 'synthetic-user')).resolves.toEqual({ data: { ...profile, must_change_password: true }, error: null });
+    await expect(selectProfile(fake.client, 'synthetic-user')).resolves.toEqual({ data: { ...profile, must_change_password: true }, error: null, flagColumn: true });
     expect(fake.selects).toEqual(['profiles:id,org_id,display_name,locale,status,must_change_password']);
   });
   for (const code of ['42703', 'PGRST204']) {
-    it(`reads the profile again without the column on ${code}, and nobody is flagged`, async () => {
+    it(`reads the profile again without the column on ${code}, nobody is flagged, and no password change is offered`, async () => {
+      // Review of 31f699e: change-own-password needs the same migration, so every Save there would only say "not
+      // confirmed" (flagColumn false: the top-bar link is hidden and the page returns to the staff space).
       const fake = profileClient({ data: null, error: { code, message: 'column profiles.must_change_password does not exist' } });
-      await expect(selectProfile(fake.client, 'synthetic-user')).resolves.toEqual({ data: { ...profile, must_change_password: false }, error: null });
+      await expect(selectProfile(fake.client, 'synthetic-user')).resolves.toEqual({ data: { ...profile, must_change_password: false }, error: null, flagColumn: false });
       expect(fake.selects).toEqual(['profiles:id,org_id,display_name,locale,status,must_change_password', 'profiles:id,org_id,display_name,locale,status']);
     });
   }
   it('keeps "no profile" (RLS hides a paused account) as it is after the second select', async () => {
     const fake = profileClient({ data: null, error: { code: '42703', message: 'synthetic' } }, { data: null, error: null });
-    await expect(selectProfile(fake.client, 'synthetic-user')).resolves.toEqual({ data: null, error: null });
+    await expect(selectProfile(fake.client, 'synthetic-user')).resolves.toEqual({ data: null, error: null, flagColumn: false });
   });
   it('returns any other error as it is, with no second select, so the page still shows its connection error', async () => {
     const other = { code: '08006', message: 'synthetic' };
     let fake = profileClient({ data: null, error: other });
-    await expect(selectProfile(fake.client, 'synthetic-user')).resolves.toEqual({ data: null, error: other });
+    await expect(selectProfile(fake.client, 'synthetic-user')).resolves.toEqual({ data: null, error: other, flagColumn: true });
     expect(fake.selects).toHaveLength(1);
     // A failed second select is an error too.
     const second = { code: '500', message: 'synthetic' };
     fake = profileClient({ data: null, error: { code: '42703', message: 'synthetic' } }, { data: null, error: second });
-    await expect(selectProfile(fake.client, 'synthetic-user')).resolves.toEqual({ data: null, error: second });
+    await expect(selectProfile(fake.client, 'synthetic-user')).resolves.toEqual({ data: null, error: second, flagColumn: false });
+  });
+});
+
+describe('links while a staff password change is on its way (review of 31f699e)', () => {
+  it('are aria-disabled and a press does nothing; nothing is added while not saving', () => {
+    expect(heldWhileSaving(false)).toEqual({});
+    expect(heldWhileSaving(undefined)).toEqual({});
+    const held = heldWhileSaving(true);
+    expect(held['aria-disabled']).toBe(true);
+    const event = { preventDefault: vi.fn() };
+    held.onClick?.(event);
+    expect(event.preventDefault).toHaveBeenCalledTimes(1);
   });
 });

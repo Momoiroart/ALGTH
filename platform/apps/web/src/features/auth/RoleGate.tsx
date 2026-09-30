@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { STAFF_PASSWORD_PATH, locationPath, needsStaffPassword, useAuth, useAuthCopy, type Role } from './AuthProvider';
 import { RoleSwitcher } from '../shell/RoleSwitcher';
@@ -28,8 +28,15 @@ export function staffPasswordRedirect(location: { pathname: string; search?: str
   return { to: STAFF_PASSWORD_PATH, replace: true, state: { from: locationPath(location) } } as const;
 }
 export function StaffPasswordRedirect() { return <Navigate {...staffPasswordRedirect(useLocation())}/>; }
+/**
+ * A view that replaces the page (setup missing, paused, no access). Its heading takes the focus when it appears, so a
+ * screen reader hears what replaced the page: a paused account is sent here straight from the staff password form
+ * (C4; review of 31f699e), as the password page itself focuses its heading.
+ */
 function Blocked({ title, body, switcher = false }: { title: string; body: string; switcher?: boolean }) {
   const auth = useAuth(); const t = useAuthCopy();
   const [failed, setFailed] = useState(false); const [busy, setBusy] = useState(false);
-  return <section className="auth-state"><h1>{title}</h1><p>{body}</p>{switcher && <RoleSwitcher/>}<button disabled={busy} onClick={async () => { setBusy(true); setFailed(false); try { await auth.signOut(); } catch { setFailed(true); } finally { setBusy(false); } }}>{t.signOut}</button>{failed && <p role="alert">{t.network}</p>}</section>;
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, [title]);
+  return <section className="auth-state"><h1 ref={heading} tabIndex={-1}>{title}</h1><p>{body}</p>{switcher && <RoleSwitcher/>}<button disabled={busy} onClick={async () => { setBusy(true); setFailed(false); try { await auth.signOut(); } catch { setFailed(true); } finally { setBusy(false); } }}>{t.signOut}</button>{failed && <p role="alert">{t.network}</p>}</section>;
 }

@@ -199,9 +199,10 @@ select is((select string_agg(org_id||'|'||actor_id||'|'||entity_id||'|'||detail:
 select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'reset_pending','false'::jsonb,'the reset is no longer pending');
 
 -- 7. own_password_gate and own_password_refused: staff only. The gate takes the account lock, then counts, and writes
--- one 'account.password_change_attempt' row for each request it lets go on to check passwords (Relief's P3 #4), none
--- when it blocks or a reset is pending. Per person in 15 minutes and after the newest reset: 4 wrong current passwords
--- still pass, the 5th blocks; 10 tries (attempt rows) pass, then the gate blocks.
+-- one 'account.password_change_attempt' row for each password check it lets go on (Relief's P3 #4), none when it
+-- blocks or a reset is pending. Per person in 15 minutes and after the newest reset: 4 wrong passwords still pass, the
+-- 5th blocks, where a try with no started row after it counts as wrong (security review of 31f699e) and refusal rows
+-- are the floor; 10 tries (attempt rows) pass, then the gate blocks.
 select throws_ok(format($$select public.own_password_gate(%L)$$,u),'42501','Staff account required','the gate refuses '||l)
 from (values ('00000000-0000-4000-8000-000000000005','a student'),('00000000-0000-4000-8000-000000000006','a parent'),
  ('00000000-0000-4000-8000-000000000007','a frozen admin'),('00000000-0000-4000-8000-000000000923','a roster_only pupil'),
@@ -274,6 +275,30 @@ select is((select count(*)::integer from public.audit_log where action='account.
 select is((select string_agg(distinct org_id||'|'||actor_id||'|'||entity||'|'||entity_id||'|'||detail::text,',') from public.audit_log
  where action='account.password_change_started' and created_at=now()),
  '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000003|profiles|00000000-0000-4000-8000-000000000003|{}','started rows carry IDs only');
+-- Wrong passwords when requests run in parallel (security review of 31f699e): every gate of a burst runs before any of
+-- its password checks, so no refusal row exists yet when the 6th meets the gate. A try counts as wrong until a started
+-- row shows its current password was right, so the burst still gets 5 checks. Admin+teacher 922 has no rows yet.
+select is((select count(*)::integer from generate_series(1,8) g where public.own_password_gate('00000000-0000-4000-8000-000000000922')->>'allowed'='true'),5,
+ 'with no refusal row written yet, 5 tries in a row pass the gate and the 6th is refused (each unproved try counts as wrong)');
+select is(pg_temp.c4_attempts('00000000-0000-4000-8000-000000000922'),5,'five try rows: the refused gates wrote none');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000922'),
+ '{"allowed": false, "change_open": false, "reset_pending": false, "reset": null}'::jsonb,'5 tries and no start: blocked, as after 5 refusals');
+select public.own_password_change_started('00000000-0000-4000-8000-000000000922',null);
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000922')->'allowed','true'::jsonb,
+ 'a started change (its current password was right) takes its own try off the wrong count');
+select is(public.own_password_gate('00000000-0000-4000-8000-000000000922')->'allowed','true'::jsonb,'so one more try passes');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000922')->'allowed','false'::jsonb,
+ 'and it counts as wrong again: a right password takes no earlier wrong one back');
+-- The refusal rows stay a floor. With 3 more started rows written directly (6 tries, 4 starts: 2 unproved tries),
+-- 4 refusal rows still pass and the 5th blocks, whatever the started rows say.
+insert into public.audit_log(org_id,actor_id,action,entity,entity_id)
+select '11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000922','account.password_change_started','profiles','00000000-0000-4000-8000-000000000922'
+from generate_series(1,3);
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000922')->'allowed','true'::jsonb,'6 tries and 4 starts: 2 unproved tries pass');
+select public.own_password_refused('00000000-0000-4000-8000-000000000922') from generate_series(1,4);
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000922')->'allowed','true'::jsonb,'4 refusal rows still pass');
+select public.own_password_refused('00000000-0000-4000-8000-000000000922');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000922')->'allowed','false'::jsonb,'the 5th refusal row blocks');
 
 -- 8. own_password_changed records only an OPEN change whose Auth password really changed (Relief's P2 #1): one that
 -- own_password_change_started opened within the hour, with no later failed, changed or reset row, and an Auth hash

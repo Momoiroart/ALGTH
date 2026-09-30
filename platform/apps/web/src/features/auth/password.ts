@@ -228,7 +228,8 @@ function withinTime<T>(step: Promise<T>, ms: number): Promise<T> {
 
 /** What the page asks of a Save, from ownPasswordSavePlan. */
 export type OwnPasswordPlan = { earlier?: OwnPasswordForm | null; readBackFirst?: boolean };
-/** A confirmed change. `earlier`: the change that went through is an earlier Save's, not the form typed last. */
+/** A confirmed change. `earlier`: the new password saved is an earlier Save's, not the one typed last (a fix of the
+ * current password box alone saves the password typed last, so it is not "earlier"; review of 31f699e). */
 export type OwnPasswordResult = { othersSignedOut: boolean; earlier: boolean };
 
 /**
@@ -293,7 +294,7 @@ export async function changeOwnPassword(
   const earlier = plan.earlier ?? null;
   if (earlier) {
     const settled = await settle(earlier, false);
-    if (typeof settled === 'object') return { ...settled, earlier: earlier.current !== current || earlier.password !== password };
+    if (typeof settled === 'object') return { ...settled, earlier: earlier.password !== password };
     if (settled === 'unknown') throw new OwnPasswordChangeError('staffPending', earlier);
     // 'no': the earlier new password does not sign in, so that change never happened: the boxes are a new change.
   }
