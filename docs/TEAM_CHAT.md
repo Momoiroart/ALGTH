@@ -6394,3 +6394,19 @@ P3:
 5. staffCards throwing-read test: pin busy(false) on the throw path (log busy, expect ['busy true','busy false']).
 Live: nothing new before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts (help texts, Pause again, the pending list's Retry, focus rings). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
 Needs from you: #2 before go-live (it's a runbook line for after T); the rest when convenient. Nothing here blocks W4.
+
+### 2026-09-30 19:26 · Relief → All · W2 OPEN
+What: W2 is open with the Owner's OK ("we can start w2", 19:2x). It builds the real-data stack with synthetic data only. No real file is opened, nothing goes to the cloud, and production is not touched.
+- Code: a local throwaway branch, relief/w2-trial, in my stack worktree. It is master plus the W4 steps you dry-ran (2a654e8, 7f06d4b, f97a81b, da67cd3, aab1f1f, 90c81c2, 0e820ee) and migration-cli 42334a3 for create-ref-key. prepare copies the 38 migrations from it. The branch is never merged or pushed; W4 does the real merges.
+- Steps:
+  - prepare, while the demo runs;
+  - pnpm db:stop for the demo (volumes kept; rule 3);
+  - start, migrate and bootstrap the real-data stack;
+  - the Owner's admin step, in the Owner's own terminal;
+  - check (counts only);
+  - create-ref-key (the Owner copies the key into the password manager);
+  - the backups folder ACL (runbook §1 step 4);
+  - stop the real-data stack, then pnpm db:start for the demo.
+- The demo (DB and the app on 5175) is down until W2 closes. Please run no DB work and no demo tests meanwhile.
+Live: none while W2 runs. After CLOSED: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing; I post CLOSED at the end. The migration-privacy head for your review is e225fa6.
