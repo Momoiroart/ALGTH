@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(20);
+select plan(24);
 
 -- Relief (Claude 30 Sep 08:22, K18): generating a window a second time never recreates a meeting that was moved away
 -- from its start, by its teacher (move_my_session) or by an admin (update_session); a new week still generates. Seed
@@ -95,6 +95,26 @@ select is((select array_agg(action order by id) from public.audit_log where enti
 select is((select array_agg(to_char(starts_at at time zone 'Asia/Bangkok','MM-DD HH24:MI') order by starts_at) from public.sessions
   where class_id='00000000-0000-4000-8000-000000000c11'),array['10-09 19:00','10-16 19:00','10-22 10:00','10-29 10:00','11-05 10:00'],
  'five meetings, each once: 29 October back at its start, and 5 November');
+
+-- A meeting moved twice without coming back (Claude 30 Sep 19:04 P3 #1): the teacher moves 5 November to Friday
+-- 6 November 19:00, and an admin moves it on to Saturday 7 November 19:00. 5 November is its first planned start (the
+-- 'from' of its first move), so generating to 8 November does not make it again: no second meeting that week, paid twice.
+select set_config('test.fifth',(select id::text from public.sessions where class_id='00000000-0000-4000-8000-000000000c11' and starts_at='2026-11-05 10:00+07'),true);
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+set local role authenticated;
+select lives_ok($$select public.move_my_session(current_setting('test.fifth')::uuid,'2026-11-06 19:00+07')$$,
+ 'the teacher moves 5 November to 6 November 19:00');
+reset role;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+select lives_ok($$select public.update_session(current_setting('test.fifth')::uuid,'2026-11-07 19:00+07','2026-11-07 20:00+07',null,null)$$,
+ 'an admin moves it on to 7 November 19:00');
+select is(public.generate_class_sessions('00000000-0000-4000-8000-000000000c11','2026-10-05','2026-11-08')-'clashes'-'closed_days'-'dry_run',
+ '{"created":0,"skipped":5,"clash_count":0}'::jsonb,'generating to 8 November does not make 5 November, the first planned start of a meeting moved twice');
+reset role;
+select is((select array_agg(to_char(starts_at at time zone 'Asia/Bangkok','MM-DD HH24:MI') order by starts_at) from public.sessions
+  where class_id='00000000-0000-4000-8000-000000000c11'),array['10-09 19:00','10-16 19:00','10-22 10:00','10-29 10:00','11-07 19:00'],
+ 'five meetings, each once: the twice-moved meeting only at 7 November 19:00, and no 11-05');
 
 -- The one index entry per move or reschedule that the generator and move_my_session read (Claude 09:59: 20.4 s -> 1.2 s).
 select is((select indexdef from pg_indexes where schemaname='public' and tablename='audit_log' and indexname='audit_log_session_moves'),
