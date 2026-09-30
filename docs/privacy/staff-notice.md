@@ -36,7 +36,7 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 | งานสอน | คลาสที่ท่านสอน ตารางสอน และห้องเรียน |
 | รายงานการสอน | จำนวนผู้เข้าเรียน บันทึกถึงโรงเรียน และความเห็นรายบุคคลที่ท่านเขียนในรายงาน |
 | ประมาณการค่าสอน | ตัวเลขที่ระบบคำนวณจากรายงานที่ได้รับอนุมัติแล้ว ใช้ตรวจสอบภายในเท่านั้น และยังไม่ใช่ยอดค่าสอนที่จ่ายจริงจนกว่าจะตรวจสอบเสร็จ |
-| บันทึกการดำเนินการ | บันทึกว่าใครทำอะไรและเมื่อใด (เก็บเฉพาะ ID และเวลา ไม่เก็บรหัสผ่าน) ได้แก่ การส่งรายงานการสอน การย้ายคาบเรียน และการเปลี่ยนรหัสผ่านของท่านเอง รวมทั้งสิ่งที่ผู้ดูแลระบบทำกับบัญชีของท่าน |
+| บันทึกการดำเนินการ | บันทึกว่าใครทำอะไรและเมื่อใด (เก็บ ID และเวลา ไม่เก็บรหัสผ่าน) ได้แก่ การส่งรายงานการสอน การย้ายคาบเรียน และการเปลี่ยนรหัสผ่านของท่านเอง รวมทั้งสิ่งที่ผู้ดูแลระบบทำกับบัญชีของท่าน ระบบไม่ได้ออกแบบให้บันทึกชื่อ แต่เหตุผลที่ผู้ดูแลระบบพิมพ์ไว้อาจมีชื่อโดยไม่ตั้งใจ |
 | รหัสอ้างอิงจากระบบเดิม | รหัสใบสมัครของท่านในระบบเดิม ซึ่งระบบเก็บเฉพาะในรูปรหัสที่แปลงด้วยกุญแจลับแล้ว ไม่เก็บรหัสเดิมไว้เลย และมีเพียงผู้ดูแลระบบที่เห็นได้ |
 | บันทึกการเข้าสู่ระบบและข้อมูลทางเทคนิค | เวลาเข้าสู่ระบบ และข้อมูลทางเทคนิค เช่น หมายเลข IP และประเภทเบราว์เซอร์ ซึ่งระบบและผู้ให้บริการบันทึกไว้เพื่อความปลอดภัย |
 
@@ -75,7 +75,7 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 | ข้อมูล | ระยะเวลา |
 | --- | --- |
 | ข้อมูลของท่านในระบบ | ตลอดระยะเวลาที่ท่านทำงานกับโรงเรียน และต่อไปอีก [staff pay-record period] ซึ่งเป็นระยะเวลาเก็บหลักฐานค่าสอน |
-| บันทึกการดำเนินการ | ตลอดอายุการใช้งานของระบบ (เก็บเฉพาะ ID และเวลา) |
+| บันทึกการดำเนินการ | ตลอดอายุการใช้งานของระบบ (เก็บ ID และเวลา ระบบไม่ได้ออกแบบให้บันทึกชื่อ แต่เหตุผลที่ผู้ดูแลระบบพิมพ์ไว้อาจมีชื่อโดยไม่ตั้งใจ) |
 | บันทึกการเข้าสู่ระบบ | [Auth audit log retention] |
 | บัตรรหัสผ่านชั่วคราว | ทำลายหลังเข้าสู่ระบบครั้งแรก |
 | รายชื่อผู้รับบัตรที่ลงชื่อรับ | [handover list retention] |
@@ -132,7 +132,7 @@ From Tuesday 6 October 2026, class schedules, rooms, class reports and attendanc
 | Your teaching | The classes you teach, your schedule and rooms |
 | Class reports | Attendance counts, and the "Note for the school" and "Comments on pupils" you write |
 | Pay estimate | Worked out from approved reports; an internal check only, and not your pay until it has been checked |
-| Audit records | Who did what and when (IDs and times only, never passwords): your own report submissions, session moves and password changes, and admins' actions on your account |
+| Audit records | Who did what and when (IDs and times, never passwords): your own report submissions, session moves and password changes, and admins' actions on your account. No names by design, but a reason typed by an admin may name someone by mistake |
 | Old-system reference | Your application ID from the old system. The platform keeps it only as a code made with a secret key and never stores the ID itself; only admins can see it |
 | Sign-in and technical records | Sign-in times and technical details such as your IP address and browser, recorded by the platform and our providers for security |
 
@@ -169,7 +169,7 @@ The platform's data is stored in Supabase's database in Singapore. Netlify serve
 | Data | How long |
 | --- | --- |
 | Your platform records | While you work with the school, then [staff pay-record period] (the period for keeping pay records) |
-| Audit records | For the life of the platform (IDs and times only) |
+| Audit records | For the life of the platform (IDs and times; no names by design, but a reason typed by an admin may name someone by mistake) |
 | Sign-in records | [Auth audit log retention] |
 | Temporary password card | Destroyed after your first sign-in |
 | Signed card handover list | [handover list retention] |

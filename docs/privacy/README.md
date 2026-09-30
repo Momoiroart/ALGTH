@@ -80,6 +80,7 @@ Every bracket in the pack, who fills it, and by when:
 | [Owner] (the Owner's name) | Undertaking item 3 | Owner | Thu 1 Oct 20:00 |
 | [where the signed copy is kept] | Undertaking | Owner | Thu 1 Oct 20:00 |
 | [Owner: confirm] (confirm each measure, or delete it) | Record S11; the record's AI statement (the AI accounts' training opt-out, rule 7) | Owner | Before the pack goes to the adviser |
+| [Owner: confirm its drive] (the drive of Docker Desktop's disk image, which holds the real-data DB's volume; C: by default) | Record S11 | Owner | Before the pack goes to the adviser |
 | [Owner decides] (a leaver's purge logged as type 'retention T3', with a number from the DR series) | Retention T3; access runbook, pupil deletion | Owner | With the retention table (before the notices) |
 | [privacy contact email] | Notices, templates, breach runbook | Owner | Fri 2 Oct |
 | [cross-border basis] | Notices, record, cross-border | Adviser (Q2) | Fri 2 Oct 17:00 |
