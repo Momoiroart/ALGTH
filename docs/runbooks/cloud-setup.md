@@ -161,14 +161,19 @@ node scripts/real-data-stack.mjs forbid-production
 - Run forbid-production whatever the ending.
 - It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending: no load on production. Post the
   output to the team, and do not run it again, except once to remove the check pupil (below).
+- If the check is stopped (Ctrl+C or a closed window) during E7's wait, it prints nothing. Let it finish (up to 7 s).
+  If it was stopped anyway, run the three lines again at once; before the first load, `roster_pupils_without_class`
+  must be 0. To read it, run the three lines with `node scripts/migration/cli.ts health --target production` as the
+  middle line.
 - `nologin.removed 0` (E7 did not remove it in 3 tries) leaves a 'Check Pupil' with no login in no class (nobody can
-  sign in as it). The way out:
-  - Right away, run the three lines again (never after `nologin_not_refused`). A pupil that still holds the ref is
-    removed first, and `nologin.leftover 1` prints.
-  - No `nologin.leftover 1`: E7's purge ran but its Auth delete failed, so the ref is gone. Before any load, run
-    sweep-classless with the Owner's DR number (every classless pupil is a check pupil then). Production takes it only
-    from the day before go-live, so run it on Monday, after allow-production and before the load's first step:
+  sign in as it). The way out: right away, run the three lines again (never after `nologin_not_refused`). A pupil
+  that still holds the ref is removed first, and `nologin.leftover 1` prints. That one rerun has three results:
+  - `ok` with `nologin.leftover 1`: done.
+  - `ok` without a `nologin.leftover` line: the ref is gone (its Auth delete had failed), so on Monday, before the
+    load's first step, run `sweep-classless` with the Owner's DR number (before the first load every classless pupil
+    is a check pupil). Production takes it only from the day before go-live (Monday). Run it after allow-production:
     `node scripts/migration/cli.ts sweep-classless --run D:\algth-realdata\migration\<latest run> --request DR-YYYY-NNN --target production`
+  - `nologin.removed 0` again: stop, post the output, no load.
 - It works only from 3 days before the run's go-live to the day before it.
 - It records a synthetic pupil, 'Check Pupil' (ref `new:000000000000c4ec`), and removes it with reason undo. Its audit
   rows hold IDs and counts only, never the name or the ref: E5 writes `person.recorded_without_login` (rows 1,
