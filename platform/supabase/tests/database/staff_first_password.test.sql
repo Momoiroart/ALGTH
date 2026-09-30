@@ -461,11 +461,15 @@ update public.profiles set must_change_password=true where id in ('00000000-0000
  '00000000-0000-4000-8000-000000000924','00000000-0000-4000-8000-000000000922');
 update public.profiles set status='frozen' where id='00000000-0000-4000-8000-000000000003';
 update public.profiles set must_change_password=true where id='00000000-0000-4000-8000-000000000003';
+-- Paused and flagged, but no teacher a new card can reach, so never listed (review of 3c59802): parent A (006, no
+-- teacher role) and the ready pupil (005) with the teacher role again (section 6 took it away) beside the student role.
+update public.profiles set status='frozen', must_change_password=true where id in ('00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000006');
+insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000005','11111111-1111-4111-8111-111111111111','teacher');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
 select is((select string_agg(display_name,',' order by n) from public.staff_password_pending() with ordinality t(user_id,display_name,n)),
  'Aaa Test Teacher 921,Demo Teacher First,Demo Teacher Other,Test Admin 922,Test Teacher 925',
- 'school A list by name: active flagged teachers and admins, and paused flagged teachers; not the parent, the paused admin or school B');
+ 'school A list by name: active flagged teachers and admins, and paused flagged teachers; not a parent (active or paused), a paused pupil who holds the teacher role, the paused admin or school B');
 select is((select string_agg(user_id::text,',' order by user_id) from public.staff_password_pending()),
  '00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000011,00000000-0000-4000-8000-000000000921,00000000-0000-4000-8000-000000000922,00000000-0000-4000-8000-000000000925',
  'with each person''s ID');

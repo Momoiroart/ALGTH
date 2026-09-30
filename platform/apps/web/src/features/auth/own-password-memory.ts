@@ -9,6 +9,10 @@ import type { PendingOwnChange } from './password';
  *   (AuthProvider calls forgetOwnPasswordMemory; security review of 31f699e: a shared classroom PC keeps the tab).
  * - After a reload only a sessionStorage marker survives: the person's ID, when, and whether the change was the forced
  *   one; never a password.
+ * - The 55 minutes count from the first time a form is kept: the same form kept again (a Save that tested it and still
+ *   could not confirm it) keeps its time, and so does its marker (review of 3c59802).
+ * - Only the person signed in now can have a form kept: a Save that ends after that person signed out, or after another
+ *   person's session loaded (another tab, or auth-js dropping the session), keeps nothing (review of 3c59802).
  * Storage can be missing or throw (a private window, blocked site data): every access is guarded, and the in-memory
  * copy still works until a reload.
  */
@@ -17,6 +21,8 @@ const RELOAD_MARKER = 'c4.staffPasswordUnconfirmed';
 export type ReloadMarker = { userId: string; forced: boolean };
 
 let unconfirmed: (PendingOwnChange & { at: number }) | null = null;
+/** The person the provider loaded last (forgetOwnPasswordMemory): null when nobody is signed in, undefined before. */
+let signedInNow: string | null | undefined;
 
 /** The unconfirmed change, if it is younger than OWN_PASSWORD_MEMORY_MS (an older one is dropped). */
 export function readUnconfirmed(now = Date.now()): PendingOwnChange | null {
@@ -38,15 +44,22 @@ export function forgetReloadMarker() {
   try { window.sessionStorage.removeItem(RELOAD_MARKER); } catch { /* no storage: nothing was kept */ }
 }
 
-/** Keep an unconfirmed change (the form in memory, the marker in sessionStorage), or forget both (null). */
+/** Keep an unconfirmed change (the form in memory, the marker in sessionStorage), or forget both (null). The same form
+ * of the same person keeps the time it was first kept; a change of anyone but the person signed in now is not kept. */
 export function rememberUnconfirmed(pending: PendingOwnChange | null, forced: boolean, now = Date.now()) {
-  unconfirmed = pending ? { ...pending, at: now } : null;
-  if (!pending) { forgetReloadMarker(); return; }
-  try { window.sessionStorage.setItem(RELOAD_MARKER, JSON.stringify({ userId: pending.userId, at: now, forced })); } catch { /* memory only */ }
+  if (!pending) { unconfirmed = null; forgetReloadMarker(); return; }
+  if (signedInNow !== undefined && signedInNow !== pending.userId) return;
+  const kept = readUnconfirmed(now);
+  const same = kept !== null && kept.userId === pending.userId && kept.form.current === pending.form.current && kept.form.password === pending.form.password;
+  const at = same && unconfirmed ? unconfirmed.at : now;
+  unconfirmed = { ...pending, at };
+  try { window.sessionStorage.setItem(RELOAD_MARKER, JSON.stringify({ userId: pending.userId, at, forced })); } catch { /* memory only */ }
 }
 
-/** Sign-out (no one signed in) or another person's session: the form and the marker of anyone else go. */
+/** Sign-out (no one signed in) or another person's session: the form and the marker of anyone else go. The provider
+ * calls this at every load, so it also names the person signed in now (rememberUnconfirmed keeps nothing of others). */
 export function forgetOwnPasswordMemory(signedIn: string | null) {
+  signedInNow = signedIn;
   if (!signedIn || unconfirmed?.userId !== signedIn) unconfirmed = null;
   const marker = readReloadMarker();
   if (!signedIn || (marker && marker.userId !== signedIn)) forgetReloadMarker();

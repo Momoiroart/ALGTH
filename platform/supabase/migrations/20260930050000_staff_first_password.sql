@@ -368,6 +368,7 @@ grant execute on function public.own_password_changed(uuid) to service_role;
 -- paused ('frozen') with the teacher role and neither the admin nor the student role, i.e. exactly the paused people
 -- mark_staff_password_temporary accepts: a teacher given a new card during a pause (lost phone: New card, then Resume)
 -- stays on the list until the forced change after Resume, so the admin sees that the card is still to be replaced.
+-- A teacher paused before ever replacing the first card (a leaver who never signed in) is listed too.
 -- A frozen admin is never listed (admins are never paused in the app, Owner's (a)). Names and IDs only (the ID is for
 -- the "New card" button), ordered by name.
 create function public.staff_password_pending() returns table(user_id uuid, display_name text)

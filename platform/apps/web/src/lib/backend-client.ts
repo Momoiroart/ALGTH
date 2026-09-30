@@ -1,8 +1,14 @@
 import type { SupabaseClient, SupabaseClientOptions } from "@supabase/supabase-js";
 import { readBackendConfig } from "./backend-config";
+import { withCancelableTokenChecks } from "./auth-token-check";
 
 export const backendConfig = readBackendConfig(import.meta.env);
 let client: Promise<SupabaseClient> | undefined;
+
+/** The app's client sends every request through withCancelableTokenChecks, so the staff password page can cancel a
+ * handover's token check (C4, review of 3c59802; auth-token-check.ts). Every other request is sent unchanged, and
+ * globalThis.fetch is looked up at each call. */
+export const appClientGlobal = { fetch: withCancelableTokenChecks((input, init) => globalThis.fetch(input, init)) };
 
 export function getSupabaseClient(): Promise<SupabaseClient> {
   if (!backendConfig) return Promise.reject(new Error("backend_configuration"));
@@ -15,6 +21,7 @@ export function getSupabaseClient(): Promise<SupabaseClient> {
         detectSessionInUrl: true,
         flowType: "pkce",
       },
+      global: appClientGlobal,
     }),
   );
   return client;

@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { AuthWeakPasswordError, FunctionsFetchError, FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
 import { thaiAddressWords } from '../../../../../packages/course-sdk/src/thai-address.ts';
+import { withCancelableTokenChecks } from '../../lib/auth-token-check';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 import { AuthProvider } from './AuthProvider';
@@ -287,22 +288,26 @@ describe('the staff password change', () => {
    * The app client starts signed in as `user`; a probe session that signs in in time is handed to it with setSession
    * (`handOver`), and `appSignIn` must never be called.
    */
-  function staffClient({ invokes, flags = [{ data: { must_change_password: false }, error: null }], signIn = 'ok', lateHandOver = false }: {
+  function staffClient({ invokes, flags = [{ data: { must_change_password: false }, error: null }], signIn = 'ok', lateHandOver = false, move }: {
     invokes: { data: unknown; error: unknown }[]; flags?: { data: unknown; error: unknown }[];
     signIn?: 'ok' | 'wrong' | 'busy' | 'throw' | 'hang' | 'late' | ((password: string) => 'ok' | 'wrong' | 'throw');
     /** setSession answers only when `landHandOver()` is called (it checks the token over the network first). */
     lateHandOver?: boolean;
+    /** The app's client changes person (another tab: nobody, or another person) at the first step of this kind, before
+     * its reply (review of 3c59802). */
+    move?: { at: 'invoke' | 'read' | 'signIn'; to: string | null };
   }) {
     let invoked = 0; let read = 0; const order: string[] = [];
+    const step = (name: 'invoke' | 'read' | 'signIn') => { order.push(name); if (move?.at === name && order.filter(item => item === name).length === 1) moveTo(move.to); };
     const calls = {
-      invoke: vi.fn(async (_name: string, _options: unknown) => { order.push('invoke'); return invokes[Math.min(invoked++, invokes.length - 1)]; }),
+      invoke: vi.fn(async (_name: string, _options: unknown) => { step('invoke'); return invokes[Math.min(invoked++, invokes.length - 1)]; }),
       abortSignal: vi.fn(),
       eq: vi.fn((_column: string, _value: string) => {
-        const query = { maybeSingle: async () => { order.push('read'); return flags[Math.min(read++, flags.length - 1)]; }, abortSignal: (signal: AbortSignal) => { calls.abortSignal(signal); return query; } };
+        const query = { maybeSingle: async () => { step('read'); return flags[Math.min(read++, flags.length - 1)]; }, abortSignal: (signal: AbortSignal) => { calls.abortSignal(signal); return query; } };
         return query;
       }),
       signIn: vi.fn(async (_credentials: { email: string; password: string }) => {
-        order.push('signIn');
+        step('signIn');
         if (signIn === 'throw') throw new TypeError('offline');
         if (signIn === 'hang') return new Promise<never>(() => {});
         // 'late': answers (as 'ok') only when answerLate() is called, e.g. after the page stopped waiting.
@@ -314,20 +319,37 @@ describe('the staff password change', () => {
         return okSession(probes);
       }),
       probeSignOut: vi.fn(async (_options: unknown) => ({ error: null })),
+      probeDispose: vi.fn(async () => {}),
       select: vi.fn(),
       handOver: vi.fn(async (tokens: { access_token: string; refresh_token: string }) => {
-        if (lateHandOver) await new Promise<void>(resolve => { lateHandOvers.push(resolve); });
+        // As auth-js setSession: the token is checked over the network first (GET /auth/v1/user, sent through the app's
+        // cancelable fetch, as backend-client does); only then is the session saved and SIGNED_IN announced.
+        try { await checkToken('http://127.0.0.1:54321/auth/v1/user', { method: 'GET', headers: { Authorization: `Bearer ${tokens.access_token}` } }); } catch {
+          return { data: { session: null, user: null }, error: { name: 'AuthRetryableFetchError', status: 0, message: 'synthetic' } };
+        }
         const next = { access_token: tokens.access_token, refresh_token: tokens.refresh_token, user: { id: user.id } };
-        signedIn = next; for (const listener of [...listeners]) listener('SIGNED_IN', next);
+        announce('SIGNED_IN', next);
         return { data: { session: next, user: next.user }, error: null };
       }),
       appSignIn: vi.fn(),
-      appSignOut: vi.fn(async (_options: unknown) => { signedIn = null; for (const listener of [...listeners]) listener('SIGNED_OUT', null); return { error: null }; }),
+      appSignOut: vi.fn(async (_options: unknown) => { announce('SIGNED_OUT', null); return { error: null }; }),
     };
+    const checkToken = withCancelableTokenChecks(async () => {
+      if (lateHandOver) await new Promise<void>(resolve => { lateHandOvers.push(resolve); });
+      return new Response('{}', { status: 200 });
+    });
     let probes = 0; const lateAnswers: (() => void)[] = []; const lateHandOvers: (() => void)[] = [];
     const okSession = (n: number) => ({ data: { user: { id: user.id }, session: { access_token: `probe-access-${n}`, refresh_token: `probe-refresh-${n}`, user: { id: user.id } } }, error: null });
     let signedIn: { access_token: string; user: { id: string } } | null = { access_token: 'app-access', user: { id: user.id } };
     const listeners = new Set<(event: string, session: typeof signedIn) => void>();
+    /** Every auth event of the app's client, as '<event>:<user id or ->' (what AuthProvider would load). */
+    const events: string[] = [];
+    const announce = (event: string, session: typeof signedIn) => {
+      signedIn = session; events.push(`${event}:${session?.user.id ?? '-'}`);
+      for (const listener of [...listeners]) listener(event, session);
+    };
+    /** Another tab signs out (to: null), or signs out and another person signs in; the tabs share the session. */
+    const moveTo = (to: string | null) => { announce('SIGNED_OUT', null); if (to) announce('SIGNED_IN', { access_token: `${to}-access`, user: { id: to } }); };
     const client = {
       functions: { invoke: calls.invoke },
       auth: {
@@ -340,12 +362,12 @@ describe('the staff password change', () => {
       from: vi.fn((table: string) => ({ select: (columns: string) => { calls.select(table, columns); return { eq: calls.eq }; } })),
     } as unknown as SupabaseClient;
     const getClient = vi.fn(async () => client);
-    const getProbe = vi.fn(async () => { probes += 1; return { auth: { signInWithPassword: calls.signIn, signOut: calls.probeSignOut } } as unknown as SupabaseClient; });
+    const getProbe = vi.fn(async () => { probes += 1; return { auth: { signInWithPassword: calls.signIn, signOut: calls.probeSignOut, dispose: calls.probeDispose } } as unknown as SupabaseClient; });
     /** Another person signs in on the app's client (the next person at a shared PC). */
-    const otherSignsIn = (id: string) => { signedIn = { access_token: `${id}-access`, user: { id } }; for (const listener of [...listeners]) listener('SIGNED_IN', signedIn); };
+    const otherSignsIn = (id: string) => { announce('SIGNED_IN', { access_token: `${id}-access`, user: { id } }); };
     const answerLate = () => { for (const answer of lateAnswers.splice(0)) answer(); };
     const landHandOver = () => { for (const land of lateHandOvers.splice(0)) land(); };
-    return { getClient, getProbe, clients: { app: getClient, probe: getProbe }, order, signedInAs: () => signedIn, otherSignsIn, answerLate, landHandOver, ...calls };
+    return { getClient, getProbe, clients: { app: getClient, probe: getProbe }, order, events, signedInAs: () => signedIn, otherSignsIn, answerLate, landHandOver, ...calls };
   }
   const ok = (othersSignedOut = true) => ({ data: { ok: true, others_signed_out: othersSignedOut }, error: null });
   const flagIs = (value: boolean) => ({ data: { must_change_password: value }, error: null });
@@ -576,8 +598,10 @@ describe('the staff password change', () => {
       expect(fake.handOver).not.toHaveBeenCalled();
     } finally { vi.useRealTimers(); }
   });
-  it('a handover still on its way when the person signs out, or another person signs in, is taken back when it lands', async () => {
-    // setSession checks the token over the network first, so it can answer after the Save gave up waiting for it.
+  it('a handover still on its way when the person signs out, or another person signs in, never lands: its token check is cancelled', async () => {
+    // setSession checks the token over the network first, so it can answer after the Save gave up waiting for it. Taking
+    // it back after it landed let the account show, and replace the other person's session, until a /logout answered
+    // (review of 3c59802): the check is cancelled at once instead, and the probe's session is ended.
     vi.useFakeTimers();
     try {
       for (const other of [null, 'synthetic-teacher-b']) {
@@ -587,9 +611,14 @@ describe('the staff password change', () => {
         await expect(saved, 'the change itself is confirmed').resolves.toEqual({ othersSignedOut: true, earlier: false });
         await (await fake.getClient()).auth.signOut();
         if (other) fake.otherSignsIn(other);
+        const mark = fake.events.length;
         fake.landHandOver(); await flush();
-        expect(fake.signedInAs(), `${other}: never this person's session`).toBeNull();
-        expect(fake.appSignOut, 'only that session is signed out').toHaveBeenLastCalledWith({ scope: 'local' });
+        expect(fake.signedInAs(), `${other}: never this person's session`).toEqual(other ? { access_token: `${other}-access`, user: { id: other } } : null);
+        expect(fake.events.slice(mark), 'nothing is announced after the move (no SIGNED_IN of this person)').toEqual([]);
+        expect(fake.events.filter(event => event === `SIGNED_IN:${user.id}`), 'the handover never landed').toEqual([]);
+        expect(fake.appSignOut, 'nothing to take back: only the person\'s own Sign out').toHaveBeenCalledTimes(1);
+        expect(fake.probeSignOut, 'the probe\'s session is ended on the server').toHaveBeenCalledWith({ scope: 'local' });
+        expect(fake.probeDispose).toHaveBeenCalledTimes(1);
       }
       // With nobody signing out meanwhile, a late handover simply stays.
       const fake = staffClient({ invokes: [ok()], lateHandOver: true });
@@ -601,14 +630,63 @@ describe('the staff password change', () => {
       expect(fake.appSignOut).not.toHaveBeenCalled();
     } finally { vi.useRealTimers(); }
   });
-  it('no handover when the app\'s client is no longer this person\'s: the probe session is ended instead', async () => {
+  it('no handover when the app\'s client is no longer this person\'s: the probe session is ended, and the Save stops ("sign-in ended")', async () => {
+    // Another tab signs out (and another person signs in) while the new password is tried (review of 3c59802).
+    for (const other of [null, 'synthetic-teacher-b']) {
+      const fake = staffClient({ invokes: [offline()], move: { at: 'signIn', to: other } });
+      const failure = await changeOwnPassword(fake.clients, user, card, chosen).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+      expect([failure?.problem, failure?.form], `${other}`).toEqual(['sessionEnded', undefined]);
+      expect(fake.handOver).not.toHaveBeenCalled();
+      expect(fake.order, 'no flag read and no resend under another token').toEqual(['invoke', 'signIn']);
+      expect(fake.probeSignOut).toHaveBeenCalledWith({ scope: 'local' });
+      expect(fake.probeDispose).toHaveBeenCalledTimes(1);
+    }
+    // Signed out before the Save: nothing is sent at all.
     const fake = staffClient({ invokes: [ok()] });
     await (await fake.getClient()).auth.signOut();
-    fake.appSignOut.mockClear();
-    await expect(changeOwnPassword(fake.clients, user, card, chosen)).resolves.toEqual({ othersSignedOut: true, earlier: false });
-    expect(fake.handOver).not.toHaveBeenCalled();
-    expect(fake.signedInAs()).toBeNull();
-    expect(fake.probeSignOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(await problemOfOwn(changeOwnPassword(fake.clients, user, card, chosen))).toBe('sessionEnded');
+    expect(fake.order).toEqual([]);
+  });
+  it('the app\'s client changes person during a Save (another tab): no later step runs under the new token, and the Save keeps nothing', async () => {
+    // Review of 3c59802, E1: the first reply is a 409 that comes after another tab signed out and another person signed
+    // in. Before, the flag read and the resend went on with the other person's token (the teacher's passwords, and a
+    // wrong-password try on that person's account), and the page kept the form for that person's session.
+    for (const other of [null, 'synthetic-teacher-b']) {
+      for (const [move, invokes, flags, steps] of [
+        [{ at: 'invoke', to: other }, [{ data: null, error: edgeReply({ error: 'operation_failed' }, 409) }], [flagIs(true)], ['invoke']],
+        [{ at: 'invoke', to: other }, [ok()], [flagIs(false)], ['invoke']],
+        [{ at: 'read', to: other }, [offline(), ok()], [flagIs(true)], ['invoke', 'signIn', 'read']],
+        [{ at: 'read', to: other }, [ok()], [flagIs(true)], ['read']],
+      ] as const) {
+        const fake = staffClient({ invokes: [...invokes], flags: [...flags], move });
+        const plan = move.at === 'read' && steps.length === 1 ? { readBackFirst: true } : {};
+        const failure = await changeOwnPassword(fake.clients, user, card, chosen, plan).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+        expect([failure?.problem, failure?.form], `${other} ${move.at} ${steps.join(',')}`).toEqual(['sessionEnded', undefined]);
+        expect(fake.order, `${other} ${move.at}`).toEqual(steps);
+      }
+    }
+  });
+  it('every probe client is disposed when it is finished with (review of 3c59802: auth-js keeps a window listener per client)', async () => {
+    vi.useFakeTimers();
+    try {
+      for (const [options, probes] of [
+        [{ invokes: [ok()] }, 1], // the sign-in again after a confirmed change: handed over
+        [{ invokes: [offline(), ok(true)], flags: [flagIs(true), flagIs(false)] }, 1],
+        [{ invokes: [offline()], signIn: 'wrong' }, 1],
+        [{ invokes: [offline()], signIn: 'busy' }, 1],
+        [{ invokes: [offline()], signIn: 'throw' }, 1],
+        [{ invokes: [ok()], lateHandOver: true }, 1],
+        [{ invokes: [offline()], signIn: 'late' }, 1],
+      ] as const) {
+        const fake = staffClient({ ...options, invokes: [...options.invokes], flags: 'flags' in options ? [...options.flags] : undefined });
+        const saved = problemOfOwn(changeOwnPassword(fake.clients, user, card, chosen));
+        await vi.advanceTimersByTimeAsync(OWN_PASSWORD_TIMEOUT_MS * 2);
+        await saved;
+        fake.answerLate(); fake.landHandOver(); await flush();
+        expect(fake.getProbe, JSON.stringify(options)).toHaveBeenCalledTimes(probes);
+        expect(fake.probeDispose, JSON.stringify(options)).toHaveBeenCalledTimes(probes);
+      }
+    } finally { vi.useRealTimers(); }
   });
 
   // Relief's 09:18 P2: after the server's hour, an earlier unconfirmed change that went through can no longer be

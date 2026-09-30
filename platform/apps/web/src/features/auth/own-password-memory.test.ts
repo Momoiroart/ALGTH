@@ -15,7 +15,10 @@ function fakeStorage() {
 
 describe('the staff page memory of an unconfirmed change', () => {
   let storage: ReturnType<typeof fakeStorage>;
-  beforeEach(() => { storage = fakeStorage(); vi.stubGlobal('window', { sessionStorage: storage.sessionStorage }); });
+  beforeEach(() => {
+    storage = fakeStorage(); vi.stubGlobal('window', { sessionStorage: storage.sessionStorage });
+    forgetOwnPasswordMemory(mine.userId); // AuthProvider loaded this person
+  });
   afterEach(() => { rememberUnconfirmed(null, false); vi.unstubAllGlobals(); });
 
   it('keeps the form in memory only, and a marker with the ID, the time and the mode (never a password)', () => {
@@ -46,9 +49,39 @@ describe('the staff page memory of an unconfirmed change', () => {
     expect(readReloadMarker(now)?.userId).toBe(mine.userId);
     forgetOwnPasswordMemory('synthetic-teacher-b');
     expect([readUnconfirmed(now), readReloadMarker(now)]).toEqual([null, null]);
+    forgetOwnPasswordMemory(mine.userId); // this person signs in again
     rememberUnconfirmed(mine, true, now);
+    expect(readUnconfirmed(now)).toEqual(mine);
     forgetOwnPasswordMemory(null);
     expect([readUnconfirmed(now), readReloadMarker(now)]).toEqual([null, null]);
+  });
+  it('the same form kept again keeps its first time, so it still goes 55 minutes after it was first kept (review of 3c59802)', () => {
+    const t0 = 1_000_000;
+    rememberUnconfirmed(mine, true, t0);
+    // Save 2, 50 minutes later, tests that form, still cannot confirm it, and keeps it again.
+    rememberUnconfirmed({ userId: mine.userId, form: { ...form } }, true, t0 + 50 * 60_000);
+    expect(readUnconfirmed(t0 + OWN_PASSWORD_MEMORY_MS - 1)).toEqual(mine);
+    expect(readReloadMarker(t0 + OWN_PASSWORD_MEMORY_MS - 1)?.userId).toBe(mine.userId);
+    expect(readReloadMarker(t0 + OWN_PASSWORD_MEMORY_MS), 'the marker keeps the first time too').toBeNull();
+    expect(readUnconfirmed(t0 + OWN_PASSWORD_MEMORY_MS)).toBeNull();
+    // A different form (or the same one after the first expired) starts its own 55 minutes.
+    rememberUnconfirmed(mine, true, t0);
+    const other = { userId: mine.userId, form: { current: form.current, password: 'window-cloud-tree' } };
+    rememberUnconfirmed(other, true, t0 + 50 * 60_000);
+    expect(readUnconfirmed(t0 + 100 * 60_000)).toEqual(other);
+    rememberUnconfirmed(mine, true, t0 + 200 * 60_000);
+    expect(readUnconfirmed(t0 + 200 * 60_000 + OWN_PASSWORD_MEMORY_MS - 1)).toEqual(mine);
+  });
+  it('keeps nothing for anyone but the person signed in now: a Save that ends after a sign-out or another person\'s sign-in (review of 3c59802)', () => {
+    for (const now of [null, 'synthetic-teacher-b']) {
+      forgetOwnPasswordMemory(now);
+      rememberUnconfirmed(mine, true, 1000);
+      expect([readUnconfirmed(1000), readReloadMarker(1000)], `${now}`).toEqual([null, null]);
+      expect(storage.items.size).toBe(0);
+    }
+    forgetOwnPasswordMemory(mine.userId);
+    rememberUnconfirmed(mine, true, 1000);
+    expect(readUnconfirmed(1000)).toEqual(mine);
   });
   it('a known outcome forgets both; the marker can go alone (a reload that showed its success)', () => {
     rememberUnconfirmed(mine, true, 1000);

@@ -47,6 +47,10 @@ import './auth.css';
  * password in the first box (earlierIsCurrent, under that box, kept until the next Save); a forced change on its way
  * keeps the shell's forced step (staffPasswordStep); the brand keeps the page's state, and Cancel leaves a click with
  * Ctrl/⌘, Shift or Alt to the browser (a new tab or window).
+ * Review of 3c59802: a handover still on its way never lands after a sign-out or another person's sign-in (its token
+ * check is cancelled); a Save whose person is no longer the one signed in (another tab) stops with "sign-in ended" and
+ * sends nothing more; the catch below keeps nothing for anyone but the person signed in now, and the same form kept
+ * again keeps its first 55 minutes (own-password-memory.ts); every probe client is disposed.
  */
 type Done = { othersSignedOut: boolean; earlier: boolean };
 /** A confirmed change the provider kept (pure): shown when it is this person's and younger than 55 minutes, in the mode it

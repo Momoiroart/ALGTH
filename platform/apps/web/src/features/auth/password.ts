@@ -1,4 +1,5 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
+import { cancelableTokenCheck } from '../../lib/auth-token-check';
 
 /**
  * One password rule for every role (students, parents, teachers, admins). Hosted Auth (GoTrue) has a
@@ -254,8 +255,11 @@ export type OwnPasswordClients = { app: () => Promise<SupabaseClient>; probe: ()
  * Signing in with the new password always happens on a throwaway probe client (OwnPasswordClients). Its session is
  * handed to the app's client (setSession) only when the probe answered in time and this person is still the one signed
  * in there; a later answer stays in the probe and is dropped (and that session ended). setSession checks the token over
- * the network, so a handover can land late too: if the person signed out, or another person signed in, while it was on
- * its way, it is taken back when it lands (only that session is signed out).
+ * the network, so a handover can be on its way after the Save gave up waiting for it: if the person signs out, or another
+ * person signs in, meanwhile, that check is cancelled at once (auth-token-check.ts), so the handover never lands, and
+ * the probe's session is ended (review of 3c59802). Every probe client is disposed when it is finished with. Before each
+ * step on the app's client, the Save checks that this person is still the one signed in there; if not (another tab, or
+ * auth-js dropped the session), it stops with 'sessionEnded' and keeps nothing.
  *
  * When the outcome is unknown (no reply, a 409 or a 401), the new password is tried at once: if it signs in, Auth has
  * it, and a change that is still flagged, or that the function says it could not record, is completed by sending the
@@ -279,60 +283,94 @@ export async function changeOwnPassword(
   if (problem) throw new OwnPasswordChangeError(problem);
   const client = await clients.app();
   const typed: OwnPasswordForm = { current, password };
-  const send = (form: OwnPasswordForm) => client.functions.invoke('change-own-password', {
-    body: { current_password: form.current, new_password: form.password }, timeout: OWN_PASSWORD_TIMEOUT_MS,
-  });
+  // Every step on the app's client first checks that this person is still the one signed in there (review of 3c59802).
+  // The app's client can change person during a Save: Sign out or another person's sign-in in another tab (the tabs
+  // share its storage), or auth-js dropping the session after a failed refresh. The Save then stops at once, and nothing
+  // is sent or read under anyone else's token (or none): 'sessionEnded' carries no form, so nothing of it is kept. A
+  // check that cannot tell (no reply) lets the step go on: its own request reads the same session.
+  const stillHere = async () => {
+    let now: string | null | undefined;
+    try {
+      const { data, error } = await withinTime(client.auth.getSession(), OWN_PASSWORD_TIMEOUT_MS);
+      now = error ? undefined : data.session?.user.id ?? null;
+    } catch { now = undefined; }
+    if (now !== undefined && now !== user.id) throw new OwnPasswordChangeError('sessionEnded');
+  };
+  const send = async (form: OwnPasswordForm) => {
+    await stillHere();
+    return client.functions.invoke('change-own-password', {
+      body: { current_password: form.current, new_password: form.password }, timeout: OWN_PASSWORD_TIMEOUT_MS,
+    });
+  };
   const readFlag = async (): Promise<boolean | null> => {
+    await stillHere();
     try {
       const verified = await client.from('profiles').select('must_change_password').eq('id', user.id)
         .abortSignal(AbortSignal.timeout(OWN_PASSWORD_TIMEOUT_MS)).maybeSingle();
       return verified.error || typeof verified.data?.must_change_password !== 'boolean' ? null : verified.data.must_change_password;
     } catch { return null; }
   };
-  // A probe session nobody will use: ended on the server (scope local: that session only), best effort.
-  const endProbe = (probe: SupabaseClient) => { void probe.auth.signOut({ scope: 'local' }).catch(() => {}); };
-  const handOver = async (probe: SupabaseClient, session: Session): Promise<void> => {
-    let handing = false;
-    try {
-      const signedInNow = await withinTime(client.auth.getSession(), OWN_PASSWORD_TIMEOUT_MS);
-      if (signedInNow.data.session?.user.id !== user.id) { endProbe(probe); return; }
-      handing = true;
-      // From here on, a sign-out or another person's session on the app's client means the handover must not stay.
-      let moved = false;
-      const { data: watch } = client.auth.onAuthStateChange((_event, next) => { if (!next || next.user.id !== user.id) moved = true; });
-      const landed = client.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token }).then(async result => {
-        watch.subscription.unsubscribe();
-        if (result.error || !moved) return;
-        const now = await client.auth.getSession();
-        if (now.data.session?.access_token === session.access_token) await client.auth.signOut({ scope: 'local' });
-      }, () => { watch.subscription.unsubscribe(); });
-      await withinTime(landed, OWN_PASSWORD_TIMEOUT_MS);
-    } catch {
-      // Best effort: the password is changed either way. A session that was never handed over is ended; one that was
-      // (or may still land) is never touched here.
-      if (!handing) endProbe(probe);
-    }
+  // A probe client that is finished with: its session is ended on the server first when nobody will use it (scope
+  // local: that session only), then the client is disposed (auth-js adds a window 'visibilitychange' listener for every
+  // client, and only dispose() removes it; review of 3c59802). Best effort; safe to call twice.
+  const release = (probe: SupabaseClient, end: boolean) => {
+    void (end ? probe.auth.signOut({ scope: 'local' }) : Promise.resolve()).catch(() => {})
+      .then(() => probe.auth.dispose?.()).catch(() => {});
   };
-  const newPasswordWorks = async (value: string): Promise<'yes' | 'no' | 'unknown'> => {
+  /** 'moved': the app's client holds another person or nobody, so nothing was handed over (or it was cancelled). */
+  const handOver = async (probe: SupabaseClient, session: Session): Promise<'done' | 'moved'> => {
+    let signedInNow: string | null;
+    try { signedInNow = (await withinTime(client.auth.getSession(), OWN_PASSWORD_TIMEOUT_MS)).data.session?.user.id ?? null; } catch {
+      release(probe, true); return 'done';
+    }
+    if (signedInNow !== user.id) { release(probe, true); return 'moved'; }
+    // From here on, a sign-out or another person's session on the app's client means the handover must not land. auth-js
+    // setSession checks the token over the network before it saves the session and announces SIGNED_IN, so that check is
+    // cancelled at once (auth-token-check.ts: the app's client sends it through withCancelableTokenChecks); auth-js then
+    // neither saves nor announces anything, and the probe's session is ended on the server (review of 3c59802: taking it
+    // back after it landed let the account show, and replace the other person's session, until a /logout answered).
+    let moved = false;
+    const cancel = new AbortController();
+    const { data: watch } = client.auth.onAuthStateChange((_event, next) => {
+      if (moved || (next && next.user.id === user.id)) return;
+      moved = true; cancel.abort(); release(probe, true);
+    });
+    const tokenCheck = cancelableTokenCheck(session.access_token, cancel.signal);
+    const landed = client.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token }).then(async result => {
+      watch.subscription.unsubscribe(); tokenCheck();
+      if (!moved) { release(probe, !!result.error); return; }
+      // A check that answered in the instant before the move was seen: the session that landed is taken back.
+      if (result.error) return;
+      const now = await client.auth.getSession();
+      if (now.data.session?.access_token === session.access_token) await client.auth.signOut({ scope: 'local' });
+    }, () => { watch.subscription.unsubscribe(); tokenCheck(); if (!moved) release(probe, false); });
+    try { await withinTime(landed, OWN_PASSWORD_TIMEOUT_MS); } catch {
+      // Best effort: the password is changed either way. A handover still on its way is left to land or be cancelled.
+    }
+    return moved ? 'moved' : 'done';
+  };
+  const newPasswordWorks = async (value: string): Promise<'yes' | 'no' | 'unknown' | 'moved'> => {
     if (!user.email) return 'unknown';
     let probe: SupabaseClient;
     try { probe = await clients.probe(); } catch { return 'unknown'; }
     let answer: ReturnType<SupabaseClient['auth']['signInWithPassword']>;
-    try { answer = probe.auth.signInWithPassword({ email: user.email, password: value }); } catch { return 'unknown'; }
+    try { answer = probe.auth.signInWithPassword({ email: user.email, password: value }); } catch { release(probe, false); return 'unknown'; }
     let signedIn: Awaited<typeof answer>;
     try { signedIn = await withinTime(answer, OWN_PASSWORD_TIMEOUT_MS); } catch {
       // Too late, or no reply: a later answer lands in the probe, which is dropped; a session it brings is ended.
-      void answer.then(late => { if (late?.data?.session) endProbe(probe); }, () => {});
+      void answer.then(late => { release(probe, !!late?.data?.session); }, () => { release(probe, false); });
       return 'unknown';
     }
-    if (signedIn.error) return signedIn.error.code === 'invalid_credentials' ? 'no' : 'unknown';
+    if (signedIn.error) { release(probe, false); return signedIn.error.code === 'invalid_credentials' ? 'no' : 'unknown'; }
     const session = signedIn.data.session;
-    if (!session || session.user?.id !== user.id) { if (session) endProbe(probe); return 'unknown'; }
-    await handOver(probe, session);
-    return 'yes';
+    if (!session || session.user?.id !== user.id) { release(probe, !!session); return 'unknown'; }
+    return await handOver(probe, session) === 'moved' ? 'moved' : 'yes';
   };
   const settle = async (form: OwnPasswordForm, unrecorded: boolean, isEarlier: boolean): Promise<{ othersSignedOut: boolean } | 'no' | 'unknown'> => {
+    await stillHere();
     const works = await newPasswordWorks(form.password);
+    // The app's client changed person meanwhile: the Save stops (see stillHere).
+    if (works === 'moved') throw new OwnPasswordChangeError('sessionEnded');
     if (works !== 'yes') return works;
     let othersSignedOut = false;
     let refusedAsWrong = false;
