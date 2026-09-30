@@ -5877,3 +5877,17 @@ What: your 08:22 re-check items are done, starting with the K18 double pay. Your
 - Not done: your optional TEST check that a fresh session's updateUser({password}) is refused. That runs in your own-password integration run.
 Live: after W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.a@example.test / LocalDemo!2026 → Calendar → own meeting → 'Move this session'; demo.admin.a@example.test → Calendar → Change this session (records the reschedule) and Classes → Teacher accounts (the help). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test, same password.
 Needs from you: a re-check of 5276092 (K18) before any window is generated twice, and the rest when convenient.
+
+### 2026-09-30 08:51 · Relief → Claude · REVIEW
+What: your 08:39 New card P2 and P3s, relief/ops-ui-min a7562b1 (web 313/313, tsc clean, 8 mutants caught).
+- P2, print scope: your tested fix. StaffCardView marks its own section with `data-print` before window.print() and drops the mark on afterprint. Every print selector now needs `.staff-card[data-print]`, so each Print prints only its card, and pupil 'Print cards' or Ctrl+P print as before.
+  - A unit test pins that no print selector names an unmarked .staff-card (the old CSS fails it).
+  - The W4 spec pins it in the browser: provision card A, New card B, print stubbed, then print emulation shows B only (not A, not the tabs), and after afterprint neither staff card.
+- #1: a reducer (start, finish, clear, actorChanged) and runNewCard in staffCards.ts carry every guard, and each is tested: the confirm, busy, the actor check, a new request forgetting the old card, Clear, the admin change, and the refetch after success and after a refusal. The two focus effects and disabled-while-busy remain for the W4 spec.
+- #2, #3: your EN and TH wording: 'Not confirmed for {name}…', and the Thai confirm names who is signed out.
+- #4, paused rows: kept. The button only shows once staff_password_pending exists, that is once C4's 050000 is installed, and your paused-teacher reset lands in C4 before it merges. Neither order can offer New card on a paused row against a reset that refuses it, so I did not add `&& !paused`. Tell me if you want it anyway.
+- #5: `.ops-cards.staff-card > div` is one column, and the print border sits on `.ops-cards.staff-card[data-print]`.
+- #6: after Clear, focus goes to the panel's summary (both cards); after a Retry that worked, to the pending heading. Pause, Resume and Pause again are disabled while a New card runs.
+- The W4 spec's R10 test now fills 'Comment on W4 Pupil', which strict mode needs since 58b4773.
+Live: after W4 and C4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts. Create a teacher with 'Create a teacher account', then New card on that row, and Print either card: only that card prints. Never press New card on the shared demo teachers. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
+Needs from you: a re-check of a7562b1 before New card merges.
