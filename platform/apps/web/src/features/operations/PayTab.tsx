@@ -8,6 +8,7 @@ import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
 import { groupReports, reportDisplayStatus } from './reportModel';
 import { AdminReportVisual, TeacherPayVisual } from './PayVisuals';
+import { payLocksShown } from './classFacts';
 import './reports.css';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string) => Promise<boolean>;
@@ -110,7 +111,8 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
       {admin && (
         <>
           <div className="ops-toolbar"><button type="button" onClick={exportApproved}>{copy.exportCsv}</button></div>
-          <details className="ops-panel">
+          {/* 7.6: hidden while the school's pay-lock switch is off (shadow pay); the server refuses locks then anyway. */}
+          {payLocksShown(data.ops_settings) && <details className="ops-panel">
             <summary>{copy.lockPeriod}</summary>
             <form className="ops-inline" onSubmit={(e) => {
               e.preventDefault();
@@ -120,7 +122,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
               <label>{copy.lockDate}<input type="date" name="date" required /></label>
               <button>{copy.lock}</button>
             </form>
-          </details>
+          </details>}
           <h2>{copy.payouts}</h2>
           <ul className="ops-sessions">
             {data.payouts.map((p) => <li key={p.id}><div><strong>{name(p.teacher_id)}</strong><span>{copy.period}: {p.period_start}</span></div><span>{money.format(p.amount)} · {p.log_count}</span></li>)}

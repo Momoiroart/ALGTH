@@ -15,12 +15,14 @@ export function localSocket(host) {
   throw new Error('Only local Docker named pipes or Unix sockets are supported.');
 }
 
-export function bindCreate(body, url) {
+export const DEMO_SUFFIX = '_algorithmics-thailand';
+export function bindCreate(body, url, suffix = DEMO_SUFFIX) {
+  if (!/^_[a-z0-9-]{3,40}$/.test(suffix)) throw new Error('Invalid project suffix.');
   const data = JSON.parse(body);
   const bindings = data.HostConfig?.PortBindings;
   if (bindings && Object.keys(bindings).length) {
     const name = new URL(url, 'http://docker').searchParams.get('name') || '';
-    if (!name.endsWith('_algorithmics-thailand')) throw new Error('Unexpected publishing container.');
+    if (!name.endsWith(suffix)) throw new Error('Unexpected publishing container.');
     for (const entries of Object.values(bindings)) {
       if (!Array.isArray(entries)) throw new Error('Invalid port bindings.');
       for (const binding of entries) {
@@ -33,7 +35,7 @@ export function bindCreate(body, url) {
   return JSON.stringify(data);
 }
 
-export async function withDockerProxy(upstream, callback) {
+export async function withDockerProxy(upstream, callback, suffix = DEMO_SUFFIX) {
   const directory = process.platform === 'win32' ? null : await mkdtemp(join(tmpdir(), 'algo-docker-'));
   const socket = directory ? join(directory, 'docker.sock') : `\\\\.\\pipe\\algorithmics-${randomUUID()}`;
   const host = directory ? `unix://${socket}` : `npipe:////./pipe/${socket.split('\\').at(-1)}`;
@@ -47,7 +49,7 @@ export async function withDockerProxy(upstream, callback) {
       if (creating) {
         const chunks = []; let size = 0;
         for await (const chunk of incoming) { size += chunk.length; if (size > 4 * 1024 * 1024) throw new Error(); chunks.push(chunk); }
-        body = bindCreate(Buffer.concat(chunks).toString('utf8'), incoming.url);
+        body = bindCreate(Buffer.concat(chunks).toString('utf8'), incoming.url, suffix);
         delete headers['transfer-encoding']; headers['content-length'] = Buffer.byteLength(body);
       }
       const req = request({ socketPath: upstream, method: incoming.method, path: incoming.url, headers }, res => {
@@ -102,7 +104,7 @@ export async function withDockerProxy(upstream, callback) {
   }
 }
 
-export async function withLoopbackDockerEnv(env, callback) {
+export async function withLoopbackDockerEnv(env, callback, suffix = DEMO_SUFFIX) {
   let host = env.DOCKER_CONTEXT ? null : env.DOCKER_HOST;
   if (!host) {
     try {
@@ -115,6 +117,6 @@ export async function withLoopbackDockerEnv(env, callback) {
     const childEnv = { ...env, DOCKER_HOST: proxyHost };
     delete childEnv.DOCKER_CONTEXT;
     return callback(childEnv);
-  });
+  }, suffix);
 }
 

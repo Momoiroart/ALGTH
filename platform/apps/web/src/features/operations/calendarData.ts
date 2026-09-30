@@ -4,12 +4,38 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { readAllRows } from './pagedRead';
 import { bangkokMonthBounds, isValidCalendarMonth } from './calendarModel';
-import type { OpsData, Row } from './useOps';
+import { readOpsSettings, type OpsData, type Row } from './useOps';
 
 export function calendarMonthRange(month: string) {
   if (!isValidCalendarMonth(month)) throw new Error('Invalid calendar month');
   const bounds = bangkokMonthBounds(month);
   return { from: bounds.start, to: bounds.end };
+}
+
+/**
+ * The calendar's metadata: classes, teacher roles, courses, rooms and the teachers' names. Admins also read the school's
+ * switches, for the cutover line (Claude 30 Sep 05:07 P3; a failed read is null and sets no minimum). A plain function,
+ * so a test can check the reads.
+ */
+export async function loadCalendarMetadata(client: Awaited<ReturnType<typeof getSupabaseClient>>, roles: readonly string[]): Promise<OpsData> {
+  const data: OpsData = { classes: [], profiles: [], user_roles: [], class_members: [], student_profiles: [], courses: [], course_versions: [], lessons: [], modules: [], class_courses: [], class_lesson_access: [], lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [] };
+  const tables = ['classes','user_roles','courses','class_courses','rooms'] as const;
+  await Promise.all(tables.map(async table => {
+    data[table] = await readAllRows<Row>((from,to) => {
+      let query = client.from(table).select('*');
+      if (table === 'user_roles') query = query.eq('role', 'teacher');
+      for (const key of table==='user_roles'?['user_id','role']:table==='class_courses'?['class_id','course_id']:['id']) query=query.order(key);
+      return query.range(from,to);
+    });
+  }));
+  // Only teacher metadata is needed here. Do not download learner profiles.
+  const teacherIds = [...new Set(data.user_roles.map(row => row.user_id))];
+  for (let offset = 0; offset < teacherIds.length; offset += 100) {
+    const ids = teacherIds.slice(offset, offset + 100);
+    data.profiles.push(...await readAllRows<Row>((from, to) => client.from('profiles').select('id,display_name,status').in('id', ids).order('id').range(from, to)));
+  }
+  if (roles.includes('admin')) data.ops_settings = await readOpsSettings(client);
+  return data;
 }
 
 /** Calendar reads omit learner data, payroll and history outside the visible month. */
@@ -18,26 +44,7 @@ export function useCalendarData(month: string) {
   const identity = [auth.session?.user.id, auth.profile?.org_id];
   const metadata = useQuery({
     queryKey: ['calendar-metadata', ...identity], enabled: !!auth.profile,
-    queryFn: async () => {
-      const client = await getSupabaseClient();
-      const data: OpsData = { classes: [], profiles: [], user_roles: [], class_members: [], student_profiles: [], courses: [], course_versions: [], lessons: [], modules: [], class_courses: [], class_lesson_access: [], lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [] };
-      const tables = ['classes','user_roles','courses','class_courses','rooms'] as const;
-      await Promise.all(tables.map(async table => {
-        data[table] = await readAllRows<Row>((from,to) => {
-          let query = client.from(table).select('*');
-          if (table === 'user_roles') query = query.eq('role', 'teacher');
-          for (const key of table==='user_roles'?['user_id','role']:table==='class_courses'?['class_id','course_id']:['id']) query=query.order(key);
-          return query.range(from,to);
-        });
-      }));
-      // Only teacher metadata is needed here. Do not download learner profiles.
-      const teacherIds = [...new Set(data.user_roles.map(row => row.user_id))];
-      for (let offset = 0; offset < teacherIds.length; offset += 100) {
-        const ids = teacherIds.slice(offset, offset + 100);
-        data.profiles.push(...await readAllRows<Row>((from, to) => client.from('profiles').select('id,display_name,status').in('id', ids).order('id').range(from, to)));
-      }
-      return data;
-    },
+    queryFn: async () => loadCalendarMetadata(await getSupabaseClient(), auth.roles),
   });
   const meetings = useQuery({
     queryKey: ['calendar', ...identity, month], enabled: !!auth.profile,

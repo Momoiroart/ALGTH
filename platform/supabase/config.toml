@@ -224,7 +224,11 @@ double_confirm_changes = true
 # If enabled, users need to confirm their email address before signing in.
 enable_confirmations = false
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
-secure_password_change = false
+# true, as on the hosted projects (MIGRATION_PLAN 8.1). Staff change passwords through change-own-password, which
+# uses the admin update, so no reauthentication email is needed (C4). Takes effect at the next approved restart (W4).
+# It only covers sessions older than 24 hours: a fresh session can still set a password with PUT /user and no current
+# password. Hosted "require current password" closes that; an Owner decision at W4 (FOUNDATION-CONTRACT, C4).
+secure_password_change = true
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
 max_frequency = "1s"
 # Number of characters used in the email OTP.
@@ -381,14 +385,51 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
-# This handler verifies the Bearer JWT with Auth.getUser before any reads or
-# writes. Explicit verification supports current Auth signing keys rather than
-# relying on the gateway's legacy shared-secret JWT check.
+# Every handler verifies the Bearer JWT with Auth.getUser before any reads or
+# writes (createHandler in _shared/handler.mjs). Explicit verification supports
+# current Auth signing keys; the gateway's own check rejects the new ES256 user
+# tokens on hosted projects (Supabase issues 41691, 42244, 42810), so it is off
+# for every function (Relief R11).
+[functions.accept-parent-invite]
+verify_jwt = false
+
+[functions.bulk-people]
+verify_jwt = false
+
+[functions.change-student-password]
+verify_jwt = false
+
+[functions.freeze-account]
+verify_jwt = false
+
+[functions.invite-parent]
+verify_jwt = false
+
+[functions.provision-students]
+verify_jwt = false
+
 [functions.provision-teacher]
+verify_jwt = false
+
+[functions.remove-nologin-people]
+verify_jwt = false
+
+[functions.reset-student-password]
+verify_jwt = false
+
+[functions.sweep-nologin-orphans]
 verify_jwt = false
 
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
+
+# C4: verifies the Bearer JWT with Auth.getUser itself, like the account functions.
+[functions.change-own-password]
+verify_jwt = false
+
+# C4: an admin gives a teacher a new card; verifies the Bearer JWT with Auth.getUser itself.
+[functions.reset-staff-password]
+verify_jwt = false
 
 [analytics]
 # Local Docker log collection is optional for the platform. On this Windows

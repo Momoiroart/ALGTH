@@ -1,39 +1,95 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { bangkokInputToIso } from './domain';
-import { edge, localized, rpc, useOpsCopy, type OpsData } from './useOps';
+import { classSaveError, edge, friendlyError, localized, rpc, useOpsCopy, type ActionOptions, type OpsData } from './useOps';
 import { workflowEn } from '../../i18n/workflow.en';
 import { workflowTh } from '../../i18n/workflow.th';
 import './workflow.css';
 import { TeacherAccounts } from './TeacherAccounts';
+import { StaffCardView } from './StaffCard';
+import { canGiveNewCard, focusStillOnRetry, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry } from './staffCards';
 import { DeclineClassDialog } from './DeclineClassDialog';
+import {
+  addPupilWithoutLogin, branchesOf, classLabel, dateRange, describedByFor, freezeConfirmText, freezeRunOptions, isAlgonova, matchesClass, NO_FILTER, pupilChoice, shortRef, teacherIncomeShown, teacherOptionText, weeklyText,
+  type ClassFilter, type PendingPupil,
+} from './classFacts';
+
+// D4 (Owner, 29 Sep): the four branches; classes and rooms share this canonical text (K3).
+const BRANCHES = ['Samyan', 'Pinklao', 'Ekkamai', 'Online'] as const;
 
 type Card = { username: string; temporary_password: string };
-type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
+/** A form's own error or confirmation, shown next to its button (Claude 02:18 R9 P3 #6). */
+type FormNote = { form: 'create' | 'manage' | 'pupil'; kind: 'error' | 'ok'; text: string; field?: 'code' | 'name' };
+const NO_CARDS = { classId: '', list: [] as Card[] }, NO_INVITE = { classId: '', token: '' };
+type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
 
 export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
   const auth = useAuth();
+  // C4 (Claude 30 Sep 07:46): the staff still to replace the card password. Before C4 is installed the function is
+  // missing, and then there is neither the list nor New card.
+  const pending = useQuery({
+    queryKey: ['staff-password-pending', auth.profile?.org_id], enabled: admin, staleTime: 0, retry: false,
+    queryFn: async () => { const result = await rpc('staff_password_pending', {}); if (result.error) throw result.error; return pendingRows(result.data); },
+  });
+  const [newCard, dispatchNewCard] = useReducer(newCardReducer, NO_NEW_CARD);
+  const newCardErrorRef = useRef<HTMLParagraphElement>(null);
+  const staffSummary = useRef<HTMLElement>(null);
+  const pendingHeading = useRef<HTMLHeadingElement>(null);
+  const pendingRetryBlock = useRef<HTMLDivElement>(null);
+  // Where the pending list's Retry sends focus once its read ends (runPendingRetry); a counter, as focusField below.
+  const [pendingFocus, setPendingFocus] = useState<{ target: 'heading' | 'retry'; n: number } | null>(null);
+  // True while the Retry's own read runs: its button is disabled and the list's loading text shows (Claude 12:03 P3 #10).
+  const [pendingRetrying, setPendingRetrying] = useState(false);
+  const staffActor = useRef(auth.session?.user.id);
+  staffActor.current = auth.session?.user.id;
+  useEffect(() => { dispatchNewCard({ type: 'actorChanged' }); }, [auth.session?.user.id]);
+  useEffect(() => { if (newCard.error) newCardErrorRef.current?.focus(); }, [newCard.error]);
   const copy = useOpsCopy();
   const locale = auth.locale;
   const [params] = useSearchParams();
   const [classId, setClassId] = useState(params.get('class') ?? '');
   const t = locale === 'en' ? workflowEn : workflowTh;
   const base = admin ? '/admin' : '/teach';
-  const [cards, setCards] = useState<Card[]>([]);
-  const [invite, setInvite] = useState('');
+  // One-time codes live only in memory, with the class they were made for (Claude 02:18 R9 P3 #8).
+  const [cards, setCards] = useState(NO_CARDS);
+  const [invite, setInvite] = useState(NO_INVITE);
   const [declining, setDeclining] = useState(false);
   const [declineError, setDeclineError] = useState('');
   const [declineCloses, setDeclineCloses] = useState(0);
+  // R9: the class search lives in this component's state only, never in the URL (7.6).
+  const [filter, setFilter] = useState<ClassFilter>(NO_FILTER);
+  // The "Add pupil (no login)" attempt in progress: its new: ref belongs to one name in one class (P3 #9).
+  const [pendingPupil, setPendingPupil] = useState<PendingPupil | null>(null);
+  const [note, setNote] = useState<FormNote | null>(null);
+  const [searchFocus, setSearchFocus] = useState(0);
+  const ids = useId();
   const declineLauncher = useRef<HTMLButtonElement>(null);
   const classHeading = useRef<HTMLHeadingElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const pupilName = useRef<HTMLInputElement>(null);
+  const createName = useRef<HTMLInputElement>(null);
+  const createCode = useRef<HTMLInputElement>(null);
+  const manageCode = useRef<HTMLInputElement>(null);
+  const manageSave = useRef<HTMLButtonElement>(null);
+  const addExisting = useRef<HTMLButtonElement>(null);
+  // The field to focus after a form's outcome. The page disables its fieldset while a write runs, so focus() only
+  // works after the commit that enables it again: a counter drives a layout effect (Claude 04:25 R9 P3 #1).
+  type FocusTarget = 'pupil' | 'createName' | 'createCode' | 'manageCode' | 'manageSave' | 'addExisting';
+  const [focusField, setFocusField] = useState<{ field: FocusTarget; n: number } | null>(null);
+  const focusAfter = (field: FocusTarget) => setFocusField((old) => ({ field, n: (old?.n ?? 0) + 1 }));
   const closeDecline = () => { setDeclining(false); setDeclineCloses(count => count + 1); };
   // Focus in the commit that removes the dialog: a frame queued at close can run before it and find
   // the inert launcher. After a refreshed decline the launcher is gone and the class heading takes focus.
   useLayoutEffect(() => { if (declineCloses) (declineLauncher.current ?? classHeading.current)?.focus(); }, [declineCloses]);
-  // One-time codes live only in memory and are dropped when the class or user changes.
-  useEffect(() => { setCards([]); setInvite(''); setDeclining(false); setDeclineError(''); }, [classId, auth.session?.user.id]);
+  // After 'Clear the search', focus goes back to the search field (Claude 02:18 R9 P2).
+  useLayoutEffect(() => { if (searchFocus) searchInput.current?.focus(); }, [searchFocus]);
+  useLayoutEffect(() => {
+    if (!focusField) return;
+    ({ pupil: pupilName, createName, createCode, manageCode, manageSave, addExisting })[focusField.field].current?.focus();
+  }, [focusField]);
   useEffect(() => { setClassId(params.get('class') ?? ''); }, [params]);
 
   const visibleClasses = data.classes
@@ -42,38 +98,207 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       const rank = (c: typeof a) => c.declined_at ? 0 : admin && c.needs_admin_review === true ? 2 : 1;
       return rank(b) - rank(a);
     });
-  const selected = visibleClasses.find((c) => c.id === classId) ?? visibleClasses[0];
+  const shownClasses = visibleClasses.filter((c) => matchesClass(c, filter));
+  const selected = shownClasses.find((c) => c.id === classId) ?? shownClasses[0];
+  // One-time codes, form notes and a started decline go when the class shown or the user changes (P3 #8).
+  useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); }, [selected?.id, auth.session?.user.id]);
+  const algonova = isAlgonova(selected);
   const declined = !!selected?.declined_at;
   const pendingReview = selected?.needs_admin_review === true && !declined;
   const canManageAccounts = !declined && (admin || !pendingReview);
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
+  // The class code, branch and platform fields appear once the backend has the ops-first columns (K1-K3).
+  const opsFirst = data.classes.some((c) => Object.hasOwn(c, 'learning_platform'));
+  const invalid = (form: FormNote['form'], field: FormNote['field']) => note?.form === form && note.kind === 'error' && note.field === field ? true : undefined;
+  // Each form has its own IDs, so the Create and Manage forms never share one (P3 #5). Codes are saved in lower case.
+  const classFields = (form: 'create' | 'manage', current?: typeof selected) => opsFirst && <>
+    <label className="ops-field">{copy.classCode}
+      <input ref={form === 'create' ? createCode : manageCode} name="code" maxLength={60} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" title={copy.classCodeTitle} defaultValue={current?.code ?? ''} autoComplete="off"
+        aria-describedby={describedByFor(ids, form, `${ids}-${form}-code-help`, note)} aria-invalid={invalid(form, 'code')} />
+      <small id={`${ids}-${form}-code-help`} className="ops-muted">{copy.classCodeHelp}</small>
+    </label>
+    <label className="ops-field">{copy.classBranch}
+      <select name="branch" defaultValue={current?.branch ?? ''}>
+        <option value="">{copy.noBranch}</option>
+        {[...new Set([...BRANCHES, ...(current?.branch ? [current.branch] : [])])].map((b) => <option key={b} value={b}>{b}</option>)}
+      </select>
+    </label>
+    <label className="ops-field">{copy.classPlatform}
+      <select name="learning_platform" defaultValue={current?.learning_platform ?? 'algonova'}>
+        <option value="algonova">{copy.learnsOnAlgonova}</option>
+        <option value="ours">{copy.platformOurs}</option>
+      </select>
+    </label>
+  </>;
+  const classValues = (f: FormData) => opsFirst ? {
+    code: String(f.get('code') ?? '').trim().toLowerCase() || null, branch: String(f.get('branch') ?? ''),
+    learning_platform: String(f.get('learning_platform') ?? 'algonova'),
+  } : {};
+  /** Runs a form's write and shows its outcome next to its button; 23505 marks the code field (P3 #6). */
+  const submitForm = (form: FormNote['form'], work: () => PromiseLike<{ error: unknown }>, success: string,
+    explain: (error: unknown) => string = (error) => friendlyError(error, copy), element?: HTMLFormElement) => {
+    setNote(null);
+    const box: { failure?: unknown } = {};
+    void run(async () => {
+      try {
+        const result = await work();
+        if (result.error) box.failure = result.error;
+        return result as { error: { code?: string; message?: string } | null };
+      } catch (error) { box.failure = error; throw error; }
+    }, success, { showFailureMessage: false }).then((ok) => {
+      const duplicate = !ok && (box.failure as { code?: unknown } | undefined)?.code === '23505';
+      setNote(ok ? { form, kind: 'ok', text: success } : { form, kind: 'error', text: explain(box.failure ?? {}), field: duplicate ? 'code' : undefined });
+      // A created class leaves an empty form, so a second Enter cannot create it twice (Claude 06:21 web #1). Focus: the
+      // code on a duplicate, else the class name after Create, else Manage's Save button (web #2).
+      if (ok && form === 'create') element?.reset();
+      if (duplicate) focusAfter(form === 'create' ? 'createCode' : 'manageCode');
+      else focusAfter(form === 'create' ? 'createName' : 'manageSave');
+    });
+  };
+  const formNote = (form: FormNote['form']) => note?.form === form && (
+    <p id={`${ids}-${form}-note`} className={note.kind === 'error' ? 'ops-flag ops-form-note' : 'ops-muted ops-form-note'} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p>
+  );
   const newClass = admin ? (
-    <details className="ops-panel">
+    <details key="new-class" className="ops-panel">
       <summary>{copy.newClass}</summary>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          const f = new FormData(e.currentTarget);
-          void run(async () => {
+          const f = new FormData(e.currentTarget), className = String(f.get('name') ?? '').trim();
+          if (!className) { setNote({ form: 'create', kind: 'error', text: copy.nameRequired, field: 'name' }); focusAfter('createName'); return; }
+          submitForm('create', async () => {
             const c = await getSupabaseClient();
-            return c.from('classes').insert({ org_id: auth.profile!.org_id, name: String(f.get('name')).trim(), teacher_id: f.get('teacher') });
-          });
+            return c.from('classes').insert({ org_id: auth.profile!.org_id, name: className, teacher_id: f.get('teacher'), ...classValues(f) });
+          }, copy.saved, undefined, e.currentTarget);
         }}
       >
-        <label className="ops-field">{copy.className}<input name="name" required maxLength={120} /></label>
+        <label className="ops-field">{copy.className}
+          <input ref={createName} name="name" required maxLength={120} aria-describedby={describedByFor(ids, 'create', `${ids}-class-name-help`, note)} aria-invalid={invalid('create', 'name')} />
+          <small id={`${ids}-class-name-help`} className="ops-muted">{copy.classNameHelp}</small>
+        </label>
         <label className="ops-field">{copy.teacher}
           <select name="teacher" required>{teachers.map((t) => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select>
         </label>
+        {classFields('create')}
         <button>{copy.createClass}</button>
+        {formNote('create')}
       </form>
     </details>
   ) : null;
-  if (!selected) return <>{admin && <TeacherAccounts onCreated={() => run(async () => ({error:null}))} />}{newClass}<p>{copy.noClasses}</p></>;
+  const branches = branchesOf(visibleClasses);
+  const searching = filter.query !== '' || filter.branch !== '' || filter.platform !== 'all';
+  const finder = admin && visibleClasses.length > 1 ? (
+    <div key="finder" role="search" className="ops-class-finder" aria-label={copy.classFinder}>
+      <label className="ops-field">{copy.classSearch}
+        <input ref={searchInput} type="search" value={filter.query} maxLength={60} autoComplete="off" onChange={(e) => setFilter({ ...filter, query: e.target.value })} />
+      </label>
+      {branches.length > 0 && <label className="ops-field">{copy.classBranch}
+        <select value={filter.branch} onChange={(e) => setFilter({ ...filter, branch: e.target.value })}>
+          <option value="">{copy.allBranches}</option>
+          {branches.map((b) => <option key={b} value={b}>{b}</option>)}
+        </select>
+      </label>}
+      {opsFirst && <label className="ops-field">{copy.platformFilter}
+        <select value={filter.platform} onChange={(e) => setFilter({ ...filter, platform: e.target.value as ClassFilter['platform'] })}>
+          <option value="all">{copy.platformAll}</option>
+          <option value="algonova">{copy.learnsOnAlgonova}</option>
+          <option value="ours">{copy.platformOurs}</option>
+        </select>
+      </label>}
+      <p className="ops-muted ops-class-count" aria-live="polite">{copy.classCount(shownClasses.length, visibleClasses.length)}</p>
+    </div>
+  ) : null;
+  // The confirm names the person (Claude 05:07 P3). A failed pause or resume may have half happened (the account
+  // paused, its sign-in not yet blocked), so it says so and reloads, instead of 'nothing was saved'.
+  const toggleFreeze = (userId: string, frozen: boolean) => {
+    if (!window.confirm(freezeConfirmText(copy, frozen, String(data.profiles.find((p) => p.id === userId)?.display_name ?? '')))) return;
+    void run(async () => {
+      await edge('freeze-account', { user_id: userId, frozen });
+      return { error: null };
+    }, copy.saved, freezeRunOptions(copy, frozen));
+  };
+  // New card (C4; Claude 30 Sep 07:46 REQUEST): the confirm names the teacher, and the card shows once, in this
+  // component's state only. The pending list is reloaded after each New card and each new teacher account.
+  const giveNewCard = (userId: string, name: string) => runNewCard({ state: newCard, confirm: (text) => window.confirm(text), call: edge,
+    dispatch: dispatchNewCard, refetch: () => pending.refetch(), actorNow: () => staffActor.current, copy }, userId, name);
+  const pendingShown = pendingView(pending);
+  // After a Retry, focus goes to the list's heading when it loaded, else back to the Retry block (Claude 08:39 P3 #6,
+  // 09:59 P3 #4). Only the Retry's own read moves focus, once, and only if focus is still on the Retry, its block or the
+  // body, so a new card that appeared during a slow read keeps it (12:03 P3 #9).
+  useLayoutEffect(() => {
+    if (pendingFocus) (pendingFocus.target === 'heading' ? pendingHeading : pendingRetryBlock).current?.focus();
+  }, [pendingFocus]);
+  const retryPending = () => void runPendingRetry({ refetch: () => pending.refetch(), busy: setPendingRetrying,
+    focusFree: () => focusStillOnRetry(document, pendingRetryBlock.current),
+    focus: (target) => setPendingFocus((old) => ({ target, n: (old?.n ?? 0) + 1 })) });
+  // Teacher accounts (Claude 30 Sep 03:13 R14 P2 #2; DATA_RULES 27): a teacher who leaves or loses a phone is paused the
+  // same day. freeze-account refuses the admin's own account, so that row has no buttons.
+  const staff = data.profiles.filter((p) => ['active', 'frozen'].includes(p.status) && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'))
+    .sort((a, b) => String(a.display_name ?? '').localeCompare(String(b.display_name ?? ''), 'th'));
+  const staffPanel = admin && staff.length > 0 ? (
+    <details className="ops-panel">
+      <summary ref={staffSummary}>{copy.staffAccounts}</summary>
+      <p className="ops-muted ops-staff-help">{copy.staffAccountsHelp}</p>
+      <p className="ops-muted ops-staff-help">{copy.staffLostPhoneHelp}</p>
+      {(pendingShown === 'loading' || (pendingShown === 'retry' && pendingRetrying)) && <p role="status" className="ops-muted ops-staff-help">{copy.pendingLoading}</p>}
+      {pendingShown === 'retry' && <div ref={pendingRetryBlock} tabIndex={-1} role="alert" aria-busy={pendingRetrying || undefined} className="ops-flag ops-staff-pending"><p>{copy.pendingError}</p>
+        <button type="button" disabled={pendingRetrying} onClick={retryPending}>{copy.retry}</button></div>}
+      {pendingShown === 'list' && <section className="ops-staff-pending" aria-labelledby={`${ids}-pending`}>
+        <h3 id={`${ids}-pending`} ref={pendingHeading} tabIndex={-1}>{copy.pendingTitle(pending.data!.length)}</h3>
+        {pending.data!.length > 0 && <ul>{pending.data!.map((row) => <li key={row.user_id}>{row.display_name}</li>)}</ul>}
+      </section>}
+      <ul className="ops-staff-list">
+        {staff.map((p) => {
+          // Owner decision (a), 30 Sep: an admin's row has an 'Admin' badge and no buttons; freeze-account refuses an admin
+          // target (403 admin_target), and only the Owner pauses an admin, in the Supabase dashboard.
+          const paused = p.status === 'frozen', self = p.id === auth.session?.user.id;
+          const isAdmin = data.user_roles.some((r) => r.user_id === p.id && r.role === 'admin');
+          return (
+            <li key={p.id}>
+              <span><strong>{p.display_name}</strong> <span className="ops-badge" data-status={paused ? 'paused' : 'active'}>{paused ? copy.frozen : copy.accountActive}</span>
+                {isAdmin && <> <span className="ops-badge" data-status="admin">{copy.adminBadge}</span></>}</span>
+              {!self && !isAdmin && <div className="ops-student-actions" role="group" aria-label={`${copy.actions}: ${p.display_name}`}>
+                {canGiveNewCard(pending.isSuccess, { self, isAdmin }) && <button type="button" disabled={newCard.busy !== null}
+                  onClick={() => void giveNewCard(p.id, String(p.display_name ?? ''))}>{newCard.busy === p.id ? copy.newCardBusy : copy.newCard}</button>}
+                {/* No pause or resume while a new card is being made (Claude 08:39 P3 #6). */}
+                <button type="button" disabled={newCard.busy !== null} onClick={() => toggleFreeze(p.id, !paused)}>{paused ? copy.unfreeze : copy.freeze}</button>
+                {paused && <span className="ops-pause-again">
+                  <button type="button" className="ops-quiet" disabled={newCard.busy !== null} aria-describedby={`${ids}-staff-again-${p.id}`} onClick={() => toggleFreeze(p.id, true)}>{copy.pauseAgain}</button>
+                  <small id={`${ids}-staff-again-${p.id}`} className="ops-muted">{copy.pauseAgainStaffHelp}</small>
+                </span>}
+              </div>}
+            </li>
+          );
+        })}
+      </ul>
+      {newCard.error && <p ref={newCardErrorRef} tabIndex={-1} role="alert" className="ops-flag">{newCard.error}</p>}
+      {newCard.card && <StaffCardView card={newCard.card} heading={copy.newCardDone(newCard.card.name)} help={copy.newCardHelp}
+        labels={{ email: copy.cardEmail, password: copy.cardPassword, print: copy.printCard, clear: copy.clearCard }}
+        onClear={() => { dispatchNewCard({ type: 'clear' }); staffSummary.current?.focus(); }} />}
+    </details>
+  ) : null;
+  // Keyed, like the finder and the new-class form, so React keeps each by identity in both paths (Claude 04:25 #5).
+  const accounts = admin ? <Fragment key="accounts"><TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}</Fragment> : null;
+  // Both paths keep one order (finder, picker or the no-match status, new class, accounts), so a search that stops or
+  // starts matching never remounts the search field (focus stays while typing) or the accounts panel with its
+  // one-time card (Claude 02:18 R9 P2).
+  if (!selected) return <>{finder}
+    {searching && visibleClasses.length ? <div key="picker" className="ops-no-match" role="status"><p>{copy.noClassMatch}</p>
+      <button type="button" onClick={() => { setFilter(NO_FILTER); setSearchFocus((count) => count + 1); }}>{copy.clearSearch}</button></div> : <p key="picker">{copy.noClasses}</p>}
+    {newClass}{accounts}</>;
   const current = selected.id;
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const roster = data.class_members.filter((m) => m.class_id === current);
-  const availableStudents = data.student_profiles.filter(s => !roster.some(m => m.student_id === s.user_id) && data.profiles.some(p => p.id === s.user_id && p.status === 'active'));
-  const lessons = data.lessons
+  // Pupils with a login and pupils without one (roster_only) can join a class; a paused account cannot. The choices
+  // are sorted by name in Thai order, and a pupil without a login says so (P3 #3).
+  const availableStudents = data.student_profiles.filter(s => !roster.some(m => m.student_id === s.user_id)
+    && data.profiles.some(p => p.id === s.user_id && ['active', 'roster_only'].includes(p.status)))
+    .map((s) => ({ id: s.user_id as string, label: pupilChoice(s.user_id, data, copy.noLogin) }))
+    .sort((a, b) => a.label.localeCompare(b.label, 'th'));
+  const hasCourses = data.class_courses.some((c) => c.class_id === current);
+  const refOf = (id: string) => shortRef(data.person_refs?.find((r) => r.person_id === id)?.source_ref);
+  // An Algonova class keeps its lessons and progress on learn.algonova.id (7.6): none are shown here.
+  const lessons = algonova ? [] : data.lessons
     .filter((l) => data.class_courses.some((c) => c.class_id === current && c.course_id === l.course_id))
     .sort((a, b) => {
       const course = (l: typeof a) => data.courses.find((c) => c.id === l.course_id)?.slug ?? '';
@@ -86,7 +311,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     if (!window.confirm(copy.resetConfirm)) return;
     void run(async () => {
       const r = await edge('reset-student-password', { student_id: studentId });
-      setCards([{ username, temporary_password: r.temporary_password }]);
+      setCards({ classId: current, list: [{ username, temporary_password: r.temporary_password }] });
       return { error: null };
     });
   };
@@ -96,33 +321,55 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     if (!email) return;
     void run(async () => {
       const r = await edge('invite-parent', { student_id: studentId, email });
-      setInvite(r.token);
+      setInvite({ classId: current, token: r.token });
       return { error: null };
     });
   };
-  const toggleFreeze = (userId: string, frozen: boolean) => {
-    if (!window.confirm(copy.freezeConfirm)) return;
+  const addPupil = (form: HTMLFormElement) => {
+    const displayName = String(new FormData(form).get('display_name') ?? '').trim();
+    if (!displayName) { setNote({ form: 'pupil', kind: 'error', text: copy.pupilNameRequired, field: 'name' }); focusAfter('pupil'); return; }
+    setNote(null);
+    const box: { result?: Awaited<ReturnType<typeof addPupilWithoutLogin>> } = {};
     void run(async () => {
-      await edge('freeze-account', { user_id: userId, frozen });
-      return { error: null };
+      // E5 records the pupil (no login) under the attempt's new: ref; the class membership is an ordinary admin write.
+      const result = await addPupilWithoutLogin({
+        pending: pendingPupil, classId: current, name: displayName,
+        record: async (ref, name) => {
+          const recorded = await edge('bulk-people', { people: [{ source_ref: ref, display_name: name }] });
+          const person = recorded.people?.[0]?.person_id;
+          return typeof person === 'string' ? person : null;
+        },
+        join: async (person) => (await getSupabaseClient()).from('class_members')
+          .upsert({ org_id: auth.profile!.org_id, class_id: current, student_id: person }, { onConflict: 'org_id,class_id,student_id', ignoreDuplicates: true }),
+      });
+      box.result = result;
+      setPendingPupil(result.pending);
+      return { error: result.outcome === 'added' ? null : (result.error ?? { code: 'edge_failed' }) as { code?: string } };
+    }, copy.pupilAdded, { showFailureMessage: false }).then((ok) => {
+      focusAfter('pupil');
+      if (ok) { form.reset(); setNote({ form: 'pupil', kind: 'ok', text: copy.pupilAdded }); return; }
+      setNote({ form: 'pupil', kind: 'error', text: box.result?.outcome === 'recorded' ? copy.pupilRecordedOnly : friendlyError(box.result?.error ?? {}, copy) });
     });
   };
 
   return (
     <>
-      <label className="ops-field">
+      {finder}
+      <label key="picker" className="ops-field">
         {copy.classLabel}
         <select value={current} onChange={(e) => setClassId(e.target.value)}>
-          {visibleClasses.map((c) => <option key={c.id} value={c.id}>{c.name}{c.declined_at ? ` · ${t.classDeclined}` : c.needs_admin_review ? ` · ${t.reviewPending}` : ''}</option>)}
+          {shownClasses.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}{c.declined_at ? ` · ${t.classDeclined}` : c.needs_admin_review ? ` · ${t.reviewPending}` : ''}</option>)}
         </select>
       </label>
       {newClass}
-      {admin && <TeacherAccounts onCreated={() => run(async () => ({error:null}))} />}
+      {accounts}
       <div className="ops-class-heading"><h2 ref={classHeading} tabIndex={declined ? -1 : undefined}>{selected.name}</h2><div className="ops-class-badges">
         <span className="ops-badge" data-status={selected.status}>{selected.status === 'active' ? t.active : selected.status === 'paused' ? t.paused : t.archived}</span>
         {pendingReview && <span className="ops-badge" data-status="pending-review">{t.reviewPending}</span>}
         {declined && <span className="ops-badge" data-status="declined">{t.classDeclined}</span>}
+        {algonova && <span className="ops-badge" data-status="algonova">{copy.learnsOnAlgonova}</span>}
       </div></div>
+      {algonova && <p className="ops-muted ops-class-note">{admin || teacherIncomeShown() ? copy.algonovaHelp : copy.algonovaHelpNoPay}</p>}
       {pendingReview && <section className="ops-class-review" aria-label={t.reviewPending}>
         <div><strong>{t.reviewPending}</strong><p>{admin ? t.reviewAdminHelp : t.reviewTeacherHelp}</p></div>
         {admin && <div className="ops-toolbar"><button type="button" className="primary" onClick={() => {
@@ -164,25 +411,45 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           if (!ok && !invalidReason) setDeclineError(value => value || t.declineFailed);
           return { ok, invalidReason };
         }} />}
-      <div className="ops-class-facts"><span>{name(selected.teacher_id)}</span><span>{roster.length} {roster.length === 1 ? t.student : t.students}</span>
+      <div className="ops-class-facts">
+        {selected.code && <span><span className="ops-muted">{copy.classCode}</span> <strong>{selected.code}</strong></span>}
+        {selected.branch && <span>{selected.branch}</span>}
+        {Object.hasOwn(selected, 'weekly_pattern') && <span>{weeklyText(selected.weekly_pattern, locale) || copy.noWeekly}</span>}
+        {dateRange(selected.starts_on, selected.ends_on, locale, copy.from) && <span>{dateRange(selected.starts_on, selected.ends_on, locale, copy.from)}</span>}
+        <span>{name(selected.teacher_id)}</span><span>{roster.length} {roster.length === 1 ? t.student : t.students}</span>
         <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
         <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
       </div>
       {!declined && <>{admin && <details className="ops-panel"><summary>{t.manageClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>
-        <form key={current + selected.teacher_id + selected.status} className="ops-form-grid" onSubmit={e=>{
+        <form key={current + selected.teacher_id + selected.status + (selected.code ?? '') + (selected.branch ?? '') + (selected.learning_platform ?? '')} className="ops-form-grid" onSubmit={e=>{
           e.preventDefault(); const f=new FormData(e.currentTarget);
-          void run(async()=>{const client=await getSupabaseClient();return client.from('classes').update({teacher_id:f.get('teacher'),status:f.get('status')}).eq('id',current).eq('org_id',auth.profile!.org_id);});
+          // Switching a class with courses to learn.algonova.id is refused (23503, K7): say what to do first (P3 #7).
+          const toAlgonova = f.get('learning_platform') === 'algonova' && !algonova;
+          submitForm('manage', async()=>{const client=await getSupabaseClient();return client.from('classes').update({teacher_id:f.get('teacher'),status:f.get('status'),...classValues(f)}).eq('id',current).eq('org_id',auth.profile!.org_id);},
+            copy.saved, (error) => classSaveError(error, copy, { toAlgonova, hasCourses }));
         }}>
-          <label className="ops-field">{t.assignedTeacher}<select name="teacher" required defaultValue={selected.teacher_id}>{data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacher.display_name}{teacher.status!=='active'?` · ${copy.frozen}`:''}</option>)}</select></label>
+          <label className="ops-field">{t.assignedTeacher}<select name="teacher" required defaultValue={selected.teacher_id}>{data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacherOptionText(teacher, copy.frozen)}</option>)}</select></label>
           <label className="ops-field">{t.classStatus}<select name="status" defaultValue={selected.status}><option value="active">{t.active}</option><option value="paused">{t.paused}</option><option value="archived">{t.archived}</option></select></label>
-          <button>{t.saveClass}</button>
+          {classFields('manage', selected)}
+          <button ref={manageSave}>{t.saveClass}</button>
+          {formNote('manage')}
         </form>
         {availableStudents.length ? <form className="ops-inline" onSubmit={e=>{
           e.preventDefault();const f=new FormData(e.currentTarget);
-          void run(async()=>{const client=await getSupabaseClient();return client.from('class_members').insert({org_id:auth.profile!.org_id,class_id:current,student_id:f.get('student')});});
-        }}><label>{t.addStudent}<select name="student" required>{availableStudents.map(s=><option key={s.user_id} value={s.user_id}>{name(s.user_id)} · {s.username}</option>)}</select></label><button>{t.add}</button></form> : <p>{t.noStudent}</p>}
+          void run(async()=>{const client=await getSupabaseClient();return client.from('class_members').insert({org_id:auth.profile!.org_id,class_id:current,student_id:f.get('student')});}).then(()=>focusAfter('addExisting'));
+        }}><label>{t.addStudent}<select name="student" required>{availableStudents.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label><button ref={addExisting}>{t.add}</button></form> : <p>{t.noStudent}</p>}
       </details>}
-      {admin && (
+      {admin && <details className="ops-panel">
+        <summary>{copy.addNoLogin}</summary>
+        <p className="ops-muted">{copy.addNoLoginHelp}</p>
+        <form className="ops-inline" noValidate onSubmit={(e) => { e.preventDefault(); addPupil(e.currentTarget); }}>
+          <label>{copy.addNoLoginName}<input ref={pupilName} name="display_name" required maxLength={100} autoComplete="off"
+            aria-invalid={invalid('pupil', 'name')} aria-describedby={note?.form === 'pupil' ? `${ids}-pupil-note` : undefined} /></label>
+          <button>{copy.addNoLoginButton}</button>
+          {formNote('pupil')}
+        </form>
+      </details>}
+      {admin && !algonova && (
         <form
           className="ops-inline"
           onSubmit={(e) => {
@@ -207,8 +474,8 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       )}
 
       {!admin && <p className="ops-muted">{t.teacherRosterHelp}</p>}
-      {canManageAccounts && <p className="ops-muted">{t.rosterHelp}</p>}
-      <div id="accounts" className="ops-scroll" tabIndex={0} role="region" aria-label={copy.progressGrid}>
+      {canManageAccounts && <p className="ops-muted">{algonova ? copy.rosterAlgonovaHelp : t.rosterHelp}</p>}
+      <div id="accounts" className="ops-scroll" tabIndex={0} role="region" aria-label={algonova ? copy.pupilsRegion : copy.progressGrid}>
         <table className="ops-grid">
           <thead>
             <tr>
@@ -220,21 +487,32 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           <tbody>
             {roster.map((m) => {
               const s = data.student_profiles.find((sp) => sp.user_id === m.student_id);
-              const frozen = data.profiles.find((p) => p.id === m.student_id)?.status === 'frozen';
+              const status = data.profiles.find((p) => p.id === m.student_id)?.status;
+              // A pupil without a login (K9) has no account to reset, invite for or pause (7.6).
+              const frozen = status === 'frozen', noLogin = status === 'roster_only';
+              // Reset and invite need a login that is not paused (K17 refuses both); the group is drawn only when it
+              // holds a button (P3 #1, #4).
+              const actions = [
+                canManageAccounts && !noLogin && !frozen && <button key="reset" type="button" onClick={() => resetPassword(m.student_id, s?.username ?? '')}>{copy.resetPassword}</button>,
+                canManageAccounts && !noLogin && !frozen && <button key="invite" type="button" onClick={() => inviteParent(m.student_id)}>{copy.parentInvite}</button>,
+                admin && !noLogin && <button key="freeze" type="button" onClick={() => toggleFreeze(m.student_id, !frozen)}>{frozen ? copy.unfreeze : copy.freeze}</button>,
+                // A pause whose ban step failed stays paused; this repeats it (freeze-account's retry path). Secondary to
+                // Resume, with its reason beside it (P3 #2).
+                admin && frozen && <span key="again" className="ops-pause-again">
+                  <button type="button" className="ops-quiet" aria-describedby={`${ids}-again-${m.student_id}`} onClick={() => toggleFreeze(m.student_id, true)}>{copy.pauseAgain}</button>
+                  <small id={`${ids}-again-${m.student_id}`} className="ops-muted">{copy.pauseAgainHelp}</small>
+                </span>,
+                admin && <button key="remove" type="button" onClick={()=>{
+                  if(!window.confirm(t.removeConfirm))return;
+                  void run(async()=>{const client=await getSupabaseClient();return client.from('class_members').delete().eq('org_id',auth.profile!.org_id).eq('class_id',current).eq('student_id',m.student_id);});
+                }}>{t.removeStudent}</button>,
+              ].filter(Boolean);
               return (
                 <tr key={m.student_id}>
-                  <th scope="row">{name(m.student_id)}<small>{s?.username}</small>
-                    {(canManageAccounts || admin) && <div className="ops-student-actions" role="group" aria-label={`${copy.actions}: ${name(m.student_id)}`}>
-                      {canManageAccounts && <button type="button" onClick={() => resetPassword(m.student_id, s?.username ?? '')}>{copy.resetPassword}</button>}
-                      {canManageAccounts && <button type="button" onClick={() => inviteParent(m.student_id)}>{copy.parentInvite}</button>}
-                      {admin && <button type="button" onClick={() => toggleFreeze(m.student_id, !frozen)}>{frozen ? copy.unfreeze : copy.freeze}</button>}
-                      {admin && <button type="button" onClick={()=>{
-                        if(!window.confirm(t.removeConfirm))return;
-                        void run(async()=>{const client=await getSupabaseClient();return client.from('class_members').delete().eq('org_id',auth.profile!.org_id).eq('class_id',current).eq('student_id',m.student_id);});
-                      }}>{t.removeStudent}</button>}
-                    </div>}
+                  <th scope="row">{name(m.student_id)}<small>{noLogin ? refOf(m.student_id) : s?.username}</small>
+                    {actions.length > 0 && <div className="ops-student-actions" role="group" aria-label={`${copy.actions}: ${name(m.student_id)}`}>{actions}</div>}
                   </th>
-                  <td>{frozen ? copy.frozen : s?.must_change_password ? copy.firstPassword : copy.activated}</td>
+                  <td>{noLogin ? copy.noLogin : frozen ? copy.frozen : s?.must_change_password ? copy.firstPassword : copy.activated}</td>
                   {lessons.map((l) => {
                     const p = data.lesson_progress.find((x) => x.student_id === m.student_id && x.lesson_id === l.id);
                     const label = p?.status === 'completed' ? copy.statusDone : p ? copy.statusStarted : copy.statusNone;
@@ -253,7 +531,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         </table>
       </div>
 
-      {admin && <details className="ops-panel">
+      {admin && !algonova && <details className="ops-panel">
         <summary>{copy.createStudents}</summary>
         <form
           onSubmit={(e) => {
@@ -265,7 +543,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
             });
             void run(async () => {
               const r = await edge('provision-students', { class_id: current, students });
-              setCards(r.cards);
+              setCards({ classId: current, list: r.cards });
               return { error: null };
             });
           }}
@@ -275,25 +553,25 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         </form>
       </details>}
 
-      {cards.length > 0 && (
+      {cards.classId === current && cards.list.length > 0 && (
         <section className="ops-cards" aria-live="polite">
           <h3>{copy.cardsTitle}</h3>
           <p>{copy.cardsHelp}</p>
-          <div>{cards.map((c) => <article key={c.username}><strong>{c.username}</strong><code>{c.temporary_password}</code></article>)}</div>
+          <div>{cards.list.map((c) => <article key={c.username}><strong>{c.username}</strong><code>{c.temporary_password}</code></article>)}</div>
           <button type="button" onClick={() => window.print()}>{copy.printCards}</button>
-          <button type="button" onClick={() => setCards([])}>{copy.clearCodes}</button>
+          <button type="button" onClick={() => setCards(NO_CARDS)}>{copy.clearCodes}</button>
         </section>
       )}
-      {invite && (
+      {invite.classId === current && invite.token && (
         <aside className="ops-cards" aria-live="polite">
           <p>{copy.inviteHelp}</p>
-          <code>{invite}</code>
-          <button type="button" onClick={() => void navigator.clipboard.writeText(invite)}>{copy.copyCode}</button>
-          <button type="button" onClick={() => setInvite('')}>{copy.clear}</button>
+          <code>{invite.token}</code>
+          <button type="button" onClick={() => void navigator.clipboard.writeText(invite.token)}>{copy.copyCode}</button>
+          <button type="button" onClick={() => setInvite(NO_INVITE)}>{copy.clear}</button>
         </aside>
       )}
 
-      {canManageAccounts && <><h3>{copy.lessonAccess}</h3>
+      {canManageAccounts && !algonova && <><h3>{copy.lessonAccess}</h3>
       <p className="ops-muted">{t.accessHelp}</p>
       <div className="ops-list">
         {lessons.map((l) => {

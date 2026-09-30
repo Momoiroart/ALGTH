@@ -4,7 +4,9 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
+import type { OpsCopy } from '../../i18n/ops.en';
 import { readAllRows } from './pagedRead';
+import { opsSettingsRows } from './classFacts';
 
 // Every read goes through RLS with the signed-in user's session; there is no
 // privileged client here. Rows are loosely typed because they come straight
@@ -14,10 +16,55 @@ const tables = [
   'classes', 'profiles', 'user_roles', 'class_members', 'student_profiles', 'courses', 'course_versions', 'lessons',
   'modules', 'class_courses', 'class_lesson_access', 'lesson_progress', 'rooms', 'sessions', 'teaching_logs', 'attendance', 'pay_rates', 'payouts', 'audit_log',
 ] as const;
-export type OpsData = Record<(typeof tables)[number], Row[]>;
+// Admin-only extras (R9): the pupils' old-system refs for "Add existing", and the school's switches. An older backend
+// without these tables gives none, and the screens behave as before.
+export type OpsData = Record<(typeof tables)[number], Row[]> & { person_refs?: Row[]; ops_settings?: Row[] | null };
 
 export function useOpsCopy() {
   return useAuth().locale === 'en' ? opsEn : opsTh;
+}
+
+type OpsClient = Awaited<ReturnType<typeof getSupabaseClient>>;
+/** The school's switches (ops_settings) as the pages keep them: [] without the table, null for any other failed read. */
+export const readOpsSettings = async (client: OpsClient) => opsSettingsRows(await client.from('ops_settings').select('*').order('org_id'));
+/**
+ * Every table the operations pages read, through RLS as the signed-in user. A plain function, so a test can check the
+ * reads (Claude 04:25 R9 P3 #8): admins also read the pupils' refs page by page past PostgREST's max_rows, and the
+ * school's switches, where a missing table is [] and any other failed read is null.
+ */
+export async function loadOpsData(client: OpsClient, roles: readonly string[]): Promise<OpsData> {
+  const composite: Partial<Record<typeof tables[number],string[]>> = {student_profiles:['user_id'],user_roles:['user_id','role'],class_courses:['class_id','course_id'],class_members:['class_id','student_id'],class_lesson_access:['class_id','lesson_id'],lesson_progress:['student_id','lesson_id'],attendance:['log_id','student_id']};
+  const results = await Promise.all(tables.map(async t => {
+    if(t==='audit_log') {const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
+    return readAllRows<Row>((from,to)=>{
+      let query=client.from(t).select('*');
+      for(const column of composite[t]??['id'])query=query.order(column);
+      return query.range(from,to);
+    });
+  }));
+  const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as OpsData;
+  if (roles.includes('admin')) {
+    // Admin reads an older backend may lack. The refs are read page by page past PostgREST's max_rows; a failed
+    // ops_settings read is null, so the pay-lock panel stays hidden (fail closed; Claude 02:18 R9 P3 #10).
+    [data.person_refs, data.ops_settings] = await Promise.all([
+      readAllRows<Row>((from, to) => client.from('person_refs').select('*').order('source_ref').order('person_id').range(from, to)).catch(() => []),
+      readOpsSettings(client),
+    ]);
+  }
+  // Historical reporting metadata is read-only. Current class management
+  // still checks teacher_id and is enforced by the unchanged core RLS.
+  if (roles.includes('teacher')) {
+    const context = await client.rpc('get_teaching_context');
+    if (context.error) throw new Error('load');
+    for (const table of ['classes','profiles','class_members'] as const) {
+      const key = (row:Row) => table === 'class_members' ? `${row.class_id}:${row.student_id}` : row.id;
+      const existing = new Set(data[table].map(key));
+      for (const row of context.data?.[table] ?? []) if (!existing.has(key(row))) {
+        data[table].push(row); existing.add(key(row));
+      }
+    }
+  }
+  return data;
 }
 
 export function useOpsData() {
@@ -25,63 +72,77 @@ export function useOpsData() {
   return useQuery({
     queryKey: ['operations', auth.session?.user.id],
     enabled: !!auth.profile,
-    queryFn: async () => {
-      const client = await getSupabaseClient();
-      const composite: Partial<Record<typeof tables[number],string[]>> = {student_profiles:['user_id'],user_roles:['user_id','role'],class_courses:['class_id','course_id'],class_members:['class_id','student_id'],class_lesson_access:['class_id','lesson_id'],lesson_progress:['student_id','lesson_id'],attendance:['log_id','student_id']};
-      const results = await Promise.all(tables.map(async t => {
-        if(t==='audit_log') {const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
-        return readAllRows<Row>((from,to)=>{
-          let query=client.from(t).select('*');
-          for(const column of composite[t]??['id'])query=query.order(column);
-          return query.range(from,to);
-        });
-      }));
-      const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as OpsData;
-      // Historical reporting metadata is read-only. Current class management
-      // still checks teacher_id and is enforced by the unchanged core RLS.
-      if (auth.roles.includes('teacher')) {
-        const context = await client.rpc('get_teaching_context');
-        if (context.error) throw new Error('load');
-        for (const table of ['classes','profiles','class_members'] as const) {
-          const key = (row:Row) => table === 'class_members' ? `${row.class_id}:${row.student_id}` : row.id;
-          const existing = new Set(data[table].map(key));
-          for (const row of context.data?.[table] ?? []) if (!existing.has(key(row))) {
-            data[table].push(row); existing.add(key(row));
-          }
-        }
-      }
-      return data;
-    },
+    queryFn: async () => loadOpsData(await getSupabaseClient(), auth.roles),
   });
 }
 
 type Result = { error: { code?: string } | null };
+/**
+ * showFailureMessage: false for dialogs with their own accessible error. failureMessage replaces the friendly text (a
+ * function may pick it by the error, or leave it to friendlyError with undefined), and reloadOnFailure reloads the
+ * data, for a write whose outcome is unsure after a failure (a pause).
+ */
+export type ActionOptions = { showFailureMessage?: boolean; failureMessage?: string | ((error: unknown) => string | undefined); reloadOnFailure?: boolean };
+
+/** Runs one write, shows a status and reloads the data (useOpsAction's body, a plain function for tests). */
+export async function runAction(fn: () => PromiseLike<Result>, ui: { setBusy: (busy: boolean) => void; setMessage: (text: string) => void;
+  refetch: () => unknown; copy: OpsCopy }, success: string, options: ActionOptions = {}): Promise<boolean> {
+  ui.setBusy(true);
+  ui.setMessage('');
+  try {
+    const result = await fn();
+    if (result.error) throw result.error;
+    ui.setMessage(success);
+    await ui.refetch();
+    return true;
+  } catch (error) {
+    // Dialogs with their own accessible error should not leave a second
+    // page-level failure behind when they close. Other actions keep it.
+    const custom = typeof options.failureMessage === 'function' ? options.failureMessage(error) : options.failureMessage;
+    if (options.showFailureMessage !== false) ui.setMessage(custom ?? friendlyError(error, ui.copy));
+    if (options.reloadOnFailure) await Promise.resolve(ui.refetch()).catch(() => undefined);
+    return false;
+  } finally {
+    ui.setBusy(false);
+  }
+}
 
 /** Runs one write, shows a friendly status and reloads the data. */
 export function useOpsAction(refetch: () => unknown) {
   const copy = useOpsCopy();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  async function run(fn: () => PromiseLike<Result>, success: string = copy.saved, options: { showFailureMessage?: boolean } = {}) {
-    setBusy(true);
-    setMessage('');
-    try {
-      const result = await fn();
-      if (result.error) throw result.error;
-      setMessage(success);
-      await refetch();
-      return true;
-    } catch (error) {
-      // Dialogs with their own accessible error should not leave a second
-      // page-level failure behind when they close. Other actions keep it.
-      if (options.showFailureMessage !== false)
-        setMessage((error as { code?: string })?.code === '23P01' ? copy.conflict : copy.saveError);
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }
+  const run = (fn: () => PromiseLike<Result>, success: string = copy.saved, options: ActionOptions = {}) =>
+    runAction(fn, { setBusy, setMessage, refetch, copy }, success, options);
   return { busy, message, run };
+}
+
+/** A friendly message for a failed write, chosen by its code (7.6); the server's own text is never shown. */
+export function friendlyError(error: unknown, copy: OpsCopy): string {
+  const code = (error as { code?: unknown } | null)?.code, message = (error as { message?: unknown } | null)?.message;
+  if (message === 'Class learns on another platform' || code === 'class_external_platform') return copy.errors.otherPlatform;
+  if (message === 'Class teacher not allowed') return copy.errors.teacherNotAllowed;
+  switch (code) {
+    case '23P01': return copy.conflict;
+    case 'account_not_eligible': return copy.errors.noLogin;
+    case 'admin_target': return copy.errors.adminTarget;
+    case '42501': case 'admin_required': case 'student_access_denied': case 'staff_account': return copy.errors.denied;
+    case '23505': return copy.errors.duplicate;
+    case '22023': case '22P02': case '23502': case '23514': case 'invalid_request': case 'invalid_json': return copy.errors.invalid;
+    case '23503': case '55000': return copy.errors.unavailable;
+    case '40001': case '40P01': case '55P03': return copy.errors.busy;
+    case 'provision_cleanup_required': return copy.errors.cleanup;
+    default: return copy.saveError;
+  }
+}
+
+/**
+ * The message when saving a class fails. Switching a class that has courses to learn.algonova.id is refused (23503,
+ * K7), so it says what to do first (Claude 02:18 R9 P3 #7); anything else is friendlyError's.
+ */
+export function classSaveError(error: unknown, copy: OpsCopy, change: { toAlgonova: boolean; hasCourses: boolean }): string {
+  const code = (error as { code?: unknown } | null)?.code;
+  return code === '23503' && change.toAlgonova && change.hasCourses ? copy.errors.removeCourses : friendlyError(error, copy);
 }
 
 export async function rpc(name: string, args: Record<string, unknown>) {
@@ -92,7 +153,13 @@ export async function rpc(name: string, args: Record<string, unknown>) {
 export async function edge(name: string, body: Record<string, unknown>) {
   const client = await getSupabaseClient();
   const r = await client.functions.invoke(name, { body });
-  if (r.error || !r.data?.ok) throw new Error('account');
+  if (r.error || !r.data?.ok) {
+    // The function's refusal code (never its text) chooses the friendly message.
+    let code: unknown = r.data?.error;
+    const context = (r.error as { context?: unknown } | null)?.context;
+    if (!code && context instanceof Response) code = await context.clone().json().then((value: { error?: unknown } | null) => value?.error, () => undefined);
+    throw Object.assign(new Error('account'), { code: typeof code === 'string' && /^[a-z_]{3,40}$/.test(code) ? code : 'edge_failed' });
+  }
   return r.data;
 }
 

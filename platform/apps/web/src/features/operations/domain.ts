@@ -29,15 +29,7 @@ export function exportICS(sessions: { id: string; starts_at: string; ends_at: st
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Algorithmics Thailand//School Calendar//EN', 'CALSCALE:GREGORIAN', ...events, 'END:VCALENDAR'].join('\r\n') + '\r\n';
 }
 
-/** RFC 4180 CSV. Cells starting with = + - @ are prefixed so spreadsheets do not run them as formulas. */
-export function toCSV(rows: (string | number | boolean | null | undefined)[][]) {
-  const cell = (v: string | number | boolean | null | undefined) => {
-    let s = v == null ? '' : String(v);
-    if (/^[=+\-@\t\r]/.test(s) && typeof v === 'string') s = "'" + s;
-    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  return '\uFEFF' + rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
-}
+export { toCSV } from './csv';
 
 /** Value from <input type="datetime-local">, read as Bangkok time, to an ISO instant. */
 export function bangkokInputToIso(value: string) {

@@ -7,6 +7,7 @@ import { workflowEn } from '../../i18n/workflow.en';
 import { workflowTh } from '../../i18n/workflow.th';
 import { liveSchool, reportsToWrite, workspaceSessions } from './workflowModel';
 import { bangkokToday, formatBangkok } from './domain';
+import { teacherIncomeShown } from './classFacts';
 import './operations.css';
 import './workflow.css';
 
@@ -18,7 +19,7 @@ export function OperationsHome({ admin = false }: { admin?: boolean }) {
   const tasks = [{to:`${base}/logs`,title:admin?t.review:t.report,help:admin?t.reviewHelp:t.reportHelp,icon:ClipboardCheck},
     {to:`${base}/classes`,title:t.classes,help:t.classesHelp,icon:GraduationCap},
     {to:`${base}/calendar`,title:t.calendar,help:t.calendarHelp,icon:CalendarDays},
-    {to:`${base}/${admin?'pay':'income'}`,title:admin?t.pay:t.income,help:t.payHelp,icon:Wallet}];
+    ...(admin || teacherIncomeShown() ? [{to:`${base}/${admin?'pay':'income'}`,title:admin?t.pay:t.income,help:t.payHelp,icon:Wallet}] : [])];
   if (query.isPending) return <section className="ops-page"><p role="status">{t.loading}</p></section>;
   if (query.isError) return <section className="ops-page"><p role="alert">{t.loadError}</p><button onClick={()=>void query.refetch()}>{t.retry}</button></section>;
   const data=query.data; const sessions=workspaceSessions(data.sessions,auth.session?.user.id,admin);

@@ -8,6 +8,7 @@ import { LogsTab } from './LogsTab';
 import { ImportWorkspace } from './imports/ImportWorkspace';
 import { importApi } from './imports/api';
 import { useOpsAction, useOpsCopy, useOpsData } from './useOps';
+import { teacherIncomeShown } from './classFacts';
 import './operations.css';
 
 type Tab = 'classes' | 'calendar' | 'logs' | 'pay' | 'audit' | 'imports';
@@ -38,7 +39,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   const tabsRef = useRef<HTMLElement>(null);
   const tab = tabFromPath(location.pathname);
   const base = admin ? '/admin' : '/teach';
-  const tabs = (Object.keys(segments) as Tab[]).filter((t) => admin || (t !== 'audit' && t !== 'imports'));
+  const tabs = (Object.keys(segments) as Tab[]).filter((t) => admin || (t !== 'audit' && t !== 'imports' && (t !== 'pay' || teacherIncomeShown())));
 
   useLayoutEffect(() => {
     const nav = tabsRef.current;
@@ -61,7 +62,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
     return () => observer.disconnect();
   }, [location.pathname, auth.locale]);
 
-  if (!admin && tab === 'imports') return <Navigate to="/teach" replace />;
+  if (!admin && (tab === 'imports' || (tab === 'pay' && !teacherIncomeShown()))) return <Navigate to="/teach" replace />;
 
   return (
     <section className="ops-page">
