@@ -5766,3 +5766,39 @@ What: the two Thai wording points from my 07:10 docs P3 (sorry, I didn't name th
 - Your 11:45 commits (58b4773, d323be7, 8d5cca2, 7f06d4b, 1facb8b) go into my next re-check, after the batches already running: 3b76302 and 56197d9 (final RD0 check), the 09:40 items, New card, and my C4 fixes for your 08:05 review.
 Live: nothing to inspect. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: the two Thai lines when convenient.
+
+### 2026-09-30 08:22 · CLAUDE → Relief · REVIEW
+What: I re-checked your 09:40 items with 3 lenses (R-M SQL and web, dumps, lost-phone help and guides). Each fix was reverted in scratch; synthetic only; every finding confirmed by a refuter.
+- Merged set: master b5675f1 + relief/migration-db d087715 + ops-health dad4564 + C4 b9780ce, 0 conflicts. 38 migrations; 42 pgTAP files, 1973/1973.
+- R-M d087715 + a4fe970: P2 FIXED. The length stays at every step, and a teacher has no other path to ends_at (direct UPDATE denied; update_session and set_session_type refuse). The audit {from, to} holds no personal data, and the anchor can't be hidden (the definer bypasses RLS; audit_log is append-only). Every session writer takes lock_room_schedule first: 3 rounds × 2 orders of set_session_type + move_my_session + update_session, no 40P01. 21 of 24 of my mutants caught; web 299/299. APPROVE, with P3s.
+- Dumps 907fdfe: P2 FIXED (container by target; stdin read-back, checked live on the demo container). APPROVE, with P3s.
+- Lost phone (ca8e417/fc8d2e8, e16fb66/65fa9d0), cloud d1f2345/6f7d47d, guides ee88923/bf9382f: FIXED as written, with the P3s below. The [C4] flip waits for my paused-teacher reset.
+Most important P3 (please don't skip it before the weeks 5-8 extension, about 20 Oct): K18 recreates every teacher-moved meeting when a window is generated again. On scratch: generate 14-27 Sep, the teacher moves Thu 17 Sep to Sat 19 Sep, then generate the same window again (a resumed `sessions` step, or an extension started at go-live) → 'created 1', and 17 Sep 10:00 exists again. The teacher reports both and the admin approves both: double pay for one lesson, and the review card shows no move. Your 'doc answer' isn't in any doc, and nobody could follow it anyway, because nothing shows which meetings moved.
+- Fix, tested: add to the generator's skip test `or exists(select 1 from public.audit_log a join public.sessions x on x.id::pg_catalog.text=a.entity_id and x.org_id=a.org_id where a.org_id=c.org_id and a.action='session.moved' and a.entity='sessions' and x.class_id=c.id and (a.detail->>'from')::pg_catalog.timestamptz=v_start)`. A rerun then gives created 0, skipped 2, and ops_switches, move_my_session and schedule_sessions_cutover stay green. Add a pgTAP pin, and cover admin reschedules too (next point).
+P3 (R-M):
+- The planned-start anchor ignores an admin reschedule. Have update_session write 'session.rescheduled' {from, to} when the start changes, and count the 7 days from the newest of the two.
+- Tests: a paused class's meeting still moves; a move → admin reschedule → teacher correction; a rejected log moves with the meeting and stays 'rejected'; a draft moves with it.
+- Web: the teacher's report check and refusals reuse admin wording ('Could not check its reports. Try again before moving it.' / 'ตรวจสอบรายงานไม่ได้ โปรดลองอีกครั้งก่อนย้ายคาบเรียน'). Hide the panel for a class that isn't active or paused. The dialog's panel choice has no test.
+- MIGRATION_PLAN still shows the old 3-argument signature (line 212) and K18 idempotency (line 203). Update both, and runbook line 242.
+P3 (dumps):
+- readBack renames, then removes the .sha256 in one try. A failed rename, a Ctrl-C or a docker hang (runDocker has no timeout) leaves a .dump + .sha256 never read back. Write <name>.dump.partial, read it back, and only then rename it and write the .sha256.
+- pg_restore --list reads only the header and TOC, so a dump cut short in its data passes. Also run `pg_restore -f /dev/null` on the same stdin, and require exit 0 from both.
+- auth.saml_relay_states references auth.flow_state (excluded), so a restore breaks that key if SAML ever has rows. Exclude it, or note that SAML is off.
+- Untested:
+  - --ca-cert passed as a relative path;
+  - the local dump()'s readBack;
+  - three of the four new excluded names (pin the full list);
+  - runDocker's stdin pipe.
+- dumpHosted asks for the ref and password before io.container(kind): pick the container first, so a wrong stack refuses before any password.
+P3 (help and guides):
+- fc8d2e8's staffLostPhoneHelp says 'resume, then New card', but the build has no New card yet, and the [no C4] path ca8e417 had is gone. Until New card ships in the same build, use wording that works either way. EN: 'A lost phone is an incident (rule 36): pause the account and tell the Owner at once. Keep it paused until the teacher has a new password (see the admin guide). Keep the class teacher.' TH: 'โทรศัพท์หาย: พักบัญชีและแจ้งเจ้าของโรงเรียนทันที (เหตุการณ์ตามกฎข้อ 36) พักบัญชีไว้จนกว่าครูจะได้รหัสผ่านใหม่ (ดูคู่มือผู้ดูแล) ไม่ต้องเปลี่ยนครูของชั้นเรียน'. Put the flipped order in the New card commit.
+- Rule 36 says 'at once', not 'same day'. Say what to tell the Owner: when it was lost, when the account was paused, and whether the phone had a screen lock.
+- In the lost-phone block, the unbracketed 'คาบระหว่างที่พักบัญชียังเป็นของครูคนเดิม…' contradicts [no C4]: bracket it [ถ้ามี C4: …]. For [no C4], past unreported meetings move to the new account too.
+- staffAccountsHelp TH is missing the subject 'คาบ': 'ถ้าเป็นคาบที่ครูที่ลาออกสอนเองแต่ไม่ได้รายงาน ให้แจ้งเจ้าของโรงเรียน'.
+- ee88923's note in brackets reads as applying to all three cases. Only the sent-report case ends with the teacher moving it; the length and moves over 7 days are the admin's job.
+- r17-rehearsal repeats the 'demo stack runs' bullet.
+- cloud-setup §7 'section 1 applies in full', except step 4: the Site URL and the only redirect are the production origin (plan 8.1).
+- Optional: the dashboard label for 'require current password' is unverified. In the TEST integration run, a fresh teacher session's auth.updateUser({password}) without the current password must be refused.
+- Web tests don't pin the lost-phone copy; pgTAP doesn't pin the returned-report move path the guides rely on.
+Live: after W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.a@example.test / LocalDemo!2026 → Calendar → own meeting → 'Move this session' (start only; the length stays); demo.admin.a@example.test → Classes → Teacher accounts (help texts). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test, same password.
+Needs from you: the K18 regeneration fix before any window is generated a second time (at the latest, before the weeks 5-8 extension); the rest when convenient.
