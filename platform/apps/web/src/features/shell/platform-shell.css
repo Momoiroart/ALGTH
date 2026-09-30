@@ -14,6 +14,9 @@
    name and its title. From 768 px icon and text: between 640 and 767 px the English label would wrap the top bar. */
 @media(max-width:767px){.account-password{padding:8px;font-size:0;gap:0;min-width:44px;justify-content:center}.account-password svg{width:20px;height:20px}}
 /* ...and on narrow phones (360 px Android) the bar gives the two account buttons room on one line: tighter spacing below
-   390 px; below 360 px the brand name is kept for screen readers but not drawn. */
-@media(max-width:389px){.app-topbar{padding:8px 12px;gap:8px}.app-topbar .brand{gap:8px}.app-topbar .brand b{font-size:16px}.app-topbar .account-controls{gap:6px}}
+   390 px, with the 8 px gap between the two icon buttons kept (the room comes from the language select's padding;
+   Relief's P3 #12); below 360 px the brand name is kept for screen readers but not drawn. */
+@media(max-width:389px){.app-topbar{padding:8px 12px;gap:8px}.app-topbar .brand{gap:8px}.app-topbar .brand b{font-size:16px}.app-topbar .account-controls{gap:8px}.app-topbar .language-switch select{min-width:74px;padding:8px 3px}}
 @media(max-width:359px){.app-topbar .brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* Menu icons never shrink when a label is long (the English "Student accounts" at 390 px squeezed its icon to 12 px). */
+.app-navigation a svg{flex-shrink:0}

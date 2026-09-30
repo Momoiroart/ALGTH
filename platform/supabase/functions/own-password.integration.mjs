@@ -6,7 +6,7 @@
 // Synthetic only. Never prints tokens, passwords or provider messages. Refuses a non-loopback backend. The disposable
 // teacher is deleted at the end, also after a failure (its append-only audit rows stay, IDs only).
 import assert from 'node:assert/strict';
-import {execFile} from 'node:child_process';
+import {execFile,execFileSync} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createRequire} from 'node:module';
 import {dirname,join} from 'node:path';
@@ -23,6 +23,14 @@ const service=createClient(info.API_URL,info.SERVICE_ROLE_KEY,options);
 const client=()=>createClient(info.API_URL,info.ANON_KEY,options);
 const authenticated=token=>createClient(info.API_URL,info.ANON_KEY,{...options,global:{headers:{Authorization:`Bearer ${token}`}}});
 let passed=0;const check=(condition,label)=>{assert.ok(condition,label);passed++;console.log(`ok ${passed} - ${label}`)};
+// The md5 of a person's Auth password hash, read as the database owner in the local container (never printed). It is
+// what own_password_change_started keeps (Relief's 08:05 P2 #1), so the checks below compare it, never the hash.
+const hashPrint=id=>{
+ assert.ok(/^[0-9a-f-]{36}$/.test(id),'unexpected user ID');
+ const env={...process.env};if(process.platform==='win32')env.PATH=`C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH??''}`;
+ return execFileSync('docker',['exec','-i','supabase_db_algorithmics-thailand','psql','-U','postgres','-d','postgres','-At','-v','ON_ERROR_STOP=1','-c',
+  `select md5(coalesce(encrypted_password,'')) from auth.users where id='${id}'`],{env,encoding:'utf8',windowsHide:true}).trim();
+};
 async function signIn(email,password){const c=client();const result=await c.auth.signInWithPassword({email,password});return{c,ok:!result.error&&!!result.data.session,session:result.data.session}}
 async function call(token,body,name='change-own-password'){
  const response=await fetch(`${info.API_URL}/functions/v1/${name}`,{method:'POST',headers:{apikey:info.ANON_KEY,authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
@@ -38,10 +46,14 @@ try {
  check(teacherId&&card,'the admin creates a disposable teacher and gets a card');
  const flag=async()=>(await service.from('profiles').select('must_change_password').eq('id',teacherId).single()).data?.must_change_password;
  check(await flag()===true,'the new teacher is flagged (provision_teacher_record)');
+ const printAtStart=hashPrint(teacherId);check(/^[0-9a-f]{32}$/.test(printAtStart),'the Auth hash fingerprint can be read (local owner only)');
  const first=await signIn(address,card);check(first.ok,'the card password signs in');
  const own=await authenticated(first.session.access_token).from('profiles').select('must_change_password').eq('id',teacherId).single();
  check(!own.error&&own.data.must_change_password===true,'the teacher reads the own flag (the web gate)');
  const second=await signIn(address,card);check(second.ok,'a second device signs in with the card');
+ // W4 (Relief's P2 #1): the fingerprint rule needs GoTrue to leave the hash alone at sign-in. It would rewrite it with
+ // database encryption of Auth secrets on (re-encryption at sign-in); then the resend must be dropped (fail closed).
+ check(hashPrint(teacherId)===printAtStart,'two sign-ins with the card leave the Auth password hash unchanged (no rehash at sign-in)');
  const token=first.session.access_token;
  let r=await call(token,{current_password:card,new_password:'garden-99'});
  check(r.status===422&&r.data.error==='weak_password'&&JSON.stringify(r.data.reasons)==='["length"]','9 characters: 422 weak_password [length]');
@@ -58,6 +70,8 @@ try {
  check(r.status===200&&r.data.ok===true&&typeof r.data.others_signed_out==='boolean','the card password and a new password: 200');
  check(await flag()===false,'the flag is cleared after Auth accepted the password');
  check((await rows('account.password_change_started')).length===1,'one started row, written before the Auth update');
+ check(hashPrint(teacherId)!==printAtStart,'the change wrote a new Auth hash (what own_password_changed compares)');
+ check((await rows('account.password_change_attempt')).length===3,'three requests reached the gate, and it wrote one try row for each (the two refusals and the change)');
  check(!(await signIn(address,card)).ok,'the card password no longer works');
  const again=await signIn(address,chosen);check(again.ok,'the new password works');
  const other=await second.c.auth.refreshSession();check(!!other.error,'the other device cannot refresh its session');

@@ -28,7 +28,9 @@ export const authEn = {
   cardTooManyTries: 'Too many tries. Please wait 15 minutes and try again. If the password on the card does not work, ask an admin for a new card.',
   staffPending: 'The change could not be confirmed. Check the connection, then press “Save new password” again without changing anything.',
   sessionEnded: 'This sign-in has ended. Sign out (top right), then sign in again.',
+  staffBlocked: "This account can't change its password now. Ask an admin.",
   savedForced: 'New password saved. Please destroy the card now.', continueOn: 'Continue',
+  savedEarlier: 'The new password saved is the one from the earlier try, not the one typed last.',
   changedOthers: 'Password changed. Other devices have been signed out.', changed: 'Password changed.', back: 'Back', cancel: 'Cancel',
   tipsTitle: 'Good to know',
   tips: {

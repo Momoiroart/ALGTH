@@ -11,8 +11,9 @@ const email = 'synthetic.teacher@example.test';
 const origins = 'http://127.0.0.1:5175';
 const card = 'SYNTHCARD234'; const chosen = 'garden-river-lamp'; const other = 'window-cloud-tree';
 const lastReset = 7; // the newest account.password_reset row ID the gate names
-// A gate reply: allowed, not pending, an earlier reset recorded as done; `extra` overrides.
-const gateReply = (extra = {}) => ({ data: { allowed: true, must_change: true, change_open: false, reset_pending: false, reset: lastReset, ...extra } });
+// A gate reply: allowed, not pending, an earlier reset recorded as done; `extra` overrides. (The gate no longer reports
+// the flag: the function never used it, Relief's P3 #5.)
+const gateReply = (extra = {}) => ({ data: { allowed: true, change_open: false, reset_pending: false, reset: lastReset, ...extra } });
 const jwt = claims => `x.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.y`;
 const token = jwt({ sub: id, aal: 'aal1' });
 const replies = []; // every body sent back, checked for passwords at the end
@@ -213,6 +214,8 @@ test('the gate: a non-staff answer is 403, 5 refusals are 429, a pending reset 4
     [{ data: null }, 409, 'operation_failed', 'no data'],
     [{ data: { allowed: true, must_change: true, change_open: false } }, 409, 'operation_failed', 'no reset fields (an older database)'],
     [gateReply({ reset_pending: 'false' }), 409, 'operation_failed', 'reset_pending not a boolean'],
+    [gateReply({ change_open: 'true' }), 409, 'operation_failed', 'change_open not a boolean'],
+    [gateReply({ change_open: undefined }), 409, 'operation_failed', 'change_open missing'],
     [gateReply({ reset: '7' }), 409, 'operation_failed', 'reset a string'],
     [gateReply({ reset: 0 }), 409, 'operation_failed', 'reset 0'],
     [gateReply({ reset: 7.5 }), 409, 'operation_failed', 'reset not an integer'],
@@ -276,6 +279,16 @@ test('an open change: the new password is tried on a new client; a wrong one is 
     ['rpc', 'own_password_refused', { p_user: id }],
   ]);
   assert.notEqual(f.verifiers[0], f.verifiers[1], 'a new verifier client for every check');
+});
+
+test('a technical failure of the resend check (a 500 or a network error) is 409 with no refusal row, like the first check', async () => {
+  // Relief's P3 #3. The gate has already counted this request as a try, so no row here cannot be used to guess freely.
+  for (const outcome of ['error', 'throw']) {
+    const f = fixture({ gate: gateReply({ change_open: true }), passwords: { [card]: 'ok', [chosen]: outcome } });
+    const r = await run(f, request({ current_password: other, new_password: chosen }));
+    assert.deepEqual([r.status, r.body], [409, { error: 'operation_failed' }], outcome);
+    assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn', 'signIn'], outcome);
+  }
 });
 
 test('a refusal row that cannot be written is 409, not a confirmed wrong password', async () => {
@@ -355,6 +368,106 @@ test('a resend that the database cannot record for another reason is 409 changed
   const r = await run(f);
   assert.deepEqual([r.status, r.body], [409, { error: 'changed_not_recorded' }]);
   assert.ok(!names(f.calls).includes('own_password_refused'));
+});
+
+/**
+ * A fake that follows migration 20260930050000 (Relief's 08:05 probe, P2 #1): the audit rows, the flag, the fingerprint
+ * of the Auth hash that own_password_change_started keeps, and Auth itself (the password, and a new hash on every
+ * applied update). `auth.update`: 'ok'; 'fail', a GoTrue 500 that did not apply; or 'lost', applied and then an error
+ * (a timeout after the write). `fingerprintRule: false` is the SQL before this fix: any open change is recorded.
+ */
+function sqlFake({ fingerprintRule = true } = {}) {
+  const db = { rows: [], flag: true, print: null };
+  const auth = { password: card, hash: 1, update: 'ok' };
+  const row = action => { db.rows.push({ id: db.rows.length + 1, action }); return db.rows.length; };
+  const count = action => db.rows.filter(entry => entry.action === action).length;
+  const open = () => [...db.rows].reverse().find(entry => ['started', 'failed', 'changed', 'reset'].includes(entry.action))?.action === 'started';
+  const done = data => ({ data, error: null });
+  const client = {
+    auth: {
+      getUser: async () => done({ user: { id, email } }),
+      admin: {
+        updateUserById: async (_who, { password }) => {
+          if (auth.update === 'fail') return { data: { user: null }, error: { status: 500, message: 'private provider text' } };
+          auth.password = password; auth.hash += 1;
+          return auth.update === 'lost' ? { data: { user: null }, error: { status: 504, message: 'private provider text' } } : done({ user: { id } });
+        },
+        signOut: async () => done(null),
+      },
+    },
+    rpc: async name => {
+      if (name === 'own_password_gate') {
+        const allowed = count('refused') < 5 && count('attempt') < 10;
+        if (allowed) row('attempt');
+        return done({ allowed, change_open: open(), reset_pending: false, reset: null });
+      }
+      if (name === 'own_password_refused') { row('refused'); return done(null); }
+      if (name === 'own_password_change_started') { db.print = { started: row('started'), hash: auth.hash }; return done(null); }
+      if (name === 'own_password_change_failed') { row('failed'); db.print = null; return done(null); }
+      if (name === 'own_password_changed') {
+        if (!open()) return { data: null, error: { code: '55000', message: 'No password change to record' } };
+        const newestStart = Math.max(...db.rows.filter(entry => entry.action === 'started').map(entry => entry.id));
+        if (fingerprintRule && (!db.print || db.print.started !== newestStart || db.print.hash === auth.hash)) {
+          return { data: null, error: { code: '55000', message: 'Password unchanged in Auth' } };
+        }
+        const before = db.flag; db.flag = false; db.print = null; row('changed'); return done(before);
+      }
+      return { data: null, error: { message: 'unknown' } };
+    },
+    from: table => {
+      const query = {
+        select: () => query, eq: () => query,
+        single: async () => done({ id, org_id: org, status: 'active' }),
+        then: (resolve, reject) => Promise.resolve(done(table === 'user_roles' ? [{ role: 'teacher' }] : [])).then(resolve, reject),
+      };
+      return query;
+    },
+  };
+  const verifier = () => ({
+    auth: {
+      signInWithPassword: async ({ password }) => password === auth.password
+        ? done({ user: { id }, session: { access_token: 'synthetic-session' } })
+        : { data: { user: null, session: null }, error: { status: 400, code: 'invalid_credentials', message: 'private' } },
+      signOut: async () => ({ error: null }),
+    },
+  });
+  return { db, auth, count, handler: createOwnPasswordHandler(client, { origins, verifier }) };
+}
+
+test("Relief's probe (P2 #1): after an Auth update that failed without applying, {current: any text, new: the card} never clears the flag", async () => {
+  const f = sqlFake(); f.auth.update = 'fail';
+  let r = await run(f, request({ current_password: card, new_password: chosen }));
+  assert.deepEqual([r.status, r.body], [409, { error: 'operation_failed' }]);
+  assert.deepEqual([f.db.flag, f.auth.password, f.count('started')], [true, card, 1], 'nothing changed, and the change stays open');
+  f.auth.update = 'ok';
+  r = await run(f, request({ current_password: 'any-wrong-guess', new_password: card }));
+  assert.deepEqual([r.status, r.body], [403, { error: 'current_password_incorrect' }]);
+  assert.equal(f.db.flag, true, 'the flag stays raised');
+  assert.equal(f.auth.password, card, 'the card still signs in');
+  assert.deepEqual([f.count('refused'), f.count('changed')], [1, 0], 'counted as a wrong current password; nothing recorded');
+  // The control: the first form again is a new change with the card, and completes normally.
+  r = await run(f, request({ current_password: card, new_password: chosen }));
+  assert.deepEqual([r.status, r.body], [200, { ok: true, others_signed_out: true }]);
+  assert.deepEqual([f.db.flag, f.auth.password, f.count('changed')], [false, chosen, 1]);
+});
+
+test('the probe against the SQL before the fix (any open change recorded) cleared the flag while the card still worked', async () => {
+  const f = sqlFake({ fingerprintRule: false }); f.auth.update = 'fail';
+  await run(f, request({ current_password: card, new_password: chosen }));
+  f.auth.update = 'ok';
+  const r = await run(f, request({ current_password: 'any-wrong-guess', new_password: card }));
+  assert.deepEqual([r.status, f.db.flag, f.auth.password], [200, false, card], 'the defect this fake reproduces');
+});
+
+test('a lost reply after Auth applied the change (a timeout after the write): the same form again completes it, with no second update', async () => {
+  const f = sqlFake(); f.auth.update = 'lost';
+  let r = await run(f, request());
+  assert.deepEqual([r.status, r.body], [409, { error: 'operation_failed' }]);
+  assert.deepEqual([f.db.flag, f.auth.password], [true, chosen], 'Auth has the new password; the flag is not cleared yet');
+  f.auth.update = 'ok';
+  r = await run(f, request());
+  assert.deepEqual([r.status, r.body], [200, { ok: true, others_signed_out: true }]);
+  assert.deepEqual([f.db.flag, f.count('started'), f.count('changed'), f.count('refused')], [false, 1, 1, 0]);
 });
 
 test('other devices: a failed sign-out says so; a session already ended by the password change counts as signed out', async () => {

@@ -101,6 +101,11 @@
 .staff-password-actions .auth-primary{flex:1 1 200px;margin-top:0}
 .staff-password-cancel{flex:0 1 auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border:1px solid var(--color-border,var(--line,#e2e5ef));border-radius:12px;color:inherit;text-decoration:none;font-weight:700}
 .staff-password-cancel:focus-visible,.staff-password-done h1:focus-visible{outline:3px solid var(--color-primary,#663bc4);outline-offset:2px}
+/* While saving: Save, Cancel and Sign out are aria-disabled, so they keep the focus and look paused; a press does
+   nothing. "Saving…" is also said once through a polite live region that is not drawn. */
+.auth-card .staff-password-actions .auth-primary[aria-disabled=true]{opacity:.65;cursor:progress}
+.staff-password-cancel[aria-disabled=true],.account-signout[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.staff-password-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .staff-password-done{display:grid;gap:14px;justify-items:start}
 .staff-password-done>svg{color:#1d7a46}:root[data-theme=dark] .staff-password-done>svg{color:#7ddc9f}
 .staff-password-done h1{font-size:24px;margin:0}

@@ -447,3 +447,46 @@ for (const locale of ['en','th'] as const) {
   });
 }
 
+
+// C4, Relief's 08:05 review (P3 #13): a lost reply. The request reaches the server, which makes and records the change,
+// but the browser never sees the answer, and the page's sign-in with the new password is lost as well, so the page
+// cannot tell: it says "not confirmed". Save again, unchanged, then tests the new password first and finds the change
+// done: success, the flag cleared, one change and one start in the audit (nothing sent as a second change).
+// Needs the W4 stack (migration 20260930050000 and change-own-password served); not run before it.
+test('en staff first sign-in: a lost reply is confirmed by the next Save, with no second change', async ({page},info) => {
+  const slot = 30 + ['desktop','tablet','phone'].indexOf(info.project.name) + 3 * info.repeatEachIndex;
+  const teacher = freshFirstLoginTeacher(slot);
+  removeFixture = teacher.remove;
+  const chosen = `Teacher-${slot}-lost-reply`;
+  const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+  const save = () => page.locator('.staff-password-actions .auth-primary').click();
+  const audit = (action: string) => readLocalSql(`select count(*) from public.audit_log where action='${action}' and entity_id='${teacher.id}'`);
+
+  await signIn(page,teacher.email,true,'en',seedPassword);
+  await expect(page).toHaveURL(/\/account\/password$/);
+  let lose = true;
+  await page.route('**/functions/v1/change-own-password', async route => {
+    if (!lose) { await route.continue(); return; }
+    await route.fetch(); // the server answers...
+    await route.abort(); // ...and the page never sees it
+  });
+  await page.route(url => url.pathname.endsWith('/auth/v1/token') && url.searchParams.get('grant_type') === 'password',
+    async route => { if (lose) await route.abort(); else await route.continue(); });
+  await page.locator('#current-password').fill(seedPassword);
+  await page.locator('#new-password').fill(chosen); await page.locator('#confirm-password').fill(chosen);
+  await save();
+  await expect(page.getByRole('alert')).toHaveText('The change could not be confirmed. Check the connection, then press “Save new password” again without changing anything.');
+  await expect(page.locator('.staff-password-actions .auth-primary')).toBeFocused();
+  expect(readLocalSql(`select must_change_password from public.profiles where id='${teacher.id}'`)).toBe('f'); // the server did it all
+  expect(audit('account.password_changed')).toBe('1');
+
+  lose = false;
+  await save();
+  await expect(page.locator('.staff-password-done[role=status]')).toBeVisible();
+  await expect(page.getByRole('heading',{level:1})).toHaveText('New password saved. Please destroy the card now.');
+  expect(audit('account.password_change_started')).toBe('1');
+  expect(audit('account.password_changed')).toBe('1');
+  await page.getByRole('button',{name:'Continue'}).click();
+  await expect(page).toHaveURL(/\/teach$/);
+  expect(errors).toEqual([]);
+});

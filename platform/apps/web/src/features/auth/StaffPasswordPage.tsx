@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { CircleCheck, Eye, EyeOff, LockKeyhole } from 'lucide-react';
-import { staffReturn, useAuth, useAuthCopy } from './AuthProvider';
+import { staffLeave, staffReturn, useAuth, useAuthCopy } from './AuthProvider';
 import { PasswordFields } from './PasswordFields';
-import { clearsOwnProblem, ownPasswordFailure, ownPasswordProblem, ownPasswordProblemField, type OwnPasswordField, type OwnPasswordProblem } from './password';
+import {
+  OwnPasswordChangeError, clearsOwnProblem, ownPasswordAfterFailure, ownPasswordFailure, ownPasswordProblem, ownPasswordProblemField, ownPasswordSavePlan,
+  type OwnPasswordField, type OwnPasswordProblem, type PendingOwnChange,
+} from './password';
 import './auth.css';
 
 /**
@@ -18,13 +21,37 @@ import './auth.css';
  * UI/UX Pro Max forms rules, as on the pupil's first password: the heading takes the focus when the page opens (a
  * screen reader hears the new page; the phone keyboard does not cover the explanation), every message under its own
  * box (role="alert", aria-invalid), focus to that box (the text selected when it has to be replaced), focus back to
- * Save for a form-level message, Save disabled and "Saving…" while busy, success confirmed in a role="status" panel
+ * Save for a form-level message, "Saving…" on Save while busy, success confirmed in a role="status" panel
  * whose heading takes the focus; labels always visible; autocomplete tokens and a hidden username for password
  * managers; noValidate, so the page's own th/en texts show instead of the browser's bubbles; each password box row has
  * its own show button (error-recovery: "not confirmed" tells the person to press Save again unchanged, and that second
  * Save first checks whether the change already went through). Layout: one column on a phone; from 1024 px the card
  * (at most 520 px) sits beside a short tips column, all in one scroll.
+ * Relief's 08:05 review: while saving, Save, Cancel and Sign out are aria-disabled (they keep the focus; a second press
+ * does nothing) and a polite live region says "Saving…" (P3 #9, #10); a refusal that no second Save changes has its
+ * own form-level text and reloads the account (P3 #7); an unconfirmed change is tested first on the next Save, even
+ * with edited boxes or after leaving the page, and after a reload the forced change reads the flag back first (P3
+ * #8); Cancel, Back and Continue go back one step or replace the page, so the browser's Back never reopens the form
+ * (P3 #11).
  */
+/** The unconfirmed change, in memory only: it outlives leaving the page (the SPA keeps this module), not a reload. */
+let unconfirmedChange: PendingOwnChange | null = null;
+/** After a reload only this survives: the person's ID for up to an hour (the server keeps a lost change open that
+ * long), never a password. */
+const RELOAD_MARKER = 'c4.staffPasswordUnconfirmed';
+function readReloadMarker(): string | null {
+  try {
+    const stored = JSON.parse(window.sessionStorage.getItem(RELOAD_MARKER) ?? 'null') as { userId?: unknown; at?: unknown } | null;
+    return typeof stored?.userId === 'string' && typeof stored.at === 'number' && Date.now() - stored.at < 3600_000 ? stored.userId : null;
+  } catch { return null; }
+}
+function rememberUnconfirmed(pending: PendingOwnChange | null) {
+  unconfirmedChange = pending;
+  try {
+    if (pending) window.sessionStorage.setItem(RELOAD_MARKER, JSON.stringify({ userId: pending.userId, at: Date.now() }));
+    else window.sessionStorage.removeItem(RELOAD_MARKER);
+  } catch { /* no storage: the in-memory copy still works until a reload */ }
+}
 /** The message for a problem on this page. The card wording in forced mode: the only current password such a person
  * has is the one on the card. The page has two new-password boxes besides the current one, so a mismatch names them. */
 export function ownPasswordText(t: ReturnType<typeof useAuthCopy>, problem: OwnPasswordProblem, forced: boolean): string {
@@ -43,10 +70,10 @@ export function StaffPasswordPage() {
   const [current, setCurrent] = useState(''); const [password, setPassword] = useState(''); const [confirm, setConfirm] = useState('');
   const [show, setShow] = useState(false); const [showCurrent, setShowCurrent] = useState(false); const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<{ problem: OwnPasswordProblem; attempt: number } | null>(null);
-  const [done, setDone] = useState<{ othersSignedOut: boolean } | null>(null);
+  const [done, setDone] = useState<{ othersSignedOut: boolean; earlier: boolean } | null>(null);
   const attempts = useRef(0);
-  // The form of the last Save whose outcome is unknown ("not confirmed"): the same form again is sent as a retry.
-  const unconfirmed = useRef<{ current: string; password: string } | null>(null);
+  // The busy guard: Save stays focusable while saving (aria-disabled), so a second press must do nothing.
+  const saving = useRef(false);
   const currentInput = useRef<HTMLInputElement>(null); const passwordInput = useRef<HTMLInputElement>(null); const confirmInput = useRef<HTMLInputElement>(null);
   const saveButton = useRef<HTMLButtonElement>(null); const title = useRef<HTMLHeadingElement>(null); const doneHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus(); }, []);
@@ -70,21 +97,31 @@ export function StaffPasswordPage() {
     setFailure(old => old && clearsOwnProblem(box, old.problem) ? null : old);
   };
   const submit = async (event: FormEvent) => {
-    event.preventDefault(); if (busy) return;
+    event.preventDefault(); if (saving.current) return;
     const problem = ownPasswordProblem(current, password, confirm);
     if (problem) { fail(problem); return; }
-    setBusy(true); setFailure(null);
-    const retry = unconfirmed.current?.current === current && unconfirmed.current.password === password;
+    const userId = auth.session?.user.id ?? '';
+    const plan = ownPasswordSavePlan(unconfirmedChange, readReloadMarker(), userId, forced);
+    saving.current = true; setBusy(true); setFailure(null);
     try {
-      const result = await auth.changeOwnPassword(current, password, retry);
-      unconfirmed.current = null;
+      const result = await auth.changeOwnPassword(current, password, plan);
+      rememberUnconfirmed(null);
       setCurrent(''); setPassword(''); setConfirm(''); setShow(false); setShowCurrent(false); setDone(result);
     } catch (error) {
       const refused = await ownPasswordFailure(error);
-      unconfirmed.current = refused === 'staffPending' ? { current, password } : null;
+      const next = ownPasswordAfterFailure(refused, userId, error instanceof OwnPasswordChangeError ? error.form : { current, password });
+      rememberUnconfirmed(next.pending);
+      // Paused, no longer staff, or an admin's new card on its way: the reload shows what the account may do now.
+      if (next.refresh) void auth.refresh().catch(() => {});
       fail(refused);
-    } finally { setBusy(false); }
+    } finally { saving.current = false; setBusy(false); }
   };
+  // Cancel, Back and Continue: one step back after the top-bar link, else replace the page (see staffLeave).
+  const leave = () => {
+    const way = staffLeave(location.state, location.key, auth.roles);
+    if ('back' in way) void navigate(-1); else void navigate(way.to, { replace: true });
+  };
+  const cancel = (event: MouseEvent) => { event.preventDefault(); if (!busy) leave(); };
   const text = (problem: OwnPasswordProblem) => ownPasswordText(t, problem, forced);
   const field = failure ? ownPasswordProblemField[failure.problem] : null;
   const message = (at: OwnPasswordField) => failure && field === at ? <p key={failure.attempt} id="own-password-error" role="alert" className="auth-error">{text(failure.problem)}</p> : null;
@@ -95,7 +132,8 @@ export function StaffPasswordPage() {
       {done ? <div className="staff-password-done" role="status">
         <CircleCheck size={40} aria-hidden="true"/>
         <h1 id="staff-password-title" ref={doneHeading} tabIndex={-1}>{forced ? t.savedForced : done.othersSignedOut ? t.changedOthers : t.changed}</h1>
-        <button type="button" className="auth-primary" onClick={() => navigate(home, { replace: true })}>{forced ? t.continueOn : t.back}</button>
+        {done.earlier && <p>{t.savedEarlier}</p>}
+        <button type="button" className="auth-primary" onClick={leave}>{forced ? t.continueOn : t.back}</button>
       </div> : <>
         <span className="auth-mark" aria-hidden="true"><LockKeyhole size={30}/></span>
         <h1 id="staff-password-title" ref={title} tabIndex={-1}>{forced ? t.staffForcedTitle : t.changePassword}</h1>
@@ -120,9 +158,10 @@ export function StaffPasswordPage() {
           <small className="staff-password-note">{t.othersNotice}</small>
           {message('form')}
           <div className="staff-password-actions">
-            <button ref={saveButton} className="auth-primary" disabled={busy}>{busy ? t.saving : t.saveNewPassword}</button>
-            {!forced && <Link className="staff-password-cancel" to={home}>{t.cancel}</Link>}
+            <button ref={saveButton} className="auth-primary" aria-disabled={busy || undefined}>{busy ? t.saving : t.saveNewPassword}</button>
+            {!forced && <Link className="staff-password-cancel" to={home} onClick={cancel} aria-disabled={busy || undefined}>{t.cancel}</Link>}
           </div>
+          <p className="staff-password-live" aria-live="polite">{busy ? t.saving : ''}</p>
         </form>
       </>}
     </section>

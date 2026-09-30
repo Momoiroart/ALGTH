@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Navigate } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as auth from './AuthProvider';
-import { RoleGate } from './RoleGate';
+import { RoleGate, StaffPasswordRedirect, staffPasswordRedirect } from './RoleGate';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 
@@ -48,7 +48,8 @@ describe('the staff password step', () => {
     vi.spyOn(auth, 'useAuthCopy').mockReturnValue(authEn as unknown as ReturnType<typeof auth.useAuthCopy>);
     return RoleGate({ ...props, children: 'inside the app' }) as { type: unknown; props: { to?: string } } | string;
   };
-  const redirect = (element: ReturnType<typeof gate>) => typeof element === 'object' && element?.type === Navigate ? element.props.to : null;
+  const redirect = (element: ReturnType<typeof gate>) => typeof element !== 'object' || !element ? null
+    : element.type === Navigate ? element.props.to : element.type === StaffPasswordRedirect ? auth.STAFF_PASSWORD_PATH : null;
   it('sends a flagged teacher and a flagged admin to the password step from their spaces', () => {
     expect(redirect(gate({ profile: profile(true), roles: ['teacher'] }, { roles: ['teacher'] }))).toBe('/account/password');
     expect(redirect(gate({ profile: profile(true), roles: ['admin', 'teacher'] }, { roles: ['admin'] }))).toBe('/account/password');
@@ -68,6 +69,13 @@ describe('the staff password step', () => {
     expect(redirect(gate({ profile: profile(false), roles: ['student'], student }, { roles: ['student'] }))).toBe('/first-password');
     expect(gate({ profile: profile(false), roles: ['student'], student }, { roles: ['student'], allowPasswordChange: true })).toBe('inside the app');
     expect(gate({ profile: profile(true), roles: ['parent'] }, { roles: ['parent'] })).toBe('inside the app');
+  });
+  it('remembers the page that was opened, with its query and hash, and replaces it (Relief\'s P3 #11)', () => {
+    expect(staffPasswordRedirect({ pathname: '/teach/calendar', search: '?date=2026-10-05', hash: '#today' }))
+      .toEqual({ to: '/account/password', replace: true, state: { from: '/teach/calendar?date=2026-10-05#today' } });
+    // No `back`: Continue then replaces the password page with that page instead of going back to the redirect.
+    expect(auth.staffLeave(staffPasswordRedirect({ pathname: '/teach/calendar', search: '?date=2026-10-05' }).state, 'k1', ['teacher']))
+      .toEqual({ to: '/teach/calendar?date=2026-10-05' });
   });
   it('checks a paused account before the password step', () => {
     const element = gate({ profile: { ...profile(true), status: 'frozen' }, roles: ['teacher'] }, { roles: ['teacher'] });

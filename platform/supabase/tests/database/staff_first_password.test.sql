@@ -33,6 +33,18 @@ select is((select string_agg(r||':'||p,',' order by r,p) from unnest(array['anon
  where has_column_privilege(r,'public.profiles','must_change_password',p) or has_table_privilege(r,'public.profiles',p)),null,
  'anon and authenticated have no INSERT or UPDATE on profiles or on must_change_password');
 select ok(not has_column_privilege('anon','public.profiles','must_change_password','SELECT'),'anon cannot read the flag');
+-- 2b. The fingerprints of started changes (Relief's P2 #1): no API role reaches the schema or the table, not even
+-- service_role (which bypasses RLS); RLS is on with no policy, so only the definer functions (the owner) use it.
+select ok(not exists(select 1 from unnest(array['anon','authenticated','service_role']) r where has_schema_privilege(r,'staff_password_private','usage')),
+ 'no API role has USAGE on staff_password_private');
+select ok(not exists(select 1 from unnest(array['anon','authenticated','service_role']) r
+ cross join unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p
+ where has_table_privilege(r,'staff_password_private.change_fingerprints',p)),'no API role has any privilege on change_fingerprints');
+select ok((select relrowsecurity from pg_class where oid='staff_password_private.change_fingerprints'::regclass),'change_fingerprints has RLS enabled');
+select is((select count(*)::integer from pg_policies where schemaname='staff_password_private'),0,'and no policy: nobody but its owner reads it');
+select is((select string_agg(column_name||':'||data_type,',' order by ordinal_position) from information_schema.columns
+ where table_schema='staff_password_private' and table_name='change_fingerprints'),
+ 'user_id:uuid,started:bigint,fingerprint:text,created_at:timestamp with time zone','an ID, the started row, an md5 and a time; never a password or a hash');
 
 -- 3. Reads: the person and an admin of the school; nobody else.
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000011',true);
@@ -55,38 +67,62 @@ select set_config('request.jwt.claim.sub','',true);
 
 
 -- 4. Function privileges: the seven service functions for service_role only, the admin list for authenticated only,
--- the four helpers for no API role; all SECURITY DEFINER with search_path=pg_catalog. The reads are STABLE.
+-- the six helpers for no API role; all SECURITY DEFINER with search_path=pg_catalog. The reads are STABLE; the gate
+-- writes its try row, so it is VOLATILE (Relief's P3 #4).
 select is((select string_agg(f||':'||r,',' order by f,r) from unnest(array[
   'public.mark_staff_password_temporary(uuid,uuid)','public.staff_password_reset_done(uuid,uuid,bigint)',
   'public.own_password_gate(uuid)','public.own_password_refused(uuid)','public.own_password_changed(uuid)',
   'public.own_password_change_started(uuid,bigint)','public.own_password_change_failed(uuid)',
   'public.provision_teacher_record(uuid,uuid,text)','public.staff_password_pending()','public.own_password_staff_org(uuid)',
-  'public.own_password_change_open(uuid,uuid,interval)','public.own_password_lock(uuid)','public.own_password_reset_state(uuid,uuid)']) f
+  'public.own_password_change_open(uuid,uuid,interval)','public.own_password_lock(uuid)','public.own_password_reset_state(uuid,uuid)',
+  'public.own_password_gate_state(uuid,uuid)','public.own_password_hash_print(uuid)']) f
  cross join unnest(array['anon','authenticated','service_role']) r where has_function_privilege(r,f::regprocedure,'EXECUTE')),
  'public.mark_staff_password_temporary(uuid,uuid):service_role,public.own_password_change_failed(uuid):service_role,'
  ||'public.own_password_change_started(uuid,bigint):service_role,public.own_password_changed(uuid):service_role,public.own_password_gate(uuid):service_role,'
  ||'public.own_password_refused(uuid):service_role,public.provision_teacher_record(uuid,uuid,text):service_role,public.staff_password_pending():authenticated,'
  ||'public.staff_password_reset_done(uuid,uuid,bigint):service_role',
- 'service functions: service_role only; staff_password_pending: authenticated only; the four helpers: no API role');
+ 'service functions: service_role only; staff_password_pending: authenticated only; the six helpers: no API role');
 select is((select count(*)::integer from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace
  where n.nspname='public' and p.proname in ('mark_staff_password_temporary','staff_password_reset_done','own_password_gate','own_password_refused',
   'own_password_changed','own_password_change_started','own_password_change_failed','own_password_change_open','own_password_lock',
-  'own_password_reset_state','own_password_staff_org','staff_password_pending','provision_teacher_record')
-  and p.prosecdef and p.proconfig @> array['search_path=pg_catalog']),13,'all thirteen are SECURITY DEFINER with search_path=pg_catalog');
+  'own_password_reset_state','own_password_staff_org','staff_password_pending','provision_teacher_record','own_password_gate_state','own_password_hash_print')
+  and p.prosecdef and p.proconfig @> array['search_path=pg_catalog']),15,'all fifteen are SECURITY DEFINER with search_path=pg_catalog');
 select is((select string_agg(p.proname||':'||p.provolatile::text,',' order by p.proname) from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace
  where n.nspname='public' and p.proname in ('staff_password_pending','own_password_gate','own_password_change_open','own_password_staff_org',
   'own_password_reset_state','own_password_changed','own_password_change_started','own_password_change_failed','own_password_refused',
-  'mark_staff_password_temporary','staff_password_reset_done')),
+  'mark_staff_password_temporary','staff_password_reset_done','own_password_gate_state','own_password_hash_print')),
  'mark_staff_password_temporary:v,own_password_change_failed:v,own_password_change_open:s,own_password_change_started:v,own_password_changed:v,'
- ||'own_password_gate:s,own_password_refused:v,own_password_reset_state:s,own_password_staff_org:s,staff_password_pending:s,staff_password_reset_done:v',
- 'the reads are STABLE (staff_password_pending, the gate and its helpers); the writers are VOLATILE');
+ ||'own_password_gate:v,own_password_gate_state:s,own_password_hash_print:s,own_password_refused:v,own_password_reset_state:s,own_password_staff_org:s,'
+ ||'staff_password_pending:s,staff_password_reset_done:v',
+ 'the reads are STABLE (staff_password_pending and the helpers); the writers, the gate included, are VOLATILE');
 select is(pg_catalog.pg_get_function_result('public.staff_password_pending()'::regprocedure),'TABLE(user_id uuid, display_name text)',
  'the admin list returns an ID and a name only');
 select is(pg_catalog.pg_get_function_result('public.mark_staff_password_temporary(uuid,uuid)'::regprocedure),'bigint',
  'a reset returns its audit row ID (for staff_password_reset_done)');
--- Test helper: the newest reset row of a person (rolled back with the rest).
+-- Test helpers (rolled back with the rest): the newest reset row of a person; what the gate reports without writing
+-- its try row (school A); what Auth does when it applies a new password (a new hash); a started change written
+-- directly with a given age and a fingerprint of a hash from before it (as own_password_change_started keeps it);
+-- the number of a person's attempt rows; whether this session holds a person's account lock.
 create function pg_temp.c4_last_reset(p uuid) returns bigint language sql as
  $$ select max(id) from public.audit_log where action='account.password_reset' and entity_id=p::text $$;
+create function pg_temp.c4_state(p uuid) returns jsonb language sql as
+ $$ select public.own_password_gate_state(p,'11111111-1111-4111-8111-111111111111') $$;
+create function pg_temp.c4_auth_update(p uuid) returns void language sql as
+ $$ update auth.users set encrypted_password='$2a$10$c4test.'||md5(clock_timestamp()::text||random()::text) where id=p $$;
+create function pg_temp.c4_start(p uuid, o uuid, age interval) returns bigint language plpgsql as $f$
+declare v bigint;
+begin
+ insert into public.audit_log(org_id,actor_id,action,entity,entity_id,created_at)
+ values(o,p,'account.password_change_started','profiles',p::text,now()-age) returning id into v;
+ insert into staff_password_private.change_fingerprints(user_id,started,fingerprint) values(p,v,md5('c4 hash before the start'))
+ on conflict(user_id) do update set started=excluded.started,fingerprint=excluded.fingerprint;
+ return v;
+end $f$;
+create function pg_temp.c4_attempts(p uuid) returns integer language sql as
+ $$ select count(*)::integer from public.audit_log where action='account.password_change_attempt' and entity_id=p::text $$;
+create function pg_temp.c4_holds_lock(p uuid) returns boolean language sql as
+ $$ select exists(select 1 from pg_locks l where l.locktype='advisory' and l.pid=pg_backend_pid() and l.objsubid=1
+    and ((l.classid::bigint<<32)|l.objid::bigint)=hashtextextended('account-roles:'||p::text,0)) $$;
 
 -- 5. provision_teacher_record: a new account starts flagged; an existing adult who also starts teaching does not, and
 -- an existing flag is kept.
@@ -138,9 +174,10 @@ select is((select string_agg(org_id||'|'||actor_id||'|'||entity||'|'||entity_id|
  '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000001|profiles|00000000-0000-4000-8000-000000000002|{}',
  'one audit row, IDs only');
 -- The reset is PENDING until reset-staff-password records that Auth accepted the card: no change may start meanwhile
--- (the password the card replaces may still pass the current-password check).
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')-'allowed'-'must_change'-'change_open',
+-- (the password the card replaces may still pass the current-password check), and the gate writes no try row.
+select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')-'allowed'-'change_open',
  jsonb_build_object('reset_pending',true,'reset',(select id from c4_reset)),'the gate reports the pending reset and its ID');
+select is(pg_temp.c4_attempts('00000000-0000-4000-8000-000000000002'),0,'a gate that reports a pending reset writes no try row (no password is checked)');
 select throws_ok(format($$select public.own_password_change_started(%L,%s)$$,'00000000-0000-4000-8000-000000000002',(select id from c4_reset)),
  '55000','Password reset since the check','no change starts while a reset is pending');
 -- staff_password_reset_done: only the actor's reset row of that person; one fixed message for every other case.
@@ -159,10 +196,12 @@ select lives_ok(format($$select public.staff_password_reset_done(%L,%L,%s)$$,'00
 select is((select string_agg(org_id||'|'||actor_id||'|'||entity_id||'|'||detail::text,',') from public.audit_log where action='account.password_reset_done'),
  '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000001|00000000-0000-4000-8000-000000000002|'||jsonb_build_object('reset',(select id from c4_reset))::text,
  'one done row, naming the reset by its ID (a repeat writes nothing)');
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')->'reset_pending','false'::jsonb,'the reset is no longer pending');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'reset_pending','false'::jsonb,'the reset is no longer pending');
 
--- 7. own_password_gate and own_password_refused: staff only. Per person in 15 minutes: 4 wrong current passwords
--- still pass, the 5th blocks; 9 tries in all (refusals and started changes) still pass, the 10th blocks.
+-- 7. own_password_gate and own_password_refused: staff only. The gate takes the account lock, then counts, and writes
+-- one 'account.password_change_attempt' row for each request it lets go on to check passwords (Relief's P3 #4), none
+-- when it blocks or a reset is pending. Per person in 15 minutes and after the newest reset: 4 wrong current passwords
+-- still pass, the 5th blocks; 10 tries (attempt rows) pass, then the gate blocks.
 select throws_ok(format($$select public.own_password_gate(%L)$$,u),'42501','Staff account required','the gate refuses '||l)
 from (values ('00000000-0000-4000-8000-000000000005','a student'),('00000000-0000-4000-8000-000000000006','a parent'),
  ('00000000-0000-4000-8000-000000000007','a frozen admin'),('00000000-0000-4000-8000-000000000923','a roster_only pupil'),
@@ -173,28 +212,36 @@ cross join (values ('00000000-0000-4000-8000-000000000005','a student'),('000000
  ('00000000-0000-4000-8000-000000000007','a frozen admin')) v(u,l);
 select is((select count(*)::integer from public.audit_log where action like 'account.password_change%' or action='account.password_changed'),0,
  'the staff refusals wrote no row');
+select ok(not pg_temp.c4_holds_lock('00000000-0000-4000-8000-000000000001'),'before its gate, this session does not hold the admin''s account lock');
 select is(public.own_password_gate('00000000-0000-4000-8000-000000000002'),
- jsonb_build_object('allowed',true,'must_change',true,'change_open',false,'reset_pending',false,'reset',(select id from c4_reset)),
- 'a flagged teacher may try; the gate names the newest reset');
+ jsonb_build_object('allowed',true,'change_open',false,'reset_pending',false,'reset',(select id from c4_reset)),
+ 'a flagged teacher may try; the gate names the newest reset (and says nothing about the flag)');
+select is(pg_temp.c4_attempts('00000000-0000-4000-8000-000000000002'),1,'the gate wrote one try row, before any password check');
 select is(public.own_password_gate('00000000-0000-4000-8000-000000000001'),
- '{"allowed": true, "must_change": false, "change_open": false, "reset_pending": false, "reset": null}'::jsonb,'an admin may try, unflagged, never reset');
+ '{"allowed": true, "change_open": false, "reset_pending": false, "reset": null}'::jsonb,'an admin may try, never reset');
+select ok(pg_temp.c4_holds_lock('00000000-0000-4000-8000-000000000001'),'the gate took the account lock (lock_account_roles) to count and write');
+select is((select string_agg(distinct org_id||'|'||actor_id||'|'||entity||'|'||entity_id||'|'||detail::text,',') from public.audit_log
+ where action='account.password_change_attempt' and entity_id='00000000-0000-4000-8000-000000000001'),
+ '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000001|profiles|00000000-0000-4000-8000-000000000001|{}','try rows carry IDs only');
 select public.own_password_refused('00000000-0000-4000-8000-000000000002') from generate_series(1,4);
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')->'allowed','true'::jsonb,'4 wrong current passwords in 15 minutes still pass');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'allowed','true'::jsonb,'4 wrong current passwords in 15 minutes still pass');
 select public.own_password_refused('00000000-0000-4000-8000-000000000002');
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')->'allowed','false'::jsonb,'the 5th wrong current password blocks');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'allowed','false'::jsonb,'the 5th wrong current password blocks');
+select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')->'allowed','false'::jsonb,'the gate blocks too');
+select is(pg_temp.c4_attempts('00000000-0000-4000-8000-000000000002'),1,'and a blocked gate writes no try row');
 select is((select string_agg(distinct org_id||'|'||actor_id||'|'||entity_id||'|'||detail::text,',') from public.audit_log where action='account.password_change_refused'),
  '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000002|00000000-0000-4000-8000-000000000002|{}','refusal rows carry IDs only');
 -- Only tries after the newest reset count: the reset ended every session, so the forced change with the new card is
 -- not held up by what happened before it (5 refusals, then a reset, then allowed).
 select lives_ok($$select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002')$$,
  'an admin gives the blocked teacher a new card');
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')->'allowed','true'::jsonb,'refusals from before the reset no longer count');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'allowed','true'::jsonb,'refusals from before the reset no longer count');
 select public.staff_password_reset_done('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',
  pg_temp.c4_last_reset('00000000-0000-4000-8000-000000000002'));
 select public.own_password_refused('00000000-0000-4000-8000-000000000002') from generate_series(1,4);
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')->'allowed','true'::jsonb,'4 refusals after the reset still pass');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'allowed','true'::jsonb,'4 refusals after the reset still pass');
 select public.own_password_refused('00000000-0000-4000-8000-000000000002');
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')->'allowed','false'::jsonb,'the 5th refusal after the reset blocks again');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'allowed','false'::jsonb,'the 5th refusal after the reset blocks again');
 -- The window is 15 minutes: rows 16 minutes old do not count, rows 14 minutes old do.
 insert into public.audit_log(org_id,actor_id,action,entity,entity_id,created_at)
 select '11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000921','account.password_change_refused','profiles','00000000-0000-4000-8000-000000000921',now()-interval '16 minutes'
@@ -202,62 +249,90 @@ from generate_series(1,5);
 insert into public.audit_log(org_id,actor_id,action,entity,entity_id,created_at)
 select '11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000921','account.password_change_refused','profiles','00000000-0000-4000-8000-000000000921',now()-interval '14 minutes'
 from generate_series(1,4);
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000921')->'allowed','true'::jsonb,
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000921')->'allowed','true'::jsonb,
  'refusals older than 15 minutes and other people''s refusals do not count (4 of 14 minutes still pass)');
 insert into public.audit_log(org_id,actor_id,action,entity,entity_id,created_at)
 values('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000921','account.password_change_refused','profiles','00000000-0000-4000-8000-000000000921',now()-interval '14 minutes');
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000921')->'allowed','false'::jsonb,'a 5th refusal 14 minutes old blocks');
--- Tries in all: teacher 003 (unflagged), started changes count as tries; old ones do not.
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000921')->'allowed','false'::jsonb,'a 5th refusal 14 minutes old blocks');
+-- Tries in all: teacher 003 (unflagged). Try rows 16 minutes old do not count; started changes and refusals are no
+-- tries of their own (the request that wrote them went through the gate first).
 insert into public.audit_log(org_id,actor_id,action,entity,entity_id,created_at)
-select '11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000003','account.password_change_started','profiles','00000000-0000-4000-8000-000000000003',now()-interval '16 minutes'
+select '11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000003','account.password_change_attempt','profiles','00000000-0000-4000-8000-000000000003',now()-interval '16 minutes'
 from generate_series(1,9);
 select public.own_password_change_started('00000000-0000-4000-8000-000000000003',null) from generate_series(1,5);
 select public.own_password_refused('00000000-0000-4000-8000-000000000003') from generate_series(1,4);
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000003'),
- '{"allowed": true, "must_change": false, "change_open": true, "reset_pending": false, "reset": null}'::jsonb,
- '5 started changes and 4 refusals (9 tries) still pass; started rows 16 minutes old do not count; the last change is open');
-select public.own_password_change_started('00000000-0000-4000-8000-000000000003',null);
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000003')->'allowed','false'::jsonb,'the 10th try in 15 minutes blocks');
+select is((select count(*)::integer from generate_series(1,9) g where public.own_password_gate('00000000-0000-4000-8000-000000000003')->>'allowed'='true'),9,
+ '9 tries in a row pass the gate');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000003'),
+ '{"allowed": true, "change_open": true, "reset_pending": false, "reset": null}'::jsonb,
+ 'after 9 tries one is left: old try rows, 5 started changes and 4 refusals are not counted as tries; the last change is open');
+select is(public.own_password_gate('00000000-0000-4000-8000-000000000003')->'allowed','true'::jsonb,'the 10th try passes');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000003')->'allowed','false'::jsonb,'after 10 tries in 15 minutes the gate blocks');
+select is(public.own_password_gate('00000000-0000-4000-8000-000000000003')->'allowed','false'::jsonb,'an 11th try is refused');
+select is((select count(*)::integer from public.audit_log where action='account.password_change_attempt'
+ and entity_id='00000000-0000-4000-8000-000000000003' and created_at>now()-interval '15 minutes'),10,'10 try rows in 15 minutes: a blocked gate writes none');
 select is((select string_agg(distinct org_id||'|'||actor_id||'|'||entity||'|'||entity_id||'|'||detail::text,',') from public.audit_log
  where action='account.password_change_started' and created_at=now()),
  '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000003|profiles|00000000-0000-4000-8000-000000000003|{}','started rows carry IDs only');
 
--- 8. own_password_changed records only an OPEN change: one that own_password_change_started opened within the hour,
--- with no later failed, changed or reset row. Teacher 002 is flagged (the resets in 6 and 7, both recorded as done).
--- A request that never reached Auth (a wrong current password whose "new" password is the card) records nothing.
+-- 8. own_password_changed records only an OPEN change whose Auth password really changed (Relief's P2 #1): one that
+-- own_password_change_started opened within the hour, with no later failed, changed or reset row, and an Auth hash
+-- that differs from the fingerprint kept at the start. Teacher 002 is flagged (the resets in 6 and 7, both recorded as
+-- done). A request that never reached Auth (a wrong current password whose "new" password is the card) records nothing.
 select throws_ok($$select public.own_password_changed('00000000-0000-4000-8000-000000000002')$$,'55000','No password change to record',
  'no change was started: nothing is recorded (the card as the new password)');
 select is((select must_change_password from public.profiles where id='00000000-0000-4000-8000-000000000002'),true,'the flag stays raised');
 select public.own_password_change_started('00000000-0000-4000-8000-000000000002',pg_temp.c4_last_reset('00000000-0000-4000-8000-000000000002'));
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')->'change_open','true'::jsonb,'a started change is open');
-select is(public.own_password_changed('00000000-0000-4000-8000-000000000002'),true,'the change is recorded and reported as forced');
+select is((select started::text||'|'||fingerprint from staff_password_private.change_fingerprints where user_id='00000000-0000-4000-8000-000000000002'),
+ (select max(id)::text from public.audit_log where action='account.password_change_started' and entity_id='00000000-0000-4000-8000-000000000002')
+ ||'|'||(select md5(encrypted_password) from auth.users where id='00000000-0000-4000-8000-000000000002'),
+ 'the start keeps its row ID and the md5 of the Auth hash at that moment');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'change_open','true'::jsonb,'a started change is open');
+-- Relief's probe: the Auth update failed without applying (a GoTrue 500, a timeout before the write), so the card
+-- still signs in, and {current: anything, new: the card} reaches own_password_changed through the resend.
+select throws_ok($$select public.own_password_changed('00000000-0000-4000-8000-000000000002')$$,'55000','Password unchanged in Auth',
+ 'started, then changed with no hash change: 55000, nothing recorded');
+select is((select must_change_password from public.profiles where id='00000000-0000-4000-8000-000000000002'),true,'the flag stays raised (the card still works)');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'change_open','true'::jsonb,'and the change stays open, for a real Auth update to be recorded');
+select pg_temp.c4_auth_update('00000000-0000-4000-8000-000000000002');
+select is(public.own_password_changed('00000000-0000-4000-8000-000000000002'),true,'after Auth applied a new password the change is recorded, as forced');
 select is((select must_change_password from public.profiles where id='00000000-0000-4000-8000-000000000002'),false,'the flag is cleared');
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')->'change_open','false'::jsonb,'a recorded change is closed');
+select is((select count(*)::integer from staff_password_private.change_fingerprints where user_id='00000000-0000-4000-8000-000000000002'),0,'and the fingerprint is gone');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'change_open','false'::jsonb,'a recorded change is closed');
 select throws_ok($$select public.own_password_changed('00000000-0000-4000-8000-000000000002')$$,'55000','No password change to record',
  'a repeat records nothing');
--- Auth refused the new password: the failed row closes the change.
+-- Auth refused the new password: the failed row closes the change and drops its fingerprint.
 select public.own_password_change_started('00000000-0000-4000-8000-000000000002',pg_temp.c4_last_reset('00000000-0000-4000-8000-000000000002'));
 select public.own_password_change_failed('00000000-0000-4000-8000-000000000002');
+select is((select count(*)::integer from staff_password_private.change_fingerprints where user_id='00000000-0000-4000-8000-000000000002'),0,'a failed change leaves no fingerprint');
+select pg_temp.c4_auth_update('00000000-0000-4000-8000-000000000002');
 select throws_ok($$select public.own_password_changed('00000000-0000-4000-8000-000000000002')$$,'55000','No password change to record',
- 'a change that Auth refused records nothing');
+ 'a change that Auth refused records nothing, whatever the hash does later');
 select is((select detail::text from public.audit_log where action='account.password_change_failed'),'{}','the failed row carries IDs only');
+-- A fingerprint is used only by its own start: one that names another started row is never accepted.
+select public.own_password_change_started('00000000-0000-4000-8000-000000000002',pg_temp.c4_last_reset('00000000-0000-4000-8000-000000000002'));
+update staff_password_private.change_fingerprints set started=started-1 where user_id='00000000-0000-4000-8000-000000000002';
+select pg_temp.c4_auth_update('00000000-0000-4000-8000-000000000002');
+select throws_ok($$select public.own_password_changed('00000000-0000-4000-8000-000000000002')$$,'55000','Password unchanged in Auth',
+ 'a fingerprint of another start is never used');
 
 -- 8b. One password operation per account at a time, so a reset and a change never race in Auth.
 -- Case B: a change has started (its Auth update may be in flight): a reset is refused and writes nothing, and the
 -- change then completes.
 select public.own_password_change_started('00000000-0000-4000-8000-000000000002',pg_temp.c4_last_reset('00000000-0000-4000-8000-000000000002'));
 create temp table c4_before on commit drop as
- select pg_temp.c4_last_reset('00000000-0000-4000-8000-000000000002') as reset, public.own_password_gate('00000000-0000-4000-8000-000000000002') as gate;
+ select pg_temp.c4_last_reset('00000000-0000-4000-8000-000000000002') as reset, pg_temp.c4_state('00000000-0000-4000-8000-000000000002') as gate;
 select throws_ok($$select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002')$$,
  '55006','Password change in progress','a reset while a change is in flight is refused (reset-staff-password: 409 try_again)');
 select is(pg_temp.c4_last_reset('00000000-0000-4000-8000-000000000002'),(select reset from c4_before),'the refused reset wrote no row');
 select is((select must_change_password from public.profiles where id='00000000-0000-4000-8000-000000000002'),false,'and raised no flag');
+select pg_temp.c4_auth_update('00000000-0000-4000-8000-000000000002');
 select is(public.own_password_changed('00000000-0000-4000-8000-000000000002'),false,'the change in flight completes (not forced: the flag was clear)');
 -- Case A: the reset first. While it is pending the gate says so and no change starts; after it, a change whose gate
 -- came before it cannot start either (its current-password check may have passed with the password the card replaces).
 select lives_ok($$select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002')$$,
  'the change is closed, so the admin may reset now');
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')-'allowed'-'must_change'-'change_open',
+select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')-'allowed'-'change_open',
  jsonb_build_object('reset_pending',true,'reset',pg_temp.c4_last_reset('00000000-0000-4000-8000-000000000002')),
  'a gate after the reset sees it pending, with its ID');
 select throws_ok(format($$select public.own_password_change_started(%L,%s)$$,'00000000-0000-4000-8000-000000000002',pg_temp.c4_last_reset('00000000-0000-4000-8000-000000000002')),
@@ -276,47 +351,50 @@ select lives_ok(format($$select public.own_password_change_started(%L,%s)$$,'000
 select public.own_password_refused('00000000-0000-4000-8000-000000000002');
 select lives_ok($$select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000011')$$,
  'another person''s reset');
+select pg_temp.c4_auth_update('00000000-0000-4000-8000-000000000002');
 select is(public.own_password_changed('00000000-0000-4000-8000-000000000002'),true,'a refusal or another person''s reset leaves the change open');
 select is((select must_change_password from public.profiles where id='00000000-0000-4000-8000-000000000002'),false,'and the flag is cleared');
 select is((select string_agg(detail::text,',' order by id) from public.audit_log where action='account.password_changed' and actor_id='00000000-0000-4000-8000-000000000002'),
  '{"forced": true},{"forced": false},{"forced": true}','each change is audited with forced only');
 
 -- 8c. A change stays open for one hour: a start 61 minutes old opens nothing, one 59 minutes old does.
-insert into public.audit_log(org_id,actor_id,action,entity,entity_id,created_at)
-values('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000921','account.password_change_started','profiles','00000000-0000-4000-8000-000000000921',now()-interval '61 minutes');
+select pg_temp.c4_start('00000000-0000-4000-8000-000000000921','11111111-1111-4111-8111-111111111111',interval '61 minutes');
 select throws_ok($$select public.own_password_changed('00000000-0000-4000-8000-000000000921')$$,'55000','No password change to record',
  'a start more than 1 hour old opens nothing');
-insert into public.audit_log(org_id,actor_id,action,entity,entity_id,created_at)
-values('22222222-2222-4222-8222-222222222222','00000000-0000-4000-8000-000000000921','account.password_change_started','profiles','00000000-0000-4000-8000-000000000921',now()-interval '59 minutes');
+select pg_temp.c4_start('00000000-0000-4000-8000-000000000921','22222222-2222-4222-8222-222222222222',interval '59 minutes');
 select throws_ok($$select public.own_password_changed('00000000-0000-4000-8000-000000000921')$$,'55000','No password change to record',
  'a start written under another school opens nothing');
+-- A start with no fingerprint of its own (written by anything but own_password_change_started) records nothing.
 insert into public.audit_log(org_id,actor_id,action,entity,entity_id,created_at)
 values('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000921','account.password_change_started','profiles','00000000-0000-4000-8000-000000000921',now()-interval '59 minutes');
+select throws_ok($$select public.own_password_changed('00000000-0000-4000-8000-000000000921')$$,'55000','Password unchanged in Auth',
+ 'a start without its own fingerprint is never recorded (fail closed)');
+select pg_temp.c4_start('00000000-0000-4000-8000-000000000921','11111111-1111-4111-8111-111111111111',interval '59 minutes');
 select is(public.own_password_changed('00000000-0000-4000-8000-000000000921'),true,'a start 59 minutes old is still open');
 update public.profiles set must_change_password=true where id='00000000-0000-4000-8000-000000000921';
 -- The lease is 10 minutes (longer than any Edge request runs). A change started 9 minutes ago still blocks a reset; one
--- started 11 minutes ago no longer does, and that reset closes it. (These rows are written directly, so a newer ID can
--- carry an older time.)
-insert into public.audit_log(org_id,actor_id,action,entity,entity_id,created_at)
-values('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000921','account.password_change_started','profiles','00000000-0000-4000-8000-000000000921',now()-interval '9 minutes');
+-- started 11 minutes ago no longer does, and that reset closes it and drops its fingerprint. (These rows are written
+-- directly, so a newer ID can carry an older time.)
+select pg_temp.c4_start('00000000-0000-4000-8000-000000000921','11111111-1111-4111-8111-111111111111',interval '9 minutes');
 select throws_ok($$select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000921')$$,
  '55006','Password change in progress','a change started 9 minutes ago still blocks a reset');
 select public.own_password_change_failed('00000000-0000-4000-8000-000000000921');
-insert into public.audit_log(org_id,actor_id,action,entity,entity_id,created_at)
-values('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000921','account.password_change_started','profiles','00000000-0000-4000-8000-000000000921',now()-interval '11 minutes');
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000921')->'change_open','true'::jsonb,'a start 11 minutes old is open (its lost reply may still be completed)');
+select pg_temp.c4_start('00000000-0000-4000-8000-000000000921','11111111-1111-4111-8111-111111111111',interval '11 minutes');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000921')->'change_open','true'::jsonb,'a start 11 minutes old is open (its lost reply may still be completed)');
 select lives_ok($$select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000921')$$,
  'but it no longer blocks a reset');
+select is((select count(*)::integer from staff_password_private.change_fingerprints where user_id='00000000-0000-4000-8000-000000000921'),0,
+ 'the reset drops the fingerprint of the change it closes');
 select throws_ok($$select public.own_password_changed('00000000-0000-4000-8000-000000000921')$$,'55000','No password change to record',
  'the reset closes it');
 select is((select must_change_password from public.profiles where id='00000000-0000-4000-8000-000000000921'),true,'and its flag stays');
 -- A reset stays pending for at most the lease: with no done row, 9 minutes old it is pending, 11 minutes old it is not.
 insert into public.audit_log(org_id,actor_id,action,entity,entity_id,created_at)
 values('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000001','account.password_reset','profiles','00000000-0000-4000-8000-000000000003',now()-interval '9 minutes');
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000003')->'reset_pending','true'::jsonb,'a reset 9 minutes old with no done row is pending');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000003')->'reset_pending','true'::jsonb,'a reset 9 minutes old with no done row is pending');
 insert into public.audit_log(org_id,actor_id,action,entity,entity_id,created_at)
 values('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000001','account.password_reset','profiles','00000000-0000-4000-8000-000000000003',now()-interval '11 minutes');
-select is(public.own_password_gate('00000000-0000-4000-8000-000000000003')->'reset_pending','false'::jsonb,'a reset 11 minutes old is no longer pending');
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000003')->'reset_pending','false'::jsonb,'a reset 11 minutes old is no longer pending');
 
 -- 9. staff_password_pending: active admins only, own school, active flagged staff only, ordered by name.
 update public.profiles set must_change_password=true where id in ('00000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000007',

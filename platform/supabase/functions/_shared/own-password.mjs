@@ -14,20 +14,23 @@
 //  3. A verified MFA factor needs an aal2 token (403 mfa_required; ready for Phase 2 TOTP).
 //  4. The new password: under 10 characters 422 {error:'weak_password', reasons:['length']}; over 72 UTF-8 bytes or a
 //     control character U+0000-U+001F 400 invalid_request; equal to the current one 422 same_password.
-//  5. own_password_gate: 42501 -> 403 staff_required; per person in 15 minutes and since the newest admin reset, 5
-//     wrong current passwords or 10 tries in all (wrong current passwords and started changes) -> 429
+//  5. own_password_gate, under the account lock: 42501 -> 403 staff_required; per person in 15 minutes and since the
+//     newest admin reset, 5 wrong current passwords or 10 tries (requests the gate let go on) -> 429
 //     too_many_attempts; an admin's reset still PENDING (reset-staff-password has not confirmed its Auth update yet,
 //     at most 10 minutes) -> 409 try_again, because the password the card replaces may still pass step 6; a reply of
-//     another shape -> 409 operation_failed. It also says whether a change is OPEN: started by this function (just
-//     before its Auth update) within the hour, and not recorded, failed or reset since; and names the newest reset
-//     (migration 20260930050000).
+//     another shape -> 409 operation_failed. When it lets the request go on it has already written the try row
+//     itself, so concurrent requests are counted one after another (at most 10 password checks per 15 minutes). It
+//     also says whether a change is OPEN: started by this function (just before its Auth update) within the hour, and
+//     not recorded, failed or reset since; and names the newest reset (migration 20260930050000).
 //  6. The current password, checked by a password sign-in on a NEW anon client per check (never persisted, never
 //     refreshed, never shared between requests), which must return the caller; that session is signed out (scope
 //     local) in a finally. GoTrue 429 -> 429 too_many_attempts; anything but a right or wrong password -> 409
 //     operation_failed. A wrong current password: only while a change is open is the new password tried the same
-//     way, because a correct one means the reply of that change was lost (go to 8: the resend). Otherwise one
-//     own_password_refused row, counted by the gate (also when that second check got GoTrue's 429), then 403
-//     current_password_incorrect (429 after a 429; 409 if the row cannot be written).
+//     way, because a correct one may mean that the reply of that change was lost (go to 8: the resend). A wrong one
+//     there is one own_password_refused row, counted by the gate (also when that second check got GoTrue's 429), then
+//     403 current_password_incorrect (429 after a 429; 409 if the row cannot be written); a technical failure of that
+//     second check (a network error, a 500) is 409 operation_failed with no row, like the first check's. With no open
+//     change: one refusal row and 403.
 //  7. own_password_change_started(caller, the gate's reset) opens the change (409 if it cannot be written; Auth is then
 //     not called). 55000 -> 409 try_again: an admin reset the password after the gate, so the check of 6 may have
 //     passed with the password the card replaces, and this change must not race the card in Auth. Then
@@ -35,11 +38,14 @@
 //     closes the change) and 422 with the reasons limited to length, characters and pwned (the provider's message is
 //     never passed on); any other error -> 409 operation_failed, and the change stays open because Auth may have
 //     applied the password before failing. The flag is untouched.
-//  8. own_password_changed, only after Auth succeeded (K20); the database records only an open change (55000
-//     otherwise). An error -> 409 changed_not_recorded: Auth holds the new password, and sending the same form again
-//     completes the change through the resend of 6. In the resend, 55000 means that no change of this function is
-//     waiting and the "new" password is simply the account's password (the card, for example): that is a wrong
-//     current password, so one own_password_refused row and 403 current_password_incorrect. The flag never clears so.
+//  8. own_password_changed, only after Auth succeeded (K20); the database records only an open change whose Auth
+//     password hash differs from the one kept at its start (55000 otherwise), so a change is completed only when the
+//     Auth password really changed. An error -> 409 changed_not_recorded: Auth holds the new password, and sending the
+//     same form again completes the change through the resend of 6. In the resend, 55000 means that no change of this
+//     function is waiting, or that its Auth update never applied (a failed update leaves the change open), and the
+//     "new" password is simply the account's password (the card, for example): that is a wrong current password, so
+//     one own_password_refused row and 403 current_password_incorrect. The flag never clears so (Relief's 08:05 P2 #1:
+//     {card -> N1} whose Auth update failed without applying, then {current: any text, new: the card}).
 //  9. auth.admin.signOut(<caller's token>, 'others'), best effort: other devices lose their refresh tokens (their
 //     access tokens work until they expire, at most 1 hour). GoTrue's admin password update may already have ended
 //     every session of the user, the caller's included; then the caller's session is gone and this sign-out finds
@@ -111,7 +117,7 @@ export function createOwnPasswordHandler(client, settings) {
       // 5. The gate.
       const gate = await client.rpc('own_password_gate', { p_user: user.id });
       if (gate.error?.code === '42501') throw new ApiError(403, 'staff_required');
-      if (gate.error || typeof gate.data?.allowed !== 'boolean' || typeof gate.data.reset_pending !== 'boolean'
+      if (gate.error || typeof gate.data?.allowed !== 'boolean' || typeof gate.data.reset_pending !== 'boolean' || typeof gate.data.change_open !== 'boolean'
         || !(gate.data.reset === null || (Number.isSafeInteger(gate.data.reset) && gate.data.reset > 0))) throw new ApiError(409, 'operation_failed');
       requireValue(gate.data.allowed, 429, 'too_many_attempts');
       // An admin's reset is still on its way to Auth: no change may start until it has landed (at most 10 minutes).
@@ -146,9 +152,12 @@ export function createOwnPasswordHandler(client, settings) {
       let resend = false;
       if (currentCheck === 'wrong') {
         // Only an open change can have lost its reply; without one the new password is not even tried.
-        const nextCheck = gate.data.change_open === true ? await check(next) : 'wrong';
+        const nextCheck = gate.data.change_open ? await check(next) : 'wrong';
         if (nextCheck === 'ok') resend = true;
         else if (nextCheck === 'busy') await refuse(429, 'too_many_attempts');
+        // Not told either way (a network error or a 500): like the first check, 409 and no refusal row. The gate has
+        // already counted this request as a try, so this cannot be used to guess without limit.
+        else if (nextCheck === 'failed') throw new ApiError(409, 'operation_failed');
         else await refuse();
       }
 
@@ -168,7 +177,7 @@ export function createOwnPasswordHandler(client, settings) {
           throw new ApiError(409, 'operation_failed');
         }
       }
-      // 8. K20: the flag is cleared only now, and only for a change this function started.
+      // 8. K20: the flag is cleared only now, and only for a change this function started and Auth really applied.
       const recorded = await client.rpc('own_password_changed', { p_user: user.id });
       if (recorded.error) {
         if (resend && recorded.error.code === '55000') await refuse();

@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { flushPendingSaves } from '../../lib/pending-saves';
-import { changeFirstPassword as submitFirstPassword, changeOwnPassword as submitOwnPassword } from './password';
+import { changeFirstPassword as submitFirstPassword, changeOwnPassword as submitOwnPassword, type OwnPasswordPlan, type OwnPasswordResult } from './password';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 
@@ -10,7 +10,8 @@ export type Role = 'student' | 'parent' | 'teacher' | 'admin';
 // roster_only: a pupil on a class roster with no login (ops-first migration, 20260930010000). Only 'active' may use the app.
 export type ProfileStatus = 'active' | 'frozen' | 'roster_only';
 // must_change_password (C4, K20): a teacher or admin still has the card password and must choose a new one first.
-// Migration 20260930050000 must be applied before this build ships: the profile select below names the column.
+// Migration 20260930050000 adds the column. A build that reaches a database without it still signs everyone in
+// (selectProfile reads the profile again without the column, and nobody can be flagged there).
 export type Profile = { id: string; org_id: string; display_name: string; locale: 'th' | 'en'; status: ProfileStatus; must_change_password: boolean };
 // username is NULL until a login is given; a signed-in student always has one.
 export type StudentProfile = { user_id: string; org_id: string; username: string | null; must_change_password: boolean; onboarding_complete: boolean; avatar: Record<string, unknown>; theme_color: string; theme_mode: 'light' | 'dark' | 'system'; world_name: string };
@@ -20,23 +21,37 @@ export const isStaff = (roles: readonly Role[]) => roles.includes('teacher') || 
 /** Where a member of staff lands: the admin space first, as the shell's home does. */
 export const staffHome = (roles: readonly Role[]) => roles.includes('admin') ? '/admin' : '/teach';
 /**
- * The staff space a person came from to /account/password: the link passes {from: <path>} as router state. A path in
- * the teaching or admin space that the person may use is kept (so a teacher+admin who came from teaching goes back
- * there); anything else falls back to staffHome.
+ * The staff space a person came from to /account/password: the top-bar link and RoleGate's redirect pass {from: <path,
+ * query and hash>} as router state. A path in the teaching or admin space that the person may use is kept, with its
+ * query and hash (so a teacher who opened a link to a day or a section lands there, and a teacher+admin who came from
+ * teaching goes back there); anything else falls back to staffHome.
  */
 export function staffReturn(state: unknown, roles: readonly Role[]): string {
   const from = (state as { from?: unknown } | null)?.from;
-  if (typeof from === 'string' && /^\/(teach|admin)(\/|$)/.test(from)) {
+  if (typeof from === 'string' && /^\/(teach|admin)(?=[/?#]|$)/.test(from)) {
     if (from.startsWith('/teach') ? roles.includes('teacher') : roles.includes('admin')) return from;
   }
   return staffHome(roles);
+}
+/** A router location as one path with its query and hash (what staffReturn keeps). */
+export const locationPath = (location: { pathname: string; search?: string; hash?: string }) => `${location.pathname}${location.search ?? ''}${location.hash ?? ''}`;
+/**
+ * Where Cancel, Back and Continue go (Relief's P3 #11). The top-bar link pushes the page with {from, back: true}: one
+ * step back returns to that page and leaves no copy of the form ahead in the history. Otherwise (RoleGate's redirect,
+ * the login page, a link opened in a new tab) the page is replaced by the return path, so the browser's Back never
+ * reopens an empty form. `key` is the router location's key ('default' for the first entry of a tab).
+ */
+export function staffLeave(state: unknown, key: string, roles: readonly Role[]): { back: true } | { to: string } {
+  const to = staffReturn(state, roles);
+  const record = state as { from?: unknown; back?: unknown } | null;
+  return record?.back === true && key !== 'default' && record.from === to ? { back: true } : { to };
 }
 /** A flagged teacher or admin still has the card password: the forced first change comes before anything else. */
 export const needsStaffPassword = (profile: Profile | null, roles: readonly Role[]) => !!profile?.must_change_password && isStaff(roles);
 export const STAFF_PASSWORD_PATH = '/account/password';
 type State = { session: Session | null; profile: Profile | null; student: StudentProfile | null; roles: Role[]; status: 'loading' | 'ready' | 'error' };
 export type AuthState = State;
-type AuthContextValue = State & { locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>; changeFirstPassword: (password: string) => Promise<void>; changeOwnPassword: (current: string, password: string, retry?: boolean) => Promise<{ othersSignedOut: boolean }> };
+type AuthContextValue = State & { locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>; changeFirstPassword: (password: string) => Promise<void>; changeOwnPassword: (current: string, password: string, plan?: OwnPasswordPlan) => Promise<OwnPasswordResult>; passwordSaving: boolean };
 const Context = createContext<AuthContextValue | null>(null);
 const empty: State = { session: null, profile: null, student: null, roles: [], status: 'loading' };
 const validRoles: Role[] = ['student', 'parent', 'teacher', 'admin'];
@@ -53,9 +68,27 @@ export function afterFailedLoad(current: State, session: Session): State {
 export function withStaffPasswordChanged(current: State, userId: string): State {
   return current.profile && current.profile.id === userId ? { ...current, profile: { ...current.profile, must_change_password: false } } : current;
 }
+const PROFILE_COLUMNS = 'id,org_id,display_name,locale,status';
+/** PostgREST's answers for a column the database does not have: 42703 (undefined column) and PGRST204. */
+const missingColumn = (error: unknown) => ['42703', 'PGRST204'].includes(String((error as { code?: unknown } | null)?.code));
+/**
+ * The signed-in person's profile (Relief's P2 #2). Until migration 20260930050000 is installed, must_change_password
+ * does not exist and PostgREST refuses a select that names it, which would stop every sign-in, in every role. So on
+ * 42703 or PGRST204 the profile is read again without the column and the flag counts as false: without that migration
+ * nobody can be flagged. Any other error is returned as it is.
+ */
+export async function selectProfile(client: SupabaseClient, userId: string): Promise<{ data: Profile | null; error: unknown }> {
+  const full = await client.from('profiles').select(`${PROFILE_COLUMNS},must_change_password`).eq('id', userId).maybeSingle();
+  if (!full.error || !missingColumn(full.error)) return { data: full.data as Profile | null, error: full.error };
+  const older = await client.from('profiles').select(PROFILE_COLUMNS).eq('id', userId).maybeSingle();
+  if (older.error) return { data: null, error: older.error };
+  return { data: older.data ? { ...(older.data as Omit<Profile, 'must_change_password'>), must_change_password: false } : null, error: null };
+}
 
 export function AuthProvider({ children, locale = 'th' }: { children: ReactNode; locale?: 'th' | 'en' }) {
   const [state, setState] = useState<State>(empty);
+  // A staff password change is on its way (C4): Sign out waits for its answer (Relief's P3 #9).
+  const [passwordSaving, setPasswordSaving] = useState(false);
   const generation = useRef(0);
   const load = useCallback(async (session: Session | null) => {
     const ticket = ++generation.current;
@@ -66,11 +99,11 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     try {
       const client = await getSupabaseClient();
       const [profileResult, rolesResult] = await Promise.all([
-        client.from('profiles').select('id,org_id,display_name,locale,status,must_change_password').eq('id', session.user.id).maybeSingle(),
+        selectProfile(client, session.user.id),
         client.from('user_roles').select('role,org_id').eq('user_id', session.user.id),
       ]);
       if (profileResult.error || rolesResult.error) throw new Error('profile');
-      const profile = profileResult.data as Profile | null;
+      const profile = profileResult.data;
       const roles = [...new Set((rolesResult.data || []).filter(row => row.org_id === profile?.org_id && validRoles.includes(row.role as Role)).map(row => row.role as Role))];
       let student: StudentProfile | null = null;
       if (roles.includes('student')) {
@@ -113,17 +146,21 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     await submitFirstPassword(getSupabaseClient, state.session?.user.id || '', password);
     await refresh();
   };
-  // Staff (C4): the same rules, then change-own-password; the page shows the result, then this reloads the profile.
-  // The read-back has confirmed that the flag is false, so the flag is cleared here at once: a failed reload cannot then
-  // send the person back to the forced step. `retry`: the same form again after "not confirmed" (see password.ts).
-  const changeOwnPassword = async (current: string, password: string, retry = false) => {
+  // Staff (C4): the same rules, then change-own-password. The read-back has confirmed that the flag is false, so the flag
+  // is cleared here at once (a failed reload cannot then send the person back to the forced step), and the page shows
+  // the result at once: the reload of the profile is not awaited (Relief's P3 #6), so the menu never comes back while
+  // the form still says "Saving…". `plan`: an earlier unconfirmed form to test first, or a read-back after a reload.
+  const changeOwnPassword = async (current: string, password: string, plan: OwnPasswordPlan = {}) => {
     const userId = state.session?.user.id || '';
-    const result = await submitOwnPassword(getSupabaseClient, { id: userId, email: state.session?.user.email }, current, password, retry);
-    setState(old => withStaffPasswordChanged(old, userId));
-    await refresh().catch(() => {});
-    return result;
+    setPasswordSaving(true);
+    try {
+      const result = await submitOwnPassword(getSupabaseClient, { id: userId, email: state.session?.user.email }, current, password, plan);
+      setState(old => withStaffPasswordChanged(old, userId));
+      void refresh().catch(() => {});
+      return result;
+    } finally { setPasswordSaving(false); }
   };
-  return <Context.Provider value={{ ...state, locale, refresh, signIn, signOut, changeFirstPassword, changeOwnPassword }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ ...state, locale, refresh, signIn, signOut, changeFirstPassword, changeOwnPassword, passwordSaving }}>{children}</Context.Provider>;
 }
 export function useAuth() { const value = useContext(Context); if (!value) throw new Error('AuthProvider required'); return value; }
 export function useAuthCopy() { return useAuth().locale === 'en' ? authEn : authTh; }

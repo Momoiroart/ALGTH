@@ -11,15 +11,17 @@ import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 import { ownPasswordProblemField, type OwnPasswordProblem } from './password';
 
-// C4 (K20). Synthetic values only. The page's interactive states (messages, busy, success) are covered by the e2e spec
-// at W4 (tests/foundation.spec.ts); here: the markup each mode starts with, the top-bar link, and the texts.
+// C4 (K20). Synthetic values only. The page's submit and retry decisions are pure functions tested in password.test.ts
+// (ownPasswordSavePlan, ownPasswordAfterFailure, changeOwnPassword); the interactive states in a real browser, a lost
+// reply included, are in the e2e spec at W4 (tests/foundation.spec.ts). Here: the markup each mode starts with, the
+// top-bar link, the return paths, and the texts.
 const copies = [['en', authEn], ['th', authTh]] as const;
-function mockAuth(locale: 'en' | 'th', state: { roles: auth.Role[]; flagged: boolean; status?: auth.ProfileStatus }) {
+function mockAuth(locale: 'en' | 'th', state: { roles: auth.Role[]; flagged: boolean; status?: auth.ProfileStatus; passwordSaving?: boolean }) {
   vi.spyOn(auth, 'useAuth').mockReturnValue({
-    status: 'ready', locale, student: null, roles: state.roles,
+    status: 'ready', locale, student: null, roles: state.roles, passwordSaving: state.passwordSaving ?? false,
     session: { user: { id: 'synthetic-user', email: 'synthetic.teacher@example.test' } },
     profile: { id: 'synthetic-user', org_id: 'synthetic-org', display_name: 'Test Teacher 1', locale, status: state.status ?? 'active', must_change_password: state.flagged },
-    refresh: async () => {}, signOut: async () => {}, changeOwnPassword: async () => ({ othersSignedOut: true }),
+    refresh: async () => {}, signOut: async () => {}, changeOwnPassword: async () => ({ othersSignedOut: true, earlier: false }),
   } as unknown as ReturnType<typeof auth.useAuth>);
   vi.spyOn(auth, 'useAuthCopy').mockReturnValue((locale === 'en' ? authEn : authTh) as unknown as ReturnType<typeof auth.useAuthCopy>);
 }
@@ -47,7 +49,10 @@ describe('staff password page markup', () => {
       expect(html).not.toContain(t.tips.forgot);
       expect(html).not.toContain(t.cancel);
       expect(html).not.toContain('staff-password-cancel');
-      expect(html).toContain(`>${t.saveNewPassword}</button>`);
+      // Save is never `disabled` (it keeps the focus while saving; aria-disabled then), and a polite live region is
+      // there from the start, empty, so "Saving…" is announced when it appears (Relief's P3 #10).
+      expect(html).toContain(`<button class="auth-primary">${t.saveNewPassword}</button>`);
+      expect(html).toContain('<p class="staff-password-live" aria-live="polite"></p>');
       expect(html).toContain(t.othersNotice);
       expect(html).not.toContain('role="alert"');
       expect(html).not.toContain('role="status"');
@@ -63,6 +68,7 @@ describe('staff password page markup', () => {
       expect(html).not.toContain(t.tips.cardLost);
       expect(html).toContain(`<li>${t.tips.forgot}</li>`);
       expect(html).toMatch(new RegExp(`<a class="staff-password-cancel" href="/teach"[^>]*>${t.cancel}</a>`));
+      expect(html).not.toContain('aria-disabled');
       vi.restoreAllMocks(); mockAuth(locale, { roles: ['admin', 'teacher'], flagged: false });
       html = render(StaffPasswordPage);
       expect(html).toMatch(/<a class="staff-password-cancel" href="\/admin"/);
@@ -123,6 +129,7 @@ describe('"Change my password" in the top bar', () => {
         vi.restoreAllMocks(); mockAuth(locale, { roles, flagged: false });
         const html = render(AccountControls, '/teach');
         const link = html.match(/<a[^>]*class="account-password"[^>]*>.*?<\/a>/)?.[0] ?? '';
+        expect(html).not.toContain('aria-disabled');
         expect(link).toContain('href="/account/password"');
         expect(link).toContain(`title="${t.changePassword}"`);
         expect(link).toMatch(/<svg[^>]*class="lucide lucide-lock-keyhole"[^>]*aria-hidden="true"/);
@@ -143,8 +150,18 @@ describe('"Change my password" in the top bar', () => {
   }
 });
 
+describe('Sign out while a staff password change is on its way (Relief\'s P3 #9)', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  it('is aria-disabled: it keeps the focus, looks paused, and a press does nothing until the answer', () => {
+    mockAuth('en', { roles: ['teacher'], flagged: false, passwordSaving: true });
+    expect(render(AccountControls, '/account/password')).toMatch(/<button class="account-signout" aria-disabled="true">/);
+    vi.restoreAllMocks(); mockAuth('en', { roles: ['teacher'], flagged: true, passwordSaving: true });
+    expect(render(AccountControls, '/account/password')).toMatch(/<button class="account-signout" aria-disabled="true">/);
+  });
+});
+
 describe('staff password texts', () => {
-  const staffProblems = ['currentEmpty', 'currentWrong', 'samePassword', 'tooManyTries', 'staffPending', 'sessionEnded'] as const;
+  const staffProblems = ['currentEmpty', 'currentWrong', 'samePassword', 'tooManyTries', 'staffPending', 'sessionEnded', 'staffBlocked'] as const;
   for (const [name, t] of copies) {
     it(`${name}: every staff message has its own clear text, with a card version for the forced change`, () => {
       const problems = Object.keys(ownPasswordProblemField) as OwnPasswordProblem[];
@@ -175,13 +192,19 @@ describe('staff password texts', () => {
     expect(authTh.tips.manager).toBe('ให้ตัวจัดการรหัสผ่านของโทรศัพท์ช่วยจำได้');
     expect(authEn.tooManyTries).toBe('Too many tries. Please wait 15 minutes and try again.');
     expect(authTh.tooManyTries).toBe('ลองหลายครั้งเกินไป กรุณารอ 15 นาทีแล้วลองอีกครั้ง');
+    // Relief's P3 #7: refusals that saving again never changes.
+    expect(authEn.staffBlocked).toBe("This account can't change its password now. Ask an admin.");
+    expect(authTh.staffBlocked).toBe('ขณะนี้บัญชีนี้เปลี่ยนรหัสผ่านไม่ได้ กรุณาติดต่อผู้ดูแล');
+    // P3 #8: the change that went through was an earlier Save's, not the boxes typed last.
+    expect(authEn.savedEarlier).toBe('The new password saved is the one from the earlier try, not the one typed last.');
+    expect(authTh.savedEarlier).toBe('รหัสผ่านใหม่ที่บันทึกไว้คือรหัสผ่านที่พิมพ์ในครั้งก่อน ไม่ใช่ที่พิมพ์ล่าสุด');
   });
   it('Thai staff texts use no pronouns', () => {
     const thai = [authTh.changePassword, authTh.staffForcedTitle, authTh.staffForcedBody, authTh.othersNotice, authTh.cardPassword, authTh.currentPassword,
       authTh.staffNewPassword, authTh.saveNewPassword, authTh.currentEmpty, authTh.cardEmpty, authTh.currentWrong, authTh.cardWrong, authTh.samePassword,
       authTh.tooManyTries, authTh.savedForced, authTh.continueOn, authTh.changedOthers, authTh.changed, authTh.back, authTh.cancel, authTh.tipsTitle, ...Object.values(authTh.tips),
       authTh.cardHint, authTh.staffConfirm, authTh.showCard, authTh.showCurrent, authTh.showNew, authTh.cardSame, authTh.staffMismatch, authTh.cardTooManyTries,
-      authTh.staffPending, authTh.sessionEnded];
+      authTh.staffPending, authTh.sessionEnded, authTh.staffBlocked, authTh.savedEarlier];
     expect(thai.flatMap(thaiAddressWords)).toEqual([]);
     expect(thai.join(' ')).not.toMatch(/ฉัน|ของคุณ|ท่าน/);
   });
@@ -190,6 +213,11 @@ describe('staff password texts', () => {
 describe('where the staff password page returns, and what a reload does after a change', () => {
   it('keeps the staff space the person came from, if the person may use it; otherwise the staff home', () => {
     expect(auth.staffReturn({ from: '/teach/calendar' }, ['admin', 'teacher'])).toBe('/teach/calendar');
+    // With its query and hash (Relief's P3 #11): a link to a day, or to the accounts section of a class.
+    expect(auth.staffReturn({ from: '/teach/calendar?date=2026-10-05' }, ['teacher'])).toBe('/teach/calendar?date=2026-10-05');
+    expect(auth.staffReturn({ from: '/admin/classes#accounts' }, ['admin'])).toBe('/admin/classes#accounts');
+    expect(auth.staffReturn({ from: '/teach?date=2026-10-05#today' }, ['teacher'])).toBe('/teach?date=2026-10-05#today');
+    expect(auth.staffReturn({ from: '/teacher?x=1' }, ['teacher'])).toBe('/teach');
     expect(auth.staffReturn({ from: '/teach' }, ['admin', 'teacher'])).toBe('/teach');
     expect(auth.staffReturn({ from: '/admin/classes' }, ['admin', 'teacher'])).toBe('/admin/classes');
     expect(auth.staffReturn(undefined, ['admin', 'teacher'])).toBe('/admin');
@@ -198,6 +226,23 @@ describe('where the staff password page returns, and what a reload does after a 
     for (const from of ['/learn', '/family', '//evil.example/teach', '/teacher-x', 'https://evil.example/admin', 42, null]) {
       expect(auth.staffReturn({ from }, ['teacher']), String(from)).toBe('/teach');
     }
+  });
+  it('builds the return path from the whole location: path, query and hash', () => {
+    expect(auth.locationPath({ pathname: '/teach/calendar', search: '?date=2026-10-05', hash: '#accounts' })).toBe('/teach/calendar?date=2026-10-05#accounts');
+    expect(auth.locationPath({ pathname: '/admin', search: '', hash: '' })).toBe('/admin');
+  });
+  it('Cancel, Back and Continue go one step back after the top-bar link, and replace the page otherwise', () => {
+    const roles: auth.Role[] = ['teacher'];
+    // Opened with the top-bar link from a page the person may return to: one step back (no copy of the form ahead).
+    expect(auth.staffLeave({ from: '/teach/calendar?date=2026-10-05', back: true }, 'k2', roles)).toEqual({ back: true });
+    // The first entry of a tab (a reload keeps the key; a new tab has 'default'): never back out of the app.
+    expect(auth.staffLeave({ from: '/teach', back: true }, 'default', roles)).toEqual({ to: '/teach' });
+    // RoleGate's redirect (no back): replace, to the page that was opened.
+    expect(auth.staffLeave({ from: '/teach/calendar?date=2026-10-05' }, 'k3', roles)).toEqual({ to: '/teach/calendar?date=2026-10-05' });
+    // A return path the person may not use: replace, to the staff home.
+    expect(auth.staffLeave({ from: '/admin', back: true }, 'k4', roles)).toEqual({ to: '/teach' });
+    expect(auth.staffLeave(null, 'k5', ['admin', 'teacher'])).toEqual({ to: '/admin' });
+    expect(auth.staffLeave(undefined, 'default', roles)).toEqual({ to: '/teach' });
   });
   const session = (id: string) => ({ user: { id } }) as unknown as NonNullable<auth.AuthState['session']>;
   const ready: auth.AuthState = {
@@ -229,6 +274,7 @@ describe('the staff page messages and the shown new password', () => {
         expect(ownPasswordText(t, 'mismatch', forced)).toBe(t.staffMismatch);
         expect(ownPasswordText(t, 'staffPending', forced)).toBe(t.staffPending);
         expect(ownPasswordText(t, 'sessionEnded', forced)).toBe(t.sessionEnded);
+        expect(ownPasswordText(t, 'staffBlocked', forced)).toBe(t.staffBlocked);
         expect(ownPasswordText(t, 'pwned', forced)).toBe(t.pwned);
       }
     });

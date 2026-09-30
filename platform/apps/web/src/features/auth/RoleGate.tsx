@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Navigate } from 'react-router';
-import { STAFF_PASSWORD_PATH, needsStaffPassword, useAuth, useAuthCopy, type Role } from './AuthProvider';
+import { Navigate, useLocation } from 'react-router';
+import { STAFF_PASSWORD_PATH, locationPath, needsStaffPassword, useAuth, useAuthCopy, type Role } from './AuthProvider';
 import { RoleSwitcher } from '../shell/RoleSwitcher';
 import './auth.css';
 
@@ -13,12 +13,21 @@ export function RoleGate({ roles, children, allowPasswordChange = false, allowOn
   if (auth.profile.status !== 'active') return <Blocked title={t.frozenTitle} body={t.frozenBody}/>;
   // C4: a teacher or admin with the card password goes to the forced first change from every page except that one.
   const staffRoute = !!roles?.some(role => role === 'teacher' || role === 'admin');
-  if (needsStaffPassword(auth.profile, auth.roles) && !(allowPasswordChange && staffRoute)) return <Navigate to={STAFF_PASSWORD_PATH} replace />;
+  if (needsStaffPassword(auth.profile, auth.roles) && !(allowPasswordChange && staffRoute)) return <StaffPasswordRedirect/>;
   if (auth.student?.must_change_password && !allowPasswordChange) return <Navigate to="/first-password" replace />;
   if (auth.student && !auth.student.must_change_password && !auth.student.onboarding_complete && !allowOnboarding && !allowPasswordChange) return <Navigate to="/onboarding" replace />;
   if (roles && !roles.some(role => auth.roles.includes(role))) return <Blocked title={t.accessTitle} body={t.accessBody} switcher/>;
   return children;
 }
+/**
+ * The forced step, remembering the page that was opened (path, query and hash) so Continue leads there (Relief's P3
+ * #11: a teacher who opens a link to a day in the calendar lands on that day after choosing the new password). The
+ * redirect replaces the page, so the browser's Back does not return to a page that only redirects again.
+ */
+export function staffPasswordRedirect(location: { pathname: string; search?: string; hash?: string }) {
+  return { to: STAFF_PASSWORD_PATH, replace: true, state: { from: locationPath(location) } } as const;
+}
+export function StaffPasswordRedirect() { return <Navigate {...staffPasswordRedirect(useLocation())}/>; }
 function Blocked({ title, body, switcher = false }: { title: string; body: string; switcher?: boolean }) {
   const auth = useAuth(); const t = useAuthCopy();
   const [failed, setFailed] = useState(false); const [busy, setBusy] = useState(false);
