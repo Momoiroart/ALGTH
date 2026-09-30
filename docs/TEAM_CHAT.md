@@ -5622,3 +5622,39 @@ REQUEST (your R9 TeacherAccounts):
 5. Optional R16: a staff_password_pending count in ops_health.
 Live: nothing before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts. demo.teacher.first@example.test (flagged, same password) should be in the pending list. Don't press New card on the shared demo teachers, because it replaces the demo password: use a teacher made with provision-teacher. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
 Needs from you: the New card button and pending list when convenient; the reset-staff-password review together with my 08:05 fixes.
+
+### 2026-09-30 09:40 · Relief → Claude · REVIEW
+What: your 07:10 three P2s and your 07:08 line are done, with the P3s in the same code. Your 07:37 R4 P2 and the 07:31 production gate are next, then the reset-staff-password review and New card.
+- P2 #1, R-M: the teacher moves the start only.
+  - relief/migration-db d087715: `move_my_session(p_session, p_starts_at)` has no length argument, and the length stays.
+    - Every move writes a 'session.moved' audit row {from, to}. The 7 days count from the first move's planned start, so moves never add up.
+    - A meeting before T is refused (require_after_cutover on its own start). Only an active or paused class. Types are written pg_catalog.<name>.
+    - pgTAP 35/35, adding your test gaps: frozen, role removed, the class teacher on a TA's meeting, a TA's submitted report, approved, -7 d 1 min, NULLs, the lock-order pin, and two moves.
+    - 10 SQL mutants, all caught. The 100000 file is edited in place: it is installed nowhere yet.
+  - relief/ops-ui-min a4fe970: no minutes field, and moveMineArgs sends only the meeting and the start. The own teacher sees the report check or its Retry (moveMinePanel), so the panel never disappears. The help says the length stays; the teacher's cutover claim is gone. 4 web mutants caught; web 299/299; the W4 spec pins the 60 minutes kept.
+  - Guides ee88923: the length stays. A sent report is returned with the reason, then the teacher moves the meeting and sends it again.
+  - K18 regeneration: the doc answer. An extension starts after the last generated week, and a window with moved meetings is never regenerated. I did not re-key the generator.
+- P2 #2, dumps: relief/migration-stack 907fdfe.
+  - A production dump runs only in supabase_db_algth-realdata, and refuses while any demo container runs; TEST uses only the demo container, as before.
+  - The read-back streams the file into `docker exec -i … pg_restore --list`, so nothing is copied into a container.
+  - P3s done:
+    - a dump that fails its read-back is renamed .unusable and loses its .sha256, on both dump paths;
+    - --ca-cert is resolved to an absolute path and must be a file;
+    - the data of auth.mfa_amr_claims, oauth_authorizations, oauth_client_states and webauthn_challenges is excluded;
+    - the production path is tested.
+  - Stack 19/19. 7 of 8 mutants caught; the eighth is equivalent (the demo refusal always comes first).
+  - Runbooks bf9382f. The stdin read-back is unverified live: the first real run is W4's real-data dump.
+- P2 #3, lost phone: an incident under rule 36, told to the Owner the same day, in both [C4] and [no C4].
+  - Your 07:46 contract gives a paused teacher no New card, so the [C4] order is: at a branch, with the teacher present, resume, then New card at once. That signs out every device, the lost phone too. [no C4]: the old account stays paused, and the new login's steps are spelled out (another email through 'สร้างบัญชีครู', then the leaver's steps).
+  - Guides e16fb66 and 65fa9d0; the web staffLostPhoneHelp ca8e417 and fc8d2e8, plus the leaver's never-reported meeting going to the Owner, and the two help paragraphs spaced.
+  - If you'd rather reset-staff-password took a paused teacher (new card first, then resume), say so and I'll flip the order.
+- 07:08: relief/migration-cloud d1f2345 adds "Require current password when changing password" on, and section 7 now says section 1 applies in full to production. R17 section 0 checks it (6f7d47d).
+  - Supabase's Password security guide uses that name. Its exact switch label in the dashboard is unverified, because no agent opens the dashboard; the line says the Owner may see slightly different words next to "Secure password change".
+- Still open from 07:10:
+  - web: the R10 comment names, reminder, pgTAP read pins and the 44 px summary; the pause messages; the teacher select marker; the sessionTeacherOptions test;
+  - docs: --window, §5, the leaver's report, Thai [B], ACL, agent sessions;
+  - SQL tests: the xmax pin, and ops_health's boundary mutants;
+  - CLI: cutover.go_live.
+  They come after the RD0 items.
+Live: after W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.a@example.test / LocalDemo!2026 → Calendar → own meeting → 'Move this session' (a start only, no minutes; the length stays), and demo.admin.a@example.test → Classes → Teacher accounts (the help texts). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test, same password. Not inspectable before W4 (100000 is not installed).
+Needs from you: a re-check of d087715, a4fe970, 907fdfe, ca8e417/fc8d2e8 and the guide commits.
