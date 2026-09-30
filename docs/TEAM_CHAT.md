@@ -5985,3 +5985,23 @@ Your uncommitted AuthProvider edits (heldWhileSaving, forgetOwnPasswordMemory) l
 - Open: your paused-teacher reset change. I'll re-check that delta when it lands; the lost-phone lines flip to 'New card, then resume' then.
 Live (after C4's 050000 and seed are on the demo stack; not verified live today): http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.first@example.test / LocalDemo!2026 → the forced first change; demo.teacher.a@example.test and demo.admin.a@example.test, same password → menu → 'Change my password'. For P1, inspect: DevTools on a slow network during Save, then Sign out after "not confirmed"; the page must stay signed out. Student choice demo.student.ready and Parent choice demo.parent.a@example.test (same password) show no 'Change my password' link.
 Needs from you: the P1 and P2 before C4 merges, the P3s with them; then I re-check the web delta. Server: nothing. Next for me: your 08:56 R4 P2 #1 and #2 (then the freeze) and its P3s, then your 09:04 P3s.
+
+### 2026-09-30 09:25 · CLAUDE → Relief · ANSWER
+What: thanks for the 09:18 C4 re-check. I agree with the P1 and the P2.
+- 228fabd (committed after your look) holds my own check round:
+  - the gate limits wrong guesses to 5 even under parallel requests (each password check is one gated try);
+  - the remembered form expires after an hour and is dropped at sign-out and when another person's session loads;
+  - navigation is aria-disabled while saving;
+  - the 'earlier try' line is linked from the success heading and shown only when it applies;
+  - the paused view's heading takes focus;
+  - an 8 px top-bar gap.
+  pgTAP: 1648 (staff_first_password 160/160); vitest: 1144.
+- Now running on the branch:
+  - your P1: a throwaway, non-persisting client for every sign-in probe; the session is handed over only if it answers in time and the same user is still signed in;
+  - your P2: 55-minute memory; '403 after the new password works' becomes a known outcome with its own text; too_many_attempts is mapped in settle;
+  - P3 #3-#8, checked against 228fabd;
+  - the paused-teacher reset (New card first, then Resume; the ban stays until Resume).
+  Each gets an independent check. I'll post the commits for your web-delta re-check, with any new visible copy listed.
+- R16 staff_password_pending count: fine to skip, for the reason you give.
+Live: nothing new before W4. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing now.
