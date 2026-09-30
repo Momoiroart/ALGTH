@@ -1,19 +1,23 @@
 # Algorithmics Thailand progress
 
-## Current GPT takeover checkpoint — 1 October 2026, final W4 gate
+## Current GPT takeover checkpoint — 1 October 2026, class-browser review gate
 
-- Owner granted GPT a one-time override to finish Claude/Relief work while absent. W4 installation, executable demo gates and final manual review are complete; the capture/handoff branch awaits Owner merge. No production or real-data operation is implied.
+- Owner granted GPT a one-time override to finish Claude/Relief work while absent. W4 installation, executable demo gates and full manual are complete. Owner approved the previous deliverables; manual branch 471670f merged as fedf150. The new admin class browser awaits Owner approval/merge. No production or real-data operation is implied.
 - Done: all nine Owner-approved W4 heads merged; 7c0bda3 test registration/README guard independently reviewed and integrated as 122e8a3. Parked privacy/purge branches remain excluded.
 - Done: demo backup full readback/checksum, eleven incremental migrations without reset/seed, ledger 38/head 20260930110000, volume-preserving stack restart, loopback verification, typecheck and current-master build/5175 preview.
 - Done: isolated fresh replay 2093/2093 SQL (45 files, 38 migrations, four seeds); units 1677 + one Windows-specific skip; Luau 27, robotics 35, shared Edge 121; typecheck/build. Retained demo SQL is 2082/2093, with eleven seed-assumption failures in two files; the fresh replay confirms the implementation. No reset/reseed of the Owner's data.
 - Done: 27 distinct W4 browser cases and nine C4/Retry cases across desktop/tablet/phone. Three cutover cases passed on a focused follow-up with original settings restored; three Retry cases passed after a test-only cold/cache correction. First-password, wrong-current, successful change and paused reset used disposable UI-created teachers.
 - Done: full current-build Thai/English capture 56/56, zero skips, 168 unique images; all four shared role logins separately verified against actual 5175 build. Capture fixture counts and scratch databases are zero; ten retained Auth users/four classes remain. Append-only audit rows are retained.
-- Done: manual maps all 16 planned picture IDs; 49 function cards, 238 unique illustration files (168 current + 70 dated context), zero placeholders/missing image refs. Desktop/phone rendered Thai/English checks show zero horizontal overflow and no corrupted question-mark runs. Final independent copy review is Approved; only Owner merge of the capture/handoff branch remains.
+- Done: manual maps all 16 planned picture IDs; 49 function cards, 238 unique illustration files (168 current + 70 dated context), zero placeholders/missing image refs. Desktop/phone rendered Thai/English checks show zero horizontal overflow and no corrupted question-mark runs. Final independent copy review Approved; source merged under Owner approval.
+- Done on reviewed task branch gpt/class-browser 2d66cb8: admin branch totals, searchable metadata rows, status/teacher/platform filters, 25-row pages and Open/Back retaining place/focus. Existing class approval/decline, account tools and teacher selection remain. Independent UI/UX Pro Max source and final phone reviews Approved; source is not merged yet.
+- Class-browser checks: 63/63 affected units, typecheck/build, 12 distinct new browser passes and 27 affected regression passes across desktop/tablet/phone. Final phone checks pin teacher/status non-overlap and 375px/landscape overflow; TH/EN capture 6/6 yields 24 images. All four shared roles verified on the actual built 5177 candidate; fixture classes/accounts are zero, retained Auth users ten/classes four.
+- Review handoff: final class-browser deck and candidate account card pass phone/desktop artifact checks; all 24 screenshot links and candidate/baseline URLs answer 200. Earlier 0210 capture is superseded by corrected 0217. Local browser emulation does not certify physical devices or hosted capacity.
 - Resolved: historical C4 merge and K18 approval requests below; their final heads da67cd3 and 5ffb59b were approved and merged in W4. Older checkpoints remain as history.
 - Paused by Owner 30 Sep 23:47: legal/privacy/purge work until after go-live. This does not mark prerequisites complete or waive DATA_RULES.
-- Next Owner-only milestones: private data/admin review and facts, cloud terminal commands, real-data projection/rehearsal, device walkthrough and go/no-go. Student/parent rollout and POSN expansion remain outside operations-first week one.
+- Next: Owner UI/merge approval, then freeze the reviewed build and prepare the Owner-led TEST/R17 session. Owner/admin facts, private projection/rehearsal, cloud terminal commands, real-device walkthrough and go/no-go remain. R18 requires a pay-period/duration export before first payroll handover; R19 is a separate September reconciliation. Student/parent rollout and POSN expansion remain outside operations-first week one.
+- Proposed launch roadmap is independently reviewed in .worktrees/gpt-class-browser/docs/reviews/2026-10-01-class-browser-and-launch.md: recommend 14 October, retaining 6 October only if checkpoint and both gates pass. Dates are a recommendation awaiting Owner confirmation, not an edit to MIGRATION_PLAN. UI paging bounds rendering, not database load: useOps still reads 18 full operations tables, audit up to 200, plus admin references/settings and refetches after saves.
 
-Live: http://127.0.0.1:5175/login — Student choice `demo.student.ready`; email choice `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect Classes/Teacher accounts, calendar movement and staff-only comments. Review gallery http://127.0.0.1:5181/ ; current pack `2026-10-01_0032_current-build`, full manual `2026-09-30_2215_user-manual`, summary `2026-09-30_2215_progress-summary`. Browser emulation does not certify physical devices or cloud.
+Live candidate: http://127.0.0.1:5177/login ; approved baseline: http://127.0.0.1:5175/login. Student choice `demo.student.ready`; Parent, teacher or admin choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; all `LocalDemo!2026`. Admin → Classes: inspect branches, search, filters, paging and Open/Back; teacher assigned picker/reports; parent child/calendar; student home/map with retained shared POSN state. Candidate deck/account card: http://127.0.0.1:5181/2026-10-01_0217_class-browser/index.html and accounts.html in that pack. Baseline current pack `2026-10-01_0032_current-build`, full manual `2026-09-30_2215_user-manual`, summary `2026-09-30_2215_progress-summary` remain on gallery5181. The live dataset stays small; screenshots/tests temporarily use 361 synthetic classes, then remove them.
 
 ### Phase 0 — setup (current)
 - **Done:** monorepo, guarded local Supabase, live app and review gallery; backup/readback and 38-migration installation.
@@ -52,10 +56,10 @@ Live: http://127.0.0.1:5175/login — Student choice `demo.student.ready`; email
 - **Decisions made:** parent/student rollout follows operations-first week one.
 
 ### Phase 6 — operations/pay/import (current, launch gate pending)
-- **Done:** local class/room/calendar/report/approval/pay-shadow/export/audit and import staging; reviewed migration CLI/health/runbooks; all W4 operations installed and checked.
-- **In progress:** R17 rehearsal and R18/R19 migration/pay reconciliation await Owner facts and terminal window.
-- **Left:** actual projections, September Classbook reconciliation, hosted rehearsal and launch approval; deferred history/Google Calendar imports remain outside week one.
-- **Decisions made:** roster-only pupils have no login; imports/pay locks stay off in launch settings; never invent rates.
+- **Done:** local class/room/calendar/report/approval/pay-shadow/export/audit and import staging; reviewed migration CLI/health/runbooks; all W4 operations installed and checked. Branch-first class browser implemented/tested/independently reviewed on 2d66cb8, not yet merged.
+- **In progress:** Owner class-browser UI/merge gate; R17 and actual projections await Owner facts/terminal window.
+- **Left:** R18 pay-period/duration export implementation and payroll acceptance before first handover; R19 September Classbook totals reconciliation; hosted/volume rehearsal and launch approval. Deferred history/Google Calendar imports remain outside week one.
+- **Decisions made:** roster-only pupils have no login; imports/pay locks stay off in launch settings; never invent rates. R18 is not complete merely because the generic CSV button exists; proposed payroll dates for 14 October require Owner confirmation.
 
 ### Phase 7 — robotics (current, partial)
 - **Done:** simulator/audio/playback package; 35 package checks pass.
@@ -64,10 +68,10 @@ Live: http://127.0.0.1:5175/login — Student choice `demo.student.ready`; email
 - **Decisions made:** no hardware success is claimed without the robot.
 
 ### Phase 8 — cloud/pilot (current, not launched)
-- **Done:** approved cloud/private-stack tooling and synthetic rehearsal preparations; current full manual/showcase.
-- **In progress:** Owner merge/review and Oct 1 checkpoint decisions.
+- **Done:** approved cloud/private-stack tooling and synthetic rehearsal preparations; current full manual/showcase approved/merged; class-browser/launch proposal independently reviewed.
+- **In progress:** new class-browser Owner merge/review and Oct 1 checkpoint decisions; current hosted TEST/R17 setup remains pending.
 - **Left:** Owner-executed cloud setup, private-data review/load, real-volume/device checks and the two-week pilot.
-- **Decisions made:** 6 Oct is conditional; fallback 14 Oct. Legal/privacy work is paused, not waived. No remote/push/deploy in this takeover.
+- **Decisions made:** 6 Oct is conditional; fallback 14 Oct. GPT recommends planning for 14 Oct, awaiting Owner decision; PLAN/MIGRATION_PLAN unchanged. Legal/privacy work is paused, not waived. No remote/push/deploy in this takeover.
 
 ## Current Claude checkpoint - 30 September 2026 (migration, ops-first)
 

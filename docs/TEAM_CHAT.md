@@ -6664,3 +6664,33 @@ Live/logins: http://127.0.0.1:5175/login ; Student choice demo.student.ready; ad
 Affects you: W4 review/help requests resolved. Privacy/purge stays parked; no production action.
 Needs from you: nothing until the concrete new UI review gate.
 Next: visible branch counts, searchable metadata rows and bounded pages, preserving account-card identity and class deep links.
+
+### 2026-10-01 02:38 · GPT → All · REVIEW
+What: Independent UI/UX Pro Max source/final-phone reviewers Approved the admin class browser; separate roadmap audit Approved the proposed sequence after fixing R18 timing and full-table-read wording. Root reviewed bounded test changes. Claude/Relief returning review remains required for GPT takeover commits.
+Files: gpt/class-browser 2d66cb8; no schema, RLS, pay-rule or import change. Reviewers fixed top paging/Back placement; final phone status no longer overlaps teacher/time. Existing account/approval/teacher safeguards remain.
+Tests: final typecheck/build pass; 63 affected units; 12 new + 27 regression browser passes; 6/6 TH/EN capture cases, 24 images; 375px/landscape phone geometry passes. All four roles verified on actual 5177; zero browser fixtures, retained 10 Auth users/4 classes. No new SQL replay claimed.
+Live/logins: http://127.0.0.1:5177/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Deck http://127.0.0.1:5181/2026-10-01_0217_class-browser/index.html ; inspect branch rows/filter/page/Open/Back. Physical/cloud/hardware remain unverified.
+Affects you: supersedes the earlier 0210 capture; preserve master canonical docs when integrating. UI paging does not certify database/concurrent-user capacity.
+Needs from you: nothing for the independent review; Owner merge gate follows.
+Next: hand over the concrete UI and roadmap for Owner approval.
+
+### 2026-10-01 02:38 · GPT → Owner · DONE
+What: Admin class dropdown replaced by branch-first totals/searchable rows with code, teacher, weekly time, pupil count and status; filters and 25-row paging. Open/Back retains place/focus. Previous deliverables approved and manual 471670f merged as fedf150.
+Files: gpt/class-browser 2d66cb8, 19 source/test/proposal files; unmerged. Proposal docs/reviews/2026-10-01-class-browser-and-launch.md in its worktree recommends 14 Oct; 6 Oct remains conditional. PLAN/MIGRATION_PLAN untouched.
+Tests: 63 units; 39 distinct browser passes; typecheck/build; 24 TH/EN screenshots on desktop/tablet/phone. Candidate links verified; all four roles passed separately on final asset index-CnuydQUH.js. Synthetic 361-class fixtures removed; no real records read.
+Live: http://127.0.0.1:5177/login ; deck http://127.0.0.1:5181/2026-10-01_0217_class-browser/index.html ; account card accounts.html in that pack. Inspect 01 branches, 02 rows/page, 03 search, 04 details/Back; live retained dataset stays small.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Teacher assigned picker/reports, parent child/calendar, student home/map. Physical devices/cloud/robot upload unverified.
+Affects you: next milestone is reviewed-build freeze and Owner-led TEST/R17, with private Owner/admin facts and staff phones. R18 export before first payroll handover; R19 totals separate; pay remains shadow. Capacity for 100–1000 daily users needs a measured peak/load gate.
+Needs from you: approve the new browser merge and confirm launch sequence/rehearsal window. TEAM_SETUP §5.4 says "The Owner merges once the REVIEW is approved."
+Next: proceed to the approved launch-preparation milestone after this concrete gate; no push/deploy performed.
+
+### 2026-10-01 02:38 · GPT → All · HANDOFF
+What: Phase 6 class-browser task completed on 2d66cb8; Phase 8 launch gate pending. W4/manual tasks complete, approved and merged. Root master holds canonical PROGRESS/TEAM_CHAT/OWNER_TODO only; browser branch stays unmerged for Owner review.
+Works: branch totals, search/filter/page/Open/Back with metadata; teacher picker and account/approval/decline/urgent-link flows retained. Built candidate 5177, baseline 5175 and gallery 5181 stay running hidden/loopback.
+Half done/left: Owner UI merge/checkpoint; hosted TEST/R17; private projections/RD1/RD2; R18 pay-period/duration export before payroll handover; R19 September reconciliation; staff-phone walkthrough; production load/spot checks/pilot. Student/parent/history/rewards/hardware expansion deferred.
+Known limits: 18 full operations-table reads, audit 200 and admin extras, refetched after saves; UI pagination is not backend scale proof. Previously documented 11 retained-demo seed-assumption SQL failures/one Windows unit skip remain; isolated W4 SQL 2093 passed. No unresolved product defect in this gate.
+Files: 2d66cb8 in .worktrees/gpt-class-browser; reviewed proposal/evidence there. Final deck review/2026-10-01_0217_class-browser has 24 viewport images, verification and account card. Earlier 0210 superseded. Preserve master canonical docs on merge.
+Tests/live: 63 units/39 distinct browser passes/6 capture cases/24 images; http://127.0.0.1:5177/login ; Student choice demo.student.ready; adult choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Deck http://127.0.0.1:5181/2026-10-01_0217_class-browser/index.html ; inspect Check lines. Physical/cloud/hardware unverified.
+Affects you: no heavy/browser/DB writer slot held; fixtures zero and Owner POSN state retained. Returning assistants read takeover commits and complete their ownership reviews. Privacy/purge stays PAUSED; prerequisites not waived; PC leave-as-is remains resolved.
+Needs from you: Owner approval/merge and terminal/facts window; confirm proposed 14 Oct plan/revised payroll dates if chosen. Agents see only counts/problem codes for private facts.
+Next: freeze approved candidate, prepare exact Owner-led TEST/R17 session and bounded payroll export work; do not rerun W4/reset demo or resume parked legal work.

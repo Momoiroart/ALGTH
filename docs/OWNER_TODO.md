@@ -2,9 +2,15 @@
 
 Plan: `docs/MIGRATION_PLAN.md` (approved 29 Sep 21:40) · Data rules: `docs/DATA_RULES.md`
 Go-live **Tue 6 Oct** (stretch) · Plan B **Wed 14 Oct** if the Thu 20:00 checkpoint is missed.
-Give private details (names, pay totals) directly to Relief or Claude, **never in TEAM_CHAT**.
+Owner/admin review private details (names, pay totals) locally only; agents receive counts/problem codes, **never real values or TEAM_CHAT copies** (DATA_RULES rule 7).
 
-Current checkpoint, 1 Oct: all nine W4 merges and the eleven incremental demo migrations are installed (38 total); current-master preview is on 5175. Source/unit/database/browser gates pass on their isolated synthetic fixtures; illustrated manual capture is in progress. GPT is finishing the absent assistants' work under the Owner's one-time override.
+Current checkpoint, 1 Oct: all nine W4 merges and the eleven incremental demo migrations are installed (38 total); approved current-master preview is on 5175. Full illustrated manual/showcase passed review and is approved/merged as fedf150. New class-browser candidate 2d66cb8 is ready on 5177, independently reviewed with 63 unit/39 browser passes and 24 screenshots; it awaits your UI/merge approval. GPT continues under the one-time override; no production or real-data action was performed.
+
+- [ ] Review Admin → Classes at http://127.0.0.1:5177/login and the deck http://127.0.0.1:5181/2026-10-01_0217_class-browser/index.html ; approve merging gpt/class-browser 2d66cb8. Inspect branch totals, readable rows, search/filter/page and Open/Back. Candidate account card in the same pack lists all four verified roles.
+- [ ] Confirm the launch recommendation: target 14 Oct; retain 6 Oct only if the 1 Oct checkpoint and both gates pass. Proposal: .worktrees/gpt-class-browser/docs/reviews/2026-10-01-class-browser-and-launch.md . PLAN/MIGRATION_PLAN remain unchanged.
+- [ ] Confirm a TEST/R17 terminal window and remaining class/teacher/slot facts with your admin. R18 pay-period/duration export must be built/accepted before first payroll handover; preserve 9 Oct export/12 Oct handover only for a 6 Oct launch, or confirm revised payroll dates for 14 Oct. R19 September totals reconciliation remains separate; pay stays shadow until accepted.
+
+Candidate/baseline logins: Student choice `demo.student.ready`; Parent, teacher or admin choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; all passwords `LocalDemo!2026`. Teacher: assigned classes/reports; parent: child/calendar; student: home/map. These are local synthetic accounts; cloud and physical-device flows remain unverified.
 
 Owner decision 30 Sep 23:47: **legal/privacy work is paused until after go-live**. Adviser, legal-name/contact, confidentiality and notice items below are parked; old due dates are historical, not an instruction to restart them. They are not marked complete. At the Saturday gate, the Owner must unpause or amend the applicable data rules before a real-data/cloud load; agents cannot waive that prerequisite. PC checks remain resolved by the Owner's leave-as-is choice.
 
