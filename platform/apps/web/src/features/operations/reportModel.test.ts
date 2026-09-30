@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupReports, hasNoPayTemplate, reportableSessions, urgentClassError, reportDisplayStatus } from './reportModel';
+import { attendanceRows, reportComments, groupReports, hasNoPayTemplate, reportableSessions, urgentClassError, reportDisplayStatus } from './reportModel';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -147,5 +147,25 @@ describe('historical report form roster', () => {
     expect(later).toContain('Synthetic Early');
     expect(later).toContain('Synthetic Later');
     expect(later).not.toContain('Synthetic Unrelated');
+  });
+});
+
+describe('R10: attendance rows and review comments', () => {
+  const roster = [{ student_id: 'p1' }, { student_id: 'p2' }, { student_id: 'p3' }];
+  const form = (entries: [string, string][]) => ({
+    getAll: (name: string) => entries.filter(([key]) => key === name).map(([, value]) => value),
+    get: (name: string) => entries.find(([key]) => key === name)?.[1] ?? null,
+  });
+  it('sends who was present and each comment as typed, trimmed, at most 1000 characters', () => {
+    expect(attendanceRows(roster, form([['present', 'p1'], ['present', 'p3'], ['comment-p1', '  Synthetic good work  '], ['comment-p2', 'x'.repeat(1200)]])))
+      .toEqual([{ student_id: 'p1', present: true, comment: 'Synthetic good work' }, { student_id: 'p2', present: false, comment: 'x'.repeat(1000) },
+        { student_id: 'p3', present: true, comment: '' }]);
+  });
+  it("lists a report's comments by pupil name, leaving out empty ones and other reports", () => {
+    const attendance = [{ log_id: 'l1', student_id: 'p1', comment: 'Synthetic one' }, { log_id: 'l1', student_id: 'p2', comment: '  ' },
+      { log_id: 'l2', student_id: 'p3', comment: 'Synthetic other report' }];
+    const profiles = [{ id: 'p1', display_name: 'Demo One' }, { id: 'p2', display_name: 'Demo Two' }];
+    expect(reportComments({ id: 'l1' }, attendance, profiles)).toEqual([{ name: 'Demo One', comment: 'Synthetic one' }]);
+    expect(reportComments({ id: 'l3' }, attendance, profiles)).toEqual([]);
   });
 });

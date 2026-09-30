@@ -1,7 +1,9 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { bangkokDay, bangkokMonth, bangkokMonthBounds, filterCalendarSessions, groupSessionsByDay, isValidCalendarMonth, monthDays, shiftMonth } from './calendarModel';
+import { sessionTypeArgs, canMoveMySession, moveMineArgs, moveMineErrorText, moveMinePanel, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
+import { calendarEn } from '../../i18n/calendar.en';
+import { calendarTh } from '../../i18n/calendar.th';
 import { SessionCalendar } from './SessionCalendar';
 
 describe('Bangkok calendar', () => {
@@ -131,5 +133,164 @@ describe('Bangkok calendar', () => {
     const first = { ...rows[0], id: 'first', starts_at: '2026-09-01T02:00:00Z', ends_at: '2026-09-01T03:00:00Z' };
     const second = { ...rows[0], id: 'second', starts_at: '2026-09-01T10:00:00+07:00', ends_at: '2026-09-01T11:00:00+07:00' };
     expect(groupSessionsByDay([second, first, first], '2026-09').get('2026-09-01')?.map((session) => session.id)).toEqual(['first', 'second']);
+  });
+});
+describe('changing a session (move-then-report)', () => {
+  const now = Date.parse('2026-10-08T05:00:00Z');
+  const past = { id: 'past', status: 'scheduled', starts_at: '2026-10-07T10:00:00Z' };
+  const future = { id: 'future', status: 'scheduled', starts_at: '2026-10-09T10:00:00Z' };
+  it('keeps a future scheduled session changeable before the report check answers', () => {
+    expect(canChangeSession(future, now, undefined)).toBe(true);
+  });
+  it('lets an admin move a past session to the real time while no report is submitted', () => {
+    expect(canChangeSession(past, now, null)).toBe(true);
+  });
+  it('waits for the report check on a past session and refuses one with a report', () => {
+    expect(canChangeSession(past, now, undefined)).toBe(false);
+    expect(canChangeSession(past, now, 'submitted')).toBe(false);
+    expect(canChangeSession(past, now, 'approved')).toBe(false);
+  });
+  it('never offers a cancelled session', () => {
+    expect(canChangeSession({ ...future, status: 'cancelled' }, now, null)).toBe(false);
+    expect(canChangeSession({ ...past, status: 'cancelled' }, now, null)).toBe(false);
+  });
+  it('closes the panel on a known report even for a future session (a device clock behind the server)', () => {
+    expect(canChangeSession(future, now, 'submitted')).toBe(false);
+    expect(canChangeSession(future, now, 'approved')).toBe(false);
+  });
+  it('counts the report check only when it is fresh (Claude 03:13 e92ae0a P3 #1, #4)', () => {
+    expect(freshReport({ isSuccess: true, isFetching: false, data: null })).toBeNull();
+    expect(freshReport({ isSuccess: true, isFetching: false, data: 'submitted' })).toBe('submitted');
+    expect(freshReport({ isSuccess: true, isFetching: true, data: null })).toBeUndefined();
+    expect(freshReport({ isSuccess: false, isFetching: false, data: undefined })).toBeUndefined();
+    expect(canChangeSession(past, now, freshReport({ isSuccess: true, isFetching: true, data: null }))).toBe(false);
+  });
+  it('lets the type change until the report is approved, and waits for a fresh check (R-T)', () => {
+    expect(canChangeSessionType(past, null)).toBe(true);
+    expect(canChangeSessionType(past, 'submitted')).toBe(true);
+    expect(canChangeSessionType(past, 'approved')).toBe(false);
+    expect(canChangeSessionType(past, undefined)).toBe(false);
+    expect(canChangeSessionType({ ...future, status: 'cancelled' }, null)).toBe(false);
+    const fallback = () => 'fallback';
+    for (const copy of [calendarEn, calendarTh]) {
+      expect(typeErrorText({ code: '42501', message: 'Session has an approved log' }, copy, fallback)).toBe(copy.typeApproved);
+      expect(typeErrorText({ message: 'Pay period is locked' }, copy, fallback)).toBe(copy.typeLocked);
+      expect(typeErrorText({ code: '42501', message: 'Session unavailable' }, copy, fallback)).toBe(copy.sessionChanged);
+      expect(typeErrorText({ code: '22023', message: 'Invalid session type' }, copy, fallback)).toBe('fallback');
+    }
+  });
+  it('words the change refusals for a move, in both languages (P3 #2)', () => {
+    const fallback = () => 'fallback';
+    for (const copy of [calendarEn, calendarTh]) {
+      expect(moveErrorText({ code: '42501', message: 'Session has a submitted log' }, copy, fallback)).toBe(copy.moveReportChanged);
+      expect(moveErrorText({ code: '22023', message: 'Teacher unavailable' }, copy, fallback)).toBe(copy.moveTeacherUnavailable);
+      expect(moveErrorText({ code: '22023', message: 'Room unavailable' }, copy, fallback)).toBe(copy.moveRoomUnavailable);
+      expect(moveErrorText({ message: 'Pay period is locked' }, copy, fallback)).toBe(copy.moveLocked);
+      expect(moveErrorText({ code: '22023', message: 'Meeting before cutover' }, copy, fallback)).toBe(copy.moveBeforeCutover);
+      expect(moveErrorText({ code: '42501', message: 'Session unavailable' }, copy, fallback)).toBe(copy.sessionChanged);
+      expect(moveErrorText({ code: '23P01', message: 'conflicting key value' }, copy, fallback)).toBe('fallback');
+      expect(moveErrorText({ message: 'toString' }, copy, fallback)).toBe('fallback');
+    }
+  });
+});
+
+describe('cutoverInputMin (Claude 30 Sep 05:07 P3)', () => {
+  it('gives the cutover line as the minimum only once Starts is changed, and nothing without a readable line', () => {
+    const line = '2026-10-05T17:00:00Z';   // Tue 6 Oct 00:00 in Bangkok
+    expect(bangkokInput(line)).toBe('2026-10-06T00:00');
+    expect(cutoverInputMin(line, '2026-10-01T10:00', null)).toBeUndefined();
+    expect(cutoverInputMin(line, '2026-10-01T10:00', '2026-10-01T10:00')).toBeUndefined();
+    expect(cutoverInputMin(line, '2026-10-01T10:00', '2026-10-02T10:00')).toBe('2026-10-06T00:00');
+    for (const unread of [undefined, null, '', 'not a date', 42]) expect(cutoverInputMin(unread, '2026-10-01T10:00', '2026-10-02T10:00')).toBeUndefined();
+  });
+});
+
+describe('R-M: a teacher moves their own meeting (MIGRATION_PLAN 7.4)', () => {
+  const mine = { id: 's1', status: 'scheduled', teacher_id: 't1', starts_at: '2026-10-08T03:00:00Z', ends_at: '2026-10-08T04:30:00Z' };
+  it('offers the move only on the teacher\'s own scheduled meeting with no submitted or approved report', () => {
+    expect(canMoveMySession(mine, 't1', null)).toBe(true);
+    for (const report of ['submitted', 'approved', undefined] as const) expect(canMoveMySession(mine, 't1', report), String(report)).toBe(false);
+    expect(canMoveMySession(mine, 't2', null)).toBe(false);
+    expect(canMoveMySession(mine, undefined, null)).toBe(false);
+    expect(canMoveMySession({ ...mine, status: 'cancelled' }, 't1', null)).toBe(false);
+  });
+  it('keeps Starts within 7 days of the start, and not before the cutover line when it is known', () => {
+    expect(moveMineRange(mine.starts_at, undefined)).toEqual({ min: '2026-10-01T10:00', max: '2026-10-15T10:00' });
+    expect(moveMineRange(mine.starts_at, '2026-10-05T17:00:00Z')).toEqual({ min: '2026-10-06T00:00', max: '2026-10-15T10:00' });
+    expect(moveMineRange(mine.starts_at, 'not a date')).toEqual({ min: '2026-10-01T10:00', max: '2026-10-15T10:00' });
+  });
+  it('sends the meeting and the new start only, never a length (Claude 07:10 P2 #1)', () => {
+    const form = new Map<string, unknown>([['start', '2026-10-09T17:00'], ['minutes', '480']]);
+    expect(moveMineArgs('s1', form)).toEqual({ p_session: 's1', p_starts_at: '2026-10-09T10:00:00.000Z' });
+  });
+  it("shows the own teacher the panel, the report check, or its Retry, never nothing (Claude 07:10 web P3)", () => {
+    const done = (data: 'submitted' | 'approved' | null) => ({ isSuccess: true, isFetching: false, isError: false, data });
+    const loading = { isSuccess: false, isFetching: true, isError: false, data: undefined };
+    const failed = { isSuccess: false, isFetching: false, isError: true, data: undefined };
+    const who = (userId: string | undefined, over: Partial<{ admin: boolean; unavailable: boolean; classStatus: unknown }> = {}) =>
+      ({ userId, admin: false, unavailable: false, classStatus: 'active', ...over });
+    expect(moveMinePanel(mine, who('t1'), done(null))).toBe('move');
+    expect(moveMinePanel(mine, who('t1', { classStatus: 'paused' }), done(null))).toBe('move');
+    expect(moveMinePanel(mine, who('t1'), loading)).toBe('checking');
+    expect(moveMinePanel(mine, who('t1'), { ...done(null), isFetching: true })).toBe('checking');
+    expect(moveMinePanel(mine, who('t1'), failed)).toBe('retry');
+    expect(moveMinePanel(mine, who('t1'), { ...failed, isFetching: true })).toBe('checking');
+    for (const report of ['submitted', 'approved'] as const) expect(moveMinePanel(mine, who('t1'), done(report)), report).toBeNull();
+    for (const [session, user] of [[mine, 't2'], [mine, undefined], [{ ...mine, status: 'cancelled' }, 't1']] as const)
+      for (const check of [done(null), loading, failed]) expect(moveMinePanel(session, who(user), check)).toBeNull();
+    // The dialog's choice (Claude 08:22 P3): no panel for an admin, while the meeting cannot be read, or for a class that
+    // is neither active nor paused (move_my_session refuses it).
+    for (const over of [{ admin: true }, { unavailable: true }, { classStatus: 'archived' }, { classStatus: undefined }])
+      for (const check of [done(null), loading, failed]) expect(moveMinePanel(mine, who('t1', over), check), JSON.stringify(over)).toBeNull();
+  });
+  it("words a sent report in the teacher's terms, and the rest as the admin's move wording (Claude 08:22 P3)", () => {
+    const copy = { moveReportChanged: 'a', moveTeacherUnavailable: 'b', moveRoomUnavailable: 'c', moveLocked: 'd', moveBeforeCutover: 'e', sessionChanged: 'f',
+      moveTooFar: 'g', moveInvalid: 'h', moveMineReportSent: 'sent' };
+    expect(moveMineErrorText({ code: '42501', message: 'Session has a submitted log' }, copy, () => 'x')).toBe('sent');
+    expect(moveMineErrorText({ code: '22023', message: 'Move too far' }, copy, () => 'x')).toBe('g');
+    expect(moveMineErrorText({ code: '23P01' }, copy, () => 'x')).toBe('x');
+  });
+  it("pins the dialog's copy choices in both languages: no panel for an admin, the teacher's own check error and sent-report words (Claude 09:59 P3 #7)", () => {
+    const done = { isSuccess: true, isFetching: false, isError: false, data: null };
+    const failed = { isSuccess: false, isFetching: false, isError: true, data: undefined };
+    const who = (admin: boolean) => ({ userId: 't1', admin, unavailable: false, classStatus: 'active' });
+    // An admin has 'Change this session' instead, even on a meeting they teach themselves.
+    for (const check of [done, failed]) expect(moveMinePanel(mine, who(true), check)).toBeNull();
+    expect(moveMinePanel(mine, who(false), failed)).toBe('retry');
+    const sent = { code: '42501', message: 'Session has a submitted log' };
+    for (const [copy, checkError, reportSent] of [
+      [calendarEn, 'Could not check its reports. Try again before moving it.',
+        'The report for this meeting has been sent, so it cannot be moved. Ask an admin to return it first. Nothing was saved.'],
+      [calendarTh, 'ตรวจสอบรายงานไม่ได้ โปรดลองอีกครั้งก่อนย้ายคาบเรียน',
+        'รายงานของคาบนี้ส่งไปแล้ว จึงย้ายไม่ได้ ขอให้ผู้ดูแลส่งรายงานกลับมาก่อน ระบบยังไม่ได้บันทึก'],
+    ] as const) {
+      // The teacher's Retry speaks of moving, never of the cancel panel's 'before cancelling'.
+      expect(copy.moveMineCheckError).toBe(checkError);
+      expect(copy.moveMineCheckError).not.toBe(copy.reportCheckError);
+      // A sent report is the admin's to return: the teacher's words, while the admin's move keeps 'submitted meanwhile'.
+      expect(moveMineErrorText(sent, copy, () => 'x')).toBe(reportSent);
+      expect(moveErrorText(sent, copy, () => 'x')).toBe(copy.moveReportChanged);
+      expect(copy.moveReportChanged).not.toBe(reportSent);
+    }
+  });
+  it("words move_my_session's own refusals", () => {
+    const copy = { moveReportChanged: 'a', moveTeacherUnavailable: 'b', moveRoomUnavailable: 'c', moveLocked: 'd', moveBeforeCutover: 'e', sessionChanged: 'f',
+      moveTooFar: 'g', moveInvalid: 'h' };
+    expect(moveErrorText({ code: '22023', message: 'Move too far' }, copy, () => 'x')).toBe('g');
+    expect(moveErrorText({ code: '22023', message: 'Invalid move' }, copy, () => 'x')).toBe('h');
+    expect(moveErrorText({ code: '23P01' }, copy, () => 'x')).toBe('x');
+  });
+});
+
+describe("R-T wiring (Claude 06:21 web #5, #6)", () => {
+  it('sends the meeting, its kind and its pay kind in their own places', () => {
+    const form = new Map<string, string>([['kind', 'intro'], ['payKind', 'IL']]);
+    expect(sessionTypeArgs('s1', form)).toEqual({ p_session: 's1', p_kind: 'intro', p_pay_kind: 'IL' });
+  });
+  it('words the IL refusal, and keeps the other refusals', () => {
+    const copy = { typeApproved: 'a', typeLocked: 'b', sessionChanged: 'c', typeIlMinutes: 'd' };
+    expect(typeErrorText({ code: '22023', message: 'IL needs 60 minutes' }, copy, () => 'x')).toBe('d');
+    expect(typeErrorText({ code: '42501', message: 'Session has an approved log' }, copy, () => 'x')).toBe('a');
+    expect(typeErrorText({ code: '23P01' }, copy, () => 'x')).toBe('x');
   });
 });

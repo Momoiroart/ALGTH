@@ -1,11 +1,17 @@
-import { createElement } from 'react';
+import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../auth/AuthProvider';
 import * as auth from '../auth/AuthProvider';
 import { ClassesTab } from './ClassesTab';
 import type { OpsData } from './useOps';
+import { opsEn } from '../../i18n/ops.en';
+import { opsTh } from '../../i18n/ops.th';
+
+// ClassesTab reads the staff pending list with react-query (C4), inside the app's QueryClientProvider as here.
+const renderWithQuery = (node: ReactElement) => renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() }, node));
 
 // Render the actual workspace with an empty organization rather than a replica model.
 describe('class workspace empty state', () => {
@@ -15,7 +21,7 @@ describe('class workspace empty state', () => {
     courses: [], course_versions: [], lessons: [], modules: [], class_courses: [], class_lesson_access: [],
     lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [],
   } satisfies OpsData;
-  const render = (admin: boolean) => renderToStaticMarkup(createElement(MemoryRouter, {children:createElement(AuthProvider, { locale: 'en', children:
+  const render = (admin: boolean) => renderWithQuery(createElement(MemoryRouter, {children:createElement(AuthProvider, { locale: 'en', children:
     createElement(ClassesTab, { data, admin, run: async () => true }) })}));
   it('allows an admin to create the first class using an available teacher', () => {
     const html = render(true);
@@ -66,7 +72,7 @@ describe('reviewed teacher class controls', () => {
           profile: { id: 'teacher', org_id: 'synthetic-org', display_name: 'Synthetic Teacher', locale, status: 'active' },
         } as ReturnType<typeof auth.useAuth>);
         try {
-          const html = renderToStaticMarkup(createElement(MemoryRouter, { children:
+          const html = renderWithQuery(createElement(MemoryRouter, { children:
             createElement(ClassesTab, { data, admin: false, run: async () => true }) }));
           expect(html).toContain('<h2>Synthetic reviewed class</h2>');
           expect(html).toContain('Synthetic Pupil');
@@ -105,7 +111,7 @@ describe('pending class discovery', () => {
       profile: { id: 'teacher', org_id: 'synthetic-org', display_name: 'Synthetic Teacher', locale: 'en', status: 'active' },
     } as ReturnType<typeof auth.useAuth>);
     try {
-      return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [url], children:
+      return renderWithQuery(createElement(MemoryRouter, { initialEntries: [url], children:
         createElement(ClassesTab, { data, admin, run: async () => true }) }));
     } finally { identity.mockRestore(); }
   };
@@ -130,4 +136,177 @@ describe('pending class discovery', () => {
     expect(html).not.toContain('class="ops-student-actions"');
     expect(html).not.toContain('role="group"');
   });
+});
+
+describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
+  const org = 'synthetic-org';
+  const data = {
+    classes: [
+      { id: 'algo', teacher_id: 'teacher', name: 'Python Start Sat', status: 'active', needs_admin_review: false, learning_platform: 'algonova',
+        code: 'ab123', branch: 'Samyan', weekly_pattern: [{ day: 6, start: '10:00', minutes: 90 }], starts_on: '2026-08-10', ends_on: null, source_ref: 'classdb:ab123' },
+      { id: 'ours', teacher_id: 'teacher', name: 'Luau Lab', status: 'active', needs_admin_review: false, learning_platform: 'ours',
+        code: null, branch: '', weekly_pattern: [], starts_on: null, ends_on: null, source_ref: null },
+    ],
+    profiles: [
+      { id: 'teacher', display_name: 'Synthetic Teacher', status: 'active' },
+      { id: 'roster', display_name: 'Synthetic Roster', status: 'roster_only' },
+      { id: 'paused', display_name: 'Synthetic Paused', status: 'frozen' },
+      { id: 'waiting', display_name: 'Synthetic Waiting', status: 'roster_only' },
+    ],
+    user_roles: [{ user_id: 'teacher', role: 'teacher' }],
+    class_members: [{ class_id: 'algo', student_id: 'roster' }, { class_id: 'algo', student_id: 'paused' }, { class_id: 'ours', student_id: 'waiting' }],
+    student_profiles: [
+      { user_id: 'roster', username: null, must_change_password: true },
+      { user_id: 'paused', username: 'synthetic.paused', must_change_password: false },
+      { user_id: 'waiting', username: null, must_change_password: true },
+    ],
+    courses: [], course_versions: [{ id: 'v1', course_id: 'c1', version: 1, published: true }], lessons: [], modules: [], class_courses: [], class_lesson_access: [],
+    lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [],
+    person_refs: [{ person_id: 'roster', source_ref: 'reg:0123456789abcdef' }, { person_id: 'waiting', source_ref: 'new:fedcba9876543210' }],
+  } satisfies OpsData;
+  const render = (admin: boolean, url: string, locale: 'en' | 'th' = 'en') => {
+    const identity = vi.spyOn(auth, 'useAuth').mockReturnValue({
+      session: { user: { id: 'teacher' } }, locale, roles: [admin ? 'admin' : 'teacher'],
+      profile: { id: 'teacher', org_id: org, display_name: 'Synthetic Teacher', locale, status: 'active' },
+    } as ReturnType<typeof auth.useAuth>);
+    try {
+      return renderWithQuery(createElement(MemoryRouter, { initialEntries: [url], children:
+        createElement(ClassesTab, { data, admin, run: async () => true }) }));
+    } finally { identity.mockRestore(); }
+  };
+  const rowOf = (html: string, name: string) => {
+    const start = html.indexOf(`<th scope="row">${name}`);
+    return html.slice(start, html.indexOf('</tr>', start));
+  };
+
+  it('shows an Algonova class by code, badge, branch, weekly time and dates, without course, lesson or login panels', () => {
+    const html = render(true, '/admin/classes?class=algo');
+    expect(html).toContain('<option value="algo" selected="">ab123 · Python Start Sat</option>');
+    expect(html).toContain('data-status="algonova">Learns on learn.algonova.id</span>');
+    expect(html).toContain(opsEn.algonovaHelp);
+    expect(html).toContain('<strong>ab123</strong>');
+    expect(html).toContain('<span>Samyan</span>');
+    expect(html).toContain('<span>Sat 10:00–11:30</span>');
+    expect(html).toContain('<span>from 10 Aug 2026</span>');
+    for (const hidden of [opsEn.assignCourse, opsEn.createStudents, opsEn.lessonAccess]) expect(html).not.toContain(hidden);
+  });
+  it('keeps the course, lesson and login panels for a class that learns here', () => {
+    const html = render(true, '/admin/classes?class=ours');
+    for (const shown of [opsEn.assignCourse, opsEn.createStudents, opsEn.lessonAccess]) expect(html).toContain(shown);
+    expect(html).not.toContain('data-status="algonova"');
+    expect(html).toContain(`<span>${opsEn.noWeekly}</span>`);
+  });
+  it('shows a pupil without a login as "No login" with a short ref, and offers no account action for them', () => {
+    const row = rowOf(render(true, '/admin/classes?class=algo'), 'Synthetic Roster');
+    expect(row).toContain('<small>reg:012345</small>');
+    expect(row).toContain(`<td>${opsEn.noLogin}</td>`);
+    for (const action of [opsEn.resetPassword, opsEn.parentInvite, opsEn.freeze, opsEn.unfreeze, opsEn.pauseAgain]) expect(row).not.toContain(`>${action}</button>`);
+    expect(row).toContain('>Remove from this class</button>');
+  });
+  it('offers "Pause again" next to "Resume account" for a paused pupil', () => {
+    const row = rowOf(render(true, '/admin/classes?class=algo'), 'Synthetic Paused');
+    expect(row).toContain(`>${opsEn.unfreeze}</button>`);
+    expect(row).toContain(`>${opsEn.pauseAgain}</button>`);
+  });
+  it('lets an admin add a pupil without a login, and pick a no-login pupil from another class by short ref', () => {
+    const html = render(true, '/admin/classes?class=algo');
+    expect(html).toContain(`<summary>${opsEn.addNoLogin}</summary>`);
+    expect(html).toContain('<input required="" maxLength="100" autoComplete="off" name="display_name"/>');
+    expect(html).toContain('<option value="waiting">Synthetic Waiting · new:fedcba · No login</option>');
+    expect(html).not.toContain('<option value="paused">Synthetic Paused');
+  });
+  it('gives a teacher no admin tools, and no account action for a pupil without a login', () => {
+    const html = render(false, '/teach/classes?class=algo');
+    expect(html).not.toContain(opsEn.addNoLogin);
+    expect(html).not.toContain('role="search"');
+    expect(rowOf(html, 'Synthetic Roster')).not.toContain('<button');
+    // No empty action group either (Claude 02:18 R9 P3 #4).
+    expect(rowOf(html, 'Synthetic Roster')).not.toContain('role="group"');
+  });
+  it('offers no reset or invite for a paused pupil, and keeps Pause again secondary with its reason (Claude 02:18 R9 P3 #1, #2)', () => {
+    const row = rowOf(render(true, '/admin/classes?class=algo'), 'Synthetic Paused');
+    for (const action of [opsEn.resetPassword, opsEn.parentInvite]) expect(row).not.toContain(`>${action}</button>`);
+    expect(row).toContain(`>${opsEn.unfreeze}</button>`);
+    expect(row).toMatch(new RegExp(`class="ops-quiet" aria-describedby="([^"]+)">${opsEn.pauseAgain}</button><small id="\\1"`));
+    expect(row).toContain(opsEn.pauseAgainHelp);
+    expect(row.indexOf(opsEn.unfreeze)).toBeLessThan(row.indexOf(opsEn.pauseAgain));
+  });
+  it('searches classes in the page (not the URL) and shows the count', () => {
+    const html = render(true, '/admin/classes');
+    expect(html).toContain(`<div role="search" class="ops-class-finder" aria-label="${opsEn.classFinder}">`);
+    expect(html).toContain('<option value="Samyan">Samyan</option>');
+    expect(html).toContain('Showing 2 of 2 classes');
+  });
+  it('warns against pupil names in the class name and asks for the ops-first fields (th)', () => {
+    const html = render(true, '/admin/classes', 'th');
+    expect(html).toContain(opsTh.classNameHelp);
+    expect(html).toContain(String.raw`pattern="[A-Za-z0-9][A-Za-z0-9._\-]*"`);
+    expect(html).toContain('<option value="Ekkamai">Ekkamai</option>');
+    expect(html).toContain(`<option value="algonova">${opsTh.learnsOnAlgonova}</option>`);
+  });
+});
+
+describe('teacher accounts panel (Claude 30 Sep 03:13 R14 P2 #2)', () => {
+  const data = {
+    classes: [], class_members: [], student_profiles: [], courses: [], course_versions: [], lessons: [], modules: [], class_courses: [],
+    class_lesson_access: [], lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [],
+    profiles: [
+      { id: 'me', display_name: 'Synthetic Admin', status: 'active' },
+      { id: 't-active', display_name: 'Synthetic Teacher A', status: 'active' },
+      { id: 't-paused', display_name: 'Synthetic Teacher B', status: 'frozen' },
+      { id: 'parent', display_name: 'Synthetic Parent', status: 'active' },
+    ],
+    user_roles: [{ user_id: 'me', role: 'admin' }, { user_id: 'me', role: 'teacher' }, { user_id: 't-active', role: 'teacher' },
+      { user_id: 't-paused', role: 'teacher' }, { user_id: 'parent', role: 'parent' }],
+  } satisfies OpsData;
+  const render = (admin: boolean) => {
+    const identity = vi.spyOn(auth, 'useAuth').mockReturnValue({
+      session: { user: { id: 'me' } }, locale: 'en', roles: admin ? ['admin', 'teacher'] : ['teacher'],
+      profile: { id: 'me', org_id: 'synthetic-org', display_name: 'Synthetic Admin', locale: 'en', status: 'active' },
+    } as ReturnType<typeof auth.useAuth>);
+    try {
+      return renderWithQuery(createElement(MemoryRouter, { initialEntries: ['/admin/classes'], children: createElement(ClassesTab, { data, admin, run: async () => true }) }));
+    } finally { identity.mockRestore(); }
+  };
+  const item = (html: string, name: string) => { const start = html.indexOf(`<strong>${name}</strong>`); return html.slice(start, html.indexOf('</li>', start)); };
+  it('lets an admin pause an active teacher, and resume or pause again a paused one, but never their own account', () => {
+    const html = render(true);
+    expect(html).toContain(`<summary>${opsEn.staffAccounts}</summary>`);
+    expect(item(html, 'Synthetic Teacher A')).toContain(`>${opsEn.freeze}</button>`);
+    expect(item(html, 'Synthetic Teacher A')).toContain(`>${opsEn.accountActive}</span>`);
+    const paused = item(html, 'Synthetic Teacher B');
+    expect(paused).toContain(`>${opsEn.unfreeze}</button>`);
+    expect(paused).toContain(`>${opsEn.pauseAgain}</button>`);
+    expect(paused).toContain(opsEn.pauseAgainStaffHelp);
+    expect(item(html, 'Synthetic Admin')).not.toContain('<button');
+    expect(html).not.toContain('<strong>Synthetic Parent</strong>');
+  });
+  it('shows no teacher accounts panel to a teacher', () => {
+    expect(render(false)).not.toContain(opsEn.staffAccounts);
+  });
+});
+
+describe("the class form's teacher select (Claude 09:04 P3 #8)", () => {
+  for (const [locale, copy] of [['en', opsEn], ['th', opsTh]] as const) {
+    it(`puts the paused marker first for the class's paused teacher, as the calendar does (${locale})`, () => {
+      const data = {
+        classes: [{ id: 'c1', teacher_id: 'teacher', name: 'Synthetic class', status: 'active', needs_admin_review: false }],
+        profiles: [{ id: 'teacher', display_name: 'Synthetic Teacher', status: 'frozen' }, { id: 'other', display_name: 'Synthetic Other', status: 'active' }],
+        user_roles: [{ user_id: 'teacher', role: 'teacher' }, { user_id: 'other', role: 'teacher' }, { user_id: 'admin', role: 'admin' }],
+        class_members: [], student_profiles: [],
+        courses: [], course_versions: [], lessons: [], modules: [], class_courses: [], class_lesson_access: [],
+        lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [],
+      } satisfies OpsData;
+      const identity = vi.spyOn(auth, 'useAuth').mockReturnValue({
+        session: { user: { id: 'admin' } }, locale, roles: ['admin'],
+        profile: { id: 'admin', org_id: 'synthetic-org', display_name: 'Synthetic Admin', locale, status: 'active' },
+      } as ReturnType<typeof auth.useAuth>);
+      try {
+        const html = renderWithQuery(createElement(MemoryRouter, { children: createElement(ClassesTab, { data, admin: true, run: async () => true }) }));
+        expect(html).toContain(`<option value="teacher" selected="">${copy.frozen} · Synthetic Teacher</option>`);
+        expect(html).toContain('<option value="other">Synthetic Other</option>');
+        expect(html).not.toContain(`Synthetic Teacher · ${copy.frozen}`);
+      } finally { identity.mockRestore(); }
+    });
+  }
 });

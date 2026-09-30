@@ -8,12 +8,13 @@ import { SessionCalendar } from './SessionCalendar';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { RoomManager } from './RoomManager';
-import { bangkokDay, bangkokMonth, filterCalendarSessions, isValidCalendarMonth, type CalendarFilters } from './calendarModel';
+import { bangkokDay, bangkokInput, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, cutoverInputMin, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, moveErrorText, typeErrorText, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
 import { COURSE_RATES, bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
-import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
+import { friendlyError, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
+import { sessionTeacherOptions, teacherOptionText } from './classFacts';
 
 type RpcError = { code?: string; message?: string };
 type Run = (fn: () => PromiseLike<{ error: RpcError | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
@@ -38,6 +39,17 @@ function useSelectedFilterOption(rows: Row[], id: string, identity: string) {
   return current ?? (previous.identity === identity && previous.row?.id === id ? previous.row : undefined);
 }
 
+/** A meeting's Teacher row: the name, and a Paused badge while that teacher is paused (Claude 07:10 web P3; 09:04 P3 #10). */
+export function MeetingTeacher({ profiles, teacherId, paused }: { profiles: Row[]; teacherId: string; paused: string }) {
+  const teacher = profiles.find((p) => p.id === teacherId);
+  return <>{teacher?.display_name ?? ''}{teacher?.status === 'frozen' && <> <span className="ops-badge" data-status="paused">{paused}</span></>}</>;
+}
+/** The admin's teacher select for a meeting (update_session): sessionTeacherOptions, the paused marker first (09:04 P3 #10). */
+export function MeetingTeacherSelect({ profiles, roles, teacherId, label, paused }: { profiles: Row[]; roles: Row[]; teacherId: string; label: string; paused: string }) {
+  return <label className="ops-field">{label}<select name="teacher" defaultValue={teacherId}>{sessionTeacherOptions(profiles, roles, teacherId).map((p) =>
+    <option key={p.id} value={p.id}>{teacherOptionText(p, paused)}</option>)}</select></label>;
+}
+
 export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthChange, selectedDate: controlledDate, onSelectDate, unavailableText, mutationsDisabled = false, onStaleDialogClosed }: CalendarTabProps) {
   const auth = useAuth();
   const location = useLocation();
@@ -51,6 +63,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const selectedDate = controlledDate ?? localDate;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dialogError, setDialogError] = useState('');
+  // The type panel's own error, shown by its form (Claude 06:21 web #5), not at the top of the dialog.
+  const [typeError, setTypeError] = useState('');
   const [cancelReason, setCancelReason] = useState('');
   const [cancelInvalid, setCancelInvalid] = useState(false);
   const [cancelArmed, setCancelArmed] = useState(false);
@@ -89,7 +103,6 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const changeFilter = (key: keyof CalendarFilters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
   const className = (id: string) => data.classes.find((c) => c.id === id)?.name ?? '';
   const roomName = (id: string | null) => (id && data.rooms.find((r) => r.id === id)?.name) || copy.noRoom;
-  const teacherName = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const courseName = (classId: string) => (data.class_courses ?? []).filter((cc) => cc.class_id === classId)
     .map((cc) => data.courses.find((c) => c.id === cc.course_id)).filter(Boolean)
     .map((c) => c!.title?.[auth.locale] ?? c!.title?.en ?? c!.slug).join(' · ');
@@ -108,7 +121,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const selected = visibleSessions.find((s) => s.id === selectedId);
   const reportStatus = useQuery({
     queryKey: ['calendar-session-report', auth.profile?.org_id, auth.session?.user.id, selected?.id],
-    enabled: admin && !unavailableText && selected?.status === 'scheduled',
+    // Admins read it for any meeting; a teacher for their own, to offer 'Move this session' (R-M).
+    enabled: (admin || (!!selected && selected.teacher_id === auth.session?.user.id)) && !unavailableText && selected?.status === 'scheduled',
     staleTime: 0,
     queryFn: async () => {
       const client = await getSupabaseClient();
@@ -118,6 +132,12 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
       return (result.data?.[0]?.status as 'approved' | 'submitted' | undefined) ?? null;
     },
   });
+  // R-M: the own teacher's 'Move this session' panel, or its report check (checking / Retry).
+  const minePanel = selected ? moveMinePanel(selected, { userId: auth.session?.user.id, admin, unavailable: !!unavailableText,
+    classStatus: data.classes.find((c) => c.id === selected.class_id)?.status }, reportStatus) : null;
+  // What the admin typed in Starts, for the cutover minimum; cleared when another meeting is opened.
+  const [startTyped, setStartTyped] = useState<string | null>(null);
+  useEffect(() => { setStartTyped(null); setTypeError(''); }, [selected?.id]);
   useEffect(() => {
     // Reconnect/refetch can invalidate the selected row. A native modal must not
     // remain open without its content, otherwise it blocks the outside retry.
@@ -126,6 +146,11 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const selectedRoom = selected && data.rooms.find((room) => room.id === selected.room_id);
   const selectedBranch = denseBranchIdentity(selectedRoom?.branch);
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
+  // The cutover line T as the Starts and Ends inputs' minimum (Bangkok wall time) once Starts is changed, so a typo
+  // cannot move a meeting before the switch; update_session refuses it as well (migration 20260930070000).
+  const cutover = data.ops_settings?.find((row) => typeof row.cutover_at === 'string')?.cutover_at;
+  const originalStart = selected ? bangkokInput(selected.starts_at) : '';
+  const cutoverMin = cutoverInputMin(cutover, originalStart, startTyped);
 
   const exportCalendar = () => {
     const mine = filtered.filter((s) => s.status === 'scheduled');
@@ -153,28 +178,70 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           <dl>
             <dt>{denseCopy.classId}</dt><dd>{selected.class_id}</dd>
             <dt>{copy.when}</dt><dd>{formatBangkok(selected.starts_at, auth.locale)} – {formatBangkok(selected.ends_at, auth.locale)}</dd>
-            <dt>{copy.teacher}</dt><dd>{teacherName(selected.teacher_id)}</dd>
+            <dt>{copy.teacher}</dt><dd><MeetingTeacher profiles={data.profiles} teacherId={selected.teacher_id} paused={copy.frozen} /></dd>
             <dt>{copy.room}</dt><dd>{roomName(selected.room_id)}{(selected.room_shared === true || selectedRoom?.allow_shared === true) && <span className="ops-badge calendar-shared-room">{denseCopy.sharedRoom}</span>}</dd>
             <dt>{copy.branch}</dt><dd>{selectedBranch.name ? denseCopy.branchNames[selectedBranch.key] ?? selectedBranch.name : denseCopy.unassigned}</dd>
             <dt>{calendarCopy.course}</dt><dd>{(data.class_courses ?? []).filter((cc) => cc.class_id === selected.class_id).map((cc) => data.courses.find((c) => c.id === cc.course_id)).filter(Boolean).map((c) => c!.title?.[auth.locale] ?? c!.title?.en ?? c!.slug).join(' · ') || '—'}</dd>
             <dt>{copy.minutes}</dt><dd>{Math.round((new Date(selected.ends_at).getTime() - new Date(selected.starts_at).getTime()) / 60000)}</dd>
+            <dt>{calendarCopy.sessionTypePay}</dt><dd>{(copy.kinds as Record<string, string>)[selected.kind] ?? selected.kind} · {(copy.payKinds as Record<string, string>)[selected.pay_kind] ?? selected.pay_kind}</dd>
             <dt>{calendarCopy.sessionStatus}</dt><dd>{calendarCopy.statuses[selected.status] ?? selected.status}</dd>
             <dt>{calendarCopy.classStatus}</dt><dd>{calendarCopy.classStatuses[data.classes.find((c) => c.id === selected.class_id)?.status] ?? ''}</dd>
             {selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
           </dl>
           {unavailableText && <p role="alert" className="ops-flag ops-calendar-dialog-unavailable">{unavailableText}</p>}
           {dialogError && <p ref={dialogErrorElement} tabIndex={-1} role="alert" className="ops-flag">{dialogError}</p>}
-          {admin && selected.status === 'scheduled' && new Date(selected.starts_at).getTime() > now && <fieldset disabled={mutationsDisabled} className="ops-workspace">
+          {minePanel === 'checking' && <p role="status" className="ops-muted">{calendarCopy.checkingReports}</p>}
+          {minePanel === 'retry' && <div role="alert" className="ops-flag"><p>{calendarCopy.moveMineCheckError}</p><button type="button" onClick={() => void reportStatus.refetch()}>{copy.retry}</button></div>}
+          {minePanel === 'move' && <fieldset disabled={mutationsDisabled} className="ops-workspace">
+            <details className="ops-panel"><summary>{calendarCopy.moveMine}</summary>
+              <p className="ops-muted">{calendarCopy.moveMineHelp}</p>
+              <form className="ops-form-grid" key={`mine-${selected.id}`} onSubmit={(e) => {
+                e.preventDefault(); const form = new FormData(e.currentTarget);
+                // R-M: the teacher's own move (the start only), with the admin's move wording plus its own two refusals.
+                dialogAction(() => rpc('move_my_session', moveMineArgs(selected.id, form)),
+                  (error) => moveMineErrorText(error, calendarCopy, (other) => other.code === '23P01' ? copy.conflict : friendlyError(other, copy)));
+              }}>
+                <label className="ops-field">{calendarCopy.start}<input type="datetime-local" name="start" required min={moveMineRange(selected.starts_at, cutover).min} max={moveMineRange(selected.starts_at, cutover).max} defaultValue={bangkokInput(selected.starts_at)} /></label>
+                <button type="submit">{calendarCopy.save}</button>
+              </form></details>
+          </fieldset>}
+          {admin && canChangeSession(selected, now, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.manage}</summary><form className="ops-form-grid" key={selected.id} onSubmit={(e) => {
               e.preventDefault(); const form = new FormData(e.currentTarget);
-              dialogAction(() => rpc('update_session', { p_id: selected.id, p_starts_at: bangkokInputToIso(String(form.get('start'))), p_ends_at: bangkokInputToIso(String(form.get('end'))), p_room: form.get('room') || null, p_teacher: form.get('teacher') }));
+              // Move-specific wording for update_session's refusals (Claude 30 Sep 03:13, e92ae0a P3 #2).
+              dialogAction(() => rpc('update_session', { p_id: selected.id, p_starts_at: bangkokInputToIso(String(form.get('start'))), p_ends_at: bangkokInputToIso(String(form.get('end'))), p_room: form.get('room') || null, p_teacher: form.get('teacher') }),
+                (error) => moveErrorText(error, calendarCopy, (other) => other.code === '23P01' ? copy.conflict : friendlyError(other, copy)));
             }}>
-              <label className="ops-field">{calendarCopy.start}<input type="datetime-local" name="start" required defaultValue={`${bangkokDay(selected.starts_at)}T${new Date(new Date(selected.starts_at).getTime() + 7 * 3600000).toISOString().slice(11, 16)}`} /></label>
-              <label className="ops-field">{calendarCopy.end}<input type="datetime-local" name="end" required defaultValue={`${bangkokDay(selected.ends_at)}T${new Date(new Date(selected.ends_at).getTime() + 7 * 3600000).toISOString().slice(11, 16)}`} /></label>
+              <label className="ops-field">{calendarCopy.start}<input type="datetime-local" name="start" required min={cutoverMin} defaultValue={originalStart} onChange={(e) => setStartTyped(e.currentTarget.value)} /></label>
+              <label className="ops-field">{calendarCopy.end}<input type="datetime-local" name="end" required min={cutoverMin} defaultValue={bangkokInput(selected.ends_at)} /></label>
               <label className="ops-field">{copy.room}<select name="room" defaultValue={selected.room_id ?? ''}><option value="">{copy.noRoom}</option>{data.rooms.filter((r) => r.active || r.id === selected.room_id).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-              <label className="ops-field">{copy.teacher}<select name="teacher" defaultValue={selected.teacher_id}>{data.profiles.filter((p) => p.id === selected.teacher_id || teachers.some((t) => t.id === p.id)).map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}</select></label>
+              <MeetingTeacherSelect profiles={data.profiles} roles={data.user_roles} teacherId={selected.teacher_id} label={copy.teacher} paused={copy.frozen} />
               <button type="submit">{calendarCopy.save}</button>
             </form></details>
+          </fieldset>}
+          {/* R-T (MIGRATION_PLAN 7.3): the type can change until the report is approved. */}
+          {admin && canChangeSessionType(selected, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled} className="ops-workspace">
+            <details className="ops-panel"><summary>{calendarCopy.changeType}</summary>
+              <p className="ops-muted">{calendarCopy.typeHelp}</p>
+              <form className="ops-form-grid" key={`${selected.id}:${selected.kind}:${selected.pay_kind}`} onSubmit={(e) => {
+                e.preventDefault(); const form = new FormData(e.currentTarget);
+                setTypeError('');
+                void run(async () => {
+                  const result = await rpc('set_session_type', sessionTypeArgs(selected.id, form));
+                  if (result.error) {
+                    setTypeError(typeErrorText(result.error, calendarCopy, (other) => friendlyError(other, copy)));
+                    // An approval that raced the change closes the panel: read the report again (web #5).
+                    if (result.error.message === 'Session has an approved log') void reportStatus.refetch();
+                  }
+                  return result;
+                }, undefined, { showFailureMessage: false }).then((ok) => { if (ok) dialog.current?.close(); });
+              }}>
+                <label className="ops-field">{copy.sessionType}<select name="kind" defaultValue={selected.kind}>{Object.entries(copy.kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+                <label className="ops-field">{copy.payKind}<select name="payKind" defaultValue={selected.pay_kind}>{Object.entries(copy.payKinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+                <button type="submit">{calendarCopy.saveType}</button>
+                {typeError && <p role="alert" className="ops-flag ops-form-note">{typeError}</p>}
+              </form>
+            </details>
           </fieldset>}
           {admin && selected.status === 'scheduled' && !unavailableText && (reportStatus.isPending
             ? <p role="status" className="ops-muted">{calendarCopy.checkingReports}</p>

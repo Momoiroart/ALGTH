@@ -69,3 +69,9 @@
 .report-custom-form [aria-invalid='true'] { border: 2px solid var(--report-error); }
 .report-custom-form .ops-flag, .report-field-error { color: var(--report-error); font-size: 14px; font-weight: 500; line-height: 1.6; }
 @media (max-width: 639px) { .report-custom-form { grid-template-columns: minmax(0, 1fr); } .report-custom-open { width: 100%; justify-content: center; } }
+/* R10: per-pupil comments under the attendance boxes, and in the admin's review card. */
+.report-comments { margin: 8px 0; }
+.report-comments textarea { width: 100%; min-height: 44px; font: inherit; }
+.report-comments-review > summary { min-height: 44px; padding: 10px 0; box-sizing: border-box; cursor: pointer; }
+.report-comments-review ul { margin: 6px 0 0; padding-left: 18px; }
+.report-comments-review li { overflow-wrap: anywhere; }
