@@ -1,0 +1,104 @@
+// reset-staff-password (C4, contract K20; Claude's function, reviewed by Relief). An admin gives a teacher a new card:
+// a new temporary password, shown once, which the teacher must replace at the next sign-in (the forced change of
+// change-own-password). For a forgotten password or a lost card; an admin account never gets one here (Owner's (a),
+// 30 Sep: admins are never paused, resumed or reset in the app).
+//
+// Order (every refusal makes no later call; nothing is written before step 5):
+//  0. The card generator (auth-core cardPassword(), 12 characters, DATA_RULES 26) must exist, else 500
+//     server_configuration with no call: cardPassword arrives with relief/migration-edge (58b7c7e).
+//  1. CORS (403 origin_not_allowed; OPTIONS 204), POST only (405), Bearer token verified with getUser (401
+//     authentication_required), JSON (415 json_required, 413 request_too_large, 400 invalid_json).
+//  2. The caller: an active profile holding the admin role in its school, else 403 admin_required. A verified MFA
+//     factor needs an aal2 token (403 mfa_required; ready for Phase 2 TOTP, like change-own-password).
+//  3. The body: exactly {user_id}, a UUID, else 400 invalid_request.
+//  4. The target, read only. One refusal for every case, 403 account_not_eligible, so the reply says nothing about the
+//     account: the caller; no profile in the caller's school; a status other than active (frozen, roster_only); no
+//     teacher role in that school; the admin or the student role in any school; an Auth user without an email (the
+//     card's sign-in name) or banned. A read that fails: 409 operation_failed.
+//  5. mark_staff_password_temporary(p_actor, p_user), BEFORE Auth: it checks the same rules again under the account
+//     lock (42501 -> 403 account_not_eligible), raises profiles.must_change_password and writes account.password_reset,
+//     which also closes any open own-password change. Any other error: 409 operation_failed, and Auth is not called.
+//  6. auth.admin.updateUserById(target, {password: cardPassword()}). Any error, weak_password included: 409
+//     operation_failed. The flag stays raised, which is safe: the old password still signs in and leads to the
+//     password page. GoTrue's admin password update (v2.197.0: api/admin.go -> models.User.UpdatePassword(tx, nil) ->
+//     models.Logout) deletes every auth.sessions row of the user in the same transaction as the new password, and
+//     auth.refresh_tokens rows go with them (ON DELETE CASCADE): no device of the teacher can refresh. An access
+//     token already issued works until it expires (jwt_expiry, at most 1 hour), and the web's flag gate sends that
+//     session to the password page.
+//  7. 200 {ok:true, card:{user_id, email, temporary_password}}, the same card as provision-teacher's. This reply is
+//     the only place the password appears: it is never logged, stored or sent anywhere else.
+// Provider and database messages are never sent back.
+import * as core from './auth-core.mjs';
+import { tokenClaims } from './own-password.mjs';
+
+const { ApiError, requireValue, boundedJson, cors, uuid } = core;
+const checked = result => { if (result.error) throw new ApiError(409, 'operation_failed'); return result.data; };
+const notEligible = condition => requireValue(condition, 403, 'account_not_eligible');
+
+/**
+ * @param client   service-role supabase-js client (getUser, admin API, rpc, from).
+ * @param settings {origins}. `cardPassword` is for the unit tests only: the Edge entry leaves it out, so auth-core's
+ *                 cardPassword() makes every card.
+ */
+export function createStaffResetHandler(client, settings) {
+  const makeCard = settings.cardPassword ?? core.cardPassword;
+  return async request => {
+    let headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+    try {
+      headers = cors(request, settings.origins);
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
+      requireValue(request.method === 'POST', 405, 'method_not_allowed');
+      requireValue(typeof makeCard === 'function', 500, 'server_configuration');
+      const authorization = request.headers.get('authorization') || '';
+      requireValue(/^Bearer [^\s]+$/.test(authorization), 401, 'authentication_required');
+      const token = authorization.slice(7);
+      const identity = await client.auth.getUser(token);
+      requireValue(!identity.error && identity.data?.user?.id, 401, 'authentication_required');
+      const user = identity.data.user;
+      const body = await boundedJson(request);
+
+      // 2. An active admin of a school.
+      const actor = checked(await client.from('profiles').select('id,org_id,status').eq('id', user.id).maybeSingle());
+      requireValue(actor?.status === 'active' && actor.org_id, 403, 'admin_required');
+      const roles = checked(await client.from('user_roles').select('role').eq('user_id', user.id).eq('org_id', actor.org_id));
+      requireValue(Array.isArray(roles), 409, 'operation_failed');
+      requireValue(roles.some(row => row?.role === 'admin'), 403, 'admin_required');
+      const verifiedFactor = Array.isArray(user.factors) && user.factors.some(factor => factor?.status === 'verified');
+      requireValue(!verifiedFactor || tokenClaims(token).aal === 'aal2', 403, 'mfa_required');
+
+      // 3. Exactly {user_id}.
+      const keys = Object.keys(body);
+      requireValue(keys.length === 1 && keys[0] === 'user_id');
+      const target = uuid(body.user_id).toLowerCase();
+
+      // 4. The target, before any write. The database checks the same rules again in step 5.
+      notEligible(target !== user.id.toLowerCase());
+      const person = checked(await client.from('profiles').select('id,org_id,status').eq('id', target).maybeSingle());
+      notEligible(person?.org_id === actor.org_id && person.status === 'active');
+      const targetRoles = checked(await client.from('user_roles').select('role,org_id').eq('user_id', target));
+      requireValue(Array.isArray(targetRoles), 409, 'operation_failed');
+      notEligible(targetRoles.some(row => row?.role === 'teacher' && row.org_id === actor.org_id));
+      notEligible(!targetRoles.some(row => row?.role === 'admin' || row?.role === 'student'));
+      const account = checked(await client.auth.admin.getUserById(target))?.user;
+      requireValue(account?.id === target, 409, 'operation_failed');
+      notEligible(typeof account.email === 'string' && account.email.length > 0);
+      notEligible(!account.banned_until || !(Date.parse(account.banned_until) > Date.now()));
+
+      // 5. The flag first (fail closed).
+      const marked = await client.rpc('mark_staff_password_temporary', { p_actor: user.id, p_user: target });
+      if (marked.error?.code === '42501') throw new ApiError(403, 'account_not_eligible');
+      checked(marked);
+
+      // 6. The new card password. Ends every session of the teacher (see above).
+      const card = makeCard();
+      const updated = await client.auth.admin.updateUserById(target, { password: card });
+      if (updated.error) throw new ApiError(409, 'operation_failed');
+
+      // 7. Shown once.
+      return Response.json({ ok: true, card: { user_id: target, email: account.email, temporary_password: card } }, { headers });
+    } catch (error) {
+      const known = error instanceof ApiError;
+      return Response.json({ error: known ? error.message : 'operation_failed' }, { status: known ? error.status : 500, headers });
+    }
+  };
+}

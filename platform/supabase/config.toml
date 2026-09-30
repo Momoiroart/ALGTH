@@ -398,6 +398,10 @@ verify_jwt = false
 [functions.change-own-password]
 verify_jwt = false
 
+# C4: an admin gives a teacher a new card; verifies the Bearer JWT with Auth.getUser itself.
+[functions.reset-staff-password]
+verify_jwt = false
+
 [analytics]
 # Local Docker log collection is optional for the platform. On this Windows
 # host Vector cannot reach its Docker-log source and restarts continuously.
