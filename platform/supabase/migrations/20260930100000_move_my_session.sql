@@ -8,7 +8,7 @@
 -- - within 7 days of the planned start: the admin's newest start ('session.rescheduled', written by update_session),
 --   else the start before the teacher's first move ('session.moved'), else the start. So moves never add up (07:10
 --   P3), and an admin's new time is the new plan (08:22 P3). Every move writes 'session.moved' with both starts, which
---   also keeps the generator from making the moved-from start again (K18);
+--   also keeps the generator from making the meeting's first planned start again (K18, 09:59 P3 #1);
 -- - both pay periods open, and the cutover line T at both ends: a meeting before T belongs to the old form, so it never
 --   moves into the platform to be reported twice (07:10 P3), and nothing moves to before T;
 -- - the school's scheduling lock first (every session writer's lock order), then the meeting's row, so two moves never
@@ -51,5 +51,5 @@ begin
 end $$;
 revoke all on function public.move_my_session(uuid,timestamptz) from public, anon, authenticated, service_role;
 grant execute on function public.move_my_session(uuid,timestamptz) to authenticated;
--- The planned-start lookups above and the generator's moved-from test, one index entry per move or reschedule.
+-- The planned-start lookups above and the generator's first-planned-start test, one index entry per move or reschedule.
 create index audit_log_session_moves on public.audit_log(org_id,entity_id,id) where action in ('session.moved','session.rescheduled');

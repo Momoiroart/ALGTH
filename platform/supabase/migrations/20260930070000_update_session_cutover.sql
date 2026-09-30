@@ -3,7 +3,8 @@
 -- unreportable ('Meeting before cutover' on the teacher's save). update_session now refuses a new start before T.
 -- The guard applies only when the start changes, so other fields of a meeting before T can still be corrected.
 -- A changed start is also recorded as 'session.rescheduled' {from, to} (Claude 30 Sep 08:22): the generator never makes
--- a moved-from start again, and a teacher's move counts its 7 days from the admin's newest start (move_my_session).
+-- a meeting's first planned start again, and a teacher's move counts its 7 days from the admin's newest start
+-- (move_my_session). An unchanged or null start writes no row.
 -- Body as in 20260928012000_shared_rooms.sql; the new lines are marked. create or replace keeps its grants.
 create or replace function public.update_session(p_id uuid,p_starts_at timestamptz,p_ends_at timestamptz,p_room uuid,p_teacher uuid)
 returns public.sessions language plpgsql security definer set search_path=pg_catalog as $$
