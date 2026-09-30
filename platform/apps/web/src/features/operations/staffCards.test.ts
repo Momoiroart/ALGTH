@@ -26,6 +26,7 @@ describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () =
   });
   it("Retry moves focus once, after its own read: the list's heading when it loaded, else the Retry block (Claude 09:59 P3 #4)", async () => {
     const focus: string[] = [];
+    const busyLog: string[] = [];
     let answer: 'loaded' | 'failed' | 'throws' = 'failed';
     const reads: string[] = [];
     const refetch = async () => {
@@ -34,7 +35,7 @@ describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () =
       return { isSuccess: answer === 'loaded' };
     };
     const retry = (read: () => Promise<{ isSuccess: boolean }>) =>
-      runPendingRetry({ refetch: read, busy: () => undefined, focusFree: () => true, focus: (target) => focus.push(target) });
+      runPendingRetry({ refetch: read, busy: (on) => busyLog.push(`busy ${on}`), focusFree: () => true, focus: (target) => focus.push(target) });
     // Focus waits for the read: nothing moves while it runs.
     let release: (value: { isSuccess: boolean }) => void = () => undefined;
     const running = retry(() => new Promise((resolve) => { release = resolve; }));
@@ -49,10 +50,13 @@ describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () =
     answer = 'loaded';
     await refetch();
     expect(focus).toEqual(['retry', 'retry']);
-    // A Retry that loads goes to the heading; a read that throws is a failed Retry.
+    // A Retry that loads goes to the heading; a read that throws is a failed Retry, and it ends the busy state too, so
+    // the Retry button is not left disabled (Claude 19:04 P3 #5).
     await retry(refetch);
     answer = 'throws';
+    busyLog.length = 0;
     await retry(refetch);
+    expect(busyLog).toEqual(['busy true', 'busy false']);
     expect(focus).toEqual(['retry', 'retry', 'heading', 'retry']);
     expect(reads).toEqual(['failed', 'loaded', 'loaded', 'throws']);
   });
