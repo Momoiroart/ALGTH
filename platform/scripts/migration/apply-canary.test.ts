@@ -452,6 +452,75 @@ describe('R17 P2 canary: sweep-classless (Claude 06:21)', { timeout: 60_000 }, (
   });
 });
 
+// One deletion request for one pupil. E7 answers from removeReplies and every body it gets goes to nologinBodies.
+describe('purge-pupil: one deletion request (Claude 30 Sep 19:47 privacy P2 #2)', { timeout: 60_000 }, () => {
+  const pupil = PEOPLE[0], other = PEOPLE[1], request = ['--request', 'DR-2026-007'];
+  const purge = (extra: string[]) => cliRun(['purge-pupil', ...extra, '--url', url, '--anon-key', 'synthetic-anon-key-000000']);
+  const arm = (reply: unknown) => { removeReplies = [reply]; nologinBodies = []; };
+  const removal = (who = pupil) => ['POST remove-nologin-people', { user_ids: [who], reason: 'request', request: 'DR-2026-007' }];
+  const folder = runFolder('run-purge');
+  afterAll(() => { removeReplies = undefined; });
+
+  it('purges exactly this pupil through E7 with reason request and the DR number, and prints counts only, never the UUID', async () => {
+    mode = 'ok';
+    arm({ ok: true, removed: [pupil], failed: [] });
+    const before = seen.length, files = readdirSync(folder, { recursive: true, encoding: 'utf8' });
+    const result = await purge(['--run', folder, '--user', pupil, ...request]);
+    expect(result).toEqual({ status: 0, out: ['purge.failed 0', 'purge.removed 1', 'ok'], err: [] });
+    expect(JSON.stringify(result)).not.toContain(pupil.slice(-12));
+    expect(nologinBodies).toEqual([removal()]);
+    expect(seen.slice(before)).toEqual(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'POST /functions/v1/remove-nologin-people', 'POST /auth/v1/logout']);
+    // Nothing is written to the run folder.
+    expect(readdirSync(folder, { recursive: true, encoding: 'utf8' })).toEqual(files);
+  });
+  it('reads an upper-case UUID as the lower-case one E7 answers with', async () => {
+    arm({ ok: true, removed: [pupil], failed: [] });
+    expect(await purge(['--run', folder, '--user', pupil.toUpperCase(), ...request])).toEqual({ status: 0, out: ['purge.failed 0', 'purge.removed 1', 'ok'], err: [] });
+    expect(nologinBodies).toEqual([removal()]);
+  });
+  it('refuses a missing or malformed UUID or DR number, or no run, before it signs in', async () => {
+    const before = seen.length;
+    for (const extra of [['--run', folder, ...request], ['--run', folder, '--user', pupil.slice(0, -1), ...request],
+      ['--run', folder, '--user', pupil.replaceAll('-', ''), ...request], ['--run', folder, '--user', `{${pupil}}`, ...request],
+      ['--run', folder, '--user', `${pupil.slice(0, -1)}g`, ...request], ['--run', folder, '--user', `${pupil},${other}`, ...request],
+      ['--run', folder, '--user', pupil], ['--run', folder, '--user', pupil, '--request', 'DR-26-1'],
+      ['--run', folder, '--user', pupil, '--request', 'dr-2026-007'], ['--run', folder, '--user', pupil, '--request', 'DR-2026-0071'],
+      ['--user', pupil, ...request], ['--run', folder, '--user', pupil, ...request, other]])
+      expect(await purge(extra), JSON.stringify(extra)).toEqual({ status: 1, out: [], err: ['error usage'] });
+    expect(seen.length, 'no request reached the target').toBe(before);
+  });
+  it('a failed purge, another pupil or a reply of another shape is not counted as removed; it still signs out', async () => {
+    for (const reply of [{ ok: false, removed: [], failed: [{ id: pupil, code: 'purge_failed' }] },
+      { ok: false, removed: [], failed: [{ id: pupil, code: 'auth_delete_failed' }] }, { ok: true, removed: [other], failed: [] },
+      { ok: true, removed: pupil, failed: [] }, { ok: true }, null, [pupil], mark('reply')]) {
+      arm(reply);
+      const before = seen.length;
+      expect(await purge(['--run', folder, '--user', pupil, ...request]), JSON.stringify(reply))
+        .toEqual({ status: 1, out: ['purge.failed 1', 'purge.removed 0'], err: ['error pupil_not_removed'] });
+      expect(nologinBodies).toEqual([removal()]);
+      expect(seen.slice(before).at(-1)).toBe('POST /auth/v1/logout');
+    }
+  });
+  it('an E7 error or a dropped connection prints its code only, never a count', async () => {
+    for (const [reply, code] of [[raw(500, { error: mark('crash') }), 'edge_failed'], [raw(403, { error: 'admin_required' }), 'admin_required'],
+      [raw(0), 'network_failed']] as [unknown, string][]) {
+      arm(reply);
+      expect(await purge(['--run', folder, '--user', pupil, ...request]), code).toEqual({ status: 1, out: [], err: [`error ${code}`] });
+      expect(nologinBodies).toEqual([removal()]);
+    }
+  });
+  it('refuses a target that carries the real-data marker before E7, and signs out', async () => {
+    arm({ ok: true, removed: [pupil], failed: [] });
+    mode = 'marked';
+    try {
+      const before = seen.length;
+      expect(await purge(['--run', folder, '--user', pupil, ...request])).toEqual({ status: 1, out: [], err: ['error target_marker_found'] });
+      expect(seen.slice(before)).toEqual(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'POST /auth/v1/logout']);
+      expect(nologinBodies).toEqual([]);
+    } finally { mode = 'ok'; }
+  });
+});
+
 describe('nologin-check: E1, E2 and G1 on a live target (Claude 30 Sep 06:50, 08:12)', { timeout: 60_000 }, () => {
   const pupil = PEOPLE[0], leftover = PEOPLE[1], ref = 'new:000000000000c4ec';
   const check = () => cliRun(['nologin-check', '--url', url, '--anon-key', 'synthetic-anon-key-000000']);

@@ -21,6 +21,8 @@ import { readDecisions } from './workbook.ts';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** The Owner's deletion-request number, DR-YYYY-NNN (the runbook's format; E7 and the database check it too). */
+const REQUEST = /^DR-\d{4}-\d{3}$/;
 function options(args: readonly string[], names: readonly string[], flags: readonly string[] = []) {
   try {
     return parseArgs({ args: [...args], strict: true, allowPositionals: false, options: Object.fromEntries([
@@ -437,7 +439,7 @@ export async function sweepOrphansCommand(io: Io, args: readonly string[], place
  */
 export async function sweepClasslessCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
   const values = options(args, ['run', 'request', 'target', 'url', 'anon-key']);
-  if (!/^DR-\d{4}-\d{3}$/.test(values.request ?? '')) throw new MigrationError('usage');
+  if (!REQUEST.test(values.request ?? '')) throw new MigrationError('usage');
   const run = await openRunPlan(values.run, places);
   const { session } = await connect(run.real, values, places, { today: bangkokToday(now), goLive: run.plan.go_live });
   const failed = new Set<string>();
@@ -464,6 +466,39 @@ export async function sweepClasslessCommand(io: Io, args: readonly string[], pla
   counts.add('classless.removed', removed);
   counts.add('classless.failed', failed.size);
   for (const line of counts.lines()) io.out(line);
+}
+
+/**
+ * `purge-pupil --run RUN --user UUID --request DR-YYYY-NNN (--target NAME | --target test | --url URL --anon-key KEY)`:
+ * one deletion request for one pupil (Claude 30 Sep 19:47, privacy pack P2 #2). As the signed-in admin, E7 purges
+ * exactly this pupil with reason 'request' and the Owner's deletion-request number: K19's purge (a pupil without a
+ * login, of the admin's school; a request purge also takes the pupil's class places and attendance marks), then the
+ * Auth user. --run, the targets and the DR format are sweep-classless's: a write, so a listed production target is
+ * allowed only from the day before the run's go-live. A malformed UUID or DR number is refused before sign-in. The
+ * UUID is read in lower case, the form E7 answers with. Counts only, never the UUID: purge.removed 1 and
+ * purge.failed 0 when E7's reply names this pupil as removed; otherwise purge.removed 0, purge.failed 1 and
+ * pupil_not_removed. E7 also names an ID that Auth does not know (its retry rule), so the README has the Owner check
+ * that the profiles row is gone before the parent is told.
+ */
+export async function purgePupilCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
+  const values = options(args, ['run', 'user', 'request', 'target', 'url', 'anon-key']);
+  const user = (values.user ?? '').toLowerCase();
+  if (!UUID.test(user) || !REQUEST.test(values.request ?? '')) throw new MigrationError('usage');
+  const run = await openRunPlan(values.run, places);
+  const { session } = await connect(run.real, values, places, { today: bangkokToday(now), goLive: run.plan.go_live });
+  let reply: unknown;
+  try {
+    reply = await session.edge<unknown>('remove-nologin-people', { user_ids: [user], reason: 'request', request: values.request });
+  } finally {
+    await session.signOut();
+  }
+  // A failed purge, another person or a reply of another shape is not a removal.
+  const removed = removedBy(reply, user);
+  const counts = new Counts();
+  counts.add('purge.removed', removed ? 1 : 0);
+  counts.add('purge.failed', removed ? 0 : 1);
+  for (const line of counts.lines()) io.out(line);
+  if (!removed) throw new MigrationError('pupil_not_removed');
 }
 
 // nologin-check's synthetic pupil. The ref is fixed ('new:' and 16 hex, K11), so a rerun finds a pupil that an earlier

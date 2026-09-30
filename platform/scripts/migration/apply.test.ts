@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkDecisionRows, cutoverCommand, duplicateCodes, healthWhen, nologinCheckCommand, releaseLock, removedBy, roomSharingMismatches, takeLock } from './run-commands.ts';
+import { checkDecisionRows, cutoverCommand, duplicateCodes, healthWhen, nologinCheckCommand, purgePupilCommand, releaseLock, removedBy, roomSharingMismatches, takeLock } from './run-commands.ts';
 import type { Io } from './handler.ts';
 import { chooseTarget } from './targets.ts';
 
@@ -552,6 +552,52 @@ describe('nologin-check: which E7 replies count as removed (Claude 09:04 P3 #2)'
     for (const reply of [{ ok: false, removed: [], failed: [{ id: user, code: 'purge_failed' }] }, { ok: true, removed: [other], failed: [] },
       { removed: user }, { removed: [user.toUpperCase()] }, { removed: null }, { ok: true }, [user], null, user])
       expect(removedBy(reply, user), JSON.stringify(reply)).toBe(false);
+  });
+});
+
+describe("purge-pupil takes sweep-classless's targets and production gate (Claude 30 Sep 19:47 privacy P2 #2)", () => {
+  it("refuses production before the day before the run's go-live and lets it through from then on; a malformed UUID first", async () => {
+    const temp = mkdtempSync(join(tmpdir(), 'migration-purge-'));
+    const places = { originals: join(temp, 'data'), realData: join(temp, 'real'), repo: join(temp, 'repo'), synthetic: [join(temp, 'synthetic')] };
+    // A run folder whose load plan has go-live 2026-10-06 (a Tuesday).
+    const runIn = (folder: string) => {
+      mkdirSync(folder, { recursive: true });
+      const text = JSON.stringify(plan);
+      writeFileSync(join(folder, 'load-plan.json'), text);
+      writeFileSync(join(folder, 'manifest.json'), JSON.stringify({ files: [], ref_key_fingerprint: '00000000000000f1',
+        load_plan_sha256: createHash('sha256').update(text).digest('hex') }));
+      return folder;
+    };
+    try {
+      mkdirSync(places.realData, { recursive: true });
+      writeFileSync(join(places.realData, 'targets.json'), JSON.stringify([
+        { name: 'production', kind: 'production', url: 'https://abcdefghijklmnopqrst.supabase.co', anon_key: 'synthetic-anon-key-000000', project_ref: 'abcdefghijklmnopqrst' },
+        { name: 'real-data', kind: 'real-data', url: 'http://127.0.0.1:55321', anon_key: 'synthetic-anon-key-000000' }]));
+      const folder = runIn(join(places.realData, 'migration', 'run-1'));
+      const io = { out: () => undefined, err: () => undefined } as unknown as Io;
+      const purge = (at: string, target = ['--target', 'production'], run = folder, user = 'a0000000-0000-4000-8000-000000000001') =>
+        purgePupilCommand(io, ['--run', run, '--user', user, '--request', 'DR-2026-007', ...target], places, new Date(at));
+      // Before the day before go-live, Bangkok time: refused before any prompt.
+      for (const at of ['2026-10-04T12:00:00+07:00', '2026-10-04T23:59:59.999+07:00'])
+        await expect(purge(at), at).rejects.toMatchObject({ code: 'target_not_allowed' });
+      // From Monday 00:00 Bangkok on, also long after the load (a later request): it stops at the typed project ref
+      // (no terminal in a test).
+      for (const at of ['2026-10-05T00:00:00.000+07:00', '2026-10-06T12:00:00+07:00', '2026-12-25T12:00:00+07:00'])
+        await expect(purge(at), at).rejects.toMatchObject({ code: 'terminal_required' });
+      // The listed real-data target works on any day; it stops at the credentials prompt.
+      await expect(purge('2026-10-01T12:00:00+07:00', ['--target', 'real-data'])).rejects.toMatchObject({ code: 'terminal_required' });
+      // A real run never takes a typed URL, and a synthetic run never takes a listed target.
+      await expect(purge('2026-10-05T12:00:00+07:00', ['--url', 'http://127.0.0.1:54321', '--anon-key', 'synthetic-anon-key-000000']))
+        .rejects.toMatchObject({ code: 'target_not_allowed' });
+      await expect(purge('2026-10-05T12:00:00+07:00', ['--target', 'production'], runIn(join(places.synthetic[0], 'run-2'))))
+        .rejects.toMatchObject({ code: 'target_not_allowed' });
+      // A malformed UUID or DR number is refused before the target and the prompt, on an allowed day too.
+      await expect(purge('2026-10-05T12:00:00+07:00', ['--target', 'production'], folder, 'a0000000-0000-4000-8000-00000000000')).rejects.toMatchObject({ code: 'usage' });
+      await expect(purgePupilCommand(io, ['--run', folder, '--user', 'a0000000-0000-4000-8000-000000000001', '--request', 'DR-2026-7', '--target', 'production'],
+        places, new Date('2026-10-05T12:00:00+07:00'))).rejects.toMatchObject({ code: 'usage' });
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
   });
 });
 
