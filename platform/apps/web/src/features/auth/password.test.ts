@@ -342,6 +342,8 @@ describe('the staff password change', () => {
       [{ error: 'weak_password', reasons: ['length'] }, 422, 'short'], [{ error: 'weak_password', reasons: ['characters'] }, 422, 'weak'],
       [{ error: 'staff_required' }, 403, 'staffPending'], [{ error: 'mfa_required' }, 403, 'staffPending'],
       [{ error: 'invalid_request' }, 400, 'staffPending'], [{ error: 'active_account_required' }, 403, 'staffPending'],
+      // An admin's new card is on its way to Auth (C4): nothing changed; Save again first tests the new password.
+      [{ error: 'try_again' }, 409, 'staffPending'],
     ] as const) {
       const fake = staffClient({ invokes: [{ data: null, error: edgeReply(body, status) }] });
       expect(await problemOfOwn(changeOwnPassword(fake.getClient, user, card, chosen)), body.error).toBe(problem);

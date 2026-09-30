@@ -14,10 +14,13 @@
 //  3. A verified MFA factor needs an aal2 token (403 mfa_required; ready for Phase 2 TOTP).
 //  4. The new password: under 10 characters 422 {error:'weak_password', reasons:['length']}; over 72 UTF-8 bytes or a
 //     control character U+0000-U+001F 400 invalid_request; equal to the current one 422 same_password.
-//  5. own_password_gate: 42501 -> 403 staff_required; per person in 15 minutes, 5 wrong current passwords or 10 tries
-//     in all (wrong current passwords and started changes) -> 429 too_many_attempts. It also says whether a change is
-//     OPEN: started by this function (just before its Auth update) within the hour, and not recorded, failed or reset
-//     since (migration 20260930050000).
+//  5. own_password_gate: 42501 -> 403 staff_required; per person in 15 minutes and since the newest admin reset, 5
+//     wrong current passwords or 10 tries in all (wrong current passwords and started changes) -> 429
+//     too_many_attempts; an admin's reset still PENDING (reset-staff-password has not confirmed its Auth update yet,
+//     at most 10 minutes) -> 409 try_again, because the password the card replaces may still pass step 6; a reply of
+//     another shape -> 409 operation_failed. It also says whether a change is OPEN: started by this function (just
+//     before its Auth update) within the hour, and not recorded, failed or reset since; and names the newest reset
+//     (migration 20260930050000).
 //  6. The current password, checked by a password sign-in on a NEW anon client per check (never persisted, never
 //     refreshed, never shared between requests), which must return the caller; that session is signed out (scope
 //     local) in a finally. GoTrue 429 -> 429 too_many_attempts; anything but a right or wrong password -> 409
@@ -25,7 +28,9 @@
 //     way, because a correct one means the reply of that change was lost (go to 8: the resend). Otherwise one
 //     own_password_refused row, counted by the gate (also when that second check got GoTrue's 429), then 403
 //     current_password_incorrect (429 after a 429; 409 if the row cannot be written).
-//  7. own_password_change_started opens the change (409 if it cannot be written; Auth is then not called), then
+//  7. own_password_change_started(caller, the gate's reset) opens the change (409 if it cannot be written; Auth is then
+//     not called). 55000 -> 409 try_again: an admin reset the password after the gate, so the check of 6 may have
+//     passed with the password the card replaces, and this change must not race the card in Auth. Then
 //     auth.admin.updateUserById(caller, {password}). weak_password -> own_password_change_failed (best effort; it
 //     closes the change) and 422 with the reasons limited to length, characters and pwned (the provider's message is
 //     never passed on); any other error -> 409 operation_failed, and the change stays open because Auth may have
@@ -106,8 +111,11 @@ export function createOwnPasswordHandler(client, settings) {
       // 5. The gate.
       const gate = await client.rpc('own_password_gate', { p_user: user.id });
       if (gate.error?.code === '42501') throw new ApiError(403, 'staff_required');
-      if (gate.error || typeof gate.data?.allowed !== 'boolean') throw new ApiError(409, 'operation_failed');
+      if (gate.error || typeof gate.data?.allowed !== 'boolean' || typeof gate.data.reset_pending !== 'boolean'
+        || !(gate.data.reset === null || (Number.isSafeInteger(gate.data.reset) && gate.data.reset > 0))) throw new ApiError(409, 'operation_failed');
       requireValue(gate.data.allowed, 429, 'too_many_attempts');
+      // An admin's reset is still on its way to Auth: no change may start until it has landed (at most 10 minutes).
+      requireValue(!gate.data.reset_pending, 409, 'try_again');
 
       // 6. The current password. A staff Auth user always has an email (provision-teacher creates it with one).
       requireValue(typeof user.email === 'string' && user.email.length > 0, 409, 'operation_failed');
@@ -146,7 +154,10 @@ export function createOwnPasswordHandler(client, settings) {
 
       // 7. The change itself, opened in the database first. Nothing else in the database moves unless Auth succeeds.
       if (!resend) {
-        checked(await client.rpc('own_password_change_started', { p_user: user.id }));
+        // The gate's reset: a newer (or pending) one means an admin reset the password after the gate (55000).
+        const started = await client.rpc('own_password_change_started', { p_user: user.id, p_reset: gate.data.reset });
+        if (started.error?.code === '55000') throw new ApiError(409, 'try_again');
+        checked(started);
         const updated = await client.auth.admin.updateUserById(user.id, { password: next });
         if (updated.error) {
           if (updated.error.code === 'weak_password' || updated.error.name === 'AuthWeakPasswordError') {

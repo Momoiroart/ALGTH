@@ -89,6 +89,9 @@ try {
  check(r.status===200&&r.data.ok===true&&r.data.card?.user_id===teacherId&&r.data.card?.email===address&&/^[A-HJ-NP-Z2-9]{12}$/.test(newCard??''),'the admin resets the teacher: 200 with a 12-character card');
  check(await flag()===true,'the reset raised the flag (mark_staff_password_temporary)');
  check(JSON.stringify((await rows('account.password_reset')).map(row=>row.detail))==='[{}]','one reset row, IDs only');
+ const resets=await service.from('audit_log').select('id,action,detail').in('action',['account.password_reset','account.password_reset_done']).eq('entity_id',teacherId).order('id');
+ check(!resets.error&&resets.data.length===2&&resets.data[1].action==='account.password_reset_done'&&resets.data[1].detail?.reset===resets.data[0].id,
+  'the card reached Auth: one done row naming the reset, so the reset is no longer pending');
  check(!(await signIn(address,chosen)).ok,'the chosen password no longer signs in');
  const afterReset=await again.c.auth.refreshSession();check(!!afterReset.error,'the teacher session cannot refresh after the reset (GoTrue ended every session)');
  const fresh=await signIn(address,newCard);check(fresh.ok,'the new card signs in');

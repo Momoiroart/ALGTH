@@ -4,9 +4,9 @@
 // 30 Sep: admins are never paused, resumed or reset in the app).
 //
 // Order (every refusal makes no later call; nothing is written before step 5):
-//  0. The card generator (auth-core cardPassword(), 12 characters, DATA_RULES 26) must exist, else 500
-//     server_configuration with no call: cardPassword arrives with relief/migration-edge (58b7c7e).
-//  1. CORS (403 origin_not_allowed; OPTIONS 204), POST only (405), Bearer token verified with getUser (401
+//  1. CORS (403 origin_not_allowed; OPTIONS 204), POST only (405). Then, on every POST, the card generator (auth-core
+//     cardPassword(), 12 characters, DATA_RULES 26) must exist, else 500 server_configuration with no call:
+//     cardPassword arrives with relief/migration-edge (58b7c7e). Then the Bearer token verified with getUser (401
 //     authentication_required), JSON (415 json_required, 413 request_too_large, 400 invalid_json).
 //  2. The caller: an active profile holding the admin role in its school, else 403 admin_required. A verified MFA
 //     factor needs an aal2 token (403 mfa_required; ready for Phase 2 TOTP, like change-own-password).
@@ -16,17 +16,27 @@
 //     teacher role in that school; the admin or the student role in any school; an Auth user without an email (the
 //     card's sign-in name) or banned. A read that fails: 409 operation_failed.
 //  5. mark_staff_password_temporary(p_actor, p_user), BEFORE Auth: it checks the same rules again under the account
-//     lock (42501 -> 403 account_not_eligible), raises profiles.must_change_password and writes account.password_reset,
-//     which also closes any open own-password change. Any other error: 409 operation_failed, and Auth is not called.
+//     lock (42501 -> 403 account_not_eligible). One password operation per account at a time: while an own-password
+//     change of the teacher started within the last 10 minutes is still open, its Auth update may be in flight, so the
+//     reset is refused with 55006 -> 409 try_again and nothing is written (the admin presses New card again shortly).
+//     Otherwise it raises profiles.must_change_password, writes account.password_reset (which also closes an older
+//     open change) and returns that row's ID: the reset is PENDING, and change-own-password starts no change, until
+//     step 6b (or for at most 10 minutes). Any other error, or no ID: 409 operation_failed, and Auth is not called.
 //  6. auth.admin.updateUserById(target, {password: cardPassword()}). Any error, weak_password included: 409
 //     operation_failed. The flag stays raised, which is safe: the old password still signs in and leads to the
-//     password page. GoTrue's admin password update (v2.197.0: api/admin.go -> models.User.UpdatePassword(tx, nil) ->
+//     password page, where the change waits (409 try_again) until the reset stops being pending (10 minutes) or a new
+//     card succeeds. GoTrue's admin password update (v2.197.0: api/admin.go -> models.User.UpdatePassword(tx, nil) ->
 //     models.Logout) deletes every auth.sessions row of the user in the same transaction as the new password, and
 //     auth.refresh_tokens rows go with them (ON DELETE CASCADE): no device of the teacher can refresh. An access
 //     token already issued works until it expires (jwt_expiry, at most 1 hour), and the web's flag gate sends that
 //     session to the password page.
+//  6b. staff_password_reset_done(p_actor, p_user, <the ID>), best effort: account.password_reset_done {reset: <ID>},
+//     which ends the pending state (and shows in the audit that the card reached Auth). If it fails, the card is still
+//     the password: the reply is still 200, and the teacher's forced change waits until the 10 minutes are over.
 //  7. 200 {ok:true, card:{user_id, email, temporary_password}}, the same card as provision-teacher's. This reply is
 //     the only place the password appears: it is never logged, stored or sent anywhere else.
+// Known limit: two admins pressing New card for the same teacher at the same moment both get a card, and only the card
+// of the later Auth update works.
 // Provider and database messages are never sent back.
 import * as core from './auth-core.mjs';
 import { tokenClaims } from './own-password.mjs';
@@ -84,15 +94,20 @@ export function createStaffResetHandler(client, settings) {
       notEligible(typeof account.email === 'string' && account.email.length > 0);
       notEligible(!account.banned_until || !(Date.parse(account.banned_until) > Date.now()));
 
-      // 5. The flag first (fail closed).
+      // 5. The flag first (fail closed). A change of the teacher's own still on its way to Auth: try again shortly.
       const marked = await client.rpc('mark_staff_password_temporary', { p_actor: user.id, p_user: target });
       if (marked.error?.code === '42501') throw new ApiError(403, 'account_not_eligible');
-      checked(marked);
+      if (marked.error?.code === '55006') throw new ApiError(409, 'try_again');
+      const reset = checked(marked);
+      requireValue(Number.isSafeInteger(reset) && reset > 0, 409, 'operation_failed');
 
       // 6. The new card password. Ends every session of the teacher (see above).
       const card = makeCard();
       const updated = await client.auth.admin.updateUserById(target, { password: card });
       if (updated.error) throw new ApiError(409, 'operation_failed');
+
+      // 6b. The card reached Auth: the reset is no longer pending (best effort; see above).
+      try { await client.rpc('staff_password_reset_done', { p_actor: user.id, p_user: target, p_reset: reset }); } catch { /* best effort */ }
 
       // 7. Shown once.
       return Response.json({ ok: true, card: { user_id: target, email: account.email, temporary_password: card } }, { headers });

@@ -13,6 +13,7 @@ const orgB = '22222222-2222-4222-8222-222222222222';
 const teacherEmail = 'synthetic.teacher@example.test';
 const origins = 'http://127.0.0.1:5175';
 const cards = ['RESETCARD234', 'RESETCARD567']; // what the fake generator hands out, in order
+const resetId = 41; // the account.password_reset row ID that mark_staff_password_temporary returns
 const jwt = claims => `x.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.y`;
 const token = jwt({ sub: admin, aal: 'aal1' });
 const replies = []; // every body sent back, checked for passwords at the end
@@ -35,7 +36,8 @@ const request = (body = { user_id: teacher }, { headers = {}, method = 'POST', r
  */
 function fixture({
   authError = false, user = {}, profiles = {}, roles = {}, readError = null, account = {}, accountResult = null,
-  mark = { data: null, error: null }, update = { data: { user: { id: teacher } }, error: null }, cardPassword = 'fake',
+  mark = { data: resetId, error: null }, update = { data: { user: { id: teacher } }, error: null }, cardPassword = 'fake',
+  done = { data: null, error: null },
 } = {}) {
   const calls = []; let issued = 0;
   const people = { [admin]: { id: admin, org_id: orgA, status: 'active' }, [teacher]: { id: teacher, org_id: orgA, status: 'active' }, ...profiles };
@@ -51,7 +53,12 @@ function fixture({
         updateUserById: async (who, attributes) => { calls.push(['update', who, attributes]); return update; },
       },
     },
-    rpc: async (name, args) => { calls.push(['rpc', name, args]); return name === 'mark_staff_password_temporary' ? mark : { error: { message: 'unknown' } }; },
+    rpc: async (name, args) => {
+      calls.push(['rpc', name, args]);
+      if (name === 'mark_staff_password_temporary') return mark;
+      if (name === 'staff_password_reset_done') { if (done === 'throw') throw new Error('private'); return done; }
+      return { error: { message: 'unknown' } };
+    },
     from: table => {
       const filters = {};
       const result = () => {
@@ -84,7 +91,7 @@ async function run(f, req = request()) {
 const names = calls => calls.map(call => call[0] === 'rpc' ? call[1] : call[0] === 'from' ? `from:${call[1]}` : call[0]);
 const noWrite = calls => !calls.some(call => call[0] === 'rpc' || call[0] === 'update' || call[0] === 'card');
 
-test('the happy path, in the exact order: caller, body, target reads, the flag, the card, Auth; the card is returned once', async () => {
+test('the happy path, in the exact order: caller, body, target reads, the flag, the card, Auth, done; the card is returned once', async () => {
   const f = fixture();
   const { status, body, response, text } = await run(f);
   assert.equal(status, 200);
@@ -99,6 +106,7 @@ test('the happy path, in the exact order: caller, body, target reads, the flag, 
     ['rpc', 'mark_staff_password_temporary', { p_actor: admin, p_user: teacher }],
     ['card'],
     ['update', teacher, { password: cards[0] }],
+    ['rpc', 'staff_password_reset_done', { p_actor: admin, p_user: teacher, p_reset: resetId }],
   ]);
 });
 
@@ -133,8 +141,8 @@ test('the card generator: without one the function refuses with no call; the def
     // relief/migration-edge is merged: 12 characters from the card alphabet, one generated per reset.
     assert.equal(r.status, 200);
     assert.match(r.body.card.temporary_password, /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{12}$/);
-    assert.deepEqual(names(f.calls).slice(-2), ['mark_staff_password_temporary', 'update']);
-    assert.equal(f.calls.at(-1)[2].password, r.body.card.temporary_password);
+    assert.deepEqual(names(f.calls).slice(-3), ['mark_staff_password_temporary', 'update', 'staff_password_reset_done']);
+    assert.equal(f.calls.find(call => call[0] === 'update')[2].password, r.body.card.temporary_password);
   } else {
     // Before relief/migration-edge (58b7c7e) is merged, auth-core has no cardPassword: fail closed, nothing called.
     assert.deepEqual([r.status, r.body], [500, { error: 'server_configuration' }]);
@@ -142,6 +150,14 @@ test('the card generator: without one the function refuses with no call; the def
   }
   f = fixture({ cardPassword: 'not a function' });
   assert.deepEqual([(await run(f)).status, f.calls], [500, []], 'a setting that is not a function is refused too');
+  // The generator is checked on every POST, after CORS, OPTIONS and the method (none of which calls anything).
+  f = fixture({ cardPassword: 'not a function' });
+  let other = await run(f, request(undefined, { method: 'OPTIONS', headers: { origin: origins } }));
+  assert.deepEqual([other.status, f.calls], [204, []], 'a preflight is still answered');
+  other = await run(f, request(undefined, { method: 'GET' }));
+  assert.deepEqual([other.status, other.body, f.calls], [405, { error: 'method_not_allowed' }, []], 'a GET is still 405');
+  other = await run(f, request(undefined, { headers: { origin: 'http://127.0.0.1:5175.evil' } }));
+  assert.deepEqual([other.status, other.body, f.calls], [403, { error: 'origin_not_allowed' }, []], 'a foreign origin is still 403');
 });
 
 test('a malformed request body is refused after getUser and before any read', async () => {
@@ -244,20 +260,34 @@ test('a target read that fails is 409 operation_failed with no write', async () 
   }
 });
 
-test('the flag comes first: a 42501 from the database is 403 account_not_eligible, any other error 409; Auth is never called', async () => {
+test('the flag comes first: 42501 is 403 account_not_eligible, 55006 (a change in flight) 409 try_again, any other error or no reset ID 409; Auth is never called', async () => {
   for (const [mark, status, error] of [
     [{ data: null, error: { code: '42501', message: 'Account access denied' } }, 403, 'account_not_eligible'],
+    [{ data: null, error: { code: '55006', message: 'Password change in progress' } }, 409, 'try_again'],
     [{ data: null, error: { code: 'XX000', message: 'private' } }, 409, 'operation_failed'],
     [{ data: null, error: { code: '40P01', message: 'private' } }, 409, 'operation_failed'],
+    [{ data: null, error: null }, 409, 'operation_failed'],
+    [{ data: '41', error: null }, 409, 'operation_failed'],
+    [{ data: 0, error: null }, 409, 'operation_failed'],
+    [{ data: 4.5, error: null }, 409, 'operation_failed'],
   ]) {
     const f = fixture({ mark }); const r = await run(f);
-    assert.deepEqual([r.status, r.body], [status, { error }], mark.error.code);
-    assert.deepEqual(names(f.calls).slice(-2), ['getUserById', 'mark_staff_password_temporary']);
+    const label = mark.error?.code ?? JSON.stringify(mark.data);
+    assert.deepEqual([r.status, r.body], [status, { error }], label);
+    assert.deepEqual(names(f.calls).slice(-2), ['getUserById', 'mark_staff_password_temporary'], label);
     assert.ok(!names(f.calls).includes('update') && !names(f.calls).includes('card'), 'no card and no Auth update');
   }
 });
 
-test('an Auth update error after the flag is 409 operation_failed, with no card in the reply; the flag stays raised', async () => {
+test('the done record is best effort: when it fails or throws, the card is still the password and is still returned', async () => {
+  for (const done of [{ data: null, error: { code: '22023', message: 'Unknown password reset' } }, 'throw']) {
+    const f = fixture({ done }); const r = await run(f);
+    assert.deepEqual([r.status, r.body], [200, { ok: true, card: { user_id: teacher, email: teacherEmail, temporary_password: cards[0] } }], String(done));
+    assert.deepEqual(names(f.calls).slice(-3), ['card', 'update', 'staff_password_reset_done']);
+  }
+});
+
+test('an Auth update error after the flag is 409 operation_failed, with no card in the reply; the flag stays raised and no done row is written', async () => {
   for (const update of [
     { data: { user: null }, error: { name: 'AuthWeakPasswordError', code: 'weak_password', status: 422, message: 'private provider text', reasons: ['pwned'] } },
     { data: { user: null }, error: { name: 'AuthApiError', status: 500, message: 'private provider text' } },
@@ -282,7 +312,9 @@ test('no reply but the success carries the card, no reply carries a provider mes
   const withCard = replies.filter(text => cards.some(card => text.includes(card)));
   for (const text of withCard) assert.equal(JSON.parse(text).ok, true, 'only a 200 carries a card');
   for (const text of replies) {
-    for (const secret of ['private', 'chosen-by-admin', 'Account access denied']) assert.ok(!text.includes(secret), `${secret} in ${text}`);
+    for (const secret of ['private', 'chosen-by-admin', 'Account access denied', 'Password change in progress', 'Unknown password reset']) {
+      assert.ok(!text.includes(secret), `${secret} in ${text}`);
+    }
   }
   for (const line of consoleLines) {
     for (const card of cards) assert.ok(!line.includes(card), 'a card password was logged');

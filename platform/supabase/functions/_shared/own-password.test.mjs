@@ -10,6 +10,9 @@ const org = '22222222-2222-4222-8222-222222222222';
 const email = 'synthetic.teacher@example.test';
 const origins = 'http://127.0.0.1:5175';
 const card = 'SYNTHCARD234'; const chosen = 'garden-river-lamp'; const other = 'window-cloud-tree';
+const lastReset = 7; // the newest account.password_reset row ID the gate names
+// A gate reply: allowed, not pending, an earlier reset recorded as done; `extra` overrides.
+const gateReply = (extra = {}) => ({ data: { allowed: true, must_change: true, change_open: false, reset_pending: false, reset: lastReset, ...extra } });
 const jwt = claims => `x.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.y`;
 const token = jwt({ sub: id, aal: 'aal1' });
 const replies = []; // every body sent back, checked for passwords at the end
@@ -32,7 +35,7 @@ const request = (body = { current_password: card, new_password: chosen }, { head
  * 'ok' (the caller), 'wrong', 'busy' (429), 'other-user', 'error' (a 500), 'throw' (network).
  */
 function fixture({
-  authError = false, user = {}, status = 'active', roles = ['teacher'], gate = { data: { allowed: true, must_change: true, change_open: false } },
+  authError = false, user = {}, status = 'active', roles = ['teacher'], gate = gateReply(),
   passwords = { [card]: 'ok' }, update = { data: { user: { id } } }, changed = { data: true }, refused = { data: null },
   started = { data: null }, failed = { data: null }, signOut = { data: null, error: null },
 } = {}) {
@@ -107,7 +110,7 @@ test('the happy path, in the exact order: staff check, gate, current password (t
     ['getUser', true], ['from', 'profiles'], ['from', 'user_roles'],
     ['rpc', 'own_password_gate', { p_user: id }],
     ['signIn', 0, 'card'], ['signOutCheck', 0, 'local'],
-    ['rpc', 'own_password_change_started', { p_user: id }],
+    ['rpc', 'own_password_change_started', { p_user: id, p_reset: lastReset }],
     ['update', id, ['password']],
     ['rpc', 'own_password_changed', { p_user: id }],
     ['signOutOthers', true, 'others'],
@@ -198,18 +201,43 @@ test('the new password is checked before any other call: 9 characters, 73 bytes,
   const f = fixture(); assert.equal((await run(f, request({ current_password: card, new_password: 'a'.repeat(72) }))).status, 200, '72 bytes pass');
 });
 
-test('the gate: a non-staff answer is 403, 5 refusals are 429, any other failure 409; no password is checked', async () => {
-  for (const [gate, status, error] of [
+test('the gate: a non-staff answer is 403, 5 refusals are 429, a pending reset 409 try_again, any other failure or shape 409; no password is checked', async () => {
+  for (const [gate, status, error, label = error] of [
     [{ error: { code: '42501', message: 'Staff account required' } }, 403, 'staff_required'],
-    [{ data: { allowed: false, must_change: true } }, 429, 'too_many_attempts'],
+    [gateReply({ allowed: false }), 429, 'too_many_attempts'],
+    [gateReply({ allowed: false, reset_pending: true }), 429, 'too_many_attempts', 'blocked and pending'],
+    // An admin's reset has not reached Auth yet: the password it replaces may still pass the check.
+    [gateReply({ reset_pending: true }), 409, 'try_again'],
+    [gateReply({ reset_pending: true, change_open: true }), 409, 'try_again', 'pending with an open change (no resend either)'],
     [{ error: { code: 'XX000', message: 'private' } }, 409, 'operation_failed'],
-    [{ data: null }, 409, 'operation_failed'],
+    [{ data: null }, 409, 'operation_failed', 'no data'],
+    [{ data: { allowed: true, must_change: true, change_open: false } }, 409, 'operation_failed', 'no reset fields (an older database)'],
+    [gateReply({ reset_pending: 'false' }), 409, 'operation_failed', 'reset_pending not a boolean'],
+    [gateReply({ reset: '7' }), 409, 'operation_failed', 'reset a string'],
+    [gateReply({ reset: 0 }), 409, 'operation_failed', 'reset 0'],
+    [gateReply({ reset: 7.5 }), 409, 'operation_failed', 'reset not an integer'],
+    [gateReply({ reset: undefined }), 409, 'operation_failed', 'reset missing'],
   ]) {
     const f = fixture({ gate }); const r = await run(f);
-    assert.deepEqual([r.status, r.body], [status, { error }], error);
-    assert.deepEqual(names(f.calls), ['getUser', 'from', 'from', 'own_password_gate']);
-    assert.equal(f.verifiers.length, 0);
+    assert.deepEqual([r.status, r.body], [status, { error }], label);
+    assert.deepEqual(names(f.calls), ['getUser', 'from', 'from', 'own_password_gate'], label);
+    assert.equal(f.verifiers.length, 0, label);
   }
+});
+
+test('the gate reports no reset: the start is sent with p_reset null', async () => {
+  const f = fixture({ gate: gateReply({ reset: null }) });
+  assert.equal((await run(f)).status, 200);
+  assert.deepEqual(f.calls.find(call => call[1] === 'own_password_change_started'), ['rpc', 'own_password_change_started', { p_user: id, p_reset: null }]);
+});
+
+test('an admin reset after the gate: the start is refused (55000), 409 try_again, and Auth is never called', async () => {
+  const f = fixture({ started: { error: { code: '55000', message: 'Password reset since the check' } } });
+  const r = await run(f);
+  assert.deepEqual([r.status, r.body], [409, { error: 'try_again' }]);
+  assert.deepEqual(names(f.calls).slice(-3), ['signIn', 'signOutCheck', 'own_password_change_started']);
+  assert.ok(!names(f.calls).includes('update') && !names(f.calls).includes('own_password_changed'));
+  assert.equal(f.current.passwords[card], 'ok', 'the password is untouched');
 });
 
 test('a wrong current password with no open change: one check only, one refusal row and 403; nothing changes', async () => {
@@ -232,7 +260,7 @@ test('K20: the card password sent as the new one with a wrong current one never 
   assert.equal(f.current.passwords[card], 'ok', 'the card still signs in');
   // With a change reported open (an earlier try whose Auth update failed without saying so), the card does sign in,
   // but the database has no change of this function to record (55000): still a wrong current password, counted.
-  f = fixture({ gate: { data: { allowed: true, must_change: true, change_open: true } }, changed: { error: { code: '55000', message: 'private' } } });
+  f = fixture({ gate: gateReply({ change_open: true }), changed: { error: { code: '55000', message: 'private' } } });
   r = await run(f, request({ current_password: 'any-wrong-guess', new_password: card }));
   assert.deepEqual([r.status, r.body], [403, { error: 'current_password_incorrect' }]);
   assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn', 'signIn', 'signOutCheck', 'own_password_changed', 'own_password_refused']);
@@ -240,7 +268,7 @@ test('K20: the card password sent as the new one with a wrong current one never 
 });
 
 test('an open change: the new password is tried on a new client; a wrong one is one refusal row and 403', async () => {
-  const f = fixture({ gate: { data: { allowed: true, must_change: true, change_open: true } } });
+  const f = fixture({ gate: gateReply({ change_open: true }) });
   const r = await run(f, request({ current_password: other, new_password: chosen }));
   assert.deepEqual([r.status, r.body], [403, { error: 'current_password_incorrect' }]);
   assert.deepEqual(f.calls.slice(3), [
@@ -260,7 +288,7 @@ test('GoTrue 429: on the current password 429 with nothing written; on the secon
   let f = fixture({ passwords: { [card]: 'busy' } }); let r = await run(f);
   assert.deepEqual([r.status, r.body], [429, { error: 'too_many_attempts' }]);
   assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn']);
-  f = fixture({ gate: { data: { allowed: true, must_change: true, change_open: true } }, passwords: { [other]: 'wrong', [chosen]: 'busy' } });
+  f = fixture({ gate: gateReply({ change_open: true }), passwords: { [other]: 'wrong', [chosen]: 'busy' } });
   r = await run(f, request({ current_password: other, new_password: chosen }));
   assert.deepEqual([r.status, r.body], [429, { error: 'too_many_attempts' }]);
   assert.deepEqual(names(f.calls).slice(3), ['own_password_gate', 'signIn', 'signIn', 'own_password_refused']);
@@ -308,7 +336,7 @@ test('any other Auth update error is 409, the change stays open (Auth may have a
 test('the flag is cleared only after Auth succeeded; if that fails, 409 changed_not_recorded, and the same form again finishes without a second update', async () => {
   let failFlag = true; let open = false;
   const f = fixture({
-    gate: () => ({ data: { allowed: true, must_change: true, change_open: open } }),
+    gate: () => gateReply({ change_open: open }),
     changed: () => failFlag ? { error: { code: 'XX000', message: 'private' } } : { data: true },
   });
   let r = await run(f);
@@ -323,7 +351,7 @@ test('the flag is cleared only after Auth succeeded; if that fails, 409 changed_
 });
 
 test('a resend that the database cannot record for another reason is 409 changed_not_recorded, not a wrong password', async () => {
-  const f = fixture({ gate: { data: { allowed: true, must_change: true, change_open: true } }, passwords: { [chosen]: 'ok' }, changed: { error: { code: 'XX000', message: 'private' } } });
+  const f = fixture({ gate: gateReply({ change_open: true }), passwords: { [chosen]: 'ok' }, changed: { error: { code: 'XX000', message: 'private' } } });
   const r = await run(f);
   assert.deepEqual([r.status, r.body], [409, { error: 'changed_not_recorded' }]);
   assert.ok(!names(f.calls).includes('own_password_refused'));
@@ -348,7 +376,7 @@ test('a caller without an Auth email is refused before any password check', asyn
 test('no reply ever contains a password or a provider message, and nothing is logged with a password', () => {
   assert.ok(replies.length > 40);
   for (const text of replies) {
-    for (const secret of [card, chosen, other, 'garden-99', 'private', 'Password is known']) assert.ok(!text.includes(secret), `${secret} in ${text}`);
+    for (const secret of [card, chosen, other, 'garden-99', 'private', 'Password is known', 'Password reset since']) assert.ok(!text.includes(secret), `${secret} in ${text}`);
   }
   for (const line of consoleLines) {
     for (const secret of [card, chosen, other, 'garden-99', 'short1', 'any-wrong-guess']) assert.ok(!line.includes(secret), 'a password was logged');

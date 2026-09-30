@@ -9,13 +9,26 @@
 -- of must_change_password anywhere else is a defect).
 --
 -- Service functions (SECURITY DEFINER, search_path=pg_catalog, EXECUTE for service_role only):
---   mark_staff_password_temporary(p_actor, p_user)  reset-staff-password, before the Auth update (fails closed)
---   own_password_gate(p_user) -> {allowed, must_change, change_open}  change-own-password, before any password check
+--   mark_staff_password_temporary(p_actor, p_user) -> bigint  reset-staff-password, before the Auth update (fails closed)
+--   staff_password_reset_done(p_actor, p_user, p_reset)       reset-staff-password, after Auth accepted the card
+--   own_password_gate(p_user) -> {allowed, must_change, change_open, reset_pending, reset}
+--                                                  change-own-password, before any password check
 --   own_password_refused(p_user)                   change-own-password, after a wrong current password
---   own_password_change_started(p_user)            change-own-password, just before the Auth update
+--   own_password_change_started(p_user, p_reset)   change-own-password, just before the Auth update
 --   own_password_change_failed(p_user)             change-own-password, when Auth refused the new password
 --   own_password_changed(p_user) -> boolean         change-own-password, after Auth accepted the new password
 -- Admin read (SECURITY DEFINER, EXECUTE for authenticated only): staff_password_pending() -> (user_id, display_name).
+--
+-- One password operation per account at a time (the reset and the own change must never race in Auth). The LEASE is
+-- 10 minutes, longer than any Edge Function runs (wall-clock limit: 400 s on paid plans, 150 s on free), so after it
+-- no request that began before it can still be waiting on its Auth update:
+--   - a reset is refused (55006) while a change started within the lease is still open (its Auth update may be in
+--     flight); after the lease the reset closes such a change;
+--   - a reset is PENDING from its row until reset-staff-password records that Auth accepted the card
+--     (staff_password_reset_done), at most for the lease: while it is pending no change starts (the old password may
+--     still pass the current-password check), and a change whose check came before a newer reset cannot start either
+--     (the gate hands out the newest reset ID; own_password_change_started compares it under the account lock).
+-- Known limit: two resets of the same person at the same moment (two admins) are not ordered in Auth.
 --
 -- Error contract (K21): every RAISE has a fixed message and SQLSTATE and never carries a row value. Audit rows carry
 -- IDs and booleans only, never a name or a password.
@@ -61,10 +74,13 @@ grant execute on function public.provision_teacher_record(uuid,uuid,text) to ser
 -- school, active, holding the teacher role and neither the admin nor the student role (an admin's own password is
 -- never reset by another admin through this path; pupils keep reset-student-password). Anything else: 42501
 -- 'Account access denied', one message for every case, so the refusal says nothing about the account.
--- Writes one audit row 'account.password_reset' (detail {}).
-create function public.mark_staff_password_temporary(p_actor uuid,p_user uuid) returns void
+-- While a change that own_password_change_started opened within the lease is still open, 55006 'Password change in
+-- progress' (the change's Auth update may still be in flight; reset-staff-password answers 409 try_again), and nothing
+-- is written. Otherwise sets the flag, writes one audit row 'account.password_reset' (detail {}) and returns its ID:
+-- the reset is pending until staff_password_reset_done names that ID (at most for the lease).
+create function public.mark_staff_password_temporary(p_actor uuid,p_user uuid) returns bigint
 language plpgsql security definer set search_path=pg_catalog as $$
-declare v_org pg_catalog.uuid;
+declare v_org pg_catalog.uuid; v_reset pg_catalog.int8;
 begin
  select p.org_id into v_org from public.profiles p join public.user_roles r on r.user_id=p.id and r.org_id=p.org_id and r.role='admin'
   where p.id=p_actor and p.status='active';
@@ -75,12 +91,39 @@ begin
     or not exists(select 1 from public.user_roles r where r.user_id=p_user and r.org_id=v_org and r.role='teacher')
     or exists(select 1 from public.user_roles r where r.user_id=p_user and r.role in ('admin','student')) then
   raise exception 'Account access denied' using errcode='42501'; end if;
+ if public.own_password_change_open(p_user,v_org,'10 minutes'::pg_catalog.interval) then
+  raise exception 'Password change in progress' using errcode='55006'; end if;
  update public.profiles set must_change_password=true where id=p_user;
  insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
- values(v_org,p_actor,'account.password_reset','profiles',p_user::pg_catalog.text,'{}'::pg_catalog.jsonb);
+ values(v_org,p_actor,'account.password_reset','profiles',p_user::pg_catalog.text,'{}'::pg_catalog.jsonb)
+ returning id into v_reset;
+ return v_reset;
 end $$;
 revoke all on function public.mark_staff_password_temporary(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.mark_staff_password_temporary(uuid,uuid) to service_role;
+
+-- After Auth accepted the card: one 'account.password_reset_done' row with detail {reset: <the reset row ID>}, which
+-- ends that reset's pending state (the audit also shows which resets reached Auth). p_reset must be p_actor's
+-- 'account.password_reset' row for p_user, else 22023 'Unknown password reset'. A repeat writes nothing. The account
+-- lock orders it with the other writers of these rows.
+create function public.staff_password_reset_done(p_actor uuid,p_user uuid,p_reset bigint) returns void
+language plpgsql security definer set search_path=pg_catalog as $$
+declare v_org pg_catalog.uuid;
+begin
+ if p_user is null then raise exception 'Unknown password reset' using errcode='22023'; end if;
+ perform public.lock_account_roles(p_user);
+ select a.org_id into v_org from public.audit_log a
+  where a.id=p_reset and a.action='account.password_reset' and a.entity='profiles' and a.entity_id=p_user::pg_catalog.text
+   and a.actor_id=p_actor;
+ if v_org is null then raise exception 'Unknown password reset' using errcode='22023'; end if;
+ if not exists(select 1 from public.audit_log d where d.id>p_reset and d.org_id=v_org and d.entity='profiles'
+   and d.entity_id=p_user::pg_catalog.text and d.action='account.password_reset_done' and d.detail->>'reset'=p_reset::pg_catalog.text) then
+  insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
+  values(v_org,p_actor,'account.password_reset_done','profiles',p_user::pg_catalog.text,pg_catalog.jsonb_build_object('reset',p_reset));
+ end if;
+end $$;
+revoke all on function public.staff_password_reset_done(uuid,uuid,bigint) from public,anon,authenticated;
+grant execute on function public.staff_password_reset_done(uuid,uuid,bigint) to service_role;
 
 -- 4. change-own-password's database half. The caller is always the Auth user of the verified JWT (p_user); it must
 -- be an active profile holding the teacher or admin role in its school, else 42501 'Staff account required'.
@@ -101,35 +144,59 @@ revoke all on function public.own_password_staff_org(uuid) from public,anon,auth
 -- rows of the last hour is a started row: Auth may hold the new password and the database has not recorded it yet.
 -- Only an open change can be recorded, so the flag is never cleared without an Auth update that change-own-password
 -- started (K20): a request whose "new" password is simply the one the account already has (the card) records nothing.
--- The same rule orders an admin's reset: a reset row after the start closes the change, and the reset's flag stays.
+-- The same rule orders an admin's reset: a reset row after the start closes the change, and the reset's flag stays
+-- (a reset is refused while the change is younger than the lease; see the header).
 -- Every writer of these rows holds the account lock (lock_account_roles), so their IDs follow the lock order.
-create function public.own_password_change_open(p_user uuid, p_org uuid) returns boolean
+-- p_within: '1 hour' (a lost reply may still be completed) or the lease (a reset must wait).
+create function public.own_password_change_open(p_user uuid, p_org uuid, p_within interval) returns boolean
 language sql stable security definer set search_path=pg_catalog as $$
  select coalesce((
   select a.action='account.password_change_started' from public.audit_log a
   where a.org_id=p_org and a.entity='profiles' and a.entity_id=p_user::pg_catalog.text
    and a.action in ('account.password_change_started','account.password_change_failed','account.password_changed','account.password_reset')
-   and a.created_at>pg_catalog.now()-'1 hour'::pg_catalog.interval
+   and a.created_at>pg_catalog.now()-p_within
   order by a.id desc limit 1), false)
 $$;
-revoke all on function public.own_password_change_open(uuid,uuid) from public,anon,authenticated,service_role;
+revoke all on function public.own_password_change_open(uuid,uuid,interval) from public,anon,authenticated,service_role;
+
+-- The person's newest 'account.password_reset' row of the last hour (o_reset; NULL when there is none) and whether it
+-- is still PENDING (o_pending): younger than the lease, with no 'account.password_reset_done' row naming it.
+create function public.own_password_reset_state(p_user uuid, p_org uuid, out o_reset bigint, out o_pending boolean)
+language sql stable security definer set search_path=pg_catalog as $$
+ select r.id, r.created_at>pg_catalog.now()-'10 minutes'::pg_catalog.interval and not exists(
+   select 1 from public.audit_log d where d.id>r.id and d.org_id=p_org and d.entity='profiles' and d.entity_id=p_user::pg_catalog.text
+    and d.action='account.password_reset_done' and d.detail->>'reset'=r.id::pg_catalog.text)
+ from (select a.id, a.created_at from public.audit_log a
+  where a.org_id=p_org and a.entity='profiles' and a.entity_id=p_user::pg_catalog.text and a.action='account.password_reset'
+   and a.created_at>pg_catalog.now()-'1 hour'::pg_catalog.interval
+  order by a.id desc limit 1) r
+$$;
+revoke all on function public.own_password_reset_state(uuid,uuid) from public,anon,authenticated,service_role;
 
 -- Before any password is checked, per person in 15 minutes: at most 5 wrong current passwords (the refusal rows), so a
 -- stolen session cannot use this function to guess the password, and at most 10 tries in all (refusals and started
--- changes), so nobody can loop changes or refusals against Auth's shared sign-in limit. must_change tells the function
--- whether this is the forced first change; change_open whether a lost reply may still be completed (see above).
+-- changes), so nobody can loop changes or refusals against Auth's shared sign-in limit. Only rows after the person's
+-- newest reset count: a reset ends every session of the account, so tries from before it protect nothing and must not
+-- hold up the forced change with the new card. must_change tells the function whether this is the forced first
+-- change; change_open whether a lost reply may still be completed (see above); reset_pending whether an admin's reset
+-- is still pending (then no change may start: change-own-password answers 409 try_again); reset the newest reset's ID
+-- (or NULL), for own_password_change_started.
 create function public.own_password_gate(p_user uuid) returns jsonb
 language plpgsql stable security definer set search_path=pg_catalog as $$
 declare v_org pg_catalog.uuid := public.own_password_staff_org(p_user); v_flag pg_catalog.bool; v_refused pg_catalog.int8; v_tries pg_catalog.int8;
+ v_reset pg_catalog.int8; v_pending pg_catalog.bool;
 begin
  if v_org is null then raise exception 'Staff account required' using errcode='42501'; end if;
  select p.must_change_password into v_flag from public.profiles p where p.id=p_user;
+ select s.o_reset, s.o_pending into v_reset, v_pending from public.own_password_reset_state(p_user,v_org) s;
  select pg_catalog.count(*) filter (where a.action='account.password_change_refused'), pg_catalog.count(*) into v_refused, v_tries
   from public.audit_log a
   where a.org_id=v_org and a.action in ('account.password_change_refused','account.password_change_started') and a.entity='profiles'
-   and a.entity_id=p_user::pg_catalog.text and a.created_at>pg_catalog.now()-'15 minutes'::pg_catalog.interval;
+   and a.entity_id=p_user::pg_catalog.text and a.created_at>pg_catalog.now()-'15 minutes'::pg_catalog.interval
+   and a.id>coalesce(v_reset,0);
  return pg_catalog.jsonb_build_object('allowed',v_refused<5 and v_tries<10,'must_change',v_flag,
-  'change_open',public.own_password_change_open(p_user,v_org));
+  'change_open',public.own_password_change_open(p_user,v_org,'1 hour'::pg_catalog.interval),
+  'reset_pending',coalesce(v_pending,false),'reset',v_reset);
 end $$;
 revoke all on function public.own_password_gate(uuid) from public,anon,authenticated;
 grant execute on function public.own_password_gate(uuid) to service_role;
@@ -160,17 +227,23 @@ end $$;
 revoke all on function public.own_password_lock(uuid) from public,anon,authenticated,service_role;
 
 -- Just before the Auth update: one 'account.password_change_started' row, which opens the change and counts as a try.
+-- p_reset: the gate's `reset` (NULL when it reported none). Under the account lock, a reset that is pending or newer
+-- than p_reset (an admin pressed New card after this request's gate, so its current-password check may have passed
+-- with the password the card replaces) is 55000 'Password reset since the check', and nothing is written.
 -- change-own-password makes no Auth update when this fails (fail closed).
-create function public.own_password_change_started(p_user uuid) returns void
+create function public.own_password_change_started(p_user uuid, p_reset bigint) returns void
 language plpgsql security definer set search_path=pg_catalog as $$
-declare v_org pg_catalog.uuid;
+declare v_org pg_catalog.uuid; v_reset pg_catalog.int8; v_pending pg_catalog.bool;
 begin
  select l.o_org into v_org from public.own_password_lock(p_user) l;
+ select s.o_reset, s.o_pending into v_reset, v_pending from public.own_password_reset_state(p_user,v_org) s;
+ if v_pending or v_reset>coalesce(p_reset,0) then
+  raise exception 'Password reset since the check' using errcode='55000'; end if;
  insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
  values(v_org,p_user,'account.password_change_started','profiles',p_user::pg_catalog.text,'{}'::pg_catalog.jsonb);
 end $$;
-revoke all on function public.own_password_change_started(uuid) from public,anon,authenticated;
-grant execute on function public.own_password_change_started(uuid) to service_role;
+revoke all on function public.own_password_change_started(uuid,bigint) from public,anon,authenticated;
+grant execute on function public.own_password_change_started(uuid,bigint) to service_role;
 
 -- Auth refused the new password (weak_password), so nothing changed: one 'account.password_change_failed' row, which
 -- closes the change. Any other Auth error leaves it open: Auth may have applied the password before the error.
@@ -193,7 +266,7 @@ language plpgsql security definer set search_path=pg_catalog as $$
 declare v_org pg_catalog.uuid; v_flag pg_catalog.bool;
 begin
  select l.o_org, l.o_flag into v_org, v_flag from public.own_password_lock(p_user) l;
- if not public.own_password_change_open(p_user,v_org) then
+ if not public.own_password_change_open(p_user,v_org,'1 hour'::pg_catalog.interval) then
   raise exception 'No password change to record' using errcode='55000'; end if;
  update public.profiles set must_change_password=false where id=p_user and must_change_password;
  insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
