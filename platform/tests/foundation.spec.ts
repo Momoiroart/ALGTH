@@ -272,7 +272,11 @@ for (const adult of [{ user: 'demo.teacher.a@example.test', base: '/teach' }, { 
     await expect(roster).toBeInViewport();
     // Choose the seeded class with a known roster: the first class in the list can be an empty one (for example a
     // class the Owner created on the spot), which has no per-pupil account controls (GPT 01:44 reproduction).
-    await page.getByRole('combobox',{name:'Class',exact:true}).selectOption('c1000000-0000-4000-8000-000000000001');
+    if (adult.base === '/admin') {
+      await page.getByRole('button',{name:'Back to class list',exact:true}).click();
+      await page.locator('.ops-class-browser button[data-class-id="c1000000-0000-4000-8000-000000000001"]').click();
+      await nav.getByRole('link',{name:'Student accounts'}).click();
+    } else await page.getByRole('combobox',{name:'Class',exact:true}).selectOption('c1000000-0000-4000-8000-000000000001');
     await expect(page.getByRole('heading',{name:'Demo Class A',exact:true})).toBeVisible();
     await expect(roster.getByRole('button').first()).toBeVisible();
     await expect(nav.getByRole('link',{name:'Student accounts'})).toHaveAttribute('aria-current','page');

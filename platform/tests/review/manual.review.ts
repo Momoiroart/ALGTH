@@ -133,7 +133,7 @@ const SHOTS = {
   '59-admin-class-tools': { th: 'เครื่องมือจัดการชั้นเรียน (ผู้ดูแล)', en: 'Admin: class tools',
     check: 'Demo Class A as the admin sees it: "Teacher and student assignments" open (teacher, class status, code, branch, where pupils learn, add an existing pupil), the roster with Reset password, Parent invite, Pause account and Remove, Create students and print login cards, and Lesson access. Phone: from the class heading.' },
   'admin-classes-filters': { th: 'ค้นหาและกรองชั้นเรียน', en: 'Find and filter classes',
-    check: 'The class search with the sample class code typed and "Where pupils learn" set to learn.algonova.id: "Showing 1 of N classes", and that class opened below.' },
+    check: 'The visual class browser with the sample code typed and "Where pupils learn" set to learn.algonova.id: one matching row (1–1 of 1 classes), with branch totals unchanged. Open the row separately to reach its roster and tools.' },
   'admin-classes-add-pupil-nologin': { th: 'เพิ่มนักเรียน (ไม่มีบัญชีเข้าระบบ)', en: 'Add pupil (no login)',
     check: 'After a sample nickname was added to the sample class: the "Add pupil (no login)" panel with its help (one pupil at a time, a nickname or first name only, never a surname or contact details), the empty name box and "Pupil added to this class". Below it, the roster with that pupil marked "No login".' },
   'admin-classes-details': { th: 'รายละเอียดชั้นเรียน (ผู้ดูแล)', en: 'Admin: class details',
@@ -728,10 +728,11 @@ values('${klass}','${demoOrg}','${q(s.algonovaClass)}','${teacherA}','algonova',
     const finder = page.getByRole('search');
     await finder.locator('input[type="search"]').fill(code);
     await finder.locator('select:has(option[value="algonova"])').selectOption('algonova');
-    await expect(finder.locator('.ops-class-count')).toHaveText(t.oneClass);
+    await expect(page.locator('.class-browser-row')).toHaveCount(1);
+    await shot(page, info, locale, 'admin-classes-filters', { focus: finder });
+    await page.locator('.class-browser-row button[data-class-id]').click();
     await expect(page.locator('.ops-class-heading h2')).toHaveText(s.algonovaClass);
     await expect(page.locator('.ops-class-heading .ops-badge[data-status="algonova"]')).toBeVisible();
-    await shot(page, info, locale, 'admin-classes-filters', { focus: finder });
 
     const add = panel(page, t.addNoLogin);
     await add.locator('summary').click();

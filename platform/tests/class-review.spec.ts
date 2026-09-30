@@ -59,6 +59,11 @@ async function interceptOperations(page: Page, state: { pending: boolean; confir
       return route.fulfill({ json: { classes: classRows(), profiles: [], class_members: [] } });
     }
     if (table === 'platform_health' && req.method() === 'POST') return route.continue();
+    // C4's named read-only RPC is a POST too; keep every actual write blocked below.
+    if (table === 'staff_password_pending' && req.method() === 'POST') {
+      expect(req.postDataJSON()).toEqual({});
+      return route.fulfill({ json: [] });
+    }
     if (req.method() === 'GET') {
       // AuthProvider's narrow profile/role reads still use the real local demo account.
       if (url.searchParams.get('select') !== '*') return route.continue();
@@ -170,13 +175,15 @@ for (const locale of ['en', 'th'] as const) {
     const state = { pending: true, confirmations: 0, status: 'paused' as const, multiple: true };
     const blocked = await interceptOperations(page, state);
     await page.goto(`/admin/classes?class=${reviewedClassId}`);
-    const picker = page.getByRole('combobox', { name: locale === 'en' ? 'Class' : 'ชั้นเรียน', exact: true });
+    const back = page.getByRole('button', { name: locale === 'en' ? 'Back to class list' : 'กลับไปที่รายการชั้นเรียน', exact: true });
     await expect(page.getByRole('heading', { name: 'Synthetic reviewed class', exact: true })).toBeVisible();
-    await expect(picker).toHaveValue(reviewedClassId);
-    await expect(picker.locator('option')).toHaveText([
-      `${className} · ${copy[locale].pending}`, `Another pending class · ${copy[locale].pending}`, 'Synthetic reviewed class',
-    ]);
-    await picker.selectOption(classId);
+    await back.click();
+    const browser = page.locator('.ops-class-browser');
+    const rows = browser.locator('.class-browser-row');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0)).toContainText(locale === 'en' ? 'Needs review' : 'รอตรวจสอบ');
+    await expect(rows.nth(1)).toContainText(locale === 'en' ? 'Needs review' : 'รอตรวจสอบ');
+    await browser.locator(`button[data-class-id="${classId}"]`).click();
     await expect(page.locator('.ops-badge[data-status="paused"]')).toHaveText(locale === 'en' ? 'Paused' : 'พักชั้นเรียน');
     await expect(page.locator('.ops-badge[data-status="pending-review"]')).toHaveText(copy[locale].pending);
     await expect(page.locator('.ops-class-facts')).toContainText(locale === 'en' ? '1 student' : '1 นักเรียน');
@@ -184,7 +191,7 @@ for (const locale of ['en', 'th'] as const) {
     // Native keyboard focus must reveal the whole action above the fixed phone
     // navigation; toBeVisible alone also passes when its lower edge is covered.
     const confirm = page.locator('.ops-class-review').getByRole('button', { name: copy[locale].confirm });
-    await picker.focus();
+    await back.focus();
     for (let step = 0; step < 12 && !(await confirm.evaluate(el => el === document.activeElement)); step++) {
       await page.keyboard.press('Tab');
     }
@@ -199,9 +206,8 @@ for (const locale of ['en', 'th'] as const) {
     await capture(page, info, '35-pending-first', locale);
     await confirm.click();
     await expect(page.locator('.ops-class-review')).toHaveCount(0);
-    await expect(picker.locator('option').first()).toHaveAttribute('value', otherPendingClassId);
-    await expect(picker).toHaveValue(classId);
     await expect(page.getByRole('heading', { name: className, exact: true })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`class=${classId}`));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect(state.confirmations).toBe(1);
     expect(blocked).toEqual([]);

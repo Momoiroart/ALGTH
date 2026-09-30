@@ -9,6 +9,7 @@ import { ClassesTab } from './ClassesTab';
 import type { OpsData } from './useOps';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
+import { classBrowserEn } from '../../i18n/class-browser.en';
 
 // ClassesTab reads the staff pending list with react-query (C4), inside the app's QueryClientProvider as here.
 const renderWithQuery = (node: ReactElement) => renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() }, node));
@@ -116,16 +117,25 @@ describe('pending class discovery', () => {
     } finally { identity.mockRestore(); }
   };
 
-  it('defaults to a labelled pending class before reviewed classes and emphasizes confirmation', () => {
+  it('starts with a visual list that labels pending classes before reviewed classes without opening a detail', () => {
     const html = render(true, '/admin/classes');
-    expect(html).toContain('<option value="pending-class" selected="">Pending class · Waiting for admin confirmation</option>');
-    expect(html.indexOf('value="pending-class"')).toBeLessThan(html.indexOf('value="reviewed-class"'));
+    expect(html).toContain('aria-label="Open Pending class"');
+    expect(html.indexOf('data-class-id="pending-class"')).toBeGreaterThanOrEqual(0);
+    expect(html.indexOf('data-class-id="pending-class"')).toBeLessThan(html.indexOf('data-class-id="reviewed-class"'));
+    expect(html).toContain(`data-status="review">${classBrowserEn.statuses.review}</span>`);
+    expect(html).not.toContain('class="ops-class-heading"');
+    expect(html).not.toContain('>Confirm class</button>');
+  });
+  it('emphasizes confirmation after an admin explicitly opens a pending class', () => {
+    const html = render(true, '/admin/classes?class=pending-class');
+    expect(html).toContain('<h2 tabindex="-1">Pending class</h2>');
     expect(html).toMatch(/<button[^>]*class="primary"[^>]*>Confirm class<\/button>/);
   });
   it('preserves an explicit reviewed-class deep link after pending-first sorting', () => {
     const html = render(true, '/admin/classes?class=reviewed-class');
-    expect(html).toContain('<h2>Reviewed class</h2>');
-    expect(html).toContain('<option value="reviewed-class" selected="">Reviewed class</option>');
+    expect(html).toContain('<h2 tabindex="-1">Reviewed class</h2>');
+    expect(html).toContain(`>${classBrowserEn.back}</button>`);
+    expect(html).not.toContain('>Confirm class</button>');
     expect(html).toContain('<span>1 student</span>');
   });
   it('shows paused and pending confirmation together without an empty teacher action group', () => {
@@ -181,7 +191,7 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
 
   it('shows an Algonova class by code, badge, branch, weekly time and dates, without course, lesson or login panels', () => {
     const html = render(true, '/admin/classes?class=algo');
-    expect(html).toContain('<option value="algo" selected="">ab123 · Python Start Sat</option>');
+    expect(html).toContain('<h2 tabindex="-1">Python Start Sat</h2>');
     expect(html).toContain('data-status="algonova">Learns on learn.algonova.id</span>');
     expect(html).toContain(opsEn.algonovaHelp);
     expect(html).toContain('<strong>ab123</strong>');
@@ -233,9 +243,10 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
   });
   it('searches classes in the page (not the URL) and shows the count', () => {
     const html = render(true, '/admin/classes');
-    expect(html).toContain(`<div role="search" class="ops-class-finder" aria-label="${opsEn.classFinder}">`);
-    expect(html).toContain('<option value="Samyan">Samyan</option>');
-    expect(html).toContain('Showing 2 of 2 classes');
+    expect(html).toMatch(new RegExp(`class="ops-class-finder class-browser-filters" role="search" aria-label="${opsEn.classFinder}"`));
+    expect(html).toContain('<span>Samyan</span><strong>1</strong>');
+    expect(html).toContain(classBrowserEn.range(1, 2, 2));
+    expect(html).not.toContain('class="ops-class-heading"');
   });
   it('warns against pupil names in the class name and asks for the ops-first fields (th)', () => {
     const html = render(true, '/admin/classes', 'th');
@@ -302,7 +313,7 @@ describe("the class form's teacher select (Claude 09:04 P3 #8)", () => {
         profile: { id: 'admin', org_id: 'synthetic-org', display_name: 'Synthetic Admin', locale, status: 'active' },
       } as ReturnType<typeof auth.useAuth>);
       try {
-        const html = renderWithQuery(createElement(MemoryRouter, { children: createElement(ClassesTab, { data, admin: true, run: async () => true }) }));
+        const html = renderWithQuery(createElement(MemoryRouter, { initialEntries: ['/admin/classes?class=c1'], children: createElement(ClassesTab, { data, admin: true, run: async () => true }) }));
         expect(html).toContain(`<option value="teacher" selected="">${copy.frozen} · Synthetic Teacher</option>`);
         expect(html).toContain('<option value="other">Synthetic Other</option>');
         expect(html).not.toContain(`Synthetic Teacher · ${copy.frozen}`);

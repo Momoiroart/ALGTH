@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
@@ -12,9 +12,13 @@ import { TeacherAccounts } from './TeacherAccounts';
 import { StaffCardView } from './StaffCard';
 import { canGiveNewCard, focusStillOnRetry, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry } from './staffCards';
 import { DeclineClassDialog } from './DeclineClassDialog';
+import { ClassBrowser } from './ClassBrowser';
+import { classBrowserEn } from '../../i18n/class-browser.en';
+import { classBrowserTh } from '../../i18n/class-browser.th';
+import { NO_BROWSER_FILTER, type BrowserFilter } from './classBrowserModel';
 import {
-  addPupilWithoutLogin, branchesOf, classLabel, dateRange, describedByFor, freezeConfirmText, freezeRunOptions, isAlgonova, matchesClass, NO_FILTER, pupilChoice, shortRef, teacherIncomeShown, teacherOptionText, weeklyText,
-  type ClassFilter, type PendingPupil,
+  addPupilWithoutLogin, classLabel, dateRange, describedByFor, freezeConfirmText, freezeRunOptions, isAlgonova, pupilChoice, shortRef, teacherIncomeShown, teacherOptionText, weeklyText,
+  type PendingPupil,
 } from './classFacts';
 
 // D4 (Owner, 29 Sep): the four branches; classes and rooms share this canonical text (K3).
@@ -50,6 +54,8 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const copy = useOpsCopy();
   const locale = auth.locale;
   const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [classId, setClassId] = useState(params.get('class') ?? '');
   const t = locale === 'en' ? workflowEn : workflowTh;
   const base = admin ? '/admin' : '/teach';
@@ -60,11 +66,12 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const [declineError, setDeclineError] = useState('');
   const [declineCloses, setDeclineCloses] = useState(0);
   // R9: the class search lives in this component's state only, never in the URL (7.6).
-  const [filter, setFilter] = useState<ClassFilter>(NO_FILTER);
+  const [filter, setFilter] = useState<BrowserFilter>(NO_BROWSER_FILTER);
+  const [browsing, setBrowsing] = useState(!params.get('class') && location.hash !== '#accounts');
+  const [detailFocus, setDetailFocus] = useState(0);
   // The "Add pupil (no login)" attempt in progress: its new: ref belongs to one name in one class (P3 #9).
   const [pendingPupil, setPendingPupil] = useState<PendingPupil | null>(null);
   const [note, setNote] = useState<FormNote | null>(null);
-  const [searchFocus, setSearchFocus] = useState(0);
   const ids = useId();
   const declineLauncher = useRef<HTMLButtonElement>(null);
   const classHeading = useRef<HTMLHeadingElement>(null);
@@ -84,13 +91,17 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   // Focus in the commit that removes the dialog: a frame queued at close can run before it and find
   // the inert launcher. After a refreshed decline the launcher is gone and the class heading takes focus.
   useLayoutEffect(() => { if (declineCloses) (declineLauncher.current ?? classHeading.current)?.focus(); }, [declineCloses]);
-  // After 'Clear the search', focus goes back to the search field (Claude 02:18 R9 P2).
-  useLayoutEffect(() => { if (searchFocus) searchInput.current?.focus(); }, [searchFocus]);
   useLayoutEffect(() => {
     if (!focusField) return;
     ({ pupil: pupilName, createName, createCode, manageCode, manageSave, addExisting })[focusField.field].current?.focus();
   }, [focusField]);
-  useEffect(() => { setClassId(params.get('class') ?? ''); }, [params]);
+  useEffect(() => {
+    setClassId(previous => params.get('class') ?? (location.hash === '#accounts' ? previous : ''));
+    setBrowsing(!params.get('class') && location.hash !== '#accounts');
+  }, [params, location.hash]);
+  useLayoutEffect(() => {
+    if (detailFocus) { classHeading.current?.focus(); classHeading.current?.scrollIntoView({ block: 'start' }); }
+  }, [detailFocus]);
 
   const visibleClasses = data.classes
     .filter(c => admin || (c.teacher_id === auth.session?.user.id && (['active','paused'].includes(c.status) || c.declined_at)))
@@ -98,8 +109,10 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       const rank = (c: typeof a) => c.declined_at ? 0 : admin && c.needs_admin_review === true ? 2 : 1;
       return rank(b) - rank(a);
     });
-  const shownClasses = visibleClasses.filter((c) => matchesClass(c, filter));
-  const selected = shownClasses.find((c) => c.id === classId) ?? shownClasses[0];
+  const shownClasses = visibleClasses;
+  // A deliberately opened detail survives edits that move it out of the browser filter.
+  const selected = visibleClasses.find((c) => c.id === classId)
+    ?? (!admin || (!classId && location.hash === '#accounts') ? shownClasses[0] : undefined);
   // One-time codes, form notes and a started decline go when the class shown or the user changes (P3 #8).
   useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); }, [selected?.id, auth.session?.user.id]);
   const algonova = isAlgonova(selected);
@@ -185,29 +198,9 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       </form>
     </details>
   ) : null;
-  const branches = branchesOf(visibleClasses);
-  const searching = filter.query !== '' || filter.branch !== '' || filter.platform !== 'all';
-  const finder = admin && visibleClasses.length > 1 ? (
-    <div key="finder" role="search" className="ops-class-finder" aria-label={copy.classFinder}>
-      <label className="ops-field">{copy.classSearch}
-        <input ref={searchInput} type="search" value={filter.query} maxLength={60} autoComplete="off" onChange={(e) => setFilter({ ...filter, query: e.target.value })} />
-      </label>
-      {branches.length > 0 && <label className="ops-field">{copy.classBranch}
-        <select value={filter.branch} onChange={(e) => setFilter({ ...filter, branch: e.target.value })}>
-          <option value="">{copy.allBranches}</option>
-          {branches.map((b) => <option key={b} value={b}>{b}</option>)}
-        </select>
-      </label>}
-      {opsFirst && <label className="ops-field">{copy.platformFilter}
-        <select value={filter.platform} onChange={(e) => setFilter({ ...filter, platform: e.target.value as ClassFilter['platform'] })}>
-          <option value="all">{copy.platformAll}</option>
-          <option value="algonova">{copy.learnsOnAlgonova}</option>
-          <option value="ours">{copy.platformOurs}</option>
-        </select>
-      </label>}
-      <p className="ops-muted ops-class-count" aria-live="polite">{copy.classCount(shownClasses.length, visibleClasses.length)}</p>
-    </div>
-  ) : null;
+  const finder = admin ? <ClassBrowser key="finder" classes={visibleClasses} data={data} filter={filter} onFilter={setFilter}
+    selected={selected} browsing={browsing || !selected} searchRef={searchInput}
+    onOpen={id => { setClassId(id); setBrowsing(false); navigate(`${base}/classes?class=${encodeURIComponent(id)}`, { replace: true }); setDetailFocus(n => n + 1); }} /> : null;
   // The confirm names the person (Claude 05:07 P3). A failed pause or resume may have half happened (the account
   // paused, its sign-in not yet blocked), so it says so and reloads, instead of 'nothing was saved'.
   const toggleFreeze = (userId: string, frozen: boolean) => {
@@ -279,12 +272,10 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   ) : null;
   // Keyed, like the finder and the new-class form, so React keeps each by identity in both paths (Claude 04:25 #5).
   const accounts = admin ? <Fragment key="accounts"><TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}</Fragment> : null;
-  // Both paths keep one order (finder, picker or the no-match status, new class, accounts), so a search that stops or
-  // starts matching never remounts the search field (focus stays while typing) or the accounts panel with its
-  // one-time card (Claude 02:18 R9 P2).
-  if (!selected) return <>{finder}
-    {searching && visibleClasses.length ? <div key="picker" className="ops-no-match" role="status"><p>{copy.noClassMatch}</p>
-      <button type="button" onClick={() => { setFilter(NO_FILTER); setSearchFocus((count) => count + 1); }}>{copy.clearSearch}</button></div> : <p key="picker">{copy.noClasses}</p>}
+  // Browse, empty and detail paths keep the same keyed browser/create/accounts order.
+  // Filtering preserves the search field and one-time teacher cards; opening/back keeps browser state.
+  if (!selected || (admin && browsing)) return <>{finder}
+    {!admin && <p key="picker">{copy.noClasses}</p>}
     {newClass}{accounts}</>;
   const current = selected.id;
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
@@ -355,15 +346,17 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   return (
     <>
       {finder}
-      <label key="picker" className="ops-field">
+      {!admin && <label key="picker" className="ops-field">
         {copy.classLabel}
         <select value={current} onChange={(e) => setClassId(e.target.value)}>
           {shownClasses.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}{c.declined_at ? ` · ${t.classDeclined}` : c.needs_admin_review ? ` · ${t.reviewPending}` : ''}</option>)}
         </select>
-      </label>
+      </label>}
       {newClass}
       {accounts}
-      <div className="ops-class-heading"><h2 ref={classHeading} tabIndex={declined ? -1 : undefined}>{selected.name}</h2><div className="ops-class-badges">
+      <div className="ops-class-heading"><h2 ref={classHeading} tabIndex={admin || declined ? -1 : undefined}>{selected.name}</h2>
+        {admin && <button type="button" onClick={() => { setBrowsing(true); navigate(`${base}/classes`, { replace: true }); }}>{(locale === 'en' ? classBrowserEn : classBrowserTh).back}</button>}
+        <div className="ops-class-badges">
         <span className="ops-badge" data-status={selected.status}>{selected.status === 'active' ? t.active : selected.status === 'paused' ? t.paused : t.archived}</span>
         {pendingReview && <span className="ops-badge" data-status="pending-review">{t.reviewPending}</span>}
         {declined && <span className="ops-badge" data-status="declined">{t.classDeclined}</span>}
