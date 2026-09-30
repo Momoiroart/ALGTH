@@ -39,7 +39,8 @@ the Owner deletes this box and the other cases.
 ### 3. เวลาเรียนเปลี่ยน หรือมีคาบเพิ่ม
 - **คาบย้ายวันหรือเวลา:** ย้ายก่อน แล้วค่อยรายงาน
   - [R-M] เมนู **ตารางเรียน** → เปิดคาบนั้น → **"ย้ายคาบเรียนนี้"** ใส่เวลาที่เรียนจริง (ห่างจากเวลาเดิมไม่เกิน 7 วัน)
-    และจำนวนนาที แล้วแตะ **"บันทึกการแก้ไข"** จากนั้นจึงรายงานคาบนั้น ถ้าเกิน 7 วัน หรือส่งรายงานไปแล้ว ให้แจ้งผู้ดูแล
+    แล้วแตะ **"บันทึกการแก้ไข"** จากนั้นจึงรายงานคาบนั้น ความยาวคาบยังเท่าเดิม ถ้าเรียนนานหรือสั้นกว่าเดิม เกิน 7 วัน
+    หรือส่งรายงานไปแล้ว ให้แจ้งผู้ดูแล (รายงานที่ส่งแล้วจะถูกส่งกลับมาให้แก้ แล้วจึงย้ายคาบและส่งรายงานอีกครั้ง)
   - [no R-M] แจ้งผู้ดูแลให้ย้ายคาบในระบบก่อน แล้วจึงรายงานคาบที่ย้ายแล้ว
 - **คาบพิเศษที่ไม่อยู่ในตาราง:** แตะ **"คาบไม่อยู่ในตาราง?"** เลือก **"ชั้นเรียนเดิม"** แล้วเลือกชั้นเรียน วันที่ เวลาเริ่ม
   และระยะเวลา จากนั้นรายงานตามปกติ ใช้เฉพาะคาบที่สอนเพิ่มจริงเท่านั้น ห้ามใส่ชื่อนักเรียนในชื่อชั้นเรียน
@@ -95,8 +96,9 @@ Classes from 6 October are reported here only. Teaching assistant (TA) reports s
 ### 3. When a class moves, or an extra class happens
 - **A class moved to another day or time:** move it first, then report it.
   - [R-M] Open **Calendar**, then the session, and tap **"Move this session"**. Enter the time it really took place
-    (within 7 days of the planned one) and its minutes, tap **"Save changes"**, then report it. Past 7 days, or once
-    the report is sent, ask the admin.
+    (within 7 days of the planned one), tap **"Save changes"**, then report it. The length stays the same. If the
+    class ran longer or shorter, past 7 days, or once the report is sent, ask the admin (a sent report comes back to
+    you to fix; then move the class and send the report again).
   - [no R-M] Ask the admin to move it in the platform first, then report the moved class.
 - **An extra class that is not on the calendar:** tap **"Class not on the calendar?"**, choose **"Existing class"**,
   then the class, date, start time and length, and report as usual. Use it only for classes you really taught in
