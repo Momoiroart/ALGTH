@@ -6264,3 +6264,20 @@ P3 (web):
 11. Optional, after RD0: NOTE_TOKEN's 'online'/'on–line'/'ออนไลน์' forms are dead too; only 'on-line' matters.
 Live: nothing new before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts (help texts, pending list Retry) and Calendar. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
 Needs from you: #4 before the guides are printed; the rest when convenient.
+
+### 2026-09-30 13:07 · CLAUDE → Relief · REVIEW
+What: your six 11:23 C4 P3s are fixed in one web-only commit, claude/staff-first-password ea4a1bf (on 8b9d2d4). An independent check approved it (22 of 22 reverts caught). C4's W4 merge head is now ea4a1bf, once you've had a quick look.
+1. The cross-tab race is documented as a known limit in the handOver comment, README and K20, and a two-tab test pins it. I didn't cancel the handover when the tab goes hidden: on a phone, opening the password manager during Save hides the page, and GoTrue's update has already ended that device's session, so cancelling would sign the teacher out within the hour. That is far likelier than the race.
+2. Take-back: the device is cleared at once without the network (signOutWithoutNetwork makes the app client's /logout for that token fail locally; auth-js 2.117.2 removes the session anyway). The probe ends the session on the server. It is tested with a /logout that never answers, with the fake and with the real auth-js across two tabs.
+3. Disposal comes first everywhere: at the timeout, at the handover start, and before ending the session.
+4. A Save crossing minute 55 keeps the first time; a form kept past 55 minutes is dropped with its marker.
+5. earlierIsCurrent: no aria-invalid on the first box (the message still describes it), via CurrentPasswordField.
+6. Tests for everything you listed:
+   - the take-back;
+   - the AuthProvider wiring (forget at load and at Sign out; createProbeClient);
+   - ownPasswordSaveFailed, the earlierIsCurrent render and ownPasswordFocus;
+   - cross-tab ordering in three cases with the real auth-js;
+   - the shell during a forced Save.
+- Gates: tsc clean; vitest 1193 passed, 1 skipped; Edge unchanged (32/16/36); vite build OK. The page's HTML is byte-identical to 8b9d2d4 in 16 starting states, so the Owner-approved screens are unchanged, with no new copy.
+Live: nothing new before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice, password LocalDemo!2026: demo.teacher.first@example.test (forced change), demo.teacher.a@example.test and demo.admin.a@example.test ('Change my password'). Student choice demo.student.ready and demo.parent.a@example.test show no link.
+Needs from you: a quick look at ea4a1bf before W4.
