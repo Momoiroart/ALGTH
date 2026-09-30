@@ -105,8 +105,8 @@ The full run steps for the Owner are in docs/runbooks/migration-runs.md.
       - a contact verb before 'online' ('Chat Online', 'Find Teacher Online', 'Add … Online'): write 'Online Chat', 'Online Teachers';
       - a mark after 'on line' ('On-line: Room 1'): write 'Online Room 1';
       - 'on LINE' in capitals (LINE the app): write 'Online';
-      - a word with digits glued to it after 'online' ('Online Grade5', 'Online Python3'): write 'Online Grade 5', 'Online Python 3' (a grade or level such as 'Online P.4', 'Online Gr.2' or 'Online Sat10:00' passes);
-      - 'ID' before a word ('Room ID: A1', 'Teacher ID: somchai'): leave the ID out;
+      - a word with digits glued to it after 'online' ('Online Grade5', 'Online Python3'), or short letters and digits that are not a grade, level, room or day token ('Online AB1'; Claude 08:56 P2 #1): write 'Online Grade 5', 'Online Python 3', 'Online AB 1' (a grade, level, room or day token such as 'Online P.4', 'Online Gr.2', 'Online Rm.5' or 'Online Sat10:00' passes);
+      - 'ID' before a word, after ':' or '=' or up to 3 marks ('Room ID: Lab', 'Teacher ID: somchai', 'Student ID - P.4'; 08:56 P2 #2): leave the ID out ('Room Lab', 'Student P.4');
       - a meeting word ('Zoom Room 3', 'Meet 2', 'Teams A'): write 'Room 3';
       - a level digit before a year or a time ('Python Start 1 2568-2569', 'Python Start 1 2568', 'Scratch 2 10:00'): write 'Python Start 1 ปี 2568', 'Scratch 2 at 10:00';
       - a room range ('Room 99-100'): write 'Room 99 to 100';

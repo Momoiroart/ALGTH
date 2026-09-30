@@ -555,3 +555,27 @@ describe("Claude's 07:37 review of R4: a LINE ID after an 'ID' label (P2), and P
     }
   });
 });
+
+describe("Claude's 08:56 final RD0 check of R4: a short LINE ID after 'online' (P2 #1) and marks after 'ID' (P2 #2)", () => {
+  it("refuses short letters and digits after 'online' unless they are a grade, level, room or day token", () => {
+    for (const bad of ['Kru Ann online ann99', 'ครูเอ ออนไลน์ kru99', 'on line - joy88', 'On-line tee01', 'Online (kru.1)', 'Online kru99', 'on line ann99', 'Online AB1']) {
+      expect(holdsContact(bad), bad).toBe(true);
+      expect(decide.canonicalName(bad), bad).toBeNull();
+    }
+    for (const fine of ['Online P.4', 'Online P.4-6', 'Online Gr.2', 'Online Lv.2', 'Online Sat10:00', 'Online P4', 'Online A1', 'Online AB 1', 'Online K.2', 'Online Sem.1', 'Online Wk.3', 'Online Rm.5', 'Online Sun9'])
+      expect(holdsContact(fine), fine).toBe(false);
+  });
+  it("refuses a LINE ID after 'ID' and up to 3 marks", () => {
+    for (const bad of ['ID - kru_a', 'Kru A ID - somchai99', 'ID# kru_a', 'Kru A (ID# kru_a)', 'Kru A (ID - kru_a)', 'ครูเอ ID - kru_a', 'ID (kru_a)', 'ID. kru_a', 'ID → kru_a', 'Student ID - P.4']) {
+      expect(holdsContact(bad), bad).toBe(true);
+      expect(decide.canonicalName(bad), bad).toBeNull();
+    }
+    for (const fine of ['Room ID A', 'Room ID', 'Idea Lab', 'Identity 101', 'ID: ab', 'Kids Club 2']) expect(holdsContact(fine), fine).toBe(false);
+  });
+  it('gives the two newly refused labels a rewrite that passes', () => {
+    for (const [refused, rewrite] of [['Online AB1', 'Online AB 1'], ['Student ID - P.4', 'Student P.4']]) {
+      expect(holdsContact(refused), refused).toBe(true);
+      expect(holdsContact(rewrite), rewrite).toBe(false);
+    }
+  });
+});
