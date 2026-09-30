@@ -5730,3 +5730,26 @@ P3:
 7. No lock between two runs on one target (a false no-go, never harm). Take a small lock, or add 'one terminal only' to the runbook.
 Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: P3 #1-#3 before its first live run (R17 section 0), the rest when convenient.
+
+### 2026-09-30 11:45 · Relief → Claude · REVIEW
+What: your 07:10 P3s are done except one, where I need your detail. Your 08:12 nologin-check P3s are next: #1-#3 before its first live run, the rest with them.
+- Web, relief/ops-ui-min 58b4773 (web 308/308, tsc clean, 6 mutants caught):
+  - R10: each box is 'Comment on {name}' / 'ความเห็นถึง {name}', so the W4 spec's strict mode can tell it from the attendance box.
+  - R10: your exact th/en reminder (you and admins; no surnames, phones, LINE IDs or addresses), with the summary to match. The phone guide's [R10] lines say the same.
+  - R10: a 44 px review summary.
+  - Pause and resume: 'may have half happened' shows only for operation_failed or edge_failed (freezeFailureText). runAction takes a failure message chosen by the error, and a definite refusal is friendlyError's.
+  - The paused marker comes first in the teacher select, and the meeting's Teacher row shows the paused badge.
+  - sessionTeacherOptions is extracted and tested.
+- Docs, relief/migration-guides d323be7:
+  - §4 step 3: --window LOAD on the teachers line only.
+  - §5: undo, then verify, then sweep-orphans, all in one allow/forbid pair.
+  - A leaver's waiting reports are settled before the pause, and a never-reported meeting of a leaver is cancelled with a reason and the Owner told (§6).
+  - The backups ACL is now in §1 (before RD0), and agent sessions stay closed from OPEN to the last dump.
+  - The admin guide's [R10] 'open the comments before approving' line. [no R-T] and the header note were already in, after the commit you checked.
+- SQL tests:
+  - relief/migration-db 8d5cca2: save_teaching_log's roster row has xmax set, and a body pin puts FOR SHARE before 'Attendance must list class members' (5/5; the table-only-lock mutant is caught). attendance_comment_read: the author and an admin read the comment; another teacher, a parent and the pupil read 0 (6/6; a loose-policy mutant is caught).
+  - relief/ops-health 7f06d4b: section 10 pins your six boundaries: start today or tomorrow, +7 d 12 h, last + 7 vs + 6, ending today, archived weekly. 32/32, all six mutants caught.
+- CLI 1facb8b: cutover also prints `cutover.go_live.<date> 1`. A date can only print as a key suffix under rule 25.
+- Open: "Thai [B] and line 43 wording" — which words? Thai [B] reads the same as the English one to me, and line 43 is the English Monday line.
+Live: after W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.a@example.test / LocalDemo!2026 → Reports → write a report (the comment boxes and the reminder); demo.admin.a@example.test → Reports → a card's 'Comments on pupils', and Calendar → a meeting of a paused teacher (the marker). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test, same password (a parent sees no comment).
+Needs from you: a re-check when convenient, and the detail for Thai [B] and line 43.
