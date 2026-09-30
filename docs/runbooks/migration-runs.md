@@ -294,11 +294,12 @@ In a plain terminal, from `platform/` (the Owner, or the named admin beside the 
      - A meeting moved exactly onto another week's regular slot takes that week's place: a window generated again
        skips that week. If an admin then adds that week by hand and the moved meeting later leaves the slot, the next
        generation makes that week's meeting again, beside the one added by hand. So for a class with such a change,
-       check for a double once the weeks are generated again.
+       check for a double after the weeks 5-8 extension (and after any other generation).
      - The app cannot change a class's weekly pattern. When a class changes its time for good, an admin moves its
        generated meetings and tells the Owner before the weeks 5-8 extension. Before that extension, ask the admins
-       which classes changed time for good, and update their `weekly_pattern` first. Otherwise weeks 5-8 are made at
-       the old time.
+       which classes changed time for good, and have the agents update their `weekly_pattern` first (SQL in a DB
+       window, with the Owner's OK). Otherwise weeks 5-8 are made at the old time. For such a class, generate from
+       Tue 3 Nov only, or first check that every meeting of weeks 1-4 was moved.
    - Ended classes should be archived, once their last meeting is reported (Classes, Teacher and student assignments,
      Class status Archived, Save class settings). The two class keys above count active classes only.
    - `roster_pupils_without_class`: a pupil who left needs nothing; a pupil missing from a class goes back into it
