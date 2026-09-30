@@ -1,4 +1,4 @@
-﻿import { defineConfig } from "@playwright/test";
+import { defineConfig } from "@playwright/test";
 
 // Browser tests start their own server on PW_PORT (default 5176), so a dev server left running
 // on 5176 for the Owner does not block a test run.
@@ -6,7 +6,9 @@ const testPort = Number(process.env.PW_PORT || 5176);
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: ["**/foundation.spec.ts", "**/learning.spec.ts", "**/operations.spec.ts", "**/workflow.spec.ts", "**/calendar-errors.spec.ts", "**/teacher-account.spec.ts", "**/ops-auth-refresh.spec.ts", "**/dense-calendar.spec.ts", "**/posn-lesson.spec.ts", "**/posn-batch1.spec.ts", "**/posn-batch2.spec.ts", "**/posn-batch3.spec.ts", "**/posn-batch3b.spec.ts", "**/calendar-cancel.spec.ts", "**/logs-selection.spec.ts", "**/calendar-navigation.spec.ts", "**/calendar-bounds.spec.ts", "**/operations-navigation.spec.ts", "**/urgent-class-options.spec.ts", "**/urgent-new-class.spec.ts", "**/urgent-new-class-live.spec.ts", "**/operations-refresh.spec.ts", "**/class-review.spec.ts", "**/class-decline.spec.ts", "**/class-decline-live.spec.ts", "**/recovery-focus.spec.ts", "**/core-followup-integration.spec.ts", "**/import-staging.spec.ts", "**/ops-first-w4.spec.ts"],
+  testMatch: ["**/foundation.spec.ts", "**/learning.spec.ts", "**/operations.spec.ts", "**/workflow.spec.ts", "**/calendar-errors.spec.ts", "**/teacher-account.spec.ts", "**/ops-auth-refresh.spec.ts", "**/dense-calendar.spec.ts", "**/posn-lesson.spec.ts", "**/posn-batch1.spec.ts", "**/posn-batch2.spec.ts", "**/posn-batch3.spec.ts", "**/posn-batch3b.spec.ts", "**/calendar-cancel.spec.ts", "**/logs-selection.spec.ts", "**/calendar-navigation.spec.ts", "**/calendar-bounds.spec.ts", "**/operations-navigation.spec.ts", "**/urgent-class-options.spec.ts", "**/urgent-new-class.spec.ts", "**/urgent-new-class-live.spec.ts", "**/operations-refresh.spec.ts", "**/class-review.spec.ts", "**/class-decline.spec.ts", "**/class-decline-live.spec.ts", "**/recovery-focus.spec.ts", "**/core-followup-integration.spec.ts", "**/import-staging.spec.ts", "**/ops-first-w4.spec.ts", "**/staff-password-w4.spec.ts"],
+  // Live staff-password flows use disposable UI-provisioned accounts in the exclusive demo window.
+  // Their spec disables screenshots/traces so temporary card passwords stay in memory.
   outputDir: "./test-results/platform",
   timeout: 45_000,
   expect: { timeout: 10_000 },
