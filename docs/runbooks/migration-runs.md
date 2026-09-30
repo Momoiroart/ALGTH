@@ -273,6 +273,9 @@ In a plain terminal, from `platform/` (the Owner, or the named admin beside the 
    - `reports_waiting_over_48h`: approve or return the waiting reports.
    - `sessions_unreported_over_48h`: if the class did not meet, cancel the session; if it met at another time, move it
      (Calendar, Change this session). Then remind the teacher in the help channel.
+     - A leaver with a report returned for changes may keep the account for at most 3 days after the last day, only
+       to fix and resend that report (DATA_RULES 27, the Owner's exception of 30 Sep). Then the account is paused
+       anyway, and a report still not approved is settled as in the next line.
      - A meeting that a teacher who has left taught, with no approved report (none, a draft, or one returned): a
        paused teacher cannot send it. Cancel the meeting with the neutral reason 'สอนแล้ว บันทึกนอกระบบ' ('Taught;
        recorded outside the platform'), since everyone who sees the class sees the reason. No pupil names. Then tell
