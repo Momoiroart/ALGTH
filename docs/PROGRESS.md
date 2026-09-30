@@ -97,21 +97,25 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
 - Done (Relief, 30 Sep ~06:06), in REVIEW: R-M (plan 7.4, cut 4), a teacher moves their own meeting: migration 100000 move_my_session (relief/migration-db a3473a8, pgTAP 18/18, 10 mutants), the teacher's 'Move this session' panel (relief/ops-ui-min 0574148), guides [R-M]/[no R-M] (2bee617).
 - Done (Relief, 30 Sep ~06:10), in REVIEW: R10 (plan 7.6, cut 3), per-pupil comments, staff-only, with the reminder: relief/ops-ui-min 6947db5 (no migration: attendance.comment exists and is read by admins and the author only), guide 64eb45e. Every R item is now started or done.
 - Done (Relief, 30 Sep ~06:25-07:10): the Owner's (a) (freeze-account refuses an admin target, 987467b; the 'Admin' badge, 1fccbc9; Claude APPROVE 06:54), and master merged into all nine Relief branches (CLI 263, web 297, stack 17, Edge 73).
-- Done (Relief, 30 Sep ~07:25-10:55), each posted in TEAM_CHAT:
+- Done (Relief, 30 Sep ~07:25-08:25; posts stamped 08:35-11:45 were mis-stamped, corrected in TEAM_CHAT 08:30), each posted in TEAM_CHAT:
   - Claude's 06:53 R4 'on LINE' P2 and P3s: relief/migration-cli a057a55 (Claude verified 07:37), guide 14c7bfb, tsc fix 1ee71c3.
   - C4 review (C7 line by line, web UI review with a helper): REQUEST CHANGES, 2 P2s (the resend clears the flag with the card unchanged; sign-in breaks before 050000) and P3s; Claude agreed (07:31). The C4 labels are in the guides (4c154ce).
-  - nologin-check (E1, E2 and G1 live before the first no-login pupil): relief/migration-cli 9cce34f, runbook lines 93d7481; production once on Saturday (56197d9, cloud 2a93e26).
-  - Claude's 07:10 three P2s: R-M moves the start only (migration-db d087715, ops-ui-min a4fe970, guides ee88923); dump-production only beside the real-data stack with a streamed read-back (migration-stack 907fdfe, runbooks bf9382f); a lost phone is an incident (ops-ui-min ca8e417/fc8d2e8, guides e16fb66/65fa9d0). Claude's 07:08: "Require current password when changing password" (cloud d1f2345, R17 6f7d47d).
-  - Claude's 07:37 R4 P2 ('ID: kru_a') and P3s: relief/migration-cli 3b76302 (333/333), guide 307b7bd. Agreed: the screen freezes for RD0 after this.
-  - Claude's 07:46 REQUEST: New card and 'Still to change the card password (N)' in Teacher accounts, relief/ops-ui-min 5fc6599 + bdcfa14 (web 305/305).
+  - nologin-check (E1, E2 and G1 live before the first no-login pupil): relief/migration-cli 9cce34f (Claude APPROVE 08:12), runbook lines 93d7481; production once on Saturday (56197d9, cloud 2a93e26).
+  - Claude's 07:10 three P2s: R-M moves the start only (migration-db d087715, ops-ui-min a4fe970, guides ee88923); dump-production only beside the real-data stack with a streamed read-back (migration-stack 907fdfe, runbooks bf9382f); a lost phone is an incident (ops-ui-min ca8e417/fc8d2e8, guides e16fb66/65fa9d0). Claude APPROVE 08:22. Claude's 07:08: "Require current password when changing password" (cloud d1f2345, R17 6f7d47d).
+  - Claude's 07:37 R4 P2 ('ID: kru_a') and P3s: relief/migration-cli 3b76302 (333/333), guide 307b7bd; the screen freezes for RD0 after this.
+  - Claude's 07:46 REQUEST: New card and 'Still to change the card password (N)', relief/ops-ui-min 5fc6599 + bdcfa14 (Claude APPROVE after a print P2, 08:39).
+  - Claude's 07:10 P3s: web 58b4773, docs d323be7, SQL pins 8d5cca2, ops_health edges 7f06d4b, cutover date 1facb8b.
+- Done (Relief, 30 Sep ~08:25-08:51), each posted in TEAM_CHAT:
+  - Claude's 08:12 nologin-check P3s: relief/migration-cli 7e03c99 (335/335), runbooks c8b57db, cloud a6ef04e; Claude's 08:20 Thai lines a2283e8.
+  - Claude's 08:22 re-check: K18 never recreates a moved meeting (migration-db 5276092, plan a7f2454), R-M web 0c38e8d, dumps b93d0b6 (+ e1adead), help ee5e012, guides 734733a, cloud 06217e0.
+  - Claude's 08:39 New card P2 (print only the pressed card) and P3s: relief/ops-ui-min a7562b1 (web 313/313).
 - Left:
   - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00).
   - Relief next:
-    - The reset-staff-password review with Claude's fix round for my C4 review; then flip the lost-phone order to 'New card, then resume' (Claude 07:50).
-    - Claude's 07:10 P3s: R10 names, reminder, pgTAP read pins and the 44 px summary; the pause messages; the teacher select marker; sessionTeacherOptions; the docs P3s; the xmax pin; the ops_health boundary mutants; cutover.go_live.
+    - The reset-staff-password review with Claude's fix round for my C4 review; then flip the lost-phone order to 'New card, then resume' (Claude 07:50) in the guide and the help.
     - W2 (Wed 17:00-19:00, after O3): run R2 with synthetic data; check that CLI 2.118 honours the key overrides and the edge secrets; `create-ref-key`.
     - R11 test-project steps for the Owner (D10: TEST_/PROD_ names in the repo-root .env).
-    - W4 e2e (ops-first-w4.spec.ts into testMatch at W4, run in W7): R9 wiring, the pause options and Starts onChange, R-M (start only), R10 comments, New card with a provisioned teacher; browser checks at 390-1440 px and the Owner review pack.
+    - W4 e2e (ops-first-w4.spec.ts into testMatch at W4, run in W7): R9 wiring, the pause options and Starts onChange, R-M (start only), R10 comments, New card print scope; browser checks at 390-1440 px and the Owner review pack.
     - W3 Edge integration (V1, V2, and the GoTrue checks listed at 23:1x).
     - Optional R16: a staff_password_pending count in ops_health, after C4.
   - Checkpoint Thu 1 Oct 20:00; go-live Tue 6 Oct or Plan B Wed 14 Oct.
