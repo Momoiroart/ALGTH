@@ -477,7 +477,6 @@ describe("Claude's 06:21 review of R4: P3 #1-#5", () => {
 });
 
 describe("Claude's 06:53 review of R4: 'on LINE <id>' (P2) and P3 #1, #3, #5", () => {
-  const tab = (result: ReturnType<typeof project>, name: string) => result.tabs.find(t => t.name === name)!.rows;
   it("refuses a LINE ID after 'on LINE', with or without a verb, colon or ID word", () => {
     for (const bad of ['ครูเอ on LINE kru_a', 'Contact Kru A on LINE kru_a', 'Follow us on LINE kru_a', 'Add friend on LINE kru_a', 'เพิ่มเพื่อน on LINE kru_a',
       'Kru A on LINE (kru_a)', 'Room 3 (on LINE kru_a)', 'On LINE somchai99', 'Samyan on LINE kru_a', 'on–line kru_a', 'ครูเอ ออน ไลน์ kru_a',
