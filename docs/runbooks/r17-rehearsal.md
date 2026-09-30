@@ -92,7 +92,7 @@ node scripts/real-data-stack.mjs dump-production --target test --pooler-host aws
   refusal here is worth a message to the agents before Monday.
 - It prints `dump.bytes` and `dump.entries` (the dump read back with `pg_restore --list`, streamed in), and writes the
   dump and its `.sha256` in the temp folder `algth-test-dumps`. A dump that fails its read-back is renamed `.unusable`
-  and has no `.sha256`.
+  and has no `.sha256`, and a stopped run leaves only a `.partial` file: neither is a backup.
 - The check: `dump.bytes` and `dump.entries` are both above 0, and this prints `True` (the SHA-256 matches):
   ```powershell
   $dump = (Get-ChildItem $env:TEMP\algth-test-dumps\*.dump | Select-Object -Last 1).FullName

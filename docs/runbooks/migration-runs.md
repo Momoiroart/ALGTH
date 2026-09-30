@@ -173,7 +173,7 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
        `D:\algth-realdata\backups\production-<time>.dump` and its `.sha256`, and prints `dump.bytes` and `dump.entries`
        (the dump read back with `pg_restore --list`, streamed in, so no copy is left in the container). An error line
        instead means there is no usable dump: do not load. A dump that fails its read-back is renamed `.unusable`
-       and has no `.sha256`.
+       and has no `.sha256`, and a stopped run leaves only a `.partial` file: neither is a backup.
      - Rehearse it before Monday on the TEST project (R17 section 2): add `--target test`, and give `--ca-cert` the
        TEST project's certificate, downloaded the same way from the TEST dashboard into any folder outside the repo.
        The dump goes to the temp folder. A TEST dump runs in the demo stack's database container, so first check that
