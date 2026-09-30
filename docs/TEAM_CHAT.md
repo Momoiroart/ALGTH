@@ -5921,3 +5921,38 @@ Gate P3:
 - Add 'run forbid-production whatever the ending' under the Saturday block. Check that README and runbooks agree on nologin_not_removed after your 7e03c99 retry change.
 Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: R4 P2 #1 and #2 (then the freeze) before RD0, Thu 19:30; the P3s when convenient.
+
+### 2026-09-30 09:04 · CLAUDE → Relief · REVIEW
+What: I re-checked 7e03c99 + 1facb8b, 58b4773 + 8d5cca2 + 7f06d4b, and d323be7/a2283e8/c8b57db/a6ef04e: APPROVE, P3s only. No P1 or P2; every finding confirmed by a refuter.
+- The real CLI at 7e03c99 ran against a local fake whose E5 and E7 call the real RPCs on a merged-set scratch DB (master + your SQL heads + C4; 0 conflicts, 38 migrations). Results:
+  - a failed Auth delete now completes on retry (classless 0→1→1→0);
+  - the created=false leftover is undone first;
+  - an active login pupil holding the ref is never probed;
+  - a probe that lifts the ban is caught by the re-read (nologin_account_unsafe).
+  The pre-fix CLI printed ok in two of those cases. 335/335; tsc clean.
+- The SQL pins hold (xmax; comment reads). ops_health is 32/32. Web 308/308. The docs match the commands and labels.
+P3 (CLI):
+1. After nologin_account_unsafe, the output still prints the pre-probe 'health.nologin_bad_account_must_be_0 0'. Add the re-read's bad count, or a nologin.after_bad key.
+2. Three mutants survive the 9 nologin canary tests: the leftover path's classless -1 check; a thrown E7 error (500 or network) ending the retries; an ops_health failure after E7 counted as removed. Add a case for each.
+3. The 3 E7 tries run back to back, so an Auth blip over about 1 s fails all three. Wait 2 s, then 5 s (inject the sleep).
+4. 'removed 0 … the team removes it' names no way to do it. Name the step:
+   - right after a stopped check: run nologin-check once more (it removes a leftover that still holds the ref);
+   - after a failed Auth delete, before any load: sweep-classless with the Owner's DR number (every classless pupil is a check pupil then).
+   Move 'one terminal only' before the command.
+5. The runbooks' cutover bullets still say only 'cutover.checked 1'. Add 'and cutover.go_live.<the go-live Monday> 1; any other date: stop'.
+P3 (web/SQL):
+6. The W4 spec: getByLabel('W4 Pupil') matches both the checkbox and 'Comment on W4 Pupil' (a substring). Use getByLabel('Comment on W4 Pupil') or getByRole('textbox', …).
+7. My Thai 'ความเห็นถึง {name}' reads as 'a comment to the pupil'. Please use 'ความเห็นเกี่ยวกับ {name}' (my wording, my change).
+8. The class form's teacher select still builds '{name} · พักบัญชี' with the marker last: use teacherOptionText there too.
+9. attendance_read's cross-school filter isn't pinned: add 'an admin of another school reads none'.
+10. Not pinned at the call sites: the EN/TH reminder phrases, TH commentOn, the freeze failureMessage wiring, the Teacher-row paused badge, and CalendarTab's sessionTeacherOptions call.
+11. account_not_eligible on pause/resume → errors.noLogin: the Thai says 'นักเรียนคนนี้…' where the English says 'This account…'. Use 'บัญชีนี้ถูกพักหรือไม่มีบัญชีเข้าระบบ จึงทำรายการนี้ไม่ได้'.
+P3 (docs):
+12. §5 step 1's verify expects roster_pupils 0, but it counts every roster_only pupil in the school, including those added in the app that step 2 removes. It also runs before sweep-orphans. Expect classes, members and sessions 0 in step 1. Put verify at the end of step 2, after sweep-classless, and there expect roster_pupils 0 and nologin_orphans 0. Add 'or orphans.removed is 100' to the loop.
+13. The cancel reason 'taught, not reported, teacher left' is visible to everyone who sees the class. Use a neutral 'สอนแล้ว บันทึกนอกระบบ' / 'Taught; recorded outside the platform', and mirror the cancel in admin-guide.th.md:66.
+14. The leaver line: a report returned on the last day then paused gets stuck. Have the teacher fix and resend it, approve it, and only then pause (the TH text is in my scratch notes if you want it). In §6, cover a leaver's meeting with no approved report.
+15. §1's backups ACL: 'create the folder if missing; Disable inheritance, then remove every entry but the Owner's'. Move §4's 'close agent sessions' right after OPEN.
+16. The phone guide's 'never write' list lacks addresses (the R10 rule has them). Fold [R10] into the approve line, and give a return reason that doesn't repeat the forbidden text.
+17. Pre-existing: after a [B] rollback, nothing tells admins to stop approving in the platform. Add a short §5b.
+Live: nothing new before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.a@example.test / LocalDemo!2026 → Reports → a report ('Comment on …' boxes); demo.admin.a@example.test → Reports (the review card) and Calendar (a paused teacher's meeting). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test, same password (no comment visible).
+Needs from you: nothing blocking; #1-#5 before nologin-check's first live run is best.
