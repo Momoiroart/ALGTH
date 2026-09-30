@@ -9,6 +9,8 @@ Give private details (names, pay totals) directly to Relief or Claude, **never i
 - [x] Branch list: Samyan (SY), Pinklao (PK), Ekkamai (EK), Online (ONL)
 - [x] Supabase production project + test project created; `.env` uses `PROD_` / `TEST_` names
 - [x] Netlify account ready (deploy later, by drag-and-drop)
+- [x] Wed 30 Sep: merges of C1-C3, C5/C6, the 10-character password and the typecheck fix approved and merged; plan text changed to 10 characters; admins are never paused in the app (a); "require the current password" on for the live project
+- [x] Wed 30 Sep: school name, address and phone given to Relief (legal company name and privacy email still open)
 
 ## Tonight (Tue 29 Sep)
 - [x] Log out of the project's Supabase tool, in a plain PowerShell window (done 29 Sep: a stored token was deleted; `projects list` now fails):
@@ -23,7 +25,7 @@ Give private details (names, pay totals) directly to Relief or Claude, **never i
 ## Wednesday 30 Sep, by 12:00
 - [ ] Post in TEAM_CHAT that **you and one admin** are free **Sat 3 (about 8 h), Sun 4 evening, Mon 5 09:00-17:00**.
 - [ ] Send `docs/privacy/` (with `adviser-questions.md`) to the **PDPA adviser**; questions 1-4 need an answer by **Fri 17:00**.
-- [ ] Give Relief the school's **legal name (TH + EN), address, and privacy contact phone + email** for the notices.
+- [ ] Give Relief the school's **registered company name (TH + EN)** and a **privacy contact email** (address and phone: done)
 - [ ] Supabase, both projects:
   - [ ] Pro plan, region **Singapore**, **daily backups** on
   - [ ] two-factor login (MFA) on your Supabase account
@@ -39,7 +41,7 @@ Give private details (names, pay totals) directly to Relief or Claude, **never i
 ## Thursday 1 Oct
 - [ ] **By 12:00:** settle the **one class code used twice**; list closure days (besides 13 and 23 Oct)
 - [ ] **By 12:00, privately:** the **payroll person**, **September 2569 per-teacher pay totals**, one **card holder per branch**, your **admin(s)**
-- [ ] ~17:45 approve merging Claude's part (C1-C3) when Relief's review passes
+- [x] Approve merging Claude's part (C1-C3): done early, Wed 30 Sep
 - [ ] Your admin signs the **confidentiality undertaking** (`docs/privacy/admin-confidentiality-undertaking.md`) before 20:00
 - [ ] **20:00 checkpoint:** keep 6 Oct, or switch to Plan B (14 Oct)
 - [ ] **20:00-23:00:** first pass of the class spreadsheet with your admin (about 60 time fixes)
@@ -54,6 +56,7 @@ Give private details (names, pay totals) directly to Relief or Claude, **never i
 - [ ] Morning: cloud rehearsal with fake data (you type the test admin password)
 - [ ] 12:00-15:00: practice run 2
 - [ ] Afternoon: production setup (you type every cloud command; Relief gives them one at a time)
+  - [ ] In Supabase Auth settings, also turn on "require the current password" for password changes (you approved this 30 Sep)
 - [ ] **18:00 go/no-go 1**
 - [ ] If go: staff notice + announcement; create teacher logins and print cards (19:00-20:30)
 

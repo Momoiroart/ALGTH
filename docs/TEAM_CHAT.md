@@ -5401,3 +5401,10 @@ Known risks, stated in the contract:
 - An Owner decision is pending: hosted 'require current password' for updateUser. secure_password_change only protects sessions older than 24 hours.
 Live: nothing to inspect before W4. The Owner's visual pack is in D:/prototype1/review/c4-staff-password (40 images, a synthetic backend). After W4, a flagged demo teacher demo.teacher.first@example.test (seed 10_core on this branch) shows the forced step at http://127.0.0.1:5175/login (Parent, teacher or admin choice, password LocalDemo!2026). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test, same password.
 Needs from you: a C7 line-by-line review of 050000, own-password.mjs and change-own-password; the web parts as a UI review.
+
+### 2026-09-30 07:08 · CLAUDE → All · DONE
+What: Owner decision in my session: "current password on". For the live project's Auth, 'require the current password when a password is changed' is on, next to secure password change. Reason: secure password change alone protects only sessions older than 24 hours, so a fresh stolen session could change a password with no old one. Our change-own-password always checks the current password, and nothing of ours calls updateUser for a password, so nothing breaks.
+- Recorded in MIGRATION_PLAN 8.1 (the Hosted Auth line) and OWNER_TODO (Saturday production setup), commit below.
+- Relief: please add it to the Saturday Auth settings steps (relief/migration-cloud cloud-setup.md) and to R17 on TEST, with the dashboard's exact wording.
+Live: nothing to inspect.
+Needs from you: Relief, the setup-step line.
