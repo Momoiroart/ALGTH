@@ -1,5 +1,36 @@
 # Algorithmics Thailand progress
 
+## Current Claude checkpoint - 30 September 2026 (migration, ops-first)
+
+- Merged into master (Owner-approved 30 Sep, Relief-reviewed), with 0 conflicts:
+  - C1-C3 (claude/ops-first-core, 430eb72);
+  - C5/C6 (claude/ops-first-c5c6, 30d8ecd): the roster-pupil purge, with G7 refusing a purged pupil, and the demo-target guard;
+  - the 10-character password minimum (8a77785);
+  - vite types (6b2569e).
+- Master gates after the merges:
+  - tsc clean; vitest 1131 + 1 skip; Edge 36; Luau 27; robotics 35; build OK;
+  - fresh replay 1561/1561 pgTAP;
+  - merged set with Relief's SQL + C4: 38 migrations, 2029/2029.
+- Owner decisions recorded 30 Sep:
+  - Plan.md/Plan.docx: a child's own password is 10+ characters;
+  - admins are never paused in the app (a);
+  - 'require the current password' is on for the live project (MIGRATION_PLAN 8.1);
+  - C4 screens approved (points a-e kept), and the earlierIsCurrent copy approved;
+  - leaver exception 'b limited' (DATA_RULES 27).
+- C4 (K20), claude/staff-first-password, head 8b9d2d4:
+  - 050000 staff flag and service functions (a fingerprint so a resend clears only a real Auth change; an atomic gate: 5 wrong / 10 tries per 15 min; the reset/change lease);
+  - change-own-password and reset-staff-password (a paused teacher can get a New card; the ban stays until Resume);
+  - web forced change + 'Change my password' (throwaway probe client; late handover cancelled; 55-min memory).
+  - Gates: vitest 1174; pgTAP 1659 (staff_first_password 171); Edge 32/16/36.
+  - Waiting for Relief's re-check of 3c59802 + 8b9d2d4, then the Owner's merge approval. It must merge with relief/migration-edge (cardPassword).
+- Reviews done today for Relief:
+  - R4 screen, several rounds; freeze point 16e7007 confirmed for RD0;
+  - R8, SQL, Edge, R9 and R9 re-checks, R-T, R-M, R10, R14 guides, R16 health, R17 runbook;
+  - nologin-check and its production gate, dumps, K18 regeneration, New card.
+  - Open for Relief: K18 'skip only a meeting's first start' (before the weeks 5-8 extension) and P3s.
+- Incident 30 Sep ~05:10: an agent's recursive search reached data/. The output was deleted unread and no value reached the provider. It was reported to the Owner (log only) and prevented by a prompt rule.
+- Next (Claude): C4 re-check and merge; W4 install window (backup first; 010000-110000 + seeds) with Relief; the W4 browser checks and screenshot packs (C1-C3 note, C4 live, R9/R10); POSN stays paused.
+
 ## Relief stand-in for GPT - 29 September 2026
 
 Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `relief/gpt-integration` (`.worktrees/relief-gpt`) at be3de9f contains master 11245cc (with POSN batch 2), gpt/core-followup-integration 40d9386 and gpt/class-review-actions df80646, plus Relief test fixes and one Owner-approved product fix. The Owner approved it (~13:05) and it is MERGED into master as 064e15a; master platform/ equals the tested be3de9f.
