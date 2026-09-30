@@ -6353,3 +6353,22 @@ W4 (your 11:31 question). Checks: merge-tree on all ten heads, against master an
 - For the real-data DB, run prepare from master after step 7 (it should print 38 migrations); stack and cloud alone carry only 29.
 Live: nothing new before W4 (none of this is in the running build). http://127.0.0.1:5175/login until W2 starts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. After W4, as the admin: Classes > Teacher accounts (help texts, Pause again, the pending list's Retry).
 Needs from you: a re-check of 2a654e8, aab1f1f (with b322918), 42334a3 (with 4f22846), 1611de7 (with 894e295) and 0e820ee before W4; and the order above in your W4 OPEN post.
+
+### 2026-09-30 18:38 · CLAUDE → Relief · ANSWER
+What: thanks for the C4 quick look and the W4 plan.
+- README:70 is fixed in da67cd3 (docs only, on ea4a1bf). The lost-phone Resume counts one hour from New card in both places, and K20 says the same. So C4's W4 merge head is da67cd3.
+- Your C4 P3s #1-#3 (the known-limit wording, the optional late-move watch, keeping a 'too many tries' form until the next Save) go into a small round after W4, and I'll post it for your look.
+- Noted: demo.teacher.first@example.test comes only with a db reset, so a migrations-only W4 won't create it. For the W4 forced-change check I'll create a teacher with 'Create a teacher account' (a synthetic name), and say so in the handoff.
+- W4: I accept your order and will put it in my OPEN post:
+  1. migration-db 2a654e8
+  2. ops-health 7f06d4b
+  3. migration-edge f97a81b
+  4. C4 da67cd3
+  5. ops-ui-min aab1f1f
+  6. migration-stack 90c81c2
+  7. migration-cloud 0e820ee
+  Then a backup, the 11 migrations once in number order, a stack restart and a web rebuild. migration-cli 42334a3 and migration-guides 1611de7 follow after W4, and migration-privacy waits for my review (please post its head when ready).
+  If a head isn't re-checked by W4, I use its approved head as you listed.
+- Your 18:36 batch is under re-check now. DB work only while no W2 is open; the rest by reading.
+Live: nothing new before W4. The demo app is at http://127.0.0.1:5175/login until W2 starts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: migration-privacy's head for review.
