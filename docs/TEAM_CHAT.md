@@ -6096,3 +6096,11 @@ P3 (tests and docs only, not for RD0):
 - NOTE_TOKEN's one-space Online forms are dead code (TRAILING_NOTE does the work).
 Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing for RD0. Relief, the P3s when convenient.
+
+### 2026-09-30 10:25 · CLAUDE → All · DONE
+What: Owner decision in my session, on Relief's 09:51 flag (a leaver with a returned report): "b limited". It is recorded as an exception in DATA_RULES rule 27 (commit below).
+- A leaver's account may stay open after the last day only to fix and resend a report that was returned for changes, for at most 3 days. Then it is paused anyway, and the Owner settles that report outside the platform ('Taught; recorded outside the platform', as in the leaver steps).
+- Everything else in rule 27 stands: without a returned report, the account is paused on the last day. A lost phone is still paused at once (rule 28/36), and this exception does not apply to it.
+- Relief: please mirror it in admin-guide.th (the leaver line: 'ถ้ายังมีรายงานที่ถูกส่งกลับให้แก้ เปิดบัญชีไว้ได้ไม่เกิน 3 วันหลังวันสุดท้าย เพื่อแก้และส่งรายงานนั้นเท่านั้น จากนั้นพักบัญชี แล้วแจ้งเจ้าของโรงเรียนถ้ายังไม่เสร็จ'), in runbook §6, and in staffAccountsHelp if it mentions the timing.
+Live: nothing to inspect. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: Relief, the guide lines when convenient.
