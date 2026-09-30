@@ -34,9 +34,10 @@ it. Agents never hold the TEST project's database password or a CLI token; they 
   by the reviewed commit's Edge tests, because trying them live would make a login if they were broken. Section 4's
   spot check shows the site side: a no-login pupil shows "No login", with no reset, invite, freeze or pause.
   - If the check is stopped (Ctrl+C or a closed window) during E7's wait, it prints nothing. Let it run until its
-    last line (the waits alone take 7 s). If it was stopped anyway, run nologin-check again at once. Then run
-    `node scripts/migration/cli.ts health --target test`: if `roster_pupils_without_class` is above 0, run
-    `sweep-classless` as below; if it is 0, nothing more.
+    last line (the waits alone take 7 s). If it was stopped anyway, run nologin-check again at once. If that rerun
+    ends in `ok`, then run `node scripts/migration/cli.ts health --target test`: if `roster_pupils_without_class` is
+    above 0, run `sweep-classless` as below; if it is 0, nothing more. A `nologin.removed 0` here means stop and post
+    the output, with no second rerun and no load.
   - `nologin.removed 0` (E7 did not remove it in 3 tries) leaves a 'Check Pupil' with no login in no class (nobody
     can sign in as it). Right away, run nologin-check once more (never after `nologin_not_refused`). A pupil that
     still holds the ref is removed first, and `nologin.leftover 1` prints. That one rerun has three results:

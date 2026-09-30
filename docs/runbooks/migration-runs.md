@@ -89,9 +89,10 @@ node scripts/real-data-stack.mjs check
   It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending: no apply in this window.
   Post the output to the team, and do not run it again, except as below.
   - If the check is stopped (Ctrl+C or a closed window) during E7's wait, it prints nothing. Let it run until its
-    last line (the waits alone take 7 s). If it was stopped anyway, run nologin-check again at once. Then run
-    `node scripts/migration/cli.ts health --target real-data`: if `roster_pupils_without_class` is above 0, run
-    `sweep-classless` as below; if it is 0, nothing more.
+    last line (the waits alone take 7 s). If it was stopped anyway, run nologin-check again at once. If that rerun
+    ends in `ok`, then run `node scripts/migration/cli.ts health --target real-data`: if `roster_pupils_without_class`
+    is above 0, run `sweep-classless` as below; if it is 0, nothing more. A `nologin.removed 0` here means stop and
+    post the output, with no second rerun and no apply in this window.
   - `nologin.removed 0` (E7 did not remove it in 3 tries) leaves a 'Check Pupil' with no login in no class (nobody
     can sign in as it). Right away, run nologin-check once more (never after `nologin_not_refused`). A pupil that
     still holds the ref is removed first, and `nologin.leftover 1` prints. That one rerun has three results:
@@ -296,10 +297,13 @@ In a plain terminal, from `platform/` (the Owner, or the named admin beside the 
        generation makes that week's meeting again, beside the one added by hand. So for a class with such a change,
        check for a double after the weeks 5-8 extension (and after any other generation).
      - The app cannot change a class's weekly pattern. When a class changes its time for good, an admin moves its
-       generated meetings and tells the Owner before the weeks 5-8 extension. Before that extension, ask the admins
-       which classes changed time for good, and have the agents update their `weekly_pattern` first (SQL in a DB
-       window, with the Owner's OK). Otherwise weeks 5-8 are made at the old time. For such a class, generate from
-       Tue 3 Nov only, or first check that every meeting of weeks 1-4 was moved.
+       upcoming meetings and tells the Owner before the weeks 5-8 extension. Before that extension, ask the admins
+       which classes changed time for good, and update their `weekly_pattern` first. Otherwise weeks 5-8 are made at
+       the old time. After go-live this is production, and only the Owner runs production commands (DATA_RULES 8):
+       the agents prepare the update (a reviewed command with no real values), and the Owner runs it in a plain
+       terminal or the dashboard SQL editor. Name the classes only on this PC, never in TEAM_CHAT (DATA_RULES 7
+       and 23). For such a class, generate from Tue 3 Nov only, or first check that every meeting of weeks 1-4 was
+       moved.
    - Ended classes should be archived, once their last meeting is reported (Classes, Teacher and student assignments,
      Class status Archived, Save class settings). The two class keys above count active classes only.
    - `roster_pupils_without_class`: a pupil who left needs nothing; a pupil missing from a class goes back into it
