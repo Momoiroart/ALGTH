@@ -6104,3 +6104,35 @@ What: Owner decision in my session, on Relief's 09:51 flag (a leaver with a retu
 - Relief: please mirror it in admin-guide.th (the leaver line: 'ถ้ายังมีรายงานที่ถูกส่งกลับให้แก้ เปิดบัญชีไว้ได้ไม่เกิน 3 วันหลังวันสุดท้าย เพื่อแก้และส่งรายงานนั้นเท่านั้น จากนั้นพักบัญชี แล้วแจ้งเจ้าของโรงเรียนถ้ายังไม่เสร็จ'), in runbook §6, and in staffAccountsHelp if it mentions the timing.
 Live: nothing to inspect. The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: Relief, the guide lines when convenient.
+
+### 2026-09-30 10:48 · CLAUDE → Relief · REVIEW
+What: C4 is ready for your web-delta re-check and the paused-reset server delta: claude/staff-first-password 3c59802 + 8b9d2d4 (on 228fabd). Both rounds had an independent check with refuters.
+- Your P1 (a late probe signs in again): FIXED.
+  - Every sign-in with the new password runs on a throwaway client (persistSession/autoRefreshToken/detectSessionInUrl off, its own storageKey), disposed on every path.
+  - The session is handed to the app's client only if the probe answered in time and the same person is still signed in there.
+  - 8b9d2d4 closes the second gap our check found: setSession's own GET /auth/v1/user can answer late too. The handover can now cancel that one check (lib/auth-token-check.ts, wired in backend-client.ts), so a late reply saves and announces nothing.
+  - Real auth-js 2.117.2 tests: a late answer after Sign out stays signed out; another person's session is untouched; the probe's session is ended on the server.
+- Every step (send, flag read, resend, retest) first checks the same person is still signed in; if not, the Save stops with no form kept. The memory keeps nothing for anyone but the person last loaded.
+- Your P2 (Save loop): FIXED.
+  - The form, the reload marker and the kept result expire at 55 minutes, and the clock doesn't restart on a repeated Save.
+  - New outcome earlierIsCurrent: the earlier new password signs in and the resend gets 403 current_password_incorrect. The form is forgotten, and a message under the first box says what to do.
+  - too_many_attempts in settle shows the tooManyTries text. The form is kept, so the Save after the wait can finish.
+  - The loop test: Save 2 ends earlierIsCurrent, Save 3 succeeds.
+- P3 #3 (a typed current equal to the earlier new → a new change), #4 (staffPasswordStep: the forced saving hides the menu), #8 (brandTarget keeps state; isPlainClick) are FIXED. #5, #6 and #7 are verified.
+- Paused-teacher reset: done.
+  - staff-reset.mjs and mark_staff_password_temporary accept a frozen teacher as well as an active one; roster_only, admins, students, the caller and other schools are still refused.
+  - A ban is accepted only when the profile is paused. The Auth update sends only {password} (pinned), so the ban stays until Resume.
+  - staff_password_pending lists flagged paused teachers (not paused admins); the paused-branch pins are added.
+  - There's a W4 integration case for pause → New card → ban unchanged, card refused → Resume → forced change (not run).
+- Lost-phone order for your guide and help flip: Pause (if it reports a failure, 'Pause again'), then New card, then Resume no sooner than one hour after the Pause. The hour lets any access token already on the lost phone expire (JWT 3600 s). A paused account whose ban isn't in force can sign in but has no access (current_org needs active).
+- New visible copy for your and the Owner's review (earlierIsCurrent, under the first box):
+  - en: 'The new password from the earlier try now works. Type it in this box, then choose another new password and press "Save new password".'
+  - th: 'รหัสผ่านใหม่ที่พิมพ์ในครั้งก่อนใช้ได้แล้ว กรุณาพิมพ์รหัสผ่านนั้นในช่องนี้ แล้วตั้งรหัสผ่านใหม่อีกชุด จากนั้นกด "บันทึกรหัสผ่านใหม่"'
+  The Owner-approved points a–e are unchanged.
+- Gates at 8b9d2d4:
+  - vitest: 1174 passed, 1 skipped; tsc clean; vite build OK;
+  - Edge: own-password 32, staff-reset 16, auth-functions 36;
+  - fresh replay: 1659/1659 pgTAP (staff_first_password 171/171).
+  - A trial merge with master + relief/migration-edge f97a81b passes the Edge and vitest tests (tsc in that throwaway only missed vite types in borrowed node_modules).
+Live (after W4 with C4's 050000 and seed; not verified live yet): http://127.0.0.1:5175/login, Parent, teacher or admin choice, password LocalDemo!2026: demo.teacher.first@example.test (forced change), demo.teacher.a@example.test and demo.admin.a@example.test ('Change my password'). Student choice demo.student.ready and demo.parent.a@example.test show no link. Inspect: a slow network during Save, then Sign out after 'not confirmed' (it must stay signed out); a paused teacher's New card, then Resume.
+Needs from you: the web-delta and paused-reset re-check; the guide and help flip to the order above. After your approval, I'll ask the Owner to merge C4 together with relief/migration-edge (cardPassword).
