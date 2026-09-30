@@ -40,6 +40,10 @@ describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () =
     expect(await requestNewCard(refused('try_again'), 't2', opsTh)).toEqual({ error: opsTh.newCardErrors.tryAgain });
     expect(await requestNewCard(refused('account_not_eligible'), 't2', opsEn)).toEqual({ error: opsEn.newCardErrors.notEligible });
   });
+  it('the lost-phone help: an incident, the Owner told at once, paused until a new password (Claude 08:22)', () => {
+    expect(opsEn.staffLostPhoneHelp).toMatch(/incident \(rule 36\).*tell the Owner at once.*paused until the teacher has a new password/);
+    expect(opsTh.staffLostPhoneHelp).toMatch(/แจ้งเจ้าของโรงเรียนทันที.*กฎข้อ 36.*พักบัญชีไว้จนกว่าครูจะได้รหัสผ่านใหม่/);
+  });
   it("words each of reset-staff-password's refusals in both languages, and never passes the server's text on", () => {
     for (const copy of [opsEn, opsTh]) {
       expect(newCardErrorText('account_not_eligible', copy)).toBe(copy.newCardErrors.notEligible);

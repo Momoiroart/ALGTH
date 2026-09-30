@@ -90,7 +90,7 @@ export const opsEn = {
   pauseAgainHelp: 'Use only if the pupil can still sign in.',
   staffAccounts: 'Teacher accounts',
   staffAccountsHelp: 'A teacher who leaves: ask them to report every class they taught, pause the account the same day, and give each of their classes another teacher under Teacher and student assignments. Then open each remaining meeting in the Calendar: Change this session, Teacher. A past meeting not yet reported goes to whoever taught it; if the leaver taught it and never reported it, tell the Owner.',
-  staffLostPhoneHelp: 'A lost phone is an incident (rule 36): pause the account the same day and tell the Owner the same day. Resume it only at a branch with the teacher, and give a new card straight after: that signs out every device, the lost phone too. Keep the class teacher.',
+  staffLostPhoneHelp: 'A lost phone is an incident (rule 36): pause the account and tell the Owner at once (when it was lost, when you paused it, and whether the phone had a screen lock). Keep it paused until the teacher has a new password (see the admin guide). Keep the class teacher.',
   accountActive: 'Active',
   adminBadge: 'Admin',
   pauseAgainStaffHelp: 'Use only if the teacher can still sign in.',
