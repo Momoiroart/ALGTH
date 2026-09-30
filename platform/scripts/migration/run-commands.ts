@@ -508,13 +508,28 @@ async function nologinCounts(session: AdminSession) {
  * active and a guardian link insert. The first answer that is not the expected refusal stops the checks
  * (nologin.step n, then nologin_not_refused for a success or nologin_probe_failed for another answer). Then, also
  * after a stopped check, E7 removes the pupil (reason undo, no request number), confirmed by the reply and by the
- * classless count going back. Never production. Counts only: nologin.recorded, nologin.expected, nologin.refused,
- * nologin.removed and health.nologin_bad_account_must_be_0.
+ * classless count going back. Counts only: nologin.recorded, nologin.expected, nologin.refused, nologin.removed and
+ * health.nologin_bad_account_must_be_0.
+ *
+ * Production once, before its first no-login pupil (Claude 30 Sep 07:31): `--target production --run RUN`, only from 3
+ * days before that run's go-live up to the day before it (the Saturday deploy to the Monday load), after the typed
+ * project ref. Any other day, or production without --run, is refused before any prompt; --run is for production only.
  */
 export async function nologinCheckCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
-  const values = options(args, ['target', 'url', 'anon-key']);
+  const values = options(args, ['target', 'url', 'anon-key', 'run']);
   const real = values.target !== undefined && values.target !== 'test';
-  const { session } = await connect(real, values, places, healthWhen(now), { production: false });
+  let when = healthWhen(now), production = false;
+  if (values.run !== undefined) {
+    if (values.target !== 'production') throw new MigrationError('usage');
+    const goLive = (await openRunPlan(values.run, places)).plan.go_live;
+    if (typeof goLive !== 'string' || !DATE.test(goLive) || addDays(goLive, 0) !== goLive) throw new MigrationError('plan_changed');
+    const today = bangkokToday(now);
+    if (today < addDays(goLive, -3) || today > addDays(goLive, -1)) throw new MigrationError('target_not_allowed');
+    // The window is checked here; connect's own production rule (from the day before go-live) then reads today as that day.
+    when = { today, goLive: addDays(today, 1) };
+    production = true;
+  }
+  const { session } = await connect(real, values, places, when, { production });
   const counts = new Counts();
   try {
     const before = await nologinCounts(session);

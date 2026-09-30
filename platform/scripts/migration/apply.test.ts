@@ -558,6 +558,20 @@ describe('nologin-check never reaches production (Claude 30 Sep 06:50)', () => {
         await expect(nologinCheckCommand(io, ['--target', 'production'], places, new Date(`${day}T12:00:00+07:00`))).rejects.toMatchObject({ code: 'target_not_allowed' });
       // No terminal in a test: the real-data target passes the target check and stops at the credentials prompt.
       await expect(nologinCheckCommand(io, ['--target', 'real-data'], places)).rejects.toMatchObject({ code: 'terminal_required' });
+      // Production once (Claude 07:31): with --run, from 3 days before that run's go-live to the day before; it then stops
+      // at the typed project ref (no terminal here). Any other day is refused before any prompt; --run is production's only.
+      const folder = join(places.realData, 'migration', 'run-1');
+      mkdirSync(folder, { recursive: true });
+      const text = JSON.stringify({ ...plan, go_live: '2026-10-06' });
+      writeFileSync(join(folder, 'load-plan.json'), text);
+      writeFileSync(join(folder, 'manifest.json'), JSON.stringify({ files: [], ref_key_fingerprint: '00000000000000f1',
+        load_plan_sha256: createHash('sha256').update(text).digest('hex') }));
+      const on = (day: string, target = 'production') => nologinCheckCommand(io, ['--target', target, '--run', folder], places, new Date(`${day}T12:00:00+07:00`));
+      for (const day of ['2026-10-03', '2026-10-04', '2026-10-05']) await expect(on(day)).rejects.toMatchObject({ code: 'terminal_required' });
+      for (const day of ['2026-10-02', '2026-10-06', '2026-10-07']) await expect(on(day)).rejects.toMatchObject({ code: 'target_not_allowed' });
+      await expect(on('2026-10-03', 'real-data')).rejects.toMatchObject({ code: 'usage' });
+      await expect(nologinCheckCommand(io, ['--url', 'http://127.0.0.1:54321', '--anon-key', 'synthetic-anon-key-000000', '--run', folder], places))
+        .rejects.toMatchObject({ code: 'usage' });
     } finally {
       rmSync(temp, { recursive: true, force: true });
     }

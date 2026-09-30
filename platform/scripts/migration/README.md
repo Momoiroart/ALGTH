@@ -210,9 +210,12 @@ node scripts/migration/cli.ts sweep-classless --run <load run folder> --request 
 
 ```powershell
 node scripts/migration/cli.ts nologin-check --target real-data|test
+node scripts/migration/cli.ts nologin-check --target production --run <load run folder>
 ```
 
-- Run it right after a deploy and before the first load step, on the TEST project and on the real-data DB (MIGRATION_PLAN K17: E1-E4 and G1 tested in every DB that holds a no-login pupil; Claude 30 Sep 06:50). It never runs on production: a listed production target is refused before any prompt.
+- Run it right after a deploy and before the first load step, on the TEST project and on the real-data DB (MIGRATION_PLAN K17: E1-E4 and G1 tested in every DB that holds a no-login pupil; Claude 30 Sep 06:50).
+- Production once, before its first no-login pupil (Claude 07:31): on Saturday, right after the migration push and the functions deploy. It takes `--run` (any load run folder; only its go-live date is read) and works only from 3 days before that go-live to the day before it, after the typed project ref. Production without `--run`, on any other day, is refused before any prompt, and `--run` goes with production only.
+- It leaves audit rows behind: 'Check Pupil', the ref `new:000000000000c4ec` and the removal with reason undo. They are the check's, not a pupil's, and hold no personal data.
 - As the signed-in admin it records one synthetic pupil through E5 (`bulk-people`: the fixed ref `new:000000000000c4ec`, the name 'Check Pupil', no run, no class). ops_health must then show `nologin_bad_account_must_be_0` at 0 and one more roster pupil in no class. That is the Auth check: the placeholder address is random and admins cannot read Auth, so a sign-in cannot be tried; ops_health reads Auth itself (the no-login domain, unconfirmed, no phone, banned).
 - Then it expects six refusals, in this order (step n):
   1. `reset-student-password`: 409 account_not_eligible (E2).
