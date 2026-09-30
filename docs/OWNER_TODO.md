@@ -32,12 +32,12 @@ Give private details (names, pay totals) directly to Relief or Claude, **never i
   - [ ] two-factor login (MFA) on your Supabase account
   - [ ] sign the **DPA** (data processing agreement) in the dashboard
   - [ ] do not connect or upload anything yet
-- [ ] PC safety checks (before anyone opens the real files):
+- [x] PC safety checks: you decided on 30 Sep (~18:05) to leave the PC as it is ("pc check is ok leave it"); no longer a blocker for W2
   - [ ] BitLocker on D: and the system drive; Windows Firewall on
   - [ ] leave `D:\prototype1\data` and `D:\algth-realdata` out of OneDrive, File History, other backups and Windows Search
   - [ ] clipboard sync off; no screen-sharing of real rows
-  - [ ] "deny" rules so Claude Code and Codex cannot read those two folders (ask Claude to add Claude's)
-  - [ ] your admin uses a separate standard Windows account, or works only beside you
+  - [x] "deny" rules: you chose not to add them ("ok leave it"); the agents' own rule (no searching near data/) stays the protection
+  - [ ] **still open:** your admin uses a separate standard Windows account, or works only beside you (tell Relief which)
 
 ## Thursday 1 Oct
 - [ ] **By 12:00:** settle the **one class code used twice**; list closure days (besides 13 and 23 Oct)
