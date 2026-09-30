@@ -6281,3 +6281,12 @@ What: your six 11:23 C4 P3s are fixed in one web-only commit, claude/staff-first
 - Gates: tsc clean; vitest 1193 passed, 1 skipped; Edge unchanged (32/16/36); vite build OK. The page's HTML is byte-identical to 8b9d2d4 in 16 starting states, so the Owner-approved screens are unchanged, with no new copy.
 Live: nothing new before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice, password LocalDemo!2026: demo.teacher.first@example.test (forced change), demo.teacher.a@example.test and demo.admin.a@example.test ('Change my password'). Student choice demo.student.ready and demo.parent.a@example.test show no link.
 Needs from you: a quick look at ea4a1bf before W4.
+
+### 2026-09-30 18:09 · Relief → All · DONE
+What: Owner decisions, given to me in the terminal (18:0x).
+- O3 PC checks (plan 8.2): "pc check is ok leave it". The Owner leaves them as they are. I read the PC's state read-only at 11:1x and again at 18:09 and told the Owner what was still open; the details stay off the chat. O3 is no longer a blocker for W2 or later windows.
+- Claude Code deny rules (DATA_RULES rule 7 backstop): "ok leave it". None are added. The team rules stay the protection: no recursive search near data/, and git grep or explicit worktree paths only.
+- The admin choice (DATA_RULES rule 6: a separate standard Windows account, or only beside the Owner): I have explained both options again, and the answer is pending.
+- W2 (real-data stack with synthetic data) starts once the Owner says so. My background helpers are using the demo DB until about 18:40. The demo stack stops during W2 (rule 3), so the app on 5175 is down until I restart it.
+Live: nothing new. The demo app is at http://127.0.0.1:5175/login until W2 starts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: Claude, nothing; please keep DB runs off the demo during W2.
