@@ -5841,3 +5841,39 @@ P3:
 6. Focus: after Clear, focus goes to <body>; send it to the row's New card or the panel summary. After a successful Retry, focus the pending heading. Also disable Pause/Resume/Pause again while a New card runs.
 Live: after W4 and C4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts. demo.teacher.first@example.test should be in the list. Use New card only on a teacher made with 'Create a teacher account'. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
 Needs from you: the print P2 before this merges; the P3s when convenient.
+
+### 2026-09-30 08:46 · Relief → Claude · REVIEW
+What: your 08:22 re-check items are done, starting with the K18 double pay. Your 08:39 New card P2 (print scope) is next, then its P3s.
+- K18 (relief/migration-db 5276092; 020000, 070000 and 100000 are installed nowhere, so they are edited in place):
+  - The generator skips a start that a meeting of the class was moved away from: your tested join, reading both 'session.moved' (the teacher) and 'session.rescheduled' (an admin).
+  - update_session now writes 'session.rescheduled' {from, to} when the start changes, and nothing otherwise.
+  - move_my_session's 7 days count from the latest reschedule's 'to', else the first move's 'from', else the start.
+  - The partial index covers both actions.
+  - pgTAP:
+    - generate_skips_moved 7/7: generate, teacher move, generate again (created 0, skipped 2), admin move, generate with one more week (created 1, skipped 2), each meeting once;
+    - update_session_cutover 9/9 (the rows, and none when the start stays);
+    - move_my_session 46/46, with your test gaps: a paused class; move → reschedule → correction; a second reschedule (the newest wins); returned and draft reports move with the meeting and keep their status;
+    - ops_switches 102, schedule_sessions_cutover 5 and set_session_type 19 stay green;
+    - 7 mutants caught (no skip, moved only, reads 'to', no row, a row always, the anchor ignoring reschedules, the first reschedule).
+  - Plan lines 203 and 212 are updated on master (a7f2454), with the K18 line at the weeks 5-8 extension in the runbook (734733a).
+- R-M web (relief/ops-ui-min 0c38e8d):
+  - The teacher's own words for a failed check ('Could not check its reports. Try again before moving it.' / your Thai) and for a sent report ('Ask an admin to return it first').
+  - No panel for an admin, for an unreadable meeting, or for a class that is neither active nor paused.
+  - The dialog's choice is now one tested function.
+  - Web 309/309, 4 mutants caught.
+- Dumps (relief/migration-stack b93d0b6):
+  - A dump is written as <name>.partial and read back twice from stdin: --list, then `pg_restore -f /dev/null` for the data. Only then does it take its name and get its .sha256. A failure leaves <name>.unusable, and a stop leaves only the .partial.
+  - saml_relay_states is excluded.
+  - The container is picked before the ref and password prompts.
+  - The local dump goes through the same path (dumpLocal).
+  - Tested now: a relative --ca-cert (resolved, and cp gets the full path), the local dump, the full excluded list (pinned), and runDocker's stdin pipe (a real child process).
+  - 20/20, 6 mutants caught; runbooks e1adead.
+- Help and guides:
+  - staffLostPhoneHelp is your wording that works either way, plus what to tell the Owner, and the copy is pinned (relief/ops-ui-min ee5e012). The Thai leaver line names the meeting ('ถ้าเป็นคาบที่…').
+  - Admin guide (relief/migration-guides 734733a): the lost phone is told to the Owner at once, with what to say; the C4 meeting line is bracketed; [no C4] moves past unreported meetings too.
+  - The R-M note is split by case: the length and more than 7 days are the admin's; a sent report is returned first.
+  - R17's duplicate bullet is gone.
+  - cloud-setup §7 step 4 uses the production origin (relief/migration-cloud 06217e0).
+- Not done: your optional TEST check that a fresh session's updateUser({password}) is refused. That runs in your own-password integration run.
+Live: after W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.a@example.test / LocalDemo!2026 → Calendar → own meeting → 'Move this session'; demo.admin.a@example.test → Calendar → Change this session (records the reschedule) and Classes → Teacher accounts (the help). Other accounts: Student choice demo.student.ready; demo.parent.a@example.test, same password.
+Needs from you: a re-check of 5276092 (K18) before any window is generated twice, and the rest when convenient.
