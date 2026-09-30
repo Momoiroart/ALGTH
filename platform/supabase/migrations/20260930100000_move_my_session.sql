@@ -1,33 +1,50 @@
 -- R-M (Relief; MIGRATION_PLAN r2 7.4, cut 4): a teacher moves their own meeting to the time it really took place, then
 -- reports it. Until now only an admin could (update_session), and an unscheduled report left the planned meeting
 -- unreported. The rules:
--- - the meeting's own teacher only, and only a scheduled meeting;
+-- - an active teacher, the meeting's own teacher, and a scheduled meeting of an active or paused class;
+-- - the start only: the length stays. The length sets the pay, and nobody would see a teacher's change to it (Claude
+--   30 Sep 07:10 P2 #1), so lengths stay the admin's (update_session);
 -- - no submitted or approved report for it (a draft or returned one moves with it);
--- - the new start within 7 days of the planned one, and 15 to 480 minutes (the length stays when none is given);
--- - both pay periods open, and not to before the cutover line T (checked when the start changes, as update_session);
--- - the school's scheduling lock, so two moves never race; a clash with another meeting of the teacher or of the room
---   is refused by sessions_teacher_free or sessions_room_free (23P01), which the app shows as a clash;
--- - audited by the sessions trigger (write_audit), with the teacher as the actor.
-create function public.move_my_session(p_session uuid,p_starts_at timestamptz,p_minutes integer default null)
+-- - within 7 days of the planned start: the start before the teacher's first move of this meeting, read from that
+--   move's 'session.moved' audit row, so moves never add up (07:10 P3). Every move writes one, with both starts;
+-- - both pay periods open, and the cutover line T at both ends: a meeting before T belongs to the old form, so it never
+--   moves into the platform to be reported twice (07:10 P3), and nothing moves to before T;
+-- - the school's scheduling lock first (every session writer's lock order), then the meeting's row, so two moves never
+--   race; a clash with another meeting of the teacher or of the room is refused by sessions_teacher_free or
+--   sessions_room_free (23P01), which the app shows as a clash;
+-- - also audited by the sessions trigger (write_audit), with the teacher as the actor.
+-- Not installed anywhere yet (W4 installs 010000-110000), so this file is its only version. Types in the body are
+-- written pg_catalog.<name>: a caller's temporary type is searched before pg_catalog even with search_path=pg_catalog.
+create function public.move_my_session(p_session uuid,p_starts_at timestamptz)
 returns public.sessions language plpgsql security definer set search_path=pg_catalog as $$
-declare v_org uuid:=public.current_org(); s public.sessions; v_minutes integer;
+declare v_org pg_catalog.uuid:=public.current_org(); s public.sessions; v_planned pg_catalog.timestamptz;
 begin
  if auth.uid() is null or v_org is null or not public.has_role('teacher',v_org) then raise exception 'Teacher required' using errcode='42501'; end if;
  if p_session is null or p_starts_at is null then raise exception 'Invalid move' using errcode='22023'; end if;
  perform public.lock_room_schedule(v_org);
  select * into s from public.sessions where id=p_session and org_id=v_org for update;
- if s.id is null or s.teacher_id is distinct from auth.uid() or s.status<>'scheduled' then raise exception 'Session unavailable' using errcode='42501'; end if;
- v_minutes:=coalesce(p_minutes,(extract(epoch from s.ends_at-s.starts_at)/60)::integer);
- if v_minutes not between 15 and 480 then raise exception 'Invalid move' using errcode='22023'; end if;
- if abs(extract(epoch from p_starts_at-s.starts_at))>7*86400 then raise exception 'Move too far' using errcode='22023'; end if;
+ if s.id is null or s.teacher_id is distinct from auth.uid() or s.status<>'scheduled'
+    or not exists(select 1 from public.classes c where c.id=s.class_id and c.org_id=v_org and c.status in ('active','paused')) then
+  raise exception 'Session unavailable' using errcode='42501'; end if;
+ perform public.require_after_cutover(s.org_id,s.starts_at);
+ select (a.detail->>'from')::pg_catalog.timestamptz into v_planned from public.audit_log a
+  where a.org_id=v_org and a.action='session.moved' and a.entity='sessions' and a.entity_id=p_session::pg_catalog.text
+  order by a.id limit 1;
+ if abs(extract(epoch from p_starts_at-coalesce(v_planned,s.starts_at)))>7*86400 then raise exception 'Move too far' using errcode='22023'; end if;
  if exists(select 1 from public.teaching_logs where session_id=p_session and status in ('submitted','approved')) then
   raise exception 'Session has a submitted log' using errcode='42501'; end if;
  perform public.require_open_pay_period(s.org_id,s.starts_at);
  perform public.require_open_pay_period(s.org_id,p_starts_at);
- if p_starts_at is distinct from s.starts_at then perform public.require_after_cutover(s.org_id,p_starts_at); end if;
- update public.sessions set starts_at=p_starts_at,ends_at=p_starts_at+make_interval(mins=>v_minutes)
- where id=p_session and org_id=v_org returning * into s;
+ perform public.require_after_cutover(s.org_id,p_starts_at);
+ if p_starts_at is distinct from s.starts_at then
+  insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
+  values(v_org,auth.uid(),'session.moved','sessions',p_session::pg_catalog.text,jsonb_build_object('from',s.starts_at,'to',p_starts_at));
+  update public.sessions set starts_at=p_starts_at,ends_at=p_starts_at+(s.ends_at-s.starts_at)
+  where id=p_session and org_id=v_org returning * into s;
+ end if;
  return s;
 end $$;
-revoke all on function public.move_my_session(uuid,timestamptz,integer) from public, anon, authenticated, service_role;
-grant execute on function public.move_my_session(uuid,timestamptz,integer) to authenticated;
+revoke all on function public.move_my_session(uuid,timestamptz) from public, anon, authenticated, service_role;
+grant execute on function public.move_my_session(uuid,timestamptz) to authenticated;
+-- The planned-start lookup above, one index entry per move.
+create index audit_log_session_moved on public.audit_log(org_id,entity_id,id) where action='session.moved';
