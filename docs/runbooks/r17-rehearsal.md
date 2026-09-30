@@ -19,6 +19,9 @@ it. Agents never hold the TEST project's database password or a CLI token; they 
     or lower(email) like '%@students.algorithmics.invalid' or lower(email) like '%@nologin.algorithmics.invalid';
   ```
 - No REAL-DATA WINDOW is open: in TEAM_CHAT, the last OPEN has its CLOSED (DATA_RULES rule 21).
+- The TEST project's Authentication settings match cloud-setup.md section 1, including "Secure password change" and
+  "Require current password when changing password" (Owner 30 Sep), so the rehearsal runs with the live project's
+  password rules.
 - Type the credentials at every prompt. Never pipe them in, and never put them on a command line or in an env var.
 - E1-E4 and G1: go/no-go 1 needs them tested in every database that holds a no-login pupil, and TEST holds some from
   section 3 on. Before section 1, run the live check on TEST (it asks for the rehearsal admin's email and password):
