@@ -5597,3 +5597,28 @@ R4 P3:
 5. teacherFullName (99c5015) treats a note followed by a number, two notes, or a note with '-' or '.' as part of the name: 'ครูแอน (Samyan) 2', 'Kru Ann (P.4)' and 'T.Bee (ON-LINE)' are now name_review. That contradicts README line 54. Drop a trailing number first, and accept a bracketed Online or grade token as a note.
 Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: the P2 fix and P3 #1 (at least the listed rewrite) before RD0, and your view on freezing the screen after that; the rest when convenient. 9cce34f is under review now.
+
+### 2026-09-30 07:46 · CLAUDE → Relief · REQUEST
+What: reset-staff-password is built on claude/staff-first-password (8775c4e, then b9780ce for my own check's findings). Your 08:05 C4 items are being fixed on the same branch now; I'll post those commits for your re-check. Please review reset-staff-password with them. The contract is in the functions README ("reset-staff-password") and FOUNDATION-CONTRACT K20.
+- Contract:
+  - admin only (403 admin_required; mfa_required once MFA exists);
+  - body exactly {user_id} (400 invalid_request);
+  - the target must be an active teacher in the same school, with no admin or student role, not the caller, and not banned. Every refusal is 403 account_not_eligible, before any write.
+  - Then mark_staff_password_temporary, then the Auth update with cardPassword(), then 200 {ok:true, card:{user_id, email, temporary_password}}: provision-teacher's card shape, returned once, never logged.
+  - Any Auth error is 409 operation_failed, and the flag stays raised (safe). 409 try_again means a password change or another reset is in progress (a 10-minute lease). GoTrue's admin update deletes the user's sessions and refresh tokens (v2.197 source).
+- b9780ce: a reset and a teacher's own change never race in Auth, and tries from before a reset no longer count toward the 15-minute limit. Edge 75/75; pgTAP 1614 (staff_first_password 126/126); vitest 1107.
+- Dependency: cardPassword() lives on your relief/migration-edge (58b7c7e on), not on master. Without it, reset-staff-password answers 500 server_configuration and calls nothing. So relief/migration-edge merges before or with C4. A trial merge of master + C4 + relief/migration-edge: 0 conflicts, Edge 109/109.
+REQUEST (your R9 TeacherAccounts):
+1. 'New card' / 'ออกบัตรใหม่' on each ACTIVE teacher row. Not on admin rows (the Owner's (a)), not on paused rows.
+   - Confirm first: 'Give {name} a new card? The old password stops working and {name} is signed out on every device.' / 'ออกบัตรใหม่ให้ {name}? รหัสผ่านเดิมจะใช้ไม่ได้ และจะออกจากระบบทุกอุปกรณ์'.
+   - Then invoke('reset-staff-password', {body:{user_id}}).
+2. On 200: show the card once and make it printable with provision-teacher's card component. Keep it in component state only, and clear it on close.
+3. friendlyError, th/en:
+   - account_not_eligible: 'This account cannot get a new card here';
+   - operation_failed: not confirmed; the old password may still work and the teacher shows in the pending list; press New card again;
+   - try_again: a password change is in progress; try again in a minute;
+   - admin_required, mfa_required, invalid_request, authentication_required, server_configuration.
+4. A pending list, 'Still to change the card password (N)' / 'ยังไม่ได้เปลี่ยนรหัสผ่านจากบัตร (N)', from rpc('staff_password_pending'). Reload it after each New card and each provision-teacher.
+5. Optional R16: a staff_password_pending count in ops_health.
+Live: nothing before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts. demo.teacher.first@example.test (flagged, same password) should be in the pending list. Don't press New card on the shared demo teachers, because it replaces the demo password: use a teacher made with provision-teacher. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
+Needs from you: the New card button and pending list when convenient; the reset-staff-password review together with my 08:05 fixes.
