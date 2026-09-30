@@ -30,6 +30,10 @@ Before you start:
 3. Authentication > Settings (Passwords and Sessions):
    - minimum password length **10**;
    - "Secure password change" **on**;
+   - "Require current password when changing password" **on** (Owner 30 Sep; MIGRATION_PLAN 8.1). That is the name
+     Supabase's Password security guide gives it; the dashboard switch sits with the password settings or next to
+     "Secure password change", and its own words may differ slightly. Our functions change passwords with the admin
+     API, so nothing of ours is affected;
    - leaked-password protection **on**;
    - an inactivity timeout (proposal: 12 hours).
    - GoTrue's update-user path skips the Edge minimum, so this setting is the real floor.
@@ -138,5 +142,7 @@ Same steps, with these differences:
 - marker `production` in step 3.1;
 - the admin is the Owner's own account, with TOTP MFA set up before the history load (plan 8.1);
 - the build uses `--target production`.
+- section 1 applies in full: sign-ups off, the minimum of 10, "Secure password change" and "Require current password
+  when changing password" on, leaked-password protection on, the inactivity timeout.
 
 On Saturday, only section 2 runs again (an incremental `db push` and the functions deploy), then section 4.
