@@ -265,9 +265,10 @@ describe('the staff password checks', () => {
     expect(ownPasswordProblemField).toEqual({
       empty: 'password', short: 'password', long: 'password', hiddenCharacter: 'password', pwned: 'password', weak: 'password', samePassword: 'password',
       mismatch: 'confirm', currentEmpty: 'current', currentWrong: 'current', tooManyTries: 'form', staffPending: 'form', sessionEnded: 'form', staffBlocked: 'form',
+      earlierIsCurrent: 'current',
     });
   });
-  it('clear a message when the box it is about is edited, and keep the form-level ones ("too many tries", "not confirmed", "sign-in ended", "ask an admin")', () => {
+  it('clear a message when the box it is about is edited, and keep the form-level ones ("too many tries", "not confirmed", "sign-in ended", "ask an admin") and "the earlier new password works" (its steps name all three boxes)', () => {
     const problems = Object.keys(ownPasswordProblemField) as OwnPasswordProblem[];
     const cleared = (box: 'current' | 'password' | 'confirm') => problems.filter(problem => clearsOwnProblem(box, problem)).sort();
     expect(cleared('current')).toEqual(['currentEmpty', 'currentWrong', 'samePassword']);
@@ -280,12 +281,17 @@ describe('the staff password change', () => {
   const card = 'SYNTHCARD234'; const chosen = 'garden-river-lamp';
   const user = { id: 'synthetic-teacher', email: 'synthetic.teacher@example.test' };
   /**
-   * A fake browser client. `invokes` and `flags` are the replies in turn (the last one repeats); `signIn` is what a
-   * sign-in with the new password gives: 'ok', 'wrong' (invalid_credentials), 'busy' (429), 'throw' (offline), 'hang'
-   * (never answers), or a function of the password.
+   * A fake app client and a fake probe factory. `invokes` and `flags` are the replies in turn (the last one repeats);
+   * `signIn` is what a sign-in with the new password gives, always on a new PROBE client (Relief's 09:18 P1): 'ok',
+   * 'wrong' (invalid_credentials), 'busy' (429), 'throw' (offline), 'hang' (never answers), or a function of the password.
+   * The app client starts signed in as `user`; a probe session that signs in in time is handed to it with setSession
+   * (`handOver`), and `appSignIn` must never be called.
    */
-  function staffClient({ invokes, flags = [{ data: { must_change_password: false }, error: null }], signIn = 'ok' }: {
-    invokes: { data: unknown; error: unknown }[]; flags?: { data: unknown; error: unknown }[]; signIn?: 'ok' | 'wrong' | 'busy' | 'throw' | 'hang' | ((password: string) => 'ok' | 'wrong' | 'throw');
+  function staffClient({ invokes, flags = [{ data: { must_change_password: false }, error: null }], signIn = 'ok', lateHandOver = false }: {
+    invokes: { data: unknown; error: unknown }[]; flags?: { data: unknown; error: unknown }[];
+    signIn?: 'ok' | 'wrong' | 'busy' | 'throw' | 'hang' | 'late' | ((password: string) => 'ok' | 'wrong' | 'throw');
+    /** setSession answers only when `landHandOver()` is called (it checks the token over the network first). */
+    lateHandOver?: boolean;
   }) {
     let invoked = 0; let read = 0; const order: string[] = [];
     const calls = {
@@ -299,19 +305,47 @@ describe('the staff password change', () => {
         order.push('signIn');
         if (signIn === 'throw') throw new TypeError('offline');
         if (signIn === 'hang') return new Promise<never>(() => {});
+        // 'late': answers (as 'ok') only when answerLate() is called, e.g. after the page stopped waiting.
+        if (signIn === 'late') { const n = probes; return new Promise(resolve => { lateAnswers.push(() => resolve(okSession(n))); }); }
         const outcome = typeof signIn === 'function' ? signIn(_credentials.password) : signIn;
         if (outcome === 'throw') throw new TypeError('offline');
         if (outcome === 'wrong') return { data: { user: null, session: null }, error: { status: 400, code: 'invalid_credentials', message: 'synthetic' } };
         if (outcome === 'busy') return { data: { user: null, session: null }, error: { status: 429, code: 'over_request_rate_limit', message: 'synthetic' } };
-        return { data: { user: { id: user.id }, session: {} }, error: null };
+        return okSession(probes);
       }),
+      probeSignOut: vi.fn(async (_options: unknown) => ({ error: null })),
       select: vi.fn(),
+      handOver: vi.fn(async (tokens: { access_token: string; refresh_token: string }) => {
+        if (lateHandOver) await new Promise<void>(resolve => { lateHandOvers.push(resolve); });
+        const next = { access_token: tokens.access_token, refresh_token: tokens.refresh_token, user: { id: user.id } };
+        signedIn = next; for (const listener of [...listeners]) listener('SIGNED_IN', next);
+        return { data: { session: next, user: next.user }, error: null };
+      }),
+      appSignIn: vi.fn(),
+      appSignOut: vi.fn(async (_options: unknown) => { signedIn = null; for (const listener of [...listeners]) listener('SIGNED_OUT', null); return { error: null }; }),
     };
+    let probes = 0; const lateAnswers: (() => void)[] = []; const lateHandOvers: (() => void)[] = [];
+    const okSession = (n: number) => ({ data: { user: { id: user.id }, session: { access_token: `probe-access-${n}`, refresh_token: `probe-refresh-${n}`, user: { id: user.id } } }, error: null });
+    let signedIn: { access_token: string; user: { id: string } } | null = { access_token: 'app-access', user: { id: user.id } };
+    const listeners = new Set<(event: string, session: typeof signedIn) => void>();
     const client = {
-      functions: { invoke: calls.invoke }, auth: { signInWithPassword: calls.signIn },
+      functions: { invoke: calls.invoke },
+      auth: {
+        signInWithPassword: calls.appSignIn, setSession: calls.handOver, signOut: calls.appSignOut,
+        getSession: async () => ({ data: { session: signedIn }, error: null }),
+        onAuthStateChange: (listener: (event: string, session: typeof signedIn) => void) => {
+          listeners.add(listener); return { data: { subscription: { unsubscribe: () => { listeners.delete(listener); } } } };
+        },
+      },
       from: vi.fn((table: string) => ({ select: (columns: string) => { calls.select(table, columns); return { eq: calls.eq }; } })),
     } as unknown as SupabaseClient;
-    return { getClient: vi.fn(async () => client), order, ...calls };
+    const getClient = vi.fn(async () => client);
+    const getProbe = vi.fn(async () => { probes += 1; return { auth: { signInWithPassword: calls.signIn, signOut: calls.probeSignOut } } as unknown as SupabaseClient; });
+    /** Another person signs in on the app's client (the next person at a shared PC). */
+    const otherSignsIn = (id: string) => { signedIn = { access_token: `${id}-access`, user: { id } }; for (const listener of [...listeners]) listener('SIGNED_IN', signedIn); };
+    const answerLate = () => { for (const answer of lateAnswers.splice(0)) answer(); };
+    const landHandOver = () => { for (const land of lateHandOvers.splice(0)) land(); };
+    return { getClient, getProbe, clients: { app: getClient, probe: getProbe }, order, signedInAs: () => signedIn, otherSignsIn, answerLate, landHandOver, ...calls };
   }
   const ok = (othersSignedOut = true) => ({ data: { ok: true, others_signed_out: othersSignedOut }, error: null });
   const flagIs = (value: boolean) => ({ data: { must_change_password: value }, error: null });
@@ -326,13 +360,13 @@ describe('the staff password change', () => {
   it('refuses before any network call', async () => {
     const fake = staffClient({ invokes: [ok()] });
     for (const [current, next, problem] of [['', chosen, 'currentEmpty'], [card, nine, 'short'], [card, card, 'samePassword'], ['ก'.repeat(25), chosen, 'currentWrong']] as const) {
-      expect(await problemOfOwn(changeOwnPassword(fake.getClient, user, current, next))).toBe(problem);
+      expect(await problemOfOwn(changeOwnPassword(fake.clients, user, current, next))).toBe(problem);
     }
     expect(fake.getClient).not.toHaveBeenCalled();
   });
   it('sends both passwords to change-own-password, reads the flag back, then signs in again with the new password', async () => {
     const fake = staffClient({ invokes: [ok()] });
-    await expect(changeOwnPassword(fake.getClient, user, card, chosen)).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen)).resolves.toEqual({ othersSignedOut: true, earlier: false });
     expect(fake.invoke).toHaveBeenCalledWith('change-own-password', { body: { current_password: card, new_password: chosen }, timeout: OWN_PASSWORD_TIMEOUT_MS });
     expect(fake.select).toHaveBeenCalledWith('profiles', 'must_change_password');
     expect(fake.eq).toHaveBeenCalledWith('id', user.id);
@@ -341,11 +375,11 @@ describe('the staff password change', () => {
   });
   it('says only what the function says about other devices, and a failed sign-in again does not undo the success', async () => {
     let fake = staffClient({ invokes: [ok(false)] });
-    await expect(changeOwnPassword(fake.getClient, user, card, chosen)).resolves.toEqual({ othersSignedOut: false, earlier: false });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen)).resolves.toEqual({ othersSignedOut: false, earlier: false });
     fake = staffClient({ invokes: [{ data: { ok: true }, error: null }], signIn: 'throw' });
-    await expect(changeOwnPassword(fake.getClient, user, card, chosen)).resolves.toEqual({ othersSignedOut: false, earlier: false });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen)).resolves.toEqual({ othersSignedOut: false, earlier: false });
     fake = staffClient({ invokes: [ok()] });
-    await changeOwnPassword(fake.getClient, { id: user.id, email: null }, card, chosen);
+    await changeOwnPassword(fake.clients, { id: user.id, email: null }, card, chosen);
     expect(fake.signIn).not.toHaveBeenCalled();
   });
   it('maps each refusal that changed nothing to its own message, without trying the new password', async () => {
@@ -361,10 +395,10 @@ describe('the staff password change', () => {
       [{ error: 'try_again' }, 409, 'staffBlocked'],
     ] as const) {
       const fake = staffClient({ invokes: [{ data: null, error: edgeReply(body, status) }] });
-      expect(await problemOfOwn(changeOwnPassword(fake.getClient, user, card, chosen)), body.error).toBe(problem);
+      expect(await problemOfOwn(changeOwnPassword(fake.clients, user, card, chosen)), body.error).toBe(problem);
       expect(fake.signIn).not.toHaveBeenCalled();
       expect(fake.invoke).toHaveBeenCalledTimes(1);
-      expect(await formOf(changeOwnPassword(staffClient({ invokes: [{ data: null, error: edgeReply(body, status) }] }).getClient, user, card, chosen)), body.error)
+      expect(await formOf(changeOwnPassword(staffClient({ invokes: [{ data: null, error: edgeReply(body, status) }] }).clients, user, card, chosen)), body.error)
         .toBeUndefined(); // an outcome that is known: nothing to test again on the next Save
     }
     expect(await ownPasswordFailure(new FunctionsFetchError(new TypeError('offline')))).toBe('staffPending');
@@ -378,26 +412,26 @@ describe('the staff password change', () => {
       staffClient({ invokes: [ok()], flags: [{ data: null, error: { message: 'synthetic' } }] }),
       staffClient({ invokes: [ok()], flags: [{ data: null, error: null }] }),
     ]) {
-      expect(await problemOfOwn(changeOwnPassword(fake.getClient, user, card, chosen))).toBe('staffPending');
+      expect(await problemOfOwn(changeOwnPassword(fake.clients, user, card, chosen))).toBe('staffPending');
       expect(fake.signIn).not.toHaveBeenCalled();
     }
   });
   it('no reply: when the new password signs in and the flag reads false, the change went through (nothing sent twice)', async () => {
     const fake = staffClient({ invokes: [offline()] });
-    await expect(changeOwnPassword(fake.getClient, user, card, chosen)).resolves.toEqual({ othersSignedOut: false, earlier: false });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen)).resolves.toEqual({ othersSignedOut: false, earlier: false });
     expect(fake.order).toEqual(['invoke', 'signIn', 'read']);
   });
   it('no reply and still flagged: the same form is sent once more (the resend), then the flag must read false', async () => {
     let fake = staffClient({ invokes: [offline(), ok(true)], flags: [flagIs(true), flagIs(false)] });
-    await expect(changeOwnPassword(fake.getClient, user, card, chosen)).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen)).resolves.toEqual({ othersSignedOut: true, earlier: false });
     expect(fake.order).toEqual(['invoke', 'signIn', 'read', 'invoke', 'read']);
     expect(fake.invoke).toHaveBeenLastCalledWith('change-own-password', { body: { current_password: card, new_password: chosen }, timeout: OWN_PASSWORD_TIMEOUT_MS });
     fake = staffClient({ invokes: [offline(), { data: null, error: edgeReply({ error: 'current_password_incorrect' }, 403) }], flags: [flagIs(true)] });
-    expect(await problemOfOwn(changeOwnPassword(fake.getClient, user, card, chosen))).toBe('staffPending');
+    expect(await problemOfOwn(changeOwnPassword(fake.clients, user, card, chosen))).toBe('staffPending');
   });
   it('409 changed_not_recorded: Auth has the new password, so the resend records it even when the flag already reads false', async () => {
     const fake = staffClient({ invokes: [{ data: null, error: edgeReply({ error: 'changed_not_recorded' }, 409) }, ok(true)] });
-    await expect(changeOwnPassword(fake.getClient, user, card, chosen)).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen)).resolves.toEqual({ othersSignedOut: true, earlier: false });
     expect(fake.order).toEqual(['invoke', 'signIn', 'read', 'invoke', 'read']);
   });
   it('a 409 or no reply when the new password does not sign in: nothing changed, "not confirmed"; a 401 then: the sign-in has ended', async () => {
@@ -408,20 +442,20 @@ describe('the staff password change', () => {
       [{ data: null, error: edgeReply({ error: 'authentication_required' }, 401) }, 'throw', 'staffPending'],
     ] as const) {
       const fake = staffClient({ invokes: [invoke], signIn });
-      expect(await problemOfOwn(changeOwnPassword(fake.getClient, user, card, chosen)), `${signIn}`).toBe(problem);
+      expect(await problemOfOwn(changeOwnPassword(fake.clients, user, card, chosen)), `${signIn}`).toBe(problem);
       expect(fake.invoke).toHaveBeenCalledTimes(1);
     }
   });
   it('a retry of an unconfirmed form first checks whether it went through, and sends it as a new change only if not', async () => {
     const same = { earlier: { current: card, password: chosen } };
     let fake = staffClient({ invokes: [ok()] });
-    await expect(changeOwnPassword(fake.getClient, user, card, chosen, same)).resolves.toEqual({ othersSignedOut: false, earlier: false });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen, same)).resolves.toEqual({ othersSignedOut: false, earlier: false });
     expect(fake.order).toEqual(['signIn', 'read']);
     fake = staffClient({ invokes: [ok()], signIn: 'wrong' });
-    await expect(changeOwnPassword(fake.getClient, user, card, chosen, same)).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen, same)).resolves.toEqual({ othersSignedOut: true, earlier: false });
     expect(fake.order).toEqual(['signIn', 'invoke', 'read', 'signIn']);
     fake = staffClient({ invokes: [ok()], signIn: 'throw' });
-    expect(await problemOfOwn(changeOwnPassword(fake.getClient, user, card, chosen, same))).toBe('staffPending');
+    expect(await problemOfOwn(changeOwnPassword(fake.clients, user, card, chosen, same))).toBe('staffPending');
     expect(fake.invoke).not.toHaveBeenCalled();
   });
 
@@ -431,7 +465,7 @@ describe('the staff password change', () => {
   it('edited boxes after "not confirmed": the earlier change went through, so it is completed and nothing new is sent', async () => {
     // The earlier new password signs in and the flag still reads true: the earlier form is resent (the function's resend).
     const fake = staffClient({ invokes: [ok(true)], flags: [flagIs(true), flagIs(false)], signIn: password => password === chosen ? 'ok' : 'wrong' });
-    await expect(changeOwnPassword(fake.getClient, user, card, later, { earlier: earlierForm })).resolves.toEqual({ othersSignedOut: true, earlier: true });
+    await expect(changeOwnPassword(fake.clients, user, card, later, { earlier: earlierForm })).resolves.toEqual({ othersSignedOut: true, earlier: true });
     expect(fake.order).toEqual(['signIn', 'read', 'invoke', 'read']);
     expect(fake.signIn).toHaveBeenCalledWith({ email: user.email, password: chosen });
     expect(fake.invoke).toHaveBeenCalledWith('change-own-password', { body: { current_password: card, new_password: chosen }, timeout: OWN_PASSWORD_TIMEOUT_MS });
@@ -440,44 +474,44 @@ describe('the staff password change', () => {
     // Review of 31f699e: fixing a typo in the current (card) box keeps the new password; the earlier change is completed
     // and the success panel must not say that the password saved is not the one typed last.
     let fake = staffClient({ invokes: [ok(true)], flags: [flagIs(true), flagIs(false)], signIn: password => password === chosen ? 'ok' : 'wrong' });
-    await expect(changeOwnPassword(fake.getClient, user, 'SYNTHCARD235', chosen, { earlier: earlierForm })).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await expect(changeOwnPassword(fake.clients, user, 'SYNTHCARD235', chosen, { earlier: earlierForm })).resolves.toEqual({ othersSignedOut: true, earlier: false });
     expect(fake.invoke).toHaveBeenCalledWith('change-own-password', { body: { current_password: card, new_password: chosen }, timeout: OWN_PASSWORD_TIMEOUT_MS });
     fake = staffClient({ invokes: [ok()], flags: [flagIs(false)], signIn: password => password === chosen ? 'ok' : 'wrong' });
-    await expect(changeOwnPassword(fake.getClient, user, 'SYNTHCARD235', chosen, { earlier: earlierForm })).resolves.toEqual({ othersSignedOut: false, earlier: false });
+    await expect(changeOwnPassword(fake.clients, user, 'SYNTHCARD235', chosen, { earlier: earlierForm })).resolves.toEqual({ othersSignedOut: false, earlier: false });
     expect(fake.invoke).not.toHaveBeenCalled();
   });
   it('edited boxes after "not confirmed": the earlier change never happened, so the boxes are sent as a new change', async () => {
     const fake = staffClient({ invokes: [ok()], signIn: password => password === later ? 'ok' : 'wrong' });
-    await expect(changeOwnPassword(fake.getClient, user, card, later, { earlier: earlierForm })).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await expect(changeOwnPassword(fake.clients, user, card, later, { earlier: earlierForm })).resolves.toEqual({ othersSignedOut: true, earlier: false });
     expect(fake.order).toEqual(['signIn', 'invoke', 'read', 'signIn']);
     expect(fake.invoke).toHaveBeenCalledWith('change-own-password', { body: { current_password: card, new_password: later }, timeout: OWN_PASSWORD_TIMEOUT_MS });
   });
   it('edited boxes after "not confirmed", and the earlier change still cannot be told: still not confirmed, and the earlier form is kept', async () => {
     const fake = staffClient({ invokes: [ok()], signIn: 'throw' });
-    expect(await formOf(changeOwnPassword(fake.getClient, user, card, later, { earlier: earlierForm }))).toEqual(earlierForm);
+    expect(await formOf(changeOwnPassword(fake.clients, user, card, later, { earlier: earlierForm }))).toEqual(earlierForm);
     expect(fake.invoke).not.toHaveBeenCalled();
   });
   it('"not confirmed" carries the form whose outcome is unknown; a known outcome carries none', async () => {
-    expect(await formOf(changeOwnPassword(staffClient({ invokes: [offline()], signIn: 'throw' }).getClient, user, card, chosen))).toEqual({ current: card, password: chosen });
-    expect(await formOf(changeOwnPassword(staffClient({ invokes: [ok()], flags: [flagIs(true)] }).getClient, user, card, chosen))).toEqual({ current: card, password: chosen });
-    expect(await formOf(changeOwnPassword(staffClient({ invokes: [offline()], signIn: 'wrong' }).getClient, user, card, chosen))).toEqual({ current: card, password: chosen });
-    expect(await formOf(changeOwnPassword(staffClient({ invokes: [{ data: null, error: edgeReply({ error: 'authentication_required' }, 401) }], signIn: 'wrong' }).getClient, user, card, chosen))).toBeUndefined();
+    expect(await formOf(changeOwnPassword(staffClient({ invokes: [offline()], signIn: 'throw' }).clients, user, card, chosen))).toEqual({ current: card, password: chosen });
+    expect(await formOf(changeOwnPassword(staffClient({ invokes: [ok()], flags: [flagIs(true)] }).clients, user, card, chosen))).toEqual({ current: card, password: chosen });
+    expect(await formOf(changeOwnPassword(staffClient({ invokes: [offline()], signIn: 'wrong' }).clients, user, card, chosen))).toEqual({ current: card, password: chosen });
+    expect(await formOf(changeOwnPassword(staffClient({ invokes: [{ data: null, error: edgeReply({ error: 'authentication_required' }, 401) }], signIn: 'wrong' }).clients, user, card, chosen))).toBeUndefined();
   });
   it('a resend refused for good (the account paused meanwhile) is "ask an admin", not "not confirmed"', async () => {
     const fake = staffClient({ invokes: [offline(), { data: null, error: edgeReply({ error: 'active_account_required' }, 403) }], flags: [flagIs(true)] });
-    expect(await problemOfOwn(changeOwnPassword(fake.getClient, user, card, chosen))).toBe('staffBlocked');
+    expect(await problemOfOwn(changeOwnPassword(fake.clients, user, card, chosen))).toBe('staffBlocked');
   });
   it('after a reload (forced change): a flag that already reads false means the earlier change went through; nothing is sent', async () => {
     let fake = staffClient({ invokes: [ok()], flags: [flagIs(false)] });
-    await expect(changeOwnPassword(fake.getClient, user, card, later, { readBackFirst: true })).resolves.toEqual({ othersSignedOut: false, earlier: true });
+    await expect(changeOwnPassword(fake.clients, user, card, later, { readBackFirst: true })).resolves.toEqual({ othersSignedOut: false, earlier: true });
     expect(fake.order).toEqual(['read']);
     fake = staffClient({ invokes: [ok()], flags: [flagIs(true), flagIs(false)] });
-    await expect(changeOwnPassword(fake.getClient, user, card, later, { readBackFirst: true })).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await expect(changeOwnPassword(fake.clients, user, card, later, { readBackFirst: true })).resolves.toEqual({ othersSignedOut: true, earlier: false });
     expect(fake.order).toEqual(['read', 'invoke', 'read', 'signIn']);
   });
   it('every network step has a time limit, so "Saving…" never hangs (Relief\'s P3 #6)', async () => {
     let fake = staffClient({ invokes: [ok()] });
-    await changeOwnPassword(fake.getClient, user, card, chosen);
+    await changeOwnPassword(fake.clients, user, card, chosen);
     expect(fake.invoke.mock.calls[0]?.[1]).toMatchObject({ timeout: OWN_PASSWORD_TIMEOUT_MS });
     expect(fake.abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal));
     expect(OWN_PASSWORD_TIMEOUT_MS).toBe(20000);
@@ -485,11 +519,141 @@ describe('the staff password change', () => {
     vi.useFakeTimers();
     try {
       fake = staffClient({ invokes: [offline()], signIn: 'hang' });
-      const outcome = problemOfOwn(changeOwnPassword(fake.getClient, user, card, chosen));
+      const outcome = problemOfOwn(changeOwnPassword(fake.clients, user, card, chosen));
       await vi.advanceTimersByTimeAsync(OWN_PASSWORD_TIMEOUT_MS);
       expect(await outcome).toBe('staffPending');
       expect(fake.invoke).toHaveBeenCalledTimes(1);
     } finally { vi.useRealTimers(); }
+  });
+  // Relief's 09:18 P1: auth-js signInWithPassword saves its session and announces SIGNED_IN whenever the reply comes, so
+  // every sign-in with the new password runs on a throwaway probe client, and only a session that came in time reaches
+  // the app's client (setSession), while the same person is still signed in there.
+  const flush = async () => { for (let i = 0; i < 20; i += 1) await Promise.resolve(); };
+  it('signs in with the new password on a new throwaway client each time, never on the app\'s; a session that came in time is handed over', async () => {
+    let fake = staffClient({ invokes: [offline(), ok(true)], flags: [flagIs(true), flagIs(false)] });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen)).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    expect(fake.getProbe).toHaveBeenCalledTimes(1);
+    expect(fake.appSignIn).not.toHaveBeenCalled();
+    expect(fake.handOver).toHaveBeenCalledWith({ access_token: 'probe-access-1', refresh_token: 'probe-refresh-1' });
+    expect(fake.signedInAs()?.access_token, 'this device stays signed in, with the new session').toBe('probe-access-1');
+    expect(fake.probeSignOut, 'the session handed over is never ended').not.toHaveBeenCalled();
+    // The sign-in again after a confirmed change: a probe too.
+    fake = staffClient({ invokes: [ok()] });
+    await changeOwnPassword(fake.clients, user, card, chosen);
+    expect([fake.getProbe.mock.calls.length, fake.appSignIn.mock.calls.length, fake.handOver.mock.calls.length]).toEqual([1, 0, 1]);
+    // Each probe is a new client (a late answer of one can never reach another).
+    fake = staffClient({ invokes: [ok()], signIn: password => password === chosen ? 'ok' : 'wrong' });
+    await changeOwnPassword(fake.clients, user, card, 'window-cloud-tree', { earlier: { current: card, password: 'lake-stone-bird' } });
+    expect(fake.getProbe).toHaveBeenCalledTimes(2);
+  });
+  it('a probe answer that comes after the page stopped waiting stays in the probe: after Sign out the app\'s client stays signed out', async () => {
+    vi.useFakeTimers();
+    try {
+      const fake = staffClient({ invokes: [offline()], signIn: 'late' });
+      const outcome = problemOfOwn(changeOwnPassword(fake.clients, user, card, chosen));
+      await vi.advanceTimersByTimeAsync(OWN_PASSWORD_TIMEOUT_MS);
+      expect(await outcome).toBe('staffPending');
+      // "Not confirmed" on a slow network, then Sign out on a shared PC; the sign-in reply arrives after that.
+      await (await fake.getClient()).auth.signOut();
+      fake.answerLate(); await flush();
+      expect(fake.signedInAs()).toBeNull();
+      expect(fake.handOver).not.toHaveBeenCalled();
+      expect(fake.appSignIn).not.toHaveBeenCalled();
+      expect(fake.probeSignOut, 'the late session is ended on the server, not kept').toHaveBeenCalledWith({ scope: 'local' });
+    } finally { vi.useRealTimers(); }
+  });
+  it('a probe answer that comes after another person signed in never replaces that person\'s session', async () => {
+    vi.useFakeTimers();
+    try {
+      const fake = staffClient({ invokes: [offline()], signIn: 'late' });
+      const outcome = problemOfOwn(changeOwnPassword(fake.clients, user, card, chosen));
+      await vi.advanceTimersByTimeAsync(OWN_PASSWORD_TIMEOUT_MS);
+      expect(await outcome).toBe('staffPending');
+      await (await fake.getClient()).auth.signOut();
+      fake.otherSignsIn('synthetic-teacher-b');
+      fake.answerLate(); await flush();
+      expect(fake.signedInAs()).toEqual({ access_token: 'synthetic-teacher-b-access', user: { id: 'synthetic-teacher-b' } });
+      expect(fake.handOver).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  });
+  it('a handover still on its way when the person signs out, or another person signs in, is taken back when it lands', async () => {
+    // setSession checks the token over the network first, so it can answer after the Save gave up waiting for it.
+    vi.useFakeTimers();
+    try {
+      for (const other of [null, 'synthetic-teacher-b']) {
+        const fake = staffClient({ invokes: [ok()], lateHandOver: true });
+        const saved = changeOwnPassword(fake.clients, user, card, chosen);
+        await vi.advanceTimersByTimeAsync(OWN_PASSWORD_TIMEOUT_MS);
+        await expect(saved, 'the change itself is confirmed').resolves.toEqual({ othersSignedOut: true, earlier: false });
+        await (await fake.getClient()).auth.signOut();
+        if (other) fake.otherSignsIn(other);
+        fake.landHandOver(); await flush();
+        expect(fake.signedInAs(), `${other}: never this person's session`).toBeNull();
+        expect(fake.appSignOut, 'only that session is signed out').toHaveBeenLastCalledWith({ scope: 'local' });
+      }
+      // With nobody signing out meanwhile, a late handover simply stays.
+      const fake = staffClient({ invokes: [ok()], lateHandOver: true });
+      const saved = changeOwnPassword(fake.clients, user, card, chosen);
+      await vi.advanceTimersByTimeAsync(OWN_PASSWORD_TIMEOUT_MS);
+      await saved;
+      fake.landHandOver(); await flush();
+      expect(fake.signedInAs()?.access_token).toBe('probe-access-1');
+      expect(fake.appSignOut).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  });
+  it('no handover when the app\'s client is no longer this person\'s: the probe session is ended instead', async () => {
+    const fake = staffClient({ invokes: [ok()] });
+    await (await fake.getClient()).auth.signOut();
+    fake.appSignOut.mockClear();
+    await expect(changeOwnPassword(fake.clients, user, card, chosen)).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    expect(fake.handOver).not.toHaveBeenCalled();
+    expect(fake.signedInAs()).toBeNull();
+    expect(fake.probeSignOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  // Relief's 09:18 P2: after the server's hour, an earlier unconfirmed change that went through can no longer be
+  // completed; every Save used to test it again, resend it, get 403 and say "not confirmed" (the loop).
+  it('the earlier new password signs in but the resend is refused as a wrong current password: the form is forgotten and the page says that password works now', async () => {
+    const fake = staffClient({
+      invokes: [{ data: null, error: edgeReply({ error: 'current_password_incorrect' }, 403) }, ok(true)],
+      flags: [flagIs(true), flagIs(true), flagIs(false)], signIn: password => password === chosen ? 'ok' : 'wrong',
+    });
+    // Save 2 (Save 1 said "not confirmed" and kept earlierForm): the earlier change first.
+    const failure = await changeOwnPassword(fake.clients, user, card, later, ownPasswordSavePlan({ userId: user.id, form: earlierForm }, user.id, user.id, true))
+      .then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+    expect([failure?.problem, failure?.form]).toEqual(['earlierIsCurrent', undefined]);
+    expect(fake.order).toEqual(['signIn', 'read', 'invoke', 'read']);
+    const after = ownPasswordAfterFailure(failure!.problem, user.id, failure!.form);
+    expect(after, 'nothing is left to test first').toEqual({ pending: null, refresh: false });
+    // Save 3: the earlier new password typed as the current one, and a new one: a plain new change, which succeeds.
+    await expect(changeOwnPassword(fake.clients, user, chosen, later, ownPasswordSavePlan(after.pending, null, user.id, true)))
+      .resolves.toEqual({ othersSignedOut: true, earlier: false });
+    expect(fake.invoke).toHaveBeenLastCalledWith('change-own-password', { body: { current_password: chosen, new_password: later }, timeout: OWN_PASSWORD_TIMEOUT_MS });
+  });
+  it('the same 403 while the flag reads false after all is a success; on the Save\'s own form it stays "not confirmed" (the next Save tests it as the earlier one)', async () => {
+    let fake = staffClient({ invokes: [{ data: null, error: edgeReply({ error: 'current_password_incorrect' }, 403) }], flags: [flagIs(true), flagIs(false)] });
+    await expect(changeOwnPassword(fake.clients, user, card, later, { earlier: earlierForm })).resolves.toEqual({ othersSignedOut: false, earlier: true });
+    fake = staffClient({ invokes: [offline(), { data: null, error: edgeReply({ error: 'current_password_incorrect' }, 403) }], flags: [flagIs(true)] });
+    expect(await formOf(changeOwnPassword(fake.clients, user, card, chosen))).toEqual({ current: card, password: chosen });
+  });
+  it('too many tries in the resend is "too many tries", as on the first send, and keeps the form whose new password works', async () => {
+    const busy = { data: null, error: edgeReply({ error: 'too_many_attempts' }, 429) };
+    let fake = staffClient({ invokes: [busy], flags: [flagIs(true)], signIn: password => password === chosen ? 'ok' : 'wrong' });
+    let failure = await changeOwnPassword(fake.clients, user, card, later, { earlier: earlierForm }).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+    expect([failure?.problem, failure?.form]).toEqual(['tooManyTries', earlierForm]);
+    expect(ownPasswordAfterFailure('tooManyTries', user.id, failure?.form)).toEqual({ pending: { userId: user.id, form: earlierForm }, refresh: false });
+    fake = staffClient({ invokes: [offline(), busy], flags: [flagIs(true)] });
+    failure = await changeOwnPassword(fake.clients, user, card, chosen).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+    expect([failure?.problem, failure?.form]).toEqual(['tooManyTries', { current: card, password: chosen }]);
+    // The first send's 429 changed nothing: no form.
+    fake = staffClient({ invokes: [busy] });
+    expect(await formOf(changeOwnPassword(fake.clients, user, card, chosen))).toBeUndefined();
+  });
+  it('a current password typed equal to the earlier new password: that change is known to have gone through, so the boxes are a new change (P3 #3)', async () => {
+    const fake = staffClient({ invokes: [ok()], signIn: password => password === later ? 'ok' : 'wrong' });
+    await expect(changeOwnPassword(fake.clients, user, chosen, later, { earlier: earlierForm })).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    expect(fake.order).toEqual(['invoke', 'read', 'signIn']);
+    expect(fake.invoke).toHaveBeenCalledWith('change-own-password', { body: { current_password: chosen, new_password: later }, timeout: OWN_PASSWORD_TIMEOUT_MS });
   });
 });
 
@@ -510,7 +674,11 @@ describe('the staff page decisions (Relief\'s P3 #13)', () => {
     expect(ownPasswordAfterFailure('staffPending', 'u1', form)).toEqual({ pending: { userId: 'u1', form }, refresh: false });
     expect(ownPasswordAfterFailure('staffPending', 'u1', undefined)).toEqual({ pending: null, refresh: false });
     expect(ownPasswordAfterFailure('staffBlocked', 'u1', form)).toEqual({ pending: null, refresh: true });
-    for (const problem of ['currentWrong', 'tooManyTries', 'sessionEnded', 'pwned', 'samePassword'] as const) {
+    // Relief's 09:18 P2 (c): "too many tries" in a resend carries the form whose new password works: kept for after the
+    // wait. The first send's "too many tries" carries none (nothing changed): forgotten.
+    expect(ownPasswordAfterFailure('tooManyTries', 'u1', form)).toEqual({ pending: { userId: 'u1', form }, refresh: false });
+    expect(ownPasswordAfterFailure('tooManyTries', 'u1', undefined)).toEqual({ pending: null, refresh: false });
+    for (const problem of ['currentWrong', 'sessionEnded', 'pwned', 'samePassword', 'earlierIsCurrent'] as const) {
       expect(ownPasswordAfterFailure(problem, 'u1', form), problem).toEqual({ pending: null, refresh: false });
     }
   });

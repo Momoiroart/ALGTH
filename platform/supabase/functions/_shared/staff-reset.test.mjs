@@ -225,7 +225,6 @@ test('every target refusal is 403 account_not_eligible, before any write, the fl
     ['the caller, upper case', {}, { user_id: admin.toUpperCase() }, []],
     ['no profile', {}, { user_id: other }, ['from:profiles']],
     ['another school', { profiles: { [teacher]: { id: teacher, org_id: orgB, status: 'active' } }, roles: { [teacher]: [{ role: 'teacher', org_id: orgB }] } }, undefined, ['from:profiles']],
-    ['frozen', { profiles: { [teacher]: { id: teacher, org_id: orgA, status: 'frozen' } } }, undefined, ['from:profiles']],
     ['roster_only', { profiles: { [teacher]: { id: teacher, org_id: orgA, status: 'roster_only' } }, roles: { [teacher]: [{ role: 'student', org_id: orgA }] } }, undefined, ['from:profiles']],
     ['no role', { roles: { [teacher]: [] } }, undefined, ['from:profiles', 'from:user_roles']],
     ['a parent', { roles: { [teacher]: [{ role: 'parent', org_id: orgA }] } }, undefined, ['from:profiles', 'from:user_roles']],
@@ -235,7 +234,13 @@ test('every target refusal is 403 account_not_eligible, before any write, the fl
     ['a teacher and a pupil', { roles: { [teacher]: [{ role: 'teacher', org_id: orgA }, { role: 'student', org_id: orgA }] } }, undefined, ['from:profiles', 'from:user_roles']],
     ['no Auth email', { account: { email: '' } }, undefined, ['from:profiles', 'from:user_roles', 'getUserById']],
     ['no Auth email at all', { account: { email: undefined } }, undefined, ['from:profiles', 'from:user_roles', 'getUserById']],
-    ['banned in Auth', { account: { banned_until: new Date(Date.now() + 3600e3).toISOString() } }, undefined, ['from:profiles', 'from:user_roles', 'getUserById']],
+    // An active profile with a ban in force: an unfinished pause or resume, not a paused teacher.
+    ['banned in Auth, profile active', { account: { banned_until: new Date(Date.now() + 3600e3).toISOString() } }, undefined, ['from:profiles', 'from:user_roles', 'getUserById']],
+    // A pause never opens the other refusals: the school, the roles and the email still count.
+    ['paused, another school', { profiles: { [teacher]: { id: teacher, org_id: orgB, status: 'frozen' } }, roles: { [teacher]: [{ role: 'teacher', org_id: orgB }] } }, undefined, ['from:profiles']],
+    ['paused, a teacher and admin', { profiles: { [teacher]: { id: teacher, org_id: orgA, status: 'frozen' } }, roles: { [teacher]: [{ role: 'teacher', org_id: orgA }, { role: 'admin', org_id: orgA }] } }, undefined, ['from:profiles', 'from:user_roles']],
+    ['paused, a teacher and a pupil', { profiles: { [teacher]: { id: teacher, org_id: orgA, status: 'frozen' } }, roles: { [teacher]: [{ role: 'teacher', org_id: orgA }, { role: 'student', org_id: orgA }] } }, undefined, ['from:profiles', 'from:user_roles']],
+    ['paused, no Auth email', { profiles: { [teacher]: { id: teacher, org_id: orgA, status: 'frozen' } }, account: { email: '', banned_until: '2126-09-30T00:00:00Z' } }, undefined, ['from:profiles', 'from:user_roles', 'getUserById']],
   ];
   for (const [label, options, body, reads] of cases) {
     const f = fixture(options); const r = await run(f, request(body));
@@ -245,6 +250,24 @@ test('every target refusal is 403 account_not_eligible, before any write, the fl
   }
   const f = fixture({ account: { banned_until: new Date(Date.now() - 3600e3).toISOString() } });
   assert.equal((await run(f)).status, 200, 'a ban that has ended does not count');
+});
+
+test('a paused teacher gets a new card (lost phone: New card, then Resume); the Auth update sends the password only, so the ban stays', async () => {
+  // freeze-account: profile 'frozen', then ban_duration 876000h (about 100 years). Claude's decision, TEAM_CHAT 07:50.
+  for (const [label, account] of [
+    ['paused and banned', { banned_until: new Date(Date.now() + 876000 * 3600e3).toISOString() }],
+    ['paused, the ban not (yet) written', { banned_until: null }],
+  ]) {
+    const f = fixture({ profiles: { [teacher]: { id: teacher, org_id: orgA, status: 'frozen' } }, account });
+    const r = await run(f);
+    assert.deepEqual([r.status, r.body], [200, { ok: true, card: { user_id: teacher, email: teacherEmail, temporary_password: cards[0] } }], label);
+    assert.deepEqual(names(f.calls), ['getUser', 'from:profiles', 'from:user_roles', 'from:profiles', 'from:user_roles', 'getUserById',
+      'mark_staff_password_temporary', 'card', 'update', 'staff_password_reset_done'], label);
+    // Exactly {password}: no ban_duration (GoTrue changes a ban only when it is sent), nothing else about the account.
+    const update = f.calls.find(call => call[0] === 'update');
+    assert.deepEqual(update, ['update', teacher, { password: cards[0] }], label);
+    assert.deepEqual(Object.keys(update[2]), ['password'], label);
+  }
 });
 
 test('a target read that fails is 409 operation_failed with no write', async () => {

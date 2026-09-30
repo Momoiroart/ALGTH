@@ -112,6 +112,20 @@ try {
  r=await call(fresh.session.access_token,{current_password:newCard,new_password:`${chosen}-2`});
  check(r.status===200&&await flag()===false,'the forced change with the new card: 200, the flag cleared');
  check(JSON.stringify((await rows('account.password_changed')).map(row=>row.detail))==='[{"forced":true},{"forced":true}]','the second change is audited as forced');
+ // A paused teacher gets a new card too (Claude's decision, TEAM_CHAT 30 Sep 07:50: a lost phone is paused, then New
+ // card, then Resume). The reset sends the password only, so the pause's ban stays until Resume.
+ r=await call(admin.session.access_token,{user_id:teacherId,frozen:true},'freeze-account');check(r.status===200,'the admin pauses the teacher');
+ const bannedBefore=(await service.auth.admin.getUserById(teacherId)).data.user?.banned_until;
+ check(!!bannedBefore&&Date.parse(bannedBefore)>Date.now(),'the pause bans the Auth user');
+ r=await reset(admin.session.access_token,{user_id:teacherId});const pausedCard=r.data.card?.temporary_password;
+ check(r.status===200&&/^[A-HJ-NP-Z2-9]{12}$/.test(pausedCard??''),'a paused teacher gets a new card: 200 with a 12-character card');
+ check((await service.auth.admin.getUserById(teacherId)).data.user?.banned_until===bannedBefore,'the new card leaves the ban exactly as it was');
+ check(await flag()===true,'the flag is raised for the paused teacher');
+ check(!(await signIn(address,pausedCard)).ok,'while paused, the new card does not sign in');
+ r=await call(admin.session.access_token,{user_id:teacherId,frozen:false},'freeze-account');check(r.status===200,'the admin resumes the teacher');
+ const resumed=await signIn(address,pausedCard);check(resumed.ok,'after Resume the new card signs in');
+ r=await call(resumed.session.access_token,{current_password:pausedCard,new_password:`${chosen}-3`});
+ check(r.status===200&&await flag()===false,'the forced change with that card: 200, the flag cleared');
 } finally {
  if(teacherId){const removed=await service.auth.admin.deleteUser(teacherId);if(removed.error)console.log('# cleanup failed: delete the disposable C4 teacher by hand');}
 }

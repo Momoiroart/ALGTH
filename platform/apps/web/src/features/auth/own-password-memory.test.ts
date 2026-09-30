@@ -3,7 +3,7 @@ import {
   OWN_PASSWORD_MEMORY_MS, forgetOwnPasswordMemory, forgetReloadMarker, readReloadMarker, readUnconfirmed, rememberUnconfirmed,
 } from './own-password-memory';
 
-// C4 (K20), review of 31f699e: the unconfirmed form (both passwords) lives in memory for at most an hour and goes at
+// C4 (K20), review of 31f699e: the unconfirmed form (both passwords) lives in memory for at most 55 minutes and goes at
 // sign-out or with another person's session; after a reload only a marker (ID, time, mode) is left. Synthetic values.
 const form = { current: 'SYNTHCARD234', password: 'garden-river-lamp' };
 const mine = { userId: 'synthetic-teacher-a', form };
@@ -28,14 +28,15 @@ describe('the staff page memory of an unconfirmed change', () => {
     rememberUnconfirmed(mine, false, 1000);
     expect(readReloadMarker(1000)).toEqual({ userId: mine.userId, forced: false });
   });
-  it('drops both after an hour, as the server closes a lost change', () => {
+  it('drops both after 55 minutes, before the server closes a lost change after its hour (Relief\'s 09:18 P2 (a))', () => {
     rememberUnconfirmed(mine, true, 1000);
     expect(readUnconfirmed(1000 + OWN_PASSWORD_MEMORY_MS - 1)).toEqual(mine);
     expect(readReloadMarker(1000 + OWN_PASSWORD_MEMORY_MS - 1)?.userId).toBe(mine.userId);
     expect(readReloadMarker(1000 + OWN_PASSWORD_MEMORY_MS)).toBeNull();
     expect(readUnconfirmed(1000 + OWN_PASSWORD_MEMORY_MS)).toBeNull();
     expect(readUnconfirmed(1000), 'an expired form is gone, not only hidden').toBeNull();
-    expect(OWN_PASSWORD_MEMORY_MS).toBe(3600_000);
+    expect(OWN_PASSWORD_MEMORY_MS).toBe(55 * 60_000);
+    expect(OWN_PASSWORD_MEMORY_MS, 'under the server\'s hour, with room for a Save\'s own steps (5 x 20 s)').toBeLessThanOrEqual(3600_000 - 5 * 20_000);
   });
   it('forgets both at sign-out and when another person signs in; keeps them for the same person (a reload, a new sign-in)', () => {
     const now = Date.now();

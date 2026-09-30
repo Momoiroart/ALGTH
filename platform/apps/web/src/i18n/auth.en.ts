@@ -31,6 +31,8 @@ export const authEn = {
   staffBlocked: "This account can't change its password now. Ask an admin.",
   savedForced: 'New password saved. Please destroy the card now.', continueOn: 'Continue',
   savedEarlier: 'The new password saved is the one from the earlier try, not the one typed last.',
+  // Under the first box: the earlier new password works, but that change can no longer be completed (Relief's 09:18 P2).
+  earlierIsCurrent: 'The new password from the earlier try now works. Type it in this box, then choose another new password and press “Save new password”.',
   // After a reload, added to "does not match the card": a change may have reached Auth before the reload (C4).
   reloadRetry: 'If a new password was typed before this page reloaded, type the same passwords again and press “Save new password”.',
   changedOthers: 'Password changed. Other devices have been signed out.', changed: 'Password changed.', back: 'Back', cancel: 'Cancel',

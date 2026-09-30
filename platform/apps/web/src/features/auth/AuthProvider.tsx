@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
-import { getSupabaseClient } from '../../lib/backend-client';
+import { createProbeClient, getSupabaseClient } from '../../lib/backend-client';
 import { flushPendingSaves } from '../../lib/pending-saves';
 import { changeFirstPassword as submitFirstPassword, changeOwnPassword as submitOwnPassword, type OwnPasswordPlan, type OwnPasswordResult } from './password';
 import { forgetOwnPasswordMemory } from './own-password-memory';
@@ -50,6 +50,14 @@ export function staffLeave(state: unknown, key: string, roles: readonly Role[]):
 }
 /** A flagged teacher or admin still has the card password: the forced first change comes before anything else. */
 export const needsStaffPassword = (profile: Profile | null, roles: readonly Role[]) => !!profile?.must_change_password && isStaff(roles);
+/**
+ * What the shell hides for the forced step (the menu, the space switcher, "Change my password"; the brand leads to the
+ * password page): the flag, and also a forced change on its way (Relief's 09:18 P3 #4). A focus refresh can read the
+ * flag as false before the page shows the result, and the menu must not come back while the form still says "Saving…".
+ * A voluntary change hides nothing: its links are held instead (heldWhileSaving).
+ */
+export const staffPasswordStep = (auth: { profile: Profile | null; roles: readonly Role[]; passwordSavingForced?: boolean }) =>
+  needsStaffPassword(auth.profile, auth.roles) || (auth.passwordSavingForced === true && isStaff(auth.roles));
 export const STAFF_PASSWORD_PATH = '/account/password';
 /**
  * While a staff password change is on its way (C4), every link that would leave the page is held like Sign out: it keeps
@@ -68,7 +76,7 @@ export type AuthState = State;
 type AuthContextValue = State & {
   locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>;
   changeFirstPassword: (password: string) => Promise<void>; changeOwnPassword: (current: string, password: string, plan?: OwnPasswordPlan) => Promise<OwnPasswordResult>;
-  passwordSaving: boolean; passwordChangeAvailable: boolean; ownPasswordDone: OwnPasswordDone | null; ownPasswordDoneSeen: (done: OwnPasswordDone) => void;
+  passwordSaving: boolean; passwordSavingForced: boolean; passwordChangeAvailable: boolean; ownPasswordDone: OwnPasswordDone | null; ownPasswordDoneSeen: (done: OwnPasswordDone) => void;
 };
 const Context = createContext<AuthContextValue | null>(null);
 const empty: State = { session: null, profile: null, student: null, roles: [], status: 'loading' };
@@ -107,8 +115,8 @@ export async function selectProfile(client: SupabaseClient, userId: string): Pro
 export function AuthProvider({ children, locale = 'th' }: { children: ReactNode; locale?: 'th' | 'en' }) {
   const [state, setState] = useState<State>(empty);
   // A staff password change is on its way (C4): Sign out and every link that leaves the page wait for its answer
-  // (Relief's P3 #9).
-  const [passwordSaving, setPasswordSaving] = useState(false);
+  // (Relief's P3 #9). 'forced': the flag was up when the Save began, so the shell keeps the forced step (staffPasswordStep).
+  const [passwordSaving, setPasswordSaving] = useState<false | 'forced' | 'voluntary'>(false);
   // False once the profile had to be read without must_change_password (no migration 20260930050000 yet).
   const [passwordChangeAvailable, setPasswordChangeAvailable] = useState(true);
   // A confirmed change that no page has shown yet (see OwnPasswordDone).
@@ -180,9 +188,10 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
   // The result is also kept (ownPasswordDone) until a page shows it, in case the page was left while saving.
   const changeOwnPassword = async (current: string, password: string, plan: OwnPasswordPlan = {}) => {
     const userId = state.session?.user.id || ''; const forced = !!state.profile?.must_change_password;
-    setPasswordSaving(true);
+    setPasswordSaving(forced ? 'forced' : 'voluntary');
     try {
-      const result = await submitOwnPassword(getSupabaseClient, { id: userId, email: state.session?.user.email }, current, password, plan);
+      // Every sign-in with the new password runs on a throwaway client (Relief's 09:18 P1; see OwnPasswordClients).
+      const result = await submitOwnPassword({ app: getSupabaseClient, probe: createProbeClient }, { id: userId, email: state.session?.user.email }, current, password, plan);
       setState(old => withStaffPasswordChanged(old, userId));
       setOwnPasswordDone({ ...result, userId, forced, at: Date.now() });
       void refresh().catch(() => {});
@@ -190,7 +199,7 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     } finally { setPasswordSaving(false); }
   };
   const ownPasswordDoneSeen = useCallback((done: OwnPasswordDone) => { setOwnPasswordDone(old => old === done ? null : old); }, []);
-  return <Context.Provider value={{ ...state, locale, refresh, signIn, signOut, changeFirstPassword, changeOwnPassword, passwordSaving, passwordChangeAvailable, ownPasswordDone, ownPasswordDoneSeen }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ ...state, locale, refresh, signIn, signOut, changeFirstPassword, changeOwnPassword, passwordSaving: passwordSaving !== false, passwordSavingForced: passwordSaving === 'forced', passwordChangeAvailable, ownPasswordDone, ownPasswordDoneSeen }}>{children}</Context.Provider>;
 }
 export function useAuth() { const value = useContext(Context); if (!value) throw new Error('AuthProvider required'); return value; }
 export function useAuthCopy() { return useAuth().locale === 'en' ? authEn : authTh; }

@@ -99,9 +99,12 @@ grant execute on function public.provision_teacher_record(uuid,uuid,text) to ser
 
 -- 3. An admin's password reset for a teacher (reset-staff-password calls this BEFORE the Auth update, so a failed
 -- Auth update leaves the flag raised: fail closed). p_actor: an active admin. p_user: someone else in the admin's
--- school, active, holding the teacher role and neither the admin nor the student role (an admin's own password is
--- never reset by another admin through this path; pupils keep reset-student-password). Anything else: 42501
--- 'Account access denied', one message for every case, so the refusal says nothing about the account.
+-- school, active or paused ('frozen'), holding the teacher role and neither the admin nor the student role (an admin's
+-- own password is never reset by another admin through this path; pupils keep reset-student-password; roster_only is
+-- never a login). Anything else: 42501 'Account access denied', one message for every case, so the refusal says
+-- nothing about the account. A paused teacher may get a new card (Claude's decision, TEAM_CHAT 30 Sep 07:50: for a
+-- lost phone the admin pauses, gives a new card, then resumes); the pause's Auth ban stays until Resume, so the card
+-- signs in only after it, and the flag then leads to the forced change.
 -- While a change that own_password_change_started opened within the lease is still open, 55006 'Password change in
 -- progress' (the change's Auth update may still be in flight; reset-staff-password answers 409 try_again), and nothing
 -- is written. Otherwise sets the flag, writes one audit row 'account.password_reset' (detail {}) and returns its ID:
@@ -114,7 +117,7 @@ begin
   where p.id=p_actor and p.status='active';
  if v_org is null or p_user is null or p_user=p_actor then raise exception 'Account access denied' using errcode='42501'; end if;
  perform public.lock_account_roles(p_user);
- perform 1 from public.profiles p where p.id=p_user and p.org_id=v_org and p.status='active' for update;
+ perform 1 from public.profiles p where p.id=p_user and p.org_id=v_org and p.status in ('active','frozen') for update;
  if not found
     or not exists(select 1 from public.user_roles r where r.user_id=p_user and r.org_id=v_org and r.role='teacher')
     or exists(select 1 from public.user_roles r where r.user_id=p_user and r.role in ('admin','student')) then
@@ -361,8 +364,12 @@ revoke all on function public.own_password_changed(uuid) from public,anon,authen
 grant execute on function public.own_password_changed(uuid) to service_role;
 
 -- 5. Admin read (plan 8.3 step 8): the staff of the caller's school who still have to replace the card password.
--- Active admin only (42501 'Admin access denied'); active people with the teacher or admin role and the flag set;
--- names and IDs only (the ID is for the "New card" button), ordered by name.
+-- Active admin only (42501 'Admin access denied'); the flag set, and either active with the teacher or admin role, or
+-- paused ('frozen') with the teacher role and neither the admin nor the student role, i.e. exactly the paused people
+-- mark_staff_password_temporary accepts: a teacher given a new card during a pause (lost phone: New card, then Resume)
+-- stays on the list until the forced change after Resume, so the admin sees that the card is still to be replaced.
+-- A frozen admin is never listed (admins are never paused in the app, Owner's (a)). Names and IDs only (the ID is for
+-- the "New card" button), ordered by name.
 create function public.staff_password_pending() returns table(user_id uuid, display_name text)
 language plpgsql stable security definer set search_path=pg_catalog as $$
 declare v_org pg_catalog.uuid := public.current_org();
@@ -370,8 +377,12 @@ begin
  if v_org is null or not public.has_role('admin',v_org) then raise exception 'Admin access denied' using errcode='42501'; end if;
  return query
   select p.id, p.display_name from public.profiles p
-  where p.org_id=v_org and p.status='active' and p.must_change_password
-   and exists(select 1 from public.user_roles r where r.user_id=p.id and r.org_id=p.org_id and r.role in ('teacher','admin'))
+  where p.org_id=v_org and p.must_change_password
+   and ((p.status='active'
+     and exists(select 1 from public.user_roles r where r.user_id=p.id and r.org_id=p.org_id and r.role in ('teacher','admin')))
+    or (p.status='frozen'
+     and exists(select 1 from public.user_roles r where r.user_id=p.id and r.org_id=p.org_id and r.role='teacher')
+     and not exists(select 1 from public.user_roles r where r.user_id=p.id and r.role in ('admin','student'))))
   order by p.display_name, p.id;
 end $$;
 revoke all on function public.staff_password_pending() from public,anon,service_role;

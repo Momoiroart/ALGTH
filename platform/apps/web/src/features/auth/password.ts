@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Session, SupabaseClient } from '@supabase/supabase-js';
 
 /**
  * One password rule for every role (students, parents, teachers, admins). Hosted Auth (GoTrue) has a
@@ -130,14 +130,16 @@ export async function changeFirstPassword(getClient: () => Promise<SupabaseClien
  * auth copy keys (several have a card version for the forced first change). The pupil's "not confirmed" is replaced by
  * staffPending, whose text never suggests another password: for staff the change may already be in Auth. staffBlocked:
  * a refusal that no second Save would change (the account paused, no longer staff, MFA needed, a request the function
- * cannot take, or an admin's new card on its way). */
+ * cannot take, or an admin's new card on its way). earlierIsCurrent: the new password of an earlier unconfirmed Save
+ * signs in, but that change can no longer be completed (Relief's 09:18 P2): that password is now the current one. */
 export type OwnPasswordProblem = Exclude<PasswordProblem, 'passwordPending'> | 'currentEmpty' | 'currentWrong' | 'samePassword' | 'tooManyTries'
-  | 'staffPending' | 'sessionEnded' | 'staffBlocked';
+  | 'staffPending' | 'sessionEnded' | 'staffBlocked' | 'earlierIsCurrent';
 export type OwnPasswordField = 'current' | PasswordField;
 
 export const ownPasswordProblemField: Record<OwnPasswordProblem, OwnPasswordField> = {
   empty: 'password', short: 'password', long: 'password', hiddenCharacter: 'password', pwned: 'password', weak: 'password', samePassword: 'password',
   mismatch: 'confirm', currentEmpty: 'current', currentWrong: 'current', tooManyTries: 'form', staffPending: 'form', sessionEnded: 'form', staffBlocked: 'form',
+  earlierIsCurrent: 'current',
 };
 
 /** A Save's two passwords. */
@@ -168,9 +170,11 @@ export function ownPasswordProblem(current: string, password: string, confirm?: 
  * Whether editing a box makes the message on screen out of date. The current box clears its own problems and "same
  * as current"; the new password clears its own problems (same as current included) and a mismatch; the second box
  * only a mismatch. The form-level messages ("too many tries", "not confirmed", "sign-in ended", "ask an admin") stay
- * until the next Save.
+ * until the next Save, and so does earlierIsCurrent: it sits under the current box, but it says what to type in all
+ * three boxes, so it must not go at the first key.
  */
 export function clearsOwnProblem(edited: 'current' | 'password' | 'confirm', problem: OwnPasswordProblem): boolean {
+  if (problem === 'earlierIsCurrent') return false;
   if (edited === 'current') return ownPasswordProblemField[problem] === 'current' || problem === 'samePassword';
   if (problem === 'samePassword') return edited === 'password';
   if (ownPasswordProblemField[problem] !== 'password' && ownPasswordProblemField[problem] !== 'confirm') return false;
@@ -231,6 +235,15 @@ export type OwnPasswordPlan = { earlier?: OwnPasswordForm | null; readBackFirst?
 /** A confirmed change. `earlier`: the new password saved is an earlier Save's, not the one typed last (a fix of the
  * current password box alone saves the password typed last, so it is not "earlier"; review of 31f699e). */
 export type OwnPasswordResult = { othersSignedOut: boolean; earlier: boolean };
+/**
+ * The clients of a staff change (Relief's 09:18 P1). `app`: the app's own client, for the Edge call, the flag read and
+ * the session a probe hands over. `probe`: a NEW throwaway client for each sign-in with the new password
+ * (backend-client createProbeClient: nothing stored, no refresh, its own storage key). auth-js signInWithPassword saves
+ * the session it gets and announces SIGNED_IN whenever the reply comes, and the app loads any session an event brings,
+ * so a probe on the app's client that answered after the page stopped waiting would sign the account in again: after
+ * Sign out on a shared PC, or over the next person who signed in.
+ */
+export type OwnPasswordClients = { app: () => Promise<SupabaseClient>; probe: () => Promise<SupabaseClient> };
 
 /**
  * The staff change: the checks first (no network call on a refusal), then change-own-password, then a read-back that
@@ -238,21 +251,33 @@ export type OwnPasswordResult = { othersSignedOut: boolean; earlier: boolean };
  * page signs in again with the new password (best effort) and this device stays signed in. Returns whether the
  * function says other devices were signed out. Every network step gives up after OWN_PASSWORD_TIMEOUT_MS.
  *
+ * Signing in with the new password always happens on a throwaway probe client (OwnPasswordClients). Its session is
+ * handed to the app's client (setSession) only when the probe answered in time and this person is still the one signed
+ * in there; a later answer stays in the probe and is dropped (and that session ended). setSession checks the token over
+ * the network, so a handover can land late too: if the person signed out, or another person signed in, while it was on
+ * its way, it is taken back when it lands (only that session is signed out).
+ *
  * When the outcome is unknown (no reply, a 409 or a 401), the new password is tried at once: if it signs in, Auth has
  * it, and a change that is still flagged, or that the function says it could not record, is completed by sending the
  * same form once more (the function's resend; it never makes a second Auth update, and it records only a change that
  * Auth really applied). If it does not sign in, nothing changed. If that cannot be told either, the page says "not
  * confirmed" (the error carries that form), and the next Save passes it as `plan.earlier`: that earlier change is
  * tested first, whatever the boxes hold now, so a change that already went through is never followed by a new one
- * with a password that no longer works. After a reload only `plan.readBackFirst` is left (the forced change; no
- * password is ever kept): a flag that already reads false means the earlier change went through and was recorded.
+ * with a password that no longer works. Two outcomes of that test are known (Relief's 09:18 P2): the resend is
+ * refused as a wrong current password (403) while the flag stays raised, so the earlier new password works but that
+ * change is no longer open (the server keeps a lost change open for an hour): earlierIsCurrent, the form is forgotten,
+ * and the page says to type that password as the current one and choose a new one; and 429 is "too many tries" (the
+ * form is kept for the Save after the wait). A current password typed equal to the earlier new password shows that
+ * the person knows that change went through, so the boxes are sent as a new change (Relief's P3 #3). After a reload
+ * only `plan.readBackFirst` is left (the forced change; no password is ever kept): a flag that already reads false
+ * means the earlier change went through and was recorded.
  */
 export async function changeOwnPassword(
-  getClient: () => Promise<SupabaseClient>, user: { id: string; email?: string | null }, current: string, password: string, plan: OwnPasswordPlan = {},
+  clients: OwnPasswordClients, user: { id: string; email?: string | null }, current: string, password: string, plan: OwnPasswordPlan = {},
 ): Promise<OwnPasswordResult> {
   const problem = ownPasswordProblem(current, password);
   if (problem) throw new OwnPasswordChangeError(problem);
-  const client = await getClient();
+  const client = await clients.app();
   const typed: OwnPasswordForm = { current, password };
   const send = (form: OwnPasswordForm) => client.functions.invoke('change-own-password', {
     body: { current_password: form.current, new_password: form.password }, timeout: OWN_PASSWORD_TIMEOUT_MS,
@@ -264,18 +289,53 @@ export async function changeOwnPassword(
       return verified.error || typeof verified.data?.must_change_password !== 'boolean' ? null : verified.data.must_change_password;
     } catch { return null; }
   };
+  // A probe session nobody will use: ended on the server (scope local: that session only), best effort.
+  const endProbe = (probe: SupabaseClient) => { void probe.auth.signOut({ scope: 'local' }).catch(() => {}); };
+  const handOver = async (probe: SupabaseClient, session: Session): Promise<void> => {
+    let handing = false;
+    try {
+      const signedInNow = await withinTime(client.auth.getSession(), OWN_PASSWORD_TIMEOUT_MS);
+      if (signedInNow.data.session?.user.id !== user.id) { endProbe(probe); return; }
+      handing = true;
+      // From here on, a sign-out or another person's session on the app's client means the handover must not stay.
+      let moved = false;
+      const { data: watch } = client.auth.onAuthStateChange((_event, next) => { if (!next || next.user.id !== user.id) moved = true; });
+      const landed = client.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token }).then(async result => {
+        watch.subscription.unsubscribe();
+        if (result.error || !moved) return;
+        const now = await client.auth.getSession();
+        if (now.data.session?.access_token === session.access_token) await client.auth.signOut({ scope: 'local' });
+      }, () => { watch.subscription.unsubscribe(); });
+      await withinTime(landed, OWN_PASSWORD_TIMEOUT_MS);
+    } catch {
+      // Best effort: the password is changed either way. A session that was never handed over is ended; one that was
+      // (or may still land) is never touched here.
+      if (!handing) endProbe(probe);
+    }
+  };
   const newPasswordWorks = async (value: string): Promise<'yes' | 'no' | 'unknown'> => {
     if (!user.email) return 'unknown';
-    try {
-      const signedIn = await withinTime(client.auth.signInWithPassword({ email: user.email, password: value }), OWN_PASSWORD_TIMEOUT_MS);
-      if (!signedIn.error) return 'yes';
-      return signedIn.error.code === 'invalid_credentials' ? 'no' : 'unknown';
-    } catch { return 'unknown'; }
+    let probe: SupabaseClient;
+    try { probe = await clients.probe(); } catch { return 'unknown'; }
+    let answer: ReturnType<SupabaseClient['auth']['signInWithPassword']>;
+    try { answer = probe.auth.signInWithPassword({ email: user.email, password: value }); } catch { return 'unknown'; }
+    let signedIn: Awaited<typeof answer>;
+    try { signedIn = await withinTime(answer, OWN_PASSWORD_TIMEOUT_MS); } catch {
+      // Too late, or no reply: a later answer lands in the probe, which is dropped; a session it brings is ended.
+      void answer.then(late => { if (late?.data?.session) endProbe(probe); }, () => {});
+      return 'unknown';
+    }
+    if (signedIn.error) return signedIn.error.code === 'invalid_credentials' ? 'no' : 'unknown';
+    const session = signedIn.data.session;
+    if (!session || session.user?.id !== user.id) { if (session) endProbe(probe); return 'unknown'; }
+    await handOver(probe, session);
+    return 'yes';
   };
-  const settle = async (form: OwnPasswordForm, unrecorded: boolean): Promise<{ othersSignedOut: boolean } | 'no' | 'unknown'> => {
+  const settle = async (form: OwnPasswordForm, unrecorded: boolean, isEarlier: boolean): Promise<{ othersSignedOut: boolean } | 'no' | 'unknown'> => {
     const works = await newPasswordWorks(form.password);
     if (works !== 'yes') return works;
     let othersSignedOut = false;
+    let refusedAsWrong = false;
     let flag = await readFlag();
     if (flag !== false || unrecorded) {
       const again = await send(form);
@@ -283,17 +343,25 @@ export async function changeOwnPassword(
       if (again.error) {
         const code = await edgeErrorCode(again.error);
         if (code !== null && STAFF_BLOCKED.has(code)) throw new OwnPasswordChangeError('staffBlocked');
+        // As on the first send (Relief's 09:18 P2 (c)); the new password works, so the form stays for the Save after the wait.
+        if (code === 'too_many_attempts') throw new OwnPasswordChangeError('tooManyTries', form);
+        refusedAsWrong = code === 'current_password_incorrect';
       }
       flag = await readFlag();
     }
-    if (flag !== false) throw new OwnPasswordChangeError('staffPending', form);
-    return { othersSignedOut };
+    if (flag === false) return { othersSignedOut };
+    // The earlier new password signs in, and the resend is refused as a wrong current password: that change is no
+    // longer open (it went through and was never recorded, and the server's hour is over), so it cannot be completed;
+    // its new password is the current one now (Relief's 09:18 P2 (b); without this every Save repeated the same).
+    if (refusedAsWrong && isEarlier) throw new OwnPasswordChangeError('earlierIsCurrent');
+    throw new OwnPasswordChangeError('staffPending', form);
   };
 
   if (plan.readBackFirst && await readFlag() === false) return { othersSignedOut: false, earlier: true };
-  const earlier = plan.earlier ?? null;
+  // Typed as the current password, the earlier new password is known to work: the boxes are a new change (P3 #3).
+  const earlier = plan.earlier && plan.earlier.password !== current ? plan.earlier : null;
   if (earlier) {
-    const settled = await settle(earlier, false);
+    const settled = await settle(earlier, false, true);
     if (typeof settled === 'object') return { ...settled, earlier: earlier.password !== password };
     if (settled === 'unknown') throw new OwnPasswordChangeError('staffPending', earlier);
     // 'no': the earlier new password does not sign in, so that change never happened: the boxes are a new change.
@@ -302,7 +370,7 @@ export async function changeOwnPassword(
   if (error) {
     const code = await edgeErrorCode(error);
     if (code !== null && !MAYBE_CHANGED.has(code)) throw new OwnPasswordChangeError(await ownPasswordFailure(error));
-    const settled = await settle(typed, code === 'changed_not_recorded');
+    const settled = await settle(typed, code === 'changed_not_recorded', false);
     if (typeof settled === 'object') return { ...settled, earlier: false };
     throw settled === 'no' && code === 'authentication_required' ? new OwnPasswordChangeError('sessionEnded') : new OwnPasswordChangeError('staffPending', typed);
   }
@@ -319,9 +387,10 @@ export type PendingOwnChange = { userId: string; form: OwnPasswordForm };
 
 /**
  * What a Save asks of changeOwnPassword. While an earlier change of this person is unconfirmed, that change is tested
- * first, whatever the boxes hold now (edited, or the page left and opened again). After a reload only a marker with
- * the person's ID survives (never a password): the forced change then reads the flag back first. Otherwise the form
- * is a new change.
+ * first, whatever the boxes hold now (edited, or the page left and opened again), unless the current password typed is
+ * that change's new password (changeOwnPassword then sends the boxes as a new change). After a reload only a marker
+ * with the person's ID survives (never a password): the forced change then reads the flag back first. Otherwise the
+ * form is a new change.
  */
 export function ownPasswordSavePlan(pending: PendingOwnChange | null, reloadMarker: string | null, userId: string, forced: boolean): Required<OwnPasswordPlan> {
   if (pending && pending.userId === userId) return { earlier: pending.form, readBackFirst: false };
@@ -330,10 +399,12 @@ export function ownPasswordSavePlan(pending: PendingOwnChange | null, reloadMark
 
 /**
  * After a failed Save: what the page keeps and whether it reloads the account. "Not confirmed" keeps the form whose
- * outcome is unknown, for the next Save to test first; a refusal that no Save changes (staffBlocked) forgets it and
- * reloads the account, so a paused account shows the paused view; anything else forgets it (its outcome is known).
+ * outcome is unknown, for the next Save to test first, and so does "too many tries" when it carries a form (a resend
+ * blocked by the tries limit while that form's new password already works: after the wait that change is tested and
+ * completed first); a refusal that no Save changes (staffBlocked) forgets it and reloads the account, so a paused
+ * account shows the paused view; anything else forgets it (its outcome is known; earlierIsCurrent included).
  */
 export function ownPasswordAfterFailure(problem: OwnPasswordProblem, userId: string, form: OwnPasswordForm | undefined): { pending: PendingOwnChange | null; refresh: boolean } {
-  if (problem === 'staffPending' && form && userId) return { pending: { userId, form }, refresh: false };
+  if ((problem === 'staffPending' || problem === 'tooManyTries') && form && userId) return { pending: { userId, form }, refresh: false };
   return { pending: null, refresh: problem === 'staffBlocked' };
 }

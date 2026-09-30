@@ -12,9 +12,14 @@
 //     factor needs an aal2 token (403 mfa_required; ready for Phase 2 TOTP, like change-own-password).
 //  3. The body: exactly {user_id}, a UUID, else 400 invalid_request.
 //  4. The target, read only. One refusal for every case, 403 account_not_eligible, so the reply says nothing about the
-//     account: the caller; no profile in the caller's school; a status other than active (frozen, roster_only); no
+//     account: the caller; no profile in the caller's school; a status other than active or frozen (roster_only); no
 //     teacher role in that school; the admin or the student role in any school; an Auth user without an email (the
-//     card's sign-in name) or banned. A read that fails: 409 operation_failed.
+//     card's sign-in name), or banned while the profile is active. A read that fails: 409 operation_failed.
+//     A PAUSED teacher (profile 'frozen'; freeze-account also bans the Auth user for 876000h) may get a new card too
+//     (Claude's decision, TEAM_CHAT 30 Sep 07:50: for a lost phone the admin pauses, gives a new card, then resumes).
+//     The ban stays: step 6 sends the password only, and GoTrue's admin update changes the ban only when ban_duration
+//     is sent, so the card cannot sign in until Resume (freeze-account {frozen:false}) lifts the ban; the raised flag
+//     then sends the teacher to the forced change with the card.
 //  5. mark_staff_password_temporary(p_actor, p_user), BEFORE Auth: it checks the same rules again under the account
 //     lock (42501 -> 403 account_not_eligible). One password operation per account at a time: while an own-password
 //     change of the teacher started within the last 10 minutes is still open, its Auth update may be in flight, so the
@@ -22,7 +27,8 @@
 //     Otherwise it raises profiles.must_change_password, writes account.password_reset (which also closes an older
 //     open change) and returns that row's ID: the reset is PENDING, and change-own-password starts no change, until
 //     step 6b (or for at most 10 minutes). Any other error, or no ID: 409 operation_failed, and Auth is not called.
-//  6. auth.admin.updateUserById(target, {password: cardPassword()}). Any error, weak_password included: 409
+//  6. auth.admin.updateUserById(target, {password: cardPassword()}), the password and nothing else (never
+//     ban_duration: a paused teacher stays banned until Resume). Any error, weak_password included: 409
 //     operation_failed. The flag stays raised, which is safe: the old password still signs in and leads to the
 //     password page, where the change waits (409 try_again) until the reset stops being pending (10 minutes) or a new
 //     card succeeds. GoTrue's admin password update (v2.197.0: api/admin.go -> models.User.UpdatePassword(tx, nil) ->
@@ -84,7 +90,8 @@ export function createStaffResetHandler(client, settings) {
       // 4. The target, before any write. The database checks the same rules again in step 5.
       notEligible(target !== user.id.toLowerCase());
       const person = checked(await client.from('profiles').select('id,org_id,status').eq('id', target).maybeSingle());
-      notEligible(person?.org_id === actor.org_id && person.status === 'active');
+      // Active, or paused (frozen): a paused teacher gets a new card before Resume (lost phone). Never roster_only.
+      notEligible(person?.org_id === actor.org_id && (person.status === 'active' || person.status === 'frozen'));
       const targetRoles = checked(await client.from('user_roles').select('role,org_id').eq('user_id', target));
       requireValue(Array.isArray(targetRoles), 409, 'operation_failed');
       notEligible(targetRoles.some(row => row?.role === 'teacher' && row.org_id === actor.org_id));
@@ -92,7 +99,9 @@ export function createStaffResetHandler(client, settings) {
       const account = checked(await client.auth.admin.getUserById(target))?.user;
       requireValue(account?.id === target, 409, 'operation_failed');
       notEligible(typeof account.email === 'string' && account.email.length > 0);
-      notEligible(!account.banned_until || !(Date.parse(account.banned_until) > Date.now()));
+      // A ban is a pause (freeze-account): expected for a paused teacher, and it stays (step 6). An active profile with a
+      // ban in force is an unfinished pause or resume, so it is refused as before.
+      notEligible(person.status === 'frozen' || !account.banned_until || !(Date.parse(account.banned_until) > Date.now()));
 
       // 5. The flag first (fail closed). A change of the teacher's own still on its way to Auth: try again shortly.
       const marked = await client.rpc('mark_staff_password_temporary', { p_actor: user.id, p_user: target });
@@ -101,7 +110,8 @@ export function createStaffResetHandler(client, settings) {
       const reset = checked(marked);
       requireValue(Number.isSafeInteger(reset) && reset > 0, 409, 'operation_failed');
 
-      // 6. The new card password. Ends every session of the teacher (see above).
+      // 6. The new card password, and nothing else: a paused teacher's ban stays until Resume. Ends every session of the
+      // teacher (see above).
       const card = makeCard();
       const updated = await client.auth.admin.updateUserById(target, { password: card });
       if (updated.error) throw new ApiError(409, 'operation_failed');

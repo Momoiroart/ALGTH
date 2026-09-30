@@ -34,16 +34,22 @@ import './auth.css';
  * with edited boxes or after leaving the page, and after a reload the forced change reads the flag back first (P3
  * #8); Cancel, Back and Continue go back one step or replace the page, so the browser's Back never reopens the form
  * (P3 #11).
- * Review of 31f699e: the unconfirmed form lives at most an hour and goes at sign-out or with another person's session
+ * Review of 31f699e: the unconfirmed form lives at most 55 minutes and goes at sign-out or with another person's session
  * (own-password-memory.ts); while saving, every link that leaves the page is held too (heldWhileSaving), and a result
  * that arrives after the page was left anyway (the browser's Back) is kept by the provider and shown by the next page,
  * which waits ("Saving…") instead of starting a second change; after a reload a forced change that went through opens
  * on its success panel, and a wrong card adds a line to type the same passwords again; "the earlier try" line is named
  * by the success heading (aria-describedby) and shows only when the new password saved is not the one typed last;
  * before migration 20260930050000 the page is not offered.
+ * Relief's 09:18 review: every sign-in with the new password runs on a throwaway client (password.ts), so a late answer
+ * never signs anyone in again; the unconfirmed form lives at most 55 minutes, under the server's hour; when the earlier
+ * new password works but that change can no longer be completed, the page forgets the form and says to type that
+ * password in the first box (earlierIsCurrent, under that box, kept until the next Save); a forced change on its way
+ * keeps the shell's forced step (staffPasswordStep); the brand keeps the page's state, and Cancel leaves a click with
+ * Ctrl/⌘, Shift or Alt to the browser (a new tab or window).
  */
 type Done = { othersSignedOut: boolean; earlier: boolean };
-/** A confirmed change the provider kept (pure): shown when it is this person's and younger than an hour, in the mode it
+/** A confirmed change the provider kept (pure): shown when it is this person's and younger than 55 minutes, in the mode it
  * was saved in (a forced change keeps the forced wording and the card tips on a page opened after the flag cleared). */
 export function keptOwnPasswordDone(kept: OwnPasswordDone | null | undefined, userId: string, now = Date.now()): { forced: boolean; done: Done } | null {
   if (!kept || !userId || kept.userId !== userId || !(now - kept.at < OWN_PASSWORD_MEMORY_MS)) return null;
@@ -61,6 +67,11 @@ export function staffPasswordStart(flagged: boolean, userId: string, marker: Rel
   const reloaded = !!userId && marker?.userId === userId && !formInMemory;
   if (reloaded && marker?.forced === true && !flagged) return { forced: true, done: { othersSignedOut: false, earlier: true }, reloadHint: false, clearMarker: true };
   return { forced: flagged, done: null, reloadHint: reloaded && flagged, clearMarker: false };
+}
+/** A click the page handles itself: the main button with no Ctrl/⌘, Shift or Alt. Any other click on a link is the
+ * browser's (a new tab or window), which does not leave this page, so it is never prevented (Relief's 09:18 P3 #8). */
+export function isPlainClick(event: { button: number; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }): boolean {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 /** The message for a problem on this page. The card wording in forced mode: the only current password such a person
  * has is the one on the card. The page has two new-password boxes besides the current one, so a mismatch names them.
@@ -111,7 +122,7 @@ export function StaffPasswordPage() {
     if (field === 'form') { if (!saveButton.current?.form?.contains(document.activeElement)) saveButton.current?.focus(); return; }
     const input = field === 'current' ? currentInput.current : field === 'password' ? passwordInput.current : confirmInput.current;
     input?.focus();
-    if (['currentWrong', 'pwned', 'weak', 'samePassword'].includes(failure.problem)) input?.select();
+    if (['currentWrong', 'pwned', 'weak', 'samePassword', 'earlierIsCurrent'].includes(failure.problem)) input?.select();
   }, [failure, busy]);
   useEffect(() => { if (done) doneHeading.current?.focus(); }, [done]);
 
@@ -149,7 +160,7 @@ export function StaffPasswordPage() {
     const way = staffLeave(location.state, location.key, auth.roles);
     if ('back' in way) void navigate(-1); else void navigate(way.to, { replace: true });
   };
-  const cancel = (event: MouseEvent) => { event.preventDefault(); if (!waiting) leave(); };
+  const cancel = (event: MouseEvent) => { if (!isPlainClick(event)) return; event.preventDefault(); if (!waiting) leave(); };
   const text = (problem: OwnPasswordProblem) => ownPasswordText(t, problem, forced, start.reloadHint);
   const field = failure ? ownPasswordProblemField[failure.problem] : null;
   const message = (at: OwnPasswordField) => failure && field === at ? <p key={failure.attempt} id="own-password-error" role="alert" className="auth-error">{text(failure.problem)}</p> : null;

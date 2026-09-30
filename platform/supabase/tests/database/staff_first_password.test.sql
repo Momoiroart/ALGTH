@@ -7,19 +7,21 @@ set local search_path=public,extensions,pg_catalog;
 select no_plan();
 
 -- Disposable Auth users: 921 a new teacher (provisioned below), 922 an admin of school A (becomes admin+teacher),
--- 923 a roster_only pupil of school A, 924 a teacher of school B.
+-- 923 a roster_only pupil of school A, 924 a teacher of school B, 925 a paused ('frozen') teacher of school A.
 insert into auth.users(instance_id,id,aud,role,email,created_at,updated_at)
 select '00000000-0000-0000-0000-000000000000',('00000000-0000-4000-8000-000000000'||n)::uuid,'authenticated','authenticated','test.c4.'||n||'@example.test',now(),now()
-from unnest(array['921','922','923','924']) n;
+from unnest(array['921','922','923','924','925']) n;
 insert into public.profiles(id,org_id,display_name) values
  ('00000000-0000-4000-8000-000000000922','11111111-1111-4111-8111-111111111111','Test Admin 922'),
  ('00000000-0000-4000-8000-000000000924','22222222-2222-4222-8222-222222222222','Test Teacher 924');
 insert into public.profiles(id,org_id,display_name,status) values
- ('00000000-0000-4000-8000-000000000923','11111111-1111-4111-8111-111111111111','Test Pupil 923','roster_only');
+ ('00000000-0000-4000-8000-000000000923','11111111-1111-4111-8111-111111111111','Test Pupil 923','roster_only'),
+ ('00000000-0000-4000-8000-000000000925','11111111-1111-4111-8111-111111111111','Test Teacher 925','frozen');
 insert into public.user_roles(user_id,org_id,role) values
  ('00000000-0000-4000-8000-000000000922','11111111-1111-4111-8111-111111111111','admin'),
  ('00000000-0000-4000-8000-000000000923','11111111-1111-4111-8111-111111111111','student'),
- ('00000000-0000-4000-8000-000000000924','22222222-2222-4222-8222-222222222222','teacher');
+ ('00000000-0000-4000-8000-000000000924','22222222-2222-4222-8222-222222222222','teacher'),
+ ('00000000-0000-4000-8000-000000000925','11111111-1111-4111-8111-111111111111','teacher');
 
 -- 1. The column.
 select col_type_is('public','profiles','must_change_password','boolean','must_change_password is boolean');
@@ -153,10 +155,7 @@ from (values
  ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000924','an admin cannot reset a teacher of another school'),
  ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000999','an unknown account is refused the same way'),
  ('00000000-0000-4000-8000-000000000001',null,'a missing account is refused the same way')) c(actor,target,label);
-update public.profiles set status='frozen' where id='00000000-0000-4000-8000-000000000003';
-select throws_ok($$select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000003')$$,
- '42501','Account access denied','an admin cannot reset a frozen teacher');
-update public.profiles set status='active' where id='00000000-0000-4000-8000-000000000003';
+-- (A paused teacher, which this file refused until Claude's 07:50 decision, now gets a new card: section 6b.)
 -- Server code can give a pupil's login the teacher role too (nothing in user_roles refuses it); such a login is still a
 -- pupil's, so its password is never reset through the staff path.
 insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000005','11111111-1111-4111-8111-111111111111','teacher');
@@ -197,6 +196,41 @@ select is((select string_agg(org_id||'|'||actor_id||'|'||entity_id||'|'||detail:
  '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000001|00000000-0000-4000-8000-000000000002|'||jsonb_build_object('reset',(select id from c4_reset))::text,
  'one done row, naming the reset by its ID (a repeat writes nothing)');
 select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'reset_pending','false'::jsonb,'the reset is no longer pending');
+
+-- 6b. A paused teacher gets a new card too (Claude's decision, TEAM_CHAT 30 Sep 07:50: a lost phone is paused, then
+-- New card, then Resume). 925: a teacher of school A with the profile 'frozen' (freeze-account also bans the Auth
+-- user; the database never sees the ban, and reset-staff-password never lifts it). A pause opens nothing else.
+select throws_ok(format($$select public.mark_staff_password_temporary(%L,%L)$$,c.actor,c.target),'42501','Account access denied',c.label)
+from (values
+ ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000007','a paused admin+teacher is still refused (admins get no card here)'),
+ ('00000000-0000-4000-8000-000000000008','00000000-0000-4000-8000-000000000925','an admin of another school cannot reset a paused teacher'),
+ ('00000000-0000-4000-8000-000000000925','00000000-0000-4000-8000-000000000925','a paused teacher cannot reset anyone, the own account included'),
+ ('00000000-0000-4000-8000-000000000007','00000000-0000-4000-8000-000000000925','a paused admin cannot reset a paused teacher')) c(actor,target,label);
+update public.profiles set status='frozen' where id='00000000-0000-4000-8000-000000000924';
+select throws_ok($$select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000924')$$,
+ '42501','Account access denied','a paused teacher of another school is refused');
+update public.profiles set status='active' where id='00000000-0000-4000-8000-000000000924';
+-- (roster_only, which can never become 'frozen', stays refused: section 6.)
+insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000925','11111111-1111-4111-8111-111111111111','student');
+select throws_ok($$select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000925')$$,
+ '42501','Account access denied','a paused teacher who also holds the student role is refused');
+delete from public.user_roles where user_id='00000000-0000-4000-8000-000000000925' and role='student';
+select is((select count(*)::integer from public.audit_log where action='account.password_reset' and entity_id<>'00000000-0000-4000-8000-000000000002'),0,
+ 'those refusals wrote no reset row');
+create temp table c4_paused_reset on commit drop as
+ select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000925') as id;
+select is((select id from c4_paused_reset),pg_temp.c4_last_reset('00000000-0000-4000-8000-000000000925'),
+ 'an admin gives a paused teacher a new card, and gets the reset row ID');
+select is((select must_change_password::text||'|'||status from public.profiles where id='00000000-0000-4000-8000-000000000925'),'true|frozen',
+ 'the flag is raised and the pause stays (Resume is its own step)');
+select lives_ok(format($$select public.staff_password_reset_done(%L,%L,%s)$$,'00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000925',
+ (select id from c4_paused_reset)),'reset-staff-password records that Auth took the paused teacher''s card');
+select throws_ok($$select public.own_password_gate('00000000-0000-4000-8000-000000000925')$$,'42501','Staff account required',
+ 'while paused, the teacher still cannot start a change');
+update public.profiles set status='active' where id='00000000-0000-4000-8000-000000000925'; -- Resume (freeze-account also lifts the ban)
+select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000925')-'change_open'-'reset',jsonb_build_object('allowed',true,'reset_pending',false),
+ 'after Resume the forced change with the card may start');
+update public.profiles set status='frozen' where id='00000000-0000-4000-8000-000000000925'; -- paused again, for the list in section 9
 
 -- 7. own_password_gate and own_password_refused: staff only. The gate takes the account lock, then counts, and writes
 -- one 'account.password_change_attempt' row for each password check it lets go on (Relief's P3 #4), none when it
@@ -421,7 +455,8 @@ insert into public.audit_log(org_id,actor_id,action,entity,entity_id,created_at)
 values('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000001','account.password_reset','profiles','00000000-0000-4000-8000-000000000003',now()-interval '11 minutes');
 select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000003')->'reset_pending','false'::jsonb,'a reset 11 minutes old is no longer pending');
 
--- 9. staff_password_pending: active admins only, own school, active flagged staff only, ordered by name.
+-- 9. staff_password_pending: active admins only, own school, flagged staff who are active, or paused teachers (the
+-- ones a new card can reach: 925 from section 6b, 003 below), ordered by name.
 update public.profiles set must_change_password=true where id in ('00000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000007',
  '00000000-0000-4000-8000-000000000924','00000000-0000-4000-8000-000000000922');
 update public.profiles set status='frozen' where id='00000000-0000-4000-8000-000000000003';
@@ -429,10 +464,11 @@ update public.profiles set must_change_password=true where id='00000000-0000-400
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
 select is((select string_agg(display_name,',' order by n) from public.staff_password_pending() with ordinality t(user_id,display_name,n)),
- 'Aaa Test Teacher 921,Demo Teacher First,Test Admin 922',
- 'school A list: active flagged teachers and admins by name; not the parent, the frozen admin, the frozen teacher or school B');
+ 'Aaa Test Teacher 921,Demo Teacher First,Demo Teacher Other,Test Admin 922,Test Teacher 925',
+ 'school A list by name: active flagged teachers and admins, and paused flagged teachers; not the parent, the paused admin or school B');
 select is((select string_agg(user_id::text,',' order by user_id) from public.staff_password_pending()),
- '00000000-0000-4000-8000-000000000011,00000000-0000-4000-8000-000000000921,00000000-0000-4000-8000-000000000922','with each person''s ID');
+ '00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000011,00000000-0000-4000-8000-000000000921,00000000-0000-4000-8000-000000000922,00000000-0000-4000-8000-000000000925',
+ 'with each person''s ID');
 reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000008',true);
 set local role authenticated;

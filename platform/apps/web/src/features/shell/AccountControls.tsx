@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { LockKeyhole, LogOut } from 'lucide-react';
-import { STAFF_PASSWORD_PATH, heldWhileSaving, isStaff, locationPath, needsStaffPassword, useAuth, useAuthCopy } from '../auth/AuthProvider';
+import { STAFF_PASSWORD_PATH, heldWhileSaving, isStaff, locationPath, staffPasswordStep, useAuth, useAuthCopy } from '../auth/AuthProvider';
 import { RoleSwitcher } from './RoleSwitcher';
 import '../auth/auth.css';
 
@@ -14,8 +14,9 @@ export function AccountControls() {
   // was opened from, with its query and hash, and that it was pushed (back: true), so Cancel and Back return there with
   // one step back (Relief's P3 #11); on the password page itself the link keeps the state it has.
   // While a password change is on its way, Sign out and the link wait for its answer (aria-disabled, so they keep the
-  // focus; P3 #9). Before migration 20260930050000 (no flag column) there is no password change to offer.
-  const flagged = needsStaffPassword(auth.profile, auth.roles);
+  // focus; P3 #9). Before migration 20260930050000 (no flag column) there is no password change to offer. A forced change
+  // on its way still counts as the forced step (Relief's 09:18 P3 #4), so the switcher never comes back before its result.
+  const flagged = staffPasswordStep(auth);
   const passwordLink = isStaff(auth.roles) && auth.profile?.status === 'active' && !flagged && auth.passwordChangeAvailable !== false;
   const linkState = location.pathname === STAFF_PASSWORD_PATH ? location.state : { from: locationPath(location), back: true };
   const saving = auth.passwordSaving === true;
