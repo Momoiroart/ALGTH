@@ -47,7 +47,7 @@ the Owner deletes this box and the other cases.
 
 ### 4. สิ่งที่ห้ามเขียนในรายงาน
 - ห้ามเขียนข้อมูลสุขภาพ ความพิการ หรือเรื่องครอบครัวของนักเรียน
-- ห้ามใส่เบอร์โทรศัพท์ ไอดี LINE หรือลิงก์
+- ห้ามใส่เบอร์โทรศัพท์ ไอดี LINE ที่อยู่ หรือลิงก์
 - เขียนถึงนักเรียนด้วยชื่อเล่นหรือชื่อที่แสดงในระบบเท่านั้น ห้ามใส่นามสกุล
 - ไม่ต้องติ๊ก **"ฉันเป็นผู้ช่วยสอน"** (รายงานของผู้ช่วยสอนยังอยู่ในแบบฟอร์มเดิม)
 
@@ -106,7 +106,7 @@ Classes from 6 October are reported here only. Teaching assistant (TA) reports s
 
 ### 4. What never goes in a report
 - No health, disability or family details about a pupil.
-- No phone numbers, LINE IDs or links.
+- No phone numbers, LINE IDs, addresses or links.
 - Refer to a pupil by the nickname or name the platform shows. Never a surname.
 - Leave **"I was the teaching assistant"** unticked (TA reports stay in the old form).
 

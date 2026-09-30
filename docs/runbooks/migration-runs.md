@@ -22,8 +22,9 @@ steps for each run window. Every command is run from `D:\prototype1\platform` in
    - It writes `D:\algth-realdata\keys\ref-key.txt`.
    - Copy the file's content into the password manager (rule 15). A second run refuses to overwrite it.
 3. W2 has run: the real-data stack exists with synthetic data, and `node scripts/real-data-stack.mjs check` passed.
-4. `D:\algth-realdata\backups` may be read by the Owner's Windows account only (folder Properties, Security), before
-   its first dump.
+4. `D:\algth-realdata\backups` may be read by the Owner's Windows account only, before its first dump. Create the
+   folder if it is missing. In its Properties, Security, Advanced: Disable inheritance (choose Convert), then remove
+   every entry but the Owner's (add the Owner's account with Full control first if it is not listed).
 
 ## 2. RD0 (Thu 19:30-20:00): the first projection, files only
 
@@ -80,13 +81,19 @@ node scripts/real-data-stack.mjs check
   - `node scripts/real-data-stack.mjs rebuild` dumps first, then asks you to type REBUILD.
   - Then run bootstrap and admin again.
 - **Before the first apply on a new database** (RD1, and RD2 after the rebuild): E1, E2 and G1 must be tested live
-  before the database holds its first no-login pupil (go/no-go 1). It asks for the admin's email and password:
+  before the database holds its first no-login pupil (go/no-go 1). One terminal only. It asks for the admin's email
+  and password:
   ```powershell
   node scripts/migration/cli.ts nologin-check --target real-data
   ```
   It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending: no apply in this window.
-  Post the output to the team, and do not run it again. One terminal only. `nologin.removed 0` leaves a 'Check Pupil'
-  with no login in no class (nobody can sign in as it); the team removes it.
+  Post the output to the team, and do not run it again, except once to remove the check pupil (below).
+  - `nologin.removed 0` (E7 did not remove it in 3 tries) leaves a 'Check Pupil' with no login in no class (nobody
+    can sign in as it). Right away, run nologin-check once more (never after `nologin_not_refused`). A pupil that
+    still holds the ref is removed first, and `nologin.leftover 1` prints.
+  - No `nologin.leftover 1`: E7's purge ran but its Auth delete failed, so the ref is gone. Before any apply, run
+    sweep-classless with the Owner's DR number (every classless pupil is a check pupil then):
+    `node scripts/migration/cli.ts sweep-classless --run D:\algth-realdata\migration\<latest run> --request DR-YYYY-NNN --target real-data`
 
 Project again with the same exports (RD2: add `--previous D:\algth-realdata\migration\<RD1 run>`, so the admin's
 decisions carry over), then apply one step at a time. Each step asks for the admin's email and password, and prints
@@ -127,7 +134,8 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
   `pg_restore --list` in the database container. An error line instead means there is no usable dump: stop there.
   Names go to the second, so dumps a few seconds apart never collide.
 - **cutover:** runs first, as in plan 8.4 step 5. It sets the cutover line T (00:00 Bangkok on 6 Oct) with pay locks
-  off, and prints `cutover.checked 1`.
+  off, and prints `cutover.checked 1` and `cutover.go_live.<go-live date> 1` (for this plan
+  `cutover.go_live.2026-10-06 1`). Any other date: stop.
 - **verify:** every `verify.*_must_be_0` and `privacy.*` line must be 0, including
   `verify.pay_locks_enabled_must_be_0 0` and `verify.imports_enabled_must_be_0 0`. Also expect
   `verify.cutover_is_go_live 1`, and `verify.classes_not_algonova 0` for a load of the old system's classes.
@@ -157,6 +165,8 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
    changed.
 2. Monday:
    - With the Owner's OK, an agent posts OPEN for the load in TEAM_CHAT (rule 21).
+   - Right after OPEN, close every agent session (Claude Code and the others). They stay closed until the last
+     production dump.
    - Run the real-data stack, not the demo one: `pnpm db:stop`, then `node scripts/real-data-stack.mjs start`.
      `dump-production` runs pg_dump only inside its database container, and refuses while any demo container runs.
      - Plan section 4 says "R17 and production steps use no local stack"; `dump-production` is the exception, here
@@ -164,7 +174,6 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
    - Note the time of Supabase's daily backup. Allow your address under Network restrictions for the morning (8.1).
    - Once, before the first dump: download the project's CA certificate (Dashboard, Project Settings, Database, SSL
      Configuration, Download certificate) into `D:\algth-realdata\`. It is not a secret, but it stays with the rest.
-   - From OPEN until the last production dump, every agent session (Claude Code and the others) stays closed.
    - Dump production (rule 29). The pooler host is the one the dashboard shows under Connect, Session pooler:
      `node scripts/real-data-stack.mjs dump-production --pooler-host aws-N-<region>.pooler.supabase.com --ca-cert D:\algth-realdata\<certificate>.crt`
      - TLS is checked against that certificate (verify-full), so a host with any other certificate never gets the
@@ -212,21 +221,35 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
    node scripts/migration/cli.ts sweep-orphans --target production
    node scripts/real-data-stack.mjs forbid-production
    ```
-   - Repeat the undo line until `undo.failed 0`, then verify (its class, member, session and roster-pupil counts are 0), then the sweep until
-     `orphans.failed 0`, and only then run forbid-production.
+   - Repeat the undo line until `undo.failed 0`. Then verify: its class, member and session counts are 0
+     (`verify.classes`, `verify.members`, `verify.sessions`). Its roster-pupil and orphan counts are checked at the
+     end of step 2.
+   - Then run the sweep again while `orphans.failed` is above 0 or `orphans.removed` is 100 (one run removes at most
+     100), and only then run forbid-production.
 2. Remove the pupils added in the app since the load. 'Add pupil (no login)' does not make run items, so the undo
    leaves them in no class (health: `roster_pupils_without_class` above 0). With a deletion-request number from the
    Owner for this rollback (DR-YYYY-NNN):
    ```powershell
    node scripts/real-data-stack.mjs allow-production
    node scripts/migration/cli.ts sweep-classless --run "D:\algth-realdata\migration\<load run>" --request DR-YYYY-NNN --target production
+   node scripts/migration/cli.ts verify --run "D:\algth-realdata\migration\<load run>" --target production
    node scripts/real-data-stack.mjs forbid-production
    ```
-   - It purges them through E7, 25 at a time, and prints `classless.removed` and `classless.failed`. Repeat the middle
-     line until `classless.failed 0`, and only then run forbid-production.
+   - It purges them through E7, 25 at a time, and prints `classless.removed` and `classless.failed`. Repeat the
+     sweep-classless line until `classless.failed 0`.
+   - Then verify: now `verify.roster_pupils 0` and `verify.nologin_orphans_must_be_0 0`. Then run forbid-production.
+     If either count is above 0, tell the agents.
 3. Stay on the old sheet and form, and apply the delta list back to the old sheet.
 4. Send the prepared rollback message.
 5. Retry on Plan B (Wed 14 Oct).
+
+## 5b. Rollback from T ([B] in the rollback message; plan section 9)
+
+The rollback message's [B] line (docs/guides/announcement-and-rollback.md section 2) tells teachers that reports
+already approved in the platform count. Reports that are waiting, marked "Needs changes" or still a draft, and classes
+not reported yet, go in the old form. So, from the time in that message, tell the admins to stop approving (and
+returning) reports in the platform. A waiting report now goes in the old form too, so a later approval would count it
+twice.
 
 ## 6. Health check, morning and evening (Tue 6 to Mon 19 Oct; plan 8.6)
 
@@ -241,8 +264,10 @@ In a plain terminal, from `platform/` (the Owner, or the named admin beside the 
    - `reports_waiting_over_48h`: approve or return the waiting reports.
    - `sessions_unreported_over_48h`: if the class did not meet, cancel the session; if it met at another time, move it
      (Calendar, Change this session). Then remind the teacher in the help channel.
-     - A meeting that a teacher who has left taught but never reported: cancel it with the reason 'taught, not
-       reported, teacher left' (no pupil names), and tell the Owner, who settles that pay outside the platform.
+     - A meeting that a teacher who has left taught, with no approved report (none, a draft, or one returned): a
+       paused teacher cannot send it. Cancel the meeting with the neutral reason 'สอนแล้ว บันทึกนอกระบบ' ('Taught;
+       recorded outside the platform'), since everyone who sees the class sees the reason. No pupil names. Then tell
+       the Owner, who settles that pay outside the platform.
    - `reports_returned`, `reports_draft_over_48h`: remind the teachers in the help channel.
    - `teachers_never_signed_in`: reach those teachers (cards, help channel).
    - `classes_without_session_next_7d`: check those classes in the calendar (often a week skipped for a clash). A

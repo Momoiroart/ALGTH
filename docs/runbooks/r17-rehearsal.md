@@ -24,15 +24,22 @@ it. Agents never hold the TEST project's database password or a CLI token; they 
   password rules.
 - Type the credentials at every prompt. Never pipe them in, and never put them on a command line or in an env var.
 - E1-E4 and G1: go/no-go 1 needs them tested in every database that holds a no-login pupil, and TEST holds some from
-  section 3 on. Before section 1, run the live check on TEST (it asks for the rehearsal admin's email and password):
+  section 3 on. Before section 1, run the live check on TEST. One terminal only. It asks for the rehearsal admin's
+  email and password:
   ```powershell
   node scripts/migration/cli.ts nologin-check --target test
   ```
   It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending stops the rehearsal: post the
-  output to the team, and do not run it again. One terminal only. `nologin.removed 0` leaves a 'Check Pupil' with no
-  login in no class (nobody can sign in as it); the team removes it. E3 and E4 are covered by the reviewed commit's Edge tests, because
-  trying them live would make a login if they were broken. Section 4's spot check shows the site side: a no-login
-  pupil shows "No login", with no reset, invite, freeze or pause.
+  output to the team, and do not run it again, except once to remove the check pupil (below). E3 and E4 are covered
+  by the reviewed commit's Edge tests, because trying them live would make a login if they were broken. Section 4's
+  spot check shows the site side: a no-login pupil shows "No login", with no reset, invite, freeze or pause.
+  - `nologin.removed 0` (E7 did not remove it in 3 tries) leaves a 'Check Pupil' with no login in no class (nobody
+    can sign in as it). Right away, run nologin-check once more (never after `nologin_not_refused`). A pupil that
+    still holds the ref is removed first, and `nologin.leftover 1` prints.
+  - No `nologin.leftover 1`: E7's purge ran but its Auth delete failed, so the ref is gone. Before any load
+    (section 3), run sweep-classless with section 1's `$run` and the Owner's DR number (every classless pupil is a
+    check pupil then):
+    `node scripts/migration/cli.ts sweep-classless --run $run --request DR-YYYY-NNN --target test`
 - The repo-root `.env` holds the `TEST_` URL and publishable key. `--target test` reads them.
 - The rehearsal admin's email and password are in the password manager. They are synthetic and never reused.
 - A timer. The timed run is Monday's part: sections 2 and 3, from the dump command to the health line. Go/no-go 1
