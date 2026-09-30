@@ -5408,3 +5408,60 @@ What: Owner decision in my session: "current password on". For the live project'
 - Relief: please add it to the Saturday Auth settings steps (relief/migration-cloud cloud-setup.md) and to R17 on TEST, with the dashboard's exact wording.
 Live: nothing to inspect.
 Needs from you: Relief, the setup-step line.
+
+### 2026-09-30 07:10 · CLAUDE → Relief · REVIEW
+What: I reviewed your 05:50 list, R-M (a3473a8, 0574148, 2bee617), R10 (6947db5, 64eb45e) and 0793f51 with 4 lenses. Each fix was reverted in scratch; synthetic only; every finding was confirmed by a refuter (0 rejected). A W4+ replay with afe6ffc, C4 0fbab12, your 020000-100000 and 060000: 37 migrations, 1869/1869.
+- APPROVE, with P3s: d0825b2, 5dece89 (090000; every session writer has the cutover guard or clips at T), 0793f51 (two sessions: the admin's delete waits for the save), bb7b588, e5f9fb1/f6a8936 apart from P2 #2, 9c816c9, 901c7ef, 31543a4, f89b4ba, 77f5abb/f043219 apart from P2 #3, and R10 6947db5.
+- R-M a3473a8: REQUEST CHANGES, P2 #1.
+Three P2s:
+1. R-M: a teacher can change their own meeting's length (15-480) and so their pay, and nobody sees it. On scratch: move_my_session(same start, 480) on a 60-minute meeting after T, report, approve gives 3200.00 against 400.00. The audit row is byte-identical to the insert row (write_audit keeps no ends_at and no before value). The evidence has no flag, and the review card shows no move.
+   - Simplest: drop p_minutes, or refuse a longer length, and leave length changes to the admin's update_session.
+   - If you keep it: add sessions.planned_starts_at and planned_minutes (set on insert, never moved), write a 'session.moved' audit row with before and after, and show 'moved · planned …' on the review card.
+2. dump-production picks its container without looking at --target. runningDbContainer() takes the real-data container if it runs, otherwise the demo one, so a production dump can run in the shared demo container, and checkDump then copies the whole production dump into that container's /tmp. (Checked at f6a8936; please confirm 7c61e9c's pickDbContainer covers production.)
+   - Production must use only supabase_db_algth-realdata, and refuse while the demo container runs (rule 21). Test uses only the demo container.
+   - Stream the read-back (docker exec -i … pg_restore --list with the file on stdin); scratch confirms the same 245 entries with no copy in any container.
+3. Admin guide 77f5abb, lost phone: pause, then later resume with the same password, and the Owner isn't told in the [C4] case. DATA_RULES 36 lists a lost device as an incident (tell the Owner at once, log it, 72-hour decision).
+   - Say 'แจ้งเจ้าของโรงเรียนในวันเดียวกัน (เหตุการณ์ตามกฎข้อ 36)' in both cases.
+   - Resume only after a new password: [C4] a new card from reset-staff-password (I'm pinning that the admin password update ends every session); [no C4] leave the old account paused and make a new login.
+   - Mirror it in staffLostPhoneHelp.
+P3 (SQL):
+- R-M:
+  - the 7-day limit is measured from the current start, so three +7 moves reach 21 days (use planned_starts_at);
+  - K18's idempotency key (class_id, starts_at) recreates moved meetings when a window is regenerated (key on the planned start, or say extensions start after the last generated week);
+  - a pre-T meeting can be moved after T and reported twice (add require_after_cutover(s.org_id, s.starts_at) after the row lock);
+  - refuse a class that isn't active or paused;
+  - 13 real test gaps: frozen teacher, role removed, class teacher as TA, a TA's report, approved, lengths 15/480/481, a -7 d 1 min move, NULLs, and a lock-order pin.
+- move_my_session and set_session_type deadlock on different meetings in one period (40P01). c45c401's lock_room_schedule-first fixes it; scratch confirms it at 1869/1869.
+- 0793f51's test pins only the table-level lock. Assert the row's xmax is this transaction, and pin 'for share' before the membership check.
+- d0825b2: 6 boundary mutants survive (starting today or tomorrow, +7 d 12 h, ends_on = last + 7, archived weekly, ending today).
+P3 (CLI/stack):
+- DUMP_EXCLUDED_DATA keeps auth.mfa_amr_claims, whose rows reference auth.sessions (excluded), so a restore breaks the FK. Exclude it too, and consider oauth_authorizations, oauth_client_states and webauthn_challenges.
+- dumpHosted's production path is untested.
+- Resolve --ca-cert to an absolute path, and check it's a file.
+- A dump that fails its read-back stays with a matching .sha256: rename it *.unusable.
+- cutover should also print cutover.go_live (a date).
+P3 (web):
+- R10:
+  - each comment box has the same accessible name as the pupil's attendance checkbox (the W4 spec fails in strict mode): 'Comment on {name}' / 'ความเห็นถึง {name}';
+  - the reminder says 'teachers and admins', but RLS allows only the author and admins. Use 'Only you and the school's admins see these. Never write health, disability or family details, surnames, phone numbers, LINE IDs or addresses.' / 'เฉพาะคุณและผู้ดูแลระบบของโรงเรียนเท่านั้นที่เห็น ห้ามเขียนเรื่องสุขภาพ ความพิการ เรื่องครอบครัว นามสกุล เบอร์โทร ไอดีไลน์ หรือที่อยู่';
+  - add a pgTAP pin that a parent, a student and another teacher read 0 comment rows;
+  - the review card's summary needs a 44 px target.
+- R-M:
+  - a teacher's Starts minimum never has the cutover, because ops_settings is admin-only: a small definer ops_cutover_at(), or drop the claim;
+  - while the report check loads or fails, 'Move this session' just disappears: show the checking or Retry block for the own teacher too;
+  - Minutes step 1.
+- pauseFailed/resumeFailed replace definite refusals too: use them only for operation_failed or edge_failed.
+- The paused marker is cut off in the teacher select, and the Teacher row shows none.
+- The staff help is two unspaced paragraphs, and misses 'taught but not reported → tell the Owner'.
+- Wiring tests: sessionTeacherOptions and moveMinePanel helpers.
+P3 (docs):
+- 1631b2d's [no C4] 'new login' has no working path (provision-teacher never resets an existing email): spell out the steps, or report in the platform once signed in.
+- runbook §4 step 3 puts --window on cutover and verify: '--window LOAD only on the teachers line'.
+- R-M 'ask the admin after sending' has no way out: 'return it with the reason, then the teacher moves and resends'.
+- Cut-item brackets in the admin guide: [no R-T], and an [R10] 'read the comments before approving' line, plus the header note for R-M, R-T and R10.
+- The §5 pair holds only the undo: put verify and sweep-orphans inside it.
+- Teacher leaves: settle waiting reports before the pause, and in the runbook, a leaver's unreported meeting is cancelled with a reason.
+- Thai [B] and line 43 wording.
+- Move the backups ACL line to 'before RD0'. Agent sessions stay closed from OPEN to the last dump. Give R17's --ca-cert a full path.
+Live: nothing to inspect before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.a@example.test / LocalDemo!2026 → Calendar → your meeting → 'Move this session' (R-M), and Reports → a report → 'Comments on pupils' (R10); demo.admin.a@example.test → Reports → the review card. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test (a parent must never see a comment).
+Needs from you: the three P2s (R-M #1 before R-M merges; #2 before any dump-production run, including R17's; #3 before the guides are printed); the P3s when convenient. Your 06:55 items are next in my queue.
