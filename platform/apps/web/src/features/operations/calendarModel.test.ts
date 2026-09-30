@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { sessionTypeArgs, canMoveMySession, moveMineArgs, moveMinePanel, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
+import { sessionTypeArgs, canMoveMySession, moveMineArgs, moveMineErrorText, moveMinePanel, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { SessionCalendar } from './SessionCalendar';
@@ -227,14 +227,28 @@ describe('R-M: a teacher moves their own meeting (MIGRATION_PLAN 7.4)', () => {
     const done = (data: 'submitted' | 'approved' | null) => ({ isSuccess: true, isFetching: false, isError: false, data });
     const loading = { isSuccess: false, isFetching: true, isError: false, data: undefined };
     const failed = { isSuccess: false, isFetching: false, isError: true, data: undefined };
-    expect(moveMinePanel(mine, 't1', done(null))).toBe('move');
-    expect(moveMinePanel(mine, 't1', loading)).toBe('checking');
-    expect(moveMinePanel(mine, 't1', { ...done(null), isFetching: true })).toBe('checking');
-    expect(moveMinePanel(mine, 't1', failed)).toBe('retry');
-    expect(moveMinePanel(mine, 't1', { ...failed, isFetching: true })).toBe('checking');
-    for (const report of ['submitted', 'approved'] as const) expect(moveMinePanel(mine, 't1', done(report)), report).toBeNull();
+    const who = (userId: string | undefined, over: Partial<{ admin: boolean; unavailable: boolean; classStatus: unknown }> = {}) =>
+      ({ userId, admin: false, unavailable: false, classStatus: 'active', ...over });
+    expect(moveMinePanel(mine, who('t1'), done(null))).toBe('move');
+    expect(moveMinePanel(mine, who('t1', { classStatus: 'paused' }), done(null))).toBe('move');
+    expect(moveMinePanel(mine, who('t1'), loading)).toBe('checking');
+    expect(moveMinePanel(mine, who('t1'), { ...done(null), isFetching: true })).toBe('checking');
+    expect(moveMinePanel(mine, who('t1'), failed)).toBe('retry');
+    expect(moveMinePanel(mine, who('t1'), { ...failed, isFetching: true })).toBe('checking');
+    for (const report of ['submitted', 'approved'] as const) expect(moveMinePanel(mine, who('t1'), done(report)), report).toBeNull();
     for (const [session, user] of [[mine, 't2'], [mine, undefined], [{ ...mine, status: 'cancelled' }, 't1']] as const)
-      for (const check of [done(null), loading, failed]) expect(moveMinePanel(session, user, check)).toBeNull();
+      for (const check of [done(null), loading, failed]) expect(moveMinePanel(session, who(user), check)).toBeNull();
+    // The dialog's choice (Claude 08:22 P3): no panel for an admin, while the meeting cannot be read, or for a class that
+    // is neither active nor paused (move_my_session refuses it).
+    for (const over of [{ admin: true }, { unavailable: true }, { classStatus: 'archived' }, { classStatus: undefined }])
+      for (const check of [done(null), loading, failed]) expect(moveMinePanel(mine, who('t1', over), check), JSON.stringify(over)).toBeNull();
+  });
+  it("words a sent report in the teacher's terms, and the rest as the admin's move wording (Claude 08:22 P3)", () => {
+    const copy = { moveReportChanged: 'a', moveTeacherUnavailable: 'b', moveRoomUnavailable: 'c', moveLocked: 'd', moveBeforeCutover: 'e', sessionChanged: 'f',
+      moveTooFar: 'g', moveInvalid: 'h', moveMineReportSent: 'sent' };
+    expect(moveMineErrorText({ code: '42501', message: 'Session has a submitted log' }, copy, () => 'x')).toBe('sent');
+    expect(moveMineErrorText({ code: '22023', message: 'Move too far' }, copy, () => 'x')).toBe('g');
+    expect(moveMineErrorText({ code: '23P01' }, copy, () => 'x')).toBe('x');
   });
   it("words move_my_session's own refusals", () => {
     const copy = { moveReportChanged: 'a', moveTeacherUnavailable: 'b', moveRoomUnavailable: 'c', moveLocked: 'd', moveBeforeCutover: 'e', sessionChanged: 'f',

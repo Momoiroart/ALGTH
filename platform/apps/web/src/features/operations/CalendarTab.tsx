@@ -8,7 +8,7 @@ import { SessionCalendar } from './SessionCalendar';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { RoomManager } from './RoomManager';
-import { bangkokDay, bangkokInput, bangkokMonth, canChangeSession, moveMinePanel, cutoverInputMin, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, moveErrorText, typeErrorText, type CalendarFilters } from './calendarModel';
+import { bangkokDay, bangkokInput, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, cutoverInputMin, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, moveErrorText, typeErrorText, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
@@ -123,7 +123,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
     },
   });
   // R-M: the own teacher's 'Move this session' panel, or its report check (checking / Retry).
-  const minePanel = selected && !admin && !unavailableText ? moveMinePanel(selected, auth.session?.user.id, reportStatus) : null;
+  const minePanel = selected ? moveMinePanel(selected, { userId: auth.session?.user.id, admin, unavailable: !!unavailableText,
+    classStatus: data.classes.find((c) => c.id === selected.class_id)?.status }, reportStatus) : null;
   // What the admin typed in Starts, for the cutover minimum; cleared when another meeting is opened.
   const [startTyped, setStartTyped] = useState<string | null>(null);
   useEffect(() => { setStartTyped(null); setTypeError(''); }, [selected?.id]);
@@ -180,7 +181,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           {unavailableText && <p role="alert" className="ops-flag ops-calendar-dialog-unavailable">{unavailableText}</p>}
           {dialogError && <p ref={dialogErrorElement} tabIndex={-1} role="alert" className="ops-flag">{dialogError}</p>}
           {minePanel === 'checking' && <p role="status" className="ops-muted">{calendarCopy.checkingReports}</p>}
-          {minePanel === 'retry' && <div role="alert" className="ops-flag"><p>{calendarCopy.reportCheckError}</p><button type="button" onClick={() => void reportStatus.refetch()}>{copy.retry}</button></div>}
+          {minePanel === 'retry' && <div role="alert" className="ops-flag"><p>{calendarCopy.moveMineCheckError}</p><button type="button" onClick={() => void reportStatus.refetch()}>{copy.retry}</button></div>}
           {minePanel === 'move' && <fieldset disabled={mutationsDisabled} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.moveMine}</summary>
               <p className="ops-muted">{calendarCopy.moveMineHelp}</p>
@@ -188,7 +189,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
                 e.preventDefault(); const form = new FormData(e.currentTarget);
                 // R-M: the teacher's own move (the start only), with the admin's move wording plus its own two refusals.
                 dialogAction(() => rpc('move_my_session', moveMineArgs(selected.id, form)),
-                  (error) => moveErrorText(error, calendarCopy, (other) => other.code === '23P01' ? copy.conflict : friendlyError(other, copy)));
+                  (error) => moveMineErrorText(error, calendarCopy, (other) => other.code === '23P01' ? copy.conflict : friendlyError(other, copy)));
               }}>
                 <label className="ops-field">{calendarCopy.start}<input type="datetime-local" name="start" required min={moveMineRange(selected.starts_at, cutover).min} max={moveMineRange(selected.starts_at, cutover).max} defaultValue={bangkokInput(selected.starts_at)} /></label>
                 <button type="submit">{calendarCopy.save}</button>

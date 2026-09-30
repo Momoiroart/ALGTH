@@ -150,15 +150,28 @@ export const freshReport = (check: ReportCheck) => (check.isSuccess && !check.is
 
 /**
  * What the meeting's own teacher sees for 'Move this session' (R-M): the panel, the report check while it runs, or the
- * check's Retry, so the panel never just disappears (Claude 30 Sep 07:10 web P3). Nothing for anyone else, for a
- * meeting that is not scheduled, or once a report is submitted or approved.
+ * check's Retry, so the panel never just disappears (Claude 30 Sep 07:10 web P3). Nothing for an admin (who has
+ * 'Change this session'), while the meeting cannot be read, for anyone else, for a meeting that is not scheduled, for a
+ * class that is neither active nor paused (move_my_session refuses it; 08:22 P3), or once a report is sent.
  */
-export function moveMinePanel(session: Row, userId: string | undefined, check: ReportCheck & { isError: boolean }): 'move' | 'checking' | 'retry' | null {
+export function moveMinePanel(session: Row, who: { userId: string | undefined; admin: boolean; unavailable: boolean; classStatus: unknown },
+  check: ReportCheck & { isError: boolean }): 'move' | 'checking' | 'retry' | null {
+  if (who.admin || who.unavailable || !['active', 'paused'].includes(String(who.classStatus))) return null;
+  const userId = who.userId;
   if (session.status !== 'scheduled' || typeof userId !== 'string' || session.teacher_id !== userId) return null;
   if (check.isError && !check.isFetching) return 'retry';
   const report = freshReport(check);
   if (report === undefined) return 'checking';
   return canMoveMySession(session, userId, report) ? 'move' : null;
+}
+
+/**
+ * move_my_session's refusals in the teacher's words (Claude 30 Sep 08:22 P3): a sent report is the admin's to return
+ * first; everything else as the admin's move wording (moveErrorText).
+ */
+export function moveMineErrorText(error: { code?: string; message?: string }, copy: Parameters<typeof moveErrorText>[1] & { moveMineReportSent: string },
+  fallback: (error: { code?: string; message?: string }) => string): string {
+  return error.message === 'Session has a submitted log' ? copy.moveMineReportSent : moveErrorText(error, copy, fallback);
 }
 
 /** update_session's refusals as the change panel words them; anything else falls back to the caller's wording. */

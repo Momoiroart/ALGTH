@@ -23,6 +23,8 @@ export const calendarEn = {
   moveLocked: 'That pay period is closed, so this meeting cannot be moved into or out of it. Nothing was saved.',
   moveBeforeCutover: 'A meeting cannot be moved to before the switch to this platform. Check the date. Nothing was saved.',
   moveMine: 'Move this session',
+  moveMineCheckError: 'Could not check its reports. Try again before moving it.',
+  moveMineReportSent: 'The report for this meeting has been sent, so it cannot be moved. Ask an admin to return it first. Nothing was saved.',
   moveMineHelp: 'If the class met at another time, move this session to the time it really took place, then report it. The new time must be within 7 days of the planned one. The length stays the same; to change it, ask an admin.',
   minutes: 'Minutes',
   moveTooFar: 'Choose a time within 7 days of the planned one, or ask an admin to move it. Nothing was saved.',
