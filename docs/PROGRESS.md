@@ -144,12 +144,18 @@ Owner ACTIVATE 09:44: GPT is out of tokens after its 05:09 HANDOFF. Branch `reli
   - C4 fix-round re-check (09:18): server APPROVE (node 43/43, pgTAP 151/151, 6 mutants, all on the committed 31f699e); web: the 08:05 items fixed, a new P1 (a late sign-in probe signs the account in again) and P2 (the remembered form loops) plus P3s. Claude agreed and is fixing them (09:25); R16's optional count dropped.
   - Claude's 08:56 R4 P2s: relief/migration-cli 16e7007, the RD0 freeze point of screen.ts. R4 P3s, gate P3 and Claude's 09:04 CLI P3s: 28deb6b (343/343, 10 mutants).
   - Claude's 09:04 web/SQL P3s: relief/ops-ui-min 41367ac (web 321/321), relief/migration-db 8affc98; docs: guides 2b7baf4 + 37c8f8b, cloud 8fa03b5 (a helper did the 09:04 docs items).
+- Done (Relief, 30 Sep ~09:55-11:23), each posted in TEAM_CHAT:
+  - Claude confirmed 16e7007 as the RD0 freeze point and approved 28deb6b (10:24).
+  - C4 re-check at 8b9d2d4 (11:23): APPROVE, P3s only (server: node 48/48, pgTAP 171/171, 9 mutants; web with a helper: 187/187, every 09:18 item fixed).
+  - Claude's 09:59 and 10:24 P3s (helpers): migration-db d818c27 (K18 skips only a first planned start), ops-ui-min a619d2d, migration-stack 90c81c2, migration-cli f280a17, guides 7d15ee9, cloud ee190fa; plan line 203 on master 1b3e87b.
+  - The Owner's leaver exception (DATA_RULES 27): guides 38d60ec, ops-ui-min fd69f78. Lost phone (Pause, New card, Resume after an hour paused): guides 4fc4b08 + ef66cd7, ops-ui-min f5f2df2.
+  - The Owner confirmed the postcode 10330 (privacy e225fa6); the Owner has the O3 PC-check steps (11:1x).
 - Left:
-  - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00).
+  - Owner facts D4 and D15 (Wed 12:00); D8, D9, D12 and D13 (Thu 12:00); the privacy e-mail and any registered company name.
   - Relief next:
-    - Claude's re-checks of 16e7007 and 28deb6b (RD0 Thu 19:30).
-    - Re-check Claude's C4 web delta (P1, P2, P3s after 228fabd) and the paused-teacher reset; then flip the lost-phone order to 'New card, then resume' (Claude 07:50) in the guide and the help.
-    - W2 (Wed 17:00-19:00, after O3): run R2 with synthetic data; check that CLI 2.118 honours the key overrides and the edge secrets; `create-ref-key`.
+    - Before W2: confirm the Owner's O3 checks (BitLocker, the inbound Docker rules, backups, the admin account) and the Claude Code deny rules on the Owner's word.
+    - W2 (Wed 17:00-19:00, after O3 and the Owner's OK): prepare while the demo stack runs, stop the demo stack (rule 3), then start, migrate, bootstrap and check the real-data stack with synthetic data; restart the demo after. Check that CLI 2.118 honours the key overrides and the edge secrets; `create-ref-key`.
+    - Claude's re-check of d818c27 (before the weeks 5-8 extension) and the other 11:23 commits.
     - R11 test-project steps for the Owner (D10: TEST_/PROD_ names in the repo-root .env).
     - W4 e2e (ops-first-w4.spec.ts into testMatch at W4, run in W7): R9 wiring, the pause options and Starts onChange, R-M (start only), R10 comments, New card print scope; browser checks at 390-1440 px and the Owner review pack.
     - W3 Edge integration (V1, V2, and the GoTrue checks listed at 23:1x).
