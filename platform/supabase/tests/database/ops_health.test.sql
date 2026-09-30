@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(30);
+select plan(32);
 
 -- Relief R16 (docs/MIGRATION_PLAN.md 8.6): the admin health check. Seed people: 1 admin A (+teacher), 2 teacher A.
 -- Synthetic fixtures use ...0b.. ids, 'Test ...' names and zz9b.. codes; the meetings belong to a synthetic teacher, so
@@ -246,6 +246,25 @@ select is(array[pg_temp.delta2('edge','edge0','teachers_active'),pg_temp.delta2(
  'paused teachers are neither active nor waiting to sign in');
 select ok((select count(*) from public.classes where id='00000000-0000-4000-8000-000000000e10')=1,
  'the class without a weekly slot exists, and counted in neither class key above');
+
+-- 10. More edges (Claude 30 Sep 07:10 P3: six boundary mutants survived). A fresh baseline; the classes belong to a new
+-- synthetic teacher F09, so no meeting here can overlap one above. Days from today: F01 starts today, F02 tomorrow;
+-- F03 meets only at +7 days 12 hours; F04 last meets at +4 days and ends at +11 (last + 7), F05 at +2 days and ends
+-- at +8 (last + 6); F06 last met 8 days ago and ends today; F07 is an archived weekly class with no meeting.
+select pg_temp.take('edge1');
+select pg_temp.person('f09','11111111-1111-4111-8111-111111111111','Test Teacher F09','active','teacher');
+select pg_temp.weekly(id,status,starts,ends,'11111111-1111-4111-8111-111111111111','f09') from (values ('f01','active',0,null::integer),
+ ('f02','active',1,null),('f03','active',-20,null),('f04','active',-20,11),('f05','active',-20,8),('f06','active',-20,0),('f07','archived',-20,null))
+ t(id,status,starts,ends);
+select pg_temp.session('f33','f03',now()+interval '7 days 12 hours','scheduled','f09');
+select pg_temp.session('f34','f04',now()+interval '4 days','scheduled','f09');
+select pg_temp.session('f35','f05',now()+interval '2 days','scheduled','f09');
+select pg_temp.session('f36','f06',now()-interval '8 days','scheduled','f09');
+select pg_temp.take('edge2');
+select is(pg_temp.delta2('edge2','edge1','classes_without_session_next_7d'),2,
+ '7-day edges: F01 (starts today) and F03 (its only meeting at +7 days 12 hours) count; F02 (starts tomorrow), F04, F05, F06 (ends today) and the archived F07 do not');
+select is(pg_temp.delta2('edge2','edge1','classes_sessions_end_within_14d'),5,
+ '14-day edges: F01, F02, F03, F04 (ends at last + 7) and F06 (ends today) count; F05 (ends at last + 6) and the archived F07 do not');
 
 select * from finish();
 rollback;
