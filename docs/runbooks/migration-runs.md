@@ -22,6 +22,8 @@ steps for each run window. Every command is run from `D:\prototype1\platform` in
    - It writes `D:\algth-realdata\keys\ref-key.txt`.
    - Copy the file's content into the password manager (rule 15). A second run refuses to overwrite it.
 3. W2 has run: the real-data stack exists with synthetic data, and `node scripts/real-data-stack.mjs check` passed.
+4. `D:\algth-realdata\backups` may be read by the Owner's Windows account only (folder Properties, Security), before
+   its first dump.
 
 ## 2. RD0 (Thu 19:30-20:00): the first projection, files only
 
@@ -161,8 +163,7 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
    - Note the time of Supabase's daily backup. Allow your address under Network restrictions for the morning (8.1).
    - Once, before the first dump: download the project's CA certificate (Dashboard, Project Settings, Database, SSL
      Configuration, Download certificate) into `D:\algth-realdata\`. It is not a secret, but it stays with the rest.
-   - `D:\algth-realdata\backups` may be read by the Owner's Windows account only (folder Properties, Security). Close
-     every agent session (Claude Code and the others) while a production dump runs.
+   - From OPEN until the last production dump, every agent session (Claude Code and the others) stays closed.
    - Dump production (rule 29). The pooler host is the one the dashboard shows under Connect, Session pooler:
      `node scripts/real-data-stack.mjs dump-production --pooler-host aws-N-<region>.pooler.supabase.com --ca-cert D:\algth-realdata\<certificate>.crt`
      - TLS is checked against that certificate (verify-full), so a host with any other certificate never gets the
@@ -177,7 +178,8 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
        The dump goes to the temp folder. A TEST dump runs in the demo stack's database container, so first check that
        `docker ps --format "{{.Names}}"` shows no name that contains `algth-realdata`.
    - Then put production on the allow-list: `node scripts/real-data-stack.mjs allow-production`.
-3. Section 3's second block, from cutover to verify, with `--target production --window LOAD`, and
+3. Section 3's second block, from cutover to verify, with `--target production` (and `--window LOAD` only on the
+   teachers line, where section 3 has `--window RD1`), and
    `dump-production` (with its `--pooler-host` and `--ca-cert`) in place of each `dump` line (rule 29): a production
    dump before teachers, rooms, classes, pupils and sessions.
    - The CLI refuses production before Monday.
@@ -200,13 +202,17 @@ node scripts/migration/cli.ts verify --run $run --target real-data --registratio
 
 ## 5. Rollback before T (plan section 9)
 
-1. Undo the load run. Section 4 took production off the allow-list, so the undo gets its own pair:
+1. Undo the load run, check it, and sweep no-login Auth users left without a profile. Section 4 took production off
+   the allow-list, so these get one pair:
    ```powershell
    node scripts/real-data-stack.mjs allow-production
    node scripts/migration/cli.ts undo --run "D:\algth-realdata\migration\<load run>" --target production
+   node scripts/migration/cli.ts verify --run "D:\algth-realdata\migration\<load run>" --target production
+   node scripts/migration/cli.ts sweep-orphans --target production
    node scripts/real-data-stack.mjs forbid-production
    ```
-   - Repeat the undo line until `undo.failed 0`, and only then run forbid-production.
+   - Repeat the undo line until `undo.failed 0`, then verify (its class, member, session and roster-pupil counts are 0), then the sweep until
+     `orphans.failed 0`, and only then run forbid-production.
 2. Remove the pupils added in the app since the load. 'Add pupil (no login)' does not make run items, so the undo
    leaves them in no class (health: `roster_pupils_without_class` above 0). With a deletion-request number from the
    Owner for this rollback (DR-YYYY-NNN):
@@ -234,6 +240,8 @@ In a plain terminal, from `platform/` (the Owner, or the named admin beside the 
    - `reports_waiting_over_48h`: approve or return the waiting reports.
    - `sessions_unreported_over_48h`: if the class did not meet, cancel the session; if it met at another time, move it
      (Calendar, Change this session). Then remind the teacher in the help channel.
+     - A meeting that a teacher who has left taught but never reported: cancel it with the reason 'taught, not
+       reported, teacher left' (no pupil names), and tell the Owner, who settles that pay outside the platform.
    - `reports_returned`, `reports_draft_over_48h`: remind the teachers in the help channel.
    - `teachers_never_signed_in`: reach those teachers (cards, help channel).
    - `classes_without_session_next_7d`: check those classes in the calendar (often a week skipped for a clash). A

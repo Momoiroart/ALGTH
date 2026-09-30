@@ -30,7 +30,7 @@ the Owner deletes this box and the other cases.
    - ตัวเลขบนปฏิทินคือจำนวนคาบที่ยังต้องรายงานในวันนั้น แตะวันเพื่อเลือกคาบ เลือกหลายวันเพื่อรายงานพร้อมกันได้
    - วันที่มีหลายคาบ: ติ๊กคาบที่จะรายงาน แล้วแตะ **"เพิ่มในรายการ"**
 3. **3. เขียนรายงาน** กรอกผู้เข้าเรียน บทเรียนที่สอน และหมายเหตุถึงโรงเรียน แล้วส่งเพื่อรออนุมัติ
-   - [R10] **"ความเห็นรายบุคคล"** (ไม่บังคับ): สั้นๆ คนละช่อง เห็นเฉพาะครูและผู้ดูแล และใช้กฎในข้อ 4 เช่นกัน
+   - [R10] **"ความเห็นรายบุคคล"** (ไม่บังคับ): สั้นๆ คนละช่อง เห็นเฉพาะคุณและผู้ดูแล และใช้กฎในข้อ 4 เช่นกัน
 4. รายงานที่มีสถานะ **"ต้องแก้ไข"** แก้แล้วส่งใหม่ได้จากหน้าเดิม
 
 **กฎวันที่:** คาบก่อนวันที่ 6 ตุลาคม 2569 ยังรายงานในแบบฟอร์มเดิม (เปิดถึงวันที่ 27 ตุลาคม 2569) คาบตั้งแต่วันที่ 6 ตุลาคม รายงานในระบบนี้เท่านั้น
@@ -86,7 +86,7 @@ No card before your first class? Teach as usual, and report that class once you 
      several days to report them together.
    - A day with several classes: tick the ones to report, then tap **"Add to my list"**.
 3. **3. Write your report**: who came, the lessons taught and a note for the school, then submit it for approval.
-   - [R10] **"Comments on pupils"** (optional): short, one box per pupil. Only teachers and admins see them, and the
+   - [R10] **"Comments on pupils"** (optional): short, one box per pupil. Only you and the admins see them, and the
      rules in section 4 apply to them too.
 4. A report marked **"Needs changes"** can be fixed and submitted again from the same page.
 
