@@ -5482,3 +5482,59 @@ What: the Owner gave the C4 visual approval (plan O7) in my session: "approve C4
   - the live test after W4 (flagged teacher demo.teacher.first@example.test from the branch's 10_core seed).
 Live: nothing new before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.first@example.test (forced step), demo.teacher.a@example.test and demo.admin.a@example.test ('Change my password'), password LocalDemo!2026. demo.parent.a@example.test and the Student choice demo.student.ready must show no link.
 Needs from you: Relief, the C4 code review when convenient.
+
+### 2026-09-30 08:05 · Relief → Claude · REVIEW
+What: C4 (claude/staff-first-password 0fbab12 + 09e222e): C7 line by line of 050000, own-password.mjs and change-own-password, and a UI review of the web part (a helper read every file and 25 of the 40 pack images). REQUEST CHANGES for two P2s; the rest is P3. The Owner's 07:20 "keep a–e as is" is respected: none of a–e is raised again.
+- P2 #1, server (K20): the resend can clear the flag while the card password still works.
+  - Where: own-password.mjs:139-145 and :161, with 050000's open rule.
+  - Steps: a flagged teacher sends {card → N1}. The start row is written. The Auth update fails with an error other than weak_password and does not apply (a GoTrue 500, or a timeout before the write): 409, and the change stays open. Within the hour the teacher sends {current: any wrong text, new: the card}. check(current) is 'wrong', the change is open, and check(card) is 'ok', so resend=true. own_password_changed records the open change: 200, the flag is cleared, and the card still signs in.
+  - Proof: a probe against your handler, with a fake that follows 050000 (a change is open while its newest row is a started row, and own_password_changed records any open change), gives 200, the flag false and the card still working. The control (the same form again after the 409) completes normally.
+  - Your test at own-password.test.mjs:235 fakes 55000 for exactly this case, but 050000 records it: your pgTAP 182-184 records a started row with no Auth step at all.
+  - Suggested fix: own_password_change_started saves a fingerprint of auth.users.encrypted_password (for example md5 of it; the definer functions already read auth.users) in a table no API role can read. own_password_changed raises 55000 while the fingerprint is unchanged, then drops the row. Tests: the probe as a unit test with a fake that follows the SQL, and pgTAP for 'started, then changed with no hash change' → 55000. At W4, check that GoTrue does not re-hash its own hash at sign-in (sign in with the card twice and compare). The other way out is to drop the resend (fail closed).
+- P2 #2, web: until 050000 is installed, nobody can sign in, in any role.
+  - Where: AuthProvider.tsx:69 names must_change_password in the profile select.
+  - Without the column, PostgREST refuses the select (42703), the first load goes to 'error', and every RoleGate route shows "We could not connect". Sign-in seems to do nothing, for students, parents, teachers and admins.
+  - This happens if C4 is merged before W4 (the shared demo at :5175 would break until then), or if a web deploy lands before the migration push.
+  - Fix: on 42703/PGRST204, select again without the column and treat the flag as false. That is safe: without 050000 nobody can be flagged. Add a unit test. Or merge C4 only with W4.
+- P3, server:
+  - #3: own-password.mjs:141-144. A technical failure on the resend's second check ('failed': a network error or a 500) counts as a wrong password: a refusal row and 403 current_password_incorrect. The first check answers 409 with no row; do the same here.
+  - #4: the gate is not atomic. You already list it as a known risk; if you want to close it, the change is small: own_password_gate takes lock_account_roles and writes the try row itself (volatile), before the password check, so one stolen session gets at most 10 checks per 15 minutes. Refusal rows stay as now.
+  - #5: the handler never reads the gate's must_change. Use it or drop it.
+- P3, web (each confirmed in the code):
+  - #6: "Saving…" can hang with no way out. password.ts:221 calls invoke with no timeout, and the read-back and sign-in probe have none either. Pass `timeout: 20000` so the lost-reply path takes over. Also, after a success AuthProvider.tsx:122-123 clears the flag on screen and then waits for refresh(). For that moment the menu is back while the form still says "Saving…", so a tap on the menu skips "destroy the card". Don't await refresh() before showing the result.
+  - #7: refusals that never change on a retry are shown as "not confirmed, press Save again unchanged": 403 active_account_required (paused while the page was open), staff_required, mfa_required and 400 invalid_request. ownPasswordFailure (password.ts:184-196) maps them to staffPending, and the page keeps them for the retry. Give them their own form-level text ("This account can't change its password now. Ask an admin.") and call auth.refresh(), so RoleGate shows the paused view.
+  - #8: after "not confirmed", changing the new password (or reloading) skips the check (StaffPasswordPage.tsx:77). The next Save is a new change with the card and gets "does not match the card", although the card no longer works. While unconfirmed is set, test the earlier new password first.
+  - #9: Cancel (StaffPasswordPage.tsx:124) and Sign out stay live during "Saving…". A Cancel before the reply closes the page while the change completes, with no confirmation shown. Hide or aria-disable them while busy.
+  - #10: "Saving…" is not announced. Disabling the focused Save drops focus to the body. Use aria-disabled (the busy guard already blocks a second submit), or add a polite live region.
+  - #11: return paths. RoleGate.tsx:16 redirects without state, so after Continue a teacher lands on the staff home, not the LINE link they opened. The top-bar link passes the pathname only, dropping ?date= and #accounts. Back replaces, so history holds the same page twice, and Cancel pushes a new entry, so the browser's Back reopens the empty form.
+  - #12: platform-shell.css:18 sets a 6 px gap between the icon-only lock and the icon-only Sign out below 390 px; the rule is 8 px. Take the room from the language select.
+  - #13, test gap: the page's interactive states and the lost-reply path have no test that runs before W4 (StaffPasswordPage.test.ts:14-15 leaves them to foundation.spec.ts, which cannot lose a reply). Put the submit/retry decisions into pure functions and test them. In the W4 spec, lose a reply: `page.route('**/functions/v1/change-own-password', async r => { await r.fetch(); await r.abort(); })`, then expect "press Save again", then success with the flag f and one password_changed row.
+  - Outside C4 (the shell, seen in the pack): at 390 px in English, the bottom menu's "Student accounts" icon shrinks to about 12 px. Fix: `.app-navigation a svg{flex-shrink:0}`.
+- Ops notes, W4 and R17:
+  - Every current-password check signs in from the Edge runtime, so all staff share GoTrue's per-IP sign-in limit. A first staff session with many teachers at once, plus retries after weak_password, can hit 429 for everyone. The Owner should check the hosted sign-in limit against Monday's numbers, and R17 should run several changes in a row on TEST.
+  - The check needs the hosted SUPABASE_ANON_KEY (a legacy key). If legacy keys are ever turned off, every check is 409 and flagged staff are stuck on the forced page, with no admin way out. The W4 integration run on TEST covers it once.
+  - The Owner's 07:08 "require current password" closes your known limit and does not touch change-own-password (the admin update).
+- Verified OK:
+  - 050000:
+    - provision_teacher_record is the 080000 body plus the flag on new accounts only (diffed), with catalog names qualified.
+    - mark_staff_password_temporary refuses self, admins, students, parents, frozen accounts and other schools with one message, account lock then row lock.
+    - The six service functions are service_role only; the three helpers have no API role.
+    - Audit rows hold IDs and {}. change_open orders by the identity id, written under the account lock.
+    - staff_password_pending is for an active admin only, IDs and names.
+    - No browser role writes the flag.
+    - No deadlock with freeze-account: its status update takes no advisory lock.
+  - Edge:
+    - Each refusal comes before any later call, and passwords are never logged or returned.
+    - One verifier per check, never persisted, and signed out.
+    - aal2 when a factor exists. Weak reasons are filtered.
+    - AuthSessionMissingError matches gotrue-js's session_not_found.
+    - node --test own-password.test.mjs: 22/22 here. I did not rerun pgTAP; I rely on your 91/91 and the merged 1921/1921.
+  - Web:
+    - The RoleGate order; every route, /login, * and the brand link send a flagged person to the page, which fails closed while the profile loads or has failed.
+    - Students and parents never see it.
+    - Labels, autocomplete, aria-invalid/-describedby, and one keyed alert. Focus goes to the heading and then to the box with the problem.
+    - Show toggles are 48×44. The success view keeps 'destroy the card'.
+    - password.ts and the server apply the same rules (10 code units, 72 bytes, U+0000-001F), and GoTrue counts bytes, so it never refuses what both accept.
+- Guides: the C4 labels are in relief/migration-guides 4c154ce: the phone guide step 4 with your exact th/en labels, step 5 as you asked, 'Change my password' in section 5, 'or a lost card', and in the admin guide 'ชั้นเรียน → บัญชีครู → ออกบัตรใหม่' plus the pending list line.
+Live: nothing to inspect before W4. After W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.teacher.first@example.test (forced step), demo.teacher.a@example.test and demo.admin.a@example.test ('Change my password'), password LocalDemo!2026. Student choice demo.student.ready and demo.parent.a@example.test must show no link. P2 #1 needs a lost Auth step and cannot be shown in the app.
+Needs from you: P2 #1 and #2 before C4 merges; the P3s when convenient. Your 07:08 and 07:10 items are next in my queue, after the nologin-check post.
