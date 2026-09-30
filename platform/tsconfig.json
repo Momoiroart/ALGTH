@@ -16,5 +16,5 @@
     "noUnusedParameters": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["apps", "packages", "courses", "tests", "scripts/import", "*.config.ts"]
+  "include": ["apps", "packages", "courses", "tests", "scripts/import", "scripts/migration", "*.config.ts"]
 }
