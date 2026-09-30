@@ -25,8 +25,11 @@ let sweepReply: unknown = undefined, classlessPages: unknown[][] = [], classless
 // nologin-check: E5's reply, the probe answers in call order, every body sent, ops_health replies in order, E7's reply.
 // E5 and E7 answer from their lists in call order, the last answer repeating.
 let nologinRecords: unknown[] = [], nologinAnswers: [number, unknown][] = [], nologinBodies: [string, unknown][] = [];
-let healthReplies: unknown[] = [], removeReplies: unknown[] | undefined = undefined;
+let healthReplies: unknown[] = [], removeReplies: unknown[] | undefined = undefined, removeTimes: number[] = [];
 const next = (list: unknown[]) => (list.length > 1 ? list.shift() : list[0]);
+// An E7 answer that is not a 200 reply: another status, or status 0 for a dropped connection (Claude 09:04 P3 #2).
+const rawReplies = new WeakSet<object>();
+const raw = (status: number, value: unknown = null) => { const reply = { status, value }; rawReplies.add(reply); return reply; };
 const PEOPLE = ['a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002'];
 const seen: string[] = [];
 
@@ -63,7 +66,13 @@ beforeAll(async () => {
       if (path === '/rest/v1/rpc/roster_pupils_without_class') return send(200, classlessPages.shift() ?? []);
       if (path === '/functions/v1/remove-nologin-people' && removeReplies !== undefined) {
         nologinBodies.push(['POST remove-nologin-people', JSON.parse(body)]);
-        return send(200, next(removeReplies));
+        removeTimes.push(performance.now());
+        const reply = next(removeReplies);
+        if (reply && typeof reply === 'object' && rawReplies.has(reply)) {
+          const { status, value } = reply as { status: number; value: unknown };
+          return status === 0 ? void request.socket.destroy() : send(status, value);
+        }
+        return send(200, reply);
       }
       if (path === '/functions/v1/remove-nologin-people') {
         classlessBodies.push(JSON.parse(body));
@@ -456,7 +465,7 @@ describe('nologin-check: E1, E2 and G1 on a live target (Claude 30 Sep 06:50, 08
   // Health reads of a clean run: before, after E5, after the six probes, after E7.
   function arm({ records = [made(pupil, true)] as unknown[], answers = six(), healths = [health(3), health(4), health(4), health(3)] as unknown[],
     removes = [gone(pupil)] as unknown[] } = {}) {
-    nologinRecords = records; nologinAnswers = answers; healthReplies = healths; removeReplies = removes; nologinBodies = [];
+    nologinRecords = records; nologinAnswers = answers; healthReplies = healths; removeReplies = removes; nologinBodies = []; removeTimes = [];
   }
   const probes = [
     ['POST reset-student-password', { student_id: pupil }],
@@ -472,8 +481,8 @@ describe('nologin-check: E1, E2 and G1 on a live target (Claude 30 Sep 06:50, 08
 
   it('records the pupil, gets six refusals in order, checks they changed nothing, removes it with an undo, and prints counts only', async () => {
     arm();
-    expect(await check()).toEqual({ status: 0, err: [], out: ['health.nologin_bad_account_must_be_0 0', 'nologin.expected 6', 'nologin.recorded 1',
-      'nologin.refused 6', 'nologin.removed 1', 'ok'] });
+    expect(await check()).toEqual({ status: 0, err: [], out: ['health.nologin_bad_account_must_be_0 0', 'nologin.after_bad 0', 'nologin.expected 6',
+      'nologin.recorded 1', 'nologin.refused 6', 'nologin.removed 1', 'ok'] });
     expect(nologinBodies).toEqual([record, ...probes, removal()]);
     expect(healthReplies).toEqual([]);
   });
@@ -515,19 +524,20 @@ describe('nologin-check: E1, E2 and G1 on a live target (Claude 30 Sep 06:50, 08
     }
   });
   it('checks that the six refusals changed nothing: the Auth user still locked, the pupil still classless (Claude 08:12 P3 #3)', async () => {
-    for (const checked of [health(4, 1), health(3), health(5)]) {
+    for (const [checked, bad] of [[health(4, 1), 1], [health(4, 3), 3], [health(3), 0], [health(5), 0]] as [unknown, number][]) {
       arm({ healths: [health(3), health(4), checked, health(3)] });
       const result = await check();
       expect(result).toMatchObject({ status: 1, err: ['error nologin_account_unsafe'] });
-      expect(result.out).toEqual(expect.arrayContaining(['nologin.refused 6', 'nologin.removed 1']));
+      // The bad count read after the refusals prints beside the one read before them (Claude 09:04 P3 #1).
+      expect(result.out).toEqual(expect.arrayContaining(['health.nologin_bad_account_must_be_0 0', `nologin.after_bad ${bad}`, 'nologin.refused 6', 'nologin.removed 1']));
       expect(nologinBodies).toEqual([record, ...probes, removal()]);
     }
   });
   it('removes a pupil an earlier run left behind first, then checks a pupil of its own (Claude 08:12 P3 #2)', async () => {
     arm({ records: [made(leftover, false), made(pupil, true)], removes: [gone(leftover), gone(pupil)],
       healths: [health(4), health(3), health(4), health(4), health(3)] });
-    expect(await check()).toEqual({ status: 0, err: [], out: ['health.nologin_bad_account_must_be_0 0', 'nologin.expected 6', 'nologin.leftover 1',
-      'nologin.recorded 1', 'nologin.refused 6', 'nologin.removed 1', 'ok'] });
+    expect(await check()).toEqual({ status: 0, err: [], out: ['health.nologin_bad_account_must_be_0 0', 'nologin.after_bad 0', 'nologin.expected 6',
+      'nologin.leftover 1', 'nologin.recorded 1', 'nologin.refused 6', 'nologin.removed 1', 'ok'] });
     expect(nologinBodies).toEqual([record, removal(leftover), record, ...probes, removal()]);
     // A leftover that cannot be removed: no probe runs.
     arm({ records: [made(leftover, false)], removes: [{ ok: false, removed: [], failed: [{ id: leftover, code: 'purge_failed' }] }], healths: [health(4)] });
@@ -537,19 +547,39 @@ describe('nologin-check: E1, E2 and G1 on a live target (Claude 30 Sep 06:50, 08
     arm({ records: [made(leftover, false), made(leftover, false)], removes: [gone(leftover)], healths: [health(4), health(3)] });
     expect(await check()).toMatchObject({ status: 1, err: ['error edge_failed'] });
     expect(nologinBodies).toEqual([record, removal(leftover), record]);
+    // E7 names the leftover, but the classless count does not go down by one: not removed, nothing is probed (09:04 P3 #2).
+    for (const after of [health(4), health(2)]) {
+      arm({ records: [made(leftover, false)], removes: [gone(leftover)], healths: [health(4), after] });
+      expect(await check()).toEqual({ status: 1, err: ['error nologin_not_removed'], out: ['nologin.removed 0'] });
+      expect(nologinBodies).toEqual([record, removal(leftover)]);
+    }
   });
-  it('tries E7 up to three times, so a purge whose Auth delete failed completes (Claude 08:12 P3 #1)', async () => {
+  it('tries E7 up to three times, 2 s and then 5 s apart, also after a server or network error (Claude 08:12 P3 #1, 09:04 P3 #2, #3)', async () => {
+    // A purge whose Auth delete failed, then a server error: the third try completes it, after the two waits.
     const failed = { ok: false, removed: [], failed: [{ id: pupil, code: 'auth_delete_failed' }] };
-    arm({ removes: [failed, failed, gone(pupil)] });
+    arm({ removes: [failed, raw(500, { error: mark('crash') }), gone(pupil)] });
     expect(await check()).toMatchObject({ status: 0, out: expect.arrayContaining(['nologin.refused 6', 'nologin.removed 1', 'ok']) });
     expect(nologinBodies.slice(-3)).toEqual([removal(), removal(), removal()]);
+    expect(removeTimes[1] - removeTimes[0]).toBeGreaterThanOrEqual(1_900);
+    expect(removeTimes[2] - removeTimes[1]).toBeGreaterThanOrEqual(4_900);
+    // A dropped connection is tried again too.
+    arm({ removes: [raw(0), gone(pupil)] });
+    expect(await check()).toMatchObject({ status: 0, out: expect.arrayContaining(['nologin.removed 1', 'ok']) });
+    expect(nologinBodies.slice(-2)).toEqual([removal(), removal()]);
+  });
+  it('an ops_health failure after E7 is not counted as removed (Claude 09:04 P3 #2)', async () => {
+    arm({ healths: [health(3), health(4), health(4), mark('broken')] });
+    const result = await check();
+    expect(result).toMatchObject({ status: 1, err: ['error nologin_not_removed'] });
+    expect(result.out).toEqual(expect.arrayContaining(['nologin.refused 6', 'nologin.removed 0']));
+    expect(nologinBodies).toEqual([record, ...probes, removal()]);
   });
   it('a removal that does not happen prints removed 0 and nologin_not_removed', async () => {
-    // E7 never names the pupil (failed, another pupil, an odd reply), or the classless count does not go back.
+    // E7 never names the pupil in 3 tries, or the classless count does not go back. Which replies name the pupil
+    // (not a failed purge, another pupil or an odd shape) is unit-tested with removedBy in apply.test.ts, so the
+    // 7 s of waits run once here.
     for (const [removes, healths] of [
       [[{ ok: false, removed: [], failed: [{ id: pupil, code: 'purge_failed' }] }], [health(3), health(4), health(4), health(3)]],
-      [[{ ok: true, removed: [PEOPLE[1]], failed: [] }], [health(3), health(4), health(4), health(3)]],
-      [[{ removed: mark('odd') }], [health(3), health(4), health(4), health(3)]],
       [[gone(pupil)], [health(3), health(4), health(4), health(4)]]] as [unknown[], unknown[]][]) {
       arm({ removes, healths });
       const result = await check();

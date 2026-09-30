@@ -511,8 +511,8 @@ async function nologinCounts(session: AdminSession) {
  * active and a guardian link insert. The first answer that is not the expected refusal stops the checks
  * (nologin.step n, then nologin_not_refused for a success or nologin_probe_failed for another answer). Then, also
  * after a stopped check, E7 removes the pupil (reason undo, no request number), confirmed by the reply and by the
- * classless count going back. Counts only: nologin.recorded, nologin.expected, nologin.refused, nologin.removed and
- * health.nologin_bad_account_must_be_0.
+ * classless count going back. Counts only: nologin.recorded, nologin.expected, nologin.refused, nologin.after_bad (the
+ * bad count read again after the refusals), nologin.removed and health.nologin_bad_account_must_be_0.
  *
  * Production once, before its first no-login pupil (Claude 30 Sep 07:31): `--target production --run RUN`, only from 3
  * days before that run's go-live up to the day before it (the Saturday deploy to the Monday load), after the typed
@@ -573,8 +573,9 @@ export async function nologinCheckCommand(io: Io, args: readonly string[], place
         counts.add('nologin.refused');
       }
       // The refusals changed nothing (Claude 08:12 P3 #3): the Auth user is still locked, and the pupil is still a
-      // roster pupil in no class.
+      // roster pupil in no class. The re-read's bad count prints too (nologin.after_bad; Claude 09:04 P3 #1).
       const checked = await nologinCounts(session);
+      counts.add('nologin.after_bad', checked.bad);
       if (checked.bad !== 0 || checked.classless !== recorded.classless) throw new MigrationError('nologin_account_unsafe');
     } catch (error) {
       failure = error;
@@ -601,19 +602,26 @@ async function recordCheckPupil(session: AdminSession) {
   return { user: person.person_id, created: person.created };
 }
 
+/** The waits before E7's second and third tries, so an Auth blip of a few seconds does not fail all three (Claude 09:04 P3 #3). */
+const E7_WAITS_MS = [2_000, 5_000] as const;
 /**
  * E7's undo for the check pupil, up to 3 times: E7 is idempotent per ID, so a purge whose Auth delete failed is
- * completed by the next call (Claude 08:12 P3 #1). True once E7 names this pupil as removed.
+ * completed by the next call (Claude 08:12 P3 #1). A thrown call (a server error, a network error) is tried again too.
+ * True once E7 names this pupil as removed.
  */
 async function removeCheckPupil(session: AdminSession, user: string) {
   for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await new Promise(resolve => setTimeout(resolve, E7_WAITS_MS[attempt - 1]));
     try {
-      const gone = await session.edge<unknown>('remove-nologin-people', { user_ids: [user], reason: 'undo' });
-      const list = gone && typeof gone === 'object' ? (gone as { removed?: unknown }).removed : undefined;
-      if (Array.isArray(list) && list.includes(user)) return true;
+      if (removedBy(await session.edge<unknown>('remove-nologin-people', { user_ids: [user], reason: 'undo' }), user)) return true;
     } catch { /* E7 again */ }
   }
   return false;
+}
+/** Whether an E7 reply names this person as removed (a failed purge, another person or another shape does not). */
+export function removedBy(reply: unknown, user: string) {
+  const list = reply && typeof reply === 'object' ? (reply as { removed?: unknown }).removed : undefined;
+  return Array.isArray(list) && list.includes(user);
 }
 
 /** The counts ops_health returns (migration 20260930060000_ops_health.sql), in its order. */

@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkDecisionRows, cutoverCommand, duplicateCodes, healthWhen, nologinCheckCommand, releaseLock, roomSharingMismatches, takeLock } from './run-commands.ts';
+import { checkDecisionRows, cutoverCommand, duplicateCodes, healthWhen, nologinCheckCommand, releaseLock, removedBy, roomSharingMismatches, takeLock } from './run-commands.ts';
 import type { Io } from './handler.ts';
 import { chooseTarget } from './targets.ts';
 
@@ -544,6 +544,17 @@ describe("Claude's 06:21 review of R8: the server's placement", () => {
   });
 });
 
+describe('nologin-check: which E7 replies count as removed (Claude 09:04 P3 #2)', () => {
+  it('only a reply whose removed list names the pupil', () => {
+    const user = 'a0000000-0000-4000-8000-000000000001', other = 'a0000000-0000-4000-8000-000000000002';
+    expect(removedBy({ ok: true, removed: [user], failed: [] }, user)).toBe(true);
+    expect(removedBy({ ok: true, removed: [other, user], failed: [] }, user)).toBe(true);
+    for (const reply of [{ ok: false, removed: [], failed: [{ id: user, code: 'purge_failed' }] }, { ok: true, removed: [other], failed: [] },
+      { removed: user }, { removed: [user.toUpperCase()] }, { removed: null }, { ok: true }, [user], null, user])
+      expect(removedBy(reply, user), JSON.stringify(reply)).toBe(false);
+  });
+});
+
 describe('nologin-check never reaches production (Claude 30 Sep 06:50)', () => {
   it('refuses a listed production target before any prompt, even on go-live day; a listed real-data target reaches the prompt', async () => {
     const temp = mkdtempSync(join(tmpdir(), 'migration-nologin-'));
@@ -569,6 +580,13 @@ describe('nologin-check never reaches production (Claude 30 Sep 06:50)', () => {
       const on = (day: string, target = 'production') => nologinCheckCommand(io, ['--target', target, '--run', folder], places, new Date(`${day}T12:00:00+07:00`));
       for (const day of ['2026-10-03', '2026-10-04', '2026-10-05']) await expect(on(day)).rejects.toMatchObject({ code: 'terminal_required' });
       for (const day of ['2026-10-02', '2026-10-06', '2026-10-07']) await expect(on(day)).rejects.toMatchObject({ code: 'target_not_allowed' });
+      // The Bangkok edges (Claude 08:56 gate P3): the window opens at Saturday 00:00 and closes at Tuesday 00:00, Bangkok
+      // time, so a UTC date or another offset fails here.
+      const at = (instant: string) => nologinCheckCommand(io, ['--target', 'production', '--run', folder], places, new Date(instant));
+      for (const instant of ['2026-10-03T00:00:00.000+07:00', '2026-10-05T23:59:59.999+07:00'])
+        await expect(at(instant), instant).rejects.toMatchObject({ code: 'terminal_required' });
+      for (const instant of ['2026-10-02T23:59:59.999+07:00', '2026-10-06T00:00:00.000+07:00'])
+        await expect(at(instant), instant).rejects.toMatchObject({ code: 'target_not_allowed' });
       await expect(on('2026-10-03', 'real-data')).rejects.toMatchObject({ code: 'usage' });
       await expect(nologinCheckCommand(io, ['--url', 'http://127.0.0.1:54321', '--anon-key', 'synthetic-anon-key-000000', '--run', folder], places))
         .rejects.toMatchObject({ code: 'usage' });

@@ -533,10 +533,13 @@ describe("Claude's 07:37 review of R4: a LINE ID after an 'ID' label (P2), and P
       expect(holdsContact(bad), bad).toBe(true);
     for (const fine of ['Online 2026', 'Online A1', 'On-line #12', 'On-line #๑', 'On-line # 1']) expect(holdsContact(fine), fine).toBe(false);
   });
-  it('gives every known refusal a rewrite that passes (P3 #4)', () => {
-    const rewrites: [string, string][] = [['Chat Online', 'Online Chat'], ['Find Teacher Online', 'Online Teachers'], ['On-line: Room 1', 'Online Room 1'],
-      ['on LINE', 'Online'], ['Online Grade5', 'Online Grade 5'], ['Python Start 1 2568-2569', 'Python Start 1 ปี 2568'], ['Room 99-100', 'Room 99 to 100'],
-      ['Scratch 2 10:00', 'Scratch 2 at 10:00'], ['Zoom Room 3', 'Room 3']];
+  it('gives every known refusal a rewrite that passes (P3 #4), every example the README lists (Claude 08:56 P3 #3, #4)', () => {
+    const rewrites: [string, string][] = [['Chat Online', 'Online Chat'], ['Find Teacher Online', 'Online Teachers'], ['Add Teacher Online', 'Online Teachers'],
+      ['On-line: Room 1', 'Online Room 1'], ['on LINE', 'Online'], ['Online Grade5', 'Online Grade 5'], ['Online Python3', 'Online Python 3'],
+      ['Online AB1', 'Online AB 1'], ['Online-P.4', 'Online P.4'], ['Online.A1', 'Online A1'], ['Online T.Bee', 'Online T. Bee'], ['Online 10am', 'Online 10:00'],
+      ['Online 2nd', 'Online No. 2'], ['Room ID: Lab', 'Room Lab'], ['Teacher ID: somchai', 'Teacher'], ['Student ID - P.4', 'Student P.4'], ['IDEA-1', 'Idea 1'],
+      ['Zoom Room 3', 'Room 3'], ['Meet 2', 'Room 3'], ['Teams A', 'Room 3'], ['Python Start 1 2568-2569', 'Python Start 1 ปี 2568'],
+      ['Python Start 1 2568', 'Python Start 1 ปี 2568'], ['Scratch 2 10:00', 'Scratch 2 at 10:00'], ['Room 99-100', 'Room 99 to 100']];
     for (const [refused, rewrite] of rewrites) {
       expect(holdsContact(refused), refused).toBe(true);
       expect(holdsContact(rewrite), rewrite).toBe(false);
@@ -577,5 +580,29 @@ describe("Claude's 08:56 final RD0 check of R4: a short LINE ID after 'online' (
       expect(holdsContact(refused), refused).toBe(true);
       expect(holdsContact(rewrite), rewrite).toBe(false);
     }
+  });
+});
+
+describe("Claude's 08:56 R4 P3s: whitespace runs, bracketed notes, and pins for surviving mutants", () => {
+  it('reads 100,000 whitespace characters in a teacher label in well under a second (P3 #1)', () => {
+    for (const cell of [' '.repeat(100_000), '\t'.repeat(100_000), '　'.repeat(100_000), `Kru${' '.repeat(100_000)}Ann`, `Kru Ann${'　'.repeat(100_000)}x`]) {
+      const started = performance.now();
+      teacherFullName(cell);
+      privacyCounts({ names: [cell], displayNames: [], teacherLabels: [cell], roomNames: [cell], registrations: [] });
+      expect(performance.now() - started, JSON.stringify(cell.slice(0, 4))).toBeLessThan(500);
+    }
+    // Collapsing the whitespace keeps the verdicts.
+    expect(teacherFullName(`Kru${' '.repeat(50)}Ann${'\t'.repeat(9)}Smith`)).toBe(true);
+    expect(teacherFullName(`Kru Ann${'　'.repeat(9)}(Samyan)${' '.repeat(9)}2`)).toBe(false);
+  });
+  it('reads a bracketed Online with one space as a note, and a dotted short ID in brackets as no note (P3 #2)', () => {
+    for (const one of ['T.Bee (On line)', 'ครูบี (ออน ไลน์)', 'T.Bee (ON–LINE)', 'T.Bee (Gr.2)', 'T.Bee (P.4-6) 2', 'Kru Ann (Lv.3)'])
+      expect(teacherFullName(one), one).toBe(false);
+    for (const full of ['Kru Ann (kru.1)', 'T.Bee (ab.12)', 'Ann (On line) (Jones)']) expect(teacherFullName(full), full).toBe(true);
+  });
+  it('pins the mark, number and ID cases that mutants survived (P3 #5)', () => {
+    for (const bad of ['ID=somchai', 'ID: abc', 'on line  ---> kru_a', 'On-line #๑ kru_a', 'on line # 12 kru_a', 'on line #12 kru_a'])
+      expect(holdsContact(bad), bad).toBe(true);
+    for (const fine of ['ID: ab', 'Online #1 P.4', 'Online P.4-6']) expect(holdsContact(fine), fine).toBe(false);
   });
 });

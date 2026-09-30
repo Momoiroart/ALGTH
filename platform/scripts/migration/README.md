@@ -106,7 +106,9 @@ The full run steps for the Owner are in docs/runbooks/migration-runs.md.
       - a mark after 'on line' ('On-line: Room 1'): write 'Online Room 1';
       - 'on LINE' in capitals (LINE the app): write 'Online';
       - a word with digits glued to it after 'online' ('Online Grade5', 'Online Python3'), or short letters and digits that are not a grade, level, room or day token ('Online AB1'; Claude 08:56 P2 #1): write 'Online Grade 5', 'Online Python 3', 'Online AB 1' (a grade, level, room or day token such as 'Online P.4', 'Online Gr.2', 'Online Rm.5' or 'Online Sat10:00' passes);
-      - 'ID' before a word, after ':' or '=' or up to 3 marks ('Room ID: Lab', 'Teacher ID: somchai', 'Student ID - P.4'; 08:56 P2 #2): leave the ID out ('Room Lab', 'Student P.4');
+      - anything glued to 'online' with '-' or '.', a dotted word, a time with am or pm, or an ordinal after it ('Online-P.4', 'Online.A1', 'Online T.Bee', 'Online 10am', 'Online 2nd'; Claude 08:56 P3 #4): write a space after Online, not '-' or '.', and write 'Online P.4', 'Online A1', 'Online T. Bee', 'Online 10:00', 'Online No. 2';
+      - 'ID' before a word, after ':' or '=' or up to 3 marks ('Room ID: Lab', 'Teacher ID: somchai', 'Student ID - P.4'; 08:56 P2 #2): leave the ID out ('Room Lab', 'Teacher', 'Student P.4');
+      - a word that starts with 'ID' and has a digit glued to it ('IDEA-1'): write 'Idea 1';
       - a meeting word ('Zoom Room 3', 'Meet 2', 'Teams A'): write 'Room 3';
       - a level digit before a year or a time ('Python Start 1 2568-2569', 'Python Start 1 2568', 'Scratch 2 10:00'): write 'Python Start 1 ปี 2568', 'Scratch 2 at 10:00';
       - a room range ('Room 99-100'): write 'Room 99 to 100';
@@ -208,15 +210,16 @@ node scripts/migration/cli.ts sweep-classless --run <load run folder> --request 
 
 ## No-login check (E1, E2 and G1 on a live target)
 
+One terminal only: two runs at once on one database get in each other's way (a false no-go, never harm).
+
 ```powershell
 node scripts/migration/cli.ts nologin-check --target real-data|test
 node scripts/migration/cli.ts nologin-check --target production --run <load run folder>
 ```
 
 - Run it right after a deploy and before the first load step, on the TEST project and on the real-data DB (MIGRATION_PLAN K17: E1-E4 and G1 tested in every DB that holds a no-login pupil; Claude 30 Sep 06:50).
-- Production once, before its first no-login pupil (Claude 07:31): on Saturday, right after the migration push and the functions deploy. It takes `--run` (any load run folder; only its go-live date is read) and works only from 3 days before that go-live to the day before it, after the typed project ref. Production without `--run`, on any other day, is refused before any prompt, and `--run` goes with production only.
-- It leaves audit rows behind: 'Check Pupil', the ref `new:000000000000c4ec` and the removal with reason undo. They are the check's, not a pupil's, and hold no personal data.
-- One terminal only: two runs at once on one database get in each other's way (a false no-go, never harm).
+- Production once, before its first no-login pupil (Claude 07:31): on Saturday, right after the migration push and the functions deploy. It takes `--run` (any load run folder; only its go-live date is read) and works only from 3 days before that go-live to the day before it, Bangkok time (from Saturday 00:00 to Monday 23:59 for a Tuesday go-live), after the typed project ref. Production without `--run`, on any other day, is refused before any prompt, and `--run` goes with production only.
+- It leaves audit rows behind, IDs and counts only (Claude 08:56 gate P3): E5's `person.recorded_without_login` {rows 1, created 1, person_ids [the pupil's ID]} and E7's `person.purged` {request null, reason 'undo', total 1} for that ID. They are the check's, not a pupil's, and hold no personal data. Note the time of the check, so its rows can be told apart later.
 - If E5 answers that the ref is already held (a pupil an earlier run left behind), that pupil is removed first through E7's undo (which refuses anyone but a roster pupil in no class), the classless count must go down by one, and `nologin.leftover 1` prints. The checks then run only on a pupil this run records (Claude 08:12 P3 #2).
 - As the signed-in admin it records one synthetic pupil through E5 (`bulk-people`: the fixed ref `new:000000000000c4ec`, the name 'Check Pupil', no run, no class). ops_health must then show `nologin_bad_account_must_be_0` at 0 and one more roster pupil in no class. That is the Auth check: the placeholder address is random and admins cannot read Auth, so a sign-in cannot be tried; ops_health reads Auth itself (the no-login domain, unconfirmed, no phone, banned).
 - Then it expects six refusals, in this order (step n):
@@ -227,13 +230,15 @@ node scripts/migration/cli.ts nologin-check --target production --run <load run 
   5. A PostgREST status change to active (PATCH profiles): 403 with 42501.
   6. A PostgREST guardian link to the pupil (POST guardian_links): 403 with 42501.
   - Steps 5 and 6 prove the privilege wall only. G1, G5 and G6 are proven installed because E5 worked: they come from the same migration (010000) and its one transaction. A 401 means the write ran as anon, so the admin's wall was not tested: that is `nologin_probe_failed` (Claude 08:12 P3 #4, #5).
-- After the six, ops_health is read again: the Auth user must still be locked and the pupil still a roster pupil in no class, so a refusal that changed something anyway is caught (`nologin_account_unsafe`; P3 #3).
+- After the six, ops_health is read again: the Auth user must still be locked and the pupil still a roster pupil in no class, so a refusal that changed something anyway is caught (`nologin_account_unsafe`; P3 #3). That read's bad count prints as `nologin.after_bad` (Claude 09:04 P3 #1).
 - The first answer that is not the expected refusal stops the checks. It prints `nologin.step n`, then `nologin_not_refused` for a success, or `nologin_probe_failed` for any other answer (another code, another status, a server error).
-- Then E7 removes the pupil with reason undo and no request number, also after a stopped check. E7 is idempotent per ID, so it is tried up to 3 times (a purge whose Auth delete failed completes on the next call; P3 #1). The removal is confirmed by E7's reply naming the pupil, and by the classless count going back.
-- The output, counts only: `health.nologin_bad_account_must_be_0 0`, `nologin.expected 6`, `nologin.recorded 1`, `nologin.refused 6`, `nologin.removed 1`, `ok`.
+- Then E7 removes the pupil with reason undo and no request number, also after a stopped check. E7 is idempotent per ID, so it is tried up to 3 times, 2 s and then 5 s apart, also after a server or network error (a purge whose Auth delete failed completes on the next call; P3 #1, Claude 09:04 P3 #3). The removal is confirmed by E7's reply naming the pupil, and by the classless count going back; an ops_health read that fails then counts as not removed.
+- The output, counts only: `health.nologin_bad_account_must_be_0 0`, `nologin.after_bad 0`, `nologin.expected 6`, `nologin.recorded 1`, `nologin.refused 6`, `nologin.removed 1`, `ok`.
 - Other failures:
-  - `nologin_account_unsafe`: the Auth user is not locked, or the pupil is not a classless roster pupil, before the refusals or after them. The pupil is removed.
-  - `nologin_not_removed` (`nologin.removed 0`): E7 did not remove the pupil in 3 tries. It leaves a 'Check Pupil' with no login in no class: nobody can sign in as it. Post the output. A rerun removes it first only if the check stopped before E7's purge ran; after a purge whose Auth delete failed, the ref is gone and the pupil stays in the classless count, so the team removes it.
+  - `nologin_account_unsafe`: the Auth user is not locked, or the pupil is not a classless roster pupil, before the refusals (`health.nologin_bad_account_must_be_0` above 0) or after them (`nologin.after_bad` above 0). The pupil is removed.
+  - `nologin_not_removed` (`nologin.removed 0`): E7 did not remove the pupil in 3 tries. It leaves a 'Check Pupil' with no login in no class: nobody can sign in as it. Post the output, then take the way out that fits (Claude 09:04 P3 #4):
+    - right after a stopped check (E7 never ran, or its purge did not start): run `nologin-check` once more. It removes a leftover that still holds the ref first (`nologin.leftover 1`);
+    - after a purge whose Auth delete failed (the ref is gone, the pupil stays in the classless count), before any load: `sweep-classless` with the Owner's DR number. Before the first load, every classless pupil is a check pupil.
 - Any `nologin_not_refused` stops the rollout: no load on that database. Keep the output, post it to the team, and do not run the command again, because the pupil may no longer be a no-login pupil and E7 may refuse it.
 - E3 (provision-teacher refuses the no-login domain) is not tried live, because if it were broken the try itself would make a login. E4 (no logins in Algonova classes) is not tried either: it needs an Algonova class, and a broken E4 would still make no login, because provision_student_record refuses (K16). A single `functions deploy` ships both from the same commit as E1 and E2, so their live answers date them too. `node --test` covers both in the Edge suite, and W3's local run too.
 
