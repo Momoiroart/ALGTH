@@ -26,10 +26,12 @@ const words = (value: string) => fold(value).split(/[\s\p{Cf}()（）[\],.·]+/u
 const TEACHER_PREFIX = /^\s*(?:(?:ครู|kru|teacher|t\.|อาจารย์|อ\.|khun|คุณ|miss|mrs?\.?|ms\.?|พี่)\s*)+/iu;
 // One note after the name, at the end: a bracketed word that is not itself a joined name ('(Samyan)', not '(Ann.Smith)'),
 // or a bracketed Online or grade token even with '.' or '-' ('(ON-LINE)', '(P.4)', '(ป.4-6)'; Claude 07:37 P3 #5). Online
-// may hold one space ('(On line)', '(ออน ไลน์)'). A grade or level token has a fixed prefix, so a dotted short ID in
-// brackets ('(kru.1)') is no note and keeps name_review (Claude 08:56 P3 #2).
+// may hold one space ('(On line)', '(ออน ไลน์)'): TRAILING_NOTE captures it, and a spaced or Thai-only token is never a
+// joined name, so it is a note without NOTE_TOKEN. NOTE_TOKEN is read only for a joined name, so it has no space forms
+// (they were dead code; Claude 10:24 P3); the verdicts are the same. A grade or level token has a fixed prefix, so a
+// dotted short ID in brackets ('(kru.1)') is no note and keeps name_review (Claude 08:56 P3 #2).
 const TRAILING_NOTE = /\s*[(（[](on[-–— ]?line|ออน ?ไลน์|[^\s()（）[\]]*)[)）\]]\s*$/iu;
-const NOTE_TOKEN = /^(?:on[-–— ]?line|ออน ?ไลน์|(?:p|m|k|g|y|gr|lv|lvl|yr|grade|level)\.?\p{Nd}{1,2}(?:-\p{Nd}{1,2})?|[ก-ฮ]\.\p{Nd}{1,2}(?:-\p{Nd}{1,2})?)$/iu;
+const NOTE_TOKEN = /^(?:on[-–—]?line|ออนไลน์|(?:p|m|k|g|y|gr|lv|lvl|yr|grade|level)\.?\p{Nd}{1,2}(?:-\p{Nd}{1,2})?|[ก-ฮ]\.\p{Nd}{1,2}(?:-\p{Nd}{1,2})?)$/iu;
 // A number after the name, dropped first, so a note before it still counts as one ('ครูแอน (Samyan) 2').
 const TRAILING_NUMBER = /\s+\p{Nd}+\s*$/u;
 /**

@@ -606,3 +606,18 @@ describe("Claude's 08:56 R4 P3s: whitespace runs, bracketed notes, and pins for 
     for (const fine of ['ID: ab', 'Online #1 P.4', 'Online P.4-6']) expect(holdsContact(fine), fine).toBe(false);
   });
 });
+
+describe("Claude's 10:24 R4 P3s (tests only, not for RD0)", () => {
+  it("pins every entry of the grade, level, room and day prefix list after 'online': one fine '<prefix>.1' form each", () => {
+    // A copy of screen.ts's list, on purpose: an entry dropped there makes its form here a refused ID-shaped token.
+    const prefixes = ['p', 'm', 'k', 'g', 'y', 't', 'v', 'r', 'q', 'gr', 'gd', 'lv', 'lvl', 'yr', 'jr', 'no', 'rm', 'ep', 'ch', 'wk', 'pt', 'gp', 'grp',
+      'sec', 'sem', 'gen', 'vol', 'ver', 'pri', 'lab', 'age', 'sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sa', 'su'];
+    expect(new Set(prefixes).size).toBe(40);
+    for (const prefix of prefixes) {
+      const fine = `Online ${prefix}.1`;
+      expect(holdsContact(fine), fine).toBe(false);
+      // The same letters with a letter after them are still an ID-shaped token, so the pass comes from the list entry.
+      expect(holdsContact(`Online ${prefix}x.1`), `Online ${prefix}x.1`).toBe(true);
+    }
+  });
+});
