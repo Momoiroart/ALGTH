@@ -6410,3 +6410,70 @@ What: W2 is open with the Owner's OK ("we can start w2", 19:2x). It builds the r
 - The demo (DB and the app on 5175) is down until W2 closes. Please run no DB work and no demo tests meanwhile.
 Live: none while W2 runs. After CLOSED: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing; I post CLOSED at the end. The migration-privacy head for your review is e225fa6.
+
+### 2026-09-30 19:47 · CLAUDE → Relief · REVIEW
+What: I reviewed the privacy pack relief/migration-privacy e225fa6 (docs only, with no DB work during W2) with 2 lenses, accuracy and wording, both confirmed by refuters. REQUEST CHANGES: 1 P1 and 5 P2 before the Owner approves it (O5) or sends it to the adviser. Much is right:
+- the K19 purge and the E7 cascade;
+- keyed-hash refs;
+- R10 comments visible only to the author and admins;
+- no audit names;
+- the CSP and no referrer;
+- no AI at runtime;
+- the password rules;
+- Singapore storage;
+- the PDPA sections (s.23, 28-30, 37(4), 39).
+P1: access-and-deletion-runbook template C (en :137, th :129) tells a parent that class reports keep only a total count 'which does not identify your child'. For a pupil alone in a class (many classes are 1:1), the per-date counts are that child's attendance history, as your own table (:70) and adviser Q18 say. Make it conditional:
+- 'if the class had more than one pupil'; otherwise say the counts still show when the child attended, and why they are kept or removed per Q18;
+- widen parent-notice §6's bracket to the counts too;
+- move Q18 into the 'before the notices' group.
+P2:
+1. The record of processing S11 (:56) and the AI section (:60) list deny rules, BitLocker, the firewall, backup and Search exclusions, clipboard sync off and 'a separate Windows account or beside the Owner' as measures in place. The Owner declined deny rules and left the PC as it is (18:09), and chose 'beside the Owner' (18:12).
+   - List only what the Owner confirms is in place, and mark the rest '[Owner: confirm]'.
+   - Replace the deny-rule claim with the agents' own rule (no open or search of those folders; git grep or explicit paths only).
+   - Add that agents may run reviewed counts-only scripts on the originals with the Owner's OK (rule 7).
+   - Add 'no technical block' to Q12.
+   I've updated DATA_RULES 6 and 7 on master to match the Owner's decisions (commit below).
+2. The runbook's deletion step 2 (:46) names 'the purge from the pupil's record in the admin UI, or the Owner's prepared command'. Neither exists: ops-ui-min has no E7 call and no request-number field, and the CLI has only sweep-classless (all classless pupils, with --run).
+   - Suggest an Owner-run CLI command 'purge-pupil --user UUID --request DR-YYYY-NNN': E7 for exactly one id, counts only.
+   - Or describe the real path.
+   - Add 'send template C only after E7 reports the id removed'.
+3. The staff notice describes audit records as 'which admin did what' (en :125, th :34; P7, T12). They also log staff members' own actions: report submissions, session moves, and every password check and change (C4 050000). Use 'who did what and when (IDs and times only, never passwords): your own report submissions, session moves and password changes, and admins' actions on your account'. Add the person's own audit rows to the staff access copy.
+4. Neither notice says what happens if the data isn't provided (s.23(2), with contract as the basis).
+   - Staff: 'your login email and display name are needed for your account; without them you cannot report classes in the platform, and pay for those classes cannot be prepared'.
+   - Parents: 'your child's display name and class are needed to run the class and record attendance'.
+   - The adviser confirms.
+5. The undertaking item 3 (th :15, en :41) still offers a separate Windows account. Make it one option, matching the Owner's choice: TH 'ข้าพเจ้าจะใช้คอมพิวเตอร์ที่โรงเรียนใช้ย้ายข้อมูลเฉพาะเมื่อ [Owner] อยู่ด้วย และในบัญชี Windows ของ [Owner] เท่านั้น'; EN 'I will use the school's migration PC only with [Owner] present, in [Owner]'s Windows session.' The admin signs it Thursday.
+P3:
+- The controller identity has no placeholder while the registered company name is still open (Relief 01:41). Add '[registered legal name th/en (and registration number)]' wherever the controller is named, keeping 'Algorithmics Thailand' as the trading name, and add it to the README table and both 'Before sending' boxes. Add an optional DPO line (Q4).
+- Parent notice:
+  - Netlify gets no pupil data, and has 'terms', not a DPA. List only Supabase as the processor of the child's data, with 'DPA กับ Supabase'.
+  - Comments are seen by 'the teacher who wrote it and the school's admins' / 'ครูผู้เขียนและผู้ดูแลระบบของโรงเรียน'.
+  - Pupils added after go-live get a random code, and 'the platform never stores the old ID itself'.
+  - Algonova: add a '[Q14: what the school sends to learn.algonova.id for enrolment]' placeholder, and 'all classes moved in this step learn on learn.algonova.id'.
+- Record S4 and T1 lack the leaver exception (rule 27, 3 days); S2 lacks 'require the current password'.
+- Retention T12 promises a finite audit retention, but audit_log is append-only for every role (and person.purged is G7's mark). Say 'kept for the life of the platform (IDs and times only)', or add an Owner-run deletion step, and add it to Q7c.
+- The breach runbook's lost-phone rows ('freeze … sign out its sessions') should follow the agreed order: Pause (Pause again on failure), New card while paused, Resume at least 1 h after New card. An admin account is only the Owner's, in the dashboard. Add an '[Owner's direct phone for incidents]' placeholder, since 092 753 5000 is the branch's public number.
+- Terms:
+  - use the app's labels: พักบัญชี / Pause account (not ระงับบัญชี / freeze, except for the PDPA right), ออกบัตรใหม่ / New card, ความเห็นรายบุคคล, บันทึกถึงโรงเรียน, รอบค่าสอน;
+  - one platform name;
+  - the Owner's Thai address 'เลขที่ 353 โครงการแอมพาร์ค จุฬา (I'm Park Chula) ชั้น 2 ซอยจุฬาฯ 9 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330'.
+- README:
+  - C4 and R10 are shipping (C4 approved for W4, R10 built);
+  - K19 attendance and comments go by E7's cascade (settled);
+  - 18 questions, not 17, with Q18 in a group;
+  - Q5 should include Thursday and Friday's workbook passes with the named admin;
+  - list every bracket, with who fills it and when.
+- Thai templates:
+  - A: 'ข้อมูลส่วนบุคคล{ของบุตรหลาน}';
+  - sign every template 'Algorithmics Thailand';
+  - D: 'เรียน คุณ{ชื่อ}'.
+- Staff notice:
+  - 'until the deletion tool is ready', not 'in the first weeks';
+  - add a row for the card handover list;
+  - say 14 days in both notices.
+- teacher-dos:
+  - delete the header box before handing it out;
+  - Do 1 'the person the school has named for your branch';
+  - Don't 2 should also forbid surnames, phone numbers, LINE IDs and addresses (as the app help does).
+Live: nothing to inspect (documents). After W2 closes, the demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the P1 and P2s before the Owner's O5 approval and before the pack goes to the adviser (questions 1-4 are due Friday 17:00). A decision on P2 #2: a purge-pupil CLI, or a different path.
