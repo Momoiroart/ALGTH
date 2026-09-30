@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(15);
+select plan(20);
 
 -- Relief (Claude 30 Sep 08:22, K18): generating a window a second time never recreates a meeting that was moved away
 -- from its start, by its teacher (move_my_session) or by an admin (update_session); a new week still generates. Seed
@@ -75,6 +75,27 @@ select is(public.generate_class_sessions('00000000-0000-4000-8000-000000000c11',
 select is(public.generate_class_sessions('00000000-0000-4000-8000-000000000c12','2026-10-05','2026-11-01')-'clashes'-'closed_days'-'dry_run',
  '{"created":4,"skipped":0,"clash_count":0}'::jsonb,'a second class with the same slot gets 8, 15, 22 and 29 October');
 reset role;
+
+-- An admin's wrong week corrected (Claude 30 Sep 12:03 P3 #1): an admin moves 29 October a week on, to 5 November
+-- (not generated yet), and back, so both of the meeting's rows are 'session.rescheduled'. 5 November is a start the
+-- meeting only passed through, so generating to 8 November still makes it.
+select set_config('test.fourth',(select id::text from public.sessions where class_id='00000000-0000-4000-8000-000000000c11' and starts_at='2026-10-29 10:00+07'),true);
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+select lives_ok($$select public.update_session(current_setting('test.fourth')::uuid,'2026-11-05 10:00+07','2026-11-05 11:00+07',null,null)$$,
+ 'an admin moves 29 October a week on, to 5 November');
+select lives_ok($$select public.update_session(current_setting('test.fourth')::uuid,'2026-10-29 10:00+07','2026-10-29 11:00+07',null,null)$$,
+ 'the admin moves it back to 29 October');
+select is(public.generate_class_sessions('00000000-0000-4000-8000-000000000c11','2026-10-05','2026-11-08')-'clashes'-'closed_days'-'dry_run',
+ '{"created":1,"skipped":4,"clash_count":0}'::jsonb,'generating to 8 November makes 5 November, a start 29 October only passed through');
+reset role;
+select is((select array_agg(action order by id) from public.audit_log where entity='sessions' and entity_id=current_setting('test.fourth')
+  and action in ('session.moved','session.rescheduled')),array['session.rescheduled','session.rescheduled'],
+ 'both moves were the admin''s: two session.rescheduled rows, no teacher move');
+select is((select array_agg(to_char(starts_at at time zone 'Asia/Bangkok','MM-DD HH24:MI') order by starts_at) from public.sessions
+  where class_id='00000000-0000-4000-8000-000000000c11'),array['10-09 19:00','10-16 19:00','10-22 10:00','10-29 10:00','11-05 10:00'],
+ 'five meetings, each once: 29 October back at its start, and 5 November');
+
 -- The one index entry per move or reschedule that the generator and move_my_session read (Claude 09:59: 20.4 s -> 1.2 s).
 select is((select indexdef from pg_indexes where schemaname='public' and tablename='audit_log' and indexname='audit_log_session_moves'),
  'CREATE INDEX audit_log_session_moves ON public.audit_log USING btree (org_id, entity_id, id) WHERE (action = ANY (ARRAY[''session.moved''::text, ''session.rescheduled''::text]))',
