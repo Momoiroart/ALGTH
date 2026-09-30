@@ -87,10 +87,11 @@ node scripts/real-data-stack.mjs check
   node scripts/migration/cli.ts nologin-check --target real-data
   ```
   It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending: no apply in this window.
-  Post the output to the team, and do not run it again, except once to remove the check pupil (below).
-  - If the check is stopped (Ctrl+C or a closed window) during E7's wait, it prints nothing. Let it finish (up to
-    7 s). If it was stopped anyway, run nologin-check again at once; before the first apply,
-    `roster_pupils_without_class` must be 0. `node scripts/migration/cli.ts health --target real-data` prints it.
+  Post the output to the team, and do not run it again, except as below.
+  - If the check is stopped (Ctrl+C or a closed window) during E7's wait, it prints nothing. Let it run until its
+    last line (the waits alone take 7 s). If it was stopped anyway, run nologin-check again at once. Then run
+    `node scripts/migration/cli.ts health --target real-data`: if `roster_pupils_without_class` is above 0, run
+    `sweep-classless` as below; if it is 0, nothing more.
   - `nologin.removed 0` (E7 did not remove it in 3 tries) leaves a 'Check Pupil' with no login in no class (nobody
     can sign in as it). Right away, run nologin-check once more (never after `nologin_not_refused`). A pupil that
     still holds the ref is removed first, and `nologin.leftover 1` prints. That one rerun has three results:
@@ -277,9 +278,10 @@ In a plain terminal, from `platform/` (the Owner, or the named admin beside the 
        to fix and resend that report (DATA_RULES 27, the Owner's exception of 30 Sep). Then the account is paused
        anyway, and a report still not approved is settled as in the next line.
      - A meeting that a teacher who has left taught, with no approved report (none, a draft, or one returned): a
-       paused teacher cannot send it. Cancel the meeting with the neutral reason 'สอนแล้ว บันทึกนอกระบบ' ('Taught;
-       recorded outside the platform'), since everyone who sees the class sees the reason. No pupil names. Then tell
-       the Owner, who settles that pay outside the platform.
+       paused teacher cannot send it. For a report returned for changes, wait the 3 days above first. Cancel the
+       meeting with the neutral reason 'สอนแล้ว บันทึกนอกระบบ' ('Taught; recorded outside the platform'), since
+       everyone who sees the class sees the reason. No pupil names. Then tell the Owner, who settles that pay outside
+       the platform.
    - `reports_returned`, `reports_draft_over_48h`: remind the teachers in the help channel.
    - `teachers_never_signed_in`: reach those teachers (cards, help channel).
    - `classes_without_session_next_7d`: check those classes in the calendar (often a week skipped for a clash). A
@@ -289,8 +291,14 @@ In a plain terminal, from `platform/` (the Owner, or the named admin beside the 
      - In a window generated again, a meeting's first planned start is never made again (K18), so a meeting that its
        teacher or an admin moved is not created twice. A slot a meeting only passed through, or a wrong week an admin
        corrected, is made normally.
-     - Before changing a class's weekly pattern, move or cancel its generated meetings. Otherwise a window generated
-       again adds meetings at the new time beside the old ones.
+     - A meeting moved exactly onto another week's regular slot takes that week's place: a window generated again
+       skips that week. If an admin then adds that week by hand and the moved meeting later leaves the slot, the next
+       generation makes that week's meeting again, beside the one added by hand. So for a class with such a change,
+       check for a double once the weeks are generated again.
+     - The app cannot change a class's weekly pattern. When a class changes its time for good, an admin moves its
+       generated meetings and tells the Owner before the weeks 5-8 extension. Before that extension, ask the admins
+       which classes changed time for good, and update their `weekly_pattern` first. Otherwise weeks 5-8 are made at
+       the old time.
    - Ended classes should be archived, once their last meeting is reported (Classes, Teacher and student assignments,
      Class status Archived, Save class settings). The two class keys above count active classes only.
    - `roster_pupils_without_class`: a pupil who left needs nothing; a pupil missing from a class goes back into it

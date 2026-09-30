@@ -56,7 +56,7 @@ the Owner deletes this box and the other cases.
 - ออกจากระบบทุกครั้งเมื่อใช้คอมพิวเตอร์ที่ใช้ร่วมกัน
 - [C4] เปลี่ยนรหัสผ่านภายหลัง: แตะ **"เปลี่ยนรหัสผ่าน"** ที่แถบด้านบน (บนโทรศัพท์เป็นรูปแม่กุญแจ) แล้วพิมพ์ **"รหัสผ่านปัจจุบัน"** ก่อน
 - ห้ามแคปหน้าจอรายชื่อนักเรียนหรือความเห็นส่งในกลุ่ม LINE
-- โทรศัพท์หาย: แจ้งผู้ดูแลในวันเดียวกัน ผู้ดูแลจะพักบัญชีไว้ก่อน แล้ว [C4] ออกบัตรใหม่ให้ที่สาขา และเปิดบัญชีให้เมื่อพักไว้ครบ 1 ชั่วโมง เข้าระบบด้วยบัตรแล้วตั้งรหัสผ่านใหม่ [no C4] สร้างบัญชีใหม่ให้
+- โทรศัพท์หาย: แจ้งผู้ดูแลในวันเดียวกัน ผู้ดูแลจะพักบัญชีไว้ก่อน แล้ว [C4] ออกบัตรใหม่ให้ที่สาขา และเปิดบัญชีให้เมื่อออกบัตรใหม่ไปแล้วอย่างน้อย 1 ชั่วโมง เข้าระบบด้วยบัตรแล้วตั้งรหัสผ่านใหม่ [no C4] สร้างบัญชีใหม่ให้
 - ลืมรหัสผ่าน หรือบัตรหาย: [C4] ขอให้ผู้ดูแลออกบัตรใหม่ให้ที่สาขา [no C4] เปิดดูจากตัวจัดการรหัสผ่านของโทรศัพท์ ถ้าไม่มี หรือบัตรหาย แจ้งผู้ดูแล
 
 ### 6. ติดต่อขอความช่วยเหลือ
@@ -117,7 +117,7 @@ Classes from 6 October are reported here only. Teaching assistant (TA) reports s
   your **"Current password"** first.
 - No screenshots of rosters or comments in LINE groups.
 - Lost phone: tell the admin the same day, so the account is paused. Then [C4] you get a new card at a branch, and
-  the admin resumes the account once it has been paused for an hour: sign in with the card and choose a new password.
+  the admin resumes the account at least an hour after the new card: sign in with the card and choose a new password.
   [no C4] The admin makes you a new login.
 - Forgotten password or lost card: [C4] ask an admin for a new card at a branch. [no C4] Find it in your phone's
   password manager; if you cannot, or the card is lost, tell the admin.
