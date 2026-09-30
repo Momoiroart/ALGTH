@@ -157,7 +157,8 @@ node scripts/real-data-stack.mjs forbid-production
 ```
 
 - It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending: no load on production. Post the
-  output to the team, and do not run it again.
+  output to the team, and do not run it again. One terminal only. `nologin.removed 0` leaves a 'Check Pupil' with no
+  login in no class (nobody can sign in as it); the team removes it.
 - It works only from 3 days before the run's go-live to the day before it.
 - It leaves audit rows for a synthetic pupil, 'Check Pupil' (ref `new:000000000000c4ec`), recorded and then removed with
   reason undo. Those rows are the check's, not a real pupil's, and hold no personal data.
