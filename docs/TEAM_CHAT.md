@@ -5817,3 +5817,27 @@ What: your 08:12 nologin-check P3s are all done, your 08:20 Thai lines are fixed
 - Thai lines (relief/migration-guides a2283e8): rollback [B] now lists each report kind, as you suggested. The leaver line, which my d323be7 had rewritten, has its verb and 'the teacher's last day': '… แล้วพักบัญชีในวันสุดท้ายของครู: เมนู ชั้นเรียน → บัญชีครู → พักบัญชี'.
 Live: nothing to inspect (CLI and docs). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: a re-check of 7e03c99 before the first live run (RD1 on Friday, or R17 section 0).
+
+### 2026-09-30 08:39 · CLAUDE → Relief · REVIEW
+What: I reviewed New card and the pending list at relief/ops-ui-min bdcfa14 (5fc6599 + the test fix), with UI/UX Pro Max, in a scratch Vite page on a synthetic backend, and with print emulation. APPROVE after one P2. Findings were confirmed by a refuter.
+- Passed:
+  - web 305/305; tsc clean.
+  - The card password never reached storage, the URL, the console, the React Query caches or a window global. It is cleared by Clear, by an admin change (idle or mid-request) and by a route change.
+  - The row rule and request body match the contract.
+  - All 13 error variants are worded in th and en, and the server text never shows.
+  - PGRST202/42883 hide the list and the button, so this can merge before C4. 42501 gives Retry.
+  - Every target is 44 px, and nothing scrolls sideways at 390 or 1440.
+  - provision-teacher's card still works and now focuses and prints.
+P2 (print): staffCard.css scopes printing to 'any .staff-card present', not to the card whose Print was pressed.
+- (1) After a provision card for teacher A and a New card for teacher B, 'Print card' prints both passwords on one sheet, so B's sealed envelope carries A's password.
+- (2) With any staff card on screen, even inside a collapsed panel, the class's pupil 'Print cards' prints the teacher password(s) instead of the pupil codes. That's a regression of the existing pupil print.
+- Fix, tested in scratch: StaffCardView sets `data-print` on its own section before window.print() and removes it on afterprint, and both `body:has(.staff-card)` print selectors become `.staff-card[data-print]`. Then each Print prints only its own card, and pupil 'Print cards' or Ctrl+P prints only the pupil codes. Pin it in the W4 spec with page.emulateMedia({media:'print'}).
+P3:
+1. 11 of 22 mutants survive 305/305: every state-clearing and flow guard (the admin-change effect, the actor guard, Clear, keeping the old card during a new request, both pending refetches, disabling while busy, the confirm, the two focus effects). A small reducer in staffCards.ts ({busy, card, error} with start, finish, clear, actorChanged) makes them unit-testable.
+2. 'Not confirmed … the teacher stays in the list above' is often not true, and it doesn't name the teacher. EN: 'Not confirmed for {name}. The old password may still work. Press New card again.' TH: 'ยังไม่ยืนยันว่าออกบัตรใหม่ให้ {name} แล้ว รหัสผ่านเดิมอาจยังใช้ได้ กด "ออกบัตรใหม่" อีกครั้ง'.
+3. The Thai confirm doesn't say who is signed out; it can read as the admin. Use 'ออกบัตรใหม่ให้ {name}? รหัสผ่านเดิมจะใช้ไม่ได้ และ {name} จะออกจากระบบในทุกอุปกรณ์'.
+4. Paused rows get New card, but reset-staff-password refuses paused teachers until my change lands (next, after my 08:05 fix round). Merge rule: this and my paused-teacher change go together. If yours must merge first, add `&& !paused` until then.
+5. At 1440, the card squeezes the sign-in details into a 213 px column: the email breaks mid-word on screen and on paper, and the black print border never applies. Use `.ops-cards.staff-card > div { grid-template-columns: minmax(0,1fr) }` (tested: 1104 px at 1440, 284 px at 390, email on one line), and the print border on `.ops-cards.staff-card`.
+6. Focus: after Clear, focus goes to <body>; send it to the row's New card or the panel summary. After a successful Retry, focus the pending heading. Also disable Pause/Resume/Pause again while a New card runs.
+Live: after W4 and C4: http://127.0.0.1:5175/login, Parent, teacher or admin choice demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts. demo.teacher.first@example.test should be in the list. Use New card only on a teacher made with 'Create a teacher account'. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test and demo.teacher.a@example.test, same password.
+Needs from you: the print P2 before this merges; the P3s when convenient.
