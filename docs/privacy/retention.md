@@ -26,7 +26,7 @@ Rule 30: this table goes into the privacy notices, and the Owner approves it bef
 ## Gaps: no rule sets these yet
 | # | What | Kept for (Owner sets with the adviser) | Note |
 | --- | --- | --- | --- |
-| T12 | Admin audit records (append-only audit log) | [audit record retention] | Holds actor and record IDs. The staff notice shows this period |
+| T12 | Audit records (append-only audit log): who did what and when, for admins' actions and for staff members' own report submissions, session moves, and password checks and changes | For the life of the platform (IDs and times only), unless the adviser asks for a limit (adviser question 7c) | IDs and times only; never names or passwords. Append-only for every role, with no deletion step. A `person.purged` row is also the mark that keeps a purged pupil out of class rosters (G7). The staff notice shows this period |
 | T13 | Auth's audit log | [Auth audit log retention] | Rule 31: it keeps adult emails after the Auth user is deleted. The staff notice shows this period |
 | T14 | Request log, incident log, notice delivery log | [log retention] | Kept by the Owner in [private log folder in D:/algth-realdata] |
 | T15 | Access copies prepared for a requester | [access copy retention] | Suggested: delete the working copy once it has been sent |

@@ -12,7 +12,7 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 
 1. ข้าพเจ้าจะใช้ข้อมูลส่วนบุคคลของครู นักเรียน และผู้ปกครองที่ข้าพเจ้าเข้าถึงได้ เฉพาะเพื่องานของโรงเรียนที่ได้รับมอบหมาย และเท่าที่จำเป็นต่องานนั้น และจะเก็บรักษาไว้เป็นความลับ
 2. ข้าพเจ้าจะใช้บัญชีผู้ดูแลระบบในชื่อของข้าพเจ้าเท่านั้น ไม่ใช้บัญชีร่วมกับผู้อื่น ไม่เปิดเผยรหัสผ่าน และใช้รหัสผ่านที่ไม่ซ้ำกับบริการอื่น ยาวอย่างน้อย 16 ตัวอักษร จากโปรแกรมจัดการรหัสผ่าน รวมทั้งใช้การยืนยันตัวตนสองขั้นตอนเมื่อโรงเรียนเปิดใช้
-3. บนคอมพิวเตอร์ที่โรงเรียนใช้ย้ายข้อมูล ข้าพเจ้าจะทำงานเฉพาะในบัญชี Windows ของข้าพเจ้าเองซึ่งเข้าถึงได้เฉพาะโฟลเดอร์งานย้ายข้อมูล หรือทำงานข้าง [Owner's name and title] เท่านั้น
+3. ข้าพเจ้าจะใช้คอมพิวเตอร์ที่โรงเรียนใช้ย้ายข้อมูลเฉพาะเมื่อ [Owner] อยู่ด้วย และในบัญชี Windows ของ [Owner] เท่านั้น
 4. ข้าพเจ้าจะไม่ถ่ายภาพ บันทึกภาพหน้าจอ แชร์หน้าจอจากระยะไกล บันทึกวิดีโอ คัดลอก หรือส่งข้อมูลจริงออกไป ไม่ว่าทางแอปแชต อีเมล ไดรฟ์ออนไลน์ เครื่องมือ AI หรือบริการอื่นใด เว้นแต่ [Owner's name and title] ตัดสินใจให้ดำเนินการ
 5. ข้าพเจ้าจะไม่เปลี่ยนการตั้งค่าที่โรงเรียนกำหนดไว้เพื่อเก็บข้อมูลจริงไว้ในเครื่องนี้ เช่น การบันทึกอัตโนมัติไปยัง OneDrive ส่วนเสริมของเบราว์เซอร์ ผู้ช่วย AI การแปลภาษา หรือการซิงค์ข้อมูล
 6. ข้าพเจ้าจะบันทึกไฟล์ที่ส่งออกจากระบบไว้เฉพาะในโฟลเดอร์ที่ [Owner's name and title] กำหนด และลบเมื่อหมดความจำเป็น
@@ -38,7 +38,7 @@ I, {full name}, an admin of Algorithmics Thailand ("the school"), undertake to t
 
 1. I will use the personal data of teachers, pupils and parents that I can access only for the school work I am given, and only as far as that work needs, and I will keep it confidential.
 2. I will use only my own named admin account, never share it or its password, and use a unique password of at least 16 characters from a password manager, with two-step sign-in (MFA) once the school turns it on.
-3. On the school's migration PC I will work only in my own Windows account, which reaches the migration folder only, or beside [Owner's name and title].
+3. I will use the school's migration PC only with [Owner] present, in [Owner]'s Windows session.
 4. I will not photograph, screenshot, screen-share, record, copy or send real data anywhere (chat apps, email, cloud drives, AI tools or any other service) unless [Owner's name and title] decides so.
 5. I will not change the settings that keep real data on that PC, for example AutoSave to OneDrive, browser extensions, AI assistants, translation or sync.
 6. I will save exports only in the folder [Owner's name and title] names, and delete them when they are no longer needed.

@@ -45,6 +45,8 @@ Algorithmics Thailand ขอขอบพระคุณที่ไว้วา�
 | จัดคลาสและตารางเรียน บันทึกการเข้าเรียน และให้ครูติดตามการเรียนของบุตรหลาน | จำเป็นเพื่อปฏิบัติตามสัญญาการเรียนที่ท่านทำไว้กับโรงเรียน (มาตรา 24 (3)) และประโยชน์โดยชอบด้วยกฎหมายของโรงเรียน (มาตรา 24 (5)) |
 | ดูแลคุณภาพการสอน บริหารคลาส และย้ายข้อมูลจากระบบเดิมให้ถูกต้อง | ประโยชน์โดยชอบด้วยกฎหมายของโรงเรียน (มาตรา 24 (5)) |
 
+ชื่อที่แสดงและคลาสของบุตรหลานเป็นข้อมูลที่จำเป็นต่อการจัดการเรียนการสอนและการบันทึกการเข้าเรียน [adviser confirms: s.23(2)]
+
 โรงเรียนไม่ขายข้อมูล ไม่นำไปใช้เพื่อการตลาด และไม่ใช้การตัดสินใจโดยอัตโนมัติเกี่ยวกับบุตรหลาน
 
 โรงเรียนไม่ประสงค์จะเก็บข้อมูลที่อ่อนไหว และได้กำชับครูไม่ให้เขียนเรื่องสุขภาพ ความพิการ หรือเรื่องในครอบครัวของบุตรหลานไว้ในความเห็น
@@ -60,7 +62,7 @@ Algorithmics Thailand ขอขอบพระคุณที่ไว้วา�
 ข้อมูลจัดเก็บในฐานข้อมูลของ Supabase ที่ประเทศสิงคโปร์ Supabase และ Netlify เป็นบริษัทในสหรัฐอเมริกา และอาจใช้ผู้ให้บริการช่วงซึ่งประมวลผลข้อมูลบางส่วนในประเทศอื่น รวมถึงสหรัฐอเมริกา โรงเรียนส่งข้อมูลไปต่างประเทศโดยอาศัย [cross-border basis] และมีข้อตกลงคุ้มครองข้อมูลกับผู้ให้บริการทั้งสองราย
 
 #### 6. ระยะเวลาการเก็บรักษา
-โรงเรียนเก็บข้อมูลตลอดระยะเวลาที่บุตรหลานเรียนกับโรงเรียน และต่อไปอีก [retention period after a pupil leaves] จากนั้นจะลบระเบียนของบุตรหลานออกจากระบบ รวมถึงสำเนาในบันทึกการนำเข้าข้อมูลของโรงเรียน [adviser question 18: ข้อความของครูในรายงานชั้นเรียนที่ผ่านมาซึ่งกล่าวถึงบุตรหลาน] ข้อมูลสำรองของระบบจะลบออกเองตามรอบ (ข้อมูลสำรองรายวันเก็บ 7 วัน ส่วนสำเนาที่โรงเรียนทำเองเก็บหมุนเวียนระยะสั้นและลบเมื่อตรวจสอบการย้ายระบบเสร็จ) ไฟล์ข้อมูลต้นฉบับจากระบบเดิมโรงเรียนเก็บรักษาไว้ และจะทบทวนภายใน [originals review date]
+โรงเรียนเก็บข้อมูลตลอดระยะเวลาที่บุตรหลานเรียนกับโรงเรียน และต่อไปอีก [retention period after a pupil leaves] จากนั้นจะลบระเบียนของบุตรหลานออกจากระบบ รวมถึงสำเนาในบันทึกการนำเข้าข้อมูลของโรงเรียน [adviser question 18: สิ่งที่ยังเหลือหลังลบระเบียน ได้แก่ ข้อความของครูในรายงานการสอนที่ผ่านมาซึ่งกล่าวถึงบุตรหลาน และจำนวนผู้เข้าเรียนของแต่ละครั้งในคลาสที่บุตรหลานเป็นนักเรียนคนเดียว] ข้อมูลสำรองของระบบจะลบออกเองตามรอบ (ข้อมูลสำรองรายวันเก็บ 7 วัน ส่วนสำเนาที่โรงเรียนทำเองเก็บหมุนเวียนระยะสั้นและลบเมื่อตรวจสอบการย้ายระบบเสร็จ) ไฟล์ข้อมูลต้นฉบับจากระบบเดิมโรงเรียนเก็บรักษาไว้ และจะทบทวนภายใน [originals review date]
 
 #### 7. สิทธิของท่านในนามของบุตรหลาน
 ท่านสามารถขอให้โรงเรียนดำเนินการเกี่ยวกับข้อมูลของบุตรหลานได้ ดังนี้
@@ -118,6 +120,8 @@ For now your child has no login. Their record cannot be used to sign in, so nobo
 | Run your child's classes and schedule, record attendance, and let teachers follow their learning | Needed for the education contract you made with the school (s.24(3)), and the school's legitimate interests (s.24(5)) |
 | Look after teaching quality, manage classes, and move records from the old system accurately | The school's legitimate interests (s.24(5)) |
 
+Your child's display name and class are needed to run the class and record attendance. [adviser confirms: s.23(2)]
+
 We do not sell the data, use it for marketing or make automated decisions about your child.
 
 We do not want sensitive information. Teachers are told never to write about a child's health, disability or family in their comments.
@@ -133,7 +137,7 @@ Other pupils and parents cannot see it. We do not share it with anyone else unle
 In Supabase's database in Singapore. Supabase and Netlify are US companies and may use sub-processors that handle some data in other countries, including the United States. We transfer data abroad on the basis of [cross-border basis], under data protection terms with both providers.
 
 #### 6. How long we keep it
-While your child studies with us, then [retention period after a pupil leaves]. After that we delete your child's record from the platform, including any copy in the school's import records. [adviser question 18: how the notice describes a teacher's note in a past class report that mentions your child] System backups delete themselves on a rolling basis (daily backups after 7 days; the school's own short-term copies once the move has been checked). The original files from the old system are kept by the school and reviewed by [originals review date].
+While your child studies with us, then [retention period after a pupil leaves]. After that we delete your child's record from the platform, including any copy in the school's import records. [adviser question 18: how the notice describes what stays after deletion: a teacher's note in a past class report that mentions your child, and the attendance counts kept for each lesson of a class where your child was the only pupil] System backups delete themselves on a rolling basis (daily backups after 7 days; the school's own short-term copies once the move has been checked). The original files from the old system are kept by the school and reviewed by [originals review date].
 
 #### 7. Your rights, on your child's behalf
 You can ask us to:

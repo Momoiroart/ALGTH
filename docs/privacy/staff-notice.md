@@ -31,7 +31,7 @@ Algorithmics Thailand ("โรงเรียน") ตั้งอยู่ท�
 | งานสอน | คลาสที่ท่านสอน ตารางสอน และห้องเรียน |
 | รายงานการสอน | จำนวนผู้เข้าเรียน บันทึกการสอน และความเห็นที่ท่านเขียนในรายงาน |
 | ประมาณการค่าสอน | ตัวเลขที่ระบบคำนวณจากรายงานที่ได้รับอนุมัติแล้ว ใช้ตรวจสอบภายในเท่านั้น และยังไม่ใช่ยอดค่าสอนที่จ่ายจริงจนกว่าจะตรวจสอบเสร็จ |
-| บันทึกการดำเนินการ | บันทึกว่าผู้ดูแลระบบคนใดดำเนินการใดและเมื่อใด เช่น การสร้าง รีเซ็ต หรือระงับบัญชี |
+| บันทึกการดำเนินการ | บันทึกว่าใครทำอะไรและเมื่อใด (เก็บเฉพาะ ID และเวลา ไม่เก็บรหัสผ่าน) ได้แก่ การส่งรายงานการสอน การย้ายคาบเรียน และการเปลี่ยนรหัสผ่านของท่านเอง รวมทั้งสิ่งที่ผู้ดูแลระบบทำกับบัญชีของท่าน |
 | รหัสอ้างอิงจากระบบเดิม | รหัสใบสมัครของท่านในระบบเดิม ซึ่งโรงเรียนเก็บเฉพาะในรูปรหัสที่แปลงด้วยกุญแจลับแล้ว ไม่เก็บรหัสเดิม และมีเพียงผู้ดูแลระบบที่เห็นได้ |
 | บันทึกการเข้าสู่ระบบและข้อมูลทางเทคนิค | เวลาเข้าสู่ระบบ และข้อมูลทางเทคนิค เช่น หมายเลข IP และประเภทเบราว์เซอร์ ซึ่งระบบและผู้ให้บริการบันทึกไว้เพื่อความปลอดภัย |
 
@@ -48,6 +48,8 @@ Algorithmics Thailand ("โรงเรียน") ตั้งอยู่ท�
 | จัดเตรียมข้อมูลค่าสอนจากรายงานที่ได้รับอนุมัติ | รายงานการสอน ประมาณการค่าสอน | สัญญา (มาตรา 24 (3)) |
 | ย้ายข้อมูลจากระบบเดิมให้ถูกต้องและไม่ซ้ำซ้อน | อีเมล ชื่อที่แสดง รหัสอ้างอิงจากระบบเดิม | ประโยชน์โดยชอบด้วยกฎหมายของโรงเรียน (มาตรา 24 (5)) |
 | ดูแลความปลอดภัยของระบบ ตรวจสอบย้อนหลัง และแก้ปัญหาการใช้งาน | บันทึกการดำเนินการ บันทึกการเข้าสู่ระบบและข้อมูลทางเทคนิค | ประโยชน์โดยชอบด้วยกฎหมายของโรงเรียน (มาตรา 24 (5)) |
+
+อีเมลที่ใช้เข้าสู่ระบบและชื่อที่แสดงของท่านจำเป็นสำหรับบัญชีของท่าน หากไม่มีข้อมูลนี้ ท่านจะรายงานการสอนในระบบไม่ได้ และโรงเรียนจะจัดเตรียมค่าสอนของคลาสเหล่านั้นไม่ได้ [adviser confirms: s.23(2)]
 
 โรงเรียนไม่ขายข้อมูลของท่าน ไม่นำไปใช้เพื่อการตลาด และไม่ใช้การตัดสินใจโดยอัตโนมัติที่มีผลต่อท่าน การอนุมัติรายงานและการจ่ายค่าสอนพิจารณาโดยบุคคลเสมอ
 
@@ -68,7 +70,7 @@ Algorithmics Thailand ("โรงเรียน") ตั้งอยู่ท�
 | ข้อมูล | ระยะเวลา |
 | --- | --- |
 | ข้อมูลของท่านในระบบ | ตลอดระยะเวลาที่ท่านทำงานกับโรงเรียน และต่อไปอีก [staff pay-record period] ซึ่งเป็นระยะเวลาเก็บหลักฐานค่าสอน |
-| บันทึกการดำเนินการของผู้ดูแลระบบ | [audit record retention] |
+| บันทึกการดำเนินการ | ตลอดอายุการใช้งานของระบบ (เก็บเฉพาะ ID และเวลา) |
 | บันทึกการเข้าสู่ระบบ | [Auth audit log retention] |
 | บัตรรหัสผ่านชั่วคราว | ทำลายหลังเข้าสู่ระบบครั้งแรก |
 | ข้อมูลสำรองรายวันของ Supabase และบันทึกของผู้ให้บริการ | ลบออกเองตามรอบ (ข้อมูลสำรองรายวันเก็บ 7 วัน) |
@@ -122,7 +124,7 @@ Algorithmics Thailand ("the school"), I'm Park Chula, 353 Soi Chula 9, Wang Mai,
 | Your teaching | The classes you teach, your schedule and rooms |
 | Class reports | Attendance counts, lesson notes and the comments you write |
 | Pay estimate | Worked out from approved reports; an internal check only, and not your pay until it has been checked |
-| Audit records | Which admin did what and when, for example creating, resetting or freezing an account |
+| Audit records | Who did what and when (IDs and times only, never passwords): your own report submissions, session moves and password changes, and admins' actions on your account |
 | Old-system reference | Your application ID from the old system, kept only as a code made with a secret key (never the ID itself); visible to admins only |
 | Sign-in and technical records | Sign-in times and technical details such as your IP address and browser, recorded by the platform and our providers for security |
 
@@ -139,6 +141,8 @@ We do **not** put your phone number, age, education, bank details or address int
 | Prepare pay information from approved reports | Class reports, pay estimate | Contract (s.24(3)) |
 | Move records from the old system accurately, without duplicates | Email, display name, old-system reference | The school's legitimate interests (s.24(5)) |
 | Keep the platform secure, keep audit records and fix problems | Audit, sign-in and technical records | The school's legitimate interests (s.24(5)) |
+
+Your login email and display name are needed for your account. Without them you cannot report classes in the platform, and pay for those classes cannot be prepared. [adviser confirms: s.23(2)]
 
 We do not sell your data, use it for marketing or make automated decisions about you. People approve reports and decide pay.
 
@@ -157,7 +161,7 @@ The platform's data is stored in Supabase's database in Singapore. Netlify serve
 | Data | How long |
 | --- | --- |
 | Your platform records | While you work with the school, then [staff pay-record period] (the period for keeping pay records) |
-| Admin audit records | [audit record retention] |
+| Audit records | For the life of the platform (IDs and times only) |
 | Sign-in records | [Auth audit log retention] |
 | Temporary password card | Destroyed after your first sign-in |
 | Supabase daily backups and provider logs | Deleted automatically on a rolling basis (daily backups: 7 days) |
