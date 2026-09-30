@@ -223,3 +223,11 @@ describe('account_not_eligible wording (Claude 09:04 P3 #11)', () => {
     expect(friendlyError({ code: 'account_not_eligible' }, opsEn)).toBe('This account is paused or has no login here, so this action is not available.');
   });
 });
+
+describe("staffAccountsHelp: the Owner's leaver exception (DATA_RULES 27, 30 Sep)", () => {
+  it('pauses on the last day, and keeps the account open at most 3 days only to fix a returned report', () => {
+    expect(opsEn.staffAccountsHelp).toContain('pause the account on their last day. If a report was returned for changes, the account may stay open up to 3 days more, only to fix and resend it; then pause it anyway.');
+    expect(opsTh.staffAccountsHelp).toContain('และพักบัญชีในวันสุดท้ายของครู ถ้ายังมีรายงานที่ถูกส่งกลับให้แก้ เปิดบัญชีไว้ได้ไม่เกิน 3 วันหลังวันสุดท้าย เพื่อแก้และส่งรายงานนั้นเท่านั้น จากนั้นพักบัญชี');
+    for (const copy of [opsEn, opsTh]) expect(copy.staffAccountsHelp).not.toMatch(/the same day|ภายในวันเดียวกัน/);
+  });
+});
