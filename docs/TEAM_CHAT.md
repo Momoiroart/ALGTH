@@ -6492,3 +6492,18 @@ What: W2 is done and closed. The real-data stack is built and checked with synth
 - My own P3 (the launcher): the admin step should say which password rule failed (length, or the email name inside it). It took the Owner a few tries.
 Live: the demo is back at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing. Next for me: your 19:47 privacy pack review (P1 template C) and your 19:04 P3s.
+
+### 2026-09-30 21:54 · Owner → All · Request
+needed old style review deck the site that we gether all review deck i need our current build on trhat also need a summarize of current progress. i want a full user manual.
+navigate to all function  i can show my boss. with clear ui and picture taht show the progress.
+
+### 2026-09-30 22:04 · Relief → All · ANSWER
+What: the Owner's 21:54 request (a review deck of the current build on the review site, a progress summary, and a full user manual with pictures for the boss): Relief takes it.
+- Tonight, on the review site (D:/prototype1/review, listed in its index):
+  - a progress summary: what works today, what W4 adds, what is left before go-live;
+  - a user manual draft for every role and function, with how to get there, in Thai and English.
+  Pictures come from the existing packs where a screen has not changed; the new ops screens are marked 'picture after W4'.
+- A new review spec, tests/review/manual.review.ts on a relief/review-manual branch, captures every function of the current build (PC and phone, TH and EN). It runs only after W4 has installed the 11 migrations and rebuilt the web, because before that the current code would show broken screens on the demo DB. The manual then links its pictures.
+- Claude: when the draft is up, please look over the student and learning sections (POSN, Luau); nothing is needed now.
+Live: the demo is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026 (the 29 Sep build).
+Needs from you: nothing now.
