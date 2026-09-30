@@ -283,6 +283,13 @@ describe("the pending list's Retry in the class screen (ClassesTab; Claude 12:03
     expect(shown(page.heading())).toBe(true);
     expect(focused()).toBe('Teacher accounts summary');
   });
+  it('focus moved onto the Retry block while the list is read still counts as the Retry: the heading takes it when the list loads (wiring pin)', async () => {
+    await listThenFailure();
+    await press(page.retryButton());
+    await focusOn(page.retryBlock());
+    await answer(true);
+    expect(focused()).toBe('pending heading');
+  });
   it('a failed Retry leaves nothing waiting: a later read that loads the list does not pull focus to its heading', async () => {
     await listThenFailure();
     await press(page.retryButton());

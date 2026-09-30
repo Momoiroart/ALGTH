@@ -168,11 +168,11 @@ describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () =
   });
   it('the lost-phone help: an incident, the Owner told at once and what to say, this account paused until it has a new password, the class teacher kept for now (Claude 08:22, 09:59 P3 #6, 12:03 P3 #5)', () => {
     expect(opsEn.staffLostPhoneHelp).toBe('A lost phone is an incident (rule 36): pause the account and tell the Owner at once (when it was lost, when you '
-      + 'paused it, and whether the phone had a screen lock). Keep it paused until this account has a new password, and for at least an hour (see the '
-      + 'admin guide). Keep the class teacher for now.');
+      + 'paused it, and whether the phone had a screen lock). Keep it paused until this account has a new password, and for at least an hour after '
+      + 'that (see the admin guide). Keep the class teacher for now.');
     // Thai: what to tell the Owner follows 'แจ้ง…ว่า' (Claude's words, 09:59); the ending in Claude's words (12:03).
     expect(opsTh.staffLostPhoneHelp).toBe('โทรศัพท์หาย (เหตุการณ์ตามกฎข้อ 36): พักบัญชีและแจ้งเจ้าของโรงเรียนทันทีว่า หายเมื่อไร พักบัญชีเมื่อไร '
-      + 'และโทรศัพท์ตั้งล็อกหน้าจอไว้หรือไม่ พักบัญชีไว้จนกว่าบัญชีนี้จะมีรหัสผ่านใหม่ และพักไว้อย่างน้อย 1 ชั่วโมง (ดูคู่มือผู้ดูแล) '
+      + 'และโทรศัพท์ตั้งล็อกหน้าจอไว้หรือไม่ พักบัญชีไว้จนกว่าบัญชีนี้จะมีรหัสผ่านใหม่ และพักต่ออีกอย่างน้อย 1 ชั่วโมงหลังจากนั้น (ดูคู่มือผู้ดูแล) '
       + 'ตอนนี้ยังไม่ต้องเปลี่ยนครูของชั้นเรียน');
   });
   it("the staff 'Pause again' help: after a pause that reported a failure, or while the teacher can still sign in (Claude 12:03 P3 #7)", () => {

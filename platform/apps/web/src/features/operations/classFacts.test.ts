@@ -226,7 +226,7 @@ describe('account_not_eligible wording (Claude 09:04 P3 #11)', () => {
 
 describe("staffAccountsHelp: the Owner's leaver exception (DATA_RULES 27, 30 Sep)", () => {
   it('reviews sent reports before the last day; on it the admin pauses and reassigns; then the 3-day exception, and the Owner told if still not done (Claude 12:03 P3 #6)', () => {
-    expect(opsEn.staffAccountsHelp).toBe('A teacher who leaves: ask them to report every class they taught, and review their sent reports before the last '
+    expect(opsEn.staffAccountsHelp).toBe('A teacher who leaves: ask them to report every class they taught. Review their sent reports before the last '
       + 'day. On their last day, pause the account, give each of their classes another teacher under Teacher and student assignments, and open each '
       + 'remaining meeting in the Calendar: Change this session, Teacher. A past meeting not yet reported goes to whoever taught it; if the leaver taught '
       + 'it and never reported it, tell the Owner. If a report was returned for changes, the account may stay open up to 3 days after the last day, only '
