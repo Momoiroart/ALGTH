@@ -266,7 +266,13 @@ begin
     v_room:=(slot->>'room_id')::uuid;
     continue when v_start<v_cutover;
     if d=any(p_skip_dates) then v_closed:=v_closed+1; continue; end if;
-    if exists(select 1 from public.sessions x where x.org_id=c.org_id and x.class_id=c.id and x.starts_at=v_start) then
+    -- A start that holds a meeting, or that a meeting of this class was moved away from (by its teacher through
+    -- move_my_session, or an admin through update_session): a second generation of the window never makes it again,
+    -- so a moved meeting is not recreated, reported twice and paid twice (Claude 30 Sep 08:22, K18).
+    if exists(select 1 from public.sessions x where x.org_id=c.org_id and x.class_id=c.id and x.starts_at=v_start)
+       or exists(select 1 from public.sessions x join public.audit_log a on a.org_id=x.org_id and a.entity='sessions'
+         and a.entity_id=x.id::text and a.action in ('session.moved','session.rescheduled')
+        where x.org_id=c.org_id and x.class_id=c.id and (a.detail->>'from')::timestamptz=v_start) then
      v_skipped:=v_skipped+1; continue; end if;
     v_type:=null; v_other:=null;
     if v_room is not null and not exists(select 1 from public.rooms r where r.id=v_room and r.org_id=c.org_id and r.active) then

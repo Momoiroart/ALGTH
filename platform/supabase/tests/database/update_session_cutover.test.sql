@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(7);
+select plan(9);
 
 -- Relief (Claude 30 Sep 03:13, e92ae0a P3 #5): an admin cannot move a meeting to before the cutover line T. Seed
 -- people: 1 admin A (+teacher), 2 teacher A. A synthetic class and meetings of teacher A; everything rolls back.
@@ -31,6 +31,13 @@ select throws_ok($$select public.update_session('00000000-0000-4000-8000-0000000
 select throws_ok($$select public.update_session('00000000-0000-4000-8000-000000000d22','2026-10-02 10:00+07','2026-10-02 11:30+07',null,null)$$,
  '22023','Meeting before cutover','a meeting before T cannot be moved later to another time still before T');
 reset role;
+-- Every changed start is recorded, from and to (Claude 30 Sep 08:22): the generator and a teacher's 7 days read it.
+select is((select array_agg(array[(detail->>'from')::timestamptz,(detail->>'to')::timestamptz]::text order by id) from public.audit_log
+  where action='session.rescheduled' and entity='sessions' and entity_id='00000000-0000-4000-8000-000000000d21'),
+ array[array['2026-10-08 10:00+07'::timestamptz,'2026-10-06 00:00+07']::text,array['2026-10-06 00:00+07'::timestamptz,'2026-10-09 17:00+07']::text],
+ 'each changed start is recorded as session.rescheduled, from and to; refused moves record nothing');
+select is((select count(*)::integer from public.audit_log where action='session.rescheduled' and entity_id='00000000-0000-4000-8000-000000000d22'),0,
+ 'a correction that keeps the start records none');
 
 select * from finish();
 rollback;

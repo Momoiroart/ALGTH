@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(35);
+select plan(46);
 
 -- R-M (MIGRATION_PLAN 7.4): a teacher moves their own meeting. Seed people: 1 admin A (+teacher), 2 teacher A. Synthetic
 -- classes of teacher A (F11 active, F12 archived) and their meetings (..0f..); the cutover line T is Tue 6 Oct 00:00
@@ -11,7 +11,8 @@ insert into public.ops_settings(org_id,cutover_at,imports_enabled,pay_locks_enab
 values('11111111-1111-4111-8111-111111111111','2026-10-06 00:00+07',false,false);
 insert into public.classes(id,org_id,name,teacher_id,status) values
  ('00000000-0000-4000-8000-000000000f11','11111111-1111-4111-8111-111111111111','Test Class F11','00000000-0000-4000-8000-000000000002','active'),
- ('00000000-0000-4000-8000-000000000f12','11111111-1111-4111-8111-111111111111','Test Class F12','00000000-0000-4000-8000-000000000002','archived');
+ ('00000000-0000-4000-8000-000000000f12','11111111-1111-4111-8111-111111111111','Test Class F12','00000000-0000-4000-8000-000000000002','archived'),
+ ('00000000-0000-4000-8000-000000000f13','11111111-1111-4111-8111-111111111111','Test Class F13','00000000-0000-4000-8000-000000000002','paused');
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,status,cancel_reason)
 select ('00000000-0000-4000-8000-000000000'||id)::uuid,'11111111-1111-4111-8111-111111111111',('00000000-0000-4000-8000-000000000'||cls)::uuid,
  ('00000000-0000-4000-8000-00000000000'||who)::uuid,starts::timestamptz,starts::timestamptz+minutes*interval '1 minute',status,
@@ -21,12 +22,17 @@ from (values ('f21','f11','2','2026-10-08 10:00+07',90,'scheduled'),('f22','f11'
  ('f25','f11','2','2026-10-20 10:00+07',60,'scheduled'),('f26','f11','2','2026-10-07 10:00+07',60,'scheduled'),
  ('f27','f11','2','2026-10-12 10:00+07',60,'scheduled'),('f28','f11','2','2026-10-07 18:00+07',60,'scheduled'),
  ('f29','f11','1','2026-10-13 10:00+07',60,'scheduled'),('f30','f11','2','2026-10-11 10:00+07',60,'scheduled'),
- ('f31','f11','2','2026-10-05 10:00+07',60,'scheduled'),('f32','f12','2','2026-10-11 15:00+07',60,'scheduled')) t(id,cls,who,starts,minutes,status);
--- f23: the teacher's submitted report; f30: an approved one; f29 (admin A's meeting of F11): class teacher A's TA report.
+ ('f31','f11','2','2026-10-05 10:00+07',60,'scheduled'),('f32','f12','2','2026-10-11 15:00+07',60,'scheduled'),
+ ('f40','f11','2','2026-10-06 16:00+07',60,'scheduled'),('f43','f13','2','2026-10-13 16:00+07',60,'scheduled'),
+ ('f44','f11','2','2026-10-09 16:00+07',60,'scheduled'),('f45','f11','2','2026-10-10 12:00+07',60,'scheduled')) t(id,cls,who,starts,minutes,status);
+-- f23: the teacher's submitted report; f30: an approved one; f29 (admin A's meeting of F11): class teacher A's TA report;
+-- f44: a returned report; f45: a draft.
 insert into public.teaching_logs(org_id,session_id,author_id,status,submitted_at,is_ta) values
  ('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000f23','00000000-0000-4000-8000-000000000002','submitted',now(),false),
  ('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000f30','00000000-0000-4000-8000-000000000002','approved',now(),false),
- ('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000f29','00000000-0000-4000-8000-000000000002','submitted',now(),true);
+ ('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000f29','00000000-0000-4000-8000-000000000002','submitted',now(),true),
+ ('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000f44','00000000-0000-4000-8000-000000000002','rejected',now(),false),
+ ('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000f45','00000000-0000-4000-8000-000000000002','draft',null,false);
 insert into public.pay_periods(org_id,start_date,end_date,payday,locked_at)
 values('11111111-1111-4111-8111-111111111111','2026-10-16','2026-10-31','2026-11-01',now());
 
@@ -106,6 +112,45 @@ select throws_ok($$select public.move_my_session(null,'2026-10-07 11:00+07')$$,'
 select throws_ok($$select public.move_my_session('00000000-0000-4000-8000-000000000f26',null)$$,'22023','Invalid move','a missing start is refused');
 reset role;
 
+-- 4b. Claude 30 Sep 08:22: a paused class's meeting moves; the admin's reschedule is the new plan for the 7 days; a
+-- returned or draft report moves with its meeting and keeps its status.
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+set local role authenticated;
+select lives_ok($$select public.move_my_session('00000000-0000-4000-8000-000000000f43','2026-10-14 16:00+07')$$,'a meeting of a paused class moves');
+select lives_ok($$select public.move_my_session('00000000-0000-4000-8000-000000000f40','2026-10-07 16:00+07')$$,'the teacher moves F40 a day on');
+reset role;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+select lives_ok($$select public.update_session('00000000-0000-4000-8000-000000000f40','2026-10-08 16:00+07','2026-10-08 17:00+07',null,null)$$,
+ 'an admin reschedules F40 to 8 October');
+reset role;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+set local role authenticated;
+select lives_ok($$select public.move_my_session('00000000-0000-4000-8000-000000000f40','2026-10-15 16:00+07')$$,
+ 'after the reschedule the 7 days count from the admin''s 8 October (9 days from the first planned start)');
+select throws_ok($$select public.move_my_session('00000000-0000-4000-8000-000000000f40','2026-10-15 16:01+07')$$,
+ '22023','Move too far','and 7 days and 1 minute past the admin''s start is too far');
+reset role;
+-- A second reschedule: the newest one is the plan, so 15 October 16:01 (7 days and 1 minute from the first) now moves.
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+select lives_ok($$select public.update_session('00000000-0000-4000-8000-000000000f40','2026-10-13 16:00+07','2026-10-13 17:00+07',null,null)$$,
+ 'an admin reschedules F40 again, to 13 October');
+reset role;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+set local role authenticated;
+select lives_ok($$select public.move_my_session('00000000-0000-4000-8000-000000000f40','2026-10-15 16:01+07')$$,
+ 'the 7 days now count from the newest reschedule (13 October)');
+select lives_ok($$select public.move_my_session('00000000-0000-4000-8000-000000000f44','2026-10-10 16:00+07')$$,'a meeting with a returned report moves');
+select lives_ok($$select public.move_my_session('00000000-0000-4000-8000-000000000f45','2026-10-11 12:00+07')$$,'a meeting with a draft moves');
+reset role;
+select is((select array_agg(l.status order by l.session_id) from public.teaching_logs l
+  where l.session_id in ('00000000-0000-4000-8000-000000000f44','00000000-0000-4000-8000-000000000f45')),array['rejected','draft'],
+ 'the returned report and the draft stay with their meetings, unchanged');
+select is((select array_agg(to_char(starts_at at time zone 'Asia/Bangkok','MM-DD HH24:MI') order by id) from public.sessions
+  where id in ('00000000-0000-4000-8000-000000000f40','00000000-0000-4000-8000-000000000f43','00000000-0000-4000-8000-000000000f44',
+   '00000000-0000-4000-8000-000000000f45')),array['10-15 16:01','10-14 16:00','10-10 16:00','10-11 12:00'],'each moved meeting has its new start');
+
 -- 5. Only an active teacher, and only the meeting's own: the admin (also a teacher) cannot move teacher A's meeting,
 -- and admin A cannot move their own meeting once class teacher A has sent a TA report for it.
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
@@ -132,7 +177,7 @@ select is((select array_agg(starts_at order by id) from public.sessions where id
   '00000000-0000-4000-8000-000000000f29','00000000-0000-4000-8000-000000000f31','00000000-0000-4000-8000-000000000f32')),
  array['2026-10-07 10:00+07','2026-10-13 10:00+07','2026-10-05 10:00+07','2026-10-11 15:00+07']::timestamptz[],
  'the refused moves changed nothing');
-select is((select count(*)::integer from public.audit_log where action='session.moved'),3,'and recorded none: 3 rows, one per real move');
+select is((select count(*)::integer from public.audit_log where action='session.moved'),9,'and recorded none: 9 rows, one per real move');
 
 select * from finish();
 rollback;
