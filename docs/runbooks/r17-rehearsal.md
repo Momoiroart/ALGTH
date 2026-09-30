@@ -21,9 +21,14 @@ it. Agents never hold the TEST project's database password or a CLI token; they 
 - No REAL-DATA WINDOW is open: in TEAM_CHAT, the last OPEN has its CLOSED (DATA_RULES rule 21).
 - Type the credentials at every prompt. Never pipe them in, and never put them on a command line or in an env var.
 - E1-E4 and G1: go/no-go 1 needs them tested in every database that holds a no-login pupil, and TEST holds some from
-  section 3 on. TEST runs the reviewed commit (the check above), whose Edge tests and pgTAP cover them. On TEST
-  itself, section 4's spot check shows the site side: a no-login pupil shows "No login", with no reset, invite,
-  freeze or pause.
+  section 3 on. Before section 1, run the live check on TEST (it asks for the rehearsal admin's email and password):
+  ```powershell
+  node scripts/migration/cli.ts nologin-check --target test
+  ```
+  It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending stops the rehearsal: post the
+  output to the team, and do not run it again. E3 and E4 are covered by the reviewed commit's Edge tests, because
+  trying them live would make a login if they were broken. Section 4's spot check shows the site side: a no-login
+  pupil shows "No login", with no reset, invite, freeze or pause.
 - The repo-root `.env` holds the `TEST_` URL and publishable key. `--target test` reads them.
 - The rehearsal admin's email and password are in the password manager. They are synthetic and never reused.
 - A timer. The timed run is Monday's part: sections 2 and 3, from the dump command to the health line. Go/no-go 1

@@ -77,6 +77,13 @@ node scripts/real-data-stack.mjs check
 - **RD2 starts from an empty database:**
   - `node scripts/real-data-stack.mjs rebuild` dumps first, then asks you to type REBUILD.
   - Then run bootstrap and admin again.
+- **Before the first apply on a new database** (RD1, and RD2 after the rebuild): E1, E2 and G1 must be tested live
+  before the database holds its first no-login pupil (go/no-go 1). It asks for the admin's email and password:
+  ```powershell
+  node scripts/migration/cli.ts nologin-check --target real-data
+  ```
+  It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending: no apply in this window.
+  Post the output to the team, and do not run it again.
 
 Project again with the same exports (RD2: add `--previous D:\algth-realdata\migration\<RD1 run>`, so the admin's
 decisions carry over), then apply one step at a time. Each step asks for the admin's email and password, and prints
