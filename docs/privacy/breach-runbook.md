@@ -17,7 +17,7 @@ When unsure, treat it as an incident and tell the Owner.
 
 ## First hour
 1. **Stop.** Do not repeat the value: do not forward, screenshot, quote or paste it anywhere, including into an agent session.
-2. **Tell the Owner at once:** 092 753 5000. An agent posts a one-line alert in TEAM_CHAT with no value, then stops the task.
+2. **Tell the Owner at once:** [Owner's direct phone for incidents]. (092 753 5000 is the branch's public number.) An agent posts a one-line alert in TEAM_CHAT with no value, then stops the task.
 3. **Remove it** (containment table below).
 4. **Start the incident log.** Note the time the school learned of it: the 72-hour period runs from then (adviser question 11).
 
@@ -31,7 +31,7 @@ Kept by the Owner in [private log folder in D:/algth-realdata], never in the rep
 | What | Kind of data and counts only, for example "display names of 1 class, <5 pupils". No values |
 | Where | Git, chat, screenshot, log, test, transcript, device, card, credential, provider |
 | Who | Who found it; who may have seen it; who handled it |
-| Containment | What was removed, reset, frozen or rotated, and when |
+| Containment | What was removed, reset, paused or rotated, and when |
 | Decision | PDPC office notified or not; people affected told or not; the reasons; who decided and when |
 | Follow-up | What changes so it does not happen again; date closed |
 
@@ -43,21 +43,21 @@ Kept by the Owner in [private log folder in D:/algth-realdata], never in the rep
 | Screenshot or photo | Delete it from the device, its cloud photo backup and every chat it went to | The person, Owner |
 | Log, test, fixture, review pack | Delete the file or the lines; re-run the canary test where one exists | Agent, Owner |
 | Agent tool output or transcript | Delete the local transcript (`~/.claude/projects/...`, Codex session files) and log the incident | Owner |
-| Lost phone or PC | An admin freezes the account the same day and signs out its sessions; the Owner decides about a remote wipe | Admin, Owner |
-| Lost card, or card seen by others | Reset the password and make a new card in person; shred the old card if it turns up | Admin |
+| Lost phone or PC | A teacher's account, in this order: an admin pauses it the same day ("Pause account"; "Pause again" if the pause reports a failure). While it is paused, the admin gives a "New card" in person. The admin resumes it ("Resume account") at least 1 hour after the New card. An admin's account: only the Owner, in the Supabase dashboard. The Owner decides about a remote wipe | Admin, Owner |
+| Lost card, or card seen by others | Give a "New card" in person (the old password stops working); shred the old card if it turns up | Admin |
 | Original or derived export leaked | Reset every LINE and LMS group invite link it holds | Owner, admins |
 | Leaked password, key or token | See "Link and credential resets" | Owner, admin |
 | Breach at Supabase or Netlify | Get the provider's details (under the DPA or terms); log it; make the 72-hour decision | Owner |
 
-After go-live (6-19 Oct), if platform data leaked, the Owner also considers rollback, and staff access is frozen (MIGRATION_PLAN section 9).
+After go-live (6-19 Oct), if platform data leaked, the Owner also considers rollback, and staff accounts are paused (MIGRATION_PLAN section 9).
 
 ## Link and credential resets
 | What leaked | Reset | Who |
 | --- | --- | --- |
 | LINE or LMS group invite links (in an original or a derived export) | Reset every link the file holds; note the count | Owner, group admins |
-| A teacher's password or card | Freeze the account or reset it; sign out its sessions; hand over a new card in person | Admin |
+| A teacher's password or card | Pause the account ("Pause again" on a failure); give a "New card" in person while it is paused (the old password stops working and every device is signed out); resume it at least 1 hour after the New card | Admin |
 | An admin's password or MFA device | Change the password (16+ characters from a password manager); re-enrol MFA; sign out sessions; review the audit log since the leak | Owner |
-| Production keys (for example the service-role key) | Freeze the affected accounts, sign out their sessions and rotate the keys. The key never lives on the school PC, in env files or on Netlify | Owner only |
+| Production keys (for example the service-role key) | Pause the affected accounts, sign out their sessions and rotate the keys. The key never lives on the school PC, in env files or on Netlify | Owner only |
 | Supabase or Netlify CLI token | `supabase logout`, `netlify logout`, revoke the token in the dashboard, check that `supabase projects list` fails | Owner only |
 | The hashing key for `person_refs` | Tell the Owner; plan a re-key with a reviewed script [open] | Owner, Claude, Relief |
 
@@ -85,9 +85,9 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 > **เรื่อง** แจ้งเหตุการละเมิดข้อมูลส่วนบุคคล
 > **เรียน** สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล
 >
-> Algorithmics Thailand ในฐานะผู้ควบคุมข้อมูลส่วนบุคคล ขอแจ้งเหตุการละเมิดข้อมูลส่วนบุคคลตามมาตรา 37 (4) แห่งพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 โดยมีรายละเอียดดังนี้
+> [registered legal name th/en (and registration number)] ซึ่งดำเนินกิจการภายใต้ชื่อ Algorithmics Thailand ในฐานะผู้ควบคุมข้อมูลส่วนบุคคล ขอแจ้งเหตุการละเมิดข้อมูลส่วนบุคคลตามมาตรา 37 (4) แห่งพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 โดยมีรายละเอียดดังนี้
 >
-> 1. ผู้ควบคุมข้อมูลส่วนบุคคล: Algorithmics Thailand ที่อยู่ แอมพาร์ค จุฬา (I'm Park Chula) 353 Soi Chula 9 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330
+> 1. ผู้ควบคุมข้อมูลส่วนบุคคล: [registered legal name th/en (and registration number)] ซึ่งดำเนินกิจการภายใต้ชื่อ Algorithmics Thailand ที่อยู่ เลขที่ 353 โครงการแอมพาร์ค จุฬา (I'm Park Chula) ชั้น 2 ซอยจุฬาฯ 9 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330
 > 2. ผู้ประสานงาน: [Owner's name and title] โทรศัพท์ 092 753 5000 อีเมล [privacy contact email]
 > 3. เจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคล: [DPO]
 > 4. วันและเวลาที่เกิดเหตุ: {วันเวลา หรือช่วงเวลาที่คาดว่าเกิดเหตุ}
@@ -96,7 +96,7 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 > 7. ข้อมูลส่วนบุคคลที่เกี่ยวข้อง: {ประเภทข้อมูล เช่น ชื่อที่แสดงของนักเรียน คลาสที่เรียน การเข้าเรียน ความเห็นของครู อีเมลเข้าสู่ระบบของครู}
 > 8. จำนวนเจ้าของข้อมูลที่ได้รับผลกระทบโดยประมาณ: ครูและเจ้าหน้าที่ {จำนวน} คน นักเรียนซึ่งเป็นผู้เยาว์ {จำนวน} คน
 > 9. ผลกระทบที่อาจเกิดขึ้นต่อเจ้าของข้อมูล: {ความเสี่ยง}
-> 10. มาตรการที่ดำเนินการแล้วเพื่อระงับหรือลดผลกระทบ: {สิ่งที่ลบ รีเซ็ต ระงับ หรือเปลี่ยนกุญแจ พร้อมวันเวลา}
+> 10. มาตรการที่ดำเนินการแล้วเพื่อระงับหรือลดผลกระทบ: {สิ่งที่ลบ รีเซ็ต พักบัญชี หรือเปลี่ยนกุญแจ พร้อมวันเวลา}
 > 11. มาตรการที่จะดำเนินการต่อไป รวมถึงการแจ้งเจ้าของข้อมูล: {รายละเอียด}
 > 12. ผู้ประมวลผลข้อมูลส่วนบุคคลที่เกี่ยวข้อง (ถ้ามี): {ชื่อผู้ให้บริการ}
 > 13. เหตุผลกรณีแจ้งเกินกว่า 72 ชั่วโมงนับแต่ทราบเหตุ (ถ้ามี): {เหตุผล}
@@ -112,9 +112,9 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 > **Subject:** Notification of a personal data breach
 > **To:** Office of the Personal Data Protection Committee
 >
-> Algorithmics Thailand, as data controller, notifies a personal data breach under s.37(4) of the Personal Data Protection Act B.E. 2562:
+> [registered legal name th/en (and registration number)], trading as Algorithmics Thailand, as data controller, notifies a personal data breach under s.37(4) of the Personal Data Protection Act B.E. 2562:
 >
-> 1. Controller: Algorithmics Thailand, I'm Park Chula, 353 Soi Chula 9, Wang Mai, Pathum Wan, Bangkok 10330
+> 1. Controller: [registered legal name th/en (and registration number)], trading as Algorithmics Thailand, I'm Park Chula, 353 Soi Chula 9, Wang Mai, Pathum Wan, Bangkok 10330
 > 2. Contact: [Owner's name and title], 092 753 5000, [privacy contact email]
 > 3. Data protection officer: [DPO]
 > 4. Date and time of the incident: {date and time, or the likely period}
@@ -123,7 +123,7 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 > 7. Personal data involved: {categories, for example pupils' display names, classes, attendance, teacher comments, teachers' login emails}
 > 8. Approximate number of people affected: staff {number}; pupils, who are minors, {number}
 > 9. Likely effect on them: {risk}
-> 10. Steps already taken to stop or limit it: {what was removed, reset, frozen or rotated, with times}
+> 10. Steps already taken to stop or limit it: {what was removed, reset, paused or rotated, with times}
 > 11. Next steps, including telling the people affected: {details}
 > 12. Processor involved, if any: {provider}
 > 13. If notified more than 72 hours after the school learned of it, the reason: {reason}
@@ -169,11 +169,11 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 ### Template 3. People affected: staff
 **ไทย**
 > **เรื่อง** แจ้งเหตุเกี่ยวกับข้อมูลส่วนบุคคลของท่าน
-> **เรียน** {ชื่อที่แสดง}
+> **เรียน** คุณ{ชื่อ}
 >
 > โรงเรียนขอเรียนแจ้งว่า เมื่อวันที่ {วันที่} ได้เกิดเหตุ {อธิบายเหตุการณ์} ซึ่งเกี่ยวข้องกับข้อมูลของท่าน ได้แก่ {ประเภทข้อมูล}
 >
-> โรงเรียนได้{สิ่งที่ดำเนินการแล้ว เช่น ระงับบัญชีชั่วคราว ให้ออกจากระบบทุกอุปกรณ์ หรือรีเซ็ตรหัสผ่าน} และจะ{สิ่งที่จะดำเนินการต่อ}
+> โรงเรียนได้{สิ่งที่ดำเนินการแล้ว เช่น พักบัญชีของท่านไว้ก่อน หรือออกบัตรใหม่ให้ท่าน ซึ่งทำให้รหัสผ่านเดิมใช้ไม่ได้และออกจากระบบในทุกอุปกรณ์} และจะ{สิ่งที่จะดำเนินการต่อ}
 >
 > สิ่งที่ขอให้ท่านดำเนินการ: {เช่น รับบัตรเข้าระบบใบใหม่ด้วยตนเองที่สาขา แล้วตั้งรหัสผ่านใหม่ และหากท่านใช้รหัสผ่านเดียวกันกับบริการอื่น โปรดเปลี่ยนรหัสผ่านของบริการนั้นด้วย}
 >
@@ -186,11 +186,11 @@ Fields in {braces} are filled for each incident, offline, by the Owner; [bracket
 **English**
 > **Subject:** An incident involving your personal data
 >
-> Dear {display name},
+> Dear {name},
 >
 > On {date} {what happened}. It involved your {categories of data}.
 >
-> We have {what was done, for example frozen the account for now, signed it out on every device, reset the password}, and we will {next steps}.
+> We have {what was done, for example paused your account for now, or made you a new card, so the old password stops working and every device is signed out}, and we will {next steps}.
 >
 > Please {what the person should do, for example collect a new sign-in card in person at your branch and set a new password; if you used the same password elsewhere, change it there too}.
 >

@@ -23,7 +23,7 @@ For requests to see, correct or delete a person's data, and for objection, restr
 1. **Receive (day 0).** Give the request a number in the one format the platform accepts, DR-YYYY-NNN (DR-2026-001, DR-2026-002, ...). A pupil purge made for a request carries this number; an undo carries none. In the private request log write: number, date received, due date (day 0 + 30), type, who asked (for a pupil: the parent's or guardian's relationship to the child), how they asked, the identity check, actions, reply date.
 2. **Acknowledge** with template A.
 3. **Check identity** by [identity check for requests]. Staff: from their login email, or in person. Parents: the adviser confirms how to check that they are the child's parent or guardian (adviser question 6). If identity cannot be confirmed, tell the requester what is needed.
-4. **Find the records.** The admin finds the person in the admin screens. For a pupil's deletion, the Owner finds the pupil's profile ID (a UUID) on this PC only, for example in the Supabase dashboard: Table Editor, table `profiles`, filter by the display name, and take the `id` of the row whose status is `roster_only`. If more than one pupil has that name, match the class in `class_members` (`student_id`, `class_id`). The ID goes only into the private request log; no agent ever sees it.
+4. **Find the records.** The admin finds the person in the admin screens. For a pupil's deletion, the Owner finds the pupil's profile ID (a UUID) on the school PC only, for example in the Supabase dashboard: Table Editor, table `profiles`, filter by the display name, and take the `id` of the row whose status is `roster_only`. If more than one pupil has that name, match the class in `class_members` (`student_id`, `class_id`). The ID goes only into the private request log; no agent ever sees it.
 5. **Act** by type (below).
 6. **Check every place** in "Where a person's data can remain".
 7. **Reply** with template B, C or D through [approved channel for replies and copies]; log the date.
@@ -56,7 +56,7 @@ The admin corrects the record in the admin UI (for example a display name). The 
    - `error usage`: the ID or the request number is malformed. Nothing was sent. Check both and run the line again.
    - `purge.failed 1`: run the same line again. If it fails again, check that the ID is the pupil's (status `roster_only`), then tell the agents the count lines only.
    - Send template C only after the command reports the pupil removed (`purge.removed 1`).
-3. The admin checks free text for the pupil's name: class report notes (`teaching_logs.note`), other pupils' attendance comments, teacher notes and cancellation or review reasons.
+3. The admin checks free text for the pupil's name: the "Note for the school" in class reports (บันทึกถึงโรงเรียน, `teaching_logs.note`), the "Comments on pupils" about other pupils (ความเห็นรายบุคคล), teacher notes and cancellation or review reasons.
    - Text that can still be edited (a draft or rejected report) is edited now.
    - In week 1, text in an approved report, a teacher note or the audit log cannot be edited by anyone: approved reports are locked, teacher notes have no edit, and the audit log is append-only.
    - Record where each such text is in the private request log (record IDs only). Remove it when the redaction tool exists [redaction tool: Claude's decision on R15b #4 (a)]. The reply follows adviser question 18.
@@ -66,12 +66,12 @@ The admin corrects the record in the admin UI (for example a display name). The 
 
 ### Deletion: staff (week 1)
 The full staff purge does not exist until Phase 2. Until then:
-1. The admin freezes the account (freeze-account, E1: the status first, then the ban; an audit row records who did it).
+1. The admin pauses the account ("Pause account", พักบัญชี; "Pause again" if the pause reports a failure). E1 `freeze-account` sets the status first, then the ban, and an audit row records who did it.
 2. The Owner decides what happens next and when, including what must be kept for pay (retention T1; adviser question 10).
 3. Reply with template D. Re-open the request when the full purge exists.
 
 ### Objection, restriction, portability
-The Owner decides with the adviser and records the decision and the reasons in the request log. Week-1 options: restriction of a staff account = freeze; for a pupil, [adviser: for example removal from the roster] (adviser question 17); portability = the access copy in a common format such as CSV.
+The Owner decides with the adviser and records the decision and the reasons in the request log. Week-1 options: restriction of a staff account = pause the account; for a pupil, [adviser: for example removal from the roster] (adviser question 17); portability = the access copy in a common format such as CSV.
 
 ## Where a person's data can remain (rule 31)
 | Place | What happens | Who |
@@ -96,16 +96,16 @@ The Owner decides with the adviser and records the decision and the reasons in t
 
 **Known gaps:**
 - The originals are kept (T8) and the purge deletes the person's keyed-hash refs. A later load from the originals (for example the Phase 2 history) could bring a purged pupil back. Adviser question 15 asks how to prevent that.
-- The real-data DB on this PC may still hold the pupil from the dry runs, under a different profile ID, and it has no dashboard to find that ID. The Owner decides whether to rebuild it empty, or to purge the pupil there too (the step 2 line with `--target real-data`; no allow-production line).
+- The real-data DB on the school PC may still hold the pupil from the dry runs, under a different profile ID, and it has no dashboard to find that ID. The Owner decides whether to rebuild it empty, or to purge the pupil there too (the step 2 line with `--target real-data`; no allow-production line).
 
 ## Reply templates
-Fields in {braces} are filled for each request, offline, by the Owner. [Brackets] are filled once for the pack.
+Fields in {braces} are filled for each request, offline, by the Owner. [Brackets] are filled once for the pack. In template A, keep {ของบุตรหลาน} and "your child's" only for a parent's request. Every template is signed Algorithmics Thailand.
 
 ### A. Acknowledgement
 **ไทย**
 > เรียน {ชื่อผู้ยื่นคำขอ}
 >
-> โรงเรียนได้รับคำขอเกี่ยวกับข้อมูลส่วนบุคคลของท่านแล้วเมื่อวันที่ {วันที่ได้รับ} (เลขที่คำขอ {DR number}) โรงเรียนจะดำเนินการและแจ้งผลให้ท่านทราบภายในวันที่ {วันครบกำหนด} หากต้องการข้อมูลเพิ่มเติมเพื่อยืนยันตัวตน โรงเรียนจะติดต่อท่านอีกครั้ง
+> โรงเรียนได้รับคำขอเกี่ยวกับข้อมูลส่วนบุคคล{ของบุตรหลาน}ของท่านแล้วเมื่อวันที่ {วันที่ได้รับ} (เลขที่คำขอ {DR number}) โรงเรียนจะดำเนินการและแจ้งผลให้ท่านทราบภายในวันที่ {วันครบกำหนด} หากต้องการข้อมูลเพิ่มเติมเพื่อยืนยันตัวตน โรงเรียนจะติดต่อท่านอีกครั้ง
 >
 > ขอแสดงความนับถือ
 > [Owner's name and title]
@@ -114,7 +114,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 **English**
 > Dear {requester's name},
 >
-> We received your request about personal data on {date received} (request number {DR number}). We will act on it and reply by {due date}. If we need anything more to confirm your identity, we will contact you.
+> We received your request about {your / your child's} personal data on {date received} (request number {DR number}). We will act on it and reply by {due date}. If we need anything more to confirm your identity, we will contact you.
 >
 > Yours sincerely,
 > [Owner's name and title], Algorithmics Thailand
@@ -127,6 +127,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 >
 > ขอแสดงความนับถือ
 > [Owner's name and title]
+> Algorithmics Thailand
 
 **English**
 > Dear {requester's name},
@@ -134,7 +135,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 > Under request {DR number}, we have {attached a copy of the data / corrected the data as you asked}. If you have questions, contact 092 753 5000 or [privacy contact email]. If you think we have not handled this correctly, you may complain to the PDPC Office: [PDPC office contact channel].
 >
 > Yours sincerely,
-> [Owner's name and title]
+> [Owner's name and title], Algorithmics Thailand
 
 ### C. Done: a pupil's data deleted
 **ไทย**
@@ -144,6 +145,7 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 >
 > ขอแสดงความนับถือ
 > [Owner's name and title]
+> Algorithmics Thailand
 
 **English**
 > Dear {parent's name},
@@ -151,21 +153,22 @@ Fields in {braces} are filled for each request, offline, by the Owner. [Brackets
 > Under request {DR number}, on {date} we deleted {pupil's display name}'s record, and the data linked to it, from the school's web platform. {If every class your child was in had more than one pupil:} Class reports keep only the class's total attendance count for each lesson, which does not identify your child. {If your child was ever the only pupil in a class, use this instead:} Class reports keep the attendance count for each lesson. In a class where your child was the only pupil, these counts still show when your child attended. [adviser question 18: why the school keeps these counts, or that it has removed them] {Only if step 3 found text that cannot be edited yet: A teacher's note in a class report that mentions your child will be removed by {date} [wording per adviser question 18].} System backups expire and delete themselves within {number of days}. For the school's old system: {decision}.
 >
 > Yours sincerely,
-> [Owner's name and title]
+> [Owner's name and title], Algorithmics Thailand
 
-### D. Staff deletion request: account frozen
+### D. Staff deletion request: account paused
 **ไทย**
-> เรียน {ชื่อที่แสดง}
+> เรียน คุณ{ชื่อ}
 >
-> ตามคำขอเลขที่ {DR number} โรงเรียนได้ระงับบัญชีของท่านแล้วเมื่อวันที่ {วันที่} จึงไม่มีผู้ใดใช้บัญชีดังกล่าวได้ ขณะนี้เครื่องมือลบข้อมูลของบุคลากรยังไม่พร้อมใช้งาน โรงเรียนจึงยังเก็บข้อมูลของท่านไว้ในระหว่างนี้ [Owner's name and title] ได้พิจารณาแล้วว่า {ผลการพิจารณา เช่น จะลบข้อมูลเมื่อเครื่องมือพร้อมใช้งาน ยกเว้นข้อมูลค่าสอนที่ต้องเก็บไว้ถึงวันที่ ...} หากท่านมีข้อสงสัย โปรดติดต่อ 092 753 5000 หรือ [privacy contact email]
+> ตามคำขอเลขที่ {DR number} โรงเรียนได้พักบัญชีของท่านแล้วเมื่อวันที่ {วันที่} จึงไม่มีผู้ใดใช้บัญชีดังกล่าวได้ ขณะนี้เครื่องมือลบข้อมูลของบุคลากรยังไม่พร้อมใช้งาน โรงเรียนจึงยังเก็บข้อมูลของท่านไว้ในระหว่างนี้ [Owner's name and title] ได้พิจารณาแล้วว่า {ผลการพิจารณา เช่น จะลบข้อมูลเมื่อเครื่องมือพร้อมใช้งาน ยกเว้นข้อมูลค่าสอนที่ต้องเก็บไว้ถึงวันที่ ...} หากท่านมีข้อสงสัย โปรดติดต่อ 092 753 5000 หรือ [privacy contact email]
 >
 > ขอแสดงความนับถือ
 > [Owner's name and title]
+> Algorithmics Thailand
 
 **English**
-> Dear {display name},
+> Dear {name},
 >
-> Under request {DR number}, we froze your account on {date}, so nobody can use it. The platform cannot yet fully delete staff records, so we keep your data for now. [Owner's name and title] has decided: {decision, for example: we will delete it when the tool is ready, except pay records, which we keep until ...}. If you have questions, contact 092 753 5000 or [privacy contact email].
+> Under request {DR number}, we paused your account on {date}, so nobody can use it. The platform cannot yet fully delete staff records, so we keep your data for now. [Owner's name and title] has decided: {decision, for example: we will delete it when the tool is ready, except pay records, which we keep until ...}. If you have questions, contact 092 753 5000 or [privacy contact email].
 >
 > Yours sincerely,
-> [Owner's name and title]
+> [Owner's name and title], Algorithmics Thailand

@@ -4,8 +4,11 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 
 > **Before sending (Owner; then delete this box and the status line).**
 > - Fill every [bracket]; see README for the list. The adviser confirms the lawful bases, the cross-border basis and the periods. The Owner approves the retention table first (DATA_RULES rule 30).
+> - Section 1: fill [registered legal name th/en (and registration number)], the Thai name in the Thai text and the English name in the English text. Algorithmics Thailand stays as the trading name.
+> - Section 1: keep the DPO line only if the adviser says the school needs a DPO (question 4); otherwise delete it.
+> - Section 3: delete the "[adviser confirms: s.23(2)]" mark once the adviser has confirmed that sentence (question 5).
 > - Send with Saturday 3 Oct's announcement, before any teacher account exists, together with `teacher-dos-and-donts.md`. Give it to the named admin before their production account is made.
-> - The card lines assume C4 (forced first password change). If C4 is cut, rewrite them (README, "Assumptions").
+> - The card lines rely on C4 (forced first password change), which ships (approved for W4).
 > - With Plan B, change the go-live date in both languages.
 
 ---
@@ -13,31 +16,33 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 ## ภาษาไทย
 
 ### ประกาศความเป็นส่วนตัวสำหรับครูและเจ้าหน้าที่
-**เรื่อง การเก็บและใช้ข้อมูลส่วนบุคคลของท่านในระบบบริหารการสอนของโรงเรียน**
+**เรื่อง การเก็บและใช้ข้อมูลส่วนบุคคลของท่านในระบบเว็บของโรงเรียน**
 
 เรียน คุณครูและเจ้าหน้าที่ทุกท่าน
 
 ตั้งแต่วันอังคารที่ 6 ตุลาคม 2569 เป็นต้นไป โรงเรียนจะย้ายงานตารางสอน ห้องเรียน รายงานการสอน และการบันทึกการเข้าเรียน จากชีตและแบบฟอร์ม Google เดิมมาไว้ในระบบเว็บของโรงเรียนเอง โรงเรียนจึงขอแจ้งให้ท่านทราบว่าจะเก็บข้อมูลส่วนบุคคลใดของท่าน ใช้เพื่อวัตถุประสงค์ใด ผู้ใดเข้าถึงได้ เก็บไว้ที่ใดและนานเท่าใด รวมทั้งสิทธิของท่านตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562
 
 #### 1. ผู้ควบคุมข้อมูลส่วนบุคคลและช่องทางติดต่อ
-Algorithmics Thailand ("โรงเรียน") ตั้งอยู่ที่ แอมพาร์ค จุฬา (I'm Park Chula) 353 Soi Chula 9 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330 เป็นผู้ควบคุมข้อมูลส่วนบุคคลตามประกาศนี้
+[registered legal name th/en (and registration number)] ซึ่งดำเนินกิจการภายใต้ชื่อ Algorithmics Thailand ("โรงเรียน") ตั้งอยู่ที่ เลขที่ 353 โครงการแอมพาร์ค จุฬา (I'm Park Chula) ชั้น 2 ซอยจุฬาฯ 9 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330 เป็นผู้ควบคุมข้อมูลส่วนบุคคลตามประกาศนี้
 
 หากท่านมีข้อสงสัยหรือประสงค์จะใช้สิทธิ โปรดติดต่อ [Owner's name and title] ผู้รับผิดชอบเรื่องข้อมูลส่วนบุคคลของโรงเรียน โทรศัพท์ 092 753 5000 อีเมล [privacy contact email]
+
+[DPO line, only if the school appoints a DPO (question 4):] เจ้าหน้าที่คุ้มครองข้อมูลส่วนบุคคล (DPO) ของโรงเรียน: [DPO]
 
 #### 2. ข้อมูลที่โรงเรียนเก็บในระบบ
 | ประเภทข้อมูล | รายละเอียด |
 | --- | --- |
 | บัญชีผู้ใช้ | อีเมลที่ใช้เข้าสู่ระบบ ชื่อที่แสดงในระบบ และบทบาท (ครูหรือผู้ดูแลระบบ) |
 | งานสอน | คลาสที่ท่านสอน ตารางสอน และห้องเรียน |
-| รายงานการสอน | จำนวนผู้เข้าเรียน บันทึกการสอน และความเห็นที่ท่านเขียนในรายงาน |
+| รายงานการสอน | จำนวนผู้เข้าเรียน บันทึกถึงโรงเรียน และความเห็นรายบุคคลที่ท่านเขียนในรายงาน |
 | ประมาณการค่าสอน | ตัวเลขที่ระบบคำนวณจากรายงานที่ได้รับอนุมัติแล้ว ใช้ตรวจสอบภายในเท่านั้น และยังไม่ใช่ยอดค่าสอนที่จ่ายจริงจนกว่าจะตรวจสอบเสร็จ |
 | บันทึกการดำเนินการ | บันทึกว่าใครทำอะไรและเมื่อใด (เก็บเฉพาะ ID และเวลา ไม่เก็บรหัสผ่าน) ได้แก่ การส่งรายงานการสอน การย้ายคาบเรียน และการเปลี่ยนรหัสผ่านของท่านเอง รวมทั้งสิ่งที่ผู้ดูแลระบบทำกับบัญชีของท่าน |
-| รหัสอ้างอิงจากระบบเดิม | รหัสใบสมัครของท่านในระบบเดิม ซึ่งโรงเรียนเก็บเฉพาะในรูปรหัสที่แปลงด้วยกุญแจลับแล้ว ไม่เก็บรหัสเดิม และมีเพียงผู้ดูแลระบบที่เห็นได้ |
+| รหัสอ้างอิงจากระบบเดิม | รหัสใบสมัครของท่านในระบบเดิม ซึ่งระบบเก็บเฉพาะในรูปรหัสที่แปลงด้วยกุญแจลับแล้ว ไม่เก็บรหัสเดิมไว้เลย และมีเพียงผู้ดูแลระบบที่เห็นได้ |
 | บันทึกการเข้าสู่ระบบและข้อมูลทางเทคนิค | เวลาเข้าสู่ระบบ และข้อมูลทางเทคนิค เช่น หมายเลข IP และประเภทเบราว์เซอร์ ซึ่งระบบและผู้ให้บริการบันทึกไว้เพื่อความปลอดภัย |
 
 โรงเรียน**ไม่**นำหมายเลขโทรศัพท์ อายุ ประวัติการศึกษา ข้อมูลบัญชีธนาคาร หรือที่อยู่ของท่านเข้าสู่ระบบนี้
 
-**บัตรเข้าระบบครั้งแรก** โรงเรียนจะพิมพ์รหัสผ่านชั่วคราวลงบัตร ใส่ซองปิดผนึก และมอบให้ท่านด้วยตนเองเท่านั้น โดยจะไม่ส่งทางข้อความหรือรูปถ่าย เมื่อเข้าสู่ระบบครั้งแรก ระบบจะให้ท่านตั้งรหัสผ่านใหม่ หลังจากนั้นไม่มีผู้ใดในโรงเรียนทราบรหัสผ่านของท่าน และขอให้ท่านทำลายบัตรทันที
+**บัตรเข้าระบบครั้งแรก** โรงเรียนจะพิมพ์รหัสผ่านชั่วคราวลงบัตร ใส่ซองปิดผนึก และมอบให้ท่านด้วยตนเองเท่านั้น โดยจะไม่ส่งทางข้อความหรือรูปถ่าย ท่านจะลงชื่อรับบัตรในรายชื่อผู้รับบัตร เมื่อเข้าสู่ระบบครั้งแรก ระบบจะให้ท่านตั้งรหัสผ่านใหม่ หลังจากนั้นไม่มีผู้ใดในโรงเรียนทราบรหัสผ่านของท่าน และขอให้ท่านทำลายบัตรทันที
 
 #### 3. วัตถุประสงค์และฐานทางกฎหมาย
 | วัตถุประสงค์ | ข้อมูลที่ใช้ | ฐานทางกฎหมาย |
@@ -49,7 +54,7 @@ Algorithmics Thailand ("โรงเรียน") ตั้งอยู่ท�
 | ย้ายข้อมูลจากระบบเดิมให้ถูกต้องและไม่ซ้ำซ้อน | อีเมล ชื่อที่แสดง รหัสอ้างอิงจากระบบเดิม | ประโยชน์โดยชอบด้วยกฎหมายของโรงเรียน (มาตรา 24 (5)) |
 | ดูแลความปลอดภัยของระบบ ตรวจสอบย้อนหลัง และแก้ปัญหาการใช้งาน | บันทึกการดำเนินการ บันทึกการเข้าสู่ระบบและข้อมูลทางเทคนิค | ประโยชน์โดยชอบด้วยกฎหมายของโรงเรียน (มาตรา 24 (5)) |
 
-อีเมลที่ใช้เข้าสู่ระบบและชื่อที่แสดงของท่านจำเป็นสำหรับบัญชีของท่าน หากไม่มีข้อมูลนี้ ท่านจะรายงานการสอนในระบบไม่ได้ และโรงเรียนจะจัดเตรียมค่าสอนของคลาสเหล่านั้นไม่ได้ [adviser confirms: s.23(2)]
+อีเมลที่ใช้เข้าสู่ระบบและชื่อที่แสดงของท่านจำเป็นสำหรับบัญชีของท่าน หากไม่มีข้อมูลนี้ ท่านจะรายงานคลาสที่สอนในระบบไม่ได้ และโรงเรียนจะจัดเตรียมค่าสอนของคลาสเหล่านั้นไม่ได้ [adviser confirms: s.23(2)]
 
 โรงเรียนไม่ขายข้อมูลของท่าน ไม่นำไปใช้เพื่อการตลาด และไม่ใช้การตัดสินใจโดยอัตโนมัติที่มีผลต่อท่าน การอนุมัติรายงานและการจ่ายค่าสอนพิจารณาโดยบุคคลเสมอ
 
@@ -73,10 +78,11 @@ Algorithmics Thailand ("โรงเรียน") ตั้งอยู่ท�
 | บันทึกการดำเนินการ | ตลอดอายุการใช้งานของระบบ (เก็บเฉพาะ ID และเวลา) |
 | บันทึกการเข้าสู่ระบบ | [Auth audit log retention] |
 | บัตรรหัสผ่านชั่วคราว | ทำลายหลังเข้าสู่ระบบครั้งแรก |
+| รายชื่อผู้รับบัตรที่ลงชื่อรับ | [handover list retention] |
 | ข้อมูลสำรองรายวันของ Supabase และบันทึกของผู้ให้บริการ | ลบออกเองตามรอบ (ข้อมูลสำรองรายวันเก็บ 7 วัน) |
 | สำเนาฐานข้อมูลที่โรงเรียนทำเอง | เก็บหมุนเวียน 14 วันล่าสุด และฉบับที่ทำไว้ก่อนการนำเข้าข้อมูลแต่ละครั้ง แล้วลบเมื่อตรวจสอบความถูกต้องของการย้ายระบบเสร็จสิ้น |
 | ไฟล์ทำงานของการย้ายระบบ | ลบเมื่อตรวจสอบความถูกต้องของการย้ายระบบเสร็จสิ้น |
-| ไฟล์ค่าสอนที่ส่งออก | ลบเมื่อปิดงวดค่าสอน |
+| ไฟล์ค่าสอนที่ส่งออก | ลบเมื่อปิดรอบค่าสอน |
 | ไฟล์ข้อมูลต้นฉบับจากระบบเดิม | โรงเรียนเก็บรักษาไว้ และจะทบทวนภายใน [originals review date] |
 
 #### 7. สิทธิของท่าน
@@ -91,7 +97,7 @@ Algorithmics Thailand ("โรงเรียน") ตั้งอยู่ท�
 
 โปรดส่งคำขอถึง [Owner's name and title] ตามช่องทางในข้อ 1 โรงเรียนอาจขอยืนยันตัวตนของท่านก่อน และจะตอบภายใน 30 วันนับแต่วันที่ได้รับคำขอ
 
-ในบางกรณีโรงเรียนอาจดำเนินการตามคำขอได้ไม่ทั้งหมด เช่น ข้อมูลที่ยังต้องใช้เพื่อการจ่ายค่าสอน โรงเรียนจะแจ้งเหตุผลให้ท่านทราบ ในช่วงแรกที่เริ่มใช้ระบบ เครื่องมือลบข้อมูลของบุคลากรยังไม่พร้อมใช้งาน หากท่านขอให้ลบข้อมูล โรงเรียนจะระงับบัญชีของท่านไว้ก่อน แล้ว [Owner's name and title] จะพิจารณาและแจ้งผลให้ท่านทราบ
+ในบางกรณีโรงเรียนอาจดำเนินการตามคำขอได้ไม่ทั้งหมด เช่น ข้อมูลที่ยังต้องใช้เพื่อการจ่ายค่าสอน โรงเรียนจะแจ้งเหตุผลให้ท่านทราบ จนกว่าเครื่องมือลบข้อมูลของบุคลากรจะพร้อมใช้งาน หากท่านขอให้ลบข้อมูล โรงเรียนจะพักบัญชีของท่านไว้ก่อน แล้ว [Owner's name and title] จะพิจารณาและแจ้งผลให้ท่านทราบ
 
 #### 8. ความร่วมมือจากท่าน
 โปรดปฏิบัติตาม "ข้อควรทำและข้อห้ามสำหรับครู" ที่แนบมาพร้อมประกาศนี้ โดยเฉพาะการไม่เขียนเรื่องสุขภาพ ความพิการ หรือเรื่องในครอบครัวของนักเรียนในความเห็น และการไม่บันทึกภาพหน้าจอรายชื่อนักเรียนหรือความเห็นไปโพสต์ในกลุ่ม LINE
@@ -108,29 +114,31 @@ Algorithmics Thailand
 ## English
 
 ### Privacy notice for teachers and staff
-**How the school uses your personal data in its teaching platform**
+**How the school uses your personal data in its web platform**
 
 Dear teachers and colleagues,
 
 From Tuesday 6 October 2026, class schedules, rooms, class reports and attendance move from the old Google sheets and form to the school's own web platform. This notice explains what personal data the school keeps about you there, why, who can see it, where it is stored and for how long, and your rights under Thailand's Personal Data Protection Act B.E. 2562 (2019).
 
 #### 1. Who is responsible
-Algorithmics Thailand ("the school"), I'm Park Chula, 353 Soi Chula 9, Wang Mai, Pathum Wan, Bangkok 10330, is the data controller for this notice. For questions, or to use your rights, contact [Owner's name and title], the school's privacy contact: 092 753 5000, [privacy contact email].
+[registered legal name th/en (and registration number)], trading as Algorithmics Thailand ("the school"), I'm Park Chula, 353 Soi Chula 9, Wang Mai, Pathum Wan, Bangkok 10330, is the data controller for this notice. For questions, or to use your rights, contact [Owner's name and title], the school's privacy contact: 092 753 5000, [privacy contact email].
+
+[DPO line, only if the school appoints a DPO (question 4):] The school's data protection officer (DPO): [DPO].
 
 #### 2. What we keep
 | Data | Details |
 | --- | --- |
 | Your account | Login email, display name and role (teacher or admin) |
 | Your teaching | The classes you teach, your schedule and rooms |
-| Class reports | Attendance counts, lesson notes and the comments you write |
+| Class reports | Attendance counts, and the "Note for the school" and "Comments on pupils" you write |
 | Pay estimate | Worked out from approved reports; an internal check only, and not your pay until it has been checked |
 | Audit records | Who did what and when (IDs and times only, never passwords): your own report submissions, session moves and password changes, and admins' actions on your account |
-| Old-system reference | Your application ID from the old system, kept only as a code made with a secret key (never the ID itself); visible to admins only |
+| Old-system reference | Your application ID from the old system. The platform keeps it only as a code made with a secret key and never stores the ID itself; only admins can see it |
 | Sign-in and technical records | Sign-in times and technical details such as your IP address and browser, recorded by the platform and our providers for security |
 
 We do **not** put your phone number, age, education, bank details or address into the platform.
 
-**Your sign-in card.** We print a temporary password on a card, seal it in an envelope and hand it to you in person. We never send it by message or photo. At your first sign-in you set your own password; after that nobody at the school can see it. Please destroy the card straight away.
+**Your sign-in card.** We print a temporary password on a card, seal it in an envelope and hand it to you in person. We never send it by message or photo. When you receive it, you sign the card handover list. At your first sign-in you set your own password; after that nobody at the school can see it. Please destroy the card straight away.
 
 #### 3. Why we use it, and the legal basis
 | Purpose | Data | Legal basis |
@@ -164,6 +172,7 @@ The platform's data is stored in Supabase's database in Singapore. Netlify serve
 | Audit records | For the life of the platform (IDs and times only) |
 | Sign-in records | [Auth audit log retention] |
 | Temporary password card | Destroyed after your first sign-in |
+| Signed card handover list | [handover list retention] |
 | Supabase daily backups and provider logs | Deleted automatically on a rolling basis (daily backups: 7 days) |
 | Database copies the school makes | Rolling: the last 14 days plus the copy made before each data load; deleted once the move has been checked |
 | Working files from the move | Deleted once the move has been checked |
@@ -181,7 +190,7 @@ You can ask us to:
 
 You can also complain to the Office of the Personal Data Protection Committee (PDPC Office): [PDPC office contact channel].
 
-Send requests to [Owner's name and title] (section 1). We may first check that the request comes from you, and we reply within 30 days of receiving it. Sometimes we cannot do everything asked, for example where data is still needed for pay; we will tell you why. In the first weeks the platform cannot yet fully delete staff records: if you ask for deletion, we freeze your account first, and [Owner's name and title] decides and tells you the outcome.
+Send requests to [Owner's name and title] (section 1). We may first check that the request comes from you, and we reply within 30 days of receiving it. Sometimes we cannot do everything asked, for example where data is still needed for pay; we will tell you why. Until the deletion tool is ready, the platform cannot fully delete staff records. If you ask for deletion, we pause your account first, and [Owner's name and title] decides and tells you the outcome.
 
 #### 8. What we ask of you
 Please follow the attached "Do's and don'ts for teachers", especially: never write a pupil's health, disability or family details in a comment, and never post screenshots of rosters or comments in LINE groups.

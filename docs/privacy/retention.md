@@ -7,9 +7,9 @@ Rule 30: this table goes into the privacy notices, and the Owner approves it bef
 ## Rule 30
 | # | What | Kept for | Then | Done by |
 | --- | --- | --- | --- | --- |
-| T1 | Production records: staff | While the teacher is employed, plus [staff pay-record period] (the pay-record period, set by the Owner with the adviser) | Deleted by the full staff purge (Phase 2). Until it exists, the account is frozen: on the day a teacher leaves (rule 27) or on a deletion request (rule 31) | Admin, Owner |
+| T1 | Production records: staff | While the teacher is employed, plus [staff pay-record period] (the pay-record period, set by the Owner with the adviser) | Deleted by the full staff purge (Phase 2). Until it exists, the account is paused: on the day a teacher leaves (rule 27) or on a deletion request (rule 31). Rule 27's exception: a leaver with a report returned for changes may keep access for at most 3 days after the last day, only to fix and resend that report | Admin, Owner |
 | T2 | Production records: pupils | While the pupil is enrolled, plus [retention period after a pupil leaves] (set by the Owner with the adviser) | Purged (T3) | Admin, Owner |
-| T3 | No-login pupils after they leave | Until the T2 period ends | Purged: `purge_roster_pupil` (K19), then E7 deletes the Auth user | Admin, Owner |
+| T3 | No-login pupils after they leave | Until the T2 period ends | Purged: the Owner runs `purge-pupil` with a DR number from the request log (access runbook, pupil deletion step 2); `purge_roster_pupil` (K19), then E7 deletes the Auth user | Owner |
 | T4 | Local and production dumps | Rolling: the last 14 days, plus the one before each load | Deleted after reconciliation | Owner |
 | T5 | Workbooks, load plans and superseded run folders | Until go-live is reconciled | Deleted (they can be rebuilt from the kept originals) | Owner |
 | T6 | Supabase daily backups and hosted logs | Daily backups: 7 days on Pro. Hosted logs: [hosted log retention] | Roll off by themselves | Supabase |

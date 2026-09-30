@@ -13,7 +13,7 @@ DATA_RULES rule 34 gate, before any real data goes to the cloud: a cross-border 
 ## Not transfers under this pack
 | What | Why | Open point |
 | --- | --- | --- |
-| AI coding assistants (Claude, GPT, helper agents) | They get no personal data (record of processing, "AI assistants") | Adviser question 12 (platform record IDs in problem reports) |
+| AI coding assistants (Claude, GPT, helper agents) | They get no personal data (record of processing, "AI assistants") | Adviser question 12 (platform record IDs in problem reports; counts-only scripts on the originals; no technical block) |
 | learn.algonova.id | A separate platform; the school's platform copies nothing from it and sends nothing to it | The school enters new enrolments there as before (MIGRATION_PLAN 8.8): adviser question 14 |
 | The old Google system (fees sheet, late-report form) | Existing processing, outside the platform | [Owner: account type and data location]; adviser question 14 |
 | Payroll | The payroll file goes to [payroll person or firm] by an Owner-approved channel | If an outside firm: adviser question 9 |

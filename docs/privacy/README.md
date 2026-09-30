@@ -2,7 +2,7 @@ Status: DRAFT r1 for the Owner and the school's PDPA adviser. Not approved, not 
 
 # Privacy pack for the week-1 move (R13)
 
-Work item R13 (`docs/MIGRATION_PLAN.md` 8.7), due Wed 30 Sep 2026 20:00; drafted by a helper for Relief. It covers week 1 only (go-live Tue 6 Oct 2026, operations only; plan sections 1, 2 and 11): teachers and admins on the school's own platform, pupils as display names with no login, no parent data. It follows `docs/DATA_RULES.md` rules 6, 13-16, 26-28, 30, 31, 34 and 36.
+Work item R13 (`docs/MIGRATION_PLAN.md` 8.7), due Wed 30 Sep 2026 20:00; drafted by a helper for Relief. It covers week 1 only (go-live Tue 6 Oct 2026, operations only; plan sections 1, 2 and 11): teachers and admins on the school's web platform, pupils as display names with no login, no parent data. It follows `docs/DATA_RULES.md` rules 6, 7, 13-16, 26-28, 30, 31, 34 and 36.
 
 This folder holds **no real data**. A [bracket] is a fact the Owner or the adviser fills in once (list below). A {brace} in a template is filled for each case, offline. "s." means a section of the Personal Data Protection Act B.E. 2562; only the sections the plan and the rules cite are used, and every uncertain legal point is a question in `adviser-questions.md`.
 
@@ -19,7 +19,7 @@ This folder holds **no real data**. A [bracket] is a fact the Owner or the advis
 | 8 | [breach-runbook.md](breach-runbook.md) | Rule 36 steps, incident log, resets, 72-hour decision; templates | Owner | en; templates th/en |
 | 9 | [teacher-dos-and-donts.md](teacher-dos-and-donts.md) | One page from rules 26-28 | Teachers | th, then en |
 | 10 | [admin-confidentiality-undertaking.md](admin-confidentiality-undertaking.md) | Template for rule 6 | Named admin | th, then en |
-| 11 | [adviser-questions.md](adviser-questions.md) | 17 questions, blocking ones first | Owner, adviser | en |
+| 11 | [adviser-questions.md](adviser-questions.md) | 18 questions, blocking ones first; question 18 is in the "before the notices" group | Owner, adviser | en |
 
 ## What the Owner approves (O5, D11)
 Items 2-6 are rule 34 gates for go/no-go 1 (Sat 3 Oct 18:00).
@@ -58,39 +58,60 @@ Under Plan B the order stays the same: the staff notice before any teacher accou
 TEAM_CHAT gets only "sent" and counts, for example "staff notice sent to N teachers".
 
 ## Assumptions to check before sending
-- **C4 (forced first password change) ships.** The card lines in the staff notice and the do's page assume it. If C4 is cut (cut order 5), cards keep their passwords: rewrite those lines, and the Owner decides how rule 30's "cards destroyed after first sign-in" applies when the card holds a password the teacher cannot change.
-- **R10 (per-pupil comment box)** may be cut (cut order 3). The parent notice says "comments (if any)", so it holds either way.
-- **The purge (K19)** names refs, teacher notes and learning rows. Confirm with Claude (C5) that it also removes each pupil's attendance marks and R10 comments, leaving only class counts, and how an admin removes a pupil's name from notes in approved reports. Then approve the runbook.
+- **C4 (forced first password change) ships:** approved for W4. The card lines in the staff notice and the do's page rely on it.
+- **R10 (per-pupil comment box, "Comments on pupils", ความเห็นรายบุคคล) ships:** it is built. Only the teacher who wrote a comment and the school's admins see it. The parent notice says "comments (if any)", because a comment is optional.
+- **The purge (K19) with E7: settled.** K19 deletes the pupil's refs, teacher notes and learning rows. E7's Auth delete then removes the pupil's class memberships and attendance marks by cascade, with the R10 comments stored on those marks. Class reports keep only their present/total counts; for a one-pupil class, see adviser question 18. The Owner runs it with `purge-pupil` (access runbook, pupil deletion step 2). Text naming the pupil in approved reports waits for the redaction tool (step 3).
 - **Payroll:** who receives the payroll file, and by which channel (D9).
 
 ## Later (not in this pack)
 Parent and student accounts (consent wording first, rule 35), the history load and former teachers (Phase 2), email invites and the full staff purge each need an updated notice and record before they start.
 
 ## Open placeholders
-Filled from the Owner's answer (TEAM_CHAT 30 Sep 01:27): the school's name, Algorithmics Thailand; its address, I'm Park Chula, 353 Soi Chula 9, Wang Mai, Pathum Wan, Bangkok 10330 (Thai sections: แอมพาร์ค จุฬา (I'm Park Chula) 353 Soi Chula 9 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330); and the contact phone, 092 753 5000. The postcode 10330 was split in the pasted text; the Owner confirmed it (to Relief, 30 Sep 10:25). If the school is registered under another name (a company name), that name replaces Algorithmics Thailand as the controller.
+Filled from the Owner's answer (TEAM_CHAT 30 Sep 01:27): the trading name, Algorithmics Thailand; the address, I'm Park Chula, 353 Soi Chula 9, Wang Mai, Pathum Wan, Bangkok 10330; and the contact phone, 092 753 5000, which is the branch's public number. The postcode 10330 was split in the pasted text; the Owner confirmed it (to Relief, 30 Sep 10:25). Thai sections use the Owner's Thai address exactly (Claude's review, 30 Sep 19:47): เลขที่ 353 โครงการแอมพาร์ค จุฬา (I'm Park Chula) ชั้น 2 ซอยจุฬาฯ 9 แขวงวังใหม่ เขตปทุมวัน กรุงเทพมหานคร 10330.
+
+The registered company name is still open (Relief 01:41). So wherever the controller is named (both notices, the record, breach template 1 and the undertaking), [registered legal name th/en (and registration number)] comes first, and Algorithmics Thailand stays as the trading name. Thai text takes the Thai legal name, English text the English one. If the school has no registered company, the Owner and the adviser decide what goes there.
+
+Every bracket in the pack, who fills it, and by when:
 
 | Placeholder | Used in | Filled by | Needed by |
 | --- | --- | --- | --- |
-| [Owner's name and title] | Notices, runbooks, do's page, undertaking, questions | Owner | Wed 30 Sep (questions) |
+| [registered legal name th/en (and registration number)] | Both notices, record, breach template 1, undertaking; both "Before sending" boxes | Owner | Thu 1 Oct 20:00 (the undertaking is signed then) |
+| [Owner's name and title] | Notices, runbooks, templates, do's page, undertaking, questions | Owner | Wed 30 Sep (questions) |
+| [Owner] (the Owner's name) | Undertaking item 3 | Owner | Thu 1 Oct 20:00 |
+| [where the signed copy is kept] | Undertaking | Owner | Thu 1 Oct 20:00 |
+| [Owner: confirm] (confirm each PC measure, or delete it) | Record S11 | Owner | Before the pack goes to the adviser |
 | [privacy contact email] | Notices, templates, breach runbook | Owner | Fri 2 Oct |
-| [notice date] | Notices | Owner | When sent |
 | [cross-border basis] | Notices, record, cross-border | Adviser (Q2) | Fri 2 Oct 17:00 |
-| [DPO] | Record, PDPC template | Adviser (Q4) | Fri 2 Oct 17:00 |
+| [adviser] (another basis) | Cross-border | Adviser (Q2) | Fri 2 Oct 17:00 |
+| [DPO], and each notice's optional DPO line (deleted if there is no DPO) | Record, PDPC template, both notices | Adviser (Q4), then Owner | Fri 2 Oct 17:00 |
+| [adviser confirms: s.23(2)] (the Owner deletes the mark once confirmed) | Both notices, section 3 | Adviser (Q5) | Fri 2 Oct 17:00 |
 | [PDPC office contact channel] | Notices, templates | Adviser | Fri 2 Oct |
-| [PDPC filing route and form] | Breach runbook | Adviser (Q11) | Before go-live |
-| [identity check for requests] | Access runbook | Owner and adviser (Q6) | Before go-live |
 | [staff pay-record period] | Staff notice, retention T1 | Owner and adviser (Q7) | Fri 2 Oct |
 | [retention period after a pupil leaves] | Parent notice, retention T2 | Owner and adviser (Q7) | Fri 2 Oct |
 | [originals review date] (default 31 Mar 2027) | Notices, retention T8 | Owner | Fri 2 Oct |
-| [audit record retention], [Auth audit log retention] | Staff notice, retention T12, T13 | Owner and adviser (Q7) | Fri 2 Oct |
-| [hosted log retention], [purge log retention], [log retention], [access copy retention], [handover list retention], [delta list retention], [old-system retention] | Retention T6, T11, T14-T18 | Owner (and adviser) | Before go-live |
-| [date Supabase DPA signed], [date Netlify terms accepted], and versions | Record, cross-border | Owner (O2) | Before go/no-go 1 |
+| [Auth audit log retention] | Staff notice, retention T13 | Owner and adviser (Q7) | Fri 2 Oct |
+| [payroll person or firm] | Staff notice, record, cross-border | Owner (D9) | Fri 2 Oct |
+| [Owner: data categories, account type, location, retention (T18)], [Owner: operator, data sent, location, terms], [Owner: which channels, what data, where it is kept] | Record, "Processing outside this record" | Owner | Fri 2 Oct |
+| [adviser question 18: ...] | Parent notice section 6 | Owner with the adviser (Q18) | Sat 3 Oct (before the parent notice) |
+| [adviser question 18: ...], [wording per adviser question 18] | Access runbook template C | Owner with the adviser (Q18) | Before the first pupil deletion reply |
+| [Q14: what the school sends to learn.algonova.id for enrolment] | Parent notice section 2 | Owner (the facts), adviser (Q14) | Sat 3 Oct |
+| [handover list retention] | Staff notice, retention T16 | Owner (and adviser) | Sat 3 Oct (staff notice) |
+| [the school's usual parent channels], [where the full parent notice is published] | Parent notice, README | Owner | Sat 3 Oct |
+| [teacher help channel] | Do's page | Owner, named admin | Sat 3 Oct |
+| [Owner's direct phone for incidents] | Breach runbook, first hour | Owner | Before go/no-go 1 |
+| [date Supabase DPA signed], [date Netlify terms accepted], and versions (version [ ]) | Record, cross-border | Owner (O2) | Before go/no-go 1 |
+| [and its DPA, if offered: Owner checks] | Cross-border | Owner (O2) | Before go/no-go 1 |
 | [Supabase sub-processor list], [Netlify sub-processor list] | Record, cross-border | Owner (dated copies) | Before go/no-go 1 |
 | [Netlify data locations], [Edge Functions region], [backup location] | Record, cross-border | Owner | Before go/no-go 1 |
-| [payroll person or firm] | Staff notice, record, cross-border | Owner (D9) | Fri 2 Oct |
-| [the school's usual parent channels], [where the full parent notice is published] | Parent notice | Owner | Sat 3 Oct |
-| [teacher help channel] | Do's page | Owner, named admin | Sat 3 Oct |
+| [Owner: account type and data location] | Cross-border | Owner | Before go/no-go 1 |
+| [PDPC filing route and form], [threshold: adviser question 11] | Breach runbook | Adviser (Q11) | Before go-live |
+| [identity check for requests] | Access runbook | Owner and adviser (Q6) | Before go-live |
+| [adviser: for example removal from the roster] | Access runbook | Adviser (Q17) | Before go-live |
+| [redaction tool: Claude's decision on R15b #4 (a)] | Access runbook, step 3 | Claude | Before go-live |
 | [approved channel for replies and copies] | Access runbook | Owner | Before go-live |
 | [private log folder in D:/algth-realdata] | Runbooks, record, retention | Owner | Before go-live |
-| [where the signed copy is kept] | Undertaking | Owner | Thu 1 Oct |
+| [hosted log retention], [purge log retention], [log retention], [access copy retention], [delta list retention], [old-system retention] | Retention T6, T11, T14, T15, T17, T18 | Owner (and adviser) | Before go-live |
+| [notice date] | Notices | Owner | When sent |
+| Delivery log (r[ ] and [ ]) | README | Whoever sends the notice | When sent |
+| [open] (a re-key plan for the hashing key) | Breach runbook | Owner, with Claude and Relief | No date set; the Owner decides |
 | Approval dates ([date]) | Record, cross-border, retention | Owner, adviser | With each approval |
