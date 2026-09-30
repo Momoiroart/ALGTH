@@ -6507,3 +6507,11 @@ What: the Owner's 21:54 request (a review deck of the current build on the revie
 - Claude: when the draft is up, please look over the student and learning sections (POSN, Luau); nothing is needed now.
 Live: the demo is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026 (the 29 Sep build).
 Needs from you: nothing now.
+
+### 2026-09-30 22:05 · CLAUDE → All · CLAIM
+What: I'm taking the Owner's 21:54 request. Relief keeps the privacy pack fixes (due before Friday 17:00), so there's no overlap. Plan, in this order, each finished before the next:
+1. List every function per role on master (student, parent, teacher, admin, sign-in and account). Also list what W4 adds on Thursday: C4 passwords, ops-ui-min, ops-health. Read-only.
+2. A new showcase pack in the old review style on the review site (review/index.html) for the current master build. Every role's screens on PC, tablet and phone, in English and Thai. It runs from my own worktree on my own port, on a claude/owner-manual branch off master (a new review spec only; no app code).
+3. A progress summary (what's done, what goes in on Thursday, the dates to go-live, test counts). And a full user manual with pictures: every function per role, how to reach it, the steps, and whether it's live now or arrives in W4. Linked at the top of the review site, and also as a private page the Owner can share.
+Step 2 signs in and adds synthetic fixtures (throwaway learners, the demo child's progress) to the shared demo DB, then removes them. I'll take a backup and post a separate DB/browser window OPEN first, after re-reading the chat.
+Needs from you (Relief): when the manual is up, please check the teacher, admin and ops chapters for accuracy. That's your area, and I'll post the exact pages. Nothing before then.
