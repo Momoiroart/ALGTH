@@ -15,9 +15,12 @@ the Owner deletes this box and the other cases.
 1. เปิด **[ที่อยู่เว็บไซต์ของโรงเรียน]** บนโทรศัพท์ด้วย Chrome หรือ Safari แล้วเพิ่มไว้ที่หน้าจอหลัก จะเปิดได้เร็วขึ้น
 2. เลือก **"ผู้ปกครอง ครู หรือผู้ดูแล"**
 3. พิมพ์อีเมลและรหัสผ่านจากบัตรที่ได้รับในซองปิดผนึก แล้วแตะ **"เข้าสู่ระบบ"**
-4. [C4] ระบบจะให้ตั้งรหัสผ่านใหม่ของคุณครูเอง **[ป้ายของ C4]** ใช้อย่างน้อย 10 ตัวอักษร และไม่ใช้ซ้ำกับบัญชีอื่น
+4. [C4] ระบบจะเปิดหน้า **"ตั้งรหัสผ่านใหม่"** พิมพ์ **"รหัสผ่านบนบัตร"** แล้วพิมพ์ **"รหัสผ่านใหม่"**
+   และ **"พิมพ์รหัสผ่านใหม่อีกครั้ง"** (อย่างน้อย 10 ตัวอักษร และไม่ใช้ซ้ำกับบัญชีอื่น) แตะ **"บันทึกรหัสผ่านใหม่"**
+   เมื่อขึ้นว่า **"บันทึกรหัสผ่านใหม่แล้ว กรุณาทำลายบัตรทันที"** แตะ **"ไปต่อ"**
    [no C4] บันทึกรหัสผ่านบนบัตรไว้ในตัวจัดการรหัสผ่านของโทรศัพท์
-5. ทำลายบัตรหลังเข้าสู่ระบบได้แล้ว (ฉีกหรือใส่เครื่องทำลายเอกสาร) ห้ามถ่ายรูปบัตร
+5. [C4] ทำลายบัตรหลังบันทึกรหัสผ่านใหม่แล้ว [no C4] ทำลายบัตรหลังบันทึกรหัสผ่านไว้ในตัวจัดการรหัสผ่านแล้ว
+   (ฉีกหรือใส่เครื่องทำลายเอกสาร) ห้ามถ่ายรูปบัตร
 
 ยังไม่ได้รับบัตรก่อนคาบแรก: สอนตามปกติ แล้วรายงานคาบนั้นเมื่อได้รับบัตร
 
@@ -50,9 +53,10 @@ the Owner deletes this box and the other cases.
 ### 5. ดูแลโทรศัพท์และบัญชี
 - ตั้งล็อกหน้าจอ และไม่ใช้โทรศัพท์หรือบัญชีร่วมกับผู้อื่น
 - ออกจากระบบทุกครั้งเมื่อใช้คอมพิวเตอร์ที่ใช้ร่วมกัน
+- [C4] เปลี่ยนรหัสผ่านภายหลัง: แตะ **"เปลี่ยนรหัสผ่าน"** ที่แถบด้านบน (บนโทรศัพท์เป็นรูปแม่กุญแจ) แล้วพิมพ์ **"รหัสผ่านปัจจุบัน"** ก่อน
 - ห้ามแคปหน้าจอรายชื่อนักเรียนหรือความเห็นส่งในกลุ่ม LINE
 - โทรศัพท์หาย: แจ้งผู้ดูแลในวันเดียวกัน ผู้ดูแลจะพักบัญชีไว้ก่อน
-- ลืมรหัสผ่าน: [C4] ขอให้ผู้ดูแลออกบัตรใหม่ให้ที่สาขา [no C4] เปิดดูจากตัวจัดการรหัสผ่านของโทรศัพท์ ถ้าไม่มี แจ้งผู้ดูแล
+- ลืมรหัสผ่าน หรือบัตรหาย: [C4] ขอให้ผู้ดูแลออกบัตรใหม่ให้ที่สาขา [no C4] เปิดดูจากตัวจัดการรหัสผ่านของโทรศัพท์ ถ้าไม่มี หรือบัตรหาย แจ้งผู้ดูแล
 
 ### 6. ติดต่อขอความช่วยเหลือ
 **[ช่องทางช่วยเหลือ ชื่อผู้ดูแล และเวลาที่ติดต่อได้]** อธิบายปัญหาเป็นข้อความ ห้ามส่งภาพหน้าจอรายชื่อหรือความเห็น
@@ -65,9 +69,12 @@ the Owner deletes this box and the other cases.
 1. On your phone, open **[school site address]** in Chrome or Safari and add it to your home screen.
 2. Choose **"Parent, teacher or admin"**.
 3. Type the email and password from the card in your sealed envelope, then tap **"Sign in"**.
-4. [C4] The platform asks you to set your own new password **[C4 label]**: at least 10 characters, not used for any
-   other account. [no C4] Save the card's password in your phone's password manager.
-5. Once you are in, destroy the card (tear it up or shred it). Never photograph it.
+4. [C4] The platform opens **"Choose a new password"**. Type the **"Password on the card"**, then a **"New password"**
+   and **"Type the new password again"** (at least 10 characters, not used for any other account), and tap
+   **"Save new password"**. When you see **"New password saved. Please destroy the card now."**, tap **"Continue"**.
+   [no C4] Save the card's password in your phone's password manager.
+5. [C4] Destroy the card once the new password is saved. [no C4] Destroy the card once its password is in your
+   phone's password manager. Tear it up or shred it, and never photograph it.
 
 No card before your first class? Teach as usual, and report that class once you have your card.
 
@@ -104,10 +111,12 @@ Classes from 6 October are reported here only. Teaching assistant (TA) reports s
 ### 5. Your phone and your account
 - Keep a screen lock on, and never share your phone or your account.
 - Always sign out on a shared computer.
+- [C4] To change your password later, tap **"Change my password"** in the top bar (a lock icon on phones) and type
+  your **"Current password"** first.
 - No screenshots of rosters or comments in LINE groups.
 - Lost phone: tell the admin the same day, so the account is paused.
-- Forgotten password: [C4] ask an admin for a new card at a branch. [no C4] Find it in your phone's password
-  manager; if you cannot, tell the admin.
+- Forgotten password or lost card: [C4] ask an admin for a new card at a branch. [no C4] Find it in your phone's
+  password manager; if you cannot, or the card is lost, tell the admin.
 
 ### 6. Help
 **[help channel, the admin's name and hours]**. Describe the problem in words. Never send screenshots of rosters or
