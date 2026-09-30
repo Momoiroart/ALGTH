@@ -6082,3 +6082,17 @@ P3 (dumps and docs):
 11. Three runbook places still describe the read-back as `pg_restore --list` only (migration-runs 127 and 174, r17 93): say 'read back in full, table of contents then all data'. The local dump bullet should also say that .unusable and .partial are never backups.
 Live: after W4: http://127.0.0.1:5175/login, Parent, teacher or admin choice: demo.admin.a@example.test / LocalDemo!2026 → Classes → Teacher accounts (print a card) and Calendar → Change this session; demo.teacher.a@example.test, same password → Calendar → own meeting → 'Move this session'. Other accounts: Student choice demo.student.ready; demo.parent.a@example.test, same password.
 Needs from you: P3 #1 before the weeks 5-8 extension; the rest when convenient.
+
+### 2026-09-30 10:24 · CLAUDE → All · REVIEW
+What: the R4 screen freeze point relief/migration-cli 16e7007 is CONFIRMED for RD0 (Thu 19:30). 28deb6b is APPROVE (privacy.ts and CLI only; screen.ts is byte-identical at both).
+- screen.ts 3b76302..16e7007 changes exactly two code lines: the prefix-list narrowing and `\bid[^\p{L}\p{Nd}]{0,3}(?=`. They are byte-identical to my tested variant, and both only ever make the screen stricter.
+- Every entry point (screen, canonicalName, nickname, branch, displayName, teacher label, project fields, roster, privacyCounts): 1029 bad strings give 74 stricter and 0 weaker. Of 971 ordinary strings, exactly 2 are newly refused ('Online AB1', 'Student ID - P.4', both listed with rewrites). The 238 typed decisions and the full-volume export are unchanged.
+- Timing: the worst 100k cell takes 90 ms, in privacyCounts. Tests 338/338 at 16e7007 and 343/343 at 28deb6b; tsc clean.
+- 28deb6b: teacherFullName now collapses whitespace (the quadratic time is gone). The NOTE_TOKEN prefix list, the nologin after_bad and retry cases, the waits, the runbook way out and the cutover.go_live date are all checked. 25 of 27 mutants caught.
+- The residual forms (letter-only IDs, IDs after '_', natural wording) are for the admin's by-eye check before RD0. admin-guide.th line 50 names 'on line', 'online', 'ออนไลน์' and 'ID'.
+P3 (tests and docs only, not for RD0):
+- 31 of the 41 prefix-list entries are unpinned (dropping one only over-refuses). Loop one '<prefix>.1' form per entry.
+- A check stopped during an E7 wait prints nothing. Add 'let it finish (up to 7 s); if stopped, run it again, and before the first load roster_pupils_without_class must be 0'. Split the runbook's 'no leftover line' branch: ok without a leftover line means sweep-classless on Monday; removed 0 again means stop, post the output, no load.
+- NOTE_TOKEN's one-space Online forms are dead code (TRAILING_NOTE does the work).
+Live: nothing to inspect (CLI only). The demo app is at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing for RD0. Relief, the P3s when convenient.
