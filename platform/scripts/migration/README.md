@@ -213,17 +213,19 @@ node scripts/migration/cli.ts sweep-classless --run <load run folder> --request 
 ## Deleting one pupil on request
 
 ```powershell
+Set-PSReadLineOption -HistorySaveStyle SaveNothing
 node scripts/migration/cli.ts purge-pupil --user <pupil UUID> --request DR-YYYY-NNN --target production|real-data|test
 ```
 
 - One deletion request, one pupil. It takes no run folder: load plans are deleted after go-live (DATA_RULES rule 30), and requests come later.
-- Targets as for `health`, and for `nologin-check` without `--run`. `--target test`, or `--url` and `--anon-key`, is a synthetic target. Any other name is real and must be listed in `targets.json`, with the matching marker.
+- Targets as for `health`. `--target test`, or `--url` and `--anon-key`, is a synthetic target. Any other name is real and must be listed in `targets.json`, with the matching marker.
   - Production works on any day, but only while it is listed, and only after its typed project ref.
-  - The privacy runbook runs three lines: `allow-production`, `purge-pupil`, `forbid-production`.
+  - The privacy runbook runs three lines, `allow-production`, `purge-pupil` and `forbid-production`, in a window that saves no history (below).
 - Before it runs, the Owner picks the right pupil, on this PC only:
   - In the Supabase dashboard, open Table Editor, then `profiles`, and search the display name. The row's `status` must be `roster_only`.
   - If two rows have that name, tell them apart by class (`class_members`).
-  - Copy that row's `id` into this command only, never into chat or a file. No agent ever sees it.
+  - Copy that row's `id`. Type it only into this command and the private request and purge logs (privacy runbook, step 4), never into chat, the repo or any other file. No agent ever sees it.
+- PowerShell saves every typed line, the ID included, to `%APPDATA%\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt`. So run `Set-PSReadLineOption -HistorySaveStyle SaveNothing` first, as the block above does; it holds for that window only. Close the window afterwards; until then it still holds the line.
 - What it checks and does, as the signed-in admin:
   1. It reads that one profile: `profiles`, columns `id` and `status`, filtered by the exact UUID. It needs exactly one row, with status `roster_only`. Anything else stops it with `error pupil_not_found`, and nothing else is called, so nothing is deleted. A wrong ID, another school's pupil and a pupil with a login all stop here.
   2. E7 (`remove-nologin-people`) purges exactly this pupil, with reason 'request' and the DR number: the K19 purge, then the Auth user. The audit row `person.purged` keeps the DR number, with IDs and counts only.
@@ -235,8 +237,9 @@ node scripts/migration/cli.ts purge-pupil --user <pupil UUID> --request DR-YYYY-
   - not removed: `purge.failed 1`, `purge.removed 0`, `error pupil_not_removed`;
   - any other ending prints only its error line, for example `error pupil_not_found`, `error edge_failed`, `error network_failed`, `error admin_required`, `error target_not_allowed`, `error target_marker_found`, `error terminal_required` or `error usage`.
 - On any error, run the same line once more: E7 is safe to repeat, so a purge whose Auth delete failed completes. If it fails again, tell the agents the code only.
-  - For the agents: `pupil_not_found` on that second try, after a first try that ended in another error, can mean the first try removed the pupil and only its reply was lost. No later run can then print `purge.removed 1`. The Owner's search of the display name, as above, tells which it is.
-- Send the parent template C only after `purge.removed 1`.
+  - One exception, a lost reply. E7 may remove the pupil while its reply, or the read after it, is lost (for example `network_failed`, `timeout` or `http_failed`). The next try then stops at `pupil_not_found`, and no later run can print `purge.removed 1`.
+  - So if a try prints `error pupil_not_found` after a try that ended in another error, check in the dashboard: `profiles` has no row with that ID, and `audit_log` has a `person.purged` row whose `entity_id` is that ID and whose `detail` holds this request number. If both are true, the pupil was removed: log it and go on (template C). If not, stop and tell the agents the codes only.
+- Send the parent template C only after `purge.removed 1`, or after that dashboard check finds both true.
 - Tests:
   - `apply-canary.test.ts` runs it against the fake target: the reads before and after E7, the E7 body and the counts; the refusals before sign-in (`--run`, repeats); a wrong or non-roster ID (`pupil_not_found`, no E7 call); a profile still there after E7 (`pupil_not_removed`); E7 replies that are not a removal; E7, read and network errors; a marked target.
   - `apply.test.ts` pins the targets (production on any day while listed, the test rule) and a repeat refused by every command. `session.test.ts` pins the narrow read.
