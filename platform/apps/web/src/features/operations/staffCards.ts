@@ -1,0 +1,65 @@
+import type { OpsCopy } from '../../i18n/ops.en';
+
+/** A sign-in card, returned once by provision-teacher or reset-staff-password; kept in component state only. */
+export type StaffCard = { user_id: string; email: string; temporary_password: string };
+export function isStaffCard(value: unknown): value is StaffCard {
+  const card = value as Partial<StaffCard> | null;
+  return !!card && typeof card === 'object' && typeof card.user_id === 'string' && typeof card.email === 'string'
+    && typeof card.temporary_password === 'string' && card.temporary_password.length > 0;
+}
+
+/** A row of staff_password_pending (C4, migration 20260930050000): an ID and a name, nothing else. */
+export type PendingStaff = { user_id: string; display_name: string };
+export const pendingRows = (data: unknown): PendingStaff[] => Array.isArray(data)
+  ? data.filter((row): row is PendingStaff => !!row && typeof row === 'object' && typeof row.user_id === 'string' && typeof row.display_name === 'string')
+  : [];
+
+/** The database's answer for a function that is not installed: C4's migration has not run on this database yet. */
+export function isMissingFunction(error: unknown): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  return code === 'PGRST202' || code === '42883';
+}
+
+/**
+ * What the staff panel shows for the pending list (Claude 30 Sep 07:46 REQUEST #4): nothing before C4 is installed,
+ * the check while it runs, its Retry after another failure, or the list.
+ */
+export function pendingView(query: { isPending: boolean; isError: boolean; error: unknown; data?: PendingStaff[] }): 'hidden' | 'loading' | 'retry' | 'list' {
+  if (query.isError) return isMissingFunction(query.error) ? 'hidden' : 'retry';
+  return query.isPending || !query.data ? 'loading' : 'list';
+}
+
+/**
+ * New card (C4; Claude 30 Sep 07:46 and 07:50): once C4 is installed (the pending list loaded), on every teacher row
+ * but the admin's own and other admins' (the Owner's (a)). A paused teacher gets one too: for a lost phone, the new
+ * card comes before the resume, so the lost phone's session is gone before the account opens.
+ */
+export const canGiveNewCard = (ready: boolean, row: { self: boolean; isAdmin: boolean }) => ready && !row.self && !row.isAdmin;
+
+/**
+ * One New card request: the body is the teacher's ID only, and the answer counts only as a whole card for that teacher.
+ * Anything else is not confirmed (the password may have changed); a refusal gets its own words.
+ */
+export async function requestNewCard(call: (name: string, body: Record<string, unknown>) => Promise<unknown>, userId: string, copy: OpsCopy)
+  : Promise<{ card: StaffCard } | { error: string }> {
+  try {
+    const reply = await call('reset-staff-password', { user_id: userId }) as { card?: unknown } | null;
+    const card = reply?.card;
+    return isStaffCard(card) && card.user_id === userId ? { card } : { error: copy.newCardErrors.notConfirmed };
+  } catch (error) {
+    return { error: newCardErrorText((error as { code?: unknown } | null)?.code, copy) };
+  }
+}
+
+/** reset-staff-password's refusals, as the staff panel words them (Claude 07:46 REQUEST #3); the server's text never shows. */
+export function newCardErrorText(code: unknown, copy: OpsCopy): string {
+  switch (code) {
+    case 'account_not_eligible': return copy.newCardErrors.notEligible;
+    // A failed Auth step, or no answer at all: the password may have changed, and the teacher stays in the list.
+    case 'operation_failed': case 'edge_failed': return copy.newCardErrors.notConfirmed;
+    case 'try_again': return copy.newCardErrors.tryAgain;
+    case 'admin_required': return copy.newCardErrors.adminOnly;
+    case 'mfa_required': return copy.newCardErrors.mfa;
+    default: return copy.newCardErrors.failed;
+  }
+}

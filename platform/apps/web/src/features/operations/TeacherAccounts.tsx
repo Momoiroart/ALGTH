@@ -3,9 +3,11 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { teacherAccountsEn } from '../../i18n/teacherAccounts.en';
 import { teacherAccountsTh } from '../../i18n/teacherAccounts.th';
 import { useAuth } from '../auth/AuthProvider';
+import { StaffCardView } from './StaffCard';
+import type { StaffCard } from './staffCards';
 import './teacherAccounts.css';
 
-type TeacherCard = { user_id: string; email: string; temporary_password: string };
+type TeacherCard = StaffCard;
 
 /** Root renders this in the admin class tools; the Edge handler rechecks role. */
 export function TeacherAccounts({ onCreated }: { onCreated?: () => unknown }) {
@@ -66,11 +68,7 @@ export function TeacherAccounts({ onCreated }: { onCreated?: () => unknown }) {
       </fieldset>
     </form>
     {error && <p role="alert" ref={errorRef} tabIndex={-1} className="ops-flag">{error}</p>}
-    {card && <section className="ops-cards" aria-labelledby={`${id}-created`}>
-      <h3 id={`${id}-created`}>{copy.created}</h3>
-      <p>{copy.cardHelp}</p>
-      <div><article><strong>{copy.email}</strong><span>{card.email}</span><strong>{copy.initialPassword}</strong><code>{card.temporary_password}</code></article></div>
-      <button type="button" onClick={() => setCard(null)}>{copy.clear}</button>
-    </section>}
+    {card && <StaffCardView card={card} heading={copy.created} help={copy.cardHelp}
+      labels={{ email: copy.email, password: copy.initialPassword, print: copy.print, clear: copy.clear }} onClear={() => setCard(null)} />}
   </details>;
 }

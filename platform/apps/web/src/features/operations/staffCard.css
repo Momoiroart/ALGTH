@@ -1,0 +1,18 @@
+.staff-card { min-width: 0; }
+.staff-card article { min-width: 0; }
+.staff-card span, .staff-card code { overflow-wrap: anywhere; word-break: break-word; }
+.staff-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.staff-card-actions button { min-height: 44px; }
+.staff-card h3:focus { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+.ops-staff-pending { margin: 12px 0 0; }
+.ops-staff-pending h3 { font-size: 1rem; margin: 0 0 4px; }
+.ops-staff-pending ul { margin: 0; padding-left: 20px; }
+.ops-staff-pending li { line-height: 1.5; }
+
+/* Only the card prints, even inside a panel the page's print rule hides: every element that neither holds nor is
+   inside the card is left out, and the panel that holds it is put back. Its buttons stay hidden (.ops-cards button). */
+@media print {
+  body:has(.staff-card) *:not(:has(.staff-card)):not(.staff-card):not(.staff-card *) { display: none !important; }
+  body:has(.staff-card) .ops-page > :has(.staff-card), body:has(.staff-card) .ops-workspace > :has(.staff-card) { display: block !important; }
+  .staff-card { border: 1px solid #000; break-inside: avoid; }
+}

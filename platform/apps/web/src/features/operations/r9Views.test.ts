@@ -27,7 +27,7 @@ vi.mock('./useOps', async (importOriginal) => ({
 }));
 afterEach(() => { site.hosted = false; site.client = null; });
 
-const render = (path: string, node: ReactNode) => renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
+const render = (path: string, node: ReactNode, client = new QueryClient()) => renderToStaticMarkup(createElement(QueryClientProvider, { client },
   createElement(MemoryRouter, { initialEntries: [path] }, createElement(AuthProvider, { locale: 'en', children: node }))));
 
 // The first render imports the whole operations page; under a full run that can pass 5 s.
@@ -170,6 +170,33 @@ describe('R9 views: add existing, Algonova and IDs (Claude 04:25 P3 #8)', { time
     // Owner decision (a): another admin's row has an 'Admin' badge and no buttons.
     expect(row('Synthetic Other Admin')).toContain(`data-status="admin">${opsEn.adminBadge}</span>`);
     expect(row('Synthetic Other Admin')).not.toContain('role="group"');
+  });
+  it('New card on active and paused teacher rows once C4 is installed, with the pending list; none before (C4, Claude 07:46)', async () => {
+    const { ClassesTab } = await import('./ClassesTab');
+    const staff = [{ id: 't1', display_name: 'Synthetic Self', status: 'active' }, { id: 't2', display_name: 'Synthetic Active', status: 'active' },
+      { id: 't3', display_name: 'Synthetic Paused', status: 'frozen' }, { id: 't4', display_name: 'Synthetic Other Admin', status: 'active' }];
+    const data = { ...empty(), classes: [ours], profiles: staff,
+      user_roles: [...staff.map((row) => ({ user_id: row.id, role: 'teacher' })), { user_id: 't4', role: 'admin' }] };
+    const rowsOf = (html: string) => {
+      const list = /<ul class="ops-staff-list">(.*?)<\/ul>/s.exec(html)?.[1] ?? '';
+      return (name: string) => [...list.matchAll(/<li>(.*?)<\/li>/gs)].map((match) => match[1]).find((item) => item.includes(name)) ?? '';
+    };
+    const identity = as(['admin', 'teacher']);
+    try {
+      // Before the list has loaded (or before C4 is installed): the check, and no New card anywhere.
+      const before = render('/admin/classes', createElement(ClassesTab, { data, admin: true, run: async () => true }));
+      expect(before).toContain(opsEn.pendingLoading);
+      expect(before).not.toContain(`>${opsEn.newCard}</button>`);
+      const client = new QueryClient();
+      client.setQueryData(['staff-password-pending', 'synthetic-org'], [{ user_id: 't2', display_name: 'Synthetic Active' }]);
+      const html = render('/admin/classes', createElement(ClassesTab, { data, admin: true, run: async () => true }), client);
+      const row = rowsOf(html);
+      for (const name of ['Synthetic Active', 'Synthetic Paused']) expect(row(name), name).toContain(`>${opsEn.newCard}</button>`);
+      for (const name of ['Synthetic Self', 'Synthetic Other Admin']) expect(row(name), name).not.toContain(opsEn.newCard);
+      expect(html).toContain(`>${opsEn.pendingTitle(1)}</h3>`);
+      expect(/class="ops-staff-pending".*?<li>Synthetic Active<\/li>/s.test(html)).toBe(true);
+      expect(html).not.toContain(opsEn.pendingLoading);
+    } finally { identity.mockRestore(); }
   });
   it('gives every element its own ID, with both class forms and a paused pupil on the page (#5)', async () => {
     const html = await page(['admin'], ours, ['u1', 'u2', 'u4']);
