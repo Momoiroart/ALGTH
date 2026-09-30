@@ -194,7 +194,7 @@ node scripts/migration/cli.ts cutover --run <run folder> --target real-data|prod
 - Sets the school's cutover line T (ops_settings.cutover_at) to 00:00 Bangkok on the run's go-live day through `set_ops_settings`, with pay locks kept off (D9), as the signed-in admin. Until then cutover_at is NULL and the date-rule backstop is off.
 - The date comes from the run's load plan, never typed: a wrong date would move T, and would open production early. Like apply, a run folder under the real-data root reaches only listed targets, and a synthetic one never does.
 - A write, so a listed production target is allowed only from the day before that go-live (the Monday load), after its typed project ref and marker check.
-- The saved row is checked (T and pay locks off) and never printed; the output is `cutover.checked 1`. Run it before `verify`, which then shows `verify.cutover_is_go_live 1`.
+- The saved row is checked (T and pay locks off) and never printed; the output is `cutover.checked 1` and the go-live date, `cutover.go_live.<date> 1` (for example `cutover.go_live.2026-10-06 1`). Run it before `verify`, which then shows `verify.cutover_is_go_live 1`.
 
 ## Rollback clean-up (runbook section 5)
 

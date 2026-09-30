@@ -379,7 +379,7 @@ describe('R14 canary: cutover (Claude 03:13 R14 P2 #3)', { timeout: 60_000 }, ()
     cutoverReply = { org_id: mark('org'), cutover_at: '2026-10-05T17:00:00+00:00', pay_locks_enabled: false, imports_enabled: false,
       real_data_marker: null, updated_by: mark('actor') };
     const before = seen.length;
-    expect(await cutover()).toEqual({ status: 0, out: ['cutover.checked 1', 'ok'], err: [] });
+    expect(await cutover()).toEqual({ status: 0, out: ['cutover.checked 1', 'cutover.go_live.2026-10-06 1', 'ok'], err: [] });
     expect(seen.slice(before)).toEqual(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'POST /rest/v1/rpc/set_ops_settings', 'POST /auth/v1/logout']);
     // T from the run's load plan (go-live 2026-10-06), at 00:00 Bangkok, with pay locks off (Claude 05:07 P3).
     expect(cutoverBody).toEqual({ p_cutover_at: '2026-10-06T00:00:00+07:00', p_pay_locks_enabled: false });

@@ -380,7 +380,8 @@ export async function healthCommand(io: Io, args: readonly string[], places: Pla
  * 30 Sep 03:13 R14 P2 #3). The date comes from the run's load plan and is never typed (Claude 05:07 P3): a wrong date
  * would move T, and would also open production early. Before it, cutover_at is NULL and the date-rule backstop is off.
  * It is a write, so production is allowed only from the day before that go-live. The reply row is checked, never
- * printed: cutover.checked 1.
+ * printed: cutover.checked 1, and the go-live date as cutover.go_live.<date> 1 (Claude 30 Sep 07:10 P3), so the operator
+ * sees which day T was set to.
  */
 export async function cutoverCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
   const values = options(args, ['run', 'target', 'url', 'anon-key']);
@@ -398,6 +399,7 @@ export async function cutoverCommand(io: Io, args: readonly string[], places: Pl
     await session.signOut();
   }
   io.out('cutover.checked 1');
+  io.out(`cutover.go_live.${goLive} 1`);
 }
 
 /**
