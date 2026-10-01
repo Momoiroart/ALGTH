@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "scope": "fictional-preparation-only",
+  "fictional": true,
+  "currency": "THB",
+  "amountUnit": "integer-cents",
+  "readyForOfficialPay": false,
+  "pendingOwnerInputs": ["reference-provenance", "teacher-mapping", "period-basis", "historical-rules-and-rates", "rounding-and-tolerance", "payroll-person-and-channel", "payroll-dates-and-cutoffs", "real-r19-acceptance"],
+  "cases": [
+    {
+      "id": "exact-match",
+      "track": "r19-historical",
+      "title": {"en": "One fictional teacher matches", "th": "ครูสมมติหนึ่งคู่ยอดตรง"},
+      "description": {"en": "Fictional reference and candidate amounts match under this example's exact-zero policy. Real acceptance remains pending.", "th": "ยอดอ้างอิงและยอดคำนวณสมมติตรงตามกติกาตัวอย่างที่ไม่ยอมรับผลต่าง ยังรอการตรวจรับจริง"},
+      "input": {
+        "periodBasis": "month", "periodStart": "2026-09-01", "periodEnd": "2026-09-30", "exampleToleranceCents": 0, "examplePolicyOnly": true,
+        "records": [
+          {"rowKey": "fictional-match-1", "referenceTeacherKey": "fictional-old-a", "platformTeacherKey": "fictional-platform-a", "referenceCents": 12535, "calculatedCents": 12535, "storedCents": null, "payable": true, "confirmedRules": true, "teachingAt": "2026-09-10T03:00:00.000Z", "comparisonPeriodStart": "2026-09-01", "comparisonPeriodEnd": "2026-09-30"}
+        ]
+      },
+      "expected": {"codes": ["matched"], "comparedTeachers": 1, "matchedTeachers": 1, "mismatchedTeachers": 0, "unmappedRecords": 0, "duplicateRecords": 0, "unpricedRecords": 0, "unconfirmedRuleRecords": 0, "periodMismatchRecords": 0, "payableRecords": 1, "nonpayableRecords": 0, "referenceCents": 12535, "calculatedCents": 12535, "differenceCents": 0, "snapshotPayableCents": null, "casePass": true, "readyForOfficialPay": false}
+    },
+    {
+      "id": "offset-net-zero",
+      "track": "r19-historical",
+      "title": {"en": "A zero net total can still fail", "th": "ผลต่างรวมศูนย์ก็ยังไม่ผ่านได้"},
+      "description": {"en": "Teacher A differs by +100 cents and B by -100 cents. Neither teacher matches even though the school net difference is zero.", "th": "ครู A ต่าง +100 หน่วย ครู B ต่าง -100 หน่วย ทั้งสองคนยอดไม่ตรงแม้ผลต่างรวมโรงเรียนเป็นศูนย์"},
+      "input": {
+        "periodBasis": "month", "periodStart": "2026-09-01", "periodEnd": "2026-09-30", "exampleToleranceCents": 0, "examplePolicyOnly": true,
+        "records": [
+          {"rowKey": "fictional-offset-a", "referenceTeacherKey": "fictional-old-a", "platformTeacherKey": "fictional-platform-a", "referenceCents": 12535, "calculatedCents": 12635, "storedCents": null, "payable": true, "confirmedRules": true, "teachingAt": "2026-09-10T03:00:00.000Z", "comparisonPeriodStart": "2026-09-01", "comparisonPeriodEnd": "2026-09-30"},
+          {"rowKey": "fictional-offset-b", "referenceTeacherKey": "fictional-old-b", "platformTeacherKey": "fictional-platform-b", "referenceCents": 12535, "calculatedCents": 12435, "storedCents": null, "payable": true, "confirmedRules": true, "teachingAt": "2026-09-11T03:00:00.000Z", "comparisonPeriodStart": "2026-09-01", "comparisonPeriodEnd": "2026-09-30"}
+        ]
+      },
+      "expected": {"codes": ["teacher-amount-mismatch", "net-zero-not-a-pass"], "comparedTeachers": 2, "matchedTeachers": 0, "mismatchedTeachers": 2, "unmappedRecords": 0, "duplicateRecords": 0, "unpricedRecords": 0, "unconfirmedRuleRecords": 0, "periodMismatchRecords": 0, "payableRecords": 2, "nonpayableRecords": 0, "referenceCents": 25070, "calculatedCents": 25070, "differenceCents": 0, "snapshotPayableCents": null, "casePass": false, "readyForOfficialPay": false}
+    },
+    {
+      "id": "missing-map",
+      "track": "r19-historical",
+      "title": {"en": "A teacher mapping is missing", "th": "ยังจับคู่ครูไม่ได้"},
+      "description": {"en": "An amount alone does not identify its teacher. Unmapped records block comparison and leave totals unavailable.", "th": "จำนวนเงินอย่างเดียวระบุครูไม่ได้ รายการที่จับคู่ไม่ได้ต้องหยุดเทียบและไม่แสดงยอดรวมที่เทียบได้"},
+      "input": {
+        "periodBasis": "month", "periodStart": "2026-09-01", "periodEnd": "2026-09-30", "exampleToleranceCents": 0, "examplePolicyOnly": true,
+        "records": [
+          {"rowKey": "fictional-unmapped-1", "referenceTeacherKey": "fictional-old-a", "platformTeacherKey": null, "referenceCents": 12535, "calculatedCents": 12535, "storedCents": null, "payable": true, "confirmedRules": true, "teachingAt": "2026-09-10T03:00:00.000Z", "comparisonPeriodStart": "2026-09-01", "comparisonPeriodEnd": "2026-09-30"}
+        ]
+      },
+      "expected": {"codes": ["teacher-map-missing"], "comparedTeachers": 0, "matchedTeachers": 0, "mismatchedTeachers": 0, "unmappedRecords": 1, "duplicateRecords": 0, "unpricedRecords": 0, "unconfirmedRuleRecords": 0, "periodMismatchRecords": 0, "payableRecords": 1, "nonpayableRecords": 0, "referenceCents": null, "calculatedCents": null, "differenceCents": null, "snapshotPayableCents": null, "casePass": false, "readyForOfficialPay": false}
+    },
+    {
+      "id": "duplicate-row",
+      "track": "r19-historical",
+      "title": {"en": "A repeated record blocks acceptance", "th": "แถวซ้ำต้องหยุดตรวจรับ"},
+      "description": {"en": "The second occurrence of the same fictional row key is one duplicate. Do not pay or silently discard it to force a match.", "th": "รหัสแถวสมมติเดียวกันที่ปรากฏครั้งที่สองนับเป็นแถวซ้ำหนึ่งรายการ ห้ามจ่ายซ้ำหรือตัดทิ้งเงียบ ๆ เพื่อให้ยอดตรง"},
+      "input": {
+        "periodBasis": "month", "periodStart": "2026-09-01", "periodEnd": "2026-09-30", "exampleToleranceCents": 0, "examplePolicyOnly": true,
+        "records": [
+          {"rowKey": "fictional-duplicate-1", "referenceTeacherKey": "fictional-old-a", "platformTeacherKey": "fictional-platform-a", "referenceCents": 12535, "calculatedCents": 12535, "storedCents": null, "payable": true, "confirmedRules": true, "teachingAt": "2026-09-10T03:00:00.000Z", "comparisonPeriodStart": "2026-09-01", "comparisonPeriodEnd": "2026-09-30"},
+          {"rowKey": "fictional-duplicate-1", "referenceTeacherKey": "fictional-old-a", "platformTeacherKey": "fictional-platform-a", "referenceCents": 12535, "calculatedCents": 12535, "storedCents": null, "payable": true, "confirmedRules": true, "teachingAt": "2026-09-10T03:00:00.000Z", "comparisonPeriodStart": "2026-09-01", "comparisonPeriodEnd": "2026-09-30"}
+        ]
+      },
+      "expected": {"codes": ["duplicate-record"], "comparedTeachers": 0, "matchedTeachers": 0, "mismatchedTeachers": 0, "unmappedRecords": 0, "duplicateRecords": 1, "unpricedRecords": 0, "unconfirmedRuleRecords": 0, "periodMismatchRecords": 0, "payableRecords": 2, "nonpayableRecords": 0, "referenceCents": null, "calculatedCents": null, "differenceCents": null, "snapshotPayableCents": null, "casePass": false, "readyForOfficialPay": false}
+    },
+    {
+      "id": "unpriced-and-unconfirmed",
+      "track": "r19-historical",
+      "title": {"en": "Missing price and unconfirmed rule differ", "th": "ไม่มียอดต่างจากกติกาที่ยังไม่ยืนยัน"},
+      "description": {"en": "One record has no candidate amount; another has an amount but no confirmed governing rule. They are separate blockers, never zero pay.", "th": "หนึ่งแถวไม่มียอดคำนวณ อีกแถวมียอดแต่กติกายังไม่ยืนยัน เป็นปัญหาแยกกัน ห้ามแทนด้วยยอดศูนย์"},
+      "input": {
+        "periodBasis": "month", "periodStart": "2026-09-01", "periodEnd": "2026-09-30", "exampleToleranceCents": 0, "examplePolicyOnly": true,
+        "records": [
+          {"rowKey": "fictional-unpriced-1", "referenceTeacherKey": "fictional-old-a", "platformTeacherKey": "fictional-platform-a", "referenceCents": 12535, "calculatedCents": null, "storedCents": null, "payable": true, "confirmedRules": true, "teachingAt": "2026-09-10T03:00:00.000Z", "comparisonPeriodStart": "2026-09-01", "comparisonPeriodEnd": "2026-09-30"},
+          {"rowKey": "fictional-unconfirmed-1", "referenceTeacherKey": "fictional-old-b", "platformTeacherKey": "fictional-platform-b", "referenceCents": 12535, "calculatedCents": 12535, "storedCents": null, "payable": true, "confirmedRules": false, "teachingAt": "2026-09-11T03:00:00.000Z", "comparisonPeriodStart": "2026-09-01", "comparisonPeriodEnd": "2026-09-30"}
+        ]
+      },
+      "expected": {"codes": ["amount-unavailable", "rule-unconfirmed"], "comparedTeachers": 0, "matchedTeachers": 0, "mismatchedTeachers": 0, "unmappedRecords": 0, "duplicateRecords": 0, "unpricedRecords": 1, "unconfirmedRuleRecords": 1, "periodMismatchRecords": 0, "payableRecords": 2, "nonpayableRecords": 0, "referenceCents": null, "calculatedCents": null, "differenceCents": null, "snapshotPayableCents": null, "casePass": false, "readyForOfficialPay": false}
+    },
+    {
+      "id": "exact-cents",
+      "track": "r19-historical",
+      "title": {"en": "10 cents plus 20 cents is exactly 30", "th": "10 หน่วยบวก 20 หน่วยเท่ากับ 30"},
+      "description": {"en": "Two separate fictional records for one mapped teacher sum in integer cents. This illustrates representation, not an approved real rounding policy.", "th": "สองแถวสมมติของครูคู่เดียวรวมด้วยจำนวนเต็มหน่วยย่อย แสดงวิธีแทนจำนวนเงิน ไม่ใช่อนุมัตินโยบายปัดเศษจริง"},
+      "input": {
+        "periodBasis": "month", "periodStart": "2026-09-01", "periodEnd": "2026-09-30", "exampleToleranceCents": 0, "examplePolicyOnly": true,
+        "records": [
+          {"rowKey": "fictional-cents-1", "referenceTeacherKey": "fictional-old-a", "platformTeacherKey": "fictional-platform-a", "referenceCents": 10, "calculatedCents": 10, "storedCents": null, "payable": true, "confirmedRules": true, "teachingAt": "2026-09-10T03:00:00.000Z", "comparisonPeriodStart": "2026-09-01", "comparisonPeriodEnd": "2026-09-30"},
+          {"rowKey": "fictional-cents-2", "referenceTeacherKey": "fictional-old-a", "platformTeacherKey": "fictional-platform-a", "referenceCents": 20, "calculatedCents": 20, "storedCents": null, "payable": true, "confirmedRules": true, "teachingAt": "2026-09-11T03:00:00.000Z", "comparisonPeriodStart": "2026-09-01", "comparisonPeriodEnd": "2026-09-30"}
+        ]
+      },
+      "expected": {"codes": ["matched"], "comparedTeachers": 1, "matchedTeachers": 1, "mismatchedTeachers": 0, "unmappedRecords": 0, "duplicateRecords": 0, "unpricedRecords": 0, "unconfirmedRuleRecords": 0, "periodMismatchRecords": 0, "payableRecords": 2, "nonpayableRecords": 0, "referenceCents": 30, "calculatedCents": 30, "differenceCents": 0, "snapshotPayableCents": null, "casePass": true, "readyForOfficialPay": false}
+    },
+    {
+      "id": "bangkok-half-month-boundary",
+      "track": "r19-historical",
+      "title": {"en": "Bangkok time crosses the half-month boundary", "th": "เวลาไทยข้ามรอยต่องวดครึ่งเดือน"},
+      "description": {"en": "15 September 17:30 UTC is 16 September 00:30 Bangkok, in the second half. A first-half reference and second-half candidate cannot be compared.", "th": "15 กันยายน 17:30 UTC คือ 16 กันยายน 00:30 ไทย อยู่ครึ่งหลัง อ้างอิงครึ่งแรกกับยอดคำนวณครึ่งหลังเทียบกันไม่ได้"},
+      "input": {
+        "periodBasis": "half-month", "periodStart": "2026-09-01", "periodEnd": "2026-09-15", "exampleToleranceCents": 0, "examplePolicyOnly": true,
+        "records": [
+          {"rowKey": "fictional-boundary-1", "referenceTeacherKey": "fictional-old-a", "platformTeacherKey": "fictional-platform-a", "referenceCents": 12535, "calculatedCents": 12535, "storedCents": null, "payable": true, "confirmedRules": true, "teachingAt": "2026-09-15T17:30:00.000Z", "comparisonPeriodStart": "2026-09-16", "comparisonPeriodEnd": "2026-09-30"}
+        ]
+      },
+      "expected": {"codes": ["period-mismatch"], "comparedTeachers": 0, "matchedTeachers": 0, "mismatchedTeachers": 0, "unmappedRecords": 0, "duplicateRecords": 0, "unpricedRecords": 0, "unconfirmedRuleRecords": 0, "periodMismatchRecords": 1, "payableRecords": 1, "nonpayableRecords": 0, "referenceCents": null, "calculatedCents": null, "differenceCents": null, "snapshotPayableCents": null, "casePass": false, "readyForOfficialPay": false, "bangkokTeachingDates": ["2026-09-16"], "canonicalPayPeriod": {"start": "2026-09-16", "end": "2026-09-30", "payday": "2026-10-01"}}
+    },
+    {
+      "id": "r18-positive-nonpayable",
+      "track": "r18-snapshot-export",
+      "title": {"en": "R18 excludes a positive nonpayable snapshot", "th": "R18 ไม่รวมยอดบวกที่ไม่มีสิทธิจ่าย"},
+      "description": {"en": "A fictional stored amount of 4,200 cents is nonpayable. Only the other payable snapshot of 12,535 cents enters the export total. This is not September reconciliation.", "th": "ยอดบันทึกสมมติ 4,200 หน่วยไม่มีสิทธิจ่าย รวมเฉพาะยอดบันทึกที่จ่ายได้อีกแถว 12,535 หน่วย ไม่ใช่การกระทบยอดเดือนกันยายน"},
+      "input": {
+        "periodBasis": "snapshot-export", "periodStart": "2026-10-01", "periodEnd": "2026-10-15", "exampleToleranceCents": 0, "examplePolicyOnly": true,
+        "records": [
+          {"rowKey": "fictional-snapshot-nonpayable", "referenceTeacherKey": null, "platformTeacherKey": "fictional-platform-a", "referenceCents": null, "calculatedCents": null, "storedCents": 4200, "payable": false, "confirmedRules": true, "teachingAt": "2026-10-02T03:00:00.000Z", "comparisonPeriodStart": "2026-10-01", "comparisonPeriodEnd": "2026-10-15"},
+          {"rowKey": "fictional-snapshot-payable", "referenceTeacherKey": null, "platformTeacherKey": "fictional-platform-a", "referenceCents": null, "calculatedCents": null, "storedCents": 12535, "payable": true, "confirmedRules": true, "teachingAt": "2026-10-03T03:00:00.000Z", "comparisonPeriodStart": "2026-10-01", "comparisonPeriodEnd": "2026-10-15"}
+        ]
+      },
+      "expected": {"codes": ["r18-positive-nonpayable-excluded"], "comparedTeachers": 0, "matchedTeachers": 0, "mismatchedTeachers": 0, "unmappedRecords": 0, "duplicateRecords": 0, "unpricedRecords": 0, "unconfirmedRuleRecords": 0, "periodMismatchRecords": 0, "payableRecords": 1, "nonpayableRecords": 1, "referenceCents": null, "calculatedCents": null, "differenceCents": null, "snapshotPayableCents": 12535, "casePass": false, "readyForOfficialPay": false}
+    }
+  ]
+}
