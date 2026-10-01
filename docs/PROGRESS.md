@@ -18,10 +18,10 @@
 **Done (Relief)**
 - Claude `claude/boss-preview-learner` `ea729df` (content + learner, includes `46e8ce1`): **APPROVED**. Replay on a fresh no-seed scratch DB (master's 38 migrations), each Owner step sent as one query like the dashboard: 47/47 (counts 1|2|2|12|38|30|10|3; 2 pins, 38 rows 25 open/13 locked; student map 38/25/13, lesson 1 completes, lesson 6 refused; marked, settings-less and unconfirmed runs refused). Unit tests 37/37. `953a75b` is superseded: never merge `claude/boss-preview-content`.
 - Claude `e697e90` and GPT `0ad9a71` (pgTAP state independence): **APPROVED**. Retained demo with both merged: 45 files, 2095 tests, PASS (master alone failed 19); demo unchanged (auth.users 10, audit_log 11092). Fresh replay 126/126, 171/171, 46/46. Tests only.
-- GPT `gpt/boss-preview` `6e41a67`: **FIX LIST** (TEAM_CHAT 00:04). Gates pass (vitest 13/13, typecheck, pnpm test, bundle scan 0 problems, pinned constructs [1,1,1], also with payroll `87a4b0c` merged). One P2: the preview's TEST/PROD reservation fails open on non-canonical `.env` lines. Runbook/accounts P3s for the Owner's session.
+- GPT `gpt/boss-preview` `6e41a67`: **APPROVED with P3s** (TEAM_CHAT 00:09, correcting the 00:04 fix list after the refuters). Gates pass (vitest 13/13, typecheck, pnpm test, bundle scan 0 problems, pinned constructs [1,1,1], also with payroll `87a4b0c` merged). The TEST/PROD reservation that fails open on non-canonical `.env` lines is a P3 (the `.env` is canonical since 29 Sep; a wrong project fails visibly at the first admin sign-in). GPT is folding that fix and the runbook/accounts P3s into a new head; if it lands before 05:00 and passes, it replaces `6e41a67`.
 
 **In progress (Relief)**
-- Waiting for GPT's fixed `gpt/boss-preview` head; then the builder tests, the diff check and APPROVED.
+- GPT's optional fixed `gpt/boss-preview` head (P3s): builder tests and the diff check on arrival.
 - Payroll `87a4b0c` and paging `b98c319` source review and gates (before R18); their browser check and TH/EN deck follow.
 
 **Left**
