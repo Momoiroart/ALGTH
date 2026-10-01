@@ -72,6 +72,57 @@ test('preview source guard accepts Windows line endings but refuses a different 
   assert.throws(() => assertPreviewBuildTool(source, ''), /differs from the reviewed commit/);
 });
 
+const reservedUrlShapes = [
+  ['spaces around equals', (name, url) => `${name} = ${url}`],
+  ['mixed-case name', (name, url) => `${name.slice(0, 1)}${name.slice(1).toLowerCase()}=${url}`],
+  ['trailing slash', (name, url) => `${name}=${url}/`],
+  ['export prefix', (name, url) => `export ${name}=${url}`],
+  ['inline comment', (name, url) => `${name}=${url} # reserved deployment`],
+  ['quoted value and comment', (name, url) => `${name}="${url}" # reserved deployment`],
+  ['uppercase host', (name, url) => `${name}=${url.toUpperCase()}`],
+  ['combined whitespace and case', (name, url) => ` \tEXPORT\t${name.toLowerCase()} \t=\t '${url}/' # reserved deployment `],
+];
+
+for (const [label, format] of reservedUrlShapes) {
+  test(`preview reserves TEST and PROD URLs with ${label}`, () => {
+    for (const [prefix, other] of [['TEST', TEST], ['PROD', PROD]]) {
+      const name = `${prefix}_VITE_SUPABASE_URL`;
+      assert.throws(() => buildProject(`${pair('PREVIEW', other)}\n${format(name, other.url)}`, 'preview'), /separate project from TEST and PROD/);
+      const { target, others } = buildProject(`${pair('PREVIEW', PREVIEW)}\n${format(name, other.url)}`, 'preview');
+      assert.deepEqual(others, [{ url: other.url, ref: other.ref }]);
+      assert.deepEqual(bundleProblems([target.url, target.key, other.ref], target, others), ['other project']);
+    }
+  });
+}
+
+test('preview reserves every reference on duplicate and commented reserved URL values', () => {
+  const text = `${pair('PREVIEW', PREVIEW)}\nPROD_VITE_SUPABASE_URL=${PROD.url} # earlier target ${TEST.url}\nexport Prod_VITE_SUPABASE_URL = ${PREVIEW.url}`;
+  assert.throws(() => buildProject(text, 'preview'), /separate project from TEST and PROD/);
+  const { target, others } = buildProject(text.replace(`export Prod_VITE_SUPABASE_URL = ${PREVIEW.url}`, ''), 'preview');
+  assert.deepEqual(others.map(({ ref }) => ref), [PROD.ref, TEST.ref]);
+  for (const other of [TEST, PROD]) assert.deepEqual(bundleProblems([target.url, target.key, other.ref], target, others), ['other project']);
+});
+
+test('preview fails closed with a fixed diagnostic when a reserved URL contains no project reference', () => {
+  for (const prefix of ['TEST', 'PROD']) {
+    for (const value of ['', '""', 'https://short.supabase.co', 'http://localhost:54321', '${PRIVATE_URL}', 'sb_secret_synthetic_private']) {
+      let refused = false;
+      try { buildProject(`${pair('PREVIEW', PREVIEW)}\nexport ${prefix.toLowerCase()}_VITE_SUPABASE_URL = ${value}`, 'preview'); }
+      catch (error) {
+        refused = true;
+        assert.equal(buildFailureMessage(error), 'A configured TEST or PROD URL has no recognizable project reference.');
+      }
+      assert.equal(refused, true, 'unrecognizable reserved URL must stop the preview build');
+    }
+  }
+});
+
+test('preview ignores commented assignments and unrelated names without widening target parsing', () => {
+  const unrelated = `# PROD_VITE_SUPABASE_URL=${PREVIEW.url}\nOTHER_PROD_VITE_SUPABASE_URL=${PREVIEW.url}\nPROD_VITE_SUPABASE_PUBLISHABLE_KEY=sb_secret_synthetic_private`;
+  assert.deepEqual(buildProject(`${pair('PREVIEW', PREVIEW)}\n${unrelated}`, 'preview'), { target: PREVIEW, others: [] });
+  assert.throws(() => buildProject(`export preview_vite_supabase_url = ${PREVIEW.url}\nPREVIEW_VITE_SUPABASE_PUBLISHABLE_KEY=${PREVIEW.key}`, 'preview'), /no valid URL and publishable key/);
+});
+
 test('build diagnostics expose only fixed messages, never credentials or caller-controlled parser/process text', () => {
   const caught = (fn) => { try { fn(); } catch (error) { return error; } assert.fail('expected refusal'); };
   const fixed = caught(() => buildProject(projects.replace(PREVIEW.key, 'sb_secret_synthetic'), 'preview'));

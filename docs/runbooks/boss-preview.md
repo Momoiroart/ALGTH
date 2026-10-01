@@ -1,6 +1,6 @@
 # Boss preview: current build, fictional data only
 
-Owner approved B1–B3 in GPT's session on 1 October 2026: a **separate Supabase preview**, the Owner's Netlify site, and an Owner cloud session tonight. The requested trial is **noon Bangkok, 2 October**. That is a target, not evidence of a completed deployment.
+Owner approved B1–B3 in GPT's session on 1 October 2026: a **separate Supabase preview**, the Owner's Netlify site, and an Owner cloud session. The Owner expects to return around **05:00 Bangkok, Friday 2 October**. The requested trial is **noon Bangkok, 2 October**. These are targets, not evidence of a completed deployment.
 
 This page prepares that session. It does not change production, the operations TEST/R17 project, pay rates, or [DATA_RULES](../DATA_RULES.md). Do not copy the retained local database or its public passwords to the cloud.
 
@@ -9,8 +9,8 @@ This page prepares that session. It does not change production, the operations T
 | Item | Required value / current state |
 | --- | --- |
 | Reviewed release | Owner records one full 40-character combined commit after Relief approves the required branches. **Not assigned yet.** |
-| Content and learner dependency | `claude/boss-preview-learner` at `46e8ce12d39602ab3644e743d96676cb6be6182e`: includes the content bootstrap, real-data/confirmation guards, count self-check, complete access rows and corrected parent `/invite` instructions. Use its final Relief-approved head. The older separate content branch `953a75b` is superseded; do not merge it separately. |
-| Packaging dependency | `gpt/boss-preview`: explicit preview builder and this account/deployment guide; Relief review required on its final head. |
+| Content and learner dependency | `claude/boss-preview-learner` at `ea729dfc7558e2e6cc9f181784b6b6d35746bd19`: Relief approved the source at `46e8ce12d39602ab3644e743d96676cb6be6182e` and this documentation delta at 00:05 on 2 October. It includes the content bootstrap, real-data/confirmation guards, count self-check, complete access rows and corrected parent `/invite` instructions. The older separate content branch `953a75b` is superseded; do not merge it separately. |
+| Packaging dependency | `gpt/boss-preview`: Relief approved `6e41a67355042d755cea9d5f104baf7563fb9ac2` at 00:09 on 2 October, with the remaining findings classified P3. This updated builder/runbook candidate still needs Relief's check before replacing that head. Use the final approved head in the combined release. |
 | Backend | Separate, disposable, synthetic-only Supabase project. Owner verifies it is different from TEST and production. Actual project details stay in the Owner's private setup. |
 | Frontend | Owner's Netlify preview site, using its default HTTPS address. A custom domain is unnecessary for this trial. |
 | Verification owner | Relief: required source/security checks, database replay, hosted role journeys and the standard review deck. |
@@ -51,19 +51,25 @@ PREVIEW_VITE_SUPABASE_PUBLISHABLE_KEY=<preview-publishable-key>
 
 Use the publishable `sb_publishable_…` key, never a secret or service-role key. The preview builder refuses a configured TEST/PROD project used as the preview, has no fallback to another target, and checks the bundle for both other configured project references. The Owner still verifies the intended project in the dashboard before any database command.
 
+Keep the two PREVIEW assignment names and formatting exactly as shown. Reserved TEST/PROD URL assignments accept case, spacing, an `export` prefix, trailing slash and inline comments. A present assignment with no recognizable hosted project reference, including a blank or placeholder, stops the build with **A configured TEST or PROD URL has no recognizable project reference.** The Owner privately corrects that reserved URL to its actual value; do not erase a reservation or point the preview elsewhere to bypass the refusal. An absent TEST/PROD assignment is allowed; do not add a placeholder.
+
 ## 4. Export the reviewed release outside the repository
 
 **Stop here until Relief has reviewed the source and the Owner has named the combined release SHA.** Complete the release card in section 1; do not type `HEAD` as the release.
 
-The Owner uses a plain PowerShell terminal. Run commands one at a time and stop on any error. Node must be 24.x and pnpm 10.34.5. Export the explicit approved commit even if later coordination-only commits have advanced `master`; the preview builder separately verifies that its executing script matches that exact export.
+The Owner uses a plain PowerShell terminal. Run commands one at a time and stop on any error. Node must be 24.x and pnpm 10.34.5. Export the explicit approved commit after the Owner merges the approved branches. It must be an ancestor of `master` and its `platform` tree must match `master`; later coordination-only commits are allowed. The preview builder separately verifies that its executing script matches that exact export.
 
 ```powershell
+New-Item -ItemType Directory -Path D:\algth-cloud -Force | Out-Null
 Set-Location D:\algth-cloud
 node --version
 pnpm --version
 $previewRelease = '<approved-full-40-character-sha>'
 if ($previewRelease -notmatch '^[0-9a-f]{40}$') { throw 'Use the approved full release SHA.' }
-if ((git -C D:\prototype1 cat-file -t $previewRelease) -ne 'commit') { throw 'Approved release commit is unavailable.' }
+git -C D:\prototype1 merge-base --is-ancestor $previewRelease master
+if ($LASTEXITCODE -ne 0) { throw 'Approved release must be merged into master.' }
+git -C D:\prototype1 diff --quiet $previewRelease master -- platform
+if ($LASTEXITCODE -ne 0) { throw 'Platform differs from master; confirm the approved release before export.' }
 $previewArchive = "D:\algth-cloud\preview-source-$previewRelease.zip"
 $previewSource = "D:\algth-cloud\preview-source-$previewRelease"
 if ((Test-Path -LiteralPath $previewArchive) -or (Test-Path -LiteralPath $previewSource)) { throw 'Use a fresh export location; do not overwrite a previous export.' }
@@ -75,21 +81,22 @@ pnpm install --offline --frozen-lockfile
 if ($LASTEXITCODE -ne 0) { throw 'Locked dependency installation failed.' }
 ```
 
-Create `D:\algth-cloud` first if it does not exist. This export must contain `supabase/bootstrap/content.sql`; if it is absent, the release is incomplete. Keep the export for the SQL steps below. Do not link Supabase inside `D:\prototype1` or any worktree.
+This export must contain `supabase/bootstrap/content.sql`; if it is absent, the release is incomplete. Keep the export for the SQL steps below. Do not link Supabase inside `D:\prototype1` or any worktree.
 
 ## 5. Owner cloud session — all agents pause
 
 [DATA_RULES rule 8](../DATA_RULES.md) requires: **“The Owner runs every cloud command in a plain terminal, from a folder outside the repo, never through an agent.”** The CLI token can access other projects, so tell all three agents to pause **before login**. Keep them paused until logout and the no-token check pass. No agent tool or agent `!` command runs this block.
 
-From the clean export's `platform` folder, run each command separately. Replace placeholders privately. Type the database password only into its interactive prompt.
+From the clean export's `platform` folder, run each command separately. Replace placeholders privately. The reviewed CLI 2.118.0 uses a temporary login role and does not request the database password: link prints `Finished supabase link.` and push prints `Initialising login role...`. If a command requests `SUPABASE_DB_PASSWORD`, stop and complete credential cleanup; never put a DB password on a command line or in an environment variable ([DATA_RULES rule 8](../DATA_RULES.md)).
 
 ```powershell
 pnpm exec supabase login
 pnpm exec supabase link --project-ref <preview-project-ref>
+pnpm exec supabase projects list
 pnpm exec supabase db push --dry-run
 ```
 
-Verify the selected project is the separate preview and the proposed migration list matches this export. No seed file is allowed. If anything is unexpected, stop before push.
+After `projects list`, check that the linked **●** row is the separate preview, not TEST or production, before running the dry run. On this fresh preview, the dry run must list **all 38 migrations**, beginning with `20260926010000_foundation.sql`, matching the approved export. An `up to date` result, fewer migrations or a different linked project means stop before push, unlink and log out. Do not treat that result as an invitation to reset or reuse the target. No seed file is allowed.
 
 ```powershell
 pnpm exec supabase db push
@@ -107,11 +114,11 @@ pnpm exec supabase logout
 pnpm exec supabase projects list
 ```
 
-The final command must refuse with no access token. If the Netlify CLI was used separately, log out there too. Tell the agents only that cleanup/no-token refusal passed, or the fixed failure stage; never copy raw cloud output or credentials into chat.
+When `supabase logout` asks **Do you want to log out?**, type **y**: the default is No. The final `projects list` must refuse with no access token. If it still lists projects, run logout again, explicitly confirm **y**, and repeat the no-token check. Keep agents paused until it refuses. If the Netlify CLI was used separately, log out there too. Tell the agents only that cleanup/no-token refusal passed, or the fixed failure stage; never copy raw cloud output or credentials into chat.
 
 ## 6. Bootstrap the fresh fictional school
 
-The Owner uses the Supabase dashboard SQL editor on the **preview project only**, taking every SQL file from the approved export. Run each setting line and its script together as one query/transaction. Paste the whole UTF-8 file directly into the editor; never pipe it through PowerShell, which can corrupt Thai titles. If an independently approved procedure uses `psql`, set `PGCLIENTENCODING=UTF8` and use `-1 -c "<the setting line>" -f <file>` so the confirmation and script share one transaction. Do not run local seeds.
+The Owner uses the Supabase dashboard SQL editor on the **preview project only**, taking every SQL file from the approved export. Open **each SQL file in Notepad**, copy the whole file there, and paste it into the editor after its setting line; run both together as one query/transaction. Never copy file contents through PowerShell or `Get-Content`, which can corrupt Thai titles. If an independently approved procedure uses `psql`, set `PGCLIENTENCODING=UTF8` and use `-1 -c "<the setting line>" -f <file>` so the confirmation and script share one transaction. Do not run local seeds.
 
 1. Run the following line followed immediately by the complete `supabase/bootstrap/school.sql`:
 
@@ -148,8 +155,10 @@ select
   (select count(*) from public.lessons) as lessons,
   (select count(*) from public.items) as items,
   (select count(*) from public.achievements) as achievements,
-  (select count(*) from public.compliments) as compliments;
-select real_data_marker is null as unmarked, imports_enabled, pay_locks_enabled
+  (select count(*) from public.compliments) as compliments,
+  real_data_marker is null as unmarked,
+  imports_enabled,
+  pay_locks_enabled
 from public.ops_settings;
 ```
 
@@ -197,7 +206,7 @@ The final handoff names the actual URL and verified roles, the five short walkth
 
 | Proposed checkpoint, Bangkok time | Required outcome |
 | --- | --- |
-| Tonight | Preview instructions/configuration and required source review finished; Owner provisions the separate target and runs the cloud session if the release is ready. |
+| Around 05:00, Friday 2 October | Owner returns, checks Relief's final approvals, merges the approved release and records its full SHA. The separate-target cloud session can then begin; all agents pause before login. |
 | 2 October, 09:00 | A populated hosted candidate is available for Relief; logins and content are usable. |
 | 11:00 | Required hosted journeys pass, or Owner receives the specific blocker and a revised estimate. |
 | Before noon | Fixes have affected rechecks, and boss receives the verified URL/account handoff. |

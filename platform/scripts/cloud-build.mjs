@@ -46,7 +46,7 @@ export function buildArgs(argv) {
   return { targetName: values.target, commit: values.commit ?? "HEAD" };
 }
 
-/** Preview never falls back to TEST/PROD; even an incomplete other key pair still reserves its configured URL. */
+/** Preview never falls back to TEST/PROD. Reservations are conservative even when a pair is not buildable. */
 export function buildProject(text, targetName) {
   if (!["test", "production", "preview"].includes(targetName)) throw new BuildError("Unknown build target.");
   const env = projectEnv(text);
@@ -55,9 +55,13 @@ export function buildProject(text, targetName) {
   if (targetName !== "preview") return { target, others: [targetName === "test" ? env.production : env.test].filter(Boolean) };
   const others = [];
   for (const line of text.split(/\r?\n/)) {
-    const match = /^(?:TEST|PROD)_VITE_SUPABASE_URL=(.*)$/.exec(line.trim());
-    const url = match?.[1].trim().replace(/^(['"])(.*)\1$/, "$2");
-    if (url && HOSTED.test(url)) others.push({ url, ref: HOSTED.exec(url)[1] });
+    const match = /^(TEST|PROD)_VITE_SUPABASE_URL\s*=\s*(.*)$/i.exec(line.trim().replace(/^export\s+/i, ""));
+    if (!match) continue;
+    // Reserve every reference, including comments/duplicate assignments, regardless of case, quoting or slashes.
+    // Unlike strict build-target parsing, an unreadable reservation must refuse rather than silently disappear.
+    const refs = [...match[2].toLowerCase().matchAll(/([a-z0-9]{20})\.supabase\.co/g)].map((found) => found[1]);
+    if (!refs.length) throw new BuildError("A configured TEST or PROD URL has no recognizable project reference.");
+    for (const ref of refs) others.push({ url: `https://${ref}.supabase.co`, ref });
   }
   if (others.some((project) => project.ref === target.ref)) throw new BuildError("Preview must use a separate project from TEST and PROD.");
   return { target, others };
