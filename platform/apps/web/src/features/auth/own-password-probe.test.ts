@@ -448,6 +448,7 @@ describe('two tabs on one stored session (Relief\'s 11:23 P3 #1, #2, #6)', () =>
     await new Promise(resolve => setTimeout(resolve, 1000)); // inside OWN_PASSWORD_LATE_WATCH_MS
     expect(OWN_PASSWORD_LATE_WATCH_MS).toBeGreaterThan(1000);
     holdA.hold = false;
+    expect(holdA.queue.length, 'the sign-out on B was really held for A until now').toBeGreaterThan(0);
     for (const deliver of holdA.queue.splice(0)) await deliver();
     await settle();
     expect([await tabs.who(tabs.a), await tabs.who(tabs.b)], 'both tabs signed out').toEqual([null, null]);
@@ -471,6 +472,7 @@ describe('two tabs on one stored session (Relief\'s 11:23 P3 #1, #2, #6)', () =>
     open();
     await expect(saved).resolves.toEqual({ othersSignedOut: true, earlier: false });
     holdA.hold = false;
+    expect(holdA.queue.length, 'the sign-in on B was really held for A until after the landing').toBeGreaterThan(0);
     for (const deliver of holdA.queue.splice(0)) await deliver();
     await settle();
     expect([await tabs.who(tabs.a), await tabs.who(tabs.b)], 'both tabs signed out: never the staff account').toEqual([null, null]);

@@ -439,27 +439,32 @@ export async function changeOwnPassword(
     if (works !== 'yes') return works;
     let othersSignedOut = false;
     let refusedAsWrong = false;
+    // An unrecorded change is settled only by its recording resend: an ok, or a refused current password (the server
+    // holds no open change for it any more, so nothing is left to record). Until then every exit keeps the mark, and a
+    // voluntary change, whose flag is false all along, is never shown saved on that flag alone (Relief's 01:35 P3 #1).
+    let recorded = !unrecorded;
     let flag = await readFlag();
     if (flag !== false || unrecorded) {
       const again = await send(form);
-      if (!again.error && again.data?.ok === true) othersSignedOut = again.data.others_signed_out === true;
+      if (!again.error && again.data?.ok === true) { othersSignedOut = again.data.others_signed_out === true; recorded = true; }
       if (again.error) {
         const code = await edgeErrorCode(again.error);
         if (code !== null && STAFF_BLOCKED.has(code)) throw new OwnPasswordChangeError('staffBlocked');
         // As on the first send (Relief's 09:18 P2 (c)); the new password works, so the form stays for the Save after the wait.
         // A change still unrecorded keeps saying so, so the Save after the wait sends the recording resend even when the
         // flag already reads false (a voluntary change; Relief's 00:44 P3 #5).
-        if (code === 'too_many_attempts') throw new OwnPasswordChangeError('tooManyTries', form, unrecorded);
+        if (code === 'too_many_attempts') throw new OwnPasswordChangeError('tooManyTries', form, !recorded);
         refusedAsWrong = code === 'current_password_incorrect';
+        if (refusedAsWrong) recorded = true;
       }
       flag = await readFlag();
     }
-    if (flag === false) return { othersSignedOut };
+    if (flag === false && recorded) return { othersSignedOut };
     // The earlier new password signs in, and the resend is refused as a wrong current password: that change is no
     // longer open (it went through and was never recorded, and the server's hour is over), so it cannot be completed;
     // its new password is the current one now (Relief's 09:18 P2 (b); without this every Save repeated the same).
     if (refusedAsWrong && isEarlier) throw new OwnPasswordChangeError('earlierIsCurrent');
-    throw new OwnPasswordChangeError('staffPending', form);
+    throw new OwnPasswordChangeError('staffPending', form, !recorded);
   };
 
   if (plan.readBackFirst && await readFlag() === false) return { othersSignedOut: false, earlier: true };

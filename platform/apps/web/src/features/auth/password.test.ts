@@ -780,6 +780,49 @@ describe('the staff password change', () => {
     expect(fake.appSignOut, 'nothing cleared on this device').not.toHaveBeenCalled();
     expect(fake.probeSignOut, 'the staff session is ended on the server by the probe').toHaveBeenCalledWith({ scope: 'local' });
   });
+  it('the take-back compares tokens, not people: the same person signed in again with a new session keeps it (Relief 01:35 P3 #3)', async () => {
+    // The move was seen before saving, the session landed, and then the same person's NEW session (another token) was
+    // stored, e.g. signed in again in another tab. Only the handed-over token may be cleared.
+    const fake = staffClient({ invokes: [ok()], moveWhileLanding: null, signInAfterLanding: user.id });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen)).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await flush();
+    expect(fake.signedInAs()?.access_token, 'the new session stays').toBe(`${user.id}-access`);
+    expect(fake.appSignOut, 'nothing cleared on this device').not.toHaveBeenCalled();
+  });
+  it('a recording resend that fails again keeps the change unrecorded: a voluntary change is never shown saved on its always-false flag (Relief 01:35 P3 #1)', async () => {
+    const works = (password: string) => password === chosen ? 'ok' as const : 'wrong' as const;
+    const plan = ownPasswordSavePlan({ userId: user.id, form: earlierForm, unrecorded: true }, null, user.id, false);
+    const unreadable = { data: null, error: { message: 'synthetic' } };
+    for (const [label, resend, flags] of [
+      ['no reply', offline(), [flagIs(false)]],
+      ['a second 409', { data: null, error: edgeReply({ error: 'operation_failed' }, 409) }, [flagIs(false)]],
+      ['a 500', { data: null, error: edgeReply({ error: 'server_error' }, 500) }, [flagIs(false)]],
+      ['the flag cannot be read', offline(), [unreadable]],
+    ] as const) {
+      const fake = staffClient({ invokes: [resend], flags: [...flags], signIn: works });
+      const failure = await changeOwnPassword(fake.clients, user, card, chosen, plan).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+      expect([failure?.problem, failure?.form, failure?.unrecorded], label).toEqual(['staffPending', earlierForm, true]);
+      expect(fake.invoke, `${label}: the resend was sent`).toHaveBeenCalledTimes(1);
+    }
+    // A refused current password counts as done: the server holds no open change for it, so nothing is left to record.
+    const fake = staffClient({ invokes: [{ data: null, error: edgeReply({ error: 'current_password_incorrect' }, 403) }], flags: [flagIs(false)], signIn: works });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen, plan)).resolves.toEqual({ othersSignedOut: false, earlier: false });
+  });
+  it('"not confirmed" with no reply keeps the mark, from an earlier form or from the first send (Relief 01:35 P3 #3)', async () => {
+    // No reply to the test sign-in ('unknown'): the earlier form keeps its mark.
+    let fake = staffClient({ invokes: [ok()], signIn: 'throw' });
+    let failure = await changeOwnPassword(fake.clients, user, card, later, ownPasswordSavePlan({ userId: user.id, form: earlierForm, unrecorded: true }, null, user.id, false))
+      .then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+    expect([failure?.problem, failure?.form, failure?.unrecorded]).toEqual(['staffPending', earlierForm, true]);
+    // The first send answered changed_not_recorded, and the test sign-in got no reply: the boxes carry the mark.
+    fake = staffClient({ invokes: [{ data: null, error: edgeReply({ error: 'changed_not_recorded' }, 409) }], signIn: 'throw' });
+    failure = await changeOwnPassword(fake.clients, user, card, chosen).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+    expect([failure?.problem, failure?.form, failure?.unrecorded]).toEqual(['staffPending', { current: card, password: chosen }, true]);
+    // A plain no-reply first send is not marked: nothing says it reached Auth.
+    fake = staffClient({ invokes: [offline()], signIn: 'throw' });
+    failure = await changeOwnPassword(fake.clients, user, card, chosen).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+    expect([failure?.problem, failure?.unrecorded]).toEqual(['staffPending', undefined]);
+  });
   it('a change left unrecorded behind "too many tries" is recorded by the next Save, even when the flag already reads false (Relief 00:44 P3 #5)', async () => {
     // A voluntary change: the flag is false all along. The first send reached Auth but was not recorded
     // (changed_not_recorded); the recording resend met the tries limit. The next Save used to see the new password work

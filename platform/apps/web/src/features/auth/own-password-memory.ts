@@ -38,10 +38,14 @@ let signedInNow: string | null | undefined;
 /** The unconfirmed change, if it is younger than OWN_PASSWORD_MEMORY_MS (an older one is dropped) — except a
  * `knownWorks` form, which waits for the next Save however long (Relief's 18:36 P3 #3). */
 export function readUnconfirmed(now = Date.now()): PendingOwnChange | null {
-  if (unconfirmed && !unconfirmed.knownWorks && !(now - unconfirmed.at < OWN_PASSWORD_MEMORY_MS)) unconfirmed = null;
+  const fresh = !!unconfirmed && now - unconfirmed.at < OWN_PASSWORD_MEMORY_MS;
+  if (unconfirmed && !unconfirmed.knownWorks && !fresh) unconfirmed = null;
+  // `unrecorded` lapses with the server's hour even while knownWorks keeps the form: after it the change is closed, so a
+  // recording resend could only be refused, writing a false refusal row that counts toward the tries gate (Relief's
+  // 01:35 P3 #2).
   return unconfirmed ? {
     userId: unconfirmed.userId, form: unconfirmed.form,
-    ...(unconfirmed.knownWorks ? { knownWorks: true } : {}), ...(unconfirmed.unrecorded ? { unrecorded: true } : {}),
+    ...(unconfirmed.knownWorks ? { knownWorks: true } : {}), ...(unconfirmed.unrecorded && fresh ? { unrecorded: true } : {}),
   } : null;
 }
 

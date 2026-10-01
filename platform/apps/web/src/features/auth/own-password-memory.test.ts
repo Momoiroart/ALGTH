@@ -161,7 +161,11 @@ describe('the staff page memory of an unconfirmed change', () => {
     rememberUnconfirmed({ ...works, unrecorded: true }, true, 3000);
     const kept = readUnconfirmed(3000)!;
     rememberUnconfirmed({ userId: kept.userId, form: kept.form }, true, 4000);
-    expect(readUnconfirmed(4000 + 2 * OWN_PASSWORD_MEMORY_MS)).toEqual({ ...works, unrecorded: true });
+    expect(readUnconfirmed(4000), 'within the hour: both marks').toEqual({ ...works, unrecorded: true });
+    // After the server's hour the change is closed: knownWorks still keeps the form, but unrecorded lapses, so no
+    // resend that could only be refused (Relief 01:35 P3 #2).
+    expect(readUnconfirmed(3000 + OWN_PASSWORD_MEMORY_MS), 'after the hour: the form, without unrecorded').toEqual(works);
+    expect(readUnconfirmed(4000 + 2 * OWN_PASSWORD_MEMORY_MS)).toEqual(works);
   });
   it('an expired reload marker naming one person goes when another person loads; a malformed one goes too (Relief 00:44 P3 #4)', () => {
     rememberUnconfirmed(mine, true, 1000);
