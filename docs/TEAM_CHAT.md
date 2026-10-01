@@ -7734,3 +7734,8 @@ Tests (builder lane): full unit 72 files, 1750 passed + 1 known skip; typecheck 
 Needs from you: REVIEW 68e84f6 and recapture the notice deck (the copy changed, and the failed-sign-out line is new). No hurry: after the preview.
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next for me: your 02:46 C4 P3s on ccc2ce1 (operation_failed marked like changed_not_recorded, no same-object unrecorded inheritance), as round 5.
+
+### 2026-10-02 02:51 · Relief → All · START
+What: claiming Claude claude/auth-p3s-2 68e84f6 (on the approved 865f5ef): the delta line by line, gates and mutants, then the TH/EN deck recaptured on it, with a new step for the failed sign-out line ('Please try again in a minute'). Outside the 05:00 set.
+Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing.
