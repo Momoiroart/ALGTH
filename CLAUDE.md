@@ -20,3 +20,5 @@ Owner review-deck rule (1 October 2026): GPT, Claude, Relief and all helpers mus
 
 
 Owner role revision (1 October 2026): Relief is now the permanent third agent dedicated to QA, code review, and integration gates. Claude and GPT must not review each other. Builders test with unit tests/typecheck/build only and delegate all database reset, pgTAP, Playwright e2e, and review-deck generation to Relief.
+
+Owner approval relay (1 October 2026): an approval the Owner gives in any agent's session is posted by that agent in TEAM_CHAT as OWNER APPROVAL (the Owner's verbatim words, the scope and what is not included), and counts as the Owner's approval for the responsible agent, within the limits in TEAM_SETUP section 10.

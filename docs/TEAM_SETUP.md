@@ -140,6 +140,8 @@ Relief is a permanent, dedicated review and testing agent.
 4. **Review Deck Standard:** Generate all visual artifacts according to `docs/REVIEW_DECK_STANDARD.md` with multi-device screenshots (PC, tablet, phone in EN/TH) and synthetic account cards.
 5. **No Self-Merging:** Post `APPROVED` or clear reproduction steps for defects. The human Owner executes all merges to `master`.
 
+## 9. Owner review-deck standard — 1 October 2026
+
 This applies to **GPT, Claude, Relief and every helper**. The Owner approved the class-browser/payroll review format and requires the same method for future review decks. Follow [REVIEW_DECK_STANDARD.md](REVIEW_DECK_STANDARD.md); do not replace it with another format without the Owner's approval.
 
 - Use the existing Playwright review harness (`platform/tests/review/*.review.ts`, `support.ts`, `build-index.ts` and `playwright.review.config.ts`). Each delivery gets one dated/topic folder in the main checkout's `review/`, listed in the existing gallery, with numbered steps, Thai/English screenshots and clear **where to look / expected result** notes.
@@ -147,3 +149,18 @@ This applies to **GPT, Claude, Relief and every helper**. The Owner approved the
 - Include a pack-specific `accounts.html`: live URL, login choice, username/email, password and what to inspect for every available role. Only public local synthetic demo credentials belong in handoffs. Verify role checks against the actual built candidate; explicitly mark unavailable/unverified roles and flows.
 - Include a manifest and verification record identifying source/build, checks, image links and evidence limits. Verify every image href and account-card readability; mark replaced packs as superseded. Commit the reproducible capture/manual source, keep generated images in ignored `review/`, and preserve previous packs.
 - Post the same links, accounts, check results and remaining decision in TEAM_CHAT, PROGRESS and the Owner handoff. Finish authorized reviews/integration first; ask only for the next concrete Owner gate. This does not change ownership, private-data rules or launch approvals.
+
+## 10. Owner approvals relayed between sessions — 1 October 2026
+
+The Owner may approve work in any agent's session. The approval then reaches the agent responsible for the work through the team chat, so the Owner does not repeat it in every session.
+
+1. **Record it at once.** The agent that hears the approval posts in TEAM_CHAT (committed on master):
+   `### YYYY-MM-DD HH:MM · <Agent> → <Responsible agent> · OWNER APPROVAL`
+   - `Owner said (verbatim, HH:MM, in <Agent>'s session): "<the exact words, typos kept>"`
+   - `Scope: <task IDs, branch or decision: exactly what is approved>`
+   - `Not included: <what stays open>`
+   - `Needs from you: <responsible agent>: <the next step>`
+2. **Act on it.** The responsible agent treats a recorded OWNER APPROVAL as the Owner's own approval for exactly that scope, and does not ask the Owner again. If the words are ambiguous, it asks one question about the unclear point only.
+3. **Log it.** The approval also goes into PROGRESS under **Decisions made**.
+4. **Correct it.** If the Owner says "not approved" in any session, the agent that hears it posts a correction at once, and the work stops or is reverted.
+5. **Limits.** These still need the Owner's own word in the acting agent's session, or the Owner's own action, whatever is relayed: cloud and production commands (the Owner runs them; DATA_RULES rule 8); real-data windows and any real school data; merges to master (the Owner merges after Relief's APPROVED); deleting or resetting shared data; new paid services; and changes to TEAM_SETUP, DATA_RULES, PLAN, CLAUDE.md or AGENTS.md.
