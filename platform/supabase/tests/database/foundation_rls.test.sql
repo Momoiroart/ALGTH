@@ -69,6 +69,9 @@ select is((select count(*) from public.profiles),2::bigint,'teacher sees self an
 select is((select count(*) from public.student_profiles),1::bigint,'teacher cannot read another class student');
 -- Of the seed's three classes, only the assigned one (the shared demo DB may hold more classes; Relief's 1 Oct batch 1).
 select is((select count(*) from public.classes where id in ('c1000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000002','c2000000-0000-4000-8000-000000000001')),1::bigint,'teacher only assigned class');
+-- And of every class there is, a teacher sees only their own (can_view_class: teaches_class, or a declined class of
+-- theirs), so a leak of a class added after the seed still shows (Relief's 23:54 P3 #1).
+select ok(not exists(select 1 from public.classes where teacher_id is distinct from auth.uid()),'a teacher sees no class of another teacher');
 select is((select count(*) from public.lessons),23::bigint,'teacher sees all assigned-course lesson metadata');
 select is((select count(*) from public.class_lesson_access),22::bigint,'teacher may see hidden access in assigned class');
 select is((select count(id) from public.parent_invites),1::bigint,'teacher sees own invitation metadata');
