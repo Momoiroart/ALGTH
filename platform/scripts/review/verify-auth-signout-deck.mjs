@@ -40,9 +40,11 @@ for (const name of ['verification.json', 'accounts.html', 'index.html', 'account
 const commit = ref => git('rev-parse', '--verify', `${ref}^{commit}`);
 const source = commit(flags.get('--source')), head = commit('HEAD'), captured = commit(flags.get('--capture-commit') ?? 'HEAD');
 const specPath = 'platform/tests/review/auth-signout.review.ts', verifierPath = 'platform/scripts/review/verify-auth-signout-deck.mjs';
+// The deck branch also carries the QA reproduction spec of the expired-token case (not part of the Owner pack).
+const reproPath = 'platform/tests/review/auth-signout-expired.review.ts';
 execFileSync('git', ['merge-base', '--is-ancestor', source, captured], { cwd: platform });
 const deckFiles = git('diff', '--name-only', source, captured).split('\n').filter(Boolean);
-assert(deckFiles.length > 0 && deckFiles.every(path => [specPath, verifierPath].includes(path)), 'The capture commit may only add the spec and this verifier to the reviewed commit');
+assert(deckFiles.length > 0 && deckFiles.every(path => [specPath, verifierPath, reproPath].includes(path)), 'The capture commit may only add the spec, the QA reproduction spec and this verifier to the reviewed commit');
 const webTree = ref => git('rev-parse', `${ref}:platform/apps/web`);
 assert.equal(webTree(captured), webTree(source), 'The captured app source must be exactly the reviewed commit');
 assert.equal(git('rev-parse', `${captured}:${specPath}`), git('rev-parse', `HEAD:${specPath}`), 'HEAD must hold the spec the pictures were taken with');
