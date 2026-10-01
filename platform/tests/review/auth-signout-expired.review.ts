@@ -150,11 +150,18 @@ for (const locale of ['en', 'th'] as const) test(`sign out with an expired token
     await page.reload();
     reopenedSignedIn = await page.waitForURL(url => url.pathname === '/teach', { timeout: 30_000 }).then(() => true, () => false);
   }
-  if (new URL(page.url()).pathname !== '/login') {
+  // auth-js keeps a failed refresh for about 60 s, so right after the server is back a Sign out can still say
+  // "We could not connect" (the honest 'retry' outcome). Press again until it signs out, and record how long it took.
+  const cleanupStarted = Date.now();
+  let cleanupPresses = 0;
+  while (new URL(page.url()).pathname !== '/login' && cleanupPresses < 4) {
+    cleanupPresses++;
     await page.getByRole('button', { name: copy.signOut, exact: true }).click();
-    await page.waitForURL(url => url.pathname === '/login', { timeout: 30_000 });
+    const signedOut = await page.waitForURL(url => url.pathname === '/login', { timeout: 30_000 }).then(() => true, () => false);
+    if (!signedOut) await page.waitForTimeout(5_000);
   }
-  evidence({ locale, step: 'cleanup', reopenedSignedIn, path: new URL(page.url()).pathname, storage: await stored(page), blocked: guard.blocked });
+  evidence({ locale, step: 'cleanup', reopenedSignedIn, cleanupPresses, cleanupSeconds: Math.round((Date.now() - cleanupStarted) / 1000),
+    path: new URL(page.url()).pathname, storage: await stored(page), blocked: guard.blocked });
   expect(passwordSignIns, 'no password sign-in after the Sign out press').toBe(0);
   expect(guard.blocked, 'no write other than sign-in, refresh and Sign out was attempted').toEqual([]);
   expect((await stored(page)).kept, 'the cleanup Sign out cleared this browser').toBe(false);
