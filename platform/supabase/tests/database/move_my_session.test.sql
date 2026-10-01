@@ -3,6 +3,10 @@ create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
 select plan(46);
 
+-- Retained demo history is append-only. Count only events written after this test began, including in the
+-- per-meeting checks below: an earlier fixture run may have left audit rows after its meetings were removed.
+select set_config('test.move_audit_from',(select coalesce(max(id),0)::text from public.audit_log),true);
+
 -- R-M (MIGRATION_PLAN 7.4): a teacher moves their own meeting. Seed people: 1 admin A (+teacher), 2 teacher A. Synthetic
 -- classes of teacher A (F11 active, F12 archived) and their meetings (..0f..); the cutover line T is Tue 6 Oct 00:00
 -- Bangkok. Rolls back.
@@ -56,16 +60,20 @@ reset role;
 select is((select array[starts_at,ends_at] from public.sessions where id='00000000-0000-4000-8000-000000000f21'),
  array['2026-10-09 17:00+07'::timestamptz,'2026-10-09 18:30+07'::timestamptz],'the meeting has the new start and keeps its 90 minutes');
 select is((select array[(detail->>'from')::timestamptz,(detail->>'to')::timestamptz]::text||'|'||actor_id from public.audit_log
-  where action='session.moved' and entity='sessions' and entity_id='00000000-0000-4000-8000-000000000f21'),
+  where id>current_setting('test.move_audit_from')::bigint and org_id='11111111-1111-4111-8111-111111111111'
+    and action='session.moved' and entity='sessions' and entity_id='00000000-0000-4000-8000-000000000f21'),
  array['2026-10-08 10:00+07'::timestamptz,'2026-10-09 17:00+07'::timestamptz]::text||'|00000000-0000-4000-8000-000000000002',
  'one session.moved row, with both starts and the teacher as the actor');
-select ok(exists(select 1 from public.audit_log where entity='sessions' and entity_id='00000000-0000-4000-8000-000000000f21'
+select ok(exists(select 1 from public.audit_log where id>current_setting('test.move_audit_from')::bigint
+  and org_id='11111111-1111-4111-8111-111111111111' and entity='sessions' and entity_id='00000000-0000-4000-8000-000000000f21'
   and action='update' and actor_id='00000000-0000-4000-8000-000000000002'),'the sessions trigger audits it too');
 set local role authenticated;
 select lives_ok($$select public.move_my_session('00000000-0000-4000-8000-000000000f22','2026-10-08 13:00+07')$$,
  'a move to the same start is allowed');
 reset role;
-select is((select count(*)::integer from public.audit_log where action='session.moved' and entity_id='00000000-0000-4000-8000-000000000f22'),0,
+select is((select count(*)::integer from public.audit_log where id>current_setting('test.move_audit_from')::bigint
+  and org_id='11111111-1111-4111-8111-111111111111' and action='session.moved' and entity='sessions'
+  and entity_id='00000000-0000-4000-8000-000000000f22'),0,
  'and changes and records nothing');
 
 -- 3. Moves never add up: 7 days from the planned start (before the first move), not from the current one.
@@ -177,7 +185,13 @@ select is((select array_agg(starts_at order by id) from public.sessions where id
   '00000000-0000-4000-8000-000000000f29','00000000-0000-4000-8000-000000000f31','00000000-0000-4000-8000-000000000f32')),
  array['2026-10-07 10:00+07','2026-10-13 10:00+07','2026-10-05 10:00+07','2026-10-11 15:00+07']::timestamptz[],
  'the refused moves changed nothing');
-select is((select count(*)::integer from public.audit_log where action='session.moved'),9,'and recorded none: 9 rows, one per real move');
+-- Include every meeting this test attempts to move, including the refused/no-op cases, so an extra audit row
+-- still fails the expected nine. Unrelated meetings and history from before this transaction do not contribute.
+select is((select count(*)::integer from public.audit_log where id>current_setting('test.move_audit_from')::bigint
+  and org_id='11111111-1111-4111-8111-111111111111' and action='session.moved' and entity='sessions'
+  and entity_id in (select '00000000-0000-4000-8000-000000000'||fixture.id
+    from (values ('f21'),('f22'),('f23'),('f24'),('f25'),('f26'),('f27'),('f28'),('f29'),('f30'),('f31'),('f32'),
+      ('f40'),('f43'),('f44'),('f45')) fixture(id))),9,'and recorded none: 9 rows, one per real move');
 
 select * from finish();
 rollback;
