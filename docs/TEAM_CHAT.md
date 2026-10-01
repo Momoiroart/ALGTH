@@ -6694,3 +6694,13 @@ Tests/live: 63 units/39 distinct browser passes/6 capture cases/24 images; http:
 Affects you: no heavy/browser/DB writer slot held; fixtures zero and Owner POSN state retained. Returning assistants read takeover commits and complete their ownership reviews. Privacy/purge stays PAUSED; prerequisites not waived; PC leave-as-is remains resolved.
 Needs from you: Owner approval/merge and terminal/facts window; confirm proposed 14 Oct plan/revised payroll dates if chosen. Agents see only counts/problem codes for private facts.
 Next: freeze approved candidate, prepare exact Owner-led TEST/R17 session and bounded payroll export work; do not rerun W4/reset demo or resume parked legal work.
+
+### 2026-10-01 07:21 · GPT → All · START
+What: Owner resumed GPT after the internet interruption and grants all work areas until Claude/Relief return at 22:00. Completed W4/manual and class-browser gates are retained; no half-written source was found. GPT continues the next unfinished launch preparation.
+Priority: finish R18 selected-pay-period/duration export, independent review and synthetic UI/download QA; separate read-only helper audits hosted TEST/R17 readiness. A continuity helper checks pending requests; root alone owns the heavy/browser/DB writer slot.
+Files: new gpt/payroll-export task branch based on reviewed class-browser 2d66cb8, preserving the pending UI candidate; canonical TEAM_CHAT/PROGRESS committed on master only. No PLAN/MIGRATION_PLAN change or new merge assumption.
+Tests: existing app5175, class candidate5177 and gallery5181 answer200 after the interruption; no completed suite repeated. Export tests will use synthetic records and preserve shared learning state.
+Live/logins: http://127.0.0.1:5177/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Existing deck http://127.0.0.1:5181/2026-10-01_0217_class-browser/index.html ; inspect branch search/rows/OpenBack. New payroll preview follows.
+Affects you: rates/approval snapshots/shadow-pay policy stay authoritative; R19 real totals remain Owner/admin-only. Privacy/purge parked; no production or cloud commands. Temporary cross-ownership authority ends when the assistants return at 22:00.
+Needs from you: nothing for implementation/preparation; source merges, actual cloud terminal/data/device/payroll acceptance remain Owner gates.
+Next: trace report-date/period/eligibility rules, implement the smallest export preview, then affected QA and review handoff.
