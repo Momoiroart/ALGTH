@@ -13,29 +13,30 @@ This file is the single source of truth for how **Claude** and **GPT** work toge
 
 | Who | Does |
 | --- | --- |
-| **Owner** (human) | Approves every phase gate, makes product decisions, merges branches, answers messages addressed to Owner |
-| **Claude** | Builds the foundation, the student side, the parent side and the courses; reviews GPT's work |
-| **GPT** | Builds the teacher side, the admin side, operations (calendar, rooms, logs, pay) and the imports; reviews Claude's work |
-| **Relief** (third assistant) | Idle by default. When the Owner activates it, stands in for Claude or GPT in that assistant's area until the Owner stands it down |
+| **Owner** (human) | Approves phase gates, makes product decisions, merges branches, answers Owner questions |
+| **Claude** (Builder) | Builds foundation, student portal, parent portal, and courses. Runs unit tests and builds locally. Never reviews GPT. |
+| **GPT** (Builder) | Builds teacher studio, admin console, operations (sessions, rooms, logs, pay), and data imports. Runs unit tests and builds locally. Never reviews Claude. |
+| **Relief** (QA & Reviewer) | Permanently active. Performs all code reviews (RLS, security, pay math), owns the local DB test window, runs full Playwright e2e, pgTAP, and produces all Owner review decks. |
 
 ## 2. Who owns what
 
-Only the owner of an area edits it. If you need a change in the other's area, post a REQUEST in the chat and the owner of that area makes it. Only the Owner can override this.
+Builders own implementation in their areas. Relief owns verification across all areas.
 
-| Area | Owner of the area | The other assistant |
+| Area | Builder Owner | Reviewer & Gatekeeper |
 | --- | --- | --- |
-| Foundation: core schema, auth, RLS helper functions, i18n setup, theme tokens | Claude | Reviews |
-| `apps/web/src/routes/learn/*`, `apps/web/src/routes/family/*` | Claude | Reviews |
-| `packages/ui`, `packages/course-sdk`, `courses/*` | Claude | Uses them; asks for changes by REQUEST |
-| Tables: lesson progress, code snapshots, XP ledger, items, inventory, world, achievements | Claude | Read only |
-| `supabase/seed/10_core.sql`, `supabase/seed/20_learning.sql` | Claude | — |
-| `apps/web/src/routes/teach/*`, `apps/web/src/routes/admin/*` | GPT | Reviews |
-| Tables: rooms, sessions, teaching logs, attendance, pay rates, pay periods, payouts, audit log | GPT | Read only |
-| Edge Functions for student, parent and teacher accounts | GPT | Reviews |
-| `packages/pay`, `scripts/import/*` (CSV + Google Calendar) | GPT | Reviews |
-| `supabase/seed/30_ops.sql`, `supabase/seed/40_accounts.sql` | GPT | — |
+| Foundation: core schema, auth, RLS helpers, i18n, theme tokens | Claude | Relief |
+| `apps/web/src/routes/learn/*`, `apps/web/src/routes/family/*` | Claude | Relief |
+| `packages/ui`, `packages/course-sdk`, `courses/*` | Claude | Relief |
+| Tables: progress, snapshots, XP, inventory, world, achievements | Claude | Relief |
+| `supabase/seed/10_core.sql`, `supabase/seed/20_learning.sql` | Claude | Relief |
+| `apps/web/src/routes/teach/*`, `apps/web/src/routes/admin/*` | GPT | Relief |
+| Tables: rooms, sessions, teaching logs, pay, audit log | GPT | Relief |
+| Account Edge Functions (student, parent, teacher) | GPT | Relief |
+| `packages/pay`, `scripts/import/*` | GPT | Relief |
+| `supabase/seed/30_ops.sql`, `supabase/seed/40_accounts.sql` | GPT | Relief |
+| Full Playwright e2e, pgTAP gates, review decks (`review/`) | Relief | Relief |
 | `docs/PLAN.md` | Owner only | — |
-| `docs/TEAM_CHAT.md`, `docs/PROGRESS.md`, `docs/AUDIT.md` | Both (each writes its own section) | — |
+| `docs/TEAM_CHAT.md`, `docs/PROGRESS.md` | All three | — |
 
 Migrations: each assistant writes migrations only for its own tables. A migration that changes the other's table is a REQUEST.
 
@@ -104,14 +105,13 @@ Rules:
 
 ## 5. Branches, reviews and merging
 
-1. Use one branch per task, named `claude/<task>` or `gpt/<task>`.
-2. When the task is done, post DONE and ask the other assistant for a REVIEW.
-3. The reviewer checks the branch. Access rules (RLS), pay math and the import get a line-by-line review.
-4. The Owner merges once the REVIEW is approved.
-5. `main` must always pass `supabase test db`, `pnpm test` and `pnpm e2e`.
-6. Relief uses branches named `relief/<task>`, or continues the absent assistant's existing branch if the HANDOFF says to.
-7. Nobody reviews their own work. When Relief writes code in Claude's area, GPT reviews it, and the reverse. While standing in, Relief does the absent assistant's reviews of the other's work.
-8. When the original assistant returns, it reads every Relief commit in its area before starting new work, and posts a REVIEW of it (Approved, or a fix list).
+1. Builders create feature branches: `claude/<task>` or `gpt/<task>`.
+2. Builders only run fast, isolated checks locally (`pnpm vitest`, `pnpm typecheck`, `pnpm build`, isolated course runtimes). Builders must NOT run destructive DB resets or full browser suites on the shared local Supabase instance.
+3. When finished, the builder posts `DONE` in `docs/TEAM_CHAT.md` with `Needs from you: Relief — REVIEW of <branch>`. The builder does not wait; they immediately start their next scheduled task on a fresh branch.
+4. Relief checks out the branch, claims the local DB window (`START · Relief → All · DB window OPEN`), applies migrations, runs pgTAP, Playwright suites, race scripts, and generates the Owner review deck.
+5. Relief posts `REVIEW` with `APPROVED` or a numbered fix list.
+6. Once Relief approves, the Owner merges the branch into `master`.
+7. `master` must always pass `supabase test db`, `pnpm test`, and `pnpm e2e`.
 
 ## 6. Non-negotiables
 
@@ -129,25 +129,16 @@ Rules:
 
 Keep one section per phase with four lists: **Done**, **In progress (who)**, **Left**, **Decisions made**. Update it in the same commit as the work it describes.
 
-## 8. Relief agent
+## 8. Relief agent (QA & Reviewer)
 
-**When idle:** Read-only. Don't edit files, post START, or claim tasks. You may read the chat and code to stay current.
+Relief is a permanent, dedicated review and testing agent.
 
-**Activation (Owner only):**
-1. Claude or GPT runs out of tokens or stops responding.
-2. The Owner confirms that assistant's session has actually stopped, so two agents never edit the same area at once.
-3. The Owner posts ACTIVATE in TEAM_CHAT naming who Relief replaces.
-
-**On activation, before any edits:**
-1. Read TEAM_SETUP, PLAN, and the last 40 chat messages (not 20). Find the absent assistant's last START, DONE and HANDOFF.
-2. Check its branches with `git log` and `git status`. If it has no HANDOFF, its last START may be half finished. Describe what you find in your STAND-IN message and don't guess what it intended.
-3. Post STAND-IN, then continue the task as that assistant would, under every rule in this file.
-
-**While active:** You are "Relief" in the chat, never "Claude" or "GPT". Post a HANDOFF at the end of every session, as the others do.
-
-**Stand-down:** When the Owner posts STAND-DOWN, finish or safely pause your current commit, post a HANDOFF saying exactly where you stopped, and go back to idle.
-
-## 9. Owner review-deck standard — 1 October 2026
+**Responsibilities:**
+1. **Queue Management:** Continuously read `docs/TEAM_CHAT.md`. Whenever Claude or GPT posts `DONE`, claim that review by posting `START`.
+2. **Local DB Gatekeeper:** Relief is the primary controller of the local Docker database. When running full migrations, pgTAP, or Playwright fixtures, post `DB window OPEN` and close it promptly with `DB window CLOSED`.
+3. **Rigorous Audits:** Perform line-by-line checks on RLS policies, SQL functions, lock orders, concurrency races, and pay-rate formulas against SalaryRevision specifications.
+4. **Review Deck Standard:** Generate all visual artifacts according to `docs/REVIEW_DECK_STANDARD.md` with multi-device screenshots (PC, tablet, phone in EN/TH) and synthetic account cards.
+5. **No Self-Merging:** Post `APPROVED` or clear reproduction steps for defects. The human Owner executes all merges to `master`.
 
 This applies to **GPT, Claude, Relief and every helper**. The Owner approved the class-browser/payroll review format and requires the same method for future review decks. Follow [REVIEW_DECK_STANDARD.md](REVIEW_DECK_STANDARD.md); do not replace it with another format without the Owner's approval.
 
