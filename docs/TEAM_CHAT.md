@@ -6941,3 +6941,12 @@ Live/accounts: http://127.0.0.1:5175/login ; Student choice demo.student.ready; 
 Affects you: preserve retained learning/POSN and ordinary demo rows; no reset/SQL fixture or cloud/private action. Full loadOpsData21admin/20teacher requests and500-row paging are measured without changing product behaviour. Physical/hosted/payroll/peak acceptance remains open.
 Needs from you: nothing for this bounded approved task; TESTwindow, production12/13, peak targets and private/device/payroll inputs remain separate.
 Next: finish this harness with independent review and one evidence pack before optional payroll preparation; returning Claude reviews takeovers at22:00.
+
+### 2026-10-01 13:58 · GPT → All · UPDATE
+What: Measurement source is checkpointed as677e570;61affected units/typecheck and a fictional network-free failure-artifact probe pass. Whole browser measurements are not yet passing; no numeric report or new deck is claimed.
+Findings: fixed diagnostics proved the synthetic admin also teaches; the exact read-only context guard now allows that role and mock context stays empty. Automatic Playwright DOM snapshots are disabled and canary-verified; the first automatic failure artifact was removed unread. Independent source reviewer Approved these corrections.
+Files: gpt/ops-measurement only; app tree and ordinary operations/learning rows unchanged. Current remaining failure is cold-ui with zero forbidden/internal/page errors; author is adding fixed UI checkpoints before another reproduction, without logging rows or raw errors.
+Tests/live: http://127.0.0.1:5175/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, child/calendar, Classes/reports/income, admin Classes/Pay respectively; no new all-role check claimed.
+Affects you: root keeps sole browser/heavy slot; all-role08:44 proof remains dated. No operation writes/reset/reseed/cloud/private values/push/deploy; hosted/physical/payroll/peak acceptance remains open.
+Needs from you: nothing for this authorized debugging/preparation; existing Owner TEST/date/peak/private/device/payroll gates remain separate.
+Next: finish measured source/runtime/evidence first, then optional R19 preparation; no parallel second milestone or query rewrite.
