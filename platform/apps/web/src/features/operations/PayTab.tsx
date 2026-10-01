@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
-import { downloadText, formatBangkok, toCSV } from './domain';
+import { formatBangkok } from './domain';
 import { rpc, useOpsCopy, type OpsData } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
 import { groupReports, reportDisplayStatus } from './reportModel';
 import { AdminReportVisual, TeacherPayVisual } from './PayVisuals';
 import { payLocksShown } from './classFacts';
+import { PayrollExport } from './PayrollExport';
 import './reports.css';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string) => Promise<boolean>;
@@ -44,15 +45,6 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
     },
   });
 
-  const exportApproved = () => {
-    const rows = data.teaching_logs.filter((l) => l.status === 'approved').map((l) => {
-      const s = data.sessions.find((x) => x.id === l.session_id);
-      return [s?.starts_at, name(l.author_id), data.classes.find((c) => c.id === s?.class_id)?.name, s?.pay_kind, (s?.course_levels ?? []).join(' '),
-        l.present, l.english, l.is_ta, l.payable, l.pay_amount, (l.pay_detail?.reasons ?? []).join(' ')];
-    });
-    downloadText('approved-teaching-logs.csv', toCSV([['starts_at', 'teacher', 'class', 'pay_kind', 'course', 'present', 'english', 'ta', 'payable', 'amount_thb', 'reasons'], ...rows]), 'text/csv');
-  };
-
   return (
     <>
       {teacher && !admin && (summary.data
@@ -62,6 +54,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
 
       {admin && <AdminReportVisual logs={visibleLogs.map(log => ({ status: displayStatus(log) }))} copy={reportCopy} statusLabels={statusLabels} money={money}
         approvedAmount={visibleLogs.filter(l => l.status === 'approved' && l.payable).reduce((sum, l) => sum + Number(l.pay_amount || 0), 0)} />}
+      {admin && <PayrollExport data={data} locale={auth.locale} />}
       <h2>{reportCopy.reports}</h2>
       <p className="ops-muted">{reportCopy.payScope}</p>
       <div className="report-tools">
@@ -110,7 +103,6 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
 
       {admin && (
         <>
-          <div className="ops-toolbar"><button type="button" onClick={exportApproved}>{copy.exportCsv}</button></div>
           {/* 7.6: hidden while the school's pay-lock switch is off (shadow pay); the server refuses locks then anyway. */}
           {payLocksShown(data.ops_settings) && <details className="ops-panel">
             <summary>{copy.lockPeriod}</summary>

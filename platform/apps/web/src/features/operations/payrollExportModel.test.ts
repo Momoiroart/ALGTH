@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest';
+import { buildPayrollExport, canDownloadPayroll, payrollCSV, payrollFilename, payrollHeaders } from './payrollExportModel';
+
+const session = (id: string, starts_at: string, ends_at: string, status = 'taught') =>
+  ({ id, starts_at, ends_at, status, class_id: 'class', kind: 'group', pay_kind: 'regular', course_levels: ['python-start'] });
+const log = (id: string, session_id: string, extras = {}) => ({ id, session_id, author_id: 'teacher', status: 'approved',
+  pay_amount: '125.35', payable: true, present: 2, total: 2, english: false, is_ta: false,
+  reviewed_at: '2026-11-01T00:00:00Z', pay_detail: { reasons: [] }, ...extras });
+const metadata = { classes: [{ id: 'class', code: 'SY.TEST', name: '=Synthetic,"course"', branch: 'Samyan' }],
+  profiles: [{ id: 'teacher', display_name: '+Synthetic,"Teacher"', email: 'must-not-export@example.test' }] };
+function fixture() {
+  return { ...metadata, sessions: [
+    session('paid', '2026-09-30T17:00:00Z', '2026-09-30T18:30:00Z'),
+    session('unpriced', '2026-10-15T16:30:00Z', '2026-10-15T18:00:00Z'),
+    session('cancelled', '2026-10-05T03:00:00Z', '2026-10-05T04:00:00Z', 'cancelled'),
+    session('before', '2026-09-30T16:59:00Z', '2026-09-30T18:29:00Z'),
+    session('after', '2026-10-15T17:00:00Z', '2026-10-15T18:30:00Z'),
+  ], teaching_logs: [log('paid', 'paid', { note: 'PRIVATE_NOTE_CANARY', lessons: ['PRIVATE_LESSON_CANARY'] }),
+    log('unpriced', 'unpriced', { payable: false, pay_amount: 0, pay_detail: { reasons: ['no-rate'] } }),
+    log('cancelled', 'cancelled', { payable: false, pay_amount: '42.00', pay_detail: { reasons: ['not-taught'] } }),
+    log('before', 'before'), log('after', 'after'), ...['draft', 'submitted', 'rejected', 'imported'].map(status => log(status, 'paid', { status }))],
+    pay_rates: [{ amount: 999999 }] };
+}
+
+describe('payroll export of approval snapshots', () => {
+  it('uses inclusive Bangkok teaching dates and approved status, not approval date or current rates', () => {
+    const data = fixture(), before = JSON.stringify(data);
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.period).toEqual({ start: '2026-10-01', end: '2026-10-15', payday: '2026-10-16' });
+    expect(result.rows.map(row => row[7])).toEqual(['paid', 'cancelled', 'unpriced']);
+    expect(result.rows.map(row => row[3])).toEqual(['2026-10-01', '2026-10-05', '2026-10-15']);
+    expect(result.rows[0][24]).toBe('125.35');
+    expect(result.rows[0][26]).toBe('2026-11-01T00:00:00Z');
+    expect(result.payableAmount).toBe(125.35);
+    expect(result.payableCount).toBe(1); expect(result.notPayableCount).toBe(2); expect(result.unpricedCount).toBe(1);
+    expect(JSON.stringify(data)).toBe(before);
+  });
+  it('supports a partial cutover period, preserving canonical period/payday and midnight duration', () => {
+    const result = buildPayrollExport(fixture(), '2026-10-15', '2026-10-15');
+    expect(result.rows).toHaveLength(1); expect(result.rows[0].slice(0, 4)).toEqual(['2026-10-01', '2026-10-15', '2026-10-16', '2026-10-15']);
+    expect(result.rows[0][6]).toBe(90); expect(result.payableAmount).toBe(0);
+    expect(payrollFilename(result)).toBe('payroll-2026-10-15_to_2026-10-15.csv');
+  });
+  it.each([
+    ['2024-02-16', '2024-02-29', '2024-03-01'], ['2026-12-16', '2026-12-31', '2027-01-01'],
+  ])('derives the payday for %s through %s', (start, end, payday) => {
+    const result = buildPayrollExport({ ...metadata, sessions: [], teaching_logs: [] }, start, end);
+    expect(result.invalidRange).toBe(false); expect(result.period).toEqual({ start, end, payday });
+    expect(canDownloadPayroll(result)).toBe(false);
+  });
+  it.each([
+    ['', '2026-10-15'], ['2026-02-29', '2026-02-29'], ['2026-10-10', '2026-10-09'],
+    ['2026-10-01', '2026-10-16'], ['2026-10-16', '2026-11-01'],
+  ])('refuses invalid, reversed or cross-period selection %s → %s', (start, end) => {
+    const result = buildPayrollExport(fixture(), start, end);
+    expect(result.invalidRange).toBe(true); expect(canDownloadPayroll(result)).toBe(false);
+    expect(() => payrollCSV(result)).toThrow('payroll-export-unavailable');
+  });
+  it('keeps positive nonpayable and blank nonpayable amounts while summing payable snapshots in cents', () => {
+    const data = fixture(); data.teaching_logs.push(log('blank', 'paid', { payable: false, pay_amount: null }),
+      log('cents', 'paid', { pay_amount: '0.10' }), log('more-cents', 'paid', { pay_amount: '0.20' }));
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.payableAmount).toBe(125.65); expect(result.issueCount).toBe(0);
+    expect(result.rows.find(row => row[7] === 'blank')?.[24]).toBeNull();
+    expect(result.rows.find(row => row[7] === 'cancelled')?.slice(23, 26)).toEqual([false, '42.00', 'not-taught']);
+  });
+  it.each([
+    { session_id: 'missing' }, { payable: true, pay_amount: null }, { pay_amount: 'NaN' }, { pay_amount: '-1' },
+  ])('blocks the whole export for incomplete approved data rather than silently producing partial payroll', extras => {
+    const data = fixture(); data.teaching_logs.push(log('invalid', 'paid', extras));
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.issueCount).toBe(1); expect(canDownloadPayroll(result)).toBe(false);
+  });
+  it('refuses invalid or nonpositive selected meeting durations and timezone-less dates', () => {
+    const data = { ...metadata, sessions: [session('a', '2026-10-01T00:00:00Z', '2026-10-01T00:00:00Z'),
+      session('b', '2026-10-01T00:00:00', '2026-10-01T01:00:00Z')], teaching_logs: [log('a', 'a'), log('b', 'b')] };
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.issueCount).toBe(2); expect(result.rows).toHaveLength(0); expect(canDownloadPayroll(result)).toBe(false);
+  });
+  it('excludes imported session history even if its report is malformed as approved', () => {
+    const result = buildPayrollExport({ ...metadata, sessions: [session('history', '2026-10-01T00:00:00Z', '2026-10-01T01:00:00Z', 'imported')],
+      teaching_logs: [log('history', 'history')] }, '2026-10-01', '2026-10-15');
+    expect(result.rows).toHaveLength(0); expect(canDownloadPayroll(result)).toBe(false);
+  });
+  it('downloads only payroll fields with UTF-8 BOM, RFC4180 quotes and spreadsheet formula guard', () => {
+    const result = buildPayrollExport(fixture(), '2026-10-01', '2026-10-15');
+    const csv = payrollCSV(result);
+    expect(csv.startsWith('\uFEFF' + payrollHeaders.join(',') + '\r\n')).toBe(true);
+    expect(csv).toContain('"\'+Synthetic,""Teacher"""'); expect(csv).toContain('"\'=Synthetic,""course"""');
+    expect(csv).not.toContain('PRIVATE_NOTE_CANARY'); expect(csv).not.toContain('PRIVATE_LESSON_CANARY'); expect(csv).not.toContain('@example.test');
+    expect(payrollFilename(result)).toBe('payroll-2026-10-01_to_2026-10-15.csv');
+  });
+});

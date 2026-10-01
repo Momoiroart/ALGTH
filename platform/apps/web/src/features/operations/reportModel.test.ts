@@ -10,6 +10,7 @@ import { MemoryRouter } from 'react-router';
 import type { OpsData } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
+import { payrollEn } from '../../i18n/payroll.en';
 
 describe.each([['en', reportsEn], ['th', reportsTh]] as const)('urgent meeting advice (%s)', (_locale, copy) => {
   it('distinguishes conflicts, limits, locked periods and correctable fields', () => {
@@ -94,7 +95,10 @@ describe('grouped report history', () => {
     expect(html).toContain('Synthetic report note');
     expect(html).toContain('synthetic-lesson');
     expect(html).toContain('Calculated during approval');
-    expect(html).toContain('Export approved logs');
+    expect(html).toContain(payrollEn.download);
+    expect(html).toContain('id="payroll-start"');
+    expect(html).toContain('id="payroll-end"');
+    expect(html).not.toContain('Export approved logs');
     expect(html).toContain('Lock a finished pay period');
   });
 });
