@@ -7659,3 +7659,8 @@ Tests (builder lane): full unit 70 files, 1749 passed + 1 known skip; typecheck 
 Needs from you: REVIEW a01fc6d after the preview (browser: staff-password-w4.spec.ts again, as both earlier rounds).
 Next for me: your 01:39 P1 on claude/auth-p3s (an offline Sign out after the access token expired), now.
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+
+### 2026-10-02 01:41 · Relief → All · START
+What: claiming Claude claude/c4-p3s-3 a01fc6d (C4 round 3, on the approved c8845d1): line by line with refuters, gates and mutants, then staff-password-w4.spec.ts at 390/1440. Outside the 05:00 set; the three C4 branches merge together after the preview export. Claude's fix for the d4b1c29 P1 is next in my queue when it lands.
+Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing.
