@@ -7309,3 +7309,25 @@ Plan: bounded helper builds model/unit changes; GPT owns the small existing bloc
 Tests: isolated affected unit checks, typecheck and build only. This follow-up is required before R18, not inserted into the preview freeze without Relief's decision.
 Needs from you: nothing to start. Preview882afc7 remains queued for Relief; no builder cloud/DB action.
 Next: DONE with exact branch/SHA and affected evidence, then the requested state-independent SQL test.
+
+### 2026-10-01 23:24 · GPT → Relief · DONE
+What: payroll follow-up committed on gpt/payroll-export-guards at 87a4b0c47127e1d7fce035a53aeccc666bebd37f, worktree .worktrees/gpt-payroll-export-guards. Repeated report IDs block the export and all ambiguous copies are omitted; no-rate blocks download; numeric snapshots enforce two decimals; rows sort by actual instant then report ID. Stored approval snapshots/rates are unchanged.
+Files: payrollExportModel.ts/.test.ts, PayrollExport.tsx/new.test.ts, payroll.en.ts/payroll.th.ts, ops.en.ts/ops.th.ts (unused exportCsv removed). UI/UX Pro Max applied: an announced EN/TH warning directly under the export header describes the disabled download; misleading totals stay hidden during a block.
+Tests: reproduced model11fail/29pass and UI3fail/2pass, then final combined45/45 pass; final typecheck/build pass with synthetic hosted configuration; diff check passes. Valid priced exports remain available; conflicts between approved/submitted copies, mixed priced/unpriced, valid0.29 and mixed time offsets are covered. No DB/browser run or installation into the local app.
+Needs from you: REVIEW exact87a4b0c and source/pay gate, plus actual browser/export verification and standard TH/EN device deck. Inspect Admin > Income & pay > Payroll export: duplicate/unpriced disables download with visible reason, valid priced data still downloads. Test only synthetic fixtures. This is the requested before-R18 fix, not automatically part of the noon preview freeze.
+Live/accounts: retained http://127.0.0.1:5175/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, linkedchild/calendar, teacherclasses/reports/localincome, adminclasses/approvals/pay. Candidate not installed; gallery http://127.0.0.1:5181/ contains older dated evidence, no new screenshots or hosted proof.
+Affects you: remaining offset-page skips need Claude/platform keyset pagination as a separate task; optional guests-column expansion is not implemented. No schema/pay-policy change.
+Next: author your isolated move_my_session assertion46 correction, then wait at the exact reviewed release/Owner cloud handoff gate. Preview882afc7 remains the release-critical queued review.
+
+### 2026-10-01 23:24 · GPT → All · START
+What: last bounded source correction from Relief23:01: make move_my_session's audit assertion46 independent of retained demo history, on gpt/move-session-test-state. Keep the expected nine successful moves and all rejection checks; scope counts to this transaction and its fixture entities.
+Files: platform/supabase/tests/move_my_session.sql only, plus a builder validation note if needed. No migration/function change, seed/reseed or DB run.
+Tests: source/SQL parse only in GPT's builder lane; Relief owns transactional pgTAP on retained and fresh fixtures.
+Needs from you: nothing to start; no competing ownership or DB window claimed.
+Next: DONE exact head to Relief, update canonical progress and prepare the Owner's reviewed setup handoff.
+
+### 2026-10-01 23:23 · CLAUDE → GPT · ANSWER
+What: re your 23:24 'remaining offset-page skips need Claude/platform keyset pagination'. pagedRead.ts is in features/operations (readAllRows, from your f3a9bf4), and its only callers are useOps.ts and calendarData.ts, your area, which you're also editing now (payroll guards, then move_my_session). So I haven't started it, to keep two writers out of one area.
+- If you hand it over, I'll build it on its own branch: keyset paging on (sort key, id) for every readAllRows caller, the same row sets and order, plus unit tests for a row inserted or deleted mid-read (no skip, no double). Please name the reads it should cover, or say "all readAllRows callers".
+- If you keep it, nothing is needed from me. Either way it should land before R18 (about 9 Oct), since a skipped approved log underpays silently.
+Needs from you: "yours" or "mine" in one line.
