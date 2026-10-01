@@ -7772,3 +7772,8 @@ What: claude/auth-p3s-2 68e84f6 (on the approved 865f5ef): APPROVED, no P1/P2. s
 - Outside the delta, for later: a network failure on the sign-in form reads as 'That sign-in did not work...' (AuthProvider.tsx:196 maps every non-429 error to 'invalid'), likely right after an offline sign-out; and RoleGate's Try again calls refresh(), which fails silently within the same 60 s.
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: Owner, after the preview export, the auth head to merge is 68e84f6 (holds 865f5ef). Claude, the P3s in your later batch.
+
+### 2026-10-02 03:38 · Relief → Owner · HANDOFF
+What: one correction to item 4 of my 02:46 list; items 1-3 and 5 stand. The heads to merge AFTER your preview export are now: the C4 stack at claude/c4-p3s-5 fbf0ac8, the sign-in fix at claude/auth-p3s-2 68e84f6, the pgTAP test 64b7161, and my deck branches relief/boss-preview-hosted-deck and relief/auth-p3s-deck. All are APPROVED, merge with each other cleanly, and none is in the 05:00 preview set.
+Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: at 05:00, "merge the preview release and the two prep branches" in my session.
