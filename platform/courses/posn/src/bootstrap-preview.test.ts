@@ -37,10 +37,20 @@ describe('preview-learning.sql', () => {
     expect(code).toContain('on conflict (org_id, class_id, course_id) do update set version_id = excluded.version_id');
     expect(code).toContain('on conflict (org_id, class_id, lesson_id) do update set state = excluded.state, open_at = null');
   });
-  it('guards: one school, never a marked database, the class on our platform and active, the content loaded', () => {
-    for (const guard of ["'Expected one school'", "'Not a preview database'", "'Invalid class code'", "'No such class on this platform'", "'Content not loaded'"]) {
+  it('guards: the typed preview confirmation first, one school, never a marked database, the class on our platform and active, the content loaded', () => {
+    // Relief's 23:26 P3 #4: the TEST project is unmarked too, so the run must say 'preview' (the same setting as content.sql).
+    const lines = statements.filter(line => line.trim());
+    const begin = lines.indexOf('begin');
+    expect(lines.slice(begin + 1, begin + 3)).toEqual([
+      " if coalesce(current_setting('algth.preview_target', true), '') <> 'preview' then",
+      "  raise exception 'Not confirmed for the preview' using errcode = '22023'; end if;",
+    ]);
+    expect(content).toContain(" if coalesce(current_setting('algth.preview_target', true), '') <> 'preview' then");
+    for (const guard of ["'Not confirmed for the preview'", "'Expected one school'", "'Not a preview database'", "'Invalid class code'", "'No such class on this platform'", "'Content not loaded'"]) {
       expect(code).toContain(`raise exception ${guard}`);
     }
+    // Every guard comes before the first write.
+    expect(code.lastIndexOf('raise exception')).toBeLessThan(code.indexOf('insert into'));
     expect(code).toContain('s.real_data_marker is not null');
     expect(code).toContain("c.learning_platform = 'ours' and c.status in ('active', 'paused')");
     expect(code).toContain("current_setting('algth.class_code', true)");

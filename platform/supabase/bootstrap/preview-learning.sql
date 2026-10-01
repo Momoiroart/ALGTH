@@ -4,9 +4,10 @@
 -- course map shows only lessons that have one (get_my_course_map joins class_lesson_access), so without this an
 -- admin would need 38 separate Saves in Lesson access. Luau Module 1 (lessons 1-5) open, Luau 6-18 locked (shown as
 -- coming up), all 20 POSN lessons open. An admin can change any lesson afterwards in Classes > Lesson access.
--- Synthetic preview only: refuses a database marked real-data or production. Touches no account, membership,
--- progress or personal data. Run as the database owner in ONE transaction that first sets the class code:
---   select set_config('algth.class_code', '<the demo class code, lower case>', true);
+-- Synthetic preview only: refuses a database marked real-data or production, and runs only with the typed preview
+-- confirmation (the TEST project is unmarked too). Touches no account, membership, progress or personal data. Run as
+-- the database owner in ONE run that first confirms the target and sets the class code:
+--   select set_config('algth.preview_target', 'preview', true), set_config('algth.class_code', 'preview01', true);
 -- Errors are fixed text; nothing is printed. Safe to run again (it re-pins and rewrites the same rows).
 do $preview$
 declare
@@ -16,6 +17,8 @@ declare
  v_luau uuid;
  v_posn uuid;
 begin
+ if coalesce(current_setting('algth.preview_target', true), '') <> 'preview' then
+  raise exception 'Not confirmed for the preview' using errcode = '22023'; end if;
  if (select count(*) from public.orgs) <> 1 then
   raise exception 'Expected one school' using errcode = '55000'; end if;
  select o.id into v_org from public.orgs o;

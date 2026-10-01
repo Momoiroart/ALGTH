@@ -1,17 +1,31 @@
 -- Hosted course content for the boss preview (B1-B4; MIGRATION_PLAN 8.1 style; Owner: Claude, TEAM_SETUP section 2).
 -- Loads the published Luau (18 lessons) and POSN (20 lessons) course metadata and the rewards catalog into the ONE
 -- school that bootstrap/school.sql created. No accounts, no classes, no access rows, no personal data, no passwords:
--- accounts come from the dashboard and the provision functions; the class pin and lesson opens are B2 admin-UI steps.
--- Robotics is not included (its platform player is not built yet). Ids equal the local demo's, so local evidence and
--- hosted state stay comparable. Run as the database owner AFTER school.sql, in ONE transaction. Errors are fixed
--- text; nothing is printed. courses/luau/src and courses/posn/src pin these rows in bootstrap-content.test.ts.
+-- accounts come from the dashboard and the provision functions; the class pin and lesson opens are B2 steps
+-- (preview-learning.sql). Robotics is not included (its platform player is not built yet). Ids equal the local
+-- demo's, so local evidence and hosted state stay comparable. One-shot: later course content (POSN P1 onwards) comes
+-- as versioned add-on scripts, never as edits to this file.
+-- Run as the database owner AFTER school.sql and admin.sql, in ONE run that first confirms the target:
+--   select set_config('algth.preview_target', 'preview', true);
+-- In the dashboard SQL editor: that line, then this whole file, run once. Never pipe this file through PowerShell
+-- (its Thai titles would commit as '?'). With psql, PGCLIENTENCODING=UTF8 and -1 -c "<the line above>" -f <this file>.
+-- Refuses: no confirmation; not exactly one school; a school without settings; a database marked real-data or
+-- production (school.sql leaves the preview and TEST unmarked); content already loaded. Any short count at the end
+-- rolls everything back ('Content incomplete'). Errors are fixed text; nothing is printed. courses/luau/src and
+-- courses/posn/src pin every line of the block in bootstrap-content.test.ts.
 do $content$
 declare
  v_org uuid;
 begin
+ if coalesce(current_setting('algth.preview_target', true), '') <> 'preview' then
+  raise exception 'Not confirmed for the preview' using errcode = '22023'; end if;
  if (select count(*) from public.orgs) <> 1 then
   raise exception 'Expected one school' using errcode = '55000'; end if;
- select o.id into v_org from public.orgs o;
+ select o.id into v_org from public.orgs o join public.ops_settings s on s.org_id = o.id;
+ if v_org is null then
+  raise exception 'The school has no settings' using errcode = '55000'; end if;
+ if exists (select 1 from public.ops_settings s where s.org_id = v_org and s.real_data_marker is not null) then
+  raise exception 'Not a preview database' using errcode = '55000'; end if;
  if exists (select 1 from public.courses) or exists (select 1 from public.modules) or exists (select 1 from public.lessons)
   or exists (select 1 from public.items) or exists (select 1 from public.achievements) or exists (select 1 from public.compliments) then
   raise exception 'Content already loaded' using errcode = '55000'; end if;
@@ -93,4 +107,9 @@ begin
  ('keep-exploring','{"en":"Your next idea is worth trying.","th":"ลองไอเดียต่อไปกัน"}'),
  ('debugging','{"en":"Every fix teaches you something.","th":"ทุกการแก้ไขช่วยให้ได้เรียนรู้"}'),
  ('creative','{"en":"You are building something of your own.","th":"กำลังสร้างสิ่งใหม่ในแบบของตัวเอง"}') on conflict do nothing;
+ -- Every row landed: 'on conflict do nothing' can only skip a duplicate inside this file, so a short count fails loud.
+ if (select count(*) from public.courses where org_id = v_org) <> 2 or (select count(*) from public.course_versions where org_id = v_org) <> 2
+  or (select count(*) from public.modules where org_id = v_org) <> 12 or (select count(*) from public.lessons where org_id = v_org) <> 38
+  or (select count(*) from public.items) <> 30 or (select count(*) from public.achievements) <> 10 or (select count(*) from public.compliments) <> 3 then
+  raise exception 'Content incomplete' using errcode = '55000'; end if;
 end $content$;

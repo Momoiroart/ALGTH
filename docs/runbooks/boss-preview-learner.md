@@ -10,8 +10,17 @@ agents never hold the preview's credentials. Never run the local seeds on a host
 
 ## 1. Course content — right after `school.sql` and `admin.sql`
 
-In the dashboard SQL editor, run `platform/supabase/bootstrap/content.sql` as one run. It refuses a second run
-(`Content already loaded`) and a database with more than one school.
+In the dashboard SQL editor, as ONE run: this line first, then the whole of `platform/supabase/bootstrap/content.sql`
+pasted below it.
+
+```sql
+select set_config('algth.preview_target', 'preview', true);
+```
+
+Paste it into the editor; never pipe the file through PowerShell (its Thai titles would commit as `?`). With psql:
+`PGCLIENTENCODING=UTF8`, then `-1 -c "<the line above>" -f content.sql`. It refuses a run without that line, a
+database that is not exactly one school with its settings, one marked real-data or production, and a second run
+(`Content already loaded`); a short count at the end rolls everything back (`Content incomplete`).
 
 Check (paste only the numbers back): 
 
@@ -36,13 +45,15 @@ The student's course map shows only lessons that have an access row, so a fresh 
 lesson is saved once. In the SQL editor, as one run:
 
 ```sql
-select set_config('algth.class_code', 'preview01', true);  -- GPT's account guide names the fixture class preview01
+select set_config('algth.preview_target', 'preview', true), set_config('algth.class_code', 'preview01', true);
 -- then paste platform/supabase/bootstrap/preview-learning.sql below it, and run both together
 ```
 
+(`preview01` is the fixture class in GPT's account guide.)
+
 It pins Luau `luau-2026-09-v1` and POSN `posn-2026-09-v1` to that class and opens Luau Module 1 (lessons 1–5) and all
-20 POSN lessons; Luau 6–18 show as locked (coming up). It refuses a database marked real-data or production, a class
-that is not on our platform or not active, and a database without the content. Safe to run again. Any lesson can be
+20 POSN lessons; Luau 6–18 show as locked (coming up). It refuses a run without the `preview` line, a database marked
+real-data or production, a class that is not on our platform or not active, and a database without the content. Safe to run again. Any lesson can be
 changed afterwards in **Classes › Lesson access**.
 
 ## 4. A ready student — once, by the Owner, on the preview site

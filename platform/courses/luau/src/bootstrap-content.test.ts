@@ -72,6 +72,57 @@ describe('content.sql shared structure', () => {
     expect(content.match(/do \$content\$/g)).toHaveLength(1);
     expect(content).not.toMatch(/raise notice|\bselect\s+\*/i);
   });
+  // Relief's 23:26 review (P2, P3 #1, #2, #4): every line of the block is allow-listed, so a weakened guard, an extra
+  // row, a grant or a statement in between fails here. The guards come first, in this order, before any insert.
+  const GUARDS = [
+    'do $content$',
+    'declare',
+    ' v_org uuid;',
+    'begin',
+    " if coalesce(current_setting('algth.preview_target', true), '') <> 'preview' then",
+    "  raise exception 'Not confirmed for the preview' using errcode = '22023'; end if;",
+    ' if (select count(*) from public.orgs) <> 1 then',
+    "  raise exception 'Expected one school' using errcode = '55000'; end if;",
+    ' select o.id into v_org from public.orgs o join public.ops_settings s on s.org_id = o.id;',
+    ' if v_org is null then',
+    "  raise exception 'The school has no settings' using errcode = '55000'; end if;",
+    ' if exists (select 1 from public.ops_settings s where s.org_id = v_org and s.real_data_marker is not null) then',
+    "  raise exception 'Not a preview database' using errcode = '55000'; end if;",
+    ' if exists (select 1 from public.courses) or exists (select 1 from public.modules) or exists (select 1 from public.lessons)',
+    '  or exists (select 1 from public.items) or exists (select 1 from public.achievements) or exists (select 1 from public.compliments) then',
+    "  raise exception 'Content already loaded' using errcode = '55000'; end if;",
+  ];
+  const SELF_CHECK = [
+    ' if (select count(*) from public.courses where org_id = v_org) <> 2 or (select count(*) from public.course_versions where org_id = v_org) <> 2',
+    '  or (select count(*) from public.modules where org_id = v_org) <> 12 or (select count(*) from public.lessons where org_id = v_org) <> 38',
+    '  or (select count(*) from public.items) <> 30 or (select count(*) from public.achievements) <> 10 or (select count(*) from public.compliments) <> 3 then',
+    "  raise exception 'Content incomplete' using errcode = '55000'; end if;",
+    'end $content$;',
+  ];
+  it('the block is exactly: the guards, then the seed\'s data lines, then the count self-check (nothing else)', () => {
+    const start = contentLines.indexOf('do $content$');
+    const end = contentLines.indexOf('end $content$;');
+    expect(start).toBeGreaterThan(-1);
+    expect(contentLines.slice(end + 1).filter(line => line.trim()), 'nothing after the block').toEqual([]);
+    expect(contentLines.slice(0, start).every(line => line.startsWith('--')), 'only comments before the block').toBe(true);
+    const body = contentLines.slice(start, end + 1).filter(line => line.trim() && !line.trim().startsWith('--'));
+    expect(body.slice(0, GUARDS.length), 'the guards, first and in order').toEqual(GUARDS);
+    expect(body.slice(-SELF_CHECK.length), 'the self-check, last').toEqual(SELF_CHECK);
+    // The middle: exactly the seed's 54 org-scoped rows (org parameterized) and its 19 rewards lines, each once.
+    const middle = body.slice(GUARDS.length, body.length - SELF_CHECK.length);
+    // 20_learning.sql: the version, module and lesson rows of both courses and the POSN course row; the Luau course row
+    // comes from 10_core.sql (whose placeholder lessons and courses stay out), written the same way.
+    const orgRows = [
+      ...seedLines.filter(line => /^insert into public\.(courses|course_versions|modules|lessons)\(/.test(line)).map(reorg),
+      " insert into public.courses(id,org_id,slug,title,published) values('d1000000-0000-4000-8000-000000000001',v_org,'luau','{\"en\":\"Luau Lab\",\"th\":\"Luau Lab\"}',true) on conflict do nothing;",
+    ];
+    expect(orgRows).toHaveLength(54);
+    const rewardStart = seedLines.findIndex(line => line.startsWith('-- Initial cosmetic catalog'));
+    const rewards = seedLines.slice(rewardStart).filter(line => line && !line.startsWith('--')).map(line => ` ${line}`);
+    const expected = [...orgRows, ...rewards];
+    expect(middle).toHaveLength(73);
+    expect([...middle].sort()).toEqual([...expected].sort());
+  });
   it('writes no accounts, classes, access rows, personal data or passwords', () => {
     for (const banned of ['auth.users', 'auth.identities', 'public.profiles', 'student_profiles', 'user_roles',
       'public.classes', 'class_members', 'class_courses', 'class_lesson_access', 'guardian_links', 'parent_invites',
