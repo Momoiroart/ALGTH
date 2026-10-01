@@ -26,7 +26,7 @@
 
 **Local inspection remains unchanged:** http://127.0.0.1:5175/login — Student choice `demo.student.ready`; Parent, teacher or admin choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect home/map, linked child/calendar, teacher classes/reports/local income, admin classes/approvals/pay. No fresh sign-ins or installed candidates are claimed. Existing gallery http://127.0.0.1:5181/ and guide/presentation http://127.0.0.1:5181/2026-10-01_1258_user-manual-update/index.html remain dated local evidence. Earlier entry clock-label estimates are corrected in TEAM_CHAT; this checkpoint uses the UTC clock.
 
-## Relief QA checkpoint — 2 October 2026, 00:45 Bangkok
+## Relief QA checkpoint — 2 October 2026, 00:50 Bangkok
 
 **Done (Relief)**
 - Claude `claude/boss-preview-learner` `ea729df` (content + learner, includes `46e8ce1`): **APPROVED**. Replay on a fresh no-seed scratch DB (master's 38 migrations), each Owner step sent as one query like the dashboard: 47/47 (counts 1|2|2|12|38|30|10|3; 2 pins, 38 rows 25 open/13 locked; student map 38/25/13, lesson 1 completes, lesson 6 refused; marked, settings-less and unconfirmed runs refused). Unit tests 37/37. `953a75b` is superseded: never merge `claude/boss-preview-content`.
@@ -38,9 +38,10 @@
 
 - Claude `claude/c4-p3s` `32fbccf` (C4 follow-ups): **APPROVED** with P3s (TEAM_CHAT 00:44). Gates green; live `staff-password-w4.spec.ts` 6/6 at PC 1440 and phone 390 (forced first password, voluntary change, lost-phone order, pending list); disposable teachers removed. Merge after the preview export (it changes app code).
 
+- Relief's own three manual P3s fixed as pack `review/2026-10-02_0100_user-manual` (first-password title, stale placeholder legend, launch-date line); the 30 Sep pack is kept, marked superseded, original page saved.
+
 **In progress (Relief)**
 - Hosted-deck capture harness (Owner types each password; captures only after sign-in) being built and dry-run against the local demo on `relief/boss-preview-hosted-deck`.
-- Relief's own three manual-deck P3s (stale legend row, Thursday checkpoint wording, 'an own password').
 
 **Left**
 - Owner, about 05:00: say "merge the preview release and the two prep branches" in Relief's session. Merge set: `e697e90`, `0ad9a71`, `claude/boss-preview-learner` `ea729df`, `gpt/boss-preview` `3c5a790`, `gpt/r19-acceptance-prep` `ce9214c`, `gpt/ops-measurement` `8dc0ce7` (never `claude/boss-preview-content`). In memory: clean, typecheck clean, pnpm test 1843 passed, app tree unchanged; expected `platform` tree `cefb188ea2c38e209aa784bd365c56324b2cdbc6` (preview set alone: `c7137ade8014d1100a173939157570364f91fbc7`). Relief compares it, reruns the build scan and posts the release SHA; the prep branches must not land between the release SHA and the export. Then the cloud session in `boss-preview.md` (all agents paused before CLI login), then the hosted account setup.
