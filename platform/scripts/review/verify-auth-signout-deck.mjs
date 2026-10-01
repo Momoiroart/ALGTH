@@ -3,7 +3,7 @@
 // From platform/, after `pnpm review auth-signout.review.ts` with REVIEW_TOPIC=auth-signout-notice:
 //   node scripts/review/verify-auth-signout-deck.mjs --pack <YYYY-MM-DD_HHMM_auth-signout-notice> --source <reviewed commit>
 //     [--capture-commit <commit the pictures were taken at, default HEAD>] [--typecheck-exit <exit code of pnpm typecheck>]
-// It checks the 24 pictures (matrix, PNG, exact viewport, unique, linked, served), the evidence the spec wrote, and that
+// It checks the 30 pictures (matrix, PNG, exact viewport, unique, linked, served), the evidence the spec wrote, and that
 // the captured app source is exactly the reviewed commit; then writes accounts.html, links it from the pack's index and
 // writes verification.json. Run it again after any change: it replaces only its own outputs.
 import { readFile, writeFile, realpath, lstat } from 'node:fs/promises';
@@ -51,22 +51,27 @@ assert.equal(git('rev-parse', `${captured}:${specPath}`), git('rev-parse', `HEAD
 const trackedClean = git('status', '--porcelain', '--untracked-files=no') === '';
 assert(trackedClean, 'Run from a clean checkout of the deck commit');
 const sourceFiles = ['platform/apps/web/src/features/auth/AuthProvider.tsx', 'platform/apps/web/src/features/auth/LoginPage.tsx',
-  'platform/apps/web/src/features/auth/auth.css', 'platform/apps/web/src/i18n/auth.en.ts', 'platform/apps/web/src/i18n/auth.th.ts']
+  'platform/apps/web/src/features/auth/auth.css', 'platform/apps/web/src/i18n/auth.en.ts', 'platform/apps/web/src/i18n/auth.th.ts', 'platform/apps/web/src/features/shell/AccountControls.tsx', 'platform/apps/web/src/features/auth/RoleGate.tsx']
   .map(path => ({ path, blob: git('rev-parse', `${source}:${path}`) }));
 const notice = Object.fromEntries(['en', 'th'].map(locale => {
   const match = /signedOutOffline: '([^']+)'/.exec(git('show', `${source}:platform/apps/web/src/i18n/auth.${locale}.ts`));
   assert(match, `The reviewed commit must define signedOutOffline in auth.${locale}.ts`);
   return [locale, match[1]];
 }));
+const retryLine = Object.fromEntries(['en', 'th'].map(locale => {
+  const match = /signOutRetry: '([^']+)'/.exec(git('show', `${source}:platform/apps/web/src/i18n/auth.${locale}.ts`));
+  assert(match, `The reviewed commit must define signOutRetry in auth.${locale}.ts`);
+  return [locale, match[1]];
+}));
 
-// The pictures: four steps x Thai/English x PC/tablet/phone, viewport images only.
+// The pictures: five steps x Thai/English x PC/tablet/phone, viewport images only.
 const sizes = { desktop: [1440, 900], tablet: [834, 1112], phone: [390, 844] };
-const ids = ['01-offline-notice', '02-signed-in-again', '03-ordinary-signout', '04-first-tab-no-stale-notice'];
+const ids = ['01-offline-notice', '02-signed-in-again', '03-ordinary-signout', '04-first-tab-no-stale-notice', '05-failed-signout'];
 const expectedFiles = Object.keys(sizes).flatMap(project => ids.flatMap(id => ['th', 'en'].map(locale => `${project}/${id}-${locale}.png`)));
 const lines = async name => { await plainFile(join(packDir, name)); return (await readFile(join(packDir, name), 'utf8')).split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line)); };
 const manifest = await lines('manifest.jsonl');
-assert(manifest.length === 24 && new Set(manifest.map(entry => entry.file)).size === 24, 'Pack must contain exactly 24 unique manifest images');
-assert.deepEqual(manifest.map(entry => entry.file).sort(), [...expectedFiles].sort(), 'Capture matrix must be four steps in both languages at all three sizes');
+assert(manifest.length === 30 && new Set(manifest.map(entry => entry.file)).size === 30, 'Pack must contain exactly 30 unique manifest images');
+assert.deepEqual(manifest.map(entry => entry.file).sort(), [...expectedFiles].sort(), 'Capture matrix must be five steps in both languages at all three sizes');
 const original = await readFile(join(packDir, 'index.html'), 'utf8');
 const gallery = `http://127.0.0.1:5181/${encodeURIComponent(pack)}/`;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -78,6 +83,7 @@ for (const entry of manifest) {
   for (const part of ['Location:', 'Inspect:', 'Expected:', 'Evidence scope:']) assert(entry.check.includes(part), `Every check must say ${part}`);
   assert(entry.title.startsWith(locale === 'en' ? 'English:' : 'Thai:'), 'Every title must name its language');
   if (id === '01-offline-notice') assert(entry.check.includes(notice[locale]), 'Step 01 must quote the reviewed notice text');
+  if (id === '05-failed-signout') assert(entry.check.includes(retryLine[locale]), 'Step 05 must quote the reviewed failed sign-out line');
   assert(original.includes(`href="${entry.file}"`) && original.includes(`src="${entry.file}"`), 'Every manifest image must be linked and embedded in the pack');
   await plainDirectory(join(packDir, project)); await plainFile(join(packDir, entry.file));
   const bytes = await readFile(join(packDir, entry.file));
@@ -159,7 +165,7 @@ try {
   }
   const response = await page.goto(`${gallery}index.html`); assert(response.status() === 200, 'Updated pack index must be served');
   assert(await page.locator('#auth-signout-handoff a[href="accounts.html"]').isVisible(), 'The index must link its account card at the top');
-  assert((await page.locator('section img').count()) === 24, 'The index must show all 24 pictures');
+  assert((await page.locator('section img').count()) === 30, 'The index must show all 30 pictures');
   await context.close();
 } finally { await browser.close(); }
 
@@ -184,7 +190,7 @@ const verification = {
     { name: 'notice cases', result: 'passed', cases: runs.map(run => ({ device: run.project, locale: run.locale, blockedOperations: run.blockedOperations, failedResponses: run.failedResponses, toleratedAfterOrdinarySignOut: run.toleratedAfterOrdinarySignOut })) },
     { name: 'notice measurements (step 01)', result: 'passed', cases: facts.map(record => ({ device: record.project, locale: record.locale, text: record.text, logoutAttempts: record.logoutAttempts, storedSessions: record.storedSessions, ...record.facts })) },
     { name: 'role sign-ins for the account card', result: 'passed', checks: roleRecords },
-    { name: 'images', result: 'passed', count: imageChecks.length, rules: 'exact 24-picture matrix; PNG; exact viewport size; unique files and contents; linked and embedded in index.html; served byte-identical by the gallery' },
+    { name: 'images', result: 'passed', count: imageChecks.length, rules: 'exact 30-picture matrix; PNG; exact viewport size; unique files and contents; linked and embedded in index.html; served byte-identical by the gallery' },
     { name: 'account card', result: 'passed', checks: accountChecks },
   ],
   images: imageChecks,

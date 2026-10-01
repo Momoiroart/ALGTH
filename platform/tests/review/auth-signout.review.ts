@@ -11,7 +11,7 @@ import { capture } from './support';
 
 // Owner review pack for the offline Sign out notice (d4b1c29, Relief 2 Oct 01:00 P3 #2). From platform/:
 //   PowerShell: $env:REVIEW_TOPIC = 'auth-signout-notice'; pnpm review auth-signout.review.ts
-// Four viewport images x Thai/English x PC/tablet/phone = 24 images, never stitched (fullPage false).
+// Five viewport images x Thai/English x PC/tablet/phone = 30 images, never stitched (fullPage false).
 // Real local synthetic demo sign-ins on the review config's own server (http://127.0.0.1:5176/login). The failing
 // POST /auth/v1/logout is a browser-only mock (page.route abort): the pictures prove the message and its layout, not
 // server behavior. A context-wide guard lets through reads, the demo account's own sign-in/refresh and Sign out, and
@@ -148,7 +148,7 @@ function noticeFacts(page: Page) {
 
 for (const locale of ['th', 'en'] as const) test(`offline sign-out notice: ${locale}`, async ({ page, context }, info) => {
   test.skip(process.env.REVIEW_TOPIC !== topic, 'Run with REVIEW_TOPIC=auth-signout-notice and only this review file');
-  test.setTimeout(180_000);
+  test.setTimeout(420_000);
   const copy = locale === 'en' ? authEn : authTh, work = locale === 'en' ? workflowEn : workflowTh;
   const language = locale === 'en' ? 'English' : 'Thai';
   const guard = await guardWrites(context, origin(info), teacher, true);
@@ -233,11 +233,52 @@ for (const locale of ['th', 'en'] as const) test(`offline sign-out notice: ${loc
       check: `Location: the first tab (the one that showed picture 01 and signed in again in 02), still open after the second tab signed out. Inspect: the sign-in page it returns to by itself. Expected: no notice: the notice of picture 01 ended at the sign-in of picture 02 and does not come back. Evidence scope: real local demo session following the sign-out of the other tab (shared browser storage), no mock.` });
   } finally { await second.close(); }
 
+  // 05. A Sign out that cannot finish (68e84f6): the access token has expired and the server is unreachable, so auth-js
+  // can neither refresh nor send /logout and keeps the session. The account controls say so ("Please try again in a
+  // minute": auth-js keeps a failed refresh for about 60 s) and the person is not shown as signed out.
+  guard.phase = '05 sign in for the failed sign-out';
+  await signIn(page, copy, 'adult', teacher);
+  await teacherHome(page, locale);
+  const isApi = (url: URL) => url.port === apiPort;
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find(name => /^sb-.*-auth-token$/.test(name))!;
+    const session = JSON.parse(localStorage.getItem(key)!) as { expires_at: number };
+    session.expires_at = Math.floor(Date.now() / 1000) - 60;
+    localStorage.setItem(key, JSON.stringify(session));
+  });
+  guard.phase = '05 failed sign-out';
+  await page.route(isApi, route => route.abort('failed'));
+  await page.getByRole('button', { name: copy.signOut, exact: true }).click();
+  const retry = page.getByRole('alert').filter({ hasText: copy.signOutRetry });
+  await expect(retry).toBeVisible({ timeout: 45_000 });
+  expect(new URL(page.url()).pathname, 'this device stays signed in, on the teacher home').toBe('/teach');
+  await expect(page.getByRole('button', { name: copy.signOut, exact: true })).toBeVisible();
+  expect((await storedSessions(page)).length, 'the sign-in is still stored on this device').toBe(1);
+  await expect(page.locator('.auth-notice:not(:empty)')).toHaveCount(0);
+  await retry.scrollIntoViewIfNeeded();
+  await capture(page, info, { id: `05-failed-signout-${locale}`, fullPage: false,
+    title: `${language}: a Sign out that could not finish, still signed in`,
+    check: `Location: Teacher (choice “${copy.adult}”, demo.teacher.a@example.test) → teacher home → the access token has expired and the server is unreachable → top-bar “${copy.signOut}”. Inspect: the message at the account controls, and the page behind it. Expected: exactly “${copy.signOutRetry}”, the teacher home and its “${copy.signOut}” button still shown, and no “signed out” notice: this device was not signed out, and the app says so. Evidence scope: real local demo sign-in; the unreachable server (every API request aborted in this browser) and the expired token (stored expiry moved 60 s back) are browser-only simulations.` });
+  evidence('notice-checks.jsonl', { project: info.project.name, locale, step: '05-failed-signout', text: copy.signOutRetry, path: '/teach', stored: true });
+  // The server is back. auth-js keeps the failed refresh for about 60 s, so press Sign out again until it finishes.
+  await page.unroute(isApi);
+  guard.phase = '05 sign out after the server is back';
+  let presses = 0;
+  while (new URL(page.url()).pathname !== '/login' && presses < 4) {
+    presses++;
+    await page.getByRole('button', { name: copy.signOut, exact: true }).click();
+    const done = await page.waitForURL(url => url.pathname === '/login', { timeout: 30_000 }).then(() => true, () => false);
+    if (!done) await page.waitForTimeout(5_000);
+  }
+  await signInPage(page, locale);
+  expect(await storedSessions(page), 'the final Sign out cleared this browser').toEqual([]);
+  evidence('notice-checks.jsonl', { project: info.project.name, locale, step: '05-cleanup', presses });
+
   expect(guard.blocked, 'no write other than sign-in, refresh and Sign out was attempted').toEqual([]);
   // Only one kind of failed answer is expected, and only after the ordinary Sign out: tab 1 still shows the teacher home
   // for a moment after tab 2 ended the session, and a read it makes then goes out without a session (401). That is the
   // multi-tab setup of this pack, not the change under review; it is recorded, everything else must answer.
-  const afterSignOut = (failure: Failure) => failure.tab === 'tab 1' && failure.phase === '03 ordinary sign-out' && /^(GET|HEAD|POST) \/rest\/v1\/\S+ 401$/.test(failure.request);
+  const afterSignOut = (failure: Failure) => failure.tab === 'tab 1' && ['03 ordinary sign-out', '05 sign out after the server is back'].includes(failure.phase) && /^(GET|HEAD|POST) \/rest\/v1\/\S+ 401$/.test(failure.request);
   expect(guard.failedResponses.filter(failure => !afterSignOut(failure)), 'every backend read answered without an HTTP error').toEqual([]);
   evidence('notice-checks.jsonl', { project: info.project.name, locale, step: 'run', status: 'passed', blockedOperations: guard.blocked.length,
     failedResponses: guard.failedResponses.length, toleratedAfterOrdinarySignOut: guard.failedResponses.filter(afterSignOut) });
