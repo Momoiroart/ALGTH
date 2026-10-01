@@ -67,7 +67,8 @@ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002'
 set local role authenticated;
 select is((select count(*) from public.profiles),2::bigint,'teacher sees self and assigned students only');
 select is((select count(*) from public.student_profiles),1::bigint,'teacher cannot read another class student');
-select is((select count(*) from public.classes),1::bigint,'teacher only assigned class');
+-- Of the seed's three classes, only the assigned one (the shared demo DB may hold more classes; Relief's 1 Oct batch 1).
+select is((select count(*) from public.classes where id in ('c1000000-0000-4000-8000-000000000001','c1000000-0000-4000-8000-000000000002','c2000000-0000-4000-8000-000000000001')),1::bigint,'teacher only assigned class');
 select is((select count(*) from public.lessons),23::bigint,'teacher sees all assigned-course lesson metadata');
 select is((select count(*) from public.class_lesson_access),22::bigint,'teacher may see hidden access in assigned class');
 select is((select count(id) from public.parent_invites),1::bigint,'teacher sees own invitation metadata');
@@ -81,23 +82,34 @@ select is(pg_temp.affected($$update public.classes set teacher_id=auth.uid()$$),
 select throws_ok($$insert into public.lessons(org_id,course_id,module_id,slug,title,sort_order) values(public.current_org(),'d1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001','illicit','{}',10)$$,'42501',null,'teacher cannot create curriculum');
 reset role;
 
+-- The admin of school A sees and updates every row of school A and none of school B (every admin policy reads
+-- has_role('admin') for the own org). The expected numbers are school A's totals read here as the table owner (no
+-- RLS), not the seed's: the shared demo DB is used and never reset (seed teacher 011 can be missing; the Owner adds
+-- classes and accounts; Relief's 1 Oct batch 1). School B keeps seed rows in every table, so a leak would add to them.
+create function pg_temp.org_a(t text) returns bigint language plpgsql as $test$
+declare n bigint;
+begin execute format('select count(*) from public.%I where org_id=%L', t, '11111111-1111-4111-8111-111111111111') into n; return n; end $test$;
+select set_config('test.org_a_'||t, pg_temp.org_a(t)::text, true) from unnest(array['profiles','user_roles','student_profiles','guardian_links',
+ 'parent_invites','courses','course_versions','modules','lessons','classes','class_courses','class_members','class_lesson_access']) t;
+select ok((select count(*) from public.profiles where org_id='22222222-2222-4222-8222-222222222222')>0
+ and (select count(*) from public.classes where org_id='22222222-2222-4222-8222-222222222222')>0,'school B has rows, so the totals below would show a leak');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
 select ok(public.has_role('admin') and public.has_role('teacher'),'one account may hold multiple roles');
--- 8 and 10 since C4 added the synthetic first-sign-in teacher 011 to school A (seed 10_core).
-select is((select count(*) from public.profiles),8::bigint,'admin sees own org including frozen account, not foreign org');
-select is((select count(*) from public.user_roles),10::bigint,'admin sees own organization roles');
-select is((select count(*) from public.student_profiles),2::bigint,'admin sees only own organization students');
-select is((select count(*) from public.guardian_links),2::bigint,'admin sees verified and pending links in own org');
-select is((select count(id) from public.parent_invites),1::bigint,'admin sees only own invitation metadata');
-select is(pg_temp.affected($$update public.courses set title=title$$),3::bigint,'course_admin updates own org only');
-select is(pg_temp.affected($$update public.course_versions set version=version$$),4::bigint,'version_admin updates own org only');
-select is(pg_temp.affected($$update public.modules set title=title$$),14::bigint,'module_admin updates own org only');
-select is(pg_temp.affected($$update public.lessons set title=title$$),43::bigint,'lesson_admin updates own org only');
-select is(pg_temp.affected($$update public.classes set name=name$$),2::bigint,'class_admin updates own org only');
-select is(pg_temp.affected($$update public.class_courses set version_id=version_id$$),4::bigint,'class_course_admin updates own org only');
-select is(pg_temp.affected($$update public.class_members set joined_at=joined_at$$),2::bigint,'member_manage admin updates own org only');
-select is(pg_temp.affected($$update public.class_lesson_access set state=state$$),61::bigint,'access_manage admin updates own org only');
+select is((select count(*) from public.profiles),current_setting('test.org_a_profiles')::bigint,'admin sees own org including frozen account, not foreign org');
+select ok(exists(select 1 from public.profiles where id='00000000-0000-4000-8000-000000000007'),'the frozen account is among them');
+select is((select count(*) from public.user_roles),current_setting('test.org_a_user_roles')::bigint,'admin sees own organization roles');
+select is((select count(*) from public.student_profiles),current_setting('test.org_a_student_profiles')::bigint,'admin sees only own organization students');
+select is((select count(*) from public.guardian_links),current_setting('test.org_a_guardian_links')::bigint,'admin sees verified and pending links in own org');
+select is((select count(id) from public.parent_invites),current_setting('test.org_a_parent_invites')::bigint,'admin sees only own invitation metadata');
+select is(pg_temp.affected($$update public.courses set title=title$$),current_setting('test.org_a_courses')::bigint,'course_admin updates own org only');
+select is(pg_temp.affected($$update public.course_versions set version=version$$),current_setting('test.org_a_course_versions')::bigint,'version_admin updates own org only');
+select is(pg_temp.affected($$update public.modules set title=title$$),current_setting('test.org_a_modules')::bigint,'module_admin updates own org only');
+select is(pg_temp.affected($$update public.lessons set title=title$$),current_setting('test.org_a_lessons')::bigint,'lesson_admin updates own org only');
+select is(pg_temp.affected($$update public.classes set name=name$$),current_setting('test.org_a_classes')::bigint,'class_admin updates own org only');
+select is(pg_temp.affected($$update public.class_courses set version_id=version_id$$),current_setting('test.org_a_class_courses')::bigint,'class_course_admin updates own org only');
+select is(pg_temp.affected($$update public.class_members set joined_at=joined_at$$),current_setting('test.org_a_class_members')::bigint,'member_manage admin updates own org only');
+select is(pg_temp.affected($$update public.class_lesson_access set state=state$$),current_setting('test.org_a_class_lesson_access')::bigint,'access_manage admin updates own org only');
 select throws_ok($$insert into public.courses(org_id,slug,title) values('22222222-2222-4222-8222-222222222222','illicit','{}')$$,'42501',null,'admin cannot insert foreign-tenant course');
 select throws_ok($$update public.courses set org_id='22222222-2222-4222-8222-222222222222' where id='d1000000-0000-4000-8000-000000000001'$$,'42501',null,'admin cannot reassign course tenant');
 select throws_ok($$update public.profiles set status='active'$$,'42501',null,'even admin uses server account-management boundary');
