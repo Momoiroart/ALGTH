@@ -1,0 +1,19 @@
+.payroll-export{padding:20px;border:1px solid var(--color-border);border-radius:20px;background:var(--color-surface);margin:0 0 24px;min-width:0}
+.payroll-export header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ops-page .payroll-export h2{margin:0}.payroll-export header p{margin:6px 0 0;color:var(--color-muted);line-height:1.6}
+.payroll-export button,.payroll-export input{min-height:48px;font:inherit}
+.payroll-export .payroll-download{background:var(--color-primary);color:var(--color-on-primary);border:1px solid var(--color-primary);padding:10px 18px;border-radius:14px;font-weight:800;max-width:100%;white-space:normal}
+.payroll-export .payroll-download:disabled{background:var(--color-primary-soft);color:var(--color-muted);border-color:var(--color-border);opacity:1;cursor:not-allowed}
+.payroll-export-dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:16px;margin-top:20px;align-items:end}
+.payroll-export-dates label{display:flex;flex-direction:column;gap:6px;font-weight:700;min-width:0}
+.payroll-export-dates input{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--color-border);border-radius:12px;padding:10px 12px;background:var(--color-surface)}
+.payroll-period{display:flex;flex-direction:column;gap:4px;margin:0;line-height:1.6;overflow-wrap:anywhere}
+.payroll-export-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.payroll-export-summary>div{background:var(--color-primary-soft);border-radius:14px;padding:14px;min-width:0}
+.payroll-export-summary dt{color:var(--color-muted);font-weight:700;line-height:1.6}.payroll-export-summary dd{font-size:clamp(22px,2.2vw,30px);font-weight:800;margin:4px 0 0;overflow-wrap:anywhere}
+.payroll-export-summary small{display:block;color:var(--color-muted);line-height:1.6;margin-top:6px}
+.payroll-export p{line-height:1.6}.payroll-export #payroll-date-help{margin:12px 0 0}.payroll-export #payroll-error:empty{display:none}
+.payroll-export :focus-visible{outline:3px solid var(--color-primary);outline-offset:3px}
+.payroll-export .payroll-download:not(:disabled):active{filter:brightness(.9)}
+@media(max-width:800px){.payroll-export-dates{grid-template-columns:repeat(2,minmax(0,1fr))}.payroll-period{grid-column:1/-1}}
+@media(max-width:540px){.payroll-export{padding:16px}.payroll-export header{align-items:stretch}.payroll-download{width:100%}.payroll-export-dates{grid-template-columns:minmax(0,1fr);gap:12px}.payroll-export-summary{grid-template-columns:minmax(0,1fr)}.payroll-export-summary>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px}.payroll-export-summary dd{margin:0}.payroll-export-summary small{grid-column:1/-1}.payroll-period{grid-column:auto}}

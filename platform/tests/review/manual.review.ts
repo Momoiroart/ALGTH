@@ -159,7 +159,7 @@ const SHOTS = {
   'admin-report-review-comments': { th: 'ตรวจรายงานและความเห็นรายบุคคล', en: 'Admin: review a report with comments on pupils',
     check: 'Waiting for review, for the sample class only: the report card with its time and teacher, present count, lessons and note; "Comments on pupils (1)" open with the sample comment; the evidence check; Approve and Send back. Nothing is approved.' },
   '57-admin-pay': { th: 'รายงานและค่าสอน (ผู้ดูแล)', en: 'Admin: reports and pay',
-    check: 'The report totals by status and the approved pay, the reports by class with the class and status filters, the pay rates, Export approved logs (.csv) and the locked totals. Locking a period stays hidden while pay locks are off.' },
+    check: 'The report totals by status and approved pay; Payroll export with teaching-date selection, payable/not-payable preview and Download payroll CSV; reports by class with independent class/status filters; pay rates and locked totals. Locking stays hidden while pay locks are off.' },
   '58-admin-audit': { th: 'ประวัติการเปลี่ยนแปลง', en: 'Audit history',
     check: 'The newest changes first: when, who and what (IDs and statuses, never passwords).' },
 } as const;
