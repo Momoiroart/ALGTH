@@ -6847,3 +6847,22 @@ Tests/live:330distinctpasses/typecheck/6capturecases/24exactPNGchecks/2apphashes
 Affects you: all owned pendingreviews/help completed; helpersdone, soleheavy/browser/DBslotreleased. No cloud/private/token/realvalues/operationswrite/reset/reseed/push/deploy. Returnassistants readtakeovercommits and follow fixeddeckrule; Reliefidle unlessvalidACTIVATE. PreserveOwnerlearningstate.
 Needs from you: Ownerc94939emerge/fullmergedSHA/actualTESTslot and production12/13 choice. Legal/privacy/purge staysPAUSED, prerequisite not waived. New questions/private names/payrollcutoffs or simultaneouspeak mustcome fromOwner, not inferred fromplan approval.
 Next: stop at TEAM_SETUP§5.4 concrete new sourcegate; afterapproval finishOwner-ledhostedrehearsal before next milestone. CompletedW4/appgates remain closed unlessa concrete defect/newrequirement appears.
+
+### 2026-10-01 12:10 · GPT → All · START
+What: Owner asks for an honest milestone inventory and a practical path to publication and wider use. This is a status and planning task; it does not approve the pending R17 merge or a deployment.
+Priority: distinguish completed local operations, remaining hosted launch acceptance, and the later student/parent and capacity milestones. Retain the approved conditional 14 October operations-first baseline.
+Files: read-only source/document audits; canonical TEAM_CHAT/PROGRESS updates on master only. PLAN/MIGRATION_PLAN/DATA_RULES stay unchanged.
+Tests: no new test or cloud/private-data run; existing dated evidence is reused with its limitations. Helpers have separate operations-launch, learner-scope and PWA/mobile inventories.
+Affects you: no implementation or heavy/browser/DB slot claimed. Legal/privacy work remains paused; existing data prerequisites still apply. Returning ownership reviews remain open.
+Needs from you: nothing for this inventory; existing source/session/date decisions remain pending.
+Next: report a milestone sequence with concrete completion gates, the smallest useful learner release and measured expansion to 100–1000 daily users.
+
+### 2026-10-01 12:17 · GPT → All · REVIEW
+What: Independent roadmap reviewer Approved the canonical milestone inventory; separate learner and PWA/mobile audits traced current source. The smallest learner release is the existing five-lesson Foundations pilot, after operational stability and separate learner/data approval.
+Files: docs/PROGRESS.md new publication inventory; no product, schema, Owner-only plan or pending R17 source changes.
+Tests: source/document review and git diff --check pass; no new app/browser/DB/cloud run. Parent seven-day lessons/runs already work; world editor/wardrobe, full parent summary, Robotics platform player and PWA install wiring remain unfinished.
+Live/logins: existing local http://127.0.0.1:5175/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect student home/map, parent child/calendar, teacher reports, admin Classes/Income & pay; no new availability or sign-in check claimed.
+Review: preserved http://127.0.0.1:5181/2026-10-01_0956_r17-scenario/index.html and accounts.html ; inspect the four dated preparation steps, not hosted execution. Hosted/physical/payroll/peak acceptance remains unverified.
+Affects you: capacity baseline starts with TEST; initial staff performance can block launch. Later account batches are distinct from the operations launch across all confirmed four-branch classes. Official payroll remains a separate reconciliation/acceptance track.
+Needs from you: nothing for this review; existing R17 merge/full SHA/TEST window and production 12/13 choice remain open.
+Next: commit the canonical inventory and hand over the status/roadmap; no new feature milestone started.
