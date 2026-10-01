@@ -35,9 +35,12 @@ Expected: `2 | 2 | 12 | 38 | 30 | 10 | 3`.
 
 ## 2. The demo class — in the app, as the admin (GPT's runbook)
 
-When the admin creates the demo class, keep the learning platform on **ours** (the default), not Algonova: Algonova
-classes cannot hold our courses. Give it a code (lower case), and note it for step 3. Create the students with
-**Create students and print login cards** on that class (the cards hold the first passwords; keep them off chat).
+Follow GPT's accounts guide, section 2 steps 3–4: the class `preview01 · Luau + POSN` with **Code** `preview01` and
+**Where pupils learn** › **On this platform** (Algonova classes cannot hold our courses). On a completely empty school
+the first create form may show only the name and the teacher: after creating it, open the class › **Teacher and
+student assignments**, check or set **Code** and **Where pupils learn** there, and press **Save class settings**. The
+student comes from that guide's step 6 (exactly one line in **Create students and print login cards**; the card
+holds the first password, so keep it off chat).
 
 ## 3. Learning access — one script instead of 38 Saves
 
@@ -53,8 +56,15 @@ select set_config('algth.preview_target', 'preview', true), set_config('algth.cl
 
 It pins Luau `luau-2026-09-v1` and POSN `posn-2026-09-v1` to that class and opens Luau Module 1 (lessons 1–5) and all
 20 POSN lessons; Luau 6–18 show as locked (coming up). It refuses a run without the `preview` line, a database marked
-real-data or production, a class that is not on our platform or not active, and a database without the content. Safe to run again. Any lesson can be
-changed afterwards in **Classes › Lesson access**.
+real-data or production, a class that is not on our platform or not active, and a database without the content. Any
+lesson can be changed afterwards in **Classes › Lesson access**.
+
+If it says `No such class on this platform`: the class has no code `preview01`, or **Where pupils learn** is not **On
+this platform**. Fix both in the class's **Teacher and student assignments** › **Save class settings**, then run the
+same query again.
+
+Safe to run again, but a rerun restores exactly this layout (Luau 1–5 and POSN open, Luau 6–18 locked), so it also
+undoes any change made in **Lesson access** since.
 
 ## 4. A ready student — once, by the Owner, on the preview site
 
@@ -62,8 +72,7 @@ changed afterwards in **Classes › Lesson access**.
 2. **Make this password yours**: a new password of at least 10 characters (a few words together work well).
 3. The five onboarding steps: explorer, face and head, outfit, favourite colour, world name.
 4. The student home opens. This account is the one to hand to the boss (username and the new password, privately).
-
-Keep a second, untouched card if the boss should see a first sign-in too.
+   GPT's accounts guide (section 4) then has the Owner complete Luau lesson 1 once, so the boss sees saved progress.
 
 ## 5. A parent linked to that student
 
@@ -79,7 +88,8 @@ Keep a second, untouched card if the boss should see a first sign-in too.
 ## 6. Learner checks for the hosted gate (Relief)
 
 - Student map: Luau Module 1 lessons 1–5 playable, 6–18 locked; POSN 20 playable.
-- Luau lesson 1: Run passes, the lesson completes, XP is added, "First discovery" appears; a reload keeps it.
+- Luau lesson 1 (completed by the Owner during setup): after signing in again its completion is retained — the
+  lesson shows as completed, the XP is kept and "First discovery" is there.
 - A POSN lesson: an answer is saved and still there after a reload.
 - Parent: the child, this week's lessons and runs, and the course status.
 
