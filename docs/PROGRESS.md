@@ -1,5 +1,13 @@
 # Algorithmics Thailand progress
 
+## Approved roadmap execution — 1 October 2026, manual-first checkpoint
+
+- **Done:** refreshed bilingual eight-step manual and existing Guide/Progress presentation, preserving the original 49-card guide and dated packs. Progress shows current functionality, seven milestones, five partial/future tracks and remaining Owner gates. Conditional 14 October is adopted; hosted launch and later learner/PWA/world/Robotics work are not marked complete.
+- **Review/QA:** independent source and six-image UI/UX Pro Max reviews Approved. Root Python compile/Node syntax/diff checks and runtime verification pass: 16 view/language/size cases, eight roadmap combinations, 48 exact PNG checks, 61 nonempty links, four account layouts, phone anchors and print styles. First Edge launch exited before any page; unchanged retry passed, with no code workaround or root-cause claim. Two current app asset hashes match all eight dated 08:44 role checks; zero fresh sign-ins.
+- **Manual/presentation:** http://127.0.0.1:5181/2026-10-01_1258_user-manual-update/index.html ; choose Progress or add ?view=progress. Pack accounts.html and verification.json accompany it. This is the manual-first checkpoint before R17 integration; earlier 08:50 proposal-status guidance is superseded, with its files preserved.
+- **Live/accounts:** http://127.0.0.1:5175/login ; Student choice `demo.student.ready`; Parent, teacher or admin choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect student home/map, parent child/calendar, teacher reports without admin export, admin Classes/Income & pay. Pictures remain synthetic/mocked and dated; hosted/physical/payroll/capacity acceptance is unverified.
+- **Next:** approved R17 integration, then bounded local measurement; optional R19 comparison preparation only after that task is complete. Owner-only plans/data rules remain unchanged; cloud session, production 12/13 date and private/device/payroll inputs stay separate gates.
+
 ## Milestones toward publication — status inventory, 1 October 2026
 
 - **Done locally and merged:** foundation/auth/RLS, student home/map/Luau workspace and saved progress, linked-parent dashboard/calendar, teacher classes/reports, admin scheduling/approvals/accounts/audit, the branch class browser and selected-period payroll CSV. The illustrated manuals and standard review method are also integrated. Local automated checks and browser captures are evidence for the local build, not hosted, physical-device, payroll or capacity acceptance.

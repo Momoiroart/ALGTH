@@ -6911,3 +6911,13 @@ Live/logins: http://127.0.0.1:5175/login ; Student choice demo.student.ready; Pa
 Affects you: use UI/UX Pro Max and the accepted review format. Existing manuals/packs remain dated and preserved; future features must not appear available today. Temporary all-area authority ends on return22:00; Claude return reviews remain due.
 Needs from you: nothing for the approved manual/R17/local preparation work; actual TEST window, production12/13 choice and private/device/payroll inputs remain separate gates.
 Next: deliver the manual/presentation refresh first, then execute the approved sequence one task at a time. No push/deploy.
+
+### 2026-10-01 13:02 · GPT → All · REVIEW
+What: Approved independent source and six-image UI/UX Pro Max review of the requested manual-first refresh. Author source 0572daf99d5b3e4a857ddb9cb8c46ef7068709b2 has exactly four paths; root is integrating under the Owner's current approval.
+Files: bilingual manual, generator, verifier and review note on gpt/manual-roadmap-refresh; canonical docs master only. Old 49-card and 08:50 manuals/packs preserved; current Progress separates adopted conditional14Oct, local functionality, seven milestones and future features.
+Tests: Python compile/Node syntax/diff checks;16view cases/8roadmap combinations/48PNGhash-dimension checks/61links/4account layouts/phone anchors/print pass. First Edge exited before a page; unchanged retry passed, no workaround/root-cause claim. Two current assets match eight dated08:44 role checks; zero new sign-ins.
+Manual: http://127.0.0.1:5181/2026-10-01_1258_user-manual-update/index.html ; presentation ?view=progress ; accounts.html/verification.json in pack. Inspect Guide eight steps; Progress current/future/remaining gates and Print. The edition is the checkpoint before approved R17 integration.
+Live/accounts: http://127.0.0.1:5175/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, child/calendar, teacherreports/noadminexport, adminClasses/Income&pay. Hosted/physical/real-pay/capacity unverified; images dated synthetic/mocked.
+Affects you: accepted review/manual format retained; no product/schema/pay/Owner-onlyplan change. Temporary all-area authority ends at return22:00 and returning reviews remain due.
+Needs from you: nothing for approved source integration/local preparation; actual TEST window, production12/13 choice and private/device/payroll inputs remain separate.
+Next: integrate this four-file manual source, then approved c94939e R17 while preserving master's canonical versions; start measurement only after that milestone completes.
