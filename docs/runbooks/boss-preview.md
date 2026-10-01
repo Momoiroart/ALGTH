@@ -9,8 +9,7 @@ This page prepares that session. It does not change production, the operations T
 | Item | Required value / current state |
 | --- | --- |
 | Reviewed release | Owner records one full 40-character combined commit after Relief approves the required branches. **Not assigned yet.** |
-| Content dependency | `claude/boss-preview-content` at `953a75b3fd6bec729d612c8dcbb3626346475468`: hosted content bootstrap; Relief review pending at authoring. |
-| Learner dependency | `claude/boss-preview-learner` at `0a74a997e77e39607a3de8da771b7dc3f1b7bdd0`, stacked on the content branch: complete access rows, first-password/onboarding and corrected first-parent `/invite` linkage; use its final Relief-approved head. |
+| Content and learner dependency | `claude/boss-preview-learner` at `46e8ce12d39602ab3644e743d96676cb6be6182e`: includes the content bootstrap, real-data/confirmation guards, count self-check, complete access rows and corrected parent `/invite` instructions. Use its final Relief-approved head. The older separate content branch `953a75b` is superseded; do not merge it separately. |
 | Packaging dependency | `gpt/boss-preview`: explicit preview builder and this account/deployment guide; Relief review required on its final head. |
 | Backend | Separate, disposable, synthetic-only Supabase project. Owner verifies it is different from TEST and production. Actual project details stay in the Owner's private setup. |
 | Frontend | Owner's Netlify preview site, using its default HTTPS address. A custom domain is unnecessary for this trial. |
@@ -112,7 +111,7 @@ The final command must refuse with no access token. If the Netlify CLI was used 
 
 ## 6. Bootstrap the fresh fictional school
 
-The Owner uses the Supabase dashboard SQL editor on the **preview project only**, taking every SQL file from the approved export. Run each setting line and its script together as one query/transaction. Do not run local seeds.
+The Owner uses the Supabase dashboard SQL editor on the **preview project only**, taking every SQL file from the approved export. Run each setting line and its script together as one query/transaction. Paste the whole UTF-8 file directly into the editor; never pipe it through PowerShell, which can corrupt Thai titles. If an independently approved procedure uses `psql`, set `PGCLIENTENCODING=UTF8` and use `-1 -c "<the setting line>" -f <file>` so the confirmation and script share one transaction. Do not run local seeds.
 
 1. Run the following line followed immediately by the complete `supabase/bootstrap/school.sql`:
 
@@ -131,7 +130,13 @@ select set_config('algth.admin_user', '<preview-admin-auth-user-id>', true),
        set_config('algth.admin_name', 'Preview Admin', true);
 ```
 
-4. Run `supabase/bootstrap/content.sql` once. It loads published current content/rewards for the one school. A repeated run must refuse; do not bypass that refusal or rerun school/admin setup on an existing school.
+4. Verify the selected dashboard is the separate preview. Run this confirmation line followed immediately by the **whole** `supabase/bootstrap/content.sql` in the same query:
+
+```sql
+select set_config('algth.preview_target', 'preview', true);
+```
+
+It loads published current content/rewards for the one school. Missing/wrong confirmation refuses with `Not confirmed for the preview`; a marked real-data/production database refuses with `Not a preview database`; missing school settings also refuse. The block checks the final counts itself and rolls back on `Content incomplete`. A repeated content load must refuse. Do not bypass a guard or rerun school/admin setup on an existing school. This typed confirmation is an intent check, not a technical distinction between two unmarked projects: the Owner must still verify the separate preview, never operations TEST.
 5. Check counts and flags (no account rows, passwords or names):
 
 ```sql
