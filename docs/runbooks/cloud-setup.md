@@ -8,15 +8,20 @@ only with the Owner's OK.
 
 - **The Owner types every command below in a plain terminal (Windows Terminal or PowerShell), never through an
   agent.** A `!` command in an agent session puts the prompt and its output into the transcript.
+- **Keep the terminal outside the repo:** use `D:\algth-cloud`, or the clean deployment export below. Absolute script
+  paths let the reviewed tools find the public project configuration without changing the terminal's folder.
 - **Pause the agents before `supabase login` and resume them only after `supabase logout`.** The login token opens
-  every project of the Supabase account, production included. Step 2.10 checks that it is gone.
+  every project of the Supabase account, production included. Section 2's final logout check confirms it is gone.
 - **Nothing here goes into chat.** No key, password, token, project ref, or screenshot of the dashboard. Paste back
   only the lines the steps name, such as `build.problems 0`.
-- **Never `supabase link` inside `D:\prototype1`.** Work in the export folder of one reviewed commit. Claude or
-  Relief names the commit in chat.
+- **Never `supabase link` inside `D:\prototype1`.** Work in the export folder of one reviewed commit. The reviewing
+  assistant names the Owner-approved combined commit in chat; do not substitute an unreviewed branch or `HEAD`.
 - **Never `db push --include-seed`.** The seeds hold the demo accounts and their public password.
 
 Before you start:
+- Use Node **24.x** and pnpm **10.34.5**, the versions required by `platform/package.json`.
+- Confirm the approved `<sha>` and the Owner terminal window. The source checkout used by absolute script paths
+  must be on that same commit. See the [TEST preflight checklist](../reviews/2026-10-01-test-preflight.md).
 - The repo-root `.env` holds `TEST_VITE_SUPABASE_URL`, `TEST_VITE_SUPABASE_PUBLISHABLE_KEY`,
   `PROD_VITE_SUPABASE_URL` and `PROD_VITE_SUPABASE_PUBLISHABLE_KEY`.
 - The TEST project's database password is in your password manager.
@@ -47,6 +52,9 @@ Before you start:
 
 ```powershell
 mkdir D:\algth-cloud -Force
+cd D:\algth-cloud
+node --version
+pnpm --version
 git -C D:\prototype1 archive --format=zip -o D:\algth-cloud\deploy-<sha>.zip <sha> platform
 Expand-Archive D:\algth-cloud\deploy-<sha>.zip D:\algth-cloud\deploy-<sha>
 cd D:\algth-cloud\deploy-<sha>\platform
@@ -76,12 +84,13 @@ npx supabase projects list
 5. `ALLOWED_ORIGINS` is the only secret to set. `STUDENT_LOGIN_DOMAIN` keeps its default, which the web app also
    uses.
 6. The last command must fail with "Access token not provided". Only then resume the agents.
-7. Delete `D:\algth-cloud\deploy-<sha>` and its zip. Its `supabase\.temp` holds the project ref.
+7. Keep the export for section 3's bootstrap. Afterwards, delete `D:\algth-cloud\deploy-<sha>` and its zip;
+   its `supabase\.temp` holds the project ref. For an incremental deploy with no bootstrap, delete it after logout.
 
 ## 3. School bootstrap (dashboard SQL editor)
 
-Each block runs as one query, so it is one transaction. The script files are in the repo:
-`platform\supabase\bootstrap\`.
+Each block runs as one query, so it is one transaction. Use the bootstrap files from the same reviewed `<sha>`
+export: `platform\supabase\bootstrap\`.
 
 1. School and settings: paste this line, then the whole of `school.sql`, and press Run.
    ```sql
@@ -110,11 +119,11 @@ Each block runs as one query, so it is one transaction. The script files are in 
 ## 4. Web app build and deploy (terminal, then Netlify)
 
 ```powershell
-cd D:\prototype1\platform
-node scripts\cloud-build.mjs --target test --commit <sha>
+cd D:\algth-cloud
+node D:\prototype1\platform\scripts\cloud-build.mjs --target test --commit <sha>
 ```
 
-- The script builds from a clean export of `<sha>` in `D:\algth-cloud\test-<sha>`. It uses only the TEST URL and
+- The script builds from a clean export of `<sha>` in `D:\algth-cloud\test-<first 12 SHA characters>`. It uses only the TEST URL and
   publishable key. It adds the Netlify `_headers` (CSP: the app may contact only the TEST project; no referrer; no
   framing) and ships the `_redirects` file.
 - It then checks the bundle: no local address, no secret or service key, no production project, and the TEST project
@@ -153,27 +162,28 @@ Claude 30 Sep 07:31). One terminal only. Note the time of the check. It asks you
 admin's email and password:
 
 ```powershell
-node scripts/real-data-stack.mjs allow-production
-node scripts/migration/cli.ts nologin-check --target production --run D:\algth-realdata\migration\<latest run>
-node scripts/real-data-stack.mjs forbid-production
+cd D:\algth-cloud
+node D:\prototype1\platform\scripts\real-data-stack.mjs allow-production
+node D:\prototype1\platform\scripts\migration\cli.ts nologin-check --target production --run D:\algth-realdata\migration\<latest run>
+node D:\prototype1\platform\scripts\real-data-stack.mjs forbid-production
 ```
 
 - Run forbid-production whatever the ending.
 - It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending: no load on production. Post the
   output to the team, and do not run it again, except as below.
 - If the check is stopped (Ctrl+C or a closed window) during E7's wait, it prints nothing. Let it run until its last
-  line (the waits alone take 7 s). If it was stopped anyway, run the three lines again at once. If that rerun ends in
-  `ok`, then run the three lines with `node scripts/migration/cli.ts health --target production` as the middle line:
+  line (the waits alone take 7 s). If it was stopped anyway, run the three node commands again at once. If that rerun ends in
+  `ok`, then run the three node commands with `node D:\prototype1\platform\scripts\migration\cli.ts health --target production` as the middle command:
   if `roster_pupils_without_class` is above 0, run `sweep-classless` as below; if it is 0, nothing more. A
   `nologin.removed 0` here means stop and post the output, with no second rerun and no load.
 - `nologin.removed 0` (E7 did not remove it in 3 tries) leaves a 'Check Pupil' with no login in no class (nobody can
-  sign in as it). The way out: right away, run the three lines again (never after `nologin_not_refused`). A pupil
+  sign in as it). The way out: right away, run the three node commands again (never after `nologin_not_refused`). A pupil
   that still holds the ref is removed first, and `nologin.leftover 1` prints. That one rerun has three results:
   - `ok` with `nologin.leftover 1`: done.
   - `ok` without a `nologin.leftover` line: the ref is gone (its Auth delete had failed), so on Monday, before the
     load's first step, run `sweep-classless` with the Owner's DR number (before the first load every classless pupil
     is a check pupil). Production takes it only from the day before go-live (Monday). Run it after allow-production:
-    `node scripts/migration/cli.ts sweep-classless --run D:\algth-realdata\migration\<latest run> --request DR-YYYY-NNN --target production`
+    `node D:\prototype1\platform\scripts\migration\cli.ts sweep-classless --run D:\algth-realdata\migration\<latest run> --request DR-YYYY-NNN --target production`
   - `nologin.removed 0` again: stop, post the output, no load.
 - It works only from 3 days before the run's go-live to the day before it.
 - It records a synthetic pupil, 'Check Pupil' (ref `new:000000000000c4ec`), and removes it with reason undo. Its audit

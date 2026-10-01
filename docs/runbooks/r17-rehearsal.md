@@ -2,15 +2,22 @@
 
 Relief R17. See MIGRATION_PLAN 8.1, go/no-go 1 (section 3) and section 10, and DATA_RULES rules 8, 24 and 33. The
 whole Monday load, rehearsed at full volume on the TEST project with synthetic data only, including the undo and the
-removal of no-login pupils. Every command runs from `D:\prototype1\platform` in a plain terminal, and the Owner types
-it. Agents never hold the TEST project's database password or a CLI token; they only read the count lines you paste.
+removal of no-login pupils. Every command runs from `D:\algth-cloud` in a plain terminal, using the absolute reviewed
+script paths below, and the Owner types it. Agents never hold the TEST project's database password or a CLI token;
+they only read the count lines you paste.
+
+**Scenario, not a confirmed launch date:** the existing commands rehearse go-live **6 October**, using the generator's
+**4 October** snapshot. The proposed **14 October** launch needs the Owner's date/window decision and a reviewed
+rehearsal scenario with fresh counts. The generator currently fixes its snapshot at 4 October; `synthetic-exports`
+has no `--as-of` option. Changing only the projection dates is not evidence that a new scenario has been validated.
 
 ## 0. Before the window
 
 - The TEST project is set up on the current reviewed commit (docs/runbooks/cloud-setup.md sections 1 to 4): the
   migrations are pushed, the functions deployed, the school bootstrapped with the `test` marker (so it stays
   unmarked), the nine provisional rates loaded, the rehearsal admin created, and the TEST site deployed.
-- The repo is on that same commit, so the CLI runs the code the TEST project runs. `git rev-parse --short HEAD`
+- Use Node **24.x** and pnpm **10.34.5**. Confirm the [Owner TEST preflight](../reviews/2026-10-01-test-preflight.md).
+- The source checkout is on that same commit, so the CLI runs the code the TEST project runs. `git -C D:\prototype1 rev-parse HEAD`
   prints the `<sha>` the TEST project was set up from (the commit named in TEAM_CHAT).
 - TEST holds no account left from earlier runs. In the TEST dashboard's SQL editor, this prints `0` (if not, tell
   the agents before you go on):
@@ -19,6 +26,9 @@ it. Agents never hold the TEST project's database password or a CLI token; they 
     or lower(email) like '%@students.algorithmics.invalid' or lower(email) like '%@nologin.algorithmics.invalid';
   ```
 - No REAL-DATA WINDOW is open: in TEAM_CHAT, the last OPEN has its CLOSED (DATA_RULES rule 21).
+- Reserve the demo DB container for the TEST dump. R17 cannot overlap RD1/RD2 or any private-stack window: the dump
+  runs in the demo container, and refuses a running real-data container. It does not load the workbook into the
+  demo DB. MIGRATION_PLAN's older "no local stack" summary does not remove this dump requirement.
 - The TEST project's Authentication settings match cloud-setup.md section 1, including "Secure password change" and
   "Require current password when changing password" (Owner 30 Sep), so the rehearsal runs with the live project's
   password rules.
@@ -27,7 +37,8 @@ it. Agents never hold the TEST project's database password or a CLI token; they 
   section 3 on. Before section 1, run the live check on TEST. One terminal only. It asks for the rehearsal admin's
   email and password:
   ```powershell
-  node scripts/migration/cli.ts nologin-check --target test
+  cd D:\algth-cloud
+  node D:\prototype1\platform\scripts\migration\cli.ts nologin-check --target test
   ```
   It must end with `nologin.refused 6`, `nologin.removed 1` and `ok`. Any other ending stops the rehearsal: post the
   output to the team, and do not run it again, except as below. E3 and E4 are covered
@@ -35,7 +46,7 @@ it. Agents never hold the TEST project's database password or a CLI token; they 
   spot check shows the site side: a no-login pupil shows "No login", with no reset, invite, freeze or pause.
   - If the check is stopped (Ctrl+C or a closed window) during E7's wait, it prints nothing. Let it run until its
     last line (the waits alone take 7 s). If it was stopped anyway, run nologin-check again at once. If that rerun
-    ends in `ok`, then run `node scripts/migration/cli.ts health --target test`: if `roster_pupils_without_class` is
+    ends in `ok`, then run `node D:\prototype1\platform\scripts\migration\cli.ts health --target test`: if `roster_pupils_without_class` is
     above 0, run `sweep-classless` as below; if it is 0, nothing more. A `nologin.removed 0` here means stop and post
     the output, with no second rerun and no load.
   - `nologin.removed 0` (E7 did not remove it in 3 tries) leaves a 'Check Pupil' with no login in no class (nobody
@@ -45,7 +56,7 @@ it. Agents never hold the TEST project's database password or a CLI token; they 
     - `ok` without a `nologin.leftover` line: the ref is gone (its Auth delete had failed), so before the first
       load (section 3), run `sweep-classless` with section 1's `$run` and the Owner's DR number (before the first
       load every classless pupil is a check pupil):
-      `node scripts/migration/cli.ts sweep-classless --run $run --request DR-YYYY-NNN --target test`
+      `node D:\prototype1\platform\scripts\migration\cli.ts sweep-classless --run $run --request DR-YYYY-NNN --target test`
     - `nologin.removed 0` again: stop, post the output, no load.
 - The repo-root `.env` holds the `TEST_` URL and publishable key. `--target test` reads them.
 - The rehearsal admin's email and password are in the password manager. They are synthetic and never reused.
@@ -55,13 +66,14 @@ it. Agents never hold the TEST project's database password or a CLI token; they 
 ## 1. Synthetic data (no real file is involved)
 
 ```powershell
-node scripts/migration/cli.ts synthetic-exports --out $env:TEMP\algth-r17
-node scripts/migration/cli.ts project `
+cd D:\algth-cloud
+node D:\prototype1\platform\scripts\migration\cli.ts synthetic-exports --out $env:TEMP\algth-r17
+node D:\prototype1\platform\scripts\migration\cli.ts project `
   --classdb $env:TEMP\algth-r17\classdb.csv --registrations $env:TEMP\algth-r17\registrations.csv `
   --applications $env:TEMP\algth-r17\applications.csv --feedback $env:TEMP\algth-r17\feedback.csv `
   --key $env:TEMP\algth-r17\ref-key.txt --root $env:TEMP\algth-r17 --go-live 2026-10-06 --as-of 2026-10-04
-$run = (Get-ChildItem $env:TEMP\algth-r17\migration | Select-Object -Last 1).FullName
-node scripts/migration/cli.ts synthetic-decide --run $run
+$run = (Get-ChildItem $env:TEMP\algth-r17\migration -Directory | Sort-Object Name | Select-Object -Last 1).FullName
+node D:\prototype1\platform\scripts\migration\cli.ts synthetic-decide --run $run
 Set-Content -Path $env:TEMP\algth-r17\closure-days.txt -Value '2026-10-13', '2026-10-23' -Encoding ascii
 ```
 
@@ -88,7 +100,8 @@ Monday's load starts with a production dump (plan 8.4 step 4), so the rehearsal 
   ```powershell
   docker ps --format "{{.Names}}"
   ```
-  If the demo stack is stopped, run `pnpm db:start` first.
+  If the demo stack is stopped, have the root assistant arrange an exclusive demo window, then the Owner runs
+  `node D:\prototype1\platform\scripts\local-supabase.mjs start` from `D:\algth-cloud` before the timer.
 - Allow your address under the TEST project's Network restrictions.
 - Download the TEST project's CA certificate: TEST dashboard > Project Settings > Database > SSL Configuration >
   Download certificate. Save it in any folder outside the repo. It is not a secret.
@@ -98,7 +111,7 @@ Monday's load starts with a production dump (plan 8.4 step 4), so the rehearsal 
 Start the timer, then:
 
 ```powershell
-node scripts/real-data-stack.mjs dump-production --target test --pooler-host aws-N-<region>.pooler.supabase.com --ca-cert "<folder outside the repo>\<TEST certificate>.crt"
+node D:\prototype1\platform\scripts\real-data-stack.mjs dump-production --target test --pooler-host aws-N-<region>.pooler.supabase.com --ca-cert "<folder outside the repo>\<TEST certificate>.crt"
 ```
 
 - It asks you to retype the TEST project ref, then the TEST database password (not shown).
@@ -121,16 +134,16 @@ node scripts/real-data-stack.mjs dump-production --target test --pooler-host aws
 Each step asks for the rehearsal admin's email and password, then prints counts.
 
 ```powershell
-node scripts/migration/cli.ts cutover --run $run --target test
-node scripts/migration/cli.ts apply --run $run --target test --step teachers --window R17
-node scripts/migration/cli.ts apply --run $run --target test --step rooms
-node scripts/migration/cli.ts apply --run $run --target test --step classes
-node scripts/migration/cli.ts apply --run $run --target test --step pupils
-node scripts/migration/cli.ts apply --run $run --target test --step sessions --dry-run --closure-days $env:TEMP\algth-r17\closure-days.txt
-node scripts/migration/cli.ts apply --run $run --target test --step sessions --closure-days $env:TEMP\algth-r17\closure-days.txt
-node scripts/migration/cli.ts apply --run $run --target test --step close
-node scripts/migration/cli.ts verify --run $run --target test --registrations $env:TEMP\algth-r17\registrations.csv
-node scripts/migration/cli.ts health --target test
+node D:\prototype1\platform\scripts\migration\cli.ts cutover --run $run --target test
+node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step teachers --window R17
+node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step rooms
+node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step classes
+node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step pupils
+node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step sessions --dry-run --closure-days $env:TEMP\algth-r17\closure-days.txt
+node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step sessions --closure-days $env:TEMP\algth-r17\closure-days.txt
+node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step close
+node D:\prototype1\platform\scripts\migration\cli.ts verify --run $run --target test --registrations $env:TEMP\algth-r17\registrations.csv
+node D:\prototype1\platform\scripts\migration\cli.ts health --target test
 ```
 
 - teachers: on a synthetic target the step creates a login for each teacher the workbook loads (cards are dropped),
@@ -173,9 +186,9 @@ To start again after a stop:
 ## 5. The undo and the removal of no-login pupils
 
 ```powershell
-node scripts/migration/cli.ts undo --run $run --target test
-node scripts/migration/cli.ts sweep-orphans --target test
-node scripts/migration/cli.ts verify --run $run --target test
+node D:\prototype1\platform\scripts\migration\cli.ts undo --run $run --target test
+node D:\prototype1\platform\scripts\migration\cli.ts sweep-orphans --target test
+node D:\prototype1\platform\scripts\migration\cli.ts verify --run $run --target test
 ```
 
 - Repeat `undo` until `undo.failed 0`; `undo-people.json` in the run folder keeps the IDs still to remove.
