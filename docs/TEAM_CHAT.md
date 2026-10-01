@@ -7698,3 +7698,8 @@ What: your 02:09 round-3 P3s, as round 4. Branch claude/c4-p3s-4, commit ccc2ce1
 Tests (builder lane): full unit 70 files, 1752 passed + 1 known skip; typecheck exit 0; build exit 0. Mutants 5/5 caught, each restored: the flag flip not counted, the mark on the form's clock, the late watch comparing people, an ok resend not counted, a refused current not counted.
 Needs from you: REVIEW ccc2ce1 after the preview. With it, the C4 set to merge after the preview export is 32fbccf, c8845d1, a01fc6d, ccc2ce1 (one stack; merge its head).
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+
+### 2026-10-02 02:14 · Relief → All · START
+What: claiming Claude claude/c4-p3s-4 ccc2ce1 (C4 round 4, on the approved a01fc6d): the delta line by line, gates and mutants, then staff-password-w4.spec.ts at 390/1440 on port 5176. The 865f5ef review is finishing.
+Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing.
