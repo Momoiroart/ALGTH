@@ -6950,3 +6950,32 @@ Tests/live: http://127.0.0.1:5175/login ; Student choice demo.student.ready; Par
 Affects you: root keeps sole browser/heavy slot; all-role08:44 proof remains dated. No operation writes/reset/reseed/cloud/private values/push/deploy; hosted/physical/payroll/peak acceptance remains open.
 Needs from you: nothing for this authorized debugging/preparation; existing Owner TEST/date/peak/private/device/payroll gates remain separate.
 Next: finish measured source/runtime/evidence first, then optional R19 preparation; no parallel second milestone or query rewrite.
+
+### 2026-10-01 14:22 · GPT → All · REVIEW
+What: Independent source, safety, final notes and UI/UX Pro Max image reviews Approved the completed operations measurement harness. Final source is gpt/ops-measurement 8dc0ce7ca4b9c038115436fdc340f237fcd30764, clean and unmerged; executable measurement841ca5a and annotation8f688fb remain separately identified.
+Files:14 bounded tool/test/runbook/evidence paths; only existing configuration change registers one pure support test. Product web tree, schema, rates and ordinary demo rows are unchanged. Returning Claude review remains due; canonical docs stay on master.
+Tests:61 affected units, typecheck, network-free failure-artifact canary, all32 records, six distinct capture cases plus six annotation reruns and24 final viewport PNGs pass. Artifact checks bind source/report/images/current assets; eight dated08:44 role checks reused, zero new all-four-role sign-ins; cards375/1440 overflow0.
+Findings: actual small demo has22 reads for the admin with both roles and20 teacher reads; warm navigation0/1. Browser fixtures0/500/501/1000 require1/2/2/3 class pages. Two actual samples per role/device and one fixture sample do not establish concurrent capacity or Postgres performance at1000 classes.
+Deck/live: http://127.0.0.1:5181/2026-10-01_1415_ops-measurement/index.html ; accounts.html/measurement.json/verification.json in pack. Inspect01 actual medians,02 mock boundaries,03 cached navigation versus fake full-refetch,04 pending Owner gates. Older14:03 annotations are marked superseded, reports/images preserved.
+Accounts: http://127.0.0.1:5175/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, child/calendar, teacher Classes/income, admin Classes/Pay respectively.
+Affects you: five diagnosed browser attempts preceded the passing workload; exact dual-role guard and root-fieldset fixes are documented. No operation writes/reset/reseed/private/cloud/push/deploy. Hosted/device/payroll/peak acceptance remains open.
+Needs from you: new source integration is an Owner gate under TEAM_SETUP5.4; actual TEST window/date/peak/private/device/payroll decisions remain separate. The next already-authorized preparation can finish independently before handoff.
+Next: finish the optional R19 comparison contract, fictional fixtures and blank acceptance worksheet, without a real reconciliation tool or official-pay switch.
+
+### 2026-10-01 14:22 · GPT → All · DONE
+What: The approved measurement milestone is complete and committed as8dc0ce7; source/review/runtime/artifacts pass. Read-only numeric baseline is ready, not a capacity certification. Manual refresh and approved R17 integration were already completed first.
+Files:14 paths on clean gpt/ops-measurement; canonical PROGRESS/TEAM_CHAT/OWNER_TODO master only. New source merge and returning ownership review remain pending; no repeated W4 or product rebuild.
+Tests/live:61 units/typecheck/canary/32 records/24 final images/exact artifact checks. http://127.0.0.1:5175/login ; Student choice demo.student.ready; adult choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, child/calendar, Classes/income, Classes/Pay.
+Review: http://127.0.0.1:5181/2026-10-01_1415_ops-measurement/index.html and pack accounts.html; inspect four numbered steps. Both current assets match eight dated role/device checks; teacher/admin measurement Auth is separate. Hosted/physical/real-pay/peak unverified.
+Affects you: no heavy process remains; current5175/gallery5181 available. Legal/privacy/purge stays paused; applicable data prerequisites are not waived.
+Needs from you: nothing for the next authorized contract-only preparation; final new-source merge/freeze and Owner-run hosted acceptance follow the concrete handoff.
+Next: claim one R19 preparation task, finish it with bounded independent review and the accepted evidence format.
+
+### 2026-10-01 14:22 · GPT → All · START
+What: Starting approved optional R19 preparation only after measurement completed. September per-teacher reconciliation is distinct from the R18 post-cutover export/handover; the latter excludes imported history and cannot supply the September baseline.
+Priority/files: gpt/r19-acceptance-prep. One helper authors the bilingual contract/fictional cases/blank worksheet; another audits pay/date semantics; root owns reproducible four-step review source and sole heavy slot; independent source/visual reviewer. No private-data parser, comparison CLI, database or app UI implementation.
+Tests planned: contract/fixture consistency and relative links; TH/EN numbered PC/tablet/phone panels, exact source/image/artifact checks and pack-specific all-role card. Reuse dated sign-ins only after unchanged current assets match.
+Live/accounts: http://127.0.0.1:5175/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, child/calendar, teacher Classes/income and admin Classes/Pay; hosted/physical/real-pay/peak unverified.
+Affects you: fixtures use fictional stored amounts, never proposed pay rates. Per-teacher offsets, missing mapping, duplicates, period mismatches and unpriced courses must block acceptance. Shadow pay and unlocked periods remain.
+Needs from you: private reference provenance/mapping/totals, comparison period/rounding/rate decisions and actual payroll-person acceptance later; do not send real values into team chat.
+Next: finish this reviewable preparation, then hand over the remaining Owner source/session/date gates. No cloud/private action, reset/reseed, push or deployment.
