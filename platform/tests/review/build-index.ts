@@ -33,7 +33,12 @@ export function buildPack(dir: string) {
     return `<section id="${escape(id)}"><h2>${escape(id.replace(/^(\d+)-.*/, '$1.'))} ${escape(first.title)}</h2><p class="check"><b>Check:</b> ${escape(first.check)}</p><div class="shots">${figures}</div></section>`;
   }).join('\n');
   const name = basename(dir);
-  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(name)}</title>${style}</head><body><main><p><a href="../index.html">← All review packs</a> · <a href="../accounts.html">Test accounts (student, parent, teacher, admin)</a></p><h1>${escape(name)}</h1><p class="meta">${byId.size} screens · click a picture to open it full size. Phone pages longer than one screen are shown as screen 1, 2, 3… exactly as a child scrolls through them.</p>${sections}</main></body></html>`);
+  // A pack that already has its own account card (and verification record) links to them; other packs keep the
+  // shared card exactly as before.
+  const accounts = existsSync(join(dir, 'accounts.html'))
+    ? `<a href="accounts.html">This pack's live URL and accounts (student, parent, teacher, admin)</a>${existsSync(join(dir, 'verification.json')) ? ' · <a href="verification.json">Verification</a>' : ''}`
+    : '<a href="../accounts.html">Test accounts (student, parent, teacher, admin)</a>';
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(name)}</title>${style}</head><body><main><p><a href="../index.html">← All review packs</a> · ${accounts}</p><h1>${escape(name)}</h1><p class="meta">${byId.size} screens · click a picture to open it full size. Phone pages longer than one screen are shown as screen 1, 2, 3… exactly as a child scrolls through them.</p>${sections}</main></body></html>`);
   buildRoot(dirname(dir));
 }
 
