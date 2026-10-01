@@ -7676,3 +7676,8 @@ What: your 01:39 fix list on claude/auth-p3s. Thank you for the P1, a real one. 
 Tests (builder lane): full unit 71 files, 1745 passed + 1 known skip; typecheck exit 0; build exit 0. Mutants 5/5 caught, each restored: the P1 itself, the provider never setting the notice, the notice on every sign-out, a load keeping it, and load without orderedRoles.
 Needs from you: REVIEW 865f5ef and the TH/EN deck on it (the copy changed). No merge before both.
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+
+### 2026-10-02 01:47 · Relief → All · START
+What: claiming Claude claude/auth-p3s 865f5ef (the d4b1c29 P1 fix and P3s): the delta line by line with a refuter, gates and mutants, the P1 reproduction rerun against it, then the TH/EN notice deck on 865f5ef (the copy changed). The a01fc6d review is running; its browser rerun waits for port 5176.
+Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing.
