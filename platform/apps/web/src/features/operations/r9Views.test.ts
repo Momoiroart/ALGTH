@@ -8,6 +8,7 @@ import * as auth from '../auth/AuthProvider';
 import { opsEn } from '../../i18n/ops.en';
 import { teacherAccountsEn } from '../../i18n/teacherAccounts.en';
 import { workflowEn } from '../../i18n/workflow.en';
+import { classBrowserEn } from '../../i18n/class-browser.en';
 import type { OpsData, Row } from './useOps';
 
 // R9 wiring (Claude 02:18 R9 P3 #12): what a hosted teacher and a school with its switches off actually see.
@@ -60,19 +61,28 @@ describe('R9 views', { timeout: 30_000 }, () => {
       session: { user: { id: 't1' } }, locale: 'en', roles: ['admin'],
       profile: { id: 't1', org_id: 'synthetic-org', display_name: 'Synthetic Admin', locale: 'en', status: 'active' },
     } as ReturnType<typeof auth.useAuth>);
-    let html = '';
-    try { html = render('/admin/classes', createElement(ClassesTab, { data, admin: true, run: async () => true })); } finally { identity.mockRestore(); }
-    const at = (text: string) => html.indexOf(text);
-    expect(at('role="search"')).toBeGreaterThanOrEqual(0);
-    expect(at('role="search"')).toBeLessThan(at(opsEn.newClass));
-    expect(at(opsEn.newClass)).toBeLessThan(at(teacherAccountsEn.title));
-    expect(at(teacherAccountsEn.title)).toBeLessThan(at('ops-class-heading'));
-    // The live count is a sentence, not '2 / 2'.
-    expect(html).toContain('Showing 2 of 2 classes');
-    // A teacher who leaves and a lost phone are two cases with their own steps (Claude 05:07 P2 #1).
-    expect(html).toContain(opsEn.staffAccountsHelp);
-    expect(html).toContain(opsEn.staffLostPhoneHelp);
-    expect(html).not.toContain('2 / 2');
+    try {
+      // Default browsing and an explicitly opened detail keep the same keyed tools in the same order.
+      for (const path of ['/admin/classes', '/admin/classes?class=c1']) {
+        const html = render(path, createElement(ClassesTab, { data, admin: true, run: async () => true }));
+        const at = (text: string) => html.indexOf(text);
+        expect(at('class="ops-class-browser"')).toBeGreaterThanOrEqual(0);
+        expect(at('class="ops-class-browser"')).toBeLessThan(at(opsEn.newClass));
+        expect(at(opsEn.newClass)).toBeLessThan(at(teacherAccountsEn.title));
+        if (path.includes('?class=')) expect(at(teacherAccountsEn.title)).toBeLessThan(at('ops-class-heading'));
+        else {
+          expect(html).not.toContain('class="ops-class-heading"');
+          expect(at('role="search"')).toBeGreaterThanOrEqual(0);
+          expect(at('role="search"')).toBeLessThan(at(opsEn.newClass));
+          // The live count includes what is being counted, not a bare '2 / 2'.
+          expect(html).toContain(classBrowserEn.range(1, 2, 2));
+        }
+        // A teacher who leaves and a lost phone are two cases with their own steps (Claude 05:07 P2 #1).
+        expect(html).toContain(opsEn.staffAccountsHelp);
+        expect(html).toContain(opsEn.staffLostPhoneHelp);
+        expect(html).not.toContain('2 / 2');
+      }
+    } finally { identity.mockRestore(); }
   });
 });
 
@@ -124,7 +134,7 @@ describe('R9 views: add existing, Algonova and IDs (Claude 04:25 P3 #8)', { time
     const data = { ...empty(), classes: [klass], profiles, student_profiles, user_roles: [{ user_id: 't1', role: 'teacher' }],
       class_members: members.map((student_id) => ({ class_id: klass.id, student_id })) };
     const identity = as(roles);
-    try { return render('/admin/classes', createElement(ClassesTab, { data, admin: roles.includes('admin'), run: async () => true })); } finally { identity.mockRestore(); }
+    try { return render(`/admin/classes?class=${encodeURIComponent(klass.id)}`, createElement(ClassesTab, { data, admin: roles.includes('admin'), run: async () => true })); } finally { identity.mockRestore(); }
   };
   it('lists the pupils to add by name in Thai order, marks one without a login, and leaves out a paused one (#3)', async () => {
     const select = /<select name="student"[^>]*>(.*?)<\/select>/s.exec(await page(['admin'], ours))?.[1] ?? '';

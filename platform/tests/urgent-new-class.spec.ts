@@ -58,6 +58,10 @@ async function openFixture(page: Page, locale: Locale, assigned: boolean, actor:
       return route.continue();
     }
     if (path.endsWith('/rpc/get_teaching_context')) return route.fulfill({ json: { classes: [], profiles: [], class_members: [] } });
+    if (path.endsWith('/rpc/staff_password_pending') && request.method() === 'POST') {
+      expect(request.postDataJSON()).toEqual({});
+      return route.fulfill({ json: [] });
+    }
     if (path.endsWith('/rpc/teaching_log_evidence')) return route.fulfill({ json: { matches: true, flags: [] } });
     if (path.endsWith('/rpc/review_teaching_log') && state.reviewFailure) {
       state.reviews.push(request.postDataJSON());
@@ -330,7 +334,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(review).toHaveAttribute('href', `/admin/classes?class=${secondClass}`);
     await review.click();
     await expect(page).toHaveURL(new RegExp(`/admin/classes[?]class=${secondClass}$`));
-    await expect(page.getByRole('combobox', { name: ops.classLabel, exact: true })).toHaveValue(secondClass);
+    await expect(page.getByRole('button', { name: locale === 'en' ? 'Back to class list' : 'กลับไปที่รายการชั้นเรียน', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Synthetic second class', exact: true })).toBeVisible();
     expect(state.blockedWrites).toEqual([]);
   });

@@ -87,6 +87,12 @@ const dom = vi.hoisted(() => {
     readonly style: Record<string, unknown> = { setProperty() {}, removeProperty() {} };
     namespaceURI = 'http://www.w3.org/1999/xhtml';
     constructor(readonly tagName: string, ownerDocument: FakeDocument) { super(1, tagName, ownerDocument); }
+    // Native selects expose their option descendants; the class browser now renders
+    // filters even for an empty org. React needs this collection during mounting.
+    get options(): FakeElement[] {
+      return this.childNodes.flatMap(child => child instanceof FakeElement
+        ? child.tagName === 'OPTION' ? [child] : child.options : []);
+    }
     getAttribute(name: string) { return this.attributes.get(name) ?? null; }
     hasAttribute(name: string) { return this.attributes.has(name); }
     setAttribute(name: string, value: string) {
