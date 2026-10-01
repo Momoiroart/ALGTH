@@ -1,8 +1,8 @@
 # Algorithmics Thailand progress
 
-## Current GPT takeover checkpoint — 1 October 2026, merged operations and first-launch proposal
+## Current GPT takeover checkpoint — 1 October 2026, approved first-launch plan and R17 preparation
 
-- Owner update 1 Oct: approved class-browser, payroll and TEST-preflight merges completed as 4eb5604, 19a4b14 and 16ff984. Requested review rules/manual/proposal are independently reviewed, committed as 97b2f3d and integrated as 366503b. The launch proposal remains for Owner approval or adjustment before execution; no new date/window/deployment approval is inferred.
+- Owner update 1 Oct: latest "approve" adopts the conditional 14 October operations-first plan in docs/reviews/2026-10-01-first-launch-plan.md. GPT is preparing the bounded 11 October date-only synthetic snapshot / 14 October R17 scenario and fresh counts. Hosted, private-data, payroll, device and capacity acceptance remain unperformed; approval does not waive paused legal prerequisites or permit agent cloud commands. The proposed 12 October production load conflicts with the current day-before guard; Owner reconciliation is pending separately.
 
 - Owner granted GPT a one-time override to finish Claude/Relief work while absent, until their return at 22:00. W4 installation, executable demo gates, full manual and new class-browser/payroll integrations are complete. Earlier full manual 471670f merged as fedf150 is preserved. No production or real-data operation is implied.
 - Done: all nine Owner-approved W4 heads merged; 7c0bda3 test registration/README guard independently reviewed and integrated as 122e8a3. Parked privacy/purge branches remain excluded.
@@ -22,7 +22,7 @@
 - Done and merged: reviewed gpt/test-preflight 8ae353f via 16ff984: exactly three documentation files correct outside-repo Owner commands, same-commit/version parity, bootstrap export lifetime and the TEST-dump demo-container dependency. Static source/path/14-link checks pass; no hosted setup or rehearsal was executed. The 6 Oct/4 Oct synthetic scenario is labelled; 14 Oct needs an approved scenario update and fresh counts.
 - Done: TEAM_SETUP section 9 / REVIEW_DECK_STANDARD and identical AGENTS/CLAUDE rules bind every assistant/helper to the accepted numbered Playwright deck, dated TH/EN device evidence and pack-specific actual-build accounts/verification. Source generators/checkers are tracked; generated evidence stays ignored and old packs are preserved.
 - Done: bilingual operations manual supplement 0850 has eight steps and 48 reused reviewed illustrations, Guide/Progress/print views, a rendered launch proposal and the full 49-card manual link. Tracked runtime QA passes 16 view/language/size cases, 48 exact image checks, 57 nonempty links, four bilingual account-layout checks, proposal phone/PC and print-style checks; independent static/visual reviews Approved. The temporary link-checker failure was reproduced as unread large HTTP responses and fixed by consuming their bodies; no app defect was found.
-- Next: Owner approves or adjusts docs/reviews/2026-10-01-first-launch-plan.md, then names the final reviewed full SHA and reserves TEST/R17/private/device/payroll windows. No launch execution or capacity implementation begins before that decision. R18 handover acceptance and separate R19 reconciliation remain open; student/parent/history/POSN expansion stays outside week one.
+- Next: GPT finishes and independently reviews the adopted R17 scenario/count sheet and Owner-run TEST checklist on gpt/r17-oct14-scenario. Owner then merges/freezes the reviewed full SHA and reserves the exclusive outside-repo terminal session. Proposed windows are the planning baseline, not confirmation of people's availability. R18 handover acceptance and R19 reconciliation remain open; student/parent/history/POSN expansion stays outside week one.
 - Root alone ran heavy/browser checks sequentially; bounded helpers authored manual/plan and independently reviewed sources/visuals. No DB fixture writes/reset/reseed, real-data/cloud commands, push or deployment occurred in this handoff. No heavy process/window remains held; current5175 and gallery5181 are running, old5177/5178 remain dated previews.
 - Independently reviewed launch proposal recommends conditional 14 October, retaining 6 October only if the checkpoint and both gates actually pass. It supersedes the earlier proposal's R18 implementation gap without changing PLAN/MIGRATION_PLAN/DATA_RULES. Capacity targets are proposals: useOps still reads 18 full tables, audit up to 200 and admin extras, then refetches after saves; daily visits are not concurrent capacity. Baseline and an agreed peak precede bounded-query work.
 
@@ -66,7 +66,7 @@ Current merged app: http://127.0.0.1:5175/login . Student choice `demo.student.r
 
 ### Phase 6 — operations/pay/import (current, launch gate pending)
 - **Done:** local class/room/calendar/report/approval/pay-shadow/export/audit and import staging; reviewed migration CLI/health/runbooks; W4 installed/checked, class browser 2d66cb8 and selected-period/duration export bb6746d approved/merged. Illustrated updated manual and fixed deck standard are integrated and verified.
-- **In progress:** Owner launch-plan decision and R18 payroll-person handover acceptance. R17/private projections await approved facts/terminal windows; no unfinished implementation in this bounded task.
+- **In progress:** GPT's approved R17 date/count preparation; R18 payroll-person handover acceptance. Private projections await facts and exclusive windows.
 - **Left:** R18 payroll-person handover rehearsal/acceptance before first handover; R19 September Classbook totals reconciliation; hosted/volume rehearsal and launch approval. Deferred history/Google Calendar imports remain outside week one.
 - **Decisions made:** roster-only pupils have no login; imports/pay locks stay off in launch settings; never invent rates. Export preserves approved snapshots and reports nonpayable/unpriced rows separately; it does not lock periods or confirm payment. Proposed payroll dates for 14 October require Owner confirmation.
 
@@ -78,9 +78,9 @@ Current merged app: http://127.0.0.1:5175/login . Student choice `demo.student.r
 
 ### Phase 8 — cloud/pilot (current, not launched)
 - **Done:** approved cloud/private-stack tooling and synthetic preparations; reviewed TEST/R17 preflight 8ae353f merged. Full manual/showcase, operations supplement/progress presentation and shared deck rules integrated/verified; new launch proposal independently reviewed. Hosted execution is not implied.
-- **In progress:** Owner approves/adjusts proposed scope/date/windows/capacity/payroll schedule, then final full-SHA freeze; hosted TEST/R17 setup remains pending.
+- **In progress:** approved conditional 14 October scenario preparation and final full-SHA freeze; hosted TEST/R17 setup remains pending. Owner must resolve 12 October production load versus the current 13 October guard before that session.
 - **Left:** Owner-executed cloud setup, private-data review/load, real-volume/device checks, both go/no-go gates and two-week operations-first hypercare.
-- **Decisions made:** 6 Oct is conditional; fallback 14 Oct. GPT recommends planning for 14 Oct, awaiting Owner decision; PLAN/MIGRATION_PLAN unchanged. Legal/privacy work is paused, not waived. No remote/push/deploy in this takeover.
+- **Decisions made:** Owner approved planning for conditional 14 October operations-first launch. Historical 4/6 October synthetic defaults remain for compatibility; new scenario is explicit. PLAN/MIGRATION_PLAN/DATA_RULES unchanged. Legal/privacy work is paused, not waived. No remote/push/deploy in this takeover.
 
 ## Current Claude checkpoint - 30 September 2026 (migration, ops-first)
 
