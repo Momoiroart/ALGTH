@@ -35,7 +35,7 @@ const copy = {
     boundary: '15 Sep 17:30 UTC → 16 Sep 00:30 Bangkok',
     private: 'Fill a private copy outside the repository. This tracked worksheet stays blank.',
     worksheet: ['Reference source + teacher mapping', 'Same dates + monthly/half-month basis', 'Complete historical rules + rounding', 'Individual differences + payroll review', 'R18 handover + late-form decisions', 'Separate official-pay / lock approval'],
-    pending: 'Pending', worksheetNote: 'Full worksheet: docs/runbooks/r19-acceptance-preparation.md',
+    pending: 'All decisions pending.', worksheetNote: 'Full worksheet: docs/runbooks/r19-acceptance-preparation.md',
     dates: 'Conditional 14 Oct launch. Revised handover dates need Owner approval; existing 16 Oct payday / 27 Oct cutoff are unchanged.',
     foot: 'No real totals, parser, DB write, hosted test or payroll approval.'
   },
@@ -61,7 +61,7 @@ const copy = {
     boundary: '15 ก.ย. 17:30 UTC → 16 ก.ย. 00:30 ไทย',
     private: 'กรอกสำเนาส่วนตัวนอกโครงการ สำเนาใน git นี้ต้องว่าง',
     worksheet: ['แหล่งอ้างอิงและการจับคู่ครู', 'วันที่ตรงกันและเดือน/ครึ่งเดือน', 'กติกาย้อนหลังครบและการปัด', 'ผลต่างรายครูและผู้ทำเงินเดือนตรวจ', 'ส่งมอบ R18 และกติกาฟอร์มย้อนหลัง', 'อนุมัติแยกก่อนจ่ายจริง/ล็อกงวด'],
-    pending: 'รอ', worksheetNote: 'แบบเต็ม: docs/runbooks/r19-acceptance-preparation.md',
+    pending: 'ทุกหัวข้อยังรอการยืนยัน', worksheetNote: 'แบบเต็ม: docs/runbooks/r19-acceptance-preparation.md',
     dates: 'เริ่ม 14 ต.ค. โดยมีเงื่อนไข วันส่งมอบใหม่รอ Owner วันจ่าย 16 ต.ค. / กำหนดเดิม 27 ต.ค. ยังไม่เปลี่ยน',
     foot: 'ไม่มีข้อมูลเงินจริง ตัวอ่านไฟล์ เขียนฐาน ทดสอบ hosted หรืออนุมัติจ่าย'
   }
@@ -90,7 +90,7 @@ for (const locale of languages) test(`R19 preparation ${locale}`, async ({ page 
     `<div class="grid">${box(text.match, row(text.reference, money(match.expected.referenceCents)) + row(text.candidate, money(match.expected.calculatedCents)) + `<p class="result">✓ ${escape(text.matched)}<br>${escape(text.exact)} → ${money(cents.expected.calculatedCents)}</p>`)}${box(text.snapshot,
       row(`${money(snapshot.input.records[0].storedCents)} · ${text.excluded}`, '—') + row(`${money(snapshot.input.records[1].storedCents)} · ${text.payable}`, '✓') + row(text.total, money(snapshot.expected.snapshotPayableCents)))}</div><p class="note">${escape(text.example)}</p><p class="quiet">${escape(text.amountNote)}</p><p class="result">${escape(text.official)}</p>`,
     `<section class="box blocked"><h2>${escape(text.offset)}</h2>${row(text.teacherA, '+฿1.00')}${row(text.teacherB, '−฿1.00')}${row(text.net, money(offset.expected.differenceCents))}<p class="result">${escape(text.mismatch)}</p></section><div class="box" style="margin-top:12px">${text.blocks.map((label, i) => row(label, i === 2 ? '1 + 1' : '1')).join('')}</div><p class="quiet">${escape(text.boundary)}</p><p class="note">${escape(text.blockNote)}</p>`,
-    `<p>${escape(text.private)}</p><ul class="worksheet">${text.worksheet.map(label => `<li><span>${escape(label)}</span><span class="blank">_____ · ${escape(text.pending)}</span></li>`).join('')}</ul><p class="path">${escape(text.worksheetNote)}</p><p class="note quiet">${escape(text.dates)}</p><p class="result">${escape(text.official)}</p>`
+    `<p>${escape(text.private)}</p><p class="result">${escape(text.pending)}</p><ul class="worksheet">${text.worksheet.map(label => `<li><span>${escape(label)}</span><span class="blank">_____</span></li>`).join('')}</ul><p class="path">${escape(text.worksheetNote)}</p><p class="note quiet">${escape(text.dates)}</p><p class="result">${escape(text.official)}</p>`
   ];
   const binding = `Source ${source.commit}; fixture SHA-256 ${evidence.fixtureSHA256}; worksheet SHA-256 ${evidence.contractSHA256}.`;
   for (let step = 0; step < panels.length; step++) {
