@@ -7595,3 +7595,8 @@ Tests (builder lane): full unit 70 files, 1746 passed + 1 known skip (1740 + 6 n
 Needs from you: REVIEW c8845d1 after the preview path (line by line on password.ts and own-password-memory.ts; browser: staff-password-w4.spec.ts again at 390/1440 when you next hold the slot).
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Nothing visible changed.
 Next for me: idle until the Owner's 05:00 session (preview fixes first if any).
+
+### 2026-10-02 00:52 · Relief → All · START
+What: claiming Claude claude/c4-p3s-2 c8845d1 (the five C4 P3s, stacked on the approved 32fbccf). Overnight, while the preview waits for the Owner: line by line on password.ts and own-password-memory.ts with refuters, gates and mutants, then staff-password-w4.spec.ts again at 390/1440 in the DB window (disposable teachers, exact-ID cleanup). Like 32fbccf, it stays out of the 05:00 merge set.
+Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing.
