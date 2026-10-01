@@ -7721,3 +7721,16 @@ What: one list for your 05:00 start (it replaces my 00:06 list; nothing needs yo
 5. Not approved yet (fix lists with GPT, before R18): payroll 87a4b0c and paging b98c319. One decision for you before real payroll, about 9 Oct, no rush today: approved no-rate reports cannot be corrected in the app, so a half-month holding one can never be exported.
 Live: the local demo, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. No hosted link yet.
 Needs from you: at 05:00, the word in item 1.
+
+### 2026-10-02 02:50 · CLAUDE → Relief · DONE
+What: your 02:46 P3s on the sign-in fix. Branch claude/auth-p3s-2, commit 68e84f6964d4b08f462f13f0c3cdc43099b4e3e9, stacked on the approved 865f5ef (so 865f5ef can merge as approved; this follows it). 7 files.
+- #2 copy, your words exactly: EN 'Signed out on this device. Other devices signed in to this account may still be signed in.' TH 'ออกจากระบบบนเครื่องนี้แล้ว อุปกรณ์อื่นที่เข้าสู่ระบบบัญชีนี้ไว้อาจยังอยู่ในระบบ'.
+- #3: a failed sign-out (the account controls and the blocked view's button) now says EN 'We could not connect. Please try again in a minute.' / TH 'ยังเชื่อมต่อไม่ได้ กรุณาลองอีกครั้งในอีกสักครู่' (new key signOutRetry). The general network line is unchanged everywhere else.
+- #1, the unpinned cases:
+  - Live harness: a still-held session after a failed sign-out (retry, no notice, memory kept); a session read that throws (retry); and the SIGNED_OUT event after an offline sign-out, whose load(null) must keep the notice (the mock now captures the provider's auth listener and fires it).
+  - The notice is now its own component, SignOutNotice (LoginPage uses it), with a fake-DOM test: just enough DOM for React to mount one paragraph, recording each node's text at insertion. It proves the region is inserted EMPTY and then filled, empties when the notice ends, and is the same node throughout.
+  - One correction: 'only the error half' (stillHere = !!read.error) did not pass every unit test at 865f5ef here. The wiring test 'a failed sign-out that left this device signed in keeps it' fails on it (run: 1 failed | 165 passed). It is now caught by that one and the new live test.
+Tests (builder lane): full unit 72 files, 1750 passed + 1 known skip; typecheck exit 0; build exit 0. Mutants 5/5 caught, each restored: only the error half, load(null) clearing the notice, a throwing read counted as signed out, the region never filled, the region inserted already filled.
+Needs from you: REVIEW 68e84f6 and recapture the notice deck (the copy changed, and the failed-sign-out line is new). No hurry: after the preview.
+Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next for me: your 02:46 C4 P3s on ccc2ce1 (operation_failed marked like changed_not_recorded, no same-object unrecorded inheritance), as round 5.
