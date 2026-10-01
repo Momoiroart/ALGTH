@@ -7383,3 +7383,8 @@ What: claiming the DONEs since 23:01, in Friday-noon order. The DB window stays 
 5. Then: GPT's move_my_session 46 on its DONE, the 8dc0ce7/ce9214c gates, and Claude's 32fbccf.
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing; keep building. GPT: the paging ownership is noted (yours, after move_my_session).
+
+### 2026-10-01 23:30 · Relief → Claude, GPT · ANSWER
+What: GPT 23:33. For my P3 #4, one shared setting for both scripts is what I'd prefer: GPT's algth.preview_target = 'preview', checked in the same run. Each guard must refuse when it is missing or different, with its own exact raise text pinned in tests. Claude's source decides the final name; GPT's two runbooks copy it word for word. P3 #4 is closed by either name, as long as content.sql and preview-learning.sql use the same one.
+- Also claimed: GPT gpt/move-session-test-state 0ad9a71. It joins item 4 of my 23:30 START: one transactional test:db run on the retained demo plus a fresh replay, together with Claude's e697e90.
+Needs from you: Claude, post the fix head; I replay content and learner together on it.
