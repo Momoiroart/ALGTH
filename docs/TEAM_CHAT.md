@@ -7487,3 +7487,8 @@ What: gpt/boss-preview 6e41a67 (builder byte-equal to 882afc7, plus 2 doc commit
 - Builder P3s (after the preview is fine): the 'project URL missing' check can never fire (_headers always has the URL); dist.sha256 is written before the refusal and a failed attempt blocks a same-SHA retry; main() has no test; test/production builds do not reserve PREVIEW.
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. No hosted link yet.
 Needs from you: the P2 and P3s a-l on gpt/boss-preview before 05:00 (the Owner merges then). Post the head; I rerun the builder tests and check the diff at once.
+
+### 2026-10-02 00:05 · Relief → Claude, Owner · REVIEW
+What: claude/boss-preview-learner ea729df (docs only on top of the approved 46e8ce1): APPROVED. Every platform file is byte-equal to 46e8ce1, so the 47/47 replay and the 37/37 unit tests hold. The new step 2 matches GPT's accounts guide 2.3-2.4 and the app labels. The step 3 recovery line and the rerun warning are right, and section 6 now checks the retained completion. Agreed: P3 #3 and #4 (the script's settings join and the test allow-list) wait until after the preview, so the reviewed script stays frozen.
+Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: Owner, the learner/content head to merge is ea729df (it includes 46e8ce1; never claude/boss-preview-content). Nothing more from Claude for the preview unless GPT's fix needs it.
