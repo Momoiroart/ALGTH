@@ -1,5 +1,103 @@
 # Algorithmics Thailand progress
 
+## Boss preview, complete POSN and team workflow — proposal, 1 October 2026
+
+**Owner direction recorded:** share the current working hosted demo first; complete every problem in all supplied POSN papers afterward. The Owner explicitly allowed reading only the educational PDFs in `D:/prototype1/ข้อสอบค่าย 1 สอวน.คอม`. These choices define the proposed scope; implementation, merges, deployment and new team policy still await the requested discussion/approval. The conditional 14 October real-operations launch keeps its separate gates.
+
+**Recommendation:** deliver a connected, synthetic-data boss preview with the working four-role flows, a dated feature/limitation sheet, and a short feedback walkthrough. Finish POSN in independently reviewed topic batches. Praise is useful product interest; use concrete tasks and observed confusion to collect actionable feedback, rather than treating the absence of rejection as acceptance evidence.
+
+### What exists and what the original plan still lacks
+
+| Area | Implemented locally / demonstrated in existing evidence | Remaining work or acceptance |
+| --- | --- | --- |
+| Foundation | React 19 approved by Owner; role routing, student username/first-password flow, staff accounts, RLS, Thai/English and themes | Hosted migrations/functions/Auth/CORS/security configuration, fresh hosted four-role checks and real devices |
+| Student learning | Home, course map, Luau workspace, saved code/progress, predictions/hints/notebook; five Foundations lessons and selected POSN trace lessons | Complete POSN coverage, practical-programming lesson format/runtime, wider course/device acceptance |
+| POSN | 20 selected theory/output-tracing exercises in seven paper/year units; checked answers, replay, hints and shared progress/XP path | Every remaining theory/practical problem; topic/prerequisite navigation; foundational bridges; no live C editor/runner exists in the current trace player |
+| Rewards and World | Once-only XP, levels, backend gifts, first-lesson achievement and avatar/world preview | Gift opening/inventory/equipping/wardrobe, wider achievement rules, placement/rotation world editor and saved world snapshots |
+| Parents | Linked-child access, calendar, teacher notes, achievements, seven-day completions/runs and course totals | Weekly minutes/hints/streak, module-level progress and world snapshots; displayed minutes are currently accumulated lifetime time |
+| Teachers | Classes/rosters, access controls, progress/stuck flags, student account assistance, calendar, reports, comments and local income | Actual staff/device acceptance; hosted income is intentionally hidden by the current shadow-pay guard |
+| Admin/operations | Branch class browser, shared-room and teacher conflict rules, scheduling/moves/cancellations/appeals, urgent classes, accounts, report approvals, audit, shadow pay and CSV export | Real payroll reconciliation/handover, real operations/import acceptance; original course-publishing console, richer completion analytics and drag/drop week/room board are not complete in the current routes |
+| Imports | Parser/staging, reviewed migration tooling, R17 synthetic scenario preparation | Owner-run hosted/private rehearsals; full history and Google Calendar rollout are separate gates; imports and pay locks remain off |
+| Robotics | Python/simulator/audio package and package tests | Platform player/course/reward integration, hosted Python assets, physical robot connection/upload certification |
+| Mobile/deployment/scale | Responsive layouts, local role/browser evidence, cloud builder/runbooks and a small read baseline | Hosted release, physical iPhone/iPad/Android, installable PWA/offline behavior, backup/rollback exercise, agreed simultaneous peak and measured capacity |
+
+This is a source-backed status inventory, not a claim that every row received a new runtime test. Existing local evidence remains dated. The two reviewed preparation branches `gpt/ops-measurement` at `8dc0ce7ca4b9c038115436fdc340f237fcd30764` and `gpt/r19-acceptance-prep` at `ce9214ca5b6668217872e8057c2c789d3dedc912` are still unmerged; they add preparation tools, not app features. Manual/R17 are already merged.
+
+### Proposed execution order and responsibility
+
+| Task | Proposed owner / dependency | Concrete completion gate |
+| --- | --- | --- |
+| B1. Define and freeze the preview | GPT coordinates; Claude reviews core/course exposure; Owner approves source and target | One reviewed commit, enabled/limited feature matrix, fictional fixture specification, rollback package and explicit preview target. A dedicated disposable preview is preferred; if only existing TEST is available, approve an exclusive use/rebaseline plan first. Boss experiments must not share the empty/timed R17 rehearsal state. No third project or paid service is assumed approved. |
+| B2. Make the hosted demo reproducible | Claude handles core/Auth/course access; GPT handles reviewed account provisioning/operations fixtures and release packaging; cross-review | Narrow hosted-demo provisioning for four synthetic roles, fresh credentials, published Luau/current POSN versions, class membership/unlocks, verified guardian link and fictional schedules/reports. Do not upload local-only Auth seeds or reset the retained local demo. Resolve exact hosted/local feature differences explicitly. |
+| B3. Deploy and verify the preview | Owner runs cloud commands; GPT prepares commands/checklist; Claude reviews and verifies owned flows after credential cleanup | TEST-targeted rebuild, all required migrations/functions, exact Auth URLs and CORS origins, SPA deep links, four actual hosted logins, role separation, Luau Run/save/reload, POSN answer/save/reload, parent linkage, teacher report and admin approval/export. Use fresh synthetic accounts and evidence tied to this hosted build. |
+| B4. Give the boss a useful trial | GPT prepares walkthrough/known limits; Claude checks learner wording; Owner shares private access | Hosted link, permitted synthetic account handoff, one guide entry, five task prompts and a feedback list recording role/page/expected/actual/severity/build. Capture bugs separately from feature requests and decisions. No new in-app feedback feature is required. |
+| P1. Inventory every POSN question | Claude; GPT independently reviews source/answer coverage | Every supplied paper, page, question and subpart mapped to a stable source ID, topic, prerequisites, difficulty, lesson format and review state; OCR and visual checking completed where needed. Confirm total problem count before estimating the full curriculum. |
+| P2. Introduce the topic path | Claude; GPT reviews preservation/access behavior | Topic-first navigation and beginner progression over stable existing lesson IDs. Preserve old paper/year provenance, class version pins, saved drafts/progress and unlock semantics. Show year inside source details rather than as the main learning unit label. |
+| P3. Finish content and required players | Claude, in one completed topic batch at a time; GPT independent correctness/access review | Supported answer formats for non-tracing theory and practical programming. Choose and review a suitable C/C++ execution/judging approach after problem inventory; existing trace playback must not be advertised as arbitrary C execution. Each batch has explanations, practice, checks and bilingual/device evidence. |
+| P4. Certify complete POSN | Claude authors coverage; GPT audits; Owner accepts | Every inventoried problem/subpart implemented and reviewed, no unexplained gaps, runtime/answer cases pass, old progress survives upgrade, topic navigation/access correct, and standard review/manual updated. |
+
+Relief is **standby**, not a third active area owner. The Owner must ACTIVATE Relief for a named absent assistant before it claims or edits work. It then continues that assistant's exact approved task/checkpoint; independent review remains required. A future `NEXT TASK FOR Relief` line is not activation. GPT's temporary takeover does not silently extend beyond the other assistants' return at 22:00.
+
+Suggested boss walkthrough: (1) complete one student lesson and return to saved progress; (2) find that child's progress as a parent; (3) find a learner needing help as a teacher; (4) locate a class by branch and inspect an overlapping day as an admin; (5) submit/approve a fictional report and inspect its export. Ask which step needed explanation, what was missing, and which single change would matter most. Record each observation with role, route, build, expected/actual result, severity, assigned owner and acceptance criterion; keep enhancements separate from defects and approve added scope before building it.
+
+**Planning estimate:** allow roughly 2–4 working days for B1–B4 after source/configuration approval and an available Owner terminal session, subject to actual hosted findings. P1 should produce the complete coverage ledger and a revised batch estimate; 114 pages alone is not a defensible full-curriculum delivery date. The full original platform still needs the reward/world/parent/Robotics/PWA tracks and operational launch acceptance after this preview. The optional full-manual consolidation may follow the first working preview; it should not delay that link unless the Owner chooses it.
+
+### POSN curriculum and supplied-paper inventory
+
+Proposed path: **variables and input/output → operators and expressions → if/else → simple loops → nested loops and patterns → arrays/strings → functions → reusable code/modules → mixed algorithms and exam practice**. Place exercises by their actual prerequisites, not just a keyword: the existing 20 all contain `for` loops and cannot simply become beginner variable/function lessons by relabelling them. Add short original foundation lessons where the papers assume knowledge. Mark those as teaching material, retain each paper's provenance and unofficial/practice status, and do not invent an exam-source module question.
+
+Each lesson should give one clear objective, a visual worked example, prediction/trace or code task, progressive hints, an explanation of the answer and a small transfer exercise. Practical problems need input/output and edge-case checks, including timeouts; reviewed reference solutions and sample cases alone must not be confused with a complete judge. Ambiguous or undefined C behavior needs an explicit source-review decision rather than a fabricated deterministic answer.
+
+Read-only PDF inventory after explicit permission: **14 PDFs, 114 pages: eight theory papers and six practical papers**. Theory 2560/2561/2562/2563/2564/2565/2566m-unofficial/2567m have 9/7/9/7/10/6/8/9 pages respectively. Practical 2560/2561/2562/2563/2564/2566 have 5/6/5/6/6/21 pages respectively. The 2566 practical paper's 21 pages yield no extractable text and require OCR plus visual verification. Metadata/text extraction does not verify question counts, diagrams or answer correctness; that remains P1. Source PDFs are preserved and are not staged into git.
+
+Current stable lesson groups are 2560 (5), 2562 (2), 2563 (2), 2564 (3), 2565 (3), 2566m (3), 2567m (2). Current trace sources do not contain an input exercise, user-defined function or module curriculum. Source seed POSN is locked to Demo Other Class, so POSN availability for the retained ready-student account must be checked before advertising it; a hosted demo must provision the intended access deliberately.
+
+### Existing rules: before, during and after a request
+
+**Before:** read TEAM_SETUP in full, PLAN and the latest 20 team messages; Relief activation requires 40 plus branch/status inspection and STAND-IN. Read 20 at the required task/shared-file/commit boundaries. Answer addressed reviews/requests first. Verify your identity, ownership, approval scope/expiry, branch/worktree and dirty files. State one outcome, dependencies, acceptance checks and the holder of the sole heavy/browser/DB slot. Never claim another assistant's active task.
+
+**During:** keep one task branch per implementation milestone; use distinct bounded helper scopes within the already-authorized task. Finish the current milestone before starting the next. Use UI/UX Pro Max for interface work; Thai/English, keyboard/touch and responsive behavior remain requirements. Preserve unrelated files and shared learning/POSN state. Keep schema changes in migrations with RLS/pgTAP; only the server completion function awards XP; student login stays username-based; rates come from reviewed SalaryRevision rules. Reproduce and trace failures, gather discriminating evidence and rerun affected checks, not unchanged completed suites. Report meaningful progress and blockers.
+
+**Data and execution:** no real rows/credentials/private logs in code, tools, screenshots or chat. Use explicit safe paths, not recursive searches over private data. Real-data windows stay exclusive and Owner-approved; local demo and real stacks do not run together. Owner executes cloud commands outside the repo; agents pause for tokens and resume only after logout/refusal checks. No reset/reseed/prune or broadened production/payroll/import behavior is implied by an ordinary task. The approved educational PDF read is limited to the named course-source folder.
+
+**After:** inspect owned diff and run appropriate checks; obtain independent review, with line-by-line RLS/pay/import review. Commit authorized work on its task branch; TEAM_CHAT/PROGRESS updates are committed on master only and master's versions survive integration. Owner controls merges and phase/deployment gates. Post DONE after commit and HANDOFF with exact remaining state. Returning assistants review takeover work. Before stopping, read current chat and finish authorized requests/reviews/integration within ownership, then stop at the named Owner gate.
+
+**Evidence delivery:** use the existing numbered Playwright review format, TH/EN real PC/tablet/phone viewport images, location/inspect/expected notes, manifest, source/build identity and verification. Preserve dated packs; label reused/mock/unverified evidence. Include live URL, login choice, identifier, password and inspection target for every available local synthetic role. Never publish real hosted credentials. Hosted preview credentials require a clearly approved synthetic-account handoff convention; the local account card cannot be presented as proof of hosted access.
+
+### Proposed minimal handover policy — not adopted yet
+
+The useful idea is a mandatory **small current-state contract** at an actual handoff. Keep one append-only TEAM_CHAT log and the existing dated message header. A second `LOG ENTRIES`/`Entry 001` structure duplicates history, increases tokens and can conflict with the current under-12-line rule. A percentage such as 80% is less useful than a completed check and an exact blocker.
+
+Proposed nine-line HANDOFF/REQUEST format (replaces that message's existing fields rather than appending a second log):
+
+```markdown
+### YYYY-MM-DD HH:MM · <Agent> → <Receiver> · HANDOFF
+What: [CURRENT_FOCUS] <one action>; dependency <exact prerequisite or none>.
+Files: <branch>@<fullSHA>; <worktree>; <owned clean/dirty state and paths>.
+Tests: <actual results or not run>; <source/build/report>; <unverified limits>.
+Live/accounts: <URL; available role choices/identifiers/passwords/inspection>.
+Affects you: [STATUS] <in-progress|blocked|waiting-owner|complete|idle>; heavy slot <holder/released>.
+Needs from you: [REQUEST] <receiver; 1–2 actions; completion criterion; required approval>.
+Data ref: [DATA_REF] <source:line, dated message or verified evidence link>.
+Next: <one next step>; <gate and who resolves it>; request is not activation.
+```
+
+Apply it to HANDOFF/REQUEST/BLOCKED and task reassignment, not every tool call or ordinary progress note. Record `none` when no dependency/request exists. `[CURRENT_FOCUS]` is a timestamped snapshot, never a permanent promise that another agent is active. Before executing a received action, the receiving agent checks current ownership, branch, source/evidence, approval and any newer message.
+
+**Token-efficient practice available now:** link exact file/commit/report references; send bounded deltas rather than full repeated transcripts; use one compact current checkpoint at the top of PROGRESS; avoid duplicate live task lists; retain decisions and failed hypotheses so new agents do not retry them. A handoff must be understandable without guessing hidden context. Keep raw logs out of the checkpoint, but retain reproducible evidence separately.
+
+**Optional rule amendment for approval:** after an initial full last-20 read, allow a verified rolling 20-message context plus append-only cursor/hash at later boundaries, reading only new messages. On file rewrite, truncation, reset, lost context or uncertainty, reread the full required 20 (40 for Relief activation). This changes the literal existing boundary-read rule and is not in effect yet. TEAM_SETUP/AGENTS/CLAUDE remain unchanged during discussion; after approval record one authoritative policy in TEAM_SETUP and identical short pointers in AGENTS/CLAUDE.
+
+### Source references and review limits
+
+Audited source baseline: master `473f28d`, application tree `63687becba9fb8f8ae865912bc5bc64c6e43b3b9`. Key paths: [POSN catalogue](../platform/courses/posn/src/catalog.ts), [lesson list](../platform/courses/posn/src/lessons.ts), [trace player](../platform/courses/posn/src/TracePlayground.tsx), [player registry](../platform/apps/web/src/features/student/players.ts), [lesson persistence](../platform/apps/web/src/features/student/LessonPage.tsx), [family view](../platform/apps/web/src/features/family/FamilyPage.tsx), [World/Me](../platform/apps/web/src/features/student/StudentHome.tsx), [operations routes](../platform/apps/web/src/features/operations/OperationsPage.tsx), [dashboard](../platform/apps/web/src/features/operations/OperationsHome.tsx), [hosted income guard](../platform/apps/web/src/features/operations/classFacts.ts), [cloud builder](../platform/scripts/cloud-build.mjs), [cloud setup](runbooks/cloud-setup.md), [admin bootstrap](../platform/supabase/bootstrap/admin.sql), [local-only seed](../platform/supabase/seed/10_core.sql).
+
+Current external requirements were checked against [Netlify SPA rewrites](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/), [Supabase Auth redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls) and [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys). Rebuild against the selected hosted public URL/key; a frontend build must never contain service credentials. Existing local build files cannot be retargeted merely by changing hosting settings after upload.
+
+This proposal used three bounded read-only audits and approved educational PDF metadata/text inspection. No app/browser/DB test, source merge, cloud action, deployment or new policy adoption occurred. Automatic review initially refused PDF-folder access; explicit Owner permission resolved it and the limited read then succeeded. It also refused creating a planning branch; no branch/worktree was created, and the proposal stays in canonical progress/team-chat only. No implementation is blocked by that branch decision because implementation has not been approved.
+
+Current local inspection: http://127.0.0.1:5175/login ; Student choice `demo.student.ready` (home/map); Parent, teacher or admin choice parent `demo.parent.a@example.test` (child/calendar), teacher `demo.teacher.a@example.test` (classes/reports/local income), admin `demo.admin.a@example.test` (Classes/approvals/CSV); all passwords `LocalDemo!2026`. Role proof is dated 08:44, not a new sign-in result. Manual/presentation: http://127.0.0.1:5181/2026-10-01_1258_user-manual-update/index.html and `?view=progress`. Hosted URL/accounts remain unavailable/unverified.
+
 ## Approved roadmap execution — 1 October 2026, local preparation complete
 
 - **Done:** refreshed bilingual eight-step manual and existing Guide/Progress presentation, preserving the original 49-card guide and dated packs. Progress shows current functionality, seven milestones, five partial/future tracks and remaining Owner gates. Conditional 14 October is adopted; hosted launch and later learner/PWA/world/Robotics work are not marked complete.

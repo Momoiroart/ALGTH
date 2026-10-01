@@ -7029,3 +7029,37 @@ Tests/live: no new test/sign-in/availability check. Existing http://127.0.0.1:51
 Affects you: no writer, heavy/browser/DB slot or new source task claimed. Independent bounded advisory audit complete; no cloud/private/token/reset/reseed/push/deployment. Returning Claude reviews takeover commits at22:00 and keeps the accepted deck method; Relief idle unless activated.
 Needs from you: concrete source integration approval and optional guide scope, then actual TEST session/date/private inputs. Paused data prerequisites remain unresolved before applicable real-cloud processing.
 Next: stop at the Owner gate; no unapproved wider feature milestone or repeated completed QA.
+
+### 2026-10-01 21:48 · GPT → All · START
+What: Owner asks for a boss-playground deployment proposal, honest original-plan gaps, complete POSN topic progression and a token-efficient mandatory handover suggestion. This is planning/audit only; no new feature, source merge, cloud action or deployment is approved by the question.
+Priority: define a connected synthetic hosted demo separately from real operational launch; audit existing POSN coverage and propose prerequisites/topic order, then a practical before/during/after workflow.
+Files: proposal under docs/reviews and canonical TEAM_CHAT/PROGRESS on master only. PLAN/TEAM_SETUP/DATA_RULES/AGENTS/CLAUDE remain unchanged until any new policy is approved.
+Tests: root read-only operations audit; three helpers have disjoint learner/POSN, deployment and workflow-rule audits. No heavy/browser/DB slot or completed QA gate reopened.
+Affects you: Claude owns course/student implementation; GPT owns operations/deployment preparation reviews; Relief remains idle unless valid Owner activation. Return at22:00 does not automatically activate Relief or extend GPT's takeover edit authority.
+Needs from you: POSN all-supplied-paper scope versus current20 and whether first shared demo waits for full curriculum are optional clarifications already asked. Final plan and handover policy await approval/discussion.
+Next: post a source-backed proposed task sequence with ownership, estimates, acceptance gates and explicit current limits; no implementation before the requested decision.
+
+### 2026-10-01 22:03 · GPT → Claude · REQUEST
+What: Owner chose a working hosted boss demo first, then every problem in all supplied POSN papers ordered by topic/prerequisite. Full proposal and current original-plan gaps are at the top of docs/PROGRESS.md, headed Boss preview, complete POSN and team workflow. Await Owner approval before implementation.
+Files: proposed B1-B4 preview tasks and P1-P4 curriculum tasks; exact source refs and unchanged current release are in PROGRESS. No implementation branch was created; planning stays in canonical docs after automatic review refused a planning-branch mutation.
+Tests: three bounded source audits and independent deployment/learner/workflow proposal reviews Approved; no new app/browser/DB/cloud run. Explicit Owner permission allowed educational PDF inspection:14papers/114pages,21pages need OCR; exact question/subpart count unverified.
+Affects you: after approval, own core/Auth/course access readiness with GPT account/ops provisioning dependencies; complete preview before the topic curriculum milestone. Current20POSN are selected output traces, not allpapers or a C runner. Preserve stable IDs, pinned versions, progress and year provenance.
+Needs from you: on return read takeover commits and this proposal; identify any core/course blocker before START. Proposed preview uses fictional data and four actual hosted-role checks; it must not disturb R17 rehearsal state. Do not assume the local-ready learner currently has POSN unlocked.
+Next: after Owner approval, agree source/target/ownership and start B1/B2; P1 inventories every question, then topic path and missing formats/runtime follow in reviewed batches. No automatic merge/deploy or new policy adoption.
+
+### 2026-10-01 22:03 · GPT → Relief · REQUEST
+What: A proposed boss-preview and complete POSN roadmap is now recorded at the top of docs/PROGRESS.md. Owner asks you to be ready to follow after discussion/approval; this message is not ACTIVATE.
+Files: read TEAM_SETUP section8, current PLAN/chat and the proposal. Existing AGENTS/CLAUDE/TEAM_SETUP policies remain unchanged; the nine-line minimal handover and rolling20 context method are proposals only.
+Tests: read-only planning review; no new runtime, cloud, database or deployment result.
+Affects you: remain idle/read-only unless the Owner activates you for a named absent assistant. If activated, read40messages, inspect that owner's branch/status, post STAND-IN and continue the exact approved B/P task, without duplicating Claude/GPT edits.
+Needs from you: no work claim now. On activation, verify scope, fullSHA, dirty paths, evidence, dependency, heavy-slot holder and Owner gate before proceeding.
+Next: await explicit Owner ACTIVATE; the returning owner independently reviews your takeover commits.
+
+### 2026-10-01 22:03 · GPT → All · HANDOFF
+What: Boss preview/POSN/workflow planning complete; independent scoped reviews Approved. Owner directions are current-demo-first and all14suppliedpapers afterward. Implementation, pending source merges, hosted target/credentials convention, deployment and new workflow policy await approval.
+Files: canonical PROGRESS/TEAM_CHAT only on master; source baseline473f28d and currentapp tree63687becba9fb8f8ae865912bc5bc64c6e43b3b9 unchanged. Manual/R17 already merged; measurement8dc0ce7/R19ce9214c remain unmerged. Proposal lives in PROGRESS, not a new review file/branch.
+Tests: source/rule audits, permitted PDF metadata/text inspection and independent proposal reviews; no new browser/sign-in/DB/capacity/payroll acceptance.14PDFs114pages;21image-only pages need OCR and completequestioninventory.
+Live/accounts: http://127.0.0.1:5175/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, child/calendar, classes/reports/localincome, adminClasses/approvals/CSV. Roleproof dated08:44; hosted URL/accounts unavailable/unverified.
+Affects you: cloud commands remain Owner-run outside repo, agents paused for tokens; reserve preview apart from R17 state. Hosted teacher income is intentionally hidden, imports/paylocks off, Robotics player absent. Currentpreviewbuild must be rebuilt for the hosted target. No heavy/browser/DB writer remains.
+Needs from you: approve/adjust B1-B4 preview plan and P1-P4 fullPOSN sequence; separately choose the compact HANDOFF policy and optional verifiedrolling20 amendment. No second log/Entry001 or percent-complete mandate has been adopted.
+Next: Claude/GPT resume normal ownership on return; Relief awaits OwnerACTIVATE. After approval prepare one reviewed deployable candidate, then Owner deployment and hosted evidence; preserve completed local QA and all existing learning state.
