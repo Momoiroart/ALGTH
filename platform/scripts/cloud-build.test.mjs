@@ -3,21 +3,85 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bundleProblems, headersFor, projectEnv } from './cloud-build.mjs';
+import { assertPreviewBuildTool, buildArgs, buildFailureMessage, buildProject, bundleProblems, headersFor, projectEnv } from './cloud-build.mjs';
 
 const platform = fileURLToPath(new URL('..', import.meta.url));
 const TEST = { url: 'https://testtesttesttesttest.supabase.co', key: 'sb_publishable_synthetictestkey', ref: 'testtesttesttesttest' };
 const PROD = { url: 'https://prodprodprodprodprod.supabase.co', key: 'sb_publishable_syntheticprodkey', ref: 'prodprodprodprodprod' };
+const PREVIEW = { url: 'https://prevprevprevprevprev.supabase.co', key: 'sb_publishable_syntheticpreviewkey', ref: 'prevprevprevprevprev' };
+const SHA = '0123456789abcdef0123456789abcdef01234567';
+const pair = (prefix, project) => `${prefix}_VITE_SUPABASE_URL=${project.url}\n${prefix}_VITE_SUPABASE_PUBLISHABLE_KEY=${project.key}`;
+const projects = [pair('TEST', TEST), pair('PROD', PROD), pair('PREVIEW', PREVIEW)].join('\n');
 const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+// Exact emitted fixtures from the synthetic preview build: auth-js/supabase-js 2.117.2 and react-router 8.4.0.
+const vendorConstructs = [
+  'Cn=`2.117.2`,N=3e4,wn=3*N,Tn=2*N,En=`http://localhost:9999`,Dn=`supabase.auth.token`,On={"X-Client-Info":`gotrue-js/${Cn}`}',
+  'function T(e,t,n=!1){let r=`http://localhost`;e&&(r=e.location.origin===`null`?e.location.href:e.location.origin),_(r,`No window.location.(origin|href) available to create URL`);let i=typeof t==`string`?t:S(t);return i=i.replace(/ $/,`%20`),!n&&f.test(i)&&(i=r+i),new URL(i,r)}',
+  'var De=new URL(`http://localhost`);function Oe(e){if(e.createURL)return e.createURL(`/`);try{return new URL(e.createHref(`/`),De)}catch{return De}}',
+];
 
-test('reads only the TEST and PROD project names from the repo-root .env, and refuses a secret as the key', () => {
+test('reads only the configured project names from supplied text, and refuses a secret as the key', () => {
   const text = ['OTHER_API_KEY=synthetic-secret', `TEST_VITE_SUPABASE_URL="${TEST.url}"`, `TEST_VITE_SUPABASE_PUBLISHABLE_KEY=${TEST.key}`,
     `PROD_VITE_SUPABASE_URL=${PROD.url}`, `PROD_VITE_SUPABASE_PUBLISHABLE_KEY=${PROD.key}`, 'VITE_SUPABASE_URL=https://ignoredignoredignor.supabase.co'].join('\r\n');
-  assert.deepEqual(projectEnv(text), { test: TEST, production: PROD });
+  assert.deepEqual(projectEnv(text), { test: TEST, production: PROD, preview: null });
   assert.equal(JSON.stringify(projectEnv(text)).includes('synthetic-secret'), false);
   assert.equal(projectEnv(text.replace(TEST.key, 'sb_secret_synthetic')).test, null, 'a secret key is never a build key');
   assert.equal(projectEnv(text.replace(PROD.url, 'http://127.0.0.1:54321')).production, null, 'only a hosted project');
-  assert.deepEqual(projectEnv(''), { test: null, production: null });
+  assert.deepEqual(projectEnv(''), { test: null, production: null, preview: null });
+  assert.deepEqual(projectEnv(projects), { test: TEST, production: PROD, preview: PREVIEW });
+});
+
+test('preview requires a full explicit commit before configuration or filesystem access', () => {
+  assert.deepEqual(buildArgs(['--target', 'preview', '--commit', SHA]), { targetName: 'preview', commit: SHA });
+  for (const commit of [undefined, '', 'HEAD', 'master', SHA.slice(0, 12), `${SHA}^`, 'z'.repeat(40)]) {
+    const args = ['--target', 'preview', ...(commit === undefined ? [] : ['--commit', commit])];
+    assert.throws(() => buildArgs(args), /Preview requires an explicit reviewed full commit SHA\./);
+  }
+  for (const target of ['test', 'production']) {
+    assert.deepEqual(buildArgs(['--target', target]), { targetName: target, commit: 'HEAD' });
+    assert.deepEqual(buildArgs(['--target', target, '--commit', 'release']), { targetName: target, commit: 'release' });
+  }
+});
+
+test('preview chooses only PREVIEW and keeps TEST and PROD configuration unchanged', () => {
+  assert.deepEqual(buildProject(projects, 'preview'), { target: PREVIEW, others: [TEST, PROD].map(({ url, ref }) => ({ url, ref })) });
+  assert.deepEqual(buildProject(projects, 'test'), { target: TEST, others: [PROD] });
+  assert.deepEqual(buildProject(projects, 'production'), { target: PROD, others: [TEST] });
+  assert.deepEqual(buildProject(pair('PREVIEW', PREVIEW), 'preview'), { target: PREVIEW, others: [] });
+  const noPreview = [pair('TEST', TEST), pair('PROD', PROD), pair('', PREVIEW)].join('\n');
+  assert.throws(() => buildProject(noPreview, 'preview'), /no valid URL and publishable key/);
+  for (const invalid of [projects.replace(PREVIEW.key, 'sb_secret_synthetic'), projects.replace(PREVIEW.url, 'http://127.0.0.1:54321')]) {
+    assert.throws(() => buildProject(invalid, 'preview'), /no valid URL and publishable key/);
+  }
+});
+
+test('preview refuses sharing either configured TEST or PROD URL, including incomplete other key pairs', () => {
+  for (const [prefix, other] of [['TEST', TEST], ['PROD', PROD]]) {
+    assert.throws(() => buildProject(projects.replace(PREVIEW.url, other.url), 'preview'), /separate project from TEST and PROD/);
+    const incomplete = `${pair('PREVIEW', PREVIEW)}\n${prefix}_VITE_SUPABASE_URL="${PREVIEW.url}"`;
+    assert.throws(() => buildProject(incomplete, 'preview'), /separate project from TEST and PROD/);
+    const reserved = buildProject(`${pair('PREVIEW', PREVIEW)}\n${prefix}_VITE_SUPABASE_URL='${other.url}'`, 'preview');
+    assert.deepEqual(bundleProblems([PREVIEW.url, PREVIEW.key, other.ref], reserved.target, reserved.others), ['other project']);
+  }
+});
+
+test('preview source guard accepts Windows line endings but refuses a different exported builder', () => {
+  const source = '// synthetic builder\nexport const mode = "preview";\n';
+  assert.doesNotThrow(() => assertPreviewBuildTool(source.replace(/\n/g, '\r\n'), source));
+  assert.throws(() => assertPreviewBuildTool(source, source.replace('preview', 'production')), /differs from the reviewed commit/);
+  assert.throws(() => assertPreviewBuildTool(source, ''), /differs from the reviewed commit/);
+});
+
+test('build diagnostics expose only fixed messages, never credentials or caller-controlled parser/process text', () => {
+  const caught = (fn) => { try { fn(); } catch (error) { return error; } assert.fail('expected refusal'); };
+  const fixed = caught(() => buildProject(projects.replace(PREVIEW.key, 'sb_secret_synthetic'), 'preview'));
+  assert.equal(buildFailureMessage(fixed), 'The .env has no valid URL and publishable key for that target.');
+  for (const error of [
+    caught(() => buildArgs(['--sb_secret_synthetic'])),
+    new Error(`Process output ${PREVIEW.key} ${TEST.url} sb_secret_synthetic`),
+    new Error('Sensitive password is SyntheticExample'),
+    { message: PREVIEW.key },
+  ]) assert.equal(buildFailureMessage(error), 'The cloud build failed.');
 });
 
 test('the Netlify headers allow only this project to be contacted, no referrer and no framing', () => {
@@ -49,4 +113,58 @@ test('the bundle check refuses local addresses, secrets, service keys and the ot
   assert.deepEqual(bundleProblems([...clean, `x="${anon}"`], TEST, PROD), []);
   assert.deepEqual(bundleProblems([...clean, `x="${PROD.url}"`], TEST, PROD), ['other project']);
   assert.deepEqual(bundleProblems(['nothing here'], TEST, PROD), ['project URL missing', 'publishable key missing']);
+});
+
+test('preview bundle check rejects either other project and retains the existing secret guards', () => {
+  const { target, others } = buildProject(projects, 'preview');
+  const clean = [PREVIEW.url, PREVIEW.key, headersFor(PREVIEW.url)];
+  assert.deepEqual(bundleProblems(clean, target, others), []);
+  for (const other of [TEST, PROD]) {
+    assert.deepEqual(bundleProblems([...clean, other.url], target, others), ['other project']);
+    assert.deepEqual(bundleProblems([...clean, other.ref], target, others), ['other project']);
+  }
+  assert.deepEqual(bundleProblems([...clean, TEST.url, PROD.url], target, others), ['other project']);
+  assert.deepEqual(bundleProblems([...clean, 'sb_secret_synthetic'], target, others), ['secret key']);
+  assert.deepEqual(bundleProblems([TEST.url, TEST.key], target, others), ['project URL missing', 'publishable key missing', 'other project']);
+});
+
+test('the actual SDK bare-prefix classifier is not a key but every concrete suffix remains forbidden', () => {
+  const sdkClassifier = readFileSync(join(platform, 'apps/web/node_modules/@supabase/supabase-js/src/lib/fetch.ts'), 'utf8');
+  assert.match(sdkClassifier, /key\.startsWith\('sb_secret_'\)/, 'source breadcrumb must still be present');
+  const clean = [PREVIEW.url, PREVIEW.key, sdkClassifier];
+  assert.deepEqual(bundleProblems(clean, PREVIEW, []), []);
+  for (const suffix of ['a', '0', '_', '-', 'syntheticActualCredential']) {
+    assert.deepEqual(bundleProblems([...clean, `const leaked="sb_secret_${suffix}"`], PREVIEW, []), ['secret key']);
+  }
+});
+
+test('only the three pinned inert URL constructs are masked, each at most once across all bundle files', () => {
+  const clean = [PREVIEW.url, PREVIEW.key];
+  assert.deepEqual(bundleProblems([...clean, ...vendorConstructs], PREVIEW, []), []);
+  for (const source of vendorConstructs) {
+    assert.deepEqual(bundleProblems([...clean, source], PREVIEW, []), []);
+    assert.deepEqual(bundleProblems([...clean, source, source], PREVIEW, []), ['local address'], 'duplicate in separate chunks fails closed');
+    assert.deepEqual(bundleProblems([...clean, source + source], PREVIEW, []), ['local address'], 'duplicate in one chunk fails closed');
+  }
+});
+
+test('vendor-default mutations remain forbidden and injected request endpoints are never masked', () => {
+  const clean = [PREVIEW.url, PREVIEW.key];
+  const mutations = [
+    vendorConstructs[0].replace('2.117.2', '2.117.3'),
+    vendorConstructs[0].replace('supabase.auth.token', 'custom.storage.key'),
+    vendorConstructs[1].replace('e&&(r=e.location.origin===`null`?e.location.href:e.location.origin),', ''),
+    vendorConstructs[1].replace('new URL(i,r)', 'fetch(r)'),
+    vendorConstructs[2].replace('new URL(e.createHref(`/`),De)', 'fetch(De)'),
+  ];
+  for (const source of mutations) assert.deepEqual(bundleProblems([...clean, source], PREVIEW, []), ['local address']);
+  for (const injection of [
+    'fetch(`http://localhost:9999/auth/v1`)',
+    'fetch(`http://localhost`)',
+    'new WebSocket(`ws://localhost:54321`)',
+    'createClient(`http://localhost:9999`,`synthetic-key`)',
+    'const url=`http://127.0.0.1:54321`',
+    'const socket=`wss://[::1]:54321`',
+  ]) assert.deepEqual(bundleProblems([...clean, ...vendorConstructs, injection], PREVIEW, []), ['local address']);
+  assert.deepEqual(bundleProblems([...clean, ...vendorConstructs, 'const key=`sb_secret_concreteSyntheticKey`', TEST.url], PREVIEW, [TEST]), ['secret key', 'other project']);
 });
