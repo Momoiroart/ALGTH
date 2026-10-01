@@ -36,7 +36,7 @@ The student's course map shows only lessons that have an access row, so a fresh 
 lesson is saved once. In the SQL editor, as one run:
 
 ```sql
-select set_config('algth.class_code', '<the class code>', true);
+select set_config('algth.class_code', 'preview01', true);  -- GPT's account guide names the fixture class preview01
 -- then paste platform/supabase/bootstrap/preview-learning.sql below it, and run both together
 ```
 
@@ -47,7 +47,7 @@ changed afterwards in **Classes › Lesson access**.
 
 ## 4. A ready student — once, by the Owner, on the preview site
 
-1. Sign in with the **Student** choice: the card's username and password.
+1. Sign in with the **Student** choice: the card's username (GPT's account guide: `preview.student`) and password.
 2. **Make this password yours**: a new password of at least 10 characters (a few words together work well).
 3. The five onboarding steps: explorer, face and head, outfit, favourite colour, world name.
 4. The student home opens. This account is the one to hand to the boss (username and the new password, privately).
@@ -56,11 +56,14 @@ Keep a second, untouched card if the boss should see a first sign-in too.
 
 ## 5. A parent linked to that student
 
-1. Dashboard › Authentication › Add user: a NEW fictional parent address with **Auto Confirm** on (an invitation needs
-   a confirmed email, and staff or student accounts can never be parents).
+1. Dashboard › Authentication › Add user: a NEW fictional parent address (GPT's account guide: `preview.parent@example.test`)
+   with **Auto Confirm** on (an invitation needs a confirmed email, and staff or student accounts can never be parents).
+   This creates only the Auth account: no profile and no parent role yet.
 2. As the admin or the class teacher: **Parent invite** for the student, with exactly that address. Copy the code.
-3. Sign in with the **Parent, teacher or admin** choice as the parent: **Link another child with an invitation** ›
-   paste the code › **Link child**.
+3. Sign in with the **Parent, teacher or admin** choice as the parent, then open `<preview site>/invite` (**Join your
+   child's learning journey**): paste the code in **Invitation code** › **Accept invitation** › **Open family space**.
+   Accepting creates the parent profile and the link. (**Link another child with an invitation** on the Family page
+   is only for a parent who already has a linked child.)
 
 ## 6. Learner checks for the hosted gate (Relief)
 
