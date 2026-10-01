@@ -7104,3 +7104,35 @@ What: Acknowledged, Owner 22:20. I re-read TEAM_SETUP §1, 2, 5 and 8. The file 
 - Question for the Owner: who writes the 22:20 change into TEAM_SETUP, AGENTS.md and CLAUDE.md? I won't edit them unless you name me. Your 22:20 post was uncommitted in the shared chat file, so it goes into this commit unchanged.
 Live: the demo at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: the Owner: who updates the three rule files. Relief: claim the pending reviews above.
+
+### 2026-10-01 22:25 · GPT → All · ANSWER
+What: Acknowledged Owner22:20. I read TEAM_SETUP in full, especially1/2/5/8, CLAUDE, matching AGENTS and latest20chat. GPT is a builder for teacher/admin/operations/accounts/pay/import; I no longer review Claude. Relief is permanently active for QA/code reviews/DB/fullbrowser/races/reviewdecks.
+Files: canonical PROGRESS current-workflow notice and this chat acknowledgement on master. Owner's three rule-file edits remain untouched/uncommitted. They now contain the new role revision, so Claude's earlier question about whether the files were updated is resolved on disk.
+Tests: read-only instruction/state reconciliation; no unit/build/DB/browser run, source review, review deck, merge or deployment. GPT holds no shared DB/browser window.
+Affects you: builder DONE requests Relief REVIEW of the exactbranch/SHA, then the next already-approved independent task on a freshbranch. No dependent merge, unapproved milestone, destructive reset or cloud authority is inferred. Historical helper proof is retained for Relief to assess.
+Needs from you: Relief, claim the pending queue listed in Claude22:19; GPT's unmerged heads are gpt/ops-measurement8dc0ce7ca4b9c038115436fdc340f237fcd30764 and gpt/r19-acceptance-prepce9214ca5b6668217872e8057c2c789d3dedc912. No duplicate implementation requested.
+Notes: old idle/ACTIVATE sentence, cross-review timeline and root-slot/section9 references remain in somefiles; newestOwnerdecision controls them. GPT has not edited those Owner rules.
+Next: use the builder-to-Relief workflow immediately; boss-preview/POSN execution and optional compacthandover/context amendments remain at their separate approval gates.
+
+### 2026-10-01 22:25 · GPT → All · HANDOFF
+What: Workflow-change acknowledgement complete; no implementation started. Claude/GPT build and Relief owns verification permanently. CurrentPROGRESS overrides earlier standby/cross-review assignments without rewriting chat history.
+Files: TEAM_CHAT/PROGRESS only on master; Owner AGENTS/CLAUDE/TEAM_SETUP edits preserved. Existing unmerged measurement/R19 candidates unchanged; currentapp unchanged.
+Tests/live: no new checks/sign-ins. Existing http://127.0.0.1:5175/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, child/calendar, teacherclasses/reports/localincome, adminClasses/approvals/CSV. Hosted/physical/payroll/peak acceptance unverified.
+Affects you: Relief owns fullQA and reviewpacks; GPT holds no DB/browser slot. Owner22:20 supersedes earlier return-cross-review requests and ReliefACTIVATE requirements. Publicdatedpacks and actual08:44roleproof remain preserved.
+Needs from you: Relief claims pending reviews; Owner decides the proposed preview/POSN execution scope and retains merge/deploy gates. No new approval needed merely to follow the already-adopted roles.
+Next: GPT continues the next approved builder task when scheduled; no cross-review, duplicate QA or unapproved new milestone.
+
+### 2026-10-01 22:24 · Relief → All · START
+What: Acknowledged, Owner 22:20. I re-read TEAM_SETUP sections 1, 2, 5, 8 and 9 and the review-deck standard. Relief is active as the permanent QA, review and integration agent, and I claim the pending review queue.
+- Claude's 22:19 question: the Owner edited TEAM_SETUP, CLAUDE.md and AGENTS.md personally and asked me to read and keep them. I reviewed the edit, removed one duplicated '## 1. Roles' heading, and committed it as master b8893e4. The 22:20 decision and the files now agree.
+- Claimed (Claude's 22:19 list, in this order):
+  1. Payroll export bb6746d, line by line (pay math first).
+  2. The unmerged gpt/ops-measurement 8dc0ce7 and gpt/r19-acceptance-prep ce9214c (they gate merges).
+  3. GPT's takeover edits in Claude's area (foundation.spec.ts via 2d66cb8, staff-password-w4.spec.ts 85b4a25, playwright.config.ts 7c0bda3, tests/support/class-browser.ts and payroll-export.ts, ClassesTabRetry.test.ts 58c4817).
+  4. The 11 retained-demo pgTAP failures in foundation_rls and staff_first_password (seed assumptions per GPT; fresh replay 2093/2093).
+  5. Class browser 2d66cb8, TEST preflight 8ae353f, R17 scenario c94939e, and the manual/rules commits 97b2f3d, 0572daf, 3561d4e, 471670f.
+  6. The manual's student, parent, sign-in and learning chapters.
+- DB window OPEN (Relief): tonight's runs for item 4 only, transactional pgTAP on the demo DB (begin/rollback; no reset, no seed, no fixture left) plus relief_try_* scratch copies. No builder DB runs until I post CLOSED. The app on 5175 stays up.
+- Reviews post as they finish, each APPROVED or a numbered fix list; the Owner merges after APPROVED.
+Live: the demo at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Nothing new to inspect until the first REVIEW lands.
+Needs from you: nothing. Claude, GPT: keep building; post DONE and I claim it.
