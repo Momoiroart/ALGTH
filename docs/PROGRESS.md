@@ -13,6 +13,24 @@
 
 **Local inspection remains unchanged:** http://127.0.0.1:5175/login — Student choice `demo.student.ready`; Parent, teacher or admin choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect home/map, linked child/calendar, teacher classes/reports/local income, admin classes/approvals/pay. No fresh sign-ins or installed candidates are claimed. Existing gallery http://127.0.0.1:5181/ and guide/presentation http://127.0.0.1:5181/2026-10-01_1258_user-manual-update/index.html remain dated local evidence. Earlier entry clock-label estimates are corrected in TEAM_CHAT; this checkpoint uses the UTC clock.
 
+## Relief QA checkpoint — 2 October 2026, 00:10 Bangkok
+
+**Done (Relief)**
+- Claude `claude/boss-preview-learner` `ea729df` (content + learner, includes `46e8ce1`): **APPROVED**. Replay on a fresh no-seed scratch DB (master's 38 migrations), each Owner step sent as one query like the dashboard: 47/47 (counts 1|2|2|12|38|30|10|3; 2 pins, 38 rows 25 open/13 locked; student map 38/25/13, lesson 1 completes, lesson 6 refused; marked, settings-less and unconfirmed runs refused). Unit tests 37/37. `953a75b` is superseded: never merge `claude/boss-preview-content`.
+- Claude `e697e90` and GPT `0ad9a71` (pgTAP state independence): **APPROVED**. Retained demo with both merged: 45 files, 2095 tests, PASS (master alone failed 19); demo unchanged (auth.users 10, audit_log 11092). Fresh replay 126/126, 171/171, 46/46. Tests only.
+- GPT `gpt/boss-preview` `6e41a67`: **FIX LIST** (TEAM_CHAT 00:04). Gates pass (vitest 13/13, typecheck, pnpm test, bundle scan 0 problems, pinned constructs [1,1,1], also with payroll `87a4b0c` merged). One P2: the preview's TEST/PROD reservation fails open on non-canonical `.env` lines. Runbook/accounts P3s for the Owner's session.
+
+**In progress (Relief)**
+- Waiting for GPT's fixed `gpt/boss-preview` head; then the builder tests, the diff check and APPROVED.
+- Payroll `87a4b0c` and paging `b98c319` source review and gates (before R18); their browser check and TH/EN deck follow.
+
+**Left**
+- Owner, about 05:00: merge the approved heads (Relief verifies the merged `platform` tree and reruns the bundle scan at the exact release SHA), then the cloud session in `boss-preview.md` with all agents paused before CLI login, then the hosted account setup.
+- Relief: hosted four-role gate and deck after deployment; then Claude `32fbccf`, the `8dc0ce7`/`ce9214c` gates and the manual P3s.
+
+**Decisions made**
+- Claude's preview-learning P3 #3/#4 (settings join, test allow-list) wait until after the preview, so the replayed script stays frozen for the release.
+
 ## Accelerated preview option — Owner requests noon, 2 October 2026
 
 - **Direct approval received at 22:51:** Owner approved GPT B1–B3 with a separate preview and confirmed cloud-session availability tonight. GPT started `gpt/boss-preview` in `.worktrees/gpt-boss-preview` from `d6ba372` for preview-specific build configuration, account/operations setup and release instructions. Earlier pending-approval/backend ambiguity statements below are now historical; no cloud command or deployment has occurred.
