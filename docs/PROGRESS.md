@@ -26,23 +26,27 @@
 
 **Local inspection remains unchanged:** http://127.0.0.1:5175/login — Student choice `demo.student.ready`; Parent, teacher or admin choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect home/map, linked child/calendar, teacher classes/reports/local income, admin classes/approvals/pay. No fresh sign-ins or installed candidates are claimed. Existing gallery http://127.0.0.1:5181/ and guide/presentation http://127.0.0.1:5181/2026-10-01_1258_user-manual-update/index.html remain dated local evidence. Earlier entry clock-label estimates are corrected in TEAM_CHAT; this checkpoint uses the UTC clock.
 
-## Relief QA checkpoint — 2 October 2026, 00:18 Bangkok
+## Relief QA checkpoint — 2 October 2026, 00:33 Bangkok
 
 **Done (Relief)**
 - Claude `claude/boss-preview-learner` `ea729df` (content + learner, includes `46e8ce1`): **APPROVED**. Replay on a fresh no-seed scratch DB (master's 38 migrations), each Owner step sent as one query like the dashboard: 47/47 (counts 1|2|2|12|38|30|10|3; 2 pins, 38 rows 25 open/13 locked; student map 38/25/13, lesson 1 completes, lesson 6 refused; marked, settings-less and unconfirmed runs refused). Unit tests 37/37. `953a75b` is superseded: never merge `claude/boss-preview-content`.
 - Claude `e697e90` and GPT `0ad9a71` (pgTAP state independence): **APPROVED**. Retained demo with both merged: 45 files, 2095 tests, PASS (master alone failed 19); demo unchanged (auth.users 10, audit_log 11092). Fresh replay 126/126, 171/171, 46/46. Tests only.
 - GPT `gpt/boss-preview` `3c5a790`: **APPROVED** (TEAM_CHAT 00:17; replaces the approved `6e41a67`). The preview reservation now refuses every TEST/PROD `.env` shape probed; cloud-build 24/24, typecheck, pnpm test 1755 passed; app inputs byte-equal to the scanned build (0 problems, pinned constructs [1,1,1], also with payroll `87a4b0c` merged). GPT's new dashboard checks verified on a populated scratch preview: counts `1|2|2|12|38|30|10|3|t|f|f`, access `25|13|0|2` (replay 49/49).
 
+- GPT `gpt/ops-measurement` `8dc0ce7` and `gpt/r19-acceptance-prep` `ce9214c` (Owner pre-approved "merge if clean"): **APPROVED** after their named gates at the exact heads (TEAM_CHAT 00:32). P3: recorded source hashes are of LF files; fresh checkouts here are CRLF.
+- GPT payroll `87a4b0c` and paging `b98c319`: **FIX LIST** (TEAM_CHAT 00:29). Unit gates green (merged 1806 passed), source fixes right, but each breaks pnpm e2e: payroll-export.spec desktop master 7/7, `87a4b0c` 1/7 (the spec still expects an unpriced download); `b98c319` payroll + calendar-navigation 2/15 (the e2e REST mocks still serve offset/fixed pages). Not part of the preview.
+
 **In progress (Relief)**
 - Hosted-deck capture harness (Owner types each password; captures only after sign-in) being built and dry-run against the local demo on `relief/boss-preview-hosted-deck`.
-- Payroll `87a4b0c` and paging `b98c319` source review and gates (before R18); their browser check and TH/EN deck follow.
+- Claude `32fbccf` (C4 P3s): line-by-line and gates running; its 390/1440 browser check follows.
 
 **Left**
-- Owner, about 05:00: say "merge the preview release" in Relief's session. Merge set: `e697e90`, `0ad9a71`, `claude/boss-preview-learner` `ea729df`, `gpt/boss-preview` `3c5a790` (never `claude/boss-preview-content`). Expected merged `platform` tree `c7137ade8014d1100a173939157570364f91fbc7`; Relief compares it, reruns the build scan and posts the release SHA. Then the cloud session in `boss-preview.md` (all agents paused before CLI login), then the hosted account setup.
+- Owner, about 05:00: say "merge the preview release and the two prep branches" in Relief's session. Merge set: `e697e90`, `0ad9a71`, `claude/boss-preview-learner` `ea729df`, `gpt/boss-preview` `3c5a790`, `gpt/r19-acceptance-prep` `ce9214c`, `gpt/ops-measurement` `8dc0ce7` (never `claude/boss-preview-content`). In memory: clean, typecheck clean, pnpm test 1843 passed, app tree unchanged; expected `platform` tree `cefb188ea2c38e209aa784bd365c56324b2cdbc6` (preview set alone: `c7137ade8014d1100a173939157570364f91fbc7`). Relief compares it, reruns the build scan and posts the release SHA; the prep branches must not land between the release SHA and the export. Then the cloud session in `boss-preview.md` (all agents paused before CLI login), then the hosted account setup.
 - Relief: hosted four-role gate and deck after deployment; then Claude `32fbccf`, the `8dc0ce7`/`ce9214c` gates and the manual P3s.
 
 **Decisions made**
 - Claude's preview-learning P3 #3/#4 (settings join, test allow-list) wait until after the preview, so the replayed script stays frozen for the release.
+- For the Owner before R18 (about 9 Oct): approval freezes a 'no-rate' snapshot (D9), so a half-month holding an approved no-rate report can never export once unpriced reports block the download; it needs an Owner-run correction path or an export with an acknowledged unpriced list. To be raised after the preview.
 
 ## Accelerated preview option — Owner requests noon, 2 October 2026
 
