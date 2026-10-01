@@ -23,11 +23,34 @@ insert into public.user_roles(user_id,org_id,role) values
  ('00000000-0000-4000-8000-000000000924','22222222-2222-4222-8222-222222222222','teacher'),
  ('00000000-0000-4000-8000-000000000925','11111111-1111-4111-8111-111111111111','teacher');
 
+-- State independence (Relief's 1 Oct QA batch 1): the shared demo DB is used, never reset, and keeps every audit row.
+-- (a) The flagged first-sign-in teacher 011 is put in place exactly as seed 10_core has it: a no-op on a fresh seed, and
+--     on a demo DB that predates the seed (or where 011 was used) it is created or re-flagged; rolled back either way.
+-- (b) Every audit read below counts only rows written after this watermark, i.e. by this test.
+-- (c) Flag checks over all accounts are limited to the seeded and fixture accounts (pg_temp.c4_known).
+insert into auth.users(instance_id,id,aud,role,email,created_at,updated_at)
+values('00000000-0000-0000-0000-000000000000','00000000-0000-4000-8000-000000000011','authenticated','authenticated','demo.teacher.first@example.test',now(),now())
+on conflict (id) do nothing;
+insert into public.profiles(id,org_id,display_name,status,must_change_password)
+values('00000000-0000-4000-8000-000000000011','11111111-1111-4111-8111-111111111111','Demo Teacher First','active',true)
+on conflict (id) do update set display_name='Demo Teacher First', status='active', must_change_password=true;
+insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000011','11111111-1111-4111-8111-111111111111','teacher')
+on conflict do nothing;
+select set_config('test.audit_from',coalesce((select max(id) from public.audit_log),0)::text,true);
+create function pg_temp.c4_known(p uuid) returns boolean language sql stable as
+ $$ select p in (select ('00000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid from generate_series(1,11) n
+    union all select ('00000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid from generate_series(921,925) n) $$;
+create function pg_temp.c4_new(p bigint) returns boolean language sql stable as
+ $$ select p > current_setting('test.audit_from')::bigint $$;
+-- The seeded accounts' flags as the seed has them: only 011 flagged (an admin's New card on the shared demo raises one).
+update public.profiles set must_change_password=false
+ where must_change_password and id<>'00000000-0000-4000-8000-000000000011' and pg_temp.c4_known(id);
+
 -- 1. The column.
 select col_type_is('public','profiles','must_change_password','boolean','must_change_password is boolean');
 select col_not_null('public','profiles','must_change_password','must_change_password is not null');
 select col_default_is('public','profiles','must_change_password','false','must_change_password defaults to false');
-select is((select string_agg(id::text,',') from public.profiles where must_change_password),'00000000-0000-4000-8000-000000000011',
+select is((select string_agg(id::text,',') from public.profiles where must_change_password and pg_temp.c4_known(id)),'00000000-0000-4000-8000-000000000011',
  'no backfill: of the seeded and fixture accounts only the synthetic first-sign-in teacher is flagged');
 
 -- 2. No browser role can write the flag (PostgREST): no INSERT or UPDATE on the table or the column.
@@ -121,7 +144,7 @@ begin
  return v;
 end $f$;
 create function pg_temp.c4_attempts(p uuid) returns integer language sql as
- $$ select count(*)::integer from public.audit_log where action='account.password_change_attempt' and entity_id=p::text $$;
+ $$ select count(*)::integer from public.audit_log where action='account.password_change_attempt' and entity_id=p::text and pg_temp.c4_new(id) $$;
 create function pg_temp.c4_holds_lock(p uuid) returns boolean language sql as
  $$ select exists(select 1 from pg_locks l where l.locktype='advisory' and l.pid=pg_backend_pid() and l.objsubid=1
     and ((l.classid::bigint<<32)|l.objid::bigint)=hashtextextended('account-roles:'||p::text,0)) $$;
@@ -162,14 +185,14 @@ insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-80
 select throws_ok($$select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000005')$$,
  '42501','Account access denied','an admin cannot reset a pupil who also holds the teacher role');
 delete from public.user_roles where user_id='00000000-0000-4000-8000-000000000005' and role='teacher';
-select is((select count(*)::integer from public.profiles where must_change_password),2,'the refusals flagged nobody');
-select is((select count(*)::integer from public.audit_log where action='account.password_reset'),0,'the refusals wrote no audit row');
+select is((select count(*)::integer from public.profiles where must_change_password and pg_temp.c4_known(id)),2,'the refusals flagged nobody');
+select is((select count(*)::integer from public.audit_log where action='account.password_reset' and pg_temp.c4_new(id)),0,'the refusals wrote no audit row');
 create temp table c4_reset on commit drop as
  select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002') as id;
 select is((select id from c4_reset),pg_temp.c4_last_reset('00000000-0000-4000-8000-000000000002'),
  'an admin marks a teacher of the school for a new card, and gets the reset row ID');
 select is((select must_change_password from public.profiles where id='00000000-0000-4000-8000-000000000002'),true,'the teacher is flagged');
-select is((select string_agg(org_id||'|'||actor_id||'|'||entity||'|'||entity_id||'|'||detail::text,',') from public.audit_log where action='account.password_reset'),
+select is((select string_agg(org_id||'|'||actor_id||'|'||entity||'|'||entity_id||'|'||detail::text,',') from public.audit_log where action='account.password_reset' and pg_temp.c4_new(id)),
  '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000001|profiles|00000000-0000-4000-8000-000000000002|{}',
  'one audit row, IDs only');
 -- The reset is PENDING until reset-staff-password records that Auth accepted the card: no change may start meanwhile
@@ -187,12 +210,12 @@ from (values
  ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',coalesce((select max(id) from public.audit_log where action<>'account.password_reset'),0),'a row that is no reset'),
  ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',null,'no reset ID'),
  ('00000000-0000-4000-8000-000000000001',null,(select id from c4_reset),'no person')) c(actor,target,reset,label);
-select is((select count(*)::integer from public.audit_log where action='account.password_reset_done'),0,'those refusals wrote nothing');
+select is((select count(*)::integer from public.audit_log where action='account.password_reset_done' and pg_temp.c4_new(id)),0,'those refusals wrote nothing');
 select lives_ok(format($$select public.staff_password_reset_done(%L,%L,%s)$$,'00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',(select id from c4_reset)),
  'reset-staff-password records that Auth accepted the card');
 select lives_ok(format($$select public.staff_password_reset_done(%L,%L,%s)$$,'00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',(select id from c4_reset)),
  'a repeat is accepted');
-select is((select string_agg(org_id||'|'||actor_id||'|'||entity_id||'|'||detail::text,',') from public.audit_log where action='account.password_reset_done'),
+select is((select string_agg(org_id||'|'||actor_id||'|'||entity_id||'|'||detail::text,',') from public.audit_log where action='account.password_reset_done' and pg_temp.c4_new(id)),
  '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000001|00000000-0000-4000-8000-000000000002|'||jsonb_build_object('reset',(select id from c4_reset))::text,
  'one done row, naming the reset by its ID (a repeat writes nothing)');
 select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'reset_pending','false'::jsonb,'the reset is no longer pending');
@@ -215,7 +238,7 @@ insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-80
 select throws_ok($$select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000925')$$,
  '42501','Account access denied','a paused teacher who also holds the student role is refused');
 delete from public.user_roles where user_id='00000000-0000-4000-8000-000000000925' and role='student';
-select is((select count(*)::integer from public.audit_log where action='account.password_reset' and entity_id<>'00000000-0000-4000-8000-000000000002'),0,
+select is((select count(*)::integer from public.audit_log where action='account.password_reset' and entity_id<>'00000000-0000-4000-8000-000000000002' and pg_temp.c4_new(id)),0,
  'those refusals wrote no reset row');
 create temp table c4_paused_reset on commit drop as
  select public.mark_staff_password_temporary('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000925') as id;
@@ -245,7 +268,7 @@ select throws_ok(format($$select public.%s(%L%s)$$,f,u,case f when 'own_password
 from unnest(array['own_password_refused','own_password_change_started','own_password_change_failed','own_password_changed']) f
 cross join (values ('00000000-0000-4000-8000-000000000005','a student'),('00000000-0000-4000-8000-000000000006','a parent'),
  ('00000000-0000-4000-8000-000000000007','a frozen admin')) v(u,l);
-select is((select count(*)::integer from public.audit_log where action like 'account.password_change%' or action='account.password_changed'),0,
+select is((select count(*)::integer from public.audit_log where (action like 'account.password_change%' or action='account.password_changed') and pg_temp.c4_new(id)),0,
  'the staff refusals wrote no row');
 select ok(not pg_temp.c4_holds_lock('00000000-0000-4000-8000-000000000001'),'before its gate, this session does not hold the admin''s account lock');
 select is(public.own_password_gate('00000000-0000-4000-8000-000000000002'),
@@ -256,7 +279,7 @@ select is(public.own_password_gate('00000000-0000-4000-8000-000000000001'),
  '{"allowed": true, "change_open": false, "reset_pending": false, "reset": null}'::jsonb,'an admin may try, never reset');
 select ok(pg_temp.c4_holds_lock('00000000-0000-4000-8000-000000000001'),'the gate took the account lock (lock_account_roles) to count and write');
 select is((select string_agg(distinct org_id||'|'||actor_id||'|'||entity||'|'||entity_id||'|'||detail::text,',') from public.audit_log
- where action='account.password_change_attempt' and entity_id='00000000-0000-4000-8000-000000000001'),
+ where action='account.password_change_attempt' and entity_id='00000000-0000-4000-8000-000000000001' and pg_temp.c4_new(id)),
  '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000001|profiles|00000000-0000-4000-8000-000000000001|{}','try rows carry IDs only');
 select public.own_password_refused('00000000-0000-4000-8000-000000000002') from generate_series(1,4);
 select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'allowed','true'::jsonb,'4 wrong current passwords in 15 minutes still pass');
@@ -264,7 +287,7 @@ select public.own_password_refused('00000000-0000-4000-8000-000000000002');
 select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000002')->'allowed','false'::jsonb,'the 5th wrong current password blocks');
 select is(public.own_password_gate('00000000-0000-4000-8000-000000000002')->'allowed','false'::jsonb,'the gate blocks too');
 select is(pg_temp.c4_attempts('00000000-0000-4000-8000-000000000002'),1,'and a blocked gate writes no try row');
-select is((select string_agg(distinct org_id||'|'||actor_id||'|'||entity_id||'|'||detail::text,',') from public.audit_log where action='account.password_change_refused'),
+select is((select string_agg(distinct org_id||'|'||actor_id||'|'||entity_id||'|'||detail::text,',') from public.audit_log where action='account.password_change_refused' and pg_temp.c4_new(id)),
  '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000002|00000000-0000-4000-8000-000000000002|{}','refusal rows carry IDs only');
 -- Only tries after the newest reset count: the reset ended every session, so the forced change with the new card is
 -- not held up by what happened before it (5 refusals, then a reset, then allowed).
@@ -305,7 +328,7 @@ select is(public.own_password_gate('00000000-0000-4000-8000-000000000003')->'all
 select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000003')->'allowed','false'::jsonb,'after 10 tries in 15 minutes the gate blocks');
 select is(public.own_password_gate('00000000-0000-4000-8000-000000000003')->'allowed','false'::jsonb,'an 11th try is refused');
 select is((select count(*)::integer from public.audit_log where action='account.password_change_attempt'
- and entity_id='00000000-0000-4000-8000-000000000003' and created_at>now()-interval '15 minutes'),10,'10 try rows in 15 minutes: a blocked gate writes none');
+ and entity_id='00000000-0000-4000-8000-000000000003' and created_at>now()-interval '15 minutes' and pg_temp.c4_new(id)),10,'10 try rows in 15 minutes: a blocked gate writes none');
 select is((select string_agg(distinct org_id||'|'||actor_id||'|'||entity||'|'||entity_id||'|'||detail::text,',') from public.audit_log
  where action='account.password_change_started' and created_at=now()),
  '11111111-1111-4111-8111-111111111111|00000000-0000-4000-8000-000000000003|profiles|00000000-0000-4000-8000-000000000003|{}','started rows carry IDs only');
@@ -367,7 +390,7 @@ select is((select count(*)::integer from staff_password_private.change_fingerpri
 select pg_temp.c4_auth_update('00000000-0000-4000-8000-000000000002');
 select throws_ok($$select public.own_password_changed('00000000-0000-4000-8000-000000000002')$$,'55000','No password change to record',
  'a change that Auth refused records nothing, whatever the hash does later');
-select is((select detail::text from public.audit_log where action='account.password_change_failed'),'{}','the failed row carries IDs only');
+select is((select detail::text from public.audit_log where action='account.password_change_failed' and pg_temp.c4_new(id)),'{}','the failed row carries IDs only');
 -- A fingerprint is used only by its own start: one that names another started row is never accepted.
 select public.own_password_change_started('00000000-0000-4000-8000-000000000002',pg_temp.c4_last_reset('00000000-0000-4000-8000-000000000002'));
 update staff_password_private.change_fingerprints set started=started-1 where user_id='00000000-0000-4000-8000-000000000002';
@@ -413,7 +436,7 @@ select lives_ok($$select public.mark_staff_password_temporary('00000000-0000-400
 select pg_temp.c4_auth_update('00000000-0000-4000-8000-000000000002');
 select is(public.own_password_changed('00000000-0000-4000-8000-000000000002'),true,'a refusal or another person''s reset leaves the change open');
 select is((select must_change_password from public.profiles where id='00000000-0000-4000-8000-000000000002'),false,'and the flag is cleared');
-select is((select string_agg(detail::text,',' order by id) from public.audit_log where action='account.password_changed' and actor_id='00000000-0000-4000-8000-000000000002'),
+select is((select string_agg(detail::text,',' order by id) from public.audit_log where action='account.password_changed' and actor_id='00000000-0000-4000-8000-000000000002' and pg_temp.c4_new(id)),
  '{"forced": true},{"forced": false},{"forced": true}','each change is audited with forced only');
 
 -- 8c. A change stays open for one hour: a start 61 minutes old opens nothing, one 59 minutes old does.
@@ -467,16 +490,16 @@ update public.profiles set status='frozen', must_change_password=true where id i
 insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000005','11111111-1111-4111-8111-111111111111','teacher');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
-select is((select string_agg(display_name,',' order by n) from public.staff_password_pending() with ordinality t(user_id,display_name,n)),
+select is((select string_agg(display_name,',' order by n) from public.staff_password_pending() with ordinality t(user_id,display_name,n) where pg_temp.c4_known(user_id)),
  'Aaa Test Teacher 921,Demo Teacher First,Demo Teacher Other,Test Admin 922,Test Teacher 925',
  'school A list by name: active flagged teachers and admins, and paused flagged teachers; not a parent (active or paused), a paused pupil who holds the teacher role, the paused admin or school B');
-select is((select string_agg(user_id::text,',' order by user_id) from public.staff_password_pending()),
+select is((select string_agg(user_id::text,',' order by user_id) from public.staff_password_pending() where pg_temp.c4_known(user_id)),
  '00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000011,00000000-0000-4000-8000-000000000921,00000000-0000-4000-8000-000000000922,00000000-0000-4000-8000-000000000925',
  'with each person''s ID');
 reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000008',true);
 set local role authenticated;
-select is((select string_agg(display_name,',') from public.staff_password_pending()),'Test Teacher 924','school B sees only its own');
+select is((select string_agg(display_name,',') from public.staff_password_pending() where pg_temp.c4_known(user_id)),'Test Teacher 924','school B sees only its own');
 reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 set local role authenticated;
