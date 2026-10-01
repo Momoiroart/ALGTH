@@ -282,14 +282,17 @@ export async function syntheticDecide(run: string, places: Places = PLACES) {
   return { files, writes };
 }
 
-/** `synthetic-exports --out FOLDER [--seed N]`: the four exports and a fresh ref key, never over an existing file. */
+/** `synthetic-exports --out FOLDER [--seed N] [--as-of YYYY-MM-DD]`: a date-only snapshot; feedback is strictly before it. */
 export async function syntheticExportsCommand(io: Io, args: readonly string[], places: Places = PLACES) {
-  const values = options(args, ['out', 'seed']);
+  const values = options(args, ['out', 'seed', 'as-of']);
   const seed = values.seed === undefined ? FULL_VOLUME.seed : Number(values.seed);
-  if (!values.out || !Number.isSafeInteger(seed) || seed < 0) throw new MigrationError('usage');
+  const asOf = values['as-of'] ?? FULL_VOLUME.asOf;
+  // ClassDB writes two-digit years and project parses them as 2000–2099. Refuse bad dates before creating any folder.
+  if (!values.out || !Number.isSafeInteger(seed) || seed < 0 || !/^20\d{2}-\d{2}-\d{2}$/.test(asOf) || !isoWeekday(asOf))
+    throw new MigrationError('usage');
   await mkdir(resolve(values.out), { recursive: true });
   const folder = await syntheticFolder(values.out, places);
-  const exports = syntheticExports({ ...FULL_VOLUME, seed });
+  const exports = syntheticExports({ ...FULL_VOLUME, seed, asOf });
   const counts = new Counts();
   for (const role of ROLES) {
     await writeFile(join(folder, `${role}.csv`), exportText(exports[role]), { flag: 'wx' });

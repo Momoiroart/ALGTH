@@ -1,15 +1,22 @@
-# R17: the cloud rehearsal on the TEST project (Sat 3 Oct, 08:30-11:30)
+# R17: the cloud rehearsal on the TEST project (3–5 October window to confirm)
 
 Relief R17. See MIGRATION_PLAN 8.1, go/no-go 1 (section 3) and section 10, and DATA_RULES rules 8, 24 and 33. The
-whole Monday load, rehearsed at full volume on the TEST project with synthetic data only, including the undo and the
+whole production load, rehearsed at synthetic volume on the TEST project, including the undo and the
 removal of no-login pupils. Every command runs from `D:\algth-cloud` in a plain terminal, using the absolute reviewed
 script paths below, and the Owner types it. Agents never hold the TEST project's database password or a CLI token;
 they only read the count lines you paste.
 
-**Scenario, not a confirmed launch date:** the existing commands rehearse go-live **6 October**, using the generator's
-**4 October** snapshot. The proposed **14 October** launch needs the Owner's date/window decision and a reviewed
-rehearsal scenario with fresh counts. The generator currently fixes its snapshot at 4 October; `synthetic-exports`
-has no `--as-of` option. Changing only the projection dates is not evidence that a new scenario has been validated.
+**Adopted planning target:** the Owner approved the conditional **14 October operations-first** plan on 1 October.
+This rehearsal uses an explicit **11 October date-only snapshot / 14 October cutover**. The reserved 3–5 October
+planning window still needs the Owner's actual three-hour slot, final reviewed source SHA and hosted TEST setup.
+The generator's historical default remains 4 October for the old 6 October scenario; do not mix its counts with this run.
+Feedback is included strictly before 11 October: this date-only scenario does **not** prove the private 11 October
+18:00 freeze or its real-data delta. The fresh offline aggregate baseline is below; final independent review and the
+Owner's approved source freeze are required before execution. It is not hosted rehearsal evidence.
+
+**Production-only decision pending:** the approved plan schedules loading on 12 October, but the current production
+guard permits it from 13 October (the day before cutover). The Owner must resolve that difference before a production
+session. This TEST rehearsal is independent; these instructions neither widen the guard nor amend DATA_RULES.
 
 ## 0. Before the window
 
@@ -17,10 +24,12 @@ has no `--as-of` option. Changing only the projection dates is not evidence that
   migrations are pushed, the functions deployed, the school bootstrapped with the `test` marker (so it stays
   unmarked), the nine provisional rates loaded, the rehearsal admin created, and the TEST site deployed.
 - Use Node **24.x** and pnpm **10.34.5**. Confirm the [Owner TEST preflight](../reviews/2026-10-01-test-preflight.md).
-- The source checkout is on that same commit, so the CLI runs the code the TEST project runs. `git -C D:\prototype1 rev-parse HEAD`
-  prints the `<sha>` the TEST project was set up from (the commit named in TEAM_CHAT).
-- TEST holds no account left from earlier runs. In the TEST dashboard's SQL editor, this prints `0` (if not, tell
-  the agents before you go on):
+- After review and integration, the Owner names and freezes the full 40-character deployment commit in TEAM_CHAT.
+  The source checkout, archived migrations/functions and web build must all use it. From `D:\algth-cloud`,
+  `git -C D:\prototype1 rev-parse HEAD` must print that exact `<sha>`; no branch tip is a substitute.
+- TEST has no demo student/parent/admin accounts or leftover login/no-login pupils from earlier runs. The rehearsal
+  admin and intentionally retained `@r17-rehearsal.test` teacher logins are not counted by this query. In the TEST
+  dashboard's SQL editor it must print `0` (otherwise stop and tell the agents):
   ```sql
   select count(*) from auth.users where lower(email) like '%@example.test'
     or lower(email) like '%@students.algorithmics.invalid' or lower(email) like '%@nologin.algorithmics.invalid';
@@ -60,40 +69,46 @@ has no `--as-of` option. Changing only the projection dates is not evidence that
     - `nologin.removed 0` again: stop, post the output, no load.
 - The repo-root `.env` holds the `TEST_` URL and publishable key. `--target test` reads them.
 - The rehearsal admin's email and password are in the password manager. They are synthetic and never reused.
-- A timer. The timed run is Monday's part: sections 2 and 3, from the dump command to the health line. Go/no-go 1
+- A timer. The timed run is the production-load rehearsal: sections 2 and 3, from the dump command to the health line. Go/no-go 1
   needs it under 2 hours.
 
 ## 1. Synthetic data (no real file is involved)
 
 ```powershell
 cd D:\algth-cloud
-node D:\prototype1\platform\scripts\migration\cli.ts synthetic-exports --out $env:TEMP\algth-r17
+node D:\prototype1\platform\scripts\migration\cli.ts synthetic-exports --out $env:TEMP\algth-r17-oct14 --as-of 2026-10-11
 node D:\prototype1\platform\scripts\migration\cli.ts project `
-  --classdb $env:TEMP\algth-r17\classdb.csv --registrations $env:TEMP\algth-r17\registrations.csv `
-  --applications $env:TEMP\algth-r17\applications.csv --feedback $env:TEMP\algth-r17\feedback.csv `
-  --key $env:TEMP\algth-r17\ref-key.txt --root $env:TEMP\algth-r17 --go-live 2026-10-06 --as-of 2026-10-04
-$run = (Get-ChildItem $env:TEMP\algth-r17\migration -Directory | Sort-Object Name | Select-Object -Last 1).FullName
+  --classdb $env:TEMP\algth-r17-oct14\classdb.csv --registrations $env:TEMP\algth-r17-oct14\registrations.csv `
+  --applications $env:TEMP\algth-r17-oct14\applications.csv --feedback $env:TEMP\algth-r17-oct14\feedback.csv `
+  --key $env:TEMP\algth-r17-oct14\ref-key.txt --root $env:TEMP\algth-r17-oct14 --go-live 2026-10-14 --as-of 2026-10-11
+$run = (Get-ChildItem $env:TEMP\algth-r17-oct14\migration -Directory | Sort-Object Name | Select-Object -Last 1).FullName
 node D:\prototype1\platform\scripts\migration\cli.ts synthetic-decide --run $run
-Set-Content -Path $env:TEMP\algth-r17\closure-days.txt -Value '2026-10-13', '2026-10-23' -Encoding ascii
+Set-Content -Path $env:TEMP\algth-r17-oct14\closure-days.txt -Value '2026-10-13', '2026-10-23' -Encoding ascii
 ```
 
-- Expected: `classes.suggested 214`, `teachers 50`, `pupils 300`, `memberships 370`, `problems.slot_drift 62`,
-  `clashes 11`, then `files 3` and `writes 93`. A different seed or a newer projection may shift these slightly.
+- Root's fresh offline baseline for the explicit 11/14 October pair: `classes.suggested 214`, `teachers 50`,
+  `pupils 300`, `memberships 370`, `branches 4`, `rooms 19`, `problems.slot_drift 62`, `clashes 11`; synthetic
+  feedback rows **1760** (historical 4 October snapshot: 1582). `synthetic-decide` prints `files 3` / `writes 93`;
+  one idempotence check on the same projected run prints `files 0` / `writes 0`. Differences require review; the old
+  snapshot's matching class counts alone do not prove the new date boundary.
+- Use a fresh, unused `algth-r17-oct14` temp folder; exports never overwrite files. The Owner need not repeat the
+  offline idempotence proof: preserve the approved root evidence and run the section's decision command once.
 - `closure-days.txt` holds the rehearsal's closure days, one per line: 13 and 23 Oct, the holidays plan D8 names.
-  Section 3's sessions steps skip them.
+  Section 3's sessions steps skip them when in range: 13 October is before this cutover; 23 October is in the rehearsal window.
 - Everything stays in the system temp folder, which the CLI treats as synthetic: it refuses to send this run to the
   real-data DB or to production.
 
-Then, still before the timer, make one teacher login in the app, as the Owner makes the real ones on Saturday (plan
-8.3):
+Then, still before the timer, prepare one synthetic teacher login in the app to rehearse plan 8.3's link-only path:
 - In the TEST site, as the rehearsal admin: Classes, Teacher accounts, Create a teacher account, with the email
   `teacher03@r17-rehearsal.test` and the display name `ครูทดสอบ03`.
-- The workbook loads this teacher, so section 3's teachers step only links this login: Monday's link-only path.
-- Keep the card's password in the password manager (it is synthetic). Section 4 signs in with it.
+- On a later rehearsal, reuse the existing teacher03 login instead of trying to create a duplicate. The workbook loads
+  this teacher, so section 3's teachers step only links it: the production link-only path.
+- Keep its current password in the password manager (it is synthetic). After a required password change, update the
+  saved password. Section 4 signs in with it.
 
 ## 2. The dump, first (the timed run starts here)
 
-Monday's load starts with a production dump (plan 8.4 step 4), so the rehearsal does too. Before you start the timer:
+The production load starts with a dump (plan 8.4 step 4), so the rehearsal does too. Before you start the timer:
 
 - The demo stack runs and the real-data stack does not: a TEST dump runs pg_dump in the demo stack's database
   container. This must list `supabase_db_algorithmics-thailand` and no name that contains `algth-realdata`:
@@ -116,7 +131,7 @@ node D:\prototype1\platform\scripts\real-data-stack.mjs dump-production --target
 
 - It asks you to retype the TEST project ref, then the TEST database password (not shown).
 - TLS is checked against the certificate (verify-full). This rehearsal is the first run against a hosted pooler, so a
-  refusal here is worth a message to the agents before Monday.
+  refusal here must be reported as a fixed error code to the agents before any production session.
 - It prints `dump.bytes` and `dump.entries`, and writes the dump and its `.sha256` in the temp folder
   `algth-test-dumps`. The dump is read back in full: the table of contents, then all the data. It is streamed in, so
   no copy is left in the container. A dump that fails its read-back is renamed `.unusable` and has no `.sha256`, and
@@ -139,45 +154,51 @@ node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target t
 node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step rooms
 node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step classes
 node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step pupils
-node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step sessions --dry-run --closure-days $env:TEMP\algth-r17\closure-days.txt
-node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step sessions --closure-days $env:TEMP\algth-r17\closure-days.txt
+node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step sessions --dry-run --closure-days $env:TEMP\algth-r17-oct14\closure-days.txt
+node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step sessions --closure-days $env:TEMP\algth-r17-oct14\closure-days.txt
 node D:\prototype1\platform\scripts\migration\cli.ts apply --run $run --target test --step close
-node D:\prototype1\platform\scripts\migration\cli.ts verify --run $run --target test --registrations $env:TEMP\algth-r17\registrations.csv
+node D:\prototype1\platform\scripts\migration\cli.ts verify --run $run --target test --registrations $env:TEMP\algth-r17-oct14\registrations.csv
 node D:\prototype1\platform\scripts\migration\cli.ts health --target test
 ```
 
 - teachers: on a synthetic target the step creates a login for each teacher the workbook loads (cards are dropped),
-  then links them. With the default seed that is 47: two teachers have no login email and one has two applications,
-  so they stay unloaded and their classes are skipped (`classes.teacher_unmatched`).
-  - teacher03 already has a login (section 1), so it counts under `teachers.existing` and is only linked. Expect
-    `teachers.linked 47`.
-- sessions: the dry run writes `apply-sessions-dry-run-clashes.json`. Some synthetic clashes are expected (the
-  generator makes 8 teacher clashes).
+  then links them. Missing login emails or conflicting applications leave teachers unloaded and their classes skipped
+  (`classes.teacher_unmatched`). The parsed workbook predicts **47** linked teachers; teacher03 already has a login
+  (section 1), so it counts under `teachers.existing` and is only linked without changing that total.
+- **Empty-TEST prediction, not a hosted result:** the offline workbook predicts 194 loadable classes (skip 5
+  `not_selected`, 12 `teacher_unmatched`, 3 `pattern_missing`), 265 loaded pupils and 322 memberships. Sessions have
+  772 candidates minus 11 closure meetings (23 October only) minus 32 clashes in plan order = **729 created**, with
+  existing/skipped 0. Historical 4/6 October prediction was 719, with 21 closure meetings; do not reuse it.
+  Existing remote state or server refusals can change apply counts. Report the exact count/error lines for review;
+  never force these predictions by deleting data or treating a difference as an automatic pass.
+- sessions: the dry run writes `apply-sessions-dry-run-clashes.json`. The 11 projection-level clash count and the
+  32 predicted session-level clashes measure different stages; the generator seeds overlapping teacher slots.
   - The real step skips each clashing meeting, lists it in `apply-sessions-clashes.json`, and goes on. A class the
     server refuses as a whole goes to `apply-sessions-issues.json`.
   - Both runs skip the closure days, so the real step's `sessions.closed_days` is above 0.
 - verify: every `verify.*_must_be_0` line is 0, `verify.cutover_is_go_live 1`, and `verify.classes_not_algonova 0`.
   With the registrations file it also prints the privacy counts: every `privacy.*` line is 0.
-- health: `health.attention 0`, and `health.teachers_never_signed_in` equals the teachers loaded, since none has
-  signed in.
+- health: `health.attention 0`. On a first rehearsal, `health.teachers_never_signed_in` equals the teachers loaded
+  before the teacher walkthrough; retained logins used on previous rehearsals can lower it.
   - `health.classes_without_session_next_7d` is high, and that is expected in R17: no meeting is generated before
-    go-live (6 Oct), so each class whose first meeting is more than 7 days away counts. It does not add to
-    `health.attention`.
+    go-live (14 Oct), so the count depends on the actual run date and first meetings. It does not add to
+    `health.attention` and is not a fixed new-scenario pass count.
 
 To start again after a stop:
 - A step that stopped part way resumes: run its line again.
 - To start the whole rehearsal again, run section 5 until `undo.failed 0`. Then project again with section 1's
   `project`, `$run` and `synthetic-decide` lines, because an undone run cannot be applied again (`synthetic-exports`
-  is not repeated: it never writes over its files). Then start from section 3. The teachers step now counts all 47
-  logins under `teachers.existing`.
+  is not repeated: it never writes over its files). Then start from section 3. The teachers step now counts the
+  retained synthetic logins under `teachers.existing`.
 
 ## 4. What the Owner checks in the TEST site
 
 - Sign in as the rehearsal admin in the TEST site and time `/admin` and `/admin/classes` at this volume.
 - For `/teach`: sign in as teacher03 (the card from section 1) in another browser profile, and change the password
   if the site asks. teacher03's own classes and meetings were loaded, so time `/teach`, the calendar
-  (`/teach/calendar`; the meetings start on 6 Oct) and the report page. The report page lists only meetings that have
-  started, so before 6 Oct it is empty: time its load only.
+  (`/teach/calendar`; no meetings start before 14 Oct) and the report page. The report page lists only meetings that have
+  started, so before 14 Oct it is empty: time its load only. This does not prove report submission/approval write capacity.
+  Update the password manager if a first-password change was required.
 - Spot-check 3 classes: code, branch, weekly time, dates, roster (no-login pupils show "No login").
 - Try "Change this session" on one meeting.
 - Leave out "Add pupil (no login)": a pupil added in the app is not a run item, so the undo would not remove it and
@@ -199,7 +220,8 @@ node D:\prototype1\platform\scripts\migration\cli.ts verify --run $run --target 
 
 ## 6. Optional: load again for the walkthrough
 
-After section 5, TEST is empty. The admin walkthrough (plan 8.6: the Owner and the named admin, on the test site,
+After section 5, TEST has no imported classes, sessions or pupils; its synthetic teacher logins remain. The admin
+walkthrough (plan 8.6: the Owner and the named admin, on the test site,
 before go/no-go 2) needs a loaded school:
 - Project again with section 1's `project`, `$run` and `synthetic-decide` lines (an undone run cannot be applied
   again).
@@ -209,7 +231,7 @@ before go/no-go 2) needs a loaded school:
 
 ## 7. Report back (counts and times only)
 
-Paste into TEAM_CHAT: the count lines of every step, the time of each step (the dump's too: Monday has five) and of
+Paste into TEAM_CHAT: the count lines of every step, the time of each step (including the dump) and of
 the whole timed run, the load times of the pages, the dump check's `True`, and any `error <code>` line. Never a
 screenshot. R17 passes when the timed run takes under 2 hours, verify passes, the undo and the removal both end at 0,
 and the dump passes its check.
