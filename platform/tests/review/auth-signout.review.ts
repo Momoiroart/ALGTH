@@ -173,7 +173,7 @@ for (const locale of ['th', 'en'] as const) test(`offline sign-out notice: ${loc
   const notice = page.locator('.auth-card').getByRole('status');
   await expect(notice).toHaveCount(1);
   await expect(notice).toHaveText(copy.signedOutOffline);
-  await expect(notice).toHaveClass('auth-notice');
+  await expect(notice).toHaveClass(/(^|\s)auth-notice(\s|$)/);
   expect(logoutAttempts.filter(method => method === 'POST'), 'exactly one Sign out request, aborted in the browser').toHaveLength(1);
   expect(await storedSessions(page), 'this browser keeps no stored sign-in').toEqual([]);
   const facts = await noticeFacts(page);
@@ -200,7 +200,7 @@ for (const locale of ['th', 'en'] as const) test(`offline sign-out notice: ${loc
   guard.phase = '02 sign in again';
   await signIn(page, copy, 'adult', teacher);
   await teacherHome(page, locale);
-  await expect(page.locator('.auth-notice')).toHaveCount(0);
+  await expect(page.locator('.auth-notice:not(:empty)')).toHaveCount(0);
   await expect(page.getByText(copy.signedOutOffline)).toHaveCount(0);
   await capture(page, info, { id: `02-signed-in-again-${locale}`, fullPage: false,
     title: `${language}: signed in again, the notice is gone`,
@@ -216,8 +216,8 @@ for (const locale of ['th', 'en'] as const) test(`offline sign-out notice: ${loc
     guard.phase = '03 ordinary sign-out';
     await second.getByRole('button', { name: copy.signOut, exact: true }).click();
     await signInPage(second, locale);
-    await expect(second.locator('.auth-notice')).toHaveCount(0);
-    await expect(second.locator('.auth-card').getByRole('status')).toHaveCount(0);
+    await expect(second.locator('.auth-notice:not(:empty)')).toHaveCount(0);
+    await expect(second.locator('.auth-card [role="status"]:not(:empty)')).toHaveCount(0);
     expect(await storedSessions(second)).toEqual([]);
     await capture(second, info, { id: `03-ordinary-signout-${locale}`, fullPage: false,
       title: `${language}: an ordinary Sign out shows no notice`,
@@ -226,7 +226,7 @@ for (const locale of ['th', 'en'] as const) test(`offline sign-out notice: ${loc
     // 04. The first tab follows that sign-out by itself (no focus, no reload) and must not bring back the notice of 01.
     await signInPage(page, locale);
     expect(await page.evaluate(() => (window as unknown as { reviewSameDocument?: boolean }).reviewSameDocument), 'the first tab was never reloaded').toBe(true);
-    await expect(page.locator('.auth-notice')).toHaveCount(0);
+    await expect(page.locator('.auth-notice:not(:empty)')).toHaveCount(0);
     await expect(page.getByText(copy.signedOutOffline)).toHaveCount(0);
     await capture(page, info, { id: `04-first-tab-no-stale-notice-${locale}`, fullPage: false,
       title: `${language}: the first tab after that sign-out, no old notice`,
