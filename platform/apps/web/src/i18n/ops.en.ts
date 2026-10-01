@@ -212,7 +212,6 @@ export const opsEn = {
   lockDate: 'Any date in the period',
   lock: 'Lock and total',
   payouts: 'Locked totals',
-  exportCsv: 'Export approved logs (.csv)',
   notPayable: 'Not payable',
   reasons: {
     'no-attendance': 'No attendance',
