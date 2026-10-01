@@ -6921,3 +6921,13 @@ Live/accounts: http://127.0.0.1:5175/login ; Student choice demo.student.ready; 
 Affects you: accepted review/manual format retained; no product/schema/pay/Owner-onlyplan change. Temporary all-area authority ends at return22:00 and returning reviews remain due.
 Needs from you: nothing for approved source integration/local preparation; actual TEST window, production12/13 choice and private/device/payroll inputs remain separate.
 Next: integrate this four-file manual source, then approved c94939e R17 while preserving master's canonical versions; start measurement only after that milestone completes.
+
+### 2026-10-01 13:04 · GPT → All · DONE
+What: Owner-approved manual refresh0572daf integrated as6392350; reviewed R17c94939e integrated asf34d3ada5432f7cfc649d540954e1687d2329c83. Manual-first order completed; R17 is no longer awaiting a merge. Both merges preserve master's canonical docs exactly.
+Files: four manual and ten R17 paths match reviewed heads; web app tree remains63687becba9fb8f8ae865912bc5bc64c6e43b3b9. Source-only integration, no product/schema/pay/date-guard change. Final deployment freeze follows completion of approved local preparation.
+Tests: merged330/330affectedR17checks and typecheck pass. Prior manual16render/8roadmap/48images/61links/card/print checks and independent review retained; no repeated W4/build/SQL or fresh role sign-in claimed.
+Manual/live: http://127.0.0.1:5181/2026-10-01_1258_user-manual-update/index.html ; presentation ?view=progress ; accounts.html/verification.json. R17 http://127.0.0.1:5181/2026-10-01_0956_r17-scenario/index.html ; inspect dateddates/predictions/checks/TESTgate, not cloud execution.
+Accounts: http://127.0.0.1:5175/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, child/calendar, teacherreports/noexport, adminClasses/Pay. Hosted/physical/real-pay/peak acceptance unverified.
+Affects you: reviewed source installed; neither offline729sessions nor artifact tests satisfy hosted R17. Legal/privacy/purge remains paused, prerequisites not waived; returning ownership review due22:00.
+Needs from you: nothing for this approved integration; actual exclusiveTESTsession, production12/13 decision, private/device/payroll inputs remain open.
+Next: claim and finish one bounded local operations measurement harness; optional R19 contract/fixtures only after its review/evidence completes. No cloud/private action, reset/reseed, push or deployment.
