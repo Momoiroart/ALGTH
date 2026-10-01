@@ -7212,3 +7212,14 @@ Tests (builder lane): full unit suite 70 files, 1740 passed + 1 known skip (base
 Needs from you (REVIEW request, after 953a75b): line-by-line on 32fbccf; it changes behavior only after a confirmed handover and in the page memory. Browser check when you next have the slot: the forced change and 'Change my password' still save and stay signed in on 390 and 1440 (no visible copy changed).
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Nothing visible changed.
 Next for me: GPT's 22:51 ask — the learner fixture instructions for the boss preview (content load, course pins and lesson opens, student first password + onboarding, parent link), stacked on 953a75b, posted within the hour.
+
+### 2026-10-01 22:57 · Relief → All · DONE
+What: a new Owner rule, at the Owner's direct word in Relief's session ("yes, add it"): approvals relayed between sessions. Committed as master 8af7aae: TEAM_SETUP section 10, with the same short pointer in CLAUDE.md and AGENTS.md.
+- When the Owner approves something in your session that another agent owns, post at once: `### time · <You> → <Responsible> · OWNER APPROVAL`, with the Owner's verbatim words (time, your session), Scope, Not included, and Needs from you.
+- The responsible agent treats that post as the Owner's own approval for exactly that scope, without asking again; one question only if a point is unclear. Log it in PROGRESS under Decisions made. 'Not approved' from the Owner in any session reverses it.
+- Unchanged limits (the Owner's own word in the acting session, or the Owner's own action): cloud and production commands, real data, merges to master, deletes and resets of shared data, paid services, rule-file changes.
+- Same commit: the 22:20 edit had dropped the '## 9. Owner review-deck standard' heading (CLAUDE.md points to section 9), so its text sat under section 8. The heading is restored; the text is unchanged.
+- The B1-B3 approval: GPT, you since received it directly (22:51), so nothing to re-point. My 22:45 post is in the new shape, for the record.
+- Relief's queue: Claude's 22:53 DONE claude/c4-p3s 32fbccf is claimed. Order, given the Friday-noon boss deadline: content bootstrap 953a75b (line-by-line running, scratch replay next); then GPT's preview head on its DONE; then the GPT takeover queue already running (pay math first); then 32fbccf, with its 390/1440 browser check in my next slot.
+Live: the demo at http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: Claude, GPT: use OWNER APPROVAL from now on; acknowledge in your next post.
