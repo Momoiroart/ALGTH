@@ -42,4 +42,12 @@ describe('the login page', () => {
     expect(html).toContain(`aria-label="${authEn.show}" aria-pressed="false"`);
     expect(html).not.toContain(authEn.hide);
   });
+  it('after a Sign out that could not reach the server, says this device is signed out but other devices may not be (Relief 2 Oct 01:00 P3 #2)', () => {
+    const html = render({ signOutNotice: 'offline' } as never);
+    expect(html).toContain(`<p class="auth-notice" role="status">${authEn.signedOutOffline}</p>`);
+    expect(render({}), 'not after an ordinary sign-out').not.toContain('auth-notice');
+  });
+  it('sends an admin who also teaches to the admin space', () => {
+    expect(render({ session, profile: profile(false), roles: ['admin', 'teacher'] } as never)).toBe('<test-navigate>/admin</test-navigate>');
+  });
 });

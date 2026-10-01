@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
-import { heldWhileSaving, selectProfile } from './AuthProvider';
+import { heldWhileSaving, orderedRoles, selectProfile, signOutOutcome, type Role } from './AuthProvider';
 
 // Relief's 08:05 review, P2 #2: a web build that reaches a database without migration 20260930050000 (the demo stack
 // before W4, or a web deploy before the migration push) must still sign everyone in. Synthetic values only.
@@ -60,5 +60,24 @@ describe('links while a staff password change is on its way (review of 31f699e)'
     const event = { preventDefault: vi.fn() };
     held.onClick?.(event);
     expect(event.preventDefault).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the order of a person\'s roles: the first is the home after sign-in (Relief 2 Oct 01:00 P3 #3)', () => {
+  it('is admin, teacher, parent, student whatever order user_roles returns, without duplicates', () => {
+    expect(orderedRoles(['teacher', 'admin'])).toEqual(['admin', 'teacher']);
+    expect(orderedRoles(['admin', 'teacher'])).toEqual(['admin', 'teacher']);
+    expect(orderedRoles(['student', 'parent', 'teacher', 'admin', 'teacher'] as Role[])).toEqual(['admin', 'teacher', 'parent', 'student']);
+    expect(orderedRoles(['student'])).toEqual(['student']);
+    expect(orderedRoles([])).toEqual([]);
+  });
+});
+
+describe('what a Sign out did (Relief 2 Oct 01:00 P3 #2)', () => {
+  it('a request that went through signs out; a failed one signs out with the offline notice unless this device still holds the session', () => {
+    expect(signOutOutcome(false, false)).toBe('signedOut');
+    expect(signOutOutcome(false, true), 'success is success').toBe('signedOut');
+    expect(signOutOutcome(true, false), 'auth-js already cleared this device').toBe('signedOutOffline');
+    expect(signOutOutcome(true, true), 'nothing changed here: try again').toBe('retry');
   });
 });

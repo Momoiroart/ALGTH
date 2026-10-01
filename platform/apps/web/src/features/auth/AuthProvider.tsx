@@ -77,10 +77,27 @@ type AuthContextValue = State & {
   locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>;
   changeFirstPassword: (password: string) => Promise<void>; changeOwnPassword: (current: string, password: string, plan?: OwnPasswordPlan) => Promise<OwnPasswordResult>;
   passwordSaving: boolean; passwordSavingForced: boolean; passwordChangeAvailable: boolean; ownPasswordDone: OwnPasswordDone | null; ownPasswordDoneSeen: (done: OwnPasswordDone) => void;
+  /** 'offline': the last Sign out ended this device's session, but the server could not be reached (signOutOutcome). */
+  signOutNotice?: 'offline' | null;
 };
 const Context = createContext<AuthContextValue | null>(null);
 const empty: State = { session: null, profile: null, student: null, roles: [], status: 'loading' };
 const validRoles: Role[] = ['student', 'parent', 'teacher', 'admin'];
+/** The order a person's roles are offered in; the first is the home after sign-in. The user_roles read has no order,
+ * so without this an admin who also teaches could land on either space (Relief's 2 Oct 01:00 P3 #3). */
+const roleOrder: readonly Role[] = ['admin', 'teacher', 'parent', 'student'];
+export function orderedRoles(roles: readonly Role[]): Role[] { return roleOrder.filter(role => roles.includes(role)); }
+/**
+ * What a Sign out did (Relief's 2 Oct 01:00 P3 #2). auth-js 2.117.2 removes this device's session and announces
+ * SIGNED_OUT even when POST /logout fails, so a failed request usually still signed this device out; only the server
+ * could not end the account's sessions. That is said on the sign-in page, which outlives the account controls the
+ * error used to be thrown to (they are gone by then). Only when this device still holds the session did nothing
+ * change here, and the person tries again ("We could not connect").
+ */
+export function signOutOutcome(failed: boolean, stillSignedInHere: boolean): 'signedOut' | 'signedOutOffline' | 'retry' {
+  if (!failed) return 'signedOut';
+  return stillSignedInHere ? 'retry' : 'signedOutOffline';
+}
 /**
  * After a failed profile load. A reload of the same signed-in user keeps what is on screen (RLS stays authoritative,
  * and the next focus or sign-in reloads again), so a short outage right after saving never replaces a confirmation
@@ -121,6 +138,9 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
   const [passwordChangeAvailable, setPasswordChangeAvailable] = useState(true);
   // A confirmed change that no page has shown yet (see OwnPasswordDone).
   const [ownPasswordDone, setOwnPasswordDone] = useState<OwnPasswordDone | null>(null);
+  // Set by a Sign out that ended this device's session while the server could not be reached (signOutOutcome); shown by
+  // the sign-in page until the next sign-in.
+  const [signOutNotice, setSignOutNotice] = useState<'offline' | null>(null);
   const generation = useRef(0);
   const load = useCallback(async (session: Session | null) => {
     const ticket = ++generation.current;
@@ -139,7 +159,7 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
       ]);
       if (profileResult.error || rolesResult.error) throw new Error('profile');
       const profile = profileResult.data;
-      const roles = [...new Set((rolesResult.data || []).filter(row => row.org_id === profile?.org_id && validRoles.includes(row.role as Role)).map(row => row.role as Role))];
+      const roles = orderedRoles((rolesResult.data || []).filter(row => row.org_id === profile?.org_id && validRoles.includes(row.role as Role)).map(row => row.role as Role));
       let student: StudentProfile | null = null;
       if (roles.includes('student')) {
         const result = await client.from('student_profiles').select('user_id,org_id,username,must_change_password,onboarding_complete,avatar,theme_color,theme_mode,world_name').eq('user_id', session.user.id).maybeSingle();
@@ -171,9 +191,19 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     // 429 = too many sign-in tries from this device: not a wrong password, so say so.
     if (error) throw new Error(error.status === 429 ? 'busy' : 'invalid');
+    setSignOutNotice(null);
     await load(data.session);
   };
-  const signOut = async () => { await flushPendingSaves(); const client = await getSupabaseClient(); const { error } = await client.auth.signOut(); if (error) throw new Error('network'); generation.current++; forgetOwnPasswordMemory(null); setOwnPasswordDone(null); setState({ ...empty, status: 'ready' }); };
+  const signOut = async () => {
+    await flushPendingSaves(); const client = await getSupabaseClient(); const { error } = await client.auth.signOut();
+    let stillHere = false;
+    if (error) { try { stillHere = !!(await client.auth.getSession()).data.session; } catch { stillHere = true; } }
+    const outcome = signOutOutcome(!!error, stillHere);
+    if (outcome === 'retry') throw new Error('network');
+    generation.current++; forgetOwnPasswordMemory(null); setOwnPasswordDone(null);
+    setSignOutNotice(outcome === 'signedOutOffline' ? 'offline' : null);
+    setState({ ...empty, status: 'ready' });
+  };
   // The password rules (MIN_PASSWORD_LENGTH for every role, 72 UTF-8 bytes, no control characters) run before any
   // network call; GoTrue's weak_password reasons come back as PasswordChangeError problems ('short', 'pwned',
   // 'weak'), anything else as 'passwordPending'.
@@ -199,7 +229,7 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     } finally { setPasswordSaving(false); }
   };
   const ownPasswordDoneSeen = useCallback((done: OwnPasswordDone) => { setOwnPasswordDone(old => old === done ? null : old); }, []);
-  return <Context.Provider value={{ ...state, locale, refresh, signIn, signOut, changeFirstPassword, changeOwnPassword, passwordSaving: passwordSaving !== false, passwordSavingForced: passwordSaving === 'forced', passwordChangeAvailable, ownPasswordDone, ownPasswordDoneSeen }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ ...state, locale, refresh, signIn, signOut, signOutNotice, changeFirstPassword, changeOwnPassword, passwordSaving: passwordSaving !== false, passwordSavingForced: passwordSaving === 'forced', passwordChangeAvailable, ownPasswordDone, ownPasswordDoneSeen }}>{children}</Context.Provider>;
 }
 export function useAuth() { const value = useContext(Context); if (!value) throw new Error('AuthProvider required'); return value; }
 export function useAuthCopy() { return useAuth().locale === 'en' ? authEn : authTh; }

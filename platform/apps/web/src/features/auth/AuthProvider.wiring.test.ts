@@ -64,13 +64,21 @@ describe('the provider\'s staff password wiring (Relief\'s 11:23 P3 #6)', () => 
     expect(forget.mock.calls.at(-1)).toEqual([null]);
   });
 
-  it('forgets it at Sign out, after the sign-out went through; a failed sign-out keeps it', async () => {
+  it('forgets it at Sign out, after the sign-out went through; a failed sign-out that left this device signed in keeps it', async () => {
     const auth = provider();
     await auth.signOut();
     expect(forget.mock.calls).toEqual([[null]]);
-    forget.mockClear(); backend.signOutError = { status: 0, message: 'synthetic' };
+    // The request failed and this device still holds the session: nothing changed here, so "We could not connect".
+    forget.mockClear(); backend.signOutError = { status: 0, message: 'synthetic' }; backend.session = { user: { id: 'synthetic-teacher-a' } };
     await expect(auth.signOut()).rejects.toThrow('network');
     expect(forget).not.toHaveBeenCalled();
+  });
+
+  it('a failed request after which auth-js had already signed this device out is a sign-out, with the offline notice (Relief 2 Oct 01:00 P3 #2)', async () => {
+    const auth = provider();
+    backend.signOutError = { status: 0, message: 'synthetic' }; backend.session = null;
+    await expect(auth.signOut(), 'not thrown to account controls that are gone by then').resolves.toBeUndefined();
+    expect(forget.mock.calls, 'the memory goes as at any sign-out').toEqual([[null]]);
   });
 
   it('forgets a form kept for another person when the next load brings someone else', async () => {
