@@ -13,8 +13,11 @@ import { payrollDemo, payrollFixture } from './payroll-export';
 export type MeasureRole = 'admin' | 'teacher';
 export type MeasureProject = 'desktop' | 'phone';
 export type FixtureClasses = 0 | 500 | 501 | 1000;
+const refusalCategories = ['admin-context-rpc', 'rpc-role', 'rpc-shape', 'unknown-rpc', 'rest-shape',
+  'auth-shape', 'other-origin', 'redirect', 'unexpected-path'] as const;
+type RefusalCategory = typeof refusalCategories[number];
 export type MeasurementDiagnostics = { forbiddenAttempts: number; routePromises: number; measuredRequests: number;
-  collectorPending: number; internalFailures: number; pageErrors: number };
+  collectorPending: number; internalFailures: number; pageErrors: number; refusals: Record<RefusalCategory, number> };
 export type Descriptor = { kind: 'table' | 'rpc'; key: string; offset: number; limit: number };
 type Counts = { requests: number; rows: number; decodedBodyBytes: number; httpErrors: number;
   failedRequests: number; sumRequestDurationMs: number };
@@ -152,8 +155,9 @@ export function allowedMeasurementRequest(value: ReadRequest): RequestDecision |
       (url.pathname === '/auth/v1/user' && value.authenticated))) return 'auth-read';
   const rpc = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(url.pathname)?.[1];
   if (rpc && method === 'POST' && !url.search && body && exactKeys(body, [])) {
-    return rpc === 'platform_health' || (value.authenticated && ((rpc === 'staff_password_pending' && role === 'admin') ||
-      (role === 'teacher' && ['get_teaching_context', 'my_pay_summary'].includes(rpc)))) ? 'readonly-rpc' : null;
+    // A selected admin can also hold the teacher role; loadOpsData then reads this same historical context.
+    return rpc === 'platform_health' || (value.authenticated && (rpc === 'get_teaching_context' ||
+      (rpc === 'staff_password_pending' && role === 'admin') || (rpc === 'my_pay_summary' && role === 'teacher'))) ? 'readonly-rpc' : null;
   }
   const table = /^\/rest\/v1\/([a-z_]+)$/.exec(url.pathname)?.[1];
   if (!value.authenticated || method !== 'GET' || !table || !(operationTables as readonly string[]).includes(table)) return null;
@@ -171,6 +175,29 @@ export function allowedMeasurementRequest(value: ReadRequest): RequestDecision |
   return 'operation-table';
 }
 
+/** Fixed diagnostic categories only; never serialize the input or expand the request allowlist. */
+function refusalCategory(value: ReadRequest): RefusalCategory {
+  if (value.redirected) return 'redirect';
+  let url: URL; try { url = new URL(value.url); } catch { return 'other-origin'; }
+  const localApi = url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) && url.port === '54321';
+  if (url.origin !== APP_ORIGIN && !localApi) return 'other-origin';
+  if (url.pathname.startsWith('/auth/')) return 'auth-shape';
+  const rpc = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(url.pathname)?.[1];
+  if (rpc) {
+    if (!['platform_health', 'staff_password_pending', 'get_teaching_context', 'my_pay_summary'].includes(rpc)) return 'unknown-rpc';
+    const body = objectBody(value.body), validShape = value.method === 'POST' && !url.search && body && exactKeys(body, []);
+    if (!validShape || !value.authenticated || url.username || url.password || url.hash) return 'rpc-shape';
+    if (rpc === 'get_teaching_context' && value.role === 'admin') return 'admin-context-rpc';
+    return 'rpc-role';
+  }
+  return url.pathname.startsWith('/rest/') ? 'rest-shape' : 'unexpected-path';
+}
+
+export function emptyMeasurementDiagnostics(): MeasurementDiagnostics {
+  return { forbiddenAttempts: 0, routePromises: 0, measuredRequests: 0, collectorPending: 0,
+    internalFailures: 0, pageErrors: 0, refusals: Object.fromEntries(refusalCategories.map(key => [key, 0])) as Record<RefusalCategory, number> };
+}
+
 /** All browser traffic is guarded, including during sign-in. Bodies are drained before a phase closes. */
 export async function installMeasurement(context: BrowserContext, tools: Tools, role: MeasureRole, count: FixtureClasses | null) {
   const actor = payrollDemo[role], email = `demo.${role}.a@example.test`;
@@ -180,6 +207,7 @@ export async function installMeasurement(context: BrowserContext, tools: Tools, 
   let phaseStarted = 0, phaseCompleted = 0, lastActivity = performance.now();
   const pending = new Set<Promise<void>>(), measured = new Map<Request, { collector: Collector; id: number; started: number }>();
   const assetPaths = new Set<string>();
+  const refusals = emptyMeasurementDiagnostics().refusals;
   const touch = () => { lastActivity = performance.now(); };
   const keep = (promise: Promise<void>) => {
     pending.add(promise); void promise.catch(() => { internalFailures++; }).finally(() => { pending.delete(promise); touch(); });
@@ -208,16 +236,18 @@ export async function installMeasurement(context: BrowserContext, tools: Tools, 
     }
     touch(); // Never retain or print request.failure() or its URL.
   });
-  const refuse = async (route: Route) => { forbiddenAttempts++; await route.abort('blockedbyclient'); };
+  const refuse = async (route: Route, category: RefusalCategory) => {
+    forbiddenAttempts++; refusals[category]++; await route.abort('blockedbyclient');
+  };
   const forward = async (route: Route, authToken = false) => {
     // A transport failure is counted by requestfailed, including optional reads whose UI recovers.
     const response = await route.fetch({ maxRedirects: 0, timeout: 30_000 }).catch(() => null);
     if (!response) { await route.abort('failed'); return; }
-    if (response.status() >= 300 && response.status() < 400) { await refuse(route); return; }
+    if (response.status() >= 300 && response.status() < 400) { await refuse(route, 'redirect'); return; }
     if (authToken && response.ok()) {
       const data = await response.json() as { user?: { id?: unknown; email?: unknown }; access_token?: unknown; refresh_token?: unknown };
       if (data.user?.id !== actor || data.user.email !== email || typeof data.access_token !== 'string' ||
-          typeof data.refresh_token !== 'string' || !data.access_token || !data.refresh_token) { await refuse(route); return; }
+          typeof data.refresh_token !== 'string' || !data.access_token || !data.refresh_token) { await refuse(route, 'auth-shape'); return; }
       accessTokens.add(data.access_token); refreshTokens.add(data.refresh_token);
     }
     await route.fulfill({ response });
@@ -226,17 +256,22 @@ export async function installMeasurement(context: BrowserContext, tools: Tools, 
     const task = (async () => {
       const request = route.request(), url = new URL(request.url()), method = request.method();
       const bearer = request.headers().authorization?.replace(/^Bearer /, '') ?? '';
-      const decision = allowedMeasurementRequest({ url: request.url(), method, role, body: requestBody(request),
-        redirected: Boolean(request.redirectedFrom()), authenticated: accessTokens.has(bearer), knownRefreshTokens: refreshTokens });
-      if (!decision) { await refuse(route); return; }
+      const readRequest = { url: request.url(), method, role, body: requestBody(request),
+        redirected: Boolean(request.redirectedFrom()), authenticated: accessTokens.has(bearer), knownRefreshTokens: refreshTokens };
+      const decision = allowedMeasurementRequest(readRequest);
+      if (!decision) { await refuse(route, refusalCategory(readRequest)); return; }
       if (decision === 'app-read') {
         if (url.pathname.startsWith('/assets/')) assetPaths.add(url.pathname);
         await forward(route); return;
       }
+      if (rows && decision === 'readonly-rpc' && url.pathname === '/rest/v1/rpc/get_teaching_context') {
+        // Real selected-actor roles may include teacher. Do not merge retained historical rows into a browser fixture.
+        await route.fulfill({ status: 200, json: { classes: [], profiles: [], class_members: [] } }); return;
+      }
       if (decision !== 'operation-table') { await forward(route, decision === 'auth-token'); return; }
       const descriptor = tools.classifyOperation({ url: request.url(), method });
       const table = descriptor?.key;
-      if (!descriptor || descriptor.kind !== 'table' || !table || !tools.OPERATION_TABLES.includes(table)) { await refuse(route); return; }
+      if (!descriptor || descriptor.kind !== 'table' || !table || !tools.OPERATION_TABLES.includes(table)) { await refuse(route, 'rest-shape'); return; }
       if (rows) await route.fulfill({ status: 200, json: rows[table].slice(descriptor.offset, descriptor.offset + descriptor.limit) });
       else await forward(route);
     })().catch(async () => { internalFailures++; await route.abort('failed').catch(() => undefined); });
@@ -260,7 +295,7 @@ export async function installMeasurement(context: BrowserContext, tools: Tools, 
     drain,
     diagnostics(): MeasurementDiagnostics {
       return { forbiddenAttempts, routePromises: pending.size, measuredRequests: measured.size,
-        collectorPending: active?.pending() ?? 0, internalFailures, pageErrors };
+        collectorPending: active?.pending() ?? 0, internalFailures, pageErrors, refusals: { ...refusals } };
     },
     assertSafeBuild() { if (forbiddenAttempts || internalFailures || pageErrors || !EXPECTED_ASSETS.every(asset => assetPaths.has(asset.path))) throw fixedFailure(); },
   };

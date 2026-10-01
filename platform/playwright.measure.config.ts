@@ -1,5 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
+// Playwright 1.63 otherwise writes an automatic DOM snapshot on failure even with trace/screenshots off.
+// Errors in this harness contain only fixed categories/counts; never persist displayed operation rows.
+process.env.PLAYWRIGHT_NO_COPY_PROMPT = '1';
+
 // Root owns execution. Existing built public-demo preview only: no webServer, reset, migration or SQL fixture.
 export default defineConfig({
   testDir: './tests/measure', testMatch: '**/operations.measure.ts',

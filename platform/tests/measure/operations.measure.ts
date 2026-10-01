@@ -2,7 +2,7 @@ import { performance } from 'node:perf_hooks';
 import { test, expect, type Page } from '@playwright/test';
 import { opsEn } from '../../apps/web/src/i18n/ops.en';
 import { loginPayroll } from '../support/payroll-export';
-import { APP_ORIGIN, assertLocalDemo, installMeasurement, measurementIdentity, measurementTools,
+import { APP_ORIGIN, assertLocalDemo, emptyMeasurementDiagnostics, installMeasurement, measurementIdentity, measurementTools,
   type FixtureClasses, type MeasureProject, type MeasureRole, type MeasurementDiagnostics, type Report, type Sample } from '../support/ops-measurement';
 
 // Actual local reads are never mocked. Fixture rows exercise the real loadOpsData/UI client only, not RLS/capacity.
@@ -29,7 +29,12 @@ function failureBreadcrumb(step: FailureStep, role: MeasureRole, project: Measur
   return new Error(`Operations measurement failed: step=${step}; role=${role}; project=${project}; sample=${sample}; ` +
     `fixture=${count === null ? 'actual' : count}; forbidden=${number(diagnostics.forbiddenAttempts)}; ` +
     `routePending=${number(diagnostics.routePromises)}; measuredPending=${number(diagnostics.measuredRequests)}; ` +
-    `collectorPending=${number(diagnostics.collectorPending)}; internal=${number(diagnostics.internalFailures)}; pageErrors=${number(diagnostics.pageErrors)}`);
+    `collectorPending=${number(diagnostics.collectorPending)}; internal=${number(diagnostics.internalFailures)}; pageErrors=${number(diagnostics.pageErrors)}; ` +
+    `refusalAdminContext=${number(diagnostics.refusals['admin-context-rpc'])}; refusalRpcRole=${number(diagnostics.refusals['rpc-role'])}; ` +
+    `refusalRpcShape=${number(diagnostics.refusals['rpc-shape'])}; refusalUnknownRpc=${number(diagnostics.refusals['unknown-rpc'])}; ` +
+    `refusalRestShape=${number(diagnostics.refusals['rest-shape'])}; refusalAuthShape=${number(diagnostics.refusals['auth-shape'])}; ` +
+    `refusalOtherOrigin=${number(diagnostics.refusals['other-origin'])}; refusalRedirect=${number(diagnostics.refusals.redirect)}; ` +
+    `refusalUnexpectedPath=${number(diagnostics.refusals['unexpected-path'])}`);
 }
 
 function validCount(text: string | null) {
@@ -109,8 +114,7 @@ test('sequential read-only local operations measurements', async ({ browser }) =
     const context = await browser.newContext({ baseURL: APP_ORIGIN, viewport: view.viewport, isMobile: view.isMobile,
       hasTouch: view.hasTouch, serviceWorkers: 'block', acceptDownloads: false });
     let step: FailureStep = 'login';
-    let diagnostics = (): MeasurementDiagnostics => ({ forbiddenAttempts: 0, routePromises: 0,
-      measuredRequests: 0, collectorPending: 0, internalFailures: 0, pageErrors: 0 });
+    let diagnostics = emptyMeasurementDiagnostics;
     try {
       const measurement = await installMeasurement(context, tools, item.role, item.count), page = await context.newPage();
       diagnostics = measurement.diagnostics;
@@ -133,6 +137,9 @@ test('sequential read-only local operations measurements', async ({ browser }) =
         const classes = cold.tableCounts.find(row => row.kind === 'table' && row.key === 'classes');
         expect(classes?.requests).toBe(Math.floor(item.count / 500) + 1);
         expect(classes?.rows).toBe(item.count);
+        for (const contextRead of cold.tableCounts.filter(row => row.kind === 'rpc' && row.key === 'get_teaching_context')) {
+          expect(contextRead.rows).toBe(0);
+        }
         expect(cold.httpErrors).toBe(0); expect(cold.failedRequests).toBe(0);
       }
       samples.push({ ...metadata, phase: 'cold-classes', ...coldCounts, ...cold });

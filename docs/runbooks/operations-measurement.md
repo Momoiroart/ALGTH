@@ -18,7 +18,7 @@ Record individual sequential samples and minimum/median/maximum only. There is n
 
 Root alone runs browser/heavy checks, one worker, without a simultaneous private/cloud session. Read the latest canonical TEAM_CHAT first. The existing demo-target guard refuses a marked database, another local stack, wrong ports or ambiguous target. Its fixed messages do not print environment values. Do not use a service-role client or copy private data into the harness.
 
-The network guard permits only the known built loopback preview, named local read tables/read-only empty-body RPCs and the selected public synthetic Auth password/refresh exchange. Everything else is refused. Auth bookkeeping is the only expected persisted effect. No operations, learning, SQL fixture, reset, seed, Edge, storage or GraphQL write is needed. Browser traces, video, login screenshots and storage state are disabled.
+The network guard permits only the known built loopback preview, named local read tables/read-only empty-body RPCs and the selected public synthetic Auth password/refresh exchange. Everything else is refused. Auth bookkeeping is the only expected persisted effect. No operations, learning, SQL fixture, reset, seed, Edge, storage or GraphQL write is needed. Browser traces, video, login screenshots and storage state are disabled. The measurement configuration also sets Playwright 1.63's PLAYWRIGHT_NO_COPY_PROMPT guard to prevent automatic failure DOM snapshots; a fixed-error/source context file can still exist. The network-free fictional-canary probe verifies this behaviour with an intentional fixed failure, without logging the captured runner output or visiting the app.
 
 The collector retains fixed operation names and numeric aggregates only. No rows, response text, full URLs/query strings, request bodies/headers, passwords/tokens or raw error text enter the report. Response bodies are inspected in memory only to count decoded UTF-8 bytes and returned rows. These bytes are not wire-transfer sizes. Summed request durations are not elapsed page time. HTTP error responses and transport failures are counted separately. Warm Income & pay→Classes navigation includes the named teacher pay-summary read when it occurs; Auth, health and password-status checks remain excluded.
 
@@ -29,8 +29,9 @@ Wait for the expected UI state and for all observed operation requests/body-read
 Use the reviewed task checkout with existing dependencies and the unchanged built preview on 5175. Select a fresh ignored main-checkout review folder; old packs must not be overwritten. Configuration/code checks are root-owned. The forthcoming evidence note records the exact command, source SHA, dataset mode and checks actually executed.
 
 ```powershell
-pnpm exec vitest run scripts/measure/ops-measurement.test.mjs scripts/review/ops-measurement-evidence.test.mjs apps/web/src/features/operations/pagedRead.test.ts apps/web/src/features/operations/r9Wiring.test.ts
+pnpm exec vitest run scripts/measure/ops-measurement.test.mjs scripts/review/ops-measurement-evidence.test.mjs tests/support/ops-measurement.test.ts apps/web/src/features/operations/pagedRead.test.ts apps/web/src/features/operations/r9Wiring.test.ts
 pnpm exec tsc --noEmit
+node scripts/measure/verify-failure-artifacts.mjs
 $env:OPS_MEASURE_DIR = 'D:/prototype1/review/YYYY-MM-DD_HHMM_ops-measurement'
 pnpm exec playwright test --config playwright.measure.config.ts --workers=1
 $env:REVIEW_DIR = $env:OPS_MEASURE_DIR

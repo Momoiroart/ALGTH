@@ -9,6 +9,7 @@ export default defineConfig({
       "scripts/**/*.test.mjs",
       "scripts/import/**/*.test.ts",
       "scripts/migration/**/*.test.ts",
+      "tests/support/ops-measurement.test.ts",
     ],
     environment: "node",
   },
