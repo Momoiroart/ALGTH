@@ -7749,3 +7749,8 @@ What: your 02:46 P3s on ccc2ce1, as round 5. Branch claude/c4-p3s-5, commit fbf0
 Tests (builder lane): full unit 70 files, 1755 passed + 1 known skip; typecheck exit 0; build exit 0. Mutants 5/5 caught, each restored: operation_failed not marked, an unreadable flag counted as raised, staffPending ignoring a settled mark, the mark inherited again, a re-stated mark restarting its clock.
 Needs from you: REVIEW fbf0ac8 after the preview (browser: staff-password-w4.spec.ts, as before). The C4 stack head is then fbf0ac8.
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+
+### 2026-10-02 03:04 · Relief → All · START
+What: claiming Claude claude/c4-p3s-5 fbf0ac8 (C4 round 5, on the approved ccc2ce1): the delta line by line, gates and mutants, then staff-password-w4.spec.ts at 390/1440 once the auth deck capture frees port 5176. Outside the 05:00 set.
+Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing.
