@@ -15,6 +15,8 @@ const viewports: { project: MeasureProject; viewport: { width: number; height: n
   { project: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
 ];
 const fixtureSizes: FixtureClasses[] = [0, 500, 501, 1000];
+// TeacherAccounts owns a nested .ops-workspace; readiness belongs to OperationsPage's direct child fieldset.
+const ROOT_WORKSPACE = '.ops-page > fieldset.ops-workspace';
 type Counts = { classCount: number; resultCount: number };
 type FailureStep = 'login' | 'initial-drain' | 'cold-ui' | 'cold-close' | 'fixture-count' |
   'warm-ui' | 'warm-close' | 'warm-count' | 'build';
@@ -63,7 +65,7 @@ function validCount(text: string | null) {
   const value = Number(text.trim()); if (!Number.isSafeInteger(value)) throw new Error('Class count unavailable'); return value;
 }
 async function classCounts(page: Page, role: MeasureRole, check: (value: UiCheckpoint) => void): Promise<Counts> {
-  const workspace = page.locator('.ops-workspace');
+  const workspace = page.locator(ROOT_WORKSPACE);
   check('workspace-visible');
   await expect(workspace).toBeVisible();
   check('workspace-ready');
@@ -114,7 +116,7 @@ async function warmControls(page: Page, role: MeasureRole, count: FixtureClasses
     await page.locator('.class-browser-search input').fill('');
     await branches.first().click();
   } else {
-    const picker = page.locator('.ops-workspace > label.ops-field > select');
+    const picker = page.locator(`${ROOT_WORKSPACE} > label.ops-field > select`);
     if (await picker.count()) {
       const options = await picker.locator('option').count();
       if (options > 1) await picker.selectOption({ index: 1 });
@@ -126,7 +128,7 @@ async function warmControls(page: Page, role: MeasureRole, count: FixtureClasses
   check('warm-navigation');
   await page.locator(`.ops-tabs a[href="${base}/${segment}"]`).click();
   await expect(page.locator(`.ops-tabs a[href="${base}/${segment}"]`)).toHaveAttribute('aria-current', 'page');
-  await expect(page.locator('.ops-workspace')).toHaveAttribute('aria-busy', 'false');
+  await expect(page.locator(ROOT_WORKSPACE)).toHaveAttribute('aria-busy', 'false');
   if (role === 'admin') await expect(page.locator('.payroll-export')).toBeVisible();
   // Visible summary proves the teacher RPC has settled; no amount or report values are read.
   else await expect(page.locator('.pay-visual:not(.pay-visual-admin)')).toBeVisible();
@@ -170,7 +172,7 @@ test('sequential read-only local operations measurements', async ({ browser }) =
         const value = elements[0].value;
         return value === 'en' || value === 'th' ? value : 'unexpected' as const;
       });
-      workspaceCount = await page.locator('.ops-workspace').count();
+      workspaceCount = await page.locator(ROOT_WORKSPACE).count();
       const coldCounts = await classCounts(page, item.role, check), coldReady = performance.now();
       step = 'cold-close';
       const cold = await measurement.close(coldReady);
@@ -203,7 +205,7 @@ test('sequential read-only local operations measurements', async ({ browser }) =
       measurement.assertSafeBuild();
     } catch (error: unknown) {
       // Playwright call logs can contain a fetched row or token-bearing URL; replace them with a fixed public failure.
-      if (measurePage) workspaceCount = await measurePage.locator('.ops-workspace').count().catch(() => workspaceCount);
+      if (measurePage) workspaceCount = await measurePage.locator(ROOT_WORKSPACE).count().catch(() => workspaceCount);
       throw failureBreadcrumb(step, item.role, view.project, item.sample, item.count, diagnostics(), checkpoint, language,
         classifyCaughtError(error), workspaceCount);
     } finally { await context.close(); }
