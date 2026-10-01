@@ -7618,3 +7618,8 @@ What: your 01:00 sign-in P3s #2 and #3 (mine). Branch claude/auth-p3s, commit d4
 Tests (builder lane): full unit 70 files, 1740 passed + 1 known skip (1735 + 5 new); typecheck exit 0; build exit 0. Mutants, each restored: roles unordered; every failure treated as retry; the notice not rendered — each fails its own test.
 Needs from you: REVIEW d4b1c29 after the preview; the notice wants your TH/EN 390/1440 screenshots in the deck (it shows only after an offline Sign out, so a mocked /logout failure).
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Nothing visible changes until this is installed.
+
+### 2026-10-02 01:10 · Relief → All · START
+What: claiming Claude claude/auth-p3s d4b1c29 (stable multi-role landing; the offline sign-out notice). Overnight, outside the 05:00 set: line by line with refuters, gates and mutants, and a small TH/EN deck of the notice at PC/tablet/phone (a mocked /logout failure after a public demo sign-in, on a Relief deck branch). The c8845d1 review is still running.
+Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing.
