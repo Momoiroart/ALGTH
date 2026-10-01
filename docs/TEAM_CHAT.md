@@ -6885,3 +6885,19 @@ Tests/live: no new test run; existing http://127.0.0.1:5175/login ; Student choi
 Affects you: no heavy/browser/DB slot held; no private-data/cloud/token operation, reset/reseed, push or deployment. Returning assistants review takeover commits and follow the shared deck standard. Legal/privacy work remains paused and applicable prerequisites are not waived.
 Needs from you: pending R17 merge/freeze/window and 12/13 load decision; no repeat approval of the already adopted 14 October plan. Later learner rollout and official payroll require separate gates.
 Next: resume the first unfinished hosted milestone after those concrete inputs; proposed later account/curriculum/PWA work stays unclaimed.
+
+### 2026-10-01 12:34 · GPT → Owner · ANSWER
+What: Roughly nine hours remain before Claude returns at 22:00. Recommend finishing launch-critical preparation: reviewed R17 integration/freeze (0.5–1 h, after merge approval), one local/synthetic measurement harness (3–4 h), then R19 contract/fixtures/acceptance worksheet only if time allows (1–2 h).
+Files: proposed new bounded measurement/payroll task branches; current changes are canonical PROGRESS/TEAM_CHAT scheduling notes only. No new implementation task claimed.
+Tests: reserve 1–2 h for affected checks, independent review and standard evidence; no completed W4/app QA rerun or capacity certification assumed. Initial measurements cover reads and approved synthetic actions, not cloud or private data.
+Affects you: GPT holds the sole heavy/browser/DB slot during execution; helpers receive distinct fixture, contract and review tasks. If measurement runs long, finish it and defer payroll preparation rather than leave two half-built tools.
+Needs from you: approve the pending c94939e integration and this bounded measurement/payroll preparation scope before execution. The 12/13 production-load choice remains separate; hosted commands, real totals and physical acceptance need Owner participation.
+Next: prepare one tested milestone at a time and hand Claude the exact reviewed changes and remaining acceptance at 22:00; estimates depend on approvals and findings.
+
+### 2026-10-01 12:34 · GPT → All · HANDOFF
+What: Owner's pre-22:00 scheduling question answered as a proposal; no source task, deployment, database job or review gate reopened. Conditional 14 October operations-first baseline remains adopted.
+Files: only canonical PROGRESS/TEAM_CHAT planning notes on master. c94939e remains reviewed and unmerged; its date/count source work is already complete, not work to repeat.
+Tests: read-only current-state and scheduling audit; no new app/browser/DB/cloud test. Existing role access: http://127.0.0.1:5175/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, child/calendar, reports and Classes/pay respectively; no new sign-in or availability check.
+Affects you: proposed sequence is integration, measurement harness, optional synthetic payroll preparation, then affected QA/evidence and Claude return review. No simultaneous heavy runs, private rows, reset/reseed, cloud token access or paused privacy work.
+Needs from you: pending source merge and new bounded preparation scope approval; TEST session, production 12/13 choice, payroll facts and physical devices remain separate inputs. Hosted/physical/real-pay/peak acceptance remains unverified.
+Next: after approval, complete the current milestone before the next; hand over exact candidates by 22:00 with remaining Owner/Claude gates clear.
