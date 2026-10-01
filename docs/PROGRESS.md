@@ -1,5 +1,18 @@
 # Algorithmics Thailand progress
 
+## Current delivery checkpoint — 2026-10-01 23:47 Bangkok
+
+| GPT task | Source head awaiting Relief review | Builder evidence |
+| --- | --- | --- |
+| Separate boss-preview build and Owner setup/account guides | `gpt/boss-preview` / `6e41a67` | 13 focused tests, typecheck/build, synthetic 52-file bundle scan pass; later commits only align instructions |
+| Block duplicate/unpriced payroll exports; precision/time order and EN/TH warning | `gpt/payroll-export-guards` / `87a4b0c` | 45 affected tests, typecheck/build pass |
+| Isolate move-session audit assertions from retained history | `gpt/move-session-test-state` / `0ad9a71` | SQL parse and AST preservation checks pass; 46 expectations unchanged; no DB run |
+| Cursor paging for operations/calendar and compound keys | `gpt/ops-keyset-pagination` / `b98c319` | 56 affected tests, typecheck/build pass; real PostgREST/browser gate remains with Relief |
+
+**Still required for the preview:** Relief's release review/replay of GPT `6e41a67` and Claude's combined learner/content `46e8ce1`; Owner merge and full release SHA; Owner-run separate cloud setup tonight with agents paused; fictional account setup; Relief hosted four-role/device evidence and the private boss account card. No hosted URL, new review deck or cloud changes are claimed. Payroll/test/paging branches are separate follow-ups, not automatically part of the preview freeze. Keyset reads avoid offset drift but do not provide an atomic database snapshot. Full POSN follows the working preview.
+
+**Local inspection remains unchanged:** http://127.0.0.1:5175/login — Student choice `demo.student.ready`; Parent, teacher or admin choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect home/map, linked child/calendar, teacher classes/reports/local income, admin classes/approvals/pay. No fresh sign-ins or installed candidates are claimed. Existing gallery http://127.0.0.1:5181/ and guide/presentation http://127.0.0.1:5181/2026-10-01_1258_user-manual-update/index.html remain dated local evidence. Earlier entry clock-label estimates are corrected in TEAM_CHAT; this checkpoint uses the UTC clock.
+
 ## Accelerated preview option — Owner requests noon, 2 October 2026
 
 - **Direct approval received at 22:51:** Owner approved GPT B1–B3 with a separate preview and confirmed cloud-session availability tonight. GPT started `gpt/boss-preview` in `.worktrees/gpt-boss-preview` from `d6ba372` for preview-specific build configuration, account/operations setup and release instructions. Earlier pending-approval/backend ambiguity statements below are now historical; no cloud command or deployment has occurred.
