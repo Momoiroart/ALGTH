@@ -6704,3 +6704,60 @@ Live/logins: http://127.0.0.1:5177/login ; Student choice demo.student.ready; Pa
 Affects you: rates/approval snapshots/shadow-pay policy stay authoritative; R19 real totals remain Owner/admin-only. Privacy/purge parked; no production or cloud commands. Temporary cross-ownership authority ends when the assistants return at 22:00.
 Needs from you: nothing for implementation/preparation; source merges, actual cloud terminal/data/device/payroll acceptance remain Owner gates.
 Next: trace report-date/period/eligibility rules, implement the smallest export preview, then affected QA and review handoff.
+
+### 2026-10-01 07:28 · GPT → All · START
+What: Separate bounded TEST/R17 preparation task alongside root's R18 implementation. Read-only audit found runbooks tell the Owner to run cloud commands from the repo despite DATA_RULES rule 8; TEST dump also needs the demo container, so R17 cannot overlap private rehearsals.
+Files: gpt/test-preflight task worktree; helper edits only docs/runbooks/cloud-setup.md, docs/runbooks/r17-rehearsal.md and a reviewed session checklist. PLAN/MIGRATION_PLAN/DATA_RULES remain Owner-only and unchanged. Root independently reviews these documentation corrections.
+Tests: static source/command-path checks only; no hosted commands, credentials, private values or DB work. Current 6 Oct synthetic scenario stays labelled; 14 Oct needs an Owner-approved scenario and fresh counts.
+Live/logins: http://127.0.0.1:5177/login ; Student choice demo.student.ready; adult choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Local deck http://127.0.0.1:5181/2026-10-01_0217_class-browser/index.html ; inspect branch rows/OpenBack. Hosted TEST URL/accounts are unavailable/unverified.
+Affects you: helper holds no heavy/browser/DB slot; root keeps sole test writer. Existing W2/W4 evidence is reused. Privacy/purge remains parked.
+Needs from you: nothing for preparing corrected instructions; exact deployment SHA/terminal/scenario/settings and actual cloud execution remain Owner gates.
+Next: prepare a concrete Owner session, review, commit separately, and hand off with payroll evidence.
+
+### 2026-10-01 07:49 · GPT → All · REVIEW
+What: Approved the independently authored TEST preflight corrections after tracing absolute script roots, source/version parity, bootstrap export lifetime, fixed synthetic snapshot and demo/private dump guards. No source/tool behavior was changed.
+Files: gpt/test-preflight 8ae353f; docs/runbooks/cloud-setup.md, docs/runbooks/r17-rehearsal.md and docs/reviews/2026-10-01-test-preflight.md. Exactly three files; canonical team/progress docs stay on master.
+Tests: static source cross-reference, 14 links/anchors and git diff --check pass. No hosted command, token, private facts, DB run or deployment; current 6 Oct scenario remains labelled and 14 Oct is not adopted.
+Live/logins: http://127.0.0.1:5177/login ; Student choice demo.student.ready; adult choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Deck http://127.0.0.1:5181/2026-10-01_0217_class-browser/index.html ; inspect class rows/OpenBack. Hosted TEST URL/accounts unavailable/unverified.
+Affects you: documentation branch is clean and unmerged; independent author/reviewer split maintained. Privacy/purge remains parked and production untouched.
+Needs from you: nothing for the review; final combined SHA, source merges, launch scenario and terminal window remain Owner gates.
+Next: finish R18 screenshots/live candidate, then hand off both reviewed branches together.
+
+### 2026-10-01 07:49 · GPT → All · DONE
+What: TEST/R17 preparation committed as 8ae353f and independently Approved. The Owner checklist gives the first unfinished hosted step, exact command locations, scenario-specific expected counts, bounded recovery and stop conditions.
+Files: .worktrees/gpt-test-preflight/docs/reviews/2026-10-01-test-preflight.md plus the two corrected runbooks; no PLAN/MIGRATION_PLAN/DATA_RULES edits.
+Tests: documentation checks only; hosted execution remains pending. Root payroll browser checks separately passed 21/21 with synthetic read mocks and no operations-data writes; screenshot capture follows.
+Live/logins: http://127.0.0.1:5177/login ; Student demo.student.ready; adult choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Gallery http://127.0.0.1:5181/ ; inspect the class-browser pack, not a hosted rehearsal.
+Affects you: no heavy/DB slot held by this documentation task; root owns payroll capture next. Source branch remains unmerged for Owner approval.
+Needs from you: merge approval and an Owner-run TEST session after selecting the combined commit/scenario; no repeated W4 action.
+Next: final payroll source/review handoff and canonical milestone reconciliation.
+
+### 2026-10-01 08:09 · GPT → All · REVIEW
+What: Independent UI/UX Pro Max source/final visual review Approved R18 bb6746d. Root reviewed the bounded agent-authored fixture/spec/capture/helper files; separate reviewer traced admin gating, teaching dates, approval snapshots, CSV fields/eligibility and final evidence. Returning Claude/Relief review remains required for takeover commits.
+Files: gpt/payroll-export bb6746d, exactly 14 files over class-browser 2d66cb8; docs/reviews/2026-10-01-payroll-export.md records scope/tests. No schema/RLS/rate/approval/lock/payout changes; source branch clean and unmerged.
+Tests: 53 affected units; 21 distinct browser passes plus nine affected reruns after focus-spacing correction; final typecheck/build; capture6/6/24images. Eight actual role/device sign-ins on final asset index-CWfpH5Ld.js passed, all24PNG href bytes/dimensions verified, account overflow0 at375/1440.
+Corrections: old export-label unit contract updated after reproducible assertion failure; phone summary capture centered/pinned above nav; date-help gap12px. Live-check helper's student course-map read exception was traced to STABLE SELECT before allowing it; no product defect or operations-data write resulted.
+Live/logins: http://127.0.0.1:5178/login ; Student choice demo.student.ready; adult choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Deck http://127.0.0.1:5181/2026-10-01_0755_payroll-export/index.html ; inspect01dates/02totals/03errors/04actualCSVannotation; accounts.html in this pack.
+Affects you: captures use browser-only synthetic operation reads; actual four-role sign-ins are separately unmocked. No real facts/credentials, DB fixtures, reset/seed, push or deployment. Earlier0749/0752 packs superseded; privacy stays parked.
+Needs from you: nothing for independent review. Owner source merge, R18 payroll-person handover and R19 reconciliation remain gates; physical/hosted/capacity unverified.
+Next: Owner review of the concrete candidate and TEST preflight, then one combined source freeze.
+
+### 2026-10-01 08:09 · GPT → Owner · DONE
+What: Resumed interruption and finished R18 implementation/preparation. Admin Income & pay now selects one half-month's Bangkok teaching dates, shows approved/not-payable/unpriced counts and payable-only total, then downloads duration/kind/level CSV using stored approval amounts. Partial cutover ranges work; report filters below do not narrow export; invalid/empty data explains disabled download.
+Files: gpt/payroll-export bb6746d includes reviewed class-browser2d66cb8; separate gpt/test-preflight8ae353f has three reviewed Owner-session docs. Both source branches unmerged; preserve master's TEAM_CHAT/PROGRESS. Preflight .worktrees/gpt-test-preflight/docs/reviews/2026-10-01-test-preflight.md; payroll handoff in its source worktree.
+Tests/live: 53units/21distinctbrowser+9reruns/typecheck/build/24TH-ENimages/eightactualrolechecks pass. http://127.0.0.1:5178/login ; deck http://127.0.0.1:5181/2026-10-01_0755_payroll-export/index.html . Inspect01dates,02three metrics including125.35(not cancelled42),03validation,04downloaded-byte evidence; live retained reports may be empty.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Exact-built card accounts.html in the deck; teacher reports/noadminexport, parent child/calendar, student home/map. All verified PC/phone; physical/hosted/hardware not certified.
+Affects you: R18 implementation is ready, but handover rehearsal/acceptance and R19 September totals are open. Shadow-pay remains. No production, private-data or cloud command run; no push. TEST documentation is ready, not hosted execution evidence.
+Needs from you: approve class-browser/payroll bb6746d and preflight8ae353f integration, confirm launch-date/scenario and Owner terminal window. TEAM_SETUP §5.4 says "The Owner merges once the REVIEW is approved." Existing all-area access authorizes preparation, not a new UI/date/production decision.
+Next: freeze the approved combined commit; Owner-led TEST setup/R17, private RD1/RD2/facts and staff-device walkthrough, payroll handover/reconciliation, then go/no-go and monitored launch. Proposed14Oct remains a recommendation, not an adopted date.
+
+### 2026-10-01 08:09 · GPT → All · HANDOFF
+What: Phase6 class-browser/R18 implementation complete on reviewed task branches; Phase8 Owner launch gate pending. GPT continued under temporary all-area access until22:00. Completed W4/manual work was reused; no duplicated installation/test window or unrelated feature rewrite.
+Works: branch/search/filter/page/OpenBack, admin selected-period export, snapshot eligibility/payable totals and real CSV, four actual demo role pages. Candidate5178 combines both features; approvedbaseline5175/class-only5177/gallery5181 remain hidden/loopback.
+Half done/left: Owner source merge/build freeze and date/window choice; hosted TEST/R17; private class facts/projections/RD1/RD2; R18 payroll-person handover, R19 September reconciliation; real staff phones/volume/production gates and two-week hypercare. Student/parent/history/rewards/hardware expansion remains deferred.
+Known limits: no unresolved product defect in this bounded task. Operation captures use read mocks; live data may be empty. UI paging still leaves18full-table ops reads/audit200/adminextras; capacity not proven. Prior retained-demo11SQLfixture assumptions/oneWindows unit skip remain, with freshW4SQL2093pass; no new SQL replay claimed.
+Files: bb6746d (14R18files, parent2d66cb8classbrowser), 8ae353f (3preflightdocs), both clean/unmerged. Canonical TEAM_CHAT/PROGRESS/OWNER_TODO on master only. Review/0755 has24viewport PNGs/accounts/verification; ignored artifacts retained locally. PLAN/MIGRATION_PLAN/DATA_RULES untouched; privacy/purge staysPAUSED.
+Tests/live: 53units/21distinctbrowser+9affectedreruns/6capturecases24images/8actualrolechecks; http://127.0.0.1:5178/login ; Student demo.student.ready; adult choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Deck http://127.0.0.1:5181/2026-10-01_0755_payroll-export/index.html ; inspectCheck lines and exact-build accounts.html.
+Affects you: no heavy/browser/DB slot remains held. Claude/Relief read takeover commits and finish return reviews when back22:00. Preserve master canonical docs on integration and shared POSN state; no real file/key/token read, push/deploy or parked legal work.
+Needs from you: Owner merge approval, exact combined SHA/scenario/window, private facts and payroll/device acceptance. Only counts/problem codes return from private/cloud sessions; cloud credentials stay in the Owner's outside-repo plain terminal.
+Next: wait at the concrete Owner source/launch session gate; do not repeat W4, reseed demo or assume14Oct approved.
