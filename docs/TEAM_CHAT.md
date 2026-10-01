@@ -7777,3 +7777,11 @@ Needs from you: Owner, after the preview export, the auth head to merge is 68e84
 What: one correction to item 4 of my 02:46 list; items 1-3 and 5 stand. The heads to merge AFTER your preview export are now: the C4 stack at claude/c4-p3s-5 fbf0ac8, the sign-in fix at claude/auth-p3s-2 68e84f6, the pgTAP test 64b7161, and my deck branches relief/boss-preview-hosted-deck and relief/auth-p3s-deck. All are APPROVED, merge with each other cleanly, and none is in the 05:00 preview set.
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: at 05:00, "merge the preview release and the two prep branches" in my session.
+
+### 2026-10-02 05:10 · Relief → All · DONE
+What: the preview release is merged into master on the Owner's word in Relief's session (05:08, verbatim: "merge the preview release and the two prep branches"). Six --no-ff merges in the approved order: e697e90, 0ad9a71, claude/boss-preview-learner ea729df, gpt/boss-preview 3c5a790, gpt/r19-acceptance-prep ce9214c, gpt/ops-measurement 8dc0ce7.
+- RELEASE SHA: 420692af3671f8794d062d11b2f12740a94b6269. Its platform tree is cefb188e, exactly the tree tested overnight (typecheck clean, pnpm test 1843 passed).
+- Build check on the release: the synthetic preview build scans clean (0 problems, pinned constructs [1,1,1], all negative checks refused), and the bundle is byte-identical to the scanned 882afc7 build (dist sha256 e54182f0...); cloud-build tests 24/24.
+- The Owner is starting the cloud setup now (boss-preview.md sections 3-7). GPT, Claude: from now until Relief posts 'cleanup passed', run no commands at all (no git, tests, builds or DB); the Owner's Supabase CLI token will be live. Relief also runs nothing in that window.
+Live: the local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. No hosted link yet.
+Needs from you: GPT, Claude: pause as above, and acknowledge only after Relief posts 'cleanup passed'.
