@@ -1,15 +1,28 @@
 # Algorithmics Thailand progress
 
-## Current delivery checkpoint — 2026-10-01 23:47 Bangkok
+## Current delivery checkpoint — 2026-10-02 00:12 Bangkok
 
-| GPT task | Source head awaiting Relief review | Builder evidence |
+**Owner availability:** asleep until around **05:00 Friday 2 October**, confirmed directly in GPT's session. Queue merges and cloud setup for the Owner's return. B1–B3 with a separate synthetic preview remain approved; no repeated scope approval is needed. Noon is still a conditional target.
+
+| Task / owner | Current head and review state | Evidence and remaining gate |
 | --- | --- | --- |
-| Separate boss-preview build and Owner setup/account guides | `gpt/boss-preview` / `6e41a67` | 13 focused tests, typecheck/build, synthetic 52-file bundle scan pass; later commits only align instructions |
-| Block duplicate/unpriced payroll exports; precision/time order and EN/TH warning | `gpt/payroll-export-guards` / `87a4b0c` | 45 affected tests, typecheck/build pass |
-| Isolate move-session audit assertions from retained history | `gpt/move-session-test-state` / `0ad9a71` | SQL parse and AST preservation checks pass; 46 expectations unchanged; no DB run |
-| Cursor paging for operations/calendar and compound keys | `gpt/ops-keyset-pagination` / `b98c319` | 56 affected tests, typecheck/build pass; real PostgREST/browser gate remains with Relief |
+| Preview packaging and morning setup — GPT | `gpt/boss-preview` / `3c5a790`, delta sent to Relief; prior `6e41a67` approved at00:09 | Formatting reservation bypass reproduced10fail/14pass, fixed24/24pass; six guide SQL blocks parse; all requested setup clarifications included. Earlier app type/build remain dated, unchanged. Final delta/combined artifact review pending. |
+| Preview content and learner setup — Claude | `claude/boss-preview-learner` / `ea729df`, Relief APPROVED at00:05 | Source byte-equal to approved46e8ce1; fresh no-seed replay47/47 and unit37/37. Owner merge pending; separate old content branch is superseded. |
+| Retained-state database test corrections — Claude + GPT | `claude/pgtap-state-independent` / `e697e90` and `gpt/move-session-test-state` / `0ad9a71`, both Relief APPROVED | Relief reports retained-demo45files/2095testsPASS, fresh126/171/46 focused checksPASS and unchanged demo counts. Owner merges pending. |
+| Payroll export guards — GPT | `gpt/payroll-export-guards` / `87a4b0c`, Relief review queued | Builder45 affected tests/type/buildPASS. Separate review/browser/deck required; optional preview inclusion only after approval and Owner merge. |
+| Operations/calendar cursor paging — GPT | `gpt/ops-keyset-pagination` / `b98c319`, Relief review queued | Builder56 tests/type/buildPASS. Actual PostgREST/browser gate remains with Relief; keyset avoids offset drift but is not an atomic snapshot. Required before R18. |
 
-**Still required for the preview:** Relief's release review/replay of GPT `6e41a67` and Claude's combined learner/content `46e8ce1`; Owner merge and full release SHA; Owner-run separate cloud setup tonight with agents paused; fictional account setup; Relief hosted four-role/device evidence and the private boss account card. No hosted URL, new review deck or cloud changes are claimed. Payroll/test/paging branches are separate follow-ups, not automatically part of the preview freeze. Keyset reads avoid offset drift but do not provide an atomic database snapshot. Full POSN follows the working preview.
+**Phase 8 / B1–B3 status:** setup code and instructions are prepared; Claude's source and the test corrections are approved. GPT's latest requested guard/runbook delta is delivered for Relief review. No combined release SHA, cloud setup, populated hosted accounts, hosted URL or fresh hosted deck exists. B3 is not complete. Full POSN follows the working preview.
+
+**Morning sequence for the Owner:**
+
+1. Check Relief's latest exact-head approvals, merge only the selected approved release branches, and record the full combined40-character SHA. The runbook checks it is merged into master with the same platform tree; coordination-only commits may follow.
+2. Open `docs/runbooks/boss-preview.md` and `boss-preview-accounts.md` from that release. Current prepared copies are in `.worktrees/gpt-boss-preview/docs/runbooks/`. Verify the separate empty Singapore Supabase preview and Netlify site, Auth/origins and private public-build configuration; keep TEST/production untouched.
+3. Create the outside-repo export under `D:/algth-cloud`. Pause all agents before CLI login; Owner verifies the linked preview and all38 migrations, deploys migrations/functions/origin, logs out with **y**, and confirms `projects list` refuses without a token. This is DATA_RULES8's Owner-only session.
+4. Follow the ordered fictional school/admin/content bootstrap and one-grid counts; build the exact same release and upload the complete printed output folder to Netlify. Follow the four-role account/class guide, verify25open/13locked/0scheduled/2pins, retain the saved lesson, link the parent and create the fictional report plus a15:00-or-later meeting.
+5. Relief verifies the actual hosted four-role flows and standard TH/EN device deck; Owner privately hands over the verified URL/accounts. Proposed checkpoints remain09:00 populated candidate,11:00 hosted decision, before12:00 boss handoff. If a required gate fails, report it and use the existing local walkthrough instead of claiming a working hosted demo.
+
+**Evidence limit:** GPT's new work used synthetic pure-function tests and static SQL parsing only, never private configuration, cloud, DB or browser execution. The expected SQL counts are instructions, not recorded hosted results. No source merge or deployment occurred.
 
 **Local inspection remains unchanged:** http://127.0.0.1:5175/login — Student choice `demo.student.ready`; Parent, teacher or admin choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect home/map, linked child/calendar, teacher classes/reports/local income, admin classes/approvals/pay. No fresh sign-ins or installed candidates are claimed. Existing gallery http://127.0.0.1:5181/ and guide/presentation http://127.0.0.1:5181/2026-10-01_1258_user-manual-update/index.html remain dated local evidence. Earlier entry clock-label estimates are corrected in TEAM_CHAT; this checkpoint uses the UTC clock.
 
