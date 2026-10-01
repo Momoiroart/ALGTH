@@ -22,19 +22,23 @@ type UiCheckpoint = 'none' | 'cold-begin' | 'cold-navigation' | 'workspace-visib
   'admin-browser' | 'admin-total-read' | 'admin-total-parse' | 'admin-range-read' | 'admin-range-parse' | 'admin-rows' |
   'teacher-picker' | 'teacher-heading' | 'teacher-no-classes' | 'admin-branch-count' | 'warm-navigation';
 type Language = 'en' | 'th' | 'unavailable' | 'unexpected';
+type ClassifiedError = 'strict-locator' | 'wrong-locator' | 'missing-matcher' | 'timeout' | 'other';
 const uiCheckpoints: readonly UiCheckpoint[] = ['none', 'cold-begin', 'cold-navigation', 'workspace-visible', 'workspace-ready', 'workspace-enabled',
   'admin-browser', 'admin-total-read', 'admin-total-parse', 'admin-range-read', 'admin-range-parse', 'admin-rows',
   'teacher-picker', 'teacher-heading', 'teacher-no-classes', 'admin-branch-count', 'warm-navigation'];
 const failureSteps: readonly FailureStep[] = ['login', 'initial-drain', 'cold-ui', 'cold-close', 'fixture-count',
   'warm-ui', 'warm-close', 'warm-count', 'build'];
 function failureBreadcrumb(step: FailureStep, role: MeasureRole, project: MeasureProject, sample: 1 | 2,
-  count: FixtureClasses | null, diagnostics: MeasurementDiagnostics, checkpoint: UiCheckpoint, language: Language) {
+  count: FixtureClasses | null, diagnostics: MeasurementDiagnostics, checkpoint: UiCheckpoint, language: Language,
+  classifiedError: ClassifiedError, workspaceCount: number) {
   if (!failureSteps.includes(step) || !['admin', 'teacher'].includes(role) || !['desktop', 'phone'].includes(project) ||
       ![1, 2].includes(sample) || ![null, 0, 500, 501, 1000].includes(count) || !uiCheckpoints.includes(checkpoint) ||
-      !['en', 'th', 'unavailable', 'unexpected'].includes(language)) return new Error('Operations measurement failed');
+      !['en', 'th', 'unavailable', 'unexpected'].includes(language) ||
+      !['strict-locator', 'wrong-locator', 'missing-matcher', 'timeout', 'other'].includes(classifiedError)) return new Error('Operations measurement failed');
   const number = (value: number) => Number.isSafeInteger(value) && value >= 0 ? value : 0;
   // Every label is a fixed enum and every diagnostic is a count. Never interpolate the caught exception.
-  return new Error(`Operations measurement failed: step=${step}; uiCheck=${checkpoint}; language=${language}; role=${role}; project=${project}; sample=${sample}; ` +
+  return new Error(`Operations measurement failed: step=${step}; uiCheck=${checkpoint}; language=${language}; errorKind=${classifiedError}; ` +
+    `workspaceCount=${number(workspaceCount)}; role=${role}; project=${project}; sample=${sample}; ` +
     `fixture=${count === null ? 'actual' : count}; forbidden=${number(diagnostics.forbiddenAttempts)}; ` +
     `routePending=${number(diagnostics.routePromises)}; measuredPending=${number(diagnostics.measuredRequests)}; ` +
     `collectorPending=${number(diagnostics.collectorPending)}; internal=${number(diagnostics.internalFailures)}; pageErrors=${number(diagnostics.pageErrors)}; ` +
@@ -43,6 +47,15 @@ function failureBreadcrumb(step: FailureStep, role: MeasureRole, project: Measur
     `refusalRestShape=${number(diagnostics.refusals['rest-shape'])}; refusalAuthShape=${number(diagnostics.refusals['auth-shape'])}; ` +
     `refusalOtherOrigin=${number(diagnostics.refusals['other-origin'])}; refusalRedirect=${number(diagnostics.refusals.redirect)}; ` +
     `refusalUnexpectedPath=${number(diagnostics.refusals['unexpected-path'])}`);
+}
+function classifyCaughtError(error: unknown): ClassifiedError {
+  // Read only for fixed Boolean classification; never forward, serialize or print message/name/stack.
+  const message = error instanceof Error ? error.message : '';
+  if (message.includes('strict mode violation')) return 'strict-locator';
+  if (message.includes('can be only used with Locator object')) return 'wrong-locator';
+  if (message.includes('is not a function') || message.includes('Invalid Chai property') || message.includes('Unknown matcher')) return 'missing-matcher';
+  if ((error instanceof Error && error.name === 'TimeoutError') || /\b(?:Timeout|Timed out|timeout)\b/.test(message)) return 'timeout';
+  return 'other';
 }
 
 function validCount(text: string | null) {
@@ -135,10 +148,12 @@ test('sequential read-only local operations measurements', async ({ browser }) =
       hasTouch: view.hasTouch, serviceWorkers: 'block', acceptDownloads: false });
     let step: FailureStep = 'login';
     let checkpoint: UiCheckpoint = 'none', language: Language = 'unavailable';
+    let workspaceCount = 0, measurePage: Page | null = null;
     const check = (value: UiCheckpoint) => { checkpoint = value; };
     let diagnostics = emptyMeasurementDiagnostics;
     try {
       const measurement = await installMeasurement(context, tools, item.role, item.count), page = await context.newPage();
+      measurePage = page;
       diagnostics = measurement.diagnostics;
       await loginPayroll(page, 'en', item.role);
       // Sign-in lands on SchoolOverview, which preloads OpsData; it is not the Classes workspace.
@@ -155,6 +170,7 @@ test('sequential read-only local operations measurements', async ({ browser }) =
         const value = elements[0].value;
         return value === 'en' || value === 'th' ? value : 'unexpected' as const;
       });
+      workspaceCount = await page.locator('.ops-workspace').count();
       const coldCounts = await classCounts(page, item.role, check), coldReady = performance.now();
       step = 'cold-close';
       const cold = await measurement.close(coldReady);
@@ -185,9 +201,11 @@ test('sequential read-only local operations measurements', async ({ browser }) =
       samples.push({ ...metadata, phase: 'warm-navigation', ...warmCounts, ...warm });
       step = 'build';
       measurement.assertSafeBuild();
-    } catch {
+    } catch (error: unknown) {
       // Playwright call logs can contain a fetched row or token-bearing URL; replace them with a fixed public failure.
-      throw failureBreadcrumb(step, item.role, view.project, item.sample, item.count, diagnostics(), checkpoint, language);
+      if (measurePage) workspaceCount = await measurePage.locator('.ops-workspace').count().catch(() => workspaceCount);
+      throw failureBreadcrumb(step, item.role, view.project, item.sample, item.count, diagnostics(), checkpoint, language,
+        classifyCaughtError(error), workspaceCount);
     } finally { await context.close(); }
   }
   expect(samples).toHaveLength(32);
