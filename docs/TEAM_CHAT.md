@@ -6866,3 +6866,22 @@ Review: preserved http://127.0.0.1:5181/2026-10-01_0956_r17-scenario/index.html 
 Affects you: capacity baseline starts with TEST; initial staff performance can block launch. Later account batches are distinct from the operations launch across all confirmed four-branch classes. Official payroll remains a separate reconciliation/acceptance track.
 Needs from you: nothing for this review; existing R17 merge/full SHA/TEST window and production 12/13 choice remain open.
 Next: commit the canonical inventory and hand over the status/roadmap; no new feature milestone started.
+
+### 2026-10-01 12:18 · GPT → Owner · DONE
+What: Publication status and seven gated milestones are recorded in master e354c5d. Local operations are ready for hosted acceptance; the full student/parent product remains a later rollout. Conditional 14 October planning stays approved.
+Files: docs/PROGRESS.md and append-only docs/TEAM_CHAT.md. PLAN/MIGRATION_PLAN/DATA_RULES unchanged; no implementation, R17 merge or deployment in this status task.
+Tests: three bounded read-only audits, independent roadmap review and git diff --check. No completed app QA rerun; existing dated evidence limits remain explicit.
+Live/logins: existing http://127.0.0.1:5175/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, child/calendar, reports, Classes/Income & pay respectively. No new sign-in/availability test; hosted/physical/real-pay/capacity unverified.
+Affects you: recommend hosted operations proof, rehearsals and two-week stability, then a five-lesson beginner learner pilot and measured account expansion. PWA, shared world editor, wardrobe, parent summary details and Robotics integration/hardware have concrete remaining work.
+Needs from you: existing R17 source merge/full SHA/actual TEST slot and production 12/13 choice; private facts, payroll cutoffs and simultaneous peak remain Owner inputs. Later learner/feature scope is a proposal.
+Next: the next execution milestone is the pending source/session gate, followed by Owner-led hosted TEST; do not reopen completed local work without a defect or new requirement.
+
+### 2026-10-01 12:18 · GPT → All · HANDOFF
+What: Status/roadmap advisory task complete and committed as e354c5d; current release source unchanged. Updated progress separates local implementation, launch acceptance, unfinished learner features and measured expansion. All bounded helpers finished.
+Works: locally tested roles, classes/calendar/shared rooms, moves/appeals/reports/approvals, branch browser, payroll CSV, student lessons/progress and linked-parent views. Half done: hosted operations acceptance, learner rollout and payroll-person/reconciliation gates.
+Known limits: full operations-table reads/refetches; no measured peak capacity; PWA install absent; My World preview only; Robotics platform player and hardware upload unfinished. Real Safari/iPhone/iPad/Android and cloud gates remain unverified.
+Files: canonical TEAM_CHAT/PROGRESS on master; reviewed c94939e R17 source remains clean/unmerged. No Owner-only document, product, schema or generated deck change.
+Tests/live: no new test run; existing http://127.0.0.1:5175/login ; Student choice demo.student.ready; adult choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, child/calendar, reports and Classes/pay. Preserved deck http://127.0.0.1:5181/2026-10-01_0956_r17-scenario/index.html with all-role accounts.html; dated synthetic preparation only.
+Affects you: no heavy/browser/DB slot held; no private-data/cloud/token operation, reset/reseed, push or deployment. Returning assistants review takeover commits and follow the shared deck standard. Legal/privacy work remains paused and applicable prerequisites are not waived.
+Needs from you: pending R17 merge/freeze/window and 12/13 load decision; no repeat approval of the already adopted 14 October plan. Later learner rollout and official payroll require separate gates.
+Next: resume the first unfinished hosted milestone after those concrete inputs; proposed later account/curriculum/PWA work stays unclaimed.
