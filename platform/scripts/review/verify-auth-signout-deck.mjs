@@ -113,7 +113,7 @@ const roles = [
   { role: 'Teacher', choice: 'Parent, teacher or admin', label: 'Email', identifier: 'demo.teacher.a@example.test', home: '/teach',
     inspect: 'The pictured flow. On the teacher home open the browser tools (F12), block requests matching */auth/v1/logout* (More tools → Network request blocking), then press Sign out: the sign-in page shows the lilac notice (pictures 01). Remove the block and sign in again: the notice is gone (02). Sign out again with the server reachable: no notice (03). DevTools “Offline” also fails the request, but the dev server may reload the page when it reconnects, which removes the notice.' },
   { role: 'Admin', choice: 'Parent, teacher or admin', label: 'Email', identifier: 'demo.admin.a@example.test', home: '/admin',
-    inspect: 'Admin home. The same Sign out control, so the same notice appears when the sign-out request fails; not pictured for this role.' },
+    inspect: 'Admin home. It has the same Sign out control as the teacher, so a failed sign-out request should give the same notice; not pictured or tested for this role.' },
 ];
 const roleSummary = role => { const done = roleRecords.filter(check => check.role === role.toLowerCase()); return `Signed in on this server on ${done.map(check => check.device === 'desktop' ? 'PC 1440×900' : 'phone 390×844').join(' and ')} (lands on ${done[0].finalPath}).`; };
 const cards = roles.map(actor => `<section class="card"><h2>${escape(actor.role)}</h2><p>Choice: <b>${escape(actor.choice)}</b></p><p>${escape(actor.label)}: <strong class="value">${escape(actor.identifier)}</strong></p><p>Password: <strong class="value">${escape(password)}</strong></p><p>${escape(actor.inspect)}</p><p><small>${escape(roleSummary(actor.role))}</small></p></section>`).join('\n');
