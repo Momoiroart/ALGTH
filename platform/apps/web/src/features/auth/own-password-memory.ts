@@ -16,9 +16,12 @@ import type { PendingOwnChange } from './password';
  *   signed in, so time cannot make it wrong — and is kept until the next Save tests it, however long the wait. It is
  *   still dropped at sign-out, when another person's session loads, and by a reload (the form is never stored, and
  *   the marker alone cannot restore it: after a reload past the hour a forced teacher types the boxes again, and a
- *   card that no longer matches sends them to an admin — the documented residual). A Save that tests it and still
- *   cannot confirm it (no reply) keeps it again WITH the mark: nothing learned since says the password stopped
- *   working. The test itself settles it otherwise: a password that no longer signs in makes the boxes a new change.
+ *   card that no longer matches sends them to an admin — the documented residual). A Save that tests THAT kept form
+ *   and still cannot confirm it (no reply) keeps it again WITH the mark: nothing learned since says the password
+ *   stopped working. The marks follow the kept object, not equal values (Relief's 00:44 P3 #4): boxes typed equal to
+ *   it are a new form, which the same Save may just have shown stale, so they start without a mark.
+ * - `unrecorded` (Relief's 00:44 P3 #5): a change that reached Auth but is not recorded yet keeps that mark the same
+ *   way, so the next Save sends the recording resend even when the flag already reads false.
  * - Only the person signed in now can have a form kept: a Save that ends after that person signed out, or after another
  *   person's session loaded (another tab, or auth-js dropping the session), keeps nothing (review of 3c59802).
  * Storage can be missing or throw (a private window, blocked site data): every access is guarded, and the in-memory
@@ -36,7 +39,10 @@ let signedInNow: string | null | undefined;
  * `knownWorks` form, which waits for the next Save however long (Relief's 18:36 P3 #3). */
 export function readUnconfirmed(now = Date.now()): PendingOwnChange | null {
   if (unconfirmed && !unconfirmed.knownWorks && !(now - unconfirmed.at < OWN_PASSWORD_MEMORY_MS)) unconfirmed = null;
-  return unconfirmed ? { userId: unconfirmed.userId, form: unconfirmed.form, ...(unconfirmed.knownWorks ? { knownWorks: true } : {}) } : null;
+  return unconfirmed ? {
+    userId: unconfirmed.userId, form: unconfirmed.form,
+    ...(unconfirmed.knownWorks ? { knownWorks: true } : {}), ...(unconfirmed.unrecorded ? { unrecorded: true } : {}),
+  } : null;
 }
 
 /** The reload marker, if it is younger than OWN_PASSWORD_MEMORY_MS (its "type the same passwords again" also needs the
@@ -64,11 +70,14 @@ export function rememberUnconfirmed(pending: PendingOwnChange | null, forced: bo
   const kept = unconfirmed;
   const same = kept !== null && kept.userId === pending.userId && kept.form.current === pending.form.current && kept.form.password === pending.form.password;
   const at = same ? kept.at : now;
-  // A knownWorks form (Relief's 18:36 P3 #3) is kept whatever its age. Its mark stays when the same form is kept
-  // again (a later Save that could not reach the server learned nothing against it); a different form starts fresh.
-  const knownWorks = pending.knownWorks === true || (same && kept.knownWorks === true);
+  // A knownWorks form (Relief's 18:36 P3 #3) is kept whatever its age. Its marks stay only when the kept form object
+  // itself is kept again (a later Save that tested it and could not reach the server learned nothing against it);
+  // equal boxes typed anew are a different object and start without marks (Relief's 00:44 P3 #4).
+  const again = kept !== null && kept.userId === pending.userId && kept.form === pending.form;
+  const knownWorks = pending.knownWorks === true || (again && kept.knownWorks === true);
+  const unrecorded = pending.unrecorded === true || (again && kept.unrecorded === true);
   if (!knownWorks && !(now - at < OWN_PASSWORD_MEMORY_MS)) { unconfirmed = null; forgetReloadMarker(); return; }
-  unconfirmed = { userId: pending.userId, form: pending.form, ...(knownWorks ? { knownWorks: true } : {}), at };
+  unconfirmed = { userId: pending.userId, form: pending.form, ...(knownWorks ? { knownWorks: true } : {}), ...(unrecorded ? { unrecorded: true } : {}), at };
   try { window.sessionStorage.setItem(RELOAD_MARKER, JSON.stringify({ userId: pending.userId, at, forced })); } catch { /* memory only */ }
 }
 
@@ -77,6 +86,12 @@ export function rememberUnconfirmed(pending: PendingOwnChange | null, forced: bo
 export function forgetOwnPasswordMemory(signedIn: string | null) {
   signedInNow = signedIn;
   if (!signedIn || unconfirmed?.userId !== signedIn) unconfirmed = null;
-  const marker = readReloadMarker();
-  if (!signedIn || (marker && marker.userId !== signedIn)) forgetReloadMarker();
+  // The stored marker whatever its age (Relief's 00:44 P3 #4): an expired marker of person A still names A, so it goes
+  // when B loads too; a malformed one goes as well.
+  let stored: string | null = null;
+  try { stored = window.sessionStorage.getItem(RELOAD_MARKER); } catch { /* no storage: nothing was kept */ }
+  if (stored === null) return;
+  let owner: unknown;
+  try { owner = (JSON.parse(stored) as { userId?: unknown } | null)?.userId; } catch { owner = undefined; }
+  if (!signedIn || owner !== signedIn) forgetReloadMarker();
 }

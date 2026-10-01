@@ -108,7 +108,8 @@ export function ownPasswordFocus(problem: OwnPasswordProblem): { field: OwnPassw
  */
 export async function ownPasswordSaveFailed(error: unknown, userId: string, typed: OwnPasswordForm, forced: boolean, refresh: () => Promise<void>): Promise<OwnPasswordProblem> {
   const refused = await ownPasswordFailure(error);
-  const next = ownPasswordAfterFailure(refused, userId, error instanceof OwnPasswordChangeError ? error.form : typed);
+  const next = ownPasswordAfterFailure(refused, userId, error instanceof OwnPasswordChangeError ? error.form : typed,
+    error instanceof OwnPasswordChangeError && error.unrecorded === true);
   rememberUnconfirmed(next.pending, forced);
   if (next.refresh) void refresh().catch(() => {});
   return refused;

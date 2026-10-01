@@ -149,6 +149,35 @@ describe('the staff page memory of an unconfirmed change', () => {
     rememberUnconfirmed(null, true, 2000); // a Save that settled it (success, earlierIsCurrent, a known refusal)
     expect(readUnconfirmed(2000), 'settled').toBeNull();
   });
+  it('the marks follow the kept form object: equal boxes typed anew start without marks, under the 55-minute rule (Relief 00:44 P3 #4)', () => {
+    rememberUnconfirmed({ ...works, unrecorded: true }, true, 1000);
+    // The same Save may just have shown the kept form stale (its new password no longer signs in), then the boxes,
+    // typed equal to it, went out as a new change: a new object, so no inherited mark.
+    const typedAgain = { userId: mine.userId, form: { current: form.current, password: form.password } };
+    rememberUnconfirmed(typedAgain, true, 2000);
+    expect(readUnconfirmed(2000), 'no knownWorks, no unrecorded').toEqual(typedAgain);
+    expect(readUnconfirmed(1000 + OWN_PASSWORD_MEMORY_MS), 'equal values keep the first time, so it goes at minute 55').toBeNull();
+    // The kept object itself, kept again, keeps both marks.
+    rememberUnconfirmed({ ...works, unrecorded: true }, true, 3000);
+    const kept = readUnconfirmed(3000)!;
+    rememberUnconfirmed({ userId: kept.userId, form: kept.form }, true, 4000);
+    expect(readUnconfirmed(4000 + 2 * OWN_PASSWORD_MEMORY_MS)).toEqual({ ...works, unrecorded: true });
+  });
+  it('an expired reload marker naming one person goes when another person loads; a malformed one goes too (Relief 00:44 P3 #4)', () => {
+    rememberUnconfirmed(mine, true, 1000);
+    expect(readReloadMarker(1000 + OWN_PASSWORD_MEMORY_MS), 'expired for reading').toBeNull();
+    expect(storage.items.size, 'but still stored').toBe(1);
+    forgetOwnPasswordMemory('synthetic-teacher-b');
+    expect(storage.items.size, 'gone once another person loads').toBe(0);
+    forgetOwnPasswordMemory(mine.userId);
+    storage.sessionStorage.setItem('c4.staffPasswordUnconfirmed', 'not json');
+    forgetOwnPasswordMemory(mine.userId);
+    expect(storage.items.size, 'a malformed marker goes').toBe(0);
+    // The signed-in person's own marker stays, as before.
+    rememberUnconfirmed(mine, true, Date.now());
+    forgetOwnPasswordMemory(mine.userId);
+    expect(storage.items.size).toBe(1);
+  });
   it('the same form kept again after a Save that could not reach the server keeps its mark; a different form starts fresh', () => {
     rememberUnconfirmed(works, true, 1000);
     const later = 1000 + 2 * OWN_PASSWORD_MEMORY_MS;

@@ -288,7 +288,7 @@ describe('the staff password change', () => {
    * The app client starts signed in as `user`; a probe session that signs in in time is handed to it with setSession
    * (`handOver`), and `appSignIn` must never be called.
    */
-  function staffClient({ invokes, flags = [{ data: { must_change_password: false }, error: null }], signIn = 'ok', lateHandOver = false, move, moveWhileLanding, logoutHangs = false, probeLogoutHangs = false }: {
+  function staffClient({ invokes, flags = [{ data: { must_change_password: false }, error: null }], signIn = 'ok', lateHandOver = false, move, moveWhileLanding, signInAfterLanding, logoutHangs = false, probeLogoutHangs = false }: {
     invokes: { data: unknown; error: unknown }[]; flags?: { data: unknown; error: unknown }[];
     signIn?: 'ok' | 'wrong' | 'busy' | 'throw' | 'hang' | 'late' | ((password: string) => 'ok' | 'wrong' | 'throw');
     /** setSession answers only when `landHandOver()` is called (it checks the token over the network first). */
@@ -299,6 +299,9 @@ describe('the staff password change', () => {
     /** The app's client changes person in the instant after the handover's token check answered and before its session
      * is saved (the take-back; Relief's 11:23 P3 #2): nobody (null), or another person. */
     moveWhileLanding?: string | null;
+    /** Right after the session landed, and before the take-back reads the stored session, another person signs in on
+     * the shared storage (Relief's 00:44 P3 #2: the take-back's own token check). */
+    signInAfterLanding?: string;
     /** The app's POST /logout (auth-js signOut) never answers. */
     logoutHangs?: boolean;
     /** A probe's signOut (its /logout) never answers (Relief's 11:23 P3 #3). */
@@ -337,6 +340,7 @@ describe('the staff password change', () => {
         if (moveWhileLanding !== undefined) moveTo(moveWhileLanding);
         const next = { access_token: tokens.access_token, refresh_token: tokens.refresh_token, user: { id: user.id } };
         announce('SIGNED_IN', next);
+        if (signInAfterLanding) announce('SIGNED_IN', { access_token: `${signInAfterLanding}-access`, user: { id: signInAfterLanding } });
         return { data: { session: next, user: next.user }, error: null };
       }),
       appSignIn: vi.fn(),
@@ -763,6 +767,41 @@ describe('the staff password change', () => {
       await (await fake.getClient()).auth.signOut();
       expect(fake.appLogouts, 'a Sign out after a Save goes to the server').toEqual(['probe-access-1']);
     } finally { vi.useRealTimers(); }
+  });
+
+  it('the take-back clears this device only while the stored session is still the handed-over one: another person who signed in meanwhile keeps theirs (Relief 00:44 P3 #2)', async () => {
+    // The move was seen before the saving (another tab signed out), the session landed, and before the take-back read
+    // the stored session another person signed in on the shared storage. Their session must stay; the staff session is
+    // still ended on the server by the probe.
+    const fake = staffClient({ invokes: [ok()], moveWhileLanding: null, signInAfterLanding: 'synthetic-teacher-b' });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen)).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await flush();
+    expect(fake.signedInAs()?.user.id, 'the other person is still signed in').toBe('synthetic-teacher-b');
+    expect(fake.appSignOut, 'nothing cleared on this device').not.toHaveBeenCalled();
+    expect(fake.probeSignOut, 'the staff session is ended on the server by the probe').toHaveBeenCalledWith({ scope: 'local' });
+  });
+  it('a change left unrecorded behind "too many tries" is recorded by the next Save, even when the flag already reads false (Relief 00:44 P3 #5)', async () => {
+    // A voluntary change: the flag is false all along. The first send reached Auth but was not recorded
+    // (changed_not_recorded); the recording resend met the tries limit. The next Save used to see the new password work
+    // and the flag false and say "saved" without the resend, so the change was never recorded (no audit row).
+    const notRecorded = { data: null, error: edgeReply({ error: 'changed_not_recorded' }, 409) };
+    const busy = { data: null, error: edgeReply({ error: 'too_many_attempts' }, 429) };
+    const works = (password: string) => password === chosen ? 'ok' as const : 'wrong' as const;
+    let fake = staffClient({ invokes: [notRecorded, busy], flags: [flagIs(false)], signIn: works });
+    const failure = await changeOwnPassword(fake.clients, user, card, chosen).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+    expect([failure?.problem, failure?.form, failure?.unrecorded]).toEqual(['tooManyTries', { current: card, password: chosen }, true]);
+    const after = ownPasswordAfterFailure(failure!.problem, user.id, failure!.form, failure!.unrecorded);
+    expect(after.pending).toEqual({ userId: user.id, form: { current: card, password: chosen }, knownWorks: true, unrecorded: true });
+    const plan = ownPasswordSavePlan(after.pending, null, user.id, false);
+    expect(plan.earlierUnrecorded).toBe(true);
+    // After the wait: the same boxes. The recording resend is sent, and its answer decides.
+    fake = staffClient({ invokes: [ok(false)], flags: [flagIs(false)], signIn: works });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen, plan)).resolves.toEqual({ othersSignedOut: false, earlier: false });
+    expect(fake.invoke, 'the recording resend').toHaveBeenCalledWith('change-own-password', { body: { current_password: card, new_password: chosen }, timeout: OWN_PASSWORD_TIMEOUT_MS });
+    // A form that was recorded (no mark) is not resent when the flag reads false.
+    fake = staffClient({ invokes: [ok(false)], flags: [flagIs(false)], signIn: works });
+    await changeOwnPassword(fake.clients, user, card, chosen, ownPasswordSavePlan({ userId: user.id, form: { current: card, password: chosen } }, null, user.id, false));
+    expect(fake.invoke, 'no resend without the mark').not.toHaveBeenCalled();
   });
 
   // Relief's 09:18 P2: after the server's hour, an earlier unconfirmed change that went through can no longer be
