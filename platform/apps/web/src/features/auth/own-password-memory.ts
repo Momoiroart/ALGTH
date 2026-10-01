@@ -12,6 +12,13 @@ import type { PendingOwnChange } from './password';
  * - The 55 minutes count from the first time a form is kept: the same form kept again (a Save that tested it and still
  *   could not confirm it) keeps its time, and so does its marker (review of 3c59802), also when that Save ends after
  *   minute 55: the form and the marker then go at once (Relief's 11:23 P3 #4).
+ * - One exception (Relief's 18:36 P3 #3): a "too many tries" form is marked `knownWorks` — its new password already
+ *   signed in, so time cannot make it wrong — and is kept until the next Save tests it, however long the wait. It is
+ *   still dropped at sign-out, when another person's session loads, and by a reload (the form is never stored, and
+ *   the marker alone cannot restore it: after a reload past the hour a forced teacher types the boxes again, and a
+ *   card that no longer matches sends them to an admin — the documented residual). A Save that tests it and still
+ *   cannot confirm it (no reply) keeps it again WITH the mark: nothing learned since says the password stopped
+ *   working. The test itself settles it otherwise: a password that no longer signs in makes the boxes a new change.
  * - Only the person signed in now can have a form kept: a Save that ends after that person signed out, or after another
  *   person's session loaded (another tab, or auth-js dropping the session), keeps nothing (review of 3c59802).
  * Storage can be missing or throw (a private window, blocked site data): every access is guarded, and the in-memory
@@ -25,10 +32,11 @@ let unconfirmed: (PendingOwnChange & { at: number }) | null = null;
 /** The person the provider loaded last (forgetOwnPasswordMemory): null when nobody is signed in, undefined before. */
 let signedInNow: string | null | undefined;
 
-/** The unconfirmed change, if it is younger than OWN_PASSWORD_MEMORY_MS (an older one is dropped). */
+/** The unconfirmed change, if it is younger than OWN_PASSWORD_MEMORY_MS (an older one is dropped) — except a
+ * `knownWorks` form, which waits for the next Save however long (Relief's 18:36 P3 #3). */
 export function readUnconfirmed(now = Date.now()): PendingOwnChange | null {
-  if (unconfirmed && !(now - unconfirmed.at < OWN_PASSWORD_MEMORY_MS)) unconfirmed = null;
-  return unconfirmed ? { userId: unconfirmed.userId, form: unconfirmed.form } : null;
+  if (unconfirmed && !unconfirmed.knownWorks && !(now - unconfirmed.at < OWN_PASSWORD_MEMORY_MS)) unconfirmed = null;
+  return unconfirmed ? { userId: unconfirmed.userId, form: unconfirmed.form, ...(unconfirmed.knownWorks ? { knownWorks: true } : {}) } : null;
 }
 
 /** The reload marker, if it is younger than OWN_PASSWORD_MEMORY_MS (its "type the same passwords again" also needs the
@@ -56,8 +64,11 @@ export function rememberUnconfirmed(pending: PendingOwnChange | null, forced: bo
   const kept = unconfirmed;
   const same = kept !== null && kept.userId === pending.userId && kept.form.current === pending.form.current && kept.form.password === pending.form.password;
   const at = same ? kept.at : now;
-  if (!(now - at < OWN_PASSWORD_MEMORY_MS)) { unconfirmed = null; forgetReloadMarker(); return; }
-  unconfirmed = { ...pending, at };
+  // A knownWorks form (Relief's 18:36 P3 #3) is kept whatever its age. Its mark stays when the same form is kept
+  // again (a later Save that could not reach the server learned nothing against it); a different form starts fresh.
+  const knownWorks = pending.knownWorks === true || (same && kept.knownWorks === true);
+  if (!knownWorks && !(now - at < OWN_PASSWORD_MEMORY_MS)) { unconfirmed = null; forgetReloadMarker(); return; }
+  unconfirmed = { userId: pending.userId, form: pending.form, ...(knownWorks ? { knownWorks: true } : {}), at };
   try { window.sessionStorage.setItem(RELOAD_MARKER, JSON.stringify({ userId: pending.userId, at, forced })); } catch { /* memory only */ }
 }
 

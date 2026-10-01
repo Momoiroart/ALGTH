@@ -222,6 +222,9 @@ const MAYBE_CHANGED = new Set(['operation_failed', 'changed_not_recorded', 'auth
 /** How long a Save waits for each network step (the Edge call, the read-back of the flag, the sign-in with the new
  * password) before it counts that step as lost, so the lost-reply path takes over and "Saving…" never hangs (P3 #6). */
 export const OWN_PASSWORD_TIMEOUT_MS = 20000;
+/** How long the handover watch stays on after the session landed (Relief's 18:36 P3 #2): long enough for another
+ * tab's Sign out or sign-in broadcast from just before the landing to arrive, without keeping a listener for good. */
+export const OWN_PASSWORD_LATE_WATCH_MS = 2000;
 
 /** The step's result, or a rejection once `ms` have passed (the step itself may still finish later). */
 function withinTime<T>(step: Promise<T>, ms: number): Promise<T> {
@@ -325,14 +328,20 @@ export async function changeOwnPassword(
   /**
    * 'moved': the app's client holds another person or nobody, so nothing was handed over (or it was cancelled).
    *
-   * Known limit (Relief's 11:23 P3 #1; functions README, change-own-password; FOUNDATION-CONTRACT K20): the tabs share
-   * the app's stored session, and another tab's Sign out or sign-in reaches this tab as an event a moment later
-   * (auth-js's BroadcastChannel). If that event is handled after this tab's token check was read, a window of
-   * milliseconds, auth-js has already saved the staff session into the shared storage and announced it, so the other
-   * tab shows the staff account signed in again; Sign out there ends it. Cancelling the handover when the tab turns
-   * hidden would narrow that window, but it is not done: on a phone, opening the password manager during Save hides the
-   * page, and GoTrue's password update has ended this device's session, so a cancelled handover would sign the person
-   * out within the hour, which is far more likely than the race.
+   * The tabs share the app's stored session, and another tab's Sign out or sign-in reaches this tab as an event a
+   * moment later (auth-js's BroadcastChannel). The watch covers all three moments that event can arrive in: while the
+   * handover is on its way it is cancelled; in the instant between the token check's answer and the saving it is taken
+   * back at once; and for OWN_PASSWORD_LATE_WATCH_MS after the session landed a late event is taken back the same way
+   * (Relief's 18:36 P3 #2) — this device is cleared without the network only while the shared storage still holds the
+   * handed-over token (another person's later session is left alone), and the probe ends that session on the server.
+   *
+   * Known limit (functions README, change-own-password; FOUNDATION-CONTRACT K20): an event this tab handles only after
+   * its handover finished (the session saved and announced) and after that watch ended. On a phone that takes
+   * switching apps or locking the phone while "Saving…" shows, which can freeze this tab past the watch; the other
+   * tab then shows the staff account signed in again, and a reload keeps it; Sign out there ends it. Cancelling the
+   * handover when the tab turns hidden would close even that, but it is not done: opening the password manager during
+   * Save hides the page, and GoTrue's password update has ended this device's session, so a cancelled handover would
+   * sign the person out within the hour, which is far more likely than the race.
    */
   const handOver = async (probe: SupabaseClient, session: Session): Promise<'done' | 'moved'> => {
     // From here on the probe is only needed to end its session, which works after dispose().
@@ -354,9 +363,31 @@ export async function changeOwnPassword(
       moved = true; cancel.abort(); endSession(probe);
     });
     const tokenCheck = cancelableTokenCheck(session.access_token, cancel.signal);
+    // The late watch (Relief's 18:36 P3 #2): after the session landed, a move seen within OWN_PASSWORD_LATE_WATCH_MS
+    // is taken back like one seen in the instant before the saving. One take-back only; the probe ends the staff
+    // session on the server either way, and the shared storage is cleared only while it still holds the handed-over
+    // token, so another person who signed in after the landing keeps their session.
+    const lateWatch = () => {
+      let late = false;
+      const { data: watching } = client.auth.onAuthStateChange((_event, next) => {
+        if (late || (next && next.user.id === user.id)) return;
+        late = true;
+        watching.subscription.unsubscribe();
+        endSession(probe);
+        void (async () => {
+          try {
+            const now = await client.auth.getSession();
+            if (now.data.session?.access_token !== session.access_token) return;
+            const release = signOutWithoutNetwork(session.access_token);
+            try { await client.auth.signOut({ scope: 'local' }); } finally { release(); }
+          } catch { /* best effort: the probe has ended the session on the server */ }
+        })();
+      });
+      setTimeout(() => { if (!late) { late = true; watching.subscription.unsubscribe(); } }, OWN_PASSWORD_LATE_WATCH_MS);
+    };
     const landed = client.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token }).then(async result => {
       watch.subscription.unsubscribe(); tokenCheck();
-      if (!moved) { if (result.error) endSession(probe); return; }
+      if (!moved) { if (result.error) endSession(probe); else lateWatch(); return; }
       // The move was seen after the check had answered but before the session landed: the session that landed is taken
       // back. This device is cleared first, at once and without the network: its /logout is refused locally, and auth-js
       // then removes the stored session and announces SIGNED_OUT anyway (auth-token-check.ts), so a /logout that never
@@ -446,8 +477,10 @@ export async function changeOwnPassword(
 
 /* The page's submit and retry decisions (Relief's P3 #8 and #13), as pure functions. */
 
-/** The page's memory of an unconfirmed change: whose it is and the form (in memory only, never stored). */
-export type PendingOwnChange = { userId: string; form: OwnPasswordForm };
+/** The page's memory of an unconfirmed change: whose it is and the form (in memory only, never stored).
+ * `knownWorks`: the form's new password already signed in (a "too many tries" refusal of the resend), so the memory
+ * keeps it until the next Save tests it, not only 55 minutes (Relief's 18:36 P3 #3). */
+export type PendingOwnChange = { userId: string; form: OwnPasswordForm; knownWorks?: boolean };
 
 /**
  * What a Save asks of changeOwnPassword. While an earlier change of this person is unconfirmed, that change is tested
@@ -465,10 +498,15 @@ export function ownPasswordSavePlan(pending: PendingOwnChange | null, reloadMark
  * After a failed Save: what the page keeps and whether it reloads the account. "Not confirmed" keeps the form whose
  * outcome is unknown, for the next Save to test first, and so does "too many tries" when it carries a form (a resend
  * blocked by the tries limit while that form's new password already works: after the wait that change is tested and
- * completed first); a refusal that no Save changes (staffBlocked) forgets it and reloads the account, so a paused
- * account shows the paused view; anything else forgets it (its outcome is known; earlierIsCurrent included).
+ * completed first). A "too many tries" form is marked `knownWorks`, so the memory keeps it until that next Save
+ * instead of 55 minutes: a forced teacher who waits out the tries past the memory hour is still told that password
+ * is the current one (earlierIsCurrent), not that the card does not match (Relief's 18:36 P3 #3). A refusal that no
+ * Save changes (staffBlocked) forgets it and reloads the account, so a paused account shows the paused view;
+ * anything else forgets it (its outcome is known; earlierIsCurrent included).
  */
 export function ownPasswordAfterFailure(problem: OwnPasswordProblem, userId: string, form: OwnPasswordForm | undefined): { pending: PendingOwnChange | null; refresh: boolean } {
-  if ((problem === 'staffPending' || problem === 'tooManyTries') && form && userId) return { pending: { userId, form }, refresh: false };
+  if ((problem === 'staffPending' || problem === 'tooManyTries') && form && userId) {
+    return { pending: { userId, form, ...(problem === 'tooManyTries' ? { knownWorks: true } : {}) }, refresh: false };
+  }
   return { pending: null, refresh: problem === 'staffBlocked' };
 }

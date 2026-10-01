@@ -514,7 +514,7 @@ describe('the page\'s catch after a failed Save writes the memory (Relief\'s 11:
     expect(readReloadMarker()).toEqual({ userId: 'synthetic-user', forced: false });
     rememberUnconfirmed(null, false);
     expect(await ownPasswordSaveFailed(new OwnPasswordChangeError('tooManyTries', form), 'synthetic-user', typed, true, refresh)).toBe('tooManyTries');
-    expect(readUnconfirmed(), 'too many tries with a form whose new password works').toEqual({ userId: 'synthetic-user', form });
+    expect(readUnconfirmed(), 'too many tries with a form whose new password works').toEqual({ userId: 'synthetic-user', form, knownWorks: true });
     expect(refresh).not.toHaveBeenCalled();
   });
   it('a known outcome forgets the form and the marker; a refusal no Save changes also reloads the account', async () => {

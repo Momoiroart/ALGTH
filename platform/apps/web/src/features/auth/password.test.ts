@@ -795,7 +795,7 @@ describe('the staff password change', () => {
     let fake = staffClient({ invokes: [busy], flags: [flagIs(true)], signIn: password => password === chosen ? 'ok' : 'wrong' });
     let failure = await changeOwnPassword(fake.clients, user, card, later, { earlier: earlierForm }).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
     expect([failure?.problem, failure?.form]).toEqual(['tooManyTries', earlierForm]);
-    expect(ownPasswordAfterFailure('tooManyTries', user.id, failure?.form)).toEqual({ pending: { userId: user.id, form: earlierForm }, refresh: false });
+    expect(ownPasswordAfterFailure('tooManyTries', user.id, failure?.form)).toEqual({ pending: { userId: user.id, form: earlierForm, knownWorks: true }, refresh: false });
     fake = staffClient({ invokes: [offline(), busy], flags: [flagIs(true)] });
     failure = await changeOwnPassword(fake.clients, user, card, chosen).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
     expect([failure?.problem, failure?.form]).toEqual(['tooManyTries', { current: card, password: chosen }]);
@@ -830,7 +830,7 @@ describe('the staff page decisions (Relief\'s P3 #13)', () => {
     expect(ownPasswordAfterFailure('staffBlocked', 'u1', form)).toEqual({ pending: null, refresh: true });
     // Relief's 09:18 P2 (c): "too many tries" in a resend carries the form whose new password works: kept for after the
     // wait. The first send's "too many tries" carries none (nothing changed): forgotten.
-    expect(ownPasswordAfterFailure('tooManyTries', 'u1', form)).toEqual({ pending: { userId: 'u1', form }, refresh: false });
+    expect(ownPasswordAfterFailure('tooManyTries', 'u1', form), 'its new password works: kept until the next Save (Relief 18:36 P3 #3)').toEqual({ pending: { userId: 'u1', form, knownWorks: true }, refresh: false });
     expect(ownPasswordAfterFailure('tooManyTries', 'u1', undefined)).toEqual({ pending: null, refresh: false });
     for (const problem of ['currentWrong', 'sessionEnded', 'pwned', 'samePassword', 'earlierIsCurrent'] as const) {
       expect(ownPasswordAfterFailure(problem, 'u1', form), problem).toEqual({ pending: null, refresh: false });

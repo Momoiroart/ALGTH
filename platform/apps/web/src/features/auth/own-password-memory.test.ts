@@ -124,4 +124,39 @@ describe('the staff page memory of an unconfirmed change', () => {
     forgetOwnPasswordMemory(null);
     expect(readUnconfirmed(1000)).toBeNull();
   });
+
+  // Relief's 18:36 P3 #3: a "too many tries" form's new password already signed in, so its age cannot make it wrong.
+  // Under the 55-minute rule a forced teacher who waited out the tries past minute 55 lost it, and was then told the
+  // card does not match (and sent to an admin for a new card) instead of earlierIsCurrent.
+  const works = { ...mine, knownWorks: true };
+  it('a "too many tries" form (knownWorks) is kept until the next Save, however long the wait (Relief 18:36 P3 #3)', () => {
+    rememberUnconfirmed(works, true, 1000);
+    expect(readUnconfirmed(1000 + OWN_PASSWORD_MEMORY_MS), 'past minute 55').toEqual(works);
+    expect(readUnconfirmed(1000 + 6 * OWN_PASSWORD_MEMORY_MS), 'hours later').toEqual(works);
+    // The marker still follows the server's hour: after a reload the form is gone anyway (never stored).
+    expect(readReloadMarker(1000 + OWN_PASSWORD_MEMORY_MS)).toBeNull();
+  });
+  it('a knownWorks form still goes at sign-out, with another person\'s session, and when a Save settles it', () => {
+    rememberUnconfirmed(works, true, 1000);
+    forgetOwnPasswordMemory(null);
+    expect(readUnconfirmed(1000 + OWN_PASSWORD_MEMORY_MS), 'sign-out').toBeNull();
+    forgetOwnPasswordMemory(mine.userId);
+    rememberUnconfirmed(works, true, 1000);
+    forgetOwnPasswordMemory('synthetic-teacher-b');
+    expect(readUnconfirmed(1000), 'another person').toBeNull();
+    forgetOwnPasswordMemory(mine.userId);
+    rememberUnconfirmed(works, true, 1000);
+    rememberUnconfirmed(null, true, 2000); // a Save that settled it (success, earlierIsCurrent, a known refusal)
+    expect(readUnconfirmed(2000), 'settled').toBeNull();
+  });
+  it('the same form kept again after a Save that could not reach the server keeps its mark; a different form starts fresh', () => {
+    rememberUnconfirmed(works, true, 1000);
+    const later = 1000 + 2 * OWN_PASSWORD_MEMORY_MS;
+    rememberUnconfirmed(mine, true, later); // "not confirmed" on the same form, without the mark
+    expect(readUnconfirmed(later + OWN_PASSWORD_MEMORY_MS), 'still known to work').toEqual(works);
+    const other = { userId: mine.userId, form: { current: 'garden-river-lamp', password: 'meadow-stone-kite' } };
+    rememberUnconfirmed(other, true, later);
+    expect(readUnconfirmed(later + OWN_PASSWORD_MEMORY_MS - 1), 'a plain form').toEqual(other);
+    expect(readUnconfirmed(later + OWN_PASSWORD_MEMORY_MS), 'under the 55-minute rule').toBeNull();
+  });
 });
