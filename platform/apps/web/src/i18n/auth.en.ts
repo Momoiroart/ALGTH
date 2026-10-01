@@ -12,7 +12,7 @@ export const authEn = {
   long: 'This password is too long for the system. Use a shorter one: a few words are enough.',
   pwned: 'This password is on a list of easy-to-guess passwords. Choose a different one, for example a few words together.',
   weak: 'This password is not strong enough. Choose a stronger one that is harder to guess.',
-  invalid: 'That sign-in did not work. Check your username or email and password.', network: 'We could not connect. Please try again.', signedOutOffline: 'Signed out on this device. The server could not be reached, so other devices signed in to this account may still be signed in.', failed: 'Something went wrong. Please try again.', passwordPending: 'Your new password could not be confirmed. Try again, or choose a different password.',
+  invalid: 'That sign-in did not work. Check your username or email and password.', network: 'We could not connect. Please try again.', signedOutOffline: 'Signed out on this device. Other devices signed in to this account may still be signed in.', signOutRetry: 'We could not connect. Please try again in a minute.', failed: 'Something went wrong. Please try again.', passwordPending: 'Your new password could not be confirmed. Try again, or choose a different password.',
   // Staff password (C4, K20). Plain and polite; no pronouns. The first-password texts above are reused for the rules.
   changePassword: 'Change my password', staffForcedTitle: 'Choose a new password',
   staffForcedBody: 'The password on the card works for the first sign-in only. Choose a new password to continue.',
