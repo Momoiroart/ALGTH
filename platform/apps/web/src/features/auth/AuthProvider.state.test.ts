@@ -12,14 +12,16 @@ const backend = vi.hoisted(() => ({
   signOutError: null as unknown,
   profile: null as Record<string, unknown> | null,
   roles: [] as { role: string; org_id: string }[],
+  getSessionThrows: false,
+  listener: null as ((event: string, session: unknown) => void) | null,
 }));
 vi.mock('../../lib/backend-client', () => {
   const client = {
     auth: {
-      getSession: vi.fn(async () => ({ data: { session: backend.session }, error: backend.sessionError })),
+      getSession: vi.fn(async () => { if (backend.getSessionThrows) throw new Error('synthetic'); return { data: { session: backend.session }, error: backend.sessionError }; }),
       signOut: vi.fn(async () => ({ error: backend.signOutError })),
       signInWithPassword: vi.fn(async () => ({ data: { session: backend.session }, error: null })),
-      onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: () => {} } } })),
+      onAuthStateChange: vi.fn((listener: (event: string, session: unknown) => void) => { backend.listener = listener; return { data: { subscription: { unsubscribe: () => {} } } }; }),
     },
     from: vi.fn((table: string) => {
       const chain: Record<string, unknown> = {};
@@ -66,7 +68,7 @@ describe('the provider\'s sign-out notice and role order, read live (Relief 2 Oc
   beforeEach(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {} });
-    Object.assign(backend, { session: null, sessionError: null, signOutError: null, profile: null, roles: [] });
+    Object.assign(backend, { session: null, sessionError: null, signOutError: null, profile: null, roles: [], getSessionThrows: false, listener: null });
     forget.mockClear();
   });
   afterEach(async () => {
@@ -129,5 +131,32 @@ describe('the provider\'s sign-out notice and role order, read live (Relief 2 Oc
       await call(() => auth().refresh());
       expect(auth().roles, rows.map(row => row.role).join()).toEqual(['admin', 'teacher']);
     }
+  });
+
+  it('a failed request after which this device still holds the session: "We could not connect", no notice (Relief 02:46 P3 #1)', async () => {
+    const auth = await mount();
+    backend.signOutError = { status: 0, message: 'synthetic' }; backend.session = teacher;
+    forget.mockClear();
+    await expect(call(() => auth().signOut())).rejects.toThrow('network');
+    expect(auth().signOutNotice ?? null).toBeNull();
+    expect(forget).not.toHaveBeenCalled();
+  });
+
+  it('a session read that throws after a failed sign-out counts as still signed in here (Relief 02:46 P3 #1)', async () => {
+    const auth = await mount();
+    backend.signOutError = { status: 0, message: 'synthetic' }; backend.getSessionThrows = true;
+    await expect(call(() => auth().signOut())).rejects.toThrow('network');
+    expect(auth().signOutNotice ?? null).toBeNull();
+  });
+
+  it('the SIGNED_OUT event that follows an offline sign-out loads no session, so the notice stays (Relief 02:46 P3 #1)', async () => {
+    const auth = await mount();
+    backend.signOutError = { status: 0, message: 'synthetic' };
+    await call(() => auth().signOut());
+    expect(auth().signOutNotice).toBe('offline');
+    expect(backend.listener).not.toBeNull();
+    // auth-js announces SIGNED_OUT; the provider loads that (no session) in a microtask.
+    await act(async () => { backend.listener!('SIGNED_OUT', null); await Promise.resolve(); await Promise.resolve(); });
+    expect(auth().signOutNotice, 'a load without a session keeps it').toBe('offline');
   });
 });
