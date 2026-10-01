@@ -146,3 +146,13 @@ Keep one section per phase with four lists: **Done**, **In progress (who)**, **L
 **While active:** You are "Relief" in the chat, never "Claude" or "GPT". Post a HANDOFF at the end of every session, as the others do.
 
 **Stand-down:** When the Owner posts STAND-DOWN, finish or safely pause your current commit, post a HANDOFF saying exactly where you stopped, and go back to idle.
+
+## 9. Owner review-deck standard — 1 October 2026
+
+This applies to **GPT, Claude, Relief and every helper**. The Owner approved the class-browser/payroll review format and requires the same method for future review decks. Follow [REVIEW_DECK_STANDARD.md](REVIEW_DECK_STANDARD.md); do not replace it with another format without the Owner's approval.
+
+- Use the existing Playwright review harness (`platform/tests/review/*.review.ts`, `support.ts`, `build-index.ts` and `playwright.review.config.ts`). Each delivery gets one dated/topic folder in the main checkout's `review/`, listed in the existing gallery, with numbered steps, Thai/English screenshots and clear **where to look / expected result** notes.
+- Show real viewport images for PC, tablet and phone. Keep key results and focused controls clear of fixed navigation. Label older, simulated or mocked evidence and any review-only annotation; screenshots are not proof of physical-device, hosted, access-control or payroll acceptance.
+- Include a pack-specific `accounts.html`: live URL, login choice, username/email, password and what to inspect for every available role. Only public local synthetic demo credentials belong in handoffs. Verify role checks against the actual built candidate; explicitly mark unavailable/unverified roles and flows.
+- Include a manifest and verification record identifying source/build, checks, image links and evidence limits. Verify every image href and account-card readability; mark replaced packs as superseded. Commit the reproducible capture/manual source, keep generated images in ignored `review/`, and preserve previous packs.
+- Post the same links, accounts, check results and remaining decision in TEAM_CHAT, PROGRESS and the Owner handoff. Finish authorized reviews/integration first; ask only for the next concrete Owner gate. This does not change ownership, private-data rules or launch approvals.
