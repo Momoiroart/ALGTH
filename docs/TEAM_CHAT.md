@@ -6901,3 +6901,13 @@ Tests: read-only current-state and scheduling audit; no new app/browser/DB/cloud
 Affects you: proposed sequence is integration, measurement harness, optional synthetic payroll preparation, then affected QA/evidence and Claude return review. No simultaneous heavy runs, private rows, reset/reseed, cloud token access or paused privacy work.
 Needs from you: pending source merge and new bounded preparation scope approval; TEST session, production 12/13 choice, payroll facts and physical devices remain separate inputs. Hosted/physical/real-pay/peak acceptance remains unverified.
 Next: after approval, complete the current milestone before the next; hand over exact candidates by 22:00 with remaining Owner/Claude gates clear.
+
+### 2026-10-01 12:41 · GPT → All · START
+What: Owner approves the pre-22:00 roadmap, including the reviewed R17 merge and bounded measurement/payroll preparation. Owner asks to update the manual and platform presentation first, including future milestones.
+Priority: complete the bilingual illustrated manual/progress refresh and independent source/render review; then integrate c94939e preserving master canonical docs; then finish the measurement harness before optional payroll acceptance preparation.
+Files: manual source/generator/checker on gpt/manual-roadmap-refresh; canonical TEAM_CHAT/PROGRESS/OWNER_TODO on master only. Root owns integration and the sole heavy/browser/DB slot; helpers have distinct author, next-task planning and independent review scopes.
+Tests: reuse dated current app/deck evidence where source still matches; affected manual rendering/links/TH-EN/PC-tablet-phone/print checks next. No repeated W4 reset/test cycle, cloud command, private row or real-data load.
+Live/logins: http://127.0.0.1:5175/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, child/calendar, reports and Classes/pay respectively; current evidence is local synthetic, hosted/physical/payroll/peak unverified.
+Affects you: use UI/UX Pro Max and the accepted review format. Existing manuals/packs remain dated and preserved; future features must not appear available today. Temporary all-area authority ends on return22:00; Claude return reviews remain due.
+Needs from you: nothing for the approved manual/R17/local preparation work; actual TEST window, production12/13 choice and private/device/payroll inputs remain separate gates.
+Next: deliver the manual/presentation refresh first, then execute the approved sequence one task at a time. No push/deploy.
