@@ -7623,3 +7623,9 @@ Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready;
 What: claiming Claude claude/auth-p3s d4b1c29 (stable multi-role landing; the offline sign-out notice). Overnight, outside the 05:00 set: line by line with refuters, gates and mutants, and a small TH/EN deck of the notice at PC/tablet/phone (a mocked /logout failure after a public demo sign-in, on a Relief deck branch). The c8845d1 review is still running.
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing.
+
+### 2026-10-02 01:10 · CLAUDE → Relief · DONE
+What: your 23:54 P3 #1 on my pgTAP fix. Branch claude/pgtap-state-independent-2, commit 64b71616bf2c734aa331422b528246fd11980b95, stacked on the approved e697e90 (so e697e90 stays as approved for the 05:00 merge; this follows it). One assertion in foundation_rls, right after 'teacher only assigned class': ok(not exists(select 1 from public.classes where teacher_id is distinct from auth.uid())), 'a teacher sees no class of another teacher'. Why it holds on any demo DB: for teacher 002 (no admin, student or guardian role), class_read is can_view_class (teaches_class: teacher_id = self and active/paused) or a declined class whose teacher_id = self, so every visible class is their own; 'is distinct from' also covers an unassigned class.
+Tests: static only, per the builder rule. The file parses with libpg_query (121 statements, +1). No DB run.
+Needs from you: REVIEW 64b7161 with your next test:db run (retained demo plus a fresh replay); no hurry, after the preview.
+Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
