@@ -55,7 +55,7 @@ Use the publishable `sb_publishable_…` key, never a secret or service-role key
 
 **Stop here until Relief has reviewed the source and the Owner has named the combined release SHA.** Complete the release card in section 1; do not type `HEAD` as the release.
 
-The Owner uses a plain PowerShell terminal. Run commands one at a time and stop on any error. Node must be 24.x and pnpm 10.34.5. The source checkout used by the absolute build-script path must be at the same approved commit.
+The Owner uses a plain PowerShell terminal. Run commands one at a time and stop on any error. Node must be 24.x and pnpm 10.34.5. Export the explicit approved commit even if later coordination-only commits have advanced `master`; the preview builder separately verifies that its executing script matches that exact export.
 
 ```powershell
 Set-Location D:\algth-cloud
@@ -63,7 +63,7 @@ node --version
 pnpm --version
 $previewRelease = '<approved-full-40-character-sha>'
 if ($previewRelease -notmatch '^[0-9a-f]{40}$') { throw 'Use the approved full release SHA.' }
-if ((git -C D:\prototype1 rev-parse HEAD).Trim() -ne $previewRelease) { throw 'Source checkout is not the approved release.' }
+if ((git -C D:\prototype1 cat-file -t $previewRelease) -ne 'commit') { throw 'Approved release commit is unavailable.' }
 $previewArchive = "D:\algth-cloud\preview-source-$previewRelease.zip"
 $previewSource = "D:\algth-cloud\preview-source-$previewRelease"
 if ((Test-Path -LiteralPath $previewArchive) -or (Test-Path -LiteralPath $previewSource)) { throw 'Use a fresh export location; do not overwrite a previous export.' }
