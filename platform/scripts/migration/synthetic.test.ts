@@ -1,9 +1,10 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { ROLES } from './layout.ts';
 import { privacyCounts } from './privacy.ts';
+import { bangkokParts } from './parse.ts';
 import { project } from './project.ts';
 import { parseRefKey } from './refs.ts';
 import { exportText, FULL_VOLUME, SYNTHETIC_DOMAIN, syntheticDecide, syntheticExports, syntheticExportsCommand } from './synthetic.ts';
@@ -92,5 +93,56 @@ describe('R17 synthetic decisions', () => {
     expect(readFileSync(join(out, 'classdb.csv'), 'utf8')).toBe(exportText(exports.classdb));
     await expect(syntheticExportsCommand(io, ['--out', out], places)).rejects.toMatchObject({ code: 'EEXIST' });
     await expect(syntheticExportsCommand(io, ['--out', join(temp, 'real-data', 'x')], places)).rejects.toMatchObject({ code: 'root_not_allowed' });
+  });
+  it('uses the explicit 11 October snapshot in every export while keeping the historical default', async () => {
+    const asOf = '2026-10-11', out = join(temp, 'synthetic', 'oct14-exports'), lines: string[] = [];
+    const io = { out: (line: string) => lines.push(line) } as unknown as Parameters<typeof syntheticExportsCommand>[0];
+    await syntheticExportsCommand(io, ['--out', out, '--as-of', asOf, '--seed', '17'], places);
+    const expected = syntheticExports({ ...FULL_VOLUME, asOf });
+    for (const role of ROLES) expect(readFileSync(join(out, `${role}.csv`), 'utf8')).toBe(exportText(expected[role]));
+    expect(lines).toContain(`feedback.rows ${expected.feedback.length - 1}`);
+    expect(expected.feedback).not.toEqual(exports.feedback);
+    expect(FULL_VOLUME.asOf).toBe('2026-10-04');
+    expect(readdirSync(out)).toHaveLength(5);
+  });
+  it.each(['2026-02-30', '2026-13-01', '2026-00-11', '2026-10-00', '2026-10-32', '26-10-11', '2026-10-11T18:00:00+07:00', ' 2026-10-11', '1999-10-11', '2100-10-11', ''])
+  ('rejects the invalid snapshot %j before making an output directory', async (asOf) => {
+    const out = join(temp, 'synthetic', `invalid-${encodeURIComponent(asOf) || 'empty'}`);
+    const io = { out: () => { throw new Error('No success counts on refusal'); } } as unknown as Parameters<typeof syntheticExportsCommand>[0];
+    await expect(syntheticExportsCommand(io, ['--out', out, '--as-of', asOf], places)).rejects.toMatchObject({ code: 'usage' });
+    expect(existsSync(out)).toBe(false);
+  });
+  it('accepts a real leap-day snapshot', async () => {
+    const out = join(temp, 'synthetic', 'leap');
+    const io = { out: () => {} } as unknown as Parameters<typeof syntheticExportsCommand>[0];
+    await syntheticExportsCommand(io, ['--out', out, '--as-of', '2028-02-29'], places);
+    expect(readFileSync(join(out, 'classdb.csv'), 'utf8')).toBe(exportText(syntheticExports({ ...FULL_VOLUME, asOf: '2028-02-29' }).classdb));
+  });
+});
+
+describe('14 October scenario date boundaries', () => {
+  const asOf = '2026-10-11', next = syntheticExports({ ...FULL_VOLUME, asOf });
+  it('repeats the same date and seed exactly and changes when the date changes', () => {
+    const again = syntheticExports({ ...FULL_VOLUME, asOf });
+    for (const role of ROLES) expect(exportText(again[role])).toBe(exportText(next[role]));
+    expect(exportText(next.classdb)).not.toBe(exportText(exports.classdb));
+  });
+  it('keeps both teaching and submission dates strictly before the snapshot', () => {
+    const toIso = (text: string) => {
+      const [written, time] = text.split(' '), [day, month, year] = written.split('/');
+      return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T${time}+07:00`;
+    };
+    const dates = next.feedback.slice(1).flatMap(row => [4, 8].map(column => bangkokParts(toIso(row[column]))?.date));
+    expect(dates.length).toBeGreaterThan(0);
+    expect(dates.every(date => date !== undefined && date < asOf)).toBe(true);
+    expect(dates).toContain('2026-10-10');
+    expect(dates).not.toContain(asOf);
+  });
+  it('projects the explicitly paired snapshot and cutover dates', () => {
+    const projected = project(next, { ...options, goLive: '2026-10-14', asOf });
+    expect(projected.plan.go_live).toBe('2026-10-14');
+    expect(projected.plan.as_of).toBe(asOf);
+    expect(projected.counts.lines()).toContain('pupils 300');
+    expect(projected.counts.lines()).not.toEqual(result.counts.lines());
   });
 });
