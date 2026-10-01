@@ -157,14 +157,19 @@ describe('the staff page memory of an unconfirmed change', () => {
     rememberUnconfirmed(typedAgain, true, 2000);
     expect(readUnconfirmed(2000), 'no knownWorks, no unrecorded').toEqual(typedAgain);
     expect(readUnconfirmed(1000 + OWN_PASSWORD_MEMORY_MS), 'equal values keep the first time, so it goes at minute 55').toBeNull();
-    // The kept object itself, kept again, keeps both marks.
+    // The kept object itself, kept again: knownWorks carries over; unrecorded only when the error states it again (an
+    // inherited one could bring back a mark that a resend had settled; Relief 02:46 P3 #2).
     rememberUnconfirmed({ ...works, unrecorded: true }, true, 3000);
     const kept = readUnconfirmed(3000)!;
     rememberUnconfirmed({ userId: kept.userId, form: kept.form }, true, 4000);
-    expect(readUnconfirmed(4000), 'within the hour: both marks').toEqual({ ...works, unrecorded: true });
-    // After the server's hour the change is closed: knownWorks still keeps the form, but unrecorded lapses, so no
-    // resend that could only be refused (Relief 01:35 P3 #2).
-    expect(readUnconfirmed(3000 + OWN_PASSWORD_MEMORY_MS), 'after the hour: the form, without unrecorded').toEqual(works);
+    expect(readUnconfirmed(4000), 'kept again without the mark: knownWorks only').toEqual(works);
+    // Stated again on the same object, the mark keeps its first time (minute 0 of this test's clock: 3000), so it lapses
+    // 55 minutes after it was first set, not after the re-keep (Relief 02:46 P3 #3).
+    rememberUnconfirmed({ ...works, unrecorded: true }, true, 3000);
+    const again = readUnconfirmed(3000)!;
+    rememberUnconfirmed({ userId: again.userId, form: again.form, knownWorks: true, unrecorded: true }, true, 3000 + 50 * 60_000);
+    expect(readUnconfirmed(3000 + 54 * 60_000), 'within the hour of the first mark').toEqual({ ...works, unrecorded: true });
+    expect(readUnconfirmed(3000 + OWN_PASSWORD_MEMORY_MS), 'after it: the form, without unrecorded (Relief 01:35 P3 #2)').toEqual(works);
     expect(readUnconfirmed(4000 + 2 * OWN_PASSWORD_MEMORY_MS)).toEqual(works);
   });
   it('the unrecorded mark has its own clock: a new mark on equal boxes is not aged by the older form (Relief 02:09 P3 #2)', () => {

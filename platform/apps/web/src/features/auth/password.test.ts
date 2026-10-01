@@ -805,6 +805,35 @@ describe('the staff password change', () => {
     expect(fake.appSignOut, 'nothing cleared on this device').not.toHaveBeenCalled();
     expect(fake.probeSignOut, 'the handed-over session is ended on the server').toHaveBeenCalledWith({ scope: 'local' });
   });
+  it('a 409 operation_failed whose new password signs in carries the mark: the server kept the change open, and the resend records it (Relief 02:46 P3 #1)', async () => {
+    const works = (password: string) => password === chosen ? 'ok' as const : 'wrong' as const;
+    const failed = { data: null, error: edgeReply({ error: 'operation_failed' }, 409) };
+    // A voluntary change: the flag is false all along, so only the resend can record it.
+    let fake = staffClient({ invokes: [failed, ok(false)], flags: [flagIs(false), flagIs(false)], signIn: works });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen)).resolves.toEqual({ othersSignedOut: false, earlier: false });
+    expect(fake.invoke, 'the first send and the recording resend').toHaveBeenCalledTimes(2);
+    // No reply to the test sign-in: "not confirmed", with the mark.
+    fake = staffClient({ invokes: [failed], signIn: 'throw' });
+    const failure = await changeOwnPassword(fake.clients, user, card, chosen).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+    expect([failure?.problem, failure?.unrecorded]).toEqual(['staffPending', true]);
+  });
+  it('an unreadable flag before the resend is no proof: only raised-then-clear is (Relief 02:46 P3 #3)', async () => {
+    const works = (password: string) => password === chosen ? 'ok' as const : 'wrong' as const;
+    const unreadable = { data: null, error: { message: 'synthetic' } };
+    const plan = ownPasswordSavePlan({ userId: user.id, form: earlierForm, unrecorded: true }, null, user.id, true);
+    const fake = staffClient({ invokes: [offline()], flags: [unreadable, flagIs(false)], signIn: works });
+    const failure = await changeOwnPassword(fake.clients, user, card, chosen, plan).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+    expect([failure?.problem, failure?.unrecorded]).toEqual(['staffPending', true]);
+  });
+  it('a resend refused as a wrong current password settles the mark, even when the change stays pending (Relief 02:46 P3 #3)', async () => {
+    // A forced change answered changed_not_recorded; its resend is refused (the server holds no open change); the flag
+    // stays raised. Nothing is left to record, so the "not confirmed" it ends in carries no mark (no false resend next).
+    const works = (password: string) => password === chosen ? 'ok' as const : 'wrong' as const;
+    const fake = staffClient({ invokes: [{ data: null, error: edgeReply({ error: 'changed_not_recorded' }, 409) }, { data: null, error: edgeReply({ error: 'current_password_incorrect' }, 403) }],
+      flags: [flagIs(true), flagIs(true)], signIn: works });
+    const failure = await changeOwnPassword(fake.clients, user, card, chosen).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+    expect([failure?.problem, failure?.unrecorded]).toEqual(['staffPending', undefined]);
+  });
   it('a forced change: a flag that went from raised to clear proves the record, even when the resend reply was lost (Relief 02:09 P3 #1)', async () => {
     // Only own_password_changed clears the flag, so raised-then-clear means the resend recorded the change: done, not
     // "not confirmed" (which would make the next Save write a false refusal).

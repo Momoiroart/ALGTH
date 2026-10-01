@@ -82,9 +82,12 @@ export function rememberUnconfirmed(pending: PendingOwnChange | null, forced: bo
   // equal boxes typed anew are a different object and start without marks (Relief's 00:44 P3 #4).
   const again = kept !== null && kept.userId === pending.userId && kept.form === pending.form;
   const knownWorks = pending.knownWorks === true || (again && kept.knownWorks === true);
-  const unrecorded = pending.unrecorded === true || (again && kept.unrecorded === true);
+  // `unrecorded` is never inherited: every error that leaves a change unrecorded says so (settle), so an inherited mark
+  // could only bring back one that a resend has since settled (Relief's 02:46 P3 #2). A mark the same kept object
+  // states again keeps its own first time.
+  const unrecorded = pending.unrecorded === true;
   // An inherited mark keeps its own first time; a new one starts now.
-  const unrecordedAt = again && kept.unrecorded === true ? kept.unrecordedAt ?? kept.at : now;
+  const unrecordedAt = unrecorded && again && kept.unrecorded === true ? kept.unrecordedAt ?? kept.at : now;
   if (!knownWorks && !(now - at < OWN_PASSWORD_MEMORY_MS)) { unconfirmed = null; forgetReloadMarker(); return; }
   unconfirmed = { userId: pending.userId, form: pending.form, ...(knownWorks ? { knownWorks: true } : {}), ...(unrecorded ? { unrecorded: true, unrecordedAt } : {}), at };
   try { window.sessionStorage.setItem(RELOAD_MARKER, JSON.stringify({ userId: pending.userId, at, forced })); } catch { /* memory only */ }

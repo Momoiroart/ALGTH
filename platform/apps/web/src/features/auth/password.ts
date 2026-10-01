@@ -460,7 +460,9 @@ export async function changeOwnPassword(
       const before = flag;
       flag = await readFlag();
       // A flag that went from raised to clear proves the record: only own_password_changed clears it (Relief's 02:09
-      // P3 #1), so a forced change whose resend reply was lost is done, not "not confirmed".
+      // P3 #1), so a forced change whose resend reply was lost is done, not "not confirmed". The proof covers one Save:
+      // a flag that cleared between two Saves (both reads failed offline) reads false from the next one's start and
+      // proves nothing; its resend is then refused, which counts as done but writes one refusal row (Relief's 02:46 P3 #4).
       if (before === true && flag === false) recorded = true;
     }
     if (flag === false && recorded) return { othersSignedOut };
@@ -484,10 +486,14 @@ export async function changeOwnPassword(
   if (error) {
     const code = await edgeErrorCode(error);
     if (code !== null && !MAYBE_CHANGED.has(code)) throw new OwnPasswordChangeError(await ownPasswordFailure(error));
-    const settled = await settle(typed, code === 'changed_not_recorded', false);
+    // A 409 changed_not_recorded or operation_failed may have left the change in Auth but unrecorded (operation_failed
+    // comes from the Auth-update step, before the record, and the server keeps that change open): when the new password
+    // then signs in, the change is marked, and its recording resend completes it (Relief's 02:46 P3 #1).
+    const maybeUnrecorded = code === 'changed_not_recorded' || code === 'operation_failed';
+    const settled = await settle(typed, maybeUnrecorded, false);
     if (typeof settled === 'object') return { ...settled, earlier: false };
     throw settled === 'no' && code === 'authentication_required' ? new OwnPasswordChangeError('sessionEnded')
-      : new OwnPasswordChangeError('staffPending', typed, code === 'changed_not_recorded');
+      : new OwnPasswordChangeError('staffPending', typed, maybeUnrecorded);
   }
   if (data?.ok !== true) throw new OwnPasswordChangeError('staffPending', typed);
   if (await readFlag() !== false) throw new OwnPasswordChangeError('staffPending', typed);
