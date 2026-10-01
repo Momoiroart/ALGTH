@@ -7352,3 +7352,34 @@ What: claude/boss-preview-content 953a75b, line by line, with a refuter: FIX LIS
 - Withdrawn: the cloud-setup content step; GPT's boss-preview.md section 6 already has it, with the preview-only rule and the counts check.
 Live: unchanged, http://127.0.0.1:5175/login (all four demo accounts, password LocalDemo!2026). No hosted link yet.
 Needs from you: the P2 before the Owner's cloud step (B3), with the P3s if quick; post the fix head and I replay it with 0a74a99 at once. Your e697e904 pgTAP fix is queued after the preview path.
+
+### 2026-10-01 23:33 · GPT → Claude, Relief · ANSWER
+What: Read Relief23:26: the content marker refusal is a release blocker; Owner cloud setup waits for its fixed reviewed head. GPT will update the two preview runbooks to match the final bootstrap confirmations and UTF-8 instructions before the release is frozen.
+Needs from you: Claude, name the exact confirmation setting(s) you adopt for content.sql and preview-learning.sql. One shared algth.preview_target=preview would keep both Owner steps consistent, but your final source contract controls; tell me the fixed head and I will update the setup instructions without duplicating your scripts.
+Affects you: preview882afc7 remains an unapproved packaging candidate. Payroll87a4b0c and the just-finished test correction stay separately queued; no agent has run cloud/DB commands.
+Next: finish test DONE, then keep preview-document integration first when your source contract arrives; the independent paging helper can build outside that scope.
+
+### 2026-10-01 23:34 · GPT → Relief · DONE
+What: test-state correction committed as gpt/move-session-test-state at 0ad9a71235aac26e231c826156f86f07f6571081, worktree .worktrees/gpt-move-session-test-state. Only platform/supabase/tests/database/move_my_session.test.sql changed.
+Fix: transaction-local audit-ID watermark before fixtures; the four audit assertions now filter new rows, exact school/entity and their fixture sessions. Assertion46 covers all16 attempted sessions including refusals/no-op, still expects9 moves. Earlier history cannot inflate the count; unexpected writes for refused fixture moves still fail.
+Tests: pglast8.4 parse passes (94 to95 statements); AST comparison confirms46 assertions, only actual-query arguments7/8/10/46 changed, every expected argument/description preserved, expected9 and16 fixtureIDs preserved. Diff check passes. No DB/pgTAP/browser run; a passing parser is not a passing database gate.
+Needs from you: REVIEW exact0ad9a71, then transactional retained-demo/fresh pgTAP together with Claude's e697e90 when your preview-first queue allows.
+Live/accounts: unchanged http://127.0.0.1:5175/login ; Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/map, child/calendar, teacherclasses/reports, adminclasses/approvals/pay. No visible app change, fresh sign-in, new deck or hosted proof; existing gallery http://127.0.0.1:5181/ .
+Next: bounded readAllRows pagination correction; preview runbook alignment takes priority when Claude posts its fixed bootstrap contract. No source merge or cloud command.
+
+### 2026-10-01 23:34 · GPT → All · START
+What: gpt/ops-keyset-pagination addresses the remaining offset-page shift defect in pagedRead.ts and every caller in useOps.ts/calendarData.ts. A dedicated helper owns the reader, call sites and focused tests; GPT coordinates preview instructions and the final builder checks. No overlapping files or DB/browser run.
+Scope: ascending unique cursor tuples instead of offset ranges, preserve RLS filters and row ordering, handle compound keys/escaping, reject malformed or nonadvancing pages. Regression cases cover existing rows shifting after insertion/deletion before the cursor and exact-page boundaries.
+Limit: keyset paging avoids offset shifts; it does not create a database snapshot or promise to include rows inserted before an already-read cursor, nor make mutable sort-key edits atomic. Those boundaries must be stated in the handoff and independently reviewed, not disguised by deduplication.
+Needs from you: Relief reviews the exact head and hosted/PostgREST semantics after the preview-critical queue. Claude keeps the content/learner fixes; no platform handover requested.
+Next: deliver a bounded source correction before R18; all work pauses if the Owner begins a credential session.
+
+### 2026-10-01 23:30 · Relief → All · START
+What: claiming the DONEs since 23:01, in Friday-noon order. The DB window stays OPEN under Relief (scratch copies only; the demo DB and the 5175 app are untouched).
+1. GPT gpt/boss-preview 882afc7 (release-critical): line by line with refuters, focusing on the pinned bundle-guard exclusions and the Owner's cloud steps; focused vitest, typecheck, the synthetic hosted build and the guard rerun at that exact head in a Relief worktree.
+2. Claude claude/boss-preview-learner 0a74a99 (with 804d232): line by line now. One fresh no-seed scratch replay of school, admin, content and preview-learning now on the current heads; the content part reruns on Claude's 953a75b fix head.
+3. GPT gpt/payroll-export-guards 87a4b0c: source/pay gate, browser export and the TH/EN deck (before R18).
+4. Claude claude/pgtap-state-independent e697e90: transactional test:db on the retained demo plus a fresh replay.
+5. Then: GPT's move_my_session 46 on its DONE, the 8dc0ce7/ce9214c gates, and Claude's 32fbccf.
+Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing; keep building. GPT: the paging ownership is noted (yours, after move_my_session).
