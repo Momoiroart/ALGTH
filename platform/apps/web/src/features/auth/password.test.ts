@@ -393,7 +393,11 @@ describe('the staff password change', () => {
     const otherSignsIn = (id: string) => { announce('SIGNED_IN', { access_token: `${id}-access`, user: { id } }); };
     const answerLate = () => { for (const answer of lateAnswers.splice(0)) answer(); };
     const landHandOver = () => { for (const land of lateHandOvers.splice(0)) land(); };
-    return { getClient, getProbe, clients: { app: getClient, probe: getProbe }, order, events, appLogouts, signedInAs: () => signedIn, otherSignsIn, answerLate, landHandOver, ...calls };
+    /** The shared storage now holds this session, with no event yet (another tab saved it). */
+    const store = (session: typeof signedIn) => { signedIn = session; };
+    /** An event reaches this tab late, whatever the storage holds by now (a delayed broadcast). */
+    const announceOnly = (event: string, session: typeof signedIn) => { events.push(`${event}:${session?.user.id ?? '-'}`); for (const listener of [...listeners]) listener(event, session); };
+    return { getClient, getProbe, clients: { app: getClient, probe: getProbe }, order, events, appLogouts, signedInAs: () => signedIn, otherSignsIn, answerLate, landHandOver, store, announceOnly, ...calls };
   }
   const ok = (othersSignedOut = true) => ({ data: { ok: true, others_signed_out: othersSignedOut }, error: null });
   const flagIs = (value: boolean) => ({ data: { must_change_password: value }, error: null });
@@ -788,6 +792,31 @@ describe('the staff password change', () => {
     await flush();
     expect(fake.signedInAs()?.access_token, 'the new session stays').toBe(`${user.id}-access`);
     expect(fake.appSignOut, 'nothing cleared on this device').not.toHaveBeenCalled();
+  });
+  it('the late watch compares tokens too: a late sign-out broadcast never clears the same person\'s new session (Relief 02:09 P3 #3)', async () => {
+    // After the landing the shared storage holds the same person's NEW session (signed in again elsewhere), and a
+    // sign-out broadcast from before arrives late. The probe still ends the handed-over session on the server.
+    const fake = staffClient({ invokes: [ok()] });
+    await changeOwnPassword(fake.clients, user, card, chosen);
+    fake.store({ access_token: `${user.id}-new-access`, user: { id: user.id } });
+    fake.announceOnly('SIGNED_OUT', null);
+    await flush();
+    expect(fake.signedInAs()?.access_token, 'the new session stays').toBe(`${user.id}-new-access`);
+    expect(fake.appSignOut, 'nothing cleared on this device').not.toHaveBeenCalled();
+    expect(fake.probeSignOut, 'the handed-over session is ended on the server').toHaveBeenCalledWith({ scope: 'local' });
+  });
+  it('a forced change: a flag that went from raised to clear proves the record, even when the resend reply was lost (Relief 02:09 P3 #1)', async () => {
+    // Only own_password_changed clears the flag, so raised-then-clear means the resend recorded the change: done, not
+    // "not confirmed" (which would make the next Save write a false refusal).
+    const works = (password: string) => password === chosen ? 'ok' as const : 'wrong' as const;
+    const plan = ownPasswordSavePlan({ userId: user.id, form: earlierForm, unrecorded: true }, null, user.id, true);
+    const fake = staffClient({ invokes: [offline()], flags: [flagIs(true), flagIs(false)], signIn: works });
+    await expect(changeOwnPassword(fake.clients, user, card, chosen, plan)).resolves.toEqual({ othersSignedOut: false, earlier: false });
+    expect(fake.invoke, 'the resend was sent').toHaveBeenCalledTimes(1);
+    // A flag that was never raised proves nothing: the same lost reply on a voluntary change stays unrecorded.
+    const voluntary = staffClient({ invokes: [offline()], flags: [flagIs(false), flagIs(false)], signIn: works });
+    const failure = await changeOwnPassword(voluntary.clients, user, card, chosen, plan).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+    expect([failure?.problem, failure?.unrecorded]).toEqual(['staffPending', true]);
   });
   it('a recording resend that fails again keeps the change unrecorded: a voluntary change is never shown saved on its always-false flag (Relief 01:35 P3 #1)', async () => {
     const works = (password: string) => password === chosen ? 'ok' as const : 'wrong' as const;

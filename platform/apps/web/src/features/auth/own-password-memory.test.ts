@@ -167,6 +167,16 @@ describe('the staff page memory of an unconfirmed change', () => {
     expect(readUnconfirmed(3000 + OWN_PASSWORD_MEMORY_MS), 'after the hour: the form, without unrecorded').toEqual(works);
     expect(readUnconfirmed(4000 + 2 * OWN_PASSWORD_MEMORY_MS)).toEqual(works);
   });
+  it('the unrecorded mark has its own clock: a new mark on equal boxes is not aged by the older form (Relief 02:09 P3 #2)', () => {
+    // A too-many-tries form kept at 1000; 50 minutes later equal boxes (a new object) come back too-many-tries and
+    // unrecorded. They keep the form's first time, but the mark starts at minute 50, so it is still there at minute 56.
+    rememberUnconfirmed(works, true, 1000);
+    const later = 1000 + 50 * 60_000;
+    const again = { userId: mine.userId, form: { current: form.current, password: form.password }, knownWorks: true, unrecorded: true };
+    rememberUnconfirmed(again, true, later);
+    expect(readUnconfirmed(1000 + 56 * 60_000), 'the mark is 6 minutes old').toEqual(again);
+    expect(readUnconfirmed(later + OWN_PASSWORD_MEMORY_MS), 'and lapses 55 minutes after it was set').toEqual({ userId: mine.userId, form: again.form, knownWorks: true });
+  });
   it('an expired reload marker naming one person goes when another person loads; a malformed one goes too (Relief 00:44 P3 #4)', () => {
     rememberUnconfirmed(mine, true, 1000);
     expect(readReloadMarker(1000 + OWN_PASSWORD_MEMORY_MS), 'expired for reading').toBeNull();

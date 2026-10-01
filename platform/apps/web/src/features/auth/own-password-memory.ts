@@ -31,7 +31,7 @@ export const OWN_PASSWORD_MEMORY_MS = 55 * 60_000;
 const RELOAD_MARKER = 'c4.staffPasswordUnconfirmed';
 export type ReloadMarker = { userId: string; forced: boolean };
 
-let unconfirmed: (PendingOwnChange & { at: number }) | null = null;
+let unconfirmed: (PendingOwnChange & { at: number; unrecordedAt?: number }) | null = null;
 /** The person the provider loaded last (forgetOwnPasswordMemory): null when nobody is signed in, undefined before. */
 let signedInNow: string | null | undefined;
 
@@ -40,12 +40,15 @@ let signedInNow: string | null | undefined;
 export function readUnconfirmed(now = Date.now()): PendingOwnChange | null {
   const fresh = !!unconfirmed && now - unconfirmed.at < OWN_PASSWORD_MEMORY_MS;
   if (unconfirmed && !unconfirmed.knownWorks && !fresh) unconfirmed = null;
+  // The mark has its own clock, from when it was first set (Relief's 02:09 P3 #2): equal boxes keep the form's first
+  // time, which can be older than the change the mark stands for.
+  const unrecordedFresh = !!unconfirmed?.unrecorded && now - (unconfirmed.unrecordedAt ?? unconfirmed.at) < OWN_PASSWORD_MEMORY_MS;
   // `unrecorded` lapses with the server's hour even while knownWorks keeps the form: after it the change is closed, so a
   // recording resend could only be refused, writing a false refusal row that counts toward the tries gate (Relief's
   // 01:35 P3 #2).
   return unconfirmed ? {
     userId: unconfirmed.userId, form: unconfirmed.form,
-    ...(unconfirmed.knownWorks ? { knownWorks: true } : {}), ...(unconfirmed.unrecorded && fresh ? { unrecorded: true } : {}),
+    ...(unconfirmed.knownWorks ? { knownWorks: true } : {}), ...(unrecordedFresh ? { unrecorded: true } : {}),
   } : null;
 }
 
@@ -80,8 +83,10 @@ export function rememberUnconfirmed(pending: PendingOwnChange | null, forced: bo
   const again = kept !== null && kept.userId === pending.userId && kept.form === pending.form;
   const knownWorks = pending.knownWorks === true || (again && kept.knownWorks === true);
   const unrecorded = pending.unrecorded === true || (again && kept.unrecorded === true);
+  // An inherited mark keeps its own first time; a new one starts now.
+  const unrecordedAt = again && kept.unrecorded === true ? kept.unrecordedAt ?? kept.at : now;
   if (!knownWorks && !(now - at < OWN_PASSWORD_MEMORY_MS)) { unconfirmed = null; forgetReloadMarker(); return; }
-  unconfirmed = { userId: pending.userId, form: pending.form, ...(knownWorks ? { knownWorks: true } : {}), ...(unrecorded ? { unrecorded: true } : {}), at };
+  unconfirmed = { userId: pending.userId, form: pending.form, ...(knownWorks ? { knownWorks: true } : {}), ...(unrecorded ? { unrecorded: true, unrecordedAt } : {}), at };
   try { window.sessionStorage.setItem(RELOAD_MARKER, JSON.stringify({ userId: pending.userId, at, forced })); } catch { /* memory only */ }
 }
 

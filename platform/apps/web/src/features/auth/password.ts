@@ -457,7 +457,11 @@ export async function changeOwnPassword(
         refusedAsWrong = code === 'current_password_incorrect';
         if (refusedAsWrong) recorded = true;
       }
+      const before = flag;
       flag = await readFlag();
+      // A flag that went from raised to clear proves the record: only own_password_changed clears it (Relief's 02:09
+      // P3 #1), so a forced change whose resend reply was lost is done, not "not confirmed".
+      if (before === true && flag === false) recorded = true;
     }
     if (flag === false && recorded) return { othersSignedOut };
     // The earlier new password signs in, and the resend is refused as a wrong current password: that change is no
