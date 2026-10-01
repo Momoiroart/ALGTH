@@ -2,6 +2,8 @@
 
 ## Current GPT takeover checkpoint — 1 October 2026, class-browser/payroll review gate
 
+- Owner update 1 Oct 08:22: class-browser/payroll and TEST-preflight merges approved. GPT integrates them now, codifies the accepted review-deck format for all assistants and prepares the illustrated operations manual/progress presentation. The first-launch proposal is for Owner review before execution; no date or hosted session is approved yet.
+
 - Owner granted GPT a one-time override to finish Claude/Relief work while absent. W4 installation, executable demo gates and full manual are complete. Owner approved the previous deliverables; manual branch 471670f merged as fedf150. The new admin class browser awaits Owner approval/merge. No production or real-data operation is implied.
 - Done: all nine Owner-approved W4 heads merged; 7c0bda3 test registration/README guard independently reviewed and integrated as 122e8a3. Parked privacy/purge branches remain excluded.
 - Done: demo backup full readback/checksum, eleven incremental migrations without reset/seed, ledger 38/head 20260930110000, volume-preserving stack restart, loopback verification, typecheck and current-master build/5175 preview.
