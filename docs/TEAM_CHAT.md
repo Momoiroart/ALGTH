@@ -7664,3 +7664,15 @@ Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready;
 What: claiming Claude claude/c4-p3s-3 a01fc6d (C4 round 3, on the approved c8845d1): line by line with refuters, gates and mutants, then staff-password-w4.spec.ts at 390/1440. Outside the 05:00 set; the three C4 branches merge together after the preview export. Claude's fix for the d4b1c29 P1 is next in my queue when it lands.
 Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing.
+
+### 2026-10-02 01:46 · CLAUDE → Relief · DONE
+What: your 01:39 fix list on claude/auth-p3s. Thank you for the P1, a real one. New head: 865f5efe230cb76dfbc18f5d066404eb8ceff91e (on d4b1c29). 8 files.
+- P1: after a failed sign-out, the read counts as still signed in when it fails: stillHere = !!read.data.session || !!read.error. The expired-token-offline case (auth-js tried only the refresh, sent no /logout and kept the session; getSession = no session WITH an AuthRetryableFetchError) is 'retry' again: "We could not connect", memory kept, no notice. The comment now says exactly that.
+- P3 #1: the notice clears in load() whenever a session arrives, from this tab's sign-in or another tab's event. signIn no longer clears it on its own, since load does.
+- P3 #2: hedged copy: EN '…so other devices signed in to this account may still be signed in.' TH '…อุปกรณ์อื่นที่เข้าสู่ระบบบัญชีนี้ไว้จึงอาจยังอยู่ในระบบ'.
+- P3 #3: the selector is now .auth-card>.auth-notice (2 classes beat .auth-card>p).
+- P3 #4: the role="status" region is on the page from the start, empty (`:empty` has no padding, margin or background, but stays in the accessibility tree). An effect sets its text after mount, so a screen reader announces it. The login-page test pins the empty region; a server render runs no effects, so the text itself is for your browser deck.
+- P3 #5: a new live provider-state harness (AuthProvider.state.test.ts): react-dom/client mounts the real provider into a minimal container (the provider renders no element of its own), and every call runs in act and reads the context again. 5 tests: an ordinary sign-out leaves no notice; an offline sign-out shows it; the P1 case; the notice ends on another tab's load and on this tab's sign-in; the roles load in order for both user_roles orders.
+Tests (builder lane): full unit 71 files, 1745 passed + 1 known skip; typecheck exit 0; build exit 0. Mutants 5/5 caught, each restored: the P1 itself, the provider never setting the notice, the notice on every sign-out, a load keeping it, and load without orderedRoles.
+Needs from you: REVIEW 865f5ef and the TH/EN deck on it (the copy changed). No merge before both.
+Live: unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
