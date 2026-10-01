@@ -88,11 +88,12 @@ const validRoles: Role[] = ['student', 'parent', 'teacher', 'admin'];
 const roleOrder: readonly Role[] = ['admin', 'teacher', 'parent', 'student'];
 export function orderedRoles(roles: readonly Role[]): Role[] { return roleOrder.filter(role => roles.includes(role)); }
 /**
- * What a Sign out did (Relief's 2 Oct 01:00 P3 #2). auth-js 2.117.2 removes this device's session and announces
- * SIGNED_OUT even when POST /logout fails, so a failed request usually still signed this device out; only the server
- * could not end the account's sessions. That is said on the sign-in page, which outlives the account controls the
- * error used to be thrown to (they are gone by then). Only when this device still holds the session did nothing
- * change here, and the person tries again ("We could not connect").
+ * What a Sign out did (Relief's 2 Oct 01:00 P3 #2). When POST /logout fails, auth-js 2.117.2 still removes this device's
+ * session and announces SIGNED_OUT, so the sign-out happened here and only the server could not be reached: that is
+ * said on the sign-in page, which outlives the account controls the error used to be thrown to (they are gone by then).
+ * But with an expired access token auth-js only tries the refresh and sends no /logout, and keeps the session stored;
+ * getSession() then answers no session WITH an error. So a read that fails counts as still signed in here (Relief's
+ * 01:39 P1), as does a session read back: nothing changed here, and the person tries again ("We could not connect").
  */
 export function signOutOutcome(failed: boolean, stillSignedInHere: boolean): 'signedOut' | 'signedOutOffline' | 'retry' {
   if (!failed) return 'signedOut';
@@ -144,6 +145,8 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
   const generation = useRef(0);
   const load = useCallback(async (session: Session | null) => {
     const ticket = ++generation.current;
+    // Someone is signed in again (this tab or another): the offline sign-out notice is over (Relief's 01:39 P3 #1).
+    if (session) setSignOutNotice(null);
     // The staff page's memory of an unconfirmed change belongs to the person signed in: gone at sign-out, and never
     // handed to another person's session (review of 31f699e).
     forgetOwnPasswordMemory(session?.user.id ?? null);
@@ -191,13 +194,14 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     // 429 = too many sign-in tries from this device: not a wrong password, so say so.
     if (error) throw new Error(error.status === 429 ? 'busy' : 'invalid');
-    setSignOutNotice(null);
     await load(data.session);
   };
   const signOut = async () => {
     await flushPendingSaves(); const client = await getSupabaseClient(); const { error } = await client.auth.signOut();
     let stillHere = false;
-    if (error) { try { stillHere = !!(await client.auth.getSession()).data.session; } catch { stillHere = true; } }
+    if (error) {
+      try { const read = await client.auth.getSession(); stillHere = !!read.data.session || !!read.error; } catch { stillHere = true; }
+    }
     const outcome = signOutOutcome(!!error, stillHere);
     if (outcome === 'retry') throw new Error('network');
     generation.current++; forgetOwnPasswordMemory(null); setOwnPasswordDone(null);
