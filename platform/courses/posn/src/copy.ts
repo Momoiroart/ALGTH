@@ -83,6 +83,13 @@ export const traceCopy = {
     // printed); a column for some loops names them ({lines}: "4", "7 or 10"); an at: 'end' column (roundEnd).
     loopBand: 'The loop on line {line}, while {hl}', loopOnly: 'loop on line {lines} only', notThisLoop: 'not in this loop',
     roundEnd: 'at the end of the round',
+    // E16 sets answers (TraceLesson.answer): one box per part; {name} is the part as printed ("4.1 A ∩ B"), {set} a set
+    // as the checker reads it ("{G, L, V}"). An at: 'out' column holds what its line prints.
+    answerLabelSets: 'Write each set',
+    answerHelpSets: 'Write the characters of each set, separated by spaces or commas; the { } are optional. Write {} for a set with nothing in it. The order and repeated characters don’t count.',
+    setReads: 'read as {set}', checkPart: '{name} is exactly right', workedSets: 'Each set, from what the program prints:',
+    markSchemeSets: '{points} when every set is exactly right: the same characters, in any order. Like the real paper, only the answer box is marked; the working space is for you.',
+    linePrints: 'line {n} prints', printsCell: 'prints',
   },
   th: {
     steps: ['ทายก่อน', 'ลองทำ', 'แก้ไข', 'อธิบาย', 'เสร็จ'], stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก 5 · {name}', notNeeded: 'ไม่ต้องทำ',
@@ -153,6 +160,11 @@ export const traceCopy = {
     lampFalseInner: '{filled} เป็นเท็จ: ลูปด้านในสำหรับ {outerVar} = {outer} จบ',
     loopBand: 'ลูปบรรทัด {line} วนขณะที่ {hl}', loopOnly: 'เฉพาะลูปบรรทัด {lines}', notThisLoop: 'ไม่อยู่ในลูปนี้',
     roundEnd: 'ตอนจบรอบ',
+    answerLabelSets: 'เขียนแต่ละเซต',
+    answerHelpSets: 'เขียนสมาชิกของแต่ละเซต คั่นด้วยช่องว่างหรือจุลภาค จะใส่ { } หรือไม่ก็ได้ ถ้าเซตไม่มีสมาชิกเลยให้เขียน {} ลำดับและตัวที่ซ้ำกันไม่นับ',
+    setReads: 'อ่านได้เป็น {set}', checkPart: 'คำตอบ {name} ถูกต้องทุกตัว', workedSets: 'แต่ละเซตจากสิ่งที่โปรแกรมพิมพ์:',
+    markSchemeSets: 'ได้ {points} เมื่อทุกเซตถูกต้องเป๊ะ คือมีสมาชิกตรงกันทุกตัว เรียงลำดับอย่างไรก็ได้ เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
+    linePrints: 'บรรทัด {n} พิมพ์', printsCell: 'พิมพ์ออกมา',
   },
 } as const;
 
@@ -260,6 +272,17 @@ export const loopsRowsCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>
     workingCaption: 'พื้นที่ทด: หนึ่งแถวต่อการวนหนึ่งครั้ง เฉพาะครั้งที่{when} ทีละลูป',
   },
 };
+/** E16 sets answers (TraceLesson.answer): the player's words about the answer box speak of sets, not printed text. */
+export const setsCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    instruction: 'Practise this written question by hand, like the real test. Trace it in the working space (or on your own paper), then write each set the question asks for in the answer box.',
+    notYet: 'Not yet: at least one set is different.',
+  },
+  th: {
+    instruction: 'ฝึกทำข้อสอบข้อเขียนข้อนี้ด้วยมือเหมือนสอบจริง ไล่โค้ดในพื้นที่ทด (หรือบนกระดาษของตัวเอง) แล้วเขียนแต่ละเซตที่โจทย์ถามลงในช่องคำตอบ',
+    notYet: 'ยังไม่ใช่: มีอย่างน้อยหนึ่งเซตที่ยังไม่ตรง',
+  },
+};
 /** Line numbers as one list: "8", "11 or 13", "8, 9 or 11" / "8", "11 หรือ 13", "8 9 หรือ 11". */
 export function lineList(locale: Locale, lines: readonly number[]): string {
   const numbers = [...new Set(lines)].map(String);
@@ -279,13 +302,16 @@ type Widen<T> = { [K in keyof T]: T[K] extends readonly string[] ? readonly stri
 export type PlayerCopy = Widen<typeof traceCopy.en>;
 /**
  * The player copy for one language: with event rows (table.rowsWhen) or sequential loops (table.then, E15) the round
- * wording becomes rows (rowCopy, then loopsCopy or loopsRowsCopy, {when} filled), and the lesson's own rewording
- * (TraceLesson.copy) comes last, where it has one.
+ * wording becomes rows (rowCopy, then loopsCopy or loopsRowsCopy, {when} filled); a sets answer (E16) speaks of sets
+ * (setsCopy); and the lesson's own rewording (TraceLesson.copy) comes last, where it has one.
  */
-export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table'>>): PlayerCopy {
+export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table' | 'answer'>>): PlayerCopy {
   const checks = lesson?.table?.rowsWhen ?? []; const loops = !!lesson?.table?.then;
   const when = checks.length ? whenText(locale, checks.map(check => check.line)) : '';
-  const wording = checks.length || loops ? { ...rowCopy[locale], ...(loops ? (checks.length ? loopsRowsCopy : loopsCopy)[locale] : {}) } : {};
+  const wording = {
+    ...(checks.length || loops ? { ...rowCopy[locale], ...(loops ? (checks.length ? loopsRowsCopy : loopsCopy)[locale] : {}) } : {}),
+    ...(lesson?.answer ? setsCopy[locale] : {}),
+  };
   const rows = Object.entries(wording).map(([key, text]) => [key, (text ?? '').replace('{when}', when)] as const);
   const own = Object.entries(lesson?.copy ?? {}).flatMap(([key, value]) => (value ? [[key, value[locale]] as const] : []));
   return rows.length || own.length ? { ...traceCopy[locale], ...Object.fromEntries(rows), ...Object.fromEntries(own) } : traceCopy[locale];

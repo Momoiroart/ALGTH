@@ -46,8 +46,12 @@ export interface TraceColumn {
    * wrong or blank one pauses the paper replay just before the step that wrote the value: in the row, or between the
    * row before and this one (2566 end-of-camp Q6's line 15 resets sum before the last loop), or, when the row before
    * already held it, at the row's start + 1 (Cell.pauseAt).
+   * 'out' (E16): what line `line` prints in the row (its printf text, spaces at the ends dropped), for a letter that
+   * no variable holds (2566m Q4 prints 'B'+x). `code` is the printf statement as printed and `var` is ''. A wrong or
+   * blank one pauses the paper replay before the line prints, so the replay never prints what the paper lacks. A row
+   * where the line prints nothing has no cell (`sparse`).
    */
-  at?: 'start' | 'exit' | 'end';
+  at?: 'start' | 'exit' | 'end' | 'out';
   /**
    * E15 sequential loops: the loops (0 = table.round, k = table.then[k - 1]) whose rows hold this column, e.g. [0]
    * for an x that only the first loop counts. In the other loops' rows it has no cell: the computer's table shows
@@ -140,6 +144,20 @@ export interface TraceTable {
   maxRows: number;
 }
 export interface Paper { id: string; year: number; questions: number; points: number; minutes: number; name: Copy }
+/**
+ * E16: an answer that is sets of the characters some lines print (2566m Q4: "set A = the characters line 6 prints,
+ * B = line 11's; find A ∩ B, B − A and (B ∩ A) ∪ B"). The answer box has one box per part, each marked on its own as a
+ * set: the order and repeats of the characters do not count (check id `${id}:k` for part k). Every set comes from
+ * the compiled run: the characters the line's printf steps print, spaces and new lines left out. Every line a set is
+ * read from needs an at: 'out' column (test), so the paper replay never prints a character the paper lacks.
+ */
+export interface SetsAnswer {
+  kind: 'sets';
+  /** The named sets, each the characters one printed line prints: [{ name: 'A', line: 6 }, { name: 'B', line: 11 }]. */
+  sets: readonly { name: string; line: number }[];
+  /** The parts asked, in order: the number printed on the paper ('4.1'; '' when it has none) and the expression as printed. */
+  parts: readonly { label: string; expr: string }[];
+}
 export interface QuizStop { at: number; var: string; prompt: Copy; why: Copy; notYet: Copy }
 export interface TraceLesson {
   format: 'trace';
@@ -164,6 +182,11 @@ export interface TraceLesson {
   firstLine?: number;
   spacing: 'edges-free' | 'exact';
   answerInput: 'numeric' | 'text';
+  /**
+   * E16: what the answer box asks for when it is not the printed output. Absent: the printed output, marked line by
+   * line (outputChecks). 'sets': the paper's parts about sets of printed characters (sets.ts answerChecks).
+   */
+  answer?: SetsAnswer;
   table: TraceTable;
   quiz: QuizStop[];
   hints: [Copy, Copy];

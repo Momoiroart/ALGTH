@@ -3,6 +3,7 @@
 // (Owner, 28 Sep): until a hint is used the card offers it with its cost instead.
 import type { ReactNode, RefObject } from 'react';
 import { ArrowDown, Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
+import { answerParts, partName } from '../sets.ts';
 import { fill, isCharVar, quoteIf, type Pause } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
 import { columnName, pointsText, type Ctx } from './shared.ts';
@@ -38,8 +39,11 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
 }) {
   const { id, t, lesson } = ctx; const passed = checks.every(check => check.passed);
   // The handed-in answer as its own block, every line starting at the same left edge, so its shape (rows, a
-  // staircase of spaces) is shown as written. Where spaces count, each is a · (like the worked answer).
-  const exact = lesson.spacing === 'exact';
+  // staircase of spaces) is shown as written. Where spaces count, each is a · (like the worked answer). E16: each set
+  // after its part, "4.1 A ∩ B = G", and — for a part left blank (the block is code, so no word in either language).
+  const exact = lesson.spacing === 'exact'; const sets = lesson.answer;
+  const echo = sets ? answerParts(answer, sets.parts.length).map((part, k) => `${partName(sets.parts[k])} = ${part.trim() || '—'}`).join('\n')
+    : exact ? answer.replace(/ /g, '·') : answer;
   return (
     <section className="trace-result" aria-labelledby={`${id}-result`} data-passed={passed || undefined}>
       <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>
@@ -48,7 +52,7 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
       {answer.trim() ? (
         <div className="trace-echo-box">
           <p id={`${id}-echo`} className="trace-echo-label">{exact ? t.yourAnswerSpaces : t.yourAnswer}</p>
-          <pre className="trace-echo" aria-labelledby={`${id}-echo`} translate="no" lang="en" dir="ltr">{exact ? answer.replace(/ /g, '·') : answer}</pre>
+          <pre className="trace-echo" aria-labelledby={`${id}-echo`} translate="no" lang="en" dir="ltr">{echo}</pre>
         </div>
       ) : <p>{t.yourAnswer} {t.emptyAnswer}</p>}
       <ul className="trace-checks">

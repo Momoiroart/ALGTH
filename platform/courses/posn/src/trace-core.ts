@@ -40,7 +40,7 @@ export const quoteIf = (char: boolean, text: string) => (char && text !== '' ? `
 export const isCharVar = (trace: CompiledTrace, name: string) => trace.steps.some(step => step.set?.[name]?.t === 'char');
 /** The keyboard for a working-space column: its own setting, else text for a char variable, else numeric. */
 export const columnInput = (trace: CompiledTrace, column: TraceColumn): 'numeric' | 'text' =>
-  column.input ?? (isCharVar(trace, column.var) ? 'text' : 'numeric');
+  column.input ?? (column.at === 'out' || isCharVar(trace, column.var) ? 'text' : 'numeric');
 
 /** Every variable after each step: states[i] is the memory right AFTER steps[i] ran. */
 export function states(trace: CompiledTrace): State[] {
@@ -99,14 +99,18 @@ export const holds = (column: TraceColumn, round: Round) => !column.loops || col
  * variable after the row's last step; it shows from the step that wrote that value in the row, and a wrong or blank
  * one pauses there (pauseAt). A row that leaves it as it was shows it once the row is over, and pauses before the step
  * that wrote it since the row before (a line between two loops), or at round.start + 1 when the row before held it.
+ * An at: 'out' column (E16) holds what its line prints in the row, ends trimmed; it shows once printed, and a wrong or
+ * blank one pauses before the line's first print in the row.
  */
 export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: string[]): Rounds {
   const all = states(trace); const rows: Round[] = []; let exit: Rounds['exit'] = null; let current: Round | null = null;
   const events = table.rowsWhen; const outer = table.outer; const bands: Band[] = []; let inLoop = false;
   const chain = loopChain(table); let loop = 0;
+  // E16: what each at: 'out' column's line has printed so far in the row (its cell holds it with the ends trimmed).
+  let printed: Record<string, string> = {};
   const lastWrite = (name: string, upTo: number) => { for (let i = upTo; i >= 0; i--) if (trace.steps[i].set?.[name]) return i; return -1; };
   const open = (i: number) => {
-    const round: Round = { start: i, end: i, cells: {} };
+    const round: Round = { start: i, end: i, cells: {} }; printed = {};
     if (outer) round.band = bands.length - 1;
     if (table.then) round.loop = loop;
     for (const column of table.columns) if (column.at === 'start' && holds(column, round)) round.cells[column.id] = { value: show(all[i][column.var]), revealAt: Math.max(lastWrite(column.var, i), i) };
@@ -163,6 +167,11 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
         while (held >= current.start && show(all[held][column.var]) === value) held--;
         current.cells[column.id] = { value, revealAt: i, pauseAt: Math.max(held + 1, current.start + 1) };
       }
+      // E16: what the line prints in the row, shown once printed; a wrong or blank one pauses before its first print.
+      else if (column.at === 'out' && step.kind === 'out' && step.line === column.line) {
+        printed[column.id] = (printed[column.id] ?? '') + (step.out ?? '');
+        current.cells[column.id] = { value: printed[column.id].trim(), revealAt: i, pauseAt: current.cells[column.id]?.pauseAt ?? i };
+      }
     }
   });
   close();
@@ -187,7 +196,8 @@ export function lines(text: string, spacing: 'edges-free' | 'exact' = 'edges-fre
   while (kept.length && kept[kept.length - 1] === '') kept.pop();
   return kept;
 }
-export interface OutputCheck { id: string; line: number | null; test: (answer: string) => boolean }
+/** line: the printed line a check marks (null: the line count). part: E16, the sets part it marks (sets.ts). */
+export interface OutputCheck { id: string; line: number | null; part?: number; test: (answer: string) => boolean }
 /** One check per printed line, then "no missing or extra lines". Ids `${lessonId}:${i}` = the seed's check_ids. */
 export function outputChecks(lessonId: string, stdout: string, spacing: 'edges-free' | 'exact' = 'edges-free'): OutputCheck[] {
   const want = lines(stdout, spacing);
@@ -234,8 +244,10 @@ export type Pause =
  * A cell whose line did not run in that round (E2) matches a blank or a dash; a value written there differs, and
  * the replay then stops when that round is over (it has shown that the line did not run).
  * A wrong or empty E13 exit cell stops at its pauseAt, before the step that wrote its value (not at the FALSE check).
+ * answerIsPrinted false (E16: the answer box holds sets, not the printed text): printed text never stops the replay;
+ * the lesson's at: 'out' columns stop it before a line prints what the paper lacks.
  */
-export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, paper: string[][], answer: string, spacing: 'edges-free' | 'exact' = 'edges-free'): { limit: number; pause: Pause } {
+export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, paper: string[][], answer: string, spacing: 'edges-free' | 'exact' = 'edges-free', answerIsPrinted = true): { limit: number; pause: Pause } {
   let best: { at: number; pause: Pause } = { at: trace.steps.length, pause: null };
   const offer = (at: number, pause: Pause) => { if (at < best.at) best = { at, pause }; };
   const written = (row?: string[]) => !!row && row.some(cell => norm(cell) !== '');
@@ -255,7 +267,7 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
   if (extra >= 0 && rounds.exit) offer(rounds.exit.at, { kind: 'extra', round: extra });
   const mine = lines(answer, spacing); let printed = '';
   trace.steps.forEach((step, i) => {
-    if (step.kind !== 'out') return;
+    if (step.kind !== 'out' || !answerIsPrinted) return;
     printed += step.out ?? '';
     const done = lines(printed, spacing); const open = !printed.endsWith('\n');
     const whole = open ? done.slice(0, -1) : done;
@@ -267,11 +279,12 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
 
 export type Reason = 'all' | 'example' | 'hint1' | 'hint2' | 'paper';
 type Gate = { limit: number; reason: Reason };
-type GateInput = { hints: number; last: Worksheet['last']; spacing?: 'edges-free' | 'exact' };
+/** answerIsPrinted: false for an E16 sets answer (paperLimit). */
+type GateInput = { hints: number; last: Worksheet['last']; spacing?: 'edges-free' | 'exact'; answerIsPrinted?: boolean };
 function gateOptions(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: GateInput): Gate[] {
   const lastRound = rounds.rows.length - 1;
   const through = (r: number) => rounds.rows[r + 1]?.start ?? rounds.exit?.at ?? trace.steps.length;
-  const paper = s.last ? paperLimit(trace, rounds, table, paperRows(rounds, table, s.last.rows), s.last.answer, s.spacing) : null;
+  const paper = s.last ? paperLimit(trace, rounds, table, paperRows(rounds, table, s.last.rows), s.last.answer, s.spacing, s.answerIsPrinted ?? true) : null;
   const slip = paper?.pause && 'round' in paper.pause ? paper.pause.round : table.example + 1;
   const options: Gate[] = [{ limit: through(table.example - 1), reason: 'example' }];
   if (s.hints >= 1) options.push({ limit: through(Math.min(table.example, lastRound - 1)), reason: 'hint1' });

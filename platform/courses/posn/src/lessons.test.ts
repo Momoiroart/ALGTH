@@ -11,6 +11,7 @@ import { copyFor, type Ctx } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
 import { narrate } from './narrate.ts';
+import { answerFacts } from './sets.ts';
 import { TracePlayground, type TracePlaygroundProps } from './TracePlayground.tsx';
 import {
   codeLines, deriveRounds, fill, hintLimit, isCharVar, lessonLines, lines, outputChecks, paperLimit, replayLimit, serializeWorksheet, show,
@@ -157,7 +158,7 @@ for (const lesson of batch) {
   const code = lessonLines(lesson);
   const rounds = deriveRounds(trace, lesson.table, code);
   const memory = states(trace);
-  const facts = traceFacts(trace, rounds, lesson.table);
+  const facts = { ...traceFacts(trace, rounds, lesson.table), ...answerFacts(lesson, trace) };
   const answer = lines(trace.stdout, lesson.spacing).join('\n');
   // A cell whose line did not run in that row (E2) is left blank, as a learner would.
   const grid = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));

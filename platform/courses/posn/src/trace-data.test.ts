@@ -8,7 +8,8 @@ import { loopEnd } from './jumps.ts';
 import { traceLessons } from './lessons.ts';
 import { posnModules } from './modules.ts';
 import { narrate } from './narrate.ts';
-import { deriveRounds, fill, holds, lessonLines, lines, MAX_TRACE_BYTES, MAX_TRACE_STEPS, outputChecks, states, traceFacts } from './trace-core.ts';
+import { answerChecks, answerFacts, expectedSets } from './sets.ts';
+import { deriveRounds, fill, holds, lessonLines, lines, MAX_TRACE_BYTES, MAX_TRACE_STEPS, states, traceFacts } from './trace-core.ts';
 import type { CompiledTrace, Copy, TraceColumn, TraceLesson } from './types.ts';
 
 // Evidence and lockstep checks for EVERY trace lesson. CI has no compiler: it re-derives the committed
@@ -26,7 +27,7 @@ for (const lesson of traceLessons) {
   // By printed line number: a paper may number its code from 7 or 8 (TraceLesson.firstLine).
   const code = lessonLines(lesson);
   const rounds = deriveRounds(trace, lesson.table, code);
-  const facts = traceFacts(trace, rounds, lesson.table);
+  const facts = { ...traceFacts(trace, rounds, lesson.table), ...answerFacts(lesson, trace) };
   const answer = lines(trace.stdout, lesson.spacing).join('\n');
   describe(`${lesson.id}: truth comes from the compiled C`, () => {
     it('the committed trace JSON is exactly what trace-build derives from the committed MSVC evidence', () =>
@@ -64,9 +65,21 @@ for (const lesson of traceLessons) {
       expect(traceBytes(trace)).toBeLessThanOrEqual(MAX_TRACE_BYTES);
       expect(Buffer.byteLength(read(`src/traces/${lesson.id}.trace.json`))).toBeLessThanOrEqual(MAX_TRACE_BYTES + 1);
     });
+    if (lesson.answer) it('E16: every part parses, and every line a set is read from has an at: \'out\' column holding each of its prints', () => {
+      expect(() => expectedSets(lesson.answer!, trace)).not.toThrow();
+      for (const set of lesson.answer!.sets) {
+        const column = lesson.table.columns.find(item => item.at === 'out' && item.line === set.line);
+        expect(column, `line ${set.line}`).toBeDefined();
+        // Each print sits in a row with the column's cell, so a wrong or blank cell stops the replay before it.
+        trace.steps.forEach((step, i) => {
+          if (step.kind === 'out' && step.line === set.line) expect(rounds.rows.find(row => i >= row.start && i <= row.end)?.cells[column!.id], `step ${i}`).toBeDefined();
+        });
+      }
+    });
   });
   describe(`${lesson.id}: ids and text stay in lockstep`, () => {
-    const ids = outputChecks(lesson.id, trace.stdout, lesson.spacing).map(check => check.id);
+    // A printed answer: one id per printed line and the line count; a sets answer (E16): one id per part.
+    const ids = answerChecks(lesson, trace).map(check => check.id);
     const meta = metadata.find(row => row.id === lesson.id)!;
     it('check ids = lesson-metadata.json = the seed row’s check_ids; the seed row is kind trace with the version and title', () => {
       expect(meta.checkIds).toEqual(ids);
@@ -99,7 +112,7 @@ for (const lesson of traceLessons) {
       for (const copy of texts) for (const locale of ['en', 'th'] as const) {
         const text = fill(copy[locale], facts);
         for (const wrong of lesson.forbidden) expect(text).not.toMatch(word(wrong));
-        expect(text).not.toMatch(/\{(output|series|total|sums|rounds|exit|first|last|bands|perBand)\}/);
+        expect(text).not.toMatch(/\{(output|series|total|sums|rounds|exit|first|last|bands|perBand|set\w+|part\d+)\}/);
       }
       // A running sum is shown as "{series} = {total}", and that total is what the program prints.
       for (const locale of ['en', 'th'] as const) if (lesson.worked[locale].includes('{series}')) {

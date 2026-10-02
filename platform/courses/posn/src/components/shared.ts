@@ -5,7 +5,7 @@ import type { CompiledTrace, Locale, TraceColumn, TraceLesson } from '../types.t
 
 export type { PlayerCopy };
 /** The player copy for one language, with row wording for event rows and the lesson's own rewording when a lesson is given. */
-export const copyFor = (locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table'>>): PlayerCopy => playerCopy(locale, lesson);
+export const copyFor = (locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table' | 'answer'>>): PlayerCopy => playerCopy(locale, lesson);
 
 /** Everything a presentational component may read about the lesson being played. */
 export interface Ctx {
@@ -14,11 +14,13 @@ export interface Ctx {
 }
 
 /**
- * "line 9 → sum", "loop on line 10 ends → sum" (E13 exit) or just "x" (the start of a round, or with E15 its end):
- * how the learner reads a column.
+ * "line 9 → sum", "loop on line 10 ends → sum" (E13 exit), "line 6 prints" (E16 out) or just "x" (the start of a
+ * round, or with E15 its end): how the learner reads a column.
  */
 export const columnName = (t: PlayerCopy, column: TraceColumn) =>
-  (column.at === 'start' || column.at === 'end' ? column.var : `${fill(column.at === 'exit' ? t.lineEnds : t.line, { n: column.line })} → ${column.var}`);
+  (column.at === 'start' || column.at === 'end' ? column.var
+    : column.at === 'out' ? fill(t.linePrints, { n: column.line })
+      : `${fill(column.at === 'exit' ? t.lineEnds : t.line, { n: column.line })} → ${column.var}`);
 
 /**
  * The code line and highlighted part a column stands for: a start-of-round column points at the loop check, an exit

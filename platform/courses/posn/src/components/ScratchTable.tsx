@@ -38,6 +38,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
     column.at === 'start' ? `${column.var}, ${t.roundStart}`
     : column.at === 'end' ? `${column.var}, ${t.roundEnd}`
     : column.at === 'exit' ? fill(t.exitCell, { var: column.var, code: column.code, n: column.line })
+    : column.at === 'out' ? `${fill(t.line, { n: column.line })}, ${column.code}, ${t.printsCell}`
     : `${fill(t.line, { n: column.line })}, ${column.code}, ${fill(t.writes, { var: column.var })}`;
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>, round: number, col: number) => {
     if (event.key !== 'Enter') return;
@@ -95,7 +96,9 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
                     : column.at === 'exit'
                       // E13: "x<=20 false → sum, when the loop ends". The check stays on narrow sheets: it names the loop.
                       ? <><code translate="no" lang="en" dir="ltr">{column.code}</code><span>{t.exitFalse} → <code translate="no" lang="en" dir="ltr">{column.var}</code></span><small>{t.loopEnds}</small></>
-                      : <><small>{fill(t.line, { n: column.line })}</small><code className="trace-col-code" translate="no" lang="en" dir="ltr">{column.code}</code><span>→ <code translate="no" lang="en" dir="ltr">{column.var}</code></span></>}
+                      : <><small>{fill(t.line, { n: column.line })}</small><code className="trace-col-code" translate="no" lang="en" dir="ltr">{column.code}</code>
+                        {/* E16: what the line prints, not a variable it writes. */}
+                        <span>→ {column.at === 'out' ? t.printsCell : <code translate="no" lang="en" dir="ltr">{column.var}</code>}</span></>}
                   {kinds[c].loops && <small className="trace-col-kind"><Prose text={kinds[c].loops}/></small>}
                   {kinds[c].letter && <small className="trace-col-kind">{t.letterCell}</small>}
                   {column.sparse && <small className="trace-col-kind">{t.sparseCell}</small>}

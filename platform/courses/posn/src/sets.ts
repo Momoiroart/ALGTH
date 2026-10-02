@@ -1,0 +1,113 @@
+// E16: answers that are sets of printed characters (2566m Q4: "A = the letters line 6 prints; find A ∩ B"). Pure: no
+// React, no DOM. Every set comes from the compiled run (the 'out' steps of a printed line), never typed by hand.
+import { outputChecks, type OutputCheck } from './trace-core.ts';
+import type { CompiledTrace, SetsAnswer, TraceLesson } from './types.ts';
+
+/** A set of characters, kept sorted by character code so two equal sets read the same. */
+export type CharSet = readonly string[];
+const make = (chars: Iterable<string>): CharSet => [...new Set(chars)].sort((a, b) => a.codePointAt(0)! - b.codePointAt(0)!);
+
+/** Every character the printed line prints in the run (each printf's text), spaces and new lines left out. */
+export function printedSet(trace: CompiledTrace, line: number): CharSet {
+  return make(trace.steps.filter(step => step.kind === 'out' && step.line === line).flatMap(step => [...(step.out ?? '')].filter(char => !/\s/.test(char))));
+}
+
+type Expr = { name: string } | { op: '∩' | '∪' | '−'; left: Expr; right: Expr };
+/**
+ * A set expression as printed: names (A, B), ∩, ∪ and − (also - or –), and brackets. ∩ binds before ∪ and −, which
+ * read left to right: A ∪ B − C is (A ∪ B) − C. Throws on anything else, so a lesson's typo fails its test.
+ */
+export function parseSetExpr(text: string): Expr {
+  const tokens = text.replace(/[-–]/g, '−').match(/[A-Za-z_]\w*|[∩∪−()]|\S/g) ?? [];
+  let at = 0;
+  const fail = (): never => { throw new Error(`set expression "${text}": unexpected ${tokens[at] ?? 'end'}`); };
+  const atom = (): Expr => {
+    const token = tokens[at++];
+    if (token === '(') { const inner = union(); if (tokens[at++] !== ')') fail(); return inner; }
+    if (token && /^[A-Za-z_]\w*$/.test(token)) return { name: token };
+    at--; return fail();
+  };
+  const meet = (): Expr => { let left = atom(); while (tokens[at] === '∩') { at++; left = { op: '∩', left, right: atom() }; } return left; };
+  function union(): Expr {
+    let left = meet();
+    while (tokens[at] === '∪' || tokens[at] === '−') { const op = tokens[at++] as '∪' | '−'; left = { op, left, right: meet() }; }
+    return left;
+  }
+  const expr = union();
+  if (at !== tokens.length) fail();
+  return expr;
+}
+export function evalSet(expr: Expr, sets: Readonly<Record<string, CharSet>>): CharSet {
+  if ('name' in expr) {
+    const set = sets[expr.name];
+    if (!set) throw new Error(`no set named ${expr.name}`);
+    return set;
+  }
+  const left = evalSet(expr.left, sets); const right = new Set(evalSet(expr.right, sets));
+  if (expr.op === '∩') return make(left.filter(char => right.has(char)));
+  if (expr.op === '−') return make(left.filter(char => !right.has(char)));
+  return make([...left, ...right]);
+}
+
+/** The lesson's named sets, from the run. */
+export function namedSets(answer: SetsAnswer, trace: CompiledTrace): Record<string, CharSet> {
+  return Object.fromEntries(answer.sets.map(set => [set.name, printedSet(trace, set.line)]));
+}
+/** The right set for each part, from the run. */
+export const expectedSets = (answer: SetsAnswer, trace: CompiledTrace): CharSet[] => {
+  const sets = namedSets(answer, trace);
+  return answer.parts.map(part => evalSet(parseSetExpr(part.expr), sets));
+};
+
+/** The marks that only frame a set ({ }, commas, quotes, spaces, ∅): what is left is its characters. */
+const FRAME = /[\s{},'"∅]/g;
+/**
+ * How the checker reads a written set: every character apart from the frame ({ }, commas, quotes, spaces, ∅), each
+ * once, in any order, so "{G, L, V}", "G L V" and "GLV" read the same. {} or ∅ is the empty set; a blank box is no
+ * answer (null), never the empty set.
+ */
+export function readSet(text: string | undefined): CharSet | null {
+  const written = (text ?? '').trim();
+  if (!written) return null;
+  return make(written.replace(FRAME, ''));
+}
+export const sameSet = (a: CharSet, b: CharSet) => a.length === b.length && a.every((char, i) => char === b[i]);
+/** A set as it is written in the answers: {G, L, V}, or {} when it is empty. */
+export const setText = (set: CharSet) => `{${set.join(', ')}}`;
+
+/** The handed-in answer of a sets lesson: one line per part (the answer box writes them so). */
+export const answerParts = (answer: string, count: number) => {
+  const parts = answer.replace(/\r\n?/g, '\n').split('\n');
+  return Array.from({ length: count }, (_, k) => parts[k] ?? '');
+};
+/** A part as the learner reads it: "4.1 A ∩ B", or just "A ∩ B" when the paper gives no number. */
+export const partName = (part: SetsAnswer['parts'][number]) => (part.label ? `${part.label} ${part.expr}` : part.expr);
+
+/**
+ * The marks of a lesson's answer box. A printed answer: one check per printed line, then "no missing or extra lines"
+ * (outputChecks). A sets answer (E16): one check per part, `${id}:k`, true when the part's box reads as exactly its
+ * set. The ids are the seed's check_ids either way.
+ */
+export function answerChecks(lesson: Pick<TraceLesson, 'id' | 'spacing' | 'answer'>, trace: CompiledTrace): OutputCheck[] {
+  const answer = lesson.answer;
+  if (!answer) return outputChecks(lesson.id, trace.stdout, lesson.spacing);
+  const want = expectedSets(answer, trace);
+  return answer.parts.map((_, k) => ({
+    id: `${lesson.id}:${k}`, line: null, part: k,
+    test: (text: string) => { const mine = readSet(answerParts(text, answer.parts.length)[k]); return !!mine && sameSet(mine, want[k]); },
+  }));
+}
+
+/**
+ * Worked-answer and recap values of a sets lesson: {setA}, {setB} … (each named set) and {part1}, {part2} … (each
+ * part's set), written as {G, L, V}. Empty for a printed answer.
+ */
+export function answerFacts(lesson: Pick<TraceLesson, 'answer'>, trace: CompiledTrace): Record<string, string> {
+  const answer = lesson.answer;
+  if (!answer) return {};
+  const sets = namedSets(answer, trace);
+  return {
+    ...Object.fromEntries(Object.entries(sets).map(([name, set]) => [`set${name}`, setText(set)])),
+    ...Object.fromEntries(expectedSets(answer, trace).map((set, k) => [`part${k + 1}`, setText(set)])),
+  };
+}

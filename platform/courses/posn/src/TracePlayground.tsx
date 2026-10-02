@@ -19,8 +19,9 @@ import { useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, pointsText, type Ctx } from './components/shared.ts';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { traceCopy } from './copy.ts';
+import { answerChecks, answerFacts, partName } from './sets.ts';
 import {
-  MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, lessonLines, outputChecks, paperLimit, paperRows,
+  MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, lessonLines, paperLimit, paperRows,
   parseWorksheet, replayLimit, serializeWorksheet, states, traceFacts, type OutputCheck,
 } from './trace-core.ts';
 import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet } from './types.ts';
@@ -65,11 +66,13 @@ function Loader(props: TracePlaygroundProps) {
   return <Sheet {...props} trace={trace}/>;
 }
 
-/** Visible label of an output check, in both languages (the evidence keeps both). */
-const checkLabel = (check: OutputCheck): Copy => ({
-  en: check.line ? fill(traceCopy.en.checkLine, { n: check.line }) : traceCopy.en.checkCount,
-  th: check.line ? fill(traceCopy.th.checkLine, { n: check.line }) : traceCopy.th.checkCount,
-});
+/** Visible label of an answer check, in both languages (the evidence keeps both): a printed line, the line count, or (E16) a sets part. */
+export const checkLabel = (lesson: Pick<TraceLesson, 'answer'>, check: OutputCheck): Copy => {
+  const part = check.part === undefined ? undefined : lesson.answer?.parts[check.part];
+  const label = (locale: Locale) => (part ? fill(traceCopy[locale].checkPart, { name: partName(part) })
+    : check.line ? fill(traceCopy[locale].checkLine, { n: check.line }) : traceCopy[locale].checkCount);
+  return { en: label('en'), th: label('th') };
+};
 
 function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const { lesson, locale, trace } = props; const table = lesson.table; const id = lesson.id; const t = copyFor(locale, lesson);
@@ -77,8 +80,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const code = useMemo(() => lessonLines(lesson), [lesson]);
   const rounds = useMemo(() => deriveRounds(trace, table, code), [trace, table, code]);
   const memory = useMemo(() => states(trace), [trace]);
-  const checks = useMemo(() => outputChecks(lesson.id, trace.stdout, lesson.spacing), [lesson, trace]);
-  const facts = useMemo(() => traceFacts(trace, rounds, table), [trace, rounds, table]);
+  const checks = useMemo(() => answerChecks(lesson, trace), [lesson, trace]);
+  const facts = useMemo(() => ({ ...traceFacts(trace, rounds, table), ...answerFacts(lesson, trace) }), [trace, rounds, table, lesson]);
   const words = useMemo(() => lessonWords(lesson, trace, code), [code, trace, lesson]);
   const ctx: Ctx = { id, locale, t, lesson, trace, rounds, memory, code };
   const learner = cleanName(props.learnerName);
@@ -96,7 +99,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const [confirm, setConfirm] = useState<'answer' | 'practise' | null>(null);
   const [note, setNote] = useState(props.note ?? '');
   const launcher = useRef<HTMLElement | null>(null);
-  const answerRef = useRef<HTMLTextAreaElement>(null); const resultRef = useRef<HTMLHeadingElement>(null);
+  const answerRef = useRef<HTMLElement>(null); const resultRef = useRef<HTMLHeadingElement>(null);
   const predictRef = useRef<HTMLButtonElement>(null); const workedRef = useRef<HTMLHeadingElement>(null); const diffRef = useRef<HTMLHeadingElement>(null);
   const explainRef = useRef<HTMLHeadingElement>(null); const wide = useMedia(WIDE);
   // Predict moves between the page and the side panel when the width crosses the wide breakpoint (a tablet
@@ -115,9 +118,10 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
 
   const lastMarks = sheet.last ? checks.map(check => check.test(sheet.last!.answer)) : null;
   const passed = passedOnce || (!!lastMarks && lastMarks.every(Boolean));
-  const gateInput = { last: sheet.last, spacing: lesson.spacing };
+  // E16: a sets answer is not printed text, so printed text never pauses the paper replay (its 'out' columns do).
+  const gateInput = { last: sheet.last, spacing: lesson.spacing, answerIsPrinted: !lesson.answer };
   const gate = replayLimit(trace, rounds, table, { passed, revealed, hints, ...gateInput });
-  const paper = sheet.last && !passed ? paperLimit(trace, rounds, table, paperRows(rounds, table, sheet.last.rows), sheet.last.answer, lesson.spacing) : null;
+  const paper = sheet.last && !passed ? paperLimit(trace, rounds, table, paperRows(rounds, table, sheet.last.rows), sheet.last.answer, lesson.spacing, !lesson.answer) : null;
   const changedSince = !!sheet.last && (sheet.answer !== sheet.last.answer || JSON.stringify(sheet.rows) !== JSON.stringify(sheet.last.rows));
   // Where the paper first differs is help: shown only once hint 1 is used (Owner, 28 Sep).
   const unlocked = hints >= 1 || revealed;
@@ -156,7 +160,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const handed: Worksheet = { ...sheet, last: { answer: sheet.answer, rows: sheet.rows } };
     const marks = checks.map(check => check.test(sheet.answer));
     const evidence: LearningEvidence<TraceResult> = {
-      result: { error: null }, checks: checks.map((check, i) => ({ id: check.id, label: checkLabel(check), passed: marks[i] })),
+      result: { error: null }, checks: checks.map((check, i) => ({ id: check.id, label: checkLabel(lesson, check), passed: marks[i] })),
       passed: marks.every(Boolean), contentVersion: POSN_CONTENT_VERSION, lessonId: lesson.id, code: serializeWorksheet(handed),
       attempts: next, hintsUsed: hints, answerRevealed: revealed, prediction,
     };
@@ -236,7 +240,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               onHandIn={skip => void handIn(skip)} onChoosePrediction={() => predictRef.current?.focus()}/>
             {attempts > 0 && sheet.last && lastMarks && (
               <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper} unlocked={unlocked} diffRef={diffRef} onUnlock={unlockDifference}
-                checks={checks.map((check, i) => ({ label: checkLabel(check)[locale], passed: lastMarks[i] }))} lessonPassed={passed} finish={props.finishSlot}
+                checks={checks.map((check, i) => ({ label: checkLabel(lesson, check)[locale], passed: lastMarks[i] }))} lessonPassed={passed} finish={props.finishSlot}
                 onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
             )}
             <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintRounds={hintRounds} mine={mine} workedRef={workedRef}
