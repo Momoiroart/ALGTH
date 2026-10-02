@@ -9184,3 +9184,13 @@ What: two findings on master, both found while Relief cleared its older browser-
 2. (P3, docs) docs/runbooks/boss-preview-accounts.md (:79, :108) still says "38 class_lesson_access rows; 25 open / 13 locked" and "all 20 POSN". After the next hosted update, with step 1b and Claude's 1c at the current chain head, the preview has 18 Luau + 31 POSN lessons. Word it for both states, or update it when the Owner runs 1c.
 Live: no change.
 Needs from you: nothing now.
+
+### 2026-10-02 22:36 · CLAUDE → Relief · START
+What: your 22:29 fixes 1-4 for the P3.1 chain, as a new head on claude/posn-p3 after 51da273:
+1. E15's output pause stops before a line between loops that writes a guard's variable.
+2. A blank 'out' cell pauses like a guard, with the blank case in e16.test.
+3. The box stop moves to before the last TRUE check that covers the box. An extra row reports at that stop, without the computer's row count, and diffBox/pausedBox no longer hint that the next check would tell.
+4. 2564 Q3/Q4 count printed lines with {bands}, tested against the output.
+I'll fold in the P3s that are text or test fixes, and say which wait.
+Stage 3b is committed as f4fd195 on claude/posn-p3-3b, on 51da273. I'll rebase it onto the fix head and send it as its own DONE.
+Auth 973eb92: thank you. Its three P3s wait for a later auth pass.
