@@ -181,6 +181,23 @@ describe('the staff page memory of an unconfirmed change', () => {
     rememberUnconfirmed(again, true, later);
     expect(readUnconfirmed(1000 + 56 * 60_000), 'the mark is 6 minutes old').toEqual(again);
     expect(readUnconfirmed(later + OWN_PASSWORD_MEMORY_MS), 'and lapses 55 minutes after it was set').toEqual({ userId: mine.userId, form: again.form, knownWorks: true });
+    // The same object states its mark again at minute 60 (a later Save tested it, and its resend again answered
+    // changed_not_recorded): the mark keeps its own time, minute 50, not the form's minute 0 (Relief 15:54 P3 #2).
+    rememberUnconfirmed({ ...again }, true, later + 10 * 60_000);
+    expect(readUnconfirmed(later + 54 * 60_000), 'restated: still its own 54 minutes, not the form\'s 104').toEqual(again);
+    expect(readUnconfirmed(later + OWN_PASSWORD_MEMORY_MS), 'and it lapses at its own minute 55').toEqual({ userId: mine.userId, form: again.form, knownWorks: true });
+  });
+  it('a mark first stated by equal boxes typed anew counts from when THEY were kept, not from the older form (Relief 15:54 P3 #1)', () => {
+    // A form kept at minute 0. At minute 40 equal boxes typed anew (a new object, so a new change, sent then) fail to
+    // confirm and are kept without a mark; they inherit the form's minute 0. At minute 50 a Save tests that object and its
+    // resend answers changed_not_recorded: the mark's hour runs from minute 40, when that change was sent.
+    rememberUnconfirmed(works, true, 1000);
+    const typedAnew = { userId: mine.userId, form: { current: form.current, password: form.password }, knownWorks: true };
+    rememberUnconfirmed(typedAnew, true, 1000 + 40 * 60_000);
+    rememberUnconfirmed({ ...typedAnew, unrecorded: true }, true, 1000 + 50 * 60_000);
+    expect(readUnconfirmed(1000 + 56 * 60_000), 'past the form\'s minute 55, the mark stays: its change is 16 minutes old').toEqual({ ...typedAnew, unrecorded: true });
+    expect(readUnconfirmed(1000 + 94 * 60_000), 'still within its own hour').toEqual({ ...typedAnew, unrecorded: true });
+    expect(readUnconfirmed(1000 + 95 * 60_000), 'gone 55 minutes after those boxes were kept').toEqual(typedAnew);
   });
   it('a marked form in ANOTHER object starts its own mark clock, even with equal boxes and the kept form marked too (Relief 03:31 P3 #3, 12:15 P3 #5)', () => {
     // Only the same kept object stating its mark keeps the old clock; equal boxes typed anew are a new change. The values
