@@ -103,7 +103,12 @@ assert(runs.length === 6 && runs.every(run => run.status === 'passed' && run.blo
 assert(facts.length === 6, 'Six notice measurements (three sizes x two languages)');
 for (const record of facts) {
   const fact = record.facts;
-  assert(record.text === notice[record.locale] && fact.role === 'status' && fact.inViewport && fact.uncovered && fact.fixedOverlaps.length === 0
+  // Since ffc0035 the visible copy carries no role (aria-hidden) and a visually hidden status twin speaks it; the form
+  // below must not move (the spec samples the sign-in button every frame from the first one).
+  const twin = record.twin, tops = record.signInButtonTops;
+  assert(twin && twin.width <= 1 && twin.height <= 1 && twin.display !== 'none' && twin.visibility === 'visible', `The spoken twin must be visually hidden but present for ${record.project}/${record.locale}`);
+  assert(tops && tops.frames >= 30 && tops.max - tops.min <= 1, `The sign-in button must not move for ${record.project}/${record.locale}`);
+  assert(record.text === notice[record.locale] && fact.role === null && fact.inViewport && fact.uncovered && fact.fixedOverlaps.length === 0
     && !fact.clipped && fact.pageOverflowX <= 1 && fact.contrast >= 4.5 && record.storedSessions.length === 0 && record.logoutAttempts.filter(method => method === 'POST').length === 1,
   `Notice facts must hold for ${record.project}/${record.locale}`);
 }

@@ -168,16 +168,39 @@ for (const locale of ['th', 'en'] as const) test(`offline sign-out notice: ${loc
     logoutAttempts.push(route.request().method());
     if (route.request().method() === 'POST') await route.abort('failed'); else await route.continue();
   });
+  // ffc0035 (Relief's 12:15 P3 #1): the sign-in form must not move once /login shows. Every frame from the first one
+  // with the sign-in button records its top, through the spoken twin's 250 ms delay.
+  await page.evaluate(() => {
+    const w = window as unknown as { reviewSignInTops: number[] };
+    w.reviewSignInTops = [];
+    const tick = () => {
+      const button = document.querySelector('.auth-card .auth-primary');
+      if (button) w.reviewSignInTops.push(Math.round(button.getBoundingClientRect().top + window.scrollY));
+      if (w.reviewSignInTops.length < 90) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
   await page.getByRole('button', { name: copy.signOut, exact: true }).click();
   await signInPage(page, locale);
+  // Two parts since ffc0035: the copy the eye sees, at once and aria-hidden, and a visually hidden status twin that
+  // speaks the same text a moment later.
+  const visible = page.locator('.auth-card .auth-notice');
+  await expect(visible).toHaveText(copy.signedOutOffline);
+  await expect(visible).toHaveAttribute('aria-hidden', 'true');
   const notice = page.locator('.auth-card').getByRole('status');
   await expect(notice).toHaveCount(1);
   await expect(notice).toHaveText(copy.signedOutOffline);
-  await expect(notice).toHaveClass(/(^|\s)auth-notice(\s|$)/);
+  await expect(notice).toHaveClass(/(^|\s)auth-sr-only(\s|$)/);
+  const twin = await notice.evaluate((element: HTMLElement) => { const box = element.getBoundingClientRect(), style = getComputedStyle(element); return { width: box.width, height: box.height, display: style.display, visibility: style.visibility, position: style.position }; });
+  expect(twin.width <= 1 && twin.height <= 1, 'the spoken twin takes no visible space').toBe(true);
+  expect([twin.display, twin.visibility], 'the spoken twin is not removed from the accessibility tree').toEqual([expect.not.stringMatching(/^none$/), 'visible']);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { reviewSignInTops: number[] }).reviewSignInTops.length), { timeout: 10_000 }).toBeGreaterThanOrEqual(30);
+  const tops = await page.evaluate(() => (window as unknown as { reviewSignInTops: number[] }).reviewSignInTops);
+  expect(Math.max(...tops) - Math.min(...tops), `the sign-in button never moves once /login shows (${tops.length} frames)`).toBeLessThanOrEqual(1);
   expect(logoutAttempts.filter(method => method === 'POST'), 'exactly one Sign out request, aborted in the browser').toHaveLength(1);
   expect(await storedSessions(page), 'this browser keeps no stored sign-in').toEqual([]);
   const facts = await noticeFacts(page);
-  expect(facts.role).toBe('status');
+  expect(facts.role, 'the visible copy is not the live region (its twin speaks)').toBeNull();
   expect(facts.belowHeading, 'the notice sits under the "Welcome back" heading').toBe(true);
   expect(facts.inViewport, 'the whole notice is on the first screen, without scrolling').toBe(true);
   expect(facts.uncovered, 'nothing is drawn over the notice').toBe(true);
@@ -187,11 +210,11 @@ for (const locale of ['th', 'en'] as const) test(`offline sign-out notice: ${loc
   expect(parseFloat(facts.fontSize)).toBeGreaterThanOrEqual(14);
   expect(facts.contrast, 'WCAG AA contrast for 14px text').toBeGreaterThanOrEqual(4.5);
   expect(facts.color, 'not the red error colour').not.toBe('rgb(156, 38, 61)');
-  evidence('notice-checks.jsonl', { project: info.project.name, locale, step: '01-offline-notice', text: copy.signedOutOffline, logoutAttempts, storedSessions: [], facts,
+  evidence('notice-checks.jsonl', { project: info.project.name, locale, step: '01-offline-notice', text: copy.signedOutOffline, logoutAttempts, storedSessions: [], facts, twin, signInButtonTops: { frames: tops.length, min: Math.min(...tops), max: Math.max(...tops) },
     intendedByAuthNoticeRule: { color: 'rgb(61, 53, 80)', lineHeight: '1.6 (22.4px at 14px)' } });
   await capture(page, info, { id: `01-offline-notice-${locale}`, fullPage: false,
     title: `${language}: sign-in page after a Sign out that could not reach the server`,
-    check: `Location: Teacher (choice “${copy.adult}”, demo.teacher.a@example.test) → teacher home → top-bar “${copy.signOut}”, while the sign-out request fails. Inspect: the box under “${copy.login}”. Expected: exactly “${copy.signedOutOffline}” in a calm lilac box (role=status, not the red error style), fully on the first screen and not covered by the header or the scene; no “${copy.network}” error and no account controls; this browser keeps no stored sign-in. ${scope}` });
+    check: `Location: Teacher (choice “${copy.adult}”, demo.teacher.a@example.test) → teacher home → top-bar “${copy.signOut}”, while the sign-out request fails. Inspect: the box under “${copy.login}”. Expected: exactly “${copy.signedOutOffline}” in a calm lilac box (not the red error style), there from the first frame so the form below never moves (checked frame by frame), with its screen-reader twin (role=status, visually hidden) speaking the same words a moment later; fully on the first screen and not covered by the header or the scene; no “${copy.network}” error and no account controls; this browser keeps no stored sign-in. ${scope}` });
   await page.unroute(isLogout);
   // The same document from here to step 04 (no reload), so step 04 checks the very state that showed this notice.
   await page.evaluate(() => { (window as unknown as { reviewSameDocument?: boolean }).reviewSameDocument = true; });
