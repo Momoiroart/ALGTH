@@ -56,7 +56,8 @@ select set_config('algth.preview_target', 'preview', true), set_config('algth.cl
 
 It pins Luau `luau-2026-09-v1` and POSN `posn-2026-09-v1` to that class and opens Luau Module 1 (lessons 1–5) and all
 20 POSN lessons; Luau 6–18 show as locked (coming up). It refuses a run without the `preview` line, a database marked
-real-data or production, a class that is not on our platform or not active, and a database without the content. Any
+real-data or production, a school without settings, a class that is not on our platform or not active, and a database
+without the content. Any
 lesson can be changed afterwards in **Classes › Lesson access**.
 
 If it says `No such class on this platform`: the class has no code `preview01`, or **Where pupils learn** is not **On
