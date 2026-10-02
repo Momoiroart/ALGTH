@@ -127,3 +127,5 @@
 /* A failed Try again (RoleGate's LoadFailed): the line comes back with a short fade, so a press inside auth-js's 60 s refresh cooldown is seen. */
 .auth-retry-failed{animation:auth-retry-in .3s ease-out}@keyframes auth-retry-in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.auth-retry-failed{animation:none}}
+/* Try again while it tries (RoleGate's LoadFailed): aria-disabled keeps the focus, so it only looks busy. */
+.auth-state button[aria-disabled=true]{opacity:.65;cursor:progress}

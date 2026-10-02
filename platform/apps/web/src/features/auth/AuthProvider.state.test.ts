@@ -15,6 +15,7 @@ const backend = vi.hoisted(() => ({
   getSessionThrows: false,
   listener: null as ((event: string, session: unknown) => void) | null,
   signInError: null as unknown,
+  profileError: null as unknown,
 }));
 vi.mock('../../lib/backend-client', () => {
   const client = {
@@ -27,7 +28,7 @@ vi.mock('../../lib/backend-client', () => {
     from: vi.fn((table: string) => {
       const chain: Record<string, unknown> = {};
       for (const name of ['select', 'eq']) chain[name] = () => chain;
-      chain.maybeSingle = async () => ({ data: table === 'profiles' ? backend.profile : null, error: null });
+      chain.maybeSingle = async () => ({ data: table === 'profiles' ? backend.profile : null, error: table === 'profiles' ? backend.profileError : null });
       chain.then = (resolve: (value: unknown) => void) => resolve({ data: table === 'user_roles' ? backend.roles : [], error: null });
       return chain;
     }),
@@ -69,7 +70,7 @@ describe('the provider\'s sign-out notice and role order, read live (Relief 2 Oc
   beforeEach(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {} });
-    Object.assign(backend, { session: null, sessionError: null, signOutError: null, profile: null, roles: [], getSessionThrows: false, listener: null, signInError: null });
+    Object.assign(backend, { session: null, sessionError: null, signOutError: null, profile: null, roles: [], getSessionThrows: false, listener: null, signInError: null, profileError: null });
     forget.mockClear();
   });
   afterEach(async () => {
@@ -166,7 +167,7 @@ describe('a sign-in without an answer, read live (Relief 2 Oct 03:38)', () => {
   beforeEach(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {} });
-    Object.assign(backend, { session: null, sessionError: null, signOutError: null, profile: null, roles: [], getSessionThrows: false, listener: null, signInError: null });
+    Object.assign(backend, { session: null, sessionError: null, signOutError: null, profile: null, roles: [], getSessionThrows: false, listener: null, signInError: null, profileError: null });
   });
   afterEach(async () => {
     await act(async () => { root?.unmount(); });
@@ -176,6 +177,16 @@ describe('a sign-in without an answer, read live (Relief 2 Oct 03:38)', () => {
   const teacherProfile = { id: teacher.user.id, org_id: ORG, display_name: 'Test Teacher A', locale: 'en', status: 'active', must_change_password: false };
   const signedIn = () => { backend.session = teacher; backend.profile = teacherProfile; backend.roles = [{ role: 'teacher', org_id: ORG }]; };
 
+  it('an accepted password whose profile read then fails says "We could not connect" instead of nothing (Relief 15:37 P2 #2)', async () => {
+    // A 503 or 504 at class start, or Wi-Fi dropping between the token and the profile reads: the space cannot be read.
+    const auth = await mount();
+    signedIn(); backend.profileError = { code: 'synthetic', message: 'synthetic' };
+    await expect(call(() => auth().signIn('adult', 'synthetic.teacher@example.test', 'synthetic-pass-1234'))).rejects.toThrow('network');
+    expect(auth().status, 'the page shows the failure, not a silent form').toBe('error');
+    backend.profileError = null;
+    await call(() => auth().signIn('adult', 'synthetic.teacher@example.test', 'synthetic-pass-1234'));
+    expect(auth().status, 'the next sign-in opens the space').toBe('ready');
+  });
   it('a sign-in that gets no answer, or a server error, says "We could not connect"; a wrong password and too many tries stay as they were', async () => {
     const auth = await mount();
     signedIn();

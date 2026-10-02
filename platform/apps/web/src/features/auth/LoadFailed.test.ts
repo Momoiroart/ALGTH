@@ -19,7 +19,7 @@ describe('the view while the space could not be loaded', () => {
       const html = (failedTries: number, trying = false) => renderToStaticMarkup(createElement(LoadFailed, { t: t as Copy, failedTries, trying, onRetry: () => {} }));
       expect(html(0)).toBe(`<div class="auth-state"><p role="alert">${t.network}</p><button>${t.retry}</button></div>`);
       expect(html(1)).toBe(`<div class="auth-state"><p role="alert" class="auth-retry-failed">${t.signOutRetry}</p><button>${t.retry}</button></div>`);
-      expect(html(3, true)).toBe(`<div class="auth-state"><p role="alert" class="auth-retry-failed">${t.signOutRetry}</p><button disabled="" aria-busy="true">${t.retry}</button></div>`);
+      expect(html(3, true)).toBe(`<div class="auth-state"><p role="alert" class="auth-retry-failed">${t.signOutRetry}</p><button aria-disabled="true" aria-busy="true">${t.retry}</button></div>`);
     });
   }
   it('the words: "in a minute" after a failed try, as Relief confirmed for the 60 s cooldown', () => {
@@ -59,28 +59,34 @@ describe('Try again, live', () => {
   const view = () => container.firstChild!;
   const alert = () => view().childNodes.find(node => node.attributes.role === 'alert') ?? null;
   const button = () => view().childNodes.find(node => node.nodeName === 'BUTTON')!;
-  const press = () => (reactProps(button()).onClick as () => Promise<void>)();
+  /** Lets the try's promises run (its handler returns nothing to await). */
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+  /** Presses Try again through its own onClick, as a click or Enter would. */
+  const press = () => act(async () => { (reactProps(button()).onClick as () => void)(); await settle(); });
   /** The next try waits until the returned function ends it. */
-  const holdNextTry = () => { let end!: () => void; now.refresh.mockImplementationOnce(() => new Promise<void>(resolve => { end = resolve; })); return () => act(async () => { end(); }); };
+  const holdNextTry = () => { let end!: () => void; now.refresh.mockImplementationOnce(() => new Promise<void>(resolve => { end = resolve; })); return () => act(async () => { end(); await settle(); }); };
 
-  it('a failed try is said in a new alert each time, put on the page with its words; Try again is disabled while it tries', async () => {
+  it('a failed try is said in a new alert each time, put on the page with its words; while it tries, Try again is aria-disabled and a press does nothing', async () => {
     await show();
     const first = alert();
     expect(first?.textContent).toBe(authEn.network);
     const end = holdNextTry();
-    await act(async () => { void press(); });
-    expect(button().attributes.disabled, 'disabled while it tries').toBe('');
+    await press();
+    expect(button().attributes['aria-disabled'], 'aria-disabled while it tries').toBe('true');
+    expect(button().attributes.disabled, 'never disabled: it keeps the focus (Relief 15:37 P2 #1)').toBeUndefined();
     expect(button().attributes['aria-busy']).toBe('true');
+    await press();
+    expect(now.refresh, 'a second press while it tries does nothing').toHaveBeenCalledTimes(1);
     await end();
     const second = alert()!;
     expect(second.textContent).toBe(authEn.signOutRetry);
     expect(second.attributes.class).toBe('auth-retry-failed');
     expect(second, 'a new alert, not the old one changed').not.toBe(first);
-    expect(button().attributes.disabled).toBeUndefined();
+    expect(button().attributes['aria-disabled']).toBeUndefined();
     expect(button().attributes['aria-busy']).toBeUndefined();
     // Inside auth-js's cooldown the session read fails at once and refresh throws: counted the same way.
     now.refresh.mockRejectedValueOnce(new Error('synthetic'));
-    await act(async () => { await press(); });
+    await press();
     const third = alert()!;
     expect(third, 'the same words again, in a new alert').not.toBe(second);
     expect(third.textContent).toBe(authEn.signOutRetry);
@@ -88,21 +94,39 @@ describe('Try again, live', () => {
     expect(now.refresh).toHaveBeenCalledTimes(2);
   });
 
-  it('a try that passes through loading keeps the count; once the space opens, a later failure starts again', async () => {
-    await show();
-    const end = holdNextTry();
-    await act(async () => { void press(); });
+  it('a try that passes through loading keeps the same Try again button (and so its focus) and the count; the loading view is for a load with no try', async () => {
     now.status = 'loading'; await show();
-    expect(view().attributes.role).toBe('status');
-    expect(view().textContent).toBe(authEn.loading);
+    expect(view().attributes.role, 'the first load, no try: the loading view').toBe('status');
+    now.status = 'error'; await show();
+    const before = button();
+    const end = holdNextTry();
+    await press();
+    now.status = 'loading'; await show();
+    expect(button(), 'the same button node through the try’s own loading').toBe(before);
+    expect(view().attributes.role, 'still the failure view, not the loading one').toBeUndefined();
     now.status = 'error'; await show();
     await end();
-    expect(alert()?.textContent, 'the failed try is still counted after loading').toBe(authEn.signOutRetry);
+    expect(button()).toBe(before);
+    expect(alert()?.textContent, 'the failed try is counted').toBe(authEn.signOutRetry);
     now.refresh.mockImplementationOnce(async () => { now.status = 'ready'; });
-    await act(async () => { await press(); });
+    await press();
     await show();
     expect(container.textContent).toBe('inside the app');
     now.status = 'error'; await show();
-    expect(alert()?.textContent).toBe(authEn.network);
+    expect(alert()?.textContent, 'once the space opened, a later failure starts again').toBe(authEn.network);
+  });
+
+  it('after a failed try, Try again takes back a focus that fell to the page, and leaves one moved elsewhere (Relief 15:37 P2 #1)', async () => {
+    await show();
+    const doc = container.ownerDocument!;
+    const end = holdNextTry();
+    await press();
+    doc.activeElement = doc.body;
+    await end();
+    expect(doc.activeElement, 'back on Try again, so Enter tries again').toBe(button());
+    const elsewhere = doc.createElement('a');
+    doc.activeElement = elsewhere;
+    await press();
+    expect(doc.activeElement, 'a focus the person moved stays').toBe(elsewhere);
   });
 });

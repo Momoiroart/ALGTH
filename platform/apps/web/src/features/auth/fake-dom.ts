@@ -31,6 +31,8 @@ export class FakeNode {
   getAttribute(name: string) { return this.attributes[name] ?? null; }
   addEventListener() {}
   removeEventListener() {}
+  /** Takes the document's focus, as a browser does (React itself reads focus from the global document, not this one). */
+  focus() { if (this.ownerDocument) this.ownerDocument.activeElement = this; }
   get textContent(): string { return this.nodeType === 3 ? this.nodeValue ?? '' : this.childNodes.map(child => child.textContent).join(''); }
   set textContent(text: string) {
     for (const child of [...this.childNodes]) this.removeChild(child);
@@ -38,7 +40,10 @@ export class FakeNode {
   }
 }
 export class FakeDocument extends FakeNode {
-  constructor() { super(9, '#document', null); }
+  /** The focused node; a test sets it to `body` to stand for a focus that fell to the page. */
+  activeElement: FakeNode | null = null;
+  readonly body: FakeNode;
+  constructor() { super(9, '#document', null); this.body = new FakeNode(1, 'BODY', this); }
   createElement(tag: string) { return new FakeNode(1, tag.toUpperCase(), this); }
   createElementNS(_ns: string, tag: string) { return this.createElement(tag); }
   createTextNode(text: string) { const node = new FakeNode(3, '#text', this); node.nodeValue = text; return node; }
