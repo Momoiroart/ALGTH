@@ -1,5 +1,6 @@
 // The answer box: the only thing that is marked, like the real paper. E16: a sets answer (lesson.answer) has one box
-// per part ("4.1 A ∩ B = …"), each written as one line of the answer, and a live "read as {G, L, V}" under each.
+// per part ("4.1 A ∩ B = …"), each written as one line of the answer, and a live "read as {G, L, V}" under each. E17: a
+// number answer (the box's value, or the sum of what a line prints) is one short box for one whole number.
 import { useCallback, useState, type RefObject } from 'react';
 import { Send } from 'lucide-react';
 import { answerParts, readSet, setText } from '../sets.ts';
@@ -12,7 +13,8 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
   saving: boolean; changed: boolean; onAnswer: (value: string) => void; onHandIn: (skipNudge?: boolean) => void; onChoosePrediction: () => void;
 }) {
   const { id, t, lesson } = ctx; const [spaces, setSpaces] = useState(false);
-  const sets = lesson.answer; const parts = sets ? answerParts(answer, sets.parts.length) : [];
+  const sets = lesson.answer?.kind === 'sets' ? lesson.answer : undefined; const parts = sets ? answerParts(answer, sets.parts.length) : [];
+  const number = lesson.answer && !sets ? lesson.answer.kind : undefined; const printed = !sets && !number;
   const read = lines(answer, lesson.spacing).map(line => line.replace(/ /g, '·')).join('↵\n');
   // The first box takes the skip link, "Go to this box" and the empty-answer focus.
   const attach = useCallback((node: HTMLElement | null) => { answerRef.current = node; }, [answerRef]);
@@ -37,6 +39,15 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
             );
           })}
         </fieldset>
+      ) : number ? (
+        <>
+          <label htmlFor={`${id}-answer`}>{number === 'blank' ? t.answerLabelBox : t.answerLabelSum}</label>
+          <p id={`${id}-answer-help`} className="trace-help">{t.answerHelpNumber}</p>
+          <input id={`${id}-answer`} ref={attach} className="trace-number" value={answer} maxLength={12} translate="no" spellCheck={false}
+            autoCapitalize="off" autoComplete="off" autoCorrect="off" inputMode={lesson.answerInput === 'numeric' ? 'numeric' : 'text'}
+            aria-describedby={`${id}-answer-help ${id}-notice`} aria-invalid={notice === 'empty' ? true : undefined}
+            onChange={event => onAnswer(event.target.value)}/>
+        </>
       ) : (
         <>
           <label htmlFor={`${id}-answer`}>{t.answerLabel}</label>
@@ -49,13 +60,13 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
       )}
       <p id={`${id}-notice`} role="alert" className="trace-error">{notice === 'empty' ? t.writeFirst : ''}</p>
       <div className="trace-row trace-answer-tools">
-        {!sets && <label className="trace-check"><input type="checkbox" checked={spaces} onChange={event => setSpaces(event.target.checked)}/>{t.showSpaces}</label>}
+        {printed && <label className="trace-check"><input type="checkbox" checked={spaces} onChange={event => setSpaces(event.target.checked)}/>{t.showSpaces}</label>}
         <details className="trace-marking">
           <summary>{fill(t.markSummary, { points: pointsText(t, lesson.points) })}</summary>
-          <p className="trace-help"><Prose text={fill(sets ? t.markSchemeSets : lesson.spacing === 'exact' ? t.markSchemeExact : t.markScheme, { points: pointsText(t, lesson.points) })}/></p>
+          <p className="trace-help"><Prose text={fill(sets ? t.markSchemeSets : number ? t.markSchemeNumber : lesson.spacing === 'exact' ? t.markSchemeExact : t.markScheme, { points: pointsText(t, lesson.points) })}/></p>
         </details>
       </div>
-      {!sets && spaces && <p className="trace-preview">{t.checkerReads} <code translate="no" lang="en" dir="ltr">{read || t.emptyAnswer}</code></p>}
+      {printed && spaces && <p className="trace-preview">{t.checkerReads} <code translate="no" lang="en" dir="ltr">{read || t.emptyAnswer}</code></p>}
       <div className="trace-row">
         <button type="button" className="trace-btn" data-primary="" aria-disabled={saving || undefined} onClick={() => onHandIn()}>
           <Send size={18} aria-hidden="true"/>{saving ? t.handingIn : t.handIn}

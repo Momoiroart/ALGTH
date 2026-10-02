@@ -20,6 +20,11 @@ const source = (page: number, question: number): Copy => c(
   `Question ${question} from an unofficial POSN camp 1 practice theory paper, 2567 (theory2567m.pdf, page ${page}). The paper has no cover page and does not say who set it, so it is not treated as an official POSN paper. The code is a screenshot from a code editor, shown as printed with its own line numbers (they start at 8). The answer and every replayed value come from this C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.`,
   `โจทย์ข้อ ${question} จากข้อสอบฝึกภาคทฤษฎี ค่าย 1 สอวน. ปี 2567 ฉบับไม่เป็นทางการ (theory2567m.pdf หน้า ${page}) ข้อสอบนี้ไม่มีหน้าปกและไม่ได้ระบุผู้ออกข้อสอบ จึงไม่นับเป็นข้อสอบทางการของ สอวน. โค้ดเป็นภาพหน้าจอจากโปรแกรมเขียนโค้ด แสดงตามต้นฉบับพร้อมเลขบรรทัดเดิม (เริ่มที่ 8) คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น`,
 );
+/** E17: a question with a box in the code. It is shown before the answer, so it never names the box's value. */
+const boxSource = (page: number, question: number): Copy => c(
+  `Question ${question} from an unofficial POSN camp 1 practice theory paper, 2567 (theory2567m.pdf, page ${page}). The paper has no cover page and does not say who set it, so it is not treated as an official POSN paper. The code is a screenshot from a code editor, shown as printed with its own line numbers (they start at 8) and its box. We compiled the program with each value near the answer in the box (Microsoft C 19.51): only one gives the result the question states, and every replayed value comes from that run. The hints, working space and replay are our practice aids.`,
+  `โจทย์ข้อ ${question} จากข้อสอบฝึกภาคทฤษฎี ค่าย 1 สอวน. ปี 2567 ฉบับไม่เป็นทางการ (theory2567m.pdf หน้า ${page}) ข้อสอบนี้ไม่มีหน้าปกและไม่ได้ระบุผู้ออกข้อสอบ จึงไม่นับเป็นข้อสอบทางการของ สอวน. โค้ดเป็นภาพหน้าจอจากโปรแกรมเขียนโค้ด แสดงตามต้นฉบับพร้อมเลขบรรทัดเดิม (เริ่มที่ 8) และกรอบสี่เหลี่ยม เราคอมไพล์โปรแกรมโดยใส่ค่าต่าง ๆ ที่อยู่ใกล้คำตอบลงในกรอบด้วย Microsoft C 19.51 มีเพียงค่าเดียวที่ให้ผลตามที่โจทย์บอก และทุกค่าในรีเพลย์มาจากการรันครั้งนั้น ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น`,
+);
 
 // ---- Question 1 --------------------------------------------------------------------------------------------------
 // Page 1 (top), question 1 (1 point). Monospaced font: indents measured on the page image, 4 / 4 / 8 / 4 / 4 spaces
@@ -166,7 +171,7 @@ const q7Table: TraceTable = {
 };
 
 export const posn2567mq7: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q7', module: 'posn-nested-loops', order: 20, time: 20,
+  format: 'trace', id: 'posn-2567m-q7', module: 'posn-nested-loops', order: 23, time: 20,
   title: c('POSN 2567 practice paper (unofficial) · Question 7: find the output', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2567m, number: 7, points: 2,
   // TH = the paper's words ("ถ้าหากรันโปรแกรมต่อไปนี้ (2 คะแนน)" … "ผลการรันโปรแกรม คือ", then the answer line "sum ……").
@@ -298,7 +303,7 @@ const q6Table: TraceTable = {
 };
 
 export const posn2567mq6: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q6', module: 'posn-loops', order: 12, time: 20,
+  format: 'trace', id: 'posn-2567m-q6', module: 'posn-loops', order: 14, time: 20,
   title: c('POSN 2567 practice paper (unofficial) · Question 6: letters in both sets', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 6: ตัวอักษรที่อยู่ในทั้งสองเซต'),
   paper: theory2567m, number: 6, points: 3,
   // TH = the paper's words ("ถ้าหากทดลองรันโปรแกรมต่อไปนี้ (3 คะแนน)" … "มีค่าเท่ากับ ……"); EN = our translation.
@@ -404,4 +409,233 @@ export const posn2567mq6: TraceLesson = {
   forbidden: ['{I, J, K, L, O, P, Q, R}', '{A, D, E, H, I, J, M, N, Q, R, S, V, W, Z}', '{K, L, M, N, O, P}', '{L, O, Q}'],
   starter: serializeWorksheet(emptyWorksheet(q6Table)),
   trace: () => import('../traces/posn-2567m-q6.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// ---- Question 3 --------------------------------------------------------------------------------------------------
+// Page 2, question 3 (2 points). Monospace font: indents 4 / 4 / 8 / 8 / 12 / 4 / 4 / 4 spaces for lines 12-19, measured
+// on the page image; "for (" with a space and "y =1" are on the paper. Printed line numbers 8-20. The paper prints a
+// box on line 12 where this program has 48 (E17, lesson.blank): the answer is the box's value, the one bound that
+// makes the program print Sum = 999 (47 prints Sum = 953 and 49 prints Sum = 1045; scratch builds, not shipped). Must
+// equal exams/posn-2567m-q3.display.txt (test). No compile fixes (the paper is standard C).
+// Evidence: MSVC 19.51, 215 steps, stdout "Sum = 999\n".
+// Rows (E3): one row for each pass where line 15 is true (m = 1, 6 … 46: 10 rows), the passes where x changes. sum is
+// read at the end of the row (at: 'end'), so a wrong or blank one stops the paper replay before line 14 adds that
+// pass's x. The answer is not in the table: after the last row one more pass makes sum 999, and the box is the m
+// whose check must be false next. The paper replay never plays that check (box.ts boxStop).
+const q3Table: TraceTable = {
+  round: { line: 12, hl: 'm < 48', var: 'm' },
+  rowsWhen: [{ line: 15, hl: '(m%5)==1' }],
+  columns: [
+    // No faint formulas: the blocks of five passes are the point of the question.
+    { id: 'm', var: 'm', line: 12, code: 'm', at: 'start', guide: '' },
+    { id: 'sum', var: 'sum', line: 12, code: 'sum', at: 'end', guard: true, guide: '' },
+    { id: 'x', var: 'x', line: 16, code: 'x = m;', guide: '' },
+  ],
+  // 10 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 4, maxRows: 14,
+};
+
+export const posn2567mq3: TraceLesson = {
+  format: 'trace', id: 'posn-2567m-q3', module: 'posn-loops', order: 16, time: 20,
+  title: c('POSN 2567 practice paper (unofficial) · Question 3: the value in the box', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 3: ค่าในกรอบสี่เหลี่ยม'),
+  paper: theory2567m, number: 3, points: 2,
+  // TH = the paper's words ("จากโปรแกรมต่อไปนี้ (2 คะแนน)" … "ค่าในกรอบสี่เหลี่ยมควรมีค่าเป็นเท่าใด ผลการรันโปรแกรมจึงเป็น
+  // Sum = 999"); EN = our translation.
+  prompt: c('From the following program: what value should be in the box, so that running the program gives Sum = 999?',
+    'จากโปรแกรมต่อไปนี้ ค่าในกรอบสี่เหลี่ยมควรมีค่าเป็นเท่าใด ผลการรันโปรแกรมจึงเป็น Sum = 999'),
+  citation: c('theory2567m.pdf · page 2 · question 3', 'theory2567m.pdf · หน้า 2 · ข้อ 3'),
+  source: boxSource(2, 3),
+  firstLine: 8,
+  code: [
+    '#include <stdio.h>',
+    'int x = 2,y =1,m;',
+    'int sum = 0;',
+    'int main(void) {',
+    '    for (m = -2; m < 48; m++)',
+    '    {',
+    '        sum = sum + x;',
+    '        if ((m%5)==1)',
+    '            x = m;',
+    '    }',
+    '    printf("Sum = %d\\n",sum);',
+    '    return 0;',
+    '}',
+  ].join('\n'),
+  // One whole number: a number keyboard.
+  spacing: 'edges-free', answerInput: 'numeric',
+  answer: { kind: 'blank' },
+  blank: { line: 12, text: '48' },
+  table: q3Table,
+  // The loop on line 12 holds the rows' checks; the if on line 15 makes the rows.
+  conditions: [{ line: 15, hl: '(m%5)==1', role: 'if', then: 16 }],
+  copy: {
+    workingHelp: c('Optional, like the spare space on the paper. Write one row for each pass of the loop where line 15 is true, in order. The passes between the rows still add x to sum, so count them in. Each column is one line of the loop: write the value that line leaves.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนลูปหนึ่งครั้ง เฉพาะครั้งที่บรรทัด 15 เป็นจริง เรียงตามลำดับ การวนที่อยู่ระหว่างแถวก็ยังบวก x เข้า sum ด้วย อย่าลืมนับ แต่ละคอลัมน์คือหนึ่งบรรทัดในลูป ให้เขียนค่าที่บรรทัดนั้นใส่ไว้ในกล่อง'),
+  },
+  // Step 42 = line 14 when m = 7: line 16 made x 6 in the pass before (row 2), so sum 13 -> 19. The free replay stops at
+  // step 38 (row 2's check), hint 1 at 59 (row 3's).
+  quiz: [{
+    at: 42, var: 'sum',
+    prompt: c('sum is {before} and x is {x}: line 16 changed x in the pass before. Line 14 runs: sum = sum + x. What will sum be?',
+      'ตอนนี้ sum เป็น {before} และ x เป็น {x} เพราะบรรทัด 16 เปลี่ยน x ไปในการวนครั้งก่อน บรรทัด 14 ทำงาน: sum = sum + x แล้ว sum จะเป็นเท่าไร?'),
+    why: c('Line 14 adds x as it is now: {before} + {x}. Line 16 changed x in the pass before, so each pass now adds {x}, until (m%5)==1 is true again.',
+      'บรรทัด 14 บวก x ค่าที่มีอยู่ตอนนี้: {before} + {x} บรรทัด 16 เปลี่ยน x ไปในการวนครั้งก่อน การวนแต่ละครั้งจากนี้จึงบวก {x} จนกว่า (m%5)==1 จะเป็นจริงอีกครั้ง'),
+    notYet: c('Not yet. Line 14 adds x as it is now ({x}) to sum ({before}).', 'ยังไม่ใช่ บรรทัด 14 บวก x ค่าที่มีอยู่ตอนนี้ ({x}) เข้ากับ sum ({before})'),
+  }],
+  hints: [
+    c('Line 14 runs before the if on line 15, so in the pass where (m%5)==1 is true, sum still adds the old x; the new x (that pass’s m) counts from the next pass on. x starts at 2, and in C m%5 is -2 for m = -2 and -1 for m = -1, never 1: the first four passes (m = -2 to 1) add 2 each. After that x changes only at m = 6, 11, 16 …, and the passes in between all add the same x.',
+      'บรรทัด 14 ทำงานก่อน if ในบรรทัด 15 ในการวนที่ (m%5)==1 เป็นจริง sum จึงยังบวก x ค่าเดิม ส่วน x ค่าใหม่ (คือ m ของการวนครั้งนั้น) จะถูกบวกตั้งแต่การวนครั้งถัดไป x เริ่มที่ 2 และในภาษา C ค่าของ m%5 เป็น -2 เมื่อ m = -2 และเป็น -1 เมื่อ m = -1 ไม่เคยเป็น 1 การวนสี่ครั้งแรก (m = -2 ถึง 1) จึงบวกครั้งละ 2 หลังจากนั้น x เปลี่ยนเฉพาะเมื่อ m = 6, 11, 16 … และการวนที่อยู่ระหว่างนั้นบวก x ค่าเดียวกันทั้งหมด'),
+    c('The program prints Sum = 999, so the loop must stop right after the pass that makes sum 999. Keep adding rows while sum is below 999, then go on one pass at a time. When you find that pass, think: m < □ must be true for its m, and false for the very next m.',
+      'โปรแกรมพิมพ์ Sum = 999 ลูปจึงต้องหยุดทันทีหลังการวนครั้งที่ทำให้ sum เป็น 999 {learner}ลองเพิ่มแถวไปเรื่อย ๆ ตราบที่ sum ยังน้อยกว่า 999 แล้วไล่ต่อทีละครั้ง เมื่อเจอการวนครั้งนั้นแล้ว ลองคิดว่า m < □ ต้องเป็นจริงสำหรับ m ของครั้งนั้น และต้องเป็นเท็จสำหรับ m ถัดไปทันที'),
+  ],
+  // 8 and 47 are pinned to the trace in lessons.test.ts; {sums} are the rows' sums, {total} the last row's.
+  worked: c(
+    'Line 14 adds x before line 15 can change it. The first four passes (m = -2 to 1) add 2 each: sum is 8 when x becomes 1. After that x changes every fifth pass (m = 6, 11, 16 …), and the five passes of each block add the same x, so at the rows (m = {first} … {last}) sum is {sums}. One more pass, m = 47, adds the x the last row set ({last}): {total} + {last} = 999. To print Sum = 999 the loop must stop right there: m < □ must be true for m = 47 and false for m = {exit}, so □ = {box}.',
+    'บรรทัด 14 บวก x ก่อนที่บรรทัด 15 จะเปลี่ยน x ได้ การวนสี่ครั้งแรก (m = -2 ถึง 1) บวกครั้งละ 2 sum จึงเป็น 8 ตอนที่ x เปลี่ยนเป็น 1 หลังจากนั้น x เปลี่ยนทุก ๆ ห้าครั้งของการวน (เมื่อ m = 6, 11, 16 …) และการวนห้าครั้งในแต่ละช่วงบวก x ค่าเดียวกัน ในแถวต่าง ๆ (m = {first} … {last}) sum จึงเป็น {sums} การวนอีกหนึ่งครั้งคือ m = 47 บวก x ที่แถวสุดท้ายเปลี่ยนไว้ ({last}): {total} + {last} = 999 จะพิมพ์ Sum = 999 ได้ ลูปต้องหยุดตรงนั้นพอดี m < □ จึงต้องเป็นจริงเมื่อ m = 47 และเป็นเท็จเมื่อ m = {exit} ดังนั้น □ = {box}',
+  ),
+  habits: [
+    c('int x = 2,y =1,m; and int sum = 0; sit outside main: x starts at 2, sum at 0, and m gets its first value from the for. y is never used.',
+      'int x = 2,y =1,m; และ int sum = 0; อยู่นอก main: x เริ่มที่ 2 sum เริ่มที่ 0 และ m ได้ค่าแรกจากลูป for ส่วน y ไม่ได้ถูกใช้เลย'),
+    c('The order of the lines matters: line 14 adds x before line 16 changes it, so the new x counts from the next pass.',
+      'ลำดับของบรรทัดสำคัญ: บรรทัด 14 บวก x ก่อนที่บรรทัด 16 จะเปลี่ยนค่า x ค่าใหม่จึงเริ่มนับตั้งแต่การวนครั้งถัดไป'),
+    c('In C, % keeps the sign of the number on its left: -2%5 is -2, never 1.', 'ในภาษา C ผลของ % มีเครื่องหมายตามตัวเลขทางซ้าย: -2%5 ได้ -2 ไม่ใช่ 1'),
+    c('A for loop ends at its first false check. To find a missing bound, trace until the result matches, then take the m whose check must be false.',
+      'ลูป for จบที่การตรวจเงื่อนไขครั้งแรกที่เป็นเท็จ ถ้าต้องหาขอบเขตที่หายไป ให้ไล่โค้ดจนผลลัพธ์ตรง แล้วเลือก m ที่การตรวจเงื่อนไขต้องเป็นเท็จ'),
+    c('With m < □, the box is one more than the last m that runs.', 'เมื่อใช้ m < □ ค่าในกรอบจะมากกว่า m ตัวสุดท้ายที่ลูปทำงานอยู่ 1'),
+  ],
+  recap: {
+    did: c('You found the value in the box by hand, like the real test, then checked your rows against the computer’s recorded trace.',
+      'หาค่าในกรอบสี่เหลี่ยมด้วยมือเหมือนสอบจริง แล้วตรวจแถวต่าง ๆ กับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('sum reached 999 in the pass m = 47, so the loop had to end at m = {exit}: □ = {box}.', 'sum ถึง 999 ในการวนครั้งที่ m = 47 ลูปจึงต้องจบที่ m = {exit} ดังนั้น □ = {box}'),
+    bigIdea: c('A missing bound is found from the result: trace until the output matches, then choose the bound that makes the very next check false.',
+      'ขอบเขตที่หายไปหาได้จากผลลัพธ์: ไล่โค้ดจนผลลัพธ์ตรง แล้วเลือกขอบเขตที่ทำให้การตรวจเงื่อนไขครั้งถัดไปเป็นเท็จ'),
+    tryAtHome: c('On paper, put 23 in the box and trace it. What does the program print? Ask someone at home to check it with you.',
+      'บนกระดาษ ลองใส่ 23 ในกรอบสี่เหลี่ยมแล้วไล่โค้ด โปรแกรมพิมพ์อะไรออกมา? ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('How did you know where the loop had to stop?', '{learner}รู้ได้อย่างไรว่าลูปต้องหยุดตรงไหน? ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  // Two decl steps (lines 9 and 10): one narration.decl would replace both, so the default sentence stays.
+  narration: {},
+  lineNotes: {
+    // Thai notes start with a word: a leading symbol or code would run into the line or the sentence before it.
+    14: c('sum adds x as it is now, before line 15 can change x.', 'ตัวแปร sum บวก x ค่าที่มีอยู่ตอนนี้ ก่อนที่บรรทัด 15 จะเปลี่ยน x ได้'),
+    16: c('x becomes m: from the next pass on, line 14 adds this new x.', 'ค่า x กลายเป็น m ตั้งแต่การวนครั้งถัดไป บรรทัด 14 จะบวก x ค่าใหม่นี้'),
+  },
+  // Each is the box under a misreading, checked with MSVC 19.51 builds (scratch, not shipped): one pass too many (the
+  // check read as letting m = 48 run too) -> 49, which prints Sum = 1045; the number of passes (m = -2 … 47) taken as
+  // the bound -> 50, which prints Sum = 1091. Not forbidden: 47, the last m that runs, which the worked answer states.
+  // Reading line 16 before line 14, or (m%5) as 0 or as the remainder of -m, never gives Sum = 999 at all.
+  forbidden: ['49', '50'],
+  starter: serializeWorksheet(emptyWorksheet(q3Table)),
+  trace: () => import('../traces/posn-2567m-q3.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// ---- Question 4 --------------------------------------------------------------------------------------------------
+// Page 3, question 4 (2 points). Monospace font: indents 4 / 4 / 4 / 8 / 8 / 8 / 8 / 4 / 4 / 4 spaces for lines 11-20,
+// measured on the page image; line 9 is empty, and the box on line 12 has a space on each side ("x< □ ;"). Printed
+// line numbers 8-21. The paper prints a box where this program has 17 (E17, lesson.blank): the answer is the box's
+// value, the one bound that makes line 19 print Ans = 2584 (16 prints Ans = 1597 and 18 prints Ans = 4181; scratch
+// builds, not shipped). Must equal exams/posn-2567m-q4.display.txt (test). No compile fixes (the paper is standard C).
+// Evidence: MSVC 19.51, 106 steps, stdout "1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 Ans = 2584\n".
+// Rows = the 17 passes of the for (x = 0 … 16). The box is the number of passes; the paper replay never plays the
+// check that ends the loop (box.ts boxStop). Row 1 is the question's own example (1 in the box prints Ans = 1).
+const q4Table: TraceTable = {
+  round: { line: 12, hl: 'x< 17', var: 'x' },
+  columns: [
+    { id: 'x', var: 'x', line: 12, code: 'x', at: 'start', guide: 'x++' },
+    { id: 'fib', var: 'fib', line: 14, code: 'fib = mx+my;', guard: true, guide: 'mx+my' },
+    { id: 'mx', var: 'mx', line: 15, code: 'mx = my;', guide: 'my' },
+    { id: 'my', var: 'my', line: 16, code: 'my = fib;', guide: 'fib' },
+  ],
+  // 17 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 4, maxRows: 20,
+};
+
+export const posn2567mq4: TraceLesson = {
+  format: 'trace', id: 'posn-2567m-q4', module: 'posn-loops', order: 13, time: 20,
+  title: c('POSN 2567 practice paper (unofficial) · Question 4: the loop bound in the box', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 4: ขอบเขตของลูปในกรอบสี่เหลี่ยม'),
+  paper: theory2567m, number: 4, points: 2,
+  // TH = the paper's words ("ถ้าค่าในกรอบสี่เหลี่ยมในบรรทัดที่ 12 เป็น 1 …"); EN = our translation.
+  prompt: c('From the following program: if the box on line 12 holds 1, the answer printed on line 19 is Ans = 1. What should the box hold so that the answer printed on line 19 is Ans = 2584?',
+    'จากโปรแกรมต่อไปนี้ ถ้าค่าในกรอบสี่เหลี่ยมในบรรทัดที่ 12 เป็น 1 คำตอบที่ได้ในบรรทัดที่ 19 จะเป็น Ans = 1 อยากทราบว่าค่าในกรอบสี่เหลี่ยมควรเป็นเท่าใด คำตอบที่ได้ในบรรทัดที่ 19 จึงจะเป็น Ans = 2584'),
+  citation: c('theory2567m.pdf · page 3 · question 4', 'theory2567m.pdf · หน้า 3 · ข้อ 4'),
+  source: boxSource(3, 4),
+  firstLine: 8,
+  code: [
+    '#include <stdio.h>',
+    '',
+    'int main(void) {',
+    '    int mx = 0,my = 1,x,fib = 0;',
+    '    for(x=0; x< 17 ; x++)',
+    '    {',
+    '        fib = mx+my;',
+    '        mx = my;',
+    '        my = fib;',
+    '        printf("%d ",fib);',
+    '    }',
+    '    printf("Ans = %d\\n",fib);',
+    '    return 0;',
+    '}',
+  ].join('\n'),
+  spacing: 'edges-free', answerInput: 'numeric',
+  answer: { kind: 'blank' },
+  blank: { line: 12, text: '17' },
+  table: q4Table,
+  // The only check is the table's own loop (line 12), which needs no entry.
+  conditions: [],
+  // Step 9 = line 14 in round 2 (x = 1): fib = 1 + 1. The free replay stops at step 8 (round 2's check), hint 1 at 14.
+  quiz: [{
+    at: 9, var: 'fib',
+    prompt: c('mx is {mx} and my is {my}. Line 14 runs: fib = mx+my. What will fib be?', 'ตอนนี้ mx เป็น {mx} และ my เป็น {my} บรรทัด 14 ทำงาน: fib = mx+my แล้ว fib จะเป็นเท่าไร?'),
+    why: c('fib adds the two numbers before it. Then lines 15 and 16 move them along: mx takes the old my, and my takes the new fib, ready for the next pass.',
+      'fib คือผลบวกของสองค่าก่อนหน้า จากนั้นบรรทัด 15 และ 16 เลื่อนค่าต่อไป: mx รับค่า my เดิม และ my รับค่า fib ใหม่ เตรียมไว้สำหรับการวนครั้งถัดไป'),
+    notYet: c('Not yet. Add mx ({mx}) and my ({my}).', 'ยังไม่ใช่ ลองบวก mx ({mx}) กับ my ({my})'),
+  }],
+  hints: [
+    c('Use the example the question gives: with 1 in the box the loop runs once (x = 0), and line 19 prints Ans = 1. Each pass makes fib the sum of mx and my, then moves them along, so fib goes 1, 2, 3, 5, 8 … Write one row per pass until fib is 2584.',
+      '{learner}ลองใช้ตัวอย่างที่โจทย์ให้มา: ถ้าในกรอบเป็น 1 ลูปจะวนครั้งเดียว (x = 0) และบรรทัด 19 พิมพ์ Ans = 1 การวนแต่ละครั้งทำให้ fib เป็นผลบวกของ mx กับ my แล้วเลื่อนค่าต่อไป fib จึงเป็น 1, 2, 3, 5, 8 … เขียนหนึ่งแถวต่อการวนหนึ่งครั้งจนกว่า fib จะเป็น 2584'),
+    c('Count the rows it takes to reach 2584: each row is one pass. x starts at 0, so after n passes x has been 0, 1 … up to n - 1, and then the check x< □ must be false. So the box is the number of passes, not the last x.',
+      'นับจำนวนแถวที่ต้องใช้จนถึง 2584 แต่ละแถวคือการวนหนึ่งครั้ง x เริ่มที่ 0 หลังการวน n ครั้ง x จึงผ่านค่า 0, 1 … ไปจนถึง n - 1 แล้วการตรวจ x< □ ต้องเป็นเท็จ ค่าในกรอบจึงเป็นจำนวนครั้งของการวน ไม่ใช่ x ตัวสุดท้าย'),
+  ],
+  // {sums} = fib after each pass; {total} = the last one, {rounds} = the passes, {last} = the last x, {exit} = the x
+  // whose check is false.
+  worked: c(
+    'Each pass makes fib the sum of the two numbers before it (mx+my), and lines 15 and 16 move them along, so the passes give fib = {sums}. fib is {total} after the pass x = {last}, pass {rounds}. With □ = {box}, x< □ is true for x = 0 … {last} and false for x = {exit}: the loop runs exactly {rounds} times, and line 19 prints Ans = {total}. The question’s example agrees: with 1 in the box the loop runs once.',
+    'การวนแต่ละครั้งทำให้ fib เป็นผลบวกของสองค่าก่อนหน้า (mx+my) แล้วบรรทัด 15 และ 16 เลื่อนค่าต่อไป การวนแต่ละครั้งจึงได้ fib = {sums} ค่า fib เป็น {total} หลังการวนเมื่อ x = {last} ซึ่งเป็นการวนครั้งที่ {rounds} เมื่อ □ = {box} เงื่อนไข x< □ เป็นจริงเมื่อ x = 0 … {last} และเป็นเท็จเมื่อ x = {exit} ลูปจึงวนพอดี {rounds} ครั้ง และบรรทัด 19 พิมพ์ Ans = {total} ตัวอย่างในโจทย์ก็ตรงกัน: ถ้าในกรอบเป็น 1 ลูปจะวนครั้งเดียว',
+  ),
+  habits: [
+    c('int mx = 0,my = 1,x,fib = 0; gives mx, my and fib their values; x gets its first value from the for.', 'int mx = 0,my = 1,x,fib = 0; ให้ค่าแก่ mx, my และ fib ส่วน x ได้ค่าแรกจากลูป for'),
+    c('mx = my; runs before my = fib;, so mx takes the old my: swap the two lines and the numbers come out wrong.',
+      'mx = my; ทำงานก่อน my = fib; mx จึงได้ค่า my เดิม ถ้าสลับสองบรรทัดนี้ ตัวเลขจะผิดทันที'),
+    c('A for from x = 0 with x< n runs n times: the bound counts the passes, one more than the last x.',
+      'ลูป for ที่เริ่ม x = 0 และใช้ x< n วน n ครั้ง: ขอบเขตคือจำนวนครั้งของการวน ซึ่งมากกว่า x ตัวสุดท้าย 1'),
+    c('Test your counting on the example the question gives: 1 in the box prints Ans = 1.', 'ทดสอบวิธีนับกับตัวอย่างที่โจทย์ให้มา: ใส่ 1 ในกรอบแล้วได้ Ans = 1'),
+    c('printf("%d ",fib); prints every fib on one line; the question asks only about line 19’s Ans.', 'printf("%d ",fib); พิมพ์ fib ทุกค่าต่อกันในบรรทัดเดียว แต่โจทย์ถามเฉพาะ Ans ของบรรทัด 19'),
+  ],
+  recap: {
+    did: c('You found the loop bound in the box by hand, then checked each row against the computer’s recorded trace.',
+      'หาขอบเขตของลูปในกรอบสี่เหลี่ยมด้วยมือ แล้วตรวจแต่ละแถวกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('fib reached {total} after {rounds} passes (x = 0 … {last}), so the box is {box}.', 'fib ถึง {total} หลังการวน {rounds} ครั้ง (x = 0 … {last}) ค่าในกรอบจึงเป็น {box}'),
+    bigIdea: c('A for loop from 0 with x< n runs n times: count the passes you need, and that count is the bound.',
+      'ลูป for ที่เริ่มจาก 0 และใช้ x< n วน n ครั้ง: นับจำนวนครั้งที่ต้องการ ตัวเลขนั้นคือขอบเขต'),
+    tryAtHome: c('On paper, find the value in the box that makes line 19 print Ans = 89. Ask someone at home to check it with you.',
+      'บนกระดาษ ลองหาค่าในกรอบที่ทำให้บรรทัด 19 พิมพ์ Ans = 89 ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('How did the question’s example (1 in the box prints Ans = 1) help you count?', 'ตัวอย่างในโจทย์ (ใส่ 1 ในกรอบแล้วได้ Ans = 1) ช่วยให้{learner}นับได้อย่างไร? ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  narration: {
+    // The only decl step is line 11.
+    decl: c('Line 11: int mx = 0,my = 1,x,fib = 0; makes four variables: mx = 0, my = 1, fib = 0, and x, which has no value until the for puts 0 in it.',
+      'บรรทัด 11: int mx = 0,my = 1,x,fib = 0; สร้างกล่อง 4 กล่อง คือ mx = 0, my = 1, fib = 0 และ x ซึ่งยังไม่มีค่าจนกว่าลูป for จะใส่ 0 ให้'),
+  },
+  lineNotes: {
+    15: c('mx takes the old my, before line 16 changes my.', 'ตัวแปร mx รับค่า my เดิม ก่อนที่บรรทัด 16 จะเปลี่ยน my'),
+    17: c('Each pass prints its fib and a space, all on one line.', 'การวนแต่ละครั้งพิมพ์ fib ของครั้งนั้นตามด้วยช่องว่าง ต่อกันในบรรทัดเดียว'),
+  },
+  // The box under a misreading, checked with MSVC 19.51 builds (scratch, not shipped): 2584 is F(18) in the usual
+  // 1, 1, 2, 3 … numbering -> 18, which prints Ans = 4181. Not forbidden: 16, the last x, which the worked answer states
+  // ({last}). Swapping lines 15 and 16 makes fib double (1, 2, 4, 8 …) and never reach 2584.
+  forbidden: ['18'],
+  starter: serializeWorksheet(emptyWorksheet(q4Table)),
+  trace: () => import('../traces/posn-2567m-q4.trace.json').then(module => module.default as CompiledTrace),
 };

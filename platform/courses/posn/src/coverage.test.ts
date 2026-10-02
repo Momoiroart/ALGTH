@@ -153,10 +153,13 @@ describe('the shipped lessons', () => {
       expect(mine.length === 1 ? 1 : question.length, lesson.id).toBe(mine.length);
       expect(lessonSlugs.has(lesson.id)).toBe(true);
       // A printed answer is a 'trace' item about the output; a sets answer (E16) is a 'trace-answer' item about sets,
-      // one part per item. Parts share their question's marks.
+      // one part per item; E17: the box's value is a 'find-missing' item about a value, and a printed sum a
+      // 'trace-answer' item about a value. Parts share their question's marks.
+      const answer = lesson.answer;
+      const kind = !answer ? ['trace', 'output'] : answer.kind === 'sets' ? ['trace-answer', 'set'] : answer.kind === 'blank' ? ['find-missing', 'value'] : ['trace-answer', 'value'];
       for (const item of mine) expect([item.paper, item.number, item.points ?? item.questionPoints, item.kind, item.answer], lesson.id)
-        .toEqual([lesson.paper.id, lesson.number, lesson.points, lesson.answer ? 'trace-answer' : 'trace', lesson.answer ? 'set' : 'output']);
-      if (lesson.answer) expect(lesson.answer.parts.map(part => part.label), lesson.id).toEqual(mine.map(item => item.label ?? ''));
+        .toEqual([lesson.paper.id, lesson.number, lesson.points, ...kind]);
+      if (answer?.kind === 'sets') expect(answer.parts.map(part => part.label), lesson.id).toEqual(mine.map(item => item.label ?? ''));
       const page = Number(/page (\d+)/.exec(lesson.citation.en)?.[1]);
       for (const item of mine) expect(item.pages, lesson.id).toContain(page);
       expect(lesson.citation.en.startsWith(paperOf(mine[0]).file), lesson.id).toBe(true);
@@ -175,8 +178,9 @@ describe('totals', () => {
     const review = (state: string) => counted.filter(item => item.review === state).length;
     expect(papers.reduce((sum, paper) => sum + questionsOf(paper.id).length, 0)).toBe(121);
     expect([items.length, items.length - counted.length, counted.length, taught.length]).toEqual([129, 13, 116, 107]);
-    // P3.1 ships 2564 Q7 (stage 1), 2566 end-of-camp Q6 (stage 2a), then 2566m Q4's three parts and 2567m Q6 (2b).
-    expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([26, 81, 0, 9]);
+    // P3.1 ships 2564 Q7 (stage 1), 2566 end-of-camp Q6 (stage 2a), then 2566m Q4's three parts and 2567m Q6 (2b), then
+    // the box questions 2566m Q3, 2567m Q3 and 2567m Q4 (2c).
+    expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([29, 78, 0, 9]);
     const perTopic = topics.map((_, i) => taught.filter(item => item.topic === i + 1).length);
     expect(perTopic).toEqual([0, 3, 1, 26, 27, 35, 8, 0, 7]);
   });

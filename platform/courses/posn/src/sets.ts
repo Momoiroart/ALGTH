@@ -1,5 +1,8 @@
 // E16: answers that are sets of printed characters (2566m Q4: "A = the letters line 6 prints; find A ∩ B"). Pure: no
 // React, no DOM. Every set comes from the compiled run (the 'out' steps of a printed line), never typed by hand.
+// The answer box's marks for every answer kind live here too (answerChecks, answerFacts); E17's number answers are
+// read in box.ts.
+import { numberAnswer, numberFacts, readNumber } from './box.ts';
 import { outputChecks, type OutputCheck } from './trace-core.ts';
 import type { CompiledTrace, SetsAnswer, TraceLesson } from './types.ts';
 
@@ -86,11 +89,16 @@ export const partName = (part: SetsAnswer['parts'][number]) => (part.label ? `${
 /**
  * The marks of a lesson's answer box. A printed answer: one check per printed line, then "no missing or extra lines"
  * (outputChecks). A sets answer (E16): one check per part, `${id}:k`, true when the part's box reads as exactly its
- * set. The ids are the seed's check_ids either way.
+ * set. A number answer (E17, the box's value or a printed sum): one check, `${id}:0`, true when the box reads as that
+ * number (readNumber). The ids are the seed's check_ids every way.
  */
-export function answerChecks(lesson: Pick<TraceLesson, 'id' | 'spacing' | 'answer'>, trace: CompiledTrace): OutputCheck[] {
+export function answerChecks(lesson: Pick<TraceLesson, 'id' | 'spacing' | 'answer' | 'blank'>, trace: CompiledTrace): OutputCheck[] {
   const answer = lesson.answer;
   if (!answer) return outputChecks(lesson.id, trace.stdout, lesson.spacing);
+  if (answer.kind !== 'sets') {
+    const want = numberAnswer(lesson, trace);
+    return [{ id: `${lesson.id}:0`, line: null, test: (text: string) => want !== null && readNumber(text) === want }];
+  }
   const want = expectedSets(answer, trace);
   return answer.parts.map((_, k) => ({
     id: `${lesson.id}:${k}`, line: null, part: k,
@@ -99,12 +107,13 @@ export function answerChecks(lesson: Pick<TraceLesson, 'id' | 'spacing' | 'answe
 }
 
 /**
- * Worked-answer and recap values of a sets lesson: {setA}, {setB} … (each named set) and {part1}, {part2} … (each
- * part's set), written as {G, L, V}. Empty for a printed answer.
+ * Worked-answer and recap values: for a sets lesson {setA}, {setB} … (each named set) and {part1}, {part2} … (each
+ * part's set), written as {G, L, V}; with a box or a number answer (E17) {box}, {numbers} and {numberSum} (numberFacts).
+ * Empty for a printed answer.
  */
-export function answerFacts(lesson: Pick<TraceLesson, 'answer'>, trace: CompiledTrace): Record<string, string> {
+export function answerFacts(lesson: Pick<TraceLesson, 'answer' | 'blank'>, trace: CompiledTrace): Record<string, string> {
   const answer = lesson.answer;
-  if (!answer) return {};
+  if (answer?.kind !== 'sets') return numberFacts(lesson, trace);
   const sets = namedSets(answer, trace);
   return {
     ...Object.fromEntries(Object.entries(sets).map(([name, set]) => [`set${name}`, setText(set)])),

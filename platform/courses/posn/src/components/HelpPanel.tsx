@@ -1,6 +1,7 @@
 // Hints are open from the start: two hints, then "Show one answer" (confirmed; costs the no-hint bonus).
 import type { RefObject } from 'react';
 import { Eye, Lightbulb, Play } from 'lucide-react';
+import { BOX } from '../box.ts';
 import { expectedSets, namedSets, partName, setText } from '../sets.ts';
 import { fill, lines } from '../trace-core.ts';
 import { ComputerTable } from './ComputerTable.tsx';
@@ -20,10 +21,12 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintRounds, mine, worke
   const screen = printed.length > 1 || exact ? printed.map(line => (exact ? line.replace(/ /g, '·') : line)).join('\n') : '';
   // E16: each named set and each part's set, from the run ("A = {H, K, N}", "4.1 A ∩ B = {Q}").
   const answer = lesson.answer;
-  const sets = answer ? [
+  const sets = answer?.kind === 'sets' ? [
     ...Object.entries(namedSets(answer, trace)).map(([name, set]) => `${name} = ${setText(set)}`),
     ...expectedSets(answer, trace).map((set, k) => `${partName(answer.parts[k])} = ${setText(set)}`),
   ].join('\n') : '';
+  // E17: the box's line with the box filled in (ctx.code shows □ there), as printed.
+  const blank = lesson.blank; const filled = blank ? (ctx.code[blank.line - 1] ?? '').replace(BOX, blank.text).trim() : '';
   return (
     <section className="trace-hints" aria-labelledby={`${id}-hints`}>
       <h3 id={`${id}-hints`}>{t.hintsTitle} <small>{fill(t.hintsUsed, { n: hints })}</small></h3>
@@ -47,6 +50,12 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintRounds, mine, worke
         <div className="trace-worked">
           <h4 tabIndex={-1} ref={workedRef}>{t.workedTitle}</h4>
           <p><Prose text={fill(lesson.worked[locale], facts)}/></p>
+          {blank && (
+            <div className="trace-worked-screen">
+              <p id={`${id}-worked-box`} className="trace-help">{fill(t.workedBoxLine, { n: blank.line })}</p>
+              <pre className="trace-output" aria-labelledby={`${id}-worked-box`} translate="no" lang="en" dir="ltr">{filled}</pre>
+            </div>
+          )}
           {screen && (
             <div className="trace-worked-screen">
               <p id={`${id}-worked-screen`} className="trace-help">{exact ? t.workedScreenSpaces : t.workedScreen}</p>

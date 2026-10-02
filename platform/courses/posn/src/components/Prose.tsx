@@ -5,11 +5,26 @@
 //  - English: the lesson's own code snippets (lines, highlighted parts, columns, variables) are code.
 // A {learner} slot takes the learner's display name (user data: plain text, never translated); without a
 // name the sentence is written without it (Thai reads naturally without a pronoun).
+// E17: the box the paper prints in the code (□, box.ts) is drawn as a box wherever it appears (Boxed), with its name
+// for a screen reader.
 import { createContext, Fragment, useContext, type ReactNode } from 'react';
+import { BOX } from '../box.ts';
+import { traceCopy } from '../copy.ts';
 import { COMPOUND, hlText } from '../trace-core.ts';
 import type { CompiledTrace, Locale, TraceLesson } from '../types.ts';
 
 export const ProseContext = createContext<{ locale: Locale; words: RegExp | null; learner: string }>({ locale: 'en', words: null, learner: '' });
+
+/**
+ * Text with each □ (E17) drawn as the paper's box: an empty bordered box on screen, its name ("the box") for a screen
+ * reader, in the reader's language inside Latin code. Text without □ is returned as it is.
+ */
+export function Boxed({ text, locale }: { text: string; locale: Locale }): ReactNode {
+  if (!text.includes(BOX)) return text;
+  return text.split(BOX).map((part, i) => (
+    <Fragment key={i}>{i > 0 && <span className="trace-box"><span className="trace-sr" lang={locale}>{traceCopy[locale].box}</span></span>}{part}</Fragment>
+  ));
+}
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** One regex that finds the lesson's code in English prose: comparisons on its variables (x<=4), then its snippets, longest first. */
@@ -75,7 +90,8 @@ export function conditionParts(condition: string): string[] {
 }
 
 export type Piece = { text: string; code: boolean };
-const LATIN_RUN = /[!-~](?:[ -~]*[!-~])?/g;
+// The box (□, E17) is part of the code it sits in: "m < □" is one Latin run and one operand.
+const LATIN_RUN = /[!-~□](?:[ -~□]*[!-~□])?/g;
 const SEPARATOR = /([:,] +)/;
 // The compiler's name is a word, not code: "Microsoft C 19.51". A lone C is the language only after ภาษา or โปรแกรม
 // (thaiPieces); anywhere else ("str[3] เป็น C", "A, B, C") it is a letter, so it stays code.
@@ -84,10 +100,10 @@ const LANGUAGE_BEFORE = /(?:ภาษา|โปรแกรม)\s*$/;
 const hasLetter = (text: string) => /[A-Za-z]/.test(text);
 /** An operator standing alone between spaces ('=' in 'Sum = 1050'), or glued to the operand after it ('-1' in 'sum -1'). */
 const OPERATOR = /^(?:[-+*/%]|==|!=|<=|>=|<|>|=|&&|\|\|)$/;
-const GLUED = /^(?:[-+*/%]|==|!=|<=|>=|<|>|=)[-\w'(]/;
-const OPERAND = /^[-+]?[\w'(]/;
-/** Ends a value: a name, number or quoted letter, perhaps with closing brackets ('y)' yes, a lone ')' no). */
-const ENDS_OPERAND = /[\w'][)\]]*$/;
+const GLUED = /^(?:[-+*/%]|==|!=|<=|>=|<|>|=)[-\w'(□]/;
+const OPERAND = /^[-+]?[\w'(□]/;
+/** Ends a value: a name, number, quoted letter or the box, perhaps with closing brackets ('y)' yes, a lone ')' no). */
+const ENDS_OPERAND = /[\w'□][)\]]*$/;
 const count = (text: string, char: string) => text.split(char).length - 1;
 
 /**
@@ -155,7 +171,7 @@ export const withoutLearner = (text: string) => text.split('{learner}').join('')
 export function Prose({ text }: { text: string }): ReactNode {
   const { locale, words, learner } = useContext(ProseContext);
   const marked = (part: string) => (locale === 'th' ? thaiPieces(part) : englishPieces(part, words))
-    .map((piece, i) => (piece.code ? <code key={i} translate="no" lang="en" dir="ltr">{piece.text}</code> : piece.text));
+    .map((piece, i) => (piece.code ? <code key={i} translate="no" lang="en" dir="ltr"><Boxed text={piece.text} locale={locale}/></code> : <Boxed key={i} text={piece.text} locale={locale}/>));
   if (!text.includes('{learner}')) return marked(text);
   if (!learner) return marked(withoutLearner(text));
   const parts = text.split('{learner}');

@@ -90,6 +90,15 @@ export const traceCopy = {
     setReads: 'read as {set}', checkPart: '{name} is exactly right', workedSets: 'Each set, from what the program prints:',
     markSchemeSets: '{points} when every set is exactly right: the same characters, in any order. Like the real paper, only the answer box is marked; the working space is for you.',
     linePrints: 'line {n} prints', printsCell: 'prints',
+    // E17 a box in the code (TraceLesson.blank): what a screen reader calls it, and number answers (the box's value or
+    // the sum of the numbers a line prints). The replay stops before the check that would give the box away.
+    box: 'the box', answerLabelBox: 'What value goes in the box?', answerLabelSum: 'What is the sum?',
+    answerHelpNumber: 'Write one whole number, in digits.',
+    checkBox: 'The value in the box is right', checkSum: 'The sum of the numbers line {n} prints is right',
+    markSchemeNumber: '{points} when the number is exactly right. Like the real paper, only the answer box is marked; the working space is for you.',
+    diffBox: 'Your working space matches the computer up to here. The next step is the check with the box on line {line}: it would give away the value in the box, so the replay stops before it. Use your table to work out the box.',
+    pausedBox: 'Paused before the check with the box: it would give away the value in the box. Work it out, then hand in your answer.',
+    workedBoxLine: 'Line {n} with the box filled in:',
   },
   th: {
     steps: ['ทายก่อน', 'ลองทำ', 'แก้ไข', 'อธิบาย', 'เสร็จ'], stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก 5 · {name}', notNeeded: 'ไม่ต้องทำ',
@@ -165,6 +174,13 @@ export const traceCopy = {
     setReads: 'อ่านได้เป็น {set}', checkPart: 'คำตอบ {name} ถูกต้องทุกตัว', workedSets: 'แต่ละเซตจากสิ่งที่โปรแกรมพิมพ์:',
     markSchemeSets: 'ได้ {points} เมื่อทุกเซตถูกต้องเป๊ะ คือมีสมาชิกตรงกันทุกตัว เรียงลำดับอย่างไรก็ได้ เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
     linePrints: 'บรรทัด {n} พิมพ์', printsCell: 'พิมพ์ออกมา',
+    box: 'กรอบสี่เหลี่ยม', answerLabelBox: 'ค่าในกรอบสี่เหลี่ยมคือเท่าใด?', answerLabelSum: 'ผลรวมเท่ากับเท่าใด?',
+    answerHelpNumber: 'เขียนจำนวนเต็มหนึ่งจำนวน เป็นตัวเลข',
+    checkBox: 'ค่าในกรอบสี่เหลี่ยมถูกต้อง', checkSum: 'ผลรวมของตัวเลขที่บรรทัด {n} พิมพ์ถูกต้อง',
+    markSchemeNumber: 'ได้ {points} เมื่อตัวเลขถูกต้อง เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
+    diffBox: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ขั้นต่อไปคือการตรวจเงื่อนไขที่มีกรอบสี่เหลี่ยมในบรรทัด {line} ซึ่งจะบอกค่าในกรอบ รีเพลย์จึงหยุดก่อนถึงขั้นนั้น ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง',
+    pausedBox: 'หยุดก่อนการตรวจเงื่อนไขที่มีกรอบสี่เหลี่ยม เพราะขั้นนั้นจะบอกค่าในกรอบ ลองหาค่าเองแล้วส่งคำตอบ',
+    workedBoxLine: 'บรรทัด {n} เมื่อเติมค่าในกรอบแล้ว:',
   },
 } as const;
 
@@ -283,6 +299,28 @@ export const setsCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = 
     notYet: 'ยังไม่ใช่: มีอย่างน้อยหนึ่งเซตที่ยังไม่ตรง',
   },
 };
+/** E17 number answers (TraceLesson.answer 'blank' / 'printed-sum'): the answer box asks for one number, not printed text. */
+export const boxCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    instruction: 'Practise this written question by hand, like the real test. The box in the code hides one value: trace the program in the working space (or on your own paper) to work it out, then write it in the answer box.',
+    notYet: 'Not yet: that is not the value in the box.',
+  },
+  th: {
+    instruction: 'ฝึกทำข้อสอบข้อเขียนข้อนี้ด้วยมือเหมือนสอบจริง กรอบสี่เหลี่ยมในโค้ดซ่อนค่าไว้หนึ่งค่า ไล่โค้ดในพื้นที่ทด (หรือบนกระดาษของตัวเอง) เพื่อหาค่านั้น แล้วเขียนลงในช่องคำตอบ',
+    notYet: 'ยังไม่ใช่: ค่าในกรอบสี่เหลี่ยมไม่ใช่ค่านี้',
+  },
+};
+export const sumCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    instruction: 'Practise this written question by hand, like the real test. Trace it in the working space (or on your own paper), then write the sum the question asks for in the answer box.',
+    notYet: 'Not yet: the sum is different.',
+  },
+  th: {
+    instruction: 'ฝึกทำข้อสอบข้อเขียนข้อนี้ด้วยมือเหมือนสอบจริง ไล่โค้ดในพื้นที่ทด (หรือบนกระดาษของตัวเอง) แล้วเขียนผลรวมที่โจทย์ถามลงในช่องคำตอบ',
+    notYet: 'ยังไม่ใช่: ผลรวมยังไม่ตรง',
+  },
+};
+const answerCopy = { sets: setsCopy, blank: boxCopy, 'printed-sum': sumCopy } as const;
 /** Line numbers as one list: "8", "11 or 13", "8, 9 or 11" / "8", "11 หรือ 13", "8 9 หรือ 11". */
 export function lineList(locale: Locale, lines: readonly number[]): string {
   const numbers = [...new Set(lines)].map(String);
@@ -303,14 +341,15 @@ export type PlayerCopy = Widen<typeof traceCopy.en>;
 /**
  * The player copy for one language: with event rows (table.rowsWhen) or sequential loops (table.then, E15) the round
  * wording becomes rows (rowCopy, then loopsCopy or loopsRowsCopy, {when} filled); a sets answer (E16) speaks of sets
- * (setsCopy); and the lesson's own rewording (TraceLesson.copy) comes last, where it has one.
+ * (setsCopy), a number answer (E17) of the box or the sum (boxCopy, sumCopy); and the lesson's own rewording
+ * (TraceLesson.copy) comes last, where it has one.
  */
 export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table' | 'answer'>>): PlayerCopy {
   const checks = lesson?.table?.rowsWhen ?? []; const loops = !!lesson?.table?.then;
   const when = checks.length ? whenText(locale, checks.map(check => check.line)) : '';
   const wording = {
     ...(checks.length || loops ? { ...rowCopy[locale], ...(loops ? (checks.length ? loopsRowsCopy : loopsCopy)[locale] : {}) } : {}),
-    ...(lesson?.answer ? setsCopy[locale] : {}),
+    ...(lesson?.answer ? answerCopy[lesson.answer.kind][locale] : {}),
   };
   const rows = Object.entries(wording).map(([key, text]) => [key, (text ?? '').replace('{when}', when)] as const);
   const own = Object.entries(lesson?.copy ?? {}).flatMap(([key, value]) => (value ? [[key, value[locale]] as const] : []));

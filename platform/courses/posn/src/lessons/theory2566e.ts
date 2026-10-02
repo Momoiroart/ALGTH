@@ -42,7 +42,7 @@ const q6Table: TraceTable = {
 };
 
 export const posn2566eq6: TraceLesson = {
-  format: 'trace', id: 'posn-2566e-q6', module: 'posn-loops', order: 9, time: 20,
+  format: 'trace', id: 'posn-2566e-q6', module: 'posn-loops', order: 10, time: 20,
   title: c('POSN 2566 end-of-camp paper · Question 6: find the output', 'สอวน. 2566 สอบปลายค่าย ข้อ 6: หาผลลัพธ์ของโปรแกรม'),
   paper: endcamp2566, number: 6, points: 4,
   // The paper's own words (Thai original): "6. หาผลลัพธ์จากการทำโปรแกรมต่อไปนี้ (4 คะแนน)".

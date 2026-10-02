@@ -8,7 +8,7 @@ import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
 import { lineList } from '../copy.ts';
 import { columnInput, DID_NOT_RUN, fill, holds, isCharVar, loopChain } from '../trace-core.ts';
 import type { TraceColumn } from '../types.ts';
-import { Prose } from './Prose.tsx';
+import { Boxed, Prose } from './Prose.tsx';
 import { columnLine, type Ctx } from './shared.ts';
 
 export interface CellFlag { round: number; col: number; invalid: boolean }
@@ -79,7 +79,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
       <h3 id={`${id}-work-title`}>{t.workingTitle}</h3>
       <p id={`${id}-work-help`} className="trace-help"><Prose text={t.workingHelp}/>{sparse && <>{' '}<Prose text={t.sparseHelp}/></>}</p>
       <div ref={stripRef} className="trace-focus-line" aria-hidden="true">
-        <ArrowRight size={16} strokeWidth={2.5}/> {fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr">{stripCode}</code>
+        <ArrowRight size={16} strokeWidth={2.5}/> {fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr"><Boxed text={stripCode} locale={locale}/></code>
       </div>
       <table className="trace-table" aria-describedby={`${id}-work-help`}>
         <caption className="trace-sr">{t.workingCaption}</caption>
@@ -95,8 +95,8 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
                     ? <><code translate="no" lang="en" dir="ltr">{column.var}</code><small>{column.at === 'start' ? t.roundStart : t.roundEnd}</small></>
                     : column.at === 'exit'
                       // E13: "x<=20 false → sum, when the loop ends". The check stays on narrow sheets: it names the loop.
-                      ? <><code translate="no" lang="en" dir="ltr">{column.code}</code><span>{t.exitFalse} → <code translate="no" lang="en" dir="ltr">{column.var}</code></span><small>{t.loopEnds}</small></>
-                      : <><small>{fill(t.line, { n: column.line })}</small><code className="trace-col-code" translate="no" lang="en" dir="ltr">{column.code}</code>
+                      ? <><code translate="no" lang="en" dir="ltr"><Boxed text={column.code} locale={locale}/></code><span>{t.exitFalse} → <code translate="no" lang="en" dir="ltr">{column.var}</code></span><small>{t.loopEnds}</small></>
+                      : <><small>{fill(t.line, { n: column.line })}</small><code className="trace-col-code" translate="no" lang="en" dir="ltr"><Boxed text={column.code} locale={locale}/></code>
                         {/* E16: what the line prints, not a variable it writes. */}
                         <span>→ {column.at === 'out' ? t.printsCell : <code translate="no" lang="en" dir="ltr">{column.var}</code>}</span></>}
                   {kinds[c].loops && <small className="trace-col-kind"><Prose text={kinds[c].loops}/></small>}

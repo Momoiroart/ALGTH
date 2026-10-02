@@ -149,8 +149,8 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | Items, each counted once | 116 |
 | Left out by an Owner decision | 9 |
 | Items to teach | 107 |
-| Shipped lessons | 26 |
-| To do | 81 |
+| Shipped lessons | 29 |
+| To do | 78 |
 | Waiting for a decision | 0 |
 
 ### Items by kind
@@ -158,8 +158,8 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | Kind | Player | To teach | Shipped | To do | Decision | Left out |
 |---|---|---|---|---|---|---|
 | trace | trace-player | 54 | 22 | 32 | 0 | 9 |
-| trace-answer | trace-player | 11 | 4 | 7 | 0 | 0 |
-| find-missing | trace-player | 4 | 0 | 4 | 0 | 0 |
+| trace-answer | trace-player | 11 | 5 | 6 | 0 | 0 |
+| find-missing | trace-player | 4 | 2 | 2 | 0 | 0 |
 | write-program | program-judge | 31 | 0 | 31 | 0 | 0 |
 | program-answer | answer-page | 1 | 0 | 1 | 0 | 0 |
 | puzzle | answer-page | 6 | 0 | 6 | 0 | 0 |
@@ -171,7 +171,7 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | 1. Variables and input/output | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 2. Operators and expressions | 3 | 1 | 2 | 0 | 0 | 3 | 0 | 0 |
 | 3. if/else | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
-| 4. Loops | 26 | 18 | 8 | 0 | 15 | 11 | 0 | 1 |
+| 4. Loops | 26 | 18 | 8 | 0 | 18 | 8 | 0 | 1 |
 | 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 10 | 17 | 0 | 0 |
 | 6. Arrays and strings | 35 | 19 | 16 | 0 | 1 | 34 | 0 | 7 |
 | 7. Functions | 8 | 8 | 0 | 0 | 0 | 8 | 0 | 1 |
@@ -221,7 +221,7 @@ Read code:
 | 4 | theory2562-q2 | trace | 1 | shipped: posn-2562-q2 | multiples-of-7 | Loop over a range adding each multiple of seven to a sum twice, then print the total. |
 | 5 | theory2567m-q1 | trace | 1 | shipped: posn-2567m-q1 |  | Trace a for loop that adds the integers from -1 up to 100 into a running sum, then give the printed total. |
 | 6 | theory2560-q9 | trace | 2 | shipped: posn-2560-q9 |  | Two char variables move up and down the alphabet when a loop counter hits multiples of two different numbers; print both final letters. |
-| 7 | theory2566m-q3 | trace-answer | 2 | todo |  | Write the line described in words (slope and x-intercept) into the loop as y in terms of x, then sum the printed values. |
+| 7 | theory2566m-q3 | trace-answer | 2 | shipped: posn-2566m-q3 |  | Write the line described in words (slope and x-intercept) into the loop as y in terms of x, then sum the printed values. |
 | 8 | theory2566m-q7 | trace | 2 | shipped: posn-2566m-q7 |  | Trace a loop that adds the numbers below 100 divisible by both 3 and 5, then give the printed sum. |
 | 9 | theory2564-q6 | trace | 3 | shipped: posn-2564-q6 | skip-ahead | A loop to 100 that also increments its own counter inside a multiple-of-3-or-5 test, summing the bumped values. |
 | 10 | endcamp2566-q6 | trace | 3 | shipped: posn-2566e-q6 |  | Several sequential loops with different steps accumulate into a running sum; print two totals. |
@@ -229,10 +229,10 @@ Read code:
 | 12 | theory2566m-q4-b | trace-answer | 3 | shipped: posn-2566m-q4 |  | Using the same two printed letter sets, find the set difference B minus A. |
 | 13 | theory2566m-q4-c | trace-answer | 3 | shipped: posn-2566m-q4 |  | Using the same two letter sets, evaluate the union of their intersection with B. |
 | 14 | theory2566m-q6 | trace | 3 | shipped: posn-2566m-q6 |  | Trace five loop iterations with an if/else-if chain and global updates, then give the two final printed values. |
-| 15 | theory2567m-q4 | find-missing | 3 | todo |  | Find the loop bound that makes a Fibonacci-style loop end with a given final term. |
+| 15 | theory2567m-q4 | find-missing | 3 | shipped: posn-2567m-q4 |  | Find the loop bound that makes a Fibonacci-style loop end with a given final term. |
 | 16 | theory2567m-q6 | trace-answer | 3 | shipped: posn-2567m-q6 |  | Two loops print letters stepping up from A and down from Z with even and multiple-of-3 adjustments; find the intersection of the two printed sets. |
 | 17 | theory2564-q7 | trace | 4 | shipped: posn-2564-q7 | skip-ahead | Same self-incrementing loop, keeping a running total modulo 24 and printing an offset letter whenever the counter is a multiple of five. |
-| 18 | theory2567m-q3 | find-missing | 4 | todo |  | Find the loop upper bound that makes an accumulating loop, whose added value changes when m mod 5 is 1, print a given sum. |
+| 18 | theory2567m-q3 | find-missing | 4 | shipped: posn-2567m-q3 |  | Find the loop upper bound that makes an accumulating loop, whose added value changes when m mod 5 is 1, print a given sum. |
 
 Write code:
 
@@ -506,7 +506,7 @@ An unofficial English translation of the Bangkok-centre camp 1/2566 mid-camp the
 | theory2566m-q1 | 2 | 5 | trace-answer | matrix | 5 | 4 | todo |
 | theory2566m-q2-a (2.1) | 3 | (4 shared) | trace-answer | value | 5 | 3 | todo |
 | theory2566m-q2-b (2.2) | 3 | (4 shared) | trace-answer | value | 5 | 2 | todo |
-| theory2566m-q3 | 4 | 3 | trace-answer | value | 4 | 2 | todo |
+| theory2566m-q3 | 4 | 3 | trace-answer | value | 4 | 2 | shipped: posn-2566m-q3 |
 | theory2566m-q4-a (4.1) | 5 | (3 shared) | trace-answer | set | 4 | 3 | shipped: posn-2566m-q4 |
 | theory2566m-q4-b (4.2) | 5 | (3 shared) | trace-answer | set | 4 | 2 | shipped: posn-2566m-q4 |
 | theory2566m-q4-c (4.3) | 5 | (3 shared) | trace-answer | set | 4 | 2 | shipped: posn-2566m-q4 |
@@ -525,8 +525,8 @@ A Thai camp 1 practice theory paper from 2567 with no cover, setter or time limi
 |---|---|---|---|---|---|---|---|
 | theory2567m-q1 | 1 | 1 | trace | output | 4 | 1 | shipped: posn-2567m-q1 |
 | theory2567m-q2 | 1 | 1 | trace | output | 4 | 3 | excluded |
-| theory2567m-q3 | 2 | 2 | find-missing | value | 4 | 4 | todo |
-| theory2567m-q4 | 3 | 2 | find-missing | value | 4 | 3 | todo |
+| theory2567m-q3 | 2 | 2 | find-missing | value | 4 | 4 | shipped: posn-2567m-q3 |
+| theory2567m-q4 | 3 | 2 | find-missing | value | 4 | 3 | shipped: posn-2567m-q4 |
 | theory2567m-q5-a | 4 | (2 shared) | trace-answer | value | 5 | 3 | todo |
 | theory2567m-q5-b | 4 | (2 shared) | trace-answer | value | 5 | 3 | todo |
 | theory2567m-q6 | 5 | 3 | trace-answer | set | 4 | 3 | shipped: posn-2567m-q6 |
@@ -691,14 +691,14 @@ Pages 16-21 of posncom66.pdf: the practical paper, 5 tasks; no marks or time are
 | theory2566m-q1 | todo | The answer is the product of the two printed 4x4 grids taken as matrices: it needs a matrix answer and matrix multiplication. |
 | theory2566m-q2-a | todo | The 4 marks cover 2.1 and 2.2 together. Needs a 3x3 determinant. |
 | theory2566m-q2-b | todo | The 4 marks cover 2.1 and 2.2 together. |
-| theory2566m-q3 | todo | Translation error: the English paper gives the line's x-intercept where the Thai original (midcamp2566 Q3) gives its y-intercept, so the answers differ. Build it from the Thai original (Owner, 2 Oct: use all papers). |
+| theory2566m-q3 | shipped | Translation error: the English paper gives the line's x-intercept where the Thai original (midcamp2566 Q3) gives its y-intercept, so the answers differ. Built from the Thai original (Owner, 2 Oct: use all papers): its words, its code with the box, and its data. |
 | theory2566m-q4-a | shipped | The 3 marks cover 4.1-4.3 together; the answers are sets of letters. |
 | theory2566m-q4-b | shipped | The 3 marks cover 4.1-4.3 together. |
 | theory2566m-q4-c | shipped | The 3 marks cover 4.1-4.3 together. |
 | theory2566m-q8 | todo | Not C: optional exam practice in module 9 (Owner, 2 Oct). The English says only "Mother's Day"; the Thai original names Thai National Mother's Day (12 August, not printed), so the lesson must state the date. |
 | theory2567m-q2 | excluded | Undefined behaviour: the sum overflows int partway through the loop, so the printed value depends on the compiler. Left out of the graded course (Owner, 2 Oct). |
-| theory2567m-q3 | todo | Exactly one loop bound gives the stated sum; % of a negative number is a trap. |
-| theory2567m-q4 | todo | Exactly one loop bound gives the stated term. |
+| theory2567m-q3 | shipped | Exactly one loop bound gives the stated sum (MSVC builds of the bounds next to it print other sums). The traps are the order of the lines (the sum adds the old value before the if changes it) and the bound being one more than the last m; m mod 5 of a negative m is never 1 in C or in maths, so it changes nothing here. |
+| theory2567m-q4 | shipped | Exactly one loop bound gives the stated term (MSVC builds of the bounds next to it print other terms): the bound counts the passes from x = 0, one more than the last x. |
 | theory2567m-q5-a | todo | The 2 marks cover both blanks, which have no printed labels. |
 | theory2567m-q5-b | todo | The 2 marks cover both blanks, which have no printed labels. |
 | theory2567m-q7 | shipped | The outer for has no braces; m starts at its global value 5, which is added until the first update (traps). |

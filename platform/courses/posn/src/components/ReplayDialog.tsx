@@ -13,7 +13,7 @@ import { compilerName, type Ctx, type PlayerCopy } from './shared.ts';
 import { MEDIUM, useMedia, WIDE } from './useMedia.ts';
 
 const pauseReason = (t: PlayerCopy, reason: Exclude<Reason, 'all'>) =>
-  reason === 'example' ? t.pausedExample : reason === 'hint1' ? t.pausedHint1 : reason === 'hint2' ? t.pausedHint2 : t.pausedPaper;
+  reason === 'example' ? t.pausedExample : reason === 'hint1' ? t.pausedHint1 : reason === 'hint2' ? t.pausedHint2 : reason === 'box' ? t.pausedBox : t.pausedPaper;
 
 /**
  * A char below 32 prints no letter (2566m Q5's ch_print is char 0 until line 12 runs), so a memory box shows its C

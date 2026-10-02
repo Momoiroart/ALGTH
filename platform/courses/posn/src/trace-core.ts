@@ -235,6 +235,7 @@ export type Pause =
   | { kind: 'extra'; round: number }
   | { kind: 'output' }
   | { kind: 'blank' }
+  | { kind: 'box' }
   | null;
 /**
  * How far the replay of a handed-in paper may play (exclusive step index; it costs hint 1), and why it stops.
@@ -246,8 +247,10 @@ export type Pause =
  * A wrong or empty E13 exit cell stops at its pauseAt, before the step that wrote its value (not at the FALSE check).
  * answerIsPrinted false (E16: the answer box holds sets, not the printed text): printed text never stops the replay;
  * the lesson's at: 'out' columns stop it before a line prints what the paper lacks.
+ * boxAt (E17, box.ts boxStop): the step that would give the box's value away; the replay stops before it ('box') even
+ * when the paper is right. A paper with an extra row stopping there says so instead ('extra' is a real difference).
  */
-export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, paper: string[][], answer: string, spacing: 'edges-free' | 'exact' = 'edges-free', answerIsPrinted = true): { limit: number; pause: Pause } {
+export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, paper: string[][], answer: string, spacing: 'edges-free' | 'exact' = 'edges-free', answerIsPrinted = true, boxAt = -1): { limit: number; pause: Pause } {
   let best: { at: number; pause: Pause } = { at: trace.steps.length, pause: null };
   const offer = (at: number, pause: Pause) => { if (at < best.at) best = { at, pause }; };
   const written = (row?: string[]) => !!row && row.some(cell => norm(cell) !== '');
@@ -265,6 +268,7 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
   });
   const extra = paper.findIndex((row, r) => r >= rounds.rows.length && written(row));
   if (extra >= 0 && rounds.exit) offer(rounds.exit.at, { kind: 'extra', round: extra });
+  if (boxAt >= 0) offer(boxAt, { kind: 'box' });
   const mine = lines(answer, spacing); let printed = '';
   trace.steps.forEach((step, i) => {
     if (step.kind !== 'out' || !answerIsPrinted) return;
@@ -277,20 +281,21 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
   return { limit: best.at, pause: best.pause };
 }
 
-export type Reason = 'all' | 'example' | 'hint1' | 'hint2' | 'paper';
+/** 'box' (E17): the replay of the handed-in paper, stopped before the step that gives the box's value away. */
+export type Reason = 'all' | 'example' | 'hint1' | 'hint2' | 'paper' | 'box';
 type Gate = { limit: number; reason: Reason };
-/** answerIsPrinted: false for an E16 sets answer (paperLimit). */
-type GateInput = { hints: number; last: Worksheet['last']; spacing?: 'edges-free' | 'exact'; answerIsPrinted?: boolean };
+/** answerIsPrinted: false for an E16 sets answer or an E17 number answer; boxAt: E17's box stop (paperLimit). */
+type GateInput = { hints: number; last: Worksheet['last']; spacing?: 'edges-free' | 'exact'; answerIsPrinted?: boolean; boxAt?: number };
 function gateOptions(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: GateInput): Gate[] {
   const lastRound = rounds.rows.length - 1;
   const through = (r: number) => rounds.rows[r + 1]?.start ?? rounds.exit?.at ?? trace.steps.length;
-  const paper = s.last ? paperLimit(trace, rounds, table, paperRows(rounds, table, s.last.rows), s.last.answer, s.spacing, s.answerIsPrinted ?? true) : null;
+  const paper = s.last ? paperLimit(trace, rounds, table, paperRows(rounds, table, s.last.rows), s.last.answer, s.spacing, s.answerIsPrinted ?? true, s.boxAt) : null;
   const slip = paper?.pause && 'round' in paper.pause ? paper.pause.round : table.example + 1;
   const options: Gate[] = [{ limit: through(table.example - 1), reason: 'example' }];
   if (s.hints >= 1) options.push({ limit: through(Math.min(table.example, lastRound - 1)), reason: 'hint1' });
   if (s.hints >= 2) options.push({ limit: through(Math.min(Math.max(table.example + 1, slip), lastRound - 1)), reason: 'hint2' });
   // Replaying the handed-in paper up to its first difference is help: it costs hint 1 (Owner, 28 Sep).
-  if (paper && s.hints >= 1) options.push({ limit: paper.limit, reason: 'paper' });
+  if (paper && s.hints >= 1) options.push({ limit: paper.limit, reason: paper.pause?.kind === 'box' ? 'box' : 'paper' });
   return options;
 }
 /**

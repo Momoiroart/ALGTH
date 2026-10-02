@@ -17,6 +17,7 @@ import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, pointsText, type Ctx } from './components/shared.ts';
+import { boxed, boxStop } from './box.ts';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { traceCopy } from './copy.ts';
 import { answerChecks, answerFacts, partName } from './sets.ts';
@@ -66,16 +67,29 @@ function Loader(props: TracePlaygroundProps) {
   return <Sheet {...props} trace={trace}/>;
 }
 
-/** Visible label of an answer check, in both languages (the evidence keeps both): a printed line, the line count, or (E16) a sets part. */
+/**
+ * Visible label of an answer check, in both languages (the evidence keeps both): a printed line, the line count, (E16)
+ * a sets part, or (E17) the box's value or the printed sum.
+ */
 export const checkLabel = (lesson: Pick<TraceLesson, 'answer'>, check: OutputCheck): Copy => {
-  const part = check.part === undefined ? undefined : lesson.answer?.parts[check.part];
-  const label = (locale: Locale) => (part ? fill(traceCopy[locale].checkPart, { name: partName(part) })
-    : check.line ? fill(traceCopy[locale].checkLine, { n: check.line }) : traceCopy[locale].checkCount);
+  const answer = lesson.answer;
+  const part = answer?.kind === 'sets' && check.part !== undefined ? answer.parts[check.part] : undefined;
+  const label = (locale: Locale) => {
+    const t = traceCopy[locale];
+    if (answer?.kind === 'blank') return t.checkBox;
+    if (answer?.kind === 'printed-sum') return fill(t.checkSum, { n: answer.line });
+    return part ? fill(t.checkPart, { name: partName(part) }) : check.line ? fill(t.checkLine, { n: check.line }) : t.checkCount;
+  };
   return { en: label('en'), th: label('th') };
 };
 
 function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
-  const { lesson, locale, trace } = props; const table = lesson.table; const id = lesson.id; const t = copyFor(locale, lesson);
+  const { locale } = props;
+  // E17: everything below shows the code as printed, with the paper's box (□) in place of the compiled value; the box
+  // stop (the first step that would give the value away) is counted on the compiled run, with the same step numbers.
+  const { lesson, trace } = useMemo(() => boxed(props.lesson, props.trace), [props.lesson, props.trace]);
+  const boxAt = useMemo(() => boxStop(props.lesson, props.trace), [props.lesson, props.trace]);
+  const table = lesson.table; const id = lesson.id; const t = copyFor(locale, lesson);
   // By printed line number (E5: a paper may number its code from 7 or 8).
   const code = useMemo(() => lessonLines(lesson), [lesson]);
   const rounds = useMemo(() => deriveRounds(trace, table, code), [trace, table, code]);
@@ -118,10 +132,11 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
 
   const lastMarks = sheet.last ? checks.map(check => check.test(sheet.last!.answer)) : null;
   const passed = passedOnce || (!!lastMarks && lastMarks.every(Boolean));
-  // E16: a sets answer is not printed text, so printed text never pauses the paper replay (its 'out' columns do).
-  const gateInput = { last: sheet.last, spacing: lesson.spacing, answerIsPrinted: !lesson.answer };
+  // E16/E17: a sets or number answer is not printed text, so printed text never pauses the paper replay (its 'out'
+  // columns do); E17: nor does it play the step that gives the box's value away.
+  const gateInput = { last: sheet.last, spacing: lesson.spacing, answerIsPrinted: !lesson.answer, boxAt };
   const gate = replayLimit(trace, rounds, table, { passed, revealed, hints, ...gateInput });
-  const paper = sheet.last && !passed ? paperLimit(trace, rounds, table, paperRows(rounds, table, sheet.last.rows), sheet.last.answer, lesson.spacing, !lesson.answer) : null;
+  const paper = sheet.last && !passed ? paperLimit(trace, rounds, table, paperRows(rounds, table, sheet.last.rows), sheet.last.answer, lesson.spacing, !lesson.answer, boxAt) : null;
   const changedSince = !!sheet.last && (sheet.answer !== sheet.last.answer || JSON.stringify(sheet.rows) !== JSON.stringify(sheet.last.rows));
   // Where the paper first differs is help: shown only once hint 1 is used (Owner, 28 Sep).
   const unlocked = hints >= 1 || revealed;
@@ -197,7 +212,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const kind = pause?.kind;
     const round = pause && 'round' in pause ? pause.round : table.example;
     const col = pause && 'col' in pause ? pause.col : 0;
-    const target = kind === 'output' ? `${id}-answer` : `${id}-r${kind === 'blank' ? table.example : round}-c${col}`;
+    const target = kind === 'output' || kind === 'box' ? `${id}-answer` : `${id}-r${kind === 'blank' ? table.example : round}-c${col}`;
     (document.getElementById(target) ?? document.getElementById(`${id}-add`) ?? answerRef.current)?.focus();
   };
   const active = focusColumn === null ? null : columnLine(lesson, code, table.columns[focusColumn]);

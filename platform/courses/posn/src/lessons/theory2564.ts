@@ -30,7 +30,7 @@ const q1Table: TraceTable = {
 };
 
 export const posn2564q1: TraceLesson = {
-  format: 'trace', id: 'posn-2564-q1', module: 'posn-nested-loops', order: 14, time: 20,
+  format: 'trace', id: 'posn-2564-q1', module: 'posn-nested-loops', order: 17, time: 20,
   title: c('POSN 2564 · Question 1: find the output', 'สอวน. 2564 ข้อ 1: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2564, number: 1, points: 2,
   // The paper's own words (Thai original): "1. จงหาผลลัพธ์ของโปรแกรมต่อไปนี้ (2 คะแนน)".
@@ -161,7 +161,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2564q2: TraceLesson = {
-  format: 'trace', id: 'posn-2564-q2', module: 'posn-arrays-strings', order: 24, time: 20,
+  format: 'trace', id: 'posn-2564-q2', module: 'posn-arrays-strings', order: 27, time: 20,
   title: c('POSN 2564 · Question 2: find the output', 'สอวน. 2564 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2564, number: 2, points: 2,
   prompt: c('Find the output of the following program.', 'จงหาผลลัพธ์ของโปรแกรมต่อไปนี้'),
@@ -270,7 +270,7 @@ const q6Table: TraceTable = {
 };
 
 export const posn2564q6: TraceLesson = {
-  format: 'trace', id: 'posn-2564-q6', module: 'posn-loops', order: 8, time: 20,
+  format: 'trace', id: 'posn-2564-q6', module: 'posn-loops', order: 9, time: 20,
   title: c('POSN 2564 · Question 6: find the output', 'สอวน. 2564 ข้อ 6: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2564, number: 6, points: 3,
   // The paper's own words (Thai original): "6. จงหาผลลัพธ์ของโปรแกรมต่อไปนี้ (3 คะแนน)".
@@ -403,7 +403,7 @@ const q7Table: TraceTable = {
 };
 
 export const posn2564q7: TraceLesson = {
-  format: 'trace', id: 'posn-2564-q7', module: 'posn-loops', order: 13, time: 20,
+  format: 'trace', id: 'posn-2564-q7', module: 'posn-loops', order: 15, time: 20,
   title: c('POSN 2564 · Question 7: find the output', 'สอวน. 2564 ข้อ 7: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2564, number: 7, points: 3,
   // The paper's own words (Thai original): "7. จงหาผลลัพธ์ของโปรแกรมต่อไปนี้ (3 คะแนน)".

@@ -7,7 +7,10 @@ export type { PlayerCopy };
 /** The player copy for one language, with row wording for event rows and the lesson's own rewording when a lesson is given. */
 export const copyFor = (locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table' | 'answer'>>): PlayerCopy => playerCopy(locale, lesson);
 
-/** Everything a presentational component may read about the lesson being played. */
+/**
+ * Everything a presentational component may read about the lesson being played. With a box in the code (E17) the
+ * lesson, trace and code are the boxed ones (box.ts boxed): they show □, never the box's value.
+ */
 export interface Ctx {
   id: string; locale: Locale; t: PlayerCopy; lesson: TraceLesson; trace: CompiledTrace;
   rounds: Rounds; memory: State[]; code: string[];

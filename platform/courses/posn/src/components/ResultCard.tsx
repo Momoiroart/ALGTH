@@ -21,6 +21,7 @@ export function diffText(ctx: Ctx, pause: NonNullable<Pause>, limit: number): st
     case 'extra': return fill(t.diffExtra, { round: pause.round + 1, line });
     case 'output': return fill(t.diffOutput, { line });
     case 'blank': return t.diffBlank;
+    case 'box': return fill(t.diffBox, { line });
   }
 }
 
@@ -41,7 +42,7 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
   // The handed-in answer as its own block, every line starting at the same left edge, so its shape (rows, a
   // staircase of spaces) is shown as written. Where spaces count, each is a · (like the worked answer). E16: each set
   // after its part, "4.1 A ∩ B = G", and — for a part left blank (the block is code, so no word in either language).
-  const exact = lesson.spacing === 'exact'; const sets = lesson.answer;
+  const exact = lesson.spacing === 'exact'; const sets = lesson.answer?.kind === 'sets' ? lesson.answer : undefined;
   const echo = sets ? answerParts(answer, sets.parts.length).map((part, k) => `${partName(sets.parts[k])} = ${part.trim() || '—'}`).join('\n')
     : exact ? answer.replace(/ /g, '·') : answer;
   return (

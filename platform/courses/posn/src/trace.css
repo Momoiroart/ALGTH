@@ -151,6 +151,11 @@
 .trace-set input{width:100%;min-height:var(--target-size);font:18px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;border:2px solid var(--color-ink);border-radius:12px;padding:6px 10px;background:var(--color-surface);color:var(--color-ink)}
 .trace-set input[aria-invalid=true]{border-style:dashed;border-width:3px}
 .trace-set-read{min-height:1.5em;color:var(--color-muted)}
+/* E17 number answer (the box's value, a printed sum): one short box for one whole number. */
+.trace-answer .trace-number{width:100%;max-width:240px;min-height:var(--target-size);font:18px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;border:2px solid var(--color-ink);border-radius:12px;padding:6px 10px;background:var(--color-surface);color:var(--color-ink)}
+.trace-answer .trace-number[aria-invalid=true]{border-style:dashed;border-width:3px}
+/* E17 the box the paper prints in the code (□): an empty box about two characters wide, drawn in the text's colour. */
+.trace-box{display:inline-block;width:1.8em;height:1.2em;margin:0 .15em;border:2px solid currentColor;border-radius:3px;vertical-align:-.25em;box-sizing:border-box}
 .trace-check{display:inline-flex;align-items:center;gap:10px;min-height:var(--target-size);cursor:pointer;justify-self:start}
 .trace-check input{width:22px;height:22px;accent-color:var(--color-primary)}
 .trace-preview code{white-space:pre-wrap}

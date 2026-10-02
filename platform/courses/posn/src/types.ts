@@ -158,6 +158,21 @@ export interface SetsAnswer {
   /** The parts asked, in order: the number printed on the paper ('4.1'; '' when it has none) and the expression as printed. */
   parts: readonly { label: string; expr: string }[];
 }
+/** E17: the value in the box the paper prints in the code (TraceLesson.blank): one number, check `${id}:0`. */
+export interface BlankAnswer { kind: 'blank' }
+/**
+ * E17: the sum of the numbers one line prints in the run (2566m Q3: "the sum of all y printed on line 7"): every
+ * integer in that line's printed text, added up. One number, check `${id}:0`.
+ */
+export interface PrintedSumAnswer { kind: 'printed-sum'; line: number }
+export type LessonAnswer = SetsAnswer | BlankAnswer | PrintedSumAnswer;
+/**
+ * E17: a box the paper prints in the code (2567m Q3's `m < □`), on printed line `line`. `code` (= the evidence's
+ * display text, which compiles) holds `text` there, the compiled program's own value, exactly once on that line; the
+ * player shows a box instead, in the code, the narration, the check lamp and the working space, and never names the
+ * value before the worked answer.
+ */
+export interface CodeBlank { line: number; text: string }
 export interface QuizStop { at: number; var: string; prompt: Copy; why: Copy; notYet: Copy }
 export interface TraceLesson {
   format: 'trace';
@@ -183,10 +198,13 @@ export interface TraceLesson {
   spacing: 'edges-free' | 'exact';
   answerInput: 'numeric' | 'text';
   /**
-   * E16: what the answer box asks for when it is not the printed output. Absent: the printed output, marked line by
-   * line (outputChecks). 'sets': the paper's parts about sets of printed characters (sets.ts answerChecks).
+   * E16/E17: what the answer box asks for when it is not the printed output. Absent: the printed output, marked line by
+   * line (outputChecks). 'sets': the paper's parts about sets of printed characters; 'blank': the value in the code's
+   * box (needs `blank`); 'printed-sum': the sum of the numbers a line prints (sets.ts answerChecks).
    */
-  answer?: SetsAnswer;
+  answer?: LessonAnswer;
+  /** E17: the box the paper prints in the code. */
+  blank?: CodeBlank;
   table: TraceTable;
   quiz: QuizStop[];
   hints: [Copy, Copy];
