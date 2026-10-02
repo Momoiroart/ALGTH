@@ -1,7 +1,7 @@
 // Lesson players by lessons.kind. Each kind is its own lazy chunk, so a written-test (trace) lesson never
 // downloads the Luau runtime, three.js or CodeMirror. LessonPage keeps all persistence; players only
 // report evidence through these props.
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
 
 export type Prediction = 'pass' | 'more' | 'unsure';
@@ -17,6 +17,10 @@ export interface PlayerProps {
   onHint: (value: { count: number; answerRevealed: boolean }) => void;
   onRun: (evidence: Evidence) => Promise<void>;
   onComplete: (evidence: Evidence) => Promise<void>;
+  /** The next step after the lesson is finished (LessonNextStep), for a player whose passed result is where the learner
+   * ends up, below the page's banner: POSN shows it under the score (Relief 2 Oct 11:47 P1, 15:03 P1). Luau leaves it
+   * to the banner, which its one-screen layout keeps in view (15:03 P3 #2). */
+  finishSlot?: ReactNode;
 }
 export interface PlayerModule {
   /** The shipped lesson for a slug (title for the page header, starter for a first draft). */

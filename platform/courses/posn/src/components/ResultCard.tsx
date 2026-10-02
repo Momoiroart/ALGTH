@@ -1,7 +1,7 @@
 // The marked hand-in: one heading (focused, so it is announced once), the checks in words and icons,
 // and, when not yet right, where the paper and the computer first differ. Seeing that costs hint 1
 // (Owner, 28 Sep): until a hint is used the card offers it with its cost instead.
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { ArrowDown, Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
 import { fill, isCharVar, quoteIf, type Pause } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
@@ -23,13 +23,17 @@ export function diffText(ctx: Ctx, pause: NonNullable<Pause>, limit: number): st
   }
 }
 
-export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, unlocked, diffRef, lessonPassed, onUnlock, onWatch, onGoTo, onWatchAll, onRecap }: {
+export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, unlocked, diffRef, lessonPassed, finish, onUnlock, onWatch, onGoTo, onWatchAll, onRecap }: {
   ctx: Ctx; attempts: number; answer: string; checks: { label: string; passed: boolean }[]; headingRef: RefObject<HTMLHeadingElement | null>;
   paper: { limit: number; pause: Pause } | null;
   /** Hint 1 (or more) is used: the first difference is shown. */
   unlocked: boolean; diffRef: RefObject<HTMLHeadingElement | null>;
   /** The lesson is passed: the full replay and the recap are offered here too, not only at the bottom. */
   lessonPassed: boolean;
+  /** The app's next step (finishSlot) once the lesson is passed, right under the score, near the card's top. A hand-in
+   * scrolls the card's top into view before the step arrives, so the step lands on screen; at the card's foot it fell
+   * just below the screen edge (Relief's 2 Oct 15:03 P1). */
+  finish?: ReactNode;
   onUnlock: () => void; onWatch: () => void; onGoTo: () => void; onWatchAll: () => void; onRecap: () => void;
 }) {
   const { id, t, lesson } = ctx; const passed = checks.every(check => check.passed);
@@ -40,6 +44,7 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
     <section className="trace-result" aria-labelledby={`${id}-result`} data-passed={passed || undefined}>
       <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>
       <p className="trace-score">{fill(t.score, { got: passed ? lesson.points : 0, points: pointsText(t, lesson.points) })}</p>
+      {lessonPassed && finish}
       {answer.trim() ? (
         <div className="trace-echo-box">
           <p id={`${id}-echo`} className="trace-echo-label">{exact ? t.yourAnswerSpaces : t.yourAnswer}</p>

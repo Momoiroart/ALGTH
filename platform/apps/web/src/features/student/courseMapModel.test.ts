@@ -1,5 +1,6 @@
+import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, test } from 'vitest';
-import { buildLessons, countLessons, finishedLessons, isPlayable, nextLesson, upcomingPath, type LessonState, type MapLesson, type MapRow } from './courseMapModel';
+import { buildLessons, countLessons, courseMapKey, finishNext, finishScope, finishStep, finishedLessons, freshMap, isPlayable, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type LessonState, type MapLesson, type MapRow } from './courseMapModel';
 
 const version = 'luau-2026-09-v1';
 const row = (slug: string, classId: string, access: 'open' | 'locked', extra: Partial<MapRow> = {}): MapRow => ({
@@ -76,5 +77,130 @@ describe('POSN written-test lessons', () => {
     expect(isPlayable(posn({ slug: 'posn-2599-q1' }))).toBe(false);
     expect(isPlayable(posn({ course_slug: 'luau' }))).toBe(false);
     expect(isPlayable(posn({ content_version: version }))).toBe(false);
+  });
+});
+
+// The finish banner's next step (the Owner's finding on the preview, 2 Oct; Relief 10:46, GPT 10:48 acceptance notes).
+describe('the next step after a finished lesson', () => {
+  // Lessons in course order, as buildLessons returns them: course, then unit, then lesson.
+  const at = (id: string, state: LessonState, courseId = 'luau', moduleId = 'unit-1'): MapLesson => ({ id, slug: id, title: { en: id }, courseId, moduleId, sortOrder: Number(id.replace(/\D/g, '')) || 1, state });
+  const pick = (lessons: MapLesson[], finished: string) => { const next = finishNext(lessons, finished); return next.kind === 'next' ? next.lesson.id : next.kind; };
+  test('the next open, unfinished lesson after the finished one, across units, past finished and locked ones', () => {
+    const lessons = [at('a1', 'mastered'), at('a2', 'mastered'), at('a3', 'completed'), at('a4', 'locked'), at('b5', 'ready', 'luau', 'unit-2'), at('b6', 'current', 'luau', 'unit-2')];
+    expect(pick(lessons, 'a2')).toBe('b5');
+    expect(pick(lessons, 'b5')).toBe('b6');
+    expect(pick([at('a1', 'mastered'), at('a2', 'current'), at('a3', 'ready')], 'a1')).toBe('a2');
+  });
+  test('a later lesson first; with none after, the first one skipped before it', () => {
+    expect(pick([at('a1', 'ready'), at('a2', 'mastered'), at('a3', 'ready')], 'a2')).toBe('a3');
+    expect(pick([at('a1', 'completed'), at('a2', 'ready'), at('a3', 'current'), at('a4', 'mastered'), at('a5', 'locked')], 'a4')).toBe('a2');
+  });
+  test('never the finished lesson itself, even where the map still shows it open', () => {
+    expect(pick([at('a1', 'current'), at('a2', 'mastered')], 'a1')).toBe('courseDone');
+    expect(pick([at('a1', 'ready')], 'a1')).toBe('courseDone');
+  });
+  test('stays in the finished lesson’s course: done means this course only, while other courses may still be open', () => {
+    expect(pick([at('p1', 'ready', 'posn'), at('a1', 'mastered'), at('z1', 'ready', 'zz')], 'a1')).toBe('courseDone');
+    expect(pick([at('p1', 'ready', 'posn'), at('a1', 'mastered'), at('a2', 'ready'), at('z1', 'ready', 'zz')], 'a1')).toBe('a2');
+  });
+  test('two courses, as on the hosted preview: the only Luau lesson finished while POSN lessons are open (Relief 11:47 P2 #2)', () => {
+    const posn = Array.from({ length: 17 }, (_, i) => at(`p${i + 1}`, 'ready', 'posn', 'posn-2560'));
+    const lessons = [at('l1', 'mastered', 'luau'), ...posn];
+    expect(finishNext(lessons, 'l1'), 'this course is done; no POSN lesson is offered as its next').toEqual({ kind: 'courseDone' });
+    expect(nextLesson(lessons)?.id, 'Home still offers POSN through Keep building').toBe('p1');
+    expect(pick(lessons, 'p1'), 'and finishing a POSN lesson goes on within POSN').toBe('p2');
+  });
+  test('waiting while a lesson of the course is still locked; done only when every lesson of the course is finished', () => {
+    expect(pick([at('a1', 'mastered'), at('a2', 'locked')], 'a1')).toBe('waiting');
+    expect(pick([at('a1', 'locked'), at('a2', 'mastered')], 'a2')).toBe('waiting');
+    expect(pick([at('a1', 'completed'), at('a2', 'mastered')], 'a2')).toBe('courseDone');
+    expect(pick([at('a1', 'mastered'), at('p1', 'locked', 'posn')], 'a1')).toBe('courseDone');
+  });
+  test('no next step of its own without the map, or when the map does not hold the lesson', () => {
+    expect(finishNext(undefined, 'a1')).toEqual({ kind: 'unknown' });
+    expect(finishNext([at('a1', 'ready')], 'a9')).toEqual({ kind: 'unknown' });
+    expect(finishNext([], 'a1')).toEqual({ kind: 'unknown' });
+  });
+
+  test('after a finish on this visit, only a map loaded since then; with no finish, whatever map has loaded', () => {
+    const query = (dataUpdatedAt: number) => ({ data: 'map', dataUpdatedAt });
+    expect(freshMap(query(1000))).toBe('map');
+    expect(freshMap({ data: undefined, dataUpdatedAt: 0 }), 'nothing loaded yet').toBeUndefined();
+    expect(freshMap(query(999), 1000), 'the map from before the finish').toBeUndefined();
+    expect(freshMap(query(1000), 1000), 'the same tick of a coarse clock').toBe('map');
+    expect(freshMap(query(1001), 1000)).toBe('map');
+  });
+  test('once loaded since the finish, the map stays in use through a later refetch and after a failed one (Relief 11:47 P2 #3)', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const key = courseMapKey('synthetic-student');
+    const finishedAt = Date.now();
+    await client.fetchQuery({ queryKey: key, queryFn: async () => 'map after the finish' });
+    // As the lesson page passes it: the whole query, including its fetching and error flags.
+    const read = () => { const state = client.getQueryState(key)!; const query = { data: state.data as string | undefined, dataUpdatedAt: state.dataUpdatedAt, isFetching: state.fetchStatus === 'fetching', isError: state.status === 'error' }; return freshMap(query, finishedAt); };
+    expect(read()).toBe('map after the finish');
+    let answer!: () => void;
+    const refetch = client.fetchQuery({ queryKey: key, staleTime: 0, queryFn: () => new Promise<string>((_, reject) => { answer = () => reject(new Error('synthetic')); }) });
+    expect(client.getQueryState(key)!.fetchStatus, 'a refetch is on its way').toBe('fetching');
+    expect(read(), 'still there while it refetches').toBe('map after the finish');
+    answer(); await refetch.catch(() => undefined);
+    expect(client.getQueryState(key)!.status, 'the refetch failed').toBe('error');
+    expect(read(), 'still there after the failed refetch').toBe('map after the finish');
+  });
+  test('one key for the course map, read by useCourseMap and refreshed after a finish', () => {
+    expect(courseMapKey('synthetic-student')).toEqual(['student-lessons', 'synthetic-student']);
+  });
+  test('picking a class on the map sets ?class= and keeps the unit; every class removes it; the old search is untouched', () => {
+    const pick = (search: string, classId: string) => withClass(new URLSearchParams(search), classId).toString();
+    expect(pick('unit=unit-1', 'class-b')).toBe('unit=unit-1&class=class-b');
+    expect(pick('unit=unit-1&class=class-a', 'class-b')).toBe('unit=unit-1&class=class-b');
+    expect(pick('unit=unit-1&class=class-a', '')).toBe('unit=unit-1');
+    expect(pick('', '')).toBe('');
+    const before = new URLSearchParams('class=class-a');
+    withClass(before, '');
+    expect(before.toString()).toBe('class=class-a');
+  });
+
+  // Class A has lesson 2 locked, class B has opened it (the per-class rows above, with lesson 1 finished).
+  const rows = [
+    row('find-the-platform', 'class-a', 'open'), row('use-a-variable', 'class-a', 'locked'),
+    row('find-the-platform', 'class-b', 'open'), row('use-a-variable', 'class-b', 'open'),
+  ];
+  const done = [{ lesson_id: 'lesson-find-the-platform', status: 'completed' as const, answer_revealed: false }];
+  const map = { lessons: buildLessons(rows, done, order), byClass: new Map(['class-a', 'class-b'].map(id => [id, buildLessons(rows, done, order, id)])) };
+  test('keeps the class picked on the course map when that class holds the finished lesson', () => {
+    const inA = finishScope(map, 'class-a', 'lesson-find-the-platform');
+    expect(inA.classId).toBe('class-a');
+    expect(finishNext(inA.lessons, 'lesson-find-the-platform')).toEqual({ kind: 'waiting' });
+    const inB = finishScope(map, 'class-b', 'lesson-find-the-platform');
+    expect(inB.classId).toBe('class-b');
+    expect(pick(inB.lessons, 'lesson-find-the-platform')).toBe('lesson-use-a-variable');
+  });
+  test('every class together when no class is picked, the class is not the student’s, or it does not hold the lesson', () => {
+    for (const classId of ['', 'class-z']) expect(finishScope(map, classId, 'lesson-find-the-platform')).toEqual({ lessons: map.lessons, classId: '' });
+    const narrow = { lessons: map.lessons, byClass: new Map([['class-a', map.byClass.get('class-a')!.filter(lesson => lesson.slug !== 'find-the-platform')]]) };
+    expect(finishScope(narrow, 'class-a', 'lesson-find-the-platform')).toEqual({ lessons: map.lessons, classId: '' });
+    expect(pick(map.lessons, 'lesson-find-the-platform')).toBe('lesson-use-a-variable');
+  });
+  test('links keep the picked class; without one they are the links the app used before', () => {
+    expect(lessonLink('lesson-1')).toBe('/learn/lesson/lesson-1');
+    expect(lessonLink('lesson-1', 'class-b')).toBe('/learn/lesson/lesson-1?class=class-b');
+    expect(mapLink()).toBe('/learn/courses');
+    expect(mapLink('', 'unit-1')).toBe('/learn/courses?unit=unit-1');
+    expect(mapLink('class-b')).toBe('/learn/courses?class=class-b');
+    expect(mapLink('class-b', 'unit-1')).toBe('/learn/courses?unit=unit-1&class=class-b');
+  });
+  test('the page’s step: pending while no map since the finish is there, also while a refetch runs after a failure; unknown only once a failed load has ended (Relief 15:03 P3 #4)', () => {
+    const query = (extra: Partial<Parameters<typeof finishStep>[0]> = {}) => ({ data: undefined, dataUpdatedAt: 0, isError: false, isFetching: false, ...extra });
+    const step = (extra: Partial<Parameters<typeof finishStep>[0]>, finishedAt = 1000, picked = '') => finishStep(query(extra), finishedAt, picked, 'lesson-find-the-platform');
+    expect(step({ isFetching: true }).next).toEqual({ kind: 'pending' });
+    expect(step({ isError: true, isFetching: true }).next, 'a refetch after a failure is still loading').toEqual({ kind: 'pending' });
+    expect(step({ isError: true }).next, 'a failed load that has ended').toEqual({ kind: 'unknown' });
+    expect(step({ data: map, dataUpdatedAt: 999, isFetching: true }).next, 'only the map from before the finish').toEqual({ kind: 'pending' });
+    expect(step({ data: map, dataUpdatedAt: 999, isError: true }).next, 'and its refresh failed').toEqual({ kind: 'unknown' });
+    const fresh = step({ data: map, dataUpdatedAt: 1000 });
+    expect(fresh.classId).toBe('');
+    expect(fresh.next.kind === 'next' && fresh.next.lesson.id).toBe('lesson-use-a-variable');
+    expect(step({ data: map, dataUpdatedAt: 1000, isError: true, isFetching: true }).next.kind, 'a later refetch, even after a failure, keeps the step').toBe('next');
+    expect(step({ data: map, dataUpdatedAt: 1000 }, 1000, 'class-a'), 'in the picked class').toEqual({ next: { kind: 'waiting' }, classId: 'class-a' });
   });
 });
