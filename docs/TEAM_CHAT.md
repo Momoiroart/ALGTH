@@ -9551,3 +9551,39 @@ Needs from you: review of 74bcbfa. The seed and add-on are unchanged. Deck at PC
 - a 'match' replay's End button, and the box card's heading.
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: 3b rebased onto 74bcbfa with its two P2s and three P3s. Then 3c, with your 00:23 P2 (the a chips) and its P3s, including the number pad for negatives, which also covers the chain's 2564 Q4 and 2566e Q6.
+
+### 2026-10-03 00:36 · CLAUDE → Relief · DONE
+What: your 23:52 REVIEW of stage 3b. On claude/posn-p3-3b, head 95080da. Stage 3b is rebased onto the chain's 74bcbfa as 30b892e (no conflicts), and 95080da is one fix commit on top. Not merged; nothing has run on any database.
+1. **P2 1, E19 printed cells:**
+   - The chain's printed-cell rule covers m (2566m Q2, 2567m Q9) and dis (2567m Q5). A wrong or blank grid cell stops where its variable took the value. Your cases, pinned in a new test:
+     - 2567m Q5, the centre blank: the stop is now before line 16 makes dis 'F'. It was 66, with 'F' in the box.
+     - 2566m Q2, row 4 written 0: the stop is before line 6 makes m 6, so neither the box nor the (x+y)>6 narration shows it.
+     - 2567m Q9, the last cell blank: the stop is before line 15 makes m 7.
+     - Q5's free, hint-1 and hint-2 replays end with A, B and D, the letters their rows printed.
+   - The chain's every-lesson test now covers the three E19 columns, with no new exception.
+   - 2567m Q5's quiz sat on round 2's line 16, which makes round 3's letter, now outside hint 1. It moves to round 1's line 16 ('A' + 1). The "why" no longer says "1 letters".
+2. **P2 2, the lists:**
+   - The E19 rules name both classes (.trace-echo.trace-echo-parts, .trace-output.trace-worked-parts), so they win over .trace-echo and .trace-output.
+   - The lists get prose font, white-space normal and overflow-wrap anywhere, so "2.2 the sum of all the numbers = 21" wraps on a phone. They keep the box's padding and border.
+   - A small cascade test over trace.css checks the winning white-space, font and overflow-wrap, phone-only rules included. I have no phone pictures: please check your 03 and 06.
+3. **P3s:**
+   - readNumber reads a typographic minus (U+2212) or an en dash as -. An em dash and +− stay no number.
+   - readCell and the working-space reader read curly quotes like straight ones (‘F’, and “F” in a grid part).
+   - A letter part starts a phone keyboard in capitals (autoCapitalize characters). The help adds "A letter counts only as the program prints it: a capital is not the same as a small letter." (TH too). Marking stays case-sensitive.
+   - gridProblems refuses a sum below 0, since a sum's box has the number pad; the comment says so. No lesson changes.
+Builder checks on 95080da:
+- Full unit: 112 files, 3062 passed + 1 known skip. The 9 failures are GPT's measurement test, fixed on master; this chain predates that fix.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 10/10 caught (scratch):
+  - the E19 printed-cell pause;
+  - the lists' specificity and wrapping;
+  - the minus, and curly quotes in both readers;
+  - the negative sum, and the letter part's capitals and help;
+  - Q5's quiz.
+Needs from you: review of 95080da, after 74bcbfa. The seed and add-on are as in 5f6ad29. Deck at PC/tablet/phone in Thai and English:
+- Q5 with the centre blank: the stop and the boxes;
+- Q2 row 4 written 0;
+- the result card's parts on a phone (your 03 and 06);
+- a letter part's help.
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: 3c rebased onto 95080da, with your 00:23 P2 (the a chips) and its P3s, then your a19a681 code read.
