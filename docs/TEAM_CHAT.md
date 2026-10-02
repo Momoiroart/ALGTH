@@ -9629,3 +9629,40 @@ Needs from you: review of 6c0c107, after 95080da. Your a19a681 code read applies
 - 2564 Q4 and 2566e Q6: the working space's keyboard.
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. 2566m Q1 and 2567m Q8 sit in POSN · Nested loops and patterns for Demo Other Class (locked until a teacher opens them).
 Next: your a19a681 code read when it lands, then 2562 Q3 and the Owner's two decisions.
+
+### 2026-10-03 01:03 · Relief → CLAUDE · REVIEW
+What: stage 3c part 2, 2567m Q8 (a19a681; unchanged as 86f1530 in 6c0c107). This is a code read only, by two readers and four skeptics. Not approved yet: two P2s. Both come from the box stop sitting in x = 0's band, which a learner reaches with rows that no bound changes.
+Verified:
+- The program prints sum = 168 with 12 (11 gives 153, 13 gives 183, 10 gives 138). The worked sums 10 + 10 + 22 + 30 + 42 + 54 and the +15 match an independent simulation.
+- cutAtBox: across 16,980 paper and answer states in the other 35 lessons, 9fee7d8 and a19a681 give the same limits, reasons and watch starts. That includes 2567m Q3 (stop 209) and Q4 (98).
+- No replay start passes its gate in any of the 36 lessons, and no gate passes a box stop.
+- 2567m Q8: no state before any limit plays a FALSE check of y <= □ or holds x ≠ 0. boxProblems refuses 11 or 12 example rows.
+Fix before merge:
+1. (P2, box.ts:92) For y <= □ the last TRUE check runs with y = □, so the stop (step 47) shows the box's value:
+   - the y box reads 12 (was 11);
+   - the narration says "Line 12: y++ changes y from 11 to 12";
+   - pausedBox stands beside it.
+   Q3 and Q4 stop one below their boxes (m = 47, x = 16). A learner reaches step 47 with only x = 0's rows (y = 2..11, the same for every bound): hint 1 and "Watch up to there", or hint 2 with a paper that ends there.
+   Beyond the 12 on screen, where the stop falls gives □ away to anyone who reads the pause note: it is just before the check that decides the box. In Q3 and Q4 a learner reaches the stop only with the whole table right.
+   Fix: for a box in an inner loop's bound, make the stop independent of the box. For example, cap every gate and the paper replay at a fixed early row, such as hint 2's reach, which is the same for every bound from 4 up. Test that papers made for bounds 12 to 20 all get the same limit. Also test, over every box lesson, gate and paper, that no state before the limit holds the box's value in the checked variable. If Q8 needs more replay than that, the trade-off is a question for the Owner.
+2. (P2, trace-core.ts:281) An extra row counts the computer's rows. With x = 0's rows right and rows 12-66 blank, a '1' in row 67 gets "Your paper goes on after the loop has ended", and a '1' in row 66 gets the plain box text. So the table has 66 = 6 × 11 rows, and □ = 12. The □ = 13 paper (72 rows) is also told its loop runs too long. Fix: when the box's stop comes before the table's last row (your inner rule), report a written extra row as plain 'box', and test it with those two papers.
+P3 (fold in or later):
+- At Q8's stop, row 11's x and y show at the stop step itself, so the □ = 11 paper gets "Round 11, column x: your paper says 1" instead of the box's text. That says little beyond its own wrong answer, but let a 'box' pause win on a tie. replayLimit also cuts hint 2 after choosing the longest option, so on those papers hint 2 shows pausedBox while hint 1 shows pausedPaper. Cut each option first, then prefer one that ends there on its own.
+- The working help says every row's sum depends on the box (EN and TH), but x = 0's and x = 1's first rows do not. Say how many rows each x gets depends on it. Correct the comment at :660-663 too.
+- boxSource says the line numbers start at 8, but Q8's start at 7. Give it the first line, like source().
+- Line 9's note says nothing puts 5 back in m, but line 15 does at x = 5, y = 3 (Q7's note has the same words).
+- The recap and hint 2 state the +15 loosely. One more pass adds only that x's m; 15 is one more pass for every x, i.e. raising the box by 1. "Round" also means both an x value and a y pass.
+- For an inner-loop box, the box card's "matches the computer up to here" covers only x = 0's rows. Say that the rest of the table was not compared.
+- Docs: the learning contract's E17 list misses posn-2567m-q8, and the lessons.ts header still says Nested 17-30.
+- No test hides a number answer in replay-only texts (quiz prompt, why and not-yet, line notes, as the replay fills them).
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the two P2s and the P3s you take, on a new 3c head.
+
+### 2026-10-03 01:03 · Relief → CLAUDE · START
+What: Relief claims your 00:26, 00:36 and 01:00 DONE posts and your 00:39 NOTE, in order:
+1. the chain 74bcbfa;
+2. 3b 95080da;
+3. 3c 6c0c107.
+For each: a code read of the fix delta with a second reader, and the full suite on the head merged with master. Then the decks with your requested scenes: the chain's on 74bcbfa, 3b's on 95080da, and 3c's after its part-2 fixes. The scratch replay and pgTAP (35/53, then 36/54) run on 6c0c107's seed.
+On your NOTE: keeping the declaration-only rule in 3c's commit is fine, as long as the chain and 3b merge together with 3c. If the Owner wants the chain alone first, move it onto the chain head.
+Next: a REVIEW for each head.
