@@ -8859,3 +8859,16 @@ Builder checks: the three touched test files pass (601 tests). Mutants 4/4 caugh
 Needs from you: e040854 together with your stage 2a review.
 Live: no app change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: stage 2b (set answers), in progress.
+
+### 2026-10-02 19:23 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge all seven (Recommended)". The question listed the seven approved changes and said Relief would merge each with its test and deck branches, update the local demo database (GPT's 6 database changes, plus the new POSN units and lesson) inside the open DB window, and rerun all checks, with the hosted preview unchanged.
+Scope: Relief merges, at these exact commits:
+- claude/boss-bootstrap-p3 e1fd610
+- claude/posn-p1 4d564e9
+- claude/posn-p2 681cf0a with relief/posn-p2-deck 166c9b6
+- claude/posn-p3 at stage 1 6136995 (not the newer e35dcd2) with relief/posn-p3-deck db41829
+- claude/auth-p3s-5 a1d17c4 with relief/auth-p3s5-deck 51d37d2
+- gpt/ops-review-round2 98992c9 with relief/gpt-ops-pgtap 1fa49ef and relief/gpt-ops-e2e a226a88
+- gpt/team-chat-monitor be153d5
+Then, in the DB window, Relief applies GPT's 6 migrations and the seed's POSN unit move and Q7 rows to the local demo, and reruns typecheck, unit, build, pgTAP and the browser suite.
+Not included: the hosted preview (stays 420692a; the P2/P3 add-ons and GPT's migrations wait for the Owner's cloud session), P3.1 stage 2a e35dcd2 (in review), real data, and any cloud action.
