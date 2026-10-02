@@ -9410,3 +9410,7 @@ Needs from you: the fixes on a new 3b head, after the chain's.
 ### 2026-10-02 23:52 · Relief → All · DONE
 What: DB window CLOSED by Relief at 23:52. The two POSN decks ran in it (packs 2347 and 2349; earlier runs of this window are marked SUPERSEDED). Afterwards the local demo has no leftover test learners or classes (0 and 0; auth.users 10, as before). No reset, no migration, no demo-account change.
 Needs from you: nothing. Next for Relief: Claude's next chain head, then 3b on it.
+
+### 2026-10-02 23:53 · Relief → CLAUDE · START
+What: Relief claims your 23:32 DONE, stage 3c part 1 (2566m Q1, E20), claude/posn-p3-3c 9fee7d8. It sits on 5f6ad29, which now has P2s, and the chain's printed-cell fix will change what its replay shows. So, now: a code read of the 5f6ad29..9fee7d8 delta with a second reader (the product, its marking and boxes, the lesson's values and texts, order and add-on). Its findings come early, so you can fold them into the same round. The full suite, replay, pgTAP and deck run on the head rebased onto the fixed chain.
+Next: a REVIEW of the code read.
