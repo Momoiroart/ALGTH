@@ -68,6 +68,21 @@ const expected: Record<string, { rows: string[][]; exit: string }> = {
     rows: (() => { const out: string[][] = []; let ch = 0; for (let x = 1; x <= 100; x++) if (x % 3 === 0 || x % 5 === 0) { const checked = x; x++; ch += x; const added = ch; ch %= 24; out.push([checked, x, added, ch].map(String)); } return out; })(),
     exit: '101',
   },
+  // P3.1 stage 2 (E15 sequential loops): the four loops in turn, a row per pass; x, y and k only in their own loops'
+  // rows, sum at the end of each pass. Line 15 sets sum to 0 before the last loop (what line 12 added is printed, not
+  // tabled); the exit is the last loop's FALSE check (k = 11).
+  'posn-2566e-q6': {
+    rows: (() => {
+      const out: string[][] = []; let sum = 0;
+      for (let x = -1; x < 5; x++) { sum += x; out.push([String(x), '', '', String(sum)]); }
+      for (let y = 10; y < 20; y += 2) { sum += y; out.push(['', String(y), '', String(sum)]); }
+      for (let y = 20; y > 1; y -= 2) { sum += y; out.push(['', String(y), '', String(sum)]); }
+      sum = 0;
+      for (let k = 0; k < 11; k++) { sum += k; out.push(['', '', String(k), String(sum)]); }
+      return out;
+    })(),
+    exit: '11',
+  },
   // Batch 3a. Line 7 puts 0 in x every round and x++ runs for i = 0, 3, 6, 9, 12: 5 a round, 101 rounds (y = 0 … 100).
   'posn-2564-q1': { rows: range(101).map(y => [String(y), '5', String(5 * (y + 1))]), exit: '101' },
   // x = 2 … 22; sum2 = x+1 as the round starts; sum1 restarts from sum2 and gets x more, plus x*sum2 when x%3 is 0.
@@ -123,11 +138,12 @@ const batch = traceLessons.filter(lesson => lesson.id !== 'posn-2560-q1');
 
 it('the shipped lessons are in the teaching order, each topic module’s lessons together', () => {
   // P2 (2 Oct 2026): the topic modules of the P1 ledger, each easy to hard (modules.test.ts derives this from coverage.ts).
-  // P3.1 adds 2564 Q7 at the end of Loops (difficulty 4).
+  // P3.1 adds 2564 Q7 at the end of Loops (difficulty 4), and 2566 end-of-camp Q6 after 2564 Q6 (difficulty 3).
   expect(traceLessons.map(lesson => lesson.id)).toEqual([
     'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q7',
-    'posn-2564-q6', 'posn-2566m-q6', 'posn-2564-q7', 'posn-2564-q1', 'posn-2565-q9', 'posn-2562-q8', 'posn-2563-q2',
-    'posn-2565-q1', 'posn-2566m-q5', 'posn-2567m-q7', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2564-q2',
+    'posn-2564-q6', 'posn-2566e-q6', 'posn-2566m-q6', 'posn-2564-q7', 'posn-2564-q1', 'posn-2565-q9', 'posn-2562-q8',
+    'posn-2563-q2', 'posn-2565-q1', 'posn-2566m-q5', 'posn-2567m-q7', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2',
+    'posn-2564-q2',
   ]);
   expect(traceLessons.map(lesson => lesson.order)).toEqual(range(traceLessons.length).map(i => i + 1));
   // The course map and the teacher list sort by module, then lesson: no module may come back after another one.
@@ -542,5 +558,25 @@ describe('batch 2: E2 sparse cells, E3 event rows, E5 printed line numbers and E
     const sheet: Worksheet = { v: 1, answer: q6answer, rows, last: { answer: q6answer, rows }, trap: 'ok', watched: true };
     const page = html(q6.lesson, q6.trace, { initialCompleted: true, initialAttempts: 1, initialCode: serializeWorksheet(sheet) });
     expect(page).toContain(fill(copyFor('en', q6.lesson).paperVsComputer, { same: 33, rows: 33 }));
+  });
+});
+
+describe('P3.1 stage 2: 2566 end-of-camp Q6 (E15 sequential loops)', () => {
+  it('the totals written into the worked answer are the compiled run’s, in English and Thai', async () => {
+    const lesson = traceLessons.find(entry => entry.id === 'posn-2566e-q6')!; const trace = await lesson.trace(); const memory = states(trace);
+    // Where a loop has just ended (its FALSE check), and where a line's assignment has just run.
+    const ended = (line: number) => trace.steps.findIndex(step => step.kind === 'cond' && step.line === line && step.cond === false);
+    const after = (line: number) => trace.steps.findIndex(step => step.kind === 'assign' && step.line === line);
+    const value = (at: number, name: string) => show(memory[at][name]);
+    const [first, second, third] = [4, 6, 10].map(line => Number(value(ended(line), 'sum')));
+    const i = value(after(8), 'i'); const total = value(after(12), 'sum');
+    for (const locale of ['en', 'th'] as const) {
+      const text = lesson.worked[locale];
+      for (const piece of [`4 = ${first}`, `18 = ${second - first}`, `2 = ${third - second}`, `${third} + ${i} = ${total}`]) expect(text).toContain(piece);
+      for (const number of [String(second), value(after(9), 'j'), String(third), value(ended(10), 'y')]) expect(text).toMatch(word(number));
+    }
+    // Line 12 adds the y that ended the loop on line 6 (line 8 copied it into i), and line 14 prints that sum first.
+    expect(i).toBe(value(ended(6), 'y'));
+    expect(lines(trace.stdout)[0].startsWith(`SUM = ${total} `)).toBe(true);
   });
 });

@@ -168,8 +168,8 @@ describe('totals', () => {
     const review = (state: string) => counted.filter(item => item.review === state).length;
     expect(papers.reduce((sum, paper) => sum + questionsOf(paper.id).length, 0)).toBe(121);
     expect([items.length, items.length - counted.length, counted.length, taught.length]).toEqual([129, 13, 116, 107]);
-    // P3.1 ships 2564 Q7 (stage 1).
-    expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([21, 86, 0, 9]);
+    // P3.1 ships 2564 Q7 (stage 1) and 2566 end-of-camp Q6 (stage 2).
+    expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([22, 85, 0, 9]);
     const perTopic = topics.map((_, i) => taught.filter(item => item.topic === i + 1).length);
     expect(perTopic).toEqual([0, 3, 1, 26, 27, 35, 8, 0, 7]);
   });

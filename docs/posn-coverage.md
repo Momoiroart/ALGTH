@@ -149,15 +149,15 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | Items, each counted once | 116 |
 | Left out by an Owner decision | 9 |
 | Items to teach | 107 |
-| Shipped lessons | 21 |
-| To do | 86 |
+| Shipped lessons | 22 |
+| To do | 85 |
 | Waiting for a decision | 0 |
 
 ### Items by kind
 
 | Kind | Player | To teach | Shipped | To do | Decision | Left out |
 |---|---|---|---|---|---|---|
-| trace | trace-player | 54 | 21 | 33 | 0 | 9 |
+| trace | trace-player | 54 | 22 | 32 | 0 | 9 |
 | trace-answer | trace-player | 11 | 0 | 11 | 0 | 0 |
 | find-missing | trace-player | 4 | 0 | 4 | 0 | 0 |
 | write-program | program-judge | 31 | 0 | 31 | 0 | 0 |
@@ -171,7 +171,7 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | 1. Variables and input/output | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 2. Operators and expressions | 3 | 1 | 2 | 0 | 0 | 3 | 0 | 0 |
 | 3. if/else | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
-| 4. Loops | 26 | 18 | 8 | 0 | 10 | 16 | 0 | 1 |
+| 4. Loops | 26 | 18 | 8 | 0 | 11 | 15 | 0 | 1 |
 | 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 10 | 17 | 0 | 0 |
 | 6. Arrays and strings | 35 | 19 | 16 | 0 | 1 | 34 | 0 | 7 |
 | 7. Functions | 8 | 8 | 0 | 0 | 0 | 8 | 0 | 1 |
@@ -224,7 +224,7 @@ Read code:
 | 7 | theory2566m-q3 | trace-answer | 2 | todo |  | Write the line described in words (slope and x-intercept) into the loop as y in terms of x, then sum the printed values. |
 | 8 | theory2566m-q7 | trace | 2 | shipped: posn-2566m-q7 |  | Trace a loop that adds the numbers below 100 divisible by both 3 and 5, then give the printed sum. |
 | 9 | theory2564-q6 | trace | 3 | shipped: posn-2564-q6 | skip-ahead | A loop to 100 that also increments its own counter inside a multiple-of-3-or-5 test, summing the bumped values. |
-| 10 | endcamp2566-q6 | trace | 3 | todo |  | Several sequential loops with different steps accumulate into a running sum; print two totals. |
+| 10 | endcamp2566-q6 | trace | 3 | shipped: posn-2566e-q6 |  | Several sequential loops with different steps accumulate into a running sum; print two totals. |
 | 11 | theory2566m-q4-a | trace-answer | 3 | todo |  | Two loops print letters offset from 'B' at multiples of 3 and of 5; find the intersection of the two printed letter sets. |
 | 12 | theory2566m-q4-b | trace-answer | 3 | todo |  | Using the same two printed letter sets, find the set difference B minus A. |
 | 13 | theory2566m-q4-c | trace-answer | 3 | todo |  | Using the same two letter sets, evaluate the union of their intersection with B. |
@@ -568,7 +568,7 @@ Pages 9-15 of posncom66.pdf: the end-of-camp theory paper, 9 questions, 30 marks
 | endcamp2566-q3 | 9 | 5 | trace | output | 7 | 4 | excluded |
 | endcamp2566-q4 | 10 | 5 | trace | output | 6 | 4 | excluded |
 | endcamp2566-q5 | 11 | 4 | trace | output | 6 | 4 | excluded |
-| endcamp2566-q6 | 12 | 4 | trace | output | 4 | 3 | todo |
+| endcamp2566-q6 | 12 | 4 | trace | output | 4 | 3 | shipped: posn-2566e-q6 |
 | endcamp2566-q7 | 13 | 2 | trace | output | 6 | 3 | todo |
 | endcamp2566-q8 | 14 | 3 | trace | output | 6 | 3 | todo |
 | endcamp2566-q9 | 15 | 3 | trace | output | 6 | 3 | todo |

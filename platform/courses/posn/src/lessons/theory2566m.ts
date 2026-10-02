@@ -165,7 +165,7 @@ const q6Table: TraceTable = {
 };
 
 export const posn2566mq6: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q6', module: 'posn-loops', order: 9, time: 20,
+  format: 'trace', id: 'posn-2566m-q6', module: 'posn-loops', order: 10, time: 20,
   title: c('POSN 2566 midterm (unofficial translation) · Question 6: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 6: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 6, points: 4,
   prompt: c('Find the output of this program.', 'จงหาผลลัพธ์ของโปรแกรมนี้ (แปลจากโจทย์ฉบับภาษาอังกฤษ)'),
@@ -275,7 +275,7 @@ const q5Table: TraceTable = {
 };
 
 export const posn2566mq5: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q5', module: 'posn-nested-loops', order: 16, time: 25,
+  format: 'trace', id: 'posn-2566m-q5', module: 'posn-nested-loops', order: 17, time: 25,
   title: c('POSN 2566 midterm (unofficial translation) · Question 5: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 5: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 5, points: 5,
   // The paper's own words: "5. Find the output of the following program (5 points)".

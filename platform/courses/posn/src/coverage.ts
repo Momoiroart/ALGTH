@@ -497,7 +497,7 @@ export const items: readonly SourceItem[] = [
     summary: 'Fill a 5x5 array by a modulo formula, copy it transposed, then print the diagonal sum.',
     note: 'Undefined behaviour: the copy loop writes a sixth row of a 5-row array, which may overwrite the globals after it. Left out of the graded course (Owner, 2 Oct).' },
   { id: 'endcamp2566-q6', paper: 'endcamp2566', number: 6, pages: [12], points: 4, kind: 'trace', answer: 'output', topic: 4, difficulty: 3,
-    needs: ['loops-for', 'operators-expressions', 'variables-types'], review: 'todo',
+    needs: ['loops-for', 'operators-expressions', 'variables-types'], review: 'shipped', lesson: 'posn-2566e-q6',
     summary: 'Several sequential loops with different steps accumulate into a running sum; print two totals.' },
   { id: 'endcamp2566-q7', paper: 'endcamp2566', number: 7, pages: [13], points: 2, kind: 'trace', answer: 'output', topic: 6, difficulty: 3,
     needs: ['pointers', 'arrays', 'char-ascii', 'integer-division-modulo'], review: 'todo',

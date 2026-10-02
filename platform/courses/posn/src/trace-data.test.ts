@@ -8,8 +8,8 @@ import { loopEnd } from './jumps.ts';
 import { traceLessons } from './lessons.ts';
 import { posnModules } from './modules.ts';
 import { narrate } from './narrate.ts';
-import { deriveRounds, fill, lessonLines, lines, MAX_TRACE_BYTES, MAX_TRACE_STEPS, outputChecks, states, traceFacts } from './trace-core.ts';
-import type { CompiledTrace, Copy, TraceLesson } from './types.ts';
+import { deriveRounds, fill, holds, lessonLines, lines, MAX_TRACE_BYTES, MAX_TRACE_STEPS, outputChecks, states, traceFacts } from './trace-core.ts';
+import type { CompiledTrace, Copy, TraceColumn, TraceLesson } from './types.ts';
 
 // Evidence and lockstep checks for EVERY trace lesson. CI has no compiler: it re-derives the committed
 // trace JSON from the committed MSVC evidence and checks every id and text against it.
@@ -35,17 +35,20 @@ for (const lesson of traceLessons) {
       expect(lesson.code).toBe(read(`exams/${lesson.id}.display.txt`).replace(/\n$/, ''));
       expect(trace.stdout).toBe(read(`exams/${lesson.id}.out`));
     });
+    // E15: a column for some loops (TraceColumn.loops) is judged on its own loops' rows only.
+    const own = (column: TraceColumn) => rounds.rows.filter(round => holds(column, round));
     it('has a round for every table row the learner could need, and a loop exit', () => {
       expect(rounds.rows.length).toBeGreaterThan(lesson.table.example);
       expect(rounds.exit === null).toBe(false);
-      for (const round of rounds.rows) for (const column of lesson.table.columns) if (!column.sparse) expect(round.cells[column.id]?.revealAt ?? -1).toBeGreaterThan(-1);
+      for (const column of lesson.table.columns) for (const round of own(column)) if (!column.sparse) expect(round.cells[column.id]?.revealAt ?? -1).toBeGreaterThan(-1);
+      for (const column of lesson.table.columns) expect(rounds.rows.filter(round => !holds(column, round)).every(round => !round.cells[column.id])).toBe(true);
     });
     it('a sparse column really has rounds where its line did not run, and a column that always has a value keeps every row written', () => {
       for (const column of lesson.table.columns.filter(item => item.sparse)) {
-        expect(rounds.rows.some(round => !round.cells[column.id])).toBe(true);
-        expect(rounds.rows.some(round => round.cells[column.id])).toBe(true);
+        expect(own(column).some(round => !round.cells[column.id])).toBe(true);
+        expect(own(column).some(round => round.cells[column.id])).toBe(true);
       }
-      expect(lesson.table.columns.some(column => !column.sparse)).toBe(true);
+      expect(lesson.table.columns.some(column => !column.sparse && !column.loops)).toBe(true);
     });
     it('numbers the code as printed: the lesson and the trace start at the same line', () => {
       expect(lesson.firstLine ?? 1).toBe(trace.firstLine ?? 1);
