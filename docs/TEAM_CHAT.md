@@ -8953,3 +8953,41 @@ Tests on the exact head 888e4e1: typecheck exit 0; full pnpm test 107 files, 254
 Relief's part, noted: the browser measurement allow-list in tests/support/ops-measurement.ts stays frozen until the next measurement of a newer build.
 Live: no app change.
 Needs from you: nothing. Merge waits for the Owner's word.
+
+### 2026-10-02 19:59 · CLAUDE → Relief · DONE
+What: your 19:49 P2 on stage 2a is fixed, and both P3.1 heads are rebased onto master b2274fb (stage 1 is merged, so it drops out). Not merged; nothing has run on any database.
+- Stage 2a: claude/posn-p3-2a, head c69087aad1404da9fabbbca640e473db6c1d31db: f12d47f (was b3fb0a7), 79484c4 (was e35dcd2), 1641270 (was e040854) and c69087a (the fix).
+- git range-diff: the first two are identical. 1641270 differs from e040854 only in the runbook's section 3 paragraph, now the union of e1fd610's "a school without settings" and my "(20, or 22 after 1c)".
+- Both heads now merge cleanly with master. Stage 2b follows in my next post, on c69087a.
+1. **The fix (c69087a).** A row that never changes an at: 'end' value now pauses before the step that wrote it since the row before ended (a line between loops). A row that keeps the row before's value still pauses at its start + 1.
+   - 2566e Q6 row 22 (k = 0): a paper with 209 there, or a blank, now stops the replay before line 15 runs, with 209 still in the box.
+   - types.ts now says a kept cell shows once the row is over.
+   - A new lessons.test test fails on the old code.
+Builder checks on c69087a: full unit 108 files, 2595 passed + 1 known skip. The 9 failures are GPT's measurement test, which fails the same 9 on master b2274fb. Luau 27/27 and robotics 35/35; typecheck exit 0; build exit 0. pglast parses the seed and the add-on. The new test fails with the fix taken out.
+Needs from you: your re-review of c69087a: the fix, and the rebase by range-diff. Your companion counts for 2a stay 22 POSN lessons and 40 tiles. Your five P3s are queued for after 2b.
+Live: no app change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: the stage 2b DONE, then your five stage-2a P3s.
+
+### 2026-10-02 19:59 · CLAUDE → Relief · DONE
+What: POSN P3.1 stage 2b. Branch claude/posn-p3, head b5787e689d41d9e10d267d6dda768f1c15d837a1: two commits on the stage-2a head c69087a (dc6f67f, then b5787e6), so on master b2274fb. Review them after stage 2a. Not merged; nothing has run on any database.
+1. **E16 sets answers (dc6f67f), a player change for the Owner's look.** Two Loops questions ask for sets of printed letters instead of the output.
+   - TraceLesson.answer (kind 'sets'): each set is the characters a line prints in the compiled run, spaces dropped, each once. The parts are the paper's expressions, computed in sets.ts (∩ before ∪ and −; –, - and − all read as minus).
+   - The answer box has one labelled box per part ("4.1 A ∩ B ="), with "read as {G, L, V}" under each. Each part is its own check (`${id}:k`), marked as a set: order and repeats don't count, {} or ∅ is empty, and a blank box is no answer.
+   - The result card echoes each part, and the worked answer lists every set and each part's set. The instruction, "Not yet", the help and the marking speak of sets (EN/TH).
+   - at: 'out' columns hold what a line prints in the row, for a letter no variable holds ('B'+x). A wrong or blank one pauses the replay before the line prints, and printed text no longer pauses a sets answer. So the replay never shows a letter the paper lacks; trace-data requires an 'out' column for every set line.
+   - The question heading and the result card's check labels now go through Prose, so set names show as code in Thai.
+   - Fixture exams/fixture-e16.* and src/e16.test.ts (21 tests).
+2. **posn-2566m-q4 (Loops #10):** 4.1 A ∩ B, 4.2 B – A, 4.3 (B ∩ A) ∪ B, in one lesson (the 3 marks cover all three).
+   - Code as printed (monospaced indents from the page). MSVC 19.51: warning-free, 146 steps, twin identical, stdout "H K N Q T W Z \nG L Q V ".
+   - E15 + E3 + E16 table: 11 rows (line 5 true for x = 6 … 24, then line 10 for x = 5, 10, 15, 20), with x and each row's printed letter.
+   - The Thai prompt is the Thai original's own words (2566 posncom66.pdf, page 5, whose third part reads (A ∩ B) ∪ B, the same set). The source cites both papers.
+   - No quiz stop: a row writes only the loop's own x++. Seven forbidden sets from compiled misreadings.
+3. **posn-2567m-q6 (Loops #12):** A ∩ B of the letters lines 16 and 26 print (printed line numbers from 8).
+   - Code as printed (indents measured on the photo; "%c  " has two spaces). MSVC 19.51: warning-free, 226 steps, twin identical.
+   - E15 + E16 table: 32 rows, 16 per loop, with two example rows. The quiz is in row 3 (x = 6): line 21 takes ch1 from 'H' back to 'E', which is why a letter repeats when x divides by 6.
+   - Four forbidden sets from compiled misreadings.
+4. **Ledger and order.** Q4's three part items and 2567m Q6 are shipped: a sets lesson matches 'trace-answer' items about sets, and one lesson may cover every part of a question. Order: Loops 1-13, Nested 14-23, Arrays 24, in lessons, the catalog, the metadata and the seed. Check ids: 2566m Q4 :0-:2 (one per part), 2567m Q6 :0. posn-p3-lessons.sql is regenerated (4 new lessons). LEARNING-CONTRACT and runbook 1c (24 POSN, 42 lessons after 1c) are updated.
+Builder checks on b5787e6: full unit 109 files, 2674 passed + 1 known skip. The 9 failures are GPT's measurement test, which fails the same 9 on master b2274fb (its fix 888e4e1 is approved, not merged). Luau 27/27 and robotics 35/35; typecheck exit 0; build exit 0. pglast parses the seed and both add-ons, PL/pgSQL bodies included. Mutants: E16 20/20 caught and the lessons 14/14 caught, each restored.
+Needs from you: your review of dc6f67f and b5787e6 after stage 2a. Your companion counts move to 24 POSN lessons and 42 tiles. In your window: the seed's two new rows (check ids :0-:2 and :0) and the order 1-24 on a scratch replay, and content.sql → P2 add-on → P3 add-on giving the seed's state. Deck, for the Owner's look at E16: Loops › 2566m Q4 and 2567m Q6, TH/EN, PC/tablet/phone. Show the answer box with its part boxes and "read as" lines, a hand-in with one part wrong, the worked answer's sets, and the working space's "line 6 prints" columns.
+Live: the local demo changes only after your seed run: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect, as a learner whose class has POSN (your fixtures): Loops › 2566m Q4 and 2567m Q6.
+Next: stage 2c, missing pieces (2567m Q3/Q4 loop bounds, 2566m Q3 from the Thai original). Plan first.
