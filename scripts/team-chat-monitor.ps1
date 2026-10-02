@@ -22,6 +22,7 @@ foreach ($argPath in @($monitorScript, $projectRoot, $codexLauncher)) {
 $status = (& $nodePath $monitorScript status --root $projectRoot | Out-String | ConvertFrom-Json)
 if ($LASTEXITCODE -ne 0) { throw 'Could not read monitor state.' }
 if ($status.running) { Write-Output "Already running (PID $($status.pid)); no second watcher started."; exit 0 }
+if ($status.pidAlive) { throw $status.lockWarning }
 $arguments = @(('"' + $monitorScript + '"'), 'watch', '--root', ('"' + $projectRoot + '"'), '--thread', $Thread,
   '--codex-cli', ('"' + $codexLauncher + '"'))
 $process = Start-Process -FilePath $nodePath -ArgumentList $arguments -WorkingDirectory $projectRoot -WindowStyle Hidden -PassThru `

@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, appendFile, rename, unlink } from 
 import { resolve, join } from 'node:path';
 import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { entries, initialState, ingest, nextBatch, notification, takeLock, dispatch } from './team-chat-monitor.mjs';
+import { entries, initialState, ingest, nextBatch, notification, takeLock, dispatch, alive, watcherHealth } from './team-chat-monitor.mjs';
 
 const execute = promisify(execFile);
 const script = resolve('scripts/team-chat-monitor.mjs');
@@ -40,9 +40,9 @@ async function fixture() {
 async function command(f, cmd, extra = []) {
   return execute(process.execPath, [script, cmd, '--root', f.root, ...extra], { windowsHide: true });
 }
-async function watch(f) {
+async function watch(f, extra = []) {
   const args = [script, 'watch', '--root', f.root, '--thread', thread, '--codex-cli', f.cli,
-    '--poll-ms', '1000', '--settle-ms', '1000', '--cooldown-ms', '1000'];
+    '--poll-ms', '1000', '--settle-ms', '1000', '--cooldown-ms', '1000', ...extra];
   const child = spawn(process.execPath, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
   let stderr = ''; child.stderr.on('data', data => { stderr += data; });
   child.stdout.resume();
@@ -124,6 +124,62 @@ test('wake message retains ownership, approval and QA limits; never pastes team 
   assert.ok(!prompt.includes('arbitrary body'));
 });
 
+test('queued and uncertain batches recover the same ID after a deadline, with two automatic retries only', () => {
+  for (const status of ['queued', 'uncertain']) {
+    const state = initialState('', 'root', thread, 1000);
+    state.ackTimeoutMs = 25000;
+    ingest(state, message('Relief'));
+    const batch = nextBatch(state, 2000, 1000);
+    Object.assign(batch, { status, attemptedAt: 2000, attempts: 1 });
+    ingest(state, message('Owner', 'REQUEST'));
+    assert.equal(nextBatch(state, 26999, 1000), null);
+    assert.equal(nextBatch(state, 27000, 1000), batch);
+    assert.equal(batch.status, 'ready');
+    Object.assign(batch, { status, attemptedAt: 27000, attempts: 2 });
+    assert.equal(nextBatch(state, 52000, 1000), batch);
+    Object.assign(batch, { status, attemptedAt: 52000, attempts: 3 });
+    const restored = JSON.parse(JSON.stringify(state));
+    assert.equal(nextBatch(restored, 77000, 1000), null);
+    assert.equal(nextBatch(restored, 999999, 1000), null);
+    assert.equal(restored.batch.id, batch.id);
+    assert.equal(restored.pending.length, 1);
+    assert.equal(restored.batch.autoRetries, 2);
+  }
+});
+
+test('EPERM is a live PID and never permits stealing its lock', async t => {
+  const f = await fixture(), path = join(f.root, 'watcher.lock');
+  await writeFile(path, JSON.stringify({ pid: 123, token: 'elevated-owner' }));
+  t.mock.method(process, 'kill', () => { throw Object.assign(new Error('Denied'), { code: 'EPERM' }); });
+  assert.equal(alive(123), true);
+  await assert.rejects(takeLock(path), /already running/);
+  assert.equal((await json(path)).token, 'elevated-owner');
+});
+
+test('a live PID with a stale heartbeat is not healthy and Start refuses to replace its lock', async () => {
+  const f = await fixture(), runtime = join(f.root, 'tmp/team-chat-monitor');
+  await mkdir(runtime, { recursive: true });
+  const state = initialState(await readFile(f.chat, 'utf8'), f.root, thread);
+  Object.assign(state, { pid: process.pid, pollMs: 1000, heartbeatAt: Date.now() - 60000 });
+  await writeFile(f.stateFile, JSON.stringify(state));
+  await writeFile(join(runtime, 'watcher.lock'), JSON.stringify({ pid: process.pid, token: 'stale-heartbeat' }));
+  const status = JSON.parse((await command(f, 'status')).stdout);
+  assert.equal(status.running, false);
+  assert.equal(status.pidAlive, true);
+  assert.ok(status.heartbeatAgeMs >= 60000);
+  await assert.rejects(command(f, 'watch', ['--thread', thread, '--codex-cli', f.cli]), /heartbeat.*stale|stale.*heartbeat/);
+  assert.equal((await json(join(runtime, 'watcher.lock'))).token, 'stale-heartbeat');
+});
+
+test('healthy status requires the same live PID and a heartbeat younger than three polls', () => {
+  const lock = { pid: process.pid }, state = { pid: process.pid, heartbeatAt: 10000, pollMs: 1000 };
+  assert.equal(watcherHealth(state, lock, 12999).running, true);
+  assert.equal(watcherHealth(state, lock, 13000).running, false);
+  assert.equal(watcherHealth({ ...state, pid: 2147483647 }, lock, 10000).running, false);
+  assert.equal(watcherHealth({ pid: process.pid }, lock, 10000).running, false);
+  assert.equal(watcherHealth(state, { pid: 2147483647 }, 10000).running, false);
+});
+
 test('single-instance lock refuses a live owner and recovers a stale PID', async () => {
   const f = await fixture(); const path = join(f.root, 'watcher.lock');
   const release = await takeLock(path);
@@ -192,6 +248,44 @@ test('unconfirmed delivery stays held without blind retries, explicit retry reus
   assert.equal(queued.batch.attempts, 2);
   assert.equal((await calls(f)).length, 2);
   assert.equal(queued.error, undefined);
+});
+
+for (const failed of [false, true]) test(`real process bounds ${failed ? 'uncertain' : 'queued'} retries, preserves them on restart, and recovers later posts`, { timeout: 45000 }, async t => {
+  const f = await fixture();
+  if (failed) await writeFile(join(f.root, 'fail-queue'), 'fixture\n');
+  let running = await watch(f, ['--ack-timeout-ms', '3000']);
+  t.after(async () => { await stop(f, running); });
+  await appendFile(f.chat, message('Relief', 'REVIEW', 'What: needs a receipt'));
+  const first = await until(async () => { const s = await json(f.stateFile); return ['queued', 'uncertain'].includes(s.batch?.status) && s; }, 'first delivery');
+  await appendFile(f.chat, message('Owner', 'REQUEST', 'What: later pending work'));
+  const stalled = await until(async () => { const s = await json(f.stateFile); return s.status === 'stalled' && s; }, 'bounded retries exhausted');
+  assert.equal(stalled.batch.attempts, 3);
+  assert.equal(stalled.batch.autoRetries, 2);
+  assert.equal(stalled.pending.length, 1);
+  assert.equal((await calls(f)).length, 3);
+  const status = JSON.parse((await command(f, 'status')).stdout);
+  assert.equal(status.stalled, true); assert.equal(status.status, 'stalled');
+  assert.ok(status.ackAgeMs >= 3000); assert.equal(status.automaticRetriesRemaining, 0);
+  await stop(f, running);
+  running = await watch(f, ['--ack-timeout-ms', '3000']);
+  await sleep(1200); assert.equal((await calls(f)).length, 3);
+  if (failed) await unlink(join(f.root, 'fail-queue'));
+  await command(f, 'pause');
+  await until(async () => (await json(f.stateFile)).status === 'paused', 'pause before explicit retry');
+  await command(f, 'retry');
+  await sleep(1200); assert.equal((await calls(f)).length, 3);
+  await command(f, 'resume');
+  const retried = await until(async () => { const s = await json(f.stateFile); return s.batch?.attempts === 4 && s.batch.status === 'queued' && s; }, 'manual queued retry');
+  assert.equal(retried.batch.id, first.batch.id);
+  assert.equal(retried.batch.manualRetries, 1);
+  const deliveries = await calls(f);
+  assert.equal(deliveries.length, 4);
+  assert.ok(deliveries.every(call => call.at(-1).includes(`batch ${first.batch.id}:`)));
+  await command(f, 'ack', ['--batch', first.batch.id]);
+  const next = await until(async () => { const s = await json(f.stateFile); return s.batch?.status === 'queued' && s.batch.id !== first.batch.id && s; }, 'pending work proceeds');
+  assert.equal(next.batch.entries.length, 1);
+  assert.equal(next.acknowledged.length, 1);
+  assert.match((await command(f, 'ack', ['--batch', first.batch.id])).stdout, /Already acknowledged/);
 });
 
 test('Windows reader briefly blocking checkpoint replacement does not kill the watcher',

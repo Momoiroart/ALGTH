@@ -10,6 +10,8 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const normalize = value => value.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const kinds = new Set(['DONE', 'REVIEW', 'REQUEST', 'QUESTION', 'ANSWER', 'BLOCKED', 'HANDOFF', 'OWNER APPROVAL']);
+const acknowledgementDeadline = 25 * 60_000;
+const automaticRetryLimit = 2;
 
 export function entries(text) {
   return normalize(text).split(/(?=^### )/m).flatMap(block => {
@@ -41,8 +43,24 @@ export function ingest(state, text, now = Date.now()) {
   return additions.filter(relevant);
 }
 
+export function deliveryHealth(state, now = Date.now()) {
+  const batch = state?.batch;
+  const waiting = batch && ['queued', 'uncertain'].includes(batch.status);
+  const ackAgeMs = waiting ? Math.max(0, now - (batch.attemptedAt ?? batch.queuedAt ?? batch.createdAt)) : null;
+  const ackTimeoutMs = state?.ackTimeoutMs ?? acknowledgementDeadline;
+  return { stalled: waiting ? ackAgeMs >= ackTimeoutMs : false, ackAgeMs, ackTimeoutMs,
+    automaticRetriesRemaining: batch ? Math.max(0, automaticRetryLimit - (batch.autoRetries ?? 0)) : automaticRetryLimit };
+}
+
 export function nextBatch(state, now, cooldown) {
-  if (state.batch || !state.pending.length || now - state.lastQueuedAt < cooldown) return null;
+  if (state.batch) {
+    const health = deliveryHealth(state, now);
+    if (!health.stalled || !health.automaticRetriesRemaining || now - state.lastQueuedAt < cooldown) return null;
+    state.batch.status = 'ready';
+    state.batch.autoRetries = (state.batch.autoRetries ?? 0) + 1;
+    return state.batch; // Never mint a new ID for an unacknowledged delivery.
+  }
+  if (!state.pending.length || now - state.lastQueuedAt < cooldown) return null;
   const batchEntries = state.pending.splice(0);
   state.batch = { id: hash(batchEntries.map(entry => entry.id).join(':')).slice(0, 24),
     entries: batchEntries, status: 'ready', createdAt: now, attempts: 0 };
@@ -59,8 +77,16 @@ export function notification(batch, root, script) {
 
 export function alive(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false;
-  try { process.kill(pid, 0); return true; } catch { return false; }
+  try { process.kill(pid, 0); return true; } catch (error) { return error.code === 'EPERM'; }
 }
+export function watcherHealth(state, lock, now = Date.now()) {
+  const pidAlive = alive(lock?.pid);
+  const heartbeatAgeMs = Number.isFinite(state?.heartbeatAt) ? now - state.heartbeatAt : null;
+  const poll = state?.pollMs ?? 10000;
+  const fresh = state?.pid === lock?.pid && heartbeatAgeMs !== null && heartbeatAgeMs >= 0 && heartbeatAgeMs < 3 * poll;
+  return { running: pidAlive && fresh, pidAlive, heartbeatAgeMs };
+}
+const staleLockHelp = (path, pid) => `PID ${pid} is alive but its heartbeat is stale or missing. Refusing a second watcher. Request Stop, then check Status. If it cannot stop, verify the recorded process is this watcher before ending it. Only after that PID has exited may you remove "${path}" and Start again; preserve state.json.`;
 async function exists(path) { try { await access(path); return true; } catch { return false; } }
 async function json(path) { return JSON.parse(await readFile(path, 'utf8')); }
 async function atomic(path, value) {
@@ -78,7 +104,7 @@ async function atomic(path, value) {
   } finally { if (await exists(temporary)) await unlink(temporary); }
 }
 
-export async function takeLock(path) {
+export async function takeLock(path, stateFile) {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const handle = await open(path, 'wx');
@@ -89,7 +115,11 @@ export async function takeLock(path) {
       if (error.code !== 'EEXIST') throw error;
       // A half-written or malformed lock is not permission to start a second watcher.
       const owner = await json(path);
-      if (alive(owner.pid)) throw new Error('A Team Chat watcher is already running.');
+      if (alive(owner.pid)) {
+        const state = stateFile && await exists(stateFile) ? await json(stateFile) : null;
+        if (stateFile && !watcherHealth(state, owner).running) throw new Error(staleLockHelp(path, owner.pid));
+        throw new Error('A Team Chat watcher is already running.');
+      }
       await unlink(path);
     }
   }
@@ -131,7 +161,11 @@ export async function main(values) {
   if (options.command === 'status') {
     const lock = await exists(lockFile) ? await json(lockFile) : null;
     const { seen, acknowledged, ...details } = state ?? {};
-    console.log(JSON.stringify({ ...details, running: alive(lock?.pid), pid: lock?.pid ?? null, runtime,
+    const health = watcherHealth(state, lock), delivery = deliveryHealth(state);
+    console.log(JSON.stringify({ ...details, ...health, ...delivery,
+      status: delivery.stalled && state?.status !== 'paused' ? 'stalled' : state?.status,
+      lockWarning: health.pidAlive && !health.running ? staleLockHelp(lockFile, lock.pid) : undefined,
+      pid: lock?.pid ?? null, runtime,
       seenCount: seen?.length ?? 0, acknowledgedCount: acknowledged?.length ?? 0 }, null, 2)); return;
   }
   if (options.command === 'stop' || options.command === 'pause') {
@@ -161,12 +195,14 @@ export async function main(values) {
   if (state && state.thread !== options.thread) throw new Error('Checkpoint targets another thread; do not silently retarget it.');
   const poll = Number(options['poll-ms'] ?? 10000), settle = Number(options['settle-ms'] ?? 10000);
   const cooldown = Number(options['cooldown-ms'] ?? 300000);
-  if (![poll, settle, cooldown].every(n => Number.isFinite(n) && n >= 1000)) throw new Error('Intervals must be at least 1000 milliseconds.');
-  const release = await takeLock(lockFile);
+  const ackTimeout = Number(options['ack-timeout-ms'] ?? acknowledgementDeadline);
+  if (![poll, settle, cooldown, ackTimeout].every(n => Number.isFinite(n) && n >= 1000)) throw new Error('Intervals must be at least 1000 milliseconds.');
+  const release = await takeLock(lockFile, stateFile);
   const current = state ?? initialState(await readFile(chat, 'utf8'), root, options.thread);
   if (current.batch?.status === 'sending') current.batch.status = 'uncertain';
   current.pid = process.pid; current.script = resolve(process.argv[1]); current.startedAt = Date.now();
-  current.pollMs = poll; current.settleMs = settle; current.cooldownMs = cooldown;
+  current.heartbeatAt = current.startedAt;
+  current.pollMs = poll; current.settleMs = settle; current.cooldownMs = cooldown; current.ackTimeoutMs = ackTimeout;
   let sampled = '', changedAt = 0, scannedAt = 0, stopping = false;
   let persisted = '';
   const save = async () => {
@@ -189,7 +225,10 @@ export async function main(values) {
         await unlink(ackFile); await save();
       }
       if (await exists(retryFile)) {
-        if (current.batch && ['failed', 'uncertain'].includes(current.batch.status)) current.batch.status = 'ready';
+        if (current.batch && ['failed', 'uncertain', 'queued'].includes(current.batch.status)) {
+          current.batch.status = 'ready';
+          current.batch.manualRetries = (current.batch.manualRetries ?? 0) + 1;
+        }
         await unlink(retryFile);
       }
       if (now - scannedAt >= poll) {
@@ -208,7 +247,8 @@ export async function main(values) {
       }
       const paused = await exists(pauseFile);
       if (!paused) nextBatch(current, now, cooldown);
-      if (!paused && current.batch?.status === 'ready') {
+      if (!paused && current.batch?.status === 'ready'
+        && now - Math.max(current.lastQueuedAt, current.batch.attemptedAt ?? 0) >= cooldown) {
         const batch = current.batch;
         batch.status = 'sending'; batch.attempts++; batch.attemptedAt = now;
         await save(); // Survives a crash between queueing and receipt.
@@ -217,11 +257,11 @@ export async function main(values) {
           batch.status = 'queued'; batch.queuedAt = Date.now(); current.lastQueuedAt = batch.queuedAt;
           delete current.error;
         } catch {
-          // Delivery may have reached the server. No blind repeat; same-batch ack/retry is explicit.
-          batch.status = 'uncertain'; current.error = 'Queue delivery not confirmed. Check this chat, then acknowledge or retry this batch.';
+          // A delayed same-ID retry is safe because ack rejects a duplicate turn.
+          batch.status = 'uncertain'; current.error = 'Queue delivery not confirmed. Awaiting acknowledgement; at most two automatic same-batch retries after the deadline. Check Status or use Retry.';
         }
       }
-      current.status = paused ? 'paused' : current.batch ? current.batch.status : 'watching';
+      current.status = paused ? 'paused' : deliveryHealth(current, Date.now()).stalled ? 'stalled' : current.batch ? current.batch.status : 'watching';
       // A single writer owns state; control commands use separate request files.
       await save();
       await new Promise(done => setTimeout(done, 1000));
