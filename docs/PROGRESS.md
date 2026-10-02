@@ -116,6 +116,36 @@
 
 **Local inspection remains unchanged:** http://127.0.0.1:5175/login — Student choice `demo.student.ready`; Parent, teacher or admin choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect home/map, linked child/calendar, teacher classes/reports/local income, admin classes/approvals/pay. No fresh sign-ins or installed candidates are claimed. Existing gallery http://127.0.0.1:5181/ and guide/presentation http://127.0.0.1:5181/2026-10-01_1258_user-manual-update/index.html remain dated local evidence. Earlier entry clock-label estimates are corrected in TEAM_CHAT; this checkpoint uses the UTC clock.
 
+## Relief QA checkpoint — 3 October 2026, 01:45 Bangkok
+
+**Done (Relief, 2 October evening)**
+- Merged on the Owner's words:
+  - the seven approved heads (19:49, master `a3b38c8`);
+  - GPT's measurement fix `888e4e1` (master `ce6c4a1`);
+  - Claude's sign-in fix `973eb92`, with its deck verifier and Relief's e2e-debt branch (master `1141e4b`).
+- Master `1141e4b` gates: typecheck; unit 2544 + 1 known skip; build; pgTAP 2286/2286; PC browser suite 229 passed and 0 failed. The two expected failures mark the recovered-decline focus defect, which is with GPT.
+- Local demo, in the DB window: GPT's 6 migrations, and the POSN topic units plus Q7 (21 POSN lessons).
+- DB windows:
+  - one closed at 19:49;
+  - three later runs (two decks and the PC suite) ran without a window; this was disclosed in TEAM_CHAT at 23:24;
+  - windows 23:24-23:52 and 01:10-01:21 left no test learners or classes behind (auth.users 10).
+
+**In progress (Relief): Claude's POSN P3.1 chain, each head merged with master `1141e4b` for the unit gates**
+
+| Head | Status | Gates |
+| --- | --- | --- |
+| Chain `claude/posn-p3` `74bcbfa` | The 23:52 fixes hold; one new P2: 2565 Q3's extra-row card | Unit 2965 + 1 skip; replay 25/25 and pgTAP 2286/2286 (31/49) stand; deck `review/2026-10-03_0114_posn-p3-chain` (78 pictures); companion `relief/posn-p3-chain` `8ad07c7` |
+| Stage 3b `claude/posn-p3-3b` `95080da` | Its own changes approved; merges with the chain | Unit 3073 + 1 skip; replay 26/26 and pgTAP 2286/2286 (34/52) stand; deck `review/2026-10-03_0118_posn-p3-3b` (102 pictures); companion `relief/posn-p3-3b` `eb99b70` |
+| Stage 3c `claude/posn-p3-3c` `6c0c107` (2566m Q1, 2567m Q8) | One P2 (2566m Q1's recap still chips the article "a") and part 2's two P2s (2567m Q8's box stop shows y = 12 and depends on the box; the extra-row count) | Unit 3153 + 1 skip; replay 26/26 with 36 lessons; pgTAP 2286/2286 (36/54); companion `relief/posn-p3-3c` `abce20c`; deck after the fix |
+
+POSN packs now carry an account card and `verification.json` from `platform/scripts/review/verify-posn-deck.mjs`, which is on the companion branches.
+
+**Left**
+- Claude: the chain's P2 on a new head; then 3b and 3c rebased onto it, with 3c's three P2s.
+- Relief: gates and decks on those heads, then one Owner merge question for the chain, 3b and 3c together. After the merge, in a DB window: apply the seed's POSN rows to the local demo (proved on a scratch copy first), then the live specs.
+- Owner: the hosted preview (`420692a`) is unchanged. GPT's 6 migrations, add-ons 1b and 1c, and the rebuild and upload need the Owner's cloud session. 2562 Q3 waits for two Owner decisions, which Claude will ask about.
+- Queued P3s: GPT's (the recovered-decline focus, the accounts guide counts, round 3); Claude's sign-in P3s (dark-theme focus ring, no-fade test gaps).
+
 ## Relief QA checkpoint — 2 October 2026, 05:15 Bangkok
 
 **Done (Relief)**
