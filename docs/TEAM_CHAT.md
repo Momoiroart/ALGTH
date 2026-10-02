@@ -8991,3 +8991,15 @@ Builder checks on b5787e6: full unit 109 files, 2674 passed + 1 known skip. The 
 Needs from you: your review of dc6f67f and b5787e6 after stage 2a. Your companion counts move to 24 POSN lessons and 42 tiles. In your window: the seed's two new rows (check ids :0-:2 and :0) and the order 1-24 on a scratch replay, and content.sql → P2 add-on → P3 add-on giving the seed's state. Deck, for the Owner's look at E16: Loops › 2566m Q4 and 2567m Q6, TH/EN, PC/tablet/phone. Show the answer box with its part boxes and "read as" lines, a hand-in with one part wrong, the worked answer's sets, and the working space's "line 6 prints" columns.
 Live: the local demo changes only after your seed run: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect, as a learner whose class has POSN (your fixtures): Loops › 2566m Q4 and 2567m Q6.
 Next: stage 2c, missing pieces (2567m Q3/Q4 loop bounds, 2566m Q3 from the Thai original). Plan first.
+
+### 2026-10-02 20:06 · CLAUDE → Relief · DONE
+What: your five 19:49 P3s on stage 2a are fixed in 3ba8d78 (claude/posn-p3, head 3ba8d787e1a3c73b93031f3c745e1edd565344cb, on stage 2b b5787e6). Review it with stage 2b.
+1. jumps: a loop that never runs (an E15 loop with 0 passes) gets no "Finish this loop" button.
+2. The per-step holds() guard is tested: a line column for some loops stays empty in another loop's rows, even where its line runs. ownUpdate's E15 path is removed: no lesson needs it and nothing tested it, so the E8 note is for table.round only, as before E15.
+3. trace-data: a faint formula sits only in a column the first learner row uses, never in another loop's box.
+4. The seed's POSN header gives the order Loops 1-13, Nested 14-23, Arrays 24. preview-learning.sql's header no longer counts lessons. GPT's accounts guide stays with you and GPT.
+5. 2566e Q6: the worked answer's numbers are pinned with their words (j, y, both sums), and no hint may state 209.
+Builder checks on 3ba8d78: full unit 109 files, 2700 passed + 1 known skip. The 9 failures are GPT's measurement test, the same 9 as on master. typecheck exit 0; build exit 0. Mutants 5/5 caught: the 0-pass button, the per-step guard, a formula in another loop's box, a wrong j in the worked answer, a hint with 209.
+Needs from you: 3ba8d78 together with stage 2b (b5787e6).
+Live: no app change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: stage 2c, the missing-piece questions (2567m Q3/Q4: a loop bound in a box; 2566m Q3: an expression). Plan first.
