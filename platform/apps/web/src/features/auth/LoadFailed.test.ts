@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -5,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as auth from './AuthProvider';
 import { LoadFailed, OpeningSpace, RoleGate } from './RoleGate';
 import { FakeDocument, reactProps, type FakeNode } from './fake-dom';
+import { contrast, mix } from '../shell/themeColors';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 
@@ -17,9 +19,9 @@ describe('the view while the space could not be loaded', () => {
   for (const [locale, t] of [['en', authEn], ['th', authTh]] as const) {
     it(`the first failure, a failed try, and while trying (${locale})`, () => {
       const html = (failedTries: number, trying = false) => renderToStaticMarkup(createElement(LoadFailed, { t: t as Copy, failedTries, trying, onRetry: () => {} }));
-      expect(html(0)).toBe(`<div class="auth-state"><p role="alert">${t.network}</p><button>${t.retry}</button></div>`);
-      expect(html(1)).toBe(`<div class="auth-state"><p role="alert" class="auth-retry-failed">${t.signOutRetry}</p><button>${t.retry}</button></div>`);
-      expect(html(3, true)).toBe(`<div class="auth-state"><p role="alert" class="auth-retry-failed">${t.signOutRetry}</p><button aria-disabled="true" aria-busy="true">${t.retry}</button></div>`);
+      expect(html(0)).toBe(`<div class="auth-state"><p role="alert">${t.network}</p><button class="auth-retry">${t.retry}</button></div>`);
+      expect(html(1)).toBe(`<div class="auth-state"><p role="alert" class="auth-retry-failed">${t.signOutRetry}</p><button class="auth-retry">${t.retry}</button></div>`);
+      expect(html(3, true)).toBe(`<div class="auth-state"><p role="alert" class="auth-retry-failed">${t.signOutRetry}</p><button class="auth-retry" aria-disabled="true" aria-busy="true">${t.retry}</button></div>`);
     });
   }
   it('the words: "in a minute" after a failed try, as Relief confirmed for the 60 s cooldown', () => {
@@ -128,5 +130,36 @@ describe('Try again, live', () => {
     doc.activeElement = elsewhere;
     await press();
     expect(doc.activeElement, 'a focus the person moved stays').toBe(elsewhere);
+  });
+});
+
+// Relief's 17:00 P3 #2: Try again is the view's one action and keeps a readable label while it tries (aria-disabled
+// keeps the focus, so a fade would leave a focused control below 4.5:1).
+describe('Try again’s colours', () => {
+  const css = readFileSync(new URL('./auth.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  /** The declarations of a rule written exactly as `selector{...}`. */
+  const rule = (selector: string) => {
+    const at = css.indexOf(`${selector}{`);
+    return at < 0 ? '' : css.slice(at + selector.length + 1, css.indexOf('}', at));
+  };
+  const value = (body: string, property: string) => body.split(';').map(part => part.split(':')).find(([name]) => name === property)?.[1] ?? '';
+  it('the primary colours: the label is at least 4.5:1, and the button stands out from the page', () => {
+    const body = rule('.auth-state .auth-retry');
+    const [background, color] = [value(body, 'background'), value(body, 'color')];
+    expect([background, color]).toEqual(['#663bc4', '#fff']);
+    expect(contrast('#ffffff', background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(background, '#f7f8fc'), 'against the light page').toBeGreaterThanOrEqual(3);
+  });
+  it('while it tries, nothing fades or recolours it: it shows a spinner, which stands still under reduced motion', () => {
+    for (const selector of ['.auth-state .auth-retry[aria-busy=true]', '.auth-state .auth-retry[aria-busy=true]::before']) {
+      const body = rule(selector);
+      expect(body, selector).not.toBe('');
+      for (const property of ['opacity', 'background', 'color', 'filter']) expect(value(body, property), `${selector} ${property}`).toBe('');
+    }
+    expect(rule('.auth-state .auth-retry[aria-busy=true]::before')).toContain('animation:auth-spin');
+    expect(css).toContain('@media(prefers-reduced-motion:reduce){.auth-state .auth-retry[aria-busy=true]::before{animation:none}}');
+    // The old fade took the ink label on white under 4.5:1; no fade rule is left for this view.
+    expect(css).not.toContain('.auth-state button[aria-disabled=true]');
+    expect(contrast(mix('#25334b', '#ffffff', 0.65), '#ffffff'), 'what the fade did to the old label').toBeLessThan(4.5);
   });
 });
