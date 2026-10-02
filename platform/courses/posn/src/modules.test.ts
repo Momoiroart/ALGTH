@@ -38,8 +38,9 @@ describe('POSN topic modules', () => {
     for (const module of posnModules) expect(traceLessons.some(lesson => lesson.module === module.slug), module.slug).toBe(true);
   });
   it('the teaching order is the ledger’s lineup: module by module, each easy to hard', () => {
-    const lineup = topics.flatMap((_, i) => [...moduleItems((i + 1) as Topic, 'read'), ...moduleItems((i + 1) as Topic, 'write')])
-      .filter(item => item.review === 'shipped').map(item => item.lesson);
+    // A question's parts are one lesson (2566m Q4: 4.1-4.3), listed once, where its parts stand.
+    const lineup = [...new Set(topics.flatMap((_, i) => [...moduleItems((i + 1) as Topic, 'read'), ...moduleItems((i + 1) as Topic, 'write')])
+      .filter(item => item.review === 'shipped').map(item => item.lesson))];
     expect(traceLessons.map(lesson => lesson.id)).toEqual(lineup);
     expect(traceLessons.map(lesson => lesson.order)).toEqual(traceLessons.map((_, i) => i + 1));
   });

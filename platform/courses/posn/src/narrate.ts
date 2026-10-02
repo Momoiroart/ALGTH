@@ -1,4 +1,6 @@
-// One plain sentence per replayed step, in English or Thai, built only from compiled trace values.
+// One plain sentence per replayed step, in English or Thai, built only from compiled trace values. With a box in the
+// code (E17) the player passes the boxed lesson and trace (box.ts boxed), so every {hl} and {filled} shows □.
+import { BOX } from './box.ts';
 import { roleOf, loopRounds, spanLines, type CheckRole } from './conditions.ts';
 import { narrationCopy, playerCopy } from './copy.ts';
 import { before, COMPOUND, fill, hlText, INCREMENT, isCheckOf, lessonLines, literal, states, substitute, type Rounds, type State } from './trace-core.ts';
@@ -52,7 +54,8 @@ export function compound(hl: string, old: State) {
 }
 /**
  * E8: a step inside the table's loop body that changes the loop's own variable (a body x++), when the loop's own
- * update (the 'update' step on the loop's line) still runs before its next check: that update, else -1.
+ * update (the 'update' step on the loop's line) still runs before its next check: that update, else -1. Only for
+ * table.round: no lesson changes a later E15 loop's variable in its body (a lesson that does brings its fixture).
  */
 function ownUpdate(lesson: TraceLesson, trace: CompiledTrace, code: string[], i: number): number {
   const round = lesson.table.round; const step = trace.steps[i];
@@ -92,8 +95,9 @@ export function narrate(lesson: TraceLesson, trace: CompiledTrace, rounds: Round
       if (step.kind === 'update' || INCREMENT.test(hl)) { sentence = fill(t.update, base); break; }
       const [lhs, rhs] = hl.split(/(?<![<>=!])=(?!=)/).map(part => part.trim());
       const filled = substitute(rhs, old);
-      // A plain copy (m = x;) reads like a first value, "m = x puts 0 in m", never the doubled "m = 0 = 0".
-      sentence = filled === base.new ? fill(t.init, base) : fill(t.assign, { ...base, lhs, filled });
+      // A plain copy (m = x;) reads like a first value, "m = x puts 0 in m", never the doubled "m = 0 = 0"; so does a
+      // box (E17: "y = □ puts 4 in y", never "y = □ = 4").
+      sentence = filled === base.new || rhs.includes(BOX) ? fill(t.init, base) : fill(t.assign, { ...base, lhs, filled });
       break;
     }
     // A printed space is shown as · (like the answer box's "Show spaces"), so a lone space is never invisible; the

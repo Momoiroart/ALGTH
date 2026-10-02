@@ -1,0 +1,14 @@
+#include <stdio.h>
+int x,y;
+ch = 'A';
+int main(void) {
+    for(y=0;y<=4;y++)
+    {
+        for(x=1;x<5;x++)
+        {
+            printf("%c ",ch+x+y);
+        }
+        printf("\n");
+    }
+  return 0;
+}

@@ -1,12 +1,14 @@
 // The optional working space: one row per round of the loop, one column per loop line in running order.
 // Never marked. Round 1 is a given example; the sheet starts with a few rows and is never pre-sized to
 // the true round count (counting the rounds is the trap). For the same reason it never groups rows into the
-// computer's bands (E13 table.outer): that would show how many rows each pass of the outer loop makes.
+// computer's bands (E13 table.outer) or loops (E15 table.then): that would show how many rows each pass of the outer
+// loop, or each loop, makes.
 import { useEffect, useMemo, useRef, type FocusEvent, type KeyboardEvent } from 'react';
 import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
-import { columnInput, DID_NOT_RUN, fill, isCharVar } from '../trace-core.ts';
+import { lineList } from '../copy.ts';
+import { columnInput, DID_NOT_RUN, fill, holds, isCharVar, loopChain } from '../trace-core.ts';
 import type { TraceColumn } from '../types.ts';
-import { Prose } from './Prose.tsx';
+import { Boxed, Prose } from './Prose.tsx';
 import { columnLine, type Ctx } from './shared.ts';
 
 export interface CellFlag { round: number; col: number; invalid: boolean }
@@ -16,9 +18,16 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
   onEdit: (row: number, col: number, value: string) => void; onFocusColumn: (col: number | null) => void;
   onWatchExample: () => void; onAdd: () => void; onRemove: () => void;
 }) {
-  const { id, t, lesson, rounds, code, trace } = ctx; const table = lesson.table; const width = table.columns.length;
-  // A char column holds a letter: a text keyboard and "a letter" under its header (the cell reads 'A' as A).
-  const kinds = useMemo(() => table.columns.map(column => ({ input: columnInput(trace, column), letter: isCharVar(trace, column.var) })), [trace, table]);
+  const { id, t, lesson, rounds, code, trace, locale } = ctx; const table = lesson.table; const width = table.columns.length;
+  // A char column holds a letter: a text keyboard and "a letter" under its header (the cell reads 'A' as A). E15: a
+  // column for some loops says which ("loop on line 4 only").
+  const kinds = useMemo(() => {
+    const chain = loopChain(table);
+    return table.columns.map(column => ({
+      input: columnInput(trace, column), letter: isCharVar(trace, column.var),
+      loops: column.loops ? fill(t.loopOnly, { lines: lineList(locale, column.loops.map(k => chain[k]?.line ?? 0)) }) : '',
+    }));
+  }, [trace, table, t, locale]);
   // E2: a sparse column's box may stay blank (its line does not run in every round): the header and the help say so.
   const sparse = table.columns.some(column => column.sparse);
   const strip = focusColumn === null ? { line: table.round.line, hl: null } : columnLine(lesson, code, table.columns[focusColumn]);
@@ -27,7 +36,9 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
   // What a screen reader hears for a column header (before "a letter" / "may be blank").
   const headText = (column: TraceColumn) =>
     column.at === 'start' ? `${column.var}, ${t.roundStart}`
+    : column.at === 'end' ? `${column.var}, ${t.roundEnd}`
     : column.at === 'exit' ? fill(t.exitCell, { var: column.var, code: column.code, n: column.line })
+    : column.at === 'out' ? `${fill(t.line, { n: column.line })}, ${column.code}, ${t.printsCell}`
     : `${fill(t.line, { n: column.line })}, ${column.code}, ${fill(t.writes, { var: column.var })}`;
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>, round: number, col: number) => {
     if (event.key !== 'Enter') return;
@@ -68,7 +79,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
       <h3 id={`${id}-work-title`}>{t.workingTitle}</h3>
       <p id={`${id}-work-help`} className="trace-help"><Prose text={t.workingHelp}/>{sparse && <>{' '}<Prose text={t.sparseHelp}/></>}</p>
       <div ref={stripRef} className="trace-focus-line" aria-hidden="true">
-        <ArrowRight size={16} strokeWidth={2.5}/> {fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr">{stripCode}</code>
+        <ArrowRight size={16} strokeWidth={2.5}/> {fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr"><Boxed text={stripCode} locale={locale}/></code>
       </div>
       <table className="trace-table" aria-describedby={`${id}-work-help`}>
         <caption className="trace-sr">{t.workingCaption}</caption>
@@ -78,14 +89,17 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
             <td/>
             {table.columns.map((column, c) => (
               <th key={column.id} scope="col" id={`${id}-col-${c}`}>
-                <span className="trace-sr"><Prose text={headText(column) + (kinds[c].letter ? `, ${t.letterCell}` : '') + (column.sparse ? `, ${t.sparseCell}` : '')}/></span>
+                <span className="trace-sr"><Prose text={headText(column) + (kinds[c].loops ? `, ${kinds[c].loops}` : '') + (kinds[c].letter ? `, ${t.letterCell}` : '') + (column.sparse ? `, ${t.sparseCell}` : '')}/></span>
                 <span aria-hidden="true" className="trace-col-head">
-                  {column.at === 'start'
-                    ? <><code translate="no" lang="en" dir="ltr">{column.var}</code><small>{t.roundStart}</small></>
+                  {column.at === 'start' || column.at === 'end'
+                    ? <><code translate="no" lang="en" dir="ltr">{column.var}</code><small>{column.at === 'start' ? t.roundStart : t.roundEnd}</small></>
                     : column.at === 'exit'
                       // E13: "x<=20 false → sum, when the loop ends". The check stays on narrow sheets: it names the loop.
-                      ? <><code translate="no" lang="en" dir="ltr">{column.code}</code><span>{t.exitFalse} → <code translate="no" lang="en" dir="ltr">{column.var}</code></span><small>{t.loopEnds}</small></>
-                      : <><small>{fill(t.line, { n: column.line })}</small><code className="trace-col-code" translate="no" lang="en" dir="ltr">{column.code}</code><span>→ <code translate="no" lang="en" dir="ltr">{column.var}</code></span></>}
+                      ? <><code translate="no" lang="en" dir="ltr"><Boxed text={column.code} locale={locale}/></code><span>{t.exitFalse} → <code translate="no" lang="en" dir="ltr">{column.var}</code></span><small>{t.loopEnds}</small></>
+                      : <><small>{fill(t.line, { n: column.line })}</small><code className="trace-col-code" translate="no" lang="en" dir="ltr"><Boxed text={column.code} locale={locale}/></code>
+                        {/* E16: what the line prints, not a variable it writes. */}
+                        <span>→ {column.at === 'out' ? t.printsCell : <code translate="no" lang="en" dir="ltr">{column.var}</code>}</span></>}
+                  {kinds[c].loops && <small className="trace-col-kind"><Prose text={kinds[c].loops}/></small>}
                   {kinds[c].letter && <small className="trace-col-kind">{t.letterCell}</small>}
                   {column.sparse && <small className="trace-col-kind">{t.sparseCell}</small>}
                 </span>
@@ -97,14 +111,18 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
           {rounds.rows.slice(0, table.example).map((round, r) => (
             <tr key={`example-${r}`} data-example="">
               <th scope="row">{fill(t.round, { n: r + 1 })}{' '}<small>{t.example}</small></th>
-              {table.columns.map(column => (
-                <td key={column.id}>
-                  {round.cells[column.id] || !column.sparse
-                    ? <span translate="no">{round.cells[column.id]?.value ?? ''}</span>
-                    : <span className="trace-skipped"><span aria-hidden="true">{DID_NOT_RUN}</span><span className="trace-sr">{t.didNotRun}</span></span>}
-                  <span className="trace-sr"> {t.given}</span>
-                </td>
-              ))}
+              {table.columns.map(column => {
+                // E2: a sparse column's line did not run here; E15: the column is another loop's.
+                const other = !holds(column, round);
+                return (
+                  <td key={column.id}>
+                    {round.cells[column.id] || (!column.sparse && !other)
+                      ? <span translate="no">{round.cells[column.id]?.value ?? ''}</span>
+                      : <span className="trace-skipped"><span aria-hidden="true">{DID_NOT_RUN}</span><span className="trace-sr">{other ? t.notThisLoop : t.didNotRun}</span></span>}
+                    <span className="trace-sr"> {t.given}</span>
+                  </td>
+                );
+              })}
             </tr>
           ))}
           {rows.map((row, i) => {

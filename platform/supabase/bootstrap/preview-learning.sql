@@ -2,8 +2,8 @@
 -- After content.sql, and after the admin created the demo class in the app (learning platform: ours, the default).
 -- Pins the published Luau and POSN versions to that class and writes an access row for EVERY lesson: the student's
 -- course map shows only lessons that have one (get_my_course_map joins class_lesson_access), so without this an
--- admin would need 38 separate Saves in Lesson access. Luau Module 1 (lessons 1-5) open, Luau 6-18 locked (shown as
--- coming up), all 20 POSN lessons open. An admin can change any lesson afterwards in Classes > Lesson access.
+-- admin would need one Save per lesson in Lesson access. Luau Module 1 (lessons 1-5) open, Luau 6-18 locked (shown as
+-- coming up), every POSN lesson open. An admin can change any lesson afterwards in Classes > Lesson access.
 -- Synthetic preview only: refuses a database marked real-data or production, or a school without settings (it could
 -- not show such a mark, as content.sql and admin.sql also refuse), and runs only with the typed preview confirmation
 -- (the TEST project is unmarked too). Touches no account, membership, progress or personal data. Run as

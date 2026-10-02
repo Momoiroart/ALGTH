@@ -75,7 +75,9 @@ export function renderCoverageTables(): string {
     `| Items, each counted once | ${counted.length} |`,
     `| Left out by an Owner decision | ${count(counted, 'excluded')} |`,
     `| Items to teach | ${taught.length} |`,
-    `| Shipped lessons | ${count(taught, 'shipped')} |`,
+    // Items, not lessons: a question with parts (2566m Q4.1-4.3) is one lesson but one item per part (Relief's 22:29 P3).
+    `| Shipped items | ${count(taught, 'shipped')} |`,
+    `| Shipped lessons (a question with parts is one lesson) | ${new Set(taught.filter(item => item.review === 'shipped').map(item => item.lesson)).size} |`,
     `| To do | ${count(taught, 'todo')} |`,
     `| Waiting for a decision | ${count(taught, 'decision')} |`,
     '',

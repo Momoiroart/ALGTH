@@ -1,5 +1,5 @@
 // All player text, English and Thai. Lesson-specific text lives in the lesson data (lessons/*.ts).
-import type { Locale, PlayerCopyKey, TraceLesson } from './types.ts';
+import type { Locale, Misprint, PlayerCopyKey, TraceLesson } from './types.ts';
 
 // {name} placeholders are filled by fill() in trace-core.ts; {learner} is the learner's display name (see Prose). Code tokens stay Latin and are wrapped in
 // <code translate="no"> by the components, never translated.
@@ -59,6 +59,8 @@ export const traceCopy = {
     letterCell: 'a letter', quizLetterHelp: "Type the letter, with or without quotes (' ').",
     screen: 'Screen', nothingPrinted: '(nothing printed yet)', yours: 'yours {mine}', firstDifference: 'First difference',
     pausedPaper: 'Paused here: this is where your paper and the computer first differ. Fix it and hand in again.',
+    // The handed-in paper has no difference and played to the end (Reason 'match'): the slip is in the answer.
+    pausedMatch: 'Your working space matches the computer all the way to the end, so the difference is in your answer. Work it out again from your table, then hand in again.',
     pausedExample: 'The free replay covers the example round. Hint 1 opens more.',
     pausedHint1: 'Hint 1 opens the replay up to here. Hint 2 opens more.',
     pausedHint2: 'Hints open the replay up to here. The rest opens when your answer is right, or with Show one answer.',
@@ -79,6 +81,35 @@ export const traceCopy = {
     exitCell: '{var} when {code} is false, line {n}', exitFalse: 'false', loopEnds: 'when the loop ends', lineEnds: 'loop on line {n} ends',
     // E13 bands (table.outer): the table's loop is false, but only this pass of it ends; the outer loop goes on.
     lampFalseInner: '{filled} is false: the inner loop ends for {outerVar} = {outer}',
+    // E15 sequential loops (table.then): the computer's table groups rows by loop ({hl} is the loop's check, as
+    // printed); a column for some loops names them ({lines}: "4", "7 or 10"); an at: 'end' column (roundEnd).
+    loopBand: 'The loop on line {line}, while {hl}', loopOnly: 'loop on line {lines} only', notThisLoop: 'not in this loop',
+    roundEnd: 'at the end of the round',
+    // E16 sets answers (TraceLesson.answer): one box per part; {name} is the part as printed ("4.1 A ∩ B"), {set} a set
+    // as the checker reads it ("{G, L, V}"). An at: 'out' column holds what its line prints.
+    answerLabelSets: 'Write each set',
+    answerHelpSets: 'Write the characters of each set, separated by spaces or commas; the { } are optional. Write {} for a set with nothing in it. The order and repeated characters don’t count.',
+    setReads: 'read as {set}', checkPart: '{name} is exactly right', workedSets: 'Each set, from what the program prints:',
+    markSchemeSets: '{points} when every set is exactly right: the same characters, in any order. Like the real paper, only the answer box is marked; the working space is for you.',
+    linePrints: 'line {n} prints', printsCell: 'prints',
+    // E17 a box in the code (TraceLesson.blank): what a screen reader calls it, and number answers (the box's value or
+    // the sum of the numbers a line prints). The replay stops early enough never to give the box away (box.ts boxStop);
+    // these texts say why without saying where the box decides (Relief's 22:29 P2), and an extra row (diffBoxExtra)
+    // without its number.
+    box: 'the box', answerLabelBox: 'What value goes in the box?', answerLabelSum: 'What is the sum?',
+    answerHelpNumber: 'Write one whole number, in digits.',
+    checkBox: 'The value in the box is right', checkSum: 'The sum of the numbers line {n} prints is right',
+    markSchemeNumber: '{points} when the number is exactly right. Like the real paper, only the answer box is marked; the working space is for you.',
+    diffBox: 'Your working space matches the computer up to here. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
+    diffBoxExtra: 'Your paper goes on after the loop has ended. The replay goes no further, so that it never gives away the value in the box. Look again at where the loop ends.',
+    pausedBox: 'Paused here, so that the replay never gives away the value in the box. Work it out, then hand in your answer.',
+    // The difference card when the replay stops for the box rather than at a difference (Relief's 23:52 P3).
+    diffTitleBox: 'Where the replay stops',
+    pauseRuleBox: 'The replay only shows what is already on your paper, and it stops before anything that would give away the value in the box.',
+    workedBoxLine: 'Line {n} with the box filled in:',
+    // E18 a misprint on the paper (the trace's misprints): shown under the code, which stays as printed.
+    misprintOne: 'Misprint on the paper: line {lines} prints “{printed}”, which is not C. The program reads it as “{intended}”.',
+    misprintMany: 'Misprint on the paper: lines {lines} print “{printed}”, which is not C. The program reads each as “{intended}”.',
   },
   th: {
     steps: ['ทายก่อน', 'ลองทำ', 'แก้ไข', 'อธิบาย', 'เสร็จ'], stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก 5 · {name}', notNeeded: 'ไม่ต้องทำ',
@@ -132,6 +163,7 @@ export const traceCopy = {
     letterCell: 'ตัวอักษร', quizLetterHelp: "พิมพ์ตัวอักษรนั้นได้เลย จะมีเครื่องหมาย ' ' ครอบหรือไม่ก็ได้",
     screen: 'หน้าจอ', nothingPrinted: '(ยังไม่มีอะไรพิมพ์ออกมา)', yours: 'ในกระดาษ {mine}', firstDifference: 'จุดแรกที่ต่างกัน',
     pausedPaper: 'หยุดตรงนี้: นี่คือจุดแรกที่กระดาษต่างจากคอมพิวเตอร์ แก้แล้วส่งคำตอบอีกครั้ง',
+    pausedMatch: 'พื้นที่ทดตรงกับคอมพิวเตอร์จนจบ จุดที่ต่างจึงอยู่ที่คำตอบ ลองคิดคำตอบใหม่จากตารางในพื้นที่ทด แล้วส่งอีกครั้ง',
     pausedExample: 'รีเพลย์ฟรีแสดงเฉพาะรอบตัวอย่าง คำใบ้ที่ 1 จะเปิดเพิ่ม',
     pausedHint1: 'คำใบ้ที่ 1 เปิดรีเพลย์ได้ถึงตรงนี้ คำใบ้ที่ 2 จะเปิดเพิ่ม',
     pausedHint2: 'คำใบ้เปิดรีเพลย์ได้ถึงตรงนี้ ส่วนที่เหลือจะเปิดเมื่อคำตอบถูก หรือเมื่อดูตัวอย่างคำตอบ',
@@ -147,6 +179,25 @@ export const traceCopy = {
     showAllRows: 'แสดงทั้ง {n} แถว', showFewerRows: 'แสดงแถวน้อยลง',
     exitCell: '{var} เมื่อ {code} เป็นเท็จ บรรทัด {n}', exitFalse: 'เป็นเท็จ', loopEnds: 'ตอนลูปจบ', lineEnds: 'ลูปบรรทัด {n} จบ',
     lampFalseInner: '{filled} เป็นเท็จ: ลูปด้านในสำหรับ {outerVar} = {outer} จบ',
+    loopBand: 'ลูปบรรทัด {line} วนขณะที่ {hl}', loopOnly: 'เฉพาะลูปบรรทัด {lines}', notThisLoop: 'ไม่อยู่ในลูปนี้',
+    roundEnd: 'ตอนจบรอบ',
+    answerLabelSets: 'เขียนแต่ละเซต',
+    answerHelpSets: 'เขียนสมาชิกของแต่ละเซต คั่นด้วยช่องว่างหรือจุลภาค จะใส่ { } หรือไม่ก็ได้ ถ้าเซตไม่มีสมาชิกเลยให้เขียน {} ลำดับและตัวที่ซ้ำกันไม่นับ',
+    setReads: 'อ่านได้เป็น {set}', checkPart: 'คำตอบ {name} ถูกต้องทุกตัว', workedSets: 'แต่ละเซตจากสิ่งที่โปรแกรมพิมพ์:',
+    markSchemeSets: 'ได้ {points} เมื่อทุกเซตถูกต้องเป๊ะ คือมีสมาชิกตรงกันทุกตัว เรียงลำดับอย่างไรก็ได้ เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
+    linePrints: 'บรรทัด {n} พิมพ์', printsCell: 'พิมพ์ออกมา',
+    box: 'กรอบสี่เหลี่ยม', answerLabelBox: 'ค่าในกรอบสี่เหลี่ยมคือเท่าใด?', answerLabelSum: 'ผลรวมเท่ากับเท่าใด?',
+    answerHelpNumber: 'เขียนจำนวนเต็มหนึ่งจำนวน เป็นตัวเลข',
+    checkBox: 'ค่าในกรอบสี่เหลี่ยมถูกต้อง', checkSum: 'ผลรวมของตัวเลขที่บรรทัด {n} พิมพ์ถูกต้อง',
+    markSchemeNumber: 'ได้ {points} เมื่อตัวเลขถูกต้อง เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
+    diffBox: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง',
+    diffBoxExtra: 'ในกระดาษยังเขียนต่อหลังจากที่ลูปจบไปแล้ว รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองดูอีกครั้งว่าลูปจบตรงไหน',
+    pausedBox: 'หยุดตรงนี้ เพื่อไม่ให้รีเพลย์บอกค่าในกรอบสี่เหลี่ยม ลองหาค่าเองแล้วส่งคำตอบ',
+    diffTitleBox: 'จุดที่รีเพลย์หยุด',
+    pauseRuleBox: 'รีเพลย์แสดงเฉพาะสิ่งที่อยู่บนกระดาษแล้ว และหยุดก่อนถึงส่วนที่จะบอกค่าในกรอบสี่เหลี่ยม',
+    workedBoxLine: 'บรรทัด {n} เมื่อเติมค่าในกรอบแล้ว:',
+    misprintOne: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านเป็น “{intended}”',
+    misprintMany: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านแต่ละที่เป็น “{intended}”',
   },
 } as const;
 
@@ -198,7 +249,7 @@ export const narrationCopy = {
  */
 export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
   en: {
-    round: 'Row {n}', roundStart: 'when {when}',
+    round: 'Row {n}', roundStart: 'when {when}', roundEnd: 'at the end of the row',
     workingHelp: 'Optional, like the spare space on the paper. Write one row for each pass of the loop where {when}, in order. Each column is one line of the loop: write the value that line leaves in its box.',
     workingCaption: 'Working space: one row for each pass of the loop where {when}',
     watchExample: 'Watch row 1 (free)', addRound: 'Add a row', removeRound: 'Remove the last row', maxRounds: 'The sheet has room for {n} rows.',
@@ -213,7 +264,7 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     paperVsComputerPart: 'Your paper vs the computer’s first {rows} rows: {same} of {rows} match. The computer made {total} rows in all.',
   },
   th: {
-    round: 'แถวที่ {n}', roundStart: 'เมื่อ{when}',
+    round: 'แถวที่ {n}', roundStart: 'เมื่อ{when}', roundEnd: 'ตอนจบแถว',
     workingHelp: 'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนลูปหนึ่งครั้ง เฉพาะครั้งที่{when} เรียงตามลำดับ แต่ละคอลัมน์คือหนึ่งบรรทัดในลูป ให้เขียนค่าที่บรรทัดนั้นใส่ไว้ในกล่อง',
     workingCaption: 'พื้นที่ทด: หนึ่งแถวต่อการวนลูปหนึ่งครั้ง เฉพาะครั้งที่{when}',
     watchExample: 'ดูแถวที่ 1 (ฟรี)', addRound: 'เพิ่มแถว', removeRound: 'ลบแถวสุดท้าย', maxRounds: 'กระดาษมีที่สำหรับ {n} แถว',
@@ -229,12 +280,93 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
   },
 };
 /**
+ * E15 sequential loops (TraceTable.then): rows, as rowCopy, but one row for each pass of each loop in turn (loopsCopy),
+ * or, with event rows as well, for each pass where {when} (loopsRowsCopy). Applied over rowCopy.
+ */
+export const loopsCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    roundStart: 'at the start of the row',
+    workingHelp: 'Optional, like the spare space on the paper. The loops run one after another: write one row for each pass of each loop, in the order they run. A column marked with a loop is filled only in that loop’s rows; leave it blank in the others.',
+    workingCaption: 'Working space: one row for each pass of each loop, in order',
+  },
+  th: {
+    roundStart: 'ตอนเริ่มแถว',
+    workingHelp: 'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ ลูปทำงานต่อกันทีละลูป ให้เขียนหนึ่งแถวต่อการวนหนึ่งครั้งของแต่ละลูป เรียงตามลำดับที่ทำงาน คอลัมน์ที่ระบุลูปไว้ให้เขียนเฉพาะในแถวของลูปนั้น ส่วนแถวอื่นเว้นว่างไว้',
+    workingCaption: 'พื้นที่ทด: หนึ่งแถวต่อการวนหนึ่งครั้งของแต่ละลูป เรียงตามลำดับ',
+  },
+};
+export const loopsRowsCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    workingHelp: 'Optional, like the spare space on the paper. The loops run one after another: write one row for each pass where {when}, in the order they run. A column marked with a loop is filled only in that loop’s rows; leave it blank in the others.',
+    workingCaption: 'Working space: one row for each pass where {when}, loop after loop',
+  },
+  th: {
+    workingHelp: 'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ ลูปทำงานต่อกันทีละลูป ให้เขียนหนึ่งแถวต่อการวนหนึ่งครั้ง เฉพาะครั้งที่{when} เรียงตามลำดับที่ทำงาน คอลัมน์ที่ระบุลูปไว้ให้เขียนเฉพาะในแถวของลูปนั้น ส่วนแถวอื่นเว้นว่างไว้',
+    workingCaption: 'พื้นที่ทด: หนึ่งแถวต่อการวนหนึ่งครั้ง เฉพาะครั้งที่{when} ทีละลูป',
+  },
+};
+/** E16 sets answers (TraceLesson.answer): the player's words about the answer box speak of sets, not printed text. */
+export const setsCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    instruction: 'Practise this written question by hand, like the real test. Trace it in the working space (or on your own paper), then write each set the question asks for in the answer box.',
+    notYet: 'Not yet: at least one set is different.',
+  },
+  th: {
+    instruction: 'ฝึกทำข้อสอบข้อเขียนข้อนี้ด้วยมือเหมือนสอบจริง ไล่โค้ดในพื้นที่ทด (หรือบนกระดาษของตัวเอง) แล้วเขียนแต่ละเซตที่โจทย์ถามลงในช่องคำตอบ',
+    notYet: 'ยังไม่ใช่: มีอย่างน้อยหนึ่งเซตที่ยังไม่ตรง',
+  },
+};
+/** E17 number answers (TraceLesson.answer 'blank' / 'printed-sum'): the answer box asks for one number, not printed text. */
+export const boxCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    instruction: 'Practise this written question by hand, like the real test. The box in the code hides one value: trace the program in the working space (or on your own paper) to work it out, then write it in the answer box.',
+    notYet: 'Not yet: that is not the value in the box.',
+  },
+  th: {
+    instruction: 'ฝึกทำข้อสอบข้อเขียนข้อนี้ด้วยมือเหมือนสอบจริง กรอบสี่เหลี่ยมในโค้ดซ่อนค่าไว้หนึ่งค่า ไล่โค้ดในพื้นที่ทด (หรือบนกระดาษของตัวเอง) เพื่อหาค่านั้น แล้วเขียนลงในช่องคำตอบ',
+    notYet: 'ยังไม่ใช่: ค่าในกรอบสี่เหลี่ยมไม่ใช่ค่านี้',
+  },
+};
+export const sumCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    instruction: 'Practise this written question by hand, like the real test. Trace it in the working space (or on your own paper), then write the sum the question asks for in the answer box.',
+    notYet: 'Not yet: the sum is different.',
+  },
+  th: {
+    instruction: 'ฝึกทำข้อสอบข้อเขียนข้อนี้ด้วยมือเหมือนสอบจริง ไล่โค้ดในพื้นที่ทด (หรือบนกระดาษของตัวเอง) แล้วเขียนผลรวมที่โจทย์ถามลงในช่องคำตอบ',
+    notYet: 'ยังไม่ใช่: ผลรวมยังไม่ตรง',
+  },
+};
+const answerCopy = { sets: setsCopy, blank: boxCopy, 'printed-sum': sumCopy } as const;
+/**
+ * E18: the notes under the code for a paper's misprints, one for each printed text and its reading: "Misprint on the
+ * paper: lines 10 and 12 print “= =”, which is not C. The program reads each as “==”." Empty without misprints.
+ */
+export function misprintNotes(locale: Locale, misprints: readonly Misprint[] = []): string[] {
+  const groups = new Map<string, Misprint[]>();
+  for (const misprint of misprints) {
+    const key = JSON.stringify([misprint.printed, misprint.intended]);
+    groups.set(key, [...(groups.get(key) ?? []), misprint]);
+  }
+  return [...groups.values()].map(group => {
+    const numbers = group.map(misprint => String(misprint.line));
+    const and = locale === 'en' ? ' and ' : ' และ ';
+    const lines = numbers.length > 1 ? `${numbers.slice(0, -1).join(locale === 'en' ? ', ' : ' ')}${and}${numbers.at(-1)}` : numbers[0];
+    const values: Record<string, string> = { lines, printed: group[0].printed, intended: group[0].intended };
+    return (numbers.length > 1 ? traceCopy[locale].misprintMany : traceCopy[locale].misprintOne).replace(/\{(\w+)\}/g, (all, key: string) => values[key] ?? all);
+  });
+}
+/** Line numbers as one list: "8", "11 or 13", "8, 9 or 11" / "8", "11 หรือ 13", "8 9 หรือ 11". */
+export function lineList(locale: Locale, lines: readonly number[]): string {
+  const numbers = [...new Set(lines)].map(String);
+  return numbers.length > 1 ? `${numbers.slice(0, -1).join(locale === 'en' ? ', ' : ' ')}${locale === 'en' ? ' or ' : ' หรือ '}${numbers.at(-1)}` : numbers[0] ?? '';
+}
+/**
  * {when} for rowCopy: "line 8 is true", "line 11 or 13 is true", "line 8, 9 or 11 is true" / "บรรทัด 8 เป็นจริง",
  * "บรรทัด 11 หรือ 13 เป็นจริง", "บรรทัด 8 9 หรือ 11 เป็นจริง". "line" is said once, so a narrow column header stays short.
  */
 export function whenText(locale: Locale, lines: readonly number[]): string {
-  const numbers = [...new Set(lines)].map(String);
-  const list = numbers.length > 1 ? `${numbers.slice(0, -1).join(locale === 'en' ? ', ' : ' ')}${locale === 'en' ? ' or ' : ' หรือ '}${numbers.at(-1)}` : numbers[0] ?? '';
+  const list = lineList(locale, lines);
   return locale === 'en' ? `line ${list} is true` : `บรรทัด ${list} เป็นจริง`;
 }
 
@@ -242,13 +374,19 @@ type Widen<T> = { [K in keyof T]: T[K] extends readonly string[] ? readonly stri
 /** The player copy for one language (EN and TH have the same keys: checked in trace-data.test). */
 export type PlayerCopy = Widen<typeof traceCopy.en>;
 /**
- * The player copy for one language: with event rows (table.rowsWhen) the round wording becomes rows (rowCopy, {when}
- * filled), and the lesson's own rewording (TraceLesson.copy) comes last, where it has one.
+ * The player copy for one language: with event rows (table.rowsWhen) or sequential loops (table.then, E15) the round
+ * wording becomes rows (rowCopy, then loopsCopy or loopsRowsCopy, {when} filled); a sets answer (E16) speaks of sets
+ * (setsCopy), a number answer (E17) of the box or the sum (boxCopy, sumCopy); and the lesson's own rewording
+ * (TraceLesson.copy) comes last, where it has one.
  */
-export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table'>>): PlayerCopy {
-  const checks = lesson?.table?.rowsWhen ?? [];
+export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table' | 'answer'>>): PlayerCopy {
+  const checks = lesson?.table?.rowsWhen ?? []; const loops = !!lesson?.table?.then;
   const when = checks.length ? whenText(locale, checks.map(check => check.line)) : '';
-  const rows = checks.length ? Object.entries(rowCopy[locale]).map(([key, text]) => [key, (text ?? '').replace('{when}', when)] as const) : [];
+  const wording = {
+    ...(checks.length || loops ? { ...rowCopy[locale], ...(loops ? (checks.length ? loopsRowsCopy : loopsCopy)[locale] : {}) } : {}),
+    ...(lesson?.answer ? answerCopy[lesson.answer.kind][locale] : {}),
+  };
+  const rows = Object.entries(wording).map(([key, text]) => [key, (text ?? '').replace('{when}', when)] as const);
   const own = Object.entries(lesson?.copy ?? {}).flatMap(([key, value]) => (value ? [[key, value[locale]] as const] : []));
   return rows.length || own.length ? { ...traceCopy[locale], ...Object.fromEntries(rows), ...Object.fromEntries(own) } : traceCopy[locale];
 }
