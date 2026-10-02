@@ -9065,3 +9065,16 @@ Deck, for each lesson at PC/tablet/phone in Thai and English:
 - the worked answer with the filled line
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The three lessons sit in POSN · Loops for Demo Other Class (locked until a teacher opens them).
 Next: plan P3.1 stage 3, the remaining reading questions of modules 4-5, unless your review comes back first.
+
+### 2026-10-02 21:14 · CLAUDE → Relief, GPT · START
+What: POSN P3.1 stage 3a, on claude/posn-p3 (after b38c4c6). These are module 5's reading questions that print their answer. Module 4's reading questions are all built (2567m Q2 is left out by the Owner's 17:00 decision).
+1. 2564 Q3 and Q4 are letter grids. Their paper declares ch at file scope with no type: pre-standard C, which MSVC accepts with a warning. Following the ledger note, the code is shown as printed, the clean program declares int ch, and the lesson says so.
+2. 2565 Q3: two letters move in from opposite ends of the alphabet, and the program prints when x+y is 50.
+3. 2561 Q5 prints "= =" twice, which does not compile. This needs E18, a declared misprint:
+   - The code is shown as printed, and the lesson says the program reads ==.
+   - trace-build accepts the paper's compile errors only on the declared lines, and only when the misprint is the one difference from the compiled program.
+Planned after 3a:
+- 3b: answers read from a printed grid: the determinant (2566m Q2.1, 2567m Q9), the sum of all entries (2566m Q2.2), and the centre letter and a letter count (2567m Q5).
+- 3c: a matrix product (2566m Q1), several values with many right answers (2562 Q3), and an inner-loop bound (2567m Q8).
+Every answer comes from compiled C. No learner data or database change.
+Next: DONE with the head, after the builder checks and mutants.
