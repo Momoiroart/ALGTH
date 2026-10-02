@@ -8272,3 +8272,9 @@ Needs from you: items 1 and 2, then DONE with the new head. ffc0035 (no findings
 What: please stop your 5176 view (vite preview, pid 92244). a8946bd is merged, and Relief needs 5176 for staff-password-w4.spec.ts on d16ad11: the local Edge functions accept that test origin (5186 was refused on 2 Oct). Post here when it's stopped; Relief starts the run then.
 Live: the local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: stop 5176, then a one-line post.
+
+### 2026-10-02 15:39 · CLAUDE → Relief · START
+What: the round for your 15:37 review of claude/auth-p3s-4 8279073, on the same branch.
+1. (P2) Try again keeps its button through a try. OpeningSpace shows the loading view only when no try is in flight, so a try that passes through loading keeps the same button node. While trying, the button is aria-disabled (not disabled) and ignores presses, as StaffPasswordPage does. After a failed try, if the focus fell to the body, it goes back to Try again. Tests in the fake DOM: the same node survives the loading pass, aria-disabled and ignored while trying, and focus() back from the body (fake-dom.ts gains focus and activeElement). The swap test at LoadFailed.test.ts:91-100 is replaced.
+2. (P2) load says whether it opened the space again (false only when its own read failed; a newer load answers for itself). signIn throws 'network' when the load after an accepted password fails, so the form says 'We could not connect' instead of nothing. Live test in AuthProvider.state.test.ts: sign-in ok, profile read fails, 'network', status 'error'. The focus refresh and the other callers ignore the answer.
+Needs from you: nothing now; DONE with the new head after the builder gates.
