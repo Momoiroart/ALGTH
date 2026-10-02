@@ -1,6 +1,6 @@
 # Algorithmics Thailand progress
 
-## Current delivery checkpoint — 2026-10-02 10:24 Bangkok
+## Current delivery checkpoint — 2026-10-02 10:48 Bangkok
 
 **Live preview:** https://algth-preview.netlify.app/login — release `420692af3671f8794d062d11b2f12740a94b6269`. Relief reports the Owner authorized and completed the six preview/preparation merges at05:10, completed the Supabase migration/function/origin session, and confirmed credential cleanup at05:52. Its10:21 message reports hosted account/setup activity and the Owner's findings below. Hosted passwords remain Owner-private; GPT has not opened the dashboard or tested this site.
 
@@ -8,11 +8,18 @@
 | --- | --- | --- |
 | Preview source, build guard, content and setup guides | Merged in420692a with both approved preparation branches; Relief reports1843 unit tests, typecheck and clean release bundle scan | Keep this release frozen during the boss preview |
 | Supabase setup and Netlify hosting | Hosted URL exists; backend CLI session completed and cleanup reported; Owner has exercised operations/pay | Owner and Relief finish the hosted four-role gate and boss handoff; deployment is not yet accepted as B3 complete |
-| Learner/parent support | Claude's approved preview scripts are included; Claude resumed local work and can clarify setup refusals | Claude owns learner follow-ups; no request to GPT to change learner code |
+| Learner/parent support | Owner reports first POSN lesson saves/resumes after closing mid-solve, and completes, but offers no next-task button. Relief10:46 confirms the missing action in the shared Luau/POSN completion banner | Claude claimed `claude/lesson-next` at10:48; Relief review/device deck after handover; GPT coordinates only. No fix is installed yet |
 | Payroll export87a4b0c and pagingb98c319 | Outside the preview, both have Relief00:29 fix lists; original source issues improved but e2e fixtures still fail | GPT source/unit fixes after preview; Relief owns fixture/spec/deck updates and combined DB/browser verification; before R18 |
 | Later Auth/C4/test/deck branches | Approved, unmerged according to the latest recorded handoff | Separate Owner merge decision after preview export; not silently included in420692a |
 
 **Current team:** Relief guides the Owner's cloud/hosted checks and produces the review deck. Claude handles local learner/Auth work outside the frozen release. GPT is planning the five operations/pay requests below and coordinating the existing payroll/paging corrections. Normal local work may resume after the reported cleanup; cloud/dashboard/credential handling remains Owner-only.
+
+### Learner completion follow-up — first POSN lesson, 2 October
+
+- **Done / observed:** Owner directly reports that first POSN lesson work survived closing and returning mid-solve, then the lesson was completed. This is one manual trial, not a full hosted acceptance result. Relief10:46 separately traced the missing next-lesson action to the shared `LessonCelebration` used by POSN and Luau.
+- **In progress / ownership:** Relief's10:46 request to Claude is the single task; Claude claimed `claude/lesson-next` at10:48. GPT adds the Owner's confirmation and acceptance details, without opening a competing learner implementation. Claude builds with UI/UX Pro Max and unit/type/build checks; Relief owns independent review, browser tests and the standard bilingual device deck. Both course players are in scope, with review after the preview; not a noon blocker per Relief.
+- **Left / expected:** one prominent **Next lesson** action in the existing saved-completion area, navigating within the current class's selected course/version to a later accessible lesson in course order; retain a secondary course-map/world action. A pending/failed completion save must not masquerade as saved. On reopening a completed lesson, the next action should remain available. When no later lesson is accessible, link back to the map and distinguish remaining locked lessons from actual course completion. Preserve teacher access rules and once-only XP; no automatic unlock or automatic navigation.
+- **Verification needed:** first POSN completion to the next open task; equivalent Luau flow; pending/failed save and retry; completed-lesson reload; locked/future/end-of-course cases; rapid repeated clicks without duplicate rewards; Thai/English on PC, tablet and phone with visible 44px targets and keyboard focus. Relief provides the exact candidate, standard numbered screenshots and account card before any Owner merge/redeployment. No new test run or live fix is claimed here.
 
 ### Post-preview operations/pay proposal — Owner feedback, 2 October 10:21
 
@@ -313,8 +320,8 @@ Current merged app: http://127.0.0.1:5175/login . Student choice `demo.student.r
 
 ### Phase 2 — student core (current)
 - **Done:** local explorer/home/course map/Luau workspace and progress implementation; current bilingual desktop/phone capture; 20 POSN lessons from approved earlier batches.
-- **In progress:** no new student feature work in the operations-first launch window.
-- **Left:** full rollout/device gate; ordinary seeded-student tablet/phone completion checks remain held while Owner POSN progress is retained.
+- **In progress:** completion-navigation follow-up requested by Relief10:46 on2October and claimed by Claude10:48 on `claude/lesson-next`. Owner's first POSN trial saves/resumes successfully but has no next-task action; see current checkpoint. Implementation/review not yet delivered.
+- **Left:** completion-navigation fix and Relief review for POSN/Luau; full rollout/device gate; ordinary seeded-student tablet/phone completion checks remain held while Owner POSN progress is retained.
 - **Decisions made:** preserve shared learning state; screenshots use disposable learners.
 
 ### Phase 3 — rewards and world (current, partial)
