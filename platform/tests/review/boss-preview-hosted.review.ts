@@ -301,7 +301,11 @@ async function captureAt(page: Page, recorder: Recorder, device: Device, shot: S
   if (overflow > 1) recorder.fail(`capture ${shot.id} ${device}: the page scrolls sideways`, { overflow });
 }
 
-type RoleRun = { page: Page; recorder: Recorder; target: HostedTarget; hosted: boolean; obs: Observer };
+/** strict: the hosted run checks the runbook fixture's names and counts. HOSTED_FIXTURE_MODE=owner-setup (the Owner's
+ * own class and access layout, 2 Oct) keeps role access, refusals, CSP, hosts and captures asserted and records the
+ * names and counts instead of asserting them. */
+type RoleRun = { page: Page; recorder: Recorder; target: HostedTarget; hosted: boolean; strict: boolean; obs: Observer };
+const FIXTURE_STRICT = process.env.HOSTED_FIXTURE_MODE !== 'owner-setup';
 type Step = {
   id: string; title: (locale: Locale) => string; check: (locale: Locale) => string;
   focus?: (locale: Locale) => Locator;
@@ -328,7 +332,9 @@ const signedInScope = (target: HostedTarget) => target.dryRun
 const publicScope = (target: HostedTarget) => target.dryRun
   ? 'DRY RUN on the local demo (127.0.0.1:5175), signed out; Playwright tablet/phone emulation (viewport and touch); not hosted evidence.'
   : 'Hosted preview, signed out; tablet/phone images use Playwright mobile emulation (viewport and touch), not a physical device. Not load or security acceptance.';
-const expected = (run: { hosted: boolean }, hosted: string, dry: string) => run.hosted ? hosted : `${dry} (dry run: structure only; the local demo data differs from the hosted fixture)`;
+const expected = (run: { hosted: boolean; strict?: boolean }, hosted: string, dry: string) => !run.hosted
+  ? `${dry} (dry run: structure only; the local demo data differs from the hosted fixture)`
+  : run.strict === false ? `${dry} (the Owner's own setup: its names and counts are recorded in verification.json, not checked against the runbook fixture)` : hosted;
 
 // ---------------------------------------------------------------- 1. signed-out pages, per device project
 test('hosted public pages', { tag: '@hosted-public' }, async ({ page, context, recorder }, info) => {
@@ -702,13 +708,13 @@ async function adminChecks(run: RoleRun) {
 
 // ------------------------------------------------ teacher
 async function teacherChecks(run: RoleRun) {
-  const { page, recorder, target, hosted } = run;
+  const { page, recorder, target, hosted, strict } = run;
   const scope = signedInScope(target);
   await recorder.check('teacher: /teach overview is the landing page; no income task on a hosted backend', async () => {
     await expect(page.locator('.ops-home h1')).toBeVisible();
     const name = (await page.locator('.ops-home header .eyebrow').innerText()).trim();
     const incomeTask = await page.locator('a.ops-task[href="/teach/income"]').count();
-    if (hosted) { expect(name).toBe(F.teacher); expect(incomeTask, 'income task on the hosted teacher home').toBe(0); }
+    if (hosted) { if (strict) expect(name).toBe(F.teacher); expect(incomeTask, 'income task on the hosted teacher home').toBe(0); }
     return { displayName: name, incomeTask };
   });
 
@@ -721,9 +727,13 @@ async function teacherChecks(run: RoleRun) {
     const incomeTab = await page.locator('.ops-tabs a[href="/teach/income"]').count();
     const pupils = (await roster.count()) ? await roster.locator('tbody th[scope="row"]').evaluateAll(cells => cells.map(cell => cell.firstChild?.textContent?.trim() ?? '')) : [];
     if (hosted) {
-      expect(options.some(option => option.includes(F.classCode)), 'class picker lists preview01').toBe(true);
-      await expect(page.locator('.ops-class-heading h2')).toHaveText(F.className);
-      expect(pupils, 'roster').toContain(F.student);
+      if (strict) {
+        expect(options.some(option => option.includes(F.classCode)), 'class picker lists preview01').toBe(true);
+        await expect(page.locator('.ops-class-heading h2')).toHaveText(F.className);
+        expect(pupils, 'roster').toContain(F.student);
+      } else {
+        expect(options.length, 'the teacher has a class').toBeGreaterThan(0);
+      }
       expect(incomeTab, 'Income & pay tab on a hosted backend').toBe(0);
     } else {
       expect(options.length + pupils.length, 'a class or roster is shown').toBeGreaterThan(0);
@@ -743,11 +753,12 @@ async function teacherChecks(run: RoleRun) {
 
   await openPage(page, '/teach/logs');
   const myLogs = (locale: Locale) => page.getByRole('heading', { level: 2, name: copyFor(locale).ops.myLogs, exact: true });
-  const approved = page.locator('ul.ops-sessions li[data-status="approved"]').filter({ hasText: hosted ? F.className : /./ });
+  const approved = page.locator('ul.ops-sessions li[data-status="approved"]').filter({ hasText: strict ? F.className : /./ });
   const logs = await recorder.check('teacher: Class logs › My logs shows the approved report', async () => {
     await expect(page.locator('ul.ops-sessions').last()).toBeAttached();
     const statuses = await page.locator('ul.ops-sessions li[data-status]').evaluateAll(items => items.map(item => item.getAttribute('data-status')));
-    if (hosted) await expect(approved).toHaveCount(1);
+    if (strict) await expect(approved).toHaveCount(1);
+    else if (hosted) expect(await approved.count(), 'approved reports').toBeGreaterThan(0);
     return { reports: statuses.length, approved: statuses.filter(status => status === 'approved').length };
   });
   await shoot(run, { id: '21-teacher-logs',
@@ -858,11 +869,11 @@ function mapCounts(tiles: Tile[]) {
 }
 
 async function studentChecks(run: RoleRun) {
-  const { page, recorder, target, hosted, obs } = run;
+  const { page, recorder, target, hosted, strict, obs } = run;
   const scope = signedInScope(target);
   await recorder.check('student: /learn home', async () => {
     await expect(page.locator('.student-home .student-hero h1')).toBeVisible();
-    if (hosted) await expect(page.locator('.student-home .student-hero h1')).toContainText(F.student);
+    if (strict) await expect(page.locator('.student-home .student-hero h1')).toContainText(F.student);
     return { greeting: (await page.locator('.student-home .student-hero h1').innerText()).trim() };
   });
   await shoot(run, { id: '40-student-home',
@@ -884,7 +895,7 @@ async function studentChecks(run: RoleRun) {
     const summary = mapCounts(tiles);
     const shown = await counts.locator('dd').allInnerTexts();
     const lessonOne = tiles.find(tile => tile.title === F.lessonOne.en || tile.title === F.lessonOne.th);
-    if (hosted) {
+    if (strict) {
       expect({ luauPlayable: summary.luauPlayable, luauLocked: summary.luauLocked, posnPlayable: summary.posnPlayable, posnLocked: summary.posnLocked, total: summary.total },
         'Luau 5 open / 13 locked, POSN 20 open').toEqual({ luauPlayable: F.luauOpen, luauLocked: F.luauLocked, posnPlayable: F.posnOpen, posnLocked: 0, total: F.total });
       expect([shown[0], shown[3]], 'the map\'s own Total and Locked counts').toEqual([String(F.total), String(F.luauLocked)]);
@@ -900,7 +911,7 @@ async function studentChecks(run: RoleRun) {
     before: async locale => {
       const c = copyFor(locale);
       await expect(page.locator('.student-home h1')).toHaveText(c.student.myLessons);
-      if (hosted) {
+      if (strict) {
         const summary = mapCounts(await mapTiles(page));
         expect(summary.firstLocked, 'first locked lesson').toBe(F.firstLocked[locale]);
         expect([summary.luauPlayable, summary.luauLocked, summary.posnPlayable]).toEqual([F.luauOpen, F.luauLocked, F.posnOpen]);
@@ -1018,9 +1029,12 @@ test('owner signed-in role checks', { tag: '@hosted-owner' }, async ({ page, con
   // The config turns off Playwright's failure page snapshot (it would hold a typed password); refuse to run without it.
   expect(process.env.PLAYWRIGHT_NO_COPY_PROMPT, 'failure page snapshots are off').toBe('1');
   const obs = await observe(context, page, target);
-  const run: RoleRun = { page, recorder, target, hosted: !target.dryRun, obs };
+  const run: RoleRun = { page, recorder, target, hosted: !target.dryRun, strict: !target.dryRun && FIXTURE_STRICT, obs };
   const roles: Record<string, unknown> = {};
+  // HOSTED_ROLES=teacher,student runs only those roles (a follow-up for roles a run could not check).
+  const wanted = (process.env.HOSTED_ROLES ?? '').split(',').map(value => value.trim()).filter(Boolean);
   for (const role of ROLES) {
+    if (wanted.length && !wanted.includes(role)) { recorder.skip(`${role}: role checks`, 'Not in HOSTED_ROLES for this run'); continue; }
     const signedIn = await signIn(run, role);
     roles[role] = { signedIn };
     if (!signedIn) continue;
