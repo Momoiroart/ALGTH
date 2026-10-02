@@ -307,6 +307,101 @@ for (const locale of ['th', 'en'] as const) test(`offline sign-out notice: ${loc
     failedResponses: guard.failedResponses.length, toleratedAfterOrdinarySignOut: guard.failedResponses.filter(afterSignOut) });
 });
 
+// 06-07 (claude/auth-p3s-4 9ea3352: Relief's 03:38 later defects and its 15:37 round). The sign-in form names a
+// connection problem, also when the password was accepted but the person's space could not be read; the view of a space
+// that could not be opened keeps Try again focused through a failed try and says each failed try anew.
+for (const locale of ['th', 'en'] as const) test(`sign-in and opening failures: ${locale}`, async ({ page, context }, info) => {
+  test.skip(process.env.REVIEW_TOPIC !== topic, 'Run with REVIEW_TOPIC=auth-signout-notice and only this review file');
+  test.setTimeout(300_000);
+  const copy = locale === 'en' ? authEn : authTh;
+  const language = locale === 'en' ? 'English' : 'Thai';
+  const guard = await guardWrites(context, origin(info), teacher, true);
+  guard.labels.set(page, 'tab 1');
+  const isToken = (url: URL) => url.port === apiPort && url.pathname === '/auth/v1/token';
+  const isSpaceRead = (url: URL) => url.port === apiPort && /^\/rest\/v1\/(profiles|user_roles)$/.test(url.pathname);
+  const formError = page.locator('.auth-card [role="alert"]');
+  const failureScope = 'Evidence scope: real local synthetic demo sign-in (demo.teacher.a@example.test); the unreachable server is a browser-only simulation (those requests are aborted in this browser), so no server or account state changes.';
+
+  // 06. No answer to Sign in: the form says it could not connect, not that the password is wrong.
+  guard.phase = '06 sign-in, network down';
+  await page.goto('/login');
+  await page.locator('.language-switch select').selectOption(locale);
+  await page.route(isToken, route => route.abort('failed'));
+  await signIn(page, copy, 'adult', teacher);
+  await expect(formError).toHaveText(copy.network, { timeout: 30_000 });
+  expect(new URL(page.url()).pathname).toBe('/login');
+  evidence('failure-checks.jsonl', { project: info.project.name, locale, step: '06-signin-network', text: copy.network, path: '/login' });
+  await capture(page, info, { id: `06-signin-network-${locale}`, fullPage: false,
+    title: `${language}: Sign in while the server cannot be reached`,
+    check: `Location: sign-in page, choice “${copy.adult}”, demo.teacher.a@example.test with the right password, while the sign-in request gets no answer. Inspect: the line under the form. Expected: exactly “${copy.network}”, not “${copy.invalid}” (the password was never checked); still the sign-in page. ${failureScope}` });
+  await page.unroute(isToken);
+
+  // 06b. The password is accepted, but the person's space cannot be read: the form still says it could not connect.
+  guard.phase = '06b sign-in, space read fails';
+  await page.route(isSpaceRead, route => route.abort('failed'));
+  await page.locator('form .auth-primary').click();
+  await expect(formError).toHaveText(copy.network, { timeout: 30_000 });
+  expect(new URL(page.url()).pathname).toBe('/login');
+  evidence('failure-checks.jsonl', { project: info.project.name, locale, step: '06b-signin-half', text: copy.network, path: '/login' });
+  await capture(page, info, { id: `06b-signin-half-${locale}`, fullPage: false,
+    title: `${language}: the password is accepted, but the account cannot be opened`,
+    check: `Location: the same form submitted again; the sign-in is accepted, but the reads of the person's profile and roles get no answer. Inspect: the line under the form. Expected: “${copy.network}” under the form (before 9ea3352 the button went back to “${copy.signIn}” with no message). ${failureScope}` });
+  await page.unroute(isSpaceRead);
+  // This tab holds a session now: sign out through the app before the next step. (The form keeps the last attempt's
+  // line after that Sign out, so a fresh /login follows before the sign-in page is checked; recorded as a P3.)
+  const signedIn = await page.getByRole('button', { name: copy.signOut, exact: true }).isVisible();
+  evidence('failure-checks.jsonl', { project: info.project.name, locale, step: '06b-signout-shown', signOutShownOnLogin: signedIn });
+  if (signedIn) await page.getByRole('button', { name: copy.signOut, exact: true }).click();
+  else { await page.reload(); await teacherHome(page, locale); await page.getByRole('button', { name: copy.signOut, exact: true }).click(); }
+  await page.waitForTimeout(1_000);
+  await page.goto('/login');
+  await signInPage(page, locale);
+  expect(await storedSessions(page), 'the half-done sign-in is signed out').toEqual([]);
+
+  // 07a. Signed in, but the person's space cannot be opened (reload while its reads get no answer).
+  guard.phase = '07 sign in for the space failure';
+  await signIn(page, copy, 'adult', teacher);
+  await teacherHome(page, locale);
+  guard.phase = '07a space cannot be opened';
+  await page.route(isSpaceRead, route => route.abort('failed'));
+  await page.reload();
+  const tryAgain = page.getByRole('button', { name: copy.retry, exact: true });
+  await expect(tryAgain).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('alert').filter({ hasText: copy.network })).toBeVisible();
+  evidence('failure-checks.jsonl', { project: info.project.name, locale, step: '07a-space-failed', text: copy.network, path: new URL(page.url()).pathname });
+  await capture(page, info, { id: `07a-space-failed-${locale}`, fullPage: false,
+    title: `${language}: the teacher's space could not be opened`,
+    check: `Location: teacher signed in, then the page reloaded while the profile and role reads get no answer. Inspect: the message and the button in the page's centre. Expected: “${copy.network}” and the button “${copy.retry}”. ${failureScope}` });
+
+  // 07b. A failed Try again, pressed with the keyboard: the button keeps the focus, and the failure is said anew.
+  guard.phase = '07b a failed Try again';
+  await tryAgain.focus();
+  await page.keyboard.press('Enter');
+  const failedAgain = page.getByRole('alert').filter({ hasText: copy.signOutRetry });
+  await expect(failedAgain).toBeVisible({ timeout: 30_000 });
+  await expect(tryAgain).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('alert').filter({ hasText: copy.signOutRetry })).toBeVisible({ timeout: 30_000 });
+  await expect(tryAgain).toBeFocused();
+  evidence('failure-checks.jsonl', { project: info.project.name, locale, step: '07b-space-retry-failed', text: copy.signOutRetry, focusedAfterTwoTries: true });
+  await capture(page, info, { id: `07b-space-retry-failed-${locale}`, fullPage: false,
+    title: `${language}: Try again failed twice; the focus stays on it`,
+    check: `Location: the same view; “${copy.retry}” focused and pressed twice with Enter while the reads still get no answer. Inspect: the message and the focus ring on the button. Expected: “${copy.signOutRetry}” (said again after each failed try) and the focus ring still on “${copy.retry}” (checked after each press). ${failureScope}` });
+
+  // Back to normal: the reads answer again; reload, then sign out through the app.
+  await page.unroute(isSpaceRead);
+  guard.phase = '07 sign out after the server is back';
+  await page.reload();
+  await teacherHome(page, locale);
+  await page.getByRole('button', { name: copy.signOut, exact: true }).click();
+  await signInPage(page, locale);
+  expect(await storedSessions(page), 'the final Sign out cleared this browser').toEqual([]);
+  expect(guard.blocked, 'no write other than sign-in, refresh and Sign out was attempted').toEqual([]);
+  const afterSignOut = (failure: Failure) => failure.phase === '07 sign out after the server is back' && /^(GET|HEAD|POST) \/rest\/v1\/\S+ 401$/.test(failure.request);
+  expect(guard.failedResponses.filter(failure => !afterSignOut(failure)), 'every backend read answered without an HTTP error').toEqual([]);
+  evidence('failure-checks.jsonl', { project: info.project.name, locale, step: 'run', status: 'passed', blockedOperations: guard.blocked.length, failedResponses: guard.failedResponses.length });
+});
+
 // The account card: every advertised public demo role signs in on this server (PC and phone, as in the accepted payroll
 // pack). Reads only; no pictures; each role in its own browser context, closed without a Sign out.
 const roles = [

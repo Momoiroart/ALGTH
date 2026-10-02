@@ -3,7 +3,7 @@
 // From platform/, after `pnpm review auth-signout.review.ts` with REVIEW_TOPIC=auth-signout-notice:
 //   node scripts/review/verify-auth-signout-deck.mjs --pack <YYYY-MM-DD_HHMM_auth-signout-notice> --source <reviewed commit>
 //     [--capture-commit <commit the pictures were taken at, default HEAD>] [--typecheck-exit <exit code of pnpm typecheck>]
-// It checks the 30 pictures (matrix, PNG, exact viewport, unique, linked, served), the evidence the spec wrote, and that
+// It checks the 54 pictures (matrix, PNG, exact viewport, unique, linked, served), the evidence the spec wrote, and that
 // the captured app source is exactly the reviewed commit; then writes accounts.html, links it from the pack's index and
 // writes verification.json. Run it again after any change: it replaces only its own outputs.
 import { readFile, writeFile, realpath, lstat } from 'node:fs/promises';
@@ -63,27 +63,34 @@ const retryLine = Object.fromEntries(['en', 'th'].map(locale => {
   assert(match, `The reviewed commit must define signOutRetry in auth.${locale}.ts`);
   return [locale, match[1]];
 }));
+const networkLine = Object.fromEntries(['en', 'th'].map(locale => {
+  const match = /network: '([^']+)'/.exec(git('show', `${source}:platform/apps/web/src/i18n/auth.${locale}.ts`));
+  assert(match, `The reviewed commit must define network in auth.${locale}.ts`);
+  return [locale, match[1]];
+}));
 
-// The pictures: five steps x Thai/English x PC/tablet/phone, viewport images only.
+// The pictures: nine steps x Thai/English x PC/tablet/phone, viewport images only.
 const sizes = { desktop: [1440, 900], tablet: [834, 1112], phone: [390, 844] };
-const ids = ['01-offline-notice', '02-signed-in-again', '03-ordinary-signout', '04-first-tab-no-stale-notice', '05-failed-signout'];
+const ids = ['01-offline-notice', '02-signed-in-again', '03-ordinary-signout', '04-first-tab-no-stale-notice', '05-failed-signout', '06-signin-network', '06b-signin-half', '07a-space-failed', '07b-space-retry-failed'];
 const expectedFiles = Object.keys(sizes).flatMap(project => ids.flatMap(id => ['th', 'en'].map(locale => `${project}/${id}-${locale}.png`)));
 const lines = async name => { await plainFile(join(packDir, name)); return (await readFile(join(packDir, name), 'utf8')).split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line)); };
 const manifest = await lines('manifest.jsonl');
-assert(manifest.length === 30 && new Set(manifest.map(entry => entry.file)).size === 30, 'Pack must contain exactly 30 unique manifest images');
-assert.deepEqual(manifest.map(entry => entry.file).sort(), [...expectedFiles].sort(), 'Capture matrix must be five steps in both languages at all three sizes');
+assert(manifest.length === 54 && new Set(manifest.map(entry => entry.file)).size === 54, 'Pack must contain exactly 54 unique manifest images');
+assert.deepEqual(manifest.map(entry => entry.file).sort(), [...expectedFiles].sort(), 'Capture matrix must be nine steps in both languages at all three sizes');
 const original = await readFile(join(packDir, 'index.html'), 'utf8');
 const gallery = `http://127.0.0.1:5181/${encodeURIComponent(pack)}/`;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const imageChecks = [], hashes = new Set();
 for (const entry of manifest) {
-  const [, project, id, locale] = /^(desktop|tablet|phone)\/(\d\d-[a-z-]+)-(th|en)\.png$/.exec(entry.file) ?? [];
+  const [, project, id, locale] = /^(desktop|tablet|phone)\/(\d\d[a-z]?-[a-z-]+)-(th|en)\.png$/.exec(entry.file) ?? [];
   assert(project === entry.project && ids.includes(id) && entry.id === `${id}-${locale}`, 'Capture path, project and id must agree');
   assert(entry.fullPage === false, 'Every picture must be a viewport image (fullPage false)');
   for (const part of ['Location:', 'Inspect:', 'Expected:', 'Evidence scope:']) assert(entry.check.includes(part), `Every check must say ${part}`);
   assert(entry.title.startsWith(locale === 'en' ? 'English:' : 'Thai:'), 'Every title must name its language');
   if (id === '01-offline-notice') assert(entry.check.includes(notice[locale]), 'Step 01 must quote the reviewed notice text');
   if (id === '05-failed-signout') assert(entry.check.includes(retryLine[locale]), 'Step 05 must quote the reviewed failed sign-out line');
+  if (['06-signin-network', '06b-signin-half', '07a-space-failed'].includes(id)) assert(entry.check.includes(networkLine[locale]), `Step ${id} must quote the reviewed connection line`);
+  if (id === '07b-space-retry-failed') assert(entry.check.includes(retryLine[locale]), 'Step 07b must quote the reviewed failed-try line');
   assert(original.includes(`href="${entry.file}"`) && original.includes(`src="${entry.file}"`), 'Every manifest image must be linked and embedded in the pack');
   await plainDirectory(join(packDir, project)); await plainFile(join(packDir, entry.file));
   const bytes = await readFile(join(packDir, entry.file));
@@ -111,6 +118,13 @@ for (const record of facts) {
   assert(record.text === notice[record.locale] && fact.role === null && fact.inViewport && fact.uncovered && fact.fixedOverlaps.length === 0
     && !fact.clipped && fact.pageOverflowX <= 1 && fact.contrast >= 4.5 && record.storedSessions.length === 0 && record.logoutAttempts.filter(method => method === 'POST').length === 1,
   `Notice facts must hold for ${record.project}/${record.locale}`);
+}
+const failureRecords = await lines('failure-checks.jsonl');
+assert(failureRecords.filter(record => record.step === 'run' && record.status === 'passed' && record.blockedOperations === 0).length === 6, 'All six failure cases must have passed with no blocked write');
+for (const step of ['06-signin-network', '06b-signin-half', '07a-space-failed', '07b-space-retry-failed']) {
+  const records = failureRecords.filter(record => record.step === step);
+  assert(records.length === 6 && records.every(record => record.text === (step === '07b-space-retry-failed' ? retryLine : networkLine)[record.locale]), `Step ${step} must be checked in all six cases with the reviewed line`);
+  if (step === '07b-space-retry-failed') assert(records.every(record => record.focusedAfterTwoTries === true), 'Try again must keep the focus after each failed try');
 }
 assert(roleRecords.length === 8 && roleRecords.every(check => check.status === 'verified' && check.blockedOperations === 0 && check.failedResponses === 0), 'All four roles must have signed in on PC and phone');
 assert.deepEqual(roleRecords.map(check => `${check.device}/${check.role}`).sort(), ['desktop', 'phone'].flatMap(device => ['admin', 'parent', 'student', 'teacher'].map(role => `${device}/${role}`)).sort(), 'Role checks must cover each role on PC and phone');
@@ -170,7 +184,7 @@ try {
   }
   const response = await page.goto(`${gallery}index.html`); assert(response.status() === 200, 'Updated pack index must be served');
   assert(await page.locator('#auth-signout-handoff a[href="accounts.html"]').isVisible(), 'The index must link its account card at the top');
-  assert((await page.locator('section img').count()) === 30, 'The index must show all 30 pictures');
+  assert((await page.locator('section img').count()) === 54, 'The index must show all 54 pictures');
   await context.close();
 } finally { await browser.close(); }
 
