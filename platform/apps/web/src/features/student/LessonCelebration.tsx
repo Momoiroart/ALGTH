@@ -3,11 +3,10 @@
 // The sentence stays in ONE inline span: the banner is a flex row, and a bare name span would become its own
 // flex item (gap on both sides of the name, the space before the XP trimmed).
 // The next step (the Owner's finding on the preview, 2 Oct): "Next lesson →" opens the next open lesson of the same
-// course (finishNext); with none open, a line saying more lessons are coming (a lesson is still locked) or that every
-// open lesson is finished, and "Back to my lessons". Either is the primary action; the world link stays the secondary
-// one. While the course map is not there yet ('unknown'), only the world link shows, never a wrong next step. The next
-// step arrives after the praise, so the live region is not atomic: the new action is read out on its own, the praise
-// is not read again.
+// course (finishNext); with none open, a line saying more lessons of this course are coming (one is still locked) or
+// that every open lesson of this course is finished, and "Back to my lessons". Either is the primary action; the world
+// link stays the secondary one. The next step arrives after the praise, so the live region is not atomic: the new
+// action is read out on its own, the praise is not read again.
 import { Link } from 'react-router';
 import { CheckCircle2, Star } from 'lucide-react';
 import type { StudentCopy } from '../../i18n/student.en';
@@ -17,16 +16,30 @@ import { LearnerText } from './LearnerText';
 export type Award = { completed: boolean; alreadyCompleted: boolean; xpAwarded: number; totalXp: number; level: number };
 type Next = { next?: FinishNext; classId?: string };
 
+/**
+ * The next step's line and actions. The row of actions keeps its place from the start and stays empty while the map
+ * loads ('pending'), then fills all at once, so nothing moves under a finger (Relief 11:47 P3 #5). When the map cannot
+ * be loaded ('unknown'), it holds the world link alone, as before the next step existed.
+ */
 function NextStep({ t, next = { kind: 'unknown' }, classId = '' }: Next & { t: StudentCopy }) {
-  const end = next.kind === 'waiting' || next.kind === 'allDone';
+  const end = next.kind === 'waiting' || next.kind === 'courseDone';
   return <>
-    {end && <span className="lesson-celebration-note">{next.kind === 'waiting' ? t.nextWaiting : t.allDone}</span>}
-    <span className="lesson-celebration-actions">
+    {end && <span className="lesson-celebration-note">{next.kind === 'waiting' ? t.nextWaiting : t.courseDone}</span>}
+    <span className="lesson-celebration-actions">{next.kind !== 'pending' && <>
       {next.kind === 'next' && <Link className="lesson-next" to={lessonLink(next.lesson.id, classId)}>{t.nextLesson} →</Link>}
       {end && <Link className="lesson-next" to={mapLink(classId)}>{t.backToLessons}</Link>}
       <Link to="/learn/world">{t.visitWorld} →</Link>
-    </span>
+    </>}</span>
   </>;
+}
+
+/**
+ * The same next step where the learner ends up after passing: the players show it under their result (finishSlot),
+ * because POSN scrolls its result into view and a tall sheet leaves the banner above the screen (Relief 11:47 P1).
+ * The banner's live region already reads the step out, so this copy is not a live region.
+ */
+export function LessonNextStep({ t, next, classId }: { t: StudentCopy } & Next) {
+  return <div className="lesson-next-step"><NextStep t={t} next={next} classId={classId}/></div>;
 }
 
 export function LessonCelebration({ award, t, name, next, classId }: { award: Award; t: StudentCopy; name?: string | null } & Next) {

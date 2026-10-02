@@ -1,7 +1,7 @@
 // The POSN written-test player: practise the printed question by hand like the real test (answer box +
 // optional working space), then compare with "Computer's turn", a replay of the real MSVC run.
 // Host contract = the Luau player's (LessonPlaygroundProps without the Luau-only fields) plus `trace`.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
 import { AnswerBox } from './components/AnswerBox.tsx';
 import { CodeView } from './components/CodeView.tsx';
@@ -41,6 +41,8 @@ export interface TracePlaygroundProps {
   onHint?: (value: { count: number; answerRevealed: boolean }) => void;
   onRun?: (evidence: LearningEvidence<TraceResult>) => Promise<void> | void;
   onComplete?: (evidence: LearningEvidence<TraceResult>) => Promise<void> | void;
+  /** The app's next step after the lesson is finished, shown under the passed result, where hand-in brings the learner. */
+  finishSlot?: ReactNode;
 }
 
 export function TracePlayground(props: TracePlaygroundProps) {
@@ -234,7 +236,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               onHandIn={skip => void handIn(skip)} onChoosePrediction={() => predictRef.current?.focus()}/>
             {attempts > 0 && sheet.last && lastMarks && (
               <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper} unlocked={unlocked} diffRef={diffRef} onUnlock={unlockDifference}
-                checks={checks.map((check, i) => ({ label: checkLabel(check)[locale], passed: lastMarks[i] }))} lessonPassed={passed}
+                checks={checks.map((check, i) => ({ label: checkLabel(check)[locale], passed: lastMarks[i] }))} lessonPassed={passed} finish={props.finishSlot}
                 onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
             )}
             <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintRounds={hintRounds} mine={mine} workedRef={workedRef}

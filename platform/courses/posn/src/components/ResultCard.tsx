@@ -1,7 +1,7 @@
 // The marked hand-in: one heading (focused, so it is announced once), the checks in words and icons,
 // and, when not yet right, where the paper and the computer first differ. Seeing that costs hint 1
 // (Owner, 28 Sep): until a hint is used the card offers it with its cost instead.
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { ArrowDown, Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
 import { fill, isCharVar, quoteIf, type Pause } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
@@ -23,13 +23,15 @@ export function diffText(ctx: Ctx, pause: NonNullable<Pause>, limit: number): st
   }
 }
 
-export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, unlocked, diffRef, lessonPassed, onUnlock, onWatch, onGoTo, onWatchAll, onRecap }: {
+export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, unlocked, diffRef, lessonPassed, finish, onUnlock, onWatch, onGoTo, onWatchAll, onRecap }: {
   ctx: Ctx; attempts: number; answer: string; checks: { label: string; passed: boolean }[]; headingRef: RefObject<HTMLHeadingElement | null>;
   paper: { limit: number; pause: Pause } | null;
   /** Hint 1 (or more) is used: the first difference is shown. */
   unlocked: boolean; diffRef: RefObject<HTMLHeadingElement | null>;
   /** The lesson is passed: the full replay and the recap are offered here too, not only at the bottom. */
   lessonPassed: boolean;
+  /** The app's next step (finishSlot), under the passed result: a hand-in focuses this card's heading and scrolls it into view. */
+  finish?: ReactNode;
   onUnlock: () => void; onWatch: () => void; onGoTo: () => void; onWatchAll: () => void; onRecap: () => void;
 }) {
   const { id, t, lesson } = ctx; const passed = checks.every(check => check.passed);
@@ -78,6 +80,7 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
           <a className="trace-link" href={`#${id}-explain`} onClick={event => { event.preventDefault(); onRecap(); }}><ArrowDown size={18} aria-hidden="true"/>{t.seeRecap}</a>
         </div>
       )}
+      {lessonPassed && finish}
     </section>
   );
 }

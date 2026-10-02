@@ -7,7 +7,7 @@ import { ThemePreferences } from '../shell/ThemePreferences';
 import { Avatar } from './Avatar';
 import { LearnerText } from './LearnerText';
 import { Onboarding } from './Onboarding';
-import { countLessons, finishedLessons, learnsElsewhere, lessonLink, mapLink, nextLesson, upcomingPath, useCourseMap, type CourseMap, type LessonState, type MapLesson } from './courseMap';
+import { countLessons, finishedLessons, learnsElsewhere, lessonLink, mapLink, nextLesson, upcomingPath, useCourseMap, withClass, type CourseMap, type LessonState, type MapLesson } from './courseMap';
 import { EmptyCourseMap, LearnsElsewhere } from './LearnsElsewhere';
 import { useStudentCopy } from './copy';
 import { levelFor, useHighlights, XP_PER_LEVEL, type Highlights } from './highlights';
@@ -43,7 +43,7 @@ function CourseMapView() {
   if (learnsElsewhere(map)) return <LearnsElsewhere t={t}/>;
   const picked = params.get('class') ?? '';
   const classId = map.classes.length > 1 && map.classes.some(item => item.id === picked) ? picked : '';
-  const pickClass = (id: string) => setParams(current => { const query = new URLSearchParams(current); if (id) query.set('class', id); else query.delete('class'); return query; }, { replace: true });
+  const pickClass = (id: string) => setParams(current => withClass(current, id), { replace: true });
   const courseIds = classId ? map.classes.find(item => item.id === classId)?.courseIds ?? [] : map.courses.map(course => course.id);
   const modules = map.modules.filter(module => courseIds.includes(module.courseId));
   const moduleId = params.get('unit') ?? '';

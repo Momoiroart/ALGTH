@@ -189,3 +189,19 @@ describe('the learner’s display name (Thai direct address)', () => {
     expect(words.filter(word => !['MSVC', 'theory', 'pdf', 'Microsoft', 'C', 'XP'].includes(word))).toEqual([]);
   });
 });
+
+// Relief's 2 Oct 11:47 review, P1: a hand-in focuses the result heading and scrolls the result card into view, so the
+// app's next step (finishSlot) is shown in that card, under the replay and recap row, once the lesson is passed.
+describe('the app’s next step under a passed result', () => {
+  const finishSlot = createElement('p', { className: 'synthetic-next-step' }, 'Next lesson (synthetic)');
+  const card = (html: string) => html.match(/<section class="trace-result"[\s\S]*?<\/section>/)?.[0] ?? '';
+  it('shows it inside the result card, after the replay and recap row, once the lesson is passed', () => {
+    const result = card(render({ initialCompleted: true, initialAttempts: 1, initialCode: serializeWorksheet(slip), finishSlot }));
+    expect(result).toContain('<p class="synthetic-next-step">Next lesson (synthetic)</p>');
+    expect(result.indexOf('synthetic-next-step')).toBeGreaterThan(result.indexOf('class="trace-row"'));
+  });
+  it('not under a result while the lesson is not passed, and nothing extra without a slot', () => {
+    expect(render({ initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(slip), finishSlot })).not.toContain('synthetic-next-step');
+    expect(card(render({ initialCompleted: true, initialAttempts: 1, initialCode: serializeWorksheet(slip) }))).not.toContain('synthetic-next-step');
+  });
+});
