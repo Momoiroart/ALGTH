@@ -345,7 +345,7 @@ for (const locale of ['th', 'en'] as const) test(`sign-in and opening failures: 
   evidence('failure-checks.jsonl', { project: info.project.name, locale, step: '06b-signin-half', text: copy.network, path: '/login' });
   await capture(page, info, { id: `06b-signin-half-${locale}`, fullPage: false,
     title: `${language}: the password is accepted, but the account cannot be opened`,
-    check: `Location: the same form submitted again; the sign-in is accepted, but the reads of the person's profile and roles get no answer. Expected: “${copy.network}” under the form (before 9ea3352 the button went back to “${copy.signIn}” with no message). ${failureScope}` });
+    check: `Location: the same form submitted again; the sign-in is accepted, but the reads of the person's profile and roles get no answer. Inspect: the line under the form. Expected: “${copy.network}” under the form (before 9ea3352 the button went back to “${copy.signIn}” with no message). ${failureScope}` });
   await page.unroute(isSpaceRead);
   // This tab holds a session now: sign out through the app before the next step. (The form keeps the last attempt's
   // line after that Sign out, so a fresh /login follows before the sign-in page is checked; recorded as a P3.)
@@ -371,7 +371,7 @@ for (const locale of ['th', 'en'] as const) test(`sign-in and opening failures: 
   evidence('failure-checks.jsonl', { project: info.project.name, locale, step: '07a-space-failed', text: copy.network, path: new URL(page.url()).pathname });
   await capture(page, info, { id: `07a-space-failed-${locale}`, fullPage: false,
     title: `${language}: the teacher's space could not be opened`,
-    check: `Location: teacher signed in, then the page reloaded while the profile and role reads get no answer. Expected: “${copy.network}” and the button “${copy.retry}”. ${failureScope}` });
+    check: `Location: teacher signed in, then the page reloaded while the profile and role reads get no answer. Inspect: the message and the button in the page's centre. Expected: “${copy.network}” and the button “${copy.retry}”. ${failureScope}` });
 
   // 07b. A failed Try again, pressed with the keyboard: the button keeps the focus, and the failure is said anew.
   guard.phase = '07b a failed Try again';
@@ -386,7 +386,7 @@ for (const locale of ['th', 'en'] as const) test(`sign-in and opening failures: 
   evidence('failure-checks.jsonl', { project: info.project.name, locale, step: '07b-space-retry-failed', text: copy.signOutRetry, focusedAfterTwoTries: true });
   await capture(page, info, { id: `07b-space-retry-failed-${locale}`, fullPage: false,
     title: `${language}: Try again failed twice; the focus stays on it`,
-    check: `Location: the same view; “${copy.retry}” focused and pressed twice with Enter while the reads still get no answer. Expected: “${copy.signOutRetry}” (said again after each failed try) and the focus ring still on “${copy.retry}” (checked after each press). ${failureScope}` });
+    check: `Location: the same view; “${copy.retry}” focused and pressed twice with Enter while the reads still get no answer. Inspect: the message and the focus ring on the button. Expected: “${copy.signOutRetry}” (said again after each failed try) and the focus ring still on “${copy.retry}” (checked after each press). ${failureScope}` });
 
   // Back to normal: the reads answer again; reload, then sign out through the app.
   await page.unroute(isSpaceRead);

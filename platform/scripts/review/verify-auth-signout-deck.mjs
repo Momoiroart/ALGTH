@@ -82,7 +82,7 @@ const gallery = `http://127.0.0.1:5181/${encodeURIComponent(pack)}/`;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const imageChecks = [], hashes = new Set();
 for (const entry of manifest) {
-  const [, project, id, locale] = /^(desktop|tablet|phone)\/(\d\d-[a-z-]+)-(th|en)\.png$/.exec(entry.file) ?? [];
+  const [, project, id, locale] = /^(desktop|tablet|phone)\/(\d\d[a-z]?-[a-z-]+)-(th|en)\.png$/.exec(entry.file) ?? [];
   assert(project === entry.project && ids.includes(id) && entry.id === `${id}-${locale}`, 'Capture path, project and id must agree');
   assert(entry.fullPage === false, 'Every picture must be a viewport image (fullPage false)');
   for (const part of ['Location:', 'Inspect:', 'Expected:', 'Evidence scope:']) assert(entry.check.includes(part), `Every check must say ${part}`);
