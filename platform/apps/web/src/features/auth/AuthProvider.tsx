@@ -100,6 +100,16 @@ export function signOutOutcome(failed: boolean, stillSignedInHere: boolean): 'si
   return stillSignedInHere ? 'retry' : 'signedOutOffline';
 }
 /**
+ * Why a sign-in failed, in the sign-in page's words (Relief's 2 Oct 03:38 review: a network failure read as a wrong
+ * password). 429: too many tries from this device. Any other 4xx is the server's answer about the account or password.
+ * No answer at all (auth-js reports status 0, and turns 502, 503 and 504 into the same retryable fetch error), another
+ * 5xx or no status is the connection or the server, not the person's typing.
+ */
+export function signInFailure(status: number | undefined): 'busy' | 'invalid' | 'network' {
+  if (status === 429) return 'busy';
+  return status !== undefined && status >= 400 && status < 500 ? 'invalid' : 'network';
+}
+/**
  * After a failed profile load. A reload of the same signed-in user keeps what is on screen (RLS stays authoritative,
  * and the next focus or sign-in reloads again), so a short outage right after saving never replaces a confirmation
  * with the error view. Only a first load, or another user's, shows the error.
@@ -143,14 +153,16 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
   // the sign-in page until the next sign-in.
   const [signOutNotice, setSignOutNotice] = useState<'offline' | null>(null);
   const generation = useRef(0);
-  const load = useCallback(async (session: Session | null) => {
+  // Says whether the person's space is there afterwards: false only when this load's own read failed (a newer load
+  // answers for itself). signIn uses it; the other callers ignore it.
+  const load = useCallback(async (session: Session | null): Promise<boolean> => {
     const ticket = ++generation.current;
     // Someone is signed in again (this tab or another): the offline sign-out notice is over (Relief's 01:39 P3 #1).
     if (session) setSignOutNotice(null);
     // The staff page's memory of an unconfirmed change belongs to the person signed in: gone at sign-out, and never
     // handed to another person's session (review of 31f699e).
     forgetOwnPasswordMemory(session?.user.id ?? null);
-    if (!session) { setOwnPasswordDone(null); setState({ ...empty, status: 'ready' }); return; }
+    if (!session) { setOwnPasswordDone(null); setState({ ...empty, status: 'ready' }); return true; }
     // Reloading the same signed-in user (after saving settings) keeps the page on screen; only a new
     // or different session starts from a loading state.
     setState(current => (current.status === 'ready' && current.session?.user.id === session.user.id ? { ...current, session } : { ...empty, session, status: 'loading' }));
@@ -170,7 +182,11 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
         if (result.data?.org_id === profile?.org_id) student = result.data as StudentProfile;
       }
       if (generation.current === ticket) { setPasswordChangeAvailable(profileResult.flagColumn); setState({ session, profile, roles, student, status: 'ready' }); }
-    } catch { if (generation.current === ticket) setState(current => afterFailedLoad(current, session)); }
+      return true;
+    } catch {
+      if (generation.current !== ticket) return true;
+      setState(current => afterFailedLoad(current, session)); return false;
+    }
   }, []);
   const refresh = useCallback(async () => { const client = await getSupabaseClient(); const { data, error } = await client.auth.getSession(); if (error) throw error; await load(data.session); }, [load]);
   useEffect(() => {
@@ -192,9 +208,11 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     const email = kind === 'student' ? `${normalized}@students.algorithmics.invalid` : normalized;
     const client = await getSupabaseClient();
     const { data, error } = await client.auth.signInWithPassword({ email, password });
-    // 429 = too many sign-in tries from this device: not a wrong password, so say so.
-    if (error) throw new Error(error.status === 429 ? 'busy' : 'invalid');
-    await load(data.session);
+    // Too many tries from this device, or no answer from the server, is not a wrong password: say which (signInFailure).
+    if (error) throw new Error(signInFailure(error.status));
+    // The password was accepted, but the person's space could not be read (a 503 at class start, or Wi-Fi dropping
+    // between the token and the profile reads): say "We could not connect" instead of nothing (Relief's 15:37 P2 #2).
+    if (!(await load(data.session))) throw new Error('network');
   };
   const signOut = async () => {
     await flushPendingSaves(); const client = await getSupabaseClient(); const { error } = await client.auth.signOut();

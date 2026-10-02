@@ -69,4 +69,10 @@ describe('the login page', () => {
     expect(read('./RoleGate.tsx')).toContain('{failed && <p role="alert">{t.signOutRetry}</p>}');
     expect(read('./LoginPage.tsx')).toContain('<SignOutNotice notice={auth.signOutNotice} text={t.signedOutOffline}/>');
   });
+  it('a sign-in that got no answer says "We could not connect" (Relief 03:38): the form says t.network for every error but invalid and busy', () => {
+    // The provider now throws 'network' for no answer or a server error (signInFailure; AuthProvider.state.test.ts).
+    const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+    expect(read('./LoginPage.tsx')).toContain("setError(e instanceof Error && e.message === 'invalid' ? t.invalid : e instanceof Error && e.message === 'busy' ? t.tooMany : t.network);");
+    expect([authEn.network, authTh.network]).toEqual(['We could not connect. Please try again.', 'ยังเชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง']);
+  });
 });

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
-import { heldWhileSaving, orderedRoles, selectProfile, signOutOutcome, type Role } from './AuthProvider';
+import { heldWhileSaving, orderedRoles, selectProfile, signInFailure, signOutOutcome, type Role } from './AuthProvider';
 
 // Relief's 08:05 review, P2 #2: a web build that reaches a database without migration 20260930050000 (the demo stack
 // before W4, or a web deploy before the migration push) must still sign everyone in. Synthetic values only.
@@ -79,5 +79,15 @@ describe('what a Sign out did (Relief 2 Oct 01:00 P3 #2)', () => {
     expect(signOutOutcome(false, true), 'success is success').toBe('signedOut');
     expect(signOutOutcome(true, false), 'auth-js already cleared this device').toBe('signedOutOffline');
     expect(signOutOutcome(true, true), 'nothing changed here: try again').toBe('retry');
+  });
+});
+
+describe('why a sign-in failed (Relief 2 Oct 03:38: a network failure read as a wrong password)', () => {
+  it('too many tries is busy; the server’s other 4xx answers are about the account or password', () => {
+    expect(signInFailure(429)).toBe('busy');
+    for (const status of [400, 401, 403, 404, 422, 499]) expect(signInFailure(status), String(status)).toBe('invalid');
+  });
+  it('no answer (auth-js status 0), a 5xx or no status is the connection or the server, never the person’s typing', () => {
+    for (const status of [0, 500, 502, 503, 504, 599, 399, undefined]) expect(signInFailure(status), String(status)).toBe('network');
   });
 });
