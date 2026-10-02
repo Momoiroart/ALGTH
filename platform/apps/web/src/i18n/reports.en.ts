@@ -1,7 +1,9 @@
 export const reportsEn = {
   selectClass: '1. Choose a class', selectDay: '2. Pick a teaching day', selectSession: '3. Write your report',
   classPrompt: 'Choose a class to start', allClasses: 'All classes', historyClass: 'Historical report',
-  pastHelp: 'Every past class you still need to report is on the calendar. Drafts and returned reports can be edited and submitted again.',
+  pastHelp: 'Classes that have started and still need a report are on the calendar. Save a draft during class; submit after it ends.',
+  reportEndWait: 'Submit or approve from {time} (Bangkok time). You can save a draft during class.',
+  reportEndUnknown: 'The meeting end time is unavailable. Refresh before submitting or approving.',
   noDay: 'No reportable session on this day. Pick a marked day or another month.', noReports: 'No reports yet.',
   reports: 'Reports by class', reportsCount: 'Reports', waiting: 'Waiting for approval', changes: 'Returned for changes',
   reviewingClass: 'Reviewing submitted reports for', showAllSubmitted: 'Show all submitted reports',

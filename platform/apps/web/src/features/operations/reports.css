@@ -64,6 +64,7 @@
 .report-notice a:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; border-radius: 2px; }
 .ops-badge[data-status='cancelled-history'] { background: var(--color-background); color: var(--color-muted); border: 1px solid var(--color-border); }
 .ops-toolbar > .report-no-pay { flex-basis: 100%; margin: 0; }
+.ops-toolbar > .report-end-wait { flex-basis: 100%; margin: 0; }
 .report-dialog { --report-error: #b3261e; }
 :root[data-theme='dark'] .report-dialog { --report-error: #ffb4ab; }
 .report-custom-form [aria-invalid='true'] { border: 2px solid var(--report-error); }

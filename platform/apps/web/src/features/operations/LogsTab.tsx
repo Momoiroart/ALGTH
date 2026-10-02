@@ -10,6 +10,7 @@ import { reportsTh } from '../../i18n/reports.th';
 import { attendanceRows, reportableSessions, reportComments, hasNoPayTemplate, urgentClassError, reportDisplayStatus } from './reportModel';
 import { addReportSelection, reportSelection } from './reportSelectionModel';
 import { SessionCalendar } from './SessionCalendar';
+import { reportEndState, useReportEnd } from './reportEnd';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import './reports.css';
 
@@ -169,10 +170,13 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const [open, setOpen] = useState(initiallyOpen);
   const ids = useId();
+  const end = useReportEnd(session.ends_at);
+  const endHelp = end.endsAt === null ? reportCopy.reportEndUnknown : reportCopy.reportEndWait.replace('{time}', formatBangkok(session.ends_at, auth.locale));
   // R10: each pupil's comment, staff-only; the saved one is the starting text.
   const commentOf = (studentId: string) => String(data.attendance.find(a => a.log_id === existing?.id && a.student_id === studentId)?.comment ?? '');
 
   async function save(form: HTMLFormElement, submit: boolean) {
+    if (submit && !reportEndState(session.ends_at).ended) return;
     const f = new FormData(form);
     const attendance = attendanceRows(roster, f);
     const lessons = String(f.get('lessons') || '').split(/[,\s]+/).map((x) => x.trim()).filter(Boolean);
@@ -214,7 +218,8 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
         <label className="ops-field">{copy.note}<textarea name="note" rows={3} maxLength={4000} defaultValue={existing?.note} /></label>
         <div className="ops-toolbar">
           <button name="action" value="draft">{copy.saveDraft}</button>
-          <button name="action" value="submit" className="primary">{copy.submit}</button>
+          <button name="action" value="submit" className="primary" disabled={!end.ended} aria-describedby={!end.ended ? `${ids}-end-help` : undefined}>{copy.submit}</button>
+          {!end.ended && <p id={`${ids}-end-help`} className="report-notice report-end-wait" role="status">{endHelp}</p>}
           {onRemove && <button type="button" className="report-remove" onClick={onRemove}>{removeLabel}</button>}
           {canWithdraw && <button type="button" className="report-withdraw" onClick={() => {
             if (!confirmWithdraw) { setConfirmWithdraw(true); return; }
@@ -226,10 +231,12 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   );
 }
 
-function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
+export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
   const auth = useAuth();
   const copy = useOpsCopy();
   const s = data.sessions.find((x) => x.id === log.session_id);
+  const end = useReportEnd(s?.ends_at);
+  const endId = useId();
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const evidence = useQuery({
     queryKey: ['evidence', log.id, log.updated_at],
@@ -259,7 +266,9 @@ function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
       </div>
       <div className="ops-toolbar">
         {s && hasNoPayTemplate(s) && <p className="report-notice report-no-pay">{reportCopy.customNoPay}</p>}
-        <button className="primary" type="button" onClick={() => void run(() => rpc('review_teaching_log', { p_log: log.id, p_approve: true }))}>{copy.approve}</button>
+        {!end.ended && <p id={endId} className="report-notice report-end-wait" role="status">{end.endsAt === null ? reportCopy.reportEndUnknown : reportCopy.reportEndWait.replace('{time}', formatBangkok(s!.ends_at, auth.locale))}</p>}
+        <button className="primary" type="button" disabled={!end.ended} aria-describedby={!end.ended ? endId : undefined}
+          onClick={() => { if (reportEndState(s?.ends_at).ended) void run(() => rpc('review_teaching_log', { p_log: log.id, p_approve: true })); }}>{copy.approve}</button>
         <button type="button" onClick={() => {
           const reason = window.prompt(copy.rejectReason);
           if (reason?.trim()) void run(() => rpc('review_teaching_log', { p_log: log.id, p_approve: false, p_reason: reason.trim() }));

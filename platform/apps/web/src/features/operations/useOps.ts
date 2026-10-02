@@ -130,6 +130,7 @@ export function useOpsAction(refetch: () => unknown) {
 /** A friendly message for a failed write, chosen by its code (7.6); the server's own text is never shown. */
 export function friendlyError(error: unknown, copy: OpsCopy): string {
   const code = (error as { code?: unknown } | null)?.code, message = (error as { message?: unknown } | null)?.message;
+  if (code === 'P0001' && message === 'Session has not ended') return copy.errors.sessionNotEnded;
   if (message === 'Class learns on another platform' || code === 'class_external_platform') return copy.errors.otherPlatform;
   if (message === 'Class teacher not allowed') return copy.errors.teacherNotAllowed;
   switch (code) {
