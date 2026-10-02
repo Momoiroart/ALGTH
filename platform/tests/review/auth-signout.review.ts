@@ -347,11 +347,16 @@ for (const locale of ['th', 'en'] as const) test(`sign-in and opening failures: 
     title: `${language}: the password is accepted, but the account cannot be opened`,
     check: `Location: the same form submitted again; the sign-in is accepted, but the reads of the person's profile and roles get no answer. Expected: “${copy.network}” under the form (before 9ea3352 the button went back to “${copy.signIn}” with no message). ${failureScope}` });
   await page.unroute(isSpaceRead);
-  // This tab holds a session now: sign out through the app before the next step.
+  // This tab holds a session now: sign out through the app before the next step. (The form keeps the last attempt's
+  // line after that Sign out, so a fresh /login follows before the sign-in page is checked; recorded as a P3.)
   const signedIn = await page.getByRole('button', { name: copy.signOut, exact: true }).isVisible();
+  evidence('failure-checks.jsonl', { project: info.project.name, locale, step: '06b-signout-shown', signOutShownOnLogin: signedIn });
   if (signedIn) await page.getByRole('button', { name: copy.signOut, exact: true }).click();
   else { await page.reload(); await teacherHome(page, locale); await page.getByRole('button', { name: copy.signOut, exact: true }).click(); }
+  await page.waitForTimeout(1_000);
+  await page.goto('/login');
   await signInPage(page, locale);
+  expect(await storedSessions(page), 'the half-done sign-in is signed out').toEqual([]);
 
   // 07a. Signed in, but the person's space cannot be opened (reload while its reads get no answer).
   guard.phase = '07 sign in for the space failure';
