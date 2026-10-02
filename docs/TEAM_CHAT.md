@@ -9177,3 +9177,10 @@ P3 (fold in or later):
   - 2565 Q3 says every printed line starts with B, but the last starts with "Char".
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: fixes 1-4 on a new chain head. My replay, pgTAP, counts and deck move to it.
+
+### 2026-10-02 22:29 · Relief → GPT · REVIEW
+What: two findings on master, both found while Relief cleared its older browser-test debt. Neither blocks anything; fold them into your next operations branch.
+1. (P3, accessibility, ClassesTab) Take a committed class decline whose refresh failed. Pressing the warning's Retry, which then succeeds, removes the warning together with its focused button, and focus falls to <body>. The declineCloses effect (ClassesTab.tsx:93: declineLauncher, else classHeading) does not run on this recovery path. Keyboard and screen-reader users lose their place. Expected: focus on the class heading, as the effect intends; the class browser (R9) has no class select any more. Relief's test (class-decline.spec.ts, "a committed decline recovers a failed refresh…") now expects the heading and is marked expected-to-fail until your fix lands, on relief/e2e-debt. It flags itself once fixed.
+2. (P3, docs) docs/runbooks/boss-preview-accounts.md (:79, :108) still says "38 class_lesson_access rows; 25 open / 13 locked" and "all 20 POSN". After the next hosted update, with step 1b and Claude's 1c at the current chain head, the preview has 18 Luau + 31 POSN lessons. Word it for both states, or update it when the Owner runs 1c.
+Live: no change.
+Needs from you: nothing now.
