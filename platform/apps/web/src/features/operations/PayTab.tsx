@@ -3,16 +3,19 @@ import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { formatBangkok } from './domain';
-import { rpc, useOpsCopy, type OpsData } from './useOps';
+import { rpc, useOpsCopy, type OpsData, type Row, type ActionOptions } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
 import { groupReports, reportDisplayStatus } from './reportModel';
 import { AdminReportVisual, TeacherPayVisual } from './PayVisuals';
 import { payLocksShown } from './classFacts';
 import { PayrollExport } from './PayrollExport';
+import { PayRecalculationDialog, PayComparison } from './PayRecalculationDialog';
+import { payCorrectionEn } from '../../i18n/payCorrection.en';
+import { payCorrectionTh } from '../../i18n/payCorrection.th';
 import './reports.css';
 
-type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string) => Promise<boolean>;
+type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
 type Summary = { start: string; end: string; payday: string; estimated: number; confirmed: number; taught: number; scheduled: number };
 
 export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
@@ -28,6 +31,8 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
     return next;
   });
   const [statusFilter, setStatusFilter] = useState('');
+  const [correcting, setCorrecting] = useState<{ log: Row; context: string } | null>(null);
+  const correctionCopy = auth.locale === 'en' ? payCorrectionEn : payCorrectionTh;
   const visibleLogs = data.teaching_logs.filter(l => admin || l.author_id === auth.session?.user.id);
   const displayStatus = (log: typeof visibleLogs[number]) => reportDisplayStatus(log, data.sessions.find(s => s.id === log.session_id));
   const statusLabels: Record<string, string> = { ...copy.logStatus, 'cancelled-history': reportCopy.cancelledHistory };
@@ -74,17 +79,31 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
               {session && <div><dt>{reportCopy.duration}</dt><dd>{Math.round((new Date(session.ends_at).getTime() - new Date(session.starts_at).getTime()) / 60000)}</dd></div>}
               <div><dt>{copy.payKind}</dt><dd>{session ? copy.payKinds[session.pay_kind as keyof typeof copy.payKinds] : reportCopy.historyClass}</dd></div>
               {log.submitted_at && <div><dt>{reportCopy.submittedAt}</dt><dd>{formatBangkok(log.submitted_at, auth.locale)}</dd></div>}
+              {log.status === 'approved' && log.reviewed_at && <div><dt>{correctionCopy.approvedAt}</dt><dd>{formatBangkok(log.reviewed_at, auth.locale)}</dd></div>}
               <div><dt>{reportCopy.recordedAmount}</dt><dd>{reportDisplayStatus(log, session) === 'cancelled-history' ? reportCopy.cancelledAmount : log.status === 'draft' ? reportCopy.pendingAmount : log.status === 'submitted' ? reportCopy.waiting : log.status === 'rejected' ? reportCopy.changes : log.status === 'imported' ? reportCopy.historyAmount : log.payable ? money.format(Number(log.pay_amount || 0)) : `${copy.notPayable}: ${(log.pay_detail?.reasons ?? []).map((r: string) => copy.reasons[r] ?? r).join(', ')}`}</dd></div>
             </dl>
             {(log.english || log.is_ta) && <p>{[log.english && copy.english, log.is_ta && copy.ta].filter(Boolean).join(' / ')}</p>}
             <p className="ops-muted">{copy.note}: {log.note || reportCopy.noNote}</p>
             {log.review_reason && <p className="ops-flag">{copy.reason}: {log.review_reason}</p>}
+            {admin && log.status === 'approved' && session && log.author_id !== auth.session?.user.id && <button type="button" className="pay-correction-open"
+              onClick={() => setCorrecting({ log, context: `${group.name} · ${name(log.author_id)} · ${formatBangkok(session.starts_at, auth.locale)}` })}>{correctionCopy.action}</button>}
+            {admin && data.audit_log.some(a => a.action === 'teaching_log.pay_recalculated' && a.entity_id === log.id) && <details className="pay-correction-history">
+              <summary>{correctionCopy.history}</summary><p className="ops-muted">{correctionCopy.auditNote}</p>
+              <ol>{data.audit_log.filter(a => a.action === 'teaching_log.pay_recalculated' && a.entity_id === log.id).map(a => <li key={a.id}>
+                <strong>{formatBangkok(a.created_at, auth.locale)} · {name(a.actor_id)}</strong>
+                <p>{correctionCopy.recordedReason}: {a.detail?.reason}</p>
+                {a.detail?.before && a.detail?.after && <PayComparison before={a.detail.before} after={a.detail.after} locale={auth.locale} copy={correctionCopy} />}
+              </li>)}</ol>
+            </details>}
             {reportDisplayStatus(log, session) === 'cancelled-history'
               ? <p className="ops-muted">{reportCopy.cancelledReportHelp}</p>
               : log.status === 'rejected' && <p className="ops-muted">{reportCopy.resubmitHelp}</p>}
           </article>)}
         </details>)}
       </div>
+
+      {admin && correcting && <PayRecalculationDialog key={correcting.log.id} logId={correcting.log.id} context={correcting.context}
+        locale={auth.locale} run={run} onClose={() => setCorrecting(null)} />}
 
       <h2>{copy.rates}</h2>
       <div className="ops-scroll" tabIndex={0} role="region" aria-label={copy.rates}>

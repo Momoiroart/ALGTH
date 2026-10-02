@@ -1,0 +1,18 @@
+.pay-correction { width: min(680px, calc(100vw - 32px)); }
+.pay-correction-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.pay-correction-comparison section { min-width: 0; padding: 16px; border: 1px solid var(--color-border); border-radius: 16px; }
+.pay-correction-comparison section:last-child { background: var(--color-primary-soft); }
+.pay-correction-comparison h3 { margin: 0 0 8px; font-size: 16px; }
+.pay-correction-comparison strong { font-size: 24px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pay-correction-comparison p { margin: 6px 0; }
+.pay-correction-comparison ul { padding-inline-start: 20px; margin: 8px 0 0; }
+.pay-correction p, .pay-correction li { overflow-wrap: anywhere; }
+.pay-correction label { display: block; font-weight: 600; margin-bottom: 6px; }
+.pay-correction textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 12px; border-radius: 12px; border: 1px solid var(--color-border); background: var(--color-surface); color: inherit; }
+.pay-correction textarea:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.pay-correction .ops-toolbar { display: flex; justify-content: end; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.pay-correction button, .pay-correction-open { min-height: 44px; }
+.pay-correction button:disabled { opacity: .5; cursor: not-allowed; }
+.pay-correction-history > summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
+.pay-correction-history li { padding-block: 8px; overflow-wrap: anywhere; }
+@media (max-width: 479px) { .pay-correction-comparison { grid-template-columns: minmax(0, 1fr); } .pay-correction .ops-toolbar button { flex: 1 1 140px; } }
