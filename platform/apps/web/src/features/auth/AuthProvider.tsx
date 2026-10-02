@@ -77,7 +77,7 @@ type AuthContextValue = State & {
   locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>;
   changeFirstPassword: (password: string) => Promise<void>; changeOwnPassword: (current: string, password: string, plan?: OwnPasswordPlan) => Promise<OwnPasswordResult>;
   passwordSaving: boolean; passwordSavingForced: boolean; passwordChangeAvailable: boolean; ownPasswordDone: OwnPasswordDone | null; ownPasswordDoneSeen: (done: OwnPasswordDone) => void;
-  /** 'offline': the last Sign out ended this device's session, but the server could not be reached (signOutOutcome). */
+  /** 'offline': the last Sign out ended this device's session, but its request to end the account's sessions failed (signOutOutcome). */
   signOutNotice?: 'offline' | null;
 };
 const Context = createContext<AuthContextValue | null>(null);
@@ -89,7 +89,7 @@ const roleOrder: readonly Role[] = ['admin', 'teacher', 'parent', 'student'];
 export function orderedRoles(roles: readonly Role[]): Role[] { return roleOrder.filter(role => roles.includes(role)); }
 /**
  * What a Sign out did (Relief's 2 Oct 01:00 P3 #2). When POST /logout fails, auth-js 2.117.2 still removes this device's
- * session and announces SIGNED_OUT, so the sign-out happened here and only the server could not be reached: that is
+ * session and announces SIGNED_OUT, so the sign-out happened here and only the request to end the sessions failed: that is
  * said on the sign-in page, which outlives the account controls the error used to be thrown to (they are gone by then).
  * But with an expired access token auth-js only tries the refresh and sends no /logout, and keeps the session stored;
  * getSession() then answers no session WITH an error. So a read that fails counts as still signed in here (Relief's
@@ -139,7 +139,7 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
   const [passwordChangeAvailable, setPasswordChangeAvailable] = useState(true);
   // A confirmed change that no page has shown yet (see OwnPasswordDone).
   const [ownPasswordDone, setOwnPasswordDone] = useState<OwnPasswordDone | null>(null);
-  // Set by a Sign out that ended this device's session while the server could not be reached (signOutOutcome); shown by
+  // Set by a Sign out that ended this device's session while its request to end the sessions failed (signOutOutcome); shown by
   // the sign-in page until the next sign-in.
   const [signOutNotice, setSignOutNotice] = useState<'offline' | null>(null);
   const generation = useRef(0);

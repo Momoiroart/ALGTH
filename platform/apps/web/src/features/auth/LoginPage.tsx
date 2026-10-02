@@ -9,9 +9,16 @@ import './auth.css';
  * The offline sign-out notice (Relief's 01:00 P3 #2): its live region is on the page from the start, empty, and the text
  * is set after mount, so screen readers announce it (a region inserted already filled may not be read; 01:39 P3 #4).
  */
+export const SIGN_OUT_NOTICE_DELAY_MS = 250;
 export function SignOutNotice({ notice, text }: { notice: 'offline' | null | undefined; text: string }) {
   const [shown, setShown] = useState('');
-  useEffect(() => { setShown(notice === 'offline' ? text : ''); }, [notice, text]);
+  // Filled a frame plus about 200 ms after the region is on the page (Relief's 03:38 P3 #2): filled within the same
+  // frame, assistive technology may first meet the region already filled and not announce it. Emptied at once.
+  useEffect(() => {
+    if (notice !== 'offline') { setShown(''); return; }
+    const timer = setTimeout(() => setShown(text), SIGN_OUT_NOTICE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [notice, text]);
   return <p className="auth-notice" role="status">{shown}</p>;
 }
 

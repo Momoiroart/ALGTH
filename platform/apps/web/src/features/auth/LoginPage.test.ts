@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as auth from './AuthProvider';
 import { LoginPage } from './LoginPage';
 import { authEn } from '../../i18n/auth.en';
+import { authTh } from '../../i18n/auth.th';
+import { readFileSync } from 'node:fs';
 
 // A <Navigate> renders nothing on the server, so it is replaced by an element that says where it goes.
 vi.mock('react-router', async importOriginal => {
@@ -52,5 +54,18 @@ describe('the login page', () => {
   });
   it('sends an admin who also teaches to the admin space', () => {
     expect(render({ session, profile: profile(false), roles: ['admin', 'teacher'] } as never)).toBe('<test-navigate>/admin</test-navigate>');
+  });
+  it('the sign-out copy, word for word in both languages (Relief 03:38 P3 #3)', () => {
+    expect(authEn.signedOutOffline).toBe('Signed out on this device. Other devices signed in to this account may still be signed in.');
+    expect(authTh.signedOutOffline).toBe('ออกจากระบบบนเครื่องนี้แล้ว อุปกรณ์อื่นที่เข้าสู่ระบบบัญชีนี้ไว้อาจยังอยู่ในระบบ');
+    expect(authEn.signOutRetry).toBe('We could not connect. Please try again in a minute.');
+    expect(authTh.signOutRetry).toBe('ยังเชื่อมต่อไม่ได้ กรุณาลองอีกครั้งในอีกหนึ่งนาที');
+  });
+  it('wiring by source: both failed-Sign-out paths say signOutRetry, and the sign-in page passes the notice and its text (Relief 03:38 P3 #3)', () => {
+    // These spots need a browser to click through; their wiring is pinned by their source (the deck shows them live).
+    const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+    expect(read('../shell/AccountControls.tsx')).toContain('{error && <p role="alert">{t.signOutRetry}</p>}');
+    expect(read('./RoleGate.tsx')).toContain('{failed && <p role="alert">{t.signOutRetry}</p>}');
+    expect(read('./LoginPage.tsx')).toContain('<SignOutNotice notice={auth.signOutNotice} text={t.signedOutOffline}/>');
   });
 });

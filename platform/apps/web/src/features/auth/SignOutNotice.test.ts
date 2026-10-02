@@ -1,7 +1,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SignOutNotice } from './LoginPage';
+import { SIGN_OUT_NOTICE_DELAY_MS, SignOutNotice } from './LoginPage';
 
 // Relief's 2 Oct 01:39 P3 #4 and 02:46 P3 #1: the offline sign-out notice's live region is put on the page EMPTY and
 // filled after mount, so a screen reader announces it (a region inserted already filled may not be read). The web tests
@@ -56,18 +56,25 @@ async function render(notice: 'offline' | null, text = 'Signed out on this devic
   await act(async () => { root!.render(createElement(SignOutNotice, { notice, text })); });
   return container.firstChild!;
 }
+/** Lets the notice's delay pass (Relief's 03:38 P3 #2: filled a frame plus about 200 ms after mount). */
+async function wait(ms: number) { await act(async () => { vi.advanceTimersByTime(ms); }); }
 
 describe('the offline sign-out notice region (Relief 01:39 P3 #4, 02:46 P3 #1)', () => {
   beforeEach(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {} });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     container = new FakeDocument().createElement('div');
     root = createRoot(container as unknown as HTMLElement);
   });
-  afterEach(async () => { await act(async () => { root?.unmount(); }); root = undefined; vi.unstubAllGlobals(); });
+  afterEach(async () => { await act(async () => { root?.unmount(); }); root = undefined; vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-  it('is inserted empty and then filled, so it is announced', async () => {
+  it('is inserted empty, stays empty for the delay, then is filled, so it is announced', async () => {
     const region = await render('offline');
+    expect(region.textContent, 'still empty just before the delay ends').toBe('');
+    await wait(SIGN_OUT_NOTICE_DELAY_MS - 1);
+    expect(region.textContent).toBe('');
+    await wait(1);
     expect(region.nodeName).toBe('P');
     expect(region.attributes.role).toBe('status');
     expect(region.attributes.class ?? region.className, 'React 19 sets class as an attribute').toBe('auth-notice');
@@ -80,9 +87,18 @@ describe('the offline sign-out notice region (Relief 01:39 P3 #4, 02:46 P3 #1)',
     expect(region.attributes.role).toBe('status');
     expect(region.textContent).toBe('');
     region = await render('offline');
+    await wait(SIGN_OUT_NOTICE_DELAY_MS);
     expect(region.textContent).toBe('Signed out on this device. (synthetic)');
     region = await render(null);
-    expect(region.textContent).toBe('');
+    expect(region.textContent, 'emptied at once').toBe('');
     expect(container.inserted, 'the same region throughout, inserted once').toEqual(['']);
+  });
+
+  it('a notice that ends before the delay never fills the region', async () => {
+    const region = await render('offline');
+    await wait(SIGN_OUT_NOTICE_DELAY_MS - 50);
+    await render(null);
+    await wait(100);
+    expect(region.textContent).toBe('');
   });
 });
