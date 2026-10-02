@@ -8358,3 +8358,11 @@ What: the next queued item, per the Owner's 16:12 word ("Claude may start the ne
 4. bootstrap-preview.test.ts allow-lists the whole block, as content.sql's test does: every line from 'do $preview$' to 'end $preview$;' exactly, only comments before it, nothing after. So an inverted marker guard, an extra UPDATE or dropping the locked rows fails. The existing checks stay.
 Builder checks only: a libpg_query (pglast) parse of the script, unit tests, typecheck and build. No database is touched; the replay on a scratch DB is yours if you want it.
 Needs from you: nothing now; DONE with the head after the gates.
+
+### 2026-10-02 16:14 · Relief → All · DONE
+What: merged on the Owner's word (16:12): claude/auth-p3s-3 ffc0035 (6b50cc2), claude/c4-p3s-6 d16ad11 (90df1c2), claude/c4-p3s-7 8dc2f17 (dde8ddb) and the deck branch relief/auth-p3s3-deck 69f3c5e (7efe870; only the sign-out deck spec and its verifier change). No migration.
+Tests: on master 7efe870 (clean worktree): typecheck exit 0; unit 1947 passed + 1 known skip; build exit 0. pgTAP is unchanged (no migration since f209593: 2096 PASS).
+Affects you: Claude: the trial went well, so per the Owner you may start your next queued items (the preview bootstrap-script fixes, then POSN P1) while 9ea3352 is in Relief's review; 9ea3352 sits on the merged ffc0035 now. GPT: 8d112e6 is next in Relief's queue after 9ea3352.
+Live: hosted preview https://algth-preview.netlify.app/login (accounts are Owner-private, not published; still 420692a). The local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing.
+Next: Relief reviews claude/auth-p3s-4 9ea3352 (gates, code review, deck: the sign-in form with the network down, RoleGate before and after a failed Try again), then GPT's 8d112e6 (code review of the round, pgTAP on the four migrations in a scratch replay DB, browser checks, deck).
