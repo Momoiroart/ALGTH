@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { lessonSlugs } from './catalog.ts';
 import { concepts, items, papers, playerOf, topics, type Answer, type Kind, type Topic } from './coverage.ts';
-import { counted, DOC_END, DOC_START, marksOf, moduleItems, paperOf, questionDifficulty, questionsOf, renderCoverageTables } from './coverage-doc.ts';
+import {
+  counted, DOC_END, DOC_START, marksOf, moduleItems, paperOf, questionDifficulty, questionsOf, renderCoverageTables, taught,
+} from './coverage-doc.ts';
 import { traceLessons } from './lessons.ts';
 
 const byId = new Map(items.map(item => [item.id, item]));
@@ -129,12 +131,12 @@ describe('items', () => {
     }
     expect(items.filter(item => item.paper === 'midcamp2566').every(item => item.review === 'same')).toBe(true);
   });
-  it('a family has two or more items; a decision always says why, and only a shipped item names a lesson', () => {
+  it('a family has two or more items; a decision or a left-out item always says why, and only a shipped item names a lesson', () => {
     const families = new Map<string, number>();
     for (const item of items) if (item.family) families.set(item.family, (families.get(item.family) ?? 0) + 1);
     for (const [family, size] of families) expect(size, family).toBeGreaterThanOrEqual(2);
     for (const item of items) {
-      if (item.review === 'decision') expect(item.note, item.id).toBeTruthy();
+      if (item.review === 'decision' || item.review === 'excluded') expect(item.note, item.id).toBeTruthy();
       expect(item.review === 'shipped', item.id).toBe(item.lesson !== undefined);
     }
   });
@@ -165,10 +167,20 @@ describe('totals', () => {
   it('pins the counts the doc reports', () => {
     const review = (state: string) => counted.filter(item => item.review === state).length;
     expect(papers.reduce((sum, paper) => sum + questionsOf(paper.id).length, 0)).toBe(121);
-    expect([items.length, items.length - counted.length, counted.length]).toEqual([129, 13, 116]);
-    expect([review('shipped'), review('todo'), review('decision')]).toEqual([20, 80, 16]);
-    const perTopic = topics.map((_, i) => counted.filter(item => item.topic === i + 1).length);
-    expect(perTopic).toEqual([0, 3, 1, 26, 27, 43, 9, 0, 7]);
+    expect([items.length, items.length - counted.length, counted.length, taught.length]).toEqual([129, 13, 116, 107]);
+    expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([20, 87, 0, 9]);
+    const perTopic = topics.map((_, i) => taught.filter(item => item.topic === i + 1).length);
+    expect(perTopic).toEqual([0, 3, 1, 25, 27, 36, 8, 0, 7]);
+  });
+  it('the Owner\'s decisions of 2 Oct: the traces with undefined output are left out, the puzzles are optional practice', () => {
+    const left = counted.filter(item => item.review === 'excluded');
+    expect(left.map(item => item.id).sort()).toEqual([
+      'endcamp2566-q3', 'endcamp2566-q4', 'endcamp2566-q5', 'theory2560-q7', 'theory2561-q4', 'theory2562-q4', 'theory2563-q7', 'theory2565-q4', 'theory2567m-q2',
+    ]);
+    for (const item of left) expect([item.kind, item.note?.startsWith('Undefined behaviour: ')], item.id).toEqual(['trace', true]);
+    for (const item of counted.filter(entry => entry.kind === 'puzzle')) {
+      expect([item.review, item.note?.startsWith('Not C: optional exam practice in module 9 (Owner, 2 Oct).')], item.id).toEqual(['todo', true]);
+    }
   });
 });
 
@@ -179,9 +191,9 @@ describe('docs/posn-coverage.md', () => {
     expect(start).toBeGreaterThan(0);
     expect(doc.slice(start, end + DOC_END.length)).toBe(renderCoverageTables());
   });
-  it('the module lineup lists every counted item exactly once, reading before writing, easy to hard, parts together', () => {
+  it('the module lineup lists every item to teach exactly once, reading before writing, easy to hard, parts together', () => {
     const lineup = topics.flatMap((_, i) => [...moduleItems((i + 1) as Topic, 'read'), ...moduleItems((i + 1) as Topic, 'write')]);
-    expect(lineup.map(item => item.id).sort()).toEqual(counted.map(item => item.id).sort());
+    expect(lineup.map(item => item.id).sort()).toEqual(taught.map(item => item.id).sort());
     for (const [i] of topics.entries()) for (const lane of ['read', 'write'] as const) {
       const list = moduleItems((i + 1) as Topic, lane);
       const levels = list.map(questionDifficulty);

@@ -26,8 +26,8 @@ The ledger is `platform/courses/posn/src/coverage.ts`. The tables at the end are
 ## What the inventory found
 
 1. **The count:** 16 papers in 14 files, with 121 questions and 129 items. A separately answered sub-part is its own item.
-   - 13 items repeat another source, which leaves **116 items to teach**.
-   - Of those, 20 are shipped lessons, 80 can be built as printed, and 16 wait for a decision.
+   - 13 items repeat another source, which leaves 116 items, each counted once.
+   - The Owner left out 9 of them (undefined behaviour; see the decisions below), which leaves **107 items to teach**: 20 shipped lessons and 87 to build.
 
 2. **The photographed file `2566 posncom66.pdf` holds three papers, not one practical paper.** They are the POSN Bangkok centre's 2566:
    - mid-camp theory paper (pages 2-8)
@@ -39,7 +39,7 @@ The ledger is `platform/courses/posn/src/coverage.ts`. The tables at the end are
    - **Q3:** the translation changes the answer. It gives the line's x-intercept where the Thai original gives its y-intercept.
    - **Q8:** the translation leaves the date ambiguous. The Thai original names Thai National Mother's Day.
 
-3. **What the items ask** (each counted once):
+3. **What the items ask** (each counted once, including the 9 traces left out later):
 
    | Kind | Items |
    |---|---|
@@ -53,7 +53,7 @@ The ledger is `platform/courses/posn/src/coverage.ts`. The tables at the end are
 4. **Modules (the Owner's module request, 2 Oct):** each item sits in the highest topic it needs. Each module lists the questions that read code, then the tasks that write it, easy to hard.
    - **Module 1** (variables and input/output) and **module 8** (reusable code) have no items.
    - **Modules 2-3** have 4 items between them: one operators trace and three short programs.
-   - **Most items** sit in loops (26), nested loops and patterns (27), and arrays and strings (43).
+   - **Most items to teach** sit in loops (25), nested loops and patterns (27), and arrays and strings (36).
    - **Why:** the papers assume the basics, so they start at loops.
 
 5. **Families and repeats:**
@@ -64,18 +64,16 @@ The ledger is `platform/courses/posn/src/coverage.ts`. The tables at the end are
    - compiled C, for the traces, as for the shipped lessons
    - a reviewed reference solution with test cases, for each program task
 
-## Decisions for the Owner
+## Owner decisions (2 October, 17:00)
 
-These are needed before P3 builds the items concerned.
+The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER APPROVAL, 17:00).
 
-1. **Undefined behaviour (9 traces):** 2560 Q7, 2561 Q4, 2562 Q4, 2563 Q7, 2565 Q4, 2567m Q2, and end-of-camp 2566 Q3-Q5.
+1. **Undefined behaviour (9 traces): left out.** The items are 2560 Q7, 2561 Q4, 2562 Q4, 2563 Q7, 2565 Q4, 2567m Q2, and end-of-camp 2566 Q3-Q5.
    - **Why:** their printed output depends on the compiler or on memory layout, so there is no single right answer.
-   - **Recommended:** leave them out of the graded course. A later "find the bug" extra could use them, with the problem explained.
-2. **Puzzles with no code (6):** 2564 Q12, 2565 Q10 (= 2567m Q10), 2565 Q11, 2566m Q8, and end-of-camp 2566 Q1-Q2.
-   - **Recommended:** keep them as an optional exam-practice set in module 9, on a simple answer page, because the camp papers include them.
-3. **2566m Q3:**
-   - **Recommended:** build it from the Thai original and say so in the lesson's source note.
-4. **Licences:**
+   - **Ledger:** they are marked `excluded`. A later "find the bug" extra could use them, but it is not approved.
+2. **Puzzles with no code (6): optional practice.** The items are 2564 Q12, 2565 Q10 (= 2567m Q10), 2565 Q11, 2566m Q8, and end-of-camp 2566 Q1-Q2.
+   - **Plan:** an optional exam-practice set in module 9, on a simple answer page.
+3. **Licences: use all papers.**
 
    | Papers | What they print |
    |---|---|
@@ -83,13 +81,16 @@ These are needed before P3 builds the items concerned.
    | Official POSN papers: theory 2560, 2562 and 2564; practical 2560 and 2564 | Exam-room rules, but no licence |
    | The other papers | No licence; some name only the POSN project in a title |
 
-   - **Owner's call:** whether a paid course may use and adapt these questions.
-5. **Running learners' C (31 tasks):** P3 must choose how a learner's program runs and is judged.
+   - **Decision:** the Owner chose to build from every paper, including the 2566 file.
+4. **2566m Q3: build it from the Thai original.** This was not asked separately. It follows this report's recommendation, which "use all papers" covers, and the lesson's source note will say so.
+5. **Next step: P2 (topic modules)**, with Relief reviewing P1 in parallel.
 
-   | Option | Trade-off |
-   |---|---|
-   | In the browser | A C interpreter or compiler. No server cost, but either a subset of C or a large download. |
-   | A judge server | Full C, but hosting and cost. A server or any paid service needs the Owner's approval. |
+**Still open:** running learners' C (31 tasks). P3 must choose how a learner's program runs and is judged; that needs its own Owner decision.
+
+| Option | Trade-off |
+|---|---|
+| In the browser | A C interpreter or compiler. No server cost, but either a subset of C or a large download. |
+| A judge server | Full C, but hosting and cost. A server or any paid service needs the Owner's approval. |
 
 ## Gaps: what the course needs beyond the papers
 
@@ -110,7 +111,7 @@ These are needed before P3 builds the items concerned.
 - Days are working days for Claude, the builder.
 - The pace of 29 September: batches 1-3b added 19 trace lessons and 8 player extensions between 01:41 and 19:18, reviews included. The remaining work has bigger pieces: the judge, new views and the program tasks.
 - One module batch at a time, with Relief's review and the Owner's look in between.
-- The decisions above are made early.
+- The judge decision is made before P3.2 starts.
 
 | Step | What | Builder days |
 |---|---|---|
@@ -118,10 +119,9 @@ These are needed before P3 builds the items concerned.
 | P3.1 | Modules 4-5, reading: 20 items, using the new answer modes | 2 |
 | P3.2 | The program judge (after the Owner's decision), original lessons for modules 1-3, and the 15 program tasks of modules 2-5 | 5-6 |
 | P3.3 | Module 6: 18 traces with array, pointer and 2D views; 16 program tasks; one written answer | 4-5 |
-| P3.4 | Module 7 (8 traces with call frames); module 8 original lessons; module 9 (the long 2564 Q10 trace and, if kept, the puzzles) | 3 |
-| P3.5 | The decision items, as decided | 0-1 |
+| P3.4 | Module 7 (8 traces with call frames); module 8 original lessons; module 9 (the long 2564 Q10 trace and the optional puzzles) | 3 |
 | P4 | Coverage audit: every answer and test case rechecked, and old progress checked after the upgrade | 1-2 |
-| **Total** | | **17-21** |
+| **Total** | | **17-20** |
 
 **Calendar time:** with review rounds and the Owner's looks, that is about four calendar weeks.
 
@@ -143,39 +143,41 @@ These are needed before P3 builds the items concerned.
 | Questions | 121 |
 | Items (a separately answered sub-part is its own item) | 129 |
 | Items that repeat another source (same) | 13 |
-| Items to teach, each counted once | 116 |
+| Items, each counted once | 116 |
+| Left out by an Owner decision | 9 |
+| Items to teach | 107 |
 | Shipped lessons | 20 |
-| To do, buildable as printed | 80 |
-| Waiting for a decision | 16 |
+| To do | 87 |
+| Waiting for a decision | 0 |
 
-### Items to teach by kind
+### Items by kind
 
-| Kind | Player | Items | Shipped | To do | Decision |
-|---|---|---|---|---|---|
-| trace | trace-player | 63 | 20 | 34 | 9 |
-| trace-answer | trace-player | 10 | 0 | 10 | 0 |
-| find-missing | trace-player | 5 | 0 | 4 | 1 |
-| write-program | program-judge | 31 | 0 | 31 | 0 |
-| program-answer | answer-page | 1 | 0 | 1 | 0 |
-| puzzle | answer-page | 6 | 0 | 0 | 6 |
-
-### Items to teach by module
-
-| Module | Items | Read code | Write code | Shipped | To do | Decision |
+| Kind | Player | To teach | Shipped | To do | Decision | Left out |
 |---|---|---|---|---|---|---|
-| 1. Variables and input/output | 0 | 0 | 0 | 0 | 0 | 0 |
-| 2. Operators and expressions | 3 | 1 | 2 | 0 | 3 | 0 |
-| 3. if/else | 1 | 0 | 1 | 0 | 1 | 0 |
-| 4. Loops | 26 | 19 | 7 | 9 | 15 | 2 |
-| 5. Nested loops and patterns | 27 | 22 | 5 | 10 | 17 | 0 |
-| 6. Arrays and strings | 43 | 26 | 17 | 1 | 35 | 7 |
-| 7. Functions | 9 | 9 | 0 | 0 | 8 | 1 |
-| 8. Reusable code and modules | 0 | 0 | 0 | 0 | 0 | 0 |
-| 9. Mixed algorithms and exam practice | 7 | 7 | 0 | 0 | 1 | 6 |
+| trace | trace-player | 54 | 20 | 34 | 0 | 9 |
+| trace-answer | trace-player | 10 | 0 | 10 | 0 | 0 |
+| find-missing | trace-player | 5 | 0 | 5 | 0 | 0 |
+| write-program | program-judge | 31 | 0 | 31 | 0 | 0 |
+| program-answer | answer-page | 1 | 0 | 1 | 0 | 0 |
+| puzzle | answer-page | 6 | 0 | 6 | 0 | 0 |
+
+### Items by module
+
+| Module | To teach | Read code | Write code | Shipped | To do | Decision | Left out |
+|---|---|---|---|---|---|---|---|
+| 1. Variables and input/output | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 2. Operators and expressions | 3 | 1 | 2 | 0 | 3 | 0 | 0 |
+| 3. if/else | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| 4. Loops | 25 | 18 | 7 | 9 | 16 | 0 | 1 |
+| 5. Nested loops and patterns | 27 | 22 | 5 | 10 | 17 | 0 | 0 |
+| 6. Arrays and strings | 36 | 19 | 17 | 1 | 35 | 0 | 7 |
+| 7. Functions | 8 | 8 | 0 | 0 | 8 | 0 | 1 |
+| 8. Reusable code and modules | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 9. Mixed algorithms and exam practice | 7 | 7 | 0 | 0 | 7 | 0 | 0 |
 
 ### Modules, easy to hard
 
-Each module lists the questions that read code first, then the tasks that write it, each easy to hard. A question's parts stay together, at the difficulty of its hardest part. An item repeated in another source is listed once.
+Each module lists the questions that read code first, then the tasks that write it, each easy to hard. A question's parts stay together, at the difficulty of its hardest part. An item repeated in another source is listed once, and the items left out by an Owner decision are listed after the modules.
 
 #### 1. Variables and input/output
 
@@ -216,7 +218,7 @@ Read code:
 | 4 | theory2562-q2 | trace | 1 | shipped: posn-2562-q2 | multiples-of-7 | Loop over a range adding each multiple of seven to a sum twice, then print the total. |
 | 5 | theory2567m-q1 | trace | 1 | shipped: posn-2567m-q1 |  | Trace a for loop that adds the integers from -1 up to 100 into a running sum, then give the printed total. |
 | 6 | theory2560-q9 | trace | 2 | shipped: posn-2560-q9 |  | Two char variables move up and down the alphabet when a loop counter hits multiples of two different numbers; print both final letters. |
-| 7 | theory2566m-q3 | find-missing | 2 | decision |  | Work out a line from data on a graph, write it into the loop as y in terms of x, and sum the printed values. |
+| 7 | theory2566m-q3 | find-missing | 2 | todo |  | Work out a line from data on a graph, write it into the loop as y in terms of x, and sum the printed values. |
 | 8 | theory2566m-q7 | trace | 2 | shipped: posn-2566m-q7 |  | Trace a loop that adds the numbers below 100 divisible by both 3 and 5, then give the printed sum. |
 | 9 | theory2564-q6 | trace | 3 | shipped: posn-2564-q6 | skip-ahead | A loop to 100 that also increments its own counter inside a multiple-of-3-or-5 test, summing the bumped values. |
 | 10 | endcamp2566-q6 | trace | 3 | todo |  | Several sequential loops with different steps accumulate into a running sum; print two totals. |
@@ -224,11 +226,10 @@ Read code:
 | 12 | theory2566m-q4-b | trace-answer | 3 | todo |  | Using the same two printed letter sets, find the set difference B minus A. |
 | 13 | theory2566m-q4-c | trace-answer | 3 | todo |  | Using the same two letter sets, evaluate the union of their intersection with B. |
 | 14 | theory2566m-q6 | trace | 3 | shipped: posn-2566m-q6 |  | Trace five loop iterations with an if/else-if chain and global updates, then give the two final printed values. |
-| 15 | theory2567m-q2 | trace | 3 | decision |  | Trace a 100-step loop where a helper value is reset at multiples of 3 and added to a running sum each step. |
-| 16 | theory2567m-q4 | find-missing | 3 | todo |  | Find the loop bound that makes a Fibonacci-style loop end with a given final term. |
-| 17 | theory2567m-q6 | trace-answer | 3 | todo |  | Two loops print letters stepping up from A and down from Z with even and multiple-of-3 adjustments; find the intersection of the two printed sets. |
-| 18 | theory2564-q7 | trace | 4 | todo | skip-ahead | Same self-incrementing loop, keeping a running total modulo 24 and printing an offset letter whenever the counter is a multiple of five. |
-| 19 | theory2567m-q3 | find-missing | 4 | todo |  | Find the loop upper bound that makes an accumulating loop, whose added value changes when m mod 5 is 1, print a given sum. |
+| 15 | theory2567m-q4 | find-missing | 3 | todo |  | Find the loop bound that makes a Fibonacci-style loop end with a given final term. |
+| 16 | theory2567m-q6 | trace-answer | 3 | todo |  | Two loops print letters stepping up from A and down from Z with even and multiple-of-3 adjustments; find the intersection of the two printed sets. |
+| 17 | theory2564-q7 | trace | 4 | todo | skip-ahead | Same self-incrementing loop, keeping a running total modulo 24 and printing an offset letter whenever the counter is a multiple of five. |
+| 18 | theory2567m-q3 | find-missing | 4 | todo |  | Find the loop upper bound that makes an accumulating loop, whose added value changes when m mod 5 is 1, print a given sum. |
 
 Write code:
 
@@ -294,25 +295,18 @@ Read code:
 | 5 | theory2561-q6 | trace | 3 | todo |  | A loop fills an array of structs (a number and a letter), copying some entries from the one before; selected entries are printed. |
 | 6 | theory2564-q5 | trace | 3 | todo |  | A character grows by increasing steps; each new value is searched in a string's first sixteen characters and printed per match. |
 | 7 | theory2564-q11 | trace | 3 | todo |  | Two char pointers step through a string and a char array, printing pairs. A pointer-plus-offset statement that does nothing is a trap. |
-| 8 | theory2565-q4 | trace | 3 | decision |  | Fills a char array with letters counted forward or backward by a modulo test, then prints every second element from a range. |
-| 9 | theory2565-q5 | trace | 3 | todo |  | A char pointer is reset to an array start and advanced by amounts from an int array, printing the pointed letter each round. |
-| 10 | theory2565-q8 | trace | 3 | todo |  | An array is filled from a modulo formula; a pointer steps through it, printing odd-position values and summing even-position ones. |
-| 11 | endcamp2566-q7 | trace | 3 | todo |  | Fill a char array by a modulo-25 letter formula, then move a pointer around and print characters. |
-| 12 | endcamp2566-q8 | trace | 3 | todo |  | Overwrite characters in a string inside a loop, then print three characters; misleading indentation and shadowed loop variable. |
-| 13 | endcamp2566-q9 | trace | 3 | todo |  | Fill an int array by a modulo formula, step a pointer twice per loop, printing some values and summing others. |
-| 14 | theory2560-q8 | trace | 4 | todo | fill-4x4-grid | A 4x4 int array is filled column-wise from letter differences via a pointer that advances conditionally, then part of it is printed with offsets. |
-| 15 | theory2561-q1 | trace | 4 | todo |  | Nested loops drive a switch with fall-through cases that update an index, then print characters picked from a string by that index. |
-| 16 | theory2561-q3 | trace | 4 | todo | fill-4x4-grid | Fill a 4x4 int array from letter differences using a conditionally advancing pointer, then print three rows of a sub-block in reverse row order. |
-| 17 | theory2561-q4 | trace | 4 | decision |  | Nested loops read a global 2D int array, clamp large values with modulo, and print shifted characters from a string walked by a pointer. |
-| 18 | theory2562-q7 | trace | 4 | todo | fill-4x4-grid | Fill a 4x4 int array from letter differences with a conditionally advancing pointer over a reversed letter list, then print an offset sub-block. |
-| 19 | theory2563-q4 | trace | 4 | todo |  | Two nested counting loops filter pairs by modulo and ordering conditions, then print a letter and number chosen from parallel arrays. |
-| 20 | theory2563-q7 | trace | 4 | decision |  | A char pointer walks a 12-letter array, stepping by amounts set by modulo tests and a switch, printing some letters on the way. |
-| 21 | endcamp2566-q4 | trace | 4 | decision |  | Fill an array with doubled indices, mirror elements, and print letters for indices divisible by 3 or 5. |
-| 22 | endcamp2566-q5 | trace | 4 | decision |  | Fill a 5x5 array by a modulo formula, copy it transposed, then print the diagonal sum. |
-| 23 | theory2560-q5 | trace | 5 | todo | index-steps | Nested loops with a stepping inner loop mutate an index variable through modulo and a bit mask, printing shifted characters from a small char array. |
-| 24 | theory2560-q6 | trace | 5 | todo | index-steps | Variant of the previous question with a different char array and an unused pointer: trace the index updates and printed shifted characters. |
-| 25 | theory2560-q7 | trace | 5 | decision | pointer-walk | A char pointer walks through global strings, jumping to another string when two compared characters match, printing the pointed character every third step. |
-| 26 | theory2562-q4 | trace | 5 | decision | pointer-walk | A char pointer steps through global strings, jumping to another string when compared characters match, printing the current character every third iteration. |
+| 8 | theory2565-q5 | trace | 3 | todo |  | A char pointer is reset to an array start and advanced by amounts from an int array, printing the pointed letter each round. |
+| 9 | theory2565-q8 | trace | 3 | todo |  | An array is filled from a modulo formula; a pointer steps through it, printing odd-position values and summing even-position ones. |
+| 10 | endcamp2566-q7 | trace | 3 | todo |  | Fill a char array by a modulo-25 letter formula, then move a pointer around and print characters. |
+| 11 | endcamp2566-q8 | trace | 3 | todo |  | Overwrite characters in a string inside a loop, then print three characters; misleading indentation and shadowed loop variable. |
+| 12 | endcamp2566-q9 | trace | 3 | todo |  | Fill an int array by a modulo formula, step a pointer twice per loop, printing some values and summing others. |
+| 13 | theory2560-q8 | trace | 4 | todo | fill-4x4-grid | A 4x4 int array is filled column-wise from letter differences via a pointer that advances conditionally, then part of it is printed with offsets. |
+| 14 | theory2561-q1 | trace | 4 | todo |  | Nested loops drive a switch with fall-through cases that update an index, then print characters picked from a string by that index. |
+| 15 | theory2561-q3 | trace | 4 | todo | fill-4x4-grid | Fill a 4x4 int array from letter differences using a conditionally advancing pointer, then print three rows of a sub-block in reverse row order. |
+| 16 | theory2562-q7 | trace | 4 | todo | fill-4x4-grid | Fill a 4x4 int array from letter differences with a conditionally advancing pointer over a reversed letter list, then print an offset sub-block. |
+| 17 | theory2563-q4 | trace | 4 | todo |  | Two nested counting loops filter pairs by modulo and ordering conditions, then print a letter and number chosen from parallel arrays. |
+| 18 | theory2560-q5 | trace | 5 | todo | index-steps | Nested loops with a stepping inner loop mutate an index variable through modulo and a bit mask, printing shifted characters from a small char array. |
+| 19 | theory2560-q6 | trace | 5 | todo | index-steps | Variant of the previous question with a different char array and an unused pointer: trace the index updates and printed shifted characters. |
 
 Write code:
 
@@ -349,8 +343,7 @@ Read code:
 | 5 | theory2565-q7 | trace | 3 | todo |  | A function maps coordinates to a letter by a modulo formula; a 2D array is filled, then one column is printed. |
 | 6 | theory2561-q7 | trace | 4 | todo |  | Nested loops build a value; whenever it is a multiple of four, print a helper result that combines a global array lookup and a remainder. |
 | 7 | theory2564-q9 | trace | 4 | todo |  | A function sums an array while overwriting a global array's tail; main prints the sum it returns on each of five calls. |
-| 8 | endcamp2566-q3 | trace | 4 | decision |  | A recursive function shifts a letter by a modulo amount until divisible by 7; main prints its result for five inputs. |
-| 9 | theory2561-q2 | trace | 5 | todo |  | Nested loops call two helper functions that read a global array and move a global char pointer; print chosen characters and a final sum. |
+| 8 | theory2561-q2 | trace | 5 | todo |  | Nested loops call two helper functions that read a global array and move a global char pointer; print chosen characters and a final sum. |
 
 #### 8. Reusable code and modules
 
@@ -362,13 +355,27 @@ Read code:
 
 | # | Item | Kind | Difficulty | Review | Family | Summary |
 |---|---|---|---|---|---|---|
-| 1 | theory2565-q11 | puzzle | 2 | decision |  | No code: work out the total walking distance of a trip with a detour back to a post box, from two given distances. |
-| 2 | endcamp2566-q1 | puzzle | 2 | decision |  | No code: count the whole numbers from 1 to 100 that contain neither the digit 3 nor the digit 5. |
-| 3 | endcamp2566-q2 | puzzle | 2 | decision |  | No code: four readers report sums of facing page numbers in a book; name the one whose sum is impossible. |
-| 4 | theory2564-q12 | puzzle | 3 | decision |  | No code: place the digits 1-9 once in a 3x3 grid that matches given row and column sums, then give the main-diagonal sum. |
-| 5 | theory2565-q10 | puzzle | 3 | decision |  | No code: place 1-9 once in nine connected circles so that the corners of each of six squares add up to 20. |
-| 6 | theory2566m-q8 | puzzle | 3 | decision |  | No code: in a non-leap year that starts on a Saturday, find the weekday of Mother's Day. |
+| 1 | theory2565-q11 | puzzle | 2 | todo |  | No code: work out the total walking distance of a trip with a detour back to a post box, from two given distances. |
+| 2 | endcamp2566-q1 | puzzle | 2 | todo |  | No code: count the whole numbers from 1 to 100 that contain neither the digit 3 nor the digit 5. |
+| 3 | endcamp2566-q2 | puzzle | 2 | todo |  | No code: four readers report sums of facing page numbers in a book; name the one whose sum is impossible. |
+| 4 | theory2564-q12 | puzzle | 3 | todo |  | No code: place the digits 1-9 once in a 3x3 grid that matches given row and column sums, then give the main-diagonal sum. |
+| 5 | theory2565-q10 | puzzle | 3 | todo |  | No code: place 1-9 once in nine connected circles so that the corners of each of six squares add up to 20. |
+| 6 | theory2566m-q8 | puzzle | 3 | todo |  | No code: in a non-leap year that starts on a Saturday, find the weekday of Mother's Day. |
 | 7 | theory2564-q10 | trace | 5 | todo |  | A long trace: outer and inner loops call a side-effecting sum function, branch on a threshold, mutate arrays and print computed letters. |
+
+#### Left out by an Owner decision
+
+| Item | Module | Kind | Why |
+|---|---|---|---|
+| theory2560-q7 | 6 | trace | Undefined behaviour: the last printed character is read past the end of a string, so it depends on memory layout. Left out of the graded course (Owner, 2 Oct). |
+| theory2561-q4 | 6 | trace | Undefined behaviour: the loop reads a fourth row of a 3x3 array. The print looks guarded by the if but is not (indentation trap). Left out of the graded course (Owner, 2 Oct). |
+| theory2562-q4 | 6 | trace | Undefined behaviour: the loop compares one element past the end of a string. The printed output stays the same in practice, but it is formally undefined. Left out of the graded course (Owner, 2 Oct). |
+| theory2563-q7 | 6 | trace | Undefined behaviour: the last two prints read past the end of the 12-letter array. Left out of the graded course (Owner, 2 Oct). |
+| theory2565-q4 | 6 | trace | Undefined behaviour: a file-scope char array declared without a size gets one element but is written 20 times. It needs a size before it can be traced. Left out of the graded course (Owner, 2 Oct). |
+| theory2567m-q2 | 4 | trace | Undefined behaviour: the sum overflows int partway through the loop, so the printed value depends on the compiler. Left out of the graded course (Owner, 2 Oct). |
+| endcamp2566-q3 | 7 | trace | Undefined behaviour: the recursive branch does not return its result, so the value main prints is not defined. Left out of the graded course (Owner, 2 Oct). |
+| endcamp2566-q4 | 6 | trace | Undefined behaviour: an array declared with an empty initializer (zero length, a GNU extension) is written at indices 1-10. Left out of the graded course (Owner, 2 Oct). |
+| endcamp2566-q5 | 6 | trace | Undefined behaviour: the copy loop writes a sixth row of a 5-row array, which may overwrite the globals after it. Left out of the graded course (Owner, 2 Oct). |
 
 ### Papers
 
@@ -386,7 +393,7 @@ Camp 1/2560 theory paper. The cover lists 9 questions (31 marks) and 3 hours. Al
 | theory2560-q4 | 4 | 4 | trace | output | 5 | 4 | shipped: posn-2560-q4 |
 | theory2560-q5 | 5 | 7 | trace | output | 6 | 5 | todo |
 | theory2560-q6 | 6 | 7 | trace | output | 6 | 5 | todo |
-| theory2560-q7 | 7 | 5 | trace | output | 6 | 5 | decision |
+| theory2560-q7 | 7 | 5 | trace | output | 6 | 5 | excluded |
 | theory2560-q8 | 8 | 3 | trace | output | 6 | 4 | todo |
 | theory2560-q9 | 9 | 2 | trace | output | 4 | 2 | shipped: posn-2560-q9 |
 
@@ -401,7 +408,7 @@ Camp 1/2561 theory paper with no cover: 7 questions, one per page, whose printed
 | theory2561-q1 | 1 | 3 | trace | output | 6 | 4 | todo |
 | theory2561-q2 | 2 | 4 | trace | output | 7 | 5 | todo |
 | theory2561-q3 | 3 | 6 | trace | output | 6 | 4 | todo |
-| theory2561-q4 | 4 | 4 | trace | output | 6 | 4 | decision |
+| theory2561-q4 | 4 | 4 | trace | output | 6 | 4 | excluded |
 | theory2561-q5 | 5 | 6 | trace | output | 5 | 3 | todo |
 | theory2561-q6 | 6 | 4 | trace | output | 6 | 3 | todo |
 | theory2561-q7 | 7 | 3 | trace | output | 7 | 4 | todo |
@@ -417,7 +424,7 @@ Camp 1/2562 theory paper. The cover lists 8 questions (30 marks) and 3 hours (09
 | theory2562-q1 | 2 | 4 | trace | output | 7 | 2 | todo |
 | theory2562-q2 | 3 | 4 | trace | output | 4 | 1 | shipped: posn-2562-q2 |
 | theory2562-q3 | 4 | 6 | find-missing | values | 5 | 3 | todo |
-| theory2562-q4 | 5 | 5 | trace | output | 6 | 5 | decision |
+| theory2562-q4 | 5 | 5 | trace | output | 6 | 5 | excluded |
 | theory2562-q5 | 6 | 2 | trace | output | 6 | 2 | todo |
 | theory2562-q6 | 7 | 4 | trace | output | 7 | 3 | todo |
 | theory2562-q7 | 8 | 3 | trace | output | 6 | 4 | todo |
@@ -437,7 +444,7 @@ Camp 1/2563 theory paper (part 1; the practical paper is part 2). Page 1 gives 7
 | theory2563-q4 | 4 | 10 | trace | output | 6 | 4 | todo |
 | theory2563-q5 | 5 | 3 | trace | output | 7 | 2 | todo |
 | theory2563-q6 | 6 | 6 | trace | output | 7 | 3 | todo |
-| theory2563-q7 | 7 | 8 | trace | output | 6 | 4 | decision |
+| theory2563-q7 | 7 | 8 | trace | output | 6 | 4 | excluded |
 
 #### theory2564
 
@@ -458,7 +465,7 @@ Camp 1/2564 theory paper. The cover says 12 questions, 25 points and 3 hours; pa
 | theory2564-q9 | 7 | 5 | trace | output | 7 | 4 | todo |
 | theory2564-q10 | 8 | 5 | trace | output | 9 | 5 | todo |
 | theory2564-q11 | 9 | 5 | trace | output | 6 | 3 | todo |
-| theory2564-q12 | 10 | 5 | puzzle | value | 9 | 3 | decision |
+| theory2564-q12 | 10 | 5 | puzzle | value | 9 | 3 | todo |
 
 #### theory2565
 
@@ -471,14 +478,14 @@ Headed "POSN Theory Practice (AY2022)" and printed in English; treated as the of
 | theory2565-q1 | 1 | 2 | trace | output | 5 | 3 | shipped: posn-2565-q1 |
 | theory2565-q2 | 1 | 3 | trace | output | 5 | 4 | shipped: posn-2565-q2 |
 | theory2565-q3 | 2 | 3.5 | trace | output | 5 | 4 | todo |
-| theory2565-q4 | 2 | 3 | trace | output | 6 | 3 | decision |
+| theory2565-q4 | 2 | 3 | trace | output | 6 | 3 | excluded |
 | theory2565-q5 | 3 | 5 | trace | output | 6 | 3 | todo |
 | theory2565-q6 | 3 | 5 | trace | output | 6 | 2 | todo |
 | theory2565-q7 | 4 | 2.5 | trace | output | 7 | 3 | todo |
 | theory2565-q8 | 4 | 3 | trace | output | 6 | 3 | todo |
 | theory2565-q9 | 5 | 1 | trace | output | 5 | 2 | shipped: posn-2565-q9 |
-| theory2565-q10 | 5 | 1 | puzzle | placement | 9 | 3 | decision |
-| theory2565-q11 | 6 | 1 | puzzle | value | 9 | 2 | decision |
+| theory2565-q10 | 5 | 1 | puzzle | placement | 9 | 3 | todo |
+| theory2565-q11 | 6 | 1 | puzzle | value | 9 | 2 | todo |
 
 #### theory2566m
 
@@ -491,14 +498,14 @@ An unofficial English translation of the Bangkok-centre camp 1/2566 mid-camp the
 | theory2566m-q1 | 2 | 5 | trace-answer | matrix | 5 | 4 | todo |
 | theory2566m-q2-a (2.1) | 3 | (4 shared) | trace-answer | value | 5 | 3 | todo |
 | theory2566m-q2-b (2.2) | 3 | (4 shared) | trace-answer | value | 5 | 2 | todo |
-| theory2566m-q3 | 4 | 3 | find-missing | value | 4 | 2 | decision |
+| theory2566m-q3 | 4 | 3 | find-missing | value | 4 | 2 | todo |
 | theory2566m-q4-a (4.1) | 5 | (3 shared) | trace-answer | set | 4 | 3 | todo |
 | theory2566m-q4-b (4.2) | 5 | (3 shared) | trace-answer | set | 4 | 2 | todo |
 | theory2566m-q4-c (4.3) | 5 | (3 shared) | trace-answer | set | 4 | 2 | todo |
 | theory2566m-q5 | 6 | 5 | trace | output | 5 | 3 | shipped: posn-2566m-q5 |
 | theory2566m-q6 | 7 | 4 | trace | output | 4 | 3 | shipped: posn-2566m-q6 |
 | theory2566m-q7 | 8 | 2 | trace | output | 4 | 2 | shipped: posn-2566m-q7 |
-| theory2566m-q8 | 8 | 4 | puzzle | value | 9 | 3 | decision |
+| theory2566m-q8 | 8 | 4 | puzzle | value | 9 | 3 | todo |
 
 #### theory2567m
 
@@ -509,7 +516,7 @@ A Thai camp 1 practice theory paper from 2567 with no cover, setter or time limi
 | Item | Pages | Marks | Kind | Answer | Module | Difficulty | Review |
 |---|---|---|---|---|---|---|---|
 | theory2567m-q1 | 1 | 1 | trace | output | 4 | 1 | shipped: posn-2567m-q1 |
-| theory2567m-q2 | 1 | 1 | trace | output | 4 | 3 | decision |
+| theory2567m-q2 | 1 | 1 | trace | output | 4 | 3 | excluded |
 | theory2567m-q3 | 2 | 2 | find-missing | value | 4 | 4 | todo |
 | theory2567m-q4 | 3 | 2 | find-missing | value | 4 | 3 | todo |
 | theory2567m-q5-a | 4 | (2 shared) | trace-answer | value | 5 | 3 | todo |
@@ -548,11 +555,11 @@ Pages 9-15 of posncom66.pdf: the end-of-camp theory paper, 9 questions, 30 marks
 
 | Item | Pages | Marks | Kind | Answer | Module | Difficulty | Review |
 |---|---|---|---|---|---|---|---|
-| endcamp2566-q1 | 9 | 2 | puzzle | value | 9 | 2 | decision |
-| endcamp2566-q2 | 9 | 2 | puzzle | choice | 9 | 2 | decision |
-| endcamp2566-q3 | 9 | 5 | trace | output | 7 | 4 | decision |
-| endcamp2566-q4 | 10 | 5 | trace | output | 6 | 4 | decision |
-| endcamp2566-q5 | 11 | 4 | trace | output | 6 | 4 | decision |
+| endcamp2566-q1 | 9 | 2 | puzzle | value | 9 | 2 | todo |
+| endcamp2566-q2 | 9 | 2 | puzzle | choice | 9 | 2 | todo |
+| endcamp2566-q3 | 9 | 5 | trace | output | 7 | 4 | excluded |
+| endcamp2566-q4 | 10 | 5 | trace | output | 6 | 4 | excluded |
+| endcamp2566-q5 | 11 | 4 | trace | output | 6 | 4 | excluded |
 | endcamp2566-q6 | 12 | 4 | trace | output | 4 | 3 | todo |
 | endcamp2566-q7 | 13 | 2 | trace | output | 6 | 3 | todo |
 | endcamp2566-q8 | 14 | 3 | trace | output | 6 | 3 | todo |
@@ -651,37 +658,37 @@ Pages 16-21 of posncom66.pdf: the practical paper, 5 tasks; no marks or time are
 |---|---|---|
 | theory2560-q5 | todo | Trap: the inner for has only the unbraced if as its body, so the later increment belongs to the outer loop despite its indentation. |
 | theory2560-q6 | todo | A variant of Q5 with another array; an unused pointer is a distractor. |
-| theory2560-q7 | decision | Undefined behaviour: the last printed character is read past the end of a string, so it depends on memory layout. |
+| theory2560-q7 | excluded | Undefined behaviour: the last printed character is read past the end of a string, so it depends on memory layout. Left out of the graded course (Owner, 2 Oct). |
 | theory2561-q1 | todo | Trap: the switch cases have no break, so they fall through. |
 | theory2561-q2 | todo | A local int in main shadows the global array that the helpers use. |
-| theory2561-q4 | decision | Undefined behaviour: the loop reads a fourth row of a 3x3 array. The print looks guarded by the if but is not (indentation trap). |
+| theory2561-q4 | excluded | Undefined behaviour: the loop reads a fourth row of a 3x3 array. The print looks guarded by the if but is not (indentation trap). Left out of the graded course (Owner, 2 Oct). |
 | theory2561-q5 | todo | Misprint: both ifs print the equality operator as "= =", which does not compile. The intent (==) is clear: show it as printed and disclose the fix. |
 | theory2561-q6 | todo | The only paper question that needs a struct; an unused char is a distractor. |
 | theory2561-q7 | todo | Shares the helper template of Q2; a local int shadows the global array. |
 | theory2562-q1 | todo | Locals shadow globals, and the loop result is never printed (distractors). |
 | theory2562-q3 | todo | Many answers are right (only the difference of the two integers matters), so it needs a rule-based check, not one key. |
-| theory2562-q4 | decision | Undefined behaviour: the loop compares one element past the end of a string. The printed output stays the same in practice, but it is formally undefined. |
+| theory2562-q4 | excluded | Undefined behaviour: the loop compares one element past the end of a string. The printed output stays the same in practice, but it is formally undefined. Left out of the graded course (Owner, 2 Oct). |
 | theory2562-q6 | todo | The helper increments its pointer parameters locally, which has no effect outside (a trap). |
 | theory2563-q1 | todo | No loop or if: the only paper trace for the operators module. |
-| theory2563-q7 | decision | Undefined behaviour: the last two prints read past the end of the 12-letter array. |
+| theory2563-q7 | excluded | Undefined behaviour: the last two prints read past the end of the 12-letter array. Left out of the graded course (Owner, 2 Oct). |
 | theory2564-q3 | todo | A file-scope variable is declared without a type (implicit int, C89 only); modern compilers reject it, so the lesson must say so. |
 | theory2564-q4 | todo | A file-scope variable is declared without a type (implicit int, C89 only); modern compilers reject it, so the lesson must say so. |
 | theory2564-q9 | todo | The function is called before it is declared (implicit declaration, C89 only); modern compilers reject it, so the lesson must say so. The function also writes into the global array it is given. |
 | theory2564-q10 | todo | The function is called before it is declared (implicit declaration, C89 only); modern compilers reject it, so the lesson must say so. A long trace that mixes every topic. |
 | theory2564-q11 | todo | A statement p1+x; does nothing (a trap). |
-| theory2564-q12 | decision | Not C: an Owner decision whether exam puzzles join the course. |
-| theory2565-q4 | decision | Undefined behaviour: a file-scope char array declared without a size gets one element but is written 20 times. It needs a size before it can be traced. |
-| theory2565-q10 | decision | Not C, and several arrangements are right, so it needs a rule check. theory2567m Q10 is the same puzzle. |
-| theory2565-q11 | decision | Not C. The lesson should state that the route is one straight road (the paper implies it). |
+| theory2564-q12 | todo | Not C: optional exam practice in module 9 (Owner, 2 Oct). |
+| theory2565-q4 | excluded | Undefined behaviour: a file-scope char array declared without a size gets one element but is written 20 times. It needs a size before it can be traced. Left out of the graded course (Owner, 2 Oct). |
+| theory2565-q10 | todo | Not C: optional exam practice in module 9 (Owner, 2 Oct). Several arrangements are right, so it needs a rule check; theory2567m Q10 is the same puzzle. |
+| theory2565-q11 | todo | Not C: optional exam practice in module 9 (Owner, 2 Oct). The lesson should state that the route is one straight road (the paper implies it). |
 | theory2566m-q1 | todo | The answer is the product of the two printed 4x4 grids taken as matrices: it needs a matrix answer and matrix multiplication. |
 | theory2566m-q2-a | todo | The 4 marks cover 2.1 and 2.2 together. Needs a 3x3 determinant. |
 | theory2566m-q2-b | todo | The 4 marks cover 2.1 and 2.2 together. |
-| theory2566m-q3 | decision | Translation error: the English paper gives the line's x-intercept where the Thai original (midcamp2566 Q3) gives its y-intercept, so the answers differ. Build it from the Thai original. |
+| theory2566m-q3 | todo | Translation error: the English paper gives the line's x-intercept where the Thai original (midcamp2566 Q3) gives its y-intercept, so the answers differ. Build it from the Thai original (Owner, 2 Oct: use all papers). |
 | theory2566m-q4-a | todo | The 3 marks cover 4.1-4.3 together; the answers are sets of letters. |
 | theory2566m-q4-b | todo | The 3 marks cover 4.1-4.3 together. |
 | theory2566m-q4-c | todo | The 3 marks cover 4.1-4.3 together. |
-| theory2566m-q8 | decision | Not C. The English says only "Mother's Day"; the Thai original names Thai National Mother's Day (12 August, not printed), so the lesson must state the date. |
-| theory2567m-q2 | decision | Undefined behaviour: the sum overflows int partway through the loop, so the printed value depends on the compiler. |
+| theory2566m-q8 | todo | Not C: optional exam practice in module 9 (Owner, 2 Oct). The English says only "Mother's Day"; the Thai original names Thai National Mother's Day (12 August, not printed), so the lesson must state the date. |
+| theory2567m-q2 | excluded | Undefined behaviour: the sum overflows int partway through the loop, so the printed value depends on the compiler. Left out of the graded course (Owner, 2 Oct). |
 | theory2567m-q3 | todo | Exactly one loop bound gives the stated sum; % of a negative number is a trap. |
 | theory2567m-q4 | todo | Exactly one loop bound gives the stated term. |
 | theory2567m-q5-a | todo | The 2 marks cover both blanks, which have no printed labels. |
@@ -691,11 +698,11 @@ Pages 16-21 of posncom66.pdf: the practical paper, 5 tasks; no marks or time are
 | theory2567m-q9 | todo | A variant of theory2566m Q2 (each cell is one more). Needs a 3x3 determinant. |
 | midcamp2566-q3 | same | The Thai original: its data differ from the English translation (theory2566m Q3), and these are the ones to build from. |
 | midcamp2566-q8 | same | The Thai paper names the day but does not print its date (12 August). |
-| endcamp2566-q1 | decision | Not C: an Owner decision whether exam puzzles join the course. The wording could also be read as "not both digits"; the lesson must say which. |
-| endcamp2566-q2 | decision | Not C: an Owner decision whether exam puzzles join the course. |
-| endcamp2566-q3 | decision | Undefined behaviour: the recursive branch does not return its result, so the value main prints is not defined. |
-| endcamp2566-q4 | decision | Undefined behaviour: an array declared with an empty initializer (zero length, a GNU extension) is written at indices 1-10. |
-| endcamp2566-q5 | decision | Undefined behaviour: the copy loop writes a sixth row of a 5-row array, which may overwrite the globals after it. |
+| endcamp2566-q1 | todo | Not C: optional exam practice in module 9 (Owner, 2 Oct). The wording could also be read as "not both digits"; the lesson must say which. |
+| endcamp2566-q2 | todo | Not C: optional exam practice in module 9 (Owner, 2 Oct). |
+| endcamp2566-q3 | excluded | Undefined behaviour: the recursive branch does not return its result, so the value main prints is not defined. Left out of the graded course (Owner, 2 Oct). |
+| endcamp2566-q4 | excluded | Undefined behaviour: an array declared with an empty initializer (zero length, a GNU extension) is written at indices 1-10. Left out of the graded course (Owner, 2 Oct). |
+| endcamp2566-q5 | excluded | Undefined behaviour: the copy loop writes a sixth row of a 5-row array, which may overwrite the globals after it. Left out of the graded course (Owner, 2 Oct). |
 | endcamp2566-q7 | todo | Precedence trap: *p+1 adds one to the letter instead of moving the pointer. |
 | endcamp2566-q8 | todo | Traps: misleading indentation and a shadowed loop variable. |
 | practical2560-q2 | todo | The gap between the two drawings is not defined; the judge needs a fixed contract or whitespace-tolerant checking. |

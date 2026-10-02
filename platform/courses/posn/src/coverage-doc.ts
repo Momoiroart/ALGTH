@@ -11,6 +11,8 @@ const paperById = new Map(papers.map(paper => [paper.id, paper]));
 export const paperOf = (item: SourceItem): SourcePaper => paperById.get(item.paper)!;
 /** Items counted once: a 'same' item is taught through the item it repeats. */
 export const counted: readonly SourceItem[] = items.filter(item => item.review !== 'same');
+/** What the course teaches: the counted items the Owner did not leave out. */
+export const taught: readonly SourceItem[] = counted.filter(item => item.review !== 'excluded');
 /** Question numbers per paper (a question with sub-parts counts once). */
 export const questionsOf = (paper: string): number[] => [...new Set(items.filter(item => item.paper === paper).map(item => item.number))];
 /** The marks a paper prints: per question, its own mark, or the one mark its sub-parts share. */
@@ -26,9 +28,10 @@ export const questionDifficulty = (item: SourceItem): number =>
   Math.max(...counted.filter(other => other.paper === item.paper && other.number === item.number).map(other => other.difficulty));
 /**
  * A module's items easy to hard (the Owner's request, 2 Oct): reading code, then writing it; within each, by the
- * question's difficulty, then year and number, with a question's parts together and in order.
+ * question's difficulty, then year and number, with a question's parts together and in order. Left-out items are not
+ * listed.
  */
-export const moduleItems = (topic: Topic, lane: 'read' | 'write'): SourceItem[] => counted
+export const moduleItems = (topic: Topic, lane: 'read' | 'write'): SourceItem[] => taught
   .filter(item => item.topic === topic && writes(item.kind) === (lane === 'write'))
   .sort((a, b) => questionDifficulty(a) - questionDifficulty(b) || paperOf(a).year - paperOf(b).year || a.paper.localeCompare(b.paper)
     || a.number - b.number || (a.part ?? '').localeCompare(b.part ?? ''));
@@ -66,33 +69,37 @@ export function renderCoverageTables(): string {
     `| Questions | ${questions} |`,
     `| Items (a separately answered sub-part is its own item) | ${items.length} |`,
     `| Items that repeat another source (same) | ${count(items, 'same')} |`,
-    `| Items to teach, each counted once | ${counted.length} |`,
-    `| Shipped lessons | ${count(counted, 'shipped')} |`,
-    `| To do, buildable as printed | ${count(counted, 'todo')} |`,
-    `| Waiting for a decision | ${count(counted, 'decision')} |`,
+    `| Items, each counted once | ${counted.length} |`,
+    `| Left out by an Owner decision | ${count(counted, 'excluded')} |`,
+    `| Items to teach | ${taught.length} |`,
+    `| Shipped lessons | ${count(taught, 'shipped')} |`,
+    `| To do | ${count(taught, 'todo')} |`,
+    `| Waiting for a decision | ${count(taught, 'decision')} |`,
     '',
-    '### Items to teach by kind',
+    '### Items by kind',
     '',
-    '| Kind | Player | Items | Shipped | To do | Decision |',
-    '|---|---|---|---|---|---|',
+    '| Kind | Player | To teach | Shipped | To do | Decision | Left out |',
+    '|---|---|---|---|---|---|---|',
     ...kinds.map(kind => {
       const list = counted.filter(item => item.kind === kind);
-      return `| ${kind} | ${playerOf[kind]} | ${list.length} | ${count(list, 'shipped')} | ${count(list, 'todo')} | ${count(list, 'decision')} |`;
+      return `| ${kind} | ${playerOf[kind]} | ${list.length - count(list, 'excluded')} | ${count(list, 'shipped')} | ${count(list, 'todo')} | ${count(list, 'decision')} | ${count(list, 'excluded')} |`;
     }),
     '',
-    '### Items to teach by module',
+    '### Items by module',
     '',
-    '| Module | Items | Read code | Write code | Shipped | To do | Decision |',
-    '|---|---|---|---|---|---|---|',
+    '| Module | To teach | Read code | Write code | Shipped | To do | Decision | Left out |',
+    '|---|---|---|---|---|---|---|---|',
     ...topics.map((name, i) => {
       const topic = (i + 1) as Topic;
       const list = counted.filter(item => item.topic === topic);
-      return `| ${topic}. ${name} | ${list.length} | ${moduleItems(topic, 'read').length} | ${moduleItems(topic, 'write').length} | ${count(list, 'shipped')} | ${count(list, 'todo')} | ${count(list, 'decision')} |`;
+      const read = moduleItems(topic, 'read').length;
+      const write = moduleItems(topic, 'write').length;
+      return `| ${topic}. ${name} | ${read + write} | ${read} | ${write} | ${count(list, 'shipped')} | ${count(list, 'todo')} | ${count(list, 'decision')} | ${count(list, 'excluded')} |`;
     }),
     '',
     '### Modules, easy to hard',
     '',
-    'Each module lists the questions that read code first, then the tasks that write it, each easy to hard. A question\'s parts stay together, at the difficulty of its hardest part. An item repeated in another source is listed once.',
+    'Each module lists the questions that read code first, then the tasks that write it, each easy to hard. A question\'s parts stay together, at the difficulty of its hardest part. An item repeated in another source is listed once, and the items left out by an Owner decision are listed after the modules.',
   ];
   topics.forEach((name, i) => {
     const topic = (i + 1) as Topic;
@@ -104,6 +111,11 @@ export function renderCoverageTables(): string {
     if (read.length && write.length) out.push('');
     if (write.length) out.push('Write code:', '', ...moduleTable(write));
   });
+  const left = counted.filter(item => item.review === 'excluded');
+  if (left.length) {
+    out.push('', '#### Left out by an Owner decision', '', '| Item | Module | Kind | Why |', '|---|---|---|---|',
+      ...left.map(item => `| ${item.id} | ${item.topic} | ${item.kind} | ${cell(item.note!)} |`));
+  }
   out.push('', '### Papers');
   for (const paper of papers) {
     const list = items.filter(item => item.paper === paper.id);
