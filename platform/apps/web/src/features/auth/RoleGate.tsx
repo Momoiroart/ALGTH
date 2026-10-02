@@ -48,9 +48,10 @@ export function OpeningSpace() {
  * The view while the person's space could not be loaded. Each failed Try again is said in a NEW alert (keyed by the
  * count), so a screen reader reads every failed try and the line visibly comes back, saying "in a minute" (signOutRetry).
  * While it tries, Try again is aria-disabled, not disabled, so it keeps the focus; OpeningSpace's guard then ignores presses.
+ * It is the view's one action (auth-retry: the primary colours), and it keeps them while it tries, with a spinner.
  */
 export function LoadFailed({ t, failedTries, trying, onRetry, buttonRef }: { t: ReturnType<typeof useAuthCopy>; failedTries: number; trying: boolean; onRetry: () => void; buttonRef?: RefObject<HTMLButtonElement | null> }) {
-  return <div className="auth-state">{failedTries ? <p role="alert" key={failedTries} className="auth-retry-failed">{t.signOutRetry}</p> : <p role="alert">{t.network}</p>}<button ref={buttonRef} aria-disabled={trying || undefined} aria-busy={trying || undefined} onClick={onRetry}>{t.retry}</button></div>;
+  return <div className="auth-state">{failedTries ? <p role="alert" key={failedTries} className="auth-retry-failed">{t.signOutRetry}</p> : <p role="alert">{t.network}</p>}<button ref={buttonRef} className="auth-retry" aria-disabled={trying || undefined} aria-busy={trying || undefined} onClick={onRetry}>{t.retry}</button></div>;
 }
 /**
  * The forced step, remembering the page that was opened (path, query and hash) so Continue leads there (Relief's P3
