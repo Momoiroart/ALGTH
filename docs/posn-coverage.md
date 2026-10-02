@@ -149,9 +149,9 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | Items, each counted once | 116 |
 | Left out by an Owner decision | 9 |
 | Items to teach | 107 |
-| Shipped items | 39 |
-| Shipped lessons (a question with parts is one lesson) | 35 |
-| To do | 68 |
+| Shipped items | 40 |
+| Shipped lessons (a question with parts is one lesson) | 36 |
+| To do | 67 |
 | Waiting for a decision | 0 |
 
 ### Items by kind
@@ -160,7 +160,7 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 |---|---|---|---|---|---|---|
 | trace | trace-player | 54 | 26 | 28 | 0 | 9 |
 | trace-answer | trace-player | 11 | 11 | 0 | 0 | 0 |
-| find-missing | trace-player | 4 | 2 | 2 | 0 | 0 |
+| find-missing | trace-player | 4 | 3 | 1 | 0 | 0 |
 | write-program | program-judge | 31 | 0 | 31 | 0 | 0 |
 | program-answer | answer-page | 1 | 0 | 1 | 0 | 0 |
 | puzzle | answer-page | 6 | 0 | 6 | 0 | 0 |
@@ -173,7 +173,7 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | 2. Operators and expressions | 3 | 1 | 2 | 0 | 0 | 3 | 0 | 0 |
 | 3. if/else | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
 | 4. Loops | 26 | 18 | 8 | 0 | 18 | 8 | 0 | 1 |
-| 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 20 | 7 | 0 | 0 |
+| 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 21 | 6 | 0 | 0 |
 | 6. Arrays and strings | 35 | 19 | 16 | 0 | 1 | 34 | 0 | 7 |
 | 7. Functions | 8 | 8 | 0 | 0 | 0 | 8 | 0 | 1 |
 | 8. Reusable code and modules | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -275,7 +275,7 @@ Read code:
 | 19 | theory2565-q2 | trace | 4 | shipped: posn-2565-q2 | three-sums | Variant of the accumulator trace with a downward inner loop, if/else growth, and a final letter computed from the last loop counters. |
 | 20 | theory2565-q3 | trace | 4 | shipped: posn-2565-q3 |  | Nested loops update two letters from opposite ends of the alphabet by comparison, printing them whenever the counters sum to fifty. |
 | 21 | theory2566m-q1 | trace-answer | 4 | shipped: posn-2566m-q1 |  | Two nested-loop blocks print 4x4 grids of sums that reset to 0 past a threshold; take them as matrices A and B and compute AB. |
-| 22 | theory2567m-q8 | find-missing | 4 | todo | remembered-m | Find the inner-loop upper bound that makes a nested loop with modulo-4 updates print a given sum. |
+| 22 | theory2567m-q8 | find-missing | 4 | shipped: posn-2567m-q8 | remembered-m | Find the inner-loop upper bound that makes a nested loop with modulo-4 updates print a given sum. |
 
 Write code:
 
@@ -532,7 +532,7 @@ A Thai camp 1 practice theory paper from 2567 with no cover, setter or time limi
 | theory2567m-q5-b | 4 | (2 shared) | trace-answer | value | 5 | 3 | shipped: posn-2567m-q5 |
 | theory2567m-q6 | 5 | 3 | trace-answer | set | 4 | 3 | shipped: posn-2567m-q6 |
 | theory2567m-q7 | 6 | 2 | trace | output | 5 | 3 | shipped: posn-2567m-q7 |
-| theory2567m-q8 | 7 | 2 | find-missing | value | 5 | 4 | todo |
+| theory2567m-q8 | 7 | 2 | find-missing | value | 5 | 4 | shipped: posn-2567m-q8 |
 | theory2567m-q9 | 8 | 3 | trace-answer | value | 5 | 3 | shipped: posn-2567m-q9 |
 | theory2567m-q10 | 9 | 2 | puzzle | placement | 9 | 3 | same as theory2565-q10 |
 
@@ -703,7 +703,7 @@ Pages 16-21 of posncom66.pdf: the practical paper, 5 tasks; no marks or time are
 | theory2567m-q5-a | shipped | The 2 marks cover both blanks, which have no printed labels. |
 | theory2567m-q5-b | shipped | The 2 marks cover both blanks, which have no printed labels. |
 | theory2567m-q7 | shipped | The outer for has no braces; m starts at its global value 5, which is added until the first update (traps). |
-| theory2567m-q8 | todo | Exactly one inner-loop bound gives the stated sum. |
+| theory2567m-q8 | shipped | Exactly one inner-loop bound gives the stated sum (MSVC builds of 11 and 13 print 153 and 183). The bound ends every inner loop, so the replay stops before its last TRUE check, in the first band. |
 | theory2567m-q9 | shipped | A variant of theory2566m Q2 (each cell is one more). Needs a 3x3 determinant. |
 | midcamp2566-q3 | same | The Thai original: its data differ from the English translation (theory2566m Q3), and these are the ones to build from. |
 | midcamp2566-q8 | same | The Thai paper names the day but does not print its date (12 August). |

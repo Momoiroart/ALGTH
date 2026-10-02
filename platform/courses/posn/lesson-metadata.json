@@ -340,10 +340,20 @@
     "checkIds": ["posn-2566m-q1:0", "posn-2566m-q1:1", "posn-2566m-q1:2", "posn-2566m-q1:3"]
   },
   {
+    "id": "posn-2567m-q8",
+    "courseId": "posn",
+    "module": "posn-nested-loops",
+    "order": 35,
+    "title": { "en": "POSN 2567 practice paper (unofficial) · Question 8: the inner loop’s bound in the box", "th": "สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 8: ขอบเขตของลูปในในกรอบสี่เหลี่ยม" },
+    "minutes": 25,
+    "contentVersion": "posn-2026-09-v1",
+    "checkIds": ["posn-2567m-q8:0"]
+  },
+  {
     "id": "posn-2564-q2",
     "courseId": "posn",
     "module": "posn-arrays-strings",
-    "order": 35,
+    "order": 36,
     "title": { "en": "POSN 2564 · Question 2: find the output", "th": "สอวน. 2564 ข้อ 2: หาผลลัพธ์ของโปรแกรม" },
     "minutes": 20,
     "contentVersion": "posn-2026-09-v1",

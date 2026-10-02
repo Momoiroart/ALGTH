@@ -184,8 +184,8 @@ describe('totals', () => {
     // P3.1 ships 2564 Q7 (stage 1), 2566 end-of-camp Q6 (stage 2a), then 2566m Q4's three parts and 2567m Q6 (2b), then
     // the box questions 2566m Q3, 2567m Q3 and 2567m Q4 (2c), then module 5's output traces 2564 Q3, 2564 Q4 and 2565 Q3
     // (3a, with 2561 Q5 and its misprints, E18), then the grid questions 2566m Q2 (two parts), 2567m Q5 (two) and 2567m
-    // Q9 (3b, E19), then the matrix product 2566m Q1 (3c, E20).
-    expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([39, 68, 0, 9]);
+    // Q9 (3b, E19), then the matrix product 2566m Q1 (3c, E20) and the inner-loop box 2567m Q8 (3c).
+    expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([40, 67, 0, 9]);
     // Shipped items and shipped lessons are counted apart: a question with parts is one lesson (Relief's 22:29 P3).
     expect(new Set(counted.filter(item => item.review === 'shipped').map(item => item.lesson)).size).toBe(traceLessons.length);
     const perTopic = topics.map((_, i) => taught.filter(item => item.topic === i + 1).length);

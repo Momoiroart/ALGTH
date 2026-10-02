@@ -368,16 +368,23 @@ function gateOptions(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s:
   return options;
 }
 /**
+ * E17: no gate plays past the box's stop (boxAt). A box in an inner loop's bound ends every inner loop (2567m Q8), so a
+ * hint could otherwise reach a check that gives it away. A gate the stop cuts short says so ('box'); one that ends at
+ * the stop on its own keeps its reason.
+ */
+const cutAtBox = (gate: Gate, boxAt = -1): Gate => (boxAt >= 0 && gate.limit > boxAt ? { limit: boxAt, reason: 'box' } : gate);
+/**
  * The replay the learner may watch right now (exclusive step limit):
  *   passed or answer revealed -> everything;
  *   otherwise the largest of: the example round (free), hint 1 -> through the round after the example,
  *   hint 2 -> through max(example + 1, the last hand-in's first difference) but never the last round,
  *   and, once hint 1 is used, the replay of the last handed-in paper up to its first difference (paperLimit).
  * "Through a round" ends where the next row opens (opens): before the step that writes a value the next row holds.
+ * With a box (E17, boxAt) no gate passes the box's stop (cutAtBox).
  */
 export function replayLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: { passed: boolean; revealed: boolean } & GateInput): Gate {
   if (s.passed || s.revealed) return { limit: trace.steps.length, reason: 'all' };
-  return gateOptions(trace, rounds, table, s).reduce((a, b) => (b.limit > a.limit ? b : a));
+  return cutAtBox(gateOptions(trace, rounds, table, s).reduce((a, b) => (b.limit > a.limit ? b : a)), s.boxAt);
 }
 /**
  * Where a jump in the replay lands (End, "Go to the pause", the slider). It never passes the limit, and a
@@ -390,10 +397,10 @@ export function seekTarget(at: number, target: number, limit: number, quizSteps:
   const stops = quizSteps.filter(step => step >= at && step < clamped && step < limit);
   return stops.length ? Math.min(...stops) : clamped;
 }
-/** What one hint level opens on its own (0 = the example round), ignoring the paper: drives the hint's "watch" button. */
+/** What one hint level opens on its own (0 = the example round), ignoring the paper, never past the box's stop: drives the hint's "watch" button. */
 export function hintLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: GateInput): number {
   const reason: Reason = s.hints >= 2 ? 'hint2' : s.hints === 1 ? 'hint1' : 'example';
-  return gateOptions(trace, rounds, table, s).find(option => option.reason === reason)!.limit;
+  return cutAtBox(gateOptions(trace, rounds, table, s).find(option => option.reason === reason)!, s.boxAt).limit;
 }
 
 // ---- Templates ------------------------------------------------------------------------------

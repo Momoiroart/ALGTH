@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { BOX, boxed, boxStop, numberAnswer, printedNumbers } from './box.ts';
+import { BOX, boxed, boxProblems, boxStop, numberAnswer, printedNumbers } from './box.ts';
 import { conditionParts } from './components/Prose.tsx';
 import { diffText } from './components/ResultCard.tsx';
 import { copyFor, type Ctx } from './components/shared.ts';
@@ -153,6 +153,16 @@ const expected: Record<string, { rows: string[][]; exit: string }> = {
     ],
     exit: '5',
   },
+  // 2567m Q8 (E17 + E13): a row per pass of the inner for (y = 2 … 12, the box's value) for each x = 0 … 5; m is written
+  // only when (x+y)%4 is 0 and carries over from x to x; sum adds m every pass; the exit is the outer for's x = 6.
+  'posn-2567m-q8': {
+    rows: (() => {
+      const out: string[][] = []; let m = 5; let sum = 0;
+      for (let x = 0; x < 6; x++) for (let y = 2; y <= 12; y++) { const hit = (x + y) % 4 === 0; if (hit) m = x; sum += m; out.push([String(x), String(y), hit ? String(m) : '', String(sum)]); }
+      return out;
+    })(),
+    exit: '6',
+  },
   // Batch 3a. Line 7 puts 0 in x every round and x++ runs for i = 0, 3, 6, 9, 12: 5 a round, 101 rounds (y = 0 … 100).
   'posn-2564-q1': { rows: range(101).map(y => [String(y), '5', String(5 * (y + 1))]), exit: '101' },
   // x = 2 … 22; sum2 = x+1 as the round starts; sum1 restarts from sum2 and gets x more, plus x*sum2 when x%3 is 0.
@@ -216,13 +226,14 @@ it('the shipped lessons are in the teaching order, each topic module’s lessons
   // adds the box questions: 2566m Q3 (difficulty 2), 2567m Q4 (3) and 2567m Q3 (4, after 2564 Q7). Stage 3a adds
   // module 5's output traces: 2564 Q3 (2), 2561 Q5 and 2564 Q4 (3), and 2565 Q3 (4, last in Nested loops). Stage 3b
   // adds the grid questions 2566m Q2, 2567m Q5 and 2567m Q9 among the difficulty-3 Nested-loops lessons. Stage 3c adds
-  // the matrix product 2566m Q1 (difficulty 4, last in Nested loops).
+  // the matrix product 2566m Q1 and the inner-loop box 2567m Q8 (difficulty 4, last in Nested loops).
   expect(traceLessons.map(lesson => lesson.id)).toEqual([
     'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q3',
     'posn-2566m-q7', 'posn-2564-q6', 'posn-2566e-q6', 'posn-2566m-q4', 'posn-2566m-q6', 'posn-2567m-q4', 'posn-2567m-q6',
     'posn-2564-q7', 'posn-2567m-q3', 'posn-2564-q1', 'posn-2564-q3', 'posn-2565-q9', 'posn-2561-q5', 'posn-2562-q8',
     'posn-2563-q2', 'posn-2564-q4', 'posn-2565-q1', 'posn-2566m-q2', 'posn-2566m-q5', 'posn-2567m-q5', 'posn-2567m-q7',
-    'posn-2567m-q9', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3', 'posn-2566m-q1', 'posn-2564-q2',
+    'posn-2567m-q9', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3', 'posn-2566m-q1', 'posn-2567m-q8',
+    'posn-2564-q2',
   ]);
   expect(traceLessons.map(lesson => lesson.order)).toEqual(range(traceLessons.length).map(i => i + 1));
   // The course map and the teacher list sort by module, then lesson: no module may come back after another one.
@@ -987,6 +998,8 @@ describe('P3.1 stage 2c: the box questions (E17)', () => {
       // theory2567m.pdf page 3: "for(x=0; x< □ ; x++)"; page 2: "for (m = -2; m < □; m++)".
       ['posn-2567m-q4', { line: 12, text: '17' }, { kind: 'blank' }],
       ['posn-2567m-q3', { line: 12, text: '48' }, { kind: 'blank' }],
+      // Stage 3c, page 7: "for(y = 2; y <= □; y++)", the inner loop's bound.
+      ['posn-2567m-q8', { line: 12, text: '12' }, { kind: 'blank' }],
     ]);
   });
   it('a box’s value is the bound whose check ends the loop, and the runs print the results the questions state', async () => {
@@ -1069,13 +1082,14 @@ describe('P3.1 stage 2c: the box questions (E17)', () => {
     // A paper that stops after row 2 stops the replay at the same place, before row 3's sum.
     expect(paperLimit(trace, rounds, lesson.table, grid.slice(0, 2), '', lesson.spacing, false, boxStop(lesson, trace))).toEqual({ limit: hint1, pause: { kind: 'missing', round: 2 } });
   });
-  for (const id of ['posn-2567m-q3', 'posn-2567m-q4']) {
+  for (const id of ['posn-2567m-q3', 'posn-2567m-q4', 'posn-2567m-q8']) {
     it(`${id}: a right paper replays up to the box's last check and stops there, never showing the result; the right value passes`, async () => {
       const { lesson, trace, rounds, grid, memory } = await load(id);
       const stop = boxStop(lesson, trace);
       expect(paperLimit(trace, rounds, lesson.table, grid, '', lesson.spacing, false, stop)).toEqual({ limit: stop, pause: { kind: 'box' } });
-      // At the stop the last pass has not run: the result the question states (Sum = 999, Ans = 2584) is not in memory.
-      const result = id === 'posn-2567m-q3' ? ['sum', '999'] : ['fib', '2584'];
+      // At the stop the last pass has not run: the result the question states (Sum = 999, Ans = 2584, sum = 168) is not
+      // in memory.
+      const result = id === 'posn-2567m-q3' ? ['sum', '999'] : id === 'posn-2567m-q4' ? ['fib', '2584'] : ['sum', '168'];
       expect(show(memory[stop - 1][result[0]])).not.toBe(result[1]);
       expect(show(memory[rounds.exit!.at][result[0]])).toBe(result[1]);
       const rows = grid.slice(lesson.table.example);
@@ -1343,5 +1357,45 @@ describe('P3.1 stage 3c: the matrix product (E20)', () => {
     // Section A is the first for with its declaration (lines 3-12), Section B the second for (lines 13-21).
     const code = lessonLines(q1);
     expect([code[2].trim(), code[3].trim(), code[11].trim(), code[12].trim(), code[20].trim()]).toEqual(['int a,b,x,y,m;', 'for(a=0; a<4; a++){', '}', 'for(a=-1; a<3; a++){', '}']);
+  });
+  it('2567m Q8: the box is the inner loop’s bound, so its stop is in the first band, and no gate passes it', async () => {
+    const q8 = find('posn-2567m-q8'); const trace = await q8.trace(); const memory = states(trace);
+    const rounds = deriveRounds(trace, q8.table, lessonLines(q8));
+    const stop = boxStop(q8, trace);
+    // The last TRUE check of y <= □ before the first FALSE one: x = 0, y = 12. boxProblems accepts it for an inner bound.
+    expect(trace.steps[stop]).toMatchObject({ kind: 'cond', line: 12, cond: true });
+    expect([show(memory[stop - 1].x), show(memory[stop - 1].y)]).toEqual(['0', '12']);
+    expect(boxProblems(q8, trace)).toEqual([]);
+    // It still refuses a stop that would cut the example rows: with 11 examples the last one (y = 12) starts at the stop.
+    expect(rounds.rows[10].start).toBe(stop);
+    for (const example of [11, 12]) expect(boxProblems({ ...q8, table: { ...q8.table, example } }, trace)).toEqual([`the box's stop (step ${stop}) comes before the example rows end (step ${rounds.rows[example - 1].end})`]);
+    // Up to the stop the replay holds only x = 0's passes, none of which the box changes.
+    expect(rounds.rows.filter(round => round.start < stop).every(round => round.band === 0)).toBe(true);
+    for (const hints of [0, 1, 2]) expect(hintLimit(trace, rounds, q8.table, { hints, last: null, boxAt: stop })).toBeLessThan(stop);
+    // A paper that ends just before the y = 12 row: its missing row would let hint 2 play on into x = 1, through the first
+    // FALSE check of y <= □, which tells the box. The box's stop cuts every gate there, and the replay says why.
+    const grid = rounds.rows.map(round => q8.table.columns.map(column => round.cells[column.id]?.value ?? ''));
+    const short = { answer: '9', rows: grid.slice(q8.table.example, 10) };
+    const firstFalse = trace.steps.findIndex(step => step.kind === 'cond' && step.line === 12 && step.cond === false);
+    expect(replayLimit(trace, rounds, q8.table, { passed: false, revealed: false, hints: 2, last: short, answerIsPrinted: false }).limit).toBeGreaterThan(firstFalse);
+    expect(hintLimit(trace, rounds, q8.table, { hints: 2, last: short })).toBeGreaterThan(firstFalse);
+    expect(replayLimit(trace, rounds, q8.table, { passed: false, revealed: false, hints: 2, last: short, answerIsPrinted: false, boxAt: stop })).toEqual({ limit: stop, reason: 'box' });
+    expect(hintLimit(trace, rounds, q8.table, { hints: 2, last: short, boxAt: stop })).toBe(stop);
+    // A gate that ends at the stop on its own keeps its reason: a wrong y in the y = 12 row is the paper's first difference.
+    const wrongY = grid.map((row, r) => (r === 10 ? [row[0], '13', row[2], row[3]] : row));
+    expect(replayLimit(trace, rounds, q8.table, { passed: false, revealed: false, hints: 1, last: { answer: '9', rows: wrongY.slice(q8.table.example) }, answerIsPrinted: false, boxAt: stop })).toEqual({ limit: stop, reason: 'paper' });
+    // sum is the guard: a blank sum stops the replay before line 16 writes it (row 2, y = 3).
+    const blank = grid.map((row, r) => (r === 1 ? [row[0], row[1], row[2], ''] : row));
+    expect(paperLimit(trace, rounds, q8.table, blank, '', q8.spacing, false, stop)).toEqual({ limit: rounds.rows[1].cells.sum.revealAt, pause: { kind: 'empty', round: 1, col: 3 } });
+  });
+  it('2567m Q8: the sums typed into the worked answer are the run’s, and one more pass adds the last m of each x', async () => {
+    const q8 = find('posn-2567m-q8'); const trace = await q8.trace(); const memory = states(trace);
+    const rounds = deriveRounds(trace, q8.table, lessonLines(q8));
+    const ends = rounds.bands!.map((_, b) => rounds.rows.filter(round => round.band === b).at(-1)!);
+    const totals = ends.map(round => Number(round.cells.sum.value));
+    expect(totals.map((total, b) => total - (totals[b - 1] ?? 0))).toEqual([10, 10, 22, 30, 42, 54]);
+    expect(ends.map(round => show(memory[round.end].m))).toEqual(['0', '1', '2', '3', '4', '5']);
+    for (const locale of ['en', 'th'] as const) for (const phrase of ['10 + 10 + 22 + 30 + 42 + 54 = 168', '0 + 1 + 2 + 3 + 4 + 5 = 15']) expect(q8.worked[locale]).toContain(phrase);
+    expect(trace.stdout).toBe('sum = 168 \n');
   });
 });

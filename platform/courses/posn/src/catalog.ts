@@ -8,5 +8,5 @@ export const lessonSlugs: ReadonlySet<string> = new Set([
   'posn-2567m-q6', 'posn-2564-q7', 'posn-2567m-q3', 'posn-2564-q1', 'posn-2564-q3', 'posn-2565-q9', 'posn-2561-q5',
   'posn-2562-q8', 'posn-2563-q2', 'posn-2564-q4', 'posn-2565-q1', 'posn-2566m-q2', 'posn-2566m-q5', 'posn-2567m-q5',
   'posn-2567m-q7', 'posn-2567m-q9', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3', 'posn-2566m-q1',
-  'posn-2564-q2',
+  'posn-2567m-q8', 'posn-2564-q2',
 ]);

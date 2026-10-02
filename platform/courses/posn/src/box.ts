@@ -154,9 +154,14 @@ export function boxProblems(lesson: TraceLesson, trace: CompiledTrace): string[]
     if (readNumber(lesson.blank!.text) === null) problems.push(`box "${lesson.blank!.text}": a 'blank' answer is a whole number`);
     trace.steps.forEach((step, i) => { if (touches(step, box) && step.kind !== 'cond') problems.push(`step ${i} (${step.kind}) shows the box's value: only checks may hold it`); });
     const stop = boxStop(lesson, trace);
-    const last = deriveRounds(trace, lesson.table, lessonLines(lesson)).rows.at(-1);
+    const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson)); const last = rounds.rows.at(-1);
+    // A box in an inner loop's bound (rows = that loop's passes, banded by the outer loop) ends every inner loop, so its
+    // stop comes in the first band (2567m Q8): it must still leave the example rows whole.
+    const inner = !!lesson.table.outer && lesson.table.round.line === box.line;
+    const example = rounds.rows[lesson.table.example - 1];
     if (stop < 0) problems.push('no FALSE check covers the box: nothing would give its value away, so nothing finds it either');
-    // The replay stops at the box's last TRUE check: it may cut the last row (2567m Q4, a row per pass), never more.
+    else if (inner) { if (example && stop <= example.end) problems.push(`the box's stop (step ${stop}) comes before the example rows end (step ${example.end})`); }
+    // Otherwise the replay stops at the box's last TRUE check: it may cut the last row (2567m Q4, a row per pass), never more.
     else if (last && stop < last.start) problems.push(`the box's stop (step ${stop}) comes before the table's last row starts (step ${last.start})`);
   }
   if (answer?.kind === 'printed-sum' && !printedNumbers(trace, answer.line).length) problems.push(`line ${answer.line} prints no number`);

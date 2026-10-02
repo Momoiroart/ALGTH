@@ -130,9 +130,13 @@ for (const lesson of traceLessons) {
       const texts: Copy[] = [lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.recap.did, lesson.recap.changed, lesson.recap.bigIdea, lesson.recap.tryAtHome, lesson.notePrompt, lesson.source, lesson.citation, lesson.paper.name, ...lesson.hints, ...lesson.habits, ...Object.values(lesson.lineNotes).filter(Boolean) as Copy[], ...lesson.quiz.flatMap(stop => [stop.prompt, stop.why, stop.notYet]), ...Object.values(lesson.copy ?? {}) as Copy[]];
       // A whole word or number, escaped: a wrong answer may hold a regex character (2566m Q5: 'B  G  L  Q  V  [').
       const word = (text: string) => new RegExp(`(^|[^\\w])${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\w]|$)`);
+      // E17: a wrong number answer that is also a line number ("line 11" in 2567m Q8, whose wrong bound is 11) is not
+      // that answer, as in lessons.test's never-show check.
+      const refs = (text: string) => (numberAnswer(lesson, trace) === null ? text
+        : text.replace(/\b[Ll]ines? \d+(?:\s*(?:–|-|to|and|or)\s*\d+)*/g, '').replace(/บรรทัด(?:ที่)?\s*\d+(?:\s*(?:–|-|ถึง|และ|หรือ)\s*\d+)*/g, ''));
       for (const copy of texts) for (const locale of ['en', 'th'] as const) {
         const text = fill(copy[locale], facts);
-        for (const wrong of lesson.forbidden) expect(text).not.toMatch(word(wrong));
+        for (const wrong of lesson.forbidden) expect(refs(text)).not.toMatch(word(wrong));
         expect(text).not.toMatch(/\{(output|series|total|sums|rounds|exit|first|last|bands|perBand|set\w+|part\d+|row\d+|box|numbers|numberSum)\}/);
       }
       // A running sum is shown as "{series} = {total}", and that total is what the program prints.
