@@ -11,12 +11,13 @@ import { freshLearner } from '../support/learner';
 import { seedPassword } from '../support/local-db';
 import { capture } from './support';
 
-// Owner review pack: POSN P3.1 stage 3b (Claude's claude/posn-p3-3b 5f6ad29, Relief's review): E19, questions about the
+// Owner review pack: POSN P3.1 stage 3b with Relief's 23:52 fixes (Claude's claude/posn-p3-3b 95080da, Relief's review): E19, questions about the
 // grid a program prints, on its three lessons: 2566m Q2 (the determinant and the sum), 2567m Q9 (a determinant of -6) and
 // 2567m Q5 (the centre letter and how many Ds). PC 1440, tablet 834 and phone 390, in English and Thai. The local demo
 // has stage 1 only, so the course map and these lessons' rows come from fixtures/posn-p3-3b-student-reads.json: what a
 // preview student reads after content.sql (420692a), P2's add-on (681cf0a), this stage's add-on (5f6ad29) and a rerun of
-// preview-learning.sql, made by Relief on a scratch database (row-level security as the student), progress empty. The
+// preview-learning.sql, made by Relief on a scratch database (row-level security as the student), progress empty;
+// 95080da changes neither the seed nor the add-on. The
 // lessons are this commit's bundle; the rows and answers typed are computed from the compiled run. Sign-in is live, as a
 // fresh synthetic learner removed after each test; every lesson write (draft, note, prediction, run, completion) is
 // answered in the browser, so nothing is stored.
@@ -106,6 +107,9 @@ async function worked(page: Page, t: (typeof traceCopy)[Locale], hintsUsed: numb
   await expect(card.getByRole('heading', { name: t.workedTitle })).toBeVisible();
   return card;
 }
+/** A memory box's shown value in the replay (its dt is the variable's name). */
+const boxValue = (page: Page, name: string) =>
+  page.locator('dialog.trace-replay .trace-boxes > div').filter({ has: page.locator('dt', { hasText: new RegExp(`^${name}$`) }) }).locator('dd');
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 const shot = async (page: Page, info: TestInfo, locale: Locale, id: string, title: string, check: string) => {
   expect(await noSideScroll(page), `${id}: no sideways scroll`).toBe(true);
@@ -116,7 +120,7 @@ const list = (lesson: TraceLesson, locale: Locale, parts: string[]) => names(les
 for (const locale of ['en', 'th'] as const) {
   const t = traceCopy[locale];
   test(`${locale} P3.1 stage 3b: grid answers (E19) on 2566m Q2, 2567m Q9 and 2567m Q5`, async ({ page }, info) => {
-    test.setTimeout(300_000);
+    test.setTimeout(420_000);
     const made = freshLearner(80 + (locale === 'en' ? 0 : 3) + devices.indexOf(info.project.name));
     cleanups.push(made.remove);
     await serve(page);
@@ -172,9 +176,11 @@ for (const locale of ['en', 'th'] as const) {
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('.trace-pause')).toHaveText(t.pausedPaper);
     await expect(dialog.locator('.trace-screen')).toHaveText(/^\s*0 0 0↵\s*$/);
+    await expect(boxValue(page, 'm')).toContainText('0');
+    await expect(boxValue(page, 'm')).not.toContainText('6');
     await dialog.locator('.trace-say').scrollIntoViewIfNeeded();
     await shot(page, info, locale, '05-q2-replay-stops', '2566m Q2: the paper replay stops at the wrong cell',
-      `Location: the replay opened by "${t.watchToThere}". Inspect: the running line, the screen and the note under the narration. Expected: paused in row 4 before line 9 prints; the screen shows only the first printed row " 0 0 0"; the note "${t.pausedPaper}".`);
+      `Location: the replay opened by "${t.watchToThere}". Inspect: the running line, the screen and the note under the narration. Expected: paused in row 4 before line 6 sets m: the m box still shows row 3's 0, nothing shows row 4's 6 or its (x+y)>6 check, the screen shows only the first printed row " 0 0 0", and the note "${t.pausedPaper}".`);
     await dialog.getByRole('button', { name: t.close, exact: true }).click();
     await expect(dialog).toHaveCount(0);
 
@@ -237,9 +243,11 @@ for (const locale of ['en', 'th'] as const) {
     await open(page, q5, locale);
     await page.locator('.trace-sets').scrollIntoViewIfNeeded();
     await expect(page.locator(box(q5, 0))).toHaveAttribute('inputmode', 'text');
+    await expect(page.locator(box(q5, 0))).toHaveAttribute('autocapitalize', 'characters');
+    await expect(page.locator(`#${q5.id}-answer-help`)).toContainText(t.answerHelpGridLetter);
     await expect(page.locator(box(q5, 1))).toHaveAttribute('inputmode', 'numeric');
     await shot(page, info, locale, '13-q5-answer-boxes', '2567m Q5: one answer box per part',
-      `Location: /learn/lesson/${row(q5).id}, the answer box. Inspect: the parts. Expected: "${q5Names[0]} =" (a text keyboard) and "${q5Names[1]} =" (a number pad); no value shown.`);
+      `Location: /learn/lesson/${row(q5).id}, the answer box. Inspect: the parts. Expected: "${q5Names[0]} =" (a text keyboard that starts in capitals on a phone) and "${q5Names[1]} =" (a number pad); under the heading, "${t.answerHelpGridLetter}"; no value shown.`);
     await answer(page, q5, [q5Values[0], '4']);
     result = await handIn(page, 1);
     await expect(result.locator('.trace-checks li').nth(0)).toHaveAttribute('data-passed');
@@ -256,5 +264,25 @@ for (const locale of ['en', 'th'] as const) {
     await card.locator('.trace-worked-parts').scrollIntoViewIfNeeded();
     await shot(page, info, locale, '16-q5-worked', '2567m Q5: the worked answer',
       `Location: the same lesson after hints 1 and 2, "${t.showAnswer}" and "${t.confirmYes}". Inspect: the worked answer. Expected: the printed 5x5 square of letters explained, then ${list(q5, locale, q5Values)}.`);
+
+    // 17. 2567m Q5 with rows 2-13 typed and the centre letter (row 13) left blank: the paper replay stops before line
+    // 16 makes dis the centre's F, so no box or narration holds it (95080da).
+    await open(page, q5, locale);
+    const q5Rows = programRows(q5); const letterCol = q5.table.columns.findIndex(column => column.at === 'out');
+    expect(q5Rows[12].join(',')).toBe('3,3,F');
+    const centreBlank = q5Rows.map((cells, r) => cells.map((cell, c) => (r === 12 && c === letterCol ? '' : cell)));
+    await fillRows(page, q5, centreBlank, 12);
+    await answer(page, q5, ['E', '3']);
+    result = await handIn(page, 1);
+    await page.getByRole('button', { name: t.diffUnlock }).click();
+    await page.getByRole('button', { name: t.watchToThere }).click();
+    const centreStop = page.locator('dialog.trace-replay');
+    await expect(centreStop.locator('.trace-pause')).toHaveText(t.pausedPaper);
+    await expect(boxValue(page, 'dis')).not.toContainText('F');
+    await expect(centreStop.locator('.trace-narration')).not.toContainText("'F'");
+    await centreStop.locator('.trace-boxes').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '17-q5-centre-blank', '2567m Q5: the centre left blank stops the replay before F is made',
+      `Location: /learn/lesson/${row(q5).id} after typing rows 2-13 with the program's values but leaving the centre letter (row 13) blank, the answers ${list(q5, locale, ['E', '3'])} and "Hand in", then "${t.diffUnlock}" and "${t.watchToThere}". Inspect: the step, the dis box, the narration and the note. Expected: paused before line 16 makes dis the centre's letter: the dis box shows D (row 12's letter), nothing shows F, and the note "${t.pausedPaper}".`);
+    await centreStop.getByRole('button', { name: t.close, exact: true }).click();
   });
 }
