@@ -108,18 +108,24 @@ describe('content.sql shared structure', () => {
     const body = contentLines.slice(start, end + 1).filter(line => line.trim() && !line.trim().startsWith('--'));
     expect(body.slice(0, GUARDS.length), 'the guards, first and in order').toEqual(GUARDS);
     expect(body.slice(-SELF_CHECK.length), 'the self-check, last').toEqual(SELF_CHECK);
-    // The middle: exactly the seed's 54 org-scoped rows (org parameterized) and its 19 rewards lines, each once.
+    // The middle: the 54 org-scoped rows (org parameterized) and the seed's 19 rewards lines, each once.
     const middle = body.slice(GUARDS.length, body.length - SELF_CHECK.length);
+    // POSN P2 (2 Oct 2026): content.sql keeps the 7 POSN paper units and 20 lesson rows it was run with, while the seed
+    // now puts the lessons in topic modules; courses/posn/src/bootstrap-content.test.ts holds those 27 rows to the seed
+    // and bootstrap-topics.test.ts the hosted add-on that moves them. Every other org-scoped row is the seed's.
+    const posnUnitOrLesson = (line: string) => /^ ?insert into public\.(modules|lessons)\(/.test(line) && line.includes("'d1000000-0000-4000-8000-000000000003'");
     // 20_learning.sql: the version, module and lesson rows of both courses and the POSN course row; the Luau course row
     // comes from 10_core.sql (whose placeholder lessons and courses stay out), written the same way.
     const orgRows = [
-      ...seedLines.filter(line => /^insert into public\.(courses|course_versions|modules|lessons)\(/.test(line)).map(reorg),
+      ...seedLines.filter(line => /^insert into public\.(courses|course_versions|modules|lessons)\(/.test(line) && !posnUnitOrLesson(line)).map(reorg),
       " insert into public.courses(id,org_id,slug,title,published) values('d1000000-0000-4000-8000-000000000001',v_org,'luau','{\"en\":\"Luau Lab\",\"th\":\"Luau Lab\"}',true) on conflict do nothing;",
     ];
-    expect(orgRows).toHaveLength(54);
+    expect(orgRows).toHaveLength(27);
+    const posnRows = middle.filter(posnUnitOrLesson);
+    expect(posnRows).toHaveLength(27);
     const rewardStart = seedLines.findIndex(line => line.startsWith('-- Initial cosmetic catalog'));
     const rewards = seedLines.slice(rewardStart).filter(line => line && !line.startsWith('--')).map(line => ` ${line}`);
-    const expected = [...orgRows, ...rewards];
+    const expected = [...orgRows, ...posnRows, ...rewards];
     expect(middle).toHaveLength(73);
     expect([...middle].sort()).toEqual([...expected].sort());
   });

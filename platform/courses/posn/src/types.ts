@@ -119,7 +119,7 @@ export interface QuizStop { at: number; var: string; prompt: Copy; why: Copy; no
 export interface TraceLesson {
   format: 'trace';
   id: string;                    // = lessons.slug; check ids are `${id}:${i}`
-  module: string;                // modules.slug, e.g. 'posn-2560'
+  module: string;                // modules.slug: the topic module, e.g. 'posn-loops' (modules.ts)
   order: number;
   time: number;
   title: Copy;                   // = lessons.title in the seed

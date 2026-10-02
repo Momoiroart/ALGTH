@@ -1,6 +1,7 @@
 // POSN Computer Olympiad camp 1/2562 theory paper (theory2562.pdf). Cover: 8 questions, 30 points, 3 hours
 // (09.00-12.00); rule 4: "answer in the box provided; other space may be used for working". Official paper:
-//   module posn-2562 = e1300000-0000-4000-8000-000000002562; lessons posn-2562-qN = f1300000-0000-4000-8000-0000256200QQ.
+//   lessons posn-2562-qN = f1300000-0000-4000-8000-0000256200QQ (its paper unit posn-2562, e1300000-…-000000002562,
+//   was retired in P2: the lessons sit in topic modules, modules.ts).
 import { emptyWorksheet, serializeWorksheet } from '../trace-core.ts';
 import type { CompiledTrace, Copy, Paper, TraceLesson, TraceTable } from '../types.ts';
 
@@ -34,7 +35,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2562q2: TraceLesson = {
-  format: 'trace', id: 'posn-2562-q2', module: 'posn-2562', order: 6, time: 15,
+  format: 'trace', id: 'posn-2562-q2', module: 'posn-loops', order: 4, time: 15,
   title: c('POSN 2562 · Question 2: find the output', 'สอวน. 2562 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2562, number: 2, points: 4,
   // TH is the paper's own words (p.3: "จงเขียนผลลัพธ์จากการทำงานของโปรแกรมต่อไปนี้ (4 คะแนน)"); EN is our translation.
@@ -154,7 +155,7 @@ const q8Table: TraceTable = {
 };
 
 export const posn2562q8: TraceLesson = {
-  format: 'trace', id: 'posn-2562-q8', module: 'posn-2562', order: 7, time: 20,
+  format: 'trace', id: 'posn-2562-q8', module: 'posn-nested-loops', order: 12, time: 20,
   title: c('POSN 2562 · Question 8: find the output', 'สอวน. 2562 ข้อ 8: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2562, number: 8, points: 2,
   // TH is the paper's own words (p.9: "8. จงเขียนผลลัพธ์จากการทำโปรแกรมต่อไปนี้ (2 คะแนน)"); EN is our translation.

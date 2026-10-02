@@ -1,0 +1,35 @@
+// POSN P2 (2 Oct 2026): the course's units are topic modules, in the order of the topic path (coverage.ts topics), and
+// not paper years. A module exists only once it has a lesson. The scheme is fixed so later modules slot in:
+//   id e1310000-0000-4000-8000-00000000000N and sort_order 100 + 10 × N, for topic N (1-9)
+// sort_order 100+ keeps Luau's units (1-5) first on the course map, which sorts the units of all courses together.
+// The seed and supabase/bootstrap/posn-topic-modules.sql insert exactly these rows (modules.test.ts).
+// The paper and year of each lesson stay in its title, slug, citation and source; only the unit changed.
+import type { Topic } from './coverage.ts';
+import type { Copy } from './types.ts';
+
+export interface PosnModule { topic: Topic; id: string; slug: string; sortOrder: number; title: Copy }
+
+const topicModule = (topic: Topic, slug: string, en: string, th: string): PosnModule => ({
+  topic, id: `e1310000-0000-4000-8000-00000000000${topic}`, slug, sortOrder: 100 + 10 * topic, title: { en, th },
+});
+
+/** The topic modules that have lessons, in course order. */
+export const posnModules: readonly PosnModule[] = [
+  topicModule(4, 'posn-loops', 'POSN · Loops', 'สอวน. · ลูป'),
+  topicModule(5, 'posn-nested-loops', 'POSN · Nested loops and patterns', 'สอวน. · ลูปซ้อนและรูปแบบ'),
+  topicModule(6, 'posn-arrays-strings', 'POSN · Arrays and strings', 'สอวน. · อาร์เรย์และสตริง'),
+];
+
+/**
+ * The paper units the 20 lessons of batches 1-3b lived in before P2 (the seed and content.sql created them). They are
+ * deleted once empty; their ids and slugs are never reused.
+ */
+export const paperUnits: readonly { id: string; slug: string }[] = [
+  { id: 'e1300000-0000-4000-8000-000000002560', slug: 'posn-2560' },
+  { id: 'e1300000-0000-4000-8000-000000002562', slug: 'posn-2562' },
+  { id: 'e1300000-0000-4000-8000-000000025671', slug: 'posn-2567m' },
+  { id: 'e1300000-0000-4000-8000-000000002564', slug: 'posn-2564' },
+  { id: 'e1300000-0000-4000-8000-000000002565', slug: 'posn-2565' },
+  { id: 'e1300000-0000-4000-8000-000000025661', slug: 'posn-2566m' },
+  { id: 'e1300000-0000-4000-8000-000000002563', slug: 'posn-2563' },
+];
