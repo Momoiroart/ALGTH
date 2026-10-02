@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as auth from './AuthProvider';
 import { LoadFailed, OpeningSpace, RoleGate } from './RoleGate';
 import { FakeDocument, reactProps, type FakeNode } from './fake-dom';
-import { contrast, mix } from '../shell/themeColors';
+import { contrast, mix, themeColors } from '../shell/themeColors';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 
@@ -142,19 +142,35 @@ describe('Try again’s colours', () => {
     const at = css.indexOf(`${selector}{`);
     return at < 0 ? '' : css.slice(at + selector.length + 1, css.indexOf('}', at));
   };
-  const value = (body: string, property: string) => body.split(';').map(part => part.split(':')).find(([name]) => name === property)?.[1] ?? '';
-  it('the primary colours: the label is at least 4.5:1, and the button stands out from the page', () => {
+  const value = (body: string, property: string) => body.split(';').map(part => part.split(':')).find(([name]) => name === property)?.slice(1).join(':') ?? '';
+  it('the theme’s primary colours, so the child’s colour and the dark theme hold: label 4.5:1, fill 3:1 on the page (Relief 18:30 P3 #1)', () => {
     const body = rule('.auth-state .auth-retry');
-    const [background, color] = [value(body, 'background'), value(body, 'color')];
-    expect([background, color]).toEqual(['#663bc4', '#fff']);
-    expect(contrast('#ffffff', background)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(background, '#f7f8fc'), 'against the light page').toBeGreaterThanOrEqual(3);
+    expect([value(body, 'background'), value(body, 'border-color'), value(body, 'color')])
+      .toEqual(['var(--color-primary,#663bc4)', 'var(--color-primary,#663bc4)', 'var(--color-on-primary,#fff)']);
+    // The spinner takes the label's colour, whatever the theme makes it.
+    expect(value(rule('.auth-state .auth-retry[aria-busy=true]::before'), 'border')).toBe('2px solid currentColor');
+    // What ThemeSync sets (themeColors) for the default purple and for a pale and a near-black pick, light and dark,
+    // against themeColors' pages (light #f7f8fc, dark #151b2b). The fallbacks are the light default.
+    for (const color of ['#663bc4', '#ffd166', '#1b1b1b']) for (const dark of [false, true]) {
+      const { primary, onPrimary } = themeColors(color, dark); const page = dark ? '#151b2b' : '#f7f8fc';
+      expect(contrast(onPrimary, primary), `${color} ${dark ? 'dark' : 'light'} label`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(primary, page), `${color} ${dark ? 'dark' : 'light'} fill on the page`).toBeGreaterThanOrEqual(3);
+    }
+    expect([contrast('#ffffff', '#663bc4') >= 4.5, contrast('#663bc4', '#f7f8fc') >= 3]).toEqual([true, true]);
+    // The fixed purple of a1d17c4 on the dark page, which this replaces.
+    expect(contrast('#663bc4', '#151b2b')).toBeLessThan(3);
   });
-  it('while it tries, nothing fades or recolours it: it shows a spinner, which stands still under reduced motion', () => {
-    for (const selector of ['.auth-state .auth-retry[aria-busy=true]', '.auth-state .auth-retry[aria-busy=true]::before']) {
-      const body = rule(selector);
-      expect(body, selector).not.toBe('');
-      for (const property of ['opacity', 'background', 'color', 'filter']) expect(value(body, property), `${selector} ${property}`).toBe('');
+  it('no rule fades or recolours it while it is aria-disabled or busy, keyed on either state (Relief 18:30 P3 #2)', () => {
+    // Every rule in auth.css, inside @media too. A part reaches Try again when it names it (.auth-retry), any button in the
+    // view (.auth-state button), or a state alone with no other scope.
+    const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map(match => [match[1].trim(), match[2]] as const);
+    const reaches = (part: string) => /\.auth-retry\b|\.auth-state\s+button/.test(part) || /^\s*(button)?(\[aria-(disabled|busy)=true\]|:disabled)/.test(part);
+    const found = rules.flatMap(([selector, body]) => selector.split(',').filter(part => reaches(part) && /\[aria-(disabled|busy)=true\]|:disabled/.test(part)).map(part => [part.trim(), body] as const));
+    expect(found.map(([part]) => part)).toEqual(['.auth-state .auth-retry[aria-busy=true]', '.auth-state .auth-retry[aria-busy=true]::before', '.auth-state .auth-retry[aria-busy=true]::before']);
+    for (const [part, body] of found) {
+      // The spinner draws its own ring (border); the button itself keeps every colour.
+      const banned = part.endsWith('::before') ? ['opacity', 'filter'] : ['opacity', 'filter', 'background', 'background-color', 'color', 'border-color'];
+      for (const property of banned) expect(value(body, property), `${part} ${property}`).toBe('');
     }
     expect(rule('.auth-state .auth-retry[aria-busy=true]::before')).toContain('animation:auth-spin');
     expect(css).toContain('@media(prefers-reduced-motion:reduce){.auth-state .auth-retry[aria-busy=true]::before{animation:none}}');
