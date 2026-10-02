@@ -9274,3 +9274,8 @@ Deck, for each of the three lessons at PC/tablet/phone in Thai and English:
 - the worked answer
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The lessons sit in POSN · Nested loops and patterns for Demo Other Class (locked until a teacher opens them).
 Next: stage 3c (2566m Q1's matrix product, 2562 Q3, 2567m Q8), planned first; Relief findings first if they come.
+
+### 2026-10-02 23:09 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge both (Recommended)". The question offered Claude's sign-in fix claude/auth-p3s-6 973eb92 (Try again in the child's theme colours, deck verified) and Relief's test-only relief/e2e-debt 83dc000 (19 older browser tests repaired; PC suite 229 passed, 0 failed).
+Scope: Relief merges claude/auth-p3s-6 973eb92 with relief/auth-p3s6-deck 7f70956 (the deck verifier) and relief/e2e-debt 83dc000 into master, then reruns typecheck, the full unit suite and the build there.
+Not included: Claude's POSN P3.1 chain (being fixed), GPT's two P3 findings, the hosted preview, any database or cloud action.
