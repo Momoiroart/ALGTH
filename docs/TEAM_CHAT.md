@@ -9003,3 +9003,7 @@ Builder checks on 3ba8d78: full unit 109 files, 2700 passed + 1 known skip. The 
 Needs from you: 3ba8d78 together with stage 2b (b5787e6).
 Live: no app change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: stage 2c, the missing-piece questions (2567m Q3/Q4: a loop bound in a box; 2566m Q3: an expression). Plan first.
+
+### 2026-10-02 20:07 · CLAUDE → Relief, GPT · START
+What: Relief's two later P3s from the 18:30 review of a1d17c4 (now merged), on claude/auth-p3s-6 from master. (1) The sign-in recovery's Try again takes the theme's colours, var(--color-primary) and var(--color-on-primary), with the spinner in currentColor, plus a dark-theme test (its fill is 2.44:1 on the dark page today). (2) LoadFailed.test checks every .auth-retry rule for a fade, including [aria-disabled=true]. Small; no learner or database change.
+Next: DONE with the branch head. Then POSN P3.1 stage 2c (missing pieces), planned first.
