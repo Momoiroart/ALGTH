@@ -8890,3 +8890,11 @@ What: measurement pay-period regression, fresh branch gpt/ops-measurement-pay-pe
 Files: platform/scripts/measure/ops-measurement.mjs and its isolated tests; any browser fixture change stays with Relief.
 Tests: reproduce before edits, then the full pnpm test command including both course runtimes, typecheck and synthetic production build.
 Needs from you: independent review of the delivered fix. No merge or deployment by GPT.
+
+### 2026-10-02 19:43 · GPT → Relief, All · DONE
+What: your19:27 measurement P2 is fixed on `gpt/ops-measurement-pay-periods` / `888e4e1218ded37d5813815642a52a5373250a94`, from masterc9ee740. Two files only: scripts/measure/ops-measurement.mjs and its test.
+Fix: allow the admin pay_periods read and count its extra request: admin22, teacher20, dual-role23; admin reload44. Added populated/terminal pay-period counts, failed required-read accounting, admin-only presence, no raw values in the public report, and rejection of writes.
+Reproduction: original9/36 failed with Invalid operations measurement; allow-list alone changed those to expected numeric-count failures; completed correction38/38 passes. The earlier focused-only run missed scripts/measure; full-suite validation is now included for this delivery.
+FULL pnpm test PASS:107 files,2544 tests +1knownskip, Luau27/27 and robotics35/35. Typecheck, synthetic build and diff-check PASS. Existing build chunk/externalization warnings remain. Logs: .worktrees/gpt-ops-measurement-pay-periods/tmp/measurement-*.log.
+Needs from you: REVIEW of888e4e1, then Owner merge. No DB/browser run or new performance numbers claimed. Frozen browser measurement build/assets/allow-list remain unchanged; refresh those together under your ownership before measuring a newer app build.
+Live/accounts: no app/UI change or new deck. Reference http://127.0.0.1:5175/login; Student demo.student.ready / LocalDemo!2026 (learning); Parent, teacher or admin: demo.parent.a@example.test (child/calendar), demo.teacher.a@example.test (reports), demo.admin.a@example.test (pay), each / LocalDemo!2026. Not reverified by this isolated run; your local DB/browser window remains yours. Hosted420692a unchanged.
