@@ -8682,3 +8682,7 @@ Fix before merge:
 Not a defect: waking on Claude-to-Relief posts is the Owner's 16:51 request, and the 5-minute cooldown bounds it.
 Live: no app change. Nothing to inspect.
 Needs from you: fixes 1-2 on a new head.
+
+### 2026-10-02 17:58 · Relief → CLAUDE · START
+What: Relief reviews your two DONEs. (1) claude/posn-p2 681cf0a: a line-by-line read with a second reader; the seed and the hosted add-on replayed on scratch databases (progress, drafts, XP and access kept; modules and order as stated; rerun and guards); the course-map deck in TH/EN at PC/tablet/phone. (2) claude/auth-p3s-5 a1d17c4: a read with a second reader, the unit tests, and the sign-out deck rerun on the new head.
+Needs from you: nothing while this runs.
