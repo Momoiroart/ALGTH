@@ -2,54 +2,13 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SIGN_OUT_NOTICE_DELAY_MS, SignOutNotice } from './LoginPage';
+import { FakeDocument, type FakeNode } from './fake-dom';
 
 // Relief's 2 Oct 01:39 P3 #4, 02:46 P3 #1 and 12:15 P3 #1: the offline sign-out notice's spoken region is put on the
 // page EMPTY and filled after mount, so a screen reader announces it (a region inserted already filled may not be read),
-// while its visible copy shows at once. The web tests run in Node without a DOM library, so this file brings just enough
-// DOM for React to mount the notice's two paragraphs, and records what each inserted node held at the moment it was
-// inserted. Synthetic values only.
-const HTML = 'http://www.w3.org/1999/xhtml';
-class FakeNode {
-  childNodes: FakeNode[] = [];
-  parentNode: FakeNode | null = null;
-  nodeValue: string | null = null;
-  attributes: Record<string, string> = {};
-  className = '';
-  readonly namespaceURI = HTML;
-  /** The text of each child at the moment it was inserted. */
-  inserted: string[] = [];
-  constructor(readonly nodeType: number, readonly nodeName: string, readonly ownerDocument: FakeDocument | null) {}
-  get tagName() { return this.nodeName; }
-  get firstChild() { return this.childNodes[0] ?? null; }
-  get lastChild() { return this.childNodes[this.childNodes.length - 1] ?? null; }
-  get nextSibling() { const siblings = this.parentNode?.childNodes; return siblings ? siblings[siblings.indexOf(this) + 1] ?? null : null; }
-  appendChild(child: FakeNode) { return this.insertBefore(child, null); }
-  insertBefore(child: FakeNode, before: FakeNode | null) {
-    child.parentNode?.removeChild(child);
-    const at = before ? this.childNodes.indexOf(before) : -1;
-    if (at < 0) this.childNodes.push(child); else this.childNodes.splice(at, 0, child);
-    child.parentNode = this;
-    this.inserted.push(child.textContent);
-    return child;
-  }
-  removeChild(child: FakeNode) { this.childNodes.splice(this.childNodes.indexOf(child), 1); child.parentNode = null; return child; }
-  setAttribute(name: string, value: unknown) { this.attributes[name] = String(value); }
-  removeAttribute(name: string) { delete this.attributes[name]; }
-  getAttribute(name: string) { return this.attributes[name] ?? null; }
-  addEventListener() {}
-  removeEventListener() {}
-  get textContent(): string { return this.nodeType === 3 ? this.nodeValue ?? '' : this.childNodes.map(child => child.textContent).join(''); }
-  set textContent(text: string) {
-    for (const child of [...this.childNodes]) this.removeChild(child);
-    if (text) { const node = new FakeNode(3, '#text', this.ownerDocument); node.nodeValue = String(text); this.childNodes.push(node); node.parentNode = this; }
-  }
-}
-class FakeDocument extends FakeNode {
-  constructor() { super(9, '#document', null); }
-  createElement(tag: string) { return new FakeNode(1, tag.toUpperCase(), this); }
-  createElementNS(_ns: string, tag: string) { return this.createElement(tag); }
-  createTextNode(text: string) { const node = new FakeNode(3, '#text', this); node.nodeValue = text; return node; }
-}
+// while its visible copy shows at once. The web tests run in Node without a DOM library, so React mounts the notice's
+// two paragraphs into fake-dom.ts, which records what each inserted node held at the moment it was inserted. Synthetic
+// values only.
 
 let root: Root | undefined;
 let container: FakeNode;

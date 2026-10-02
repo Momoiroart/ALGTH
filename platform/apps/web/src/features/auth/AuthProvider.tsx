@@ -100,6 +100,16 @@ export function signOutOutcome(failed: boolean, stillSignedInHere: boolean): 'si
   return stillSignedInHere ? 'retry' : 'signedOutOffline';
 }
 /**
+ * Why a sign-in failed, in the sign-in page's words (Relief's 2 Oct 03:38 review: a network failure read as a wrong
+ * password). 429: too many tries from this device. Any other 4xx is the server's answer about the account or password.
+ * No answer at all (auth-js reports status 0, and turns 502, 503 and 504 into the same retryable fetch error), another
+ * 5xx or no status is the connection or the server, not the person's typing.
+ */
+export function signInFailure(status: number | undefined): 'busy' | 'invalid' | 'network' {
+  if (status === 429) return 'busy';
+  return status !== undefined && status >= 400 && status < 500 ? 'invalid' : 'network';
+}
+/**
  * After a failed profile load. A reload of the same signed-in user keeps what is on screen (RLS stays authoritative,
  * and the next focus or sign-in reloads again), so a short outage right after saving never replaces a confirmation
  * with the error view. Only a first load, or another user's, shows the error.
@@ -192,8 +202,8 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
     const email = kind === 'student' ? `${normalized}@students.algorithmics.invalid` : normalized;
     const client = await getSupabaseClient();
     const { data, error } = await client.auth.signInWithPassword({ email, password });
-    // 429 = too many sign-in tries from this device: not a wrong password, so say so.
-    if (error) throw new Error(error.status === 429 ? 'busy' : 'invalid');
+    // Too many tries from this device, or no answer from the server, is not a wrong password: say which (signInFailure).
+    if (error) throw new Error(signInFailure(error.status));
     await load(data.session);
   };
   const signOut = async () => {

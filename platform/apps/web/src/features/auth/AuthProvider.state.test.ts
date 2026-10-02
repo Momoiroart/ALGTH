@@ -14,13 +14,14 @@ const backend = vi.hoisted(() => ({
   roles: [] as { role: string; org_id: string }[],
   getSessionThrows: false,
   listener: null as ((event: string, session: unknown) => void) | null,
+  signInError: null as unknown,
 }));
 vi.mock('../../lib/backend-client', () => {
   const client = {
     auth: {
       getSession: vi.fn(async () => { if (backend.getSessionThrows) throw new Error('synthetic'); return { data: { session: backend.session }, error: backend.sessionError }; }),
       signOut: vi.fn(async () => ({ error: backend.signOutError })),
-      signInWithPassword: vi.fn(async () => ({ data: { session: backend.session }, error: null })),
+      signInWithPassword: vi.fn(async () => (backend.signInError ? { data: { session: null }, error: backend.signInError } : { data: { session: backend.session }, error: null })),
       onAuthStateChange: vi.fn((listener: (event: string, session: unknown) => void) => { backend.listener = listener; return { data: { subscription: { unsubscribe: () => {} } } }; }),
     },
     from: vi.fn((table: string) => {
@@ -68,7 +69,7 @@ describe('the provider\'s sign-out notice and role order, read live (Relief 2 Oc
   beforeEach(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {} });
-    Object.assign(backend, { session: null, sessionError: null, signOutError: null, profile: null, roles: [], getSessionThrows: false, listener: null });
+    Object.assign(backend, { session: null, sessionError: null, signOutError: null, profile: null, roles: [], getSessionThrows: false, listener: null, signInError: null });
     forget.mockClear();
   });
   afterEach(async () => {
@@ -158,5 +159,41 @@ describe('the provider\'s sign-out notice and role order, read live (Relief 2 Oc
     // auth-js announces SIGNED_OUT; the provider loads that (no session) in a microtask.
     await act(async () => { backend.listener!('SIGNED_OUT', null); await Promise.resolve(); await Promise.resolve(); });
     expect(auth().signOutNotice, 'a load without a session keeps it').toBe('offline');
+  });
+});
+
+describe('a sign-in without an answer, read live (Relief 2 Oct 03:38)', () => {
+  beforeEach(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {} });
+    Object.assign(backend, { session: null, sessionError: null, signOutError: null, profile: null, roles: [], getSessionThrows: false, listener: null, signInError: null });
+  });
+  afterEach(async () => {
+    await act(async () => { root?.unmount(); });
+    root = undefined; value = undefined;
+    vi.unstubAllGlobals();
+  });
+  const teacherProfile = { id: teacher.user.id, org_id: ORG, display_name: 'Test Teacher A', locale: 'en', status: 'active', must_change_password: false };
+  const signedIn = () => { backend.session = teacher; backend.profile = teacherProfile; backend.roles = [{ role: 'teacher', org_id: ORG }]; };
+
+  it('a sign-in that gets no answer, or a server error, says "We could not connect"; a wrong password and too many tries stay as they were', async () => {
+    const auth = await mount();
+    signedIn();
+    const tries: [unknown, string][] = [
+      [{ name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' }, 'network'],
+      [{ name: 'AuthRetryableFetchError', status: 503, message: 'synthetic' }, 'network'],
+      [{ name: 'AuthApiError', status: 500, message: 'synthetic' }, 'network'],
+      [{ name: 'AuthApiError', status: 400, code: 'invalid_credentials', message: 'Invalid login credentials' }, 'invalid'],
+      [{ name: 'AuthApiError', status: 429, message: 'synthetic' }, 'busy'],
+    ];
+    for (const [error, said] of tries) {
+      backend.signInError = error;
+      await expect(call(() => auth().signIn('adult', 'synthetic.teacher@example.test', 'synthetic-pass-1234')), said).rejects.toThrow(said);
+      expect(auth().session, 'still signed out').toBeNull();
+    }
+    backend.signInError = null;
+    await call(() => auth().signIn('adult', 'synthetic.teacher@example.test', 'synthetic-pass-1234'));
+    expect(auth().status).toBe('ready');
+    expect(auth().session?.user.id).toBe(teacher.user.id);
   });
 });

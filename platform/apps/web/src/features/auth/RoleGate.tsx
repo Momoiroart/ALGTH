@@ -6,8 +6,7 @@ import './auth.css';
 
 export function RoleGate({ roles, children, allowPasswordChange = false, allowOnboarding = false }: { roles?: Role[]; children: ReactNode; allowPasswordChange?: boolean; allowOnboarding?: boolean }) {
   const auth = useAuth(); const t = useAuthCopy();
-  if (auth.status === 'loading') return <div className="auth-state" role="status">{t.loading}</div>;
-  if (auth.status === 'error') return <div className="auth-state"><p role="alert">{t.network}</p><button onClick={() => void auth.refresh().catch(() => {})}>{t.retry}</button></div>;
+  if (auth.status === 'loading' || auth.status === 'error') return <OpeningSpace/>;
   if (!auth.session) return <Navigate to="/login" replace />;
   if (!auth.profile || !auth.roles.length || (auth.roles.includes('student') && !auth.student)) return <Blocked title={t.setupTitle} body={t.setupBody}/>;
   if (auth.profile.status !== 'active') return <Blocked title={t.frozenTitle} body={t.frozenBody}/>;
@@ -18,6 +17,26 @@ export function RoleGate({ roles, children, allowPasswordChange = false, allowOn
   if (auth.student && !auth.student.must_change_password && !auth.student.onboarding_complete && !allowOnboarding && !allowPasswordChange) return <Navigate to="/onboarding" replace />;
   if (roles && !roles.some(role => auth.roles.includes(role))) return <Blocked title={t.accessTitle} body={t.accessBody} switcher/>;
   return children;
+}
+/**
+ * While the person's space loads, or could not be loaded (Relief's 2 Oct 03:38 review: a failed Try again said nothing).
+ * A try that opens the space takes this view away, so a try that ends with the view still here failed, and is counted.
+ * One component for both states, so a try that passes through loading keeps the count; it starts again when the
+ * space opens. A refresh that failed stays failed for 60 s in auth-js (REFRESH_FAILURE_COOLDOWN_MS).
+ */
+export function OpeningSpace() {
+  const auth = useAuth(); const t = useAuthCopy();
+  const [failedTries, setFailedTries] = useState(0); const [trying, setTrying] = useState(false);
+  if (auth.status !== 'error') return <div className="auth-state" role="status">{t.loading}</div>;
+  return <LoadFailed t={t} failedTries={failedTries} trying={trying} onRetry={async () => { setTrying(true); await auth.refresh().catch(() => {}); setTrying(false); setFailedTries(count => count + 1); }}/>;
+}
+/**
+ * The view while the person's space could not be loaded. Each failed Try again is said in a NEW alert (keyed by the
+ * count), so a screen reader reads every failed try and the line visibly comes back, saying "in a minute" (signOutRetry).
+ * Try again is disabled while it tries.
+ */
+export function LoadFailed({ t, failedTries, trying, onRetry }: { t: ReturnType<typeof useAuthCopy>; failedTries: number; trying: boolean; onRetry: () => void }) {
+  return <div className="auth-state">{failedTries ? <p role="alert" key={failedTries} className="auth-retry-failed">{t.signOutRetry}</p> : <p role="alert">{t.network}</p>}<button disabled={trying} aria-busy={trying || undefined} onClick={onRetry}>{t.retry}</button></div>;
 }
 /**
  * The forced step, remembering the page that was opened (path, query and hash) so Continue leads there (Relief's P3
