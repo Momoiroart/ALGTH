@@ -124,4 +124,87 @@ describe('the staff page memory of an unconfirmed change', () => {
     forgetOwnPasswordMemory(null);
     expect(readUnconfirmed(1000)).toBeNull();
   });
+
+  // Relief's 18:36 P3 #3: a "too many tries" form's new password already signed in, so its age cannot make it wrong.
+  // Under the 55-minute rule a forced teacher who waited out the tries past minute 55 lost it, and was then told the
+  // card does not match (and sent to an admin for a new card) instead of earlierIsCurrent.
+  const works = { ...mine, knownWorks: true };
+  it('a "too many tries" form (knownWorks) is kept until the next Save, however long the wait (Relief 18:36 P3 #3)', () => {
+    rememberUnconfirmed(works, true, 1000);
+    expect(readUnconfirmed(1000 + OWN_PASSWORD_MEMORY_MS), 'past minute 55').toEqual(works);
+    expect(readUnconfirmed(1000 + 6 * OWN_PASSWORD_MEMORY_MS), 'hours later').toEqual(works);
+    // The marker still follows the server's hour: after a reload the form is gone anyway (never stored).
+    expect(readReloadMarker(1000 + OWN_PASSWORD_MEMORY_MS)).toBeNull();
+  });
+  it('a knownWorks form still goes at sign-out, with another person\'s session, and when a Save settles it', () => {
+    rememberUnconfirmed(works, true, 1000);
+    forgetOwnPasswordMemory(null);
+    expect(readUnconfirmed(1000 + OWN_PASSWORD_MEMORY_MS), 'sign-out').toBeNull();
+    forgetOwnPasswordMemory(mine.userId);
+    rememberUnconfirmed(works, true, 1000);
+    forgetOwnPasswordMemory('synthetic-teacher-b');
+    expect(readUnconfirmed(1000), 'another person').toBeNull();
+    forgetOwnPasswordMemory(mine.userId);
+    rememberUnconfirmed(works, true, 1000);
+    rememberUnconfirmed(null, true, 2000); // a Save that settled it (success, earlierIsCurrent, a known refusal)
+    expect(readUnconfirmed(2000), 'settled').toBeNull();
+  });
+  it('the marks follow the kept form object: equal boxes typed anew start without marks, under the 55-minute rule (Relief 00:44 P3 #4)', () => {
+    rememberUnconfirmed({ ...works, unrecorded: true }, true, 1000);
+    // The same Save may just have shown the kept form stale (its new password no longer signs in), then the boxes,
+    // typed equal to it, went out as a new change: a new object, so no inherited mark.
+    const typedAgain = { userId: mine.userId, form: { current: form.current, password: form.password } };
+    rememberUnconfirmed(typedAgain, true, 2000);
+    expect(readUnconfirmed(2000), 'no knownWorks, no unrecorded').toEqual(typedAgain);
+    expect(readUnconfirmed(1000 + OWN_PASSWORD_MEMORY_MS), 'equal values keep the first time, so it goes at minute 55').toBeNull();
+    // The kept object itself, kept again: knownWorks carries over; unrecorded only when the error states it again (an
+    // inherited one could bring back a mark that a resend had settled; Relief 02:46 P3 #2).
+    rememberUnconfirmed({ ...works, unrecorded: true }, true, 3000);
+    const kept = readUnconfirmed(3000)!;
+    rememberUnconfirmed({ userId: kept.userId, form: kept.form }, true, 4000);
+    expect(readUnconfirmed(4000), 'kept again without the mark: knownWorks only').toEqual(works);
+    // Stated again on the same object, the mark keeps its first time (minute 0 of this test's clock: 3000), so it lapses
+    // 55 minutes after it was first set, not after the re-keep (Relief 02:46 P3 #3).
+    rememberUnconfirmed({ ...works, unrecorded: true }, true, 3000);
+    const again = readUnconfirmed(3000)!;
+    rememberUnconfirmed({ userId: again.userId, form: again.form, knownWorks: true, unrecorded: true }, true, 3000 + 50 * 60_000);
+    expect(readUnconfirmed(3000 + 54 * 60_000), 'within the hour of the first mark').toEqual({ ...works, unrecorded: true });
+    expect(readUnconfirmed(3000 + OWN_PASSWORD_MEMORY_MS), 'after it: the form, without unrecorded (Relief 01:35 P3 #2)').toEqual(works);
+    expect(readUnconfirmed(4000 + 2 * OWN_PASSWORD_MEMORY_MS)).toEqual(works);
+  });
+  it('the unrecorded mark has its own clock: a new mark on equal boxes is not aged by the older form (Relief 02:09 P3 #2)', () => {
+    // A too-many-tries form kept at 1000; 50 minutes later equal boxes (a new object) come back too-many-tries and
+    // unrecorded. They keep the form's first time, but the mark starts at minute 50, so it is still there at minute 56.
+    rememberUnconfirmed(works, true, 1000);
+    const later = 1000 + 50 * 60_000;
+    const again = { userId: mine.userId, form: { current: form.current, password: form.password }, knownWorks: true, unrecorded: true };
+    rememberUnconfirmed(again, true, later);
+    expect(readUnconfirmed(1000 + 56 * 60_000), 'the mark is 6 minutes old').toEqual(again);
+    expect(readUnconfirmed(later + OWN_PASSWORD_MEMORY_MS), 'and lapses 55 minutes after it was set').toEqual({ userId: mine.userId, form: again.form, knownWorks: true });
+  });
+  it('an expired reload marker naming one person goes when another person loads; a malformed one goes too (Relief 00:44 P3 #4)', () => {
+    rememberUnconfirmed(mine, true, 1000);
+    expect(readReloadMarker(1000 + OWN_PASSWORD_MEMORY_MS), 'expired for reading').toBeNull();
+    expect(storage.items.size, 'but still stored').toBe(1);
+    forgetOwnPasswordMemory('synthetic-teacher-b');
+    expect(storage.items.size, 'gone once another person loads').toBe(0);
+    forgetOwnPasswordMemory(mine.userId);
+    storage.sessionStorage.setItem('c4.staffPasswordUnconfirmed', 'not json');
+    forgetOwnPasswordMemory(mine.userId);
+    expect(storage.items.size, 'a malformed marker goes').toBe(0);
+    // The signed-in person's own marker stays, as before.
+    rememberUnconfirmed(mine, true, Date.now());
+    forgetOwnPasswordMemory(mine.userId);
+    expect(storage.items.size).toBe(1);
+  });
+  it('the same form kept again after a Save that could not reach the server keeps its mark; a different form starts fresh', () => {
+    rememberUnconfirmed(works, true, 1000);
+    const later = 1000 + 2 * OWN_PASSWORD_MEMORY_MS;
+    rememberUnconfirmed(mine, true, later); // "not confirmed" on the same form, without the mark
+    expect(readUnconfirmed(later + OWN_PASSWORD_MEMORY_MS), 'still known to work').toEqual(works);
+    const other = { userId: mine.userId, form: { current: 'garden-river-lamp', password: 'meadow-stone-kite' } };
+    rememberUnconfirmed(other, true, later);
+    expect(readUnconfirmed(later + OWN_PASSWORD_MEMORY_MS - 1), 'a plain form').toEqual(other);
+    expect(readUnconfirmed(later + OWN_PASSWORD_MEMORY_MS), 'under the 55-minute rule').toBeNull();
+  });
 });

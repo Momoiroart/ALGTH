@@ -12,6 +12,16 @@ import type { PendingOwnChange } from './password';
  * - The 55 minutes count from the first time a form is kept: the same form kept again (a Save that tested it and still
  *   could not confirm it) keeps its time, and so does its marker (review of 3c59802), also when that Save ends after
  *   minute 55: the form and the marker then go at once (Relief's 11:23 P3 #4).
+ * - One exception (Relief's 18:36 P3 #3): a "too many tries" form is marked `knownWorks` — its new password already
+ *   signed in, so time cannot make it wrong — and is kept until the next Save tests it, however long the wait. It is
+ *   still dropped at sign-out, when another person's session loads, and by a reload (the form is never stored, and
+ *   the marker alone cannot restore it: after a reload past the hour a forced teacher types the boxes again, and a
+ *   card that no longer matches sends them to an admin — the documented residual). A Save that tests THAT kept form
+ *   and still cannot confirm it (no reply) keeps it again WITH the mark: nothing learned since says the password
+ *   stopped working. The marks follow the kept object, not equal values (Relief's 00:44 P3 #4): boxes typed equal to
+ *   it are a new form, which the same Save may just have shown stale, so they start without a mark.
+ * - `unrecorded` (Relief's 00:44 P3 #5): a change that reached Auth but is not recorded yet keeps that mark the same
+ *   way, so the next Save sends the recording resend even when the flag already reads false.
  * - Only the person signed in now can have a form kept: a Save that ends after that person signed out, or after another
  *   person's session loaded (another tab, or auth-js dropping the session), keeps nothing (review of 3c59802).
  * Storage can be missing or throw (a private window, blocked site data): every access is guarded, and the in-memory
@@ -21,14 +31,25 @@ export const OWN_PASSWORD_MEMORY_MS = 55 * 60_000;
 const RELOAD_MARKER = 'c4.staffPasswordUnconfirmed';
 export type ReloadMarker = { userId: string; forced: boolean };
 
-let unconfirmed: (PendingOwnChange & { at: number }) | null = null;
+let unconfirmed: (PendingOwnChange & { at: number; unrecordedAt?: number }) | null = null;
 /** The person the provider loaded last (forgetOwnPasswordMemory): null when nobody is signed in, undefined before. */
 let signedInNow: string | null | undefined;
 
-/** The unconfirmed change, if it is younger than OWN_PASSWORD_MEMORY_MS (an older one is dropped). */
+/** The unconfirmed change, if it is younger than OWN_PASSWORD_MEMORY_MS (an older one is dropped) — except a
+ * `knownWorks` form, which waits for the next Save however long (Relief's 18:36 P3 #3). */
 export function readUnconfirmed(now = Date.now()): PendingOwnChange | null {
-  if (unconfirmed && !(now - unconfirmed.at < OWN_PASSWORD_MEMORY_MS)) unconfirmed = null;
-  return unconfirmed ? { userId: unconfirmed.userId, form: unconfirmed.form } : null;
+  const fresh = !!unconfirmed && now - unconfirmed.at < OWN_PASSWORD_MEMORY_MS;
+  if (unconfirmed && !unconfirmed.knownWorks && !fresh) unconfirmed = null;
+  // The mark has its own clock, from when it was first set (Relief's 02:09 P3 #2): equal boxes keep the form's first
+  // time, which can be older than the change the mark stands for.
+  const unrecordedFresh = !!unconfirmed?.unrecorded && now - (unconfirmed.unrecordedAt ?? unconfirmed.at) < OWN_PASSWORD_MEMORY_MS;
+  // `unrecorded` lapses with the server's hour even while knownWorks keeps the form: after it the change is closed, so a
+  // recording resend could only be refused, writing a false refusal row that counts toward the tries gate (Relief's
+  // 01:35 P3 #2).
+  return unconfirmed ? {
+    userId: unconfirmed.userId, form: unconfirmed.form,
+    ...(unconfirmed.knownWorks ? { knownWorks: true } : {}), ...(unrecordedFresh ? { unrecorded: true } : {}),
+  } : null;
 }
 
 /** The reload marker, if it is younger than OWN_PASSWORD_MEMORY_MS (its "type the same passwords again" also needs the
@@ -56,8 +77,19 @@ export function rememberUnconfirmed(pending: PendingOwnChange | null, forced: bo
   const kept = unconfirmed;
   const same = kept !== null && kept.userId === pending.userId && kept.form.current === pending.form.current && kept.form.password === pending.form.password;
   const at = same ? kept.at : now;
-  if (!(now - at < OWN_PASSWORD_MEMORY_MS)) { unconfirmed = null; forgetReloadMarker(); return; }
-  unconfirmed = { ...pending, at };
+  // A knownWorks form (Relief's 18:36 P3 #3) is kept whatever its age. Its marks stay only when the kept form object
+  // itself is kept again (a later Save that tested it and could not reach the server learned nothing against it);
+  // equal boxes typed anew are a different object and start without marks (Relief's 00:44 P3 #4).
+  const again = kept !== null && kept.userId === pending.userId && kept.form === pending.form;
+  const knownWorks = pending.knownWorks === true || (again && kept.knownWorks === true);
+  // `unrecorded` is never inherited: every error that leaves a change unrecorded says so (settle), so an inherited mark
+  // could only bring back one that a resend has since settled (Relief's 02:46 P3 #2). A mark the same kept object
+  // states again keeps its own first time.
+  const unrecorded = pending.unrecorded === true;
+  // An inherited mark keeps its own first time; a new one starts now.
+  const unrecordedAt = unrecorded && again && kept.unrecorded === true ? kept.unrecordedAt ?? kept.at : now;
+  if (!knownWorks && !(now - at < OWN_PASSWORD_MEMORY_MS)) { unconfirmed = null; forgetReloadMarker(); return; }
+  unconfirmed = { userId: pending.userId, form: pending.form, ...(knownWorks ? { knownWorks: true } : {}), ...(unrecorded ? { unrecorded: true, unrecordedAt } : {}), at };
   try { window.sessionStorage.setItem(RELOAD_MARKER, JSON.stringify({ userId: pending.userId, at, forced })); } catch { /* memory only */ }
 }
 
@@ -66,6 +98,12 @@ export function rememberUnconfirmed(pending: PendingOwnChange | null, forced: bo
 export function forgetOwnPasswordMemory(signedIn: string | null) {
   signedInNow = signedIn;
   if (!signedIn || unconfirmed?.userId !== signedIn) unconfirmed = null;
-  const marker = readReloadMarker();
-  if (!signedIn || (marker && marker.userId !== signedIn)) forgetReloadMarker();
+  // The stored marker whatever its age (Relief's 00:44 P3 #4): an expired marker of person A still names A, so it goes
+  // when B loads too; a malformed one goes as well.
+  let stored: string | null = null;
+  try { stored = window.sessionStorage.getItem(RELOAD_MARKER); } catch { /* no storage: nothing was kept */ }
+  if (stored === null) return;
+  let owner: unknown;
+  try { owner = (JSON.parse(stored) as { userId?: unknown } | null)?.userId; } catch { owner = undefined; }
+  if (!signedIn || owner !== signedIn) forgetReloadMarker();
 }

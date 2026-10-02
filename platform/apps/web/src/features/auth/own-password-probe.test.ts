@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withCancelableTokenChecks } from '../../lib/auth-token-check';
 import { probeAuthOptions } from '../../lib/backend-client';
 import { forgetOwnPasswordMemory, readReloadMarker, readUnconfirmed, rememberUnconfirmed } from './own-password-memory';
-import { OWN_PASSWORD_TIMEOUT_MS, OwnPasswordChangeError, changeOwnPassword, ownPasswordAfterFailure, type OwnPasswordClients } from './password';
+import { OWN_PASSWORD_LATE_WATCH_MS, OWN_PASSWORD_TIMEOUT_MS, OwnPasswordChangeError, changeOwnPassword, ownPasswordAfterFailure, type OwnPasswordClients } from './password';
 
 // C4 (K20), Relief's 09:18 P1, with the REAL auth-js of supabase-js 2.117.2 and a fake backend behind its fetch (no
 // network, synthetic values only). auth-js signInWithPassword saves the session it gets and announces SIGNED_IN whenever
@@ -290,6 +290,23 @@ describe('the sign-in probe with the real auth-js client (Relief\'s 09:18 P1)', 
 // them (window and document are stubbed, so auth-js takes its browser path and opens the channel). Tab A saves; tab B
 // signs out while A's handover is on its way.
 let tabSets = 0;
+/** A frozen tab: every BroadcastChannel delivery to a tab (auth-js listens with addEventListener('message')) can be held
+ * and released later. auth-js makes its channel in the client's constructor and probes have none, so twoTabs' tab A
+ * owns the first gate and tab B the second. Call before twoTabs(); the test's afterEach unstubs it. */
+function holdableChannels() {
+  const Real = globalThis.BroadcastChannel;
+  const gates: { hold: boolean; queue: (() => unknown)[] }[] = [];
+  vi.stubGlobal('BroadcastChannel', function HeldChannel(name: string) {
+    const channel = new Real(name);
+    const gate = { hold: false, queue: [] as (() => unknown)[] }; gates.push(gate);
+    const add = channel.addEventListener.bind(channel);
+    channel.addEventListener = ((type: string, listener: (event: Event) => unknown, options?: AddEventListenerOptions) => add(type, type === 'message'
+      ? (event: Event) => { if (gate.hold) gate.queue.push(() => listener(event)); else void listener(event); }
+      : listener, options)) as typeof channel.addEventListener;
+    return channel;
+  });
+  return gates;
+}
 async function twoTabs() {
   const server = backend();
   const stored = new Map<string, string>();
@@ -374,12 +391,13 @@ describe('two tabs on one stored session (Relief\'s 11:23 P3 #1, #2, #6)', () =>
     expect(tabs.server.log.filter(line => line === 'logout:local:session-2'), 'only the probe\'s /logout went to the server; the take-back never waited on it').toHaveLength(1);
   });
 
-  it('known limit: a Sign out that reaches this tab only after its session landed is not taken back (README, K20)', async () => {
-    // B signs out while A is between its token check and its save, but A handles B's event only after the save. This is
-    // the window of milliseconds documented as a known limit: the staff session stays in the shared storage, and tab B
-    // shows the account again (Sign out there ends it). If this starts failing, the limit may be closed: update the
-    // README (change-own-password) and FOUNDATION-CONTRACT K20.
+  it('a Sign out that reaches this tab only after its session landed: the late watch takes it back (Relief\'s 18:36 P3 #2; was the known limit)', async () => {
+    // B signs out while A is between its token check and its save, but A handles B's event only after the save. This
+    // was the window of milliseconds documented as a known limit (the staff session stayed in the shared storage and
+    // tab B showed the account again). The late watch, on for OWN_PASSWORD_LATE_WATCH_MS after the landing, now takes
+    // it back like the take-back above: both tabs signed out, nothing stored, the probe ends the session on the server.
     tabs = await twoTabs();
+    tabs.server.control.logoutReply = session => session === 'session-2' ? new Promise<Response>(() => {}) : null;
     const open = tabs.hold();
     const saved = changeOwnPassword(tabs.clients, teacher, card, chosen);
     await settle();
@@ -388,6 +406,102 @@ describe('two tabs on one stored session (Relief\'s 11:23 P3 #1, #2, #6)', () =>
     await tabs.b.client.auth.signOut(); // done, but its event has not reached A yet
     open();
     await expect(saved).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await settle();
+    expect([await tabs.who(tabs.a), await tabs.who(tabs.b)], 'both tabs signed out').toEqual([null, null]);
+    expect([...tabs.stored.keys()], 'nothing stored').toEqual([]);
+    expect(tabs.b.events.slice(marksB), 'tab B: its sign-out, the landing for a moment, then the late take-back').toEqual(['SIGNED_OUT:-', 'SIGNED_IN:teacher', 'SIGNED_OUT:-']);
+    expect(tabs.server.log.filter(line => line === 'logout:local:session-2'), 'only the probe\'s /logout went to the server; the take-back never waited on it').toHaveLength(1);
+  });
+
+  it('another person who signs in after the landing keeps their session: the late watch ends only the staff session', async () => {
+    // B signs out and another person signs in on B, all reaching A only after A's save landed. The late watch ends the
+    // staff session on the server through the probe, but the shared storage now holds the other person, so this tab
+    // clears nothing: their session stays.
+    tabs = await twoTabs();
+    const open = tabs.hold();
+    const saved = changeOwnPassword(tabs.clients, teacher, card, chosen);
+    await settle();
+    expect(tabs.isGated()).toBe(true);
+    await tabs.b.client.auth.signOut();
+    open();
+    await expect(saved).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    expect((await tabs.b.client.auth.signInWithPassword({ email: other.email, password: 'synthetic-other-pass' })).error).toBeNull();
+    await settle();
+    expect([await tabs.who(tabs.a), await tabs.who(tabs.b)], 'the other person stays signed in on both tabs').toEqual(['other', 'other']);
+    expect(tabs.server.log.filter(line => line === 'logout:local:session-2'), 'the staff session is ended on the server').toHaveLength(1);
+  });
+
+  it('the late watch lasts its full window: a Sign out that reaches this tab 1 s after the landing is still taken back (Relief 00:44 P3 #1)', async () => {
+    // Pins the window's length: a watch of 0 or 100 ms would already be over when B's event arrives here.
+    const gates = holdableChannels();
+    tabs = await twoTabs();
+    const holdA = gates[0]!;
+    const open = tabs.hold();
+    const saved = changeOwnPassword(tabs.clients, teacher, card, chosen);
+    await settle();
+    expect(tabs.isGated()).toBe(true);
+    holdA.hold = true;
+    await tabs.b.client.auth.signOut();
+    await settle();
+    open();
+    await expect(saved).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await new Promise(resolve => setTimeout(resolve, 1000)); // inside OWN_PASSWORD_LATE_WATCH_MS
+    expect(OWN_PASSWORD_LATE_WATCH_MS).toBeGreaterThan(1000);
+    holdA.hold = false;
+    expect(holdA.queue.length, 'the sign-out on B was really held for A until now').toBeGreaterThan(0);
+    for (const deliver of holdA.queue.splice(0)) await deliver();
+    await settle();
+    expect([await tabs.who(tabs.a), await tabs.who(tabs.b)], 'both tabs signed out').toEqual([null, null]);
+    expect([...tabs.stored.keys()], 'nothing stored').toEqual([]);
+  });
+
+  it('another person signs in on the other tab without a Sign out first: the staff session is not left behind (Relief 00:44 P3 #1)', async () => {
+    // B signs straight in as another person while A is between its token check and its save, and A sees it only after
+    // the landing. A's save wrote the staff session over theirs, so the late watch takes the staff session back: both
+    // tabs end signed out (the other person signs in again), never showing the staff account.
+    const gates = holdableChannels();
+    tabs = await twoTabs();
+    const holdA = gates[0]!;
+    const open = tabs.hold();
+    const saved = changeOwnPassword(tabs.clients, teacher, card, chosen);
+    await settle();
+    expect(tabs.isGated()).toBe(true);
+    holdA.hold = true;
+    expect((await tabs.b.client.auth.signInWithPassword({ email: other.email, password: 'synthetic-other-pass' })).error).toBeNull();
+    await settle();
+    open();
+    await expect(saved).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    holdA.hold = false;
+    expect(holdA.queue.length, 'the sign-in on B was really held for A until after the landing').toBeGreaterThan(0);
+    for (const deliver of holdA.queue.splice(0)) await deliver();
+    await settle();
+    expect([await tabs.who(tabs.a), await tabs.who(tabs.b)], 'both tabs signed out: never the staff account').toEqual([null, null]);
+    expect([...tabs.stored.keys()], 'nothing stored').toEqual([]);
+    expect(tabs.server.log.filter(line => line === 'logout:local:session-2'), 'the staff session is ended on the server').toHaveLength(1);
+  });
+
+  it('known limit: an event that reaches this tab only after the late watch ended is not taken back (README, K20)', async () => {
+    // What is left: A handles B's Sign out only after its handover finished AND after OWN_PASSWORD_LATE_WATCH_MS (on a
+    // phone: switching apps or locking the phone while "Saving…" shows can freeze the tab that long). The staff session
+    // stays in the shared storage, and tab B shows the account again (a reload keeps it; Sign out there ends it). If
+    // this starts failing, the limit may be closed: update the README (change-own-password) and FOUNDATION-CONTRACT K20.
+    const gates = holdableChannels();
+    tabs = await twoTabs();
+    const holdA = gates[0]!;
+    const open = tabs.hold();
+    const saved = changeOwnPassword(tabs.clients, teacher, card, chosen);
+    await settle();
+    expect(tabs.isGated()).toBe(true);
+    const marksB = tabs.b.events.length;
+    holdA.hold = true; // B's broadcast waits until after A's watch ended
+    await tabs.b.client.auth.signOut();
+    await settle();
+    open();
+    await expect(saved).resolves.toEqual({ othersSignedOut: true, earlier: false });
+    await new Promise(resolve => setTimeout(resolve, OWN_PASSWORD_LATE_WATCH_MS + 50)); // the watch ends
+    holdA.hold = false;
+    expect(holdA.queue.length, 'B\'s sign-out was held for A').toBeGreaterThan(0);
+    for (const deliver of holdA.queue.splice(0)) await deliver();
     await settle();
     expect(await tabs.who(tabs.b), 'the staff session is in the shared storage again').toBe('teacher');
     expect(tabs.b.events.slice(marksB)).toEqual(['SIGNED_OUT:-', 'SIGNED_IN:teacher']);

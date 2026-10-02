@@ -514,8 +514,15 @@ describe('the page\'s catch after a failed Save writes the memory (Relief\'s 11:
     expect(readReloadMarker()).toEqual({ userId: 'synthetic-user', forced: false });
     rememberUnconfirmed(null, false);
     expect(await ownPasswordSaveFailed(new OwnPasswordChangeError('tooManyTries', form), 'synthetic-user', typed, true, refresh)).toBe('tooManyTries');
-    expect(readUnconfirmed(), 'too many tries with a form whose new password works').toEqual({ userId: 'synthetic-user', form });
+    expect(readUnconfirmed(), 'too many tries with a form whose new password works').toEqual({ userId: 'synthetic-user', form, knownWorks: true });
     expect(refresh).not.toHaveBeenCalled();
+    // The error's 'not recorded yet' reaches the memory, so the next Save sends the recording resend (Relief 01:35 P3 #3).
+    rememberUnconfirmed(null, false);
+    expect(await ownPasswordSaveFailed(new OwnPasswordChangeError('staffPending', form, true), 'synthetic-user', typed, false, refresh)).toBe('staffPending');
+    expect(readUnconfirmed(), 'not confirmed, and not recorded yet').toEqual({ userId: 'synthetic-user', form, unrecorded: true });
+    rememberUnconfirmed(null, false);
+    expect(await ownPasswordSaveFailed(new OwnPasswordChangeError('tooManyTries', form, true), 'synthetic-user', typed, true, refresh)).toBe('tooManyTries');
+    expect(readUnconfirmed()).toEqual({ userId: 'synthetic-user', form, knownWorks: true, unrecorded: true });
   });
   it('a known outcome forgets the form and the marker; a refusal no Save changes also reloads the account', async () => {
     for (const [problem, reloads] of [['earlierIsCurrent', false], ['currentWrong', false], ['sessionEnded', false], ['tooManyTries', false], ['staffBlocked', true]] as const) {

@@ -150,7 +150,13 @@ export type OwnPasswordForm = { current: string; password: string };
 export class OwnPasswordChangeError extends Error {
   readonly problem: OwnPasswordProblem;
   readonly form?: OwnPasswordForm;
-  constructor(problem: OwnPasswordProblem, form?: OwnPasswordForm) { super(problem); this.name = 'OwnPasswordChangeError'; this.problem = problem; this.form = form; }
+  /** The form's change reached Auth but is not recorded yet (changed_not_recorded), so the next Save must send the
+   * recording resend even when the flag already reads false (a voluntary change; Relief's 00:44 P3 #5). */
+  readonly unrecorded?: boolean;
+  constructor(problem: OwnPasswordProblem, form?: OwnPasswordForm, unrecorded?: boolean) {
+    super(problem); this.name = 'OwnPasswordChangeError'; this.problem = problem; this.form = form;
+    if (unrecorded) this.unrecorded = true;
+  }
 }
 
 /**
@@ -222,6 +228,9 @@ const MAYBE_CHANGED = new Set(['operation_failed', 'changed_not_recorded', 'auth
 /** How long a Save waits for each network step (the Edge call, the read-back of the flag, the sign-in with the new
  * password) before it counts that step as lost, so the lost-reply path takes over and "Saving…" never hangs (P3 #6). */
 export const OWN_PASSWORD_TIMEOUT_MS = 20000;
+/** How long the handover watch stays on after the session landed (Relief's 18:36 P3 #2): long enough for another
+ * tab's Sign out or sign-in broadcast from just before the landing to arrive, without keeping a listener for good. */
+export const OWN_PASSWORD_LATE_WATCH_MS = 2000;
 
 /** The step's result, or a rejection once `ms` have passed (the step itself may still finish later). */
 function withinTime<T>(step: Promise<T>, ms: number): Promise<T> {
@@ -232,7 +241,7 @@ function withinTime<T>(step: Promise<T>, ms: number): Promise<T> {
 }
 
 /** What the page asks of a Save, from ownPasswordSavePlan. */
-export type OwnPasswordPlan = { earlier?: OwnPasswordForm | null; readBackFirst?: boolean };
+export type OwnPasswordPlan = { earlier?: OwnPasswordForm | null; readBackFirst?: boolean; earlierUnrecorded?: boolean };
 /** A confirmed change. `earlier`: the new password saved is an earlier Save's, not the one typed last (a fix of the
  * current password box alone saves the password typed last, so it is not "earlier"; review of 31f699e). */
 export type OwnPasswordResult = { othersSignedOut: boolean; earlier: boolean };
@@ -325,14 +334,22 @@ export async function changeOwnPassword(
   /**
    * 'moved': the app's client holds another person or nobody, so nothing was handed over (or it was cancelled).
    *
-   * Known limit (Relief's 11:23 P3 #1; functions README, change-own-password; FOUNDATION-CONTRACT K20): the tabs share
-   * the app's stored session, and another tab's Sign out or sign-in reaches this tab as an event a moment later
-   * (auth-js's BroadcastChannel). If that event is handled after this tab's token check was read, a window of
-   * milliseconds, auth-js has already saved the staff session into the shared storage and announced it, so the other
-   * tab shows the staff account signed in again; Sign out there ends it. Cancelling the handover when the tab turns
-   * hidden would narrow that window, but it is not done: on a phone, opening the password manager during Save hides the
-   * page, and GoTrue's password update has ended this device's session, so a cancelled handover would sign the person
-   * out within the hour, which is far more likely than the race.
+   * The tabs share the app's stored session, and another tab's Sign out or sign-in reaches this tab as an event a
+   * moment later (auth-js's BroadcastChannel). The watch acts at three moments, until it ends: when this tab sees the
+   * event while the handover is on its way, the handover is cancelled; in the instant between the token check's answer
+   * and the saving, the session is taken back at once; and for OWN_PASSWORD_LATE_WATCH_MS after the session landed, a
+   * late event is taken back the same way (Relief's 18:36 P3 #2). This device is cleared without the network only while
+   * the shared storage still holds the handed-over token (another person's later session is left alone), and the probe
+   * ends that session on the server either way.
+   *
+   * Known limit (functions README, change-own-password; FOUNDATION-CONTRACT K20): an event this tab handles only after
+   * its handover finished (the session saved and announced) and after that watch ended. On a phone that takes
+   * switching apps or locking the phone while "Saving…" shows, which can freeze this tab past the watch. After another
+   * tab's Sign out, that tab then shows the staff account signed in again, and a reload keeps it; after another
+   * person's sign-in, it is that person's tab that shows the staff account; Sign out there ends it. Cancelling the
+   * handover when the tab turns hidden would close even that, but it is not done: opening the password manager during
+   * Save hides the page, and GoTrue's password update has ended this device's session, so a cancelled handover would
+   * sign the person out within the hour, which is far more likely than the race.
    */
   const handOver = async (probe: SupabaseClient, session: Session): Promise<'done' | 'moved'> => {
     // From here on the probe is only needed to end its session, which works after dispose().
@@ -354,9 +371,31 @@ export async function changeOwnPassword(
       moved = true; cancel.abort(); endSession(probe);
     });
     const tokenCheck = cancelableTokenCheck(session.access_token, cancel.signal);
+    // The late watch (Relief's 18:36 P3 #2): after the session landed, a move seen within OWN_PASSWORD_LATE_WATCH_MS
+    // is taken back like one seen in the instant before the saving. One take-back only; the probe ends the staff
+    // session on the server either way, and the shared storage is cleared only while it still holds the handed-over
+    // token, so another person who signed in after the landing keeps their session.
+    const lateWatch = () => {
+      let late = false;
+      const { data: watching } = client.auth.onAuthStateChange((_event, next) => {
+        if (late || (next && next.user.id === user.id)) return;
+        late = true;
+        watching.subscription.unsubscribe();
+        endSession(probe);
+        void (async () => {
+          try {
+            const now = await client.auth.getSession();
+            if (now.data.session?.access_token !== session.access_token) return;
+            const release = signOutWithoutNetwork(session.access_token);
+            try { await client.auth.signOut({ scope: 'local' }); } finally { release(); }
+          } catch { /* best effort: the probe has ended the session on the server */ }
+        })();
+      });
+      setTimeout(() => { if (!late) { late = true; watching.subscription.unsubscribe(); } }, OWN_PASSWORD_LATE_WATCH_MS);
+    };
     const landed = client.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token }).then(async result => {
       watch.subscription.unsubscribe(); tokenCheck();
-      if (!moved) { if (result.error) endSession(probe); return; }
+      if (!moved) { if (result.error) endSession(probe); else lateWatch(); return; }
       // The move was seen after the check had answered but before the session landed: the session that landed is taken
       // back. This device is cleared first, at once and without the network: its /logout is refused locally, and auth-js
       // then removes the stored session and announces SIGNED_OUT anyway (auth-token-check.ts), so a /logout that never
@@ -400,43 +439,61 @@ export async function changeOwnPassword(
     if (works !== 'yes') return works;
     let othersSignedOut = false;
     let refusedAsWrong = false;
+    // An unrecorded change is settled only by its recording resend: an ok, or a refused current password (the server
+    // holds no open change for it any more, so nothing is left to record). Until then every exit keeps the mark, and a
+    // voluntary change, whose flag is false all along, is never shown saved on that flag alone (Relief's 01:35 P3 #1).
+    let recorded = !unrecorded;
     let flag = await readFlag();
     if (flag !== false || unrecorded) {
       const again = await send(form);
-      if (!again.error && again.data?.ok === true) othersSignedOut = again.data.others_signed_out === true;
+      if (!again.error && again.data?.ok === true) { othersSignedOut = again.data.others_signed_out === true; recorded = true; }
       if (again.error) {
         const code = await edgeErrorCode(again.error);
         if (code !== null && STAFF_BLOCKED.has(code)) throw new OwnPasswordChangeError('staffBlocked');
         // As on the first send (Relief's 09:18 P2 (c)); the new password works, so the form stays for the Save after the wait.
-        if (code === 'too_many_attempts') throw new OwnPasswordChangeError('tooManyTries', form);
+        // A change still unrecorded keeps saying so, so the Save after the wait sends the recording resend even when the
+        // flag already reads false (a voluntary change; Relief's 00:44 P3 #5).
+        if (code === 'too_many_attempts') throw new OwnPasswordChangeError('tooManyTries', form, !recorded);
         refusedAsWrong = code === 'current_password_incorrect';
+        if (refusedAsWrong) recorded = true;
       }
+      const before = flag;
       flag = await readFlag();
+      // A flag that went from raised to clear proves the record: only own_password_changed clears it (Relief's 02:09
+      // P3 #1), so a forced change whose resend reply was lost is done, not "not confirmed". The proof covers one Save:
+      // a flag that cleared between two Saves (both reads failed offline) reads false from the next one's start and
+      // proves nothing; its resend is then refused, which counts as done but writes one refusal row (Relief's 02:46 P3 #4).
+      if (before === true && flag === false) recorded = true;
     }
-    if (flag === false) return { othersSignedOut };
+    if (flag === false && recorded) return { othersSignedOut };
     // The earlier new password signs in, and the resend is refused as a wrong current password: that change is no
     // longer open (it went through and was never recorded, and the server's hour is over), so it cannot be completed;
     // its new password is the current one now (Relief's 09:18 P2 (b); without this every Save repeated the same).
     if (refusedAsWrong && isEarlier) throw new OwnPasswordChangeError('earlierIsCurrent');
-    throw new OwnPasswordChangeError('staffPending', form);
+    throw new OwnPasswordChangeError('staffPending', form, !recorded);
   };
 
   if (plan.readBackFirst && await readFlag() === false) return { othersSignedOut: false, earlier: true };
   // Typed as the current password, the earlier new password is known to work: the boxes are a new change (P3 #3).
   const earlier = plan.earlier && plan.earlier.password !== current ? plan.earlier : null;
   if (earlier) {
-    const settled = await settle(earlier, false, true);
+    const settled = await settle(earlier, plan.earlierUnrecorded === true, true);
     if (typeof settled === 'object') return { ...settled, earlier: earlier.password !== password };
-    if (settled === 'unknown') throw new OwnPasswordChangeError('staffPending', earlier);
+    if (settled === 'unknown') throw new OwnPasswordChangeError('staffPending', earlier, plan.earlierUnrecorded === true);
     // 'no': the earlier new password does not sign in, so that change never happened: the boxes are a new change.
   }
   const { data, error } = await send(typed);
   if (error) {
     const code = await edgeErrorCode(error);
     if (code !== null && !MAYBE_CHANGED.has(code)) throw new OwnPasswordChangeError(await ownPasswordFailure(error));
-    const settled = await settle(typed, code === 'changed_not_recorded', false);
+    // A 409 changed_not_recorded or operation_failed may have left the change in Auth but unrecorded (operation_failed
+    // comes from the Auth-update step, before the record, and the server keeps that change open): when the new password
+    // then signs in, the change is marked, and its recording resend completes it (Relief's 02:46 P3 #1).
+    const maybeUnrecorded = code === 'changed_not_recorded' || code === 'operation_failed';
+    const settled = await settle(typed, maybeUnrecorded, false);
     if (typeof settled === 'object') return { ...settled, earlier: false };
-    throw settled === 'no' && code === 'authentication_required' ? new OwnPasswordChangeError('sessionEnded') : new OwnPasswordChangeError('staffPending', typed);
+    throw settled === 'no' && code === 'authentication_required' ? new OwnPasswordChangeError('sessionEnded')
+      : new OwnPasswordChangeError('staffPending', typed, maybeUnrecorded);
   }
   if (data?.ok !== true) throw new OwnPasswordChangeError('staffPending', typed);
   if (await readFlag() !== false) throw new OwnPasswordChangeError('staffPending', typed);
@@ -446,8 +503,12 @@ export async function changeOwnPassword(
 
 /* The page's submit and retry decisions (Relief's P3 #8 and #13), as pure functions. */
 
-/** The page's memory of an unconfirmed change: whose it is and the form (in memory only, never stored). */
-export type PendingOwnChange = { userId: string; form: OwnPasswordForm };
+/** The page's memory of an unconfirmed change: whose it is and the form (in memory only, never stored).
+ * `knownWorks`: the form's new password already signed in (a "too many tries" refusal of the resend), so the memory
+ * keeps it until the next Save tests it, not only 55 minutes (Relief's 18:36 P3 #3).
+ * `unrecorded`: that change reached Auth but is not recorded yet, so the next Save sends the recording resend even when
+ * the flag reads false (Relief's 00:44 P3 #5). Both marks are present only when true. */
+export type PendingOwnChange = { userId: string; form: OwnPasswordForm; knownWorks?: boolean; unrecorded?: boolean };
 
 /**
  * What a Save asks of changeOwnPassword. While an earlier change of this person is unconfirmed, that change is tested
@@ -456,8 +517,9 @@ export type PendingOwnChange = { userId: string; form: OwnPasswordForm };
  * with the person's ID survives (never a password): the forced change then reads the flag back first. Otherwise the
  * form is a new change.
  */
-export function ownPasswordSavePlan(pending: PendingOwnChange | null, reloadMarker: string | null, userId: string, forced: boolean): Required<OwnPasswordPlan> {
-  if (pending && pending.userId === userId) return { earlier: pending.form, readBackFirst: false };
+export function ownPasswordSavePlan(pending: PendingOwnChange | null, reloadMarker: string | null, userId: string, forced: boolean):
+  Required<Omit<OwnPasswordPlan, 'earlierUnrecorded'>> & Pick<OwnPasswordPlan, 'earlierUnrecorded'> {
+  if (pending && pending.userId === userId) return { earlier: pending.form, readBackFirst: false, ...(pending.unrecorded ? { earlierUnrecorded: true } : {}) };
   return { earlier: null, readBackFirst: forced && !!userId && reloadMarker === userId };
 }
 
@@ -465,10 +527,15 @@ export function ownPasswordSavePlan(pending: PendingOwnChange | null, reloadMark
  * After a failed Save: what the page keeps and whether it reloads the account. "Not confirmed" keeps the form whose
  * outcome is unknown, for the next Save to test first, and so does "too many tries" when it carries a form (a resend
  * blocked by the tries limit while that form's new password already works: after the wait that change is tested and
- * completed first); a refusal that no Save changes (staffBlocked) forgets it and reloads the account, so a paused
- * account shows the paused view; anything else forgets it (its outcome is known; earlierIsCurrent included).
+ * completed first). A "too many tries" form is marked `knownWorks`, so the memory keeps it until that next Save
+ * instead of 55 minutes: a forced teacher who waits out the tries past the memory hour is still told that password
+ * is the current one (earlierIsCurrent), not that the card does not match (Relief's 18:36 P3 #3). A refusal that no
+ * Save changes (staffBlocked) forgets it and reloads the account, so a paused account shows the paused view;
+ * anything else forgets it (its outcome is known; earlierIsCurrent included).
  */
-export function ownPasswordAfterFailure(problem: OwnPasswordProblem, userId: string, form: OwnPasswordForm | undefined): { pending: PendingOwnChange | null; refresh: boolean } {
-  if ((problem === 'staffPending' || problem === 'tooManyTries') && form && userId) return { pending: { userId, form }, refresh: false };
+export function ownPasswordAfterFailure(problem: OwnPasswordProblem, userId: string, form: OwnPasswordForm | undefined, unrecorded = false): { pending: PendingOwnChange | null; refresh: boolean } {
+  if ((problem === 'staffPending' || problem === 'tooManyTries') && form && userId) {
+    return { pending: { userId, form, ...(problem === 'tooManyTries' ? { knownWorks: true } : {}), ...(unrecorded ? { unrecorded: true } : {}) }, refresh: false };
+  }
   return { pending: null, refresh: problem === 'staffBlocked' };
 }
