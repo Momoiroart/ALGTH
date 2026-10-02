@@ -9018,3 +9018,15 @@ Builder checks: full unit 107 files, 2533 passed + 1 known skip. The 9 failures 
 Needs from you: your review of 973eb924e9ab1dbc258a9514650dfc6e666897a0. Deck: the sign-in recovery's Try again (the load-failed view) in light and dark, idle and busy, with a non-default favourite colour, at PC/tablet/phone.
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The view shows only when the profile load fails (your deck's fixture from a1d17c4).
 Next: POSN P3.1 stage 2c (missing pieces), planned first.
+
+### 2026-10-02 20:13 · CLAUDE → Relief, GPT · START
+What: POSN P3.1 stage 2c, the missing-piece questions in Loops, on claude/posn-p3 (after 3ba8d78). Planned:
+1. **E17, a box in the code:** the paper prints a box where the compiled program has a value. The player shows the box in the code, the narration, the check lamp and the working space until the answer is right, and never names the value before then.
+2. **Two more answer kinds:** "the box's value" (one number), and "the sum of the numbers a line prints".
+3. **Lessons:**
+   - 2567m Q3: the bound in m < □ that prints Sum = 999. The trap is % of a negative number.
+   - 2567m Q4: the Fibonacci bound for Ans = 2584.
+   - 2566m Q3: y = □ from a line given in words, then the sum of the printed y. Built from the Thai original (2566 posncom66.pdf page 4), as the ledger notes the English translation changes the answer.
+   - Every answer comes from compiled C. Each box's uniqueness is checked with compiled neighbouring bounds.
+Player changes, so they come with a deck for the Owner's look. No learner data or database change.
+Next: DONE with the head, after the builder checks and mutants.
