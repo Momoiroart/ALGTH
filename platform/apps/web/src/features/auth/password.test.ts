@@ -817,6 +817,19 @@ describe('the staff password change', () => {
     const failure = await changeOwnPassword(fake.clients, user, card, chosen).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
     expect([failure?.problem, failure?.unrecorded]).toEqual(['staffPending', true]);
   });
+  it('a resend that itself answers changed_not_recorded keeps the change unrecorded, also for a Save that began without the mark (Relief 03:31 P3 #1)', async () => {
+    // A forced change: no reply to the first send, the new password signs in, the flag is still raised, so the resend
+    // goes out; it answers changed_not_recorded (in Auth, still open). The 'not confirmed' must carry the mark.
+    const works = (password: string) => password === chosen ? 'ok' as const : 'wrong' as const;
+    const fake = staffClient({ invokes: [offline(), { data: null, error: edgeReply({ error: 'changed_not_recorded' }, 409) }], flags: [flagIs(true), flagIs(true)], signIn: works });
+    const failure = await changeOwnPassword(fake.clients, user, card, chosen).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+    expect([failure?.problem, failure?.unrecorded]).toEqual(['staffPending', true]);
+  });
+  it('a 401 on the first send stays unmarked: nothing says the change reached Auth (Relief 03:31 P3 #3)', async () => {
+    const fake = staffClient({ invokes: [{ data: null, error: edgeReply({ error: 'authentication_required' }, 401) }], signIn: 'throw' });
+    const failure = await changeOwnPassword(fake.clients, user, card, chosen).then(() => null, (error: unknown) => error as OwnPasswordChangeError);
+    expect([failure?.problem, failure?.unrecorded]).toEqual(['staffPending', undefined]);
+  });
   it('an unreadable flag before the resend is no proof: only raised-then-clear is (Relief 02:46 P3 #3)', async () => {
     const works = (password: string) => password === chosen ? 'ok' as const : 'wrong' as const;
     const unreadable = { data: null, error: { message: 'synthetic' } };

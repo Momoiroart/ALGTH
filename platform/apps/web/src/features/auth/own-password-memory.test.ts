@@ -182,6 +182,13 @@ describe('the staff page memory of an unconfirmed change', () => {
     expect(readUnconfirmed(1000 + 56 * 60_000), 'the mark is 6 minutes old').toEqual(again);
     expect(readUnconfirmed(later + OWN_PASSWORD_MEMORY_MS), 'and lapses 55 minutes after it was set').toEqual({ userId: mine.userId, form: again.form, knownWorks: true });
   });
+  it('a marked DIFFERENT form starts its own mark clock, even when the kept form was marked too (Relief 03:31 P3 #3)', () => {
+    // Only the same kept object stating its mark again keeps the old clock; another form's mark is a new change.
+    rememberUnconfirmed({ ...works, unrecorded: true }, true, 1000);
+    const other = { userId: mine.userId, form: { current: 'garden-river-lamp', password: 'meadow-stone-kite' }, knownWorks: true, unrecorded: true };
+    rememberUnconfirmed(other, true, 1000 + 50 * 60_000);
+    expect(readUnconfirmed(1000 + 56 * 60_000), 'its own 6 minutes, not the first form\'s 56').toEqual(other);
+  });
   it('an expired reload marker naming one person goes when another person loads; a malformed one goes too (Relief 00:44 P3 #4)', () => {
     rememberUnconfirmed(mine, true, 1000);
     expect(readReloadMarker(1000 + OWN_PASSWORD_MEMORY_MS), 'expired for reading').toBeNull();

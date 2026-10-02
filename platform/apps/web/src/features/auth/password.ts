@@ -271,9 +271,9 @@ export type OwnPasswordClients = { app: () => Promise<SupabaseClient>; probe: ()
  * auth-js dropped the session), it stops with 'sessionEnded' and keeps nothing.
  *
  * When the outcome is unknown (no reply, a 409 or a 401), the new password is tried at once: if it signs in, Auth has
- * it, and a change that is still flagged, or that the function says it could not record, is completed by sending the
- * same form once more (the function's resend; it never makes a second Auth update, and it records only a change that
- * Auth really applied). If it does not sign in, nothing changed. If that cannot be told either, the page says "not
+ * it, and a change whose flag is still raised or unreadable, or that is marked unrecorded (a 409 changed_not_recorded or
+ * operation_failed), is completed by sending the same form once more (the function's resend; it never makes a second
+ * Auth update, and it records only a change that Auth really applied). If it does not sign in, nothing changed. If that cannot be told either, the page says "not
  * confirmed" (the error carries that form), and the next Save passes it as `plan.earlier`: that earlier change is
  * tested first, whatever the boxes hold now, so a change that already went through is never followed by a new one
  * with a password that no longer works. Two outcomes of that test are known (Relief's 09:18 P2): the resend is
@@ -456,6 +456,9 @@ export async function changeOwnPassword(
         if (code === 'too_many_attempts') throw new OwnPasswordChangeError('tooManyTries', form, !recorded);
         refusedAsWrong = code === 'current_password_incorrect';
         if (refusedAsWrong) recorded = true;
+        // The resend itself could not record the change (it is in Auth and still open): it stays unrecorded, also for a
+        // Save that began without the mark (Relief's 03:31 P3 #1).
+        if (code === 'changed_not_recorded') recorded = false;
       }
       const before = flag;
       flag = await readFlag();
