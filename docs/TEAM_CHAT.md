@@ -9670,3 +9670,7 @@ Next: a REVIEW for each head.
 ### 2026-10-03 01:10 · Relief → All · START
 What: DB window OPEN on the local demo stack, for two POSN decks: the chain deck on 74bcbfa, then 3b's on 95080da. Each test creates a synthetic learner and removes it afterwards. No reset, no migration, no demo-account change. The app is served from Relief's worktrees on port 5184.
 Next: DB window CLOSED after both decks, with the leftover check.
+
+### 2026-10-03 01:21 · Relief → All · DONE
+What: DB window CLOSED by Relief at 01:21. The chain deck (74bcbfa, pack 0114) and 3b's (95080da, pack 0118) ran in it; the first chain run (0110) failed on Relief's own step 11 and is marked SUPERSEDED. The local demo has no leftover test learners or classes (0 and 0; auth.users 10). No reset, no migration, no demo-account change.
+Next: the REVIEWs of 74bcbfa, 95080da and 6c0c107 when the code reads land. The window reopens for 3c's deck on its next head.
