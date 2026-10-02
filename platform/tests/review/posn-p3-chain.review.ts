@@ -35,6 +35,8 @@ const loops = reads.modules.find(unit => unit.id === 'e1310000-0000-4000-8000-00
 const loopRows = reads.get_my_course_map.filter(row => row.course_slug === 'posn' && row.module_id === loops.id).sort((a, b) => a.sort_order - b.sort_order);
 const row = (lesson: TraceLesson) => reads.get_my_course_map.find(item => item.slug === lesson.id)!;
 const traceOf = (lesson: TraceLesson) => JSON.parse(readFileSync(new URL(`../../courses/posn/src/traces/${lesson.id}.trace.json`, import.meta.url), 'utf8')) as CompiledTrace;
+/** What each picture's evidence is (REVIEW_DECK_STANDARD: every step names its evidence scope). */
+const SCOPE = "the course map and these lessons' rows are browser-mocked from the scratch-database fixture; sign-in is live, as a synthetic learner removed afterwards; every lesson write is answered in the browser, so nothing is stored.";
 const cleanups: (() => void)[] = [];
 test.afterEach(() => { while (cleanups.length) cleanups.pop()!(); });
 
@@ -92,7 +94,7 @@ async function toPause(page: Page, t: { quizShow: string; toPause: string }) {
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 const shot = async (page: Page, info: TestInfo, locale: Locale, id: string, title: string, check: string) => {
   expect(await noSideScroll(page), `${id}: no sideways scroll`).toBe(true);
-  await capture(page, info, { id: `${id}-${locale}`, title: `${title} (${lang(locale)})`, check, fullPage: false });
+  await capture(page, info, { id: `${id}-${locale}`, title: `${title} (${lang(locale)})`, check: `${check} Evidence scope: ${SCOPE}`, fullPage: false });
 };
 
 for (const locale of ['en', 'th'] as const) {
@@ -140,8 +142,10 @@ for (const locale of ['en', 'th'] as const) {
     const number = page.locator(`#${boxLesson.id}-answer`);
     await number.scrollIntoViewIfNeeded();
     await expect(number).toBeVisible();
+    // Focused, so the field is shown with its focus ring (on a PC the code and the field share one screen with step 04).
+    await number.focus();
     await shot(page, info, locale, '05-box-answer', '2567m Q3: the box\'s value as one number',
-      `Location: the same lesson, the answer box. Inspect: the field. Expected: one short number field with a visible label for the box's value.`);
+      `Location: the same lesson, the answer box. Inspect: the field. Expected: one short number field with a visible label for the box's value, focused (its focus ring shows).`);
 
     // 06-07. E17 with fix 3: a right working space and the off-by-one 47. Where the paper first differs, and the paper
     // replay stop before the check that would decide the box.

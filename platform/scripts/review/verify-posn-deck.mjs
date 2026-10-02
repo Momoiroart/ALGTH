@@ -74,7 +74,7 @@ for (const entry of manifest) {
   const [, project, id, locale] = /^(desktop|tablet|phone)\/(\d\d[a-z]?-[a-z0-9-]+)-(th|en)\.png$/.exec(entry.file);
   assert(project === entry.project && entry.id === `${id}-${locale}`, 'Capture path, project and id must agree');
   assert(entry.fullPage === false, 'Every picture must be a viewport image (fullPage false)');
-  for (const part of ['Location:', 'Inspect:', 'Expected:']) assert(entry.check.includes(part), `Every check must say ${part}`);
+  for (const part of ['Location:', 'Inspect:', 'Expected:', 'Evidence scope:']) assert(entry.check.includes(part), `Every check must say ${part}`);
   assert(entry.title.includes(locale === 'en' ? '(English)' : '(ไทย)'), 'Every title must name its language');
   assert(original.includes(`href="${entry.file}"`) && original.includes(`src="${entry.file}"`), 'Every picture must be linked and embedded in the pack');
   await plainDirectory(join(packDir, project)); await plainFile(join(packDir, entry.file));
