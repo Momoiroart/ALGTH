@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { demoOrg, fixtureId, runLocalSql } from './support/local-db';
+import { reportsEn } from '../apps/web/src/i18n/reports.en';
 
 // Synthetic seed accounts only (supabase/seed.sql). Nothing here touches a hosted project.
 async function signIn(page: Page, user: string, locale: 'th' | 'en' = 'en') {
@@ -107,7 +108,8 @@ test('teacher picks several days, reports an unscheduled class, and the admin se
     await choose.locator('input[type=checkbox]').nth(1).check();
     await choose.getByRole('button', { name: 'Add to my list' }).click();
     await calendar.locator(`.calendar-date:has(time[datetime="${single}"])`).click();
-    const forms = page.locator('.report-picked details.ops-panel');
+    // One form per picked meeting (each also holds a pupil-comments panel of the same class).
+    const forms = page.locator('.report-picked details.ops-panel[data-session-id]');
     await expect(forms).toHaveCount(3);
     await expect(calendar.locator(`.calendar-day[data-marked] time[datetime="${single}"]`)).toHaveCount(1);
     await forms.nth(2).getByRole('button', { name: 'Remove from list' }).click();
@@ -124,7 +126,7 @@ test('teacher picks several days, reports an unscheduled class, and the admin se
     await page.screenshot({ path: info.outputPath('teacher-unscheduled-dialog.png') });
     await custom.getByRole('button', { name: 'Create and report' }).click();
     await expect(custom).not.toBeVisible();
-    const urgentForm = forms.filter({ hasText: 'Not on calendar' });
+    const urgentForm = forms.filter({ hasText: reportsEn.plannedExtra });
     await expect(urgentForm).toHaveCount(1);
     await urgentForm.getByLabel('Note').fill('Urgent class before the calendar was updated');
     await urgentForm.getByRole('button', { name: 'Submit for approval' }).click();
@@ -135,7 +137,7 @@ test('teacher picks several days, reports an unscheduled class, and the admin se
     await page.goto('/admin/logs');
     const report = page.locator('.ops-review').filter({ hasText: title });
     await expect(report).toHaveCount(1);
-    await expect(report.locator('.report-unscheduled')).toHaveText('Not on calendar');
+    await expect(report.locator('.report-unscheduled')).toHaveText(reportsEn.plannedExtra);
     await expect(report.locator('.ops-evidence')).toContainText('Not on the calendar');
     await page.screenshot({ path: info.outputPath('admin-unscheduled-review.png'), fullPage: true });
     page.once('dialog', d => void d.accept('Please add the lessons covered'));
@@ -146,12 +148,13 @@ test('teacher picks several days, reports an unscheduled class, and the admin se
     await page.waitForURL(/\/teach$/);
     await page.goto('/teach/logs');
     const returned = page.locator('.ops-sessions li').filter({ hasText: title }).filter({ hasText: 'Needs changes' });
-    await expect(returned.locator('.report-unscheduled')).toHaveText('Not on calendar');
+    await expect(returned.locator('.report-unscheduled')).toHaveText(reportsEn.plannedExtra);
     await returned.getByRole('button', { name: 'Write log' }).click();
-    const again = page.locator('.report-picked details.ops-panel').filter({ hasText: 'Not on calendar' });
-    await again.getByRole('button', { name: 'Withdraw this class' }).click();
-    await again.getByRole('button', { name: 'Tap again to withdraw' }).click();
-    await expect(page.locator('.ops-message')).toHaveText('Saved');
-    await expect(page.locator('.report-picked details.ops-panel').filter({ hasText: 'Not on calendar' })).toHaveCount(0);
+    const again = page.locator('.report-picked details.ops-panel').filter({ hasText: reportsEn.plannedExtra });
+    // Since GPT's same-day extras the withdrawal is ExtraWithdrawal's two steps.
+    await again.getByRole('button', { name: reportsEn.withdraw }).click();
+    await again.getByRole('button', { name: reportsEn.withdrawConfirm }).click();
+    await expect(page.locator('.ops-message')).toHaveText(reportsEn.withdrawDone);
+    await expect(page.locator('.report-picked details.ops-panel').filter({ hasText: reportsEn.plannedExtra })).toHaveCount(0);
   } finally { cleanup(); }
 });
