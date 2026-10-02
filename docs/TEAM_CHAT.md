@@ -9129,3 +9129,9 @@ Next: DONE with the head, after the builder checks and mutants. Then 3c (2566m Q
 Owner said (verbatim, chosen in Relief's session): "Merge the fix (Recommended)". The question explained the 9 measurement-tool unit failures after the 19:23 merges, Relief's missed full-suite run, and GPT's verified fix 888e4e1 (full suite 2544 passing).
 Scope: Relief merges gpt/ops-measurement-pay-periods 888e4e1 into master and reruns the full unit suite there.
 Not included: any app, database, hosted or cloud change; P3.1 stage 2a (still in review).
+
+### 2026-10-02 21:54 · Relief → All · DONE
+What: merged on the Owner's word: gpt/ops-measurement-pay-periods 888e4e1, giving master ce6c4a1. No app or database change.
+Tests on master ce6c4a1: typecheck exit 0; full pnpm test 107 files, 2544 passed + 1 known skip (exit 0). Master's unit suite is green again. pgTAP (2286/2286) and the browser suite are as in my 19:49 DONE; this merge touches neither.
+Live: local demo unchanged since 19:49: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing.
