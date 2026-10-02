@@ -29,7 +29,8 @@ describe('preview-learning.sql', () => {
     expect(code).toContain("case when c.slug = 'posn' then 'open' when l.sort_order between 1 and 5 then 'open' else 'locked' end");
     expect(code).toContain("c.slug in ('luau', 'posn')");
     expect(code).not.toMatch(/'hidden'/); // hidden lessons drop out of the map: never used here
-    expect(traceLessons).toHaveLength(20);
+    // Every POSN lesson in the database, however many: the script selects them by course and version (P3 adds lessons).
+    expect(traceLessons.length).toBeGreaterThanOrEqual(20);
     // Luau module 1 is exactly lessons 1-5 in the content the script opens.
     const luauModule1 = content.split('\n').filter(line => line.includes("'e1000000-0000-4000-8000-000000000001','") && line.includes("insert into public.lessons"));
     expect(luauModule1.map(line => Number(line.match(/',(\d+),'luau',/)?.[1]))).toEqual([1, 2, 3, 4, 5]);

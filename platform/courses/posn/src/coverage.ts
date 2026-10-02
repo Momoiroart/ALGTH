@@ -297,7 +297,7 @@ export const items: readonly SourceItem[] = [
     needs: ['loops-for', 'if-else', 'integer-division-modulo', 'operators-expressions'], review: 'shipped', lesson: 'posn-2564-q6', family: 'skip-ahead',
     summary: 'A loop to 100 that also increments its own counter inside a multiple-of-3-or-5 test, summing the bumped values.' },
   { id: 'theory2564-q7', paper: 'theory2564', number: 7, pages: [5], points: 3, kind: 'trace', answer: 'output', topic: 4, difficulty: 4,
-    needs: ['loops-for', 'if-else', 'integer-division-modulo', 'char-ascii'], review: 'todo', family: 'skip-ahead',
+    needs: ['loops-for', 'if-else', 'integer-division-modulo', 'char-ascii'], review: 'shipped', lesson: 'posn-2564-q7', family: 'skip-ahead',
     summary: 'Same self-incrementing loop, keeping a running total modulo 24 and printing an offset letter whenever the counter is a multiple of five.' },
   { id: 'theory2564-q8', paper: 'theory2564', number: 8, pages: [6], points: 4, kind: 'trace', answer: 'output', topic: 6, difficulty: 2,
     needs: ['arrays', 'operators-expressions', 'integer-division-modulo', 'if-else'], review: 'todo', family: 'arrays-a-b',
