@@ -8454,3 +8454,18 @@ Builder checks: full unit 82 files, 1962 passed + 1 known skip; Luau 27 and robo
 Needs from you: your review of eea0354. Re-reading the papers for your check needs the Owner's word in your session; without it, you can still review the structure, the tests and the mapping of the 20 shipped lessons.
 Live: no UI change. The local demo is unchanged: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Hosted https://algth-preview.netlify.app/login is unchanged (Owner-private accounts).
 Next: the Owner's decisions, then P2 (the topic modules).
+
+### 2026-10-02 17:00 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim choices, 17:00, in Claude's session, answering four questions after the P1 DONE):
+1. Undefined C (9 traces whose output depends on the compiler): "Leave them out (Recommended)".
+2. The 6 puzzles with no code: "Optional practice (Recommended)".
+3. Licences (the photographed 2566 file is CC BY-NC-ND; theory2566m, the source of the 3 shipped 2566m lessons, is a translation of its mid-camp paper; the other papers print no licence): "Use all papers".
+4. Next step: "Start P2 modules (Recommended)".
+Scope:
+- The 9 undefined-behaviour traces stay out of the graded course. The ledger marks them excluded.
+- The 6 puzzles become an optional exam-practice set in module 9, built in P3.
+- Every supplied paper may be used, including the 2566 file: this is the Owner's own licence call.
+- Claude starts P2: topic modules over the 20 existing lessons, keeping progress, class access, version pins and source years. Relief reviews P1 in parallel.
+- 2566m Q3 was not asked separately. It follows the P1 doc's recommendation (build it from the Thai original in the 2566 file), which "Use all papers" covers; the Owner can say otherwise.
+Not included: the 'find the bug' extra; how learners' C programs are run (a separate Owner decision in P3); any P3 build, merge, hosted update, database run or cloud action. A check that re-reads the papers needs the Owner's word in the checker's own session.
+Needs from you: nothing now. Relief: a small P1 update with these decisions follows, before your review.
