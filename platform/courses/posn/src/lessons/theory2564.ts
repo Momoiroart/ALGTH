@@ -161,7 +161,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2564q2: TraceLesson = {
-  format: 'trace', id: 'posn-2564-q2', module: 'posn-arrays-strings', order: 27, time: 20,
+  format: 'trace', id: 'posn-2564-q2', module: 'posn-arrays-strings', order: 30, time: 20,
   title: c('POSN 2564 · Question 2: find the output', 'สอวน. 2564 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2564, number: 2, points: 2,
   prompt: c('Find the output of the following program.', 'จงหาผลลัพธ์ของโปรแกรมต่อไปนี้'),
@@ -517,4 +517,227 @@ export const posn2564q7: TraceLesson = {
   ],
   starter: serializeWorksheet(emptyWorksheet(q7Table)),
   trace: () => import('../traces/posn-2564-q7.trace.json').then(module => module.default as CompiledTrace),
+};
+
+/** Q3 and Q4 declare ch with no type (line 3): shown as printed, compiled as int ch = 'A'; and said so. */
+const untypedSource = (page: number, question: number): Copy => c(
+  `Question from the POSN camp 1/2564 theory paper (theory2564.pdf, page ${page}, question ${question}), shown as printed. Line 3 declares ch with no type: that is pre-standard C, where int is assumed, so the program we compiled says int ch = 'A'; and nothing else changes. The answer and every replayed value come from that C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.`,
+  `โจทย์จากข้อสอบภาคทฤษฎี สอวน. ค่ายที่ 1/2564 (theory2564.pdf หน้า ${page} ข้อ ${question}) แสดงตามต้นฉบับ บรรทัด 3 ประกาศ ch โดยไม่ระบุชนิด ซึ่งเป็นภาษา C แบบเก่าที่ถือว่าเป็น int โปรแกรมที่เราคอมไพล์จึงเขียนว่า int ch = 'A'; โดยไม่เปลี่ยนส่วนอื่น คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นั้นด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น`,
+);
+const untypedNote = c('ch has no type here: old C makes it an int, so ch holds 65, the code of \'A\'.', 'ตัวแปร ch ไม่ได้ระบุชนิด ภาษา C แบบเก่าจึงถือว่าเป็น int และ ch เก็บ 65 ซึ่งคือรหัสของ \'A\'');
+const untypedHabit = c('ch = \'A\'; with no type is old C: the compiler takes it as int ch = \'A\';, so ch holds the number 65.',
+  'ch = \'A\'; ที่ไม่ระบุชนิดเป็นภาษา C แบบเก่า คอมไพเลอร์ถือว่าเป็น int ch = \'A\'; ch จึงเก็บตัวเลข 65');
+
+// ---- Question 3 --------------------------------------------------------------------------------------------------
+// Page 3, question 3 (5 points). Tokens exactly as printed; the proportional font is shown with 4-space steps and the
+// paper's half step for return (2 spaces), as in Q1 and Q2. Line 3 declares ch with no type (pre-standard C: int is
+// assumed; MSVC accepts the printed code without a warning at /W3): the clean program says int ch = 'A';, and the
+// lesson says so (source, line note, habit). Must equal exams/posn-2564-q3.display.txt (test).
+// Evidence: MSVC 19.51, 89 steps, stdout "B C D E \nC D E F \nD E F G \nE F G H \nF G H I \n".
+// Rows (E13 bands) = the 20 rounds of the inner for (line 7), one printed letter each, grouped by y (the outer for on
+// line 5) in the computer's table only. The 'out' column (E16) holds the letter line 9 prints, so a wrong or blank one
+// stops the paper replay before it prints. (A row per printed line would give its first line away as the example.)
+// No quiz stop: the only values a round writes are the loop counters.
+const q3Table: TraceTable = {
+  round: { line: 7, hl: 'x<5', var: 'x' },
+  outer: { line: 5, hl: 'y<=4', var: 'y' },
+  columns: [
+    { id: 'y', var: 'y', line: 5, code: 'y', at: 'start', guide: '' },
+    { id: 'x', var: 'x', line: 7, code: 'x', at: 'start', guide: '' },
+    // No faint formula: the letters are the point of the question.
+    { id: 'letter', var: '', line: 9, code: 'printf("%c ",ch+x+y);', at: 'out', guard: true, guide: '' },
+  ],
+  // 20 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 4, maxRows: 24,
+};
+
+export const posn2564q3: TraceLesson = {
+  format: 'trace', id: 'posn-2564-q3', module: 'posn-nested-loops', order: 18, time: 15,
+  title: c('POSN 2564 · Question 3: find the output', 'สอวน. 2564 ข้อ 3: หาผลลัพธ์ของโปรแกรม'),
+  paper: theory2564, number: 3, points: 5,
+  // The paper's own words (Thai original): "3. จงหาผลลัพธ์ของโปรแกรมต่อไปนี้ (5 คะแนน)".
+  prompt: c('Find the output of the following program.', 'จงหาผลลัพธ์ของโปรแกรมต่อไปนี้'),
+  citation: c('theory2564.pdf · page 3 · question 3', 'theory2564.pdf · หน้า 3 · ข้อ 3'),
+  source: untypedSource(3, 3),
+  code: [
+    '#include <stdio.h>',
+    'int x,y;',
+    "ch = 'A';",
+    'int main(void) {',
+    '    for(y=0;y<=4;y++)',
+    '    {',
+    '        for(x=1;x<5;x++)',
+    '        {',
+    '            printf("%c ",ch+x+y);',
+    '        }',
+    '        printf("\\n");',
+    '    }',
+    '  return 0;',
+    '}',
+  ].join('\n'),
+  // Letters and spaces: a text keyboard. The space after each letter ends every line, and spaces at a line's end never count.
+  spacing: 'edges-free', answerInput: 'text',
+  table: q3Table,
+  // The table's loop is the inner for (line 7); the outer for on line 5 makes the bands.
+  conditions: [{ line: 5, hl: 'y<=4', role: 'loop' }],
+  copy: {
+    workingHelp: c('Optional, like the spare space on the paper. One row for each round of the loop on line 7, which prints one letter: y and x as the round starts, then the letter line 9 prints (leave out the spaces and new lines).',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 7 ซึ่งพิมพ์ตัวอักษรหนึ่งตัว: ค่า y และ x ตอนเริ่มรอบ แล้วตามด้วยตัวอักษรที่บรรทัด 9 พิมพ์ (ไม่ต้องเขียนช่องว่างและการขึ้นบรรทัดใหม่)'),
+    workingCaption: c('Working space: one row for each round of the loop on line 7', 'พื้นที่ทด: หนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 7'),
+  },
+  quiz: [],
+  hints: [
+    c('Line 3 makes ch an int that holds 65, the code of \'A\', and %c prints ch+x+y as the letter with that code: ch+1+0 is \'B\'. The inner for runs for x = 1 to 4, so each line of output has four letters; the outer for runs for y = 0 to 4, so there are five lines.',
+      'บรรทัด 3 ทำให้ ch เป็น int ที่เก็บ 65 ซึ่งคือรหัสของ \'A\' และ %c พิมพ์ ch+x+y เป็นตัวอักษร เช่น ch+1+0 คือ \'B\' ลูป for ด้านในวนเมื่อ x = 1 ถึง 4 ผลลัพธ์แต่ละบรรทัดจึงมี 4 ตัวอักษร ส่วนลูปด้านนอกวนเมื่อ y = 0 ถึง 4 จึงได้ 5 บรรทัด'),
+    c('Within a line, x goes up by 1, so each letter is the one after the letter before. From one line to the next, y goes up by 1, so each line starts one letter later. printf("\\n") on line 11 ends each line.',
+      'ภายในบรรทัดเดียว x เพิ่มทีละ 1 ตัวอักษรแต่ละตัวจึงเป็นตัวถัดจากตัวก่อนหน้า และจากบรรทัดหนึ่งไปอีกบรรทัด y เพิ่มทีละ 1 แต่ละบรรทัดจึงเริ่มช้ากว่าเดิมหนึ่งตัวอักษร ส่วน printf("\\n") ในบรรทัด 11 ขึ้นบรรทัดใหม่ทุกครั้ง'),
+  ],
+  // Multi-line: the output is shown under the worked answer as printed.
+  worked: c(
+    'ch is an int holding 65, the code of \'A\'. Line 9 prints the letter ch+x+y for x = 1 to 4, each with a space after it, and line 11 ends the line; this happens for every y from 0 to 4, so the program prints {rounds} lines, each starting one letter later than the line before.',
+    'ch เป็น int ที่เก็บ 65 ซึ่งคือรหัสของ \'A\' บรรทัด 9 พิมพ์ตัวอักษร ch+x+y เมื่อ x = 1 ถึง 4 ตามด้วยช่องว่างทุกตัว แล้วบรรทัด 11 ขึ้นบรรทัดใหม่ ทำแบบนี้กับ y ทุกค่าตั้งแต่ 0 ถึง 4 โปรแกรมจึงพิมพ์ {rounds} บรรทัด แต่ละบรรทัดเริ่มช้ากว่าบรรทัดก่อนหน้าหนึ่งตัวอักษร',
+  ),
+  habits: [
+    untypedHabit,
+    c('%c prints a number as the letter with that code: 66 prints B.', '%c พิมพ์ตัวเลขเป็นตัวอักษรที่มีรหัสนั้น เช่น 66 พิมพ์เป็น B'),
+    c('In a grid, the outer loop makes the lines and the inner loop makes the letters of one line: count the rounds of both.',
+      'ในตาราง ลูปด้านนอกสร้างบรรทัด ส่วนลูปด้านในสร้างตัวอักษรในบรรทัดเดียว นับจำนวนรอบของทั้งสองลูป'),
+    c('x<5 from x = 1 gives four letters, not five.', 'x<5 ที่เริ่มจาก x = 1 ได้ 4 ตัวอักษร ไม่ใช่ 5'),
+  ],
+  recap: {
+    did: c('You traced a nested loop that prints a grid of letters, then checked each line against the computer’s recorded trace.',
+      'ไล่ลูปซ้อนที่พิมพ์ตารางตัวอักษร แล้วตรวจแต่ละบรรทัดกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('The program printed {rounds} lines of four letters, each line starting one letter later than the one before.',
+      'โปรแกรมพิมพ์ {rounds} บรรทัด บรรทัดละ 4 ตัวอักษร แต่ละบรรทัดเริ่มช้ากว่าบรรทัดก่อนหน้าหนึ่งตัวอักษร'),
+    bigIdea: c('In a grid, the outer loop counts the lines and the inner loop counts what goes on one line; a letter is its code plus the counters.',
+      'ในตาราง ลูปด้านนอกนับบรรทัด ลูปด้านในนับสิ่งที่อยู่ในบรรทัดเดียว และตัวอักษรก็คือรหัสตั้งต้นบวกกับตัวนับ'),
+    tryAtHome: c('On paper, change ch+x+y to ch+x*y and write the five lines. Ask someone at home to check them with you.',
+      'บนกระดาษ ลองเปลี่ยน ch+x+y เป็น ch+x*y แล้วเขียนผลลัพธ์ 5 บรรทัด ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('What did the outer loop change from one line to the next?', 'ลูปด้านนอกเปลี่ยนอะไรจากบรรทัดหนึ่งไปอีกบรรทัด? {learner}ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  // Two decl steps (lines 2 and 3): one narration.decl would replace both, so the default sentence stays.
+  narration: {},
+  lineNotes: {
+    3: untypedNote,
+    11: c('A new line: the next y starts the next line of letters.', 'ขึ้นบรรทัดใหม่ y ค่าถัดไปจะเริ่มตัวอักษรบรรทัดใหม่'),
+  },
+  // Each is a printed line under a misreading, from MSVC 19.51 builds (scratch, not shipped): x from 0 -> "A B C D E"
+  // first; x<=5 -> "B C D E F" first and "F G H I J" last; one letter early (ch+x+y-1) -> "A B C D" first. Reading y<4
+  // or ch+x (y left out) gives only lines of the right output.
+  forbidden: ['A B C D E', 'B C D E F', 'F G H I J', 'A B C D'],
+  starter: serializeWorksheet(emptyWorksheet(q3Table)),
+  trace: () => import('../traces/posn-2564-q3.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// ---- Question 4 --------------------------------------------------------------------------------------------------
+// Page 4, question 4 (5 points). Q3's grid with an if/else: i = 1 where x+y is even, -1 where it is odd. Indents as in
+// Q3 (4-space steps; return at the half step). Line 3 as in Q3: compiled as int ch = 'A'; and said so. Must equal
+// exams/posn-2564-q4.display.txt (test).
+// Evidence: MSVC 19.51, 129 steps, stdout "A D C F \nD C F E \nC F E H \nF E H G \nE H G J \n".
+// Rows (E13 bands) = the 20 rounds of the inner for (line 7), one printed letter each, grouped by y in the computer's
+// table only, as in Q3. i is read at the end of the round (at: 'end'): line 10 or line 12 wrote it. The 'out' column
+// (E16) holds the letter line 13 prints.
+const q4Table: TraceTable = {
+  round: { line: 7, hl: 'x<5', var: 'x' },
+  outer: { line: 5, hl: 'y<=4', var: 'y' },
+  columns: [
+    { id: 'y', var: 'y', line: 5, code: 'y', at: 'start', guide: '' },
+    { id: 'x', var: 'x', line: 7, code: 'x', at: 'start', guide: '' },
+    { id: 'i', var: 'i', line: 7, code: 'i', at: 'end', guide: '' },
+    { id: 'letter', var: '', line: 13, code: 'printf("%c ",ch+x+y+i);', at: 'out', guard: true, guide: '' },
+  ],
+  // 20 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 4, maxRows: 24,
+};
+
+export const posn2564q4: TraceLesson = {
+  format: 'trace', id: 'posn-2564-q4', module: 'posn-nested-loops', order: 22, time: 20,
+  title: c('POSN 2564 · Question 4: find the output', 'สอวน. 2564 ข้อ 4: หาผลลัพธ์ของโปรแกรม'),
+  paper: theory2564, number: 4, points: 5,
+  // The paper's own words (Thai original): "4. จงหาผลลัพธ์ของโปรแกรมต่อไปนี้ (5 คะแนน)".
+  prompt: c('Find the output of the following program.', 'จงหาผลลัพธ์ของโปรแกรมต่อไปนี้'),
+  citation: c('theory2564.pdf · page 4 · question 4', 'theory2564.pdf · หน้า 4 · ข้อ 4'),
+  source: untypedSource(4, 4),
+  code: [
+    '#include <stdio.h>',
+    'int x,y,i;',
+    "ch = 'A';",
+    'int main(void) {',
+    '    for(y=0;y<=4;y++)',
+    '    {',
+    '        for(x=1;x<5;x++)',
+    '        {',
+    '            if ((x+y)%2 == 0)',
+    '                i = 1;',
+    '            else',
+    '                i = -1;',
+    '            printf("%c ",ch+x+y+i);',
+    '        }',
+    '        printf("\\n");',
+    '    }',
+    '  return 0;',
+    '}',
+  ].join('\n'),
+  spacing: 'edges-free', answerInput: 'text',
+  table: q4Table,
+  conditions: [
+    { line: 5, hl: 'y<=4', role: 'loop' },
+    { line: 9, hl: '(x+y)%2 == 0', role: 'if', then: 10, else: 12 },
+  ],
+  copy: {
+    workingHelp: c('Optional, like the spare space on the paper. One row for each round of the loop on line 7, which prints one letter: y and x as the round starts, i at the end of the round, then the letter line 13 prints (leave out the spaces and new lines).',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 7 ซึ่งพิมพ์ตัวอักษรหนึ่งตัว: ค่า y และ x ตอนเริ่มรอบ ค่า i ตอนจบรอบ แล้วตามด้วยตัวอักษรที่บรรทัด 13 พิมพ์ (ไม่ต้องเขียนช่องว่างและการขึ้นบรรทัดใหม่)'),
+    workingCaption: c('Working space: one row for each round of the loop on line 7', 'พื้นที่ทด: หนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 7'),
+  },
+  // Step 12 = line 10 in round 2 (y = 0, x = 2): x+y is even, so i goes from -1 to 1. The free replay stops at step 10
+  // (round 2's check), hint 1 at 15. (Round 3's step would ask for -1: the number pad on iOS has no minus key.)
+  quiz: [{
+    at: 12, var: 'i',
+    prompt: c('x is {x} and y is {y}; i is still {before} from the pass before. Line 9 checks (x+y)%2 == 0. What will i be?',
+      'ตอนนี้ x เป็น {x} และ y เป็น {y} ส่วน i ยังเป็น {before} จากการวนครั้งก่อน บรรทัด 9 ตรวจ (x+y)%2 == 0 แล้ว i จะเป็นเท่าไร?'),
+    why: c('{x}+{y} is even, so (x+y)%2 == 0 is true and line 10 puts 1 in i. Each time x goes up by 1, x+y swaps between odd and even, so i swaps between -1 and 1 and the letters zigzag.',
+      'เพราะ {x}+{y} เป็นเลขคู่ (x+y)%2 == 0 จึงเป็นจริง และบรรทัด 10 ใส่ 1 ลงใน i ทุกครั้งที่ x เพิ่มขึ้น 1 ค่า x+y จะสลับระหว่างเลขคี่กับเลขคู่ i จึงสลับระหว่าง -1 กับ 1 และตัวอักษรก็สลับขึ้นลง'),
+    notYet: c('Not yet. Add x and y: is the sum even or odd?', 'ยังไม่ใช่ ลองบวก x กับ y ผลบวกเป็นเลขคู่หรือเลขคี่?'),
+  }],
+  hints: [
+    c('This is Q3’s grid with a twist: before each letter, line 9 checks whether x+y is even. Even: i = 1, and the letter is one after ch+x+y. Odd: i = -1, and it is one before. ch is an int holding 65, the code of \'A\'.',
+      'ข้อนี้คือตารางของข้อ 3 ที่เพิ่มเงื่อนไข: ก่อนพิมพ์ตัวอักษรแต่ละตัว บรรทัด 9 ตรวจว่า x+y เป็นเลขคู่หรือไม่ ถ้าเป็นเลขคู่ i = 1 ตัวอักษรจะเป็นตัวถัดจาก ch+x+y ถ้าเป็นเลขคี่ i = -1 ตัวอักษรจะเป็นตัวก่อนหน้า ส่วน ch เป็น int ที่เก็บ 65 ซึ่งคือรหัสของ \'A\''),
+    c('Work out ch+x+y first, then add i: one letter later when x+y is even, one earlier when it is odd. On the first line (y = 0), x = 1 is odd, x = 2 even, x = 3 odd and x = 4 even.',
+      '{learner}ลองหา ch+x+y ก่อน แล้วค่อยบวก i: เลื่อนไปข้างหน้าหนึ่งตัวเมื่อ x+y เป็นเลขคู่ และถอยหลังหนึ่งตัวเมื่อเป็นเลขคี่ ในบรรทัดแรก (y = 0) ค่า x = 1 เป็นเลขคี่ x = 2 เป็นเลขคู่ x = 3 เป็นเลขคี่ และ x = 4 เป็นเลขคู่'),
+  ],
+  worked: c(
+    'ch is an int holding 65, the code of \'A\'. For each x and y, line 9 makes i = 1 when x+y is even and i = -1 when it is odd, and line 13 prints the letter ch+x+y+i: one after ch+x+y, or one before. Line 15 ends each line, for every y from 0 to 4, so the program prints {rounds} lines whose letters zigzag.',
+    'ch เป็น int ที่เก็บ 65 ซึ่งคือรหัสของ \'A\' สำหรับ x และ y แต่ละค่า บรรทัด 9 ทำให้ i = 1 เมื่อ x+y เป็นเลขคู่ และ i = -1 เมื่อเป็นเลขคี่ แล้วบรรทัด 13 พิมพ์ตัวอักษร ch+x+y+i ซึ่งเป็นตัวถัดจาก ch+x+y หรือตัวก่อนหน้า บรรทัด 15 ขึ้นบรรทัดใหม่ ทำแบบนี้กับ y ทุกค่าตั้งแต่ 0 ถึง 4 โปรแกรมจึงพิมพ์ {rounds} บรรทัดที่ตัวอักษรสลับขึ้นลง',
+  ),
+  habits: [
+    untypedHabit,
+    c('An if/else that sets the same variable on both paths sets it in every pass: i is 1 or -1 each time.', 'if/else ที่กำหนดค่าตัวแปรเดียวกันทั้งสองทางจะกำหนดค่าทุกครั้งที่วน i จึงเป็น 1 หรือ -1 ทุกครั้ง'),
+    c('x+y swaps between odd and even each time x goes up by 1.', 'x+y สลับระหว่างเลขคี่กับเลขคู่ทุกครั้งที่ x เพิ่มขึ้น 1'),
+    c('%c prints a number as the letter with that code: 65 prints A.', '%c พิมพ์ตัวเลขเป็นตัวอักษรที่มีรหัสนั้น เช่น 65 พิมพ์เป็น A'),
+  ],
+  recap: {
+    did: c('You traced a nested loop with an if/else that shifts each letter, then checked each line against the computer’s recorded trace.',
+      'ไล่ลูปซ้อนที่มี if/else เลื่อนตัวอักษรแต่ละตัว แล้วตรวจแต่ละบรรทัดกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('Each letter moved one later where x+y was even and one earlier where it was odd, so every line zigzags.',
+      'ตัวอักษรเลื่อนไปข้างหน้าหนึ่งตัวเมื่อ x+y เป็นเลขคู่ และถอยหลังหนึ่งตัวเมื่อเป็นเลขคี่ ทุกบรรทัดจึงสลับขึ้นลง'),
+    bigIdea: c('Work out the plain letter first, then apply the if: a small shift that swaps sign each pass makes a zigzag.',
+      'หาตัวอักษรตั้งต้นก่อน แล้วค่อยใช้ผลของ if: การเลื่อนเล็ก ๆ ที่สลับเครื่องหมายทุกครั้งทำให้เกิดการสลับขึ้นลง'),
+    tryAtHome: c('On paper, change i = -1; to i = 0; and write the five lines. Ask someone at home to check them with you.',
+      'บนกระดาษ ลองเปลี่ยน i = -1; เป็น i = 0; แล้วเขียนผลลัพธ์ 5 บรรทัด ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('How did you keep track of i for each letter?', '{learner}ติดตามค่า i ของตัวอักษรแต่ละตัวอย่างไร? ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  // Two decl steps (lines 2 and 3): the default sentence stays.
+  narration: {},
+  lineNotes: {
+    3: untypedNote,
+    9: c('Even or odd: x+y decides whether this letter moves one later or one earlier.', 'คู่หรือคี่: ค่า x+y เป็นตัวกำหนดว่าตัวอักษรนี้จะเลื่อนไปข้างหน้าหรือถอยหลังหนึ่งตัว'),
+  },
+  // Each is a printed line under a misreading, from MSVC 19.51 builds (scratch, not shipped): the if read the other way
+  // round (i = -1 when even) -> "C B E D" first, "B E D G" second, "G F I H" last; i left out -> "B C D E" first; x%2
+  // instead of (x+y)%2 -> "B E D G" and "D G F I". (Some misread lines happen to equal right ones and are not listed.)
+  forbidden: ['C B E D', 'B E D G', 'D G F I', 'G F I H', 'B C D E'],
+  starter: serializeWorksheet(emptyWorksheet(q4Table)),
+  trace: () => import('../traces/posn-2564-q4.trace.json').then(module => module.default as CompiledTrace),
 };

@@ -179,8 +179,9 @@ describe('totals', () => {
     expect(papers.reduce((sum, paper) => sum + questionsOf(paper.id).length, 0)).toBe(121);
     expect([items.length, items.length - counted.length, counted.length, taught.length]).toEqual([129, 13, 116, 107]);
     // P3.1 ships 2564 Q7 (stage 1), 2566 end-of-camp Q6 (stage 2a), then 2566m Q4's three parts and 2567m Q6 (2b), then
-    // the box questions 2566m Q3, 2567m Q3 and 2567m Q4 (2c).
-    expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([29, 78, 0, 9]);
+    // the box questions 2566m Q3, 2567m Q3 and 2567m Q4 (2c), then module 5's output traces 2564 Q3, 2564 Q4 and 2565 Q3
+    // (3a).
+    expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([32, 75, 0, 9]);
     const perTopic = topics.map((_, i) => taught.filter(item => item.topic === i + 1).length);
     expect(perTopic).toEqual([0, 3, 1, 26, 27, 35, 8, 0, 7]);
   });

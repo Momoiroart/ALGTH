@@ -28,7 +28,7 @@ begin
  if not exists (select 1 from public.modules m where m.org_id = v_org and m.course_id = 'd1000000-0000-4000-8000-000000000003' and m.slug = 'posn-loops')
   or exists (select 1 from public.modules m where m.org_id = v_org and m.course_id = 'd1000000-0000-4000-8000-000000000003' and m.id::text like 'e1300000-%') then
   raise exception 'Topic modules not loaded' using errcode = '55000'; end if;
- if (select count(*) from public.lessons l where l.org_id = v_org and l.course_id = 'd1000000-0000-4000-8000-000000000003') not between 20 and 27 then
+ if (select count(*) from public.lessons l where l.org_id = v_org and l.course_id = 'd1000000-0000-4000-8000-000000000003') not between 20 and 30 then
   raise exception 'Unexpected POSN lessons' using errcode = '55000'; end if;
  insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1300000-0000-4000-8000-000025640007',v_org,'d1000000-0000-4000-8000-000000000003','e1310000-0000-4000-8000-000000000004','posn-2564-q7','{"en":"POSN 2564 · Question 7: find the output","th":"สอวน. 2564 ข้อ 7: หาผลลัพธ์ของโปรแกรม"}',15,'trace',50,'posn-2026-09-v1','["posn-2564-q7:0","posn-2564-q7:1"]') on conflict do nothing;
  insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1300000-0000-4000-8000-000025662006',v_org,'d1000000-0000-4000-8000-000000000003','e1310000-0000-4000-8000-000000000004','posn-2566e-q6','{"en":"POSN 2566 end-of-camp paper · Question 6: find the output","th":"สอวน. 2566 สอบปลายค่าย ข้อ 6: หาผลลัพธ์ของโปรแกรม"}',10,'trace',50,'posn-2026-09-v1','["posn-2566e-q6:0","posn-2566e-q6:1"]') on conflict do nothing;
@@ -37,6 +37,9 @@ begin
  insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1300000-0000-4000-8000-000025671003',v_org,'d1000000-0000-4000-8000-000000000003','e1310000-0000-4000-8000-000000000004','posn-2567m-q3','{"en":"POSN 2567 practice paper (unofficial) · Question 3: the value in the box","th":"สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 3: ค่าในกรอบสี่เหลี่ยม"}',16,'trace',50,'posn-2026-09-v1','["posn-2567m-q3:0"]') on conflict do nothing;
  insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1300000-0000-4000-8000-000025671004',v_org,'d1000000-0000-4000-8000-000000000003','e1310000-0000-4000-8000-000000000004','posn-2567m-q4','{"en":"POSN 2567 practice paper (unofficial) · Question 4: the loop bound in the box","th":"สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 4: ขอบเขตของลูปในกรอบสี่เหลี่ยม"}',13,'trace',50,'posn-2026-09-v1','["posn-2567m-q4:0"]') on conflict do nothing;
  insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1300000-0000-4000-8000-000025661003',v_org,'d1000000-0000-4000-8000-000000000003','e1310000-0000-4000-8000-000000000004','posn-2566m-q3','{"en":"POSN 2566 midterm (unofficial translation) · Question 3: the line in the box","th":"สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 3: เส้นตรงในกรอบสี่เหลี่ยม"}',7,'trace',50,'posn-2026-09-v1','["posn-2566m-q3:0"]') on conflict do nothing;
+ insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1300000-0000-4000-8000-000025640003',v_org,'d1000000-0000-4000-8000-000000000003','e1310000-0000-4000-8000-000000000005','posn-2564-q3','{"en":"POSN 2564 · Question 3: find the output","th":"สอวน. 2564 ข้อ 3: หาผลลัพธ์ของโปรแกรม"}',18,'trace',50,'posn-2026-09-v1','["posn-2564-q3:0","posn-2564-q3:1","posn-2564-q3:2","posn-2564-q3:3","posn-2564-q3:4","posn-2564-q3:5"]') on conflict do nothing;
+ insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1300000-0000-4000-8000-000025640004',v_org,'d1000000-0000-4000-8000-000000000003','e1310000-0000-4000-8000-000000000005','posn-2564-q4','{"en":"POSN 2564 · Question 4: find the output","th":"สอวน. 2564 ข้อ 4: หาผลลัพธ์ของโปรแกรม"}',22,'trace',50,'posn-2026-09-v1','["posn-2564-q4:0","posn-2564-q4:1","posn-2564-q4:2","posn-2564-q4:3","posn-2564-q4:4","posn-2564-q4:5"]') on conflict do nothing;
+ insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1300000-0000-4000-8000-000025650003',v_org,'d1000000-0000-4000-8000-000000000003','e1310000-0000-4000-8000-000000000005','posn-2565-q3','{"en":"POSN 2565 · Question 3: find the output","th":"สอวน. 2565 ข้อ 3: หาผลลัพธ์ของโปรแกรม"}',29,'trace',50,'posn-2026-09-v1','["posn-2565-q3:0","posn-2565-q3:1","posn-2565-q3:2","posn-2565-q3:3","posn-2565-q3:4","posn-2565-q3:5","posn-2565-q3:6","posn-2565-q3:7"]') on conflict do nothing;
  update public.lessons set module_id=v.module_id, sort_order=v.sort_order from (values
    ('f1300000-0000-4000-8000-000025600001'::uuid,'posn-2560-q1','e1310000-0000-4000-8000-000000000004'::uuid,1),
    ('f1300000-0000-4000-8000-000025600002'::uuid,'posn-2560-q2','e1310000-0000-4000-8000-000000000004'::uuid,2),
@@ -55,18 +58,21 @@ begin
    ('f1300000-0000-4000-8000-000025640007'::uuid,'posn-2564-q7','e1310000-0000-4000-8000-000000000004'::uuid,15),
    ('f1300000-0000-4000-8000-000025671003'::uuid,'posn-2567m-q3','e1310000-0000-4000-8000-000000000004'::uuid,16),
    ('f1300000-0000-4000-8000-000025640001'::uuid,'posn-2564-q1','e1310000-0000-4000-8000-000000000005'::uuid,17),
-   ('f1300000-0000-4000-8000-000025650009'::uuid,'posn-2565-q9','e1310000-0000-4000-8000-000000000005'::uuid,18),
-   ('f1300000-0000-4000-8000-000025620008'::uuid,'posn-2562-q8','e1310000-0000-4000-8000-000000000005'::uuid,19),
-   ('f1300000-0000-4000-8000-000025630002'::uuid,'posn-2563-q2','e1310000-0000-4000-8000-000000000005'::uuid,20),
-   ('f1300000-0000-4000-8000-000025650001'::uuid,'posn-2565-q1','e1310000-0000-4000-8000-000000000005'::uuid,21),
-   ('f1300000-0000-4000-8000-000025661005'::uuid,'posn-2566m-q5','e1310000-0000-4000-8000-000000000005'::uuid,22),
-   ('f1300000-0000-4000-8000-000025671007'::uuid,'posn-2567m-q7','e1310000-0000-4000-8000-000000000005'::uuid,23),
-   ('f1300000-0000-4000-8000-000025600004'::uuid,'posn-2560-q4','e1310000-0000-4000-8000-000000000005'::uuid,24),
-   ('f1300000-0000-4000-8000-000025630003'::uuid,'posn-2563-q3','e1310000-0000-4000-8000-000000000005'::uuid,25),
-   ('f1300000-0000-4000-8000-000025650002'::uuid,'posn-2565-q2','e1310000-0000-4000-8000-000000000005'::uuid,26),
-   ('f1300000-0000-4000-8000-000025640002'::uuid,'posn-2564-q2','e1310000-0000-4000-8000-000000000006'::uuid,27)
+   ('f1300000-0000-4000-8000-000025640003'::uuid,'posn-2564-q3','e1310000-0000-4000-8000-000000000005'::uuid,18),
+   ('f1300000-0000-4000-8000-000025650009'::uuid,'posn-2565-q9','e1310000-0000-4000-8000-000000000005'::uuid,19),
+   ('f1300000-0000-4000-8000-000025620008'::uuid,'posn-2562-q8','e1310000-0000-4000-8000-000000000005'::uuid,20),
+   ('f1300000-0000-4000-8000-000025630002'::uuid,'posn-2563-q2','e1310000-0000-4000-8000-000000000005'::uuid,21),
+   ('f1300000-0000-4000-8000-000025640004'::uuid,'posn-2564-q4','e1310000-0000-4000-8000-000000000005'::uuid,22),
+   ('f1300000-0000-4000-8000-000025650001'::uuid,'posn-2565-q1','e1310000-0000-4000-8000-000000000005'::uuid,23),
+   ('f1300000-0000-4000-8000-000025661005'::uuid,'posn-2566m-q5','e1310000-0000-4000-8000-000000000005'::uuid,24),
+   ('f1300000-0000-4000-8000-000025671007'::uuid,'posn-2567m-q7','e1310000-0000-4000-8000-000000000005'::uuid,25),
+   ('f1300000-0000-4000-8000-000025600004'::uuid,'posn-2560-q4','e1310000-0000-4000-8000-000000000005'::uuid,26),
+   ('f1300000-0000-4000-8000-000025630003'::uuid,'posn-2563-q3','e1310000-0000-4000-8000-000000000005'::uuid,27),
+   ('f1300000-0000-4000-8000-000025650002'::uuid,'posn-2565-q2','e1310000-0000-4000-8000-000000000005'::uuid,28),
+   ('f1300000-0000-4000-8000-000025650003'::uuid,'posn-2565-q3','e1310000-0000-4000-8000-000000000005'::uuid,29),
+   ('f1300000-0000-4000-8000-000025640002'::uuid,'posn-2564-q2','e1310000-0000-4000-8000-000000000006'::uuid,30)
  ) as v(id,slug,module_id,sort_order) where lessons.org_id=v_org and lessons.id=v.id and lessons.slug=v.slug;
  get diagnostics v_moved = row_count;
- if v_moved <> 27 or (select count(*) from public.lessons l where l.org_id = v_org and l.course_id = 'd1000000-0000-4000-8000-000000000003') <> 27 then
+ if v_moved <> 30 or (select count(*) from public.lessons l where l.org_id = v_org and l.course_id = 'd1000000-0000-4000-8000-000000000003') <> 30 then
   raise exception 'Lessons not in order' using errcode = '55000'; end if;
 end $p3$;

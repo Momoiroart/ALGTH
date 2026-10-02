@@ -6,8 +6,9 @@
 //   lessons posn-2565-qN = f1300000-0000-4000-8000-0000256500QQ
 // The paper is English: the English prompt is the paper's own instruction ("From Problem 1 to 9, find the output of
 // the following programs.", for one program) and the Thai prompt is our labelled translation.
-// The code is set in a monospace font (Courier New): tokens, the blank line 2 and the indents (columns 2 / 5 / 9 / 13)
-// are copied exactly as printed. No printed line numbers, so the code counts from 1.
+// The code is set in a monospace font (Courier New): tokens, blank lines and the indents (Q1 and Q2: columns 2 / 5 /
+// 9 / 13; Q3: 4 / 7 / 8 / 12 / 16 with return at 2) are copied exactly as printed. No printed line numbers, so the code
+// counts from 1.
 import { emptyWorksheet, serializeWorksheet } from '../trace-core.ts';
 import type { CompiledTrace, Copy, Paper, TraceLesson, TraceTable } from '../types.ts';
 
@@ -44,7 +45,7 @@ const q1Table: TraceTable = {
 };
 
 export const posn2565q1: TraceLesson = {
-  format: 'trace', id: 'posn-2565-q1', module: 'posn-nested-loops', order: 21, time: 20,
+  format: 'trace', id: 'posn-2565-q1', module: 'posn-nested-loops', order: 23, time: 20,
   title: c('POSN 2565 · Question 1: find the output', 'สอวน. 2565 ข้อ 1: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2565, number: 1, points: 2,
   prompt,
@@ -180,7 +181,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2565q2: TraceLesson = {
-  format: 'trace', id: 'posn-2565-q2', module: 'posn-nested-loops', order: 26, time: 25,
+  format: 'trace', id: 'posn-2565-q2', module: 'posn-nested-loops', order: 28, time: 25,
   title: c('POSN 2565 · Question 2: find the output', 'สอวน. 2565 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2565, number: 2, points: 3,
   prompt,
@@ -323,7 +324,7 @@ const q9Table: TraceTable = {
 };
 
 export const posn2565q9: TraceLesson = {
-  format: 'trace', id: 'posn-2565-q9', module: 'posn-nested-loops', order: 18, time: 15,
+  format: 'trace', id: 'posn-2565-q9', module: 'posn-nested-loops', order: 19, time: 15,
   title: c('POSN 2565 · Question 9: find the output', 'สอวน. 2565 ข้อ 9: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2565, number: 9, points: 1,
   prompt,
@@ -421,4 +422,122 @@ export const posn2565q9: TraceLesson = {
   forbidden: ['987', '927', '864', '43876'],
   starter: serializeWorksheet(emptyWorksheet(q9Table)),
   trace: () => import('../traces/posn-2565-q9.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// ---- Question 3 --------------------------------------------------------------------------------------------------
+// Page 2, question 3 (3.5 points). Indents measured on the page image (Courier New): 4 / 4 / 7 / 8 / 12 / 16 / 12 / 16 /
+// 12 / 16 / 8 spaces for lines 7-17, a blank line 18, then 4 / 4 / 2; "%c  %c" has two spaces and "Char = %c   %c"
+// three (character columns on the 200 dpi render). Must equal exams/posn-2565-q3.display.txt (test). No compile fixes.
+// Evidence: MSVC 19.51, 3,863 steps, stdout "B  U\nB  V\nB  W\nB  X\nB  Y\nB  Z\nChar = B   Z\n".
+// 25 x 30 = 750 inner passes, and line 16 prints in six of them (x+y = 50). Rows (E3 + E13): table.round is the inner for
+// (line 9) with the outer for as the bands (x = 20 … 25 each make one row), and a row is a pass where line 15 is true.
+// ch3 and ch4 are read at the end of the row (at: 'end'), which is when line 16 has printed them: a wrong or blank one
+// stops the paper replay before the line that wrote it (line 14 just before, or line 12 at the end of the x before).
+const q3Table: TraceTable = {
+  round: { line: 9, hl: 'y > 0', var: 'y' },
+  outer: { line: 7, hl: 'x <= 25', var: 'x' },
+  rowsWhen: [{ line: 15, hl: '(x+y)%50 == 0' }],
+  columns: [
+    { id: 'x', var: 'x', line: 7, code: 'x', at: 'start', guide: '' },
+    { id: 'y', var: 'y', line: 9, code: 'y', at: 'start', guide: '' },
+    { id: 'ch3', var: 'ch3', line: 9, code: 'ch3', at: 'end', guard: true, guide: '' },
+    { id: 'ch4', var: 'ch4', line: 9, code: 'ch4', at: 'end', guard: true, guide: '' },
+  ],
+  // 6 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 3, maxRows: 10,
+};
+
+export const posn2565q3: TraceLesson = {
+  format: 'trace', id: 'posn-2565-q3', module: 'posn-nested-loops', order: 29, time: 25,
+  title: c('POSN 2565 · Question 3: find the output', 'สอวน. 2565 ข้อ 3: หาผลลัพธ์ของโปรแกรม'),
+  paper: theory2565, number: 3, points: 3.5,
+  prompt,
+  citation: c('theory2565.pdf · page 2 · question 3', 'theory2565.pdf · หน้า 2 · ข้อ 3'),
+  source: source(2, 3),
+  code: [
+    '#include <stdio.h>',
+    "char ch1 = 'A';",
+    "char ch2 = 'Z';",
+    'char ch3,ch4;',
+    'int y;',
+    'int main(void) {',
+    '    for(int x = 1; x <= 25; x++)',
+    '    {',
+    '       for(y = 30; y > 0; y--)',
+    '        {',
+    '            if(x>y)',
+    '                ch3 = ch1+(y%25);',
+    '            else',
+    '                ch4 = ch2-(y%25);',
+    '            if((x+y)%50 == 0)',
+    '                printf("%c  %c\\n",ch3,ch4);',
+    '        }',
+    '',
+    '    }',
+    '    printf("Char = %c   %c\\n",ch3,ch4);',
+    '  return 0;',
+    '}',
+  ].join('\n'),
+  // Letters, spaces and a word: a text keyboard. The spaces between the letters count.
+  spacing: 'edges-free', answerInput: 'text',
+  table: q3Table,
+  conditions: [
+    { line: 7, hl: 'x <= 25', role: 'loop' },
+    { line: 11, hl: 'x>y', role: 'if', then: 12, else: 14 },
+    { line: 15, hl: '(x+y)%50 == 0', role: 'if', then: 16 },
+  ],
+  // The column headers say when the row is read: when line 16 prints.
+  copy: { roundEnd: c('when line 16 prints', 'ตอนบรรทัด 16 พิมพ์') },
+  // Step 3236 = line 12 in the last pass of x = 21 (y = 1): ch3 'C' -> 'B', as at the end of every pass of x. The free
+  // replay stops at step 3096 (row 2's check), hint 1 at 3256 (row 3's).
+  quiz: [{
+    at: 3236, var: 'ch3',
+    prompt: c("x is {x} and the loop on line 9 has counted y down to {y}, so x>y and line 12 runs: ch3 = ch1+(y%25). ch3 is '{before}' right now. What will ch3 be?",
+      "ตอนนี้ x เป็น {x} และลูปบรรทัด 9 นับ y ลงมาจนเป็น {y} แล้ว x>y จึงเป็นจริง บรรทัด 12 ทำงาน: ch3 = ch1+(y%25) ตอนนี้ ch3 เป็น '{before}' แล้ว ch3 จะเป็นอะไร?"),
+    why: c("ch1 is 'A' and y%25 is {y}, so ch3 = 'A'+1. Every pass of x ends with y = 1, and from x = 2 on x is bigger than 1, so every pass of x leaves ch3 at this letter: it is the first letter of every printed line.",
+      "ch1 คือ 'A' และ y%25 เป็น {y} ch3 จึงเป็น 'A'+1 การวนของ x ทุกครั้งจบที่ y = 1 และตั้งแต่ x = 2 เป็นต้นไป x มากกว่า 1 เสมอ การวนของ x ทุกครั้งจึงทิ้ง ch3 ไว้ที่ตัวอักษรนี้ ซึ่งเป็นตัวแรกของทุกบรรทัดที่พิมพ์"),
+    notYet: c("Not yet. ch1 is 'A', and y%25 is {y}.", "ยังไม่ใช่ ch1 คือ 'A' และ y%25 เป็น {y}"),
+  }],
+  hints: [
+    c('Line 16 prints only when (x+y)%50 is 0. x goes up to 25 and y starts at 30, so x+y must be exactly 50: x = 20 with y = 30, x = 21 with y = 29 … x = 25 with y = 25. Those six passes are the rows. In each of them x is not bigger than y, so line 14 has just set ch4 = ch2-(y%25).',
+      'บรรทัด 16 พิมพ์เฉพาะเมื่อ (x+y)%50 เป็น 0 ค่า x ขึ้นไปถึง 25 และ y เริ่มที่ 30 ผลบวก x+y จึงต้องเป็น 50 พอดี คือ x = 20 กับ y = 30, x = 21 กับ y = 29 … จนถึง x = 25 กับ y = 25 การวน 6 ครั้งนี้คือแถวในตาราง และในแต่ละครั้ง x ไม่มากกว่า y บรรทัด 14 จึงเพิ่งกำหนด ch4 = ch2-(y%25)'),
+    c('ch3 changes only on line 12, when x>y. That happens at the end of every pass of x, down to y = 1, so when a line is printed, ch3 still holds what the end of the x before left there: work out that letter once. After both loops, line 20 prints ch3 and ch4 once more.',
+      'ch3 เปลี่ยนเฉพาะในบรรทัด 12 เมื่อ x>y ซึ่งเกิดขึ้นตอนท้ายของการวนของ x ทุกครั้งจนถึง y = 1 ตอนที่พิมพ์แต่ละบรรทัด ch3 จึงยังเป็นค่าที่ตอนท้ายของ x ก่อนหน้าทิ้งไว้ {learner}ลองหาตัวอักษรนั้นเพียงครั้งเดียว และหลังจากจบทั้งสองลูป บรรทัด 20 จะพิมพ์ ch3 และ ch4 อีกครั้ง'),
+  ],
+  // U … Z and 'B' are pinned to the trace in lessons.test.ts; {first} and {last} are the rows' x.
+  worked: c(
+    'Line 16 prints only when x+y is 50: x = {first} with y = 30, up to x = {last} with y = 25. In those passes x is not bigger than y, so line 14 has just set ch4 = ch2-(y%25); y%25 is 5, 4 … 0, so ch4 goes U, V, W, X, Y, Z. ch3 changes only when x>y: every pass of x ends with y = 1, where line 12 sets ch3 = ch1+1, \'B\', so every printed line starts with B. After the loops, line 20 prints ch3 and ch4 once more: the last pass left them at \'B\' and \'Z\'.',
+    'บรรทัด 16 พิมพ์เฉพาะเมื่อ x+y เป็น 50 คือ x = {first} กับ y = 30 ไปจนถึง x = {last} กับ y = 25 ในการวนเหล่านั้น x ไม่มากกว่า y บรรทัด 14 จึงเพิ่งกำหนด ch4 = ch2-(y%25) โดย y%25 เป็น 5, 4 … 0 ch4 จึงเป็น U, V, W, X, Y, Z ตามลำดับ ส่วน ch3 เปลี่ยนเฉพาะเมื่อ x>y การวนของ x ทุกครั้งจบที่ y = 1 ซึ่งบรรทัด 12 กำหนด ch3 = ch1+1 คือ \'B\' ทุกบรรทัดที่พิมพ์จึงขึ้นต้นด้วย B หลังจบลูป บรรทัด 20 พิมพ์ ch3 และ ch4 อีกครั้ง โดยการวนครั้งสุดท้ายทิ้งค่าไว้เป็น \'B\' และ \'Z\'',
+  ),
+  habits: [
+    c('Globals start before main: char ch3,ch4; hold char 0 (no letter) until a line sets them.', 'ตัวแปรนอก main มีค่าก่อน main ทำงาน: char ch3,ch4; เป็นอักขระ 0 (ไม่มีตัวอักษร) จนกว่าจะมีบรรทัดที่กำหนดค่าให้'),
+    c('Find first when a printf inside two loops runs: here only when x+y is 50, so six passes print.', 'หาให้ได้ก่อนว่า printf ที่อยู่ในลูปสองชั้นทำงานเมื่อไร ข้อนี้ทำงานเฉพาะเมื่อ x+y เป็น 50 จึงพิมพ์ 6 ครั้ง'),
+    c('A variable set on only one path keeps its old value on the other: ch3 keeps the letter from the end of the pass before.', 'ตัวแปรที่ถูกกำหนดค่าเพียงทางเดียวจะเก็บค่าเดิมไว้ในอีกทาง ch3 จึงยังเป็นตัวอักษรจากตอนจบของการวนครั้งก่อน'),
+    c('The spaces inside a printed line count: "%c  %c" prints two spaces between the letters, and "Char = %c   %c" prints three.', 'ช่องว่างภายในบรรทัดนับด้วย: "%c  %c" พิมพ์ช่องว่าง 2 ช่องระหว่างตัวอักษร และ "Char = %c   %c" พิมพ์ 3 ช่อง'),
+  ],
+  recap: {
+    did: c('You traced a nested loop of 750 passes by finding the few that print, then checked each against the computer’s recorded trace.',
+      'ไล่ลูปซ้อนที่วน 750 ครั้งโดยหาเฉพาะครั้งที่พิมพ์ แล้วตรวจแต่ละครั้งกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('Only the six passes where x+y is 50 printed; ch3 stayed at the letter the end of each pass of x left, and ch4 counted up.',
+      'มีเพียง 6 ครั้งที่ x+y เป็น 50 ที่พิมพ์ออกมา ch3 คงเป็นตัวอักษรที่ตอนท้ายของการวน x แต่ละครั้งทิ้งไว้ ส่วน ch4 เพิ่มขึ้นทีละตัว'),
+    bigIdea: c('In a long nested loop, find when the printf runs, then work out what each variable holds at exactly those moments.',
+      'ในลูปซ้อนที่ยาวมาก ให้หาก่อนว่า printf ทำงานเมื่อไร แล้วค่อยหาว่าตัวแปรแต่ละตัวมีค่าเท่าไรในตอนนั้นพอดี'),
+    tryAtHome: c('On paper, change %50 to %45 and find the lines it prints. Ask someone at home to check them with you.',
+      'บนกระดาษ ลองเปลี่ยน %50 เป็น %45 แล้วหาบรรทัดที่พิมพ์ออกมา ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('Which variable was easy to get wrong when a line was printed, and why?', 'ตัวแปรไหนที่พลาดง่ายตอนที่พิมพ์แต่ละบรรทัด และเพราะอะไร? {learner}ลองจดไว้'),
+  predict,
+  // Four decl steps (lines 2-5): one narration.decl would replace all four, so the default sentence stays.
+  narration: {},
+  lineNotes: {
+    // Thai notes start with a word: a leading symbol or code would run into the line or the sentence before it.
+    12: c('ch3 changes only when x>y: at the end of every pass of x.', 'ตัวแปร ch3 เปลี่ยนเฉพาะเมื่อ x>y คือตอนท้ายของการวน x แต่ละครั้ง'),
+    16: c('This line runs only when x+y is 50.', 'บรรทัดนี้ทำงานเฉพาะเมื่อ x+y เป็น 50'),
+  },
+  // Each is a printed line under a misreading, from MSVC 19.51 builds (scratch, not shipped): x>y read as x>=y -> "A  Y"
+  // last and "Char = B   Y"; y counting up (y++ from 1) -> "T  U" first and "Char = Y   U"; y%25 left out -> ch4 below
+  // 'A', "Char = B   A" last.
+  forbidden: ['A  Y', 'Char = B   Y', 'T  U', 'Char = Y   U', 'Char = B   A'],
+  starter: serializeWorksheet(emptyWorksheet(q3Table)),
+  trace: () => import('../traces/posn-2565-q3.trace.json').then(module => module.default as CompiledTrace),
 };

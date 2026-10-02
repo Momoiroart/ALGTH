@@ -325,7 +325,7 @@ const q4Table: TraceTable = {
 };
 
 export const posn2560q4: TraceLesson = {
-  format: 'trace', id: 'posn-2560-q4', module: 'posn-nested-loops', order: 24, time: 25,
+  format: 'trace', id: 'posn-2560-q4', module: 'posn-nested-loops', order: 26, time: 25,
   title: c('POSN 2560 · Question 4: find the output', 'สอวน. 2560 ข้อ 4: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2560, number: 4, points: 4,
   // TH = the paper's own words (page 4: "4. จงหาผลลัพธ์จากการทำงานของโปรแกรม (4 คะแนน)"); EN is our translation.

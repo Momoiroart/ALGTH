@@ -2,6 +2,7 @@
 // TracePlayground.test.ts / trace-core.test.ts). Truth is the committed MSVC trace; the closed forms below only
 // re-check what deriveRounds reads from it. Server-rendered markup of the real player (no browser).
 // Code is read by PRINTED line number (lessonLines: the 2567m paper numbers its code from 8).
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -116,6 +117,17 @@ const expected: Record<string, { rows: string[][]; exit: string }> = {
   },
   // 2566m Q3: y = 3*x - 5 (the Thai original's line) for x = 3 … 9; the exit is x = 10.
   'posn-2566m-q3': { rows: range(7).map(r => r + 3).map(x => [x, 3 * x - 5].map(String)), exit: '10' },
+  // P3.1 stage 3a. 2564 Q3: a row per printed letter (x = 1 … 4 for each y = 0 … 4, bands by y); line 9 prints
+  // ch+x+y with ch = 'A' (65); the exit is the outer for's y = 5.
+  'posn-2564-q3': { rows: range(20).map(r => [Math.floor(r / 4), (r % 4) + 1]).map(([y, x]) => [String(y), String(x), letter(65 + x + y)]), exit: '5' },
+  // 2564 Q4: the same grid with i = 1 where x+y is even and -1 where it is odd, and the letter ch+x+y+i.
+  'posn-2564-q4': {
+    rows: range(20).map(r => [Math.floor(r / 4), (r % 4) + 1]).map(([y, x]) => { const i = (x + y) % 2 === 0 ? 1 : -1; return [String(y), String(x), String(i), letter(65 + x + y + i)]; }),
+    exit: '5',
+  },
+  // 2565 Q3: a row where x+y is 50 (x = 20 … 25, y = 50 - x), grouped by x; ch3 is 'B' (line 12 at the end of the x
+  // before, y = 1), ch4 = 'Z' - y%25 (line 14 just before); the exit is the outer for's x = 26.
+  'posn-2565-q3': { rows: range(6).map(r => r + 20).map(x => [String(x), String(50 - x), 'B', letter(90 - ((50 - x) % 25))]), exit: '26' },
   // Batch 3a. Line 7 puts 0 in x every round and x++ runs for i = 0, 3, 6, 9, 12: 5 a round, 101 rounds (y = 0 … 100).
   'posn-2564-q1': { rows: range(101).map(y => [String(y), '5', String(5 * (y + 1))]), exit: '101' },
   // x = 2 … 22; sum2 = x+1 as the round starts; sum1 restarts from sum2 and gets x more, plus x*sum2 when x%3 is 0.
@@ -173,12 +185,14 @@ it('the shipped lessons are in the teaching order, each topic module’s lessons
   // P2 (2 Oct 2026): the topic modules of the P1 ledger, each easy to hard (modules.test.ts derives this from coverage.ts).
   // P3.1 adds 2564 Q7 at the end of Loops (difficulty 4), 2566 end-of-camp Q6 after 2564 Q6 (difficulty 3), and the
   // sets questions 2566m Q4 and 2567m Q6 among the difficulty-3 Loops lessons (year, then number). Stage 2c (E17)
-  // adds the box questions: 2566m Q3 (difficulty 2), 2567m Q4 (3) and 2567m Q3 (4, after 2564 Q7).
+  // adds the box questions: 2566m Q3 (difficulty 2), 2567m Q4 (3) and 2567m Q3 (4, after 2564 Q7). Stage 3a adds
+  // module 5's output traces: 2564 Q3 (2), 2564 Q4 (3) and 2565 Q3 (4, last in Nested loops).
   expect(traceLessons.map(lesson => lesson.id)).toEqual([
     'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q3',
     'posn-2566m-q7', 'posn-2564-q6', 'posn-2566e-q6', 'posn-2566m-q4', 'posn-2566m-q6', 'posn-2567m-q4', 'posn-2567m-q6',
-    'posn-2564-q7', 'posn-2567m-q3', 'posn-2564-q1', 'posn-2565-q9', 'posn-2562-q8', 'posn-2563-q2', 'posn-2565-q1',
-    'posn-2566m-q5', 'posn-2567m-q7', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2564-q2',
+    'posn-2564-q7', 'posn-2567m-q3', 'posn-2564-q1', 'posn-2564-q3', 'posn-2565-q9', 'posn-2562-q8', 'posn-2563-q2',
+    'posn-2564-q4', 'posn-2565-q1', 'posn-2566m-q5', 'posn-2567m-q7', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2',
+    'posn-2565-q3', 'posn-2564-q2',
   ]);
   expect(traceLessons.map(lesson => lesson.order)).toEqual(range(traceLessons.length).map(i => i + 1));
   // The course map and the teacher list sort by module, then lesson: no module may come back after another one.
@@ -784,4 +798,38 @@ describe('P3.1 stage 2c: the box questions (E17)', () => {
       expect(handIn(lesson.blank!.text)).toContain('Exactly right!');
     });
   }
+});
+
+describe('P3.1 stage 3a: module 5’s output traces', () => {
+  const find = (id: string) => traceLessons.find(lesson => lesson.id === id)!;
+  const exam = (file: string) => readFileSync(new URL(`../exams/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  it('2564 Q3 and Q4: the code is shown as printed (ch with no type); the compiled program differs only by int on line 3, and the lesson says so', () => {
+    for (const id of ['posn-2564-q3', 'posn-2564-q4']) {
+      const lesson = find(id); const printed = lessonLines(lesson);
+      expect(printed[2]).toBe("ch = 'A';");
+      // The clean program, its header comment dropped, is the printed code with "int " added on line 3.
+      const clean = exam(`${id}.c`).replace(/^\/\*[\s\S]*?\*\/\n/, '').replace(/\n$/, '').split('\n');
+      expect(clean).toEqual(printed.map((line, i) => (i === 2 ? `int ${line}` : line)));
+      for (const locale of ['en', 'th'] as const) {
+        expect(lesson.source[locale]).toContain("int ch = 'A';");
+        expect(lesson.lineNotes[3]?.[locale]).toContain('int');
+        expect(lesson.habits.some(habit => habit[locale].includes("int ch = 'A';"))).toBe(true);
+      }
+    }
+  });
+  it('2565 Q3: the rows are the six passes where x+y is 50, and the letters typed into the worked answer are the run’s', async () => {
+    const lesson = find('posn-2565-q3'); const trace = await lesson.trace();
+    const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
+    const rows = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
+    expect(rows.map(row => Number(row[0]) + Number(row[1]))).toEqual(range(6).map(() => 50));
+    expect(rows.map(row => row[2])).toEqual(range(6).map(() => 'B'));
+    const ch4 = rows.map(row => row[3]);
+    expect(lesson.worked.en).toContain(`ch4 goes ${ch4.join(', ')}`);
+    expect(lesson.worked.th).toContain(`ch4 จึงเป็น ${ch4.join(', ')}`);
+    // "y%25 is 5, 4 … 0" and the last line's letters.
+    expect(rows.map(row => Number(row[1]) % 25)).toEqual([5, 4, 3, 2, 1, 0]);
+    expect(lines(trace.stdout).at(-1)).toBe(`Char = B   ${ch4.at(-1)}`);
+    // Each row is read when line 16 prints, and each printed line is that row's ch3, two spaces, ch4.
+    expect(lines(trace.stdout).slice(0, 6)).toEqual(rows.map(row => `${row[2]}  ${row[3]}`));
+  });
 });

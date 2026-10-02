@@ -149,15 +149,15 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | Items, each counted once | 116 |
 | Left out by an Owner decision | 9 |
 | Items to teach | 107 |
-| Shipped lessons | 29 |
-| To do | 78 |
+| Shipped lessons | 32 |
+| To do | 75 |
 | Waiting for a decision | 0 |
 
 ### Items by kind
 
 | Kind | Player | To teach | Shipped | To do | Decision | Left out |
 |---|---|---|---|---|---|---|
-| trace | trace-player | 54 | 22 | 32 | 0 | 9 |
+| trace | trace-player | 54 | 25 | 29 | 0 | 9 |
 | trace-answer | trace-player | 11 | 5 | 6 | 0 | 0 |
 | find-missing | trace-player | 4 | 2 | 2 | 0 | 0 |
 | write-program | program-judge | 31 | 0 | 31 | 0 | 0 |
@@ -172,7 +172,7 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | 2. Operators and expressions | 3 | 1 | 2 | 0 | 0 | 3 | 0 | 0 |
 | 3. if/else | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
 | 4. Loops | 26 | 18 | 8 | 0 | 18 | 8 | 0 | 1 |
-| 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 10 | 17 | 0 | 0 |
+| 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 13 | 14 | 0 | 0 |
 | 6. Arrays and strings | 35 | 19 | 16 | 0 | 1 | 34 | 0 | 7 |
 | 7. Functions | 8 | 8 | 0 | 0 | 0 | 8 | 0 | 1 |
 | 8. Reusable code and modules | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -254,13 +254,13 @@ Read code:
 | # | Item | Kind | Difficulty | Review | Family | Summary |
 |---|---|---|---|---|---|---|
 | 1 | theory2564-q1 | trace | 2 | shipped: posn-2564-q1 |  | An outer loop repeats an inner count of multiples of three in a small range and accumulates the counts into a printed sum. |
-| 2 | theory2564-q3 | trace | 2 | todo | letter-grid | Nested loops print a 5x4 grid of letters, where each letter is a base letter offset by the sum of row and column. |
+| 2 | theory2564-q3 | trace | 2 | shipped: posn-2564-q3 | letter-grid | Nested loops print a 5x4 grid of letters, where each letter is a base letter offset by the sum of row and column. |
 | 3 | theory2565-q9 | trace | 2 | shipped: posn-2565-q9 |  | Nested loops add both counters to a sum whenever one is a multiple of three and the other a multiple of forty-one. |
 | 4 | theory2561-q5 | trace | 3 | todo |  | Two nested loops compute a sum and print values or triples when two different modulo conditions on the loop variables hold. |
 | 5 | theory2562-q3 | find-missing | 3 | todo |  | Choose a starting character and two integers so a nested loop printing a growing triangle of consecutive letters produces the shown pattern. |
 | 6 | theory2562-q8 | trace | 3 | shipped: posn-2562-q8 |  | Two nested loops with different steps, one counting down, count pairs whose remainders mod six agree; print the count. |
 | 7 | theory2563-q2 | trace | 3 | shipped: posn-2563-q2 | letter-rows | Nested loops print a 6x6 grid of post-incremented letters, resetting the starting letter after each row from the loop counters. |
-| 8 | theory2564-q4 | trace | 3 | todo | letter-grid | Like the previous grid, but each letter is shifted up or down by one depending on the parity of row plus column. |
+| 8 | theory2564-q4 | trace | 3 | shipped: posn-2564-q4 | letter-grid | Like the previous grid, but each letter is shifted up or down by one depending on the parity of row plus column. |
 | 9 | theory2565-q1 | trace | 3 | shipped: posn-2565-q1 | three-sums | Nested loops update three accumulators, adding an extra amount when the outer counter is a multiple of three; two final values are printed. |
 | 10 | theory2566m-q2-a | trace-answer | 3 | todo | grid-determinant | A nested loop prints a 3x3 grid of conditionally reset sums; find the determinant of that matrix. |
 | 11 | theory2566m-q2-b | trace-answer | 3 | todo | grid-determinant | Using the same 3x3 printed grid, find the sum of all its entries. |
@@ -272,7 +272,7 @@ Read code:
 | 17 | theory2560-q4 | trace | 4 | shipped: posn-2560-q4 |  | Nested loops update a running sum with a modulo-based decrement; every third outer pass reduces it mod 26 and prints a letter. |
 | 18 | theory2563-q3 | trace | 4 | shipped: posn-2563-q3 | letter-rows | Triple nested loops print growing runs of spaces and conditionally print incrementing letters, producing a staircase-shaped letter pattern. |
 | 19 | theory2565-q2 | trace | 4 | shipped: posn-2565-q2 | three-sums | Variant of the accumulator trace with a downward inner loop, if/else growth, and a final letter computed from the last loop counters. |
-| 20 | theory2565-q3 | trace | 4 | todo |  | Nested loops update two letters from opposite ends of the alphabet by comparison, printing them whenever the counters sum to fifty. |
+| 20 | theory2565-q3 | trace | 4 | shipped: posn-2565-q3 |  | Nested loops update two letters from opposite ends of the alphabet by comparison, printing them whenever the counters sum to fifty. |
 | 21 | theory2566m-q1 | trace-answer | 4 | todo |  | Two nested-loop blocks print 4x4 grids of sums that reset to 0 past a threshold; take them as matrices A and B and compute AB. |
 | 22 | theory2567m-q8 | find-missing | 4 | todo | remembered-m | Find the inner-loop upper bound that makes a nested loop with modulo-4 updates print a given sum. |
 
@@ -464,8 +464,8 @@ Camp 1/2564 theory paper. The cover says 12 questions, 25 points and 3 hours; pa
 |---|---|---|---|---|---|---|---|
 | theory2564-q1 | 2 | 2 | trace | output | 5 | 2 | shipped: posn-2564-q1 |
 | theory2564-q2 | 3 | 2 | trace | output | 6 | 2 | shipped: posn-2564-q2 |
-| theory2564-q3 | 3 | 5 | trace | output | 5 | 2 | todo |
-| theory2564-q4 | 4 | 5 | trace | output | 5 | 3 | todo |
+| theory2564-q3 | 3 | 5 | trace | output | 5 | 2 | shipped: posn-2564-q3 |
+| theory2564-q4 | 4 | 5 | trace | output | 5 | 3 | shipped: posn-2564-q4 |
 | theory2564-q5 | 4 | 6 | trace | output | 6 | 3 | todo |
 | theory2564-q6 | 5 | 3 | trace | output | 4 | 3 | shipped: posn-2564-q6 |
 | theory2564-q7 | 5 | 3 | trace | output | 4 | 4 | shipped: posn-2564-q7 |
@@ -485,7 +485,7 @@ Headed "POSN Theory Practice (AY2022)" and printed in English; treated as the of
 |---|---|---|---|---|---|---|---|
 | theory2565-q1 | 1 | 2 | trace | output | 5 | 3 | shipped: posn-2565-q1 |
 | theory2565-q2 | 1 | 3 | trace | output | 5 | 4 | shipped: posn-2565-q2 |
-| theory2565-q3 | 2 | 3.5 | trace | output | 5 | 4 | todo |
+| theory2565-q3 | 2 | 3.5 | trace | output | 5 | 4 | shipped: posn-2565-q3 |
 | theory2565-q4 | 2 | 3 | trace | output | 6 | 3 | excluded |
 | theory2565-q5 | 3 | 5 | trace | output | 6 | 3 | todo |
 | theory2565-q6 | 3 | 5 | trace | output | 6 | 2 | todo |
@@ -679,8 +679,8 @@ Pages 16-21 of posncom66.pdf: the practical paper, 5 tasks; no marks or time are
 | theory2562-q6 | todo | The helper increments its pointer parameters locally, which has no effect outside (a trap). |
 | theory2563-q1 | todo | No loop or if: the only paper trace for the operators module. |
 | theory2563-q7 | excluded | Undefined behaviour: the last two prints read past the end of the 12-letter array. Left out of the graded course (Owner, 2 Oct). |
-| theory2564-q3 | todo | A file-scope variable is declared without a type: pre-standard C (GCC gnu89 and MSVC only warn; newer GCC and Clang refuse it), so the lesson must say so. |
-| theory2564-q4 | todo | A file-scope variable is declared without a type: pre-standard C (GCC gnu89 and MSVC only warn; newer GCC and Clang refuse it), so the lesson must say so. |
+| theory2564-q3 | shipped | A file-scope variable is declared without a type: pre-standard C (GCC gnu89 warns, MSVC accepts it at /W3; newer GCC and Clang refuse it). The lesson shows it as printed, compiles it as an int, and says so. |
+| theory2564-q4 | shipped | A file-scope variable is declared without a type: pre-standard C (GCC gnu89 warns, MSVC accepts it at /W3; newer GCC and Clang refuse it). The lesson shows it as printed, compiles it as an int, and says so. |
 | theory2564-q9 | todo | The function is called before it is declared (implicit declaration, C89 only); modern compilers reject it, so the lesson must say so. The function also writes into the global array it is given. |
 | theory2564-q10 | todo | It reuses Q9's function, so Q9 comes first. It sits in module 9 as a long trace that mixes every topic, although its highest need is functions (module 7). The function is called before it is declared (implicit declaration, C89 only); modern compilers reject it, so the lesson must say so. |
 | theory2564-q11 | todo | A statement p1+x; does nothing (a trap). |
