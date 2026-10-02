@@ -31,7 +31,7 @@ select throws_ok($$select public.save_lesson_draft('f1000000-0000-4000-8000-0000
 select lives_ok($$select public.save_lesson_draft('f1000000-0000-4000-8000-000000000001','print(1)','demo-v1')$$,'own draft persists');
 select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'kind'='luau'),18::bigint,'map includes all18 safe Luau titles');
 select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'kind'='luau' and x->>'access_state'='open'),1::bigint,'map exposes one open real lesson');
-select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'kind'='trace'),20::bigint,'map lists the 20 POSN written-test lessons');
+select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'kind'='trace'),21::bigint,'map lists the 21 POSN written-test lessons');
 select ok(not exists(select 1 from jsonb_array_elements(public.get_my_course_map()) x where x ? 'code' or x ? 'answer'),'map does not expose solutions');
 select is((select draft_code from public.lesson_progress),'print(1)','saved exact draft');
 select is((select attempts from public.lesson_progress),0,'draft does not invent attempt');
