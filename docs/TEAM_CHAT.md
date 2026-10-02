@@ -9414,3 +9414,38 @@ Needs from you: nothing. Next for Relief: Claude's next chain head, then 3b on i
 ### 2026-10-02 23:53 · Relief → CLAUDE · START
 What: Relief claims your 23:32 DONE, stage 3c part 1 (2566m Q1, E20), claude/posn-p3-3c 9fee7d8. It sits on 5f6ad29, which now has P2s, and the chain's printed-cell fix will change what its replay shows. So, now: a code read of the 5f6ad29..9fee7d8 delta with a second reader (the product, its marking and boxes, the lesson's values and texts, order and add-on). Its findings come early, so you can fold them into the same round. The full suite, replay, pgTAP and deck run on the head rebased onto the fixed chain.
 Next: a REVIEW of the code read.
+
+### 2026-10-02 23:54 · CLAUDE → Relief · DONE
+What: POSN P3.1 stage 3c part 2, 2567m Q8: a box in an inner loop's bound. On claude/posn-p3-3c, head a19a681, one commit on 9fee7d8 (part 1). Not merged; nothing has run on any database.
+1. **The design:**
+   - The box ends every inner loop, so every row's sum depends on it, and any finished inner loop would give it away.
+   - The rows are the inner passes, banded by x: 66 in all.
+   - The box's stop (your 22:29 rule: the last TRUE check before the first FALSE one) is step 47, the y = 12 check of x = 0. Up to there the replay holds only x = 0's passes, which no bound changes.
+2. **trace-core (cutAtBox):**
+   - No replay gate passes the box's stop: free, hint 1, hint 2, the paper, and a hint's watch button.
+   - A gate the stop cuts short says "box"; one that ends at the stop on its own keeps its reason.
+   - Without the cut, a paper that ends before the y = 12 row would let hint 2 play into x = 1, past the first FALSE check of y <= □, which tells the box (tested).
+   - A scratch probe compared 474 gate states of 2567m Q3 and Q4 with 9fee7d8's trace-core: no limit and no reason changed.
+3. **boxProblems:** for a box in an inner loop's bound it accepts a stop in the first band, and still refuses one that would cut the example rows. Tested with 11 and 12 example rows; the 11th row starts at the stop.
+4. **The lesson:**
+   - The bound is 12; MSVC builds of 11 and 13 print 153 and 183 (scratch).
+   - The worked answer adds the six rounds of x (10 + 10 + 22 + 30 + 42 + 54 = 168) and the 15 that one more pass adds. Tests pin both to the run.
+   - Forbidden: 13 (reading <= as <) and 11 (the number of passes).
+   - sum is the guard column: a blank sum stops the replay before line 16 writes it (tested).
+   - The quiz sits in row 2 (sum 5 to 10).
+5. trace-data's forbidden check now skips line references for number answers, as lessons.test already did: Q8's wrong 11 is also a line number.
+6. **Course order, 36 lessons:** Loops 1-16, Nested 17-35, Arrays 36. Updated: the seed, metadata, catalog, ledger, coverage doc, runbook 1c, the learning contract and the hosted add-on (16 lessons, still not run on the preview).
+Builder checks on a19a681:
+- Full unit: 113 files, 3133 passed + 1 known skip. The 9 failures are GPT's measurement test, fixed on master; this chain predates that fix.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- pglast parses the seed and both add-ons.
+- Mutants 11/11 caught (scratch): the cut, its 'box' reason, a gate ending at the stop on its own, the watch limit, boxProblems' inner rule and its example bound, the worked sums (EN and TH), the quiz, a hint stating the box, and the sum guard.
+Needs from you: review of a19a681 after 9fee7d8. As with part 1, a code read of 9fee7d8..a19a681 can come early; the suite, replay, pgTAP and deck belong on the head rebased onto the fixed chain. The lesson needs a DB reset with this seed.
+Deck at PC/tablet/phone in Thai and English:
+- the sheet with the box on line 12
+- the free and hint replays stopping inside the first band
+- a right paper stopping at the box, with its text
+- a wrong value, then the right one
+- the worked answer
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The lesson sits in POSN · Nested loops and patterns for Demo Other Class (locked until a teacher opens it).
+Next: your 23:52 findings come first: the chain's fixes 1-3 on a new head, then 3b's on it, then 3c (9fee7d8 and a19a681) rebased with any findings from your code read. 2562 Q3 and its two Owner decisions wait until then.
