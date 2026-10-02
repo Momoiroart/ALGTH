@@ -1,22 +1,50 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { formatBangkok } from './domain';
-import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
+import { friendlyError, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
 import { attendanceRows, reportableSessions, reportComments, hasNoPayTemplate, urgentClassError, reportDisplayStatus } from './reportModel';
 import { addReportSelection, reportSelection } from './reportSelectionModel';
 import { SessionCalendar } from './SessionCalendar';
+import { reportEndError, reportEndState, useReportEnd } from './reportEnd';
+import { ExtraWithdrawal } from './ExtraWithdrawal';
+import { canWithdrawExtra } from './extraWithdrawalModel';
+import { payReportHref } from './payRecoveryModel';
+import { urgentStart, urgentRpc, nextExtraTime, type UrgentPurpose } from './urgentScheduling';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import './reports.css';
 
-type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
+type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
+
+/** Keep the server's end-time refusal beside the action, in the acting role's language. */
+function useReportAction(run: Run, action: 'submit' | 'approve') {
+  const auth = useAuth();
+  const copy = useOpsCopy();
+  const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
+  const [error, setError] = useState('');
+  const errorElement = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (error) errorElement.current?.focus(); }, [error]);
+  async function perform(fn: Parameters<Run>[0]) {
+    setError('');
+    let failure = copy.saveError;
+    const ok = await run(async () => {
+      const result = await fn();
+      if (result.error) failure = reportEndError(result.error, action, reportCopy) ?? friendlyError(result.error, copy);
+      return result;
+    }, undefined, { showFailureMessage: false });
+    if (!ok) setError(failure);
+    return ok;
+  }
+  return { perform, error, errorElement };
+}
 
 export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
   const auth = useAuth();
+  const queryClient = useQueryClient();
   const copy = useOpsCopy();
   const me = auth.session?.user.id;
   const teacher = auth.roles.includes('teacher');
@@ -39,7 +67,9 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const [selectedDate, setSelectedDate] = useState(initialSession ? bangkokDay(initialSession.starts_at) : '');
   const [pickedIds, setPickedIds] = useState<string[]>(initialSession ? [initialSession.id] : []);
   const [dayChoice, setDayChoice] = useState('');
-  const [customOpen, setCustomOpen] = useState(false);
+  const [customOpen, setCustomOpen] = useState(searchParams.get('extra') === 'today');
+  const [customPurpose, setCustomPurpose] = useState<UrgentPurpose>(searchParams.get('extra') === 'today' ? 'schedule' : 'report');
+  const [extraCreated, setExtraCreated] = useState<Row | null>(null);
   const [createdSessionId, setCreatedSessionId] = useState('');
   const reportArea = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -91,8 +121,22 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
                 {myClasses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </label>
-            <button type="button" className="report-custom-open" onClick={() => setCustomOpen(true)}><Plus size={18} aria-hidden="true" />{reportCopy.customOpen}</button>
+            <div className="report-extra-actions">
+              <button type="button" className="report-custom-open" onClick={() => { setCustomPurpose('schedule'); setCustomOpen(true); }}><Plus size={18} aria-hidden="true" />{reportCopy.extraOpen}</button>
+              <button type="button" className="report-custom-open" onClick={() => { setCustomPurpose('report'); setCustomOpen(true); }}>{reportCopy.customOpen}</button>
+            </div>
           </div>
+          {extraCreated && <div className="report-notice">
+            <p role="status">{reportCopy.extraScheduled} <strong>{extraCreated.class_name || className(extraCreated.class_id)}</strong> · {formatBangkok(extraCreated.starts_at, auth.locale)}{' '}
+              <Link to={admin ? '/admin/calendar' : '/teach/calendar'}>{reportCopy.extraViewCalendar}</Link></p>
+            <ExtraWithdrawal key={extraCreated.id} sessionId={extraCreated.id} copy={reportCopy} run={run}
+              available={canWithdrawExtra(data.sessions.find(s => s.id === extraCreated.id) ?? extraCreated, me, teacher,
+                data.teaching_logs.find(l => l.session_id === extraCreated.id && ['submitted', 'approved'].includes(l.status))?.status ?? null)}
+              onWithdrawn={() => setExtraCreated(null)} onRefresh={() => {
+                void queryClient.invalidateQueries({ queryKey: ['calendar'] });
+                void queryClient.invalidateQueries({ queryKey: ['calendar-metadata'] });
+              }} />
+          </div>}
           <div className="report-workspace">
             <section aria-label={reportCopy.selectDays} className="report-days">
               <h2>{reportCopy.selectDays}</h2>
@@ -116,9 +160,15 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
             </section>
           </div>
           <DayChoiceDialog day={dayChoice} sessions={sessionsByDay.get(dayChoice) ?? []} pickedIds={pickedIds} title={title}
-            locale={auth.locale} copy={reportCopy} unscheduledLabel={reportCopy.unscheduled} onClose={() => setDayChoice('')} onAdd={ids => { addPicked(ids); setDayChoice(''); }} />
-          <CustomClassDialog open={customOpen} classes={currentClasses} sessions={data.sessions} rooms={data.rooms.filter(r => r.active)} defaultClass={selectedClass} defaultDay={selectedDate} copy={reportCopy} run={run}
+            locale={auth.locale} copy={reportCopy} unscheduledLabel={reportCopy.plannedExtra} onClose={() => setDayChoice('')} onAdd={ids => { addPicked(ids); setDayChoice(''); }} />
+          <CustomClassDialog key={customPurpose} purpose={customPurpose} open={customOpen} classes={customPurpose === 'schedule' ? currentClasses.filter(c => c.status === 'active') : currentClasses} sessions={data.sessions} rooms={data.rooms.filter(r => r.active)} defaultClass={selectedClass} defaultDay={selectedDate} copy={reportCopy} run={run}
             onClose={() => setCustomOpen(false)} onCreated={session => {
+              if (customPurpose === 'schedule') {
+                setCustomOpen(false); setExtraCreated(session);
+                void queryClient.invalidateQueries({ queryKey: ['calendar'] });
+                void queryClient.invalidateQueries({ queryKey: ['calendar-metadata'] });
+                return;
+              }
               setCustomOpen(false); addPicked([session.id]); setSelectedClass(session.class_id);
               const day = bangkokDay(session.starts_at); setSelectedDate(day); showMonthForDay(day);
               setCreatedSessionId(session.id);
@@ -132,7 +182,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
               return (
                 <li key={l.id} data-status={reportDisplayStatus(l, s)}>
                   <div>
-                    <strong>{s ? className(s.class_id) : ''}{s?.unscheduled && <span className="report-unscheduled">{reportCopy.unscheduled}</span>}</strong>
+                    <strong>{s ? className(s.class_id) : ''}{s?.unscheduled && <span className="report-unscheduled">{reportCopy.plannedExtra}</span>}</strong>
                     <span>{s && formatBangkok(s.starts_at, auth.locale)} · {copy.present}: {l.present}/{l.total}</span>
                     {l.review_reason && <span className="ops-flag">{copy.reason}: {l.review_reason}</span>}
                     {reportDisplayStatus(l, s) === 'cancelled-history' && <span className="ops-muted">{reportCopy.cancelledReportHelp}</span>}
@@ -163,20 +213,23 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   const auth = useAuth();
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const classPending = data.classes.some(c => c.id === session.class_id && c.needs_admin_review === true && !c.declined_at);
-  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
-  const canWithdraw = session.unscheduled && session.created_by === auth.session?.user.id && (!existing || existing.status === 'draft' || existing.status === 'rejected');
+  const canWithdraw = canWithdrawExtra(session, auth.session?.user.id, auth.roles.includes('teacher'), existing?.status ?? null);
   const roster = data.class_members.filter((m) => m.org_id === session.org_id && m.class_id === session.class_id && new Date(m.joined_at).getTime() <= new Date(session.ends_at).getTime());
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const [open, setOpen] = useState(initiallyOpen);
   const ids = useId();
+  const end = useReportEnd(session.ends_at);
+  const action = useReportAction(run, 'submit');
+  const endHelp = end.endsAt === null ? reportCopy.reportEndUnknown : reportCopy.reportEndWait.replace('{time}', formatBangkok(session.ends_at, auth.locale));
   // R10: each pupil's comment, staff-only; the saved one is the starting text.
   const commentOf = (studentId: string) => String(data.attendance.find(a => a.log_id === existing?.id && a.student_id === studentId)?.comment ?? '');
 
   async function save(form: HTMLFormElement, submit: boolean) {
+    if (submit && reportEndState(session.ends_at).endsAt === null) return;
     const f = new FormData(form);
     const attendance = attendanceRows(roster, f);
     const lessons = String(f.get('lessons') || '').split(/[,\s]+/).map((x) => x.trim()).filter(Boolean);
-    await run(async () => {
+    await action.perform(async () => {
       const saved = await rpc('save_teaching_log', {
         p_session: session.id, p_lessons: lessons, p_attendance: attendance, p_guests: Number(f.get('guests') || 0),
         p_note: String(f.get('note') || ''), p_english: f.get('english') === 'on', p_is_ta: f.get('ta') === 'on',
@@ -188,7 +241,7 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
 
   return (
     <details className="ops-panel" data-session-id={session.id} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>{copy.writeLog}: {title}{existing ? ` · ${copy.logStatus[existing.status as keyof typeof copy.logStatus]}` : ''}{session.unscheduled && <span className="report-unscheduled">{reportCopy.unscheduled}</span>}</summary>
+      <summary>{copy.writeLog}: {title}{existing ? ` · ${copy.logStatus[existing.status as keyof typeof copy.logStatus]}` : ''}{session.unscheduled && <span className="report-unscheduled">{reportCopy.plannedExtra}</span>}</summary>
       {classPending && <p className="report-notice report-class-pending"><strong>{reportCopy.classPending}</strong> · {reportCopy.classPendingHelp}</p>}
       {existing?.review_reason && <p className="ops-flag">{copy.reason}: {existing.review_reason}</p>}
       <form key={existing?.updated_at ?? 'new'} onSubmit={(e) => { e.preventDefault(); void save(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'submit'); }}>
@@ -214,22 +267,24 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
         <label className="ops-field">{copy.note}<textarea name="note" rows={3} maxLength={4000} defaultValue={existing?.note} /></label>
         <div className="ops-toolbar">
           <button name="action" value="draft">{copy.saveDraft}</button>
-          <button name="action" value="submit" className="primary">{copy.submit}</button>
+          <button name="action" value="submit" className="primary" disabled={end.endsAt === null} aria-describedby={!end.ended ? `${ids}-end-help` : undefined}>{copy.submit}</button>
+          {!end.ended && <p id={`${ids}-end-help`} className="report-notice report-end-wait" role="status">{endHelp}</p>}
           {onRemove && <button type="button" className="report-remove" onClick={onRemove}>{removeLabel}</button>}
-          {canWithdraw && <button type="button" className="report-withdraw" onClick={() => {
-            if (!confirmWithdraw) { setConfirmWithdraw(true); return; }
-            void run(() => rpc('withdraw_unscheduled_session', { p_id: session.id }));
-          }}>{confirmWithdraw ? reportCopy.withdrawConfirm : reportCopy.withdraw}</button>}
         </div>
+        {action.error && <p ref={action.errorElement} className="ops-flag" role="alert" tabIndex={-1}>{action.error}</p>}
       </form>
+      <ExtraWithdrawal sessionId={session.id} available={canWithdraw} copy={reportCopy} run={run} />
     </details>
   );
 }
 
-function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
+export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
   const auth = useAuth();
   const copy = useOpsCopy();
   const s = data.sessions.find((x) => x.id === log.session_id);
+  const end = useReportEnd(s?.ends_at);
+  const action = useReportAction(run, 'approve');
+  const endId = useId();
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const evidence = useQuery({
     queryKey: ['evidence', log.id, log.updated_at],
@@ -242,7 +297,7 @@ function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
   return (
     <article className="ops-review">
       <header>
-        <strong>{s ? data.classes.find((c) => c.id === s.class_id)?.name : ''}{s?.unscheduled && <span className="report-unscheduled">{reportCopy.unscheduled}</span>}</strong>
+        <strong>{s ? data.classes.find((c) => c.id === s.class_id)?.name : ''}{s?.unscheduled && <span className="report-unscheduled">{reportCopy.plannedExtra}</span>}</strong>
         <span>{s && formatBangkok(s.starts_at, auth.locale)} · {data.profiles.find((p) => p.id === log.author_id)?.display_name}</span>
       </header>
       {s && data.classes.some(c => c.id === s.class_id && c.needs_admin_review === true && !c.declined_at) && <p className="report-notice report-class-pending">{reportCopy.classPending}{' '}<Link to={`/admin/classes?class=${s.class_id}`}>{reportCopy.confirmOrDeclineClass}</Link></p>}
@@ -258,13 +313,17 @@ function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
         {evidence.isError && <button type="button" onClick={() => void evidence.refetch()}>{reportCopy.retryEvidence}</button>}
       </div>
       <div className="ops-toolbar">
-        {s && hasNoPayTemplate(s) && <p className="report-notice report-no-pay">{reportCopy.customNoPay}</p>}
-        <button className="primary" type="button" onClick={() => void run(() => rpc('review_teaching_log', { p_log: log.id, p_approve: true }))}>{copy.approve}</button>
+        {s && hasNoPayTemplate(s) && <p className="report-notice report-no-pay">{reportCopy.reviewNoPayCourse}{' '}
+          <Link to={payReportHref(log, s)}>{reportCopy.setPayCourse}</Link></p>}
+        {!end.ended && <p id={endId} className="report-notice report-end-wait" role="status">{end.endsAt === null ? reportCopy.reviewEndUnknown : reportCopy.reviewEndWait.replace('{time}', formatBangkok(s!.ends_at, auth.locale))}</p>}
+        <button className="primary" type="button" disabled={end.endsAt === null} aria-describedby={!end.ended ? endId : undefined}
+          onClick={() => { if (reportEndState(s?.ends_at).endsAt !== null) void action.perform(() => rpc('review_teaching_log', { p_log: log.id, p_approve: true })); }}>{copy.approve}</button>
         <button type="button" onClick={() => {
           const reason = window.prompt(copy.rejectReason);
           if (reason?.trim()) void run(() => rpc('review_teaching_log', { p_log: log.id, p_approve: false, p_reason: reason.trim() }));
         }}>{copy.reject}</button>
       </div>
+      {action.error && <p ref={action.errorElement} className="ops-flag" role="alert" tabIndex={-1}>{action.error}</p>}
     </article>
   );
 }
@@ -297,7 +356,7 @@ function DayChoiceDialog({ day, sessions, pickedIds, title, locale, copy, unsche
 }
 
 /** Urgent class that is not on the calendar yet: create the session, then report it like any other. */
-function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defaultDay, copy, run, onClose, onCreated }: { open: boolean; classes: Row[]; sessions: Row[]; rooms: Row[]; defaultClass: string; defaultDay: string; copy: ReportText; run: Run; onClose: () => void; onCreated: (session: Row) => void }) {
+export function CustomClassDialog({ open, purpose = 'report', classes, sessions, rooms, defaultClass, defaultDay, copy, run, onClose, onCreated }: { open: boolean; purpose?: UrgentPurpose; classes: Row[]; sessions: Row[]; rooms: Row[]; defaultClass: string; defaultDay: string; copy: ReportText; run: Run; onClose: () => void; onCreated: (session: Row) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const errorMessage = useRef<HTMLParagraphElement>(null);
   const initialized = useRef(false);
@@ -315,7 +374,9 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
   const payTemplate = sessions.filter(s => s.class_id === classId && !s.unscheduled).sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
   const noPayTemplate = mode === 'new' || (!!classId && hasNoPayTemplate(payTemplate));
   const today = bangkokDay(Date.now());
-  const minDate = `${MIN_CALENDAR_MONTH}-01`;
+  const defaultUnavailable = purpose === 'schedule' && !!defaultClass && !classes.some(c => c.id === defaultClass);
+  const showClassNotice = defaultUnavailable && mode === 'existing' && !classes.some(c => c.id === classId);
+  const minDate = purpose === 'schedule' ? today : `${MIN_CALENDAR_MONTH}-01`;
   const maxDate = today < `${MAX_CALENDAR_MONTH}-31` ? today : `${MAX_CALENDAR_MONTH}-31`;
   useEffect(() => {
     const element = dialog.current; if (!element) return;
@@ -323,15 +384,15 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
       setError(''); setErrorField('');
       if (!initialized.current) {
         setMode(classes.length ? 'existing' : 'new');
-        setClassId(classes.some(c => c.id === defaultClass) ? defaultClass : classes[0]?.id ?? '');
-        setName(''); setDate(isValidCalendarMonth(defaultDay.slice(0, 7)) && defaultDay <= maxDate ? defaultDay : maxDate);
-        setTime('10:00'); setMinutes('90'); setRoomId('');
+        setClassId(classes.some(c => c.id === defaultClass) ? defaultClass : purpose === 'schedule' ? '' : classes[0]?.id ?? '');
+        setName(''); setDate(purpose === 'schedule' ? today : isValidCalendarMonth(defaultDay.slice(0, 7)) && defaultDay <= maxDate ? defaultDay : maxDate);
+        setTime(purpose === 'schedule' ? nextExtraTime() : '10:00'); setMinutes('90'); setRoomId('');
         setError(''); setErrorField(''); initialized.current = true;
       }
       element.showModal();
     }
     if (!open && element.open) element.close();
-  }, [open, classes, defaultClass, defaultDay, maxDate]);
+  }, [open, classes, defaultClass, defaultDay, maxDate, purpose]);
   useEffect(() => {
     if (classes.length === 0 && !busy) setMode('new');
   }, [classes.length, busy]);
@@ -361,9 +422,11 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
     if (mode === 'existing' && !classes.some(c => c.id === classId)) { invalid(form, 'class', copy.customClassError); return; }
     if (!isValidCalendarMonth(date.slice(0, 7))) { invalid(form, 'date', copy.customDateRange); return; }
     if (!time) { invalid(form, 'time', copy.customTimeRequired); return; }
-    const starts = new Date(`${date}T${time}:00+07:00`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || Number.isNaN(starts.getTime()) || bangkokDay(starts) !== date || starts.getTime() > Date.now()) {
-      invalid(form, date > today ? 'date' : 'time', copy.customFuture); return;
+    const start = urgentStart(date, time, purpose);
+    if (start.error) {
+      const message = start.error === 'today' ? copy.extraTimeError : start.error === 'date' ? copy.customDateRange : start.error === 'time' ? copy.customTimeRequired : copy.customFuture;
+      const dateError = start.error === 'date' || (start.error === 'today' && date !== today) || (start.error === 'future' && date > today);
+      invalid(form, dateError ? 'date' : 'time', message); return;
     }
     const duration = Number(minutes);
     if (!Number.isInteger(duration) || duration < 15 || duration > 480) { invalid(form, 'minutes', copy.customMinutesError); return; }
@@ -373,17 +436,15 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
       let created: Row | undefined;
       let serverError: { code?: string; message?: string } | undefined;
       await run(async () => {
-        const args = { p_starts_at: starts.toISOString(), p_minutes: duration, p_room: roomId || null };
-        const r = mode === 'new'
-          ? await rpc('create_unscheduled_class_session', { ...args, p_name: trimmed })
-          : await rpc('create_unscheduled_session', { ...args, p_class: classId });
+        const args = { p_starts_at: start.startsAt, p_minutes: duration, p_room: roomId || null };
+        const r = await rpc(urgentRpc(purpose, mode === 'new'), { ...args, ...(mode === 'new' ? { p_name: trimmed } : { p_class: classId }) });
         if (!r.error) created = r.data as Row | undefined;
         else serverError = r.error;
         return r;
       }, undefined, { showFailureMessage: false });
       // A committed create must not be repeated if its follow-up read fails.
       // Keep the returned ID selected until the operations data recovers.
-      if (created?.id) { initialized.current = false; onCreated(created); }
+      if (created?.id) { initialized.current = false; onCreated({ ...created, class_name: mode === 'new' ? trimmed : classes.find(c => c.id === classId)?.name }); }
       else {
         const message = urgentClassError(serverError, copy);
         const field = serverError?.message === 'Invalid class name' ? 'class-name' : serverError?.message === 'Class access denied' ? 'class' : serverError?.message === 'Room unavailable' ? 'room' : '';
@@ -391,11 +452,12 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
       }
     } finally { submitting.current = false; setBusy(false); }
   }
-  const errorProps = (field: string) => ({ 'aria-invalid': errorField === field || undefined, 'aria-describedby': errorField === field ? 'report-custom-error' : undefined });
+  const errorProps = (field: string) => ({ 'aria-invalid': errorField === field || undefined,
+    'aria-describedby': [errorField === field && 'report-custom-error', field === 'class' && showClassNotice && 'report-class-unavailable'].filter(Boolean).join(' ') || undefined });
   const fieldError = (field: string) => error && errorField === field ? <span id="report-custom-error" className="report-field-error">{error}</span> : null;
   return (
     <dialog ref={dialog} className="calendar-dialog report-dialog" aria-labelledby="report-custom-title" aria-describedby="report-custom-help" onClose={onClose} onCancel={e => { if (submitting.current) e.preventDefault(); }}>
-      <header><div><h2 id="report-custom-title">{copy.customTitle}</h2><p className="ops-muted">{copy.customHelp}</p></div>
+      <header><div><h2 id="report-custom-title">{purpose === 'schedule' ? copy.extraOpen : copy.customTitle}</h2><p className="ops-muted">{purpose === 'schedule' ? copy.extraHelp : copy.customHelp}</p></div>
         <button type="button" className="report-dialog-close" aria-label={copy.close} disabled={busy} onClick={onClose}><X size={20} aria-hidden="true" /></button></header>
       {open && <form className="report-custom-form" noValidate aria-busy={busy} onSubmit={e => { e.preventDefault(); void create(e.currentTarget); }}>
         <fieldset className="report-class-mode" disabled={busy}>
@@ -404,17 +466,18 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
           <label data-selected={mode === 'new' || undefined}><input type="radio" name="class-mode" value="new" checked={mode === 'new'} onChange={() => changeMode('new')} />{copy.customNew}</label>
         </fieldset>
         {classes.length === 0 && <p id="report-no-current-classes" className="ops-muted report-custom-help">{copy.customNoClasses}</p>}
+        {showClassNotice && <p id="report-class-unavailable" className="report-notice report-custom-help">{copy.extraChooseActive}</p>}
         {mode === 'existing'
           ? <div className="ops-field report-class-field"><label htmlFor="report-custom-class">{copy.customClass}</label><select id="report-custom-class" name="class" required disabled={busy} value={classes.some(c => c.id === classId) ? classId : ''} onChange={e => { setClassId(e.target.value); clearFieldError('class'); }} {...errorProps('class')}><option value="" disabled>{copy.classPrompt}</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>{fieldError('class')}</div>
           : <div className="ops-field report-class-field"><label htmlFor="report-custom-class-name">{copy.customName}</label><input id="report-custom-class-name" name="class-name" required maxLength={120} value={name} disabled={busy} onChange={e => { setName(e.target.value); clearFieldError('class-name'); }} {...errorProps('class-name')} />{fieldError('class-name')}</div>}
-        <p id="report-custom-help" className="ops-muted report-custom-help">{mode === 'new' ? copy.customNewHelp : copy.customExistingHelp}</p>
+        <p id="report-custom-help" className="ops-muted report-custom-help">{mode === 'new' ? (purpose === 'schedule' ? copy.extraNewHelp : copy.customNewHelp) : copy.customExistingHelp}</p>
         {noPayTemplate && <p className="report-notice report-custom-help report-no-pay">{copy.customNoPay}</p>}
         <div className="ops-field"><label htmlFor="report-custom-date">{copy.customDate}</label><input id="report-custom-date" type="date" name="date" required min={minDate} max={maxDate} value={date} disabled={busy} onChange={e => { setDate(e.target.value); clearFieldError('date'); }} {...errorProps('date')} />{fieldError('date')}</div>
         <div className="ops-field"><label htmlFor="report-custom-time">{copy.customTime}</label><input id="report-custom-time" type="time" name="time" required step={60} value={time} disabled={busy} onChange={e => { setTime(e.target.value); clearFieldError('time'); }} {...errorProps('time')} />{fieldError('time')}</div>
         <div className="ops-field"><label htmlFor="report-custom-minutes">{copy.customMinutes}</label><input id="report-custom-minutes" type="number" name="minutes" required min={15} max={480} step={1} value={minutes} disabled={busy} onChange={e => { setMinutes(e.target.value); clearFieldError('minutes'); }} {...errorProps('minutes')} />{fieldError('minutes')}</div>
         <div className="ops-field"><label htmlFor="report-custom-room">{copy.customRoom}</label><select id="report-custom-room" name="room" value={rooms.some(r => r.id === roomId) ? roomId : ''} disabled={busy} onChange={e => { setRoomId(e.target.value); clearFieldError('room'); }} {...errorProps('room')}><option value="">{copy.noRoom}</option>{rooms.map(r => <option key={r.id} value={r.id}>{r.name}{r.branch ? ` · ${r.branch}` : ''}</option>)}</select>{fieldError('room')}</div>
         {error && !errorField && <p ref={errorMessage} id="report-custom-error" className="ops-flag" role="alert" tabIndex={-1}>{error}</p>}
-        <div className="ops-toolbar report-custom-actions"><button className="primary" disabled={busy}>{busy ? copy.customCreating : copy.customCreate}</button><button type="button" disabled={busy} onClick={onClose}>{copy.cancel}</button></div>
+        <div className="ops-toolbar report-custom-actions"><button className="primary" disabled={busy}>{busy ? copy.customCreating : purpose === 'schedule' ? copy.extraCreate : copy.customCreate}</button><button type="button" disabled={busy} onClick={onClose}>{copy.cancel}</button></div>
       </form>}
     </dialog>
   );

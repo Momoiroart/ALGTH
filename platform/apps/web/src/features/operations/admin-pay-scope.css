@@ -1,0 +1,20 @@
+.admin-pay-controls{padding:20px;margin:0 0 20px;border:1px solid var(--color-border);border-radius:20px;background:var(--color-surface);min-width:0}
+.admin-pay-controls>header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ops-page .admin-pay-controls h2{margin:0}.admin-pay-controls header p{margin:6px 0 0;color:var(--color-muted);line-height:1.6}
+.admin-pay-controls .admin-pay-reset{min-height:48px;padding:10px 16px;font:inherit;white-space:normal;flex-shrink:0;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);color:var(--color-ink);cursor:pointer}
+.admin-pay-reset:active{background:var(--color-primary-soft)}
+.admin-pay-filter-fields{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:16px;margin-top:20px}
+.admin-pay-filter-fields label{display:flex;flex-direction:column;gap:6px;min-width:0;font-weight:700;line-height:1.6}
+.admin-pay-filter-fields input,.admin-pay-filter-fields select{min-width:0;width:100%;box-sizing:border-box;min-height:48px;border:1px solid var(--color-border);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:var(--color-surface);color:var(--color-ink)}
+.admin-pay-controls :focus-visible{outline:3px solid var(--color-primary);outline-offset:3px}
+.admin-pay-filter-fields [aria-invalid=true]{border-color:var(--color-primary);border-width:2px}
+.admin-pay-controls #payroll-date-help{margin:12px 0 0;color:var(--color-muted);line-height:1.6}
+.admin-pay-scope-values{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.admin-pay-scope-values>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;max-width:100%;min-width:0;padding:8px 12px;border-radius:12px;background:var(--color-primary-soft)}
+.admin-pay-scope-values dt{font-size:14px;color:var(--color-muted);line-height:1.6}.admin-pay-scope-values dd{margin:0;font-weight:700;line-height:1.6;overflow-wrap:anywhere;min-width:0}
+.admin-pay-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.admin-pay-summary>div{min-width:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:16px;padding:16px}
+.admin-pay-summary dt{font-weight:700;color:var(--color-muted);line-height:1.6}.admin-pay-summary dd{margin:4px 0 0;font-size:clamp(24px,2.4vw,32px);font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.admin-pay-summary p{margin:8px 0 0;color:var(--color-muted);line-height:1.6}
+@media(max-width:1100px){.admin-pay-filter-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-pay-filter-fields label:last-child{grid-column:1/-1}}
+@media(max-width:540px){.admin-pay-controls{padding:16px}.admin-pay-filter-fields{gap:12px}.admin-pay-date{grid-column:1/-1}.admin-pay-summary{grid-template-columns:minmax(0,1fr)}.admin-pay-summary>div{padding:14px}.admin-pay-scope-values>div{width:100%}}

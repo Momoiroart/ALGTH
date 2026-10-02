@@ -88,8 +88,8 @@ describe('grouped report history', () => {
   });
   it('renders real income component details for drafts, submissions, approvals and returned reports', () => {
     const logs = ['draft', 'submitted', 'approved', 'rejected'].map((status, i) => ({ id: String(i), status, session_id: String(i), author_id: 'teacher', lessons: ['synthetic-lesson'], present: 1, total: 2, note: 'Synthetic report note', payable: status === 'approved', pay_amount: 456, review_reason: status === 'rejected' ? 'Synthetic review reason' : '' }));
-    const data = { teaching_logs: logs, sessions: logs.map(l => ({ id: l.id, class_id: 'class', starts_at: '2026-01-02T00:00:00Z', ends_at: '2026-01-02T01:30:00Z', pay_kind: 'regular' })), classes: [{ id: 'class', name: 'Synthetic class' }], profiles: [{ id: 'teacher', display_name: 'Demo Teacher' }], pay_rates: [], payouts: [] } as unknown as OpsData;
-    const html = renderToStaticMarkup(createElement(MemoryRouter, { children: createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale: 'en', children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }) }));
+    const data = { teaching_logs: logs, sessions: logs.map(l => ({ id: l.id, class_id: 'class', starts_at: '2026-01-02T00:00:00Z', ends_at: '2026-01-02T01:30:00Z', pay_kind: 'regular' })), classes: [{ id: 'class', name: 'Synthetic class' }], profiles: [{ id: 'teacher', display_name: 'Demo Teacher' }], pay_rates: [], payouts: [], audit_log: [], user_roles: [] } as unknown as OpsData;
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/admin/pay?from=2026-01-01&to=2026-01-15'], children: createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale: 'en', children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }) }));
     for (const status of ['draft', 'submitted', 'approved', 'rejected']) expect(html).toContain(`data-status="${status}"`);
     expect(html).toContain('Synthetic review reason');
     expect(html).toContain('Synthetic report note');
@@ -107,8 +107,8 @@ describe.each([['en', reportsEn], ['th', reportsTh]] as const)('cancelled histor
   it.each(['draft', 'rejected'])('shows neutral retained %s history and no editable/payable instruction', (status) => {
     const data = { teaching_logs: [{ id: 'log', status, session_id: 'session', author_id: 'teacher', present: 1, total: 1 }],
       sessions: [{ id: 'session', class_id: 'class', status: 'cancelled', starts_at: '2026-09-01T02:00:00Z', ends_at: '2026-09-01T03:30:00Z' }],
-      classes: [{ id: 'class', name: 'Synthetic cancelled class' }], profiles: [], pay_rates: [], payouts: [] } as unknown as OpsData;
-    const html = renderToStaticMarkup(createElement(MemoryRouter, { children: createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale, children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }) }));
+      classes: [{ id: 'class', name: 'Synthetic cancelled class' }], profiles: [], pay_rates: [], payouts: [], audit_log: [], user_roles: [] } as unknown as OpsData;
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/admin/pay?from=2026-09-01&to=2026-09-15'], children: createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale, children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }) }));
     const report = html.match(/<article class="report-item"[^]*?<\/article>/)?.[0];
     expect(report).toContain(copy.cancelledHistory);
     expect(report).toContain(copy.cancelledAmount);
@@ -123,7 +123,7 @@ describe.each([['en', reportsEn], ['th', reportsTh]] as const)('cancelled histor
   it('opens the linked class reports, including approvals, without another class leaking into the list', () => {
     const data = { teaching_logs: ['chosen', 'other'].map(id => ({ id, status: 'approved', session_id: id, author_id: 'teacher', present: 1, total: 1, note: `synthetic-note-${id}` })),
       sessions: ['chosen', 'other'].map(id => ({ id, class_id: id, status: 'scheduled', starts_at: '2026-09-01T02:00:00Z', ends_at: '2026-09-01T03:30:00Z' })),
-      classes: ['chosen', 'other'].map(id => ({ id, name: `Synthetic ${id}` })), profiles: [], pay_rates: [], payouts: [] } as unknown as OpsData;
+      classes: ['chosen', 'other'].map(id => ({ id, name: `Synthetic ${id}` })), profiles: [], pay_rates: [], payouts: [], audit_log: [], user_roles: [] } as unknown as OpsData;
     const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/admin/pay?class=chosen'], children: createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(AuthProvider, { locale, children: createElement(PayTab, { data, admin: true, run: async () => true }) }) }) }));
     expect(html).toContain('synthetic-note-chosen');
     expect(html).not.toContain('synthetic-note-other');

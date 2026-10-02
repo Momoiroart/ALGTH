@@ -118,6 +118,8 @@ export const opsEn = {
   rosterAlgonovaHelp: 'The pupils of this class. Their lessons and progress are on learn.algonova.id.',
   pupilsRegion: 'Pupils',
   errors: {
+    sessionNotEnded: 'This meeting has not ended yet. Your draft can be saved; submit or approve after the scheduled end.',
+    unpricedPeriod: 'Resolve the unpriced reports before closing this period. Check the listed meetings.',
     denied: 'You do not have permission for this. Nothing was saved.',
     invalid: 'Some details are not valid. Check the fields and try again.',
     duplicate: 'That already exists, for example the same class code. Nothing was saved.',
@@ -212,7 +214,6 @@ export const opsEn = {
   lockDate: 'Any date in the period',
   lock: 'Lock and total',
   payouts: 'Locked totals',
-  exportCsv: 'Export approved logs (.csv)',
   notPayable: 'Not payable',
   reasons: {
     'no-attendance': 'No attendance',

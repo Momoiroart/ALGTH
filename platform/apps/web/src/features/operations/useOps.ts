@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import type { OpsCopy } from '../../i18n/ops.en';
-import { readAllRows } from './pagedRead';
+import { readAllRows, uuidKeys, type CursorColumn } from './pagedRead';
 import { opsSettingsRows } from './classFacts';
 
 // Every read goes through RLS with the signed-in user's session; there is no
@@ -16,9 +16,9 @@ const tables = [
   'classes', 'profiles', 'user_roles', 'class_members', 'student_profiles', 'courses', 'course_versions', 'lessons',
   'modules', 'class_courses', 'class_lesson_access', 'lesson_progress', 'rooms', 'sessions', 'teaching_logs', 'attendance', 'pay_rates', 'payouts', 'audit_log',
 ] as const;
-// Admin-only extras (R9): the pupils' old-system refs for "Add existing", and the school's switches. An older backend
-// without these tables gives none, and the screens behave as before.
-export type OpsData = Record<(typeof tables)[number], Row[]> & { person_refs?: Row[]; ops_settings?: Row[] | null };
+// Admin-only extras: legacy pupil refs, school switches, and pay-period locks.
+// Only the first two support older backends; lock visibility must fail closed.
+export type OpsData = Record<(typeof tables)[number], Row[]> & { person_refs?: Row[]; ops_settings?: Row[] | null; pay_periods?: Row[] };
 
 export function useOpsCopy() {
   return useAuth().locale === 'en' ? opsEn : opsTh;
@@ -33,22 +33,35 @@ export const readOpsSettings = async (client: OpsClient) => opsSettingsRows(awai
  * school's switches, where a missing table is [] and any other failed read is null.
  */
 export async function loadOpsData(client: OpsClient, roles: readonly string[]): Promise<OpsData> {
-  const composite: Partial<Record<typeof tables[number],string[]>> = {student_profiles:['user_id'],user_roles:['user_id','role'],class_courses:['class_id','course_id'],class_members:['class_id','student_id'],class_lesson_access:['class_id','lesson_id'],lesson_progress:['student_id','lesson_id'],attendance:['log_id','student_id']};
+  const composite: Partial<Record<typeof tables[number], CursorColumn[]>> = {
+    student_profiles: uuidKeys('user_id'),
+    user_roles: [...uuidKeys('user_id'), { column: 'role', kind: 'text' }, ...uuidKeys('org_id')],
+    class_courses: uuidKeys('class_id', 'course_id', 'org_id'),
+    class_members: uuidKeys('class_id', 'student_id', 'org_id'),
+    class_lesson_access: uuidKeys('class_id', 'lesson_id', 'org_id'),
+    lesson_progress: uuidKeys('student_id', 'lesson_id'),
+    attendance: uuidKeys('log_id', 'student_id'),
+  };
   const results = await Promise.all(tables.map(async t => {
     if(t==='audit_log') {const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
-    return readAllRows<Row>((from,to)=>{
-      let query=client.from(t).select('*');
-      for(const column of composite[t]??['id'])query=query.order(column);
-      return query.range(from,to);
-    });
+    return readAllRows<Row>(() => client.from(t).select('*'), composite[t] ?? uuidKeys('id'));
   }));
   const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as OpsData;
   if (roles.includes('admin')) {
-    // Admin reads an older backend may lack. The refs are read page by page past PostgREST's max_rows; a failed
-    // ops_settings read is null, so the pay-lock panel stays hidden (fail closed; Claude 02:18 R9 P3 #10).
-    [data.person_refs, data.ops_settings] = await Promise.all([
-      readAllRows<Row>((from, to) => client.from('person_refs').select('*').order('source_ref').order('person_id').range(from, to)).catch(() => []),
+    // Refs and settings may be absent on an older backend; pay_periods is required.
+    // A failed ops_settings read is null so the pay-lock panel stays hidden.
+    [data.person_refs, data.ops_settings, data.pay_periods] = await Promise.all([
+      readAllRows<Row>(() => client.from('person_refs').select('*'), [
+        { column: 'source_ref', kind: 'text' }, ...uuidKeys('person_id', 'org_id'),
+      ]).catch((error: unknown) => {
+        const code = (error as { cause?: { code?: unknown } } | null)?.cause?.code;
+        if (code === '42P01' || code === 'PGRST205') return [];
+        throw error;
+      }),
       readOpsSettings(client),
+      // Core table: any failure prevents showing recovery controls from an
+      // unknown lock state. Read every period through the existing admin RLS.
+      readAllRows<Row>(() => client.from('pay_periods').select('*'), [...uuidKeys('org_id'), { column: 'start_date', kind: 'text' }]),
     ]);
   }
   // Historical reporting metadata is read-only. Current class management
@@ -120,6 +133,8 @@ export function useOpsAction(refetch: () => unknown) {
 /** A friendly message for a failed write, chosen by its code (7.6); the server's own text is never shown. */
 export function friendlyError(error: unknown, copy: OpsCopy): string {
   const code = (error as { code?: unknown } | null)?.code, message = (error as { message?: unknown } | null)?.message;
+  if (code === 'P0001' && message === 'Session has not ended') return copy.errors.sessionNotEnded;
+  if (code === '55000' && message === 'Resolve unpriced reports before locking pay period') return copy.errors.unpricedPeriod;
   if (message === 'Class learns on another platform' || code === 'class_external_platform') return copy.errors.otherPlatform;
   if (message === 'Class teacher not allowed') return copy.errors.teacherNotAllowed;
   switch (code) {

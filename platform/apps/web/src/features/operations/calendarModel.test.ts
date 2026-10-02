@@ -213,6 +213,7 @@ describe('R-M: a teacher moves their own meeting (MIGRATION_PLAN 7.4)', () => {
     expect(canMoveMySession(mine, 't2', null)).toBe(false);
     expect(canMoveMySession(mine, undefined, null)).toBe(false);
     expect(canMoveMySession({ ...mine, status: 'cancelled' }, 't1', null)).toBe(false);
+    expect(canMoveMySession({ ...mine, unscheduled: true }, 't1', null)).toBe(false);
   });
   it('keeps Starts within 7 days of the start, and not before the cutover line when it is known', () => {
     expect(moveMineRange(mine.starts_at, undefined)).toEqual({ min: '2026-10-01T10:00', max: '2026-10-15T10:00' });
@@ -236,7 +237,7 @@ describe('R-M: a teacher moves their own meeting (MIGRATION_PLAN 7.4)', () => {
     expect(moveMinePanel(mine, who('t1'), failed)).toBe('retry');
     expect(moveMinePanel(mine, who('t1'), { ...failed, isFetching: true })).toBe('checking');
     for (const report of ['submitted', 'approved'] as const) expect(moveMinePanel(mine, who('t1'), done(report)), report).toBeNull();
-    for (const [session, user] of [[mine, 't2'], [mine, undefined], [{ ...mine, status: 'cancelled' }, 't1']] as const)
+    for (const [session, user] of [[mine, 't2'], [mine, undefined], [{ ...mine, status: 'cancelled' }, 't1'], [{ ...mine, unscheduled: true }, 't1']] as const)
       for (const check of [done(null), loading, failed]) expect(moveMinePanel(session, who(user), check)).toBeNull();
     // The dialog's choice (Claude 08:22 P3): no panel for an admin, while the meeting cannot be read, or for a class that
     // is neither active nor paused (move_my_session refuses it).

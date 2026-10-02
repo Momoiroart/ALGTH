@@ -26,6 +26,7 @@ export function reportDisplayStatus(log: Row, session: Row | undefined): string 
 
 /** Only known server errors get specific advice; never expose raw database text. */
 export function urgentClassError(error: { code?: string; message?: string } | undefined, copy: ReportsCopy) {
+  if (error?.message === 'Extra session must start today at or after now') return copy.extraTimeError;
   if (error?.code === '23P01') return copy.customConflict;
   if (error?.message === 'Too many unscheduled sessions today') return copy.customLimit;
   if (error?.message === 'Pay period is locked') return copy.customLocked;

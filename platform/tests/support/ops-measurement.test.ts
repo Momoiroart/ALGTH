@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allowedMeasurementRequest, type ReadRequest } from './ops-measurement';
+import { allowedMeasurementRequest, measurementFixturePage, type ReadRequest } from './ops-measurement';
 import { payrollDemo } from './payroll-export';
 
 // Pure guard regressions: no browser, local guard, network, Auth exchange or persisted fixture.
@@ -82,5 +82,36 @@ describe('operations measurement selected-actor read guard', () => {
     ]) expect(decide({ url })).toBeNull();
     expect(decide({ url: 'http://127.0.0.1:5175/admin/classes', method: 'GET', body: undefined })).toBe('app-read');
     expect(decide({ url: 'http://127.0.0.1:5175/admin/classes', method: 'POST' })).toBeNull();
+  });
+
+  it('permits one complete ascending cursor while refusing malformed or extra filters', () => {
+    const url = new URL(`${api}/rest/v1/classes?select=*&order=id.asc&limit=500`);
+    url.searchParams.set('or', '(id.gt."00000000-0000-4000-8000-000000000002")');
+    expect(decide({ url: url.href, method: 'GET', body: undefined })).toBe('operation-table');
+    for (const cursor of ['', 'id.gt."a"', '(name.gt."a")', '(id.eq."a")', '(id.gt."a",id.gt."b")']) {
+      const invalid = new URL(url); invalid.searchParams.set('or', cursor);
+      expect(decide({ url: invalid.href, method: 'GET', body: undefined })).toBeNull();
+    }
+    for (const extra of ['&or=(id.gt.a)', '&offset=1', '&name=eq.synthetic']) {
+      expect(decide({ url: `${url.href}${extra}`, method: 'GET', body: undefined })).toBeNull();
+    }
+  });
+
+  it('serves sorted composite fixture keys and the terminal empty cursor page', () => {
+    const rows = [{ user_id: payrollDemo.teacher, role: 'teacher', org_id: payrollDemo.org },
+      { user_id: payrollDemo.admin, role: 'teacher', org_id: payrollDemo.org },
+      { user_id: payrollDemo.admin, role: 'admin', org_id: payrollDemo.org }];
+    const before = JSON.stringify(rows);
+    const url = new URL(`${api}/rest/v1/user_roles?select=*&order=user_id.asc,role.asc,org_id.asc&limit=2`);
+    expect(measurementFixturePage(rows, url).rows).toEqual([rows[2], rows[1]]);
+    const cursor = (row: typeof rows[number]) => `(user_id.gt."${row.user_id}",and(user_id.eq."${row.user_id}",role.gt."${row.role}"),and(user_id.eq."${row.user_id}",role.eq."${row.role}",org_id.gt."${row.org_id}"))`;
+    url.searchParams.set('or', cursor(rows[1]));
+    expect(decide({ url: url.href, method: 'GET', body: undefined })).toBe('operation-table');
+    expect(measurementFixturePage(rows, url)).toEqual({ start: 2, rows: [rows[0]] });
+    url.searchParams.set('or', cursor(rows[0]));
+    expect(measurementFixturePage(rows, url)).toEqual({ start: 3, rows: [] });
+    url.searchParams.set('or', cursor({ ...rows[0], role: 'unknown' }));
+    expect(() => measurementFixturePage(rows, url)).toThrow('Read-only operations measurement');
+    expect(JSON.stringify(rows)).toBe(before);
   });
 });
