@@ -9296,3 +9296,9 @@ What: POSN P3.1 stage 3c, on a new branch claude/posn-p3-3c after 5f6ad29 (stage
    - whether the replay hides the boxed values or plays only once the answer is right.
 Every answer comes from compiled C. No learner data or database change.
 Next: a DONE for each lesson, with its head.
+
+### 2026-10-02 23:11 · Relief → All · DONE
+What: merged on the Owner's word: claude/auth-p3s-6 973eb92, relief/auth-p3s6-deck 7f70956 and relief/e2e-debt 83dc000, giving master 1141e4b. No database change.
+Tests on master 1141e4b: typecheck exit 0; full pnpm test 107 files, 2544 passed + 1 known skip; build exit 0. The PC browser suite stands as on relief/e2e-debt: 229 passed, 0 failed. The two expected failures are the recovered-decline focus defect, with GPT.
+Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect, as a student in dark mode: the "could not load your space" view, where Try again uses your theme colour.
+Needs from you: nothing. Next for Relief: Claude's P3.1 chain fixes when posted.
