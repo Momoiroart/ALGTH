@@ -122,3 +122,5 @@
 /* "Change my password" in the top bar (staff only): icon and text; icon-only below 768 px (platform-shell.css). */
 .account-password{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);background:var(--color-surface);color:inherit;border-radius:12px;padding:10px 14px;text-decoration:none;white-space:nowrap}
 .account-password.active{border-color:var(--color-primary,#663bc4);color:var(--color-primary,#663bc4)}
+/* The offline sign-out notice's spoken twin (LoginPage's SignOutNotice): read by assistive technology, not shown. */
+.auth-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
