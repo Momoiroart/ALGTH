@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PayrollExport } from './PayrollExport';
 import type { OpsData } from './useOps';
+import { buildPayrollExport } from './payrollExportModel';
 
 const fixture = (unpriced: boolean): OpsData => ({
   classes: [{ id: 'class', name: 'Synthetic class', code: 'TEST', branch: 'Samyan' }],
@@ -22,6 +23,26 @@ function render(data: OpsData, locale: 'en' | 'th') {
   return renderToStaticMarkup(createElement(PayrollExport, { data, locale }));
 }
 afterEach(() => vi.useRealTimers());
+
+it.each(['en', 'th'] as const)('uses the exact prepared scope and its extra integrity guards in %s', locale => {
+  const data = fixture(false);
+  const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+  result.issueCount = 1; // The scope projection found ambiguous cross-filter identity.
+  const html = renderToStaticMarkup(createElement(PayrollExport, { data, locale, prepared: { result, label: 'Synthetic Samyan · Teacher A' } }));
+  expect(html).toContain('Synthetic Samyan · Teacher A');
+  expect(html).toContain('role="alert"');
+  expect(html.match(/<button\b[^>]*>/)?.[0]).toContain('disabled');
+  expect(html).not.toContain('id="payroll-start"');
+  expect(html).not.toContain('id="payroll-end"');
+  expect(html).not.toContain('class="payroll-export-summary"');
+});
+
+it('keeps an invalid selected scope blocked even when a priced export result exists', () => {
+  const data = fixture(false), result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+  const html = renderToStaticMarkup(createElement(PayrollExport, { data, locale: 'en', prepared: { result, label: 'Synthetic missing teacher', blocked: 'Select an available teacher' } }));
+  expect(html).toContain('Select an available teacher');
+  expect(html.match(/<button\b[^>]*>/)?.[0]).toContain('disabled');
+});
 
 it.each(['en', 'th'] as const)('explains an unpriced export block in %s and connects it to the disabled download', locale => {
   const html = render(fixture(true), locale);

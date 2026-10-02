@@ -2,17 +2,22 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
-import { formatBangkok } from './domain';
+import { formatBangkok, bangkokToday } from './domain';
 import { rpc, useOpsCopy, type OpsData, type Row, type ActionOptions } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
 import { groupReports, reportDisplayStatus } from './reportModel';
-import { AdminReportVisual, TeacherPayVisual } from './PayVisuals';
+import { TeacherPayVisual } from './PayVisuals';
 import { payLocksShown } from './classFacts';
 import { PayrollExport } from './PayrollExport';
 import { PayRecalculationDialog, PayComparison } from './PayRecalculationDialog';
 import { payCorrectionEn } from '../../i18n/payCorrection.en';
 import { payCorrectionTh } from '../../i18n/payCorrection.th';
+import { AdminPayScopeControls } from './AdminPayScopeControls';
+import { scopeAdminPay, payScopeOptions, initialPayDates, UNASSIGNED_BRANCH } from './adminPayScope';
+import { adminPayEn } from '../../i18n/adminPay.en';
+import { adminPayTh } from '../../i18n/adminPay.th';
+import { payrollFilename } from './payrollExportModel';
 import './reports.css';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
@@ -33,13 +38,37 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
   const [statusFilter, setStatusFilter] = useState('');
   const [correcting, setCorrecting] = useState<{ log: Row; context: string } | null>(null);
   const correctionCopy = auth.locale === 'en' ? payCorrectionEn : payCorrectionTh;
-  const visibleLogs = data.teaching_logs.filter(l => admin || l.author_id === auth.session?.user.id);
+  const adminCopy = auth.locale === 'en' ? adminPayEn : adminPayTh;
+  const [defaultDates] = useState(() => initialPayDates(data, classFilter, bangkokToday()));
+  const filters = { start: searchParams.get('from') ?? defaultDates.start, end: searchParams.get('to') ?? defaultDates.end,
+    branch: searchParams.get('branch') ?? '', teacherId: searchParams.get('teacher') ?? '', classId: classFilter };
+  const setScope = (patch: Partial<typeof filters>) => setSearchParams(previous => {
+    const next = new URLSearchParams(previous);
+    const keys = { start: 'from', end: 'to', branch: 'branch', teacherId: 'teacher', classId: 'class' } as const;
+    for (const [key, value] of Object.entries(patch)) {
+      const name = keys[key as keyof typeof keys];
+      // An empty date stays invalid until fixed, never silently becomes today's period.
+      if (value || key === 'start' || key === 'end') next.set(name, value ?? ''); else next.delete(name);
+    }
+    return next;
+  }, { replace: true });
+  const scope = admin ? scopeAdminPay(data, filters) : null;
+  const scopeOptions = admin ? payScopeOptions(data) : { branches: [], teachers: [] };
+  const invalidScope = !!scope && (scope.invalidFilter || scope.result.invalidRange || scope.result.issueCount > 0);
+  const visibleLogs = admin ? (invalidScope ? [] : scope!.data.teaching_logs) : data.teaching_logs.filter(l => l.author_id === auth.session?.user.id);
   const displayStatus = (log: typeof visibleLogs[number]) => reportDisplayStatus(log, data.sessions.find(s => s.id === log.session_id));
   const statusLabels: Record<string, string> = { ...copy.logStatus, 'cancelled-history': reportCopy.cancelledHistory };
   const groups = groupReports(visibleLogs, data.sessions, data.classes);
-  const filteredGroups = groupReports(visibleLogs.filter(l => (!statusFilter || displayStatus(l) === statusFilter) && (!classFilter || data.sessions.find(s => s.id === l.session_id)?.class_id === classFilter)), data.sessions, data.classes);
+  const filteredGroups = groupReports(admin ? visibleLogs : visibleLogs.filter(l => (!statusFilter || displayStatus(l) === statusFilter) && (!classFilter || data.sessions.find(s => s.id === l.session_id)?.class_id === classFilter)), data.sessions, data.classes);
   const money = new Intl.NumberFormat(auth.locale === 'en' ? 'en-US' : 'th-TH', { style: 'currency', currency: 'THB' });
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
+  const branchLabel = !filters.branch ? adminCopy.allBranches : filters.branch === UNASSIGNED_BRANCH ? adminCopy.unassigned : filters.branch;
+  const scopeLabel = `${filters.start} – ${filters.end} · ${branchLabel} · ${filters.teacherId ? name(filters.teacherId) || filters.teacherId : adminCopy.allTeachers} · ${filters.classId ? data.classes.find(c => c.id === filters.classId)?.name ?? adminCopy.unavailable : adminCopy.allClasses}`;
+  const period = scope?.result.period;
+  const wholePeriod = !!period && !invalidScope && filters.start === period.start && filters.end === period.end;
+  const canShowPayouts = wholePeriod && !filters.branch && !filters.classId;
+  const canLock = canShowPayouts && !filters.teacherId;
+  const scopeSuffix = [filters.branch, filters.teacherId, filters.classId].filter(Boolean).join('_').replace(/[^\p{L}\p{N}_-]/gu, '-').slice(0, 130);
   const summary = useQuery({
     queryKey: ['pay-summary', auth.session?.user.id, data.teaching_logs.length, data.teaching_logs.map((l) => `${l.id}:${l.status}:${l.updated_at}`).join()],
     enabled: teacher && !admin,
@@ -57,16 +86,27 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
         : <p role="status">{summary.isError ? copy.loadError : copy.loading}</p>)}
       {teacher && !admin && <p className="ops-muted">{copy.estimateNote}</p>}
 
-      {admin && <AdminReportVisual logs={visibleLogs.map(log => ({ status: displayStatus(log) }))} copy={reportCopy} statusLabels={statusLabels} money={money}
-        approvedAmount={visibleLogs.filter(l => l.status === 'approved' && l.payable).reduce((sum, l) => sum + Number(l.pay_amount || 0), 0)} />}
-      {admin && <PayrollExport data={data} locale={auth.locale} />}
+      {admin && scope && <>
+        <AdminPayScopeControls filters={filters} branches={scopeOptions.branches} teachers={scopeOptions.teachers}
+          classes={data.classes.map(c => ({ id: String(c.id), name: String(c.name) }))} locale={auth.locale} invalidFilter={scope.invalidFilter} invalidDates={scope.result.invalidRange && !scope.invalidFilter}
+          onChange={setScope} onReset={() => { const dates = initialPayDates(data, '', bangkokToday()); setScope({ ...dates, branch: '', teacherId: '', classId: '' }); }} />
+        {!invalidScope && <><dl className="admin-pay-summary" aria-live="polite">
+          <div><dt>{adminCopy.approvedPayable}</dt><dd>{money.format(scope.result.payableAmount)}</dd></div>
+          <div><dt>{adminCopy.awaiting}</dt><dd>{scope.awaitingCount}</dd></div>
+          <div><dt>{adminCopy.excluded}</dt><dd>{scope.excludedCount}</dd></div>
+        </dl><p className="ops-muted">{adminCopy.excludedHelp}</p></>}
+        {scope.undatedCount > 0 && <p className="ops-flag">{adminCopy.undatedHelp.replace('{count}', String(scope.undatedCount))}</p>}
+        <PayrollExport data={scope.data} locale={auth.locale} prepared={{ result: scope.result, label: scopeLabel,
+          blocked: scope.invalidFilter ? adminCopy.invalidFilter : undefined,
+          filename: payrollFilename(scope.result).replace('.csv', scopeSuffix ? `_${scopeSuffix}.csv` : '.csv') }} />
+      </>}
       <h2>{reportCopy.reports}</h2>
-      <p className="ops-muted">{reportCopy.payScope}</p>
-      <div className="report-tools">
+      <p className="ops-muted">{admin ? adminCopy.scopedReports : reportCopy.payScope}</p>
+      {!admin && <div className="report-tools">
         <label>{copy.classLabel}<select value={classFilter} onChange={e => setClassFilter(e.target.value)}><option value="">{reportCopy.allClasses}</option>{groups.filter(g => g.id).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
         <label>{reportCopy.reportStatus}<select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(statusLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
-      </div>
-      {filteredGroups.length === 0 && <p className="ops-muted">{reportCopy.noReports}</p>}
+      </div>}
+      {filteredGroups.length === 0 && <p className="ops-muted">{invalidScope ? adminCopy.unavailableTotal : admin ? adminCopy.empty : reportCopy.noReports}</p>}
       <div className="report-groups">
         {filteredGroups.map(group => <details key={group.id} className="report-group">
           <summary>{group.name || reportCopy.historyClass}<span>{group.reports.length} {reportCopy.reportsCount}</span></summary>
@@ -123,20 +163,22 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
       {admin && (
         <>
           {/* 7.6: hidden while the school's pay-lock switch is off (shadow pay); the server refuses locks then anyway. */}
-          {payLocksShown(data.ops_settings) && <details className="ops-panel">
+          {payLocksShown(data.ops_settings) && !canLock && <p className="ops-muted">{adminCopy.lockScope}</p>}
+          {payLocksShown(data.ops_settings) && canLock && <details className="ops-panel">
             <summary>{copy.lockPeriod}</summary>
             <form className="ops-inline" onSubmit={(e) => {
               e.preventDefault();
               const date = String(new FormData(e.currentTarget).get('date'));
               void run(() => rpc('lock_pay_period', { p_date: date }));
             }}>
-              <label>{copy.lockDate}<input type="date" name="date" required /></label>
+              <label>{copy.lockDate}<input type="date" name="date" required value={filters.start} readOnly /></label>
               <button>{copy.lock}</button>
             </form>
           </details>}
           <h2>{copy.payouts}</h2>
+          {!canShowPayouts && <p className="ops-muted">{adminCopy.payoutScope}</p>}
           <ul className="ops-sessions">
-            {data.payouts.map((p) => <li key={p.id}><div><strong>{name(p.teacher_id)}</strong><span>{copy.period}: {p.period_start}</span></div><span>{money.format(p.amount)} · {p.log_count}</span></li>)}
+            {(canShowPayouts ? data.payouts.filter(p => p.period_start === period?.start && (!filters.teacherId || p.teacher_id === filters.teacherId)) : []).map((p) => <li key={p.id}><div><strong>{name(p.teacher_id)}</strong><span>{copy.period}: {p.period_start}</span></div><span>{money.format(p.amount)} · {p.log_count}</span></li>)}
           </ul>
         </>
       )}
