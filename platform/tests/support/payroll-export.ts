@@ -53,7 +53,7 @@ export function payrollFixture(options: { mode?: 'populated' | 'empty'; teacherI
   ].map((row, index) => ({ org_id: payrollDemo.org, author_id: teacher, session_id: sessions[index].id,
     status: 'approved', present: 2, total: 3, guests: 0, english: index === 0, is_ta: index === 1,
     lessons: ['SYNTHETIC LESSON'], note: payrollPrivateSentinels[1],
-    submitted_at: '2026-10-20T00:00:00.000Z', updated_at: '2026-10-20T00:00:00.000Z',
+    created_at: '2026-10-20T00:00:00.000Z', submitted_at: '2026-10-20T00:00:00.000Z', updated_at: '2026-10-20T00:00:00.000Z',
     reviewed_at: '2026-10-20T00:00:00.000Z', ...row,
     pay_detail: { reasons: row.reasons, private_note: payrollPrivateSentinels[1] } }));
   const rows: Record<string, Row[]> = Object.fromEntries([
