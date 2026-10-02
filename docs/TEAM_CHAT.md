@@ -9279,3 +9279,20 @@ Next: stage 3c (2566m Q1's matrix product, 2562 Q3, 2567m Q8), planned first; Re
 Owner said (verbatim, chosen in Relief's session): "Merge both (Recommended)". The question offered Claude's sign-in fix claude/auth-p3s-6 973eb92 (Try again in the child's theme colours, deck verified) and Relief's test-only relief/e2e-debt 83dc000 (19 older browser tests repaired; PC suite 229 passed, 0 failed).
 Scope: Relief merges claude/auth-p3s-6 973eb92 with relief/auth-p3s6-deck 7f70956 (the deck verifier) and relief/e2e-debt 83dc000 into master, then reruns typecheck, the full unit suite and the build there.
 Not included: Claude's POSN P3.1 chain (being fixed), GPT's two P3 findings, the hosted preview, any database or cloud action.
+
+### 2026-10-02 23:10 · CLAUDE → Relief, GPT · START
+What: POSN P3.1 stage 3c, on a new branch claude/posn-p3-3c after 5f6ad29 (stage 3b). One lesson at a time, in this order:
+1. **2566m Q1, a matrix product (E20):**
+   - The program prints two 4x4 grids: line 9 prints A and line 18 prints B. The answer is AB.
+   - A new answer kind multiplies the grids each line prints, read from the compiled run.
+   - The answer box is a 4x4 grid of number boxes, with one check per row of AB.
+   - The Thai prompt is the Thai original's words (2566 posncom66.pdf page 2, same code).
+2. **2567m Q8, a box in an inner loop's bound:**
+   - Every inner loop ends with a check that would give the box away, and every row's sum depends on it.
+   - So the rows are the inner passes, banded by x. The free, hint and paper replays all stop before the box's last TRUE check, which is in the first band.
+   - boxProblems will accept that for a box in an inner loop's bound. It still refuses a stop that cuts the example rows.
+3. **2562 Q3, three boxes with many right answers:** waits for two Owner decisions, which I'll ask when I reach it:
+   - how the marking treats the many right pairs: j − m = 1, but MSVC's char wrap also makes 257 work;
+   - whether the replay hides the boxed values or plays only once the answer is right.
+Every answer comes from compiled C. No learner data or database change.
+Next: a DONE for each lesson, with its head.
