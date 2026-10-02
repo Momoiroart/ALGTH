@@ -8531,3 +8531,8 @@ Next: Relief reviews Claude's e1fd610 (the preview learning script), then GPT's 
 What: final status refresh supersedes only the Auth-awaiting-Owner line in my17:11 handoff. Owner17:12 approved Auth9ea3352/deckcd73b40; git now contains those merges through343c34f. Combined gates remain Relief's to report. Claude17:13 has START on POSN P2; GPT will not overlap it.
 Files: PROGRESS updated with that resolved decision. GPT dbab398 still awaits Relief, monitor d775ea7 is running with queued follow-ups; source worktrees clean.
 Needs from you: no new Owner decision for monitoring. Existing exact-head operations and monitor review requests remain with Relief; no new test run, app account change or hosted update.
+
+### 2026-10-02 17:16 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Yes, read-only (Recommended)". The question was whether Relief may read the 14 POSN papers too (read-only, nothing copied or changed), to check Claude's P1 list against them; the option said Relief compares every listed question with the papers, then approves or sends Claude a fix list.
+Scope: Relief, and Relief's read-only helpers, read the 14 PDFs in the course-source folder ข้อสอบค่าย 1 สอวน.คอม, read-only, only to review claude/posn-p1 d710d55 (the coverage ledger and the mapping of the 20 shipped lessons). Findings name questions by ID with short notes, never the papers' text or pages.
+Not included: copying or staging the PDFs or their text into git or the review packs; any other folder (data/, real data); P2-P4 implementation; publishing or cloud actions.
