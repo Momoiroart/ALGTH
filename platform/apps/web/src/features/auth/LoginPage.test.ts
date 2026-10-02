@@ -42,4 +42,15 @@ describe('the login page', () => {
     expect(html).toContain(`aria-label="${authEn.show}" aria-pressed="false"`);
     expect(html).not.toContain(authEn.hide);
   });
+  it('keeps an empty live region for the offline sign-out notice from the start; its text is set after mount, so it is announced (Relief 2 Oct 01:39 P3 #4)', () => {
+    // A server render runs no effects: the region is there and empty in both cases. The browser deck shows the text.
+    for (const state of [{ signOutNotice: 'offline' }, {}]) {
+      const html = render(state as never);
+      expect(html).toContain('<p class="auth-notice" role="status"></p>');
+      expect(html).not.toContain(authEn.signedOutOffline);
+    }
+  });
+  it('sends an admin who also teaches to the admin space', () => {
+    expect(render({ session, profile: profile(false), roles: ['admin', 'teacher'] } as never)).toBe('<test-navigate>/admin</test-navigate>');
+  });
 });

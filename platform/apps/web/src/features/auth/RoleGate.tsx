@@ -38,5 +38,5 @@ function Blocked({ title, body, switcher = false }: { title: string; body: strin
   const [failed, setFailed] = useState(false); const [busy, setBusy] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, [title]);
-  return <section className="auth-state"><h1 ref={heading} tabIndex={-1}>{title}</h1><p>{body}</p>{switcher && <RoleSwitcher/>}<button disabled={busy} onClick={async () => { setBusy(true); setFailed(false); try { await auth.signOut(); } catch { setFailed(true); } finally { setBusy(false); } }}>{t.signOut}</button>{failed && <p role="alert">{t.network}</p>}</section>;
+  return <section className="auth-state"><h1 ref={heading} tabIndex={-1}>{title}</h1><p>{body}</p>{switcher && <RoleSwitcher/>}<button disabled={busy} onClick={async () => { setBusy(true); setFailed(false); try { await auth.signOut(); } catch { setFailed(true); } finally { setBusy(false); } }}>{t.signOut}</button>{failed && <p role="alert">{t.signOutRetry}</p>}</section>;
 }
