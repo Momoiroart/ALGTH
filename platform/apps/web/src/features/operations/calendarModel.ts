@@ -107,10 +107,11 @@ export function canChangeSessionType(session: Row, report: 'submitted' | 'approv
 
 /**
  * R-M (MIGRATION_PLAN 7.4): a teacher may move their own scheduled meeting while no report of it is submitted or
- * approved (move_my_session, migration 20260930100000). `report` as for canChangeSession: unknown keeps it closed.
+ * approved. Extras use withdrawal/recreation, never the regular seven-day move path.
+ * `report` as for canChangeSession: unknown keeps it closed.
  */
 export function canMoveMySession(session: Row, userId: string | undefined, report: 'submitted' | 'approved' | null | undefined): boolean {
-  return session.status === 'scheduled' && typeof userId === 'string' && session.teacher_id === userId && report === null;
+  return session.status === 'scheduled' && !session.unscheduled && typeof userId === 'string' && session.teacher_id === userId && report === null;
 }
 
 /**

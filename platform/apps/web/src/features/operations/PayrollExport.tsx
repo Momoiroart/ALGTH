@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router';
 import type { OpsData } from './useOps';
 import { bangkokToday, payPeriodFor, downloadText, formatBangkok } from './domain';
 import { buildPayrollExport, canDownloadPayroll, payrollCSV, payrollFilename, type PayrollExportResult } from './payrollExportModel';
@@ -25,9 +26,9 @@ export function PayrollExport({ data, locale, prepared }: { data: OpsData; local
     <p id="payroll-error" className={error ? 'ops-flag' : undefined} role={error ? 'alert' : undefined}>{error}</p>
     {!prepared?.blocked && !result.invalidRange && !result.issueCount && result.unpricedReports.length > 0 &&
       <ul className="payroll-unpriced-meetings" aria-label={copy.unpricedMeetings}>{result.unpricedReports.map(report => <li key={report.reportId}>
-        <a href={payReportHref({ id: report.reportId }, { id: report.sessionId, class_id: report.classId, starts_at: report.startsAt })}>
+        <Link to={payReportHref({ id: report.reportId }, { id: report.sessionId, class_id: report.classId, starts_at: report.startsAt })}>
           <strong>{report.className || report.classId}</strong><span>{formatBangkok(report.startsAt, locale)}</span>
-        </a><p>{report.missingCourse ? copy.missingCourseHelp : copy.rateHelp}</p>
+        </Link><p>{report.missingCourse ? copy.missingCourseHelp : copy.rateHelp}</p>
       </li>)}</ul>}
     {!prepared && <div className="payroll-export-dates">
       <label htmlFor="payroll-start">{copy.from}<input id="payroll-start" type="date" value={dates.start}

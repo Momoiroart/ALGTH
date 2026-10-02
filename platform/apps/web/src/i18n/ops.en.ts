@@ -119,7 +119,7 @@ export const opsEn = {
   pupilsRegion: 'Pupils',
   errors: {
     sessionNotEnded: 'This meeting has not ended yet. Your draft can be saved; submit or approve after the scheduled end.',
-    unpricedPeriod: 'Resolve the unpriced reports before closing this period. Open Pay to check the listed meetings.',
+    unpricedPeriod: 'Resolve the unpriced reports before closing this period. Check the listed meetings.',
     denied: 'You do not have permission for this. Nothing was saved.',
     invalid: 'Some details are not valid. Check the fields and try again.',
     duplicate: 'That already exists, for example the same class code. Nothing was saved.',

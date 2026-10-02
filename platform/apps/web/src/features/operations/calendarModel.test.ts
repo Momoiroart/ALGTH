@@ -213,6 +213,7 @@ describe('R-M: a teacher moves their own meeting (MIGRATION_PLAN 7.4)', () => {
     expect(canMoveMySession(mine, 't2', null)).toBe(false);
     expect(canMoveMySession(mine, undefined, null)).toBe(false);
     expect(canMoveMySession({ ...mine, status: 'cancelled' }, 't1', null)).toBe(false);
+    expect(canMoveMySession({ ...mine, unscheduled: true }, 't1', null)).toBe(false);
   });
   it('keeps Starts within 7 days of the start, and not before the cutover line when it is known', () => {
     expect(moveMineRange(mine.starts_at, undefined)).toEqual({ min: '2026-10-01T10:00', max: '2026-10-15T10:00' });

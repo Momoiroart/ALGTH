@@ -127,7 +127,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
             </div>
           </div>
           {extraCreated && <div className="report-notice">
-            <p role="status">{reportCopy.extraScheduled} {formatBangkok(extraCreated.starts_at, auth.locale)}{' '}
+            <p role="status">{reportCopy.extraScheduled} <strong>{extraCreated.class_name || className(extraCreated.class_id)}</strong> · {formatBangkok(extraCreated.starts_at, auth.locale)}{' '}
               <Link to={admin ? '/admin/calendar' : '/teach/calendar'}>{reportCopy.extraViewCalendar}</Link></p>
             <ExtraWithdrawal key={extraCreated.id} sessionId={extraCreated.id} copy={reportCopy} run={run}
               available={canWithdrawExtra(data.sessions.find(s => s.id === extraCreated.id) ?? extraCreated, me, teacher,
@@ -374,6 +374,7 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
   const payTemplate = sessions.filter(s => s.class_id === classId && !s.unscheduled).sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
   const noPayTemplate = mode === 'new' || (!!classId && hasNoPayTemplate(payTemplate));
   const today = bangkokDay(Date.now());
+  const defaultUnavailable = purpose === 'schedule' && !!defaultClass && !classes.some(c => c.id === defaultClass);
   const minDate = purpose === 'schedule' ? today : `${MIN_CALENDAR_MONTH}-01`;
   const maxDate = today < `${MAX_CALENDAR_MONTH}-31` ? today : `${MAX_CALENDAR_MONTH}-31`;
   useEffect(() => {
@@ -382,7 +383,7 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
       setError(''); setErrorField('');
       if (!initialized.current) {
         setMode(classes.length ? 'existing' : 'new');
-        setClassId(classes.some(c => c.id === defaultClass) ? defaultClass : classes[0]?.id ?? '');
+        setClassId(classes.some(c => c.id === defaultClass) ? defaultClass : purpose === 'schedule' ? '' : classes[0]?.id ?? '');
         setName(''); setDate(purpose === 'schedule' ? today : isValidCalendarMonth(defaultDay.slice(0, 7)) && defaultDay <= maxDate ? defaultDay : maxDate);
         setTime(purpose === 'schedule' ? nextExtraTime() : '10:00'); setMinutes('90'); setRoomId('');
         setError(''); setErrorField(''); initialized.current = true;
@@ -442,7 +443,7 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
       }, undefined, { showFailureMessage: false });
       // A committed create must not be repeated if its follow-up read fails.
       // Keep the returned ID selected until the operations data recovers.
-      if (created?.id) { initialized.current = false; onCreated(created); }
+      if (created?.id) { initialized.current = false; onCreated({ ...created, class_name: mode === 'new' ? trimmed : classes.find(c => c.id === classId)?.name }); }
       else {
         const message = urgentClassError(serverError, copy);
         const field = serverError?.message === 'Invalid class name' ? 'class-name' : serverError?.message === 'Class access denied' ? 'class' : serverError?.message === 'Room unavailable' ? 'room' : '';
@@ -463,6 +464,7 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
           <label data-selected={mode === 'new' || undefined}><input type="radio" name="class-mode" value="new" checked={mode === 'new'} onChange={() => changeMode('new')} />{copy.customNew}</label>
         </fieldset>
         {classes.length === 0 && <p id="report-no-current-classes" className="ops-muted report-custom-help">{copy.customNoClasses}</p>}
+        {defaultUnavailable && <p className="report-notice report-custom-help">{copy.extraChooseActive}</p>}
         {mode === 'existing'
           ? <div className="ops-field report-class-field"><label htmlFor="report-custom-class">{copy.customClass}</label><select id="report-custom-class" name="class" required disabled={busy} value={classes.some(c => c.id === classId) ? classId : ''} onChange={e => { setClassId(e.target.value); clearFieldError('class'); }} {...errorProps('class')}><option value="" disabled>{copy.classPrompt}</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>{fieldError('class')}</div>
           : <div className="ops-field report-class-field"><label htmlFor="report-custom-class-name">{copy.customName}</label><input id="report-custom-class-name" name="class-name" required maxLength={120} value={name} disabled={busy} onChange={e => { setName(e.target.value); clearFieldError('class-name'); }} {...errorProps('class-name')} />{fieldError('class-name')}</div>}

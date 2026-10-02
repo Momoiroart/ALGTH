@@ -1,5 +1,19 @@
 import { payPeriodFor } from './domain';
-import type { Row } from './useOps';
+import type { OpsData, Row } from './useOps';
+
+/** Match the recovery RPC across every report on the meeting, not only this card. */
+export function canSetSessionPayCourses(data: OpsData, session: Row | undefined, actor: string | undefined): boolean {
+  if (!actor || !session || session.pay_kind !== 'regular' || session.status !== 'scheduled' || session.teacher_id === actor) return false;
+  const reports = data.teaching_logs.filter(log => log.session_id === session.id);
+  if (reports.some(log => log.author_id === actor || log.status === 'imported'
+    || (log.status === 'approved' && (!Array.isArray(log.pay_detail?.reasons)
+      || log.pay_detail.reasons.length !== 1 || log.pay_detail.reasons[0] !== 'no-rate')))) return false;
+  const start = Date.parse(session.starts_at);
+  if (!Number.isFinite(start)) return false;
+  const period = payPeriodFor(new Date(start + 7 * 3600_000).toISOString().slice(0, 10));
+  return !data.payouts.some(payout => payout.period_start === period.start
+    && (payout.teacher_id === session.teacher_id || reports.some(log => log.author_id === payout.teacher_id)));
+}
 
 export const payReportId = (logId: string) => `pay-report-${logId}`;
 

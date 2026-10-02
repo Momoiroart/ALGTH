@@ -50,6 +50,7 @@ it.each(locales)('requires confirmation and permits keeping the meeting without 
   expect(rpc).not.toHaveBeenCalled();
   await press(copy.withdrawKeep);
   expect(button(copy.withdraw)).not.toBeNull(); expect(button(copy.withdrawConfirm)).toBeNull();
+  expect(dom.document.activeElement === button(copy.withdraw)).toBe(true);
   expect(props.run).not.toHaveBeenCalled(); expect(props.onWithdrawn).not.toHaveBeenCalled();
 });
 

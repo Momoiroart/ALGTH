@@ -1,5 +1,6 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PayrollExport } from './PayrollExport';
 import type { OpsData } from './useOps';
@@ -20,7 +21,7 @@ const fixture = (unpriced: boolean): OpsData => ({
 function render(data: OpsData, locale: 'en' | 'th') {
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-10-08T05:00:00Z'));
-  return renderToStaticMarkup(createElement(PayrollExport, { data, locale }));
+  return renderToStaticMarkup(createElement(MemoryRouter, { children: createElement(PayrollExport, { data, locale }) }));
 }
 afterEach(() => vi.useRealTimers());
 
@@ -29,7 +30,7 @@ it.each(['en', 'th'] as const)('names an unresolved meeting and links directly t
   expect(html).toContain('class="payroll-unpriced-meetings"');
   expect(html).toContain('Synthetic class');
   expect(html).toContain('href="/admin/pay?from=2026-10-01&amp;to=2026-10-15&amp;class=class&amp;report=report#pay-report-report"');
-  expect(html).toContain(locale === 'en' ? 'Assign the course for pay, then recalculate.' : 'กำหนดหลักสูตรสำหรับค่าแรง แล้วคำนวณใหม่');
+  expect(html).toContain(locale === 'en' ? 'Use “Set course for pay”, then “Recalculate pay”.' : 'กด “กำหนดคอร์สสำหรับค่าสอน” แล้วกด “คำนวณค่าสอนใหม่”');
   expect(html).toContain('10:00');
 });
 

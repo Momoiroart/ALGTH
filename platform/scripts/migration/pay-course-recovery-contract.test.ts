@@ -20,6 +20,11 @@ const ordered = (source: string, steps: string[]) => {
 };
 
 describe('pay course recovery migration contract (static, not DB evidence)', () => {
+  it('prevents extras using the regular teacher move path before any move write', () => {
+    const source = definition('move_my_session');
+    expect(source).toContain("if s.unscheduled then raise exception 'Extra meetings cannot be moved' using errcode='42501'; end if;");
+    ordered(source, ['for update', 'if s.unscheduled', 'update public.sessions set starts_at=']);
+  });
   it('adds an authenticated-only admin RPC without changing the report/payment RPC contract', () => {
     expect(recovery()).toContain('p_session uuid,p_course_levels text[],p_reason text) returns jsonb');
     expect(recovery()).toContain('security definer set search_path=pg_catalog');
@@ -65,7 +70,9 @@ describe('pay course recovery migration contract (static, not DB evidence)', () 
     expect(source).toContain('l.author_id=p.teacher_id');
     expect(source).toContain("s.pay_kind<>'regular'");
     expect(source).toContain("l.status='imported'");
-    expect(source).not.toMatch(/l\.status\s*(?:<>|!=)\s*'approved'/);
+    expect(source).toContain("l.status='approved'");
+    expect(source).toContain("l.pay_detail->'reasons' is distinct from '[\"no-rate\"]'::jsonb");
+    ordered(source, ["pg_advisory_xact_lock(hashtextextended(org::text||':'||period.start_date::text,0))", "'Only unpriced approved reports can change pay courses'", 'update public.sessions set']);
   });
 
   it('writes only course levels and an explicit audited reason, leaving repricing separate', () => {

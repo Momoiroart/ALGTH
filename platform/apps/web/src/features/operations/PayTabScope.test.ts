@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PayTab } from './PayTab';
 import type { OpsData } from './useOps';
+import { adminPayEn } from '../../i18n/adminPay.en';
+import { adminPayTh } from '../../i18n/adminPay.th';
 
 const auth = vi.hoisted(() => ({ locale: 'en' as 'en' | 'th', roles: ['admin'], session: { user: { id: 'admin' } } }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => auth }));
@@ -50,6 +52,9 @@ describe.each(['en', 'th'] as const)('integrated admin pay scope (%s)', locale =
     for (const id of ['a', 'b', 'c']) expect(html).toContain(`report-${id}-marker`);
     expect(html).toContain('600.00');
     expect(html).toContain('name="date"');
+    const payouts = html.match(/<ul class="ops-sessions">([\s\S]*?)<\/ul>/)?.[1] ?? '';
+    expect(payouts).toContain('Synthetic Teacher A'); expect(payouts).toContain('400.00');
+    expect(payouts).toContain('2026-10-01');
     expect(html).not.toContain('900.00');
   });
   it('fails closed on unknown filters instead of silently exporting all teachers', () => {
@@ -65,6 +70,9 @@ describe.each(['en', 'th'] as const)('integrated admin pay scope (%s)', locale =
     expect(html).not.toContain('name="date"');
     const payouts = html.match(/<ul class="ops-sessions">([\s\S]*?)<\/ul>/)?.[1] ?? '';
     expect(payouts).not.toContain('Synthetic Teacher A');
+    expect(payouts).not.toContain('<li');
+    const copy = locale === 'en' ? adminPayEn : adminPayTh;
+    expect(html).toContain(copy.payoutScope); expect(html).toContain(copy.lockScope);
   });
   it('keeps an unresolved-price period open with an explicit reason', () => {
     auth.locale = locale;
@@ -77,20 +85,27 @@ describe.each(['en', 'th'] as const)('integrated admin pay scope (%s)', locale =
   it.each(['draft', 'submitted', 'approved'])('offers pay course assignment for a %s report and opens the linked report group', status => {
     auth.locale = locale;
     const fixture = data();
+    fixture.payouts = [];
     fixture.sessions[0].pay_kind = 'regular'; fixture.teaching_logs[0].status = status;
+    if (status === 'approved') fixture.teaching_logs[0].pay_detail = { reasons: ['no-rate'] };
     const html = render('?class=samyan&report=a', true, fixture);
     expect(html).toContain('class="pay-course-open"');
     expect(html).toContain('class="report-group" open=""');
     expect(html).toContain('id="pay-report-a" tabindex="-1"');
   });
-  it.each(['self-author', 'self-teacher', 'imported', 'cancelled', 'IL'])('does not offer course assignment for %s', kind => {
+  it.each(['self-author', 'self-teacher', 'imported', 'cancelled', 'IL', 'priced', 'other-reason', 'paid-author', 'paid-teacher', 'other-priced-report'])('does not offer course assignment for %s', kind => {
     auth.locale = locale;
-    const fixture = data(); fixture.sessions[0].pay_kind = 'regular';
+    const fixture = data(); fixture.sessions[0].pay_kind = 'regular'; fixture.payouts = [];
+    fixture.teaching_logs[0].pay_detail = { reasons: ['no-rate'] };
     if (kind === 'self-author') fixture.teaching_logs[0].author_id = 'admin';
     else if (kind === 'self-teacher') fixture.sessions[0].teacher_id = 'admin';
     else if (kind === 'imported') fixture.teaching_logs[0].status = 'imported';
     else if (kind === 'cancelled') fixture.sessions[0].status = 'cancelled';
-    else fixture.sessions[0].pay_kind = 'IL';
+    else if (kind === 'IL') fixture.sessions[0].pay_kind = 'IL';
+    else if (kind === 'priced') fixture.teaching_logs[0].pay_detail = { reasons: [] };
+    else if (kind === 'other-reason') fixture.teaching_logs[0].pay_detail = { reasons: ['no-rate', 'no-attendance'] };
+    else if (kind === 'other-priced-report') fixture.teaching_logs.push({ ...fixture.teaching_logs[0], id: 'assistant', author_id: 'other', pay_detail: { reasons: [] } });
+    else fixture.payouts.push({ id: 'paid', period_start: '2026-10-01', teacher_id: kind === 'paid-author' ? 'a' : 'b' });
     expect(render('', true, fixture)).not.toContain('class="pay-course-open"');
   });
 });

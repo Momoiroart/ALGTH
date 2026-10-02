@@ -18,7 +18,7 @@ import { scopeAdminPay, payScopeOptions, initialPayDates, UNASSIGNED_BRANCH } fr
 import { adminPayEn } from '../../i18n/adminPay.en';
 import { adminPayTh } from '../../i18n/adminPay.th';
 import { payrollFilename } from './payrollExportModel';
-import { payReportId } from './payRecoveryModel';
+import { canSetSessionPayCourses, payReportId } from './payRecoveryModel';
 import { SessionPayCourseDialog } from './SessionPayCourseDialog';
 import { payCourseEn } from '../../i18n/payCourse.en';
 import { payCourseTh } from '../../i18n/payCourse.th';
@@ -139,11 +139,12 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
             {(log.english || log.is_ta) && <p>{[log.english && copy.english, log.is_ta && copy.ta].filter(Boolean).join(' / ')}</p>}
             <p className="ops-muted">{copy.note}: {log.note || reportCopy.noNote}</p>
             {log.review_reason && <p className="ops-flag">{copy.reason}: {log.review_reason}</p>}
-            {admin && session?.pay_kind === 'regular' && session.status === 'scheduled' && log.status !== 'imported'
-              && log.author_id !== auth.session?.user.id && session.teacher_id !== auth.session?.user.id && <button type="button" className="pay-course-open"
+            {admin && <div className="pay-report-actions">
+            {session && canSetSessionPayCourses(data, session, auth.session?.user.id) && <button type="button" className="pay-course-open"
               onClick={event => { event.currentTarget.focus(); setAssigningCourse({ session, context: `${group.name} · ${name(log.author_id)} · ${formatBangkok(session.starts_at, auth.locale)}` }); }}>{courseCopy.action}</button>}
-            {admin && log.status === 'approved' && session && log.author_id !== auth.session?.user.id && <button type="button" className="pay-correction-open"
+            {log.status === 'approved' && session && log.author_id !== auth.session?.user.id && <button type="button" className="pay-correction-open"
               onClick={event => { event.currentTarget.focus(); setCorrecting({ log, context: `${group.name} · ${name(log.author_id)} · ${formatBangkok(session.starts_at, auth.locale)}` }); }}>{correctionCopy.action}</button>}
+            </div>}
             {admin && data.audit_log.some(a => a.action === 'teaching_log.pay_recalculated' && a.entity_id === log.id) && <details className="pay-correction-history">
               <summary>{correctionCopy.history}</summary><p className="ops-muted">{correctionCopy.auditNote}</p>
               <ol>{data.audit_log.filter(a => a.action === 'teaching_log.pay_recalculated' && a.entity_id === log.id).map(a => <li key={a.id}>

@@ -16,6 +16,7 @@ export function ExtraWithdrawal({ sessionId, available, disabled = false, copy, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const pending = useRef(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   const errorElement = useRef<HTMLParagraphElement>(null);
   const id = useId();
   useEffect(() => { if (error) errorElement.current?.focus(); }, [error]);
@@ -42,11 +43,11 @@ export function ExtraWithdrawal({ sessionId, available, disabled = false, copy, 
     {available && <>
       {armed && <p id={`${id}-help`} className="ops-muted">{copy.withdrawHelp}</p>}
       <div className="ops-toolbar">
-        <button type="button" className="report-withdraw" disabled={disabled || busy}
+        <button ref={trigger} type="button" className="report-withdraw" disabled={disabled || busy}
           aria-describedby={armed ? `${id}-help` : undefined} onClick={() => void withdraw()}>
           {busy ? copy.withdrawBusy : armed ? copy.withdrawConfirm : copy.withdraw}
         </button>
-        {armed && <button type="button" disabled={busy} onClick={() => setArmed(false)}>{copy.withdrawKeep}</button>}
+        {armed && <button type="button" disabled={busy} onClick={() => { setArmed(false); trigger.current?.focus(); }}>{copy.withdrawKeep}</button>}
       </div>
     </>}
     {error && <p id={`${id}-error`} ref={errorElement} className="ops-flag" role="alert" tabIndex={-1}>{error}</p>}

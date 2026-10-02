@@ -77,3 +77,7 @@
 .report-comments-review > summary { min-height: 44px; padding: 10px 0; box-sizing: border-box; cursor: pointer; }
 .report-comments-review ul { margin: 6px 0 0; padding-left: 18px; }
 .report-comments-review li { overflow-wrap: anywhere; }
+
+/* Separate adjacent recovery actions; let long Thai labels wrap on phones. */
+.pay-report-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 639px) { .pay-report-actions > button { width: 100%; } }
