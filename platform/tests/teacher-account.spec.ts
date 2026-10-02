@@ -20,6 +20,11 @@ test('admin creates a teacher and the new login works',async({page},info)=>{
     await panel.getByRole('button',{name:'Clear login details'}).click();await expect(panel.locator('code')).toHaveCount(0);
     await page.locator('.account-signout').click();await page.locator('.auth-kind button').nth(1).click();
     await page.locator('#login-identifier').fill(email);await page.locator('#login-password').fill(password);await page.locator('form .auth-primary').click();
+    // Since C4 a new staff account starts on its card password: choose a new one first, then the teacher home.
+    await page.waitForURL(/\/account\/password$/);
+    await page.locator('#current-password').fill(password);await page.locator('#new-password').fill('Synthetic-browser-river-lamp');await page.locator('#confirm-password').fill('Synthetic-browser-river-lamp');
+    await page.locator('.staff-password-actions .auth-primary').click();await expect(page.locator('.staff-password-done[role=status]')).toBeVisible();
+    await page.getByRole('button',{name:'Continue'}).click();
     await page.waitForURL(/\/teach$/);await expect(page.locator('.ops-task')).toHaveCount(4);await expect(page.locator('.role-switch')).toHaveCount(0);
   }finally{if(createdId){runLocalSql(`delete from auth.refresh_tokens where user_id='${createdId}';delete from auth.users where id='${createdId}';`)}}
 });

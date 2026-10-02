@@ -392,7 +392,7 @@ for (const locale of ['en','th'] as const) {
     await expect(page).toHaveURL(/\/account\/password$/);
     await expect(page.getByRole('heading',{level:1})).toHaveText(copy.forced);
     await expect(page.getByRole('heading',{level:1})).toBeFocused(); // the page announces itself when it opens
-    await expect(page.getByLabel(copy.card)).toBeVisible();
+    await expect(page.getByLabel(copy.card, { exact: true })).toBeVisible(); // not the eye button that shows it
     await expect(page.locator('.app-navigation')).toHaveCount(0);
     await expect(page.locator('.account-password')).toHaveCount(0);
     await expect(page.locator('.auth-role-switcher')).toHaveCount(0); // its links would only lead back here
@@ -434,7 +434,7 @@ for (const locale of ['en','th'] as const) {
     await link.click(); await expect(page).toHaveURL(/\/account\/password$/);
     await expect(page.getByRole('heading',{level:1})).toHaveText(copy.voluntary);
     await expect(page.getByRole('heading',{level:1})).toBeFocused();
-    await expect(page.getByLabel(copy.current)).toBeVisible();
+    await expect(page.getByLabel(copy.current, { exact: true })).toBeVisible();
     await accessible(page);
     await page.getByRole('link',{name:copy.cancel}).click(); await expect(page).toHaveURL(/\/teach$/);
     await link.click();
@@ -464,7 +464,9 @@ test('en staff first sign-in: a lost reply is confirmed by the next Save, with n
   const chosen = `Teacher-${slot}-lost-reply`;
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   const save = () => page.locator('.staff-password-actions .auth-primary').click();
-  const audit = (action: string) => readLocalSql(`select count(*) from public.audit_log where action='${action}' and entity_id='${teacher.id}'`);
+  // The fixture teacher's id is reused across runs and the audit log keeps every run, so count this run's rows only.
+  const since = readLocalSql('select clock_timestamp()');
+  const audit = (action: string) => readLocalSql(`select count(*) from public.audit_log where action='${action}' and entity_id='${teacher.id}' and created_at >= '${since}'::timestamptz`);
 
   await signIn(page,teacher.email,true,'en',seedPassword);
   await expect(page).toHaveURL(/\/account\/password$/);

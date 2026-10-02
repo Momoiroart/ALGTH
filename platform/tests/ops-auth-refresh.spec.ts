@@ -57,7 +57,8 @@ async function focusRefresh(page: Page, teacher: string, duringRefresh: () => Pr
     const parsed = new URL(url);
     return parsed.pathname === '/rest/v1/profiles'
       && parsed.searchParams.get('id') === `eq.${teacher}`
-      && parsed.searchParams.get('select') === 'id,org_id,display_name,locale,status';
+      // C4 reads must_change_password too (and the older column list on a backend without it).
+      && ['id,org_id,display_name,locale,status,must_change_password', 'id,org_id,display_name,locale,status'].includes(parsed.searchParams.get('select') ?? '');
   };
   const handler = async (route: Route) => {
     if (!matches(route.request().url())) { await route.continue(); return; }
