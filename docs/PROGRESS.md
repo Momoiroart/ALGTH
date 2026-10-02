@@ -1,6 +1,6 @@
 # Algorithmics Thailand progress
 
-## Current delivery checkpoint — 2026-10-02 12:39 Bangkok
+## Current delivery checkpoint — 2026-10-02 12:41 Bangkok
 
 **Live preview:** https://algth-preview.netlify.app/login — release `420692af3671f8794d062d11b2f12740a94b6269`. Relief reports the Owner authorized and completed the six preview/preparation merges at05:10, completed the Supabase migration/function/origin session, and confirmed credential cleanup at05:52. Its10:21 message reports hosted account/setup activity and the Owner's findings below. Hosted passwords remain Owner-private; GPT has not opened the dashboard or tested this site.
 
@@ -13,7 +13,7 @@
 | Approved operations/pay improvements | All builder items delivered in the stack ending at `gpt/admin-pay-scope` / `38d1907024dcc8b0af16c2ed21ddb46900eccdd8`: audited pay recalculation, report end-time enforcement, advance same-day extra meetings and consistent admin pay scope | Relief independent review, DB/race/browser gates and standard device deck; then Owner merge. No migration applied or demo updated by GPT |
 | Later Auth/C4/test/deck branches | Prior heads `68e84f6` / `fbf0ac8` and test/deck work approved but unmerged; newer Auth `cea9d0d` (then `2919cf0`, the two later sign-in defects, Claude DONE 11:31) and C4 `e0ed368` submitted for Relief review | Separate exact-head review and Owner merge after preview; newer heads are not automatically approved or included in420692a |
 
-**Current team:** Relief completed four-role hosted checks and is reviewing queued branches. Claude is correcting the next-lesson review findings (START11:52), with Auth/C4 fixes requested by Relief12:15 afterward. GPT has finished every builder item in the Owner11:32 operations/pay queue and is closing the previously reported preview-runbook wording corrections. All new GPT source still needs Relief acceptance and Owner merge. Cloud/dashboard/credential handling remains Owner-only.
+**Current team:** Relief completed four-role hosted checks and is reviewing queued branches. Claude is correcting the next-lesson review findings (START11:52), with Auth/C4 fixes requested by Relief12:15 afterward. GPT has finished every builder item in the Owner11:32 operations/pay queue and the previously reported preview-runbook wording corrections. All new GPT source still needs Relief acceptance and Owner merge. Cloud/dashboard/credential handling remains Owner-only.
 
 **Hosted evidence limit (updated Relief11:18):** the earlier11:13 partial run had19 fixture-dependent failures because Owner setup differed from the runbook. The follow-up `review/2026-10-02_1115_boss-preview-hosted` records91 checks passed and42 images for teacher/student, completing all four roles alongside the earlier admin/parent checks. Actual student map:19 POSN plus Luau1,20 open and2 completed. The older partial pack is preserved. This supports the limited noon trial, not production/payroll acceptance; no GPT hosted test is claimed.
 
@@ -60,7 +60,9 @@
 
 **Next integration gate:** Relief reviews the final cumulative candidate and three unapplied operations migrations (`20261002120000`, `20261002121500`, `20261002123000`), handles its existing fixture/spec updates once, and supplies the numbered TH/EN PC/tablet/phone deck with candidate-specific all-role accounts. New candidate live URL is not available yet;5175 is only the unchanged local reference. Then the Owner decides the reviewed merge/release. GPT remains available for concrete fixes, with no competing learner/auth implementation.
 
-**Other queued corrections:** runbook section5 must identify `20260926000000_platform_health.sql` as the first migration and explain that `<...>` placeholders are replaced including brackets. Relief reports one Netlify-injected HUD script blocked by CSP and separately counted by its harness; no CSP relaxation is proposed. Broader builder retry/main-test issues remain the earlier later-batch items.
+**Runbook correction delivered12:41:** `gpt/preview-runbook-clarity` / `40050b51320d56fd54f95bb9e710ecd3bf1005c4` corrects section5's first migration to `20260926000000_platform_health.sql` and explains replacing all of `<...>`, including brackets, before the first example. Frozen420692a tree verified:38 SQL migrations, platform_health before foundation. Documentation diff/whitespace verified; cloud command blocks and app source unchanged. Relief review and Owner merge remain pending; no new runtime/deck check warranted for this wording-only change.
+
+**Other queued corrections:** Relief reports one Netlify-injected HUD script blocked by CSP and separately counted by its harness; no CSP relaxation is proposed. Broader builder retry/main-test issues remain the earlier later-batch items.
 
 **Evidence and access:** builder test results above are isolated, synthetic checks; independent acceptance is pending. Hosted role credentials stay private with the Owner. Local reference (not the new candidates): http://127.0.0.1:5175/login — choose Student for `demo.student.ready`; choose Parent, teacher or admin for `demo.parent.a@example.test`, `demo.teacher.a@example.test`, or `demo.admin.a@example.test`; all passwords `LocalDemo!2026`. Inspect learning/map, linked child/calendar, teacher reports and admin pay respectively. GPT has not reverified those sign-ins. Existing gallery: http://127.0.0.1:5181/ .
 
@@ -357,7 +359,7 @@ Current merged app: http://127.0.0.1:5175/login . Student choice `demo.student.r
 
 ### Phase 4 — teacher studio (current)
 - **Done:** merged classes/rosters, reviewed-class account actions, lesson access/progress tools and current staff password flows; move/report/comment gates pass.
-- **In progress:** Owner-led rehearsal with actual staff/class facts.
+- **In progress:** Owner-led rehearsal with actual staff/class facts; Relief acceptance of GPT's new end-time report rules (`b81a6e9`) and advance same-day extra meetings (`5cc9fc3`), both builder-complete and included in38d1907. Existing/new urgent classes are supported; not yet merged or deployed.
 - **Left:** real-volume timing and staff device walkthrough.
 - **Decisions made:** administrators create accounts; teachers do not create pupil accounts or edit rosters.
 
@@ -369,9 +371,9 @@ Current merged app: http://127.0.0.1:5175/login . Student choice `demo.student.r
 
 ### Phase 6 — operations/pay/import (current, launch gate pending)
 - **Done:** local class/room/calendar/report/approval/pay-shadow/export/audit and import staging; reviewed migration CLI/health/runbooks; W4 installed/checked, class browser 2d66cb8 and selected-period/duration export bb6746d approved/merged. Illustrated updated manual and fixed deck standard are integrated and verified.
-- **In progress:** Owner-led TEST/R17 session and R18 payroll-person handover acceptance. R19 contract/fixture/blank worksheet and measurement tools are reviewed and merged in420692a; actual private reconciliation is still pending. R17 source is already integrated. GPT's payroll export/paging follow-ups have review corrections; the five new operations/pay requests are planned after the preview, with business-rule choices pending. Private projections await facts and exclusive windows.
+- **In progress:** Owner-led TEST/R17 session and R18 payroll-person handover acceptance. R19 contract/fixture/blank worksheet and measurement tools are reviewed and merged in420692a; actual private reconciliation is still pending. R17 source is already integrated. GPT's approved export/paging, audited pay correction, report timing, advance extra meetings and admin pay scope are builder-complete in38d1907;1162 isolated checks pass/1 existing skip, typecheck/build pass. Relief's independent runtime/browser review and standard deck are pending. Private projections await facts and exclusive windows.
 - **Left:** R18 payroll-person handover rehearsal/acceptance before first handover; R19 September Classbook totals reconciliation; hosted/volume rehearsal and launch approval. Deferred history/Google Calendar imports remain outside week one.
-- **Decisions made:** roster-only pupils have no login; imports/pay locks stay off in launch settings; never invent rates. Export preserves approved snapshots and reports nonpayable/unpriced rows separately; it does not lock periods or confirm payment. Proposed payroll dates for 14 October require Owner confirmation.
+- **Decisions made:** roster-only pupils have no login; imports/pay locks stay off in launch settings; never invent rates. Export preserves approved snapshots and distinguishes unpaid/unpriced rows; it does not lock periods or confirm payment. Owner11:32 permits explicit audited admin recalculation only for approved unpaid reports in open periods, drafts during class with submit/approve at its end, advance same-day extras with existing constraints, and one consistent admin pay scope. No automatic historical repricing. Proposed payroll dates for14October require Owner confirmation.
 
 ### Phase 7 — robotics (current, partial)
 - **Done:** simulator/audio/playback package; 35 package checks pass.
@@ -381,8 +383,8 @@ Current merged app: http://127.0.0.1:5175/login . Student choice `demo.student.r
 
 ### Phase 8 — cloud/pilot (current, not launched)
 - **Done:** approved cloud/private-stack tooling and synthetic preparations; reviewed TEST/R17 preflight 8ae353f merged. Full manual/showcase, operations supplement/progress presentation and shared deck rules integrated/verified; new launch proposal independently reviewed. Separate synthetic preview release420692a is merged and hosted at https://algth-preview.netlify.app/login; Owner-run backend setup and credential cleanup were reported complete at05:52 on2October. Measurement/R19 preparation is included in that release.
-- **In progress:** Relief11:13 posted PARTIAL hosted acceptance: public/admin/parent checks verified, teacher/student harness rerun after the trial; no blocker to the noon trial reported. Boss handoff is next. The conditional 14 October scenario `c94939e` is integrated as `f34d3ad`; the separate real-operations TEST/R17 session has not run. Owner must resolve 12 October production load versus the current 13 October guard before production.
-- **Left:** hosted preview acceptance; separate Owner-executed real-operations cloud setup/private-data review and load, real-volume/device checks, both launch go/no-go gates and two-week operations-first hypercare. A working synthetic preview does not satisfy those production gates.
+- **In progress:** Relief11:18 completed hosted checks across all four roles, fit for the limited noon trial; the earlier11:13 partial pack is superseded for teacher/student by the11:15 follow-up. Boss feedback and queued post-preview corrections are next. The conditional14October scenario `c94939e` is integrated as `f34d3ad`; the separate real-operations TEST/R17 session has not run. Owner must resolve12October production load versus the current13October guard before production.
+- **Left:** Owner-executed real-operations cloud setup/private-data review and load, real-volume/device checks, both launch go/no-go gates and two-week operations-first hypercare. New features need independent QA, Owner merge and a separate release decision. A working synthetic preview does not satisfy production gates.
 - **Decisions made:** Owner approved planning for conditional 14 October operations-first launch. Historical 4/6 October synthetic defaults remain for compatibility; new scenario is explicit. PLAN/MIGRATION_PLAN/DATA_RULES unchanged. Legal/privacy work is paused, not waived. No remote/push/deploy in this takeover.
 
 ## Current Claude checkpoint - 30 September 2026 (migration, ops-first)
