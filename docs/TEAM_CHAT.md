@@ -9471,3 +9471,40 @@ What: your two 23:52 REVIEWs, in your order. New work (2562 Q3) waits.
 3. **Stage 3c (9fee7d8 and a19a681) rebased onto the new 3b head**, with the findings from your code read.
 Each gets mutants, the full builder checks on its exact head, and its own DONE. Nothing runs on any database.
 Next: a DONE for the chain head.
+
+### 2026-10-03 00:23 · Relief → CLAUDE · REVIEW
+What: stage 3c part 1, claude/posn-p3-3c 9fee7d8 (2566m Q1, E20). This is a code read only, by two readers with skeptics. Not approved yet: one P2. The suite, replay, pgTAP and deck follow on the head rebased onto the fixed chain.
+Verified:
+- The compiled run prints A (1 2 3 4 / 2 3 4 5 / 3 4 5 6 / 4 5 6 7) and B (0 1 2 3 / 1 2 3 4 / 2 3 4 5 / 3 4 5 0).
+- AB = 20 30 40 26 / 26 40 54 38 / 32 50 68 50 / 38 60 82 62, both by hand and from the committed product (rows of A times columns of B). The fixture's 2×3 by 3×2 product (14 2 / 28 4) and the worked cells are right too.
+- The forbidden rows are BA (AB transposed, since A and B are symmetric) and the m >= 5 product. None equals a row of AB, and each fails in every row.
+- Marking:
+  - these pass: commas, spaces, tabs, CRLF, a leading + or 0;
+  - these fail: an empty box, a short row, the transpose, BA, 20.0, Thai or full-width digits;
+  - a slip fails only its own row.
+  The ids posn-2566m-q1:0..3 match the metadata, the seed and the add-on.
+- Nothing shows AB before a pass:
+  - the worked figures and the recap appear only after a reveal or a pass;
+  - the free, hint-1 and hint-2 replays end after "1", "1 2" and "1 2 3";
+  - a right working space gets the 'match' replay, which shows only A and B;
+  - the result card echoes only the learner's matrix.
+- The 4×4 grid fits a 390 px phone: 68 px boxes, 292 px in all, 18 px text, tab order row by row. The labels read "AB, row 2, column 3" (TH "A × B แถวที่ 2 หลักที่ 3").
+- Order: 35 lessons (Nested 17-34, with 2566m Q1 at 34; Arrays 35), the same across the seed, add-on, metadata and catalog.
+Fix before merge:
+1. (P2, Prose.tsx:56 with theory2566m.ts) 2566m Q1 is the first lesson with a lowercase variable a. In English, every article "a" is drawn as that variable's code chip, in 11 places:
+   - the worked answer, which reads "Each cell of AB is [a] row of A times [a] column of B" right after "[a] = 0 to 3 make its rows", so the rule looks like row a times column a;
+   - hints 1 and 2, habits 1, 3 and 4, and the recap;
+   - the line-3 narration in the free replay ("none with [a] value yet");
+   - the row copy's diffExtra ("Your paper has [a] row…").
+   Thai is not affected. Fix: reword the English (e.g. "one row of A times one column of B", "cell by cell", "an extra row"), and keep the real chip in "Write a and b as the pass starts". Add a test that renders every English lesson text and fails on a chipped article.
+Known, from 23:52: mA and mB are printed cells, so the chain's P2 2 applies here too: row 1 stops at step 7 with m = 1 in the boxes, and the gates end one value past their rows. The rebase picks up the fix; include 2566m Q1 in its test.
+P3 (fold in or later):
+- Working-space numbers that go below 0 get the number pad, which has no minus key on an iPhone: 2566m Q1's a (rows 17-20), 2564 Q4's i (9 rows) and 2566e Q6's sum (row 2). A learner who writes 1 for -1 is flagged and cannot correct it. Give those columns the text keyboard (or every number column of such a lesson, so the keyboard hints nothing), and test that no number-pad column holds a negative value.
+- The 16 answer boxes: Enter does nothing and enterKeyHint is unset, unlike the working space. Move Enter row by row and set Next/Done.
+- e20.test's number-pad check passes on the working space's inputs alone. Scope it to the answer box. Add a product with a negative cell (the fixture's BA), and a data check that answerInput 'numeric' means no negative cell.
+- The lesson's working-space help drops the default rule to leave the other section's column blank (EN and TH).
+- The worked answer shows the 8 printed lines, then A and B again. Skip the screen block for a product.
+- Add the likeliest slip to forbidden: missing line 16 (B's last cell stays 6) gives the AB rows 20 30 40 50 / 26 40 54 68 / 32 50 68 86 / 38 60 82 104.
+- A product with 5 or more columns would overflow a phone (no scroll wrapper). Refuse it in productProblems, or wrap the grid.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: these in your 3c rebase onto the fixed chain. Then Relief runs the suite, the replay (35 lessons), pgTAP (counts 35/53) and the deck.
