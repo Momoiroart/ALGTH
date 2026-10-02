@@ -222,7 +222,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               <p>{fill(t.sheet, { paper: lesson.paper.name[locale], number: lesson.number, questions: lesson.paper.questions })}</p>
               <span className="trace-chip">{points}</span>
             </div>
-            <h2 id={`${id}-question`}>{lesson.number}. {lesson.prompt[locale]} ({points})</h2>
+            {/* Prose: a prompt may name code or sets (2566m Q4's "set A"), which Thai shows as code. */}
+            <h2 id={`${id}-question`}>{lesson.number}. <Prose text={lesson.prompt[locale]}/> ({points})</h2>
             <p className="trace-instruction">{t.instruction}</p>
           </header>
           <div className="trace-code">

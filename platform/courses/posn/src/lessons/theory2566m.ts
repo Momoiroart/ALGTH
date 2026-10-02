@@ -165,7 +165,7 @@ const q6Table: TraceTable = {
 };
 
 export const posn2566mq6: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q6', module: 'posn-loops', order: 10, time: 20,
+  format: 'trace', id: 'posn-2566m-q6', module: 'posn-loops', order: 11, time: 20,
   title: c('POSN 2566 midterm (unofficial translation) · Question 6: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 6: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 6, points: 4,
   prompt: c('Find the output of this program.', 'จงหาผลลัพธ์ของโปรแกรมนี้ (แปลจากโจทย์ฉบับภาษาอังกฤษ)'),
@@ -275,7 +275,7 @@ const q5Table: TraceTable = {
 };
 
 export const posn2566mq5: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q5', module: 'posn-nested-loops', order: 17, time: 25,
+  format: 'trace', id: 'posn-2566m-q5', module: 'posn-nested-loops', order: 19, time: 25,
   title: c('POSN 2566 midterm (unofficial translation) · Question 5: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 5: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 5, points: 5,
   // The paper's own words: "5. Find the output of the following program (5 points)".
@@ -394,4 +394,126 @@ export const posn2566mq5: TraceLesson = {
   forbidden: ['B  G  L  Q  V  [', 'A  B  C  D  E'],
   starter: serializeWorksheet(emptyWorksheet(q5Table)),
   trace: () => import('../traces/posn-2566m-q5.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// ---- Question 4 --------------------------------------------------------------------------------------------------
+// Page 5, question 4 (3 points for 4.1-4.3 together). The paper is set in a monospaced font, so the indentation is
+// copied exactly as printed (measured on the page image): 4 / 7 / 11 / 4 / 4 / 4 / 8 / 11 / 4 / 2 spaces. Must equal
+// exams/posn-2566m-q4.display.txt (test). The answers are sets (E16): A = the letters line 6 prints, B = line 11's.
+// Evidence: MSVC 19.51, 146 steps, stdout "H K N Q T W Z \nG L Q V " (no new line at the end).
+// The Thai original (2566 posncom66.pdf, page 5) has the same code with other indents; the Thai prompt quotes its words,
+// and its third part reads (A ∩ B) ∪ B where this paper has (B ∩ A) ∪ B: the same set.
+// Rows (E15 + E3): the two for loops take turns (line 4, then line 9), one row for each pass where the if is true:
+// line 5 for x = 6, 9 … 24 (7 rows), then line 10 for x = 5, 10, 15, 20 (4 rows). x is the checked x; the 'out'
+// columns hold the letter each row prints, so the paper replay never prints a letter the paper lacks. No quiz stop:
+// the only value a row writes is the loop's own x++.
+const q4Table: TraceTable = {
+  round: { line: 4, hl: 'x<25', var: 'x' },
+  then: [{ line: 9, hl: 'x<25', var: 'x' }],
+  rowsWhen: [{ line: 5, hl: '(x%3)==0' }, { line: 10, hl: '(x%5)==0' }],
+  columns: [
+    { id: 'x', var: 'x', line: 5, code: 'x', at: 'start', guide: '' },
+    { id: 'a', var: '', line: 6, code: 'printf("%c ",\'B\'+x);', at: 'out', loops: [0], guide: "'B'+x" },
+    // No faint formula: row 2 is the first loop's, where this column stays blank.
+    { id: 'b', var: '', line: 11, code: 'printf("%c ",\'B\'+x);', at: 'out', loops: [1], guide: '' },
+  ],
+  // 11 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 3, maxRows: 16,
+};
+
+export const posn2566mq4: TraceLesson = {
+  format: 'trace', id: 'posn-2566m-q4', module: 'posn-loops', order: 10, time: 20,
+  title: c('POSN 2566 midterm (unofficial translation) · Question 4: sets of printed letters', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 4: เซตของตัวอักษรที่พิมพ์'),
+  paper: theory2566m, number: 4, points: 3,
+  // EN = this paper's own words; TH = the Thai original's words (not our translation).
+  prompt: c('If set A represents characters printed from line 6, and set B represents characters printed from line 11. Find:',
+    'ถ้าหาก A คือเซตของสมาชิกของผลลัพธ์ที่พิมพ์ในบรรทัดที่ 6 และ B คือเซตของผลลัพธ์ของสมาชิกที่พิมพ์ในบรรทัดที่ 11 จงหาค่าของ'),
+  citation: c('theory2566m-unofficial.pdf · page 5 · question 4', 'theory2566m-unofficial.pdf · หน้า 5 · ข้อ 4'),
+  source: c(
+    'Question 4 from an unofficial English translation of the POSN Bangkok-centre camp 1 midterm, academic year 2023 (theory2566m-unofficial.pdf, page 5). It is not an official POSN paper. The Thai prompt is the Thai original’s own words (2566 posncom66.pdf, page 5), whose third part reads (A ∩ B) ∪ B, the same set. The code is shown as printed. The answer and every replayed value come from this C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.',
+    'โจทย์ข้อ 4 จากข้อสอบกลางค่าย 1 ศูนย์ สอวน. กรุงเทพฯ ปีการศึกษา 2566 ฉบับแปลภาษาอังกฤษที่ไม่เป็นทางการ (theory2566m-unofficial.pdf หน้า 5) ฉบับนี้ไม่ใช่ข้อสอบทางการของ สอวน. โจทย์ภาษาไทยใช้ถ้อยคำของต้นฉบับภาษาไทย (2566 posncom66.pdf หน้า 5) ซึ่งเขียนส่วนที่สามเป็น (A ∩ B) ∪ B ได้เซตเดียวกัน โค้ดแสดงตามต้นฉบับ คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น',
+  ),
+  code: [
+    '#include <stdio.h>',
+    'char ch = \'A\';',
+    'int main(void) {',
+    '    for(int x = 4; x<25; x++){',
+    '       if((x%3)==0)',
+    '           printf("%c ",\'B\'+x);',
+    '    }',
+    '    printf("\\n");',
+    '    for(int x = 3; x<25; x++){',
+    '        if((x%5)==0)',
+    '           printf("%c ",\'B\'+x);',
+    '    }',
+    '  return 0;',
+    '}',
+  ].join('\n'),
+  spacing: 'edges-free', answerInput: 'text',
+  // The paper's parts, as printed (4.2 uses an en dash).
+  answer: {
+    kind: 'sets',
+    sets: [{ name: 'A', line: 6 }, { name: 'B', line: 11 }],
+    parts: [{ label: '4.1', expr: 'A ∩ B' }, { label: '4.2', expr: 'B – A' }, { label: '4.3', expr: '(B ∩ A) ∪ B' }],
+  },
+  table: q4Table,
+  // The loops hold the rows (table.round and table.then); each row check is an if whose then-line prints.
+  conditions: [
+    { line: 5, hl: '(x%3)==0', role: 'if', then: 6 },
+    { line: 10, hl: '(x%5)==0', role: 'if', then: 11 },
+  ],
+  quiz: [],
+  hints: [
+    c('Line 6 runs only when line 5 is true, that is when x divides by 3, and it prints the character \'B\'+x: \'B\'+1 is \'C\', so \'B\'+6 is \'H\'. Line 11 does the same for the x that line 10 lets through, when x divides by 5. List the letters each line prints: those are the sets A and B, each letter written once.',
+      'บรรทัด 6 ทำงานเฉพาะเมื่อบรรทัด 5 เป็นจริง คือเมื่อ x หารด้วย 3 ลงตัว และพิมพ์ตัวอักษร \'B\'+x โดย \'B\'+1 คือ \'C\' ดังนั้น \'B\'+6 คือ \'H\' บรรทัด 11 ทำแบบเดียวกันกับ x ที่บรรทัด 10 ปล่อยผ่าน คือเมื่อ x หารด้วย 5 ลงตัว {learner}ลองเขียนตัวอักษรที่แต่ละบรรทัดพิมพ์ นั่นคือเซต A และ B โดยเขียนแต่ละตัวครั้งเดียว'),
+    c('The first loop starts at x = 4 and the second at x = 3, and both stop before 25, so the last x is 24. A ∩ B keeps the letters that are in both sets, B – A keeps the letters of B that are not in A, and (B ∩ A) ∪ B joins B ∩ A to B: look at what B ∩ A can add to B.',
+      'ลูปแรกเริ่มที่ x = 4 ลูปที่สองเริ่มที่ x = 3 และทั้งสองลูปหยุดก่อน 25 x ค่าสุดท้ายจึงเป็น 24 ส่วน A ∩ B เก็บตัวอักษรที่อยู่ในทั้งสองเซต B – A เก็บตัวอักษรของ B ที่ไม่อยู่ใน A และ (B ∩ A) ∪ B รวม B ∩ A เข้ากับ B ลองดูว่า B ∩ A เพิ่มอะไรให้ B ได้บ้าง'),
+  ],
+  // The x lists are pinned to the trace in lessons.test.ts.
+  worked: c(
+    'Line 6 prints \'B\'+x for x = 6, 9, 12, 15, 18, 21 and 24, and line 11 for x = 5, 10, 15 and 20, so A = {setA} and B = {setB}. Only x = 15 is in both lists, so 4.1 A ∩ B = {part1}, and 4.2 B – A = {part2}. 4.3: B ∩ A is already inside B, so (B ∩ A) ∪ B = B = {part3}. The char ch on line 2 is never used.',
+    'บรรทัด 6 พิมพ์ \'B\'+x เมื่อ x = 6, 9, 12, 15, 18, 21 และ 24 ส่วนบรรทัด 11 พิมพ์เมื่อ x = 5, 10, 15 และ 20 ดังนั้น A = {setA} และ B = {setB} มีแค่ x = 15 ที่อยู่ในทั้งสองรายการ ข้อ 4.1 A ∩ B = {part1} และข้อ 4.2 B – A = {part2} ข้อ 4.3: B ∩ A อยู่ใน B อยู่แล้ว (B ∩ A) ∪ B จึงเท่ากับ B = {part3} ส่วนตัวแปร ch ในบรรทัด 2 ไม่ได้ถูกใช้เลย',
+  ),
+  habits: [
+    c('char ch = \'A\'; on line 2 makes a variable the program never uses: on a paper, an unused line can be a distractor.',
+      'char ch = \'A\'; ในบรรทัด 2 สร้างตัวแปรที่โปรแกรมไม่ได้ใช้เลย ในข้อสอบ บรรทัดที่ไม่ได้ใช้อาจเป็นตัวหลอก'),
+    c('\'B\'+x adds x to the code of \'B\': \'B\'+1 is \'C\' and \'B\'+6 is \'H\'. %c prints that character.',
+      '\'B\'+x คือการบวก x เข้ากับรหัสของ \'B\' เช่น \'B\'+1 คือ \'C\' และ \'B\'+6 คือ \'H\' แล้ว %c ก็พิมพ์ตัวอักขระนั้น'),
+    c('Each for on lines 4 and 9 makes its own x, for that loop alone: the second loop starts a new x at 3.',
+      'ลูป for ในบรรทัด 4 และ 9 ต่างก็สร้าง x ของตัวเองไว้ใช้เฉพาะในลูปนั้น ลูปที่สองจึงเริ่ม x ตัวใหม่ที่ 3'),
+    c('A set keeps each element once and has no order: {Q, G} and {G, Q} are the same set.',
+      'เซตเก็บสมาชิกแต่ละตัวครั้งเดียวและไม่มีลำดับ {Q, G} กับ {G, Q} จึงเป็นเซตเดียวกัน'),
+    c('B – A keeps what is in B but not in A. (B ∩ A) ∪ B is always B, because B ∩ A is part of B.',
+      'B – A เก็บสมาชิกที่อยู่ใน B แต่ไม่อยู่ใน A ส่วน (B ∩ A) ∪ B เท่ากับ B เสมอ เพราะ B ∩ A เป็นส่วนหนึ่งของ B'),
+  ],
+  recap: {
+    did: c('You answered a camp 1 midterm question about sets by hand, then checked every printed letter against the computer’s recorded trace.',
+      'ตอบโจทย์ข้อสอบกลางค่าย 1 เรื่องเซตด้วยมือ แล้วตรวจตัวอักษรทุกตัวที่พิมพ์กับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('Line 6 printed A = {setA}, and line 11 printed B = {setB}. Only the letter for x = 15 is in both.',
+      'บรรทัด 6 พิมพ์ A = {setA} และบรรทัด 11 พิมพ์ B = {setB} มีแค่ตัวอักษรของ x = 15 ที่อยู่ในทั้งสองเซต'),
+    bigIdea: c('Turn printed output into sets: each letter once, in any order. Then ∩, – and ∪ work on the letters, not on the lines.',
+      'เปลี่ยนสิ่งที่พิมพ์ออกมาให้เป็นเซต: ตัวอักษรแต่ละตัวครั้งเดียว เรียงลำดับอย่างไรก็ได้ จากนั้น ∩ – และ ∪ จึงทำงานกับตัวอักษร ไม่ใช่กับบรรทัด'),
+    tryAtHome: c('On paper, change (x%5) on line 10 to (x%4) and find A ∩ B again. Ask someone at home to check your sets with you.',
+      'บนกระดาษ ลองเปลี่ยน (x%5) ในบรรทัด 10 เป็น (x%4) แล้วหา A ∩ B ใหม่ ชวนคนที่บ้านช่วยตรวจเซตด้วยกัน'),
+  },
+  notePrompt: c('Why is (B ∩ A) ∪ B the same set as B?', 'ทำไม (B ∩ A) ∪ B จึงเป็นเซตเดียวกับ B? {learner}ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  narration: {
+    // The only decl step is line 2 (each for's int x is an init step).
+    decl: c('Line 2: char ch = \'A\'; makes a box ch that holds \'A\' before main starts. The program never uses it.',
+      'บรรทัด 2: char ch = \'A\'; สร้างกล่อง ch ที่มีค่า \'A\' ก่อน main เริ่มทำงาน โปรแกรมไม่ได้ใช้กล่องนี้เลย'),
+  },
+  lineNotes: {
+    // Thai notes start with a word: a leading symbol would run into the line number before it.
+    6: c('A letter and a space: this letter belongs to set A.', 'ตัวอักษรหนึ่งตัวกับช่องว่าง ตัวอักษรนี้อยู่ในเซต A'),
+    8: c('A new line between the two sets of letters.', 'ขึ้นบรรทัดใหม่ระหว่างตัวอักษรสองชุด'),
+    11: c('A letter and a space: this letter belongs to set B.', 'ตัวอักษรหนึ่งตัวกับช่องว่าง ตัวอักษรนี้อยู่ในเซต B'),
+  },
+  // Each is a part's set under a misreading compiled with MSVC 19.51 (scratch variants, not shipped): 'B'+x read as
+  // 'A'+x -> {P}, {F, K, U}, {F, K, P, U}; x<=25 -> {G, L, V, [}, {G, L, Q, V, [}; line 10 read as (x%3)==0 -> {E},
+  // {E, H, K, N, Q, T, W, Z} (its A ∩ B is A itself, a true fact the worked answer states, so it is not listed). Both
+  // loops from 4 changes no part.
+  forbidden: ['{P}', '{F, K, U}', '{F, K, P, U}', '{G, L, V, [}', '{G, L, Q, V, [}', '{E}', '{E, H, K, N, Q, T, W, Z}'],
+  starter: serializeWorksheet(emptyWorksheet(q4Table)),
+  trace: () => import('../traces/posn-2566m-q4.trace.json').then(module => module.default as CompiledTrace),
 };

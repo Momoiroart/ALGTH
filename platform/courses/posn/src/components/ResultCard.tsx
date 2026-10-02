@@ -59,7 +59,8 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
         {checks.map(check => (
           <li key={check.label} data-passed={check.passed || undefined}>
             {check.passed ? <Check size={18} strokeWidth={3} aria-hidden="true"/> : <X size={18} strokeWidth={3} aria-hidden="true"/>}
-            <span>{check.label}: <strong>{check.passed ? t.right : t.notYetShort}</strong></span>
+            {/* Prose: a sets part's label names the sets ("4.1 A ∩ B"), which Thai shows as code. */}
+            <span><Prose text={check.label}/>: <strong>{check.passed ? t.right : t.notYetShort}</strong></span>
           </li>
         ))}
       </ul>

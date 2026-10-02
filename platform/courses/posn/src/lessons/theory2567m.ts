@@ -166,7 +166,7 @@ const q7Table: TraceTable = {
 };
 
 export const posn2567mq7: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q7', module: 'posn-nested-loops', order: 18, time: 20,
+  format: 'trace', id: 'posn-2567m-q7', module: 'posn-nested-loops', order: 20, time: 20,
   title: c('POSN 2567 practice paper (unofficial) · Question 7: find the output', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2567m, number: 7, points: 2,
   // TH = the paper's words ("ถ้าหากรันโปรแกรมต่อไปนี้ (2 คะแนน)" … "ผลการรันโปรแกรม คือ", then the answer line "sum ……").
@@ -271,4 +271,137 @@ export const posn2567mq7: TraceLesson = {
   forbidden: ['810', '825', '108', '855', '717', '985', '958', '170', '402', '782'],
   starter: serializeWorksheet(emptyWorksheet(q7Table)),
   trace: () => import('../traces/posn-2567m-q7.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// ---- Question 6 --------------------------------------------------------------------------------------------------
+// Page 5, question 6 (3 points). Monospace font: indents 4 / 4 / 8 / 8 / 8 / 12 / 8 / 12 / 4 / 4 / 4 / 4 / 8 / 8 / 8 /
+// 12 / 8 / 12 / 4 / 4 spaces for lines 14-33, measured on the page image; the format "%c  " has two spaces. Printed line
+// numbers 8-34; line 12 is empty. Must equal exams/posn-2567m-q6.display.txt (test). The answer is a set (E16):
+// A = the letters line 16 prints, B = line 26's; the paper asks for A ∩ B.
+// Evidence: MSVC 19.51, 226 steps, stdout "A  D  E  E  F  I  G  J  K  K  L  O  M  P  Q  Q  \nZ  W  V  V  U  R  T  Q  P  P  O
+// L  N  K  J  J  " (no new line at the end).
+// Rows (E15): the two for loops take turns (line 14, then line 24), one row per pass: 16 + 16 = 32. The 'out' columns
+// hold the letter each pass prints (ch1 or ch2 BEFORE that pass changes it), so the paper replay never prints a letter
+// the paper lacks. Two example rows (x = 4, 5), so the quiz can sit in row 3 (x = 6), the first pass where both ifs
+// are true.
+const q6Table: TraceTable = {
+  round: { line: 14, hl: 'x < 20', var: 'x' },
+  then: [{ line: 24, hl: 'x < 20', var: 'x' }],
+  columns: [
+    { id: 'x', var: 'x', line: 14, code: 'x', at: 'start', guide: 'x++' },
+    // No faint formula: the letter is the point of the question.
+    { id: 'a', var: '', line: 16, code: 'printf("%c  ",ch1);', at: 'out', loops: [0], guide: '' },
+    { id: 'b', var: '', line: 26, code: 'printf("%c  ",ch2);', at: 'out', loops: [1], guide: '' },
+  ],
+  // 32 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 2, startRows: 4, maxRows: 40,
+};
+
+export const posn2567mq6: TraceLesson = {
+  format: 'trace', id: 'posn-2567m-q6', module: 'posn-loops', order: 12, time: 20,
+  title: c('POSN 2567 practice paper (unofficial) · Question 6: letters in both sets', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 6: ตัวอักษรที่อยู่ในทั้งสองเซต'),
+  paper: theory2567m, number: 6, points: 3,
+  // TH = the paper's words ("ถ้าหากทดลองรันโปรแกรมต่อไปนี้ (3 คะแนน)" … "มีค่าเท่ากับ ……"); EN = our translation.
+  prompt: c('Suppose the following program is run. If set A is the characters printed on line 16 and set B the characters printed on line 26, what is A ∩ B?',
+    'ถ้าหากทดลองรันโปรแกรมต่อไปนี้ ถ้าหากเซต A คือ ผลลัพธ์การพิมพ์ตัวอักษรในบรรทัดที่ 16 และเซต B คือ ผลลัพธ์การพิมพ์ตัวอักษรในบรรทัดที่ 26 อยากทราบว่าค่าของ A ∩ B มีค่าเท่ากับ …'),
+  citation: c('theory2567m.pdf · page 5 · question 6', 'theory2567m.pdf · หน้า 5 · ข้อ 6'),
+  source: source(5, 6),
+  firstLine: 8,
+  code: [
+    '#include <stdio.h>',
+    'char ch1 = \'A\';',
+    'char ch2 = \'Z\';',
+    'int x,y;',
+    '',
+    'int main(void) {',
+    '    for(x = 4; x < 20; x++)',
+    '    {',
+    '        printf("%c  ",ch1);',
+    '        ch1 = ch1+1;',
+    '        if ((x%2)==0)',
+    '            ch1 = ch1+2;',
+    '        if ((x%3)==0)',
+    '            ch1 = ch1 - 3;',
+    '    }',
+    '    printf("\\n");',
+    '    for(x = 4; x < 20; x++)',
+    '    {',
+    '        printf("%c  ",ch2);',
+    '        ch2 = ch2-1;',
+    '        if ((x%2)==0)',
+    '            ch2 = ch2-2;',
+    '        if ((x%3)==0)',
+    '            ch2 = ch2 + 3;',
+    '    }',
+    '    return 0;',
+    '}',
+  ].join('\n'),
+  spacing: 'edges-free', answerInput: 'text',
+  answer: { kind: 'sets', sets: [{ name: 'A', line: 16 }, { name: 'B', line: 26 }], parts: [{ label: '', expr: 'A ∩ B' }] },
+  table: q6Table,
+  // The loops hold the rows (table.round and table.then). Checked against the trace: each true if runs its line next.
+  conditions: [
+    { line: 18, hl: '(x%2)==0', role: 'if', then: 19 },
+    { line: 20, hl: '(x%3)==0', role: 'if', then: 21 },
+    { line: 28, hl: '(x%2)==0', role: 'if', then: 29 },
+    { line: 30, hl: '(x%3)==0', role: 'if', then: 31 },
+  ],
+  // Step 23 = line 21 in row 3 (x = 6): lines 17 and 19 have made ch1 'H' (from 'E'), and line 21 takes 3 off: 'E'
+  // again, so the next pass prints E a second time. The free replay stops at step 17 (row 3's check), hint 1 at 25.
+  quiz: [{
+    at: 23, var: 'ch1',
+    prompt: c('x is {x}, so both ifs are true: lines 17 and 19 have made ch1 \'{before}\'. Now line 21 runs: ch1 = ch1 - 3. What will ch1 be?',
+      'x เป็น {x} if ทั้งสองจึงเป็นจริง บรรทัด 17 และ 19 ทำให้ ch1 เป็น \'{before}\' แล้ว ตอนนี้บรรทัด 21 ทำงาน คือ ch1 = ch1 - 3 แล้ว ch1 จะเป็นเท่าไร?'),
+    why: c('Three letters before \'{before}\' is the letter this pass printed: +1, +2 and -3 add up to 0. So whenever x divides by 6, the next pass prints the same letter again.',
+      'ถอยจาก \'{before}\' ไปสามตัวคือตัวอักษรที่การวนครั้งนี้พิมพ์ไป เพราะ +1 +2 และ -3 รวมกันได้ 0 ดังนั้นทุกครั้งที่ x หารด้วย 6 ลงตัว การวนครั้งถัดไปจะพิมพ์ตัวอักษรเดิมซ้ำ'),
+    notYet: c('Not yet. Count back three letters from \'{before}\'.', 'ยังไม่ใช่ ลองนับถอยหลังสามตัวอักษรจาก \'{before}\''),
+  }],
+  hints: [
+    c('Line 16 prints ch1 first, then lines 17 to 21 change it for the next pass: +1 every time, +2 more when x is even, and -3 when x divides by 3. The second loop does the opposite to ch2: -1, then -2 more when x is even, and +3 when x divides by 3. Each loop runs for x = 4 to 19, so each line prints 16 letters.',
+      'บรรทัด 16 พิมพ์ ch1 ก่อน แล้วบรรทัด 17 ถึง 21 จึงเปลี่ยนค่าไว้สำหรับการวนครั้งถัดไป: +1 ทุกครั้ง +2 เพิ่มเมื่อ x เป็นเลขคู่ และ -3 เมื่อ x หารด้วย 3 ลงตัว ลูปที่สองทำกลับกันกับ ch2 คือ -1 แล้ว -2 เพิ่มเมื่อ x เป็นเลขคู่ และ +3 เมื่อ x หารด้วย 3 ลงตัว แต่ละลูปวนเมื่อ x เป็น 4 ถึง 19 แต่ละบรรทัดจึงพิมพ์ 16 ตัวอักษร'),
+    c('When x divides by 6, both ifs are true and the changes cancel out (+1 +2 -3, or -1 -2 +3), so the next pass prints the same letter again. A set keeps each letter once: list the letters line 16 prints and those line 26 prints, then keep the letters that are in both lists.',
+      'เมื่อ x หารด้วย 6 ลงตัว if ทั้งสองเป็นจริงและการเปลี่ยนค่าหักล้างกันพอดี (+1 +2 -3 หรือ -1 -2 +3) การวนครั้งถัดไปจึงพิมพ์ตัวอักษรเดิมซ้ำ เซตเก็บตัวอักษรแต่ละตัวครั้งเดียว {learner}ลองเขียนตัวอักษรที่บรรทัด 16 พิมพ์และที่บรรทัด 26 พิมพ์ แล้วเก็บเฉพาะตัวที่อยู่ในทั้งสองรายการ'),
+  ],
+  worked: c(
+    'Line 16 prints ch1 before lines 17 to 21 change it, so A is every letter ch1 holds at the start of a pass: A = {setA}. Line 26 does the same with ch2, which moves down the alphabet: B = {setB}. The letters in both: A ∩ B = {part1}. When x divides by 6 both ifs are true and the changes cancel out, so the next pass prints the same letter again; a set keeps it once.',
+    'บรรทัด 16 พิมพ์ ch1 ก่อนที่บรรทัด 17 ถึง 21 จะเปลี่ยนค่า A จึงเป็นตัวอักษรทุกตัวที่ ch1 มีตอนเริ่มการวนแต่ละครั้ง: A = {setA} บรรทัด 26 ทำแบบเดียวกันกับ ch2 ซึ่งถอยหลังตามตัวอักษร: B = {setB} ตัวอักษรที่อยู่ในทั้งสองเซตคือ A ∩ B = {part1} เมื่อ x หารด้วย 6 ลงตัว if ทั้งสองเป็นจริงและการเปลี่ยนค่าหักล้างกัน การวนครั้งถัดไปจึงพิมพ์ตัวอักษรเดิมซ้ำ ซึ่งเซตนับเพียงครั้งเดียว',
+  ),
+  habits: [
+    c('char ch1 = \'A\'; and char ch2 = \'Z\'; sit outside main, so they start at \'A\' and \'Z\'; int x,y; start at 0, and y is never used.',
+      'char ch1 = \'A\'; และ char ch2 = \'Z\'; อยู่นอก main จึงเริ่มที่ \'A\' และ \'Z\' ส่วน int x,y; เริ่มที่ 0 และ y ไม่ได้ถูกใช้เลย'),
+    c('A char is a number: ch1 = ch1+2 moves two letters on, and ch2 = ch2-1 moves one letter back.',
+      'ตัวแปร char ก็คือตัวเลข: ch1 = ch1+2 เลื่อนไปข้างหน้าสองตัวอักษร ส่วน ch2 = ch2-1 ถอยหลังหนึ่งตัวอักษร'),
+    c('The printf comes first in each pass: the letter printed is the one from before that pass’s changes.',
+      'คำสั่ง printf อยู่ก่อนในการวนแต่ละครั้ง ตัวอักษรที่พิมพ์จึงเป็นค่าก่อนที่การวนครั้งนั้นจะเปลี่ยน'),
+    c('Two ifs in a row are both checked: when x divides by 6, both changes happen in the same pass.',
+      'if สองตัวที่เขียนต่อกันถูกตรวจทั้งคู่ เมื่อ x หารด้วย 6 ลงตัว การเปลี่ยนค่าทั้งสองแบบจึงเกิดในการวนครั้งเดียวกัน'),
+    c('A set keeps each letter once, in any order, and ∩ keeps only the letters that are in both sets.',
+      'เซตเก็บตัวอักษรแต่ละตัวครั้งเดียว เรียงอย่างไรก็ได้ และ ∩ เก็บเฉพาะตัวที่อยู่ในทั้งสองเซต'),
+  ],
+  recap: {
+    did: c('You answered a camp 1 practice question about sets by hand, then checked every printed letter against the computer’s recorded trace.',
+      'ตอบโจทย์ข้อสอบฝึก สอวน. ค่าย 1 เรื่องเซตด้วยมือ แล้วตรวจตัวอักษรทุกตัวที่พิมพ์กับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('Line 16 printed A = {setA} and line 26 printed B = {setB}, so A ∩ B = {part1}. A letter printed twice counted once.',
+      'บรรทัด 16 พิมพ์ A = {setA} และบรรทัด 26 พิมพ์ B = {setB} ดังนั้น A ∩ B = {part1} ตัวอักษรที่พิมพ์สองครั้งนับเพียงครั้งเดียว'),
+    bigIdea: c('Follow a char like a number, pass by pass, and print it before the changes when printf comes first. Then a set is just the letters, each once.',
+      'ไล่ตัวแปร char เหมือนตัวเลขทีละครั้ง และเมื่อ printf มาก่อน ตัวที่พิมพ์คือค่าก่อนเปลี่ยน จากนั้นเซตก็คือตัวอักษรทั้งหมดโดยนับแต่ละตัวครั้งเดียว'),
+    tryAtHome: c('On paper, change ch1 = ch1 - 3 on line 21 to ch1 = ch1 - 2 and trace the first six passes. Which letter stops repeating? Ask someone at home to check it with you.',
+      'บนกระดาษ ลองเปลี่ยน ch1 = ch1 - 3 ในบรรทัด 21 เป็น ch1 = ch1 - 2 แล้วไล่การวนหกครั้งแรก ตัวอักษรตัวไหนเลิกซ้ำ? ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('Why is the same letter printed twice in a row when x divides by 6?', 'ทำไมตัวอักษรเดิมจึงพิมพ์ซ้ำสองครั้งติดกันเมื่อ x หารด้วย 6 ลงตัว? {learner}ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  // Three decl steps (lines 9, 10 and 11): one narration.decl would replace all three, so the default sentence stays.
+  narration: {},
+  lineNotes: {
+    // Thai notes start with a word: a leading symbol would run into the line number before it.
+    16: c('The letter is printed before this pass changes ch1.', 'ตัวอักษรถูกพิมพ์ก่อนที่การวนครั้งนี้จะเปลี่ยน ch1'),
+    23: c('A new line between the two sets of letters.', 'ขึ้นบรรทัดใหม่ระหว่างตัวอักษรสองชุด'),
+    26: c('The letter is printed before this pass changes ch2.', 'ตัวอักษรถูกพิมพ์ก่อนที่การวนครั้งนี้จะเปลี่ยน ch2'),
+  },
+  // Each is A ∩ B under a misreading compiled with MSVC 19.51 (scratch variants, not shipped): the letter printed after
+  // the changes (also x <= 20) -> {I, J, K, L, O, P, Q, R}; the second if read as else if -> {A, D, E, H, I, J, M, N, Q,
+  // R, S, V, W, Z}; the ifs ignored -> {K, L, M, N, O, P}; ch2's changes read with ch1's signs -> {L, O, Q}.
+  forbidden: ['{I, J, K, L, O, P, Q, R}', '{A, D, E, H, I, J, M, N, Q, R, S, V, W, Z}', '{K, L, M, N, O, P}', '{L, O, Q}'],
+  starter: serializeWorksheet(emptyWorksheet(q6Table)),
+  trace: () => import('../traces/posn-2567m-q6.trace.json').then(module => module.default as CompiledTrace),
 };

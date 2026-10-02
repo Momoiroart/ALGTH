@@ -11,7 +11,7 @@ import { copyFor, type Ctx } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
 import { narrate } from './narrate.ts';
-import { answerFacts } from './sets.ts';
+import { answerChecks, answerFacts, expectedSets, setText } from './sets.ts';
 import { TracePlayground, type TracePlaygroundProps } from './TracePlayground.tsx';
 import {
   codeLines, deriveRounds, fill, hintLimit, isCharVar, lessonLines, lines, outputChecks, paperLimit, replayLimit, serializeWorksheet, show,
@@ -68,6 +68,23 @@ const expected: Record<string, { rows: string[][]; exit: string }> = {
   'posn-2564-q7': {
     rows: (() => { const out: string[][] = []; let ch = 0; for (let x = 1; x <= 100; x++) if (x % 3 === 0 || x % 5 === 0) { const checked = x; x++; ch += x; const added = ch; ch %= 24; out.push([checked, x, added, ch].map(String)); } return out; })(),
     exit: '101',
+  },
+  // P3.1 stage 2b (E15 + E3 + E16): a row where the if is true, loop by loop; the 'out' column of the row's own loop holds
+  // the letter 'B'+x it prints, the other loop's stays blank. The exit is the second loop's FALSE check (x = 25).
+  'posn-2566m-q4': {
+    rows: [...range(25).filter(x => x >= 4 && x % 3 === 0).map(x => [String(x), letter(66 + x), '']),
+      ...range(25).filter(x => x >= 3 && x % 5 === 0).map(x => [String(x), '', letter(66 + x)])],
+    exit: '25',
+  },
+  // P3.1 stage 2b (E15 + E16): a row per pass of each loop; each prints its letter BEFORE the pass changes it.
+  'posn-2567m-q6': {
+    rows: (() => {
+      const out: string[][] = []; let ch1 = 65; let ch2 = 90;
+      for (let x = 4; x < 20; x++) { out.push([String(x), letter(ch1), '']); ch1 += 1; if (x % 2 === 0) ch1 += 2; if (x % 3 === 0) ch1 -= 3; }
+      for (let x = 4; x < 20; x++) { out.push([String(x), '', letter(ch2)]); ch2 -= 1; if (x % 2 === 0) ch2 -= 2; if (x % 3 === 0) ch2 += 3; }
+      return out;
+    })(),
+    exit: '20',
   },
   // P3.1 stage 2 (E15 sequential loops): the four loops in turn, a row per pass; x, y and k only in their own loops'
   // rows, sum at the end of each pass. Line 15 sets sum to 0 before the last loop (what line 12 added is printed, not
@@ -139,12 +156,13 @@ const batch = traceLessons.filter(lesson => lesson.id !== 'posn-2560-q1');
 
 it('the shipped lessons are in the teaching order, each topic module’s lessons together', () => {
   // P2 (2 Oct 2026): the topic modules of the P1 ledger, each easy to hard (modules.test.ts derives this from coverage.ts).
-  // P3.1 adds 2564 Q7 at the end of Loops (difficulty 4), and 2566 end-of-camp Q6 after 2564 Q6 (difficulty 3).
+  // P3.1 adds 2564 Q7 at the end of Loops (difficulty 4), 2566 end-of-camp Q6 after 2564 Q6 (difficulty 3), and the
+  // sets questions 2566m Q4 and 2567m Q6 among the difficulty-3 Loops lessons (year, then number).
   expect(traceLessons.map(lesson => lesson.id)).toEqual([
     'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q7',
-    'posn-2564-q6', 'posn-2566e-q6', 'posn-2566m-q6', 'posn-2564-q7', 'posn-2564-q1', 'posn-2565-q9', 'posn-2562-q8',
-    'posn-2563-q2', 'posn-2565-q1', 'posn-2566m-q5', 'posn-2567m-q7', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2',
-    'posn-2564-q2',
+    'posn-2564-q6', 'posn-2566e-q6', 'posn-2566m-q4', 'posn-2566m-q6', 'posn-2567m-q6', 'posn-2564-q7', 'posn-2564-q1',
+    'posn-2565-q9', 'posn-2562-q8', 'posn-2563-q2', 'posn-2565-q1', 'posn-2566m-q5', 'posn-2567m-q7', 'posn-2560-q4',
+    'posn-2563-q3', 'posn-2565-q2', 'posn-2564-q2',
   ]);
   expect(traceLessons.map(lesson => lesson.order)).toEqual(range(traceLessons.length).map(i => i + 1));
   // The course map and the teacher list sort by module, then lesson: no module may come back after another one.
@@ -202,11 +220,11 @@ for (const lesson of batch) {
         expect(memory[stop.at][stop.var]).toEqual(trace.steps[stop.at].set?.[stop.var]);
       }
     });
-    it('a char column and a char quiz take a letter; other columns and quizzes stay numeric', () => {
+    it('a char column, a printed-letter column (E16 at: \'out\') and a char quiz take a letter; other columns and quizzes stay numeric', () => {
       const html = render({ initialHints: 1 });
       lesson.table.columns.forEach((column, c) => {
         const input = html.match(new RegExp(`<input[^>]*id="${lesson.id}-r${lesson.table.example}-c${c}"[^>]*>`))?.[0] ?? '';
-        expect(input).toContain(`inputMode="${isCharVar(trace, column.var) ? 'text' : 'numeric'}"`);
+        expect(input).toContain(`inputMode="${isCharVar(trace, column.var) || column.at === 'out' ? 'text' : 'numeric'}"`);
       });
       expect(html.includes(traceCopy.en.letterCell)).toBe(lesson.table.columns.some(column => isCharVar(trace, column.var)));
     });
@@ -599,5 +617,45 @@ describe('P3.1 stage 2: 2566 end-of-camp Q6 (E15 sequential loops)', () => {
     expect(paperLimit(trace, rounds, lesson.table, edit(''), answer)).toEqual({ limit: reset, pause: { kind: 'empty', round: r, col: c } });
     // A row that keeps the row before's value still pauses at its start + 1 (row 2, x = 0, adds 0 to -1).
     expect(rounds.rows[1].cells.sum.pauseAt).toBe(rounds.rows[1].start + 1);
+  });
+});
+
+describe('P3.1 stage 2b: the sets questions (E16)', () => {
+  const sets = traceLessons.filter(lesson => lesson.answer);
+  it('two lessons ask for sets, with the sets and parts as printed on the papers', () => {
+    expect(sets.map(lesson => [lesson.id, lesson.answer])).toEqual([
+      // theory2566m-unofficial.pdf page 5: "set A represents characters printed from line 6, and set B … from line 11";
+      // 4.2 is printed with an en dash.
+      ['posn-2566m-q4', { kind: 'sets', sets: [{ name: 'A', line: 6 }, { name: 'B', line: 11 }],
+        parts: [{ label: '4.1', expr: 'A ∩ B' }, { label: '4.2', expr: 'B – A' }, { label: '4.3', expr: '(B ∩ A) ∪ B' }] }],
+      // theory2567m.pdf page 5: A = line 16's letters, B = line 26's; "A ∩ B มีค่าเท่ากับ" (no part number).
+      ['posn-2567m-q6', { kind: 'sets', sets: [{ name: 'A', line: 16 }, { name: 'B', line: 26 }], parts: [{ label: '', expr: 'A ∩ B' }] }],
+    ]);
+  });
+  for (const lesson of sets) {
+    it(`${lesson.id}: the right sets pass every check, the replay of a right paper plays to the end, and no hint states a set`, async () => {
+      const trace = await lesson.trace(); const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
+      const want = expectedSets(lesson.answer!, trace);
+      const right = want.map(setText).join('\n');
+      expect(answerChecks(lesson, trace).map(check => check.test(right))).toEqual(want.map(() => true));
+      // The printed output itself is not the answer.
+      expect(answerChecks(lesson, trace).every(check => check.test(lines(trace.stdout).join('\n')))).toBe(false);
+      const grid = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
+      expect(paperLimit(trace, rounds, lesson.table, grid, right, lesson.spacing, false)).toEqual({ limit: trace.steps.length, pause: null });
+      // Neither a set as written ({J, K}) nor its letters in a row (J K L): the hints lead to the sets, never give one.
+      for (const hint of lesson.hints) for (const locale of ['en', 'th'] as const) for (const set of want) {
+        expect(hint[locale]).not.toContain(setText(set));
+        if (set.length > 1) expect(hint[locale]).not.toContain(set.join(' '));
+      }
+    });
+  }
+  it('2566m Q4: the x lists in the worked answer are the rows the compiled run made, loop by loop', async () => {
+    const lesson = sets[0]; const trace = await lesson.trace(); const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
+    const xs = (loop: number) => rounds.rows.filter(round => round.loop === loop).map(round => round.cells.x.value);
+    const list = (values: string[], and: string) => `${values.slice(0, -1).join(', ')} ${and} ${values.at(-1)}`;
+    expect(lesson.worked.en).toContain(`for x = ${list(xs(0), 'and')}, and line 11 for x = ${list(xs(1), 'and')}`);
+    expect(lesson.worked.th).toContain(`เมื่อ x = ${list(xs(0), 'และ')} ส่วนบรรทัด 11 พิมพ์เมื่อ x = ${list(xs(1), 'และ')}`);
+    // "Only x = 15 is in both lists".
+    expect(xs(0).filter(x => xs(1).includes(x))).toEqual(['15']);
   });
 });
