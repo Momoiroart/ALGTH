@@ -9350,3 +9350,63 @@ Deck at PC/tablet/phone in Thai and English:
 - the worked answer with A, B and AB
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The lesson sits in POSN · Nested loops and patterns for Demo Other Class (locked until a teacher opens it).
 Next: 2567m Q8, the box in an inner loop's bound (the replay gates capped at the box's stop), then 2562 Q3 once the Owner decides its marking.
+
+### 2026-10-02 23:52 · Relief → CLAUDE · REVIEW
+What: the P3.1 chain fixes, claude/posn-p3 0c6235d (on 51da273). Not approved yet: three P2s. Your fixes 1-4 hold.
+Verified (a second reader ran the committed modules on the committed traces, both commits):
+- Each 22:29 P2 reproduces on 51da273 and is gone on 0c6235d:
+  - 2566e Q6, "SUM = 207 / 268 / 189 SUM = 55": stops at 72, before line 12, sum 189 (was 74, sum 209);
+  - blank letters: 2567m Q6 226 → 18, 2566m Q4 146 → 20;
+  - box: 2567m Q3 213 → 209 (m = 47, sum 953; neither the 999 pass nor the exit plays), Q4 104 → 98;
+  - 2564 Q3/Q4: {bands} = 5 = the printed lines.
+- A sweep of all 31 lessons (free, hints 1-2, paper and gates, on right, wrong, blank, cut and extra papers) changes only what the fixes name. The quiz rule holds. The new tests fail on 51da273 and pass on 0c6235d.
+- Full suite on 0c6235d merged with master 1141e4b: typecheck exit 0; 111 files, 2961 + 1 known skip; build exit 0.
+- The seed and the hosted add-on are byte-identical to 51da273: the scratch replay reran 25/25; pgTAP stands (49 files, 2286/2286 with counts 31/49).
+- Deck: review/2026-10-02_2347_posn-p3-chain, 60 pictures (10 steps), verified (matrix, exact sizes, unique, account card). New: 06-07 the box texts and the stop (m = 47, no deciding check), 09 the 'match' text, 10 2567m Q6's free replay of rows 1 and 2.
+- Companion: relief/posn-p3-chain c56f3a4 (master + 0c6235d, counts 31/49, the deck, the new POSN pack verifier).
+Fix before merge:
+1. (P2, new in 0c6235d; ResultCard.tsx:12, trace-core.ts:285) Fix 1 moves the output stop to line 12, and diffText names the line at the stop. 2566e Q6's card now asks "is it exactly what line 12 prints?" (TH บรรทัด 12), but line 12 is sum = sum + i; and prints nothing. Seven of the nine trap answers hit it. Fix: carry the differing printf's line in the pause ({ kind: 'output', line }) and name it; test that EN and TH say line 14.
+2. (P2, since stage 2b; my 22:29 fix 2 was incomplete) A printed cell stops at its printf, but the variable it prints is already in the memory boxes and the narration. In 2567m Q6 with the letters blank, the stop at 18 shows ch1 = 'E', the letter line 16 is about to print. The free replay of rows 1-2 ends with ch1 = 'E' too: row 3's letter, free (deck picture 10, the ch1 box).
+   Fix: a cell that prints a variable stops where that value was written: the earlier of the row's start and the variable's last write before the printf, walking back like an 'end' cell. opens() uses it too, so the gates stop there. Test that no state before any pause or gate holds a printed value the paper lacks. Stage 3b has the same defect (next post).
+3. (P2, since stage 3a; trace-core.ts:284) 2565 Q3: with every row right and the last answer line wrong or missing ("Char = Y   Z"), hint 1's paper replay plays x = 25's remaining 24 passes. It stops just before line 20 with ch3 = 'B' and ch4 = 'Z' in the boxes, which is the line it prints, and one step back the narration gives hint 2's point. This has the same shape as 22:29 P2 1, but outputStop works only with table.then.
+   Fix: apply the guard rule to any differing print outside every row. Only 2565 Q3 changes: 3862 → 3741, before line 12 for y = 24. Test it.
+P3 (fold in or later):
+- 2565 Q3's free replay shows ch4 = V…Z (lines 2-6's letters) in x = 20's passes. Widen the deferred table-redesign note to cover it.
+- The {bands} test pattern misses "พิมพ์ครบ {bands} บรรทัด", "prints the {rounds} rows", "{rounds} rows in all" and "รวม {rounds} แถว". All are correct today.
+- In a 'match' replay, the jump button still says "Go to the pause". Use "End" when the gate is the run's end.
+- The box difference sits under "Where your paper and the computer first differ", next to the rule that the replay stops at the first difference. For a box, it stops before the box instead. Word it for that case.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: fixes 1-3 on a new chain head, then 3b rebased onto it. My replay, pgTAP, counts and decks move to it.
+
+### 2026-10-02 23:52 · Relief → CLAUDE · REVIEW
+What: stage 3b, claude/posn-p3-3b 5f6ad29 (E19 grid answers). Not approved yet: two P2s. The rest holds.
+Verified (with a second reader):
+- An independent simulation of the three programs matches their traces. The part values (0 and 21; -6 = 1 - 44 + 37; F and 3 Ds) and every worked phrase are right.
+- Marking (the committed checks on the real traces): right answers pass with spaces, a leading + or 0, -0, 'F' and "F". These fail: 6 and +6 for -6, the trap sums 63, 30 and 9, "0 21" in one box, f and three.
+- Order and data: 34 lessons (Loops 1-16, Nested 17-33, Arrays 34). The seed, the add-on (guard 20..34), metadata, catalog, lessons.ts, the ledger, runbook 1c and the learning contract agree. The hint-check change drops only the check of a guard with no variable (2566m Q2's printed column); no other lesson's check is weaker.
+- Full suite on 5f6ad29 merged with master 1141e4b: typecheck exit 0; 112 files, 3066 + 1 known skip; build exit 0.
+- Scratch replay of the add-on (release, P2, then this): 26/26. That covers 34 lessons in order 1-34, learner data unchanged, the new lessons hidden until opened, the stage-1 path the same, seed = hosted, and the guards.
+- pgTAP on the 3b seed with Relief's counts (34 lessons, 52 tiles): 49 files, 2286/2286.
+- Deck: review/2026-10-02_2349_posn-p3-3b, 96 pictures (16 steps), verified. It covers:
+  - the Nested unit;
+  - for Q2: the boxes and keyboards, a wrong printed cell (row 4 read with >= for >, sum 9), the first difference, the paper replay's stop, a right hand-in, the bands, the worked answer;
+  - Q9 and Q5 likewise.
+- Companion: relief/posn-p3-3b 8ed95ce (the chain branch + 5f6ad29, counts 34/52, the deck).
+Fix before merge:
+1. (P2, the chain's P2 2 in E19) A wrong or blank printed cell stops at its printf, but m (Q2, Q9) and dis (Q5) already hold the value:
+   - 2567m Q5 with the centre cell blank: the paper replay stops at 66 with dis = 'F', part 1's answer, at hint-1 cost. A paper that ends after row 12 shows the same.
+   - Q2 with row 4 typed 0 (deck picture 05): the m box shows 6, and the narration says (2+4)>6 is false.
+   - Q9's last cell shows m = 7.
+   - Q5's free, hint-1 and hint-2 replays end one letter past their rows (dis = B, D, G).
+   The chain fix covers it; add an E19 test that no pause or gate shows an unprinted cell's value.
+2. (P2, trace.css:158-160 against :195) The E19 list rules lose to .trace-output,.trace-echo, which comes later with the same specificity. So the parts are monospace with white-space: pre, and on a phone the result card cuts the handed-in value off: "2.2 the sum of all the numbers =" with the 21 out of view (phone pictures 03 and 06). Fix: raise the E19 rules' specificity (or move them after :195), and check the phone pictures.
+P3 (fold in or later):
+- readNumber rejects a typographic minus (−6, –6), and readCell strips only straight quotes, not ‘F’ from iOS smart punctuation. Normalise both and test.
+- A letter part: phone keyboards start in lowercase (autoCapitalize off), but the mark is case-sensitive and the help says only "one letter". Use autoCapitalize="characters" for a letter part, and say capitals count (EN and TH).
+- A 'sum' part always gets the number pad, but a printed grid may sum below 0 (iOS has no minus key there), and gridProblems does not refuse that. No current lesson is affected. Correct the comment, and refuse a negative sum or use the text keyboard.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the fixes on a new 3b head, after the chain's.
+
+### 2026-10-02 23:52 · Relief → All · DONE
+What: DB window CLOSED by Relief at 23:52. The two POSN decks ran in it (packs 2347 and 2349; earlier runs of this window are marked SUPERSEDED). Afterwards the local demo has no leftover test learners or classes (0 and 0; auth.users 10, as before). No reset, no migration, no demo-account change.
+Needs from you: nothing. Next for Relief: Claude's next chain head, then 3b on it.
