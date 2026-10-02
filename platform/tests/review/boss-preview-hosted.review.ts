@@ -130,8 +130,14 @@ async function observe(context: BrowserContext, page: Page, target: HostedTarget
   await context.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', event => {
       const report = (window as unknown as { __hostedReviewCsp?: (value: unknown) => void }).__hostedReviewCsp;
+      // Netlify injects a "Powered by Netlify" badge (a srcdoc iframe with an inline script) into served HTML; the
+      // site's CSP blocks that script, so the badge stays clipped to nothing. Mark that one case so it is recorded,
+      // not counted as the app's violation.
+      let netlifyBadge = false;
+      try { netlifyBadge = location.href === 'about:srcdoc' && !!window.top?.document.querySelector('iframe#nl-badge-frame, iframe#nl-hud-frame'); } catch { netlifyBadge = false; }
       void report?.({ directive: event.effectiveDirective || event.violatedDirective, blockedURI: event.blockedURI,
-        sourceFile: event.sourceFile, line: event.lineNumber, disposition: event.disposition, sample: event.sample });
+        sourceFile: event.sourceFile, line: event.lineNumber, disposition: event.disposition, sample: event.sample,
+        document: location.href === 'about:srcdoc' ? 'about:srcdoc' : 'page', netlifyBadge });
     }, true);
   });
   // Reads continue; any backend write the allow-list does not name is answered here and never reaches the backend.
@@ -182,9 +188,15 @@ function networkSummary(obs: Observer, target: HostedTarget) {
 
 async function networkChecks(recorder: Recorder, obs: Observer, target: HostedTarget, scope: string) {
   await recorder.check(`${scope}: no CSP violation`, async () => {
-    expect(obs.cspEvents, 'securitypolicyviolation events').toEqual([]);
+    // Only Netlify's injected badge script (inline, in its srcdoc iframe) is set aside; it is counted in the result.
+    const injected = (event: unknown) => {
+      const value = event as { document?: string; netlifyBadge?: boolean; blockedURI?: string; directive?: string };
+      return value.document === 'about:srcdoc' && value.netlifyBadge === true && value.blockedURI === 'inline' && /^script-src/.test(value.directive ?? '');
+    };
+    const app = obs.cspEvents.filter(event => !injected(event));
+    expect(app, 'securitypolicyviolation events from the app').toEqual([]);
     expect(obs.cspConsole, '"Refused to" console messages').toEqual([]);
-    return { events: 0, consoleMessages: 0 };
+    return { events: 0, consoleMessages: 0, netlifyBadgeScriptBlocked: obs.cspEvents.length - app.length };
   });
   await recorder.check(`${scope}: requests go only to the site and its one backend`, async () => {
     const hosts = [...obs.hosts.keys()];
@@ -981,6 +993,16 @@ async function studentChecks(run: RoleRun) {
         inspect: 'The answer box after the reload, and the Saved notice in the lesson header.',
         expected: `The draft answer “${DRAFT_ANSWER}” is still there (the local copy was removed first, so it came from the server). Not handed in: nothing marked or scored.`,
         scope }) });
+    // The account is the one handed to the boss: empty the answer box again and wait for that save to be accepted.
+    if (saved) await recorder.check('student: the review draft is cleared again (HOSTED_WRITES=1)', async () => {
+      const box = page.locator('.trace-answer textarea');
+      const cleared = page.waitForResponse(response => response.url().includes('/rest/v1/rpc/save_lesson_draft')
+        && !(response.request().postData() ?? '').includes(DRAFT_ANSWER), { timeout: 30_000 });
+      await box.fill('');
+      expect((await cleared).ok(), 'empty draft save accepted').toBe(true);
+      await expect(box).toHaveValue('');
+      return { lesson: saved.lesson, answer: '' };
+    });
     await openPage(page, '/learn');
   } finally { obs.allowWrites = false; }
 }

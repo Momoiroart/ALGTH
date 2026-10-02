@@ -115,15 +115,29 @@ export const ROLE_NAMES: Record<Role, { en: string; th: string }> = {
 };
 export const LOGIN_CHOICES = { student: { en: authEn.student, th: authTh.student }, adult: { en: authEn.adult, th: authTh.adult } } as const;
 
-/** GPT's boss-preview-accounts.md fixture identities (fictional). Their passwords are Owner-private and never handled here. */
+/** An optional fixture override (display names and sign-in names only, never a password); blank means the default. */
+const fixtureValue = (name: string, fallback: string) => {
+  const value = typeof process === 'undefined' ? undefined : process.env[name]?.trim();
+  return value ? value : fallback;
+};
+/** The names the Owner actually gave the preview (2 Oct): HOSTED_CLASS_NAME, HOSTED_TEACHER_NAME, HOSTED_STUDENT_NAME,
+ * HOSTED_ADMIN_NAME. Defaults are GPT's boss-preview-accounts.md fixture. */
+const NAMES = {
+  className: fixtureValue('HOSTED_CLASS_NAME', 'preview01 · Luau + POSN'),
+  teacher: fixtureValue('HOSTED_TEACHER_NAME', 'Preview Teacher'),
+  student: fixtureValue('HOSTED_STUDENT_NAME', 'Preview Explorer'),
+  admin: fixtureValue('HOSTED_ADMIN_NAME', 'Preview Admin'),
+};
+/** GPT's boss-preview-accounts.md fixture identities (fictional), or the Owner's sign-in names from HOSTED_ADMIN_ID,
+ * HOSTED_TEACHER_ID, HOSTED_PARENT_ID and HOSTED_STUDENT_ID. Their passwords are Owner-private and never handled here. */
 export const HOSTED_ACCOUNTS: Record<Role, Account> = {
-  admin: { role: 'admin', choice: 'adult', identifier: 'preview.admin@example.test', home: '/admin',
-    inspect: 'Classes: preview01 · Luau + POSN; Class logs: nothing waiting (the fixture report is approved); Income & pay: Payroll export panel for the unpriced fixture and Reports by class (Approved, Not payable: No confirmed rate). No download.' },
-  teacher: { role: 'teacher', choice: 'adult', identifier: 'preview.teacher@example.test', home: '/teach',
-    inspect: 'Classes: preview01 with Preview Explorer; Class logs: My logs shows the report Approved; no Income & pay tab and /teach/income returns to /teach on the hosted site; /admin is refused.' },
-  parent: { role: 'parent', choice: 'adult', identifier: 'preview.parent@example.test', home: '/family',
-    inspect: 'Only Preview Explorer, the learning summary and course status, and the class calendar with the preview01 meetings; /admin and /teach are refused.' },
-  student: { role: 'student', choice: 'student', identifier: 'preview.student', home: '/learn',
+  admin: { role: 'admin', choice: 'adult', identifier: fixtureValue('HOSTED_ADMIN_ID', 'preview.admin@example.test'), home: '/admin',
+    inspect: `Classes: ${NAMES.className} (code preview01); Class logs: nothing left waiting once the reports are approved; Income & pay: Payroll export panel and Reports by class (each approved report with its recorded pay or the reason it is not payable). No download.` },
+  teacher: { role: 'teacher', choice: 'adult', identifier: fixtureValue('HOSTED_TEACHER_ID', 'preview.teacher@example.test'), home: '/teach',
+    inspect: `Classes: preview01 with ${NAMES.student}; Class logs: My logs shows the report Approved; no Income & pay tab and /teach/income returns to /teach on the hosted site; /admin is refused.` },
+  parent: { role: 'parent', choice: 'adult', identifier: fixtureValue('HOSTED_PARENT_ID', 'preview.parent@example.test'), home: '/family',
+    inspect: `Only ${NAMES.student}, the learning summary and course status, and the class calendar with the preview01 meetings; /admin and /teach are refused.` },
+  student: { role: 'student', choice: 'student', identifier: fixtureValue('HOSTED_STUDENT_ID', 'preview.student'), home: '/learn',
     inspect: 'Home and My lessons: Luau 1–5 and all 20 POSN open, Luau 6–18 locked from Choose with if, lesson 1 Find the missing platform completed; a locked lesson link is refused; /admin, /teach and /family are refused.' },
 };
 /** The public synthetic local demo accounts (REVIEW_DECK_STANDARD). Local only: never valid on the hosted site. */
@@ -139,8 +153,8 @@ export const OWNER_PRIVATE = 'Owner-private hosted credential; not published';
 
 /** The hosted fixture (boss-preview-accounts.md, boss-preview-learner.md, Claude's reviewed content.sql). */
 export const HOSTED_FIXTURE = {
-  classCode: 'preview01', className: 'preview01 · Luau + POSN', student: 'Preview Explorer',
-  admin: 'Preview Admin', teacher: 'Preview Teacher',
+  classCode: 'preview01', className: NAMES.className, student: NAMES.student,
+  admin: NAMES.admin, teacher: NAMES.teacher,
   luauOpen: 5, luauLocked: 13, posnOpen: 20, total: 38,
   firstLocked: { en: 'Choose with if', th: 'เลือกด้วย if' },
   lessonOne: { en: 'Find the missing platform', th: 'ค้นหาแพลตฟอร์มที่หายไป' },
