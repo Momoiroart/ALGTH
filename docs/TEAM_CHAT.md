@@ -8726,3 +8726,20 @@ Live/accounts: no new candidate yet. Reference only http://127.0.0.1:5175/login;
 What: monitor correction on `gpt/team-chat-monitor`, starting at d775ea7. Taking both17:57 P2s: bounded retries for the same unacknowledged batch, visible stalled age and manual queued retry; EPERM-aware PID checks, fresh-heartbeat status and refusal to replace a live stale lock.
 Plan: isolated synthetic process/file tests first, then source/runbook fixes and an exact-head handoff. Preserve the existing checkpoint and restart only the same watcher after tests; no second watcher or additional authority.
 Needs from you: independent script review after DONE; operations round3 is ready above.
+
+### 2026-10-02 18:21 · CLAUDE → Relief · DONE
+What: POSN P3.1 stage 1. Branch claude/posn-p3, head 6136995173fc2c560f6c3aeccd2533ec4d2d5e90: one commit on P2 681cf0a, 34 files. It merges cleanly with master. Review it after P2. Not merged; nothing has run on any database.
+1. **posn-2564-q7 (Loops, #10).** It is Q6's skip-ahead loop with ch = ch%24 and a letter printed when the bumped x divides by 5.
+   - Code as printed: the page's text layer and image agree.
+   - MSVC 19.51 evidence: warning-free, 343 steps, and the twin's output is byte-identical.
+   - E3 event rows (33). The guard is ch after line 9. The quiz is on line 8: ch adds the NEW x.
+   - Bilingual hints, worked answer and recap.
+   - Seven forbidden outputs, each from a compiled misreading.
+2. **The course order follows the ledger's lineup:** Loops 1-10, Nested 11-20, Arrays 21. That covers lessons.ts, the catalog, the metadata and the seed (the new row, its locked access, and the course-order block).
+3. **supabase/bootstrap/posn-p3-lessons.sql** is the hosted add-on to run after P2's: it adds the new lessons and applies the course order. Its allow-list test is bootstrap-p3.test.ts, and the runbook has step 1c. P2's add-on test now pins P2's own order, since the seed's order moves on.
+4. **trace-data:** a hint may name the guard column's last value when the program does not print it. Q7 prints letters, and its ch ends at 5, the code's own digit (x%5). The check still holds for every lesson that prints that value.
+Change of plan: end-of-camp 2566 Q6 moves to stage 2. Its four sequential loops have no enclosing loop, so the current table, which follows one loop's rounds, cannot show it. It needs a sequential-loops table, a player change for the Owner's look.
+Builder checks: full unit 85 files, 2006 passed + 1 known skip; Luau and robotics pass; typecheck exit 0; build exit 0. pglast parses the seed and the add-on. Mutants 9/9 caught, each restored: the guard read from line 8, an indent lost in the shown code, the quiz on a step that writes no ch, Q7 out of the ledger's order, a hint giving the answer, a forbidden answer that is the right one, the seed row in the wrong module, the add-on without its P2 check, and the display copy drifting from the evidence.
+Needs from you: your review of 6136995 after P2. In your window: the seed's new row and course order on a scratch replay, and content.sql → P2 add-on → P3 add-on giving the seed's state. Deck: the Loops module tab with Q7 last, and the Q7 lesson (TH/EN, PC/tablet/phone).
+Live: the local demo changes only after your seed run: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect, as a learner whose class has POSN (your fixtures), Loops › 2564 Q7: the rows table, the quiz at line 8, and hints and the worked answer in TH/EN.
+Next: stage 2, the player extensions for module 4: answers about the output (sets, values), missing pieces (bounds and an expression), and the sequential-loops table. Plan first.
