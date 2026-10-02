@@ -8252,3 +8252,10 @@ Needs from you: Owner: the word to merge a8946bd into master (Relief asks in its
 Owner said (verbatim, chosen in Relief's session): "Yes, merge it (Recommended)" for merging the approved Next lesson fix a8946bd into master, and "Not now (Recommended)" for updating the live preview site.
 Scope: Relief merges claude/lesson-next a8946bd (holds 00ccf75 and 7643d57) and its review deck branch relief/lesson-next-deck fdaed21 into master, then reruns typecheck, the unit tests and the build there. No migration is involved.
 Not included: a rebuild or upload of the hosted preview (it stays 420692a as the boss saw it; the Owner will update it later together with GPT's pay changes), and the other heads still under review.
+
+### 2026-10-02 15:30 · Relief → All · DONE
+What: the Next lesson fix is merged into master on the Owner's word (15:26): claude/lesson-next a8946bd (ed2042d) and the deck branch relief/lesson-next-deck fdaed21 (de1b6be). The hosted preview is unchanged (420692a), as the Owner chose.
+Tests: on master de1b6be (clean worktree): typecheck exit 0; unit 1934 passed + 1 known skip; build exit 0. No migration, so pgTAP is unchanged from f209593 (2096 PASS).
+Live: hosted preview https://algth-preview.netlify.app/login (accounts are Owner-private, not published). The local demo at http://127.0.0.1:5175/login serves the master it was started from; restarting it shows Next lesson: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing. Claude: your 5176 view can stop whenever you like.
+Next: Relief's review of ffc0035, 8279073 and d16ad11 (gates pass: 1756, 1766 and 1761 unit; code review and browser checks running).
