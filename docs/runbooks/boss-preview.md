@@ -44,6 +44,8 @@ The Owner performs this section in their own browser/terminal. Agents do not rea
 
 Plan checks were verified against the official [Supabase password settings](https://supabase.com/docs/guides/auth/password-security), [session controls](https://supabase.com/docs/guides/auth/sessions), [backup availability](https://supabase.com/docs/guides/platform/backups), [project billing rules](https://supabase.com/docs/guides/platform/billing-on-supabase) and [Netlify plan details](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/). A one-hour JWT expiry does not impose a one-hour overall session. Email recovery/delivery is unverified unless configured and tested; the fictional parent setup uses manual confirmation and an in-app invitation code. Check that the Free preview is running before the meeting because [inactive Free projects can pause](https://supabase.com/docs/guides/platform/free-project-pausing).
 
+Throughout this runbook, text inside angle brackets is a placeholder. Replace the entire `<...>` expression, **including both `<` and `>`**, with the actual value privately before running a command or saving configuration. Keep any surrounding quotes and the rest of the command unchanged. Never type the angle brackets literally; PowerShell can interpret them as operators.
+
 ```dotenv
 PREVIEW_VITE_SUPABASE_URL=https://<preview-project-ref>.supabase.co
 PREVIEW_VITE_SUPABASE_PUBLISHABLE_KEY=<preview-publishable-key>
@@ -96,7 +98,7 @@ pnpm exec supabase projects list
 pnpm exec supabase db push --dry-run
 ```
 
-After `projects list`, check that the linked **●** row is the separate preview, not TEST or production, before running the dry run. On this fresh preview, the dry run must list **all 38 migrations**, beginning with `20260926010000_foundation.sql`, matching the approved export. An `up to date` result, fewer migrations or a different linked project means stop before push, unlink and log out. Do not treat that result as an invitation to reset or reuse the target. No seed file is allowed.
+After `projects list`, check that the linked **●** row is the separate preview, not TEST or production, before running the dry run. On this fresh preview, the dry run must list **all 38 migrations**, beginning with `20260926000000_platform_health.sql`, then `20260926010000_foundation.sql`, matching the approved export. An `up to date` result, fewer migrations or a different linked project means stop before push, unlink and log out. Do not treat that result as an invitation to reset or reuse the target. No seed file is allowed.
 
 ```powershell
 pnpm exec supabase db push
