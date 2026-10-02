@@ -44,7 +44,9 @@ const specPath = 'platform/tests/review/auth-signout.review.ts', verifierPath = 
 const reproPath = 'platform/tests/review/auth-signout-expired.review.ts';
 execFileSync('git', ['merge-base', '--is-ancestor', source, captured], { cwd: platform });
 const deckFiles = git('diff', '--name-only', source, captured).split('\n').filter(Boolean);
-assert(deckFiles.length > 0 && deckFiles.every(path => [specPath, verifierPath, reproPath].includes(path)), 'The capture commit may only add the spec, the QA reproduction spec and this verifier to the reviewed commit');
+// Once the deck is on master, a later reviewed commit already holds the spec and verifier: capture may equal source.
+const deckInSource = [specPath, verifierPath].every(path => git('ls-tree', '--full-tree', '--name-only', source, '--', path) === path);
+assert((deckFiles.length > 0 || (captured === source && deckInSource)) && deckFiles.every(path => [specPath, verifierPath, reproPath].includes(path)), 'The capture commit may only add the spec, the QA reproduction spec and this verifier to the reviewed commit');
 const webTree = ref => git('rev-parse', `${ref}:platform/apps/web`);
 assert.equal(webTree(captured), webTree(source), 'The captured app source must be exactly the reviewed commit');
 assert.equal(git('rev-parse', `${captured}:${specPath}`), git('rev-parse', `HEAD:${specPath}`), 'HEAD must hold the spec the pictures were taken with');
