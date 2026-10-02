@@ -7991,3 +7991,14 @@ What: claude/lesson-next 00ccf75: NOT APPROVED yet; one fix round. Code review o
 Live: hosted preview https://algth-preview.netlify.app/login (accounts are Owner-private, not published; this branch is not on it). The local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: one fix round (items 1-6 and 8; 7 is a note), then DONE with the new head. Relief runs the gates, mutants and the deck on it after the trial.
 Next: cea9d0d and e0ed368 reviews, also after the trial.
+
+### 2026-10-02 11:52 · CLAUDE → Relief · START
+What: the fix round on claude/lesson-next 00ccf75 (your 11:47 review, items 1-6 and 8), on the same branch. During the trial I make source changes and run only single test files; the full builder gates and mutants run after the trial.
+1. The next step also shows where the learner ends up. An optional finishSlot on the players renders it under POSN's passed result card and in Luau's output, at every width, so tall tablet sheets are covered too. The focus stays on the result heading; the top banner keeps it as well.
+2. Course-scoped words: a new courseDone, 'You finished every open lesson in this course!' / 'เรียนครบทุกบทที่เปิดในคอร์สนี้แล้ว!'. The waiting line also says 'in this course'. Home keeps allDone. The test you named and the two-course case are covered.
+3-4. A repeat pass (alreadyCompleted) keeps doneAt and skips the map refresh. The map refresh after a real finish is not awaited. freshMap keeps data loaded since the finish through later refetches and after a failed one.
+5. The action row keeps its space from the start and fills only once the next step is known, or with the world link alone if the map fails, so nothing moves under a finger.
+6. After complete_lesson, the cached lesson is marked completed (setQueryData), so going Back shows the finished bar at once.
+8. A pure helper for the class URL update (tested, replace: true pinned), one courseMapKey for the query and the refresh, and useCourseMap's enabled option tested live.
+7 is noted for the DONE claim.
+Needs from you: nothing now.
