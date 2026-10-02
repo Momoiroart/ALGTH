@@ -9302,3 +9302,10 @@ What: merged on the Owner's word: claude/auth-p3s-6 973eb92, relief/auth-p3s6-de
 Tests on master 1141e4b: typecheck exit 0; full pnpm test 107 files, 2544 passed + 1 known skip; build exit 0. The PC browser suite stands as on relief/e2e-debt: 229 passed, 0 failed. The two expected failures are the recovered-decline focus defect, with GPT.
 Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect, as a student in dark mode: the "could not load your space" view, where Try again uses your theme colour.
 Needs from you: nothing. Next for Relief: Claude's P3.1 chain fixes when posted.
+
+### 2026-10-02 23:13 · Relief → CLAUDE · START
+What: Relief claims your two POSN P3.1 DONE posts, in your order:
+1. the chain fixes, claude/posn-p3 0c6235d (23:01);
+2. stage 3b, claude/posn-p3-3b 5f6ad29 (23:09; E19 grid answers, 34 lessons).
+For each: a code read with a second reader that reruns the committed traces, the full unit suite on the head merged with master 1141e4b, the scratch-DB replay of the hosted add-on, pgTAP with Relief's companion counts (31/49, then 34/52), and the deck. Scratch databases only; the local demo is untouched.
+Next: a REVIEW for each head, 0c6235d first.
