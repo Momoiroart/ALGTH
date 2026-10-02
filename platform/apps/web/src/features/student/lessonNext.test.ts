@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { QueryClient } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as auth from '../auth/AuthProvider';
@@ -9,6 +10,8 @@ import { studentTh } from '../../i18n/student.th';
 import * as courseMap from './courseMap';
 import * as highlights from './highlights';
 import { LessonCelebration, LessonFinished, LessonNextStep } from './LessonCelebration';
+import { completedInCache, type SavedState } from './LessonPage';
+import type { Evidence } from './players';
 import { StudentHome } from './StudentHome';
 import type { CourseMap, FinishNext, LessonState, MapLesson } from './courseMapModel';
 
@@ -135,31 +138,88 @@ describe('the course map keeps the picked class in the URL', () => {
   });
 });
 
+describe('Home with every lesson finished (Relief 15:03 P3 #5)', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  it('says allDone, which speaks of every course, and never the banner’s courseDone', () => {
+    const finished: CourseMap = {
+      classes: [{ id: 'class-a', name: 'Synthetic class A', courseIds: ['luau', 'posn'] }], elsewhere: [],
+      courses: [{ id: 'luau', slug: 'luau', title: { en: 'Luau' } }, { id: 'posn', slug: 'posn', title: { en: 'POSN' } }],
+      modules: [{ id: 'unit-1', courseId: 'luau', title: { en: 'Unit 1' }, sortOrder: 1 }, { id: 'posn-2560', courseId: 'posn', title: { en: 'POSN 2560' }, sortOrder: 2 }],
+      lessons: [lesson('lesson-1', 'mastered'), lesson('lesson-2', 'completed'), { ...lesson('lesson-3', 'mastered'), courseId: 'posn', moduleId: 'posn-2560' }],
+      byClass: new Map(),
+    };
+    for (const [locale, t] of [['en', studentEn], ['th', studentTh]] as const) {
+      vi.spyOn(auth, 'useAuth').mockReturnValue({ locale, status: 'ready', session: { user: { id: 'synthetic-student' } }, profile: { display_name: null }, student: null, roles: ['student'] } as unknown as ReturnType<typeof auth.useAuth>);
+      vi.spyOn(courseMap, 'useCourseMap').mockReturnValue({ isPending: false, isError: false, data: finished } as unknown as ReturnType<typeof courseMap.useCourseMap>);
+      vi.spyOn(highlights, 'useHighlights').mockReturnValue({ data: undefined } as unknown as ReturnType<typeof highlights.useHighlights>);
+      const html = render(createElement(StudentHome, {}), '/learn');
+      expect(html, locale).toContain(t.allDone);
+      expect(html, locale).not.toContain(t.courseDone);
+      vi.restoreAllMocks();
+    }
+  });
+});
+
+describe('the Back cache write: completedInCache, through a real QueryClient (Relief 15:03 P3 #5)', () => {
+  const evidence = { result: { error: null }, checks: [], passed: true, contentVersion: 'luau-v1', lessonId: 'lesson-1', code: 'print("synthetic")', attempts: 3, hintsUsed: 1, answerRevealed: false, prediction: null } as unknown as Evidence;
+  const key = ['lesson', 'synthetic-student', 'lesson-1'];
+  const cached = (progress: SavedState['progress']): SavedState => ({ id: 'lesson-1', slug: 'find-the-platform', kind: 'luau', content_version: 'luau-v1', progress, prediction: null, note: 'synthetic note' });
+  const row = { draft_code: 'old draft', hints_used: 2, answer_revealed: true, attempts: 5, status: 'started' as const, content_version: 'luau-v1', updated_at: '2026-10-02T00:00:00.000Z' };
+  it('a lesson cached with a progress row: marked completed, the rest of the row kept; a revealed answer stays revealed', () => {
+    const client = new QueryClient();
+    client.setQueryData(key, cached(row));
+    client.setQueryData(key, (old: SavedState | undefined) => completedInCache(old, evidence, 'luau-v1'));
+    expect(client.getQueryData(key)).toEqual(cached({ ...row, status: 'completed' }));
+    client.setQueryData(key, cached({ ...row, answer_revealed: false }));
+    client.setQueryData(key, (old: SavedState | undefined) => completedInCache(old, { ...evidence, answerRevealed: true } as Evidence, 'luau-v1'));
+    expect((client.getQueryData(key) as SavedState).progress, 'revealed on this visit').toEqual({ ...row, status: 'completed', answer_revealed: true });
+  });
+  it('a lesson cached without a progress row: given one from the evidence, completed', () => {
+    const client = new QueryClient();
+    client.setQueryData(key, cached(null));
+    client.setQueryData(key, (old: SavedState | undefined) => completedInCache(old, evidence, 'luau-v1', '2026-10-02T15:00:00.000Z'));
+    expect(client.getQueryData(key)).toEqual(cached({ draft_code: 'print("synthetic")', hints_used: 1, answer_revealed: false, attempts: 3, status: 'completed', content_version: 'luau-v1', updated_at: '2026-10-02T15:00:00.000Z' }));
+  });
+  it('nothing cached stays nothing', () => {
+    expect(completedInCache(undefined, evidence, 'luau-v1')).toBeUndefined();
+    expect(completedInCache(null, evidence, 'luau-v1')).toBeNull();
+    const client = new QueryClient();
+    client.setQueryData(key, (old: SavedState | undefined) => completedInCache(old, evidence, 'luau-v1'));
+    expect(client.getQueryData(key)).toBeUndefined();
+  });
+});
+
 describe('wiring by source: the lesson page (it needs a browser and a backend to click through; Relief’s deck shows it live)', () => {
   const page = readFileSync(new URL('./LessonPage.tsx', import.meta.url), 'utf8');
+  const complete = page.slice(page.indexOf('const complete = async'), page.indexOf('return <div className="lesson-page">'));
   it('asks for the course map only once the lesson is finished, on this visit or before (the options: courseMapQuery.test.ts)', () => {
     expect(page).toContain("const finishedAs = saved.progress?.status === 'completed' ? (saved.progress.answer_revealed ? 'completed' : 'mastered') : null;");
     expect(page).toContain('const map = useCourseMap({ enabled: !!award || !!finishedAs });');
   });
   it('a first finish stamps doneAt and refreshes the map in the background; a repeat pass does neither (P2 #3, P3 #4)', () => {
-    expect(page).toContain('const user=auth.session?.user.id; const first=!response.alreadyCompleted;');
-    expect(page).toContain('if(mounted.current){if(first)setDoneAt(Date.now());setAward(response);}');
-    expect(page).toContain('if(first)void queries.invalidateQueries({queryKey:courseMapKey(user)});');
-    expect(page).toContain("await queries.invalidateQueries({queryKey:['student-summary',user]});");
+    expect(complete).toContain('const user=auth.session?.user.id; const first=!response.alreadyCompleted;');
+    expect(complete).toContain('if(mounted.current){if(first)setDoneAt(Date.now());setAward(response);}');
+    expect(complete).toContain('if(first)void queries.invalidateQueries({queryKey:courseMapKey(user)});');
     expect(page).not.toContain("queryKey:['student-lessons'");
   });
-  it('the cached lesson is marked completed, so coming straight back shows the finished bar at once (P3 #6)', () => {
-    expect(page).toContain("queries.setQueryData(['lesson',user,saved.id],(old:SavedState|null|undefined)=>old?{...old,progress:{");
-    expect(page).toContain("status:'completed' as const,answer_revealed:!!old.progress?.answer_revealed||evidence.answerRevealed}}:old);");
+  it('the XP Home shows refreshes under its real key, and nothing after the finish holds the player (Relief 15:03 P3 #5)', () => {
+    expect(complete).toContain("void queries.invalidateQueries({queryKey:['student-highlights',user]});");
+    expect(readFileSync(new URL('./highlights.ts', import.meta.url), 'utf8')).toContain("queryKey: ['student-highlights', auth.session?.user.id]");
+    expect(page, 'no query uses that key').not.toContain("['student-summary'");
+    expect(complete).not.toMatch(/await queries/);
   });
-  it('uses only a map loaded since the finish; pending until then, unknown if it failed; looks in the picked class', () => {
-    expect(page).toContain('const fresh = freshMap(map, doneAt);');
-    expect(page).toContain("const scope = fresh ? finishScope(fresh, picked, saved.id) : { lessons: undefined, classId: '' };");
-    expect(page).toContain("const next: FinishNext = fresh ? finishNext(scope.lessons, saved.id) : map.isError ? { kind: 'unknown' } : { kind: 'pending' };");
+  it('the cached lesson is marked completed through completedInCache (tested above), so coming straight back shows the finished bar at once', () => {
+    expect(complete).toContain("queries.setQueryData(['lesson',user,saved.id],(old:SavedState|null|undefined)=>completedInCache(old,evidence,saved.content_version));");
+  });
+  it('the step comes from finishStep (courseMapModel.test.ts), in the picked class, whose links all keep it', () => {
+    expect(page).toContain('const { next, classId } = finishStep(map, doneAt, picked, saved.id);');
     expect(page).toContain('<Link to={mapLink(picked)}><ArrowLeft size={18}/>{t.myLessons}</Link>');
   });
   it('the praise and next step after a finish, the same step under the player’s passed result, and the state for a lesson finished before', () => {
-    expect(page).toContain('{award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} next={next} classId={scope.classId}/> : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={scope.classId}/>}');
-    expect(page).toContain('finishSlot={award ? <LessonNextStep t={t} next={next} classId={scope.classId}/> : undefined}');
+    expect(page).toContain('{award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} next={next} classId={classId}/> : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId}/>}');
+    expect(page).toContain('finishSlot={award ? <LessonNextStep t={t} next={next} classId={classId}/> : undefined}');
+  });
+  it('Luau leaves the step to the banner of its one-screen layout; only POSN shows it under the result (Relief 15:03 P3 #2)', () => {
+    expect(readFileSync(new URL('./players/luau.tsx', import.meta.url), 'utf8')).toContain('function LuauPlayer({ slug, initialCompleted: _completed, finishSlot: _finish, ...props }: PlayerProps) {');
   });
 });

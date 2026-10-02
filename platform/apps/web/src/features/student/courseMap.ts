@@ -4,7 +4,7 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { buildLessons, courseMapKey, splitClasses, type ClassRow, type CourseMap, type MapRow, type ProgressRow } from './courseMapModel';
 
-export { countLessons, courseMapKey, finishNext, finishScope, finishedLessons, freshMap, learnsElsewhere, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type CourseMap, type FinishNext, type LessonState, type MapLesson } from './courseMapModel';
+export { countLessons, courseMapKey, finishNext, finishScope, finishStep, finishedLessons, freshMap, learnsElsewhere, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type CourseMap, type FinishNext, type LessonState, type MapLesson } from './courseMapModel';
 
 type Client = Pick<SupabaseClient, 'from'>;
 /** The student's classes, active or paused (a paused class keeps its lessons), split by where they learn: `here` feeds

@@ -30,7 +30,9 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
   unlocked: boolean; diffRef: RefObject<HTMLHeadingElement | null>;
   /** The lesson is passed: the full replay and the recap are offered here too, not only at the bottom. */
   lessonPassed: boolean;
-  /** The app's next step (finishSlot), under the passed result: a hand-in focuses this card's heading and scrolls it into view. */
+  /** The app's next step (finishSlot) once the lesson is passed, right under the score, near the card's top. A hand-in
+   * scrolls the card's top into view before the step arrives, so the step lands on screen; at the card's foot it fell
+   * just below the screen edge (Relief's 2 Oct 15:03 P1). */
   finish?: ReactNode;
   onUnlock: () => void; onWatch: () => void; onGoTo: () => void; onWatchAll: () => void; onRecap: () => void;
 }) {
@@ -42,6 +44,7 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
     <section className="trace-result" aria-labelledby={`${id}-result`} data-passed={passed || undefined}>
       <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>
       <p className="trace-score">{fill(t.score, { got: passed ? lesson.points : 0, points: pointsText(t, lesson.points) })}</p>
+      {lessonPassed && finish}
       {answer.trim() ? (
         <div className="trace-echo-box">
           <p id={`${id}-echo`} className="trace-echo-label">{exact ? t.yourAnswerSpaces : t.yourAnswer}</p>
@@ -80,7 +83,6 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
           <a className="trace-link" href={`#${id}-explain`} onClick={event => { event.preventDefault(); onRecap(); }}><ArrowDown size={18} aria-hidden="true"/>{t.seeRecap}</a>
         </div>
       )}
-      {lessonPassed && finish}
     </section>
   );
 }

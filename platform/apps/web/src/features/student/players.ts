@@ -17,8 +17,9 @@ export interface PlayerProps {
   onHint: (value: { count: number; answerRevealed: boolean }) => void;
   onRun: (evidence: Evidence) => Promise<void>;
   onComplete: (evidence: Evidence) => Promise<void>;
-  /** The next step after the lesson is finished (LessonNextStep), shown under the player's passed result, where the
-   * learner ends up; the page's banner may be above the screen by then (Relief 2 Oct 11:47 P1). */
+  /** The next step after the lesson is finished (LessonNextStep), for a player whose passed result is where the learner
+   * ends up, below the page's banner: POSN shows it under the score (Relief 2 Oct 11:47 P1, 15:03 P1). Luau leaves it
+   * to the banner, which its one-screen layout keeps in view (15:03 P3 #2). */
   finishSlot?: ReactNode;
 }
 export interface PlayerModule {

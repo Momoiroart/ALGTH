@@ -8,11 +8,21 @@ import { useAuth } from '../auth/AuthProvider';
 import { DataState } from './StudentHome';
 import { useStudentCopy } from './copy';
 import { LessonCelebration, LessonFinished, LessonNextStep, type Award } from './LessonCelebration';
-import { courseMapKey, finishNext, finishScope, freshMap, mapLink, useCourseMap, type FinishNext } from './courseMap';
+import { courseMapKey, finishStep, mapLink, useCourseMap } from './courseMap';
 import { players, type Evidence, type PlayerModule } from './players';
 
 type Progress = { draft_code: string; hints_used: number; answer_revealed: boolean; attempts: number; status: 'started'|'completed'; content_version: string; updated_at: string };
-type SavedState = { id: string; slug: string; kind: string; content_version: string; progress: Progress|null; prediction: 'pass'|'more'|'unsure'|null; note: string };
+export type SavedState = { id: string; slug: string; kind: string; content_version: string; progress: Progress|null; prediction: 'pass'|'more'|'unsure'|null; note: string };
+/**
+ * The cached lesson once complete_lesson has answered: marked completed, so coming straight back to it shows the
+ * finished bar at once (Relief 11:47 P3 #6), as changeNote keeps the note. A lesson cached without a progress row gets
+ * one from the evidence; a revealed answer stays revealed. Nothing cached stays nothing.
+ */
+export function completedInCache(old: SavedState|null|undefined, evidence: Evidence, contentVersion: string, now = new Date().toISOString()): SavedState|null|undefined {
+  if (!old) return old;
+  const progress: Progress = old.progress ?? { draft_code: evidence.code, hints_used: evidence.hintsUsed, attempts: evidence.attempts, content_version: contentVersion, updated_at: now, status: 'started', answer_revealed: false };
+  return { ...old, progress: { ...progress, status: 'completed', answer_revealed: progress.answer_revealed || evidence.answerRevealed } };
+}
 export default function LessonPage() {
   const { lessonId = '' } = useParams(); const auth = useAuth(); const t = useStudentCopy();
   const query = useQuery({ queryKey: ['lesson',auth.session?.user.id,lessonId], queryFn: async (): Promise<SavedState|null> => {
@@ -44,15 +54,13 @@ function SavedLesson({ saved, lesson, Player }: { saved: SavedState; lesson: Non
   });
   const [note, setNote] = useState(saved.note); const [saving, setSaving] = useState(false); const [error, setError] = useState(false); const [award, setAward] = useState<Award|null>(null);
   // The next step after a finished lesson needs the course map, asked for only once the lesson is finished: on this
-  // visit (doneAt: when complete_lesson answered a first finish) or before it (finishedAs). freshMap takes only a map
-  // loaded since that finish; until one is there the step is 'pending', and 'unknown' if loading it failed.
+  // visit (doneAt: when complete_lesson answered a first finish) or before it (finishedAs). finishStep takes only a map
+  // loaded since that finish, in the picked class.
   const [doneAt, setDoneAt] = useState(0);
   const finishedAs = saved.progress?.status === 'completed' ? (saved.progress.answer_revealed ? 'completed' : 'mastered') : null;
   const map = useCourseMap({ enabled: !!award || !!finishedAs });
   const picked = params.get('class') ?? '';
-  const fresh = freshMap(map, doneAt);
-  const scope = fresh ? finishScope(fresh, picked, saved.id) : { lessons: undefined, classId: '' };
-  const next: FinishNext = fresh ? finishNext(scope.lessons, saved.id) : map.isError ? { kind: 'unknown' } : { kind: 'pending' };
+  const { next, classId } = finishStep(map, doneAt, picked, saved.id);
   const draftTimer = useRef<ReturnType<typeof setTimeout>|undefined>(undefined); const noteTimer = useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const queue = useRef<Promise<unknown>>(Promise.resolve()); const mounted = useRef(true); const lastCode = useRef(initialCode);
   // Edits typed but not yet sent. They are sent after a short pause, and immediately when the
@@ -121,13 +129,13 @@ function SavedLesson({ saved, lesson, Player }: { saved: SavedState; lesson: Non
   const complete = async(evidence:Evidence) => {
     const response=await enqueue(()=>rpc('complete_lesson',{p_lesson_id:saved.id,p_result:result(evidence)})) as Award;
     const user=auth.session?.user.id; const first=!response.alreadyCompleted;
-    // Coming straight back to this lesson shows it finished at once (the cached lesson, as changeNote keeps the note).
-    queries.setQueryData(['lesson',user,saved.id],(old:SavedState|null|undefined)=>old?{...old,progress:{...(old.progress??{draft_code:evidence.code,hints_used:evidence.hintsUsed,attempts:evidence.attempts,content_version:saved.content_version,updated_at:new Date().toISOString()}),status:'completed' as const,answer_revealed:!!old.progress?.answer_revealed||evidence.answerRevealed}}:old);
+    queries.setQueryData(['lesson',user,saved.id],(old:SavedState|null|undefined)=>completedInCache(old,evidence,saved.content_version));
     // A repeat pass (alreadyCompleted) changes nothing on the map: the next step stays, and the map is not asked again.
     // After a first finish the map refreshes in the background; the player is not held for it (Relief 11:47 P2 #3, P3 #4).
     if(mounted.current){if(first)setDoneAt(Date.now());setAward(response);}
     if(first)void queries.invalidateQueries({queryKey:courseMapKey(user)});
-    await queries.invalidateQueries({queryKey:['student-summary',user]});
+    // The XP and badges Home shows (useHighlights); the old 'student-summary' key had no query (Relief 15:03 P3 #5).
+    void queries.invalidateQueries({queryKey:['student-highlights',user]});
   };
-  return <div className="lesson-page"><header className="lesson-header"><Link to={mapLink(picked)}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} next={next} classId={scope.classId}/> : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={scope.classId}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete} finishSlot={award ? <LessonNextStep t={t} next={next} classId={scope.classId}/> : undefined}/></div>;
+  return <div className="lesson-page"><header className="lesson-header"><Link to={mapLink(picked)}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} next={next} classId={classId}/> : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete} finishSlot={award ? <LessonNextStep t={t} next={next} classId={classId}/> : undefined}/></div>;
 }
