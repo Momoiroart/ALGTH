@@ -114,8 +114,8 @@ describe('loadOpsData (Claude 04:25 R9 P3 #8)', () => {
   it('gives [] for a backend without the tables, and null for any other failed switches read (fail closed)', async () => {
     for (const code of ['42P01', 'PGRST205']) expect((await loadOpsData(backend({}, { ops_settings: { code } }).client, ['admin'])).ops_settings).toEqual([]);
     expect((await loadOpsData(backend({}, { ops_settings: { code: '42501' } }).client, ['admin'])).ops_settings).toBeNull();
-    expect((await loadOpsData(backend({}, { person_refs: { code: '42P01' } }).client, ['admin'])).person_refs).toEqual([]);
-    expect((await loadOpsData(backend({}, { person_refs: { code: '42501' } }).client, ['admin'])).person_refs).toEqual([]);
+    for (const code of ['42P01', 'PGRST205']) expect((await loadOpsData(backend({}, { person_refs: { code } }).client, ['admin'])).person_refs).toEqual([]);
+    await expect(loadOpsData(backend({}, { person_refs: { code: '42501' } }).client, ['admin'])).rejects.toThrow('load');
     await expect(loadOpsData(backend({}, { classes: { code: '42501' } }).client, ['admin'])).rejects.toThrow();
   });
   it('reads neither for a teacher', async () => {

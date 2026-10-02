@@ -116,6 +116,61 @@ function fixtureRows(count: FixtureClasses) {
     branch: ['Samyan', 'Pinklao', 'Ekkamai', 'Online'][index % 4] }));
   return rows;
 }
+
+const cursorQuote = (value: unknown) => `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+const cursorExpression = (row: Record<string, unknown>, columns: string[]) => `(${columns.map((column, index) => {
+  const parts = columns.slice(0, index).map(previous => `${previous}.eq.${cursorQuote(row[previous])}`);
+  parts.push(`${column}.gt.${cursorQuote(row[column])}`);
+  return parts.length === 1 ? parts[0] : `and(${parts.join(',')})`;
+}).join(',')})`;
+function orderedColumns(url: URL) {
+  return (url.searchParams.get('order') ?? 'id.asc').split(',').map(part => {
+    const match = /^([a-z_][a-z0-9_]*)\.(asc|desc)$/.exec(part);
+    if (!match) throw fixedFailure();
+    return { column: match[1], ascending: match[2] === 'asc' };
+  });
+}
+/** Accept the production reader's exact lexicographic shape, not arbitrary PostgREST expressions. */
+function validCursor(url: URL): boolean {
+  const cursor = url.searchParams.get('or');
+  if (cursor === null) return true;
+  if (!cursor || cursor.length > 8192 || (url.searchParams.get('offset') ?? '0') !== '0') return false;
+  try {
+    const order = orderedColumns(url), columns = order.map(key => key.column);
+    if (order.some(key => !key.ascending) || new Set(columns).size !== columns.length) return false;
+    const values: Record<string, string> = {};
+    for (const match of cursor.matchAll(/([a-z_][a-z0-9_]*)\.gt\."((?:[^"\\]|\\.)*)"/g)) {
+      if (Object.hasOwn(values, match[1])) return false;
+      values[match[1]] = match[2].replace(/\\([\\"])/g, '$1');
+    }
+    return Object.keys(values).length === columns.length && columns.every(column => Object.hasOwn(values, column))
+      && cursorExpression(values, columns) === cursor;
+  } catch { return false; }
+}
+
+/** Only fictional in-memory rows; never forwards a request or persists cursor values. */
+export function measurementFixturePage(rows: Record<string, unknown>[], url: URL) {
+  if (!validCursor(url)) throw fixedFailure();
+  const order = orderedColumns(url), columns = order.map(key => key.column);
+  const sorted = [...rows].sort((a, b) => {
+    for (const { column, ascending } of order) {
+      if (a[column] === b[column]) continue;
+      const left = a[column], right = b[column];
+      const less = typeof left === 'number' && typeof right === 'number' ? left < right : String(left) < String(right);
+      return (less ? -1 : 1) * (ascending ? 1 : -1);
+    }
+    return 0;
+  });
+  let start = Number(url.searchParams.get('offset') ?? 0);
+  const limit = Number(url.searchParams.get('limit') ?? 500), cursor = url.searchParams.get('or');
+  if (!Number.isSafeInteger(start) || start < 0 || !Number.isSafeInteger(limit) || limit < 1) throw fixedFailure();
+  if (cursor !== null) {
+    const found = sorted.findIndex(row => cursorExpression(row, columns) === cursor);
+    if (found < 0) throw fixedFailure();
+    start = found + 1;
+  }
+  return { start, rows: sorted.slice(start, start + limit) };
+}
 function objectBody(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value) &&
     [Object.prototype, null].includes(Object.getPrototypeOf(value)) ? value as Record<string, unknown> : null;
@@ -165,8 +220,9 @@ export function allowedMeasurementRequest(value: ReadRequest): RequestDecision |
     .some(select => oneQuery(url, { select, id: `eq.${actor}` }));
   const roles = table === 'user_roles' && oneQuery(url, { select: 'role,org_id', user_id: `eq.${actor}` });
   if (profile || roles) return 'own-auth-row';
-  if (url.searchParams.get('select') !== '*' || [...url.searchParams.keys()].some(key => !['select', 'order', 'offset', 'limit'].includes(key)) ||
+  if (url.searchParams.get('select') !== '*' || [...url.searchParams.keys()].some(key => !['select', 'order', 'offset', 'limit', 'or'].includes(key)) ||
       [...new Set(url.searchParams.keys())].some(key => url.searchParams.getAll(key).length !== 1)) return null;
+  if (!validCursor(url)) return null;
   for (const key of ['offset', 'limit']) {
     const parameter = url.searchParams.get(key);
     if (parameter !== null && (!/^(0|[1-9][0-9]*)$/.test(parameter) || !Number.isSafeInteger(Number(parameter)) ||
@@ -272,7 +328,7 @@ export async function installMeasurement(context: BrowserContext, tools: Tools, 
       const descriptor = tools.classifyOperation({ url: request.url(), method });
       const table = descriptor?.key;
       if (!descriptor || descriptor.kind !== 'table' || !table || !tools.OPERATION_TABLES.includes(table)) { await refuse(route, 'rest-shape'); return; }
-      if (rows) await route.fulfill({ status: 200, json: rows[table].slice(descriptor.offset, descriptor.offset + descriptor.limit) });
+      if (rows) await route.fulfill({ status: 200, json: measurementFixturePage(rows[table], url).rows });
       else await forward(route);
     })().catch(async () => { internalFailures++; await route.abort('failed').catch(() => undefined); });
     keep(task); return task;

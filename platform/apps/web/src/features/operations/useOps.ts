@@ -53,7 +53,11 @@ export async function loadOpsData(client: OpsClient, roles: readonly string[]): 
     [data.person_refs, data.ops_settings] = await Promise.all([
       readAllRows<Row>(() => client.from('person_refs').select('*'), [
         { column: 'source_ref', kind: 'text' }, ...uuidKeys('person_id', 'org_id'),
-      ]).catch(() => []),
+      ]).catch((error: unknown) => {
+        const code = (error as { cause?: { code?: unknown } } | null)?.cause?.code;
+        if (code === '42P01' || code === 'PGRST205') return [];
+        throw error;
+      }),
       readOpsSettings(client),
     ]);
   }

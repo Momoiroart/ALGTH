@@ -73,7 +73,14 @@ export async function readAllRows<T extends Record<string, unknown>>(
     for (const key of keys) query = query.order(key.column, { ascending: true });
     if (last) query = query.or(after(last, keys));
     const result = await query.limit(size);
-    if (result.error || !Array.isArray(result.data) || result.data.length > size) return fail();
+    if (result.error) {
+      const code = (result.error as { code?: unknown }).code;
+      // Optional tables may be absent on an older backend. Retain only the recognized code, never server details,
+      // and only before any rows: a missing later page must still fail instead of discarding a partial read.
+      if (!rows.length && (code === '42P01' || code === 'PGRST205')) throw new Error('load', { cause: { code } });
+      return fail();
+    }
+    if (!Array.isArray(result.data) || result.data.length > size) return fail();
     const page = result.data;
     // A configured API cap may be smaller than size; only an empty page proves exhaustion.
     if (!page.length) return rows;

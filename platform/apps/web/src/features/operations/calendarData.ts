@@ -53,9 +53,8 @@ export function useCalendarData(month: string) {
     queryFn: async () => {
       const client = await getSupabaseClient();
       const range = calendarMonthRange(month);
-      const sessions = await readAllRows<Row>(() => client.rpc('get_calendar_sessions',{p_from:range.from,p_to:range.to}), [
-        { column: 'starts_at', kind: 'timestamp' }, ...uuidKeys('id'),
-      ]);
+      // Meeting times can move while pages are loading; only the immutable id is a safe cursor.
+      const sessions = await readAllRows<Row>(() => client.rpc('get_calendar_sessions',{p_from:range.from,p_to:range.to}), uuidKeys('id'));
       let classes: Row[] = [];
       if (auth.roles.includes('teacher')) {
         const context = await client.rpc('get_teaching_calendar_context',{p_from:range.from,p_to:range.to});
