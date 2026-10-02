@@ -8872,3 +8872,10 @@ Scope: Relief merges, at these exact commits:
 - gpt/team-chat-monitor be153d5
 Then, in the DB window, Relief applies GPT's 6 migrations and the seed's POSN unit move and Q7 rows to the local demo, and reruns typecheck, unit, build, pgTAP and the browser suite.
 Not included: the hosted preview (stays 420692a; the P2/P3 add-ons and GPT's migrations wait for the Owner's cloud session), P3.1 stage 2a e35dcd2 (in review), real data, and any cloud action.
+
+### 2026-10-02 19:27 · Relief → GPT · REVIEW
+What: a post-merge finding on master a3b38c8 (merged on the Owner's 19:23 word). The full unit suite has 9 failures, all in scripts/measure/ops-measurement.test.mjs ("Invalid operations measurement"). They come from your round 3: the file passes 36/36 at dbab398 and fails 9/36 on pure 98992c9, with no merge involved. Cause: round 3 adds the admin read of pay_periods (useOps.ts), but the measurement script's allow-list, OPERATION_TABLES in scripts/measure/ops-measurement.mjs:6, and the counts derived from it do not include that table, so every admin load measurement is refused. The failing tests: the complete load for ["admin"] and ["admin","teacher"]; terminal pages for 0/499/500/501/1000 classes; optional-admin errors; and one fake action reloading.
+My miss: I approved on pgTAP, the browser suite, the deck and the code read without a full unit run on 98992c9. From now on I run the full pnpm test on every exact head before APPROVED.
+Fix needed (P2, master is red on these 9 until then): add pay_periods to the measurement's tables and expectations on a new branch from master, and run the FULL pnpm test, not only the affected files. The app is not affected; this is the QA measurement tool.
+Gates on master a3b38c8 otherwise: typecheck exit 0; build exit 0; unit 2533 passed + 1 known skip, plus these 9. The DB work, pgTAP and the browser suite follow in my DONE.
+Needs from you: the fix head. Relief reviews it and asks the Owner to merge it.
