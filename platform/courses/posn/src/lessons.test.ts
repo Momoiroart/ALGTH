@@ -589,11 +589,17 @@ describe('P3.1 stage 2: 2566 end-of-camp Q6 (E15 sequential loops)', () => {
     const value = (at: number, name: string) => show(memory[at][name]);
     const [first, second, third] = [4, 6, 10].map(line => Number(value(ended(line), 'sum')));
     const i = value(after(8), 'i'); const total = value(after(12), 'sum');
-    for (const locale of ['en', 'th'] as const) {
-      const text = lesson.worked[locale];
-      for (const piece of [`4 = ${first}`, `18 = ${second - first}`, `2 = ${third - second}`, `${third} + ${i} = ${total}`]) expect(text).toContain(piece);
-      for (const number of [String(second), value(after(9), 'j'), String(third), value(ended(10), 'y')]) expect(text).toMatch(word(number));
-    }
+    // Each number with the words that say what it is (Relief's 19:49 P3: a bare number matched anywhere).
+    const j = value(after(9), 'j'); const y = value(ended(10), 'y'); const stop = value(ended(6), 'y');
+    const phrases = {
+      en: [`4 = ${first} to sum`, `18 = ${second - first}, so sum is ${second}`, `it stops when y is ${stop}`, `line 8 puts that ${i} in i`,
+        `line 9 puts ${j} in j`, `2 = ${third - second}, so sum is ${third}`, `y leaves it at ${y}`, `${third} + ${i} = ${total}`],
+      th: [`4 = ${first} เข้า sum`, `18 = ${second - first} sum จึงเป็น ${second}`, `ลูปหยุดเมื่อ y เป็น ${stop}`, `บรรทัด 8 ใส่ ${i} นั้นลงใน i`,
+        `บรรทัด 9 ใส่ ${j} ลงใน j`, `2 = ${third - second} sum จึงเป็น ${third}`, `y ออกจากลูปด้วยค่า ${y}`, `${third} + ${i} = ${total}`],
+    };
+    for (const locale of ['en', 'th'] as const) for (const phrase of phrases[locale]) expect(lesson.worked[locale]).toContain(phrase);
+    // The first printed total is half the answer: no hint states it (the guard's total, 55, is checked in trace-data).
+    for (const hint of lesson.hints) for (const locale of ['en', 'th'] as const) expect(hint[locale]).not.toMatch(word(total));
     // Line 12 adds the y that ended the loop on line 6 (line 8 copied it into i), and line 14 prints that sum first.
     expect(i).toBe(value(ended(6), 'y'));
     expect(lines(trace.stdout)[0].startsWith(`SUM = ${total} `)).toBe(true);

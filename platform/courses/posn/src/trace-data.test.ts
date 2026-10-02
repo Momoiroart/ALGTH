@@ -51,6 +51,10 @@ for (const lesson of traceLessons) {
       }
       expect(lesson.table.columns.some(column => !column.sparse && !column.loops)).toBe(true);
     });
+    it('a faint formula sits only in a column the first learner row uses (E15: never in another loop’s box)', () => {
+      const first = rounds.rows[lesson.table.example];
+      for (const column of lesson.table.columns) if (column.guide && first) expect(holds(column, first), column.id).toBe(true);
+    });
     it('numbers the code as printed: the lesson and the trace start at the same line', () => {
       expect(lesson.firstLine ?? 1).toBe(trace.firstLine ?? 1);
       expect(trace.steps.every(step => step.line >= (lesson.firstLine ?? 1) && step.line <= code.length)).toBe(true);

@@ -135,6 +135,13 @@ describe('E15 rows: the loops take turns', () => {
     expect(rounds.rows[2].cells.sum.value).toBe(show(all[between - 1].sum));
     expect(show(all[between].sum)).not.toBe(rounds.rows[2].cells.sum.value);
   });
+  it('a line column for some loops has no cell in the other loops’ rows, even where its line runs', () => {
+    // Line 5 runs in the first loop's rows only; a column naming the second loop stays empty there.
+    const table: TraceTable = { ...loopsTable, columns: [...loopsTable.columns, { id: 's5', var: 'sum', line: 5, code: 'sum = sum + x;', loops: [1], guide: '' }] };
+    const run = deriveRounds(trace, table, code);
+    expect(trace.steps.some((step, i) => step.line === 5 && run.rows.some(round => round.loop === 0 && i > round.start && i <= round.end))).toBe(true);
+    expect(run.rows.every(round => !round.cells.s5)).toBe(true);
+  });
   it('a column for some loops has cells only in those loops’ rows', () => {
     rounds.rows.forEach(round => {
       expect(!!round.cells.x).toBe(round.loop !== 1);
@@ -256,6 +263,13 @@ describe('E15 narration: every loop counts its own passes', () => {
     const inside = checks(4, true)[1] + 1;
     expect(loopJump(events, trace, code, inside)).toEqual({ line: 4, to: checks(4, false)[0] + 1 });
     expect(loopJump(events, trace, code, eventRounds.rows[0].start + 1)).toEqual({ line: 4, to: null });
+  });
+  it('a loop that never runs gets no button: the loop on line 7 cut to 0 passes (its only check is FALSE)', () => {
+    const [pass] = checks(7, true); const [ends] = checks(7, false);
+    const cut: CompiledTrace = { ...trace, steps: trace.steps.filter((_, i) => i < pass || i >= ends) };
+    expect(cut.steps.some(step => step.kind === 'cond' && step.line === 7 && step.cond)).toBe(false);
+    const listed = fixture(loopsTable, [{ line: 7, hl: 'y > 2', role: 'loop' }, ...ifs]);
+    for (let at = 0; at <= cut.steps.length; at++) expect(loopJump(listed, cut, code, at)).toBe(null);
   });
 });
 

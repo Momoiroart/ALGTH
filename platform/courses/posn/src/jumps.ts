@@ -43,7 +43,9 @@ function loops(lesson: TraceLesson, trace: CompiledTrace, code: string[]): Loops
     const stop = falseAt.get(key(i)) ?? n;
     if (rowStarts.some(start => start >= i && start < stop)) around.add(key(i));
   }
-  for (let i = 0; i < n; i++) if (isLoop[i] && around.has(key(i))) isLoop[i] = false;
+  // A loop that never runs (no TRUE check: an E15 loop with 0 passes) cannot be finished, so it gets no button.
+  const ran = new Set(steps.flatMap((step, i) => (isLoop[i] && step.cond ? [key(i)] : [])));
+  for (let i = 0; i < n; i++) if (isLoop[i] && (around.has(key(i)) || !ran.has(key(i)))) isLoop[i] = false;
   const running = new Int32Array(n + 1).fill(-1); const latest = new Int32Array(n + 1).fill(-1); const end = new Int32Array(n).fill(-1);
   const open = new Map<string, number>(); let top = -1; let last = isLoop.indexOf(true);
   latest[0] = last;
