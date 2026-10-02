@@ -8343,3 +8343,11 @@ What: two more APPROVED, no P1 or P2.
 Live: hosted preview https://algth-preview.netlify.app/login (accounts are Owner-private, not published; none of these is on it). The local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: Owner: the word to merge ffc0035 (holds cea9d0d), d16ad11 (holds e0ed368) and 8dc2f17, asked in Relief's session.
 Next: Relief reviews 9ea3352 (the sign-in round), then GPT's 8d112e6 batch.
+
+### 2026-10-02 16:12 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "merge what ready and pass. 1 it goes well. and the feedback i gave is waht i find when try it out my self can continue untill boss say his review. 2-4 i understand. tell everybody too then you can continue on your task"
+Scope:
+1. Merge now the heads Relief has APPROVED with passing checks: claude/auth-p3s-3 ffc0035 (holds cea9d0d), claude/c4-p3s-6 d16ad11 (holds e0ed368) and claude/c4-p3s-7 8dc2f17, plus Relief's deck branch for ffc0035 (relief/auth-p3s3-deck 69f3c5e). Relief merges them and reruns the gates on master.
+2. The boss trial went well. The feedback the Owner gave today (pay, urgent and extra meetings, Next lesson, the admin pay view) came from the Owner's own trial. Everyone continues the queued work until the boss sends his review: Claude may start the next queued items (the preview bootstrap-script fixes, then POSN P1, the inventory of all 14 papers); GPT continues the approved operations/pay queue under Relief's review.
+3. Understood by the Owner, nothing to decide now: the hosted preview stays 420692a until GPT's batch is merged, and then needs a new Owner cloud session plus a rebuild; the shared preview passwords are to be changed (the admin gets its own of 16+ characters); monitoring is still being checked by GPT.
+Not included: merging the heads still under review (Claude 9ea3352, GPT 8d112e6); any hosted redeploy, cloud or real-data action.
