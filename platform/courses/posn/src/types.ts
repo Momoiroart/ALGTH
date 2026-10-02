@@ -42,8 +42,10 @@ export interface TraceColumn {
    * replay earlier, before the step that wrote the value (Cell.pauseAt), so the pause never shows it.
    * 'end' (E15): the value when the row ends (after its last step), for a value each loop writes on its own line
    * (2566 end-of-camp Q6's running sum: line 5, 7, 11, then 17). `code` is the variable, as for 'start'. The cell
-   * shows from the step that wrote that value in the row (or from the row's start when no step there changes it),
-   * and a wrong or blank one pauses the paper replay just before that step (Cell.pauseAt).
+   * shows from the step that wrote that value in the row, or once the row is over when no step there changes it. A
+   * wrong or blank one pauses the paper replay just before the step that wrote the value: in the row, or between the
+   * row before and this one (2566 end-of-camp Q6's line 15 resets sum before the last loop), or, when the row before
+   * already held it, at the row's start + 1 (Cell.pauseAt).
    */
   at?: 'start' | 'exit' | 'end';
   /**

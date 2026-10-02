@@ -97,8 +97,8 @@ export const holds = (column: TraceColumn, round: Round) => !column.loops || col
  * check ends that loop only, and the last loop's FALSE check is the exit. Steps between two loops belong to no row.
  * A column for some loops only (TraceColumn.loops) has no cell in the other loops' rows. An at: 'end' column holds its
  * variable after the row's last step; it shows from the step that wrote that value in the row, and a wrong or blank
- * one pauses there (pauseAt). A row that leaves it as it was shows it once the row is over and pauses at
- * round.start + 1, as an E13 exit cell does.
+ * one pauses there (pauseAt). A row that leaves it as it was shows it once the row is over, and pauses before the step
+ * that wrote it since the row before (a line between two loops), or at round.start + 1 when the row before held it.
  */
 export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: string[]): Rounds {
   const all = states(trace); const rows: Round[] = []; let exit: Rounds['exit'] = null; let current: Round | null = null;
@@ -112,6 +112,15 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
     for (const column of table.columns) if (column.at === 'start' && holds(column, round)) round.cells[column.id] = { value: show(all[i][column.var]), revealAt: Math.max(lastWrite(column.var, i), i) };
     return round;
   };
+  // A row that never changes the value: where it was written since the row before ended (a line between two loops, as
+  // 2566 end-of-camp Q6's line 15 resets sum before the last loop), else round.start + 1 (the row before holds it).
+  const keptFrom = (name: string, value: string, start: number) => {
+    const floor = rows.at(-1)?.end ?? -1; let at = start;
+    while (at - 1 > floor && show(all[at - 1][name]) === value) at--;
+    // `at` is the step that wrote it when that came after the row before (at > floor + 1, or the row before ended
+    // holding something else); otherwise the row before already held it.
+    return at > floor + 1 || (floor >= 0 && show(all[floor][name]) !== value) ? at : start + 1;
+  };
   const close = () => {
     if (!current) return;
     for (const column of table.columns) {
@@ -119,8 +128,9 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
       // The first step of the row after which the variable holds its final value; none when the row never changed it.
       const value = show(all[current.end][column.var]); let held = current.end;
       while (held >= current.start && show(all[held][column.var]) === value) held--;
-      const wrote = held + 1 > current.start; const pauseAt = wrote ? held + 1 : current.start + 1;
-      current.cells[column.id] = { value, revealAt: wrote ? held + 1 : Math.max(current.end, pauseAt), pauseAt };
+      const wrote = held + 1 > current.start;
+      current.cells[column.id] = wrote ? { value, revealAt: held + 1, pauseAt: held + 1 }
+        : { value, revealAt: Math.max(current.end, current.start + 1), pauseAt: keptFrom(column.var, value, current.start) };
     }
     rows.push(current); current = null;
   };

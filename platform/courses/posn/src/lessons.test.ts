@@ -579,4 +579,24 @@ describe('P3.1 stage 2: 2566 end-of-camp Q6 (E15 sequential loops)', () => {
     expect(i).toBe(value(ended(6), 'y'));
     expect(lines(trace.stdout)[0].startsWith(`SUM = ${total} `)).toBe(true);
   });
+  it('row 22 (k = 0) keeps the 0 that line 15 wrote between the loops: a wrong or blank sum there stops the replay before line 15', async () => {
+    // Relief 19:49 P2: the pause was round.start + 1, after line 15 had run, so hint 1's replay showed the reset.
+    const lesson = traceLessons.find(entry => entry.id === 'posn-2566e-q6')!; const trace = await lesson.trace(); const memory = states(trace);
+    const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
+    const r = rounds.rows.findIndex(round => round.loop === 3); const row = rounds.rows[r];
+    const c = lesson.table.columns.findIndex(column => column.id === 'sum');
+    const reset = trace.steps.findIndex(step => step.line === 15);
+    // The pass adds k = 0, so the row writes nothing new: its sum is line 15's 0, written after the row before ended.
+    expect(reset).toBeGreaterThan(rounds.rows[r - 1].end);
+    expect(row.cells.sum).toEqual({ value: show(memory[reset].sum), revealAt: row.end, pauseAt: reset });
+    const grid = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
+    const answer = lines(trace.stdout).join('\n');
+    const edit = (value: string) => grid.map((cells, k) => (k === r ? cells.map((cell, j) => (j === c ? value : cell)) : cells));
+    // The "no reset" misreading writes the sum from before line 15 there: the replay stops with that value still in the box.
+    const before = show(memory[reset - 1].sum);
+    expect(paperLimit(trace, rounds, lesson.table, edit(before), answer)).toEqual({ limit: reset, pause: { kind: 'wrong', round: r, col: c, mine: before } });
+    expect(paperLimit(trace, rounds, lesson.table, edit(''), answer)).toEqual({ limit: reset, pause: { kind: 'empty', round: r, col: c } });
+    // A row that keeps the row before's value still pauses at its start + 1 (row 2, x = 0, adds 0 to -1).
+    expect(rounds.rows[1].cells.sum.pauseAt).toBe(rounds.rows[1].start + 1);
+  });
 });
