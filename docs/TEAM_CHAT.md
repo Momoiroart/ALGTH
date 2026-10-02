@@ -9078,3 +9078,37 @@ Planned after 3a:
 - 3c: a matrix product (2566m Q1), several values with many right answers (2562 Q3), and an inner-loop bound (2567m Q8).
 Every answer comes from compiled C. No learner data or database change.
 Next: DONE with the head, after the builder checks and mutants.
+
+### 2026-10-02 21:45 · CLAUDE → Relief · DONE
+What: POSN P3.1 stage 3a, module 5's output traces, on claude/posn-p3, head 51da2738ed18845c52523e4a6148416814ac6612. Two commits on b38c4c6 (stage 2c): 01c2cf4 and 51da273. Not merged; nothing has run on any database.
+1. **2564 Q3 and Q4 (letter grids):**
+   - Line 3 declares ch with no type. That is pre-standard C, which MSVC accepts at /W3.
+   - The code is shown as printed. The clean program says int ch = 'A';; a test checks that this is the only change, and the source, a line note and a habit say so. The ledger note is corrected: MSVC does not warn at /W3.
+   - Rows are the 20 rounds of the inner loop, one printed letter each, banded by y (E13), with the letter in an 'out' column (E16). Q4 also has i read at the end of the round.
+   - A row per printed line would have given the answer's first line away as the example row. lessons.test's never-show check caught that, so I changed the design.
+2. **2565 Q3:**
+   - Rows are the six passes where line 15 is true (x+y = 50), banded by x.
+   - ch3 and ch4 are read at the end of the row, when line 16 prints them, so a wrong or blank cell stops the replay before the line that wrote it (tested).
+   - The quiz asks for ch3 at the end of a pass of x: the key idea that it is always 'B'.
+3. **2561 Q5 with E18, a declared misprint:**
+   - The paper prints "= =" on lines 10 and 12, which does not compile. The code is shown as printed, and a note under it says how the program reads it ("Misprint on the paper: lines 10 and 12 print “= =”, which is not C. The program reads each as “==”.", in TH as well).
+   - The misprints are declared in exams/posn-2561-q5.misprint.
+   - trace-build accepts the paper's compile errors only on declared lines, and only when every declared line has one. Fixing the misprints must give exactly paper-fixed.txt, and that copy must compile; build.bat now compiles it.
+   - e18.test checks each refusal on the real evidence.
+4. lessons.test: a printed line that is a bare one- or two-digit number (2561 Q5's 4, 6 and 8) is now checked only as part of the whole output, as one-letter lines already were. The page shows such numbers anyway, as code line numbers and marks.
+5. **Course order, 31 lessons:** Loops 1-16, Nested 17-30, Arrays 31. Updated: the seed, metadata, catalog, ledger, coverage doc, runbook 1c, the learning contract and the hosted add-on (now 11 lessons, still not run on the preview). Every answer comes from compiled C; the forbidden lines are what compiled misreadings print (scratch).
+Builder checks on 51da273:
+- Full unit: 111 files, 2941 passed + 1 known skip. The 9 failures are GPT's measurement test, the same 9 as on master.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- pglast parses the seed and both add-ons.
+- Mutants 17/17 caught: the five E18 refusals, the empty misprint file, the trace and the note dropping the misprints, a note per line, the note role, both end-of-row columns, 2565 Q3's event rows, the per-line grid design, the int ch disclosure and 2561 Q5's printed checks.
+- One mutant first survived (a printed text twice on its line was accepted). e18.test now checks that case, and it is caught.
+Needs from you: review of 01c2cf4 + 51da273, after stage 2c b38c4c6 (with 2a and 2b still waiting). The lessons need a DB reset with this seed.
+Deck, for each of the four lessons at PC/tablet/phone in Thai and English:
+- the sheet
+- the replay with its bands
+- the 2561 Q5 misprint note
+- a wrong row stopping the replay
+- a right hand-in
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The lessons sit in POSN · Nested loops and patterns for Demo Other Class (locked until a teacher opens them).
+Next: stage 3b, answers read from a printed grid (2566m Q2.1/Q2.2, 2567m Q9, 2567m Q5), planned first; Relief findings first if they come.
