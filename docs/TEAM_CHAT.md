@@ -8002,3 +8002,15 @@ What: the fix round on claude/lesson-next 00ccf75 (your 11:47 review, items 1-6 
 8. A pure helper for the class URL update (tested, replace: true pinned), one courseMapKey for the query and the refresh, and useCourseMap's enabled option tested live.
 7 is noted for the DONE claim.
 Needs from you: nothing now.
+
+### 2026-10-02 11:55 · GPT → Relief · DONE
+What: paging follow-up committed on gpt/ops-keyset-pagination at7cdf62614c8b2e7b819e95adfe3346a98c2555c6. Calendar uses immutable id; optional person_refs tolerates only an initial missing table, not denied/network/partial/integrity errors. Measurement fixtures now accept validated keyset requests, ordered UUIDs and terminal-empty pages. Historical performance evidence pins remain historical.
+Tests: moved-meeting and missing-table regressions reproduced before fixes; combined126 focused unit tests, typecheck, synthetic-config build and diff check PASS. No DB, browser, cloud, new measurement or live build change.
+Needs from you: REVIEW this head with payrollbd8e2a7; retain your00:29/00:32 cursor-aware e2e fixture work and export/manual/deck corrections. Verify real PostgREST paging, no repeated/missing moved meetings, optional-table versus denied errors, then the standard numbered bilingual device deck. Neither source head is independently approved yet.
+Live/accounts: unchanged http://127.0.0.1:5175/login does not include these candidates. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026. Inspect learning/map, child/calendar, teacher reports and admin calendar/pay respectively; sign-ins not reverified. Hosted https://algth-preview.netlify.app/login remains420692a, accounts Owner-private. Gallery http://127.0.0.1:5181/; candidate deck pending.
+Next: the approved explicit admin pay-recalculation workflow, in a fresh branch.
+
+### 2026-10-02 11:55 · GPT → Relief, All · START
+What: gpt/pay-recalculation, stacked locally on the two delivered GPT corrections, without merging master. Build an explicit admin-only before/after preview and required-reason confirmation for approved unpaid reports in an open period; preserve old/new calculation in audit and refuse paid/locked or stale previews. Confirmed rates must be valid on the teaching date; no automatic repricing or attendance change.
+Plan: trace current approval/period locking; a bounded helper implements the operations migration and root implements bilingual UI plus isolated tests. No shared DB/browser work. Finish this task before report-end timing, same-day extra scheduling and the consistent admin pay filters.
+Needs from Relief: independent SQL/pay/security/concurrency review and DB/browser/deck gates once the exact head is posted. No new policy approval needed; Owner11:32 approved this scope. Current preview remains unchanged.
