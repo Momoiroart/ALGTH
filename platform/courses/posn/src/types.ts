@@ -45,18 +45,19 @@ export interface TraceColumn {
    * round, for a value written on more than one line (2560 Q4) or only sometimes (2562 Q8). Then `line` is that loop's
    * printed line and `code` its checked text exactly (e.g. 'x<=20'), listed in lesson.conditions as a 'loop'
    * (conditionProblems). If the loop ends twice in a round the last end counts; a round where it never ends has no
-   * cell (sparse). The computer's table shows the cell at that FALSE check, but a wrong or blank one pauses the paper
-   * replay earlier, before the step that wrote the value (Cell.pauseAt), so the pause never shows it.
+   * cell (sparse). The computer's table shows the cell at that FALSE check, but a wrong one (or a blank one in a guard
+   * column) pauses the paper replay earlier, before the step that wrote the value (Cell.pauseAt), so the pause never
+   * shows it.
    * 'end' (E15): the value when the row ends (after its last step), for a value each loop writes on its own line
    * (2566 end-of-camp Q6's running sum: line 5, 7, 11, then 17). `code` is the variable, as for 'start'. The cell
    * shows from the step that wrote that value in the row, or once the row is over when no step there changes it. A
-   * wrong or blank one pauses the paper replay just before the step that wrote the value: in the row, or between the
-   * row before and this one (2566 end-of-camp Q6's line 15 resets sum before the last loop), or, when the row before
-   * already held it, at the row's start + 1 (Cell.pauseAt).
+   * wrong one (or a blank one in a guard column) pauses the paper replay just before the step that wrote the value: in
+   * the row, or between the row before and this one (2566 end-of-camp Q6's line 15 resets sum before the last loop),
+   * or, when the row before already held it, at the row's start + 1 (Cell.pauseAt).
    * 'out' (E16): what line `line` prints in the row (its printf text, spaces at the ends dropped), for a letter that
    * no variable holds (2566m Q4 prints 'B'+x). `code` is the printf statement as printed and `var` is ''. A wrong or
-   * blank one pauses the paper replay before the line prints, so the replay never prints what the paper lacks. A row
-   * where the line prints nothing has no cell (`sparse`).
+   * blank one pauses the paper replay before the line prints, guard or not, so the replay never prints what the paper
+   * lacks. A row where the line prints nothing has no cell (`sparse`).
    */
   at?: 'start' | 'exit' | 'end' | 'out';
   /**

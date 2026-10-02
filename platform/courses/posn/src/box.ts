@@ -77,14 +77,19 @@ export function boxed<L extends TraceLesson>(lesson: L, trace: CompiledTrace): {
 }
 
 /**
- * A box whose value is the answer (answer kind 'blank'): the first step that would give it away, the first FALSE
- * check that covers the box (m < □ is false once m is 48, so □ is 48). The paper replay stops before it (paperLimit),
- * so it plays only once the answer is right or shown. -1 for every other lesson. Step numbers are the same in the
- * boxed trace.
+ * A box whose value is the answer (answer kind 'blank'): where the paper replay stops (paperLimit), so that it plays
+ * on only once the answer is right or shown. The first FALSE check that covers the box gives the value away (m < □ is
+ * false once m is 48, so □ is 48), and so does the pass just before it, which shows the last m that runs and the next
+ * one; so the replay stops before the last TRUE check that covers the box (Relief's 22:29 P2). -1 when nothing covers
+ * the box with a FALSE check, and for every other lesson. Step numbers are the same in the boxed trace.
  */
 export function boxStop(lesson: Pick<TraceLesson, 'code' | 'firstLine' | 'blank' | 'answer'>, trace: CompiledTrace): number {
   const span = lesson.answer?.kind === 'blank' ? boxSpan(lesson) : null;
-  return span ? trace.steps.findIndex(step => step.kind === 'cond' && step.cond === false && covers(step, span)) : -1;
+  if (!span) return -1;
+  const checks = trace.steps.flatMap((step, i) => (step.kind === 'cond' && covers(step, span) ? [i] : []));
+  const first = checks.findIndex(i => trace.steps[i].cond === false);
+  // Every check before the first FALSE one is TRUE; a loop that never runs stops at its only check.
+  return first < 0 ? -1 : checks[Math.max(first - 1, 0)];
 }
 
 /** How the checker reads a number answer: spaces at the ends and a leading + do not count; anything else is no number (null). */
@@ -148,7 +153,8 @@ export function boxProblems(lesson: TraceLesson, trace: CompiledTrace): string[]
     const stop = boxStop(lesson, trace);
     const last = deriveRounds(trace, lesson.table, lessonLines(lesson)).rows.at(-1);
     if (stop < 0) problems.push('no FALSE check covers the box: nothing would give its value away, so nothing finds it either');
-    else if (last && stop <= last.end) problems.push(`the box's first FALSE check (step ${stop}) comes before the table's last row ends (step ${last.end})`);
+    // The replay stops at the box's last TRUE check: it may cut the last row (2567m Q4, a row per pass), never more.
+    else if (last && stop < last.start) problems.push(`the box's stop (step ${stop}) comes before the table's last row starts (step ${last.start})`);
   }
   if (answer?.kind === 'printed-sum' && !printedNumbers(trace, answer.line).length) problems.push(`line ${answer.line} prints no number`);
   return problems;

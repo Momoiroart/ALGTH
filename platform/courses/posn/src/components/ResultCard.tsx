@@ -12,16 +12,19 @@ export function diffText(ctx: Ctx, pause: NonNullable<Pause>, limit: number): st
   const { t, lesson, trace } = ctx; const line = trace.steps[limit]?.line ?? '';
   switch (pause.kind) {
     case 'wrong': {
-      // A letter is quoted like C ("your paper says 'I'"), so it never reads as a word.
+      // A letter is quoted like C ("your paper says 'I'"), so it never reads as a word: in a char column, and in a
+      // printed column (E16 at: 'out') when the paper has one letter there.
       const column = lesson.table.columns[pause.col];
-      return fill(t.diffWrong, { round: pause.round + 1, column: columnName(t, column), mine: quoteIf(isCharVar(trace, column.var), pause.mine), line });
+      const letter = isCharVar(trace, column.var) || (column.at === 'out' && /^[A-Za-z]$/.test(pause.mine));
+      return fill(t.diffWrong, { round: pause.round + 1, column: columnName(t, column), mine: quoteIf(letter, pause.mine), line });
     }
     case 'empty': return fill(t.diffEmpty, { round: pause.round + 1, column: columnName(t, lesson.table.columns[pause.col]), line });
     case 'missing': return fill(t.diffMissing, { rows: pause.round, line });
     case 'extra': return fill(t.diffExtra, { round: pause.round + 1, line });
     case 'output': return fill(t.diffOutput, { line });
     case 'blank': return t.diffBlank;
-    case 'box': return fill(t.diffBox, { line });
+    // E17: an extra row stopped at the box's stop is told without its number (it would count the computer's rows).
+    case 'box': return pause.extra ? t.diffBoxExtra : t.diffBox;
   }
 }
 

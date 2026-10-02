@@ -182,7 +182,17 @@ describe('E16 at: \'out\' columns: what a line prints in the row', () => {
     expect(found).toEqual({ limit: outs(7)[1], pause: { kind: 'wrong', round: 1, col: 1, mine: 'F' } });
     // Up to the pause, the screen holds only the letters the paper already has.
     expect(trace.steps.slice(0, found.limit).filter(step => step.kind === 'out').map(step => step.out!.trim())).toEqual([paper[0][1]]);
-    expect(diffText(ctxFor(), found.pause!, found.limit)).toBe('Row 2, column “line 7 prints”: your paper says F. The replay stops just before line 7.');
+    // The letter the paper has there is quoted, as in a char column (Relief's 22:29 P3).
+    expect(diffText(ctxFor(), found.pause!, found.limit)).toBe("Row 2, column “line 7 prints”: your paper says 'F'. The replay stops just before line 7.");
+    // A blank one stops there too, guard or not: the line would print a letter the paper lacks (Relief's 22:29 P2).
+    const blank = paper.map((row, r) => (r === 1 ? [row[0], '', row[2]] : row));
+    expect(paperLimit(trace, rounds, table, blank, '', 'edges-free', false)).toEqual({ limit: outs(7)[1], pause: { kind: 'empty', round: 1, col: 1 } });
+    // x filled in and every letter left blank: the first learner row stops it, so the replay never prints the sets.
+    const letters = paper.map((row, r) => (r < table.example ? row : [row[0], '', '']));
+    expect(paperLimit(trace, rounds, table, letters, '', 'edges-free', false).limit).toBe(outs(7)[1]);
+    // A row whose line prints only spaces holds '' there: a blank cell is then right, and nothing pauses.
+    const spaced: Rounds = { ...rounds, rows: rounds.rows.map((round, r) => (r === 1 ? { ...round, cells: { ...round.cells, a: { ...round.cells.a, value: '' } } } : round)) };
+    expect(paperLimit(trace, spaced, table, blank, '', 'edges-free', false)).toEqual({ limit: n, pause: null });
   });
   it('a sets answer is not printed text: without the flag, the first print would always stop the replay', () => {
     const paper = grid(rounds); const sets = 'G\nD\nC E\n{}';

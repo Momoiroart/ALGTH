@@ -3,8 +3,8 @@
 //   printf("\nsum = %d\n", sum). Two lessons box two pieces of the same program: the loop's bound 10 on line 5 (the
 //   answer is the box's value) and the expression 2*k + 1 on line 7 (the answer is the sum of the numbers line 9 prints).
 // The player shows □ in place of the box's text everywhere (box.ts boxed); a box whose value is the answer is never
-// given away: the paper replay stops before the check that would show it (boxStop). Every value below comes from the
-// compiled run or its stdout.
+// given away: the paper replay stops before the last pass of the loop the box ends, whose check would show it
+// (boxStop). Every value below comes from the compiled run or its stdout.
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -172,11 +172,12 @@ describe('E17 the narration and the check lamp show the box, never its value', (
   const say = (ctx: Ctx, i: number, locale: Locale = 'en') => narrate(ctx.lesson, ctx.trace, ctx.rounds, i, locale, ctx.memory);
   const checks = trace.steps.flatMap((step, i) => (step.kind === 'cond' ? [i] : []));
   it('the loop check reads “is k < □? 1 < □ is true”, and its last check “10 < □ is false” (EN and TH)', () => {
+    const exit = rounds.exit!.at;
     expect(say(view, checks[0])).toBe('Line 5: is k < □? 1 < □ is true, so round 1 runs.');
     expect(say(view, checks[0], 'th')).toBe('บรรทัด 5: k < □ หรือไม่? 1 < □ เป็นจริง จึงทำรอบที่ 1');
-    expect(say(view, stop)).toBe('Line 5: is k < □? 10 < □ is false, so the loop ends.');
+    expect(say(view, exit)).toBe('Line 5: is k < □? 10 < □ is false, so the loop ends.');
     expect(checkLamp(view.lesson, view.trace, view.rounds, checks[0] + 1, 'en', view.memory)?.text).toBe('1 < □ is true: round 1 runs');
-    expect(checkLamp(view.lesson, view.trace, view.rounds, stop + 1, 'th', view.memory)?.text).toBe('10 < □ เป็นเท็จ: ลูปจบ');
+    expect(checkLamp(view.lesson, view.trace, view.rounds, exit + 1, 'th', view.memory)?.text).toBe('10 < □ เป็นเท็จ: ลูปจบ');
   });
   it('a box on the right of = reads as what it puts in the variable: “y = □ puts 3 in y”, never “y = □ = 3”', () => {
     const first = trace.steps.findIndex(step => step.line === 7);
@@ -201,22 +202,33 @@ describe('E17 the narration and the check lamp show the box, never its value', (
 
 describe('E17 the gate: the replay never plays the check that gives the box away', () => {
   const paper = grid(rounds);
-  it('the stop is the first false check that covers the box: here the loop’s exit; other lessons have none', () => {
-    expect(trace.steps[stop]).toMatchObject({ kind: 'cond', line: 5, cond: false });
-    expect(stop).toBe(rounds.exit!.at);
+  it('the stop is the last TRUE check that covers the box, the one before the first FALSE one: here round 9’s check; other lessons have none', () => {
+    // The FALSE check (10 < □) gives the value away, and so does the pass before it (k = 9 runs, then k is 10): the
+    // replay stops before round 9's check (Relief's 22:29 P2).
+    expect(trace.steps[stop]).toMatchObject({ kind: 'cond', line: 5, cond: true });
+    expect(stop).toBe(rounds.rows.at(-1)!.start);
+    expect(trace.steps.findIndex((step, i) => i > stop && step.kind === 'cond' && step.line === 5)).toBe(rounds.exit!.at);
     expect(boxStop(sum, trace)).toBe(-1);
     expect(boxStop({ ...bound, answer: undefined }, trace)).toBe(-1);
   });
-  it('a right paper replays up to the stop, and says why (box); without the stop it would play to the end', () => {
+  it('a right paper replays up to the stop, and says why (box) without saying where the box decides; without the stop it would play to the end', () => {
     expect(paperLimit(trace, rounds, table, paper, '', 'edges-free', false, stop)).toEqual({ limit: stop, pause: { kind: 'box' } });
     expect(paperLimit(trace, rounds, table, paper, '', 'edges-free', false)).toEqual({ limit: n, pause: null });
-    expect(diffText(shownCtx(bound), { kind: 'box' }, stop)).toBe('Your working space matches the computer up to here. The next step is the check with the box on line 5: it would give away the value in the box, so the replay stops before it. Use your table to work out the box.');
+    expect(diffText(shownCtx(bound), { kind: 'box' }, stop)).toBe('Your working space matches the computer up to here. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.');
+    expect(diffText(shownCtx(bound, 'th'), { kind: 'box' }, stop)).toBe('พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง');
   });
-  it('a difference before the stop is shown first; an extra row at the stop says so (a real difference)', () => {
+  it('a difference before the stop is shown first; an extra row stops at the stop too, told without its row number', () => {
     const wrong = paper.map((row, r) => (r === 3 ? [row[0], '8', row[2]] : row));
     expect(paperLimit(trace, rounds, table, wrong, '', 'edges-free', false, stop).pause).toEqual({ kind: 'wrong', round: 3, col: 1, mine: '8' });
     expect(paperLimit(trace, rounds, table, paper.slice(0, 4), '', 'edges-free', false, stop)).toEqual({ limit: rounds.rows[4].start, pause: { kind: 'missing', round: 4 } });
-    expect(paperLimit(trace, rounds, table, [...paper, ['10', '21', '120']], '', 'edges-free', false, stop)).toEqual({ limit: stop, pause: { kind: 'extra', round: 9 } });
+    // An extra row: the loop's exit would show the value, and "row 10" would count the computer's rows.
+    const extra = paperLimit(trace, rounds, table, [...paper, ['10', '21', '120']], '', 'edges-free', false, stop);
+    expect(extra).toEqual({ limit: stop, pause: { kind: 'box', extra: true } });
+    expect(diffText(shownCtx(bound), extra.pause!, extra.limit)).toBe('Your paper goes on after the loop has ended. The replay goes no further, so that it never gives away the value in the box. Look again at where the loop ends.');
+    expect(diffText(shownCtx(bound), extra.pause!, extra.limit)).not.toMatch(/\d/);
+    // A slip in the last row comes after the stop, so the replay shows the stop instead: it cannot play that row.
+    const late = paper.map((row, r) => (r === 8 ? [row[0], '8', row[2]] : row));
+    expect(paperLimit(trace, rounds, table, late, '', 'edges-free', false, stop)).toEqual({ limit: stop, pause: { kind: 'box' } });
   });
   it('the replay: hint 1 and a right paper stop there (reason box); the right answer or Show one answer opens the rest', () => {
     const last = { answer: '9', rows: paper.slice(table.example) };
@@ -228,10 +240,11 @@ describe('E17 the gate: the replay never plays the check that gives the box away
     // Hint 2 alone never reaches the last row, so it never reaches the stop either.
     expect(gate({ hints: 2, last: null }).limit).toBeLessThan(rounds.rows.at(-1)!.start + 1);
   });
-  it('the replay paused at the stop says why, shows the box in the code, and the lamp still reads 9 < □', () => {
+  it('the replay paused at the stop says why, shows the box in the code, and the lamp still reads 8 < □', () => {
     const html = renderReplay(bound, { limit: stop, reason: 'box' }, stop);
-    expect(text(html)).toContain('Paused before the check with the box: it would give away the value in the box. Work it out, then hand in your answer.');
-    expect(text(html)).toContain('9 < the box is true: round 9 runs');
+    expect(text(html)).toContain('Paused here, so that the replay never gives away the value in the box. Work it out, then hand in your answer.');
+    expect(text(html)).toContain('8 < the box is true: round 8 runs');
+    expect(text(html)).not.toContain('9 < the box');
     expect(html).toContain('<span class="trace-box"><span class="trace-sr" lang="en">the box</span></span>');
     expect(text(html)).not.toContain('k < 10');
     // After the right answer the whole run plays, with the box still a box.
@@ -309,17 +322,26 @@ describe('E17 the player (SSR): the box everywhere, the number answer box, the g
       expect(text(box)).toContain('when the number is exactly right');
     }
   });
-  it('a wrong hand-in on a right paper: “not the value in the box”, and (after hint 1) the replay stops before the box’s check', () => {
+  it('a wrong hand-in on a right paper: “not the value in the box”, and (after hint 1) the replay stops before the box’s last check', () => {
     const locked = handedIn(bound, '9');
     expect(text(locked)).toContain('Not yet: that is not the value in the box.');
     expect(text(locked)).toContain('The value in the box is right: not yet');
     const open = handedIn(bound, '9', { initialHints: 1 });
-    expect(text(open.match(/<div id="[^"]+-diff" class="trace-diff">[\s\S]*?<\/div>/)?.[0] ?? '')).toContain('The next step is the check with the box on line 5');
+    expect(text(open.match(/<div id="[^"]+-diff" class="trace-diff">[\s\S]*?<\/div>/)?.[0] ?? '')).toContain('The replay goes no further, so that it never gives away the value in the box.');
     expect(text(handedIn(bound, '10'))).toContain('Exactly right!');
     expect(text(handedIn(sum, '99'))).toContain('Exactly right!');
     expect(text(handedIn(sum, '19'))).toContain('Not yet: the sum is different.');
     // A printed sum gives nothing away: a right paper's replay plays to the end, so there is no difference to show.
     expect(handedIn(sum, '19', { initialHints: 1 })).not.toContain('trace-diff');
+  });
+  it('a right paper with a wrong sum plays to the end and says the difference is in the answer, not “first differ” (match)', () => {
+    const last = { answer: '19', rows: grid(rounds).slice(table.example) };
+    const gate = replayLimit(trace, rounds, table, { passed: false, revealed: false, hints: 1, last, answerIsPrinted: false, boxAt: boxStop(sum, trace) });
+    expect(gate).toEqual({ limit: n, reason: 'match' });
+    const html = renderReplay(sum, gate, n);
+    expect(text(html)).toContain('Your working space matches the computer all the way to the end, so the difference is in your answer.');
+    expect(text(html)).not.toContain('first differ');
+    expect(text(renderReplay(sum, gate, n, 'th'))).toContain('พื้นที่ทดตรงกับคอมพิวเตอร์จนจบ จุดที่ต่างจึงอยู่ที่คำตอบ');
   });
   it('the worked answer fills the box in, and states the sum from the run', () => {
     const worked = (use: TraceLesson) => text(render(use, { initialHints: 2, initialAnswerRevealed: true }).match(/<div class="trace-worked">[\s\S]*?<\/table>/)?.[0] ?? '');

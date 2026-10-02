@@ -498,7 +498,9 @@ export const posn2566mq4: TraceLesson = {
     tryAtHome: c('On paper, change (x%5) on line 10 to (x%4) and find A ∩ B again. Ask someone at home to check your sets with you.',
       'บนกระดาษ ลองเปลี่ยน (x%5) ในบรรทัด 10 เป็น (x%4) แล้วหา A ∩ B ใหม่ ชวนคนที่บ้านช่วยตรวจเซตด้วยกัน'),
   },
-  notePrompt: c('Why is (B ∩ A) ∪ B the same set as B?', 'ทำไม (B ∩ A) ∪ B จึงเป็นเซตเดียวกับ B? {learner}ลองจดไว้'),
+  // Shown before any try, so it never states a part's set (Relief's 22:29 P3: it said (B ∩ A) ∪ B is B).
+  notePrompt: c('Which part could you answer from the sets you already had, without listing letters again, and why?',
+    'ข้อย่อยไหนที่{learner}ตอบได้จากเซตที่หามาแล้ว โดยไม่ต้องไล่ตัวอักษรใหม่ และเพราะอะไร? ลองจดไว้'),
   predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
   narration: {
     // The only decl step is line 2 (each for's int x is an init step).
@@ -581,8 +583,9 @@ export const posn2566mq3: TraceLesson = {
   quiz: [{
     at: 7, var: 'y',
     prompt: c('x is {x}. Line 6 runs: y = □, the line from the graph. What will y be?', 'ตอนนี้ x เป็น {x} บรรทัด 6 ทำงาน: y = □ ซึ่งคือเส้นตรงจากกราฟ แล้ว y จะเป็นเท่าไร?'),
-    why: c('The graph crosses the y axis at -5 and goes up 3 for each 1 across, so y = 3*x - 5: each pass adds 1 to x and 3 to y.',
-      'กราฟตัดแกน y ที่ -5 และสูงขึ้น 3 ทุกครั้งที่ไปทางขวา 1 จึงได้ y = 3*x - 5 การวนแต่ละครั้ง x เพิ่ม 1 และ y เพิ่ม 3'),
+    // The box's text stays hidden here too (Relief's 22:29 P3: this said it at hint 1).
+    why: c('The line goes up 3 for each 1 across, and each pass adds 1 to x, so y is 3 more than in the pass before.',
+      'เส้นตรงนี้สูงขึ้น 3 ทุกครั้งที่ไปทางขวา 1 และการวนแต่ละครั้ง x เพิ่ม 1 ค่า y จึงมากกว่าการวนครั้งก่อน 3'),
     notYet: c('Not yet. The line is at -5 when x is 0, and goes up 3 for each 1 that x goes up.', 'ยังไม่ใช่ เส้นตรงนี้อยู่ที่ -5 เมื่อ x เป็น 0 และสูงขึ้น 3 ทุกครั้งที่ x เพิ่ม 1'),
   }],
   hints: [
@@ -609,8 +612,9 @@ export const posn2566mq3: TraceLesson = {
     changed: c('The box holds {box}, line 7 printed {numbers}, and they add up to {numberSum}.', 'ในกรอบคือ {box} บรรทัด 7 พิมพ์ {numbers} และรวมกันได้ {numberSum}'),
     bigIdea: c('A missing piece can be an expression: build it from the words of the question, test it on a value you know, then trace as usual.',
       'ส่วนที่หายไปอาจเป็นนิพจน์: สร้างจากถ้อยคำในโจทย์ ทดสอบกับค่าที่รู้ แล้วไล่โค้ดตามปกติ'),
-    tryAtHome: c('On paper, put the line with slope 2 that crosses the y axis at 1 into the box, and add the y it prints. Ask someone at home to check it with you.',
-      'บนกระดาษ ลองใส่เส้นตรงที่มีความชัน 2 และตัดแกน y ที่ 1 ลงในกรอบ แล้วบวก y ที่พิมพ์ออกมา ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+    // Not slope 2 through 1: that line adds up to 91 too (Relief's 22:29 P3). This one adds up to 77.
+    tryAtHome: c('On paper, put the line with slope 2 that crosses the y axis at -1 into the box, and add the y it prints. Ask someone at home to check it with you.',
+      'บนกระดาษ ลองใส่เส้นตรงที่มีความชัน 2 และตัดแกน y ที่ -1 ลงในกรอบ แล้วบวก y ที่พิมพ์ออกมา ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
   },
   notePrompt: c('How did you check what goes in the box before you traced the loop?', 'ก่อนไล่ลูป {learner}ตรวจสิ่งที่อยู่ในกรอบอย่างไร? ลองจดไว้'),
   predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),

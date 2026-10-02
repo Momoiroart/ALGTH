@@ -594,8 +594,8 @@ export const posn2564q3: TraceLesson = {
   ],
   // Multi-line: the output is shown under the worked answer as printed.
   worked: c(
-    'ch is an int holding 65, the code of \'A\'. Line 9 prints the letter ch+x+y for x = 1 to 4, each with a space after it, and line 11 ends the line; this happens for every y from 0 to 4, so the program prints {rounds} lines, each starting one letter later than the line before.',
-    'ch เป็น int ที่เก็บ 65 ซึ่งคือรหัสของ \'A\' บรรทัด 9 พิมพ์ตัวอักษร ch+x+y เมื่อ x = 1 ถึง 4 ตามด้วยช่องว่างทุกตัว แล้วบรรทัด 11 ขึ้นบรรทัดใหม่ ทำแบบนี้กับ y ทุกค่าตั้งแต่ 0 ถึง 4 โปรแกรมจึงพิมพ์ {rounds} บรรทัด แต่ละบรรทัดเริ่มช้ากว่าบรรทัดก่อนหน้าหนึ่งตัวอักษร',
+    'ch is an int holding 65, the code of \'A\'. Line 9 prints the letter ch+x+y for x = 1 to 4, each with a space after it, and line 11 ends the line; this happens for every y from 0 to 4, so the program prints {bands} lines, each starting one letter later than the line before.',
+    'ch เป็น int ที่เก็บ 65 ซึ่งคือรหัสของ \'A\' บรรทัด 9 พิมพ์ตัวอักษร ch+x+y เมื่อ x = 1 ถึง 4 ตามด้วยช่องว่างทุกตัว แล้วบรรทัด 11 ขึ้นบรรทัดใหม่ ทำแบบนี้กับ y ทุกค่าตั้งแต่ 0 ถึง 4 โปรแกรมจึงพิมพ์ {bands} บรรทัด แต่ละบรรทัดเริ่มช้ากว่าบรรทัดก่อนหน้าหนึ่งตัวอักษร',
   ),
   habits: [
     untypedHabit,
@@ -607,8 +607,8 @@ export const posn2564q3: TraceLesson = {
   recap: {
     did: c('You traced a nested loop that prints a grid of letters, then checked each line against the computer’s recorded trace.',
       'ไล่ลูปซ้อนที่พิมพ์ตารางตัวอักษร แล้วตรวจแต่ละบรรทัดกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
-    changed: c('The program printed {rounds} lines of four letters, each line starting one letter later than the one before.',
-      'โปรแกรมพิมพ์ {rounds} บรรทัด บรรทัดละ 4 ตัวอักษร แต่ละบรรทัดเริ่มช้ากว่าบรรทัดก่อนหน้าหนึ่งตัวอักษร'),
+    changed: c('The program printed {bands} lines of four letters, each line starting one letter later than the one before.',
+      'โปรแกรมพิมพ์ {bands} บรรทัด บรรทัดละ 4 ตัวอักษร แต่ละบรรทัดเริ่มช้ากว่าบรรทัดก่อนหน้าหนึ่งตัวอักษร'),
     bigIdea: c('In a grid, the outer loop counts the lines and the inner loop counts what goes on one line; a letter is its code plus the counters.',
       'ในตาราง ลูปด้านนอกนับบรรทัด ลูปด้านในนับสิ่งที่อยู่ในบรรทัดเดียว และตัวอักษรก็คือรหัสตั้งต้นบวกกับตัวนับ'),
     tryAtHome: c('On paper, change ch+x+y to ch+x*y and write the five lines. Ask someone at home to check them with you.',
@@ -707,8 +707,8 @@ export const posn2564q4: TraceLesson = {
       '{learner}ลองหา ch+x+y ก่อน แล้วค่อยบวก i: เลื่อนไปข้างหน้าหนึ่งตัวเมื่อ x+y เป็นเลขคู่ และถอยหลังหนึ่งตัวเมื่อเป็นเลขคี่ ในบรรทัดแรก (y = 0) ค่า x = 1 เป็นเลขคี่ x = 2 เป็นเลขคู่ x = 3 เป็นเลขคี่ และ x = 4 เป็นเลขคู่'),
   ],
   worked: c(
-    'ch is an int holding 65, the code of \'A\'. For each x and y, line 9 makes i = 1 when x+y is even and i = -1 when it is odd, and line 13 prints the letter ch+x+y+i: one after ch+x+y, or one before. Line 15 ends each line, for every y from 0 to 4, so the program prints {rounds} lines whose letters zigzag.',
-    'ch เป็น int ที่เก็บ 65 ซึ่งคือรหัสของ \'A\' สำหรับ x และ y แต่ละค่า บรรทัด 9 ทำให้ i = 1 เมื่อ x+y เป็นเลขคู่ และ i = -1 เมื่อเป็นเลขคี่ แล้วบรรทัด 13 พิมพ์ตัวอักษร ch+x+y+i ซึ่งเป็นตัวถัดจาก ch+x+y หรือตัวก่อนหน้า บรรทัด 15 ขึ้นบรรทัดใหม่ ทำแบบนี้กับ y ทุกค่าตั้งแต่ 0 ถึง 4 โปรแกรมจึงพิมพ์ {rounds} บรรทัดที่ตัวอักษรสลับขึ้นลง',
+    'ch is an int holding 65, the code of \'A\'. For each x and y, line 9 makes i = 1 when x+y is even and i = -1 when it is odd, and line 13 prints the letter ch+x+y+i: one after ch+x+y, or one before. Line 15 ends each line, for every y from 0 to 4, so the program prints {bands} lines whose letters zigzag.',
+    'ch เป็น int ที่เก็บ 65 ซึ่งคือรหัสของ \'A\' สำหรับ x และ y แต่ละค่า บรรทัด 9 ทำให้ i = 1 เมื่อ x+y เป็นเลขคู่ และ i = -1 เมื่อเป็นเลขคี่ แล้วบรรทัด 13 พิมพ์ตัวอักษร ch+x+y+i ซึ่งเป็นตัวถัดจาก ch+x+y หรือตัวก่อนหน้า บรรทัด 15 ขึ้นบรรทัดใหม่ ทำแบบนี้กับ y ทุกค่าตั้งแต่ 0 ถึง 4 โปรแกรมจึงพิมพ์ {bands} บรรทัดที่ตัวอักษรสลับขึ้นลง',
   ),
   habits: [
     untypedHabit,

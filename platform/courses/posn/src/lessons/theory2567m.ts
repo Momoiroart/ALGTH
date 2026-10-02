@@ -351,6 +351,13 @@ export const posn2567mq6: TraceLesson = {
     { line: 28, hl: '(x%2)==0', role: 'if', then: 29 },
     { line: 30, hl: '(x%3)==0', role: 'if', then: 31 },
   ],
+  // Two example rows (x = 4, 5): the free replay plays both (Relief's 22:29 P3: the texts said "row 1").
+  copy: {
+    watchExample: c('Watch rows 1 and 2 (free)', 'ดูแถวที่ 1 และ 2 (ฟรี)'),
+    pausedExample: c('The free replay covers the two example rows. Hint 1 opens more.', 'รีเพลย์ฟรีแสดงเฉพาะสองแถวตัวอย่าง คำใบ้ที่ 1 จะเปิดเพิ่ม'),
+    diffBlank: c('Your working space is empty after the two example rows. Fill it in row by row and hand in again: the replay then stops where your paper and the computer first differ.',
+      'พื้นที่ทดยังว่างหลังสองแถวตัวอย่าง ลองเขียนทีละแถวแล้วส่งอีกครั้ง รีเพลย์จะหยุดตรงจุดแรกที่กระดาษต่างจากคอมพิวเตอร์'),
+  },
   // Step 23 = line 21 in row 3 (x = 6): lines 17 and 19 have made ch1 'H' (from 'E'), and line 21 takes 3 off: 'E'
   // again, so the next pass prints E a second time. The free replay stops at step 17 (row 3's check), hint 1 at 25.
   quiz: [{
@@ -421,7 +428,8 @@ export const posn2567mq6: TraceLesson = {
 // Rows (E3): one row for each pass where line 15 is true (m = 1, 6 … 46: 10 rows), the passes where x changes. sum is
 // read at the end of the row (at: 'end'), so a wrong or blank one stops the paper replay before line 14 adds that
 // pass's x. The answer is not in the table: after the last row one more pass makes sum 999, and the box is the m
-// whose check must be false next. The paper replay never plays that check (box.ts boxStop).
+// whose check must be false next. The paper replay stops before that last pass's check (box.ts boxStop), so it shows
+// neither sum 999 nor the check that ends the loop.
 const q3Table: TraceTable = {
   round: { line: 12, hl: 'm < 48', var: 'm' },
   rowsWhen: [{ line: 15, hl: '(m%5)==1' }],
@@ -473,7 +481,7 @@ export const posn2567mq3: TraceLesson = {
       'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนลูปหนึ่งครั้ง เฉพาะครั้งที่บรรทัด 15 เป็นจริง เรียงตามลำดับ การวนที่อยู่ระหว่างแถวก็ยังบวก x เข้า sum ด้วย อย่าลืมนับ แต่ละคอลัมน์คือหนึ่งบรรทัดในลูป ให้เขียนค่าที่บรรทัดนั้นใส่ไว้ในกล่อง'),
   },
   // Step 42 = line 14 when m = 7: line 16 made x 6 in the pass before (row 2), so sum 13 -> 19. The free replay stops at
-  // step 38 (row 2's check), hint 1 at 59 (row 3's).
+  // step 37 and hint 1 at 58, just before line 14 adds the sum that rows 2 and 3 hold (trace-core opens).
   quiz: [{
     at: 42, var: 'sum',
     prompt: c('sum is {before} and x is {x}: line 16 changed x in the pass before. Line 14 runs: sum = sum + x. What will sum be?',
@@ -537,8 +545,9 @@ export const posn2567mq3: TraceLesson = {
 // value, the one bound that makes line 19 print Ans = 2584 (16 prints Ans = 1597 and 18 prints Ans = 4181; scratch
 // builds, not shipped). Must equal exams/posn-2567m-q4.display.txt (test). No compile fixes (the paper is standard C).
 // Evidence: MSVC 19.51, 106 steps, stdout "1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 Ans = 2584\n".
-// Rows = the 17 passes of the for (x = 0 … 16). The box is the number of passes; the paper replay never plays the
-// check that ends the loop (box.ts boxStop). Row 1 is the question's own example (1 in the box prints Ans = 1).
+// Rows = the 17 passes of the for (x = 0 … 16). The box is the number of passes; the paper replay stops before the last
+// pass's check (box.ts boxStop), so it never shows fib reach 2584 nor the check that ends the loop. Row 1 is the
+// question's own example (1 in the box prints Ans = 1).
 const q4Table: TraceTable = {
   round: { line: 12, hl: 'x< 17', var: 'x' },
   columns: [

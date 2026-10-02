@@ -59,6 +59,8 @@ export const traceCopy = {
     letterCell: 'a letter', quizLetterHelp: "Type the letter, with or without quotes (' ').",
     screen: 'Screen', nothingPrinted: '(nothing printed yet)', yours: 'yours {mine}', firstDifference: 'First difference',
     pausedPaper: 'Paused here: this is where your paper and the computer first differ. Fix it and hand in again.',
+    // The handed-in paper has no difference and played to the end (Reason 'match'): the slip is in the answer.
+    pausedMatch: 'Your working space matches the computer all the way to the end, so the difference is in your answer. Work it out again from your table, then hand in again.',
     pausedExample: 'The free replay covers the example round. Hint 1 opens more.',
     pausedHint1: 'Hint 1 opens the replay up to here. Hint 2 opens more.',
     pausedHint2: 'Hints open the replay up to here. The rest opens when your answer is right, or with Show one answer.',
@@ -91,13 +93,16 @@ export const traceCopy = {
     markSchemeSets: '{points} when every set is exactly right: the same characters, in any order. Like the real paper, only the answer box is marked; the working space is for you.',
     linePrints: 'line {n} prints', printsCell: 'prints',
     // E17 a box in the code (TraceLesson.blank): what a screen reader calls it, and number answers (the box's value or
-    // the sum of the numbers a line prints). The replay stops before the check that would give the box away.
+    // the sum of the numbers a line prints). The replay stops early enough never to give the box away (box.ts boxStop);
+    // these texts say why without saying where the box decides (Relief's 22:29 P2), and an extra row (diffBoxExtra)
+    // without its number.
     box: 'the box', answerLabelBox: 'What value goes in the box?', answerLabelSum: 'What is the sum?',
     answerHelpNumber: 'Write one whole number, in digits.',
     checkBox: 'The value in the box is right', checkSum: 'The sum of the numbers line {n} prints is right',
     markSchemeNumber: '{points} when the number is exactly right. Like the real paper, only the answer box is marked; the working space is for you.',
-    diffBox: 'Your working space matches the computer up to here. The next step is the check with the box on line {line}: it would give away the value in the box, so the replay stops before it. Use your table to work out the box.',
-    pausedBox: 'Paused before the check with the box: it would give away the value in the box. Work it out, then hand in your answer.',
+    diffBox: 'Your working space matches the computer up to here. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
+    diffBoxExtra: 'Your paper goes on after the loop has ended. The replay goes no further, so that it never gives away the value in the box. Look again at where the loop ends.',
+    pausedBox: 'Paused here, so that the replay never gives away the value in the box. Work it out, then hand in your answer.',
     workedBoxLine: 'Line {n} with the box filled in:',
     // E18 a misprint on the paper (the trace's misprints): shown under the code, which stays as printed.
     misprintOne: 'Misprint on the paper: line {lines} prints “{printed}”, which is not C. The program reads it as “{intended}”.',
@@ -155,6 +160,7 @@ export const traceCopy = {
     letterCell: 'ตัวอักษร', quizLetterHelp: "พิมพ์ตัวอักษรนั้นได้เลย จะมีเครื่องหมาย ' ' ครอบหรือไม่ก็ได้",
     screen: 'หน้าจอ', nothingPrinted: '(ยังไม่มีอะไรพิมพ์ออกมา)', yours: 'ในกระดาษ {mine}', firstDifference: 'จุดแรกที่ต่างกัน',
     pausedPaper: 'หยุดตรงนี้: นี่คือจุดแรกที่กระดาษต่างจากคอมพิวเตอร์ แก้แล้วส่งคำตอบอีกครั้ง',
+    pausedMatch: 'พื้นที่ทดตรงกับคอมพิวเตอร์จนจบ จุดที่ต่างจึงอยู่ที่คำตอบ ลองคิดคำตอบใหม่จากตารางในพื้นที่ทด แล้วส่งอีกครั้ง',
     pausedExample: 'รีเพลย์ฟรีแสดงเฉพาะรอบตัวอย่าง คำใบ้ที่ 1 จะเปิดเพิ่ม',
     pausedHint1: 'คำใบ้ที่ 1 เปิดรีเพลย์ได้ถึงตรงนี้ คำใบ้ที่ 2 จะเปิดเพิ่ม',
     pausedHint2: 'คำใบ้เปิดรีเพลย์ได้ถึงตรงนี้ ส่วนที่เหลือจะเปิดเมื่อคำตอบถูก หรือเมื่อดูตัวอย่างคำตอบ',
@@ -181,8 +187,9 @@ export const traceCopy = {
     answerHelpNumber: 'เขียนจำนวนเต็มหนึ่งจำนวน เป็นตัวเลข',
     checkBox: 'ค่าในกรอบสี่เหลี่ยมถูกต้อง', checkSum: 'ผลรวมของตัวเลขที่บรรทัด {n} พิมพ์ถูกต้อง',
     markSchemeNumber: 'ได้ {points} เมื่อตัวเลขถูกต้อง เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
-    diffBox: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ขั้นต่อไปคือการตรวจเงื่อนไขที่มีกรอบสี่เหลี่ยมในบรรทัด {line} ซึ่งจะบอกค่าในกรอบ รีเพลย์จึงหยุดก่อนถึงขั้นนั้น ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง',
-    pausedBox: 'หยุดก่อนการตรวจเงื่อนไขที่มีกรอบสี่เหลี่ยม เพราะขั้นนั้นจะบอกค่าในกรอบ ลองหาค่าเองแล้วส่งคำตอบ',
+    diffBox: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง',
+    diffBoxExtra: 'ในกระดาษยังเขียนต่อหลังจากที่ลูปจบไปแล้ว รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองดูอีกครั้งว่าลูปจบตรงไหน',
+    pausedBox: 'หยุดตรงนี้ เพื่อไม่ให้รีเพลย์บอกค่าในกรอบสี่เหลี่ยม ลองหาค่าเองแล้วส่งคำตอบ',
     workedBoxLine: 'บรรทัด {n} เมื่อเติมค่าในกรอบแล้ว:',
     misprintOne: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านเป็น “{intended}”',
     misprintMany: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านแต่ละที่เป็น “{intended}”',

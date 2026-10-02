@@ -182,6 +182,8 @@ describe('totals', () => {
     // the box questions 2566m Q3, 2567m Q3 and 2567m Q4 (2c), then module 5's output traces 2564 Q3, 2564 Q4 and 2565 Q3
     // (3a, with 2561 Q5 and its misprints, E18).
     expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([33, 74, 0, 9]);
+    // Shipped items and shipped lessons are counted apart: a question with parts is one lesson (Relief's 22:29 P3).
+    expect(new Set(counted.filter(item => item.review === 'shipped').map(item => item.lesson)).size).toBe(traceLessons.length);
     const perTopic = topics.map((_, i) => taught.filter(item => item.topic === i + 1).length);
     expect(perTopic).toEqual([0, 3, 1, 26, 27, 35, 8, 0, 7]);
   });

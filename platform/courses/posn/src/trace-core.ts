@@ -186,6 +186,12 @@ export const visibleRounds = (rounds: Rounds, table: TraceTable, at: number): Ro
   rounds.rows.filter(round => round.start < at && (table.columns.some(column => (round.cells[column.id]?.revealAt ?? Infinity) < at) || roundOver(round, at)));
 /** The round has played to its end: a column with no cell in it did not run there (E2), so the table can say so. */
 export const roundOver = (round: Round, at: number) => round.end < at;
+/**
+ * Where a row starts to give its values away: its start, or earlier when a cell's value is written before the row
+ * starts (an at: 'end' cell, Cell.pauseAt): 2567m Q3's line 14 adds that pass's x before the row's check on line 15.
+ * The gates and a 'missing' pause stop here, so they never show the next row's value (Relief's 22:29 P3).
+ */
+export const opens = (round: Round) => Math.min(round.start, ...Object.values(round.cells).map(cell => cell.pauseAt ?? round.start));
 
 // ---- The answer box: marked like paper -------------------------------------------------------
 /** CRLF -> LF; blank lines around the whole answer and spaces at line ENDS never count; spaces INSIDE a
@@ -235,20 +241,24 @@ export type Pause =
   | { kind: 'extra'; round: number }
   | { kind: 'output' }
   | { kind: 'blank' }
-  | { kind: 'box' }
+  // E17: extra, an extra row on the paper, stopped at the box's stop and told without its row number (paperLimit).
+  | { kind: 'box'; extra?: true }
   | null;
 /**
  * How far the replay of a handed-in paper may play (exclusive step index; it costs hint 1), and why it stops.
  * It never plays a step that shows something not already on the paper: a written cell that differs,
- * a guard cell (sum) that is empty, a round the paper does not have, the loop exit when the paper has
- * an extra round, or printed text the answer does not already contain. Non-guard blanks (x, y) play.
+ * a guard cell (sum) or a printed cell (E16 at: 'out') that is empty, a round the paper does not have, the loop exit
+ * when the paper has an extra round, or printed text the answer does not already contain. Other blanks (x, y) play.
  * A cell whose line did not run in that round (E2) matches a blank or a dash; a value written there differs, and
  * the replay then stops when that round is over (it has shown that the line did not run).
  * A wrong or empty E13 exit cell stops at its pauseAt, before the step that wrote its value (not at the FALSE check).
+ * E15 (table.then): printed text that differs stops the replay no later than the first step after the last finished
+ * row that writes a guard's variable (2566e Q6's line 12, between two loops, before the printf that differs).
  * answerIsPrinted false (E16: the answer box holds sets, not the printed text): printed text never stops the replay;
  * the lesson's at: 'out' columns stop it before a line prints what the paper lacks.
- * boxAt (E17, box.ts boxStop): the step that would give the box's value away; the replay stops before it ('box') even
- * when the paper is right. A paper with an extra row stopping there says so instead ('extra' is a real difference).
+ * boxAt (E17, box.ts boxStop): where the replay stops so that it never gives the box's value away ('box'), even when
+ * the paper is right. A paper with an extra row stops there too, told without its row number (that would count the
+ * computer's rows): { kind: 'box', extra: true }.
  */
 export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, paper: string[][], answer: string, spacing: 'edges-free' | 'exact' = 'edges-free', answerIsPrinted = true, boxAt = -1): { limit: number; pause: Pause } {
   let best: { at: number; pause: Pause } = { at: trace.steps.length, pause: null };
@@ -256,46 +266,59 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
   const written = (row?: string[]) => !!row && row.some(cell => norm(cell) !== '');
   rounds.rows.forEach((round, r) => {
     const mine = paper[r];
-    if (!written(mine)) { offer(round.start, { kind: 'missing', round: r }); return; }
+    if (!written(mine)) { offer(opens(round), { kind: 'missing', round: r }); return; }
     table.columns.forEach((column, c) => {
       const cell = round.cells[column.id];
       if (!cell) { if (!cellMatches(mine[c], cell)) offer(round.end + 1, { kind: 'wrong', round: r, col: c, mine: norm(mine[c]) }); return; }
       if (cell.revealAt < 0) return;
       const value = norm(mine[c]); const at = cell.pauseAt ?? cell.revealAt;
       if (value !== '' && value !== cell.value) offer(at, { kind: 'wrong', round: r, col: c, mine: value });
-      else if (value === '' && column.guard) offer(at, { kind: 'empty', round: r, col: c });
+      // A blank printed cell (E16) is like a blank guard: its line would print what the paper lacks.
+      else if (value === '' && (column.guard || (column.at === 'out' && cell.value !== ''))) offer(at, { kind: 'empty', round: r, col: c });
     });
   });
   const extra = paper.findIndex((row, r) => r >= rounds.rows.length && written(row));
-  if (extra >= 0 && rounds.exit) offer(rounds.exit.at, { kind: 'extra', round: extra });
+  if (extra >= 0 && rounds.exit) offer(boxAt >= 0 ? boxAt : rounds.exit.at, boxAt >= 0 ? { kind: 'box', extra: true } : { kind: 'extra', round: extra });
   if (boxAt >= 0) offer(boxAt, { kind: 'box' });
+  // E15: a line between two loops may write a guard's variable before the printf that differs; stop before it.
+  const guards = table.then ? table.columns.filter(column => column.guard && column.var).map(column => column.var) : [];
+  const outputStop = (i: number) => {
+    if (!guards.length) return i;
+    const ended = rounds.rows.filter(round => round.end < i).at(-1)?.end ?? -1;
+    const until = rounds.rows.find(round => round.start <= i && i <= round.end)?.start ?? i;
+    for (let k = ended + 1; k < until; k++) if (guards.some(name => trace.steps[k].set?.[name])) return k;
+    return i;
+  };
   const mine = lines(answer, spacing); let printed = '';
   trace.steps.forEach((step, i) => {
     if (step.kind !== 'out' || !answerIsPrinted) return;
     printed += step.out ?? '';
     const done = lines(printed, spacing); const open = !printed.endsWith('\n');
     const whole = open ? done.slice(0, -1) : done;
-    if (!whole.every((line, k) => mine[k] === line) || (open && !(mine[done.length - 1] ?? '').startsWith(done[done.length - 1] ?? ''))) offer(i, { kind: 'output' });
+    if (!whole.every((line, k) => mine[k] === line) || (open && !(mine[done.length - 1] ?? '').startsWith(done[done.length - 1] ?? ''))) offer(outputStop(i), { kind: 'output' });
   });
   if (!paper.slice(table.example).some(written) && best.pause?.kind === 'missing') best = { at: best.at, pause: { kind: 'blank' } };
   return { limit: best.at, pause: best.pause };
 }
 
-/** 'box' (E17): the replay of the handed-in paper, stopped before the step that gives the box's value away. */
-export type Reason = 'all' | 'example' | 'hint1' | 'hint2' | 'paper' | 'box';
+/**
+ * 'box' (E17): the replay of the handed-in paper, stopped before the step that gives the box's value away. 'match': the
+ * handed-in paper has no difference and plays to the end, so the difference is in the answer (sets, a sum, a grid part).
+ */
+export type Reason = 'all' | 'example' | 'hint1' | 'hint2' | 'paper' | 'box' | 'match';
 type Gate = { limit: number; reason: Reason };
 /** answerIsPrinted: false for an E16 sets answer or an E17 number answer; boxAt: E17's box stop (paperLimit). */
 type GateInput = { hints: number; last: Worksheet['last']; spacing?: 'edges-free' | 'exact'; answerIsPrinted?: boolean; boxAt?: number };
 function gateOptions(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: GateInput): Gate[] {
   const lastRound = rounds.rows.length - 1;
-  const through = (r: number) => rounds.rows[r + 1]?.start ?? rounds.exit?.at ?? trace.steps.length;
+  const through = (r: number) => (rounds.rows[r + 1] ? opens(rounds.rows[r + 1]) : rounds.exit?.at ?? trace.steps.length);
   const paper = s.last ? paperLimit(trace, rounds, table, paperRows(rounds, table, s.last.rows), s.last.answer, s.spacing, s.answerIsPrinted ?? true, s.boxAt) : null;
   const slip = paper?.pause && 'round' in paper.pause ? paper.pause.round : table.example + 1;
   const options: Gate[] = [{ limit: through(table.example - 1), reason: 'example' }];
   if (s.hints >= 1) options.push({ limit: through(Math.min(table.example, lastRound - 1)), reason: 'hint1' });
   if (s.hints >= 2) options.push({ limit: through(Math.min(Math.max(table.example + 1, slip), lastRound - 1)), reason: 'hint2' });
   // Replaying the handed-in paper up to its first difference is help: it costs hint 1 (Owner, 28 Sep).
-  if (paper && s.hints >= 1) options.push({ limit: paper.limit, reason: paper.pause?.kind === 'box' ? 'box' : 'paper' });
+  if (paper && s.hints >= 1) options.push({ limit: paper.limit, reason: paper.pause?.kind === 'box' ? 'box' : paper.pause ? 'paper' : 'match' });
   return options;
 }
 /**
@@ -304,6 +327,7 @@ function gateOptions(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s:
  *   otherwise the largest of: the example round (free), hint 1 -> through the round after the example,
  *   hint 2 -> through max(example + 1, the last hand-in's first difference) but never the last round,
  *   and, once hint 1 is used, the replay of the last handed-in paper up to its first difference (paperLimit).
+ * "Through a round" ends where the next row opens (opens): before the step that writes a value the next row holds.
  */
 export function replayLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: { passed: boolean; revealed: boolean } & GateInput): Gate {
   if (s.passed || s.revealed) return { limit: trace.steps.length, reason: 'all' };

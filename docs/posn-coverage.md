@@ -149,7 +149,8 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | Items, each counted once | 116 |
 | Left out by an Owner decision | 9 |
 | Items to teach | 107 |
-| Shipped lessons | 33 |
+| Shipped items | 33 |
+| Shipped lessons (a question with parts is one lesson) | 31 |
 | To do | 74 |
 | Waiting for a decision | 0 |
 

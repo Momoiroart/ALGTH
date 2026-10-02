@@ -13,7 +13,7 @@ import { copyFor, type Ctx } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
 import { checkLamp, narrate } from './narrate.ts';
-import { answerChecks, answerFacts, expectedSets, setText } from './sets.ts';
+import { answerChecks, answerFacts, expectedSets, namedSets, setText } from './sets.ts';
 import { TracePlayground, type TracePlaygroundProps } from './TracePlayground.tsx';
 import {
   codeLines, deriveRounds, fill, hintLimit, isCharVar, lessonLines, lines, outputChecks, paperLimit, replayLimit, serializeWorksheet, show,
@@ -236,6 +236,15 @@ for (const lesson of batch) {
       }
     });
     it('marks the compiled output right, and every known wrong answer wrong', () => {
+      // E16: a sets answer is each part's set, one per line; a known wrong set fails whichever part it is written in
+      // (Relief's 22:29 P3: the generic tests skipped the sets path).
+      if (lesson.answer?.kind === 'sets') {
+        const checks = answerChecks(lesson, trace); const right = expectedSets(lesson.answer, trace).map(setText);
+        expect(checks.map(check => check.test(right.join('\n')))).toEqual(right.map(() => true));
+        expect(checks.every(check => check.test(trace.stdout))).toBe(false);
+        for (const wrong of lesson.forbidden) checks.forEach((check, k) => expect(check.test(right.map((part, j) => (j === k ? wrong : part)).join('\n'))).toBe(false));
+        return;
+      }
       // E17: a number answer is the box's value or the printed sum, marked by its one check.
       if (value !== null) {
         expect(answerChecks(lesson, trace).map(check => check.test(String(value)))).toEqual([true]);
@@ -269,6 +278,14 @@ for (const lesson of batch) {
       });
       expect(html.includes(traceCopy.en.letterCell)).toBe(lesson.table.columns.some(column => isCharVar(trace, column.var)));
     });
+    // Relief's 22:29 P3: 2567m Q6 has two example rows but said "Watch row 1 (free)".
+    if (lesson.table.example > 1) it('more than one example row: the free-replay texts never say round 1 or row 1 alone (EN and TH)', () => {
+      for (const locale of ['en', 'th'] as const) {
+        const t = copyFor(locale, lesson);
+        for (const text of [t.watchExample, t.pausedExample, t.diffBlank]) expect(text).not.toMatch(/\b(round|row) 1 \(free\)|the example (round|row)\b|(รอบ|แถว)ที่ 1 \(ฟรี\)|เฉพาะ(รอบ|แถว)ตัวอย่าง|หลัง(รอบ|แถว)ตัวอย่าง/);
+      }
+      expect(decode(render())).toContain(copyFor('en', lesson).watchExample);
+    });
   });
 
   describe(`${lesson.id}: never gives the answer away, in English or Thai`, () => {
@@ -287,7 +304,9 @@ for (const lesson of batch) {
         (code.some(text => word(line).test(text)) || grid.slice(0, lesson.table.example).some(row => row.includes(line))));
       // E17: a number answer hides its value (and the wrong ones), not the output, which the question may give (2567m
       // Q3: "Sum = 999"). A code line number or a "line 17" that happens to be the same number is not the answer.
-      const hidden = value === null ? [...printed.filter(line => !shownAnyway(line)), facts.output, ...lesson.forbidden] : [String(value), ...lesson.forbidden];
+      // E16: a sets answer hides each part's set as well (an empty one, {}, is how the help writes an empty set).
+      const sets = lesson.answer?.kind === 'sets' ? expectedSets(lesson.answer, trace).filter(set => set.length).map(setText) : [];
+      const hidden = value === null ? [...printed.filter(line => !shownAnyway(line)), facts.output, ...sets, ...lesson.forbidden] : [String(value), ...lesson.forbidden];
       const unlined = (page: string) => (value === null ? page : page.replace(/<span class="trace-ln">\d+<\/span>/g, ''));
       const refs = (text: string) => (value === null ? text : text.replace(/\b[Ll]ines? \d+(?:\s*(?:–|-|to|and|or)\s*\d+)*/g, '').replace(/บรรทัด(?:ที่)?\s*\d+(?:\s*(?:–|-|ถึง|และ|หรือ)\s*\d+)*/g, ''));
       // The whole output as printed, one line under the other (a space may be shown as ·).
@@ -311,8 +330,9 @@ for (const lesson of batch) {
         const shown = lesson.spacing === 'exact' ? printed.map(line => line.replace(/ /g, '·')) : printed;
         expect(decode(worked.match(/<pre[^>]*aria-labelledby="[^"]*-worked-screen"[^>]*>[\s\S]*?<\/pre>/)?.[0] ?? '')).toBe(shown.join('\n'));
       } else if (value === null) expect(text).toContain(answer);
-      // E17: the worked answer states the box's value or the sum.
+      // E17: the worked answer states the box's value or the sum; E16: each part's set.
       if (value !== null) expect(text).toMatch(word(String(value)));
+      if (lesson.answer?.kind === 'sets') for (const set of expectedSets(lesson.answer, trace)) expect(text).toContain(setText(set));
       if (lesson.worked.en.includes('{series}')) expect(text).toContain(`${facts.series} = ${facts.total}`);
     });
   });
@@ -673,6 +693,26 @@ describe('P3.1 stage 2: 2566 end-of-camp Q6 (E15 sequential loops)', () => {
     // A row that keeps the row before's value still pauses at its start + 1 (row 2, x = 0, adds 0 to -1).
     expect(rounds.rows[1].cells.sum.pauseAt).toBe(rounds.rows[1].start + 1);
   });
+  it('a first SUM that differs stops the replay before line 12 changes sum between the loops, not at the printf (Relief 22:29 P2)', async () => {
+    const lesson = traceLessons.find(entry => entry.id === 'posn-2566e-q6')!; const trace = await lesson.trace(); const memory = states(trace);
+    const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
+    const grid = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
+    const right = lines(trace.stdout).join('\n');
+    expect(paperLimit(trace, rounds, lesson.table, grid, right)).toEqual({ limit: trace.steps.length, pause: null });
+    const line12 = trace.steps.findIndex(step => step.line === 12);
+    const printf = (line: number) => trace.steps.findIndex(step => step.kind === 'out' && step.line === line);
+    // Line 12 (sum = sum + i) and line 13 run after the loop on line 10 ends, before line 14 prints the first SUM.
+    expect(line12).toBeGreaterThan(rounds.rows.filter(round => round.loop === 2).at(-1)!.end);
+    expect(line12).toBeLessThan(printf(14));
+    const total = show(memory[line12].sum);
+    // Relief's trap answers: with the rows right, each stops just before line 12, where sum is still the last row's.
+    for (const first of ['207', '268', '189']) {
+      expect(paperLimit(trace, rounds, lesson.table, grid, right.replace(`SUM = ${total} `, `SUM = ${first} `))).toEqual({ limit: line12, pause: { kind: 'output' } });
+    }
+    expect(show(memory[line12 - 1].sum)).toBe(grid.filter((_, r) => rounds.rows[r].loop === 2).at(-1)![3]);
+    // A slip in the second SUM still stops at its own printf: nothing between the last loop and it writes sum.
+    expect(paperLimit(trace, rounds, lesson.table, grid, right.replace(/SUM = 55$/, 'SUM = 56'))).toEqual({ limit: printf(18), pause: { kind: 'output' } });
+  });
 });
 
 describe('P3.1 stage 2b: the sets questions (E16)', () => {
@@ -713,6 +753,36 @@ describe('P3.1 stage 2b: the sets questions (E16)', () => {
     // "Only x = 15 is in both lists".
     expect(xs(0).filter(x => xs(1).includes(x))).toEqual(['15']);
   });
+  it('no text shown before a try says which named set a part equals (Relief 22:29 P3: 2566m Q4’s note prompt said (B ∩ A) ∪ B is B)', async () => {
+    for (const lesson of sets) {
+      const trace = await lesson.trace(); const named = namedSets(lesson.answer, trace); const want = expectedSets(lesson.answer, trace);
+      const before = [lesson.prompt, lesson.predict, lesson.notePrompt, ...lesson.hints, ...Object.values(lesson.lineNotes).filter(Boolean) as Copy[],
+        ...lesson.quiz.flatMap(stop => [stop.prompt, stop.notYet]), ...Object.values(lesson.copy ?? {}) as Copy[]];
+      lesson.answer.parts.forEach((part, k) => {
+        for (const [name, set] of Object.entries(named)) {
+          if (setText(set) !== setText(want[k]) || part.expr === name) continue;
+          const says = new RegExp(`${part.expr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^.?]{0,40}(?:same set as|is|=|เซตเดียวกับ|คือ|เป็น)\\s*${name}(?![\\w])`);
+          for (const copy of before) for (const locale of ['en', 'th'] as const) expect(copy[locale], `${lesson.id} ${part.expr}`).not.toMatch(says);
+        }
+      });
+    }
+  });
+  it('x filled in and every letter blank: the replay stops before the first letter the paper lacks (Relief 22:29 P2: 2567m Q6 at 18, 2566m Q4 at 20)', async () => {
+    for (const [id, at] of [['posn-2567m-q6', 18], ['posn-2566m-q4', 20]] as const) {
+      const lesson = sets.find(entry => entry.id === id)!; const trace = await lesson.trace(); const table = lesson.table;
+      const rounds = deriveRounds(trace, table, lessonLines(lesson));
+      const grid = rounds.rows.map(round => table.columns.map(column => round.cells[column.id]?.value ?? ''));
+      const blank = grid.map((row, r) => (r < table.example ? row : row.map((cell, c) => (table.columns[c].at === 'out' ? '' : cell))));
+      const found = paperLimit(trace, rounds, table, blank, '', lesson.spacing, false);
+      expect(found.limit).toBe(at);
+      // It is the first print of the first row the learner writes, and nothing was printed past the examples' letters.
+      const first = rounds.rows[table.example];
+      expect(trace.steps[at].kind).toBe('out');
+      expect(at).toBeGreaterThanOrEqual(first.start);
+      expect(at).toBeLessThanOrEqual(first.end);
+      expect(found.pause).toMatchObject({ kind: 'empty', round: table.example });
+    }
+  });
 });
 
 describe('P3.1 stage 2c: the box questions (E17)', () => {
@@ -739,7 +809,11 @@ describe('P3.1 stage 2c: the box questions (E17)', () => {
     for (const id of ['posn-2567m-q3', 'posn-2567m-q4']) {
       const { lesson, trace, rounds } = await load(id);
       expect(rounds.exit!.value).toBe(lesson.blank!.text);
-      expect(boxStop(lesson, trace)).toBe(rounds.exit!.at);
+      // The replay stops before the box's last TRUE check, the one before the exit: the exit and the pass before it
+      // would both give the value away (Relief's 22:29 P2).
+      const checks = trace.steps.flatMap((step, i) => (step.kind === 'cond' && step.line === lesson.blank!.line ? [i] : []));
+      expect(checks.at(-1)).toBe(rounds.exit!.at);
+      expect(boxStop(lesson, trace)).toBe(checks.at(-2));
     }
     expect((await find('posn-2567m-q3').trace()).stdout).toBe('Sum = 999\n');
     expect(lines((await find('posn-2567m-q4').trace()).stdout)[0].endsWith(' Ans = 2584')).toBe(true);
@@ -785,20 +859,49 @@ describe('P3.1 stage 2c: the box questions (E17)', () => {
           for (const part of hidden) expect(decode(page)).not.toContain(part);
           expect(page).toContain('<span class="trace-box">');
         }
+        // The replay's quizzes too, filled as the replay fills them (Relief's 22:29 P3: 2566m Q3's said "y = 3*x - 5"
+        // at hint 1), and an expression in the box on its own.
+        const parts = [...hidden, ...(/[A-Za-z]/.test(lesson.blank!.text) ? [lesson.blank!.text] : [])];
+        for (const stop of lesson.quiz) {
+          const before = memory[stop.at - 1];
+          const values = { ...Object.fromEntries(trace.vars.map(name => [name, show(before[name])])), before: show(before[stop.var]) };
+          for (const copy of [stop.prompt, stop.why, stop.notYet]) for (const part of parts) expect(fill(copy[locale], values)).not.toContain(part);
+        }
       }
     });
   }
+  it('2567m Q3: the free and hint-1 replays, and a missing row, stop before line 14 adds the sum that the next row holds (Relief 22:29 P3)', async () => {
+    const { lesson, trace, rounds, memory, grid } = await load('posn-2567m-q3');
+    const c = lesson.table.columns.findIndex(column => column.id === 'sum');
+    const free = replayLimit(trace, rounds, lesson.table, { passed: false, revealed: false, hints: 0, last: null }).limit;
+    const hint1 = hintLimit(trace, rounds, lesson.table, { hints: 1, last: null });
+    for (const [limit, r] of [[free, 1], [hint1, 2]] as const) {
+      // Line 14 runs before the row's check on line 15 and writes the sum row r holds: the gate is that step.
+      expect(limit).toBeLessThan(rounds.rows[r].start);
+      expect(trace.steps[limit].line).toBe(14);
+      expect(show(memory[limit].sum)).toBe(grid[r][c]);
+      expect(show(memory[limit - 1].sum)).not.toBe(grid[r][c]);
+    }
+    // A paper that stops after row 2 stops the replay at the same place, before row 3's sum.
+    expect(paperLimit(trace, rounds, lesson.table, grid.slice(0, 2), '', lesson.spacing, false, boxStop(lesson, trace))).toEqual({ limit: hint1, pause: { kind: 'missing', round: 2 } });
+  });
   for (const id of ['posn-2567m-q3', 'posn-2567m-q4']) {
-    it(`${id}: a right paper replays up to the check with the box and stops there; the right value passes`, async () => {
-      const { lesson, trace, rounds, grid } = await load(id);
-      expect(paperLimit(trace, rounds, lesson.table, grid, '', lesson.spacing, false, boxStop(lesson, trace))).toEqual({ limit: rounds.exit!.at, pause: { kind: 'box' } });
+    it(`${id}: a right paper replays up to the box's last check and stops there, never showing the result; the right value passes`, async () => {
+      const { lesson, trace, rounds, grid, memory } = await load(id);
+      const stop = boxStop(lesson, trace);
+      expect(paperLimit(trace, rounds, lesson.table, grid, '', lesson.spacing, false, stop)).toEqual({ limit: stop, pause: { kind: 'box' } });
+      // At the stop the last pass has not run: the result the question states (Sum = 999, Ans = 2584) is not in memory.
+      const result = id === 'posn-2567m-q3' ? ['sum', '999'] : ['fib', '2584'];
+      expect(show(memory[stop - 1][result[0]])).not.toBe(result[1]);
+      expect(show(memory[rounds.exit!.at][result[0]])).toBe(result[1]);
       const rows = grid.slice(lesson.table.example);
       const handIn = (written: string, extra: Partial<TracePlaygroundProps> = {}) => {
         const sheet: Worksheet = { v: 1, answer: written, rows, last: { answer: written, rows }, trap: '', watched: false };
         return decode(render(lesson, trace, { initialAttempts: 1, initialCode: serializeWorksheet(sheet), ...extra }));
       };
       const wrong = String(Number(lesson.blank!.text) - 1);
-      expect(handIn(wrong, { initialHints: 1 })).toContain('The next step is the check with the box on line 12');
+      expect(handIn(wrong, { initialHints: 1 })).toContain('The replay goes no further, so that it never gives away the value in the box.');
+      expect(handIn(wrong, { initialHints: 1 })).not.toContain('check with the box');
       expect(handIn(wrong)).toContain('Not yet: that is not the value in the box.');
       expect(handIn(lesson.blank!.text)).toContain('Exactly right!');
     });
@@ -836,6 +939,12 @@ describe('P3.1 stage 3a: module 5’s output traces', () => {
     expect(lines(trace.stdout).at(-1)).toBe(`Char = B   ${ch4.at(-1)}`);
     // Each row is read when line 16 prints, and each printed line is that row's ch3, two spaces, ch4.
     expect(lines(trace.stdout).slice(0, 6)).toEqual(rows.map(row => `${row[2]}  ${row[3]}`));
+    // Every line that line 16 prints starts with B; the last line, line 20's, starts with "Char" (Relief's 22:29 P3).
+    const by = (line: number) => trace.steps.filter(step => step.kind === 'out' && step.line === line).map(step => step.out!).join('');
+    expect(lines(by(16)).every(line => line.startsWith('B'))).toBe(true);
+    expect(by(20)).toMatch(/^Char = B/);
+    expect(lesson.worked.en).toContain('every line that line 16 prints starts with B');
+    expect(lesson.worked.th).toContain('ทุกบรรทัดที่บรรทัด 16 พิมพ์จึงขึ้นต้นด้วย B');
   });
   it('a wrong end-of-row value stops the paper replay before the line that wrote it (2565 Q3’s ch4, 2564 Q4’s i)', async () => {
     for (const [id, column, line, row, mine] of [['posn-2565-q3', 'ch4', 14, 1, 'W'], ['posn-2564-q4', 'i', 10, 1, '2']] as const) {
@@ -851,5 +960,34 @@ describe('P3.1 stage 3a: module 5’s output traces', () => {
       const wrong = grid.map((cells, r) => (r === row ? cells.map((cell, k) => (k === c ? mine : cell)) : cells));
       expect(paperLimit(trace, rounds, lesson.table, wrong, lines(trace.stdout).join('\n'))).toEqual({ limit: write, pause: { kind: 'wrong', round: row, col: c, mine } });
     }
+  });
+  it('a text that counts the printed lines counts the output’s lines: {bands} in 2564 Q3/Q4, whose rows are the inner loop’s (Relief 22:29 P2)', async () => {
+    // "prints {rounds} lines" was 20 there; the program prints 5. Every lesson, every text that counts printed lines.
+    // "prints {n} lines", "พิมพ์ {n} บรรทัด" or "พิมพ์ {n} แถว" (2563): not a table's rows (2566e Q6's "{rounds} แถว").
+    const counts = /(?:prints|printed|พิมพ์) \{(rounds|bands)\} (?:lines|บรรทัด|แถว)/g;
+    let found = 0;
+    for (const lesson of traceLessons) {
+      const trace = await lesson.trace(); const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
+      const facts = traceFacts(trace, rounds, lesson.table);
+      for (const copy of [lesson.worked, ...Object.values(lesson.recap), ...lesson.habits]) for (const locale of ['en', 'th'] as const) {
+        for (const match of copy[locale].matchAll(counts)) { found++; expect(facts[match[1] as 'rounds' | 'bands'], `${lesson.id} ${match[0]}`).toBe(lines(trace.stdout).length); }
+      }
+    }
+    expect(found).toBeGreaterThanOrEqual(6);
+    for (const id of ['posn-2564-q3', 'posn-2564-q4']) for (const locale of ['en', 'th'] as const) expect(find(id).worked[locale]).toContain('{bands}');
+  });
+  it('2561 Q5: the passes, values and printed line named in the worked answer are the run’s', async () => {
+    const lesson = find('posn-2561-q5'); const trace = await lesson.trace(); const memory = states(trace);
+    const trues = (line: number) => trace.steps.flatMap((step, i) => (step.kind === 'cond' && step.line === line && step.cond ? [i] : []));
+    const at = (i: number, ...names: string[]) => names.map(name => show(memory[i][name])).join(' ');
+    // Line 10 is true for x = 1, 3 and 5 with y = 3, and line 11 prints z each time.
+    expect(trues(10).map(i => at(i, 'x', 'y'))).toEqual(['1 3', '3 3', '5 3']);
+    expect(trace.steps.filter(step => step.kind === 'out' && step.line === 11).map(step => step.out!.trim())).toEqual(trues(10).map(i => at(i, 'z')));
+    // Line 12 is true only for x = 4 and y = 2, where z is 6: (x+y*z)%4 is (4+2*6)%4 = 16%4 = 0; line 13 prints 4, 2, 6.
+    expect(trues(12).map(i => at(i, 'x', 'y', 'z'))).toEqual(['4 2 6']);
+    expect((4 + 2 * 6) % 4).toBe(0);
+    expect(trace.steps.filter(step => step.kind === 'out' && step.line === 13).map(step => step.out)).toEqual(['4  2  6\n']);
+    for (const phrase of ['for x = 1, 3 and 5 with y = 3', 'only for x = 4 and y = 2, where z is 6: (4+2*6)%4 = 16%4 = 0', 'prints 4, 2 and 6, two spaces apart']) expect(lesson.worked.en).toContain(phrase);
+    for (const phrase of ['x = 1, 3 และ 5 กับ y = 3', 'x = 4 และ y = 2 ซึ่ง z เป็น 6: (4+2*6)%4 = 16%4 = 0']) expect(lesson.worked.th).toContain(phrase);
   });
 });
