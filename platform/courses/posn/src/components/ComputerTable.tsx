@@ -1,9 +1,10 @@
 // The computer's own table, filled from the compiled trace up to the replay step. Where the learner's
 // sheet has a different value it says "yours X"; the first difference gets a flag. With table.outer (E13) its rows
-// are grouped by the outer loop: one <tbody> per pass, headed "y = 2".
+// are grouped by the outer loop: one <tbody> per pass, headed "y = 2". With table.then (E15) they are grouped by the
+// loop that made them, headed "The loop on line 7, while y > 0".
 import { useId, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, Flag } from 'lucide-react';
-import { DID_NOT_RUN, fill, isCharVar, isDash, norm, quoteIf, roundOver, visibleRounds, type Round } from '../trace-core.ts';
+import { DID_NOT_RUN, fill, holds, isCharVar, isDash, loopChain, norm, quoteIf, roundOver, visibleRounds, type Round } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
 import { columnName, type Ctx } from './shared.ts';
 
@@ -20,25 +21,29 @@ export function ComputerTable({ ctx, at, mine, flag, caption, fold = false }: {
   // Only the rounds that have started: the table never shows the round count ahead of the replay.
   const visible = visibleRounds(rounds, table, at);
   const foldable = fold && visible.length > FOLD_AT;
-  // E13: a band's header ("y = 2"), or null when the rows are not grouped.
-  const outer = table.outer; const bands = rounds.bands;
+  // E13: a band's header ("y = 2"); E15: a loop's header ("The loop on line 7, while y > 0"); null when the rows are
+  // not grouped.
+  const outer = table.outer; const bands = rounds.bands; const chain = loopChain(table);
   const bandName = outer && bands ? (b: number) => (
     <><code translate="no" lang="en" dir="ltr">{outer.var}</code> = <span translate="no">{quoteIf(isCharVar(trace, outer.var), bands[b]?.value ?? '')}</span></>
-  ) : null;
+  ) : table.then ? (k: number) => <Prose text={fill(t.loopBand, { line: chain[k]?.line ?? '', hl: chain[k]?.hl ?? '' })}/> : null;
+  const groupOf = (round: Round) => (outer ? round.band : round.loop) ?? -1;
   const row = (round: Round, r: number) => (
     <tr key={round.start}>
       <th scope="row">{fill(t.round, { n: r + 1 })}</th>
       {table.columns.map((column, c) => {
         const cell = round.cells[column.id]; const shown = !!cell && cell.revealAt < at;
-        // E2: the column's line did not run in this round, and the round is over: "—" (read as "did not run").
-        const skipped = !cell && roundOver(round, at);
+        // E2: the column's line did not run in this round, and the round is over: "—" (read as "did not run"). E15: the
+        // column is another loop's, which the row's band already shows: "—" (read as "not in this loop") at once.
+        const other = !holds(column, round);
+        const skipped = !cell && (other || roundOver(round, at));
         const yours = norm(mine[r]?.[c]); const flagged = !!flag && flag.round === r && flag.col === c;
         const differs = yours !== '' && ((shown && yours !== cell.value) || (skipped && !isDash(yours)) || flagged);
         // The cell keeps the bare letter; the learner's letter in "yours 'I'" is quoted, so it never reads as a word.
         return (
           <td key={column.id} data-flag={flagged || undefined}>
             {skipped
-              ? <span className="trace-skipped"><span aria-hidden="true">{DID_NOT_RUN}</span><span className="trace-sr">{t.didNotRun}</span></span>
+              ? <span className="trace-skipped"><span aria-hidden="true">{DID_NOT_RUN}</span><span className="trace-sr">{other ? t.notThisLoop : t.didNotRun}</span></span>
               : <span translate="no">{shown ? cell.value : ''}</span>}
             {differs && <span className="trace-yours">{flagged && <Flag size={14} aria-hidden="true"/>}{fill(t.yours, { mine: quoteIf(isCharVar(trace, column.var), yours) })}{flagged && <span className="trace-sr"> ({t.firstDifference})</span>}</span>}
           </td>
@@ -56,7 +61,7 @@ export function ComputerTable({ ctx, at, mine, flag, caption, fold = false }: {
   const grouped = (list: (readonly [Round, number])[], name: (b: number) => ReactNode) => {
     const groups: { band: number; rows: (readonly [Round, number])[] }[] = [];
     for (const entry of list) {
-      const band = entry[0].band ?? -1; const last = groups.at(-1);
+      const band = groupOf(entry[0]); const last = groups.at(-1);
       if (last && last.band === band) last.rows.push(entry); else groups.push({ band, rows: [entry] });
     }
     return groups.map(group => (

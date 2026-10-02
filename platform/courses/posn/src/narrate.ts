@@ -1,7 +1,7 @@
 // One plain sentence per replayed step, in English or Thai, built only from compiled trace values.
 import { roleOf, loopRounds, spanLines, type CheckRole } from './conditions.ts';
 import { narrationCopy, playerCopy } from './copy.ts';
-import { before, COMPOUND, fill, hlText, INCREMENT, isCheckOf, lessonLines, literal, states, substitute, type Rounds, type State } from './trace-core.ts';
+import { before, COMPOUND, fill, hlText, INCREMENT, isCheckOf, lessonLines, literal, loopChain, states, substitute, type Rounds, type State } from './trace-core.ts';
 import type { CompiledTrace, LineSpan, Locale, TraceLesson } from './types.ts';
 
 /** Which round (0-based) a step belongs to, or -1 before the first round / after the loop. */
@@ -52,15 +52,19 @@ export function compound(hl: string, old: State) {
 }
 /**
  * E8: a step inside the table's loop body that changes the loop's own variable (a body x++), when the loop's own
- * update (the 'update' step on the loop's line) still runs before its next check: that update, else -1.
+ * update (the 'update' step on the loop's line) still runs before its next check: that update, else -1. With
+ * sequential loops (E15) the same holds for each loop that takes a turn.
  */
 function ownUpdate(lesson: TraceLesson, trace: CompiledTrace, code: string[], i: number): number {
-  const round = lesson.table.round; const step = trace.steps[i];
-  if ((step.kind !== 'update' && step.kind !== 'assign') || step.line === round.line || !step.set?.[round.var]) return -1;
-  for (let j = i + 1; j < trace.steps.length; j++) {
-    const next = trace.steps[j];
-    if (isCheckOf(code, next, round)) return -1;
-    if (next.kind === 'update' && next.line === round.line && next.set?.[round.var]) return j;
+  const step = trace.steps[i];
+  if (step.kind !== 'update' && step.kind !== 'assign') return -1;
+  for (const round of loopChain(lesson.table)) {
+    if (step.line === round.line || !step.set?.[round.var]) continue;
+    for (let j = i + 1; j < trace.steps.length; j++) {
+      const next = trace.steps[j];
+      if (isCheckOf(code, next, round)) break;
+      if (next.kind === 'update' && next.line === round.line && next.set?.[round.var]) return j;
+    }
   }
   return -1;
 }

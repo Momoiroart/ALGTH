@@ -79,6 +79,10 @@ export const traceCopy = {
     exitCell: '{var} when {code} is false, line {n}', exitFalse: 'false', loopEnds: 'when the loop ends', lineEnds: 'loop on line {n} ends',
     // E13 bands (table.outer): the table's loop is false, but only this pass of it ends; the outer loop goes on.
     lampFalseInner: '{filled} is false: the inner loop ends for {outerVar} = {outer}',
+    // E15 sequential loops (table.then): the computer's table groups rows by loop ({hl} is the loop's check, as
+    // printed); a column for some loops names them ({lines}: "4", "7 or 10"); an at: 'end' column (roundEnd).
+    loopBand: 'The loop on line {line}, while {hl}', loopOnly: 'loop on line {lines} only', notThisLoop: 'not in this loop',
+    roundEnd: 'at the end of the round',
   },
   th: {
     steps: ['ทายก่อน', 'ลองทำ', 'แก้ไข', 'อธิบาย', 'เสร็จ'], stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก 5 · {name}', notNeeded: 'ไม่ต้องทำ',
@@ -147,6 +151,8 @@ export const traceCopy = {
     showAllRows: 'แสดงทั้ง {n} แถว', showFewerRows: 'แสดงแถวน้อยลง',
     exitCell: '{var} เมื่อ {code} เป็นเท็จ บรรทัด {n}', exitFalse: 'เป็นเท็จ', loopEnds: 'ตอนลูปจบ', lineEnds: 'ลูปบรรทัด {n} จบ',
     lampFalseInner: '{filled} เป็นเท็จ: ลูปด้านในสำหรับ {outerVar} = {outer} จบ',
+    loopBand: 'ลูปบรรทัด {line} วนขณะที่ {hl}', loopOnly: 'เฉพาะลูปบรรทัด {lines}', notThisLoop: 'ไม่อยู่ในลูปนี้',
+    roundEnd: 'ตอนจบรอบ',
   },
 } as const;
 
@@ -198,7 +204,7 @@ export const narrationCopy = {
  */
 export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
   en: {
-    round: 'Row {n}', roundStart: 'when {when}',
+    round: 'Row {n}', roundStart: 'when {when}', roundEnd: 'at the end of the row',
     workingHelp: 'Optional, like the spare space on the paper. Write one row for each pass of the loop where {when}, in order. Each column is one line of the loop: write the value that line leaves in its box.',
     workingCaption: 'Working space: one row for each pass of the loop where {when}',
     watchExample: 'Watch row 1 (free)', addRound: 'Add a row', removeRound: 'Remove the last row', maxRounds: 'The sheet has room for {n} rows.',
@@ -213,7 +219,7 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     paperVsComputerPart: 'Your paper vs the computer’s first {rows} rows: {same} of {rows} match. The computer made {total} rows in all.',
   },
   th: {
-    round: 'แถวที่ {n}', roundStart: 'เมื่อ{when}',
+    round: 'แถวที่ {n}', roundStart: 'เมื่อ{when}', roundEnd: 'ตอนจบแถว',
     workingHelp: 'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนลูปหนึ่งครั้ง เฉพาะครั้งที่{when} เรียงตามลำดับ แต่ละคอลัมน์คือหนึ่งบรรทัดในลูป ให้เขียนค่าที่บรรทัดนั้นใส่ไว้ในกล่อง',
     workingCaption: 'พื้นที่ทด: หนึ่งแถวต่อการวนลูปหนึ่งครั้ง เฉพาะครั้งที่{when}',
     watchExample: 'ดูแถวที่ 1 (ฟรี)', addRound: 'เพิ่มแถว', removeRound: 'ลบแถวสุดท้าย', maxRounds: 'กระดาษมีที่สำหรับ {n} แถว',
@@ -229,12 +235,42 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
   },
 };
 /**
+ * E15 sequential loops (TraceTable.then): rows, as rowCopy, but one row for each pass of each loop in turn (loopsCopy),
+ * or, with event rows as well, for each pass where {when} (loopsRowsCopy). Applied over rowCopy.
+ */
+export const loopsCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    roundStart: 'at the start of the row',
+    workingHelp: 'Optional, like the spare space on the paper. The loops run one after another: write one row for each pass of each loop, in the order they run. A column marked with a loop is filled only in that loop’s rows; leave it blank in the others.',
+    workingCaption: 'Working space: one row for each pass of each loop, in order',
+  },
+  th: {
+    roundStart: 'ตอนเริ่มแถว',
+    workingHelp: 'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ ลูปทำงานต่อกันทีละลูป ให้เขียนหนึ่งแถวต่อการวนหนึ่งครั้งของแต่ละลูป เรียงตามลำดับที่ทำงาน คอลัมน์ที่ระบุลูปไว้ให้เขียนเฉพาะในแถวของลูปนั้น ส่วนแถวอื่นเว้นว่างไว้',
+    workingCaption: 'พื้นที่ทด: หนึ่งแถวต่อการวนหนึ่งครั้งของแต่ละลูป เรียงตามลำดับ',
+  },
+};
+export const loopsRowsCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    workingHelp: 'Optional, like the spare space on the paper. The loops run one after another: write one row for each pass where {when}, in the order they run. A column marked with a loop is filled only in that loop’s rows; leave it blank in the others.',
+    workingCaption: 'Working space: one row for each pass where {when}, loop after loop',
+  },
+  th: {
+    workingHelp: 'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ ลูปทำงานต่อกันทีละลูป ให้เขียนหนึ่งแถวต่อการวนหนึ่งครั้ง เฉพาะครั้งที่{when} เรียงตามลำดับที่ทำงาน คอลัมน์ที่ระบุลูปไว้ให้เขียนเฉพาะในแถวของลูปนั้น ส่วนแถวอื่นเว้นว่างไว้',
+    workingCaption: 'พื้นที่ทด: หนึ่งแถวต่อการวนหนึ่งครั้ง เฉพาะครั้งที่{when} ทีละลูป',
+  },
+};
+/** Line numbers as one list: "8", "11 or 13", "8, 9 or 11" / "8", "11 หรือ 13", "8 9 หรือ 11". */
+export function lineList(locale: Locale, lines: readonly number[]): string {
+  const numbers = [...new Set(lines)].map(String);
+  return numbers.length > 1 ? `${numbers.slice(0, -1).join(locale === 'en' ? ', ' : ' ')}${locale === 'en' ? ' or ' : ' หรือ '}${numbers.at(-1)}` : numbers[0] ?? '';
+}
+/**
  * {when} for rowCopy: "line 8 is true", "line 11 or 13 is true", "line 8, 9 or 11 is true" / "บรรทัด 8 เป็นจริง",
  * "บรรทัด 11 หรือ 13 เป็นจริง", "บรรทัด 8 9 หรือ 11 เป็นจริง". "line" is said once, so a narrow column header stays short.
  */
 export function whenText(locale: Locale, lines: readonly number[]): string {
-  const numbers = [...new Set(lines)].map(String);
-  const list = numbers.length > 1 ? `${numbers.slice(0, -1).join(locale === 'en' ? ', ' : ' ')}${locale === 'en' ? ' or ' : ' หรือ '}${numbers.at(-1)}` : numbers[0] ?? '';
+  const list = lineList(locale, lines);
   return locale === 'en' ? `line ${list} is true` : `บรรทัด ${list} เป็นจริง`;
 }
 
@@ -242,13 +278,15 @@ type Widen<T> = { [K in keyof T]: T[K] extends readonly string[] ? readonly stri
 /** The player copy for one language (EN and TH have the same keys: checked in trace-data.test). */
 export type PlayerCopy = Widen<typeof traceCopy.en>;
 /**
- * The player copy for one language: with event rows (table.rowsWhen) the round wording becomes rows (rowCopy, {when}
- * filled), and the lesson's own rewording (TraceLesson.copy) comes last, where it has one.
+ * The player copy for one language: with event rows (table.rowsWhen) or sequential loops (table.then, E15) the round
+ * wording becomes rows (rowCopy, then loopsCopy or loopsRowsCopy, {when} filled), and the lesson's own rewording
+ * (TraceLesson.copy) comes last, where it has one.
  */
 export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table'>>): PlayerCopy {
-  const checks = lesson?.table?.rowsWhen ?? [];
+  const checks = lesson?.table?.rowsWhen ?? []; const loops = !!lesson?.table?.then;
   const when = checks.length ? whenText(locale, checks.map(check => check.line)) : '';
-  const rows = checks.length ? Object.entries(rowCopy[locale]).map(([key, text]) => [key, (text ?? '').replace('{when}', when)] as const) : [];
+  const wording = checks.length || loops ? { ...rowCopy[locale], ...(loops ? (checks.length ? loopsRowsCopy : loopsCopy)[locale] : {}) } : {};
+  const rows = Object.entries(wording).map(([key, text]) => [key, (text ?? '').replace('{when}', when)] as const);
   const own = Object.entries(lesson?.copy ?? {}).flatMap(([key, value]) => (value ? [[key, value[locale]] as const] : []));
   return rows.length || own.length ? { ...traceCopy[locale], ...Object.fromEntries(rows), ...Object.fromEntries(own) } : traceCopy[locale];
 }

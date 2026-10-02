@@ -40,8 +40,19 @@ export interface TraceColumn {
    * (conditionProblems). If the loop ends twice in a round the last end counts; a round where it never ends has no
    * cell (sparse). The computer's table shows the cell at that FALSE check, but a wrong or blank one pauses the paper
    * replay earlier, before the step that wrote the value (Cell.pauseAt), so the pause never shows it.
+   * 'end' (E15): the value when the row ends (after its last step), for a value each loop writes on its own line
+   * (2566 end-of-camp Q6's running sum: line 5, 7, 11, then 17). `code` is the variable, as for 'start'. The cell
+   * shows from the step that wrote that value in the row (or from the row's start when no step there changes it),
+   * and a wrong or blank one pauses the paper replay just before that step (Cell.pauseAt).
    */
-  at?: 'start' | 'exit';
+  at?: 'start' | 'exit' | 'end';
+  /**
+   * E15 sequential loops: the loops (0 = table.round, k = table.then[k - 1]) whose rows hold this column, e.g. [0]
+   * for an x that only the first loop counts. In the other loops' rows it has no cell: the computer's table shows
+   * "—" ("not in this loop"), and the learner leaves it blank or writes a dash. Only with table.then. `sparse` then
+   * still says whether its own loops' rows can miss a value.
+   */
+  loops?: readonly number[];
   /** Its values lead to the answer (sum): the free replay never shows one the learner has not written. */
   guard?: boolean;
   /** Faint formula shown only in the first row after the example, e.g. 'x*2'. Code, not prose. */
@@ -64,7 +75,8 @@ export type LineSpan = number | readonly [number, number];
  * What a checked condition means, for the replay's narration and its check lamp. A 'cond' step uses the entry
  * with its display line (and, when given, its exact checked text `hl`, for a line with two checks).
  * The table's own loop check (table.round) needs no entry: it says "round N runs" / "the loop ends" (with
- * table.rowsWhen, where rows are not rounds, it reads as 'loop' below, entry or not).
+ * table.rowsWhen, where rows are not rounds, it reads as 'loop' below, entry or not; with table.then (E15), so do
+ * table.round and every loop of table.then).
  *  - 'loop': any other loop's check (an inner or outer loop). True: "this loop runs pass n" (passes, so "round"
  *    always means the table's own loop), with n counted from the trace (it restarts after that loop's false check,
  *    or at a for-init right before the check); false: "this loop ends". A while loop left by break is not
@@ -106,6 +118,17 @@ export interface TraceTable {
    * column. Must be listed in lesson.conditions as a 'loop' (conditionProblems).
    */
   outer?: { line: number; hl: string; var: string };
+  /**
+   * E15 sequential loops: the loops that run after `round`, one after another (none inside another), in order: 2566
+   * end-of-camp Q6 runs four for loops in a row. Each TRUE check of any of these loops (with `rowsWhen`, of a row
+   * check inside one of their passes) starts a row; a FALSE check ends only that loop, and the LAST loop's FALSE check
+   * is the table's exit ({exit}, an extra row's pause). Every loop's checks read as another loop ("this loop runs pass
+   * n", "this loop ends"), and the table is worded in rows, as with rowsWhen. The computer's table groups its rows
+   * under "The loop on line 6" headers; the learner's sheet never does (the passes per loop are the trap). A column
+   * that only some loops use names them (TraceColumn.loops); an at: 'end' column holds a value each loop writes on
+   * its own line. Not with `outer` (conditionProblems).
+   */
+  then?: readonly { line: number; hl: string; var: string }[];
   columns: TraceColumn[];
   /** Rounds given as worked examples (read-only, filled from the trace). */
   example: number;

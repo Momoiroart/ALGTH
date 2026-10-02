@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { ChevronsRight, CircleCheck, CircleX, IterationCw, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from 'lucide-react';
 import { loopJump, replayKey } from '../jumps.ts';
 import { checkLamp, narrate, roundOf } from '../narrate.ts';
-import { fill, isCharVar, lines, literal, norm, seekTarget, show, type Reason } from '../trace-core.ts';
+import { fill, isCharVar, lines, literal, norm, rowLoop, seekTarget, show, type Reason } from '../trace-core.ts';
 import type { CValue, Worksheet } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
 import { ComputerTable } from './ComputerTable.tsx';
@@ -116,7 +116,9 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
     </p>
   );
   const status = open ? fill(t.stepN, { n: at }) : fill(t.stepNofM, { n: at, m: total });
-  const roundText = r >= 0 ? fill(t.roundNow, { round: r + 1, var: table.round.var, value: literal(memory[rounds.rows[r].start][table.round.var]) }) : '';
+  // E15: the row's own loop variable (y in a row of the loop on line 7).
+  const rowVar = r >= 0 ? rowLoop(table, rounds.rows[r]).var : table.round.var;
+  const roundText = r >= 0 ? fill(t.roundNow, { round: r + 1, var: rowVar, value: literal(memory[rounds.rows[r].start][rowVar]) }) : '';
   const reasonText = at === gate.limit && gate.reason !== 'all' ? pauseReason(t, gate.reason) : at === total ? fill(t.ended, { output: lines(trace.stdout, lesson.spacing).join(' / ') }) : '';
   const sliderText = step ? fill(t.sliderText, { n: at, line: step.line, round: r >= 0 ? r + 1 : '–' }) : t.beforeStart;
 
