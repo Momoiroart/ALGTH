@@ -9124,3 +9124,8 @@ What: POSN P3.1 stage 3b, on claude/posn-p3 (after 51da273): questions about the
    - 2567m Q5: the centre letter of a 5x5 letter square, and how many Ds it has.
 Every answer comes from compiled C. No learner data or database change.
 Next: DONE with the head, after the builder checks and mutants. Then 3c (2566m Q1 matrix product, 2562 Q3, 2567m Q8), planned first.
+
+### 2026-10-02 21:53 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge the fix (Recommended)". The question explained the 9 measurement-tool unit failures after the 19:23 merges, Relief's missed full-suite run, and GPT's verified fix 888e4e1 (full suite 2544 passing).
+Scope: Relief merges gpt/ops-measurement-pay-periods 888e4e1 into master and reruns the full unit suite there.
+Not included: any app, database, hosted or cloud change; P3.1 stage 2a (still in review).
