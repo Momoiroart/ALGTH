@@ -9,6 +9,8 @@
 // is an 'update' step on its own printed line, also inside a loop body (a body x++ is not the loop's own update,
 // which is recorded on the for line). Recording one as 'assign' fails the build.
 // Budget (E7): a trace over MAX_TRACE_STEPS steps or MAX_TRACE_BYTES bytes of JSON fails the build.
+// Misprints (E18): a paper whose code does not compile as printed declares each misprint in exams/<id>.misprint; the
+// trace carries them, and the player says how the program reads them (checkPaper).
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -17,18 +19,60 @@ import { COMPOUND, INCREMENT, MAX_TRACE_BYTES, MAX_TRACE_STEPS } from '../src/tr
 export type CValue = { t: 'unset' } | { t: 'int'; v: number } | { t: 'char'; v: number };
 export type StepKind = 'decl' | 'init' | 'cond' | 'update' | 'assign' | 'out' | 'wait';
 export interface TraceStep { line: number; hl: [number, number]; kind: StepKind; set?: Record<string, CValue>; cond?: boolean; out?: string }
+/** E18: on printed line `line` the paper prints `printed` where the program has `intended` (2561 Q5's "= =" for ==). */
+export interface Misprint { line: number; printed: string; intended: string }
 export interface CompiledTrace {
   id: string; compiler: string; flags: string;
   sha256: { display: string; clean: string; trace: string };
   /** The printed number of the first display line, when it is not 1 (E5). */
   firstLine?: number;
   stdout: string; vars: string[]; steps: TraceStep[];
+  /** E18: the paper's declared misprints (exams/<id>.misprint), when it has any. */
+  misprints?: Misprint[];
 }
 export interface TraceEvidence {
   id: string; display: string; clean: string; twin: string; cleanOut: string; twinOut: string; events: string;
   compiler: string; cleanLog: string; twinLog: string; paperLog: string;
   /** exams/<id>.first-line: the printed number of the first display line (default 1). */
   firstLine?: string;
+  /**
+   * E18: exams/<id>.misprint (one "line|printed|intended" a row), exams/<id>.paper-fixed.txt (the printed code with
+   * those misprints fixed) and its compile log, exams/<id>.paper-fixed.log.
+   */
+  misprint?: string; paperFixed?: string; paperFixedLog?: string;
+}
+
+/**
+ * E18: the paper's code as printed must compile (old Turbo C style: conio.h/getch give C4996 warnings only), unless it
+ * has declared misprints. Then every compile error of the printed code is on a misprint's line, every misprint's line
+ * has one (only a misprint that breaks the code may be read differently), each printed text is on its line exactly
+ * once, fixing them gives exactly paper-fixed.txt, and that copy compiles.
+ */
+function checkPaper(e: TraceEvidence, display: string[], first: number): Misprint[] {
+  if (e.misprint === undefined) {
+    if (/\berror\b/i.test(e.paperLog)) fail(e.id, `the code as printed does not compile: ${e.paperLog.trim()}`);
+    return [];
+  }
+  const misprints = lf(e.misprint).split('\n').filter(Boolean).map(row => {
+    const [line, printed, intended, ...rest] = row.split('|');
+    if (rest.length || !printed || intended === undefined || !/^\d+$/.test(line)) fail(e.id, `${e.id}.misprint: "${row}" is not line|printed|intended`);
+    return { line: Number(line), printed, intended };
+  });
+  if (!misprints.length) fail(e.id, `${e.id}.misprint declares no misprint`);
+  if (e.paperFixed === undefined || e.paperFixedLog === undefined) fail(e.id, `a misprint needs ${e.id}.paper-fixed.txt and its compile log`);
+  const errors = [...lf(e.paperLog).matchAll(/\((\d+)\)\s*:\s*(?:fatal )?error\b/gi)].map(match => Number(match[1]) - 1 + first);
+  const stray = errors.filter(line => !misprints.some(misprint => misprint.line === line));
+  if (stray.length) fail(e.id, `the code as printed has errors on lines with no declared misprint: ${[...new Set(stray)].join(', ')}`);
+  const fixed = [...display];
+  for (const misprint of misprints) {
+    if (!errors.includes(misprint.line)) fail(e.id, `line ${misprint.line} compiles as printed, so "${misprint.printed}" may not be read as a misprint`);
+    const text = fixed[misprint.line - first];
+    if (text === undefined || text.split(misprint.printed).length !== 2) fail(e.id, `misprint "${misprint.printed}" is not on printed line ${misprint.line} exactly once`);
+    fixed[misprint.line - first] = text.replace(misprint.printed, misprint.intended);
+  }
+  if (fixed.join('\n') !== lf(e.paperFixed!).replace(/\n$/, '')) fail(e.id, `${e.id}.paper-fixed.txt is not the printed code with exactly its declared misprints fixed`);
+  if (/\berror\b/i.test(e.paperFixedLog!)) fail(e.id, `the printed code with its misprints fixed does not compile: ${e.paperFixedLog!.trim()}`);
+  return misprints;
 }
 
 const KINDS: readonly StepKind[] = ['decl', 'init', 'cond', 'update', 'assign', 'out', 'wait'];
@@ -47,8 +91,8 @@ export function buildTrace(e: TraceEvidence): CompiledTrace {
   // Clean builds must be warning-free: cl echoes only the source file name.
   if (lf(e.cleanLog).trim() !== `${e.id}.c`) fail(e.id, `clean compile is not warning-free: ${e.cleanLog.trim()}`);
   if (lf(e.twinLog).trim() !== `${e.id}.trace.c`) fail(e.id, `twin compile is not warning-free: ${e.twinLog.trim()}`);
-  // The code as printed must at least compile (old Turbo C style: conio.h/getch give C4996 warnings only).
-  if (/\berror\b/i.test(e.paperLog)) fail(e.id, `the code as printed does not compile: ${e.paperLog.trim()}`);
+  // The code as printed must at least compile, or fail only where it has a declared misprint (E18, checkPaper).
+  const misprints = checkPaper(e, display, first);
   const span = (line: number, hl: string): [number, number] => {
     const text = display[line - first] ?? fail(e.id, `no printed line ${line} (the code is printed as lines ${first}-${first + display.length - 1})`);
     const at = text.indexOf(hl);
@@ -85,6 +129,7 @@ export function buildTrace(e: TraceEvidence): CompiledTrace {
     sha256: { display: sha(e.display), clean: sha(e.clean), trace: sha(e.twin) },
     ...(first === 1 ? {} : { firstLine: first }),
     stdout, vars, steps,
+    ...(misprints.length ? { misprints } : {}),
   };
   const bytes = traceBytes(trace);
   if (bytes > MAX_TRACE_BYTES) fail(e.id, `${bytes} bytes of trace JSON is over the replay budget (${MAX_TRACE_BYTES}); shorten the program or split the question`);
@@ -96,12 +141,17 @@ export const traceBytes = (trace: CompiledTrace) => Buffer.byteLength(JSON.strin
 /** Reads exams/<id>.* relative to the package root. */
 export function readEvidence(root: URL, id: string): TraceEvidence {
   const read = (file: string) => readFileSync(new URL(`exams/${file}`, root), 'latin1');
-  const firstLine = existsSync(new URL(`exams/${id}.first-line`, root)) ? read(`${id}.first-line`) : undefined;
+  const optional = (file: string) => (existsSync(new URL(`exams/${file}`, root)) ? read(file) : undefined);
+  const firstLine = optional(`${id}.first-line`);
+  const misprint = optional(`${id}.misprint`); const paperFixed = optional(`${id}.paper-fixed.txt`); const paperFixedLog = optional(`${id}.paper-fixed.log`);
   return {
     id, display: read(`${id}.display.txt`), clean: read(`${id}.c`), twin: read(`${id}.trace.c`),
     cleanOut: read(`${id}.out`), twinOut: read(`${id}.trace.out`), events: read(`${id}.events`),
     compiler: read('compiler-version.txt'), cleanLog: read(`${id}.log`), twinLog: read(`${id}.trace.log`), paperLog: read(`${id}.paper.log`),
     ...(firstLine === undefined ? {} : { firstLine }),
+    ...(misprint === undefined ? {} : { misprint }),
+    ...(paperFixed === undefined ? {} : { paperFixed }),
+    ...(paperFixedLog === undefined ? {} : { paperFixedLog }),
   };
 }
 

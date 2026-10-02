@@ -17,12 +17,19 @@ export type StepKind = 'decl' | 'init' | 'cond' | 'update' | 'assign' | 'out' | 
  * for line (E8; trace-build refuses such a step recorded as 'assign').
  */
 export interface TraceStep { line: number; hl: [number, number]; kind: StepKind; set?: Record<string, CValue>; cond?: boolean; out?: string }
+/** E18: on printed line `line` the paper prints `printed` where the program has `intended` (2561 Q5's "= =" for ==). */
+export interface Misprint { line: number; printed: string; intended: string }
 export interface CompiledTrace {
   id: string; compiler: string; flags: string;
   sha256: { display: string; clean: string; trace: string };
   /** The printed number of the code's first line when it is not 1 (exams/<id>.first-line); = TraceLesson.firstLine (test). */
   firstLine?: number;
   stdout: string; vars: string[]; steps: TraceStep[];
+  /**
+   * E18: the paper's declared misprints (exams/<id>.misprint), each a compile error of the code as printed. The code
+   * is shown as printed, and the player says under it how the program reads each one.
+   */
+  misprints?: Misprint[];
 }
 
 /**

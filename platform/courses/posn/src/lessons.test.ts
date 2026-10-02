@@ -128,6 +128,9 @@ const expected: Record<string, { rows: string[][]; exit: string }> = {
   // 2565 Q3: a row where x+y is 50 (x = 20 … 25, y = 50 - x), grouped by x; ch3 is 'B' (line 12 at the end of the x
   // before, y = 1), ch4 = 'Z' - y%25 (line 14 just before); the exit is the outer for's x = 26.
   'posn-2565-q3': { rows: range(6).map(r => r + 20).map(x => [String(x), String(50 - x), 'B', letter(90 - ((50 - x) % 25))]), exit: '26' },
+  // 2561 Q5 (E18): a row per pass of the inner for (x = 1 … 5, y = 2 and 3), z = x+y, and what line 11 prints: z when
+  // (z+x)%4 is 1 (the paper's "= =" read as ==), else nothing (sparse); the exit is the outer for's x = 6.
+  'posn-2561-q5': { rows: range(10).map(r => [Math.floor(r / 2) + 1, (r % 2) + 2]).map(([x, y]) => [String(x), String(y), String(x + y), (x + y + x) % 4 === 1 ? String(x + y) : '']), exit: '6' },
   // Batch 3a. Line 7 puts 0 in x every round and x++ runs for i = 0, 3, 6, 9, 12: 5 a round, 101 rounds (y = 0 … 100).
   'posn-2564-q1': { rows: range(101).map(y => [String(y), '5', String(5 * (y + 1))]), exit: '101' },
   // x = 2 … 22; sum2 = x+1 as the round starts; sum1 restarts from sum2 and gets x more, plus x*sum2 when x%3 is 0.
@@ -186,13 +189,13 @@ it('the shipped lessons are in the teaching order, each topic module’s lessons
   // P3.1 adds 2564 Q7 at the end of Loops (difficulty 4), 2566 end-of-camp Q6 after 2564 Q6 (difficulty 3), and the
   // sets questions 2566m Q4 and 2567m Q6 among the difficulty-3 Loops lessons (year, then number). Stage 2c (E17)
   // adds the box questions: 2566m Q3 (difficulty 2), 2567m Q4 (3) and 2567m Q3 (4, after 2564 Q7). Stage 3a adds
-  // module 5's output traces: 2564 Q3 (2), 2564 Q4 (3) and 2565 Q3 (4, last in Nested loops).
+  // module 5's output traces: 2564 Q3 (2), 2561 Q5 and 2564 Q4 (3), and 2565 Q3 (4, last in Nested loops).
   expect(traceLessons.map(lesson => lesson.id)).toEqual([
     'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q3',
     'posn-2566m-q7', 'posn-2564-q6', 'posn-2566e-q6', 'posn-2566m-q4', 'posn-2566m-q6', 'posn-2567m-q4', 'posn-2567m-q6',
-    'posn-2564-q7', 'posn-2567m-q3', 'posn-2564-q1', 'posn-2564-q3', 'posn-2565-q9', 'posn-2562-q8', 'posn-2563-q2',
-    'posn-2564-q4', 'posn-2565-q1', 'posn-2566m-q5', 'posn-2567m-q7', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2',
-    'posn-2565-q3', 'posn-2564-q2',
+    'posn-2564-q7', 'posn-2567m-q3', 'posn-2564-q1', 'posn-2564-q3', 'posn-2565-q9', 'posn-2561-q5', 'posn-2562-q8',
+    'posn-2563-q2', 'posn-2564-q4', 'posn-2565-q1', 'posn-2566m-q5', 'posn-2567m-q7', 'posn-2560-q4', 'posn-2563-q3',
+    'posn-2565-q2', 'posn-2565-q3', 'posn-2564-q2',
   ]);
   expect(traceLessons.map(lesson => lesson.order)).toEqual(range(traceLessons.length).map(i => i + 1));
   // The course map and the teacher list sort by module, then lesson: no module may come back after another one.
@@ -278,8 +281,10 @@ for (const lesson of batch) {
       // A one-letter line that the page shows anyway, as a word of the code or a value of an example row (2560 Q4: 'A'
       // in ch = 'A' + sum, H in row 1), is checked only as part of the whole output; any other line on its own (2563 Q3: L).
       const printed = lines(answer, lesson.spacing).map(line => line.trim());
-      const shownAnyway = (line: string) => line.length === 1 &&
-        (code.some(text => word(line).test(text)) || grid.slice(0, lesson.table.example).some(row => row.includes(line)));
+      // A line that is only a one- or two-digit number (2561 Q5's 4, 6 and 8) is checked only as part of the whole output
+      // too: the page shows such numbers anyway, as code line numbers and marks.
+      const shownAnyway = (line: string) => /^\d{1,2}$/.test(line) || (line.length === 1 &&
+        (code.some(text => word(line).test(text)) || grid.slice(0, lesson.table.example).some(row => row.includes(line))));
       // E17: a number answer hides its value (and the wrong ones), not the output, which the question may give (2567m
       // Q3: "Sum = 999"). A code line number or a "line 17" that happens to be the same number is not the answer.
       const hidden = value === null ? [...printed.filter(line => !shownAnyway(line)), facts.output, ...lesson.forbidden] : [String(value), ...lesson.forbidden];
@@ -831,5 +836,20 @@ describe('P3.1 stage 3a: module 5’s output traces', () => {
     expect(lines(trace.stdout).at(-1)).toBe(`Char = B   ${ch4.at(-1)}`);
     // Each row is read when line 16 prints, and each printed line is that row's ch3, two spaces, ch4.
     expect(lines(trace.stdout).slice(0, 6)).toEqual(rows.map(row => `${row[2]}  ${row[3]}`));
+  });
+  it('a wrong end-of-row value stops the paper replay before the line that wrote it (2565 Q3’s ch4, 2564 Q4’s i)', async () => {
+    for (const [id, column, line, row, mine] of [['posn-2565-q3', 'ch4', 14, 1, 'W'], ['posn-2564-q4', 'i', 10, 1, '2']] as const) {
+      const lesson = find(id); const trace = await lesson.trace(); const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
+      const grid = rounds.rows.map(round => lesson.table.columns.map(entry => round.cells[entry.id]?.value ?? ''));
+      const c = lesson.table.columns.findIndex(entry => entry.id === column);
+      // The last step that wrote the value, at the latest when the row ends: just before the row's check (2565 Q3: line 14
+      // also runs many times between the rows) or inside the row (2564 Q4). Reverse search: the ES2022 lib has no findLast.
+      let write = rounds.rows[row].end;
+      while (write >= 0 && !(trace.steps[write].line === line && trace.steps[write].set?.[column])) write--;
+      expect(write).toBeGreaterThan(rounds.rows[row - 1].end);
+      expect(show(trace.steps[write].set![column])).toBe(grid[row][c]);
+      const wrong = grid.map((cells, r) => (r === row ? cells.map((cell, k) => (k === c ? mine : cell)) : cells));
+      expect(paperLimit(trace, rounds, lesson.table, wrong, lines(trace.stdout).join('\n'))).toEqual({ limit: write, pause: { kind: 'wrong', round: row, col: c, mine } });
+    }
   });
 });

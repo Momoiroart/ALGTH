@@ -1,5 +1,5 @@
 // All player text, English and Thai. Lesson-specific text lives in the lesson data (lessons/*.ts).
-import type { Locale, PlayerCopyKey, TraceLesson } from './types.ts';
+import type { Locale, Misprint, PlayerCopyKey, TraceLesson } from './types.ts';
 
 // {name} placeholders are filled by fill() in trace-core.ts; {learner} is the learner's display name (see Prose). Code tokens stay Latin and are wrapped in
 // <code translate="no"> by the components, never translated.
@@ -99,6 +99,9 @@ export const traceCopy = {
     diffBox: 'Your working space matches the computer up to here. The next step is the check with the box on line {line}: it would give away the value in the box, so the replay stops before it. Use your table to work out the box.',
     pausedBox: 'Paused before the check with the box: it would give away the value in the box. Work it out, then hand in your answer.',
     workedBoxLine: 'Line {n} with the box filled in:',
+    // E18 a misprint on the paper (the trace's misprints): shown under the code, which stays as printed.
+    misprintOne: 'Misprint on the paper: line {lines} prints “{printed}”, which is not C. The program reads it as “{intended}”.',
+    misprintMany: 'Misprint on the paper: lines {lines} print “{printed}”, which is not C. The program reads each as “{intended}”.',
   },
   th: {
     steps: ['ทายก่อน', 'ลองทำ', 'แก้ไข', 'อธิบาย', 'เสร็จ'], stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก 5 · {name}', notNeeded: 'ไม่ต้องทำ',
@@ -181,6 +184,8 @@ export const traceCopy = {
     diffBox: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ขั้นต่อไปคือการตรวจเงื่อนไขที่มีกรอบสี่เหลี่ยมในบรรทัด {line} ซึ่งจะบอกค่าในกรอบ รีเพลย์จึงหยุดก่อนถึงขั้นนั้น ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง',
     pausedBox: 'หยุดก่อนการตรวจเงื่อนไขที่มีกรอบสี่เหลี่ยม เพราะขั้นนั้นจะบอกค่าในกรอบ ลองหาค่าเองแล้วส่งคำตอบ',
     workedBoxLine: 'บรรทัด {n} เมื่อเติมค่าในกรอบแล้ว:',
+    misprintOne: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านเป็น “{intended}”',
+    misprintMany: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านแต่ละที่เป็น “{intended}”',
   },
 } as const;
 
@@ -321,6 +326,24 @@ export const sumCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
   },
 };
 const answerCopy = { sets: setsCopy, blank: boxCopy, 'printed-sum': sumCopy } as const;
+/**
+ * E18: the notes under the code for a paper's misprints, one for each printed text and its reading: "Misprint on the
+ * paper: lines 10 and 12 print “= =”, which is not C. The program reads each as “==”." Empty without misprints.
+ */
+export function misprintNotes(locale: Locale, misprints: readonly Misprint[] = []): string[] {
+  const groups = new Map<string, Misprint[]>();
+  for (const misprint of misprints) {
+    const key = JSON.stringify([misprint.printed, misprint.intended]);
+    groups.set(key, [...(groups.get(key) ?? []), misprint]);
+  }
+  return [...groups.values()].map(group => {
+    const numbers = group.map(misprint => String(misprint.line));
+    const and = locale === 'en' ? ' and ' : ' และ ';
+    const lines = numbers.length > 1 ? `${numbers.slice(0, -1).join(locale === 'en' ? ', ' : ' ')}${and}${numbers.at(-1)}` : numbers[0];
+    const values: Record<string, string> = { lines, printed: group[0].printed, intended: group[0].intended };
+    return (numbers.length > 1 ? traceCopy[locale].misprintMany : traceCopy[locale].misprintOne).replace(/\{(\w+)\}/g, (all, key: string) => values[key] ?? all);
+  });
+}
 /** Line numbers as one list: "8", "11 or 13", "8, 9 or 11" / "8", "11 หรือ 13", "8 9 หรือ 11". */
 export function lineList(locale: Locale, lines: readonly number[]): string {
   const numbers = [...new Set(lines)].map(String);

@@ -161,7 +161,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2564q2: TraceLesson = {
-  format: 'trace', id: 'posn-2564-q2', module: 'posn-arrays-strings', order: 30, time: 20,
+  format: 'trace', id: 'posn-2564-q2', module: 'posn-arrays-strings', order: 31, time: 20,
   title: c('POSN 2564 · Question 2: find the output', 'สอวน. 2564 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2564, number: 2, points: 2,
   prompt: c('Find the output of the following program.', 'จงหาผลลัพธ์ของโปรแกรมต่อไปนี้'),
@@ -652,7 +652,7 @@ const q4Table: TraceTable = {
 };
 
 export const posn2564q4: TraceLesson = {
-  format: 'trace', id: 'posn-2564-q4', module: 'posn-nested-loops', order: 22, time: 20,
+  format: 'trace', id: 'posn-2564-q4', module: 'posn-nested-loops', order: 23, time: 20,
   title: c('POSN 2564 · Question 4: find the output', 'สอวน. 2564 ข้อ 4: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2564, number: 4, points: 5,
   // The paper's own words (Thai original): "4. จงหาผลลัพธ์ของโปรแกรมต่อไปนี้ (5 คะแนน)".

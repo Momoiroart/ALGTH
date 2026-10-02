@@ -19,7 +19,7 @@ import { useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, pointsText, type Ctx } from './components/shared.ts';
 import { boxed, boxStop } from './box.ts';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
-import { traceCopy } from './copy.ts';
+import { misprintNotes, traceCopy } from './copy.ts';
 import { answerChecks, answerFacts, partName } from './sets.ts';
 import {
   MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, lessonLines, paperLimit, paperRows,
@@ -244,6 +244,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
           <div className="trace-code">
             <h3 className="trace-sr">{t.codeLabel}</h3>
             <CodeView lines={code} firstLine={lesson.firstLine} active={active?.line ?? 0} hl={active?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}/>
+            {/* E18: the code stays as printed; a misprint the program reads differently is said under it. */}
+            {misprintNotes(locale, trace.misprints).map(note => <p key={note} className="trace-help trace-misprint" role="note"><Prose text={note}/></p>)}
           </div>
           <div className="trace-work">
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}

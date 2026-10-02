@@ -149,15 +149,15 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | Items, each counted once | 116 |
 | Left out by an Owner decision | 9 |
 | Items to teach | 107 |
-| Shipped lessons | 32 |
-| To do | 75 |
+| Shipped lessons | 33 |
+| To do | 74 |
 | Waiting for a decision | 0 |
 
 ### Items by kind
 
 | Kind | Player | To teach | Shipped | To do | Decision | Left out |
 |---|---|---|---|---|---|---|
-| trace | trace-player | 54 | 25 | 29 | 0 | 9 |
+| trace | trace-player | 54 | 26 | 28 | 0 | 9 |
 | trace-answer | trace-player | 11 | 5 | 6 | 0 | 0 |
 | find-missing | trace-player | 4 | 2 | 2 | 0 | 0 |
 | write-program | program-judge | 31 | 0 | 31 | 0 | 0 |
@@ -172,7 +172,7 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | 2. Operators and expressions | 3 | 1 | 2 | 0 | 0 | 3 | 0 | 0 |
 | 3. if/else | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
 | 4. Loops | 26 | 18 | 8 | 0 | 18 | 8 | 0 | 1 |
-| 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 13 | 14 | 0 | 0 |
+| 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 14 | 13 | 0 | 0 |
 | 6. Arrays and strings | 35 | 19 | 16 | 0 | 1 | 34 | 0 | 7 |
 | 7. Functions | 8 | 8 | 0 | 0 | 0 | 8 | 0 | 1 |
 | 8. Reusable code and modules | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -256,7 +256,7 @@ Read code:
 | 1 | theory2564-q1 | trace | 2 | shipped: posn-2564-q1 |  | An outer loop repeats an inner count of multiples of three in a small range and accumulates the counts into a printed sum. |
 | 2 | theory2564-q3 | trace | 2 | shipped: posn-2564-q3 | letter-grid | Nested loops print a 5x4 grid of letters, where each letter is a base letter offset by the sum of row and column. |
 | 3 | theory2565-q9 | trace | 2 | shipped: posn-2565-q9 |  | Nested loops add both counters to a sum whenever one is a multiple of three and the other a multiple of forty-one. |
-| 4 | theory2561-q5 | trace | 3 | todo |  | Two nested loops compute a sum and print values or triples when two different modulo conditions on the loop variables hold. |
+| 4 | theory2561-q5 | trace | 3 | shipped: posn-2561-q5 |  | Two nested loops compute a sum and print values or triples when two different modulo conditions on the loop variables hold. |
 | 5 | theory2562-q3 | find-missing | 3 | todo |  | Choose a starting character and two integers so a nested loop printing a growing triangle of consecutive letters produces the shown pattern. |
 | 6 | theory2562-q8 | trace | 3 | shipped: posn-2562-q8 |  | Two nested loops with different steps, one counting down, count pairs whose remainders mod six agree; print the count. |
 | 7 | theory2563-q2 | trace | 3 | shipped: posn-2563-q2 | letter-rows | Nested loops print a 6x6 grid of post-incremented letters, resetting the starting letter after each row from the loop counters. |
@@ -417,7 +417,7 @@ Camp 1/2561 theory paper with no cover: 7 questions, one per page, whose printed
 | theory2561-q2 | 2 | 4 | trace | output | 7 | 5 | todo |
 | theory2561-q3 | 3 | 6 | trace | output | 6 | 4 | todo |
 | theory2561-q4 | 4 | 4 | trace | output | 6 | 4 | excluded |
-| theory2561-q5 | 5 | 6 | trace | output | 5 | 3 | todo |
+| theory2561-q5 | 5 | 6 | trace | output | 5 | 3 | shipped: posn-2561-q5 |
 | theory2561-q6 | 6 | 4 | trace | output | 6 | 3 | todo |
 | theory2561-q7 | 7 | 3 | trace | output | 7 | 4 | todo |
 
@@ -670,7 +670,7 @@ Pages 16-21 of posncom66.pdf: the practical paper, 5 tasks; no marks or time are
 | theory2561-q1 | todo | Trap: most values match no case label and there is no default, so the switch does nothing for them; only the last label ever matches, once. |
 | theory2561-q2 | todo | A local int in main shadows the global array that the helpers use. |
 | theory2561-q4 | excluded | Undefined behaviour: the loop reads a fourth row of a 3x3 array. The print looks guarded by the if but is not (indentation trap). Left out of the graded course (Owner, 2 Oct). |
-| theory2561-q5 | todo | Misprint: both ifs print the equality operator as "= =", which does not compile. The intent (==) is clear: show it as printed and disclose the fix. |
+| theory2561-q5 | shipped | Misprint: both ifs print the equality operator as "= =", which does not compile. The intent (==) is clear: shown as printed, declared as a misprint (E18) and read as ==. |
 | theory2561-q6 | todo | The only paper question that needs a struct; an unused char is a distractor. |
 | theory2561-q7 | todo | Shares the helper template of Q2; a local int shadows the global array. |
 | theory2562-q1 | todo | The local x in f_x hides the global x, and the loop's sum is never printed (distractors). |
