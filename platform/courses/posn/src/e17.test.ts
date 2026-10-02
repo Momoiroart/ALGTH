@@ -327,7 +327,12 @@ describe('E17 the player (SSR): the box everywhere, the number answer box, the g
     expect(text(locked)).toContain('Not yet: that is not the value in the box.');
     expect(text(locked)).toContain('The value in the box is right: not yet');
     const open = handedIn(bound, '9', { initialHints: 1 });
-    expect(text(open.match(/<div id="[^"]+-diff" class="trace-diff">[\s\S]*?<\/div>/)?.[0] ?? '')).toContain('The replay goes no further, so that it never gives away the value in the box.');
+    const card = text(open.match(/<div id="[^"]+-diff" class="trace-diff">[\s\S]*?<\/div>/)?.[0] ?? '');
+    expect(card).toContain('The replay goes no further, so that it never gives away the value in the box.');
+    // Not at a difference: the card says where the replay stops, and why (Relief's 23:52 P3).
+    expect(card).toContain('Where the replay stops');
+    expect(card).toContain('it stops before anything that would give away the value in the box.');
+    expect(card).not.toContain('first differ');
     expect(text(handedIn(bound, '10'))).toContain('Exactly right!');
     expect(text(handedIn(sum, '99'))).toContain('Exactly right!');
     expect(text(handedIn(sum, '19'))).toContain('Not yet: the sum is different.');
@@ -342,6 +347,12 @@ describe('E17 the player (SSR): the box everywhere, the number answer box, the g
     expect(text(html)).toContain('Your working space matches the computer all the way to the end, so the difference is in your answer.');
     expect(text(html)).not.toContain('first differ');
     expect(text(renderReplay(sum, gate, n, 'th'))).toContain('พื้นที่ทดตรงกับคอมพิวเตอร์จนจบ จุดที่ต่างจึงอยู่ที่คำตอบ');
+    // It plays to the run's end, so the jump button says End, not "Go to the pause" (Relief's 23:52 P3).
+    expect(html).toContain('<span class="trace-ctl-label">End</span>');
+    expect(html).not.toContain('Go to the pause');
+    expect(renderReplay(sum, gate, n, 'th')).toContain('<span class="trace-ctl-label">ไปตอนจบ</span>');
+    // A gate that stops short still says "Go to the pause".
+    expect(renderReplay(sum, { limit: n - 1, reason: 'paper' }, n - 1)).toContain('<span class="trace-ctl-label">Go to the pause</span>');
   });
   it('the worked answer fills the box in, and states the sum from the run', () => {
     const worked = (use: TraceLesson) => text(render(use, { initialHints: 2, initialAnswerRevealed: true }).match(/<div class="trace-worked">[\s\S]*?<\/table>/)?.[0] ?? '');

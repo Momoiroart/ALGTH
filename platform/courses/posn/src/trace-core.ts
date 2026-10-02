@@ -14,8 +14,9 @@ export const MAX_TRACE_STEPS = 8000;
 export const MAX_TRACE_BYTES = 600_000;
 
 /**
- * revealAt: the step that shows the value in the computer's table. pauseAt (E13 exit cells and E15 end cells only): a
- * wrong or empty cell pauses the paper replay before this step, which is never after revealAt (see deriveRounds).
+ * revealAt: the step that shows the value in the computer's table. pauseAt (E13 exit cells, E15 end cells and E16
+ * printed cells only): a wrong or empty cell pauses the paper replay before this step, which is never after revealAt
+ * (see deriveRounds).
  */
 export interface Cell { value: string; revealAt: number; pauseAt?: number }
 /**
@@ -49,6 +50,14 @@ export function states(trace: CompiledTrace): State[] {
 }
 /** Memory before steps[i] ran. */
 export const before = (all: State[], i: number): State => (i > 0 ? all[i - 1] : {});
+/**
+ * E16: the variables a printed column's printf prints as they are, the arguments that are one name each:
+ * printf("%c  ",ch1) prints ch1. An argument that computes (ch+x+y, 'B'+x) holds no variable's value as it is.
+ */
+export function printedVars(code: string): string[] {
+  const call = code.match(/^\s*printf\s*\(\s*"(?:[^"\\]|\\.)*"\s*((?:,\s*[^,()]+)*)\)\s*;?\s*$/);
+  return call ? call[1].split(',').map(arg => arg.trim()).filter(arg => /^[A-Za-z_]\w*$/.test(arg)) : [];
+}
 
 /**
  * The code by PRINTED line number: index line - 1 holds printed line `line`. A paper that numbers its code from
@@ -100,7 +109,11 @@ export const holds = (column: TraceColumn, round: Round) => !column.loops || col
  * one pauses there (pauseAt). A row that leaves it as it was shows it once the row is over, and pauses before the step
  * that wrote it since the row before (a line between two loops), or at round.start + 1 when the row before held it.
  * An at: 'out' column (E16) holds what its line prints in the row, ends trimmed; it shows once printed, and a wrong or
- * blank one pauses before the line's first print in the row.
+ * blank one pauses before the line's first print in the row. A printf that prints a variable (printedVars: ch1 in
+ * printf("%c  ",ch1)) shows its value in memory from the step that wrote it, which may be in the row before (2567m Q6's
+ * ch1 = ch1+1 after the print), so its cell pauses at the first step of that value's run up to the print, looking back
+ * no further than the column's last print (Relief's 23:52 P2 2). It pauses at the print when the value is known: the
+ * column's last print printed it too, or the code states it (char ch2 = 'Z';, which the code shows from the start).
  */
 export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: string[]): Rounds {
   const all = states(trace); const rows: Round[] = []; let exit: Rounds['exit'] = null; let current: Round | null = null;
@@ -109,6 +122,26 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
   // E16: what each at: 'out' column's line has printed so far in the row (its cell holds it with the ends trimmed).
   let printed: Record<string, string> = {};
   const lastWrite = (name: string, upTo: number) => { for (let i = upTo; i >= 0; i--) if (trace.steps[i].set?.[name]) return i; return -1; };
+  // E16: the step of each at: 'out' column's last print in a row so far; a printed variable's value counts from there.
+  const lastPrint: Record<string, number> = {};
+  // The step writes a value the code states: name = 'Z' or name = 5, in a declaration or an assignment.
+  const statesLiteral = (at: number, name: string) => {
+    const step = trace.steps[at];
+    if (!step?.set?.[name]) return false;
+    const text = (code[step.line - 1] ?? '').slice(step.hl[0], step.hl[1]);
+    return new RegExp(`(?:^|\\W)${name}\\s*=\\s*(?:'(?:[^'\\\\]|\\\\.)'|-?\\d+)\\s*(?:[,;]|$)`).test(text);
+  };
+  // Where a printed cell's value first shows in memory (see the doc above); the print itself when it is known.
+  const printedFrom = (column: TraceColumn, i: number) => {
+    const floor = lastPrint[column.id] ?? -1;
+    return Math.min(i, ...printedVars(column.code).map(name => {
+      const value = show(all[i][name]); let held = i - 1;
+      while (held > floor && show(all[held][name]) === value) held--;
+      const from = held + 1;
+      if (from === floor + 1 && floor >= 0 && show(all[floor][name]) === value) return i;
+      return statesLiteral(from, name) ? i : from;
+    }));
+  };
   const open = (i: number) => {
     const round: Round = { start: i, end: i, cells: {} }; printed = {};
     if (outer) round.band = bands.length - 1;
@@ -167,10 +200,12 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
         while (held >= current.start && show(all[held][column.var]) === value) held--;
         current.cells[column.id] = { value, revealAt: i, pauseAt: Math.max(held + 1, current.start + 1) };
       }
-      // E16: what the line prints in the row, shown once printed; a wrong or blank one pauses before its first print.
+      // E16: what the line prints in the row, shown once printed; a wrong or blank one pauses before its first print,
+      // or where the variable it prints took that value (printedFrom).
       else if (column.at === 'out' && step.kind === 'out' && step.line === column.line) {
         printed[column.id] = (printed[column.id] ?? '') + (step.out ?? '');
-        current.cells[column.id] = { value: printed[column.id].trim(), revealAt: i, pauseAt: current.cells[column.id]?.pauseAt ?? i };
+        current.cells[column.id] = { value: printed[column.id].trim(), revealAt: i, pauseAt: current.cells[column.id]?.pauseAt ?? printedFrom(column, i) };
+        lastPrint[column.id] = i;
       }
     }
   });
@@ -239,7 +274,8 @@ export type Pause =
   | { kind: 'empty'; round: number; col: number }
   | { kind: 'missing'; round: number }
   | { kind: 'extra'; round: number }
-  | { kind: 'output' }
+  // line: the printf that prints the first text the answer lacks (the replay may stop earlier, before a guard's write).
+  | { kind: 'output'; line: number }
   | { kind: 'blank' }
   // E17: extra, an extra row on the paper, stopped at the box's stop and told without its row number (paperLimit).
   | { kind: 'box'; extra?: true }
@@ -252,8 +288,10 @@ export type Pause =
  * A cell whose line did not run in that round (E2) matches a blank or a dash; a value written there differs, and
  * the replay then stops when that round is over (it has shown that the line did not run).
  * A wrong or empty E13 exit cell stops at its pauseAt, before the step that wrote its value (not at the FALSE check).
- * E15 (table.then): printed text that differs stops the replay no later than the first step after the last finished
- * row that writes a guard's variable (2566e Q6's line 12, between two loops, before the printf that differs).
+ * Printed text that differs outside every row stops the replay no later than the first step after the last finished
+ * row that writes a guard's variable: 2566e Q6's line 12 (E15), between two loops, before the printf that differs;
+ * 2565 Q3's line 12 in the passes after its last row, before line 20 prints ch3 and ch4. Inside a row it stops at the
+ * print: the row's own cells are on the paper.
  * answerIsPrinted false (E16: the answer box holds sets, not the printed text): printed text never stops the replay;
  * the lesson's at: 'out' columns stop it before a line prints what the paper lacks.
  * boxAt (E17, box.ts boxStop): where the replay stops so that it never gives the box's value away ('box'), even when
@@ -280,13 +318,13 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
   const extra = paper.findIndex((row, r) => r >= rounds.rows.length && written(row));
   if (extra >= 0 && rounds.exit) offer(boxAt >= 0 ? boxAt : rounds.exit.at, boxAt >= 0 ? { kind: 'box', extra: true } : { kind: 'extra', round: extra });
   if (boxAt >= 0) offer(boxAt, { kind: 'box' });
-  // E15: a line between two loops may write a guard's variable before the printf that differs; stop before it.
-  const guards = table.then ? table.columns.filter(column => column.guard && column.var).map(column => column.var) : [];
+  // Steps outside every row may write a guard's variable before the printf that differs (a line between two loops, or
+  // passes after the last event row): stop before the first of them (Relief's 22:29 P2 1 and 23:52 P2 3).
+  const guards = table.columns.filter(column => column.guard && column.var).map(column => column.var);
   const outputStop = (i: number) => {
-    if (!guards.length) return i;
+    if (!guards.length || rounds.rows.some(round => round.start <= i && i <= round.end)) return i;
     const ended = rounds.rows.filter(round => round.end < i).at(-1)?.end ?? -1;
-    const until = rounds.rows.find(round => round.start <= i && i <= round.end)?.start ?? i;
-    for (let k = ended + 1; k < until; k++) if (guards.some(name => trace.steps[k].set?.[name])) return k;
+    for (let k = ended + 1; k < i; k++) if (guards.some(name => trace.steps[k].set?.[name])) return k;
     return i;
   };
   const mine = lines(answer, spacing); let printed = '';
@@ -295,7 +333,7 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
     printed += step.out ?? '';
     const done = lines(printed, spacing); const open = !printed.endsWith('\n');
     const whole = open ? done.slice(0, -1) : done;
-    if (!whole.every((line, k) => mine[k] === line) || (open && !(mine[done.length - 1] ?? '').startsWith(done[done.length - 1] ?? ''))) offer(outputStop(i), { kind: 'output' });
+    if (!whole.every((line, k) => mine[k] === line) || (open && !(mine[done.length - 1] ?? '').startsWith(done[done.length - 1] ?? ''))) offer(outputStop(i), { kind: 'output', line: step.line });
   });
   if (!paper.slice(table.example).some(written) && best.pause?.kind === 'missing') best = { at: best.at, pause: { kind: 'blank' } };
   return { limit: best.at, pause: best.pause };

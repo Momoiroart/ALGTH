@@ -358,15 +358,16 @@ export const posn2567mq6: TraceLesson = {
     diffBlank: c('Your working space is empty after the two example rows. Fill it in row by row and hand in again: the replay then stops where your paper and the computer first differ.',
       'พื้นที่ทดยังว่างหลังสองแถวตัวอย่าง ลองเขียนทีละแถวแล้วส่งอีกครั้ง รีเพลย์จะหยุดตรงจุดแรกที่กระดาษต่างจากคอมพิวเตอร์'),
   },
-  // Step 23 = line 21 in row 3 (x = 6): lines 17 and 19 have made ch1 'H' (from 'E'), and line 21 takes 3 off: 'E'
-  // again, so the next pass prints E a second time. The free replay stops at step 17 (row 3's check), hint 1 at 25.
+  // Step 21 = line 19 in row 3 (x = 6): line 17 has made ch1 'F', and line 19 adds 2: 'H'. The free replay stops at
+  // step 13, where line 17 of row 2 makes row 3's letter; hint 1 at 23, before line 21 makes row 4's (Relief's 23:52
+  // P2 2: the quiz used to sit on that step, so it gave row 4's letter away inside hint 1).
   quiz: [{
-    at: 23, var: 'ch1',
-    prompt: c('x is {x}, so both ifs are true: lines 17 and 19 have made ch1 \'{before}\'. Now line 21 runs: ch1 = ch1 - 3. What will ch1 be?',
-      'x เป็น {x} if ทั้งสองจึงเป็นจริง บรรทัด 17 และ 19 ทำให้ ch1 เป็น \'{before}\' แล้ว ตอนนี้บรรทัด 21 ทำงาน คือ ch1 = ch1 - 3 แล้ว ch1 จะเป็นเท่าไร?'),
-    why: c('Three letters before \'{before}\' is the letter this pass printed: +1, +2 and -3 add up to 0. So whenever x divides by 6, the next pass prints the same letter again.',
-      'ถอยจาก \'{before}\' ไปสามตัวคือตัวอักษรที่การวนครั้งนี้พิมพ์ไป เพราะ +1 +2 และ -3 รวมกันได้ 0 ดังนั้นทุกครั้งที่ x หารด้วย 6 ลงตัว การวนครั้งถัดไปจะพิมพ์ตัวอักษรเดิมซ้ำ'),
-    notYet: c('Not yet. Count back three letters from \'{before}\'.', 'ยังไม่ใช่ ลองนับถอยหลังสามตัวอักษรจาก \'{before}\''),
+    at: 21, var: 'ch1',
+    prompt: c('x is {x}, so (x%2)==0 is true and line 19 runs: ch1 = ch1+2. Line 17 has just made ch1 \'{before}\'. What will ch1 be?',
+      'x เป็น {x} ค่า (x%2)==0 จึงเป็นจริง บรรทัด 19 ทำงาน คือ ch1 = ch1+2 บรรทัด 17 เพิ่งทำให้ ch1 เป็น \'{before}\' แล้ว ch1 จะเป็นอะไร?'),
+    why: c('Two letters after \'{before}\': line 17 adds 1 in every pass, and line 19 adds 2 more when x is even.',
+      'นับต่อจาก \'{before}\' ไปสองตัว เพราะบรรทัด 17 บวก 1 ทุกครั้งที่วน และบรรทัด 19 บวกเพิ่มอีก 2 เมื่อ x เป็นเลขคู่'),
+    notYet: c('Not yet. Count on two letters from \'{before}\'.', 'ยังไม่ใช่ ลองนับต่อไปอีกสองตัวอักษรจาก \'{before}\''),
   }],
   hints: [
     c('Line 16 prints ch1 first, then lines 17 to 21 change it for the next pass: +1 every time, +2 more when x is even, and -3 when x divides by 3. The second loop does the opposite to ch2: -1, then -2 more when x is even, and +3 when x divides by 3. Each loop runs for x = 4 to 19, so each line prints 16 letters.',

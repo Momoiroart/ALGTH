@@ -21,7 +21,8 @@ export function diffText(ctx: Ctx, pause: NonNullable<Pause>, limit: number): st
     case 'empty': return fill(t.diffEmpty, { round: pause.round + 1, column: columnName(t, lesson.table.columns[pause.col]), line });
     case 'missing': return fill(t.diffMissing, { rows: pause.round, line });
     case 'extra': return fill(t.diffExtra, { round: pause.round + 1, line });
-    case 'output': return fill(t.diffOutput, { line });
+    // The printf's own line: the replay may stop earlier, before a line that changes what it prints (2566e Q6's line 12).
+    case 'output': return fill(t.diffOutput, { line: pause.line });
     case 'blank': return t.diffBlank;
     // E17: an extra row stopped at the box's stop is told without its number (it would count the computer's rows).
     case 'box': return pause.extra ? t.diffBoxExtra : t.diffBox;
@@ -76,9 +77,10 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
       )}
       {paper?.pause && unlocked && (
         <div id={`${id}-diff`} className="trace-diff">
-          <h4 tabIndex={-1} ref={diffRef}>{t.diffTitle}</h4>
+          {/* E17: a replay stopped for the box is not at a difference, so the card says where it stops instead. */}
+          <h4 tabIndex={-1} ref={diffRef}>{paper.pause.kind === 'box' ? t.diffTitleBox : t.diffTitle}</h4>
           <p><Prose text={diffText(ctx, paper.pause, paper.limit)}/></p>
-          <p className="trace-help">{t.pauseRule}</p>
+          <p className="trace-help">{paper.pause.kind === 'box' ? t.pauseRuleBox : t.pauseRule}</p>
           <div className="trace-row">
             <button type="button" className="trace-btn" onClick={onWatch}><Play size={18} aria-hidden="true"/>{t.watchToThere}</button>
             <button type="button" className="trace-btn" onClick={onGoTo}><Crosshair size={18} aria-hidden="true"/>{t.goToBox}</button>

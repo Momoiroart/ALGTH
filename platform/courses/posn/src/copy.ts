@@ -103,6 +103,9 @@ export const traceCopy = {
     diffBox: 'Your working space matches the computer up to here. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
     diffBoxExtra: 'Your paper goes on after the loop has ended. The replay goes no further, so that it never gives away the value in the box. Look again at where the loop ends.',
     pausedBox: 'Paused here, so that the replay never gives away the value in the box. Work it out, then hand in your answer.',
+    // The difference card when the replay stops for the box rather than at a difference (Relief's 23:52 P3).
+    diffTitleBox: 'Where the replay stops',
+    pauseRuleBox: 'The replay only shows what is already on your paper, and it stops before anything that would give away the value in the box.',
     workedBoxLine: 'Line {n} with the box filled in:',
     // E18 a misprint on the paper (the trace's misprints): shown under the code, which stays as printed.
     misprintOne: 'Misprint on the paper: line {lines} prints “{printed}”, which is not C. The program reads it as “{intended}”.',
@@ -190,6 +193,8 @@ export const traceCopy = {
     diffBox: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง',
     diffBoxExtra: 'ในกระดาษยังเขียนต่อหลังจากที่ลูปจบไปแล้ว รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองดูอีกครั้งว่าลูปจบตรงไหน',
     pausedBox: 'หยุดตรงนี้ เพื่อไม่ให้รีเพลย์บอกค่าในกรอบสี่เหลี่ยม ลองหาค่าเองแล้วส่งคำตอบ',
+    diffTitleBox: 'จุดที่รีเพลย์หยุด',
+    pauseRuleBox: 'รีเพลย์แสดงเฉพาะสิ่งที่อยู่บนกระดาษแล้ว และหยุดก่อนถึงส่วนที่จะบอกค่าในกรอบสี่เหลี่ยม',
     workedBoxLine: 'บรรทัด {n} เมื่อเติมค่าในกรอบแล้ว:',
     misprintOne: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านเป็น “{intended}”',
     misprintMany: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านแต่ละที่เป็น “{intended}”',

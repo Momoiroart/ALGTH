@@ -444,6 +444,9 @@ const q3Table: TraceTable = {
     { id: 'ch4', var: 'ch4', line: 9, code: 'ch4', at: 'end', guard: true, guide: '' },
   ],
   // 6 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  // Known and deferred to a table redesign (Relief's 22:29 and 23:52 P3s): the example row is the first line the
+  // program prints (B  U), and the free replay plays x = 20's later passes, where line 14 makes ch4 V, W, X, Y and Z
+  // on the way down to y = 25: the letters rows 2 to 6 print.
   example: 1, startRows: 3, maxRows: 10,
 };
 

@@ -16,8 +16,8 @@ import { checkLamp, narrate } from './narrate.ts';
 import { answerChecks, answerFacts, expectedSets, namedSets, setText } from './sets.ts';
 import { TracePlayground, type TracePlaygroundProps } from './TracePlayground.tsx';
 import {
-  codeLines, deriveRounds, fill, hintLimit, isCharVar, lessonLines, lines, outputChecks, paperLimit, replayLimit, serializeWorksheet, show,
-  states, substitute, traceFacts, visibleRounds,
+  codeLines, deriveRounds, fill, hintLimit, isCharVar, lessonLines, lines, opens, outputChecks, paperLimit, printedVars, replayLimit,
+  serializeWorksheet, show, states, substitute, traceFacts, visibleRounds,
 } from './trace-core.ts';
 import type { CompiledTrace, Copy, SetsAnswer, TraceLesson, Worksheet } from './types.ts';
 
@@ -706,12 +706,36 @@ describe('P3.1 stage 2: 2566 end-of-camp Q6 (E15 sequential loops)', () => {
     expect(line12).toBeLessThan(printf(14));
     const total = show(memory[line12].sum);
     // Relief's trap answers: with the rows right, each stops just before line 12, where sum is still the last row's.
+    // The card names line 14, the printf whose text differs, not line 12 where the replay stops (Relief's 23:52 P2 1).
+    const ctx = (locale: 'en' | 'th'): Ctx => ({ id: lesson.id, locale, t: copyFor(locale, lesson), lesson, trace, rounds, memory, code: lessonLines(lesson) });
     for (const first of ['207', '268', '189']) {
-      expect(paperLimit(trace, rounds, lesson.table, grid, right.replace(`SUM = ${total} `, `SUM = ${first} `))).toEqual({ limit: line12, pause: { kind: 'output' } });
+      const found = paperLimit(trace, rounds, lesson.table, grid, right.replace(`SUM = ${total} `, `SUM = ${first} `));
+      expect(found).toEqual({ limit: line12, pause: { kind: 'output', line: 14 } });
+      expect(diffText(ctx('en'), found.pause!, found.limit)).toBe('Your working space matches the computer. Now check your answer: is it exactly what line 14 prints?');
+      expect(diffText(ctx('th'), found.pause!, found.limit)).toBe('พื้นที่ทดตรงกับคอมพิวเตอร์แล้ว ลองตรวจคำตอบอีกครั้ง: ตรงกับที่บรรทัด 14 พิมพ์ทุกตัวอักษรไหม?');
     }
     expect(show(memory[line12 - 1].sum)).toBe(grid.filter((_, r) => rounds.rows[r].loop === 2).at(-1)![3]);
     // A slip in the second SUM still stops at its own printf: nothing between the last loop and it writes sum.
-    expect(paperLimit(trace, rounds, lesson.table, grid, right.replace(/SUM = 55$/, 'SUM = 56'))).toEqual({ limit: printf(18), pause: { kind: 'output' } });
+    expect(paperLimit(trace, rounds, lesson.table, grid, right.replace(/SUM = 55$/, 'SUM = 56'))).toEqual({ limit: printf(18), pause: { kind: 'output', line: 18 } });
+  });
+  it('2565 Q3: a last line that differs stops before the passes after the last row write ch3 again (Relief 23:52 P2 3)', async () => {
+    const lesson = traceLessons.find(entry => entry.id === 'posn-2565-q3')!; const trace = await lesson.trace(); const memory = states(trace);
+    const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
+    const grid = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
+    const want = lines(trace.stdout); const last = rounds.rows.at(-1)!;
+    // After the last row (x = 25, y = 25) the pass of x = 25 counts y down to 1 outside every row: line 12 first runs at
+    // y = 24. Without the guard rule the replay played those 24 passes up to line 20 (step 3862).
+    const first = trace.steps.findIndex((step, k) => k > last.end && (step.set?.ch3 || step.set?.ch4));
+    const line20 = trace.steps.findIndex(step => step.kind === 'out' && step.line === 20);
+    expect([first, trace.steps[first].line, show(memory[first].y), line20]).toEqual([3741, 12, '24', 3862]);
+    for (const answer of [[...want.slice(0, -1), 'Char = Y   Z'].join('\n'), want.slice(0, -1).join('\n')]) {
+      expect(paperLimit(trace, rounds, lesson.table, grid, answer)).toEqual({ limit: first, pause: { kind: 'output', line: 20 } });
+    }
+    // There memory holds the last row's ch3 and ch4, which the paper has; nothing after the row has run yet.
+    expect([show(memory[first - 1].ch3), show(memory[first - 1].ch4)]).toEqual([last.cells.ch3.value, last.cells.ch4.value]);
+    // A line that differs inside a row (line 16 in row 2) still stops at its own print.
+    const print = trace.steps.findIndex((step, k) => k >= rounds.rows[1].start && step.kind === 'out' && step.line === 16);
+    expect(paperLimit(trace, rounds, lesson.table, grid, want.map((line, k) => (k === 1 ? `${line}x` : line)).join('\n'))).toEqual({ limit: print, pause: { kind: 'output', line: 16 } });
   });
 });
 
@@ -767,21 +791,111 @@ describe('P3.1 stage 2b: the sets questions (E16)', () => {
       });
     }
   });
-  it('x filled in and every letter blank: the replay stops before the first letter the paper lacks (Relief 22:29 P2: 2567m Q6 at 18, 2566m Q4 at 20)', async () => {
-    for (const [id, at] of [['posn-2567m-q6', 18], ['posn-2566m-q4', 20]] as const) {
+  it('x filled in and every letter blank: the replay stops before the first letter the paper lacks shows (Relief 22:29 P2; 23:52 P2 2: 2567m Q6 at 13, 2566m Q4 at 20)', async () => {
+    // 2566m Q4 prints 'B'+x, which no variable holds: it stops at the first print of the first row the learner writes.
+    // 2567m Q6 prints ch1, and line 17 of row 2 (x = 5) already makes it row 3's letter: it stops before that step.
+    for (const [id, at, kind] of [['posn-2567m-q6', 13, 'assign'], ['posn-2566m-q4', 20, 'out']] as const) {
       const lesson = sets.find(entry => entry.id === id)!; const trace = await lesson.trace(); const table = lesson.table;
-      const rounds = deriveRounds(trace, table, lessonLines(lesson));
+      const rounds = deriveRounds(trace, table, lessonLines(lesson)); const memory = states(trace);
       const grid = rounds.rows.map(round => table.columns.map(column => round.cells[column.id]?.value ?? ''));
       const blank = grid.map((row, r) => (r < table.example ? row : row.map((cell, c) => (table.columns[c].at === 'out' ? '' : cell))));
       const found = paperLimit(trace, rounds, table, blank, '', lesson.spacing, false);
       expect(found.limit).toBe(at);
-      // It is the first print of the first row the learner writes, and nothing was printed past the examples' letters.
-      const first = rounds.rows[table.example];
-      expect(trace.steps[at].kind).toBe('out');
-      expect(at).toBeGreaterThanOrEqual(first.start);
-      expect(at).toBeLessThanOrEqual(first.end);
       expect(found.pause).toMatchObject({ kind: 'empty', round: table.example });
+      const first = rounds.rows[table.example];
+      expect(trace.steps[at].kind).toBe(kind);
+      if (kind === 'out') {
+        expect(at).toBeGreaterThanOrEqual(first.start);
+        expect(at).toBeLessThanOrEqual(first.end);
+      } else {
+        expect(at).toBeLessThan(first.start);
+        expect([show(memory[at - 1].ch1), show(memory[at].ch1)]).toEqual(['D', first.cells.a.value]);
+      }
     }
+  });
+});
+
+describe('Relief’s 23:52 chain fixes: a printed value the paper lacks stays hidden', () => {
+  it('printedVars reads the variable each printed column’s printf prints as it is; an expression prints none', () => {
+    const found = traceLessons.flatMap(lesson => lesson.table.columns.filter(column => column.at === 'out').map(column => [`${lesson.id}:${column.id}`, printedVars(column.code)]));
+    expect(Object.fromEntries(found)).toEqual({
+      'posn-2566m-q4:a': [], 'posn-2566m-q4:b': [], 'posn-2567m-q6:a': ['ch1'], 'posn-2567m-q6:b': ['ch2'],
+      'posn-2564-q3:letter': [], 'posn-2561-q5:p11': ['z'], 'posn-2564-q4:letter': [],
+    });
+    expect(printedVars('printf("%d  %d  %d\\n",x,y,x+y);')).toEqual(['x', 'y']);
+    expect(printedVars('printf("%d",(x));')).toEqual([]);
+  });
+  it('no state before a pause or a gate holds a value a printed cell the paper lacks prints, but one the code states', async () => {
+    const leaks: string[] = [];
+    for (const lesson of traceLessons) {
+      const table = lesson.table; const outs = table.columns.filter(column => column.at === 'out' && printedVars(column.code).length);
+      if (!outs.length) continue;
+      const trace = await lesson.trace(); const memory = states(trace); const rounds = deriveRounds(trace, table, lessonLines(lesson));
+      const grid = rounds.rows.map(round => table.columns.map(column => round.cells[column.id]?.value ?? ''));
+      const answerIsPrinted = !lesson.answer; const answer = answerIsPrinted ? lines(trace.stdout).join('\n') : '';
+      // Each printed cell past the examples: its row, its first print there, and the column's print in the row before.
+      const cells = rounds.rows.flatMap((round, r) => (r < table.example ? [] : outs.filter(column => round.cells[column.id]).map(column => ({
+        r, column,
+        print: trace.steps.findIndex((step, k) => k >= round.start && k <= round.end && step.kind === 'out' && step.line === column.line),
+        floor: rounds.rows.slice(0, r).reverse().find(other => other.cells[column.id])?.cells[column.id].revealAt ?? -1,
+      }))));
+      // A state after the column's print in the row before and before the limit (and the print) that holds the value the
+      // variable prints next; none when the row before printed that value too.
+      const shown = (limit: number, which: typeof cells) => which.flatMap(({ r, column, print, floor }) => printedVars(column.code).flatMap(name => {
+        const value = show(memory[print][name]);
+        if (floor >= 0 && show(memory[floor][name]) === value) return [];
+        const at = range(Math.min(limit, print)).find(k => k > floor && show(memory[k][name]) === value);
+        return at === undefined ? [] : [`${lesson.id} row ${r + 1} ${column.id}: ${name} = ${value} from step ${at}`];
+      }));
+      for (const cell of cells) {
+        // The paper with that cell blank, then the paper cut before its row.
+        const c = table.columns.indexOf(cell.column);
+        const blank = grid.map((row, k) => (k === cell.r ? row.map((value, j) => (j === c ? '' : value)) : row));
+        leaks.push(...shown(paperLimit(trace, rounds, table, blank, answer, lesson.spacing, answerIsPrinted).limit, [cell]));
+        leaks.push(...shown(paperLimit(trace, rounds, table, grid.slice(0, cell.r), answer, lesson.spacing, answerIsPrinted).limit, cells.filter(other => other.r >= cell.r)));
+      }
+      // The free and hint gates, alone and with a paper cut before each row; only the prints a gate has not played count.
+      for (const hints of [0, 1, 2]) {
+        const alone = hintLimit(trace, rounds, table, { hints, last: null });
+        leaks.push(...shown(alone, cells.filter(cell => cell.print >= alone)));
+        for (let r = table.example; r <= grid.length; r++) {
+          const gate = replayLimit(trace, rounds, table, { passed: false, revealed: false, hints, last: { answer, rows: grid.slice(table.example, r) }, answerIsPrinted }).limit;
+          leaks.push(...shown(gate, cells.filter(cell => cell.print >= gate)));
+        }
+      }
+    }
+    // The one exception is a value the code states: 2567m Q6's char ch2 = 'Z'; (line 10, step 1), row 17's letter.
+    expect([...new Set(leaks)]).toEqual(['posn-2567m-q6 row 17 b: ch2 = Z from step 1']);
+  });
+  it('a value the code states, or the row before printed, pauses at the print: 2567m Q6’s first B letter, and a made trace', async () => {
+    const q6 = traceLessons.find(entry => entry.id === 'posn-2567m-q6')!; const trace = await q6.trace();
+    const rounds = deriveRounds(trace, q6.table, lessonLines(q6)); const row = rounds.rows[16];
+    // Row 17 prints ch2 = 'Z' from char ch2 = 'Z'; so the pause stays at the print, and hint 2 for a slip in row 16
+    // still plays it (looking back to step 1 would have cut every gate there).
+    expect(row.loop).toBe(1);
+    expect(row.cells.b.pauseAt).toBe(trace.steps.findIndex(step => step.kind === 'out' && step.line === 26));
+    expect(opens(row)).toBe(row.start);
+    // A made trace (not a lesson): m = 3 + 4; before for (x = 0; x < 3; x++) printf("%d ", m);. Each row prints m,
+    // which no step changes after row 1's print: rows 2 and 3 pause at their print, not at line 2.
+    const code = ['int x, m;', 'm = 3 + 4;', 'for (x = 0; x < 3; x++)', '    printf("%d ", m);'];
+    const int = (v: number) => ({ t: 'int' as const, v });
+    const pass = (x: number): CompiledTrace['steps'] => [
+      { line: 3, hl: [12, 17], kind: 'cond', cond: true }, { line: 4, hl: [4, 21], kind: 'out', out: '7 ' }, { line: 3, hl: [19, 22], kind: 'update', set: { x: int(x + 1) } },
+    ];
+    const made = {
+      ...trace, stdout: '7 7 7 ',
+      steps: [
+        { line: 1, hl: [0, 9], kind: 'decl', set: { x: int(0), m: int(0) } }, { line: 2, hl: [0, 9], kind: 'assign', set: { m: int(7) } },
+        { line: 3, hl: [5, 10], kind: 'init', set: { x: int(0) } }, ...pass(0), ...pass(1), ...pass(2), { line: 3, hl: [12, 17], kind: 'cond', cond: false },
+      ],
+    } as CompiledTrace;
+    const table = { round: { line: 3, hl: 'x < 3', var: 'x' }, example: 1, startRows: 3, maxRows: 5,
+      columns: [{ id: 'x', var: 'x', line: 3, code: 'x', at: 'start', guide: '' }, { id: 'p', var: '', line: 4, code: 'printf("%d ", m);', at: 'out', guide: '' }] } as TraceLesson['table'];
+    const made3 = deriveRounds(made, table, code);
+    expect(made3.rows.map(round => [round.cells.p.value, round.cells.p.revealAt, round.cells.p.pauseAt])).toEqual([['7', 4, 1], ['7', 7, 7], ['7', 10, 10]]);
+    // When a pass changes m (here row 2's x++ step also sets m to 8), row 3 pauses at that write.
+    const changed = { ...made, steps: made.steps.map((step, i) => (i === 8 ? { ...step, set: { ...step.set, m: int(8) } } : step)) } as CompiledTrace;
+    expect(deriveRounds(changed, table, code).rows[2].cells.p.pauseAt).toBe(8);
   });
 });
 
@@ -962,18 +1076,26 @@ describe('P3.1 stage 3a: module 5’s output traces', () => {
     }
   });
   it('a text that counts the printed lines counts the output’s lines: {bands} in 2564 Q3/Q4, whose rows are the inner loop’s (Relief 22:29 P2)', async () => {
-    // "prints {rounds} lines" was 20 there; the program prints 5. Every lesson, every text that counts printed lines.
-    // "prints {n} lines", "พิมพ์ {n} บรรทัด" or "พิมพ์ {n} แถว" (2563): not a table's rows (2566e Q6's "{rounds} แถว").
-    const counts = /(?:prints|printed|พิมพ์) \{(rounds|bands)\} (?:lines|บรรทัด|แถว)/g;
-    let found = 0;
+    // "prints {rounds} lines" was 20 there; the program prints 5. Every lesson, every text that counts printed lines:
+    // "prints (the) {n} lines/rows", "พิมพ์ (ครบ) {n} บรรทัด/แถว" (2563 prints rows, 2566m Q5 พิมพ์ครบ), "prints one row,
+    // {n} rows in all" and "พิมพ์หนึ่งแถว รวม {n} แถว" (2563 Q3), "ends after {n} rows" (2563 Q2); not a table's rows
+    // (2566e Q6's "made {rounds} rows", "{rounds} แถว"). Relief's 23:52 P3: the first pattern missed four of them.
+    const counts = /(?:prints|printed|พิมพ์)(?: the|ครบ)? \{(rounds|bands)\} (?:lines|rows|บรรทัด|แถว)|prints one row, \{(rounds|bands)\} rows in all|พิมพ์หนึ่งแถว รวม \{(rounds|bands)\} แถว|ends after \{(rounds|bands)\} rows/g;
+    const said: string[] = [];
     for (const lesson of traceLessons) {
       const trace = await lesson.trace(); const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
       const facts = traceFacts(trace, rounds, lesson.table);
       for (const copy of [lesson.worked, ...Object.values(lesson.recap), ...lesson.habits]) for (const locale of ['en', 'th'] as const) {
-        for (const match of copy[locale].matchAll(counts)) { found++; expect(facts[match[1] as 'rounds' | 'bands'], `${lesson.id} ${match[0]}`).toBe(lines(trace.stdout).length); }
+        for (const match of copy[locale].matchAll(counts)) {
+          said.push(`${lesson.id} ${match[0]}`);
+          expect(facts[match.slice(1).find(Boolean) as 'rounds' | 'bands'], `${lesson.id} ${match[0]}`).toBe(lines(trace.stdout).length);
+        }
       }
     }
-    expect(found).toBeGreaterThanOrEqual(6);
+    // Relief's four, among the others.
+    expect(said).toEqual(expect.arrayContaining(['posn-2563-q2 prints the {rounds} rows', 'posn-2563-q3 prints one row, {rounds} rows in all',
+      'posn-2563-q3 พิมพ์หนึ่งแถว รวม {rounds} แถว', 'posn-2566m-q5 พิมพ์ครบ {bands} บรรทัด']));
+    expect(said.length).toBeGreaterThanOrEqual(10);
     for (const id of ['posn-2564-q3', 'posn-2564-q4']) for (const locale of ['en', 'th'] as const) expect(find(id).worked[locale]).toContain('{bands}');
   });
   it('2561 Q5: the passes, values and printed line named in the worked answer are the run’s', async () => {

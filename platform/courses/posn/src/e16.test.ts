@@ -196,7 +196,7 @@ describe('E16 at: \'out\' columns: what a line prints in the row', () => {
   });
   it('a sets answer is not printed text: without the flag, the first print would always stop the replay', () => {
     const paper = grid(rounds); const sets = 'G\nD\nC E\n{}';
-    expect(paperLimit(trace, rounds, table, paper, sets)).toEqual({ limit: outs(7)[0], pause: { kind: 'output' } });
+    expect(paperLimit(trace, rounds, table, paper, sets)).toEqual({ limit: outs(7)[0], pause: { kind: 'output', line: 7 } });
     expect(paperLimit(trace, rounds, table, paper, sets, 'edges-free', false).pause).toBe(null);
     const handed = { answer: sets, rows: paper.slice(table.example) };
     expect(replayLimit(trace, rounds, table, { passed: false, revealed: false, hints: 1, last: handed, answerIsPrinted: false }).limit).toBe(n);

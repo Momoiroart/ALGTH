@@ -217,7 +217,7 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
         </button>
         <button type="button" ref={nextRef} className="trace-btn trace-ctl" aria-disabled={!canNext || undefined} onClick={next}><StepForward size={20} aria-hidden="true"/><span className="trace-ctl-label">{t.next}</span></button>
         <button type="button" className="trace-btn trace-ctl" aria-disabled={!canNext || undefined} onClick={nextRound}><ChevronsRight size={20} aria-hidden="true"/><span className="trace-ctl-label">{t.nextRound}</span></button>
-        <button type="button" className="trace-btn trace-ctl" aria-disabled={at === gate.limit || !!stop || undefined} onClick={() => seek(gate.limit)}><SkipForward size={20} aria-hidden="true"/><span className="trace-ctl-label">{gate.reason === 'all' ? t.end : t.toPause}</span></button>
+        <button type="button" className="trace-btn trace-ctl" aria-disabled={at === gate.limit || !!stop || undefined} onClick={() => seek(gate.limit)}><SkipForward size={20} aria-hidden="true"/><span className="trace-ctl-label">{gate.reason === 'all' || gate.limit === total ? t.end : t.toPause}</span></button>
         <input type="range" className="trace-slider" min={0} max={gate.limit} value={at} aria-label={t.replayLabel} aria-valuetext={sliderText}
           onChange={event => seek(Number(event.target.value))}/>
       </div>
