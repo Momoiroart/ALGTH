@@ -59,7 +59,7 @@ export function payrollFixture(options: { mode?: 'populated' | 'empty'; teacherI
   const rows: Record<string, Row[]> = Object.fromEntries([
     'classes', 'profiles', 'user_roles', 'class_members', 'student_profiles', 'courses', 'course_versions',
     'lessons', 'modules', 'class_courses', 'class_lesson_access', 'lesson_progress', 'rooms', 'sessions',
-    'teaching_logs', 'attendance', 'pay_rates', 'payouts', 'audit_log', 'person_refs', 'ops_settings',
+    'teaching_logs', 'attendance', 'pay_rates', 'payouts', 'audit_log', 'person_refs', 'ops_settings', 'pay_periods',
   ].map(table => [table, []]));
   rows.classes = [
     { id: ids.classA, org_id: payrollDemo.org, code: 'sy-payroll-qa', name: '+Payroll "Group", ไทย',

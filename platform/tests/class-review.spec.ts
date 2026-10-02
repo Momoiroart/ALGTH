@@ -45,6 +45,8 @@ async function interceptOperations(page: Page, state: { pending: boolean; confir
     attendance: [], pay_rates: [], payouts: [], audit_log: [],
     // Admins also read the pupils' old-system refs; since R9 a failed refs read fails the whole page closed.
     person_refs: [],
+    // Since GPT's round 3 admins also read the pay-period locks; a failed read fails the page closed.
+    pay_periods: [],
   };
   const classRow = () => ({ id: classId, org_id: org, name: className, teacher_id: teacher, status: state.status ?? 'active', needs_admin_review: state.pending });
   const classRows = () => state.multiple ? [

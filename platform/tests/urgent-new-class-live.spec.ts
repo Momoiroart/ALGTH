@@ -228,7 +228,8 @@ test('a teacher with no class creates an urgent class, persists its report and r
         raise exception 'Approval invented pay for a class without a course rate';
       end if;
     end $$;`);
-    await page.goto('/admin/pay');
+    // The pay page opens on today's period; the class link opens the period of its latest report.
+    await page.goto(`/admin/pay?class=${created.class_id}`);
     const group = page.locator('.report-group').filter({ hasText: f.title });
     await group.locator('summary').click();
     await expect(group.locator('.ops-badge')).toHaveAttribute('data-status', 'approved');
