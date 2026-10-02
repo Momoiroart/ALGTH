@@ -79,7 +79,7 @@ The section 1 check then shows 8 modules instead of 12.
 ## 1c. POSN P3 lessons: after 1b, at the next preview update
 
 `posn-p3-lessons.sql` adds the lessons P3 has built so far (now 2564 Q7, 2566 end-of-camp Q6, 2566m Q4, 2567m Q6,
-2566m Q3, 2567m Q3, 2567m Q4, 2564 Q3, 2564 Q4, 2565 Q3, 2561 Q5, 2566m Q2, 2567m Q5 and 2567m Q9) to their topic modules, and puts every POSN lesson at its number in the course order, as the local seed has them.
+2566m Q3, 2567m Q3, 2567m Q4, 2564 Q3, 2564 Q4, 2565 Q3, 2561 Q5, 2566m Q2, 2567m Q5, 2567m Q9 and 2566m Q1) to their topic modules, and puts every POSN lesson at its number in the course order, as the local seed has them.
 As in 1b, the student map changes as soon as it runs, so run it only when the Owner updates the preview.
 
 In the SQL editor, as ONE run: the same `preview` line first, then the whole of
@@ -103,10 +103,10 @@ Check with 1b's query. Expected rows, and no others:
 | slug | lessons | first | last |
 |---|---|---|---|
 | posn-loops | 16 | 1 | 16 |
-| posn-nested-loops | 17 | 17 | 33 |
-| posn-arrays-strings | 1 | 34 | 34 |
+| posn-nested-loops | 18 | 17 | 34 |
+| posn-arrays-strings | 1 | 35 | 35 |
 
-The section 1 check then shows 52 lessons instead of 38 (34 POSN).
+The section 1 check then shows 53 lessons instead of 38 (35 POSN).
 
 ## 2. The demo class — in the app, as the admin (GPT's runbook)
 

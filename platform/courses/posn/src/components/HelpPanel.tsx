@@ -3,6 +3,7 @@ import type { RefObject } from 'react';
 import { Eye, Lightbulb, Play } from 'lucide-react';
 import { BOX } from '../box.ts';
 import { gridPartName } from '../copy.ts';
+import { matrixLines, productGrids, productOf } from '../grid.ts';
 import { expectedSets, namedSets, partName, setText } from '../sets.ts';
 import { fill, lines } from '../trace-core.ts';
 import { ComputerTable } from './ComputerTable.tsx';
@@ -28,6 +29,11 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintRounds, mine, worke
   ].join('\n') : '';
   // E17: the box's line with the box filled in (ctx.code shows □ there), as printed.
   const blank = lesson.blank; const filled = blank ? (ctx.code[blank.line - 1] ?? '').replace(BOX, blank.text).trim() : '';
+  // E20: the two printed grids and their product, each under its name (A, B, AB), from the run.
+  const product = answer?.kind === 'product' ? (() => {
+    const grids = productGrids(answer, trace);
+    return [[answer.left.name, grids.left], [answer.right.name, grids.right], [answer.name[locale], productOf(answer, trace)]] as const;
+  })() : null;
   return (
     <section className="trace-hints" aria-labelledby={`${id}-hints`}>
       <h3 id={`${id}-hints`}>{t.hintsTitle} <small>{fill(t.hintsUsed, { n: hints })}</small></h3>
@@ -77,6 +83,19 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintRounds, mine, worke
                   <li key={k}><Prose text={gridPartName(locale, part)}/> = <strong translate="no" lang="en" dir="ltr">{facts[`part${k + 1}`]}</strong></li>
                 ))}
               </ul>
+            </div>
+          )}
+          {product && (
+            <div className="trace-worked-screen">
+              <p id={`${id}-worked-product`} className="trace-help">{t.workedProduct}</p>
+              <div className="trace-matrices" role="group" aria-labelledby={`${id}-worked-product`}>
+                {product.map(([name, matrix]) => (
+                  <figure key={name}>
+                    <figcaption><Prose text={name}/></figcaption>
+                    <pre className="trace-output" translate="no" lang="en" dir="ltr">{matrixLines(matrix)}</pre>
+                  </figure>
+                ))}
+              </div>
             </div>
           )}
           <ComputerTable ctx={ctx} at={ctx.trace.steps.length} mine={mine} flag={null} caption={t.computerTable} fold/>

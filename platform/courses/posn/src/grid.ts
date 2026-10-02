@@ -1,6 +1,7 @@
 // E19: questions about the grid a program prints (2566m Q2's determinant and sum, 2567m Q5's centre letter and count of
-// D). Pure: no React, no DOM. The grid is read from the compiled run's output, never typed by hand.
-import type { CompiledTrace, GridAnswer, GridAsk } from './types.ts';
+// D). E20: the product of two grids it prints (2566m Q1's AB). Pure: no React, no DOM. The grids are read from the
+// compiled run's output, never typed by hand.
+import type { CompiledTrace, GridAnswer, GridAsk, ProductAnswer } from './types.ts';
 
 /** The printed grid: each printed line is a row (an empty last line left out), and its words, split at spaces, the cells. */
 export function printedGrid(trace: Pick<CompiledTrace, 'stdout'>): string[][] {
@@ -67,4 +68,73 @@ export function gridProblems(answer: GridAnswer, trace: Pick<CompiledTrace, 'std
     if (ask.of === 'sum' && Number(value) < 0) return [`part ${k + 1}: the sum ${value} is below 0, but a sum's box has the number pad, with no minus key`];
     return [];
   });
+}
+
+// ---- E20: the product of two printed grids ----------------------------------------------------------------------
+
+/**
+ * The grid one printed line makes (2566m Q1: line 9 prints A, line 18 prints B): the words that line prints, a row for
+ * each line of output that holds any of them. A new line ends a row, whichever line prints it.
+ */
+export function printedGridOf(trace: Pick<CompiledTrace, 'steps'>, line: number): string[][] {
+  const rows: string[][] = []; let row: string[] | null = null;
+  for (const step of trace.steps) {
+    if (step.kind !== 'out') continue;
+    for (const piece of (step.out ?? '').split(/(\n)/)) {
+      if (piece === '\n') { if (row) rows.push(row); row = null; continue; }
+      const words = step.line === line ? piece.split(/\s+/).filter(Boolean) : [];
+      if (words.length) (row ??= []).push(...words);
+    }
+  }
+  if (row) rows.push(row);
+  return rows;
+}
+
+/** The matrix product: each cell is a row of `left` times a column of `right`, cell by cell, added up. */
+export function multiply(left: readonly (readonly number[])[], right: readonly (readonly number[])[]): number[][] {
+  const width = right[0]?.length ?? 0;
+  if (!left.length || !width || right.some(row => row.length !== width) || left.some(row => row.length !== right.length)) {
+    throw new Error(`a product needs rows of ${right.length} on the left, not ${left.map(row => row.length).join('/')}, and rows of one length on the right`);
+  }
+  return left.map(row => Array.from({ length: width }, (_, c) => row.reduce((sum, value, k) => sum + value * right[k][c], 0)));
+}
+
+/** E20: the two grids a product answer multiplies, as whole numbers, from the compiled run's output. */
+export const productGrids = (answer: ProductAnswer, trace: Pick<CompiledTrace, 'steps'>) =>
+  ({ left: numberGrid(printedGridOf(trace, answer.left.line)), right: numberGrid(printedGridOf(trace, answer.right.line)) });
+/** E20: the product the answer asks for. */
+export function productOf(answer: ProductAnswer, trace: Pick<CompiledTrace, 'steps'>): number[][] {
+  const { left, right } = productGrids(answer, trace);
+  return multiply(left, right);
+}
+
+/**
+ * How the answer box holds a matrix: one line per row, its cells split by commas, so an empty box keeps its place.
+ * A written row may use spaces instead (a pasted "20 30 40 26"). Missing rows and cells read as empty.
+ */
+export function matrixCells(text: string, rows: number, columns: number): string[][] {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  return Array.from({ length: rows }, (_, r) => {
+    const line = lines[r] ?? '';
+    const cells = line.includes(',') ? line.split(',') : line.trim().split(/\s+/);
+    return Array.from({ length: columns }, (_, c) => (cells[c] ?? '').trim());
+  });
+}
+/** The answer box's text for a matrix: '' when every box is empty, so an untouched box reads as no answer. */
+export const matrixText = (cells: readonly (readonly string[])[]) =>
+  (cells.every(row => row.every(cell => !cell.trim())) ? '' : cells.map(row => row.join(',')).join('\n'));
+/** A matrix as monospaced lines, each column lined up on the right ("20 30" over " 6  4"); an empty cell shows as —. */
+export function matrixLines(matrix: readonly (readonly (string | number)[])[]): string {
+  const cells = matrix.map(row => row.map(cell => (String(cell).trim() || '—')));
+  const widths = cells[0]?.map((_, c) => Math.max(...cells.map(row => (row[c] ?? '').length))) ?? [];
+  return cells.map(row => row.map((cell, c) => cell.padStart(widths[c])).join(' ')).join('\n');
+}
+
+/**
+ * Lesson-data problems with a product answer, against the compiled run (empty = fine): each line must print a grid of
+ * whole numbers, and the two must multiply.
+ */
+export function productProblems(answer: ProductAnswer, trace: Pick<CompiledTrace, 'steps'>): string[] {
+  try { productOf(answer, trace); } catch (error) { return [(error as Error).message]; }
+  return [];
 }

@@ -330,10 +330,20 @@
     "checkIds": ["posn-2565-q3:0", "posn-2565-q3:1", "posn-2565-q3:2", "posn-2565-q3:3", "posn-2565-q3:4", "posn-2565-q3:5", "posn-2565-q3:6", "posn-2565-q3:7"]
   },
   {
+    "id": "posn-2566m-q1",
+    "courseId": "posn",
+    "module": "posn-nested-loops",
+    "order": 34,
+    "title": { "en": "POSN 2566 midterm (unofficial translation) · Question 1: the product of the printed matrices", "th": "สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 1: ผลคูณของเมทริกซ์ที่พิมพ์ออกมา" },
+    "minutes": 30,
+    "contentVersion": "posn-2026-09-v1",
+    "checkIds": ["posn-2566m-q1:0", "posn-2566m-q1:1", "posn-2566m-q1:2", "posn-2566m-q1:3"]
+  },
+  {
     "id": "posn-2564-q2",
     "courseId": "posn",
     "module": "posn-arrays-strings",
-    "order": 34,
+    "order": 35,
     "title": { "en": "POSN 2564 · Question 2: find the output", "th": "สอวน. 2564 ข้อ 2: หาผลลัพธ์ของโปรแกรม" },
     "minutes": 20,
     "contentVersion": "posn-2026-09-v1",

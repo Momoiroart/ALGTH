@@ -118,6 +118,11 @@ export const traceCopy = {
     answerHelpGridLetter: 'A letter counts only as the program prints it: a capital is not the same as a small letter.',
     markSchemeGrid: '{points} when every answer is right. Like the real paper, only the answer box is marked; the working space is for you.',
     workedGrid: 'Each answer, from what the program prints:',
+    // E20 product answers (TraceLesson.answer 'product'): {name} is the product as the question writes it (AB).
+    answerLabelProduct: 'Write {name}, one number in each box', answerHelpProduct: 'Each box is one cell of {name}: one whole number, in digits.',
+    matrixCell: '{name}, row {row}, column {column}', checkProductRow: 'Row {n} of {name} is right',
+    markSchemeProduct: '{points} when every row is right. Like the real paper, only the answer box is marked; the working space is for you.',
+    workedProduct: 'The two grids the program prints, and their product:',
   },
   th: {
     steps: ['ทายก่อน', 'ลองทำ', 'แก้ไข', 'อธิบาย', 'เสร็จ'], stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก 5 · {name}', notNeeded: 'ไม่ต้องทำ',
@@ -212,6 +217,10 @@ export const traceCopy = {
     answerHelpGridLetter: 'ตัวอักษรต้องตรงกับที่โปรแกรมพิมพ์ ตัวพิมพ์ใหญ่กับตัวพิมพ์เล็กถือว่าต่างกัน',
     markSchemeGrid: 'ได้ {points} เมื่อทุกคำตอบถูกต้อง เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
     workedGrid: 'คำตอบแต่ละข้อจากสิ่งที่โปรแกรมพิมพ์:',
+    answerLabelProduct: 'เขียน {name} ช่องละหนึ่งจำนวน', answerHelpProduct: 'แต่ละช่องคือสมาชิกหนึ่งตัวของ {name} เขียนเป็นจำนวนเต็มหนึ่งจำนวน',
+    matrixCell: '{name} แถวที่ {row} หลักที่ {column}', checkProductRow: 'แถวที่ {n} ของ {name} ถูกต้อง',
+    markSchemeProduct: 'ได้ {points} เมื่อทุกแถวถูกต้อง เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
+    workedProduct: 'ตารางสองชุดที่โปรแกรมพิมพ์ และผลคูณของทั้งสอง:',
   },
 } as const;
 
@@ -362,7 +371,18 @@ export const gridCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = 
     notYet: 'ยังไม่ใช่: มีอย่างน้อยหนึ่งคำตอบที่ยังไม่ตรง',
   },
 };
-const answerCopy = { sets: setsCopy, blank: boxCopy, 'printed-sum': sumCopy, grid: gridCopy } as const;
+/** E20 product answers: the answer box asks for the product of the two printed grids, one number per box. */
+export const productCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    instruction: 'Practise this written question by hand, like the real test. Trace it in the working space (or on your own paper) to find the two grids it prints, then write their product in the answer box.',
+    notYet: 'Not yet: at least one row is different.',
+  },
+  th: {
+    instruction: 'ฝึกทำข้อสอบข้อเขียนข้อนี้ด้วยมือเหมือนสอบจริง ไล่โค้ดในพื้นที่ทด (หรือบนกระดาษของตัวเอง) เพื่อหาตารางสองชุดที่โปรแกรมพิมพ์ แล้วเขียนผลคูณของทั้งสองลงในช่องคำตอบ',
+    notYet: 'ยังไม่ใช่: มีอย่างน้อยหนึ่งแถวที่ยังไม่ตรง',
+  },
+};
+const answerCopy = { sets: setsCopy, blank: boxCopy, 'printed-sum': sumCopy, grid: gridCopy, product: productCopy } as const;
 /** E19: a grid part as the learner reads it: "2.1 the determinant", or just "the letter in the centre" when the paper gives no number. */
 export function gridPartName(locale: Locale, part: GridAnswer['parts'][number]): string {
   const t = traceCopy[locale]; const ask = part.ask;

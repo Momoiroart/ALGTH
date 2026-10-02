@@ -149,9 +149,9 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | Items, each counted once | 116 |
 | Left out by an Owner decision | 9 |
 | Items to teach | 107 |
-| Shipped items | 38 |
-| Shipped lessons (a question with parts is one lesson) | 34 |
-| To do | 69 |
+| Shipped items | 39 |
+| Shipped lessons (a question with parts is one lesson) | 35 |
+| To do | 68 |
 | Waiting for a decision | 0 |
 
 ### Items by kind
@@ -159,7 +159,7 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | Kind | Player | To teach | Shipped | To do | Decision | Left out |
 |---|---|---|---|---|---|---|
 | trace | trace-player | 54 | 26 | 28 | 0 | 9 |
-| trace-answer | trace-player | 11 | 10 | 1 | 0 | 0 |
+| trace-answer | trace-player | 11 | 11 | 0 | 0 | 0 |
 | find-missing | trace-player | 4 | 2 | 2 | 0 | 0 |
 | write-program | program-judge | 31 | 0 | 31 | 0 | 0 |
 | program-answer | answer-page | 1 | 0 | 1 | 0 | 0 |
@@ -173,7 +173,7 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | 2. Operators and expressions | 3 | 1 | 2 | 0 | 0 | 3 | 0 | 0 |
 | 3. if/else | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
 | 4. Loops | 26 | 18 | 8 | 0 | 18 | 8 | 0 | 1 |
-| 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 19 | 8 | 0 | 0 |
+| 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 20 | 7 | 0 | 0 |
 | 6. Arrays and strings | 35 | 19 | 16 | 0 | 1 | 34 | 0 | 7 |
 | 7. Functions | 8 | 8 | 0 | 0 | 0 | 8 | 0 | 1 |
 | 8. Reusable code and modules | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -274,7 +274,7 @@ Read code:
 | 18 | theory2563-q3 | trace | 4 | shipped: posn-2563-q3 | letter-rows | Triple nested loops print growing runs of spaces and conditionally print incrementing letters, producing a staircase-shaped letter pattern. |
 | 19 | theory2565-q2 | trace | 4 | shipped: posn-2565-q2 | three-sums | Variant of the accumulator trace with a downward inner loop, if/else growth, and a final letter computed from the last loop counters. |
 | 20 | theory2565-q3 | trace | 4 | shipped: posn-2565-q3 |  | Nested loops update two letters from opposite ends of the alphabet by comparison, printing them whenever the counters sum to fifty. |
-| 21 | theory2566m-q1 | trace-answer | 4 | todo |  | Two nested-loop blocks print 4x4 grids of sums that reset to 0 past a threshold; take them as matrices A and B and compute AB. |
+| 21 | theory2566m-q1 | trace-answer | 4 | shipped: posn-2566m-q1 |  | Two nested-loop blocks print 4x4 grids of sums that reset to 0 past a threshold; take them as matrices A and B and compute AB. |
 | 22 | theory2567m-q8 | find-missing | 4 | todo | remembered-m | Find the inner-loop upper bound that makes a nested loop with modulo-4 updates print a given sum. |
 
 Write code:
@@ -504,7 +504,7 @@ An unofficial English translation of the Bangkok-centre camp 1/2566 mid-camp the
 
 | Item | Pages | Marks | Kind | Answer | Module | Difficulty | Review |
 |---|---|---|---|---|---|---|---|
-| theory2566m-q1 | 2 | 5 | trace-answer | matrix | 5 | 4 | todo |
+| theory2566m-q1 | 2 | 5 | trace-answer | matrix | 5 | 4 | shipped: posn-2566m-q1 |
 | theory2566m-q2-a (2.1) | 3 | (4 shared) | trace-answer | value | 5 | 3 | shipped: posn-2566m-q2 |
 | theory2566m-q2-b (2.2) | 3 | (4 shared) | trace-answer | value | 5 | 2 | shipped: posn-2566m-q2 |
 | theory2566m-q3 | 4 | 3 | trace-answer | value | 4 | 2 | shipped: posn-2566m-q3 |
@@ -689,7 +689,7 @@ Pages 16-21 of posncom66.pdf: the practical paper, 5 tasks; no marks or time are
 | theory2565-q4 | excluded | Undefined behaviour: a file-scope char array declared without a size gets one element but is written 20 times. It needs a size before it can be traced. Left out of the graded course (Owner, 2 Oct). |
 | theory2565-q10 | todo | Not C: optional exam practice in module 9 (Owner, 2 Oct). Several arrangements are right, so it needs a rule check; theory2567m Q10 is the same puzzle. |
 | theory2565-q11 | todo | Not C: optional exam practice in module 9 (Owner, 2 Oct). The lesson should state that the route is one straight road (the paper implies it). |
-| theory2566m-q1 | todo | The answer is the product of the two printed 4x4 grids taken as matrices: it needs a matrix answer and matrix multiplication. |
+| theory2566m-q1 | shipped | The answer is the product of the two printed 4x4 grids taken as matrices: it needs a matrix answer and matrix multiplication. |
 | theory2566m-q2-a | shipped | The 4 marks cover 2.1 and 2.2 together. Needs a 3x3 determinant. |
 | theory2566m-q2-b | shipped | The 4 marks cover 2.1 and 2.2 together. |
 | theory2566m-q3 | shipped | Translation error: the English paper gives the line's x-intercept where the Thai original (midcamp2566 Q3) gives its y-intercept, so the answers differ. Built from the Thai original (Owner, 2 Oct: use all papers): its words, its code with the box, and its data. |

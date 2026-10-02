@@ -5,7 +5,7 @@ import { boxProblems, numberAnswer } from './box.ts';
 import { lessonSlugs } from './catalog.ts';
 import { conditionProblems } from './conditions.ts';
 import { narrationCopy, traceCopy } from './copy.ts';
-import { gridProblems } from './grid.ts';
+import { gridProblems, productProblems } from './grid.ts';
 import { loopEnd } from './jumps.ts';
 import { traceLessons } from './lessons.ts';
 import { posnModules } from './modules.ts';
@@ -85,8 +85,8 @@ for (const lesson of traceLessons) {
         });
       }
     });
-    if (answer?.kind === 'grid') it('E19: every part is answered from the printed grid (gridProblems), and each printed cell sits in a row with its at: \'out\' column', () => {
-      expect(gridProblems(answer, trace)).toEqual([]);
+    if (answer?.kind === 'grid' || answer?.kind === 'product') it('E19/E20: every part is answered from the printed grids (gridProblems, productProblems), and each printed cell sits in a row with its at: \'out\' column', () => {
+      expect(answer.kind === 'grid' ? gridProblems(answer, trace) : productProblems(answer, trace)).toEqual([]);
       // Each print with a cell in it comes from an 'out' column's line, and sits in a row holding that column's cell, so a
       // wrong or blank cell stops the replay before it is printed (the rows' new lines print no cell).
       const outs = lesson.table.columns.filter(column => column.at === 'out');
@@ -133,7 +133,7 @@ for (const lesson of traceLessons) {
       for (const copy of texts) for (const locale of ['en', 'th'] as const) {
         const text = fill(copy[locale], facts);
         for (const wrong of lesson.forbidden) expect(text).not.toMatch(word(wrong));
-        expect(text).not.toMatch(/\{(output|series|total|sums|rounds|exit|first|last|bands|perBand|set\w+|part\d+|box|numbers|numberSum)\}/);
+        expect(text).not.toMatch(/\{(output|series|total|sums|rounds|exit|first|last|bands|perBand|set\w+|part\d+|row\d+|box|numbers|numberSum)\}/);
       }
       // A running sum is shown as "{series} = {total}", and that total is what the program prints.
       for (const locale of ['en', 'th'] as const) if (lesson.worked[locale].includes('{series}')) {
@@ -146,6 +146,8 @@ for (const lesson of traceLessons) {
       if (kind === 'blank' || kind === 'printed-sum') for (const locale of ['en', 'th'] as const) expect(lesson.worked[locale]).toContain(kind === 'blank' ? '{box}' : '{numberSum}');
       // E19: the worked answer states every part's value ({part1} …); the printed grid is shown under it.
       else if (lesson.answer?.kind === 'grid') for (const locale of ['en', 'th'] as const) lesson.answer.parts.forEach((_, k) => expect(lesson.worked[locale]).toContain(`{part${k + 1}}`));
+      // E20: every row of the product ({row1} …); the two grids and the product are shown under it.
+      else if (lesson.answer?.kind === 'product') for (const locale of ['en', 'th'] as const) Object.keys(answerFacts(lesson, trace)).forEach(key => expect(lesson.worked[locale]).toContain(`{${key}}`));
       else if (lines(trace.stdout, lesson.spacing).length === 1 && lesson.spacing !== 'exact') for (const locale of ['en', 'th'] as const) expect(lesson.worked[locale]).toContain('{output}');
       // The guard's last value is where a running total ends (2560 Q4's 1099, printed or not), so no hint states it.
       // Where the code itself shows that number, prose may use it (2564 Q7's ch ends at 5, and its hints say "divides
@@ -161,7 +163,8 @@ for (const lesson of traceLessons) {
       const value = numberAnswer(lesson, trace);
       const unlined = (text: string) => text.replace(/\b[Ll]ines? \d+(?:\s*(?:–|-|to|and|or)\s*\d+)*/g, '').replace(/บรรทัด(?:ที่)?\s*\d+(?:\s*(?:–|-|ถึง|และ|หรือ)\s*\d+)*/g, '');
       // E19: nor a grid part's value, unless it is one character, which code and line numbers show anyway (2567m Q5's F).
-      const parts = lesson.answer?.kind === 'grid' ? Object.values(answerFacts(lesson, trace)).filter(text => text.length > 1) : [];
+      // E20: nor a row of the product.
+      const parts = lesson.answer?.kind === 'grid' || lesson.answer?.kind === 'product' ? Object.values(answerFacts(lesson, trace)).filter(text => text.length > 1) : [];
       for (const copy of lesson.hints) for (const locale of ['en', 'th'] as const) {
         if (value === null) expect(copy[locale]).not.toContain(answer);
         else expect(unlined(copy[locale])).not.toMatch(number(String(value)));

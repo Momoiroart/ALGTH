@@ -11,7 +11,7 @@ import { conditionParts } from './components/Prose.tsx';
 import { diffText } from './components/ResultCard.tsx';
 import { copyFor, type Ctx } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
-import { numberGrid, printedGrid } from './grid.ts';
+import { multiply, numberGrid, printedGrid, productGrids, productOf } from './grid.ts';
 import { traceLessons } from './lessons.ts';
 import { checkLamp, narrate } from './narrate.ts';
 import { answerChecks, answerFacts, expectedSets, namedSets, setText } from './sets.ts';
@@ -20,7 +20,7 @@ import {
   codeLines, deriveRounds, fill, hintLimit, isCharVar, lessonLines, lines, opens, outputChecks, paperLimit, printedVars, replayLimit,
   serializeWorksheet, show, states, substitute, traceFacts, visibleRounds,
 } from './trace-core.ts';
-import type { CompiledTrace, Copy, GridAnswer, SetsAnswer, TraceLesson, Worksheet } from './types.ts';
+import type { CompiledTrace, Copy, GridAnswer, ProductAnswer, SetsAnswer, TraceLesson, Worksheet } from './types.ts';
 
 const letter = (code: number) => String.fromCharCode(code);
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -143,6 +143,16 @@ const expected: Record<string, { rows: string[][]; exit: string }> = {
     rows: range(5).flatMap(r => { let dis = 65 + r; return range(5).map(c => { const row = [String(r + 1), String(c + 1), letter(dis)]; dis += c + 1; return row; }); }),
     exit: '6',
   },
+  // P3.1 stage 3c (E20). 2566m Q1: a row per printed number, section A's (a = 0 … 3, b = 1 … 4, m = a+b, line 7 never
+  // true) then section B's (a = -1 … 2, m = a+b but 0 past 5), each in its own section's column; the exit is the last
+  // inner for's b = 5.
+  'posn-2566m-q1': {
+    rows: [
+      ...range(4).flatMap(a => range(4).map(b => [a, b + 1, a + b + 1, ''].map(String))),
+      ...range(4).flatMap(a => range(4).map(b => [a - 1, b + 1, '', a + b > 5 ? 0 : a + b].map(String))),
+    ],
+    exit: '5',
+  },
   // Batch 3a. Line 7 puts 0 in x every round and x++ runs for i = 0, 3, 6, 9, 12: 5 a round, 101 rounds (y = 0 … 100).
   'posn-2564-q1': { rows: range(101).map(y => [String(y), '5', String(5 * (y + 1))]), exit: '101' },
   // x = 2 … 22; sum2 = x+1 as the round starts; sum1 restarts from sum2 and gets x more, plus x*sum2 when x%3 is 0.
@@ -205,13 +215,14 @@ it('the shipped lessons are in the teaching order, each topic module’s lessons
   // sets questions 2566m Q4 and 2567m Q6 among the difficulty-3 Loops lessons (year, then number). Stage 2c (E17)
   // adds the box questions: 2566m Q3 (difficulty 2), 2567m Q4 (3) and 2567m Q3 (4, after 2564 Q7). Stage 3a adds
   // module 5's output traces: 2564 Q3 (2), 2561 Q5 and 2564 Q4 (3), and 2565 Q3 (4, last in Nested loops). Stage 3b
-  // adds the grid questions 2566m Q2, 2567m Q5 and 2567m Q9 among the difficulty-3 Nested-loops lessons.
+  // adds the grid questions 2566m Q2, 2567m Q5 and 2567m Q9 among the difficulty-3 Nested-loops lessons. Stage 3c adds
+  // the matrix product 2566m Q1 (difficulty 4, last in Nested loops).
   expect(traceLessons.map(lesson => lesson.id)).toEqual([
     'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q3',
     'posn-2566m-q7', 'posn-2564-q6', 'posn-2566e-q6', 'posn-2566m-q4', 'posn-2566m-q6', 'posn-2567m-q4', 'posn-2567m-q6',
     'posn-2564-q7', 'posn-2567m-q3', 'posn-2564-q1', 'posn-2564-q3', 'posn-2565-q9', 'posn-2561-q5', 'posn-2562-q8',
     'posn-2563-q2', 'posn-2564-q4', 'posn-2565-q1', 'posn-2566m-q2', 'posn-2566m-q5', 'posn-2567m-q5', 'posn-2567m-q7',
-    'posn-2567m-q9', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3', 'posn-2564-q2',
+    'posn-2567m-q9', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3', 'posn-2566m-q1', 'posn-2564-q2',
   ]);
   expect(traceLessons.map(lesson => lesson.order)).toEqual(range(traceLessons.length).map(i => i + 1));
   // The course map and the teacher list sort by module, then lesson: no module may come back after another one.
@@ -254,9 +265,13 @@ for (const lesson of batch) {
     it('marks the compiled output right, and every known wrong answer wrong', () => {
       // E16: a sets answer is each part's set, one per line; a known wrong set fails whichever part it is written in
       // (Relief's 22:29 P3: the generic tests skipped the sets path). E19: a grid answer is each part's value, likewise.
-      if (lesson.answer?.kind === 'sets' || lesson.answer?.kind === 'grid') {
+      // E20: a product answer is one line per row (its cells comma-separated); a known wrong row fails whichever row it
+      // is written in.
+      if (lesson.answer?.kind === 'sets' || lesson.answer?.kind === 'grid' || lesson.answer?.kind === 'product') {
         const checks = answerChecks(lesson, trace);
-        const right = lesson.answer.kind === 'sets' ? expectedSets(lesson.answer, trace).map(setText) : Object.values(answerFacts(lesson, trace));
+        const right = lesson.answer.kind === 'sets' ? expectedSets(lesson.answer, trace).map(setText)
+          : lesson.answer.kind === 'product' ? Object.values(answerFacts(lesson, trace)).map(row => row.split(' ').join(','))
+          : Object.values(answerFacts(lesson, trace));
         expect(checks.map(check => check.test(right.join('\n')))).toEqual(right.map(() => true));
         expect(checks.every(check => check.test(trace.stdout))).toBe(false);
         for (const wrong of lesson.forbidden) checks.forEach((check, k) => expect(check.test(right.map((part, j) => (j === k ? wrong : part)).join('\n'))).toBe(false));
@@ -326,7 +341,9 @@ for (const lesson of batch) {
       // E19: a grid answer hides the printed grid and each part's value too, unless it is one character (2567m Q5's F
       // and 3), which code, line numbers and marks show anyway.
       const parts = lesson.answer?.kind === 'grid' ? Object.values(answerFacts(lesson, trace)).filter(part => part.length > 1) : [];
-      const hidden = value === null ? [...printed.filter(line => !shownAnyway(line)), facts.output, ...sets, ...parts, ...lesson.forbidden] : [String(value), ...lesson.forbidden];
+      // E20: a product answer hides each row of the product.
+      const productRows = lesson.answer?.kind === 'product' ? Object.values(answerFacts(lesson, trace)) : [];
+      const hidden = value === null ? [...printed.filter(line => !shownAnyway(line)), facts.output, ...sets, ...parts, ...productRows, ...lesson.forbidden] : [String(value), ...lesson.forbidden];
       const numbers = value !== null || parts.length > 0;
       const unlined = (page: string) => (numbers ? page.replace(/<span class="trace-ln">\d+<\/span>/g, '') : page);
       const refs = (text: string) => (numbers ? text.replace(/\b[Ll]ines? \d+(?:\s*(?:–|-|to|and|or)\s*\d+)*/g, '').replace(/บรรทัด(?:ที่)?\s*\d+(?:\s*(?:–|-|ถึง|และ|หรือ)\s*\d+)*/g, '') : text);
@@ -355,6 +372,8 @@ for (const lesson of batch) {
       if (value !== null) expect(text).toMatch(word(String(value)));
       if (lesson.answer?.kind === 'sets') for (const set of expectedSets(lesson.answer, trace)) expect(text).toContain(setText(set));
       if (lesson.answer?.kind === 'grid') for (const part of Object.values(answerFacts(lesson, trace))) expect(text).toMatch(word(part));
+      // E20: each row of the product.
+      if (lesson.answer?.kind === 'product') for (const row of Object.values(answerFacts(lesson, trace))) expect(text).toContain(row);
       if (lesson.worked.en.includes('{series}')) expect(text).toContain(`${facts.series} = ${facts.total}`);
     });
   });
@@ -1280,5 +1299,49 @@ describe('P3.1 stage 3b: the grid questions (E19)', () => {
     const q9 = await load('posn-2567m-q9'); const last = q9.grid.length - 1; const end = q9.stop(last, '');
     expect([q9.grid[last][2], q9.trace.steps[end].line, show(q9.memory[end].m)]).toEqual(['7', 15, '7']);
     expect(show(q9.memory[end - 1].m)).not.toBe('7');
+  });
+});
+
+describe('P3.1 stage 3c: the matrix product (E20)', () => {
+  const find = (id: string) => traceLessons.find(lesson => lesson.id === id)!;
+  const q1 = find('posn-2566m-q1');
+  const render = async (locale: 'en' | 'th' = 'en') => renderToStaticMarkup(createElement(TracePlayground, { lesson: q1, locale, trace: await q1.trace() }));
+  it('2566m Q1 asks for AB, the product of what lines 9 and 18 print, named as each paper writes it', () => {
+    expect(q1.answer).toEqual({ kind: 'product', left: { line: 9, name: 'A' }, right: { line: 18, name: 'B' }, name: { en: 'AB', th: 'A × B' } });
+  });
+  it('A, B and AB come from the run, and the cells worked out in the worked answer are its', async () => {
+    const trace = await q1.trace(); const answer = q1.answer as ProductAnswer;
+    const { left, right } = productGrids(answer, trace);
+    expect(left).toEqual([[1, 2, 3, 4], [2, 3, 4, 5], [3, 4, 5, 6], [4, 5, 6, 7]]);
+    expect(right).toEqual([[0, 1, 2, 3], [1, 2, 3, 4], [2, 3, 4, 5], [3, 4, 5, 0]]);
+    const ab = productOf(answer, trace);
+    // Row 1, columns 1 and 4, as the worked answer writes them out.
+    const cell = (r: number, c: number) => `${left[r].map((value, k) => `${value}×${right[k][c]}`).join(' + ')} = ${ab[r][c]}`;
+    for (const locale of ['en', 'th'] as const) for (const [r, c] of [[0, 0], [0, 3]]) expect(q1.worked[locale]).toContain(cell(r, c));
+    // a+b is at most 7 in section A, so line 8 never runs; line 17 runs once, at a = 2, b = 4.
+    expect(trace.steps.some(step => step.line === 8)).toBe(false);
+    const memory = states(trace); const zero = trace.steps.findIndex(step => step.line === 17);
+    expect(trace.steps.filter(step => step.line === 17)).toHaveLength(1);
+    expect([show(memory[zero].a), show(memory[zero].b)]).toEqual(['2', '4']);
+    // BA, the product the other way round, is AB's transpose here (A and B are both symmetric); its rows are forbidden.
+    const ba = multiply(right, left);
+    expect(ba).toEqual(ab[0].map((_, c) => ab.map(row => row[c])));
+    for (const row of ba) expect(q1.forbidden).toContain(row.join(' '));
+  });
+  it('the answer box: a 4 × 4 grid of number pads, each named by its row and column (EN and TH)', async () => {
+    const box = (await render()).match(/<section class="trace-answer"[\s\S]*?<\/section>/)?.[0] ?? '';
+    const inputs = [...box.matchAll(/<input id="([^"]+)"[^>]*inputMode="(\w+)"[^>]*aria-label="([^"]+)"/g)];
+    expect(inputs).toHaveLength(16);
+    expect(inputs.every(match => match[2] === 'numeric')).toBe(true);
+    expect([inputs[0][1], inputs[0][3], inputs[15][1], inputs[15][3]]).toEqual(['posn-2566m-q1-answer', 'AB, row 1, column 1', 'posn-2566m-q1-answer-3-3', 'AB, row 4, column 4']);
+    expect(await render('th')).toContain('aria-label="A × B แถวที่ 4 หลักที่ 4"');
+  });
+  it('the prompts: the paper’s own words with a note on where its sections are (EN), the Thai original’s naming lines 9 and 18 (TH)', () => {
+    expect(q1.prompt.en).toMatch(/^Let code from Section A and B represents matrices A and B respectively\. Find the matrix product AB\. \(The paper marks Section A as lines 3–12 and Section B as lines 13–21\.\)$/);
+    expect(q1.prompt.th).toContain('ผลลัพธ์การพิมพ์ของบรรทัดที่ 9 คือ เมทริกซ์ A');
+    expect(q1.prompt.th).toContain('ผลลัพธ์จากการพิมพ์ของบรรทัดที่ 18 คือ เมทริกซ์ B');
+    // Section A is the first for with its declaration (lines 3-12), Section B the second for (lines 13-21).
+    const code = lessonLines(q1);
+    expect([code[2].trim(), code[3].trim(), code[11].trim(), code[12].trim(), code[20].trim()]).toEqual(['int a,b,x,y,m;', 'for(a=0; a<4; a++){', '}', 'for(a=-1; a<3; a++){', '}']);
   });
 });

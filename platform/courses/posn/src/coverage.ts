@@ -357,7 +357,7 @@ export const items: readonly SourceItem[] = [
     note: 'Not C: optional exam practice in module 9 (Owner, 2 Oct). The lesson should state that the route is one straight road (the paper implies it).' },
   // theory2566m
   { id: 'theory2566m-q1', paper: 'theory2566m', number: 1, pages: [2], points: 5, kind: 'trace-answer', answer: 'matrix', topic: 5, difficulty: 4,
-    needs: ['nested-loops', 'if-else', 'operators-expressions', 'patterns-output', 'math-number-theory'], review: 'todo',
+    needs: ['nested-loops', 'if-else', 'operators-expressions', 'patterns-output', 'math-number-theory'], review: 'shipped', lesson: 'posn-2566m-q1',
     summary: 'Two nested-loop blocks print 4x4 grids of sums that reset to 0 past a threshold; take them as matrices A and B and compute AB.',
     note: 'The answer is the product of the two printed 4x4 grids taken as matrices: it needs a matrix answer and matrix multiplication.' },
   { id: 'theory2566m-q2-a', paper: 'theory2566m', number: 2, part: 'a', label: '2.1', pages: [3], points: null, questionPoints: 4, kind: 'trace-answer', answer: 'value', topic: 5, difficulty: 3,

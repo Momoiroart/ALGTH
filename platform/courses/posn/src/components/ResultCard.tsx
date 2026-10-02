@@ -4,6 +4,7 @@
 import type { ReactNode, RefObject } from 'react';
 import { ArrowDown, Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
 import { gridPartName } from '../copy.ts';
+import { matrixCells, matrixLines, productGrids } from '../grid.ts';
 import { answerParts, partName } from '../sets.ts';
 import { fill, isCharVar, quoteIf, type Pause } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
@@ -49,9 +50,13 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
   // staircase of spaces) is shown as written. Where spaces count, each is a · (like the worked answer). E16: each set
   // after its part, "4.1 A ∩ B = G", and — for a part left blank (the block is code, so no word in either language).
   // E19: each grid part's answer after its name, a list in the reader's language ("2.1 the determinant = 0").
+  // E20: the matrix as written, its columns lined up, — for a box left empty.
   const exact = lesson.spacing === 'exact'; const sets = lesson.answer?.kind === 'sets' ? lesson.answer : undefined;
   const grid = lesson.answer?.kind === 'grid' ? lesson.answer : undefined;
+  const product = lesson.answer?.kind === 'product' ? lesson.answer : undefined;
+  const size = product ? productGrids(product, ctx.trace) : null;
   const echo = sets ? answerParts(answer, sets.parts.length).map((part, k) => `${partName(sets.parts[k])} = ${part.trim() || '—'}`).join('\n')
+    : size ? matrixLines(matrixCells(answer, size.left.length, size.right[0]?.length ?? 0))
     : exact ? answer.replace(/ /g, '·') : answer;
   return (
     <section className="trace-result" aria-labelledby={`${id}-result`} data-passed={passed || undefined}>
