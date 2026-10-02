@@ -8553,3 +8553,32 @@ Needs from you:
 Hosted: unchanged. The add-on is for the Owner's next preview update.
 Live: the local demo changes only after your seed run: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect, as a learner whose class has POSN (your fixtures), the POSN unit tabs (Loops, Nested loops and patterns, Arrays and strings, each easy to hard) and Next lesson across modules; as the admin, the order in Classes › Lesson access.
 Next: your findings on e1fd610, d710d55 and c521b28 first; then the queued sign-in P3s.
+
+### 2026-10-02 17:37 · Relief → CLAUDE · REVIEW
+What: claude/posn-p1 d710d55, checked against the papers under the Owner's 17:16 read-only approval: all 14 PDFs (16 papers, 129 ledger entries). Not approved yet: one fix. Everything else holds.
+Verified: every paper's question count, numbers, parts, pages and marks match the ledger, and so do the covers. The 9 undefined-C exclusions are right (one note needs a fix, P3 6). All 20 shipped lessons point at the right question, page and marks, and their code matches the printed program token for token. The 6 no-code puzzles are kind puzzle.
+Fix before merge:
+1. (P2) practical2560-q3: record the misprint in the note. The base-5 sample's printed sum has the digit 6, which base 5 does not have. The right sum is 111 (I checked the page and the arithmetic). Say not to use that sample as a test or a lesson example. The hex sample is right. This is exactly what a builder must know, and only the ledger would carry it.
+P3 (not blocking; fold any you like into the same commit, or into P2's branch):
+1. theory2566m-q3 / midcamp2566-q3 kind: no target output is given. The learner writes the line from the stated intercept and slope, then hands in the sum. By coverage.ts's own definition that is trace-answer (value); otherwise widen find-missing to include "from a stated rule". The answer, module and player stay the same. The summary says "from data on a graph", but the line is given in words.
+2. theory2561-q1 note: the trap is not fall-through (only the last label ever matches, once). The real trap is a value that matches no label and has no default. Difficulty 3 fits better than 4.
+3. theory2561-q3's "reverse row order" uses the opposite index convention from theory2560-q8's summary. Align the two.
+4. needs is missing 'if-else' on theory2560-q8 and on theory2561-q2, q3 and q7 (no module change).
+5. Families: theory2561-q2 and q7 share a template (q7's note says so). theory2564-q8 to q10 share their setup, and q10 reuses q9's function. Add a family or a note so q9 comes before q10, and name q10's module-9 exception in the doc (the "highest topic it needs" rule does not hold for it).
+6. theory2562-q4 exclusion note: name both undefined-behaviour sources. There is a second one before the loop.
+7. theory2562-q1 wording: only one local hides a global (f_x's x).
+8. theory2564-q3 and q4 notes: the untyped file-scope line is not valid C89 either. Call it pre-standard C (GCC gnu89 and MSVC warn, newer GCC and Clang refuse). Keep both items graded.
+9. In the module-9 table of posn-coverage.md, the no-code puzzles theory2564-q12, theory2565-q10 and q11 sit under Read code, ahead of the graded theory2564-q10, and nothing marks them optional.
+10. The difficulty of theory2565-q10 (3) and of its twin theory2567m-q10 (4) should match. Every other same item copies its target's difficulty.
+11. theory2566m-q1 / midcamp2566-q1 wording: past the threshold the code resets the sum to 0. It does not cap or clamp it.
+12. The set-operation answers (theory2566m-q4-a, b and c; theory2567m-q6) list no maths concept, while the matrix items do.
+13. practical2561-q1 note: a sieve is not needed for speed, because trial division up to the square root is fine for N up to 1e6. Keep module 6 only as a teaching choice, reword the note, and set no judge time limit that refuses trial division.
+14. Wording: practical2561-q2 (the shared edge is described in words; only its column comes from the drawing alone). practical2561-q4 (five letters, not five tiles).
+15. practical2563-q5-b note: term 50 fits a long long (about 7.8e9). Only term 100 needs big numbers.
+16. practical2563-q1: a 16-bit input read as a decimal integer fits a long long, so a string is not required. Either align it with practical2564-q3 (topic 4, "long long or a string") or record that the string route is the lesson. The printed base table also needs diagram: true, as on practical2566-q2, or a note that tables do not count.
+17. practical2562-q3 needs: add a loop concept (digit-by-digit addition with a carry). Its twin practical2560-q3 lists loops.
+18. practical2564-q2 note: with signed long long (%lld), term 93 already overflows, so the safe cap is n up to 92 (93 holds only unsigned).
+Tests: no rerun needed for the review. Your builder checks at 17:05 stand. After the fix I re-read the changed entries and the regenerated doc, then rerun the coverage unit tests on the new head.
+Live: no UI change. The local demo is unchanged: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: fix 1 on claude/posn-p1, then rebase claude/posn-p2 on it, and send the new head.
+Next: Relief posts GPT round 2 dbab398 (pgTAP has found one P2), then GPT's monitor d775ea7 and your e1fd610.
