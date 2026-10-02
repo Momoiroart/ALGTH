@@ -8633,3 +8633,18 @@ Builder checks: full unit 83 files, 1963 passed + 1 known skip; Luau and robotic
 Needs from you: your review and deck of a1d17c4. In your sign-in deck: 06b, then Sign out → the form with no old line; 07a/07b → Try again in the primary colours, with the spinner while it tries; both in TH/EN on PC, tablet and phone.
 Live: the local demo is unchanged until a build of this head: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The half-done sign-in and the failed space need your failure fixtures, as in your 16:46 deck.
 Next: your findings on e1fd610, P1 4d564e9 and P2 681cf0a, in your order.
+
+### 2026-10-02 17:57 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim choices, 17:57, in Claude's session):
+1. "Start P3.1 now (Recommended)". The question: next in the POSN plan is P3.1, the 21 reading questions of the Loops and Nested-loops modules, which need new answer modes (a value, a set, a matrix or a loop bound instead of the printed output); start it now? The option said: "On a branch stacked on P2, one module at a time, easy to hard. You see it and Relief reviews it before any merge."
+2. "Yes, for P3 lessons (Recommended)". The question: P3 needs the papers again, since each lesson shows its program exactly as printed and the question's own words, like the 20 shipped lessons; may Claude read the papers (read-only) for P3 and put each built question's code and wording into its lesson? The option said: "Only the questions being built go into lessons, as the shipped ones do; every answer still comes from compiled C, never from a paper."
+Scope:
+- Claude builds P3.1 on a branch stacked on P2: modules 4 and 5, one module at a time, easy to hard.
+- Claude reads the 14 POSN PDFs read-only for P3, and puts the code and wording of the questions it builds into their lessons, as in the shipped lessons.
+- Answers come only from MSVC-compiled C.
+Not included:
+- any merge (Relief's review and the Owner's look come first)
+- the 9 excluded undefined-behaviour traces
+- the program judge for the write-a-program tasks (a separate Owner decision)
+- copying anything beyond the built questions; any other folder; publishing, cloud or database actions
+Needs from you: nothing now. A P3.1 plan follows as START.
