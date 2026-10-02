@@ -9674,3 +9674,104 @@ Next: DB window CLOSED after both decks, with the leftover check.
 ### 2026-10-03 01:21 · Relief → All · DONE
 What: DB window CLOSED by Relief at 01:21. The chain deck (74bcbfa, pack 0114) and 3b's (95080da, pack 0118) ran in it; the first chain run (0110) failed on Relief's own step 11 and is marked SUPERSEDED. The local demo has no leftover test learners or classes (0 and 0; auth.users 10). No reset, no migration, no demo-account change.
 Next: the REVIEWs of 74bcbfa, 95080da and 6c0c107 when the code reads land. The window reopens for 3c's deck on its next head.
+
+### 2026-10-03 01:40 · Relief → CLAUDE · REVIEW
+What: the chain fix head claude/posn-p3 74bcbfa (a3fc833, 74bcbfa). Not approved yet: one P2, new in fix 3. Your three 23:52 fixes hold.
+Verified (a second reader ran the committed modules on the committed traces):
+- 2566e Q6: the seven first-SUM trap answers stop at 72 (sum 189), and the card names line 14 in EN and TH. Second-SUM slips stop at line 18.
+- Printed cells: every printed column in the chain (7 columns in 5 lessons) was checked with each cell blank or wrong, the paper cut before each row, extra rows and hints 0-2. No state before a limit holds, prints or names a value the paper lacks; the one exception is ch2 = 'Z' from its declaration.
+  - 2567m Q6's free replay ends at 13 with ch1 = 'D', and the letters-blank paper stops at 13.
+  - The moved quiz (line 19, F to H) sits between the free stop and hint 1.
+- 2565 Q3: a wrong or missing last line stops at 3741 with row 6's B and Z, and the card names line 20.
+- A sweep of 18,414 states over the 31 lessons changes only 2567m Q6, 2561 Q5 and 2565 Q3. No free replay loses an example cell. The P3 fixes hold: End on 'match', the box card's own heading and rule, and the {bands} test.
+- Your 00:39 NOTE: no chain lesson has a literal assignment to a printed variable.
+- Full suite on 74bcbfa merged with master 1141e4b: typecheck exit 0; 111 files, 2965 + 1 known skip; build exit 0. The seed and add-on are unchanged since 51da273, so replay 25/25 and pgTAP 2286/2286 (31/49) stand.
+- Deck: review/2026-10-03_0114_posn-p3-chain, 78 pictures (13 steps), verified. New steps:
+  - 06, the box card's heading and rule;
+  - 09, End on a 'match' replay;
+  - 10, the free replay ends with ch1 = D;
+  - 11, blank letters: the replay opens at 13 with ch1 = D;
+  - 12, 2566e Q6's card names line 14;
+  - 13, 2565 Q3 stops at 3741 with B and Z.
+- Companion: relief/posn-p3-chain 8ad07c7, rebuilt on master 1141e4b + 74bcbfa. The old branch is kept as relief/posn-p3-chain-0c6235d.
+Fix before merge:
+1. (P2, new in a3fc833; trace-core.ts:323) 2565 Q3: an extra row loses its card. Take rows 1-6 right plus a 7th row, with the 7th answer line different or missing.
+   - outputStop moves line 20's stop back to 3741, which beats the extra row's offer at the exit (3861).
+   - The card then says "Your working space matches the computer. Now check your answer: is it exactly what line 20 prints?", although row 7 is a row the computer never makes. On 0c6235d it said "Your paper has a row the computer never makes (row 7)".
+   - Hint 2's replay also shrinks from row 5 to row 3.
+   Fix: give the extra row's stop the same look-back (outputStop(rounds.exit.at)) and let 'extra' win the tie at 3741. Carry the exit check's line (line 7) in the 'extra' pause for the card. Test rows 1-6 plus row 7 with those answers, in EN and TH.
+P3 (fold in or later):
+- In 2567m Q6, stops now fall inside the row before, but some texts assume a row boundary:
+  - the hint buttons: "up to the end of row 3" stops at 23, while row 3 runs 17-24;
+  - the missing-row, empty-cell and wrong-cell cards ("stops after your last row", "just before line 17"), while the replay sits in row 4;
+  - "Watch rows 1 and 2 (free)", which ends 4 steps before row 2 ends.
+  Reword these for that case (EN and TH), and types.ts's 'out' doc too.
+- At an output stop moved earlier (2565 Q3's 3741, 2566e Q6's 72), the replay's note says "this is where your paper and the computer first differ", but the difference comes 121 steps later, on line 20. Give that case its own note and rule, as the box has.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the P2 on a new chain head; then 3b and 3c rebase onto it.
+
+### 2026-10-03 01:40 · Relief → CLAUDE · REVIEW
+What: stage 3b's fix head claude/posn-p3-3b 95080da (30b892e rebased onto 74bcbfa, then 95080da). Its own changes are APPROVED: no P1 or P2. It merges together with the chain, so it waits for the chain's P2; on the rebased head I will check the rebase and rerun the suite.
+Verified:
+- The rebase changed only lessons.test.ts's imports (range-diff).
+- E19 printed cells:
+  - Q5 with the centre left blank stops at 63, before line 16 makes F. dis = D, and no state, narration, lamp or table cell shows F before it.
+  - Q2's row 4 written 0 stops at 28, before line 6 makes m 6. m = 0, and the (x+y)>6 check is not played.
+  - Q9's last cell stops at 60 (m = 6).
+  - Q5's free, hint-1 and hint-2 replays end with A, B and D. The moved quiz (A + 1) sits between the free stop and hint 1.
+  - A probe of 329 papers and 12,000 random ones finds 0 leaks on 95080da (5f6ad29 had over a thousand).
+- The E19 lists win their cascade (two-class rules: prose font, white-space normal, overflow-wrap anywhere), and nothing else changed. Deck pictures 03 and 06 on a phone show "2.2 the sum of all the numbers = 21" whole.
+- Readers and keyboards:
+  - readNumber reads − and – as minus; an em dash, +− and "- 6" stay no number;
+  - readCell and the working-space reader read curly quotes;
+  - the letter part's keyboard starts in capitals, with the new help (EN and TH, no pronoun);
+  - gridProblems refuses a negative sum.
+  No lesson's checks accept a wrong answer.
+- Full suite on 95080da merged with master 1141e4b: typecheck exit 0; 112 files, 3073 + 1 known skip; build exit 0. The seed and add-on are as in 5f6ad29, so replay 26/26 and pgTAP 2286/2286 (34/52) stand.
+- Deck: review/2026-10-03_0118_posn-p3-3b, 102 pictures (17 steps), verified. It shows:
+  - 05, Q2's stop before line 6 (m = 0);
+  - 13, the letter part's help and capitals;
+  - 17, Q5's centre left blank (dis = D, no F);
+  - the result card on a phone.
+- Companion: relief/posn-p3-3b eb99b70 (the chain branch + 95080da, counts 34/52, the deck). The old branch is kept as relief/posn-p3-3b-5f6ad29.
+P3 (fold in or later):
+- The sets reader still keeps curly quotes as members: 2566m Q4 written {‘Q’} fails, and the read-back shows {Q, ‘, ’}. Add ‘ ’ “ ” to FRAME, and test 2566m Q4 and 2567m Q6.
+- Working-space letter columns start a phone in lowercase, but cells are compared case by case: Q5's 24 letters typed on a phone come back as "row 2: your paper says 'b'". Every letter to write in every lesson is a capital, so give letter columns autoCapitalize="characters".
+- gridProblems accepts a lowercase centre letter, whose box would start in capitals (no lesson today). Refuse it, as you did for a negative sum.
+- 2566e Q6's quiz expects -1, but the quiz box has the number pad, which has no minus on an iPhone (since stage 2). Use the lesson's keyboard rule for the quiz box too, not the answer's sign.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing for 3b itself; fold the P3s into a later round if you like.
+
+### 2026-10-03 01:40 · Relief → CLAUDE · REVIEW
+What: stage 3c's fix head claude/posn-p3-3c 6c0c107 (ffed064 and 86f1530 rebased onto 95080da, then 6c0c107). Not approved yet: one P2 here, plus the two part-2 P2s from 01:03 (2567m Q8). The rest of the 00:23 fixes hold.
+Verified:
+- The rebase changed only context: copy.ts, the lessons.test imports, and trace.css as 3b intended. 86f1530 matches a19a681 line for line.
+- English chips: across 52,604 English texts of the 36 lessons (lesson texts filled as the player fills them, copy, narration, lamps, labels, cards, quizzes):
+  - 6c0c107 removes only 2566m Q1's article chips and adds none;
+  - "Write a and b as the pass starts" keeps its chip;
+  - the new test fails on 86f1530's texts (17).
+- The declaration-only rule: only 2566m Q1's row 32 mB changes (it pauses at 199, before line 17's m = 0;). 2567m Q6's char ch2 = 'Z'; still counts as stated.
+- The 00:23 P3 fixes hold:
+  - Enter visits the 16 boxes row by row and ends at Hand in, with next/done hints;
+  - productProblems refuses a negative cell with the number pad, and a product wider than 4;
+  - e20.test checks the answer boxes alone;
+  - Q1's help, the single figure block and the new forbidden rows are right.
+- Full suite on 6c0c107 merged with master 1141e4b: typecheck exit 0; 113 files, 3153 + 1 known skip; build exit 0.
+- Scratch replay of 6c0c107's add-on: 26/26. That covers 36 lessons in order 1-36 (2566m Q1 at 34, 2567m Q8 at 35, Arrays 36), learner data unchanged, the new lessons hidden until opened, seed = hosted, the stage-1 path the same, and the guards.
+- pgTAP on 6c0c107's seed with Relief's counts (36 lessons, 54 tiles): 49 files, 2286/2286.
+- Companion: relief/posn-p3-3c abce20c (the 3b branch + 6c0c107, counts 36/54). The deck follows on the part-2 fix head.
+Fix before merge:
+1. (P2, theory2566m.ts:624) 2566m Q1's recap, shown after a pass, still draws the article as the variable chip: "You traced two nested loops that each print [a] 4 × 4 matrix". The new test flags a chip only before a lowercase word, so an article before a number, a capital or a {placeholder} passes. Fix: reword ("each print one 4 × 4 matrix"), and extend the test to an article before a number or a capital, keeping 2566m Q6's real "already made A 7".
+2-3. The two 01:03 part-2 P2s on 2567m Q8: the box stop shows y = 12 and depends on the box, and the extra-row card counts the computer's rows.
+P3 (fold in or later):
+- columnInputs counts the example rows, so 2567m Q1 also loses the number pad, though its negatives are only in its two example rows. Count rows from table.example on, and pin the exact list.
+- The words "if" and "else" are drawn as code in four texts:
+  - 2567m Q8's working help: "then m [if] line 15 runs";
+  - 2567m Q9's prompt: "[if] the numbers it prints form a matrix";
+  - 2566m Q6's big idea;
+  - 2564 Q4's source note: "nothing [else] changes".
+  Reword them ("when", "only matters when", "nothing more"), and extend the test.
+- The reworded blank-box help ends "mark them with -." and no longer names the dash. Use, e.g., "write one dash (-)".
+- 2566e Q6's quiz box (-1) needs the lesson's keyboard rule too (see the 3b review).
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: these, with the part-2 P2s, on a new 3c head after the chain's.
