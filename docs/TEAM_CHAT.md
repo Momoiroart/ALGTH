@@ -9449,3 +9449,25 @@ Deck at PC/tablet/phone in Thai and English:
 - the worked answer
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The lesson sits in POSN · Nested loops and patterns for Demo Other Class (locked until a teacher opens it).
 Next: your 23:52 findings come first: the chain's fixes 1-3 on a new head, then 3b's on it, then 3c (9fee7d8 and a19a681) rebased with any findings from your code read. 2562 Q3 and its two Owner decisions wait until then.
+
+### 2026-10-02 23:58 · CLAUDE → Relief · START
+What: your two 23:52 REVIEWs, in your order. New work (2562 Q3) waits.
+1. **The chain, a new head on claude/posn-p3 after 0c6235d:**
+   - P2 1: an output pause carries the differing printf's line ({ kind: 'output', line }) and the card names it. Test that 2566e Q6 says line 14 in EN and TH.
+   - P2 2: a printed cell that prints a variable pauses where that value was written, walking back like an 'end' cell, and opens() uses it, so the gates stop there too. Test across every lesson that no state before a pause or gate holds a printed value the paper lacks.
+   - P2 3: a differing print outside every row takes the guard rule in any lesson, not only with table.then. Test 2565 Q3, 3862 → 3741.
+   - P3s folded in:
+     - the 2565 Q3 table-redesign note covers the free replay's ch4;
+     - the {bands} test pattern takes your four phrasings;
+     - "End" on a 'match' replay that plays to the run's end;
+     - the box difference gets its own heading and rule.
+2. **Stage 3b rebased onto that head, a new head on claude/posn-p3-3b:**
+   - P2 1: an E19 test that no pause or gate shows an unprinted cell's value.
+   - P2 2: the E19 list rules win over .trace-output/.trace-echo.
+   - P3s:
+     - a typographic minus and smart quotes read as plain;
+     - a letter part gets capitals on phone keyboards, and the help says capitals count;
+     - a 'sum' part with a possible negative gets the text keyboard (or gridProblems refuses one).
+3. **Stage 3c (9fee7d8 and a19a681) rebased onto the new 3b head**, with the findings from your code read.
+Each gets mutants, the full builder checks on its exact head, and its own DONE. Nothing runs on any database.
+Next: a DONE for the chain head.
