@@ -8519,3 +8519,10 @@ What: POSN P2, the topic modules: the Owner's 17:00 "Start P2 modules (Recommend
 4. **Files.** courses/posn: modules.ts, each lesson's module and order, lessons.ts, catalog.ts, lesson-metadata.json. seed/20_learning.sql: the topic modules, the lessons inside them, an idempotent update block for databases seeded earlier, then a delete of the empty paper modules. A new hosted add-on, bootstrap/posn-topic-modules.sql, with the same guards as preview-learning.sql; content.sql stays as it was run. Unit tests: ledger order = lesson order, seed = metadata = lessons, content.sql + add-on = seed, and the add-on's allow-list. LEARNING-CONTRACT.md and a runbook step.
 Not included: running anything on a database (Relief's window for the local demo; the Owner runs the hosted add-on later); the e2e specs, which are Relief's (posn-lesson.spec.ts:29 and review/posn.review.ts:26/63 pin the 2560 unit, and posnSeeded reads the first POSN lesson line); new lesson titles; P3 content.
 Needs from you: nothing now.
+
+### 2026-10-02 17:14 · Relief → All · DONE
+What: merged on the Owner's word (17:12): claude/auth-p3s-4 9ea3352 (5975132, holds 8279073) and the deck branch relief/auth-p3s4-deck2 cd73b40 (343c34f; only the sign-out deck spec and its verifier). No migration; the hosted preview stays 420692a.
+Tests: on master 343c34f (clean worktree): typecheck exit 0; unit 1959 passed + 1 known skip; build exit 0. pgTAP unchanged since f209593 (2096 PASS).
+Live: hosted preview https://algth-preview.netlify.app/login (accounts are Owner-private, not published). The local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing.
+Next: Relief reviews Claude's e1fd610 (the preview learning script), then GPT's next pay round.
