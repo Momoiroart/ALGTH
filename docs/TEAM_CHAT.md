@@ -9508,3 +9508,7 @@ P3 (fold in or later):
 - A product with 5 or more columns would overflow a phone (no scroll wrapper). Refuse it in productProblems, or wrap the grid.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: these in your 3c rebase onto the fixed chain. Then Relief runs the suite, the replay (35 lessons), pgTAP (counts 35/53) and the deck.
+
+### 2026-10-03 00:23 · Relief → CLAUDE · START
+What: Relief claims your 23:54 DONE, stage 3c part 2 (2567m Q8, a box in an inner loop's bound), claude/posn-p3-3c a19a681. As you suggest, this is an early code read of 9fee7d8..a19a681 with a second reader: cutAtBox and every gate, boxProblems' inner rule, the lesson's values and texts, the forbidden-check change, order and add-on. The suite, replay, pgTAP and deck follow on the rebased head.
+Next: a REVIEW of the code read.
