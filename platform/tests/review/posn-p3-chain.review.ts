@@ -1,21 +1,25 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
-import { posn2566mq4 as setsLesson } from '../../courses/posn/src/lessons/theory2566m';
-import { posn2567mq3 as boxLesson } from '../../courses/posn/src/lessons/theory2567m';
+import { posn2566mq3 as sumLesson, posn2566mq4 as setsLesson } from '../../courses/posn/src/lessons/theory2566m';
+import { posn2567mq3 as boxLesson, posn2567mq6 as twoFreeLesson } from '../../courses/posn/src/lessons/theory2567m';
 import { posn2561q5 as misprintLesson } from '../../courses/posn/src/lessons/theory2561';
 import { expectedSets, setText } from '../../courses/posn/src/sets';
+import { deriveRounds, lessonLines } from '../../courses/posn/src/trace-core';
+import { boxed } from '../../courses/posn/src/box';
 import { traceCopy } from '../../courses/posn/src/copy';
 import type { CompiledTrace, TraceLesson } from '../../courses/posn/src/types';
 import { freshLearner } from '../support/learner';
 import { seedPassword } from '../support/local-db';
 import { capture } from './support';
 
-// Owner review pack: POSN P3.1 player changes up to stage 3a (Claude's claude/posn-p3 51da273, Relief's review), for the
-// Owner's look: E16 sets answers (2566m Q4), E17 a box in the code (2567m Q3) and E18 a declared misprint (2561 Q5). PC
+// Owner review pack: POSN P3.1 player changes up to stage 3a with Relief's 22:29 fixes (Claude's claude/posn-p3 0c6235d,
+// Relief's review), for the Owner's look: E16 sets answers (2566m Q4), E17 a box in the code (2567m Q3), including where
+// the paper replay stops for a box, and E18 a declared misprint (2561 Q5). PC
 // 1440, tablet 834 and phone 390, in English and Thai. The local demo has stage 1 only, so the course map and these
 // lessons' rows come from fixtures/posn-p3-chain-student-reads.json: what a preview student reads after content.sql
 // (420692a), P2's add-on (681cf0a), this chain's add-on (51da273) and a rerun of preview-learning.sql, made by Relief on
-// a scratch database (row-level security as the student), progress empty. The lessons are this commit's bundle, and
+// a scratch database (row-level security as the student), progress empty. 0c6235d changes neither the seed nor the
+// add-on, so the reads are the same. The lessons are this commit's bundle, and
 // the sets typed are computed from the compiled run. Sign-in is live, as a fresh synthetic learner removed after each
 // test; every lesson write (draft, note, prediction, run, completion) is answered in the browser, so nothing is stored.
 // Run in a DB window only: REVIEW_TOPIC=posn-p3-chain PW_PORT=<free port> pnpm review posn-p3-chain.review
@@ -60,6 +64,31 @@ async function open(page: Page, lesson: TraceLesson, locale: Locale) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(row(lesson).title[locale]);
   await expect(page.locator(`#${lesson.id}-answer`)).toBeAttached({ timeout: 30_000 });
 }
+/** The working space as the compiled program fills it, derived as TracePlayground does (the boxed lesson and trace). */
+const programRows = (lesson: TraceLesson) => {
+  const shown = boxed(lesson, traceOf(lesson));
+  return deriveRounds(shown.trace, shown.lesson.table, lessonLines(shown.lesson)).rows
+    .map(round => shown.lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
+};
+async function fillRows(page: Page, lesson: TraceLesson, rows: string[][]) {
+  for (let round = lesson.table.example; round < rows.length; round++) {
+    while (await page.locator(`#${lesson.id}-r${round}-c0`).count() === 0) await page.locator(`#${lesson.id}-add`).click();
+    for (let col = 0; col < lesson.table.columns.length; col++) {
+      const input = page.locator(`#${lesson.id}-r${round}-c${col}`);
+      if (await input.isEditable()) await input.fill(rows[round][col]);
+    }
+  }
+}
+/** In an open replay, go to its pause; a quiz stop on the way is answered with "Show me". */
+async function toPause(page: Page, t: { quizShow: string; toPause: string }) {
+  const dialog = page.locator('dialog.trace-replay');
+  for (let tries = 0; tries < 4 && !(await dialog.locator('.trace-pause').isVisible()); tries++) {
+    if (await dialog.locator('.trace-quiz').isVisible()) await dialog.getByRole('button', { name: t.quizShow, exact: true }).click();
+    else await dialog.getByRole('button', { name: t.toPause, exact: true }).click();
+  }
+  await expect(dialog.locator('.trace-pause')).toBeVisible();
+  return dialog;
+}
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 const shot = async (page: Page, info: TestInfo, locale: Locale, id: string, title: string, check: string) => {
   expect(await noSideScroll(page), `${id}: no sideways scroll`).toBe(true);
@@ -69,7 +98,7 @@ const shot = async (page: Page, info: TestInfo, locale: Locale, id: string, titl
 for (const locale of ['en', 'th'] as const) {
   const t = traceCopy[locale];
   test(`${locale} P3.1 player changes: sets, a box in the code, a declared misprint`, async ({ page }, info) => {
-    test.setTimeout(240_000);
+    test.setTimeout(300_000);
     const made = freshLearner(70 + (locale === 'en' ? 0 : 3) + devices.indexOf(info.project.name));
     cleanups.push(made.remove);
     await serve(page);
@@ -114,12 +143,69 @@ for (const locale of ['en', 'th'] as const) {
     await shot(page, info, locale, '05-box-answer', '2567m Q3: the box\'s value as one number',
       `Location: the same lesson, the answer box. Inspect: the field. Expected: one short number field with a visible label for the box's value.`);
 
-    // 06. E18: the code stays as printed, and the note under it says how the program reads the misprint.
+    // 06-07. E17 with fix 3: a right working space and the off-by-one 47. Where the paper first differs, and the paper
+    // replay stop before the check that would decide the box.
+    await open(page, boxLesson, locale);
+    const boxRows = programRows(boxLesson);
+    expect(boxRows).toHaveLength(10);
+    await fillRows(page, boxLesson, boxRows);
+    expect(boxLesson.blank?.text).toBe('48');
+    await page.locator(`#${boxLesson.id}-answer`).fill('47');
+    await handIn.click();
+    if (!(await page.locator('.trace-result').waitFor({ timeout: 1_500 }).then(() => true, () => false))) await handIn.click();
+    await expect(page.locator('.trace-result')).toBeVisible({ timeout: 15_000 });
+    await page.getByRole('button', { name: t.diffUnlock }).click();
+    const diff = page.locator('.trace-diff');
+    await expect(diff).toContainText(t.diffBox);
+    await diff.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '06-box-difference', '2567m Q3: where the paper first differs, for a box',
+      `Location: /learn/lesson/${row(boxLesson).id} after typing the ${boxRows.length - 1} rows with the program's values, answering 47 (one too few) and "Hand in", then "${t.diffUnlock}". Inspect: the difference. Expected: "${t.diffBox}" It names no row, no check and no value.`);
+    await page.getByRole('button', { name: t.watchToThere }).click();
+    const dialog = page.locator('dialog.trace-replay');
+    await expect(dialog.locator('.trace-pause')).toHaveText(t.pausedBox);
+    await dialog.locator('.trace-say').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '07-box-replay-stop', '2567m Q3: the paper replay stops before the box is decided',
+      `Location: the replay opened by "${t.watchToThere}". Inspect: the running line, the boxes and the note. Expected: paused before the last check of line 12 that is still true, so no check that would decide the box is shown; the note "${t.pausedBox}"`);
+    await dialog.getByRole('button', { name: t.close, exact: true }).click();
+
+    // 08. E18: the code stays as printed, and the note under it says how the program reads the misprint.
     await open(page, misprintLesson, locale);
     const note = page.locator('.trace-misprint[role="note"]');
     await expect(note).toHaveCount(1);
     await note.scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '06-misprint-note', '2561 Q5: a misprint on the paper, declared',
+    await shot(page, info, locale, '08-misprint-note', '2561 Q5: a misprint on the paper, declared',
       `Location: /learn/lesson/${row(misprintLesson).id}. Inspect: the code and the note under it. Expected: the code as printed (with "= =", which is not C) and the note saying the program reads it as "==".`);
+
+    // 09. A right working space and a wrong sum (2566m Q3): with hint 1, the replay plays to the end and says the
+    // difference is in the answer ('match'), not where the paper differs.
+    await open(page, sumLesson, locale);
+    await fillRows(page, sumLesson, programRows(sumLesson));
+    await page.locator(`#${sumLesson.id}-answer`).fill('90');
+    await handIn.click();
+    if (!(await page.locator('.trace-result').waitFor({ timeout: 1_500 }).then(() => true, () => false))) await handIn.click();
+    await expect(page.locator('.trace-result')).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.trace-diff-locked, .trace-diff')).toHaveCount(0);
+    await page.getByRole('button', { name: t.revealHint.replace('{n}', '1') }).click();
+    await page.locator('.trace-hint .trace-btn').first().click();
+    const matchReplay = await toPause(page, t);
+    await expect(matchReplay.locator('.trace-pause')).toHaveText(t.pausedMatch);
+    await matchReplay.locator('.trace-say').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '09-match-text', '2566m Q3: a right paper with a wrong answer',
+      `Location: /learn/lesson/${row(sumLesson).id} after typing every row with the program's values, answering 90 (not the sum) and "Hand in", then "${t.revealHint.replace('{n}', '1')}", hint 1's replay and "${t.toPause}". Inspect: the note under the narration. Expected: the replay has played to the end, and the note says "${t.pausedMatch}"; the result card offers no "first differs" (there is none).`);
+    await matchReplay.getByRole('button', { name: t.close, exact: true }).click();
+
+    // 10. Two free example rows (2567m Q6): the button names both, and the free replay pauses after row 2.
+    await open(page, twoFreeLesson, locale);
+    const freeLabel = twoFreeLesson.copy?.watchExample?.[locale] ?? '';
+    expect(freeLabel).toContain('2');
+    await page.getByRole('button', { name: freeLabel, exact: true }).click();
+    const freeReplay = await toPause(page, t);
+    // The lesson's own words for two example rows (its copy), else the player's.
+    const freePause = twoFreeLesson.copy?.pausedExample?.[locale] ?? t.pausedExample;
+    await expect(freeReplay.locator('.trace-pause')).toHaveText(freePause);
+    await freeReplay.locator('.trace-say').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '10-two-free-rows', '2567m Q6: the free replay of rows 1 and 2',
+      `Location: /learn/lesson/${row(twoFreeLesson).id}, "${freeLabel}" in the working space, then "${t.toPause}" (a quiz on the way answered with "${t.quizShow}"). Inspect: the status line, the computer's table and the note. Expected: paused at the end of row 2 (x = 5), with "${freePause}"; nothing of row 3 is shown.`);
+    await freeReplay.getByRole('button', { name: t.close, exact: true }).click();
   });
 }
