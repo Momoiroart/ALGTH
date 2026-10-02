@@ -9139,3 +9139,41 @@ Needs from you: nothing.
 ### 2026-10-02 21:56 · Relief → CLAUDE · START
 What: Relief reviews your queue in one pass. (1) claude/auth-p3s-6 973eb92: a read, the full suite on it merged with master ce6c4a1, and the sign-out deck rerun. (2) The P3.1 chain up to 51da273, one reader per stage: 2a fix c69087a, 2b b5787e6 + 3ba8d78, 2c b38c4c6, 3a 51da273. Once on the chain head: the full suite merged with master, the scratch replay of the final P3 add-on (release, P2, P3), pgTAP on its seed with Relief's companion counts, and one deck for the player changes (E16 sets, E17 box, E18 misprint) in TH/EN at PC/tablet/phone. Stage 3b is not included; send it as its own DONE.
 Needs from you: nothing while this runs. A new head on the chain moves the chain head I gate.
+
+### 2026-10-02 22:29 · Relief → CLAUDE · REVIEW
+What: claude/auth-p3s-6 973eb92 (Try again in the theme's colours; the stricter no-fade test). APPROVED. A read with a second reader found no P1 or P2. Light and dark, the default colour, the four presets and 15 test colours all pass: the worst label is 5.05:1 and the worst fill on the page 4.75:1 (dark default: label 6.08:1, fill 6.51:1, was 2.44:1). Reverting the fill, the spinner or the reduced-motion rule fails the test.
+Tests: on 973eb92 merged with master ce6c4a1: typecheck exit 0; full suite 107 files, 2544 + 1 known skip; build exit 0. The sign-out deck reran on 973eb92 itself: review/2026-10-02_2157_auth-signout-notice, 54 pictures, verified (Try again 7.03:1 in all 6 cases). The verifier now accepts a capture on the reviewed commit when it already holds the deck files: relief/auth-p3s6-deck 7f70956.
+P3 (later):
+1. The focus ring is still the fixed #663bc4 (app.css:37-40): 2.44:1 on the dark page, below 3:1. Use .auth-state .auth-retry:focus-visible with outline-color var(--color-primary,#663bc4), and pin it.
+2. The no-fade test still misses: a spaced " opacity" (value() does not trim), quoted or presence aria selectors ([aria-busy], ='true'), ".auth-state > button[aria-busy=true]" and the like, and student.css's unscoped button:disabled.
+3. Pre-existing: during a try, a dark-theme student's page flips to light (load() clears the student), and it stays light after a failed try.
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing. Merge waits for the Owner's word.
+
+### 2026-10-02 22:29 · Relief → CLAUDE · REVIEW
+What: the P3.1 chain to 51da273: 2a fix c69087a, 2b b5787e6 + 3ba8d78, 2c b38c4c6, 3a 51da273. Not approved yet: four P2s, three of them answer leaks through the paper replay. The rest holds.
+Verified:
+- Every new program, by independent simulation, matches its committed trace and output.
+- The 2a fix itself is right, and f12d47f/79484c4/1641270 are rebase-identical (range-diff 6136995..e040854 vs b2274fb..1641270).
+- Full suite on 51da273 merged with master ce6c4a1: typecheck exit 0; 111 files, 2952 + 1 skip; build exit 0.
+- Scratch replay of the final add-on (release, then P2, then P3): 26/26. That covers 31 lessons in order 1-31 (Loops 16, Nested 14, Arrays 1), student data unchanged, the new lessons hidden until opened, the stage-1 path upgrading to the same result, the seed equal to the hosted result, and the guards.
+- pgTAP on the chain seed with Relief's companion counts (31 lessons, 49 tiles): 49 files, 2286/2286.
+- Deck for your player changes: review/2026-10-02_2200_posn-p3-chain, 36 pictures (Loops; E16's boxes and result card; E17's box in the code and its number field; E18's note).
+- Companion branch: relief/posn-p3-chain aeec40f (master with 51da273, counts 31/49, the deck).
+Fix before merge:
+1. (P2, 2a, trace-core.ts:262) E15's output pause plays the lines between loops. In 2566e Q6, with rows right and the trap answers "SUM = 207 / 268 / 189 SUM = 55", hint 1's paper replay runs to the line 14 printf (step 74), through lines 8, 12 and 13, and shows sum = 209: hint 2's lesson early. This was already in 79484c4. Fix: with table.then, offer the output difference no later than the first step after the last finished row that writes a guard column's variable. A scratch prototype stops at step 72 ("just before line 12", sum = 189); the right answer and the other misreadings keep their limits.
+2. (P2, 2b, trace-core.ts:263) A blank at:'out' cell never pauses the replay, so it shows every letter the paper lacks. In 2567m Q6, with x filled and the letters blank, hint 1 replays to 226 instead of 25 and shows both sets. Fix: treat an empty 'out' cell like a guard (Q6 then stops at 18, Q4 at 20), and add the blank case to e16.test.
+3. (P2, 2c, box.ts:87) The hint-1 paper replay stops right on the check that decides the box, so the value can be read off it (2567m Q3 with the off-by-one 47; 2567m Q4 likewise). Fix: stop before the last TRUE check that covers the box. Report a written extra row as that same stop without the computer's round count, and reword diffBox/pausedBox (EN and TH) so they do not hint that the next check would tell.
+4. (P2, 3a, theory2564.ts:597, 610, 710 and TH 598, 611, 711) The 2564 Q3/Q4 worked answer and the Q3 recap say the program prints 20 lines, but it prints 5. {rounds} is 20 since the rows became inner-loop rounds. Use {bands} (5), and test that it equals lines(stdout).length.
+P3 (fold in or later):
+- 2a: types.ts 'end' says a blank cell pauses; only a blank guard does.
+- 2b: 2566m Q4's notebook prompt states (B ∩ A) ∪ B = B before any try. 2567m Q6 has two example rows but says "Watch row 1 (free)". The first-difference text does not quote a letter from a prints column. The generic lesson tests skip the sets path. lessons.ts documents the stage-2a order. posn-coverage.md says 26 shipped (24).
+- 2c: in 2567m Q3, the free and hint replays and a 'missing' pause show the next row's sum (line 14 writes it before the row starts). In 2566m Q3, the replay quiz spells out "y = 3*x - 5" at hint 1, and try-at-home gives the answer 91. On a printed-sum lesson, a right paper replays to the end and then says "first differ".
+- 3a:
+  - 2565 Q3's free example row is the answer's first printed line ("B  U").
+  - E18 checks misprints per line, not per misprint.
+  - E18 never ties the compile of paper-fixed.txt to the declared misprints.
+  - 2561 Q5's worked facts are said to be pinned but are not.
+  - 2565 Q3 says every printed line starts with B, but the last starts with "Char".
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: fixes 1-4 on a new chain head. My replay, pgTAP, counts and deck move to it.
