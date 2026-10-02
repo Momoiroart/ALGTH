@@ -131,10 +131,27 @@ export function matrixLines(matrix: readonly (readonly (string | number)[])[]): 
 }
 
 /**
- * Lesson-data problems with a product answer, against the compiled run (empty = fine): each line must print a grid of
- * whole numbers, and the two must multiply.
+ * Where Enter in a product's box (row r, column c, of rows × columns) goes: along the row, then to the next row's first
+ * box, and from the last box to the hand-in button, like the working space (Relief's 00:23 P3). Ids as AnswerBox makes them.
  */
-export function productProblems(answer: ProductAnswer, trace: Pick<CompiledTrace, 'steps'>): string[] {
-  try { productOf(answer, trace); } catch (error) { return [(error as Error).message]; }
-  return [];
+export function matrixNext(id: string, r: number, c: number, rows: number, columns: number): string {
+  if (c + 1 < columns) return `${id}-answer-${r}-${c + 1}`;
+  return r + 1 < rows ? `${id}-answer-${r + 1}-0` : `${id}-hand-in`;
+}
+/** The widest product whose boxes fit a 390 px phone side by side (each box is at least the touch target). */
+export const MAX_PRODUCT_COLUMNS = 4;
+/**
+ * Lesson-data problems with a product answer, against the compiled run (empty = fine): each line must print a grid of
+ * whole numbers, and the two must multiply. The product must fit a phone (MAX_PRODUCT_COLUMNS), and a lesson that gives
+ * its boxes the number pad (answerInput 'numeric') must have no cell below 0: the pad has no minus key (Relief's 00:23 P3).
+ */
+export function productProblems(answer: ProductAnswer, trace: Pick<CompiledTrace, 'steps'>, answerInput?: 'numeric' | 'text'): string[] {
+  let product: number[][];
+  try { product = productOf(answer, trace); } catch (error) { return [(error as Error).message]; }
+  const problems: string[] = [];
+  const columns = product[0]?.length ?? 0;
+  if (columns > MAX_PRODUCT_COLUMNS) problems.push(`the product is ${columns} columns wide: more than ${MAX_PRODUCT_COLUMNS} do not fit a phone`);
+  const below = product.flat().filter(value => value < 0);
+  if (answerInput === 'numeric' && below.length) problems.push(`the product has a cell below 0 (${below[0]}), but answerInput 'numeric' gives a number pad with no minus key`);
+  return problems;
 }

@@ -20,8 +20,8 @@ export const traceCopy = {
     answerTitle: 'Answer box', answerLabel: 'What does the program print?', answerHelp: 'Write exactly what it prints: every number and space, one line for each printed line.',
     showSpaces: 'Show spaces', checkerReads: 'The checker reads:',
     markSummary: 'How it’s marked: {points}',
-    markScheme: '{points} when every printed line is exactly right. Spaces at the start or end of a line don’t count (our practice rule). Like the real paper, only the answer box is marked; the working space is for you.',
-    markSchemeExact: '{points} when every printed line is exactly right. In this question the spaces at the start of a line count; spaces at the end of a line don’t (our practice rule). Like the real paper, only the answer box is marked; the working space is for you.',
+    markScheme: '{points} when every printed line is exactly right. Spaces at the start or end of each line don’t count (our practice rule). Like the real paper, only the answer box is marked; the working space is for you.',
+    markSchemeExact: '{points} when every printed line is exactly right. In this question the spaces at the start of each line count; spaces at the end of each line don’t (our practice rule). Like the real paper, only the answer box is marked; the working space is for you.',
     handIn: 'Hand in my answer', handingIn: 'Checking…', writeFirst: 'Write your answer in the answer box first.', changedSince: 'Changed since you handed in',
     saveError: 'Your answer was checked, but the result could not be saved. Hand in again to retry.',
     resultTitle: 'Hand-in {n}:', notYet: 'Not yet: the program prints something different.', exact: 'Exactly right!', score: '{got} of {points}',
@@ -56,7 +56,7 @@ export const traceCopy = {
     lampLoopTrue: '{filled} is true: pass {round} of this loop runs', lampLoopFalse: '{filled} is false: this loop ends',
     lampIfTrue: '{filled} is true: {then}', lampIfFalse: '{filled} is false: {then}', lampIfFalseElse: '{filled} is false: {then}, {else}',
     lampCheckTrue: '{filled} is true', lampCheckFalse: '{filled} is false',
-    letterCell: 'a letter', quizLetterHelp: "Type the letter, with or without quotes (' ').",
+    letterCell: 'letter', quizLetterHelp: "Type the letter, with or without quotes (' ').",
     screen: 'Screen', nothingPrinted: '(nothing printed yet)', yours: 'yours {mine}', firstDifference: 'First difference',
     pausedPaper: 'Paused here: this is where your paper and the computer first differ. Fix it and hand in again.',
     // The handed-in paper has no difference and played to the end (Reason 'match'): the slip is in the answer.
@@ -74,7 +74,7 @@ export const traceCopy = {
     source: 'Source', loading: 'Opening the practice sheet…', loadError: 'The practice sheet could not open. Reload the page to try again.',
     hintN: 'Hint {n}', confirmPractiseYes: 'Clear and practise', showFewerLines: 'Show fewer lines', stepDone: 'done',
     // E2 sparse cells (TraceColumn.sparse): a line that did not run in a round leaves its box blank.
-    didNotRun: 'did not run', sparseCell: 'may be blank', sparseHelp: 'Some boxes in the table may stay blank: when a column’s line does not run in that row, leave its box blank or write a dash (-).',
+    didNotRun: 'did not run', sparseCell: 'may be blank', sparseHelp: 'Some boxes in the table may stay blank: when the line of their column does not run in that row, leave them blank or mark them with -.',
     // A long computer's table in the worked answer (over 40 rows) shows its first and last rows until the learner opens it.
     showAllRows: 'Show all {n} rows', showFewerRows: 'Show fewer rows',
     // E13 exit columns (at: 'exit'): the value when an inner loop's check is false. {code} is the check, as printed.
@@ -279,7 +279,7 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     diffWrong: 'Row {round}, column “{column}”: your paper says {mine}. The replay stops just before line {line}.',
     diffEmpty: 'Row {round}, column “{column}” is empty on your paper. The replay stops just before line {line}.',
     diffMissing: 'Your paper has {rows} rows. The replay stops after your last row, just before line {line}. What happens next?',
-    diffExtra: 'Your paper has a row the computer never makes (row {round}). Look again at the check on line {line}.',
+    diffExtra: 'Your paper has an extra row, row {round}, which the computer never makes. Look again at the check on line {line}.',
     diffBlank: 'Your working space is empty after the example. Fill it in row by row and hand in again: the replay then stops where your paper and the computer first differ.',
     watchRound: 'Watch up to the end of row {round}', nextRound: 'Next row', sliderText: 'Step {n}, line {line}, row {round}',
     roundNow: 'Row {round} · {var} = {value}', pausedExample: 'The free replay covers the example row. Hint 1 opens more.',

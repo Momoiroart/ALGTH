@@ -42,6 +42,15 @@ export const isCharVar = (trace: CompiledTrace, name: string) => trace.steps.som
 /** The keyboard for a working-space column: its own setting, else text for a char variable, else numeric. */
 export const columnInput = (trace: CompiledTrace, column: TraceColumn): 'numeric' | 'text' =>
   column.input ?? (column.at === 'out' || isCharVar(trace, column.var) ? 'text' : 'numeric');
+/**
+ * The keyboard for each working-space column (columnInput), but when a number in the computer's table is below 0 every
+ * number column without its own setting takes the text keyboard: a phone's number pad has no minus key, and a text
+ * keyboard on that column alone would say it goes below 0 (Relief's 00:23 P3: 2566m Q1's a, 2564 Q4's i, 2566e Q6's sum).
+ */
+export function columnInputs(trace: CompiledTrace, rounds: Rounds, table: TraceTable): ('numeric' | 'text')[] {
+  const negative = rounds.rows.some(round => Object.values(round.cells).some(cell => /^-\d/.test(cell.value)));
+  return table.columns.map(column => (negative && !column.input ? 'text' : columnInput(trace, column)));
+}
 
 /** Every variable after each step: states[i] is the memory right AFTER steps[i] ran. */
 export function states(trace: CompiledTrace): State[] {
@@ -113,8 +122,8 @@ export const holds = (column: TraceColumn, round: Round) => !column.loops || col
  * printf("%c  ",ch1)) shows its value in memory from the step that wrote it, which may be in the row before (2567m Q6's
  * ch1 = ch1+1 after the print), so its cell pauses at the first step of that value's run up to the print, looking back
  * no further than the column's last print (Relief's 23:52 P2 2). When the value is known (the column's last print
- * printed it too, or the code states it: char ch2 = 'Z';, which the code shows from the start), it pauses at the print,
- * or before a step that writes the value again on the way there, whose narration would say it.
+ * printed it too, or a declaration states it: char ch2 = 'Z';, which the code shows from the start), it pauses at the
+ * print, or before a step that writes the value again on the way there, whose narration would say it.
  */
 export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: string[]): Rounds {
   const all = states(trace); const rows: Round[] = []; let exit: Rounds['exit'] = null; let current: Round | null = null;
@@ -125,10 +134,11 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
   const lastWrite = (name: string, upTo: number) => { for (let i = upTo; i >= 0; i--) if (trace.steps[i].set?.[name]) return i; return -1; };
   // E16: the step of each at: 'out' column's last print in a row so far; a printed variable's value counts from there.
   const lastPrint: Record<string, number> = {};
-  // The step writes a value the code states: name = 'Z' or name = 5, in a declaration or an assignment.
+  // The step is a declaration that gives the variable a value the code states: char ch2 = 'Z'; or int m = 5;. Not an
+  // assignment: whether m = 0; runs in a pass is for the learner to trace (2566m Q1's line 17).
   const statesLiteral = (at: number, name: string) => {
     const step = trace.steps[at];
-    if (!step?.set?.[name]) return false;
+    if (step?.kind !== 'decl' || !step.set?.[name]) return false;
     const text = (code[step.line - 1] ?? '').slice(step.hl[0], step.hl[1]);
     return new RegExp(`(?:^|\\W)${name}\\s*=\\s*(?:'(?:[^'\\\\]|\\\\.)'|-?\\d+)\\s*(?:[,;]|$)`).test(text);
   };

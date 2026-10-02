@@ -82,7 +82,7 @@ export const posn2566mq7: TraceLesson = {
     diffMissing: c('Your paper has {rows} rows. The replay stops after your last row, just before line {line}. What happens next?', 'ในกระดาษมี {rows} แถว รีเพลย์จะหยุดหลังแถวสุดท้ายในกระดาษ ก่อนบรรทัด {line} ต่อจากนั้นจะเกิดอะไรขึ้น?'),
     // An extra row pauses at rounds.exit, the false if-check at x = 99 ({line} = 6). The likely extra row is x = 105,
     // from misreading the loop bound, so the text points at x<100 on line 4.
-    diffExtra: c('Your paper has a row the computer never makes (row {round}). The replay stops before line {line}: look again at x<100 on line 4.',
+    diffExtra: c('Your paper has an extra row, row {round}, which the computer never makes. The replay stops before line {line}: look again at x<100 on line 4.',
       'ในกระดาษมีแถวที่คอมพิวเตอร์ไม่ได้ทำ (แถวที่ {round}) รีเพลย์จะหยุดก่อนบรรทัด {line} ลองดู x<100 ในบรรทัด 4 อีกครั้ง'),
     diffBlank: c('Your working space is empty after the example. Fill it in row by row and hand in again: the replay then stops where your paper and the computer first differ.',
       'พื้นที่ทดยังว่างหลังแถวตัวอย่าง ลองเขียนทีละแถวแล้วส่งอีกครั้ง รีเพลย์จะหยุดตรงจุดแรกที่กระดาษต่างจากคอมพิวเตอร์'),
@@ -594,37 +594,38 @@ export const posn2566mq1: TraceLesson = {
     { line: 7, hl: 'm > 9', role: 'if', then: 8 }, { line: 16, hl: 'm > 5', role: 'if', then: 17 },
   ],
   copy: {
-    workingHelp: c('Optional, like the spare space on the paper. One row for each pass of the inner loops: section A’s (line 5), then section B’s (line 14). Write a and b as the pass starts, then the number its printf prints.',
-      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนหนึ่งครั้งของลูปใน: ของส่วน A (บรรทัด 5) แล้วต่อด้วยของส่วน B (บรรทัด 14) เขียนค่า a และ b ตอนเริ่มการวน แล้วตามด้วยตัวเลขที่ printf พิมพ์'),
+    // The default E15 rule for a column of one loop is kept (Relief's 00:23 P3).
+    workingHelp: c('Optional, like the spare space on the paper. One row for each pass of the inner loops: section A’s (line 5), then section B’s (line 14). Write a and b as the pass starts, then the number its printf prints. A column marked for one loop is filled only in that loop’s rows; leave it blank in the others.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนหนึ่งครั้งของลูปใน: ของส่วน A (บรรทัด 5) แล้วต่อด้วยของส่วน B (บรรทัด 14) เขียนค่า a และ b ตอนเริ่มการวน แล้วตามด้วยตัวเลขที่ printf พิมพ์ คอลัมน์ที่ระบุลูปไว้ให้เขียนเฉพาะในแถวของลูปนั้น ส่วนแถวอื่นเว้นว่างไว้'),
     workingCaption: c('Working space: one row for each number lines 9 and 18 print', 'พื้นที่ทด: หนึ่งแถวต่อตัวเลขหนึ่งตัวที่บรรทัด 9 และ 18 พิมพ์'),
   },
   quiz: [],
   hints: [
-    c('Section A (lines 3–12) runs a = 0 to 3 and, for each a, b = 1 to 4, printing m = a+b; line 7 is never true, since a+b is at most 7. Section B (lines 13–21) runs a = -1 to 2 the same way, and line 16 makes m 0 when a+b is more than 5. Each printf("\\n") ends a row, so A and B are 4 rows of 4 numbers.',
+    c('Section A (lines 3–12) runs a = 0 to 3 and, for each a, b = 1 to 4, printing m = a+b; line 7 is never true, since a+b is at most 7. Section B (lines 13–21) runs a = -1 to 2 the same way, and line 16 makes m 0 when a+b is more than 5. Each printf("\\n") ends one row, so A and B are 4 rows of 4 numbers.',
       'ส่วน A (บรรทัด 3–12) วน a = 0 ถึง 3 และสำหรับ a แต่ละค่า วน b = 1 ถึง 4 แล้วพิมพ์ m = a+b โดยบรรทัด 7 ไม่เคยเป็นจริง เพราะ a+b มากที่สุดคือ 7 ส่วน B (บรรทัด 13–21) วน a = -1 ถึง 2 แบบเดียวกัน และบรรทัด 16 ทำให้ m เป็น 0 เมื่อ a+b มากกว่า 5 คำสั่ง printf("\\n") แต่ละครั้งจบหนึ่งแถว A และ B จึงมี 4 แถว แถวละ 4 ตัวเลข'),
-    c('Each cell of AB takes one row of A and one column of B: multiply them number by number and add the four products. Row 1, column 1 uses A’s first row and B’s first column. Work one row of AB at a time, and write each cell down before the next.',
+    c('Each cell of AB takes one row of A and one column of B: multiply them number by number and add the four products. Row 1, column 1 uses A’s first row and B’s first column. Work through AB row by row, and write each cell down before the next.',
       '{learner}ลองหาสมาชิกแต่ละตัวของ A × B จากแถวหนึ่งของ A กับหลักหนึ่งของ B โดยคูณทีละคู่แล้วบวกผลคูณทั้งสี่ สมาชิกแถวที่ 1 หลักที่ 1 ใช้แถวแรกของ A กับหลักแรกของ B ทำทีละแถว และจดแต่ละช่องไว้ก่อนทำช่องถัดไป'),
   ],
   // The rows and cells typed here are pinned to the trace in lessons.test.ts; {row1} … {row4} are E20's product rows.
   worked: c(
-    'Section A prints A: a = 0 to 3 make its rows and b = 1 to 4 its columns, each cell m = a+b (line 7 is never true: a+b is at most 7). Section B prints B the same way from a = -1, and line 16 makes its last cell 0, since 2+4 is more than 5. Each cell of AB is a row of A times a column of B, number by number, added up: row 1, column 1 is 1×0 + 2×1 + 3×2 + 4×3 = 20, and row 1, column 4 is 1×3 + 2×4 + 3×5 + 4×0 = 26. The four rows of AB are {row1}; {row2}; {row3}; and {row4}.',
+    'Section A prints A: a = 0 to 3 make its rows and b = 1 to 4 its columns, each cell m = a+b (line 7 is never true: a+b is at most 7). Section B prints B the same way from a = -1, and line 16 makes its last cell 0, since 2+4 is more than 5. Each cell of AB is one row of A times one column of B, number by number, added up: row 1, column 1 is 1×0 + 2×1 + 3×2 + 4×3 = 20, and row 1, column 4 is 1×3 + 2×4 + 3×5 + 4×0 = 26. The four rows of AB are {row1}; {row2}; {row3}; and {row4}.',
     'ส่วน A พิมพ์เมทริกซ์ A: a = 0 ถึง 3 เป็นแถว และ b = 1 ถึง 4 เป็นหลัก สมาชิกแต่ละตัวคือ m = a+b (บรรทัด 7 ไม่เคยเป็นจริง เพราะ a+b มากที่สุดคือ 7) ส่วน B พิมพ์เมทริกซ์ B แบบเดียวกันโดยเริ่มที่ a = -1 และบรรทัด 16 ทำให้สมาชิกตัวสุดท้ายเป็น 0 เพราะ 2+4 มากกว่า 5 สมาชิกแต่ละตัวของ A × B คือแถวหนึ่งของ A คูณกับหลักหนึ่งของ B ทีละคู่แล้วบวกกัน: แถวที่ 1 หลักที่ 1 คือ 1×0 + 2×1 + 3×2 + 4×3 = 20 และแถวที่ 1 หลักที่ 4 คือ 1×3 + 2×4 + 3×5 + 4×0 = 26 แถวทั้งสี่ของ A × B คือ {row1}; {row2}; {row3}; และ {row4}',
   ),
   habits: [
-    c('A matrix printed by a nested loop: the outer loop makes the rows, the inner loop the columns, and printf("\\n") ends each row.',
+    c('A matrix printed by nested loops: the outer loop makes the rows, the inner loop the columns, and printf("\\n") ends each row.',
       'เมทริกซ์ที่พิมพ์ด้วยลูปซ้อน: ลูปนอกสร้างแถว ลูปในสร้างหลัก และ printf("\\n") จบแต่ละแถว'),
     c('Check an if against the values it can meet: a+b is at most 7 in section A, so m > 9 is never true there.',
       'ตรวจเงื่อนไข if กับค่าที่เป็นไปได้จริง: ในส่วน A ค่า a+b มากที่สุดคือ 7 เงื่อนไข m > 9 จึงไม่เคยเป็นจริง'),
-    c('AB multiplies rows of A by columns of B. BA is a different matrix: keep the order the question asks for.',
+    c('AB multiplies rows of A by columns of B. BA is another matrix: keep the order the question asks for.',
       'A × B คือการคูณแถวของ A กับหลักของ B ส่วน B × A เป็นคนละเมทริกซ์ ให้คูณตามลำดับที่โจทย์ถาม'),
-    c('A 4 × 4 product has 16 cells: work one cell at a time and write each down before the next.', 'ผลคูณขนาด 4 × 4 มี 16 ช่อง ให้หาทีละช่องและจดไว้ก่อนทำช่องถัดไป'),
+    c('A 4 × 4 product has 16 cells: work cell by cell and write each down before the next.', 'ผลคูณขนาด 4 × 4 มี 16 ช่อง ให้หาทีละช่องและจดไว้ก่อนทำช่องถัดไป'),
   ],
   recap: {
     did: c('You traced two nested loops that each print a 4 × 4 matrix, then multiplied the two, checking every printed number against the computer’s recorded trace.',
       'ไล่ลูปซ้อนสองชุดที่แต่ละชุดพิมพ์เมทริกซ์ขนาด 4 × 4 แล้วคูณเมทริกซ์ทั้งสอง โดยตรวจตัวเลขทุกตัวที่พิมพ์กับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
     changed: c('Only one number was changed on the way: line 16 made B’s last cell 0. AB came out with the rows {row1}; {row2}; {row3}; and {row4}.',
       'มีตัวเลขถูกเปลี่ยนเพียงตัวเดียวระหว่างทาง คือบรรทัด 16 ทำให้สมาชิกตัวสุดท้ายของ B เป็น 0 ผลคูณ A × B จึงมีแถวเป็น {row1}; {row2}; {row3}; และ {row4}'),
-    bigIdea: c('Trace the matrices first, then multiply with care: a row of the left matrix times a column of the right one, number by number.',
+    bigIdea: c('Trace the matrices first, then multiply with care: one row of the left matrix times one column of the right one, number by number.',
       'ไล่หาเมทริกซ์ให้ได้ก่อน แล้วคูณอย่างระวัง: แถวของเมทริกซ์ซ้ายคูณกับหลักของเมทริกซ์ขวาทีละคู่'),
     tryAtHome: c('On paper, work out BA as well and compare it with AB. Ask someone at home to check it with you.', 'บนกระดาษ ลองหา B × A ด้วยแล้วเทียบกับ A × B ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
   },
@@ -632,17 +633,19 @@ export const posn2566mq1: TraceLesson = {
   predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
   narration: {
     // The only decl step is line 3.
-    decl: c('Line 3: int a,b,x,y,m; makes five boxes inside main, none with a value yet; x and y are never used.', 'บรรทัด 3: int a,b,x,y,m; สร้างกล่อง 5 กล่องใน main ยังไม่มีค่าทั้งหมด ส่วน x และ y ไม่ได้ถูกใช้เลย'),
+    decl: c('Line 3: int a,b,x,y,m; makes five boxes inside main, all still empty; x and y are never used.', 'บรรทัด 3: int a,b,x,y,m; สร้างกล่อง 5 กล่องใน main ยังไม่มีค่าทั้งหมด ส่วน x และ y ไม่ได้ถูกใช้เลย'),
   },
   lineNotes: {
     // Thai notes start with a word: a leading symbol or code would run into the line or the sentence before it.
     17: c('Only a = 2 with b = 4 gets here (2+4 is more than 5), so B’s last number is 0.', 'มีเพียง a = 2 กับ b = 4 ที่มาถึงบรรทัดนี้ (2+4 มากกว่า 5) ตัวเลขตัวสุดท้ายของ B จึงเป็น 0'),
   },
   // Each is a row of a wrong product, from MSVC 19.51 builds (scratch, not shipped): BA, the product the other way round
-  // (here AB's columns: A and B are both symmetric), and AB with line 16 read as m >= 5, which makes all three cells of B
-  // that reach 5 or more 0, not just the 6.
+  // (here AB's columns: A and B are both symmetric); AB with line 16 read as m >= 5, which makes all three cells of B
+  // that reach 5 or more 0, not just the 6; and AB without line 16, B's last cell left at 6, the likeliest slip
+  // (Relief's 00:23 P3).
   // Starting section B at a = 0 leaves B 3 rows, so there is no product to forbid.
-  forbidden: ['20 26 32 38', '30 40 50 60', '40 54 68 82', '26 38 50 62', '20 30 20 11', '26 40 29 18', '32 50 38 25', '38 60 47 32'],
+  forbidden: ['20 26 32 38', '30 40 50 60', '40 54 68 82', '26 38 50 62', '20 30 20 11', '26 40 29 18', '32 50 38 25', '38 60 47 32',
+    '20 30 40 50', '26 40 54 68', '32 50 68 86', '38 60 82 104'],
   starter: serializeWorksheet(emptyWorksheet(q1Table)),
   trace: () => import('../traces/posn-2566m-q1.trace.json').then(module => module.default as CompiledTrace),
 };

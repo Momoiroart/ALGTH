@@ -18,9 +18,10 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintRounds, mine, worke
 }) {
   const { id, t, lesson, locale, trace } = ctx; const locked = hints < 2;
   // A multi-line or exact-spacing output is also shown as printed (a sentence would collapse its rows and spaces);
-  // in exact mode each space is a ·, so the spaces that count can be counted.
+  // in exact mode each space is a ·, so the spaces that count can be counted. E20: not for a product, whose worked
+  // answer shows the printed grids under their names (A, B) anyway (Relief's 00:23 P3).
   const printed = lines(trace.stdout, lesson.spacing); const exact = lesson.spacing === 'exact';
-  const screen = printed.length > 1 || exact ? printed.map(line => (exact ? line.replace(/ /g, '·') : line)).join('\n') : '';
+  const screen = lesson.answer?.kind !== 'product' && (printed.length > 1 || exact) ? printed.map(line => (exact ? line.replace(/ /g, '·') : line)).join('\n') : '';
   // E16: each named set and each part's set, from the run ("A = {H, K, N}", "4.1 A ∩ B = {Q}").
   const answer = lesson.answer;
   const sets = answer?.kind === 'sets' ? [

@@ -227,14 +227,14 @@ describe('E4: a char column or quiz takes a letter', () => {
     expect(columnInput(trace, { ...table.columns[1], input: 'numeric' })).toBe('numeric');
     expect(columnInput(trace, { ...table.columns[2], input: 'text' })).toBe('text');
   });
-  it('working-space cells: text keyboard for ch, numeric for the rest; the ch header says "a letter"', () => {
+  it('working-space cells: text keyboard for ch, numeric for the rest; the ch header says "letter"', () => {
     const html = render();
     expect(tag(html, 'fixture-roles-r1-c1')).toMatch(/inputmode="text"/i);
     for (const col of [0, 2, 3]) expect(tag(html, `fixture-roles-r1-c${col}`)).toMatch(/inputmode="numeric"/i);
     expect(tag(html, 'fixture-roles-r1-c1')).toMatch(/autocapitalize="off"/i);
     const head = html.match(/<th[^>]*id="fixture-roles-col-1"[^>]*>[\s\S]*?<\/th>/)?.[0] ?? '';
-    expect(head).toContain(', at the start of the round, a letter</span>');
-    expect(head).toContain('<small class="trace-col-kind">a letter</small>');
+    expect(head).toContain(', at the start of the round, letter</span>');
+    expect(head).toContain('<small class="trace-col-kind">letter</small>');
     expect(html.match(/trace-col-kind/g)?.length).toBe(1);
     expect(render({ locale: 'th' })).toContain('<small class="trace-col-kind">ตัวอักษร</small>');
   });

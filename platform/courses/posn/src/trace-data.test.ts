@@ -86,7 +86,7 @@ for (const lesson of traceLessons) {
       }
     });
     if (answer?.kind === 'grid' || answer?.kind === 'product') it('E19/E20: every part is answered from the printed grids (gridProblems, productProblems), and each printed cell sits in a row with its at: \'out\' column', () => {
-      expect(answer.kind === 'grid' ? gridProblems(answer, trace) : productProblems(answer, trace)).toEqual([]);
+      expect(answer.kind === 'grid' ? gridProblems(answer, trace) : productProblems(answer, trace, lesson.answerInput)).toEqual([]);
       // Each print with a cell in it comes from an 'out' column's line, and sits in a row holding that column's cell, so a
       // wrong or blank cell stops the replay before it is printed (the rows' new lines print no cell).
       const outs = lesson.table.columns.filter(column => column.at === 'out');

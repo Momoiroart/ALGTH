@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { buildTrace, lf, readEvidence } from '../scripts/trace-build.ts';
 import { copyFor } from './components/shared.ts';
 import { conditionProblems } from './conditions.ts';
-import { matrixCells, matrixLines, matrixText, multiply, printedGridOf, productOf, productProblems } from './grid.ts';
+import { matrixCells, matrixLines, matrixNext, matrixText, multiply, printedGridOf, productOf, productProblems } from './grid.ts';
 import { answerChecks, answerFacts } from './sets.ts';
 import { checkLabel, TracePlayground } from './TracePlayground.tsx';
 import { emptyWorksheet, lessonLines, serializeWorksheet } from './trace-core.ts';
@@ -93,6 +93,16 @@ describe('E20 the grid one line prints, and the product', () => {
     expect(productProblems({ ...answer, right: { line: 6, name: 'A' } }, trace)).toEqual(['a product needs rows of 2 on the left, not 3/3, and rows of one length on the right']);
     const letters = { steps: [out(1, 'A \n'), out(2, '1 \n')] };
     expect(productProblems({ ...answer, left: { line: 1, name: 'A' }, right: { line: 2, name: 'B' } }, letters)).toEqual(['grid cell "A" is not a whole number']);
+    // The fixture's BA (3 by 3) has cells below 0: fine with the text keyboard, refused with the number pad, which has no
+    // minus key (Relief's 00:23 P3).
+    const ba: ProductAnswer = { ...answer, left: { line: 11, name: 'B' }, right: { line: 6, name: 'A' } };
+    expect(productOf(ba, trace).flat().some(value => value < 0)).toBe(true);
+    expect(productProblems(ba, trace, 'text')).toEqual([]);
+    expect(productProblems(ba, trace, 'numeric')[0]).toMatch(/^the product has a cell below 0 \(-\d+\), but answerInput 'numeric' gives a number pad with no minus key$/);
+    expect(productProblems(answer, trace, 'numeric')).toEqual([]);
+    // Five columns would overflow a phone: refused (one row of 1 times a row of five).
+    const wide = { steps: [out(1, '1 \n'), out(2, '1 2 3 4 5 \n')] };
+    expect(productProblems({ ...answer, left: { line: 1, name: 'A' }, right: { line: 2, name: 'B' } }, wide)).toEqual(['the product is 5 columns wide: more than 4 do not fit a phone']);
   });
   it('the answer box holds one line per row, its cells split by commas (an empty box keeps its place)', () => {
     expect(matrixCells('14,2\n28,4', 2, 2)).toEqual([['14', '2'], ['28', '4']]);
@@ -143,8 +153,14 @@ describe('E20 the player (SSR)', () => {
       [`${id}-answer`, 'text', 'AB, row 1, column 1'], [`${id}-answer-0-1`, 'text', 'AB, row 1, column 2'],
       [`${id}-answer-1-0`, 'text', 'AB, row 2, column 1'], [`${id}-answer-1-1`, 'text', 'AB, row 2, column 2'],
     ]);
-    // A lesson whose matrices cannot hold a minus number asks for a number pad.
-    expect(render({}, { ...lesson, answerInput: 'numeric' })).toContain('inputMode="numeric"');
+    // A lesson whose product holds no number below 0 may ask for a number pad: every answer box has it (the working
+    // space is not counted). Enter moves on box by box, and the last box's key says Done (Relief's 00:23 P3).
+    const pad = render({}, { ...lesson, answerInput: 'numeric' }).match(/<section class="trace-answer"[\s\S]*?<\/section>/)?.[0] ?? '';
+    expect([...pad.matchAll(/<input id="[^"]+"[^>]*inputMode="(\w+)"/g)].map(match => match[1])).toEqual(['numeric', 'numeric', 'numeric', 'numeric']);
+    expect([...box.matchAll(/<input id="[^"]+"[^>]*enterKeyHint="(\w+)"/g)].map(match => match[1])).toEqual(['next', 'next', 'next', 'done']);
+    expect(box).toContain(`id="${id}-hand-in"`);
+    // Where Enter goes from each box of a 2 × 2 product: along the row, the next row, then the hand-in button.
+    expect([[0, 0], [0, 1], [1, 0], [1, 1]].map(([r, c]) => matrixNext(id, r, c, 2, 2))).toEqual([`${id}-answer-0-1`, `${id}-answer-1-0`, `${id}-answer-1-1`, `${id}-hand-in`]);
     expect(box).not.toContain('<textarea');
     expect(text(box)).not.toContain('Show spaces');
     expect(text(box)).toContain('when every row is right');
@@ -167,6 +183,8 @@ describe('E20 the player (SSR)', () => {
     const figures = [...worked.matchAll(/<figure>[\s\S]*?<figcaption>([\s\S]*?)<\/figcaption>[\s\S]*?<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(match => [text(match[1]), text(match[2])]);
     expect(figures).toEqual([['A', '1 2 3\n2 4 6'], ['B', '1 -1\n2  0\n3  1'], ['AB', '14 2\n28 4']]);
     expect(text(worked)).toContain('The rows of AB are 14 2 and 28 4.');
+    // The printed lines are not shown again as one screen block: the figures show A and B (Relief's 00:23 P3).
+    expect(worked).not.toContain(`id="${id}-worked-screen"`);
   });
   it('Thai: the product is named as the question writes it, and no Latin word is outside code', () => {
     const page = render({ locale: 'th', initialHints: 2, initialAnswerRevealed: true });

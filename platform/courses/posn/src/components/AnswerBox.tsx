@@ -6,7 +6,7 @@
 import { useCallback, useState, type RefObject } from 'react';
 import { Send } from 'lucide-react';
 import { gridPartName } from '../copy.ts';
-import { matrixCells, matrixText, productGrids } from '../grid.ts';
+import { matrixCells, matrixNext, matrixText, productGrids } from '../grid.ts';
 import { answerParts, readSet, setText } from '../sets.ts';
 import { fill, lines } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
@@ -81,11 +81,14 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
                 <tr key={r}>
                   {row.map((cell, c) => {
                     const box = r || c ? `${id}-answer-${r}-${c}` : `${id}-answer`;
+                    // Enter moves on like the working space (matrixNext); the last box's key says Done.
+                    const last = r === cells.length - 1 && c === row.length - 1; const next = matrixNext(id, r, c, cells.length, row.length);
                     return (
                       <td key={c}>
                         <input id={box} ref={r || c ? undefined : attach} value={cell} maxLength={8} translate="no" spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off"
-                          inputMode={lesson.answerInput === 'numeric' ? 'numeric' : 'text'} aria-label={fill(t.matrixCell, { name: productName, row: r + 1, column: c + 1 })}
+                          inputMode={lesson.answerInput === 'numeric' ? 'numeric' : 'text'} enterKeyHint={last ? 'done' : 'next'} aria-label={fill(t.matrixCell, { name: productName, row: r + 1, column: c + 1 })}
                           aria-invalid={notice === 'empty' ? true : undefined}
+                          onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); document.getElementById(next)?.focus(); } }}
                           onChange={event => onAnswer(matrixText(cells.map((old, i) => (i === r ? old.map((value, j) => (j === c ? event.target.value.replace(/[\s,]+/g, '') : value)) : old))))}/>
                       </td>
                     );
@@ -124,7 +127,7 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
       </div>
       {printed && spaces && <p className="trace-preview">{t.checkerReads} <code translate="no" lang="en" dir="ltr">{read || t.emptyAnswer}</code></p>}
       <div className="trace-row">
-        <button type="button" className="trace-btn" data-primary="" aria-disabled={saving || undefined} onClick={() => onHandIn()}>
+        <button type="button" id={`${id}-hand-in`} className="trace-btn" data-primary="" aria-disabled={saving || undefined} onClick={() => onHandIn()}>
           <Send size={18} aria-hidden="true"/>{saving ? t.handingIn : t.handIn}
         </button>
         {changed && <span className="trace-chip">{t.changedSince}</span>}
