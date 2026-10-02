@@ -347,14 +347,16 @@ for (const locale of ['th', 'en'] as const) test(`sign-in and opening failures: 
     title: `${language}: the password is accepted, but the account cannot be opened`,
     check: `Location: the same form submitted again; the sign-in is accepted, but the reads of the person's profile and roles get no answer. Inspect: the line under the form. Expected: “${copy.network}” under the form (before 9ea3352 the button went back to “${copy.signIn}” with no message). ${failureScope}` });
   await page.unroute(isSpaceRead);
-  // This tab holds a session now: sign out through the app before the next step. (The form keeps the last attempt's
-  // line after that Sign out, so a fresh /login follows before the sign-in page is checked; recorded as a P3.)
+  // This tab holds a session now: sign out through the app before the next step. Since a1d17c4 that Sign out also
+  // clears the attempt's line on this same page (Relief's 17:00 P3 #1), so no fresh /login is needed.
   const signedIn = await page.getByRole('button', { name: copy.signOut, exact: true }).isVisible();
   evidence('failure-checks.jsonl', { project: info.project.name, locale, step: '06b-signout-shown', signOutShownOnLogin: signedIn });
-  if (signedIn) await page.getByRole('button', { name: copy.signOut, exact: true }).click();
-  else { await page.reload(); await teacherHome(page, locale); await page.getByRole('button', { name: copy.signOut, exact: true }).click(); }
-  await page.waitForTimeout(1_000);
-  await page.goto('/login');
+  expect(signedIn, 'the half-done sign-in offers Sign out on the sign-in page').toBe(true);
+  await page.getByRole('button', { name: copy.signOut, exact: true }).click();
+  await expect(page.getByRole('button', { name: copy.signOut, exact: true })).toHaveCount(0, { timeout: 15_000 });
+  expect(new URL(page.url()).pathname).toBe('/login');
+  await expect(formError).toHaveCount(0);
+  evidence('failure-checks.jsonl', { project: info.project.name, locale, step: '06b-signout-clears', cleared: true, path: '/login' });
   await signInPage(page, locale);
   expect(await storedSessions(page), 'the half-done sign-in is signed out').toEqual([]);
 
@@ -368,10 +370,22 @@ for (const locale of ['th', 'en'] as const) test(`sign-in and opening failures: 
   const tryAgain = page.getByRole('button', { name: copy.retry, exact: true });
   await expect(tryAgain).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('alert').filter({ hasText: copy.network })).toBeVisible();
-  evidence('failure-checks.jsonl', { project: info.project.name, locale, step: '07a-space-failed', text: copy.network, path: new URL(page.url()).pathname });
+  // a1d17c4 (Relief's 17:00 P3 #2): Try again is the view's one action, in the primary colours; WCAG text contrast.
+  const retryContrast = await tryAgain.evaluate((button) => {
+    const channels = (value: string) => (value.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+    const luminance = (rgb: number[]) => {
+      const [r, g, b] = rgb.map(v => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const style = getComputedStyle(button);
+    const [light, dark] = [luminance(channels(style.color)), luminance(channels(style.backgroundColor))].sort((a, b) => b - a);
+    return Math.round(((light + 0.05) / (dark + 0.05)) * 100) / 100;
+  });
+  expect(retryContrast, 'Try again text contrast').toBeGreaterThanOrEqual(4.5);
+  evidence('failure-checks.jsonl', { project: info.project.name, locale, step: '07a-space-failed', text: copy.network, path: new URL(page.url()).pathname, retryContrast });
   await capture(page, info, { id: `07a-space-failed-${locale}`, fullPage: false,
     title: `${language}: the teacher's space could not be opened`,
-    check: `Location: teacher signed in, then the page reloaded while the profile and role reads get no answer. Inspect: the message and the button in the page's centre. Expected: “${copy.network}” and the button “${copy.retry}”. ${failureScope}` });
+    check: `Location: teacher signed in, then the page reloaded while the profile and role reads get no answer. Inspect: the message and the button in the page's centre. Expected: “${copy.network}” and the button “${copy.retry}” in the primary colours, white on purple (measured text contrast ${retryContrast}:1, at least 4.5:1 required). ${failureScope}` });
 
   // 07b. A failed Try again, pressed with the keyboard: the button keeps the focus, and the failure is said anew.
   guard.phase = '07b a failed Try again';
