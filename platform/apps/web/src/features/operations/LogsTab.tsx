@@ -4,18 +4,43 @@ import { Link, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { formatBangkok } from './domain';
-import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
+import { friendlyError, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
 import { attendanceRows, reportableSessions, reportComments, hasNoPayTemplate, urgentClassError, reportDisplayStatus } from './reportModel';
 import { addReportSelection, reportSelection } from './reportSelectionModel';
 import { SessionCalendar } from './SessionCalendar';
-import { reportEndState, useReportEnd } from './reportEnd';
+import { reportEndError, reportEndState, useReportEnd } from './reportEnd';
+import { ExtraWithdrawal } from './ExtraWithdrawal';
+import { canWithdrawExtra } from './extraWithdrawalModel';
+import { payReportHref } from './payRecoveryModel';
 import { urgentStart, urgentRpc, nextExtraTime, type UrgentPurpose } from './urgentScheduling';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import './reports.css';
 
-type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
+type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
+
+/** Keep the server's end-time refusal beside the action, in the acting role's language. */
+function useReportAction(run: Run, action: 'submit' | 'approve') {
+  const auth = useAuth();
+  const copy = useOpsCopy();
+  const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
+  const [error, setError] = useState('');
+  const errorElement = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (error) errorElement.current?.focus(); }, [error]);
+  async function perform(fn: Parameters<Run>[0]) {
+    setError('');
+    let failure = copy.saveError;
+    const ok = await run(async () => {
+      const result = await fn();
+      if (result.error) failure = reportEndError(result.error, action, reportCopy) ?? friendlyError(result.error, copy);
+      return result;
+    }, undefined, { showFailureMessage: false });
+    if (!ok) setError(failure);
+    return ok;
+  }
+  return { perform, error, errorElement };
+}
 
 export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
   const auth = useAuth();
@@ -101,8 +126,17 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
               <button type="button" className="report-custom-open" onClick={() => { setCustomPurpose('report'); setCustomOpen(true); }}>{reportCopy.customOpen}</button>
             </div>
           </div>
-          {extraCreated && <p role="status" className="report-notice">{reportCopy.extraScheduled} {formatBangkok(extraCreated.starts_at, auth.locale)}{' '}
-            <Link to={admin ? '/admin/calendar' : '/teach/calendar'}>{reportCopy.extraViewCalendar}</Link></p>}
+          {extraCreated && <div className="report-notice">
+            <p role="status">{reportCopy.extraScheduled} {formatBangkok(extraCreated.starts_at, auth.locale)}{' '}
+              <Link to={admin ? '/admin/calendar' : '/teach/calendar'}>{reportCopy.extraViewCalendar}</Link></p>
+            <ExtraWithdrawal key={extraCreated.id} sessionId={extraCreated.id} copy={reportCopy} run={run}
+              available={canWithdrawExtra(data.sessions.find(s => s.id === extraCreated.id) ?? extraCreated, me, teacher,
+                data.teaching_logs.find(l => l.session_id === extraCreated.id && ['submitted', 'approved'].includes(l.status))?.status ?? null)}
+              onWithdrawn={() => setExtraCreated(null)} onRefresh={() => {
+                void queryClient.invalidateQueries({ queryKey: ['calendar'] });
+                void queryClient.invalidateQueries({ queryKey: ['calendar-metadata'] });
+              }} />
+          </div>}
           <div className="report-workspace">
             <section aria-label={reportCopy.selectDays} className="report-days">
               <h2>{reportCopy.selectDays}</h2>
@@ -126,8 +160,8 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
             </section>
           </div>
           <DayChoiceDialog day={dayChoice} sessions={sessionsByDay.get(dayChoice) ?? []} pickedIds={pickedIds} title={title}
-            locale={auth.locale} copy={reportCopy} unscheduledLabel={reportCopy.unscheduled} onClose={() => setDayChoice('')} onAdd={ids => { addPicked(ids); setDayChoice(''); }} />
-          <CustomClassDialog key={customPurpose} purpose={customPurpose} open={customOpen} classes={currentClasses} sessions={data.sessions} rooms={data.rooms.filter(r => r.active)} defaultClass={selectedClass} defaultDay={selectedDate} copy={reportCopy} run={run}
+            locale={auth.locale} copy={reportCopy} unscheduledLabel={reportCopy.plannedExtra} onClose={() => setDayChoice('')} onAdd={ids => { addPicked(ids); setDayChoice(''); }} />
+          <CustomClassDialog key={customPurpose} purpose={customPurpose} open={customOpen} classes={customPurpose === 'schedule' ? currentClasses.filter(c => c.status === 'active') : currentClasses} sessions={data.sessions} rooms={data.rooms.filter(r => r.active)} defaultClass={selectedClass} defaultDay={selectedDate} copy={reportCopy} run={run}
             onClose={() => setCustomOpen(false)} onCreated={session => {
               if (customPurpose === 'schedule') {
                 setCustomOpen(false); setExtraCreated(session);
@@ -148,7 +182,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
               return (
                 <li key={l.id} data-status={reportDisplayStatus(l, s)}>
                   <div>
-                    <strong>{s ? className(s.class_id) : ''}{s?.unscheduled && <span className="report-unscheduled">{reportCopy.unscheduled}</span>}</strong>
+                    <strong>{s ? className(s.class_id) : ''}{s?.unscheduled && <span className="report-unscheduled">{reportCopy.plannedExtra}</span>}</strong>
                     <span>{s && formatBangkok(s.starts_at, auth.locale)} · {copy.present}: {l.present}/{l.total}</span>
                     {l.review_reason && <span className="ops-flag">{copy.reason}: {l.review_reason}</span>}
                     {reportDisplayStatus(l, s) === 'cancelled-history' && <span className="ops-muted">{reportCopy.cancelledReportHelp}</span>}
@@ -179,23 +213,23 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   const auth = useAuth();
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const classPending = data.classes.some(c => c.id === session.class_id && c.needs_admin_review === true && !c.declined_at);
-  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
-  const canWithdraw = session.unscheduled && session.created_by === auth.session?.user.id && (!existing || existing.status === 'draft' || existing.status === 'rejected');
+  const canWithdraw = canWithdrawExtra(session, auth.session?.user.id, auth.roles.includes('teacher'), existing?.status ?? null);
   const roster = data.class_members.filter((m) => m.org_id === session.org_id && m.class_id === session.class_id && new Date(m.joined_at).getTime() <= new Date(session.ends_at).getTime());
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const [open, setOpen] = useState(initiallyOpen);
   const ids = useId();
   const end = useReportEnd(session.ends_at);
+  const action = useReportAction(run, 'submit');
   const endHelp = end.endsAt === null ? reportCopy.reportEndUnknown : reportCopy.reportEndWait.replace('{time}', formatBangkok(session.ends_at, auth.locale));
   // R10: each pupil's comment, staff-only; the saved one is the starting text.
   const commentOf = (studentId: string) => String(data.attendance.find(a => a.log_id === existing?.id && a.student_id === studentId)?.comment ?? '');
 
   async function save(form: HTMLFormElement, submit: boolean) {
-    if (submit && !reportEndState(session.ends_at).ended) return;
+    if (submit && reportEndState(session.ends_at).endsAt === null) return;
     const f = new FormData(form);
     const attendance = attendanceRows(roster, f);
     const lessons = String(f.get('lessons') || '').split(/[,\s]+/).map((x) => x.trim()).filter(Boolean);
-    await run(async () => {
+    await action.perform(async () => {
       const saved = await rpc('save_teaching_log', {
         p_session: session.id, p_lessons: lessons, p_attendance: attendance, p_guests: Number(f.get('guests') || 0),
         p_note: String(f.get('note') || ''), p_english: f.get('english') === 'on', p_is_ta: f.get('ta') === 'on',
@@ -207,7 +241,7 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
 
   return (
     <details className="ops-panel" data-session-id={session.id} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>{copy.writeLog}: {title}{existing ? ` · ${copy.logStatus[existing.status as keyof typeof copy.logStatus]}` : ''}{session.unscheduled && <span className="report-unscheduled">{reportCopy.unscheduled}</span>}</summary>
+      <summary>{copy.writeLog}: {title}{existing ? ` · ${copy.logStatus[existing.status as keyof typeof copy.logStatus]}` : ''}{session.unscheduled && <span className="report-unscheduled">{reportCopy.plannedExtra}</span>}</summary>
       {classPending && <p className="report-notice report-class-pending"><strong>{reportCopy.classPending}</strong> · {reportCopy.classPendingHelp}</p>}
       {existing?.review_reason && <p className="ops-flag">{copy.reason}: {existing.review_reason}</p>}
       <form key={existing?.updated_at ?? 'new'} onSubmit={(e) => { e.preventDefault(); void save(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'submit'); }}>
@@ -233,15 +267,13 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
         <label className="ops-field">{copy.note}<textarea name="note" rows={3} maxLength={4000} defaultValue={existing?.note} /></label>
         <div className="ops-toolbar">
           <button name="action" value="draft">{copy.saveDraft}</button>
-          <button name="action" value="submit" className="primary" disabled={!end.ended} aria-describedby={!end.ended ? `${ids}-end-help` : undefined}>{copy.submit}</button>
+          <button name="action" value="submit" className="primary" disabled={end.endsAt === null} aria-describedby={!end.ended ? `${ids}-end-help` : undefined}>{copy.submit}</button>
           {!end.ended && <p id={`${ids}-end-help`} className="report-notice report-end-wait" role="status">{endHelp}</p>}
           {onRemove && <button type="button" className="report-remove" onClick={onRemove}>{removeLabel}</button>}
-          {canWithdraw && <button type="button" className="report-withdraw" onClick={() => {
-            if (!confirmWithdraw) { setConfirmWithdraw(true); return; }
-            void run(() => rpc('withdraw_unscheduled_session', { p_id: session.id }));
-          }}>{confirmWithdraw ? reportCopy.withdrawConfirm : reportCopy.withdraw}</button>}
         </div>
+        {action.error && <p ref={action.errorElement} className="ops-flag" role="alert" tabIndex={-1}>{action.error}</p>}
       </form>
+      <ExtraWithdrawal sessionId={session.id} available={canWithdraw} copy={reportCopy} run={run} />
     </details>
   );
 }
@@ -251,6 +283,7 @@ export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: R
   const copy = useOpsCopy();
   const s = data.sessions.find((x) => x.id === log.session_id);
   const end = useReportEnd(s?.ends_at);
+  const action = useReportAction(run, 'approve');
   const endId = useId();
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const evidence = useQuery({
@@ -264,7 +297,7 @@ export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: R
   return (
     <article className="ops-review">
       <header>
-        <strong>{s ? data.classes.find((c) => c.id === s.class_id)?.name : ''}{s?.unscheduled && <span className="report-unscheduled">{reportCopy.unscheduled}</span>}</strong>
+        <strong>{s ? data.classes.find((c) => c.id === s.class_id)?.name : ''}{s?.unscheduled && <span className="report-unscheduled">{reportCopy.plannedExtra}</span>}</strong>
         <span>{s && formatBangkok(s.starts_at, auth.locale)} · {data.profiles.find((p) => p.id === log.author_id)?.display_name}</span>
       </header>
       {s && data.classes.some(c => c.id === s.class_id && c.needs_admin_review === true && !c.declined_at) && <p className="report-notice report-class-pending">{reportCopy.classPending}{' '}<Link to={`/admin/classes?class=${s.class_id}`}>{reportCopy.confirmOrDeclineClass}</Link></p>}
@@ -280,15 +313,17 @@ export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: R
         {evidence.isError && <button type="button" onClick={() => void evidence.refetch()}>{reportCopy.retryEvidence}</button>}
       </div>
       <div className="ops-toolbar">
-        {s && hasNoPayTemplate(s) && <p className="report-notice report-no-pay">{reportCopy.customNoPay}</p>}
-        {!end.ended && <p id={endId} className="report-notice report-end-wait" role="status">{end.endsAt === null ? reportCopy.reportEndUnknown : reportCopy.reportEndWait.replace('{time}', formatBangkok(s!.ends_at, auth.locale))}</p>}
-        <button className="primary" type="button" disabled={!end.ended} aria-describedby={!end.ended ? endId : undefined}
-          onClick={() => { if (reportEndState(s?.ends_at).ended) void run(() => rpc('review_teaching_log', { p_log: log.id, p_approve: true })); }}>{copy.approve}</button>
+        {s && hasNoPayTemplate(s) && <p className="report-notice report-no-pay">{reportCopy.reviewNoPayCourse}{' '}
+          <Link to={payReportHref(log, s)}>{reportCopy.setPayCourse}</Link></p>}
+        {!end.ended && <p id={endId} className="report-notice report-end-wait" role="status">{end.endsAt === null ? reportCopy.reviewEndUnknown : reportCopy.reviewEndWait.replace('{time}', formatBangkok(s!.ends_at, auth.locale))}</p>}
+        <button className="primary" type="button" disabled={end.endsAt === null} aria-describedby={!end.ended ? endId : undefined}
+          onClick={() => { if (reportEndState(s?.ends_at).endsAt !== null) void action.perform(() => rpc('review_teaching_log', { p_log: log.id, p_approve: true })); }}>{copy.approve}</button>
         <button type="button" onClick={() => {
           const reason = window.prompt(copy.rejectReason);
           if (reason?.trim()) void run(() => rpc('review_teaching_log', { p_log: log.id, p_approve: false, p_reason: reason.trim() }));
         }}>{copy.reject}</button>
       </div>
+      {action.error && <p ref={action.errorElement} className="ops-flag" role="alert" tabIndex={-1}>{action.error}</p>}
     </article>
   );
 }

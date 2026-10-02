@@ -29,6 +29,8 @@ export function PayRecalculationDialog({ logId, context, locale, run, onClose }:
 }) {
   const copy = locale === 'en' ? payCorrectionEn : payCorrectionTh;
   const dialog = useRef<HTMLDialogElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
   const reasonInput = useRef<HTMLTextAreaElement>(null);
   const errorRegion = useRef<HTMLParagraphElement>(null);
   const locked = useRef(false);
@@ -39,7 +41,14 @@ export function PayRecalculationDialog({ logId, context, locale, run, onClose }:
   const [invalid, setInvalid] = useState(false);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
-  useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal(); }, []);
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node || node.open) return;
+    // Capture before showModal moves focus. Strict Mode's second effect keeps the same trigger.
+    returnFocus.current = document.activeElement as HTMLElement | null;
+    node.showModal();
+    title.current?.focus();
+  }, []);
   useEffect(() => {
     if (!error || busy) return;
     const frame = requestAnimationFrame(() => errorRegion.current?.focus());
@@ -62,8 +71,11 @@ export function PayRecalculationDialog({ logId, context, locale, run, onClose }:
   }, [logId, attempt, copy]);
 
   return <dialog ref={dialog} className="calendar-dialog pay-correction" aria-labelledby="pay-correction-title"
-    aria-describedby="pay-correction-help" onClose={onClose} onCancel={event => { if (locked.current) event.preventDefault(); }}>
-    <h2 id="pay-correction-title" tabIndex={-1} autoFocus>{copy.title}</h2><p>{context}</p>
+    aria-describedby="pay-correction-help" onClose={() => {
+      if (returnFocus.current?.isConnected) returnFocus.current.focus();
+      onClose();
+    }} onCancel={event => { if (locked.current) event.preventDefault(); }}>
+    <h2 ref={title} id="pay-correction-title" tabIndex={-1}>{copy.title}</h2><p>{context}</p>
     <p id="pay-correction-help" className="ops-muted">{copy.help}</p>
     {loading && <p role="status">{copy.loading}</p>}
     {error && <p ref={errorRegion} tabIndex={-1} role="alert" className="ops-field-error">{error}</p>}
@@ -85,7 +97,7 @@ export function PayRecalculationDialog({ logId, context, locale, run, onClose }:
             failure = result.error; return result;
           } catch (caught) { failure = caught; throw caught; }
         }, copy.saved, { showFailureMessage: false, reloadOnFailure: true });
-        if (saved) onClose();
+        if (saved) dialog.current?.close();
         else { setPreview(null); setError(correctionError(failure, copy, true)); }
       } catch (caught) { setPreview(null); setError(correctionError(caught, copy, true)); }
       finally { locked.current = false; setBusy(false); }
@@ -96,10 +108,10 @@ export function PayRecalculationDialog({ logId, context, locale, run, onClose }:
         onChange={event => { setReason(event.target.value); setInvalid(false); }} />
       <p id="pay-correction-reason-help" className="ops-muted">{copy.reasonHelp}</p>
       {invalid && <p id="pay-correction-invalid" role="alert" className="ops-field-error">{copy.invalidReason}</p>}
-      <div className="ops-toolbar"><button type="button" disabled={busy} onClick={onClose}>{copy.cancel}</button>
+      <div className="ops-toolbar"><button type="button" disabled={busy} onClick={() => { if (!locked.current) dialog.current?.close(); }}>{copy.cancel}</button>
         <button type="submit" disabled={busy} aria-busy={busy}>{busy ? copy.saving : copy.confirm}</button></div>
     </form>}
-    {!preview?.changed && <div className="ops-toolbar"><button type="button" disabled={busy} onClick={onClose}>{copy.close}</button>
+    {!preview?.changed && <div className="ops-toolbar"><button type="button" disabled={busy} onClick={() => { if (!locked.current) dialog.current?.close(); }}>{copy.close}</button>
       {!loading && !preview && error !== copy.closed && error !== copy.denied && <button type="button" disabled={busy} onClick={() => setAttempt(value => value + 1)}>{copy.retry}</button>}</div>}
   </dialog>;
 }

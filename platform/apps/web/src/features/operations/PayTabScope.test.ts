@@ -59,6 +59,40 @@ describe.each(['en', 'th'] as const)('integrated admin pay scope (%s)', locale =
     expect(html.match(/<button[^>]*class="payroll-download"[^>]*>/)?.[0]).toContain('disabled');
     expect(html).not.toContain('name="date"');
   });
+  it.each(['?teacher=a', '?class=samyan'])('hides whole-school close and payout rows for the full-period slice %s', query => {
+    auth.locale = locale;
+    const html = render(query);
+    expect(html).not.toContain('name="date"');
+    const payouts = html.match(/<ul class="ops-sessions">([\s\S]*?)<\/ul>/)?.[1] ?? '';
+    expect(payouts).not.toContain('Synthetic Teacher A');
+  });
+  it('keeps an unresolved-price period open with an explicit reason', () => {
+    auth.locale = locale;
+    const fixture = data();
+    Object.assign(fixture.teaching_logs[0], { payable: false, pay_amount: 0, pay_detail: { reasons: ['no-rate'] } });
+    const html = render('', true, fixture);
+    expect(html).not.toContain('name="date"');
+    expect(html).toContain(locale === 'en' ? 'Resolve the unpriced reports before closing this period.' : 'แก้ไขรายงานที่ยังคำนวณค่าแรงไม่ได้ก่อนปิดรอบนี้');
+  });
+  it.each(['draft', 'submitted', 'approved'])('offers pay course assignment for a %s report and opens the linked report group', status => {
+    auth.locale = locale;
+    const fixture = data();
+    fixture.sessions[0].pay_kind = 'regular'; fixture.teaching_logs[0].status = status;
+    const html = render('?class=samyan&report=a', true, fixture);
+    expect(html).toContain('class="pay-course-open"');
+    expect(html).toContain('class="report-group" open=""');
+    expect(html).toContain('id="pay-report-a" tabindex="-1"');
+  });
+  it.each(['self-author', 'self-teacher', 'imported', 'cancelled', 'IL'])('does not offer course assignment for %s', kind => {
+    auth.locale = locale;
+    const fixture = data(); fixture.sessions[0].pay_kind = 'regular';
+    if (kind === 'self-author') fixture.teaching_logs[0].author_id = 'admin';
+    else if (kind === 'self-teacher') fixture.sessions[0].teacher_id = 'admin';
+    else if (kind === 'imported') fixture.teaching_logs[0].status = 'imported';
+    else if (kind === 'cancelled') fixture.sessions[0].status = 'cancelled';
+    else fixture.sessions[0].pay_kind = 'IL';
+    expect(render('', true, fixture)).not.toContain('class="pay-course-open"');
+  });
 });
 
 it('keeps the teacher report list author-scoped even with admin filter parameters in the URL', () => {

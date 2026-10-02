@@ -24,6 +24,15 @@ function render(data: OpsData, locale: 'en' | 'th') {
 }
 afterEach(() => vi.useRealTimers());
 
+it.each(['en', 'th'] as const)('names an unresolved meeting and links directly to its pay report in %s', locale => {
+  const html = render(fixture(true), locale);
+  expect(html).toContain('class="payroll-unpriced-meetings"');
+  expect(html).toContain('Synthetic class');
+  expect(html).toContain('href="/admin/pay?from=2026-10-01&amp;to=2026-10-15&amp;class=class&amp;report=report#pay-report-report"');
+  expect(html).toContain(locale === 'en' ? 'Assign the course for pay, then recalculate.' : 'กำหนดหลักสูตรสำหรับค่าแรง แล้วคำนวณใหม่');
+  expect(html).toContain('10:00');
+});
+
 it.each(['en', 'th'] as const)('uses the exact prepared scope and its extra integrity guards in %s', locale => {
   const data = fixture(false);
   const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');

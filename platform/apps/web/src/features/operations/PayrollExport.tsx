@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import type { OpsData } from './useOps';
-import { bangkokToday, payPeriodFor, downloadText } from './domain';
+import { bangkokToday, payPeriodFor, downloadText, formatBangkok } from './domain';
 import { buildPayrollExport, canDownloadPayroll, payrollCSV, payrollFilename, type PayrollExportResult } from './payrollExportModel';
 import { payrollEn } from '../../i18n/payroll.en';
 import { payrollTh } from '../../i18n/payroll.th';
 import './payroll-export.css';
+import { payReportHref } from './payRecoveryModel';
 
 /** Admin-only caller; data remains the signed-in administrator's RLS-scoped operations read. */
 export function PayrollExport({ data, locale, prepared }: { data: OpsData; locale: 'en' | 'th';
@@ -22,6 +23,12 @@ export function PayrollExport({ data, locale, prepared }: { data: OpsData; local
       <button type="button" className="payroll-download" disabled={!!prepared?.blocked || !canDownloadPayroll(result)} aria-describedby={error ? 'payroll-error' : undefined}
         onClick={() => { if (!prepared?.blocked && canDownloadPayroll(result)) downloadText(prepared?.filename ?? payrollFilename(result), payrollCSV(result), 'text/csv;charset=utf-8'); }}>{copy.download}</button></header>
     <p id="payroll-error" className={error ? 'ops-flag' : undefined} role={error ? 'alert' : undefined}>{error}</p>
+    {!prepared?.blocked && !result.invalidRange && !result.issueCount && result.unpricedReports.length > 0 &&
+      <ul className="payroll-unpriced-meetings" aria-label={copy.unpricedMeetings}>{result.unpricedReports.map(report => <li key={report.reportId}>
+        <a href={payReportHref({ id: report.reportId }, { id: report.sessionId, class_id: report.classId, starts_at: report.startsAt })}>
+          <strong>{report.className || report.classId}</strong><span>{formatBangkok(report.startsAt, locale)}</span>
+        </a><p>{report.missingCourse ? copy.missingCourseHelp : copy.rateHelp}</p>
+      </li>)}</ul>}
     {!prepared && <div className="payroll-export-dates">
       <label htmlFor="payroll-start">{copy.from}<input id="payroll-start" type="date" value={dates.start}
         aria-describedby="payroll-date-help payroll-error" aria-invalid={result.invalidRange || undefined}

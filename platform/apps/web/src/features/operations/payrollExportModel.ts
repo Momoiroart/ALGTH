@@ -7,9 +7,12 @@ export const payrollHeaders = ['period_start', 'period_end', 'payday', 'teaching
   'present', 'total', 'english', 'ta', 'session_status', 'payable', 'amount_thb', 'reasons', 'approved_at'] as const;
 type Cell = string | number | boolean | null;
 type ExportData = Pick<OpsData, 'teaching_logs' | 'sessions' | 'classes' | 'profiles'>;
+export type UnpricedReport = { reportId: string; sessionId: string; classId: string; className: string;
+  startsAt: string; endsAt: string; missingCourse: boolean };
 export type PayrollExportResult = {
   start: string; end: string; period: PayPeriod | null; invalidRange: boolean; issueCount: number;
   rows: Cell[][]; payableCount: number; notPayableCount: number; unpricedCount: number; payableAmount: number;
+  unpricedReports: UnpricedReport[];
 };
 
 /** Bangkok teaching dates, not submission/approval dates. UTC+7 has no daylight-saving change. */
@@ -19,7 +22,7 @@ const timestamp = (value: unknown) => typeof value === 'string' && /(?:Z|[+-]\d{
 /** Read-only projection of approval snapshots. Never looks up rates or recomputes pay. */
 export function buildPayrollExport(data: ExportData, start: string, end: string): PayrollExportResult {
   const result: PayrollExportResult = { start, end, period: null, invalidRange: false, issueCount: 0,
-    rows: [], payableCount: 0, notPayableCount: 0, unpricedCount: 0, payableAmount: 0 };
+    rows: [], payableCount: 0, notPayableCount: 0, unpricedCount: 0, payableAmount: 0, unpricedReports: [] };
   try {
     result.period = payPeriodFor(start);
     payPeriodFor(end); // Validate the actual calendar date, including leap years.
@@ -77,7 +80,12 @@ export function buildPayrollExport(data: ExportData, start: string, end: string)
     else result.notPayableCount++;
     // A report already ineligible for another reason stays unpaid even when a rate exists.
     // Only missing-rate-only snapshots leave an otherwise payable amount unresolved.
-    if (reasons.length === 1 && reasons[0] === 'no-rate') result.unpricedCount++;
+    if (reasons.length === 1 && reasons[0] === 'no-rate') {
+      result.unpricedCount++;
+      result.unpricedReports.push({ reportId: String(log.id), sessionId: String(session!.id), classId: String(session!.class_id),
+        className: String(cls?.name ?? ''), startsAt: session!.starts_at, endsAt: session!.ends_at,
+        missingCourse: session!.pay_kind === 'regular' && (!Array.isArray(session!.course_levels) || session!.course_levels.length === 0) });
+    }
   }
   result.payableAmount = payableCents / 100;
   return result;

@@ -1,8 +1,16 @@
 import { useEffect, useState } from 'react';
+import type { ReportsCopy } from '../../i18n/reports.en';
 
+/** Device-time hint only. Never use ended to veto an action; the RPC checks the real time. */
 export function reportEndState(endsAt: unknown, now = Date.now()): { ended: boolean; endsAt: number | null } {
   const end = typeof endsAt === 'string' ? Date.parse(endsAt) : NaN;
   return { ended: Number.isFinite(end) && Number.isFinite(now) && end <= now, endsAt: Number.isFinite(end) ? end : null };
+}
+
+export function reportEndError(error: unknown, action: 'submit' | 'approve', copy: ReportsCopy): string | null {
+  const known = error as { code?: unknown; message?: unknown } | null;
+  return known?.code === 'P0001' && known.message === 'Session has not ended'
+    ? action === 'submit' ? copy.submitBeforeEnd : copy.approveBeforeEnd : null;
 }
 
 /** Refresh at the boundary and when returning to a suspended tab. The server remains authoritative. */

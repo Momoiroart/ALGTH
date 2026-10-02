@@ -1,0 +1,21 @@
+export const payCourseEn = {
+  action: 'Set course for pay', title: 'Set this meeting’s course for pay',
+  help: 'Choose the course actually taught. This changes the meeting’s pay course only; it does not change lesson access, attendance or an approved amount.',
+  current: 'Recorded courses', none: 'No course selected', courses: 'Courses taught (required)',
+  courseHelp: 'Choose 1–4 courses. Rates still need confirmation and must apply on the teaching date.',
+  next: 'After saving, press Recalculate pay and check the preview to update an approved report.',
+  noOptions: 'No pay courses are available. Close this window and reload the page.',
+  invalidCourses: 'Choose 1–4 available courses, without duplicates.',
+  reason: 'Reason for changing the pay course (required)',
+  reasonHelp: 'Explain the change in 1–500 characters. The old and new courses and your reason are kept in the audit history.',
+  invalidReason: 'Enter a reason using 1–500 characters.',
+  unchanged: 'Choose a different course selection to save a change.',
+  cancel: 'Cancel', close: 'Close', save: 'Save pay course', saving: 'Saving pay course…',
+  saved: 'Pay course saved. For an approved report, press Recalculate pay and check the preview.',
+  failed: 'The save could not be confirmed. Close this window, check the refreshed meeting and reopen before trying again.',
+  denied: 'You cannot change this meeting’s pay course. Another admin must change a meeting you teach or reported yourself.',
+  unavailable: 'This meeting cannot be changed. It may be in a closed or paid period, imported history, or use another pay type.',
+  stale: 'The meeting changed or is busy. Close this window, check the refreshed meeting and reopen before trying again.',
+  invalid: 'The course selection or reason is not valid. Check both fields before saving again.',
+} as const;
+export type PayCourseCopy = { [K in keyof typeof payCourseEn]: string };

@@ -9,7 +9,7 @@ import { reportsTh } from '../../i18n/reports.th';
 import { AuthProvider } from '../auth/AuthProvider';
 import { formatBangkok } from './domain';
 import { LogForm, ReviewCard } from './LogsTab';
-import { reportEndState } from './reportEnd';
+import { reportEndError, reportEndState } from './reportEnd';
 import { friendlyError, type OpsData } from './useOps';
 
 const end = '2026-10-02T05:30:00.000Z';
@@ -90,11 +90,11 @@ describe('teacher report form end boundary', () => {
     existing: { ...report, status: 'draft' }, run: async () => true,
   });
 
-  it.each(locales)('keeps Draft available and explains disabled Submit before the end in $locale', ({ locale, copy, reportCopy }) => {
+  it.each(locales)('keeps Submit available when a slow device clock says the meeting has not ended in $locale', ({ locale, copy, reportCopy }) => {
     const html = render(form(end), locale);
     expect(button(html, copy.saveDraft)).not.toContain('disabled');
     const submit = button(html, copy.submit);
-    expect(submit).toContain('disabled=""');
+    expect(submit).not.toContain('disabled');
     helpIsConnected(html, submit);
     expect(html).toContain(reportCopy.reportEndWait.replace('{time}', formatBangkok(end, locale)));
     expect(html).toContain(locale === 'en' ? '(Bangkok time)' : '(เวลาไทย)');
@@ -127,14 +127,15 @@ describe('admin report review end boundary', () => {
     log: report, data: data(endsAt, missingSession), run: async () => true,
   });
 
-  it.each(locales)('blocks Approve before the end even when evidence matches, keeping Reject available in $locale', ({ locale, copy, reportCopy }) => {
+  it.each(locales)('lets the server decide Approve even when the device clock is before the end in $locale', ({ locale, copy, reportCopy }) => {
     const html = render(card(end), locale);
     expect(html).toContain(copy.evidenceOk);
     const approve = button(html, copy.approve);
-    expect(approve).toContain('disabled=""');
+    expect(approve).not.toContain('disabled');
     helpIsConnected(html, approve);
     expect(button(html, copy.reject)).not.toContain('disabled');
-    expect(html).toContain(reportCopy.reportEndWait.replace('{time}', formatBangkok(end, locale)));
+    expect(html).toContain(reportCopy.reviewEndWait.replace('{time}', formatBangkok(end, locale)));
+    expect(html).not.toContain(locale === 'en' ? 'You can save a draft during class.' : 'ระหว่างคาบบันทึกฉบับร่างได้');
   });
 
   it.each(locales)('enables Approve at the exact end and afterward in $locale', ({ locale, copy, reportCopy }) => {
@@ -143,8 +144,8 @@ describe('admin report review end boundary', () => {
       const html = render(card(end), locale);
       expect(button(html, copy.approve)).not.toContain('disabled');
       expect(button(html, copy.reject)).not.toContain('disabled');
-      expect(html).not.toContain(reportCopy.reportEndUnknown);
-      expect(html).not.toContain(reportCopy.reportEndWait.replace('{time}', formatBangkok(end, locale)));
+      expect(html).not.toContain(reportCopy.reviewEndUnknown);
+      expect(html).not.toContain(reportCopy.reviewEndWait.replace('{time}', formatBangkok(end, locale)));
     }
   });
 
@@ -153,7 +154,7 @@ describe('admin report review end boundary', () => {
       const html = render(card(endsAt, missingSession), locale);
       expect(button(html, copy.approve)).toContain('disabled=""');
       expect(button(html, copy.reject)).not.toContain('disabled');
-      expect(html).toContain(reportCopy.reportEndUnknown);
+      expect(html).toContain(reportCopy.reviewEndUnknown);
     }
   });
 });
@@ -163,4 +164,13 @@ it.each(locales)('maps only the known server refusal to safe end-boundary guidan
   expect(friendlyError({ code: 'P0001', message: 'Unexpected private server text' }, copy)).toBe(copy.saveError);
   expect(friendlyError({ code: '42501', message: 'Session has not ended' }, copy)).toBe(copy.errors.denied);
   expect(friendlyError({ message: 'Session has not ended' }, copy)).toBe(copy.saveError);
+});
+
+it.each(locales)('gives teacher and admin distinct server-refusal guidance in $locale', ({ reportCopy }) => {
+  const error = { code: 'P0001', message: 'Session has not ended', details: 'private row' };
+  expect(reportEndError(error, 'submit', reportCopy)).toBe(reportCopy.submitBeforeEnd);
+  expect(reportEndError(error, 'approve', reportCopy)).toBe(reportCopy.approveBeforeEnd);
+  expect(reportCopy.approveBeforeEnd).not.toBe(reportCopy.submitBeforeEnd);
+  expect(reportEndError({ ...error, code: '42501' }, 'approve', reportCopy)).toBeNull();
+  expect(reportEndError({ ...error, message: 'private unknown message' }, 'approve', reportCopy)).toBeNull();
 });

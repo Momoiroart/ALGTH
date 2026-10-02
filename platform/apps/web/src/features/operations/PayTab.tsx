@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
-import { formatBangkok, bangkokToday } from './domain';
+import { formatBangkok, bangkokToday, COURSE_RATES } from './domain';
 import { rpc, useOpsCopy, type OpsData, type Row, type ActionOptions } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
@@ -18,6 +18,10 @@ import { scopeAdminPay, payScopeOptions, initialPayDates, UNASSIGNED_BRANCH } fr
 import { adminPayEn } from '../../i18n/adminPay.en';
 import { adminPayTh } from '../../i18n/adminPay.th';
 import { payrollFilename } from './payrollExportModel';
+import { payReportId } from './payRecoveryModel';
+import { SessionPayCourseDialog } from './SessionPayCourseDialog';
+import { payCourseEn } from '../../i18n/payCourse.en';
+import { payCourseTh } from '../../i18n/payCourse.th';
 import './reports.css';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
@@ -30,6 +34,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const [searchParams, setSearchParams] = useSearchParams();
   const classFilter = searchParams.get('class') ?? '';
+  const focusedReport = searchParams.get('report') ?? '';
   const setClassFilter = (value: string) => setSearchParams(previous => {
     const next = new URLSearchParams(previous);
     if (value) next.set('class', value); else next.delete('class');
@@ -37,6 +42,8 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
   });
   const [statusFilter, setStatusFilter] = useState('');
   const [correcting, setCorrecting] = useState<{ log: Row; context: string } | null>(null);
+  const [assigningCourse, setAssigningCourse] = useState<{ session: Row; context: string } | null>(null);
+  const courseCopy = auth.locale === 'en' ? payCourseEn : payCourseTh;
   const correctionCopy = auth.locale === 'en' ? payCorrectionEn : payCorrectionTh;
   const adminCopy = auth.locale === 'en' ? adminPayEn : adminPayTh;
   const [defaultDates] = useState(() => initialPayDates(data, classFilter, bangkokToday()));
@@ -66,8 +73,14 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
   const scopeLabel = `${filters.start} – ${filters.end} · ${branchLabel} · ${filters.teacherId ? name(filters.teacherId) || filters.teacherId : adminCopy.allTeachers} · ${filters.classId ? data.classes.find(c => c.id === filters.classId)?.name ?? adminCopy.unavailable : adminCopy.allClasses}`;
   const period = scope?.result.period;
   const wholePeriod = !!period && !invalidScope && filters.start === period.start && filters.end === period.end;
-  const canShowPayouts = wholePeriod && !filters.branch && !filters.classId;
-  const canLock = canShowPayouts && !filters.teacherId;
+  const canShowPayouts = wholePeriod && !filters.branch && !filters.classId && !filters.teacherId;
+  const unpricedPeriod = !!scope && scope.result.unpricedCount > 0;
+  const canLock = canShowPayouts && !unpricedPeriod;
+  useEffect(() => {
+    if (!admin || !focusedReport || invalidScope) return;
+    const report = document.getElementById(payReportId(focusedReport));
+    report?.focus({ preventScroll: true }); report?.scrollIntoView({ block: 'nearest' });
+  }, [admin, focusedReport, invalidScope]);
   const scopeSuffix = [filters.branch, filters.teacherId, filters.classId].filter(Boolean).join('_').replace(/[^\p{L}\p{N}_-]/gu, '-').slice(0, 130);
   const summary = useQuery({
     queryKey: ['pay-summary', auth.session?.user.id, data.teaching_logs.length, data.teaching_logs.map((l) => `${l.id}:${l.status}:${l.updated_at}`).join()],
@@ -108,9 +121,9 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
       </div>}
       {filteredGroups.length === 0 && <p className="ops-muted">{invalidScope ? adminCopy.unavailableTotal : admin ? adminCopy.empty : reportCopy.noReports}</p>}
       <div className="report-groups">
-        {filteredGroups.map(group => <details key={group.id} className="report-group">
+        {filteredGroups.map(group => <details key={group.id} className="report-group" open={group.reports.some(({ log }) => log.id === focusedReport) || undefined}>
           <summary>{group.name || reportCopy.historyClass}<span>{group.reports.length} {reportCopy.reportsCount}</span></summary>
-          {group.reports.map(({ log, session }) => <article className="report-item" key={log.id}>
+          {group.reports.map(({ log, session }) => <article className="report-item" id={payReportId(log.id)} tabIndex={-1} key={log.id}>
             <header><strong>{session ? formatBangkok(session.starts_at, auth.locale) : reportCopy.historyClass}</strong><span className="ops-badge" data-status={reportDisplayStatus(log, session)}>{statusLabels[reportDisplayStatus(log, session)]}</span></header>
             <dl className="report-detail">
               {admin && <div><dt>{reportCopy.author}</dt><dd>{name(log.author_id)}</dd></div>}
@@ -118,6 +131,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
               <div><dt>{copy.lessonsCovered}</dt><dd>{log.lessons?.join(', ') || reportCopy.noLessons}</dd></div>
               {session && <div><dt>{reportCopy.duration}</dt><dd>{Math.round((new Date(session.ends_at).getTime() - new Date(session.starts_at).getTime()) / 60000)}</dd></div>}
               <div><dt>{copy.payKind}</dt><dd>{session ? copy.payKinds[session.pay_kind as keyof typeof copy.payKinds] : reportCopy.historyClass}</dd></div>
+              {session?.pay_kind === 'regular' && <div><dt>{courseCopy.current}</dt><dd>{session.course_levels?.join(', ') || courseCopy.none}</dd></div>}
               {log.submitted_at && <div><dt>{reportCopy.submittedAt}</dt><dd>{formatBangkok(log.submitted_at, auth.locale)}</dd></div>}
               {log.status === 'approved' && log.reviewed_at && <div><dt>{correctionCopy.approvedAt}</dt><dd>{formatBangkok(log.reviewed_at, auth.locale)}</dd></div>}
               <div><dt>{reportCopy.recordedAmount}</dt><dd>{reportDisplayStatus(log, session) === 'cancelled-history' ? reportCopy.cancelledAmount : log.status === 'draft' ? reportCopy.pendingAmount : log.status === 'submitted' ? reportCopy.waiting : log.status === 'rejected' ? reportCopy.changes : log.status === 'imported' ? reportCopy.historyAmount : log.payable ? money.format(Number(log.pay_amount || 0)) : `${copy.notPayable}: ${(log.pay_detail?.reasons ?? []).map((r: string) => copy.reasons[r] ?? r).join(', ')}`}</dd></div>
@@ -125,8 +139,11 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
             {(log.english || log.is_ta) && <p>{[log.english && copy.english, log.is_ta && copy.ta].filter(Boolean).join(' / ')}</p>}
             <p className="ops-muted">{copy.note}: {log.note || reportCopy.noNote}</p>
             {log.review_reason && <p className="ops-flag">{copy.reason}: {log.review_reason}</p>}
+            {admin && session?.pay_kind === 'regular' && session.status === 'scheduled' && log.status !== 'imported'
+              && log.author_id !== auth.session?.user.id && session.teacher_id !== auth.session?.user.id && <button type="button" className="pay-course-open"
+              onClick={event => { event.currentTarget.focus(); setAssigningCourse({ session, context: `${group.name} · ${name(log.author_id)} · ${formatBangkok(session.starts_at, auth.locale)}` }); }}>{courseCopy.action}</button>}
             {admin && log.status === 'approved' && session && log.author_id !== auth.session?.user.id && <button type="button" className="pay-correction-open"
-              onClick={() => setCorrecting({ log, context: `${group.name} · ${name(log.author_id)} · ${formatBangkok(session.starts_at, auth.locale)}` })}>{correctionCopy.action}</button>}
+              onClick={event => { event.currentTarget.focus(); setCorrecting({ log, context: `${group.name} · ${name(log.author_id)} · ${formatBangkok(session.starts_at, auth.locale)}` }); }}>{correctionCopy.action}</button>}
             {admin && data.audit_log.some(a => a.action === 'teaching_log.pay_recalculated' && a.entity_id === log.id) && <details className="pay-correction-history">
               <summary>{correctionCopy.history}</summary><p className="ops-muted">{correctionCopy.auditNote}</p>
               <ol>{data.audit_log.filter(a => a.action === 'teaching_log.pay_recalculated' && a.entity_id === log.id).map(a => <li key={a.id}>
@@ -144,6 +161,9 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
 
       {admin && correcting && <PayRecalculationDialog key={correcting.log.id} logId={correcting.log.id} context={correcting.context}
         locale={auth.locale} run={run} onClose={() => setCorrecting(null)} />}
+      {admin && assigningCourse && <SessionPayCourseDialog key={assigningCourse.session.id} sessionId={assigningCourse.session.id}
+        courseLevels={assigningCourse.session.course_levels ?? []} availableLevels={Object.keys(COURSE_RATES)} context={assigningCourse.context}
+        locale={auth.locale} run={run} onClose={() => setAssigningCourse(null)} />}
 
       <h2>{copy.rates}</h2>
       <div className="ops-scroll" tabIndex={0} role="region" aria-label={copy.rates}>
@@ -163,7 +183,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
       {admin && (
         <>
           {/* 7.6: hidden while the school's pay-lock switch is off (shadow pay); the server refuses locks then anyway. */}
-          {payLocksShown(data.ops_settings) && !canLock && <p className="ops-muted">{adminCopy.lockScope}</p>}
+          {payLocksShown(data.ops_settings) && !canLock && <p className={unpricedPeriod ? 'ops-flag' : 'ops-muted'}>{unpricedPeriod ? adminCopy.lockUnpriced : adminCopy.lockScope}</p>}
           {payLocksShown(data.ops_settings) && canLock && <details className="ops-panel">
             <summary>{copy.lockPeriod}</summary>
             <form className="ops-inline" onSubmit={(e) => {

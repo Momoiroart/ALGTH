@@ -9,7 +9,10 @@ export const payrollEn = {
   empty: 'No approved reports in these teaching dates. Nothing to export.',
   issues: '{count} approved reports are repeated or have missing or invalid meeting/payment data. Reload and check them before exporting.',
   unpricedBlocked: '{count} approved reports had no confirmed rate when approved. Export is blocked. Open Reports by class below and check the recorded reasons.',
-  snapshot: 'Recorded amounts and eligibility are kept as approved. Not-payable amounts are excluded from the total; check their reasons before payroll.',
+  unpricedMeetings: 'Meetings blocking this export',
+  missingCourseHelp: 'Assign the course for pay, then recalculate.',
+  rateHelp: 'Check the course and confirmed rate for the teaching date, then recalculate.',
+  snapshot: 'Uses recorded approved amounts, including audited recalculations. Not-payable amounts are excluded from the total; check their reasons before payroll.',
   shadow: 'Export does not lock a period or confirm payment.',
   handling: 'Save in the Owner-approved payroll folder. Send only by the approved channel; delete the file after the period closes.',
 } as const;

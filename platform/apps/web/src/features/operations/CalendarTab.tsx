@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
+import { reportsEn } from '../../i18n/reports.en';
+import { reportsTh } from '../../i18n/reports.th';
+import { ExtraWithdrawal } from './ExtraWithdrawal';
+import { canWithdrawExtra } from './extraWithdrawalModel';
 import { SessionCalendar } from './SessionCalendar';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
@@ -52,10 +56,12 @@ export function MeetingTeacherSelect({ profiles, roles, teacherId, label, paused
 
 export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthChange, selectedDate: controlledDate, onSelectDate, unavailableText, mutationsDisabled = false, onStaleDialogClosed }: CalendarTabProps) {
   const auth = useAuth();
+  const queryClient = useQueryClient();
   const location = useLocation();
   const copy = useOpsCopy();
   const now = Date.now();
   const calendarCopy = auth.locale === 'en' ? calendarEn : calendarTh;
+  const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const denseCopy = auth.locale === 'en' ? denseCalendarEn : denseCalendarTh;
   const [localMonth, setLocalMonth] = useState(() => bangkokMonth(now));
   const [localDate, setLocalDate] = useState(() => bangkokDay(now));
@@ -174,7 +180,9 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
       </div>
       <dialog ref={dialog} className="calendar-dialog" aria-labelledby="calendar-session-title" onClose={() => setSelectedId(null)}>
         {selected && <>
-          <header><div><small>{calendarCopy.details}</small><h2 id="calendar-session-title">{className(selected.class_id)}</h2></div><button type="button" autoFocus onClick={() => dialog.current?.close()}>{calendarCopy.close}</button></header>
+          <header><div><small>{calendarCopy.details}</small><h2 id="calendar-session-title">{className(selected.class_id)}</h2>
+            {selected.unscheduled && <span className="ops-badge">{reportCopy.plannedExtra}</span>}
+          </div><button type="button" autoFocus onClick={() => dialog.current?.close()}>{calendarCopy.close}</button></header>
           <dl>
             <dt>{denseCopy.classId}</dt><dd>{selected.class_id}</dd>
             <dt>{copy.when}</dt><dd>{formatBangkok(selected.starts_at, auth.locale)} – {formatBangkok(selected.ends_at, auth.locale)}</dd>
@@ -192,6 +200,19 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           {dialogError && <p ref={dialogErrorElement} tabIndex={-1} role="alert" className="ops-flag">{dialogError}</p>}
           {minePanel === 'checking' && <p role="status" className="ops-muted">{calendarCopy.checkingReports}</p>}
           {minePanel === 'retry' && <div role="alert" className="ops-flag"><p>{calendarCopy.moveMineCheckError}</p><button type="button" onClick={() => void reportStatus.refetch()}>{copy.retry}</button></div>}
+          {selected.unscheduled && selected.created_by === auth.session?.user.id && auth.roles.includes('teacher') && selected.status === 'scheduled' && <>
+            {!unavailableText && !admin && minePanel !== 'checking' && minePanel !== 'retry' && freshReport(reportStatus) === undefined &&
+              (reportStatus.isError && !reportStatus.isFetching
+                ? <div role="alert" className="ops-flag"><p>{reportCopy.withdrawCheckError}</p><button type="button" onClick={() => void reportStatus.refetch()}>{copy.retry}</button></div>
+                : <p role="status" className="ops-muted">{reportCopy.withdrawChecking}</p>)}
+            <ExtraWithdrawal key={selected.id} sessionId={selected.id} copy={reportCopy} run={run} disabled={mutationsDisabled}
+              available={!unavailableText && canWithdrawExtra(selected, auth.session?.user.id, auth.roles.includes('teacher'), freshReport(reportStatus))}
+              onWithdrawn={() => dialog.current?.close()} onRefresh={() => {
+                void reportStatus.refetch();
+                void queryClient.invalidateQueries({ queryKey: ['calendar'] });
+                void queryClient.invalidateQueries({ queryKey: ['calendar-metadata'] });
+              }} />
+          </>}
           {minePanel === 'move' && <fieldset disabled={mutationsDisabled} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.moveMine}</summary>
               <p className="ops-muted">{calendarCopy.moveMineHelp}</p>

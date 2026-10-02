@@ -28,6 +28,13 @@ const paidFixture = () => ({ ...metadata,
 });
 
 describe('payroll export of approval snapshots', () => {
+  it('identifies each selected unresolved report without including history or another period', () => {
+    const data = fixture();
+    data.sessions.find(row => row.id === 'unpriced')!.course_levels = [];
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result).toHaveProperty('unpricedReports', [{ reportId: 'unpriced', sessionId: 'unpriced', classId: 'class',
+      className: '=Synthetic,"course"', startsAt: '2026-10-15T16:30:00Z', endsAt: '2026-10-15T18:00:00Z', missingCourse: true }]);
+  });
   it('uses inclusive Bangkok teaching dates and approved status, not approval date or current rates', () => {
     const data = fixture(), before = JSON.stringify(data);
     const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');

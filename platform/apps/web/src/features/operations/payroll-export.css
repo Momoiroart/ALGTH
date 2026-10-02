@@ -14,5 +14,9 @@
 .payroll-export p{line-height:1.6}.payroll-export #payroll-date-help{margin:12px 0 0}.payroll-export #payroll-error:empty{display:none}
 .payroll-export :focus-visible{outline:3px solid var(--color-primary);outline-offset:3px}
 .payroll-export .payroll-download:not(:disabled):active{filter:brightness(.9)}
+.payroll-unpriced-meetings{list-style:none;margin:12px 0;padding:0;display:grid;gap:12px}
+.payroll-unpriced-meetings li{padding:12px;border:1px solid var(--color-border);border-radius:12px;min-width:0}
+.payroll-unpriced-meetings a{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:44px;line-height:1.6;color:var(--color-primary);overflow-wrap:anywhere}
+.payroll-unpriced-meetings p{margin:4px 0 0;color:var(--color-muted)}
 @media(max-width:800px){.payroll-export-dates{grid-template-columns:repeat(2,minmax(0,1fr))}.payroll-period{grid-column:1/-1}}
 @media(max-width:540px){.payroll-export{padding:16px}.payroll-export header{align-items:stretch}.payroll-download{width:100%}.payroll-export-dates{grid-template-columns:minmax(0,1fr);gap:12px}.payroll-export-summary{grid-template-columns:minmax(0,1fr)}.payroll-export-summary>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px}.payroll-export-summary dd{margin:0}.payroll-period{grid-column:auto}}
