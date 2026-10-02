@@ -49,6 +49,8 @@ describe('operation classification and payload privacy', () => {
     expect(value).toEqual({ kind: 'table', key: 'classes', offset: 500, limit: 500 });
     expect(JSON.stringify(value)).not.toContain(canary);
     expect(descriptor('audit_log')).toEqual({ kind: 'table', key: 'audit_log', offset: 0, limit: 200 });
+    expect(descriptor('pay_periods', `select=*&order=org_id.asc,start_date.asc&org_id=eq.${canary}`))
+      .toEqual({ kind: 'table', key: 'pay_periods', offset: 0, limit: 500 });
     expect(classifyOperation({ url: `${base}rpc/get_teaching_context`, method: 'POST' })).toEqual({ kind: 'rpc', key: 'get_teaching_context', offset: 0, limit: 0 });
     expect(classifyOperation({ url: `${base}rpc/my_pay_summary`, method: 'POST' })).toEqual({ kind: 'rpc', key: 'my_pay_summary', offset: 0, limit: 0 });
   });
@@ -69,8 +71,8 @@ describe('operation classification and payload privacy', () => {
       `${base}classes?select=*&limit=0`, `${base}classes?select=*&offset=1.5`, `${base}classes?select=*&limit=500&limit=500`,
       `${base}classes?select=*&select=*`, `${base}classes?select=*&offset=9007199254740992`, `${base}unknown?select=*`])
       expect(classifyOperation({ url, method: 'GET' })).toBeNull();
-    for (const method of ['POST', 'PATCH', 'DELETE', 'HEAD'])
-      expect(classifyOperation({ url: `${base}classes?select=*`, method })).toBeNull();
+    for (const table of ['classes', 'pay_periods']) for (const method of ['POST', 'PATCH', 'DELETE', 'HEAD'])
+      expect(classifyOperation({ url: `${base}${table}?select=*`, method })).toBeNull();
   });
   it('counts decoded UTF-8 bytes and rows without returning body values or confusing characters with bytes', () => {
     const bytes = encoded([{ id: canary, note: 'ภาษาไทย 🤖' }, { note: canary }]);
@@ -328,7 +330,7 @@ function fakeBackend({ tables = {}, failure = () => null, context = { classes: [
 }
 
 describe('actual exported operations reads with wholly fictional clients', () => {
-  it.each([[['admin'], 21], [['teacher'], 20], [['admin', 'teacher'], 22]])('counts the complete production load for roles %j', async (roles, expected) => {
+  it.each([[['admin'], 22], [['teacher'], 20], [['admin', 'teacher'], 23]])('counts the complete production load for roles %j', async (roles, expected) => {
     const fake = fakeBackend();
     await loadOpsData(fake.client, roles);
     const measured = fake.collector.close({ elapsedMs: 40 });
@@ -337,6 +339,30 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(measured.failedRequests).toBe(0);
     expect(fake.requests.filter(row => row.kind === 'rpc').map(row => row.key)).toEqual(roles.includes('teacher') ? ['get_teaching_context'] : []);
     expect(fake.requests.some(row => row.key === 'person_refs')).toBe(roles.includes('admin'));
+    expect(fake.requests.some(row => row.key === 'pay_periods')).toBe(roles.includes('admin'));
+  });
+  it('counts populated pay-period pages without retaining their values in the public report', async () => {
+    const periods = ['2026-09-01', '2026-09-16'].map(start_date => ({
+      org_id: 'e1900000-0000-4000-8000-000000000001', start_date, locked_at: '2026-10-01T00:00:00Z', note: canary,
+    }));
+    const fake = fakeBackend({ tables: { pay_periods: periods } });
+    expect((await loadOpsData(fake.client, ['admin'])).pay_periods).toEqual(periods);
+    const measured = fake.collector.close({ elapsedMs: 40 });
+    expect(measured.requests).toBe(23); // Includes the terminal empty pay-period page.
+    expect(measured.tableCounts.find(row => row.key === 'pay_periods')).toMatchObject({
+      requests: 2, rows: 2, decodedBodyBytes: encoded(periods).length + encoded([]).length, httpErrors: 0,
+    });
+    const report = validReport(); Object.assign(report.samples[0], measured);
+    expect(validateMeasurementReport(report)).toEqual(sanitizeMeasurementReport(report));
+    expect(JSON.stringify(sanitizeMeasurementReport(report))).not.toContain(canary);
+  });
+  it('records a failed required pay-period read while the production loader refuses partial admin data', async () => {
+    const fake = fakeBackend({ failure: key => key === 'pay_periods' ? { code: '42501', status: 403 } : null });
+    await expect(loadOpsData(fake.client, ['admin'])).rejects.toThrow('load');
+    const measured = fake.collector.close({ elapsedMs: 40 });
+    expect(measured).toMatchObject({ requests: 22, httpErrors: 1, failedRequests: 0, pending: 0 });
+    expect(measured.tableCounts.find(row => row.key === 'pay_periods')).toMatchObject({ requests: 1, rows: 0, httpErrors: 1 });
+    expect(JSON.stringify(measured)).not.toContain(canary);
   });
   it.each([0, 499, 500, 501, 1000])('counts exact terminal-page behaviour for %i classes through real loadOpsData/readAllRows', async length => {
     const rows = Array.from({ length }, (_, id) => ({ id: `e1900000-0000-4000-8000-${String(id + 1).padStart(12, '0')}`, note: canary }));
@@ -347,7 +373,7 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(fake.requests.filter(row => row.key === 'classes').map(row => row.from)).toEqual(
       [...Array.from({ length: expectedPages - 1 }, (_, i) => i * 500), length]);
     const measured = fake.collector.close({ elapsedMs: 50 });
-    expect(measured.requests).toBe(20 + expectedPages);
+    expect(measured.requests).toBe(21 + expectedPages);
     expect(measured.tableCounts.find(row => row.key === 'classes')).toMatchObject({ requests: expectedPages, rows: length });
     expect(JSON.stringify(measured)).not.toContain(canary);
   });
@@ -367,7 +393,7 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(data.person_refs).toEqual([]);
     expect(data.ops_settings).toBeNull();
     const measured = fake.collector.close({ elapsedMs: 50 });
-    expect(measured).toMatchObject({ requests: 21, httpErrors: 2, pending: 0 });
+    expect(measured).toMatchObject({ requests: 22, httpErrors: 2, pending: 0 });
     expect(measured.tableCounts.find(row => row.key === 'person_refs').httpErrors).toBe(1);
     expect(measured.tableCounts.find(row => row.key === 'ops_settings').httpErrors).toBe(1);
   });
@@ -388,7 +414,7 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(fakeActions).toBe(1);
     expect(busy).toEqual([true, false]);
     expect(messages).toEqual(['', 'Synthetic saved']);
-    expect(fake.collector.close({ elapsedMs: 80 }).requests).toBe(42);
+    expect(fake.collector.close({ elapsedMs: 80 }).requests).toBe(44);
   });
   it.each([false, true])('measures failure refetch only when reloadOnFailure=%s and releases busy state', async reloadOnFailure => {
     const fake = fakeBackend(), busy = [], messages = [];
