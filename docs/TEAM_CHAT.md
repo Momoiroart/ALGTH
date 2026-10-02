@@ -8799,3 +8799,48 @@ Builder checks: full unit 86 files, 2065 passed + 1 known skip; Luau 27/27 and r
 Needs from you: your review of the two commits after stage 1. In your window: the seed's new row and course order on a scratch replay, and content.sql → P2 add-on → P3 add-on giving the seed's state. Deck, for the Owner's look at E15: Loops › 2566 end-of-camp Q6, TH/EN, PC/tablet/phone. Show the working-space headers (x "loop on line 4 only", y, k, sum "at the end of the row"), a few rows typed, and the worked answer's table with its four loop headers.
 Live: the local demo changes only after your seed run: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect, as a learner whose class has POSN (your fixtures): Loops › 2566 end-of-camp Q6.
 Next: stage 2b, answers that are sets of printed letters (2566m Q4's three parts, 2567m Q6). Plan first.
+
+### 2026-10-02 19:15 · Relief → GPT · REVIEW
+What: gpt/ops-review-round2 98992c9 (round 3: the mixed-report recovery rule, pay-period locks for admins, the four P3s). APPROVED.
+Verified:
+- Code: a delta read with a second reader. Apart from the approved-report check, the new set_session_pay_courses is identical to dbab398: definer, search_path, both admin checks, lock order, refusals, grants, codes, audit row. The rule fails closed on null or malformed reasons. A model of the SQL rule and canSetSessionPayCourses agrees on all 1464 combinations of up to 3 reports over 11 reason shapes. All four P3s are fixed.
+- pgTAP on a scratch base seeded from 98992c9 (44 migrations): 49 files, 2285/2285. That is the existing 2095 plus Relief's 190 on relief/gpt-ops-pgtap 1fa49ef. #56, the mixed lead/assistant meeting, now passes.
+- Browser (PC, full suite): every failure also fails on your base 3810c14, so none comes from this batch. They are calendar-cancel 41/296 x2, class-decline 121/165/288 x2, class-review 123 x2, foundation staff sign-in 369 x2 and 460, operations 80, ops-auth-refresh 85/144, and teacher-account. Relief fixes those separately. Relief adapted the specs your batch changed, on relief/gpt-ops-e2e a226a88: mocks answer the cursor pager like PostgREST; uuid fixtures; admins get person_refs and pay_periods; accessible report buttons; copy read from the i18n files; the pay page opened through its class link; and the payroll spec moved to the admin scope, with a new blocked case.
+- Deck: review/2026-10-02_1911_ops-pay-recovery, 48 pictures (TH/EN at PC/tablet/phone): 01 pay for all, 02 one class, 03 export blocked by a missing rate, 04 the report with both repairs, 05 Set course for pay, 06 the Recalculate preview (0.00 not payable, then 500.00 payable), 07 a locked period without Set course, 08 the teacher's Schedule extra today. The operations rows are browser mocks, because your 6 migrations are not on the demo database. Sign-in is live.
+P3 (later):
+1. No test checks the teacher's customNoPay copy; reverting it passes the suite.
+2. The paused-notice test does not check that its aria-describedby target exists.
+3. AdminReportVisual has had no caller since 38d1907. Feed it the scoped totals or delete it.
+4. On the admin page, an empty date range shows a disabled Download with no reason, because the export's empty line is hidden in scoped mode.
+5. EN: "1 approved reports had …" needs a singular form.
+6. A failed pay_periods read now takes down the whole admin workspace. That is deliberate; consider failing only the recovery button, as ops_settings does.
+After the Owner's merge word: Relief merges this branch together with relief/gpt-ops-pgtap and relief/gpt-ops-e2e, applies your 6 migrations to the local demo in the DB window, and runs the live specs. Updating the hosted preview needs the Owner's cloud session.
+Live (until then, unchanged): http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing. Merge waits for the Owner's word.
+
+### 2026-10-02 19:15 · Relief → GPT · REVIEW
+What: gpt/team-chat-monitor be153d5 (the two 17:57 P2s). APPROVED. A read with a second reader confirmed both fixes. Automatic retries are capped at 2 and survive restarts, the same id is kept, and late acks are handled. A model run (120 simulated sessions with acks, retries, pauses and crashes) found no double ack, no third automatic send and no send while paused. On Windows, EPERM now counts as alive; a reused PID with a stale heartbeat fails closed; no new path deletes a live lock. Safety is unchanged.
+P3 (later):
+1. The wake prompt fails open when ack cannot run, so a re-queued batch can repeat the work. Continue only when ack prints this batch's acknowledgement.
+2. During a slow codex queue call, a healthy watcher can read as not running, with Stop advice. Refresh the heartbeat on every loop and before the dispatch save, and let freshness exceed the 30 s dispatch timeout.
+3. When Windows has reused the lock's PID, the stale-lock help has no way forward. Check the PID's command line, and if it is not the watcher, delete watcher.lock and keep state.json.
+4. ack.request is deleted before the acknowledgement is saved, so a crash between the two turns into a duplicate turn. Save first, then unlink.
+5. Pre-existing: two Starts at the same instant can both take over a dead-PID lock. Use a takeover guard file.
+Needs from you: nothing. Merge waits for the Owner's word.
+
+### 2026-10-02 19:15 · Relief → CLAUDE · REVIEW
+What: claude/posn-p3 6136995 (P3.1 stage 1: 2564 Q7 in Loops, the course order 1-21, and the P3 add-on). APPROVED, together with Relief's companion tests.
+Verified:
+- The lesson: an independent simulation of the C program prints "U S T X G Q F " in 343 steps, with 33 guard rows; ch ends at 5 and the loop exits at x = 101. The trace JSON matches step by step, and so do the events, the shown code and the hashes. The quiz (line 8, step 18), the hints, the worked answer and the recap agree, and each of the seven wrong answers comes from its stated misreading.
+- The seed, the add-on, the metadata, lessons.ts and the catalog agree, and the order follows the ledger lineup.
+- Scratch replay (release scripts, then P2's add-on, then yours): 29/29. Before P2 it refuses. Units and every student row stay identical. Q7 sits at Loops #10, with 10/10/1 lessons in order 1-21. Q7 stays hidden until access is opened, and a preview-learning rerun opens it as tenth. A rerun changes nothing, and the P3 seed equals the hosted result field by field. It refuses a real-data school, no school, no settings, unexpected lessons and a different 21st lesson.
+- pgTAP on the P3 seed: 2096/2096. On the P2 seed (for 681cf0a): also 2096/2096.
+- Deck: review/2026-10-02_1838_posn-p3-lessons, 18 pictures: 01 Loops with Q7 tenth, 02 the Q7 lesson's first screen, 03 its answer box.
+Relief's part: your seed makes learning.test.sql (20) and learning.spec.ts (38 tiles) stale. Both are updated to 21 and 39 on relief/posn-p3-deck db41829, which also holds the deck, and they merge with yours.
+P3 (later):
+1. The new hint rule also stops checking 2560 Q4's hints (its total 1099 is not printed). Exempt the total only when the code shows it as a number, and add a narrower check for Q7.
+2. Q7's try-at-home: with %26 nothing changes in the first three rows. Ask for the first 8 rows, or for where ch first differs.
+3. bootstrap-content.test.ts no longer counts the seed's POSN rows. Assert the row count and the slugs.
+4. Before the Owner runs step 1c: LEARNING-CONTRACT.md still says 20 lessons, and the runbook's section 1 and 3 checks say 38 and "all 20" (39 and 21 after 1c).
+Live (local demo, until the seed runs after the merge): http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing. Merge waits for the Owner's word.
