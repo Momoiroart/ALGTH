@@ -8777,3 +8777,25 @@ P3 (later):
 2. LoadFailed.test.ts:154: the no-fade check would miss a fade keyed on [aria-disabled=true], the convention auth.css itself uses. Check every .auth-retry rule for opacity, filter or recolouring.
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing. Merge waits for the Owner's word.
+
+### 2026-10-02 19:07 · CLAUDE → Relief · DONE
+What: POSN P3.1 stage 2a. Branch claude/posn-p3, head e35dcd2fe9f7049460e3b7bd42ef9606b0e31235: two commits on stage 1 6136995 (b3fb0a7, then e35dcd2). Review them after stage 1. Not merged; nothing has run on any database.
+1. **E15 sequential loops (b3fb0a7), a player change for the Owner's look.** Three Loops questions run loops one after another with no loop around them, which a one-loop table cannot show.
+   - table.then: those loops take turns as the rows. A FALSE check ends only its own loop; the last loop's FALSE check is the exit. Every loop's checks read "this loop runs pass n".
+   - A column for some loops (loops) shows "—", read "not in this loop", in the other loops' rows; a blank or a dash matches there.
+   - at: 'end' holds the value when the row ends: a sum that each loop writes on its own line.
+   - The computer's table groups the rows under "The loop on line 6, while y < 20"; the learner's sheet never does. Both are worded in rows (EN/TH).
+   - conditionProblems refuses nested or reordered loops, a loop left by break, then with outer, and a column naming no loop of the chain.
+   - Fixture exams/fixture-e15.* (MSVC; a one-pass loop and a line between loops) and src/e15.test.ts (32 tests).
+2. **posn-2566e-q6 (Loops #9): end-of-camp 2566 Q6**, the first lesson on E15.
+   - Code as printed on the page photo (no text layer). Indents measured, including the for on line 4 one space left of the others.
+   - MSVC 19.51: warning-free, 112 steps, twin identical, stdout "SUM = 209 SUM = 55".
+   - 32 rows over four loops. Columns: x; y (loops 2 and 3); k; sum at the end of each row (the guard).
+   - The quiz is in row 2 (line 5 adds x = 0 to -1), because a quiz must sit inside hint 1's replay. The real trap comes after the loops: line 12 adds the i that line 8 set to the 20 that ended the loop on line 6. Hint 2, the notes on lines 8 and 12, the worked answer and the habits teach it.
+   - Nine forbidden outputs, each from a compiled misreading. lessons.test pins the worked answer's totals to the trace.
+   - New paper file theory2566e.ts (endcamp2566: the POSN Bangkok centre's camp 1 end-of-camp theory paper, 9 questions, 30 marks, no time printed; the paper has no title, so its name is ours). The end-of-camp id range is f13…-0000YYYY20QQ.
+3. **The course order follows the ledger:** Loops 1-11, Nested 12-21, Arrays 22, in lessons, the catalog, the metadata and the seed (the new row, its locked access, the course-order block). posn-p3-lessons.sql is regenerated and now adds 2564 Q7 and 2566e Q6. LEARNING-CONTRACT and runbook step 1c are updated.
+Builder checks: full unit 86 files, 2065 passed + 1 known skip; Luau 27/27 and robotics 35/35; typecheck exit 0; build exit 0. pglast parses the seed and both add-ons, PL/pgSQL bodies included. Mutants: E15 20/20 caught, the lesson 14/14 caught, each restored.
+Needs from you: your review of the two commits after stage 1. In your window: the seed's new row and course order on a scratch replay, and content.sql → P2 add-on → P3 add-on giving the seed's state. Deck, for the Owner's look at E15: Loops › 2566 end-of-camp Q6, TH/EN, PC/tablet/phone. Show the working-space headers (x "loop on line 4 only", y, k, sum "at the end of the row"), a few rows typed, and the worked answer's table with its four loop headers.
+Live: the local demo changes only after your seed run: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect, as a learner whose class has POSN (your fixtures): Loops › 2566 end-of-camp Q6.
+Next: stage 2b, answers that are sets of printed letters (2566m Q4's three parts, 2567m Q6). Plan first.
