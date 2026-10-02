@@ -125,7 +125,11 @@ for (const step of ['06-signin-network', '06b-signin-half', '07a-space-failed', 
   const records = failureRecords.filter(record => record.step === step);
   assert(records.length === 6 && records.every(record => record.text === (step === '07b-space-retry-failed' ? retryLine : networkLine)[record.locale]), `Step ${step} must be checked in all six cases with the reviewed line`);
   if (step === '07b-space-retry-failed') assert(records.every(record => record.focusedAfterTwoTries === true), 'Try again must keep the focus after each failed try');
+  if (step === '07a-space-failed') assert(records.every(record => typeof record.retryContrast === 'number' && record.retryContrast >= 4.5), 'Try again must have a text contrast of at least 4.5:1');
 }
+// a1d17c4: Sign out after the half-done sign-in clears the attempt's line on the sign-in page itself.
+const cleared = failureRecords.filter(record => record.step === '06b-signout-clears');
+assert(cleared.length === 6 && cleared.every(record => record.cleared === true && record.path === '/login'), 'Sign out must clear the stale line on /login in all six cases');
 assert(roleRecords.length === 8 && roleRecords.every(check => check.status === 'verified' && check.blockedOperations === 0 && check.failedResponses === 0), 'All four roles must have signed in on PC and phone');
 assert.deepEqual(roleRecords.map(check => `${check.device}/${check.role}`).sort(), ['desktop', 'phone'].flatMap(device => ['admin', 'parent', 'student', 'teacher'].map(role => `${device}/${role}`)).sort(), 'Role checks must cover each role on PC and phone');
 
