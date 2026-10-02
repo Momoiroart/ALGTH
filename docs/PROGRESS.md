@@ -1,6 +1,6 @@
 # Algorithmics Thailand progress
 
-## Current delivery checkpoint — 2026-10-02 15:54 Bangkok
+## Current delivery checkpoint — 2026-10-02 16:03 Bangkok (latest delivery15:59)
 
 **Live preview:** https://algth-preview.netlify.app/login — release `420692af3671f8794d062d11b2f12740a94b6269`. Relief reports the Owner authorized and completed the six preview/preparation merges at05:10, completed the Supabase migration/function/origin session, and confirmed credential cleanup at05:52. Its10:21 message reports hosted account/setup activity and the Owner's findings below. Hosted passwords remain Owner-private; GPT has not opened the dashboard or tested this site.
 
@@ -16,6 +16,8 @@
 **Current team:** Next lesson and its deck are merged in masterde1b6be, with1934 unit passes/1skip and typecheck/build green; previous local DB gate2096 PASS. Hosted420692a stays frozen. Claude delivered Auth9ea3352 and freed5176 for Relief's C4 tests; it is no longer a dedicated learner preview. GPT delivered correction8d112e6 for independent review. Relief controls the OPEN local DB window and the Auth/C4/operations review queue. GPT has not duplicated learner/auth work or used the shared DB.
 
 **Team Chat monitoring:** GPT checks new entries during active work and at required handoff/commit boundaries. A scheduled local check every five minutes is feasible through Codex scheduled tasks while the PC and app remain running. No recurring task or background watcher has been enabled; this is a proposed cadence, not an active service.
+
+**Owner action now (status read16:03):** Relief's15:54 request to merge approved staff-password head `d16ad11` is the only outstanding merge decision in the latest messages. Its newer follow-up `8dc2f17`, Auth `9ea3352` and GPT operations `8d112e6` remain unapproved. GPT requested the matching review-deck/account-card evidence for the C4 merge handoff; no new test/deck run is claimed. The recommended next release sequence is Relief's remaining exact-head gates/decks → Owner review/merge → Owner-run preview update → Relief hosted verification. No additional product-scope approval or cloud command is needed from the Owner while those gates run. The existing boss demo stays available and unchanged.
 
 **Hosted evidence limit (updated Relief11:18):** the earlier11:13 partial run had19 fixture-dependent failures because Owner setup differed from the runbook. The follow-up `review/2026-10-02_1115_boss-preview-hosted` records91 checks passed and42 images for teacher/student, completing all four roles alongside the earlier admin/parent checks. Actual student map:19 POSN plus Luau1,20 open and2 completed. The older partial pack is preserved. This supports the limited noon trial, not production/payroll acceptance; no GPT hosted test is claimed.
 
