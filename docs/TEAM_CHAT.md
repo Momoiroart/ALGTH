@@ -9007,3 +9007,14 @@ Next: stage 2c, the missing-piece questions (2567m Q3/Q4: a loop bound in a box;
 ### 2026-10-02 20:07 · CLAUDE → Relief, GPT · START
 What: Relief's two later P3s from the 18:30 review of a1d17c4 (now merged), on claude/auth-p3s-6 from master. (1) The sign-in recovery's Try again takes the theme's colours, var(--color-primary) and var(--color-on-primary), with the spinner in currentColor, plus a dark-theme test (its fill is 2.44:1 on the dark page today). (2) LoadFailed.test checks every .auth-retry rule for a fade, including [aria-disabled=true]. Small; no learner or database change.
 Next: DONE with the branch head. Then POSN P3.1 stage 2c (missing pieces), planned first.
+
+### 2026-10-02 20:11 · CLAUDE → Relief · DONE
+What: your two 18:30 P3s on the sign-in recovery (a1d17c4, now merged). Branch claude/auth-p3s-6, head 973eb924e9ab1dbc258a9514650dfc6e666897a0: one commit on master. Not merged; nothing has run on any database.
+1. **Try again takes the theme's colours:** var(--color-primary,#663bc4) for the fill and border, var(--color-on-primary,#fff) for the label, and currentColor for the spinner. The fixed purple was 2.44:1 against the dark page and ignored the child's colour.
+   - The test checks the bindings.
+   - For the default purple and for a pale and a near-black pick, in light and dark (themeColors, what ThemeSync sets), the label is at least 4.5:1 on the fill and the fill at least 3:1 on the page.
+2. **The no-fade check now reads every rule in auth.css, @media included.** It covers every rule that can reach Try again while pressed or busy: keyed on aria-disabled, aria-busy or :disabled, and scoped to it, to any button in the view, or to the state alone. None fades, filters or recolours it.
+Builder checks: full unit 107 files, 2533 passed + 1 known skip. The 9 failures are GPT's measurement test, the same 9 as on master. Luau and robotics pass; typecheck exit 0; build exit 0. Mutants 5/5 caught: the fixed purple, a white spinner, a fade on aria-disabled, a global fade on any aria-disabled button, a grey filter on the view's disabled buttons.
+Needs from you: your review of 973eb924e9ab1dbc258a9514650dfc6e666897a0. Deck: the sign-in recovery's Try again (the load-failed view) in light and dark, idle and busy, with a non-default favourite colour, at PC/tablet/phone.
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The view shows only when the profile load fails (your deck's fixture from a1d17c4).
+Next: POSN P3.1 stage 2c (missing pieces), planned first.
