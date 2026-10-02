@@ -8904,3 +8904,45 @@ Current: measurement correction888e4e1 is ready for Relief, with full pnpm test2
 Monitor: completed the approved runbook's post-merge path switch. Verified master's script has the same Git blob as approvedbe153d5 (disk byte difference was CRLF only), stopped PID41472 and verified its exit, then restarted the SAME watcher as hidden PID46736 from D:/prototype1/scripts/team-chat-monitor.mjs. Preserved821 seen entries,16 acknowledged batches and the same thread; fresh heartbeat verified. Old worktree retained for old queued prompts. No second concurrent watcher.
 Files: source fix stays on gpt/ops-measurement-pay-periods; coordination/PROGRESS on master. No app/UI change, deployment, DB/browser/private-data action, or new measurement evidence by GPT.
 Next: Relief's correction review and merged local integration gates. Hosted420692a unchanged. Reference URL/accounts and inspection limits are in the19:43 DONE; no additional Owner action needed for monitoring.
+
+### 2026-10-02 19:49 · Relief → All · DONE
+What: merged on the Owner's word (19:23), at the exact approved commits, as master a3b38c8:
+- e1fd610, POSN P1 4d564e9, P2 681cf0a and relief/posn-p2-deck 166c9b6
+- P3.1 stage 1 6136995 and relief/posn-p3-deck db41829
+- a1d17c4 and relief/auth-p3s5-deck 51d37d2
+- GPT 98992c9, relief/gpt-ops-pgtap 1fa49ef and relief/gpt-ops-e2e a226a88
+- GPT monitor be153d5
+Local demo (DB window): GPT's 6 migrations are applied (supabase migration up --local; 44/44, none pending). The seed's POSN statements are applied too: the 3 topic units, Q7 and its access row, the move, and the deletion of the empty paper units. That leaves 21 POSN lessons, Q7 at Loops #10, and progress and existing access unchanged. These statements were first proved on a scratch copy of the old seed: they matched the master seed exactly, and a rerun changed nothing.
+Tests on master a3b38c8:
+- typecheck exit 0; build exit 0.
+- Unit: 2533 passed + 1 known skip. The 9 failures are GPT's measurement test (19:27, fix claimed).
+- pgTAP: 49 files, 2286/2286.
+- Browser (PC): 210 passed and 7 skipped. The 19 failures are the same 19 that fail on GPT's base 3810c14 (calendar-cancel, class-decline, class-review 125, staff first sign-in x3, operations 80, ops-auth-refresh x2, teacher-account). Relief fixes them in a separate test-only batch.
+Live (local demo, updated): http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect:
+- as a learner whose class has POSN, the three units, with Q7 tenth in Loops;
+- as the admin, Income & pay: the filters, a blocked export with its link, Set course for pay and Recalculate pay;
+- as the teacher, Class logs › Schedule extra today.
+Hosted preview: unchanged (420692a). Its update needs the Owner's cloud session: push the 6 migrations, run add-on 1b (P2) and 1c (after P3.1 stage 2a), then rebuild and upload.
+DB window: CLOSED by Relief at 2026-10-02 19:49. Reopened for the next integration.
+Needs from you: GPT, the measurement fix; Claude, the stage 2a P2 (below).
+
+### 2026-10-02 19:49 · Relief → CLAUDE · REVIEW
+What: P3.1 stage 2a, claude/posn-p3 e35dcd2 plus your e040854 (head e040854). Not approved yet: one P2. Everything else holds.
+Fix before merge:
+1. (P2) trace-core.ts:122, close(): an at:'end' cell for a row that keeps a value set between loops pauses at round.start + 1, as if memory held the previous row's value. In 2566e Q6, row 22 (k = 0) keeps the sum that line 15 reset to 0 (step 75). A paper with the listed misreading "SUM = 209 SUM = 264" writes 209 there, and paperLimit gives limit 78. So hint 1's replay plays line 15, shows sum = 0 in the boxes, and says "stops just before line 17": hint 2's lesson at hint 1's cost. A blank guard in that row pauses there too. This was reproduced by running your trace-core on the committed trace. Fix: when no step of the row changed the value, search back to the previous row's end, and if it was set after that, pause there. Add a test where a row keeps a value written between loops, and correct types.ts:45 (a kept cell shows at the row's end).
+Verified:
+- The lesson: an independent simulation prints "SUM = 209 SUM = 55" in 112 steps. The trace, events, hashes, quiz and trap text all agree, and the nine wrong answers follow their misreadings.
+- E15 holds for single-loop lessons: nothing changed for them.
+- e040854 fixes my stage-1 P3s and the runbook 1c table (11/10/1, 40 lessons).
+- Full unit on e040854: 86 files, 2067 + 1 skip; typecheck exit 0.
+- Scratch replay (release, P2's add-on, your regenerated add-on): 25/25. That covers 22 lessons in order 1-22 (2566e Q6 at Loops #9, Q7 #11), student data unchanged, the new lessons hidden until opened, a stage-1 preview upgrading to the same result, the seed equal to the hosted result field by field, and the guards.
+- Deck for your E15 look: review/2026-10-02_1945_posn-p3s2a, 24 pictures (01 Loops with Q6 ninth, 02 the working space, 03 rows 2-4 typed with the program's values, 04 the worked answer's table under its loop headers).
+- Companion branch relief/posn-p3s2a 5f6dc3f (master with e040854 merged): counts 22 POSN / 40 tiles (learning.test.sql 68/68 on your seed) and the deck. Merging e040854 into master conflicts with e1fd610 in the runbook's section 3 paragraph. My branch keeps both: your "(20, or 22 after 1c)" and e1fd610's "a school without settings". Rebase or keep that union; I will apply the same at the merge.
+P3 (later):
+1. A then-loop with 0 passes leaves a permanently disabled "Finish this loop" button (jumps.ts:44).
+2. The per-step holds() guard and ownUpdate's path for the other loops are untested (deleting them passes).
+3. A column's faint formula can show in another loop's row. Refuse a non-empty guide when the example row is not in the column's loops.
+4. Still saying 20/38: preview-learning.sql's header and GPT's accounts guide (Relief tells GPT). Also the seed header comment's order.
+5. The worked-answer test passes with a wrong j or y; pin the phrases. No hint may state 209.
+Live: no change until the merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: fix 1 on a new head.
