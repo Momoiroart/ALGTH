@@ -102,9 +102,11 @@ Check with 1b's query. Expected rows, and no others:
 
 | slug | lessons | first | last |
 |---|---|---|---|
-| posn-loops | 10 | 1 | 10 |
-| posn-nested-loops | 10 | 11 | 20 |
-| posn-arrays-strings | 1 | 21 | 21 |
+| posn-loops | 11 | 1 | 11 |
+| posn-nested-loops | 10 | 12 | 21 |
+| posn-arrays-strings | 1 | 22 | 22 |
+
+The section 1 check then shows 40 lessons instead of 38 (22 POSN).
 
 ## 2. The demo class — in the app, as the admin (GPT's runbook)
 
@@ -115,7 +117,7 @@ student assignments**, check or set **Code** and **Where pupils learn** there, a
 student comes from that guide's step 6 (exactly one line in **Create students and print login cards**; the card
 holds the first password, so keep it off chat).
 
-## 3. Learning access — one script instead of 38 Saves
+## 3. Learning access — one script instead of 38 Saves (40 after 1c)
 
 The student's course map shows only lessons that have an access row, so a fresh class shows nothing until each
 lesson is saved once. In the SQL editor, as one run:
@@ -128,10 +130,9 @@ select set_config('algth.preview_target', 'preview', true), set_config('algth.cl
 (`preview01` is the fixture class in GPT's account guide.)
 
 It pins Luau `luau-2026-09-v1` and POSN `posn-2026-09-v1` to that class and opens Luau Module 1 (lessons 1–5) and all
-20 POSN lessons; Luau 6–18 show as locked (coming up). It refuses a run without the `preview` line, a database marked
-real-data or production, a school without settings, a class that is not on our platform or not active, and a database
-without the content. Any
-lesson can be changed afterwards in **Classes › Lesson access**.
+the POSN lessons (20, or 22 after 1c); Luau 6–18 show as locked (coming up). It refuses a run without the `preview`
+line, a database marked real-data or production, a school without settings, a class that is not on our platform or not
+active, and a database without the content. Any lesson can be changed afterwards in **Classes › Lesson access**.
 
 If it says `No such class on this platform`: the class has no code `preview01`, or **Where pupils learn** is not **On
 this platform**. Fix both in the class's **Teacher and student assignments** › **Save class settings**, then run the
@@ -161,7 +162,7 @@ undoes any change made in **Lesson access** since.
 
 ## 6. Learner checks for the hosted gate (Relief)
 
-- Student map: Luau Module 1 lessons 1–5 playable, 6–18 locked; POSN 20 playable.
+- Student map: Luau Module 1 lessons 1–5 playable, 6–18 locked; POSN 20 playable (22 after 1c).
 - Luau lesson 1 (completed by the Owner during setup): after signing in again its completion is retained — the
   lesson shows as completed, the XP is kept and "First discovery" is there.
 - A POSN lesson: an answer is saved and still there after a reload.

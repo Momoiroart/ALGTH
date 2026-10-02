@@ -108,12 +108,17 @@ for (const lesson of traceLessons) {
       }
       // A one-line answer is stated in the worked answer; a multi-line or exact-spacing one is shown under it as printed.
       if (lines(trace.stdout, lesson.spacing).length === 1 && lesson.spacing !== 'exact') for (const locale of ['en', 'th'] as const) expect(lesson.worked[locale]).toContain('{output}');
-      // The guard's last value is what a running-total lesson prints, so no hint states it. A lesson that prints
-      // something else is not held to it: 2564 Q7 prints letters, and its ch ends at 5, a digit its code shows (x%5).
-      const totalIsPrinted = /^\d+$/.test(facts.total) && new RegExp(`(^|[^\\w])${facts.total}([^\\w]|$)`).test(answer);
+      // The guard's last value is where a running total ends (2560 Q4's 1099, printed or not), so no hint states it.
+      // Where the code itself shows that number, prose may use it (2564 Q7's ch ends at 5, and its hints say "divides
+      // by 5" for x%5), but never as the guard variable's value ("ch = 5", "ch ends at 5").
+      const number = (text: string) => new RegExp(`(^|[^\\w])${text}([^\\w]|$)`);
+      const guard = lesson.table.columns.find(column => column.guard);
+      const total = /^\d+$/.test(facts.total) ? facts.total : '';
+      const inCode = !!total && code.some(line => number(total).test(line));
       for (const copy of lesson.hints) for (const locale of ['en', 'th'] as const) {
         expect(copy[locale]).not.toContain(answer);
-        if (totalIsPrinted) expect(copy[locale]).not.toMatch(new RegExp(`\\b${facts.total}\\b`));
+        if (total && !inCode) expect(copy[locale]).not.toMatch(number(total));
+        if (total && inCode && guard) expect(copy[locale]).not.toMatch(new RegExp(`(^|[^\\w])${guard.var}[^\\w.][^.]{0,12}?(^|[^\\w])${total}([^\\w]|$)`));
       }
     });
     it('rewords only real player texts, in both languages, with the same {placeholders}', () => {

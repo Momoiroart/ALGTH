@@ -486,8 +486,9 @@ export const posn2564q7: TraceLesson = {
       'บรรทัด 5 เป็นจริง {rounds} ครั้ง ตั้งแต่ x = {first} จนถึง x = {last} และทุกครั้ง ch บวก x ค่าใหม่แล้วเก็บเศษจากการหารด้วย 24 ไว้ บรรทัด 11 พิมพ์ตัวอักษรเฉพาะแถวที่ x ค่าใหม่หารด้วย 5 ลงตัว'),
     bigIdea: c('A remainder keeps a running total inside a range, and a check after a change looks at the changed value. Follow the order of the lines exactly.',
       'การเก็บเศษช่วยให้ผลรวมที่สะสมอยู่ในช่วงที่กำหนด และการตรวจหลังจากเปลี่ยนค่าจะดูค่าที่เปลี่ยนแล้ว ไล่โค้ดตามลำดับบรรทัดให้ตรงเป๊ะ'),
-    tryAtHome: c('On paper, change ch%24 to ch%26 and trace the first three rows. Which letters change? Ask someone at home to check each row with you.',
-      'บนกระดาษ ลองเปลี่ยน ch%24 เป็น ch%26 แล้วไล่สามแถวแรก ตัวอักษรตัวไหนเปลี่ยนบ้าง? ชวนคนที่บ้านช่วยตรวจทีละแถว'),
+    // With %26 the first rows keep the same ch (it stays below 24 there): ask for the row where it first differs.
+    tryAtHome: c('On paper, change ch%24 to ch%26 and trace the rows again until ch first comes out different. Which row is that, and which printed letter is the first to change? Ask someone at home to check each row with you.',
+      'บนกระดาษ ลองเปลี่ยน ch%24 เป็น ch%26 แล้วไล่ทีละแถวจนกว่า ch จะได้ค่าต่างจากเดิมเป็นครั้งแรก นั่นคือแถวไหน และตัวอักษรที่พิมพ์ตัวไหนเปลี่ยนเป็นตัวแรก? ชวนคนที่บ้านช่วยตรวจทีละแถว'),
   },
   notePrompt: c('In which rows did line 11 print, and how did ch%24 change the letters?',
     'บรรทัด 11 พิมพ์ในแถวไหนบ้าง และ ch%24 ทำให้ตัวอักษรเปลี่ยนไปอย่างไร? {learner}ลองจดไว้'),
