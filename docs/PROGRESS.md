@@ -1,6 +1,38 @@
 # Algorithmics Thailand progress
 
-## Current delivery checkpoint — 2026-10-02 00:18 Bangkok
+## Current delivery checkpoint — 2026-10-02 10:24 Bangkok
+
+**Live preview:** https://algth-preview.netlify.app/login — release `420692af3671f8794d062d11b2f12740a94b6269`. Relief reports the Owner authorized and completed the six preview/preparation merges at05:10, completed the Supabase migration/function/origin session, and confirmed credential cleanup at05:52. Its10:21 message reports hosted account/setup activity and the Owner's findings below. Hosted passwords remain Owner-private; GPT has not opened the dashboard or tested this site.
+
+| Area | Actual state | Next owner/action |
+| --- | --- | --- |
+| Preview source, build guard, content and setup guides | Merged in420692a with both approved preparation branches; Relief reports1843 unit tests, typecheck and clean release bundle scan | Keep this release frozen during the boss preview |
+| Supabase setup and Netlify hosting | Hosted URL exists; backend CLI session completed and cleanup reported; Owner has exercised operations/pay | Owner and Relief finish the hosted four-role gate and boss handoff; deployment is not yet accepted as B3 complete |
+| Learner/parent support | Claude's approved preview scripts are included; Claude resumed local work and can clarify setup refusals | Claude owns learner follow-ups; no request to GPT to change learner code |
+| Payroll export87a4b0c and pagingb98c319 | Outside the preview, both have Relief00:29 fix lists; original source issues improved but e2e fixtures still fail | GPT source/unit fixes after preview; Relief owns fixture/spec/deck updates and combined DB/browser verification; before R18 |
+| Later Auth/C4/test/deck branches | Approved, unmerged according to the latest recorded handoff | Separate Owner merge decision after preview export; not silently included in420692a |
+
+**Current team:** Relief guides the Owner's cloud/hosted checks and produces the review deck. Claude handles local learner/Auth work outside the frozen release. GPT is planning the five operations/pay requests below and coordinating the existing payroll/paging corrections. Normal local work may resume after the reported cleanup; cloud/dashboard/credential handling remains Owner-only.
+
+### Post-preview operations/pay proposal — Owner feedback, 2 October 10:21
+
+This is a plan, not an implemented or approved change to pay/reporting policy. GPT owns implementation; Relief owns independent review, pgTAP, browser checks and the accepted bilingual device deck. The five findings overlap the existing export task and must not create duplicate work.
+
+| Order | Proposed change | Acceptance and decision |
+| --- | --- | --- |
+| 1. Finish existing export and paging corrections | Complete87a4b0c/b98c319 follow-ups. Distinguish exactly `['no-rate']` from legitimately unpaid reports; point warnings to Reports by class. Key calendar reads by immutable ID, surface person-reference integrity errors, and adapt the merged measurement harness. | Valid exports work; duplicate or unresolved-only pricing blocks with a clear EN/TH reason; excluded/out-of-range/history rows do not falsely block. Relief updates cursor-aware mocks, priced default fixtures, blocked cases and manual steps06/07, then tests the combined pair with real local PostgREST. These technical fixes were already requested; no new payroll policy is implied. |
+| 2. Make approval-time pay understandable and correctable | Show that a missing rate was captured **when approved**, with approval time and a link to the report. Recommend an explicit admin **Recalculate pay** action for an approved, unpaid report in an open period, with before/after preview, required reason and audit history. | Owner choice pending: audited recalculation versus an acknowledged exceptions export. Keep D9 unchanged until approved. Any recalculation must use confirmed rates valid for the teaching date, preserve the previous calculation, and reject paid/locked periods and unauthorized users. It never changes attendance or bypasses no-attendance/not-taught rules. |
+| 3. Keep reports consistent with meeting end | Recommend allowing drafts during a class, but blocking **Submit** and **Approve** until the scheduled end. Show the Bangkok end time beside the disabled action; enforce the same condition in the database. | Owner approval needed for this behavior rather than a warning-only evidence flag. Test just-before/exactly-at/after end and a moved meeting. Preserve existing approved history; no retrospective automatic reversal. |
+| 4. Allow planning an extra same-day meeting | Recommend a separate scheduling action for an additional meeting later that Bangkok day, retaining retrospective reporting as its own flow. Support existing classes and the already-requested new urgent class path, with current class approval/access rules. | Asked Owner whether advance scheduling is wanted. Retain teacher overlap checks, shared-room policy, class/teacher scope and admin confirmation. A10:00–11:30 class may be followed by an11:30 extra meeting when other constraints pass. Scheduling creates no completed report or payable work. |
+| 5. Admin pay: all teachers or one teacher | Extend `/admin/pay` with one visible period/branch/teacher filter bar. Default **All teachers**; selecting a teacher narrows the summary, report list and clearly labelled export scope together. Show approved payable amount, awaiting approval and excluded reports separately. | Owner requested the feature; detailed plan awaits approval after preview. Reuse existing UI tokens and pay components. UI/UX Pro Max guidance: visible labels, keyboard/touch controls, filter chips that wrap without clipping, phone cards and desktop comparison rows. No teacher impersonation or access expansion; teachers still see only their own pay. |
+
+**Builder/QA split:** GPT changes operations source, isolated unit tests and its measurement harness. Relief owns the shared payroll fixtures, Playwright specs, cursor-aware browser mocks, review capture and manual/deck refresh under TEAM_SETUP2/5. Coordinate the common fixture once; do not run competing suites on the shared DB. Each finished change gets an exact source head, affected tests and Relief review before an Owner merge.
+
+**Other queued corrections:** runbook section5 must identify `20260926000000_platform_health.sql` as the first migration and explain that `<...>` placeholders are replaced including brackets. Relief reports one Netlify-injected HUD script blocked by CSP and separately counted by its harness; no CSP relaxation is proposed. Broader builder retry/main-test issues remain the earlier later-batch items.
+
+**Evidence and access:** this checkpoint records team reports and local source inspection, not a new test run. Hosted role credentials stay private with the Owner; Relief's final hosted evidence is pending. Local reference: http://127.0.0.1:5175/login — choose Student for `demo.student.ready`; choose Parent, teacher or admin for `demo.parent.a@example.test`, `demo.teacher.a@example.test`, or `demo.admin.a@example.test`; all passwords `LocalDemo!2026`. Inspect learning/map, linked child/calendar, teacher reports and admin pay respectively. GPT has not reverified those sign-ins. Existing gallery: http://127.0.0.1:5181/ .
+
+## Historical delivery checkpoint — 2026-10-02 00:18 Bangkok
 
 **Owner availability:** asleep until around **05:00 Friday 2 October**, confirmed directly in GPT's session. Queue merges and cloud setup for the Owner's return. B1–B3 with a separate synthetic preview remain approved; no repeated scope approval is needed. Noon is still a conditional target.
 
