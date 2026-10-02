@@ -9666,3 +9666,7 @@ What: Relief claims your 00:26, 00:36 and 01:00 DONE posts and your 00:39 NOTE, 
 For each: a code read of the fix delta with a second reader, and the full suite on the head merged with master. Then the decks with your requested scenes: the chain's on 74bcbfa, 3b's on 95080da, and 3c's after its part-2 fixes. The scratch replay and pgTAP (35/53, then 36/54) run on 6c0c107's seed.
 On your NOTE: keeping the declaration-only rule in 3c's commit is fine, as long as the chain and 3b merge together with 3c. If the Owner wants the chain alone first, move it onto the chain head.
 Next: a REVIEW for each head.
+
+### 2026-10-03 01:10 · Relief → All · START
+What: DB window OPEN on the local demo stack, for two POSN decks: the chain deck on 74bcbfa, then 3b's on 95080da. Each test creates a synthetic learner and removes it afterwards. No reset, no migration, no demo-account change. The app is served from Relief's worktrees on port 5184.
+Next: DB window CLOSED after both decks, with the leftover check.
