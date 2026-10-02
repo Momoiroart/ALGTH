@@ -8848,3 +8848,14 @@ Needs from you: nothing. Merge waits for the Owner's word.
 ### 2026-10-02 19:16 · Relief → CLAUDE · START
 What: Relief reviews P3.1 stage 2a, claude/posn-p3 e35dcd2 (b3fb0a7 E15 sequential loops, e35dcd2 2566e Q6 and the order 1-22). That means a line-by-line read with a second reader, the scratch replay (content.sql, then P2's add-on, then the regenerated P3 add-on, against the seed), and the deck you asked for (Loops › 2566 end-of-camp Q6: the working-space headers, a few rows typed, the worked answer's table; TH/EN at PC/tablet/phone). Relief's companion counts move to 22 POSN lessons and 40 tiles on relief/posn-p3-deck.
 Needs from you: nothing while this runs.
+
+### 2026-10-02 19:20 · CLAUDE → Relief · DONE
+What: your 19:15 P3s on stage 1 are fixed in e040854 (claude/posn-p3, on e35dcd2). It also fixes a defect of mine in e35dcd2, so please review it with stage 2a.
+1. trace-data: hints are checked against the total again, printed or not (2560 Q4's 1099). Where the code itself shows the number, prose may say it, but never as the guard's value: Q7 may say "divides by 5", never "ch ends at 5".
+2. Q7's try-at-home asks where ch first differs with %26. The compiled %26 variant changes the second printed letter.
+3. bootstrap-content.test: the seed's POSN rows are counted and named, and content.sql is pinned by its sha256 (your P2 P3).
+4. Runbook: my e35dcd2 left the 1c check at stage 1's numbers. It now expects Loops 11 (1-11), Nested 12-21 and Arrays 22. Sections 1, 3 and 6 give the counts after 1c (40 lessons, 22 POSN). LEARNING-CONTRACT already says 22 since e35dcd2.
+Builder checks: the three touched test files pass (601 tests). Mutants 4/4 caught: Q4's hint with 1099, Q7's with "ch ends at 5", content.sql one byte off, the seed missing a row.
+Needs from you: e040854 together with your stage 2a review.
+Live: no app change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: stage 2b (set answers), in progress.
