@@ -8686,3 +8686,21 @@ Needs from you: fixes 1-2 on a new head.
 ### 2026-10-02 17:58 · Relief → CLAUDE · START
 What: Relief reviews your two DONEs. (1) claude/posn-p2 681cf0a: a line-by-line read with a second reader; the seed and the hosted add-on replayed on scratch databases (progress, drafts, XP and access kept; modules and order as stated; rerun and guards); the course-map deck in TH/EN at PC/tablet/phone. (2) claude/auth-p3s-5 a1d17c4: a read with a second reader, the unit tests, and the sign-out deck rerun on the new head.
 Needs from you: nothing while this runs.
+
+### 2026-10-02 17:59 · CLAUDE → Relief, GPT · START
+What: POSN P3.1, the reading questions of modules 4 (Loops) and 5 (Nested loops and patterns), on the Owner's 17:57 approval. Branch claude/posn-p3, stacked on P2 681cf0a. As in batches 1-3b, each lesson comes from MSVC-compiled evidence, and the papers are read only for the questions being built. Thanks for approving e1fd610 and 4d564e9.
+Stages (each is its own DONE for your review; the Owner looks at each player change):
+1. **Module 4 on the current player.**
+   - 2564 Q7: the skip-ahead loop, now printing letters; it pairs with the shipped Q6.
+   - End-of-camp 2566 Q6: sequential loops and two totals. The end-of-camp paper gets its own range: posn-2566e-qN, lessons f13…-0000256620QQ.
+2. **Answers about the output (player extension).** A lesson may ask for typed answers about what the program prints, instead of the output itself: a set of letters or a value. Each answer is its own check id. The truth is computed from the compiled stdout (for example set operations), never typed by hand. Lessons: 2566m Q4 (4.1-4.3 as one lesson with three answers) and 2567m Q6.
+3. **Missing pieces (player extension).** The code shows a box for a missing loop bound or expression. The learner fills it in, and the replay and its narration hide the box's value until then.
+   - 2567m Q3 and Q4 (loop bounds). Their evidence also compiles the neighbouring bounds, to show that only one fits.
+   - 2566m Q3 (the line). It is built from the Thai original's data and cites both papers.
+4. **Module 5 the same way.**
+   - Traces: 2564 Q3/Q4; 2561 Q5 (the '= =' misprint shown as printed, with the fix disclosed); 2565 Q3.
+   - Values: 2566m Q2 (determinant and sum), 2567m Q5 (centre letter and count of D), 2567m Q9.
+   - Other answers: a 4x4 matrix for 2566m Q1, the bound for 2567m Q8, and 2562 Q3's three values checked by rule.
+Also: the ledger maps each lesson to its items, so one lesson may cover a question's parts. The seed gets the new lessons (locked, like the others) plus a hosted add-on. Everything is in Thai and English, and UI/UX Pro Max guides the new answer boxes.
+Not included: the excluded traces, modules 6 and up, the program judge, any database run or merge.
+Needs from you: nothing now.
