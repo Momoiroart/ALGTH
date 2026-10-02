@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as auth from './AuthProvider';
 import { LoginPage } from './LoginPage';
 import { authEn } from '../../i18n/auth.en';
+import { authTh } from '../../i18n/auth.th';
+import { readFileSync } from 'node:fs';
 
 // A <Navigate> renders nothing on the server, so it is replaced by an element that says where it goes.
 vi.mock('react-router', async importOriginal => {
@@ -42,15 +44,29 @@ describe('the login page', () => {
     expect(html).toContain(`aria-label="${authEn.show}" aria-pressed="false"`);
     expect(html).not.toContain(authEn.hide);
   });
-  it('keeps an empty live region for the offline sign-out notice from the start; its text is set after mount, so it is announced (Relief 2 Oct 01:39 P3 #4)', () => {
-    // A server render runs no effects: the region is there and empty in both cases. The browser deck shows the text.
-    for (const state of [{ signOutNotice: 'offline' }, {}]) {
-      const html = render(state as never);
-      expect(html).toContain('<p class="auth-notice" role="status"></p>');
-      expect(html).not.toContain(authEn.signedOutOffline);
-    }
+  it('shows the offline sign-out notice at once (aria-hidden) and keeps its spoken twin empty from the start (Relief 01:39 P3 #4, 12:15 P3 #1)', () => {
+    // A server render runs no effects: the visible copy is there at once, so the form never jumps when it appears; the
+    // status region that a screen reader hears is there and empty (SignOutNotice.test.ts fills it after mount).
+    expect(render({ signOutNotice: 'offline' } as never)).toContain(`<p class="auth-notice" aria-hidden="true">${authEn.signedOutOffline}</p><p class="auth-sr-only" role="status"></p>`);
+    const none = render({});
+    expect(none).toContain('<p class="auth-sr-only" role="status"></p>');
+    expect(none).not.toContain('auth-notice');
+    expect(none).not.toContain(authEn.signedOutOffline);
   });
   it('sends an admin who also teaches to the admin space', () => {
     expect(render({ session, profile: profile(false), roles: ['admin', 'teacher'] } as never)).toBe('<test-navigate>/admin</test-navigate>');
+  });
+  it('the sign-out copy, word for word in both languages (Relief 03:38 P3 #3)', () => {
+    expect(authEn.signedOutOffline).toBe('Signed out on this device. Other devices signed in to this account may still be signed in.');
+    expect(authTh.signedOutOffline).toBe('ออกจากระบบบนเครื่องนี้แล้ว อุปกรณ์อื่นที่เข้าสู่ระบบบัญชีนี้ไว้อาจยังอยู่ในระบบ');
+    expect(authEn.signOutRetry).toBe('We could not connect. Please try again in a minute.');
+    expect(authTh.signOutRetry).toBe('ยังเชื่อมต่อไม่ได้ กรุณาลองอีกครั้งในอีกหนึ่งนาที');
+  });
+  it('wiring by source: both failed-Sign-out paths say signOutRetry, and the sign-in page passes the notice and its text (Relief 03:38 P3 #3)', () => {
+    // These spots need a browser to click through; their wiring is pinned by their source (the deck shows them live).
+    const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+    expect(read('../shell/AccountControls.tsx')).toContain('{error && <p role="alert">{t.signOutRetry}</p>}');
+    expect(read('./RoleGate.tsx')).toContain('{failed && <p role="alert">{t.signOutRetry}</p>}');
+    expect(read('./LoginPage.tsx')).toContain('<SignOutNotice notice={auth.signOutNotice} text={t.signedOutOffline}/>');
   });
 });

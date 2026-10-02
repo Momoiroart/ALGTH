@@ -6,13 +6,23 @@ import { LoginScene } from './LoginScene';
 import './auth.css';
 
 /**
- * The offline sign-out notice (Relief's 01:00 P3 #2): its live region is on the page from the start, empty, and the text
- * is set after mount, so screen readers announce it (a region inserted already filled may not be read; 01:39 P3 #4).
+ * The offline sign-out notice (Relief's 01:00 P3 #2), in two parts. What the eye sees shows at once, aria-hidden so it
+ * is not read twice. What assistive technology hears is a visually hidden status region, on the page from the start and
+ * empty, filled SIGN_OUT_NOTICE_DELAY_MS later: a region met already filled may not be announced (01:39 P3 #4, 03:38
+ * P3 #2). Only the spoken part waits, so the form does not jump when the box appears (12:15 P3 #1). A new text while the
+ * region already speaks (a language switch) is set at once; the notice ending empties both at once.
  */
+export const SIGN_OUT_NOTICE_DELAY_MS = 250;
 export function SignOutNotice({ notice, text }: { notice: 'offline' | null | undefined; text: string }) {
-  const [shown, setShown] = useState('');
-  useEffect(() => { setShown(notice === 'offline' ? text : ''); }, [notice, text]);
-  return <p className="auth-notice" role="status">{shown}</p>;
+  const on = notice === 'offline';
+  const [spoken, setSpoken] = useState('');
+  useEffect(() => {
+    if (!on) { setSpoken(''); return; }
+    if (spoken) { setSpoken(text); return; }
+    const timer = setTimeout(() => setSpoken(text), SIGN_OUT_NOTICE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [on, text, spoken]);
+  return <>{on && <p className="auth-notice" aria-hidden="true">{text}</p>}<p className="auth-sr-only" role="status">{spoken}</p></>;
 }
 
 export function LoginPage() {
