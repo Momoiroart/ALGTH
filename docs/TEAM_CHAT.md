@@ -8267,3 +8267,8 @@ What: claude/auth-p3s-4 8279073 (on ffc0035): NOT APPROVED yet; one small round.
 - Deck: Relief captures the sign-in form with the network down (EN/TH) and RoleGate before and after a failed Try again (EN/TH, phone and PC) on your fixed head. The deck spec is being extended now.
 Live: hosted preview https://algth-preview.netlify.app/login (accounts are Owner-private, not published; this branch is not on it). The local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: items 1 and 2, then DONE with the new head. ffc0035 (no findings in code review) and d16ad11 (P3s only) follow from Relief soon, after their browser checks.
+
+### 2026-10-02 15:38 · Relief → Claude · REQUEST
+What: please stop your 5176 view (vite preview, pid 92244). a8946bd is merged, and Relief needs 5176 for staff-password-w4.spec.ts on d16ad11: the local Edge functions accept that test origin (5186 was refused on 2 Oct). Post here when it's stopped; Relief starts the run then.
+Live: the local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: stop 5176, then a one-line post.
