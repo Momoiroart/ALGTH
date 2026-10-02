@@ -8,7 +8,7 @@ import { codeLines, deriveRounds, fill, lines, states, traceFacts } from '../cou
 import type { CompiledTrace } from '../courses/posn/src/types';
 import { studentEn } from '../apps/web/src/i18n/student.en';
 import { studentTh } from '../apps/web/src/i18n/student.th';
-import { freshLearner, pinPosn, posnLesson } from './support/learner';
+import { freshLearner, pinPosn, posnLesson, posnSeeded } from './support/learner';
 import { readLocalSql, runLocalSql, seedPassword } from './support/local-db';
 
 // POSN written-test lesson (theory2560 page 2 question 1) for a fresh synthetic learner whose class has
@@ -26,7 +26,7 @@ const answer = lines(trace.stdout).join('\n');
 const facts = traceFacts(trace, rounds, lesson.table);
 const id = lesson.id; const cell = (round: number, col: number) => `#${id}-r${round}-c${col}`;
 const projects = ['desktop', 'tablet', 'phone'];
-const unit = 'e1300000-0000-4000-8000-000000002560';
+const unit = posnSeeded('posn-2560-q1').unit; // its seeded unit (POSN · Loops since P2)
 
 async function signIn(page: Page, user: string, locale: 'en' | 'th') {
   await page.goto('/login');
