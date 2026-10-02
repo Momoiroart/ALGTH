@@ -255,8 +255,8 @@ export function outputChecks(lessonId: string, stdout: string, spacing: 'edges-f
 export const serverResult = (checks: { id: string; passed: boolean }[]) => ({ checks: checks.map(({ id, passed }) => ({ id, passed })), runtimeError: null });
 
 // ---- The learner's paper against the computer -------------------------------------------------
-/** How the checker reads one working-space cell: trimmed, a leading + dropped, 'c' read as c. */
-export const norm = (value: string | undefined) => String(value ?? '').trim().replace(/^\+(?=\d)/, '').replace(/^'(.)'$/, '$1');
+/** How the checker reads one working-space cell: trimmed, a leading + dropped, 'c' read as c (also ‘c’, as a phone's smart punctuation types it). */
+export const norm = (value: string | undefined) => String(value ?? '').trim().replace(/^\+(?=\d)/, '').replace(/^['\u2018\u2019](.)['\u2018\u2019]$/, '$1');
 /** What the computer's table shows for a cell whose line did not run in that round (E2). */
 export const DID_NOT_RUN = '—';
 /** A learner's "this line did not run" mark, already read by norm: -, – or —. */

@@ -863,6 +863,8 @@ describe('Relief’s 23:52 chain fixes: a printed value the paper lacks stays hi
     expect(Object.fromEntries(found)).toEqual({
       'posn-2566m-q4:a': [], 'posn-2566m-q4:b': [], 'posn-2567m-q6:a': ['ch1'], 'posn-2567m-q6:b': ['ch2'],
       'posn-2564-q3:letter': [], 'posn-2561-q5:p11': ['z'], 'posn-2564-q4:letter': [],
+      // E19: the grids print m and dis.
+      'posn-2566m-q2:m': ['m'], 'posn-2567m-q5:letter': ['dis'], 'posn-2567m-q9:m': ['m'],
     });
     expect(printedVars('printf("%d  %d  %d\\n",x,y,x+y);')).toEqual(['x', 'y']);
     expect(printedVars('printf("%d",(x));')).toEqual([]);
@@ -1235,19 +1237,48 @@ describe('P3.1 stage 3b: the grid questions (E19)', () => {
     for (const label of ['the letter in the centre =', 'the number of Ds =']) expect(decode(await page('posn-2567m-q5'))).toContain(label);
     for (const label of ['ตัวอักษรที่อยู่ตรงกลาง =', 'จำนวนตัว D =']) expect(decode(await page('posn-2567m-q5', 'th'))).toContain(label);
   });
-  it('a right paper replays to the end; a wrong or blank printed cell stops the replay just before it is printed', async () => {
+  it('a right paper replays to the end; a wrong or blank printed cell stops before its value reaches memory (Relief 23:52 P2 1)', async () => {
     for (const lesson of grids) {
-      const trace = await lesson.trace(); const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
+      const trace = await lesson.trace(); const memory = states(trace); const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
       const grid = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
       expect(paperLimit(trace, rounds, lesson.table, grid, '', lesson.spacing, false), lesson.id).toEqual({ limit: trace.steps.length, pause: null });
       // Row 5 (band 2's second row in 2566m Q2 and 2567m Q9, band 1's last in 2567m Q5).
-      const c = lesson.table.columns.findIndex(column => column.at === 'out'); const r = 4; const line = lesson.table.columns[c].line;
-      const print = trace.steps.findIndex((step, i) => i >= rounds.rows[r].start && step.kind === 'out' && step.line === line);
+      const c = lesson.table.columns.findIndex(column => column.at === 'out'); const r = 4; const column = lesson.table.columns[c];
+      const print = trace.steps.findIndex((step, i) => i >= rounds.rows[r].start && step.kind === 'out' && step.line === column.line);
       expect(print).toBeLessThanOrEqual(rounds.rows[r].end);
+      // The printf prints a variable (m, dis): it took that value at `from`, a few steps before the print.
+      const [name] = printedVars(column.code); const value = show(memory[print][name]);
+      let from = print; while (show(memory[from - 1][name]) === value) from--;
+      expect(from, lesson.id).toBeLessThan(print);
       const mine = /^\d+$/.test(grid[r][c]) ? '9' : 'Z';
       const edit = (value: string) => grid.map((cells, k) => (k === r ? cells.map((cell, j) => (j === c ? value : cell)) : cells));
-      expect(paperLimit(trace, rounds, lesson.table, edit(mine), '', lesson.spacing, false), lesson.id).toEqual({ limit: print, pause: { kind: 'wrong', round: r, col: c, mine } });
-      expect(paperLimit(trace, rounds, lesson.table, edit(''), '', lesson.spacing, false), lesson.id).toEqual({ limit: print, pause: { kind: 'empty', round: r, col: c } });
+      expect(paperLimit(trace, rounds, lesson.table, edit(mine), '', lesson.spacing, false), lesson.id).toEqual({ limit: from, pause: { kind: 'wrong', round: r, col: c, mine } });
+      expect(paperLimit(trace, rounds, lesson.table, edit(''), '', lesson.spacing, false), lesson.id).toEqual({ limit: from, pause: { kind: 'empty', round: r, col: c } });
     }
+  });
+  it('Relief’s 23:52 cases: no pause or gate shows a grid value the paper lacks', async () => {
+    const load = async (id: string) => {
+      const lesson = find(id); const trace = await lesson.trace(); const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
+      const grid = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
+      const c = lesson.table.columns.findIndex(column => column.at === 'out');
+      const stop = (r: number, value: string) => paperLimit(trace, rounds, lesson.table, grid.map((cells, k) => (k === r ? cells.map((cell, j) => (j === c ? value : cell)) : cells)), '', lesson.spacing, false).limit;
+      return { lesson, trace, rounds, grid, memory: states(trace), stop };
+    };
+    // 2567m Q5, the centre (row 13, x = y = 3) blank: the replay used to stop at 66 with dis = 'F', part 1's answer.
+    const q5 = await load('posn-2567m-q5'); const centre = q5.stop(12, '');
+    expect(q5.grid[12][2]).toBe('F');
+    expect(centre).toBeLessThan(66);
+    expect([q5.trace.steps[centre].line, show(q5.memory[centre - 1].dis), show(q5.memory[centre].dis)]).toEqual([16, 'D', 'F']);
+    // Its free, hint-1 and hint-2 replays end with the letter their last row printed (A, B, D), not the next row's.
+    expect([0, 1, 2].map(hints => show(q5.memory[hintLimit(q5.trace, q5.rounds, q5.lesson.table, { hints, last: null }) - 1].dis))).toEqual(['A', 'B', 'D']);
+    // 2566m Q2, row 4 (y = 4, x = 2) written 0: the replay stops before line 6 makes m 6, so neither the box nor the
+    // narration of (x+y)>6 shows it.
+    const q2 = await load('posn-2566m-q2'); const row4 = q2.stop(3, '0');
+    expect([q2.grid[3][2], q2.trace.steps[row4].line, show(q2.memory[row4].m)]).toEqual(['6', 6, '6']);
+    expect(show(q2.memory[row4 - 1].m)).not.toBe('6');
+    // 2567m Q9's last cell (m = 7) blank: the replay stops before line 15 makes m 7.
+    const q9 = await load('posn-2567m-q9'); const last = q9.grid.length - 1; const end = q9.stop(last, '');
+    expect([q9.grid[last][2], q9.trace.steps[end].line, show(q9.memory[end].m)]).toEqual(['7', 15, '7']);
+    expect(show(q9.memory[end - 1].m)).not.toBe('7');
   });
 });

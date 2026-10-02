@@ -45,8 +45,11 @@ export function gridValue(ask: GridAsk, grid: readonly (readonly string[])[]): s
   }
 }
 
-/** How the checker reads a cell answer (a letter): spaces at the ends and C-style quotes ('F' or "F") do not count. */
-export const readCell = (text: string | undefined) => (text ?? '').trim().replace(/^'(.)'$|^"(.)"$/, '$1$2');
+/**
+ * How the checker reads a cell answer (a letter): spaces at the ends and C-style quotes ('F' or "F") do not count, nor
+ * the curly ones a phone's smart punctuation types (‘F’, “F”; Relief's 23:52 P3).
+ */
+export const readCell = (text: string | undefined) => (text ?? '').trim().replace(/^['\u2018\u2019](.)['\u2018\u2019]$|^["\u201C\u201D](.)["\u201C\u201D]$/, '$1$2');
 
 /**
  * Lesson-data problems with a grid answer, against the compiled run (empty = fine): every part must be answerable from
@@ -60,6 +63,8 @@ export function gridProblems(answer: GridAnswer, trace: Pick<CompiledTrace, 'std
     try { value = gridValue(part.ask, grid); } catch (error) { return [`part ${k + 1}: ${(error as Error).message}`]; }
     const ask = part.ask;
     if (ask.of === 'centre' && !(ask.what === 'letter' ? /^[A-Za-z]$/ : /^-?\d+$/).test(value)) return [`part ${k + 1}: the centre "${value}" is not a ${ask.what}`];
+    // A sum's box has the number pad (AnswerBox), which has no minus key on a phone (Relief's 23:52 P3).
+    if (ask.of === 'sum' && Number(value) < 0) return [`part ${k + 1}: the sum ${value} is below 0, but a sum's box has the number pad, with no minus key`];
     return [];
   });
 }

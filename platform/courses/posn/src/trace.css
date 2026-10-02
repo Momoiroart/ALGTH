@@ -154,10 +154,11 @@
 /* E17 number answer (the box's value, a printed sum): one short box for one whole number. */
 .trace-answer .trace-number{width:100%;max-width:240px;min-height:var(--target-size);font:18px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;border:2px solid var(--color-ink);border-radius:12px;padding:6px 10px;background:var(--color-surface);color:var(--color-ink)}
 .trace-answer .trace-number[aria-invalid=true]{border-style:dashed;border-width:3px}
-/* E19 grid answers: the echo and the worked answer list each part by name (prose), its value as written (code font). */
-.trace-echo-parts,.trace-worked-parts{list-style:none;white-space:normal;font:inherit;display:grid;gap:4px}
+/* E19 grid answers: the echo and the worked answer list each part by name (prose), its value as written (code font).
+   The lists are also .trace-echo and .trace-output, which come later with a code font and white-space:pre: naming both
+   classes wins, so a long part wraps on a phone instead of running out of the card (Relief's 23:52 P2). */
+.trace-echo.trace-echo-parts,.trace-output.trace-worked-parts{list-style:none;white-space:normal;overflow-wrap:anywhere;font:inherit;display:grid;gap:4px}
 .trace-echo-parts span,.trace-worked-parts strong{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
-.trace-worked-parts{margin:0;padding:0}
 /* E18 a misprint on the paper, said under the code: as wide as the code box, a marked edge so it reads as a note. */
 .trace-misprint{max-width:calc(50ch + 72px);margin:8px 0 0;padding:6px 10px;border-left:4px solid var(--color-primary);border-radius:4px;background:var(--color-primary-soft);color:var(--color-ink)}
 /* E17 the box the paper prints in the code (□): an empty box about two characters wide, drawn in the text's colour. */

@@ -92,9 +92,12 @@ export function boxStop(lesson: Pick<TraceLesson, 'code' | 'firstLine' | 'blank'
   return first < 0 ? -1 : checks[Math.max(first - 1, 0)];
 }
 
-/** How the checker reads a number answer: spaces at the ends and a leading + do not count; anything else is no number (null). */
+/**
+ * How the checker reads a number answer: spaces at the ends and a leading + do not count, and a typographic minus (−,
+ * U+2212) or an en dash (–) that some keyboards and pasted text give reads as -; anything else is no number (null).
+ */
 export function readNumber(text: string | undefined): number | null {
-  const written = (text ?? '').trim().replace(/^\+(?=\d)/, '');
+  const written = (text ?? '').trim().replace(/^\+(?=\d)/, '').replace(/^[\u2212\u2013](?=\d)/, '-');
   return /^-?\d+$/.test(written) ? Number(written) : null;
 }
 /**

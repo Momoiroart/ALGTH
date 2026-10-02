@@ -824,13 +824,15 @@ export const posn2567mq5: TraceLesson = {
       'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนหนึ่งครั้งของลูปในบรรทัด 13 ซึ่งพิมพ์ตัวอักษรหนึ่งตัว: ค่า x และ y ตอนเริ่มการวน แล้วตามด้วยตัวอักษรที่บรรทัด 15 พิมพ์'),
     workingCaption: c('Working space: one row for each pass of the loop on line 13', 'พื้นที่ทด: หนึ่งแถวต่อการวนหนึ่งครั้งของลูปในบรรทัด 13'),
   },
-  // Step 11 = line 16 in round 2 (x = 1, y = 2): dis = 'B' + 2. The free replay stops at step 9 (round 2's check), hint 1 at 13.
+  // Step 7 = line 16 in round 1 (x = 1, y = 1): dis = 'A' + 1, the letter round 2 prints. The free replay stops at
+  // step 7, before that write, and hint 1 at 11, before line 16 makes round 3's letter (Relief's 23:52 P2 1: the quiz
+  // used to sit on step 11, so it gave that letter away inside hint 1).
   quiz: [{
-    at: 11, var: 'dis',
+    at: 7, var: 'dis',
     prompt: c('dis is \'{before}\' and y is {y}. Line 16 runs: dis = dis+y. What will dis be?', 'ตอนนี้ dis เป็น \'{before}\' และ y เป็น {y} บรรทัด 16 ทำงาน: dis = dis+y แล้ว dis จะเป็นตัวอักษรอะไร?'),
-    why: c('A char is a number: adding {y} moves dis {y} letters on. Each pass adds a bigger y, so along a row the letters move on 1, 2, 3 and 4 places.',
-      'ตัวแปร char ก็คือตัวเลข การบวก {y} ทำให้ dis เลื่อนไปข้างหน้า {y} ตัวอักษร การวนแต่ละครั้งบวก y ที่มากขึ้น ตัวอักษรในแถวจึงเลื่อนไป 1, 2, 3 และ 4 ตำแหน่ง'),
-    notYet: c('Not yet. Count {y} letters on from \'{before}\'.', 'ยังไม่ใช่ ลองนับไปข้างหน้า {y} ตัวอักษรจาก \'{before}\''),
+    why: c('A char is a number, so adding {y} moves dis on by {y} in the alphabet. Each pass adds a bigger y, so along a row the letters move on 1, 2, 3 and 4 places.',
+      'ตัวแปร char ก็คือตัวเลข การบวก {y} จึงทำให้ dis เลื่อนไปตามลำดับตัวอักษร {y} ตำแหน่ง การวนแต่ละครั้งบวก y ที่มากขึ้น ตัวอักษรในแถวจึงเลื่อนไป 1, 2, 3 และ 4 ตำแหน่ง'),
+    notYet: c('Not yet. Count on {y} from \'{before}\' in the alphabet.', 'ยังไม่ใช่ ลองนับต่อไปตามลำดับตัวอักษร {y} ตำแหน่งจาก \'{before}\''),
   }],
   hints: [
     c('Line 15 prints dis before line 16 adds y to it, so along a row the letters move on 1, 2, 3 and 4 places; the last addition (y = 5) comes after the row’s last print. Then line 18 puts \'A\'+x in dis, so the next row starts one letter after the row before.',

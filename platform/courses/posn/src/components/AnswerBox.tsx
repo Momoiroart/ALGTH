@@ -47,15 +47,17 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
       ) : grid ? (
         <fieldset className="trace-sets" aria-describedby={`${id}-answer-help ${id}-notice`}>
           <legend>{t.answerLabelGrid}</legend>
-          <p id={`${id}-answer-help`} className="trace-help">{t.answerHelpGrid}</p>
+          <p id={`${id}-answer-help`} className="trace-help">{t.answerHelpGrid}{grid.parts.some(part => part.ask.of === 'centre' && part.ask.what === 'letter') && ` ${t.answerHelpGridLetter}`}</p>
           {grid.parts.map((part, k) => {
             const box = k ? `${id}-answer-${k}` : `${id}-answer`;
-            // A sum or a count is never below 0: a number pad. A determinant can be (2567m Q9's -6), and a centre can be a letter.
+            // A count is never below 0, and gridProblems refuses a sum below 0: a number pad. A determinant can be
+            // (2567m Q9's -6), and a centre can be a letter. A letter is marked as printed, so a phone starts in capitals.
             const pad = part.ask.of === 'sum' || part.ask.of === 'count';
+            const letter = part.ask.of === 'centre' && part.ask.what === 'letter';
             return (
               <div className="trace-set" key={k}>
                 <label htmlFor={box}><Prose text={gridPartName(locale, part)}/> =</label>
-                <input id={box} ref={k ? undefined : attach} value={gridParts[k]} maxLength={12} translate="no" spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off"
+                <input id={box} ref={k ? undefined : attach} value={gridParts[k]} maxLength={12} translate="no" spellCheck={false} autoCapitalize={letter ? 'characters' : 'off'} autoComplete="off" autoCorrect="off"
                   inputMode={pad ? 'numeric' : 'text'} aria-invalid={notice === 'empty' ? true : undefined}
                   onChange={event => onAnswer(gridParts.map((old, j) => (j === k ? event.target.value.replace(/[\r\n]+/g, ' ') : old)).join('\n'))}/>
               </div>
