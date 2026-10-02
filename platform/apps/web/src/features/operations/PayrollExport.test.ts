@@ -32,6 +32,8 @@ it.each(['en', 'th'] as const)('explains an unpriced export block in %s and conn
   expect(alert).toContain('role="alert"');
   expect(alert).toContain('1');
   expect(alert).toContain(locale === 'en' ? 'no confirmed rate' : 'ยังไม่มีอัตราค่าสอนที่ยืนยันแล้ว');
+  expect(alert).toContain(locale === 'en' ? 'when approved' : 'ณ เวลาอนุมัติ');
+  expect(alert).toContain(locale === 'en' ? 'Open Reports by class below' : 'เปิดรายงานแยกตามชั้นเรียนด้านล่าง');
   expect(html).not.toContain('class="payroll-export-summary"');
 });
 
@@ -40,14 +42,51 @@ it.each(['en', 'th'] as const)('keeps a valid priced export available in %s', lo
   expect(html.match(/<button\b[^>]*>/)?.[0]).not.toContain('disabled');
   expect(html).not.toContain('role="alert"');
   expect(html).toContain('class="payroll-export-summary"');
+  expect(html).not.toContain('<small>');
 });
 
-it('shows a blocking data warning instead of a misleading total when an approved report repeats', () => {
+it.each(['en', 'th'] as const)('shows a blocking data warning in %s when an approved report repeats', locale => {
   const data = fixture(false);
   data.teaching_logs.push({ ...data.teaching_logs[0] });
-  const html = render(data, 'en');
-  expect(html.match(/<button\b[^>]*>/)?.[0]).toContain('disabled=""');
+  const html = render(data, locale);
+  const button = html.match(/<button\b[^>]*>/)?.[0] ?? '';
+  expect(button).toContain('disabled=""');
+  expect(button).toContain('aria-describedby="payroll-error"');
   expect(html).toContain('role="alert"');
-  expect(html).toContain('repeated');
+  expect(html).toContain(locale === 'en' ? 'repeated' : 'รายการซ้ำ');
   expect(html).not.toContain('class="payroll-export-summary"');
+});
+
+it.each(['en', 'th'] as const)('prioritizes duplicate data over a separate unpriced warning in %s', locale => {
+  const data = fixture(false);
+  data.teaching_logs.push({ ...data.teaching_logs[0] }, { ...fixture(true).teaching_logs[0], id: 'unpriced' });
+  const html = render(data, locale);
+  const button = html.match(/<button\b[^>]*>/)?.[0] ?? '';
+  expect(button).toContain('disabled=""');
+  expect(button).toContain('aria-describedby="payroll-error"');
+  const alert = html.match(/<p id="payroll-error"[^>]*>(.*?)<\/p>/)?.[0] ?? '';
+  expect(alert).toContain('role="alert"');
+  expect(alert).toContain(locale === 'en' ? '1 approved reports are repeated' : '1 รายการซ้ำ');
+  expect(alert).not.toContain(locale === 'en' ? 'no confirmed rate' : 'ยังไม่มีอัตราค่าสอนที่ยืนยันแล้ว');
+  expect(html).not.toContain('class="payroll-export-summary"');
+});
+
+it.each([
+  { locale: 'en', reason: 'no-attendance' }, { locale: 'th', reason: 'no-attendance' },
+  { locale: 'en', reason: 'not-taught' }, { locale: 'th', reason: 'not-taught' },
+] as const)('keeps export and the summary available for no-rate plus $reason in $locale', ({ locale, reason }) => {
+  const data = fixture(false);
+  data.teaching_logs.push({ ...fixture(true).teaching_logs[0], id: 'not-payable',
+    pay_detail: { reasons: [reason, 'no-rate'] } });
+  const html = render(data, locale);
+  const button = html.match(/<button\b[^>]*>/)?.[0] ?? '';
+  expect(button).not.toContain('disabled');
+  expect(button).not.toContain('aria-describedby');
+  expect(html).not.toContain('role="alert"');
+  const summary = html.match(/<dl class="payroll-export-summary"[^>]*>(.*?)<\/dl>/)?.[0] ?? '';
+  expect(summary).toContain('<dd>2</dd>');
+  expect(summary).toContain('<dd>1</dd>');
+  expect(summary).toContain('125.35');
+  expect(summary).not.toContain('<small>');
+  expect(summary).not.toContain(locale === 'en' ? 'Unpriced' : 'ยังไม่มีอัตราค่าสอน');
 });

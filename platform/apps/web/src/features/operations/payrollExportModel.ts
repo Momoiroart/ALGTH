@@ -75,7 +75,9 @@ export function buildPayrollExport(data: ExportData, start: string, end: string)
       log.payable === true, hasAmount ? log.pay_amount : null, reasons.join(' '), String(log.reviewed_at ?? '')]);
     if (log.payable === true) { result.payableCount++; payableCents += Math.round(amount! * 100); }
     else result.notPayableCount++;
-    if (reasons.includes('no-rate')) result.unpricedCount++;
+    // A report already ineligible for another reason stays unpaid even when a rate exists.
+    // Only missing-rate-only snapshots leave an otherwise payable amount unresolved.
+    if (reasons.length === 1 && reasons[0] === 'no-rate') result.unpricedCount++;
   }
   result.payableAmount = payableCents / 100;
   return result;

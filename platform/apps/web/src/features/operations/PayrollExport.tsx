@@ -35,7 +35,7 @@ export function PayrollExport({ data, locale }: { data: OpsData; locale: 'en' | 
     {!error && <>
       <dl className="payroll-export-summary" aria-live="polite">
         <div><dt>{copy.reports}</dt><dd>{result.rows.length}</dd></div>
-        <div><dt>{copy.notPayable}</dt><dd>{result.notPayableCount}</dd>{result.unpricedCount > 0 && <small>{copy.unpriced}: {result.unpricedCount}</small>}</div>
+        <div><dt>{copy.notPayable}</dt><dd>{result.notPayableCount}</dd></div>
         <div><dt>{copy.amount}</dt><dd>{money.format(result.payableAmount)}</dd></div>
       </dl>
       {result.rows.length === 0 && <p role="status">{copy.empty}</p>}
