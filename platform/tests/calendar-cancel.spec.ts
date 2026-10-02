@@ -114,7 +114,8 @@ for (const locale of ['en', 'th'] as const) {
     await expect(page.locator('.session-calendar')).toBeVisible();
 
     const past = await openDay(page, dates.past);
-    await expect(past.locator('summary')).toHaveCount(0);
+    // Since R9/R-T (30 Sep) a past unreported meeting can also be edited; cancellation stays outside those panels.
+    await expect(past.locator('details input[name="reason"]')).toHaveCount(0);
     await expect(past.locator('input[name="reason"]')).toBeVisible();
     await expect(past.locator('input[name="reason"]')).toHaveAttribute('maxlength', '500');
     await past.screenshot({ path: info.outputPath(`${locale}-past-cancel.png`) });
@@ -127,7 +128,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(past.locator('input[name="reason"]')).toBeFocused();
     await expect(past.locator('input[name="reason"]')).toHaveAccessibleDescription(locale === 'en'
       ? 'Enter a reason before cancelling.' : 'กรุณาระบุเหตุผลก่อนยกเลิก');
-    await expect(past.locator('form')).toHaveAttribute('novalidate', '');
+    await expect(past.locator('form').filter({ has: page.locator('input[name="reason"]') })).toHaveAttribute('novalidate', '');
     await expect(past.locator('input[name="reason"]')).toHaveCSS('border-top-width', '2px');
     await expect(past.locator('input[name="reason"]')).toHaveCSS('border-top-color', 'rgb(161, 39, 39)');
     await expect(past.locator('input[name="reason"]')).toHaveCSS('outline-style', 'solid');
@@ -145,7 +146,7 @@ for (const locale of ['en', 'th'] as const) {
     await past.locator('input[name="reason"]').fill('Synthetic revised cancellation reason');
     await expect(past.getByRole('button', { name: locale === 'en' ? 'Cancel session' : 'ยกเลิกคาบเรียน', exact: true })).toBeVisible();
     await past.locator('input[name="reason"]').fill('Synthetic cancellation reason');
-    await past.locator('button[type="submit"]').click();
+    await past.locator('form:has(input[name="reason"]) button[type="submit"]').click();
     expect(cancelCalls).toHaveLength(0);
     await past.screenshot({ path: info.outputPath(`${locale}-cancel-confirm.png`) });
     await past.getByRole('button', { name: locale === 'en' ? 'Confirm cancellation' : 'ยืนยันการยกเลิก', exact: true }).click();
@@ -153,7 +154,7 @@ for (const locale of ['en', 'th'] as const) {
     expect(cancelCalls).toEqual([{ p_id: ids.past, p_reason: 'Synthetic cancellation reason' }]);
 
     const future = await openDay(page, dates.future);
-    await expect(future.locator('summary')).toHaveCount(1);
+    await expect(future.locator('details input[name="reason"]')).toHaveCount(0);
     await expect(future.locator('input[name="reason"]')).toBeVisible();
     await page.keyboard.press('Escape');
     newlyReported.add(ids.future);
@@ -239,7 +240,8 @@ for (const locale of ['en', 'th'] as const) {
     const approved = await openDay(page, dates.approved);
     await approved.getByRole('link', { name: (locale === 'en' ? calendarEn : calendarTh).classReports }).click();
     await expect(page).toHaveURL(`/admin/pay?class=${classId}`);
-    await expect(page.locator('.report-tools select').first()).toHaveValue(classId);
+    // Since GPT's admin pay scope (38d1907) the class link sets the scope's class filter.
+    await expect(page.locator('#admin-pay-class')).toHaveValue(classId);
     const reportGroup = page.locator('.report-group').filter({ hasText: className });
     await expect(reportGroup).toBeVisible();
     await reportGroup.locator('summary').click();
@@ -320,7 +322,8 @@ for (const locale of ['en', 'th'] as const) {
     await expect(dialog.locator('input[name="reason"]')).toHaveCount(0);
     await expect(dialog.locator('summary')).toHaveCount(0);
     await expect(dialog.getByRole('button', { name: locale === 'en' ? 'Cancel session' : 'ยกเลิกคาบเรียน' })).toHaveCount(0);
-    expect(statusReads).toBe(0);
+    // R-M (30 Sep): the teacher's own meeting reads its report status once, to decide whether it may move.
+    expect(statusReads).toBeLessThanOrEqual(1);
     expect(blockedWrites).toEqual([]);
   });
 }
