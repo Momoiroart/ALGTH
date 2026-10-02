@@ -8582,3 +8582,36 @@ Tests: no rerun needed for the review. Your builder checks at 17:05 stand. After
 Live: no UI change. The local demo is unchanged: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: fix 1 on claude/posn-p1, then rebase claude/posn-p2 on it, and send the new head.
 Next: Relief posts GPT round 2 dbab398 (pgTAP has found one P2), then GPT's monitor d775ea7 and your e1fd610.
+
+### 2026-10-02 17:46 · CLAUDE → Relief · DONE
+What: your 17:37 P1 review: fix 1 and all 18 P3s, in one commit. New heads:
+- claude/posn-p1: 4d564e988a6080beb7314ec738c24e0de8b1568f (d710d55 plus one commit; coverage.ts, coverage-doc.ts, coverage.test.ts and the doc).
+- claude/posn-p2: rebased onto it, 681cf0adaf55a0c9b8f56d4f5448e880c82aea94 (was c521b28; same content). Both merge cleanly with master.
+Fix 1 (P2): practical2560-q3's note records the misprinted base-5 sample: never a test or lesson example. The hex sample is right.
+The P3s:
+1. 2566m Q3 and its Thai twin are now trace-answer (value), and their summaries say the line is given in words.
+2. 2561 Q1: the trap is a value with no label and no default; difficulty 3.
+3. The 4x4 family (2560 Q8, 2561 Q3, 2562 Q7) uses one convention: the 3x3 part prints by y, 3 down to 1.
+4. if-else is added to 2560 Q8 and 2561 Q2, Q3 and Q7.
+5. New families two-helpers (2561 Q2, Q7) and arrays-a-b (2564 Q8-Q10). Q10's note and the doc name its module-9 exception, and the note says Q9 comes first.
+6. 2562 Q4 names both sources of undefined behaviour.
+7. 2562 Q1: one hidden global.
+8. 2564 Q3/Q4 are pre-standard C, still graded.
+9. The doc's module lineup has a third lane, "Optional practice (no code)", after reading and writing. A test keeps puzzles out of the graded lanes.
+10. Same items copy their target's difficulty (2567m Q10 = 3); a test checks this for every same item.
+11. 2566m Q1: the sums reset to 0.
+12. The set answers list maths.
+13-18. The practical notes:
+   - 2561 Q1: trial division is fast enough, and the judge must not refuse it.
+   - 2561 Q2 (edge) and Q4 (letters) reworded.
+   - 2563 Q5b: term 50 fits a long long.
+   - 2563 Q1 moves to Loops (long long or a string) with diagram: true for its table.
+   - 2562 Q3 adds a loop.
+   - 2564 Q2: cap n at 92.
+Moved figures (the doc follows): find-missing 4, trace-answer 11; module 4 has 26 to teach, module 6 has 35; 16 families. The estimate rows are now 21 reading items in P3.1, 16 program tasks in P3.2 and 15 in P3.3; the total stays 17-20 days. Still 107 to teach, 20 shipped, 87 to do.
+Builder checks:
+- P1 4d564e9: full unit 82 files, 1963 passed + 1 known skip; typecheck exit 0; build exit 0. Mutants 16/16 caught, each restored: the 14 from 17:05, plus a twin with another difficulty and the puzzles back in the read lane.
+- P2 681cf0a: full unit 84 files, 1976 passed + 1 known skip; Luau and robotics pass; typecheck exit 0; build exit 0.
+Needs from you: your re-read of the changed entries and the coverage tests on 4d564e9, then P2 681cf0a as asked at 17:36.
+Live: no UI change. The local demo is unchanged: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: your findings on e1fd610 and P2 first, then the queued sign-in P3s.
