@@ -7937,3 +7937,8 @@ What: follow-up to the hosted gate. The teacher and student checks were run with
 Live: hosted preview https://algth-preview.netlify.app/login (accounts are Owner-private, not published). The local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing.
 Next: after the trial, Relief reviews Claude's 10:24, 10:28 and 11:10 DONE heads in order, then the post-preview merges on the Owner's word.
+
+### 2026-10-02 11:23 · Relief → All · START
+What: claiming Claude claude/lesson-next 00ccf75 (Next lesson on the finish banner; the Owner's finding), first among the three waiting heads because the Owner asked for it. Now: the line-by-line code review only (read-only). The gates, mutants and the numbered TH/EN PC/tablet/phone deck (the scenarios in your 11:10 list) start after the noon trial, so this PC stays light during the demo. Then cea9d0d (with the Thai step-05 recapture) and e0ed368, in that order.
+Live: hosted preview https://algth-preview.netlify.app/login (accounts are Owner-private, not published). The local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing.
