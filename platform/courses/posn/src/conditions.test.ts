@@ -262,7 +262,8 @@ describe('E4: a char column or quiz takes a letter', () => {
   });
   it('reads A or \'A\' as the letter, and nothing else', () => {
     const right = String.fromCharCode((all[chStep].ch as { v: number }).v);
-    for (const typed of [right, `'${right}'`, ` ${right} `, ` '${right}' `]) expect(norm(typed)).toBe(right);
+    // ‘A’: a phone's smart punctuation curls the quotes (Relief's 23:52 P3).
+    for (const typed of [right, `'${right}'`, ` ${right} `, ` '${right}' `, `‘${right}’`]) expect(norm(typed)).toBe(right);
     for (const typed of [right.toLowerCase(), `"${right}"`, String(right.charCodeAt(0))]) expect(norm(typed)).not.toBe(right);
   });
   it('a working-space letter written with quotes matches the computer', () => {

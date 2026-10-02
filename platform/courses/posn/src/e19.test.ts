@@ -104,6 +104,9 @@ describe('E19 the printed grid and its values', () => {
     expect(gridProblems(ask({ of: 'sum' }, { of: 'det' }), { stdout: ' 1 2 3\n 4 5 6\n' })).toEqual(['part 2: a determinant needs a square grid, not 3/3']);
     expect(gridProblems(ask({ of: 'det' }), letters)).toEqual(['part 1: grid cell "A" is not a whole number']);
     expect(gridProblems(ask({ of: 'centre', what: 'number' }), { stdout: '1 2\n3 4\n' })).toEqual(['part 1: a centre needs an odd number of rows and of cells in the middle row']);
+    // A sum's box has the number pad, so a sum below 0 could not be typed on a phone (Relief's 23:52 P3); 0 is fine.
+    expect(gridProblems(ask({ of: 'sum' }), { stdout: ' 1 -5\n 2 1\n' })).toEqual(["part 1: the sum -1 is below 0, but a sum's box has the number pad, with no minus key"]);
+    expect(gridProblems(ask({ of: 'sum' }, { of: 'det' }), { stdout: ' 1 -5\n 2 2\n' })).toEqual([]);
   });
 });
 
@@ -122,8 +125,9 @@ describe('E19 marking: one check per part', () => {
     expect(marks(trace.stdout).every(Boolean)).toBe(false);
     const letters = { ...lesson, answer: { kind: 'grid', parts: [{ label: '', ask: { of: 'centre', what: 'letter' } }] } as GridAnswer };
     const grid = { ...trace, stdout: 'A  B  C\nD  E  F\nG  H  I\n' };
-    expect(['E', " 'E' ", '"E"', 'e', 'EE', ''].map(written => answerChecks(letters, grid)[0].test(written))).toEqual([true, true, true, false, false, false]);
-    expect(readCell("'Q'")).toBe('Q');
+    // The curly quotes a phone's smart punctuation types read like straight ones (Relief's 23:52 P3).
+    expect(['E', " 'E' ", '"E"', '‘E’', '“E”', 'e', 'EE', ''].map(written => answerChecks(letters, grid)[0].test(written))).toEqual([true, true, true, true, true, false, false, false]);
+    expect([readCell("'Q'"), readCell('‘Q’'), readCell('“Q”'), readCell('‘QQ’')]).toEqual(['Q', 'Q', 'Q', '‘QQ’']);
   });
   it('labels name each part (EN and TH); the worked-answer facts are the parts’ values', () => {
     expect(checks.map(check => checkLabel(lesson, check).en)).toEqual([
@@ -150,6 +154,15 @@ describe('E19 the player (SSR)', () => {
     expect(text(box)).not.toContain('Show spaces');
     expect(text(box)).toContain('when every answer is right');
   });
+  it('a letter part: a phone starts in capitals, and the help says a letter counts only as printed (Relief 23:52 P3)', () => {
+    const lettered = { ...lesson, answer: { kind: 'grid', parts: [...answer.parts, { label: '', ask: { of: 'centre', what: 'letter' } }] } as GridAnswer };
+    for (const [use, letters] of [[lesson, false], [lettered, true]] as const) {
+      const box = render({ lesson: use }).match(/<section class="trace-answer"[\s\S]*?<\/section>/)?.[0] ?? '';
+      expect([...box.matchAll(/<input id="[^"]+"[^>]*autoCapitalize="(\w+)"/g)].map(match => match[1])).toEqual([...['off', 'off', 'off', 'off'], ...(letters ? ['characters'] : [])]);
+      expect(text(box).includes('A letter counts only as the program prints it: a capital is not the same as a small letter.')).toBe(letters);
+    }
+    expect(text(render({ lesson: lettered, locale: 'th' }))).toContain('ตัวอักษรต้องตรงกับที่โปรแกรมพิมพ์ ตัวพิมพ์ใหญ่กับตัวพิมพ์เล็กถือว่าต่างกัน');
+  });
   it('a hand-in: each part checked and echoed by name; a wrong one says an answer is different', () => {
     const html = handedIn('133\n25\n3\n3');
     const result = html.match(/<section class="trace-result"[\s\S]*?<\/section>/)?.[0] ?? '';
@@ -172,5 +185,30 @@ describe('E19 the player (SSR)', () => {
       .replace(/<code\b[^>]*>[\s\S]*?<\/code>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;|&#x?[0-9a-f]+;/gi, ' ');
     expect([...prose.matchAll(/[A-Za-z]{3,}/g)].map(match => match[0]).filter(word => !['MSVC', 'Microsoft', 'XP'].includes(word))).toEqual([]);
     expect(text(handedIn('133\n25\n3\n3', 'th'))).toContain('ยังไม่ใช่: มีอย่างน้อยหนึ่งคำตอบที่ยังไม่ตรง');
+  });
+});
+
+describe('E19 the lists keep their prose font and wrap (Relief 23:52 P2)', () => {
+  // A small cascade over trace.css for an element with these classes: the last rule with the most classes wins. At-rule
+  // wrappers are dropped, so a phone-only rule counts too.
+  const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@(?:media|container|supports)[^{]*\{/g, '');
+  const winning = (classes: string[], property: string) => {
+    let best: { classes: number; value: string } | null = null;
+    for (const match of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const declarations = new Map(match[2].split(';').map(part => part.split(':')).filter(pair => pair.length > 1).map(([name, ...value]) => [name.trim(), value.join(':').trim()]));
+      if (!declarations.has(property)) continue;
+      for (const selector of match[1].split(',').map(text => text.trim())) {
+        const names = /^(?:\.[\w-]+)+$/.test(selector) ? selector.slice(1).split('.') : null;
+        if (names && names.every(name => classes.includes(name)) && (!best || names.length >= best.classes)) best = { classes: names.length, value: declarations.get(property)! };
+      }
+    }
+    return best?.value;
+  };
+  it('the echo and the worked lists win over .trace-echo and .trace-output', () => {
+    for (const list of [['trace-echo', 'trace-echo-parts'], ['trace-output', 'trace-worked-parts']]) {
+      expect([winning(list, 'white-space'), winning(list, 'font'), winning(list, 'overflow-wrap')], list.join('.')).toEqual(['normal', 'inherit', 'anywhere']);
+    }
+    // The program's output itself keeps its spaces and code font.
+    expect([winning(['trace-output'], 'white-space'), winning(['trace-echo'], 'white-space')]).toEqual(['pre', 'pre']);
   });
 });

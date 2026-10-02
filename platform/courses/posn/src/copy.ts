@@ -114,6 +114,8 @@ export const traceCopy = {
     gridDet: 'the determinant', gridSum: 'the sum of all the numbers', gridCentreLetter: 'the letter in the centre',
     gridCentreNumber: 'the number in the centre', gridCount: 'the number of {text}s',
     answerLabelGrid: 'Answer each part', answerHelpGrid: 'Write one whole number or one letter in each box.', checkGrid: '{name} is right',
+    // A letter part is marked as printed: said under the boxes when a part asks for a letter (Relief's 23:52 P3).
+    answerHelpGridLetter: 'A letter counts only as the program prints it: a capital is not the same as a small letter.',
     markSchemeGrid: '{points} when every answer is right. Like the real paper, only the answer box is marked; the working space is for you.',
     workedGrid: 'Each answer, from what the program prints:',
   },
@@ -207,6 +209,7 @@ export const traceCopy = {
     gridDet: 'ค่าดีเทอร์มิแนนต์', gridSum: 'ผลรวมของตัวเลขทั้งหมด', gridCentreLetter: 'ตัวอักษรที่อยู่ตรงกลาง',
     gridCentreNumber: 'ตัวเลขที่อยู่ตรงกลาง', gridCount: 'จำนวนตัว {text}',
     answerLabelGrid: 'ตอบทุกข้อย่อย', answerHelpGrid: 'แต่ละช่องเขียนจำนวนเต็มหนึ่งจำนวน หรือตัวอักษรหนึ่งตัว', checkGrid: 'คำตอบ {name} ถูกต้อง',
+    answerHelpGridLetter: 'ตัวอักษรต้องตรงกับที่โปรแกรมพิมพ์ ตัวพิมพ์ใหญ่กับตัวพิมพ์เล็กถือว่าต่างกัน',
     markSchemeGrid: 'ได้ {points} เมื่อทุกคำตอบถูกต้อง เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
     workedGrid: 'คำตอบแต่ละข้อจากสิ่งที่โปรแกรมพิมพ์:',
   },
