@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, type Download, type Page, type Route } from '@playwright/test';
+import { keysetPage } from './keyset-mock';
 
 // Browser-only synthetic reads. No fixture SQL, service-role client or persisted rows.
 // Real demo AuthProvider profile/role reads continue; mocked operation reads do not prove RLS.
@@ -21,7 +22,9 @@ const id = (n: number) => `e1800000-0000-4000-8000-${String(n).padStart(12, '0')
 export const payrollPrivateSentinels = ['PUPIL_PRIVATE_SENTINEL', 'PRIVATE_REPORT_NOTE_SENTINEL',
   'PRIVATE_PUPIL_COMMENT_SENTINEL', 'payroll.synthetic@example.test'];
 
-export function payrollFixture(options: { mode?: 'populated' | 'empty'; teacherId?: string; adminId?: string } = {}) {
+// unrated: by default an approved report unpaid for no attendance and no rate, which is exported with its reasons;
+// 'blocking' gives it only the missing rate, which blocks the export until an admin repairs and recalculates it.
+export function payrollFixture(options: { mode?: 'populated' | 'empty'; teacherId?: string; adminId?: string; unrated?: 'no-attendance' | 'blocking' } = {}) {
   const teacher = options.teacherId ?? payrollDemo.teacher, admin = options.adminId ?? payrollDemo.admin;
   const ids = { paid: id(1), unrated: id(2), cancelled: id(3), before: id(4), next: id(5),
     submitted: id(6), imported: id(7), approvedImported: id(8), classA: id(101), classB: id(102), teacher, admin };
@@ -39,7 +42,8 @@ export function payrollFixture(options: { mode?: 'populated' | 'empty'; teacherI
     course_levels: ['basic'], room_id: null, ...row }));
   const logs = [
     { id: ids.paid, payable: true, pay_amount: 125.35, reasons: [], reviewed_at: '2026-11-01T00:00:00.000Z' },
-    { id: ids.unrated, payable: false, pay_amount: 0, reasons: ['no-rate'] },
+    options.unrated === 'blocking' ? { id: ids.unrated, payable: false, pay_amount: 0, reasons: ['no-rate'] }
+      : { id: ids.unrated, payable: false, pay_amount: 0, reasons: ['no-attendance', 'no-rate'], present: 0 },
     { id: ids.cancelled, payable: false, pay_amount: 42, reasons: ['not-taught'] },
     { id: ids.before, payable: true, pay_amount: 333, reasons: [] },
     { id: ids.next, payable: true, pay_amount: 999, reasons: [] },
@@ -132,8 +136,7 @@ export async function installPayrollReadMocks(page: Page, fixture: PayrollFixtur
       [fixture.ids.admin, fixture.ids.teacher].some(actor => url.searchParams.get('user_id') === `eq.${actor}`);
     if (authProfile || authRoles) return route.continue();
     if (!table || !Object.hasOwn(fixture.rows, table)) return refuse(route, 'read', `GET ${table || 'rest'}`);
-    const offset = Number(url.searchParams.get('offset') || 0), limit = Number(url.searchParams.get('limit') || 500);
-    await route.fulfill({ status: 200, json: fixture.rows[table].slice(offset, offset + limit) });
+    await route.fulfill({ status: 200, json: keysetPage(url, fixture.rows[table]) });
   });
   return { blockedWrites, blockedReads,
     assertNoWrites() { expect(blockedWrites, 'No app writes may be attempted in read-only payroll QA').toEqual([]);

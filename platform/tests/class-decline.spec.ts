@@ -5,6 +5,7 @@ import { workflowEn } from '../apps/web/src/i18n/workflow.en';
 import { workflowTh } from '../apps/web/src/i18n/workflow.th';
 import { reportsEn } from '../apps/web/src/i18n/reports.en';
 import { reportsTh } from '../apps/web/src/i18n/reports.th';
+import { routeKeyset } from './support/keyset-mock';
 
 const org = '11111111-1111-4111-8111-111111111111';
 const teacher = '00000000-0000-4000-8000-000000000002';
@@ -67,7 +68,7 @@ async function fixture(page: Page, locale: Locale, actor: Actor) {
     state.blocked.push(route.request().method() + ' ' + new URL(route.request().url()).pathname);
     return route.abort();
   });
-  await page.route('**/rest/v1/**', async route => {
+  await routeKeyset(page, '**/rest/v1/**', async route => {
     const request = route.request();
     const url = new URL(request.url());
     const table = url.pathname.split('/').at(-1)!;
@@ -321,7 +322,8 @@ for (const locale of ['en', 'th'] as const) {
     const state = await fixture(page, locale, 'admin');
     state.declined = true;
     state.protectedReturned = true;
-    await page.goto('/admin/pay');
+    // The pay page opens on today's period; the class link opens the period of its latest report.
+    await page.goto(`/admin/pay?class=${classId}`);
     const group = page.locator('.report-group').filter({ hasText: className });
     await group.locator('summary').click();
     const cancelled = group.locator('.report-item').filter({ hasText: reason });

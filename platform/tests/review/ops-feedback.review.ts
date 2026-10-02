@@ -1,6 +1,7 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { demoOrg, fixtureId, runLocalSql, seedPassword } from '../support/local-db';
 import { capture } from './support';
+import { customReportButton } from '../support/report-buttons';
 
 // Owner feedback 28 Sep (one-time build in GPT's area): visual income/pay tops and the new class-log
 // workflow (open calendar, busy-day pop-up, several days at once, class not on the calendar).
@@ -63,7 +64,7 @@ for (const locale of ['en', 'th'] as const) {
       await calendar.locator(`.calendar-date:has(time[datetime="${single}"])`).click();
       await expect(page.locator('.report-picked details.ops-panel')).toHaveCount(3);
       await shot(page, info, locale, '05-logs-several-days', 'Class logs: several days in one list', 'The same class picked on two days (three sessions): the days turn solid on the calendar and each session has its own report form on the right (below on phone). "Select every class this month" does this in one tap.');
-      await page.locator('.report-custom-open').click();
+      await customReportButton(page).click();
       const custom = page.locator('.report-dialog').nth(1);
       await expect(custom).toBeVisible();
       await custom.locator('select[name=class]').selectOption(c);

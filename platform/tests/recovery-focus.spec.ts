@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { routeKeyset } from './support/keyset-mock';
 
 const org = '11111111-1111-4111-8111-111111111111';
 const teacher = '00000000-0000-4000-8000-000000000002';
@@ -29,7 +30,7 @@ test('recovering a selected report focuses its note instead of the unrelated cla
     class_lesson_access: [], lesson_progress: [], rooms: [], teaching_logs: [], attendance: [],
     pay_rates: [], payouts: [], audit_log: [],
   };
-  await page.route('**/rest/v1/**', async route => {
+  await routeKeyset(page, '**/rest/v1/**', async route => {
     const req = route.request();
     const url = new URL(req.url());
     const table = url.pathname.split('/').pop() ?? '';
@@ -130,7 +131,7 @@ test('an open session dialog announces a metadata outage inside the modal', asyn
     class_id: 'c1000000-0000-4000-8000-000000000001', teacher_id: teacher,
     starts_at: '2034-05-12T03:00:00Z', ends_at: '2034-05-12T04:00:00Z',
     status: 'scheduled', room_id: null };
-  await page.route('**/rest/v1/rpc/get_calendar_sessions**', route => {
+  await routeKeyset(page, '**/rest/v1/rpc/get_calendar_sessions**', route => {
     const from = route.request().postDataJSON()?.p_from;
     return from === '2034-04-30T17:00:00.000Z' ? route.fulfill({ json: [meeting] }) : route.continue();
   });
@@ -141,7 +142,7 @@ test('an open session dialog announces a metadata outage inside the modal', asyn
   const dialog = page.locator('.calendar-dialog');
   await expect(dialog).toBeVisible();
   let failures = 0;
-  await page.route('**/rest/v1/classes**', route => {
+  await routeKeyset(page, '**/rest/v1/classes**', route => {
     failures++;
     return route.fulfill({ status: 503, json: { code: 'synthetic_failure', message: 'Synthetic metadata outage' } });
   });

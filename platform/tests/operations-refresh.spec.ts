@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { routeKeyset } from './support/keyset-mock';
+import { customReportButton } from './support/report-buttons';
 
 // All operation reads/writes here are intercepted. Authentication uses only the
 // seeded local teacher; this test never creates a class in the shared database.
@@ -20,7 +22,7 @@ for (const { simulateReadFailure, newClass } of [
   let rejectNextCreate = false;
   const attempts: { rpc: string; args: Record<string, unknown> }[] = [];
   const blockedWrites: string[] = [];
-  await page.route('**/rest/v1/**', async route => {
+  await routeKeyset(page, '**/rest/v1/**', async route => {
     const req = route.request();
     const path = new URL(req.url()).pathname;
     if (req.method() === 'GET') {
@@ -60,7 +62,7 @@ for (const { simulateReadFailure, newClass } of [
   await page.waitForURL(/\/teach$/);
   await page.goto('/teach/logs');
   if (newClass) await expect(page.locator('.report-picker').first().locator(`option[value="${classId}"]`)).toHaveCount(0);
-  await page.locator('.report-custom-open').click();
+  await customReportButton(page).click();
   const dialog = page.locator('.report-dialog[open]');
   if (newClass) {
     await expect(dialog.locator('input[name="class-mode"][value="new"]')).toBeChecked();
@@ -76,7 +78,7 @@ for (const { simulateReadFailure, newClass } of [
     await expect(page.locator('.ops-refresh-error')).toContainText('Could not refresh the list');
     await expect(page.locator('.ops-page')).not.toContainText('Nothing partial was saved');
     await expect(page.locator('.report-picker').first()).toBeVisible();
-    await expect(page.locator('.report-custom-open')).toBeDisabled();
+    await expect(customReportButton(page)).toBeDisabled();
     await expect(page.locator('.report-picker').first().locator('select')).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Try again', exact: true })).toBeEnabled();
     if (newClass) {
@@ -95,7 +97,7 @@ for (const { simulateReadFailure, newClass } of [
   await expect(page.locator('.ops-message')).toHaveText('Saved');
   await expect(page.locator('.ops-page')).not.toContainText('Nothing partial was saved');
   expect(creates).toBe(1);
-  await expect(page.locator('.report-custom-open')).toBeEnabled();
+  await expect(customReportButton(page)).toBeEnabled();
   await expect(page.locator('.report-picker').first().locator('select')).toBeEnabled();
   if (newClass) {
     await expect(page.locator('.report-picker').first().locator('select')).toHaveValue(classId);
@@ -111,7 +113,7 @@ for (const { simulateReadFailure, newClass } of [
   }
   if (!simulateReadFailure) {
     rejectNextCreate = true;
-    await page.locator('.report-custom-open').click();
+    await customReportButton(page).click();
     const failedDialog = page.locator('.report-dialog[open]');
     await failedDialog.locator('input[name="date"]').fill('2018-05-05');
     await failedDialog.locator('input[name="time"]').fill('10:00');
@@ -130,7 +132,7 @@ test('a failed background refresh releases the urgent dialog and keeps its draft
   let failed = false;
   let reads = 0;
   let writes = 0;
-  await page.route('**/rest/v1/**', async route => {
+  await routeKeyset(page, '**/rest/v1/**', async route => {
     const req = route.request();
     const path = new URL(req.url()).pathname;
     if (req.method() === 'GET') {
@@ -154,7 +156,7 @@ test('a failed background refresh releases the urgent dialog and keeps its draft
   await page.locator('form .auth-primary').click();
   await page.waitForURL(/\/teach$/);
   await page.goto('/teach/logs');
-  await page.locator('.report-custom-open').click();
+  await customReportButton(page).click();
   const dialog = page.locator('dialog[aria-labelledby="report-custom-title"]');
   await dialog.locator('input[name="class-name"]').fill('Synthetic draft to keep');
   await dialog.locator('input[name="date"]').fill('2018-05-04');
@@ -172,8 +174,8 @@ test('a failed background refresh releases the urgent dialog and keeps its draft
     await expect(retry).toBeFocused();
     failed = false;
     await retry.click();
-    await expect(page.locator('.report-custom-open')).toBeEnabled();
-    await page.locator('.report-custom-open').click();
+    await expect(customReportButton(page)).toBeEnabled();
+    await customReportButton(page).click();
     await expect(dialog.locator('input[name="class-name"]')).toHaveValue('Synthetic draft to keep');
     await expect(dialog.locator('input[name="date"]')).toHaveValue('2018-05-04');
     expect(writes).toBe(0);

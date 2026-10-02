@@ -5,6 +5,8 @@ import { reportsEn } from '../apps/web/src/i18n/reports.en';
 import { reportsTh } from '../apps/web/src/i18n/reports.th';
 import { opsEn } from '../apps/web/src/i18n/ops.en';
 import { opsTh } from '../apps/web/src/i18n/ops.th';
+import { routeKeyset } from './support/keyset-mock';
+import { customReportButton } from './support/report-buttons';
 
 const org = '11111111-1111-4111-8111-111111111111';
 const teacher = '00000000-0000-4000-8000-000000000002';
@@ -14,10 +16,7 @@ const secondClass = 'ed150000-0000-4000-8000-000000000003';
 const newSession = 'ed151000-0000-4000-8000-000000000001';
 const scheduledAt = '2026-09-20T03:00:00Z';
 type Locale = 'en' | 'th';
-const noPay = {
-  en: 'No pay rate is set for this meeting. Approval records no pay. Pay setup for this meeting cannot be edited here yet.',
-  th: 'คาบนี้ยังไม่มีอัตราค่าสอน การอนุมัติจะบันทึกว่าไม่มีค่าสอน และยังแก้ไขการตั้งค่าค่าสอนของคาบนี้ที่นี่ไม่ได้',
-};
+const noPay = { en: reportsEn.customNoPay, th: reportsTh.customNoPay };
 
 function capture(page: Page, info: TestInfo, id: string, locale: Locale, check: string) {
   const dir = process.env.REVIEW_DIR;
@@ -47,7 +46,7 @@ async function openFixture(page: Page, locale: Locale, assigned: boolean, actor:
     failure: { code: '23P01', message: 'Synthetic conflict' },
     release: undefined as undefined | (() => void),
   };
-  await page.route('**/rest/v1/**', async (route: Route) => {
+  await routeKeyset(page, '**/rest/v1/**', async (route: Route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     if (request.method() === 'GET') {
@@ -94,8 +93,8 @@ async function openFixture(page: Page, locale: Locale, assigned: boolean, actor:
   await page.goto(actor === 'admin' ? '/admin/logs' : '/teach/logs');
   const dialog = page.locator('dialog[aria-labelledby="report-custom-title"]');
   if (actor === 'teacher') {
-    await expect(page.locator('.report-custom-open')).toBeVisible();
-    await page.locator('.report-custom-open').click();
+    await expect(customReportButton(page)).toBeVisible();
+    await customReportButton(page).click();
     await expect(dialog).toBeVisible();
   }
   return { state, dialog };
@@ -132,7 +131,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect.soft(page.locator('.ops-message')).toHaveCount(0, { timeout: 1000 });
     await dialog.locator('.report-dialog-close').click();
     await expect.soft(page.locator('.ops-message')).toHaveCount(0, { timeout: 1000 });
-    await page.locator('.report-custom-open').click();
+    await customReportButton(page).click();
     await expect(name).toHaveValue('Synthetic retained draft');
     await expect(dialog.getByRole('alert')).toHaveCount(0);
     expect(state.attempts).toHaveLength(1);
@@ -203,7 +202,7 @@ for (const locale of ['en', 'th'] as const) {
       'A failed intercepted RPC leaves the dialog and all entered values visible, with one in-place error.');
     await dialog.locator('.report-dialog-close').click();
     await expect(dialog).not.toBeVisible();
-    await page.locator('.report-custom-open').click();
+    await customReportButton(page).click();
     await expect(dialog.locator('[role="alert"]')).toHaveCount(0);
     await expect(dialog.locator('input[name="class-name"]')).toHaveValue('  Synthetic new class  ');
     await expect(dialog.locator('input[name="time"]')).toHaveValue('10:00');
@@ -279,7 +278,7 @@ for (const locale of ['en', 'th'] as const) {
       english: false, is_ta: false, note: 'Synthetic guest-only attendance', payable: false, pay_amount: 0,
       pay_detail: { reasons: ['no-rate'] }, created_at: scheduledAt, updated_at: scheduledAt,
       submitted_at: scheduledAt, reviewed_at: scheduledAt };
-    await page.route('**/rest/v1/teaching_logs*', route => {
+    await routeKeyset(page, '**/rest/v1/teaching_logs*', route => {
       if (route.request().method() === 'GET') return route.fulfill({ json: [log] });
       state.blockedWrites.push(new URL(route.request().url()).pathname);
       return route.abort();
@@ -328,7 +327,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(card.locator('.report-class-pending')).toContainText(copy.classPending);
     state.reviewFailure = true;
     await card.locator('button.primary').click();
-    await expect(page.locator('.ops-message')).toHaveText(ops.saveError);
+    await expect(card.getByRole('alert')).toHaveText(ops.saveError);
     expect(state.reviews).toEqual([{ p_log: logId, p_approve: true }]);
     const review = card.getByRole('link', { name: copy.confirmOrDeclineClass, exact: true });
     await expect(review).toHaveAttribute('href', `/admin/classes?class=${secondClass}`);

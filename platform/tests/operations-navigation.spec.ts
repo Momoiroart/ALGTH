@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { join } from 'node:path';
+import { routeKeyset } from './support/keyset-mock';
 
 async function expectActiveTabInView(page: Page) {
   await expect.poll(() => page.locator('.ops-tabs').evaluate(nav => {
@@ -21,7 +22,7 @@ for (const role of ['teacher', 'admin'] as const) {
       // All permitted RPCs are STABLE reads; teaching_log_evidence runs when Class logs
       // shows a submitted report awaiting review.
       const blockedWrites: string[] = [];
-      await page.route('**/rest/v1/**', async route => {
+      await routeKeyset(page, '**/rest/v1/**', async route => {
         const request = route.request();
         const read = ['GET', 'HEAD'].includes(request.method())
           || /\/rpc\/(get_teaching_context|my_pay_summary|platform_health|teaching_log_evidence)(\?|$)/.test(request.url());
@@ -38,7 +39,8 @@ for (const role of ['teacher', 'admin'] as const) {
       await page.waitForURL(role === 'admin' ? /\/admin$/ : /\/teach$/);
       const path = role === 'admin' ? '/admin/pay' : '/teach/income';
       await page.goto(path);
-      await expect(page.locator('.pay-hero')).toBeVisible();
+      // The admin page opens on its pay filters (scoped totals); the teacher page on the pay hero.
+      await expect(role === 'admin' ? page.getByRole('heading', { name: 'Pay filters', level: 2 }) : page.locator('.pay-hero')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await expectActiveTabInView(page);
       expect(await page.evaluate(() => scrollY)).toBe(0);

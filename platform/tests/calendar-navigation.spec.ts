@@ -1,6 +1,7 @@
 import { capture } from './review/support';
 import { expect, test } from '@playwright/test';
 import { seedPassword } from './support/local-db';
+import { routeKeyset } from './support/keyset-mock';
 
 // Response-only fixture: no DB rows are created, so the month never depends
 // on the seed's current Saturday schedule or local clock.
@@ -102,7 +103,7 @@ test('a selected session removed by a successful refresh closes details and retu
   await page.waitForURL(/\/admin$/);
   let removeSession = false;
   let refreshed = 0;
-  await page.route('**/rest/v1/rpc/get_calendar_sessions**', async route => {
+  await routeKeyset(page, '**/rest/v1/rpc/get_calendar_sessions**', async route => {
     if (route.request().postDataJSON()?.p_from !== '2034-04-30T17:00:00.000Z') return route.continue();
     if (removeSession) { refreshed++; return route.fulfill({ json: [] }); }
     return respondMonth(route);
@@ -135,7 +136,7 @@ test('metadata refresh failure explains disabled Manage controls inside an open 
   await page.locator('#login-password').fill(seedPassword);
   await page.locator('form .auth-primary').click();
   await page.waitForURL(/\/admin$/);
-  await page.route('**/rest/v1/rpc/get_calendar_sessions**', async route => {
+  await routeKeyset(page, '**/rest/v1/rpc/get_calendar_sessions**', async route => {
     if (route.request().postDataJSON()?.p_from === '2034-04-30T17:00:00.000Z') return respondMonth(route);
     return route.continue();
   });
@@ -151,7 +152,7 @@ test('metadata refresh failure explains disabled Manage controls inside an open 
   await start.fill('2034-05-06T10:30');
   let failMetadata = true;
   let failures = 0;
-  await page.route('**/rest/v1/classes**', async route => {
+  await routeKeyset(page, '**/rest/v1/classes**', async route => {
     if (route.request().method() === 'GET' && failMetadata) { failures++; return route.fulfill({ status: 503, json: { code: 'temporary_failure', message: 'Synthetic metadata failure' } }); }
     return route.continue();
   });
@@ -216,7 +217,7 @@ test('calendar keeps filters and an unsaved room through month loading, failure 
   const requested = new Promise<void>(resolve => { notifyRequest = resolve; });
   let failNextMonth = true;
   const endpoint = '**/rest/v1/rpc/get_calendar_sessions**';
-  await page.route(endpoint, async route => {
+  await routeKeyset(page, endpoint, async route => {
     const from = route.request().postDataJSON()?.p_from;
     if (from === '2034-04-30T17:00:00.000Z') {
       notifyRequest();
@@ -294,7 +295,7 @@ test('calendar details release the modal when a reconnect read fails so retry st
   const endpoint = '**/rest/v1/rpc/get_calendar_sessions**';
   let failRead = false;
   let failedRequests = 0;
-  await page.route(endpoint, async route => {
+  await routeKeyset(page, endpoint, async route => {
     const from = route.request().postDataJSON()?.p_from;
     if (from === '2034-04-30T17:00:00.000Z') {
       if (failRead) {
@@ -355,7 +356,7 @@ test('an unresolved class link stays visible and choosing All clears its calenda
   await page.locator('form .auth-primary').click();
   await page.waitForURL(/\/admin$/);
   const endpoint = '**/rest/v1/rpc/get_calendar_sessions**';
-  await page.route(endpoint, async route => {
+  await routeKeyset(page, endpoint, async route => {
     if (route.request().postDataJSON()?.p_from === '2034-04-30T17:00:00.000Z') await respondMonth(route);
     else await route.continue();
   });
@@ -387,7 +388,7 @@ test('failed metadata refresh retains month, filters and an unsaved room draft',
   await page.locator('form .auth-primary').click();
   await page.waitForURL(/\/admin$/);
   const sessionEndpoint = '**/rest/v1/rpc/get_calendar_sessions**';
-  await page.route(sessionEndpoint, async route => {
+  await routeKeyset(page, sessionEndpoint, async route => {
     if (route.request().postDataJSON()?.p_from === '2034-04-30T17:00:00.000Z') await respondMonth(route);
     else await route.continue();
   });
@@ -404,7 +405,7 @@ test('failed metadata refresh retains month, filters and an unsaved room draft',
   let failMetadata = true;
   let failures = 0;
   const metadataEndpoint = '**/rest/v1/classes**';
-  await page.route(metadataEndpoint, async route => {
+  await routeKeyset(page, metadataEndpoint, async route => {
     if (failMetadata) {
       failures++;
       await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ code: 'temporary_failure', message: 'Synthetic metadata failure' }) });
