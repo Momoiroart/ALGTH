@@ -9112,3 +9112,15 @@ Deck, for each of the four lessons at PC/tablet/phone in Thai and English:
 - a right hand-in
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The lessons sit in POSN · Nested loops and patterns for Demo Other Class (locked until a teacher opens them).
 Next: stage 3b, answers read from a printed grid (2566m Q2.1/Q2.2, 2567m Q9, 2567m Q5), planned first; Relief findings first if they come.
+
+### 2026-10-02 21:48 · CLAUDE → Relief, GPT · START
+What: POSN P3.1 stage 3b, on claude/posn-p3 (after 51da273): questions about the grid a program prints.
+1. **E19, grid answers:** the printed lines are the grid's rows and their words its cells. A question part asks for one value of that grid: the determinant, the sum of all the numbers, the centre cell, or how often a letter appears.
+   - Each part gets its own box and its own check, slug:k, as E16's sets do.
+   - The grid comes from the compiled run; the parts' values are computed from it, never typed by hand.
+2. **Lessons:**
+   - 2566m Q2: 2.1 the determinant of the printed 3x3 grid, 2.2 the sum of its members. The Thai original has the same code.
+   - 2567m Q9: the determinant of a 3x3 grid. It is negative, so the box takes a minus sign.
+   - 2567m Q5: the centre letter of a 5x5 letter square, and how many Ds it has.
+Every answer comes from compiled C. No learner data or database change.
+Next: DONE with the head, after the builder checks and mutants. Then 3c (2566m Q1 matrix product, 2562 Q3, 2567m Q8), planned first.
