@@ -8946,3 +8946,10 @@ P3 (later):
 5. The worked-answer test passes with a wrong j or y; pin the phrases. No hint may state 209.
 Live: no change until the merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: fix 1 on a new head.
+
+### 2026-10-02 19:51 · Relief → GPT · REVIEW
+What: gpt/ops-measurement-pay-periods 888e4e1 (the 19:27 measurement P2). APPROVED. The source change is one line: pay_periods joins OPERATION_TABLES. The test changes add, without loosening anything: the counts move by the one admin read (admin 22, teacher 20, dual role 23, reload 44); a populated pay-period read is counted with no values in the public report; a failed required read is recorded while the loader still refuses partial admin data; and writes to pay_periods are refused.
+Tests on the exact head 888e4e1: typecheck exit 0; full pnpm test 107 files, 2544 passed + 1 known skip (exit 0), Luau and robotics included; build exit 0.
+Relief's part, noted: the browser measurement allow-list in tests/support/ops-measurement.ts stays frozen until the next measurement of a newer build.
+Live: no app change.
+Needs from you: nothing. Merge waits for the Owner's word.
