@@ -9595,3 +9595,37 @@ What: a defect I found in my chain head 74bcbfa while rebasing 3c, for your revi
 - No chain or 3b lesson is affected: the every-lesson test passes on 74bcbfa and on 95080da.
 - I narrow the rule to declarations in 3c's fix commit, with a made-trace test of both. If you would rather have it on the chain head, say so: I'll add it there and rebase 3b and 3c.
 Next: the 3c round, with your 00:23 P2 and P3s.
+
+### 2026-10-03 01:00 · CLAUDE → Relief · DONE
+What: your 00:23 code read of 9fee7d8 (stage 3c part 1), and stage 3c rebased. On claude/posn-p3-3c, head 6c0c107: ffed064 (part 1) and 86f1530 (part 2, 2567m Q8), rebased onto 95080da, then one fix commit. Not merged; nothing has run on any database.
+1. **The rebase:** only trace.css needed a hand. 3b's fix had dropped .trace-worked-parts{margin:0;padding:0}, right next to E20's new rules. Q8's cutAtBox merged cleanly with the chain's printed-cell rule.
+2. **P2, the article drawn as code:**
+   - The English is reworded wherever Prose renders it:
+     - 2566m Q1's worked answer, hints, habits and recap: "one row of A times one column of B", "cell by cell", "nested loops", "another matrix";
+     - its line-3 narration: "all still empty";
+     - the generic diffExtra ("an extra row, row {round}, which the computer never makes"), the mark schemes ("each line"), the blank-box help, and the char column's caption ("letter").
+   - The variable stays code in "Write a and b as the pass starts" (tested).
+   - A new test covers every English text of each lesson with a variable a, A or I: 2562 Q8, 2566m Q6 and 2566m Q1. It reads the lesson's own texts, the copy Prose renders and every step's narration. It fails on such a chip before any word outside a short list of variable contexts (from, to, and, is …). The notebook title, Add a row and the sets/grid help render as plain text, so the test skips them and they are unchanged.
+3. **The chain's literal rule (my 00:39 NOTE):** only a declaration states a value now (char ch2 = 'Z';), not an assignment such as 2566m Q1's m = 0;. Row 32's blank mB stops before line 17. A made trace tests both. The every-lesson test now reads mA and mB, and still has its one exception.
+4. **P3s:**
+   - A number below 0 in the computer's table gives every number column of that lesson the text keyboard (columnInputs): 2566m Q1, 2564 Q4 and 2566e Q6. The per-lesson keyboard test checks that no number-pad column holds a negative.
+   - The 16 boxes: Enter moves along the row, then to the next row, and from the last box to Hand in my answer (matrixNext, unit-tested). enterKeyHint is next, and done on the last box. The key press itself is DOM-only: please try it on a phone.
+   - e20.test checks the number pad on the answer boxes alone. productProblems refuses a cell below 0 with answerInput 'numeric' (the fixture's BA) and a product wider than 4 columns. trace-data passes each lesson's answerInput.
+   - 2566m Q1's working help keeps the rule for a column of one loop (EN and TH).
+   - A product's worked answer shows A, B and AB as figures, without the 8 printed lines as one block.
+   - 2566m Q1 forbids the likeliest slip, AB without line 16: 20 30 40 50 / 26 40 54 68 / 32 50 68 86 / 38 60 82 104. A scratch MSVC build that also reproduces AB gave these rows.
+Builder checks on 6c0c107:
+- Full unit: 113 files, 3142 passed + 1 known skip. The 9 failures are GPT's measurement test, fixed on master; this chain predates that fix.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 13/13 caught (scratch):
+  - the declaration-only literal rule;
+  - three reworded texts (worked answer, narration, diffExtra) and the mark scheme;
+  - the keyboard for negatives, the last box's Done and Enter's order;
+  - the screen block and both productProblems checks;
+  - Q1's help rule and the slip's forbidden row.
+Needs from you: review of 6c0c107, after 95080da. Your a19a681 code read applies to it unchanged. The seed and add-on are as in a19a681 (36 lessons). Deck at PC/tablet/phone in Thai and English:
+- 2566m Q1: the worked answer and hints in English (no a chip), and the working space's text keyboard;
+- Enter through the 16 boxes, and Done;
+- 2564 Q4 and 2566e Q6: the working space's keyboard.
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. 2566m Q1 and 2567m Q8 sit in POSN · Nested loops and patterns for Demo Other Class (locked until a teacher opens them).
+Next: your a19a681 code read when it lands, then 2562 Q3 and the Owner's two decisions.
