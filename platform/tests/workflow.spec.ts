@@ -56,7 +56,7 @@ test('calendar, past reports, approval, income and assignments use real local da
     await page.locator('.account-signout').click();await login(page,'demo.admin.a@example.test');
     await page.goto('/admin/logs');const report=page.locator('.ops-review').filter({hasText:title});
     await expect(report).toHaveCount(1);await report.getByRole('button',{name:'Approve',exact:true}).click();await expect(page.locator('.ops-message')).toHaveText('Saved');
-    await page.goto('/admin/pay');const group=page.locator('.report-group').filter({hasText:title});await group.locator('summary').click();
+    await page.goto(`/admin/pay?class=${c}`);const group=page.locator('.report-group').filter({hasText:title});await group.locator('summary').click();
     await expect(group.locator('.ops-badge')).toHaveAttribute('data-status','approved');await expect(group).toContainText('Synthetic workflow report');
     await page.screenshot({path:info.outputPath('admin-grouped-report.png'),fullPage:true});
     await page.goto(`/admin/classes?class=${c}`);

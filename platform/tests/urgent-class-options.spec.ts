@@ -1,6 +1,8 @@
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { routeKeyset } from './support/keyset-mock';
+import { customReportButton } from './support/report-buttons';
 
 const historicalClass = 'ed140000-0000-4000-8000-000000000001';
 const currentClass = 'ed140000-0000-4000-8000-000000000002';
@@ -27,7 +29,7 @@ async function openReadFixture(page: Page, role: 'teacher' | 'admin', assigned =
     id: 'ed142000-0000-4000-8000-000000000001', org_id: org, session_id: oldSession, author_id: me,
     status: 'approved', created_at: '2018-05-04T05:00:00Z', present: 0, total: 0, lessons: [], note: 'Synthetic historical report',
   }];
-  await page.route('**/rest/v1/**', async route => {
+  await routeKeyset(page, '**/rest/v1/**', async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     if (request.method() === 'GET') {
@@ -74,7 +76,7 @@ for (const role of ['teacher', 'admin'] as const) {
     const state = await openReadFixture(page, role);
     for (const locale of ['en', 'th'] as const) {
       await page.locator('.language-switch select').selectOption(locale);
-      await page.locator('.report-custom-open').click();
+      await customReportButton(page).click();
       const dialog = page.locator('dialog[aria-labelledby="report-custom-title"]');
       await expect(dialog).toBeVisible();
       await expect(dialog.locator('input[name="class-mode"][value="new"]')).toBeChecked();

@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { calendarEn } from '../apps/web/src/i18n/calendar.en';
 import { calendarTh } from '../apps/web/src/i18n/calendar.th';
+import { routeKeyset } from './support/keyset-mock';
 
 const org = '11111111-1111-4111-8111-111111111111';
 const teacher = '00000000-0000-4000-8000-000000000002';
@@ -50,7 +51,7 @@ for (const locale of ['en', 'th'] as const) {
       blockedWrites.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
       return route.abort();
     });
-    await page.route('**/rest/v1/**', async (route: Route) => {
+    await routeKeyset(page, '**/rest/v1/**', async (route: Route) => {
       const request = route.request();
       const url = new URL(request.url());
       const path = url.pathname;
@@ -261,7 +262,7 @@ for (const locale of ['en', 'th'] as const) {
       blockedWrites.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
       return route.abort();
     });
-    await page.route('**/rest/v1/**', route => {
+    await routeKeyset(page, '**/rest/v1/**', route => {
       const request = route.request(); const url = new URL(request.url()); const path = url.pathname;
       if (path.endsWith('/rpc/platform_health')) return route.continue();
       if (path.endsWith('/rpc/get_calendar_sessions')) return route.fulfill({ json: sessions.slice(0, 1) });
@@ -300,7 +301,7 @@ for (const locale of ['en', 'th'] as const) {
       blockedWrites.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
       return route.abort();
     });
-    await page.route('**/rest/v1/**', route => {
+    await routeKeyset(page, '**/rest/v1/**', route => {
       const request = route.request(); const url = new URL(request.url()); const path = url.pathname;
       if (path.endsWith('/rpc/platform_health')) return route.continue();
       if (path.endsWith('/rpc/get_calendar_sessions')) return route.fulfill({ json: sessions.slice(0, 1) });

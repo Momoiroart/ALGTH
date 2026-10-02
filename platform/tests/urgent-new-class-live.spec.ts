@@ -1,5 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { demoOrg, fixtureId, runLocalSql, seedPassword } from './support/local-db';
+import { customReportButton } from './support/report-buttons';
+import { reportsEn } from '../apps/web/src/i18n/reports.en';
 
 // Real local Supabase integration: no response fixtures or intercepted writes.
 // This suite is a DB writer and must run only inside the coordinated writer window.
@@ -65,7 +67,7 @@ test('a teacher with no class creates an urgent class, persists its report and r
     await page.goto('/teach/classes');
     await expect(page.locator('.ops-class-heading')).toHaveCount(0);
     await page.goto('/teach/logs');
-    await page.locator('.report-custom-open').click();
+    await customReportButton(page).click();
     const dialog = page.locator('dialog[aria-labelledby="report-custom-title"]');
     await expect(dialog.locator('input[name="class-mode"][value="new"]')).toBeChecked();
     await expect(dialog.locator('input[name="class-mode"][value="existing"]')).toBeDisabled();
@@ -110,7 +112,7 @@ test('a teacher with no class creates an urgent class, persists its report and r
     end $$;`);
 
     // A second new class at the same teaching time must roll back atomically.
-    await page.locator('.report-custom-open').click();
+    await customReportButton(page).click();
     await dialog.locator('input[name="class-mode"][value="new"]').check();
     await dialog.locator('input[name="class-name"]').fill(`Conflict ${f.title}`);
     await dialog.locator('input[name="date"]').fill(f.day);
@@ -165,8 +167,9 @@ test('a teacher with no class creates an urgent class, persists its report and r
     const pendingReview = page.locator('.ops-class-review');
     await expect(pendingReview).toContainText('Waiting for admin confirmation');
     await expect(pendingReview).toContainText('does not approve reports or pay');
-    const assignments = page.locator('details.ops-panel').filter({ hasText: 'Teacher and student assignments' });
-    await assignments.locator('summary').click();
+    // The teacher-accounts help text names this panel too, so match the panel by its own summary.
+    const assignments = page.locator('details.ops-panel').filter({ has: page.locator(':scope > summary', { hasText: /^Teacher and student assignments$/ }) });
+    await assignments.locator(':scope > summary').click();
     await assignments.locator('select[name="student"]').selectOption(existingPupil);
     await assignments.getByRole('button', { name: 'Add to class' }).click();
     await expect(page.locator('.ops-message')).toHaveText('Saved');
@@ -212,10 +215,10 @@ test('a teacher with no class creates an urgent class, persists its report and r
     await page.goto('/admin/logs');
     const review = page.locator('.ops-review').filter({ hasText: f.title });
     await expect(review).toHaveCount(1);
-    await expect(review.locator('.report-unscheduled')).toHaveText('Not on calendar');
+    await expect(review.locator('.report-unscheduled')).toHaveText(reportsEn.plannedExtra);
     await expect(review.locator('.ops-evidence')).toContainText('Not on the calendar');
     await expect(review).toContainText(note);
-    await expect(review.locator('.report-no-pay')).toContainText('Approval records no pay.');
+    await expect(review.locator('.report-no-pay')).toContainText(reportsEn.reviewNoPayCourse); // then its Set course for pay button
     await page.screenshot({ path: info.outputPath('live-urgent-admin-review.png'), fullPage: true });
     await review.getByRole('button', { name: 'Approve', exact: true }).click();
     await expect(page.locator('.ops-message')).toHaveText('Saved');
@@ -225,7 +228,8 @@ test('a teacher with no class creates an urgent class, persists its report and r
         raise exception 'Approval invented pay for a class without a course rate';
       end if;
     end $$;`);
-    await page.goto('/admin/pay');
+    // The pay page opens on today's period; the class link opens the period of its latest report.
+    await page.goto(`/admin/pay?class=${created.class_id}`);
     const group = page.locator('.report-group').filter({ hasText: f.title });
     await group.locator('summary').click();
     await expect(group.locator('.ops-badge')).toHaveAttribute('data-status', 'approved');

@@ -4,6 +4,8 @@ import { payrollTh } from '../apps/web/src/i18n/payroll.th';
 import { opsEn } from '../apps/web/src/i18n/ops.en';
 import { opsTh } from '../apps/web/src/i18n/ops.th';
 import { reportsEn } from '../apps/web/src/i18n/reports.en';
+import { adminPayEn } from '../apps/web/src/i18n/adminPay.en';
+import { adminPayTh } from '../apps/web/src/i18n/adminPay.th';
 import { assertPayrollGeometry, installPayrollReadMocks, loginPayroll, payrollDemo, payrollFixture,
   readPayrollDownload, setPayrollDates, type PayrollLocale } from './support/payroll-export';
 
@@ -11,6 +13,9 @@ import { assertPayrollGeometry, installPayrollReadMocks, loginPayroll, payrollDe
 // date/CSV/UI behavior, not live RLS, real reconciliation, payment acceptance or capacity.
 const panel = (page: Page) => page.locator('.payroll-export');
 const copyFor = (locale: PayrollLocale) => locale === 'en' ? payrollEn : payrollTh;
+// Since GPT's admin pay scope (38d1907), the admin page's summary (approved payable, awaiting, excluded) covers the
+// selected dates, branch, teacher and class; the export panel takes that scope and shows no counts of its own.
+const scopeTerm = (page: Page, label: string) => page.locator('.admin-pay-summary div').filter({ has: page.getByText(label, { exact: true }) }).locator('dd');
 async function openPayroll(page: Page, locale: PayrollLocale = 'en') {
   await loginPayroll(page, locale);
   await page.goto('/admin/pay');
@@ -32,11 +37,10 @@ for (const locale of ['th', 'en'] as const) test(`payroll CSV keeps approval sna
     await expect(page.locator('#payroll-start')).toHaveValue(`${prefix}-${day <= 15 ? '01' : '16'}`);
     await expect(page.locator('#payroll-end')).toHaveValue(`${prefix}-${day <= 15 ? '15' : String(lastDay)}`);
     await setPayrollDates(page, '2026-10-01', '2026-10-15');
-    const copy = copyFor(locale), summary = panel(page).locator('.payroll-export-summary');
-    await expect(summary.locator('div').filter({ has: page.getByText(copy.reports, { exact: true }) }).locator('dd')).toHaveText('3');
-    await expect(summary.locator('div').filter({ has: page.getByText(copy.notPayable, { exact: true }) }).locator('dd')).toHaveText('2');
-    await expect(summary).toContainText(`${copy.unpriced}: 1`);
-    await expect(summary.locator('div').filter({ has: page.getByText(copy.amount, { exact: true }) }).locator('dd')).toContainText('125.35');
+    const copy = copyFor(locale), admin = locale === 'en' ? adminPayEn : adminPayTh;
+    await expect(scopeTerm(page, admin.approvedPayable)).toContainText('125.35');
+    await expect(scopeTerm(page, admin.awaiting)).toHaveText('1'); // the submitted report on 7 Oct
+    await expect(scopeTerm(page, admin.excluded)).toHaveText('3'); // no attendance, not taught, imported history
     await expect(panel(page)).toContainText(copy.shadow);
     await expect(page.getByText(locale === 'en' ? opsEn.lockPeriod : opsTh.lockPeriod, { exact: true })).toHaveCount(0);
     const result = await downloadPayroll(page, locale);
@@ -63,7 +67,7 @@ for (const locale of ['th', 'en'] as const) test(`payroll CSV keeps approval sna
     expect(result.rows.find(row => row.report_id === fixture.ids.unrated)).toMatchObject({
       starts_at: '2026-10-15T16:30:00.000Z', ends_at: '2026-10-15T18:00:00.000Z', english: 'false', ta: 'true' });
     expect(result.rows.find(row => row.report_id === fixture.ids.cancelled)!.session_status).toBe('cancelled');
-    expect(result.rows.find(row => row.report_id === fixture.ids.unrated)!.reasons).toBe('no-rate');
+    expect(result.rows.find(row => row.report_id === fixture.ids.unrated)!.reasons).toBe('no-attendance no-rate');
     expect(result.rows.find(row => row.report_id === fixture.ids.cancelled)!.reasons).toBe('not-taught');
     expect(result.text).not.toContain('99999.99');
     expect(result.text).not.toContain(payrollDemo.pupil);
@@ -74,6 +78,28 @@ for (const locale of ['th', 'en'] as const) test(`payroll CSV keeps approval sna
       await page.setViewportSize({ width: 375, height: 812 }); await assertPayrollGeometry(page);
       await page.setViewportSize({ width: 844, height: 390 }); await assertPayrollGeometry(page);
     }
+  } finally { guard.assertNoWrites(); }
+});
+
+for (const locale of ['th', 'en'] as const) test(`an approved report with no confirmed rate blocks the CSV and links its meeting: ${locale}`, async ({ page }) => {
+  const fixture = payrollFixture({ unrated: 'blocking' }), guard = await installPayrollReadMocks(page, fixture);
+  try {
+    await openPayroll(page, locale);
+    await setPayrollDates(page, '2026-10-01', '2026-10-15');
+    const copy = copyFor(locale), download = panel(page).getByRole('button', { name: copy.download, exact: true });
+    await expect(panel(page).getByRole('alert')).toHaveText(copy.unpricedBlocked.replace('{count}', '1'));
+    await expect(download).toBeDisabled();
+    await expect(panel(page).locator('.payroll-export-summary')).toHaveCount(0);
+    const blocking = panel(page).getByRole('list', { name: copy.unpricedMeetings });
+    await expect(blocking.getByRole('listitem')).toHaveCount(1);
+    await expect(blocking.getByRole('link')).toContainText('Payroll QA without a rate');
+    await expect(blocking.getByRole('link')).toHaveAttribute('href', new RegExp(`report=${fixture.ids.unrated}`));
+    await expect(blocking).toContainText(copy.rateHelp);
+    // The block covers only the dates that hold the unpriced report: the next half exports.
+    await setPayrollDates(page, '2026-10-16', '2026-10-31');
+    await expect(panel(page).getByRole('alert')).toHaveCount(0);
+    await expect(download).toBeEnabled();
+    await assertPayrollGeometry(page);
   } finally { guard.assertNoWrites(); }
 });
 
@@ -102,7 +128,7 @@ test('empty, cross-period, reversed and missing dates disable download with an a
     await openPayroll(page);
     const button = panel(page).getByRole('button', { name: payrollEn.download, exact: true });
     await setPayrollDates(page, '2026-09-01', '2026-09-15');
-    await expect(panel(page).getByText(payrollEn.empty, { exact: true })).toBeVisible();
+    await expect(scopeTerm(page, adminPayEn.approvedPayable)).toContainText('0.00');
     await expect(button).toBeDisabled();
     for (const [start, end] of [['2026-10-15', '2026-10-16'], ['2026-10-10', '2026-10-09'], ['', '2026-10-15']]) {
       await setPayrollDates(page, start, end);
@@ -115,16 +141,22 @@ test('empty, cross-period, reversed and missing dates disable download with an a
   } finally { guard.assertNoWrites(); }
 });
 
-test('report class/status filters do not narrow the all-class payroll download', async ({ page }) => {
+test('the class in the pay scope narrows the totals, the reports and the CSV together', async ({ page }) => {
   const fixture = payrollFixture(), guard = await installPayrollReadMocks(page, fixture);
   try {
     await openPayroll(page);
     await setPayrollDates(page, '2026-10-01', '2026-10-15');
-    await page.getByRole('combobox', { name: opsEn.classLabel, exact: true }).selectOption(fixture.ids.classB);
-    await page.getByRole('combobox', { name: reportsEn.reportStatus, exact: true }).selectOption('imported');
-    await expect(page.locator('.report-groups .report-item')).toHaveCount(0);
-    const result = await downloadPayroll(page);
-    expect(result.rows.map(row => row.report_id).sort()).toEqual([fixture.ids.paid, fixture.ids.unrated, fixture.ids.cancelled].sort());
+    await page.locator('#admin-pay-class').selectOption(fixture.ids.classB);
+    await expect(scopeTerm(page, adminPayEn.approvedPayable)).toContainText('0.00');
+    await expect(scopeTerm(page, adminPayEn.excluded)).toHaveText('1');
+    await expect(page.locator('.report-groups .report-group')).toHaveCount(1);
+    await expect(page.locator('.report-groups')).toContainText('Payroll QA without a rate');
+    const scoped = await downloadPayroll(page);
+    expect(scoped.download.suggestedFilename()).toBe(`payroll-2026-10-01_to_2026-10-15_${fixture.ids.classB}.csv`);
+    expect(scoped.rows.map(row => row.report_id)).toEqual([fixture.ids.unrated]);
+    await page.locator('#admin-pay-class').selectOption('');
+    const all = await downloadPayroll(page);
+    expect(all.rows.map(row => row.report_id).sort()).toEqual([fixture.ids.paid, fixture.ids.unrated, fixture.ids.cancelled].sort());
   } finally { guard.assertNoWrites(); }
 });
 

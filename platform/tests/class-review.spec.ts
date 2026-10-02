@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { routeKeyset } from './support/keyset-mock';
 
 const org = '11111111-1111-4111-8111-111111111111';
 const teacher = '00000000-0000-4000-8000-000000000002';
@@ -36,12 +37,16 @@ async function interceptOperations(page: Page, state: { pending: boolean; confir
     class_members: [{ org_id: org, class_id: classId, student_id: student, joined_at: '2026-01-01T00:00:00Z' }],
     student_profiles: [{ user_id: student, org_id: org, username: 'synthetic.pupil', must_change_password: false },
       { user_id: availableStudent, org_id: org, username: 'synthetic.new', must_change_password: false }],
-    courses: [{ id: 'course', slug: 'synthetic', title: { en: 'Synthetic course', th: 'คอร์สตัวอย่าง' } }],
-    course_versions: [], modules: [{ id: 'module', course_id: 'course', sort_order: 1 }],
-    lessons: [{ id: 'lesson', course_id: 'course', module_id: 'module', title: { en: 'Synthetic lesson', th: 'บทเรียนตัวอย่าง' }, sort_order: 1 }],
-    class_courses: [{ org_id: org, class_id: classId, course_id: 'course' }],
+    courses: [{ id: 'ed23c000-0000-4000-8000-000000000001', slug: 'synthetic', title: { en: 'Synthetic course', th: 'คอร์สตัวอย่าง' } }],
+    course_versions: [], modules: [{ id: 'ed23d000-0000-4000-8000-000000000001', course_id: 'ed23c000-0000-4000-8000-000000000001', sort_order: 1 }],
+    lessons: [{ id: 'ed23e000-0000-4000-8000-000000000001', course_id: 'ed23c000-0000-4000-8000-000000000001', module_id: 'ed23d000-0000-4000-8000-000000000001', title: { en: 'Synthetic lesson', th: 'บทเรียนตัวอย่าง' }, sort_order: 1 }],
+    class_courses: [{ org_id: org, class_id: classId, course_id: 'ed23c000-0000-4000-8000-000000000001' }],
     class_lesson_access: [], lesson_progress: [], rooms: [], sessions: [], teaching_logs: [],
     attendance: [], pay_rates: [], payouts: [], audit_log: [],
+    // Admins also read the pupils' old-system refs; since R9 a failed refs read fails the whole page closed.
+    person_refs: [],
+    // Since GPT's round 3 admins also read the pay-period locks; a failed read fails the page closed.
+    pay_periods: [],
   };
   const classRow = () => ({ id: classId, org_id: org, name: className, teacher_id: teacher, status: state.status ?? 'active', needs_admin_review: state.pending });
   const classRows = () => state.multiple ? [
@@ -51,7 +56,7 @@ async function interceptOperations(page: Page, state: { pending: boolean; confir
   ] : [classRow()];
   const blocked: string[] = [];
   await page.route('**/functions/v1/**', route => { blocked.push(route.request().method() + ' ' + new URL(route.request().url()).pathname); return route.abort(); });
-  await page.route('**/rest/v1/**', async route => {
+  await routeKeyset(page, '**/rest/v1/**', async route => {
     const req = route.request();
     const url = new URL(req.url());
     const table = url.pathname.split('/').pop() ?? '';
