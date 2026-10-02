@@ -7,7 +7,7 @@ import { classifyOperation, createCollector, measurePayload, sanitizeMeasurement
 import { loadOpsData, runAction } from '../../apps/web/src/features/operations/useOps.ts';
 import { readAllRows } from '../../apps/web/src/features/operations/pagedRead.ts';
 import { opsEn } from '../../apps/web/src/i18n/ops.en.ts';
-import { allowedMeasurementRequest } from '../../tests/support/ops-measurement.ts';
+import { allowedMeasurementRequest, measurementFixturePage } from '../../tests/support/ops-measurement.ts';
 
 const canary = 'PRIVATE-CANARY-name-note-token'; // Wholly fictional, never a real record.
 const base = 'http://127.0.0.1:54321/rest/v1/';
@@ -302,13 +302,21 @@ function fakeBackend({ tables = {}, failure = () => null, context = { classes: [
   };
   const client = {
     from(key) {
-      let from = 0, limit = 500;
+      let from = 0, limit = 500, cursor = null;
+      const orders = [];
       const query = {
-        select: () => query, order: () => query,
+        select: () => query,
+        order: (column, { ascending = true } = {}) => { orders.push(`${column}.${ascending ? 'asc' : 'desc'}`); return query; },
+        or: filter => { cursor = `(${filter})`; return query; },
         range: (start, end) => { from = start; limit = end - start + 1; return query; },
         limit: count => { limit = count; return query; },
         then(resolvePage, reject) {
-          const result = finish(key, (tables[key] ?? []).slice(from, from + Math.min(1000, limit)), failure(key, from), from, limit);
+          const url = new URL(`${base}${key}`);
+          url.searchParams.set('order', orders.join(',') || 'id.asc');
+          url.searchParams.set('offset', String(from)); url.searchParams.set('limit', String(Math.min(1000, limit)));
+          if (cursor) url.searchParams.set('or', cursor);
+          const page = measurementFixturePage(tables[key] ?? [], url);
+          const result = finish(key, page.rows, failure(key, page.start), page.start, limit);
           return Promise.resolve(result).then(resolvePage, reject);
         },
       };
@@ -331,26 +339,27 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(fake.requests.some(row => row.key === 'person_refs')).toBe(roles.includes('admin'));
   });
   it.each([0, 499, 500, 501, 1000])('counts exact terminal-page behaviour for %i classes through real loadOpsData/readAllRows', async length => {
-    const rows = Array.from({ length }, (_, id) => ({ id: `synthetic-${id}`, note: canary }));
+    const rows = Array.from({ length }, (_, id) => ({ id: `e1900000-0000-4000-8000-${String(id + 1).padStart(12, '0')}`, note: canary }));
     const fake = fakeBackend({ tables: { classes: rows } });
     const data = await loadOpsData(fake.client, ['admin']);
     expect(data.classes).toEqual(rows);
-    const expectedPages = Math.floor(length / 500) + 1;
-    expect(fake.requests.filter(row => row.key === 'classes').map(row => row.from)).toEqual(Array.from({ length: expectedPages }, (_, i) => i * 500));
+    const expectedPages = Math.ceil(length / 500) + 1;
+    expect(fake.requests.filter(row => row.key === 'classes').map(row => row.from)).toEqual(
+      [...Array.from({ length: expectedPages - 1 }, (_, i) => i * 500), length]);
     const measured = fake.collector.close({ elapsedMs: 50 });
     expect(measured.requests).toBe(20 + expectedPages);
     expect(measured.tableCounts.find(row => row.key === 'classes')).toMatchObject({ requests: expectedPages, rows: length });
     expect(JSON.stringify(measured)).not.toContain(canary);
   });
   it('uses audit200 without paging it and preserves teacher context deduplication', async () => {
-    const current = { id: 'class-a' }, historical = { id: 'class-b' };
+    const current = { id: 'e1900000-0000-4000-8000-000000000001' }, historical = { id: 'e1900000-0000-4000-8000-000000000002' };
     const fake = fakeBackend({ tables: { classes: [current], audit_log: Array.from({ length: 250 }, (_, id) => ({ id })) },
       context: { classes: [current, historical], profiles: [], class_members: [] } });
     const data = await loadOpsData(fake.client, ['teacher']);
     expect(data.audit_log).toHaveLength(200);
     expect(data.classes).toEqual([current, historical]);
     expect(fake.requests.filter(row => row.key === 'audit_log')).toEqual([{ kind: 'table', key: 'audit_log', from: 0, limit: 200 }]);
-    expect(fake.collector.close({ elapsedMs: 50 }).requests).toBe(20);
+    expect(fake.collector.close({ elapsedMs: 50 }).requests).toBe(21);
   });
   it('does not hide optional-admin read errors which the production loader intentionally catches', async () => {
     const fake = fakeBackend({ failure: key => key === 'person_refs' ? { code: 'PGRST205', status: 404 } : key === 'ops_settings' ? { code: '42501', status: 403 } : null });
@@ -363,12 +372,10 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(measured.tableCounts.find(row => row.key === 'ops_settings').httpErrors).toBe(1);
   });
   it('refuses partial data after a later real readAllRows page fails', async () => {
-    const ranges = [];
-    await expect(readAllRows(async (from, to) => {
-      ranges.push([from, to]);
-      return from === 0 ? { data: Array(500).fill({ note: canary }), error: null } : { data: null, error: { code: '42501' } };
-    })).rejects.toThrow('load');
-    expect(ranges).toEqual([[0, 499], [500, 999]]);
+    const rows = Array.from({ length: 500 }, (_, id) => ({ id: `e1900000-0000-4000-8000-${String(id + 1).padStart(12, '0')}`, note: canary }));
+    const fake = fakeBackend({ tables: { classes: rows }, failure: (key, from) => key === 'classes' && from > 0 ? { code: '42501' } : null });
+    await expect(readAllRows(() => fake.client.from('classes').select('*'), [{ column: 'id', kind: 'uuid' }])).rejects.toThrow('load');
+    expect(fake.requests.filter(row => row.key === 'classes').map(row => row.from)).toEqual([0, 500]);
   });
   it('proves one fake successful action triggers another complete production load, with no network write', async () => {
     const fake = fakeBackend(), busy = [], messages = [];

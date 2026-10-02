@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
-import { readAllRows } from './pagedRead';
+import { readAllRows, uuidKeys, type CursorColumn } from './pagedRead';
 import { bangkokMonthBounds, isValidCalendarMonth } from './calendarModel';
 import { readOpsSettings, type OpsData, type Row } from './useOps';
 
@@ -21,18 +21,20 @@ export async function loadCalendarMetadata(client: Awaited<ReturnType<typeof get
   const data: OpsData = { classes: [], profiles: [], user_roles: [], class_members: [], student_profiles: [], courses: [], course_versions: [], lessons: [], modules: [], class_courses: [], class_lesson_access: [], lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [] };
   const tables = ['classes','user_roles','courses','class_courses','rooms'] as const;
   await Promise.all(tables.map(async table => {
-    data[table] = await readAllRows<Row>((from,to) => {
+    const keys: CursorColumn[] = table === 'user_roles'
+      ? [...uuidKeys('user_id'), { column: 'role', kind: 'text' }, ...uuidKeys('org_id')]
+      : table === 'class_courses' ? uuidKeys('class_id', 'course_id', 'org_id') : uuidKeys('id');
+    data[table] = await readAllRows<Row>(() => {
       let query = client.from(table).select('*');
       if (table === 'user_roles') query = query.eq('role', 'teacher');
-      for (const key of table==='user_roles'?['user_id','role']:table==='class_courses'?['class_id','course_id']:['id']) query=query.order(key);
-      return query.range(from,to);
-    });
+      return query;
+    }, keys);
   }));
   // Only teacher metadata is needed here. Do not download learner profiles.
   const teacherIds = [...new Set(data.user_roles.map(row => row.user_id))];
   for (let offset = 0; offset < teacherIds.length; offset += 100) {
     const ids = teacherIds.slice(offset, offset + 100);
-    data.profiles.push(...await readAllRows<Row>((from, to) => client.from('profiles').select('id,display_name,status').in('id', ids).order('id').range(from, to)));
+    data.profiles.push(...await readAllRows<Row>(() => client.from('profiles').select('id,display_name,status').in('id', ids), uuidKeys('id')));
   }
   if (roles.includes('admin')) data.ops_settings = await readOpsSettings(client);
   return data;
@@ -51,7 +53,8 @@ export function useCalendarData(month: string) {
     queryFn: async () => {
       const client = await getSupabaseClient();
       const range = calendarMonthRange(month);
-      const sessions = await readAllRows<Row>((from,to) => client.rpc('get_calendar_sessions',{p_from:range.from,p_to:range.to}).order('starts_at').order('id').range(from,to));
+      // Meeting times can move while pages are loading; only the immutable id is a safe cursor.
+      const sessions = await readAllRows<Row>(() => client.rpc('get_calendar_sessions',{p_from:range.from,p_to:range.to}), uuidKeys('id'));
       let classes: Row[] = [];
       if (auth.roles.includes('teacher')) {
         const context = await client.rpc('get_teaching_calendar_context',{p_from:range.from,p_to:range.to});
@@ -63,8 +66,8 @@ export function useCalendarData(month: string) {
       const profiles: Row[] = [];
       const teacherIds = [...new Set(sessions.map(row => row.teacher_id))];
       for (let offset = 0; offset < teacherIds.length; offset += 100) {
-        profiles.push(...await readAllRows<Row>((from, to) => client.from('profiles').select('id,display_name,status')
-          .in('id', teacherIds.slice(offset, offset + 100)).order('id').range(from, to)));
+        profiles.push(...await readAllRows<Row>(() => client.from('profiles').select('id,display_name,status')
+          .in('id', teacherIds.slice(offset, offset + 100)), uuidKeys('id')));
       }
       return { sessions, classes, profiles };
     },

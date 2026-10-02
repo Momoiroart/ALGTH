@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import type { OpsCopy } from '../../i18n/ops.en';
-import { readAllRows } from './pagedRead';
+import { readAllRows, uuidKeys, type CursorColumn } from './pagedRead';
 import { opsSettingsRows } from './classFacts';
 
 // Every read goes through RLS with the signed-in user's session; there is no
@@ -33,21 +33,31 @@ export const readOpsSettings = async (client: OpsClient) => opsSettingsRows(awai
  * school's switches, where a missing table is [] and any other failed read is null.
  */
 export async function loadOpsData(client: OpsClient, roles: readonly string[]): Promise<OpsData> {
-  const composite: Partial<Record<typeof tables[number],string[]>> = {student_profiles:['user_id'],user_roles:['user_id','role'],class_courses:['class_id','course_id'],class_members:['class_id','student_id'],class_lesson_access:['class_id','lesson_id'],lesson_progress:['student_id','lesson_id'],attendance:['log_id','student_id']};
+  const composite: Partial<Record<typeof tables[number], CursorColumn[]>> = {
+    student_profiles: uuidKeys('user_id'),
+    user_roles: [...uuidKeys('user_id'), { column: 'role', kind: 'text' }, ...uuidKeys('org_id')],
+    class_courses: uuidKeys('class_id', 'course_id', 'org_id'),
+    class_members: uuidKeys('class_id', 'student_id', 'org_id'),
+    class_lesson_access: uuidKeys('class_id', 'lesson_id', 'org_id'),
+    lesson_progress: uuidKeys('student_id', 'lesson_id'),
+    attendance: uuidKeys('log_id', 'student_id'),
+  };
   const results = await Promise.all(tables.map(async t => {
     if(t==='audit_log') {const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
-    return readAllRows<Row>((from,to)=>{
-      let query=client.from(t).select('*');
-      for(const column of composite[t]??['id'])query=query.order(column);
-      return query.range(from,to);
-    });
+    return readAllRows<Row>(() => client.from(t).select('*'), composite[t] ?? uuidKeys('id'));
   }));
   const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as OpsData;
   if (roles.includes('admin')) {
     // Admin reads an older backend may lack. The refs are read page by page past PostgREST's max_rows; a failed
     // ops_settings read is null, so the pay-lock panel stays hidden (fail closed; Claude 02:18 R9 P3 #10).
     [data.person_refs, data.ops_settings] = await Promise.all([
-      readAllRows<Row>((from, to) => client.from('person_refs').select('*').order('source_ref').order('person_id').range(from, to)).catch(() => []),
+      readAllRows<Row>(() => client.from('person_refs').select('*'), [
+        { column: 'source_ref', kind: 'text' }, ...uuidKeys('person_id', 'org_id'),
+      ]).catch((error: unknown) => {
+        const code = (error as { cause?: { code?: unknown } } | null)?.cause?.code;
+        if (code === '42P01' || code === 'PGRST205') return [];
+        throw error;
+      }),
       readOpsSettings(client),
     ]);
   }
