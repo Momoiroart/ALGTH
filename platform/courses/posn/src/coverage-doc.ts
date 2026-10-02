@@ -21,18 +21,21 @@ export const marksOf = (paper: string): number => questionsOf(paper).reduce((sum
   return sum + (parts[0].questionPoints ?? parts.reduce((total, part) => total + (part.points ?? 0), 0));
 }, 0);
 
-/** Reading a program comes before writing one; puzzles sit with the reading. */
-const writes = (kind: Kind) => kind === 'write-program' || kind === 'program-answer';
+/** A module's lanes: reading code, then writing it, then the optional puzzles with no code (Owner, 2 Oct). */
+export type Lane = 'read' | 'write' | 'practice';
+export const lanes: readonly Lane[] = ['read', 'write', 'practice'];
+const laneOf = (kind: Kind): Lane =>
+  (kind === 'write-program' || kind === 'program-answer' ? 'write' : kind === 'puzzle' ? 'practice' : 'read');
+const laneTitle: Record<Lane, string> = { read: 'Read code:', write: 'Write code:', practice: 'Optional practice (no code):' };
 /** The difficulty of an item's whole question (its hardest part), so that a question's parts stay together. */
 export const questionDifficulty = (item: SourceItem): number =>
   Math.max(...counted.filter(other => other.paper === item.paper && other.number === item.number).map(other => other.difficulty));
 /**
- * A module's items easy to hard (the Owner's request, 2 Oct): reading code, then writing it; within each, by the
- * question's difficulty, then year and number, with a question's parts together and in order. Left-out items are not
- * listed.
+ * A module's items easy to hard (the Owner's request, 2 Oct), lane by lane; within a lane by the question's
+ * difficulty, then year and number, with a question's parts together and in order. Left-out items are not listed.
  */
-export const moduleItems = (topic: Topic, lane: 'read' | 'write'): SourceItem[] => taught
-  .filter(item => item.topic === topic && writes(item.kind) === (lane === 'write'))
+export const moduleItems = (topic: Topic, lane: Lane): SourceItem[] => taught
+  .filter(item => item.topic === topic && laneOf(item.kind) === lane)
   .sort((a, b) => questionDifficulty(a) - questionDifficulty(b) || paperOf(a).year - paperOf(b).year || a.paper.localeCompare(b.paper)
     || a.number - b.number || (a.part ?? '').localeCompare(b.part ?? ''));
 
@@ -87,29 +90,25 @@ export function renderCoverageTables(): string {
     '',
     '### Items by module',
     '',
-    '| Module | To teach | Read code | Write code | Shipped | To do | Decision | Left out |',
-    '|---|---|---|---|---|---|---|---|',
+    '| Module | To teach | Read code | Write code | Optional practice | Shipped | To do | Decision | Left out |',
+    '|---|---|---|---|---|---|---|---|---|',
     ...topics.map((name, i) => {
       const topic = (i + 1) as Topic;
       const list = counted.filter(item => item.topic === topic);
-      const read = moduleItems(topic, 'read').length;
-      const write = moduleItems(topic, 'write').length;
-      return `| ${topic}. ${name} | ${read + write} | ${read} | ${write} | ${count(list, 'shipped')} | ${count(list, 'todo')} | ${count(list, 'decision')} | ${count(list, 'excluded')} |`;
+      const sizes = lanes.map(lane => moduleItems(topic, lane).length);
+      return `| ${topic}. ${name} | ${sizes.reduce((sum, size) => sum + size, 0)} | ${sizes.join(' | ')} | ${count(list, 'shipped')} | ${count(list, 'todo')} | ${count(list, 'decision')} | ${count(list, 'excluded')} |`;
     }),
     '',
     '### Modules, easy to hard',
     '',
-    'Each module lists the questions that read code first, then the tasks that write it, each easy to hard. A question\'s parts stay together, at the difficulty of its hardest part. An item repeated in another source is listed once, and the items left out by an Owner decision are listed after the modules.',
+    'Each module lists the questions that read code first, then the tasks that write it, then any optional puzzles with no code, each easy to hard. A question\'s parts stay together, at the difficulty of its hardest part. An item repeated in another source is listed once, and the items left out by an Owner decision are listed after the modules.',
   ];
   topics.forEach((name, i) => {
     const topic = (i + 1) as Topic;
-    out.push('', `#### ${topic}. ${name}`, '');
-    const read = moduleItems(topic, 'read');
-    const write = moduleItems(topic, 'write');
-    if (!read.length && !write.length) out.push('No paper item needs only this topic: the module needs original lessons.');
-    if (read.length) out.push('Read code:', '', ...moduleTable(read));
-    if (read.length && write.length) out.push('');
-    if (write.length) out.push('Write code:', '', ...moduleTable(write));
+    out.push('', `#### ${topic}. ${name}`);
+    const parts = lanes.map(lane => [lane, moduleItems(topic, lane)] as const).filter(([, list]) => list.length);
+    if (!parts.length) out.push('', 'No paper item needs only this topic: the module needs original lessons.');
+    for (const [lane, list] of parts) out.push('', laneTitle[lane], '', ...moduleTable(list));
   });
   const left = counted.filter(item => item.review === 'excluded');
   if (left.length) {

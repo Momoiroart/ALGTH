@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { lessonSlugs } from './catalog.ts';
 import { concepts, items, papers, playerOf, topics, type Answer, type Kind, type Topic } from './coverage.ts';
 import {
-  counted, DOC_END, DOC_START, marksOf, moduleItems, paperOf, questionDifficulty, questionsOf, renderCoverageTables, taught,
+  counted, DOC_END, DOC_START, lanes, marksOf, moduleItems, paperOf, questionDifficulty, questionsOf, renderCoverageTables, taught,
 } from './coverage-doc.ts';
 import { traceLessons } from './lessons.ts';
 
@@ -115,7 +115,7 @@ describe('items', () => {
       }
     }
   });
-  it('a same item points at a counted item with the same number, part, kind, answer and module', () => {
+  it('a same item points at a counted item with the same kind, answer, module and difficulty', () => {
     for (const item of items) {
       expect(item.review === 'same', item.id).toBe(item.sameAs !== undefined);
       if (!item.sameAs) continue;
@@ -123,7 +123,7 @@ describe('items', () => {
       expect(twin, item.id).toBeDefined();
       expect(twin.review, item.id).not.toBe('same');
       expect(twin.paper, item.id).not.toBe(item.paper);
-      expect([twin.kind, twin.answer, twin.topic], item.id).toEqual([item.kind, item.answer, item.topic]);
+      expect([twin.kind, twin.answer, twin.topic, twin.difficulty], item.id).toEqual([item.kind, item.answer, item.topic, item.difficulty]);
       // The 2566 mid-camp paper is the Thai original of theory2566m: the same question numbers and marks.
       if (item.paper === 'midcamp2566') {
         expect([twin.paper, twin.number, twin.part, twin.points, twin.questionPoints]).toEqual(['theory2566m', item.number, item.part, item.points, item.questionPoints]);
@@ -170,14 +170,14 @@ describe('totals', () => {
     expect([items.length, items.length - counted.length, counted.length, taught.length]).toEqual([129, 13, 116, 107]);
     expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([20, 87, 0, 9]);
     const perTopic = topics.map((_, i) => taught.filter(item => item.topic === i + 1).length);
-    expect(perTopic).toEqual([0, 3, 1, 25, 27, 36, 8, 0, 7]);
+    expect(perTopic).toEqual([0, 3, 1, 26, 27, 35, 8, 0, 7]);
   });
   it('the Owner\'s decisions of 2 Oct: the traces with undefined output are left out, the puzzles are optional practice', () => {
     const left = counted.filter(item => item.review === 'excluded');
     expect(left.map(item => item.id).sort()).toEqual([
       'endcamp2566-q3', 'endcamp2566-q4', 'endcamp2566-q5', 'theory2560-q7', 'theory2561-q4', 'theory2562-q4', 'theory2563-q7', 'theory2565-q4', 'theory2567m-q2',
     ]);
-    for (const item of left) expect([item.kind, item.note?.startsWith('Undefined behaviour: ')], item.id).toEqual(['trace', true]);
+    for (const item of left) expect([item.kind, item.note?.startsWith('Undefined behaviour')], item.id).toEqual(['trace', true]);
     for (const item of counted.filter(entry => entry.kind === 'puzzle')) {
       expect([item.review, item.note?.startsWith('Not C: optional exam practice in module 9 (Owner, 2 Oct).')], item.id).toEqual(['todo', true]);
     }
@@ -191,10 +191,10 @@ describe('docs/posn-coverage.md', () => {
     expect(start).toBeGreaterThan(0);
     expect(doc.slice(start, end + DOC_END.length)).toBe(renderCoverageTables());
   });
-  it('the module lineup lists every item to teach exactly once, reading before writing, easy to hard, parts together', () => {
-    const lineup = topics.flatMap((_, i) => [...moduleItems((i + 1) as Topic, 'read'), ...moduleItems((i + 1) as Topic, 'write')]);
+  it('the module lineup lists every item to teach exactly once: reading, writing, then the optional puzzles, each easy to hard, parts together', () => {
+    const lineup = topics.flatMap((_, i) => lanes.flatMap(lane => moduleItems((i + 1) as Topic, lane)));
     expect(lineup.map(item => item.id).sort()).toEqual(taught.map(item => item.id).sort());
-    for (const [i] of topics.entries()) for (const lane of ['read', 'write'] as const) {
+    for (const [i] of topics.entries()) for (const lane of lanes) {
       const list = moduleItems((i + 1) as Topic, lane);
       const levels = list.map(questionDifficulty);
       expect(levels).toEqual([...levels].sort((a, b) => a - b));
@@ -207,5 +207,10 @@ describe('docs/posn-coverage.md', () => {
     }
     // 2566m Q4: 4.2 and 4.3 are easier than 4.1 on their own, but the three stay together, in order.
     expect(moduleItems(4, 'read').filter(item => item.paper === 'theory2566m' && item.number === 4).map(item => item.part)).toEqual(['a', 'b', 'c']);
+    // The no-code puzzles are optional practice: never in the read or write lane, so none sits ahead of a graded question.
+    for (const [i] of topics.entries()) {
+      expect(moduleItems((i + 1) as Topic, 'practice').every(item => item.kind === 'puzzle')).toBe(true);
+      expect([...moduleItems((i + 1) as Topic, 'read'), ...moduleItems((i + 1) as Topic, 'write')].some(item => item.kind === 'puzzle')).toBe(false);
+    }
   });
 });
