@@ -98,14 +98,3 @@ describe('Thai address words in the Luau course', () => {
     expect(found).toEqual([]);
   });
 });
-
-// Relief's 2 Oct 11:47 review, P1: the app's next step after a finished lesson (finishSlot) is shown in the output,
-// under the run that passed, where the learner is; the page's banner may be above the screen.
-describe('the app’s next step in the output', () => {
-  it('is shown inside the output section when given, and nothing extra without it', () => {
-    const finishSlot = createElement('p', { className: 'synthetic-next-step' }, 'Next lesson (synthetic)');
-    const output = (html: string) => html.match(/<section class="luau-output"[\s\S]*?<\/section>/)?.[0] ?? '';
-    expect(output(render(lessons[0]!, 'en', null, { finishSlot }))).toContain('<p class="synthetic-next-step">Next lesson (synthetic)</p>');
-    expect(render(lessons[0]!, 'en', null)).not.toContain('synthetic-next-step');
-  });
-});

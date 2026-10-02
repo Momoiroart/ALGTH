@@ -22,8 +22,8 @@
    once the next step is known; on a phone the two actions share a full-width row. */
 .lesson-celebration-note{font-weight:600}.lesson-celebration-actions{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px}.lesson-celebration-actions a.lesson-next{background:var(--color-primary);color:var(--color-on-primary,#fff);padding:0 16px;animation:lesson-next-in .2s ease-out}
 .lesson-celebration[data-kind=finished]{background:var(--color-surface);border:1px solid var(--color-border)}.lesson-celebration[data-kind=finished] .lesson-celebration-actions a:not(.lesson-next),.lesson-next-step .lesson-celebration-actions a:not(.lesson-next){border:1px solid var(--color-border)}
-/* The same next step under a player's passed result (LessonNextStep). */
-.lesson-next-step{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--color-border);color:var(--color-ink);font-weight:800}.lesson-next-step .lesson-celebration-actions{margin-left:0}
+/* The same next step under the score of a passed POSN result (LessonNextStep), near the card's top. */
+.lesson-next-step{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 4px;color:var(--color-ink);font-weight:800}.lesson-next-step .lesson-celebration-actions{margin-left:0}
 @keyframes lesson-next-in{from{opacity:0}}
 @media(max-width:700px){.lesson-celebration-actions{margin-left:0;width:100%}.lesson-celebration-actions a{flex:1 1 auto;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.lesson-celebration-actions a.lesson-next{animation:none}}

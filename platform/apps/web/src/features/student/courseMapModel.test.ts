@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, test } from 'vitest';
-import { buildLessons, countLessons, courseMapKey, finishNext, finishScope, finishedLessons, freshMap, isPlayable, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type LessonState, type MapLesson, type MapRow } from './courseMapModel';
+import { buildLessons, countLessons, courseMapKey, finishNext, finishScope, finishStep, finishedLessons, freshMap, isPlayable, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type LessonState, type MapLesson, type MapRow } from './courseMapModel';
 
 const version = 'luau-2026-09-v1';
 const row = (slug: string, classId: string, access: 'open' | 'locked', extra: Partial<MapRow> = {}): MapRow => ({
@@ -188,5 +188,19 @@ describe('the next step after a finished lesson', () => {
     expect(mapLink('', 'unit-1')).toBe('/learn/courses?unit=unit-1');
     expect(mapLink('class-b')).toBe('/learn/courses?class=class-b');
     expect(mapLink('class-b', 'unit-1')).toBe('/learn/courses?unit=unit-1&class=class-b');
+  });
+  test('the page’s step: pending while no map since the finish is there, also while a refetch runs after a failure; unknown only once a failed load has ended (Relief 15:03 P3 #4)', () => {
+    const query = (extra: Partial<Parameters<typeof finishStep>[0]> = {}) => ({ data: undefined, dataUpdatedAt: 0, isError: false, isFetching: false, ...extra });
+    const step = (extra: Partial<Parameters<typeof finishStep>[0]>, finishedAt = 1000, picked = '') => finishStep(query(extra), finishedAt, picked, 'lesson-find-the-platform');
+    expect(step({ isFetching: true }).next).toEqual({ kind: 'pending' });
+    expect(step({ isError: true, isFetching: true }).next, 'a refetch after a failure is still loading').toEqual({ kind: 'pending' });
+    expect(step({ isError: true }).next, 'a failed load that has ended').toEqual({ kind: 'unknown' });
+    expect(step({ data: map, dataUpdatedAt: 999, isFetching: true }).next, 'only the map from before the finish').toEqual({ kind: 'pending' });
+    expect(step({ data: map, dataUpdatedAt: 999, isError: true }).next, 'and its refresh failed').toEqual({ kind: 'unknown' });
+    const fresh = step({ data: map, dataUpdatedAt: 1000 });
+    expect(fresh.classId).toBe('');
+    expect(fresh.next.kind === 'next' && fresh.next.lesson.id).toBe('lesson-use-a-variable');
+    expect(step({ data: map, dataUpdatedAt: 1000, isError: true, isFetching: true }).next.kind, 'a later refetch, even after a failure, keeps the step').toBe('next');
+    expect(step({ data: map, dataUpdatedAt: 1000 }, 1000, 'class-a'), 'in the picked class').toEqual({ next: { kind: 'waiting' }, classId: 'class-a' });
   });
 });

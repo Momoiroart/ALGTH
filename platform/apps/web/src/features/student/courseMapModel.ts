@@ -109,6 +109,18 @@ export function freshMap<T>(query: { data?: T; dataUpdatedAt: number }, finished
   return query.dataUpdatedAt >= finishedAt ? query.data : undefined;
 }
 
+/**
+ * The lesson page's next step from the course-map query: from a map loaded since the finish (freshMap), in the picked
+ * class (finishScope). 'pending' while there is no such map yet, also while a refetch runs after an earlier failure;
+ * 'unknown' only once a load has failed and none is running (Relief 15:03 P3 #4). classId: the class its links keep.
+ */
+export function finishStep(query: { data?: Pick<CourseMap, 'lessons' | 'byClass'>; dataUpdatedAt: number; isError: boolean; isFetching: boolean }, finishedAt: number, picked: string, finishedId: string): { next: FinishNext; classId: string } {
+  const fresh = freshMap(query, finishedAt);
+  if (!fresh) return { next: query.isError && !query.isFetching ? { kind: 'unknown' } : { kind: 'pending' }, classId: '' };
+  const scope = finishScope(fresh, picked, finishedId);
+  return { next: finishNext(scope.lessons, finishedId), classId: scope.classId };
+}
+
 /** The query key of the student's course map: useCourseMap reads it and a finished lesson refreshes it. */
 export const courseMapKey = (userId: string | undefined) => ['student-lessons', userId] as const;
 
