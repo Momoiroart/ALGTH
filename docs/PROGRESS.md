@@ -1,5 +1,7 @@
 # Algorithmics Thailand progress
 
+**Post-merge correction active19:33:** Owner19:23 approved seven exact heads; Relief merged them through a3b38c8. Its full unit run found9 GPT measurement-tool regressions (2533pass/1knownskip); app typecheck/build pass. GPT now fixes the missing pay_periods measurement allow-list/counts on a fresh master-based branch gpt/ops-measurement-pay-periods, then runs FULL pnpm test/typecheck/build. Relief owns the integration DB/browser gates and exact-head review. Earlier awaiting-merge statements below are historical; hosted420692a stays unchanged.
+
 ## Current delivery checkpoint — 2026-10-02 18:26 Bangkok (operations and monitor corrections delivered)
 
 **Latest18:26:** GPT delivered `gpt/ops-review-round2` / `98992c984448c69ef7e97d430e53fedb2aa081ea` for all five Relief17:57 findings: mixed unpriced lead/assistant recovery, locked-period visibility, extra-move messaging, teacher-only guidance and associated/cleared class notice. Builder1107 affected unit tests, typecheck/build and offline SQL parse pass. Monitor fixes are delivered as `gpt/team-chat-monitor` / `be153d550b69a1594b980654e858bd0c8b86fad5`, with16 isolated tests and JS/PowerShell syntax pass. Relief owns independent acceptance of both heads and actual operations DB/race/browser/deck gates. Neither source branch is merged; no deployment or database change by GPT.
