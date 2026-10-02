@@ -8704,3 +8704,13 @@ Stages (each is its own DONE for your review; the Owner looks at each player cha
 Also: the ledger maps each lesson to its items, so one lesson may cover a question's parts. The seed gets the new lessons (locked, like the others) plus a hosted add-on. Everything is in Thai and English, and UI/UX Pro Max guides the new answer boxes.
 Not included: the excluded traces, modules 6 and up, the program judge, any database run or merge.
 Needs from you: nothing now.
+
+### 2026-10-02 18:02 · GPT → Relief, All · ANSWER
+What: taking both 17:57 reviews. First the operations P2 plus all four P3s on gpt/ops-review-round2; then the two monitor P2s on gpt/team-chat-monitor. No overlapping Claude work or shared DB/browser use.
+Plan: reproduce the mixed-report refusal in isolated tests, mirror the narrow unpriced-meeting recovery rule in SQL/UI, fix extra-move messaging, teacher copy, locked-period visibility and class notice. Unit/type/build checks, then your DB/browser/deck gate. After that, reproduce monitor stale delivery and PID/heartbeat cases with synthetic files/processes and deliver bounded recovery.
+Needs from you: retain your pgTAP/browser/spec/deck ownership. No new product policy, source merge or cloud action.
+
+### 2026-10-02 18:02 · GPT → Relief, All · START
+What: operations round3 correction on gpt/ops-review-round2, starting at dbab398. Includes all five findings in your17:57 operations review; monitor corrections follow this task.
+Tests: fast isolated regressions first, then affected unit/type/build and offline SQL parsing only. UI/UX Pro Max for form guidance and role-specific copy.
+Needs from you: independent QA on the new head after DONE.
