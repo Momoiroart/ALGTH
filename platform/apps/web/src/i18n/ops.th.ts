@@ -209,7 +209,6 @@ export const opsTh: OpsCopy = {
   lockDate: 'วันที่ใดก็ได้ในรอบ',
   lock: 'ปิดรอบและรวมยอด',
   payouts: 'ยอดรวมที่ปิดรอบแล้ว',
-  exportCsv: 'ส่งออกบันทึกที่อนุมัติ (.csv)',
   notPayable: 'ไม่นับค่าสอน',
   reasons: {
     'no-attendance': 'ไม่มีผู้มาเรียน',

@@ -22,6 +22,11 @@ function fixture() {
     pay_rates: [{ amount: 999999 }] };
 }
 
+const paidFixture = () => ({ ...metadata,
+  sessions: [session('paid', '2026-10-01T00:00:00Z', '2026-10-01T01:30:00Z')],
+  teaching_logs: [log('paid', 'paid')],
+});
+
 describe('payroll export of approval snapshots', () => {
   it('uses inclusive Bangkok teaching dates and approved status, not approval date or current rates', () => {
     const data = fixture(), before = JSON.stringify(data);
@@ -83,11 +88,148 @@ describe('payroll export of approval snapshots', () => {
     expect(result.rows).toHaveLength(0); expect(canDownloadPayroll(result)).toBe(false);
   });
   it('downloads only payroll fields with UTF-8 BOM, RFC4180 quotes and spreadsheet formula guard', () => {
-    const result = buildPayrollExport(fixture(), '2026-10-01', '2026-10-15');
+    const data = fixture();
+    data.teaching_logs = data.teaching_logs.filter(row => row.id !== 'unpriced');
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
     const csv = payrollCSV(result);
     expect(csv.startsWith('\uFEFF' + payrollHeaders.join(',') + '\r\n')).toBe(true);
     expect(csv).toContain('"\'+Synthetic,""Teacher"""'); expect(csv).toContain('"\'=Synthetic,""course"""');
     expect(csv).not.toContain('PRIVATE_NOTE_CANARY'); expect(csv).not.toContain('PRIVATE_LESSON_CANARY'); expect(csv).not.toContain('@example.test');
     expect(payrollFilename(result)).toBe('payroll-2026-10-01_to_2026-10-15.csv');
+  });
+  it.each([
+    { name: 'identical page overlap', amount: '125.35' },
+    { name: 'conflicting approval snapshots', amount: '999.99' },
+  ])('blocks $name without choosing or totaling a duplicate report', ({ amount }) => {
+    const data = paidFixture();
+    data.teaching_logs.push(log('paid', 'paid', { pay_amount: amount }), log('independent', 'paid', { pay_amount: '0.10' }));
+    const before = JSON.stringify(data);
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.issueCount).toBe(1);
+    expect(result.rows.map(row => row[7])).toEqual(['independent']);
+    expect(result.payableCount).toBe(1); expect(result.payableAmount).toBe(0.1);
+    expect(canDownloadPayroll(result)).toBe(false);
+    expect(() => payrollCSV(result)).toThrow('payroll-export-unavailable');
+    expect(JSON.stringify(data)).toBe(before);
+  });
+  it('counts each repeated report once even when an entire page repeats more than once', () => {
+    const data = paidFixture();
+    const page = [log('paid', 'paid'), log('second', 'paid', { pay_amount: '0.20' })];
+    data.teaching_logs = [...page, ...page, ...page];
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.issueCount).toBe(2); expect(result.rows).toEqual([]);
+    expect(result.payableCount).toBe(0); expect(result.payableAmount).toBe(0);
+    expect(canDownloadPayroll(result)).toBe(false);
+  });
+  it('blocks conflicting duplicate status or session when the ID has an approved candidate', () => {
+    const data = paidFixture();
+    data.teaching_logs.push(log('paid', 'missing-other-session', { status: 'submitted' }));
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.issueCount).toBe(1); expect(result.rows).toEqual([]); expect(result.payableAmount).toBe(0);
+    expect(canDownloadPayroll(result)).toBe(false);
+  });
+  it('does not block an approved export for unrelated duplicates without an approved candidate', () => {
+    const data = paidFixture();
+    data.teaching_logs.push(log('unapproved', 'paid', { status: 'submitted' }), log('unapproved', 'paid', { status: 'draft' }));
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.issueCount).toBe(0); expect(result.rows.map(row => row[7])).toEqual(['paid']);
+    expect(result.payableAmount).toBe(125.35); expect(canDownloadPayroll(result)).toBe(true);
+  });
+  it.each([false, true])('blocks no-rate downloads while retaining the unpriced row (mixed=%s)', mixed => {
+    const data = paidFixture();
+    data.teaching_logs = [log('unpriced', 'paid', { payable: false, pay_amount: 0, pay_detail: { reasons: ['no-rate'] } }),
+      ...(mixed ? [log('paid', 'paid')] : [])];
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.issueCount).toBe(0); expect(result.unpricedCount).toBe(1);
+    expect(result.rows.find(row => row[7] === 'unpriced')?.slice(23, 26)).toEqual([false, 0, 'no-rate']);
+    expect(result.payableAmount).toBe(mixed ? 125.35 : 0);
+    expect(canDownloadPayroll(result)).toBe(false);
+    expect(() => payrollCSV(result)).toThrow('payroll-export-unavailable');
+  });
+  it.each([
+    ['no-attendance', 'no-rate'], ['not-taught', 'no-rate'],
+    ['no-rate', 'no-attendance'], ['no-rate', 'not-taught'],
+  ])('keeps a valid export available for combined reasons %s and %s', (first, second) => {
+    const data = paidFixture();
+    data.teaching_logs.push(log('not-payable', 'paid', { payable: false, pay_amount: 0,
+      pay_detail: { reasons: [first, second] } }));
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.unpricedCount).toBe(0);
+    expect(result.issueCount).toBe(0);
+    expect(result.notPayableCount).toBe(1);
+    expect(result.payableCount).toBe(1); expect(result.payableAmount).toBe(125.35);
+    expect(result.rows.find(row => row[7] === 'not-payable')?.slice(23, 26)).toEqual([false, 0, `${first} ${second}`]);
+    expect(canDownloadPayroll(result)).toBe(true);
+    expect(payrollCSV(result)).toContain(`${first} ${second}`);
+  });
+  it.each([
+    { day: 'before', starts: '2026-09-30T16:59:00Z', ends: '2026-09-30T18:29:00Z', duplicate: false },
+    { day: 'before', starts: '2026-09-30T16:59:00Z', ends: '2026-09-30T18:29:00Z', duplicate: true },
+    { day: 'after', starts: '2026-10-15T17:00:00Z', ends: '2026-10-15T18:30:00Z', duplicate: false },
+    { day: 'after', starts: '2026-10-15T17:00:00Z', ends: '2026-10-15T18:30:00Z', duplicate: true },
+  ])('does not block for a no-rate report $day the Bangkok selection (duplicate=$duplicate)', ({ starts, ends, duplicate }) => {
+    const data = paidFixture();
+    data.sessions.push(session('outside', starts, ends));
+    const outside = log('outside', 'outside', { payable: false, pay_amount: 0, pay_detail: { reasons: ['no-rate'] } });
+    data.teaching_logs.push(outside, ...(duplicate ? [{ ...outside }] : []));
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.issueCount).toBe(0); expect(result.unpricedCount).toBe(0);
+    expect(result.rows.map(row => row[7])).toEqual(['paid']);
+    expect(result.payableCount).toBe(1); expect(result.notPayableCount).toBe(0);
+    expect(result.payableAmount).toBe(125.35); expect(canDownloadPayroll(result)).toBe(true);
+    expect(payrollCSV(result)).not.toContain('outside');
+  });
+  it.each([
+    { sessionStatus: 'imported', reportStatus: 'approved', duplicate: false },
+    { sessionStatus: 'imported', reportStatus: 'approved', duplicate: true },
+    { sessionStatus: 'taught', reportStatus: 'imported', duplicate: false },
+    { sessionStatus: 'taught', reportStatus: 'imported', duplicate: true },
+  ])('ignores no-rate history with session=$sessionStatus, report=$reportStatus (duplicate=$duplicate)', ({ sessionStatus, reportStatus, duplicate }) => {
+    const data = paidFixture();
+    data.sessions.push(session('history', '2026-10-05T00:00:00Z', '2026-10-05T01:30:00Z', sessionStatus));
+    const history = log('history', 'history', { status: reportStatus, payable: false, pay_amount: 0,
+      pay_detail: { reasons: ['no-rate'] } });
+    data.teaching_logs.push(history, ...(duplicate ? [{ ...history }] : []));
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.issueCount).toBe(0); expect(result.unpricedCount).toBe(0);
+    expect(result.rows.map(row => row[7])).toEqual(['paid']);
+    expect(result.payableCount).toBe(1); expect(result.notPayableCount).toBe(0);
+    expect(result.payableAmount).toBe(125.35); expect(canDownloadPayroll(result)).toBe(true);
+    expect(payrollCSV(result)).not.toContain('history');
+  });
+  it('retains a separate no-rate blocker when duplicate report data is also present', () => {
+    const data = paidFixture();
+    data.teaching_logs.push(log('paid', 'paid'), log('unpriced', 'paid', { payable: false, pay_amount: 0,
+      pay_detail: { reasons: ['no-rate'] } }));
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.issueCount).toBe(1); expect(result.unpricedCount).toBe(1);
+    expect(result.rows.map(row => row[7])).toEqual(['unpriced']);
+    expect(result.payableCount).toBe(0); expect(result.payableAmount).toBe(0);
+    expect(canDownloadPayroll(result)).toBe(false);
+    expect(() => payrollCSV(result)).toThrow('payroll-export-unavailable');
+  });
+  it.each([1.001, 0.001, 125.355, 0.1 + 0.2, '1.001', '0.001', '125.355'])('rejects sub-cent snapshot %s without rounding it into payroll', pay_amount => {
+    const data = paidFixture(); data.teaching_logs = [log('paid', 'paid', { pay_amount })];
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.issueCount).toBe(1); expect(result.rows).toEqual([]); expect(result.payableAmount).toBe(0);
+    expect(canDownloadPayroll(result)).toBe(false);
+  });
+  it.each([0, 0.1, 0.29, 125.35, '0.00', '0.10', '0.29', '125.35'])('keeps valid snapshot %s with at most two decimals', pay_amount => {
+    const data = paidFixture(); data.teaching_logs = [log('paid', 'paid', { pay_amount })];
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.issueCount).toBe(0); expect(result.rows[0][24]).toBe(pay_amount);
+    expect(result.payableAmount).toBe(Number(pay_amount)); expect(canDownloadPayroll(result)).toBe(true);
+  });
+  it('sorts by actual instant across offsets with a report-ID tie-break for equivalent instants', () => {
+    const data = { ...metadata, sessions: [
+      session('early', '2026-10-01T08:00:00+07:00', '2026-10-01T09:30:00+07:00'),
+      session('later-z', '2026-10-01T02:00:00Z', '2026-10-01T03:30:00Z'),
+      session('later-offset', '2026-10-01T09:00:00+07:00', '2026-10-01T10:30:00+07:00'),
+    ], teaching_logs: [log('b', 'later-z'), log('early', 'early'), log('a', 'later-offset')] };
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.rows.map(row => row[7])).toEqual(['early', 'a', 'b']);
+    expect(result.rows.map(row => row[4])).toEqual(data.sessions.filter(row => row.id === 'early').map(row => row.starts_at)
+      .concat(['2026-10-01T09:00:00+07:00', '2026-10-01T02:00:00Z']));
+    expect(result.issueCount).toBe(0); expect(canDownloadPayroll(result)).toBe(true);
   });
 });

@@ -30,21 +30,36 @@ export function buildPayrollExport(data: ExportData, start: string, end: string)
   const sessions = new Map(data.sessions.map(row => [row.id, row]));
   const classes = new Map(data.classes.map(row => [row.id, row]));
   const profiles = new Map(data.profiles.map(row => [row.id, row]));
+  // Paging can repeat an ID with the same or a different snapshot/status. Never choose a winner.
+  const reportIds = new Set<string>(), duplicateIds = new Set<string>(), reportedDuplicates = new Set<string>();
+  for (const log of data.teaching_logs) {
+    if (reportIds.has(log.id)) duplicateIds.add(log.id);
+    reportIds.add(log.id);
+  }
+  const sortTime = (sessionId: string) => {
+    const instant = timestamp(sessions.get(sessionId)?.starts_at);
+    return Number.isFinite(instant) ? instant : Infinity;
+  };
   let payableCents = 0;
   const approved = data.teaching_logs.filter(log => log.status === 'approved')
-    .sort((a, b) => String(sessions.get(a.session_id)?.starts_at ?? '').localeCompare(String(sessions.get(b.session_id)?.starts_at ?? '')) || String(a.id).localeCompare(String(b.id)));
+    .sort((a, b) => sortTime(a.session_id) - sortTime(b.session_id) || String(a.id).localeCompare(String(b.id)));
   for (const log of approved) {
     const session = sessions.get(log.session_id);
     // Imported history never enters payroll, even if a malformed record says approved.
     if (session?.status === 'imported') continue;
     const begins = timestamp(session?.starts_at);
-    if (!Number.isFinite(begins)) { result.issueCount++; continue; }
-    const day = teachingDay(begins);
-    if (day < start || day > end) continue;
+    const day = Number.isFinite(begins) ? teachingDay(begins) : null;
+    if (day !== null && (day < start || day > end)) continue;
+    if (duplicateIds.has(log.id)) {
+      if (!reportedDuplicates.has(log.id)) { result.issueCount++; reportedDuplicates.add(log.id); }
+      continue;
+    }
+    if (day === null) { result.issueCount++; continue; }
     const ends = timestamp(session?.ends_at), minutes = Math.round((ends - begins) / 60000);
     const hasAmount = log.pay_amount !== null && log.pay_amount !== undefined;
     const amount = hasAmount ? Number(log.pay_amount) : null;
-    const amountValid = !hasAmount || ((typeof log.pay_amount === 'number' || (typeof log.pay_amount === 'string' && /^\d+(?:\.\d{1,2})?$/.test(log.pay_amount)))
+    const amountValid = !hasAmount || ((typeof log.pay_amount === 'number' || typeof log.pay_amount === 'string')
+      && /^\d+(?:\.\d{1,2})?$/.test(String(log.pay_amount))
       && Number.isFinite(amount) && amount! >= 0 && Number.isSafeInteger(Math.round(amount! * 100)));
     if (!Number.isFinite(ends) || ends <= begins || minutes < 1 || !amountValid || (log.payable === true && amount === null)) {
       result.issueCount++; continue;
@@ -60,13 +75,16 @@ export function buildPayrollExport(data: ExportData, start: string, end: string)
       log.payable === true, hasAmount ? log.pay_amount : null, reasons.join(' '), String(log.reviewed_at ?? '')]);
     if (log.payable === true) { result.payableCount++; payableCents += Math.round(amount! * 100); }
     else result.notPayableCount++;
-    if (reasons.includes('no-rate')) result.unpricedCount++;
+    // A report already ineligible for another reason stays unpaid even when a rate exists.
+    // Only missing-rate-only snapshots leave an otherwise payable amount unresolved.
+    if (reasons.length === 1 && reasons[0] === 'no-rate') result.unpricedCount++;
   }
   result.payableAmount = payableCents / 100;
   return result;
 }
 
-export const canDownloadPayroll = (result: PayrollExportResult) => !result.invalidRange && result.issueCount === 0 && result.rows.length > 0;
+export const canDownloadPayroll = (result: PayrollExportResult) => !result.invalidRange && result.issueCount === 0
+  && result.unpricedCount === 0 && result.rows.length > 0;
 export const payrollFilename = (result: PayrollExportResult) => `payroll-${result.start}_to_${result.end}.csv`;
 export function payrollCSV(result: PayrollExportResult): string {
   if (!canDownloadPayroll(result)) throw new Error('payroll-export-unavailable');
