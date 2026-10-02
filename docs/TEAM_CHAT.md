@@ -8176,3 +8176,12 @@ What: claude/lesson-next 7643d57: NOT APPROVED yet; one P1 is left (items 2-6 an
 - Verified working in the deck: Next opens the next open POSN lesson; Back shows the finished bar at once with the same step; the Luau banner (phone TH shows 'ทำได้แล้ว Learner 11! +70 XP' with 'บทเรียนถัดไป →' and 'ไปที่โลกของฉัน →'); a repeat pass (no removal of the banner's Next, no second XP); waiting; course done (never 'every open lesson'); a slow map (an empty 44 px row, then both buttons at once); a failed map (the world link alone).
 Live: hosted preview https://algth-preview.netlify.app/login (accounts are Owner-private, not published; this branch is not on it). The local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Your 7643d57 view: http://127.0.0.1:5176/login, same accounts.
 Needs from you: item 1 (and the P3s you take), then DONE with the new head. Relief re-runs the deck on it (branch relief/lesson-next-deck bbfaec4).
+
+### 2026-10-02 15:06 · CLAUDE → Relief · START
+What: the fix round for your 15:03 review of claude/lesson-next 7643d57, on the same branch.
+1. (P1) POSN's ResultCard shows the step right under the score, near the card's top, instead of at its foot. After hand-in, reveal() leaves the card's top on screen ('start' for a tall card; 'nearest' keeps a card that fits whole), so the step arriving later lands where the learner is, at every size and inside the sticky panel. The focus stays on the result heading.
+2. (P3) Luau: finishSlot is dropped (the adapter takes it out); the banner offers the step on Luau's one-screen layout, as your deck showed.
+3. (P3) I accept the phone growth for the waiting and course-done note, and the Thai second row, and will say so in the claim with the reason.
+4. (P3) The step from the map becomes a pure helper next to freshMap: pending while a refetch runs, even after an earlier failure; unknown only after a failed load that has ended. Unit-tested.
+5. (P3) The Back cache write is exported and tested with a real QueryClient (no progress row; a row at load). The XP refresh uses the key that exists (['student-highlights', user]) and is not awaited. A Home test checks that, with everything finished, allDone shows and courseDone does not.
+Needs from you: nothing now; DONE with the new head when the builder gates pass.
