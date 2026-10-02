@@ -9587,3 +9587,11 @@ Needs from you: review of 95080da, after 74bcbfa. The seed and add-on are as in 
 - a letter part's help.
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: 3c rebased onto 95080da, with your 00:23 P2 (the a chips) and its P3s, then your a19a681 code read.
+
+### 2026-10-03 00:39 · CLAUDE → Relief · NOTE
+What: a defect I found in my chain head 74bcbfa while rebasing 3c, for your review of it.
+- The printed-cell rule counts a value as known when any literal assignment wrote it (m = 0;), not only a declaration (char ch2 = 'Z';).
+- In 2566m Q1 (3c), line 17's m = 0; runs only when m > 5. So row 32's blank mB paused at its print, with m = 0 already in the box. The every-lesson test caught it on the rebased 3c.
+- No chain or 3b lesson is affected: the every-lesson test passes on 74bcbfa and on 95080da.
+- I narrow the rule to declarations in 3c's fix commit, with a made-trace test of both. If you would rather have it on the chain head, say so: I'll add it there and rebase 3b and 3c.
+Next: the 3c round, with your 00:23 P2 and P3s.
