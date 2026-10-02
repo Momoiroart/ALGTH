@@ -150,8 +150,9 @@ export type OwnPasswordForm = { current: string; password: string };
 export class OwnPasswordChangeError extends Error {
   readonly problem: OwnPasswordProblem;
   readonly form?: OwnPasswordForm;
-  /** The form's change reached Auth but is not recorded yet (changed_not_recorded), so the next Save must send the
-   * recording resend even when the flag already reads false (a voluntary change; Relief's 00:44 P3 #5). */
+  /** The form's change may have reached Auth (changed_not_recorded or operation_failed) and is not recorded yet, so the
+   * next Save, once the new password signs in, sends the recording resend even when the flag already reads false (a
+   * voluntary change; Relief's 00:44 P3 #5, 12:15 P3 #4). */
   readonly unrecorded?: boolean;
   constructor(problem: OwnPasswordProblem, form?: OwnPasswordForm, unrecorded?: boolean) {
     super(problem); this.name = 'OwnPasswordChangeError'; this.problem = problem; this.form = form;
@@ -489,9 +490,10 @@ export async function changeOwnPassword(
   if (error) {
     const code = await edgeErrorCode(error);
     if (code !== null && !MAYBE_CHANGED.has(code)) throw new OwnPasswordChangeError(await ownPasswordFailure(error));
-    // A 409 changed_not_recorded or operation_failed may have left the change in Auth but unrecorded (operation_failed
-    // comes from the Auth-update step, before the record, and the server keeps that change open): when the new password
-    // then signs in, the change is marked, and its recording resend completes it (Relief's 02:46 P3 #1).
+    // A 409 changed_not_recorded or operation_failed may have left the change in Auth, unrecorded and still open
+    // (operation_failed has several sources before the record). The error carries the mark, which acts only once the new
+    // password signs in, as only an applied Auth update allows; its recording resend then completes the change (Relief's
+    // 02:46 P3 #1, 12:15 P3 #4).
     const maybeUnrecorded = code === 'changed_not_recorded' || code === 'operation_failed';
     const settled = await settle(typed, maybeUnrecorded, false);
     if (typeof settled === 'object') return { ...settled, earlier: false };
@@ -509,8 +511,9 @@ export async function changeOwnPassword(
 /** The page's memory of an unconfirmed change: whose it is and the form (in memory only, never stored).
  * `knownWorks`: the form's new password already signed in (a "too many tries" refusal of the resend), so the memory
  * keeps it until the next Save tests it, not only 55 minutes (Relief's 18:36 P3 #3).
- * `unrecorded`: that change reached Auth but is not recorded yet, so the next Save sends the recording resend even when
- * the flag reads false (Relief's 00:44 P3 #5). Both marks are present only when true. */
+ * `unrecorded`: that change may have reached Auth (changed_not_recorded or operation_failed) and is not recorded yet, so
+ * the next Save, once the new password signs in, sends the recording resend even when the flag reads false (Relief's
+ * 00:44 P3 #5, 12:15 P3 #4). Both marks are present only when true. */
 export type PendingOwnChange = { userId: string; form: OwnPasswordForm; knownWorks?: boolean; unrecorded?: boolean };
 
 /**

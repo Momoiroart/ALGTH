@@ -40,8 +40,8 @@ let signedInNow: string | null | undefined;
 export function readUnconfirmed(now = Date.now()): PendingOwnChange | null {
   const fresh = !!unconfirmed && now - unconfirmed.at < OWN_PASSWORD_MEMORY_MS;
   if (unconfirmed && !unconfirmed.knownWorks && !fresh) unconfirmed = null;
-  // The mark has its own clock, from when it was first set (Relief's 02:09 P3 #2): equal boxes keep the form's first
-  // time, which can be older than the change the mark stands for.
+  // The mark has its own clock, from when its change was sent (Relief's 02:09 P3 #2, 12:15 P3 #3): equal boxes typed anew
+  // keep the form's first time, which can be older than the change the mark stands for.
   const unrecordedFresh = !!unconfirmed?.unrecorded && now - (unconfirmed.unrecordedAt ?? unconfirmed.at) < OWN_PASSWORD_MEMORY_MS;
   // `unrecorded` lapses with the server's hour even while knownWorks keeps the form: after it the change is closed, so a
   // recording resend could only be refused, writing a false refusal row that counts toward the tries gate (Relief's
@@ -83,11 +83,13 @@ export function rememberUnconfirmed(pending: PendingOwnChange | null, forced: bo
   const again = kept !== null && kept.userId === pending.userId && kept.form === pending.form;
   const knownWorks = pending.knownWorks === true || (again && kept.knownWorks === true);
   // `unrecorded` is never inherited: every error that leaves a change unrecorded says so (settle), so an inherited mark
-  // could only bring back one that a resend has since settled (Relief's 02:46 P3 #2). A mark the same kept object
-  // states again keeps its own first time.
+  // could only bring back one that a resend has since settled (Relief's 02:46 P3 #2).
   const unrecorded = pending.unrecorded === true;
-  // An inherited mark keeps its own first time; a new one starts now.
-  const unrecordedAt = unrecorded && again && kept.unrecorded === true ? kept.unrecordedAt ?? kept.at : now;
+  // The mark's clock. The same kept object stating it again keeps the mark's first time; stating it for the first time
+  // (a resend that answered changed_not_recorded) takes the form's time, because the change it may have left in Auth
+  // was sent when the form was kept, and the server's hour runs from then (Relief's 12:15 P3 #3). Another object's
+  // mark is a new change and starts now.
+  const unrecordedAt = unrecorded && again ? kept.unrecordedAt ?? kept.at : now;
   if (!knownWorks && !(now - at < OWN_PASSWORD_MEMORY_MS)) { unconfirmed = null; forgetReloadMarker(); return; }
   unconfirmed = { userId: pending.userId, form: pending.form, ...(knownWorks ? { knownWorks: true } : {}), ...(unrecorded ? { unrecorded: true, unrecordedAt } : {}), at };
   try { window.sessionStorage.setItem(RELOAD_MARKER, JSON.stringify({ userId: pending.userId, at, forced })); } catch { /* memory only */ }
