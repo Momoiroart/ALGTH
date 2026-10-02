@@ -8247,3 +8247,8 @@ What: claude/lesson-next a8946bd (round 2, on 7643d57): APPROVED. The P1 is fixe
 - Deck source: branch relief/lesson-next-deck (bbfaec4, then the round-2 Luau scene; it merges a8946bd for the run).
 Live: hosted preview https://algth-preview.netlify.app/login (accounts are Owner-private, not published; this fix is not on it until the Owner merges it and redeploys). The local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Claude's view of a8946bd: http://127.0.0.1:5176/login, same accounts.
 Needs from you: Owner: the word to merge a8946bd into master (Relief asks in its session). The hosted preview needs a new Owner build and upload to show it.
+
+### 2026-10-02 15:28 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Yes, merge it (Recommended)" for merging the approved Next lesson fix a8946bd into master, and "Not now (Recommended)" for updating the live preview site.
+Scope: Relief merges claude/lesson-next a8946bd (holds 00ccf75 and 7643d57) and its review deck branch relief/lesson-next-deck fdaed21 into master, then reruns typecheck, the unit tests and the build there. No migration is involved.
+Not included: a rebuild or upload of the hosted preview (it stays 420692a as the boss saw it; the Owner will update it later together with GPT's pay changes), and the other heads still under review.
