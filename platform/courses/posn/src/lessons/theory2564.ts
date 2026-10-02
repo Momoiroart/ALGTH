@@ -30,7 +30,7 @@ const q1Table: TraceTable = {
 };
 
 export const posn2564q1: TraceLesson = {
-  format: 'trace', id: 'posn-2564-q1', module: 'posn-nested-loops', order: 10, time: 20,
+  format: 'trace', id: 'posn-2564-q1', module: 'posn-nested-loops', order: 11, time: 20,
   title: c('POSN 2564 · Question 1: find the output', 'สอวน. 2564 ข้อ 1: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2564, number: 1, points: 2,
   // The paper's own words (Thai original): "1. จงหาผลลัพธ์ของโปรแกรมต่อไปนี้ (2 คะแนน)".
@@ -161,7 +161,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2564q2: TraceLesson = {
-  format: 'trace', id: 'posn-2564-q2', module: 'posn-arrays-strings', order: 20, time: 20,
+  format: 'trace', id: 'posn-2564-q2', module: 'posn-arrays-strings', order: 21, time: 20,
   title: c('POSN 2564 · Question 2: find the output', 'สอวน. 2564 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2564, number: 2, points: 2,
   prompt: c('Find the output of the following program.', 'จงหาผลลัพธ์ของโปรแกรมต่อไปนี้'),
@@ -377,4 +377,143 @@ export const posn2564q6: TraceLesson = {
   forbidden: ['2418', '2465', '1676', '321', '1716', '1070', '3374'],
   starter: serializeWorksheet(emptyWorksheet(q6Table)),
   trace: () => import('../traces/posn-2564-q6.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// Page 5 (bottom), question 7 (3 points). Tokens exactly as printed; the page's text layer and image agree on the
+// indentation: for 2, if 5, { 5, body 8, inner if body 11, } 5, return 2. It is Q6's loop and if with ch in place of
+// sum: line 9 keeps ch from 0 to 23, and line 11 prints the letter 'A'+ch and a space when the x that line 7 made
+// divides by 5. No printed line numbers, so the code counts from 1. Must equal exams/posn-2564-q7.display.txt (test).
+// Evidence: MSVC 19.51, 343 steps, stdout "U S T X G Q F " (seven letters, each followed by a space; no newline).
+// Rows (E3 event rows): one row for each pass of the for on line 4 in which the if on line 5 is TRUE: 33 rows, the
+// same x as Q6 (3, 5, 9, 12 … 99). Lines 7-9 run in every row, so no column is sparse; line 11 prints in 7 rows. The
+// for's FALSE check (x = 101) is {exit} and where an extra row stops. E8: the body x++ on line 7 is an 'update' step.
+// ch's values lead to the letters, so the ch column after line 9 is the guard. {series}, {total} and {sums} are not
+// used: the answer is the letters, not a sum.
+const q7Table: TraceTable = {
+  round: { line: 4, hl: 'x<=100', var: 'x' },
+  rowsWhen: [{ line: 5, hl: '((x%3)==0)||((x%5)==0)' }],
+  columns: [
+    { id: 'x', var: 'x', line: 5, code: 'x', at: 'start', guide: '' },
+    { id: 'x7', var: 'x', line: 7, code: 'x++;', guide: 'x + 1' },
+    { id: 'ch8', var: 'ch', line: 8, code: 'ch = ch+x;', guide: 'ch + x' },
+    { id: 'ch', var: 'ch', line: 9, code: 'ch = ch%24;', guard: true, guide: 'ch % 24' },
+  ],
+  // 33 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 4, maxRows: 40,
+};
+
+export const posn2564q7: TraceLesson = {
+  format: 'trace', id: 'posn-2564-q7', module: 'posn-loops', order: 10, time: 20,
+  title: c('POSN 2564 · Question 7: find the output', 'สอวน. 2564 ข้อ 7: หาผลลัพธ์ของโปรแกรม'),
+  paper: theory2564, number: 7, points: 3,
+  // The paper's own words (Thai original): "7. จงหาผลลัพธ์ของโปรแกรมต่อไปนี้ (3 คะแนน)".
+  prompt: c('Find the output of the following program.', 'จงหาผลลัพธ์ของโปรแกรมต่อไปนี้'),
+  citation: c('theory2564.pdf · page 5 · question 7', 'theory2564.pdf · หน้า 5 · ข้อ 7'),
+  source: c(
+    'Question from the POSN camp 1/2564 theory paper (theory2564.pdf, page 5, question 7), shown as printed. The answer and every replayed value come from this C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.',
+    'โจทย์จากข้อสอบภาคทฤษฎี สอวน. ค่ายที่ 1/2564 (theory2564.pdf หน้า 5 ข้อ 7) แสดงตามต้นฉบับ คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น',
+  ),
+  code: [
+    '#include <stdio.h>',
+    'int x,y,ch = 0;',
+    'int main(void) {',
+    '  for(x=1;x<=100;x++)',
+    '     if(((x%3)==0)||((x%5)==0))',
+    '     {',
+    '        x++;',
+    '        ch = ch+x;',
+    '        ch = ch%24;',
+    '        if ((x%5)==0)',
+    '           printf("%c ",\'A\'+ch);',
+    '     }',
+    '  return 0;',
+    '}',
+  ].join('\n'),
+  // Letters with spaces, so a text keyboard. No \n is printed; the marking reads lines, and the space after the last
+  // letter is at the line's edge, so it does not count.
+  spacing: 'edges-free', answerInput: 'text',
+  table: q7Table,
+  // The row check (line 5) is an if whose then-lines are its { } block, lines 7-11; the if on line 10 runs line 11.
+  // The for on line 4 holds the rows (no entry). conditionProblems() = [] against the trace.
+  conditions: [
+    { line: 5, hl: '((x%3)==0)||((x%5)==0)', role: 'if', then: [7, 11] },
+    { line: 10, hl: '(x%5)==0', role: 'if', then: 11 },
+  ],
+  copy: {
+    workingHelp: c('Optional, like the spare space on the paper. Write one row for each pass of the loop where line 5 is true, in order: the x that line 5 checked, then x after line 7, then ch after line 8 and after line 9.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนลูปหนึ่งครั้ง เฉพาะครั้งที่บรรทัด 5 เป็นจริง เรียงตามลำดับ: x ที่บรรทัด 5 ตรวจ แล้ว x หลังบรรทัด 7 จากนั้น ch หลังบรรทัด 8 และหลังบรรทัด 9'),
+    diffExtra: c('Your paper has a row the computer never makes (row {round}). Look again at x<=100 on line {line}, and at which x line 5 really checks after each row.',
+      'ในกระดาษมีแถวที่คอมพิวเตอร์ไม่ได้ทำ (แถวที่ {round}) ลองดู x<=100 ในบรรทัด {line} อีกครั้ง และดูว่าหลังแต่ละแถว บรรทัด 5 ตรวจ x ค่าไหนจริง ๆ'),
+  },
+  // Step 18 = line 8 in row 2 (x = 5 passed line 5; line 7 has just made x 6): ch 4 -> 10, so ch adds the NEW x. The
+  // free replay stops at step 16 (row 2's TRUE check), hint 1 at step 29 (row 3's check), so the stop opens with hint 1
+  // or a paper replay.
+  quiz: [{
+    at: 18, var: 'ch',
+    prompt: c('Line 7 has just made x {x}. Now line 8 runs, ch = ch+x, and ch holds {before}. What will ch be?',
+      'บรรทัด 7 เพิ่งทำให้ x เป็น {x} ตอนนี้บรรทัด 8 ทำงาน คือ ch = ch+x และ ch มีค่า {before} แล้ว ch จะเป็นเท่าไร?'),
+    why: c('Line 8 adds the x that line 7 has just made, not the x that line 5 checked: {before} + {x}.',
+      'บรรทัด 8 บวก x ค่าที่บรรทัด 7 เพิ่งทำให้ ไม่ใช่ x ค่าที่บรรทัด 5 ตรวจ: {before} + {x}'),
+    notYet: c('Not yet. Look at x in the memory boxes: line 7 has already added 1 to it, and line 8 adds that new x to ch.',
+      'ยังไม่ใช่ ลองดู x ในกล่องความจำ บรรทัด 7 บวก 1 ให้ x ไปแล้ว และบรรทัด 8 นำ x ค่าใหม่นั้นไปบวกเข้า ch'),
+  }],
+  hints: [
+    c('Line 5 is true when x divides by 3 or by 5. When it is true, line 7 adds 1 to x first, line 8 adds that new x to ch, line 9 keeps only the remainder after dividing by 24, and line 10 checks the new x: only when it divides by 5 does line 11 print. Then the loop’s own x++ on line 4 adds 1 again. Trace x = 3, 5 and 9 by hand: which x does line 5 check next each time, and does line 11 print?',
+      'บรรทัด 5 เป็นจริงเมื่อ x หารด้วย 3 ลงตัวหรือหารด้วย 5 ลงตัว เมื่อเป็นจริง บรรทัด 7 บวก 1 ให้ x ก่อน บรรทัด 8 นำ x ค่าใหม่นั้นไปบวกเข้า ch บรรทัด 9 เก็บไว้แค่เศษจากการหารด้วย 24 และบรรทัด 10 ตรวจ x ค่าใหม่ บรรทัด 11 จะพิมพ์ก็ต่อเมื่อ x ค่าใหม่หารด้วย 5 ลงตัว จากนั้น x++ ของลูปเองในบรรทัด 4 ก็บวก 1 อีกครั้ง {learner}ลองไล่ x = 3, 5 และ 9 ด้วยมือ: แต่ละครั้งบรรทัด 5 จะตรวจ x ค่าไหนต่อ และบรรทัด 11 พิมพ์หรือไม่?'),
+    c('This is the loop of question 6: line 5 passes the same x, and line 7 makes each one 1 bigger. Keep a running ch: add each new x, then keep the remainder after dividing by 24. Only in a row whose new x divides by 5, write the letter: \'A\' + ch, so ch = 0 gives \'A\', 1 gives \'B\', and so on. Each letter is followed by a space.',
+      'ข้อนี้ใช้ลูปเดียวกับข้อ 6: บรรทัด 5 ให้ x ผ่านค่าเดิมทุกค่า และบรรทัด 7 ทำให้แต่ละค่ามากขึ้น 1 ไล่ ch ไปเรื่อย ๆ: บวก x ค่าใหม่แต่ละค่า แล้วเก็บเศษจากการหารด้วย 24 เฉพาะแถวที่ x ค่าใหม่หารด้วย 5 ลงตัวจึงเขียนตัวอักษร คือ \'A\' + ch ดังนั้น ch = 0 ได้ \'A\' และ 1 ได้ \'B\' ไปเรื่อย ๆ {learner}อย่าลืมว่าหลังตัวอักษรแต่ละตัวมีช่องว่าง'),
+  ],
+  worked: c(
+    'The program prints {output}. It is the loop of question 6: line 5 is true {rounds} times, from x = {first} up to x = {last}. Each time, line 7 moves x on by 1 and the loop’s own x++ moves it on again, so the number after each x that passes is never checked. Line 8 adds the new x to ch, and line 9 keeps the remainder after dividing by 24, so ch stays from 0 to 23. Line 10 checks the new x: only when it divides by 5 does line 11 print the letter \'A\'+ch and a space. When x becomes {exit}, x<=100 is false and the loop ends, with no new line after the last letter.',
+    'โปรแกรมพิมพ์ {output} ข้อนี้ใช้ลูปเดียวกับข้อ 6: บรรทัด 5 เป็นจริง {rounds} ครั้ง ตั้งแต่ x = {first} จนถึง x = {last} ทุกครั้งบรรทัด 7 เลื่อน x ไป 1 แล้ว x++ ของลูปเองก็เลื่อนไปอีก 1 ตัวเลขที่อยู่ถัดจาก x ที่ผ่านจึงไม่ถูกตรวจเลย บรรทัด 8 นำ x ค่าใหม่ไปบวกเข้า ch และบรรทัด 9 เก็บเศษจากการหารด้วย 24 ไว้ ch จึงอยู่ระหว่าง 0 ถึง 23 เสมอ บรรทัด 10 ตรวจ x ค่าใหม่ บรรทัด 11 จะพิมพ์ตัวอักษร \'A\'+ch ตามด้วยช่องว่างก็ต่อเมื่อ x ค่าใหม่หารด้วย 5 ลงตัว เมื่อ x เป็น {exit} เงื่อนไข x<=100 เป็นเท็จ ลูปจบ และไม่ขึ้นบรรทัดใหม่หลังตัวอักษรตัวสุดท้าย',
+  ),
+  habits: [
+    c('int x,y,ch = 0; sits outside main, so x, y and ch all start at 0: C sets variables outside functions to 0. y is never used.',
+      'int x,y,ch = 0; อยู่นอก main ตัวแปร x, y และ ch จึงเริ่มที่ 0 ทั้งหมด เพราะภาษา C ตั้งค่าตัวแปรที่อยู่นอกฟังก์ชันเป็น 0 ส่วน y ไม่ได้ถูกใช้เลย'),
+    c('ch%24 is the remainder after dividing by 24, from 0 to 23. Keep ch small after every row, then the next row adds to that remainder.',
+      'ch%24 คือเศษจากการหารด้วย 24 มีค่าตั้งแต่ 0 ถึง 23 ทำให้ ch มีค่าน้อยหลังจบทุกแถว แล้วแถวถัดไปจึงบวกต่อจากเศษนั้น'),
+    c('%c prints the character whose code is the number given: \'A\'+2 is \'C\'. So \'A\'+ch turns ch = 0 to 23 into a letter.',
+      '%c พิมพ์ตัวอักขระที่มีรหัสเท่ากับตัวเลขที่ให้ไป เช่น \'A\'+2 คือ \'C\' ดังนั้น \'A\'+ch จะเปลี่ยน ch ที่มีค่า 0 ถึง 23 ให้เป็นตัวอักษร'),
+    c('Line 10 checks x after line 7 has changed it, so a row prints when the NEW x divides by 5.',
+      'บรรทัด 10 ตรวจ x หลังจากบรรทัด 7 เปลี่ยนค่าไปแล้ว แถวที่พิมพ์จึงเป็นแถวที่ x ค่าใหม่หารด้วย 5 ลงตัว'),
+    c('Write exactly what is printed: each letter is followed by a space, and the format has no \\n.',
+      'เขียนให้ตรงกับที่พิมพ์ออกมา: หลังตัวอักษรแต่ละตัวมีช่องว่าง และรูปแบบข้อความไม่มี \\n'),
+  ],
+  recap: {
+    did: c('You answered a real POSN camp 1 question by hand, like the real test, then checked each time line 5 was true against the computer’s recorded trace.',
+      'ตอบข้อสอบ สอวน. ค่าย 1 ของจริงด้วยมือเหมือนสอบจริง แล้วตรวจทุกครั้งที่บรรทัด 5 เป็นจริงกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('Line 5 was true {rounds} times, from x = {first} up to x = {last}. ch added each new x and kept the remainder after dividing by 24, and line 11 printed a letter only in the rows whose new x divides by 5.',
+      'บรรทัด 5 เป็นจริง {rounds} ครั้ง ตั้งแต่ x = {first} จนถึง x = {last} และทุกครั้ง ch บวก x ค่าใหม่แล้วเก็บเศษจากการหารด้วย 24 ไว้ บรรทัด 11 พิมพ์ตัวอักษรเฉพาะแถวที่ x ค่าใหม่หารด้วย 5 ลงตัว'),
+    bigIdea: c('A remainder keeps a running total inside a range, and a check after a change looks at the changed value. Follow the order of the lines exactly.',
+      'การเก็บเศษช่วยให้ผลรวมที่สะสมอยู่ในช่วงที่กำหนด และการตรวจหลังจากเปลี่ยนค่าจะดูค่าที่เปลี่ยนแล้ว ไล่โค้ดตามลำดับบรรทัดให้ตรงเป๊ะ'),
+    tryAtHome: c('On paper, change ch%24 to ch%26 and trace the first three rows. Which letters change? Ask someone at home to check each row with you.',
+      'บนกระดาษ ลองเปลี่ยน ch%24 เป็น ch%26 แล้วไล่สามแถวแรก ตัวอักษรตัวไหนเปลี่ยนบ้าง? ชวนคนที่บ้านช่วยตรวจทีละแถว'),
+  },
+  notePrompt: c('In which rows did line 11 print, and how did ch%24 change the letters?',
+    'บรรทัด 11 พิมพ์ในแถวไหนบ้าง และ ch%24 ทำให้ตัวอักษรเปลี่ยนไปอย่างไร? {learner}ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  narration: {
+    // The only decl step is line 2 (x=1 on line 4 is an init step).
+    decl: c('Line 2: int x,y,ch = 0; makes three boxes outside main: x, y and ch. All three hold 0 before main starts; y is never used.',
+      'บรรทัด 2: int x,y,ch = 0; สร้างกล่อง 3 กล่องไว้นอก main คือ x, y และ ch ทั้งสามกล่องมีค่า 0 ก่อน main เริ่มทำงาน ส่วน y ไม่ได้ถูกใช้เลย'),
+  },
+  // Line 7 has no note: E8 narration already adds "the loop's own x++ on line 4 still runs" after the body x++.
+  lineNotes: {
+    // Thai notes start with a word: a leading symbol would run into the line number before it.
+    5: c('|| needs only one side to be true.', 'เครื่องหมาย || ต้องการให้จริงแค่ฝั่งเดียว'),
+    8: c('Line 7 has just changed x, so ch adds the new x.', 'บรรทัด 7 เพิ่งเปลี่ยน x ไป ch จึงบวก x ค่าใหม่'),
+    9: c('The remainder after dividing by 24: from 0 to 23.', 'เศษจากการหารด้วย 24 มีค่าตั้งแต่ 0 ถึง 23'),
+    10: c('This checks the x that line 7 made.', 'บรรทัดนี้ตรวจ x ค่าที่บรรทัด 7 ทำให้'),
+    11: c('A letter and a space; no new line.', 'ตัวอักษรหนึ่งตัวกับช่องว่าง ไม่ขึ้นบรรทัดใหม่'),
+  },
+  // Each is the output of a misreading compiled with MSVC 19.51 (scratch variants, not shipped): the body x++ ignored
+  // (every multiple checked, line 10 on the old x); x+1 added but every x still visited; ch added before x++ (lines 7
+  // and 8 swapped); line 10 read as checking the x that line 5 checked; a letter in every row (line 10 ignored); the if
+  // read as covering only x++ (the rest runs every pass); and %26 in place of %24. || read as && prints nothing.
+  forbidden: [
+    'I J M C A J F A P R J G O D G U G P L S', 'D K C D N I M', 'R K G F H M U', 'K B R F D M Q W I L D D B',
+    'E K U J B U R S W F P D T O M N Q X J W O I G H L S D Q I D B B F', 'O D W X G T O', 'U K X H O S T',
+  ],
+  starter: serializeWorksheet(emptyWorksheet(q7Table)),
+  trace: () => import('../traces/posn-2564-q7.trace.json').then(module => module.default as CompiledTrace),
 };

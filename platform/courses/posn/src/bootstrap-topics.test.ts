@@ -1,12 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
-import { traceLessons } from './lessons.ts';
 import { paperUnits, posnModules } from './modules.ts';
 
 // The hosted add-on for P2 (supabase/bootstrap/posn-topic-modules.sql). It must give a database loaded by content.sql
-// exactly the modules and teaching order the seed has, refuse anything but the synthetic preview, and touch nothing but
-// the POSN modules and each lesson's module and number. Every line of its block is listed below, built from the seed.
+// exactly P2's modules and teaching order, refuse anything but the synthetic preview, and touch nothing but the POSN
+// modules and each lesson's module and number. Every line of its block is listed below. The add-on is a snapshot of
+// P2 (2 Oct 2026): the seed's course order has moved on since (P3 adds lessons, and a later add-on brings them), so
+// P2's order is written out here, and the lesson ids come from the seed's insert rows.
+const P2_ORDER: readonly (readonly [string, string])[] = [
+  ...['posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q7', 'posn-2564-q6', 'posn-2566m-q6']
+    .map(slug => [slug, 'posn-loops'] as const),
+  ...['posn-2564-q1', 'posn-2565-q9', 'posn-2562-q8', 'posn-2563-q2', 'posn-2565-q1', 'posn-2566m-q5', 'posn-2567m-q7', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2']
+    .map(slug => [slug, 'posn-nested-loops'] as const),
+  ['posn-2564-q2', 'posn-arrays-strings'],
+];
 const root = new URL('../../../supabase/', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8').replace(/\r\n/g, '\n');
 const script = read('bootstrap/posn-topic-modules.sql');
@@ -17,8 +25,13 @@ const COURSE = 'd1000000-0000-4000-8000-000000000003';
 const lines = script.split('\n');
 
 const seedModules = seed.filter(line => line.startsWith('insert into public.modules') && line.includes(`'${COURSE}','posn-`));
-const moveAt = seed.indexOf('update public.lessons set module_id=v.module_id, sort_order=v.sort_order from (values');
-const seedMoves = seed.slice(moveAt + 1, moveAt + 1 + traceLessons.length);
+/** A lesson's id, from its insert row in the seed (the one source of lesson ids). */
+const lessonId = (slug: string) => {
+  const row = seed.find(line => line.startsWith('insert into public.lessons(') && line.includes(`,'${slug}','{`));
+  return /values\('(f1300000-[0-9a-f-]+)'/.exec(row ?? '')?.[1];
+};
+const p2Moves = P2_ORDER.map(([slug, module], i) =>
+  `  ('${lessonId(slug)}'::uuid,'${slug}','${posnModules.find(entry => entry.slug === module)!.id}'::uuid,${i + 1})${i < P2_ORDER.length - 1 ? ',' : ''}`);
 const GUARDS = [
   " if coalesce(current_setting('algth.preview_target', true), '') <> 'preview' then",
   "  raise exception 'Not confirmed for the preview' using errcode = '22023'; end if;",
@@ -30,7 +43,7 @@ const GUARDS = [
   ' if exists (select 1 from public.ops_settings s where s.org_id = v_org and s.real_data_marker is not null) then',
   "  raise exception 'Not a preview database' using errcode = '55000'; end if;",
   ` if not exists (select 1 from public.courses c where c.id = '${COURSE}' and c.org_id = v_org and c.slug = 'posn')`,
-  `  or (select count(*) from public.lessons l where l.org_id = v_org and l.course_id = '${COURSE}') <> ${traceLessons.length}`,
+  `  or (select count(*) from public.lessons l where l.org_id = v_org and l.course_id = '${COURSE}') <> ${P2_ORDER.length}`,
   `  or exists (select 1 from public.lessons l where l.org_id = v_org and l.course_id = '${COURSE}' and l.content_version <> '${POSN_CONTENT_VERSION}') then`,
   "  raise exception 'Content not loaded' using errcode = '55000'; end if;",
 ];
@@ -39,10 +52,10 @@ const BLOCK = [
   ...GUARDS,
   ...seedModules.map(line => ` ${line.replace(ORG, 'v_org')}`),
   ' update public.lessons set module_id=v.module_id, sort_order=v.sort_order from (values',
-  ...seedMoves.map(line => ` ${line}`),
+  ...p2Moves.map(line => ` ${line}`),
   ' ) as v(id,slug,module_id,sort_order) where lessons.org_id=v_org and lessons.id=v.id and lessons.slug=v.slug;',
   ' get diagnostics v_moved = row_count;',
-  ` if v_moved <> ${traceLessons.length} then`,
+  ` if v_moved <> ${P2_ORDER.length} then`,
   "  raise exception 'Lessons not moved' using errcode = '55000'; end if;",
   ` delete from public.modules m where m.org_id=v_org and m.course_id='${COURSE}' and m.id in (`,
   ...paperUnits.map((unit, i) => `   '${unit.id}'${i < paperUnits.length - 1 ? ',' : ''}`),
@@ -63,9 +76,11 @@ describe('posn-topic-modules.sql', () => {
     expect(seedModules).toHaveLength(posnModules.length);
     for (const line of seedModules) expect(line).toMatch(/ on conflict do nothing;$/);
   });
-  it('moves every lesson with the seed’s values, in teaching order, and counts that all of them moved', () => {
-    expect(seedMoves.map(line => /'(posn-[^']+)'/.exec(line)?.[1])).toEqual(traceLessons.map(lesson => lesson.id));
-    expect(seed[moveAt + 1 + traceLessons.length]).toMatch(/^\) as v\(id,slug,module_id,sort_order\) where /);
+  it('moves exactly the 20 lessons content.sql loads, by their seed ids, into P2’s order, and counts that all of them moved', () => {
+    const loaded = content.split('\n').filter(line => line.trim().startsWith('insert into public.lessons') && line.includes(",'trace',"))
+      .map(line => /'(posn-[0-9m]+-q\d+)'/.exec(line)?.[1]);
+    expect([...P2_ORDER.map(([slug]) => slug)].sort()).toEqual([...loaded].sort());
+    for (const [slug] of P2_ORDER) expect(lessonId(slug), slug).toMatch(/^f1300000-/);
   });
   it('deletes exactly the paper units content.sql created, and only once no lesson is left in one', () => {
     const created = content.split('\n').filter(line => line.trim().startsWith('insert into public.modules') && line.includes("'posn-"));

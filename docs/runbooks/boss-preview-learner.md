@@ -76,6 +76,36 @@ Expected rows, and no others:
 
 The section 1 check then shows 8 modules instead of 12.
 
+## 1c. POSN P3 lessons: after 1b, at the next preview update
+
+`posn-p3-lessons.sql` adds the lessons P3 has built so far (now 2564 Q7) to their topic modules, and puts every POSN
+lesson at its number in the course order, as the local seed has them. As in 1b, the student map changes as soon as it
+runs, so run it only when the Owner updates the preview.
+
+In the SQL editor, as ONE run: the same `preview` line first, then the whole of
+`platform/supabase/bootstrap/posn-p3-lessons.sql` pasted below it.
+
+It refuses:
+- a run without the `preview` line
+- a database that is not exactly one school with its settings
+- a database marked real-data or production
+- a database without 1b's topic modules
+- an unexpected number of POSN lessons
+
+Nothing is printed, and it is safe to run again. Lesson ids and the content version stay, so saved work and progress are
+kept.
+
+The new lessons get no access row, so the map shows them only once they are opened: in **Classes › Lesson access**, or
+by running section 3 again (which also undoes any other change made in Lesson access since).
+
+Check with 1b's query. Expected rows, and no others:
+
+| slug | lessons | first | last |
+|---|---|---|---|
+| posn-loops | 10 | 1 | 10 |
+| posn-nested-loops | 10 | 11 | 20 |
+| posn-arrays-strings | 1 | 21 | 21 |
+
 ## 2. The demo class — in the app, as the admin (GPT's runbook)
 
 Follow GPT's accounts guide, section 2 steps 3–4: the class `preview01 · Luau + POSN` with **Code** `preview01` and

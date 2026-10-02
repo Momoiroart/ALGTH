@@ -28,7 +28,7 @@ The ledger is `platform/courses/posn/src/coverage.ts`. The tables at the end are
 
 1. **The count:** 16 papers in 14 files, with 121 questions and 129 items. A separately answered sub-part is its own item.
    - 13 items repeat another source, which leaves 116 items, each counted once.
-   - The Owner left out 9 of them (undefined behaviour; see the decisions below), which leaves **107 items to teach**: 20 shipped lessons and 87 to build.
+   - The Owner left out 9 of them (undefined behaviour; see the decisions below), which leaves **107 items to teach**: at P1, 20 shipped lessons and 87 to build. The generated tables at the end are live: P3 marks each lesson it ships.
 
 2. **The photographed file `2566 posncom66.pdf` holds three papers, not one practical paper.** They are the POSN Bangkok centre's 2566:
    - mid-camp theory paper (pages 2-8)
@@ -149,15 +149,15 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | Items, each counted once | 116 |
 | Left out by an Owner decision | 9 |
 | Items to teach | 107 |
-| Shipped lessons | 20 |
-| To do | 87 |
+| Shipped lessons | 21 |
+| To do | 86 |
 | Waiting for a decision | 0 |
 
 ### Items by kind
 
 | Kind | Player | To teach | Shipped | To do | Decision | Left out |
 |---|---|---|---|---|---|---|
-| trace | trace-player | 54 | 20 | 34 | 0 | 9 |
+| trace | trace-player | 54 | 21 | 33 | 0 | 9 |
 | trace-answer | trace-player | 11 | 0 | 11 | 0 | 0 |
 | find-missing | trace-player | 4 | 0 | 4 | 0 | 0 |
 | write-program | program-judge | 31 | 0 | 31 | 0 | 0 |
@@ -171,7 +171,7 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | 1. Variables and input/output | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 2. Operators and expressions | 3 | 1 | 2 | 0 | 0 | 3 | 0 | 0 |
 | 3. if/else | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
-| 4. Loops | 26 | 18 | 8 | 0 | 9 | 17 | 0 | 1 |
+| 4. Loops | 26 | 18 | 8 | 0 | 10 | 16 | 0 | 1 |
 | 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 10 | 17 | 0 | 0 |
 | 6. Arrays and strings | 35 | 19 | 16 | 0 | 1 | 34 | 0 | 7 |
 | 7. Functions | 8 | 8 | 0 | 0 | 0 | 8 | 0 | 1 |
@@ -231,7 +231,7 @@ Read code:
 | 14 | theory2566m-q6 | trace | 3 | shipped: posn-2566m-q6 |  | Trace five loop iterations with an if/else-if chain and global updates, then give the two final printed values. |
 | 15 | theory2567m-q4 | find-missing | 3 | todo |  | Find the loop bound that makes a Fibonacci-style loop end with a given final term. |
 | 16 | theory2567m-q6 | trace-answer | 3 | todo |  | Two loops print letters stepping up from A and down from Z with even and multiple-of-3 adjustments; find the intersection of the two printed sets. |
-| 17 | theory2564-q7 | trace | 4 | todo | skip-ahead | Same self-incrementing loop, keeping a running total modulo 24 and printing an offset letter whenever the counter is a multiple of five. |
+| 17 | theory2564-q7 | trace | 4 | shipped: posn-2564-q7 | skip-ahead | Same self-incrementing loop, keeping a running total modulo 24 and printing an offset letter whenever the counter is a multiple of five. |
 | 18 | theory2567m-q3 | find-missing | 4 | todo |  | Find the loop upper bound that makes an accumulating loop, whose added value changes when m mod 5 is 1, print a given sum. |
 
 Write code:
@@ -468,7 +468,7 @@ Camp 1/2564 theory paper. The cover says 12 questions, 25 points and 3 hours; pa
 | theory2564-q4 | 4 | 5 | trace | output | 5 | 3 | todo |
 | theory2564-q5 | 4 | 6 | trace | output | 6 | 3 | todo |
 | theory2564-q6 | 5 | 3 | trace | output | 4 | 3 | shipped: posn-2564-q6 |
-| theory2564-q7 | 5 | 3 | trace | output | 4 | 4 | todo |
+| theory2564-q7 | 5 | 3 | trace | output | 4 | 4 | shipped: posn-2564-q7 |
 | theory2564-q8 | 6 | 4 | trace | output | 6 | 2 | todo |
 | theory2564-q9 | 7 | 5 | trace | output | 7 | 4 | todo |
 | theory2564-q10 | 8 | 5 | trace | output | 9 | 5 | todo |

@@ -105,9 +105,12 @@ for (const lesson of traceLessons) {
       }
       // A one-line answer is stated in the worked answer; a multi-line or exact-spacing one is shown under it as printed.
       if (lines(trace.stdout, lesson.spacing).length === 1 && lesson.spacing !== 'exact') for (const locale of ['en', 'th'] as const) expect(lesson.worked[locale]).toContain('{output}');
+      // The guard's last value is what a running-total lesson prints, so no hint states it. A lesson that prints
+      // something else is not held to it: 2564 Q7 prints letters, and its ch ends at 5, a digit its code shows (x%5).
+      const totalIsPrinted = /^\d+$/.test(facts.total) && new RegExp(`(^|[^\\w])${facts.total}([^\\w]|$)`).test(answer);
       for (const copy of lesson.hints) for (const locale of ['en', 'th'] as const) {
         expect(copy[locale]).not.toContain(answer);
-        if (/^\d+$/.test(facts.total)) expect(copy[locale]).not.toMatch(new RegExp(`\\b${facts.total}\\b`));
+        if (totalIsPrinted) expect(copy[locale]).not.toMatch(new RegExp(`\\b${facts.total}\\b`));
       }
     });
     it('rewords only real player texts, in both languages, with the same {placeholders}', () => {

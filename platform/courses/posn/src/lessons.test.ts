@@ -62,6 +62,12 @@ const expected: Record<string, { rows: string[][]; exit: string }> = {
     rows: (() => { const out: string[][] = []; let sum = 0; for (let x = 1; x <= 100; x++) if (x % 3 === 0 || x % 5 === 0) { const checked = x; x++; sum += x; out.push([checked, x, sum].map(String)); } return out; })(),
     exit: '101',
   },
+  // P3.1 (2 Oct 2026): Q6's loop with ch. A row per pass where x%3 or x%5 is 0: the x checked, x after the body x++,
+  // ch after line 8, ch after line 9 (kept below 24); the loop's x++ then skips one, as in Q6.
+  'posn-2564-q7': {
+    rows: (() => { const out: string[][] = []; let ch = 0; for (let x = 1; x <= 100; x++) if (x % 3 === 0 || x % 5 === 0) { const checked = x; x++; ch += x; const added = ch; ch %= 24; out.push([checked, x, added, ch].map(String)); } return out; })(),
+    exit: '101',
+  },
   // Batch 3a. Line 7 puts 0 in x every round and x++ runs for i = 0, 3, 6, 9, 12: 5 a round, 101 rounds (y = 0 … 100).
   'posn-2564-q1': { rows: range(101).map(y => [String(y), '5', String(5 * (y + 1))]), exit: '101' },
   // x = 2 … 22; sum2 = x+1 as the round starts; sum1 restarts from sum2 and gets x more, plus x*sum2 when x%3 is 0.
@@ -115,14 +121,15 @@ const lessonTexts = (lesson: TraceLesson): Copy[] => [
 
 const batch = traceLessons.filter(lesson => lesson.id !== 'posn-2560-q1');
 
-it('the 20 lessons of batches 1-3b ship in the P2 teaching order, each topic module’s lessons together', () => {
+it('the shipped lessons are in the teaching order, each topic module’s lessons together', () => {
   // P2 (2 Oct 2026): the topic modules of the P1 ledger, each easy to hard (modules.test.ts derives this from coverage.ts).
+  // P3.1 adds 2564 Q7 at the end of Loops (difficulty 4).
   expect(traceLessons.map(lesson => lesson.id)).toEqual([
     'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q7',
-    'posn-2564-q6', 'posn-2566m-q6', 'posn-2564-q1', 'posn-2565-q9', 'posn-2562-q8', 'posn-2563-q2', 'posn-2565-q1',
-    'posn-2566m-q5', 'posn-2567m-q7', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2564-q2',
+    'posn-2564-q6', 'posn-2566m-q6', 'posn-2564-q7', 'posn-2564-q1', 'posn-2565-q9', 'posn-2562-q8', 'posn-2563-q2',
+    'posn-2565-q1', 'posn-2566m-q5', 'posn-2567m-q7', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2564-q2',
   ]);
-  expect(traceLessons.map(lesson => lesson.order)).toEqual(range(20).map(i => i + 1));
+  expect(traceLessons.map(lesson => lesson.order)).toEqual(range(traceLessons.length).map(i => i + 1));
   // The course map and the teacher list sort by module, then lesson: no module may come back after another one.
   const units = traceLessons.map(lesson => lesson.module);
   expect(units.filter((unit, i) => i > 0 && unit !== units[i - 1] && units.slice(0, i).includes(unit))).toEqual([]);

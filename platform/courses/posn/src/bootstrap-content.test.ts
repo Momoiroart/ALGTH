@@ -28,12 +28,12 @@ const shared = (line: string) => line.replace(/'e13[01]0000-0000-4000-8000-[0-9a
 const moduleOf = (line: string) => /'(e13[01]0000-0000-4000-8000-[0-9a-f]{12})'/.exec(line)?.[1];
 
 describe('content.sql carries every POSN lesson from the seed', () => {
-  it('all 20 rows: the seed’s, with only the org parameterized and the module and number as content.sql ran them; nothing extra', () => {
-    const seedRows = seedLines.filter(isTraceRow);
-    expect(seedRows).toHaveLength(20);
+  it('its 20 rows: each the seed’s, with only the org parameterized and the module and number as content.sql ran them', () => {
+    // Lessons added after content.sql was run (P3 onwards) are in the seed only; their hosted add-ons bring them.
     const contentRows = contentLines.filter(isTraceRow);
     expect(contentRows).toHaveLength(20);
-    for (const line of seedRows) expect(contentRows.map(shared)).toContain(shared(reorg(line)));
+    const seedRows = seedLines.filter(isTraceRow).map(line => shared(reorg(line)));
+    for (const line of contentRows) expect(seedRows).toContain(shared(line));
   });
   it('the course and published version identical to the seed; the seven paper units are exactly the ones P2 retires', () => {
     const course = seedLines.find(line => line.startsWith('insert into public.courses') && line.includes("'posn'"))!;
@@ -45,7 +45,7 @@ describe('content.sql carries every POSN lesson from the seed', () => {
     // The seed no longer creates them: a fresh local database starts with the topic modules.
     expect(seedLines.filter(line => line.startsWith('insert into public.modules') && line.includes("'e1300000-"))).toEqual([]);
   });
-  for (const lesson of traceLessons) {
+  for (const lesson of traceLessons.filter(entry => contentLines.some(line => isTraceRow(line) && line.includes(`'${entry.id}','{`)))) {
     it(`${lesson.id}: in a paper unit in content.sql, with its version, check ids and title`, () => {
       const meta = metadata.find(row => row.id === lesson.id)!;
       const row = contentLines.find(line => isTraceRow(line) && line.includes(`'${lesson.id}','{`))!;
