@@ -3,6 +3,7 @@
 // (Owner, 28 Sep): until a hint is used the card offers it with its cost instead.
 import type { ReactNode, RefObject } from 'react';
 import { ArrowDown, Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
+import { gridPartName } from '../copy.ts';
 import { answerParts, partName } from '../sets.ts';
 import { fill, isCharVar, quoteIf, type Pause } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
@@ -43,11 +44,13 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
   finish?: ReactNode;
   onUnlock: () => void; onWatch: () => void; onGoTo: () => void; onWatchAll: () => void; onRecap: () => void;
 }) {
-  const { id, t, lesson } = ctx; const passed = checks.every(check => check.passed);
+  const { id, t, lesson, locale } = ctx; const passed = checks.every(check => check.passed);
   // The handed-in answer as its own block, every line starting at the same left edge, so its shape (rows, a
   // staircase of spaces) is shown as written. Where spaces count, each is a · (like the worked answer). E16: each set
   // after its part, "4.1 A ∩ B = G", and — for a part left blank (the block is code, so no word in either language).
+  // E19: each grid part's answer after its name, a list in the reader's language ("2.1 the determinant = 0").
   const exact = lesson.spacing === 'exact'; const sets = lesson.answer?.kind === 'sets' ? lesson.answer : undefined;
+  const grid = lesson.answer?.kind === 'grid' ? lesson.answer : undefined;
   const echo = sets ? answerParts(answer, sets.parts.length).map((part, k) => `${partName(sets.parts[k])} = ${part.trim() || '—'}`).join('\n')
     : exact ? answer.replace(/ /g, '·') : answer;
   return (
@@ -58,7 +61,13 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
       {answer.trim() ? (
         <div className="trace-echo-box">
           <p id={`${id}-echo`} className="trace-echo-label">{exact ? t.yourAnswerSpaces : t.yourAnswer}</p>
-          <pre className="trace-echo" aria-labelledby={`${id}-echo`} translate="no" lang="en" dir="ltr">{echo}</pre>
+          {grid ? (
+            <ul className="trace-echo trace-echo-parts" aria-labelledby={`${id}-echo`}>
+              {answerParts(answer, grid.parts.length).map((part, k) => (
+                <li key={k}><Prose text={gridPartName(locale, grid.parts[k])}/> = <span translate="no" lang="en" dir="ltr">{part.trim() || '—'}</span></li>
+              ))}
+            </ul>
+          ) : <pre className="trace-echo" aria-labelledby={`${id}-echo`} translate="no" lang="en" dir="ltr">{echo}</pre>}
         </div>
       ) : <p>{t.yourAnswer} {t.emptyAnswer}</p>}
       <ul className="trace-checks">

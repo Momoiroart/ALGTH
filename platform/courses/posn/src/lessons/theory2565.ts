@@ -181,7 +181,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2565q2: TraceLesson = {
-  format: 'trace', id: 'posn-2565-q2', module: 'posn-nested-loops', order: 29, time: 25,
+  format: 'trace', id: 'posn-2565-q2', module: 'posn-nested-loops', order: 32, time: 25,
   title: c('POSN 2565 · Question 2: find the output', 'สอวน. 2565 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2565, number: 2, points: 3,
   prompt,
@@ -451,7 +451,7 @@ const q3Table: TraceTable = {
 };
 
 export const posn2565q3: TraceLesson = {
-  format: 'trace', id: 'posn-2565-q3', module: 'posn-nested-loops', order: 30, time: 25,
+  format: 'trace', id: 'posn-2565-q3', module: 'posn-nested-loops', order: 33, time: 25,
   title: c('POSN 2565 · Question 3: find the output', 'สอวน. 2565 ข้อ 3: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2565, number: 3, points: 3.5,
   prompt,
