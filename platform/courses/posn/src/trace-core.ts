@@ -112,8 +112,9 @@ export const holds = (column: TraceColumn, round: Round) => !column.loops || col
  * blank one pauses before the line's first print in the row. A printf that prints a variable (printedVars: ch1 in
  * printf("%c  ",ch1)) shows its value in memory from the step that wrote it, which may be in the row before (2567m Q6's
  * ch1 = ch1+1 after the print), so its cell pauses at the first step of that value's run up to the print, looking back
- * no further than the column's last print (Relief's 23:52 P2 2). It pauses at the print when the value is known: the
- * column's last print printed it too, or the code states it (char ch2 = 'Z';, which the code shows from the start).
+ * no further than the column's last print (Relief's 23:52 P2 2). When the value is known (the column's last print
+ * printed it too, or the code states it: char ch2 = 'Z';, which the code shows from the start), it pauses at the print,
+ * or before a step that writes the value again on the way there, whose narration would say it.
  */
 export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: string[]): Rounds {
   const all = states(trace); const rows: Round[] = []; let exit: Rounds['exit'] = null; let current: Round | null = null;
@@ -131,15 +132,18 @@ export function deriveRounds(trace: CompiledTrace, table: TraceTable, code: stri
     const text = (code[step.line - 1] ?? '').slice(step.hl[0], step.hl[1]);
     return new RegExp(`(?:^|\\W)${name}\\s*=\\s*(?:'(?:[^'\\\\]|\\\\.)'|-?\\d+)\\s*(?:[,;]|$)`).test(text);
   };
-  // Where a printed cell's value first shows in memory (see the doc above); the print itself when it is known.
+  // The first step in [from, to) that writes the variable, else to.
+  const writes = (name: string, from: number, to: number) => { for (let k = from; k < to; k++) if (trace.steps[k].set?.[name]) return k; return to; };
+  // Where a printed cell's value first shows (see the doc above). When it is known, only a step that writes it again
+  // before the print shows it (its narration says the value), else the print itself.
   const printedFrom = (column: TraceColumn, i: number) => {
     const floor = lastPrint[column.id] ?? -1;
     return Math.min(i, ...printedVars(column.code).map(name => {
       const value = show(all[i][name]); let held = i - 1;
       while (held > floor && show(all[held][name]) === value) held--;
       const from = held + 1;
-      if (from === floor + 1 && floor >= 0 && show(all[floor][name]) === value) return i;
-      return statesLiteral(from, name) ? i : from;
+      if (from === floor + 1 && floor >= 0 && show(all[floor][name]) === value) return writes(name, from, i);
+      return statesLiteral(from, name) ? writes(name, from + 1, i) : from;
     }));
   };
   const open = (i: number) => {

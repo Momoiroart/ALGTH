@@ -839,12 +839,13 @@ describe('Relief’s 23:52 chain fixes: a printed value the paper lacks stays hi
         print: trace.steps.findIndex((step, k) => k >= round.start && k <= round.end && step.kind === 'out' && step.line === column.line),
         floor: rounds.rows.slice(0, r).reverse().find(other => other.cells[column.id])?.cells[column.id].revealAt ?? -1,
       }))));
-      // A state after the column's print in the row before and before the limit (and the print) that holds the value the
-      // variable prints next; none when the row before printed that value too.
+      // A step after the column's print in the row before and before the limit (and the print) that shows the value the
+      // variable prints next: a state that holds it (unless the row before printed it too), or a write of it, whose
+      // narration says it.
       const shown = (limit: number, which: typeof cells) => which.flatMap(({ r, column, print, floor }) => printedVars(column.code).flatMap(name => {
-        const value = show(memory[print][name]);
-        if (floor >= 0 && show(memory[floor][name]) === value) return [];
-        const at = range(Math.min(limit, print)).find(k => k > floor && show(memory[k][name]) === value);
+        const value = show(memory[print][name]); const known = floor >= 0 && show(memory[floor][name]) === value;
+        const wrote = (k: number) => trace.steps[k].set?.[name] !== undefined && show(trace.steps[k].set![name]) === value;
+        const at = range(Math.min(limit, print)).find(k => k > floor && ((!known && show(memory[k][name]) === value) || wrote(k)));
         return at === undefined ? [] : [`${lesson.id} row ${r + 1} ${column.id}: ${name} = ${value} from step ${at}`];
       }));
       for (const cell of cells) {
@@ -894,8 +895,14 @@ describe('Relief’s 23:52 chain fixes: a printed value the paper lacks stays hi
     const made3 = deriveRounds(made, table, code);
     expect(made3.rows.map(round => [round.cells.p.value, round.cells.p.revealAt, round.cells.p.pauseAt])).toEqual([['7', 4, 1], ['7', 7, 7], ['7', 10, 10]]);
     // When a pass changes m (here row 2's x++ step also sets m to 8), row 3 pauses at that write.
-    const changed = { ...made, steps: made.steps.map((step, i) => (i === 8 ? { ...step, set: { ...step.set, m: int(8) } } : step)) } as CompiledTrace;
-    expect(deriveRounds(changed, table, code).rows[2].cells.p.pauseAt).toBe(8);
+    const also = (at: number, v: number) => ({ ...made, steps: made.steps.map((step, i) => (i === at ? { ...step, set: { ...step.set, m: int(v) } } : step)) } as CompiledTrace);
+    expect(deriveRounds(also(8, 8), table, code).rows[2].cells.p.pauseAt).toBe(8);
+    // A step that writes the same 7 again (row 1's x++) would say it in its narration: row 2 pauses there.
+    expect(deriveRounds(also(5, 7), table, code).rows.map(round => round.cells.p.pauseAt)).toEqual([1, 5, 10]);
+    // Line 2 as m = 7; the code states the value, so the first print pauses at the print, or before a later write of it.
+    const stated = ['int x, m;', 'm = 7;', ...code.slice(2)];
+    expect(deriveRounds(made, table, stated).rows[0].cells.p.pauseAt).toBe(4);
+    expect(deriveRounds(also(2, 7), table, stated).rows[0].cells.p.pauseAt).toBe(2);
   });
 });
 
