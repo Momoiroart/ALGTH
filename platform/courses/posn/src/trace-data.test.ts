@@ -5,6 +5,7 @@ import { boxProblems, numberAnswer } from './box.ts';
 import { lessonSlugs } from './catalog.ts';
 import { conditionProblems } from './conditions.ts';
 import { narrationCopy, traceCopy } from './copy.ts';
+import { gridProblems } from './grid.ts';
 import { loopEnd } from './jumps.ts';
 import { traceLessons } from './lessons.ts';
 import { posnModules } from './modules.ts';
@@ -65,7 +66,7 @@ for (const lesson of traceLessons) {
     });
     it('every checked condition has a role (lesson.conditions), and each if agrees with what the compiled program ran next', () =>
       expect(conditionProblems(lesson, trace, code)).toEqual([]));
-    if (lesson.blank || (lesson.answer && lesson.answer.kind !== 'sets')) it('E17: the box in the code and the number answer agree with the compiled run (boxProblems)', () =>
+    if (lesson.blank || lesson.answer?.kind === 'blank' || lesson.answer?.kind === 'printed-sum') it('E17: the box in the code and the number answer agree with the compiled run (boxProblems)', () =>
       expect(boxProblems(lesson, trace)).toEqual([]));
     it(`stays within the replay budget: ${MAX_TRACE_STEPS} steps and ${MAX_TRACE_BYTES} bytes of JSON (E7)`, () => {
       expect(trace.steps.length).toBeLessThanOrEqual(MAX_TRACE_STEPS);
@@ -83,6 +84,18 @@ for (const lesson of traceLessons) {
           if (step.kind === 'out' && step.line === set.line) expect(rounds.rows.find(row => i >= row.start && i <= row.end)?.cells[column!.id], `step ${i}`).toBeDefined();
         });
       }
+    });
+    if (answer?.kind === 'grid') it('E19: every part is answered from the printed grid (gridProblems), and each printed cell sits in a row with its at: \'out\' column', () => {
+      expect(gridProblems(answer, trace)).toEqual([]);
+      // Each print with a cell in it comes from an 'out' column's line, and sits in a row holding that column's cell, so a
+      // wrong or blank cell stops the replay before it is printed (the rows' new lines print no cell).
+      const outs = lesson.table.columns.filter(column => column.at === 'out');
+      trace.steps.forEach((step, i) => {
+        if (step.kind !== 'out' || !/\S/.test(step.out ?? '')) return;
+        const column = outs.find(item => item.line === step.line);
+        expect(column, `step ${i}`).toBeDefined();
+        expect(rounds.rows.find(row => i >= row.start && i <= row.end)?.cells[column!.id], `step ${i}`).toBeDefined();
+      });
     });
   });
   describe(`${lesson.id}: ids and text stay in lockstep`, () => {
@@ -131,6 +144,8 @@ for (const lesson of traceLessons) {
       // E17: a number answer states the box's value ({box}) or the printed sum ({numberSum}), whatever the program prints.
       const kind = lesson.answer?.kind;
       if (kind === 'blank' || kind === 'printed-sum') for (const locale of ['en', 'th'] as const) expect(lesson.worked[locale]).toContain(kind === 'blank' ? '{box}' : '{numberSum}');
+      // E19: the worked answer states every part's value ({part1} …); the printed grid is shown under it.
+      else if (lesson.answer?.kind === 'grid') for (const locale of ['en', 'th'] as const) lesson.answer.parts.forEach((_, k) => expect(lesson.worked[locale]).toContain(`{part${k + 1}}`));
       else if (lines(trace.stdout, lesson.spacing).length === 1 && lesson.spacing !== 'exact') for (const locale of ['en', 'th'] as const) expect(lesson.worked[locale]).toContain('{output}');
       // The guard's last value is where a running total ends (2560 Q4's 1099, printed or not), so no hint states it.
       // Where the code itself shows that number, prose may use it (2564 Q7's ch ends at 5, and its hints say "divides
@@ -145,11 +160,15 @@ for (const lesson of traceLessons) {
       // not the answer.
       const value = numberAnswer(lesson, trace);
       const unlined = (text: string) => text.replace(/\b[Ll]ines? \d+(?:\s*(?:–|-|to|and|or)\s*\d+)*/g, '').replace(/บรรทัด(?:ที่)?\s*\d+(?:\s*(?:–|-|ถึง|และ|หรือ)\s*\d+)*/g, '');
+      // E19: nor a grid part's value, unless it is one character, which code and line numbers show anyway (2567m Q5's F).
+      const parts = lesson.answer?.kind === 'grid' ? Object.values(answerFacts(lesson, trace)).filter(text => text.length > 1) : [];
       for (const copy of lesson.hints) for (const locale of ['en', 'th'] as const) {
         if (value === null) expect(copy[locale]).not.toContain(answer);
         else expect(unlined(copy[locale])).not.toMatch(number(String(value)));
+        for (const part of parts) expect(unlined(copy[locale])).not.toMatch(number(part));
         if (total && !inCode && !given) expect(copy[locale]).not.toMatch(number(total));
-        if (total && inCode && guard) expect(copy[locale]).not.toMatch(new RegExp(`(^|[^\\w])${guard.var}[^\\w.][^.]{0,12}?(^|[^\\w])${total}([^\\w]|$)`));
+        // The guard's own variable (an E16 'out' column prints and has none: 2566m Q2's m column).
+        if (total && inCode && guard?.var) expect(copy[locale]).not.toMatch(new RegExp(`(^|[^\\w])${guard.var}[^\\w.][^.]{0,12}?(^|[^\\w])${total}([^\\w]|$)`));
       }
     });
     it('rewords only real player texts, in both languages, with the same {placeholders}', () => {

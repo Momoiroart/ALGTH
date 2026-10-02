@@ -1,12 +1,12 @@
 // theory2567m.pdf (9 pages): a Thai camp 1 theory paper from 2567 with NO cover page, no header and no named setter;
 // every program is a code-editor (Xcode) screenshot with its own line numbers (lines above the code are cropped off,
-// so the code starts at printed line 8). 10 questions; the printed points add up to 20 (1+1+2+2+2+3+2+2+3+2); no time
+// so the code starts at printed line 8; Q5's at 7). 10 questions; the printed points add up to 20 (1+1+2+2+2+3+2+2+3+2); no time
 // limit is printed. Nothing on the page makes it an official POSN paper, so it is labelled an unofficial practice
 // paper, and its ids use the unofficial range so they can never collide with an official 2567 paper:
 //   paper unit posn-2567m = e1300000-0000-4000-8000-000000025671 (official would be …-000000002567; retired in P2)
 //   lessons posn-2567m-qN = f1300000-0000-4000-8000-0000256710QQ (official would be …-0000256700QQ)
 // The paper is Thai: the Thai prompt is the paper's own words; the English prompt is our translation.
-// E5: each lesson sets firstLine 8 (= exams/<id>.first-line), and every line number in it is the PRINTED one.
+// E5: each lesson sets firstLine 8 (Q5: 7; = exams/<id>.first-line), and every line number in it is the PRINTED one.
 import { emptyWorksheet, serializeWorksheet } from '../trace-core.ts';
 import type { CompiledTrace, Copy, Paper, TraceLesson, TraceTable } from '../types.ts';
 
@@ -16,9 +16,9 @@ export const theory2567m: Paper = {
   id: 'theory2567m', year: 2567, questions: 10, points: 20, minutes: 0,
   name: c('unofficial POSN camp 1 practice theory paper, 2567', 'ข้อสอบฝึกภาคทฤษฎี ค่าย 1 สอวน. ปี 2567 ฉบับไม่เป็นทางการ'),
 };
-const source = (page: number, question: number): Copy => c(
-  `Question ${question} from an unofficial POSN camp 1 practice theory paper, 2567 (theory2567m.pdf, page ${page}). The paper has no cover page and does not say who set it, so it is not treated as an official POSN paper. The code is a screenshot from a code editor, shown as printed with its own line numbers (they start at 8). The answer and every replayed value come from this C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.`,
-  `โจทย์ข้อ ${question} จากข้อสอบฝึกภาคทฤษฎี ค่าย 1 สอวน. ปี 2567 ฉบับไม่เป็นทางการ (theory2567m.pdf หน้า ${page}) ข้อสอบนี้ไม่มีหน้าปกและไม่ได้ระบุผู้ออกข้อสอบ จึงไม่นับเป็นข้อสอบทางการของ สอวน. โค้ดเป็นภาพหน้าจอจากโปรแกรมเขียนโค้ด แสดงตามต้นฉบับพร้อมเลขบรรทัดเดิม (เริ่มที่ 8) คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น`,
+const source = (page: number, question: number, first = 8): Copy => c(
+  `Question ${question} from an unofficial POSN camp 1 practice theory paper, 2567 (theory2567m.pdf, page ${page}). The paper has no cover page and does not say who set it, so it is not treated as an official POSN paper. The code is a screenshot from a code editor, shown as printed with its own line numbers (they start at ${first}). The answer and every replayed value come from this C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.`,
+  `โจทย์ข้อ ${question} จากข้อสอบฝึกภาคทฤษฎี ค่าย 1 สอวน. ปี 2567 ฉบับไม่เป็นทางการ (theory2567m.pdf หน้า ${page}) ข้อสอบนี้ไม่มีหน้าปกและไม่ได้ระบุผู้ออกข้อสอบ จึงไม่นับเป็นข้อสอบทางการของ สอวน. โค้ดเป็นภาพหน้าจอจากโปรแกรมเขียนโค้ด แสดงตามต้นฉบับพร้อมเลขบรรทัดเดิม (เริ่มที่ ${first}) คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น`,
 );
 /** E17: a question with a box in the code. It is shown before the answer, so it never names the box's value. */
 const boxSource = (page: number, question: number): Copy => c(
@@ -171,7 +171,7 @@ const q7Table: TraceTable = {
 };
 
 export const posn2567mq7: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q7', module: 'posn-nested-loops', order: 26, time: 20,
+  format: 'trace', id: 'posn-2567m-q7', module: 'posn-nested-loops', order: 28, time: 20,
   title: c('POSN 2567 practice paper (unofficial) · Question 7: find the output', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2567m, number: 7, points: 2,
   // TH = the paper's words ("ถ้าหากรันโปรแกรมต่อไปนี้ (2 คะแนน)" … "ผลการรันโปรแกรม คือ", then the answer line "sum ……").
@@ -648,4 +648,234 @@ export const posn2567mq4: TraceLesson = {
   forbidden: ['18'],
   starter: serializeWorksheet(emptyWorksheet(q4Table)),
   trace: () => import('../traces/posn-2567m-q4.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// ---- Question 9 --------------------------------------------------------------------------------------------------
+// Page 8, question 9 (3 points). Monospace font: indents 4 / 4 / 8 / 8 / 12 / 12 / 16 / 12 / 8 / 8 / 4 / 4 spaces for
+// lines 11-22, measured on the page image; the format "  %d" has two spaces. Printed line numbers 8-23. The answer is
+// about the printed grid (E19): its determinant. A variant of theory2566m Q2 (posn-2566m-q2), where m starts one more.
+// Must equal exams/posn-2567m-q9.display.txt (test). No compile fixes (the paper is standard C).
+// Evidence: MSVC 19.51, 68 steps, stdout "  1  1  1\n  7  1  1\n  5  6  7\n".
+// Rows (E13 bands) = the 9 passes of the inner for (line 13), one printed number each, grouped by y. The 'out' column
+// (E16) holds the number line 18 prints, so a wrong or blank one stops the paper replay before it prints.
+const q9Table: TraceTable = {
+  round: { line: 13, hl: 'x < 5', var: 'x' },
+  outer: { line: 11, hl: 'y > 0', var: 'y' },
+  columns: [
+    { id: 'y', var: 'y', line: 11, code: 'y', at: 'start', guide: '' },
+    { id: 'x', var: 'x', line: 13, code: 'x', at: 'start', guide: '' },
+    { id: 'm', var: '', line: 18, code: 'printf("  %d",m);', at: 'out', guard: true, guide: '' },
+  ],
+  // 9 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 4, maxRows: 12,
+};
+
+export const posn2567mq9: TraceLesson = {
+  format: 'trace', id: 'posn-2567m-q9', module: 'posn-nested-loops', order: 29, time: 20,
+  title: c('POSN 2567 practice paper (unofficial) · Question 9: the determinant of the printed matrix', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 9: ดีเทอร์มิแนนต์ของเมทริกซ์ที่พิมพ์ออกมา'),
+  paper: theory2567m, number: 9, points: 3,
+  // TH = the paper's words ("เมื่อรันโปรแกรมต่อไปนี้ (3 คะแนน)" … "อยากทราบว่าค่าดีเทอร์มิแนนต์ของเมทริกซ์นี้มีค่าเท่ากับเท่าไร");
+  // EN = our translation.
+  prompt: c('When the following program is run: if the numbers it prints form a matrix, what is the determinant of this matrix?',
+    'เมื่อรันโปรแกรมต่อไปนี้ หากผลลัพธ์จากการพิมพ์ตัวเลขของโปรแกรมนี้เป็นเมทริกซ์ อยากทราบว่าค่าดีเทอร์มิแนนต์ของเมทริกซ์นี้มีค่าเท่ากับเท่าไร'),
+  citation: c('theory2567m.pdf · page 8 · question 9', 'theory2567m.pdf · หน้า 8 · ข้อ 9'),
+  source: source(8, 9),
+  firstLine: 8,
+  code: [
+    '#include <stdio.h>',
+    'int x,y,m;',
+    'int main(void) {',
+    '    for(y=6; y > 0; y = y-2)',
+    '    {',
+    '        for(x = 2; x < 5; x++)',
+    '        {',
+    '            m = x+y+1;',
+    '            if((x+y) > 6)',
+    '                m = m - (x+y);',
+    '            printf("  %d",m);',
+    '        }',
+    '        printf("\\n");',
+    '    }',
+    '    return 0;',
+    '}',
+  ].join('\n'),
+  spacing: 'edges-free', answerInput: 'text',
+  // One part with no number on the paper ("ตอบ ……").
+  answer: { kind: 'grid', parts: [{ label: '', ask: { of: 'det' } }] },
+  table: q9Table,
+  // The table's loop is the inner for (line 13); the outer for on line 11 makes the bands.
+  conditions: [{ line: 11, hl: 'y > 0', role: 'loop' }, { line: 16, hl: '(x+y) > 6', role: 'if', then: 17 }],
+  copy: {
+    workingHelp: c('Optional, like the spare space on the paper. One row for each pass of the loop on line 13, which prints one number: y and x as the pass starts, then the number line 18 prints.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนหนึ่งครั้งของลูปในบรรทัด 13 ซึ่งพิมพ์ตัวเลขหนึ่งตัว: ค่า y และ x ตอนเริ่มการวน แล้วตามด้วยตัวเลขที่บรรทัด 18 พิมพ์'),
+    workingCaption: c('Working space: one row for each pass of the loop on line 13', 'พื้นที่ทด: หนึ่งแถวต่อการวนหนึ่งครั้งของลูปในบรรทัด 13'),
+  },
+  // Step 13 = line 17 in round 2 (y = 6, x = 3): m = 10 - 9. The free replay stops at step 10 (round 2's check), hint 1 at 16.
+  quiz: [{
+    at: 13, var: 'm',
+    prompt: c('Line 15 made m {before}, and x+y is more than 6, so line 17 runs: m = m - (x+y). What will m be?',
+      'บรรทัด 15 ทำให้ m เป็น {before} และ x+y มากกว่า 6 บรรทัด 17 จึงทำงาน: m = m - (x+y) แล้ว m จะเป็นเท่าไร?'),
+    why: c('m was just set to x+y+1, so m - (x+y) leaves 1: every pass where x+y is more than 6 prints 1.', 'ค่า m เพิ่งถูกกำหนดเป็น x+y+1 ดังนั้น m - (x+y) จึงเหลือ 1 ทุกครั้งที่ x+y มากกว่า 6 จะพิมพ์ 1'),
+    notYet: c('Not yet. m holds x+y+1 right now: take x+y away from it.', 'ยังไม่ใช่ ตอนนี้ m เก็บค่า x+y+1 อยู่ ลองลบ x+y ออกจากค่านั้น'),
+  }],
+  hints: [
+    c('y takes 6, 4 and 2 (y = y-2 until y > 0 is false), and for each y, x takes 2, 3 and 4: three rows of three numbers. Line 15 makes m = x+y+1, and line 17 takes x+y away again only when x+y is more than 6.',
+      'ค่า y เป็น 6, 4 และ 2 (y = y-2 จนกว่า y > 0 จะเป็นเท็จ) และสำหรับ y แต่ละค่า x เป็น 2, 3 และ 4 จึงได้ 3 แถว แถวละ 3 ตัวเลข บรรทัด 15 ทำให้ m = x+y+1 และบรรทัด 17 จะลบ x+y ออกอีกครั้งเฉพาะเมื่อ x+y มากกว่า 6'),
+    c('Write the grid row by row as it is printed, then expand the determinant along the first row. A determinant can be below 0: keep the signs of the three terms (+, -, +) as you go.',
+      '{learner}ลองเขียนตารางทีละแถวตามที่พิมพ์ออกมา แล้วกระจายหาดีเทอร์มิแนนต์ตามแถวแรก ดีเทอร์มิแนนต์อาจน้อยกว่า 0 ได้ ระวังเครื่องหมายของทั้งสามพจน์ (+, -, +) ไปตลอด'),
+  ],
+  // The rows and the expansion are pinned to the trace in lessons.test.ts; {part1} is E19's value from the printed grid.
+  worked: c(
+    'y = 6, 4 and 2 make the rows and x = 2, 3 and 4 the columns. m starts as x+y+1, and line 17 takes x+y away again when x+y is more than 6, leaving 1. So the rows are 1 1 1, then 7 1 1 (only x = 2, y = 4 keeps its 7: 2+4 is not more than 6), then 5 6 7 (with y = 2, x+y is never more than 6). Expanding along the first row: 1×(1×7 - 1×6) - 1×(7×7 - 1×5) + 1×(7×6 - 1×5) = 1 - 44 + 37 = {part1}.',
+    'ค่า y = 6, 4 และ 2 เป็นแถว และ x = 2, 3 และ 4 เป็นหลัก m เริ่มที่ x+y+1 และบรรทัด 17 ลบ x+y ออกเมื่อ x+y มากกว่า 6 เหลือ 1 แถวจึงเป็น 1 1 1 แล้ว 7 1 1 (มีเพียง x = 2, y = 4 ที่ยังเป็น 7 เพราะ 2+4 ไม่มากกว่า 6) แล้ว 5 6 7 (เมื่อ y = 2 ค่า x+y ไม่เคยมากกว่า 6) กระจายตามแถวแรก: 1×(1×7 - 1×6) - 1×(7×7 - 1×5) + 1×(7×6 - 1×5) = 1 - 44 + 37 = {part1}',
+  ),
+  habits: [
+    c('m = x+y+1 and then m = m - (x+y) leave 1: work out what two lines do together.', 'm = x+y+1 ตามด้วย m = m - (x+y) จะเหลือ 1 ลองคิดว่าสองบรรทัดนี้ทำอะไรเมื่อทำงานต่อกัน'),
+    c('y = y-2 in a for counts down by 2: y = 6, 4, 2, and y > 0 stops it at 0.', 'y = y-2 ในลูป for นับลดทีละ 2: y = 6, 4, 2 และ y > 0 หยุดลูปเมื่อ y เป็น 0'),
+    c('Expand a 3x3 determinant along a row: the three terms take the signs +, -, +, and each uses a 2x2 determinant, ad - bc.',
+      'กระจายดีเทอร์มิแนนต์ขนาด 3 × 3 ตามแถว: สามพจน์มีเครื่องหมาย +, -, + และแต่ละพจน์ใช้ดีเทอร์มิแนนต์ขนาด 2 × 2 คือ ad - bc'),
+    c('A determinant can be below 0: write the minus sign as part of the answer.', 'ดีเทอร์มิแนนต์อาจน้อยกว่า 0 ได้ ถ้าเป็นเช่นนั้นให้เขียนเครื่องหมายลบเป็นส่วนหนึ่งของคำตอบ'),
+  ],
+  recap: {
+    did: c('You traced a nested loop that prints a 3x3 matrix, then found its determinant, checking every number against the computer’s recorded trace.',
+      'ไล่ลูปซ้อนที่พิมพ์เมทริกซ์ขนาด 3 × 3 แล้วหาดีเทอร์มิแนนต์ของเมทริกซ์นั้น โดยตรวจตัวเลขทุกตัวกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('Line 17 made every number with x+y over 6 a 1, and the determinant came out at {part1}: below 0, so the minus sign is part of the answer.',
+      'บรรทัด 17 ทำให้ตัวเลขทุกตัวที่ x+y มากกว่า 6 เป็น 1 และดีเทอร์มิแนนต์ได้ {part1} ซึ่งน้อยกว่า 0 เครื่องหมายลบจึงเป็นส่วนหนึ่งของคำตอบ'),
+    bigIdea: c('Trace the printed matrix first, then expand the determinant one sign at a time.', 'ไล่หาเมทริกซ์ที่พิมพ์ออกมาก่อน แล้วกระจายหาดีเทอร์มิแนนต์อย่างระวังทีละเครื่องหมาย'),
+    tryAtHome: c('On paper, change m = x+y+1 on line 15 to m = x+y and find the new determinant. Ask someone at home to check it with you.',
+      'บนกระดาษ ลองเปลี่ยน m = x+y+1 ในบรรทัด 15 เป็น m = x+y แล้วหาดีเทอร์มิแนนต์ใหม่ ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('Which sign in the expansion was easiest to get wrong?', 'ตอนกระจายหาดีเทอร์มิแนนต์ เครื่องหมายไหนพลาดง่ายที่สุด? {learner}ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  narration: {
+    // The only decl step is line 9.
+    decl: c('Line 9: int x,y,m; makes three boxes outside main, so all three start at 0.', 'บรรทัด 9: int x,y,m; สร้างกล่อง 3 กล่องนอก main ทั้งสามจึงเริ่มที่ 0'),
+  },
+  lineNotes: {
+    // Thai notes start with a word: a leading symbol or code would run into the line or the sentence before it.
+    17: c('m was x+y+1, so this leaves m at 1.', 'ค่า m เท่ากับ x+y+1 อยู่แล้ว บรรทัดนี้จึงทำให้ m เป็น 1'),
+  },
+  // No forbidden values. The misreadings, compiled with MSVC 19.51 (scratch, not shipped), give the determinants 0 (line
+  // 17 never run; >= for >; m = x+y without the +1) and 8 (m = (x+y) - m), and the sign dropped gives 6: one digit
+  // each, which the page shows anyway (line numbers, code), so lessons.test.ts checks them as wrong marks instead.
+  forbidden: [],
+  starter: serializeWorksheet(emptyWorksheet(q9Table)),
+  trace: () => import('../traces/posn-2567m-q9.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// ---- Question 5 --------------------------------------------------------------------------------------------------
+// Page 4, question 5 (2 points). Monospace font: indents 4 / 4 / 8 / 8 / 12 / 12 / 8 / 8 / 8 / 4 / 4 spaces for lines
+// 11-20 and 22, measured on the page image; line 21 is empty, and the format "%c  " has two spaces. Printed line numbers
+// 7-23 (the editor's empty line 24 after the last brace is left out), so firstLine is 7. The answers are about the
+// printed grid of letters (E19): the letter in its centre and how many Ds it has. Must equal
+// exams/posn-2567m-q5.display.txt (test). No compile fixes (the paper is standard C).
+// Evidence: MSVC 19.51, 134 steps, stdout "A  B  D  G  K  \nB  C  E  H  L  \nC  D  F  I  M  \nD  E  G  J  N  \nE  F  H  K  O  \n".
+// Rows (E13 bands) = the 25 passes of the inner for (line 13), one printed letter each, grouped by x. The 'out' column
+// (E16) holds the letter line 15 prints, so a wrong or blank one stops the paper replay before it prints.
+const q5Table: TraceTable = {
+  round: { line: 13, hl: 'y <= 5', var: 'y' },
+  outer: { line: 11, hl: 'x <= 5', var: 'x' },
+  columns: [
+    { id: 'x', var: 'x', line: 11, code: 'x', at: 'start', guide: '' },
+    { id: 'y', var: 'y', line: 13, code: 'y', at: 'start', guide: '' },
+    { id: 'letter', var: '', line: 15, code: 'printf("%c  ",dis);', at: 'out', guard: true, guide: '' },
+  ],
+  // 25 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 4, maxRows: 28,
+};
+
+export const posn2567mq5: TraceLesson = {
+  format: 'trace', id: 'posn-2567m-q5', module: 'posn-nested-loops', order: 27, time: 20,
+  title: c('POSN 2567 practice paper (unofficial) · Question 5: the square of letters', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 5: กลุ่มตัวอักษรสี่เหลี่ยม'),
+  paper: theory2567m, number: 5, points: 2,
+  // TH = the paper's words ("ถ้าหากให้โปรแกรมต่อไปนี้ทำงาน (2 คะแนน)" … "กลุ่มตัวอักษรนี้มีตัว D อยู่กี่ตัว ……"); EN = our translation.
+  prompt: c('Suppose the following program is run. It prints its letters as a square group of letters. Which letter is in the centre of the group? How many Ds does the group have?',
+    'ถ้าหากให้โปรแกรมต่อไปนี้ทำงาน โปรแกรมจะพิมพ์ตัวอักษรออกเป็นกลุ่มตัวอักษรสี่เหลี่ยม อยากทราบว่าตัวอักษรตัวที่อยู่ตรงกลางของกลุ่มตัวอักษร คือ … กลุ่มตัวอักษรนี้มีตัว D อยู่กี่ตัว …'),
+  citation: c('theory2567m.pdf · page 4 · question 5', 'theory2567m.pdf · หน้า 4 · ข้อ 5'),
+  source: source(4, 5, 7),
+  firstLine: 7,
+  code: [
+    '#include <stdio.h>',
+    'char dis = \'A\';',
+    'int x,y;',
+    'int main(void) {',
+    '    for(x = 1; x <= 5; x++)',
+    '    {',
+    '        for(y = 1; y <= 5; y++)',
+    '        {',
+    '            printf("%c  ",dis);',
+    '            dis = dis+y;',
+    '        }',
+    '        dis = \'A\'+x;',
+    '        printf("\\n");',
+    '    }',
+    '',
+    '    return 0;',
+    '}',
+  ].join('\n'),
+  spacing: 'edges-free', answerInput: 'text',
+  // Two blanks with no numbers on the paper.
+  answer: { kind: 'grid', parts: [{ label: '', ask: { of: 'centre', what: 'letter' } }, { label: '', ask: { of: 'count', text: 'D' } }] },
+  table: q5Table,
+  // The table's loop is the inner for (line 13); the outer for on line 11 makes the bands.
+  conditions: [{ line: 11, hl: 'x <= 5', role: 'loop' }],
+  copy: {
+    workingHelp: c('Optional, like the spare space on the paper. One row for each pass of the loop on line 13, which prints one letter: x and y as the pass starts, then the letter line 15 prints.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนหนึ่งครั้งของลูปในบรรทัด 13 ซึ่งพิมพ์ตัวอักษรหนึ่งตัว: ค่า x และ y ตอนเริ่มการวน แล้วตามด้วยตัวอักษรที่บรรทัด 15 พิมพ์'),
+    workingCaption: c('Working space: one row for each pass of the loop on line 13', 'พื้นที่ทด: หนึ่งแถวต่อการวนหนึ่งครั้งของลูปในบรรทัด 13'),
+  },
+  // Step 7 = line 16 in round 1 (x = 1, y = 1): dis = 'A' + 1, the letter round 2 prints. The free replay stops at
+  // step 7, before that write, and hint 1 at 11, before line 16 makes round 3's letter (Relief's 23:52 P2 1: the quiz
+  // used to sit on step 11, so it gave that letter away inside hint 1).
+  quiz: [{
+    at: 7, var: 'dis',
+    prompt: c('dis is \'{before}\' and y is {y}. Line 16 runs: dis = dis+y. What will dis be?', 'ตอนนี้ dis เป็น \'{before}\' และ y เป็น {y} บรรทัด 16 ทำงาน: dis = dis+y แล้ว dis จะเป็นตัวอักษรอะไร?'),
+    why: c('A char is a number, so adding {y} moves dis on by {y} in the alphabet. Each pass adds a bigger y, so along a row the letters move on 1, 2, 3 and 4 places.',
+      'ตัวแปร char ก็คือตัวเลข การบวก {y} จึงทำให้ dis เลื่อนไปตามลำดับตัวอักษร {y} ตำแหน่ง การวนแต่ละครั้งบวก y ที่มากขึ้น ตัวอักษรในแถวจึงเลื่อนไป 1, 2, 3 และ 4 ตำแหน่ง'),
+    notYet: c('Not yet. Count on {y} from \'{before}\' in the alphabet.', 'ยังไม่ใช่ ลองนับต่อไปตามลำดับตัวอักษร {y} ตำแหน่งจาก \'{before}\''),
+  }],
+  hints: [
+    c('Line 15 prints dis before line 16 adds y to it, so along a row the letters move on 1, 2, 3 and 4 places; the last addition (y = 5) comes after the row’s last print. Then line 18 puts \'A\'+x in dis, so the next row starts one letter after the row before.',
+      'บรรทัด 15 พิมพ์ dis ก่อนที่บรรทัด 16 จะบวก y เข้าไป ตัวอักษรในแถวจึงเลื่อนไป 1, 2, 3 และ 4 ตำแหน่ง ส่วนการบวกครั้งสุดท้าย (y = 5) เกิดหลังจากพิมพ์ตัวสุดท้ายของแถวแล้ว จากนั้นบรรทัด 18 ใส่ \'A\'+x ลงใน dis แถวถัดไปจึงเริ่มถัดจากแถวก่อนหนึ่งตัวอักษร'),
+    c('Write the group row by row: 5 rows of 5 letters. The centre is the middle letter of the middle row; then count the Ds in all 25 letters.',
+      '{learner}ลองเขียนกลุ่มตัวอักษรทีละแถว: 5 แถว แถวละ 5 ตัว ตัวที่อยู่ตรงกลางคือตัวกลางของแถวกลาง แล้วนับตัว D ในตัวอักษรทั้ง 25 ตัว'),
+  ],
+  // The rows' first letters, the middle row and the Ds' places are pinned to the trace in lessons.test.ts; {part1} and
+  // {part2} are E19's values from the printed grid. The printed rows are shown under this text as printed, so only the
+  // middle row is named, as printed (two spaces between letters: a Thai code chip is exactly a printed line).
+  worked: c(
+    'Row 1 starts with dis = \'A\' (line 8), and each later row with the \'A\'+x that line 18 wrote after the row before: B, C, D and E. Line 15 prints dis before line 16 adds y, so along a row the letters move on 1, 2, 3 and 4 places. The middle row is C  D  F  I  M, so the letter in the centre is {part1}. D is the third letter of row 1, the second of row 3 and the first of row 4: {part2} Ds.',
+    'แถวที่ 1 เริ่มด้วย dis = \'A\' (บรรทัด 8) และแถวต่อ ๆ ไปเริ่มด้วย \'A\'+x ที่บรรทัด 18 ใส่ไว้หลังจบแถวก่อน คือ B, C, D และ E บรรทัด 15 พิมพ์ dis ก่อนที่บรรทัด 16 จะบวก y ตัวอักษรในแถวจึงเลื่อนไป 1, 2, 3 และ 4 ตำแหน่ง แถวกลางคือ C  D  F  I  M ตัวที่อยู่ตรงกลางจึงเป็น {part1} ส่วนตัว D เป็นตัวที่สามของแถวที่ 1 ตัวที่สองของแถวที่ 3 และตัวแรกของแถวที่ 4 รวม {part2} ตัว',
+  ),
+  habits: [
+    c('char dis = \'A\'; and int x,y; sit outside main: dis starts at \'A\', and x and y at 0.', 'char dis = \'A\'; และ int x,y; อยู่นอก main: dis เริ่มที่ \'A\' ส่วน x และ y เริ่มที่ 0'),
+    c('A char is a number: dis = dis+y moves y letters on.', 'ตัวแปร char ก็คือตัวเลข: dis = dis+y เลื่อนไปข้างหน้า y ตัวอักษร'),
+    c('A line after the inner loop (line 18) runs once per row: here it sets the letter the next row starts with.', 'บรรทัดที่อยู่หลังลูปใน (บรรทัด 18) ทำงานครั้งเดียวต่อหนึ่งแถว ข้อนี้ใช้กำหนดตัวอักษรที่แถวถัดไปเริ่มต้น'),
+    c('printf("%c  ",dis) prints a letter and two spaces on the same line; printf("\\n") ends the row.', 'printf("%c  ",dis) พิมพ์ตัวอักษรหนึ่งตัวตามด้วยช่องว่างสองช่องในบรรทัดเดียวกัน ส่วน printf("\\n") จบแถว'),
+    c('The centre of a group of 5 rows of 5 letters is row 3, letter 3.', 'ตัวที่อยู่ตรงกลางของกลุ่ม 5 แถว แถวละ 5 ตัว คือแถวที่ 3 ตัวที่ 3'),
+  ],
+  recap: {
+    did: c('You traced a nested loop that prints a square group of letters, then answered two questions about it, checking every letter against the computer’s recorded trace.',
+      'ไล่ลูปซ้อนที่พิมพ์ตัวอักษรเป็นกลุ่มสี่เหลี่ยม แล้วตอบคำถามสองข้อเกี่ยวกับกลุ่มตัวอักษรนั้น โดยตรวจตัวอักษรทุกตัวกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('Each row started one letter after the row before, and its letters moved on 1, 2, 3 and 4 places: the centre is {part1}, and there are {part2} Ds.',
+      'แต่ละแถวเริ่มถัดจากแถวก่อนหนึ่งตัวอักษร และตัวอักษรในแถวเลื่อนไป 1, 2, 3 และ 4 ตำแหน่ง ตัวที่อยู่ตรงกลางจึงเป็น {part1} และมีตัว D อยู่ {part2} ตัว'),
+    bigIdea: c('A line between two loops (here line 18) can set a value again for every row: trace it as carefully as the inner loop.',
+      'บรรทัดที่อยู่ระหว่างลูปสองชั้น (ข้อนี้คือบรรทัด 18) อาจตั้งค่าใหม่ให้ทุกแถว ให้ไล่บรรทัดนั้นอย่างระวังเหมือนกับลูปใน'),
+    tryAtHome: c('On paper, change dis = \'A\'+x on line 18 to dis = \'A\'+2*x and write the group again. Which letter is in the centre now? Ask someone at home to check it with you.',
+      'บนกระดาษ ลองเปลี่ยน dis = \'A\'+x ในบรรทัด 18 เป็น dis = \'A\'+2*x แล้วเขียนกลุ่มตัวอักษรใหม่ ตอนนี้ตัวที่อยู่ตรงกลางคือตัวอะไร? ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('How did you find the letter each row starts with?', '{learner}หาได้อย่างไรว่าแต่ละแถวเริ่มด้วยตัวอักษรอะไร? ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  // Two decl steps (lines 8 and 9): one narration.decl would replace both, so lineNotes carry the detail.
+  narration: {},
+  lineNotes: {
+    // Thai notes start with a word: a leading symbol or code would run into the line or the sentence before it.
+    8: c('dis is made outside main: it gets \'A\' once, before main runs.', 'ตัวแปร dis ถูกสร้างไว้นอก main จึงได้ค่า \'A\' ครั้งเดียวก่อน main ทำงาน'),
+    18: c('Once per row, after the inner loop: the next row starts at \'A\'+x.', 'ทำงานครั้งเดียวต่อหนึ่งแถว หลังลูปในจบ แถวถัดไปจึงเริ่มที่ \'A\'+x'),
+  },
+  // No forbidden values: both answers are one letter or one digit, which the page shows anyway (code, line numbers,
+  // the example row), so lessons.test.ts checks wrong ones as wrong marks instead.
+  forbidden: [],
+  starter: serializeWorksheet(emptyWorksheet(q5Table)),
+  trace: () => import('../traces/posn-2567m-q5.trace.json').then(module => module.default as CompiledTrace),
 };

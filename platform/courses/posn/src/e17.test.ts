@@ -256,8 +256,9 @@ describe('E17 the gate: the replay never plays the check that gives the box away
 
 describe('E17 marking: one number', () => {
   it('reads a whole number: spaces at the ends and a leading + do not count; anything else is no number', () => {
-    for (const [written, value] of [['10', 10], [' 10 ', 10], ['+10', 10], ['010', 10], ['-12', -12], ['0', 0]] as const) expect(readNumber(written), written).toBe(value);
-    for (const written of ['', '  ', undefined, '1 0', '10.0', 'ten', '□ = 10', 'k < 10', '+-1']) expect(readNumber(written), String(written)).toBe(null);
+    // A typographic minus (U+2212) or an en dash reads as - (Relief's 23:52 P3); an em dash, or a sign after +, does not.
+    for (const [written, value] of [['10', 10], [' 10 ', 10], ['+10', 10], ['010', 10], ['-12', -12], ['0', 0], ['−6', -6], [' –6 ', -6]] as const) expect(readNumber(written), written).toBe(value);
+    for (const written of ['', '  ', undefined, '1 0', '10.0', 'ten', '□ = 10', 'k < 10', '+-1', '—6', '+−6', '6−']) expect(readNumber(written), String(written)).toBe(null);
   });
   it('the numbers a line prints, from each printf: a minus is a sign only after no letter or digit', () => {
     expect(printedNumbers(trace, 9)).toEqual([3, 5, 7, 9, 11, 13, 15, 17, 19]);

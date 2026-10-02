@@ -3,6 +3,7 @@
 // The answer box's marks for every answer kind live here too (answerChecks, answerFacts); E17's number answers are
 // read in box.ts.
 import { numberAnswer, numberFacts, readNumber } from './box.ts';
+import { gridValue, printedGrid, readCell } from './grid.ts';
 import { outputChecks, type OutputCheck } from './trace-core.ts';
 import type { CompiledTrace, SetsAnswer, TraceLesson } from './types.ts';
 
@@ -90,11 +91,23 @@ export const partName = (part: SetsAnswer['parts'][number]) => (part.label ? `${
  * The marks of a lesson's answer box. A printed answer: one check per printed line, then "no missing or extra lines"
  * (outputChecks). A sets answer (E16): one check per part, `${id}:k`, true when the part's box reads as exactly its
  * set. A number answer (E17, the box's value or a printed sum): one check, `${id}:0`, true when the box reads as that
- * number (readNumber). The ids are the seed's check_ids every way.
+ * number (readNumber). A grid answer (E19): one check per part, `${id}:k`, true when the part's box reads as its value of
+ * the printed grid. The ids are the seed's check_ids every way.
  */
 export function answerChecks(lesson: Pick<TraceLesson, 'id' | 'spacing' | 'answer' | 'blank'>, trace: CompiledTrace): OutputCheck[] {
   const answer = lesson.answer;
   if (!answer) return outputChecks(lesson.id, trace.stdout, lesson.spacing);
+  // E19: one check per part, each a number (read with readNumber) or, for a centre that is not a number, the cell itself.
+  if (answer.kind === 'grid') {
+    const grid = printedGrid(trace);
+    return answer.parts.map((part, k) => {
+      const want = gridValue(part.ask, grid); const numeric = /^-?\d+$/.test(want);
+      return {
+        id: `${lesson.id}:${k}`, line: null, part: k,
+        test: (text: string) => { const mine = answerParts(text, answer.parts.length)[k]; return numeric ? readNumber(mine) === Number(want) : readCell(mine) === want; },
+      };
+    });
+  }
   if (answer.kind !== 'sets') {
     const want = numberAnswer(lesson, trace);
     return [{ id: `${lesson.id}:0`, line: null, test: (text: string) => want !== null && readNumber(text) === want }];
@@ -108,11 +121,15 @@ export function answerChecks(lesson: Pick<TraceLesson, 'id' | 'spacing' | 'answe
 
 /**
  * Worked-answer and recap values: for a sets lesson {setA}, {setB} … (each named set) and {part1}, {part2} … (each
- * part's set), written as {G, L, V}; with a box or a number answer (E17) {box}, {numbers} and {numberSum} (numberFacts).
- * Empty for a printed answer.
+ * part's set), written as {G, L, V}; with a box or a number answer (E17) {box}, {numbers} and {numberSum} (numberFacts);
+ * for a grid answer (E19) {part1}, {part2} … (each part's value). Empty for a printed answer.
  */
 export function answerFacts(lesson: Pick<TraceLesson, 'answer' | 'blank'>, trace: CompiledTrace): Record<string, string> {
   const answer = lesson.answer;
+  if (answer?.kind === 'grid') {
+    const grid = printedGrid(trace);
+    return Object.fromEntries(answer.parts.map((part, k) => [`part${k + 1}`, gridValue(part.ask, grid)]));
+  }
   if (answer?.kind !== 'sets') return numberFacts(lesson, trace);
   const sets = namedSets(answer, trace);
   return {
