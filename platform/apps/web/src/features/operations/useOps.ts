@@ -16,9 +16,9 @@ const tables = [
   'classes', 'profiles', 'user_roles', 'class_members', 'student_profiles', 'courses', 'course_versions', 'lessons',
   'modules', 'class_courses', 'class_lesson_access', 'lesson_progress', 'rooms', 'sessions', 'teaching_logs', 'attendance', 'pay_rates', 'payouts', 'audit_log',
 ] as const;
-// Admin-only extras (R9): the pupils' old-system refs for "Add existing", and the school's switches. An older backend
-// without these tables gives none, and the screens behave as before.
-export type OpsData = Record<(typeof tables)[number], Row[]> & { person_refs?: Row[]; ops_settings?: Row[] | null };
+// Admin-only extras: legacy pupil refs, school switches, and pay-period locks.
+// Only the first two support older backends; lock visibility must fail closed.
+export type OpsData = Record<(typeof tables)[number], Row[]> & { person_refs?: Row[]; ops_settings?: Row[] | null; pay_periods?: Row[] };
 
 export function useOpsCopy() {
   return useAuth().locale === 'en' ? opsEn : opsTh;
@@ -48,9 +48,9 @@ export async function loadOpsData(client: OpsClient, roles: readonly string[]): 
   }));
   const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as OpsData;
   if (roles.includes('admin')) {
-    // Admin reads an older backend may lack. The refs are read page by page past PostgREST's max_rows; a failed
-    // ops_settings read is null, so the pay-lock panel stays hidden (fail closed; Claude 02:18 R9 P3 #10).
-    [data.person_refs, data.ops_settings] = await Promise.all([
+    // Refs and settings may be absent on an older backend; pay_periods is required.
+    // A failed ops_settings read is null so the pay-lock panel stays hidden.
+    [data.person_refs, data.ops_settings, data.pay_periods] = await Promise.all([
       readAllRows<Row>(() => client.from('person_refs').select('*'), [
         { column: 'source_ref', kind: 'text' }, ...uuidKeys('person_id', 'org_id'),
       ]).catch((error: unknown) => {
@@ -59,6 +59,9 @@ export async function loadOpsData(client: OpsClient, roles: readonly string[]): 
         throw error;
       }),
       readOpsSettings(client),
+      // Core table: any failure prevents showing recovery controls from an
+      // unknown lock state. Read every period through the existing admin RLS.
+      readAllRows<Row>(() => client.from('pay_periods').select('*'), [...uuidKeys('org_id'), { column: 'start_date', kind: 'text' }]),
     ]);
   }
   // Historical reporting metadata is read-only. Current class management

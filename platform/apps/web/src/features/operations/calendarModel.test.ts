@@ -237,7 +237,7 @@ describe('R-M: a teacher moves their own meeting (MIGRATION_PLAN 7.4)', () => {
     expect(moveMinePanel(mine, who('t1'), failed)).toBe('retry');
     expect(moveMinePanel(mine, who('t1'), { ...failed, isFetching: true })).toBe('checking');
     for (const report of ['submitted', 'approved'] as const) expect(moveMinePanel(mine, who('t1'), done(report)), report).toBeNull();
-    for (const [session, user] of [[mine, 't2'], [mine, undefined], [{ ...mine, status: 'cancelled' }, 't1']] as const)
+    for (const [session, user] of [[mine, 't2'], [mine, undefined], [{ ...mine, status: 'cancelled' }, 't1'], [{ ...mine, unscheduled: true }, 't1']] as const)
       for (const check of [done(null), loading, failed]) expect(moveMinePanel(session, who(user), check)).toBeNull();
     // The dialog's choice (Claude 08:22 P3): no panel for an admin, while the meeting cannot be read, or for a class that
     // is neither active nor paused (move_my_session refuses it).

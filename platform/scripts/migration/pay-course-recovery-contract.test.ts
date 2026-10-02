@@ -71,7 +71,10 @@ describe('pay course recovery migration contract (static, not DB evidence)', () 
     expect(source).toContain("s.pay_kind<>'regular'");
     expect(source).toContain("l.status='imported'");
     expect(source).toContain("l.status='approved'");
-    expect(source).toContain("l.pay_detail->'reasons' is distinct from '[\"no-rate\"]'::jsonb");
+    expect(source).toContain("and (not exists(select 1 from public.teaching_logs l");
+    expect(source).toContain("l.pay_detail->'reasons'='[\"no-rate\"]'::jsonb");
+    expect(source).toContain("jsonb_typeof(l.pay_detail->'reasons') is distinct from 'array'");
+    expect(source).toContain("(l.pay_detail->'reasons' @> '[\"no-rate\"]'::jsonb) is distinct from true");
     ordered(source, ["pg_advisory_xact_lock(hashtextextended(org::text||':'||period.start_date::text,0))", "'Only unpriced approved reports can change pay courses'", 'update public.sessions set']);
   });
 

@@ -27,9 +27,12 @@ it.each([reportsEn, reportsTh])('requires an explicit replacement for an unavail
   const select = () => find(el => el.getAttribute('id') === 'report-custom-class');
   expect(reactProps(select()).value).toBe('');
   expect(dom.document.body.textContent).toContain(copy.extraChooseActive);
+  expect(reactProps(select())['aria-describedby']).toContain('report-class-unavailable');
   expect(rpc).not.toHaveBeenCalled();
   await act(async () => { reactProps(select()).onChange({ target: { value: 'active' } }); await settle(); });
   expect(reactProps(select()).value).toBe('active');
+  expect(dom.document.body.textContent).not.toContain(copy.extraChooseActive);
+  expect(reactProps(select())['aria-describedby'] ?? '').not.toContain('report-class-unavailable');
   // Date alone is fixed; React's settling timers remain real.
   const current = new Date(); current.setMinutes(current.getMinutes() + 2, 0, 0);
   const bangkok = new Date(current.getTime() + 7 * 3600000).toISOString();

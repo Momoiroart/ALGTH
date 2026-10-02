@@ -79,6 +79,13 @@ const uuid = (number: number) => `00000000-0000-4000-8000-${number.toString(16).
 const refs = Array.from({ length: 1500 }, (_, i) => ({ org_id: uuid(1), person_id: uuid(i + 2), source_ref: `new:${i.toString(16).padStart(16, '0')}` }));
 
 describe('loadOpsData (Claude 04:25 R9 P3 #8)', () => {
+  it('reads all locked periods for admins using their compound key, and fails closed on a failed read', async () => {
+    const periods = Array.from({ length: 502 }, (_, i) => ({ org_id: uuid(i + 1), start_date: '2026-10-01', end_date: '2026-10-15', locked_at: '2026-10-16T00:00:00Z' }));
+    const { client, reads } = backend({ pay_periods: [...periods].reverse() });
+    expect((await loadOpsData(client, ['admin'])).pay_periods).toEqual(periods);
+    expect(reads.filter(read => read.table === 'pay_periods')).toHaveLength(3);
+    await expect(loadOpsData(backend({}, { pay_periods: { code: '42501' } }).client, ['admin'])).rejects.toThrow('load');
+  });
   it("reads every pupil ref past PostgREST's 1000-row cap, and the school's switches, for an admin", async () => {
     const { client, reads } = backend({ person_refs: [...refs].reverse(), ops_settings: [{ org_id: uuid(1), pay_locks_enabled: false }] });
     const data = await loadOpsData(client, ['admin']);
@@ -121,8 +128,8 @@ describe('loadOpsData (Claude 04:25 R9 P3 #8)', () => {
   it('reads neither for a teacher', async () => {
     const { client, requests } = backend({ person_refs: refs });
     const data = await loadOpsData(client, ['teacher']);
-    expect([data.person_refs, data.ops_settings]).toEqual([undefined, undefined]);
-    expect(requests.filter((table) => table === 'person_refs' || table === 'ops_settings')).toEqual([]);
+    expect([data.person_refs, data.ops_settings, data.pay_periods]).toEqual([undefined, undefined, undefined]);
+    expect(requests.filter((table) => ['person_refs', 'ops_settings', 'pay_periods'].includes(table))).toEqual([]);
   });
 });
 

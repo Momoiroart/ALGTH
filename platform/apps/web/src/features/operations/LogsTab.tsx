@@ -375,6 +375,7 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
   const noPayTemplate = mode === 'new' || (!!classId && hasNoPayTemplate(payTemplate));
   const today = bangkokDay(Date.now());
   const defaultUnavailable = purpose === 'schedule' && !!defaultClass && !classes.some(c => c.id === defaultClass);
+  const showClassNotice = defaultUnavailable && mode === 'existing' && !classes.some(c => c.id === classId);
   const minDate = purpose === 'schedule' ? today : `${MIN_CALENDAR_MONTH}-01`;
   const maxDate = today < `${MAX_CALENDAR_MONTH}-31` ? today : `${MAX_CALENDAR_MONTH}-31`;
   useEffect(() => {
@@ -451,7 +452,8 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
       }
     } finally { submitting.current = false; setBusy(false); }
   }
-  const errorProps = (field: string) => ({ 'aria-invalid': errorField === field || undefined, 'aria-describedby': errorField === field ? 'report-custom-error' : undefined });
+  const errorProps = (field: string) => ({ 'aria-invalid': errorField === field || undefined,
+    'aria-describedby': [errorField === field && 'report-custom-error', field === 'class' && showClassNotice && 'report-class-unavailable'].filter(Boolean).join(' ') || undefined });
   const fieldError = (field: string) => error && errorField === field ? <span id="report-custom-error" className="report-field-error">{error}</span> : null;
   return (
     <dialog ref={dialog} className="calendar-dialog report-dialog" aria-labelledby="report-custom-title" aria-describedby="report-custom-help" onClose={onClose} onCancel={e => { if (submitting.current) e.preventDefault(); }}>
@@ -464,7 +466,7 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
           <label data-selected={mode === 'new' || undefined}><input type="radio" name="class-mode" value="new" checked={mode === 'new'} onChange={() => changeMode('new')} />{copy.customNew}</label>
         </fieldset>
         {classes.length === 0 && <p id="report-no-current-classes" className="ops-muted report-custom-help">{copy.customNoClasses}</p>}
-        {defaultUnavailable && <p className="report-notice report-custom-help">{copy.extraChooseActive}</p>}
+        {showClassNotice && <p id="report-class-unavailable" className="report-notice report-custom-help">{copy.extraChooseActive}</p>}
         {mode === 'existing'
           ? <div className="ops-field report-class-field"><label htmlFor="report-custom-class">{copy.customClass}</label><select id="report-custom-class" name="class" required disabled={busy} value={classes.some(c => c.id === classId) ? classId : ''} onChange={e => { setClassId(e.target.value); clearFieldError('class'); }} {...errorProps('class')}><option value="" disabled>{copy.classPrompt}</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>{fieldError('class')}</div>
           : <div className="ops-field report-class-field"><label htmlFor="report-custom-class-name">{copy.customName}</label><input id="report-custom-class-name" name="class-name" required maxLength={120} value={name} disabled={busy} onChange={e => { setName(e.target.value); clearFieldError('class-name'); }} {...errorProps('class-name')} />{fieldError('class-name')}</div>}

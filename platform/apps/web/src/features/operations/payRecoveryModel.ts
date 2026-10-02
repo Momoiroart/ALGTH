@@ -5,12 +5,19 @@ import type { OpsData, Row } from './useOps';
 export function canSetSessionPayCourses(data: OpsData, session: Row | undefined, actor: string | undefined): boolean {
   if (!actor || !session || session.pay_kind !== 'regular' || session.status !== 'scheduled' || session.teacher_id === actor) return false;
   const reports = data.teaching_logs.filter(log => log.session_id === session.id);
-  if (reports.some(log => log.author_id === actor || log.status === 'imported'
-    || (log.status === 'approved' && (!Array.isArray(log.pay_detail?.reasons)
-      || log.pay_detail.reasons.length !== 1 || log.pay_detail.reasons[0] !== 'no-rate')))) return false;
+  if (reports.some(log => log.author_id === actor || log.status === 'imported')) return false;
+  const approved = reports.filter(log => log.status === 'approved');
+  // A missing-rate-only report must need recovery, and no approved snapshot
+  // may already be priced. An unpaid assistant must not trap the lead's pay.
+  if (approved.length && (!approved.some(log => Array.isArray(log.pay_detail?.reasons)
+    && log.pay_detail.reasons.length === 1 && log.pay_detail.reasons[0] === 'no-rate')
+    || approved.some(log => !Array.isArray(log.pay_detail?.reasons) || !log.pay_detail.reasons.includes('no-rate')))) return false;
   const start = Date.parse(session.starts_at);
   if (!Number.isFinite(start)) return false;
-  const period = payPeriodFor(new Date(start + 7 * 3600_000).toISOString().slice(0, 10));
+  const day = new Date(start + 7 * 3600_000).toISOString().slice(0, 10);
+  if (!data.pay_periods || data.pay_periods.some(period => period.locked_at != null
+    && period.start_date <= day && day <= period.end_date)) return false;
+  const period = payPeriodFor(day);
   return !data.payouts.some(payout => payout.period_start === period.start
     && (payout.teacher_id === session.teacher_id || reports.some(log => log.author_id === payout.teacher_id)));
 }

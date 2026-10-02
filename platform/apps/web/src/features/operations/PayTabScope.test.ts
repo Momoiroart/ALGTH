@@ -21,6 +21,7 @@ const data = (): OpsData => ({
     status: id === 'waiting' ? 'submitted' : id === 'draft' ? 'draft' : 'approved', payable: !['waiting', 'draft'].includes(id), pay_amount: String((i + 1) * 100), pay_detail: { reasons: [] },
     note: `report-${id}-marker`, present: 1, total: 1, lessons: [], created_at: '2026-10-01T00:00:00Z' })),
   payouts: [{ id: 'p1', period_start: '2026-10-01', teacher_id: 'a', amount: 400, log_count: 2 }, { id: 'old', period_start: '2026-09-16', teacher_id: 'a', amount: 900, log_count: 1 }],
+  pay_periods: [],
   class_members: [], student_profiles: [], courses: [], course_versions: [], lessons: [], modules: [], class_courses: [],
   class_lesson_access: [], lesson_progress: [], rooms: [], attendance: [], pay_rates: [], audit_log: [],
 });
@@ -92,6 +93,29 @@ describe.each(['en', 'th'] as const)('integrated admin pay scope (%s)', locale =
     expect(html).toContain('class="pay-course-open"');
     expect(html).toContain('class="report-group" open=""');
     expect(html).toContain('id="pay-report-a" tabindex="-1"');
+  });
+  it.each([
+    { reasons: ['no-attendance', 'no-rate'], allowed: true },
+    { reasons: ['no-rate', 'not-taught'], allowed: true },
+    { reasons: ['no-attendance'], allowed: false },
+    { reasons: [], allowed: false },
+    { reasons: null, allowed: false },
+  ])('keeps mixed-report recovery available only while every report is unpriced: $reasons', ({ reasons, allowed }) => {
+    auth.locale = locale;
+    const fixture = data(); fixture.payouts = []; fixture.sessions[0].pay_kind = 'regular';
+    Object.assign(fixture.teaching_logs[0], { payable: false, pay_amount: 0, pay_detail: { reasons: ['no-rate'] } });
+    fixture.teaching_logs.push({ ...fixture.teaching_logs[0], id: 'assistant', author_id: 'other', pay_detail: { reasons } });
+    const html = render('', true, fixture);
+    expect(html.includes('class="pay-course-open"')).toBe(allowed);
+    expect(html).not.toContain('name="date"'); // Recovery does not itself reprice or close the period.
+  });
+  it.each(['locked', 'unknown', 'open', 'another-period'])('checks the teaching period, even with no payout: %s', kind => {
+    auth.locale = locale;
+    const fixture = data(); fixture.payouts = []; fixture.sessions[0].pay_kind = 'regular';
+    fixture.teaching_logs[0].pay_detail = { reasons: ['no-rate'] };
+    fixture.pay_periods = kind === 'unknown' ? undefined : [{ start_date: kind === 'another-period' ? '2026-09-16' : '2026-10-01',
+      end_date: kind === 'another-period' ? '2026-09-30' : '2026-10-15', locked_at: kind === 'open' ? null : '2026-10-16T00:00:00Z' }];
+    expect(render('', true, fixture).includes('class="pay-course-open"')).toBe(['open', 'another-period'].includes(kind));
   });
   it.each(['self-author', 'self-teacher', 'imported', 'cancelled', 'IL', 'priced', 'other-reason', 'paid-author', 'paid-teacher', 'other-priced-report'])('does not offer course assignment for %s', kind => {
     auth.locale = locale;

@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { payReportHref } from './payRecoveryModel';
+import { canSetSessionPayCourses, payReportHref } from './payRecoveryModel';
+import type { OpsData } from './useOps';
 import { friendlyError } from './useOps';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
+
+it.each([undefined, null, 'no-rate', { 'no-rate': true }])('refuses malformed approved reasons: %s', reasons => {
+  const session = { id: 'meeting', teacher_id: 'teacher', starts_at: '2026-10-01T03:00:00Z', pay_kind: 'regular', status: 'scheduled' };
+  const data = { pay_periods: [], payouts: [], teaching_logs: [
+    { session_id: 'meeting', author_id: 'teacher', status: 'approved', pay_detail: { reasons: ['no-rate'] } },
+    { session_id: 'meeting', author_id: 'assistant', status: 'approved', pay_detail: { reasons } },
+  ] } as unknown as OpsData;
+  expect(canSetSessionPayCourses(data, session, 'admin')).toBe(false);
+});
 
 describe('pay report recovery links', () => {
   it.each([

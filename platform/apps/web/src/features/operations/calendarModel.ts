@@ -157,7 +157,7 @@ export const freshReport = (check: ReportCheck) => (check.isSuccess && !check.is
  */
 export function moveMinePanel(session: Row, who: { userId: string | undefined; admin: boolean; unavailable: boolean; classStatus: unknown },
   check: ReportCheck & { isError: boolean }): 'move' | 'checking' | 'retry' | null {
-  if (who.admin || who.unavailable || !['active', 'paused'].includes(String(who.classStatus))) return null;
+  if (session.unscheduled || who.admin || who.unavailable || !['active', 'paused'].includes(String(who.classStatus))) return null;
   const userId = who.userId;
   if (session.status !== 'scheduled' || typeof userId !== 'string' || session.teacher_id !== userId) return null;
   if (check.isError && !check.isFetching) return 'retry';

@@ -32,7 +32,7 @@ export const reportsEn = {
   customNoClasses: 'No current class is assigned to you. Use New class, or ask an admin to assign one.',
   customClassMode: 'Use a class', customExisting: 'Existing class', customNew: 'New class', customName: 'New class name',
   customNewHelp: 'Enter pupils as a count for this report. An admin adds their accounts and confirms the class before you can reset passwords or invite parents.',
-  customNoPay: 'No course for pay is set. Ask an admin to use “Set course for pay”. If already approved, then use “Recalculate pay”.',
+  customNoPay: 'No course for pay is set. Ask an admin to use “Set course for pay”.',
   reviewNoPayCourse: 'No course for pay is set. Use “Set course for pay”. If a taught meeting with attendance is already approved, then use “Recalculate pay” before export. Cancelled meetings or meetings without attendance remain unpaid.',
   setPayCourse: 'Set course for pay',
   noRosterHelp: 'No pupils are listed for this meeting. Enter everyone in the guest count below.',
