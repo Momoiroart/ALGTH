@@ -23,7 +23,7 @@ const grid = rounds.rows.map(round => lesson.table.columns.map(column => round.c
 const answer = lines(trace.stdout).join('\n');
 const id = lesson.id; const cell = (round: number, col: number) => `#${id}-r${round}-c${col}`;
 const devices = ['desktop', 'tablet', 'phone'];
-const unit = 'e1300000-0000-4000-8000-000000002560';
+const unit = posnSeeded('posn-2560-q1').unit; // its seeded unit (POSN · Loops since P2)
 type Locale = 'en' | 'th';
 const lang = (locale: Locale, dark = false) => `${locale === 'en' ? 'English' : 'ไทย'}${dark ? ', dark' : ''}`;
 
@@ -60,7 +60,7 @@ for (const locale of ['en', 'th'] as const) {
 
     await page.goto(`/learn/courses?unit=${unit}`);
     await expect(page.locator('.lesson-tile')).toHaveCount(1);
-    await shot(page, info, locale, '01-locked', 'Course map: the POSN unit, lesson locked', `Unit "${locale === 'en' ? 'POSN · Camp 1 · 2560 paper' : 'สอวน. · ค่าย 1 · ข้อสอบปี 2560'}" with one locked card "${lesson.title[locale]}". The lesson cannot be opened until the teacher opens it.`, true);
+    await shot(page, info, locale, '01-locked', 'Course map: the POSN unit, lesson locked', `Unit "${locale === 'en' ? 'POSN · Loops' : 'สอวน. · ลูป'}" with one locked card "${lesson.title[locale]}". The lesson cannot be opened until the teacher opens it.`, true);
 
     runLocalSql(`update public.class_lesson_access set state='open',open_at=null where class_id='${learner.classId}' and lesson_id='${posnLesson}';`);
     await page.goto(`/learn/lesson/${posnLesson}`);
