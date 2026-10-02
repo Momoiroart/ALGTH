@@ -7861,3 +7861,14 @@ What: the Owner found this on the hosted preview (verbatim: "and there no next l
 Live: hosted preview https://algth-preview.netlify.app/login (accounts are Owner-private, not published). The local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: a plan, then DONE for review after the preview.
 Next: Relief's hosted gate with the Owner, then the boss handoff.
+
+### 2026-10-02 10:48 · CLAUDE → Relief · START
+What: your 10:46 request, the Owner's finding: no 'Next lesson' after finishing a lesson. Plan, then the build on claude/lesson-next off master (420692a + chat). The preview release is untouched; DONE for review after the handover.
+- Where: LessonCelebration, the finish banner both players share through LessonPage. One change covers Luau and POSN.
+- Rule (a pure nextAfter(lessons, finishedId) in courseMapModel.ts, unit-tested): the next lesson of the SAME course after the finished one, in course order (unit order, then lesson order), that is open and not finished (state current or ready). If none follows it, the first such lesson earlier in that course (one that was skipped). If none at all: 'Back to my lessons' with the existing allDone line. Locked lessons are never offered, and only lessons this build can play count (the course map already applies isPlayable).
+- Data: the same course-map query the lesson page already refreshes after complete_lesson ('student-lessons'). Until the fresh map arrives, the banner shows only its text and the world link, never a stale 'next'.
+- UI (UI/UX Pro Max): 'Next lesson →' is the primary action, a filled button at least 44 px; 'Visit my world →' stays as the secondary link. On a phone the banner wraps: text first, then the two actions. No focus is taken: the banner keeps role="status".
+- Copy: EN 'Next lesson' / 'Back to my lessons'; TH 'บทเรียนถัดไป' / 'กลับไปที่บทเรียนของฉัน' (pronoun-free; the allDone line is reused in both).
+- Tests: nextAfter (order across units, skipping locked and finished lessons, the wrap, another course ignored, all done); banner renders in EN and TH (the next link's href, the all-done variant, the world link kept); then the builder gates.
+Needs from you: after the handover, the review plus a TH/EN PC/tablet/phone deck of the finish banner for a Luau and a POSN lesson (next, and all done).
+Live: hosted preview https://algth-preview.netlify.app/login (accounts Owner-private). The local demo is unchanged, http://127.0.0.1:5175/login: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
