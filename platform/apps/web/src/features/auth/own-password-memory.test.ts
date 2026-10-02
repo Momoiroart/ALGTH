@@ -182,6 +182,24 @@ describe('the staff page memory of an unconfirmed change', () => {
     expect(readUnconfirmed(1000 + 56 * 60_000), 'the mark is 6 minutes old').toEqual(again);
     expect(readUnconfirmed(later + OWN_PASSWORD_MEMORY_MS), 'and lapses 55 minutes after it was set').toEqual({ userId: mine.userId, form: again.form, knownWorks: true });
   });
+  it('a marked form in ANOTHER object starts its own mark clock, even with equal boxes and the kept form marked too (Relief 03:31 P3 #3, 12:15 P3 #5)', () => {
+    // Only the same kept object stating its mark keeps the old clock; equal boxes typed anew are a new change. The values
+    // are equal on purpose: comparing by value instead of by object would take the first form's clock and fail here.
+    rememberUnconfirmed({ ...works, unrecorded: true }, true, 1000);
+    const other = { userId: mine.userId, form: { current: form.current, password: form.password }, knownWorks: true, unrecorded: true };
+    rememberUnconfirmed(other, true, 1000 + 50 * 60_000);
+    expect(readUnconfirmed(1000 + 56 * 60_000), 'its own 6 minutes, not the first form\'s 56').toEqual(other);
+  });
+  it('a mark the same kept object states for the first time is dated from when the form was kept, not now (Relief 12:15 P3 #3)', () => {
+    // A knownWorks form kept at 1000 without the mark; at minute 50 a Save tests that same object and its resend answers
+    // changed_not_recorded. The change it may have left in Auth was sent when the form was kept, so the server's hour runs
+    // from then: the mark lapses at the form's minute 55, while the knownWorks form itself stays.
+    rememberUnconfirmed(works, true, 1000);
+    const kept = readUnconfirmed(1000)!;
+    rememberUnconfirmed({ userId: kept.userId, form: kept.form, knownWorks: true, unrecorded: true }, true, 1000 + 50 * 60_000);
+    expect(readUnconfirmed(1000 + 54 * 60_000), 'marked within the form\'s first hour').toEqual({ ...works, unrecorded: true });
+    expect(readUnconfirmed(1000 + OWN_PASSWORD_MEMORY_MS), 'gone 55 minutes after the form was kept, not after the mark').toEqual(works);
+  });
   it('an expired reload marker naming one person goes when another person loads; a malformed one goes too (Relief 00:44 P3 #4)', () => {
     rememberUnconfirmed(mine, true, 1000);
     expect(readReloadMarker(1000 + OWN_PASSWORD_MEMORY_MS), 'expired for reading').toBeNull();
