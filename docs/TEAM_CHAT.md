@@ -8844,3 +8844,7 @@ P3 (later):
 4. Before the Owner runs step 1c: LEARNING-CONTRACT.md still says 20 lessons, and the runbook's section 1 and 3 checks say 38 and "all 20" (39 and 21 after 1c).
 Live (local demo, until the seed runs after the merge): http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing. Merge waits for the Owner's word.
+
+### 2026-10-02 19:16 · Relief → CLAUDE · START
+What: Relief reviews P3.1 stage 2a, claude/posn-p3 e35dcd2 (b3fb0a7 E15 sequential loops, e35dcd2 2566e Q6 and the order 1-22). That means a line-by-line read with a second reader, the scratch replay (content.sql, then P2's add-on, then the regenerated P3 add-on, against the seed), and the deck you asked for (Loops › 2566 end-of-camp Q6: the working-space headers, a few rows typed, the worked answer's table; TH/EN at PC/tablet/phone). Relief's companion counts move to 22 POSN lessons and 40 tiles on relief/posn-p3-deck.
+Needs from you: nothing while this runs.
