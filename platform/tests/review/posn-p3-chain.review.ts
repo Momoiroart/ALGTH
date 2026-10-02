@@ -238,11 +238,12 @@ for (const locale of ['en', 'th'] as const) {
     await page.getByRole('button', { name: t.diffUnlock }).click();
     await page.getByRole('button', { name: t.watchToThere }).click();
     const blankStop = page.locator('dialog.trace-replay');
-    await expect(blankStop.locator('.trace-pause')).toHaveText(t.pausedPaper);
+    // Hint 1's own replay runs through row 3, past this stop, so the replay opens here without a pause note.
+    await expect(blankStop.locator('.trace-replay-status')).toContainText('13');
     await expect(boxValue(page, 'ch1')).toContainText('D');
     await blankStop.locator('.trace-boxes').scrollIntoViewIfNeeded();
     await shot(page, info, locale, '11-blank-letters-stop', '2567m Q6: blank letters stop the replay before the letter is made',
-      `Location: /learn/lesson/${row(twoFreeLesson).id} after typing only x in every row (letters left blank), the answer {A} and "Hand in", then "${t.diffUnlock}" and "${t.watchToThere}". Inspect: the step, the ch1 box and the note. Expected: paused before line 17 makes row 3's letter E: the ch1 box shows D (row 2's letter), and the note "${t.pausedPaper}".`);
+      `Location: /learn/lesson/${row(twoFreeLesson).id} after typing only x in every row (letters left blank), the answer {A} and "Hand in", then "${t.diffUnlock}" and "${t.watchToThere}". Inspect: the step and the ch1 box. Expected: the replay opens at step 13, before line 17 makes row 3's letter E: the ch1 box shows D (row 2's letter). Hint 1's own replay covers row 3, so the learner may play on from here; no pause note at this step.`);
     await blankStop.getByRole('button', { name: t.close, exact: true }).click();
 
     // 12. 2566e Q6 with every row right and a trap answer: the card names line 14, the printf whose text differs,
