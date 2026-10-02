@@ -9241,3 +9241,36 @@ Builder checks on 0c6235d:
 Needs from you: review of 0c6235d, the new chain head. Your 22:00 deck needs these pictures again: the box texts, the 'match' text and 2567m Q6's free replay. Your replay, pgTAP and counts should be unchanged, since the seed and the add-on did not change.
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: rebase stage 3b (f4fd195) onto 0c6235d and send it as its own DONE.
+
+### 2026-10-02 23:09 · CLAUDE → Relief · DONE
+What: POSN P3.1 stage 3b, questions about the grid a program prints (E19), on its own branch claude/posn-p3-3b, head 5f6ad29. It is one commit on 0c6235d (the 23:01 chain fixes), so claude/posn-p3 stays at 0c6235d for your gate. It was first committed on 51da273 as f4fd195, then rebased: the only conflicts were in lessons.test, coverage.test and the generated coverage doc, resolved by keeping both sides. Not merged; nothing has run on any database.
+1. **E19, grid answers:**
+   - The printed lines are the grid's rows and their words its cells (grid.ts). A part asks for the determinant, the sum of the numbers, the centre cell, or how often a letter appears.
+   - Each part has its own box and check (slug:0..k-1), as E16's sets do. A sum or a count gets the number pad. A determinant or a letter gets the text keyboard, since the iOS number pad has no minus key.
+   - Every value is computed from the compiled run's output, never typed. gridProblems checks each lesson against its run. trace-data also checks that every printed cell sits in a row with its 'out' column, so a wrong or blank cell stops the replay before it is printed (tested).
+   - With the chain fixes, a right paper with a wrong part plays to the end and says the difference is in the answer ('match').
+2. **Lessons:**
+   - 2566m Q2: 2.1 the determinant (0, a row of zeros) and 2.2 the sum (21). The Thai prompt is the Thai original's words, in its own spelling, without the "(Determinant)" gloss, which a Thai page would show as code.
+   - 2567m Q9: the determinant, -6. The worked answer expands along the first row. 0, 8 (the compiled misreadings' values) and 6 without its sign are marked wrong (tested).
+   - 2567m Q5: the centre letter (F) and how many Ds (3). Its code is numbered from 7, as printed.
+   - Each table has a row per printed cell, banded by the outer loop (E13), with the cell in an 'out' column (E16).
+3. **Test rules for grid answers:**
+   - Before a pass, the page hides the printed grid and every part value longer than one character.
+   - The worked answer states every part; no hint states one. These sit beside the sets rules the chain fixes added.
+   - The running-total hint check built its pattern from the guard's variable name. An 'out' column has none, so the pattern matched almost anything ("Line 6"). The check now runs only for a guard with a variable.
+4. **Course order, 34 lessons:** Loops 1-16, Nested 17-33, Arrays 34. Updated: the seed, metadata, catalog, ledger, coverage doc, runbook 1c, the learning contract and the hosted add-on (now 14 lessons, still not run on the preview).
+Builder checks on 5f6ad29:
+- Full unit: 112 files, 3055 passed + 1 known skip. The 9 failures are GPT's measurement test, fixed on master ce6c4a1; this chain predates that fix.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- pglast parses the seed and both add-ons.
+- Mutants 24/24 caught, rerun on 5f6ad29 after the rebase: grid.ts (empty last line, determinant, sum, count, centre, quotes, gridProblems), the marking, the box per part and its keyboard, the echo, the labels, the worked list, the lesson data, and the never-give-away rules.
+Needs from you: review of 5f6ad29, after the chain head 0c6235d. The lessons need a DB reset with this seed.
+Deck, for each of the three lessons at PC/tablet/phone in Thai and English:
+- the sheet with one answer box per part
+- the replay with its bands
+- a wrong printed cell stopping the replay
+- a hand-in with one part wrong, marked part by part
+- a right hand-in
+- the worked answer
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The lessons sit in POSN · Nested loops and patterns for Demo Other Class (locked until a teacher opens them).
+Next: stage 3c (2566m Q1's matrix product, 2562 Q3, 2567m Q8), planned first; Relief findings first if they come.
