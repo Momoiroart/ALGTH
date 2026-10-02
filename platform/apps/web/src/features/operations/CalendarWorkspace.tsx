@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
@@ -6,6 +7,8 @@ import { CalendarTab } from './CalendarTab';
 import { useCalendarData } from './calendarData';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import { useOpsAction, useOpsCopy } from './useOps';
+import { reportsEn } from '../../i18n/reports.en';
+import { reportsTh } from '../../i18n/reports.th';
 
 /** Keeps navigation state while loading only the selected calendar month. */
 export function CalendarWorkspace({ admin }: { admin: boolean }) {
@@ -68,6 +71,7 @@ export function CalendarWorkspace({ admin }: { admin: boolean }) {
   if (query.isPending && !query.data) return <p role="status">{copy.loading}</p>;
   if (query.isError && !query.data) return <><p key={errorAttempt} role="alert">{copy.loadError}</p><button ref={retry} type="button" disabled={retryBusy} onClick={() => void retryCalendar()}>{copy.retry}</button></>;
   return <>
+    {auth.roles.includes('teacher') && <p><Link className="report-custom-open" to={`${admin ? '/admin' : '/teach'}/logs?extra=today`}>{(auth.locale === 'en' ? reportsEn : reportsTh).extraOpen}</Link></p>}
     {action.message && <p role="status" className="ops-message">{action.message}</p>}
     {recovered && <p role="status" className="ops-calendar-recovered">{calendarCopy.recovered}</p>}
     {query.monthPending && <p role="status">{copy.loading}</p>}

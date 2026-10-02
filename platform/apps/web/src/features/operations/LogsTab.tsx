@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { formatBangkok } from './domain';
 import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
@@ -11,6 +11,7 @@ import { attendanceRows, reportableSessions, reportComments, hasNoPayTemplate, u
 import { addReportSelection, reportSelection } from './reportSelectionModel';
 import { SessionCalendar } from './SessionCalendar';
 import { reportEndState, useReportEnd } from './reportEnd';
+import { urgentStart, urgentRpc, nextExtraTime, type UrgentPurpose } from './urgentScheduling';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import './reports.css';
 
@@ -18,6 +19,7 @@ type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?
 
 export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
   const auth = useAuth();
+  const queryClient = useQueryClient();
   const copy = useOpsCopy();
   const me = auth.session?.user.id;
   const teacher = auth.roles.includes('teacher');
@@ -40,7 +42,9 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const [selectedDate, setSelectedDate] = useState(initialSession ? bangkokDay(initialSession.starts_at) : '');
   const [pickedIds, setPickedIds] = useState<string[]>(initialSession ? [initialSession.id] : []);
   const [dayChoice, setDayChoice] = useState('');
-  const [customOpen, setCustomOpen] = useState(false);
+  const [customOpen, setCustomOpen] = useState(searchParams.get('extra') === 'today');
+  const [customPurpose, setCustomPurpose] = useState<UrgentPurpose>(searchParams.get('extra') === 'today' ? 'schedule' : 'report');
+  const [extraCreated, setExtraCreated] = useState<Row | null>(null);
   const [createdSessionId, setCreatedSessionId] = useState('');
   const reportArea = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -92,8 +96,13 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
                 {myClasses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </label>
-            <button type="button" className="report-custom-open" onClick={() => setCustomOpen(true)}><Plus size={18} aria-hidden="true" />{reportCopy.customOpen}</button>
+            <div className="report-extra-actions">
+              <button type="button" className="report-custom-open" onClick={() => { setCustomPurpose('schedule'); setCustomOpen(true); }}><Plus size={18} aria-hidden="true" />{reportCopy.extraOpen}</button>
+              <button type="button" className="report-custom-open" onClick={() => { setCustomPurpose('report'); setCustomOpen(true); }}>{reportCopy.customOpen}</button>
+            </div>
           </div>
+          {extraCreated && <p role="status" className="report-notice">{reportCopy.extraScheduled} {formatBangkok(extraCreated.starts_at, auth.locale)}{' '}
+            <Link to={admin ? '/admin/calendar' : '/teach/calendar'}>{reportCopy.extraViewCalendar}</Link></p>}
           <div className="report-workspace">
             <section aria-label={reportCopy.selectDays} className="report-days">
               <h2>{reportCopy.selectDays}</h2>
@@ -118,8 +127,14 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
           </div>
           <DayChoiceDialog day={dayChoice} sessions={sessionsByDay.get(dayChoice) ?? []} pickedIds={pickedIds} title={title}
             locale={auth.locale} copy={reportCopy} unscheduledLabel={reportCopy.unscheduled} onClose={() => setDayChoice('')} onAdd={ids => { addPicked(ids); setDayChoice(''); }} />
-          <CustomClassDialog open={customOpen} classes={currentClasses} sessions={data.sessions} rooms={data.rooms.filter(r => r.active)} defaultClass={selectedClass} defaultDay={selectedDate} copy={reportCopy} run={run}
+          <CustomClassDialog key={customPurpose} purpose={customPurpose} open={customOpen} classes={currentClasses} sessions={data.sessions} rooms={data.rooms.filter(r => r.active)} defaultClass={selectedClass} defaultDay={selectedDate} copy={reportCopy} run={run}
             onClose={() => setCustomOpen(false)} onCreated={session => {
+              if (customPurpose === 'schedule') {
+                setCustomOpen(false); setExtraCreated(session);
+                void queryClient.invalidateQueries({ queryKey: ['calendar'] });
+                void queryClient.invalidateQueries({ queryKey: ['calendar-metadata'] });
+                return;
+              }
               setCustomOpen(false); addPicked([session.id]); setSelectedClass(session.class_id);
               const day = bangkokDay(session.starts_at); setSelectedDate(day); showMonthForDay(day);
               setCreatedSessionId(session.id);
@@ -306,7 +321,7 @@ function DayChoiceDialog({ day, sessions, pickedIds, title, locale, copy, unsche
 }
 
 /** Urgent class that is not on the calendar yet: create the session, then report it like any other. */
-function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defaultDay, copy, run, onClose, onCreated }: { open: boolean; classes: Row[]; sessions: Row[]; rooms: Row[]; defaultClass: string; defaultDay: string; copy: ReportText; run: Run; onClose: () => void; onCreated: (session: Row) => void }) {
+export function CustomClassDialog({ open, purpose = 'report', classes, sessions, rooms, defaultClass, defaultDay, copy, run, onClose, onCreated }: { open: boolean; purpose?: UrgentPurpose; classes: Row[]; sessions: Row[]; rooms: Row[]; defaultClass: string; defaultDay: string; copy: ReportText; run: Run; onClose: () => void; onCreated: (session: Row) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const errorMessage = useRef<HTMLParagraphElement>(null);
   const initialized = useRef(false);
@@ -324,7 +339,7 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
   const payTemplate = sessions.filter(s => s.class_id === classId && !s.unscheduled).sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
   const noPayTemplate = mode === 'new' || (!!classId && hasNoPayTemplate(payTemplate));
   const today = bangkokDay(Date.now());
-  const minDate = `${MIN_CALENDAR_MONTH}-01`;
+  const minDate = purpose === 'schedule' ? today : `${MIN_CALENDAR_MONTH}-01`;
   const maxDate = today < `${MAX_CALENDAR_MONTH}-31` ? today : `${MAX_CALENDAR_MONTH}-31`;
   useEffect(() => {
     const element = dialog.current; if (!element) return;
@@ -333,14 +348,14 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
       if (!initialized.current) {
         setMode(classes.length ? 'existing' : 'new');
         setClassId(classes.some(c => c.id === defaultClass) ? defaultClass : classes[0]?.id ?? '');
-        setName(''); setDate(isValidCalendarMonth(defaultDay.slice(0, 7)) && defaultDay <= maxDate ? defaultDay : maxDate);
-        setTime('10:00'); setMinutes('90'); setRoomId('');
+        setName(''); setDate(purpose === 'schedule' ? today : isValidCalendarMonth(defaultDay.slice(0, 7)) && defaultDay <= maxDate ? defaultDay : maxDate);
+        setTime(purpose === 'schedule' ? nextExtraTime() : '10:00'); setMinutes('90'); setRoomId('');
         setError(''); setErrorField(''); initialized.current = true;
       }
       element.showModal();
     }
     if (!open && element.open) element.close();
-  }, [open, classes, defaultClass, defaultDay, maxDate]);
+  }, [open, classes, defaultClass, defaultDay, maxDate, purpose]);
   useEffect(() => {
     if (classes.length === 0 && !busy) setMode('new');
   }, [classes.length, busy]);
@@ -370,9 +385,11 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
     if (mode === 'existing' && !classes.some(c => c.id === classId)) { invalid(form, 'class', copy.customClassError); return; }
     if (!isValidCalendarMonth(date.slice(0, 7))) { invalid(form, 'date', copy.customDateRange); return; }
     if (!time) { invalid(form, 'time', copy.customTimeRequired); return; }
-    const starts = new Date(`${date}T${time}:00+07:00`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || Number.isNaN(starts.getTime()) || bangkokDay(starts) !== date || starts.getTime() > Date.now()) {
-      invalid(form, date > today ? 'date' : 'time', copy.customFuture); return;
+    const start = urgentStart(date, time, purpose);
+    if (start.error) {
+      const message = start.error === 'today' ? copy.extraTimeError : start.error === 'date' ? copy.customDateRange : start.error === 'time' ? copy.customTimeRequired : copy.customFuture;
+      const dateError = start.error === 'date' || (start.error === 'today' && date !== today) || (start.error === 'future' && date > today);
+      invalid(form, dateError ? 'date' : 'time', message); return;
     }
     const duration = Number(minutes);
     if (!Number.isInteger(duration) || duration < 15 || duration > 480) { invalid(form, 'minutes', copy.customMinutesError); return; }
@@ -382,10 +399,8 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
       let created: Row | undefined;
       let serverError: { code?: string; message?: string } | undefined;
       await run(async () => {
-        const args = { p_starts_at: starts.toISOString(), p_minutes: duration, p_room: roomId || null };
-        const r = mode === 'new'
-          ? await rpc('create_unscheduled_class_session', { ...args, p_name: trimmed })
-          : await rpc('create_unscheduled_session', { ...args, p_class: classId });
+        const args = { p_starts_at: start.startsAt, p_minutes: duration, p_room: roomId || null };
+        const r = await rpc(urgentRpc(purpose, mode === 'new'), { ...args, ...(mode === 'new' ? { p_name: trimmed } : { p_class: classId }) });
         if (!r.error) created = r.data as Row | undefined;
         else serverError = r.error;
         return r;
@@ -404,7 +419,7 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
   const fieldError = (field: string) => error && errorField === field ? <span id="report-custom-error" className="report-field-error">{error}</span> : null;
   return (
     <dialog ref={dialog} className="calendar-dialog report-dialog" aria-labelledby="report-custom-title" aria-describedby="report-custom-help" onClose={onClose} onCancel={e => { if (submitting.current) e.preventDefault(); }}>
-      <header><div><h2 id="report-custom-title">{copy.customTitle}</h2><p className="ops-muted">{copy.customHelp}</p></div>
+      <header><div><h2 id="report-custom-title">{purpose === 'schedule' ? copy.extraOpen : copy.customTitle}</h2><p className="ops-muted">{purpose === 'schedule' ? copy.extraHelp : copy.customHelp}</p></div>
         <button type="button" className="report-dialog-close" aria-label={copy.close} disabled={busy} onClick={onClose}><X size={20} aria-hidden="true" /></button></header>
       {open && <form className="report-custom-form" noValidate aria-busy={busy} onSubmit={e => { e.preventDefault(); void create(e.currentTarget); }}>
         <fieldset className="report-class-mode" disabled={busy}>
@@ -416,14 +431,14 @@ function CustomClassDialog({ open, classes, sessions, rooms, defaultClass, defau
         {mode === 'existing'
           ? <div className="ops-field report-class-field"><label htmlFor="report-custom-class">{copy.customClass}</label><select id="report-custom-class" name="class" required disabled={busy} value={classes.some(c => c.id === classId) ? classId : ''} onChange={e => { setClassId(e.target.value); clearFieldError('class'); }} {...errorProps('class')}><option value="" disabled>{copy.classPrompt}</option>{classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>{fieldError('class')}</div>
           : <div className="ops-field report-class-field"><label htmlFor="report-custom-class-name">{copy.customName}</label><input id="report-custom-class-name" name="class-name" required maxLength={120} value={name} disabled={busy} onChange={e => { setName(e.target.value); clearFieldError('class-name'); }} {...errorProps('class-name')} />{fieldError('class-name')}</div>}
-        <p id="report-custom-help" className="ops-muted report-custom-help">{mode === 'new' ? copy.customNewHelp : copy.customExistingHelp}</p>
+        <p id="report-custom-help" className="ops-muted report-custom-help">{mode === 'new' ? (purpose === 'schedule' ? copy.extraNewHelp : copy.customNewHelp) : copy.customExistingHelp}</p>
         {noPayTemplate && <p className="report-notice report-custom-help report-no-pay">{copy.customNoPay}</p>}
         <div className="ops-field"><label htmlFor="report-custom-date">{copy.customDate}</label><input id="report-custom-date" type="date" name="date" required min={minDate} max={maxDate} value={date} disabled={busy} onChange={e => { setDate(e.target.value); clearFieldError('date'); }} {...errorProps('date')} />{fieldError('date')}</div>
         <div className="ops-field"><label htmlFor="report-custom-time">{copy.customTime}</label><input id="report-custom-time" type="time" name="time" required step={60} value={time} disabled={busy} onChange={e => { setTime(e.target.value); clearFieldError('time'); }} {...errorProps('time')} />{fieldError('time')}</div>
         <div className="ops-field"><label htmlFor="report-custom-minutes">{copy.customMinutes}</label><input id="report-custom-minutes" type="number" name="minutes" required min={15} max={480} step={1} value={minutes} disabled={busy} onChange={e => { setMinutes(e.target.value); clearFieldError('minutes'); }} {...errorProps('minutes')} />{fieldError('minutes')}</div>
         <div className="ops-field"><label htmlFor="report-custom-room">{copy.customRoom}</label><select id="report-custom-room" name="room" value={rooms.some(r => r.id === roomId) ? roomId : ''} disabled={busy} onChange={e => { setRoomId(e.target.value); clearFieldError('room'); }} {...errorProps('room')}><option value="">{copy.noRoom}</option>{rooms.map(r => <option key={r.id} value={r.id}>{r.name}{r.branch ? ` · ${r.branch}` : ''}</option>)}</select>{fieldError('room')}</div>
         {error && !errorField && <p ref={errorMessage} id="report-custom-error" className="ops-flag" role="alert" tabIndex={-1}>{error}</p>}
-        <div className="ops-toolbar report-custom-actions"><button className="primary" disabled={busy}>{busy ? copy.customCreating : copy.customCreate}</button><button type="button" disabled={busy} onClick={onClose}>{copy.cancel}</button></div>
+        <div className="ops-toolbar report-custom-actions"><button className="primary" disabled={busy}>{busy ? copy.customCreating : purpose === 'schedule' ? copy.extraCreate : copy.customCreate}</button><button type="button" disabled={busy} onClick={onClose}>{copy.cancel}</button></div>
       </form>}
     </dialog>
   );
