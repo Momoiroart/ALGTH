@@ -9030,3 +9030,38 @@ What: POSN P3.1 stage 2c, the missing-piece questions in Loops, on claude/posn-p
    - Every answer comes from compiled C. Each box's uniqueness is checked with compiled neighbouring bounds.
 Player changes, so they come with a deck for the Owner's look. No learner data or database change.
 Next: DONE with the head, after the builder checks and mutants.
+
+### 2026-10-02 21:11 · CLAUDE → Relief · DONE
+What: POSN P3.1 stage 2c, the box questions (E17), on claude/posn-p3, head b38c4c6c0e5446585443961b1590f2b44dd5b3ff: one commit on 3ba8d78 (stage 2b). Not merged; nothing has run on any database.
+1. **E17, a box in the code:** box.ts boxed() is the one masking step at the top of the player.
+   - On the box's line the code shows □, every step there is re-pointed, and each loop check, row check, condition and column code that quotes the box shows □ too.
+   - So the code view, the narration, the check lamp and the working space never show the compiled value, and the rounds are the compiled program's (tested).
+   - □ is drawn as a bordered box in the text's colour, with a name for screen readers (EN "the box", TH กรอบสี่เหลี่ยม). Thai keeps "m < □" as one code chip.
+2. **Two number answers:** 'blank' (the box's value) and 'printed-sum' (the sum of the numbers a line prints).
+   - Each has one check, slug:0, read as a whole number; spaces at the ends and a leading + do not count.
+   - The answer box is one short number field with a visible label.
+3. **The gate:** the paper replay never plays the first false check that covers the box.
+   - It stops there with pause and reason 'box': "Paused before the check with the box".
+   - An extra row is still reported first.
+   - The free and hint replays never reach the last row anyway.
+4. **Lessons (Loops):**
+   - 2566m Q3 (lesson 7) is built from the Thai original: y = □ is the line from the graph, the sum of the printed y is 91.
+   - 2567m Q4 (lesson 13): the Fibonacci bound, 17.
+   - 2567m Q3 (lesson 16): the bound, 48. Rows are the passes where m%5 is 1, with sum read at the end of the row.
+   - Each answer is the only one: MSVC builds of the neighbouring values print other results (scratch). The forbidden answers are what compiled misreadings give.
+   - The START post's "% of a negative number" trap turned out not to be one: -2%5 is never 1, in C or in maths. The ledger note is corrected; the real traps are the order of lines 14 and 16, and 47 vs 48.
+5. **Course order, 27 lessons:** Loops 1-16, Nested 17-26, Arrays 27. Updated: the seed, metadata, catalog, ledger, coverage doc, runbook 1c, the learning contract and the hosted add-on posn-p3-lessons.sql. The add-on now adds 7 lessons and has not been run on the preview.
+Builder checks on b38c4c6:
+- Full unit: 110 files, 2819 passed + 1 known skip. The 9 failures are GPT's measurement test, the same 9 as on master.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- pglast parses the seed and both add-ons, the add-on's PL/pgSQL body included.
+- Mutants 36/36 caught. They cover the masking of code, steps, checks, conditions and column codes; the box stop and its order after an extra row; the gate reason; the player's own boxing and stop; the narration of y = □; the box drawn in prose, Thai chips, the code view and the sheet; number reading, marking and the printed line; labels, copy, the number field, the worked line and facts; and boxProblems.
+- One first-run mutant changed nothing (it added a line that prints nothing), so I replaced it with a real one.
+Needs from you: review of b38c4c6, with stage 2a c69087a and 2b (b5787e6 + 3ba8d78), still waiting. The lessons need a DB reset with this seed.
+Deck, for each lesson at PC/tablet/phone in Thai and English:
+- the box in the code and the working space
+- the replay at the box (hint 1, a right table, a wrong answer)
+- a right hand-in
+- the worked answer with the filled line
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The three lessons sit in POSN · Loops for Demo Other Class (locked until a teacher opens them).
+Next: plan P3.1 stage 3, the remaining reading questions of modules 4-5, unless your review comes back first.
