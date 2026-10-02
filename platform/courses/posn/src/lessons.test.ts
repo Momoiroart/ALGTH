@@ -115,19 +115,18 @@ const lessonTexts = (lesson: TraceLesson): Copy[] => [
 
 const batch = traceLessons.filter(lesson => lesson.id !== 'posn-2560-q1');
 
-it('batches 1, 2, 3a and 3b ship 20 lessons in teaching order, each unit’s lessons together', () => {
-  // Batch 2's order (2560 Q3, Q9, 2562 Q2, 2567m Q1, Q7, 2564 Q6) merged with batch 1's, units kept together;
-  // batch 3a adds 2564 Q1 after Q6 and the new unit 2565 (Q1, Q2) after 2564; batch 3b puts each nested-loop lesson
-  // last in its unit (2560 Q4, 2562 Q8, 2565 Q9, 2566m Q5).
+it('the 20 lessons of batches 1-3b ship in the P2 teaching order, each topic module’s lessons together', () => {
+  // P2 (2 Oct 2026): the topic modules of the P1 ledger, each easy to hard (modules.test.ts derives this from coverage.ts).
   expect(traceLessons.map(lesson => lesson.id)).toEqual([
-    'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2560-q9', 'posn-2560-q4', 'posn-2562-q2', 'posn-2562-q8',
-    'posn-2567m-q1', 'posn-2567m-q7', 'posn-2564-q2', 'posn-2564-q6', 'posn-2564-q1', 'posn-2565-q1', 'posn-2565-q2',
-    'posn-2565-q9', 'posn-2566m-q7', 'posn-2566m-q6', 'posn-2566m-q5', 'posn-2563-q2', 'posn-2563-q3',
+    'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q7',
+    'posn-2564-q6', 'posn-2566m-q6', 'posn-2564-q1', 'posn-2565-q9', 'posn-2562-q8', 'posn-2563-q2', 'posn-2565-q1',
+    'posn-2566m-q5', 'posn-2567m-q7', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2564-q2',
   ]);
   expect(traceLessons.map(lesson => lesson.order)).toEqual(range(20).map(i => i + 1));
-  // The course map and the teacher list sort by unit, then lesson: no unit may come back after another one.
+  // The course map and the teacher list sort by module, then lesson: no module may come back after another one.
   const units = traceLessons.map(lesson => lesson.module);
   expect(units.filter((unit, i) => i > 0 && unit !== units[i - 1] && units.slice(0, i).includes(unit))).toEqual([]);
+  expect([...new Set(units)]).toEqual(['posn-loops', 'posn-nested-loops', 'posn-arrays-strings']);
 });
 
 for (const lesson of batch) {

@@ -2,7 +2,7 @@
 // of the POSN Bangkok-centre camp 1 midterm, academic year 2566. Not an official POSN paper. 8 questions; the printed
 // points add up to 30 (5+4+3+3+5+4+2+4); no time limit is printed.
 // Ids use the unofficial range so they can never collide with an official 2566 paper:
-//   module posn-2566m = e1300000-0000-4000-8000-000000025661 (official would be …-000000002566)
+//   paper unit posn-2566m = e1300000-0000-4000-8000-000000025661 (official would be …-000000002566; retired in P2)
 //   lessons posn-2566m-qN = f1300000-0000-4000-8000-0000256610QQ (official would be …-0000256600QQ)
 // The paper is English: the English prompt is the paper's own words and the Thai prompt is our labelled translation.
 import { emptyWorksheet, serializeWorksheet } from '../trace-core.ts';
@@ -37,7 +37,7 @@ const q7Table: TraceTable = {
 };
 
 export const posn2566mq7: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q7', module: 'posn-2566m', order: 16, time: 15,
+  format: 'trace', id: 'posn-2566m-q7', module: 'posn-loops', order: 7, time: 15,
   title: c('POSN 2566 midterm (unofficial translation) · Question 7: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 7, points: 2,
   // The English paper is itself a translation (page 1: "an English translation from the POSN BKK center").
@@ -165,7 +165,7 @@ const q6Table: TraceTable = {
 };
 
 export const posn2566mq6: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q6', module: 'posn-2566m', order: 17, time: 20,
+  format: 'trace', id: 'posn-2566m-q6', module: 'posn-loops', order: 9, time: 20,
   title: c('POSN 2566 midterm (unofficial translation) · Question 6: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 6: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 6, points: 4,
   prompt: c('Find the output of this program.', 'จงหาผลลัพธ์ของโปรแกรมนี้ (แปลจากโจทย์ฉบับภาษาอังกฤษ)'),
@@ -275,7 +275,7 @@ const q5Table: TraceTable = {
 };
 
 export const posn2566mq5: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q5', module: 'posn-2566m', order: 18, time: 25,
+  format: 'trace', id: 'posn-2566m-q5', module: 'posn-nested-loops', order: 15, time: 25,
   title: c('POSN 2566 midterm (unofficial translation) · Question 5: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 5: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 5, points: 5,
   // The paper's own words: "5. Find the output of the following program (5 points)".

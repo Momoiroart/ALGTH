@@ -3,7 +3,7 @@
 // so the code starts at printed line 8). 10 questions; the printed points add up to 20 (1+1+2+2+2+3+2+2+3+2); no time
 // limit is printed. Nothing on the page makes it an official POSN paper, so it is labelled an unofficial practice
 // paper, and its ids use the unofficial range so they can never collide with an official 2567 paper:
-//   module posn-2567m = e1300000-0000-4000-8000-000000025671 (official would be …-000000002567)
+//   paper unit posn-2567m = e1300000-0000-4000-8000-000000025671 (official would be …-000000002567; retired in P2)
 //   lessons posn-2567m-qN = f1300000-0000-4000-8000-0000256710QQ (official would be …-0000256700QQ)
 // The paper is Thai: the Thai prompt is the paper's own words; the English prompt is our translation.
 // E5: each lesson sets firstLine 8 (= exams/<id>.first-line), and every line number in it is the PRINTED one.
@@ -39,7 +39,7 @@ const q1Table: TraceTable = {
 };
 
 export const posn2567mq1: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q1', module: 'posn-2567m', order: 8, time: 15,
+  format: 'trace', id: 'posn-2567m-q1', module: 'posn-loops', order: 5, time: 15,
   title: c('POSN 2567 practice paper (unofficial) · Question 1: find the output', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 1: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2567m, number: 1, points: 1,
   // TH = the paper's own words ("จงเขียนผลลัพธ์จากการรันโปรแกรมต่อไปนี้ (1 คะแนน)"); EN = our translation.
@@ -166,7 +166,7 @@ const q7Table: TraceTable = {
 };
 
 export const posn2567mq7: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q7', module: 'posn-2567m', order: 9, time: 20,
+  format: 'trace', id: 'posn-2567m-q7', module: 'posn-nested-loops', order: 16, time: 20,
   title: c('POSN 2567 practice paper (unofficial) · Question 7: find the output', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2567m, number: 7, points: 2,
   // TH = the paper's words ("ถ้าหากรันโปรแกรมต่อไปนี้ (2 คะแนน)" … "ผลการรันโปรแกรม คือ", then the answer line "sum ……").

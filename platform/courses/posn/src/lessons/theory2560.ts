@@ -23,7 +23,7 @@ const q1Table: TraceTable = {
 };
 
 export const posn2560q1: TraceLesson = {
-  format: 'trace', id: 'posn-2560-q1', module: 'posn-2560', order: 1, time: 15,
+  format: 'trace', id: 'posn-2560-q1', module: 'posn-loops', order: 1, time: 15,
   title: c('POSN 2560 · Question 1: find the output', 'สอวน. 2560 ข้อ 1: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2560, number: 1, points: 1,
   prompt: c('Find the output of this program.', 'จงหาผลลัพธ์จากการทำงานของโปรแกรม'),
@@ -110,7 +110,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2560q2: TraceLesson = {
-  format: 'trace', id: 'posn-2560-q2', module: 'posn-2560', order: 2, time: 15,
+  format: 'trace', id: 'posn-2560-q2', module: 'posn-loops', order: 2, time: 15,
   title: c('POSN 2560 · Question 2: find the output', 'สอวน. 2560 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2560, number: 2, points: 1,
   prompt: c('Find the output of this program.', 'จงหาผลลัพธ์จากการทำงานของโปรแกรม'),
@@ -210,7 +210,7 @@ const q3Table: TraceTable = {
 };
 
 export const posn2560q3: TraceLesson = {
-  format: 'trace', id: 'posn-2560-q3', module: 'posn-2560', order: 3, time: 15,
+  format: 'trace', id: 'posn-2560-q3', module: 'posn-loops', order: 3, time: 15,
   title: c('POSN 2560 · Question 3: find the output', 'สอวน. 2560 ข้อ 3: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2560, number: 3, points: 1,
   // The paper's own words (Thai original): "3. จงหาผลลัพธ์จากการทำงานของโปรแกรม (1 คะแนน)".
@@ -325,7 +325,7 @@ const q4Table: TraceTable = {
 };
 
 export const posn2560q4: TraceLesson = {
-  format: 'trace', id: 'posn-2560-q4', module: 'posn-2560', order: 5, time: 25,
+  format: 'trace', id: 'posn-2560-q4', module: 'posn-nested-loops', order: 17, time: 25,
   title: c('POSN 2560 · Question 4: find the output', 'สอวน. 2560 ข้อ 4: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2560, number: 4, points: 4,
   // TH = the paper's own words (page 4: "4. จงหาผลลัพธ์จากการทำงานของโปรแกรม (4 คะแนน)"); EN is our translation.
@@ -483,7 +483,7 @@ const q9Table: TraceTable = {
 };
 
 export const posn2560q9: TraceLesson = {
-  format: 'trace', id: 'posn-2560-q9', module: 'posn-2560', order: 4, time: 20,
+  format: 'trace', id: 'posn-2560-q9', module: 'posn-loops', order: 6, time: 20,
   title: c('POSN 2560 · Question 9: find the output', 'สอวน. 2560 ข้อ 9: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2560, number: 9, points: 2,
   // TH = the paper's own words (page 9: "จงหาผลลัพธ์จากการทำงานของโปรแกรม (2 คะแนน)"); EN is our translation.

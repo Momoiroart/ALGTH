@@ -2,7 +2,7 @@
 // 2565, printed in English, with no cover page. 11 questions (1-9 "find the output", 10-11 puzzles); the printed
 // points add up to 30 (2+3+3.5+3+5+5+2.5+3+1+1+1); no time limit is printed.
 // Owner decision (29 Sep 2026): treated as the official 2565 paper, so it uses the official ids:
-//   module posn-2565 = e1300000-0000-4000-8000-000000002565
+//   paper unit posn-2565 = e1300000-0000-4000-8000-000000002565 (retired in P2: the lessons sit in topic modules)
 //   lessons posn-2565-qN = f1300000-0000-4000-8000-0000256500QQ
 // The paper is English: the English prompt is the paper's own instruction ("From Problem 1 to 9, find the output of
 // the following programs.", for one program) and the Thai prompt is our labelled translation.
@@ -44,7 +44,7 @@ const q1Table: TraceTable = {
 };
 
 export const posn2565q1: TraceLesson = {
-  format: 'trace', id: 'posn-2565-q1', module: 'posn-2565', order: 13, time: 20,
+  format: 'trace', id: 'posn-2565-q1', module: 'posn-nested-loops', order: 14, time: 20,
   title: c('POSN 2565 · Question 1: find the output', 'สอวน. 2565 ข้อ 1: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2565, number: 1, points: 2,
   prompt,
@@ -180,7 +180,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2565q2: TraceLesson = {
-  format: 'trace', id: 'posn-2565-q2', module: 'posn-2565', order: 14, time: 25,
+  format: 'trace', id: 'posn-2565-q2', module: 'posn-nested-loops', order: 19, time: 25,
   title: c('POSN 2565 · Question 2: find the output', 'สอวน. 2565 ข้อ 2: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2565, number: 2, points: 3,
   prompt,
@@ -323,7 +323,7 @@ const q9Table: TraceTable = {
 };
 
 export const posn2565q9: TraceLesson = {
-  format: 'trace', id: 'posn-2565-q9', module: 'posn-2565', order: 15, time: 15,
+  format: 'trace', id: 'posn-2565-q9', module: 'posn-nested-loops', order: 11, time: 15,
   title: c('POSN 2565 · Question 9: find the output', 'สอวน. 2565 ข้อ 9: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2565, number: 9, points: 1,
   prompt,

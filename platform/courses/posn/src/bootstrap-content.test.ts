@@ -2,11 +2,15 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { POSN_CONTENT_VERSION, lessonSlugs } from './catalog.ts';
 import { traceLessons } from './lessons.ts';
+import { paperUnits } from './modules.ts';
 
-// The hosted content script (supabase/bootstrap/content.sql, boss preview B1-B4) must carry every POSN
-// lesson exactly as the local seed proves it: same ids, module, title, final teaching order, kind 'trace',
-// version and check_ids — with only the org id parameterized. trace-data.test.ts already holds the seed to
-// the compiled-C evidence, so holding the script to the seed inherits that chain.
+// The hosted content script (supabase/bootstrap/content.sql, boss preview B1-B4) must carry every POSN lesson exactly
+// as the local seed proves it: same ids, slug, title, kind 'trace', version and check_ids, with only the org id
+// parameterized. content.sql stays as it was run, with the seven paper units; P2 moved the lessons into topic modules,
+// so the seed now inserts them there, and the hosted add-on posn-topic-modules.sql gives a content.sql database the
+// seed's modules and numbers (bootstrap-topics.test.ts). Each content.sql row therefore equals its seed row except the
+// module id and sort_order. trace-data.test.ts holds the seed to the compiled-C evidence, so holding the script to the
+// seed inherits that chain.
 const root = new URL('../../../supabase/', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8').replace(/\r\n/g, '\n');
 const content = read('bootstrap/content.sql');
@@ -18,36 +22,42 @@ const metadata = JSON.parse(readFileSync(new URL('../lesson-metadata.json', impo
 const contentLines = content.split('\n');
 const seedLines = seed.split('\n');
 const reorg = (line: string) => ` ${line.replace(ORG, 'v_org')}`;
+const isTraceRow = (line: string) => line.trim().startsWith('insert into public.lessons') && line.includes(",'trace',");
+/** A lesson row with its module id and sort_order blanked: what content.sql and the seed must share. */
+const shared = (line: string) => line.replace(/'e13[01]0000-0000-4000-8000-[0-9a-f]{12}'/, "'MODULE'").replace(/,\d+,'trace',/, ",ORDER,'trace',");
+const moduleOf = (line: string) => /'(e13[01]0000-0000-4000-8000-[0-9a-f]{12})'/.exec(line)?.[1];
 
-describe('content.sql carries every POSN lesson verbatim from the seed', () => {
-  it('all 20 rows, identical to the seed with only the org parameterized, and nothing extra', () => {
-    const seedRows = seedLines.filter(line => line.startsWith('insert into public.lessons') && line.includes(",'trace',"));
+describe('content.sql carries every POSN lesson from the seed', () => {
+  it('all 20 rows: the seed’s, with only the org parameterized and the module and number as content.sql ran them; nothing extra', () => {
+    const seedRows = seedLines.filter(isTraceRow);
     expect(seedRows).toHaveLength(20);
-    for (const line of seedRows) expect(contentLines).toContain(reorg(line));
-    expect(contentLines.filter(line => line.trim().startsWith('insert into public.lessons') && line.includes(",'trace',"))).toHaveLength(20);
+    const contentRows = contentLines.filter(isTraceRow);
+    expect(contentRows).toHaveLength(20);
+    for (const line of seedRows) expect(contentRows.map(shared)).toContain(shared(reorg(line)));
   });
-  it('the course, published version and all seven paper units, identical to the seed', () => {
+  it('the course and published version identical to the seed; the seven paper units are exactly the ones P2 retires', () => {
     const course = seedLines.find(line => line.startsWith('insert into public.courses') && line.includes("'posn'"))!;
     expect(contentLines).toContain(reorg(course));
     const version = seedLines.find(line => line.startsWith('insert into public.course_versions') && line.includes(`'${POSN_CONTENT_VERSION}'`))!;
     expect(contentLines).toContain(reorg(version));
-    const units = seedLines.filter(line => line.startsWith('insert into public.modules') && line.includes("'posn-"));
-    expect(units).toHaveLength(7);
-    for (const line of units) expect(contentLines).toContain(reorg(line));
+    const units = contentLines.filter(line => line.trim().startsWith('insert into public.modules') && line.includes("'posn-"));
+    expect(units.map(line => [moduleOf(line), /'(posn-[0-9m]+)'/.exec(line)?.[1]])).toEqual(paperUnits.map(unit => [unit.id, unit.slug]));
+    // The seed no longer creates them: a fresh local database starts with the topic modules.
+    expect(seedLines.filter(line => line.startsWith('insert into public.modules') && line.includes("'e1300000-"))).toEqual([]);
   });
   for (const lesson of traceLessons) {
-    it(`${lesson.id}: final order ${lesson.order}, version and check ids pinned`, () => {
+    it(`${lesson.id}: in a paper unit in content.sql, with its version, check ids and title`, () => {
       const meta = metadata.find(row => row.id === lesson.id)!;
-      const row = contentLines.find(line => line.trim().startsWith('insert into public.lessons') && line.includes(`'${lesson.id}','{`))!;
+      const row = contentLines.find(line => isTraceRow(line) && line.includes(`'${lesson.id}','{`))!;
       expect(row, lesson.id).toBeDefined();
       expect(row).toContain(`'${JSON.stringify(meta.checkIds)}'`);
       expect(row).toContain(`'${meta.contentVersion}'`);
       expect(row).toContain(JSON.stringify(lesson.title));
-      expect(Number(row.match(new RegExp(`,(\\d+),'trace',\\d+,'${meta.contentVersion}'`))?.[1])).toBe(lesson.order);
+      expect(paperUnits.map(unit => unit.id)).toContain(moduleOf(row));
       expect(lessonSlugs.has(lesson.id)).toBe(true);
     });
   }
-  it('a fresh database needs no renumbering: the script has no update statement', () => {
+  it('content.sql moves nothing itself: it has no update statement (the P2 add-on does the moving)', () => {
     expect(content).not.toMatch(/update public\.lessons/);
   });
 });

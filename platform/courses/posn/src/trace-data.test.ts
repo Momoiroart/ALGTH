@@ -6,6 +6,7 @@ import { conditionProblems } from './conditions.ts';
 import { narrationCopy, traceCopy } from './copy.ts';
 import { loopEnd } from './jumps.ts';
 import { traceLessons } from './lessons.ts';
+import { posnModules } from './modules.ts';
 import { narrate } from './narrate.ts';
 import { deriveRounds, fill, lessonLines, lines, MAX_TRACE_BYTES, MAX_TRACE_STEPS, outputChecks, states, traceFacts } from './trace-core.ts';
 import type { CompiledTrace, Copy, TraceLesson } from './types.ts';
@@ -14,7 +15,7 @@ import type { CompiledTrace, Copy, TraceLesson } from './types.ts';
 // trace JSON from the committed MSVC evidence and checks every id and text against it.
 const root = new URL('../', import.meta.url);
 const read = (path: string) => lf(readFileSync(new URL(path, root), 'utf8'));
-const metadata = JSON.parse(read('lesson-metadata.json')) as { id: string; courseId: string; title: Copy; contentVersion: string; checkIds: string[] }[];
+const metadata = JSON.parse(read('lesson-metadata.json')) as { id: string; courseId: string; module: string; order: number; title: Copy; contentVersion: string; checkIds: string[] }[];
 const seed = read('../../supabase/seed/20_learning.sql');
 const THAI = /[฀-๿]/;
 const loaded: { lesson: TraceLesson; trace: CompiledTrace }[] = [];
@@ -75,12 +76,17 @@ for (const lesson of traceLessons) {
       expect(row).toContain(JSON.stringify(lesson.title));
       expect(seed).toMatch(new RegExp(`insert into public\\.course_versions\\([^)]*\\) values\\('[^']*','[^']*','[^']*','${meta.contentVersion}',true\\)`));
     });
-    it('the seed row’s sort_order and any teaching-order UPDATE row for it equal lesson.order', () => {
+    it('the seed row’s module and sort_order, its row in the P2 move, and lesson-metadata.json equal lesson.module and lesson.order', () => {
+      const module = posnModules.find(entry => entry.slug === lesson.module)!;
+      expect(module, lesson.module).toBeDefined();
+      expect([meta.module, meta.order]).toEqual([lesson.module, lesson.order]);
       const row = seed.split('\n').find(line => line.startsWith('insert into public.lessons') && line.includes(`,'${lesson.id}',`))!;
+      expect(row).toContain(`'d1000000-0000-4000-8000-000000000003','${module.id}','${lesson.id}',`);
       expect(Number(row.match(new RegExp(`,(\\d+),'trace',\\d+,'${meta.contentVersion}'`))?.[1])).toBe(lesson.order);
-      // The idempotent UPDATE at the end of the batch-2 block runs on every seed: a stale number there would silently
-      // undo a later renumbering of the inserts.
-      for (const match of seed.matchAll(new RegExp(`'${lesson.id}',(\\d+)\\)`, 'g'))) expect(Number(match[1])).toBe(lesson.order);
+      // The idempotent P2 move runs on every seed: a stale module or number there would silently undo a later change
+      // of the inserts.
+      const moves = [...seed.matchAll(new RegExp(`'${lesson.id}','([0-9a-f-]+)'::uuid,(\\d+)\\)`, 'g'))];
+      expect(moves.map(match => [match[1], Number(match[2])])).toEqual([[module.id, lesson.order]]);
     });
     it('slug is in the catalog', () => expect(lessonSlugs.has(lesson.id)).toBe(true));
     it('never shows a known wrong answer, and every worked number is filled from the trace', () => {

@@ -1,0 +1,76 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { items, topics, type Topic } from './coverage.ts';
+import { moduleItems } from './coverage-doc.ts';
+import { traceLessons } from './lessons.ts';
+import { paperUnits, posnModules } from './modules.ts';
+
+// POSN P2 (2 Oct 2026): the course's units are topic modules. The teaching order is the P1 ledger's module lineup, so
+// it is derived here from coverage.ts, never typed twice; the seed must agree row for row.
+const seed = readFileSync(new URL('../../../supabase/seed/20_learning.sql', import.meta.url), 'utf8').replace(/\r\n/g, '\n').split('\n');
+const COURSE = 'd1000000-0000-4000-8000-000000000003';
+const THAI = /[฀-๿]/;
+
+describe('POSN topic modules', () => {
+  it('follow the scheme: id e1310000-…-00000000000N and sort_order 100 + 10 × N for topic N, named after the topic in both languages', () => {
+    expect(posnModules.map(module => module.topic)).toEqual([...posnModules.map(module => module.topic)].sort((a, b) => a - b));
+    expect(new Set(posnModules.map(module => module.slug)).size).toBe(posnModules.length);
+    for (const module of posnModules) {
+      expect(module.id).toBe(`e1310000-0000-4000-8000-00000000000${module.topic}`);
+      expect(module.sortOrder).toBe(100 + 10 * module.topic);
+      expect(module.slug).toMatch(/^posn-[a-z-]+$/);
+      expect(module.title.en).toBe(`POSN · ${topics[module.topic - 1]}`);
+      expect(module.title.th).toMatch(/^สอวน\. · /);
+      expect(module.title.th).toMatch(THAI);
+    }
+  });
+  it('sort after every Luau unit, so the course map still shows Luau’s units first', () => {
+    const luau = seed.filter(line => line.startsWith('insert into public.modules') && line.includes("'luau-module-")).map(line => Number(/,(\d+)\) on conflict/.exec(line)?.[1]));
+    expect(luau.length).toBeGreaterThan(0);
+    expect(Math.max(...luau)).toBeLessThan(Math.min(...posnModules.map(module => module.sortOrder)));
+  });
+  it('every lesson sits in the module of its ledger topic, and every module has a lesson', () => {
+    for (const lesson of traceLessons) {
+      const item = items.find(entry => entry.lesson === lesson.id)!;
+      expect(item, lesson.id).toBeDefined();
+      expect(posnModules.find(module => module.slug === lesson.module)?.topic, lesson.id).toBe(item.topic);
+    }
+    for (const module of posnModules) expect(traceLessons.some(lesson => lesson.module === module.slug), module.slug).toBe(true);
+  });
+  it('the teaching order is the ledger’s lineup: module by module, each easy to hard', () => {
+    const lineup = topics.flatMap((_, i) => [...moduleItems((i + 1) as Topic, 'read'), ...moduleItems((i + 1) as Topic, 'write')])
+      .filter(item => item.review === 'shipped').map(item => item.lesson);
+    expect(traceLessons.map(lesson => lesson.id)).toEqual(lineup);
+    expect(traceLessons.map(lesson => lesson.order)).toEqual(traceLessons.map((_, i) => i + 1));
+  });
+  it('the paper units are retired for good: no lesson or module uses their ids or slugs again', () => {
+    expect(paperUnits).toHaveLength(7);
+    for (const unit of paperUnits) {
+      expect(posnModules.map(module => module.id)).not.toContain(unit.id);
+      expect(posnModules.map(module => module.slug)).not.toContain(unit.slug);
+      expect(traceLessons.map(lesson => lesson.module)).not.toContain(unit.slug);
+    }
+  });
+});
+
+describe('the seed (supabase/seed/20_learning.sql)', () => {
+  it('inserts exactly these modules for POSN, and no paper unit', () => {
+    const rows = seed.filter(line => line.startsWith('insert into public.modules') && line.includes(`'${COURSE}'`));
+    expect(rows).toEqual(posnModules.map(module =>
+      `insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('${module.id}','11111111-1111-4111-8111-111111111111','${COURSE}','${module.slug}','${JSON.stringify(module.title)}',${module.sortOrder}) on conflict do nothing;`));
+  });
+  it('its P2 move lists every lesson once, in teaching order, with its module and number; then the empty paper units go', () => {
+    const at = seed.indexOf('update public.lessons set module_id=v.module_id, sort_order=v.sort_order from (values');
+    const moves = seed.slice(at + 1, at + 1 + traceLessons.length).map(line => /^ {2}\('(f1300000-[^']+)'::uuid,'([^']+)','([^']+)'::uuid,(\d+)\),?$/.exec(line));
+    expect(moves.every(Boolean)).toBe(true);
+    expect(moves.map(match => [match![2], match![3], Number(match![4])])).toEqual(
+      traceLessons.map(lesson => [lesson.id, posnModules.find(module => module.slug === lesson.module)!.id, lesson.order]));
+    // Each move names the lesson's own id, as its insert row does.
+    for (const match of moves) expect(seed.some(line => line.startsWith(`insert into public.lessons(`) && line.includes(`values('${match![1]}',`) && line.includes(`,'${match![2]}',`))).toBe(true);
+    expect(seed[at + 1 + traceLessons.length]).toBe(') as v(id,slug,module_id,sort_order) where lessons.id=v.id and lessons.slug=v.slug and (lessons.module_id<>v.module_id or lessons.sort_order<>v.sort_order);');
+    const del = seed.indexOf(`delete from public.modules m where m.course_id='${COURSE}' and m.id in (`);
+    expect(del).toBe(at + 2 + traceLessons.length);
+    expect(seed.slice(del + 1, del + 1 + paperUnits.length)).toEqual(paperUnits.map((unit, i) => `  '${unit.id}'${i < paperUnits.length - 1 ? ',' : ''}`));
+    expect(seed[del + 1 + paperUnits.length]).toBe(') and not exists (select 1 from public.lessons l where l.module_id=m.id);');
+  });
+});

@@ -33,6 +33,49 @@ select (select count(*) from public.courses) courses, (select count(*) from publ
 
 Expected: `2 | 2 | 12 | 38 | 30 | 10 | 3`.
 
+## 1b. POSN topic modules (P2): after `content.sql`, or at the next preview update
+
+`content.sql` loads the 20 POSN lessons in seven paper units (one per exam year). P2 (2 Oct) regroups them into topic
+modules, each easy to hard: **Loops** (9), **Nested loops and patterns** (10) and **Arrays and strings** (1). On a
+preview that already has content, the student map changes as soon as this runs, because the app reads the units from
+the database. Run it only when the Owner updates the preview.
+
+In the SQL editor, as ONE run: the same `preview` line first, then the whole of
+`platform/supabase/bootstrap/posn-topic-modules.sql` pasted below it.
+
+What it does:
+- adds the three topic modules
+- moves the 20 lessons into them, in the new order
+- deletes the paper units once they are empty
+
+Lesson ids and the content version stay, so lesson access, saved work and progress are kept.
+
+It refuses:
+- a run without the `preview` line
+- a database that is not exactly one school with its settings
+- a database marked real-data or production
+- POSN content other than `content.sql`'s 20 lessons
+
+Nothing is printed, and it is safe to run again.
+
+Check (paste only the rows back):
+
+```sql
+select m.slug, count(l.id) lessons, min(l.sort_order) first, max(l.sort_order) last
+from public.modules m join public.courses c on c.id = m.course_id left join public.lessons l on l.module_id = m.id
+where c.slug = 'posn' group by m.slug, m.sort_order order by m.sort_order;
+```
+
+Expected rows, and no others:
+
+| slug | lessons | first | last |
+|---|---|---|---|
+| posn-loops | 9 | 1 | 9 |
+| posn-nested-loops | 10 | 10 | 19 |
+| posn-arrays-strings | 1 | 20 | 20 |
+
+The section 1 check then shows 8 modules instead of 12.
+
 ## 2. The demo class — in the app, as the admin (GPT's runbook)
 
 Follow GPT's accounts guide, section 2 steps 3–4: the class `preview01 · Luau + POSN` with **Code** `preview01` and
