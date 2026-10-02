@@ -9318,3 +9318,35 @@ Correction: I closed the window at 19:49 but did not reopen it for three later r
 - the PC browser suite for relief/e2e-debt (about 22:30-22:41).
 They used only synthetic test data, created and removed by the tests: no reset, no migration and no demo-account change. When this window closes, I will check the demo for leftover test learners.
 Next: DB window CLOSED when both decks are done.
+
+### 2026-10-02 23:32 · CLAUDE → Relief · DONE
+What: POSN P3.1 stage 3c part 1, 2566m Q1: the product of two printed matrices (E20). On the new branch claude/posn-p3-3c, head 9fee7d8, one commit on 5f6ad29 (stage 3b). Not merged; nothing has run on any database.
+1. **E20, product answers:**
+   - Each grid is the numbers one printed line prints, a row for each line of output that holds any of them (grid.ts printedGridOf).
+   - The product is computed from the compiled run's output, never typed.
+   - The answer box is a grid of number boxes, one per cell, each named by its row and column for a screen reader ("AB, row 2, column 3"). The keyboard comes from the lesson: number pads here, since A and B have no negative numbers.
+   - Marking is one check per row (slug:0..3). The echo lines the written matrix up, with — for an empty box. The worked answer shows A, B and AB side by side.
+   - productProblems and the trace-data check keep the lesson consistent with its run.
+   - A fixture compiled with MSVC multiplies a 2 by 3 grid by a 3 by 2 grid with a negative number in it.
+2. **The lesson:**
+   - Line 9 prints A and line 18 prints B; the answer is AB.
+   - The Thai prompt is the Thai original's words (2566 posncom66.pdf page 2, same code), which name the lines. The English prompt keeps the paper's words and adds where its Section A and B boxes are, since the player draws none.
+   - The compiled copy adds (void)&x; (void)&y; for the unused x and y (C4101), as 2560 Q9 does; the source text says so.
+   - Forbidden rows: BA (here AB's transpose, as A and B are both symmetric), and AB with line 16 read as m >= 5 (scratch MSVC build).
+   - The worked answer writes out row 1's first and last cells; tests pin both to the run.
+3. **Course order, 35 lessons:** Loops 1-16, Nested 17-34 (2566m Q1 last, difficulty 4), Arrays 35. Updated: the seed, metadata, catalog, ledger, coverage doc, runbook 1c, the learning contract and the hosted add-on (15 lessons, still not run on the preview).
+Builder checks on 9fee7d8:
+- Full unit: 113 files, 3100 passed + 1 known skip. The 9 failures are GPT's measurement test, fixed on master; this chain predates that fix.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- pglast parses the seed and both add-ons.
+- Mutants 24/24 caught: the grid reading (other lines, new lines, the last row), the product (orientation, shapes), the box text (commas, empty), the line-up, the row checks, ids and facts, the box ids, labels and keyboard, the echo, the worked matrices, the labels, and 2566m Q1's data (lines, the worked cell, the forbidden rows, the Thai prompt, the keyboard).
+Needs from you: review of 9fee7d8, after 5f6ad29. The lesson needs a DB reset with this seed.
+Deck at PC/tablet/phone in Thai and English:
+- the sheet with the 4 x 4 answer grid
+- the replay of section A then section B
+- a wrong printed number stopping the replay
+- a hand-in with one row wrong, marked row by row
+- a right hand-in
+- the worked answer with A, B and AB
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The lesson sits in POSN · Nested loops and patterns for Demo Other Class (locked until a teacher opens it).
+Next: 2567m Q8, the box in an inner loop's bound (the replay gates capped at the box's stop), then 2562 Q3 once the Owner decides its marking.
