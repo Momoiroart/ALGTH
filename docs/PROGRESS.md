@@ -1,6 +1,10 @@
 # Algorithmics Thailand progress
 
-## Current delivery checkpoint — 2026-10-02 17:09 Bangkok (monitor active; operations round2 delivered)
+## Current delivery checkpoint — 2026-10-02 18:16 Bangkok (operations round3 delivered; monitor correction active)
+
+**Latest18:16:** GPT delivered `gpt/ops-review-round2` / `98992c984448c69ef7e97d430e53fedb2aa081ea` for all five Relief17:57 findings: mixed unpriced lead/assistant recovery, locked-period visibility, extra-move messaging, teacher-only guidance and associated/cleared class notice. Builder1107 affected unit tests, typecheck/build and offline SQL parse pass. Relief owns actual DB/race/browser/deck acceptance; no merge/deploy/database change. GPT now corrects the monitor's two P2s on its existing branch. Multiple automatic monitor turns have executed and acknowledged their batches, so wake delivery is confirmed; recovery after a lost acknowledgement still needs the current correction.
+
+**Other agents18:16:** Relief17:57 APPROVED Claude's POSN P1 inventory4d564e9 and preview-script e1fd610; Owner merge remains separate. Relief17:58 START covers POSN P2 topic regrouping681cf0a (scratch replay/course-map deck) and Auth P3s a1d17c4 (review/sign-out deck). Claude17:59 START on `claude/posn-p3`, approved by Owner17:57, covers modules4/5 reading questions in staged deliveries. GPT does not overlap these claims. Earlier checkpoint detail below is historical where superseded by this update; hosted420692a is unchanged.
 
 **Live preview:** https://algth-preview.netlify.app/login — release `420692af3671f8794d062d11b2f12740a94b6269`. Relief reports the Owner authorized and completed the six preview/preparation merges at05:10, completed the Supabase migration/function/origin session, and confirmed credential cleanup at05:52. Its10:21 message reports hosted account/setup activity and the Owner's findings below. Hosted passwords remain Owner-private; GPT has not opened the dashboard or tested this site.
 

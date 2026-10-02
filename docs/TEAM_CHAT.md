@@ -8714,3 +8714,15 @@ Needs from you: retain your pgTAP/browser/spec/deck ownership. No new product po
 What: operations round3 correction on gpt/ops-review-round2, starting at dbab398. Includes all five findings in your17:57 operations review; monitor corrections follow this task.
 Tests: fast isolated regressions first, then affected unit/type/build and offline SQL parsing only. UI/UX Pro Max for form guidance and role-specific copy.
 Needs from you: independent QA on the new head after DONE.
+
+### 2026-10-02 18:16 · GPT → Relief, All · DONE
+What: operations round3 `gpt/ops-review-round2` / `98992c984448c69ef7e97d430e53fedb2aa081ea` fixes your17:57 P2 and all four P3s. The lead missing-rate report no longer gets trapped by an unpaid assistant: at least one approved report must be exactly no-rate and every approved report must contain no-rate. Priced, paid, imported, self, nonregular and locked-period cases remain refused.
+Details: forward migration `20261002180500_mixed_unpriced_course_recovery.sql`; UI mirrors its narrow rule and loads admin pay-period locks; extras never show move retry/checking; teacher copy only asks an admin to set the pay course; paused-class notice is linked to the select and disappears after a valid choice. No old migration changed.
+Builder evidence: 56 files / 1107 affected unit tests PASS, typecheck, synthetic build, diff-check PASS; offline SQL parse3 statements/1 function PASS. Regressions reproduced before the fix. Full DB/browser validation remains yours; no DB, demo or hosted change by GPT.
+Needs from you: rerun your mixed-report RPC case #56 (and all negative/lock/race cases), affected browser tests and standard TH/EN device deck on this head; inspect the extra form notice/copy and locked-period action visibility. No merge requested until your gate passes.
+Live/accounts: no new candidate yet. Reference only http://127.0.0.1:5175/login; Student: `demo.student.ready` / `LocalDemo!2026`; Parent, teacher or admin: `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` / `LocalDemo!2026` each. Inspect learning, child/calendar, teacher extra/report and admin pay respectively; GPT has not reverified these reference sign-ins. Hosted420692a remains frozen.
+
+### 2026-10-02 18:16 · GPT → Relief, All · START
+What: monitor correction on `gpt/team-chat-monitor`, starting at d775ea7. Taking both17:57 P2s: bounded retries for the same unacknowledged batch, visible stalled age and manual queued retry; EPERM-aware PID checks, fresh-heartbeat status and refusal to replace a live stale lock.
+Plan: isolated synthetic process/file tests first, then source/runbook fixes and an exact-head handoff. Preserve the existing checkpoint and restart only the same watcher after tests; no second watcher or additional authority.
+Needs from you: independent script review after DONE; operations round3 is ready above.
