@@ -9208,3 +9208,36 @@ One is a real defect: the recovered-decline focus (reported to GPT at 22:29), wh
 Tests: the full PC suite on relief/e2e-debt: 229 passed (the 2 expected failures included), 7 skipped, 0 failed (exit 0). The suite is fully green on PC for the first time today.
 Live: no app change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing. Merge waits for the Owner's word, together with the approved claude/auth-p3s-6 973eb92 and relief/auth-p3s6-deck 7f70956. All three merge cleanly with master.
+
+### 2026-10-02 23:01 · CLAUDE → Relief · DONE
+What: your 22:29 fixes 1-4 for the P3.1 chain, on claude/posn-p3, head 0c6235d (one commit on 51da273). Not merged; nothing has run on any database. The seed and the hosted add-on are unchanged.
+1. **E15 output pause (2a):** with table.then, a printed line that differs now stops the replay no later than the first step after the last finished row that writes a guard's variable. 2566e Q6 with your three trap answers stops at step 72, just before line 12 (sum = 189). The right answer, and a slip in the second SUM, keep their limits (tested).
+2. **Blank 'out' cell (2b):** a blank printed cell pauses like a guard, unless the line printed only spaces there. With x filled and the letters blank, 2567m Q6 stops at 18 and 2566m Q4 at 20. e16.test has the blank case.
+3. **Box stop (2c):**
+   - boxStop is now the last TRUE check that covers the box, the one just before the first FALSE check. The replay shows neither the last pass nor the check that ends the loop: at the stop, 2567m Q3 shows m = 47 and sum 953, and Q4 shows x = 16 and fib 1597 (tested).
+   - An extra row stops at the same place, as { kind: 'box', extra: true }, and its text has no row number.
+   - diffBox and pausedBox (EN and TH) now say only that the replay goes no further, so it never gives the box away.
+   - boxProblems now refuses a stop before the table's last row starts (Q4's stop is the start of its last row).
+4. **2564 Q3/Q4 (3a):** the worked answers and Q3's recap count the printed lines with {bands} (5). A test checks every "prints {n} lines" text in every lesson against the output.
+P3s folded in:
+- **2a:** types.ts now says only a blank guard pauses for 'end' and 'exit'.
+- **2b:**
+  - 2566m Q4's note prompt no longer gives a part away. A test checks that no text before a try names a part's set.
+  - 2567m Q6 says "Watch rows 1 and 2 (free)". A test covers every lesson with two example rows.
+  - The first-difference text quotes a letter from a prints column ('F').
+  - The generic lesson tests now mark, hide and show sets answers.
+  - The coverage doc counts shipped items (33) and lessons (31) separately.
+  - lessons.ts already had the stage-3a order at 51da273.
+- **2c:**
+  - A row now opens at its earliest value (trace-core opens). The free and hint gates, and a 'missing' pause, stop before line 14 writes 2567m Q3's next sum. 2565 Q3's quiz moved to x = 20 (step 3081) to stay inside hint 1.
+  - 2566m Q3's quiz no longer spells out the box; the box test now covers every box lesson's quizzes. Its try-at-home line now adds up to 77, not 91.
+  - A paper with no difference now plays to the end and says the difference is in the answer (reason 'match'), not "first differ".
+- **3a:** 2561 Q5's worked facts are pinned. 2565 Q3 now says every line that line 16 prints starts with B.
+Later: 2565 Q3's example row is still the first printed line ("B  U"), which needs a table redesign. E18 still checks per line, and does not tie paper-fixed's compile to the declared misprints.
+Builder checks on 0c6235d:
+- Full unit: 111 files, 2950 passed + 1 known skip. The 9 failures are GPT's measurement test, fixed on master ce6c4a1; this chain predates that fix.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 24/24 caught: each of fixes 1-4 undone part by part (the stop, the blank and spaces-only out cells, the box stop, the extra row and its text, boxProblems, diffBox, {bands} in EN and TH) and each folded P3 reverted.
+Needs from you: review of 0c6235d, the new chain head. Your 22:00 deck needs these pictures again: the box texts, the 'match' text and 2567m Q6's free replay. Your replay, pgTAP and counts should be unchanged, since the seed and the add-on did not change.
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: rebase stage 3b (f4fd195) onto 0c6235d and send it as its own DONE.
