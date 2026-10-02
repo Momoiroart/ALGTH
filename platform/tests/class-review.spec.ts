@@ -2,6 +2,8 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { routeKeyset } from './support/keyset-mock';
+import { workflowEn } from '../apps/web/src/i18n/workflow.en';
+import { workflowTh } from '../apps/web/src/i18n/workflow.th';
 
 const org = '11111111-1111-4111-8111-111111111111';
 const teacher = '00000000-0000-4000-8000-000000000002';
@@ -126,7 +128,8 @@ for (const locale of ['en', 'th'] as const) {
     await login(page, 'demo.admin.a@example.test', locale);
     const state = { pending: true, confirmations: 0 };
     const blocked = await interceptOperations(page, state);
-    await page.goto('/admin/classes');
+    // Since the class browser (R9) the page opens on the overview; the class link opens this class.
+    await page.goto(`/admin/classes?class=${classId}`);
     await expect(page.getByRole('heading', { name: className })).toBeVisible();
     const review = page.locator('.ops-class-review');
     await expect(review).toContainText(copy[locale].pending);
@@ -134,8 +137,8 @@ for (const locale of ['en', 'th'] as const) {
     const confirm = review.getByRole('button', { name: copy[locale].confirm });
     await expect(confirm).toBeEnabled();
     await expect(confirm).toHaveClass('primary');
-    await page.locator('details.ops-panel').filter({ hasText: locale === 'en' ? 'Teacher and student assignments' : 'มอบหมายครูและนักเรียน' }).locator('summary').click();
-    await expect(page.getByLabel(copy[locale].add)).toBeVisible();
+    await page.locator('details.ops-panel').filter({ has: page.locator(':scope > summary', { hasText: new RegExp(`^${locale === 'en' ? 'Teacher and student assignments' : 'มอบหมายครูและนักเรียน'}$`) }) }).locator(':scope > summary').click();
+    await expect(page.getByLabel((locale === 'en' ? workflowEn : workflowTh).addStudent)).toBeVisible();
     await expect(page.locator('textarea[name="students"]')).toHaveCount(1);
     await capture(page, info, '32-admin-confirm', locale);
     await info.attach('pending-class-actions', { body: JSON.stringify({
@@ -145,7 +148,7 @@ for (const locale of ['en', 'th'] as const) {
     await confirm.click();
     await expect(page.locator('.ops-message')).toHaveText(copy[locale].confirmed);
     await expect(review).toHaveCount(0);
-    await expect(page.locator('.ops-badge')).not.toContainText(copy[locale].pending);
+    await expect(page.locator('.ops-badge').filter({ hasText: copy[locale].pending })).toHaveCount(0);
     await capture(page, info, '33-confirmed', locale);
     expect(state.confirmations).toBe(1);
     expect(blocked).toEqual([]);
