@@ -4,7 +4,7 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { buildLessons, splitClasses, type ClassRow, type CourseMap, type MapRow, type ProgressRow } from './courseMapModel';
 
-export { countLessons, finishedLessons, learnsElsewhere, nextLesson, upcomingPath, type CourseMap, type LessonState, type MapLesson } from './courseMapModel';
+export { countLessons, finishNext, finishScope, finishedLessons, freshMap, learnsElsewhere, lessonLink, mapLink, nextLesson, upcomingPath, type CourseMap, type FinishNext, type LessonState, type MapLesson } from './courseMapModel';
 
 type Client = Pick<SupabaseClient, 'from'>;
 /** The student's classes, active or paused (a paused class keeps its lessons), split by where they learn: `here` feeds
@@ -20,9 +20,10 @@ export async function courseMapClasses(client: Client) {
   return { error: null, ...splitClasses(result.data as ClassRow[]) };
 }
 
-export function useCourseMap() {
+/** enabled false holds the query until a page needs it (the lesson page asks only once a lesson is finished). */
+export function useCourseMap({ enabled = true }: { enabled?: boolean } = {}) {
   const auth = useAuth();
-  return useQuery({ queryKey: ['student-lessons', auth.session?.user.id], enabled: !!auth.profile,
+  return useQuery({ queryKey: ['student-lessons', auth.session?.user.id], enabled: !!auth.profile && enabled,
     queryFn: async (): Promise<CourseMap> => {
       const client = await getSupabaseClient();
       const [map, courses, modules, classes, classCourses, progress] = await Promise.all([

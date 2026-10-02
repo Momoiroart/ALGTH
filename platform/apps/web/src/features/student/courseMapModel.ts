@@ -76,6 +76,55 @@ export function nextLesson(lessons: MapLesson[]) {
   return lessons.find(lesson => lesson.state === 'current') ?? lessons.find(lesson => lesson.state === 'ready');
 }
 
+/** What the finish banner offers (the Owner's finding on the preview, 2 Oct; Relief's 10:46 request). */
+export type FinishNext = { kind: 'next'; lesson: MapLesson } | { kind: 'waiting' } | { kind: 'allDone' } | { kind: 'unknown' };
+/**
+ * After a lesson is finished: in that lesson's course, the first open, unfinished lesson after it in course order (unit
+ * order, then lesson order); if none follows, the first such lesson before it (one that was skipped). With none open:
+ * 'waiting' while a lesson of the course is still locked, and 'allDone' only when every lesson of the course on the map
+ * is finished. Locked lessons are never offered, and the map only holds lessons this build can play. 'unknown' when the
+ * map is not there or does not hold the finished lesson: the banner then offers no next step of its own, rather than a
+ * wrong one.
+ */
+export function finishNext(lessons: MapLesson[] | undefined, finishedId: string): FinishNext {
+  const at = lessons ? lessons.findIndex(lesson => lesson.id === finishedId) : -1;
+  if (!lessons || at < 0) return { kind: 'unknown' };
+  const courseId = lessons[at]!.courseId;
+  const open = (lesson: MapLesson) => lesson.courseId === courseId && lesson.id !== finishedId && (lesson.state === 'current' || lesson.state === 'ready');
+  const lesson = lessons.slice(at + 1).find(open) ?? lessons.slice(0, at).find(open);
+  if (lesson) return { kind: 'next', lesson };
+  return lessons.some(other => other.courseId === courseId && other.state === 'locked') ? { kind: 'waiting' } : { kind: 'allDone' };
+}
+
+/**
+ * The course map the next step may use: none while it loads or after a failed load and, after a finish on this visit
+ * (finishedAt: when complete_lesson answered), only a map loaded since then, never the map from before the finish.
+ * >= because a coarse browser clock can stamp the finish and the next load in the same tick.
+ */
+export function freshMap<T>(query: { data?: T; isFetching: boolean; isError: boolean; dataUpdatedAt: number }, finishedAt = 0) {
+  return !query.isFetching && !query.isError && query.dataUpdatedAt >= finishedAt ? query.data : undefined;
+}
+
+/**
+ * The lessons the finish banner looks in: the class picked on the course map (?class=), when it is one of the student's
+ * classes here and holds the finished lesson; otherwise every class together, as the map shows by default. classId is
+ * the class the banner's links keep ('' for every class).
+ */
+export function finishScope(map: Pick<CourseMap, 'lessons' | 'byClass'>, classId: string, finishedId: string) {
+  const own = classId ? map.byClass.get(classId) : undefined;
+  return own?.some(lesson => lesson.id === finishedId) ? { lessons: own, classId } : { lessons: map.lessons, classId: '' };
+}
+
+/** Links that keep the class picked on the course map, so a lesson's next step stays in that class. */
+export const lessonLink = (lessonId: string, classId = '') => `/learn/lesson/${lessonId}${classId ? `?class=${encodeURIComponent(classId)}` : ''}`;
+export function mapLink(classId = '', unit = '') {
+  const query = new URLSearchParams();
+  if (unit) query.set('unit', unit);
+  if (classId) query.set('class', classId);
+  const text = query.toString();
+  return text ? `/learn/courses?${text}` : '/learn/courses';
+}
+
 /** The next few lessons in course order, starting with the one "Keep building" opens. */
 export function upcomingPath(lessons: MapLesson[], size = 5) {
   const next = nextLesson(lessons); if (!next) return [];

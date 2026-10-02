@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/backend-client';
@@ -7,7 +7,8 @@ import { registerPendingSave } from '../../lib/pending-saves';
 import { useAuth } from '../auth/AuthProvider';
 import { DataState } from './StudentHome';
 import { useStudentCopy } from './copy';
-import { LessonCelebration, type Award } from './LessonCelebration';
+import { LessonCelebration, LessonFinished, type Award } from './LessonCelebration';
+import { finishNext, finishScope, freshMap, mapLink, useCourseMap } from './courseMap';
 import { players, type Evidence, type PlayerModule } from './players';
 
 type Progress = { draft_code: string; hints_used: number; answer_revealed: boolean; attempts: number; status: 'started'|'completed'; content_version: string; updated_at: string };
@@ -35,13 +36,22 @@ export default function LessonPage() {
   return <SavedLesson key={`${auth.session!.user.id}:${lessonId}`} saved={query.data} lesson={source} Player={player.data.Player}/>;
 }
 function SavedLesson({ saved, lesson, Player }: { saved: SavedState; lesson: NonNullable<ReturnType<PlayerModule['find']>>; Player: PlayerModule['Player'] }) {
-  const auth = useAuth(); const t = useStudentCopy(); const queries = useQueryClient();
+  const auth = useAuth(); const t = useStudentCopy(); const queries = useQueryClient(); const [params] = useSearchParams();
   const draftKey = `algorithmics.draft.${auth.session!.user.id}.${saved.id}`;
   const [initialCode] = useState(() => {
     try { const local = JSON.parse(localStorage.getItem(draftKey) || 'null'); if (local?.version === saved.content_version && typeof local.code === 'string' && local.code.length <= 20000) return local.code as string; } catch { /* Server draft remains available. */ }
     return saved.progress?.content_version === saved.content_version ? saved.progress.draft_code : lesson.starter;
   });
   const [note, setNote] = useState(saved.note); const [saving, setSaving] = useState(false); const [error, setError] = useState(false); const [award, setAward] = useState<Award|null>(null);
+  // The next step after a finished lesson needs the course map, asked for only once the lesson is finished: on this
+  // visit (doneAt: when complete_lesson answered) or before it (finishedAs). freshMap holds it back until it is settled.
+  const [doneAt, setDoneAt] = useState(0);
+  const finishedAs = saved.progress?.status === 'completed' ? (saved.progress.answer_revealed ? 'completed' : 'mastered') : null;
+  const map = useCourseMap({ enabled: !!award || !!finishedAs });
+  const picked = params.get('class') ?? '';
+  const fresh = freshMap(map, award ? doneAt : 0);
+  const scope = fresh ? finishScope(fresh, picked, saved.id) : { lessons: undefined, classId: '' };
+  const next = finishNext(scope.lessons, saved.id);
   const draftTimer = useRef<ReturnType<typeof setTimeout>|undefined>(undefined); const noteTimer = useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const queue = useRef<Promise<unknown>>(Promise.resolve()); const mounted = useRef(true); const lastCode = useRef(initialCode);
   // Edits typed but not yet sent. They are sent after a short pause, and immediately when the
@@ -109,9 +119,9 @@ function SavedLesson({ saved, lesson, Player }: { saved: SavedState; lesson: Non
   };
   const complete = async(evidence:Evidence) => {
     const response=await enqueue(()=>rpc('complete_lesson',{p_lesson_id:saved.id,p_result:result(evidence)})) as Award;
-    if(mounted.current)setAward(response);
-    await queries.invalidateQueries({queryKey:['student-summary',auth.session?.user.id]});
-    await queries.invalidateQueries({queryKey:['student-lessons',auth.session?.user.id]});
+    if(mounted.current){setDoneAt(Date.now());setAward(response);}
+    const user=auth.session?.user.id;
+    await Promise.all([queries.invalidateQueries({queryKey:['student-summary',user]}),queries.invalidateQueries({queryKey:['student-lessons',user]})]);
   };
-  return <div className="lesson-page"><header className="lesson-header"><Link to="/learn/courses"><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{award&&<LessonCelebration award={award} t={t} name={auth.profile?.display_name}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete}/></div>;
+  return <div className="lesson-page"><header className="lesson-header"><Link to={mapLink(picked)}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} next={next} classId={scope.classId}/> : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={scope.classId}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete}/></div>;
 }
