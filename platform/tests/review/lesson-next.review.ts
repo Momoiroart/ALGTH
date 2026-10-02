@@ -118,18 +118,11 @@ for (const locale of ['en', 'th'] as const) {
     const banner = page.locator('.lesson-celebration');
     await expect(banner).toBeVisible({ timeout: 90_000 });
     await expect(banner.locator('a.lesson-next')).toHaveText(next, { timeout: 30_000 });
-    await top(page);
-    await shot(page, info, locale, '04-luau-pass-banner', 'Luau lesson 1 passed: the banner with Next lesson',
-      `Location: Luau lesson 1 "Find the missing platform", the fixed code run once. Expected: the banner with the praise, the XP and level, then “${next}” (filled) and “${world}”. Evidence scope: local demo backend, synthetic learner.`);
-    if (info.project.name !== 'desktop') {
-      const outputTab = page.locator('.luau-tabs button').nth(3);
-      if (await outputTab.isVisible()) await outputTab.click();
-    }
-    const outputNext = page.locator('.luau-output .lesson-next-step a.lesson-next');
-    await expect(outputNext).toHaveText(next);
-    await outputNext.scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '05-luau-output-next', 'Luau: the next step under the passing run',
-      `Location: the Output area (on tablet and phone, its tab). Expected: under the run that passed, the same “${next}” and “${world}”. Evidence scope: local demo backend.`);
+    // Round 2 (a8946bd): Luau keeps the step in the banner only; its one-screen layout keeps the banner in view.
+    await expect(page.locator('.luau-output .lesson-next-step')).toHaveCount(0);
+    expect(await inView(banner.locator('a.lesson-next')), 'the banner’s Next is on screen right after the pass, without scrolling').toBe(true);
+    await shot(page, info, locale, '04-luau-pass-banner', 'Luau lesson 1 passed: the banner with Next lesson, on screen',
+      `Location: Luau lesson 1 "Find the missing platform", the fixed code run once (tablet and phone: the Code tab the run started from). Inspect: the screen as the run leaves it (no scrolling by the test). Expected: the banner with the praise, the XP and level, then “${next}” (filled) and “${world}”, both on screen; no second copy of the step under the output. Evidence scope: local demo backend, synthetic learner.`);
 
     // A repeat pass: the banner's step stays on screen the whole time (no remove-and-add), and no second XP. (The step
     // under the output may move with the new run's output; only the banner is watched.)
