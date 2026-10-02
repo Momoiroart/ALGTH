@@ -2,6 +2,7 @@
 import type { RefObject } from 'react';
 import { Eye, Lightbulb, Play } from 'lucide-react';
 import { BOX } from '../box.ts';
+import { gridPartName } from '../copy.ts';
 import { expectedSets, namedSets, partName, setText } from '../sets.ts';
 import { fill, lines } from '../trace-core.ts';
 import { ComputerTable } from './ComputerTable.tsx';
@@ -66,6 +67,16 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintRounds, mine, worke
             <div className="trace-worked-screen">
               <p id={`${id}-worked-sets`} className="trace-help">{t.workedSets}</p>
               <pre className="trace-output" aria-labelledby={`${id}-worked-sets`} translate="no" lang="en" dir="ltr">{sets}</pre>
+            </div>
+          )}
+          {answer?.kind === 'grid' && (
+            <div className="trace-worked-screen">
+              <p id={`${id}-worked-grid`} className="trace-help">{t.workedGrid}</p>
+              <ul className="trace-output trace-worked-parts" aria-labelledby={`${id}-worked-grid`}>
+                {answer.parts.map((part, k) => (
+                  <li key={k}><Prose text={gridPartName(locale, part)}/> = <strong translate="no" lang="en" dir="ltr">{facts[`part${k + 1}`]}</strong></li>
+                ))}
+              </ul>
             </div>
           )}
           <ComputerTable ctx={ctx} at={ctx.trace.steps.length} mine={mine} flag={null} caption={t.computerTable} fold/>

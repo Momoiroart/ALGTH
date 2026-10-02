@@ -19,7 +19,7 @@ import { useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, pointsText, type Ctx } from './components/shared.ts';
 import { boxed, boxStop } from './box.ts';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
-import { misprintNotes, traceCopy } from './copy.ts';
+import { gridPartName, misprintNotes, traceCopy } from './copy.ts';
 import { answerChecks, answerFacts, partName } from './sets.ts';
 import {
   MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, lessonLines, paperLimit, paperRows,
@@ -69,7 +69,7 @@ function Loader(props: TracePlaygroundProps) {
 
 /**
  * Visible label of an answer check, in both languages (the evidence keeps both): a printed line, the line count, (E16)
- * a sets part, or (E17) the box's value or the printed sum.
+ * a sets part, (E17) the box's value or the printed sum, or (E19) a part about the printed grid.
  */
 export const checkLabel = (lesson: Pick<TraceLesson, 'answer'>, check: OutputCheck): Copy => {
   const answer = lesson.answer;
@@ -78,6 +78,8 @@ export const checkLabel = (lesson: Pick<TraceLesson, 'answer'>, check: OutputChe
     const t = traceCopy[locale];
     if (answer?.kind === 'blank') return t.checkBox;
     if (answer?.kind === 'printed-sum') return fill(t.checkSum, { n: answer.line });
+    // E19: "2.1 the determinant is right".
+    if (answer?.kind === 'grid' && check.part !== undefined) return fill(t.checkGrid, { name: gridPartName(locale, answer.parts[check.part]) });
     return part ? fill(t.checkPart, { name: partName(part) }) : check.line ? fill(t.checkLine, { n: check.line }) : t.checkCount;
   };
   return { en: label('en'), th: label('th') };

@@ -1,8 +1,10 @@
 // The answer box: the only thing that is marked, like the real paper. E16: a sets answer (lesson.answer) has one box
 // per part ("4.1 A ∩ B = …"), each written as one line of the answer, and a live "read as {G, L, V}" under each. E17: a
-// number answer (the box's value, or the sum of what a line prints) is one short box for one whole number.
+// number answer (the box's value, or the sum of what a line prints) is one short box for one whole number. E19: a grid
+// answer has one box per part too ("2.1 the determinant = …"), each one number or one letter.
 import { useCallback, useState, type RefObject } from 'react';
 import { Send } from 'lucide-react';
+import { gridPartName } from '../copy.ts';
 import { answerParts, readSet, setText } from '../sets.ts';
 import { fill, lines } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
@@ -12,9 +14,12 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
   ctx: Ctx; answer: string; answerRef: RefObject<HTMLElement | null>; notice: '' | 'empty' | 'predict'; error: string;
   saving: boolean; changed: boolean; onAnswer: (value: string) => void; onHandIn: (skipNudge?: boolean) => void; onChoosePrediction: () => void;
 }) {
-  const { id, t, lesson } = ctx; const [spaces, setSpaces] = useState(false);
+  const { id, t, lesson, locale } = ctx; const [spaces, setSpaces] = useState(false);
   const sets = lesson.answer?.kind === 'sets' ? lesson.answer : undefined; const parts = sets ? answerParts(answer, sets.parts.length) : [];
-  const number = lesson.answer && !sets ? lesson.answer.kind : undefined; const printed = !sets && !number;
+  // E19: a grid answer has one box per part too, each one number or one letter.
+  const grid = lesson.answer?.kind === 'grid' ? lesson.answer : undefined; const gridParts = grid ? answerParts(answer, grid.parts.length) : [];
+  const number = lesson.answer?.kind === 'blank' || lesson.answer?.kind === 'printed-sum' ? lesson.answer.kind : undefined;
+  const printed = !lesson.answer;
   const read = lines(answer, lesson.spacing).map(line => line.replace(/ /g, '·')).join('↵\n');
   // The first box takes the skip link, "Go to this box" and the empty-answer focus.
   const attach = useCallback((node: HTMLElement | null) => { answerRef.current = node; }, [answerRef]);
@@ -35,6 +40,24 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
                   inputMode="text" aria-describedby={`${box}-read`} aria-invalid={notice === 'empty' ? true : undefined}
                   onChange={event => onAnswer(parts.map((old, j) => (j === k ? event.target.value.replace(/[\r\n]+/g, ' ') : old)).join('\n'))}/>
                 <small id={`${box}-read`} className="trace-set-read">{set && <>{readBefore}<code translate="no" lang="en" dir="ltr">{setText(set)}</code>{readAfter}</>}</small>
+              </div>
+            );
+          })}
+        </fieldset>
+      ) : grid ? (
+        <fieldset className="trace-sets" aria-describedby={`${id}-answer-help ${id}-notice`}>
+          <legend>{t.answerLabelGrid}</legend>
+          <p id={`${id}-answer-help`} className="trace-help">{t.answerHelpGrid}</p>
+          {grid.parts.map((part, k) => {
+            const box = k ? `${id}-answer-${k}` : `${id}-answer`;
+            // A sum or a count is never below 0: a number pad. A determinant can be (2567m Q9's -6), and a centre can be a letter.
+            const pad = part.ask.of === 'sum' || part.ask.of === 'count';
+            return (
+              <div className="trace-set" key={k}>
+                <label htmlFor={box}><Prose text={gridPartName(locale, part)}/> =</label>
+                <input id={box} ref={k ? undefined : attach} value={gridParts[k]} maxLength={12} translate="no" spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off"
+                  inputMode={pad ? 'numeric' : 'text'} aria-invalid={notice === 'empty' ? true : undefined}
+                  onChange={event => onAnswer(gridParts.map((old, j) => (j === k ? event.target.value.replace(/[\r\n]+/g, ' ') : old)).join('\n'))}/>
               </div>
             );
           })}
@@ -63,7 +86,7 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
         {printed && <label className="trace-check"><input type="checkbox" checked={spaces} onChange={event => setSpaces(event.target.checked)}/>{t.showSpaces}</label>}
         <details className="trace-marking">
           <summary>{fill(t.markSummary, { points: pointsText(t, lesson.points) })}</summary>
-          <p className="trace-help"><Prose text={fill(sets ? t.markSchemeSets : number ? t.markSchemeNumber : lesson.spacing === 'exact' ? t.markSchemeExact : t.markScheme, { points: pointsText(t, lesson.points) })}/></p>
+          <p className="trace-help"><Prose text={fill(sets ? t.markSchemeSets : grid ? t.markSchemeGrid : number ? t.markSchemeNumber : lesson.spacing === 'exact' ? t.markSchemeExact : t.markScheme, { points: pointsText(t, lesson.points) })}/></p>
         </details>
       </div>
       {printed && spaces && <p className="trace-preview">{t.checkerReads} <code translate="no" lang="en" dir="ltr">{read || t.emptyAnswer}</code></p>}
