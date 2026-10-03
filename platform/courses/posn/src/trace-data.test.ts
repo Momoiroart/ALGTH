@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildTrace, lf, readEvidence, traceBytes } from '../scripts/trace-build.ts';
+import { boxProblems, numberAnswer } from './box.ts';
 import { lessonSlugs } from './catalog.ts';
 import { conditionProblems } from './conditions.ts';
 import { narrationCopy, traceCopy } from './copy.ts';
@@ -8,8 +9,9 @@ import { loopEnd } from './jumps.ts';
 import { traceLessons } from './lessons.ts';
 import { posnModules } from './modules.ts';
 import { narrate } from './narrate.ts';
-import { deriveRounds, fill, lessonLines, lines, MAX_TRACE_BYTES, MAX_TRACE_STEPS, outputChecks, states, traceFacts } from './trace-core.ts';
-import type { CompiledTrace, Copy, TraceLesson } from './types.ts';
+import { answerChecks, answerFacts, expectedSets } from './sets.ts';
+import { deriveRounds, fill, holds, lessonLines, lines, MAX_TRACE_BYTES, MAX_TRACE_STEPS, states, traceFacts } from './trace-core.ts';
+import type { CompiledTrace, Copy, TraceColumn, TraceLesson } from './types.ts';
 
 // Evidence and lockstep checks for EVERY trace lesson. CI has no compiler: it re-derives the committed
 // trace JSON from the committed MSVC evidence and checks every id and text against it.
@@ -26,7 +28,7 @@ for (const lesson of traceLessons) {
   // By printed line number: a paper may number its code from 7 or 8 (TraceLesson.firstLine).
   const code = lessonLines(lesson);
   const rounds = deriveRounds(trace, lesson.table, code);
-  const facts = traceFacts(trace, rounds, lesson.table);
+  const facts = { ...traceFacts(trace, rounds, lesson.table), ...answerFacts(lesson, trace) };
   const answer = lines(trace.stdout, lesson.spacing).join('\n');
   describe(`${lesson.id}: truth comes from the compiled C`, () => {
     it('the committed trace JSON is exactly what trace-build derives from the committed MSVC evidence', () =>
@@ -35,17 +37,24 @@ for (const lesson of traceLessons) {
       expect(lesson.code).toBe(read(`exams/${lesson.id}.display.txt`).replace(/\n$/, ''));
       expect(trace.stdout).toBe(read(`exams/${lesson.id}.out`));
     });
+    // E15: a column for some loops (TraceColumn.loops) is judged on its own loops' rows only.
+    const own = (column: TraceColumn) => rounds.rows.filter(round => holds(column, round));
     it('has a round for every table row the learner could need, and a loop exit', () => {
       expect(rounds.rows.length).toBeGreaterThan(lesson.table.example);
       expect(rounds.exit === null).toBe(false);
-      for (const round of rounds.rows) for (const column of lesson.table.columns) if (!column.sparse) expect(round.cells[column.id]?.revealAt ?? -1).toBeGreaterThan(-1);
+      for (const column of lesson.table.columns) for (const round of own(column)) if (!column.sparse) expect(round.cells[column.id]?.revealAt ?? -1).toBeGreaterThan(-1);
+      for (const column of lesson.table.columns) expect(rounds.rows.filter(round => !holds(column, round)).every(round => !round.cells[column.id])).toBe(true);
     });
     it('a sparse column really has rounds where its line did not run, and a column that always has a value keeps every row written', () => {
       for (const column of lesson.table.columns.filter(item => item.sparse)) {
-        expect(rounds.rows.some(round => !round.cells[column.id])).toBe(true);
-        expect(rounds.rows.some(round => round.cells[column.id])).toBe(true);
+        expect(own(column).some(round => !round.cells[column.id])).toBe(true);
+        expect(own(column).some(round => round.cells[column.id])).toBe(true);
       }
-      expect(lesson.table.columns.some(column => !column.sparse)).toBe(true);
+      expect(lesson.table.columns.some(column => !column.sparse && !column.loops)).toBe(true);
+    });
+    it('a faint formula sits only in a column the first learner row uses (E15: never in another loop’s box)', () => {
+      const first = rounds.rows[lesson.table.example];
+      for (const column of lesson.table.columns) if (column.guide && first) expect(holds(column, first), column.id).toBe(true);
     });
     it('numbers the code as printed: the lesson and the trace start at the same line', () => {
       expect(lesson.firstLine ?? 1).toBe(trace.firstLine ?? 1);
@@ -56,14 +65,29 @@ for (const lesson of traceLessons) {
     });
     it('every checked condition has a role (lesson.conditions), and each if agrees with what the compiled program ran next', () =>
       expect(conditionProblems(lesson, trace, code)).toEqual([]));
+    if (lesson.blank || (lesson.answer && lesson.answer.kind !== 'sets')) it('E17: the box in the code and the number answer agree with the compiled run (boxProblems)', () =>
+      expect(boxProblems(lesson, trace)).toEqual([]));
     it(`stays within the replay budget: ${MAX_TRACE_STEPS} steps and ${MAX_TRACE_BYTES} bytes of JSON (E7)`, () => {
       expect(trace.steps.length).toBeLessThanOrEqual(MAX_TRACE_STEPS);
       expect(traceBytes(trace)).toBeLessThanOrEqual(MAX_TRACE_BYTES);
       expect(Buffer.byteLength(read(`src/traces/${lesson.id}.trace.json`))).toBeLessThanOrEqual(MAX_TRACE_BYTES + 1);
     });
+    const answer = lesson.answer;
+    if (answer?.kind === 'sets') it('E16: every part parses, and every line a set is read from has an at: \'out\' column holding each of its prints', () => {
+      expect(() => expectedSets(answer, trace)).not.toThrow();
+      for (const set of answer.sets) {
+        const column = lesson.table.columns.find(item => item.at === 'out' && item.line === set.line);
+        expect(column, `line ${set.line}`).toBeDefined();
+        // Each print sits in a row with the column's cell, so a wrong or blank cell stops the replay before it.
+        trace.steps.forEach((step, i) => {
+          if (step.kind === 'out' && step.line === set.line) expect(rounds.rows.find(row => i >= row.start && i <= row.end)?.cells[column!.id], `step ${i}`).toBeDefined();
+        });
+      }
+    });
   });
   describe(`${lesson.id}: ids and text stay in lockstep`, () => {
-    const ids = outputChecks(lesson.id, trace.stdout, lesson.spacing).map(check => check.id);
+    // A printed answer: one id per printed line and the line count; a sets answer (E16): one id per part.
+    const ids = answerChecks(lesson, trace).map(check => check.id);
     const meta = metadata.find(row => row.id === lesson.id)!;
     it('check ids = lesson-metadata.json = the seed row’s check_ids; the seed row is kind trace with the version and title', () => {
       expect(meta.checkIds).toEqual(ids);
@@ -96,7 +120,7 @@ for (const lesson of traceLessons) {
       for (const copy of texts) for (const locale of ['en', 'th'] as const) {
         const text = fill(copy[locale], facts);
         for (const wrong of lesson.forbidden) expect(text).not.toMatch(word(wrong));
-        expect(text).not.toMatch(/\{(output|series|total|sums|rounds|exit|first|last|bands|perBand)\}/);
+        expect(text).not.toMatch(/\{(output|series|total|sums|rounds|exit|first|last|bands|perBand|set\w+|part\d+|box|numbers|numberSum)\}/);
       }
       // A running sum is shown as "{series} = {total}", and that total is what the program prints.
       for (const locale of ['en', 'th'] as const) if (lesson.worked[locale].includes('{series}')) {
@@ -104,13 +128,28 @@ for (const lesson of traceLessons) {
         expect(answer).toMatch(new RegExp(`(^|[^\\w])${facts.total}([^\\w]|$)`));
       }
       // A one-line answer is stated in the worked answer; a multi-line or exact-spacing one is shown under it as printed.
-      if (lines(trace.stdout, lesson.spacing).length === 1 && lesson.spacing !== 'exact') for (const locale of ['en', 'th'] as const) expect(lesson.worked[locale]).toContain('{output}');
-      // The guard's last value is what a running-total lesson prints, so no hint states it. A lesson that prints
-      // something else is not held to it: 2564 Q7 prints letters, and its ch ends at 5, a digit its code shows (x%5).
-      const totalIsPrinted = /^\d+$/.test(facts.total) && new RegExp(`(^|[^\\w])${facts.total}([^\\w]|$)`).test(answer);
+      // E17: a number answer states the box's value ({box}) or the printed sum ({numberSum}), whatever the program prints.
+      const kind = lesson.answer?.kind;
+      if (kind === 'blank' || kind === 'printed-sum') for (const locale of ['en', 'th'] as const) expect(lesson.worked[locale]).toContain(kind === 'blank' ? '{box}' : '{numberSum}');
+      else if (lines(trace.stdout, lesson.spacing).length === 1 && lesson.spacing !== 'exact') for (const locale of ['en', 'th'] as const) expect(lesson.worked[locale]).toContain('{output}');
+      // The guard's last value is where a running total ends (2560 Q4's 1099, printed or not), so no hint states it.
+      // Where the code itself shows that number, prose may use it (2564 Q7's ch ends at 5, and its hints say "divides
+      // by 5" for x%5), but never as the guard variable's value ("ch = 5", "ch ends at 5"). E17: a question may give that
+      // total itself (2567m Q4: "Ans = 2584"); then the hints may use it too.
+      const number = (text: string) => new RegExp(`(^|[^\\w])${text}([^\\w]|$)`);
+      const guard = lesson.table.columns.find(column => column.guard);
+      const total = /^\d+$/.test(facts.total) ? facts.total : '';
+      const inCode = !!total && code.some(line => number(total).test(line));
+      const given = !!total && number(total).test(lesson.prompt.en);
+      // A number answer (E17) is never stated by a hint either; a line number that happens to be the same ("line 17") is
+      // not the answer.
+      const value = numberAnswer(lesson, trace);
+      const unlined = (text: string) => text.replace(/\b[Ll]ines? \d+(?:\s*(?:–|-|to|and|or)\s*\d+)*/g, '').replace(/บรรทัด(?:ที่)?\s*\d+(?:\s*(?:–|-|ถึง|และ|หรือ)\s*\d+)*/g, '');
       for (const copy of lesson.hints) for (const locale of ['en', 'th'] as const) {
-        expect(copy[locale]).not.toContain(answer);
-        if (totalIsPrinted) expect(copy[locale]).not.toMatch(new RegExp(`\\b${facts.total}\\b`));
+        if (value === null) expect(copy[locale]).not.toContain(answer);
+        else expect(unlined(copy[locale])).not.toMatch(number(String(value)));
+        if (total && !inCode && !given) expect(copy[locale]).not.toMatch(number(total));
+        if (total && inCode && guard) expect(copy[locale]).not.toMatch(new RegExp(`(^|[^\\w])${guard.var}[^\\w.][^.]{0,12}?(^|[^\\w])${total}([^\\w]|$)`));
       }
     });
     it('rewords only real player texts, in both languages, with the same {placeholders}', () => {

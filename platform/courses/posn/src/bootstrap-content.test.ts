@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { POSN_CONTENT_VERSION, lessonSlugs } from './catalog.ts';
@@ -28,6 +29,15 @@ const shared = (line: string) => line.replace(/'e13[01]0000-0000-4000-8000-[0-9a
 const moduleOf = (line: string) => /'(e13[01]0000-0000-4000-8000-[0-9a-f]{12})'/.exec(line)?.[1];
 
 describe('content.sql carries every POSN lesson from the seed', () => {
+  it('content.sql is frozen: byte for byte what the Owner ran (the sha256 of its LF text)', () => {
+    // A change here would not reach a database that has already run it; new content goes into a new add-on.
+    expect(createHash('sha256').update(content).digest('hex')).toBe('c73fb0dc44620bd170004501a923275277827f615f80a08589396495a716ca37');
+  });
+  it('the seed inserts every shipped lesson once: content.sql’s 20, then the lessons the add-ons bring', () => {
+    const slugs = seedLines.filter(isTraceRow).map(line => /,'(posn-[0-9a-z-]+)','\{/.exec(line)?.[1]);
+    expect(slugs).toHaveLength(traceLessons.length);
+    expect([...slugs].sort()).toEqual(traceLessons.map(lesson => lesson.id).sort());
+  });
   it('its 20 rows: each the seed’s, with only the org parameterized and the module and number as content.sql ran them', () => {
     // Lessons added after content.sql was run (P3 onwards) are in the seed only; their hosted add-ons bring them.
     const contentRows = contentLines.filter(isTraceRow);

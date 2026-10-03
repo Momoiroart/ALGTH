@@ -1,0 +1,16 @@
+#include "stdio.h"
+#include "conio.h"
+main()
+{
+    int x,y,z;
+    for(x=1; x<=5; x++)
+        for(y=2; y < 4; y++)
+        {
+            z = x+y;
+            if((z+x)%4 = = 1)
+                printf(" %d\n",z);
+            if((x+y*z)%4 = = 0)
+                printf("%d  %d  %d\n",x,y,x+y);
+        }
+    getch();
+}

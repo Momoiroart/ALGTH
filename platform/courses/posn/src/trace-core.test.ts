@@ -65,8 +65,8 @@ describe('the replay of a handed-in paper stops at the first difference', () => 
   it('stopped one round early: stops before the loop check that starts the missing round', () =>
     expect(limit(full.slice(0, 10), '90')).toEqual({ limit: 52, pause: { kind: 'missing', round: 10 } }));
   it('one round too many: stops before the exit check', () =>
-    expect(limit([...full, ['11', '22', '132', '23']], '132')).toEqual({ limit: 57, pause: { kind: 'extra', round: 11 } }));
-  it('table right, answer wrong: stops before printf', () => expect(limit(full, '100')).toEqual({ limit: 58, pause: { kind: 'output' } }));
+    expect(limit([...full, ['11', '22', '132', '23']], '132')).toEqual({ limit: 57, pause: { kind: 'extra', round: 11, line: 6 } }));
+  it('table right, answer wrong: stops before printf', () => expect(limit(full, '100')).toEqual({ limit: 58, pause: { kind: 'output', line: 13 } }));
   it('only the example on paper: shows nothing beyond the example round', () =>
     expect(limit(paperRows(rounds, table, [['', '', '', '']]), '100')).toEqual({ limit: 7, pause: { kind: 'blank' } }));
   it('a blank sum (guard) stops the replay even when x and y are written', () =>

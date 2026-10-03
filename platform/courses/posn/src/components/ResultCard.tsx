@@ -3,6 +3,7 @@
 // (Owner, 28 Sep): until a hint is used the card offers it with its cost instead.
 import type { ReactNode, RefObject } from 'react';
 import { ArrowDown, Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
+import { answerParts, partName } from '../sets.ts';
 import { fill, isCharVar, quoteIf, type Pause } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
 import { columnName, pointsText, type Ctx } from './shared.ts';
@@ -11,15 +12,21 @@ export function diffText(ctx: Ctx, pause: NonNullable<Pause>, limit: number): st
   const { t, lesson, trace } = ctx; const line = trace.steps[limit]?.line ?? '';
   switch (pause.kind) {
     case 'wrong': {
-      // A letter is quoted like C ("your paper says 'I'"), so it never reads as a word.
+      // A letter is quoted like C ("your paper says 'I'"), so it never reads as a word: in a char column, and in a
+      // printed column (E16 at: 'out') when the paper has one letter there.
       const column = lesson.table.columns[pause.col];
-      return fill(t.diffWrong, { round: pause.round + 1, column: columnName(t, column), mine: quoteIf(isCharVar(trace, column.var), pause.mine), line });
+      const letter = isCharVar(trace, column.var) || (column.at === 'out' && /^[A-Za-z]$/.test(pause.mine));
+      return fill(t.diffWrong, { round: pause.round + 1, column: columnName(t, column), mine: quoteIf(letter, pause.mine), line });
     }
     case 'empty': return fill(t.diffEmpty, { round: pause.round + 1, column: columnName(t, lesson.table.columns[pause.col]), line });
     case 'missing': return fill(t.diffMissing, { rows: pause.round, line });
-    case 'extra': return fill(t.diffExtra, { round: pause.round + 1, line });
-    case 'output': return fill(t.diffOutput, { line });
+    // The check that ends the loop: the replay may stop earlier, before passes outside every row (2565 Q3's line 12).
+    case 'extra': return fill(t.diffExtra, { round: pause.round + 1, line: pause.line });
+    // The printf's own line: the replay may stop earlier, before a line that changes what it prints (2566e Q6's line 12).
+    case 'output': return fill(t.diffOutput, { line: pause.line });
     case 'blank': return t.diffBlank;
+    // E17: an extra row stopped at the box's stop is told without its number (it would count the computer's rows).
+    case 'box': return pause.extra ? t.diffBoxExtra : t.diffBox;
   }
 }
 
@@ -38,8 +45,11 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
 }) {
   const { id, t, lesson } = ctx; const passed = checks.every(check => check.passed);
   // The handed-in answer as its own block, every line starting at the same left edge, so its shape (rows, a
-  // staircase of spaces) is shown as written. Where spaces count, each is a · (like the worked answer).
-  const exact = lesson.spacing === 'exact';
+  // staircase of spaces) is shown as written. Where spaces count, each is a · (like the worked answer). E16: each set
+  // after its part, "4.1 A ∩ B = G", and — for a part left blank (the block is code, so no word in either language).
+  const exact = lesson.spacing === 'exact'; const sets = lesson.answer?.kind === 'sets' ? lesson.answer : undefined;
+  const echo = sets ? answerParts(answer, sets.parts.length).map((part, k) => `${partName(sets.parts[k])} = ${part.trim() || '—'}`).join('\n')
+    : exact ? answer.replace(/ /g, '·') : answer;
   return (
     <section className="trace-result" aria-labelledby={`${id}-result`} data-passed={passed || undefined}>
       <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>
@@ -48,14 +58,15 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
       {answer.trim() ? (
         <div className="trace-echo-box">
           <p id={`${id}-echo`} className="trace-echo-label">{exact ? t.yourAnswerSpaces : t.yourAnswer}</p>
-          <pre className="trace-echo" aria-labelledby={`${id}-echo`} translate="no" lang="en" dir="ltr">{exact ? answer.replace(/ /g, '·') : answer}</pre>
+          <pre className="trace-echo" aria-labelledby={`${id}-echo`} translate="no" lang="en" dir="ltr">{echo}</pre>
         </div>
       ) : <p>{t.yourAnswer} {t.emptyAnswer}</p>}
       <ul className="trace-checks">
         {checks.map(check => (
           <li key={check.label} data-passed={check.passed || undefined}>
             {check.passed ? <Check size={18} strokeWidth={3} aria-hidden="true"/> : <X size={18} strokeWidth={3} aria-hidden="true"/>}
-            <span>{check.label}: <strong>{check.passed ? t.right : t.notYetShort}</strong></span>
+            {/* Prose: a sets part's label names the sets ("4.1 A ∩ B"), which Thai shows as code. */}
+            <span><Prose text={check.label}/>: <strong>{check.passed ? t.right : t.notYetShort}</strong></span>
           </li>
         ))}
       </ul>
@@ -67,9 +78,10 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
       )}
       {paper?.pause && unlocked && (
         <div id={`${id}-diff`} className="trace-diff">
-          <h4 tabIndex={-1} ref={diffRef}>{t.diffTitle}</h4>
+          {/* E17: a replay stopped for the box is not at a difference, so the card says where it stops instead. */}
+          <h4 tabIndex={-1} ref={diffRef}>{paper.pause.kind === 'box' ? t.diffTitleBox : t.diffTitle}</h4>
           <p><Prose text={diffText(ctx, paper.pause, paper.limit)}/></p>
-          <p className="trace-help">{t.pauseRule}</p>
+          <p className="trace-help">{paper.pause.kind === 'box' ? t.pauseRuleBox : t.pauseRule}</p>
           <div className="trace-row">
             <button type="button" className="trace-btn" onClick={onWatch}><Play size={18} aria-hidden="true"/>{t.watchToThere}</button>
             <button type="button" className="trace-btn" onClick={onGoTo}><Crosshair size={18} aria-hidden="true"/>{t.goToBox}</button>

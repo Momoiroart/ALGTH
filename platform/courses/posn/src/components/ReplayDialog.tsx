@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { ChevronsRight, CircleCheck, CircleX, IterationCw, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from 'lucide-react';
 import { loopJump, replayKey } from '../jumps.ts';
 import { checkLamp, narrate, roundOf } from '../narrate.ts';
-import { fill, isCharVar, lines, literal, norm, seekTarget, show, type Reason } from '../trace-core.ts';
+import { fill, isCharVar, lines, literal, norm, rowLoop, seekTarget, show, type Reason } from '../trace-core.ts';
 import type { CValue, Worksheet } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
 import { ComputerTable } from './ComputerTable.tsx';
@@ -13,7 +13,8 @@ import { compilerName, type Ctx, type PlayerCopy } from './shared.ts';
 import { MEDIUM, useMedia, WIDE } from './useMedia.ts';
 
 const pauseReason = (t: PlayerCopy, reason: Exclude<Reason, 'all'>) =>
-  reason === 'example' ? t.pausedExample : reason === 'hint1' ? t.pausedHint1 : reason === 'hint2' ? t.pausedHint2 : t.pausedPaper;
+  reason === 'example' ? t.pausedExample : reason === 'hint1' ? t.pausedHint1 : reason === 'hint2' ? t.pausedHint2 : reason === 'box' ? t.pausedBox
+    : reason === 'match' ? t.pausedMatch : t.pausedPaper;
 
 /**
  * A char below 32 prints no letter (2566m Q5's ch_print is char 0 until line 12 runs), so a memory box shows its C
@@ -116,7 +117,9 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
     </p>
   );
   const status = open ? fill(t.stepN, { n: at }) : fill(t.stepNofM, { n: at, m: total });
-  const roundText = r >= 0 ? fill(t.roundNow, { round: r + 1, var: table.round.var, value: literal(memory[rounds.rows[r].start][table.round.var]) }) : '';
+  // E15: the row's own loop variable (y in a row of the loop on line 7).
+  const rowVar = r >= 0 ? rowLoop(table, rounds.rows[r]).var : table.round.var;
+  const roundText = r >= 0 ? fill(t.roundNow, { round: r + 1, var: rowVar, value: literal(memory[rounds.rows[r].start][rowVar]) }) : '';
   const reasonText = at === gate.limit && gate.reason !== 'all' ? pauseReason(t, gate.reason) : at === total ? fill(t.ended, { output: lines(trace.stdout, lesson.spacing).join(' / ') }) : '';
   const sliderText = step ? fill(t.sliderText, { n: at, line: step.line, round: r >= 0 ? r + 1 : '–' }) : t.beforeStart;
 
@@ -214,7 +217,7 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
         </button>
         <button type="button" ref={nextRef} className="trace-btn trace-ctl" aria-disabled={!canNext || undefined} onClick={next}><StepForward size={20} aria-hidden="true"/><span className="trace-ctl-label">{t.next}</span></button>
         <button type="button" className="trace-btn trace-ctl" aria-disabled={!canNext || undefined} onClick={nextRound}><ChevronsRight size={20} aria-hidden="true"/><span className="trace-ctl-label">{t.nextRound}</span></button>
-        <button type="button" className="trace-btn trace-ctl" aria-disabled={at === gate.limit || !!stop || undefined} onClick={() => seek(gate.limit)}><SkipForward size={20} aria-hidden="true"/><span className="trace-ctl-label">{gate.reason === 'all' ? t.end : t.toPause}</span></button>
+        <button type="button" className="trace-btn trace-ctl" aria-disabled={at === gate.limit || !!stop || undefined} onClick={() => seek(gate.limit)}><SkipForward size={20} aria-hidden="true"/><span className="trace-ctl-label">{gate.reason === 'all' || gate.limit === total ? t.end : t.toPause}</span></button>
         <input type="range" className="trace-slider" min={0} max={gate.limit} value={at} aria-label={t.replayLabel} aria-valuetext={sliderText}
           onChange={event => seek(Number(event.target.value))}/>
       </div>

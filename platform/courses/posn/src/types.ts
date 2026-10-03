@@ -17,12 +17,19 @@ export type StepKind = 'decl' | 'init' | 'cond' | 'update' | 'assign' | 'out' | 
  * for line (E8; trace-build refuses such a step recorded as 'assign').
  */
 export interface TraceStep { line: number; hl: [number, number]; kind: StepKind; set?: Record<string, CValue>; cond?: boolean; out?: string }
+/** E18: on printed line `line` the paper prints `printed` where the program has `intended` (2561 Q5's "= =" for ==). */
+export interface Misprint { line: number; printed: string; intended: string }
 export interface CompiledTrace {
   id: string; compiler: string; flags: string;
   sha256: { display: string; clean: string; trace: string };
   /** The printed number of the code's first line when it is not 1 (exams/<id>.first-line); = TraceLesson.firstLine (test). */
   firstLine?: number;
   stdout: string; vars: string[]; steps: TraceStep[];
+  /**
+   * E18: the paper's declared misprints (exams/<id>.misprint), each a compile error of the code as printed. The code
+   * is shown as printed, and the player says under it how the program reads each one.
+   */
+  misprints?: Misprint[];
 }
 
 /**
@@ -38,10 +45,28 @@ export interface TraceColumn {
    * round, for a value written on more than one line (2560 Q4) or only sometimes (2562 Q8). Then `line` is that loop's
    * printed line and `code` its checked text exactly (e.g. 'x<=20'), listed in lesson.conditions as a 'loop'
    * (conditionProblems). If the loop ends twice in a round the last end counts; a round where it never ends has no
-   * cell (sparse). The computer's table shows the cell at that FALSE check, but a wrong or blank one pauses the paper
-   * replay earlier, before the step that wrote the value (Cell.pauseAt), so the pause never shows it.
+   * cell (sparse). The computer's table shows the cell at that FALSE check, but a wrong one (or a blank one in a guard
+   * column) pauses the paper replay earlier, before the step that wrote the value (Cell.pauseAt), so the pause never
+   * shows it.
+   * 'end' (E15): the value when the row ends (after its last step), for a value each loop writes on its own line
+   * (2566 end-of-camp Q6's running sum: line 5, 7, 11, then 17). `code` is the variable, as for 'start'. The cell
+   * shows from the step that wrote that value in the row, or once the row is over when no step there changes it. A
+   * wrong one (or a blank one in a guard column) pauses the paper replay just before the step that wrote the value: in
+   * the row, or between the row before and this one (2566 end-of-camp Q6's line 15 resets sum before the last loop),
+   * or, when the row before already held it, at the row's start + 1 (Cell.pauseAt).
+   * 'out' (E16): what line `line` prints in the row (its printf text, spaces at the ends dropped), for a letter that
+   * no variable holds (2566m Q4 prints 'B'+x). `code` is the printf statement as printed and `var` is ''. A wrong or
+   * blank one pauses the paper replay before the line prints, guard or not, so the replay never prints what the paper
+   * lacks. A row where the line prints nothing has no cell (`sparse`).
    */
-  at?: 'start' | 'exit';
+  at?: 'start' | 'exit' | 'end' | 'out';
+  /**
+   * E15 sequential loops: the loops (0 = table.round, k = table.then[k - 1]) whose rows hold this column, e.g. [0]
+   * for an x that only the first loop counts. In the other loops' rows it has no cell: the computer's table shows
+   * "—" ("not in this loop"), and the learner leaves it blank or writes a dash. Only with table.then. `sparse` then
+   * still says whether its own loops' rows can miss a value.
+   */
+  loops?: readonly number[];
   /** Its values lead to the answer (sum): the free replay never shows one the learner has not written. */
   guard?: boolean;
   /** Faint formula shown only in the first row after the example, e.g. 'x*2'. Code, not prose. */
@@ -64,7 +89,8 @@ export type LineSpan = number | readonly [number, number];
  * What a checked condition means, for the replay's narration and its check lamp. A 'cond' step uses the entry
  * with its display line (and, when given, its exact checked text `hl`, for a line with two checks).
  * The table's own loop check (table.round) needs no entry: it says "round N runs" / "the loop ends" (with
- * table.rowsWhen, where rows are not rounds, it reads as 'loop' below, entry or not).
+ * table.rowsWhen, where rows are not rounds, it reads as 'loop' below, entry or not; with table.then (E15), so do
+ * table.round and every loop of table.then).
  *  - 'loop': any other loop's check (an inner or outer loop). True: "this loop runs pass n" (passes, so "round"
  *    always means the table's own loop), with n counted from the trace (it restarts after that loop's false check,
  *    or at a for-init right before the check); false: "this loop ends". A while loop left by break is not
@@ -106,6 +132,17 @@ export interface TraceTable {
    * column. Must be listed in lesson.conditions as a 'loop' (conditionProblems).
    */
   outer?: { line: number; hl: string; var: string };
+  /**
+   * E15 sequential loops: the loops that run after `round`, one after another (none inside another), in order: 2566
+   * end-of-camp Q6 runs four for loops in a row. Each TRUE check of any of these loops (with `rowsWhen`, of a row
+   * check inside one of their passes) starts a row; a FALSE check ends only that loop, and the LAST loop's FALSE check
+   * is the table's exit ({exit}, an extra row's pause). Every loop's checks read as another loop ("this loop runs pass
+   * n", "this loop ends"), and the table is worded in rows, as with rowsWhen. The computer's table groups its rows
+   * under "The loop on line 6" headers; the learner's sheet never does (the passes per loop are the trap). A column
+   * that only some loops use names them (TraceColumn.loops); an at: 'end' column holds a value each loop writes on
+   * its own line. Not with `outer` (conditionProblems).
+   */
+  then?: readonly { line: number; hl: string; var: string }[];
   columns: TraceColumn[];
   /** Rounds given as worked examples (read-only, filled from the trace). */
   example: number;
@@ -115,6 +152,35 @@ export interface TraceTable {
   maxRows: number;
 }
 export interface Paper { id: string; year: number; questions: number; points: number; minutes: number; name: Copy }
+/**
+ * E16: an answer that is sets of the characters some lines print (2566m Q4: "set A = the characters line 6 prints,
+ * B = line 11's; find A ∩ B, B − A and (B ∩ A) ∪ B"). The answer box has one box per part, each marked on its own as a
+ * set: the order and repeats of the characters do not count (check id `${id}:k` for part k). Every set comes from
+ * the compiled run: the characters the line's printf steps print, spaces and new lines left out. Every line a set is
+ * read from needs an at: 'out' column (test), so the paper replay never prints a character the paper lacks.
+ */
+export interface SetsAnswer {
+  kind: 'sets';
+  /** The named sets, each the characters one printed line prints: [{ name: 'A', line: 6 }, { name: 'B', line: 11 }]. */
+  sets: readonly { name: string; line: number }[];
+  /** The parts asked, in order: the number printed on the paper ('4.1'; '' when it has none) and the expression as printed. */
+  parts: readonly { label: string; expr: string }[];
+}
+/** E17: the value in the box the paper prints in the code (TraceLesson.blank): one number, check `${id}:0`. */
+export interface BlankAnswer { kind: 'blank' }
+/**
+ * E17: the sum of the numbers one line prints in the run (2566m Q3: "the sum of all y printed on line 7"): every
+ * integer in that line's printed text, added up. One number, check `${id}:0`.
+ */
+export interface PrintedSumAnswer { kind: 'printed-sum'; line: number }
+export type LessonAnswer = SetsAnswer | BlankAnswer | PrintedSumAnswer;
+/**
+ * E17: a box the paper prints in the code (2567m Q3's `m < □`), on printed line `line`. `code` (= the evidence's
+ * display text, which compiles) holds `text` there, the compiled program's own value, exactly once on that line; the
+ * player shows a box instead, in the code, the narration, the check lamp and the working space, and never names the
+ * value before the worked answer.
+ */
+export interface CodeBlank { line: number; text: string }
 export interface QuizStop { at: number; var: string; prompt: Copy; why: Copy; notYet: Copy }
 export interface TraceLesson {
   format: 'trace';
@@ -139,6 +205,14 @@ export interface TraceLesson {
   firstLine?: number;
   spacing: 'edges-free' | 'exact';
   answerInput: 'numeric' | 'text';
+  /**
+   * E16/E17: what the answer box asks for when it is not the printed output. Absent: the printed output, marked line by
+   * line (outputChecks). 'sets': the paper's parts about sets of printed characters; 'blank': the value in the code's
+   * box (needs `blank`); 'printed-sum': the sum of the numbers a line prints (sets.ts answerChecks).
+   */
+  answer?: LessonAnswer;
+  /** E17: the box the paper prints in the code. */
+  blank?: CodeBlank;
   table: TraceTable;
   quiz: QuizStop[];
   hints: [Copy, Copy];

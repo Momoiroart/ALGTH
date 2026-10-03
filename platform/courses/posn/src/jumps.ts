@@ -19,8 +19,8 @@ const cache = new WeakMap<CompiledTrace, WeakMap<TraceLesson, Loops>>();
 
 /**
  * Loop checks here are the checks that read as 'loop' (roleOf), except a loop around the table's own rows (the for
- * around event rows, table.rowsWhen): finishing that would skip whole rows, which Next row and End already do
- * (2566m Q7). A loop runs from a TRUE check until a FALSE check of the same check (display line + checked text); of
+ * around event rows, table.rowsWhen, or a loop of table.then whose passes are rows): finishing that would skip whole
+ * rows, which Next row and End already do (2566m Q7). A loop runs from a TRUE check until a FALSE check of the same check (display line + checked text); of
  * the loops running at once, the one whose latest TRUE check came last is the innermost. Two inner loops can be open
  * at once: in 2563 Q3 the for on line 11 runs inside the for on line 9, inside the table's for on line 7, so the
  * button finishes line 11 first, then line 9 (jumps.test). Cached per trace and lesson, like loopRounds.
@@ -33,16 +33,19 @@ function loops(lesson: TraceLesson, trace: CompiledTrace, code: string[]): Loops
   const steps = trace.steps; const n = steps.length;
   const key = (i: number) => `${steps[i].line}:${steps[i].hl[0]}:${steps[i].hl[1]}`;
   const isLoop = steps.map(step => step.kind === 'cond' && roleOf(lesson, code, step).role === 'loop');
-  // A loop with a table row starting inside one of its runs (TRUE check ... its next FALSE check) is around the rows.
+  // A loop with a table row starting inside one of its runs (TRUE check ... its next FALSE check) is around the rows;
+  // with sequential loops (E15, table.then) a row starts at the TRUE check itself.
   const rowStarts = deriveRounds(trace, lesson.table, code).rows.map(row => row.start); const around = new Set<string>();
   const falseAt = new Map<string, number>();
   for (let i = n - 1; i >= 0; i--) {
     if (!isLoop[i]) continue;
     if (!steps[i].cond) { falseAt.set(key(i), i); continue; }
     const stop = falseAt.get(key(i)) ?? n;
-    if (rowStarts.some(start => start > i && start < stop)) around.add(key(i));
+    if (rowStarts.some(start => start >= i && start < stop)) around.add(key(i));
   }
-  for (let i = 0; i < n; i++) if (isLoop[i] && around.has(key(i))) isLoop[i] = false;
+  // A loop that never runs (no TRUE check: an E15 loop with 0 passes) cannot be finished, so it gets no button.
+  const ran = new Set(steps.flatMap((step, i) => (isLoop[i] && step.cond ? [key(i)] : [])));
+  for (let i = 0; i < n; i++) if (isLoop[i] && (around.has(key(i)) || !ran.has(key(i)))) isLoop[i] = false;
   const running = new Int32Array(n + 1).fill(-1); const latest = new Int32Array(n + 1).fill(-1); const end = new Int32Array(n).fill(-1);
   const open = new Map<string, number>(); let top = -1; let last = isLoop.indexOf(true);
   latest[0] = last;

@@ -8,6 +8,7 @@ import { thaiPieces, withoutLearner, type Piece } from './components/Prose.tsx';
 import { columnName, copyFor } from './components/shared.ts';
 import { traceLessons } from './lessons.ts';
 import { narrate } from './narrate.ts';
+import { answerFacts } from './sets.ts';
 import { deriveRounds, fill, isCharVar, lessonLines, lines, literal, quoteIf, show, states, traceFacts } from './trace-core.ts';
 import type { Copy } from './types.ts';
 
@@ -73,7 +74,7 @@ for (const lesson of traceLessons) {
   const code = lessonLines(lesson);
   const rounds = deriveRounds(trace, lesson.table, code);
   const memory = states(trace);
-  const facts = traceFacts(trace, rounds, lesson.table);
+  const facts = { ...traceFacts(trace, rounds, lesson.table), ...answerFacts(lesson, trace) };
   const printed = [...lines(trace.stdout).map(line => line.trim()), facts.output];
   const t = copyFor('th', lesson);
 

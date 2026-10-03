@@ -155,7 +155,7 @@ const q8Table: TraceTable = {
 };
 
 export const posn2562q8: TraceLesson = {
-  format: 'trace', id: 'posn-2562-q8', module: 'posn-nested-loops', order: 13, time: 20,
+  format: 'trace', id: 'posn-2562-q8', module: 'posn-nested-loops', order: 21, time: 20,
   title: c('POSN 2562 · Question 8: find the output', 'สอวน. 2562 ข้อ 8: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2562, number: 8, points: 2,
   // TH is the paper's own words (p.9: "8. จงเขียนผลลัพธ์จากการทำโปรแกรมต่อไปนี้ (2 คะแนน)"); EN is our translation.

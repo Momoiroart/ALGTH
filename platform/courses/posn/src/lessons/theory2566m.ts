@@ -5,6 +5,8 @@
 //   paper unit posn-2566m = e1300000-0000-4000-8000-000000025661 (official would be …-000000002566; retired in P2)
 //   lessons posn-2566m-qN = f1300000-0000-4000-8000-0000256610QQ (official would be …-0000256600QQ)
 // The paper is English: the English prompt is the paper's own words and the Thai prompt is our labelled translation.
+// Two questions use the Thai original (2566 posncom66.pdf) too: Q4's Thai prompt quotes it, and Q3 follows it entirely
+// (words, code and data), since this translation's data for Q3 differ from the original's.
 import { emptyWorksheet, serializeWorksheet } from '../trace-core.ts';
 import type { CompiledTrace, Copy, Paper, TraceLesson, TraceTable } from '../types.ts';
 
@@ -37,7 +39,7 @@ const q7Table: TraceTable = {
 };
 
 export const posn2566mq7: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q7', module: 'posn-loops', order: 7, time: 15,
+  format: 'trace', id: 'posn-2566m-q7', module: 'posn-loops', order: 8, time: 15,
   title: c('POSN 2566 midterm (unofficial translation) · Question 7: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 7, points: 2,
   // The English paper is itself a translation (page 1: "an English translation from the POSN BKK center").
@@ -165,7 +167,7 @@ const q6Table: TraceTable = {
 };
 
 export const posn2566mq6: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q6', module: 'posn-loops', order: 9, time: 20,
+  format: 'trace', id: 'posn-2566m-q6', module: 'posn-loops', order: 12, time: 20,
   title: c('POSN 2566 midterm (unofficial translation) · Question 6: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 6: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 6, points: 4,
   prompt: c('Find the output of this program.', 'จงหาผลลัพธ์ของโปรแกรมนี้ (แปลจากโจทย์ฉบับภาษาอังกฤษ)'),
@@ -275,7 +277,7 @@ const q5Table: TraceTable = {
 };
 
 export const posn2566mq5: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q5', module: 'posn-nested-loops', order: 16, time: 25,
+  format: 'trace', id: 'posn-2566m-q5', module: 'posn-nested-loops', order: 25, time: 25,
   title: c('POSN 2566 midterm (unofficial translation) · Question 5: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 5: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 5, points: 5,
   // The paper's own words: "5. Find the output of the following program (5 points)".
@@ -394,4 +396,241 @@ export const posn2566mq5: TraceLesson = {
   forbidden: ['B  G  L  Q  V  [', 'A  B  C  D  E'],
   starter: serializeWorksheet(emptyWorksheet(q5Table)),
   trace: () => import('../traces/posn-2566m-q5.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// ---- Question 4 --------------------------------------------------------------------------------------------------
+// Page 5, question 4 (3 points for 4.1-4.3 together). The paper is set in a monospaced font, so the indentation is
+// copied exactly as printed (measured on the page image): 4 / 7 / 11 / 4 / 4 / 4 / 8 / 11 / 4 / 2 spaces. Must equal
+// exams/posn-2566m-q4.display.txt (test). The answers are sets (E16): A = the letters line 6 prints, B = line 11's.
+// Evidence: MSVC 19.51, 146 steps, stdout "H K N Q T W Z \nG L Q V " (no new line at the end).
+// The Thai original (2566 posncom66.pdf, page 5) has the same code with other indents; the Thai prompt quotes its words,
+// and its third part reads (A ∩ B) ∪ B where this paper has (B ∩ A) ∪ B: the same set.
+// Rows (E15 + E3): the two for loops take turns (line 4, then line 9), one row for each pass where the if is true:
+// line 5 for x = 6, 9 … 24 (7 rows), then line 10 for x = 5, 10, 15, 20 (4 rows). x is the checked x; the 'out'
+// columns hold the letter each row prints, so the paper replay never prints a letter the paper lacks. No quiz stop:
+// the only value a row writes is the loop's own x++.
+const q4Table: TraceTable = {
+  round: { line: 4, hl: 'x<25', var: 'x' },
+  then: [{ line: 9, hl: 'x<25', var: 'x' }],
+  rowsWhen: [{ line: 5, hl: '(x%3)==0' }, { line: 10, hl: '(x%5)==0' }],
+  columns: [
+    { id: 'x', var: 'x', line: 5, code: 'x', at: 'start', guide: '' },
+    { id: 'a', var: '', line: 6, code: 'printf("%c ",\'B\'+x);', at: 'out', loops: [0], guide: "'B'+x" },
+    // No faint formula: row 2 is the first loop's, where this column stays blank.
+    { id: 'b', var: '', line: 11, code: 'printf("%c ",\'B\'+x);', at: 'out', loops: [1], guide: '' },
+  ],
+  // 11 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 3, maxRows: 16,
+};
+
+export const posn2566mq4: TraceLesson = {
+  format: 'trace', id: 'posn-2566m-q4', module: 'posn-loops', order: 11, time: 20,
+  title: c('POSN 2566 midterm (unofficial translation) · Question 4: sets of printed letters', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 4: เซตของตัวอักษรที่พิมพ์'),
+  paper: theory2566m, number: 4, points: 3,
+  // EN = this paper's own words; TH = the Thai original's words (not our translation).
+  prompt: c('If set A represents characters printed from line 6, and set B represents characters printed from line 11. Find:',
+    'ถ้าหาก A คือเซตของสมาชิกของผลลัพธ์ที่พิมพ์ในบรรทัดที่ 6 และ B คือเซตของผลลัพธ์ของสมาชิกที่พิมพ์ในบรรทัดที่ 11 จงหาค่าของ'),
+  citation: c('theory2566m-unofficial.pdf · page 5 · question 4', 'theory2566m-unofficial.pdf · หน้า 5 · ข้อ 4'),
+  source: c(
+    'Question 4 from an unofficial English translation of the POSN Bangkok-centre camp 1 midterm, academic year 2023 (theory2566m-unofficial.pdf, page 5). It is not an official POSN paper. The Thai prompt is the Thai original’s own words (2566 posncom66.pdf, page 5), whose third part reads (A ∩ B) ∪ B, the same set. The code is shown as printed. The answer and every replayed value come from this C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.',
+    'โจทย์ข้อ 4 จากข้อสอบกลางค่าย 1 ศูนย์ สอวน. กรุงเทพฯ ปีการศึกษา 2566 ฉบับแปลภาษาอังกฤษที่ไม่เป็นทางการ (theory2566m-unofficial.pdf หน้า 5) ฉบับนี้ไม่ใช่ข้อสอบทางการของ สอวน. โจทย์ภาษาไทยใช้ถ้อยคำของต้นฉบับภาษาไทย (2566 posncom66.pdf หน้า 5) ซึ่งเขียนส่วนที่สามเป็น (A ∩ B) ∪ B ได้เซตเดียวกัน โค้ดแสดงตามต้นฉบับ คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น',
+  ),
+  code: [
+    '#include <stdio.h>',
+    'char ch = \'A\';',
+    'int main(void) {',
+    '    for(int x = 4; x<25; x++){',
+    '       if((x%3)==0)',
+    '           printf("%c ",\'B\'+x);',
+    '    }',
+    '    printf("\\n");',
+    '    for(int x = 3; x<25; x++){',
+    '        if((x%5)==0)',
+    '           printf("%c ",\'B\'+x);',
+    '    }',
+    '  return 0;',
+    '}',
+  ].join('\n'),
+  spacing: 'edges-free', answerInput: 'text',
+  // The paper's parts, as printed (4.2 uses an en dash).
+  answer: {
+    kind: 'sets',
+    sets: [{ name: 'A', line: 6 }, { name: 'B', line: 11 }],
+    parts: [{ label: '4.1', expr: 'A ∩ B' }, { label: '4.2', expr: 'B – A' }, { label: '4.3', expr: '(B ∩ A) ∪ B' }],
+  },
+  table: q4Table,
+  // The loops hold the rows (table.round and table.then); each row check is an if whose then-line prints.
+  conditions: [
+    { line: 5, hl: '(x%3)==0', role: 'if', then: 6 },
+    { line: 10, hl: '(x%5)==0', role: 'if', then: 11 },
+  ],
+  quiz: [],
+  hints: [
+    c('Line 6 runs only when line 5 is true, that is when x divides by 3, and it prints the character \'B\'+x: \'B\'+1 is \'C\', so \'B\'+6 is \'H\'. Line 11 does the same for the x that line 10 lets through, when x divides by 5. List the letters each line prints: those are the sets A and B, each letter written once.',
+      'บรรทัด 6 ทำงานเฉพาะเมื่อบรรทัด 5 เป็นจริง คือเมื่อ x หารด้วย 3 ลงตัว และพิมพ์ตัวอักษร \'B\'+x โดย \'B\'+1 คือ \'C\' ดังนั้น \'B\'+6 คือ \'H\' บรรทัด 11 ทำแบบเดียวกันกับ x ที่บรรทัด 10 ปล่อยผ่าน คือเมื่อ x หารด้วย 5 ลงตัว {learner}ลองเขียนตัวอักษรที่แต่ละบรรทัดพิมพ์ นั่นคือเซต A และ B โดยเขียนแต่ละตัวครั้งเดียว'),
+    c('The first loop starts at x = 4 and the second at x = 3, and both stop before 25, so the last x is 24. A ∩ B keeps the letters that are in both sets, B – A keeps the letters of B that are not in A, and (B ∩ A) ∪ B joins B ∩ A to B: look at what B ∩ A can add to B.',
+      'ลูปแรกเริ่มที่ x = 4 ลูปที่สองเริ่มที่ x = 3 และทั้งสองลูปหยุดก่อน 25 x ค่าสุดท้ายจึงเป็น 24 ส่วน A ∩ B เก็บตัวอักษรที่อยู่ในทั้งสองเซต B – A เก็บตัวอักษรของ B ที่ไม่อยู่ใน A และ (B ∩ A) ∪ B รวม B ∩ A เข้ากับ B ลองดูว่า B ∩ A เพิ่มอะไรให้ B ได้บ้าง'),
+  ],
+  // The x lists are pinned to the trace in lessons.test.ts.
+  worked: c(
+    'Line 6 prints \'B\'+x for x = 6, 9, 12, 15, 18, 21 and 24, and line 11 for x = 5, 10, 15 and 20, so A = {setA} and B = {setB}. Only x = 15 is in both lists, so 4.1 A ∩ B = {part1}, and 4.2 B – A = {part2}. 4.3: B ∩ A is already inside B, so (B ∩ A) ∪ B = B = {part3}. The char ch on line 2 is never used.',
+    'บรรทัด 6 พิมพ์ \'B\'+x เมื่อ x = 6, 9, 12, 15, 18, 21 และ 24 ส่วนบรรทัด 11 พิมพ์เมื่อ x = 5, 10, 15 และ 20 ดังนั้น A = {setA} และ B = {setB} มีแค่ x = 15 ที่อยู่ในทั้งสองรายการ ข้อ 4.1 A ∩ B = {part1} และข้อ 4.2 B – A = {part2} ข้อ 4.3: B ∩ A อยู่ใน B อยู่แล้ว (B ∩ A) ∪ B จึงเท่ากับ B = {part3} ส่วนตัวแปร ch ในบรรทัด 2 ไม่ได้ถูกใช้เลย',
+  ),
+  habits: [
+    c('char ch = \'A\'; on line 2 makes a variable the program never uses: on a paper, an unused line can be a distractor.',
+      'char ch = \'A\'; ในบรรทัด 2 สร้างตัวแปรที่โปรแกรมไม่ได้ใช้เลย ในข้อสอบ บรรทัดที่ไม่ได้ใช้อาจเป็นตัวหลอก'),
+    c('\'B\'+x adds x to the code of \'B\': \'B\'+1 is \'C\' and \'B\'+6 is \'H\'. %c prints that character.',
+      '\'B\'+x คือการบวก x เข้ากับรหัสของ \'B\' เช่น \'B\'+1 คือ \'C\' และ \'B\'+6 คือ \'H\' แล้ว %c ก็พิมพ์ตัวอักขระนั้น'),
+    c('Each for on lines 4 and 9 makes its own x, for that loop alone: the second loop starts a new x at 3.',
+      'ลูป for ในบรรทัด 4 และ 9 ต่างก็สร้าง x ของตัวเองไว้ใช้เฉพาะในลูปนั้น ลูปที่สองจึงเริ่ม x ตัวใหม่ที่ 3'),
+    c('A set keeps each element once and has no order: {Q, G} and {G, Q} are the same set.',
+      'เซตเก็บสมาชิกแต่ละตัวครั้งเดียวและไม่มีลำดับ {Q, G} กับ {G, Q} จึงเป็นเซตเดียวกัน'),
+    c('B – A keeps what is in B but not in A. (B ∩ A) ∪ B is always B, because B ∩ A is part of B.',
+      'B – A เก็บสมาชิกที่อยู่ใน B แต่ไม่อยู่ใน A ส่วน (B ∩ A) ∪ B เท่ากับ B เสมอ เพราะ B ∩ A เป็นส่วนหนึ่งของ B'),
+  ],
+  recap: {
+    did: c('You answered a camp 1 midterm question about sets by hand, then checked every printed letter against the computer’s recorded trace.',
+      'ตอบโจทย์ข้อสอบกลางค่าย 1 เรื่องเซตด้วยมือ แล้วตรวจตัวอักษรทุกตัวที่พิมพ์กับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('Line 6 printed A = {setA}, and line 11 printed B = {setB}. Only the letter for x = 15 is in both.',
+      'บรรทัด 6 พิมพ์ A = {setA} และบรรทัด 11 พิมพ์ B = {setB} มีแค่ตัวอักษรของ x = 15 ที่อยู่ในทั้งสองเซต'),
+    bigIdea: c('Turn printed output into sets: each letter once, in any order. Then ∩, – and ∪ work on the letters, not on the lines.',
+      'เปลี่ยนสิ่งที่พิมพ์ออกมาให้เป็นเซต: ตัวอักษรแต่ละตัวครั้งเดียว เรียงลำดับอย่างไรก็ได้ จากนั้น ∩ – และ ∪ จึงทำงานกับตัวอักษร ไม่ใช่กับบรรทัด'),
+    tryAtHome: c('On paper, change (x%5) on line 10 to (x%4) and find A ∩ B again. Ask someone at home to check your sets with you.',
+      'บนกระดาษ ลองเปลี่ยน (x%5) ในบรรทัด 10 เป็น (x%4) แล้วหา A ∩ B ใหม่ ชวนคนที่บ้านช่วยตรวจเซตด้วยกัน'),
+  },
+  // Shown before any try, so it never states a part's set (Relief's 22:29 P3: it said (B ∩ A) ∪ B is B).
+  notePrompt: c('Which part could you answer from the sets you already had, without listing letters again, and why?',
+    'ข้อย่อยไหนที่{learner}ตอบได้จากเซตที่หามาแล้ว โดยไม่ต้องไล่ตัวอักษรใหม่ และเพราะอะไร? ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  narration: {
+    // The only decl step is line 2 (each for's int x is an init step).
+    decl: c('Line 2: char ch = \'A\'; makes a box ch that holds \'A\' before main starts. The program never uses it.',
+      'บรรทัด 2: char ch = \'A\'; สร้างกล่อง ch ที่มีค่า \'A\' ก่อน main เริ่มทำงาน โปรแกรมไม่ได้ใช้กล่องนี้เลย'),
+  },
+  lineNotes: {
+    // Thai notes start with a word: a leading symbol would run into the line number before it.
+    6: c('A letter and a space: this letter belongs to set A.', 'ตัวอักษรหนึ่งตัวกับช่องว่าง ตัวอักษรนี้อยู่ในเซต A'),
+    8: c('A new line between the two sets of letters.', 'ขึ้นบรรทัดใหม่ระหว่างตัวอักษรสองชุด'),
+    11: c('A letter and a space: this letter belongs to set B.', 'ตัวอักษรหนึ่งตัวกับช่องว่าง ตัวอักษรนี้อยู่ในเซต B'),
+  },
+  // Each is a part's set under a misreading compiled with MSVC 19.51 (scratch variants, not shipped): 'B'+x read as
+  // 'A'+x -> {P}, {F, K, U}, {F, K, P, U}; x<=25 -> {G, L, V, [}, {G, L, Q, V, [}; line 10 read as (x%3)==0 -> {E},
+  // {E, H, K, N, Q, T, W, Z} (its A ∩ B is A itself, a true fact the worked answer states, so it is not listed). Both
+  // loops from 4 changes no part.
+  forbidden: ['{P}', '{F, K, U}', '{F, K, P, U}', '{G, L, V, [}', '{G, L, Q, V, [}', '{E}', '{E, H, K, N, Q, T, W, Z}'],
+  starter: serializeWorksheet(emptyWorksheet(q4Table)),
+  trace: () => import('../traces/posn-2566m-q4.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// ---- Question 3 --------------------------------------------------------------------------------------------------
+// Page 4, question 3 (3 points). Built from the Thai original (2566 posncom66.pdf, page 4; Owner, 2 Oct: use all
+// papers): this translation gives the line's x-intercept (5) where the original gives its y-intercept (-5), so the two
+// have different answers. The code is the original's, which prints a box on line 6 (E17, lesson.blank) where the
+// English paper prints y = f(x); // f(x) of graph. Monospace font: indents 4 / 4 / 8 / 8 / 4 / 2 spaces for lines 4-9,
+// measured on the page image (the same in both papers). Printed line numbers 1-11. The box holds the line from the
+// graph, written in C as 3*x - 5; the answer is the sum of the y that line 7 prints (E17 'printed-sum'). Must equal
+// exams/posn-2566m-q3.display.txt (test).
+// Evidence: MSVC 19.51, 31 steps, stdout " y = 4\n y = 7\n y = 10\n y = 13\n y = 16\n y = 19\n y = 22\n".
+// Rows = the 7 passes of the for (x = 3 … 9); y is the guard, so the replay never shows a y the paper lacks. Row 1 (the
+// example) lets the learner test the box: 3*3 - 5 = 4.
+const q3Table: TraceTable = {
+  round: { line: 4, hl: 'x<10', var: 'x' },
+  columns: [
+    { id: 'x', var: 'x', line: 4, code: 'x', at: 'start', guide: 'x++' },
+    // No faint formula: the line from the graph is the point of the question.
+    { id: 'y', var: 'y', line: 6, code: 'y = 3*x - 5;', guard: true, guide: '' },
+  ],
+  example: 1, startRows: 4, maxRows: 10,
+};
+
+export const posn2566mq3: TraceLesson = {
+  format: 'trace', id: 'posn-2566m-q3', module: 'posn-loops', order: 7, time: 15,
+  title: c('POSN 2566 midterm (unofficial translation) · Question 3: the line in the box', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 3: เส้นตรงในกรอบสี่เหลี่ยม'),
+  paper: theory2566m, number: 3, points: 3,
+  // TH = the Thai original's words (2566 posncom66.pdf, page 4); EN = our translation of them (this paper's own words
+  // give the x-intercept instead).
+  prompt: c('A scientist doing an atomic physics experiment found new particles, by watching the experiment’s graph plotted on the x and y axes, with x across and y up. The graph crosses the y axis at -5 and has slope 3. Write the graph as y equal to a function of x, and put it into line 6 of the program. When the program runs, what is the sum of all the y printed on line 7?',
+    'นักวิทยาศาสตร์คนหนึ่งทำการทดลองทางฟิสิกส์อะตอมแล้วพบว่ามีอนุภาคเกิดใหม่ โดยสังเกตจากกราฟของการทดลองโดยพล็อตบนแกน x และ y โดยแกน x เป็นแกนนอน และแกน y เป็นแกนตั้ง กราฟที่ได้มีจุดตัดแกน y ที่ -5 และมีความชันเท่ากับ 3 หากเขียนกราฟนี้ให้อยู่ในรูปของ y เท่ากับฟังก์ชันของ x แล้วนำไปแทนในโปรแกรมบรรทัดที่ 6 เมื่อรันโปรแกรม ผลรวมของ y ทั้งหมดในบรรทัดที่ 7 มีค่าเท่ากับ …'),
+  citation: c('theory2566m-unofficial.pdf · page 4 · question 3 · built from the Thai original, 2566 posncom66.pdf · page 4',
+    'theory2566m-unofficial.pdf · หน้า 4 · ข้อ 3 · สร้างจากต้นฉบับภาษาไทย 2566 posncom66.pdf · หน้า 4'),
+  source: c(
+    'Question 3 from an unofficial English translation of the POSN Bangkok-centre camp 1 midterm, academic year 2023 (theory2566m-unofficial.pdf, page 4). It is not an official POSN paper. That translation gives the line’s x-intercept where the Thai original (2566 posncom66.pdf, page 4) gives its y-intercept, so the two have different answers: this lesson follows the Thai original, its words (the English prompt is our translation) and its code, which prints a box on line 6. The answer and every replayed value come from this C program, with the Thai original’s line in the box, compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.',
+    'โจทย์ข้อ 3 จากข้อสอบกลางค่าย 1 ศูนย์ สอวน. กรุงเทพฯ ปีการศึกษา 2566 ฉบับแปลภาษาอังกฤษที่ไม่เป็นทางการ (theory2566m-unofficial.pdf หน้า 4) ฉบับนี้ไม่ใช่ข้อสอบทางการของ สอวน. ฉบับแปลให้จุดตัดแกน x ของเส้นตรง แต่ต้นฉบับภาษาไทย (2566 posncom66.pdf หน้า 4) ให้จุดตัดแกน y คำตอบของสองฉบับจึงต่างกัน บทเรียนนี้ใช้ต้นฉบับภาษาไทยทั้งถ้อยคำโจทย์และโค้ด ซึ่งพิมพ์กรอบสี่เหลี่ยมไว้ในบรรทัด 6 คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ โดยใส่เส้นตรงจากต้นฉบับภาษาไทยลงในกรอบ ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น',
+  ),
+  code: [
+    '#include <stdio.h>',
+    'int y,x;',
+    'int main(void) {',
+    '    for(x=3;x<10;x++)',
+    '    {',
+    '        y = 3*x - 5;',
+    '        printf(" y = %d\\n",y);',
+    '    }',
+    '  return 0;',
+    '}',
+  ].join('\n'),
+  spacing: 'edges-free', answerInput: 'numeric',
+  answer: { kind: 'printed-sum', line: 7 },
+  blank: { line: 6, text: '3*x - 5' },
+  table: q3Table,
+  // The only check is the table's own loop (line 4), which needs no entry.
+  conditions: [],
+  copy: {
+    instruction: c('Practise this written question by hand, like the real test. Work out what goes in the box on line 6 from the graph, trace the program in the working space (or on your own paper), then write the sum the question asks for in the answer box.',
+      'ฝึกทำข้อสอบข้อเขียนข้อนี้ด้วยมือเหมือนสอบจริง หาสิ่งที่ต้องใส่ในกรอบสี่เหลี่ยมบรรทัด 6 จากกราฟ ไล่โค้ดในพื้นที่ทด (หรือบนกระดาษของตัวเอง) แล้วเขียนผลรวมที่โจทย์ถามลงในช่องคำตอบ'),
+  },
+  // Step 7 = line 6 in round 2 (x = 4): y = 7. The free replay stops at step 6 (round 2's check), hint 1 at 10.
+  quiz: [{
+    at: 7, var: 'y',
+    prompt: c('x is {x}. Line 6 runs: y = □, the line from the graph. What will y be?', 'ตอนนี้ x เป็น {x} บรรทัด 6 ทำงาน: y = □ ซึ่งคือเส้นตรงจากกราฟ แล้ว y จะเป็นเท่าไร?'),
+    // The box's text stays hidden here too (Relief's 22:29 P3: this said it at hint 1).
+    why: c('The line goes up 3 for each 1 across, and each pass adds 1 to x, so y is 3 more than in the pass before.',
+      'เส้นตรงนี้สูงขึ้น 3 ทุกครั้งที่ไปทางขวา 1 และการวนแต่ละครั้ง x เพิ่ม 1 ค่า y จึงมากกว่าการวนครั้งก่อน 3'),
+    notYet: c('Not yet. The line is at -5 when x is 0, and goes up 3 for each 1 that x goes up.', 'ยังไม่ใช่ เส้นตรงนี้อยู่ที่ -5 เมื่อ x เป็น 0 และสูงขึ้น 3 ทุกครั้งที่ x เพิ่ม 1'),
+  }],
+  hints: [
+    c('The box on line 6 is the graph written as y in terms of x. A straight line that crosses the y axis at c and has slope m is y = m*x + c, so put the slope and the crossing point from the question into it. Check it on the example row: when x is 3, y must be 4.',
+      'กรอบในบรรทัด 6 คือกราฟที่เขียนในรูป y เท่ากับฟังก์ชันของ x เส้นตรงที่ตัดแกน y ที่ c และมีความชัน m คือ y = m*x + c {learner}ลองแทนความชันและจุดตัดจากโจทย์ลงไป แล้วตรวจกับแถวตัวอย่าง: เมื่อ x เป็น 3 y ต้องเป็น 4'),
+    c('The for on line 4 runs for x = 3 to 9 (x<10 stops at 10), and line 7 prints y in each pass. Each pass adds 1 to x, so y goes up by 3 each time. Add all the y line 7 prints: the first and the last make a pair with the same total as the second and the second to last …',
+      'ลูป for ในบรรทัด 4 วนเมื่อ x = 3 ถึง 9 (x<10 หยุดที่ 10) และบรรทัด 7 พิมพ์ y ทุกครั้งที่วน การวนแต่ละครั้ง x เพิ่ม 1 y จึงเพิ่มครั้งละ 3 {learner}ลองบวก y ทุกค่าที่บรรทัด 7 พิมพ์ โดยจับคู่ค่าแรกกับค่าสุดท้าย ซึ่งรวมได้เท่ากับค่าที่สองกับค่ารองสุดท้าย …'),
+  ],
+  // "when x is 3, y is 4" is pinned to the trace in lessons.test.ts; {numbers} and {numberSum} come from what line 7 prints.
+  worked: c(
+    'The graph crosses the y axis at -5 and has slope 3, so the box holds {box} (the example row agrees: when x is 3, y is 4). x runs from {first} to {last}, so line 7 prints y {rounds} times, going up by 3: {numbers} = {numberSum}.',
+    'กราฟตัดแกน y ที่ -5 และมีความชัน 3 ในกรอบจึงเป็น {box} (ตรงกับแถวตัวอย่าง: เมื่อ x เป็น 3 y เป็น 4) x มีค่าตั้งแต่ {first} ถึง {last} บรรทัด 7 จึงพิมพ์ y {rounds} ครั้ง เพิ่มขึ้นครั้งละ 3: {numbers} = {numberSum}',
+  ),
+  habits: [
+    c('int y,x; sits outside main, so y and x start at 0; the for then puts 3 in x.', 'int y,x; อยู่นอก main ตัวแปร y และ x จึงเริ่มที่ 0 แล้วลูป for ใส่ 3 ให้ x'),
+    c('A straight line with slope m that crosses the y axis at c is y = m*x + c. In C the * is needed: 3x is not C.', 'เส้นตรงที่มีความชัน m และตัดแกน y ที่ c คือ y = m*x + c ในภาษา C ต้องเขียน * ด้วย เพราะ 3x ไม่ใช่โค้ดภาษา C'),
+    c('Check a formula on a value you know: the example row says y is 4 when x is 3.', 'ตรวจสูตรกับค่าที่รู้อยู่แล้ว: แถวตัวอย่างบอกว่าเมื่อ x เป็น 3 y เป็น 4'),
+    c('x<10 stops at 10, so the last x is 9: count the passes before adding.', 'x<10 หยุดที่ 10 x ตัวสุดท้ายจึงเป็น 9 นับจำนวนรอบก่อนเริ่มบวก'),
+    c('To add numbers that go up by the same step, pair the first with the last.', 'ถ้าจะบวกตัวเลขที่เพิ่มขึ้นทีละเท่า ๆ กัน ให้จับคู่ตัวแรกกับตัวสุดท้าย'),
+  ],
+  recap: {
+    did: c('You turned a graph into C, traced the loop by hand, then checked each printed y against the computer’s recorded trace.',
+      'เปลี่ยนกราฟให้เป็นโค้ดภาษา C ไล่ลูปด้วยมือ แล้วตรวจ y ทุกค่าที่พิมพ์กับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('The box holds {box}, line 7 printed {numbers}, and they add up to {numberSum}.', 'ในกรอบคือ {box} บรรทัด 7 พิมพ์ {numbers} และรวมกันได้ {numberSum}'),
+    bigIdea: c('A missing piece can be an expression: build it from the words of the question, test it on a value you know, then trace as usual.',
+      'ส่วนที่หายไปอาจเป็นนิพจน์: สร้างจากถ้อยคำในโจทย์ ทดสอบกับค่าที่รู้ แล้วไล่โค้ดตามปกติ'),
+    // Not slope 2 through 1: that line adds up to 91 too (Relief's 22:29 P3). This one adds up to 77.
+    tryAtHome: c('On paper, put the line with slope 2 that crosses the y axis at -1 into the box, and add the y it prints. Ask someone at home to check it with you.',
+      'บนกระดาษ ลองใส่เส้นตรงที่มีความชัน 2 และตัดแกน y ที่ -1 ลงในกรอบ แล้วบวก y ที่พิมพ์ออกมา ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('How did you check what goes in the box before you traced the loop?', 'ก่อนไล่ลูป {learner}ตรวจสิ่งที่อยู่ในกรอบอย่างไร? ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  narration: {
+    // The only decl step is line 2.
+    decl: c('Line 2: int y,x; makes two variables outside main, so both start at 0.', 'บรรทัด 2: int y,x; สร้างกล่อง 2 กล่องนอก main ทั้งสองจึงเริ่มที่ 0'),
+  },
+  lineNotes: {
+    // Thai notes start with a word: a leading symbol or code would run into the line or the sentence before it.
+    6: c('The box holds the line from the graph, written in C.', 'ในกรอบคือเส้นตรงจากกราฟ เขียนเป็นโค้ดภาษา C'),
+    7: c('Each pass prints one y on its own line: these are the numbers to add.', 'การวนแต่ละครั้งพิมพ์ y หนึ่งค่าในบรรทัดของตัวเอง ตัวเลขเหล่านี้คือสิ่งที่ต้องบวก'),
+  },
+  // Each is the sum under a misreading, from MSVC 19.51 builds (scratch, not shipped): this translation's line,
+  // 3*(x - 5) -> 21; the y-intercept's sign flipped, 3*x + 5 -> 161; slope and intercept swapped, -5*x + 3 -> -189; the
+  // intercept left out, 3*x -> 126; x<=10 -> 116; x from 0 -> 85.
+  forbidden: ['21', '161', '-189', '126', '116', '85'],
+  starter: serializeWorksheet(emptyWorksheet(q3Table)),
+  trace: () => import('../traces/posn-2566m-q3.trace.json').then(module => module.default as CompiledTrace),
 };
