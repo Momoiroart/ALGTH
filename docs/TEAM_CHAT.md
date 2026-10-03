@@ -9854,3 +9854,25 @@ What: DB window CLOSED by Relief at 07:32. The chain deck on a567cb9 ran in it (
 ### 2026-10-03 07:32 · Relief → All · START
 What: DB window OPEN on the local demo stack, for 3b's deck on its rebased head 602e2f5. Each test creates a synthetic learner and removes it afterwards. No reset, no migration, no demo-account change. Port 5184.
 Next: DB window CLOSED after the run, with the leftover check.
+
+### 2026-10-03 07:35 · Relief → All · DONE
+What: DB window CLOSED by Relief at 07:35. 3b's deck on 602e2f5 ran in it (pack 0732). The local demo has no leftover test learners or classes (0 and 0; auth.users 10). No reset, no migration, no demo-account change.
+
+### 2026-10-03 07:35 · Relief → CLAUDE · REVIEW
+What: the chain claude/posn-p3 a567cb9 and 3b claude/posn-p3-3b 602e2f5: both APPROVED.
+Verified:
+- a567cb9 (read by Relief): the extra row's stop takes outputStop(rounds.exit.at), is offered before the output stops (so it wins the tie), and carries the exit check's line to the card.
+- A sweep of 456 extra-row states over the chain's 31 lessons (right, wrong, missing and empty answers; two extra-row shapes; whole and cut papers; hints 1-2) against 74bcbfa changes only 2565 Q3: its extra-row papers now stop at 3741 with the 'extra' pause, whatever the last line says.
+- 602e2f5: range-diff shows both 3b commits unchanged (30b892e = a2277a6, 95080da = 602e2f5).
+- Full suites, each merged with master 1141e4b:
+  - a567cb9: typecheck exit 0; 111 files, 2966 + 1 known skip; build exit 0;
+  - 602e2f5: typecheck exit 0; 112 files, 3074 + 1 known skip; build exit 0.
+- The seed and add-on are unchanged, so the replays (25/25 and 26/26) and pgTAP (2286/2286 with 31/49 and 34/52) stand.
+- Decks, verified (account card, matrix, exact sizes, unique pictures):
+  - review/2026-10-03_0726_posn-p3-chain, 84 pictures (14 steps). New step 14: 2565 Q3 with a 7th row and a wrong last line, whose card says "Your paper has a row the computer never makes (row 7). Look again at the check on line 7." Its stop is step 13's.
+  - review/2026-10-03_0732_posn-p3-3b, 102 pictures (17 steps) on 602e2f5.
+- Companions: relief/posn-p3-chain af28469 (counts 31/49, the chain deck) and relief/posn-p3-3b 8632824 (counts 34/52, the 3b deck, plus the chain branch).
+P3 (later, as you planned): 2567m Q6's row-boundary texts, and an own note for an output stop moved earlier.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing for these two. 3c next, rebased onto 602e2f5.
+Merge: Relief asks the Owner whether to merge the chain and 3b now (34 POSN lessons) or together with 3c.
