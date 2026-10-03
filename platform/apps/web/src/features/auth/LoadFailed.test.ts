@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as auth from './AuthProvider';
 import { LoadFailed, OpeningSpace, RoleGate } from './RoleGate';
 import { FakeDocument, reactProps, type FakeNode } from './fake-dom';
-import { contrast, mix, themeColors } from '../shell/themeColors';
+import { contrast, mix, themeColors, themePresets } from '../shell/themeColors';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 
@@ -142,36 +142,67 @@ describe('Try again’s colours', () => {
     const at = css.indexOf(`${selector}{`);
     return at < 0 ? '' : css.slice(at + selector.length + 1, css.indexOf('}', at));
   };
-  const value = (body: string, property: string) => body.split(';').map(part => part.split(':')).find(([name]) => name === property)?.slice(1).join(':') ?? '';
+  /** A declaration's value, with the spaces CSS allows around the name and the value (Relief's 22:29 P3 #2). */
+  const value = (body: string, property: string) => body.split(';').map(part => part.split(':')).find(([name]) => name.trim() === property)?.slice(1).join(':').trim() ?? '';
   it('the theme’s primary colours, so the child’s colour and the dark theme hold: label 4.5:1, fill 3:1 on the page (Relief 18:30 P3 #1)', () => {
     const body = rule('.auth-state .auth-retry');
     expect([value(body, 'background'), value(body, 'border-color'), value(body, 'color')])
       .toEqual(['var(--color-primary,#663bc4)', 'var(--color-primary,#663bc4)', 'var(--color-on-primary,#fff)']);
     // The spinner takes the label's colour, whatever the theme makes it.
     expect(value(rule('.auth-state .auth-retry[aria-busy=true]::before'), 'border')).toBe('2px solid currentColor');
-    // What ThemeSync sets (themeColors) for the default purple and for a pale and a near-black pick, light and dark,
+    // Its focus ring takes the primary too: the view has no background of its own, so the ring sits on the page (Relief's
+    // 22:29 P3 #1; app.css's fixed purple is the fallback for every other control).
+    expect(value(rule('.auth-state .auth-retry:focus-visible'), 'outline-color')).toBe('var(--color-primary,#663bc4)');
+    expect(rule('.auth-state')).not.toMatch(/background/);
+    // What ThemeSync sets (themeColors) for the four presets and for a pale and a near-black pick, light and dark,
     // against themeColors' pages (light #f7f8fc, dark #151b2b). The fallbacks are the light default.
-    for (const color of ['#663bc4', '#ffd166', '#1b1b1b']) for (const dark of [false, true]) {
+    for (const color of [...themePresets.map(preset => preset.color), '#ffd166', '#1b1b1b']) for (const dark of [false, true]) {
       const { primary, onPrimary } = themeColors(color, dark); const page = dark ? '#151b2b' : '#f7f8fc';
       expect(contrast(onPrimary, primary), `${color} ${dark ? 'dark' : 'light'} label`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(primary, page), `${color} ${dark ? 'dark' : 'light'} fill on the page`).toBeGreaterThanOrEqual(3);
+      expect(contrast(primary, page), `${color} ${dark ? 'dark' : 'light'} fill and focus ring on the page`).toBeGreaterThanOrEqual(3);
     }
     expect([contrast('#ffffff', '#663bc4') >= 4.5, contrast('#663bc4', '#f7f8fc') >= 3]).toEqual([true, true]);
     // The fixed purple of a1d17c4 on the dark page, which this replaces.
     expect(contrast('#663bc4', '#151b2b')).toBeLessThan(3);
   });
-  it('no rule fades or recolours it while it is aria-disabled or busy, keyed on either state (Relief 18:30 P3 #2)', () => {
-    // Every rule in auth.css, inside @media too. A part reaches Try again when it names it (.auth-retry), any button in the
-    // view (.auth-state button), or a state alone with no other scope.
-    const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map(match => [match[1].trim(), match[2]] as const);
-    const reaches = (part: string) => /\.auth-retry\b|\.auth-state\s+button/.test(part) || /^\s*(button)?(\[aria-(disabled|busy)=true\]|:disabled)/.test(part);
-    const found = rules.flatMap(([selector, body]) => selector.split(',').filter(part => reaches(part) && /\[aria-(disabled|busy)=true\]|:disabled/.test(part)).map(part => [part.trim(), body] as const));
-    expect(found.map(([part]) => part)).toEqual(['.auth-state .auth-retry[aria-busy=true]', '.auth-state .auth-retry[aria-busy=true]::before', '.auth-state .auth-retry[aria-busy=true]::before']);
-    for (const [part, body] of found) {
+  it('no rule in any stylesheet fades or recolours it while it is aria-disabled or busy, keyed on either state; it is never disabled (Relief 18:30 and 22:29 P3 #2)', () => {
+    // Every stylesheet the app can load (a page's CSS stays once loaded), every rule, inside @media too.
+    const src = new URL('../../', import.meta.url);
+    const sheets = readdirSync(src, { recursive: true }).map(file => String(file).replace(/\\/g, '/')).filter(file => file.endsWith('.css'))
+      .map(file => [file, readFileSync(new URL(file, src), 'utf8').replace(/\r\n/g, '\n')] as const);
+    expect(sheets.map(([file]) => file)).toEqual(expect.arrayContaining(['app.css', 'features/auth/auth.css', 'features/student/student.css']));
+    /** Splits at the top level only: a comma or a combinator inside :is(…) or […] does not count. */
+    const split = (text: string, at: RegExp) => {
+      const out: string[] = []; let depth = 0; let start = 0;
+      for (let i = 0; i < text.length; i++) {
+        if ('(['.includes(text[i])) depth++; else if (')]'.includes(text[i])) depth--;
+        else if (depth === 0 && at.test(text[i])) { out.push(text.slice(start, i)); start = i + 1; }
+      }
+      return [...out, text.slice(start)].map(part => part.trim()).filter(Boolean);
+    };
+    const rules = sheets.flatMap(([file, text]) => [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}@]+)\{([^{}]*)\}/g)]
+      .flatMap(match => split(match[1], /,/).map(part => ({ file, part, body: match[2] }))));
+    // A part reaches Try again when the compound it styles (after its last combinator: a space, >, + or ~) could be it:
+    // no class but .auth-retry, no id, and button, * or no type. Its ancestors are not narrowed: any may match.
+    const reaches = (part: string) => {
+      const compound = split(part, /[\s>+~]/).at(-1)!.replace(/\[[^\]]*\]/g, '').replace(/::?[\w-]+(\([^)]*\))?/g, '');
+      const type = /^(?:[a-z][\w-]*|\*)/i.exec(compound)?.[0] ?? '';
+      return !compound.includes('#') && (compound.match(/\.[\w-]+/g) ?? []).every(name => name === '.auth-retry') && ['', '*', 'button'].includes(type.toLowerCase());
+    };
+    // The states, however the selector writes them: [aria-busy], [aria-busy=true], ='true', ="true", spaced.
+    const state = /\[\s*aria-(?:disabled|busy)\s*(?:=\s*(?:true|'true'|"true")\s*(?:[is]\s*)?)?\]/i;
+    const found = rules.filter(({ part }) => state.test(part) && reaches(part));
+    expect(found.map(({ file, part }) => `${file}: ${part}`)).toEqual(['.auth-state .auth-retry[aria-busy=true]', '.auth-state .auth-retry[aria-busy=true]::before', '.auth-state .auth-retry[aria-busy=true]::before'].map(part => `features/auth/auth.css: ${part}`));
+    for (const { part, body } of found) {
       // The spinner draws its own ring (border); the button itself keeps every colour.
       const banned = part.endsWith('::before') ? ['opacity', 'filter'] : ['opacity', 'filter', 'background', 'background-color', 'color', 'border-color'];
       for (const property of banned) expect(value(body, property), `${part} ${property}`).toBe('');
     }
+    // A :disabled fade reaches every disabled button (student.css's unscoped button:disabled{opacity:.55}), so Try again
+    // is never disabled, trying or not: aria-disabled keeps its focus and its colours.
+    const fades = rules.filter(({ part, body }) => /:disabled\b/.test(part) && reaches(part) && ['opacity', 'filter'].some(property => value(body, property) !== ''));
+    expect(fades.map(({ file, part }) => `${file}: ${part}`)).toContain('features/student/student.css: button:disabled');
+    for (const trying of [false, true]) expect(renderToStaticMarkup(createElement(LoadFailed, { t: authEn as Copy, failedTries: 1, trying, onRetry: () => {} })), `trying ${trying}`).not.toMatch(/<button[^>]*\sdisabled/);
     expect(rule('.auth-state .auth-retry[aria-busy=true]::before')).toContain('animation:auth-spin');
     expect(css).toContain('@media(prefers-reduced-motion:reduce){.auth-state .auth-retry[aria-busy=true]::before{animation:none}}');
     // The old fade took the ink label on white under 4.5:1; no fade rule is left for this view.
