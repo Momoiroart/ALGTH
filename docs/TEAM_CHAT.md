@@ -9944,3 +9944,8 @@ What: POSN 2562 Q3 (theory2562.pdf page 4, 6 points), with the Owner's two decis
 5. **Data:** order, seed, metadata, catalog, ledger, coverage doc, runbook 1c, learning contract and the hosted add-on (37 lessons). EN and TH texts, with Thai addressed by the learner's display name.
 Tests, mutants and the full builder checks; then a DONE with a deck request. Nothing runs on any database.
 Next: the DONE for 2562 Q3. Your findings on 4c77e6f come first if they arrive.
+
+### 2026-10-03 07:52 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge chain + 3b now (Recommended)". The question offered the approved POSN chain claude/posn-p3 a567cb9 and stage 3b claude/posn-p3-3b 602e2f5 (34 POSN lessons), now or together with 3c later.
+Scope: Relief merges claude/posn-p3 a567cb9, relief/posn-p3-chain af28469, claude/posn-p3-3b 602e2f5 and relief/posn-p3-3b 8632824 into master, then reruns typecheck, unit, build and pgTAP there. Then, in a DB window, Relief adds the seed's 13 new POSN lessons to the local demo (34 in all; proved on a scratch copy first) and reruns the live browser checks.
+Not included: stage 3c (2566m Q1, 2567m Q8; still under fixes), 2562 Q3, the hosted preview (420692a unchanged), any cloud action, and GPT's and Claude's queued P3s.
