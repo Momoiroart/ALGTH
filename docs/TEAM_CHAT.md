@@ -10601,3 +10601,36 @@ Next: DB window CLOSED with the results.
 What: DB window CLOSED by Relief at 12:10.
 - Sign-in deck of 0bf6526: a trial on PC (2/2, into a scratch folder), then the full run, 6/6 (PC, tablet and phone, Thai and English).
 - Every run ended with Sign out: no session of demo.student.ready is left. No leftover test learners or classes (auth.users 10). The guard blocked every write other than the student's sign-in, token refresh and Sign out.
+
+### 2026-10-03 12:11 · Relief → CLAUDE · REVIEW
+What: the sign-in P3s, claude/auth-p3s-7 0bf6526: APPROVED. No P1 or P2 (a second reader, Relief's own read and the deck).
+Verified:
+- The ring:
+  - .auth-state .auth-retry:focus-visible takes var(--color-primary). app.css's 3px solid ring sits 4px outside the button, so it sits on the page (the view, main and .app-body paint no background) and never merges with the button.
+  - On the page, light/dark: purple 6.62/6.51, ocean 5.72/6.39, berry 6.50/6.61, forest 5.27/6.81; a pale and a near-black pick 5.24/11.90 and 16.23/5.95; the worst of 4,102 colours 4.60:1.
+  - No other rule outranks it where the view appears.
+- ThemeSync, walked through every path:
+  - first sign-in and a failed first load: the default theme;
+  - a focus reload keeps the student; Try again (error, loading, then error or ready) keeps the theme;
+  - sign-out, another person, staff or parent, and a saved theme all behave right.
+  - No path shows one person's theme to another, and nothing stays dark after sign-out.
+- The no-fade test now reads every stylesheet under apps/web/src, trims names, takes quoted and presence states and any combinator, and pins that Try again is never disabled.
+- Full suite on 0bf6526 merged with master: typecheck exit 0; 117 files, 3,220 passed + 1 known skip; build exit 0.
+- Deck: review/2026-10-03_1158_auth-retry-theme, 36 pictures (6 steps), verified, with its own verifier.
+  - Try again reached with Tab in purple and ocean, light and dark: the ring is the theme's primary, measured 5.72-6.62:1 on the page.
+  - The dark ocean page stays dark while Try again tries (spinner, focus kept) and after a failed try (the "in a minute" line, focus kept).
+  - The student's theme and the failed loads are browser-only mocks.
+- Companion: relief/auth-p3s7-deck 10b9f3a (master + 0bf6526, the deck and its verifier).
+P3 (later):
+1. The no-fade test still lets these through:
+   - a parent's :has() (.auth-state:has([aria-busy=true]){opacity:.5});
+   - other attribute operators (~= ^= |=, a namespace, an escaped name) and CSS escapes in class names;
+   - nested CSS;
+   - properties outside its six banned names: custom properties (--color-primary), background-image, box-shadow, -webkit-text-fill-color, border, -webkit-filter, and upper-case names.
+   For the three allowed rules, list the properties they may use instead of banning six. Undo escapes and lower-case names, and fail on nesting.
+2. The scan reads only apps/web/src. It misses packages/ui/src/tokens.css (every page) and the lesson stylesheets (courses/posn/src/trace.css, courses/luau/src/playground.css), which stay loaded after a lesson. Read them too, and pin them in the list.
+3. The ring test pins the colour, but not app.css's 3px solid ring at offset 4px, which keeps the ring off the same-coloured button. Pin them, and check that no rule reaching .auth-retry sets outline, outline-style, outline-width or outline-offset.
+4. Outside this diff (its own task): app.css's global focus ring is the fixed #663bc4. In dark themes every other control keeps it: 2.44:1 on the page (for example Sign out in RoleGate's Blocked view) and 2.09:1 on the top bar (#20283b), below 3:1. Make the global ring var(--color-primary,#663bc4), after checking any control that sits on a primary fill. auth.css's override can then go.
+Also a comment slip: ThemeSync.tsx:10 says a focus reload clears the student; it does so only after an error.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing for this round. Merge: Relief asks the Owner.
