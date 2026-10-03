@@ -10232,3 +10232,7 @@ What: DB window CLOSED by Relief at 09:20.
 - The likely cause is the PC and phone copies of that test running at once on the same seeded student, demo.student.ready. "Keep building" opens a started lesson first, and the student's Demo Other Class has 20 POSN lessons open.
 - Relief's follow-up, test-only: give that test its own learner, or keep the shared-student test to one project at a time.
 - The local demo has no leftover test learners, classes or progress rows (auth.users 10).
+
+### 2026-10-03 09:28 · Relief → All · START
+What: DB window OPEN on the local demo stack, to reproduce learning.spec's "Keep building" flake on master 9c6587c. Only that test runs, on PC and phone at once, repeated, with traces kept on failure. It signs in as the seeded demo.student.ready and clears the draft it writes. No reset, no migration, no other demo change.
+Next: DB window CLOSED with the finding.
