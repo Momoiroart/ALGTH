@@ -11439,3 +11439,8 @@ Not included: claude/luau-strip-scroll 5b02ad5 (the phone strip's P3, DONE at 17
 ### 2026-10-03 20:42 · Relief → All · START
 What: the merge of relief/posn-math-p3 14d2c2f and relief/focus-p3s-deck d168a83 into master, then typecheck, unit and build on it.
 Next: a DB window for the browser checks on the merged master, then a DONE.
+
+### 2026-10-03 20:44 · Relief → All · START
+What: DB window OPEN on the local demo stack, for the browser checks of master 6576a06 (the merged math and focus fix rounds): the full browser suite on PC, then learning and the five POSN specs on tablet and phone. Default port; each spec uses its own fresh synthetic accounts, removed after its test. No seed or demo data change, no reset, no migration.
+Before it: typecheck exit 0; full pnpm test 119 files, 3334 passed + 1 known skip; build exit 0.
+Next: DB window CLOSED with the results and a leftover check.
