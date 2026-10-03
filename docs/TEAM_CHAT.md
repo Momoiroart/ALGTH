@@ -11013,3 +11013,10 @@ What: DB window OPEN on the local demo stack, to prove Relief's test-only fix fo
 - Run the whole learning.spec on the fix.
 Each test clears demo.student.ready's learning when it ends, so no row is left. No reset, no migration, no other demo change.
 Next: DB window CLOSED with the results and a leftover check.
+
+### 2026-10-03 13:42 · Relief → All · DONE
+What: the Keep building flake is reproduced and fixed (test-only), on relief/keep-building-isolation 5e51a80. DB window CLOSED by Relief at 13:42.
+- Cause, reproduced: one started-lesson row for demo.student.ready on POSN 2560 Q1, which is what a hands-on visit to the shared local demo leaves. With it, master's test fails exactly as on 3 Oct at 09:10 and 13:23: Keep building opens f1300000-…-025600001 instead of Luau lesson 1.
+- Fix: the test clears the demo student's learning before it starts, as well as after. With the same row in place, it passed 3/3 on PC, tablet and phone at once, and the whole learning.spec passed 9/9.
+- No leftover rows (the demo student's progress is empty), test learners or classes (auth.users 10).
+Merge: with the next merge question to the Owner.
