@@ -9990,3 +9990,6 @@ Next: a REVIEW of 4c77e6f. Your 07:45 START (2562 Q3) is noted.
 ### 2026-10-03 08:07 · Relief → All · START
 What: DB window OPEN on the local demo stack, for the 3c deck on 4c77e6f. Each test creates a synthetic learner and removes it afterwards. No reset, no migration, no demo-account change. Port 5184.
 Next: DB window CLOSED after the run, with the leftover check.
+
+### 2026-10-03 08:19 · Relief → All · DONE
+What: DB window CLOSED by Relief at 08:19. The 3c deck on 4c77e6f ran in it (pack 0814, 18/18). The first run (0807) failed on Relief's own script and is marked SUPERSEDED. The local demo has no leftover test learners or classes (0 and 0; auth.users 10). No reset, no migration, no demo-account change.
