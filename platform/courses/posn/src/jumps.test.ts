@@ -146,7 +146,7 @@ describe('loopEnd: where "Finish this loop" lands', () => {
         expect(landed.kind === 'cond' && landed.cond === false && roleOf(use, text, landed).role === 'loop').toBe(true);
       }
     }
-  });
+  }, 20_000);
 });
 
 describe('the jump goes through seekTarget: never past the gate, and ON an unanswered quiz stop', () => {

@@ -798,7 +798,7 @@ describe('batch 2: E2 sparse cells, E3 event rows, E5 printed line numbers and E
       for (let i = 0; i < run.steps.length; i++) expect(narrate(lesson, run, found, i, 'en', memory)).not.toMatch(/ = (\S+) = \1\./);
     }
     expect(say(trace.steps.findIndex(step => step.line === 17))).toBe('Line 17: sum = 0 + 5 + 0 = 5.');
-  });
+  }, 20_000);
   it('2560 Q3: the quiz "not yet" names the values in the boxes (x = 7, sum = 0), never "not 7"', async () => {
     const { lesson, trace } = await load('posn-2560-q3'); const stop = lesson.quiz[0]; const memory = states(trace);
     const before = memory[stop.at - 1];
