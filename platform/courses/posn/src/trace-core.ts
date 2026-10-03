@@ -497,6 +497,8 @@ export const substitute = (expression: string, memory: State) =>
 
 // ---- The draft: total parser, small serializer ----------------------------------------------------
 export const MAX_DRAFT = 20000; const CELL = 12; const ANSWER = 2000;
+/** The scratch paper (Worksheet.calc): at most 12 lines of 60 characters (the worst case still fits MAX_DRAFT: test). */
+export const CALC_LINES = 12; export const CALC_LINE = 60;
 const blank = (count: number, width: number) => Array.from({ length: Math.max(count, 0) }, () => Array.from({ length: width }, () => ''));
 export const emptyWorksheet = (table: TraceTable): Worksheet =>
   ({ v: 1, answer: '', rows: blank(table.startRows - table.example, table.columns.length), last: null, trap: '', watched: false });
@@ -515,5 +517,16 @@ export function parseWorksheet(input: unknown, table: TraceTable): Worksheet {
   const w = raw as Record<string, unknown>;
   const rows = cleanRows(w.rows, table);
   const last = w.last && typeof w.last === 'object' ? { answer: text((w.last as Record<string, unknown>).answer, ANSWER), rows: cleanRows((w.last as Record<string, unknown>).rows, table) ?? [] } : null;
-  return { v: 1, answer: text(w.answer, ANSWER), rows: rows && rows.length ? rows : empty.rows, last, trap: w.trap === 'ok' || w.trap === 'shown' ? w.trap : '', watched: w.watched === true };
+  // The scratch paper: kept only when a line has writing on it, so a blank paper adds nothing to the draft.
+  const calc = Array.isArray(w.calc) ? w.calc.slice(0, CALC_LINES).map(line => text(line, CALC_LINE)) : [];
+  return {
+    v: 1, answer: text(w.answer, ANSWER), rows: rows && rows.length ? rows : empty.rows, last, trap: w.trap === 'ok' || w.trap === 'shown' ? w.trap : '', watched: w.watched === true,
+    ...(calc.some(line => line.trim()) ? { calc } : {}),
+  };
+}
+/** The sheet with these scratch-paper lines. Back to one empty line, the sheet has no calc key again (the starter's bytes). */
+export function withCalc(sheet: Worksheet, calc: string[]): Worksheet {
+  const next: Worksheet = { ...sheet, calc };
+  if (calc.length === 1 && !calc[0]) delete next.calc;
+  return next;
 }

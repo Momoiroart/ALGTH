@@ -179,6 +179,19 @@ export const traceCopy = {
     workedBoxes: 'The lines with each box filled in:',
     // "Boxes" alone would also mean the memory boxes (Relief's 09:05 P3).
     hiddenNote: 'The boxes in the code hide {names} until your answer is right or shown.',
+    // The scratch paper under the working table (the Owner, 3 Oct): answers worked out as C does (scratch-calc.ts). The
+    // help, notes and errors are prose (Prose), where a lone "a" could be a lesson's variable (2566m Q1), so they say none;
+    // so does the add button (lessons.test reads every copy text). The help's example is no lesson's answer (2567m Q4's is 17).
+    calcTitle: 'Scratch paper',
+    calcHelp: 'Optional. Write any calculation, like 23 % 4, to see its answer the way C works it out: 7 / 2 is 3. Write your own answer after = to check it. Other lines are notes.',
+    calcLine: 'Line {n}', calcAdd: 'Add another line', calcRemove: 'Remove the last line', calcMax: 'The scratch paper has room for {n} lines.',
+    calcTrue: 'true', calcFalse: 'false', calcRight: 'right', calcWrong: 'not right: C gives {value}',
+    calcOctal: 'base 8', calcOverflow: 'too big for an int',
+    calcDivideByZero: 'C cannot divide by 0', calcModuloDouble: '% needs whole numbers in C',
+    calcOctalDigit: 'Numbers that start with 0 are base 8 in C, which has no 8 or 9', calcCharLiteral: "One letter or symbol between ' ', like 'A'",
+    calcShiftRange: 'Shift by 0 to 31 only', calcUnsupported: 'The scratch paper does not work this out', calcIncomplete: 'The calculation is not finished yet',
+    // What the screen reader hears once the learner stops typing in a line.
+    calcSays: 'Line {n}: {result}',
   },
   th: {
     steps: ['ทายก่อน', 'ลองทำ', 'แก้ไข', 'อธิบาย', 'เสร็จ'], stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก 5 · {name}', notNeeded: 'ไม่ต้องทำ',
@@ -310,6 +323,15 @@ export const traceCopy = {
     boxesOctalAdvice: 'ให้เขียนโดยไม่มี 0 นำหน้า',
     workedBoxes: 'บรรทัดที่มีกรอบ เมื่อเติมค่าแล้ว:',
     hiddenNote: 'กรอบสี่เหลี่ยมซ่อนค่าของ {names} ไว้ จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย',
+    calcTitle: 'กระดาษทด',
+    calcHelp: 'ไม่บังคับ เขียนการคำนวณ เช่น 23 % 4 เพื่อดูคำตอบแบบที่ภาษา C คิด: 7 / 2 ได้ 3 เขียนคำตอบไว้หลัง = เพื่อตรวจ บรรทัดอื่นเป็นโน้ต',
+    calcLine: 'บรรทัดที่ {n}', calcAdd: 'เพิ่มบรรทัด', calcRemove: 'ลบบรรทัดสุดท้าย', calcMax: 'กระดาษทดมีที่สำหรับ {n} บรรทัด',
+    calcTrue: 'จริง', calcFalse: 'เท็จ', calcRight: 'ถูก', calcWrong: 'ยังไม่ถูก ภาษา C ได้ {value}',
+    calcOctal: 'ฐาน 8', calcOverflow: 'เกินที่ int เก็บได้',
+    calcDivideByZero: 'ภาษา C หารด้วย 0 ไม่ได้', calcModuloDouble: 'ภาษา C ใช้ % ได้กับจำนวนเต็มเท่านั้น',
+    calcOctalDigit: 'เลขที่ขึ้นต้นด้วย 0 คือเลขฐาน 8 ในภาษา C ซึ่งไม่มี 8 และ 9', calcCharLiteral: "ใส่ตัวอักษรหรือสัญลักษณ์ 1 ตัวใน ' ' เช่น 'A'",
+    calcShiftRange: 'เลื่อนบิตได้ 0 ถึง 31 เท่านั้น', calcUnsupported: 'กระดาษทดยังคิดแบบนี้ไม่ได้', calcIncomplete: 'การคำนวณยังไม่ครบ',
+    calcSays: 'บรรทัดที่ {n}: {result}',
   },
 } as const;
 

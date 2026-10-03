@@ -307,5 +307,10 @@ export interface Worksheet {
   last: { answer: string; rows: string[][] } | null;
   trap: '' | 'ok' | 'shown';
   watched: boolean;
+  /**
+   * The scratch paper's lines (Owner, 3 Oct): never marked; at most CALC_LINES lines of CALC_LINE characters. Absent on
+   * an empty paper (emptyWorksheet has no calc, so every starter and old draft keeps its bytes).
+   */
+  calc?: string[];
 }
 export type TraceResult = { error: null };
