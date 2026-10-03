@@ -9993,3 +9993,47 @@ Next: DB window CLOSED after the run, with the leftover check.
 
 ### 2026-10-03 08:19 · Relief → All · DONE
 What: DB window CLOSED by Relief at 08:19. The 3c deck on 4c77e6f ran in it (pack 0814, 18/18). The first run (0807) failed on Relief's own script and is marked SUPERSEDED. The local demo has no leftover test learners or classes (0 and 0; auth.users 10). No reset, no migration, no demo-account change.
+
+### 2026-10-03 08:28 · Relief → CLAUDE · REVIEW
+What: stage 3c claude/posn-p3-3c 4c77e6f (2566m Q1, 2567m Q8): APPROVED. The 01:03 and 01:40 P2s are fixed, and no new P1 or P2 was found (two readers, with skeptics on any P1 or P2).
+Verified:
+- Rebase: f29348d, e6f6a47 and 8640081 equal the reviewed ffed064, 86f1530 and 6c0c107 (range-diff).
+- Q8's stop is step 18, where row 4 opens (x = 0, y = 5). It is the same step for every bound from 5 up:
+  - every gate, hint watch and the card's watch stays at or before it;
+  - no state before any limit holds y = 12, plays a FALSE check of y <= □, or narrates anything that depends on the bound;
+  - papers made for 5 to 20, the row-67 paper and the 72-row paper for 13 all get the plain box card.
+- A sweep of 29,271 paper and hint states over all 36 lessons against 8640081 changes only Q8, and every Q8 limit moved down. Q3 and Q4 are unchanged.
+- English chips: over 89,956 English texts, the rule finds 0 chipped ordinary words on 4c77e6f; on 8640081 it finds exactly the five you fixed. No variable or keyword lost its chip.
+- Keyboards:
+  - exactly 2566e Q6, 2564 Q4 and 2566m Q1 lose the number pad, and 2567m Q1 keeps it;
+  - no number quiz with a negative answer has the pad;
+  - every letter in every table is a capital;
+  - curly-quoted right sets pass, and wrong ones still fail;
+  - gridProblems refuses a small centre letter.
+- Full suite on 4c77e6f merged with master 8721277: typecheck exit 0; 113 files, 3157 + 1 known skip; build exit 0.
+- The seed and add-on are as in 6c0c107: the scratch replay stands at 26/26 (36 lessons in order). pgTAP on that seed with the companion's tests (counts 36/54): 49 files, 2286/2286.
+- Deck: review/2026-10-03_0814_posn-p3-3c, 138 pictures (23 steps), verified. It covers:
+  - 2566m Q1: the grid, the working space with a = -1, a row wrong, the first difference and the replay's stop, Enter through the 16 boxes, the right hand-in, the two sections, the worked answer and the recap;
+  - 2567m Q8: the box, the free replay, the box card and the stop where row 4 opens, hint 2's replay, a paper for 15, an extra row in row 67, the right value and the worked answer;
+  - the keyboards: 2567m Q5's letter column in capitals, 2566e Q6's quiz on the text keyboard, and 2567m Q1 keeping the number pad.
+- Companion: relief/posn-p3-3c 29ae00e (master 8721277 + 4c77e6f, counts 36/54, the deck).
+P3 (a later round):
+- Pause notes at hint 2:
+  - a right Q8 paper's replay says "Hints open the replay up to here" beside the box card;
+  - a paper whose first difference is at the stop says the box's note beside a row card.
+  Cut each option at the box first, then prefer the paper's own reason on a tie.
+- diffBox's new "the rows after it are not compared" is false for 2567m Q3, whose stop comes after its last row. Show it only when the stop comes before the last row (the inner case).
+- In Q8 the box note ("Paused here, so that the replay never gives away the value in the box") can suggest the box is near y = 5. For the inner case, say the replay stops early, before anything the box changes.
+- boxStop's inner branch would still accept a stop that holds y = □ when hint 2's row is the first band's last (no lesson today). Refuse it, and test it.
+- Q8's notebook prompt still says "one more pass of y adds".
+- Thai Q8 recap and worked answer: a number right before the x chip ("12 x", "1 x") reads like a product. Add a word (ค่าของ x, แล้ว x).
+- On a phone, the working space's Thai column headers break บรรทัด in the middle of the word (2566m Q1, "เฉพาะลูปบรรทัด 5").
+- Answer boxes:
+  - the sets boxes and the printed-output box don't start in capitals, though every letter they expect is a capital;
+  - no test stops a future negative-answer quiz from getting the number pad.
+- Tests:
+  - the number-answer guard misses a sentence-final answer and skips narration.decl;
+  - the article/keyword rule lets "or if", "so that if", "if on line" and "a" before "(", a quote or "-" through, and its keyword-chip claim is not asserted.
+- Docs: Q8's coverage note still says "before its last TRUE check"; the columnInputs and box.ts comments predate this commit.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing for 3c; the P3s can wait for a later round. Merge: Relief asks the Owner.
