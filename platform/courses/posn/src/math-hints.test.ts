@@ -79,19 +79,59 @@ function answerTexts({ raw, original, facts }: (typeof all)[number]): string[] {
 }
 
 /**
- * The value of an arithmetic expression as the steps write it (numbers, + − - × ÷ * / %, brackets; a 'X' is its code),
- * or null.
+ * A run "a + b + … + z" of whole numbers with an even, non-zero step, written out in full ("0 + 1 + … + 10" is the eleven
+ * terms; "20 + 18 + … + 2" goes down). A run it cannot write out ("5 + 5 + … + 5") keeps its "…".
  */
-function evaluate(expression: string): number | null {
-  const js = expression.trim().replace(/[−–]/g, '-').replace(/×/g, '*').replace(/÷/g, '/');
-  if (!/\d/.test(js) || !/^[\d\s+\-*/%().]+$/.test(js)) return null;
-  try { const value = Function(`"use strict"; return (${js});`)() as unknown; return typeof value === 'number' && Number.isFinite(value) ? value : null; } catch { return null; }
+function expandRuns(text: string): string {
+  return text.replace(/(-?\d+) \+ (-?\d+) \+ … \+ (-?\d+)/g, (run, a: string, b: string, z: string) => {
+    const [first, second, last] = [Number(a), Number(b), Number(z)]; const step = second - first; const count = (last - first) / step;
+    return step && Number.isInteger(count) && count >= 1 && count <= 10000 ? Array.from({ length: count + 1 }, (_, k) => first + k * step).join(' + ') : run;
+  });
 }
-const ARITH = /[\d\s+\-−–×÷*/%().]/;
+/**
+ * The value of an arithmetic expression as the steps write it, or null: numbers, + − - × ÷ * / %, brackets and the runs
+ * expandRuns writes out. As C reads it, / truncates toward 0 and % keeps the dividend's sign; ÷ is the math sign, exact.
+ */
+export function evaluate(expression: string): number | null {
+  // A sentence's full stop is not part of the number ("= 55.").
+  const text = expandRuns(expression.trim().replace(/\.$/, '').replace(/[−–]/g, '-'));
+  if (!/\d/.test(text) || !/^[\d\s+\-*/%().×÷]+$/.test(text)) return null;
+  let at = 0;
+  const peek = () => { while (text[at] === ' ') at++; return text[at]; };
+  const factor = (): number | null => {
+    const char = peek();
+    if (char === '-' || char === '+') { at++; const value = factor(); return value === null ? null : char === '-' ? -value : value; }
+    if (char === '(') { at++; const value = sum(); if (peek() !== ')') return null; at++; return value; }
+    const number = /^\d+(?:\.\d+)?/.exec(text.slice(at)); if (!number) return null;
+    at += number[0].length; return Number(number[0]);
+  };
+  const product = (): number | null => {
+    let value = factor();
+    for (let char = peek(); value !== null && char && '*×/÷%'.includes(char); char = peek()) {
+      at++; const right = factor(); if (right === null) return null;
+      if (char === '*' || char === '×') value *= right;
+      else if (right === 0) return null;
+      else value = char === '÷' ? value / right : char === '/' ? Math.trunc(value / right) : value % right;
+    }
+    return value;
+  };
+  const sum = (): number | null => {
+    let value = product();
+    for (let char = peek(); value !== null && (char === '+' || char === '-'); char = peek()) {
+      at++; const right = product(); if (right === null) return null;
+      value = char === '+' ? value + right : value - right;
+    }
+    return value;
+  };
+  const value = sum();
+  return value !== null && peek() === undefined && Number.isFinite(value) ? value : null;
+}
+const ARITH = /[\d\s+\-−–×÷*/%().…]/;
 /**
  * Each `a = b` in a step whose sides are both arithmetic: the expression right before a lone '=' and the one right after
- * it, stopping at a bracket the side does not close or open itself. A side glued to a word ("ch1 = …" would read 1) or
- * cut by an ellipsis ("… + 10 = …") is a fragment, and is skipped; so is one that does not evaluate ("= 7 × k").
+ * it, stopping at a bracket the side does not close or open itself. A run is part of its side ("0 + 1 + … + 10",
+ * written out by expandRuns). A side glued to a word ("ch1 = …" would read 1) is a fragment, and is skipped; so is one
+ * that does not evaluate ("= 7 × k", a run with no even step).
  */
 export function equations(step: string): [string, string][] {
   const text = step.replace(/'(.)'/g, (_, char: string) => String(char.charCodeAt(0)));
@@ -127,12 +167,30 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
   it('every lesson has steps under both hints, in both languages, with every {slot} filled', () => {
     expect(done.length).toBe(37);
     expect([...new Set(done.map(({ raw }) => raw.module))].sort()).toEqual(['posn-arrays-strings', 'posn-loops', 'posn-nested-loops']);
-    for (const { raw, steps } of done) {
+    for (const { raw, steps, facts } of done) {
       expect([raw.hints[0].math?.length ?? 0, raw.hints[1].math?.length ?? 0].map(n => n >= 1), raw.id).toEqual([true, true]);
       expect(raw.hints[1].math!.length, raw.id).toBeGreaterThanOrEqual(2);
       for (const hint of raw.hints) for (const step of hint.math ?? []) expect([step.en.trim().length > 0, step.th.trim().length > 0], raw.id).toEqual([true, true]);
       // A slot is {name} with a small first letter; a set such as {Q} is part of the answer.
       for (const locale of ['en', 'th'] as const) for (const k of [0, 1] as const) for (const step of steps(k, locale)) expect(step, raw.id).not.toMatch(/\{[a-z]\w*\}/);
+      // And it names a fact the run has: an empty one ('', undefined, NaN) would fill nothing (Relief's 11:42 P3).
+      for (const hint of raw.hints) for (const step of hint.math ?? []) for (const locale of ['en', 'th'] as const) for (const [, name] of step[locale].matchAll(/\{([a-z]\w*)\}/g)) {
+        const value = facts[name];
+        expect(value === undefined || value === '' || Number.isNaN(Number(value)) && typeof value === 'number', `${raw.id}: {${name}}`).toBe(false);
+      }
+    }
+  });
+  it('no step has a pronoun or a {learner}, in any lesson (2560 Q1 too), and every Thai step is Thai: its English words are the code’s or the output’s (Relief’s 11:42 P3)', () => {
+    for (const { raw, facts } of all) {
+      // The code's names, the output's words, and a product's names as the paper writes them (2566m Q1's AB).
+      const named = raw.answer?.kind === 'product' ? [raw.answer.name.en, raw.answer.left.name, raw.answer.right.name] : [];
+      const known = new Set([...[...lessonLines(raw).join(' ').matchAll(/[A-Za-z_]\w*/g), ...String(facts.output).matchAll(/[A-Za-z]+/g)].map(match => match[0]), ...named]);
+      for (const hint of raw.hints) for (const step of hint.math ?? []) {
+        expect([step.en, step.th].some(text => text.includes('{learner}')), raw.id).toBe(false);
+        expect(step.th, raw.id).not.toMatch(/คุณ|เธอ|นักเรียน|หนู|มัน/);
+        const english = [...fill(step.th, facts).replace(/'.'/g, '').matchAll(/[A-Za-z_]\w*/g)].map(match => match[0]).filter(name => /[A-Za-z]{2}/.test(name) && !known.has(name));
+        expect(english, `${raw.id}: ${step.th}`).toEqual([]);
+      }
     }
   });
   it('hint 2’s steps are the full solution: they end with the run’s answer (EN and TH)', () => {
@@ -153,6 +211,22 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
       const hidden = lesson.raw.answer ? answerTexts(lesson) : [...answerTexts(lesson).filter(line => !/^(?:\d{1,2}|.)$/.test(line)), String(lesson.facts.output)];
       for (const text of hidden) expect(idea, `${lesson.raw.id}: ${text}`).not.toMatch(word(text));
       for (const wrong of lesson.raw.forbidden) expect(idea, lesson.raw.id).not.toMatch(word(wrong));
+      // Nor a number the program prints, on its own, unless the code shows it anyway: a bare "15 × 21 = 315" gives
+      // 2566m Q7's answer away as surely as "SUM = 315" (Relief's 11:42 P3).
+      if (!lesson.raw.answer) {
+        const code = lessonLines(lesson.raw).join('\n');
+        // "line 13" is a place in the code, not 2566m Q6's printed 13.
+        for (const number of new Set(String(lesson.facts.output).match(/\d{2,}/g) ?? [])) if (!word(number).test(code)) expect(refs(idea), `${lesson.raw.id}: ${number}`).not.toMatch(word(number));
+      }
+    }
+  });
+  it('a boxes answer’s hint 1 uses none of the values the masked replay hides: no {letter}, {code}, {step} or box, and no box’s line (Relief’s 11:42 P3)', () => {
+    const boxes = done.filter(({ raw }) => raw.answer?.kind === 'boxes');
+    expect(boxes.map(({ raw }) => raw.id)).toEqual(['posn-2562-q3']);
+    for (const { raw, facts, steps } of boxes) for (const locale of ['en', 'th'] as const) {
+      for (const step of raw.hints[0].math ?? []) expect(step[locale], raw.id).not.toMatch(/\{(letter|code|step|box\d+)\}/);
+      const idea = steps(0, locale).join('\n');
+      (raw.boxes ?? []).forEach((box, k) => expect(idea, `${raw.id}: ${box.var}`).not.toContain(`${box.var} = ${facts[`box${k + 1}`]}`));
     }
   });
   it('every equation in the steps holds (EN and TH)', () => {
@@ -165,10 +239,14 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
         expect(Math.abs(left - right), `${lesson.raw.id}: ${a} = ${b} in "${step}"`).toBeLessThan(1e-9);
       }
     }
-    expect(checked).toBeGreaterThan(400);
+    expect(checked).toBeGreaterThan(440);
     // The reader skips fragments and reads chars as their codes.
     expect(equations("0 + 1 + … + 10 = 11 × 10 ÷ 2 = 55, and 'A' + 2 = 'C' (−2%5 = −2), ch1 = 'A' + 19 = 'T', y = 3 × x − 5"))
-      .toEqual([['11 × 10 ÷ 2', '55'], ['65 + 2', '67'], ['−2%5', '−2'], ['65 + 19', '84']]);
+      .toEqual([['0 + 1 + … + 10', '11 × 10 ÷ 2'], ['11 × 10 ÷ 2', '55'], ['65 + 2', '67'], ['−2%5', '−2'], ['65 + 19', '84']]);
+    // Runs are written out (Relief's 11:42 P3: 2560 Q1's 55 was typed beside a run the reader skipped); / and % are C's,
+    // ÷ is exact.
+    expect(['0 + 1 + … + 10', '20 + 18 + … + 2', '5 + 5 + … + 5', '7 / 2', '−7 / 2', '7 ÷ 2', '−7 % 3', '2 × (0 + 1 + … + 10)'].map(evaluate))
+      .toEqual([55, 110, null, 3, -3, 3.5, -1, 110]);
   });
   it('each step stands on its own: none goes on from the step before ("= …"), and no step starts with a part’s number (Relief’s 11:42 P3)', () => {
     for (const { raw } of done) for (const hint of raw.hints) for (const step of hint.math ?? []) for (const locale of ['en', 'th'] as const) {

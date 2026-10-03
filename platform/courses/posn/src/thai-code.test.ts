@@ -38,7 +38,7 @@ export function codeProblems(text: string, code: readonly string[], printed: rea
   pieces.forEach((piece, i) => {
     if (!piece.code || printed.includes(piece.text)) return;
     // A cut or split expression is still part of a code line, so these come before the code-line exemption.
-    if (count(piece.text, '(') !== count(piece.text, ')') || count(piece.text, "'") % 2 || count(piece.text, '"') % 2) { out.push(`cut «${piece.text}»`); return; }
+    if (count(piece.text, '(') !== count(piece.text, ')') || count(piece.text, '{') !== count(piece.text, '}') || count(piece.text, "'") % 2 || count(piece.text, '"') % 2) { out.push(`cut «${piece.text}»`); return; }
     const rest = REST.exec(pieces[i + 1]?.text ?? '')?.[0].replace(/[\s(.?!,:;]+$/, '');
     if (rest && code.some(line => line.includes(piece.text + rest))) { out.push(`splits «${piece.text}|${rest}»`); return; }
     const after = pieces[i + 1]?.text ?? ''; const before = pieces[i - 1]?.text ?? '';

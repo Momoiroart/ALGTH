@@ -55,7 +55,7 @@ describe('2562 Q3: the boxes and the rules come from the compiled run', () => {
   it('line 13 prints B to V, one letter a pass, each one more than the one before: the first letter B and the step 1', () => {
     expect(trace.stdout).toBe(' B\n C D\n E F G\n H I J K\n L M N O P\n Q R S T U V\n');
     expect(boxesRule(answer, trace)).toEqual({ first: 'B', step: 1 });
-    expect(answerFacts(lesson, trace)).toEqual({ first: 'B', code: '66', step: '1', box1: "'B'", box2: '0', box3: '1' });
+    expect(answerFacts(lesson, trace)).toEqual({ letter: 'B', code: '66', step: '1', box1: "'B'", box2: '0', box3: '1' });
     expect(boxProblems(lesson, trace)).toEqual([]);
   });
   it('the working help, always on screen, gives no reasoning of hint 1 (the step j − m; Relief’s 09:05 P3)', () => {
@@ -179,7 +179,9 @@ describe('2562 Q3: the answer box, the card and the worked answer', () => {
       expect(html).toContain(`<p id="posn-2562-q3-worked-boxes" class="trace-help">${traceCopy[locale].workedBoxes}</p>`);
       expect(text(html)).toContain("char ch = 'B';\nm = 0;\nj = 1;");
     }
-    // {first} is the first letter (answerFacts), not the loop's first value (traceFacts): the answer's facts come last.
+    // {letter} is the first letter (answerFacts); {first} stays the loop's first value (traceFacts), no longer overridden
+    // by the answer's facts (Relief's 11:42 P3).
+    expect([answerFacts(lesson, trace).letter, answerFacts(lesson, trace).first]).toEqual(['B', undefined]);
     const worked = text(render({ initialHints: 2, initialAnswerRevealed: true }));
     expect(worked).toContain("so the first letter on the screen, B, is the value ch starts with: char ch = 'B';. A char holds its letter’s code (B is 66), so 66 works too.");
     expect(worked).toContain('So j − m must be 1: m = 0 and j = 1 works, and so does any other pair with the same difference.');

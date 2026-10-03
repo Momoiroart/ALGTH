@@ -242,20 +242,20 @@ export const posn2562q3: TraceLesson = {
     { ...c('Read the output row by row: nothing puts ch back between rows, so the letters run on through the alphabet. In C a char holds its letter’s code, so the step from one letter to the next is the difference of their codes. ch must start at the first letter, and j − m must be that step. Only the difference counts, so pick any m and make j fit.',
       '{learner}ลองอ่านผลลัพธ์ทีละแถว: ไม่มีบรรทัดไหนตั้งค่า ch ใหม่ระหว่างแถว ตัวอักษรจึงเรียงต่อกันไปตามลำดับ ในภาษา C ตัวแปรชนิด char เก็บรหัสของตัวอักษร ระยะจากตัวอักษรหนึ่งไปยังตัวถัดไปจึงเท่ากับผลต่างของรหัสทั้งสอง ch ต้องเริ่มที่ตัวอักษรตัวแรก และ j - m ต้องเท่ากับระยะนั้น นับแค่ผลต่าง จึงเลือก m เป็นค่าใดก็ได้ แล้วเลือก j ให้เข้ากัน'),
       math: [
-        c('The output starts with \'{first}\', so ch = {box1} (or its code, {code}).',
-          'ผลลัพธ์เริ่มด้วย \'{first}\' ดังนั้น ch = {box1} (หรือรหัสของตัวนี้ {code})'),
-        c('Each letter is one after the one before: \'C\' − \'{first}\' = 67 − {code} = {step}.',
-          'แต่ละตัวอยู่ถัดจากตัวก่อนหน้าหนึ่งตัว: \'C\' − \'{first}\' = 67 − {code} = {step}'),
-        c('Nothing puts ch back between rows, so the {rounds} letters run on from \'{first}\' to \'V\': \'V\' − \'{first}\' = 86 − {code} = 20 steps of {step}.',
-          'ขึ้นแถวใหม่ ch ก็ไม่ถูกตั้งค่าใหม่ ตัวอักษรทั้ง {rounds} ตัวจึงเรียงต่อกันจาก \'{first}\' ถึง \'V\': \'V\' − \'{first}\' = 86 − {code} = 20 ก้าว ก้าวละ {step}'),
+        c('The output starts with \'{letter}\', so ch = {box1} (or its code, {code}).',
+          'ผลลัพธ์เริ่มด้วย \'{letter}\' ดังนั้น ch = {box1} (หรือรหัสของตัวนี้ {code})'),
+        c('Each letter is one after the one before: \'C\' − \'{letter}\' = 67 − {code} = {step}.',
+          'แต่ละตัวอยู่ถัดจากตัวก่อนหน้าหนึ่งตัว: \'C\' − \'{letter}\' = 67 − {code} = {step}'),
+        c('Nothing puts ch back between rows, so the {rounds} letters run on from \'{letter}\' to \'V\': \'V\' − \'{letter}\' = 86 − {code} = 20 steps of {step}.',
+          'ขึ้นแถวใหม่ ch ก็ไม่ถูกตั้งค่าใหม่ ตัวอักษรทั้ง {rounds} ตัวจึงเรียงต่อกันจาก \'{letter}\' ถึง \'V\': \'V\' − \'{letter}\' = 86 − {code} = 20 ก้าว ก้าวละ {step}'),
         c('So j − m = {step}: m = {box2} and j = {box3} works, since {box3} − {box2} = {step}, and so does any pair with that difference.',
           'ดังนั้น j − m = {step}: m = {box2} และ j = {box3} ใช้ได้ เพราะ {box3} − {box2} = {step} และคู่อื่นที่ผลต่างเท่ากันก็ใช้ได้'),
       ] },
   ],
-  // {first}, {code} and {step} come from the run (box.ts boxesRule); {box1} … {box3} are the run's own box values.
+  // {letter}, {code} and {step} come from the run (box.ts boxesRule); {box1} … {box3} are the run's own box values.
   worked: c(
-    'Line 13 prints ch, and only after that does line 14 change it, so the first letter on the screen, {first}, is the value ch starts with: char ch = {box1};. A char holds its letter’s code ({first} is {code}), so {code} works too. Line 14 adds j − m to ch in every pass, and nothing puts ch back between rows, so the letters run on through the alphabet, each one {step} more than the one before. So j − m must be {step}: m = {box2} and j = {box3} works, and so does any other pair with the same difference. The loops print one letter per pass, y + 1 of them in row y: {rounds} letters in all.',
-    'บรรทัด 13 พิมพ์ ch ก่อน หลังจากนั้นบรรทัด 14 จึงเปลี่ยนค่า ตัวอักษรตัวแรกบนหน้าจอ ({first}) จึงเป็นค่าเริ่มต้นของ ch: char ch = {box1}; ตัวแปรชนิด char เก็บรหัสของตัวอักษร ({first} คือ {code}) จะเติม {code} ก็ได้เช่นกัน บรรทัด 14 บวก j - m เข้าไปใน ch ทุกรอบ และไม่มีบรรทัดไหนตั้งค่า ch ใหม่ระหว่างแถว ตัวอักษรจึงเรียงต่อกันไป แต่ละตัวมากกว่าตัวก่อนหน้า {step} ดังนั้น j - m ต้องเป็น {step}: m = {box2} และ j = {box3} ใช้ได้ คู่อื่นที่ผลต่างเท่ากันก็ใช้ได้เช่นกัน ลูปพิมพ์รอบละหนึ่งตัวอักษร แถว y วน y + 1 รอบ รวมทั้งหมด {rounds} ตัว',
+    'Line 13 prints ch, and only after that does line 14 change it, so the first letter on the screen, {letter}, is the value ch starts with: char ch = {box1};. A char holds its letter’s code ({letter} is {code}), so {code} works too. Line 14 adds j − m to ch in every pass, and nothing puts ch back between rows, so the letters run on through the alphabet, each one {step} more than the one before. So j − m must be {step}: m = {box2} and j = {box3} works, and so does any other pair with the same difference. The loops print one letter per pass, y + 1 of them in row y: {rounds} letters in all.',
+    'บรรทัด 13 พิมพ์ ch ก่อน หลังจากนั้นบรรทัด 14 จึงเปลี่ยนค่า ตัวอักษรตัวแรกบนหน้าจอ ({letter}) จึงเป็นค่าเริ่มต้นของ ch: char ch = {box1}; ตัวแปรชนิด char เก็บรหัสของตัวอักษร ({letter} คือ {code}) จะเติม {code} ก็ได้เช่นกัน บรรทัด 14 บวก j - m เข้าไปใน ch ทุกรอบ และไม่มีบรรทัดไหนตั้งค่า ch ใหม่ระหว่างแถว ตัวอักษรจึงเรียงต่อกันไป แต่ละตัวมากกว่าตัวก่อนหน้า {step} ดังนั้น j - m ต้องเป็น {step}: m = {box2} และ j = {box3} ใช้ได้ คู่อื่นที่ผลต่างเท่ากันก็ใช้ได้เช่นกัน ลูปพิมพ์รอบละหนึ่งตัวอักษร แถว y วน y + 1 รอบ รวมทั้งหมด {rounds} ตัว',
   ),
   habits: [
     c('printf(" %c",ch); prints a space, then the letter ch holds. Line 13 prints before line 14 changes ch, so the first letter printed is the value ch starts with.',
@@ -273,8 +273,8 @@ export const posn2562q3: TraceLesson = {
   recap: {
     did: c('You found the three values for the boxes of a real POSN camp 1 question by hand, like the real test, then checked them against the computer’s recorded run.',
       'หาค่าทั้งสามสำหรับกรอบสี่เหลี่ยมในข้อสอบ สอวน. ค่าย 1 ของจริงด้วยมือเหมือนสอบจริง แล้วตรวจกับการทำงานที่คอมพิวเตอร์บันทึกไว้'),
-    changed: c('ch started at {first} and moved on by j − m = {step} after each of the {rounds} letters it printed: 1 letter in the first row, then 2, 3, … 6. Nothing put ch back between rows, so the alphabet ran on.',
-      'ch เริ่มที่ {first} และเลื่อนไป j - m = {step} ทุกครั้งหลังพิมพ์ตัวอักษร รวม {rounds} ตัว: แถวแรก 1 ตัว แล้ว 2, 3, … 6 ตัว ไม่มีบรรทัดไหนตั้งค่า ch ใหม่ระหว่างแถว ตัวอักษรจึงเรียงต่อกันไป'),
+    changed: c('ch started at {letter} and moved on by j − m = {step} after each of the {rounds} letters it printed: 1 letter in the first row, then 2, 3, … 6. Nothing put ch back between rows, so the alphabet ran on.',
+      'ch เริ่มที่ {letter} และเลื่อนไป j - m = {step} ทุกครั้งหลังพิมพ์ตัวอักษร รวม {rounds} ตัว: แถวแรก 1 ตัว แล้ว 2, 3, … 6 ตัว ไม่มีบรรทัดไหนตั้งค่า ch ใหม่ระหว่างแถว ตัวอักษรจึงเรียงต่อกันไป'),
     bigIdea: c('To fill in boxes from an output, read the output backwards: the first value printed gives the start, and the gap between two values printed one after the other gives the step. When the code uses only a difference, many answers are right.',
       'เมื่อต้องเติมค่าในกรอบจากผลลัพธ์ ให้อ่านผลลัพธ์ย้อนกลับ: ค่าแรกที่พิมพ์บอกค่าเริ่มต้น และระยะห่างระหว่างสองค่าที่พิมพ์ติดกันบอกค่าที่เพิ่มในแต่ละรอบ ถ้าโค้ดใช้แค่ผลต่าง คำตอบที่ถูกก็มีได้หลายแบบ'),
     tryAtHome: c('On paper, choose values for the boxes so the program prints every second letter (B, D, F …). Which pairs for m and j work? Ask someone at home to check them with you.',

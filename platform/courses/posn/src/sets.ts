@@ -194,12 +194,13 @@ export function boxesOctal(lesson: Pick<TraceLesson, 'answer' | 'boxes'>, text: 
  */
 export function answerFacts(lesson: Pick<TraceLesson, 'answer' | 'blank' | 'boxes'>, trace: CompiledTrace): Record<string, string> {
   const answer = lesson.answer;
-  // E21: {first} (the first letter), {code} (its code), {step}, and {box1}, {box2} … (the run's own box values, as the
-  // code writes them, without the semicolon the box covers).
+  // E21: {letter} (the first letter; {first} stays the loop's first value from traceFacts, Relief's 11:42 P3), {code}
+  // (its code), {step}, and {box1}, {box2} … (the run's own box values, as the code writes them, without the semicolon
+  // the box covers).
   if (answer?.kind === 'boxes') {
     const rule = boxesRule(answer, trace);
     return {
-      first: rule.first, code: String(rule.first.charCodeAt(0)), step: String(rule.step),
+      letter: rule.first, code: String(rule.first.charCodeAt(0)), step: String(rule.step),
       ...Object.fromEntries((lesson.boxes ?? []).map((box, k) => [`box${k + 1}`, box.text.replace(/\s*;$/, '')])),
     };
   }
