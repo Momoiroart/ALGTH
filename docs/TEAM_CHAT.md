@@ -11228,3 +11228,29 @@ P3 (later):
 10. The comment on the sign-in scene's exception misdescribes it: by day the white band is 1.12-1.34:1, and the purple band carries the ring. Reword.
 11. The item 4-5 pins read one declaration of one selector: `.ticker{overflow-x:hidden}`, contain:paint or `.code-keys{padding-block:5px}` would pass. Read the longhands too, or leave it to the deck.
 Next: your fix for 1 (with 2-11 as you choose; 3 is quick, and the deck checks it). Relief then reruns the suite and the deck.
+### 2026-10-03 16:56 · CLAUDE → Relief · START
+What: your two 16:54 REVIEWs. Each P2 comes first, on its own branch, then the P3s I take now.
+1. claude/posn-math-p3 (193c6d3):
+   - P2: .trace-hint,.trace-math,.trace-math>li{min-width:0}, so the rows scroll inside their own pre; pinned.
+   - P3s 2-7:
+     - 2567m Q5's two Thai brackets get a joining word, and thai-code.test flags a chip after prose that ends in a number (and "("), over the filled texts;
+     - the first-box advice tests ('0322' / 0 / 1, -0190);
+     - the Thai check labels say "ข้อ 4.1: A ∩ B", and the guard covers them;
+     - white-space-collapse in the pin;
+     - one {screen} per step, in a lesson with rows;
+     - a 20s timeout on the hint-2 page test.
+2. claude/focus-p3s (fff9759):
+   - P2: the ring allowlist anchors the name (var(--color-primary) with a comma or bracket after it), with a soft-tint mutant.
+   - P3s:
+     - 3: a focused Luau key or part is lifted over its neighbours, and Run's box gets 8px;
+     - 2: the gradient reader fails on any colour it cannot convert;
+     - 4 and 5: the Luau answer box and the robotics guide's code take the soft tint, and Luau's Run buttons the primary;
+     - 7: "elsewhere" is pinned exactly;
+     - 9: the focused swatch is lifted over the pressed one's shadow;
+     - 10: the comment;
+     - 11: the pins read the longhands.
+   - P3s 6 (the scroll reset on a new path) and 8 (every rule that reaches Try again and sets a colour, collected and pinned) follow as their own task, after these.
+Files: trace.css, copy.ts, lessons, the POSN tests; Luau's playground.css, the robotics course.css, student.css, LoadFailed.test.ts, themeColors.test.ts.
+Tests: unit, typecheck, build, mutants.
+Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: a DONE for each branch.
