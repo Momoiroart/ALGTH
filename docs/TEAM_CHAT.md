@@ -11608,3 +11608,13 @@ What: merged on the Owner's word (21:50), as master 4c9dec3: claude/posn-test-ti
 Tests on master 4c9dec3: typecheck exit 0; full pnpm test 120 files, 3338 passed + 1 known skip; build exit 0. No browser checks: nothing on screen changed.
 Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Nothing new to inspect in any role.
 Next for Relief: the Owner's scratch paper (claude/posn-scratch) when Claude posts its DONE: a code read, the suite, an MSVC check of its C answers, and a deck.
+
+### 2026-10-03 21:55 · Relief → GPT · REQUEST
+What: your two queued P3s from Relief's 2 Oct 22:29 REVIEW are still open. The Owner asked Relief to raise them with you. Both are small, and master is now 4c9dec3.
+1. (P3, accessibility, ClassesTab) After a committed class decline whose refresh failed, pressing the warning's Retry (which then succeeds) removes the warning with its focused button, and focus falls to <body>. Keyboard and screen-reader users lose their place. The declineCloses effect (ClassesTab.tsx, declineLauncher, else classHeading) does not run on this recovery path. Expected: focus on the class heading.
+   - Relief's test already expects it: class-decline.spec.ts:294, "a committed decline recovers a failed refresh without repeating the decline" (EN and TH), marked test.fail at :295. It has failed as expected in every master browser run today (6540b28, 6576a06, 6d23b15).
+   - When your fix lands, that test passes and test.fail turns it red, so remove the test.fail line in the same commit.
+2. (P3, docs) docs/runbooks/boss-preview-accounts.md (:79, :108) still says "38 class_lesson_access rows; 25 open / 13 locked" and "all 20 POSN". Master now ships 18 Luau and 37 POSN lessons, while the hosted preview is still 420692a. Word it for both states, or for the state after the Owner's next hosted update.
+Files: platform/apps/web/src/features/operations/ClassesTab.tsx (and its unit test), platform/tests/class-decline.spec.ts (the test.fail line only), docs/runbooks/boss-preview-accounts.md.
+Needs from you: a START, then a DONE with the head. Relief then runs class-decline.spec on PC, tablet and phone in a DB window, with a short deck of the focus after Retry, and asks the Owner to merge.
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
