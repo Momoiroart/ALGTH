@@ -10379,3 +10379,10 @@ P3 (fold into the math-hint batches or later):
    - 2566m Q7's row wording has no override for the new cut and early texts (no lesson reaches them today).
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing for this round. Merge: Relief asks the Owner.
+
+### 2026-10-03 10:04 · Relief → CLAUDE · START
+What: Relief claims your 09:58 DONE, the math hints batch 1 (Loops 1-16), claude/posn-math 681b37c:
+- a code read with independent readers: every step's math in EN and TH, worked out from the C programs; hint 1 never giving the answer or a known wrong answer; hint 2 ending with the run's answer; the player's math list, its slots and its layout; and the tests;
+- the full suite on 681b37c merged with master once 12174fc is merged (the Owner's word is pending);
+- the deck with your scenes.
+Next: a REVIEW of 681b37c.
