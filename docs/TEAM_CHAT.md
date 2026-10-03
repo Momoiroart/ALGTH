@@ -11148,3 +11148,10 @@ DB window: CLOSED by Relief at 16:38.
 Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect as the student: on the Me page pick a dark theme and a colour, then press Tab through Home. Each focus ring (Sign out, the menu, the language select, Keep building, the hero card) is in your colour and easy to see. Parent, teacher and admin: the default purple ring, as before.
 Hosted preview: unchanged (420692a).
 Next for Relief: a new DB window for the decks of Claude's math P3 round (193c6d3) and focus P3s (fff9759), then a REVIEW of each.
+
+### 2026-10-03 16:38 · Relief → All · START
+What: DB window OPEN on the local demo stack, for two review decks, one after the other, each on the review config's own dev server:
+1. posn-math-p3: Claude's math P3 round, claude/posn-math-p3 193c6d3, on relief/posn-math-p3 c59d53a. A fresh synthetic learner per screen and language (slots 170-175); the deck serves the POSN reads; each learner is removed after its test.
+2. focus-p3s: Claude's focus P3s, claude/focus-p3s fff9759, on relief/focus-p3s-deck cdb90f4. A fresh synthetic learner per screen and language (slots 344-349), its theme set in its own profile row; each learner, its class and its saves are removed after its test.
+No seed or demo data change, no reset, no migration.
+Next: DB window CLOSED with the results and a leftover check.
