@@ -3,7 +3,7 @@
 // instead, through one step at its top (boxed), and never plays the step that would give the box's value away before
 // the answer is right (boxStop). Number answers (TraceLesson.answer 'blank' and 'printed-sum') are read here too.
 import { deriveRounds, lessonLines, opens } from './trace-core.ts';
-import type { CompiledTrace, TraceLesson, TraceStep } from './types.ts';
+import type { BoxesAnswer, CodeBlank, CompiledTrace, CValue, TraceLesson, TraceStep } from './types.ts';
 
 /** The box as it is written in the code the player shows; components draw it as a box (Boxed in Prose.tsx). */
 export const BOX = '□';
@@ -14,13 +14,17 @@ export interface BoxSpan { line: number; start: number; end: number }
  * Throws when the text is not on that line exactly once: then "the box" would be ambiguous.
  */
 export function boxSpan(lesson: Pick<TraceLesson, 'code' | 'firstLine' | 'blank'>): BoxSpan | null {
-  const blank = lesson.blank;
-  if (!blank) return null;
+  return lesson.blank ? spanOf(lesson, lesson.blank) : null;
+}
+/** Where one box (lesson.blank, or one of lesson.boxes) is; throws when its text is not on its line exactly once. */
+function spanOf(lesson: Pick<TraceLesson, 'code' | 'firstLine'>, blank: CodeBlank): BoxSpan {
   const text = lessonLines(lesson)[blank.line - 1] ?? '';
   const start = blank.text ? text.indexOf(blank.text) : -1;
   if (start < 0 || text.indexOf(blank.text, start + 1) >= 0) throw new Error(`box "${blank.text}": not on line ${blank.line} exactly once`);
   return { line: blank.line, start, end: start + blank.text.length };
 }
+/** Every box the lesson's code has: lesson.blank (E17), or lesson.boxes (E21, one per line). */
+const allBoxes = (lesson: Pick<TraceLesson, 'blank' | 'boxes'>): CodeBlank[] => [...(lesson.blank ? [lesson.blank] : []), ...(lesson.boxes ?? [])];
 
 /** The step's highlighted part covers the whole box. */
 const covers = (step: TraceStep, span: BoxSpan) => step.line === span.line && step.hl[0] <= span.start && step.hl[1] >= span.end;
@@ -34,10 +38,12 @@ const touches = (step: TraceStep, span: BoxSpan) => step.line === span.line && s
  * matches, so the rounds are the compiled program's; the narration, the check lamp, the working space and the code
  * then show the box and never its value. lesson.blank is kept: the answer box is marked against it, and the worked
  * answer fills it in. Without a box: the lesson and trace as they are. Throws on lesson data that cuts the box.
+ * E21: several boxes (lesson.boxes), one per line, each boxed in turn.
  */
 export function boxed<L extends TraceLesson>(lesson: L, trace: CompiledTrace): { lesson: L; trace: CompiledTrace } {
-  const span = boxSpan(lesson);
-  if (!span) return { lesson, trace };
+  return allBoxes(lesson).reduce((shown, blank) => boxOne(shown.lesson, shown.trace, spanOf(shown.lesson, blank)), { lesson, trace });
+}
+function boxOne<L extends TraceLesson>(lesson: L, trace: CompiledTrace, span: BoxSpan): { lesson: L; trace: CompiledTrace } {
   const code = lessonLines(lesson); const text = code[span.line - 1];
   const shift = span.end - span.start - BOX.length;
   const at = (offset: number) => {
@@ -142,16 +148,86 @@ export function numberFacts(lesson: Pick<TraceLesson, 'answer' | 'blank'>, trace
 }
 
 /**
+ * E21: the trace as the replay shows it before the answer is right: every value a boxed variable (lesson.boxes) holds
+ * is hidden ({ t: 'hidden' }, drawn as the box), from the step that declares it. What the program prints stays, since
+ * the question shows it. The Owner's choice for 2562 Q3 (3 Oct): "Hide the box values".
+ */
+export function maskBoxes(lesson: Pick<TraceLesson, 'boxes'>, trace: CompiledTrace): CompiledTrace {
+  const names = new Set((lesson.boxes ?? []).map(box => box.var));
+  if (!names.size) return trace;
+  const hide = (set: Record<string, CValue>) => Object.fromEntries(Object.entries(set).map(([name, value]) => [name, names.has(name) ? { t: 'hidden' as const } : value]));
+  return { ...trace, steps: trace.steps.map(step => (step.set && Object.keys(step.set).some(name => names.has(name)) ? { ...step, set: hide(step.set) } : step)) };
+}
+/** E21: the player shows the masked trace (maskBoxes) for a lesson with boxes, until the answer is right or shown. */
+export const hidesBoxes = (lesson: Pick<TraceLesson, 'boxes'>, state: { passed: boolean; revealed: boolean }) => !!lesson.boxes?.length && !state.passed && !state.revealed;
+/**
+ * E21: the two rules of a boxes answer, read from the run: the first letter line `answer.line` prints, and the one step
+ * between the codes of consecutive letters. Throws when the prints are not single letters, or do not step evenly: then
+ * no rule on two boxes could make them.
+ */
+export function boxesRule(answer: Pick<BoxesAnswer, 'line'>, trace: CompiledTrace): { first: string; step: number } {
+  const letters = trace.steps.filter(step => step.kind === 'out' && step.line === answer.line).map(step => (step.out ?? '').trim());
+  if (letters.length < 2 || letters.some(letter => !/^[A-Za-z]$/.test(letter))) throw new Error(`line ${answer.line} does not print one letter at a time`);
+  const steps = new Set(letters.slice(1).map((letter, k) => letter.charCodeAt(0) - letters[k].charCodeAt(0)));
+  if (steps.size !== 1) throw new Error(`the letters line ${answer.line} prints do not step evenly`);
+  return { first: letters[0], step: [...steps][0] };
+}
+/** E21: a box's text as the learner may write it: a semicolon after it does not count (the box covers it on the paper). */
+const boxText = (text: string | undefined) => (text ?? '').trim().replace(/\s*;$/, '');
+/**
+ * E21: how the checker reads a char's box: a letter, with C quotes or without (B, 'B', ‘B’), as its code; or a whole
+ * number, the code itself (66). null: neither.
+ */
+export function readChar(text: string | undefined): number | null {
+  const written = boxText(text);
+  const letter = /^['\u2018\u2019]?([^\d\s'\u2018\u2019])['\u2018\u2019]?$/.exec(written);
+  return letter ? letter[1].charCodeAt(0) : readNumber(written);
+}
+/** E21: how the checker reads an int's box: a whole number, a semicolon after it not counting. */
+export const readBoxNumber = (text: string | undefined) => readNumber(boxText(text));
+
+/**
  * Lesson-data problems with a box or a number answer, against the compiled trace (empty = fine): the box's text must be
  * on its line exactly once, and no step may start or end inside it. A 'blank' answer needs a box whose text is a whole
  * number, checked only by loop checks (a step that writes it would show it), and a FALSE one of them that comes after
  * every row of the table (where the paper replay stops). A 'printed-sum' line must print at least one number.
+ * E21: each of lesson.boxes is on its line once, cut by no step, and set by the step that covers it; a 'boxes' answer
+ * names boxed variables, its line prints letters that step evenly, and the compiled run's own values keep both rules.
  */
 export function boxProblems(lesson: TraceLesson, trace: CompiledTrace): string[] {
   const problems: string[] = [];
   let span: BoxSpan | null = null;
   try { span = boxSpan(lesson); } catch (error) { return [(error as Error).message]; }
   const answer = lesson.answer;
+  for (const box of lesson.boxes ?? []) {
+    let at: BoxSpan;
+    try { at = spanOf(lesson, box); } catch (error) { problems.push((error as Error).message); continue; }
+    trace.steps.forEach((step, i) => { if (step.line === at.line && [step.hl[0], step.hl[1]].some(offset => offset > at.start && offset < at.end)) problems.push(`step ${i} starts or ends inside box "${box.text}"`); });
+    if (!trace.steps.some(step => covers(step, at) && step.set?.[box.var])) problems.push(`no step on line ${box.line} sets ${box.var} and covers its box`);
+  }
+  if (lesson.boxes?.length) try { boxed(lesson, trace); } catch (error) { problems.push((error as Error).message); }
+  // E21: the masked replay hides only the memory boxes and the narration, so nothing else may show a boxed variable: no
+  // working-space column, loop variable (the table's band and row headers show it) or quiz.
+  const boxedNames = new Set((lesson.boxes ?? []).map(box => box.var));
+  const table = lesson.table;
+  for (const column of table.columns) if (boxedNames.has(column.var)) problems.push(`column ${column.id} shows ${column.var}, which has a box`);
+  for (const loop of [table.round, table.outer, ...(table.then ?? [])]) if (loop && boxedNames.has(loop.var)) problems.push(`the loop on line ${loop.line} counts ${loop.var}, which has a box`);
+  for (const stop of lesson.quiz) if (boxedNames.has(stop.var)) problems.push(`the quiz at step ${stop.at} asks for ${stop.var}, which has a box`);
+  if (answer?.kind === 'boxes') {
+    const names = (lesson.boxes ?? []).map(box => box.var);
+    for (const name of [answer.first, ...answer.step]) if (!names.includes(name)) problems.push(`${name} has no box`);
+    try {
+      const rule = boxesRule(answer, trace);
+      // The value the run first gives each boxed variable (its box's), past a bare declaration.
+      const code = (name: string) => {
+        const value = trace.steps.find(step => step.set?.[name] && step.set[name].t !== 'unset')?.set?.[name];
+        return value && (value.t === 'char' || value.t === 'int') ? value.v : null;
+      };
+      if (code(answer.first) !== rule.first.charCodeAt(0)) problems.push(`the run's ${answer.first} does not start at ${rule.first}`);
+      const [a, b] = answer.step.map(code);
+      if (a === null || b === null || a - b !== rule.step) problems.push(`the run's ${answer.step.join(' − ')} is not ${rule.step}`);
+    } catch (error) { problems.push((error as Error).message); }
+  }
   if (span) {
     const box = span;
     for (const [i, step] of trace.steps.entries()) {

@@ -1,5 +1,6 @@
 // One plain sentence per replayed step, in English or Thai, built only from compiled trace values. With a box in the
-// code (E17) the player passes the boxed lesson and trace (box.ts boxed), so every {hl} and {filled} shows □.
+// code (E17) the player passes the boxed lesson and trace (box.ts boxed), so every {hl} and {filled} shows □. E21: a
+// value the masked trace hides (box.ts maskBoxes) is never said: its step says the value is hidden.
 import { BOX } from './box.ts';
 import { roleOf, loopRounds, spanLines, type CheckRole } from './conditions.ts';
 import { narrationCopy, playerCopy } from './copy.ts';
@@ -77,7 +78,7 @@ export function narrate(lesson: TraceLesson, trace: CompiledTrace, rounds: Round
   let sentence: string;
   switch (step.kind) {
     case 'decl': sentence = lesson.narration.decl?.[locale] ?? fill(t.decl, base); break;
-    case 'init': sentence = fill(t.init, base); break;
+    case 'init': sentence = fill(now[changed]?.t === 'hidden' ? t.hidden : t.init, base); break;
     case 'cond': {
       const { role, cond, inner, values } = readCheck(lesson, trace, rounds, code, i, all);
       if (inner) sentence = fill(t.condFalseInner, values);
@@ -91,6 +92,7 @@ export function narrate(lesson: TraceLesson, trace: CompiledTrace, rounds: Round
     }
     // x++ changes x; x += k reads as what it means (E8), whether it was recorded as an update or an assignment.
     case 'update': case 'assign': {
+      if (now[changed]?.t === 'hidden') { sentence = fill(t.hidden, base); break; }
       if (COMPOUND.test(hl)) { sentence = fill(t.compound, { ...base, ...compound(hl, old) }); break; }
       if (step.kind === 'update' || INCREMENT.test(hl)) { sentence = fill(t.update, base); break; }
       const [lhs, rhs] = hl.split(/(?<![<>=!])=(?!=)/).map(part => part.trim());

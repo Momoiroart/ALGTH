@@ -134,6 +134,130 @@ export const posn2562q2: TraceLesson = {
   trace: () => import('../traces/posn-2562-q2.trace.json').then(module => module.default as CompiledTrace),
 };
 
+// ---- Question 3 --------------------------------------------------------------------------------------------------
+// Page 4, question 3 (6 points). Tokens exactly as printed, indents the paper's own (text layer 5 / 8 / 12 spaces, as in
+// Q2 and Q8). The paper gives the output (a triangle of letters, B to V) and prints a box over the end of lines 6, 7 and
+// 8, the value and its semicolon; it asks for the three values. No printed line numbers, so the code counts from 1.
+// lesson.code holds one right answer, ch = 'B', m = 0 and j = 1 (E21, lesson.boxes): must equal
+// exams/posn-2562-q3.display.txt (test). The player draws the output under the prompt from the run.
+// Evidence: MSVC 19.51, 121 steps, stdout " B\n C D\n E F G\n H I J K\n L M N O P\n Q R S T U V\n". Clean-copy fixes as
+// Q2 (conio.h/getch, int main(void)).
+// Marking (the Owner, 3 Oct: "j − m = 1 only"): ch is the first letter line 13 prints (B, 'B' or 66), and j − m is the
+// step between two letters it prints one after the other (1), both read from the run (box.ts boxesRule). Many pairs are
+// right (m = 5, j = 6 too). A pair that is right only because a char wraps around at 256 (j − m = 257 prints the same
+// letters with MSVC; scratch builds of 1, 257 and -255 print the triangle, -1 does not) is not yet, with a note.
+// Replay (the Owner, 3 Oct: "Hide the box values"): ch, m and j show as boxes until the answer is right or shown.
+// Rows (E13 bands) = the 21 passes of the inner for (line 11), one printed letter each, grouped by y (the outer for on
+// line 9) in the computer's table only. The letter column (E16 'out') holds the letter line 13 prints; ch carries on
+// from row to row, since nothing resets it.
+// No quiz stop: a pass writes only the loop counters and ch, which the replay hides.
+const q3Table: TraceTable = {
+  round: { line: 11, hl: 'x<=y', var: 'x' },
+  outer: { line: 9, hl: 'y<=5', var: 'y' },
+  columns: [
+    { id: 'y', var: 'y', line: 9, code: 'y', at: 'start', guide: '' },
+    { id: 'x', var: 'x', line: 11, code: 'x', at: 'start', guide: '' },
+    // No faint formula: the question gives the letters.
+    { id: 'letter', var: '', line: 13, code: 'printf(" %c",ch);', at: 'out', guide: '' },
+  ],
+  // 21 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 4, maxRows: 24,
+};
+
+export const posn2562q3: TraceLesson = {
+  format: 'trace', id: 'posn-2562-q3', module: 'posn-nested-loops', order: 21, time: 20,
+  title: c('POSN 2562 · Question 3: three boxes for a triangle of letters', 'สอวน. 2562 ข้อ 3: เติมค่า 3 กรอบให้พิมพ์สามเหลี่ยมตัวอักษร'),
+  paper: theory2562, number: 3, points: 6,
+  // TH is the paper's own words (p.4: "3. พิจารณาปัญหาต่อไปนี้ (6 คะแนน) ถ้าหากต้องการเขียนโปรแกรมให้โปรแกรมทำงานแล้วได้ผลลัพธ์
+  // พิมพ์ออกมาดังลักษณะต่อไปนี้ … จงเขียนค่า 3 ค่าที่ต้องเติมลงในโปรแกรม เพื่อให้แสดงผลลัพธ์ดังที่ต้องการ"); EN is our translation.
+  prompt: c('Consider the following problem. We want the program to run and print the output shown below. Write the 3 values that must be filled into the program so that it shows the output we want.',
+    'พิจารณาปัญหาต่อไปนี้ ถ้าหากต้องการเขียนโปรแกรมให้โปรแกรมทำงานแล้วได้ผลลัพธ์พิมพ์ออกมาดังลักษณะต่อไปนี้ จงเขียนค่า 3 ค่าที่ต้องเติมลงในโปรแกรม เพื่อให้แสดงผลลัพธ์ดังที่ต้องการ'),
+  citation: c('theory2562.pdf · page 4 · question 3', 'theory2562.pdf · หน้า 4 · ข้อ 3'),
+  source: c(
+    'Question from the POSN camp 1/2562 theory paper (theory2562.pdf, page 4, question 3), shown as printed, with its three boxes. The output it asks for and every replayed value come from this C program, with one right set of values in the boxes, compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.',
+    'โจทย์จากข้อสอบภาคทฤษฎี สอวน. ค่ายที่ 1/2562 (theory2562.pdf หน้า 4 ข้อ 3) แสดงตามต้นฉบับพร้อมกรอบสี่เหลี่ยมทั้งสามกรอบ ผลลัพธ์ที่โจทย์ต้องการและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ โดยเติมค่าที่ถูกต้องชุดหนึ่งลงในกรอบ ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น',
+  ),
+  code: [
+    '#include "stdio.h"',
+    '#include "conio.h"',
+    'main()',
+    '{',
+    '     int x,y,m,j;',
+    "     char ch = 'B';",
+    '     m = 0;',
+    '     j = 1;',
+    '     for(y=0;y<=5;y++)',
+    '     {',
+    '        for(x=0;x<=y;x++)',
+    '        {',
+    '            printf(" %c",ch);',
+    '            ch = ch+(j-m);',
+    '        }',
+    '        printf("\\n");',
+    '     }',
+    '     getch();',
+    '}',
+  ].join('\n'),
+  spacing: 'edges-free', answerInput: 'text',
+  answer: { kind: 'boxes', line: 13, first: 'ch', step: ['j', 'm'] },
+  boxes: [{ line: 6, text: "'B';", var: 'ch' }, { line: 7, text: '0;', var: 'm' }, { line: 8, text: '1;', var: 'j' }],
+  table: q3Table,
+  // The table's loop (line 11) needs no entry; the outer for on line 9 is its own loop (its FALSE check is the exit).
+  conditions: [{ line: 9, hl: 'y<=5', role: 'loop' }],
+  copy: {
+    workingHelp: c('Optional, like the spare space on the paper. One row for each letter line 13 prints, in order: y and x as that pass starts, then the letter. Each letter is ch as line 13 runs; line 14 then adds j − m to ch.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อตัวอักษรหนึ่งตัวที่บรรทัด 13 พิมพ์ เรียงตามลำดับ: y และ x ตอนเริ่มรอบนั้น แล้วตามด้วยตัวอักษร ตัวอักษรแต่ละตัวคือค่าของ ch ตอนที่บรรทัด 13 ทำงาน จากนั้นบรรทัด 14 จึงบวก j - m เข้าไปใน ch'),
+  },
+  quiz: [],
+  hints: [
+    c('Line 13 prints ch first, and only after that does line 14 change it: ch = ch+(j-m). So the first letter on the screen is the value ch starts with, and each pass adds j − m to ch. Look at the output: what is its first letter, and how far is each letter from the one before it?',
+      'บรรทัด 13 พิมพ์ ch ก่อน หลังจากนั้นบรรทัด 14 จึงเปลี่ยนค่า: ch = ch+(j-m) ตัวอักษรตัวแรกบนหน้าจอจึงเป็นค่าเริ่มต้นของ ch และทุกรอบจะบวก j - m เข้าไปใน ch {learner}ลองดูผลลัพธ์: ตัวอักษรตัวแรกคืออะไร และแต่ละตัวห่างจากตัวก่อนหน้ากี่ตัว?'),
+    c('Read the output row by row: nothing puts ch back between rows, so the letters run on through the alphabet. In C a char holds its letter’s code, so the step from one letter to the next is the difference of their codes. ch must start at the first letter, and j − m must be that step. Only the difference counts, so pick any m and make j fit.',
+      '{learner}ลองอ่านผลลัพธ์ทีละแถว: ไม่มีบรรทัดไหนตั้งค่า ch ใหม่ระหว่างแถว ตัวอักษรจึงเรียงต่อกันไปตามลำดับ ในภาษา C ตัวแปรชนิด char เก็บรหัสของตัวอักษร ระยะจากตัวอักษรหนึ่งไปยังตัวถัดไปจึงเท่ากับผลต่างของรหัสทั้งสอง ch ต้องเริ่มที่ตัวอักษรตัวแรก และ j - m ต้องเท่ากับระยะนั้น นับแค่ผลต่าง จึงเลือก m เป็นค่าใดก็ได้ แล้วเลือก j ให้เข้ากัน'),
+  ],
+  // {first}, {code} and {step} come from the run (box.ts boxesRule); {box1} … {box3} are the run's own box values.
+  worked: c(
+    'Line 13 prints ch, and only after that does line 14 change it, so the first letter on the screen, {first}, is the value ch starts with: char ch = {box1};. A char holds its letter’s code ({first} is {code}), so {code} works too. Line 14 adds j − m to ch in every pass, and nothing puts ch back between rows, so the letters run on through the alphabet, each one {step} more than the one before. So j − m must be {step}: m = {box2} and j = {box3} works, and so does any other pair with the same difference. The loops print one letter per pass, y + 1 of them in row y: {rounds} letters in all.',
+    'บรรทัด 13 พิมพ์ ch ก่อน หลังจากนั้นบรรทัด 14 จึงเปลี่ยนค่า ตัวอักษรตัวแรกบนหน้าจอ ({first}) จึงเป็นค่าเริ่มต้นของ ch: char ch = {box1}; ตัวแปรชนิด char เก็บรหัสของตัวอักษร ({first} คือ {code}) จะเติม {code} ก็ได้เช่นกัน บรรทัด 14 บวก j - m เข้าไปใน ch ทุกรอบ และไม่มีบรรทัดไหนตั้งค่า ch ใหม่ระหว่างแถว ตัวอักษรจึงเรียงต่อกันไป แต่ละตัวมากกว่าตัวก่อนหน้า {step} ดังนั้น j - m ต้องเป็น {step}: m = {box2} และ j = {box3} ใช้ได้ คู่อื่นที่ผลต่างเท่ากันก็ใช้ได้เช่นกัน ลูปพิมพ์รอบละหนึ่งตัวอักษร แถว y วน y + 1 รอบ รวมทั้งหมด {rounds} ตัว',
+  ),
+  habits: [
+    c('printf(" %c",ch); prints a space, then the letter ch holds. Line 13 prints before line 14 changes ch, so the first letter printed is the value ch starts with.',
+      'printf(" %c",ch); พิมพ์ช่องว่างหนึ่งช่องแล้วตามด้วยตัวอักษรที่ ch เก็บไว้ บรรทัด 13 พิมพ์ก่อนที่บรรทัด 14 จะเปลี่ยน ch ตัวอักษรตัวแรกที่พิมพ์จึงเป็นค่าเริ่มต้นของ ch'),
+    c('A char is a number, its letter’s code: ch = ch+(j-m) moves ch along the alphabet by j − m letters.',
+      'ตัวแปรชนิด char ก็คือตัวเลข คือรหัสของตัวอักษร: ch = ch+(j-m) เลื่อน ch ไปตามลำดับตัวอักษรทีละ j - m ตัว'),
+    c('for(x=0;x<=y;x++) runs y + 1 passes, so row y prints y + 1 letters: 1, 2, 3, 4, 5 and 6, {rounds} in all.',
+      'for(x=0;x<=y;x++) วน y + 1 รอบ แถว y จึงพิมพ์ y + 1 ตัว: 1, 2, 3, 4, 5 และ 6 ตัว รวม {rounds} ตัว'),
+    c('Nothing resets ch between rows, so each row carries on from the letter where the row before stopped.',
+      'ไม่มีบรรทัดไหนตั้งค่า ch ใหม่ระหว่างแถว แต่ละแถวจึงต่อจากตัวอักษรที่แถวก่อนหน้าหยุดไว้'),
+    c('When the code uses only a difference (j − m), many pairs of values are right: find the difference first, then choose the pair.',
+      'เมื่อโค้ดใช้แค่ผลต่าง (j - m) ค่าที่ถูกจึงมีได้หลายคู่ หาผลต่างให้ได้ก่อน แล้วค่อยเลือกคู่ของค่า'),
+    c('Only printf prints. getch() just waits for a key.', 'มีแค่ printf ที่พิมพ์ออกมา getch() แค่รอให้กดปุ่ม'),
+  ],
+  recap: {
+    did: c('You found the three values for the boxes of a real POSN camp 1 question by hand, like the real test, then checked them against the computer’s recorded run.',
+      'หาค่าทั้งสามสำหรับกรอบสี่เหลี่ยมในข้อสอบ สอวน. ค่าย 1 ของจริงด้วยมือเหมือนสอบจริง แล้วตรวจกับการทำงานที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('ch started at {first} and moved on by j − m = {step} after each of the {rounds} letters it printed: 1 letter in the first row, then 2, 3, … 6. Nothing put ch back between rows, so the alphabet ran on.',
+      'ch เริ่มที่ {first} และเลื่อนไป j - m = {step} ทุกครั้งหลังพิมพ์ตัวอักษร รวม {rounds} ตัว: แถวแรก 1 ตัว แล้ว 2, 3, … 6 ตัว ไม่มีบรรทัดไหนตั้งค่า ch ใหม่ระหว่างแถว ตัวอักษรจึงเรียงต่อกันไป'),
+    bigIdea: c('To fill in boxes from an output, read the output backwards: the first value printed gives the start, and the gap between two values printed one after the other gives the step. When the code uses only a difference, many answers are right.',
+      'เมื่อต้องเติมค่าในกรอบจากผลลัพธ์ ให้อ่านผลลัพธ์ย้อนกลับ: ค่าแรกที่พิมพ์บอกค่าเริ่มต้น และระยะห่างระหว่างสองค่าที่พิมพ์ติดกันบอกค่าที่เพิ่มในแต่ละรอบ ถ้าโค้ดใช้แค่ผลต่าง คำตอบที่ถูกก็มีได้หลายแบบ'),
+    tryAtHome: c('On paper, choose values for the boxes so the program prints every second letter (B, D, F …). Which pairs for m and j work? Ask someone at home to check them with you.',
+      'บนกระดาษ ลองเลือกค่าในกรอบให้โปรแกรมพิมพ์ตัวอักษรเว้นตัว (B, D, F …) m กับ j คู่ไหนใช้ได้บ้าง? ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('Which part of the output told you each value, and how will you read an output backwards next time?',
+    'ส่วนไหนของผลลัพธ์บอกค่าแต่ละค่า และครั้งหน้า{learner}จะอ่านผลลัพธ์ย้อนกลับอย่างไร?'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  // Two decl steps (lines 5 and 6), so no single decl sentence: each reads as "makes new boxes".
+  narration: {},
+  lineNotes: {},
+  // Each is a whole answer (one box per line, in the order of lesson.boxes), the boxes of a misreading compiled with
+  // MSVC 19.51 (scratch variants, not shipped, warning-free): 'A' 0 1 prints A to U (line 14 read as running before
+  // line 13); 'B' 1 0 counts down, B A @ ? … (the difference the other way round); 'B' 0 257 prints the paper's letters
+  // only because ch wraps around at 256 (not yet, with the note: the Owner, 3 Oct).
+  forbidden: ["'A'\n0\n1", "'B'\n1\n0", "'B'\n0\n257"],
+  starter: serializeWorksheet(emptyWorksheet(q3Table)),
+  trace: () => import('../traces/posn-2562-q3.trace.json').then(module => module.default as CompiledTrace),
+};
+
 // ---- Question 8 --------------------------------------------------------------------------------------------------
 // Page 9, question 8 (2 points). Tokens exactly as printed. The paper uses a proportional font; the indentation is the
 // paper's own, like Q2 (text layer 5 / 8 / 12 / 15 spaces, and the page image agrees: 28 / 44 / 66 / 83 px at about
@@ -155,7 +279,7 @@ const q8Table: TraceTable = {
 };
 
 export const posn2562q8: TraceLesson = {
-  format: 'trace', id: 'posn-2562-q8', module: 'posn-nested-loops', order: 21, time: 20,
+  format: 'trace', id: 'posn-2562-q8', module: 'posn-nested-loops', order: 22, time: 20,
   title: c('POSN 2562 · Question 8: find the output', 'สอวน. 2562 ข้อ 8: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2562, number: 8, points: 2,
   // TH is the paper's own words (p.9: "8. จงเขียนผลลัพธ์จากการทำโปรแกรมต่อไปนี้ (2 คะแนน)"); EN is our translation.

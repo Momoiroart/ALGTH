@@ -172,6 +172,9 @@ const expected: Record<string, { rows: string[][]; exit: string }> = {
     rows: range(21).map(r => r + 2).map(x => [String(x), String(x + 1), letter(65 + ((x + 1) % 25)), String(x + 1 + 2 * x * (x % 3 === 0 ? x + 1 : 1))]),
     exit: '23',
   },
+  // P3.1 stage 3d (E21). 2562 Q3: a row per printed letter (x = 0 … y for each y = 0 … 5, bands by y); ch starts at 'B'
+  // and line 14 adds j - m = 1 after each print, so the letters run B … V; the exit is the outer for's y = 6.
+  'posn-2562-q3': { rows: range(6).flatMap(y => range(y + 1).map(x => [y, x])).map(([y, x], k) => [String(y), String(x), letter(66 + k)]), exit: '6' },
   // Batch 3b (E13). 2562 Q8: y = 0, 3, … 48; A is read when x>0 is false. Only y%6 == 0 rounds add (8 each: x = 48 … 6).
   'posn-2562-q8': { rows: range(17).map(r => [String(3 * r), String(8 * (Math.floor(r / 2) + 1))]), exit: '51' },
   // 2560 Q4: sum when x<=20 is false, then (y%3 == 0 only) sum % 26 and the letter; sum carries on between rounds.
@@ -226,11 +229,12 @@ it('the shipped lessons are in the teaching order, each topic module’s lessons
   // adds the box questions: 2566m Q3 (difficulty 2), 2567m Q4 (3) and 2567m Q3 (4, after 2564 Q7). Stage 3a adds
   // module 5's output traces: 2564 Q3 (2), 2561 Q5 and 2564 Q4 (3), and 2565 Q3 (4, last in Nested loops). Stage 3b
   // adds the grid questions 2566m Q2, 2567m Q5 and 2567m Q9 among the difficulty-3 Nested-loops lessons. Stage 3c adds
-  // the matrix product 2566m Q1 and the inner-loop box 2567m Q8 (difficulty 4, last in Nested loops).
+  // the matrix product 2566m Q1 and the inner-loop box 2567m Q8 (difficulty 4, last in Nested loops). Stage 3d adds the
+  // three boxes of 2562 Q3 (E21, difficulty 3) before 2562 Q8.
   expect(traceLessons.map(lesson => lesson.id)).toEqual([
     'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q3',
     'posn-2566m-q7', 'posn-2564-q6', 'posn-2566e-q6', 'posn-2566m-q4', 'posn-2566m-q6', 'posn-2567m-q4', 'posn-2567m-q6',
-    'posn-2564-q7', 'posn-2567m-q3', 'posn-2564-q1', 'posn-2564-q3', 'posn-2565-q9', 'posn-2561-q5', 'posn-2562-q8',
+    'posn-2564-q7', 'posn-2567m-q3', 'posn-2564-q1', 'posn-2564-q3', 'posn-2565-q9', 'posn-2561-q5', 'posn-2562-q3', 'posn-2562-q8',
     'posn-2563-q2', 'posn-2564-q4', 'posn-2565-q1', 'posn-2566m-q2', 'posn-2566m-q5', 'posn-2567m-q5', 'posn-2567m-q7',
     'posn-2567m-q9', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3', 'posn-2566m-q1', 'posn-2567m-q8',
     'posn-2564-q2',
@@ -277,7 +281,15 @@ for (const lesson of batch) {
       // E16: a sets answer is each part's set, one per line; a known wrong set fails whichever part it is written in
       // (Relief's 22:29 P3: the generic tests skipped the sets path). E19: a grid answer is each part's value, likewise.
       // E20: a product answer is one line per row (its cells comma-separated); a known wrong row fails whichever row it
-      // is written in.
+      // is written in. E21: a boxes answer is one box per line; the run's own box values (with the semicolons the
+      // boxes cover) are right, and each known wrong answer is a whole answer that fails.
+      if (lesson.answer?.kind === 'boxes') {
+        const checks = answerChecks(lesson, trace);
+        expect(checks.map(check => check.test((lesson.boxes ?? []).map(box => box.text).join('\n')))).toEqual([true, true]);
+        expect(checks.every(check => check.test(trace.stdout))).toBe(false);
+        for (const wrong of lesson.forbidden) expect(checks.every(check => check.test(wrong)), wrong).toBe(false);
+        return;
+      }
       if (lesson.answer?.kind === 'sets' || lesson.answer?.kind === 'grid' || lesson.answer?.kind === 'product') {
         const checks = answerChecks(lesson, trace);
         const right = lesson.answer.kind === 'sets' ? expectedSets(lesson.answer, trace).map(setText)
@@ -347,6 +359,22 @@ for (const lesson of batch) {
       render({ locale: locale as 'en' | 'th', initialHints: 2, initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(wrongOnce) }),
     ]);
     it('shows neither the answer nor a known wrong answer before a pass or Show one answer', () => {
+      // E21: the question gives the output, so the boxes' values are what stays hidden: no box's line filled in (with or
+      // without its semicolon) and no statement of the step's value, in English or Thai.
+      if (lesson.answer?.kind === 'boxes') {
+        const filled = (lesson.boxes ?? []).flatMap(box => {
+          const line = (code[box.line - 1] ?? '').trim(); const bare = line.replace(/^(?:char|int)\s+/, '');
+          return [line, line.replace(/;$/, ''), bare, bare.replace(/;$/, '')];
+        });
+        const [a, b] = lesson.answer.step; const step = answerFacts(lesson, trace).step;
+        const said = new RegExp(`\\b${a}\\s*[-−]\\s*${b}\\)?\\s*(?:=|is|must be|เป็น|เท่ากับ|ต้องเป็น)\\s*${step}(?!\\d)`);
+        for (const page of before) {
+          const text = decode(page);
+          for (const line of new Set(filled)) expect(text).not.toContain(line);
+          expect(text).not.toMatch(said);
+        }
+        return;
+      }
       // A one-letter line that the page shows anyway, as a word of the code or a value of an example row (2560 Q4: 'A'
       // in ch = 'A' + sum, H in row 1), is checked only as part of the whole output; any other line on its own (2563 Q3: L).
       const printed = lines(answer, lesson.spacing).map(line => line.trim());
@@ -388,6 +416,11 @@ for (const lesson of batch) {
       const text = decode(worked);
       for (const wrong of lesson.forbidden) expect(text).not.toMatch(word(wrong));
       const printed = lines(trace.stdout, lesson.spacing);
+      // E21: the boxes' lines filled in with the run's own values, one under the other.
+      if (lesson.answer?.kind === 'boxes') {
+        const lines = (lesson.boxes ?? []).map(box => (code[box.line - 1] ?? '').trim());
+        expect(decode(worked.match(/<pre[^>]*aria-labelledby="[^"]*-worked-boxes"[^>]*>[\s\S]*?<\/pre>/)?.[0] ?? '')).toBe(lines.join('\n'));
+      }
       // E20: a product's worked answer shows the printed grids as figures (A, B) and no screen block (Relief's 00:23 P3).
       if (lesson.answer?.kind === 'product') expect(worked).not.toContain(`id="${lesson.id}-worked-screen"`);
       else if (printed.length > 1 || lesson.spacing === 'exact') {
@@ -918,6 +951,8 @@ describe('Relief’s 23:52 chain fixes: a printed value the paper lacks stays hi
       // E19: the grids print m and dis. E20: both of 2566m Q1's grids print m.
       'posn-2566m-q2:m': ['m'], 'posn-2567m-q5:letter': ['dis'], 'posn-2567m-q9:m': ['m'],
       'posn-2566m-q1:mA': ['m'], 'posn-2566m-q1:mB': ['m'],
+      // E21: 2562 Q3 prints ch, whose value the replay hides until the answer is right.
+      'posn-2562-q3:letter': ['ch'],
     });
     expect(printedVars('printf("%d  %d  %d\\n",x,y,x+y);')).toEqual(['x', 'y']);
     expect(printedVars('printf("%d",(x));')).toEqual([]);
@@ -1499,8 +1534,8 @@ describe('Relief’s 00:23 P2: no English text draws an article as code', () => 
   // article drawn as code.
   const VARIABLE = /^ (?:from|to|and|or|is|was|keeps|when|went|stayed|once|now|just|in|as|first)\b/;
   // Copy the player shows as plain text, never through Prose, so never as code: the notebook's title, the add-row
-  // button, and the sets and grid answer help.
-  const PLAIN = new Set(['noteTitle', 'addRound', 'answerHelpSets', 'answerHelpGridLetter']);
+  // button, and the sets, grid and boxes answer help.
+  const PLAIN = new Set(['noteTitle', 'addRound', 'answerHelpSets', 'answerHelpGridLetter', 'answerHelpBoxes']);
   const strings = (value: unknown): string[] =>
     (typeof value === 'string' ? [value] : Array.isArray(value) ? value.flatMap(strings) : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : []);
   it('in every lesson with a variable a, A or I, and every C keyword that is an English word', async () => {

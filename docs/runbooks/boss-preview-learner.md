@@ -79,7 +79,7 @@ The section 1 check then shows 8 modules instead of 12.
 ## 1c. POSN P3 lessons: after 1b, at the next preview update
 
 `posn-p3-lessons.sql` adds the lessons P3 has built so far (now 2564 Q7, 2566 end-of-camp Q6, 2566m Q4, 2567m Q6,
-2566m Q3, 2567m Q3, 2567m Q4, 2564 Q3, 2564 Q4, 2565 Q3, 2561 Q5, 2566m Q2, 2567m Q5, 2567m Q9, 2566m Q1 and 2567m Q8) to their topic modules, and puts every POSN lesson at its number in the course order, as the local seed has them.
+2566m Q3, 2567m Q3, 2567m Q4, 2564 Q3, 2564 Q4, 2565 Q3, 2561 Q5, 2566m Q2, 2567m Q5, 2567m Q9, 2566m Q1, 2567m Q8 and 2562 Q3) to their topic modules, and puts every POSN lesson at its number in the course order, as the local seed has them.
 As in 1b, the student map changes as soon as it runs, so run it only when the Owner updates the preview.
 
 In the SQL editor, as ONE run: the same `preview` line first, then the whole of
@@ -103,10 +103,10 @@ Check with 1b's query. Expected rows, and no others:
 | slug | lessons | first | last |
 |---|---|---|---|
 | posn-loops | 16 | 1 | 16 |
-| posn-nested-loops | 19 | 17 | 35 |
-| posn-arrays-strings | 1 | 36 | 36 |
+| posn-nested-loops | 20 | 17 | 36 |
+| posn-arrays-strings | 1 | 37 | 37 |
 
-The section 1 check then shows 54 lessons instead of 38 (36 POSN).
+The section 1 check then shows 55 lessons instead of 38 (37 POSN).
 
 ## 2. The demo class — in the app, as the admin (GPT's runbook)
 
@@ -117,7 +117,7 @@ student assignments**, check or set **Code** and **Where pupils learn** there, a
 student comes from that guide's step 6 (exactly one line in **Create students and print login cards**; the card
 holds the first password, so keep it off chat).
 
-## 3. Learning access — one script instead of 38 Saves (49 after 1c)
+## 3. Learning access — one script instead of 38 Saves (55 after 1c)
 
 The student's course map shows only lessons that have an access row, so a fresh class shows nothing until each
 lesson is saved once. In the SQL editor, as one run:
@@ -130,7 +130,7 @@ select set_config('algth.preview_target', 'preview', true), set_config('algth.cl
 (`preview01` is the fixture class in GPT's account guide.)
 
 It pins Luau `luau-2026-09-v1` and POSN `posn-2026-09-v1` to that class and opens Luau Module 1 (lessons 1–5) and all
-the POSN lessons (20, or 31 after 1c); Luau 6–18 show as locked (coming up). It refuses a run without the `preview`
+the POSN lessons (20, or 37 after 1c); Luau 6–18 show as locked (coming up). It refuses a run without the `preview`
 line, a database marked real-data or production, a school without settings, a class that is not on our platform or not
 active, and a database without the content. Any lesson can be changed afterwards in **Classes › Lesson access**.
 
@@ -162,7 +162,7 @@ undoes any change made in **Lesson access** since.
 
 ## 6. Learner checks for the hosted gate (Relief)
 
-- Student map: Luau Module 1 lessons 1–5 playable, 6–18 locked; POSN 20 playable (31 after 1c).
+- Student map: Luau Module 1 lessons 1–5 playable, 6–18 locked; POSN 20 playable (37 after 1c).
 - Luau lesson 1 (completed by the Owner during setup): after signing in again its completion is retained — the
   lesson shows as completed, the XP is kept and "First discovery" is there.
 - A POSN lesson: an answer is saved and still there after a reload.

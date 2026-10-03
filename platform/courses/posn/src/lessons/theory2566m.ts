@@ -277,7 +277,7 @@ const q5Table: TraceTable = {
 };
 
 export const posn2566mq5: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q5', module: 'posn-nested-loops', order: 26, time: 25,
+  format: 'trace', id: 'posn-2566m-q5', module: 'posn-nested-loops', order: 27, time: 25,
   title: c('POSN 2566 midterm (unofficial translation) · Question 5: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 5: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 5, points: 5,
   // The paper's own words: "5. Find the output of the following program (5 points)".
@@ -547,7 +547,7 @@ const q1Table: TraceTable = {
 };
 
 export const posn2566mq1: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q1', module: 'posn-nested-loops', order: 34, time: 30,
+  format: 'trace', id: 'posn-2566m-q1', module: 'posn-nested-loops', order: 35, time: 30,
   title: c('POSN 2566 midterm (unofficial translation) · Question 1: the product of the printed matrices', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 1: ผลคูณของเมทริกซ์ที่พิมพ์ออกมา'),
   paper: theory2566m, number: 1, points: 5,
   // EN = this paper's own words (its grammar kept), with our note on where its sections are, since the player draws no
@@ -672,7 +672,7 @@ const q2Table: TraceTable = {
 };
 
 export const posn2566mq2: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q2', module: 'posn-nested-loops', order: 25, time: 20,
+  format: 'trace', id: 'posn-2566m-q2', module: 'posn-nested-loops', order: 26, time: 20,
   title: c('POSN 2566 midterm (unofficial translation) · Question 2: the printed matrix', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 2: เมทริกซ์ที่พิมพ์ออกมา'),
   paper: theory2566m, number: 2, points: 4,
   // EN = this paper's own words; TH = the Thai original's words (not our translation), in its spelling (ดีเทอร์มิแนนท์),
