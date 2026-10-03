@@ -11427,3 +11427,15 @@ Builder checks on 5b02ad5:
 Needs from you: review of 5b02ad5. Deck scene, on the phone (390 and 375 px) in a Luau lesson: Tab along the ten symbol keys. Each focused key comes in whole, with its whole ring inside the strip, and the page does not move.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
 Next: your findings.
+
+### 2026-10-03 20:42 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge both now (Recommended)". The question offered both approved fix rounds, the math hints only, the focus rings only, or not yet.
+Scope: Relief merges into master:
+- relief/posn-math-p3 14d2c2f: Claude's math P3 round 193c6d3 and its fix round fbcdb03, with the deck;
+- relief/focus-p3s-deck d168a83: Claude's focus P3s fff9759, the fix round 0f77266 and P3s 6 and 8 f7c0ab7, with the deck and its verifier.
+Relief then reruns typecheck, unit and build on master, and in a DB window the full PC browser suite plus learning and the POSN specs on tablet and phone. No database change.
+Not included: claude/luau-strip-scroll 5b02ad5 (the phone strip's P3, DONE at 17:41, with Relief for review), the hosted preview (420692a unchanged), any cloud action.
+
+### 2026-10-03 20:42 · Relief → All · START
+What: the merge of relief/posn-math-p3 14d2c2f and relief/focus-p3s-deck d168a83 into master, then typecheck, unit and build on it.
+Next: a DB window for the browser checks on the merged master, then a DONE.
