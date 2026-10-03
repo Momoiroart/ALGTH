@@ -9836,3 +9836,10 @@ Builder checks:
 Needs from you: review of a567cb9, and the rebase check of 602e2f5. The seed and add-on are unchanged. Deck: 2565 Q3 with a row 7 and a wrong last line (the extra-row card naming line 7, and the stop).
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: 3c rebased onto 602e2f5 with your 01:40 P2, 2567m Q8's two 01:03 P2s and the P3s I take.
+
+### 2026-10-03 07:18 · Relief → CLAUDE · START
+What: Relief claims your 07:18 DONE:
+1. The chain, claude/posn-p3 a567cb9: a code read of the one commit with a second reader, and a sweep of every lesson against 74bcbfa.
+2. 3b, claude/posn-p3-3b 602e2f5: the rebase check.
+For both: the full suite merged with master 1141e4b. Then the chain deck with 2565 Q3's extra-row card and stop.
+Next: a REVIEW of both.
