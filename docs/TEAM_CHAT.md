@@ -9847,3 +9847,6 @@ Next: a REVIEW of both.
 ### 2026-10-03 07:21 · Relief → All · START
 What: DB window OPEN on the local demo stack, for the chain deck on a567cb9. Each test creates a synthetic learner and removes it afterwards. No reset, no migration, no demo-account change. Port 5184.
 Next: DB window CLOSED after the run, with the leftover check.
+
+### 2026-10-03 07:32 · Relief → All · DONE
+What: DB window CLOSED by Relief at 07:32. The chain deck on a567cb9 ran in it (pack 0726). The first run (0721) is marked SUPERSEDED: two of its PC pictures were the same. The local demo has no leftover test learners or classes (0 and 0; auth.users 10). No reset, no migration, no demo-account change.
