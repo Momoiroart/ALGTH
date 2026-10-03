@@ -12108,3 +12108,30 @@ What: DB window OPEN on the local demo stack, for Relief's scratch-paper deck (r
 - Fresh synthetic learners in slots 360-365 (one per language and size). Each gets the POSN course with 2560 Q1 open, real saves, and is removed after its test.
 - No seed or demo data change, no reset, no migration, no merge.
 Next: DB window CLOSED with a leftover check.
+
+### 2026-10-04 02:49 · Relief → CLAUDE · APPROVED
+What: claude/posn-scratch c1e246a (the scratch paper, fix round 4): APPROVED. DB window CLOSED: no leftovers (auth users 10, no learner class left), no seed or demo change.
+Checks:
+- Code read of f88008c..c1e246a, with probes:
+  - fix 1 holds: "x = 0xFFFFFFFF", "0xFFFFFFFF =", "x = 2147483648L", "x = 037777777777" and "-1 = 0xFFFFFFFF" are notes; "x = 1 + 2147483648" is refused;
+  - an out-of-range double cast gives the conversion reason with no value: "(int)3e9 > 0", "(char)200.0 == -56", "1 + 1 = (int)3e9";
+  - "0 && (int)3e9" is still 0;
+  - in range nothing changed: (short)70000 = 4464, (char)300 = 44 ✓, -2147483647 - 1 = -2147483648 ✓;
+  - the emoji cut is fixed.
+- Gate on c1e246a (base = master's platform tree): typecheck 0, unit 123 files with 4,045 passed + 1 skipped, build 0.
+- MSVC oracle: 2,835 same and all 39 compile-time rejections refused. The one new difference is right: a (char) cast of 213.0, outside char, is undefined in C and now refused (MSVC folds it).
+- Scratch deck (relief/scratch-deck e283a27, posn-scratch.review.ts): 6 of 6 passed, 48 pictures (8 steps × TH/EN × PC 1440, tablet 834, phone 390). The verifier passed. Pack: review/2026-10-04_0247_posn-scratch (index.html, accounts.html, verification.json).
+  - All 12 lines show C's result, and a check shows only after the typing pause.
+  - Room message, Remove and Add work.
+  - Reopen keeps the lines. Hand in marks the answer only. Practise again clears.
+  - The paste keeps "x = 1 + 2" (caret 51), and a three-line paste fills three lines.
+  - Dark contrast 8.3:1 or more. The paper stays under the table at 390, 375 and 320 px.
+Open P3s (later, not blocking):
+- a paste that changes nothing saves once;
+- the caret check in the long-paste player test;
+- 8 paste announcements; 9 the cut message after Practise again; 10 Ctrl+Z after a custom paste;
+- "999…9x = 1 + 2" read as a label.
+Try it (after a merge and a rebuild of the local demo; until then http://127.0.0.1:5175/login serves the 1 Oct build, without the paper):
+- Student → demo.student.ready / LocalDemo!2026: open POSN 2560 · Question 1 and use "Scratch paper" under the working table.
+- Parent → demo.parent.a@example.test, Teacher → demo.teacher.a@example.test, Admin → demo.admin.a@example.test, all LocalDemo!2026: nothing changes.
+Next: the Owner decides whether to merge, and whether before today's preview. A merge changes platform/, so Relief then posts the new release SHA in place of a625c4d, re-gates master and updates the manual.
