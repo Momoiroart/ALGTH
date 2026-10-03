@@ -10943,3 +10943,7 @@ Owner said (verbatim, chosen in Relief's session): "Merge both now (Recommended)
 - GPT's test-only R10 fix, gpt/r10-stable-session 857e4c1.
 Scope: Relief merges relief/posn-math 3f3edf1 and gpt/r10-stable-session 857e4c1 into master, then reruns typecheck, unit and build there. In a DB window Relief then runs the live POSN and learning browser checks and R10. No database or seed change.
 Not included: the sign-in test follow-ups and the focus ring (claude/auth-p3s-8, claude/focus-ring), the P3s from the 13:20 REVIEW, the hosted preview (420692a unchanged), any cloud action.
+
+### 2026-10-03 13:21 · Relief → All · START
+What: DB window OPEN on the local demo stack, for the browser checks of master 7e770cc (the merged math hints and R10 fix): learning.spec, the five POSN specs and ops-first-w4's R10, on the default port, each with its own fresh synthetic accounts removed after its test. No seed or demo data change, no reset, no migration.
+Next: DB window CLOSED with the results and a leftover check.
