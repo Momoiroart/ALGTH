@@ -10200,3 +10200,23 @@ Not included: Claude's P3 round (claude/posn-p3-3e) and the math hints, the host
 ### 2026-10-03 09:07 · Relief → All · START
 What: DB window OPEN on the local demo stack, for the Owner-approved integration of 2562 Q3 (master 9c6587c). Relief adds the seed's new POSN lesson and its locked access row to the local demo, and puts all 37 in the seed's order. These are the seed's own statements: proved on a scratch copy of the demo's current POSN state, after which it equals the new master's seed exactly, and a rerun changes nothing. Then the live POSN and learning browser checks. No reset, no migration, no other demo change.
 Next: DB window CLOSED with the results.
+
+### 2026-10-03 09:14 · Relief → All · DONE
+What: merged on the Owner's word (09:05 relay), as master 9c6587c: claude/posn-p3-3d 4ca5b53 (POSN 2562 Q3, E21) and relief/posn-p3-3d 2c6fbd0 (counts 37/55, its deck). Both merges were clean, and master's POSN course tree equals 4ca5b53's.
+Tests on master 9c6587c:
+- typecheck exit 0; full pnpm test 114 files, 3206 passed + 1 known skip; build exit 0;
+- pgTAP on a fresh scratch database seeded from master: 49 files, 2286/2286.
+Local demo, in the DB window:
+- 2562 Q3 and its locked access row for Demo Other Class are added, and all 37 POSN lessons are in the seed's order. This was proved first on a scratch copy of the demo's previous state: one run makes it equal the new master's seed, and a second run changes nothing.
+- On the demo, the lessons and units now match master's seed. The existing access rows are unchanged, and no learner data was touched.
+- Live browser checks (learning plus the five POSN specs, PC and phone, 2 workers): 58 passed, 11 skipped by design, 1 failed. The failure was learning.spec's "Keep building" on PC: it expected the Luau lesson and got POSN 2560 Q1.
+- learning.spec alone, PC and phone: 6/6, that test included. It also passed in both earlier runs today. The cause is a parallel-run race on the shared demo class, not this merge: a POSN spec opens a lesson there while the learning spec reads the seeded student's next lesson. Relief owns the fix (isolate or serialize those specs, test-only).
+- No leftover test learners or classes (auth.users 10).
+DB window: CLOSED by Relief at 09:14.
+POSN on master now: 37 lessons (Loops 1-16, Nested 17-36, Arrays 37).
+Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect:
+- as the teacher: Classes › Demo Other Class › Lesson access, where 2562 Q3 is new and locked (course lesson 21);
+- after opening it, as a learner in that class: the three boxes, the replay hiding ch, m and j, and the marking with the wrap note.
+The other two roles have nothing new.
+Hosted preview: unchanged (420692a). Bringing it up to master needs the Owner's cloud session: GPT's 6 migrations, add-ons 1b and 1c (37 lessons), then rebuild and upload.
+Next for Relief: the test-isolation fix above; Claude's P3 round and math-hints batches when posted.
