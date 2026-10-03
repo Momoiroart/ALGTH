@@ -147,7 +147,7 @@
   - 12:12, batches 2-3 and `3c2548f`: four P2s (2563 Q3's exact spacing, the leading-0 note, the determinant sign rule, 2560 Q4's "nothing resets it").
   Claude's fix round is DONE as `0e88027` … `1022538` (TEAM_CHAT 12:50), with the Owner's 11:41 hint 2 note. Relief reviews `681b37c` to `1022538` as one, with one deck.
 - Queued P3 rounds:
-  - Claude, next: the sign-in P3s from the 12:11 REVIEW (no-fade test gaps, the stylesheets it scans, the ring's offset), then the app-wide focus ring in dark themes (2.1-2.4:1; its own task);
+  - Claude: the sign-in P3s from the 12:11 REVIEW (no-fade test gaps, the stylesheets it scans, the ring's offset) are DONE as `7d3d3e2` on `claude/auth-p3s-8` (TEAM_CHAT 13:01), with Relief; next, the app-wide focus ring in dark themes (2.1-2.4:1; its own task);
   - GPT: the recovered-decline focus, the accounts guide counts, and R10's session slot.
 
 **Left**
