@@ -1181,8 +1181,11 @@ describe('P3.1 stage 2c: the box questions (E17)', () => {
           const texts = [narrate(shown.lesson, shown.trace, rounds, i, locale, memory), checkLamp(shown.lesson, shown.trace, rounds, i + 1, locale, memory)?.text ?? ''];
           for (const text of texts) for (const part of hidden) expect(text).not.toContain(part);
         }
-        for (const page of [render(lesson, trace, { locale }), render(lesson, trace, { locale, initialHints: 2 })]) {
-          for (const part of hidden) expect(decode(page)).not.toContain(part);
+        // Up to hint 1: hint 2's math is the full solution and may give the box (the Owner, 3 Oct). The math writes × and
+        // −, so the page is read as C writes it, spaces aside: "y = 3 × x − 5" is y = 3*x - 5 (Relief's 11:42 P3).
+        const asC = (text: string) => text.replace(/×/g, '*').replace(/[−–]/g, '-').replace(/\s+/g, '');
+        for (const page of [render(lesson, trace, { locale }), render(lesson, trace, { locale, initialHints: 1 })]) {
+          for (const part of hidden) expect(asC(decode(page))).not.toContain(asC(part));
           expect(page).toContain('<span class="trace-box">');
         }
         // The replay's quizzes too, filled as the replay fills them (Relief's 22:29 P3: 2566m Q3's said "y = 3*x - 5"

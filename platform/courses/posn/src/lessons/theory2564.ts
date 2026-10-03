@@ -372,10 +372,8 @@ export const posn2564q6: TraceLesson = {
       math: [
         c('x that pass line 5: {first}, 5, 9, 12, 15, 18, …, {last} ({rounds} of them).',
           'x ที่ผ่านบรรทัด 5: {first}, 5, 9, 12, 15, 18, …, {last} (รวม {rounds} ค่า)'),
-        c('Each adds x + 1: sum = {series}',
-          'แต่ละค่าบวก x + 1: sum = {series}'),
-        c('= {total}',
-          '= {total}'),
+        c('Each adds x + 1: sum = {series} = {total}',
+          'แต่ละค่าบวก x + 1: sum = {series} = {total}'),
         c('printf prints {output}.',
           'printf พิมพ์ {output}'),
       ] },
@@ -525,6 +523,10 @@ export const posn2564q7: TraceLesson = {
     { ...c('This is the loop of question 6: line 5 passes the same x, and line 7 makes each one 1 bigger. Keep a running ch: add each new x, then keep the remainder after dividing by 24. Only in a row whose new x divides by 5, write the letter: \'A\' + ch, so ch = 0 gives \'A\', 1 gives \'B\', and so on. Each letter is followed by a space.',
       'ข้อนี้ใช้ลูปเดียวกับข้อ 6: บรรทัด 5 ให้ x ผ่านค่าเดิมทุกค่า และบรรทัด 7 ทำให้แต่ละค่ามากขึ้น 1 ไล่ ch ไปเรื่อย ๆ: บวก x ค่าใหม่แต่ละค่า แล้วเก็บเศษจากการหารด้วย 24 เฉพาะแถวที่ x ค่าใหม่หารด้วย 5 ลงตัวจึงเขียนตัวอักษร คือ \'A\' + ch ดังนั้น ch = 0 ได้ \'A\' และ 1 ได้ \'B\' ไปเรื่อย ๆ {learner}อย่าลืมว่าหลังตัวอักษรแต่ละตัวมีช่องว่าง'),
       math: [
+        // Every pass's ch, filled from the run (Relief's 11:42 P3); the lists below are pinned to the trace in
+        // math-hints.test.ts.
+        c('ch after each of the {rounds} passes, line 9 keeping the remainder after dividing by 24: {sums}',
+          'ค่าของ ch หลังการวนทั้ง {rounds} ครั้ง โดยบรรทัด 9 เก็บเศษจากการหารด้วย 24: {sums}'),
         c('The new x that divide by 5: 10, 25, 40, 55, 70, 85, 100.',
           'x ค่าใหม่ที่หารด้วย 5 ลงตัว: 10, 25, 40, 55, 70, 85, 100'),
         c('ch at those passes: 20, 18, 19, 23, 6, 16, 5.',

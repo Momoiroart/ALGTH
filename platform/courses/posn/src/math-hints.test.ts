@@ -10,7 +10,7 @@ import { traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
 import { answerFacts, expectedSets, setText } from './sets.ts';
 import { TracePlayground } from './TracePlayground.tsx';
-import { deriveRounds, fill, lessonLines, lines, traceFacts } from './trace-core.ts';
+import { deriveRounds, fill, lessonLines, lines, show, states, traceFacts } from './trace-core.ts';
 import type { Copy, Locale } from './types.ts';
 
 const all = await Promise.all(traceLessons.map(async raw => {
@@ -169,6 +169,38 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     // The reader skips fragments and reads chars as their codes.
     expect(equations("0 + 1 + … + 10 = 11 × 10 ÷ 2 = 55, and 'A' + 2 = 'C' (−2%5 = −2), ch1 = 'A' + 19 = 'T', y = 3 × x − 5"))
       .toEqual([['11 × 10 ÷ 2', '55'], ['65 + 2', '67'], ['−2%5', '−2'], ['65 + 19', '84']]);
+  });
+  it('each step stands on its own: none goes on from the step before ("= …"), and no step starts with a part’s number (Relief’s 11:42 P3)', () => {
+    for (const { raw } of done) for (const hint of raw.hints) for (const step of hint.math ?? []) for (const locale of ['en', 'th'] as const) {
+      expect(step[locale].trim(), raw.id).not.toMatch(/^[=+×÷−–-]/);
+      expect(step[locale].trim(), raw.id).not.toMatch(/^\d+\.\d+\b/);
+    }
+  });
+  it('the values a step types are the run’s: 2566e Q6’s sums, 2566m Q6’s A and B, 2564 Q7’s printing passes (Relief’s 11:42 P3)', () => {
+    const find = (id: string) => done.find(({ raw }) => raw.id === id)!;
+    const text = (id: string) => find(id).steps(1, 'en').join('\n');
+    // 2566e Q6: sum as each loop ends (its check false), and after line 12 adds i.
+    {
+      const { original } = find('posn-2566e-q6'); const memory = states(original);
+      const ends = original.steps.flatMap((step, i) => (step.kind === 'cond' && !step.cond ? [show(memory[i].sum)] : []));
+      const line12 = original.steps.findIndex(step => step.line === 12 && step.set?.sum);
+      expect([...ends, show(memory[line12].sum)]).toEqual(['9', '79', '189', '55', '209']);
+      for (const value of ['= 9', '= 79', '= 189', '= 209']) expect(text('posn-2566e-q6')).toContain(value);
+    }
+    // 2566m Q6: A and B after each round (line 15 sets B, after line 14 has set A).
+    {
+      const { original } = find('posn-2566m-q6'); const memory = states(original);
+      const rounds = original.steps.flatMap((step, i) => (step.set?.B && step.line === 15 ? [[show(memory[i].A), show(memory[i].B)]] : []));
+      expect(rounds).toHaveLength(5);
+      rounds.forEach(([a, b], x) => expect(find('posn-2566m-q6').steps(1, 'en').find(step => step.startsWith(`x = ${x}:`)), `x = ${x}`).toMatch(new RegExp(`A = ${a}, B = .* = ${b}$`)));
+    }
+    // 2564 Q7: the new x and ch at each print on line 11.
+    {
+      const { original } = find('posn-2564-q7'); const memory = states(original);
+      const prints = original.steps.flatMap((step, i) => (step.kind === 'out' && step.line === 11 ? [[show(memory[i].x), show(memory[i].ch)]] : []));
+      expect(text('posn-2564-q7')).toContain(`divide by 5: ${prints.map(([x]) => x).join(', ')}.`);
+      expect(text('posn-2564-q7')).toContain(`ch at those passes: ${prints.map(([, ch]) => ch).join(', ')}.`);
+    }
   });
   it('Reveal hint 2 says that hint 2 is the full solution, in a lesson whose hint 2 has math; the star stays (the Owner, 3 Oct 11:41)', () => {
     for (const { raw, original } of done.slice(0, 3)) for (const locale of ['en', 'th'] as const) {

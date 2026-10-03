@@ -103,8 +103,8 @@ export const posn2566eq6: TraceLesson = {
       math: [
         c('Each loop adds every value its variable takes: sum = sum + that value.',
           'แต่ละลูปบวกทุกค่าที่ตัวแปรของลูปนั้นมี: sum = sum + ค่านั้น'),
-        c('A run with an even step: sum = (how many) × (first + last) ÷ 2.',
-          'ลำดับที่เพิ่มทีละเท่ากัน: ผลรวม = (จำนวนพจน์) × (พจน์แรก + พจน์สุดท้าย) ÷ 2'),
+        c('A run that goes up or down by the same step adds up to (how many) × (first + last) ÷ 2.',
+          'ลำดับที่เพิ่มขึ้นหรือลดลงทีละเท่ากัน รวมกันได้ (จำนวนพจน์) × (พจน์แรก + พจน์สุดท้าย) ÷ 2'),
         c('A for variable leaves its loop holding the value that made its check false.',
           'ตัวแปรของ for ออกจากลูปด้วยค่าที่ทำให้เงื่อนไขเป็นเท็จ'),
       ] },
