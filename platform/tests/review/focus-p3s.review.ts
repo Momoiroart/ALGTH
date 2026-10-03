@@ -199,6 +199,24 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
           check: `Location: signed in as a learner with the ${variant.name} theme. Inspect: ${NAMES[key]}${focused ? ', reached with Tab' : ''}. Expected: ${expected}${ringText}${notes[key] ? ` ${notes[key]}` : ''} ${SCOPE}` });
       };
 
+      // Tab along a row of controls (the strip's keys, the World pane's parts): each shows its whole ring in the primary.
+      const sweeps: Record<string, { n: number; lowest: number; coveredBy: string[]; clippedBy: string[] }[]> = {};
+      const sweep = async (name: string, items: Locator) => {
+        const count = await items.count(); const found: (typeof sweeps)[string] = [];
+        if (!(await items.nth(0).evaluate(element => element === document.activeElement))) await tabTo(page, items.nth(0));
+        for (let k = 0; k < count; k++) {
+          if (k) await page.keyboard.press('Tab');
+          await expect(items.nth(k)).toBeFocused();
+          const f = await facts(items.nth(k)); const low = lowest(f.ring, f.behind);
+          expect.soft(f.ring, `${variant.key} ${name} ${k + 1}: the ring takes the theme's primary`).toBe(rgb(primary));
+          expect.soft(low, `${variant.key} ${name} ${k + 1}: the ring against what it sits on (${f.source})`).toBeGreaterThanOrEqual(3);
+          expect.soft(f.coveredBy, `${variant.key} ${name} ${k + 1}: nothing is painted over the ring`).toEqual([]);
+          expect.soft(f.clippedBy, `${variant.key} ${name} ${k + 1}: no ancestor clips the ring`).toEqual([]);
+          found.push({ n: k + 1, lowest: low, coveredBy: f.coveredBy, clippedBy: f.clippedBy });
+        }
+        sweeps[name] = found;
+      };
+
       // The skip link: the first Tab on a page shows it, readable on the theme's surface.
       const skip = page.locator('.skip-link');
       const sk = await measure('skip', skip);
@@ -235,6 +253,7 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
       await expect(key).toBeVisible();
       await measure('strip', key);
       await picture('strip', key, 'the whole ring around the key, on the strip\'s soft tint, drawn over the next key (in dark themes it was 2.1-2.2:1 on a fixed light strip and cut to 1px; then the next key covered its right side).');
+      await sweep('strip', page.locator('.code-keys button'));
       const run = page.locator('.luau-editor-actions > button:first-child, .luau-mobile-run').filter({ visible: true }).first();
       const ru = await measure('run', run);
       const runText = ratio(ru.text, ru.fill);
@@ -248,6 +267,7 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
       expect(await part.locator('xpath=./following-sibling::button').count(), `${variant.key}: a part under the pressed one`).toBeGreaterThan(0);
       await measure('part', part);
       await picture('part', part, 'the whole ring around the pressed part, on the soft tint and the theme\'s primary, drawn over the part under it (that part used to cover its bottom side).');
+      await sweep('parts', page.locator('.luau-inspector button'));
       if (await tabs.isVisible()) await tabs.locator('button').nth(2).click();
       // Hints and the revealed answer are saved, so a later theme finds them already open.
       const guide = page.locator('.luau-guide-pane');
@@ -264,7 +284,7 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
       expect.soft(answerText, `${variant.key} the answer's text`).toBeGreaterThanOrEqual(4.5);
       notes.answer = `Its code is ${answerText}:1 on its box (it was 1.01:1 in dark themes).`;
       await picture('answer', answer, 'the revealed answer\'s code, easy to read on the theme\'s colours.', false);
-      evidence({ project: info.project.name, locale, step: variant.key, theme: variant.theme, primary, skipText, runText, answerText,
+      evidence({ project: info.project.name, locale, step: variant.key, theme: variant.theme, primary, skipText, runText, answerText, sweeps,
         controls: Object.fromEntries(Object.entries(measured).map(([k, m]) => [k, { ring: m.ring, offset: m.offset, lowest: m.lowest, behind: m.behind, source: m.source, coveredBy: m.coveredBy, clippedBy: m.clippedBy }])) });
     }
     await page.getByRole('button', { name: copy.signOut, exact: true }).click();

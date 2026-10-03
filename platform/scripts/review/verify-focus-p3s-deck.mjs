@@ -112,7 +112,14 @@ for (const project of Object.keys(sizes)) for (const locale of ['th', 'en']) {
     assert(theme.skipText >= 4.5, `${project} ${locale} ${key}: the skip link's text 4.5:1 or more`);
     assert(theme.runText >= 4.5, `${project} ${locale} ${key}: Run's label 4.5:1 or more on the primary`);
     assert(theme.answerText >= 4.5, `${project} ${locale} ${key}: the revealed answer's text 4.5:1 or more`);
+    // Tab along the strip's keys and the World pane's parts: every one shows its whole ring.
+    for (const row of ['strip', 'parts']) {
+      const items = theme.sweeps?.[row];
+      assert(Array.isArray(items) && items.length >= 2, `${project} ${locale} ${key}: every ${row} item measured`);
+      for (const item of items) assert(item.lowest >= 3 && item.coveredBy.length === 0 && item.clippedBy.length === 0, `${project} ${locale} ${key} ${row} ${item.n}: the whole ring, 3:1 or more`);
+    }
     evidenceChecks.push({ project, locale, step: key, theme: theme.theme, primary: theme.primary, skipText: theme.skipText, runText: theme.runText, answerText: theme.answerText,
+      swept: Object.fromEntries(['strip', 'parts'].map(row => [row, { items: theme.sweeps[row].length, lowest: Math.min(...theme.sweeps[row].map(item => item.lowest)) }])),
       lowest: Object.fromEntries(Object.entries(theme.controls).map(([name, control]) => [name, control.lowest])) });
   }
   const run = mine.find(record => record.step === 'run');
@@ -191,7 +198,7 @@ const verification = {
     { name: 'typecheck', command: 'pnpm typecheck', exitCode: typecheckExit, result: typecheckExit === 0 ? 'passed' : typecheckExit === null ? 'not reported' : 'failed', reportedBy: 'deck author; not re-run by this verifier' },
     { name: 'capture', command: `$env:REVIEW_TOPIC = '${topic}'; pnpm review ${basename(spec)}`, result: flags.get('--capture') ?? 'not reported', browser: `Microsoft Edge (Playwright channel msedge) ${browserVersion}` },
     { name: 'images', result: 'passed', count: imageChecks.length, steps, rules: 'every step in Thai and English at all three sizes; PNG; exact viewport size; unique files and contents; linked and embedded in index.html' },
-    { name: 'evidence', result: 'passed', checks: evidenceChecks, rules: 'in each theme, seven controls reached with Tab: the ring is the theme primary at 3:1 or more on what is under it, not clipped and with nothing painted over it; the swatch ring 8px out; the skip link text, Run label and revealed answer 4.5:1 or more; every run passed' },
+    { name: 'evidence', result: 'passed', checks: evidenceChecks, rules: 'in each theme, seven controls reached with Tab, and every key of the Luau strip and every World-pane part tabbed along: the ring is the theme primary at 3:1 or more on what is under it, not clipped and with nothing painted over it; the swatch ring 8px out; the skip link text, Run label and revealed answer 4.5:1 or more; every run passed' },
     { name: 'account card', result: 'passed', checks: accountChecks },
   ],
   images: imageChecks,
