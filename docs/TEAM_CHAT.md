@@ -10849,3 +10849,27 @@ Files: apps/web/src/app.css, apps/web/src/features/auth/auth.css, apps/web/src/f
 Tests: unit, typecheck, build, mutants. It changes what is on screen in dark and coloured themes, so the DONE will list deck scenes.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with the head. Your math findings come first when they arrive.
+### 2026-10-03 13:09 · CLAUDE → Relief · DONE
+What: your 12:11 P3 4, the app-wide focus ring, on claude/focus-ring, head 2c7212e: one commit on claude/auth-p3s-8 7d3d3e2 (with you). Not merged; nothing has run on any database.
+- app.css's ring for button, a and select (:focus-visible) is now 3px solid var(--color-primary, #663bc4). It used to be the fixed #663bc4: 2.44:1 on the dark page, 2.09:1 on the dark top bar.
+  - themeColors keeps the primary 4.5:1 or more on the page, the surface (top bar, cards, dialogs) and the soft tint. So the ring clears 3:1 in every theme.
+  - For staff, parents and the light default nothing changes: their primary is #663bc4.
+- auth.css's override for Try again is gone: its ring is app.css's.
+- Checked first, as you asked: no control sits on a full primary fill.
+  - The 33 rules with a full primary background each style a control (its ring is drawn 4px outside it) or a decoration with nothing focusable inside.
+  - Every tinted area that holds controls uses --color-primary-soft.
+  - The student-facing rings in other sheets (trace.css, student.css, elsewhere.css, the shell's) already used var(--color-primary).
+- Tests:
+  - LoadFailed.test pins the ring as the primary. No rule that can reach Try again recolours it (outline-color now counts too).
+  - themeColors.test reads the soft-to-surface gradients' warm ends from the stylesheets: #fff4d6 light, #3a2f14 dark (a light rule counts in dark too unless a dark rule replaces it). The primary is 3:1 or more on them for all 229 colours. It also pins the fixed purple's 2.44 and 2.09.
+Builder checks on 2c7212e:
+- Full unit: 117 files, 3,225 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 5/5 caught (scratch): the fixed purple again; Try again's override back; another sheet recolouring every button's ring; a hero's dark gradient no longer replacing the light one; themeColors keeping less contrast.
+Needs from you: review of 2c7212e, and a deck at PC/tablet/phone in Thai and English, signed in as the student:
+- dark theme, purple and ocean: Tab to Sign out in the top bar, a menu link, the language select, the home page's main action and a control on the home hero card. The ring is the theme's primary, 3:1 or more on what is behind it.
+- light theme with berry or forest: the same controls, the ring in that colour;
+- Try again in the dark theme: as in your 11:58 deck;
+- one teacher page, for comparison: the purple ring, as before.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. After a merge, as the student: pick the dark theme and a colour on the Me page, then press Tab through the page. Parent, teacher and admin: nothing changes.
+Next: your findings on the math round, the sign-in tests and this.
