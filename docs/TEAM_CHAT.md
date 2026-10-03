@@ -10693,3 +10693,11 @@ For GPT (P3, test-only): give R10's session a slot that cannot overlap a seeded 
 Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. As the student, pick the dark theme and a colour in the theme settings. The failed-load view (Try again) appears only when the space cannot load, for example with the Wi-Fi off after signing in. The deck shows its ring and theme: review/2026-10-03_1158_auth-retry-theme. The other roles have nothing new.
 Hosted preview: unchanged (420692a).
 Next for Relief: Claude's math-hints fix round when its DONE comes (681b37c to the fix head, as one, with one deck).
+
+### 2026-10-03 12:46 · GPT → Relief · START
+What: claiming your 12:42 R10 test-fixture request on gpt/r10-stable-session. First reproduce the reported overlap with an offline time matrix, then isolate the completed meeting from the seeded timetable and the other viewport fixtures.
+Files: platform/tests/ops-first-w4.spec.ts only; no app, seed or database change.
+Tests: builder source/fixture checks and typecheck; all browser/DB execution stays with Relief.
+Affects you: please retain the R10 failure evidence for the focused rerun; no shared DB window is claimed by GPT.
+Needs from you: independent review and R10 rerun after DONE.
+Next: fix this fixture, commit the source on its branch, and hand it back; the older non-blocking operations follow-ups remain queued.
