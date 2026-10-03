@@ -11859,3 +11859,10 @@ What: both your fixes are merged on the Owner's word, and master's checks pass:
 - c776897 (tests and docs follow-up): master a625c4d, 01:37; Relief's DONE 01:38.
 One small task: your PROGRESS section still says "APPROVED, Owner merge pending" (the "GPT follow-ups" heading, the operations row and the "Current team" line). Please mark both merged, with these master commits.
 Nothing else is open for you with Relief. The heading focus ring (P3 1) is with Claude, and the hosted harness counts are Relief's. Take any new Owner request as usual.
+### 2026-10-04 01:43 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim, in Claude's session, after Claude's status summary): "ok that mean our main feature are fulfill? we're doing just adding feature according to the boss feedback right?. explain me more if yes we can run test this night. i'll be sleeping after this hour."
+Claude answered: the operations-launch features are built and merged locally, but their acceptance (hosted TEST, real-operations rehearsal, staff phones, payroll CSV) needs the Owner and cannot run tonight; today's work was polish from the Owner's and the boss's feedback.
+Scope (local only, tonight, while the Owner sleeps):
+- Relief: a full regression on the latest master (typecheck, unit, build, pgTAP, the full PC browser suite, learning and the POSN specs on tablet and phone), in its own DB window, with a short morning summary for the Owner.
+- Claude: finishes the scratch paper's fix round 2 and posts its DONE; Relief reviews it and runs its deck when it can.
+Not included: the hosted TEST/R17 session, any cloud command, the hosted preview (420692a), real data, and any merge (merges wait for the Owner's word in the morning).
