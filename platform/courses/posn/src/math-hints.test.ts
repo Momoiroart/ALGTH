@@ -197,10 +197,45 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     for (const lesson of done) for (const locale of ['en', 'th'] as const) {
       const solution = lesson.steps(1, locale).join('\n');
       const answer = lesson.raw.answer;
-      if (!answer) expect(solution, lesson.raw.id).toContain(String(lesson.facts.output));
+      // An exact-spacing output (2563 Q3) as printed, row by row, a · for each space (Relief's 12:12 P2).
+      if (!answer && lesson.raw.spacing === 'exact') for (const line of lines(lesson.original.stdout, 'exact')) expect(solution, lesson.raw.id).toContain(line.replace(/ /g, '·'));
+      else if (!answer) expect(solution, lesson.raw.id).toContain(String(lesson.facts.output));
       else if (answer.kind === 'blank') expect(solution, lesson.raw.id).toContain(`□ = ${lesson.facts.box}`);
       else for (const text of answerTexts(lesson)) expect(solution, lesson.raw.id).toMatch(word(text));
     }
+  });
+  it('hint 2’s last step states the result, not only the work before it (Relief’s 12:12 P3: 2567m Q5 ended with the group)', () => {
+    for (const lesson of done) for (const locale of ['en', 'th'] as const) {
+      const last = lesson.steps(1, locale).at(-1) ?? '';
+      const exact = !lesson.raw.answer && lesson.raw.spacing === 'exact';
+      const result = exact ? lines(lesson.original.stdout, 'exact').map(line => line.replace(/ /g, '·')).at(-1)! : answerTexts(lesson).at(-1)!;
+      expect(last, `${lesson.raw.id} (${locale})`).toMatch(word(result));
+    }
+  });
+  it('the steps Relief’s 12:12 review fixed say what the program does', () => {
+    const step = (id: string, k: 0 | 1, locale: Locale) => done.find(({ raw }) => raw.id === id)!.steps(k, locale).join('\n');
+    // A 3 × 3 determinant with the signs + − + is expanded along its first row: row 2's signs are − + −, and following the
+    // step along row 2 gives 2567m Q9's known wrong 6.
+    const along = done.flatMap(({ raw }) => [...raw.hints.flatMap(hint => hint.math ?? []), ...raw.habits]
+      .filter(text => /determinant/.test(text.en) && /\balong\b/.test(text.en)).map(text => [raw.id, text] as const));
+    expect(along.map(([id]) => id)).toEqual(['posn-2566m-q2', 'posn-2567m-q9', 'posn-2567m-q9']);
+    for (const [id, text] of along) { expect(text.en, id).toContain('along the first row'); expect(text.th, id).toContain('ตามแถวแรก'); }
+    // 2560 Q4: line 18 replaces sum with its remainder (0 after y = 3 and 6); a sum left untouched gives 413, not 231.
+    expect(step('posn-2560-q4', 0, 'en')).toContain('only line 18 replaces it, with that remainder');
+    expect(step('posn-2560-q4', 0, 'th')).toContain('มีแค่บรรทัด 18 ที่แทนที่ sum ด้วยเศษนั้น');
+    for (const locale of ['en', 'th'] as const) expect(step('posn-2560-q4', 0, locale)).not.toMatch(/nothing resets|ไม่มีอะไรตั้งค่าใหม่/);
+    // 2563 Q2: printf gets the letter ch1 had before the ++; the ++ itself is done before printf runs.
+    expect(step('posn-2563-q2', 0, 'en')).toContain('gets the letter ch1 had before the ++');
+    expect(step('posn-2563-q2', 0, 'th')).toContain('ได้ตัวอักษรที่ ch1 มีอยู่ก่อน ++');
+    // 2567m Q5: the x in 'A' + x is the row just printed.
+    expect(step('posn-2567m-q5', 0, 'en')).toContain('where x is the number of the row just printed');
+    expect(step('posn-2567m-q5', 0, 'th')).toContain('โดย x คือลำดับของแถวที่เพิ่งพิมพ์จบ');
+    // Thai: a matrix's column is หลัก and 2566m Q1's product is A × B, as the rest of those lessons say; 2564 Q2's
+    // cycle of four rounds is a ชุด; 2564 Q4's new letters are told apart with Thai words.
+    for (const id of ['posn-2566m-q1', 'posn-2566m-q2', 'posn-2567m-q9']) for (const k of [0, 1] as const) expect(step(id, k, 'th'), id).not.toContain('คอลัมน์');
+    for (const k of [0, 1] as const) expect(step('posn-2566m-q1', k, 'th')).not.toMatch(/\bAB\b/);
+    for (const k of [0, 1] as const) expect(step('posn-2564-q2', k, 'th')).not.toContain('รอบวน');
+    expect(step('posn-2564-q4', 1, 'th')).toContain('และเมื่อ y = 4 ได้');
   });
   it('hint 1’s steps give the idea, never the answer (EN and TH)', () => {
     for (const lesson of done) for (const locale of ['en', 'th'] as const) {
@@ -297,8 +332,12 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     for (const rule of KEPT) expect(css, rule).toContain(rule);
     for (const { raw, original } of all) for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: raw, locale, trace: original, initialHints: 2 }));
-      const page = refs(shown(html.replace(/<span class="trace-ln">\d+<\/span>/g, '')));
-      for (const wrong of raw.forbidden) expect(page, `${raw.id} ${locale}: ${wrong}`).not.toMatch(word(wrong));
+      const browser = refs(shown(html.replace(/<span class="trace-ln">\d+<\/span>/g, '')));
+      // A wrong answer is compared with its spaces collapsed too. In an exact-spacing lesson the spacing is the answer,
+      // so the page is compared fully collapsed: 2563 Q3's rows without their leading spaces, in the body font, read like
+      // its wrong answers (Relief's 12:12 P2); a · for each space keeps them apart.
+      const page = raw.spacing === 'exact' ? browser.replace(/[ \t]+/g, ' ') : browser;
+      for (const wrong of raw.forbidden) expect(page, `${raw.id} ${locale}: ${wrong}`).not.toMatch(word(wrong.replace(/ +/g, ' ')));
     }
     // A browser collapses the spaces of a plain paragraph, which showed 2566m Q6's 13  80 as the known wrong 13 80.
     expect([shown('<p>printf prints 13  80.</p>'), shown('<ol class="trace-math"><li>printf prints 13  80.</li></ol>')].map(text => text.trim()))

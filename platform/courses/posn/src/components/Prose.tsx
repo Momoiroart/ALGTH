@@ -92,9 +92,10 @@ export function conditionParts(condition: string): string[] {
 export type Piece = { text: string; code: boolean };
 // The box (□, E17) is part of the code it sits in: "m < □" is one Latin run and one operand. The math steps' operators
 // (× ÷ − – ∩ ∪ →) join a run too, so an equation is one chip: "'Z' − 'A' = 90 − 65 = 25", not "'Z'" and "'A' = 90"
-// (Relief's 11:42 P3). An ellipsis stands for the terms it leaves out: "2 × (0 + 1 + … + 10)" is one operand.
+// (Relief's 11:42 P3). An ellipsis stands for the terms it leaves out: "2 × (0 + 1 + … + 10)" is one operand. A · is a
+// printed space ({screen}: "·A··B"), so an exact-spacing row stays one chip, in the code font (Relief's 12:12 P2).
 const MATH = '×÷−–∩∪→';
-const LATIN_RUN = new RegExp(`[!-~□${MATH}…](?:[ -~□${MATH}…]*[!-~□${MATH}…])?`, 'g');
+const LATIN_RUN = new RegExp(`[!-~□${MATH}…·](?:[ -~□${MATH}…·]*[!-~□${MATH}…·])?`, 'g');
 const SEPARATOR = /([:,] +)/;
 /** A set's commas belong to it: "{H, K, N}" is one operand, not three chips with the braces glued on. */
 const SET = /\{[^{}]*\}/g;

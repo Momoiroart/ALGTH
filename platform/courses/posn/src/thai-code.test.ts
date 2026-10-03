@@ -73,6 +73,11 @@ describe('the check itself', () => {
     expect(codeProblems('int x,y,sum1,sum2 = 3,sum3; ให้ค่า และ printf("%d %d ",A,B); พิมพ์ else sum1++ ทำงาน for(int x = 1; x < 6; x++) วน', code, [])).toEqual([]);
     expect(codeProblems('โปรแกรมพิมพ์ Sum = 1050 ออกมา และ x = 0 ก็นับ ตัวเลขเป็น y + 24', code, ['Sum = 1050'])).toEqual([]);
   });
+  it('flags an equation cut at its −, as Prose cut 2562 Q3’s steps before 3651133 (a chip read \'B\' = 67)', () => {
+    const problems = codeProblems("แต่ละตัวอยู่ถัดจากตัวก่อนหน้าหนึ่งตัว: ['C'] − ['B' = 67] − [66 = 1]", code, [], marked);
+    expect(problems).toHaveLength(2);
+    for (const problem of problems) expect(problem).toMatch(/^splits at an operator/);
+  });
 });
 
 for (const lesson of traceLessons) {
@@ -134,5 +139,12 @@ for (const lesson of traceLessons) {
       found.push(`${where.replace(/ \(part \d+\)$/, '')}: ${problem}`);
     }
     expect([...new Set(found)]).toEqual([]);
+  });
+  // 2562 Q3's steps write letters as their codes: cut at its −, an equation shows a false value in a chip ('B' = 67, or
+  // m = 1 beside m = 0). Each stays one chip (Relief's 12:12 P3).
+  if (lesson.id === 'posn-2562-q3') it(`${lesson.id}: each equation in the steps is one chip, so no chip shows a false value`, () => {
+    const chips = texts.filter(([where]) => / step \d+$/.test(where)).flatMap(([, text]) => thaiPieces(text).filter(piece => piece.code).map(piece => piece.text));
+    for (const whole of ["'E' − 'A' = 69 − 65 = 4", "'C' − 'B' = 67 − 66 = 1", "'V' − 'B' = 86 − 66 = 20", 'j − m = 1']) expect(chips).toContain(whole);
+    for (const cut of ["'A' = 69", "'B' = 67", "'B' = 86", 'm = 1']) expect(chips).not.toContain(cut);
   });
 }

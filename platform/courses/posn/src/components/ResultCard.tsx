@@ -75,7 +75,7 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
   const wrapFirst = boxes ? boxesFirstWrap(lesson, ctx.trace, answer) : null;
   // A box written with a leading 0 is read in base 8 (066 is 54, 010 is 8; 08 is no number), which is why a value that
   // looks right is not yet (Relief's 10:04 P3).
-  const octal = boxes && !passed ? boxesOctal(lesson, answer) : null;
+  const octal = boxes && !passed ? boxesOctal(lesson, ctx.trace, answer) : null;
   return (
     <section className="trace-result" aria-labelledby={`${id}-result`} data-passed={passed || undefined}>
       <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>

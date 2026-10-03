@@ -168,10 +168,27 @@ describe('2562 Q3: the answer box, the card and the worked answer', () => {
     expect(text(handIn("'B'\n010\n11"))).toContain('Your box for m holds 010. C reads numbers that start with 0 in base 8, so 010 is 8, not 10.');
     expect(text(handIn("'B'\n09\n10"))).toContain('Your box for m holds 09. C reads numbers that start with 0 in base 8, which has no 8 or 9, so C cannot read 09.');
     expect(text(handIn("'B'\n0\n-012"))).toContain('Your box for j holds -012. C reads numbers that start with 0 in base 8, so -012 is -10, not -12.');
-    expect(text(handIn('066\n0\n1', 'th'))).toContain('ค่าในกรอบของ ch คือ 066 ในภาษา C ตัวเลขที่ขึ้นต้นด้วย 0 จะถูกอ่านเป็นเลขฐาน 8 ดังนั้น 066 คือ 54 ไม่ใช่ 66');
+    expect(text(handIn('066\n0\n1', 'th'))).toContain('ค่าในกรอบของ ch คือ 066 ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ดังนั้น 066 คือ 54 ไม่ใช่ 66');
+    // The Thai keeps a word between 9 and the box's value, and says what the English says (Relief's 12:12 P3).
+    expect(text(handIn("'B'\n09\n10", 'th'))).toContain('ซึ่งไม่มีเลข 8 และ 9 ภาษา C จึงอ่าน 09 ไม่ได้');
     // 00 and 01 read the same in base 8; 010 and 011 make the right step all the same, so that card has no note.
     for (const written of ["'B'\n00\n01", "'B'\n010\n011", "'B'\n0\n1"]) expect(text(handIn(written)), written).not.toContain('base 8');
     expect(text(handIn("'B'\n010\n011"))).toContain('The values for j and m make each next letter: right');
+  });
+  it('the leading-0 note explains only a box whose own check fails, and that no wrap note explains (Relief’s 12:12 P2)', () => {
+    for (const locale of ['en', 'th'] as const) {
+      const note = (written: string) => (handIn(written, locale).match(/<p class="trace-help trace-wrap" role="note">[\s\S]*?<\/p>/g) ?? []).map(text);
+      // 0102 is a right ch (66): its note would have said to write 102 ('f'). The step 0 → 2 is wrong, but has no 0 in front.
+      expect(note('0102\n0\n2'), locale).toEqual([]);
+      // 010 and 011 make the right step (8 and 9); only ch, written without a 0, is wrong.
+      expect(note("'A'\n010\n011"), locale).toEqual([]);
+      // ch is right, the step 010 → 12 is not: the note is m's.
+      expect(note('0102\n010\n12'), locale).toEqual([locale === 'en' ? 'Your box for m holds 010. C reads numbers that start with 0 in base 8, so 010 is 8, not 10. Write it without the leading 0.'
+        : 'ค่าในกรอบของ m คือ 010 ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ดังนั้น 010 คือ 8 ไม่ใช่ 10 ให้เขียนโดยไม่มี 0 นำหน้า']);
+      // 0502 is 322, which only wraps around to B: the wrap note says so, alone.
+      expect(note('0502\n0\n1'), locale).toHaveLength(1);
+      expect(note('0502\n0\n1')[0], locale).toContain('322');
+    }
   });
   it('the worked answer fills each box in its line (EN and TH)', () => {
     for (const locale of ['en', 'th'] as const) {

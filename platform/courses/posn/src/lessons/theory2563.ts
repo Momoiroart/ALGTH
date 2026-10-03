@@ -78,8 +78,8 @@ export const posn2563q2: TraceLesson = {
     { ...c('Play round 1 slowly. printf("%c ",ch1++) prints the letter ch1 had before the ++, then a space, and ch1 moves one letter on. When the inner loop (line 8) ends, which letter does the next row start with? Line 11 decides that, not ch1++.',
       '{learner}ลองไล่รอบแรกช้า ๆ printf("%c ",ch1++) พิมพ์ตัวอักษรที่ ch1 มีอยู่ก่อน ++ ตามด้วยช่องว่าง แล้ว ch1 ก็เลื่อนไปหนึ่งตัว เมื่อลูปด้านใน (บรรทัด 8) จบ แถวถัดไปจะเริ่มที่ตัวอักษรอะไร? บรรทัด 11 เป็นตัวกำหนด ไม่ใช่ ch1++'),
       math: [
-        c('printf("%c ",ch1++) prints ch1, then ch1 = ch1 + 1.',
-          'printf("%c ",ch1++) พิมพ์ ch1 ก่อน แล้วจึงทำ ch1 = ch1 + 1'),
+        c('printf("%c ",ch1++) gets the letter ch1 had before the ++, and ch1 = ch1 + 1 moves ch1 one letter on.',
+          'printf("%c ",ch1++) ได้ตัวอักษรที่ ch1 มีอยู่ก่อน ++ และ ch1 = ch1 + 1 เลื่อน ch1 ไปหนึ่งตัว'),
         c('Letter codes are in order: \'A\' + 1 = \'B\' and \'B\' + 1 = \'C\'.',
           'รหัสของตัวอักษรเรียงตามลำดับ: \'A\' + 1 = \'B\' และ \'B\' + 1 = \'C\''),
         c('After the inner for, line 11 sets ch1 = \'B\'+x+y: the next row starts there, not where ch1++ stopped.',
@@ -244,8 +244,10 @@ export const posn2563q3: TraceLesson = {
           'แถวของ y เริ่มหลังช่องว่าง (y + 1) × (y + 2) ÷ 2 ช่อง: 1, 3, 6, 10, 15 และ 21 สำหรับ y = 0 … 5'),
         c('Each later letter, for x, comes after x + 1 more spaces, so every row ends with the letter of x = 5 after 6 spaces.',
           'ตัวอักษรถัดไปของ x แต่ละค่าตามหลังช่องว่างอีก x + 1 ช่อง ทุกแถวจึงจบด้วยตัวอักษรของ x = 5 หลังช่องว่าง 6 ช่อง'),
-        c('Without their leading spaces, the rows read: {output}.',
-          'เมื่อไม่นับช่องว่างหน้าแถว แต่ละแถวอ่านได้ว่า: {output}'),
+        // As the worked answer shows them, a · for each space, leading ones too: in the body font, the rows without
+        // their leading spaces read like the known wrong answers (Relief's 12:12 P2).
+        c('Each row as printed, a · for every space, leading ones too: {screen}',
+          'แต่ละแถวตามที่พิมพ์ ใช้ · แทนช่องว่างทุกช่อง รวมช่องว่างหน้าแถวด้วย: {screen}'),
       ] },
   ],
   // The rows are shown under the worked answer with each space as · (a sentence would collapse the spaces).

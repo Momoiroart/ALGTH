@@ -3,11 +3,14 @@
 // re-check what deriveRounds reads from it. Server-rendered markup of the real player (no browser).
 // Code is read by PRINTED line number (lessonLines: the 2567m paper numbers its code from 8).
 import { readFileSync } from 'node:fs';
-import { createElement } from 'react';
+import { createElement, createRef, Fragment, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BOX, boxed, boxProblems, boxStop, numberAnswer, printedNumbers } from './box.ts';
-import { conditionParts, englishPieces, lessonWords } from './components/Prose.tsx';
+import { AnswerBox } from './components/AnswerBox.tsx';
+import { ConfirmDialog } from './components/ConfirmDialog.tsx';
+import { conditionParts, englishPieces, lessonWords, ProseContext } from './components/Prose.tsx';
+import { ReplayDialog } from './components/ReplayDialog.tsx';
 import { diffText } from './components/ResultCard.tsx';
 import { copyFor, type Ctx } from './components/shared.ts';
 import { rowCopy, traceCopy } from './copy.ts';
@@ -246,6 +249,80 @@ it('the shipped lessons are in the teaching order, each topic module’s lessons
   expect([...new Set(units)]).toEqual(['posn-loops', 'posn-nested-loops', 'posn-arrays-strings']);
 });
 
+/** The answer the run marks right, as a learner writes it: one part, box or row per line. */
+function rightAnswer(lesson: TraceLesson, trace: CompiledTrace): string {
+  const answer = lesson.answer;
+  if (answer?.kind === 'boxes') return (lesson.boxes ?? []).map(box => box.text).join('\n');
+  if (answer?.kind === 'sets') return expectedSets(answer, trace).map(setText).join('\n');
+  if (answer?.kind === 'product') return Object.values(answerFacts(lesson, trace)).map(row => row.split(' ').join(',')).join('\n');
+  if (answer?.kind === 'grid') return Object.values(answerFacts(lesson, trace)).join('\n');
+  const value = numberAnswer(lesson, trace);
+  return value === null ? lines(trace.stdout, lesson.spacing).join('\n') : String(value);
+}
+
+// Every id on the page is unique, and every label, description and in-page link names one that is there, in each state
+// the player shows: fresh, hint 1, the locked card, the unlocked card with hint 2, passed, revealed, the predict nudge,
+// and the replay (at each quiz) or the confirm dialog open beside the page. A dialog is rendered in the page's own tree,
+// so useId gives it the page's ids. Every lesson, 2560 Q1 too (Relief's 10:04 and 12:12 P3s).
+for (const raw of traceLessons) {
+  const original = await raw.trace(); const { lesson, trace } = boxed(raw, original);
+  const code = lessonLines(lesson); const rounds = deriveRounds(trace, lesson.table, code); const id = lesson.id;
+  const ctx: Ctx = { id, locale: 'en', t: copyFor('en', lesson), lesson, trace, rounds, memory: states(trace), code };
+  const prose = { locale: 'en' as const, words: lessonWords(lesson, trace, code), learner: '' };
+  const noop = () => undefined;
+  const sheet = (answer: string, rows: string[][]) => serializeWorksheet({ v: 1, answer, rows, last: { answer, rows }, trap: '', watched: false });
+  const wrong = sheet('0', [lesson.table.columns.map(() => '9')]);
+  const right = sheet(rightAnswer(raw, original), rounds.rows.slice(lesson.table.example).map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? '')));
+  /** The player, with a dialog beside it in the same tree, as the player opens one. */
+  const page = (extra: Partial<TracePlaygroundProps>, dialog?: ReactElement) => renderToStaticMarkup(createElement(Fragment, null,
+    createElement(TracePlayground, { lesson: raw, locale: 'en', trace: original, ...extra }), dialog && createElement(ProseContext.Provider, { value: prose }, dialog)));
+  const gate = replayLimit(trace, rounds, lesson.table, { passed: true, revealed: false, hints: 0, last: null, answerIsPrinted: !lesson.answer, spacing: lesson.spacing, boxAt: boxStop(raw, original) });
+  const replay = (start: number) => createElement(ReplayDialog, { ctx, gate, start, open: true, trap: '', mine: [], flag: null, onTrap: noop, onWatched: noop, onClose: noop });
+  const confirm = (message: string) => createElement(ConfirmDialog, { message, yes: ctx.t.confirmYes, no: ctx.t.confirmNo, onYes: noop, onNo: noop });
+  // The nudge shows after a hand-in with no prediction: the page's answer box is swapped for one with the nudge.
+  const fresh = page({});
+  const nudgeBox = renderToStaticMarkup(createElement(ProseContext.Provider, { value: prose }, createElement(AnswerBox, {
+    ctx, answer: '', answerRef: createRef<HTMLElement>(), notice: 'predict', error: '', saving: false, changed: false, onAnswer: noop, onHandIn: noop, onChoosePrediction: noop,
+  })));
+  const pages: [string, string][] = [
+    ['fresh', fresh],
+    ['hint 1', page({ initialHints: 1 })],
+    ['the locked card', page({ initialAttempts: 1, initialCode: wrong })],
+    ['the unlocked card, hint 2', page({ initialHints: 2, initialAttempts: 1, initialCode: wrong })],
+    ['passed', page({ initialAttempts: 1, initialCode: right })],
+    ['revealed', page({ initialHints: 2, initialAnswerRevealed: true, initialCompleted: true, initialAttempts: 2 })],
+    ['the predict nudge', fresh.replace(/<section class="trace-answer"[\s\S]*?<\/section>/, () => nudgeBox)],
+    ['the confirm dialog: show the answer', page({ initialHints: 2 }, confirm(ctx.t.confirmAnswer))],
+    ['the confirm dialog: practise again', page({ initialAttempts: 1, initialCode: right }, confirm(ctx.t.confirmPractise))],
+    ['the replay', page({}, replay(0))],
+    ...lesson.quiz.map((stop, k): [string, string] => [`the replay at quiz ${k + 1}`, page({}, replay(stop.at))]),
+  ];
+  const html = (state: string) => pages.find(([name]) => name === state)![1];
+
+  describe(`${id}: the page's ids in every state`, () => {
+    it('each state is the one it names', () => {
+      expect(html('the locked card')).toContain(`id="${id}-diff-cost"`);
+      expect(html('the unlocked card, hint 2')).toContain(`id="${id}-diff"`);
+      expect(html('passed')).toMatch(new RegExp(`<section class="trace-result" aria-labelledby="${id}-result" data-passed="true">`));
+      expect(html('passed')).toContain(`id="${id}-explain"`);
+      expect(html('revealed')).toContain('<div class="trace-worked">');
+      expect(html('the predict nudge')).toContain(`id="${id}-nudge"`);
+      for (const state of ['the confirm dialog: show the answer', 'the confirm dialog: practise again']) expect(html(state)).toContain('<dialog class="trace-confirm"');
+      expect(html('the replay')).toContain(`id="${id}-replay-title"`);
+      lesson.quiz.forEach((_, k) => expect(html(`the replay at quiz ${k + 1}`)).toContain(`id="${id}-quiz-title"`));
+    });
+    it('every id is unique, and every label, description and in-page link names one that is there (Relief’s 10:04 and 12:12 P3s)', () => {
+      for (const [state, markup] of pages) {
+        const ids = [...markup.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
+        expect(ids.filter((name, i) => ids.indexOf(name) !== i), state).toEqual([]);
+        const named = [...markup.matchAll(/ (?:aria-describedby|aria-labelledby|aria-controls|aria-owns|aria-details|aria-errormessage|aria-activedescendant|headers|for)="([^"]+)"/g), ...markup.matchAll(/ href="#([^"]+)"/g)]
+          .flatMap(match => match[1].split(/\s+/));
+        expect(named.filter(name => !ids.includes(name)), state).toEqual([]);
+      }
+    });
+  });
+}
+
 for (const lesson of batch) {
   const trace = await lesson.trace();
   const code = lessonLines(lesson);
@@ -261,15 +338,6 @@ for (const lesson of batch) {
   const wrongOnce: Worksheet = { v: 1, answer: '0', rows: [], last: { answer: '0', rows: [] }, trap: '', watched: false };
 
   describe(`${lesson.id}: the table and the answer come from the compiled run`, () => {
-    it('every id on the page is unique, and every label and description names one that is there (Relief’s 10:04 P3)', () => {
-      const wrong: Worksheet = { v: 1, answer: '0', rows: [grid[1].map(() => '9')], last: { answer: '0', rows: [grid[1].map(() => '9')] }, trap: '', watched: false };
-      for (const page of [render(), render({ initialHints: 1 }), render({ initialHints: 2, initialAttempts: 1, initialCode: serializeWorksheet(wrong) }), render({ initialHints: 2, initialAnswerRevealed: true, initialCompleted: true, initialAttempts: 2 })]) {
-        const ids = [...page.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
-        expect(ids.filter((name, i) => ids.indexOf(name) !== i)).toEqual([]);
-        const named = [...page.matchAll(/ (?:aria-describedby|aria-labelledby|aria-controls|for)="([^"]+)"/g)].flatMap(match => match[1].split(/\s+/));
-        expect(named.filter(name => !ids.includes(name))).toEqual([]);
-      }
-    });
     it('derives the expected rounds and loop exit from the trace', () => {
       expect(grid).toEqual(expected[lesson.id].rows);
       expect(rounds.exit?.value).toBe(expected[lesson.id].exit);
