@@ -166,10 +166,11 @@ describe('fix round 2: float, int overflow, the help, Practise again, Thai', () 
     expect(output(html, 0)[1]).toMatch(new RegExp(`^<svg[^>]*lucide-check[\\s\\S]*<span class="trace-sr">right</span>${wrapped}$`));
     expect(output(html, 1)[0]).toContain('data-right="true"');
     expect(output(html, 2)[1]).toBe(`${value('= 2147483648')}${wrapped}`);
-    // A double outside int converted to int is undefined, with no usual answer: the value, the note, no ✓ or ✗ (Relief, 4 Oct 02:19).
-    expect(output(html, 6)[0]).toContain('data-kind="answer"');
+    // A double outside int converted to int is undefined, with no usual answer: no value, no ✓ or ✗, only the reason
+    // (Relief, 4 Oct 02:19 and 02:39).
+    expect(output(html, 6)[0]).toContain('data-kind="error"');
     expect(output(html, 6)[0]).not.toContain('data-right');
-    expect(output(html, 6)[1]).toBe(`${value('= 3000000000')}${note('outside what this type holds: C leaves the result undefined')}`);
+    expect(output(html, 6)[1]).toBe('outside what this type holds: C leaves the result undefined');
     // ✗: the exact value and the note on screen; the sentence (said once, not again by the note) names the printed value.
     expect(output(html, 3)[0]).toContain('data-right="false"');
     expect(output(html, 3)[1]).toMatch(/^<svg[^>]*lucide-x[\s\S]*<\/svg><span aria-hidden="true" translate="no" lang="en" dir="ltr">= 2147483648<\/span><span class="trace-sr">not right: outside what an int holds; compilers usually print -2147483648<\/span><small class="trace-calc-note" aria-hidden="true">outside what an int holds: compilers usually print -2147483648<\/small>$/);
@@ -231,6 +232,8 @@ describe('a paste of several lines (fix round 2, B5)', () => {
     const long = pasteLines(['ab'], 0, 1, 1, 'x'.repeat(CALC_LINE));
     expect(long.lines).toEqual([`a${'x'.repeat(CALC_LINE - 2)}b`]);
     expect(long).toMatchObject({ last: 0, caret: CALC_LINE - 1, cut: true });
+    // A cut never splits an emoji (Relief, 4 Oct 02:39): 59 x then 😀 at the 60-character edge leaves the 59 x.
+    expect(pasteLines([''], 0, 0, 0, `${'x'.repeat(CALC_LINE - 1)}😀`).lines).toEqual(['x'.repeat(CALC_LINE - 1)]);
     const middle = pasteLines([`abc${'y'.repeat(50)}`], 0, 2, 2, `1\n${'z'.repeat(70)}`);
     expect(middle).toEqual({ lines: ['ab1', `${'z'.repeat(9)}c${'y'.repeat(50)}`], last: 1, caret: 9, cut: true });
     // The paper is full: only this line takes text, the written lines stay.

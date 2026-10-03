@@ -64,8 +64,8 @@ describe('evaluate: C rules', () => {
     ['(int)(7 / 2.0)', '3'], ['-(int) 2.5', '-2'], ['(unsigned) 5', 'error: unsupported'], ['(long long) 5', 'error: unsupported'],
     ['(int)', 'error: incomplete'],
     // a double outside a short or a char is undefined in C: the wrapped value with a note; an int just wraps
-    ['(short) 3e9', '3000000000 [conversion]'], ['(short) 32768.0', '32768 [conversion]'], ['(short) -32768.9', '-32768'], ['(short) 32767.9', '32767'],
-    ['(short) 70000', '4464'], ['(char) 300.5', '300 [conversion]'], ['(char) -129.0', '-129 [conversion]'], ['(char) 127.9', '127'],
+    ['(short) 3e9', 'error: conversion'], ['(short) 32768.0', 'error: conversion'], ['(short) -32768.9', '-32768'], ['(short) 32767.9', '32767'],
+    ['(short) 70000', '4464'], ['(char) 300.5', 'error: conversion'], ['(char) -129.0', 'error: conversion'], ['(char) 127.9', '127'],
     ['(char) -128.5', '-128'], ['(char) 300', "44 ','"],
     // float is refused, everywhere (0.1f == 0.1 is 0 in C: float rounds to 24 bits); l and L on a double stay
     ['(float)0.1 == 0.1', 'error: float'], ['0.1f == 0.1', 'error: float'], ['(float)0.7 < 0.7', 'error: float'], ['(float)16777217', 'error: float'],
@@ -95,7 +95,9 @@ describe('evaluate: C rules', () => {
     ['-2147483647 - 1', '-2147483648'], ['-2147483647 - 2', '-2147483649 [overflow] (prints 2147483647)'], ['100000 * 100000', '10000000000 [overflow] (prints 1410065408)'],
     ['46341 * 46341', '2147488281 [overflow] (prints -2147479015)'], ['46340 * 46340', '2147395600'], ['1 << 31', '2147483648 [overflow] (prints -2147483648)'],
     ['-(-2147483647 - 1)', '2147483648 [overflow] (prints -2147483648)'], ['(-2147483647 - 1) / -1', '2147483648 [overflow] (prints -2147483648)'],
-    ['(int) 3e9', '3000000000 [conversion]'], ['(int) -3e9', '-3000000000 [conversion]'],
+    ['(int) 3e9', 'error: conversion'], ['(int) -3e9', 'error: conversion'],
+    // evaluate() alone: a number above INT_MAX written on its own is the learner's own number, not a C fact; readLine
+    // makes such a line a note (Relief, 4 Oct 02:39).
     ['0xFFFFFFFF', '4294967295'], ['2147483647 * 2 / 2', '2147483647 [overflow] (prints -1)'], ['1 << 31 >> 31', '1 [overflow] (prints -1)'],
     ['(short)(2147483647 + 1)', '0 [overflow]'], ['017777777777 + 1', '2147483648 [octal, overflow] (prints -2147483648)'],
     ['2147483647 + 1 > 0', '1 (logic) [overflow] (prints 0)'], ['2147483647 + 1 - 1', '2147483647 [overflow]'], ['(2147483647 + 1) * 1.0', '2147483648.0 [overflow]'],
@@ -241,12 +243,12 @@ describe('readLine: every kind of line', () => {
     // after an int overflow the exact value and the program's printed one are both right (Relief, 4 Oct)
     ['2147483647 + 1 = 2147483648', '✓ = 2147483648 [overflow] (prints -2147483648)'], ['2147483647 + 1 = -2147483648', '✓ = 2147483648 [overflow] (prints -2147483648)'],
     ['2147483647 + 1 = 0', '✗ = 2147483648 [overflow] (prints -2147483648)'], ['1 << 31 = -2147483648', '✓ = 2147483648 [overflow] (prints -2147483648)'],
-    ['(int)3e9 = -1294967296', '= 3000000000 [conversion]'], ['(int)3e9 = 3000000000', '= 3000000000 [conversion]'],
+    ['(int)3e9 = -1294967296', 'error: conversion'], ['(int)3e9 = 3000000000', 'error: conversion'],
     ['1 << 31 >> 31 = -1', '✓ = 1 [overflow] (prints -1)'], ['1 << 31 >> 31 = 1', '✓ = 1 [overflow] (prints -1)'], ['1 << 31 >> 31 = 0', '✗ = 1 [overflow] (prints -1)'],
     ['-2147483648 = 2147483647 + 1', '✓ = 2147483648 [overflow] (prints -2147483648)'], ['2147483648 = -2147483648', 'note'],
-    ['-2147483648 = 2147483648', 'note'], ['1 + 1 = 4294967298', '✗ = 2'], ['0xFFFFFFFF == -1 = 1', 'error: unsupported'], ['-0x80000000 < 0', 'error: unsupported'], ['-1 < 0x80000000', 'error: unsupported'], ['0x80000000 / -1', 'error: unsupported'], ['037777777777 == -1', 'error: unsupported'], ['(int)-3e9 = -2147483648', '= -3000000000 [conversion]'], ['(short)3e9 = 0', '= 3000000000 [conversion]'], ['2147483647 + 1 = -2147483648', '✓ = 2147483648 [overflow] (prints -2147483648)'], ['6.0 / 2 = 3', '✗ = 3.0'], ['6.0 / 2 = 3.0', '✓ = 3.0'], ['-2147483648', 'note'], ['1 + 1 = 2147483647 + 1', '✗ = 2'], ['0 = 4294967296', '✗ = 0'], ['(2147483647 + 1) * 1.0 = -2147483648.0', '= 2147483648.0 [overflow]'], ['(1 << 31) / 2.0 = 1.5', '= 1073741824.0 [overflow]'], ['2147483647 + 1 = -2147483648.0', '✗ = 2147483648 [overflow] (prints -2147483648)'],
+    ['-2147483648 = 2147483648', 'note'], ['1 + 1 = 4294967298', '✗ = 2'], ['0xFFFFFFFF == -1 = 1', 'error: unsupported'], ['-0x80000000 < 0', 'error: unsupported'], ['-1 < 0x80000000', 'error: unsupported'], ['0x80000000 / -1', 'error: unsupported'], ['037777777777 == -1', 'error: unsupported'], ['(int)-3e9 = -2147483648', 'error: conversion'], ['(short)3e9 = 0', 'error: conversion'], ['2147483647 + 1 = -2147483648', '✓ = 2147483648 [overflow] (prints -2147483648)'], ['6.0 / 2 = 3', '✗ = 3.0'], ['6.0 / 2 = 3.0', '✓ = 3.0'], ['-2147483648', 'note'], ['1 + 1 = 2147483647 + 1', '✗ = 2'], ['x = 0xFFFFFFFF', 'note'], ['0xFFFFFFFF =', 'note'], ['x = 2147483648L', 'note'], ['x = 0x80000000', 'note'], ['x = 037777777777', 'note'], ['-1 = 0xFFFFFFFF', 'note'], ['0xFFFFFFFF = -1', 'note'], ['(int)3e9 > 0', 'error: conversion'], ['(char)200.0 == -56', 'error: conversion'], ['1 + 1 = (int)3e9', 'error: conversion'], ['0 && (int)3e9', '= 0 (logic)'], ['(int)3.9e9 / 0', 'error: conversion'], ['0 = 4294967296', 'note'], ['(2147483647 + 1) * 1.0 = -2147483648.0', '= 2147483648.0 [overflow]'], ['(1 << 31) / 2.0 = 1.5', '= 1073741824.0 [overflow]'], ['2147483647 + 1 = -2147483648.0', '✗ = 2147483648 [overflow] (prints -2147483648)'],
     ['2147483647 + 1 & -1 = -2147483648', '✓ = -2147483648 [overflow]'], ['2147483647 + 1 - 1 = 2147483647', '✓ = 2147483647 [overflow]'],
-    ['(-2147483647 - 1) % -1 = 0', '✓ = 0 [overflow]'], ['(short) 3e9 = 24064', '= 3000000000 [conversion]'], ['x = -2147483648', 'note'], ['x = 2147483648', 'note'],
+    ['(-2147483647 - 1) % -1 = 0', '✓ = 0 [overflow]'], ['(short) 3e9 = 24064', 'error: conversion'], ['x = -2147483648', 'note'], ['x = 2147483648', 'note'],
     // int answers are exact, a written answer with decimals is right to its decimals when C's side is a double
     ['20 / 3 = 6.67', '✗ = 6'], ['20 / 3 = 6', '✓ = 6'], ['7 / 2 = 3.5', '✗ = 3'], ['7 / 2 = 3.0', '✗ = 3'], ['7 / 2 = 3', '✓ = 3'], ['7 / 2 = 3.0000000001', '✗ = 3'],
     // C prints an int calculation without a decimal point (Relief, 4 Oct); two plain numbers or two calculations compare by value

@@ -11,10 +11,10 @@ import type { Ctx, PlayerCopy } from './shared.ts';
 
 const ERRORS = {
   'divide-by-zero': 'calcDivideByZero', 'modulo-double': 'calcModuloDouble', 'octal-digit': 'calcOctalDigit', 'char-literal': 'calcCharLiteral',
-  'shift-range': 'calcShiftRange', unsupported: 'calcUnsupported', incomplete: 'calcIncomplete', 'times-sign': 'calcTimesSign', decrement: 'calcDecrement',
+  'shift-range': 'calcShiftRange', unsupported: 'calcUnsupported', incomplete: 'calcIncomplete', 'times-sign': 'calcTimesSign', decrement: 'calcDecrement', conversion: 'calcConversion',
   float: 'calcFloat',
 } as const satisfies Record<CalcError, keyof PlayerCopy>;
-const NOTES = { octal: 'calcOctal', overflow: 'calcOverflow', 'whole-division': 'calcWholeDivision', conversion: 'calcConversion' } as const satisfies Record<CalcNote, keyof PlayerCopy>;
+const NOTES = { octal: 'calcOctal', overflow: 'calcOverflow', 'whole-division': 'calcWholeDivision' } as const satisfies Record<CalcNote, keyof PlayerCopy>;
 /** How long the learner stops typing in a line before the announcer says its result (and a reason or a check shows). */
 export const SAY_AFTER = 600;
 /** What a line shows while the learner is still typing in it: answers, notes and blanks at once; a reason ("not finished
@@ -45,7 +45,9 @@ export function pasteLines(lines: readonly string[], at: number, start: number, 
   // What does not fit is cut from the pasted text, never from the learner's own text after the caret (Relief, 4 Oct
   // 02:19: a long paste had deleted it, and Ctrl+Z cannot bring it back).
   const lastAt = fresh.length - 1;
-  const fitted = fresh.map((line, i) => line.slice(0, i === lastAt ? CALC_LINE - after.length : CALC_LINE));
+  // A cut never splits an emoji's surrogate pair (Relief, 4 Oct 02:39).
+  const fit = (line: string, room: number) => { const kept = line.slice(0, room); return /[\uD800-\uDBFF]$/.test(kept) ? kept.slice(0, -1) : kept; };
+  const fitted = fresh.map((line, i) => fit(line, i === lastAt ? CALC_LINE - after.length : CALC_LINE));
   const cut = kept.length < pieces.length || fitted.some((line, i) => line !== fresh[i]);
   const caret = fitted[lastAt].length;
   fitted[lastAt] += after;
