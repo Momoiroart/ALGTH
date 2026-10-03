@@ -14,8 +14,9 @@ import { capture } from './support';
 // next key or part; the Run button and the revealed answer take the theme; the skip link is readable in every theme; a
 // pressed colour swatch shows its focus ring 8px out, clear of its selection shadow, and the swatch before it keeps its
 // ring over that shadow; the Home ticker's Pause button keeps its whole ring; and a new page opens at its top (Home after
-// signing in, the Me page after a link) while Back keeps Home's scroll (16:54 P3 6, claude/focus-p3s-2). From platform/
-// (PowerShell):
+// signing in, the Me page after a link) while Back keeps Home's scroll (16:54 P3 6, claude/focus-p3s-2); and on the phone
+// each symbol key Tab reaches comes into the strip whole, with its ring, the page still, while a tap on a key the strip
+// shows in part still types it (17:37 P3, claude/luau-strip-scroll). From platform/ (PowerShell):
 //   $env:REVIEW_TOPIC = 'focus-p3s'; pnpm review focus-p3s.review.ts
 // Then, from a clean checkout of the deck commit: node scripts/review/verify-focus-p3s-deck.mjs --pack <pack>
 // --source <reviewed commit> [--merged-with <master>] [--capture "<run summary>"] [--typecheck-exit <code>].
@@ -29,16 +30,16 @@ const THEMES = [
   { key: 'ocean-dark', name: 'ocean, dark', theme: { color: '#126b83', mode: 'dark' } },
   { key: 'forest-light', name: 'forest, light', theme: { color: '#327451', mode: 'light' } },
 ] as const satisfies readonly { key: string; name: string; theme: Theme }[];
-type Control = 'signin' | 'skip' | 'ticker' | 'back' | 'swatch' | 'neighbour' | 'strip' | 'part' | 'run' | 'answer';
+type Control = 'signin' | 'skip' | 'ticker' | 'back' | 'swatch' | 'neighbour' | 'strip' | 'eighth' | 'part' | 'run' | 'answer';
 const NAMES: Record<Control, string> = {
   signin: 'Home, right after signing in from a sign-in page scrolled to its foot', back: 'Home after Back from the Me page',
   skip: 'the skip link (the first Tab)', ticker: 'the Home ticker\'s Pause button', swatch: 'the pressed colour swatch on the Me page',
-  neighbour: 'the swatch just before the pressed one', strip: 'a key in the Luau symbol strip, with a key after it',
+  neighbour: 'the swatch just before the pressed one', strip: 'a key in the Luau symbol strip, with a key after it', eighth: 'the eighth symbol key, reached with Tab along the strip',
   part: 'the pressed part in the Luau World pane, with a part under it', run: 'the Luau Run code button', answer: 'the Luau answer, revealed after both hints',
 };
 /** Every control is measured in every theme; these are pictured. */
 const PICTURED: Record<(typeof THEMES)[number]['key'], Control[]> = {
-  'purple-dark': ['signin', 'skip', 'ticker', 'back', 'swatch', 'neighbour', 'strip', 'part', 'run', 'answer'], 'ocean-dark': ['strip', 'part', 'run'], 'forest-light': ['swatch', 'strip', 'run'],
+  'purple-dark': ['signin', 'skip', 'ticker', 'back', 'swatch', 'neighbour', 'strip', 'eighth', 'part', 'run', 'answer'], 'ocean-dark': ['strip', 'part', 'run'], 'forest-light': ['swatch', 'strip', 'run'],
 };
 const luauLesson = 'f1100000-0000-4000-8000-000000000001';
 const devices = ['desktop', 'tablet', 'phone'];
@@ -154,6 +155,7 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
     const n = () => String(step++).padStart(2, '0');
     let signedIn = false;
     const scroll: Record<string, number> = {};
+    let tap: { key: number; symbol: string; shown: number; at: number[]; typed: number; stripScroll: number } | null = null;
     for (const variant of THEMES) {
       runLocalSql(`update public.student_profiles set theme_mode='${variant.theme.mode}', theme_color='${variant.theme.color}' where user_id='${learner.id}';`);
       if (signedIn) await page.goto('/learn');
@@ -213,20 +215,24 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
       };
 
       // Tab along a row of controls (the strip's keys, the World pane's parts): each shows its whole ring in the primary.
-      const sweeps: Record<string, { n: number; lowest: number; coveredBy: string[]; clippedBy: string[]; edgeCut: boolean }[]> = {};
-      const sweep = async (name: string, items: Locator) => {
+      const sweeps: Record<string, { n: number; lowest: number; coveredBy: string[]; clippedBy: string[]; edgeCut: boolean; pageMoved: number }[]> = {};
+      const sweep = async (name: string, items: Locator, each?: (k: number) => Promise<void>) => {
         const count = await items.count(); const found: (typeof sweeps)[string] = [];
         if (!(await items.nth(0).evaluate(element => element === document.activeElement))) await tabTo(page, items.nth(0));
+        const pageAt = () => page.evaluate(() => Math.round(window.scrollX * 10 + window.scrollY));
+        const still = await pageAt();
         for (let k = 0; k < count; k++) {
           if (k) await page.keyboard.press('Tab');
           await expect(items.nth(k)).toBeFocused();
+          // The page stays where it is while Tab walks along a row (Claude's 17:41 scene).
+          const pageMoved = (await pageAt()) - still;
+          expect.soft(pageMoved, `${variant.key} ${name} ${k + 1}: the page does not move`).toBe(0);
           const f = await facts(items.nth(k)); const low = lowest(f.ring, f.behind);
           expect.soft(f.ring, `${variant.key} ${name} ${k + 1}: the ring takes the theme's primary`).toBe(rgb(primary));
           expect.soft(low, `${variant.key} ${name} ${k + 1}: the ring against what it sits on (${f.source})`).toBeGreaterThanOrEqual(3);
           expect.soft(f.coveredBy, `${variant.key} ${name} ${k + 1}: nothing is painted over the ring`).toEqual([]);
-          // A ring cut only at the side edge of a row that scrolls sideways (the phone's strip, wider than the screen) is
-          // recorded, not failed. Tab does not scroll a key the row shows in part, so the phone's eighth key stays partly
-          // past the edge with its ring: an older P3 (Relief's REVIEW of 0f77266), not from this change.
+          // A ring cut only at the side edge of a row that scrolls sideways (the phone's strip) is named for the record;
+          // since 5b02ad5 a key Tab reaches comes in whole with its ring, so any cut fails.
           const flush = f.clippedBy.length > 0 && await items.nth(k).evaluate((element: HTMLElement) => {
             const style = getComputedStyle(element); const out = (parseFloat(style.outlineOffset) || 0) + (parseFloat(style.outlineWidth) || 0);
             for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
@@ -238,8 +244,9 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
             }
             return false;
           });
-          if (!flush) expect.soft(f.clippedBy, `${variant.key} ${name} ${k + 1}: no ancestor clips the ring`).toEqual([]);
-          found.push({ n: k + 1, lowest: low, coveredBy: f.coveredBy, clippedBy: f.clippedBy, edgeCut: flush });
+          expect.soft(f.clippedBy, `${variant.key} ${name} ${k + 1}: no ancestor clips the ring${flush ? ' (at the strip\'s edge)' : ''}`).toEqual([]);
+          found.push({ n: k + 1, lowest: low, coveredBy: f.coveredBy, clippedBy: f.clippedBy, edgeCut: flush, pageMoved });
+          await each?.(k);
         }
         sweeps[name] = found;
       };
@@ -301,7 +308,41 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
       await expect(key).toBeVisible();
       await measure('strip', key);
       await picture('strip', key, 'the whole ring around the key, on the strip\'s soft tint, drawn over the next key (in dark themes it was 2.1-2.2:1 on a fixed light strip and cut to 1px; then the next key covered its right side).');
-      await sweep('strip', page.locator('.code-keys button'));
+      const keys = page.locator('.code-keys button');
+      await sweep('strip', keys, async k => {
+        if (k !== 7) return;
+        const e = await facts(keys.nth(7)); measured.eighth = { ...e, lowest: lowest(e.ring, e.behind) };
+        await picture('eighth', keys.nth(7), 'the eighth key whole, with its whole ring, inside the strip. On the phone the strip is wider than its box: Tab scrolls it just enough to bring the key in, ring and all, and the page does not move (the key was left 16px past the edge, its ring cut).');
+      });
+      if (info.project.name === 'phone') {
+        // The phone at 375 px too, then a tap (touch) on a key the strip shows only in part: the tap focuses it first,
+        // which scrolls the strip between the press and the release, and the key must still type its symbol.
+        const size = page.viewportSize()!;
+        await page.setViewportSize({ width: 375, height: size.height });
+        await keys.first().evaluate((element: HTMLElement) => { element.parentElement!.scrollLeft = 0; });
+        await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+        await sweep('strip375', keys);
+        await page.setViewportSize(size);
+        if (variant.key === 'purple-dark') {
+          const strip = page.locator('.code-keys');
+          await strip.evaluate((element: HTMLElement) => { element.scrollLeft = 0; });
+          await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+          const target = await strip.evaluate((element: HTMLElement) => {
+            const box = element.getBoundingClientRect(); const list = [...element.querySelectorAll('button')];
+            const k = list.findIndex(key => key.getBoundingClientRect().right > box.right + 0.5);
+            const rect = list[k].getBoundingClientRect();
+            return { k, x: Math.round(box.right - 4), y: Math.round(rect.top + rect.height / 2), shown: Math.round(box.right - rect.left) };
+          });
+          const symbols = ['    ', '(', ')', '.', '=', '"', ':', '[', ']', '\n'];
+          const typedCount = async () => (await page.locator('.cm-content').evaluate(element => element.textContent ?? '')).split(symbols[target.k]).length - 1;
+          const before = await typedCount();
+          await page.touchscreen.tap(target.x, target.y);
+          await page.waitForTimeout(400);
+          tap = { key: target.k + 1, symbol: symbols[target.k], shown: target.shown, at: [target.x, target.y], typed: (await typedCount()) - before,
+            stripScroll: await strip.evaluate((element: HTMLElement) => Math.round(element.scrollLeft)) };
+          expect.soft(tap.typed, `a tap on key ${tap.key}, shown ${tap.shown}px of 44, types its symbol once`).toBe(1);
+        }
+      }
       const run = page.locator('.luau-editor-actions > button:first-child, .luau-mobile-run').filter({ visible: true }).first();
       const ru = await measure('run', run);
       const runText = ratio(ru.text, ru.fill);
@@ -332,7 +373,7 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
       expect.soft(answerText, `${variant.key} the answer's text`).toBeGreaterThanOrEqual(4.5);
       notes.answer = `Its code is ${answerText}:1 on its box (it was 1.01:1 in dark themes).`;
       await picture('answer', answer, 'the revealed answer\'s code, easy to read on the theme\'s colours.', false);
-      evidence({ project: info.project.name, locale, step: variant.key, theme: variant.theme, primary, skipText, runText, answerText, sweeps, ...(variant.key === 'purple-dark' ? { scroll } : {}),
+      evidence({ project: info.project.name, locale, step: variant.key, theme: variant.theme, primary, skipText, runText, answerText, sweeps, ...(variant.key === 'purple-dark' ? { scroll, tap } : {}),
         controls: Object.fromEntries(Object.entries(measured).map(([k, m]) => [k, { ring: m.ring, offset: m.offset, lowest: m.lowest, behind: m.behind, source: m.source, coveredBy: m.coveredBy, clippedBy: m.clippedBy }])) });
     }
     await page.getByRole('button', { name: copy.signOut, exact: true }).click();
