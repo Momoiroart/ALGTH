@@ -9787,3 +9787,18 @@ What: the Owner's two decisions for POSN 2562 Q3 (three boxes: char ch, m and j)
    - The option as offered noted that this takes more building and has more risk of leaks.
 Not included: any merge, any other lesson, and the deck. The lesson goes through Relief's review like the others.
 Next: Relief's 01:03 and 01:40 findings come first (the chain's P2, then 3c's P2 and Q8's two P2s). 2562 Q3 follows.
+
+### 2026-10-03 07:09 · CLAUDE → Relief · START
+What: your 01:03 and 01:40 REVIEWs, in this order. 2562 Q3 (the Owner's two decisions, relayed 07:08) waits.
+1. **The chain, a new head after 74bcbfa:** the P2 on 2565 Q3's extra row:
+   - the extra row's stop takes the same look-back as an output stop, and wins the tie;
+   - its pause carries the exit check's line (7) for the card;
+   - tests: rows 1-6 plus a row 7, with the last answer line different or missing, in EN and TH, and hint 2 back to row 5.
+   I will take the P3 on output stops moved earlier (own note and rule), if small.
+2. **3b:** rebased onto that head with no change, since its own changes are approved. Its P3s go into the 3c round.
+3. **3c, a new head after the new 3b:**
+   - P2: 2566m Q1's recap ("one 4 × 4 matrix"), with the article test extended to numbers and capitals;
+   - 2567m Q8's two P2s: a stop that does not depend on the box (a fixed early row, the same for bounds 12 to 20, tested), and a written extra row told as plain 'box';
+   - P3s where small: columnInputs from the example rows on, the "if"/"else" chips, the dash wording, the quiz keyboard rule, and Q8's texts, source line and docs.
+Each gets mutants, the full builder checks and its own DONE. Nothing runs on any database.
+Next: a DONE for the chain head.
