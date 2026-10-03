@@ -74,8 +74,11 @@ async function stepToLine(page: Page, t: (typeof traceCopy)[Locale], locale: Loc
   const dialog = page.locator('dialog.trace-replay');
   const narration = dialog.locator('.trace-narration');
   const start = locale === 'en' ? `Line ${line}:` : `บรรทัด ${line}:`;
+  const next = dialog.getByRole('button', { name: t.next, exact: true });
   for (let k = 0; k < 40 && !((await narration.textContent()) ?? '').trim().startsWith(start); k++) {
-    await dialog.getByRole('button', { name: t.next, exact: true }).click();
+    // The replay's gate ends the steps: fail at once rather than wait for a disabled button.
+    if ((await next.getAttribute('aria-disabled')) === 'true') throw new Error(`the replay's gate ends before line ${line}`);
+    await next.click();
   }
   await expect(narration).toContainText(start);
   return dialog;
@@ -135,11 +138,18 @@ for (const locale of ['en', 'th'] as const) {
     await dialog.locator('.trace-boxes').scrollIntoViewIfNeeded();
     await shot(page, info, locale, '04-replay-line-7', '2562 Q3: the replay at line 7, values hidden',
       `Location: the free replay, stepped to line 7 (m = □). Inspect: the memory boxes, the note under them and the narration. Expected: ch, m and j drawn as boxes, the note "${t.hiddenNote.replace('{names}', 'ch, m, j')}" (or its Thai), and the narration saying m changes without its value.`);
+    // Line 14 makes the next row's letter, so the free replay stops before it; hint 1's replay covers row 2.
+    await dialog.getByRole('button', { name: t.close, exact: true }).click();
+    await page.getByRole('button', { name: t.revealHint.replace('{n}', '1') }).click();
+    await page.locator('.trace-hint .trace-btn').first().click();
+    dialog = page.locator('dialog.trace-replay');
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: t.start, exact: true }).click();
     dialog = await stepToLine(page, t, locale, 14);
     await expect(dialog.locator('.trace-narration')).not.toContainText(/'[A-Z]'/);
     await dialog.locator('.trace-say').scrollIntoViewIfNeeded();
     await shot(page, info, locale, '05-replay-line-14', '2562 Q3: the replay at line 14, values hidden',
-      `Location: the same replay, stepped on to line 14 (ch = ch+(j-m)). Inspect: the narration, the boxes and the screen. Expected: the narration says ch changes and that its value stays hidden like the boxes; ch, m and j stay boxes; the screen shows only what the question already gives (" B").`);
+      `Location: "${t.revealHint.replace('{n}', '1')}", its replay from the start, stepped to line 14 (ch = ch+(j-m)). Inspect: the narration, the boxes and the screen. Expected: the narration says ch changes and that its value stays hidden like the boxes; ch, m and j stay boxes; the screen shows only what the question already gives (" B").`);
     await dialog.getByRole('button', { name: t.close, exact: true }).click();
 
     // 06. 'A' 0 1: the first letter is wrong, the step is right (two checks, marked one by one).
@@ -184,7 +194,7 @@ for (const locale of ['en', 'th'] as const) {
     await dialog.getByRole('button', { name: t.close, exact: true }).click();
 
     // 10. Show one answer: each boxed line filled in.
-    for (const n of [1, 2]) await page.getByRole('button', { name: t.revealHint.replace('{n}', String(n)) }).click();
+    await page.getByRole('button', { name: t.revealHint.replace('{n}', '2') }).click();
     await page.getByRole('button', { name: t.showAnswer }).click();
     await page.getByRole('button', { name: t.confirmYes }).click();
     const card = page.locator('.trace-worked');
@@ -193,6 +203,6 @@ for (const locale of ['en', 'th'] as const) {
     await expect(card).toContainText("char ch = 'B';");
     await card.scrollIntoViewIfNeeded();
     await shot(page, info, locale, '10-worked', '2562 Q3: the worked answer with the lines filled in',
-      `Location: the same lesson after hints 1 and 2, "${t.showAnswer}" and "${t.confirmYes}". Inspect: the worked answer. Expected: the reasoning (ch starts the letters; each pass adds j − m, which must be 1), then "${t.workedBoxes}" with char ch = 'B';, m = 0; and j = 1;.`);
+      `Location: the same lesson after hint 2, "${t.showAnswer}" and "${t.confirmYes}". Inspect: the worked answer. Expected: the reasoning (ch starts the letters; each pass adds j − m, which must be 1), then "${t.workedBoxes}" with char ch = 'B';, m = 0; and j = 1;.`);
   });
 }
