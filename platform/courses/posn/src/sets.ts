@@ -2,7 +2,7 @@
 // React, no DOM. Every set comes from the compiled run (the 'out' steps of a printed line), never typed by hand.
 // The answer box's marks for every answer kind live here too (answerChecks, answerFacts); E17's number answers are
 // read in box.ts.
-import { boxesRule, numberAnswer, numberFacts, readBoxNumber, readChar, readNumber } from './box.ts';
+import { boxesRule, numberAnswer, numberFacts, readBoxNumber, readChar, readConstant, readNumber } from './box.ts';
 import { gridValue, matrixCells, printedGrid, productOf, readCell } from './grid.ts';
 import { outputChecks, type OutputCheck } from './trace-core.ts';
 import type { BoxesAnswer, CompiledTrace, SetsAnswer, TraceLesson } from './types.ts';
@@ -167,6 +167,23 @@ export function boxesFirstWrap(lesson: Pick<TraceLesson, 'answer' | 'boxes'>, tr
   const want = boxesRule(answer, trace).first.charCodeAt(0); const names = (lesson.boxes ?? []).map(box => box.var);
   const value = readChar(answerParts(text, names.length)[names.indexOf(answer.first)]);
   return value !== null && value !== want && (((value - want) % 256) + 256) % 256 === 0 ? value : null;
+}
+
+/**
+ * E21: the first box written as a number with a leading 0 that C reads otherwise than as written: in base 8, so 066 is
+ * 54 and 010 is 8, and 08 or 09 is no number at all (octal null). For the card's note (Relief's 10:04 P3); null when no
+ * box is like that (00 and 07 read the same either way).
+ */
+export function boxesOctal(lesson: Pick<TraceLesson, 'answer' | 'boxes'>, text: string): { var: string; value: string; octal: number | null; decimal: number } | null {
+  if (lesson.answer?.kind !== 'boxes') return null;
+  const names = (lesson.boxes ?? []).map(box => box.var);
+  for (const [k, part] of answerParts(text, names.length).entries()) {
+    const value = part.trim().replace(/\s*;$/, ''); const digits = /^[+\-−–]?0(\d+)$/.exec(value);
+    if (!digits) continue;
+    const decimal = (/^[-−–]/.test(value) ? -1 : 1) * Number(digits[1]); const octal = readConstant(value);
+    if (octal !== decimal) return { var: names[k], value, octal, decimal };
+  }
+  return null;
 }
 
 /**

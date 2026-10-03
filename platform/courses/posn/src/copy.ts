@@ -103,18 +103,21 @@ export const traceCopy = {
     checkBox: 'The value in the box is right', checkSum: 'The sum of the numbers line {n} prints is right',
     markSchemeNumber: '{points} when the number is exactly right. Like the real paper, only the answer box is marked; the working space is for you.',
     diffBox: 'Your working space matches the computer up to here. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
-    // The box's stop comes before the last round starts (an inner loop's bound, 2567m Q8): the rounds after it are not
-    // compared, and the replay stops before anything the box changes (Relief's 08:28 P3).
+    // The box's stop comes at or before the last round's start (2567m Q4's last round; an inner loop's bound, 2567m Q8):
+    // the rounds after it are not compared (trace-core boxLeavesRows; Relief's 08:28 and 10:04 P3s). Only a stop before
+    // the last round starts (2567m Q8) stops the replay before anything the box changes (boxBeforeLastRow).
     diffBoxEarly: 'Your working space matches the computer up to here; the rounds after it are not compared. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
     pausedBoxEarly: 'Paused early, before anything the box changes, so that the replay never gives away the value in the box. Work it out from your table, then hand in your answer.',
     // The paper's stop comes before its difference, ahead of a step outside every row that changes a guard's value
-    // (2565 Q3's line 12, 2566e Q6's line 15: Pause early). Relief's 01:40 P3.
+    // (2565 Q3's and 2566e Q6's line 12: Pause early). Relief's 01:40 P3.
     pausedEarly: 'Paused before the difference: the steps from here change values your paper does not show yet, so the replay goes no further. Fix your paper and hand in again.',
     pauseRuleEarly: 'The replay only shows what is already on your paper, so here it stops early: the steps before the difference change values your paper does not show.',
     // A stop inside a round or before it starts: a printed value written at the end of the round before (2567m Q5,
     // 2562 Q3), or a value written before the round's check (trace-core reach and opens; Relief's 01:40 P3).
     watchRoundCut: 'Watch until just before round {round} ends',
-    pausedExampleCut: 'The free replay stops just before the example round ends: the next step gives the next round its value. Hint 1 opens more.',
+    // The free replay's note says only where it stops: why (the next step gives the next round its value) is hint 1's
+    // reasoning in 2562 Q3 and 2567m Q5 (Relief's 10:04 P3).
+    pausedExampleCut: 'The free replay stops just before the example round ends. Hint 1 opens more.',
     diffMissingInside: 'Your paper has {rows} rounds. The replay stops just before your last round ends, before line {line}, which gives the next round its value. What happens next?',
     diffWrongEarly: 'Round {round}, column “{column}”: your paper says {mine}. The replay stops before round {round} starts, just before line {line}, which gives this column its value.',
     diffEmptyEarly: 'Round {round}, column “{column}” is empty on your paper. The replay stops before round {round} starts, just before line {line}, which gives this column its value.',
@@ -155,7 +158,11 @@ export const traceCopy = {
     markSchemeBoxes: '{points} when your values give the first letter and the step from one letter to the next, as the output shows. Many sets of values do that, and each one is right, except values that work only by wrapping around (each char holds only 256 values). Like the real paper, only the answer box is marked; the working space is for you.',
     // The step's note says nothing about the first letter, which may be wrong too (Relief's 09:05 P3).
     boxesWrap: 'Your boxes make {a} − {b} = {value}. {first} holds only 256 values, so on this compiler {value} wraps around and moves each letter as far as the right step would. That depends on the compiler: give the step the letters really move by.',
-    boxesWrapFirst: 'Your box for {first} holds {value}. {first} holds only 256 values, so on this compiler {value} wraps around to the first letter. That depends on the compiler: give the letter itself, or its code below 256.',
+    boxesWrapFirst: 'Your box for {first} holds {value}. {first} holds only 256 values, so on this compiler {value} wraps around to the first letter. That depends on the compiler: give the letter itself, or its code (0 to 255).',
+    // A box written with a leading 0 (sets.ts boxesOctal): C reads it in base 8 (Relief's 10:04 P3). No article "a":
+    // 2566m Q1 has a variable a, which prose draws as code.
+    boxesOctal: 'Your box for {var} holds {value}. C reads numbers that start with 0 in base 8, so {value} is {octal}, not {decimal}. Write it without the leading 0.',
+    boxesOctalBad: 'Your box for {var} holds {value}. C reads numbers that start with 0 in base 8, which has no 8 or 9, so C cannot read {value}. Write it without the leading 0.',
     workedBoxes: 'The lines with each box filled in:',
     // "Boxes" alone would also mean the memory boxes (Relief's 09:05 P3).
     hiddenNote: 'The boxes in the code hide {names} until your answer is right or shown.',
@@ -248,7 +255,7 @@ export const traceCopy = {
     pausedEarly: 'หยุดก่อนถึงจุดที่ต่างกัน เพราะขั้นต่อจากนี้เปลี่ยนค่าที่ในกระดาษยังไม่มี รีเพลย์จึงไม่เล่นต่อ แก้กระดาษแล้วส่งอีกครั้ง',
     pauseRuleEarly: 'รีเพลย์แสดงเฉพาะสิ่งที่อยู่บนกระดาษแล้ว ตรงนี้จึงหยุดก่อนถึงจุดที่ต่างกัน เพราะขั้นก่อนหน้าจุดนั้นเปลี่ยนค่าที่ในกระดาษยังไม่มี',
     watchRoundCut: 'ดูรีเพลย์จนเกือบจบรอบที่ {round}',
-    pausedExampleCut: 'รีเพลย์ฟรีหยุดก่อนจบรอบตัวอย่างเล็กน้อย เพราะขั้นถัดไปให้ค่ากับรอบถัดไป คำใบ้ที่ 1 จะเปิดเพิ่ม',
+    pausedExampleCut: 'รีเพลย์ฟรีหยุดก่อนจบรอบตัวอย่างเล็กน้อย คำใบ้ที่ 1 จะเปิดเพิ่ม',
     diffMissingInside: 'ในกระดาษมี {rows} รอบ รีเพลย์จะหยุดก่อนจบรอบสุดท้ายในกระดาษเล็กน้อย ก่อนบรรทัด {line} ซึ่งให้ค่ากับรอบถัดไป ต่อจากนั้นจะเกิดอะไรขึ้น?',
     diffWrongEarly: 'รอบที่ {round} คอลัมน์ “{column}”: ในกระดาษเขียนว่า {mine} รีเพลย์จะหยุดก่อนเริ่มรอบที่ {round} ก่อนบรรทัด {line} ซึ่งให้ค่ากับคอลัมน์นี้',
     diffEmptyEarly: 'รอบที่ {round} คอลัมน์ “{column}” ยังว่างอยู่ในกระดาษ รีเพลย์จะหยุดก่อนเริ่มรอบที่ {round} ก่อนบรรทัด {line} ซึ่งให้ค่ากับคอลัมน์นี้',
@@ -277,7 +284,9 @@ export const traceCopy = {
     checkBoxesFirst: 'ค่าของ {var} ทำให้พิมพ์ตัวอักษรตัวแรกได้ถูกต้อง', checkBoxesStep: 'ค่าของ {a} และ {b} ทำให้ได้ตัวอักษรตัวถัดไปถูกต้องทุกตัว',
     markSchemeBoxes: 'ได้ {points} เมื่อค่าที่เติมให้ตัวอักษรตัวแรก และระยะจากตัวอักษรหนึ่งไปยังตัวถัดไปตรงกับที่ผลลัพธ์แสดง ค่าที่ทำแบบนี้ได้มีหลายชุด และทุกชุดนับว่าถูก ยกเว้นค่าที่ใช้ได้เพียงเพราะค่าวนกลับ (ตัวแปรชนิด char เก็บค่าได้แค่ 256 ค่า) เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
     boxesWrap: 'ค่าที่เติมทำให้ {a} - {b} = {value} แต่ {first} เก็บค่าได้แค่ 256 ค่า คอมไพเลอร์นี้จึงวนค่ากลับมา ระยะ {value} จึงเลื่อนตัวอักษรได้เท่ากับระยะที่ถูกพอดี ผลแบบนี้ขึ้นกับคอมไพเลอร์ ให้ใช้ระยะที่ตัวอักษรเลื่อนไปจริง',
-    boxesWrapFirst: 'ค่าในกรอบของ {first} คือ {value} แต่ {first} เก็บค่าได้แค่ 256 ค่า คอมไพเลอร์นี้จึงวนค่ากลับมาเป็นตัวอักษรตัวแรกพอดี ผลแบบนี้ขึ้นกับคอมไพเลอร์ ให้ใช้ตัวอักษรนั้นเอง หรือรหัสที่น้อยกว่า 256',
+    boxesWrapFirst: 'ค่าในกรอบของ {first} คือ {value} แต่ {first} เก็บค่าได้แค่ 256 ค่า คอมไพเลอร์นี้จึงวนค่ากลับมาเป็นตัวอักษรตัวแรกพอดี ผลแบบนี้ขึ้นกับคอมไพเลอร์ ให้ใช้ตัวอักษรนั้นเอง หรือรหัสของตัวอักษรนั้น (0 ถึง 255)',
+    boxesOctal: 'ค่าในกรอบของ {var} คือ {value} ในภาษา C ตัวเลขที่ขึ้นต้นด้วย 0 จะถูกอ่านเป็นเลขฐาน 8 ดังนั้น {value} คือ {octal} ไม่ใช่ {decimal} ให้เขียนโดยไม่มี 0 นำหน้า',
+    boxesOctalBad: 'ค่าในกรอบของ {var} คือ {value} ในภาษา C ตัวเลขที่ขึ้นต้นด้วย 0 จะถูกอ่านเป็นเลขฐาน 8 ซึ่งไม่มีเลข 8 และ 9 {value} จึงไม่ใช่ตัวเลข ให้เขียนโดยไม่มี 0 นำหน้า',
     workedBoxes: 'บรรทัดที่มีกรอบ เมื่อเติมค่าแล้ว:',
     hiddenNote: 'กรอบสี่เหลี่ยมซ่อนค่าของ {names} ไว้ จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย',
   },
@@ -349,7 +358,7 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     paperVsComputerPart: 'Your paper vs the computer’s first {rows} rows: {same} of {rows} match. The computer made {total} rows in all.',
     diffBoxEarly: 'Your working space matches the computer up to here; the rows after it are not compared. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
     watchRoundCut: 'Watch until just before row {round} ends',
-    pausedExampleCut: 'The free replay stops just before the example row ends: the next step gives the next row its value. Hint 1 opens more.',
+    pausedExampleCut: 'The free replay stops just before the example row ends. Hint 1 opens more.',
     diffMissingInside: 'Your paper has {rows} rows. The replay stops just before your last row ends, before line {line}, which gives the next row its value. What happens next?',
     diffWrongEarly: 'Row {round}, column “{column}”: your paper says {mine}. The replay stops before row {round} starts, just before line {line}, which gives this column its value.',
     diffEmptyEarly: 'Row {round}, column “{column}” is empty on your paper. The replay stops before row {round} starts, just before line {line}, which gives this column its value.',
@@ -370,7 +379,7 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     paperVsComputerPart: 'กระดาษเทียบกับ {rows} แถวแรกของคอมพิวเตอร์: ตรงกัน {same} จาก {rows} แถว คอมพิวเตอร์ทำทั้งหมด {total} แถว',
     diffBoxEarly: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ส่วนแถวหลังจากนี้ยังไม่ได้เทียบ รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง',
     watchRoundCut: 'ดูรีเพลย์จนเกือบจบแถวที่ {round}',
-    pausedExampleCut: 'รีเพลย์ฟรีหยุดก่อนจบแถวตัวอย่างเล็กน้อย เพราะขั้นถัดไปให้ค่ากับแถวถัดไป คำใบ้ที่ 1 จะเปิดเพิ่ม',
+    pausedExampleCut: 'รีเพลย์ฟรีหยุดก่อนจบแถวตัวอย่างเล็กน้อย คำใบ้ที่ 1 จะเปิดเพิ่ม',
     diffMissingInside: 'ในกระดาษมี {rows} แถว รีเพลย์จะหยุดก่อนจบแถวสุดท้ายในกระดาษเล็กน้อย ก่อนบรรทัด {line} ซึ่งให้ค่ากับแถวถัดไป ต่อจากนั้นจะเกิดอะไรขึ้น?',
     diffWrongEarly: 'แถวที่ {round} คอลัมน์ “{column}”: ในกระดาษเขียนว่า {mine} รีเพลย์จะหยุดก่อนเริ่มแถวที่ {round} ก่อนบรรทัด {line} ซึ่งให้ค่ากับคอลัมน์นี้',
     diffEmptyEarly: 'แถวที่ {round} คอลัมน์ “{column}” ยังว่างอยู่ในกระดาษ รีเพลย์จะหยุดก่อนเริ่มแถวที่ {round} ก่อนบรรทัด {line} ซึ่งให้ค่ากับคอลัมน์นี้',

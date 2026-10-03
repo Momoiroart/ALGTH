@@ -214,11 +214,13 @@ describe('E17 the gate: the replay never plays the check that gives the box away
   it('a right paper replays up to the stop, and says why (box) without saying where the box decides; without the stop it would play to the end', () => {
     expect(paperLimit(trace, rounds, table, paper, '', 'edges-free', false, stop)).toEqual({ limit: stop, pause: { kind: 'box' } });
     expect(paperLimit(trace, rounds, table, paper, '', 'edges-free', false)).toEqual({ limit: n, pause: null });
-    // The stop is the last row's start, so every row before it is compared: no "the rows after it are not compared",
-    // which only a stop before the last row makes true (2567m Q8; Relief's 08:28 P3).
+    // The stop is the last row's start, so every row before it is compared and the last row is not: the card says the
+    // rounds after it are not compared, as for a stop before the last row (2567m Q4 and Q8; Relief's 08:28 and 10:04
+    // P3s). A stop inside the last row, after its start, leaves nothing out and gets the plain card.
     expect(stop).toBe(rounds.rows.at(-1)!.start);
-    expect(diffText(shownCtx(bound), { kind: 'box' }, stop)).toBe('Your working space matches the computer up to here. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.');
-    expect(diffText(shownCtx(bound, 'th'), { kind: 'box' }, stop)).toBe('พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง');
+    expect(diffText(shownCtx(bound), { kind: 'box' }, stop)).toBe('Your working space matches the computer up to here; the rounds after it are not compared. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.');
+    expect(diffText(shownCtx(bound, 'th'), { kind: 'box' }, stop)).toBe('พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ส่วนรอบหลังจากนี้ยังไม่ได้เทียบ รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง');
+    expect(diffText(shownCtx(bound), { kind: 'box' }, stop + 1)).toBe('Your working space matches the computer up to here. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.');
   });
   it('a difference before the stop is shown first; an extra row stops at the stop too, told without its row number', () => {
     const wrong = paper.map((row, r) => (r === 3 ? [row[0], '8', row[2]] : row));

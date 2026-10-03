@@ -121,10 +121,11 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
               <div className="trace-set" key={box.var}>
                 <label htmlFor={input}><code translate="no" lang="en" dir="ltr">{box.var}</code> =</label>
                 <input id={input} ref={k ? undefined : attach} value={boxParts[k]} maxLength={12} translate="no" spellCheck={false} autoCapitalize={letter ? 'characters' : 'off'} autoComplete="off" autoCorrect="off"
-                  inputMode="text" aria-describedby={`${input}-help`} aria-invalid={notice === 'empty' ? true : undefined}
+                  inputMode="text" aria-describedby={`${input}-read`} aria-invalid={notice === 'empty' ? true : undefined}
                   onChange={event => onAnswer(boxParts.map((old, j) => (j === k ? event.target.value.replace(/[\r\n]+/g, ' ') : old)).join('\n'))}/>
-                {/* What this box takes, as C reads it (Relief's 09:05 P3): single quotes, never double. */}
-                <small id={`${input}-help`} className="trace-set-read">{letter ? t.answerHelpBoxChar : t.answerHelpBoxNumber}</small>
+                {/* What this box takes, as C reads it (Relief's 09:05 P3): single quotes, never double. Its own id: the
+                    first box's input is ${id}-answer, and ${id}-answer-help is the fieldset's help (Relief's 10:04 P3). */}
+                <small id={`${input}-read`} className="trace-set-read">{letter ? t.answerHelpBoxChar : t.answerHelpBoxNumber}</small>
               </div>
             );
           })}

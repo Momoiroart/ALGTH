@@ -10,7 +10,7 @@ import { BOX, boxed, boxProblems, boxStop, numberAnswer, printedNumbers } from '
 import { conditionParts, englishPieces, lessonWords } from './components/Prose.tsx';
 import { diffText } from './components/ResultCard.tsx';
 import { copyFor, type Ctx } from './components/shared.ts';
-import { traceCopy } from './copy.ts';
+import { rowCopy, traceCopy } from './copy.ts';
 import { matrixLines, multiply, numberGrid, printedGrid, productGrids, productOf } from './grid.ts';
 import { traceLessons } from './lessons.ts';
 import { checkLamp, narrate } from './narrate.ts';
@@ -261,6 +261,15 @@ for (const lesson of batch) {
   const wrongOnce: Worksheet = { v: 1, answer: '0', rows: [], last: { answer: '0', rows: [] }, trap: '', watched: false };
 
   describe(`${lesson.id}: the table and the answer come from the compiled run`, () => {
+    it('every id on the page is unique, and every label and description names one that is there (Relief’s 10:04 P3)', () => {
+      const wrong: Worksheet = { v: 1, answer: '0', rows: [grid[1].map(() => '9')], last: { answer: '0', rows: [grid[1].map(() => '9')] }, trap: '', watched: false };
+      for (const page of [render(), render({ initialHints: 2, initialAttempts: 1, initialCode: serializeWorksheet(wrong) }), render({ initialHints: 2, initialAnswerRevealed: true, initialCompleted: true, initialAttempts: 2 })]) {
+        const ids = [...page.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
+        expect(ids.filter((name, i) => ids.indexOf(name) !== i)).toEqual([]);
+        const named = [...page.matchAll(/ (?:aria-describedby|aria-labelledby|aria-controls|for)="([^"]+)"/g)].flatMap(match => match[1].split(/\s+/));
+        expect(named.filter(name => !ids.includes(name))).toEqual([]);
+      }
+    });
     it('derives the expected rounds and loop exit from the trace', () => {
       expect(grid).toEqual(expected[lesson.id].rows);
       expect(rounds.exit?.value).toBe(expected[lesson.id].exit);
@@ -501,6 +510,15 @@ describe('lesson-specific player behaviour', () => {
     expect(say(falseIf)).toContain('Line 6: is ((x%3)==0)&&((x%5)==0)? ((1%3)==0)&&((1%5)==0) is false, so line 7 is skipped.');
     const exit = trace.steps.findIndex(step => step.line === 4 && step.kind === 'cond' && !step.cond);
     expect(say(exit)).toBe('Line 4: is x<100? 100<100 is false, so this loop ends.');
+    // Its own wording covers every text that event rows reword (rowCopy), the cut and early ones too, though no paper
+    // reaches those today (Relief's 10:04 P3). A box text does not apply: 2566m Q7 has no box.
+    expect(Object.keys(rowCopy.en).filter(key => !key.includes('Box') && !(key in (lesson.copy ?? {})))).toEqual([]);
+    for (const locale of ['en', 'th'] as const) {
+      const t = copyFor(locale, lesson);
+      for (const key of ['watchRoundCut', 'pausedExampleCut', 'diffMissingInside', 'diffWrongEarly', 'diffEmptyEarly', 'paperVsComputerPart', 'roundEnd'] as const) {
+        expect(t[key].replace(/\{\w+\}/g, ''), `${key} ${locale}`).not.toMatch(locale === 'en' ? /\bround/i : /รอบ/);
+      }
+    }
   });
   it('2566m Q6: a false check on line 6 skips line 7 and runs the else-if on line 8', async () => {
     const { trace, say } = await sayAll('posn-2566m-q6');

@@ -92,6 +92,19 @@ export const posn2566mq7: TraceLesson = {
     roundNow: c('Row {round} · {var} = {value}', 'แถวที่ {round} · {var} = {value}'),
     pausedExample: c('The free replay covers the example row. Hint 1 opens more.', 'รีเพลย์ฟรีแสดงเฉพาะแถวตัวอย่าง คำใบ้ที่ 1 จะเปิดเพิ่ม'),
     paperVsComputer: c('Your paper vs the computer: {same} of {rows} rows match.', 'กระดาษเทียบกับคอมพิวเตอร์: ตรงกัน {same} จาก {rows} แถว'),
+    // The row wording for the texts added since (as copy.ts rowCopy), though no paper reaches the cut and early ones
+    // today (Relief's 10:04 P3).
+    roundEnd: c('at the end of the row', 'ตอนจบแถว'),
+    paperVsComputerPart: c('Your paper vs the computer’s first {rows} rows: {same} of {rows} match. The computer made {total} rows in all.',
+      'กระดาษเทียบกับ {rows} แถวแรกของคอมพิวเตอร์: ตรงกัน {same} จาก {rows} แถว คอมพิวเตอร์ทำทั้งหมด {total} แถว'),
+    watchRoundCut: c('Watch until just before row {round} ends', 'ดูรีเพลย์จนเกือบจบแถวที่ {round}'),
+    pausedExampleCut: c('The free replay stops just before the example row ends. Hint 1 opens more.', 'รีเพลย์ฟรีหยุดก่อนจบแถวตัวอย่างเล็กน้อย คำใบ้ที่ 1 จะเปิดเพิ่ม'),
+    diffMissingInside: c('Your paper has {rows} rows. The replay stops just before your last row ends, before line {line}, which gives the next row its value. What happens next?',
+      'ในกระดาษมี {rows} แถว รีเพลย์จะหยุดก่อนจบแถวสุดท้ายในกระดาษเล็กน้อย ก่อนบรรทัด {line} ซึ่งให้ค่ากับแถวถัดไป ต่อจากนั้นจะเกิดอะไรขึ้น?'),
+    diffWrongEarly: c('Row {round}, column “{column}”: your paper says {mine}. The replay stops before row {round} starts, just before line {line}, which gives this column its value.',
+      'แถวที่ {round} คอลัมน์ “{column}”: ในกระดาษเขียนว่า {mine} รีเพลย์จะหยุดก่อนเริ่มแถวที่ {round} ก่อนบรรทัด {line} ซึ่งให้ค่ากับคอลัมน์นี้'),
+    diffEmptyEarly: c('Row {round}, column “{column}” is empty on your paper. The replay stops before row {round} starts, just before line {line}, which gives this column its value.',
+      'แถวที่ {round} คอลัมน์ “{column}” ยังว่างอยู่ในกระดาษ รีเพลย์จะหยุดก่อนเริ่มแถวที่ {round} ก่อนบรรทัด {line} ซึ่งให้ค่ากับคอลัมน์นี้'),
   },
   // Step 50 = line 7 in row 2 (x = 15): sum 0 -> 15. Opens with hint 1 (the free replay stops at step 49).
   quiz: [{
