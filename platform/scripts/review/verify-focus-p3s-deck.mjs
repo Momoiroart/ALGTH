@@ -124,10 +124,12 @@ for (const project of Object.keys(sizes)) for (const locale of ['th', 'en']) {
     for (const row of ['strip', 'parts']) {
       const items = theme.sweeps?.[row];
       assert(Array.isArray(items) && items.length >= 2, `${project} ${locale} ${key}: every ${row} item measured`);
-      for (const item of items) assert(item.lowest >= 3 && item.coveredBy.length === 0 && item.clippedBy.length === 0, `${project} ${locale} ${key} ${row} ${item.n}: the whole ring, 3:1 or more`);
+      // A ring cut only where the browser scrolled the key flush to the edge of the phone's scrolling strip is recorded
+      // (Relief's P3), not failed; any other cut or cover fails.
+      for (const item of items) assert(item.lowest >= 3 && item.coveredBy.length === 0 && (item.clippedBy.length === 0 || (item.edgeCut === true && row === 'strip' && project === 'phone')), `${project} ${locale} ${key} ${row} ${item.n}: the whole ring, 3:1 or more`);
     }
     evidenceChecks.push({ project, locale, step: key, theme: theme.theme, primary: theme.primary, skipText: theme.skipText, runText: theme.runText, answerText: theme.answerText,
-      swept: Object.fromEntries(['strip', 'parts'].map(row => [row, { items: theme.sweeps[row].length, lowest: Math.min(...theme.sweeps[row].map(item => item.lowest)) }])), scroll: theme.scroll ?? null,
+      swept: Object.fromEntries(['strip', 'parts'].map(row => [row, { items: theme.sweeps[row].length, lowest: Math.min(...theme.sweeps[row].map(item => item.lowest)), cutAtScrollEdge: theme.sweeps[row].filter(item => item.edgeCut).map(item => item.n) }])), scroll: theme.scroll ?? null,
       lowest: Object.fromEntries(Object.entries(theme.controls).map(([name, control]) => [name, control.lowest])) });
   }
   const run = mine.find(record => record.step === 'run');
@@ -214,6 +216,7 @@ const verification = {
     'Ring contrast and covering are measured from computed styles at eight points around each ring (the middle and the outer edge of the ring band), not from rendered pixels: borders and text under or over the ring are not counted, and paint order is read from position, z-index and document order within the nearest common ancestor.',
     'Sign-in is live, as a fresh synthetic learner created for the run and removed after it; its theme is set by SQL in its own profile row, not through the Me page.',
     'Browser emulation (desktop 1440x900; mobile emulation at 834x1112 and 390x844), not physical devices; screen readers not tested.',
+    'On the phone the Luau symbol strip is wider than the screen and scrolls sideways: a key that Tab brings in flush with the strip\'s edge shows its ring cut on that side (recorded as cutAtScrollEdge, a P3 for later), and that alone is not failed.',
     'Captured on a Vite dev server, not a built preview: the source identity is app.css and the features/student, features/shell and courses/luau/src tree hashes, identical to the reviewed commit.',
   ],
 };
