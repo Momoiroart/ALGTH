@@ -45,6 +45,12 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
         <div key={i} className="trace-hint">
           <h4><Lightbulb size={18} aria-hidden="true"/>{fill(t.hintN, { n: i + 1 })}</h4>
           <p><Prose text={hint[locale]}/></p>
+          {/* The related math as numbered steps (the Owner, 3 Oct): hint 2's are the full solution, filled from the run. */}
+          {hint.math?.length ? (
+            <ol className="trace-math" aria-label={fill(t.mathSteps, { n: i + 1 })}>
+              {hint.math.map((step, k) => <li key={k}><Prose text={fill(step[locale], facts)}/></li>)}
+            </ol>
+          ) : null}
           <button type="button" className="trace-btn" onClick={() => onWatchHint(i)}><Play size={18} aria-hidden="true"/>{fill(hintReach[i].cut ? t.watchRoundCut : t.watchRound, { round: hintReach[i].round })}</button>
         </div>
       ))}

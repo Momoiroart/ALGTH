@@ -127,7 +127,7 @@ for (const lesson of traceLessons) {
     });
     it('slug is in the catalog', () => expect(lessonSlugs.has(lesson.id)).toBe(true));
     it('never shows a known wrong answer, and every worked number is filled from the trace', () => {
-      const texts: Copy[] = [lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.recap.did, lesson.recap.changed, lesson.recap.bigIdea, lesson.recap.tryAtHome, lesson.notePrompt, lesson.source, lesson.citation, lesson.paper.name, ...lesson.hints, ...lesson.habits, ...Object.values(lesson.lineNotes).filter(Boolean) as Copy[], ...lesson.quiz.flatMap(stop => [stop.prompt, stop.why, stop.notYet]), ...Object.values(lesson.copy ?? {}) as Copy[]];
+      const texts: Copy[] = [lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.recap.did, lesson.recap.changed, lesson.recap.bigIdea, lesson.recap.tryAtHome, lesson.notePrompt, lesson.source, lesson.citation, lesson.paper.name, ...lesson.hints, ...lesson.hints.flatMap(hint => hint.math ?? []), ...lesson.habits, ...Object.values(lesson.lineNotes).filter(Boolean) as Copy[], ...lesson.quiz.flatMap(stop => [stop.prompt, stop.why, stop.notYet]), ...Object.values(lesson.copy ?? {}) as Copy[]];
       // A whole word or number, escaped: a wrong answer may hold a regex character (2566m Q5: 'B  G  L  Q  V  [').
       const word = (text: string) => new RegExp(`(^|[^\\w])${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\w]|$)`);
       // E17: a wrong number answer that is also a line number ("line 11" in 2567m Q8, whose wrong bound is 11) is not

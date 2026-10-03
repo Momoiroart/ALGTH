@@ -56,12 +56,15 @@ describe('first open (EN)', () => {
     expect(html).toMatch(/<button[^>]*aria-disabled="true"[^>]*>(<svg[\s\S]*?<\/svg>)?Show one answer<\/button>/);
     expect(html).toContain('href="#posn-2560-q1-answer"');
   });
-  it('never shows the answer before a hand-in, even with both hints, and never 121', () => {
-    for (const markup of [html, render({ initialHints: 2 })]) {
+  it('never shows the answer before hint 2 (whose math is the full solution, the Owner, 3 Oct), and never 121', () => {
+    for (const markup of [html, render({ initialHints: 1 })]) {
       expect(markup).not.toMatch(/\b110\b/);
       expect(markup).not.toMatch(/\b121\b/);
     }
-    expect(render({ initialHints: 2 })).toContain('Watch up to the end of round 3');
+    const both = render({ initialHints: 2 });
+    expect(both).toMatch(/\b110\b/);
+    expect(both).not.toMatch(/\b121\b/);
+    expect(both).toContain('Watch up to the end of round 3');
   });
 });
 

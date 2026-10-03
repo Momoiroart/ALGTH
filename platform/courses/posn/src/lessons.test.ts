@@ -353,10 +353,13 @@ for (const lesson of batch) {
   });
 
   describe(`${lesson.id}: never gives the answer away, in English or Thai`, () => {
+    // Hint 2's math is the full solution (the Owner, 3 Oct: "Full solution in hint 2"), so a lesson with it keeps the
+    // answer hidden up to hint 1; one without it, up to hint 2.
+    const opened = lesson.hints[1].math ? 1 : 2;
     const before = ['en', 'th'].flatMap(locale => [
       render({ locale: locale as 'en' | 'th' }),
-      render({ locale: locale as 'en' | 'th', initialHints: 2 }),
-      render({ locale: locale as 'en' | 'th', initialHints: 2, initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(wrongOnce) }),
+      render({ locale: locale as 'en' | 'th', initialHints: opened }),
+      render({ locale: locale as 'en' | 'th', initialHints: opened, initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(wrongOnce) }),
     ]);
     it('shows neither the answer nor a known wrong answer before a pass or Show one answer', () => {
       // E21: the question gives the output, so the boxes' values are what stays hidden: no box's line filled in (with or
@@ -459,7 +462,8 @@ for (const lesson of batch) {
       }
     });
     it('uses {learner} only in Thai, never a pronoun, and never leaves the slot in a page', () => {
-      for (const copy of lessonTexts(lesson)) {
+      // The hints' math steps too (the Owner, 3 Oct).
+      for (const copy of [...lessonTexts(lesson), ...lesson.hints.flatMap(hint => hint.math ?? [])]) {
         expect(copy.en).not.toContain('{learner}');
         expect(copy.th).not.toMatch(/คุณ|เธอ|นักเรียน|หนู|มัน/);
       }
@@ -1568,7 +1572,7 @@ describe('Relief’s 00:23 P2: no English text draws an article as code', () => 
       if (risky.length) checked.push(lesson.id);
       const code = lessonLines(lesson); const marks = lessonWords(lesson, trace, code); const rounds = deriveRounds(trace, lesson.table, code); const memory = states(trace);
       const own: (Copy | undefined)[] = [lesson.title, lesson.prompt, lesson.source, lesson.citation, ...lesson.hints, lesson.worked, ...lesson.habits, ...Object.values(lesson.recap),
-        lesson.notePrompt, lesson.predict, ...lesson.quiz.flatMap(quiz => [quiz.prompt, quiz.why, quiz.notYet]), ...Object.values(lesson.lineNotes ?? {}),
+        lesson.notePrompt, lesson.predict, ...lesson.quiz.flatMap(quiz => [quiz.prompt, quiz.why, quiz.notYet]), ...Object.values(lesson.lineNotes ?? {}), ...lesson.hints.flatMap(hint => hint.math ?? []),
         ...Object.values(lesson.narration ?? {}), ...Object.values(lesson.copy ?? {})];
       const texts = new Set([...own.flatMap(copy => (copy ? [copy.en] : [])), ...Object.entries(copyFor('en', lesson)).flatMap(([key, value]) => (PLAIN.has(key) ? [] : strings(value))), ...trace.steps.map((_, i) => narrate(lesson, trace, rounds, i, 'en', memory))]);
       for (const text of texts) {
@@ -1637,7 +1641,7 @@ describe('Relief’s 08:28 P3: no Thai text puts a number right before a variabl
     const found: string[] = [];
     for (const lesson of traceLessons) {
       const trace = await lesson.trace(); const rule = chipAfterNumber(trace.vars);
-      for (const copy of lessonTexts(lesson)) for (const hit of copy.th.matchAll(rule)) found.push(`${lesson.id}: ${hit[0]}`);
+      for (const copy of [...lessonTexts(lesson), ...lesson.hints.flatMap(hint => hint.math ?? [])]) for (const hit of copy.th.matchAll(rule)) found.push(`${lesson.id}: ${hit[0]}`);
     }
     expect(found).toEqual([]);
     // The rule finds the readings Relief saw in 2567m Q8, and keeps a part label.

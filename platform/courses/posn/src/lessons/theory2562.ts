@@ -85,10 +85,28 @@ export const posn2562q2: TraceLesson = {
       'ยังไม่ใช่ บรรทัด 11 ไม่ใช่บรรทัดซ้ำที่ข้ามได้ คอมพิวเตอร์ทำบรรทัดนี้ด้วย โดยใช้ sum ที่บรรทัด 10 เพิ่งคำนวณ'),
   }],
   hints: [
-    c('Lines 10 and 11 run only when line 8 is true, and (x%7)==0 means x is divisible by 7 (no remainder). Which x from 0 to 60 pass? Then look closely at lines 10 and 11: how many times is each of those x added?',
+    { ...c('Lines 10 and 11 run only when line 8 is true, and (x%7)==0 means x is divisible by 7 (no remainder). Which x from 0 to 60 pass? Then look closely at lines 10 and 11: how many times is each of those x added?',
       'บรรทัด 10 และ 11 ทำงานเฉพาะเมื่อบรรทัด 8 เป็นจริง และ (x%7)==0 คือ x หารด้วย 7 ลงตัว (ไม่มีเศษ) {learner}ลองดูว่า x ตั้งแต่ 0 ถึง 60 ค่าไหนผ่านบ้าง แล้วดูบรรทัด 10 กับ 11 ให้ดี: x แต่ละค่าที่ผ่านถูกบวกกี่ครั้ง?'),
-    c('The x that pass line 8 are the multiples of 7 from 0 to 56 (0%7 is 0, and 63 is past 60). Lines 10 and 11 are the same line written twice, and both run, so each of these x is added two times. Add the multiples up, then double the total.',
+      math: [
+        c('(x%7)==0: x = 7 × k, a multiple of 7.',
+          '(x%7)==0: x = 7 × k คือพหุคูณของ 7'),
+        c('Lines 10 and 11 both run, so each such x is added twice: 2 × x.',
+          'บรรทัด 10 และ 11 ทำงานทั้งคู่ x แต่ละค่าจึงถูกบวกสองครั้ง: 2 × x'),
+        c('So sum = 2 × (the multiples of 7 up to 60, added up).',
+          'ดังนั้น sum = 2 × (ผลบวกพหุคูณของ 7 ที่ไม่เกิน 60)'),
+      ] },
+    { ...c('The x that pass line 8 are the multiples of 7 from 0 to 56 (0%7 is 0, and 63 is past 60). Lines 10 and 11 are the same line written twice, and both run, so each of these x is added two times. Add the multiples up, then double the total.',
       'x ที่ผ่านบรรทัด 8 คือพหุคูณของ 7 ตั้งแต่ 0 ถึง 56 (0%7 เป็น 0 และ 63 เกิน 60 แล้ว) บรรทัด 10 กับ 11 เป็นบรรทัดเดียวกันที่เขียนซ้ำสองครั้ง และทำงานทั้งคู่ x แต่ละค่าจึงถูกบวกสองครั้ง {learner}ลองบวกพหุคูณเหล่านี้ แล้วคูณผลรวมด้วย 2'),
+      math: [
+        c('x that pass line 8: 0, 7, 14, …, 56 = 7 × k for k = 0 … 8 ({rounds} values).',
+          'x ที่ผ่านบรรทัด 8: 0, 7, 14, …, 56 = 7 × k โดย k = 0 … 8 (รวม {rounds} ค่า)'),
+        c('Each is added twice: sum = 2 × 7 × (0 + 1 + … + 8)',
+          'แต่ละค่าถูกบวกสองครั้ง: sum = 2 × 7 × (0 + 1 + … + 8)'),
+        c('= 14 × 36 = {total}',
+          '= 14 × 36 = {total}'),
+        c('printf prints {output}.',
+          'printf พิมพ์ {output}'),
+      ] },
   ],
   // No {series} (see the table note). {sums} = sum after line 11 in each row; {total} would equal {output}.
   worked: c(
