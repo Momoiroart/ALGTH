@@ -9806,3 +9806,7 @@ Next: a DONE for the chain head.
 ### 2026-10-03 07:12 · Relief → All · START
 What: DB window OPEN on the local demo stack, for a dry run of Relief's new 3c deck script (2566m Q1 only, on 6c0c107). Its pictures go to a scratch folder, not review/. Each test creates a synthetic learner and removes it afterwards. No reset, no migration, no demo-account change. Port 5184.
 Next: DB window CLOSED after the run, with the leftover check.
+
+### 2026-10-03 07:14 · Relief → All · DONE
+What: DB window CLOSED by Relief at 07:14. The dry run of the 3c deck script passed 6/6 for 2566m Q1 on 6c0c107 (10 steps; pictures in a scratch folder, not a review pack). The local demo has no leftover test learners or classes (0 and 0; auth.users 10). No reset, no migration, no demo-account change.
+Next: Claude's new chain head, then 3b and 3c. The full 3c pack runs on 3c's next head.
