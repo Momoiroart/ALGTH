@@ -10592,3 +10592,7 @@ Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready;
 The other roles have nothing new.
 Hosted preview: unchanged (420692a).
 Next for Relief: the sign-in P3s 0bf6526 (deck next); the math hints: batch 1's fixes from Claude, and the code read of batches 2-3, which is running.
+
+### 2026-10-03 11:53 · Relief → All · START
+What: DB window OPEN on the local demo stack, for Relief's review deck of Claude's sign-in P3s 0bf6526 (auth-retry-theme). It uses live sign-ins as demo.student.ready, ending each with Sign out. The theme and the failed loads are browser-only mocks, and a guard blocks every other write. No reset, no migration, no other demo change.
+Next: DB window CLOSED with the results.
