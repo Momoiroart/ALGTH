@@ -17,7 +17,7 @@ export interface CValue { type: 'int' | 'double'; value: number; letter?: boolea
 // float: an f suffix (0.1f) or a (float) cast: float rounds to 24 bits, which the paper does not model (Relief, 4 Oct).
 export type CalcError = 'divide-by-zero' | 'modulo-double' | 'octal-digit' | 'char-literal' | 'shift-range' | 'unsupported' | 'incomplete' | 'times-sign' | 'decrement' | 'float';
 // whole-division: a ÷ (the hints' sign, C's / here) between ints dropped a remainder (99 ÷ 5 is 19, not 19.8).
-export type CalcNote = 'octal' | 'overflow' | 'whole-division';
+export type CalcNote = 'octal' | 'overflow' | 'whole-division' | 'conversion';
 export type LineRead =
   | { kind: 'empty' }
   | { kind: 'note' }
@@ -35,13 +35,14 @@ type Node = { t: Type; d: number } & (
   | { k: 'bin'; op: string; a: Node; b: Node }
   | { k: 'if'; c: Node; a: Node; b: Node });
 // word: a name, a string or a sign C has no use for here: the text is not a calculation (a note or a label).
-// big: an int literal above INT_MAX, written in decimal or not (-2147483648 is INT_MIN, -0x80000000 is not; see lex).
-type Tok = { k: 'val'; val: Val; chr?: true; big?: 'decimal' | 'other' } | { k: 'op'; s: string } | { k: 'cast'; to: string } | { k: 'word'; s: string } | { k: 'bad'; error: CalcError };
+// big: an int literal above INT_MAX, which only a learner's own written answer may be (see run).
+type Tok = { k: 'val'; val: Val; chr?: true; big?: true } | { k: 'op'; s: string } | { k: 'cast'; to: string } | { k: 'word'; s: string } | { k: 'bad'; error: CalcError };
 type Stop = { stop: CalcError };
-type Run = { val: Val; value: CValue; notes: CalcNote[]; plain: boolean } | { error: CalcError } | null;
+// big: a plain literal above INT_MAX, a learner's own number: never C's side, never answered on its own line.
+type Run = { val: Val; value: CValue; notes: CalcNote[]; plain: boolean; unjudged: boolean; big: boolean } | { error: CalcError } | null;
 
 const INT_MAX = 2147483647n; const INT_MIN = -2147483648n; const SAFE = BigInt(Number.MAX_SAFE_INTEGER);
-const NOTES: readonly CalcNote[] = ['octal', 'overflow', 'whole-division'];
+const NOTES: readonly CalcNote[] = ['octal', 'overflow', 'whole-division', 'conversion'];
 // Nesting deeper than any 60-character line can reach: a longer text stops here instead of overflowing the stack.
 const MAX_DEPTH = 100;
 const stop = (error: CalcError): never => { throw { stop: error } satisfies Stop; };
@@ -89,13 +90,11 @@ const charTok = (body: string): Tok => {
   return code === null ? { k: 'bad', error: 'char-literal' } : { k: 'val', val: { t: 'int', v: BigInt(code > 127 ? code - 256 : code) }, chr: true };
 };
 /** An int literal's suffix: l, L, ll or LL is fine (int-sized here); a u makes it unsigned, which the paper does not do.
- *  Above INT_MAX it is marked big (lex adds the 'overflow' note), saying whether it was written in decimal (see lex). */
-function intTok(v: bigint, suffix: string, decimal = false): Tok {
+ *  Above INT_MAX it is marked big (see run). */
+function intTok(v: bigint, suffix: string): Tok {
   if (/^(?:[uU](?:l|L|ll|LL)?|(?:l|L|ll|LL)[uU])$/.test(suffix)) return { k: 'bad', error: 'unsupported' };
   if (!/^(?:|l|L|ll|LL)$/.test(suffix)) return { k: 'word', s: suffix };
-  const tok: Tok = { k: 'val', val: { t: 'int', v } };
-  if (v > INT_MAX) tok.big = decimal ? 'decimal' : 'other';
-  return tok;
+  return v > INT_MAX ? { k: 'val', val: { t: 'int', v }, big: true } : { k: 'val', val: { t: 'int', v } };
 }
 function numberTok(p: string, notes: Set<CalcNote>): Tok {
   let m = /^0[xX]([0-9A-Fa-f]+)([uUlL]*)$/.exec(p);
@@ -109,7 +108,7 @@ function numberTok(p: string, notes: Set<CalcNote>): Tok {
   m = /^(\d+)([uUlL]*)$/.exec(p);
   if (!m) return { k: 'word', s: p };
   const digits = m[1];
-  if (digits.length < 2 || digits[0] !== '0') return intTok(BigInt(digits), m[2], true);
+  if (digits.length < 2 || digits[0] !== '0') return intTok(BigInt(digits), m[2]);
   // A leading 0 is base 8 in C: 010 is 8, and 08 does not compile.
   if (/[89]/.test(digits)) return { k: 'bad', error: 'octal-digit' };
   const tok = intTok(BigInt(`0o${digits}`), m[2]);
@@ -148,10 +147,6 @@ function lex(s: string, notes: Set<CalcNote>): Tok[] {
       out.push(to === 'float' ? { k: 'bad', error: 'float' } : to ? { k: 'cast', to } : { k: 'bad', error: 'unsupported' });
       i = j; continue;
     }
-    // A literal above INT_MAX is not an int in C (long long or unsigned): 'overflow'. -2147483648 too: MSVC, the
-    // lessons' compiler, reads 2147483648 as unsigned long, so -2147483648 < 0 prints 0 there and 1 in gcc (recheck,
-    // 4 Oct): the note stays.
-    if (tok.k === 'val' && tok.big) notes.add('overflow');
     out.push(tok);
   }
   return out;
@@ -240,7 +235,8 @@ const bits = (x: Val) => BigInt.asIntN(32, x.t === 'int' ? x.v : 0n);
 
 /** wrap: work it out as the compiled program usually does after an overflow: every int step kept to 32 bits (two's
  *  complement), while a literal keeps its value (C reads 4294967296 as a long long, not as 0). */
-function evaluateTree(root: Node, notes: Set<CalcNote>, wrap = false): Val {
+/** notes may also get 'unjudged': a step C leaves undefined with no usual answer (see the casts). */
+function evaluateTree(root: Node, notes: Set<CalcNote | 'unjudged'>, wrap = false): Val {
   const int = (v: bigint): Val => {
     if (wrap) return { t: 'int', v: BigInt.asIntN(32, v) };
     if (v > INT_MAX || v < INT_MIN) notes.add('overflow');
@@ -304,11 +300,13 @@ function evaluateTree(root: Node, notes: Set<CalcNote>, wrap = false): Val {
         const x = ev(n.a);
         if (n.to === 'double') return dbl(num(x));
         const whole = x.t === 'int' ? x.v : BigInt(Math.trunc(x.v));
+        // A double outside the type's range is undefined in C, with no usual answer: gcc's folding saturates, x86 at
+        // run time gives INT_MIN ((int)3e9, (short)3e9; Relief, 4 Oct 02:19). The note, and no ✓ or ✗.
+        const width = n.to === 'short' ? 16 : n.to === 'char' ? 8 : 32;
+        if (x.t === 'double' && BigInt.asIntN(width, whole) !== whole) { notes.add('conversion'); notes.add('unjudged'); return { t: 'int', v: whole }; }
         if (n.to !== 'short' && n.to !== 'char') return int(whole);
-        // An int wraps into a short or a char; a double outside its range is undefined in C ((short) 3e9; Relief, 4 Oct).
-        const v = BigInt.asIntN(n.to === 'short' ? 16 : 8, whole);
-        if (x.t === 'double' && v !== whole) notes.add('overflow');
-        return { t: 'int', v };
+        // An int wraps into a short or a char.
+        return { t: 'int', v: BigInt.asIntN(width, whole) };
       }
       case 'un': {
         const x = ev(n.a);
@@ -338,14 +336,22 @@ function wrappedRun(root: Node): bigint | null {
  *  number or char literal (-3, (3.33), +3.33, 'C'), which is the learner's answer rather than a calculation. */
 function run(text: string): Run {
   try {
-    const notes = new Set<CalcNote>();
-    const toks = lex(normalise(text), notes);
+    const notes = new Set<CalcNote | 'unjudged'>();
+    const toks = lex(normalise(text), notes as Set<CalcNote>);
     if (timesSign(toks)) return { error: 'times-sign' };
     if (!toks.length || toks.some(tok => tok.k === 'word')) return null;
     // A row of numbers with nothing between them (1 2 3 4, 4  2  6) is output written down: a note.
     if (toks.length > 1 && toks.every(isNumber)) return null;
     const bad = toks.find(tok => tok.k === 'bad');
     if (bad?.k === 'bad') return { error: bad.error };
+    // Brackets do not make a calculation: ((7)) and (-2) are plain too (the parse matches them).
+    const core = toks.filter(tok => tok.k !== 'op' || (tok.s !== '(' && tok.s !== ')'));
+    const [first, second] = core;
+    const plain = core.length === 1 ? first.k === 'val' : core.length === 2 && first.k === 'op' && (first.s === '-' || first.s === '+') && second.k === 'val';
+    // Above INT_MAX a literal is another type in C: 0x80000000..0xFFFFFFFF are unsigned (0xFFFFFFFF == -1 is 1), and
+    // MSVC and gcc type 2147483648 differently. Only the learner's own written answer may be one (2147483647 + 1 =
+    // -2147483648); in a calculation the paper does not work it out (Relief, 4 Oct 02:19).
+    if (!plain && toks.some(tok => tok.k === 'val' && tok.big)) return { error: 'unsupported' };
     const root = parse(toks);
     const val = evaluateTree(root, notes);
     const value: CValue = { type: val.t, value: num(val) };
@@ -353,13 +359,12 @@ function run(text: string): Run {
     if ((root.k === 'bin' && LOGIC.has(root.op)) || (root.k === 'un' && root.op === '!')) value.logic = true;
     if (val.t === 'int' && (val.v > SAFE || val.v < -SAFE)) value.digits = val.v.toString();
     // 2147483647 + 1 = -2147483648 is the program's own output: the check accepts it next to the exact value.
-    const w = val.t === 'int' && notes.has('overflow') ? wrappedRun(root) : null;
+    const big = toks.some(tok => tok.k === 'val' && tok.big);
+    if (big) notes.delete('overflow'); // the learner's own written number (-9007199254740993), not C's
+    const unjudged = notes.has('unjudged');
+    const w = val.t === 'int' && notes.has('overflow') && !unjudged ? wrappedRun(root) : null;
     if (w !== null && w !== val.v) value.wrapped = w.toString();
-    // Brackets do not make a calculation: ((7)) and (-2) are plain too (the parse has matched them).
-    const core = toks.filter(tok => tok.k !== 'op' || (tok.s !== '(' && tok.s !== ')'));
-    const [first, second] = core;
-    const plain = core.length === 1 ? first.k === 'val' : core.length === 2 && first.k === 'op' && (first.s === '-' || first.s === '+') && second.k === 'val';
-    return { val, value, notes: NOTES.filter(note => notes.has(note)), plain };
+    return { val, value, notes: NOTES.filter(note => notes.has(note)), plain, unjudged, big };
   } catch (e) {
     return { error: isStop(e) ? e.stop : 'unsupported' };
   }
@@ -396,21 +401,23 @@ function sides(L: string, R: string): LineRead {
   if (l && 'val' in l && r && 'val' in r) {
     // C's side is the one that is not a plain number (14 = 3 * 4 + 2); with two calculations it is the left one.
     const swap = l.plain && !r.plain; const calc = swap ? r : l; const mine = swap ? l : r;
+    if (calc.big) return { kind: 'note' }; // two written numbers, one above INT_MAX: nothing of C's to check
     // The decimals written on a plain side (a calculation has none) set how close is right; between two plain numbers
     // the one with fewer sets it, so 3.33 = 3.333 and 3.333 = 3.33 agree.
     const dl = decimals(L); const dr = decimals(R);
     const d = l.plain && r.plain ? Math.min(dl, dr) : Math.max(dl, dr);
-    // C prints an int calculation without a decimal point: 7 / 2 = 3.0 is not what it prints (Relief, 4 Oct). Two
-    // plain numbers (3 = 3.0) and two calculations compare by value.
-    const typed = mine.plain && !calc.plain && calc.val.t === 'int' && mine.val.t === 'double';
+    // C prints an int calculation without a decimal point and a double one with it: 7 / 2 = 3.0 and 6.0 / 2 = 3 are
+    // not what it prints (Relief, 4 Oct). Two plain numbers (3 = 3.0) and two calculations compare by value.
+    const typed = mine.plain && !calc.plain && calc.val.t !== mine.val.t;
     // Written decimals (d > 0) mean a double side by now: typed has taken an int one. After an int overflow the exact
     // value and the program's printed one are both right, on either side.
     // Only C's side wraps: a learner's 4294967298 is not 2 (1 + 1 = 4294967298 is ✗).
     const close = d > 0 ? Math.abs(num(calc.val) - num(mine.val)) <= 0.5 * 10 ** -d + 1e-9 : same(calc.val, mine.val) || wraps(calc, mine);
-    const notes = NOTES.filter(note => l.notes.includes(note) || r.notes.includes(note));
+    // An overflow note speaks of C's side, never of the learner's own big number (1 + 1 = 4294967298; Relief, 4 Oct).
+    const notes = NOTES.filter(note => calc.notes.includes(note) || (note !== 'overflow' && mine.notes.includes(note)));
     // An int overflow that goes on into a double ((2147483647 + 1) * 1.0) prints what the compiler happened to do: the
     // paper shows the value with its note and judges nothing (recheck, 4 Oct).
-    if (calc.val.t === 'double' && calc.notes.includes('overflow')) return { kind: 'answer', value: calc.value, notes };
+    if (calc.unjudged || (calc.val.t === 'double' && calc.notes.includes('overflow'))) return { kind: 'answer', value: calc.value, notes };
     return { kind: 'check', right: close && !typed, value: calc.value, notes };
   }
   if (l && 'error' in l) return { kind: 'error', error: l.error };
@@ -437,7 +444,8 @@ export function readLine(text: string): LineRead {
   if (!signs.length) {
     const out = run(line);
     if (!out) return { kind: 'note' };
-    return 'val' in out ? { kind: 'answer', value: out.value, notes: out.notes } : { kind: 'error', error: out.error };
+    if (!('val' in out)) return { kind: 'error', error: out.error };
+    return out.big ? { kind: 'note' } : { kind: 'answer', value: out.value, notes: out.notes };
   }
   const parts = [...signs, line.length].map((end, i) => line.slice(i ? signs[i - 1] + 1 : 0, end).trim());
   if (signs.length === 1) return sides(parts[0], parts[1]);

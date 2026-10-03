@@ -198,6 +198,7 @@ export const traceCopy = {
     calcPasteCut: 'Some of the pasted text did not fit',
     // ÷ is C's / on the paper; the hints' 99 ÷ 5 = 19.8 is 19 in C (scratch-calc.ts whole-division).
     calcWholeDivision: '÷ read as C’s /: whole numbers drop the remainder',
+    calcConversion: 'outside what this type holds: C leaves the result undefined',
     calcDivideByZero: 'Dividing by 0 gives C no number to work with', calcModuloDouble: '% works on int values only (7, not 7.0)',
     calcOctalDigit: 'Whole numbers that start with 0, like 010, are base 8 in C, which uses only the digits 0 to 7', calcCharLiteral: "One letter or symbol between ' ', like 'A'",
     calcShiftRange: 'Shift by 0 to 31 only', calcUnsupported: 'The scratch paper does not work this out', calcIncomplete: 'The calculation is not finished yet',
@@ -346,6 +347,7 @@ export const traceCopy = {
     calcFloat: 'กระดาษทดไม่คิดค่าแบบ float เพราะบทเรียนใช้ int และ double',
     calcPasteCut: 'ข้อความที่วางบางส่วนใส่ไม่ลง',
     calcWholeDivision: 'อ่าน ÷ เป็น / ของภาษา C จำนวนเต็มหารกันแล้วตัดเศษทิ้ง',
+    calcConversion: 'เกินที่ชนิดข้อมูลนี้เก็บได้ ภาษา C ไม่กำหนดว่าผลลัพธ์เป็นเท่าไร',
     calcDivideByZero: 'หารด้วย 0 แล้วภาษา C ไม่ได้ตัวเลขที่ใช้คิดต่อ', calcModuloDouble: 'ภาษา C ใช้ % ได้กับค่า int เท่านั้น (7 ได้ แต่ 7.0 ไม่ได้)',
     calcOctalDigit: 'จำนวนเต็มที่เขียนขึ้นต้นด้วย 0 เช่น 010 คือเลขฐาน 8 ในภาษา C ซึ่งใช้ได้แค่เลข 0 ถึง 7', calcCharLiteral: "ใส่ตัวอักษรหรือสัญลักษณ์ 1 ตัวใน ' ' เช่น 'A'",
     calcShiftRange: 'เลื่อนบิตได้ 0 ถึง 31 เท่านั้น', calcUnsupported: 'กระดาษทดยังคิดแบบนี้ไม่ได้', calcIncomplete: 'การคำนวณยังไม่ครบ',

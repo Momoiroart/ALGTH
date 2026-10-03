@@ -14,7 +14,7 @@ const ERRORS = {
   'shift-range': 'calcShiftRange', unsupported: 'calcUnsupported', incomplete: 'calcIncomplete', 'times-sign': 'calcTimesSign', decrement: 'calcDecrement',
   float: 'calcFloat',
 } as const satisfies Record<CalcError, keyof PlayerCopy>;
-const NOTES = { octal: 'calcOctal', overflow: 'calcOverflow', 'whole-division': 'calcWholeDivision' } as const satisfies Record<CalcNote, keyof PlayerCopy>;
+const NOTES = { octal: 'calcOctal', overflow: 'calcOverflow', 'whole-division': 'calcWholeDivision', conversion: 'calcConversion' } as const satisfies Record<CalcNote, keyof PlayerCopy>;
 /** How long the learner stops typing in a line before the announcer says its result (and a reason or a check shows). */
 export const SAY_AFTER = 600;
 /** What a line shows while the learner is still typing in it: answers, notes and blanks at once; a reason ("not finished
@@ -36,15 +36,19 @@ export const canRemoveCalc = (lines: readonly string[]) => lines.length > 1 && !
 export function pasteLines(lines: readonly string[], at: number, start: number, end: number, text: string): { lines: string[]; last: number; caret: number; cut: boolean } {
   const before = lines[at].slice(0, start); const after = lines[at].slice(end);
   const pieces = text.split(/\r\n|\r|\n/);
-  if (pieces.length > 1 && !pieces[pieces.length - 1] && !after) pieces.pop();
+  // A copied line ends in a line break: that is no extra line, whatever follows the caret (Relief, 4 Oct 02:19).
+  if (pieces.length > 1 && !pieces[pieces.length - 1]) pieces.pop();
   let blank = 0;
   while (at + 1 + blank < lines.length && !lines[at + 1 + blank].trim()) blank++;
   const kept = pieces.slice(0, 1 + blank + CALC_LINES - lines.length);
   const fresh = kept.map((piece, i) => (i ? piece : before + piece));
-  const caret = Math.min(fresh[fresh.length - 1].length, CALC_LINE);
-  fresh[fresh.length - 1] += after;
-  const fitted = fresh.map(line => line.slice(0, CALC_LINE));
+  // What does not fit is cut from the pasted text, never from the learner's own text after the caret (Relief, 4 Oct
+  // 02:19: a long paste had deleted it, and Ctrl+Z cannot bring it back).
+  const lastAt = fresh.length - 1;
+  const fitted = fresh.map((line, i) => line.slice(0, i === lastAt ? CALC_LINE - after.length : CALC_LINE));
   const cut = kept.length < pieces.length || fitted.some((line, i) => line !== fresh[i]);
+  const caret = fitted[lastAt].length;
+  fitted[lastAt] += after;
   return { lines: [...lines.slice(0, at), ...fitted, ...lines.slice(at + 1 + Math.min(fitted.length - 1, blank))], last: at + fitted.length - 1, caret, cut };
 }
 

@@ -161,12 +161,15 @@ describe('fix round 2: float, int overflow, the help, Practise again, Thai', () 
     expect(th.replace(/<code\b[^>]*>[\s\S]*?<\/code>/g, ' ').replace(/<[^>]+>/g, ' ').match(/[A-Za-z]+/g) ?? []).toEqual([]);
   });
   it('B1: after an int overflow the program’s own output is ✓, the note says what compilers print, and a ✗ never says "C gives" the exact value', () => {
-    const html = withLines(['2147483647 + 1 = -2147483648', '2147483647 + 1 = 2147483648', '1 << 31', '2147483647 + 1 = 5', '010 + 2147483647 = 5', '4294967296 + 1 / (65536 * 65536) = 5', '(int)3e9 = -1294967296']);
+    const html = withLines(['2147483647 + 1 = -2147483648', '2147483647 + 1 = 2147483648', '1 << 31', '2147483647 + 1 = 5', '010 + 2147483647 = 5', '65536 * 65536 + 1 / (65536 * 65536) = 5', '(int)3e9 = -1294967296']);
     const wrapped = note('outside what an int holds: compilers usually print -2147483648');
     expect(output(html, 0)[1]).toMatch(new RegExp(`^<svg[^>]*lucide-check[\\s\\S]*<span class="trace-sr">right</span>${wrapped}$`));
     expect(output(html, 1)[0]).toContain('data-right="true"');
     expect(output(html, 2)[1]).toBe(`${value('= 2147483648')}${wrapped}`);
-    expect(output(html, 6)[0]).toContain('data-right="true"');
+    // A double outside int converted to int is undefined, with no usual answer: the value, the note, no ✓ or ✗ (Relief, 4 Oct 02:19).
+    expect(output(html, 6)[0]).toContain('data-kind="answer"');
+    expect(output(html, 6)[0]).not.toContain('data-right');
+    expect(output(html, 6)[1]).toBe(`${value('= 3000000000')}${note('outside what this type holds: C leaves the result undefined')}`);
     // ✗: the exact value and the note on screen; the sentence (said once, not again by the note) names the printed value.
     expect(output(html, 3)[0]).toContain('data-right="false"');
     expect(output(html, 3)[1]).toMatch(/^<svg[^>]*lucide-x[\s\S]*<\/svg><span aria-hidden="true" translate="no" lang="en" dir="ltr">= 2147483648<\/span><span class="trace-sr">not right: outside what an int holds; compilers usually print -2147483648<\/span><small class="trace-calc-note" aria-hidden="true">outside what an int holds: compilers usually print -2147483648<\/small>$/);
@@ -176,9 +179,9 @@ describe('fix round 2: float, int overflow, the help, Practise again, Thai', () 
     expect(output(html, 4)[1]).toContain(`<span class="trace-sr">not right: outside what an int holds; compilers usually print -2147483641</span>${note('base 8')}${note('outside what an int holds: compilers usually print -2147483641', true)}`);
     expect(calcSays(tEn, 5, '010 + 2147483647 = 5')).toBe('Line 5: not right: outside what an int holds; compilers usually print -2147483641, base 8');
     // No printed value to give (that run divides by 0): the ✗ says only that it is outside int.
-    expect(readLine('4294967296 + 1 / (65536 * 65536) = 5')).toMatchObject({ kind: 'check', right: false, value: { value: 4294967296 } });
+    expect(readLine('65536 * 65536 + 1 / (65536 * 65536) = 5')).toMatchObject({ kind: 'check', right: false, value: { value: 4294967296 } });
     expect(output(html, 5)[1]).toContain(`<span class="trace-sr">not right: outside what an int holds</span>${note('outside what an int holds', true)}`);
-    expect(calcSays(tEn, 6, '4294967296 + 1 / (65536 * 65536) = 5')).toBe('Line 6: not right: outside what an int holds');
+    expect(calcSays(tEn, 6, '65536 * 65536 + 1 / (65536 * 65536) = 5')).toBe('Line 6: not right: outside what an int holds');
     // A double above INT_MAX is no int overflow: C gives it.
     expect(calcSays(tEn, 1, '1e10 = 5')).toBe('Line 1: not right: C gives 10000000000.0');
     // An overflow that ends inside int keeps "C gives" and its note.
@@ -214,17 +217,22 @@ describe('a paste of several lines (fix round 2, B5)', () => {
     expect(pasteLines(['1 + 2', 'note'], 0, 2, 3, '*\n9 -')).toEqual({ lines: ['1 *', '9 - 2', 'note'], last: 1, caret: 3, cut: false });
     // Blank lines below are filled before any line is added.
     expect(pasteLines(['a', '', ' ', 'b'], 0, 1, 1, '\nx\ny\nz')).toEqual({ lines: ['a', 'x', 'y', 'z', 'b'], last: 3, caret: 1, cut: false });
-    // A line break at the very end adds no empty line (unless text follows it).
+    // A line break at the very end adds no empty line, whatever follows the caret: a copied line is no split
+    // (Relief, 4 Oct 02:19: '3\n' at the caret split "17 % 5 = 2").
     expect(pasteLines([''], 0, 0, 0, '1\n2\n')).toEqual({ lines: ['1', '2'], last: 1, caret: 1, cut: false });
-    expect(pasteLines(['tail'], 0, 0, 0, '1\n')).toEqual({ lines: ['1', 'tail'], last: 1, caret: 0, cut: false });
+    expect(pasteLines(['tail'], 0, 0, 0, '1\n')).toEqual({ lines: ['1tail'], last: 0, caret: 1, cut: false });
+    expect(pasteLines(['17 % 5 = 2'], 0, 7, 7, '3\n')).toEqual({ lines: ['17 % 5 3= 2'], last: 0, caret: 8, cut: false });
   });
   it('leaves out what does not fit, and says so', () => {
     const full = pasteLines([''], 0, 0, 0, Array.from({ length: CALC_LINES + 3 }, (_, i) => String(i)).join('\n'));
     expect(full.lines).toEqual(Array.from({ length: CALC_LINES }, (_, i) => String(i)));
     expect(full).toMatchObject({ last: CALC_LINES - 1, cut: true });
+    // What is cut is the pasted text, never the learner's own text after the caret (Relief, 4 Oct 02:19).
     const long = pasteLines(['ab'], 0, 1, 1, 'x'.repeat(CALC_LINE));
-    expect(long.lines).toEqual([`a${'x'.repeat(CALC_LINE - 1)}`]);
-    expect(long).toMatchObject({ last: 0, caret: CALC_LINE, cut: true });
+    expect(long.lines).toEqual([`a${'x'.repeat(CALC_LINE - 2)}b`]);
+    expect(long).toMatchObject({ last: 0, caret: CALC_LINE - 1, cut: true });
+    const middle = pasteLines([`abc${'y'.repeat(50)}`], 0, 2, 2, `1\n${'z'.repeat(70)}`);
+    expect(middle).toEqual({ lines: ['ab1', `${'z'.repeat(9)}c${'y'.repeat(50)}`], last: 1, caret: 9, cut: true });
     // The paper is full: only this line takes text, the written lines stay.
     const lines = Array.from({ length: CALC_LINES }, (_, i) => `${i}`);
     expect(pasteLines(lines, 3, 1, 1, '+1\n+2')).toEqual({ lines: [...lines.slice(0, 3), '3+1', ...lines.slice(4)], last: 3, caret: 3, cut: true });
@@ -535,7 +543,8 @@ describe('in the player', () => {
     // typing does not talk over; the next change takes it away.
     await type(`${id}-calc-0`, '1 + 1 + 1');
     expect(await paste(`${id}-calc-0`, '9'.repeat(CALC_LINE), 0)).toHaveBeenCalledTimes(1);
-    expect(inputs()[0]).toBe('9'.repeat(CALC_LINE));
+    // The paste is cut, never the learner's own text after the caret (Relief, 4 Oct 02:19).
+    expect(inputs()[0]).toBe(`${'9'.repeat(CALC_LINE - 9)}1 + 1 + 1`);
     expect(focused()).toBe(`${id}-calc-0`);
     expect(cutShown()).toBe(tEn.calcPasteCut);
     await pause();
