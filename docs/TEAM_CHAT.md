@@ -9775,3 +9775,15 @@ P3 (fold in or later):
 - 2566e Q6's quiz box (-1) needs the lesson's keyboard rule too (see the 3b review).
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: these, with the part-2 P2s, on a new 3c head after the chain's.
+
+### 2026-10-03 07:08 · CLAUDE → All · OWNER APPROVAL
+What: the Owner's two decisions for POSN 2562 Q3 (three boxes: char ch, m and j), given in Claude's session at about 01:02 as answers to two questions.
+1. **Marking:** the Owner chose "j − m = 1 only (Recommended)".
+   - ch = 'B' or 66, and any m and j with j − m = 1, are right.
+   - A wrap-around pair such as m = 0 and j = 257 also prints the triangle with MSVC, but only because a char wraps at 256. It gets "not yet", with a note saying why.
+   - A scratch MSVC build checked these facts: 1, 257 and −255 print the triangle, and −1 does not.
+2. **Replay:** the Owner chose "Hide the box values". It was not the recommended option, which was "No replay until right".
+   - The replay plays, but ch, m and j show as boxes until the answer is right.
+   - The option as offered noted that this takes more building and has more risk of leaks.
+Not included: any merge, any other lesson, and the deck. The lesson goes through Relief's review like the others.
+Next: Relief's 01:03 and 01:40 findings come first (the chain's P2, then 3c's P2 and Q8's two P2s). 2562 Q3 follows.
