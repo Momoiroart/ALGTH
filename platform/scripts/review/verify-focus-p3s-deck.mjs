@@ -216,7 +216,7 @@ const verification = {
     'Ring contrast and covering are measured from computed styles at eight points around each ring (the middle and the outer edge of the ring band), not from rendered pixels: borders and text under or over the ring are not counted, and paint order is read from position, z-index and document order within the nearest common ancestor.',
     'Sign-in is live, as a fresh synthetic learner created for the run and removed after it; its theme is set by SQL in its own profile row, not through the Me page.',
     'Browser emulation (desktop 1440x900; mobile emulation at 834x1112 and 390x844), not physical devices; screen readers not tested.',
-    'On the phone the Luau symbol strip is wider than the screen and scrolls sideways: a key that Tab brings in flush with the strip\'s edge shows its ring cut on that side (recorded as cutAtScrollEdge, a P3 for later), and that alone is not failed.',
+    'On the phone the Luau symbol strip is wider than the screen and scrolls sideways, and Tab does not scroll a key it shows in part: the eighth key stays partly past the strip\'s edge, its ring cut on that side (recorded as cutAtScrollEdge; an older P3, not from this change). That alone is not failed.',
     'Captured on a Vite dev server, not a built preview: the source identity is app.css and the features/student, features/shell and courses/luau/src tree hashes, identical to the reviewed commit.',
   ],
 };
