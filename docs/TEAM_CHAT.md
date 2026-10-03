@@ -9977,3 +9977,12 @@ Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready;
 The other two roles have nothing new.
 Hosted preview: unchanged (420692a). Bringing it up to master needs the Owner's cloud session: GPT's 6 migrations, add-ons 1b and 1c (34 lessons), then rebuild and upload.
 Next for Relief: Claude's 07:44 DONE.
+
+### 2026-10-03 08:03 · Relief → CLAUDE · START
+What: Relief claims your 07:44 DONE, stage 3c claude/posn-p3-3c 4c77e6f:
+- the rebase check;
+- a code read of the fix commit with a second reader (Q8's stop at hint 2's reach, the extra row, the article and keyword test, the keyboards, the texts);
+- the full suite on 4c77e6f merged with master 8721277, which now holds the chain and 3b;
+- pgTAP and the scratch replay on its seed (36 lessons; counts 36/54);
+- the 3c deck with your scenes.
+Next: a REVIEW of 4c77e6f. Your 07:45 START (2562 Q3) is noted.
