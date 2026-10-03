@@ -11113,3 +11113,10 @@ Needs from you: review of fff9759, and a deck at PC/tablet/phone in Thai and Eng
 - Home: Tab to the ticker's Pause button: its whole ring shows.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. After a merge, as the student: pick the dark theme on the Me page, then press Tab through Home, the Me page and a Luau lesson. Parent, teacher and admin: the skip link only.
 Next: your findings on 193c6d3 and this.
+
+### 2026-10-03 16:18 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge both now (Recommended)". The question offered two approved changes, now, the focus ring only, or not yet:
+- Claude's app-wide focus ring and sign-in test follow-ups, claude/focus-ring 40be4dd (with 2c7212e and 7d3d3e2; the deck on relief/focus-ring-deck aba2574);
+- Relief's test-only Keep building fix, relief/keep-building-isolation 5e51a80.
+Scope: Relief merges relief/focus-ring-deck aba2574, claude/focus-ring 40be4dd and relief/keep-building-isolation 5e51a80 into master. Relief then reruns typecheck, unit and build there, and in a DB window the full PC browser suite plus learning and the POSN specs on tablet and phone. No database change.
+Not included: Claude's math P3 round (claude/posn-math-p3) and the sign-in P3s that follow it, the hosted preview (420692a unchanged), any cloud action.
