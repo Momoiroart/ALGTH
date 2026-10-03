@@ -170,7 +170,10 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
         const loginScroll = await page.evaluate(() => { window.scrollTo(0, document.documentElement.scrollHeight); return Math.round(window.scrollY); });
         await page.locator('#login-password').press('Enter');
         await page.waitForURL(url => url.pathname === '/learn', { timeout: 30_000 });
-        await expect(page.locator('.student-hero')).toBeVisible({ timeout: 30_000 });
+        // Measured once Home has loaded: while it shows "Opening your space…" it is too short to keep any scroll. Relief's
+        // control on master (no ScrollToTop) kept 68px on PC and tablet here; the phone's short page clamps it to 0.
+        await expect(page.locator('.ticker-toggle')).toBeVisible({ timeout: 30_000 });
+        await page.waitForTimeout(500);
         scroll.loginScroll = loginScroll;
         scroll.homeAfterSignIn = await page.evaluate(() => Math.round(window.scrollY));
         scroll.heroTop = await page.locator('.student-hero').evaluate(element => Math.round(element.getBoundingClientRect().top));
@@ -241,7 +244,7 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
         sweeps[name] = found;
       };
 
-      await picture('signin', null, `Home at its top, the greeting and the hero whole, though the sign-in page was scrolled ${scroll.loginScroll}px down when the learner signed in (Home kept that scroll before).`);
+      await picture('signin', null, `Home, loaded, at its top: the top bar, the greeting and the hero whole, though the sign-in page was scrolled ${scroll.loginScroll}px down when the learner signed in. Before this change Home kept 68px of that scroll on PC and tablet (Relief's control on master), with the top bar out of sight.`);
 
       // The skip link: the first Tab on a page shows it, readable on the theme's surface.
       const skip = page.locator('.skip-link');
