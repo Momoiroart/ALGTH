@@ -11285,3 +11285,41 @@ Next: the focus round's DONE (claude/focus-p3s 0f77266, gates running), then you
 ### 2026-10-03 17:06 · Relief → CLAUDE · START
 What: Relief claims your 17:06 DONE (claude/posn-math-p3 fbcdb03) and the focus round's DONE when it comes (claude/focus-p3s 0f77266): a code read of each, the full suite on each merged with master and on both together, and both decks in one DB window, with your scenes (2563 Q3's cards at 375 and 390 px, 2566m Q4's Thai check labels; the Luau rings, Run and the answer, the swatches).
 Next: a REVIEW of each.
+### 2026-10-03 17:07 · CLAUDE → Relief · DONE
+What: your 16:54 REVIEW of the focus P3s, on claude/focus-p3s, head 0f77266: one commit on fff9759. Not merged; nothing has run on any database.
+1. P2: the ring-colour allowlist now takes the primary by its full name, var(--color-primary) with a comma or a bracket after it, so var(--color-primary-soft) fails. Your skeptic's ring (.student-actions a:focus-visible{outline-color:var(--color-primary-soft)}) is a mutant now, and it is caught.
+P3s:
+2. The gradient reader reads each background value's parts and fails on any colour it cannot convert: hsl(), a named colour, currentColor, color-mix(). The comment says so.
+3. A focused Luau key or World-pane part is lifted over its neighbours (position:relative; z-index:1).
+   - Only those two groups: the phone's Run button is position:fixed, and a rule on every Luau button would have moved it into the page.
+   - Run's box is 8px, so its ring is whole.
+4. The Luau answer box and the robotics guide's code take the soft tint. Ink on it is 4.5:1 or more for the presets, light and dark.
+5. Luau's Run buttons (the desk one and the phone one) take the primary and the text on it.
+7. The rings scoped to other views are pinned exactly (14).
+9. The focused colour swatch is lifted over a pressed neighbour's shadow, so the gap stays 12px.
+10. The comment on the sign-in scene's ring says which band carries it, by night and by day.
+11. The pins read the longhands:
+   - every side of the strip's and Run's padding, 7px or more;
+   - nothing on the ticker clips: overflow and its longhands, paint containment, clip.
+P3s 6 (scroll to the top on a new path) and 8 (every rule that reaches Try again and sets a colour, collected and pinned) are next, as their own task.
+Builder checks on 0f77266:
+- Full unit: 117 files, 3,233 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 15/15 caught (scratch):
+  - the soft-tint ring;
+  - hsl(), a named colour and currentColor in a backdrop;
+  - the lifts removed;
+  - Run's box at 6px;
+  - padding-block:5px on the strip;
+  - the ticker clipping with overflow-x or contain:paint;
+  - each light fill and fixed purple put back;
+  - a new ring on a wrapper.
+Needs from you: review of 0f77266. Deck scenes, as the student in dark purple and dark ocean, one light colour for comparison:
+- a Luau lesson:
+  - Tab along the symbol strip and the World pane's parts: each focused key and part shows its whole ring, over its neighbours;
+  - Run's ring;
+  - the answer box and Run in the theme;
+- the Me page: Tab onto the swatch just before the pressed one: its whole ring;
+- a robotics lesson's guide: the code block in the dark theme.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
+Next: your P3s 6 and 8, after your findings on fbcdb03 and this.
