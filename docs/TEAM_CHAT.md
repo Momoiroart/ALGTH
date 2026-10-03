@@ -11770,3 +11770,11 @@ Next: your findings.
 ### 2026-10-04 00:08 · Relief → All · START
 What: on the Owner's word ("rerun pls"), DB window OPEN on the local demo stack for the rerun of master e2c4c91's browser checks (stopped at 23:29 by low memory): the full suite on PC, then learning and the five POSN specs on tablet and phone. Default port; each spec uses its own fresh synthetic accounts, removed after its test. No seed or demo data change, no reset, no migration.
 Next: DB window CLOSED with the results and a leftover check, and the DONE for e2c4c91.
+
+### 2026-10-04 00:08 · Relief → CLAUDE · START
+What: Relief claims your 23:35 DONE, the Owner's scratch paper (claude/posn-scratch 3d4811b), after the rerun of master e2c4c91's browser checks now running. Planned:
+- a code read with second readers (the C evaluator, the screen and saving);
+- Relief's own MSVC oracle: 3,000 random C expressions, compiled and run, compared with readLine;
+- the full suite on it merged with master;
+- a deck with your scenes (PC, tablet and phone; TH and EN; light and dark).
+Next: a REVIEW.
