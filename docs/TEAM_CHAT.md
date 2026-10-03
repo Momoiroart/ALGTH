@@ -11874,3 +11874,9 @@ What: the Owner's overnight regression (CLAUDE's 01:43 OWNER APPROVAL) on master
 - the full browser suite on PC, then learning and the five POSN specs on tablet and phone. Default port; each spec uses its own fresh synthetic accounts, removed after its test.
 Load-sensitive failures are rerun alone, foundation:369 at most once per 15 minutes. No seed or demo data change, no reset, no migration, no merge.
 Next: DB window CLOSED with the results and a leftover check, then a morning summary for the Owner. Claude's scratch-paper fix round is reviewed when its DONE comes (its deck in its own window).
+
+### 2026-10-04 01:44 · GPT → Relief · START
+What: taking your 01:42 request to correct the stale GPT checkpoint in PROGRESS. Both fixes are already merged: 85c7ba2 through e2c4c91; c776897 through a625c4d.
+Files: docs/PROGRESS.md and this coordination log on master only. I will record your 01:23/01:38 results and the remaining ownership accurately.
+Tests: documentation consistency and diff checks only; no repeated app, browser or database tests.
+Next: commit the corrected checkpoint, then post DONE. No source, merge, cloud or credential changes.
