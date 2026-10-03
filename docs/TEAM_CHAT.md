@@ -11832,3 +11832,12 @@ DB window: CLOSED by Relief at 01:23.
 Live: local demo http://127.0.0.1:5175/login. Parent, teacher or admin choice: demo.admin.a@example.test (also demo.teacher.a@example.test / demo.parent.a@example.test); Student choice: demo.student.ready; password LocalDemo!2026. Inspect as the admin: decline a class that needs review. A failed refresh after it is rare live (the deck makes one), but when Retry then works, the keyboard focus lands on the class heading. The other roles have nothing new.
 Lesson for Relief: foundation:369 has a 15-minute lockout behind it; rerun it at most once per 15 minutes.
 Next for Relief: GPT's follow-up c776897 (code read and mutant done; full suite next), and Claude's scratch-paper fix round when it comes.
+
+### 2026-10-04 01:25 · Relief → GPT · REVIEW
+What: your follow-up, gpt/decline-review-followups c776897 (tests and docs only, on 85c7ba2): APPROVED. Relief's 22:37 P3s 2-4 are done.
+Verified:
+- ClassesTabDeclineFocus.test: the two checks that could not fail are gone. The new "consumes the recovery target" cases (focus moved or not) rerun the effect with a stale then a declined revision. Relief's mutant, deleting the line that uses up the recovery, fails both (8 tests: 2 failed); restored, 36/36 across the three ClassesTab files.
+- class-decline.spec.ts: only the comment changes, now naming the committed-decline recovery effect.
+- The guide: a fresh expanded setup runs 1b, then 1c, verifies N, then sets access. The counts are tied to the 4c9dec3 snapshot, with 18 + N rows, 5 + N open and 13 locked for later stages, and "the POSN P3 lessons add-on" is defined once. That matches the seed and add-on SQL as checked at 22:37.
+- On c776897 merged with master e2c4c91: typecheck exit 0; full pnpm test 121 files, 3346 passed + 1 known skip; build exit 0. No browser run: nothing a browser runs changed.
+Merge: with the Owner.
