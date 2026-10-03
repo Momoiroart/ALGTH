@@ -21,7 +21,8 @@ export function diffText(ctx: Ctx, pause: NonNullable<Pause>, limit: number): st
     }
     case 'empty': return fill(t.diffEmpty, { round: pause.round + 1, column: columnName(t, lesson.table.columns[pause.col]), line });
     case 'missing': return fill(t.diffMissing, { rows: pause.round, line });
-    case 'extra': return fill(t.diffExtra, { round: pause.round + 1, line });
+    // The check that ends the loop: the replay may stop earlier, before passes outside every row (2565 Q3's line 12).
+    case 'extra': return fill(t.diffExtra, { round: pause.round + 1, line: pause.line });
     // The printf's own line: the replay may stop earlier, before a line that changes what it prints (2566e Q6's line 12).
     case 'output': return fill(t.diffOutput, { line: pause.line });
     case 'blank': return t.diffBlank;

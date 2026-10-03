@@ -277,7 +277,8 @@ export type Pause =
   | { kind: 'wrong'; round: number; col: number; mine: string }
   | { kind: 'empty'; round: number; col: number }
   | { kind: 'missing'; round: number }
-  | { kind: 'extra'; round: number }
+  // line: the check that ends the loop, which the card names (the replay may stop earlier, before a guard's write).
+  | { kind: 'extra'; round: number; line: number }
   // line: the printf that prints the first text the answer lacks (the replay may stop earlier, before a guard's write).
   | { kind: 'output'; line: number }
   | { kind: 'blank' }
@@ -319,9 +320,6 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
       else if (value === '' && (column.guard || (column.at === 'out' && cell.value !== ''))) offer(at, { kind: 'empty', round: r, col: c });
     });
   });
-  const extra = paper.findIndex((row, r) => r >= rounds.rows.length && written(row));
-  if (extra >= 0 && rounds.exit) offer(boxAt >= 0 ? boxAt : rounds.exit.at, boxAt >= 0 ? { kind: 'box', extra: true } : { kind: 'extra', round: extra });
-  if (boxAt >= 0) offer(boxAt, { kind: 'box' });
   // Steps outside every row may write a guard's variable before the printf that differs (a line between two loops, or
   // passes after the last event row): stop before the first of them (Relief's 22:29 P2 1 and 23:52 P2 3).
   const guards = table.columns.filter(column => column.guard && column.var).map(column => column.var);
@@ -331,6 +329,12 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
     for (let k = ended + 1; k < i; k++) if (guards.some(name => trace.steps[k].set?.[name])) return k;
     return i;
   };
+  // An extra row stops at the loop exit, looking back the same way (2565 Q3's passes after its last row); offered
+  // before any output stop, it wins a tie there. Its card names the exit check's line, not the line at the stop
+  // (Relief's 01:40 P2).
+  const extra = paper.findIndex((row, r) => r >= rounds.rows.length && written(row));
+  if (extra >= 0 && rounds.exit) offer(boxAt >= 0 ? boxAt : outputStop(rounds.exit.at), boxAt >= 0 ? { kind: 'box', extra: true } : { kind: 'extra', round: extra, line: trace.steps[rounds.exit.at].line });
+  if (boxAt >= 0) offer(boxAt, { kind: 'box' });
   const mine = lines(answer, spacing); let printed = '';
   trace.steps.forEach((step, i) => {
     if (step.kind !== 'out' || !answerIsPrinted) return;

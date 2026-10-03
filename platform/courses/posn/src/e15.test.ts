@@ -296,7 +296,7 @@ describe('E15 marking the paper: other loops’ boxes, end cells, missing and ex
   });
   it('a missing row stops where it starts; an extra row stops at the last loop’s FALSE check', () => {
     expect(paperLimit(trace, rounds, loopsTable, paper.slice(0, 5), right)).toEqual({ limit: rounds.rows[5].start, pause: { kind: 'missing', round: 5 } });
-    expect(paperLimit(trace, rounds, loopsTable, [...paper, ['3', '', '72']], right)).toEqual({ limit: checks(10, false)[0], pause: { kind: 'extra', round: 7 } });
+    expect(paperLimit(trace, rounds, loopsTable, [...paper, ['3', '', '72']], right)).toEqual({ limit: checks(10, false)[0], pause: { kind: 'extra', round: 7, line: 10 } });
   });
 });
 

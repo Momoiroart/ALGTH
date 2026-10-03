@@ -551,7 +551,7 @@ describe('batch 2: E2 sparse cells, E3 event rows, E5 printed line numbers and E
     expect(say(rounds.exit!.at)).toBe('Line 6: is x<=60? 61<=60 is false, so this loop ends.');
     // A 10th row (x = 63, past the loop's end) stops the replay at the for's false check, before line 6.
     const extra = paperLimit(trace, rounds, lesson.table, [...grid, ['63', '315']], '252');
-    expect(extra).toEqual({ limit: rounds.exit!.at, pause: { kind: 'extra', round: 9 } });
+    expect(extra).toEqual({ limit: rounds.exit!.at, pause: { kind: 'extra', round: 9, line: 6 } });
     expect(trace.steps[extra.limit].line).toBe(6);
   });
   it('E3 2560 Q9: two row checks make one row where both are true (x = 60), worded "line 11 or 13"', async () => {
@@ -758,6 +758,26 @@ describe('P3.1 stage 2: 2566 end-of-camp Q6 (E15 sequential loops)', () => {
     // A line that differs inside a row (line 16 in row 2) still stops at its own print.
     const print = trace.steps.findIndex((step, k) => k >= rounds.rows[1].start && step.kind === 'out' && step.line === 16);
     expect(paperLimit(trace, rounds, lesson.table, grid, want.map((line, k) => (k === 1 ? `${line}x` : line)).join('\n'))).toEqual({ limit: print, pause: { kind: 'output', line: 16 } });
+  });
+  it('2565 Q3: rows 1-6 and a row 7 the computer never makes keep the extra-row card, whatever the last line says (Relief 01:40 P2)', async () => {
+    const lesson = traceLessons.find(entry => entry.id === 'posn-2565-q3')!; const trace = await lesson.trace(); const memory = states(trace);
+    const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
+    const grid = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
+    const want = lines(trace.stdout); const paper = [...grid, ['26', '24', 'B', 'Z']];
+    const ctx = (locale: 'en' | 'th'): Ctx => ({ id: lesson.id, locale, t: copyFor(locale, lesson), lesson, trace, rounds, memory, code: lessonLines(lesson) });
+    // The exit (x = 26 on line 7) comes after x = 25's passes outside every row: the extra row stops before the first of
+    // them writes ch3 (3741), as an output stop does, and wins the tie with the last line's own stop.
+    expect([rounds.exit!.at, trace.steps[rounds.exit!.at].line]).toEqual([3861, 7]);
+    for (const answer of [want.join('\n'), [...want.slice(0, -1), 'Char = Y   Z'].join('\n'), want.slice(0, -1).join('\n')]) {
+      const found = paperLimit(trace, rounds, lesson.table, paper, answer);
+      expect(found).toEqual({ limit: 3741, pause: { kind: 'extra', round: 6, line: 7 } });
+      // The card names row 7 and the check on line 7, not line 12 where the replay stops.
+      const [en, th] = [diffText(ctx('en'), found.pause!, found.limit), diffText(ctx('th'), found.pause!, found.limit)];
+      expect([/\brow 7\b/.test(en), en.includes('check on line 7.'), en.includes('12')]).toEqual([true, true, false]);
+      expect([th.includes('แถวที่ 7'), th.includes('7'), th.includes('12')]).toEqual([true, true, false]);
+      // Hint 2 plays through the row before the slip, row 5 (the last round it may show), not only row 3.
+      expect(hintLimit(trace, rounds, lesson.table, { hints: 2, last: { answer, rows: paper.slice(lesson.table.example) } })).toBe(hintLimit(trace, rounds, lesson.table, { hints: 2, last: { answer, rows: grid.slice(lesson.table.example, 5) } }));
+    }
   });
 });
 
