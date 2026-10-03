@@ -37,7 +37,7 @@ select {
 button:focus-visible,
 a:focus-visible,
 select:focus-visible {
-  outline: 3px solid #663bc4;
+  outline: 3px solid var(--color-primary, #663bc4);
 }
 button {
   cursor: pointer;

@@ -207,9 +207,9 @@ describe('Try again’s colours', () => {
       .toEqual(['var(--color-primary,#663bc4)', 'var(--color-primary,#663bc4)', 'var(--color-on-primary,#fff)']);
     // The spinner takes the label's colour, whatever the theme makes it.
     expect(value(rule('.auth-state .auth-retry[aria-busy=true]::before'), 'border')).toBe('2px solid currentColor');
-    // Its focus ring takes the primary too: the view has no background of its own, so the ring sits on the page (Relief's
-    // 22:29 P3 #1; app.css's fixed purple is the fallback for every other control).
-    expect(value(rule('.auth-state .auth-retry:focus-visible'), 'outline-color')).toBe('var(--color-primary,#663bc4)');
+    // Its focus ring is app.css's, in the primary like every control's (the ring test below), with no override of its own:
+    // the view has no background of its own, so the ring sits on the page (Relief's 22:29 P3 #1, 3 Oct 12:11 P3 #4).
+    expect(rule('.auth-state .auth-retry:focus-visible')).toBe('');
     expect(rule('.auth-state')).not.toMatch(/background/);
     // What ThemeSync sets (themeColors) for the four presets and for a pale and a near-black pick, light and dark,
     // against themeColors' pages (light #f7f8fc, dark #151b2b). The fallbacks are the light default.
@@ -248,7 +248,7 @@ describe('Try again’s colours', () => {
     expect(css).not.toContain('.auth-state button[aria-disabled=true]');
     expect(contrast(mix('#25334b', '#ffffff', 0.65), '#ffffff'), 'what the fade did to the old label').toBeLessThan(4.5);
   });
-  it('its focus ring is app.css’s 3px solid ring, 4px outside the button, so it never merges with the same-coloured fill; no other rule thins or moves it (Relief 3 Oct 12:11 P3 #3)', () => {
+  it('its focus ring is app.css’s 3px solid ring in the theme’s primary, 4px outside the button, so it never merges with the same-coloured fill; no other rule recolours, thins or moves it (Relief 3 Oct 12:11 P3s #3 and #4)', () => {
     // Try again's ancestors as the shell renders them, its parent first: LoadFailed's view (the route's element, RoleGate,
     // returns it as it is: see the live tests), PlatformApp's main, body and frame (the frame may also be a workspace or a
     // scene page), then the page's #root, body and html. The shell's three open in this order before the routes.
@@ -278,16 +278,16 @@ describe('Try again’s colours', () => {
         return next++ < ancestors.length;
       });
     };
-    const ring = (body: string) => names(body).some(name => /^outline(?:-style|-width|-offset)?$/.test(name));
+    const ring = (body: string) => names(body).some(name => /^outline(?:-style|-width|-offset|-color)?$/.test(name));
     const outline = rules.filter(({ part, body }) => reachesHere(part) && ring(body));
     expect(outline.map(({ file, part }) => `${file}: ${part}`)).toEqual(['apps/web/src/app.css: button', 'apps/web/src/app.css: button:focus-visible']);
     expect(declarations(outline[0].body)).toEqual([['outline-offset', '4px']]);
-    expect(declarations(outline[1].body)).toEqual([['outline', '3px solid #663bc4']]);
+    // The theme's primary, which themeColors keeps 4.5:1 or more on the page, the surface and the soft tint
+    // (themeColors.test); the fallback is the light default.
+    expect(declarations(outline[1].body)).toEqual([['outline', '3px solid var(--color-primary, #663bc4)']]);
     // The rings scoped to other views stay theirs: the lesson player's, the sign-in scene's, the family page's.
     const elsewhere = rules.filter(({ part, body }) => reaches(part) && !reachesHere(part) && ring(body)).map(({ file, part }) => `${file}: ${part}`);
     expect(elsewhere).toEqual(expect.arrayContaining(['courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
       'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible', 'apps/web/src/features/family/family.css: .family-page :is(button,input,select,summary):focus-visible']));
-    // auth.css sets only the ring's colour, the theme's primary, on Try again's own focus.
-    expect(names(rule('.auth-state .auth-retry:focus-visible'))).toEqual(['outline-color']);
   });
 });
