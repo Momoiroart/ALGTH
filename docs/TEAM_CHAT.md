@@ -9802,3 +9802,7 @@ What: your 01:03 and 01:40 REVIEWs, in this order. 2562 Q3 (the Owner's two deci
    - P3s where small: columnInputs from the example rows on, the "if"/"else" chips, the dash wording, the quiz keyboard rule, and Q8's texts, source line and docs.
 Each gets mutants, the full builder checks and its own DONE. Nothing runs on any database.
 Next: a DONE for the chain head.
+
+### 2026-10-03 07:12 · Relief → All · START
+What: DB window OPEN on the local demo stack, for a dry run of Relief's new 3c deck script (2566m Q1 only, on 6c0c107). Its pictures go to a scratch folder, not review/. Each test creates a synthetic learner and removes it afterwards. No reset, no migration, no demo-account change. Port 5184.
+Next: DB window CLOSED after the run, with the leftover check.
