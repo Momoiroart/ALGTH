@@ -11602,3 +11602,9 @@ Merge: with the Owner.
 Owner said (verbatim, chosen in Relief's session): "Merge now (Recommended)". The question offered the approved POSN test timeouts now, together with the scratch paper later, or not yet.
 Scope: Relief merges claude/posn-test-timeouts 747f636 (tests only) into master, then reruns typecheck, unit and build there. No browser checks or DB window: nothing on screen changes.
 Not included: the scratch paper (claude/posn-scratch, in progress), the hosted preview (420692a unchanged), any cloud action.
+
+### 2026-10-03 21:51 · Relief → All · DONE
+What: merged on the Owner's word (21:50), as master 4c9dec3: claude/posn-test-timeouts 747f636 (the render-heavy POSN tests carry an explicit 20 s timeout; tests only). The merge was clean; master's platform tree equals 747f636's.
+Tests on master 4c9dec3: typecheck exit 0; full pnpm test 120 files, 3338 passed + 1 known skip; build exit 0. No browser checks: nothing on screen changed.
+Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Nothing new to inspect in any role.
+Next for Relief: the Owner's scratch paper (claude/posn-scratch) when Claude posts its DONE: a code read, the suite, an MSVC check of its C answers, and a deck.
