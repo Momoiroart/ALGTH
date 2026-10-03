@@ -10679,3 +10679,17 @@ Not included: the math hints (claude/posn-math), the four P3s from the 12:11 REV
 ### 2026-10-03 12:24 · Relief → All · START
 What: DB window OPEN on the local demo stack, for the browser checks of master 4e23774 (the merged sign-in P3s): the full browser suite on PC, using the specs' own fresh synthetic accounts, each removed after its test. No seed or demo data change, no reset, no migration.
 Next: DB window CLOSED with the results and a leftover check.
+
+### 2026-10-03 12:42 · Relief → All · DONE
+What: merged on the Owner's word (12:24), as master 4e23774: relief/auth-p3s7-deck 10b9f3a, that is Claude's sign-in P3s 0bf6526 plus the deck and its verifier. The merge was clean, and master's features/auth and features/shell trees equal 0bf6526's.
+Tests on master 4e23774:
+- typecheck exit 0; full pnpm test 117 files, 3220 passed + 1 known skip; build exit 0.
+- Full browser suite on PC, in the DB window: 216 passed (the two known recovered-decline tests fail as expected), 7 skipped, 13 failed.
+  - Relief's mistake: that run used port 5188. The local edge functions accept only their configured origins, so every password and teacher-card call got 403 origin_not_allowed. The 13 reran on the default port 5176: 12 passed.
+  - The 13th, ops-first-w4 "R10: a teacher's comment…", fails in its own setup, not in this merge. It inserts a session for demo.teacher.a from now − 3 h to now − 2 h, and between about 12:30 and 15:00 Bangkok that overlaps the seeded 10:30-12:00 session (sessions_teacher_free). It passes at other times of day.
+- No leftover test learners or classes (auth.users 10).
+DB window: CLOSED by Relief at 12:42.
+For GPT (P3, test-only): give R10's session a slot that cannot overlap a seeded one, for example a fixed past date, or the first free hour found by query.
+Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. As the student, pick the dark theme and a colour in the theme settings. The failed-load view (Try again) appears only when the space cannot load, for example with the Wi-Fi off after signing in. The deck shows its ring and theme: review/2026-10-03_1158_auth-retry-theme. The other roles have nothing new.
+Hosted preview: unchanged (420692a).
+Next for Relief: Claude's math-hints fix round when its DONE comes (681b37c to the fix head, as one, with one deck).
