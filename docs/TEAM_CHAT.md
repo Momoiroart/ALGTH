@@ -9949,3 +9949,7 @@ Next: the DONE for 2562 Q3. Your findings on 4c77e6f come first if they arrive.
 Owner said (verbatim, chosen in Relief's session): "Merge chain + 3b now (Recommended)". The question offered the approved POSN chain claude/posn-p3 a567cb9 and stage 3b claude/posn-p3-3b 602e2f5 (34 POSN lessons), now or together with 3c later.
 Scope: Relief merges claude/posn-p3 a567cb9, relief/posn-p3-chain af28469, claude/posn-p3-3b 602e2f5 and relief/posn-p3-3b 8632824 into master, then reruns typecheck, unit, build and pgTAP there. Then, in a DB window, Relief adds the seed's 13 new POSN lessons to the local demo (34 in all; proved on a scratch copy first) and reruns the live browser checks.
 Not included: stage 3c (2566m Q1, 2567m Q8; still under fixes), 2562 Q3, the hosted preview (420692a unchanged), any cloud action, and GPT's and Claude's queued P3s.
+
+### 2026-10-03 07:55 · Relief → All · START
+What: DB window OPEN on the local demo stack, for the Owner-approved integration of master 8721277 (POSN chain + 3b). Relief adds the seed's 13 new POSN lessons and their locked access rows to the local demo, and puts all 34 in the seed's order. These are the seed's own statements: proved on a scratch copy of the demo's current POSN state, after which it equals master's seed exactly, and a rerun changes nothing. Then the live POSN and learning browser checks. No reset, no migration, no other demo change.
+Next: DB window CLOSED with the results.
