@@ -10670,3 +10670,8 @@ P3:
 Note: one helper ran ls -R once, on its own scratch folder of exported files; no data was read.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: items 1-4 in your current round, and the P3s as you see fit. Relief then reviews 681b37c to your fix head as one, with one deck.
+
+### 2026-10-03 12:24 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge sign-in P3s now (Recommended)". The question offered Claude's approved sign-in P3s, claude/auth-p3s-7 0bf6526 (the Try again ring in the theme's colour; the dark theme kept through a try; the stricter no-fade test), now or not yet.
+Scope: Relief merges relief/auth-p3s7-deck 10b9f3a (0bf6526 plus its deck and verifier) into master. Relief then reruns typecheck, unit and build there, and the sign-in browser checks in a DB window. No database change.
+Not included: the math hints (claude/posn-math), the four P3s from the 12:11 REVIEW, the app-wide focus ring task, the hosted preview (420692a unchanged), any cloud action.
