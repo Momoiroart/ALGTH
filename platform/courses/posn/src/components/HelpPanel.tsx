@@ -30,6 +30,8 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintRounds, mine, worke
   ].join('\n') : '';
   // E17: the box's line with the box filled in (ctx.code shows □ there), as printed.
   const blank = lesson.blank; const filled = blank ? (ctx.code[blank.line - 1] ?? '').replace(BOX, blank.text).trim() : '';
+  // E21: each box's line with its box filled in, one under the other.
+  const boxes = answer?.kind === 'boxes' ? (lesson.boxes ?? []).map(box => (ctx.code[box.line - 1] ?? '').replace(BOX, box.text).trim()).join('\n') : '';
   // E20: the two printed grids and their product, each under its name (A, B, AB), from the run.
   const product = answer?.kind === 'product' ? (() => {
     const grids = productGrids(answer, trace);
@@ -62,6 +64,12 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintRounds, mine, worke
             <div className="trace-worked-screen">
               <p id={`${id}-worked-box`} className="trace-help">{fill(t.workedBoxLine, { n: blank.line })}</p>
               <pre className="trace-output" aria-labelledby={`${id}-worked-box`} translate="no" lang="en" dir="ltr">{filled}</pre>
+            </div>
+          )}
+          {boxes && (
+            <div className="trace-worked-screen">
+              <p id={`${id}-worked-boxes`} className="trace-help">{t.workedBoxes}</p>
+              <pre className="trace-output" aria-labelledby={`${id}-worked-boxes`} translate="no" lang="en" dir="ltr">{boxes}</pre>
             </div>
           )}
           {screen && (

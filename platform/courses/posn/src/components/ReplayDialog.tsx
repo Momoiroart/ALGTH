@@ -2,13 +2,15 @@
 // current gate (example, hints, the learner's own paper, or everything after a pass / Show one answer).
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronsRight, CircleCheck, CircleX, IterationCw, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from 'lucide-react';
+import { BOX } from '../box.ts';
+import { nameList } from '../copy.ts';
 import { loopJump, replayKey } from '../jumps.ts';
 import { checkLamp, narrate, roundOf } from '../narrate.ts';
 import { belowZero, fill, isCharVar, lines, literal, norm, rowLoop, seekTarget, show, type Reason } from '../trace-core.ts';
 import type { CValue, Worksheet } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
 import { ComputerTable } from './ComputerTable.tsx';
-import { Prose } from './Prose.tsx';
+import { Boxed, Prose } from './Prose.tsx';
 import { compilerName, type Ctx, type PlayerCopy } from './shared.ts';
 import { MEDIUM, useMedia, WIDE } from './useMedia.ts';
 
@@ -122,6 +124,9 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   const roundText = r >= 0 ? fill(t.roundNow, { round: r + 1, var: rowVar, value: literal(memory[rounds.rows[r].start][rowVar]) }) : '';
   const reasonText = at === gate.limit && gate.reason !== 'all' ? pauseReason(t, gate.reason) : at === total ? fill(t.ended, { output: lines(trace.stdout, lesson.spacing).join(' / ') }) : '';
   const sliderText = step ? fill(t.sliderText, { n: at, line: step.line, round: r >= 0 ? r + 1 : '–' }) : t.beforeStart;
+  // E21: the variables whose values the boxes hide until the answer is right or shown (box.ts maskBoxes), in the
+  // paper's order.
+  const hidden = (lesson.boxes ?? []).map(box => box.var).filter(name => trace.steps.some(item => item.set?.[name]?.t === 'hidden'));
 
   const quizMemory = stop ? memory[stop.at - 1] ?? {} : {};
   const quizValues: Record<string, string> = stop ? { ...Object.fromEntries(trace.vars.map(name => [name, show(quizMemory[name])])), before: show(quizMemory[stop.var]) } : {};
@@ -158,13 +163,16 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
                   <dt><code translate="no" lang="en" dir="ltr">{name}</code></dt>
                   <dd>
                     {!value || value.t === 'unset' ? <><span aria-hidden="true">?</span><span className="trace-sr">{t.noValue}</span></>
+                      // E21: a boxed variable's value, hidden until the answer is right, is drawn as the paper's box.
+                      : value.t === 'hidden' ? <Boxed text={BOX} locale={locale}/>
                       : isControl(value) ? <ControlChar t={t} code={value.v}/> : <span translate="no">{show(value)}</span>}
-                    {changed && old && old.t !== 'unset' && <small>{isControl(old) ? fillNode(t.was, 'old', <ControlChar t={t} code={old.v}/>) : fill(t.was, { old: show(old) })}</small>}
+                    {changed && old && old.t !== 'unset' && old.t !== 'hidden' && <small>{isControl(old) ? fillNode(t.was, 'old', <ControlChar t={t} code={old.v}/>) : fill(t.was, { old: show(old) })}</small>}
                   </dd>
                 </div>
               );
             })}
           </dl>
+          {hidden.length > 0 && <p className="trace-help"><Prose text={fill(t.hiddenNote, { names: nameList(locale, hidden) })}/></p>}
           {/* With "Finish this loop", the lamp and the button share one dock (sticky on a phone, so the button never
               covers the lamp that shows where it landed); without it the lamp stands alone, as before. */}
           {loop ? (

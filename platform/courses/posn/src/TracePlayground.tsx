@@ -17,7 +17,7 @@ import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, pointsText, type Ctx } from './components/shared.ts';
-import { boxed, boxStop } from './box.ts';
+import { boxed, boxStop, hidesBoxes, maskBoxes } from './box.ts';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { gridPartName, misprintNotes, traceCopy } from './copy.ts';
 import { answerChecks, answerFacts, partName } from './sets.ts';
@@ -69,7 +69,8 @@ function Loader(props: TracePlaygroundProps) {
 
 /**
  * Visible label of an answer check, in both languages (the evidence keeps both): a printed line, the line count, (E16)
- * a sets part, (E17) the box's value or the printed sum, (E19) a part about the printed grid, or (E20) a row of a product.
+ * a sets part, (E17) the box's value or the printed sum, (E19) a part about the printed grid, (E20) a row of a product,
+ * or (E21) a rule on the boxes.
  */
 export const checkLabel = (lesson: Pick<TraceLesson, 'answer'>, check: OutputCheck): Copy => {
   const answer = lesson.answer;
@@ -82,6 +83,8 @@ export const checkLabel = (lesson: Pick<TraceLesson, 'answer'>, check: OutputChe
     if (answer?.kind === 'grid' && check.part !== undefined) return fill(t.checkGrid, { name: gridPartName(locale, answer.parts[check.part]) });
     // E20: "Row 2 of AB is right".
     if (answer?.kind === 'product' && check.part !== undefined) return fill(t.checkProductRow, { n: check.part + 1, name: answer.name[locale] });
+    // E21: "The value for ch prints the first letter" (the check with a part), "The values for j and m make each next letter".
+    if (answer?.kind === 'boxes') return check.part !== undefined ? fill(t.checkBoxesFirst, { var: answer.first }) : fill(t.checkBoxesStep, { a: answer.step[0], b: answer.step[1] });
     return part ? fill(t.checkPart, { name: partName(part) }) : check.line ? fill(t.checkLine, { n: check.line }) : t.checkCount;
   };
   return { en: label('en'), th: label('th') };
@@ -97,11 +100,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // By printed line number (E5: a paper may number its code from 7 or 8).
   const code = useMemo(() => lessonLines(lesson), [lesson]);
   const rounds = useMemo(() => deriveRounds(trace, table, code), [trace, table, code]);
-  const memory = useMemo(() => states(trace), [trace]);
   const checks = useMemo(() => answerChecks(lesson, trace), [lesson, trace]);
   const facts = useMemo(() => ({ ...traceFacts(trace, rounds, table), ...answerFacts(lesson, trace) }), [trace, rounds, table, lesson]);
   const words = useMemo(() => lessonWords(lesson, trace, code), [code, trace, lesson]);
-  const ctx: Ctx = { id, locale, t, lesson, trace, rounds, memory, code };
   const learner = cleanName(props.learnerName);
 
   const [sheet, setSheet] = useState<Worksheet>(() => parseWorksheet(props.initialCode ?? lesson.starter, table));
@@ -136,6 +137,13 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
 
   const lastMarks = sheet.last ? checks.map(check => check.test(sheet.last!.answer)) : null;
   const passed = passedOnce || (!!lastMarks && lastMarks.every(Boolean));
+  // E21: until the answer is right or shown, the replay, its memory boxes and the computer's table show a box for every
+  // value a boxed variable holds (the Owner, 3 Oct: "Hide the box values"). The rounds, marks, facts and replay gates
+  // above come from the real run; the printed letters stay, since the question shows them.
+  const hide = hidesBoxes(lesson, { passed, revealed });
+  const shown = useMemo(() => (hide ? maskBoxes(lesson, trace) : trace), [hide, lesson, trace]);
+  const memory = useMemo(() => states(shown), [shown]);
+  const ctx: Ctx = { id, locale, t, lesson, trace: shown, rounds, memory, code };
   // E16/E17: a sets or number answer is not printed text, so printed text never pauses the paper replay (its 'out'
   // columns do); E17: nor does it play the step that gives the box's value away.
   const gateInput = { last: sheet.last, spacing: lesson.spacing, answerIsPrinted: !lesson.answer, boxAt };
@@ -243,6 +251,13 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             </div>
             {/* Prose: a prompt may name code or sets (2566m Q4's "set A"), which Thai shows as code. */}
             <h2 id={`${id}-question`}>{lesson.number}. <Prose text={lesson.prompt[locale]}/> ({points})</h2>
+            {/* E21: the output the question gives, as the compiled program prints it. */}
+            {lesson.answer?.kind === 'boxes' && (
+              <figure className="trace-goal">
+                <figcaption>{t.goalTitle}</figcaption>
+                <pre className="trace-output" translate="no" lang="en" dir="ltr">{trace.stdout.replace(/\n$/, '')}</pre>
+              </figure>
+            )}
             <p className="trace-instruction">{t.instruction}</p>
           </header>
           <div className="trace-code">

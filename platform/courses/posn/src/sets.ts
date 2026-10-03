@@ -2,10 +2,10 @@
 // React, no DOM. Every set comes from the compiled run (the 'out' steps of a printed line), never typed by hand.
 // The answer box's marks for every answer kind live here too (answerChecks, answerFacts); E17's number answers are
 // read in box.ts.
-import { numberAnswer, numberFacts, readNumber } from './box.ts';
+import { boxesRule, numberAnswer, numberFacts, readBoxNumber, readChar, readNumber } from './box.ts';
 import { gridValue, matrixCells, printedGrid, productOf, readCell } from './grid.ts';
 import { outputChecks, type OutputCheck } from './trace-core.ts';
-import type { CompiledTrace, SetsAnswer, TraceLesson } from './types.ts';
+import type { BoxesAnswer, CompiledTrace, SetsAnswer, TraceLesson } from './types.ts';
 
 /** A set of characters, kept sorted by character code so two equal sets read the same. */
 export type CharSet = readonly string[];
@@ -98,9 +98,19 @@ export const partName = (part: SetsAnswer['parts'][number]) => (part.label ? `${
  * the printed grid. A product answer (E20): one check per row of the product, `${id}:r`, true when every box in that
  * row reads as its number. The ids are the seed's check_ids every way.
  */
-export function answerChecks(lesson: Pick<TraceLesson, 'id' | 'spacing' | 'answer' | 'blank'>, trace: CompiledTrace): OutputCheck[] {
+export function answerChecks(lesson: Pick<TraceLesson, 'id' | 'spacing' | 'answer' | 'blank' | 'boxes'>, trace: CompiledTrace): OutputCheck[] {
   const answer = lesson.answer;
   if (!answer) return outputChecks(lesson.id, trace.stdout, lesson.spacing);
+  // E21: two rules on the boxes, read from the run (box.ts boxesRule): the first box makes the first letter, and two
+  // boxes' difference makes the step. Each box is one line of the answer, in the order of lesson.boxes.
+  if (answer.kind === 'boxes') {
+    const rule = boxesRule(answer, trace); const names = (lesson.boxes ?? []).map(box => box.var);
+    const part = (text: string, name: string) => answerParts(text, names.length)[names.indexOf(name)];
+    return [
+      { id: `${lesson.id}:0`, line: null, part: names.indexOf(answer.first), test: (text: string) => readChar(part(text, answer.first)) === rule.first.charCodeAt(0) },
+      { id: `${lesson.id}:1`, line: null, test: (text: string) => boxesDifference(lesson, answer, text) === rule.step },
+    ];
+  }
   if (answer.kind === 'product') {
     const want = productOf(answer, trace); const columns = want[0]?.length ?? 0;
     return want.map((row, r) => ({
@@ -130,14 +140,40 @@ export function answerChecks(lesson: Pick<TraceLesson, 'id' | 'spacing' | 'answe
   }));
 }
 
+/** E21: what the learner's boxes of answer.step make, a − b; null when either box is not a whole number. */
+export function boxesDifference(lesson: Pick<TraceLesson, 'boxes'>, answer: BoxesAnswer, text: string): number | null {
+  const names = (lesson.boxes ?? []).map(box => box.var); const parts = answerParts(text, names.length);
+  const [a, b] = answer.step.map(name => readBoxNumber(parts[names.indexOf(name)]));
+  return a === null || b === null ? null : a - b;
+}
+/**
+ * E21: a difference that is not the step but wraps around to it at 256, as a char does with MSVC (j − m = 257 prints
+ * the same triangle): its value, for the card's note; null otherwise. It is not right all the same (the Owner, 3 Oct).
+ */
+export function boxesWrap(lesson: Pick<TraceLesson, 'answer' | 'boxes'>, trace: CompiledTrace, text: string): number | null {
+  const answer = lesson.answer;
+  if (answer?.kind !== 'boxes') return null;
+  const step = boxesRule(answer, trace).step; const value = boxesDifference(lesson, answer, text);
+  return value !== null && value !== step && (((value - step) % 256) + 256) % 256 === 0 ? value : null;
+}
+
 /**
  * Worked-answer and recap values: for a sets lesson {setA}, {setB} … (each named set) and {part1}, {part2} … (each
  * part's set), written as {G, L, V}; with a box or a number answer (E17) {box}, {numbers} and {numberSum} (numberFacts);
  * for a grid answer (E19) {part1}, {part2} … (each part's value); for a product answer (E20) {row1}, {row2} … (each row
  * of the product, its numbers one space apart). Empty for a printed answer.
  */
-export function answerFacts(lesson: Pick<TraceLesson, 'answer' | 'blank'>, trace: CompiledTrace): Record<string, string> {
+export function answerFacts(lesson: Pick<TraceLesson, 'answer' | 'blank' | 'boxes'>, trace: CompiledTrace): Record<string, string> {
   const answer = lesson.answer;
+  // E21: {first} (the first letter), {code} (its code), {step}, and {box1}, {box2} … (the run's own box values, as the
+  // code writes them, without the semicolon the box covers).
+  if (answer?.kind === 'boxes') {
+    const rule = boxesRule(answer, trace);
+    return {
+      first: rule.first, code: String(rule.first.charCodeAt(0)), step: String(rule.step),
+      ...Object.fromEntries((lesson.boxes ?? []).map((box, k) => [`box${k + 1}`, box.text.replace(/\s*;$/, '')])),
+    };
+  }
   if (answer?.kind === 'product') return Object.fromEntries(productOf(answer, trace).map((row, r) => [`row${r + 1}`, row.join(' ')]));
   if (answer?.kind === 'grid') {
     const grid = printedGrid(trace);

@@ -171,7 +171,7 @@ const q7Table: TraceTable = {
 };
 
 export const posn2567mq7: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q7', module: 'posn-nested-loops', order: 28, time: 20,
+  format: 'trace', id: 'posn-2567m-q7', module: 'posn-nested-loops', order: 29, time: 20,
   title: c('POSN 2567 practice paper (unofficial) · Question 7: find the output', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2567m, number: 7, points: 2,
   // TH = the paper's words ("ถ้าหากรันโปรแกรมต่อไปนี้ (2 คะแนน)" … "ผลการรันโปรแกรม คือ", then the answer line "sum ……").
@@ -678,7 +678,7 @@ const q8Table: TraceTable = {
 };
 
 export const posn2567mq8: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q8', module: 'posn-nested-loops', order: 35, time: 25,
+  format: 'trace', id: 'posn-2567m-q8', module: 'posn-nested-loops', order: 36, time: 25,
   title: c('POSN 2567 practice paper (unofficial) · Question 8: the inner loop’s bound in the box', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 8: ขอบเขตของลูปในในกรอบสี่เหลี่ยม'),
   paper: theory2567m, number: 8, points: 2,
   // TH = the paper's words ("จากโปรแกรมต่อไปนี้ (2 คะแนน)" … "ค่าในกรอบสี่เหลี่ยมบรรทัดที่ 12 ควรมีค่าเป็นเท่าใด ผลลัพธ์การรันจึงเป็น
@@ -794,7 +794,7 @@ const q9Table: TraceTable = {
 };
 
 export const posn2567mq9: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q9', module: 'posn-nested-loops', order: 29, time: 20,
+  format: 'trace', id: 'posn-2567m-q9', module: 'posn-nested-loops', order: 30, time: 20,
   title: c('POSN 2567 practice paper (unofficial) · Question 9: the determinant of the printed matrix', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 9: ดีเทอร์มิแนนต์ของเมทริกซ์ที่พิมพ์ออกมา'),
   paper: theory2567m, number: 9, points: 3,
   // TH = the paper's words ("เมื่อรันโปรแกรมต่อไปนี้ (3 คะแนน)" … "อยากทราบว่าค่าดีเทอร์มิแนนต์ของเมทริกซ์นี้มีค่าเท่ากับเท่าไร");
@@ -908,7 +908,7 @@ const q5Table: TraceTable = {
 };
 
 export const posn2567mq5: TraceLesson = {
-  format: 'trace', id: 'posn-2567m-q5', module: 'posn-nested-loops', order: 27, time: 20,
+  format: 'trace', id: 'posn-2567m-q5', module: 'posn-nested-loops', order: 28, time: 20,
   title: c('POSN 2567 practice paper (unofficial) · Question 5: the square of letters', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 5: กลุ่มตัวอักษรสี่เหลี่ยม'),
   paper: theory2567m, number: 5, points: 2,
   // TH = the paper's words ("ถ้าหากให้โปรแกรมต่อไปนี้ทำงาน (2 คะแนน)" … "กลุ่มตัวอักษรนี้มีตัว D อยู่กี่ตัว ……"); EN = our translation.

@@ -149,9 +149,9 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | Items, each counted once | 116 |
 | Left out by an Owner decision | 9 |
 | Items to teach | 107 |
-| Shipped items | 40 |
-| Shipped lessons (a question with parts is one lesson) | 36 |
-| To do | 67 |
+| Shipped items | 41 |
+| Shipped lessons (a question with parts is one lesson) | 37 |
+| To do | 66 |
 | Waiting for a decision | 0 |
 
 ### Items by kind
@@ -160,7 +160,7 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 |---|---|---|---|---|---|---|
 | trace | trace-player | 54 | 26 | 28 | 0 | 9 |
 | trace-answer | trace-player | 11 | 11 | 0 | 0 | 0 |
-| find-missing | trace-player | 4 | 3 | 1 | 0 | 0 |
+| find-missing | trace-player | 4 | 4 | 0 | 0 | 0 |
 | write-program | program-judge | 31 | 0 | 31 | 0 | 0 |
 | program-answer | answer-page | 1 | 0 | 1 | 0 | 0 |
 | puzzle | answer-page | 6 | 0 | 6 | 0 | 0 |
@@ -173,7 +173,7 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | 2. Operators and expressions | 3 | 1 | 2 | 0 | 0 | 3 | 0 | 0 |
 | 3. if/else | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
 | 4. Loops | 26 | 18 | 8 | 0 | 18 | 8 | 0 | 1 |
-| 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 21 | 6 | 0 | 0 |
+| 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 22 | 5 | 0 | 0 |
 | 6. Arrays and strings | 35 | 19 | 16 | 0 | 1 | 34 | 0 | 7 |
 | 7. Functions | 8 | 8 | 0 | 0 | 0 | 8 | 0 | 1 |
 | 8. Reusable code and modules | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -258,7 +258,7 @@ Read code:
 | 2 | theory2564-q3 | trace | 2 | shipped: posn-2564-q3 | letter-grid | Nested loops print a 5x4 grid of letters, where each letter is a base letter offset by the sum of row and column. |
 | 3 | theory2565-q9 | trace | 2 | shipped: posn-2565-q9 |  | Nested loops add both counters to a sum whenever one is a multiple of three and the other a multiple of forty-one. |
 | 4 | theory2561-q5 | trace | 3 | shipped: posn-2561-q5 |  | Two nested loops compute a sum and print values or triples when two different modulo conditions on the loop variables hold. |
-| 5 | theory2562-q3 | find-missing | 3 | todo |  | Choose a starting character and two integers so a nested loop printing a growing triangle of consecutive letters produces the shown pattern. |
+| 5 | theory2562-q3 | find-missing | 3 | shipped: posn-2562-q3 |  | Choose a starting character and two integers so a nested loop printing a growing triangle of consecutive letters produces the shown pattern. |
 | 6 | theory2562-q8 | trace | 3 | shipped: posn-2562-q8 |  | Two nested loops with different steps, one counting down, count pairs whose remainders mod six agree; print the count. |
 | 7 | theory2563-q2 | trace | 3 | shipped: posn-2563-q2 | letter-rows | Nested loops print a 6x6 grid of post-incremented letters, resetting the starting letter after each row from the loop counters. |
 | 8 | theory2564-q4 | trace | 3 | shipped: posn-2564-q4 | letter-grid | Like the previous grid, but each letter is shifted up or down by one depending on the parity of row plus column. |
@@ -432,7 +432,7 @@ Camp 1/2562 theory paper. The cover lists 8 questions (30 marks) and 3 hours (09
 |---|---|---|---|---|---|---|---|
 | theory2562-q1 | 2 | 4 | trace | output | 7 | 2 | todo |
 | theory2562-q2 | 3 | 4 | trace | output | 4 | 1 | shipped: posn-2562-q2 |
-| theory2562-q3 | 4 | 6 | find-missing | values | 5 | 3 | todo |
+| theory2562-q3 | 4 | 6 | find-missing | values | 5 | 3 | shipped: posn-2562-q3 |
 | theory2562-q4 | 5 | 5 | trace | output | 6 | 5 | excluded |
 | theory2562-q5 | 6 | 2 | trace | output | 6 | 2 | todo |
 | theory2562-q6 | 7 | 4 | trace | output | 7 | 3 | todo |
@@ -675,7 +675,7 @@ Pages 16-21 of posncom66.pdf: the practical paper, 5 tasks; no marks or time are
 | theory2561-q6 | todo | The only paper question that needs a struct; an unused char is a distractor. |
 | theory2561-q7 | todo | Shares the helper template of Q2; a local int shadows the global array. |
 | theory2562-q1 | todo | The local x in f_x hides the global x, and the loop's sum is never printed (distractors). |
-| theory2562-q3 | todo | Many answers are right (only the difference of the two integers matters), so it needs a rule-based check, not one key. |
+| theory2562-q3 | shipped | Many answers are right (only the difference of the two integers matters), so two rules read from the run mark it: the first letter, and the step. A pair that is right only because a char wraps around at 256 is not yet, with a note, and the replay hides the three values until the answer is right or shown (Owner, 3 Oct). |
 | theory2562-q4 | excluded | Undefined behaviour, twice: before the loop the pointer is set one element before the start of an array, and the loop compares one element past the end of a string. The printed output stays the same in practice, but it is formally undefined. Left out of the graded course (Owner, 2 Oct). |
 | theory2562-q6 | todo | The helper increments its pointer parameters locally, which has no effect outside (a trap). |
 | theory2563-q1 | todo | No loop or if: the only paper trace for the operators module. |

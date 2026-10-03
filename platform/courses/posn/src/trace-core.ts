@@ -29,9 +29,9 @@ export interface Band { start: number; value: string }
 /** bands: only with table.outer, one per TRUE check of it (a band may hold no rows, e.g. with event rows). */
 export interface Rounds { rows: Round[]; exit: { at: number; value: string } | null; bands?: Band[] }
 
-/** How a learner would write a value: digits for ints, the letter for chars, "?" while unset. */
+/** How a learner would write a value: digits for ints, the letter for chars, "?" while unset, □ while hidden (E21). */
 export const show = (value: CValue | undefined): string =>
-  !value || value.t === 'unset' ? '?' : value.t === 'char' ? String.fromCharCode(value.v) : String(value.v);
+  !value || value.t === 'unset' ? '?' : value.t === 'hidden' ? '□' : value.t === 'char' ? String.fromCharCode(value.v) : String(value.v);
 /** A value as C writes it inside code and sentences: a char as a C literal ('A', '['), anything else as show(). */
 export const literal = (value: CValue | undefined): string => (value?.t === 'char' ? `'${show(value)}'` : show(value));
 /** A letter the learner wrote (already read by norm), quoted like C when its column holds a char: I -> 'I'. */

@@ -1,0 +1,238 @@
+// E21 several boxes that set variables, and a boxes answer, on the lesson that has them: 2562 Q3 (theory2562.pdf page
+// 4). The paper gives the output (B to V in a triangle) and prints a box over the value lines 6-8 give ch, m and j. Two
+// rules read from the compiled run mark the answer: the first letter, and the step j - m (the Owner, 3 Oct: "j − m = 1
+// only"; a pair that is right only because a char wraps around at 256 is not yet, with a note). Until the answer is right
+// or shown, the replay hides the three values ("Hide the box values"). Every value below comes from the compiled run.
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { BOX, boxed, boxesRule, boxProblems, hidesBoxes, maskBoxes, readBoxNumber, readChar } from './box.ts';
+import { lessonWords, ProseContext } from './components/Prose.tsx';
+import { ReplayDialog } from './components/ReplayDialog.tsx';
+import { copyFor, type Ctx } from './components/shared.ts';
+import { nameList, narrationCopy, traceCopy } from './copy.ts';
+import { traceLessons } from './lessons.ts';
+import { narrate } from './narrate.ts';
+import { answerChecks, answerFacts, boxesDifference, boxesWrap } from './sets.ts';
+import { checkLabel, TracePlayground } from './TracePlayground.tsx';
+import { deriveRounds, fill, hlText, lessonLines, serializeWorksheet, states, type Reason } from './trace-core.ts';
+import type { BoxesAnswer, Locale, TraceLesson, Worksheet } from './types.ts';
+
+const lesson = traceLessons.find(entry => entry.id === 'posn-2562-q3')!;
+const trace = await lesson.trace();
+const answer = lesson.answer as BoxesAnswer;
+const n = trace.steps.length;
+const BOXED = ['ch', 'm', 'j'];
+/** The player's view: the boxed lesson and trace (box.ts boxed), its rounds from the real run, as TracePlayground's Sheet. */
+const shown = boxed(lesson, trace);
+const code = lessonLines(shown.lesson);
+const rounds = deriveRounds(shown.trace, shown.lesson.table, code);
+const masked = maskBoxes(shown.lesson, shown.trace);
+const ctxOf = (locale: Locale, hide = true): Ctx => {
+  const view = hide ? masked : shown.trace;
+  return { id: lesson.id, locale, t: copyFor(locale, shown.lesson), lesson: shown.lesson, trace: view, rounds, memory: states(view), code };
+};
+const renderReplay = (ctx: Ctx, at: number) => renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: ctx.locale, words: lessonWords(ctx.lesson, ctx.trace, ctx.code), learner: '' } }, createElement(ReplayDialog, {
+  ctx, gate: { limit: n, reason: 'all' as Reason }, start: at, open: false, trap: 'ok', mine: [], flag: null,
+  onTrap: () => undefined, onWatched: () => undefined, onClose: () => undefined,
+})));
+/** The page's text with tags dropped and entities read (&lt; -> <). */
+const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
+/** Visible prose with code and every translate="no" part dropped, as a Thai reader who does not read code sees it (lessons.test). */
+const prose = (html: string) => html
+  .replace(/<(ol|textarea|output|code|span|pre|strong)\b[^>]*translate="no"[^>]*>[\s\S]*?<\/\1>/g, ' ')
+  .replace(/<code\b[^>]*>[\s\S]*?<\/code>/g, ' ')
+  .replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;|&#x?[0-9a-f]+;/gi, ' ');
+const render = (extra: Record<string, unknown> = {}) =>
+  renderToStaticMarkup(createElement(TracePlayground, { lesson, locale: 'en', trace, ...extra } as Parameters<typeof TracePlayground>[0]));
+const handIn = (written: string, locale: Locale = 'en', extra: Record<string, unknown> = {}) => {
+  const sheet: Worksheet = { v: 1, answer: written, rows: [], last: { answer: written, rows: [] }, trap: '', watched: false };
+  return render({ locale, initialAttempts: 1, initialCode: serializeWorksheet(sheet), ...extra });
+};
+const memoryBox = (html: string, name: string) => new RegExp(`<dt><code[^>]*>${name}</code></dt><dd>([\\s\\S]*?)</dd>`).exec(html)?.[1] ?? '';
+
+describe('2562 Q3: the boxes and the rules come from the compiled run', () => {
+  it('line 13 prints B to V, one letter a pass, each one more than the one before: the first letter B and the step 1', () => {
+    expect(trace.stdout).toBe(' B\n C D\n E F G\n H I J K\n L M N O P\n Q R S T U V\n');
+    expect(boxesRule(answer, trace)).toEqual({ first: 'B', step: 1 });
+    expect(answerFacts(lesson, trace)).toEqual({ first: 'B', code: '66', step: '1', box1: "'B'", box2: '0', box3: '1' });
+    expect(boxProblems(lesson, trace)).toEqual([]);
+  });
+  it('the code shows a box on lines 6, 7 and 8 in place of each value and its semicolon, and every step there points at it', () => {
+    expect(code.slice(5, 8)).toEqual([`     char ch = ${BOX}`, `     m = ${BOX}`, `     j = ${BOX}`]);
+    expect([1, 2, 3].map(i => hlText(code, shown.trace.steps[i]))).toEqual([`char ch = ${BOX}`, `m = ${BOX}`, `j = ${BOX}`]);
+    expect(shown.lesson.code).not.toMatch(/'B'|= 0;|= 1;/);
+  });
+  it('boxesRule refuses a line that prints no single letters, or letters that do not step evenly', () => {
+    expect(() => boxesRule({ line: 16 }, trace)).toThrow('line 16 does not print one letter at a time');
+    const lastPrint = trace.steps.map(step => step.line).lastIndexOf(13);
+    const uneven = { ...trace, steps: trace.steps.map((step, i) => (i === lastPrint ? { ...step, out: ' Z' } : step)) };
+    expect(() => boxesRule(answer, uneven)).toThrow('the letters line 13 prints do not step evenly');
+  });
+});
+
+describe('2562 Q3: marking (the Owner, 3 Oct: "j − m = 1 only")', () => {
+  const marks = (written: string) => answerChecks(lesson, trace).map(check => check.test(written));
+  it('two checks, the seed’s check ids: the first letter (on the box for ch) and the step', () => {
+    expect(answerChecks(lesson, trace).map(check => [check.id, check.part])).toEqual([['posn-2562-q3:0', 0], ['posn-2562-q3:1', undefined]]);
+  });
+  it('the first box reads a letter with or without quotes (straight or curly), or its code, a semicolon after it not counting', () => {
+    // A quote is only a frame, like the sets reader's: a stray one does not count either.
+    for (const first of ["'B'", 'B', '‘B’', '66', "'B';", ' B ', '66;', "'B"]) expect(marks(`${first}\n0\n1`), first).toEqual([true, true]);
+    for (const first of ["'A'", 'b', "'b'", '65', 'BB', '', '-']) expect(marks(`${first}\n0\n1`)[0], first).toBe(false);
+    expect([readChar("'B';"), readChar('‘B’'), readChar('66'), readChar(''), readChar("'BB'"), readChar('6 6')]).toEqual([66, 66, 66, null, null, null]);
+  });
+  it('any pair with j − m = 1 is right, below 0 too and with a typographic minus; the difference must be exactly the step', () => {
+    for (const [m, j] of [['0', '1'], ['5', '6'], ['-1', '0'], ['−1', '0'], ['0;', '1;'], ['99', '100'], ['+0', '+1']]) expect(marks(`'B'\n${m}\n${j}`), `${m} ${j}`).toEqual([true, true]);
+    for (const [m, j] of [['1', '0'], ['0', '2'], ['0', '0'], ['0', '257'], ['300', '45'], ['0', ''], ['', '1'], ['0', 'x'], ['0', '1.0']]) expect(marks(`'B'\n${m}\n${j}`)[1], `${m} ${j}`).toBe(false);
+    expect([readBoxNumber('0;'), readBoxNumber('−1'), readBoxNumber('1.0'), readBoxNumber(' 7 ')]).toEqual([0, -1, null, 7]);
+    expect(boxesDifference(lesson, answer, "'B'\n0\n257")).toBe(257);
+    expect(boxesDifference(lesson, answer, "'B'\n0\nx")).toBeNull();
+  });
+  it('the boxes are read in the order of lesson.boxes (ch, m, j): j − m, not m − j', () => {
+    expect(lesson.boxes!.map(box => box.var)).toEqual(BOXED);
+    expect(marks("'B'\n1\n0")).toEqual([true, false]);
+  });
+  it('a difference that is right only because ch wraps around at 256 (257, -255, 513) gets the note; any other wrong one does not', () => {
+    expect(['0\n257', '300\n45', '0\n513', '0\n1', '0\n2', '1\n0', '0\nx', '0\n129'].map(pair => boxesWrap(lesson, trace, `'B'\n${pair}`))).toEqual([257, -255, 513, null, null, null, null, null]);
+    expect(boxesWrap({ ...lesson, answer: undefined }, trace, "'B'\n0\n257")).toBeNull();
+  });
+  it('the check labels, in both languages', () => {
+    const labels = answerChecks(lesson, trace).map(check => checkLabel(lesson, check));
+    expect(labels).toEqual([
+      { en: 'The value for ch prints the first letter', th: 'ค่าของ ch ทำให้พิมพ์ตัวอักษรตัวแรกได้ถูกต้อง' },
+      { en: 'The values for j and m make each next letter', th: 'ค่าของ j และ m ทำให้ได้ตัวอักษรตัวถัดไปถูกต้องทุกตัว' },
+    ]);
+  });
+});
+
+describe('2562 Q3: the answer box, the card and the worked answer', () => {
+  it('the question’s output is drawn under the prompt, from the run, as the program prints it', () => {
+    const html = render();
+    expect(html).toContain(`<figure class="trace-goal"><figcaption>${traceCopy.en.goalTitle}</figcaption><pre class="trace-output" translate="no" lang="en" dir="ltr">${trace.stdout.replace(/\n$/, '')}</pre></figure>`);
+    expect(render({ locale: 'th' })).toContain(`<figcaption>${traceCopy.th.goalTitle}</figcaption>`);
+  });
+  it('one input per box, labelled like the paper’s answer lines; the char’s box starts a phone in capitals; every box takes the text keyboard', () => {
+    const html = render();
+    expect(html).toContain(`<legend>${traceCopy.en.answerLabelBoxes}</legend>`);
+    const inputs = ['posn-2562-q3-answer', 'posn-2562-q3-answer-1', 'posn-2562-q3-answer-2'].map(id => html.match(new RegExp(`<input id="${id}"[^>]*>`))?.[0] ?? '');
+    expect(inputs.map(input => input.includes('autoCapitalize="characters"'))).toEqual([true, false, false]);
+    for (const input of inputs) expect(input).toContain('inputMode="text"');
+    expect([...html.matchAll(/<label for="posn-2562-q3-answer(?:-\d)?"><code translate="no" lang="en" dir="ltr">(\w+)<\/code> =<\/label>/g)].map(match => match[1])).toEqual(BOXED);
+    expect(text(html)).toContain('6 points when your values make the program print the output shown. More than one set of values does that, and each one is right.');
+  });
+  it('the card echoes each box after its variable, and a wrap-around difference gets its note (EN and TH), never a right one', () => {
+    const wrapped = handIn("'B'\n0\n257");
+    expect(text(wrapped.match(/<pre class="trace-echo"[^>]*>[\s\S]*?<\/pre>/)?.[0] ?? '')).toBe("ch = 'B'\nm = 0\nj = 257");
+    expect(text(wrapped)).toContain('Your boxes make j − m = 257. ch holds only 256 values, so on this compiler it wraps around and 257 happens to print the same letters.');
+    expect(text(wrapped)).toContain('The values for j and m make each next letter: not yet');
+    const th = handIn("'B'\n0\n257", 'th');
+    expect(text(th)).toContain('ค่าที่เติมทำให้ j - m = 257 แต่ ch เก็บค่าได้แค่ 256 ค่า');
+    expect((prose(th).match(/[A-Za-z]+/g) ?? []).filter(word => !['MSVC', 'theory', 'pdf', 'Microsoft', 'C', 'XP'].includes(word))).toEqual([]);
+    for (const written of ["'B'\n0\n2", "'B'\n0\n1", "'B'\n1\n0"]) expect(handIn(written)).not.toContain('trace-wrap');
+    expect(text(handIn("'B'\n\n1"))).toContain("ch = 'B'\nm = —\nj = 1");
+  });
+  it('the worked answer fills each box in its line (EN and TH)', () => {
+    for (const locale of ['en', 'th'] as const) {
+      const html = render({ locale, initialHints: 2, initialAnswerRevealed: true });
+      expect(html).toContain(`<p id="posn-2562-q3-worked-boxes" class="trace-help">${traceCopy[locale].workedBoxes}</p>`);
+      expect(text(html)).toContain("char ch = 'B';\nm = 0;\nj = 1;");
+    }
+    // {first} is the first letter (answerFacts), not the loop's first value (traceFacts): the answer's facts come last.
+    const worked = text(render({ initialHints: 2, initialAnswerRevealed: true }));
+    expect(worked).toContain("so the first letter on the screen, B, is the value ch starts with: char ch = 'B';. A char holds its letter’s code (B is 66), so 66 works too.");
+    expect(worked).toContain('So j − m must be 1: m = 0 and j = 1 works, and so does any other pair with the same difference.');
+  });
+});
+
+describe('2562 Q3: the replay hides ch, m and j until the answer is right or shown (the Owner, 3 Oct)', () => {
+  it('the player hides them for a lesson with boxes, before a pass or Show one answer only', () => {
+    expect(hidesBoxes(lesson, { passed: false, revealed: false })).toBe(true);
+    expect(hidesBoxes(lesson, { passed: true, revealed: false })).toBe(false);
+    expect(hidesBoxes(lesson, { passed: false, revealed: true })).toBe(false);
+    expect(hidesBoxes(traceLessons.find(entry => entry.id === 'posn-2567m-q8')!, { passed: false, revealed: false })).toBe(false);
+  });
+  it('the masked run: every value of ch, m and j is hidden; everything else, the prints too, is the run’s own', () => {
+    const memory = states(masked); const real = states(shown.trace);
+    expect(masked.steps.length).toBe(n);
+    expect(masked.stdout).toBe(trace.stdout);
+    masked.steps.forEach((step, i) => {
+      const touched = Object.keys(step.set ?? {}).some(name => BOXED.includes(name));
+      if (!touched) expect(step).toBe(shown.trace.steps[i]);
+      for (const name of trace.vars) {
+        if (BOXED.includes(name)) expect(memory[i][name]?.t ?? 'unset', `${name} at ${i}`).toMatch(/^(?:unset|hidden)$/);
+        else expect(memory[i][name]).toEqual(real[i][name]);
+      }
+    });
+    expect([memory[0].ch, memory[1].ch, memory[2].m, memory[3].j, memory[n - 1].ch]).toEqual([undefined, { t: 'hidden' }, { t: 'hidden' }, { t: 'hidden' }, { t: 'hidden' }]);
+    expect(maskBoxes(traceLessons.find(entry => entry.id === 'posn-2567m-q8')!, trace)).toBe(trace);
+  });
+  it('the narration never says their values: a step that sets one says it is hidden (EN and TH)', () => {
+    const memory = states(masked);
+    for (const locale of ['en', 'th'] as const) {
+      const say = (i: number) => narrate(shown.lesson, masked, rounds, i, locale, memory);
+      const sentences = masked.steps.map((_, i) => say(i));
+      for (const [i, step] of masked.steps.entries()) {
+        const name = Object.keys(step.set ?? {}).find(key => BOXED.includes(key));
+        if (!name || step.kind === 'decl') continue;
+        expect(sentences[i]).toBe(fill(narrationCopy[locale].hidden, { line: step.line, hl: hlText(code, step).replace(/;\s*$/, ''), var: name }));
+      }
+      // No char literal and, past the line number, no number in a sentence about a boxed variable.
+      for (const sentence of sentences) expect(sentence).not.toMatch(/'[A-Za-z]'/);
+      for (const i of [1, 2, 3, 9]) expect(sentences[i].replace(/^(?:Line|บรรทัด) \d+: /, '')).not.toMatch(/\d/);
+    }
+    expect(narrate(shown.lesson, masked, rounds, 2, 'en', states(masked))).toBe(`Line 7: m = ${BOX} changes m. Like the boxes, its value stays hidden until your answer is right or shown.`);
+    expect(narrate(shown.lesson, masked, rounds, 9, 'en', states(masked))).toBe('Line 14: ch = ch+(j-m) changes ch. Like the boxes, its value stays hidden until your answer is right or shown.');
+    // Unmasked (after a pass), the same steps say the values, as in every other lesson.
+    expect(narrate(shown.lesson, shown.trace, rounds, 2, 'en', states(shown.trace))).toBe(`Line 7: m = ${BOX} puts 0 in m.`);
+    expect(narrate(shown.lesson, shown.trace, rounds, 9, 'en', states(shown.trace))).toBe("Line 14: ch = 'B'+(1-0) = 'C'.");
+  });
+  it('at every step of the replay, the memory boxes for ch, m and j show the paper’s box (or no value yet), never a value', () => {
+    const ctx = ctxOf('en');
+    for (let at = 0; at <= n; at += 1) {
+      const html = renderReplay(ctx, at);
+      for (const name of BOXED) {
+        const box = memoryBox(html, name);
+        expect(box, `${name} at ${at}`).not.toContain('<span translate="no">');
+        expect(box, `${name} at ${at}`).not.toContain('<small>');
+        if (at > { ch: 1, m: 2, j: 3 }[name]!) expect(box, `${name} at ${at}`).toContain('<span class="trace-box">');
+      }
+      expect(memoryBox(html, 'y')).not.toContain('trace-box');
+    }
+    const late = renderReplay(ctx, n);
+    expect(text(late)).toContain('The boxes hide ch, m and j until your answer is right or shown.');
+    expect(text(renderReplay(ctxOf('th'), n))).toContain('กรอบสี่เหลี่ยมซ่อนค่าของ ch, m และ j ไว้ จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย');
+    // The screen still shows what the program prints: the question gives it.
+    expect(text(late)).toContain(' Q R S T U V');
+    // 122 server renders of the dialog: about 1.3 s alone, more on a busy machine.
+  }, 30_000);
+  it('after a pass or Show one answer the replay shows the values, with no note', () => {
+    const html = renderReplay(ctxOf('en', false), 4);
+    expect(memoryBox(html, 'ch')).toContain('<span translate="no">B</span>');
+    expect(memoryBox(html, 'm')).toContain('<span translate="no">0</span>');
+    expect(memoryBox(html, 'j')).toContain('<span translate="no">1</span>');
+    expect(html).not.toContain(traceCopy.en.hiddenNote.split('{')[0]);
+  });
+  it('names in a list: "ch, m and j" / "ch, m และ j"', () => {
+    expect([nameList('en', ['ch']), nameList('en', ['m', 'j']), nameList('en', BOXED), nameList('th', BOXED), nameList('en', [])]).toEqual(['ch', 'm and j', 'ch, m and j', 'ch, m และ j', '']);
+  });
+});
+
+describe('2562 Q3: lesson data a masked replay could not hide is refused (boxProblems)', () => {
+  const variant = (change: Partial<TraceLesson>) => boxProblems({ ...lesson, ...change }, trace);
+  it('a working-space column, a loop variable or a quiz on a boxed variable', () => {
+    const column = { id: 'ch14', var: 'ch', line: 14, code: 'ch = ch+(j-m);', guide: '' };
+    expect(variant({ table: { ...lesson.table, columns: [...lesson.table.columns, column] } })).toEqual(['column ch14 shows ch, which has a box']);
+    expect(variant({ table: { ...lesson.table, round: { ...lesson.table.round, var: 'm' } } })).toEqual(['the loop on line 11 counts m, which has a box']);
+    const quiz = [{ at: 9, var: 'ch', prompt: { en: 'x', th: 'x' }, why: { en: 'x', th: 'x' }, notYet: { en: 'x', th: 'x' } }];
+    expect(variant({ quiz })).toEqual(['the quiz at step 9 asks for ch, which has a box']);
+  });
+  it('a rule on a variable with no box, a rule the run does not keep, a box not on its line, a box no step sets', () => {
+    expect(variant({ answer: { ...answer, first: 'x' } })).toContain('x has no box');
+    expect(variant({ answer: { ...answer, first: 'm' } })).toContain("the run's m does not start at B");
+    expect(variant({ answer: { ...answer, step: ['m', 'j'] } })).toContain("the run's m − j is not 1");
+    expect(variant({ boxes: [{ line: 6, text: "'C';", var: 'ch' }, ...lesson.boxes!.slice(1)] })).toContain(`box "'C';": not on line 6 exactly once`);
+    expect(variant({ boxes: [lesson.boxes![0], { line: 7, text: '0;', var: 'j' }, lesson.boxes![2]] })).toContain('no step on line 7 sets j and covers its box');
+    expect(variant({ answer: { ...answer, line: 16 } })).toContain('line 16 does not print one letter at a time');
+  });
+});
