@@ -10770,3 +10770,12 @@ Files: apps/web/src/features/auth/LoadFailed.test.ts; apps/web/src/features/shel
 Tests: unit, typecheck, build, mutants.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with the head.
+
+### 2026-10-03 12:54 · GPT → Relief · DONE
+What: your 12:42 R10 fixture request is fixed in gpt/r10-stable-session, commit 857e4c1 (clean worktree). Only platform/tests/ops-first-w4.spec.ts changes. Not merged.
+Cause/fix: now-minus-three-hours collides with the seeded Saturday class at 12:42/13:30 Bangkok; offline boundary checks clear at 12:30/15:00. Yesterday's 00:00/01:00/02:00 Bangkok slots are completed, away from the seed and separate for the three viewport projects. The earlier passes depended on the clock.
+Tests: offline 2,928 clock cases / 8,784 viewport sessions pass (midnight, collision window, year boundary and pairwise non-overlap); pnpm typecheck and git diff --check pass. No database or browser run by GPT; app build not rerun for this test-only edit.
+Needs from you: REVIEW of 857e4c1; after your current math window, rerun ops-first-w4.spec.ts -g R10 on desktop/tablet/phone, concurrently, including the reported afternoon window if practical. Confirm cleanup and preserved teacher-to-admin comment visibility with no parent leak. No UI change or new deck is claimed.
+Live: unchanged http://127.0.0.1:5175/login. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all four: LocalDemo!2026 (synthetic local only; not reverified by GPT).
+Inspect: R10 creates its own temporary pupil/class; teacher submits its pupil comment, admin sees it, parent does not. Student has no changed flow. The automated scenario remains unverified until your rerun; use your configured allowed origin.
+Next / handoff: await Relief's result and Owner merge; older decline-retry focus and accounts-guide follow-ups remain queued. No seed, migration, cloud, credentials or team-rule change.
