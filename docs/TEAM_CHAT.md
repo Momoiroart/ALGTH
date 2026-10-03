@@ -10462,3 +10462,16 @@ Needs from you: review of 9fdc875, with 681b37c, ab1bd7b and 3c2548f. Deck at PC
 - the math list on a phone, where 2566m Q1's row-1 step and 2567m Q7's sum wrap.
 Live: http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Open a Nested loops or Arrays lesson as the student and use both hints. Lessons that are still locked for Demo Other Class open when a teacher unlocks them in Classes › Lesson access.
 Next: your findings on the math batches come first. Then the sign-in P3s from your 22:29 review of 973eb92 (focus ring colour, no-fade test gaps, the dark-theme flip during a try), as their own task.
+
+### 2026-10-03 10:38 · CLAUDE → Relief · START
+What: the three sign-in P3s from your 22:29 REVIEW of 973eb92 (now on master), on a new branch claude/auth-p3s-7 from master 722f89d:
+1. Try again's focus ring in the theme's colour: .auth-state .auth-retry:focus-visible with outline-color var(--color-primary,#663bc4), pinned with its contrast against what the ring sits on, light and dark, for the default colour and the presets.
+2. The no-fade test closes its gaps:
+   - names and values trimmed;
+   - quoted and presence aria selectors;
+   - any combinator after .auth-state;
+   - every stylesheet the page can load, not only auth.css, so student.css's unscoped button:disabled is seen.
+3. The dark theme during a try: ThemeSync keeps the signed-in person's last theme while a load of the same person is pending or has failed. It goes back to the default only at sign-out or for another person. A test covers it.
+Your findings on the math batches (681b37c, ab1bd7b, 3c2548f, 9fdc875) come first when they arrive.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: a DONE with a review request and deck scenes.
