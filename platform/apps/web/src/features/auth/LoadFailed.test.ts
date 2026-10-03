@@ -281,14 +281,34 @@ describe('Try again’s colours', () => {
     expect(css).not.toContain('.auth-state button[aria-disabled=true]');
     expect(contrast(mix('#25334b', '#ffffff', 0.65), '#ffffff'), 'what the fade did to the old label').toBeLessThan(4.5);
   });
+  // Try again's ancestors as the shell renders them, its parent first: LoadFailed's view (the route's element, RoleGate,
+  // returns it as it is: see the live tests), PlatformApp's main, body and frame (the frame may also be a workspace or a
+  // scene page), then the page's #root, body and html. The ring test pins them to the shell's source.
+  const ancestors = [
+    { tag: 'div', id: '', classes: ['auth-state'] }, { tag: 'main', id: 'main-content', classes: ['app-content'] }, { tag: 'div', id: '', classes: ['app-body'] },
+    { tag: 'div', id: '', classes: ['app-frame', 'workspace', 'scene-page'] }, { tag: 'div', id: 'root', classes: [] }, { tag: 'body', id: '', classes: [] }, { tag: 'html', id: '', classes: [] },
+  ];
+  /** Whether a compound could be this element: its type, ids and classes (its attributes and pseudo-classes may hold). */
+  const fits = (compound: string, element: (typeof ancestors)[number]) => {
+    const plain = bare(compound);
+    const type = /^(?:[a-z][\w-]*|\*)/i.exec(plain)?.[0].toLowerCase() ?? '';
+    return ['', '*', element.tag].includes(type) && (plain.match(/#[\w-]+/g) ?? []).every(id => id === `#${element.id}`)
+      && (plain.match(/\.[\w-]+/g) ?? []).every(name => element.classes.includes(name.slice(1)));
+  };
+  /** A part reaches Try again where it stands: the compound it styles could be the button, and the compounds before it
+   * fit the button's ancestors in order (a child combinator is read as a descendant one). A sibling combinator (+ ~)
+   * counts as reaching, as in reaches(). */
+  const reachesHere = (part: string) => {
+    if (!reaches(part)) return false;
+    if (/[+~]/.test(part.replace(/\([^)]*\)|\[[^\]]*\]/g, ''))) return true;
+    let next = 0;
+    return split(part, /[\s>+~]/).slice(0, -1).reverse().every(compound => {
+      while (next < ancestors.length && !fits(compound, ancestors[next])) next++;
+      return next++ < ancestors.length;
+    });
+  };
   it('its focus ring is app.css’s 3px solid ring in the theme’s primary, 4px outside the button, so it never merges with the same-coloured fill; no other rule recolours, thins or moves it (Relief 3 Oct 12:11 P3s #3 and #4)', () => {
-    // Try again's ancestors as the shell renders them, its parent first: LoadFailed's view (the route's element, RoleGate,
-    // returns it as it is: see the live tests), PlatformApp's main, body and frame (the frame may also be a workspace or a
-    // scene page), then the page's #root, body and html. The shell's three open in this order before the routes.
-    const ancestors = [
-      { tag: 'div', id: '', classes: ['auth-state'] }, { tag: 'main', id: 'main-content', classes: ['app-content'] }, { tag: 'div', id: '', classes: ['app-body'] },
-      { tag: 'div', id: '', classes: ['app-frame', 'workspace', 'scene-page'] }, { tag: 'div', id: 'root', classes: [] }, { tag: 'body', id: '', classes: [] }, { tag: 'html', id: '', classes: [] },
-    ];
+    // The shell's frame, body and main open in this order before the routes.
     const shell = readFileSync(new URL('../../PlatformApp.tsx', import.meta.url), 'utf8');
     const opens = ['className={`app-frame', '<div className="app-body">', '<main className="app-content" id="main-content" tabIndex={-1}><Routes>'].map(text => shell.indexOf(text));
     expect(opens.every((at, k) => at >= 0 && (k === 0 || at > opens[k - 1])), `${opens}`).toBe(true);
@@ -296,25 +316,6 @@ describe('Try again’s colours', () => {
     // the main (Relief's 3 Oct 13:38 P3 #2: a wrapper added to the shell).
     expect(shell).toContain('</header><div className="app-body">');
     expect(shell.slice(opens[1] + '<div className="app-body">'.length, opens[2]).replace(/^\{showNavigation && <nav [\s\S]*<\/nav>\}$/, '')).toBe('');
-    /** Whether a compound could be this element: its type, ids and classes (its attributes and pseudo-classes may hold). */
-    const fits = (compound: string, element: (typeof ancestors)[number]) => {
-      const plain = bare(compound);
-      const type = /^(?:[a-z][\w-]*|\*)/i.exec(plain)?.[0].toLowerCase() ?? '';
-      return ['', '*', element.tag].includes(type) && (plain.match(/#[\w-]+/g) ?? []).every(id => id === `#${element.id}`)
-        && (plain.match(/\.[\w-]+/g) ?? []).every(name => element.classes.includes(name.slice(1)));
-    };
-    /** A part reaches Try again where it stands: the compound it styles could be the button, and the compounds before it
-     * fit the button's ancestors in order (a child combinator is read as a descendant one). A sibling combinator (+ ~)
-     * counts as reaching, as in reaches(). */
-    const reachesHere = (part: string) => {
-      if (!reaches(part)) return false;
-      if (/[+~]/.test(part.replace(/\([^)]*\)|\[[^\]]*\]/g, ''))) return true;
-      let next = 0;
-      return split(part, /[\s>+~]/).slice(0, -1).reverse().every(compound => {
-        while (next < ancestors.length && !fits(compound, ancestors[next])) next++;
-        return next++ < ancestors.length;
-      });
-    };
     // all: unset or the like resets the ring too (Relief's 3 Oct 13:38 P3 #2).
     const ring = (body: string) => names(body).some(name => /^(?:outline(?:-style|-width|-offset|-color)?|all)$/.test(name));
     const outline = rules.filter(({ part, body }) => reachesHere(part) && ring(body));
@@ -342,6 +343,25 @@ describe('Try again’s colours', () => {
       "apps/web/src/features/operations/teacherAccounts.css: .teacher-accounts [role='']:focus",
       'apps/web/src/features/student/student.css: .color-choices button:focus-visible',
       'courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
+    ]);
+  });
+  it('every rule that can paint Try again where it stands is pinned: its fill, label, border, fade, filter or animation (Relief 3 Oct 16:54 P3 #8)', () => {
+    // An equivalent selector (.auth-state>.auth-retry), an !important, a renamed spinner or a rule in another sheet shows
+    // here as a new line, whatever the state readers above make of it.
+    // A keyframe's steps (from, 50%) are read by the @keyframes checks above.
+    const paint = /^(?:background(?:-color|-image)?|color|border(?:-color)?|opacity|filter|all|animation(?:-name)?)$/;
+    const painting = rules.filter(({ part, body }) => !/^(?:from|to|[\d.]+%)$/i.test(part) && reachesHere(part) && names(body).some(name => paint.test(name)))
+      .map(({ file, part, body }) => `${file}: ${part} {${[...new Set(names(body).filter(name => paint.test(name)))].join(', ')}}`);
+    expect(painting.sort()).toEqual([
+      // The page's own colours, which Try again would inherit only if it set none.
+      'apps/web/src/app.css: :root {color, background}',
+      // Try again's own colours, over the view's buttons; its spinner, and the spinner held still with reduced motion.
+      'apps/web/src/features/auth/auth.css: .auth-state .auth-retry {background, border-color, color}',
+      'apps/web/src/features/auth/auth.css: .auth-state .auth-retry[aria-busy=true]::before {animation}',
+      'apps/web/src/features/auth/auth.css: .auth-state .auth-retry[aria-busy=true]::before {border, animation}',
+      'apps/web/src/features/auth/auth.css: .auth-state button {border, background, color}',
+      // Every disabled button's fade: Try again is never disabled (pinned above).
+      'apps/web/src/features/student/student.css: button:disabled {opacity}',
     ]);
   });
 });
