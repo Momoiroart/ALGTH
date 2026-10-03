@@ -6,7 +6,7 @@ import { BOX } from '../box.ts';
 import { nameList } from '../copy.ts';
 import { loopJump, replayKey } from '../jumps.ts';
 import { checkLamp, narrate, roundOf } from '../narrate.ts';
-import { belowZero, fill, isCharVar, lines, literal, norm, rowLoop, seekTarget, show, type Reason } from '../trace-core.ts';
+import { belowZero, boxBeforeLastRow, fill, isCharVar, lines, literal, norm, reach, rowLoop, seekTarget, show, type Reason } from '../trace-core.ts';
 import type { CValue, Worksheet } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
 import { ComputerTable } from './ComputerTable.tsx';
@@ -14,9 +14,13 @@ import { Boxed, Prose } from './Prose.tsx';
 import { compilerName, type Ctx, type PlayerCopy } from './shared.ts';
 import { MEDIUM, useMedia, WIDE } from './useMedia.ts';
 
-const pauseReason = (t: PlayerCopy, reason: Exclude<Reason, 'all'>) =>
-  reason === 'example' ? t.pausedExample : reason === 'hint1' ? t.pausedHint1 : reason === 'hint2' ? t.pausedHint2 : reason === 'box' ? t.pausedBox
-    : reason === 'match' ? t.pausedMatch : t.pausedPaper;
+/**
+ * The note where the replay pauses. cut: the free replay stops before the example row's last step (reach); boxEarly:
+ * the box's stop comes before the last row (an inner loop's bound). Relief's 01:40 and 08:28 P3s.
+ */
+const pauseReason = (t: PlayerCopy, reason: Exclude<Reason, 'all'>, where: { cut: boolean; boxEarly: boolean }) =>
+  reason === 'example' ? (where.cut ? t.pausedExampleCut : t.pausedExample) : reason === 'hint1' ? t.pausedHint1 : reason === 'hint2' ? t.pausedHint2
+    : reason === 'box' ? (where.boxEarly ? t.pausedBoxEarly : t.pausedBox) : reason === 'early' ? t.pausedEarly : reason === 'match' ? t.pausedMatch : t.pausedPaper;
 
 /**
  * A char below 32 prints no letter (2566m Q5's ch_print is char 0 until line 12 runs), so a memory box shows its C
@@ -122,7 +126,9 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   // E15: the row's own loop variable (y in a row of the loop on line 7).
   const rowVar = r >= 0 ? rowLoop(table, rounds.rows[r]).var : table.round.var;
   const roundText = r >= 0 ? fill(t.roundNow, { round: r + 1, var: rowVar, value: literal(memory[rounds.rows[r].start][rowVar]) }) : '';
-  const reasonText = at === gate.limit && gate.reason !== 'all' ? pauseReason(t, gate.reason) : at === total ? fill(t.ended, { output: lines(trace.stdout, lesson.spacing).join(' / ') }) : '';
+  const reasonText = at === gate.limit && gate.reason !== 'all'
+    ? pauseReason(t, gate.reason, { cut: reach(rounds, gate.limit).cut, boxEarly: boxBeforeLastRow(rounds, gate.limit) })
+    : at === total ? fill(t.ended, { output: lines(trace.stdout, lesson.spacing).join(' / ') }) : '';
   const sliderText = step ? fill(t.sliderText, { n: at, line: step.line, round: r >= 0 ? r + 1 : '–' }) : t.beforeStart;
   // E21: the variables whose values the boxes hide until the answer is right or shown (box.ts maskBoxes), in the
   // paper's order.

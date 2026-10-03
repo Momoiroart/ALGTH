@@ -68,7 +68,7 @@ insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state
 -- POSN code tracing: its own course and content version; kind 'trace'. Pinned to Demo Other Class only.
 -- P2 (2 Oct 2026): the units are topic modules (courses/posn/src/modules.ts: id e1310000-…-00000000000N, sort_order
 -- 100 + 10 × N for topic N), and lessons.sort_order follows the P1 ledger's module lineup, easy to hard: Loops 1-16,
--- Nested loops and patterns 17-35, Arrays and strings 36 (P3.1). The batch notes below are history: they describe the paper
+-- Nested loops and patterns 17-36, Arrays and strings 37 (P3.1). The batch notes below are history: they describe the paper
 -- units (e13…-0000000YYYY[1]) that P2 retired; the inserts carry the P2 module and number.
 insert into public.courses(id,org_id,slug,title,published) values('d1000000-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111','posn','{"en":"POSN code tracing","th":"ฝึกไล่โค้ด สอวน."}',true) on conflict do nothing;
 insert into public.course_versions(id,org_id,course_id,version,published) values('d1000000-0000-4000-8000-000000000103','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000003','posn-2026-09-v1',true) on conflict do nothing;

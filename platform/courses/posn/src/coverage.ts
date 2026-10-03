@@ -431,7 +431,7 @@ export const items: readonly SourceItem[] = [
   { id: 'theory2567m-q8', paper: 'theory2567m', number: 8, pages: [7], points: 2, kind: 'find-missing', answer: 'value', topic: 5, difficulty: 4,
     needs: ['nested-loops', 'if-else', 'integer-division-modulo', 'operators-expressions'], review: 'shipped', lesson: 'posn-2567m-q8', family: 'remembered-m',
     summary: 'Find the inner-loop upper bound that makes a nested loop with modulo-4 updates print a given sum.',
-    note: 'Exactly one inner-loop bound gives the stated sum (MSVC builds of 11 and 13 print 153 and 183). The bound ends every inner loop, so the replay stops before its last TRUE check, in the first band.' },
+    note: 'Exactly one inner-loop bound gives the stated sum (MSVC builds of 11 and 13 print 153 and 183). The bound ends every inner loop, so the replay stops where hint 2 reaches, row 4 (x = 0, y = 5), before anything the box changes: the same step for every bound from 5 up.' },
   { id: 'theory2567m-q9', paper: 'theory2567m', number: 9, pages: [8], points: 3, kind: 'trace-answer', answer: 'value', topic: 5, difficulty: 3,
     needs: ['nested-loops', 'if-else', 'operators-expressions', 'math-number-theory'], review: 'shipped', lesson: 'posn-2567m-q9', family: 'grid-determinant',
     summary: 'A nested loop prints a 3x3 grid of conditionally reduced sums; find the determinant of that matrix.',

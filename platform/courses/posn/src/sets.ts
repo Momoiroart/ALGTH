@@ -158,6 +158,18 @@ export function boxesWrap(lesson: Pick<TraceLesson, 'answer' | 'boxes'>, trace: 
 }
 
 /**
+ * E21: the first box's code when it is not the first letter's but wraps around to it at 256 (322 or −190 for B), for
+ * the card's note; null otherwise (Relief's 09:05 P3).
+ */
+export function boxesFirstWrap(lesson: Pick<TraceLesson, 'answer' | 'boxes'>, trace: CompiledTrace, text: string): number | null {
+  const answer = lesson.answer;
+  if (answer?.kind !== 'boxes') return null;
+  const want = boxesRule(answer, trace).first.charCodeAt(0); const names = (lesson.boxes ?? []).map(box => box.var);
+  const value = readChar(answerParts(text, names.length)[names.indexOf(answer.first)]);
+  return value !== null && value !== want && (((value - want) % 256) + 256) % 256 === 0 ? value : null;
+}
+
+/**
  * Worked-answer and recap values: for a sets lesson {setA}, {setB} … (each named set) and {part1}, {part2} … (each
  * part's set), written as {G, L, V}; with a box or a number answer (E17) {box}, {numbers} and {numberSum} (numberFacts);
  * for a grid answer (E19) {part1}, {part2} … (each part's value); for a product answer (E20) {row1}, {row2} … (each row
