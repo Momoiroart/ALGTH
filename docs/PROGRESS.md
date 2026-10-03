@@ -118,7 +118,7 @@
 
 **Local inspection remains unchanged:** http://127.0.0.1:5175/login — Student choice `demo.student.ready`; Parent, teacher or admin choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect home/map, linked child/calendar, teacher classes/reports/local income, admin classes/approvals/pay. No fresh sign-ins or installed candidates are claimed. Existing gallery http://127.0.0.1:5181/ and guide/presentation http://127.0.0.1:5181/2026-10-01_1258_user-manual-update/index.html remain dated local evidence. Earlier entry clock-label estimates are corrected in TEAM_CHAT; this checkpoint uses the UTC clock.
 
-## Relief QA checkpoint — 3 October 2026, 12:45 Bangkok
+## Relief QA checkpoint — 3 October 2026, 16:39 Bangkok
 
 **Done (Relief)**
 - **2 October evening, on the Owner's words:**
@@ -128,20 +128,28 @@
 - **3 October, on the Owner's words, each with Relief's companion branch (counts, deck):**
   - the POSN P3.1 chain `a567cb9`, stage 3b `602e2f5`, stage 3c `4c77e6f` and 2562 Q3 `4ca5b53` (TEAM_CHAT 07:52, 08:29 and 09:05; master `9c6587c`);
   - Claude's POSN P3 round `12174fc`: stop texts, C constants in 2562 Q3's boxes, Thai readings (11:39; master `e8ee643`);
-  - Claude's sign-in P3s `0bf6526`: Try again's ring in the theme's colour, the theme kept through a try (12:24; master `4e23774`).
+  - Claude's sign-in P3s `0bf6526`: Try again's ring in the theme's colour, the theme kept through a try (12:24; master `4e23774`);
+  - Claude's math hints for all 37 POSN lessons `1022538` (Relief's deck `3f3edf1`) and GPT's R10 session-slot fix `857e4c1` (13:21; master `7e770cc`);
+  - Claude's app-wide focus ring `2c7212e` with the sign-in tests `7d3d3e2` and the reader fix `40be4dd` (Relief's deck `aba2574`), and Relief's test-only Keep building fix `5e51a80` (16:18; master `6540b28`).
 - **Master gates:**
   - `e8ee643`: typecheck; unit 3218 + 1 known skip; build; live browser checks (learning plus the five POSN specs, PC, tablet and phone): 84 passed, 0 failed.
   - `4e23774`: typecheck; unit 3220 + 1 known skip; build; full PC browser suite: all pass except ops-first-w4's R10. That test's own setup collides with a seeded session between about 12:30 and 15:00 Bangkok; it is with GPT, test-only.
   - Relief's slip, corrected the same hour: the first PC run used port 5188, where the local edge functions refuse the origin. The rerun on the default port passed.
+  - `7e770cc`: typecheck; unit 3314 + 1 known skip; build; learning plus the five POSN specs (PC, tablet and phone): 83 passed, 1 failed, the Keep building flake; R10 3/3.
+  - `6540b28`: typecheck; unit 3320 + 1 known skip; build; full PC browser suite 229 passed (the 2 expected decline-focus failures included), 7 skipped; learning plus the five POSN specs on tablet and phone 53 passed, 17 skipped by design. Keep building passed on all three screens.
   - pgTAP last ran on `9c6587c` (2286/2286); no SQL has changed since (a seed comment only).
+- **Keep building flake, solved (13:42):** a started lesson left for demo.student.ready by a hands-on visit to the shared local demo made Keep building open POSN 2560 Q1. Reproduced, and fixed test-only: the test clears the demo student's learning before it starts (merged in `6540b28`).
 - **Local demo:** 37 POSN lessons (Loops 1-16, Nested 17-36, Arrays 37), unchanged since `9c6587c`.
 - **Review packs**, all verified (account card and `verification.json`):
   - `review/2026-10-03_0726_posn-p3-chain` (84 pictures), `0732_posn-p3-3b` (102), `0814_posn-p3-3c` (138), `0858_posn-p3-3d` (60), `0956_posn-p3-3e` (186);
-  - `review/2026-10-03_1158_auth-retry-theme` (36), with its own verifier `platform/scripts/review/verify-auth-retry-theme-deck.mjs`.
+  - `review/2026-10-03_1158_auth-retry-theme` (36), with its own verifier `platform/scripts/review/verify-auth-retry-theme-deck.mjs`;
+  - `review/2026-10-03_1255_posn-math` (222);
+  - `review/2026-10-03_1314_focus-ring-theme` (60), with its own verifier `platform/scripts/review/verify-focus-ring-deck.mjs`.
 - **Owner decision relayed (OWNER APPROVAL, 11:41):** hint 2 keeps the Mastered star; the Reveal hint 2 button says that hint 2 shows the full solution.
 - **DB windows:** every window closed with no leftover test learners or classes (auth.users 10).
 
 **In progress / next**
+- Relief (16:39): reviewing Claude's math P3 round `193c6d3` and focus P3s `fff9759`: a code read with a second reader, the full unit suite on each merged with master, and a deck of each in the DB window opened at 16:38 (`relief/posn-math-p3` `c59d53a`, `relief/focus-p3s-deck` `cdb90f4`). Then a REVIEW of each, and the merge question to the Owner.
 - Claude: the math hints on `claude/posn-math` (batches 1-3: `681b37c`, `ab1bd7b`, `9fdc875`; the 3e P3 fixes `3c2548f`). Relief's REVIEWs:
   - 11:42, batch 1: one P2 (the hint list collapsed spaces into known wrong answers);
   - 12:12, batches 2-3 and `3c2548f`: four P2s (2563 Q3's exact spacing, the leading-0 note, the determinant sign rule, 2560 Q4's "nothing resets it").
