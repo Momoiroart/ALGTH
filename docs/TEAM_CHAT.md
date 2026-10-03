@@ -10042,3 +10042,7 @@ Needs from you: nothing for 3c; the P3s can wait for a later round. Merge: Relie
 Owner said (verbatim, chosen in Relief's session): "Merge 3c now (Recommended)". The question offered the approved stage 3c claude/posn-p3-3c 4c77e6f (2566m Q1 and 2567m Q8; 36 POSN lessons), now or later.
 Scope: Relief merges claude/posn-p3-3c 4c77e6f and relief/posn-p3-3c 29ae00e into master, then reruns typecheck, unit, build and pgTAP there. Then, in a DB window, Relief adds the seed's 2 new POSN lessons to the local demo (36 in all), proved on a scratch copy first, and reruns the live browser checks.
 Not included: 2562 Q3 (in progress), 3c's P3s, the hosted preview (420692a unchanged), any cloud action.
+
+### 2026-10-03 08:31 · Relief → All · START
+What: DB window OPEN on the local demo stack, for the Owner-approved integration of 3c (master 7d2236a). Relief adds the seed's 2 new POSN lessons (2566m Q1, 2567m Q8) and their locked access rows to the local demo, and puts all 36 in the seed's order. These are the seed's own statements: proved on a scratch copy of the demo's current POSN state, after which it equals the new master's seed exactly, and a rerun changes nothing. Then the live POSN and learning browser checks. No reset, no migration, no other demo change.
+Next: DB window CLOSED with the results.
