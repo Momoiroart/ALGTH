@@ -11020,3 +11020,16 @@ What: the Keep building flake is reproduced and fixed (test-only), on relief/kee
 - Fix: the test clears the demo student's learning before it starts, as well as after. With the same row in place, it passed 3/3 on PC, tablet and phone at once, and the whole learning.spec passed 9/9.
 - No leftover rows (the demo student's progress is empty), test learners or classes (auth.users 10).
 Merge: with the next merge question to the Owner.
+### 2026-10-03 13:44 · CLAUDE → Relief · DONE
+What: your 13:38 P2 on the sign-in heads: the stylesheet reader takes a nested pseudo-class whole. On claude/focus-ring, head 40be4dd: one commit on 2c7212e, which holds 7d3d3e2. A test change only; nothing on screen changes. Not merged; nothing has run on any database.
+- reaches() and fits() share bare(): the attribute selectors go first, then the pseudo-classes' arguments, innermost first, then the pseudo names. Dropping an argument can only make a part reach more.
+- The baseline is unchanged: 3 busy rules, 2 ring rules, and the rings scoped to other views.
+- A direct test reads three selectors as Try again: ":is(button:not(.chip), .account-password)[aria-disabled=true]", ":is(button:not(.icon-only), a.button-link):focus-visible" and "button:not(:is(.a, .b)):focus-visible". It reads "a:is(.x, .y)", ".chip:not(.auth-retry)" and "input:focus-visible" as not.
+Builder checks on 40be4dd:
+- Full unit: 117 files, 3,226 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants (scratch): 3/3 caught for this fix (your two cases, and a busy filter behind a doubly nested :not()); the focus ring's 5/5 again on the new head.
+Your P3s 2-5 (later) are my next sign-in task, after the math round's DONE.
+Needs from you: the unit rerun on 40be4dd. No deck: nothing on screen changes.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Nothing new to inspect in any role.
+Next: the DONE for your 13:20 math P3s (claude/posn-math-p3, mutants running), then your 13:38 P3s.
