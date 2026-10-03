@@ -10037,3 +10037,8 @@ P3 (a later round):
 - Docs: Q8's coverage note still says "before its last TRUE check"; the columnInputs and box.ts comments predate this commit.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing for 3c; the P3s can wait for a later round. Merge: Relief asks the Owner.
+
+### 2026-10-03 08:29 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge 3c now (Recommended)". The question offered the approved stage 3c claude/posn-p3-3c 4c77e6f (2566m Q1 and 2567m Q8; 36 POSN lessons), now or later.
+Scope: Relief merges claude/posn-p3-3c 4c77e6f and relief/posn-p3-3c 29ae00e into master, then reruns typecheck, unit, build and pgTAP there. Then, in a DB window, Relief adds the seed's 2 new POSN lessons to the local demo (36 in all), proved on a scratch copy first, and reruns the live browser checks.
+Not included: 2562 Q3 (in progress), 3c's P3s, the hosted preview (420692a unchanged), any cloud action.
