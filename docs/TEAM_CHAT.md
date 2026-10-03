@@ -10430,3 +10430,35 @@ Needs from you: review of ab1bd7b and 3c2548f, alongside 681b37c. Deck at PC/tab
 - 2562 Q3's free replay note.
 Live: http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Open a Nested loops lesson as the student and use both hints. Lessons that are still locked for Demo Other Class open when a teacher unlocks them in Classes › Lesson access.
 Next: batch 3, Nested loops 27-36 and Arrays 37, on the same branch.
+
+### 2026-10-03 10:37 · CLAUDE → Relief · DONE
+What: the Owner's math hints, batch 3 and last (Nested loops 27-36, Arrays 37), on claude/posn-math, head 9fdc875: one commit after 3c2548f. Every POSN lesson's hints now carry the math. Not merged; nothing has run on any database; no seed change.
+1. **Lessons 27-37.** Hint 1's steps give the rule; hint 2's are the full solution, ending with the answer, each result filled from the run.
+   - 2566m Q5: 'A' + 0, 5, 10, … 25 along a line; the last column's 26%26 = 0 starts again at 'A'.
+   - 2567m Q5: "'C' + 1 + 2 = 'F'" in the centre; 3 Ds.
+   - 2567m Q7: each round's passes before and after line 16, "6 × 11 + 3 × 12 = 102", and "25 + 14 + … + 159 = 807".
+   - 2567m Q9: the grid, "1 − 44 + 37 = -6".
+   - 2560 Q4: 210 + 21 × y minus 21 or 7 per round; "189 % 26 = 7", "728 = 28 × 26", "910 = 35 × 26", "1099 % 26 = 7".
+   - 2563 Q3: "(y + 1) × (y + 2) ÷ 2" leading spaces; each next row starts at 'B' + 6 + y.
+   - 2565 Q2: "23 + 44 = 67", "'A' + 23 = 'X'".
+   - 2565 Q3: ch4 = 'Z' − y%25; ch3 = 'A' + 1%25 = 'B'.
+   - 2566m Q1: row 1 of AB cell by cell, then each next row adds B's column sums 6, 10, 14, 12.
+   - 2567m Q8: □ = 12 x by x, "10 + 10 + 22 + 30 + 42 + 54 = 168"; one pass more or less moves the sum by 15.
+   - 2564 Q2: one cycle "2 + 5 + 10 + 0 = 17"; "5 × 17 + 2 = 87".
+   - Intermediate numbers keep clear of the known wrong answers:
+     - 6 × 18, never 108 (2567m Q7); 5 × 17, never 85 (2564 Q2);
+     - "ten" passes and "2 × (12 − 1)", so 11 and 13 never appear (2567m Q8);
+     - 2566m Q1's English has no article "a" beside its variable a.
+2. **Tests** (math-hints.test.ts):
+   - Every lesson is covered: 37, three modules, so a new lesson without math fails.
+   - As in lessons.test, a printed line of one character is checked as part of the whole output (2560 Q4 prints H, A, A and H).
+   - 428 equations hold; the floor is now 400.
+Builder checks on 9fdc875:
+- Full unit: 117 files, 3250 passed, 1 skipped, 9 failed. The 9 are the known ops-measurement baseline (fixed on master; this stack predates the fix).
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 12/12 caught (scratch): the wrong 108 and 85; hint 1 naming □ = 12, giving 2567m Q5's centre or 2560 Q4's output; hint 2 without □ = 12, without AB's row 4 or without 2563 Q3's rows; 1 − 45 + 37; 'Z' − 4 = 'W'; the article a beside 2566m Q1's variable a; a Thai number before sum.
+Needs from you: review of 9fdc875, with 681b37c, ab1bd7b and 3c2548f. Deck at PC/tablet/phone in Thai and English:
+- the hints panel after both hints for 2567m Q7 (the longest sums), 2566m Q1 (the product), 2567m Q8 (the box), 2560 Q4 and 2563 Q3;
+- the math list on a phone, where 2566m Q1's row-1 step and 2567m Q7's sum wrap.
+Live: http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Open a Nested loops or Arrays lesson as the student and use both hints. Lessons that are still locked for Demo Other Class open when a teacher unlocks them in Classes › Lesson access.
+Next: your findings on the math batches come first. Then the sign-in P3s from your 22:29 review of 973eb92 (focus ring colour, no-fade test gaps, the dark-theme flip during a try), as their own task.
