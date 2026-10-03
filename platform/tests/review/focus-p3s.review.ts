@@ -341,6 +341,8 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
           tap = { key: target.k + 1, symbol: symbols[target.k], shown: target.shown, at: [target.x, target.y], typed: (await typedCount()) - before,
             stripScroll: await strip.evaluate((element: HTMLElement) => Math.round(element.scrollLeft)) };
           expect.soft(tap.typed, `a tap on key ${tap.key}, shown ${tap.shown}px of 44, types its symbol once`).toBe(1);
+          // And the strip stays where it was: only the keyboard's focus scrolls a key in (Claude's 21:03 scene 2).
+          expect.soft(tap.stripScroll, 'a tap does not move the strip').toBe(0);
         }
       }
       const run = page.locator('.luau-editor-actions > button:first-child, .luau-mobile-run').filter({ visible: true }).first();

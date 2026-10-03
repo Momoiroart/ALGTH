@@ -128,7 +128,7 @@ for (const project of Object.keys(sizes)) for (const locale of ['th', 'en']) {
       for (const item of items) assert(item.lowest >= 3 && item.coveredBy.length === 0 && item.clippedBy.length === 0 && item.pageMoved === 0, `${project} ${locale} ${key} ${row} ${item.n}: the whole ring, 3:1 or more, the page still`);
     }
     // A tap on a key the phone's strip shows in part types its symbol once.
-    if (key === 'purple-dark' && project === 'phone') assert(theme.tap && theme.tap.typed === 1 && theme.tap.shown < 44, `${project} ${locale}: a tap on a key shown in part types it once`);
+    if (key === 'purple-dark' && project === 'phone') assert(theme.tap && theme.tap.typed === 1 && theme.tap.shown < 44 && theme.tap.stripScroll === 0, `${project} ${locale}: a tap on a key shown in part types it once, and the strip stays still`);
     evidenceChecks.push({ project, locale, step: key, theme: theme.theme, primary: theme.primary, skipText: theme.skipText, runText: theme.runText, answerText: theme.answerText,
       swept: Object.fromEntries(Object.keys(theme.sweeps).map(row => [row, { items: theme.sweeps[row].length, lowest: Math.min(...theme.sweeps[row].map(item => item.lowest)) }])), scroll: theme.scroll ?? null, tap: theme.tap ?? null,
       lowest: Object.fromEntries(Object.entries(theme.controls).map(([name, control]) => [name, control.lowest])) });
