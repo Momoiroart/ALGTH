@@ -130,8 +130,11 @@
 /* Try again (RoleGate's LoadFailed) is the view's one action, so it takes the primary colours: its label is about 7:1
    (Relief's 17:00 P3 #2; the old white button had a border the page hid). While it tries, aria-disabled keeps the
    focus, and the button keeps its colours (a fade took the label to about 4.3:1) and shows a spinner instead; with
-   reduced motion the ring stands still. LoadFailed.test.ts checks the contrast. */
+   reduced motion the ring stands still. Its focus ring takes the primary colour too, which themeColors keeps 4.6:1 or
+   more on the page (app.css's fixed #663bc4 is 2.44:1 on the dark page; Relief's 22:29 P3 #1). LoadFailed.test.ts
+   checks the contrast. */
 .auth-state .auth-retry{justify-self:start;min-width:160px;background:var(--color-primary,#663bc4);border-color:var(--color-primary,#663bc4);color:var(--color-on-primary,#fff);font-weight:800}
+.auth-state .auth-retry:focus-visible{outline-color:var(--color-primary,#663bc4)}
 .auth-state .auth-retry[aria-busy=true]{cursor:progress}
 .auth-state .auth-retry[aria-busy=true]::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:auth-spin .8s linear infinite}
 @keyframes auth-spin{to{transform:rotate(360deg)}}
