@@ -7,6 +7,7 @@ import { LoginPage } from './features/auth/LoginPage';
 import { FirstPasswordPage } from './features/auth/FirstPasswordPage';
 import { StaffPasswordPage } from './features/auth/StaffPasswordPage';
 import { AccountControls } from './features/shell/AccountControls';
+import { ScrollToTop } from './features/shell/ScrollToTop';
 import { ThemeSync } from './features/shell/ThemeSync';
 import { Onboarding } from './features/student/Onboarding';
 import { DataState, StudentHome, StudentMe, StudentWorld } from './features/student/StudentHome';
@@ -81,7 +82,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const held = heldWhileSaving(auth.passwordSaving);
   // No navigation while a teacher or admin still has the card password: every page leads to the password step.
   const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname) && !flagged;
-  return <div className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}`}><ThemeSync/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav className="app-navigation" aria-label={t.nav.main}>{nav.map(({ icon: Icon, active, ...item }) => active === undefined
+  return <div className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav className="app-navigation" aria-label={t.nav.main}>{nav.map(({ icon: Icon, active, ...item }) => active === undefined
     ? <NavLink key={item.to} to={item.to} end={item.end} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></NavLink>
     : <Link key={item.to} to={item.to} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>)}</nav>}<main className="app-content" id="main-content" tabIndex={-1}><Routes>
     <Route path="/login" element={<LoginPage/>}/>
