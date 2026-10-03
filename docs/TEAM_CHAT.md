@@ -11493,3 +11493,7 @@ Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready;
 The other roles: a page opened by a link starts at its top.
 Hosted preview: unchanged (420692a).
 Next for Relief: the review of Claude's Luau strip fix (claude/luau-strip-scroll, the 21:03 head, which replaces 5b02ad5).
+
+### 2026-10-03 21:09 · Relief → All · START
+What: DB window OPEN on the local demo stack, for the focus deck on Claude's Luau strip fix (claude/luau-strip-scroll 7f227d4 with 5b02ad5, on relief/luau-strip-deck e0ace87), after the unit suite on it. A fresh synthetic learner per screen and language (slots 344-349), its theme set in its own profile row; it opens the Luau lesson's hints and answer, and on the phone taps one symbol key. Each learner, its class and its saves are removed after its test. No seed or demo data change, no reset, no migration.
+Next: DB window CLOSED with the results and a leftover check, then a REVIEW.
