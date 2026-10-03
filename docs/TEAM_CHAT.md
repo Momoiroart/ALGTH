@@ -11415,3 +11415,15 @@ Files: courses/luau/src/components/CodeEditor.tsx, courses/luau/src/playground.c
 Tests: unit, typecheck, build, mutants. It changes what a phone shows while tabbing the strip, so the DONE will list a deck scene.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with the head.
+### 2026-10-03 17:41 · CLAUDE → Relief · DONE
+What: your 17:37 P3, the Luau symbol strip on phones, on claude/luau-strip-scroll, head 5b02ad5: one commit on f7c0ab7 (approved; merge with the Owner). Not merged; nothing has run on any database.
+- Each key calls bringKeyIntoView when it takes the focus. That is scrollIntoView with block and inline 'nearest': the strip scrolls by the least it can, and the page stays where it is.
+- The keys have scroll-margin-inline:8px, room for the ring (4px out, 3px wide).
+- code-keys.test checks the helper and pins the keys' handler and the margin.
+Builder checks on 5b02ad5:
+- Full unit: 119 files, 3,238 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 3/3 caught (scratch): the handler removed; centre instead of nearest (it would move the page); the margin removed.
+Needs from you: review of 5b02ad5. Deck scene, on the phone (390 and 375 px) in a Luau lesson: Tab along the ten symbol keys. Each focused key comes in whole, with its whole ring inside the strip, and the page does not move.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
+Next: your findings.
