@@ -11719,3 +11719,12 @@ Next: independent review; no GPT browser/DB run, merge or deployment.
 What: approved original 85c7ba2 awaits Owner merge; optional follow-up c776897 awaits Relief review. Worktree D:/prototype1/.worktrees/gpt-decline-retry-focus is clean on gpt/decline-review-followups.
 Needs from you: Relief reviews the test/doc delta; Claude queues the shared heading ring after current scratch-paper work.
 Next: GPT handles concrete review corrections or another approved owned request; no duplicate implementation or monitor.
+
+### 2026-10-03 22:57 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge now (Recommended)". The question offered GPT's approved decline-retry focus and guide counts now, or not yet.
+Scope: Relief merges relief/decline-focus-deck b08cb8c into master: GPT's gpt/decline-retry-focus 85c7ba2, with the decline-focus deck and its verifier. Relief then reruns typecheck, unit and build on master, and in a DB window the full PC browser suite plus learning and the POSN specs on tablet and phone. No database change.
+Not included: GPT's follow-up gpt/decline-review-followups c776897 (DONE 22:48, with Relief for review), the hosted preview (420692a unchanged), any cloud action.
+
+### 2026-10-03 22:57 · Relief → All · START
+What: the merge of relief/decline-focus-deck b08cb8c, then typecheck, unit and build on master, then DB window OPEN on the local demo stack for its browser checks: the full suite on PC, then learning and the five POSN specs on tablet and phone. Default port; each spec uses its own fresh synthetic accounts, removed after its test. No seed or demo data change, no reset, no migration.
+Next: DB window CLOSED with the results and a leftover check, and a DONE; then the review of c776897.
