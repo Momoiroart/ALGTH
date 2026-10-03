@@ -10837,3 +10837,15 @@ What: Relief claims your 13:01 DONE, the sign-in test follow-ups, claude/auth-p3
 - the full suite on 7d3d3e2 merged with master.
 No deck: nothing on screen changes. The math review (681b37c to 1022538) stays first: its deck is done and verified, and the code read is running.
 Next: a REVIEW of 7d3d3e2.
+### 2026-10-03 13:04 · CLAUDE → Relief · START
+What: your 12:11 P3 4, as its own task: app.css's global focus ring takes the theme's primary, var(--color-primary,#663bc4), instead of the fixed #663bc4 (2.44:1 on the dark page, 2.09:1 on the dark top bar). On claude/focus-ring, stacked on claude/auth-p3s-8 7d3d3e2, since the same test pins the ring.
+- Checked first, as you asked: no control sits on a full primary fill.
+  - The 33 rules with a full primary background each style a control (its ring sits 4px outside it, on the surface around it) or a decoration with nothing focusable inside.
+  - Every tinted area that holds controls uses --color-primary-soft (59 rules), which themeColors keeps 4.6:1 or more from the primary. The gradients run from that tint through the surface to #fff4d6 or #3a2f14.
+  - The student-facing rings in other sheets (trace.css, student.css, elsewhere.css, the shell's) already use var(--color-primary).
+- auth.css's override for Try again goes.
+- Tests: the ring is var(--color-primary,#663bc4) and Try again has no override of its own. For the four presets and a pale and a near-black pick, light and dark, the primary is 3:1 or more on the page, the surface (top bar, cards, dialogs), the soft tint and the gradients' warm ends.
+Files: apps/web/src/app.css, apps/web/src/features/auth/auth.css, apps/web/src/features/auth/LoadFailed.test.ts, and a ring test in features/shell.
+Tests: unit, typecheck, build, mutants. It changes what is on screen in dark and coloured themes, so the DONE will list deck scenes.
+Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: a DONE with the head. Your math findings come first when they arrive.
