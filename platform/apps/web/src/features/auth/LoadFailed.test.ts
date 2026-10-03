@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -70,6 +70,9 @@ describe('Try again, live', () => {
 
   it('a failed try is said in a new alert each time, put on the page with its words; while it tries, Try again is aria-disabled and a press does nothing', async () => {
     await show();
+    // The route's element renders LoadFailed's view as it is: the button's parent, with nothing around it (the ring test
+    // reads the button's ancestors from here up).
+    expect([container.childNodes.length, view().attributes.class, button().attributes.class]).toEqual([1, 'auth-state', 'auth-retry']);
     const first = alert();
     expect(first?.textContent).toBe(authEn.network);
     const end = holdNextTry();
@@ -142,17 +145,71 @@ describe('Try again’s colours', () => {
     const at = css.indexOf(`${selector}{`);
     return at < 0 ? '' : css.slice(at + selector.length + 1, css.indexOf('}', at));
   };
-  /** A declaration's value, with the spaces CSS allows around the name and the value (Relief's 22:29 P3 #2). */
-  const value = (body: string, property: string) => body.split(';').map(part => part.split(':')).find(([name]) => name.trim() === property)?.slice(1).join(':').trim() ?? '';
+  /** CSS escapes undone: `\2d `, `\-` and `-` are one character (Relief's 3 Oct 12:11 P3 #1). */
+  const unescape = (text: string) => text.replace(/\\(?:([0-9a-f]{1,6})[ \t\n]?|(.))/gi, (_: string, hex: string | undefined, char: string | undefined) => (hex ? String.fromCodePoint(parseInt(hex, 16)) : char ?? ''));
+  /** A rule's declarations, each name as CSS reads it (escapes undone, any case) with the spaces CSS allows around the
+   * name and the value (Relief's 22:29 P3 #2, 3 Oct 12:11 P3 #1). */
+  const declarations = (body: string) => body.split(';').map(part => part.split(':')).filter(([name]) => name.trim())
+    .map(([name, ...rest]) => [unescape(name).trim().toLowerCase(), rest.join(':').trim()] as const);
+  const names = (body: string) => declarations(body).map(([name]) => name);
+  const value = (body: string, property: string) => declarations(body).find(([name]) => name === property)?.[1] ?? '';
+  // Every stylesheet a page can load (a stylesheet stays once loaded), comments dropped, paths from platform/: the app's,
+  // the shared tokens on every page, and the courses' lesson sheets (Relief's 3 Oct 12:11 P3 #2).
+  const platform = new URL('../../../../../', import.meta.url);
+  const roots = ['apps/web/src/', ...['packages', 'courses'].flatMap(group => readdirSync(new URL(`${group}/`, platform), { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && existsSync(new URL(`${group}/${entry.name}/src/`, platform))).map(entry => `${group}/${entry.name}/src/`))];
+  const sheets = roots.flatMap(root => readdirSync(new URL(root, platform), { recursive: true }).map(file => root + String(file).replace(/\\/g, '/')))
+    .filter(file => file.endsWith('.css')).map(file => [file, readFileSync(new URL(file, platform), 'utf8').replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '')] as const);
+  /** Splits at the top level only: a comma or a combinator inside :is(…) or […] does not count. */
+  const split = (text: string, at: RegExp) => {
+    const out: string[] = []; let depth = 0; let start = 0;
+    for (let i = 0; i < text.length; i++) {
+      if ('(['.includes(text[i])) depth++; else if (')]'.includes(text[i])) depth--;
+      else if (depth === 0 && at.test(text[i])) { out.push(text.slice(start, i)); start = i + 1; }
+    }
+    return [...out, text.slice(start)].map(part => part.trim()).filter(Boolean);
+  };
+  /** Every rule, inside @media too, one selector of its list at a time, escapes undone. */
+  const rules = sheets.flatMap(([file, text]) => [...text.matchAll(/([^{}@;]+)\{([^{}]*)\}/g)]
+    .flatMap(match => split(match[1], /,/).map(part => ({ file, part: unescape(part), body: match[2] }))));
+  /** Blocks opened inside a style rule (CSS nesting, or an at-rule inside one): the reader above would take them without
+   * their parents' selectors (Relief's 3 Oct 12:11 P3 #1). Strings are skipped. */
+  const nested = (text: string) => {
+    const out: string[] = []; const open: string[] = []; let start = 0;
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      if (char === '"' || char === "'") { const end = text.indexOf(char, i + 1); if (end < 0) break; i = end; continue; }
+      if (char === '{') {
+        const prelude = text.slice(start, i).trim(); const parent = open.at(-1);
+        if (parent === 'style' || parent === 'frame') out.push(prelude);
+        open.push(/^@(?:-[a-z]+-)?keyframes\b/i.test(prelude) ? 'keyframes' : prelude.startsWith('@') ? 'at' : parent === 'keyframes' ? 'frame' : 'style');
+        start = i + 1;
+      } else if (char === '}') { open.pop(); start = i + 1; } else if (char === ';') start = i + 1;
+    }
+    return out;
+  };
+  // A part reaches Try again when the compound it styles (after its last combinator: a space, >, + or ~) could be it:
+  // no class but .auth-retry, no id, and button, * or no type. Its ancestors are not narrowed: any may match.
+  const reaches = (part: string) => {
+    const compound = split(part, /[\s>+~]/).at(-1)!.replace(/\[[^\]]*\]/g, '').replace(/::?[\w-]+(\([^)]*\))?/g, '');
+    const type = /^(?:[a-z][\w-]*|\*)/i.exec(compound)?.[0] ?? '';
+    return !compound.includes('#') && (compound.match(/\.[\w-]+/g) ?? []).every(name => name === '.auth-retry') && ['', '*', 'button'].includes(type.toLowerCase());
+  };
+  // A state is an attribute selector on aria-busy or aria-disabled, however it is written: any operator or value, quoted
+  // or not, any case, with or without a namespace (Relief's 3 Oct 12:11 P3 #1).
+  const state = /\[\s*(?:(?:[\w-]+|\*)?\|(?!=)\s*)?aria-(?:disabled|busy)(?![\w-])/i;
+  /** A state inside :has() keys the rule on what an element contains, so the element can be any ancestor of Try again:
+   * .auth-state:has([aria-busy=true]){opacity:.5} fades the button with its view (Relief's 3 Oct 12:11 P3 #1). */
+  const throughHas = (part: string) => [...part.matchAll(/:has\(/gi)].some(match => state.test(part.slice(match.index)));
   it('the theme’s primary colours, so the child’s colour and the dark theme hold: label 4.5:1, fill 3:1 on the page (Relief 18:30 P3 #1)', () => {
     const body = rule('.auth-state .auth-retry');
     expect([value(body, 'background'), value(body, 'border-color'), value(body, 'color')])
       .toEqual(['var(--color-primary,#663bc4)', 'var(--color-primary,#663bc4)', 'var(--color-on-primary,#fff)']);
     // The spinner takes the label's colour, whatever the theme makes it.
     expect(value(rule('.auth-state .auth-retry[aria-busy=true]::before'), 'border')).toBe('2px solid currentColor');
-    // Its focus ring takes the primary too: the view has no background of its own, so the ring sits on the page (Relief's
-    // 22:29 P3 #1; app.css's fixed purple is the fallback for every other control).
-    expect(value(rule('.auth-state .auth-retry:focus-visible'), 'outline-color')).toBe('var(--color-primary,#663bc4)');
+    // Its focus ring is app.css's, in the primary like every control's (the ring test below), with no override of its own:
+    // the view has no background of its own, so the ring sits on the page (Relief's 22:29 P3 #1, 3 Oct 12:11 P3 #4).
+    expect(rule('.auth-state .auth-retry:focus-visible')).toBe('');
     expect(rule('.auth-state')).not.toMatch(/background/);
     // What ThemeSync sets (themeColors) for the four presets and for a pale and a near-black pick, light and dark,
     // against themeColors' pages (light #f7f8fc, dark #151b2b). The fallbacks are the light default.
@@ -165,48 +222,72 @@ describe('Try again’s colours', () => {
     // The fixed purple of a1d17c4 on the dark page, which this replaces.
     expect(contrast('#663bc4', '#151b2b')).toBeLessThan(3);
   });
-  it('no rule in any stylesheet fades or recolours it while it is aria-disabled or busy, keyed on either state; it is never disabled (Relief 18:30 and 22:29 P3 #2)', () => {
-    // Every stylesheet the app can load (a page's CSS stays once loaded), every rule, inside @media too.
-    const src = new URL('../../', import.meta.url);
-    const sheets = readdirSync(src, { recursive: true }).map(file => String(file).replace(/\\/g, '/')).filter(file => file.endsWith('.css'))
-      .map(file => [file, readFileSync(new URL(file, src), 'utf8').replace(/\r\n/g, '\n')] as const);
-    expect(sheets.map(([file]) => file)).toEqual(expect.arrayContaining(['app.css', 'features/auth/auth.css', 'features/student/student.css']));
-    /** Splits at the top level only: a comma or a combinator inside :is(…) or […] does not count. */
-    const split = (text: string, at: RegExp) => {
-      const out: string[] = []; let depth = 0; let start = 0;
-      for (let i = 0; i < text.length; i++) {
-        if ('(['.includes(text[i])) depth++; else if (')]'.includes(text[i])) depth--;
-        else if (depth === 0 && at.test(text[i])) { out.push(text.slice(start, i)); start = i + 1; }
-      }
-      return [...out, text.slice(start)].map(part => part.trim()).filter(Boolean);
+  it('no rule in any stylesheet fades or recolours it while it is aria-disabled or busy, keyed on either state; it is never disabled (Relief 18:30 and 22:29 P3 #2, 3 Oct 12:11 P3s #1 and #2)', () => {
+    expect(sheets.map(([file]) => file)).toEqual(expect.arrayContaining(['apps/web/src/app.css', 'apps/web/src/features/auth/auth.css', 'apps/web/src/features/student/student.css',
+      'packages/ui/src/tokens.css', 'courses/posn/src/trace.css', 'courses/luau/src/playground.css']));
+    // A nested rule would be read without its parents, so none may hide a state there.
+    expect(sheets.flatMap(([file, text]) => nested(text).map(prelude => `${file}: ${prelude}`))).toEqual([]);
+    const found = rules.filter(({ part }) => state.test(part) && (reaches(part) || throughHas(part)));
+    expect(found.map(({ file, part }) => `${file}: ${part}`)).toEqual(['.auth-state .auth-retry[aria-busy=true]', '.auth-state .auth-retry[aria-busy=true]::before', '.auth-state .auth-retry[aria-busy=true]::before'].map(part => `apps/web/src/features/auth/auth.css: ${part}`));
+    // What each of them may set: the busy cursor, and the spinner's own box, ring and turn (its ring takes the label's
+    // colour). Anything else fails, however its name is written: a fade, a filter, a colour, a custom property such as
+    // --color-primary, a shadow or a text fill (Relief's 3 Oct 12:11 P3 #1).
+    const may: Record<string, string[]> = {
+      '.auth-state .auth-retry[aria-busy=true]': ['cursor'],
+      '.auth-state .auth-retry[aria-busy=true]::before': ['content', 'display', 'width', 'height', 'margin-right', 'vertical-align', 'border', 'border-right-color', 'border-radius', 'animation'],
     };
-    const rules = sheets.flatMap(([file, text]) => [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}@]+)\{([^{}]*)\}/g)]
-      .flatMap(match => split(match[1], /,/).map(part => ({ file, part, body: match[2] }))));
-    // A part reaches Try again when the compound it styles (after its last combinator: a space, >, + or ~) could be it:
-    // no class but .auth-retry, no id, and button, * or no type. Its ancestors are not narrowed: any may match.
-    const reaches = (part: string) => {
-      const compound = split(part, /[\s>+~]/).at(-1)!.replace(/\[[^\]]*\]/g, '').replace(/::?[\w-]+(\([^)]*\))?/g, '');
-      const type = /^(?:[a-z][\w-]*|\*)/i.exec(compound)?.[0] ?? '';
-      return !compound.includes('#') && (compound.match(/\.[\w-]+/g) ?? []).every(name => name === '.auth-retry') && ['', '*', 'button'].includes(type.toLowerCase());
-    };
-    // The states, however the selector writes them: [aria-busy], [aria-busy=true], ='true', ="true", spaced.
-    const state = /\[\s*aria-(?:disabled|busy)\s*(?:=\s*(?:true|'true'|"true")\s*(?:[is]\s*)?)?\]/i;
-    const found = rules.filter(({ part }) => state.test(part) && reaches(part));
-    expect(found.map(({ file, part }) => `${file}: ${part}`)).toEqual(['.auth-state .auth-retry[aria-busy=true]', '.auth-state .auth-retry[aria-busy=true]::before', '.auth-state .auth-retry[aria-busy=true]::before'].map(part => `features/auth/auth.css: ${part}`));
-    for (const { part, body } of found) {
-      // The spinner draws its own ring (border); the button itself keeps every colour.
-      const banned = part.endsWith('::before') ? ['opacity', 'filter'] : ['opacity', 'filter', 'background', 'background-color', 'color', 'border-color'];
-      for (const property of banned) expect(value(body, property), `${part} ${property}`).toBe('');
-    }
+    for (const { part, body } of found) expect(names(body).filter(name => !may[part].includes(name)), part).toEqual([]);
     // A :disabled fade reaches every disabled button (student.css's unscoped button:disabled{opacity:.55}), so Try again
     // is never disabled, trying or not: aria-disabled keeps its focus and its colours.
-    const fades = rules.filter(({ part, body }) => /:disabled\b/.test(part) && reaches(part) && ['opacity', 'filter'].some(property => value(body, property) !== ''));
-    expect(fades.map(({ file, part }) => `${file}: ${part}`)).toContain('features/student/student.css: button:disabled');
+    const fades = rules.filter(({ part, body }) => /:disabled\b/.test(part) && reaches(part) && names(body).some(name => ['opacity', 'filter'].includes(name)));
+    expect(fades.map(({ file, part }) => `${file}: ${part}`)).toContain('apps/web/src/features/student/student.css: button:disabled');
     for (const trying of [false, true]) expect(renderToStaticMarkup(createElement(LoadFailed, { t: authEn as Copy, failedTries: 1, trying, onRetry: () => {} })), `trying ${trying}`).not.toMatch(/<button[^>]*\sdisabled/);
     expect(rule('.auth-state .auth-retry[aria-busy=true]::before')).toContain('animation:auth-spin');
     expect(css).toContain('@media(prefers-reduced-motion:reduce){.auth-state .auth-retry[aria-busy=true]::before{animation:none}}');
     // The old fade took the ink label on white under 4.5:1; no fade rule is left for this view.
     expect(css).not.toContain('.auth-state button[aria-disabled=true]');
     expect(contrast(mix('#25334b', '#ffffff', 0.65), '#ffffff'), 'what the fade did to the old label').toBeLessThan(4.5);
+  });
+  it('its focus ring is app.css’s 3px solid ring in the theme’s primary, 4px outside the button, so it never merges with the same-coloured fill; no other rule recolours, thins or moves it (Relief 3 Oct 12:11 P3s #3 and #4)', () => {
+    // Try again's ancestors as the shell renders them, its parent first: LoadFailed's view (the route's element, RoleGate,
+    // returns it as it is: see the live tests), PlatformApp's main, body and frame (the frame may also be a workspace or a
+    // scene page), then the page's #root, body and html. The shell's three open in this order before the routes.
+    const ancestors = [
+      { tag: 'div', id: '', classes: ['auth-state'] }, { tag: 'main', id: 'main-content', classes: ['app-content'] }, { tag: 'div', id: '', classes: ['app-body'] },
+      { tag: 'div', id: '', classes: ['app-frame', 'workspace', 'scene-page'] }, { tag: 'div', id: 'root', classes: [] }, { tag: 'body', id: '', classes: [] }, { tag: 'html', id: '', classes: [] },
+    ];
+    const shell = readFileSync(new URL('../../PlatformApp.tsx', import.meta.url), 'utf8');
+    const opens = ['className={`app-frame', '<div className="app-body">', '<main className="app-content" id="main-content" tabIndex={-1}><Routes>'].map(text => shell.indexOf(text));
+    expect(opens.every((at, k) => at >= 0 && (k === 0 || at > opens[k - 1])), `${opens}`).toBe(true);
+    /** Whether a compound could be this element: its type, ids and classes (its attributes and pseudo-classes may hold). */
+    const fits = (compound: string, element: (typeof ancestors)[number]) => {
+      const plain = compound.replace(/\[[^\]]*\]/g, '').replace(/::?[\w-]+(\([^)]*\))?/g, '');
+      const type = /^(?:[a-z][\w-]*|\*)/i.exec(plain)?.[0].toLowerCase() ?? '';
+      return ['', '*', element.tag].includes(type) && (plain.match(/#[\w-]+/g) ?? []).every(id => id === `#${element.id}`)
+        && (plain.match(/\.[\w-]+/g) ?? []).every(name => element.classes.includes(name.slice(1)));
+    };
+    /** A part reaches Try again where it stands: the compound it styles could be the button, and the compounds before it
+     * fit the button's ancestors in order (a child combinator is read as a descendant one). A sibling combinator (+ ~)
+     * counts as reaching, as in reaches(). */
+    const reachesHere = (part: string) => {
+      if (!reaches(part)) return false;
+      if (/[+~]/.test(part.replace(/\([^)]*\)|\[[^\]]*\]/g, ''))) return true;
+      let next = 0;
+      return split(part, /[\s>+~]/).slice(0, -1).reverse().every(compound => {
+        while (next < ancestors.length && !fits(compound, ancestors[next])) next++;
+        return next++ < ancestors.length;
+      });
+    };
+    const ring = (body: string) => names(body).some(name => /^outline(?:-style|-width|-offset|-color)?$/.test(name));
+    const outline = rules.filter(({ part, body }) => reachesHere(part) && ring(body));
+    expect(outline.map(({ file, part }) => `${file}: ${part}`)).toEqual(['apps/web/src/app.css: button', 'apps/web/src/app.css: button:focus-visible']);
+    expect(declarations(outline[0].body)).toEqual([['outline-offset', '4px']]);
+    // The theme's primary, which themeColors keeps 4.5:1 or more on the page, the surface and the soft tint
+    // (themeColors.test); the fallback is the light default.
+    expect(declarations(outline[1].body)).toEqual([['outline', '3px solid var(--color-primary, #663bc4)']]);
+    // The rings scoped to other views stay theirs: the lesson player's, the sign-in scene's, the family page's.
+    const elsewhere = rules.filter(({ part, body }) => reaches(part) && !reachesHere(part) && ring(body)).map(({ file, part }) => `${file}: ${part}`);
+    expect(elsewhere).toEqual(expect.arrayContaining(['courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
+      'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible', 'apps/web/src/features/family/family.css: .family-page :is(button,input,select,summary):focus-visible']));
   });
 });

@@ -7,9 +7,10 @@ type Theme = { user: string; color: string | null | undefined; mode: string | nu
 export function ThemeSync() {
   const auth = useAuth();
   const user = auth.session?.user.id ?? null; const student = auth.student;
-  // A load of the same signed-in person clears the student until it ends (Try again after an error, a reload on focus):
-  // meanwhile, and after a failed try, the page keeps that person's last theme instead of turning light (Relief's 2 Oct
-  // 22:29 P3 #3). Signing out, another person, or a person loaded without a student profile go back to the default.
+  // A load of the same signed-in person after an error clears the student until it ends (Try again, or a reload on focus
+  // while the space could not load; a reload while it is open keeps the student): meanwhile, and after a failed try, the
+  // page keeps that person's last theme instead of turning light (Relief's 2 Oct 22:29 P3 #3; 3 Oct 12:11, the comment).
+  // Signing out, another person, or a person loaded without a student profile go back to the default.
   const [kept, setKept] = useState<Theme | null>(null);
   useEffect(() => {
     if (student && user) setKept({ user, color: student.theme_color, mode: student.theme_mode });
