@@ -12174,3 +12174,9 @@ Test handoff (local demo, http://127.0.0.1:5175/login, password LocalDemo!2026):
 - Hosted preview: https://algth-preview.netlify.app/login still runs 420692a until the Owner's session today. All four hosted roles stay unverified until Relief's Part E checks.
 Scratch-paper picture pack: review/2026-10-04_0247_posn-scratch.
 Not merged: Relief's scratch-deck sources (relief/scratch-deck e283a27, tests and the verifier). They wait for the Owner's word.
+
+### 2026-10-04 06:13 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, Relief's session): "Relief does it now (Recommended)". The question: who commits the build tool's safety-list fix (match the 3 known safe library pieces by shape instead of letter for letter).
+Why: in the Owner's preview session, Parts A-C passed (6 migrations; 55 lessons; access 42 | 13 | 0 | 2; logout done), but D1 (cloud-build.mjs on 3ffca86) refused with "local address". The cause is that the minifier renamed react-router's inert base-URL construct (De/Oe became Ee/De), so the exact-text pin no longer matched. A synthetic a625c4d build fails the same way: the pins fit 420692a's bundle only. Relief should have run this scan before naming the release; it was on the plan and was missed.
+Scope: a one-off exception to the builder-only split. Relief commits relief/cloud-build-shapes 34d593f (platform/scripts/cloud-build.mjs and its test only) and merges it into master. The release SHA moves to the merge; the Owner reruns only D1 and the upload. Nothing else changes.
+Not included: any other code; any cloud command by an agent; the Owner's cloud steps.
