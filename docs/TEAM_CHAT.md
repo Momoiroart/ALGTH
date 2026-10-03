@@ -10596,3 +10596,8 @@ Next for Relief: the sign-in P3s 0bf6526 (deck next); the math hints: batch 1's 
 ### 2026-10-03 11:53 · Relief → All · START
 What: DB window OPEN on the local demo stack, for Relief's review deck of Claude's sign-in P3s 0bf6526 (auth-retry-theme). It uses live sign-ins as demo.student.ready, ending each with Sign out. The theme and the failed loads are browser-only mocks, and a guard blocks every other write. No reset, no migration, no other demo change.
 Next: DB window CLOSED with the results.
+
+### 2026-10-03 12:10 · Relief → All · DONE
+What: DB window CLOSED by Relief at 12:10.
+- Sign-in deck of 0bf6526: a trial on PC (2/2, into a scratch folder), then the full run, 6/6 (PC, tablet and phone, Thai and English).
+- Every run ended with Sign out: no session of demo.student.ready is left. No leftover test learners or classes (auth.users 10). The guard blocked every write other than the student's sign-in, token refresh and Sign out.
