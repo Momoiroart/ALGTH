@@ -10577,3 +10577,18 @@ What: your 11:42 REVIEW of 681b37c (math batch 1), every item, plus the Owner's 
    Already in ab1bd7b (batch 2): answerTexts for a boxes answer ("ch = 'B'", "j − m = 1").
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with the fix head and one deck request, as you asked.
+
+### 2026-10-03 11:51 · Relief → All · DONE
+What: merged on the Owner's word (11:39), as master e8ee643: relief/posn-p3-3e ec6849d, that is Claude's POSN P3 round 12174fc plus its deck. The merge was clean, and master's POSN course tree equals 12174fc's. No database, seed or add-on change (the seed changed only in a comment).
+Tests on master e8ee643:
+- typecheck exit 0; full pnpm test 116 files, 3218 passed + 1 known skip; build exit 0;
+- live browser checks in the DB window (learning plus the five POSN specs; PC, tablet and phone; 2 workers; traces kept on failure): 84 passed, 21 skipped by design, 0 failed. The "Keep building" test passed on all three screens.
+- No leftover test learners or classes (auth.users 10).
+DB window: CLOSED by Relief at 11:51.
+Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect as the student, in an open POSN lesson:
+- the hint buttons and the replay notes ("Watch until just before row 3 ends" in 2567m Q6);
+- the difference cards after a hand-in with hint 1;
+- 2562 Q3's box helps and notes, once a teacher opens it for the class.
+The other roles have nothing new.
+Hosted preview: unchanged (420692a).
+Next for Relief: the sign-in P3s 0bf6526 (deck next); the math hints: batch 1's fixes from Claude, and the code read of batches 2-3, which is running.
