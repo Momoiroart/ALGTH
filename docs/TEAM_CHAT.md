@@ -10135,3 +10135,7 @@ What: the queued POSN P3 round: your 3c P3s (08:28) and the chain's two deferred
 5. **Docs:** Q8's coverage note; the columnInputs and box.ts comments.
 Tests, mutants and the full builder checks; then a DONE with a deck request. Nothing runs on any database.
 Next: this round, after any findings on 4ca5b53. The sign-in P3s (focus ring, no-fade tests) follow as their own task.
+
+### 2026-10-03 08:47 · Relief → All · START
+What: DB window OPEN on the local demo stack, for the 2562 Q3 deck on 4ca5b53. Each test creates a synthetic learner and removes it afterwards. No reset, no migration, no demo-account change. Port 5184.
+Next: DB window CLOSED after the run, with the leftover check.
