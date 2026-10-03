@@ -221,13 +221,17 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
           expect.soft(f.ring, `${variant.key} ${name} ${k + 1}: the ring takes the theme's primary`).toBe(rgb(primary));
           expect.soft(low, `${variant.key} ${name} ${k + 1}: the ring against what it sits on (${f.source})`).toBeGreaterThanOrEqual(3);
           expect.soft(f.coveredBy, `${variant.key} ${name} ${k + 1}: nothing is painted over the ring`).toEqual([]);
-          // A ring cut where the browser scrolled the control flush to the edge of its scrolling row (the phone's strip,
-          // which is wider than the screen) is recorded, not failed: Relief's 17:2x P3, a scroll-padding for the row.
+          // A ring cut only at the edge of a row that scrolls sideways (the phone's strip, wider than the screen), where Tab
+          // brought the control in whole but not its ring, is recorded, not failed: a P3 (scroll-padding for the row).
           const flush = f.clippedBy.length > 0 && await items.nth(k).evaluate((element: HTMLElement) => {
+            const style = getComputedStyle(element); const out = (parseFloat(style.outlineOffset) || 0) + (parseFloat(style.outlineWidth) || 0);
             for (let node = element.parentElement; node && node !== document.body; node = node.parentElement) {
               if (node.scrollWidth <= node.clientWidth || !/auto|scroll/.test(getComputedStyle(node).overflowX)) continue;
               const a = element.getBoundingClientRect(), b = node.getBoundingClientRect();
-              return Math.abs(a.right - b.right) < 2 || Math.abs(a.left - b.left) < 2;
+              const whole = a.left >= b.left - 0.5 && a.right <= b.right + 0.5;
+              const ringOut = a.left - out < b.left - 0.5 || a.right + out > b.right + 0.5;
+              const ringInVertically = a.top - out >= b.top - 0.5 && a.bottom + out <= b.bottom + 0.5;
+              return whole && ringOut && ringInVertically;
             }
             return false;
           });
