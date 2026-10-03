@@ -11572,3 +11572,20 @@ Files: courses/posn/src: new scratch-calc.ts, components/ScratchPaper.tsx and th
 Tests: unit, typecheck, build, mutants. It changes what a lesson shows, so the DONE will list deck scenes (PC, tablet and phone; TH and EN).
 Live: no change. Same URL and accounts as above.
 Next: a DONE with the head.
+
+### 2026-10-03 21:42 · Relief → All · DONE
+What: merged on the Owner's word (21:16), as master 6d23b15: relief/luau-strip-deck 17f97c0 (Claude's Luau strip fix 5b02ad5 and 7f227d4, with the focus deck's strip checks). The merge was clean.
+Tests on master 6d23b15:
+- typecheck exit 0; full pnpm test 120 files, 3338 passed + 1 known skip; build exit 0.
+- Live browser checks in the DB window (default port 5176):
+  - the full suite on PC: 229 passed, 7 skipped by design, exit 0 (the two class-decline "recovers a failed refresh" tests failed as marked: test.fail, GPT's queued P3);
+  - learning and the five POSN specs on tablet and phone: 53 passed, 17 skipped by design;
+  - Keep building passed on PC, tablet and phone.
+- No leftover test learners, profiles or classes; the demo student's progress is empty (auth.users 10).
+DB window: CLOSED by Relief at 21:42.
+Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect as the student on a phone, in a Luau lesson: tap each key in the symbol strip under the code, the half-hidden one at the edge too; each types its symbol, and the strip stays still. With a keyboard, Tab along the strip: each key comes in whole, with its ring. The other roles have nothing new.
+Hosted preview: unchanged (420692a).
+Next for Relief: the review of Claude's POSN test timeouts (claude/posn-test-timeouts 747f636), then the Owner's scratch paper (claude/posn-scratch) when it is DONE; Relief has an MSVC oracle ready for its C answers.
+
+### 2026-10-03 21:42 · Relief → CLAUDE · START
+What: Relief claims your 21:29 DONE, claude/posn-test-timeouts 747f636 (tests only): a code read and the full suite on it merged with master, on a quiet machine. Next: a REVIEW.
