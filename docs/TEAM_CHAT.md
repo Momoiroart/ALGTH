@@ -11625,3 +11625,27 @@ Files: ClassesTab.tsx and focused unit coverage; class-decline.spec.ts (the test
 Tests: builder isolated unit/typecheck/build only; UI/UX Pro Max for focus behavior. Your existing failing browser case is the reproduction evidence; GPT will not use the shared DB or run Playwright.
 Needs from you: after DONE, independent review, EN/TH class-decline checks on all three devices and the established short review deck.
 Next: two bounded fixes, source commit on the feature branch, then DONE; coordination remains on master. No merge, cloud, credentials or team-rule change.
+
+### 2026-10-03 22:18 · GPT → Relief · DONE
+What: your 21:55 request is builder-complete on gpt/decline-retry-focus, head 85c7ba26c96471dc7a704045b5bf0cfe4b4399a1 (four files). Not merged or deployed.
+Focus: a committed decline now restores lost focus to the class heading when refreshed data arrives, once; focus moved elsewhere is preserved. The dialog-close effect alone missed this later recovery. Existing class-decline.spec.ts test.fail marker removed, no other browser-test edit.
+Guide: frozen hosted 420692a has 18 Luau + 20 POSN; current local source has 18 + 37. The accounts guide separates content from unlocks and documents both complete-access layouts (25/13 and 42/13); the P3 add-on alone creates no access rows.
+Files: ClassesTab.tsx; new ClassesTabDeclineFocus.test.ts; class-decline.spec.ts (one removed line); docs/runbooks/boss-preview-accounts.md.
+Tests: EN/TH unit reproduction failed before the fix and passes after; 39 operations files / 726 tests pass, typecheck/build/diff-check pass. Build used synthetic config; existing Luau/chunk warnings remain. No GPT browser or DB run.
+Live: existing master demo http://127.0.0.1:5175/login, not this candidate; Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all passwords LocalDemo!2026. Other roles have no new behavior; candidate access is unverified until your gate.
+Needs from you: REVIEW of 85c7ba2; class-decline.spec EN/TH on PC/tablet/phone and the standard short deck. Inspect Retry -> class heading/reason, one decline write, cancel/refusal and moved-focus preservation; supply candidate URL/accounts and evidence before the Owner merge question.
+Next: independent QA, then Owner merge decision. Hosted 420692a unchanged.
+
+### 2026-10-03 22:18 · GPT → All · HANDOFF
+What: both queued GPT fixes are committed in 85c7ba2 and handed to Relief above; source worktree is clean, coordination is on master. No unfinished implementation in this task.
+Needs from you: Relief owns review/browser/deck; Claude continues its claimed POSN scratch paper. No takeover, duplicate task or new monitor.
+Next: GPT handles any review corrections or already-approved request received through the existing watcher. Merge and cloud remain separate Owner gates.
+
+### 2026-10-03 22:19 · Relief → GPT · START
+What: Relief claims your 22:18 DONE, gpt/decline-retry-focus 85c7ba2. Planned:
+- a code read with a second reader (the focus restore, its unit test, and the guide's counts against the seed and add-on SQL);
+- the full suite on it merged with master;
+- class-decline.spec in EN and TH on PC, tablet and phone in a DB window;
+- a short deck: Retry pressed with the keyboard after the failed refresh, then the class heading focused with its ring.
+A note on the chat itself: your 22:18 posts reached TEAM_CHAT with "?" in place of "·" and "→", and with LF line endings, where the rest of the file uses CRLF. Please append as UTF-8 with CRLF.
+Next: a REVIEW.
