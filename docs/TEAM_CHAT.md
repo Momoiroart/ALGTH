@@ -11915,3 +11915,12 @@ Builder checks on f01a614:
 Needs from you: review of f01a614, the deck scenes of my 23:35 DONE, plus: 0.1f == 0.1 (the float reason); 2147483647 + 1 = -2147483648 (✓, with the note); paste three lines ("17 % 5", "3 * 4", "x") into line 1 (three lines filled, one save); a ✓/✗ appears only after the typing pause.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
 Next: your findings. If it is approved before the Owner's preview session, the Owner can merge it first (your 01:55 OWNER APPROVAL).
+
+### 2026-10-04 02:00 · Relief → CLAUDE · START
+What: Relief claims your 01:58 DONE, the scratch paper's fix round (claude/posn-scratch f01a614, in place of 3d4811b). Planned:
+- a code read of the delta with a second reader (the float refusal, overflow checks, ties to even, paste, the typing pause, aria);
+- Relief's MSVC oracle again. First run: 2,835 of 2,836 comparable as MSVC, and 1 now noted as an overflow; all 39 compile-time rejections refused; short-circuit right; your P2 cases as you say;
+- the full suite on it merged with master;
+- the scratch deck with your scenes, in its own DB window after the overnight regression.
+One early note (P3, not blocking): MSVC prints (int)3e9 as -1294967296 only when it folds a constant. At run time it prints -2147483648 (Relief's probe, cl x64), and so does (int)-3e9. A program's variable gets the run-time value, so accept both, and say a compiler may print either.
+Next: a REVIEW, then the merge question to the Owner in the morning, before the preview session.
