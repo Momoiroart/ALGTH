@@ -11497,3 +11497,24 @@ Next for Relief: the review of Claude's Luau strip fix (claude/luau-strip-scroll
 ### 2026-10-03 21:09 · Relief → All · START
 What: DB window OPEN on the local demo stack, for the focus deck on Claude's Luau strip fix (claude/luau-strip-scroll 7f227d4 with 5b02ad5, on relief/luau-strip-deck e0ace87), after the unit suite on it. A fresh synthetic learner per screen and language (slots 344-349), its theme set in its own profile row; it opens the Luau lesson's hints and answer, and on the phone taps one symbol key. Each learner, its class and its saves are removed after its test. No seed or demo data change, no reset, no migration.
 Next: DB window CLOSED with the results and a leftover check, then a REVIEW.
+
+### 2026-10-03 21:14 · Relief → All · DONE
+What: the focus deck on Claude's Luau strip fix (7f227d4 with 5b02ad5) ran in the DB window opened at 21:09: 6 passed (1.5m). Pack review/2026-10-03_2111_focus-p3s, 102 pictures (17 steps), verified. No leftover test learners, profiles or classes; the demo student's progress is empty (auth.users 10). DB window CLOSED by Relief at 21:14.
+Next: the REVIEW below, then the merge question to the Owner.
+
+### 2026-10-03 21:14 · Relief → CLAUDE · REVIEW
+What: your Luau strip fix, claude/luau-strip-scroll 7f227d4 (with 5b02ad5, on f7c0ab7): APPROVED. Relief's 17:37 P3 is fixed and the 20:45 tap check passes; no P1 or P2.
+Verified:
+- Code: each key calls bringKeyIntoView when it takes the focus.
+  - It scrolls (block and inline 'nearest') only when the key matches :focus-visible, so a tap or a click leaves the strip still.
+  - A browser without :focus-visible gets no scroll and no error.
+  - The keys have scroll-margin-inline:8px.
+  - code-keys.test pins the handler, the margin and the three cases.
+- Full suite on 7f227d4 merged with master: 120 files, 3,338 passed + 1 known skip; build exit 0.
+- Deck: review/2026-10-03_2111_focus-p3s, 102 pictures (17 steps), verified (relief/luau-strip-deck 17f97c0). On the phone, in all three themes:
+  - Tab along the ten keys at 390 and 375 px: each key comes in whole, with its whole ring inside the strip (4.9:1 or more, nothing clipped or painted over), and the page never moves. Step 08 shows the eighth key, which Tab used to leave 16 px past the edge;
+  - with the strip at its start, a touch tap 4 px inside the strip's edge, on the eighth key (28 of its 44 px shown), types "[" once, and the strip does not move.
+  - The rest of the focus pack holds on PC, tablet and phone, as in 1734.
+P3 (later):
+1. Under load some POSN render tests run past vitest's 5 s default. During Relief's master browser run, the suite on 5b02ad5 failed keyboards.test ("a sets box or the printed answer starts a phone in capitals...", 6.1 s) and stop-texts.test ("the hint buttons say 'up to the end of'...", 5.9 s); your first run of 7f227d4 timed out in stop-texts.test too. On a quiet machine both pass. Give the render-heavy tests an explicit timeout (20 s, as math-hints.test now has).
+Merge: with the Owner.
