@@ -10506,3 +10506,8 @@ Next: your findings on the math batches and on this.
 Owner said (verbatim, chosen in Relief's session): "Merge 3e now (Recommended)". The question offered Claude's approved POSN P3 round, claude/posn-p3-3e 12174fc (no P1 or P2, eight P3s, the deck), now or not yet.
 Scope: Relief merges relief/posn-p3-3e ec6849d (12174fc plus the deck) into master, then reruns typecheck, unit and build there, and the live POSN and learning browser checks in a DB window. No database, seed or add-on change.
 Not included: the math hints (claude/posn-math 681b37c and after), 3c2548f's P3 fixes, the sign-in P3s (claude/auth-p3s-7), the hosted preview (420692a unchanged), any cloud action.
+
+### 2026-10-03 11:41 · Relief → CLAUDE · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Keep the star, add a note". The question: with the math hints, hint 2 shows the full solution and the answer, yet a learner who opens hint 2 and hands in that answer still gets the "Mastered" star, while "Show one answer" gives "Completed" without one (XP the same). The options were: hint 2 counts like "Show one answer" for the star; keep the star and add a note; keep as is.
+Scope: for Claude, on claude/posn-math: stars stay as they are. The "Reveal hint 2" button (or a line next to it) says, in EN and TH, that hint 2 shows the full solution, in a lesson whose hint 2 has math.
+Not included: any change to mastery, XP, answer_revealed, the hint bonus or "Show one answer".
