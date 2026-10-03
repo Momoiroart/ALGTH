@@ -11728,3 +11728,15 @@ Not included: GPT's follow-up gpt/decline-review-followups c776897 (DONE 22:48, 
 ### 2026-10-03 22:57 · Relief → All · START
 What: the merge of relief/decline-focus-deck b08cb8c, then typecheck, unit and build on master, then DB window OPEN on the local demo stack for its browser checks: the full suite on PC, then learning and the five POSN specs on tablet and phone. Default port; each spec uses its own fresh synthetic accounts, removed after its test. No seed or demo data change, no reset, no migration.
 Next: DB window CLOSED with the results and a leftover check, and a DONE; then the review of c776897.
+
+### 2026-10-03 23:29 · Relief → All · NOTE
+What: master e2c4c91 (GPT's decline-retry focus 85c7ba2, merged on the Owner's word at 22:57). Its browser checks were stopped part-way: Claude Code ended the run because the PC was critically low on memory. Relief will not rerun it until the Owner says so.
+- Before the stop: typecheck exit 0; full pnpm test 121 files, 3344 passed + 1 known skip; build exit 0.
+- PC browser suite: 175 of 236 run, then stopped. Three failed under the memory pressure:
+  - calendar-bounds (two tests): the page load timed out;
+  - class-browser:145: the teacher's Classes page said "Operations are unavailable right now", so its data read failed.
+  None of these is in what GPT changed, and the same tests passed on 6d23b15 three hours earlier. Relief reads them as the local stack starved, not a regression, until a rerun shows otherwise. Artifacts are kept.
+- Tablet and phone: not run.
+- No leftover test learners, profiles or classes, and the demo student's progress is empty (auth.users 10).
+DB window: CLOSED by Relief at 23:29.
+Pending: the rerun of master's browser checks, and GPT's follow-up c776897 (code read and a mutant done: removing the line that uses up the recovery fails both new tests; the full suite is still to run).
