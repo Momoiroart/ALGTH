@@ -3,15 +3,19 @@
 // answer after = to check, a label line (sum = 2 + 4 + 6), or a note. Answers follow C's rules (the Owner chose "C
 // rules"): C99/C11 with a 32-bit int and a signed 8-bit char, what MSVC cl /TC and gcc both print for the lesson's
 // program, so 7 / 2 is 3, -7 % 3 is -1 and 'A' + 2 is 67 ('C'). Int math is exact (BigInt): a result outside int's
-// range keeps its true value with an 'overflow' note (signed overflow is undefined in C, so there is no value to wrap
-// to); only C's conversions wrap ((short), (char)). Nothing here throws, whatever the text.
+// range keeps its true value with an 'overflow' note (signed overflow is undefined in C), plus what compilers usually
+// print there (each int step wrapped to 32 bits), which a check accepts too (Relief, 4 Oct); C's conversions wrap
+// ((short), (char)). float is refused: the lessons use int and double. Nothing here throws, whatever the text.
 
 /** letter: a char literal or a (char) cast was used and the int is 33..126. logic: the top operator is a comparison,
  *  ==, !=, &&, || or !, so the UI adds "(true)" / "(false)". digits: an int's exact digits when value (a double) cannot
- *  hold them, past 2^53 (99999 * 99999 * 99999 * 99999 is 99996000059999600001). */
-export interface CValue { type: 'int' | 'double'; value: number; letter?: boolean; logic?: boolean; digits?: string }
+ *  hold them, past 2^53 (99999 * 99999 * 99999 * 99999 is 99996000059999600001). wrapped: after an int overflow, what
+ *  MSVC and gcc print when it differs from the exact value: every int step kept to 32 bits (2147483647 + 1 prints
+ *  -2147483648, 1 << 31 >> 31 prints -1). */
+export interface CValue { type: 'int' | 'double'; value: number; letter?: boolean; logic?: boolean; digits?: string; wrapped?: string }
 // times-sign: 3 x 4, 3 · 4, 2(3) or 3 4 (C writes times as *). decrement: ++ or -- (C reads 5--3 as 5 -- 3, not 5 - -3).
-export type CalcError = 'divide-by-zero' | 'modulo-double' | 'octal-digit' | 'char-literal' | 'shift-range' | 'unsupported' | 'incomplete' | 'times-sign' | 'decrement';
+// float: an f suffix (0.1f) or a (float) cast: float rounds to 24 bits, which the paper does not model (Relief, 4 Oct).
+export type CalcError = 'divide-by-zero' | 'modulo-double' | 'octal-digit' | 'char-literal' | 'shift-range' | 'unsupported' | 'incomplete' | 'times-sign' | 'decrement' | 'float';
 // whole-division: a ÷ (the hints' sign, C's / here) between ints dropped a remainder (99 ÷ 5 is 19, not 19.8).
 export type CalcNote = 'octal' | 'overflow' | 'whole-division';
 export type LineRead =
@@ -31,7 +35,8 @@ type Node = { t: Type; d: number } & (
   | { k: 'bin'; op: string; a: Node; b: Node }
   | { k: 'if'; c: Node; a: Node; b: Node });
 // word: a name, a string or a sign C has no use for here: the text is not a calculation (a note or a label).
-type Tok = { k: 'val'; val: Val; chr?: true } | { k: 'op'; s: string } | { k: 'cast'; to: string } | { k: 'word'; s: string } | { k: 'bad'; error: CalcError };
+// big: an int literal above INT_MAX, written in decimal or not (-2147483648 is INT_MIN, -0x80000000 is not; see lex).
+type Tok = { k: 'val'; val: Val; chr?: true; big?: 'decimal' | 'other' } | { k: 'op'; s: string } | { k: 'cast'; to: string } | { k: 'word'; s: string } | { k: 'bad'; error: CalcError };
 type Stop = { stop: CalcError };
 type Run = { val: Val; value: CValue; notes: CalcNote[]; plain: boolean } | { error: CalcError } | null;
 
@@ -83,25 +88,31 @@ const charTok = (body: string): Tok => {
   const code = charCode(body);
   return code === null ? { k: 'bad', error: 'char-literal' } : { k: 'val', val: { t: 'int', v: BigInt(code > 127 ? code - 256 : code) }, chr: true };
 };
-/** An int literal's suffix: l, L, ll or LL is fine (int-sized here); a u makes it unsigned, which the paper does not do. */
-function intTok(v: bigint, suffix: string, notes: Set<CalcNote>): Tok {
+/** An int literal's suffix: l, L, ll or LL is fine (int-sized here); a u makes it unsigned, which the paper does not do.
+ *  Above INT_MAX it is marked big (lex adds the 'overflow' note), saying whether it was written in decimal (see lex). */
+function intTok(v: bigint, suffix: string, decimal = false): Tok {
   if (/^(?:[uU](?:l|L|ll|LL)?|(?:l|L|ll|LL)[uU])$/.test(suffix)) return { k: 'bad', error: 'unsupported' };
   if (!/^(?:|l|L|ll|LL)$/.test(suffix)) return { k: 'word', s: suffix };
-  if (v > INT_MAX) notes.add('overflow');
-  return { k: 'val', val: { t: 'int', v } };
+  const tok: Tok = { k: 'val', val: { t: 'int', v } };
+  if (v > INT_MAX) tok.big = decimal ? 'decimal' : 'other';
+  return tok;
 }
 function numberTok(p: string, notes: Set<CalcNote>): Tok {
   let m = /^0[xX]([0-9A-Fa-f]+)([uUlL]*)$/.exec(p);
-  if (m) return intTok(BigInt(`0x${m[1]}`), m[2], notes);
-  m = /^((?:\d+\.\d*|\.\d+)(?:[eE][+-]?\d+)?|\d+[eE][+-]?\d+)[fFlL]?$/.exec(p);
-  if (m) { const v = Number(m[1]); return Number.isFinite(v) ? { k: 'val', val: { t: 'double', v } } : { k: 'bad', error: 'unsupported' }; }
+  if (m) return intTok(BigInt(`0x${m[1]}`), m[2]);
+  m = /^((?:\d+\.\d*|\.\d+)(?:[eE][+-]?\d+)?|\d+[eE][+-]?\d+)([fFlL]?)$/.exec(p);
+  if (m) {
+    // 0.1f is a float: 0.1f == 0.1 is 0 in C. The paper refuses it rather than show a double's answer (Relief, 4 Oct).
+    if (/[fF]/.test(m[2])) return { k: 'bad', error: 'float' };
+    const v = Number(m[1]); return Number.isFinite(v) ? { k: 'val', val: { t: 'double', v } } : { k: 'bad', error: 'unsupported' };
+  }
   m = /^(\d+)([uUlL]*)$/.exec(p);
   if (!m) return { k: 'word', s: p };
   const digits = m[1];
-  if (digits.length < 2 || digits[0] !== '0') return intTok(BigInt(digits), m[2], notes);
+  if (digits.length < 2 || digits[0] !== '0') return intTok(BigInt(digits), m[2], true);
   // A leading 0 is base 8 in C: 010 is 8, and 08 does not compile.
   if (/[89]/.test(digits)) return { k: 'bad', error: 'octal-digit' };
-  const tok = intTok(BigInt(`0o${digits}`), m[2], notes);
+  const tok = intTok(BigInt(`0o${digits}`), m[2]);
   if (tok.k === 'val') notes.add('octal');
   return tok;
 }
@@ -123,7 +134,8 @@ function lex(s: string, notes: Set<CalcNote>): Tok[] {
     toks.push(!op ? { k: 'word', s: c } : STEPS.has(op) ? { k: 'bad', error: 'decrement' } : NOT_HERE.has(op) ? { k: 'bad', error: 'unsupported' } : { k: 'op', s: op });
     i += op?.length ?? 1;
   }
-  // ( type ) is a cast; its type's words are not names. (unsigned) or (long long) is C, but not on the paper.
+  // ( type ) is a cast; its type's words are not names. (unsigned) or (long long) is C, but not on the paper; (float)
+  // is refused like an f suffix.
   const word = (tok: Tok | undefined) => (tok?.k === 'word' ? tok.s : '');
   const out: Tok[] = [];
   for (let i = 0; i < toks.length; i++) {
@@ -132,9 +144,15 @@ function lex(s: string, notes: Set<CalcNote>): Tok[] {
     const end = toks[j];
     if (j > i + 1 && end?.k === 'op' && end.s === ')') {
       const words = toks.slice(i + 1, j).map(word);
-      out.push(words.length === 1 && CASTS.has(words[0]) ? { k: 'cast', to: words[0] } : { k: 'bad', error: 'unsupported' });
-      i = j;
-    } else out.push(tok);
+      const to = words.length === 1 && CASTS.has(words[0]) ? words[0] : '';
+      out.push(to === 'float' ? { k: 'bad', error: 'float' } : to ? { k: 'cast', to } : { k: 'bad', error: 'unsupported' });
+      i = j; continue;
+    }
+    // A literal above INT_MAX is not an int in C (long long or unsigned): 'overflow'. -2147483648 too: MSVC, the
+    // lessons' compiler, reads 2147483648 as unsigned long, so -2147483648 < 0 prints 0 there and 1 in gcc (recheck,
+    // 4 Oct): the note stays.
+    if (tok.k === 'val' && tok.big) notes.add('overflow');
+    out.push(tok);
   }
   return out;
 }
@@ -201,7 +219,7 @@ function parse(toks: Tok[]): Node {
       if (tok.s === '~' && a.t === 'double') compile ??= 'unsupported';
       return make({ k: 'un', op: tok.s, a, t: tok.s === '!' || tok.s === '~' ? 'int' : a.t, d: a.d + 1 });
     }
-    if (tok?.k === 'cast') { at++; const a = deeper(unary); return make({ k: 'cast', to: tok.to, a, t: tok.to === 'float' || tok.to === 'double' ? 'double' : 'int', d: a.d + 1 }); }
+    if (tok?.k === 'cast') { at++; const a = deeper(unary); return make({ k: 'cast', to: tok.to, a, t: tok.to === 'double' ? 'double' : 'int', d: a.d + 1 }); }
     at++;
     if (tok?.k === 'val') return { k: 'lit', val: tok.val, t: tok.val.t, d: 1 };
     if (tok?.k !== 'op' || tok.s !== '(') return stop('incomplete');
@@ -220,8 +238,14 @@ const bool = (b: boolean): Val => ({ t: 'int', v: b ? 1n : 0n });
 // & | ^ ~ work on the 32 bits C holds (two's complement): ~0 is -1, -1 & 255 is 255.
 const bits = (x: Val) => BigInt.asIntN(32, x.t === 'int' ? x.v : 0n);
 
-function evaluateTree(root: Node, notes: Set<CalcNote>): Val {
-  const int = (v: bigint): Val => { if (v > INT_MAX || v < INT_MIN) notes.add('overflow'); return { t: 'int', v }; };
+/** wrap: work it out as the compiled program usually does after an overflow: every int step kept to 32 bits (two's
+ *  complement), while a literal keeps its value (C reads 4294967296 as a long long, not as 0). */
+function evaluateTree(root: Node, notes: Set<CalcNote>, wrap = false): Val {
+  const int = (v: bigint): Val => {
+    if (wrap) return { t: 'int', v: BigInt.asIntN(32, v) };
+    if (v > INT_MAX || v < INT_MIN) notes.add('overflow');
+    return { t: 'int', v };
+  };
   // C would print inf or nan; the paper does not go there (1e308 * 10).
   const dbl = (v: number): Val => (Number.isFinite(v) ? { t: 'double', v } : stop('unsupported'));
   const binary = (op: string, x: Val, y: Val): Val => {
@@ -236,7 +260,11 @@ function evaluateTree(root: Node, notes: Set<CalcNote>): Val {
           if (b === 0n) return stop('divide-by-zero');
           if (op === '÷' && a % b !== 0n) notes.add('whole-division');
           return int(a / b);
-        case '%': return b === 0n ? stop('divide-by-zero') : int(a % b);
+        case '%':
+          if (b === 0n) return stop('divide-by-zero');
+          // INT_MIN % -1 is undefined in C (its quotient, INT_MIN / -1, is outside int): exact math says 0 (Relief, 4 Oct).
+          if (a === INT_MIN && b === -1n) notes.add('overflow');
+          return int(a % b);
         // >> of a negative is arithmetic in MSVC and gcc (BigInt's >> too).
         case '<<': case '>>': return b < 0n || b > 31n ? stop('shift-range') : int(op === '<<' ? a << b : a >> b);
         case '&': return int(bits(x) & bits(y));
@@ -274,9 +302,13 @@ function evaluateTree(root: Node, notes: Set<CalcNote>): Val {
       case 'if': { const x = ev(truthy(ev(n.c)) ? n.a : n.b); return n.t === 'double' ? dbl(num(x)) : x; }
       case 'cast': {
         const x = ev(n.a);
-        if (n.to === 'float' || n.to === 'double') return dbl(num(x));
+        if (n.to === 'double') return dbl(num(x));
         const whole = x.t === 'int' ? x.v : BigInt(Math.trunc(x.v));
-        return n.to === 'short' ? { t: 'int', v: BigInt.asIntN(16, whole) } : n.to === 'char' ? { t: 'int', v: BigInt.asIntN(8, whole) } : int(whole);
+        if (n.to !== 'short' && n.to !== 'char') return int(whole);
+        // An int wraps into a short or a char; a double outside its range is undefined in C ((short) 3e9; Relief, 4 Oct).
+        const v = BigInt.asIntN(n.to === 'short' ? 16 : 8, whole);
+        if (x.t === 'double' && v !== whole) notes.add('overflow');
+        return { t: 'int', v };
       }
       case 'un': {
         const x = ev(n.a);
@@ -295,6 +327,11 @@ function evaluateTree(root: Node, notes: Set<CalcNote>): Val {
     }
   };
   return ev(root);
+}
+/** What the compiled program usually prints for an int calculation that overflowed (MSVC and gcc wrap), or null when
+ *  that run stops where the exact one did not (65536 * 65536 becomes 0, then 1 / it). */
+function wrappedRun(root: Node): bigint | null {
+  try { const w = evaluateTree(root, new Set(), true); return w.t === 'int' ? BigInt.asIntN(32, w.v) : null; } catch { return null; }
 }
 
 /** The whole text as one calculation, with what the line reader needs: the exact value and whether it is a plain
@@ -315,6 +352,9 @@ function run(text: string): Run {
     if (val.t === 'int' && val.v >= 33n && val.v <= 126n && toks.some(tok => (tok.k === 'val' && tok.chr) || (tok.k === 'cast' && tok.to === 'char'))) value.letter = true;
     if ((root.k === 'bin' && LOGIC.has(root.op)) || (root.k === 'un' && root.op === '!')) value.logic = true;
     if (val.t === 'int' && (val.v > SAFE || val.v < -SAFE)) value.digits = val.v.toString();
+    // 2147483647 + 1 = -2147483648 is the program's own output: the check accepts it next to the exact value.
+    const w = val.t === 'int' && notes.has('overflow') ? wrappedRun(root) : null;
+    if (w !== null && w !== val.v) value.wrapped = w.toString();
     // Brackets do not make a calculation: ((7)) and (-2) are plain too (the parse has matched them).
     const core = toks.filter(tok => tok.k !== 'op' || (tok.s !== '(' && tok.s !== ')'));
     const [first, second] = core;
@@ -341,10 +381,13 @@ function equalsSigns(s: string): number[] {
   }
   return at;
 }
-/** Decimals a plain number is written with, through its brackets, sign and suffix ((3.33) and 3.33f -> 2); 0 for
- *  anything else (with the brackets gone, only a plain number is left to match). */
-const decimals = (text: string) => /^[+-]?\d*\.(\d+)[fFlL]?$/.exec(text.replace(/[\s()]/g, ''))?.[1].length ?? 0;
+/** Decimals a plain number is written with, through its brackets, sign and suffix ((3.33) and 3.33L -> 2; 3.33f is a
+ *  float, refused before this); 0 for anything else (with the brackets gone, only a plain number is left to match). */
+const decimals = (text: string) => /^[+-]?\d*\.(\d+)[lL]?$/.exec(text.replace(/[\s()]/g, ''))?.[1].length ?? 0;
 const same = (a: Val, b: Val) => (a.t === 'int' && b.t === 'int' ? a.v === b.v : num(a) === num(b));
+type Done = Extract<Run, { val: Val }>;
+/** x's wrapped value (what the program prints after an overflow) is y's int: 2147483647 + 1 = -2147483648. */
+const wraps = (x: Done, y: Done) => x.value.wrapped !== undefined && y.val.t === 'int' && BigInt(x.value.wrapped) === y.val.v;
 const isPlain = (out: Run) => !!out && 'val' in out && out.plain;
 
 /** L = R: a check when both sides work out, a label line when only R does, a bare = when R is blank. */
@@ -357,8 +400,18 @@ function sides(L: string, R: string): LineRead {
     // the one with fewer sets it, so 3.33 = 3.333 and 3.333 = 3.33 agree.
     const dl = decimals(L); const dr = decimals(R);
     const d = l.plain && r.plain ? Math.min(dl, dr) : Math.max(dl, dr);
-    const right = d > 0 && calc.val.t === 'double' ? Math.abs(num(calc.val) - num(mine.val)) <= 0.5 * 10 ** -d + 1e-9 : same(calc.val, mine.val);
-    return { kind: 'check', right, value: calc.value, notes: NOTES.filter(note => l.notes.includes(note) || r.notes.includes(note)) };
+    // C prints an int calculation without a decimal point: 7 / 2 = 3.0 is not what it prints (Relief, 4 Oct). Two
+    // plain numbers (3 = 3.0) and two calculations compare by value.
+    const typed = mine.plain && !calc.plain && calc.val.t === 'int' && mine.val.t === 'double';
+    // Written decimals (d > 0) mean a double side by now: typed has taken an int one. After an int overflow the exact
+    // value and the program's printed one are both right, on either side.
+    // Only C's side wraps: a learner's 4294967298 is not 2 (1 + 1 = 4294967298 is ✗).
+    const close = d > 0 ? Math.abs(num(calc.val) - num(mine.val)) <= 0.5 * 10 ** -d + 1e-9 : same(calc.val, mine.val) || wraps(calc, mine);
+    const notes = NOTES.filter(note => l.notes.includes(note) || r.notes.includes(note));
+    // An int overflow that goes on into a double ((2147483647 + 1) * 1.0) prints what the compiler happened to do: the
+    // paper shows the value with its note and judges nothing (recheck, 4 Oct).
+    if (calc.val.t === 'double' && calc.notes.includes('overflow')) return { kind: 'answer', value: calc.value, notes };
+    return { kind: 'check', right: close && !typed, value: calc.value, notes };
   }
   if (l && 'error' in l) return { kind: 'error', error: l.error };
   if (r && 'error' in r) return { kind: 'error', error: r.error };
@@ -374,7 +427,8 @@ function sides(L: string, R: string): LineRead {
  * learner's answer after = it is checked; words before = are a label (ผลรวม = 2+4+6); a bare = at the end asks for the
  * answer (17 % 5 =); the hints' chain label = calculation = answer (sum = 2 × 55 = 110) checks the calculation;
  * anything else is a note. A written answer with d decimals is right when it is the double rounded to d places
- * (10.0 / 3 = 3.33), but an int answer must be exact (7 / 2 = 3.5 is not: C gives 3).
+ * (10.0 / 3 = 3.33), but an int answer must be exact and written as C prints it (7 / 2 = 3.5 and 7 / 2 = 3.0 are not:
+ * C gives 3).
  */
 export function readLine(text: string): LineRead {
   if (!text.trim()) return { kind: 'empty' };
@@ -403,7 +457,20 @@ export function formatValue(value: CValue): string {
     return `${digits} '${ch === "'" || ch === '\\' ? `\\${ch}` : ch}'`;
   }
   if (!Number.isFinite(v) || Math.abs(v) >= 1e21) return String(v);
-  const r = Number(v.toFixed(6));
-  if (Number.isInteger(r) && Math.abs(r) < 1e15) return `${r === 0 ? 0 : r}.0`;
-  return r.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+  const micro = millionths(v); const whole = micro / 1000000n; const part = micro % 1000000n;
+  const sign = v < 0 && micro > 0n ? '-' : '';
+  if (part === 0n && whole < 10n ** 15n) return `${sign}${whole}.0`;
+  return `${sign}${whole}.${part.toString().padStart(6, '0')}`.replace(/0+$/, '').replace(/\.$/, '');
+}
+/** |v| in millionths, rounded as C's printf("%.6f") does: from the double's exact binary value, a tie to even
+ *  (1.0 / 128 = 0.0078125 prints 0.007812; toFixed would say 0.007813; Relief, 4 Oct). */
+function millionths(v: number): bigint {
+  const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, Math.abs(v));
+  const raw = view.getBigUint64(0); const exponent = Number(raw >> 52n); const fraction = raw & ((1n << 52n) - 1n);
+  // |v| = mantissa * 2^power exactly (a subnormal has no hidden 1 bit).
+  const mantissa = exponent ? fraction | (1n << 52n) : fraction; const power = Math.max(exponent, 1) - 1075;
+  if (power >= 0) return (mantissa << BigInt(power)) * 1000000n;
+  const scaled = mantissa * 1000000n; const unit = 1n << BigInt(-power);
+  const q = scaled / unit; const twice = (scaled % unit) * 2n;
+  return twice > unit || (twice === unit && q % 2n === 1n) ? q + 1n : q;
 }

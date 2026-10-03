@@ -52,7 +52,11 @@ class FakeElement extends FakeNode {
   readonly style: Record<string, unknown> = { setProperty() {}, removeProperty() {} };
   namespaceURI = 'http://www.w3.org/1999/xhtml';
   value = '';
+  // An input's caret (the scratch paper puts it after a paste; fix round 2).
+  selectionStart: number | null = null;
+  selectionEnd: number | null = null;
   constructor(readonly tagName: string, ownerDocument: FakeDocument) { super(1, tagName, ownerDocument); }
+  setSelectionRange(start: number, end: number) { this.selectionStart = start; this.selectionEnd = end; }
   getAttribute(name: string) { return this.attributes.get(name) ?? null; }
   hasAttribute(name: string) { return this.attributes.has(name); }
   setAttribute(name: string, value: string) { this.attributes.set(name, String(value)); }

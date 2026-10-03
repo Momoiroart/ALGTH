@@ -4,12 +4,14 @@
 import { describe, expect, it } from 'vitest';
 import { evaluate, formatValue, readLine, type CValue, type LineRead } from './scratch-calc.ts';
 
+/** After an int overflow, what the compiled program prints when that is not the exact value. */
+const printed = (v: CValue) => (v.wrapped === undefined ? '' : ` (prints ${v.wrapped})`);
 /** One calculation as the paper shows it: the value, "(logic)" for a true/false result, [notes]; or error / null. */
 const shown = (expression: string) => {
   const out = evaluate(expression);
   if (out === null) return 'null';
   if ('error' in out) return `error: ${out.error}`;
-  return `${formatValue(out.value)}${out.value.logic ? ' (logic)' : ''}${out.notes.length ? ` [${out.notes.join(', ')}]` : ''}`;
+  return `${formatValue(out.value)}${out.value.logic ? ' (logic)' : ''}${out.notes.length ? ` [${out.notes.join(', ')}]` : ''}${printed(out.value)}`;
 };
 /** One line as the paper shows it: its kind, then = value, ✓ or ✗ = value, the error, plus (logic) and [notes]. */
 const line = (text: string) => {
@@ -18,8 +20,8 @@ const line = (text: string) => {
   switch (read.kind) {
     case 'empty': case 'note': return read.kind;
     case 'error': return `error: ${read.error}`;
-    case 'answer': return `= ${value(read.value)}${read.notes.length ? ` [${read.notes.join(', ')}]` : ''}`;
-    case 'check': return `${read.right ? '✓' : '✗'} = ${value(read.value)}${read.notes.length ? ` [${read.notes.join(', ')}]` : ''}`;
+    case 'answer': return `= ${value(read.value)}${read.notes.length ? ` [${read.notes.join(', ')}]` : ''}${printed(read.value)}`;
+    case 'check': return `${read.right ? '✓' : '✗'} = ${value(read.value)}${read.notes.length ? ` [${read.notes.join(', ')}]` : ''}${printed(read.value)}`;
   }
 };
 
@@ -37,7 +39,8 @@ describe('evaluate: C rules', () => {
     ['-7 % 3', '-1'], ['7 % -3', '1'], ['-7 % -3', '-1'], ['7 % 3', '1'], ['-6 % 3', '0'],
     // int and double
     ['7.0 / 2', '3.5'], ['7 / 2.0', '3.5'], ['(double) 7 / 2', '3.5'], ['(double)(7 / 2)', '3.0'], ['1 + 0.5', '1.5'],
-    ['.5 + 1', '1.5'], ['3. * 2', '6.0'], ['1e3', '1000.0'], ['2.5e-1', '0.25'], ['1.5f * 2', '3.0'], ['2.5L', '2.5'],
+    ['.5 + 1', '1.5'], ['3. * 2', '6.0'], ['1e3', '1000.0'], ['2.5e-1', '0.25'], ['2.5L', '2.5'], ['2.5l', '2.5'], ['1e3L', '1000.0'],
+    ['1.0 / 128', '0.007812'], ['5.0 / 128', '0.039062'], ['3.0 / 128', '0.023438'], ['-1.0 / 128', '-0.007812'],
     ['09.5', '9.5'], ['10.0 / 3', '3.333333'], ['2.0 / 3', '0.666667'], ['0.1 + 0.2', '0.3'], ['-0.0', '0.0'], ['-4.0', '-4.0'],
     // char literals and escapes
     ["'A'", "65 'A'"], ["'A' + 2", "67 'C'"], ["'a' - 'A'", '32'], ["'0' + 5", "53 '5'"], ["'!'", "33 '!'"], ["' '", '32'],
@@ -57,9 +60,17 @@ describe('evaluate: C rules', () => {
     // casts
     ['(int) 3.9', '3'], ['(int) -3.9', '-3'], ['(int) -0.5', '0'], ['(long) 2.5', '2'], ['( int )7.5', '7'], ['(short) 40000', '-25536'],
     ['(short) -32769', '32767'], ['(short) 3.9', '3'], ['(char) 200', '-56'], ['(char) 65', "65 'A'"], ['(char) 321', "65 'A'"],
-    ['(char) 32', '32'], ['(char) 65.7', "65 'A'"], ['(float) 1 / 4', '0.25'], ['(double) 1', '1.0'], ['(int) 7 / 2.0', '3.5'],
+    ['(char) 32', '32'], ['(char) 65.7', "65 'A'"], ['(double) 1', '1.0'], ['(int) 7 / 2.0', '3.5'],
     ['(int)(7 / 2.0)', '3'], ['-(int) 2.5', '-2'], ['(unsigned) 5', 'error: unsupported'], ['(long long) 5', 'error: unsupported'],
     ['(int)', 'error: incomplete'],
+    // a double outside a short or a char is undefined in C: the wrapped value with a note; an int just wraps
+    ['(short) 3e9', '24064 [overflow]'], ['(short) 32768.0', '-32768 [overflow]'], ['(short) -32768.9', '-32768'], ['(short) 32767.9', '32767'],
+    ['(short) 70000', '4464'], ['(char) 300.5', "44 ',' [overflow]"], ['(char) -129.0', '127 [overflow]'], ['(char) 127.9', '127'],
+    ['(char) -128.5', '-128'], ['(char) 300', "44 ','"],
+    // float is refused, everywhere (0.1f == 0.1 is 0 in C: float rounds to 24 bits); l and L on a double stay
+    ['(float)0.1 == 0.1', 'error: float'], ['0.1f == 0.1', 'error: float'], ['(float)0.7 < 0.7', 'error: float'], ['(float)16777217', 'error: float'],
+    ['(float) 1 / 4', 'error: float'], ['1.5f * 2', 'error: float'], ['1e3F', 'error: float'], ['.5f', 'error: float'], ['3.f', 'error: float'],
+    ['0 && (float) 1', 'error: float'], ['0 ? 0.1f : 1', 'error: float'], ['( float )2', 'error: float'], ['(float) x', 'null'], ['0x1f', '31'],
     // comparisons, ==, !=, logic
     ['3 > 2 > 1', '0 (logic)'], ['2 <= 2', '1 (logic)'], ['2 < 2', '0 (logic)'], ['2 >= 3', '0 (logic)'], ['3 > 3', '0 (logic)'],
     ['2 == 2.0', '1 (logic)'], ['2 != 2', '0 (logic)'], ['2 != 3', '1 (logic)'], ['2.5 > 2', '1 (logic)'], ['!5', '0 (logic)'],
@@ -79,17 +90,29 @@ describe('evaluate: C rules', () => {
     // shifts
     ['1 << 30', '1073741824'], ['-8 >> 1', '-4'], ['-1 >> 31', '-1'], ['-7 >> 1', '-4'], ['5 << 0', '5'], ['1 << 32', 'error: shift-range'],
     ['1 << -1', 'error: shift-range'], ['1 >> 32', 'error: shift-range'], ['1.0 << 2', 'error: unsupported'], ['1 << 2.0', 'error: unsupported'],
-    // overflow keeps the true value
-    ['2147483647', '2147483647'], ['2147483647 + 1', '2147483648 [overflow]'], ['2147483648', '2147483648 [overflow]'],
-    ['-2147483647 - 1', '-2147483648'], ['-2147483647 - 2', '-2147483649 [overflow]'], ['100000 * 100000', '10000000000 [overflow]'],
-    ['46341 * 46341', '2147488281 [overflow]'], ['46340 * 46340', '2147395600'], ['1 << 31', '2147483648 [overflow]'],
-    ['-(-2147483647 - 1)', '2147483648 [overflow]'], ['(-2147483647 - 1) / -1', '2147483648 [overflow]'], ['(int) 3e9', '3000000000 [overflow]'],
-    ['(int) -3e9', '-3000000000 [overflow]'], ['0xFFFFFFFF', '4294967295 [overflow]'], ['2147483647 * 2 / 2', '2147483647 [overflow]'],
-    ['(short)(2147483647 + 1)', '0 [overflow]'], ['017777777777 + 1', '2147483648 [octal, overflow]'],
+    // overflow keeps the true value, plus what the program prints (every int step wrapped to 32 bits) when that differs
+    ['2147483647', '2147483647'], ['2147483647 + 1', '2147483648 [overflow] (prints -2147483648)'], ['2147483648', '2147483648 [overflow] (prints -2147483648)'],
+    ['-2147483647 - 1', '-2147483648'], ['-2147483647 - 2', '-2147483649 [overflow] (prints 2147483647)'], ['100000 * 100000', '10000000000 [overflow] (prints 1410065408)'],
+    ['46341 * 46341', '2147488281 [overflow] (prints -2147479015)'], ['46340 * 46340', '2147395600'], ['1 << 31', '2147483648 [overflow] (prints -2147483648)'],
+    ['-(-2147483647 - 1)', '2147483648 [overflow] (prints -2147483648)'], ['(-2147483647 - 1) / -1', '2147483648 [overflow] (prints -2147483648)'],
+    ['(int) 3e9', '3000000000 [overflow] (prints -1294967296)'], ['(int) -3e9', '-3000000000 [overflow] (prints 1294967296)'],
+    ['0xFFFFFFFF', '4294967295 [overflow] (prints -1)'], ['2147483647 * 2 / 2', '2147483647 [overflow] (prints -1)'], ['1 << 31 >> 31', '1 [overflow] (prints -1)'],
+    ['(short)(2147483647 + 1)', '0 [overflow]'], ['017777777777 + 1', '2147483648 [octal, overflow] (prints -2147483648)'],
+    ['2147483647 + 1 > 0', '1 (logic) [overflow] (prints 0)'], ['2147483647 + 1 - 1', '2147483647 [overflow]'], ['(2147483647 + 1) * 1.0', '2147483648.0 [overflow]'],
+    // ... a literal keeps its value in that run (C reads 4294967296 as a long long, not 0); a run that stops says nothing
+    ['4294967296 / 2', '2147483648 [overflow] (prints -2147483648)'], ['0xFFFFFFFF / 2', '2147483647 [overflow]'], ['1 / (65536 * 65536)', '0 [overflow]'],
+    // INT_MIN % -1 is undefined in C (INT_MIN / -1 is outside int)
+    ['(-2147483647 - 1) % -1', '0 [overflow]'], ['(-2147483647 - 1) % 1', '0'], ['-2147483647 % -1', '0'], ['(-2147483647 - 1) % -2', '0'],
+    // a literal above INT_MAX is not an int in C, but -2147483648 written out is INT_MIN
+    ['-2147483648', '-2147483648 [overflow]'], ['- 2147483648', '-2147483648 [overflow]'], ['-2147483648L', '-2147483648 [overflow]'], ['(int)-2147483648', '-2147483648 [overflow]'], ['1 + -2147483648', '-2147483647 [overflow]'],
+    ['-2147483648 < 0', '1 (logic) [overflow]'], ['-(2147483648)', '-2147483648 [overflow]'], ['1 -2147483648', '-2147483647 [overflow]'], ['(1) -2147483648', '-2147483647 [overflow]'],
+    ['- -2147483648', '2147483648 [overflow] (prints -2147483648)'], ['-2147483649', '-2147483649 [overflow] (prints 2147483647)'], ['-0x80000000', '-2147483648 [overflow]'],
+    ['-020000000000', '-2147483648 [octal, overflow]'], ['+2147483648', '2147483648 [overflow] (prints -2147483648)'],
+    ['1 + 2147483648', '2147483649 [overflow] (prints -2147483647)'], ['2147483648 - 1', '2147483647 [overflow]'], ['0xFFFFFFFF == -1', '0 (logic) [overflow]'], ['4294967296', '4294967296 [overflow] (prints 0)'],
     // past 2^53 the digits are still the exact ones (a double would print 99996000059999600000)
-    ['99999 * 99999 * 99999 * 99999', '99996000059999600001 [overflow]'], ['-99999 * 99999 * 99999 * 99999', '-99996000059999600001 [overflow]'],
-    ['9007199254740993', '9007199254740993 [overflow]'], ['-9007199254740993', '-9007199254740993 [overflow]'],
-    ['123456789012345678901234567890123456789012345678901234567890', '123456789012345678901234567890123456789012345678901234567890 [overflow]'],
+    ['99999 * 99999 * 99999 * 99999', '99996000059999600001 [overflow] (prints -935903871)'], ['-99999 * 99999 * 99999 * 99999', '-99996000059999600001 [overflow] (prints 935903871)'],
+    ['9007199254740993', '9007199254740993 [overflow] (prints 1)'], ['-9007199254740993', '-9007199254740993 [overflow] (prints -1)'],
+    ['123456789012345678901234567890123456789012345678901234567890', '123456789012345678901234567890123456789012345678901234567890 [overflow] (prints -834729262)'],
     // division by zero
     ['5 / 0', 'error: divide-by-zero'], ['5 % 0', 'error: divide-by-zero'], ['5.0 / 0', 'error: divide-by-zero'], ['5 / 0.0', 'error: divide-by-zero'],
     ['5 / (3 - 3)', 'error: divide-by-zero'], ['7.0 % 2', 'error: modulo-double'], ['7 % 2.0', 'error: modulo-double'],
@@ -139,12 +162,13 @@ describe('evaluate: C rules', () => {
     expect(readLine('99999 * 99999 * 99999 * 99999 = 99996000059999600000')).toMatchObject({ kind: 'check', right: false });
     expect(readLine('(99999 * 99999 * 99999 * 99999 + 1) % 10 = 2')).toMatchObject({ kind: 'check', right: true });
     // ... and shows them: the digits ride along only where the double cannot hold them.
-    expect(evaluate('99999 * 99999 * 99999 * 99999')).toEqual({ value: { type: 'int', value: Number('99996000059999600001'), digits: '99996000059999600001' }, notes: ['overflow'] });
-    expect(evaluate('9007199254740991')).toEqual({ value: { type: 'int', value: 9007199254740991 }, notes: ['overflow'] });
-    expect(evaluate('-9007199254740991')).toEqual({ value: { type: 'int', value: -9007199254740991 }, notes: ['overflow'] });
-    expect(evaluate('9007199254740992')).toEqual({ value: { type: 'int', value: 9007199254740992, digits: '9007199254740992' }, notes: ['overflow'] });
-    expect(line('99999 * 99999 * 99999 * 99999 = 5')).toBe('✗ = 99996000059999600001 [overflow]');
-    expect(line('5 = 99999 * 99999 * 99999 * 99999')).toBe('✗ = 99996000059999600001 [overflow]');
+    expect(evaluate('99999 * 99999 * 99999 * 99999')).toEqual({ value: { type: 'int', value: Number('99996000059999600001'), digits: '99996000059999600001', wrapped: '-935903871' }, notes: ['overflow'] });
+    expect(evaluate('9007199254740991')).toEqual({ value: { type: 'int', value: 9007199254740991, wrapped: '-1' }, notes: ['overflow'] });
+    expect(evaluate('-9007199254740991')).toEqual({ value: { type: 'int', value: -9007199254740991, wrapped: '1' }, notes: ['overflow'] });
+    expect(evaluate('9007199254740992')).toEqual({ value: { type: 'int', value: 9007199254740992, digits: '9007199254740992', wrapped: '0' }, notes: ['overflow'] });
+    expect(line('99999 * 99999 * 99999 * 99999 = 5')).toBe('✗ = 99996000059999600001 [overflow] (prints -935903871)');
+    expect(line('5 = 99999 * 99999 * 99999 * 99999')).toBe('✗ = 99996000059999600001 [overflow] (prints -935903871)');
+    expect(readLine('(99999 * 99999 * 99999 * 99999 + 1) % 10 = 0')).toMatchObject({ kind: 'check', right: true, value: { wrapped: '0' } });
   });
   it('stops at nesting deeper than any line of the paper', () => {
     expect(shown(`${'('.repeat(25)}1${')'.repeat(25)}`)).toBe('1');
@@ -175,6 +199,13 @@ describe('formatValue', () => {
     [{ type: 'double', value: -1e-7 }, '0.0'], [{ type: 'double', value: 0.1234567 }, '0.123457'], [{ type: 'double', value: 999999999999999 }, '999999999999999.0'],
     [{ type: 'double', value: 1e15 }, '1000000000000000'], [{ type: 'double', value: 1e15 + 0.5 }, '1000000000000000.5'],
     [{ type: 'double', value: 1e21 }, '1e+21'], [{ type: 'double', value: 1e30 }, '1e+30'], [{ type: 'double', value: 100 }, '100.0'],
+    // six decimals round like C's printf("%.6f"): the double's exact value, a tie to even (Relief, 4 Oct)
+    [{ type: 'double', value: 1 / 128 }, '0.007812'], [{ type: 'double', value: 5 / 128 }, '0.039062'], [{ type: 'double', value: 3 / 128 }, '0.023438'],
+    [{ type: 'double', value: -1 / 128 }, '-0.007812'], [{ type: 'double', value: 0.5 }, '0.5'], [{ type: 'double', value: 2.5e-7 }, '0.0'],
+    [{ type: 'double', value: -2.5e-7 }, '0.0'], [{ type: 'double', value: 7.5e-7 }, '0.000001'], [{ type: 'double', value: 0.0000035 }, '0.000003'],
+    [{ type: 'double', value: 0.0000025 }, '0.000003'], [{ type: 'double', value: 0.1234565 }, '0.123456'], [{ type: 'double', value: 123456.0000005 }, '123456.000001'],
+    [{ type: 'double', value: 5e-324 }, '0.0'], [{ type: 'double', value: 2 ** 60 }, '1152921504606846976'], [{ type: 'double', value: 999999.9999996 }, '1000000.0'],
+    [{ type: 'double', value: 999999.9999995 }, '999999.999999'],
   ])('%j -> %s', (value, expected) => expect(formatValue(value)).toBe(expected));
 });
 
@@ -189,14 +220,14 @@ describe('readLine: every kind of line', () => {
     ['17 % 5', '= 2'], ["'A' + 2", "= 67 'C'"], ['3 > 2', '= 1 (logic)'], ['1 == 1', '= 1 (logic)'], ['5 ≠ 3', '= 1 (logic)'], ['2 ≤ 2', '= 1 (logic)'],
     ['010 + 1', '= 9 [octal]'], ['  7 / 2  ', '= 3'], ["'=' + 0", "= 61 '='"],
     // a bare = at the end
-    ['17 % 5 =', '= 2'], ['17 % 5 = ', '= 2'], ['7.0 / 2=', '= 3.5'], ['2147483647 + 1 =', '= 2147483648 [overflow]'],
+    ['17 % 5 =', '= 2'], ['17 % 5 = ', '= 2'], ['7.0 / 2=', '= 3.5'], ['2147483647 + 1 =', '= 2147483648 [overflow] (prints -2147483648)'],
     // label lines
     ['sum = 2 + 4 + 6', '= 12'], ['ผลรวม = 2+4+6', '= 12'], ['ผลรวม = 2 × 3', '= 6'], ['x = 7 / 2', '= 3'], [' = 5 + 0', '= 5'],
     ['avg = (2 + 3) / 2.0', '= 2.5'], ['x = 08', 'error: octal-digit'], ['sum = 2 +', 'error: incomplete'], ['y = 1 / 0', 'error: divide-by-zero'],
     ['x = -(1 + 1)', '= -2'], ['x = (int) 7', '= 7'], ['x = - -2', '= 2'], ['x = 99 ÷ 5', '= 19 [whole-division]'],
     // ... but never the learner's own number said back
     [' = 5', 'note'], ['= 5', 'note'], ['x = 5', 'note'], ['x == 3 = 7', 'note'], ['1,000 + 1 = 5', 'note'], ['sum = +5', 'note'], ['x = -2', 'note'],
-    ['x = (5)', 'note'], ['x = ((-2))', 'note'], ['x = -(2)', 'note'], ["x = 'A'", "= 65 'A'"], ["x = '\\?'", "= 63 '?'"], ['x = 3.33f', '= 3.33'], ["ch1 = 'Z'", "= 90 'Z'"], ['m = 010', '= 8 [octal]'], ['x = 0x1F', '= 31'], ['x = 1e3', '= 1000.0'], ['x = 5', 'note'], ['x = 5.0', 'note'], ['i = 1 2 3 4', 'note'], ['y = 4 7 10 13', 'note'], ['1 2 3 4', 'note'], ['3 x 4 = 13', 'error: times-sign'],
+    ['x = (5)', 'note'], ['x = ((-2))', 'note'], ['x = -(2)', 'note'], ["x = 'A'", "= 65 'A'"], ["x = '\\?'", "= 63 '?'"], ['x = 3.33f', 'error: float'], ['x = 3.33L', '= 3.33'], ["ch1 = 'Z'", "= 90 'Z'"], ['m = 010', '= 8 [octal]'], ['x = 0x1F', '= 31'], ['x = 1e3', '= 1000.0'], ['x = 5', 'note'], ['x = 5.0', 'note'], ['i = 1 2 3 4', 'note'], ['y = 4 7 10 13', 'note'], ['1 2 3 4', 'note'], ['3 x 4 = 13', 'error: times-sign'],
     ['3 x 4 =', 'error: times-sign'], ['12 = 3 x 4', 'error: times-sign'],
     // checks
     ['3 * 4 + 2 = 14', '✓ = 14'], ['3 * 4 + 2 = 15', '✗ = 14'], ['14 = 3 * 4 + 2', '✓ = 14'], ['15 = 3 * 4 + 2', '✗ = 14'],
@@ -205,9 +236,20 @@ describe('readLine: every kind of line', () => {
     ['2 + 2 = 1 + 3', '✓ = 4'], ['2 + 2 = 1 + 4', '✗ = 4'], ['3 = 3', '✓ = 3'], ['3 = 4', '✗ = 3'], ['8 = 010', '✓ = 8 [octal]'],
     ['3 > 2 = 1', '✓ = 1 (logic)'], ['3 > 2 = 0', '✗ = 1 (logic)'], ['1 == 1 = 1', '✓ = 1 (logic)'], ['2 != 3 = 1', '✓ = 1 (logic)'],
     ['2 <= 3 = 1', '✓ = 1 (logic)'], ['3 >= 2 = 1', '✓ = 1 (logic)'], ["'=' = 61", "✓ = 61 '='"], ["'A' == 65 = 1", '✓ = 1 (logic)'],
-    ['2147483647 + 1 = 2147483648', '✓ = 2147483648 [overflow]'], ['2147483647 + 1 = -2147483648', '✗ = 2147483648 [overflow]'],
+    // after an int overflow the exact value and the program's printed one are both right (Relief, 4 Oct)
+    ['2147483647 + 1 = 2147483648', '✓ = 2147483648 [overflow] (prints -2147483648)'], ['2147483647 + 1 = -2147483648', '✓ = 2147483648 [overflow] (prints -2147483648)'],
+    ['2147483647 + 1 = 0', '✗ = 2147483648 [overflow] (prints -2147483648)'], ['1 << 31 = -2147483648', '✓ = 2147483648 [overflow] (prints -2147483648)'],
+    ['(int)3e9 = -1294967296', '✓ = 3000000000 [overflow] (prints -1294967296)'], ['(int)3e9 = 3000000000', '✓ = 3000000000 [overflow] (prints -1294967296)'],
+    ['1 << 31 >> 31 = -1', '✓ = 1 [overflow] (prints -1)'], ['1 << 31 >> 31 = 1', '✓ = 1 [overflow] (prints -1)'], ['1 << 31 >> 31 = 0', '✗ = 1 [overflow] (prints -1)'],
+    ['-2147483648 = 2147483647 + 1', '✓ = 2147483648 [overflow] (prints -2147483648)'], ['2147483648 = -2147483648', '✓ = 2147483648 [overflow] (prints -2147483648)'],
+    ['-2147483648 = 2147483648', '✗ = -2147483648 [overflow]'], ['1 + 1 = 4294967298', '✗ = 2 [overflow]'], ['0 = 4294967296', '✗ = 0 [overflow]'], ['(2147483647 + 1) * 1.0 = -2147483648.0', '= 2147483648.0 [overflow]'], ['(1 << 31) / 2.0 = 1.5', '= 1073741824.0 [overflow]'], ['2147483647 + 1 = -2147483648.0', '✗ = 2147483648 [overflow] (prints -2147483648)'],
+    ['2147483647 + 1 & -1 = -2147483648', '✓ = -2147483648 [overflow]'], ['2147483647 + 1 - 1 = 2147483647', '✓ = 2147483647 [overflow]'],
+    ['(-2147483647 - 1) % -1 = 0', '✓ = 0 [overflow]'], ['(short) 3e9 = 24064', '✓ = 24064 [overflow]'], ['x = -2147483648', '= -2147483648 [overflow]'], ['x = 2147483648', '= 2147483648 [overflow] (prints -2147483648)'],
     // int answers are exact, a written answer with decimals is right to its decimals when C's side is a double
-    ['20 / 3 = 6.67', '✗ = 6'], ['20 / 3 = 6', '✓ = 6'], ['7 / 2 = 3.5', '✗ = 3'], ['7 / 2 = 3.0', '✓ = 3'], ['7 / 2 = 3', '✓ = 3'], ['7 / 2 = 3.0000000001', '✗ = 3'],
+    ['20 / 3 = 6.67', '✗ = 6'], ['20 / 3 = 6', '✓ = 6'], ['7 / 2 = 3.5', '✗ = 3'], ['7 / 2 = 3.0', '✗ = 3'], ['7 / 2 = 3', '✓ = 3'], ['7 / 2 = 3.0000000001', '✗ = 3'],
+    // C prints an int calculation without a decimal point (Relief, 4 Oct); two plain numbers or two calculations compare by value
+    ['6 / 2 = 3.0', '✗ = 3'], ['6 / 2 = 3', '✓ = 3'], ['7 / 2 = 3.', '✗ = 3'], ['7 / 2 = 3e0', '✗ = 3'], ['3.0 = 7 / 2', '✗ = 3'], ["'A' + 2 = 67.0", "✗ = 67 'C'"],
+    ['3 > 2 = 1.0', '✗ = 1 (logic)'], ['sum = 7 / 2 = 3.0', '✗ = 3'], ['2 + 2 = 8 / 2.0', '✓ = 4'], ['8 / 2.0 = 2 + 2', '✓ = 4.0'], ['1e-7 = 0', '✗ = 0.0'],
     ['7.0 / 2 = 3', '✗ = 3.5'], ['7.0 / 2 = 3.5', '✓ = 3.5'], ['7.0 / 2 = 3.50', '✓ = 3.5'], ['10.0 / 3 = 3.33', '✓ = 3.333333'],
     ['10.0 / 3 = 3.4', '✗ = 3.333333'], ['10.0 / 3 = 3.3', '✓ = 3.333333'], ['10.0 / 3 = 3.333', '✓ = 3.333333'], ['10.0 / 3 = 3.334', '✗ = 3.333333'],
     ['10.0 / 3 = 3', '✗ = 3.333333'], ['10.0 / 3 = 3.', '✗ = 3.333333'], ['3.33 = 10.0 / 3', '✓ = 3.333333'], ['2.0 / 3 = 0.67', '✓ = 0.666667'],
@@ -216,11 +258,11 @@ describe('readLine: every kind of line', () => {
     ['10.0 / 3 = 1.0 * 3.33', '✗ = 3.333333'], ['(double) 1 / 4 = 0.25', '✓ = 0.25'],
     // a plain answer may have brackets, a sign or a suffix; its decimals count through them
     ['(3.33) = 10.0 / 3', '✓ = 3.333333'], ['+3.33 = 10.0 / 3', '✓ = 3.333333'], ['10.0 / 3 = +3.33', '✓ = 3.333333'], ['10.0 / 3 = (3.33)', '✓ = 3.333333'],
-    ['10.0 / 3 = 3.33f', '✓ = 3.333333'], ['10.0 / 3 = 3.33F', '✓ = 3.333333'], ['10.0 / 3 = 3.33L', '✓ = 3.333333'], ['-10.0 / 3 = (-3.33)', '✓ = -3.333333'],
-    ['-10.0 / 3 = -(3.33)', '✓ = -3.333333'], ['10.0 / 3 = 3.4f', '✗ = 3.333333'], ['(-2) = 1 - 3', '✓ = -2'], ['((7)) = 3 + 4', '✓ = 7'], ['-(2) = 1 - 3', '✓ = -2'],
+    ['10.0 / 3 = 3.33f', 'error: float'], ['10.0 / 3 = 3.33F', 'error: float'], ['10.0 / 3 = 3.33L', '✓ = 3.333333'], ['10.0 / 3 = 3.33l', '✓ = 3.333333'], ['-10.0 / 3 = (-3.33)', '✓ = -3.333333'],
+    ['-10.0 / 3 = -(3.33)', '✓ = -3.333333'], ['10.0 / 3 = 3.4L', '✗ = 3.333333'], ['(float)0.1 == 0.1 = 0', 'error: float'], ['0 = 0.1f == 0.1', 'error: float'], ['(-2) = 1 - 3', '✓ = -2'], ['((7)) = 3 + 4', '✓ = 7'], ['-(2) = 1 - 3', '✓ = -2'],
     // two plain numbers: the one with fewer decimals sets how close is right, whichever side it is on
     ['3.33 = 3.333', '✓ = 3.33'], ['3.333 = 3.33', '✓ = 3.333'], ['3.33 = 3.34', '✗ = 3.33'], ['3.34 = 3.33', '✗ = 3.34'], ['3.3 = 3.333', '✓ = 3.3'],
-    ['3.333 = 3.3', '✓ = 3.333'], ['3 = 3.0', '✓ = 3'], ['3.0 = 3', '✓ = 3.0'], ['3.5 = 3', '✗ = 3.5'], ['3 = 3.5', '✗ = 3'], ['(3.33) = 3.333f', '✓ = 3.33'],
+    ['3.333 = 3.3', '✓ = 3.333'], ['3 = 3.0', '✓ = 3'], ['3.0 = 3', '✓ = 3.0'], ['3.5 = 3', '✗ = 3.5'], ['3 = 3.5', '✗ = 3'], ['(3.33) = 3.333L', '✓ = 3.33'], ['(3.33) = 3.333f', 'error: float'],
     // ÷ from the hints: C's /, with a note when a remainder was dropped
     ['99 ÷ 5 = 19.8', '✗ = 19 [whole-division]'], ['99 ÷ 5', '= 19 [whole-division]'], ['10 × (10 + 1) ÷ 2 = 55', '✓ = 55'], ['7 / 2', '= 3'],
     ['99 / 5 = 19.8', '✗ = 19'], ['99.0 ÷ 5 = 19.8', '✓ = 19.8'], ['19 = 99 ÷ 5', '✓ = 19 [whole-division]'],

@@ -232,6 +232,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const editCalc = (line: number, value: string) => update(withCalc(sheet, calc.map((text, i) => (i === line ? value.slice(0, CALC_LINE) : text))));
   const addCalc = () => { if (canAddCalc(calc)) update(withCalc(sheet, [...calc, ''])); };
   const removeCalc = () => { if (canRemoveCalc(calc)) update(withCalc(sheet, calc.slice(0, -1))); };
+  // A paste of several lines saves them all at once (ScratchPaper's pasteLines keeps them to the paper's size).
+  const pasteCalc = (lines: string[]) => update(withCalc(sheet, lines));
   const practiseAgain = () => { update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); };
   const changeNote = (value: string) => { setNote(value); props.onNoteChange?.(value); };
   const goToDifference = () => {
@@ -283,7 +285,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
           <div className="trace-work">
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
               onEdit={editCell} onFocusColumn={setFocusColumn} onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
-            <ScratchPaper ctx={ctx} lines={calc} onEdit={editCalc} onAdd={addCalc} onRemove={removeCalc}/>
+            <ScratchPaper ctx={ctx} lines={calc} onEdit={editCalc} onAdd={addCalc} onRemove={removeCalc} onPaste={pasteCalc}/>
           </div>
           <div className="trace-panel">
             {wide && predictCard}

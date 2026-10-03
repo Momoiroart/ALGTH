@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
-import { calcResult, calcSays, canAddCalc, canRemoveCalc, SAY_AFTER, shownRead } from './components/ScratchPaper.tsx';
+import { calcResult, calcSays, canAddCalc, canRemoveCalc, pasteLines, SAY_AFTER, shownRead } from './components/ScratchPaper.tsx';
 import { englishPieces, lessonWords, thaiPieces } from './components/Prose.tsx';
 import { traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
@@ -49,7 +49,7 @@ describe('the lines', () => {
     const html = render(); const paper = section(html);
     expect(paper.match(/<input/g)).toHaveLength(1);
     const input = tag(html, `${id}-calc-0`);
-    for (const part of ['value=""', `maxLength="${CALC_LINE}"`, 'aria-label="Line 1"', `aria-describedby="${id}-calc-0-out"`, 'spellCheck="false"', 'autoComplete="off"',
+    for (const part of ['value=""', `maxLength="${CALC_LINE}"`, 'aria-label="Line 1"', `aria-describedby="${id}-calc-0-out ${id}-calc-help"`, 'spellCheck="false"', 'autoComplete="off"',
       'autoCorrect="off"', 'autoCapitalize="off"', 'enterKeyHint="next"', 'inputMode="text"']) expect(input).toContain(part);
     expect(input).not.toContain('dir=');
     expect(tag(html, `${id}-calc-0-out`)).toBe(`<output id="${id}-calc-0-out" for="${id}-calc-0" aria-live="off" class="trace-calc-out" data-kind="empty">`);
@@ -71,7 +71,8 @@ describe('the lines', () => {
     expect(section(html).match(/<input/g)).toHaveLength(lines.length);
     lines.forEach((text, i) => {
       expect(tag(html, `${id}-calc-${i}`)).toContain(`aria-label="Line ${i + 1}"`);
-      expect(tag(html, `${id}-calc-${i}`)).toContain(`aria-describedby="${id}-calc-${i}-out"`);
+      // Fix round 2 (B3): the line's result, then the help that says how = checks an answer.
+      expect(tag(html, `${id}-calc-${i}`)).toContain(`aria-describedby="${id}-calc-${i}-out ${id}-calc-help"`);
       expect(tag(html, `${id}-calc-${i}-out`)).toContain(`data-kind="${readLine(text).kind}"`);
     });
     const value = (text: string) => `<span translate="no" lang="en" dir="ltr">${text}</span>`;
@@ -89,7 +90,7 @@ describe('the lines', () => {
     expect(output(html, 7)[1]).toBe(`${value('= 8')}<small class="trace-calc-note">base 8</small>`);
     expect(output(html, 8)[1]).toBe(value('= 12'));
     expect(output(html, 9)[1]).toBe(value('= 2'));
-    expect(output(html, 10)[1]).toBe(`${value('= 2147483648')}<small class="trace-calc-note">outside what an int holds</small>`);
+    expect(output(html, 10)[1]).toBe(`${value('= 2147483648')}<small class="trace-calc-note">outside what an int holds: compilers usually print -2147483648</small>`);
     expect(output(withLines(['3 > 4']), 0)[1]).toBe(`${value('= 0')} (false)`);
   });
   // Fix round 1 (B4): the evaluator's new kinds, and notes beside ✓ and ✗ as beside an answer.
@@ -125,7 +126,7 @@ describe('the lines', () => {
     expect(output(html, 5)[1]).toContain('(จริง)');
     expect(output(html, 6)[1]).toBe('หารด้วย 0 แล้วภาษา C ไม่ได้ตัวเลขที่ใช้คิดต่อ');
     expect(output(html, 7)[1]).toContain('<small class="trace-calc-note">ฐาน 8</small>');
-    expect(output(html, 10)[1]).toContain('<small class="trace-calc-note">เกินที่ <code translate="no" lang="en" dir="ltr">int</code> เก็บได้</small>');
+    expect(output(html, 10)[1]).toContain('<small class="trace-calc-note">เกินที่ <code translate="no" lang="en" dir="ltr">int</code> เก็บได้ คอมไพเลอร์มักพิมพ์ -2147483648</small>');
     // As TracePlayground.test reads a Thai page: no Latin word outside code but the allowed names.
     const prose = section(html).replace(/<(code|span)\b[^>]*translate="no"[^>]*>[\s\S]*?<\/\1>/g, ' ').replace(/<code\b[^>]*>[\s\S]*?<\/code>/g, ' ').replace(/<[^>]+>/g, ' ');
     expect((prose.match(/[A-Za-z]+/g) ?? []).filter(word => word !== 'C')).toEqual([]);
@@ -141,6 +142,93 @@ describe('the lines', () => {
     expect(calcSays(tTh, 2, '3 * 4 + 2 = 14')).toBe('บรรทัดที่ 2: ถูก');
     for (const text of ['', '   ', 'x goes up 2 each round', 'sum = x + 1']) expect(calcSays(tEn, 1, text)).toBe('');
     expect(calcResult(tEn, { kind: 'error', error: 'shift-range' })).toBe(tEn.calcShiftRange);
+  });
+});
+
+// Fix round 2 (Relief's REVIEW, 4 Oct 00:25).
+describe('fix round 2: float, int overflow, the help, Practise again, Thai', () => {
+  const value = (text: string) => `<span translate="no" lang="en" dir="ltr">${text}</span>`;
+  const note = (text: string, hidden = false) => `<small class="trace-calc-note"${hidden ? ' aria-hidden="true"' : ''}>${text}</small>`;
+  it('B1: float is refused with its reason (EN and TH)', () => {
+    const html = withLines(['(float)0.1 == 0.1', '0.1f == 0.1', '10.0 / 3 = 3.33f']);
+    for (const line of [0, 1, 2]) {
+      expect(output(html, line)[0]).toContain('data-kind="error"');
+      expect(output(html, line)[1]).toBe('float is not worked out here: the lessons use int and double');
+    }
+    expect(calcSays(tEn, 1, '(float)0.7 < 0.7')).toBe(`Line 1: ${tEn.calcFloat}`);
+    const th = output(withLines(['(float)16777217'], { locale: 'th' }), 0)[1];
+    expect(th).toContain('กระดาษทดไม่คิดค่าแบบ');
+    expect(th.replace(/<code\b[^>]*>[\s\S]*?<\/code>/g, ' ').replace(/<[^>]+>/g, ' ').match(/[A-Za-z]+/g) ?? []).toEqual([]);
+  });
+  it('B1: after an int overflow the program’s own output is ✓, the note says what compilers print, and a ✗ never says "C gives" the exact value', () => {
+    const html = withLines(['2147483647 + 1 = -2147483648', '2147483647 + 1 = 2147483648', '1 << 31', '2147483647 + 1 = 5', '010 + 2147483647 = 5', '4294967296 + 1 / (65536 * 65536) = 5', '(int)3e9 = -1294967296']);
+    const wrapped = note('outside what an int holds: compilers usually print -2147483648');
+    expect(output(html, 0)[1]).toMatch(new RegExp(`^<svg[^>]*lucide-check[\\s\\S]*<span class="trace-sr">right</span>${wrapped}$`));
+    expect(output(html, 1)[0]).toContain('data-right="true"');
+    expect(output(html, 2)[1]).toBe(`${value('= 2147483648')}${wrapped}`);
+    expect(output(html, 6)[0]).toContain('data-right="true"');
+    // ✗: the exact value and the note on screen; the sentence (said once, not again by the note) names the printed value.
+    expect(output(html, 3)[0]).toContain('data-right="false"');
+    expect(output(html, 3)[1]).toMatch(/^<svg[^>]*lucide-x[\s\S]*<\/svg><span aria-hidden="true" translate="no" lang="en" dir="ltr">= 2147483648<\/span><span class="trace-sr">not right: outside what an int holds; compilers usually print -2147483648<\/span><small class="trace-calc-note" aria-hidden="true">outside what an int holds: compilers usually print -2147483648<\/small>$/);
+    expect(output(html, 3)[1]).not.toContain('C gives');
+    expect(calcSays(tEn, 4, '2147483647 + 1 = 5')).toBe('Line 4: not right: outside what an int holds; compilers usually print -2147483648');
+    // Another note is still said; only the overflow one is in the sentence.
+    expect(output(html, 4)[1]).toContain(`<span class="trace-sr">not right: outside what an int holds; compilers usually print -2147483641</span>${note('base 8')}${note('outside what an int holds: compilers usually print -2147483641', true)}`);
+    expect(calcSays(tEn, 5, '010 + 2147483647 = 5')).toBe('Line 5: not right: outside what an int holds; compilers usually print -2147483641, base 8');
+    // No printed value to give (that run divides by 0): the ✗ says only that it is outside int.
+    expect(readLine('4294967296 + 1 / (65536 * 65536) = 5')).toMatchObject({ kind: 'check', right: false, value: { value: 4294967296 } });
+    expect(output(html, 5)[1]).toContain(`<span class="trace-sr">not right: outside what an int holds</span>${note('outside what an int holds', true)}`);
+    expect(calcSays(tEn, 6, '4294967296 + 1 / (65536 * 65536) = 5')).toBe('Line 6: not right: outside what an int holds');
+    // A double above INT_MAX is no int overflow: C gives it.
+    expect(calcSays(tEn, 1, '1e10 = 5')).toBe('Line 1: not right: C gives 10000000000.0');
+    // An overflow that ends inside int keeps "C gives" and its note.
+    expect(calcSays(tEn, 1, '(-2147483647 - 1) % -1 = 1')).toBe(`Line 1: not right: C gives 0, ${tEn.calcOverflow}`);
+    const th = withLines(['2147483647 + 1 = 5', '1 << 31'], { locale: 'th' });
+    expect(output(th, 0)[1]).toContain('<span class="trace-sr">ยังไม่ถูก เกินที่ int เก็บได้ คอมไพเลอร์มักพิมพ์ -2147483648</span>');
+    expect(output(th, 1)[1]).toContain('คอมไพเลอร์มักพิมพ์ -2147483648</small>');
+    expect(calcSays(tTh, 1, '2147483647 + 1 = 5')).toBe('บรรทัดที่ 1: ยังไม่ถูก เกินที่ int เก็บได้ คอมไพเลอร์มักพิมพ์ -2147483648');
+  });
+  it('B3: the help the lines point to is on the page, after each line’s result', () => {
+    const html = withLines(['1', '2']);
+    for (const line of [0, 1]) expect(tag(html, `${id}-calc-${line}`)).toMatch(new RegExp(`aria-describedby="${id}-calc-${line}-out ${id}-calc-help"`));
+    expect(tag(html, `${id}-calc-help`)).toBe(`<p id="${id}-calc-help" class="trace-help">`);
+  });
+  it('B4: Practise again’s question names the scratch paper beside the working space and the answer', () => {
+    expect(tEn.confirmPractise).toBe('Clear your working space, scratch paper and answer to practise again? Your XP and progress stay.');
+    expect(tEn.confirmPractise.toLowerCase()).toContain(tEn.calcTitle.toLowerCase());
+    expect(tEn.confirmPractise.toLowerCase()).toContain(tEn.workingTitle.toLowerCase());
+    expect(tTh.confirmPractise).toBe('ล้างพื้นที่ทด กระดาษทด และคำตอบเพื่อฝึกอีกครั้งหรือไม่? XP และความคืบหน้ายังอยู่');
+    expect(tTh.confirmPractise).toContain(tTh.calcTitle);
+  });
+  it('B6: Thai says base 8 uses 0 to 7, and gives both -- and ++ examples', () => {
+    expect(tTh.calcOctalDigit).toBe('จำนวนเต็มที่เขียนขึ้นต้นด้วย 0 เช่น 010 คือเลขฐาน 8 ในภาษา C ซึ่งใช้ได้แค่เลข 0 ถึง 7');
+    expect(tTh.calcDecrement).toMatch(/5 - -3 หรือ 3 \+ \+4$/);
+    expect(tEn.calcOctalDigit).toBe('Whole numbers that start with 0, like 010, are base 8 in C, which uses only the digits 0 to 7');
+  });
+});
+
+describe('a paste of several lines (fix round 2, B5)', () => {
+  it('fills this line and the blank lines below, then adds lines; never overwrites a written line', () => {
+    expect(pasteLines([''], 0, 0, 0, '17 % 5\n3 * 4\r\n7 / 2')).toEqual({ lines: ['17 % 5', '3 * 4', '7 / 2'], last: 2, caret: 5, cut: false });
+    // The text replaces the selection; the line's start goes before the first pasted line, its end after the last.
+    expect(pasteLines(['1 + 2', 'note'], 0, 2, 3, '*\n9 -')).toEqual({ lines: ['1 *', '9 - 2', 'note'], last: 1, caret: 3, cut: false });
+    // Blank lines below are filled before any line is added.
+    expect(pasteLines(['a', '', ' ', 'b'], 0, 1, 1, '\nx\ny\nz')).toEqual({ lines: ['a', 'x', 'y', 'z', 'b'], last: 3, caret: 1, cut: false });
+    // A line break at the very end adds no empty line (unless text follows it).
+    expect(pasteLines([''], 0, 0, 0, '1\n2\n')).toEqual({ lines: ['1', '2'], last: 1, caret: 1, cut: false });
+    expect(pasteLines(['tail'], 0, 0, 0, '1\n')).toEqual({ lines: ['1', 'tail'], last: 1, caret: 0, cut: false });
+  });
+  it('leaves out what does not fit, and says so', () => {
+    const full = pasteLines([''], 0, 0, 0, Array.from({ length: CALC_LINES + 3 }, (_, i) => String(i)).join('\n'));
+    expect(full.lines).toEqual(Array.from({ length: CALC_LINES }, (_, i) => String(i)));
+    expect(full).toMatchObject({ last: CALC_LINES - 1, cut: true });
+    const long = pasteLines(['ab'], 0, 1, 1, 'x'.repeat(CALC_LINE));
+    expect(long.lines).toEqual([`a${'x'.repeat(CALC_LINE - 1)}`]);
+    expect(long).toMatchObject({ last: 0, caret: CALC_LINE, cut: true });
+    // The paper is full: only this line takes text, the written lines stay.
+    const lines = Array.from({ length: CALC_LINES }, (_, i) => `${i}`);
+    expect(pasteLines(lines, 3, 1, 1, '+1\n+2')).toEqual({ lines: [...lines.slice(0, 3), '3+1', ...lines.slice(4)], last: 3, caret: 3, cut: true });
+    expect(pasteLines(['1', '2'], 0, 0, 0, '9')).toEqual({ lines: ['91', '2'], last: 0, caret: 1, cut: false });
   });
 });
 
@@ -204,7 +292,7 @@ describe('copy', () => {
     }
   });
   it('the prose texts draw no lesson’s code by mistake (a lone "a" is a variable in 2566m Q1), and the Thai help no code at all', async () => {
-    const prose = ['calcHelp', 'calcOctal', 'calcOverflow', 'calcWholeDivision', 'calcDivideByZero', 'calcModuloDouble', 'calcOctalDigit', 'calcShiftRange', 'calcUnsupported',
+    const prose = ['calcHelp', 'calcOctal', 'calcOverflow', 'calcOverflowWrapped', 'calcFloat', 'calcWholeDivision', 'calcDivideByZero', 'calcModuloDouble', 'calcOctalDigit', 'calcShiftRange', 'calcUnsupported',
       'calcIncomplete', 'calcTimesSign', 'calcDecrement'] as const;
     for (const each of traceLessons) {
       const words = lessonWords(each, await each.trace(), lessonLines(each));
@@ -216,15 +304,19 @@ describe('copy', () => {
 
 describe('what a line shows while the learner types (fix round 1, B1)', () => {
   // Recheck, 3 Oct: a reason shown on the keystroke made the row grow and shrink as it wrapped (5--3, 08).
-  it('a reason waits for the pause; an answer, a check, a note and a blank line show at once', () => {
+  // Fix round 2 (B2): a check waits too, so no ✗ flashes while "= 1" is on its way to "= 14".
+  it('a reason and a check wait for the pause; an answer, a note and a blank line show at once', () => {
     const incomplete = readLine('17 %'); const answer = readLine('17 % 5');
     expect(incomplete).toEqual({ kind: 'error', error: 'incomplete' });
-    for (const error of [incomplete, readLine('1 / 0'), readLine('5--3'), readLine('08')]) {
-      expect(error.kind).toBe('error');
-      expect(shownRead(error, true)).toBeNull();
-      expect(shownRead(error, false)).toBe(error);
+    for (const wait of [incomplete, readLine('1 / 0'), readLine('5--3'), readLine('08'), readLine('3 * 4 + 2 = 1'), readLine('3 * 4 + 2 = 14')]) {
+      expect(['error', 'check']).toContain(wait.kind);
+      expect(shownRead(wait, true)).toBeNull();
+      expect(shownRead(wait, false)).toBe(wait);
     }
-    for (const read of [answer, readLine('3 * 4 = 13'), readLine('3 * 4 = 12'), readLine('note'), readLine('')]) expect(shownRead(read, true)).toBe(read);
+    for (const read of [answer, readLine('17 % 5 ='), readLine('sum = 2 + 4'), readLine('2147483647 + 1'), readLine('note'), readLine('')]) {
+      expect(['answer', 'note', 'empty']).toContain(read.kind);
+      expect(shownRead(read, true)).toBe(read);
+    }
   });
   // The stylesheet's part of a steady line (no browser here, so the rules themselves are pinned).
   it('every line has the same fixed result column, and on a phone an empty result keeps its row', () => {
@@ -385,6 +477,73 @@ describe('in the player', () => {
     expect(focused()).toBe(`${id}-calc-0`);
   });
 
+  it('fix round 2 B2: a check shows no ✓ or ✗ until the pause or the learner leaves the line; an answer shows at once', async () => {
+    await mount({});
+    const out = () => byId(`${id}-calc-0-out`)!;
+    await type(`${id}-calc-0`, '3 * 4 + 2 = 1');
+    expect(out().getAttribute('data-kind')).toBe('typing');
+    expect(out().textContent).toBe('');
+    await type(`${id}-calc-0`, '3 * 4 + 2 = 14');
+    expect(out().textContent).toBe('');
+    await pause();
+    expect(out().getAttribute('data-kind')).toBe('check');
+    expect(out().getAttribute('data-right')).toBe('true');
+    expect(status()).toBe('Line 1: right');
+    await type(`${id}-calc-0`, '3 * 4 + 2 = 15');
+    expect(out().getAttribute('data-kind')).toBe('typing');
+    await blur(`${id}-calc-0`);
+    expect(out().getAttribute('data-right')).toBe('false');
+    expect(out().textContent).toBe('= 14not right: C gives 14');
+    await type(`${id}-calc-0`, '3 * 4 + 2');
+    expect(out().textContent).toBe('= 14');
+  });
+
+  it('fix round 2 B5: a paste of several lines fills the lines in one save, moves to its last line, and says when some did not fit', async () => {
+    const onProgress = vi.fn();
+    await mountLines(['1 + 1', '', 'keep'], { onProgress });
+    const paste = async (at: string, text: string, start: number, end = start) => {
+      const prevented = vi.fn();
+      await act(async () => { reactProps(byId(at)).onPaste({ clipboardData: { getData: () => text }, currentTarget: { selectionStart: start, selectionEnd: end }, preventDefault: prevented }); await settle(); });
+      return prevented;
+    };
+    const cutShown = () => find(element => element.getAttribute('class') === 'trace-help trace-calc-cut')?.textContent ?? null;
+    // One line that fits is the browser's own paste (it arrives as a change).
+    expect(await paste(`${id}-calc-0`, ' * 2', 5)).not.toHaveBeenCalled();
+    // The selection's characters make room: 58 over all 5 of "1 + 1" fits.
+    expect(await paste(`${id}-calc-0`, '7'.repeat(CALC_LINE - 2), 0, 5)).not.toHaveBeenCalled();
+    expect(onProgress).not.toHaveBeenCalled();
+    expect(await paste(`${id}-calc-0`, '\n17 % 5\n3 * 4\n', 5)).toHaveBeenCalledTimes(1);
+    expect(onProgress).toHaveBeenCalledTimes(1);
+    expect(saved(onProgress).calc).toEqual(['1 + 1', '17 % 5', '3 * 4', 'keep']);
+    expect(inputs()).toEqual(['1 + 1', '17 % 5', '3 * 4', 'keep']);
+    expect(focused()).toBe(`${id}-calc-2`);
+    expect(byId(`${id}-calc-2`)!.selectionStart).toBe(5);
+    expect(byId(`${id}-calc-1-out`)!.textContent).toBe('= 2');
+    expect(status()).toBe('');
+    expect(cutShown()).toBeNull();
+    // Too much: the paper's last line is as far as it goes; what was left out is said and shown, and the focus move keeps it.
+    const many = Array.from({ length: CALC_LINES }, (_, i) => `${i} * 2`).join('\n');
+    expect(await paste(`${id}-calc-3`, many, 4)).toHaveBeenCalledTimes(1);
+    expect(onProgress).toHaveBeenCalledTimes(2);
+    expect(inputs()).toHaveLength(CALC_LINES);
+    expect(inputs().slice(3, 5)).toEqual(['keep0 * 2', '1 * 2']);
+    expect(focused()).toBe(`${id}-calc-${CALC_LINES - 1}`);
+    await blur(`${id}-calc-3`);
+    expect(status()).toBe(tEn.calcPasteCut);
+    expect(cutShown()).toBe('Some of the pasted text did not fit');
+    // A long paste on one line is cut at the line's length, with the same message, which a result still waiting from
+    // typing does not talk over; the next change takes it away.
+    await type(`${id}-calc-0`, '1 + 1 + 1');
+    expect(await paste(`${id}-calc-0`, '9'.repeat(CALC_LINE), 0)).toHaveBeenCalledTimes(1);
+    expect(inputs()[0]).toBe('9'.repeat(CALC_LINE));
+    expect(focused()).toBe(`${id}-calc-0`);
+    expect(cutShown()).toBe(tEn.calcPasteCut);
+    await pause();
+    expect(status()).toBe(tEn.calcPasteCut);
+    await type(`${id}-calc-0`, '1');
+    expect(cutShown()).toBeNull();
+  });
+
   it('a hand-in keeps the lines in the draft but marks only the answer; `last` has no calc; Practise again clears the paper', async () => {
     const onProgress = vi.fn(); const runs: LearningEvidence<TraceResult>[] = [];
     await mount({ onProgress, initialPrediction: 'pass', onRun: evidence => { runs.push(evidence); } });
@@ -402,6 +561,8 @@ describe('in the player', () => {
     expect(saved(onProgress).calc).toEqual(['7 / 2 = 3']);
     expect(page.body.textContent).not.toContain(tEn.changedSince);
     await click(tEn.practiseAgain);
+    // Fix round 2 (B4): the question names the scratch paper it also clears.
+    expect(page.body.textContent).toContain(tEn.confirmPractise);
     await click(tEn.confirmPractiseYes);
     expect(saved(onProgress)).toEqual({ ...empty, watched: false });
     expect('calc' in saved(onProgress)).toBe(false);
