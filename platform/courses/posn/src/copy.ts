@@ -94,7 +94,7 @@ export const traceCopy = {
     // as the checker reads it ("{G, L, V}"). An at: 'out' column holds what its line prints.
     answerLabelSets: 'Write each set',
     answerHelpSets: 'Write the characters of each set, separated by spaces or commas; the { } are optional. Write {} for a set with nothing in it. The order and repeated characters don’t count.',
-    setReads: 'read as {set}', checkPart: '{name} is exactly right', workedSets: 'Each set, from what the program prints:',
+    setReads: 'read as {set}', checkPart: '{name} is exactly right', checkPartNumbered: '{label} {expr} is exactly right', workedSets: 'Each set, from what the program prints:',
     markSchemeSets: '{points} when every set is exactly right: the same characters, in any order. Like the real paper, only the answer box is marked; the working space is for you.',
     linePrints: 'line {n} prints', printsCell: 'prints',
     // E17 a box in the code (TraceLesson.blank): what a screen reader calls it, and number answers (the box's value or
@@ -256,7 +256,7 @@ export const traceCopy = {
     roundEnd: 'ตอนจบรอบ',
     answerLabelSets: 'เขียนแต่ละเซต',
     answerHelpSets: 'เขียนสมาชิกของแต่ละเซต คั่นด้วยช่องว่างหรือจุลภาค จะใส่ { } หรือไม่ก็ได้ ถ้าเซตไม่มีสมาชิกเลยให้เขียน {} ลำดับและตัวที่ซ้ำกันไม่นับ',
-    setReads: 'อ่านได้เป็น {set}', checkPart: 'คำตอบ {name} ถูกต้องทุกตัว', workedSets: 'แต่ละเซตจากสิ่งที่โปรแกรมพิมพ์:',
+    setReads: 'อ่านได้เป็น {set}', checkPart: 'คำตอบ {name} ถูกต้องทุกตัว', checkPartNumbered: 'คำตอบข้อ {label}: {expr} ถูกต้องทุกตัว', workedSets: 'แต่ละเซตจากสิ่งที่โปรแกรมพิมพ์:',
     markSchemeSets: 'ได้ {points} เมื่อทุกเซตถูกต้องเป๊ะ คือมีสมาชิกตรงกันทุกตัว เรียงลำดับอย่างไรก็ได้ เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
     linePrints: 'บรรทัด {n} พิมพ์', printsCell: 'พิมพ์ออกมา',
     box: 'กรอบสี่เหลี่ยม', answerLabelBox: 'ค่าในกรอบสี่เหลี่ยมคือเท่าใด?', answerLabelSum: 'ผลรวมเท่ากับเท่าใด?',

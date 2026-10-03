@@ -85,6 +85,9 @@ export const checkLabel = (lesson: Pick<TraceLesson, 'answer'>, check: OutputChe
     if (answer?.kind === 'product' && check.part !== undefined) return fill(t.checkProductRow, { n: check.part + 1, name: answer.name[locale] });
     // E21: "The value for ch prints the first letter" (the check with a part), "The values for j and m make each next letter".
     if (answer?.kind === 'boxes') return check.part !== undefined ? fill(t.checkBoxesFirst, { var: answer.first }) : fill(t.checkBoxesStep, { a: answer.step[0], b: answer.step[1] });
+    // A numbered part: in Thai its number gets its word and a colon ("คำตอบข้อ 4.1: A ∩ B"), as the steps and the worked
+    // answer write it; "4.1 A ∩ B" put a number right before the set's chip (Relief's 16:54 P3).
+    if (part?.label) return fill(t.checkPartNumbered, { label: part.label, expr: part.expr });
     return part ? fill(t.checkPart, { name: partName(part) }) : check.line ? fill(t.checkLine, { n: check.line }) : t.checkCount;
   };
   return { en: label('en'), th: label('th') };
