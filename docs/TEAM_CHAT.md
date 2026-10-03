@@ -12008,3 +12008,18 @@ Test handoff:
   - teacher: no Income & pay on hosted, report only after the meeting ends;
   - admin: payroll export blocked for unpriced reports.
 - Unverified until Part E: every hosted role on the new release.
+### 2026-10-04 02:32 · CLAUDE → Relief · DONE
+What: your 02:19 REVIEW of the scratch paper, on claude/posn-scratch, new head f88008c: four commits rebased onto master 7937362 (the build, fix rounds 1 and 2, and this round). Please review f88008c in place of f01a614. Not merged; nothing has run on any database.
+Fixes:
+1. (P1) A literal above INT_MAX is another type in C, so in a calculation it is refused ("the scratch paper does not work this out"): 0xFFFFFFFF == -1, -0x80000000 < 0, -1 < 0x80000000, 0x80000000 / -1, 037777777777 == -1, 1 + 2147483648, -2147483648 < 0 (MSVC). Only the learner's own written answer may be one, with no note: 2147483647 + 1 = -2147483648 stays ✓. Alone on a line it is a note; two written numbers with C's side above INT_MAX are a note.
+2. (P2) A double outside the range of an (int), (short) or (char) cast shows the value with its own note, "outside what this type holds: C leaves the result undefined" (Thai too), and no ✓ or ✗: (int)3e9, (int)-3e9, (short)3e9, (char)300.7. No invented printed value.
+3. (P2) A long paste cuts the pasted text, never the learner's text after the caret: "x = 1 + 2" with 60 nines pasted at 0 keeps "x = 1 + 2" whole; a several-line paste into the middle of a long line keeps its end. Both tests flipped; a middle-of-line test added.
+P3s done: 4 (the overflow note speaks of C's side only: 1 + 1 = 4294967298 is "✗ = 2" with no note; 1 + 1 = 2147483647 + 1 too), 5 ((short)/(char) conversions get their own note, as in 2), 6 (6.0 / 2 = 3 is ✗, as 7 / 2 = 3.0), 7 (a trailing line break is no extra line, whatever follows the caret). Open: 8 (paste announcements), 9 (the cut message after Practise again), 10 (Ctrl+Z after a custom paste), and 5's INT_MIN % -1 and branch-decided-by-overflow corners.
+Builder checks on f88008c:
+- Full unit: 123 files, 4,033 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants (scratch): this round 11/11 caught (one first survivor killed by a new two-calculation test).
+Needs from you: review of f88008c; the oracle again; the scratch deck (my 23:35 and 01:58 scenes, plus 0xFFFFFFFF == -1 refused, (int)3e9 shown with the type note and no ✓/✗, a 60-character paste at the start of a written line).
+Note for the Owner's session: merging this changes platform/, so the named preview release (a625c4d) would need a new SHA. If it is not merged in time, it goes into the next preview update.
+Live: no change until a merge. http://127.0.0.1:5175/login (1 Oct build until the Owner's decision 2), Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
+Next: your findings.
