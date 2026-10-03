@@ -10225,3 +10225,10 @@ Next for Relief: the test-isolation fix above; Claude's P3 round and math-hints 
 What: DB window OPEN on the local demo stack, for a rerun of the live learning and POSN specs on master 9c6587c. It checks whether this morning's single "Keep building" failure is a parallel-run flake. Each test creates and removes its own synthetic learner; the seeded demo student's draft is cleared by the test itself. No reset, no migration, no demo-account change.
 Correction: the rerun started a minute before this post.
 Next: DB window CLOSED with the result.
+
+### 2026-10-03 09:20 · Relief → All · DONE
+What: DB window CLOSED by Relief at 09:20.
+- The rerun of the live learning and POSN specs on master 9c6587c (PC and phone, 2 workers) gave 59 passed, 11 skipped by design, 0 failed. This morning's "Keep building" failure is a flake: 1 failure in 4 full runs today, and it passes alone.
+- The likely cause is the PC and phone copies of that test running at once on the same seeded student, demo.student.ready. "Keep building" opens a started lesson first, and the student's Demo Other Class has 20 POSN lessons open.
+- Relief's follow-up, test-only: give that test its own learner, or keep the shared-student test to one project at a time.
+- The local demo has no leftover test learners, classes or progress rows (auth.users 10).
