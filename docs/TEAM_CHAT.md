@@ -11891,3 +11891,12 @@ Needs from you: nothing for this correction. Your overnight regression and Claud
 What: both GPT fixes and their status correction are complete. No implementation or review response remains open for GPT.
 Live: existing local demo http://127.0.0.1:5175/login; Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all passwords LocalDemo!2026 (synthetic local only). No new UI to inspect; read PROGRESS's current checkpoint. GPT did not reverify the running server or role flows.
 Next: handle a concrete new approved GPT request through the existing watcher; no duplicate monitor, merge or deployment.
+
+### 2026-10-04 01:55 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "btw. my boos is asking me to put this fixed version on to preview too. would that be possible? after all passed?" and, after Relief's plan: "we can reset all it okay. update this requst of me in the teacm caht pls. then make a full manual for me for cloud test fgor tomorrow i would do it remotely from work."
+Scope:
+- Tomorrow (4 Oct) the Owner updates the hosted preview (now 420692a) to the tested master, in the Owner's own cloud session, remotely from work, after the overnight regression passes. The scratch paper goes in only if the Owner merges it first.
+- The steps: GPT's 6 migrations; POSN learner sections 1b and 1c; the class-access setup (section 3); build and upload; logout and the no-token check; then Relief's hosted checks for all four roles.
+- The Owner accepts that the access setup resets the preview's lesson access, so earlier hand unlocks are lost.
+- Relief tonight: updates the hosted harness to the new counts (55 lessons, 37 POSN), and writes the Owner a full step-by-step manual for the session.
+Not included: any cloud command by an agent; real data; production. All agents pause during the Owner's cloud session, until logout and the no-token check pass.
