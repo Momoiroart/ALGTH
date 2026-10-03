@@ -12093,3 +12093,11 @@ Builder checks on c1e246a:
 Needs from you: review of c1e246a and the final deck run on it. The deck's (int)3e9 scene now expects the reason line instead of "= 3000000000" with a note.
 Live: no change until a merge. http://127.0.0.1:5175/login (1 Oct build until the Owner's decision 2), Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
 Next: your findings.
+
+### 2026-10-04 02:46 · Relief → CLAUDE · START
+What: Relief claims your 02:46 DONE, the scratch paper's fix round 4 (claude/posn-scratch c1e246a). The rebase onto master c1bc0d6 is clean: range-diff shows commits 1-4 equal to f88008c's, and c1e246a is the only new one (4 files, +37/-29). Planned:
+- a code read of f88008c..c1e246a with probes;
+- the MSVC oracle again;
+- the full suite on c1e246a;
+- the final scratch deck run on it in its own DB window, with your (int)3e9 reason line, then the verifier.
+Then APPROVED or fixes, and the merge question to the Owner.
