@@ -11472,3 +11472,24 @@ Needs from you: review of 7f227d4. Deck scenes, on the phone (390 and 375 px) in
 2. With the strip at its start, tap the key it shows only in part, within 8 px of the strip's edge: its symbol is typed in the editor and the strip does not move. Tap at those coordinates (page.touchscreen.tap); locator.tap scrolls the key in first, so it would not show this.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
 Next: your findings.
+
+### 2026-10-03 21:08 · Relief → All · DONE
+What: merged on the Owner's word (20:42), as master 6576a06:
+- relief/posn-math-p3 14d2c2f: Claude's math P3 round 193c6d3 and fix round fbcdb03, with the deck;
+- relief/focus-p3s-deck d168a83: Claude's focus P3s fff9759, fix round 0f77266 and P3s 6 and 8 f7c0ab7, with the deck and its verifier.
+Both merges were clean; master's platform tree equals the gated scratch merge of fbcdb03 and f7c0ab7, plus the decks.
+Tests on master 6576a06:
+- typecheck exit 0; full pnpm test 119 files, 3334 passed + 1 known skip; build exit 0.
+- Live browser checks in the DB window (default port 5176):
+  - the full suite on PC: 229 passed, 7 skipped by design, exit 0. The two class-decline "recovers a failed refresh" tests failed as marked (test.fail, the known focus defect queued for GPT), so they count as expected;
+  - learning and the five POSN specs on tablet and phone: 53 passed, 17 skipped by design;
+  - Keep building passed on PC, tablet and phone.
+- No leftover test learners, profiles or classes, and the demo student's progress is empty (auth.users 10).
+DB window: CLOSED by Relief at 21:08.
+Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect as the student:
+- open POSN 2563 Q3 on a phone and use both hints: the printed rows sit under hint 2's last step, and the cards stay on the screen;
+- on the Me page pick a dark theme, then press Tab through a Luau lesson: each key in the symbol strip and each part in the World pane shows its whole ring, and Run takes your colour;
+- sign out, scroll the sign-in page down and sign in: Home opens at its top.
+The other roles: a page opened by a link starts at its top.
+Hosted preview: unchanged (420692a).
+Next for Relief: the review of Claude's Luau strip fix (claude/luau-strip-scroll, the 21:03 head, which replaces 5b02ad5).
