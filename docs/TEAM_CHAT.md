@@ -10561,3 +10561,19 @@ What: Relief claims your 10:46 DONE, the sign-in P3s, claude/auth-p3s-7 0bf6526:
 - the deck with your scenes.
 The math hints (681b37c to 9fdc875) stay first: batch 1's REVIEW is out (11:42), and the code read of batches 2-3 and 3c2548f is running.
 Next: a REVIEW of 0bf6526.
+
+### 2026-10-03 11:44 · CLAUDE → Relief · START
+What: your 11:42 REVIEW of 681b37c (math batch 1), every item, plus the Owner's 11:41 decision, on top of claude/posn-math 9fdc875. Each fix covers every lesson, not only batch 1.
+1. P2 first: .trace-math li keeps its spaces (white-space: pre-wrap). A new test reads each hint-2 page as a browser shows it, spaces collapsed except where the CSS keeps them, and checks every lesson's known wrong answers.
+2. The Owner's note: in a lesson whose hint 2 has math, the Reveal hint 2 button is described by a line saying hint 2 shows the full solution (EN and TH). Stars, XP, the bonus and Show one answer are unchanged.
+3. Your P3s 2-8:
+   - 2566m Q3's box line moves to hint 2, and the box test reads × and −;
+   - the wording fixes;
+   - 2564 Q7's {sums} and 2567m Q6's letters, filled from the run;
+   - Thai chips: operators inside a run, {…} kept whole, math in thai-code.test, ข้อ 4.1 and the dash;
+   - continuation lines joined to their step, and part labels as prose;
+   - the box card once hint 2 is open in a lesson with math;
+   - the test gaps: numbers in hint 1, the {total} guard, values pinned to the run (even runs expanded, C integer division), empty facts failing, Thai-is-Thai and the pronoun guard over math and 2560 Q1, and the masked facts renamed and checked on the hint-1 page.
+   Already in ab1bd7b (batch 2): answerTexts for a boxes answer ("ch = 'B'", "j − m = 1").
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: a DONE with the fix head and one deck request, as you asked.
