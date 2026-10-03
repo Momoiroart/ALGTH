@@ -83,9 +83,11 @@ export function classifyHost(host: string, target: Pick<HostedTarget, 'host' | '
   return 'other';
 }
 
-/** Read-only RPCs the four role pages call (apps/web/src: useOps, calendarData, courseMap, PayTab, LogsTab, backend.ts). */
+/** Read-only RPCs the four role pages call on load (apps/web/src: useOps, calendarData, courseMap, PayTab, LogsTab, backend.ts,
+ * imports/api.ts: the admin Import page lists its batches, blocked on 2 Oct). */
 export const READ_RPCS: readonly string[] = ['get_my_course_map', 'get_teaching_context', 'get_teaching_calendar_context',
-  'get_calendar_sessions', 'my_pay_summary', 'staff_password_pending', 'teaching_log_evidence', 'platform_health'];
+  'get_calendar_sessions', 'my_pay_summary', 'staff_password_pending', 'teaching_log_evidence', 'platform_health',
+  'list_import_batches'];
 /** Only with HOSTED_WRITES=1, and only during that step: the lesson page's own draft save and its time counter. */
 export const DRAFT_RPCS: readonly string[] = ['save_lesson_draft', 'record_learning_time'];
 /**
@@ -128,17 +130,22 @@ const NAMES = {
   student: fixtureValue('HOSTED_STUDENT_NAME', 'Preview Explorer'),
   admin: fixtureValue('HOSTED_ADMIN_NAME', 'Preview Admin'),
 };
+/** HOSTED_TEACHER_PRIVATE=1: the teacher account is the Owner's own real address. It is never passed to the harness:
+ * the banner asks for "your own teacher email" and the pack, notes and accounts card show only this label. */
+export const TEACHER_PRIVATE_LABEL = 'the Owner\'s own teacher email (typed by the Owner; not recorded)';
+const TEACHER_PRIVATE = typeof process !== 'undefined' && process.env.HOSTED_TEACHER_PRIVATE === '1';
+export const isPrivateIdentifier = (account: Account) => account.identifier === TEACHER_PRIVATE_LABEL;
 /** GPT's boss-preview-accounts.md fixture identities (fictional), or the Owner's sign-in names from HOSTED_ADMIN_ID,
  * HOSTED_TEACHER_ID, HOSTED_PARENT_ID and HOSTED_STUDENT_ID. Their passwords are Owner-private and never handled here. */
 export const HOSTED_ACCOUNTS: Record<Role, Account> = {
   admin: { role: 'admin', choice: 'adult', identifier: fixtureValue('HOSTED_ADMIN_ID', 'preview.admin@example.test'), home: '/admin',
     inspect: `Classes: ${NAMES.className} (code preview01); Class logs: nothing left waiting once the reports are approved; Income & pay: Payroll export panel and Reports by class (each approved report with its recorded pay or the reason it is not payable). No download.` },
-  teacher: { role: 'teacher', choice: 'adult', identifier: fixtureValue('HOSTED_TEACHER_ID', 'preview.teacher@example.test'), home: '/teach',
+  teacher: { role: 'teacher', choice: 'adult', identifier: TEACHER_PRIVATE ? TEACHER_PRIVATE_LABEL : fixtureValue('HOSTED_TEACHER_ID', 'preview.teacher@example.test'), home: '/teach',
     inspect: `Classes: preview01 with ${NAMES.student}; Class logs: My logs shows the report Approved; no Income & pay tab and /teach/income returns to /teach on the hosted site; /admin is refused.` },
   parent: { role: 'parent', choice: 'adult', identifier: fixtureValue('HOSTED_PARENT_ID', 'preview.parent@example.test'), home: '/family',
     inspect: `Only ${NAMES.student}, the learning summary and course status, and the class calendar with the preview01 meetings; /admin and /teach are refused.` },
   student: { role: 'student', choice: 'student', identifier: fixtureValue('HOSTED_STUDENT_ID', 'preview.student'), home: '/learn',
-    inspect: 'Home and My lessons: Luau 1–5 and all 20 POSN open, Luau 6–18 locked from Choose with if, lesson 1 Find the missing platform completed; a locked lesson link is refused; /admin, /teach and /family are refused.' },
+    inspect: 'Home and My lessons: Luau 1–5 and all 37 POSN open, Luau 6–18 locked from Choose with if, lesson 1 Find the missing platform completed; a locked lesson link is refused; /admin, /teach and /family are refused.' },
 };
 /** The public synthetic local demo accounts (REVIEW_DECK_STANDARD). Local only: never valid on the hosted site. */
 export const LOCAL_DEMO_URL = DRY_RUN_URL;
@@ -151,11 +158,12 @@ export const LOCAL_ACCOUNTS: Record<Role, Account> = {
 };
 export const OWNER_PRIVATE = 'Owner-private hosted credential; not published';
 
-/** The hosted fixture (boss-preview-accounts.md, boss-preview-learner.md, Claude's reviewed content.sql). */
+/** The hosted fixture (boss-preview-accounts.md, boss-preview-learner.md sections 1b, 1c and 3, Claude's reviewed
+ * content.sql): after the access setup, 18 Luau + 37 POSN = 55 lessons, 42 open and 13 locked (4 Oct). */
 export const HOSTED_FIXTURE = {
   classCode: 'preview01', className: NAMES.className, student: NAMES.student,
   admin: NAMES.admin, teacher: NAMES.teacher,
-  luauOpen: 5, luauLocked: 13, posnOpen: 20, total: 38,
+  luauOpen: 5, luauLocked: 13, posnOpen: 37, total: 55,
   firstLocked: { en: 'Choose with if', th: 'เลือกด้วย if' },
   lessonOne: { en: 'Find the missing platform', th: 'ค้นหาแพลตฟอร์มที่หายไป' },
   luauCourse: { en: 'Luau Lab', th: 'Luau Lab' },
