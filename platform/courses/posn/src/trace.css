@@ -145,6 +145,30 @@
 .trace-scratch{container-type:inline-size}
 @container (max-width:559px){.trace-col-code{display:none}}
 
+/* Scratch paper (กระดาษทด, the Owner, 3 Oct): numbered lines under the working table, each line's result at its end. It
+   is always the column's width (nothing in it has a minimum wider than a 320 px phone's column), so it never makes the
+   work column scroll sideways. ✓ and ✗ are icons with words for a screen reader, never colour alone. */
+.trace-calc{display:grid;gap:8px;min-width:0;container-type:inline-size}
+.trace-calc-lines{list-style:none;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+/* One result column of a fixed width on every line (a share of the paper's width, never what the result needs), so the
+   inputs line up and never narrow while the learner types; a long result wraps inside it. */
+.trace-calc-lines li{display:grid;grid-template-columns:2.5ch minmax(0,1fr) min(14rem,38%);gap:8px;align-items:center;min-width:0}
+.trace-calc-n{font:14px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--color-muted);text-align:end}
+.trace-calc input{width:100%;min-width:0;min-height:44px;font:16px/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;text-align:start;border:1px solid var(--color-muted);border-radius:8px;background:var(--color-surface);color:var(--color-ink);padding:0 8px}
+.trace-calc-out{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0;font-weight:700;line-height:1.4;color:var(--color-ink)}
+/* A value breaks only when it is longer than the column (a 60-digit product). */
+.trace-calc-out>[translate]{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
+.trace-calc-out svg{flex:none}
+.trace-calc-out[data-right=true] svg{color:var(--color-primary)}
+.trace-calc-out[data-right=false] svg{color:var(--color-ink)}
+.trace-calc-out[data-kind=error],.trace-calc-note{font-size:14px;font-weight:600;color:var(--color-muted)}
+/* A narrow column (a phone): the result goes under its line, at the right, so the line keeps the width to write in. Its
+   row keeps one line's height even when empty, so the lines below do not jump when a result comes or goes. */
+@container (max-width:419px){
+  .trace-calc-lines li{grid-template-columns:2.5ch minmax(0,1fr);row-gap:2px}
+  .trace-calc-out{grid-column:2;justify-self:stretch;justify-content:flex-end;min-height:24px;text-align:end}
+}
+
 /* Answer box */
 .trace-answer label:not(.trace-check){font-weight:800}
 .trace-answer textarea{width:100%;min-height:96px;font:18px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;border:2px solid var(--color-ink);border-radius:12px;padding:10px;background:var(--color-surface);color:var(--color-ink);resize:vertical;field-sizing:content;max-height:60vh}

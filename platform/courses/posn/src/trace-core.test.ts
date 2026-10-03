@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { narrate } from './narrate.ts';
 import { posn2560q1 as lesson } from './lessons/theory2560.ts';
 import {
-  MAX_DRAFT, codeLines, deriveRounds, emptyWorksheet, hintLimit, lines, outputChecks, paperLimit, paperRows, parseWorksheet,
+  CALC_LINE, CALC_LINES, MAX_DRAFT, codeLines, deriveRounds, emptyWorksheet, hintLimit, lines, outputChecks, paperLimit, paperRows, parseWorksheet,
   replayLimit, seekTarget, serializeWorksheet, serverResult, show, states,
 } from './trace-core.ts';
 import type { Worksheet } from './types.ts';
@@ -170,7 +170,11 @@ describe('the saved sheet (draft_code) survives anything', () => {
   });
   it('stays under the client (20000 chars) and server (65536 bytes) limits even when full of Thai', () => {
     const cells = Array.from({ length: table.maxRows - table.example }, () => table.columns.map(() => 'ก'.repeat(12)));
-    const worst = serializeWorksheet({ v: 1, answer: 'ก'.repeat(2000), rows: cells, last: { answer: 'ก'.repeat(2000), rows: cells }, trap: 'shown', watched: true });
+    // With a full scratch paper too (the Owner, 3 Oct): CALC_LINES lines of CALC_LINE Thai characters.
+    const calc = Array.from({ length: CALC_LINES }, () => 'ก'.repeat(CALC_LINE));
+    const worst = serializeWorksheet({ v: 1, answer: 'ก'.repeat(2000), rows: cells, last: { answer: 'ก'.repeat(2000), rows: cells }, trap: 'shown', watched: true, calc });
+    expect(parseWorksheet(worst, table).calc).toEqual(calc);
+    expect([CALC_LINES, CALC_LINE]).toEqual([12, 60]);
     expect(worst.length).toBeLessThanOrEqual(MAX_DRAFT);
     expect(Buffer.byteLength(worst, 'utf8')).toBeLessThanOrEqual(65536);
   });

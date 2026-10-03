@@ -13,6 +13,7 @@ import { PredictCard, type Prediction } from './components/PredictCard.tsx';
 import { Prose, ProseContext, cleanName, lessonWords } from './components/Prose.tsx';
 import { ReplayDialog } from './components/ReplayDialog.tsx';
 import { ResultCard } from './components/ResultCard.tsx';
+import { canAddCalc, canRemoveCalc, ScratchPaper } from './components/ScratchPaper.tsx';
 import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { useMedia, WIDE } from './components/useMedia.ts';
@@ -22,8 +23,8 @@ import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { gridPartName, hintCopy, misprintNotes, traceCopy } from './copy.ts';
 import { answerChecks, answerFacts, partName } from './sets.ts';
 import {
-  MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, lessonLines, paperLimit, paperRows,
-  parseWorksheet, reach, replayLimit, serializeWorksheet, states, traceFacts, type OutputCheck,
+  CALC_LINE, MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, lessonLines, paperLimit, paperRows,
+  parseWorksheet, reach, replayLimit, serializeWorksheet, states, traceFacts, withCalc, type OutputCheck,
 } from './trace-core.ts';
 import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet } from './types.ts';
 import './trace.css';
@@ -225,6 +226,14 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const canRemove = sheet.rows.length > 1 && sheet.rows[sheet.rows.length - 1].every(cell => !cell.trim());
   const addRound = () => { if (canAdd) update({ ...sheet, rows: [...sheet.rows, table.columns.map(() => '')] }); };
   const removeRound = () => { if (canRemove) update({ ...sheet, rows: sheet.rows.slice(0, -1) }); };
+  // The scratch paper (the Owner, 3 Oct): saved with the draft like the table, never marked, not part of a hand-in's
+  // `last` (so editing it never says "Changed since you handed in"); Practise again clears it (emptyWorksheet has none).
+  const calc = sheet.calc?.length ? sheet.calc : [''];
+  const editCalc = (line: number, value: string) => update(withCalc(sheet, calc.map((text, i) => (i === line ? value.slice(0, CALC_LINE) : text))));
+  const addCalc = () => { if (canAddCalc(calc)) update(withCalc(sheet, [...calc, ''])); };
+  const removeCalc = () => { if (canRemoveCalc(calc)) update(withCalc(sheet, calc.slice(0, -1))); };
+  // A paste of several lines saves them all at once (ScratchPaper's pasteLines keeps them to the paper's size).
+  const pasteCalc = (lines: string[]) => update(withCalc(sheet, lines));
   const practiseAgain = () => { update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); };
   const changeNote = (value: string) => { setNote(value); props.onNoteChange?.(value); };
   const goToDifference = () => {
@@ -276,6 +285,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
           <div className="trace-work">
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
               onEdit={editCell} onFocusColumn={setFocusColumn} onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
+            <ScratchPaper ctx={ctx} lines={calc} onEdit={editCalc} onAdd={addCalc} onRemove={removeCalc} onPaste={pasteCalc}/>
           </div>
           <div className="trace-panel">
             {wide && predictCard}
