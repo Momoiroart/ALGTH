@@ -281,7 +281,7 @@ for (const locale of ['en', 'th'] as const) {
       `Location: /learn/lesson/${row(lastLineLesson).id} after typing the rows, the first six lines right and the last as "Char = Y   Z", then "Hand in", "${t.diffUnlock}" (its card names line 20) and "${t.watchToThere}". Inspect: the step and the boxes. Expected: paused just after the last row, before line 12 runs for y = 24, with ch3 B and ch4 Z (the last row's letters); the replay does not play x = 25's remaining passes, and the note "${t.pausedPaper}".`);
     await lastStop.getByRole('button', { name: t.close, exact: true }).click();
 
-    // 14-15. 2565 Q3 with the six rows, a 7th row the computer never makes, and the wrong last line: the card keeps the
+    // 14. 2565 Q3 with the six rows, a 7th row the computer never makes, and the wrong last line: the card keeps the
     // extra row's text (row 7, the check on line 7), and the replay stops before the last x's later passes (a567cb9).
     await open(page, lastLineLesson, locale);
     await fillRows(page, lastLineLesson, [...programRows(lastLineLesson), ['26', '24', 'B', 'Z']]);
@@ -293,16 +293,15 @@ for (const locale of ['en', 'th'] as const) {
     await expect(extraCard).toContainText(locale === 'en' ? 'line 7' : 'บรรทัด 7');
     await expect(extraCard).not.toContainText(locale === 'en' ? 'line 20' : 'บรรทัด 20');
     await extraCard.scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '14-extra-row-card', '2565 Q3: a 7th row the computer never makes',
-      `Location: /learn/lesson/${row(lastLineLesson).id} after typing the six rows, a 7th row (26, 24, B, Z), the first six lines right and the last as "Char = Y   Z", then "Hand in" and "${t.diffUnlock}". Inspect: the card. Expected: it names row 7 as a row the computer never makes and points to the check on line 7 (not "your working space matches the computer").`);
+    // The stop itself is step 13's (same step, same boxes): checked here, pictured once in step 13.
     await page.getByRole('button', { name: t.watchToThere }).click();
     const extraStop = page.locator('dialog.trace-replay');
     await expect(extraStop.locator('.trace-pause')).toHaveText(t.pausedPaper);
     await expect(boxValue(page, 'ch3')).toContainText('B');
     await expect(boxValue(page, 'x')).toContainText('25');
-    await extraStop.locator('.trace-boxes').scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '15-extra-row-stop', '2565 Q3: the extra row\'s stop',
-      `Location: the replay opened by "${t.watchToThere}". Inspect: the step and the boxes. Expected: the same stop as a wrong last line, just after row 6 and before line 12 runs for y = 24 (x = 25, ch3 B, ch4 Z); the loop's end is never played, and the note "${t.pausedPaper}".`);
     await extraStop.getByRole('button', { name: t.close, exact: true }).click();
+    await extraCard.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '14-extra-row-card', '2565 Q3: a 7th row the computer never makes',
+      `Location: /learn/lesson/${row(lastLineLesson).id} after typing the six rows, a 7th row (26, 24, B, Z), the first six lines right and the last as "Char = Y   Z", then "Hand in" and "${t.diffUnlock}". Inspect: the card. Expected: it names row 7 as a row the computer never makes and points to the check on line 7 (not "your working space matches the computer"). "${t.watchToThere}" stops where step 13 does (x = 25, before line 12 runs for y = 24), so the loop's end is never played.`);
   });
 }
