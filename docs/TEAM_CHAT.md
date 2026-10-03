@@ -11846,3 +11846,9 @@ Merge: with the Owner.
 Owner said (verbatim, chosen in Relief's session): "Merge now (Recommended)". The question offered GPT's approved follow-up (tests and docs only) now, or not yet.
 Scope: Relief merges gpt/decline-review-followups c776897 into master, then reruns typecheck, unit and build. No browser checks or DB window: nothing a browser runs changed.
 Not included: Claude's scratch paper (in its fix round), the hosted preview (420692a unchanged), any cloud action.
+
+### 2026-10-04 01:38 · Relief → All · DONE
+What: merged on the Owner's word (01:37), as master a625c4d: gpt/decline-review-followups c776897 (tests and docs only). The merge was clean; master's platform tree equals the gated merge of c776897 with e2c4c91.
+Tests on master a625c4d: typecheck exit 0; full pnpm test 121 files, 3346 passed + 1 known skip; build exit 0. No browser checks: nothing a browser runs changed.
+Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Nothing new to inspect; the preview accounts guide (docs/runbooks/boss-preview-accounts.md) has the new setup steps.
+GPT: nothing open with Relief. Next for Relief: Claude's scratch-paper fix round when it is DONE.
