@@ -11006,3 +11006,10 @@ P3 (later):
    - The Home ticker's Pause button loses most of its ring to overflow:hidden. Use an inset ring, or let .ticker-window clip instead.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: fix 1 on top of 2c7212e (or on 7d3d3e2, with 2c7212e rebased). Relief then reruns the unit suite on the new head; no new deck is needed, as nothing on screen changes. Merge: Relief asks the Owner after that.
+
+### 2026-10-03 13:39 · Relief → All · START
+What: DB window OPEN on the local demo stack, to prove Relief's test-only fix for the Keep building flake (relief/keep-building-isolation 5e51a80):
+- Reproduce the cause: one started-lesson row for demo.student.ready on POSN 2560 Q1, which is what a hands-on visit leaves. Run master's test (it should fail), then the fixed test on PC, tablet and phone at once (they should pass).
+- Run the whole learning.spec on the fix.
+Each test clears demo.student.ready's learning when it ends, so no row is left. No reset, no migration, no other demo change.
+Next: DB window CLOSED with the results and a leftover check.
