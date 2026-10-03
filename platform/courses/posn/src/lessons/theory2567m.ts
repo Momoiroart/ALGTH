@@ -424,8 +424,8 @@ export const posn2567mq6: TraceLesson = {
     { ...c('When x divides by 6, both ifs are true and the changes cancel out (+1 +2 -3, or -1 -2 +3), so the next pass prints the same letter again. A set keeps each letter once: list the letters line 16 prints and those line 26 prints, then keep the letters that are in both lists.',
       'เมื่อ x หารด้วย 6 ลงตัว if ทั้งสองเป็นจริงและการเปลี่ยนค่าหักล้างกันพอดี (+1 +2 -3 หรือ -1 -2 +3) การวนครั้งถัดไปจึงพิมพ์ตัวอักษรเดิมซ้ำ เซตเก็บตัวอักษรแต่ละตัวครั้งเดียว {learner}ลองเขียนตัวอักษรที่บรรทัด 16 พิมพ์และที่บรรทัด 26 พิมพ์ แล้วเก็บเฉพาะตัวที่อยู่ในทั้งสองรายการ'),
       math: [
-        c('ch1 starts at \'A\' (x = 4) and moves + 3 → \'D\', + 1 → \'E\', + 0 → \'E\', …; ch2 starts at \'Z\' and moves − 3 → \'W\', − 1 → \'V\', − 0 → \'V\', …',
-          'ch1 เริ่มที่ \'A\' (x = 4) แล้วเลื่อน + 3 → \'D\', + 1 → \'E\', + 0 → \'E\', … ส่วน ch2 เริ่มที่ \'Z\' แล้วเลื่อน − 3 → \'W\', − 1 → \'V\', − 0 → \'V\', …'),
+        c('ch1 starts at \'A\' when x = 4 and moves +3 → \'D\', +1 → \'E\', +0 → \'E\', …; ch2 starts at \'Z\' and moves −3 → \'W\', −1 → \'V\', −0 → \'V\', …',
+          'ch1 เริ่มที่ \'A\' เมื่อ x = 4 แล้วเลื่อน +3 → \'D\', +1 → \'E\', +0 → \'E\', … ส่วน ch2 เริ่มที่ \'Z\' แล้วเลื่อน −3 → \'W\', −1 → \'V\', −0 → \'V\', …'),
         // Every pass, filled from the run (Relief's 11:42 P3): line 16's 16 letters, then line 26's.
         c('All 16 passes of each loop, as lines 16 and 26 print them: {output}',
           'ครบทั้ง 16 รอบของแต่ละลูป ตามที่บรรทัด 16 และ 26 พิมพ์: {output}'),
@@ -580,7 +580,7 @@ export const posn2567mq3: TraceLesson = {
   // 8 and 47 are pinned to the trace in lessons.test.ts; {sums} are the rows' sums, {total} the last row's.
   worked: c(
     'Line 14 adds x before line 15 can change it. The first four passes (m = -2 to 1) add 2 each: sum is 8 when x becomes 1. After that x changes every fifth pass (m = 6, 11, 16 …), and the five passes of each block add the same x, so at the rows (m = {first} … {last}) sum is {sums}. One more pass, m = 47, adds the x the last row set ({last}): {total} + {last} = 999. To print Sum = 999 the loop must stop right there: m < □ must be true for m = 47 and false for m = {exit}, so □ = {box}.',
-    'บรรทัด 14 บวก x ก่อนที่บรรทัด 15 จะเปลี่ยน x ได้ การวนสี่ครั้งแรก (m = -2 ถึง 1) บวกครั้งละ 2 ค่าของ sum จึงเป็น 8 ตอนที่ x เปลี่ยนเป็น 1 หลังจากนั้น x เปลี่ยนทุก ๆ ห้าครั้งของการวน (เมื่อ m = 6, 11, 16 …) และการวนห้าครั้งในแต่ละช่วงบวก x ค่าเดียวกัน ในแถวต่าง ๆ (m = {first} … {last}) sum จึงเป็น {sums} การวนอีกหนึ่งครั้งคือ m = 47 บวก x ที่แถวสุดท้ายเปลี่ยนไว้ ({last}): {total} + {last} = 999 จะพิมพ์ Sum = 999 ได้ ลูปต้องหยุดตรงนั้นพอดี m < □ จึงต้องเป็นจริงเมื่อ m = 47 และเป็นเท็จเมื่อ m = {exit} ดังนั้น □ = {box}',
+    'บรรทัด 14 บวก x ก่อนที่บรรทัด 15 จะเปลี่ยน x ได้ การวนสี่ครั้งแรก (m = -2 ถึง 1) บวกครั้งละ 2 ค่าของ sum จึงเป็น 8 ตอนที่ x เปลี่ยนเป็น 1 หลังจากนั้น x เปลี่ยนทุก ๆ ห้าครั้งของการวน (เมื่อ m = 6, 11, 16 …) และการวนห้าครั้งในแต่ละช่วงบวก x ค่าเดียวกัน ในแถวต่าง ๆ (m = {first} … {last}) ค่าของ sum จึงเป็น {sums} การวนอีกหนึ่งครั้งคือ m = 47 บวก x ที่แถวสุดท้ายเปลี่ยนไว้ ({last}): {total} + {last} = 999 จะพิมพ์ Sum = 999 ได้ ลูปต้องหยุดตรงนั้นพอดี m < □ จึงต้องเป็นจริงเมื่อ m = 47 และเป็นเท็จเมื่อ m = {exit} ดังนั้น □ = {box}',
   ),
   habits: [
     c('int x = 2,y =1,m; and int sum = 0; sit outside main: x starts at 2, sum at 0, and m gets its first value from the for. y is never used.',

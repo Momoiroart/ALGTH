@@ -90,20 +90,26 @@ export function conditionParts(condition: string): string[] {
 }
 
 export type Piece = { text: string; code: boolean };
-// The box (□, E17) is part of the code it sits in: "m < □" is one Latin run and one operand.
-const LATIN_RUN = /[!-~□](?:[ -~□]*[!-~□])?/g;
+// The box (□, E17) is part of the code it sits in: "m < □" is one Latin run and one operand. The math steps' operators
+// (× ÷ − – ∩ ∪ →) join a run too, so an equation is one chip: "'Z' − 'A' = 90 − 65 = 25", not "'Z'" and "'A' = 90"
+// (Relief's 11:42 P3). An ellipsis stands for the terms it leaves out: "2 × (0 + 1 + … + 10)" is one operand.
+const MATH = '×÷−–∩∪→';
+const LATIN_RUN = new RegExp(`[!-~□${MATH}…](?:[ -~□${MATH}…]*[!-~□${MATH}…])?`, 'g');
 const SEPARATOR = /([:,] +)/;
+/** A set's commas belong to it: "{H, K, N}" is one operand, not three chips with the braces glued on. */
+const SET = /\{[^{}]*\}/g;
 // The compiler's name is a word, not code: "Microsoft C 19.51". A lone C is the language only after ภาษา or โปรแกรม
 // (thaiPieces); anywhere else ("str[3] เป็น C", "A, B, C") it is a letter, so it stays code.
 const PROSE_WORDS = /^(?:MSVC|Microsoft|Microsoft C|XP)$/;
 const LANGUAGE_BEFORE = /(?:ภาษา|โปรแกรม)\s*$/;
 const hasLetter = (text: string) => /[A-Za-z]/.test(text);
 /** An operator standing alone between spaces ('=' in 'Sum = 1050'), or glued to the operand after it ('-1' in 'sum -1'). */
-const OPERATOR = /^(?:[-+*/%]|==|!=|<=|>=|<|>|=|&&|\|\|)$/;
-const GLUED = /^(?:[-+*/%]|==|!=|<=|>=|<|>|=)[-\w'(□]/;
-const OPERAND = /^[-+]?[\w'(□]/;
-/** Ends a value: a name, number, quoted letter or the box, perhaps with closing brackets ('y)' yes, a lone ')' no). */
-const ENDS_OPERAND = /[\w'□][)\]]*$/;
+const OPERATOR = new RegExp(`^(?:[-+*/%${MATH}]|==|!=|<=|>=|<|>|=|&&|\\|\\|)$`);
+const GLUED = new RegExp(`^(?:[-+*/%${MATH}]|==|!=|<=|>=|<|>|=)[-−\\w'(□{]`);
+/** Starts a value: a name, number, quoted letter, set, the box or "…"; an opening bracket only with one of those after it. */
+const OPERAND = /^[-+−]?\(*[\w'□{…]/;
+/** Ends a value: a name, number, quoted letter, set, the box or "…", perhaps with closing brackets ('y)' yes, ')' no). */
+const ENDS_OPERAND = /[\w'□}…][)\]]*$/;
 const count = (text: string, char: string) => text.split(char).length - 1;
 
 /**
@@ -142,7 +148,11 @@ export function thaiPieces(text: string): Piece[] {
     const start = match.index ?? 0;
     if (start > at) out.push({ text: text.slice(at, start), code: false });
     const before = text.slice(0, start);
-    for (const part of match[0].split(SEPARATOR)) if (part) out.push(...(part.trim() === 'C' && LANGUAGE_BEFORE.test(before) ? [{ text: part, code: false }] : latinPart(part)));
+    const run = match[0].replace(SET, set => set.replace(/,/g, '\u0002'));
+    for (const piece of run.split(SEPARATOR)) {
+      const part = piece.replace(/\u0002/g, ',');
+      if (part) out.push(...(part.trim() === 'C' && LANGUAGE_BEFORE.test(before) ? [{ text: part, code: false }] : latinPart(part)));
+    }
     at = start + match[0].length;
   }
   if (at < text.length) out.push({ text: text.slice(at), code: false });

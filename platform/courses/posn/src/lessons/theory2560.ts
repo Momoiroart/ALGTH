@@ -63,8 +63,8 @@ export const posn2560q1: TraceLesson = {
       math: [
         c('Each round, sum adds y = 2 × x; y + 1 comes after, too late to count.',
           'ทุกรอบ sum บวก y = 2 × x ส่วน y + 1 ทำทีหลังจึงไม่ถูกนับ'),
-        c('So sum = 2 × (0 + 1 + 2 + … + the last x).',
-          'ดังนั้น sum = 2 × (0 + 1 + 2 + … + x ของรอบสุดท้าย)'),
+        c('So sum = 2 × (0 + 1 + 2 + … + n), where n is the x of the last round.',
+          'ดังนั้น sum = 2 × (0 + 1 + 2 + … + n) โดย n คือ x ของรอบสุดท้าย'),
         c('A run from 0: 0 + 1 + … + n = n × (n + 1) ÷ 2.',
           'ผลบวกต่อเนื่องจาก 0: 0 + 1 + … + n = n × (n + 1) ÷ 2'),
       ] },

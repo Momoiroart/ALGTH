@@ -19,6 +19,10 @@ const ENDS_VALUE = /[\w'")\]]$/;
 const STARTS_VALUE = /^[\w'"]/;
 /** The Latin rest of an expression right after a chip: ' - 1' in 'y+(x-1)*5 - 1', ' <= 20' in 'x <= 20'. */
 const REST = /^ +(?:[-+*/%]|==|!=|<=|>=|<|>|=) *[-\w('][^฀-๿]*/;
+/** The math steps' operators with a value on the far side: an equation cut there ('sum = 2' | ' × 55'; Relief's 11:42 P3). */
+const MATH_AFTER = /^ *[×÷−–∩∪→] *\(*[-−\w'…{]/;
+const MATH_BEFORE = /[-\w'…})] *[×÷−–∩∪→] *$/;
+const MATH_ONLY = /^ *[×÷−–∩∪→] *$/;
 const count = (text: string, char: string) => text.split(char).length - 1;
 
 /**
@@ -37,6 +41,8 @@ export function codeProblems(text: string, code: readonly string[], printed: rea
     if (count(piece.text, '(') !== count(piece.text, ')') || count(piece.text, "'") % 2 || count(piece.text, '"') % 2) { out.push(`cut «${piece.text}»`); return; }
     const rest = REST.exec(pieces[i + 1]?.text ?? '')?.[0].replace(/[\s(.?!,:;]+$/, '');
     if (rest && code.some(line => line.includes(piece.text + rest))) { out.push(`splits «${piece.text}|${rest}»`); return; }
+    const after = pieces[i + 1]?.text ?? ''; const before = pieces[i - 1]?.text ?? '';
+    if (MATH_AFTER.test(after) || MATH_BEFORE.test(before) || (MATH_ONLY.test(after) && pieces[i + 2]?.code)) { out.push(`splits at an operator «${before.slice(-6)}|${piece.text}|${after.slice(0, 6)}»`); return; }
     if (code.some(line => line.includes(piece.text))) return;
     // Spaces inside a string literal ("%d %d ") are part of it.
     const tokens = piece.text.replace(/"[^"]*"/g, '""').split(/ +/);
@@ -91,6 +97,8 @@ for (const lesson of traceLessons) {
   raw('title', lesson.title); raw('prompt', lesson.prompt); raw('predict', lesson.predict); raw('notePrompt', lesson.notePrompt);
   raw('source', lesson.source); raw('citation', lesson.citation);
   lesson.hints.forEach((hint, i) => raw(`hint ${i + 1}`, hint));
+  // The hints' math steps, filled as the player fills them (Relief's 11:42 P3).
+  lesson.hints.forEach((hint, i) => (hint.math ?? []).forEach((step, k) => withFacts(`hint ${i + 1} step ${k + 1}`, step)));
   withFacts('worked', lesson.worked);
   lesson.habits.forEach((habit, i) => withFacts(`habit ${i + 1}`, habit));
   for (const [key, copy] of Object.entries(lesson.recap)) withFacts(`recap.${key}`, copy);

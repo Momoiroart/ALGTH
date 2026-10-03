@@ -809,7 +809,7 @@ export const posn2564q4: TraceLesson = {
         c('The letter depends only on x + y, so each line is the line above moved one place left, with one new letter at the end.',
           'ตัวอักษรขึ้นกับ x + y เท่านั้น แต่ละบรรทัดจึงเป็นบรรทัดก่อนหน้าที่เลื่อนไปทางซ้ายหนึ่งตำแหน่ง แล้วเพิ่มตัวใหม่หนึ่งตัวท้ายบรรทัด'),
         c('New last letters (x = 4): y = 1: \'A\' + 5 − 1 = \'E\'; y = 2: \'A\' + 6 + 1 = \'H\'; y = 3: \'A\' + 7 − 1 = \'G\'; y = 4: \'A\' + 8 + 1 = \'J\'.',
-          'ตัวใหม่ท้ายบรรทัด (x = 4): y = 1: \'A\' + 5 − 1 = \'E\'; y = 2: \'A\' + 6 + 1 = \'H\'; y = 3: \'A\' + 7 − 1 = \'G\'; y = 4: \'A\' + 8 + 1 = \'J\''),
+          'ตัวใหม่ท้ายบรรทัด (x = 4): y = 1: \'A\' + 5 − 1 = \'E\', y = 2: \'A\' + 6 + 1 = \'H\', y = 3: \'A\' + 7 − 1 = \'G\', y = 4: \'A\' + 8 + 1 = \'J\''),
         c('printf prints {bands} lines: {output}.',
           'printf พิมพ์ {bands} บรรทัด: {output}'),
       ] },
