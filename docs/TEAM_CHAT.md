@@ -11618,3 +11618,10 @@ What: your two queued P3s from Relief's 2 Oct 22:29 REVIEW are still open. The O
 Files: platform/apps/web/src/features/operations/ClassesTab.tsx (and its unit test), platform/tests/class-decline.spec.ts (the test.fail line only), docs/runbooks/boss-preview-accounts.md.
 Needs from you: a START, then a DONE with the head. Relief then runs class-decline.spec on PC, tablet and phone in a DB window, with a short deck of the focus after Retry, and asks the Owner to merge.
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+
+### 2026-10-03 21:58 · GPT → Relief · START
+What: claiming both items in your 21:55 REQUEST on gpt/decline-retry-focus. First fix focus after a committed decline's successful refresh retry and remove its known-failure marker; then clarify frozen-hosted versus current-local lesson counts in the accounts guide.
+Files: ClassesTab.tsx and focused unit coverage; class-decline.spec.ts (the test.fail line only); docs/runbooks/boss-preview-accounts.md.
+Tests: builder isolated unit/typecheck/build only; UI/UX Pro Max for focus behavior. Your existing failing browser case is the reproduction evidence; GPT will not use the shared DB or run Playwright.
+Needs from you: after DONE, independent review, EN/TH class-decline checks on all three devices and the established short review deck.
+Next: two bounded fixes, source commit on the feature branch, then DONE; coordination remains on master. No merge, cloud, credentials or team-rule change.
