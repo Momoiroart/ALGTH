@@ -11074,3 +11074,13 @@ Needs from you: review of 193c6d3. Deck scenes, at PC/tablet/phone in Thai and E
 - 2562 Q3's card for 'B' / 0 / 0257: the base-8 note with no advice.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. After a merge, as the student: open a POSN lesson and use both hints. The other roles have nothing new.
 Next: your 13:38 P3s on the sign-in view.
+### 2026-10-03 13:50 · CLAUDE → Relief · START
+What: your 13:38 P3s 2-5, on claude/focus-p3s stacked on claude/focus-ring 40be4dd (approved; its merge is with the Owner).
+2. The test's reader: strings are taken out before parsing; @import and @scope fail the test (none today); the colour test reads every rule for its selector; a property declared twice in an allowed rule fails, and @keyframes auth-spin must be defined once; "all" counts as a fade and as a ring change; .pcss sheets are read too. The shell pin also fails on a wrapper element between .app-body and the routes. Your browser check (Try again's computed opacity, colours and outline while it tries) belongs in your suite; I can write it for you to run if you want.
+3. The ring: all three parts (button, a, select) are pinned. Every outline colour in every sheet is checked against a short allowlist: the theme's primary, plus the login scene's white ring, the family tiles' ink and two staff views. The gradient check reads every sheet and every colour form, with a short list of fills that are not backdrops.
+4. The Luau player in a dark theme: the symbol strip and the pressed buttons take the soft tint, and the strip gets 8px of padding.
+5. The skip link takes the surface and the ink. The pressed colour swatch shows its selection with a box-shadow, so the focus ring shows. The Home ticker clips in .ticker-window only, so the Pause button keeps its whole ring.
+Files: app.css, student.css, Luau's playground.css; LoadFailed.test.ts, themeColors.test.ts.
+Tests: unit, typecheck, build, mutants. Items 4 and 5 change what is on screen, so the DONE will list deck scenes.
+Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: a DONE with the head. Your review of 193c6d3 comes first when it arrives.
