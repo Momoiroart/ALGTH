@@ -240,7 +240,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(recap).toBeVisible();
     if (locale === 'en') {
       await expect(recap).toContainText('one 4 × 4 matrix');
-      await expect(recap.locator('code', { hasText: /^a$/ })).toHaveCount(0);
+      await expect(recap.locator('.trace-recap code', { hasText: /^a$/ })).toHaveCount(0);
     }
     await recap.locator('.trace-recap').scrollIntoViewIfNeeded();
     await shot(page, info, locale, '11-q1-recap', '2566m Q1: the recap',
@@ -276,43 +276,46 @@ for (const locale of ['en', 'th'] as const) {
     const freeButton = page.locator('.trace-work').getByRole('button', { name: /\((free|ฟรี)\)/ });
     const freeLabel = (await freeButton.textContent())?.trim() ?? '';
     await freeButton.click();
-    let replay = await toPause(page, t);
+    const freeReplay = await toPause(page, t);
+    await expect(boxValue(page, 'x')).toContainText('0');
+    await expect(boxValue(page, 'y')).not.toContainText('12');
+    await freeReplay.locator('.trace-say').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '13-q8-free-replay', '2567m Q8: the free replay stops in x = 0\'s first rows',
+      `Location: "${freeLabel}" in the working space, then "${t.toPause}". Inspect: the boxes and the note. Expected: paused in x = 0's first rows, with no y of 12 and no check of y <= □ that is false.`);
+    await freeReplay.getByRole('button', { name: t.close, exact: true }).click();
+
+    // 14-15. A right paper (x = 0's eleven rows) and a wrong value, with hint 1 only: the box's card, and the paper
+    // replay stopping where row 4 opens with the box's note.
+    await fillRows(page, q8, q8Rows, 10);
+    await page.locator(`#${q8.id}-answer`).fill('13');
+    let result = await handIn(page, 1);
+    await expect(result.locator('.trace-checks li').first()).not.toHaveAttribute('data-passed');
+    await page.getByRole('button', { name: t.diffUnlock }).click();
+    const diff = page.locator('.trace-diff');
+    await expect(diff.getByRole('heading', { level: 4 })).toHaveText(t.diffTitleBox);
+    await expect(diff).toContainText(t.diffBox);
+    await diff.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '14-q8-box-card', '2567m Q8: a right paper and a wrong value: where the replay stops',
+      `Location: the same lesson after typing x = 0's rows (y = 2 to 12) with the program's values, the answer 13, "Hand in" and "${t.diffUnlock}". Inspect: the result card. Expected: "13" marked not yet, and the card "${t.diffTitleBox}": "${t.diffBox}" (the rows after the stop are not compared) — no row count, no check and no value.`);
+    await page.getByRole('button', { name: t.watchToThere }).click();
+    let replay = page.locator('dialog.trace-replay');
+    await expect(replay.locator('.trace-pause')).toHaveText(t.pausedBox);
     await expect(boxValue(page, 'x')).toContainText('0');
     await expect(boxValue(page, 'y')).not.toContainText('12');
     await replay.locator('.trace-say').scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '13-q8-free-replay', '2567m Q8: the free replay stops in x = 0\'s first rows',
-      `Location: "${freeLabel}" in the working space, then "${t.toPause}". Inspect: the boxes and the note. Expected: paused in x = 0's first rows, with no y of 12 and no check of y <= □ that is false.`);
+    await shot(page, info, locale, '15-q8-box-stop', '2567m Q8: the paper replay stops before anything depends on the box',
+      `Location: the replay opened by "${t.watchToThere}". Inspect: the boxes and the note. Expected: paused where row 4 opens (x = 0, y about 5; the same step for any bound from 5 up), no y of 12, and the note "${t.pausedBox}".`);
     await replay.getByRole('button', { name: t.close, exact: true }).click();
 
-    // 14. Hint 2's replay stops where row 4 opens (y = 5), the same step for every bound from 5 up (4c77e6f).
-    for (const n of [1, 2]) await page.getByRole('button', { name: t.revealHint.replace('{n}', String(n)) }).click();
+    // 16. Hint 2's own replay ends at the same step, with the hints' note.
+    await page.getByRole('button', { name: t.revealHint.replace('{n}', '2') }).click();
     await page.locator('.trace-hint .trace-btn').last().click();
     replay = await toPause(page, t);
     await expect(boxValue(page, 'x')).toContainText('0');
     await expect(boxValue(page, 'y')).not.toContainText('12');
     await replay.locator('.trace-say').scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '14-q8-hint-replay', '2567m Q8: hint 2\'s replay stops where row 4 opens',
-      `Location: the same lesson after hints 1 and 2, hint 2's replay and "${t.toPause}". Inspect: the boxes and the note. Expected: paused where row 4 opens (x = 0, y about 5), the same step whatever the bound; no y of 12 and no false check of y <= □.`);
-    await replay.getByRole('button', { name: t.close, exact: true }).click();
-
-    // 15-16. A right paper (x = 0's eleven rows) and a wrong value: the box's card, and the paper replay's stop.
-    await fillRows(page, q8, q8Rows, 10);
-    await page.locator(`#${q8.id}-answer`).fill('13');
-    let result = await handIn(page, 1);
-    await expect(result.locator('.trace-checks li').first()).not.toHaveAttribute('data-passed');
-    const diff = page.locator('.trace-diff');
-    await expect(diff.getByRole('heading', { level: 4 })).toHaveText(t.diffTitleBox);
-    await expect(diff).toContainText(t.diffBox);
-    await diff.scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '15-q8-box-card', '2567m Q8: a right paper and a wrong value: where the replay stops',
-      `Location: the same lesson after typing x = 0's rows (y = 2 to 12) with the program's values, the answer 13 and "Hand in" (hint 1 already used). Inspect: the result card. Expected: "13" marked not yet, and the card "${t.diffTitleBox}": "${t.diffBox}" (the rows after the stop are not compared) — no row count, no check and no value.`);
-    await page.getByRole('button', { name: t.watchToThere }).click();
-    replay = page.locator('dialog.trace-replay');
-    await expect(replay.locator('.trace-pause')).toHaveText(t.pausedBox);
-    await expect(boxValue(page, 'y')).not.toContainText('12');
-    await replay.locator('.trace-say').scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '16-q8-box-stop', '2567m Q8: the paper replay stops before anything depends on the box',
-      `Location: the replay opened by "${t.watchToThere}". Inspect: the boxes and the note. Expected: paused where row 4 opens (the same step for any bound from 5 up), no y of 12, and the note "${t.pausedBox}".`);
+    await shot(page, info, locale, '16-q8-hint-replay', '2567m Q8: hint 2\'s replay stops at the same place',
+      `Location: the same lesson after hint 2, its replay and "${t.toPause}". Inspect: the boxes and the note. Expected: the same stop where row 4 opens (x = 0), no y of 12, and the hints' note "${t.pausedHint2}".`);
     await replay.getByRole('button', { name: t.close, exact: true }).click();
 
     // 17. A paper written for a bound of 15 (x = 0's rows y = 2 to 15) gets the same card: nothing tells it apart.
