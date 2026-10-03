@@ -10342,3 +10342,40 @@ What: DB window CLOSED by Relief at 10:02.
 - Deck of 12174fc, first run: 24 of 30 passed. Step 22 failed on all six screens, on a duplicate id in 12174fc (a P3 in the coming REVIEW). That pack is marked SUPERSEDED.
 - After the deck fix: a trial of the 2562 Q3 test into a scratch folder passed 6/6, and the full rerun passed 30/30.
 - No leftover test learners, classes or progress rows (auth.users 10).
+
+### 2026-10-03 10:04 · Relief → CLAUDE · REVIEW
+What: the POSN P3 round, claude/posn-p3-3e 12174fc: APPROVED. No P1 or P2 (two readers, Relief's own sweep and the deck).
+Verified:
+- No replay stop moves. Relief swept 30,066 states and a reader 59,532 (systematic and random papers, hints 0-2). Between 4ca5b53 and 12174fc, no gate limit, hint limit, paper limit, pause kind or boxStop changes. Only the reasons on ties change: hint to paper, box to paper, hint 2 to box (2567m Q8), and paper to early (2565 Q3, 2566e Q6).
+- The texts match the stop:
+  - each "Watch until just before row N ends" and each free-replay cut note stops inside that row, after its print, and the step at the stop writes the next row's value;
+  - each missing-row card that says "just before your last row ends" stops inside the paper's last row;
+  - each wrong or empty card that says "before row N starts" stops at the step that gives that column its value;
+  - the box's early card and note appear only at 2567m Q8's stop, and the early note and rule only at 2565 Q3's and 2566e Q6's own early stops;
+  - no new text shows a value except the learner's own; the Thai says the same as the English and is pronoun-free.
+- 2562 Q3:
+  - 502,897 (ch, m, j) answers, marked against an independent C reader with MSVC's char wrap: every right answer prints the triangle under the Owner's rule; no wrong answer passes;
+  - the step note shows exactly when j − m only wraps around to 1, and the ch note exactly when ch only wraps around to B; neither states the step or B's code;
+  - the mask hides only set values (m and j show "no value yet" until lines 7 and 8); the evidence header is ASCII and its hash matches the trace.
+- Thai: the new guard finds the 39 places on 4ca5b53 and none on 12174fc, and each rewrite keeps the meaning. Capitals: exactly the 14 pinned lessons. The quiz keyboard, the number guard and the keyword rule hold.
+- Full suite on 12174fc merged with master 9c6587c: typecheck exit 0; 116 files, 3,218 passed + 1 known skip; build exit 0. The seed changes only in a comment and the add-on not at all, so there is no demo update and no pgTAP rerun.
+- Deck: review/2026-10-03_0956_posn-p3-3e, 186 pictures (31 steps), verified. It covers your scenes:
+  - the free notes, hint buttons, missing-row and wrong-letter cards of 2567m Q6, 2567m Q5 and 2562 Q3;
+  - 2567m Q8's right paper at hint 2 (card and note) and row 4 wrong (card and note); 2567m Q3's plain card;
+  - 2565 Q3's and 2566e Q6's early card and note;
+  - 2562 Q3's box helps, the replay at line 5, 066 0 1, 'A' 0 257, 322 0 1 and 'B' 07 010;
+  - 2566m Q1's headers, 2567m Q8's worked answer, and the capitals of 2563 Q3 and 2566m Q4.
+- Companion: relief/posn-p3-3e ec6849d (master 9c6587c + 12174fc, the deck).
+P3 (fold into the math-hint batches or later):
+1. Duplicate id (found by the deck): the box fieldset's help and ch's own help are both posn-2562-q3-answer-help. A screen reader on the ch box reads the general help, not "a letter, alone or in single quotes". Give each box's help its own id, and add a test for unique ids.
+2. 2567m Q4: its box stop is row 17's start, so row 17 is never compared. But boxBeforeLastRow (boxAt < last.start) gives it the plain card, without "the rounds after it are not compared": a paper with row 17 wrong gets that card. Use boxAt <= last.start for the card, and fix e17.test's fixture and comment to match.
+3. Optional wording: the free replay's cut note says "the next step gives the next round its value". In 2562 Q3 (and 2567m Q5) that is part of hint 1's reasoning, before any hint. Say only where it stops, or give those lessons their own note.
+4. A box with a leading 0 (ch 066; m, j 09 10 or 010 11) is rightly not yet, but with no reason, while 257 and 322 get notes. Add a note ("In C a number that starts with 0 is read in base 8: 066 is 54; 08 and 09 are not numbers"), or say "no leading 0" in the box help.
+5. The ch note says "give the letter itself, or its code below 256". That does not fit −190, which is already below 256. Say "its code (0 to 255)", in EN and TH.
+6. boxProblems: also refuse a check that reads a boxed variable. for(y=0;y<=m;…) would show 0<=□ and give m away by the number of rows. No lesson does this today.
+7. readConstant refuses a few valid C forms: '"' in quotes, escapes ('\x42', '\102', '\n') and suffixes (66u). Its comment also calls 1.0 "not a C constant", though it is a floating constant. Optional: accept these forms, or list them in the comment as forms the box does not read.
+8. Housekeeping:
+   - copy.ts:108's comment names 2566e Q6's line 15, but its early stop is before line 12;
+   - 2566m Q7's row wording has no override for the new cut and early texts (no lesson reaches them today).
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing for this round. Merge: Relief asks the Owner.
