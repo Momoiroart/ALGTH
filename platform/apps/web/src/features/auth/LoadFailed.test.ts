@@ -140,11 +140,6 @@ describe('Try again, live', () => {
 // keeps the focus, so a fade would leave a focused control below 4.5:1).
 describe('Try again’s colours', () => {
   const css = readFileSync(new URL('./auth.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  /** The declarations of a rule written exactly as `selector{...}`. */
-  const rule = (selector: string) => {
-    const at = css.indexOf(`${selector}{`);
-    return at < 0 ? '' : css.slice(at + selector.length + 1, css.indexOf('}', at));
-  };
   /** CSS escapes undone: `\2d `, `\-` and `-` are one character (Relief's 3 Oct 12:11 P3 #1). */
   const unescape = (text: string) => text.replace(/\\(?:([0-9a-f]{1,6})[ \t\n]?|(.))/gi, (_: string, hex: string | undefined, char: string | undefined) => (hex ? String.fromCodePoint(parseInt(hex, 16)) : char ?? ''));
   /** A rule's declarations, each name as CSS reads it (escapes undone, any case) with the spaces CSS allows around the
@@ -152,14 +147,27 @@ describe('Try again’s colours', () => {
   const declarations = (body: string) => body.split(';').map(part => part.split(':')).filter(([name]) => name.trim())
     .map(([name, ...rest]) => [unescape(name).trim().toLowerCase(), rest.join(':').trim()] as const);
   const names = (body: string) => declarations(body).map(([name]) => name);
-  const value = (body: string, property: string) => declarations(body).find(([name]) => name === property)?.[1] ?? '';
-  // Every stylesheet a page can load (a stylesheet stays once loaded), comments dropped, paths from platform/: the app's,
+  /** A property's value as the cascade reads it: the last declaration wins. */
+  const value = (body: string, property: string) => declarations(body).filter(([name]) => name === property).at(-1)?.[1] ?? '';
+  /** A sheet without its comments, each string's contents emptied: a brace, a semicolon, an @ or a comment mark inside a
+   * string is not CSS (Relief's 3 Oct 13:38 P3 #2). */
+  const plain = (text: string) => {
+    let out = '';
+    for (let i = 0; i < text.length; i++) {
+      if (text.startsWith('/*', i)) { const end = text.indexOf('*/', i + 2); i = end < 0 ? text.length : end + 1; continue; }
+      const char = text[i];
+      if (char === '"' || char === "'") { let j = i + 1; while (j < text.length && text[j] !== char) j += text[j] === '\\' ? 2 : 1; out += char + char; i = j; continue; }
+      out += char;
+    }
+    return out;
+  };
+  // Every stylesheet a page can load (a stylesheet stays once loaded), .css or .pcss, paths from platform/: the app's,
   // the shared tokens on every page, and the courses' lesson sheets (Relief's 3 Oct 12:11 P3 #2).
   const platform = new URL('../../../../../', import.meta.url);
   const roots = ['apps/web/src/', ...['packages', 'courses'].flatMap(group => readdirSync(new URL(`${group}/`, platform), { withFileTypes: true })
     .filter(entry => entry.isDirectory() && existsSync(new URL(`${group}/${entry.name}/src/`, platform))).map(entry => `${group}/${entry.name}/src/`))];
   const sheets = roots.flatMap(root => readdirSync(new URL(root, platform), { recursive: true }).map(file => root + String(file).replace(/\\/g, '/')))
-    .filter(file => file.endsWith('.css')).map(file => [file, readFileSync(new URL(file, platform), 'utf8').replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '')] as const);
+    .filter(file => /\.p?css$/.test(file)).map(file => [file, plain(readFileSync(new URL(file, platform), 'utf8').replace(/\r\n/g, '\n'))] as const);
   /** Splits at the top level only: a comma or a combinator inside :is(…) or […] does not count. */
   const split = (text: string, at: RegExp) => {
     const out: string[] = []; let depth = 0; let start = 0;
@@ -172,6 +180,9 @@ describe('Try again’s colours', () => {
   /** Every rule, inside @media too, one selector of its list at a time, escapes undone. */
   const rules = sheets.flatMap(([file, text]) => [...text.matchAll(/([^{}@;]+)\{([^{}]*)\}/g)]
     .flatMap(match => split(match[1], /,/).map(part => ({ file, part: unescape(part), body: match[2] }))));
+  /** The declarations of every auth.css rule for this selector (alone or in a list), in order, so a later one is read
+   * last, as the cascade reads it (Relief's 3 Oct 13:38 P3 #2: the colour test read only the first). */
+  const rule = (selector: string) => rules.filter(({ file, part }) => file === 'apps/web/src/features/auth/auth.css' && part === selector).map(({ body }) => body).join(';');
   /** Blocks opened inside a style rule (CSS nesting, or an at-rule inside one): the reader above would take them without
    * their parents' selectors (Relief's 3 Oct 12:11 P3 #1). Strings are skipped. */
   const nested = (text: string) => {
@@ -238,8 +249,15 @@ describe('Try again’s colours', () => {
   it('no rule in any stylesheet fades or recolours it while it is aria-disabled or busy, keyed on either state; it is never disabled (Relief 18:30 and 22:29 P3 #2, 3 Oct 12:11 P3s #1 and #2)', () => {
     expect(sheets.map(([file]) => file)).toEqual(expect.arrayContaining(['apps/web/src/app.css', 'apps/web/src/features/auth/auth.css', 'apps/web/src/features/student/student.css',
       'packages/ui/src/tokens.css', 'courses/posn/src/trace.css', 'courses/luau/src/playground.css']));
-    // A nested rule would be read without its parents, so none may hide a state there.
+    // A nested rule would be read without its parents, so none may hide a state there; nor may an @import the reader
+    // does not follow, or an @scope whose prelude could hold a state (Relief's 3 Oct 13:38 P3 #2).
     expect(sheets.flatMap(([file, text]) => nested(text).map(prelude => `${file}: ${prelude}`))).toEqual([]);
+    expect(sheets.filter(([, text]) => /@(?:import|scope)\b/i.test(text)).map(([file]) => file)).toEqual([]);
+    // The spinner's turn is auth.css's own @keyframes auth-spin, defined once, and no @keyframes anywhere moves or
+    // recolours a ring.
+    const frames = sheets.flatMap(([file, text]) => [...text.matchAll(/@(?:-[a-z]+-)?keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/gi)].map(match => ({ file, name: match[1], body: match[2] })));
+    expect(frames.filter(({ name }) => name === 'auth-spin').map(({ file }) => file)).toEqual(['apps/web/src/features/auth/auth.css']);
+    expect(frames.filter(({ body }) => /(?:^|[{;\s])(?:outline|all)\b/i.test(body)).map(({ file, name }) => `${file}: ${name}`)).toEqual([]);
     const found = rules.filter(({ part }) => state.test(part) && (reaches(part) || throughHas(part)));
     expect(found.map(({ file, part }) => `${file}: ${part}`)).toEqual(['.auth-state .auth-retry[aria-busy=true]', '.auth-state .auth-retry[aria-busy=true]::before', '.auth-state .auth-retry[aria-busy=true]::before'].map(part => `apps/web/src/features/auth/auth.css: ${part}`));
     // What each of them may set: the busy cursor, and the spinner's own box, ring and turn (its ring takes the label's
@@ -250,6 +268,8 @@ describe('Try again’s colours', () => {
       '.auth-state .auth-retry[aria-busy=true]::before': ['content', 'display', 'width', 'height', 'margin-right', 'vertical-align', 'border', 'border-right-color', 'border-radius', 'animation'],
     };
     for (const { part, body } of found) expect(names(body).filter(name => !may[part].includes(name)), part).toEqual([]);
+    // Each property once: a second border would replace the spinner's ring (Relief's 3 Oct 13:38 P3 #2).
+    for (const { part, body } of found) expect(names(body).filter((name, i, list) => list.indexOf(name) !== i), part).toEqual([]);
     // A :disabled fade reaches every disabled button (student.css's unscoped button:disabled{opacity:.55}), so Try again
     // is never disabled, trying or not: aria-disabled keeps its focus and its colours.
     const fades = rules.filter(({ part, body }) => /:disabled\b/.test(part) && reaches(part) && names(body).some(name => ['opacity', 'filter'].includes(name)));
@@ -272,6 +292,10 @@ describe('Try again’s colours', () => {
     const shell = readFileSync(new URL('../../PlatformApp.tsx', import.meta.url), 'utf8');
     const opens = ['className={`app-frame', '<div className="app-body">', '<main className="app-content" id="main-content" tabIndex={-1}><Routes>'].map(text => shell.indexOf(text));
     expect(opens.every((at, k) => at >= 0 && (k === 0 || at > opens[k - 1])), `${opens}`).toBe(true);
+    // And nothing wraps them: the body follows the top bar, and only the menu, closed again, comes between the body and
+    // the main (Relief's 3 Oct 13:38 P3 #2: a wrapper added to the shell).
+    expect(shell).toContain('</header><div className="app-body">');
+    expect(shell.slice(opens[1] + '<div className="app-body">'.length, opens[2]).replace(/^\{showNavigation && <nav [\s\S]*<\/nav>\}$/, '')).toBe('');
     /** Whether a compound could be this element: its type, ids and classes (its attributes and pseudo-classes may hold). */
     const fits = (compound: string, element: (typeof ancestors)[number]) => {
       const plain = bare(compound);
@@ -291,7 +315,8 @@ describe('Try again’s colours', () => {
         return next++ < ancestors.length;
       });
     };
-    const ring = (body: string) => names(body).some(name => /^outline(?:-style|-width|-offset|-color)?$/.test(name));
+    // all: unset or the like resets the ring too (Relief's 3 Oct 13:38 P3 #2).
+    const ring = (body: string) => names(body).some(name => /^(?:outline(?:-style|-width|-offset|-color)?|all)$/.test(name));
     const outline = rules.filter(({ part, body }) => reachesHere(part) && ring(body));
     expect(outline.map(({ file, part }) => `${file}: ${part}`)).toEqual(['apps/web/src/app.css: button', 'apps/web/src/app.css: button:focus-visible']);
     expect(declarations(outline[0].body)).toEqual([['outline-offset', '4px']]);
