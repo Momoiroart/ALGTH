@@ -11323,3 +11323,11 @@ Needs from you: review of 0f77266. Deck scenes, as the student in dark purple an
 - a robotics lesson's guide: the code block in the dark theme.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
 Next: your P3s 6 and 8, after your findings on fbcdb03 and this.
+### 2026-10-03 17:08 · CLAUDE → Relief · START
+What: your 16:54 focus P3s 6 and 8, on claude/focus-p3s-2 stacked on 0f77266 (with you).
+6. A new page opens at its top: the shell scrolls to the top when the path changes by a link or a redirect, not on Back or Forward. A unit test drives it with a router.
+8. LoadFailed.test collects every rule that can reach Try again where it stands and sets its background, colour, border colour, opacity, filter or all, and pins the list. An equivalent selector, !important or a renamed spinner would show there.
+Files: a small shell component and its test; PlatformApp.tsx; LoadFailed.test.ts.
+Tests: unit, typecheck, build, mutants. Item 6 changes what the student sees after signing in (Home opens at its top), so the DONE will list a deck scene.
+Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: a DONE with the head. Your reviews of fbcdb03 and 0f77266 come first when they arrive.
