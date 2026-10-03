@@ -51,7 +51,7 @@ const commit = ref => git('rev-parse', '--verify', `${ref}^{commit}`);
 const source = commit(flags.get('--source')), head = commit('HEAD');
 execFileSync('git', ['merge-base', '--is-ancestor', source, head], { cwd: platform });
 const tree = (ref, path) => git('rev-parse', `${ref}:${path}`);
-const areas = ['platform/apps/web/src/app.css', 'platform/apps/web/src/features/student', 'platform/apps/web/src/features/shell', 'platform/courses/luau/src', 'platform/courses/robotics/src'];
+const areas = ['platform/apps/web/src/app.css', 'platform/apps/web/src/PlatformApp.tsx', 'platform/apps/web/src/features/student', 'platform/apps/web/src/features/shell', 'platform/courses/luau/src', 'platform/courses/robotics/src'];
 for (const area of areas) assert.equal(tree(head, area), tree(source, area), `The captured ${area} must be exactly the reviewed commit's`);
 const trackedClean = git('status', '--porcelain', '--untracked-files=no') === '';
 assert(trackedClean, 'Run from a clean checkout of the deck commit');
@@ -63,8 +63,9 @@ assert(outsideMaster.every(path => path.startsWith('platform/tests/') || path.st
   `Beyond the reviewed commit and master, the deck commit may change only tests and review scripts: ${outsideMaster.join(', ')}`);
 
 // The pictures: every step in Thai and English at all three sizes, viewport images only.
-const steps = ['01-purple-dark-skip', '02-purple-dark-ticker', '03-purple-dark-swatch', '04-purple-dark-neighbour', '05-purple-dark-strip', '06-purple-dark-run', '07-purple-dark-part', '08-purple-dark-answer',
-  '09-ocean-dark-strip', '10-ocean-dark-run', '11-ocean-dark-part', '12-forest-light-swatch', '13-forest-light-strip', '14-forest-light-run'];
+const steps = ['01-purple-dark-signin', '02-purple-dark-skip', '03-purple-dark-ticker', '04-purple-dark-back', '05-purple-dark-swatch', '06-purple-dark-neighbour', '07-purple-dark-strip',
+  '08-purple-dark-run', '09-purple-dark-part', '10-purple-dark-answer', '11-ocean-dark-strip', '12-ocean-dark-run', '13-ocean-dark-part', '14-forest-light-swatch', '15-forest-light-strip',
+  '16-forest-light-run'];
 const sizes = { desktop: [1440, 900], tablet: [834, 1112], phone: [390, 844] };
 const lines = async name => { await plainFile(join(packDir, name)); return (await readFile(join(packDir, name), 'utf8')).split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line)); };
 const manifest = await lines('manifest.jsonl');
@@ -112,6 +113,13 @@ for (const project of Object.keys(sizes)) for (const locale of ['th', 'en']) {
     assert(theme.skipText >= 4.5, `${project} ${locale} ${key}: the skip link's text 4.5:1 or more`);
     assert(theme.runText >= 4.5, `${project} ${locale} ${key}: Run's label 4.5:1 or more on the primary`);
     assert(theme.answerText >= 4.5, `${project} ${locale} ${key}: the revealed answer's text 4.5:1 or more`);
+    // A new page opens at its top: Home after signing in from a scrolled sign-in page, and the Me page after a link; Back to
+    // Home keeps Home's scroll (measured in the first theme).
+    if (key === 'purple-dark') {
+      const scroll = theme.scroll;
+      assert(scroll && scroll.loginScroll > 0 && scroll.homeAfterSignIn === 0 && scroll.heroTop >= 0, `${project} ${locale}: Home opens at its top after signing in from a scrolled sign-in page`);
+      assert(scroll.homeScroll > 0 && scroll.meAfterLink === 0 && scroll.homeAfterBack === scroll.homeScroll, `${project} ${locale}: the Me page opens at its top; Back keeps Home's scroll`);
+    }
     // Tab along the strip's keys and the World pane's parts: every one shows its whole ring.
     for (const row of ['strip', 'parts']) {
       const items = theme.sweeps?.[row];
@@ -119,7 +127,7 @@ for (const project of Object.keys(sizes)) for (const locale of ['th', 'en']) {
       for (const item of items) assert(item.lowest >= 3 && item.coveredBy.length === 0 && item.clippedBy.length === 0, `${project} ${locale} ${key} ${row} ${item.n}: the whole ring, 3:1 or more`);
     }
     evidenceChecks.push({ project, locale, step: key, theme: theme.theme, primary: theme.primary, skipText: theme.skipText, runText: theme.runText, answerText: theme.answerText,
-      swept: Object.fromEntries(['strip', 'parts'].map(row => [row, { items: theme.sweeps[row].length, lowest: Math.min(...theme.sweeps[row].map(item => item.lowest)) }])),
+      swept: Object.fromEntries(['strip', 'parts'].map(row => [row, { items: theme.sweeps[row].length, lowest: Math.min(...theme.sweeps[row].map(item => item.lowest)) }])), scroll: theme.scroll ?? null,
       lowest: Object.fromEntries(Object.entries(theme.controls).map(([name, control]) => [name, control.lowest])) });
   }
   const run = mine.find(record => record.step === 'run');
@@ -131,9 +139,9 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;
 const demo = 'http://127.0.0.1:5175', worktree = resolve(platform, '..').replaceAll('\\', '/'), password = 'LocalDemo!2026';
 const roles = [
   { role: 'Student', choice: 'Student', label: 'Username', identifier: 'demo.student.ready',
-    inspect: 'After the merge: on the Me page pick the dark theme, then press Tab. The first Tab shows "Skip to content", easy to read on the dark surface. On Home, the ticker\'s Pause button shows its whole ring. On the Me page, the pressed colour swatch shows its shadow ring and, a little further out, the focus ring; the swatch before it shows its whole ring too. In a Luau lesson, the symbol strip under the code and the World pane\'s pressed part take the soft tint of your colour, Run code takes your colour, every ring shows whole, and the answer shown after both hints is easy to read.' },
+    inspect: 'After the merge: on the Me page pick the dark theme, then press Tab. The first Tab shows "Skip to content", easy to read on the dark surface. On Home, the ticker\'s Pause button shows its whole ring. On the Me page, the pressed colour swatch shows its shadow ring and, a little further out, the focus ring; the swatch before it shows its whole ring too. In a Luau lesson, the symbol strip under the code and the World pane\'s pressed part take the soft tint of your colour, Run code takes your colour, every ring shows whole, and the answer shown after both hints is easy to read. Sign in from a sign-in page scrolled down: Home opens at its top; Back from the Me page returns to the same place on Home.' },
   { role: 'Teacher', choice: 'Parent, teacher or admin', label: 'Email', identifier: 'demo.teacher.a@example.test',
-    inspect: 'The first Tab on any page shows the skip link, readable as before (staff have no dark theme).' },
+    inspect: 'The first Tab on any page shows the skip link, readable as before (staff have no dark theme). A page opened by a link starts at its top; Back keeps your place.' },
   { role: 'Parent', choice: 'Parent, teacher or admin', label: 'Email', identifier: 'demo.parent.a@example.test',
     inspect: 'The first Tab shows the skip link, readable as before. Nothing else changes.' },
   { role: 'Admin', choice: 'Parent, teacher or admin', label: 'Email', identifier: 'demo.admin.a@example.test',

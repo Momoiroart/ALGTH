@@ -13,7 +13,9 @@ import { capture } from './support';
 // Luau player's symbol strip, pressed World-pane part and Run button show the theme's whole ring, not covered by the
 // next key or part; the Run button and the revealed answer take the theme; the skip link is readable in every theme; a
 // pressed colour swatch shows its focus ring 8px out, clear of its selection shadow, and the swatch before it keeps its
-// ring over that shadow; the Home ticker's Pause button keeps its whole ring. From platform/ (PowerShell):
+// ring over that shadow; the Home ticker's Pause button keeps its whole ring; and a new page opens at its top (Home after
+// signing in, the Me page after a link) while Back keeps Home's scroll (16:54 P3 6, claude/focus-p3s-2). From platform/
+// (PowerShell):
 //   $env:REVIEW_TOPIC = 'focus-p3s'; pnpm review focus-p3s.review.ts
 // Then, from a clean checkout of the deck commit: node scripts/review/verify-focus-p3s-deck.mjs --pack <pack>
 // --source <reviewed commit> [--merged-with <master>] [--capture "<run summary>"] [--typecheck-exit <code>].
@@ -27,15 +29,16 @@ const THEMES = [
   { key: 'ocean-dark', name: 'ocean, dark', theme: { color: '#126b83', mode: 'dark' } },
   { key: 'forest-light', name: 'forest, light', theme: { color: '#327451', mode: 'light' } },
 ] as const satisfies readonly { key: string; name: string; theme: Theme }[];
-type Control = 'skip' | 'ticker' | 'swatch' | 'neighbour' | 'strip' | 'part' | 'run' | 'answer';
+type Control = 'signin' | 'skip' | 'ticker' | 'back' | 'swatch' | 'neighbour' | 'strip' | 'part' | 'run' | 'answer';
 const NAMES: Record<Control, string> = {
+  signin: 'Home, right after signing in from a sign-in page scrolled to its foot', back: 'Home after Back from the Me page',
   skip: 'the skip link (the first Tab)', ticker: 'the Home ticker\'s Pause button', swatch: 'the pressed colour swatch on the Me page',
   neighbour: 'the swatch just before the pressed one', strip: 'a key in the Luau symbol strip, with a key after it',
   part: 'the pressed part in the Luau World pane, with a part under it', run: 'the Luau Run code button', answer: 'the Luau answer, revealed after both hints',
 };
 /** Every control is measured in every theme; these are pictured. */
 const PICTURED: Record<(typeof THEMES)[number]['key'], Control[]> = {
-  'purple-dark': ['skip', 'ticker', 'swatch', 'neighbour', 'strip', 'part', 'run', 'answer'], 'ocean-dark': ['strip', 'part', 'run'], 'forest-light': ['swatch', 'strip', 'run'],
+  'purple-dark': ['signin', 'skip', 'ticker', 'back', 'swatch', 'neighbour', 'strip', 'part', 'run', 'answer'], 'ocean-dark': ['strip', 'part', 'run'], 'forest-light': ['swatch', 'strip', 'run'],
 };
 const luauLesson = 'f1100000-0000-4000-8000-000000000001';
 const devices = ['desktop', 'tablet', 'phone'];
@@ -150,6 +153,7 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
     let step = 1;
     const n = () => String(step++).padStart(2, '0');
     let signedIn = false;
+    const scroll: Record<string, number> = {};
     for (const variant of THEMES) {
       runLocalSql(`update public.student_profiles set theme_mode='${variant.theme.mode}', theme_color='${variant.theme.color}' where user_id='${learner.id}';`);
       if (signedIn) await page.goto('/learn');
@@ -161,11 +165,17 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
         await expect(choice).toHaveAttribute('aria-pressed', 'true');
         await page.locator('#login-identifier').fill(learner.username);
         await page.locator('#login-password').fill(seedPassword);
-        await page.locator('form .auth-primary').click();
+        // Relief's 16:54 P3 6: sign in from a sign-in page scrolled to its foot (Enter in the password box, so nothing
+        // scrolls it back first). Home opens at its top.
+        const loginScroll = await page.evaluate(() => { window.scrollTo(0, document.documentElement.scrollHeight); return Math.round(window.scrollY); });
+        await page.locator('#login-password').press('Enter');
         await page.waitForURL(url => url.pathname === '/learn', { timeout: 30_000 });
-        // A fresh load, so the first Tab starts at the top of the page (Home keeps the sign-in page's scroll: Relief's
-        // 16:54 P3 6, a separate task).
-        await page.goto('/learn');
+        await expect(page.locator('.student-hero')).toBeVisible({ timeout: 30_000 });
+        scroll.loginScroll = loginScroll;
+        scroll.homeAfterSignIn = await page.evaluate(() => Math.round(window.scrollY));
+        scroll.heroTop = await page.locator('.student-hero').evaluate(element => Math.round(element.getBoundingClientRect().top));
+        expect.soft(loginScroll, 'the sign-in page was scrolled down').toBeGreaterThan(0);
+        expect.soft([scroll.homeAfterSignIn, scroll.heroTop >= 0], 'Home opens at its top, its hero whole').toEqual([0, true]);
         signedIn = true;
       }
       await page.waitForURL(url => url.pathname === '/learn', { timeout: 30_000 });
@@ -187,16 +197,16 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
         measured[key] = { ...found, lowest: low };
         return measured[key]!;
       };
-      const picture = async (key: Control, target: Locator, expected: string, focused = true) => {
+      const picture = async (key: Control, target: Locator | null, expected: string, focused = true) => {
         if (!PICTURED[variant.key].includes(key)) return;
-        if (focused) await expect(target).toBeFocused();
-        await target.scrollIntoViewIfNeeded();
+        if (target && focused) await expect(target).toBeFocused();
+        if (target) await target.scrollIntoViewIfNeeded();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'no sideways scroll').toBe(true);
         const m = measured[key];
         const ringText = m ? ` The ring is the theme's primary (${primary}), 3px, ${m.offset} out, ${m.lowest}:1 or more against what it sits on (${m.source}; 3:1 is required); nothing clips it and nothing is painted over it.` : '';
         await capture(page, info, { id: `${n()}-${variant.key}-${key}-${locale}`, fullPage: false,
-          title: `${language}: ${NAMES[key]}${focused ? ' focused' : ''}, ${variant.name}`,
-          check: `Location: signed in as a learner with the ${variant.name} theme. Inspect: ${NAMES[key]}${focused ? ', reached with Tab' : ''}. Expected: ${expected}${ringText}${notes[key] ? ` ${notes[key]}` : ''} ${SCOPE}` });
+          title: `${language}: ${NAMES[key]}${target && focused ? ' focused' : ''}, ${variant.name}`,
+          check: `Location: signed in as a learner with the ${variant.name} theme. Inspect: ${NAMES[key]}${target && focused ? ', reached with Tab' : ''}. Expected: ${expected}${ringText}${notes[key] ? ` ${notes[key]}` : ''} ${SCOPE}` });
       };
 
       // Tab along a row of controls (the strip's keys, the World pane's parts): each shows its whole ring in the primary.
@@ -217,6 +227,8 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
         sweeps[name] = found;
       };
 
+      await picture('signin', null, `Home at its top, the greeting and the hero whole, though the sign-in page was scrolled ${scroll.loginScroll}px down when the learner signed in (Home kept that scroll before).`);
+
       // The skip link: the first Tab on a page shows it, readable on the theme's surface.
       const skip = page.locator('.skip-link');
       const sk = await measure('skip', skip);
@@ -228,6 +240,25 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
       const ticker = page.locator('.ticker-toggle');
       await measure('ticker', ticker);
       await picture('ticker', ticker, 'the whole ring around the Pause button, not cut by the ticker\'s box.');
+
+      // Relief's 16:54 P3 6: a link opens the Me page at its top, and Back to Home keeps Home's scroll. The link is clicked in
+      // the page (no scrolling to it first), so Home's scroll stays as set.
+      if (variant.key === 'purple-dark') {
+        await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+        scroll.homeScroll = await page.evaluate(() => { window.scrollTo(0, Math.min(400, document.documentElement.scrollHeight - innerHeight)); return Math.round(window.scrollY); });
+        await page.locator('.app-navigation a[href$="/learn/me"]').evaluate((link: HTMLElement) => link.click());
+        await page.waitForURL(url => url.pathname === '/learn/me', { timeout: 30_000 });
+        await expect(page.locator('.color-choices button').first()).toBeVisible({ timeout: 30_000 });
+        scroll.meAfterLink = await page.evaluate(() => Math.round(window.scrollY));
+        await page.goBack();
+        await page.waitForURL(url => url.pathname === '/learn', { timeout: 30_000 });
+        await expect(page.locator('.student-hero')).toBeVisible({ timeout: 30_000 });
+        for (let k = 0; k < 25 && (await page.evaluate(() => Math.round(window.scrollY))) !== scroll.homeScroll; k++) await page.waitForTimeout(200);
+        scroll.homeAfterBack = await page.evaluate(() => Math.round(window.scrollY));
+        expect.soft(scroll.homeScroll, 'Home was scrolled down before the link').toBeGreaterThan(0);
+        expect.soft([scroll.meAfterLink, scroll.homeAfterBack], 'the Me page opens at its top; Back keeps Home\'s scroll').toEqual([0, scroll.homeScroll]);
+        await picture('back', null, `Home where it was, ${scroll.homeScroll}px down, after the link to the Me page (which opened at its top) and Back.`);
+      }
 
       // The Me page: the pressed swatch shows its selection as a shadow ring, and its focus ring 8px out; the swatch
       // before it keeps its whole ring over the pressed one's shadow (Relief's 16:54 P3 9).
@@ -284,7 +315,7 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
       expect.soft(answerText, `${variant.key} the answer's text`).toBeGreaterThanOrEqual(4.5);
       notes.answer = `Its code is ${answerText}:1 on its box (it was 1.01:1 in dark themes).`;
       await picture('answer', answer, 'the revealed answer\'s code, easy to read on the theme\'s colours.', false);
-      evidence({ project: info.project.name, locale, step: variant.key, theme: variant.theme, primary, skipText, runText, answerText, sweeps,
+      evidence({ project: info.project.name, locale, step: variant.key, theme: variant.theme, primary, skipText, runText, answerText, sweeps, ...(variant.key === 'purple-dark' ? { scroll } : {}),
         controls: Object.fromEntries(Object.entries(measured).map(([k, m]) => [k, { ring: m.ring, offset: m.offset, lowest: m.lowest, behind: m.behind, source: m.source, coveredBy: m.coveredBy, clippedBy: m.clippedBy }])) });
     }
     await page.getByRole('button', { name: copy.signOut, exact: true }).click();
