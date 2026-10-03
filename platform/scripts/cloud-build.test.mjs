@@ -199,6 +199,26 @@ test('only the three pinned inert URL constructs are masked, each at most once a
   }
 });
 
+test('the pinned constructs still match when the minifier renames its own names, and only then', () => {
+  const clean = [PREVIEW.url, PREVIEW.key];
+  // 4 Oct: the scratch paper's bundle emitted the router construct as Ee/De instead of De/Oe, and the build refused.
+  const renamed = [
+    'Xa=`2.117.2`,q=3e4,Ya=3*q,Za=2*q,$a=`http://localhost:9999`,_b=`supabase.auth.token`,ab={"X-Client-Info":`gotrue-js/${Xa}`}',
+    vendorConstructs[1].replaceAll('(e,t,n=!1)', '(a,b,c=!1)').replace('function T(', 'function k(')
+      .replaceAll('e&&(r=e.location.origin===`null`?e.location.href:e.location.origin)', 'a&&(r=a.location.origin===`null`?a.location.href:a.location.origin)')
+      .replace('typeof t==`string`?t:S(t)', 'typeof b==`string`?b:S(b)').replace('!n&&', '!c&&'),
+    'var Ee=new URL(`http://localhost`);function De(e){if(e.createURL)return e.createURL(`/`);try{return new URL(e.createHref(`/`),Ee)}catch{return Ee}}',
+  ];
+  renamed.forEach((source, i) => assert.notEqual(source, vendorConstructs[i], `construct ${i + 1} is really renamed`));
+  assert.deepEqual(bundleProblems([...clean, ...renamed], PREVIEW, []), []);
+  for (const source of renamed) assert.deepEqual(bundleProblems([...clean, source, source], PREVIEW, []), ['local address'], 'a renamed duplicate fails closed');
+  // A name that no longer agrees with itself (the URL handed to another variable) is not the pinned construct.
+  for (const source of [
+    'var Ee=new URL(`http://localhost`);function De(e){if(e.createURL)return e.createURL(`/`);try{return new URL(e.createHref(`/`),Ee)}catch{return Fe}}',
+    'Xa=`2.117.2`,q=3e4,Ya=3*q,Za=2*q,$a=`http://localhost:9999`,_b=`supabase.auth.token`,ab={"X-Client-Info":`gotrue-js/${Yb}`}',
+  ]) assert.deepEqual(bundleProblems([...clean, source], PREVIEW, []), ['local address']);
+});
+
 test('vendor-default mutations remain forbidden and injected request endpoints are never masked', () => {
   const clean = [PREVIEW.url, PREVIEW.key];
   const mutations = [
