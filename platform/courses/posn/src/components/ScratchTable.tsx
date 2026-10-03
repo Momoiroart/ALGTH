@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, type FocusEvent, type KeyboardEvent } from 'react';
 import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
 import { lineList } from '../copy.ts';
-import { columnInput, DID_NOT_RUN, fill, holds, isCharVar, loopChain } from '../trace-core.ts';
+import { columnInputs, DID_NOT_RUN, fill, holds, isCharVar, loopChain } from '../trace-core.ts';
 import type { TraceColumn } from '../types.ts';
 import { Boxed, Prose } from './Prose.tsx';
 import { columnLine, type Ctx } from './shared.ts';
@@ -22,12 +22,15 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
   // A char column holds a letter: a text keyboard and "a letter" under its header (the cell reads 'A' as A). E15: a
   // column for some loops says which ("loop on line 4 only").
   const kinds = useMemo(() => {
-    const chain = loopChain(table);
-    return table.columns.map(column => ({
-      input: columnInput(trace, column), letter: isCharVar(trace, column.var),
+    const chain = loopChain(table); const inputs = columnInputs(trace, rounds, table);
+    return table.columns.map((column, c) => ({
+      input: inputs[c], letter: isCharVar(trace, column.var),
+      // A column of letters (a char, or a printed letter) starts a phone keyboard in capitals: every letter a learner
+      // writes is one, and cells are compared letter for letter (Relief's 01:40 P3).
+      capitals: rounds.rows.some(round => /[A-Za-z]/.test(round.cells[column.id]?.value ?? '')),
       loops: column.loops ? fill(t.loopOnly, { lines: lineList(locale, column.loops.map(k => chain[k]?.line ?? 0)) }) : '',
     }));
-  }, [trace, table, t, locale]);
+  }, [trace, rounds, table, t, locale]);
   // E2: a sparse column's box may stay blank (its line does not run in every round): the header and the help say so.
   const sparse = table.columns.some(column => column.sparse);
   const strip = focusColumn === null ? { line: table.round.line, hl: null } : columnLine(lesson, code, table.columns[focusColumn]);
@@ -135,7 +138,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
                   return (
                     <td key={c} data-flag={flagged || undefined}>
                       <input id={cellId(round, c)} value={value} maxLength={12} inputMode={kinds[c].input} enterKeyHint="next" autoComplete="off" autoCorrect="off"
-                        autoCapitalize="off" spellCheck={false} aria-labelledby={`${id}-row-${round} ${id}-col-${c}`}
+                        autoCapitalize={kinds[c].capitals ? 'characters' : 'off'} spellCheck={false} aria-labelledby={`${id}-row-${round} ${id}-col-${c}`}
                         placeholder={i === 0 ? table.columns[c].guide : undefined}
                         aria-invalid={flagged && flag.invalid ? true : undefined} aria-describedby={flagged ? `${id}-diff` : undefined}
                         onChange={event => onEdit(i, c, event.target.value)} onFocus={() => onFocusColumn(c)} onBlur={() => onFocusColumn(null)}

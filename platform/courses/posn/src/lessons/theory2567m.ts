@@ -21,9 +21,9 @@ const source = (page: number, question: number, first = 8): Copy => c(
   `โจทย์ข้อ ${question} จากข้อสอบฝึกภาคทฤษฎี ค่าย 1 สอวน. ปี 2567 ฉบับไม่เป็นทางการ (theory2567m.pdf หน้า ${page}) ข้อสอบนี้ไม่มีหน้าปกและไม่ได้ระบุผู้ออกข้อสอบ จึงไม่นับเป็นข้อสอบทางการของ สอวน. โค้ดเป็นภาพหน้าจอจากโปรแกรมเขียนโค้ด แสดงตามต้นฉบับพร้อมเลขบรรทัดเดิม (เริ่มที่ ${first}) คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น`,
 );
 /** E17: a question with a box in the code. It is shown before the answer, so it never names the box's value. */
-const boxSource = (page: number, question: number): Copy => c(
-  `Question ${question} from an unofficial POSN camp 1 practice theory paper, 2567 (theory2567m.pdf, page ${page}). The paper has no cover page and does not say who set it, so it is not treated as an official POSN paper. The code is a screenshot from a code editor, shown as printed with its own line numbers (they start at 8) and its box. We compiled the program with each value near the answer in the box (Microsoft C 19.51): only one gives the result the question states, and every replayed value comes from that run. The hints, working space and replay are our practice aids.`,
-  `โจทย์ข้อ ${question} จากข้อสอบฝึกภาคทฤษฎี ค่าย 1 สอวน. ปี 2567 ฉบับไม่เป็นทางการ (theory2567m.pdf หน้า ${page}) ข้อสอบนี้ไม่มีหน้าปกและไม่ได้ระบุผู้ออกข้อสอบ จึงไม่นับเป็นข้อสอบทางการของ สอวน. โค้ดเป็นภาพหน้าจอจากโปรแกรมเขียนโค้ด แสดงตามต้นฉบับพร้อมเลขบรรทัดเดิม (เริ่มที่ 8) และกรอบสี่เหลี่ยม เราคอมไพล์โปรแกรมโดยใส่ค่าต่าง ๆ ที่อยู่ใกล้คำตอบลงในกรอบด้วย Microsoft C 19.51 มีเพียงค่าเดียวที่ให้ผลตามที่โจทย์บอก และทุกค่าในรีเพลย์มาจากการรันครั้งนั้น ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น`,
+const boxSource = (page: number, question: number, first = 8): Copy => c(
+  `Question ${question} from an unofficial POSN camp 1 practice theory paper, 2567 (theory2567m.pdf, page ${page}). The paper has no cover page and does not say who set it, so it is not treated as an official POSN paper. The code is a screenshot from a code editor, shown as printed with its own line numbers (they start at ${first}) and its box. We compiled the program with each value near the answer in the box (Microsoft C 19.51): only one gives the result the question states, and every replayed value comes from that run. The hints, working space and replay are our practice aids.`,
+  `โจทย์ข้อ ${question} จากข้อสอบฝึกภาคทฤษฎี ค่าย 1 สอวน. ปี 2567 ฉบับไม่เป็นทางการ (theory2567m.pdf หน้า ${page}) ข้อสอบนี้ไม่มีหน้าปกและไม่ได้ระบุผู้ออกข้อสอบ จึงไม่นับเป็นข้อสอบทางการของ สอวน. โค้ดเป็นภาพหน้าจอจากโปรแกรมเขียนโค้ด แสดงตามต้นฉบับพร้อมเลขบรรทัดเดิม (เริ่มที่ ${first}) และกรอบสี่เหลี่ยม เราคอมไพล์โปรแกรมโดยใส่ค่าต่าง ๆ ที่อยู่ใกล้คำตอบลงในกรอบด้วย Microsoft C 19.51 มีเพียงค่าเดียวที่ให้ผลตามที่โจทย์บอก และทุกค่าในรีเพลย์มาจากการรันครั้งนั้น ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น`,
 );
 
 // ---- Question 1 --------------------------------------------------------------------------------------------------
@@ -263,7 +263,7 @@ export const posn2567mq7: TraceLesson = {
   // so the nested-loop idea lives in the hints, habits and worked answer instead.
   lineNotes: {
     9: c('x, y and sum are made outside main, so each starts at 0.', 'ตัวแปร x, y และ sum ถูกสร้างไว้นอก main จึงเริ่มที่ 0 ทุกตัว'),
-    10: c('m starts at 5. This line runs once, before main starts: nothing puts 5 back in m later.', 'm เริ่มที่ 5 บรรทัดนี้ทำงานครั้งเดียวก่อน main เริ่ม หลังจากนั้นไม่มีบรรทัดไหนใส่ 5 กลับเข้าไปใน m'),
+    10: c('m starts at 5. This line runs once, before main starts, and never again.', 'm เริ่มที่ 5 บรรทัดนี้ทำงานครั้งเดียวก่อน main เริ่ม และไม่ทำงานอีก'),
     15: c('This check is true only when x+y is a multiple of 7.', 'เงื่อนไขนี้เป็นจริงเฉพาะเมื่อ x+y หารด้วย 7 ลงตัว'),
     16: c('m keeps this value until line 16 runs again, even into the next round.', 'ค่า m นี้อยู่ต่อไปจนกว่าบรรทัด 16 จะทำงานอีกครั้ง แม้ข้ามไปรอบถัดไป'),
     19: c('The format ends with a space and \\n: the space is at the end of the line, so it doesn’t count here.', 'รูปแบบข้อความลงท้ายด้วยช่องว่างและ \\n ช่องว่างนั้นอยู่ท้ายบรรทัด จึงไม่นับในแบบฝึกนี้'),
@@ -650,6 +650,129 @@ export const posn2567mq4: TraceLesson = {
   trace: () => import('../traces/posn-2567m-q4.trace.json').then(module => module.default as CompiledTrace),
 };
 
+// ---- Question 8 --------------------------------------------------------------------------------------------------
+// Page 7, question 8 (2 points). Monospace font: indents 4 / 8 / 8 / 12 / 16 / 12 / 8 / 4 / 4 spaces for lines 11-19,
+// measured on the page image. Printed line numbers 7-20 (the editor's empty line 21 after the last brace is left out),
+// so firstLine is 7. The paper prints a box on line 12 where this program has 12 (E17, lesson.blank): the answer is the
+// box's value, the one bound that makes the program print sum = 168 (11 prints sum = 153 and 13 prints sum = 183;
+// scratch builds, not shipped). Must equal exams/posn-2567m-q8.display.txt (test). No compile fixes (the paper is
+// standard C).
+// Evidence: MSVC 19.51, 310 steps, stdout "sum = 168 \n".
+// The box is the inner loop's bound, so every inner loop ends with a check that would give it away, and how many rows
+// each x gets depends on it (from x = 1 on, so do the sums). Rows (E13 bands) = the passes of the inner for (line 12),
+// grouped by x: 66 of them. The free, hint and paper replays all stop at hint 2's reach, where row 4 (x = 0, y = 5)
+// opens (box.ts boxStop; trace-core cuts every gate there): the same step for every bound from 5 up, so where a replay
+// stops never tells the box (Relief's 01:03 P2).
+const q8Table: TraceTable = {
+  round: { line: 12, hl: 'y <= 12', var: 'y' },
+  outer: { line: 11, hl: 'x < 6', var: 'x' },
+  columns: [
+    { id: 'x', var: 'x', line: 11, code: 'x', at: 'start', guide: '' },
+    { id: 'y', var: 'y', line: 12, code: 'y', at: 'start', guide: '' },
+    // m changes only in the passes where line 14 is true.
+    { id: 'm', var: 'm', line: 15, code: 'm = x;', sparse: true, guide: '' },
+    { id: 'sum', var: 'sum', line: 16, code: 'sum = sum + m;', guard: true, guide: 'sum + m' },
+  ],
+  // 66 rows; room for many more, so the sheet's size never hints at the box.
+  example: 1, startRows: 4, maxRows: 90,
+};
+
+export const posn2567mq8: TraceLesson = {
+  format: 'trace', id: 'posn-2567m-q8', module: 'posn-nested-loops', order: 35, time: 25,
+  title: c('POSN 2567 practice paper (unofficial) · Question 8: the inner loop’s bound in the box', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 8: ขอบเขตของลูปในในกรอบสี่เหลี่ยม'),
+  paper: theory2567m, number: 8, points: 2,
+  // TH = the paper's words ("จากโปรแกรมต่อไปนี้ (2 คะแนน)" … "ค่าในกรอบสี่เหลี่ยมบรรทัดที่ 12 ควรมีค่าเป็นเท่าใด ผลลัพธ์การรันจึงเป็น
+  // sum = 168"); EN = our translation.
+  prompt: c('From the following program: what value should be in the box on line 12, so that running the program gives sum = 168?',
+    'จากโปรแกรมต่อไปนี้ ค่าในกรอบสี่เหลี่ยมบรรทัดที่ 12 ควรมีค่าเป็นเท่าใด ผลลัพธ์การรันจึงเป็น sum = 168'),
+  citation: c('theory2567m.pdf · page 7 · question 8', 'theory2567m.pdf · หน้า 7 · ข้อ 8'),
+  source: boxSource(7, 8, 7),
+  firstLine: 7,
+  code: [
+    '#include <stdio.h>',
+    'int x,y,sum = 0;',
+    'int m = 5;',
+    'int main(void) {',
+    '    for (x = 0; x < 6; x++)',
+    '        for(y = 2; y <= 12; y++)',
+    '        {',
+    '            if (((x+y)%4)==0)',
+    '                m = x;',
+    '            sum = sum + m;',
+    '        }',
+    '    printf("sum = %d \\n",sum);',
+    '    return 0;',
+    '}',
+  ].join('\n'),
+  // One whole number: a number keyboard.
+  spacing: 'edges-free', answerInput: 'numeric',
+  answer: { kind: 'blank' },
+  blank: { line: 12, text: '12' },
+  table: q8Table,
+  // The table's loop is the inner for (line 12); the outer for on line 11 makes the bands.
+  conditions: [{ line: 11, hl: 'x < 6', role: 'loop' }, { line: 14, hl: '((x+y)%4)==0', role: 'if', then: 15 }],
+  copy: {
+    workingHelp: c('Optional, like the spare space on the paper. One row for each pass of the loop on line 12, which adds m to sum: x and y as the pass starts, then m when line 15 runs, then sum. How many rows each x gets depends on the box, so try a value for it first.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนหนึ่งครั้งของลูปในบรรทัด 12 ซึ่งบวก m เข้า sum: ค่า x และ y ตอนเริ่มการวน แล้ว m ถ้าบรรทัด 15 ทำงาน แล้วตามด้วย sum จำนวนแถวของ x แต่ละค่าขึ้นกับค่าในกรอบ จึงควรลองเดาค่าในกรอบก่อน'),
+    workingCaption: c('Working space: one row for each pass of the loop on line 12', 'พื้นที่ทด: หนึ่งแถวต่อการวนหนึ่งครั้งของลูปในบรรทัด 12'),
+  },
+  // Step 11 = line 16 in row 2 (x = 0, y = 3): line 14 is false, m is still 5, so sum 5 -> 10. The free replay stops at
+  // step 9 (row 2's check), hint 1 at 13 (row 3's); the box's stop is hint 2's reach, where row 4 (y = 5) opens, the
+  // same for every bound from 5 up (box.ts boxStop, Relief's 01:03 P2).
+  quiz: [{
+    at: 11, var: 'sum',
+    prompt: c('x is {x} and y is {y}: (x+y)%4 is not 0, so line 15 does not run. m is {m} and sum is {before}. Line 16 runs: sum = sum + m. What will sum be?',
+      'ตอนนี้ x เป็น {x} และ y เป็น {y} ค่า (x+y)%4 ไม่เป็น 0 บรรทัด 15 จึงไม่ทำงาน m เป็น {m} และ sum เป็น {before} บรรทัด 16 ทำงาน: sum = sum + m แล้ว sum จะเป็นเท่าไร?'),
+    why: c('m still holds 5 from line 9, since line 15 has not run yet, so sum = {before} + {m}.', 'm ยังเป็น 5 จากบรรทัด 9 เพราะบรรทัด 15 ยังไม่ได้ทำงาน ดังนั้น sum = {before} + {m}'),
+    notYet: c('Not yet. Add m ({m}) to sum ({before}).', 'ยังไม่ใช่ ลองบวก m ({m}) เข้ากับ sum ({before})'),
+  }],
+  hints: [
+    c('The for on line 11 has no { }, so it controls the whole for on line 12 with its block: for each x = 0 to 5, y runs from 2 up to the box, and line 16 adds m in every pass. m changes only on line 15, when x+y divides by 4, and keeps its value from pass to pass and from one x to the next.',
+      'for ในบรรทัด 11 ไม่มี { } จึงควบคุม for ทั้งชุดในบรรทัด 12 รวมบล็อก: สำหรับ x แต่ละค่าตั้งแต่ 0 ถึง 5 y จะวนตั้งแต่ 2 ไปจนถึงค่าในกรอบ และบรรทัด 16 บวก m ทุกครั้ง ส่วน m เปลี่ยนเฉพาะที่บรรทัด 15 เมื่อ x+y หารด้วย 4 ลงตัว และเก็บค่าเดิมไว้ทั้งจากครั้งหนึ่งไปอีกครั้ง และจาก x ค่าหนึ่งไปอีกค่า'),
+    c('Try a value for the box and work out the sum it gives, x by x. Then see what raising the box by 1 adds: every x gets one more pass at the end, which adds the m that x finished with. Keep going until the sum is 168.',
+      '{learner}ลองเดาค่าในกรอบแล้วหาผลรวมที่ได้ทีละค่าของ x จากนั้นดูว่าถ้าเพิ่มค่าในกรอบอีก 1 ผลรวมจะเพิ่มขึ้นเท่าไร: x ทุกค่าได้การวนเพิ่มอีกหนึ่งครั้งตอนท้าย ซึ่งบวก m ค่าสุดท้ายของ x นั้น ไล่ไปจนผลรวมเป็น 168'),
+  ],
+  // The sums for each x and the 15 are pinned to the trace in lessons.test.ts; {box} is the box's value.
+  worked: c(
+    'Work out each x’s passes, carrying m on from the x before. With the box at {box}, y runs 2 to {box}: x = 0 adds 5 and 5, then line 15 makes m 0 at y = 4, so 10; x = 1 adds 0, then 1 ten times: 10; x = 2 adds 2 eleven times: 22; x = 3 adds 2 three times, then 3 eight times: 30; x = 4 adds 3 twice, then 4 nine times: 42; x = 5 adds 4, then 5 ten times: 54. That is 10 + 10 + 22 + 30 + 42 + 54 = 168. Raising the box by 1 gives every x one more pass, which adds the last m of each x, 0 + 1 + 2 + 3 + 4 + 5 = 15, and lowering it by 1 takes that off, so only □ = {box} gives sum = 168.',
+    'ไล่การวนของ x ทีละค่า โดยใช้ m ต่อจาก x ค่าก่อน เมื่อค่าในกรอบเป็น {box} y จะวนตั้งแต่ 2 ถึง {box}: x = 0 บวก 5 และ 5 แล้วบรรทัด 15 ทำให้ m เป็น 0 ที่ y = 4 จึงได้ 10; x = 1 บวก 0 แล้วบวก 1 อีกสิบครั้ง ได้ 10; x = 2 บวก 2 สิบเอ็ดครั้ง ได้ 22; x = 3 บวก 2 สามครั้ง แล้วบวก 3 แปดครั้ง ได้ 30; x = 4 บวก 3 สองครั้ง แล้วบวก 4 เก้าครั้ง ได้ 42; x = 5 บวก 4 แล้วบวก 5 อีกสิบครั้ง ได้ 54 รวม 10 + 10 + 22 + 30 + 42 + 54 = 168 ถ้าเพิ่มค่าในกรอบอีก 1 x ทุกค่าจะได้การวนเพิ่มอีกหนึ่งครั้ง ซึ่งบวก m ค่าสุดท้ายของ x ทุกค่า คือ 0 + 1 + 2 + 3 + 4 + 5 = 15 และถ้าลดค่าในกรอบลง 1 ก็จะหายไป 15 จึงมีเพียง □ = {box} ที่ทำให้ได้ sum = 168',
+  ),
+  habits: [
+    c('A for without { } controls exactly one statement: on line 11 that is the whole for on line 12 with its block.',
+      'for ที่ไม่มี { } ควบคุมคำสั่งเดียวเท่านั้น for ในบรรทัด 11 ควบคุม for ทั้งชุดในบรรทัด 12 รวมบล็อกในบรรทัด 13 ถึง 17'),
+    c('m keeps its value until line 15 runs again, even into the next x; int m = 5; runs only once, before main.',
+      'm เก็บค่าไว้จนกว่าบรรทัด 15 จะทำงานอีกครั้ง แม้ข้ามไป x ค่าถัดไป ส่วน int m = 5; ทำงานครั้งเดียวก่อน main เริ่ม'),
+    c('To find a missing bound, work out the result for one bound, then how much one step of the bound changes it.',
+      'ถ้าต้องหาขอบเขตที่หายไป ให้หาผลลัพธ์ของขอบเขตค่าหนึ่งก่อน แล้วดูว่าขอบเขตที่เพิ่มขึ้นหนึ่งค่าทำให้ผลลัพธ์เปลี่ยนไปเท่าไร'),
+    c('With y <= □, the box is the last y that runs, not the number of passes.', 'เมื่อใช้ y <= □ ค่าในกรอบคือ y ตัวสุดท้ายที่วน ไม่ใช่จำนวนครั้งของการวน'),
+  ],
+  recap: {
+    did: c('You found the inner loop’s bound in the box by hand, then checked the first passes against the computer’s recorded trace.',
+      'หาขอบเขตของลูปในในกรอบสี่เหลี่ยมด้วยมือ แล้วตรวจการวนช่วงแรกกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('With □ = {box}, the six values of x added 10, 10, 22, 30, 42 and 54: sum = 168. Raising the box by 1 would add 15 more.',
+      'เมื่อ □ = {box} x ทั้งหกค่าบวก 10, 10, 22, 30, 42 และ 54 ได้ sum = 168 และการเพิ่มค่าในกรอบอีก 1 จะบวกเพิ่มอีก 15'),
+    bigIdea: c('A missing bound is found from the result: work out the sum for one bound, then how much raising it by 1 adds.',
+      'ขอบเขตที่หายไปหาได้จากผลลัพธ์: หาผลรวมของขอบเขตค่าหนึ่ง แล้วดูว่าการเพิ่มขอบเขตอีก 1 บวกเพิ่มเท่าไร'),
+    tryAtHome: c('On paper, find the value in the box that makes the program print sum = 138. Ask someone at home to check it with you.',
+      'บนกระดาษ ลองหาค่าในกรอบที่ทำให้โปรแกรมพิมพ์ sum = 138 ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('How did you find how much one more pass of y adds?', '{learner}หาได้อย่างไรว่าการวน y เพิ่มอีกหนึ่งครั้งทำให้ผลรวมเพิ่มขึ้นเท่าไร? ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  // Two decl steps (lines 8 and 9): one narration.decl would replace both, so the default sentence stays.
+  narration: {},
+  lineNotes: {
+    // Thai notes start with a word: a leading symbol or code would run into the line or the sentence before it.
+    9: c('m starts at 5, once, before main runs; this line never runs again, and only line 15 changes m.', 'ค่า m เริ่มที่ 5 ครั้งเดียวก่อน main ทำงาน บรรทัดนี้ไม่ทำงานอีก และมีเพียงบรรทัด 15 ที่เปลี่ยนค่า m'),
+    15: c('m keeps this value until line 15 runs again, even into the next x.', 'ค่า m นี้อยู่ต่อไปจนกว่าบรรทัด 15 จะทำงานอีกครั้ง แม้ข้ามไป x ค่าถัดไป'),
+  },
+  // Each is the box under a misreading, checked with MSVC 19.51 builds (scratch, not shipped): y <= □ read as y < □
+  // (then 12 prints sum = 153, so the bound would have to be one more) -> 13; the number of passes of y (2 … 12) taken
+  // as the bound -> 11, which prints sum = 153.
+  forbidden: ['11', '13'],
+  starter: serializeWorksheet(emptyWorksheet(q8Table)),
+  trace: () => import('../traces/posn-2567m-q8.trace.json').then(module => module.default as CompiledTrace),
+};
+
 // ---- Question 9 --------------------------------------------------------------------------------------------------
 // Page 8, question 9 (3 points). Monospace font: indents 4 / 4 / 8 / 8 / 12 / 12 / 16 / 12 / 8 / 8 / 4 / 4 spaces for
 // lines 11-22, measured on the page image; the format "  %d" has two spaces. Printed line numbers 8-23. The answer is
@@ -676,7 +799,7 @@ export const posn2567mq9: TraceLesson = {
   paper: theory2567m, number: 9, points: 3,
   // TH = the paper's words ("เมื่อรันโปรแกรมต่อไปนี้ (3 คะแนน)" … "อยากทราบว่าค่าดีเทอร์มิแนนต์ของเมทริกซ์นี้มีค่าเท่ากับเท่าไร");
   // EN = our translation.
-  prompt: c('When the following program is run: if the numbers it prints form a matrix, what is the determinant of this matrix?',
+  prompt: c('When the following program is run, take the numbers it prints as a matrix: what is the determinant of this matrix?',
     'เมื่อรันโปรแกรมต่อไปนี้ หากผลลัพธ์จากการพิมพ์ตัวเลขของโปรแกรมนี้เป็นเมทริกซ์ อยากทราบว่าค่าดีเทอร์มิแนนต์ของเมทริกซ์นี้มีค่าเท่ากับเท่าไร'),
   citation: c('theory2567m.pdf · page 8 · question 9', 'theory2567m.pdf · หน้า 8 · ข้อ 9'),
   source: source(8, 9),

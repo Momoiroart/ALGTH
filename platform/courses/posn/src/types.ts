@@ -188,7 +188,22 @@ export interface GridAnswer {
   /** The parts asked, in order: the number printed on the paper ('2.1'; '' when it has none) and what it asks. */
   parts: readonly { label: string; ask: GridAsk }[];
 }
-export type LessonAnswer = SetsAnswer | BlankAnswer | PrintedSumAnswer | GridAnswer;
+/**
+ * E20: the product of two grids the program prints, taken as matrices (2566m Q1: "Let code from Section A and B
+ * represent matrices A and B. Find the matrix product AB."). Each grid is the numbers one printed line prints, a row
+ * for each line of output that holds any of them (grid.ts printedGridOf). The answer box is a grid of boxes, one per
+ * cell of the product, marked one check per row (`${id}:r`); every value is computed from the compiled run's output.
+ */
+export interface ProductAnswer {
+  kind: 'product';
+  /** The printed line whose numbers make the left matrix, and its name in the question ('A'). */
+  left: { line: number; name: string };
+  /** The same for the right matrix ('B'). */
+  right: { line: number; name: string };
+  /** The product's name as the question writes it: 'AB' (the English paper), 'A × B' (the Thai original). */
+  name: Copy;
+}
+export type LessonAnswer = SetsAnswer | BlankAnswer | PrintedSumAnswer | GridAnswer | ProductAnswer;
 /**
  * E17: a box the paper prints in the code (2567m Q3's `m < □`), on printed line `line`. `code` (= the evidence's
  * display text, which compiles) holds `text` there, the compiled program's own value, exactly once on that line; the

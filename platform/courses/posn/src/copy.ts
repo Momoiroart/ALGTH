@@ -20,8 +20,8 @@ export const traceCopy = {
     answerTitle: 'Answer box', answerLabel: 'What does the program print?', answerHelp: 'Write exactly what it prints: every number and space, one line for each printed line.',
     showSpaces: 'Show spaces', checkerReads: 'The checker reads:',
     markSummary: 'How it’s marked: {points}',
-    markScheme: '{points} when every printed line is exactly right. Spaces at the start or end of a line don’t count (our practice rule). Like the real paper, only the answer box is marked; the working space is for you.',
-    markSchemeExact: '{points} when every printed line is exactly right. In this question the spaces at the start of a line count; spaces at the end of a line don’t (our practice rule). Like the real paper, only the answer box is marked; the working space is for you.',
+    markScheme: '{points} when every printed line is exactly right. Spaces at the start or end of each line don’t count (our practice rule). Like the real paper, only the answer box is marked; the working space is for you.',
+    markSchemeExact: '{points} when every printed line is exactly right. In this question the spaces at the start of each line count; spaces at the end of each line don’t (our practice rule). Like the real paper, only the answer box is marked; the working space is for you.',
     handIn: 'Hand in my answer', handingIn: 'Checking…', writeFirst: 'Write your answer in the answer box first.', changedSince: 'Changed since you handed in',
     saveError: 'Your answer was checked, but the result could not be saved. Hand in again to retry.',
     resultTitle: 'Hand-in {n}:', notYet: 'Not yet: the program prints something different.', exact: 'Exactly right!', score: '{got} of {points}',
@@ -56,7 +56,7 @@ export const traceCopy = {
     lampLoopTrue: '{filled} is true: pass {round} of this loop runs', lampLoopFalse: '{filled} is false: this loop ends',
     lampIfTrue: '{filled} is true: {then}', lampIfFalse: '{filled} is false: {then}', lampIfFalseElse: '{filled} is false: {then}, {else}',
     lampCheckTrue: '{filled} is true', lampCheckFalse: '{filled} is false',
-    letterCell: 'a letter', quizLetterHelp: "Type the letter, with or without quotes (' ').",
+    letterCell: 'letter', quizLetterHelp: "Type the letter, with or without quotes (' ').",
     screen: 'Screen', nothingPrinted: '(nothing printed yet)', yours: 'yours {mine}', firstDifference: 'First difference',
     pausedPaper: 'Paused here: this is where your paper and the computer first differ. Fix it and hand in again.',
     // The handed-in paper has no difference and played to the end (Reason 'match'): the slip is in the answer.
@@ -74,7 +74,7 @@ export const traceCopy = {
     source: 'Source', loading: 'Opening the practice sheet…', loadError: 'The practice sheet could not open. Reload the page to try again.',
     hintN: 'Hint {n}', confirmPractiseYes: 'Clear and practise', showFewerLines: 'Show fewer lines', stepDone: 'done',
     // E2 sparse cells (TraceColumn.sparse): a line that did not run in a round leaves its box blank.
-    didNotRun: 'did not run', sparseCell: 'may be blank', sparseHelp: 'Some boxes in the table may stay blank: when a column’s line does not run in that row, leave its box blank or write a dash (-).',
+    didNotRun: 'did not run', sparseCell: 'may be blank', sparseHelp: 'Some boxes in the table may stay blank: when the line of their column does not run in that row, leave them blank or write one dash (-).',
     // A long computer's table in the worked answer (over 40 rows) shows its first and last rows until the learner opens it.
     showAllRows: 'Show all {n} rows', showFewerRows: 'Show fewer rows',
     // E13 exit columns (at: 'exit'): the value when an inner loop's check is false. {code} is the check, as printed.
@@ -100,7 +100,7 @@ export const traceCopy = {
     answerHelpNumber: 'Write one whole number, in digits.',
     checkBox: 'The value in the box is right', checkSum: 'The sum of the numbers line {n} prints is right',
     markSchemeNumber: '{points} when the number is exactly right. Like the real paper, only the answer box is marked; the working space is for you.',
-    diffBox: 'Your working space matches the computer up to here. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
+    diffBox: 'Your working space matches the computer up to here; the rows after it are not compared. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
     diffBoxExtra: 'Your paper goes on after the loop has ended. The replay goes no further, so that it never gives away the value in the box. Look again at where the loop ends.',
     pausedBox: 'Paused here, so that the replay never gives away the value in the box. Work it out, then hand in your answer.',
     // The difference card when the replay stops for the box rather than at a difference (Relief's 23:52 P3).
@@ -118,6 +118,11 @@ export const traceCopy = {
     answerHelpGridLetter: 'A letter counts only as the program prints it: a capital is not the same as a small letter.',
     markSchemeGrid: '{points} when every answer is right. Like the real paper, only the answer box is marked; the working space is for you.',
     workedGrid: 'Each answer, from what the program prints:',
+    // E20 product answers (TraceLesson.answer 'product'): {name} is the product as the question writes it (AB).
+    answerLabelProduct: 'Write {name}, one number in each box', answerHelpProduct: 'Each box is one cell of {name}: one whole number, in digits.',
+    matrixCell: '{name}, row {row}, column {column}', checkProductRow: 'Row {n} of {name} is right',
+    markSchemeProduct: '{points} when every row is right. Like the real paper, only the answer box is marked; the working space is for you.',
+    workedProduct: 'The two grids the program prints, and their product:',
   },
   th: {
     steps: ['ทายก่อน', 'ลองทำ', 'แก้ไข', 'อธิบาย', 'เสร็จ'], stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก 5 · {name}', notNeeded: 'ไม่ต้องทำ',
@@ -198,7 +203,7 @@ export const traceCopy = {
     answerHelpNumber: 'เขียนจำนวนเต็มหนึ่งจำนวน เป็นตัวเลข',
     checkBox: 'ค่าในกรอบสี่เหลี่ยมถูกต้อง', checkSum: 'ผลรวมของตัวเลขที่บรรทัด {n} พิมพ์ถูกต้อง',
     markSchemeNumber: 'ได้ {points} เมื่อตัวเลขถูกต้อง เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
-    diffBox: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง',
+    diffBox: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ส่วนแถวหลังจากนี้ยังไม่ได้เทียบ รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง',
     diffBoxExtra: 'ในกระดาษยังเขียนต่อหลังจากที่ลูปจบไปแล้ว รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองดูอีกครั้งว่าลูปจบตรงไหน',
     pausedBox: 'หยุดตรงนี้ เพื่อไม่ให้รีเพลย์บอกค่าในกรอบสี่เหลี่ยม ลองหาค่าเองแล้วส่งคำตอบ',
     diffTitleBox: 'จุดที่รีเพลย์หยุด',
@@ -212,6 +217,10 @@ export const traceCopy = {
     answerHelpGridLetter: 'ตัวอักษรต้องตรงกับที่โปรแกรมพิมพ์ ตัวพิมพ์ใหญ่กับตัวพิมพ์เล็กถือว่าต่างกัน',
     markSchemeGrid: 'ได้ {points} เมื่อทุกคำตอบถูกต้อง เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
     workedGrid: 'คำตอบแต่ละข้อจากสิ่งที่โปรแกรมพิมพ์:',
+    answerLabelProduct: 'เขียน {name} ช่องละหนึ่งจำนวน', answerHelpProduct: 'แต่ละช่องคือสมาชิกหนึ่งตัวของ {name} เขียนเป็นจำนวนเต็มหนึ่งจำนวน',
+    matrixCell: '{name} แถวที่ {row} หลักที่ {column}', checkProductRow: 'แถวที่ {n} ของ {name} ถูกต้อง',
+    markSchemeProduct: 'ได้ {points} เมื่อทุกแถวถูกต้อง เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
+    workedProduct: 'ตารางสองชุดที่โปรแกรมพิมพ์ และผลคูณของทั้งสอง:',
   },
 } as const;
 
@@ -270,7 +279,7 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     diffWrong: 'Row {round}, column “{column}”: your paper says {mine}. The replay stops just before line {line}.',
     diffEmpty: 'Row {round}, column “{column}” is empty on your paper. The replay stops just before line {line}.',
     diffMissing: 'Your paper has {rows} rows. The replay stops after your last row, just before line {line}. What happens next?',
-    diffExtra: 'Your paper has a row the computer never makes (row {round}). Look again at the check on line {line}.',
+    diffExtra: 'Your paper has an extra row, row {round}, which the computer never makes. Look again at the check on line {line}.',
     diffBlank: 'Your working space is empty after the example. Fill it in row by row and hand in again: the replay then stops where your paper and the computer first differ.',
     watchRound: 'Watch up to the end of row {round}', nextRound: 'Next row', sliderText: 'Step {n}, line {line}, row {round}',
     roundNow: 'Row {round} · {var} = {value}', pausedExample: 'The free replay covers the example row. Hint 1 opens more.',
@@ -362,7 +371,18 @@ export const gridCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = 
     notYet: 'ยังไม่ใช่: มีอย่างน้อยหนึ่งคำตอบที่ยังไม่ตรง',
   },
 };
-const answerCopy = { sets: setsCopy, blank: boxCopy, 'printed-sum': sumCopy, grid: gridCopy } as const;
+/** E20 product answers: the answer box asks for the product of the two printed grids, one number per box. */
+export const productCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    instruction: 'Practise this written question by hand, like the real test. Trace it in the working space (or on your own paper) to find the two grids it prints, then write their product in the answer box.',
+    notYet: 'Not yet: at least one row is different.',
+  },
+  th: {
+    instruction: 'ฝึกทำข้อสอบข้อเขียนข้อนี้ด้วยมือเหมือนสอบจริง ไล่โค้ดในพื้นที่ทด (หรือบนกระดาษของตัวเอง) เพื่อหาตารางสองชุดที่โปรแกรมพิมพ์ แล้วเขียนผลคูณของทั้งสองลงในช่องคำตอบ',
+    notYet: 'ยังไม่ใช่: มีอย่างน้อยหนึ่งแถวที่ยังไม่ตรง',
+  },
+};
+const answerCopy = { sets: setsCopy, blank: boxCopy, 'printed-sum': sumCopy, grid: gridCopy, product: productCopy } as const;
 /** E19: a grid part as the learner reads it: "2.1 the determinant", or just "the letter in the centre" when the paper gives no number. */
 export function gridPartName(locale: Locale, part: GridAnswer['parts'][number]): string {
   const t = traceCopy[locale]; const ask = part.ask;

@@ -2,7 +2,7 @@
 // lesson.code (= the evidence's display text) holds the compiled program's own value there; the player shows the box
 // instead, through one step at its top (boxed), and never plays the step that would give the box's value away before
 // the answer is right (boxStop). Number answers (TraceLesson.answer 'blank' and 'printed-sum') are read here too.
-import { deriveRounds, lessonLines } from './trace-core.ts';
+import { deriveRounds, lessonLines, opens } from './trace-core.ts';
 import type { CompiledTrace, TraceLesson, TraceStep } from './types.ts';
 
 /** The box as it is written in the code the player shows; components draw it as a box (Boxed in Prose.tsx). */
@@ -82,15 +82,26 @@ export function boxed<L extends TraceLesson>(lesson: L, trace: CompiledTrace): {
  * false once m is 48, so □ is 48), and so does the pass just before it, which shows the last m that runs and the next
  * one; so the replay stops before the last TRUE check that covers the box (Relief's 22:29 P2). -1 when nothing covers
  * the box with a FALSE check, and for every other lesson. Step numbers are the same in the boxed trace.
+ * A box in an inner loop's bound (innerBound: 2567m Q8's y <= □, banded by the outer loop) ends every inner loop, and its
+ * last TRUE check already runs with y = □; any stop that depends on the box tells it (Relief's 01:03 P2). There the
+ * replay stops at hint 2's reach, where the third row after the examples opens: the same step for every bound that makes
+ * those rows. -1 when that row does not open before the inner loop's first FALSE check.
  */
-export function boxStop(lesson: Pick<TraceLesson, 'code' | 'firstLine' | 'blank' | 'answer'>, trace: CompiledTrace): number {
+export function boxStop(lesson: Pick<TraceLesson, 'code' | 'firstLine' | 'blank' | 'answer' | 'table'>, trace: CompiledTrace): number {
   const span = lesson.answer?.kind === 'blank' ? boxSpan(lesson) : null;
   if (!span) return -1;
   const checks = trace.steps.flatMap((step, i) => (step.kind === 'cond' && covers(step, span) ? [i] : []));
   const first = checks.findIndex(i => trace.steps[i].cond === false);
+  if (first < 0) return -1;
+  if (innerBound(lesson, span)) {
+    const row = deriveRounds(trace, lesson.table, lessonLines(lesson)).rows[lesson.table.example + 2];
+    return row && opens(row) < checks[first] ? opens(row) : -1;
+  }
   // Every check before the first FALSE one is TRUE; a loop that never runs stops at its only check.
-  return first < 0 ? -1 : checks[Math.max(first - 1, 0)];
+  return checks[Math.max(first - 1, 0)];
 }
+/** The box is in the bound of the table's own loop, an inner loop banded by an outer one (2567m Q8). */
+const innerBound = (lesson: Pick<TraceLesson, 'table'>, span: BoxSpan) => !!lesson.table.outer && lesson.table.round.line === span.line;
 
 /**
  * How the checker reads a number answer: spaces at the ends and a leading + do not count, and a typographic minus (−,
@@ -154,9 +165,16 @@ export function boxProblems(lesson: TraceLesson, trace: CompiledTrace): string[]
     if (readNumber(lesson.blank!.text) === null) problems.push(`box "${lesson.blank!.text}": a 'blank' answer is a whole number`);
     trace.steps.forEach((step, i) => { if (touches(step, box) && step.kind !== 'cond') problems.push(`step ${i} (${step.kind}) shows the box's value: only checks may hold it`); });
     const stop = boxStop(lesson, trace);
-    const last = deriveRounds(trace, lesson.table, lessonLines(lesson)).rows.at(-1);
-    if (stop < 0) problems.push('no FALSE check covers the box: nothing would give its value away, so nothing finds it either');
-    // The replay stops at the box's last TRUE check: it may cut the last row (2567m Q4, a row per pass), never more.
+    const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson)); const last = rounds.rows.at(-1);
+    // A box in an inner loop's bound (rows = that loop's passes, banded by the outer loop) stops the replay at hint 2's
+    // reach (boxStop), in the first band (2567m Q8): that row must open before any check could fail, after the examples.
+    const inner = innerBound(lesson, box);
+    const example = rounds.rows[lesson.table.example - 1];
+    const covered = trace.steps.some(step => step.kind === 'cond' && step.cond === false && covers(step, box));
+    if (!covered) problems.push('no FALSE check covers the box: nothing would give its value away, so nothing finds it either');
+    else if (inner && stop < 0) problems.push(`row ${lesson.table.example + 3}, where the replay stops for a box in an inner loop's bound, does not open before the loop's first FALSE check`);
+    else if (inner) { if (example && stop <= example.end) problems.push(`the box's stop (step ${stop}) comes before the example rows end (step ${example.end})`); }
+    // Otherwise the replay stops at the box's last TRUE check: it may cut the last row (2567m Q4, a row per pass), never more.
     else if (last && stop < last.start) problems.push(`the box's stop (step ${stop}) comes before the table's last row starts (step ${last.start})`);
   }
   if (answer?.kind === 'printed-sum' && !printedNumbers(trace, answer.line).length) problems.push(`line ${answer.line} prints no number`);

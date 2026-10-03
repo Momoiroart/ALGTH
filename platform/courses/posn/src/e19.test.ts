@@ -101,6 +101,8 @@ describe('E19 the printed grid and its values', () => {
     const letters = { stdout: 'A  B  C\nD  E  F\nG  H  I\n' };
     expect(gridProblems(ask({ of: 'centre', what: 'letter' }), trace)).toEqual(['part 1: the centre "3" is not a letter']);
     expect(gridProblems(ask({ of: 'centre', what: 'letter' }, { of: 'centre', what: 'number' }), letters)).toEqual(['part 2: the centre "E" is not a number']);
+    // A small letter would meet a box that starts in capitals (Relief's 01:40 P3).
+    expect(gridProblems(ask({ of: 'centre', what: 'letter' }), { stdout: 'a  b  c\nd  e  f\ng  h  i\n' })).toEqual(['part 1: the centre "e" is a small letter, but a letter part\'s box starts a phone in capitals']);
     expect(gridProblems(ask({ of: 'sum' }, { of: 'det' }), { stdout: ' 1 2 3\n 4 5 6\n' })).toEqual(['part 2: a determinant needs a square grid, not 3/3']);
     expect(gridProblems(ask({ of: 'det' }), letters)).toEqual(['part 1: grid cell "A" is not a whole number']);
     expect(gridProblems(ask({ of: 'centre', what: 'number' }), { stdout: '1 2\n3 4\n' })).toEqual(['part 1: a centre needs an odd number of rows and of cells in the middle row']);

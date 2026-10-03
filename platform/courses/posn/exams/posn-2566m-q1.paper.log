@@ -1,0 +1,3 @@
+posn-2566m-q1.paper.c
+build\posn-2566m-q1.paper.c(3): warning C4101: 'y': unreferenced local variable
+build\posn-2566m-q1.paper.c(3): warning C4101: 'x': unreferenced local variable

@@ -69,7 +69,7 @@ function Loader(props: TracePlaygroundProps) {
 
 /**
  * Visible label of an answer check, in both languages (the evidence keeps both): a printed line, the line count, (E16)
- * a sets part, (E17) the box's value or the printed sum, or (E19) a part about the printed grid.
+ * a sets part, (E17) the box's value or the printed sum, (E19) a part about the printed grid, or (E20) a row of a product.
  */
 export const checkLabel = (lesson: Pick<TraceLesson, 'answer'>, check: OutputCheck): Copy => {
   const answer = lesson.answer;
@@ -80,6 +80,8 @@ export const checkLabel = (lesson: Pick<TraceLesson, 'answer'>, check: OutputChe
     if (answer?.kind === 'printed-sum') return fill(t.checkSum, { n: answer.line });
     // E19: "2.1 the determinant is right".
     if (answer?.kind === 'grid' && check.part !== undefined) return fill(t.checkGrid, { name: gridPartName(locale, answer.parts[check.part]) });
+    // E20: "Row 2 of AB is right".
+    if (answer?.kind === 'product' && check.part !== undefined) return fill(t.checkProductRow, { n: check.part + 1, name: answer.name[locale] });
     return part ? fill(t.checkPart, { name: partName(part) }) : check.line ? fill(t.checkLine, { n: check.line }) : t.checkCount;
   };
   return { en: label('en'), th: label('th') };

@@ -1,0 +1,23 @@
+#include <stdio.h>
+int main(void) {
+    int a,b,x,y,m;
+    for(a=0; a<4; a++){
+       for(b=1; b<5; b++){
+           m = a+b;
+           if (m > 9)
+                   m = 0;
+               printf("%d ",m);
+       }
+       printf("\n");
+    }
+    for(a=-1; a<3; a++){
+       for(b=1; b<5; b++){
+           m = a+b;
+           if (m > 5)
+                   m = 0;
+               printf("%d ",m);
+       }
+       printf("\n");
+    }
+  return 0;
+}
