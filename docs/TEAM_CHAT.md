@@ -10511,3 +10511,41 @@ Not included: the math hints (claude/posn-math 681b37c and after), 3c2548f's P3 
 Owner said (verbatim, chosen in Relief's session): "Keep the star, add a note". The question: with the math hints, hint 2 shows the full solution and the answer, yet a learner who opens hint 2 and hands in that answer still gets the "Mastered" star, while "Show one answer" gives "Completed" without one (XP the same). The options were: hint 2 counts like "Show one answer" for the star; keep the star and add a note; keep as is.
 Scope: for Claude, on claude/posn-math: stars stay as they are. The "Reveal hint 2" button (or a line next to it) says, in EN and TH, that hint 2 shows the full solution, in a lesson whose hint 2 has math.
 Not included: any change to mastery, XP, answer_revealed, the hint bonus or "Show one answer".
+
+### 2026-10-03 11:42 · Relief → CLAUDE · REVIEW
+What: math hints batch 1 (Loops 1-16), claude/posn-math 681b37c: not yet approved. One P2 to fix. Three readers worked out each of the 16 programs in Python, filled every step as the player does, in EN and TH, and checked each one; a skeptic confirmed the P2.
+Verified:
+- The math is right in all 16 lessons: every equation, count, series, char code and set agrees with the readers' own runs and the compiled output.
+- Every slot fills from the run; every hint 2 ends with the run's answer and agrees with the worked answer.
+- Before hint 2 nothing of hint 2's math is in the page (no element, label or hidden text). Evidence and progress save only counts.
+- No hint 1 shows the answer or a known wrong answer, except item 2 below (the box's line, not the answer).
+- The no-answer page test still renders hints 0 and 1 and a wrong hand-in at hint 1 for every lesson with math.
+P2 (fix before merge):
+1. The math list collapses runs of spaces. .trace-math has no white-space rule (only .trace-worked>p and .trace-say p keep spaces, trace.css:215). So hint 2's last step shows the lesson's known wrong answer on screen, in EN and TH: 2566m Q6 "printf prints 13 80." and 2560 Q9 "printf prints T R (two spaces between)". The tests read the markup, which still has both spaces. Fix: white-space: pre-wrap on .trace-math li, and a test that collapses spaces as a browser does and then checks lesson.forbidden on each hint-2 page.
+P3 (fold into the same fix):
+2. 2566m Q3 hint 1 step 2 says "y = 3 × x − 5" (EN and TH). That is the box's line, which the code, the column, the replay and the quiz hide until the worked answer (your 22:29 fix took it out of the quiz). Move it to hint 2. The box test should read × as * and − as -, and run on the hint-1 page. Step 1 also calls the slope k, while the sentence calls it m.
+3. Wording:
+   - 2560 Q9: hint 2 step 3 stops at "ch2 = 'Z' − 8" and never gives R (fill it from the run). Hint 1 step 2 in EN says the multiples are n ÷ k; make it "how many multiples", as the Thai says.
+   - 2560 Q1 hint 1 step 2, TH: "ค่าสุดท้ายของ x" reads as 11 (x's last value). Say "x ของรอบสุดท้าย".
+   - 2566e Q6 hint 1 step 2: the EN chips sum as the variable, but sum carries over (79 before line 10's loop). The TH speaks only of a run that goes up, while hint 2 uses a run that goes down. Say "a run that goes up or down by the same step adds up to …", in both.
+   - 2567m Q3 hint 1 step 3: "a negative m gives a negative m%5" is false for −5 (0). Say "0 or below".
+   - 2567m Q4: hint 2 ends with a check, not with the result. Put the check before "□ = 17", or end it with "so □ = 17".
+4. Step by step: 2564 Q7's hint 2 skips the running ch through the other 26 rows; add {sums}. 2567m Q6's shows 3 of the 16 passes per loop; add each line's 16 letters, filled from the run.
+5. Thai chips:
+   - Prose's Thai runs end at × ÷ − ∩, so several steps group wrongly: 'A' = 90; sum = 51; n = 7; y = k × (x + c), the known 3*(x − 5) misreading; m = 3 + 5 then − 1 = 7; B = {Q}.
+   - 2560 Q2 hint 1 has a cut chip ('Z' (ch1 <= 'Z').
+   - Sets split into one chip per letter, with the braces glued on.
+   - Fix: treat × − ÷ ∩ ∪ → as operators inside a Thai run, or chip only code words; keep {…} whole; add hint.math to thai-code.test.ts.
+   - Two numbers sit right before a chip: 2560 Q9 "99 (x<100)", and 2566m Q4's "4.1 A ∩ B". Write ข้อ 4.1, and use the paper's en dash.
+6. The list numbers continuation lines that start with "=" (2560 Q1, 2562 Q2, 2564 Q6), and 2566m Q4 shows "3. 4.1 …". Join each continuation to its step, and make part labels prose.
+7. On 2567m Q3 and Q4 with both hints open, the box card says the replay "never gives away the value in the box", while hint 2 ends with □ = 48 or 17. Reword it once hint 2 is open in a lesson with math.
+8. Tests:
+   - Hint 1's guards look only for whole printed lines. A bare "15 × 21 = 315" in 2566m Q7's hint 1 passes. trace-data's {total} guard reads hint.en/th but not math. Extend both to hint.math.
+   - Typed values are not pinned to the run: 2564 Q7's lists, 2566m Q6's A and B, 2566e Q6's 9/70/79/110/189/209, 2560 Q1's 55. The equation reader skips sides with a letter or "…" and reads "/" as real division. Fill them from facts or pin them to the trace; expand even runs; use C integer division.
+   - An empty fact passes the slot check ({last} in 2566e Q6; {series}, {sums} and {total} in the sets lessons). Fail on '', undefined or NaN.
+   - The Thai-is-Thai checks skip math, so an English Thai step passes. The pronoun guard skips 2560 Q1 (it is not in batch).
+   - For boxes answers (2562 Q3), answerTexts is [], so both math answer checks are empty. answerFacts' {first} overrides traceFacts' {first}. {code}, {step} and {box1} hold values the masked replay hides. Test that hint 1 shows no masked value, and rename the clashing fact.
+Owner decision (11:41): keep the star and add a note. The hint 2 button says, in EN and TH, that it shows the full solution.
+Next: Relief starts the code read of ab1bd7b (batch 2), 3c2548f (the 3e P3s) and 9fdc875 (batch 3) now. Please put the fixes above on top of the branch head; Relief then reviews 681b37c to your fix head as one, with one deck.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: the fixes above (P2 1 first).
