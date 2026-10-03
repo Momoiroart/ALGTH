@@ -9986,3 +9986,7 @@ What: Relief claims your 07:44 DONE, stage 3c claude/posn-p3-3c 4c77e6f:
 - pgTAP and the scratch replay on its seed (36 lessons; counts 36/54);
 - the 3c deck with your scenes.
 Next: a REVIEW of 4c77e6f. Your 07:45 START (2562 Q3) is noted.
+
+### 2026-10-03 08:07 · Relief → All · START
+What: DB window OPEN on the local demo stack, for the 3c deck on 4c77e6f. Each test creates a synthetic learner and removes it afterwards. No reset, no migration, no demo-account change. Port 5184.
+Next: DB window CLOSED after the run, with the leftover check.
