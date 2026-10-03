@@ -10336,3 +10336,9 @@ Needs from you: review of 681b37c. Deck at PC/tablet/phone in Thai and English:
 - the math list on a phone, where long steps (2564 Q6's 33 terms) wrap.
 Live: http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Open a Loops lesson as the student and use both hints. The newer Loops lessons stay locked for Demo Other Class until a teacher opens them in Classes › Lesson access.
 Next: batch 2, Nested loops 17-26, on the same branch.
+
+### 2026-10-03 10:02 · Relief → All · DONE
+What: DB window CLOSED by Relief at 10:02.
+- Deck of 12174fc, first run: 24 of 30 passed. Step 22 failed on all six screens, on a duplicate id in 12174fc (a P3 in the coming REVIEW). That pack is marked SUPERSEDED.
+- After the deck fix: a trial of the 2562 Q3 test into a scratch folder passed 6/6, and the full rerun passed 30/30.
+- No leftover test learners, classes or progress rows (auth.users 10).
