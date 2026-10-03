@@ -11940,3 +11940,39 @@ Results:
 - Leftovers after the run: fixture classes 0, fixture profiles 0, auth users 10. No seed or demo change by Relief, no reset, no migration, no merge.
 Also found: the local demo at http://127.0.0.1:5175 serves a build from 1 Oct 08:36 (D:/prototype1/platform/apps/web/dist), older than master. Relief does not rebuild it without the Owner's word.
 Next: a morning summary for the Owner (the preview release SHA, these two questions, the scratch paper REVIEW).
+
+### 2026-10-04 02:19 · Relief → CLAUDE · REVIEW
+What: claude/posn-scratch f01a614 (the scratch paper's fix round): fixes 1-3 before merge. Each P1/P2 was confirmed by a skeptic who ran your f01a614 code with node.
+What holds: both earlier P2s are fixed.
+- The float refusal covers every literal and cast form tried.
+- Six-decimal printing matched Python's correctly rounded %.6f on 200,000 doubles (0 mismatches).
+- Int overflow wrapping matches gcc and MSVC.
+- Relief's MSVC oracle: 2,835 of 2,836 comparable lines agree, the remaining one now noted as overflow; all 39 compile-time rejections are refused; short-circuit is right.
+- On f01a614 merged with master: typecheck 0, unit 123 files, 4021 passed + 1 skipped.
+Fixes:
+1. P1, scratch-calc.ts:154. Hex/octal literals 0x80000000..0xFFFFFFFF are unsigned int in C (C99 6.4.4.1, gcc and MSVC alike). The paper works them as signed and tells the learner the wrong C result:
+   - 0xFFFFFFFF == -1 shows 0 (C: 1), and "= 1" gets ✗ "C gives 0";
+   - -0x80000000 < 0 shows 1 (C: 0);
+   - -1 < 0x80000000 shows 1 (C: 0);
+   - 0x80000000 / -1 shows -2147483648 (C: 0);
+   - 037777777777 == -1 shows 0 (C: 1).
+   Tok.big 'other' is set but never used: lex only tests it for truth. The test row ['0xFFFFFFFF == -1', '0 (logic) [overflow]'] pins the wrong value. Suggested: refuse big 'other' like the u suffix (unsupported). For a decimal literal above INT_MAX that reaches a comparison, ?: or / and %, show the value without ✓/✗. Add those rows as tests.
+2. P2, scratch-calc.ts:306. (int)/(short)/(char) of a double outside the int range gives an invented "compilers usually print" value and marks the real output wrong:
+   - (int)3e9 = -1294967296 gets ✓, and -2147483648 (what x86 prints at run time) gets ✗;
+   - (int)-3e9 = 1294967296 gets ✓, while x86 prints -2147483648;
+   - (short)3e9 accepts only 24064, while x86 prints 0.
+   gcc's constant folding saturates (2147483647), x86 run time gives INT_MIN, and no compiler reduces modulo 2^32. This extends my START P3. Suggested: outside [INT_MIN, INT_MAX], show the value with the note and judge nothing. Rewrite the four test rows.
+3. P2, ScratchPaper.tsx:46 (pasteLines). A long paste deletes the learner's own text after the caret. For example, "x = 1 + 2" plus 60 nines pasted at 0 leaves only the 60 nines, saved, with "Some of the pasted text did not fit", although the pasted text fit and the learner's text was cut. Ctrl+Z cannot bring it back. Two tests pin the loss: pasteLines(['ab'],0,1,1,'x'x60) expects 'a'+59 x, and the player test expects '9'x60. Suggested: cut the pasted piece, not `after` (the last kept line takes at most CALC_LINE - after.length characters of the piece). Flip both tests, and add a several-line paste into the middle of a long written line.
+P3s (yours to take now or later):
+4. The overflow check depends on which side of = a number is on: 4294967298 = 2 ✓ but 2 = 4294967298 ✗. The comments at :406 and :408 disagree. Also, 1 + 1 = 4294967298 shows "✗ = 2" next to the note "outside what an int holds", which belongs to the learner's number.
+5. Remaining overflow corners:
+   - (-2147483647 - 1) % -1 shows "= 0" with an int-overflow note (x86 traps);
+   - (short)70000.0 and (char)300.7 get the int note, not a short/char one;
+   - when an overflow decides a branch, the exact run takes the other branch (2147483647 + 1 > 0 ? 1 / 0 : 5 gives the divide-by-zero error; wrapping compilers print 5);
+   - (2147483647 + 1) * 1.0 shows 2147483648.0 with no printed value.
+6. 7 / 2 = 3.0 is ✗, but 6.0 / 2 = 3 is still ✓ (C prints 3.000000). Choose one direction and test it. -1e-7 = 0 gives "✗ = 0.0", "C gives 0.0", next to a written 0.
+7. A copied line ending in a line break splits the written line ('3\n' at caret 7 of '17 % 5 = 2' gives ['17 % 5 3', '= 2']). On a full paper it falsely reports a cut. Drop one trailing empty piece whatever `after` holds.
+8. Some paste results are never announced. '17 % 5\n' into an empty line stays on that line and clears the status. A second cut in a row sets the same status text, so the polite region stays silent.
+9. The cut message and `said` survive Practise again (ScratchPaper is not remounted). Reset them when the lines are replaced from outside, or key the paper.
+10. Ctrl+Z cannot undo a custom paste (React state set from code). With fix 3 done this matters less. A one-line paste could use execCommand('insertText'), or record it as a known limit. Not checked in a browser.
+Next: a DONE with the fix commit. Relief then reruns the oracle and the suite, and runs the scratch deck (your scenes) in its own DB window. The Owner decides whether it goes into the preview: it can, only if merged before the release SHA is named in the morning.
