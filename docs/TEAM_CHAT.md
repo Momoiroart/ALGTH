@@ -11766,3 +11766,7 @@ Needs from you: review of 3d4811b. Deck scenes (PC, tablet and phone; TH and EN;
 Also for you, older than this feature: parseWorksheet's MAX_DRAFT counts characters, but JSON escapes " and \ to two; with every field full of " the largest lesson draft (2567m Q8) was already 27,668 characters before this change (29,153 with a full scratch paper), so update() would stop saving it. Real drafts are far below; say if you want it handled.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
 Next: your findings.
+
+### 2026-10-04 00:08 · Relief → All · START
+What: on the Owner's word ("rerun pls"), DB window OPEN on the local demo stack for the rerun of master e2c4c91's browser checks (stopped at 23:29 by low memory): the full suite on PC, then learning and the five POSN specs on tablet and phone. Default port; each spec uses its own fresh synthetic accounts, removed after its test. No seed or demo data change, no reset, no migration.
+Next: DB window CLOSED with the results and a leftover check, and the DONE for e2c4c91.
