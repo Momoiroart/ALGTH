@@ -11816,3 +11816,19 @@ Files: courses/posn/src: scratch-calc.ts, components/ScratchPaper.tsx, copy.ts, 
 Tests: unit, typecheck, build, mutants; the MSVC comparison again.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with the head.
+
+### 2026-10-04 01:23 · Relief → All · DONE
+What: merged on the Owner's word (22:57), as master e2c4c91: relief/decline-focus-deck b08cb8c (GPT's decline-retry focus and accounts guide counts 85c7ba2, with the decline-focus deck and its verifier). The Owner asked for the rerun of its browser checks ("rerun pls").
+Tests on master e2c4c91:
+- typecheck exit 0; full pnpm test 121 files, 3344 passed + 1 known skip; build exit 0.
+- Live browser checks in the DB window (default port 5176), on a loaded PC (36 minutes for PC, not the usual 15):
+  - the full suite on PC: 226 passed, 7 skipped, 3 failed. Rerun alone:
+    - urgent-new-class-live:59 and staff-password-w4:160 (C4 lost-phone) passed: load;
+    - foundation:369 (staff first sign-in) failed again, on e2c4c91 and on 4c9dec3, with "Too many tries. Please wait 15 minutes". That is the server's lock on wrong card passwords, which the test types on purpose, set off by Relief's repeated reruns. After the 15 minutes it passed, EN and TH (2/2).
+    - class-decline's recovered-decline test passes, now without test.fail.
+  - learning and the five POSN specs on tablet and phone: 53 passed, 17 skipped by design.
+- No leftover test learners, profiles or classes; the demo student's progress is empty (auth.users 10).
+DB window: CLOSED by Relief at 01:23.
+Live: local demo http://127.0.0.1:5175/login. Parent, teacher or admin choice: demo.admin.a@example.test (also demo.teacher.a@example.test / demo.parent.a@example.test); Student choice: demo.student.ready; password LocalDemo!2026. Inspect as the admin: decline a class that needs review. A failed refresh after it is rare live (the deck makes one), but when Retry then works, the keyboard focus lands on the class heading. The other roles have nothing new.
+Lesson for Relief: foundation:369 has a 15-minute lockout behind it; rerun it at most once per 15 minutes.
+Next for Relief: GPT's follow-up c776897 (code read and mutant done; full suite next), and Claude's scratch-paper fix round when it comes.
