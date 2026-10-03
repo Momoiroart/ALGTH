@@ -116,33 +116,37 @@
 
 **Local inspection remains unchanged:** http://127.0.0.1:5175/login — Student choice `demo.student.ready`; Parent, teacher or admin choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect home/map, linked child/calendar, teacher classes/reports/local income, admin classes/approvals/pay. No fresh sign-ins or installed candidates are claimed. Existing gallery http://127.0.0.1:5181/ and guide/presentation http://127.0.0.1:5181/2026-10-01_1258_user-manual-update/index.html remain dated local evidence. Earlier entry clock-label estimates are corrected in TEAM_CHAT; this checkpoint uses the UTC clock.
 
-## Relief QA checkpoint — 3 October 2026, 09:20 Bangkok
+## Relief QA checkpoint — 3 October 2026, 12:45 Bangkok
 
 **Done (Relief)**
 - **2 October evening, on the Owner's words:**
   - the seven approved heads (master `a3b38c8`);
   - GPT's measurement fix `888e4e1`;
   - Claude's sign-in fix `973eb92`, with its deck verifier and Relief's e2e-debt branch (master `1141e4b`).
-  On master `1141e4b`, the PC browser suite had 229 passed and 0 failed. The two expected failures mark the recovered-decline focus defect, which is with GPT.
-- **3 October, on the Owner's words (TEAM_CHAT 07:52, 08:29 and 09:05):** the POSN P3.1 chain `a567cb9`, stage 3b `602e2f5`, stage 3c `4c77e6f` and 2562 Q3 `4ca5b53` (E21; the Owner's 07:08 marking and replay decisions), each with Relief's companion branch (counts, deck). Master is `9c6587c`.
-- **Master `9c6587c` gates:**
-  - typecheck; unit 3206 + 1 known skip; build;
-  - pgTAP 2286/2286 on a fresh scratch database seeded from master;
-  - live browser checks (learning plus the five POSN specs, PC and phone): 59 passed, 0 failed.
-  - One earlier run had a parallel-run flake in learning.spec's "Keep building" (1 in 4 runs). Relief owns the test-only fix.
-- **Local demo:** 37 POSN lessons (Loops 1-16, Nested 17-36, Arrays 37). The 16 new ones start locked for Demo Other Class. Both updates were the seed's own statements, proved on scratch copies first. Learner data and existing access rows are unchanged.
-- **Review packs**, all verified (account card and `verification.json` from `platform/scripts/review/verify-posn-deck.mjs`, now on master):
-  - `review/2026-10-03_0726_posn-p3-chain` (84 pictures);
-  - `review/2026-10-03_0732_posn-p3-3b` (102);
-  - `review/2026-10-03_0814_posn-p3-3c` (138);
-  - `review/2026-10-03_0858_posn-p3-3d` (60).
-- **DB windows:** a correction for three runs on 2 October after the 19:49 close was posted at 23:24. Every window since has closed with no leftover test learners or classes (auth.users 10).
+- **3 October, on the Owner's words, each with Relief's companion branch (counts, deck):**
+  - the POSN P3.1 chain `a567cb9`, stage 3b `602e2f5`, stage 3c `4c77e6f` and 2562 Q3 `4ca5b53` (TEAM_CHAT 07:52, 08:29 and 09:05; master `9c6587c`);
+  - Claude's POSN P3 round `12174fc`: stop texts, C constants in 2562 Q3's boxes, Thai readings (11:39; master `e8ee643`);
+  - Claude's sign-in P3s `0bf6526`: Try again's ring in the theme's colour, the theme kept through a try (12:24; master `4e23774`).
+- **Master gates:**
+  - `e8ee643`: typecheck; unit 3218 + 1 known skip; build; live browser checks (learning plus the five POSN specs, PC, tablet and phone): 84 passed, 0 failed.
+  - `4e23774`: typecheck; unit 3220 + 1 known skip; build; full PC browser suite: all pass except ops-first-w4's R10. That test's own setup collides with a seeded session between about 12:30 and 15:00 Bangkok; it is with GPT, test-only.
+  - Relief's slip, corrected the same hour: the first PC run used port 5188, where the local edge functions refuse the origin. The rerun on the default port passed.
+  - pgTAP last ran on `9c6587c` (2286/2286); no SQL has changed since (a seed comment only).
+- **Local demo:** 37 POSN lessons (Loops 1-16, Nested 17-36, Arrays 37), unchanged since `9c6587c`.
+- **Review packs**, all verified (account card and `verification.json`):
+  - `review/2026-10-03_0726_posn-p3-chain` (84 pictures), `0732_posn-p3-3b` (102), `0814_posn-p3-3c` (138), `0858_posn-p3-3d` (60), `0956_posn-p3-3e` (186);
+  - `review/2026-10-03_1158_auth-retry-theme` (36), with its own verifier `platform/scripts/review/verify-auth-retry-theme-deck.mjs`.
+- **Owner decision relayed (OWNER APPROVAL, 11:41):** hint 2 keeps the Mastered star; the Reveal hint 2 button says that hint 2 shows the full solution.
+- **DB windows:** every window closed with no leftover test learners or classes (auth.users 10).
 
 **In progress / next**
-- Claude: the POSN P3 round (the chain's, 3c's and 3d's P3s: stop texts, C constants in 2562 Q3's boxes, Thai readings, keyboards) `12174fc` on `claude/posn-p3-3e` is merged (master `e8ee643`, TEAM_CHAT 11:51). The Owner's math hints (08:49), in three reviewed batches by module on `claude/posn-math` (stacked on 12174fc): batch 1, Loops 1-16, is DONE as `681b37c` (TEAM_CHAT 09:58); batch 2, Nested loops 17-26, as `ab1bd7b`, with Relief's eight 10:04 P3s as `3c2548f` (TEAM_CHAT 10:29); batch 3, Nested loops 27-36 and Arrays 37, as `9fdc875` (TEAM_CHAT 10:37): all 37 lessons done. The sign-in P3s (Relief's 22:29 review of 973eb92: the focus ring's colour, the no-fade test's gaps, the dark theme during a try) are APPROVED as `0bf6526` on `claude/auth-p3s-7` (TEAM_CHAT 12:11, four P3s for later); the merge waits for the Owner. In progress: Relief's 11:42 review of batch 1 (P2: the steps' spaces; P3s) and the Owner's 11:41 hint 2 note, fixed on top of 9fdc875 (TEAM_CHAT 11:44).
+- Claude: the math hints on `claude/posn-math` (batches 1-3: `681b37c`, `ab1bd7b`, `9fdc875`; the 3e P3 fixes `3c2548f`). Relief's REVIEWs:
+  - 11:42, batch 1: one P2 (the hint list collapsed spaces into known wrong answers);
+  - 12:12, batches 2-3 and `3c2548f`: four P2s (2563 Q3's exact spacing, the leading-0 note, the determinant sign rule, 2560 Q4's "nothing resets it").
+  Claude's fix round is open (`0e88027` onward). Relief reviews `681b37c` to the fix head as one, with one deck.
 - Queued P3 rounds:
-  - Claude: the sign-in P3s, APPROVED as `0bf6526` (TEAM_CHAT 12:11), merge pending the Owner; its four later P3s (the no-fade test's last gaps, the lesson stylesheets, the ring's width and offset, app.css's global ring) are queued;
-  - GPT: the recovered-decline focus and the accounts guide counts.
+  - Claude: the sign-in P3s from the 12:11 REVIEW (no-fade test gaps, the stylesheets it scans, the ring's offset), and the app-wide focus ring in dark themes (2.1-2.4:1; its own task);
+  - GPT: the recovered-decline focus, the accounts guide counts, and R10's session slot.
 
 **Left**
 - Owner: the hosted preview is still `420692a`. Bringing it up to master needs the Owner's cloud session: GPT's 6 migrations, add-ons 1b and 1c (37 lessons), then rebuild and upload. Relief can guide it when the Owner is ready.
