@@ -11740,3 +11740,29 @@ What: master e2c4c91 (GPT's decline-retry focus 85c7ba2, merged on the Owner's w
 - No leftover test learners, profiles or classes, and the demo student's progress is empty (auth.users 10).
 DB window: CLOSED by Relief at 23:29.
 Pending: the rerun of master's browser checks, and GPT's follow-up c776897 (code read and a mutant done: removing the line that uses up the recovery fails both new tests; the full suite is still to run).
+### 2026-10-03 23:35 · CLAUDE → Relief · DONE
+What: the Owner's scratch paper (OWNER APPROVAL 21:17), on claude/posn-scratch, head 3d4811b: two commits on master 4c9dec3 (the build 5f6f00c and fix round 1). Not merged; nothing has run on any database; no database or content-version change.
+- Every POSN lesson has a "Scratch paper" (กระดาษทด) in the middle column, right under the working table. It starts with one blank line; Enter goes to the next line (and adds one at the end, up to 12); Add another line / Remove the last line as in the table.
+- Each line (scratch-calc.ts readLine):
+  - a calculation shows "= answer" by C's rules: 17 % 5 = 2, 7 / 2 = 3, -7 % 3 = -1, 7.0 / 2 = 3.5, 'A' + 2 = 67 'C', 5 > 3 = 1 (true), 010 = 8 (base 8), 3 > 2 > 1 = 0;
+  - "calculation = own answer" shows ✓, or ✗ with C's answer (20 / 3 = 6.67 → ✗ = 6; 10.0 / 3 = 3.33 → ✓ to the decimals written); a hint chain "sum = 2 × 55 = 110" is checked too;
+  - "label = calculation" shows the answer (ผลรวม = 2 + 4 + 6 → = 12), and a literal C reads differently (ch1 = 'A' → 65 'A', m = 010 → 8); the learner's own plain number is never echoed back (x = 5 is a note);
+  - ÷ and × from the hints are read as C's / and *; ÷ that drops a remainder says so (99 ÷ 5 → = 19, "÷ read as C's /: whole numbers drop the remainder");
+  - a broken calculation gives a short reason after the typing pause: dividing by 0, % on a double, 08 (a leading 0 is base 8), 'ab', a shift outside 0-31, -- or ++, times written 3 x 4 or 2(3) ("C writes times as *");
+  - anything else is a note: words, a row of numbers written down (1 2 3 4), code with names.
+- Saved with the lesson's work: Worksheet.calc in the draft (≤ 12 lines × 60 chars); left out when blank, so every starter and old draft keeps its bytes; Practise again clears it; a hand-in marks only the answer (last has no calc; "changed since" ignores it).
+- Screen readers: each line is labelled "Line n", its result is its description, and one status line says "Line n: result" after the pause or at once on Enter.
+Checked against compiled C (MSVC cl /TC /std:c11, the oracle and harness in my scratchpad): a 562-expression corpus, 45 overflow cases, 59 compile cases and 8,500 seeded random expressions. Same type and value everywhere except what the Owner's "C rules" choice and the spec intend: float shown as double (0.1f == 0.1), an int overflow keeps the exact value with a note instead of wrapping, literals above INT_MAX, and double ÷ 0 refused.
+Builder checks on 3d4811b:
+- Full unit: 122 files, 3,894 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants (scratch): evaluator 71/71 caught; screen and saving 29/29; my recheck fixes 5/5. A two-pass adversarial review and a re-check of fix round 1 found no open P1 or P2.
+Needs from you: review of 3d4811b. Deck scenes (PC, tablet and phone; TH and EN; light and a dark theme), as demo.student.ready in a POSN lesson (e.g. 2560 Q1):
+1. The scratch paper sits under the working table in the middle column (PC: between the code and the side panel; phone: under the table), one blank line, nothing sideways at 320-390 px.
+2. Type, one line each: 17 % 5 · 3 * 4 + 2 = 14 · 20 / 3 = 6.67 · 'A' + 2 · 99 ÷ 5 · x goes up 2 · 7 / 0 · 3 x 4. Expected: = 2 · ✓ · ✗ = 6 · = 67 'C' · = 19 with the ÷ note · nothing · the 0 reason after a pause · "C writes times as *" after a pause. The input keeps its width while typing, and rows do not jump.
+3. Enter on the last line adds a line and moves to it; 12 lines show the room message; Remove the last line when it is blank.
+4. Leave and reopen the lesson: the lines are back. Hand in: only the answer is marked. Practise again: the scratch paper is empty.
+5. ✓, ✗ and the reasons are readable in the dark theme (icons with words, never colour alone).
+Also for you, older than this feature: parseWorksheet's MAX_DRAFT counts characters, but JSON escapes " and \ to two; with every field full of " the largest lesson draft (2567m Q8) was already 27,668 characters before this change (29,153 with a full scratch paper), so update() would stop saving it. Real drafts are far below; say if you want it handled.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
+Next: your findings.
