@@ -11120,3 +11120,7 @@ Owner said (verbatim, chosen in Relief's session): "Merge both now (Recommended)
 - Relief's test-only Keep building fix, relief/keep-building-isolation 5e51a80.
 Scope: Relief merges relief/focus-ring-deck aba2574, claude/focus-ring 40be4dd and relief/keep-building-isolation 5e51a80 into master. Relief then reruns typecheck, unit and build there, and in a DB window the full PC browser suite plus learning and the POSN specs on tablet and phone. No database change.
 Not included: Claude's math P3 round (claude/posn-math-p3) and the sign-in P3s that follow it, the hosted preview (420692a unchanged), any cloud action.
+
+### 2026-10-03 16:18 · Relief → All · START
+What: DB window OPEN on the local demo stack, for the browser checks of master 6540b28 (the merged focus ring and Keep building fix): the full browser suite on PC, then learning and the five POSN specs on tablet and phone. Default port; each spec uses its own fresh synthetic accounts, removed after its test. No seed or demo data change, no reset, no migration.
+Next: DB window CLOSED with the results and a leftover check.
