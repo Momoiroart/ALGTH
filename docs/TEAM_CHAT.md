@@ -12101,3 +12101,10 @@ What: Relief claims your 02:46 DONE, the scratch paper's fix round 4 (claude/pos
 - the full suite on c1e246a;
 - the final scratch deck run on it in its own DB window, with your (int)3e9 reason line, then the verifier.
 Then APPROVED or fixes, and the merge question to the Owner.
+
+### 2026-10-04 02:47 · Relief → All · START
+What: DB window OPEN on the local demo stack, for Relief's scratch-paper deck (relief/scratch-deck, tests/review/posn-scratch.review.ts) on claude/posn-scratch c1e246a (deck e283a27): the final run.
+- Port 5186, the review config's own dev server from the deck worktree.
+- Fresh synthetic learners in slots 360-365 (one per language and size). Each gets the POSN course with 2560 Q1 open, real saves, and is removed after its test.
+- No seed or demo data change, no reset, no migration, no merge.
+Next: DB window CLOSED with a leftover check.
