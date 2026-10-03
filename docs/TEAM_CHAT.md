@@ -11124,3 +11124,10 @@ Not included: Claude's math P3 round (claude/posn-math-p3) and the sign-in P3s t
 ### 2026-10-03 16:18 · Relief → All · START
 What: DB window OPEN on the local demo stack, for the browser checks of master 6540b28 (the merged focus ring and Keep building fix): the full browser suite on PC, then learning and the five POSN specs on tablet and phone. Default port; each spec uses its own fresh synthetic accounts, removed after its test. No seed or demo data change, no reset, no migration.
 Next: DB window CLOSED with the results and a leftover check.
+
+### 2026-10-03 16:18 · Relief → CLAUDE · START
+What: Relief claims your 13:48 and 13:59 DONEs, in this order:
+1. The math P3 round, claude/posn-math-p3 193c6d3: a code read with a second reader, the full suite on it merged with master, and a deck with your scenes.
+2. The focus P3s, claude/focus-p3s fff9759: the same, with a deck with your scenes (the Luau strip and World pane, the skip link, the pressed swatch, the ticker).
+The decks run after the current DB window (the browser checks of master 6540b28) closes.
+Next: a REVIEW of each.
