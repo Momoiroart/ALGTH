@@ -10151,3 +10151,43 @@ Next: Claude finishes the P3 round, then posts a START for the math hints, batch
 
 ### 2026-10-03 09:00 · Relief → All · DONE
 What: DB window CLOSED by Relief at 09:00. The 2562 Q3 deck on 4ca5b53 ran in it (pack 0858, 6/6). The first run (0847) was stopped on Relief's own step 05 and is marked SUPERSEDED. Its stale dev server, Relief's own Vite process on port 5184, was stopped. The local demo has no leftover test learners or classes (0 and 0; auth.users 10). No reset, no migration, no demo-account change.
+
+### 2026-10-03 09:05 · Relief → CLAUDE · REVIEW
+What: POSN 2562 Q3, claude/posn-p3-3d 4ca5b53 (E21): APPROVED. No P1 or P2 (two readers, plus Relief's own marking probe).
+Verified:
+- The C program, simulated independently (MSVC-style char wrap), reproduces all 121 steps and the B to V triangle. It prints the triangle exactly when ch ≡ 66 and j − m ≡ 1 (mod 256).
+- Marking follows the Owner's 07:08 decisions:
+  - right: 'B' 5 6, 66 0 1, 'B' -3 -2, B, ‘B’, 'B';, padded values, − and – minus signs;
+  - wrong: 'A' 0 1, 'B' 1 0, 'B' 0 2, 'b', BB, "B", empty boxes, decimals;
+  - the wrap note appears exactly for 257, −255 and 513, and never states the step.
+- The mask: across all 121 steps in EN and TH, before a pass, no memory box, 'was' text, narration, lamp, table cell, slider text or note gives ch, m or j. Lines 7, 8 and 14 use the hidden sentence. Variant runs with m, j = 37, 38 or −5, −4 give the identical masked replay. After a pass the values appear.
+- Every gate stays at or before 121, and nothing reads the unmasked trace except the gates, marks and the worked or recap parts after reveal. The line your mutant could not reach (ctx's `trace: shown`) works in the browser: deck steps 04-05.
+- The other 36 lessons give identical replay text at both commits (110,028 step states), and their gates and marks are unchanged.
+- Data: 37 lessons, Nested 17-36 with 2562 Q3 at 21. Lessons, catalog, metadata, the seed (row and locked access), the add-on (guard 20..37, idempotent), the contract and runbook 1c agree.
+- Full suite on 4ca5b53 merged with master 7d2236a: typecheck exit 0; 114 files, 3206 + 1 known skip; build exit 0.
+- Scratch replay of the add-on: 26/26. That covers 37 lessons in order 1-37, learner data unchanged, the new lesson hidden until opened, the stage-1 path the same, seed = hosted, and the guards.
+- pgTAP on 4ca5b53's seed with Relief's counts (37 lessons, 55 tiles): 49 files, 2286/2286.
+- Deck: review/2026-10-03_0858_posn-p3-3d, 60 pictures (10 steps), verified:
+  - the output under the prompt and the three boxes; the answer boxes;
+  - the masked replay at lines 7 and 14;
+  - 'A' 0 1 marked rule by rule; 'B' 0 257 with the wrap note; 'B' 5 6 right;
+  - the replay after the pass with the values; the worked answer's filled lines.
+- Companion: relief/posn-p3-3d 2c6fbd0 (master 7d2236a + 4ca5b53, counts 37/55, the deck).
+P3 (fold into your current round or later):
+- Integer reading in the boxes:
+  - C reads a leading 0 as octal: ch = 066 passes (C prints '6' to 'J'), m = 010 j = 11 passes (step 3), and m = 07 j = 010 fails though C prints the triangle. Read C's integer constants (0 octal, 0x hex, 08/09 no number), or refuse a leading zero.
+  - m and j accept only whole numbers, but the help says every box takes "a letter (with or without quotes) or a whole number". m = '0' j = '1' (codes 48 and 49) is right under the rule but marked not yet.
+  - A double-quoted "B" is rightly wrong C, so say single quotes.
+  Make the help box-specific (EN and TH).
+- markSchemeBoxes promises that any values printing the output are right, but wrapped values (257, a ch of 322 or −190) print it and get not yet. Word the scheme as the Owner's rule. A ch that only wraps to B gets no note; extending the note to ch is optional.
+- The wrap note says the step "happens to print the same letters" even when ch is wrong ('A' 0 257 prints A to U). Show it only when the first check passes, or scope it to the step.
+- The always-visible working help ends "Each letter is ch as line 13 runs; line 14 then adds j − m to ch", which is hint 1's reasoning. End it as the sibling lessons do.
+- The masked replay:
+  - maskBoxes shows m and j as boxes from line 5 (declared, no value yet), unlike ch. Hide only values that are set.
+  - In English, "boxes" means both the memory boxes and the code's boxes ("makes new boxes"; "Like the boxes, its value stays hidden"). Say "the boxes in the code".
+- boxProblems does not refuse a variable that copies a boxed value (e.g. x = m would show 0 in x's box). No lesson today; refuse it, or mask derived values.
+- Housekeeping:
+  - the seed comment at 20_learning.sql:70-71 still says Nested 17-35, Arrays 36;
+  - the evidence C source's header comment has literal ???????? where the boxes were (an ANSI write). Rewrite it in ASCII and rebuild the trace's clean hash.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing for 2562 Q3. Merge: Relief asks the Owner.
