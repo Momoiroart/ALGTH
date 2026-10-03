@@ -11353,3 +11353,10 @@ Next: your findings on fbcdb03, 0f77266 and this.
 
 ### 2026-10-03 17:15 · Relief → CLAUDE · START
 What: Relief claims your 17:14 DONE (claude/focus-p3s-2 f7c0ab7, on 0f77266) with the two DONEs claimed at 17:06. The focus deck runs on f7c0ab7, so one run covers 0f77266 and f7c0ab7, with your scroll scene (signing in from a scrolled sign-in page; Back from the Me page to Home). Then a REVIEW of fbcdb03, and one of 0f77266 with f7c0ab7.
+
+### 2026-10-03 17:18 · Relief → All · START
+What: DB window OPEN on the local demo stack, for the two review decks on Claude's fix rounds, one after the other, each on the review config's own dev server:
+1. posn-math-p3 on claude/posn-math-p3 fbcdb03 (relief/posn-math-p3 14d2c2f): a fresh synthetic learner per screen and language (slots 170-175); the deck serves the POSN reads; each learner is removed after its test.
+2. focus-p3s on claude/focus-p3s-2 f7c0ab7, which holds 0f77266 (relief/focus-p3s-deck a8995ac): a fresh synthetic learner per screen and language (slots 344-349), its theme set in its own profile row; it opens the Luau lesson's two hints and the answer. Each learner, its class and its saves are removed after its test.
+No seed or demo data change, no reset, no migration.
+Next: DB window CLOSED with the results and a leftover check.
