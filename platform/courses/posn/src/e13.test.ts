@@ -303,7 +303,7 @@ describe('E13 bands: rows grouped by an enclosing loop', () => {
   it('an extra row on the paper stops the replay at the outer loop’s FALSE check', () => {
     const paper = grid(bandRounds, bandTable); const answer = lines(trace.stdout).join('\n');
     expect(paperLimit(trace, bandRounds, bandTable, paper, answer)).toEqual({ limit: n, pause: null });
-    expect(paperLimit(trace, bandRounds, bandTable, [...paper, ['3', '4', '']], answer)).toEqual({ limit: check(5, false), pause: { kind: 'extra', round: 6 } });
+    expect(paperLimit(trace, bandRounds, bandTable, [...paper, ['3', '4', '']], answer)).toEqual({ limit: check(5, false), pause: { kind: 'extra', round: 6, line: 5 } });
   });
   it('{bands}, {perBand} and {exit}: rows per band only when every band has the same number', () => {
     expect(traceFacts(trace, bandRounds, bandTable)).toMatchObject({ bands: count(5, true), perBand: '', exit: bandRounds.exit!.value, rounds: 6 });

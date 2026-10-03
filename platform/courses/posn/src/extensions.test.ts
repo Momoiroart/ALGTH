@@ -234,7 +234,7 @@ describe('E3: event rows (the passes where an if is TRUE; the exit from the for)
   it('an extra row stops at the for’s FALSE check; a missing row stops before its TRUE check', () => {
     const rows = grid(eventRounds);
     expect(paperLimit(trace, eventRounds, eventTable, rows, answer)).toEqual({ limit: trace.steps.length, pause: null });
-    expect(paperLimit(trace, eventRounds, eventTable, [...rows, ['15', '', '', '']], answer)).toEqual({ limit: eventRounds.exit!.at, pause: { kind: 'extra', round: 5 } });
+    expect(paperLimit(trace, eventRounds, eventTable, [...rows, ['15', '', '', '']], answer)).toEqual({ limit: eventRounds.exit!.at, pause: { kind: 'extra', round: 5, line: 11 } });
     expect(paperLimit(trace, eventRounds, eventTable, rows.slice(0, 3), answer)).toEqual({ limit: eventRounds.rows[3].start, pause: { kind: 'missing', round: 3 } });
     expect(hintLimit(trace, eventRounds, eventTable, { hints: 0, last: null })).toBe(eventRounds.rows[1].start);
   });
