@@ -129,6 +129,14 @@ export const traceCopy = {
     // The difference card when the replay stops for the box rather than at a difference (Relief's 23:52 P3).
     diffTitleBox: 'Where the replay stops',
     pauseRuleBox: 'The replay only shows what is already on your paper, and it stops before anything that would give away the value in the box.',
+    // Once hint 2 is open in a lesson whose hint 2 has math, the box's value is in it (2567m Q3: □ = 48), so the box
+    // texts say what the replay waits for instead (hintCopy; Relief's 11:42 P3).
+    diffBoxOpen: 'Your working space matches the computer up to here. The replay goes no further until your answer is right or shown; hint 2 has the full solution.',
+    diffBoxEarlyOpen: 'Your working space matches the computer up to here; the rounds after it are not compared. The replay goes no further until your answer is right or shown; hint 2 has the full solution.',
+    diffBoxExtraOpen: 'Your paper goes on after the loop has ended. The replay goes no further until your answer is right or shown. Look again at where the loop ends.',
+    pausedBoxOpen: 'Paused here: the replay goes no further until your answer is right or shown. Hint 2 has the full solution; hand in your answer.',
+    pausedBoxEarlyOpen: 'Paused early, before anything the box changes: the replay goes no further until your answer is right or shown. Hint 2 has the full solution; hand in your answer.',
+    pauseRuleBoxOpen: 'The replay only shows what is already on your paper, and it stops at the box until your answer is right or shown.',
     workedBoxLine: 'Line {n} with the box filled in:',
     // E18 a misprint on the paper (the trace's misprints): shown under the code, which stays as printed.
     misprintOne: 'Misprint on the paper: line {lines} prints “{printed}”, which is not C. The program reads it as “{intended}”.',
@@ -267,6 +275,12 @@ export const traceCopy = {
     pausedBox: 'หยุดตรงนี้ เพื่อไม่ให้รีเพลย์บอกค่าในกรอบสี่เหลี่ยม ลองหาค่าเองแล้วส่งคำตอบ',
     diffTitleBox: 'จุดที่รีเพลย์หยุด',
     pauseRuleBox: 'รีเพลย์แสดงเฉพาะสิ่งที่อยู่บนกระดาษแล้ว และหยุดก่อนถึงส่วนที่จะบอกค่าในกรอบสี่เหลี่ยม',
+    diffBoxOpen: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว รีเพลย์จะไม่เล่นต่อจากนี้จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย คำใบ้ที่ 2 มีวิธีทำทั้งหมดแล้ว',
+    diffBoxEarlyOpen: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ส่วนรอบหลังจากนี้ยังไม่ได้เทียบ รีเพลย์จะไม่เล่นต่อจากนี้จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย คำใบ้ที่ 2 มีวิธีทำทั้งหมดแล้ว',
+    diffBoxExtraOpen: 'ในกระดาษยังเขียนต่อหลังจากที่ลูปจบไปแล้ว รีเพลย์จะไม่เล่นต่อจากนี้จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย ลองดูอีกครั้งว่าลูปจบตรงไหน',
+    pausedBoxOpen: 'หยุดตรงนี้ รีเพลย์จะไม่เล่นต่อจนกว่าคำตอบจะถูกหรือเปิดดูเฉลย คำใบ้ที่ 2 มีวิธีทำทั้งหมดแล้ว ลองส่งคำตอบ',
+    pausedBoxEarlyOpen: 'หยุดก่อนถึงส่วนที่ค่าในกรอบสี่เหลี่ยมมีผล รีเพลย์จะไม่เล่นต่อจนกว่าคำตอบจะถูกหรือเปิดดูเฉลย คำใบ้ที่ 2 มีวิธีทำทั้งหมดแล้ว ลองส่งคำตอบ',
+    pauseRuleBoxOpen: 'รีเพลย์แสดงเฉพาะสิ่งที่อยู่บนกระดาษแล้ว และหยุดที่กรอบสี่เหลี่ยมจนกว่าคำตอบจะถูกหรือเปิดดูเฉลย',
     workedBoxLine: 'บรรทัด {n} เมื่อเติมค่าในกรอบแล้ว:',
     misprintOne: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านเป็น “{intended}”',
     misprintMany: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านแต่ละที่เป็น “{intended}”',
@@ -361,6 +375,7 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     paperVsComputer: 'Your paper vs the computer: {same} of {rows} rows match.',
     paperVsComputerPart: 'Your paper vs the computer’s first {rows} rows: {same} of {rows} match. The computer made {total} rows in all.',
     diffBoxEarly: 'Your working space matches the computer up to here; the rows after it are not compared. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
+    diffBoxEarlyOpen: 'Your working space matches the computer up to here; the rows after it are not compared. The replay goes no further until your answer is right or shown; hint 2 has the full solution.',
     watchRoundCut: 'Watch until just before row {round} ends',
     pausedExampleCut: 'The free replay stops just before the example row ends. Hint 1 opens more.',
     diffMissingInside: 'Your paper has {rows} rows. The replay stops just before your last row ends, before line {line}, which gives the next row its value. What happens next?',
@@ -382,6 +397,7 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     paperVsComputer: 'กระดาษเทียบกับคอมพิวเตอร์: ตรงกัน {same} จาก {rows} แถว',
     paperVsComputerPart: 'กระดาษเทียบกับ {rows} แถวแรกของคอมพิวเตอร์: ตรงกัน {same} จาก {rows} แถว คอมพิวเตอร์ทำทั้งหมด {total} แถว',
     diffBoxEarly: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ส่วนแถวหลังจากนี้ยังไม่ได้เทียบ รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง',
+    diffBoxEarlyOpen: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ส่วนแถวหลังจากนี้ยังไม่ได้เทียบ รีเพลย์จะไม่เล่นต่อจากนี้จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย คำใบ้ที่ 2 มีวิธีทำทั้งหมดแล้ว',
     watchRoundCut: 'ดูรีเพลย์จนเกือบจบแถวที่ {round}',
     pausedExampleCut: 'รีเพลย์ฟรีหยุดก่อนจบแถวตัวอย่างเล็กน้อย คำใบ้ที่ 1 จะเปิดเพิ่ม',
     diffMissingInside: 'ในกระดาษมี {rows} แถว รีเพลย์จะหยุดก่อนจบแถวสุดท้ายในกระดาษเล็กน้อย ก่อนบรรทัด {line} ซึ่งให้ค่ากับแถวถัดไป ต่อจากนั้นจะเกิดอะไรขึ้น?',
@@ -546,4 +562,13 @@ export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & 
   const rows = Object.entries(wording).map(([key, text]) => [key, (text ?? '').replace('{when}', when)] as const);
   const own = Object.entries(lesson?.copy ?? {}).flatMap(([key, value]) => (value ? [[key, value[locale]] as const] : []));
   return rows.length || own.length ? { ...traceCopy[locale], ...Object.fromEntries(rows), ...Object.fromEntries(own) } : traceCopy[locale];
+}
+/**
+ * The player copy for the hints open: once hint 2 is open in a lesson whose hint 2 has math (the full solution, ending
+ * with the box's value: 2567m Q3's □ = 48), the box texts say that the replay waits for the answer, not that it never
+ * gives the value away (Relief's 11:42 P3). The replay's stop does not change.
+ */
+export function hintCopy(t: PlayerCopy, lesson: Pick<TraceLesson, 'hints'>, hints: number): PlayerCopy {
+  if (hints < 2 || !lesson.hints[1].math?.length) return t;
+  return { ...t, diffBox: t.diffBoxOpen, diffBoxEarly: t.diffBoxEarlyOpen, diffBoxExtra: t.diffBoxExtraOpen, pausedBox: t.pausedBoxOpen, pausedBoxEarly: t.pausedBoxEarlyOpen, pauseRuleBox: t.pauseRuleBoxOpen };
 }

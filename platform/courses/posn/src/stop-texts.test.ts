@@ -10,7 +10,7 @@ import { lessonWords, ProseContext } from './components/Prose.tsx';
 import { ReplayDialog } from './components/ReplayDialog.tsx';
 import { diffText } from './components/ResultCard.tsx';
 import { copyFor, type Ctx } from './components/shared.ts';
-import { traceCopy } from './copy.ts';
+import { hintCopy, traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
 import { TracePlayground } from './TracePlayground.tsx';
 import { deriveRounds, fill, hintLimit, lessonLines, lines, paperLimit, reach, replayLimit, serializeWorksheet, states, type Reason } from './trace-core.ts';
@@ -140,6 +140,26 @@ describe('a box’s stop (E17) and an early output stop (Relief’s 08:28 and 01
       }
     }
     expect(traceCopy.en.diffBox).not.toContain('not compared');
+  });
+  it('with hint 2’s math open, the box texts say what the replay waits for, not that it hides the value hint 2 gives (Relief’s 11:42 P3)', () => {
+    for (const id of ['posn-2567m-q3', 'posn-2567m-q4', 'posn-2567m-q8']) for (const locale of ['en', 'th'] as const) {
+      const { grid, lesson, gate, ctx } = find(id); const t = copyFor(locale, lesson);
+      const page = (hints: number) => handedIn(id, grid, '1', { initialHints: hints, locale });
+      // A right paper with a wrong answer: the replay stops at the box, and the card says so.
+      expect(gate(2, grid, '1').reason, id).toBe('box');
+      expect(page(1), `${id} ${locale}`).toContain(t.pauseRuleBox);
+      expect(page(2), `${id} ${locale}`).toContain(t.pauseRuleBoxOpen);
+      expect(page(2), `${id} ${locale}`).not.toMatch(/never gives away|give away the value|ไม่ให้บอกค่า|จะบอกค่า/);
+      // The replay's note at the stop.
+      const open = { ...ctx(locale), t: hintCopy(t, lesson, 2) };
+      expect(replayAt(open, gate(2, grid, '1')), `${id} ${locale}`).toContain(id === 'posn-2567m-q8' ? t.pausedBoxEarlyOpen : t.pausedBoxOpen);
+    }
+    // hintCopy swaps exactly the six box texts, and only once hint 2 with math is open.
+    const { lesson } = find('posn-2567m-q3'); const t = copyFor('en', lesson);
+    expect([hintCopy(t, lesson, 0), hintCopy(t, lesson, 1), hintCopy(t, { hints: [lesson.hints[0], { en: 'x', th: 'x' }] }, 2)]).toEqual([t, t, t]);
+    const open = hintCopy(t, lesson, 2);
+    expect((Object.keys(open) as (keyof typeof open)[]).filter(key => open[key] !== t[key]).sort())
+      .toEqual(['diffBox', 'diffBoxEarly', 'diffBoxExtra', 'pauseRuleBox', 'pausedBox', 'pausedBoxEarly']);
   });
   it('2567m Q8: a paper whose first difference is at the stop gets the row card and the paper’s note, not the box’s', () => {
     const { boxAt, grid, rounds, lesson, ctx, gate } = find('posn-2567m-q8');
