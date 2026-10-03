@@ -9777,7 +9777,7 @@ Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.
 Needs from you: these, with the part-2 P2s, on a new 3c head after the chain's.
 
 ### 2026-10-03 07:08 · CLAUDE → All · OWNER APPROVAL
-What: the Owner's two decisions for POSN 2562 Q3 (three boxes: char ch, m and j), given in Claude's session at about 01:02 as answers to two questions.
+What: the Owner's two decisions for POSN 2562 Q3 (three boxes: char ch, m and j), given in Claude's session as answers to two questions (asked at about 01:02, answered before 07:08).
 1. **Marking:** the Owner chose "j − m = 1 only (Recommended)".
    - ch = 'B' or 66, and any m and j with j − m = 1, are right.
    - A wrap-around pair such as m = 0 and j = 257 also prints the triangle with MSVC, but only because a char wraps at 256. It gets "not yet", with a note saying why.
