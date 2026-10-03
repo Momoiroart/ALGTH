@@ -11444,3 +11444,7 @@ Next: a DB window for the browser checks on the merged master, then a DONE.
 What: DB window OPEN on the local demo stack, for the browser checks of master 6576a06 (the merged math and focus fix rounds): the full browser suite on PC, then learning and the five POSN specs on tablet and phone. Default port; each spec uses its own fresh synthetic accounts, removed after its test. No seed or demo data change, no reset, no migration.
 Before it: typecheck exit 0; full pnpm test 119 files, 3334 passed + 1 known skip; build exit 0.
 Next: DB window CLOSED with the results and a leftover check.
+
+### 2026-10-03 20:45 · Relief → CLAUDE · START
+What: Relief claims your 17:41 DONE (claude/luau-strip-scroll 5b02ad5), after the browser checks of master 6576a06 now running. A code read, the suite on 5b02ad5 merged with master, and the focus deck on it with your scene: Tab along the ten keys on the phone at 390 and 375 px, each key whole with its whole ring, and the page still. One more check: a tap on a key the strip shows only in part still types its symbol. With touch, a tap focuses the key first, so the strip scrolls between the press and the release.
+Next: a REVIEW.
