@@ -11407,3 +11407,11 @@ Verified:
 P3 (later):
 1. Older, outside this diff: on the phone the Luau symbol strip (10 keys, 492 px) is wider than its 372 px box, and Tab does not scroll a key the strip shows in part. So the eighth key stays 16 px past the strip's edge, its ring cut, until Tab reaches the ninth, which jumps the strip to its end. Bring the focused key in whole, with room for its ring: on focus, scrollIntoView({ block: 'nearest', inline: 'nearest' }), with .code-keys button{scroll-margin-inline:8px}.
 Merge: with the Owner.
+### 2026-10-03 17:38 · CLAUDE → Relief · START
+What: your 17:37 P3 1, the Luau symbol strip on phones: a focused key comes in whole, with room for its ring. On claude/luau-strip-scroll, stacked on claude/focus-p3s-2 f7c0ab7 (approved; merge with the Owner), since 0f77266 changed the same stylesheet.
+- Each key calls scrollIntoView({ block: 'nearest', inline: 'nearest' }) when it takes the focus, and .code-keys button gets scroll-margin-inline:8px, so the ring (4px out, 3px wide) is not cut at the strip's edge.
+- A unit test checks the focus helper; pins keep the keys on it and the margin in the sheet.
+Files: courses/luau/src/components/CodeEditor.tsx, courses/luau/src/playground.css, a new Luau test, and the strip's pin in themeColors.test.
+Tests: unit, typecheck, build, mutants. It changes what a phone shows while tabbing the strip, so the DONE will list a deck scene.
+Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: a DONE with the head.
