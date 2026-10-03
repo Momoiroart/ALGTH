@@ -207,7 +207,7 @@ export const posn2564q2: TraceLesson = {
   ],
   worked: c(
     "The program prints {output}. Each round, x = y%4 finds the place in a cycle of four, i = 3 - x turns it around, and int n = str[i]-'A' is how far the letter in str[i] is from A. Line 11 adds the n of every round into sum: {series} = {total}. y runs {first} … {last}, which is {rounds} rounds, so the last round (y = {last}) starts a new cycle and adds one more n. When y becomes {exit}, y <= 20 is false, the loop ends and printf prints {output}.",
-    "โปรแกรมพิมพ์ {output} ในแต่ละรอบ x = y%4 บอกตำแหน่งในชุดละ 4 รอบ i = 3 - x กลับด้านตำแหน่งนั้น และ int n = str[i]-'A' บอกว่าตัวอักษรใน str[i] ห่างจาก A กี่ตัว บรรทัด 11 บวก n ของทุกรอบเข้า sum: {series} = {total} y มีค่า {first} … {last} รวม {rounds} รอบ รอบสุดท้าย (y = {last}) จึงเริ่มชุดใหม่และบวก n เพิ่มอีกหนึ่งค่า เมื่อ y เป็น {exit} เงื่อนไข y <= 20 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์ {output}",
+    "โปรแกรมพิมพ์ {output} ในแต่ละรอบ x = y%4 บอกตำแหน่งในชุดละ 4 รอบ i = 3 - x กลับด้านตำแหน่งนั้น และ int n = str[i]-'A' บอกว่าตัวอักษรใน str[i] ห่างจาก A กี่ตัว บรรทัด 11 บวก n ของทุกรอบเข้า sum: {series} = {total} ส่วน y มีค่า {first} … {last} รวม {rounds} รอบ รอบสุดท้าย (y = {last}) จึงเริ่มชุดใหม่และบวก n เพิ่มอีกหนึ่งค่า เมื่อ y เป็น {exit} เงื่อนไข y <= 20 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์ {output}",
   ),
   habits: [
     c('int x,y,sum = 0; sits outside main, so x, y and sum all start at 0: C sets variables outside functions to 0. int i and int n are inside the loop, so a fresh i and n are made every round.',

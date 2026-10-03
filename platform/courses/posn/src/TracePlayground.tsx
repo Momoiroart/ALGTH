@@ -23,7 +23,7 @@ import { gridPartName, misprintNotes, traceCopy } from './copy.ts';
 import { answerChecks, answerFacts, partName } from './sets.ts';
 import {
   MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, lessonLines, paperLimit, paperRows,
-  parseWorksheet, replayLimit, serializeWorksheet, states, traceFacts, type OutputCheck,
+  parseWorksheet, reach, replayLimit, serializeWorksheet, states, traceFacts, type OutputCheck,
 } from './trace-core.ts';
 import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet } from './types.ts';
 import './trace.css';
@@ -155,8 +155,11 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const pause = unlocked ? paper?.pause : null;
   const flag = pause && (pause.kind === 'wrong' || pause.kind === 'empty') && !changedSince ? { round: pause.round, col: pause.col, invalid: pause.kind === 'wrong' } : null;
   const mine = paperRows(rounds, table, sheet.rows);
-  /** Each hint's replay: it reaches the end of this round (1-based) and opens at that round's start. */
-  const hintRounds = [1, 2].map(level => rounds.rows.filter(round => round.start < hintLimit(trace, rounds, table, { hints: level, ...gateInput })).length);
+  /**
+   * Each hint's replay: the round it reaches (1-based), and whether it stops just before that round ends (a printed
+   * value written at its end, reach); it opens at that round's start.
+   */
+  const hintReach = [1, 2].map(level => reach(rounds, hintLimit(trace, rounds, table, { hints: level, ...gateInput })));
   const handedRows = sheet.last ? paperRows(rounds, table, sheet.last.rows) : mine;
   // A cell whose line did not run in that round (an if branch) matches a blank or a dash (E2). Only the rounds the sheet
   // can hold are compared (a loop may run longer than table.maxRows: Explain says so).
@@ -280,9 +283,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
                 checks={checks.map((check, i) => ({ label: checkLabel(lesson, check)[locale], passed: lastMarks[i] }))} lessonPassed={passed} finish={props.finishSlot}
                 onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
             )}
-            <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintRounds={hintRounds} mine={mine} workedRef={workedRef}
+            <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintReach={hintReach} mine={mine} workedRef={workedRef}
               onReveal={revealHint} onAskAnswer={() => askConfirm('answer')}
-              onWatchHint={i => openReplay(rounds.rows[Math.max(hintRounds[i] - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
+              onWatchHint={i => openReplay(rounds.rows[Math.max(hintReach[i].round - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
           </div>
         </section>
         {passed && <Explain ctx={ctx} facts={facts} same={same} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => askConfirm('practise')}/>}

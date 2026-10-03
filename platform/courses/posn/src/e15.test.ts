@@ -347,7 +347,8 @@ describe('E15: the learner’s sheet', () => {
     expect(text(head)).toContain('loop on line 7 only');
     const th = render(lesson, { locale: 'th' }).match(/<thead>[\s\S]*?<\/thead>/)?.[0] ?? '';
     expect(text(th)).toContain('sum, ตอนจบแถว');
-    expect(text(th)).toContain('เฉพาะลูปบรรทัด 4 หรือ 10');
+    // A space before บรรทัด, so a phone's narrow column never splits the word (Relief's 08:28 P3).
+    expect(text(th)).toContain('เฉพาะลูป บรรทัด 4 หรือ 10');
   });
   it('the example row: x and sum given, y “—” read as “not in this loop”', () => {
     const example = sheet.match(/<tr data-example="">[\s\S]*?<\/tr>/)?.[0] ?? '';

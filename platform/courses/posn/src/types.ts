@@ -58,7 +58,10 @@ export interface TraceColumn {
    * 'out' (E16): what line `line` prints in the row (its printf text, spaces at the ends dropped), for a letter that
    * no variable holds (2566m Q4 prints 'B'+x). `code` is the printf statement as printed and `var` is ''. A wrong or
    * blank one pauses the paper replay before the line prints, guard or not, so the replay never prints what the paper
-   * lacks. A row where the line prints nothing has no cell (`sparse`).
+   * lacks. When the printf prints a variable (printedVars), it pauses before the step that gave the variable that
+   * value, which may come before the row starts (2567m Q6, 2567m Q5 and 2562 Q3 change the letter at the end of the row
+   * before); the cards, the hint buttons and the free replay's note then say the replay stops before the row starts or
+   * before it ends (trace-core reach). A row where the line prints nothing has no cell (`sparse`).
    */
   at?: 'start' | 'exit' | 'end' | 'out';
   /**

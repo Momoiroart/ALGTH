@@ -111,7 +111,7 @@ export const posn2566mq7: TraceLesson = {
   ],
   worked: c(
     'The program prints {output}. The loop tries every x while x<100 is true, but line 7 runs only when line 6 is true: x%3 and x%5 must both be 0, so x is a multiple of 15. Line 7 runs {rounds} times and adds {series} = {total}. x = 0 passes the check too, but adding 0 changes nothing. When x<100 becomes false, the loop ends. printf then prints the word SUM, the spaces around =, the value of sum and one more space: {output}.',
-    'โปรแกรมพิมพ์ {output} ลูปลองทุกค่า x ขณะที่ x<100 เป็นจริง แต่บรรทัด 7 ทำงานเฉพาะเมื่อบรรทัด 6 เป็นจริง: x%3 และ x%5 ต้องเป็น 0 ทั้งคู่ นั่นคือ x เป็นพหุคูณของ 15 บรรทัด 7 ทำงาน {rounds} ครั้ง และบวก {series} = {total} x = 0 ก็ผ่านเงื่อนไขด้วย แต่บวก 0 แล้วค่าไม่เปลี่ยน เมื่อ x<100 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์คำว่า SUM ช่องว่างรอบเครื่องหมาย = ค่าของ sum และช่องว่างอีกหนึ่งช่อง: {output}',
+    'โปรแกรมพิมพ์ {output} ลูปลองทุกค่า x ขณะที่ x<100 เป็นจริง แต่บรรทัด 7 ทำงานเฉพาะเมื่อบรรทัด 6 เป็นจริง: x%3 และ x%5 ต้องเป็น 0 ทั้งคู่ นั่นคือ x เป็นพหุคูณของ 15 บรรทัด 7 ทำงาน {rounds} ครั้ง และบวก {series} = {total} ส่วน x = 0 ก็ผ่านเงื่อนไขด้วย แต่บวก 0 แล้วค่าไม่เปลี่ยน เมื่อ x<100 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์คำว่า SUM ช่องว่างรอบเครื่องหมาย = ค่าของ sum และช่องว่างอีกหนึ่งช่อง: {output}',
   ),
   habits: [
     c('int sum = 0; sits outside main, so sum already holds 0 when main starts.', 'int sum = 0; อยู่นอก main ตัวแปร sum จึงมีค่า 0 ตั้งแต่ก่อน main เริ่มทำงาน'),
@@ -125,7 +125,7 @@ export const posn2566mq7: TraceLesson = {
     did: c('You answered a camp 1 midterm question by hand, like the real test, then checked each time line 7 ran against the computer’s recorded trace.',
       'ตอบโจทย์ข้อสอบกลางค่าย 1 สอวน. ด้วยมือเหมือนสอบจริง แล้วตรวจทุกครั้งที่บรรทัด 7 ทำงานกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
     changed: c('The loop checked line 6 for every x, but line 7 ran only {rounds} times, for the multiples of 15 from {first} to {last}. sum grew {sums}.',
-      'ลูปตรวจบรรทัด 6 ทุกค่า x แต่บรรทัด 7 ทำงานแค่ {rounds} ครั้ง คือเมื่อ x เป็นพหุคูณของ 15 ตั้งแต่ {first} ถึง {last} sum เพิ่มเป็น {sums}'),
+      'ลูปตรวจบรรทัด 6 ทุกค่า x แต่บรรทัด 7 ทำงานแค่ {rounds} ครั้ง คือเมื่อ x เป็นพหุคูณของ 15 ตั้งแต่ {first} ถึง {last} ค่าของ sum เพิ่มเป็น {sums}'),
     bigIdea: c('Read the condition before you trace. && needs both parts, and “divisible by 3 and by 5” is the same as “divisible by 15”, so a hundred rounds shrink to a short list to add.',
       'อ่านเงื่อนไขให้เข้าใจก่อนไล่โค้ด && ต้องจริงทั้งสองฝั่ง และ “หารด้วย 3 ลงตัวและหารด้วย 5 ลงตัว” ก็คือ “หารด้วย 15 ลงตัว” ร้อยรอบจึงเหลือแค่ไม่กี่ค่าที่ต้องบวก'),
     tryAtHome: c('On paper, change && to || and list the x from 0 to 20 that now reach line 7. Ask someone at home to check the list with you.',
@@ -469,7 +469,7 @@ export const posn2566mq4: TraceLesson = {
     c('Line 6 runs only when line 5 is true, that is when x divides by 3, and it prints the character \'B\'+x: \'B\'+1 is \'C\', so \'B\'+6 is \'H\'. Line 11 does the same for the x that line 10 lets through, when x divides by 5. List the letters each line prints: those are the sets A and B, each letter written once.',
       'บรรทัด 6 ทำงานเฉพาะเมื่อบรรทัด 5 เป็นจริง คือเมื่อ x หารด้วย 3 ลงตัว และพิมพ์ตัวอักษร \'B\'+x โดย \'B\'+1 คือ \'C\' ดังนั้น \'B\'+6 คือ \'H\' บรรทัด 11 ทำแบบเดียวกันกับ x ที่บรรทัด 10 ปล่อยผ่าน คือเมื่อ x หารด้วย 5 ลงตัว {learner}ลองเขียนตัวอักษรที่แต่ละบรรทัดพิมพ์ นั่นคือเซต A และ B โดยเขียนแต่ละตัวครั้งเดียว'),
     c('The first loop starts at x = 4 and the second at x = 3, and both stop before 25, so the last x is 24. A ∩ B keeps the letters that are in both sets, B – A keeps the letters of B that are not in A, and (B ∩ A) ∪ B joins B ∩ A to B: look at what B ∩ A can add to B.',
-      'ลูปแรกเริ่มที่ x = 4 ลูปที่สองเริ่มที่ x = 3 และทั้งสองลูปหยุดก่อน 25 x ค่าสุดท้ายจึงเป็น 24 ส่วน A ∩ B เก็บตัวอักษรที่อยู่ในทั้งสองเซต B – A เก็บตัวอักษรของ B ที่ไม่อยู่ใน A และ (B ∩ A) ∪ B รวม B ∩ A เข้ากับ B ลองดูว่า B ∩ A เพิ่มอะไรให้ B ได้บ้าง'),
+      'ลูปแรกเริ่มที่ x = 4 ลูปที่สองเริ่มที่ x = 3 และทั้งสองลูปหยุดก่อน 25 ค่าสุดท้ายของ x จึงเป็น 24 ส่วน A ∩ B เก็บตัวอักษรที่อยู่ในทั้งสองเซต B – A เก็บตัวอักษรของ B ที่ไม่อยู่ใน A และ (B ∩ A) ∪ B รวม B ∩ A เข้ากับ B ลองดูว่า B ∩ A เพิ่มอะไรให้ B ได้บ้าง'),
   ],
   // The x lists are pinned to the trace in lessons.test.ts.
   worked: c(
@@ -832,20 +832,20 @@ export const posn2566mq3: TraceLesson = {
   }],
   hints: [
     c('The box on line 6 is the graph written as y in terms of x. A straight line that crosses the y axis at c and has slope m is y = m*x + c, so put the slope and the crossing point from the question into it. Check it on the example row: when x is 3, y must be 4.',
-      'กรอบในบรรทัด 6 คือกราฟที่เขียนในรูป y เท่ากับฟังก์ชันของ x เส้นตรงที่ตัดแกน y ที่ c และมีความชัน m คือ y = m*x + c {learner}ลองแทนความชันและจุดตัดจากโจทย์ลงไป แล้วตรวจกับแถวตัวอย่าง: เมื่อ x เป็น 3 y ต้องเป็น 4'),
+      'กรอบในบรรทัด 6 คือกราฟที่เขียนในรูป y เท่ากับฟังก์ชันของ x เส้นตรงที่ตัดแกน y ที่ c และมีความชัน m คือ y = m*x + c {learner}ลองแทนความชันและจุดตัดจากโจทย์ลงไป แล้วตรวจกับแถวตัวอย่าง: เมื่อ x เป็น 3 ค่าของ y ต้องเป็น 4'),
     c('The for on line 4 runs for x = 3 to 9 (x<10 stops at 10), and line 7 prints y in each pass. Each pass adds 1 to x, so y goes up by 3 each time. Add all the y line 7 prints: the first and the last make a pair with the same total as the second and the second to last …',
-      'ลูป for ในบรรทัด 4 วนเมื่อ x = 3 ถึง 9 (x<10 หยุดที่ 10) และบรรทัด 7 พิมพ์ y ทุกครั้งที่วน การวนแต่ละครั้ง x เพิ่ม 1 y จึงเพิ่มครั้งละ 3 {learner}ลองบวก y ทุกค่าที่บรรทัด 7 พิมพ์ โดยจับคู่ค่าแรกกับค่าสุดท้าย ซึ่งรวมได้เท่ากับค่าที่สองกับค่ารองสุดท้าย …'),
+      'ลูป for ในบรรทัด 4 วนเมื่อ x = 3 ถึง 9 (x<10 หยุดที่ 10) และบรรทัด 7 พิมพ์ y ทุกครั้งที่วน การวนแต่ละครั้ง x เพิ่ม 1 ค่าของ y จึงเพิ่มครั้งละ 3 {learner}ลองบวก y ทุกค่าที่บรรทัด 7 พิมพ์ โดยจับคู่ค่าแรกกับค่าสุดท้าย ซึ่งรวมได้เท่ากับค่าที่สองกับค่ารองสุดท้าย …'),
   ],
   // "when x is 3, y is 4" is pinned to the trace in lessons.test.ts; {numbers} and {numberSum} come from what line 7 prints.
   worked: c(
     'The graph crosses the y axis at -5 and has slope 3, so the box holds {box} (the example row agrees: when x is 3, y is 4). x runs from {first} to {last}, so line 7 prints y {rounds} times, going up by 3: {numbers} = {numberSum}.',
-    'กราฟตัดแกน y ที่ -5 และมีความชัน 3 ในกรอบจึงเป็น {box} (ตรงกับแถวตัวอย่าง: เมื่อ x เป็น 3 y เป็น 4) x มีค่าตั้งแต่ {first} ถึง {last} บรรทัด 7 จึงพิมพ์ y {rounds} ครั้ง เพิ่มขึ้นครั้งละ 3: {numbers} = {numberSum}',
+    'กราฟตัดแกน y ที่ -5 และมีความชัน 3 ในกรอบจึงเป็น {box} (ตรงกับแถวตัวอย่าง: เมื่อ x เป็น 3 ค่าของ y เป็น 4) x มีค่าตั้งแต่ {first} ถึง {last} บรรทัด 7 จึงพิมพ์ y {rounds} ครั้ง เพิ่มขึ้นครั้งละ 3: {numbers} = {numberSum}',
   ),
   habits: [
     c('int y,x; sits outside main, so y and x start at 0; the for then puts 3 in x.', 'int y,x; อยู่นอก main ตัวแปร y และ x จึงเริ่มที่ 0 แล้วลูป for ใส่ 3 ให้ x'),
     c('A straight line with slope m that crosses the y axis at c is y = m*x + c. In C the * is needed: 3x is not C.', 'เส้นตรงที่มีความชัน m และตัดแกน y ที่ c คือ y = m*x + c ในภาษา C ต้องเขียน * ด้วย เพราะ 3x ไม่ใช่โค้ดภาษา C'),
-    c('Check a formula on a value you know: the example row says y is 4 when x is 3.', 'ตรวจสูตรกับค่าที่รู้อยู่แล้ว: แถวตัวอย่างบอกว่าเมื่อ x เป็น 3 y เป็น 4'),
-    c('x<10 stops at 10, so the last x is 9: count the passes before adding.', 'x<10 หยุดที่ 10 x ตัวสุดท้ายจึงเป็น 9 นับจำนวนรอบก่อนเริ่มบวก'),
+    c('Check a formula on a value you know: the example row says y is 4 when x is 3.', 'ตรวจสูตรกับค่าที่รู้อยู่แล้ว: แถวตัวอย่างบอกว่าเมื่อ x เป็น 3 ค่าของ y เป็น 4'),
+    c('x<10 stops at 10, so the last x is 9: count the passes before adding.', 'x<10 หยุดที่ 10 ค่า x ตัวสุดท้ายจึงเป็น 9 นับจำนวนรอบก่อนเริ่มบวก'),
     c('To add numbers that go up by the same step, pair the first with the last.', 'ถ้าจะบวกตัวเลขที่เพิ่มขึ้นทีละเท่า ๆ กัน ให้จับคู่ตัวแรกกับตัวสุดท้าย'),
   ],
   recap: {

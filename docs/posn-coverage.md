@@ -703,7 +703,7 @@ Pages 16-21 of posncom66.pdf: the practical paper, 5 tasks; no marks or time are
 | theory2567m-q5-a | shipped | The 2 marks cover both blanks, which have no printed labels. |
 | theory2567m-q5-b | shipped | The 2 marks cover both blanks, which have no printed labels. |
 | theory2567m-q7 | shipped | The outer for has no braces; m starts at its global value 5, which is added until the first update (traps). |
-| theory2567m-q8 | shipped | Exactly one inner-loop bound gives the stated sum (MSVC builds of 11 and 13 print 153 and 183). The bound ends every inner loop, so the replay stops before its last TRUE check, in the first band. |
+| theory2567m-q8 | shipped | Exactly one inner-loop bound gives the stated sum (MSVC builds of 11 and 13 print 153 and 183). The bound ends every inner loop, so the replay stops where hint 2 reaches, row 4 (x = 0, y = 5), before anything the box changes: the same step for every bound from 5 up. |
 | theory2567m-q9 | shipped | A variant of theory2566m Q2 (each cell is one more). Needs a 3x3 determinant. |
 | midcamp2566-q3 | same | The Thai original: its data differ from the English translation (theory2566m Q3), and these are the ones to build from. |
 | midcamp2566-q8 | same | The Thai paper names the day but does not print its date (12 August). |

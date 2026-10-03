@@ -53,7 +53,7 @@ export const posn2560q1: TraceLesson = {
   table: q1Table,
   quiz: [{
     at: 8, var: 'y',
-    prompt: c('y is {before} right now. Line 8 runs: y = x*2, and x is {x}. What will y be?', 'ตอนนี้ y เป็น {before} บรรทัด 8 ทำงาน: y = x*2 และ x เป็น {x} y จะเป็นเท่าไร?'),
+    prompt: c('y is {before} right now. Line 8 runs: y = x*2, and x is {x}. What will y be?', 'ตอนนี้ y เป็น {before} บรรทัด 8 ทำงาน: y = x*2 และ x เป็น {x} แล้ว y จะเป็นเท่าไร?'),
     why: c('Line 8 puts a brand-new value in y. The old {before} is gone.', 'บรรทัด 8 ใส่ค่าใหม่ลงใน y ค่าเดิม {before} หายไปแล้ว'),
     notYet: c('Not yet. Line 8 does not add to y: it works out x*2 and puts that in the box.', 'ยังไม่ใช่ บรรทัด 8 ไม่ได้บวกเพิ่มจาก y เดิม แต่คำนวณ x*2 แล้วใส่ผลลงในกล่อง'),
   }],
@@ -141,7 +141,7 @@ export const posn2560q2: TraceLesson = {
   // Step 7 = line 9 in round 2 (ch1 = 'B'): y 2 -> 4. Opens with hint 1 (the free replay ends at step 6).
   quiz: [{
     at: 7, var: 'y',
-    prompt: c('y is {before} right now. Line 9 runs: y = y+x, and x is {x}. What will y be?', 'ตอนนี้ y เป็น {before} บรรทัด 9 ทำงาน: y = y+x และ x เป็น {x} y จะเป็นเท่าไร?'),
+    prompt: c('y is {before} right now. Line 9 runs: y = y+x, and x is {x}. What will y be?', 'ตอนนี้ y เป็น {before} บรรทัด 9 ทำงาน: y = y+x และ x เป็น {x} แล้ว y จะเป็นเท่าไร?'),
     why: c("Line 9 adds x to the y already in the box, so y grows by {x} every round. ch1 is '{ch1}' now, but line 9 never looks at it.", "บรรทัด 9 บวก x เข้ากับ y ที่อยู่ในกล่อง y จึงเพิ่มขึ้นรอบละ {x} ตอนนี้ ch1 เป็น '{ch1}' แต่บรรทัด 9 ไม่ได้ใช้ ch1 เลย"),
     notYet: c('Not yet. Line 9 does not use ch1: it takes the y in the box and adds x to it.', 'ยังไม่ใช่ บรรทัด 9 ไม่ได้ใช้ ch1 แต่เอา y ที่อยู่ในกล่องมาบวกกับ x'),
   }],
@@ -154,7 +154,7 @@ export const posn2560q2: TraceLesson = {
   // Char values from the trace ({first} {last} {exit}) are bare letters; the templates quote them like C does.
   worked: c(
     "The program prints {output}. ch1 takes every letter from '{first}' to '{last}': {rounds} rounds. The body never uses ch1; each round, line 9 adds x to y, so y = {series} = {total}. After '{last}', ch1++ makes ch1 the next character in the ASCII table, '{exit}', so ch1 <= 'Z' is false, the loop ends and printf prints {output}.",
-    "โปรแกรมพิมพ์ {output} ch1 เป็นตัวอักษรทุกตัวตั้งแต่ '{first}' ถึง '{last}' รวม {rounds} รอบ ในลูปไม่ได้ใช้ ch1 เลย แต่ละรอบบรรทัด 9 บวก x เข้า y จึงได้ y = {series} = {total} หลังจาก '{last}' แล้ว ch1++ ทำให้ ch1 เป็นอักขระตัวถัดไปในตาราง ASCII คือ '{exit}' เงื่อนไข ch1 <= 'Z' จึงเป็นเท็จ ลูปจบ แล้ว printf พิมพ์ {output}",
+    "โปรแกรมพิมพ์ {output} ส่วน ch1 เป็นตัวอักษรทุกตัวตั้งแต่ '{first}' ถึง '{last}' รวม {rounds} รอบ ในลูปไม่ได้ใช้ ch1 เลย แต่ละรอบบรรทัด 9 บวก x เข้า y จึงได้ y = {series} = {total} หลังจาก '{last}' แล้ว ch1++ ทำให้ ch1 เป็นอักขระตัวถัดไปในตาราง ASCII คือ '{exit}' เงื่อนไข ch1 <= 'Z' จึงเป็นเท็จ ลูปจบ แล้ว printf พิมพ์ {output}",
   ),
   habits: [
     c("A char is stored as a number (its ASCII code), and the letters A to Z have codes in a row. So ch1++ moves 'A' to 'B', then 'C', just like counting.",
@@ -548,7 +548,7 @@ export const posn2560q9: TraceLesson = {
   ),
   habits: [
     c('An if without { } controls only the one statement right after it: line 12 belongs to line 11, and line 14 to line 13. Both ifs are checked in every pass, one after the other.',
-      'if ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป: บรรทัด 12 เป็นของบรรทัด 11 และบรรทัด 14 เป็นของบรรทัด 13 if ทั้งสองถูกตรวจทุกครั้งที่ลูปวน ทีละตัวตามลำดับ'),
+      'if ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป: บรรทัด 12 เป็นของบรรทัด 11 และบรรทัด 14 เป็นของบรรทัด 13 ส่วน if ทั้งสองถูกตรวจทุกครั้งที่ลูปวน ทีละตัวตามลำดับ'),
     c('for(x = 1;x<100;x++) starts at 1 and stops before 100: x = 1 … 99. Check both ends before you count.',
       'for(x = 1;x<100;x++) เริ่มที่ 1 และหยุดก่อนถึง 100: x = 1 … 99 ตรวจทั้งค่าแรกและค่าสุดท้ายก่อนนับ'),
     c('Counting beats tracing: the multiples of 5 up to 99 are 5, 10, …, 95, and the multiples of 12 are 12, 24, …, {last}. 60 is in both lists, so both letters change in that pass.',

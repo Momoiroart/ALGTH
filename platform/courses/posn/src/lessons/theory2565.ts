@@ -238,7 +238,7 @@ export const posn2565q2: TraceLesson = {
     prompt: c("Round 2: x is {x}, and the loop on line 9 has counted y down to {y}. ch1 is '{before}' right now. Line 15 runs: ch1 = ch+((x+y)%25), and ch is '{ch}'. What will ch1 be?",
       "รอบที่ 2: x เป็น {x} และลูปในบรรทัด 9 นับ y ลงมาถึง {y} แล้ว ตอนนี้ ch1 เป็น '{before}' บรรทัด 15 ทำงาน: ch1 = ch+((x+y)%25) และ ch เป็น '{ch}' แล้ว ch1 จะเป็นตัวอักษรอะไร?"),
     why: c("(x+y)%25 is ({x}+{y})%25 here, so ch1 is '{ch}' moved that many letters on. y counts down, so this pass (y = {y}) is the last one of the round: its letter is the one ch1 keeps.",
-      "ตอนนี้ (x+y)%25 คือ ({x}+{y})%25 ch1 จึงเป็น '{ch}' ที่เลื่อนไปเท่านั้นตัว y นับถอยหลัง การวนครั้งนี้ (y = {y}) จึงเป็นครั้งสุดท้ายของรอบ ตัวอักษรของครั้งนี้คือค่าที่ ch1 เก็บไว้"),
+      "ตอนนี้ (x+y)%25 คือ ({x}+{y})%25 ดังนั้น ch1 จึงเป็น '{ch}' ที่เลื่อนไปเท่านั้นตัว y นับถอยหลัง การวนครั้งนี้ (y = {y}) จึงเป็นครั้งสุดท้ายของรอบ ตัวอักษรของครั้งนี้คือค่าที่ ch1 เก็บไว้"),
     notYet: c("Not yet. Use x and y as they are in the memory boxes now, not the first y of the round: work out (x+y)%25, then count that many letters on from '{ch}'.",
       "ยังไม่ใช่ ใช้ค่า x และ y ที่อยู่ในกล่องความจำตอนนี้ ไม่ใช่ y ค่าแรกของรอบ คิด (x+y)%25 แล้วนับจาก '{ch}' ไปเท่านั้นตัว"),
   }],
@@ -252,7 +252,7 @@ export const posn2565q2: TraceLesson = {
   // why that trap is forbidden as a whole printed line. The letter of the last round is stated only by {output}.
   worked: c(
     "The program prints {output}. x runs from {first} to {last}: {rounds} rounds. In each round, line 8 starts sum1 again from sum2, and the for on line 9 counts y down from x*2 to 1: x*2 passes. In each pass the if/else runs one line: line 12 adds sum2 when x%3 is 0, otherwise line 14 adds 1. Line 15 runs in every pass and writes a new letter into ch1: 'A' moved on by (x+y)%25. After the inner loop, line 17 copies sum1 into sum3 and line 18 adds 1 to sum2. After each round sum3 is {sums}: every round starts again from sum2 and writes ch1 again, so the last round decides both: x = {last}, {last}%3 is not 0, so the else runs in all {last}*2 passes. Line 17 runs before line 18, so in that round sum2 has not had its last ++ yet: it is one less than the sum2 that is printed, and sum3 = that sum2 + {last}*2 = {total}. y counts down, so the last pass has y = 1, and the letter ch1 keeps is 'A' moved on by ({last}+1)%25. sum2 started at 3 and went up once in each of the {rounds} rounds. When x becomes {exit}, x<=22 is false, the loop ends, and printf prints three lines: {output}.",
-    "โปรแกรมพิมพ์ {output} ออกมา x มีค่าตั้งแต่ {first} ถึง {last} รวม {rounds} รอบ ในแต่ละรอบ บรรทัด 8 เริ่ม sum1 ใหม่จาก sum2 และ for ในบรรทัด 9 นับ y ถอยหลังจาก x*2 ลงมาถึง 1 รวม x*2 ครั้ง ในการวนแต่ละครั้ง if/else ทำแค่หนึ่งบรรทัด: บรรทัด 12 บวก sum2 เมื่อ x%3 เป็น 0 ไม่อย่างนั้นบรรทัด 14 บวก 1 ส่วนบรรทัด 15 ทำงานทุกครั้งและเขียนตัวอักษรใหม่ลงใน ch1 คือ 'A' ที่เลื่อนไป (x+y)%25 ตัว เมื่อลูปในจบ บรรทัด 17 คัดลอก sum1 ไปใส่ sum3 และบรรทัด 18 บวก 1 ให้ sum2 เมื่อจบแต่ละรอบ sum3 เป็น {sums} ทุกรอบเริ่มใหม่จาก sum2 และเขียน ch1 ใหม่ รอบสุดท้ายจึงเป็นตัวตัดสินทั้งสองค่า: x = {last} ซึ่ง {last}%3 ไม่เป็น 0 else จึงทำงานครบทั้ง {last}*2 ครั้ง บรรทัด 17 ทำงานก่อนบรรทัด 18 ในรอบนั้น sum2 จึงยังไม่ได้บวก 1 ครั้งสุดท้าย มีค่าน้อยกว่า sum2 ที่พิมพ์ออกมาอยู่ 1 ดังนั้น sum3 = sum2 ในตอนนั้น + {last}*2 = {total} y นับถอยหลัง การวนครั้งสุดท้ายจึงมี y = 1 ตัวอักษรที่ ch1 เก็บไว้คือ 'A' ที่เลื่อนไป ({last}+1)%25 ตัว ส่วน sum2 เริ่มที่ 3 และเพิ่มขึ้นรอบละ 1 ครบ {rounds} รอบ เมื่อ x เป็น {exit} เงื่อนไข x<=22 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์สามบรรทัด: {output}",
+    "โปรแกรมพิมพ์ {output} ออกมา x มีค่าตั้งแต่ {first} ถึง {last} รวม {rounds} รอบ ในแต่ละรอบ บรรทัด 8 เริ่ม sum1 ใหม่จาก sum2 และ for ในบรรทัด 9 นับ y ถอยหลังจาก x*2 ลงมาถึง 1 รวม x*2 ครั้ง ในการวนแต่ละครั้ง if/else ทำแค่หนึ่งบรรทัด: บรรทัด 12 บวก sum2 เมื่อ x%3 เป็น 0 ไม่อย่างนั้นบรรทัด 14 บวก 1 ส่วนบรรทัด 15 ทำงานทุกครั้งและเขียนตัวอักษรใหม่ลงใน ch1 คือ 'A' ที่เลื่อนไป (x+y)%25 ตัว เมื่อลูปในจบ บรรทัด 17 คัดลอก sum1 ไปใส่ sum3 และบรรทัด 18 บวก 1 ให้ sum2 เมื่อจบแต่ละรอบ sum3 เป็น {sums} ทุกรอบเริ่มใหม่จาก sum2 และเขียน ch1 ใหม่ รอบสุดท้ายจึงเป็นตัวตัดสินทั้งสองค่า: x = {last} ซึ่ง {last}%3 ไม่เป็น 0 ส่วน else จึงทำงานครบทั้ง {last}*2 ครั้ง บรรทัด 17 ทำงานก่อนบรรทัด 18 ในรอบนั้น sum2 จึงยังไม่ได้บวก 1 ครั้งสุดท้าย มีค่าน้อยกว่า sum2 ที่พิมพ์ออกมาอยู่ 1 ดังนั้น sum3 = sum2 ในตอนนั้น + {last}*2 = {total} ส่วน y นับถอยหลัง การวนครั้งสุดท้ายจึงมี y = 1 ตัวอักษรที่ ch1 เก็บไว้คือ 'A' ที่เลื่อนไป ({last}+1)%25 ตัว ส่วน sum2 เริ่มที่ 3 และเพิ่มขึ้นรอบละ 1 ครบ {rounds} รอบ เมื่อ x เป็น {exit} เงื่อนไข x<=22 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์สามบรรทัด: {output}",
   ),
   habits: [
     c("char ch = 'A',ch1; gives a value to ch only: ch holds the letter A and never changes. ch1 gets its first letter on line 15.",
@@ -262,7 +262,7 @@ export const posn2565q2: TraceLesson = {
     c('An if with an else runs exactly one of its two lines in every pass; line 15, after the else, runs every time.',
       'if ที่มี else ทำแค่บรรทัดเดียวจากสองบรรทัดในการวนแต่ละครั้ง ส่วนบรรทัด 15 ที่อยู่หลัง else ทำงานทุกครั้ง'),
     c("In ASCII, the letter code computers use, capital letters are numbered in order, so a letter plus a number moves that many letters on: 'A' + 2 is 'C'. (x+y)%25 is never more than 24, so ch1 is always a letter from A to Y.",
-      "ใน ASCII ซึ่งเป็นรหัสตัวอักษรที่คอมพิวเตอร์ใช้ ตัวอักษรพิมพ์ใหญ่มีรหัสเรียงตามลำดับ ตัวอักษรบวกตัวเลขจึงเลื่อนไปเท่านั้นตัว: 'A' + 2 คือ 'C' และ (x+y)%25 ไม่เกิน 24 ch1 จึงเป็นตัวอักษรตั้งแต่ A ถึง Y เสมอ"),
+      "ใน ASCII ซึ่งเป็นรหัสตัวอักษรที่คอมพิวเตอร์ใช้ ตัวอักษรพิมพ์ใหญ่มีรหัสเรียงตามลำดับ ตัวอักษรบวกตัวเลขจึงเลื่อนไปเท่านั้นตัว: 'A' + 2 คือ 'C' และ (x+y)%25 ไม่เกิน 24 ค่าของ ch1 จึงเป็นตัวอักษรตั้งแต่ A ถึง Y เสมอ"),
     c('Write exactly what is printed: three lines, sum2, sum3 and Char with a capital C, each with the spaces around = and its value.',
       'เขียนให้ตรงกับที่พิมพ์ออกมา: สามบรรทัด คือ sum2 แล้ว sum3 และ Char ที่ขึ้นต้นด้วย C ตัวใหญ่ แต่ละบรรทัดมีช่องว่างรอบเครื่องหมาย = แล้วตามด้วยค่า'),
   ],
@@ -398,7 +398,7 @@ export const posn2565q9: TraceLesson = {
     did: c('You answered a question from the POSN camp 1 paper by hand, like the real test, then checked each time line 7 ran against the computer’s recorded trace.',
       'ตอบโจทย์จากข้อสอบ สอวน. ค่าย 1 ด้วยมือเหมือนสอบจริง แล้วตรวจทุกครั้งที่บรรทัด 7 ทำงานกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
     changed: c('Line 6 was checked for every x and every y, but line 7 ran only {rounds} times: for x = {first}, 3, …, {last}, each with y = 82, 41 and 0. sum went {sums}.',
-      'บรรทัด 6 ถูกตรวจทุกค่า x และทุกค่า y แต่บรรทัด 7 ทำงานแค่ {rounds} ครั้ง คือเมื่อ x = {first}, 3, …, {last} แต่ละค่าคู่กับ y = 82, 41 และ 0 sum เปลี่ยนเป็น {sums}'),
+      'บรรทัด 6 ถูกตรวจทุกค่า x และทุกค่า y แต่บรรทัด 7 ทำงานแค่ {rounds} ครั้ง คือเมื่อ x = {first}, 3, …, {last} แต่ละค่าคู่กับ y = 82, 41 และ 0 ส่วน sum เปลี่ยนเป็น {sums}'),
     bigIdea: c('With two loops and an && check, list what passes each side on its own, then pair them up instead of tracing every pass. And check the ends: x = 0 passes x%3 == 0, and y > -1 lets y = 0 in.',
       'เมื่อมีลูปสองชั้นและเงื่อนไข && ให้เขียนค่าที่ผ่านแต่ละฝั่งแยกกัน แล้วจับคู่ แทนการไล่ทุกรอบ และตรวจปลายทั้งสองด้าน: x = 0 ผ่าน x%3 == 0 และ y > -1 ยอมให้ y = 0 ผ่าน'),
     tryAtHome: c('On paper, change y > -1 to y > 0 and work out the new sum without tracing every pass: which pairs are gone? Ask someone at home to check it with you.',
@@ -499,7 +499,7 @@ export const posn2565q3: TraceLesson = {
     prompt: c("x is {x} and the loop on line 9 has counted y down to {y}, so x>y and line 12 runs: ch3 = ch1+(y%25). ch3 is '{before}' right now. What will ch3 be?",
       "ตอนนี้ x เป็น {x} และลูปบรรทัด 9 นับ y ลงมาจนเป็น {y} แล้ว x>y จึงเป็นจริง บรรทัด 12 ทำงาน: ch3 = ch1+(y%25) ตอนนี้ ch3 เป็น '{before}' แล้ว ch3 จะเป็นอะไร?"),
     why: c("ch1 is 'A' and y%25 is {y}, so ch3 = 'A'+1. Every pass of x ends with y = 1, and from x = 2 on x is bigger than 1, so every pass of x leaves ch3 at this letter: it is the first letter of every line that line 16 prints.",
-      "ch1 คือ 'A' และ y%25 เป็น {y} ch3 จึงเป็น 'A'+1 การวนของ x ทุกครั้งจบที่ y = 1 และตั้งแต่ x = 2 เป็นต้นไป x มากกว่า 1 เสมอ การวนของ x ทุกครั้งจึงทิ้ง ch3 ไว้ที่ตัวอักษรนี้ ซึ่งเป็นตัวแรกของทุกบรรทัดที่บรรทัด 16 พิมพ์"),
+      "ch1 คือ 'A' และ y%25 เป็น {y} ค่าของ ch3 จึงเป็น 'A'+1 การวนของ x ทุกครั้งจบที่ y = 1 และตั้งแต่ x = 2 เป็นต้นไป x มากกว่า 1 เสมอ การวนของ x ทุกครั้งจึงทิ้ง ch3 ไว้ที่ตัวอักษรนี้ ซึ่งเป็นตัวแรกของทุกบรรทัดที่บรรทัด 16 พิมพ์"),
     notYet: c("Not yet. ch1 is 'A', and y%25 is {y}.", "ยังไม่ใช่ ch1 คือ 'A' และ y%25 เป็น {y}"),
   }],
   hints: [
@@ -511,7 +511,7 @@ export const posn2565q3: TraceLesson = {
   // U … Z and 'B' are pinned to the trace in lessons.test.ts; {first} and {last} are the rows' x.
   worked: c(
     'Line 16 prints only when x+y is 50: x = {first} with y = 30, up to x = {last} with y = 25. In those passes x is not bigger than y, so line 14 has just set ch4 = ch2-(y%25); y%25 is 5, 4 … 0, so ch4 goes U, V, W, X, Y, Z. ch3 changes only when x>y: every pass of x ends with y = 1, where line 12 sets ch3 = ch1+1, \'B\', so every line that line 16 prints starts with B. After the loops, line 20 prints ch3 and ch4 once more: the last pass left them at \'B\' and \'Z\'.',
-    'บรรทัด 16 พิมพ์เฉพาะเมื่อ x+y เป็น 50 คือ x = {first} กับ y = 30 ไปจนถึง x = {last} กับ y = 25 ในการวนเหล่านั้น x ไม่มากกว่า y บรรทัด 14 จึงเพิ่งกำหนด ch4 = ch2-(y%25) โดย y%25 เป็น 5, 4 … 0 ch4 จึงเป็น U, V, W, X, Y, Z ตามลำดับ ส่วน ch3 เปลี่ยนเฉพาะเมื่อ x>y การวนของ x ทุกครั้งจบที่ y = 1 ซึ่งบรรทัด 12 กำหนด ch3 = ch1+1 คือ \'B\' ทุกบรรทัดที่บรรทัด 16 พิมพ์จึงขึ้นต้นด้วย B หลังจบลูป บรรทัด 20 พิมพ์ ch3 และ ch4 อีกครั้ง โดยการวนครั้งสุดท้ายทิ้งค่าไว้เป็น \'B\' และ \'Z\'',
+    'บรรทัด 16 พิมพ์เฉพาะเมื่อ x+y เป็น 50 คือ x = {first} กับ y = 30 ไปจนถึง x = {last} กับ y = 25 ในการวนเหล่านั้น x ไม่มากกว่า y บรรทัด 14 จึงเพิ่งกำหนด ch4 = ch2-(y%25) โดย y%25 เป็น 5, 4 … 0 ค่าของ ch4 จึงเป็น U, V, W, X, Y, Z ตามลำดับ ส่วน ch3 เปลี่ยนเฉพาะเมื่อ x>y การวนของ x ทุกครั้งจบที่ y = 1 ซึ่งบรรทัด 12 กำหนด ch3 = ch1+1 คือ \'B\' ทุกบรรทัดที่บรรทัด 16 พิมพ์จึงขึ้นต้นด้วย B หลังจบลูป บรรทัด 20 พิมพ์ ch3 และ ch4 อีกครั้ง โดยการวนครั้งสุดท้ายทิ้งค่าไว้เป็น \'B\' และ \'Z\'',
   ),
   habits: [
     c('Globals start before main: char ch3,ch4; hold char 0 (no letter) until a line sets them.', 'ตัวแปรนอก main มีค่าก่อน main ทำงาน: char ch3,ch4; เป็นอักขระ 0 (ไม่มีตัวอักษร) จนกว่าจะมีบรรทัดที่กำหนดค่าให้'),

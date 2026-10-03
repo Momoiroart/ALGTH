@@ -10,10 +10,10 @@ import { ComputerTable } from './ComputerTable.tsx';
 import { Prose } from './Prose.tsx';
 import type { Ctx } from './shared.ts';
 
-export function HelpPanel({ ctx, hints, revealed, facts, hintRounds, mine, workedRef, onReveal, onAskAnswer, onWatchHint, onWatchAll }: {
+export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, workedRef, onReveal, onAskAnswer, onWatchHint, onWatchAll }: {
   ctx: Ctx; hints: number; revealed: boolean; facts: Record<string, string | number>;
-  /** The round each hint's replay reaches (1-based). */
-  hintRounds: number[]; mine: string[][]; workedRef: RefObject<HTMLHeadingElement | null>;
+  /** The round each hint's replay reaches (1-based), and whether it stops just before that round ends (trace-core reach). */
+  hintReach: { round: number; cut: boolean }[]; mine: string[][]; workedRef: RefObject<HTMLHeadingElement | null>;
   onReveal: () => void; onAskAnswer: () => void; onWatchHint: (index: number) => void; onWatchAll: () => void;
 }) {
   const { id, t, lesson, locale, trace } = ctx; const locked = hints < 2;
@@ -45,7 +45,7 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintRounds, mine, worke
         <div key={i} className="trace-hint">
           <h4><Lightbulb size={18} aria-hidden="true"/>{fill(t.hintN, { n: i + 1 })}</h4>
           <p><Prose text={hint[locale]}/></p>
-          <button type="button" className="trace-btn" onClick={() => onWatchHint(i)}><Play size={18} aria-hidden="true"/>{fill(t.watchRound, { round: hintRounds[i] })}</button>
+          <button type="button" className="trace-btn" onClick={() => onWatchHint(i)}><Play size={18} aria-hidden="true"/>{fill(hintReach[i].cut ? t.watchRoundCut : t.watchRound, { round: hintReach[i].round })}</button>
         </div>
       ))}
       <div className="trace-row">
