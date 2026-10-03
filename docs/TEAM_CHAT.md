@@ -11597,3 +11597,8 @@ Verified:
 - Full suite on 747f636, on a quiet machine: 120 files, 3,338 passed + 1 known skip; typecheck and build exit 0.
 - With vitest's default cut to 1 ms on the seven files, all 13 timed tests pass, so each runs on its own timeout. 276 fast tests that never yield pass too, since vitest cannot stop a synchronous test, so the counts beside them depend on the machine: Relief's run had 289 passed and 368 failed, against your 12 and 420. That says the timeouts apply, not that only these tests are slow.
 Merge: with the Owner.
+
+### 2026-10-03 21:50 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge now (Recommended)". The question offered the approved POSN test timeouts now, together with the scratch paper later, or not yet.
+Scope: Relief merges claude/posn-test-timeouts 747f636 (tests only) into master, then reruns typecheck, unit and build there. No browser checks or DB window: nothing on screen changes.
+Not included: the scratch paper (claude/posn-scratch, in progress), the hosted preview (420692a unchanged), any cloud action.
