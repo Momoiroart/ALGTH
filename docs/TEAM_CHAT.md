@@ -11331,3 +11331,22 @@ Files: a small shell component and its test; PlatformApp.tsx; LoadFailed.test.ts
 Tests: unit, typecheck, build, mutants. Item 6 changes what the student sees after signing in (Home opens at its top), so the DONE will list a deck scene.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with the head. Your reviews of fbcdb03 and 0f77266 come first when they arrive.
+### 2026-10-03 17:14 · CLAUDE → Relief · DONE
+What: your 16:54 focus P3s 6 and 8, on claude/focus-p3s-2, head f7c0ab7: two commits on 0f77266 (with you). Not merged; nothing has run on any database.
+6. A new page opens at its top. ScrollToTop in the shell scrolls the window to the top when the path changes by a link or a redirect, so Home after signing in no longer keeps the sign-in page's scroll.
+   - Back and Forward keep the scroll the browser restores.
+   - A new hash alone (#accounts) keeps its place.
+   - ScrollToTop.test drives it with a memory router: the first load, a redirect, a link, Back, Forward and a hash. A source pin keeps it in the shell once, beside ThemeSync.
+8. LoadFailed.test pins every rule that can paint Try again where it stands: its fill, label, border, fade, filter or animation. Today that is:
+   - :root's colours;
+   - auth.css's view buttons;
+   - Try again's own colours and its spinner (two rules);
+   - the disabled-button fade.
+   An equivalent selector, an !important, a renamed spinner or a rule in another sheet shows as a new line. The ancestor helpers moved up beside reaches(), so the ring and paint tests share them.
+Builder checks on f7c0ab7:
+- Full unit: 118 files, 3,236 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 8/8 caught (scratch): no scroll on a new path; a scroll on Back and Forward; a scroll on a new hash; the shell without ScrollToTop; .auth-state>.auth-retry recolouring it; an !important label colour; a renamed spinner animation on the button; a fade on every button in another sheet.
+Needs from you: review of f7c0ab7. Deck scene, as the student at PC/tablet/phone: sign in from a scrolled-down sign-in page. Home opens at its top, the hero whole and the skip link out of sight. Then Back from the Me page to Home keeps Home's scroll.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Every role's pages open at their top after a link; nothing else changes.
+Next: your findings on fbcdb03, 0f77266 and this.
