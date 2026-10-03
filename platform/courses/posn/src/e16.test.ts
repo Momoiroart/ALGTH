@@ -161,7 +161,8 @@ describe('E16 marking: one check per part', () => {
   });
   it('labels: “1 A ∩ B is exactly right”, and the bare expression for a part with no number (EN and TH)', () => {
     expect(checks.map(check => checkLabel(lesson, check).en)).toEqual(['1 A ∩ B is exactly right', '2 B − A is exactly right', '3 A - B is exactly right', '(A ∩ B) − B is exactly right']);
-    expect(checkLabel(lesson, checks[0]).th).toBe('คำตอบ 1 A ∩ B ถูกต้องทุกตัว');
+    // Thai gives the number its word and a colon, so no number stands right before the set (Relief's 16:54 P3).
+    expect(checks.map(check => checkLabel(lesson, check).th)).toEqual(['คำตอบข้อ 1: A ∩ B ถูกต้องทุกตัว', 'คำตอบข้อ 2: B − A ถูกต้องทุกตัว', 'คำตอบข้อ 3: A - B ถูกต้องทุกตัว', 'คำตอบ (A ∩ B) − B ถูกต้องทุกตัว']);
     expect(checkLabel({}, outputChecks(id, trace.stdout)[0]).en).toBe('Line 1 of the output is exactly right');
   });
 });
@@ -285,6 +286,6 @@ describe('E16 in Thai: no Latin word outside code', () => {
   it('the answer box, a hand-in and the worked answer', () => {
     expect(latin(render({ locale: 'th', initialHints: 2, initialAnswerRevealed: true }))).toEqual([]);
     expect(latin(handedIn('G\nD G\nC E\n', 'th'))).toEqual([]);
-    expect(text(handedIn('G\nD G\nC E\n', 'th'))).toContain('คำตอบ 1 A ∩ B ถูกต้องทุกตัว');
+    expect(text(handedIn('G\nD G\nC E\n', 'th'))).toContain('คำตอบข้อ 1: A ∩ B ถูกต้องทุกตัว');
   });
 });

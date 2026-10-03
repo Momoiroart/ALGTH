@@ -225,6 +225,15 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
   it('an exact-spacing lesson’s rows stand under their step as the worked answer shows them: one per line in the code font, a · for each space, EN and TH (Relief’s 13:20 P3)', () => {
     const exact = done.filter(({ raw }) => !raw.answer && raw.spacing === 'exact');
     expect(exact.map(({ raw }) => raw.id)).toEqual(['posn-2563-q3']);
+    // The rows scroll inside their own block: the card, the list and its steps may shrink, or the rows widen the card past
+    // its column on a phone (Relief's 16:54 P2, measured at 375 and 390 px).
+    expect(readFileSync(new URL('./trace.css', import.meta.url), 'utf8')).toContain('.trace-hint,.trace-math,.trace-math>li{min-width:0}');
+    // One {screen} per step, and only in a lesson with printed rows: the block shows them all, and a second marker would
+    // be dropped (Relief's 16:54 P3).
+    for (const { raw, original } of all) for (const hint of raw.hints) for (const step of hint.math ?? []) for (const locale of ['en', 'th'] as const) {
+      const markers = step[locale].split('{screen}').length - 1;
+      if (markers) expect([markers, raw.spacing === 'exact' && !raw.answer && lines(original.stdout, 'exact').length > 1], `${raw.id} ${locale}`).toEqual([1, true]);
+    }
     for (const { raw, original } of exact) for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: raw, locale, trace: original, initialHints: 2 }));
       const rows = lines(original.stdout, 'exact').map(line => line.replace(/ /g, '·'));
@@ -372,8 +381,8 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     // keeps() models the stylesheets by hand, so the white-space rules it models are pinned: trace.css's own, and none
     // elsewhere on code or li but two scoped to other views (the robotics guide's code, the home ticker's li). A new rule
     // on the code chips (<code translate lang dir>) or the steps' li fails here first: one could show 2560 Q9's "T  R"
-    // in a Thai chip as "T R" (Relief's 13:20 P3).
-    const spaces = stylesheetRules().filter(({ body }) => /(?:^|;)\s*white-space\s*:/i.test(body));
+    // in a Thai chip as "T R" (Relief's 13:20 P3). The longhand white-space-collapse counts too (Relief's 16:54 P3).
+    const spaces = stylesheetRules().filter(({ body }) => /(?:^|;)\s*white-space(?:-collapse)?\s*:/i.test(body));
     expect(spaces.filter(({ file }) => file === 'courses/posn/src/trace.css').map(({ selector }) => selector)).toEqual([
       '.trace-sr,.trace-skip:not(:focus)', '.trace-code-lines', '.trace-echo.trace-echo-parts,.trace-output.trace-worked-parts', '.trace-preview code',
       '.trace-worked>p,.trace-say p,.trace-math li', '.trace-output,.trace-echo', '.trace-screen', '.trace-ctl-label',
@@ -396,7 +405,8 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     // A browser collapses the spaces of a plain paragraph, which showed 2566m Q6's 13  80 as the known wrong 13 80.
     expect([shown('<p>printf prints 13  80.</p>'), shown('<ol class="trace-math"><li>printf prints 13  80.</li></ol>')].map(text => text.trim()))
       .toEqual(['printf prints 13 80.', 'printf prints 13  80.']);
-  });
+    // 74 pages: about half a second alone, but it once ran past the 5 s default beside a browser run (Relief's 16:54 P3).
+  }, 20_000);
   it('the page shows each hint’s steps as a numbered list under its sentence, named for a screen reader', () => {
     for (const { raw, original } of done.slice(0, 4)) for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: raw, locale, trace: original, initialHints: 2 }));

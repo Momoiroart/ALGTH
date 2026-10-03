@@ -8,7 +8,8 @@ import { thaiPieces, withoutLearner, type Piece } from './components/Prose.tsx';
 import { columnName, copyFor } from './components/shared.ts';
 import { traceLessons } from './lessons.ts';
 import { narrate } from './narrate.ts';
-import { answerFacts } from './sets.ts';
+import { answerChecks, answerFacts } from './sets.ts';
+import { checkLabel } from './TracePlayground.tsx';
 import { deriveRounds, fill, isCharVar, lessonLines, lines, literal, quoteIf, show, states, traceFacts } from './trace-core.ts';
 import type { Copy } from './types.ts';
 
@@ -56,6 +57,10 @@ export function codeProblems(text: string, code: readonly string[], printed: rea
     let prose = ''; for (let j = i + 1; j < pieces.length && !pieces[j].code; j++) prose += pieces[j].text;
     if (piece.text.includes('=') && (OPERATOR_AFTER.test(prose) || (/\d$/.test(piece.text) && MORE_NUMBERS.test(prose)))) { out.push(`splits before Thai or a list «${piece.text}|${prose.slice(0, 8)}»`); return; }
     if (/, *$/.test(before) && PULLED.test(piece.text)) { out.push(`pulls a list's value into «${piece.text}»`); return; }
+    // A number right before the chip, with at most a bracket between ("แถวที่ 1 ('A' + 1 + 2 = 'D')", "4.1 A ∩ B"): Thai has
+    // no word spaces, so the number reads as part of the code (Relief's 08:28 and 16:54 P3s). A paper's file after its year
+    // ("2560 (theory2560.pdf") is a name, not code.
+    if (/(?:^|[^\d.])\d+(?:\.\d+)? +\(?$/.test(before) && !/^\(?[\w-]+\.pdf\b/.test(piece.text)) { out.push(`a number before «${before.slice(-6)}|${piece.text}»`); return; }
     if (code.some(line => line.includes(piece.text))) return;
     // Spaces inside a string literal ("%d %d ") are part of it.
     const tokens = piece.text.replace(/"[^"]*"/g, '""').split(/ +/);
@@ -93,6 +98,11 @@ describe('the check itself', () => {
     // The rewordings keep each equation whole, and a list of expressions stays.
     expect(kinds('ดังนั้น y = 2 × n โดย n คือจำนวนรอบ และ A ทีละแถว: 1 2 3 4 / 2 3 4 5 และ x = 6, 9, …, 24 จึงได้ A = {H, K, N}')).toEqual([]);
     expect(kinds('แล้ว y = 2 × x, 2 × x − 1, …, 1 รวม 2 × x รอบย่อย')).toEqual([]);
+  });
+  it('flags a number right before a chip, a bracket between or not, but not a paper’s file after its year (Relief’s 16:54 P3)', () => {
+    const kinds = (text: string) => codeProblems(text, code, []).map(problem => problem.split(' «')[0]);
+    for (const text of ["D เป็นตัวที่สามของแถวที่ 1 ('A' + 1 + 2 = 'D')", 'คำตอบ 4.1 A ∩ B ถูกต้องทุกตัว', 'แถวที่ 1 (y = 0)']) expect(kinds(text), text).toEqual(['a number before']);
+    for (const text of ["D เป็นตัวที่สามของแถวที่ 1 (เพราะ 'A' + 1 + 2 = 'D')", 'คำตอบข้อ 4.1: A ∩ B ถูกต้องทุกตัว', 'สอวน. 2560 (theory2560.pdf · หน้า 2)']) expect(kinds(text), text).toEqual([]);
   });
   it('keeps a bracketed negative number in its equation: sum = 0 + (-1) = -1 (Relief’s 13:20 P3, 2566e Q6’s line 5)', () => {
     expect(thaiPieces('บรรทัด 5 ทำให้ sum = 0 + (-1) = -1 แล้ว').filter(piece => piece.code).map(piece => piece.text)).toEqual(['sum = 0 + (-1) = -1']);
@@ -133,6 +143,8 @@ for (const lesson of traceLessons) {
   // a block of their own, so only the text around them is prose (Relief's 13:20 P3).
   lesson.hints.forEach((hint, i) => (hint.math ?? []).forEach((step, k) => step.th.split('{screen}').forEach(part => add(`hint ${i + 1} step ${k + 1}`, fill(part, facts)))));
   withFacts('worked', lesson.worked);
+  // The result card's check labels ("คำตอบข้อ 4.1: A ∩ B ถูกต้องทุกตัว"; Relief's 16:54 P3).
+  answerChecks(lesson, trace).forEach((check, i) => add(`check ${i + 1}`, checkLabel(lesson, check).th));
   lesson.habits.forEach((habit, i) => withFacts(`habit ${i + 1}`, habit));
   for (const [key, copy] of Object.entries(lesson.recap)) withFacts(`recap.${key}`, copy);
   lesson.quiz.forEach((stop, i) => {
