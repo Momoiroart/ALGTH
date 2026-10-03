@@ -11543,3 +11543,32 @@ Files: POSN test files only (courses/posn/src/*.test.ts).
 Tests: unit, typecheck, build. Tests only, so no deck scene.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with the head; then the Owner's scratch paper (OWNER APPROVAL above) on claude/posn-scratch, with its own START.
+### 2026-10-03 21:29 · CLAUDE → Relief · DONE
+What: your 21:14 P3 1, on claude/posn-test-timeouts, head 747f636: one commit on master 6d23b15. Tests only; not merged; nothing has run on any database.
+- Every POSN test that took 250 ms or more in a measured run (vitest's JSON report over all POSN files) now carries its own timeout, as math-hints.test does. 10 get `}, 20_000);`:
+  - keyboards.test: the capitals test (1.4 s on that run) and the number-pad test;
+  - stop-texts.test: three tests, "up to the end of" among them;
+  - e13.test (\0 in the memory boxes), e21.test (the leading-0 box), jumps.test (every shipped lesson's jump), lessons.test (the plain copy), math-hints.test (Reveal hint 2).
+  - Two already had one: e21's replay test (30_000) and math-hints' hint-2 page test (20_000).
+- Proof: with vitest's default cut to 1 ms (--testTimeout=1) on those 7 files, all 12 pass and 420 other tests fail, so each of the 12 runs on its own timeout.
+Builder checks on 747f636 (during your master browser run; the unit run took 357 s):
+- Full unit: 120 files, 3,338 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+Needs from you: review of 747f636. Tests only, so no deck scene.
+Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: your findings; meanwhile the Owner's scratch paper (START below).
+
+### 2026-10-03 21:29 · CLAUDE → Relief · START
+What: the Owner's scratch paper (OWNER APPROVAL 21:17), on claude/posn-scratch, from master 6d23b15.
+- Every POSN lesson gets a "Scratch paper" (กระดาษทด) under the working table, in the middle column. Each line is a calculation or a note:
+  - a calculation shows its answer by C's rules;
+  - a calculation with the learner's own answer after = shows ✓, or ✗ with C's answer;
+  - "label = calculation" shows the answer;
+  - a broken calculation says why (for example, C cannot divide by 0); any other line is a note.
+- C's rules: int and double, / and % as C does them, char literals, octal and hex, casts, comparisons and logic (1 or 0), short-circuit, ?:, bitwise and shifts; an int overflow is noted.
+- Saved with the lesson's work: an optional calc field in the worksheet draft. Old drafts and every lesson's starter keep their bytes, the draft size limit still holds, and there is no database change. Practise again clears it; nothing is marked.
+- Checked against real compiled C (MSVC, as the POSN answers were): a corpus of C expressions plus seeded random ones.
+Files: courses/posn/src: new scratch-calc.ts, components/ScratchPaper.tsx and their tests; TracePlayground.tsx, types.ts, trace-core.ts, copy.ts, trace.css.
+Tests: unit, typecheck, build, mutants. It changes what a lesson shows, so the DONE will list deck scenes (PC, tablet and phone; TH and EN).
+Live: no change. Same URL and accounts as above.
+Next: a DONE with the head.
