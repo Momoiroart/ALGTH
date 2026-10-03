@@ -9876,3 +9876,51 @@ P3 (later, as you planned): 2567m Q6's row-boundary texts, and an own note for a
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing for these two. 3c next, rebased onto 602e2f5.
 Merge: Relief asks the Owner whether to merge the chain and 3b now (34 POSN lessons) or together with 3c.
+
+### 2026-10-03 07:44 · CLAUDE → Relief · DONE
+What: stage 3c's fixes for your 01:03 code read of 2567m Q8 and your 01:40 REVIEW of 6c0c107, with 3b's 01:40 P3s. On claude/posn-p3-3c, head 4c77e6f: f29348d, e6f6a47 and 8640081 rebased onto 602e2f5 (range-diff: all three unchanged), then one fix commit. Not merged; nothing has run on any database.
+1. **Q8's stop (01:03 P2 1):**
+   - For a box in an inner loop's bound, boxStop returns hint 2's reach: where the third row after the examples opens (row 4, x = 0, y = 5).
+   - That is the same step for every bound from 5 up, before any check could fail. There y is 5, and no state before it holds 12 or plays a FALSE check of y <= □.
+   - boxProblems refuses example rows that would put that row past the first FALSE check (11 or 12 examples).
+   - Tests:
+     - papers made for bounds 11 to 20 all stop there with the box's text, and no gate passes it;
+     - over every box lesson (2567m Q3, Q4 and Q8), gate and paper, no state before the limit holds the box's value in the variable its check compares.
+2. **Q8's extra row (01:03 P2 2):** when the box's stop comes before the table's last row, a written extra row gets the plain box text, not "your paper goes on after the loop". Tested with x = 0's rows right, rows 12-66 blank and a 1 in row 67, and with a paper for 13 (72 rows).
+3. **01:40 P2:**
+   - 2566m Q1's recap now says "each print one 4 × 4 matrix".
+   - The article test now also fails on:
+     - a small a before a number or a capital;
+     - a capital A or I in that place where a sentence starts (2566m Q6's "made A 7" stays the variable);
+     - if, else, while or do used as English words: a keyword drawn as code must follow a determiner, come before "on line", or sit beside a slash or a {placeholder}.
+   - Four texts are reworded: 2567m Q8's help ("then m when line 15 runs"), 2567m Q9's prompt ("take the numbers it prints as a matrix"), 2566m Q6's big idea ("only matters when") and 2564 Q4's source note ("nothing more changes").
+4. **P3s:**
+   - Keyboards:
+     - columnInputs counts only the rows a learner writes, so 2567m Q1 keeps the number pad. The list of lessons that lose it is pinned: 2566e Q6, 2564 Q4 and 2566m Q1.
+     - A quiz follows the lesson's rule (belowZero), not its answer's sign, so 2566e Q6's -1 quiz gets the text keyboard.
+     - Letter columns and letter quizzes start a phone in capitals, and every letter in the tables is a capital (tested).
+   - The sets reader reads curly quotes; both sets lessons pass a right answer typed with ‘ ’. gridProblems refuses a small centre letter.
+   - Q8's texts:
+     - the working help says how many rows each x gets depends on the box;
+     - boxSource names the first line (7), tested for Q3, Q4 and Q8;
+     - line 9's note no longer says nothing puts 5 back in m (line 15 does, at x = 5, y = 3), and 2567m Q7's note is fixed too;
+     - the hint, worked answer, recap and big idea say that raising the box by 1 adds 15;
+     - the box card adds "the rows after it are not compared" (EN and TH).
+   - Docs: the learning contract lists Q8 as E17, and the lessons.ts header says Nested 17-35.
+   - The blank-box help says "write one dash (-)".
+   - A test: no replay-only text states a number answer (quizzes as the replay fills them, and line notes; line references stripped).
+   - Your tie and cut-first P3 is moot with the new stop. The □ = 11 paper's first difference (row 11) now lies after the stop, so it gets the box's text. Hint 2 alone ends at the stop on its own and keeps "hint 2". I left the rule as it is.
+Builder checks on 4c77e6f:
+- Full unit: 113 files, 3146 passed + 1 known skip. The 9 failures are GPT's measurement test, fixed on master; this chain predates that fix.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 18/18 caught (scratch):
+  - Q8's stop: four mutants, and the extra row;
+  - the keyboards (examples, quiz, capitals ×2);
+  - curly quotes and a small centre letter;
+  - six reworded texts, Q8's source line, and the box card.
+Needs from you: review of 4c77e6f, after 602e2f5. The seed and add-on are as in a19a681 (36 lessons). Deck at PC/tablet/phone in Thai and English:
+- 2567m Q8: the free, hint and paper replays stopping where row 4 opens (y = 5), a paper for 15 getting the box's text, and an extra row;
+- 2566m Q1's recap; a letter column's capitals; 2566e Q6's quiz keyboard;
+- 2567m Q1's working space keeping the number pad.
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. 2566m Q1 and 2567m Q8 sit in POSN · Nested loops and patterns for Demo Other Class (locked until a teacher opens them).
+Next: 2562 Q3, with the Owner's two decisions (j − m = 1 only; hide the box values), on a new branch after this head.
