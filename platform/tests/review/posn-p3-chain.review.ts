@@ -3,6 +3,8 @@ import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { posn2566mq3 as sumLesson, posn2566mq4 as setsLesson } from '../../courses/posn/src/lessons/theory2566m';
 import { posn2567mq3 as boxLesson, posn2567mq6 as twoFreeLesson } from '../../courses/posn/src/lessons/theory2567m';
 import { posn2561q5 as misprintLesson } from '../../courses/posn/src/lessons/theory2561';
+import { posn2566eq6 as loopsLesson } from '../../courses/posn/src/lessons/theory2566e';
+import { posn2565q3 as lastLineLesson } from '../../courses/posn/src/lessons/theory2565';
 import { expectedSets, setText } from '../../courses/posn/src/sets';
 import { deriveRounds, lessonLines } from '../../courses/posn/src/trace-core';
 import { boxed } from '../../courses/posn/src/box';
@@ -12,14 +14,14 @@ import { freshLearner } from '../support/learner';
 import { seedPassword } from '../support/local-db';
 import { capture } from './support';
 
-// Owner review pack: POSN P3.1 player changes up to stage 3a with Relief's 22:29 fixes (Claude's claude/posn-p3 0c6235d,
+// Owner review pack: POSN P3.1 player changes up to stage 3a with Relief's 22:29 and 23:52 fixes (Claude's claude/posn-p3 74bcbfa,
 // Relief's review), for the Owner's look: E16 sets answers (2566m Q4), E17 a box in the code (2567m Q3), including where
 // the paper replay stops for a box, and E18 a declared misprint (2561 Q5). PC
 // 1440, tablet 834 and phone 390, in English and Thai. The local demo has stage 1 only, so the course map and these
 // lessons' rows come from fixtures/posn-p3-chain-student-reads.json: what a preview student reads after content.sql
 // (420692a), P2's add-on (681cf0a), this chain's add-on (51da273) and a rerun of preview-learning.sql, made by Relief on
-// a scratch database (row-level security as the student), progress empty. 0c6235d changes neither the seed nor the
-// add-on, so the reads are the same. The lessons are this commit's bundle, and
+// a scratch database (row-level security as the student), progress empty. 0c6235d and 74bcbfa change neither the
+// seed nor the add-on, so the reads are the same. The lessons are this commit's bundle, and
 // the sets typed are computed from the compiled run. Sign-in is live, as a fresh synthetic learner removed after each
 // test; every lesson write (draft, note, prediction, run, completion) is answered in the browser, so nothing is stored.
 // Run in a DB window only: REVIEW_TOPIC=posn-p3-chain PW_PORT=<free port> pnpm review posn-p3-chain.review
@@ -82,15 +84,24 @@ async function fillRows(page: Page, lesson: TraceLesson, rows: string[][]) {
   }
 }
 /** In an open replay, go to its pause; a quiz stop on the way is answered with "Show me". */
-async function toPause(page: Page, t: { quizShow: string; toPause: string }) {
+async function toPause(page: Page, t: { quizShow: string; toPause: string; end: string }) {
   const dialog = page.locator('dialog.trace-replay');
   for (let tries = 0; tries < 4 && !(await dialog.locator('.trace-pause').isVisible()); tries++) {
     if (await dialog.locator('.trace-quiz').isVisible()) await dialog.getByRole('button', { name: t.quizShow, exact: true }).click();
-    else await dialog.getByRole('button', { name: t.toPause, exact: true }).click();
+    else await dialog.getByRole('button', { name: t.toPause, exact: true }).or(dialog.getByRole('button', { name: t.end, exact: true })).first().click();
   }
   await expect(dialog.locator('.trace-pause')).toBeVisible();
   return dialog;
 }
+async function handInNow(page: Page) {
+  const button = page.locator('.trace-answer .trace-btn[data-primary]');
+  await button.click();
+  if (!(await page.locator('.trace-result').waitFor({ timeout: 1_500 }).then(() => true, () => false))) await button.click();
+  await expect(page.locator('.trace-result')).toBeVisible({ timeout: 15_000 });
+}
+/** A memory box's shown value in the replay (its dt is the variable's name). */
+const boxValue = (page: Page, name: string) =>
+  page.locator('dialog.trace-replay .trace-boxes > div').filter({ has: page.locator('dt', { hasText: new RegExp(`^${name}$`) }) }).locator('dd');
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 const shot = async (page: Page, info: TestInfo, locale: Locale, id: string, title: string, check: string) => {
   expect(await noSideScroll(page), `${id}: no sideways scroll`).toBe(true);
@@ -100,7 +111,7 @@ const shot = async (page: Page, info: TestInfo, locale: Locale, id: string, titl
 for (const locale of ['en', 'th'] as const) {
   const t = traceCopy[locale];
   test(`${locale} P3.1 player changes: sets, a box in the code, a declared misprint`, async ({ page }, info) => {
-    test.setTimeout(300_000);
+    test.setTimeout(420_000);
     const made = freshLearner(70 + (locale === 'en' ? 0 : 3) + devices.indexOf(info.project.name));
     cleanups.push(made.remove);
     await serve(page);
@@ -161,9 +172,11 @@ for (const locale of ['en', 'th'] as const) {
     await page.getByRole('button', { name: t.diffUnlock }).click();
     const diff = page.locator('.trace-diff');
     await expect(diff).toContainText(t.diffBox);
+    await expect(diff.getByRole('heading', { level: 4 })).toHaveText(t.diffTitleBox);
+    await expect(diff).toContainText(t.pauseRuleBox);
     await diff.scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '06-box-difference', '2567m Q3: where the paper first differs, for a box',
-      `Location: /learn/lesson/${row(boxLesson).id} after typing the ${boxRows.length - 1} rows with the program's values, answering 47 (one too few) and "Hand in", then "${t.diffUnlock}". Inspect: the difference. Expected: "${t.diffBox}" It names no row, no check and no value.`);
+    await shot(page, info, locale, '06-box-difference', '2567m Q3: where the replay stops, for a box',
+      `Location: /learn/lesson/${row(boxLesson).id} after typing the ${boxRows.length - 1} rows with the program's values, answering 47 (one too few) and "Hand in", then "${t.diffUnlock}". Inspect: the card. Expected: the heading "${t.diffTitleBox}" (not "first differs"), "${t.diffBox}" and the rule "${t.pauseRuleBox}" It names no row, no check and no value.`);
     await page.getByRole('button', { name: t.watchToThere }).click();
     const dialog = page.locator('dialog.trace-replay');
     await expect(dialog.locator('.trace-pause')).toHaveText(t.pausedBox);
@@ -193,9 +206,11 @@ for (const locale of ['en', 'th'] as const) {
     await page.locator('.trace-hint .trace-btn').first().click();
     const matchReplay = await toPause(page, t);
     await expect(matchReplay.locator('.trace-pause')).toHaveText(t.pausedMatch);
+    await expect(matchReplay.getByRole('button', { name: t.end, exact: true })).toBeVisible();
+    await expect(matchReplay.getByRole('button', { name: t.toPause, exact: true })).toHaveCount(0);
     await matchReplay.locator('.trace-say').scrollIntoViewIfNeeded();
     await shot(page, info, locale, '09-match-text', '2566m Q3: a right paper with a wrong answer',
-      `Location: /learn/lesson/${row(sumLesson).id} after typing every row with the program's values, answering 90 (not the sum) and "Hand in", then "${t.revealHint.replace('{n}', '1')}", hint 1's replay and "${t.toPause}". Inspect: the note under the narration. Expected: the replay has played to the end, and the note says "${t.pausedMatch}"; the result card offers no "first differs" (there is none).`);
+      `Location: /learn/lesson/${row(sumLesson).id} after typing every row with the program's values, answering 90 (not the sum) and "Hand in", then "${t.revealHint.replace('{n}', '1')}", hint 1's replay and "${t.end}". Inspect: the note under the narration and the jump button. Expected: the replay has played to the end, the note says "${t.pausedMatch}", and the jump button reads "${t.end}" (not "${t.toPause}"); the result card offers no "first differs" (there is none).`);
     await matchReplay.getByRole('button', { name: t.close, exact: true }).click();
 
     // 10. Two free example rows (2567m Q6): the button names both, and the free replay pauses after row 2.
@@ -207,9 +222,63 @@ for (const locale of ['en', 'th'] as const) {
     // The lesson's own words for two example rows (its copy), else the player's.
     const freePause = twoFreeLesson.copy?.pausedExample?.[locale] ?? t.pausedExample;
     await expect(freeReplay.locator('.trace-pause')).toHaveText(freePause);
+    await expect(boxValue(page, 'ch1')).toContainText('D');
     await freeReplay.locator('.trace-say').scrollIntoViewIfNeeded();
     await shot(page, info, locale, '10-two-free-rows', '2567m Q6: the free replay of rows 1 and 2',
-      `Location: /learn/lesson/${row(twoFreeLesson).id}, "${freeLabel}" in the working space, then "${t.toPause}" (a quiz on the way answered with "${t.quizShow}"). Inspect: the status line, the computer's table and the note. Expected: paused at the end of row 2 (x = 5), with "${freePause}"; nothing of row 3 is shown.`);
+      `Location: /learn/lesson/${row(twoFreeLesson).id}, "${freeLabel}" in the working space, then "${t.toPause}" (a quiz on the way answered with "${t.quizShow}"). Inspect: the status line, the ch1 box, the computer's table and the note. Expected: paused after row 2 (x = 5) and before line 17 makes row 3's letter: the ch1 box shows D, row 2's letter, never row 3's E; "${freePause}".`);
     await freeReplay.getByRole('button', { name: t.close, exact: true }).click();
+
+    // 11. 2567m Q6 with x filled and the letters left blank: the paper replay stops where row 3's letter is made
+    // (before line 17), so no box holds a letter the paper lacks.
+    await open(page, twoFreeLesson, locale);
+    const xOnly = programRows(twoFreeLesson).map(cells => cells.map((cell, c) => (twoFreeLesson.table.columns[c].at === 'out' ? '' : cell)));
+    await fillRows(page, twoFreeLesson, xOnly);
+    await page.locator(`#${twoFreeLesson.id}-answer`).fill('{A}');
+    await handInNow(page);
+    await page.getByRole('button', { name: t.diffUnlock }).click();
+    await page.getByRole('button', { name: t.watchToThere }).click();
+    const blankStop = page.locator('dialog.trace-replay');
+    // Hint 1's own replay runs through row 3, past this stop, so the replay opens here without a pause note.
+    await expect(blankStop.locator('.trace-replay-status')).toContainText('13');
+    await expect(boxValue(page, 'ch1')).toContainText('D');
+    await blankStop.locator('.trace-boxes').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '11-blank-letters-stop', '2567m Q6: blank letters stop the replay before the letter is made',
+      `Location: /learn/lesson/${row(twoFreeLesson).id} after typing only x in every row (letters left blank), the answer {A} and "Hand in", then "${t.diffUnlock}" and "${t.watchToThere}". Inspect: the step and the ch1 box. Expected: the replay opens at step 13, before line 17 makes row 3's letter E: the ch1 box shows D (row 2's letter). Hint 1's own replay covers row 3, so the learner may play on from here; no pause note at this step.`);
+    await blankStop.getByRole('button', { name: t.close, exact: true }).click();
+
+    // 12. 2566e Q6 with every row right and a trap answer: the card names line 14, the printf whose text differs,
+    // though the replay stops earlier (before line 12).
+    await open(page, loopsLesson, locale);
+    await fillRows(page, loopsLesson, programRows(loopsLesson));
+    await page.locator(`#${loopsLesson.id}-answer`).fill('SUM = 207 SUM = 55');
+    await handInNow(page);
+    await page.getByRole('button', { name: t.diffUnlock }).click();
+    const lineCard = page.locator('.trace-diff');
+    await expect(lineCard).toContainText(locale === 'en' ? 'line 14' : 'บรรทัด 14');
+    await expect(lineCard).not.toContainText(locale === 'en' ? 'line 12' : 'บรรทัด 12');
+    await lineCard.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '12-trap-answer-line', '2566e Q6: a trap answer, and the card names line 14',
+      `Location: /learn/lesson/${row(loopsLesson).id} after typing every row with the program's values, the answer "SUM = 207 SUM = 55" and "Hand in", then "${t.diffUnlock}". Inspect: the card's text. Expected: it asks whether the answer is exactly what line 14 prints (line 14 is the printf), never line 12.`);
+
+    // 13. 2565 Q3 with every row and the first six lines right, and the last line wrong: the replay stops before the
+    // last x's later passes (before line 12 at y = 24), with the last row's B and Z, and the card names line 20.
+    await open(page, lastLineLesson, locale);
+    await fillRows(page, lastLineLesson, programRows(lastLineLesson));
+    const printed = traceOf(lastLineLesson).stdout.replace(/\r\n?/g, '\n').split('\n').filter((line, i, all) => line !== '' || i < all.length - 1);
+    const lastLine = printed.at(-1)!;
+    expect(lastLine.startsWith('Char = B')).toBe(true);
+    await page.locator(`#${lastLineLesson.id}-answer`).fill([...printed.slice(0, -1), lastLine.replace('Char = B', 'Char = Y')].join('\n'));
+    await handInNow(page);
+    await page.getByRole('button', { name: t.diffUnlock }).click();
+    await expect(page.locator('.trace-diff')).toContainText(locale === 'en' ? 'line 20' : 'บรรทัด 20');
+    await page.getByRole('button', { name: t.watchToThere }).click();
+    const lastStop = page.locator('dialog.trace-replay');
+    await expect(lastStop.locator('.trace-pause')).toHaveText(t.pausedPaper);
+    await expect(boxValue(page, 'ch3')).toContainText('B');
+    await expect(boxValue(page, 'ch4')).toContainText('Z');
+    await lastStop.locator('.trace-boxes').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '13-last-line-stop', '2565 Q3: a wrong last line stops before the last pass of x',
+      `Location: /learn/lesson/${row(lastLineLesson).id} after typing the rows, the first six lines right and the last as "Char = Y   Z", then "Hand in", "${t.diffUnlock}" (its card names line 20) and "${t.watchToThere}". Inspect: the step and the boxes. Expected: paused just after the last row, before line 12 runs for y = 24, with ch3 B and ch4 Z (the last row's letters); the replay does not play x = 25's remaining passes, and the note "${t.pausedPaper}".`);
+    await lastStop.getByRole('button', { name: t.close, exact: true }).click();
   });
 }
