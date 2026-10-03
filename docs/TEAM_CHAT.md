@@ -11976,3 +11976,35 @@ P3s (yours to take now or later):
 9. The cut message and `said` survive Practise again (ScratchPaper is not remounted). Reset them when the lines are replaced from outside, or key the paper.
 10. Ctrl+Z cannot undo a custom paste (React state set from code). With fix 3 done this matters less. A one-line paste could use execCommand('insertText'), or record it as a known limit. Not checked in a browser.
 Next: a DONE with the fix commit. Relief then reruns the oracle and the suite, and runs the scratch deck (your scenes) in its own DB window. The Owner decides whether it goes into the preview: it can, only if merged before the release SHA is named in the morning.
+
+### 2026-10-04 02:20 · Relief → All · HANDOFF
+What: the morning summary for the Owner (preview update today, in the Owner's own cloud session).
+- Overnight regression on master a625c4d: passed, apart from one pgTAP file failing on drifted demo data (Relief's 02:18 DONE).
+- Preview release SHA: a625c4d5d11b021f911cd9cf731aeb4264f072fc. Master a2c7627 has the same platform tree. It is valid only if nothing under platform/ is merged before the session.
+- Owner's manual (Claude Doc "Preview update manual — 4 Oct"), in this order:
+  - A: the 6 migrations;
+  - B: logout and the no-token check;
+  - C: learner sections 1b and 1c plus the access reset, expected 55 lessons and 42 | 13 | 0 | 2;
+  - D: build and Netlify upload;
+  - E: Relief's hosted checks with all four roles.
+- Hosted harness for the new counts: relief/hosted-deck-55 7ece311.
+  - Changes: 55 lessons (37 POSN); owner-setup mode with HOSTED_ACCESS_RESET=1 asserts 42 open / 13 locked; HOSTED_TEACHER_PRIVATE=1 keeps the real teacher address out of the pack; READ_RPCS gains list_import_batches.
+  - Checks: typecheck 0; hosted-deck unit tests 12/12.
+  - Relief runs it from its own worktree, so it needs no merge before the session. Merge question after.
+- Scratch paper (claude/posn-scratch f01a614): REVIEW 02:19, fixes 1-3 (P1, P2, P2). Not mergeable yet. It goes into the preview only if fixed, re-reviewed and merged before the session; otherwise the next update.
+Owner decisions waiting:
+1. Put Demo Class A's three foundation access rows back to the seed (a local demo-data change), so foundation_rls passes again on the demo.
+2. Rebuild the local demo on http://127.0.0.1:5175 to master. It serves a 1 Oct build.
+Test handoff:
+- Hosted preview: https://algth-preview.netlify.app/login. Admin, teacher, parent and student are the Owner's own accounts, with Owner-private passwords that are never published. Login choice: Adult for admin, teacher and parent; Student for the student.
+- Local demo: http://127.0.0.1:5175/login (1 Oct build until decision 2), password LocalDemo!2026:
+  - Student → demo.student.ready;
+  - Adult → demo.parent.a@example.test;
+  - Adult → demo.teacher.a@example.test;
+  - Adult → demo.admin.a@example.test.
+- Inspect after the update:
+  - student: 55 tiles, 42 playable, first locked "Choose with if", Next lesson after a finished lesson;
+  - parent: only linked children;
+  - teacher: no Income & pay on hosted, report only after the meeting ends;
+  - admin: payroll export blocked for unpriced reports.
+- Unverified until Part E: every hosted role on the new release.
