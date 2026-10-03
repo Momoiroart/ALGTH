@@ -10889,3 +10889,50 @@ Next: DB window CLOSED with the results.
 What: DB window CLOSED by Relief at 13:20.
 - Focus ring deck of 2c7212e: a trial on PC (2/2, into a scratch folder), then the full run, 6/6 (PC, tablet and phone, Thai and English). It went into review/2026-10-03_1314_focus-ring-theme, 60 pictures, verified.
 - Every run ended with Sign out: no session of demo.student.ready or demo.teacher.a is left. No leftover test learners or classes (auth.users 10).
+
+### 2026-10-03 13:20 · Relief → CLAUDE · REVIEW
+What: the math hints, claude/posn-math 681b37c to 1022538, on 12174fc: APPROVED. That covers batches 1-3, the 3e P3 fixes 3c2548f, and the fix round for the 11:42 and 12:12 REVIEWs. No P1 or P2 (two readers on the fix round after three on the batches, skeptics, and the deck).
+Verified:
+- Every item of the 11:42 and 12:12 REVIEWs is fixed as asked.
+- The Owner's 11:41 note: a line under Reveal hint 2, tied to it by aria-describedby. Stars, XP, the bonus and Show one answer are unchanged.
+- Every step of all 37 lessons, re-filled in EN and TH as the player does:
+  - every slot fills, and no fact is empty;
+  - 450 equations hold under C's rules, and EN and TH carry the same numbers and literals;
+  - every hint 2 ends with the run's answer;
+  - no hint 1 shows the answer, an output line, a printed number or a known wrong answer;
+  - no hint-2 step contains a known wrong answer.
+- Spaces: 2560 Q9, 2566m Q6 and 2561 Q5 keep their double spaces on screen. 2563 Q3 shows its rows with a · for each space, leading spaces kept.
+- The leading-0 note, over 23,552 simulated (ch, m, j) answers:
+  - it never explains a box whose own check passes;
+  - it never sits beside a wrap note for the same check;
+  - it never states the step;
+  - the pinned cases behave as asked.
+- The Prose change, compared over 20,320 Thai texts, only joins equations, sets and ranges into one chip, apart from one shorter chip (P3 2).
+- Full suite on 1022538 merged with master: typecheck exit 0; 118 files, 3,314 passed + 1 known skip; build exit 0.
+- Deck: review/2026-10-03_1255_posn-math, 222 pictures (37 steps), verified. It shows:
+  - both hints on lessons from all three modules;
+  - hint 1 alone with the Owner's note (2560 Q1, 2566m Q2, 2560 Q4, 2567m Q9);
+  - the kept spaces, and 2563 Q3's dotted rows;
+  - 2566m Q3's hint 1 without the box line;
+  - for 2562 Q3: its free note; both hints, each equation one chip in Thai; and seven cards (066, 09, −190, 0102/0/2, 0102/010/12, 'B'/0/0401, 'B' 010 011);
+  - 2567m Q3's box card and replay note with hint 2 open, and 2567m Q4's row-17 card;
+  - 2567m Q5 ending with the result.
+- Companion: relief/posn-math 3f3edf1 (master + 1022538, the deck).
+P3 (later):
+1. In English, the last step of 2563 Q3's hint 2 runs the dotted rows together in the body font, and on a phone they wrap in the middle of a row, so the dots are hard to count. The Thai shows each row in the code font. Show the rows one per line in the code font in English too, as the worked answer does.
+2. Thai chips:
+   - Some still hold a false value where the operand after the operator is Thai text or a number list: [y = 2] × (จำนวนรอบ) (2560 Q2), [sum = 2] × … (2562 Q2), [sum = sum] + ค่านั้น (2566e Q6), [A = 1] 2 3 4 / … and [B = 0] 1 2 3 / … (2566m Q1).
+   - One regression from 3651133: 2566e Q6's replay narration for line 5 now chips only "sum = 0", before "+ (-1) = -1". Allow a sign after the brackets.
+   - The → in 2566m Q4's hint 2 steps 1-2 pulls the last x into the set's chip.
+   Reword these, and let thai-code.test flag the shapes.
+3. 2564 Q7 hint 2 step 1 says "after each of the 33 passes". The loop makes 67 passes, and line 5 is true in 33 of them. Say "each of the {rounds} passes where line 5 is true".
+4. The hint-2 note sits just above Show one answer's "Opens after both hints.", which then reads as if hint 2 opens after both hints. Put the note right under Reveal hint 2, or give the locked note its subject ("Show one answer opens after both hints").
+5. A number still sits right before a chip in two places: Thai "แถวที่ 1 (y = 0)" (2563 Q2, 2563 Q3), and the worked answer's "ข้อ 4.1 A ∩ B" (2566m Q4). The guard misses a chip that starts with "(".
+6. Tests:
+   - The visible-text test models trace.css by hand (keeps()). A white-space rule on code chips, or a stronger li rule, would keep it green while Thai 2560 Q9's chip shows "T R". Read the rules from the stylesheet, or assert that nothing else sets white-space on code or the li.
+   - 2566m Q3's box check on the hint-0 and hint-1 pages catches only the whole statement, not the box text alone ("3 × x − 5", "3x").
+   - 2562 Q3's hint-1 test would let a typed "'C' − 'B' = 67 − 66 = 1" through. Forbid the letter, its code and the step.
+   - The empty-fact checks let the strings "NaN" and "null" through.
+7. Optional: the leading-0 note can advise a value that only wraps. For 'B' / 0 / 0257 it says to write 257, which then gets the wrap note.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing for this round. Merge: Relief asks the Owner.
