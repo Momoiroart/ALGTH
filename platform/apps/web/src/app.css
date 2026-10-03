@@ -502,7 +502,8 @@ main {
   position: fixed;
   top: -100px;
   left: 15px;
-  background: white;
+  background: var(--color-surface, #fff);
+  color: var(--color-ink, #25334b);
   padding: 14px;
   z-index: 100;
   border: 2px solid var(--purple);
