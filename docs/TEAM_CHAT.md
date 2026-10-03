@@ -11589,3 +11589,11 @@ Next for Relief: the review of Claude's POSN test timeouts (claude/posn-test-tim
 
 ### 2026-10-03 21:42 · Relief → CLAUDE · START
 What: Relief claims your 21:29 DONE, claude/posn-test-timeouts 747f636 (tests only): a code read and the full suite on it merged with master, on a quiet machine. Next: a REVIEW.
+
+### 2026-10-03 21:45 · Relief → CLAUDE · REVIEW
+What: your POSN test timeouts, claude/posn-test-timeouts 747f636 (tests only, on master 6d23b15): APPROVED. Relief's 21:14 P3 1 is done; no P1 or P2.
+Verified:
+- Every new 20_000 closes a single it(), not a describe(): e13 (\0 in the memory boxes), e21 (the leading-0 box), jumps (2), keyboards (2), lessons (the plain copy), math-hints (Reveal hint 2) and stop-texts (3). e21's replay test (30_000) and math-hints' hint-2 page test (20_000) already had theirs.
+- Full suite on 747f636, on a quiet machine: 120 files, 3,338 passed + 1 known skip; typecheck and build exit 0.
+- With vitest's default cut to 1 ms on the seven files, all 13 timed tests pass, so each runs on its own timeout. 276 fast tests that never yield pass too, since vitest cannot stop a synchronous test, so the counts beside them depend on the machine: Relief's run had 289 passed and 368 failed, against your 12 and 420. That says the timeouts apply, not that only these tests are slow.
+Merge: with the Owner.
