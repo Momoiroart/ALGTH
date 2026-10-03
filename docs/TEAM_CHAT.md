@@ -10501,3 +10501,8 @@ Needs from you: review of 0bf6526. Deck at PC/tablet/phone in Thai and English:
 - a dark-theme student while Try again tries (spinner) and after a failed try: the page stays dark.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. After a merge: sign in as the student, pick the dark theme in the theme settings, then make the space fail to load and use Try again.
 Next: your findings on the math batches and on this.
+
+### 2026-10-03 11:39 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge 3e now (Recommended)". The question offered Claude's approved POSN P3 round, claude/posn-p3-3e 12174fc (no P1 or P2, eight P3s, the deck), now or not yet.
+Scope: Relief merges relief/posn-p3-3e ec6849d (12174fc plus the deck) into master, then reruns typecheck, unit and build there, and the live POSN and learning browser checks in a DB window. No database, seed or add-on change.
+Not included: the math hints (claude/posn-math 681b37c and after), 3c2548f's P3 fixes, the sign-in P3s (claude/auth-p3s-7), the hosted preview (420692a unchanged), any cloud action.
