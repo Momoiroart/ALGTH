@@ -147,4 +147,10 @@ for (const lesson of traceLessons) {
     for (const whole of ["'E' − 'A' = 69 − 65 = 4", "'C' − 'B' = 67 − 66 = 1", "'V' − 'B' = 86 − 66 = 20", 'j − m = 1']) expect(chips).toContain(whole);
     for (const cut of ["'A' = 69", "'B' = 67", "'B' = 86", 'm = 1']) expect(chips).not.toContain(cut);
   });
+  // An exact-spacing lesson (2563 Q3): each row as printed, a · for every space, is in a chip, so it shows in the code
+  // font with its leading spaces (Relief's 12:12 P2).
+  if (lesson.spacing === 'exact') it(`${lesson.id}: each printed row in the steps is in one chip, a · for every space`, () => {
+    const chips = texts.filter(([where]) => / step \d+$/.test(where)).flatMap(([, text]) => thaiPieces(text).filter(piece => piece.code).map(piece => piece.text));
+    for (const line of lines(trace.stdout, 'exact')) expect(chips.some(chip => chip.includes(line.replace(/ /g, '·'))), line).toBe(true);
+  });
 }

@@ -188,6 +188,9 @@ describe('2562 Q3: the answer box, the card and the worked answer', () => {
       // 0502 is 322, which only wraps around to B: the wrap note says so, alone.
       expect(note('0502\n0\n1'), locale).toHaveLength(1);
       expect(note('0502\n0\n1')[0], locale).toContain('322');
+      // 0401 is 257, so j − m = 257 only wraps around to the right step: the wrap note says so, alone.
+      expect(note("'B'\n0\n0401"), locale).toHaveLength(1);
+      expect(note("'B'\n0\n0401")[0], locale).toContain('257');
     }
   });
   it('the worked answer fills each box in its line (EN and TH)', () => {
