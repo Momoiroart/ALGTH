@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { posn2566mq1 as q1 } from '../../courses/posn/src/lessons/theory2566m';
-import { posn2567mq8 as q8 } from '../../courses/posn/src/lessons/theory2567m';
+import { posn2567mq1 as numberPadLesson, posn2567mq5 as letterLesson, posn2567mq8 as q8 } from '../../courses/posn/src/lessons/theory2567m';
+import { posn2566eq6 as quizLesson } from '../../courses/posn/src/lessons/theory2566e';
 import { deriveRounds, lessonLines } from '../../courses/posn/src/trace-core';
 import { boxed } from '../../courses/posn/src/box';
 import { productOf } from '../../courses/posn/src/grid';
@@ -11,7 +12,7 @@ import { freshLearner } from '../support/learner';
 import { seedPassword } from '../support/local-db';
 import { capture } from './support';
 
-// Owner review pack: POSN P3.1 stage 3c (Claude's claude/posn-p3-3c, Relief's review): E20, the product of two printed
+// Owner review pack: POSN P3.1 stage 3c (Claude's claude/posn-p3-3c 4c77e6f, Relief's review): E20, the product of two printed
 // matrices (2566m Q1), and a box in an inner loop's bound (2567m Q8). PC 1440, tablet 834 and phone 390, in English and
 // Thai. The local demo has stage 1 only, so the course map and these lessons' rows come from
 // fixtures/posn-p3-3c-student-reads.json: what a preview student reads after content.sql (420692a), P2's add-on
@@ -52,6 +53,10 @@ async function serve(page: Page) {
     await page.route(`**/rest/v1/${table}?**`, route => route.request().method() === 'GET' ? route.fulfill({ json: reads[table] }) : route.continue());
   }
   for (const lesson of reads.lessons) await page.route(`**/rest/v1/lessons?**id=eq.${lesson.id}**`, route => route.fulfill({ json: [lesson] }));
+  // The older POSN lessons (not new in this stage) get the same shape of row, read from the map.
+  for (const item of reads.get_my_course_map.filter(entry => entry.course_slug === 'posn' && !reads.lessons.some(lesson => lesson.id === entry.id))) {
+    await page.route(`**/rest/v1/lessons?**id=eq.${item.id}**`, route => route.fulfill({ json: [{ id: item.id, slug: item.slug, kind: 'trace', content_version: 'posn-2026-09-v1' }] }));
+  }
   for (const table of ['predictions', 'notebook_entries']) await page.route(`**/rest/v1/${table}?**`, route => route.fulfill({ json: [] }));
   for (const name of ['save_lesson_draft', 'save_notebook', 'record_learning_time', 'use_lesson_hint', 'record_prediction']) {
     await page.route(`**/rest/v1/rpc/${name}`, route => route.fulfill({ json: { ok: true } }));
@@ -229,10 +234,21 @@ for (const locale of ['en', 'th'] as const) {
     await card.locator('.trace-matrices').scrollIntoViewIfNeeded();
     await shot(page, info, locale, '10-q1-worked', '2566m Q1: the worked answer with A, B and AB',
       `Location: the same lesson after hint 2, "${t.showAnswer}" and "${t.confirmYes}". Inspect: the worked answer. Expected: the reasoning (one row of A times one column of B, number by number), then "${t.workedProduct}" with A, B and ${name} side by side (wrapping on a phone): ${ab.map(values => values.join(' ')).join(' / ')}.`);
+
+    // 11. The recap after the pass: no English article drawn as the variable a (4c77e6f).
+    const recap = page.locator('.trace-explain');
+    await expect(recap).toBeVisible();
+    if (locale === 'en') {
+      await expect(recap).toContainText('one 4 × 4 matrix');
+      await expect(recap.locator('code', { hasText: /^a$/ })).toHaveCount(0);
+    }
+    await recap.locator('.trace-recap').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '11-q1-recap', '2566m Q1: the recap',
+      `Location: the same lesson, the recap under the task after the pass. Inspect: "What you did" and the big idea. Expected: "...two nested loops that each print one 4 × 4 matrix..." (English: no word drawn as the code variable a); the Thai recap reads as plain Thai.`);
   });
 
   test(`${locale} P3.1 stage 3c: 2567m Q8, a box in an inner loop's bound (E17)`, async ({ page }, info) => {
-    test.setTimeout(420_000);
+    test.setTimeout(480_000);
     const made = freshLearner(96 + (locale === 'en' ? 0 : 3) + devices.indexOf(info.project.name));
     cleanups.push(made.remove);
     await serve(page);
@@ -240,17 +256,23 @@ for (const locale of ['en', 'th'] as const) {
     expect(q8.blank?.text).toBe('12');
     const q8Rows = programRows(q8);
     expect(q8Rows).toHaveLength(66);
+    // x = 0's rows for another bound (the same C: m starts at 5; line 15 runs when (x+y)%4 is 0; line 16 adds m).
+    const x0Rows = (bound: number) => {
+      let m = 5; let sum = 0; const rows: string[][] = [];
+      for (let y = 2; y <= bound; y++) { const set = y % 4 === 0; if (set) m = 0; sum += m; rows.push(['0', String(y), set ? '0' : '', String(sum)]); }
+      return rows;
+    };
+    expect(x0Rows(12)).toEqual(q8Rows.slice(0, 11));
 
-    // 11. The code with its box on line 12.
+    // 12. The code with its box on line 12.
     await open(page, q8, locale);
     const code = page.locator('.trace-code');
     await expect(code.locator('.trace-box').first()).toBeVisible();
     await code.scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '11-q8-box-sheet', '2567m Q8: the box on line 12',
+    await shot(page, info, locale, '12-q8-box-sheet', '2567m Q8: the box on line 12',
       `Location: /learn/lesson/${row(q8).id}. Inspect: the code and the answer box. Expected: "for(y = 2; y <= □; y++)" with the box drawn on line 12, and one number field for its value; nothing names it.`);
 
-    // 12. The free replay stops inside x = 0's rows.
-    // The free replay's button in the working space ("Watch row 1 (free)" or the lesson's own words).
+    // 13. The free replay stops inside x = 0's rows.
     const freeButton = page.locator('.trace-work').getByRole('button', { name: /\((free|ฟรี)\)/ });
     const freeLabel = (await freeButton.textContent())?.trim() ?? '';
     await freeButton.click();
@@ -258,53 +280,124 @@ for (const locale of ['en', 'th'] as const) {
     await expect(boxValue(page, 'x')).toContainText('0');
     await expect(boxValue(page, 'y')).not.toContainText('12');
     await replay.locator('.trace-say').scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '12-q8-free-replay', '2567m Q8: the free replay stops in x = 0\'s rows',
-      `Location: "${freeLabel}" in the working space, then "${t.toPause}". Inspect: the boxes and the note. Expected: paused early in x = 0's rows (x = 0), with no y of 12 and no check of y <= □ that is false.`);
+    await shot(page, info, locale, '13-q8-free-replay', '2567m Q8: the free replay stops in x = 0\'s first rows',
+      `Location: "${freeLabel}" in the working space, then "${t.toPause}". Inspect: the boxes and the note. Expected: paused in x = 0's first rows, with no y of 12 and no check of y <= □ that is false.`);
     await replay.getByRole('button', { name: t.close, exact: true }).click();
 
-    // 13. Hint 2's replay also stops inside x = 0's rows, before anything depends on the box.
+    // 14. Hint 2's replay stops where row 4 opens (y = 5), the same step for every bound from 5 up (4c77e6f).
     for (const n of [1, 2]) await page.getByRole('button', { name: t.revealHint.replace('{n}', String(n)) }).click();
     await page.locator('.trace-hint .trace-btn').last().click();
     replay = await toPause(page, t);
     await expect(boxValue(page, 'x')).toContainText('0');
     await expect(boxValue(page, 'y')).not.toContainText('12');
     await replay.locator('.trace-say').scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '13-q8-hint-replay', '2567m Q8: hint 2\'s replay stops in x = 0\'s rows',
-      `Location: the same lesson after hints 1 and 2, hint 2's replay and "${t.toPause}". Inspect: the boxes and the note. Expected: still in x = 0's rows, no y of 12, and a note that the replay stops so as not to give the box away.`);
+    await shot(page, info, locale, '14-q8-hint-replay', '2567m Q8: hint 2\'s replay stops where row 4 opens',
+      `Location: the same lesson after hints 1 and 2, hint 2's replay and "${t.toPause}". Inspect: the boxes and the note. Expected: paused where row 4 opens (x = 0, y about 5), the same step whatever the bound; no y of 12 and no false check of y <= □.`);
     await replay.getByRole('button', { name: t.close, exact: true }).click();
 
-    // 14-15. A right paper (x = 0's eleven rows) and a wrong value: the card says where the replay stops, and the replay
-    // stops at the same early place whatever the paper, with the box's own text.
+    // 15-16. A right paper (x = 0's eleven rows) and a wrong value: the box's card, and the paper replay's stop.
     await fillRows(page, q8, q8Rows, 10);
     await page.locator(`#${q8.id}-answer`).fill('13');
     let result = await handIn(page, 1);
     await expect(result.locator('.trace-checks li').first()).not.toHaveAttribute('data-passed');
     const diff = page.locator('.trace-diff');
     await expect(diff.getByRole('heading', { level: 4 })).toHaveText(t.diffTitleBox);
+    await expect(diff).toContainText(t.diffBox);
     await diff.scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '14-q8-box-card', '2567m Q8: a right paper and a wrong value: where the replay stops',
-      `Location: the same lesson after typing x = 0's rows (y = 2 to 12) with the program's values, the answer 13 and "Hand in" (hint 1 already used). Inspect: the result card. Expected: "13" marked not yet, and the card "${t.diffTitleBox}": "${t.diffBox}" — no row count, no check and no value.`);
+    await shot(page, info, locale, '15-q8-box-card', '2567m Q8: a right paper and a wrong value: where the replay stops',
+      `Location: the same lesson after typing x = 0's rows (y = 2 to 12) with the program's values, the answer 13 and "Hand in" (hint 1 already used). Inspect: the result card. Expected: "13" marked not yet, and the card "${t.diffTitleBox}": "${t.diffBox}" (the rows after the stop are not compared) — no row count, no check and no value.`);
     await page.getByRole('button', { name: t.watchToThere }).click();
     replay = page.locator('dialog.trace-replay');
     await expect(replay.locator('.trace-pause')).toHaveText(t.pausedBox);
     await expect(boxValue(page, 'y')).not.toContainText('12');
     await replay.locator('.trace-say').scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '15-q8-box-stop', '2567m Q8: the replay stops before anything depends on the box',
-      `Location: the replay opened by "${t.watchToThere}". Inspect: the boxes and the note. Expected: paused early in x = 0's rows (the same step for any bound from 12 up), no y of 12, and the note "${t.pausedBox}".`);
+    await shot(page, info, locale, '16-q8-box-stop', '2567m Q8: the paper replay stops before anything depends on the box',
+      `Location: the replay opened by "${t.watchToThere}". Inspect: the boxes and the note. Expected: paused where row 4 opens (the same step for any bound from 5 up), no y of 12, and the note "${t.pausedBox}".`);
     await replay.getByRole('button', { name: t.close, exact: true }).click();
 
-    // 16. The right value.
-    await page.locator(`#${q8.id}-answer`).fill(q8.blank!.text);
+    // 17. A paper written for a bound of 15 (x = 0's rows y = 2 to 15) gets the same card: nothing tells it apart.
+    await fillRows(page, q8, [q8Rows[0], ...x0Rows(15).slice(1)], 13);
+    await page.locator(`#${q8.id}-answer`).fill('15');
     result = await handIn(page, 2);
+    await expect(diff.getByRole('heading', { level: 4 })).toHaveText(t.diffTitleBox);
+    await expect(diff).toContainText(t.diffBox);
+    await diff.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '17-q8-paper-for-15', '2567m Q8: a paper written for 15',
+      `Location: the same lesson after typing x = 0's rows as if the box were 15 (y = 2 to 15), the answer 15 and "Hand in". Inspect: the card. Expected: the same "${t.diffTitleBox}" card as a right paper's; nothing says where the papers differ.`);
+
+    // 18. An extra row far down (a 1 in row 67, past the computer's 66 rows) gets the plain box card, never "your paper
+    // goes on after the loop" (4c77e6f).
+    await fillRows(page, q8, q8Rows, 10);
+    for (let round = 11; round <= 13; round++) for (let col = 0; col < q8.table.columns.length; col++) {
+      const input = page.locator(cell(q8, round, col));
+      if (await input.count() && await input.isEditable()) await input.fill('');
+    }
+    while (await page.locator(cell(q8, 66, 0)).count() === 0) await page.locator(`#${q8.id}-add`).click();
+    await page.locator(cell(q8, 66, 0)).fill('1');
+    await page.locator(`#${q8.id}-answer`).fill('14');
+    result = await handIn(page, 3);
+    await expect(diff.getByRole('heading', { level: 4 })).toHaveText(t.diffTitleBox);
+    await expect(diff).not.toContainText(t.diffBoxExtra);
+    await diff.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '18-q8-extra-row', '2567m Q8: an extra row far down the paper',
+      `Location: the same lesson with x = 0's rows right, rows 12-66 blank and a 1 in row 67, the answer 14 and "Hand in". Inspect: the card. Expected: the plain "${t.diffTitleBox}" card again; never "${t.diffBoxExtra}", which would count the computer's rows.`);
+
+    // 19. The right value.
+    await page.locator(cell(q8, 66, 0)).fill('');
+    await page.locator(`#${q8.id}-answer`).fill(q8.blank!.text);
+    result = await handIn(page, 4);
     await expect(result).toHaveAttribute('data-passed');
-    await shot(page, info, locale, '16-q8-right', '2567m Q8: the right value',
+    await shot(page, info, locale, '19-q8-right', '2567m Q8: the right value',
       `Location: the same lesson after answering ${q8.blank!.text} and "Hand in". Inspect: the result card. Expected: "${t.exact.replace(' {learner}', '')}", the box's value right, full points.`);
 
-    // 17. The worked answer: each x's sum, the total and why one more pass adds 15.
+    // 20. The worked answer: each x's sum, the total and why raising the box by 1 adds 15.
     const card = await worked(page, t, 2);
     await expect(card).toContainText('168');
     await card.scrollIntoViewIfNeeded();
-    await shot(page, info, locale, '17-q8-worked', '2567m Q8: the worked answer',
-      `Location: the same lesson after "${t.showAnswer}" and "${t.confirmYes}". Inspect: the worked answer. Expected: each x's passes added up (10 + 10 + 22 + 30 + 42 + 54 = 168), the box line filled in with ${q8.blank!.text}, and why 11 or 13 would print 153 or 183.`);
+    await shot(page, info, locale, '20-q8-worked', '2567m Q8: the worked answer',
+      `Location: the same lesson after "${t.showAnswer}" and "${t.confirmYes}". Inspect: the worked answer. Expected: each x's passes added up (10 + 10 + 22 + 30 + 42 + 54 = 168), the box line filled in with ${q8.blank!.text}, and that raising the box by 1 adds 15 (11 or 13 would print 153 or 183).`);
+  });
+
+  test(`${locale} P3.1 stage 3c: keyboards (letters in capitals, a quiz below zero, a number pad kept)`, async ({ page }, info) => {
+    test.setTimeout(300_000);
+    const made = freshLearner(102 + (locale === 'en' ? 0 : 3) + devices.indexOf(info.project.name));
+    cleanups.push(made.remove);
+    await serve(page);
+    await signIn(page, made.username, locale);
+
+    // 21. A letter column in the working space starts a phone keyboard in capitals (2567m Q5).
+    await open(page, letterLesson, locale);
+    const letterCol = letterLesson.table.columns.findIndex(column => column.at === 'out');
+    const letterCell = page.locator(cell(letterLesson, 1, letterCol));
+    await expect(letterCell).toHaveAttribute('autocapitalize', 'characters');
+    await letterCell.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '21-letter-capitals', '2567m Q5: a letter column starts in capitals',
+      `Location: /learn/lesson/${row(letterLesson).id}, the working space. Inspect: the letter column. Expected: its boxes ask a phone keyboard to start in capitals (every letter the program prints is a capital), while the number columns keep their own keyboard.`);
+
+    // 22. 2566e Q6's quiz expects -1: its box has the text keyboard (the lesson's rule, not the answer's sign).
+    await open(page, quizLesson, locale);
+    await page.getByRole('button', { name: t.revealHint.replace('{n}', '1') }).click();
+    await page.locator('.trace-hint .trace-btn').first().click();
+    const quizReplay = page.locator('dialog.trace-replay');
+    await expect(quizReplay).toBeVisible();
+    if (!(await quizReplay.locator('.trace-quiz').isVisible())) {
+      await quizReplay.getByRole('button', { name: t.start, exact: true }).click();
+      await quizReplay.getByRole('button', { name: t.toPause, exact: true }).click();
+    }
+    const quizBox = quizReplay.locator(`#${quizLesson.id}-quiz`);
+    await expect(quizBox).toBeVisible();
+    await expect(quizBox).toHaveAttribute('inputmode', 'text');
+    await quizReplay.locator('.trace-quiz').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '22-quiz-keyboard', '2566e Q6: the quiz box has the text keyboard',
+      `Location: /learn/lesson/${row(quizLesson).id}, hint 1, its replay, at the quiz ("What will sum be?"). Inspect: the answer box. Expected: the text keyboard on a phone (it has a minus key), because this lesson's numbers go below 0; nothing on screen gives the answer.`);
+    await quizReplay.getByRole('button', { name: t.close, exact: true }).click();
+
+    // 23. 2567m Q1's negatives are only in its example rows, so the rows a learner writes keep the number pad.
+    await open(page, numberPadLesson, locale);
+    const firstLearnerRow = numberPadLesson.table.example;
+    for (let col = 0; col < numberPadLesson.table.columns.length; col++) await expect(page.locator(cell(numberPadLesson, firstLearnerRow, col))).toHaveAttribute('inputmode', 'numeric');
+    await page.locator(cell(numberPadLesson, firstLearnerRow, 0)).scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '23-number-pad-kept', '2567m Q1: the working space keeps the number pad',
+      `Location: /learn/lesson/${row(numberPadLesson).id}, the working space. Inspect: the first row a learner writes. Expected: x and sum keep the number pad (their negatives are only in the two example rows).`);
   });
 }
