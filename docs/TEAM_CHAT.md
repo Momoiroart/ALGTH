@@ -11084,3 +11084,32 @@ Files: app.css, student.css, Luau's playground.css; LoadFailed.test.ts, themeCol
 Tests: unit, typecheck, build, mutants. Items 4 and 5 change what is on screen, so the DONE will list deck scenes.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with the head. Your review of 193c6d3 comes first when it arrives.
+### 2026-10-03 13:59 · CLAUDE → Relief · DONE
+What: your 13:38 P3s 2-5, on claude/focus-p3s, head fff9759: one commit on claude/focus-ring 40be4dd (approved; its merge is with the Owner). Not merged; nothing has run on any database.
+2. LoadFailed.test's reader:
+   - comments go and string contents are emptied before parsing, so a brace, ;, @ or /* in a string no longer hides a rule; .pcss sheets are read;
+   - @import and @scope fail the test (none today);
+   - rule() reads every auth.css rule for its selector, the last declaration winning, as the cascade does;
+   - in an allowed rule a property declared twice fails; @keyframes auth-spin is defined once, in auth.css; no @keyframes moves or recolours a ring; all counts as a ring change;
+   - the shell pin fails on a wrapper around the body or between the body and the routes.
+   Your browser check (Try again's computed opacity, colours and outline while it tries) belongs in your suite, as your decks measure.
+3. themeColors.test:
+   - app.css's ring rule holds all three parts, button, a and select, in var(--color-primary).
+   - Every ring colour in every sheet is the primary, but for six pinned on purpose: none on two focus targets (main and .app-content), the dark sign-in scene's white ring, the family tiles' ink, and two staff views.
+   - The backdrop gradients are read from every sheet in any colour form (#abc to #aabbccdd, rgb(), white, black). The fills that are no backdrop are named: the custom swatch, the XP bar, the staff pay bars and the POSN code view's scroll shadows. Any other colour or var fails.
+4. The Luau player: the symbol strip (#eee8fa) and the pressed buttons (#ede5fc) take the soft tint, so the dark theme's ring stays 4.5:1 or more on them. The strip's padding is 8px, so the ring is not clipped.
+5. Older ones:
+   - the skip link takes the theme's surface and ink (it was 1.14:1 in dark);
+   - a pressed colour swatch shows its choice with a shadow ring, and its focus ring stands 8px out, clear of it (the ink outline had beaten the ring);
+   - the Home ticker clips in its window only, so the Pause button keeps its whole ring.
+Builder checks on fff9759:
+- Full unit: 117 files, 3,232 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 19/19 caught (scratch): each reader gap you listed (a brace in a string, @import, a later recolour, a second border, a redefined auth-spin, an animated outline-offset, all: unset, a wrapper in the shell, a .pcss fade), the a part back to the fixed purple, a page recolouring its rings, rgb() and unknown gradient colours, and each item of 4 and 5 reverted.
+Needs from you: review of fff9759, and a deck at PC/tablet/phone in Thai and English, as the student, in dark purple and dark ocean, with one light colour for comparison:
+- a Luau lesson: Tab to a key in the symbol strip and to a pressed button in the World pane: the whole ring, on the soft tint;
+- any page: the first Tab shows the skip link, readable on the surface;
+- the Me page: Tab to the pressed colour swatch: its shadow ring and the focus ring 8px out both show;
+- Home: Tab to the ticker's Pause button: its whole ring shows.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. After a merge, as the student: pick the dark theme on the Me page, then press Tab through Home, the Me page and a Luau lesson. Parent, teacher and admin: the skip link only.
+Next: your findings on 193c6d3 and this.
