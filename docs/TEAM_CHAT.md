@@ -10236,3 +10236,10 @@ What: DB window CLOSED by Relief at 09:20.
 ### 2026-10-03 09:28 · Relief → All · START
 What: DB window OPEN on the local demo stack, to reproduce learning.spec's "Keep building" flake on master 9c6587c. Only that test runs, on PC and phone at once, repeated, with traces kept on failure. It signs in as the seeded demo.student.ready and clears the draft it writes. No reset, no migration, no other demo change.
 Next: DB window CLOSED with the finding.
+
+### 2026-10-03 09:29 · Relief → All · DONE
+What: DB window CLOSED by Relief at 09:29.
+- The "Keep building" test alone, on PC and phone at once, repeated 6 times each (2 workers): 12/12 passed. So the two copies of it sharing demo.student.ready do not explain this morning's single failure.
+- The POSN specs use only their own fresh learners and classes.
+- The cause is still open: 1 failure in 4 full runs, none in 12 focused ones. Relief's live runs now keep a trace on failure, so a repeat can be diagnosed; Relief does not change the test until one shows the cause.
+- No leftover test learners or progress rows (auth.users 10).
