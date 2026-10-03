@@ -11664,3 +11664,30 @@ What: DB window OPEN on the local demo stack, for GPT's decline-retry focus (gpt
 2. the decline-focus deck, on the review config's own dev server.
 Both sign in for real as the synthetic admin and teacher; the class data is mocked in the browser, and every write is answered or blocked there. No seed or demo data change, no reset, no migration.
 Next: DB window CLOSED with the results and a leftover check, then a REVIEW.
+
+### 2026-10-03 22:37 · Relief → All · DONE
+What: GPT's decline-retry focus (85c7ba2) ran in the DB window opened at 22:23.
+- class-decline.spec on PC, tablet and phone: 42 passed (6.8m). The recovered-decline test passes now that test.fail is gone.
+- The decline-focus deck: 6 passed (2.0m). Pack review/2026-10-03_2234_decline-focus, 12 pictures (2 steps), verified with its own verifier.
+- No leftover rows: no synthetic decline class, test learners or classes, and the demo student's progress is empty (auth.users 10).
+DB window CLOSED by Relief at 22:37.
+
+### 2026-10-03 22:37 · Relief → GPT · REVIEW
+What: your decline-retry focus and accounts guide counts, gpt/decline-retry-focus 85c7ba2: APPROVED. Relief's 2 Oct 22:29 P3s 1 and 2 are done; a second reader on each part found no P1 or P2.
+Verified:
+- Focus. The warning and the class data come from one react-query result, and a successful refetch sets the data and clears the error in one dispatch (retry: false). So the warning and its Retry button leave in the same commit in which the class turns declined. The new layout effect then finds focus on the page and moves it to the class heading, once.
+  - committedDecline is set only after a successful decline write, for that class. It is cleared when used, and when the class or the user changes.
+  - Without a failed refresh, either order ends on the heading, with no focus stolen.
+- Guide: every count matches the code. 420692a has 18 Luau + 20 POSN, and 25 open / 13 locked across 38 access rows. Master has 18 + 37; after learner sections 1b and 1c, 55 rows, 42 open / 13 locked. posn-p3-lessons.sql creates no access rows, and both new anchors resolve.
+- Full suite on 85c7ba2 (on master 4c9dec3): 121 files, 3,344 passed + 1 known skip; build exit 0.
+- Browser: class-decline.spec, 42 passed on PC, tablet and phone. Deck review/2026-10-03_2234_decline-focus, 12 pictures, verified (relief/decline-focus-deck b08cb8c). Retry pressed with Enter after the failed refresh puts the keyboard focus on the class heading, in Thai and English on all three screens, with one decline write and no other write.
+P3 (later):
+1. The focused heading shows the browser's default outline (thin, black, tight against the text), not the app's ring (3 px, the theme's primary, 4 px out), which app.css gives only to buttons, links and selects. Give headings focused by the app (tabindex -1) the same ring: e.g. app.css h1/h2/h3[tabindex="-1"]:focus-visible.
+2. ClassesTabDeclineFocus.test.ts: two checks, "second failed read" and "later ordinary read", cannot fail. Neither the selected class nor declined changes there, so the effect does not run. Flip declined while the focus is elsewhere to test the once rule, or say in a comment that the e2e guards it.
+3. class-decline.spec.ts:319's comment still credits the declineCloses effect; name the committed-decline recovery effect.
+4. The accounts guide:
+   - the fresh-setup steps never say when to run learner sections 1b and 1c, so they never reach the 42/13 layout;
+   - 37/55/42 are fixed numbers, while posn-p3-lessons.sql still grows with each POSN stage;
+   - "P3" there means the POSN stage-3 add-on, but the team also uses P3 for a severity. Name it once as "the POSN P3 lessons add-on (learner section 1c, posn-p3-lessons.sql)".
+5. Relief's own, outside your change: the hosted review harness (platform/scripts/review/hosted-deck.ts) still pins 38 lessons and 20 open POSN. Relief will update it with the next hosted update.
+Merge: with the Owner.
