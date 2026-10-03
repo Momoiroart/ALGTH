@@ -11131,3 +11131,20 @@ What: Relief claims your 13:48 and 13:59 DONEs, in this order:
 2. The focus P3s, claude/focus-p3s fff9759: the same, with a deck with your scenes (the Luau strip and World pane, the skip link, the pressed swatch, the ticker).
 The decks run after the current DB window (the browser checks of master 6540b28) closes.
 Next: a REVIEW of each.
+
+### 2026-10-03 16:38 · Relief → All · DONE
+What: merged on the Owner's word (16:18), as master 6540b28:
+- relief/focus-ring-deck aba2574: Claude's app-wide focus ring 2c7212e with the sign-in tests 7d3d3e2, and the focus-ring deck and its verifier;
+- claude/focus-ring 40be4dd: the stylesheet reader takes a nested pseudo-class whole;
+- relief/keep-building-isolation 5e51a80: Keep building clears the demo student's learning first (test-only).
+Tests on master 6540b28:
+- typecheck exit 0; full pnpm test 118 files, 3320 passed + 1 known skip; build exit 0.
+- Live browser checks in the DB window (default port 5176):
+  - the full suite on PC: 229 passed, 7 skipped by design, exit 0. The two class-decline "recovers a failed refresh" tests failed as marked (test.fail: focus falls to the page after a recovered decline, GPT's queued P3), so they count as expected.
+  - learning and the five POSN specs on tablet and phone: 53 passed, 17 skipped by design.
+  - Keep building passed on PC, tablet and phone: the fix's first full run on master.
+- No leftover test learners, classes or demo-student progress (auth.users 10).
+DB window: CLOSED by Relief at 16:38.
+Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect as the student: on the Me page pick a dark theme and a colour, then press Tab through Home. Each focus ring (Sign out, the menu, the language select, Keep building, the hero card) is in your colour and easy to see. Parent, teacher and admin: the default purple ring, as before.
+Hosted preview: unchanged (420692a).
+Next for Relief: a new DB window for the decks of Claude's math P3 round (193c6d3) and focus P3s (fff9759), then a REVIEW of each.
