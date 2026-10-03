@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  HostedTargetError, LOCAL_PASSWORD, OWNER_PRIVATE, backendRequestAllowed, checkReviewDir, classifyHost, hostedTarget,
-  isPosnTitle, pngSize, redact, renderAccountsHtml, reviewFolderName,
+  HOSTED_ACCOUNTS, HOSTED_FIXTURE, HostedTargetError, LOCAL_PASSWORD, OWNER_PRIVATE, backendRequestAllowed, checkReviewDir, classifyHost,
+  hostedTarget, isPosnTitle, isPrivateIdentifier, pngSize, redact, renderAccountsHtml, reviewFolderName,
 } from './hosted-deck.ts';
 import { buildPack } from '../../tests/review/build-index.ts';
 
@@ -63,6 +63,8 @@ describe('hosted deck network rules', () => {
     expect(backendRequestAllowed('POST', url('/auth/v1/token?grant_type=refresh_token'), false)).toBe(true);
     expect(backendRequestAllowed('POST', url('/auth/v1/logout?scope=global'), false)).toBe(true);
     expect(backendRequestAllowed('POST', url('/rest/v1/rpc/get_my_course_map'), false)).toBe(true);
+    // The admin Import page lists its batches on load (blocked on 2 Oct).
+    expect(backendRequestAllowed('POST', url('/rest/v1/rpc/list_import_batches'), false)).toBe(true);
     for (const [method, path] of [['POST', '/rest/v1/classes'], ['PATCH', '/rest/v1/classes?id=eq.1'], ['DELETE', '/rest/v1/class_members'],
       ['POST', '/rest/v1/rpc/review_teaching_log'], ['POST', '/rest/v1/rpc/complete_lesson'], ['POST', '/rest/v1/rpc/save_lesson_draft'],
       ['POST', '/functions/v1/invite-parent'], ['POST', '/auth/v1/signup'], ['PUT', '/auth/v1/user'], ['POST', '/auth/v1/token?grant_type=pkce'],
@@ -82,6 +84,31 @@ describe('hosted deck network rules', () => {
     expect(isPosnTitle('สอวน. 2560 ข้อ 1: หาผลลัพธ์ของโปรแกรม')).toBe(true);
     expect(isPosnTitle('Choose with if')).toBe(false);
     expect(isPosnTitle('ค้นหาแพลตฟอร์มที่หายไป')).toBe(false);
+  });
+});
+
+describe('hosted deck fixture (4 Oct update: sections 1b, 1c and 3)', () => {
+  it('expects 18 Luau + 37 POSN = 55 lessons, 42 open and 13 locked', () => {
+    expect(HOSTED_FIXTURE).toMatchObject({ luauOpen: 5, luauLocked: 13, posnOpen: 37, total: 55 });
+    expect(HOSTED_FIXTURE.luauOpen + HOSTED_FIXTURE.luauLocked + HOSTED_FIXTURE.posnOpen).toBe(HOSTED_FIXTURE.total);
+    expect(HOSTED_FIXTURE.luauOpen + HOSTED_FIXTURE.posnOpen).toBe(42);
+    expect(HOSTED_ACCOUNTS.student.inspect).toContain('all 37 POSN open');
+  });
+  it('keeps a private teacher address out of the harness: only a label is shown and recorded', async () => {
+    expect(isPrivateIdentifier(HOSTED_ACCOUNTS.teacher)).toBe(false);
+    const before = process.env.HOSTED_TEACHER_PRIVATE;
+    process.env.HOSTED_TEACHER_PRIVATE = '1';
+    try {
+      vi.resetModules();
+      const fresh = await import('./hosted-deck.ts');
+      expect(fresh.HOSTED_ACCOUNTS.teacher.identifier).toBe(fresh.TEACHER_PRIVATE_LABEL);
+      expect(fresh.isPrivateIdentifier(fresh.HOSTED_ACCOUNTS.teacher)).toBe(true);
+      expect(fresh.TEACHER_PRIVATE_LABEL).not.toContain('@');
+      expect(fresh.isPrivateIdentifier(fresh.HOSTED_ACCOUNTS.admin)).toBe(false);
+    } finally {
+      if (before === undefined) delete process.env.HOSTED_TEACHER_PRIVATE; else process.env.HOSTED_TEACHER_PRIVATE = before;
+      vi.resetModules();
+    }
   });
 });
 

@@ -21,7 +21,7 @@ import { workflowEn } from '../../apps/web/src/i18n/workflow.en';
 import { workflowTh } from '../../apps/web/src/i18n/workflow.th';
 import {
   DEVICES, DEVICE_SIZES, HOSTED_ACCOUNTS, HOSTED_FIXTURE, LOCAL_ACCOUNTS, LOCAL_PASSWORD, LOGIN_CHOICES, ROLES, ROLE_NAMES,
-  backendRequestAllowed, checkText, classifyHost, hostedTarget, isPosnTitle, redact, sha256,
+  backendRequestAllowed, checkText, classifyHost, hostedTarget, isPosnTitle, isPrivateIdentifier, redact, sha256,
   type Account, type Device, type HostedTarget, type Role,
 } from '../../scripts/review/hosted-deck';
 import { capture } from './support';
@@ -306,6 +306,8 @@ async function captureAt(page: Page, recorder: Recorder, device: Device, shot: S
  * names and counts instead of asserting them. */
 type RoleRun = { page: Page; recorder: Recorder; target: HostedTarget; hosted: boolean; strict: boolean; obs: Observer };
 const FIXTURE_STRICT = process.env.HOSTED_FIXTURE_MODE !== 'owner-setup';
+/** owner-setup only: HOSTED_ACCESS_RESET=1 after the Owner reran the access setup (4 Oct), so the map's layout is asserted. */
+const ACCESS_RESET = !FIXTURE_STRICT && process.env.HOSTED_ACCESS_RESET === '1';
 type Step = {
   id: string; title: (locale: Locale) => string; check: (locale: Locale) => string;
   focus?: (locale: Locale) => Locator;
@@ -453,8 +455,13 @@ async function showBanner(page: Page, account: Account, retry: string | null) {
   const field = account.choice === 'student' ? { en: 'username', th: 'ชื่อผู้ใช้' } : { en: 'email', th: 'อีเมล' };
   const lines = [
     'REVIEW-ONLY BANNER — not part of the app · แถบสำหรับการตรวจเท่านั้น ไม่ใช่ส่วนของแอป',
-    `Sign in as ${names.en.toUpperCase()}: choose “${choice.en}”, then ${field.en} ${account.identifier}.`,
-    `เข้าสู่ระบบในฐานะ${names.th}: เลือก “${choice.th}” แล้วใช้${field.th} ${account.identifier}`,
+    ...(isPrivateIdentifier(account) ? [
+      `Sign in as ${names.en.toUpperCase()}: choose “${choice.en}”, then your own teacher email.`,
+      `เข้าสู่ระบบในฐานะ${names.th}: เลือก “${choice.th}” แล้วใช้อีเมลครูของคุณเอง`,
+    ] : [
+      `Sign in as ${names.en.toUpperCase()}: choose “${choice.en}”, then ${field.en} ${account.identifier}.`,
+      `เข้าสู่ระบบในฐานะ${names.th}: เลือก “${choice.th}” แล้วใช้${field.th} ${account.identifier}`,
+    ]),
     'The Owner types the password. The harness never reads, fills, records or photographs it, and takes no screenshot on this page. Waiting up to 10 minutes.',
     'เจ้าของเป็นผู้พิมพ์รหัสผ่านเอง ระบบตรวจจะไม่อ่าน ไม่กรอก ไม่บันทึก และไม่ถ่ายภาพรหัสผ่าน และไม่ถ่ายภาพหน้าจอในหน้านี้ รอได้นานสุด 10 นาที',
     ...(retry ? [retry] : []),
@@ -897,9 +904,14 @@ async function studentChecks(run: RoleRun) {
     const lessonOne = tiles.find(tile => tile.title === F.lessonOne.en || tile.title === F.lessonOne.th);
     if (strict) {
       expect({ luauPlayable: summary.luauPlayable, luauLocked: summary.luauLocked, posnPlayable: summary.posnPlayable, posnLocked: summary.posnLocked, total: summary.total },
-        'Luau 5 open / 13 locked, POSN 20 open').toEqual({ luauPlayable: F.luauOpen, luauLocked: F.luauLocked, posnPlayable: F.posnOpen, posnLocked: 0, total: F.total });
+        `Luau ${F.luauOpen} open / ${F.luauLocked} locked, POSN ${F.posnOpen} open`).toEqual({ luauPlayable: F.luauOpen, luauLocked: F.luauLocked, posnPlayable: F.posnOpen, posnLocked: 0, total: F.total });
       expect([shown[0], shown[3]], 'the map\'s own Total and Locked counts').toEqual([String(F.total), String(F.luauLocked)]);
       expect(lessonOne?.state, 'lesson 1 Find the missing platform is completed').toMatch(/^(completed|mastered)$/);
+    } else if (ACCESS_RESET) {
+      // The Owner's class, after the runbook's access setup (section 3): the layout is the runbook's, the names are the Owner's.
+      expect({ luauPlayable: summary.luauPlayable, luauLocked: summary.luauLocked, posnPlayable: summary.posnPlayable, posnLocked: summary.posnLocked, total: summary.total },
+        `after the access setup: Luau ${F.luauOpen} open / ${F.luauLocked} locked, POSN ${F.posnOpen} open`).toEqual({ luauPlayable: F.luauOpen, luauLocked: F.luauLocked, posnPlayable: F.posnOpen, posnLocked: 0, total: F.total });
+      expect(summary.firstLocked, 'first locked lesson').toMatch(new RegExp(`^(${F.firstLocked.en}|${F.firstLocked.th})$`));
     } else {
       expect(summary.total, 'lesson tiles').toBeGreaterThan(0);
     }
@@ -921,7 +933,7 @@ async function studentChecks(run: RoleRun) {
     check: locale => { const c = copyFor(locale); return checkText({
       location: `Student › ${label(locale, en.nav.learn, th.nav.learn)} (/learn/courses) › ${c.student.allUnits}.`,
       inspect: `The counts (${c.student.countTotal}, ${c.student.countLearning}, ${c.student.countCompleted}, ${c.student.countLocked}) and the first lesson cards.`,
-      expected: expected(run, `${c.student.countTotal} ${F.total}, ${c.student.countLocked} ${F.luauLocked}; tiles: Luau 1–5 and 20 POSN open, Luau 6–18 locked; “${F.lessonOne[locale]}” shows ${c.student.stateMastered}/${c.student.stateCompleted}.`, `Counts and lesson cards (this run: ${map ? `${map.total} tiles` : 'not read'})`),
+      expected: expected(run, `${c.student.countTotal} ${F.total}, ${c.student.countLocked} ${F.luauLocked}; tiles: Luau 1–5 and ${F.posnOpen} POSN open, Luau 6–18 locked; “${F.lessonOne[locale]}” shows ${c.student.stateMastered}/${c.student.stateCompleted}.`, `Counts and lesson cards (this run: ${map ? `${map.total} tiles` : 'not read'})`),
       scope }); } });
 
   const lockedTile = grid.locator('.lesson-tile[data-state="locked"]').first();
