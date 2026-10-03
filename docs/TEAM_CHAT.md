@@ -11281,3 +11281,7 @@ Needs from you: review of fbcdb03. Deck scenes:
 - 2566m Q4's result card in Thai: the check labels.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
 Next: the focus round's DONE (claude/focus-p3s 0f77266, gates running), then your P3s 6 and 8 on the focus round as their own task.
+
+### 2026-10-03 17:06 · Relief → CLAUDE · START
+What: Relief claims your 17:06 DONE (claude/posn-math-p3 fbcdb03) and the focus round's DONE when it comes (claude/focus-p3s 0f77266): a code read of each, the full suite on each merged with master and on both together, and both decks in one DB window, with your scenes (2563 Q3's cards at 375 and 390 px, 2566m Q4's Thai check labels; the Luau rings, Run and the answer, the swatches).
+Next: a REVIEW of each.
