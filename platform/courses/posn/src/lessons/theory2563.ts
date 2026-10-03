@@ -75,10 +75,30 @@ export const posn2563q2: TraceLesson = {
   // The quiz answer is a letter: quoted, so "Yes: 'I'." never reads as the word I.
   copy: { quizRight: c("Yes: '{value}'.", "ใช่แล้ว: '{value}'") },
   hints: [
-    c('Play round 1 slowly. printf("%c ",ch1++) prints the letter ch1 had before the ++, then a space, and ch1 moves one letter on. When the inner loop (line 8) ends, which letter does the next row start with? Line 11 decides that, not ch1++.',
+    { ...c('Play round 1 slowly. printf("%c ",ch1++) prints the letter ch1 had before the ++, then a space, and ch1 moves one letter on. When the inner loop (line 8) ends, which letter does the next row start with? Line 11 decides that, not ch1++.',
       '{learner}ลองไล่รอบแรกช้า ๆ printf("%c ",ch1++) พิมพ์ตัวอักษรที่ ch1 มีอยู่ก่อน ++ ตามด้วยช่องว่าง แล้ว ch1 ก็เลื่อนไปหนึ่งตัว เมื่อลูปด้านใน (บรรทัด 8) จบ แถวถัดไปจะเริ่มที่ตัวอักษรอะไร? บรรทัด 11 เป็นตัวกำหนด ไม่ใช่ ch1++'),
-    c("When does for(x=0;x<=5;x++) stop? Only when x<=5 is false, so x is not 5 when line 11 runs. Work out 'B'+x+y with that x: in ASCII, the letter code computers use, capital letters are numbered in order, so 'B'+1 is 'C'. Then count the rounds: y goes 0, 1, 2 … When does y<=5 become false?",
+      math: [
+        c('printf("%c ",ch1++) gets the letter ch1 had before the ++, and ch1 = ch1 + 1 moves ch1 one letter on.',
+          'printf("%c ",ch1++) ได้ตัวอักษรที่ ch1 มีอยู่ก่อน ++ และ ch1 = ch1 + 1 เลื่อน ch1 ไปหนึ่งตัว'),
+        c('Letter codes are in order: \'A\' + 1 = \'B\' and \'B\' + 1 = \'C\'.',
+          'รหัสของตัวอักษรเรียงตามลำดับ: \'A\' + 1 = \'B\' และ \'B\' + 1 = \'C\''),
+        c('After the inner for, line 11 sets ch1 = \'B\'+x+y: the next row starts there, not where ch1++ stopped.',
+          'เมื่อ for ข้างในจบ บรรทัด 11 ตั้ง ch1 = \'B\'+x+y แถวถัดไปจึงเริ่มที่ตัวนั้น ไม่ใช่ตัวที่ ch1++ ไปถึง'),
+      ] },
+    { ...c("When does for(x=0;x<=5;x++) stop? Only when x<=5 is false, so x is not 5 when line 11 runs. Work out 'B'+x+y with that x: in ASCII, the letter code computers use, capital letters are numbered in order, so 'B'+1 is 'C'. Then count the rounds: y goes 0, 1, 2 … When does y<=5 become false?",
       "for(x=0;x<=5;x++) หยุดเมื่อไร? หยุดเมื่อ x<=5 เป็นเท็จเท่านั้น ตอนบรรทัด 11 ทำงาน x จึงไม่ใช่ 5 {learner}ลองคำนวณ 'B'+x+y ด้วยค่า x นั้น ใน ASCII ซึ่งเป็นรหัสตัวอักษรที่คอมพิวเตอร์ใช้ ตัวอักษรพิมพ์ใหญ่มีรหัสเรียงตามลำดับ 'B'+1 จึงเป็น 'C' แล้วนับรอบ: y เป็น 0, 1, 2 … แล้ว y<=5 จะเป็นเท็จเมื่อไร?"),
+      math: [
+        c('Row 1 (y = 0) prints six letters from \'A\': ch1++ moves on one letter each time.',
+          'แถวที่ 1 (y = 0) พิมพ์หกตัวเริ่มจาก \'A\': ch1++ เลื่อนไปทีละหนึ่งตัว'),
+        c('The inner for stops only when x<=5 is false, at x = 6, so line 11 gives ch1 = \'B\' + 6 + y.',
+          'for ข้างในหยุดเมื่อ x<=5 เป็นเท็จเท่านั้น คือที่ x = 6 บรรทัด 11 จึงได้ ch1 = \'B\' + 6 + y'),
+        c('y = 0: \'B\' + 6 + 0 = \'H\' starts row 2; y = 1 gives \'I\' for row 3, and so on up to y = 4: \'L\' for row 6.',
+          'y = 0: \'B\' + 6 + 0 = \'H\' เป็นตัวแรกของแถวที่ 2 แล้ว y = 1 ได้ \'I\' สำหรับแถวที่ 3 ไปเรื่อย ๆ จนถึง y = 4: \'L\' สำหรับแถวที่ 6'),
+        c('y = 5 makes ch1 = \'B\' + 6 + 5 = \'M\', but the loop ends there, so no row starts with it.',
+          'y = 5 ทำให้ ch1 = \'B\' + 6 + 5 = \'M\' แต่ลูปจบพอดี จึงไม่มีแถวไหนเริ่มด้วยตัวนี้'),
+        c('printf prints {rounds} rows: {output}.',
+          'printf พิมพ์ {rounds} แถว: {output}'),
+      ] },
   ],
   // The rows themselves are shown under the worked answer, as printed. {sums} = ch1 after line 11, one per round.
   // Rows start A, H, I, J, K, L (trace): only from the third row on does each start one letter after the row above.
@@ -201,10 +221,34 @@ export const posn2563q3: TraceLesson = {
   }],
   copy: { quizRight: c("Yes: '{value}'.", "ใช่แล้ว: '{value}'") },
   hints: [
-    c('Play round 1 slowly and count every space. For each x, the loop on line 11 prints x+1 spaces first (z goes 0 … x). Only then does line 13 check x>=y: when it is true, printf("%c",ch1++) prints the letter with no space after it, and ch1 moves one letter on.',
+    { ...c('Play round 1 slowly and count every space. For each x, the loop on line 11 prints x+1 spaces first (z goes 0 … x). Only then does line 13 check x>=y: when it is true, printf("%c",ch1++) prints the letter with no space after it, and ch1 moves one letter on.',
       '{learner}ลองไล่รอบแรกช้า ๆ แล้วนับช่องว่างทุกช่อง สำหรับ x แต่ละค่า ลูปบรรทัด 11 พิมพ์ช่องว่าง x+1 ช่องก่อน (z เป็น 0 … x) จากนั้นบรรทัด 13 จึงตรวจ x>=y ถ้าเป็นจริง printf("%c",ch1++) จะพิมพ์ตัวอักษรโดยไม่มีช่องว่างตามหลัง แล้ว ch1 ก็เลื่อนไปหนึ่งตัว'),
-    c("From round 2 on, x>=y is false for the first values of x: no letter there, but the spaces for those x are still printed, so they pile up at the start of the row. When the loop on line 9 ends, x is past 5, and line 17 starts the next row at 'B'+x+y, not where ch1++ stopped. Then count the rounds: y goes 0, 1, 2 … When does y<=5 become false?",
+      math: [
+        c('For each x, the loop on line 11 prints x + 1 spaces (z = 0 … x).',
+          'สำหรับ x แต่ละค่า ลูปบรรทัด 11 พิมพ์ช่องว่าง x + 1 ช่อง (z = 0 … x)'),
+        c('Then line 14 prints the letter in ch1 only when x>=y, with no space after it, and ch1++ moves ch1 on.',
+          'จากนั้นบรรทัด 14 พิมพ์ตัวอักษรใน ch1 เฉพาะเมื่อ x>=y โดยไม่มีช่องว่างตามหลัง และ ch1++ เลื่อน ch1 ไปหนึ่งตัว'),
+        c('So the row of y skips x = 0 … y − 1, and its first letter comes after 1 + 2 + … + (y + 1) = (y + 1) × (y + 2) ÷ 2 spaces.',
+          'แถวของ y จึงข้าม x = 0 … y − 1 และตัวแรกตามหลังช่องว่าง 1 + 2 + … + (y + 1) = (y + 1) × (y + 2) ÷ 2 ช่อง'),
+        c('Line 17 then sets ch1 = \'B\'+x+y, with the x that the loop on line 9 ended at.',
+          'จากนั้นบรรทัด 17 ตั้ง ch1 = \'B\'+x+y ด้วยค่า x ที่ลูปบรรทัด 9 จบไว้'),
+      ] },
+    { ...c("From round 2 on, x>=y is false for the first values of x: no letter there, but the spaces for those x are still printed, so they pile up at the start of the row. When the loop on line 9 ends, x is past 5, and line 17 starts the next row at 'B'+x+y, not where ch1++ stopped. Then count the rounds: y goes 0, 1, 2 … When does y<=5 become false?",
       "ตั้งแต่รอบที่ 2 เป็นต้นไป x>=y เป็นเท็จสำหรับค่า x แรก ๆ จึงไม่มีตัวอักษร แต่ช่องว่างของ x เหล่านั้นยังถูกพิมพ์ ช่องว่างจึงสะสมอยู่ที่หัวแถว เมื่อลูปบรรทัด 9 จบ x เกิน 5 ไปแล้ว บรรทัด 17 จึงให้แถวถัดไปเริ่มที่ 'B'+x+y ไม่ได้ต่อจากที่ ch1++ ไปถึง {learner}ลองนับรอบ: y เป็น 0, 1, 2 … แล้ว y<=5 จะเป็นเท็จเมื่อไร?"),
+      math: [
+        c('Row 1 (y = 0): x = 0 … 5 print 1, 2, 3, 4, 5, 6 spaces, each followed by the next letter, \'A\' to \'F\'.',
+          'แถวที่ 1 (y = 0): x = 0 … 5 พิมพ์ช่องว่าง 1, 2, 3, 4, 5, 6 ช่อง แต่ละครั้งตามด้วยตัวอักษรถัดไป \'A\' ถึง \'F\''),
+        c('The loop on line 9 ends at x = 6, so the next row starts at \'B\' + 6 + y: \'B\' + 6 + 0 = \'H\', then \'I\', \'J\', \'K\', \'L\'.',
+          'ลูปบรรทัด 9 จบที่ x = 6 แถวถัดไปจึงเริ่มที่ \'B\' + 6 + y: \'B\' + 6 + 0 = \'H\' แล้ว \'I\', \'J\', \'K\', \'L\''),
+        c('The row of y starts after (y + 1) × (y + 2) ÷ 2 spaces: 1, 3, 6, 10, 15 and 21 for y = 0 … 5.',
+          'แถวของ y เริ่มหลังช่องว่าง (y + 1) × (y + 2) ÷ 2 ช่อง: 1, 3, 6, 10, 15 และ 21 สำหรับ y = 0 … 5'),
+        c('Each later letter, for x, comes after x + 1 more spaces, so every row ends with the letter of x = 5 after 6 spaces.',
+          'ตัวอักษรถัดไปของ x แต่ละค่าตามหลังช่องว่างอีก x + 1 ช่อง ทุกแถวจึงจบด้วยตัวอักษรของ x = 5 หลังช่องว่าง 6 ช่อง'),
+        // As the worked answer shows them, a · for each space, leading ones too: in the body font, the rows without
+        // their leading spaces read like the known wrong answers (Relief's 12:12 P2).
+        c('Each row as printed, a · for every space, leading ones too: {screen}',
+          'แต่ละแถวตามที่พิมพ์ ใช้ · แทนช่องว่างทุกช่อง รวมช่องว่างหน้าแถวด้วย: {screen}'),
+      ] },
   ],
   // The rows are shown under the worked answer with each space as · (a sentence would collapse the spaces).
   worked: c(

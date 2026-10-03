@@ -260,6 +260,12 @@ export function reach(rounds: Rounds, limit: number): { round: number; cut: bool
 }
 /** E17: the box's stop comes before the table's last row starts: a box in an inner loop's bound (2567m Q8). */
 export const boxBeforeLastRow = (rounds: Rounds, boxAt = -1) => boxAt >= 0 && boxAt < (rounds.rows.at(-1)?.start ?? Infinity);
+/**
+ * E17: the box's stop leaves rows out of the comparison: it comes at or before the last row's start, so that row and
+ * any after it are never compared (2567m Q4's stop is row 17's start; 2567m Q8's is an inner loop's bound). The card
+ * says so (Relief's 10:04 P3); the replay's note and an extra row's card go by boxBeforeLastRow.
+ */
+export const boxLeavesRows = (rounds: Rounds, boxAt = -1) => boxAt >= 0 && boxAt <= (rounds.rows.at(-1)?.start ?? Infinity);
 
 // ---- The answer box: marked like paper -------------------------------------------------------
 /** CRLF -> LF; blank lines around the whole answer and spaces at line ENDS never count; spaces INSIDE a

@@ -19,6 +19,10 @@ const ENDS_VALUE = /[\w'")\]]$/;
 const STARTS_VALUE = /^[\w'"]/;
 /** The Latin rest of an expression right after a chip: ' - 1' in 'y+(x-1)*5 - 1', ' <= 20' in 'x <= 20'. */
 const REST = /^ +(?:[-+*/%]|==|!=|<=|>=|<|>|=) *[-\w('][^฀-๿]*/;
+/** The math steps' operators with a value on the far side: an equation cut there ('sum = 2' | ' × 55'; Relief's 11:42 P3). */
+const MATH_AFTER = /^ *[×÷−–∩∪→] *\(*[-−\w'…{]/;
+const MATH_BEFORE = /[-\w'…})] *[×÷−–∩∪→] *$/;
+const MATH_ONLY = /^ *[×÷−–∩∪→] *$/;
 const count = (text: string, char: string) => text.split(char).length - 1;
 
 /**
@@ -34,9 +38,11 @@ export function codeProblems(text: string, code: readonly string[], printed: rea
   pieces.forEach((piece, i) => {
     if (!piece.code || printed.includes(piece.text)) return;
     // A cut or split expression is still part of a code line, so these come before the code-line exemption.
-    if (count(piece.text, '(') !== count(piece.text, ')') || count(piece.text, "'") % 2 || count(piece.text, '"') % 2) { out.push(`cut «${piece.text}»`); return; }
+    if (count(piece.text, '(') !== count(piece.text, ')') || count(piece.text, '{') !== count(piece.text, '}') || count(piece.text, "'") % 2 || count(piece.text, '"') % 2) { out.push(`cut «${piece.text}»`); return; }
     const rest = REST.exec(pieces[i + 1]?.text ?? '')?.[0].replace(/[\s(.?!,:;]+$/, '');
     if (rest && code.some(line => line.includes(piece.text + rest))) { out.push(`splits «${piece.text}|${rest}»`); return; }
+    const after = pieces[i + 1]?.text ?? ''; const before = pieces[i - 1]?.text ?? '';
+    if (MATH_AFTER.test(after) || MATH_BEFORE.test(before) || (MATH_ONLY.test(after) && pieces[i + 2]?.code)) { out.push(`splits at an operator «${before.slice(-6)}|${piece.text}|${after.slice(0, 6)}»`); return; }
     if (code.some(line => line.includes(piece.text))) return;
     // Spaces inside a string literal ("%d %d ") are part of it.
     const tokens = piece.text.replace(/"[^"]*"/g, '""').split(/ +/);
@@ -67,6 +73,11 @@ describe('the check itself', () => {
     expect(codeProblems('int x,y,sum1,sum2 = 3,sum3; ให้ค่า และ printf("%d %d ",A,B); พิมพ์ else sum1++ ทำงาน for(int x = 1; x < 6; x++) วน', code, [])).toEqual([]);
     expect(codeProblems('โปรแกรมพิมพ์ Sum = 1050 ออกมา และ x = 0 ก็นับ ตัวเลขเป็น y + 24', code, ['Sum = 1050'])).toEqual([]);
   });
+  it('flags an equation cut at its −, as Prose cut 2562 Q3’s steps before 3651133 (a chip read \'B\' = 67)', () => {
+    const problems = codeProblems("แต่ละตัวอยู่ถัดจากตัวก่อนหน้าหนึ่งตัว: ['C'] − ['B' = 67] − [66 = 1]", code, [], marked);
+    expect(problems).toHaveLength(2);
+    for (const problem of problems) expect(problem).toMatch(/^splits at an operator/);
+  });
 });
 
 for (const lesson of traceLessons) {
@@ -91,6 +102,8 @@ for (const lesson of traceLessons) {
   raw('title', lesson.title); raw('prompt', lesson.prompt); raw('predict', lesson.predict); raw('notePrompt', lesson.notePrompt);
   raw('source', lesson.source); raw('citation', lesson.citation);
   lesson.hints.forEach((hint, i) => raw(`hint ${i + 1}`, hint));
+  // The hints' math steps, filled as the player fills them (Relief's 11:42 P3).
+  lesson.hints.forEach((hint, i) => (hint.math ?? []).forEach((step, k) => withFacts(`hint ${i + 1} step ${k + 1}`, step)));
   withFacts('worked', lesson.worked);
   lesson.habits.forEach((habit, i) => withFacts(`habit ${i + 1}`, habit));
   for (const [key, copy] of Object.entries(lesson.recap)) withFacts(`recap.${key}`, copy);
@@ -126,5 +139,18 @@ for (const lesson of traceLessons) {
       found.push(`${where.replace(/ \(part \d+\)$/, '')}: ${problem}`);
     }
     expect([...new Set(found)]).toEqual([]);
+  });
+  // 2562 Q3's steps write letters as their codes: cut at its −, an equation shows a false value in a chip ('B' = 67, or
+  // m = 1 beside m = 0). Each stays one chip (Relief's 12:12 P3).
+  if (lesson.id === 'posn-2562-q3') it(`${lesson.id}: each equation in the steps is one chip, so no chip shows a false value`, () => {
+    const chips = texts.filter(([where]) => / step \d+$/.test(where)).flatMap(([, text]) => thaiPieces(text).filter(piece => piece.code).map(piece => piece.text));
+    for (const whole of ["'E' − 'A' = 69 − 65 = 4", "'C' − 'B' = 67 − 66 = 1", "'V' − 'B' = 86 − 66 = 20", 'j − m = 1']) expect(chips).toContain(whole);
+    for (const cut of ["'A' = 69", "'B' = 67", "'B' = 86", 'm = 1']) expect(chips).not.toContain(cut);
+  });
+  // An exact-spacing lesson (2563 Q3): each row as printed, a · for every space, is in a chip, so it shows in the code
+  // font with its leading spaces (Relief's 12:12 P2).
+  if (lesson.spacing === 'exact') it(`${lesson.id}: each printed row in the steps is in one chip, a · for every space`, () => {
+    const chips = texts.filter(([where]) => / step \d+$/.test(where)).flatMap(([, text]) => thaiPieces(text).filter(piece => piece.code).map(piece => piece.text));
+    for (const line of lines(trace.stdout, 'exact')) expect(chips.some(chip => chip.includes(line.replace(/ /g, '·'))), line).toBe(true);
   });
 }

@@ -3,14 +3,17 @@
 // re-check what deriveRounds reads from it. Server-rendered markup of the real player (no browser).
 // Code is read by PRINTED line number (lessonLines: the 2567m paper numbers its code from 8).
 import { readFileSync } from 'node:fs';
-import { createElement } from 'react';
+import { createElement, createRef, Fragment, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BOX, boxed, boxProblems, boxStop, numberAnswer, printedNumbers } from './box.ts';
-import { conditionParts, englishPieces, lessonWords } from './components/Prose.tsx';
+import { AnswerBox } from './components/AnswerBox.tsx';
+import { ConfirmDialog } from './components/ConfirmDialog.tsx';
+import { conditionParts, englishPieces, lessonWords, ProseContext } from './components/Prose.tsx';
+import { ReplayDialog } from './components/ReplayDialog.tsx';
 import { diffText } from './components/ResultCard.tsx';
 import { copyFor, type Ctx } from './components/shared.ts';
-import { traceCopy } from './copy.ts';
+import { rowCopy, traceCopy } from './copy.ts';
 import { matrixLines, multiply, numberGrid, printedGrid, productGrids, productOf } from './grid.ts';
 import { traceLessons } from './lessons.ts';
 import { checkLamp, narrate } from './narrate.ts';
@@ -246,6 +249,80 @@ it('the shipped lessons are in the teaching order, each topic module’s lessons
   expect([...new Set(units)]).toEqual(['posn-loops', 'posn-nested-loops', 'posn-arrays-strings']);
 });
 
+/** The answer the run marks right, as a learner writes it: one part, box or row per line. */
+function rightAnswer(lesson: TraceLesson, trace: CompiledTrace): string {
+  const answer = lesson.answer;
+  if (answer?.kind === 'boxes') return (lesson.boxes ?? []).map(box => box.text).join('\n');
+  if (answer?.kind === 'sets') return expectedSets(answer, trace).map(setText).join('\n');
+  if (answer?.kind === 'product') return Object.values(answerFacts(lesson, trace)).map(row => row.split(' ').join(',')).join('\n');
+  if (answer?.kind === 'grid') return Object.values(answerFacts(lesson, trace)).join('\n');
+  const value = numberAnswer(lesson, trace);
+  return value === null ? lines(trace.stdout, lesson.spacing).join('\n') : String(value);
+}
+
+// Every id on the page is unique, and every label, description and in-page link names one that is there, in each state
+// the player shows: fresh, hint 1, the locked card, the unlocked card with hint 2, passed, revealed, the predict nudge,
+// and the replay (at each quiz) or the confirm dialog open beside the page. A dialog is rendered in the page's own tree,
+// so useId gives it the page's ids. Every lesson, 2560 Q1 too (Relief's 10:04 and 12:12 P3s).
+for (const raw of traceLessons) {
+  const original = await raw.trace(); const { lesson, trace } = boxed(raw, original);
+  const code = lessonLines(lesson); const rounds = deriveRounds(trace, lesson.table, code); const id = lesson.id;
+  const ctx: Ctx = { id, locale: 'en', t: copyFor('en', lesson), lesson, trace, rounds, memory: states(trace), code };
+  const prose = { locale: 'en' as const, words: lessonWords(lesson, trace, code), learner: '' };
+  const noop = () => undefined;
+  const sheet = (answer: string, rows: string[][]) => serializeWorksheet({ v: 1, answer, rows, last: { answer, rows }, trap: '', watched: false });
+  const wrong = sheet('0', [lesson.table.columns.map(() => '9')]);
+  const right = sheet(rightAnswer(raw, original), rounds.rows.slice(lesson.table.example).map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? '')));
+  /** The player, with a dialog beside it in the same tree, as the player opens one. */
+  const page = (extra: Partial<TracePlaygroundProps>, dialog?: ReactElement) => renderToStaticMarkup(createElement(Fragment, null,
+    createElement(TracePlayground, { lesson: raw, locale: 'en', trace: original, ...extra }), dialog && createElement(ProseContext.Provider, { value: prose }, dialog)));
+  const gate = replayLimit(trace, rounds, lesson.table, { passed: true, revealed: false, hints: 0, last: null, answerIsPrinted: !lesson.answer, spacing: lesson.spacing, boxAt: boxStop(raw, original) });
+  const replay = (start: number) => createElement(ReplayDialog, { ctx, gate, start, open: true, trap: '', mine: [], flag: null, onTrap: noop, onWatched: noop, onClose: noop });
+  const confirm = (message: string) => createElement(ConfirmDialog, { message, yes: ctx.t.confirmYes, no: ctx.t.confirmNo, onYes: noop, onNo: noop });
+  // The nudge shows after a hand-in with no prediction: the page's answer box is swapped for one with the nudge.
+  const fresh = page({});
+  const nudgeBox = renderToStaticMarkup(createElement(ProseContext.Provider, { value: prose }, createElement(AnswerBox, {
+    ctx, answer: '', answerRef: createRef<HTMLElement>(), notice: 'predict', error: '', saving: false, changed: false, onAnswer: noop, onHandIn: noop, onChoosePrediction: noop,
+  })));
+  const pages: [string, string][] = [
+    ['fresh', fresh],
+    ['hint 1', page({ initialHints: 1 })],
+    ['the locked card', page({ initialAttempts: 1, initialCode: wrong })],
+    ['the unlocked card, hint 2', page({ initialHints: 2, initialAttempts: 1, initialCode: wrong })],
+    ['passed', page({ initialAttempts: 1, initialCode: right })],
+    ['revealed', page({ initialHints: 2, initialAnswerRevealed: true, initialCompleted: true, initialAttempts: 2 })],
+    ['the predict nudge', fresh.replace(/<section class="trace-answer"[\s\S]*?<\/section>/, () => nudgeBox)],
+    ['the confirm dialog: show the answer', page({ initialHints: 2 }, confirm(ctx.t.confirmAnswer))],
+    ['the confirm dialog: practise again', page({ initialAttempts: 1, initialCode: right }, confirm(ctx.t.confirmPractise))],
+    ['the replay', page({}, replay(0))],
+    ...lesson.quiz.map((stop, k): [string, string] => [`the replay at quiz ${k + 1}`, page({}, replay(stop.at))]),
+  ];
+  const html = (state: string) => pages.find(([name]) => name === state)![1];
+
+  describe(`${id}: the page's ids in every state`, () => {
+    it('each state is the one it names', () => {
+      expect(html('the locked card')).toContain(`id="${id}-diff-cost"`);
+      expect(html('the unlocked card, hint 2')).toContain(`id="${id}-diff"`);
+      expect(html('passed')).toMatch(new RegExp(`<section class="trace-result" aria-labelledby="${id}-result" data-passed="true">`));
+      expect(html('passed')).toContain(`id="${id}-explain"`);
+      expect(html('revealed')).toContain('<div class="trace-worked">');
+      expect(html('the predict nudge')).toContain(`id="${id}-nudge"`);
+      for (const state of ['the confirm dialog: show the answer', 'the confirm dialog: practise again']) expect(html(state)).toContain('<dialog class="trace-confirm"');
+      expect(html('the replay')).toContain(`id="${id}-replay-title"`);
+      lesson.quiz.forEach((_, k) => expect(html(`the replay at quiz ${k + 1}`)).toContain(`id="${id}-quiz-title"`));
+    });
+    it('every id is unique, and every label, description and in-page link names one that is there (Relief’s 10:04 and 12:12 P3s)', () => {
+      for (const [state, markup] of pages) {
+        const ids = [...markup.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
+        expect(ids.filter((name, i) => ids.indexOf(name) !== i), state).toEqual([]);
+        const named = [...markup.matchAll(/ (?:aria-describedby|aria-labelledby|aria-controls|aria-owns|aria-details|aria-errormessage|aria-activedescendant|headers|for)="([^"]+)"/g), ...markup.matchAll(/ href="#([^"]+)"/g)]
+          .flatMap(match => match[1].split(/\s+/));
+        expect(named.filter(name => !ids.includes(name)), state).toEqual([]);
+      }
+    });
+  });
+}
+
 for (const lesson of batch) {
   const trace = await lesson.trace();
   const code = lessonLines(lesson);
@@ -353,10 +430,13 @@ for (const lesson of batch) {
   });
 
   describe(`${lesson.id}: never gives the answer away, in English or Thai`, () => {
+    // Hint 2's math is the full solution (the Owner, 3 Oct: "Full solution in hint 2"), so a lesson with it keeps the
+    // answer hidden up to hint 1; one without it, up to hint 2.
+    const opened = lesson.hints[1].math ? 1 : 2;
     const before = ['en', 'th'].flatMap(locale => [
       render({ locale: locale as 'en' | 'th' }),
-      render({ locale: locale as 'en' | 'th', initialHints: 2 }),
-      render({ locale: locale as 'en' | 'th', initialHints: 2, initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(wrongOnce) }),
+      render({ locale: locale as 'en' | 'th', initialHints: opened }),
+      render({ locale: locale as 'en' | 'th', initialHints: opened, initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(wrongOnce) }),
     ]);
     it('shows neither the answer nor a known wrong answer before a pass or Show one answer', () => {
       // E21: the question gives the output, so the boxes' values are what stays hidden: no box's line filled in (with or
@@ -459,7 +539,8 @@ for (const lesson of batch) {
       }
     });
     it('uses {learner} only in Thai, never a pronoun, and never leaves the slot in a page', () => {
-      for (const copy of lessonTexts(lesson)) {
+      // The hints' math steps too (the Owner, 3 Oct).
+      for (const copy of [...lessonTexts(lesson), ...lesson.hints.flatMap(hint => hint.math ?? [])]) {
         expect(copy.en).not.toContain('{learner}');
         expect(copy.th).not.toMatch(/คุณ|เธอ|นักเรียน|หนู|มัน/);
       }
@@ -497,6 +578,15 @@ describe('lesson-specific player behaviour', () => {
     expect(say(falseIf)).toContain('Line 6: is ((x%3)==0)&&((x%5)==0)? ((1%3)==0)&&((1%5)==0) is false, so line 7 is skipped.');
     const exit = trace.steps.findIndex(step => step.line === 4 && step.kind === 'cond' && !step.cond);
     expect(say(exit)).toBe('Line 4: is x<100? 100<100 is false, so this loop ends.');
+    // Its own wording covers every text that event rows reword (rowCopy), the cut and early ones too, though no paper
+    // reaches those today (Relief's 10:04 P3). A box text does not apply: 2566m Q7 has no box.
+    expect(Object.keys(rowCopy.en).filter(key => !key.includes('Box') && !(key in (lesson.copy ?? {})))).toEqual([]);
+    for (const locale of ['en', 'th'] as const) {
+      const t = copyFor(locale, lesson);
+      for (const key of ['watchRoundCut', 'pausedExampleCut', 'diffMissingInside', 'diffWrongEarly', 'diffEmptyEarly', 'paperVsComputerPart', 'roundEnd'] as const) {
+        expect(t[key].replace(/\{\w+\}/g, ''), `${key} ${locale}`).not.toMatch(locale === 'en' ? /\bround/i : /รอบ/);
+      }
+    }
   });
   it('2566m Q6: a false check on line 6 skips line 7 and runs the else-if on line 8', async () => {
     const { trace, say } = await sayAll('posn-2566m-q6');
@@ -1159,8 +1249,11 @@ describe('P3.1 stage 2c: the box questions (E17)', () => {
           const texts = [narrate(shown.lesson, shown.trace, rounds, i, locale, memory), checkLamp(shown.lesson, shown.trace, rounds, i + 1, locale, memory)?.text ?? ''];
           for (const text of texts) for (const part of hidden) expect(text).not.toContain(part);
         }
-        for (const page of [render(lesson, trace, { locale }), render(lesson, trace, { locale, initialHints: 2 })]) {
-          for (const part of hidden) expect(decode(page)).not.toContain(part);
+        // Up to hint 1: hint 2's math is the full solution and may give the box (the Owner, 3 Oct). The math writes × and
+        // −, so the page is read as C writes it, spaces aside: "y = 3 × x − 5" is y = 3*x - 5 (Relief's 11:42 P3).
+        const asC = (text: string) => text.replace(/×/g, '*').replace(/[−–]/g, '-').replace(/\s+/g, '');
+        for (const page of [render(lesson, trace, { locale }), render(lesson, trace, { locale, initialHints: 1 })]) {
+          for (const part of hidden) expect(asC(decode(page))).not.toContain(asC(part));
           expect(page).toContain('<span class="trace-box">');
         }
         // The replay's quizzes too, filled as the replay fills them (Relief's 22:29 P3: 2566m Q3's said "y = 3*x - 5"
@@ -1568,7 +1661,7 @@ describe('Relief’s 00:23 P2: no English text draws an article as code', () => 
       if (risky.length) checked.push(lesson.id);
       const code = lessonLines(lesson); const marks = lessonWords(lesson, trace, code); const rounds = deriveRounds(trace, lesson.table, code); const memory = states(trace);
       const own: (Copy | undefined)[] = [lesson.title, lesson.prompt, lesson.source, lesson.citation, ...lesson.hints, lesson.worked, ...lesson.habits, ...Object.values(lesson.recap),
-        lesson.notePrompt, lesson.predict, ...lesson.quiz.flatMap(quiz => [quiz.prompt, quiz.why, quiz.notYet]), ...Object.values(lesson.lineNotes ?? {}),
+        lesson.notePrompt, lesson.predict, ...lesson.quiz.flatMap(quiz => [quiz.prompt, quiz.why, quiz.notYet]), ...Object.values(lesson.lineNotes ?? {}), ...lesson.hints.flatMap(hint => hint.math ?? []),
         ...Object.values(lesson.narration ?? {}), ...Object.values(lesson.copy ?? {})];
       const texts = new Set([...own.flatMap(copy => (copy ? [copy.en] : [])), ...Object.entries(copyFor('en', lesson)).flatMap(([key, value]) => (PLAIN.has(key) ? [] : strings(value))), ...trace.steps.map((_, i) => narrate(lesson, trace, rounds, i, 'en', memory))]);
       for (const text of texts) {
@@ -1637,7 +1730,7 @@ describe('Relief’s 08:28 P3: no Thai text puts a number right before a variabl
     const found: string[] = [];
     for (const lesson of traceLessons) {
       const trace = await lesson.trace(); const rule = chipAfterNumber(trace.vars);
-      for (const copy of lessonTexts(lesson)) for (const hit of copy.th.matchAll(rule)) found.push(`${lesson.id}: ${hit[0]}`);
+      for (const copy of [...lessonTexts(lesson), ...lesson.hints.flatMap(hint => hint.math ?? [])]) for (const hit of copy.th.matchAll(rule)) found.push(`${lesson.id}: ${hit[0]}`);
     }
     expect(found).toEqual([]);
     // The rule finds the readings Relief saw in 2567m Q8, and keeps a part label.

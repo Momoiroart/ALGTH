@@ -2,9 +2,9 @@
 // React, no DOM. Every set comes from the compiled run (the 'out' steps of a printed line), never typed by hand.
 // The answer box's marks for every answer kind live here too (answerChecks, answerFacts); E17's number answers are
 // read in box.ts.
-import { boxesRule, numberAnswer, numberFacts, readBoxNumber, readChar, readNumber } from './box.ts';
+import { boxesRule, numberAnswer, numberFacts, readBoxNumber, readChar, readConstant, readNumber } from './box.ts';
 import { gridValue, matrixCells, printedGrid, productOf, readCell } from './grid.ts';
-import { outputChecks, type OutputCheck } from './trace-core.ts';
+import { lines, outputChecks, type OutputCheck } from './trace-core.ts';
 import type { BoxesAnswer, CompiledTrace, SetsAnswer, TraceLesson } from './types.ts';
 
 /** A set of characters, kept sorted by character code so two equal sets read the same. */
@@ -170,19 +170,42 @@ export function boxesFirstWrap(lesson: Pick<TraceLesson, 'answer' | 'boxes'>, tr
 }
 
 /**
+ * E21: the first box written as a number with a leading 0 that C reads otherwise than as written: in base 8, so 066 is
+ * 54 and 010 is 8, and 08 or 09 is no number at all (octal null). For the card's note (Relief's 10:04 P3); null when no
+ * box is like that (00 and 07 read the same either way). Only a box whose own check fails, and that no wrap note
+ * explains (Relief's 12:12 P2): 0102 is a right ch (66), and 010 and 011 make the right step; 0502 only wraps to B.
+ */
+export function boxesOctal(lesson: Pick<TraceLesson, 'answer' | 'boxes'>, trace: CompiledTrace, text: string): { var: string; value: string; octal: number | null; decimal: number } | null {
+  const answer = lesson.answer;
+  if (answer?.kind !== 'boxes') return null;
+  const names = (lesson.boxes ?? []).map(box => box.var); const parts = answerParts(text, names.length); const rule = boxesRule(answer, trace);
+  const firstWrong = readChar(parts[names.indexOf(answer.first)]) !== rule.first.charCodeAt(0) && boxesFirstWrap(lesson, trace, text) === null;
+  const stepWrong = boxesDifference(lesson, answer, text) !== rule.step && boxesWrap(lesson, trace, text) === null;
+  for (const [k, part] of parts.entries()) {
+    if (!(names[k] === answer.first ? firstWrong : answer.step.includes(names[k]) && stepWrong)) continue;
+    const value = part.trim().replace(/\s*;$/, ''); const digits = /^[+\-−–]?0(\d+)$/.exec(value);
+    if (!digits) continue;
+    const decimal = (/^[-−–]/.test(value) ? -1 : 1) * Number(digits[1]); const octal = readConstant(value);
+    if (octal !== decimal) return { var: names[k], value, octal, decimal };
+  }
+  return null;
+}
+
+/**
  * Worked-answer and recap values: for a sets lesson {setA}, {setB} … (each named set) and {part1}, {part2} … (each
  * part's set), written as {G, L, V}; with a box or a number answer (E17) {box}, {numbers} and {numberSum} (numberFacts);
  * for a grid answer (E19) {part1}, {part2} … (each part's value); for a product answer (E20) {row1}, {row2} … (each row
  * of the product, its numbers one space apart). Empty for a printed answer.
  */
-export function answerFacts(lesson: Pick<TraceLesson, 'answer' | 'blank' | 'boxes'>, trace: CompiledTrace): Record<string, string> {
+export function answerFacts(lesson: Pick<TraceLesson, 'answer' | 'blank' | 'boxes'> & Partial<Pick<TraceLesson, 'spacing'>>, trace: CompiledTrace): Record<string, string> {
   const answer = lesson.answer;
-  // E21: {first} (the first letter), {code} (its code), {step}, and {box1}, {box2} … (the run's own box values, as the
-  // code writes them, without the semicolon the box covers).
+  // E21: {letter} (the first letter; {first} stays the loop's first value from traceFacts, Relief's 11:42 P3), {code}
+  // (its code), {step}, and {box1}, {box2} … (the run's own box values, as the code writes them, without the semicolon
+  // the box covers).
   if (answer?.kind === 'boxes') {
     const rule = boxesRule(answer, trace);
     return {
-      first: rule.first, code: String(rule.first.charCodeAt(0)), step: String(rule.step),
+      letter: rule.first, code: String(rule.first.charCodeAt(0)), step: String(rule.step),
       ...Object.fromEntries((lesson.boxes ?? []).map((box, k) => [`box${k + 1}`, box.text.replace(/\s*;$/, '')])),
     };
   }
@@ -191,7 +214,10 @@ export function answerFacts(lesson: Pick<TraceLesson, 'answer' | 'blank' | 'boxe
     const grid = printedGrid(trace);
     return Object.fromEntries(answer.parts.map((part, k) => [`part${k + 1}`, gridValue(part.ask, grid)]));
   }
-  if (answer?.kind !== 'sets') return numberFacts(lesson, trace);
+  // An exact-spacing output (2563 Q3) as the worked answer shows it, {screen}: each row with a · for every space, leading
+  // ones too, rows apart by " / ". Prose would drop the leading spaces and a proportional font hides how many there are
+  // (Relief's 12:12 P2).
+  if (answer?.kind !== 'sets') return { ...numberFacts(lesson, trace), ...(lesson.spacing === 'exact' ? { screen: lines(trace.stdout, 'exact').map(line => line.replace(/ /g, '·')).join(' / ') } : {}) };
   const sets = namedSets(answer, trace);
   return {
     ...Object.fromEntries(Object.entries(sets).map(([name, set]) => [`set${name}`, setText(set)])),
