@@ -82,7 +82,7 @@ export const posn2566mq7: TraceLesson = {
     diffMissing: c('Your paper has {rows} rows. The replay stops after your last row, just before line {line}. What happens next?', 'ในกระดาษมี {rows} แถว รีเพลย์จะหยุดหลังแถวสุดท้ายในกระดาษ ก่อนบรรทัด {line} ต่อจากนั้นจะเกิดอะไรขึ้น?'),
     // An extra row pauses at rounds.exit, the false if-check at x = 99 ({line} = 6). The likely extra row is x = 105,
     // from misreading the loop bound, so the text points at x<100 on line 4.
-    diffExtra: c('Your paper has a row the computer never makes (row {round}). The replay stops before line {line}: look again at x<100 on line 4.',
+    diffExtra: c('Your paper has an extra row, row {round}, which the computer never makes. The replay stops before line {line}: look again at x<100 on line 4.',
       'ในกระดาษมีแถวที่คอมพิวเตอร์ไม่ได้ทำ (แถวที่ {round}) รีเพลย์จะหยุดก่อนบรรทัด {line} ลองดู x<100 ในบรรทัด 4 อีกครั้ง'),
     diffBlank: c('Your working space is empty after the example. Fill it in row by row and hand in again: the replay then stops where your paper and the computer first differ.',
       'พื้นที่ทดยังว่างหลังแถวตัวอย่าง ลองเขียนทีละแถวแล้วส่งอีกครั้ง รีเพลย์จะหยุดตรงจุดแรกที่กระดาษต่างจากคอมพิวเตอร์'),
@@ -231,7 +231,7 @@ export const posn2566mq6: TraceLesson = {
   recap: {
     did: c('You answered a camp 1 midterm question by hand, like the real test, then checked every round against the computer’s recorded trace.', 'ตอบโจทย์ข้อสอบกลางค่าย 1 สอวน. ด้วยมือเหมือนสอบจริง แล้วตรวจทุกรอบกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
     changed: c('B went {sums}. The if/else chain changed m in some rounds, but line 13 replaced m every time before it was used, so the chain never changed the output.', 'B เปลี่ยนเป็น {sums} ชุด if/else เปลี่ยน m ในบางรอบ แต่บรรทัด 13 แทนที่ m ทุกครั้งก่อนจะถูกใช้ ชุดนั้นจึงไม่เคยเปลี่ยนผลลัพธ์'),
-    bigIdea: c('Braces, not indenting, decide which lines an if controls. And a value only matters if a later line uses it before it is replaced.', 'วงเล็บปีกกา ไม่ใช่การย่อหน้า ที่บอกว่า if ควบคุมบรรทัดไหน และค่าหนึ่งจะมีผลก็ต่อเมื่อมีบรรทัดที่ทำงานทีหลังใช้ค่านั้น ก่อนที่ค่านั้นจะถูกแทนที่'),
+    bigIdea: c('Braces, not indenting, decide which lines an if controls. And a value only matters when a later line uses it before it is replaced.', 'วงเล็บปีกกา ไม่ใช่การย่อหน้า ที่บอกว่า if ควบคุมบรรทัดไหน และค่าหนึ่งจะมีผลก็ต่อเมื่อมีบรรทัดที่ทำงานทีหลังใช้ค่านั้น ก่อนที่ค่านั้นจะถูกแทนที่'),
     tryAtHome: c('On paper, swap lines 14 and 15 so that B = A + m runs before A = A+2, then trace it in a table, one row per round. Does the output change? Ask someone at home to check each row with you.', 'บนกระดาษ ลองสลับบรรทัด 14 กับ 15 ให้ B = A + m ทำงานก่อน A = A+2 แล้วไล่โค้ดลงตาราง รอบละหนึ่งแถว ผลลัพธ์เปลี่ยนไหม? ชวนคนที่บ้านช่วยตรวจทีละแถว'),
   },
   notePrompt: c('Which lines did the if/else chain really control, and how will you check that next time?', 'ชุด if/else ควบคุมบรรทัดไหนบ้างจริง ๆ และครั้งหน้า{learner}จะตรวจเรื่องนี้อย่างไร?'),
@@ -520,6 +520,134 @@ export const posn2566mq4: TraceLesson = {
   forbidden: ['{P}', '{F, K, U}', '{F, K, P, U}', '{G, L, V, [}', '{G, L, Q, V, [}', '{E}', '{E, H, K, N, Q, T, W, Z}'],
   starter: serializeWorksheet(emptyWorksheet(q4Table)),
   trace: () => import('../traces/posn-2566m-q4.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// ---- Question 1 --------------------------------------------------------------------------------------------------
+// Page 2, question 1 (5 points). The paper is set in a monospaced font: indents 4 / 4 / 7 / 11 / 11 / 19 / 15 / 7 / 7 /
+// 4 / 4 / 7 / 11 / 11 / 19 / 15 / 7 / 7 / 4 / 2 spaces for lines 3-22, as its text layer types them. The paper draws
+// Section A round lines 3-12 and Section B round lines 13-21. The Thai original (2566 posncom66.pdf, page 2) has the
+// same code and names the matrices by line instead: what line 9 prints is A, what line 18 prints is B; the Thai prompt
+// quotes it. Must equal exams/posn-2566m-q1.display.txt (test). The compiled copy adds (void)&x; (void)&y; (x and y are
+// never used: warning C4101), which changes nothing. The answer is the product of the two printed grids (E20).
+// Evidence: MSVC 19.51, 206 steps, stdout "1 2 3 4 \n2 3 4 5 \n3 4 5 6 \n4 5 6 7 \n0 1 2 3 \n1 2 3 4 \n2 3 4 5 \n3 4 5 0 \n".
+// Rows (E15): the passes of section A's inner for (line 5), then section B's (line 14), one printed number each:
+// 16 + 16. Each section's 'out' column (E16) holds the number its line prints, so a wrong or blank one stops the paper
+// replay before it prints. No quiz: inside hint 1 the only new step is m = a+b.
+const q1Table: TraceTable = {
+  round: { line: 5, hl: 'b<5', var: 'b' },
+  then: [{ line: 14, hl: 'b<5', var: 'b' }],
+  columns: [
+    { id: 'a', var: 'a', line: 4, code: 'a', at: 'start', guide: '' },
+    { id: 'b', var: 'b', line: 5, code: 'b', at: 'start', guide: '' },
+    { id: 'mA', var: '', line: 9, code: 'printf("%d ",m);', at: 'out', loops: [0], guide: '' },
+    { id: 'mB', var: '', line: 18, code: 'printf("%d ",m);', at: 'out', loops: [1], guide: '' },
+  ],
+  // 32 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 4, maxRows: 40,
+};
+
+export const posn2566mq1: TraceLesson = {
+  format: 'trace', id: 'posn-2566m-q1', module: 'posn-nested-loops', order: 34, time: 30,
+  title: c('POSN 2566 midterm (unofficial translation) · Question 1: the product of the printed matrices', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 1: ผลคูณของเมทริกซ์ที่พิมพ์ออกมา'),
+  paper: theory2566m, number: 1, points: 5,
+  // EN = this paper's own words (its grammar kept), with our note on where its sections are, since the player draws no
+  // boxes round the code; TH = the Thai original's words (not our translation), which name the lines instead.
+  prompt: c('Let code from Section A and B represents matrices A and B respectively. Find the matrix product AB. (The paper marks Section A as lines 3–12 and Section B as lines 13–21.)',
+    'ถ้าหากผลลัพธ์การพิมพ์ของบรรทัดที่ 9 คือ เมทริกซ์ A และผลลัพธ์จากการพิมพ์ของบรรทัดที่ 18 คือ เมทริกซ์ B จงเขียนค่าของการคูณกันของเมทริกซ์ A × B'),
+  citation: c('theory2566m-unofficial.pdf · page 2 · question 1', 'theory2566m-unofficial.pdf · หน้า 2 · ข้อ 1'),
+  source: c(
+    'Question 1 from an unofficial English translation of the POSN Bangkok-centre camp 1 midterm, academic year 2023 (theory2566m-unofficial.pdf, page 2). It is not an official POSN paper. The Thai prompt is the Thai original’s own words (2566 posncom66.pdf, page 2), which has the same code. The code is shown as printed; the compiled copy adds (void)&x; (void)&y; because x and y are never used, which changes nothing. The answer and every replayed value come from this C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.',
+    'โจทย์ข้อ 1 จากข้อสอบกลางค่าย 1 ศูนย์ สอวน. กรุงเทพฯ ปีการศึกษา 2566 ฉบับแปลภาษาอังกฤษที่ไม่เป็นทางการ (theory2566m-unofficial.pdf หน้า 2) ฉบับนี้ไม่ใช่ข้อสอบทางการของ สอวน. โจทย์ภาษาไทยใช้ถ้อยคำของต้นฉบับภาษาไทย (2566 posncom66.pdf หน้า 2) ซึ่งมีโค้ดเหมือนกัน โค้ดแสดงตามต้นฉบับ ส่วนโปรแกรมที่คอมไพล์เพิ่ม (void)&x; (void)&y; เพราะ x และ y ไม่ได้ถูกใช้เลย ซึ่งไม่ทำให้ผลเปลี่ยน คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น',
+  ),
+  code: [
+    '#include <stdio.h>',
+    'int main(void) {',
+    '    int a,b,x,y,m;',
+    '    for(a=0; a<4; a++){',
+    '       for(b=1; b<5; b++){',
+    '           m = a+b;',
+    '           if (m > 9)',
+    '                   m = 0;',
+    '               printf("%d ",m);',
+    '       }',
+    '       printf("\\n");',
+    '    }',
+    '    for(a=-1; a<3; a++){',
+    '       for(b=1; b<5; b++){',
+    '           m = a+b;',
+    '           if (m > 5)',
+    '                   m = 0;',
+    '               printf("%d ",m);',
+    '       }',
+    '       printf("\\n");',
+    '    }',
+    '  return 0;',
+    '}',
+  ].join('\n'),
+  // Every cell of A and B is at least 0, so AB is too: a number pad.
+  spacing: 'edges-free', answerInput: 'numeric',
+  answer: { kind: 'product', left: { line: 9, name: 'A' }, right: { line: 18, name: 'B' }, name: c('AB', 'A × B') },
+  table: q1Table,
+  // The table's loops are the inner fors (lines 5 and 14); the outer fors on lines 4 and 13 are loops of their own.
+  conditions: [
+    { line: 4, hl: 'a<4', role: 'loop' }, { line: 13, hl: 'a<3', role: 'loop' },
+    { line: 7, hl: 'm > 9', role: 'if', then: 8 }, { line: 16, hl: 'm > 5', role: 'if', then: 17 },
+  ],
+  copy: {
+    // The default E15 rule for a column of one loop is kept (Relief's 00:23 P3).
+    workingHelp: c('Optional, like the spare space on the paper. One row for each pass of the inner loops: section A’s (line 5), then section B’s (line 14). Write a and b as the pass starts, then the number its printf prints. A column marked for one loop is filled only in that loop’s rows; leave it blank in the others.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนหนึ่งครั้งของลูปใน: ของส่วน A (บรรทัด 5) แล้วต่อด้วยของส่วน B (บรรทัด 14) เขียนค่า a และ b ตอนเริ่มการวน แล้วตามด้วยตัวเลขที่ printf พิมพ์ คอลัมน์ที่ระบุลูปไว้ให้เขียนเฉพาะในแถวของลูปนั้น ส่วนแถวอื่นเว้นว่างไว้'),
+    workingCaption: c('Working space: one row for each number lines 9 and 18 print', 'พื้นที่ทด: หนึ่งแถวต่อตัวเลขหนึ่งตัวที่บรรทัด 9 และ 18 พิมพ์'),
+  },
+  quiz: [],
+  hints: [
+    c('Section A (lines 3–12) runs a = 0 to 3 and, for each a, b = 1 to 4, printing m = a+b; line 7 is never true, since a+b is at most 7. Section B (lines 13–21) runs a = -1 to 2 the same way, and line 16 makes m 0 when a+b is more than 5. Each printf("\\n") ends one row, so A and B are 4 rows of 4 numbers.',
+      'ส่วน A (บรรทัด 3–12) วน a = 0 ถึง 3 และสำหรับ a แต่ละค่า วน b = 1 ถึง 4 แล้วพิมพ์ m = a+b โดยบรรทัด 7 ไม่เคยเป็นจริง เพราะ a+b มากที่สุดคือ 7 ส่วน B (บรรทัด 13–21) วน a = -1 ถึง 2 แบบเดียวกัน และบรรทัด 16 ทำให้ m เป็น 0 เมื่อ a+b มากกว่า 5 คำสั่ง printf("\\n") แต่ละครั้งจบหนึ่งแถว A และ B จึงมี 4 แถว แถวละ 4 ตัวเลข'),
+    c('Each cell of AB takes one row of A and one column of B: multiply them number by number and add the four products. Row 1, column 1 uses A’s first row and B’s first column. Work through AB row by row, and write each cell down before the next.',
+      '{learner}ลองหาสมาชิกแต่ละตัวของ A × B จากแถวหนึ่งของ A กับหลักหนึ่งของ B โดยคูณทีละคู่แล้วบวกผลคูณทั้งสี่ สมาชิกแถวที่ 1 หลักที่ 1 ใช้แถวแรกของ A กับหลักแรกของ B ทำทีละแถว และจดแต่ละช่องไว้ก่อนทำช่องถัดไป'),
+  ],
+  // The rows and cells typed here are pinned to the trace in lessons.test.ts; {row1} … {row4} are E20's product rows.
+  worked: c(
+    'Section A prints A: a = 0 to 3 make its rows and b = 1 to 4 its columns, each cell m = a+b (line 7 is never true: a+b is at most 7). Section B prints B the same way from a = -1, and line 16 makes its last cell 0, since 2+4 is more than 5. Each cell of AB is one row of A times one column of B, number by number, added up: row 1, column 1 is 1×0 + 2×1 + 3×2 + 4×3 = 20, and row 1, column 4 is 1×3 + 2×4 + 3×5 + 4×0 = 26. The four rows of AB are {row1}; {row2}; {row3}; and {row4}.',
+    'ส่วน A พิมพ์เมทริกซ์ A: a = 0 ถึง 3 เป็นแถว และ b = 1 ถึง 4 เป็นหลัก สมาชิกแต่ละตัวคือ m = a+b (บรรทัด 7 ไม่เคยเป็นจริง เพราะ a+b มากที่สุดคือ 7) ส่วน B พิมพ์เมทริกซ์ B แบบเดียวกันโดยเริ่มที่ a = -1 และบรรทัด 16 ทำให้สมาชิกตัวสุดท้ายเป็น 0 เพราะ 2+4 มากกว่า 5 สมาชิกแต่ละตัวของ A × B คือแถวหนึ่งของ A คูณกับหลักหนึ่งของ B ทีละคู่แล้วบวกกัน: แถวที่ 1 หลักที่ 1 คือ 1×0 + 2×1 + 3×2 + 4×3 = 20 และแถวที่ 1 หลักที่ 4 คือ 1×3 + 2×4 + 3×5 + 4×0 = 26 แถวทั้งสี่ของ A × B คือ {row1}; {row2}; {row3}; และ {row4}',
+  ),
+  habits: [
+    c('A matrix printed by nested loops: the outer loop makes the rows, the inner loop the columns, and printf("\\n") ends each row.',
+      'เมทริกซ์ที่พิมพ์ด้วยลูปซ้อน: ลูปนอกสร้างแถว ลูปในสร้างหลัก และ printf("\\n") จบแต่ละแถว'),
+    c('Check an if against the values it can meet: a+b is at most 7 in section A, so m > 9 is never true there.',
+      'ตรวจเงื่อนไข if กับค่าที่เป็นไปได้จริง: ในส่วน A ค่า a+b มากที่สุดคือ 7 เงื่อนไข m > 9 จึงไม่เคยเป็นจริง'),
+    c('AB multiplies rows of A by columns of B. BA is another matrix: keep the order the question asks for.',
+      'A × B คือการคูณแถวของ A กับหลักของ B ส่วน B × A เป็นคนละเมทริกซ์ ให้คูณตามลำดับที่โจทย์ถาม'),
+    c('A 4 × 4 product has 16 cells: work cell by cell and write each down before the next.', 'ผลคูณขนาด 4 × 4 มี 16 ช่อง ให้หาทีละช่องและจดไว้ก่อนทำช่องถัดไป'),
+  ],
+  recap: {
+    did: c('You traced two nested loops that each print one 4 × 4 matrix, then multiplied the two, checking every printed number against the computer’s recorded trace.',
+      'ไล่ลูปซ้อนสองชุดที่แต่ละชุดพิมพ์เมทริกซ์ขนาด 4 × 4 แล้วคูณเมทริกซ์ทั้งสอง โดยตรวจตัวเลขทุกตัวที่พิมพ์กับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('Only one number was changed on the way: line 16 made B’s last cell 0. AB came out with the rows {row1}; {row2}; {row3}; and {row4}.',
+      'มีตัวเลขถูกเปลี่ยนเพียงตัวเดียวระหว่างทาง คือบรรทัด 16 ทำให้สมาชิกตัวสุดท้ายของ B เป็น 0 ผลคูณ A × B จึงมีแถวเป็น {row1}; {row2}; {row3}; และ {row4}'),
+    bigIdea: c('Trace the matrices first, then multiply with care: one row of the left matrix times one column of the right one, number by number.',
+      'ไล่หาเมทริกซ์ให้ได้ก่อน แล้วคูณอย่างระวัง: แถวของเมทริกซ์ซ้ายคูณกับหลักของเมทริกซ์ขวาทีละคู่'),
+    tryAtHome: c('On paper, work out BA as well and compare it with AB. Ask someone at home to check it with you.', 'บนกระดาษ ลองหา B × A ด้วยแล้วเทียบกับ A × B ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('Which cells of AB were easiest to get wrong, and how did you check them?', '{learner}คิดว่าสมาชิกช่องไหนของ A × B พลาดง่ายที่สุด และตรวจอย่างไร? ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  narration: {
+    // The only decl step is line 3.
+    decl: c('Line 3: int a,b,x,y,m; makes five boxes inside main, all still empty; x and y are never used.', 'บรรทัด 3: int a,b,x,y,m; สร้างกล่อง 5 กล่องใน main ยังไม่มีค่าทั้งหมด ส่วน x และ y ไม่ได้ถูกใช้เลย'),
+  },
+  lineNotes: {
+    // Thai notes start with a word: a leading symbol or code would run into the line or the sentence before it.
+    17: c('Only a = 2 with b = 4 gets here (2+4 is more than 5), so B’s last number is 0.', 'มีเพียง a = 2 กับ b = 4 ที่มาถึงบรรทัดนี้ (2+4 มากกว่า 5) ตัวเลขตัวสุดท้ายของ B จึงเป็น 0'),
+  },
+  // Each is a row of a wrong product, from MSVC 19.51 builds (scratch, not shipped): BA, the product the other way round
+  // (here AB's columns: A and B are both symmetric); AB with line 16 read as m >= 5, which makes all three cells of B
+  // that reach 5 or more 0, not just the 6; and AB without line 16, B's last cell left at 6, the likeliest slip
+  // (Relief's 00:23 P3).
+  // Starting section B at a = 0 leaves B 3 rows, so there is no product to forbid.
+  forbidden: ['20 26 32 38', '30 40 50 60', '40 54 68 82', '26 38 50 62', '20 30 20 11', '26 40 29 18', '32 50 38 25', '38 60 47 32',
+    '20 30 40 50', '26 40 54 68', '32 50 68 86', '38 60 82 104'],
+  starter: serializeWorksheet(emptyWorksheet(q1Table)),
+  trace: () => import('../traces/posn-2566m-q1.trace.json').then(module => module.default as CompiledTrace),
 };
 
 // ---- Question 2 --------------------------------------------------------------------------------------------------

@@ -159,6 +159,17 @@
    classes wins, so a long part wraps on a phone instead of running out of the card (Relief's 23:52 P2). */
 .trace-echo.trace-echo-parts,.trace-output.trace-worked-parts{list-style:none;white-space:normal;overflow-wrap:anywhere;font:inherit;display:grid;gap:4px}
 .trace-echo-parts span,.trace-worked-parts strong{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+/* E20 product answers: a grid of number boxes, one per cell (each at least the touch target; four fit a 390px screen),
+   and in the worked answer the two printed grids and their product side by side, wrapping on a narrow screen. */
+.trace-matrix{display:grid;gap:8px;min-width:0;margin:0;padding:0;border:0}
+.trace-matrix legend{padding:0;font-weight:800}
+.trace-matrix-boxes{border-collapse:separate;border-spacing:6px;margin:-6px}
+.trace-matrix-boxes td{padding:0}
+.trace-matrix-boxes input{width:3.8em;min-width:var(--target-size);min-height:var(--target-size);font:18px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;text-align:right;border:2px solid var(--color-ink);border-radius:10px;padding:4px 8px;background:var(--color-surface);color:var(--color-ink)}
+.trace-matrix-boxes input[aria-invalid=true]{border-style:dashed;border-width:3px}
+.trace-matrices{display:flex;flex-wrap:wrap;gap:12px 20px}
+.trace-matrices figure{margin:0}
+.trace-matrices figcaption{font-weight:800;margin-bottom:4px}
 /* E18 a misprint on the paper, said under the code: as wide as the code box, a marked edge so it reads as a note. */
 .trace-misprint{max-width:calc(50ch + 72px);margin:8px 0 0;padding:6px 10px;border-left:4px solid var(--color-primary);border-radius:4px;background:var(--color-primary-soft);color:var(--color-ink)}
 /* E17 the box the paper prints in the code (□): an empty box about two characters wide, drawn in the text's colour. */

@@ -157,7 +157,9 @@ describe('the shipped lessons', () => {
       // 'trace-answer' item about a value; E19: a grid answer is a 'trace-answer' item about a value, one part per item
       // too. Parts share their question's marks.
       const answer = lesson.answer;
-      const kind = !answer ? ['trace', 'output'] : answer.kind === 'sets' ? ['trace-answer', 'set'] : answer.kind === 'blank' ? ['find-missing', 'value'] : ['trace-answer', 'value'];
+      // E20: a product answer is a 'trace-answer' item about a matrix.
+      const kind = !answer ? ['trace', 'output'] : answer.kind === 'sets' ? ['trace-answer', 'set'] : answer.kind === 'blank' ? ['find-missing', 'value']
+        : answer.kind === 'product' ? ['trace-answer', 'matrix'] : ['trace-answer', 'value'];
       for (const item of mine) expect([item.paper, item.number, item.points ?? item.questionPoints, item.kind, item.answer], lesson.id)
         .toEqual([lesson.paper.id, lesson.number, lesson.points, ...kind]);
       if (answer?.kind === 'sets' || answer?.kind === 'grid') expect(answer.parts.map(part => part.label), lesson.id).toEqual(mine.map(item => item.label ?? ''));
@@ -182,8 +184,8 @@ describe('totals', () => {
     // P3.1 ships 2564 Q7 (stage 1), 2566 end-of-camp Q6 (stage 2a), then 2566m Q4's three parts and 2567m Q6 (2b), then
     // the box questions 2566m Q3, 2567m Q3 and 2567m Q4 (2c), then module 5's output traces 2564 Q3, 2564 Q4 and 2565 Q3
     // (3a, with 2561 Q5 and its misprints, E18), then the grid questions 2566m Q2 (two parts), 2567m Q5 (two) and 2567m
-    // Q9 (3b, E19).
-    expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([38, 69, 0, 9]);
+    // Q9 (3b, E19), then the matrix product 2566m Q1 (3c, E20) and the inner-loop box 2567m Q8 (3c).
+    expect([review('shipped'), review('todo'), review('decision'), review('excluded')]).toEqual([40, 67, 0, 9]);
     // Shipped items and shipped lessons are counted apart: a question with parts is one lesson (Relief's 22:29 P3).
     expect(new Set(counted.filter(item => item.review === 'shipped').map(item => item.lesson)).size).toBe(traceLessons.length);
     const perTopic = topics.map((_, i) => taught.filter(item => item.topic === i + 1).length);

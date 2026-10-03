@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { ChevronsRight, CircleCheck, CircleX, IterationCw, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from 'lucide-react';
 import { loopJump, replayKey } from '../jumps.ts';
 import { checkLamp, narrate, roundOf } from '../narrate.ts';
-import { fill, isCharVar, lines, literal, norm, rowLoop, seekTarget, show, type Reason } from '../trace-core.ts';
+import { belowZero, fill, isCharVar, lines, literal, norm, rowLoop, seekTarget, show, type Reason } from '../trace-core.ts';
 import type { CValue, Worksheet } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
 import { ComputerTable } from './ComputerTable.tsx';
@@ -190,7 +190,8 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
               <p><Prose text={fill(stop.prompt[locale], quizValues)}/></p>
               <label htmlFor={`${id}-quiz`}><Prose text={fill(t.quizAnswer, { var: stop.var })}/></label>
               {letter && <p id={`${id}-quiz-help`} className="trace-help"><Prose text={t.quizLetterHelp}/></p>}
-              <input id={`${id}-quiz`} ref={quizRef} value={guess} inputMode={letter ? 'text' : 'numeric'} autoComplete="off" autoCorrect="off" autoCapitalize={letter ? 'off' : undefined} spellCheck={false} maxLength={12}
+              {/* The lesson's keyboard rule (belowZero), never this answer's sign; a letter is a capital, like every letter to write. */}
+              <input id={`${id}-quiz`} ref={quizRef} value={guess} inputMode={letter || belowZero(rounds, table) ? 'text' : 'numeric'} autoComplete="off" autoCorrect="off" autoCapitalize={letter ? 'characters' : undefined} spellCheck={false} maxLength={12}
                 aria-invalid={wrong || undefined} aria-describedby={letter ? `${id}-quiz-help ${id}-quiz-note` : `${id}-quiz-note`} onChange={event => { setGuess(event.target.value); setWrong(false); }}/>
               <p id={`${id}-quiz-note`} className="trace-error" aria-live="polite">{wrong ? <Prose text={fill(stop.notYet[locale], quizValues)}/> : null}</p>
               <div className="trace-row">
