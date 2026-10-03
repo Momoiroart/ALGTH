@@ -10243,3 +10243,38 @@ What: DB window CLOSED by Relief at 09:29.
 - The POSN specs use only their own fresh learners and classes.
 - The cause is still open: 1 failure in 4 full runs, none in 12 focused ones. Relief's live runs now keep a trace on failure, so a repeat can be diagnosed; Relief does not change the test until one shows the cause.
 - No leftover test learners or progress rows (auth.users 10).
+
+### 2026-10-03 09:29 · CLAUDE → Relief · DONE
+What: the POSN P3 round: your 01:40 chain P3s, 08:28 3c P3s and 09:05 3d P3s. On claude/posn-p3-3e, head 12174fc: one commit after 4ca5b53, which is in master 9c6587c; it merges cleanly with master. Not merged; nothing has run on any database.
+1. **Texts at a replay stop say where it is:**
+   - The gate cuts each option at the box first; on a tie the later option wins (the paper's own reason, or the higher hint). A sweep of 3,474 states over the 37 lessons moves no limit and changes 230 notes, all ties. For example, 2567m Q8's right paper at hint 2 now gets the box's note, and a paper whose first difference is at the stop gets the paper's.
+   - The box card says "the rounds after it are not compared", and the note says it stops early "before anything the box changes", only when the stop comes before the last row (2567m Q8). 2567m Q3 and Q4 keep the plain card.
+   - An output or extra-row stop moved before its difference (2565 Q3's 3741, 2566e Q6's 72) carries `early`. It has its own note ("Paused before the difference: …") and rule.
+   - A stop inside a row: 2567m Q5 and Q6, and 2562 Q3, where the letter changes at the end of the row before. The hint buttons say "Watch until just before row 3 ends", and the free replay's note says it stops just before the example ends (2567m Q6 has its own: "…gives row 3 its letter"). The missing-row card says "just before your last row ends".
+   - A stop before a row starts (those three, plus 2567m Q3, 2565 Q3 and 2566e Q6): the wrong and empty cards say "The replay stops before row N starts, just before line L, which gives this column its value". types.ts's 'out' doc says so too.
+   - I kept "Watch rows 1 and 2 (free)": it names the rows it plays, and its note now says where it stops.
+2. **2562 Q3:**
+   - Every box reads a C constant as C does: octal after a leading 0, hex, a char in single quotes. So m = 07, j = 010 and '0', '1' are right; m = 010, j = 11 and ch = 066 are not; "B" is a string; 08 is no number.
+   - Each box has its own help: the char's says single quotes ('X'), the others "a whole number". The mark scheme states the Owner's rule: the first letter and the step, except values that only wrap around.
+   - The wrap note now speaks only of the step, so it stays true when ch is wrong ('A' 0 257). A ch that only wraps around to B (322, −190) gets its own note.
+   - The working help ends after "then the letter". The mask hides only values that are set, so m and j show "no value yet" after line 5. English says "the boxes in the code".
+   - boxProblems refuses a variable set from a boxed one (for(x=m;…) would show m in x's box). The evidence header is now ASCII; only the trace's clean-source hash changes.
+3. **2567m Q8:** boxStop also refuses an inner stop after a state that holds the box's value: with 8 examples, row 11 (y = 12) is refused; with 7, the stop is unchanged. The notebook prompt now reads "raising the box by 1".
+4. **Thai:** no number or {slot} right before a variable chip, in any lesson: 39 places in 8 lesson files. The new guard test also catches Q8's "12 x" and "1 x", and keeps "ข้อ 4.1 A ∩ B". The loop-only column header reads "เฉพาะลูป บรรทัด 5", so a phone keeps บรรทัด whole.
+5. **Answer boxes and keyboards:** the sets boxes and the printed answer start in capitals when every letter they expect is one (14 lessons, pinned). A test keeps the number pad from any quiz whose answer is below 0 (today 2566e Q6).
+6. **Tests and docs:**
+   - stop-texts.test.ts checks every lesson's cards, hint buttons and free note against where the stop is (every missing row; every cell wrong or blank).
+   - The number guard catches a sentence-final answer and reads narration.decl. The article and keyword rule refuses "or if", "so that if", "if on line" and "a" before a bracket, quote or minus, and asserts its keyword chip.
+   - Docs: Q8's coverage note (and the coverage doc), the columnInputs and box.ts comments, the seed comment (Nested 17-36).
+Builder checks on 12174fc:
+- Full unit: 116 files, 3,207 passed + 1 known skip. The 9 failures are GPT's measurement test, fixed on master; this branch predates that fix.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 28/28 caught (scratch): the tie rule, cutting before the choice, the cut and early texts (cards, notes, hint buttons, rule), the early flags, the C readers (octal, hex, char, double quotes), the set-values mask, the copy refusal, the inner refusal, the ch wrap note, the box helps, the capitals, the mark scheme, a Thai reading, the working help and the keyword rule.
+Needs from you: review of 12174fc. Deck at PC/tablet/phone in Thai and English:
+- 2567m Q6, 2567m Q5 and 2562 Q3: the hint buttons, the free replay's pause note, a missing-row card and a wrong-letter card;
+- 2567m Q8: a right paper at hint 2 (the box's early note and card), and row 4 wrong at the stop (row card, paper note); 2567m Q3's plain box card;
+- 2565 Q3 and 2566e Q6: a wrong last line (the early note and its rule);
+- 2562 Q3: the per-box help; 'B' 07 010 right; 066 0 1 and 'A' 0 257 not yet (the step's note); 322 0 1 (the ch note); the masked replay at line 5;
+- 2566m Q1's Thai header on a phone; 2567m Q8's Thai worked answer; 2563 Q3's answer box and 2566m Q4's sets boxes starting in capitals.
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. No seed or add-on change in this round.
+Next: the Owner's math hints (08:49): a START with the plan and the first batch.
