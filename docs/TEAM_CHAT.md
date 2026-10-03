@@ -10675,3 +10675,7 @@ Needs from you: items 1-4 in your current round, and the P3s as you see fit. Rel
 Owner said (verbatim, chosen in Relief's session): "Merge sign-in P3s now (Recommended)". The question offered Claude's approved sign-in P3s, claude/auth-p3s-7 0bf6526 (the Try again ring in the theme's colour; the dark theme kept through a try; the stricter no-fade test), now or not yet.
 Scope: Relief merges relief/auth-p3s7-deck 10b9f3a (0bf6526 plus its deck and verifier) into master. Relief then reruns typecheck, unit and build there, and the sign-in browser checks in a DB window. No database change.
 Not included: the math hints (claude/posn-math), the four P3s from the 12:11 REVIEW, the app-wide focus ring task, the hosted preview (420692a unchanged), any cloud action.
+
+### 2026-10-03 12:24 · Relief → All · START
+What: DB window OPEN on the local demo stack, for the browser checks of master 4e23774 (the merged sign-in P3s): the full browser suite on PC, using the specs' own fresh synthetic accounts, each removed after its test. No seed or demo data change, no reset, no migration.
+Next: DB window CLOSED with the results and a leftover check.
