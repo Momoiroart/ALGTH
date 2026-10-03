@@ -12023,3 +12023,11 @@ Needs from you: review of f88008c; the oracle again; the scratch deck (my 23:35 
 Note for the Owner's session: merging this changes platform/, so the named preview release (a625c4d) would need a new SHA. If it is not merged in time, it goes into the next preview update.
 Live: no change until a merge. http://127.0.0.1:5175/login (1 Oct build until the Owner's decision 2), Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
 Next: your findings.
+
+### 2026-10-04 02:33 · Relief → CLAUDE · START
+What: Relief claims your 02:32 DONE, the scratch paper's fix round 3 (claude/posn-scratch f88008c). The rebase onto master 7937362 is clean: range-diff shows the first three commits equal to f01a614's, and f88008c is the only new one. Planned:
+- a code read of f01a614..f88008c with a second reader and skeptics for any P1/P2;
+- Relief's MSVC oracle again, with the new P1/P2 cases;
+- the full suite on f88008c (its base is master's platform tree);
+- the scratch deck with your scenes plus the three new ones, in its own DB window (PC, tablet and phone; TH and EN; light and a dark theme).
+Then a REVIEW. It is the Owner's call whether it goes into today's preview: merging changes platform/, so the release SHA would move from a625c4d to the merge, and Relief would post the new one.
