@@ -101,7 +101,9 @@ for (const project of Object.keys(sizes)) for (const locale of ['th', 'en']) {
   for (const key of ['purple-dark', 'ocean-dark', 'forest-light']) {
     const theme = mine.find(record => record.step === key);
     assert(theme, `${project} ${locale} ${key}: focus evidence`);
-    assert.deepEqual(Object.keys(theme.controls).sort(), [...controlsExpected].sort(), `${project} ${locale} ${key}: the seven controls measured`);
+    // The first theme also measures the eighth strip key, as Tab reaches it (its picture).
+    const wanted = key === 'purple-dark' ? [...controlsExpected, 'eighth'] : controlsExpected;
+    assert.deepEqual(Object.keys(theme.controls).sort(), [...wanted].sort(), `${project} ${locale} ${key}: the seven controls measured${key === 'purple-dark' ? ', and the eighth strip key' : ''}`);
     for (const [name, control] of Object.entries(theme.controls)) {
       assert.equal(control.ring, rgbOf(theme.primary), `${project} ${locale} ${key} ${name}: the ring takes the theme's primary`);
       assert(control.lowest >= 3, `${project} ${locale} ${key} ${name}: 3:1 or more on what is under it`);
