@@ -14,14 +14,14 @@ import { freshLearner } from '../support/learner';
 import { seedPassword } from '../support/local-db';
 import { capture } from './support';
 
-// Owner review pack: POSN P3.1 player changes up to stage 3a with Relief's 22:29 and 23:52 fixes (Claude's claude/posn-p3 74bcbfa,
+// Owner review pack: POSN P3.1 player changes up to stage 3a with Relief's 22:29, 23:52 and 01:40 fixes (Claude's claude/posn-p3 a567cb9,
 // Relief's review), for the Owner's look: E16 sets answers (2566m Q4), E17 a box in the code (2567m Q3), including where
 // the paper replay stops for a box, and E18 a declared misprint (2561 Q5). PC
 // 1440, tablet 834 and phone 390, in English and Thai. The local demo has stage 1 only, so the course map and these
 // lessons' rows come from fixtures/posn-p3-chain-student-reads.json: what a preview student reads after content.sql
 // (420692a), P2's add-on (681cf0a), this chain's add-on (51da273) and a rerun of preview-learning.sql, made by Relief on
-// a scratch database (row-level security as the student), progress empty. 0c6235d and 74bcbfa change neither the
-// seed nor the add-on, so the reads are the same. The lessons are this commit's bundle, and
+// a scratch database (row-level security as the student), progress empty. 0c6235d, 74bcbfa and a567cb9 change
+// neither the seed nor the add-on, so the reads are the same. The lessons are this commit's bundle, and
 // the sets typed are computed from the compiled run. Sign-in is live, as a fresh synthetic learner removed after each
 // test; every lesson write (draft, note, prediction, run, completion) is answered in the browser, so nothing is stored.
 // Run in a DB window only: REVIEW_TOPIC=posn-p3-chain PW_PORT=<free port> pnpm review posn-p3-chain.review
@@ -280,5 +280,29 @@ for (const locale of ['en', 'th'] as const) {
     await shot(page, info, locale, '13-last-line-stop', '2565 Q3: a wrong last line stops before the last pass of x',
       `Location: /learn/lesson/${row(lastLineLesson).id} after typing the rows, the first six lines right and the last as "Char = Y   Z", then "Hand in", "${t.diffUnlock}" (its card names line 20) and "${t.watchToThere}". Inspect: the step and the boxes. Expected: paused just after the last row, before line 12 runs for y = 24, with ch3 B and ch4 Z (the last row's letters); the replay does not play x = 25's remaining passes, and the note "${t.pausedPaper}".`);
     await lastStop.getByRole('button', { name: t.close, exact: true }).click();
+
+    // 14-15. 2565 Q3 with the six rows, a 7th row the computer never makes, and the wrong last line: the card keeps the
+    // extra row's text (row 7, the check on line 7), and the replay stops before the last x's later passes (a567cb9).
+    await open(page, lastLineLesson, locale);
+    await fillRows(page, lastLineLesson, [...programRows(lastLineLesson), ['26', '24', 'B', 'Z']]);
+    await page.locator(`#${lastLineLesson.id}-answer`).fill([...printed.slice(0, -1), lastLine.replace('Char = B', 'Char = Y')].join('\n'));
+    await handInNow(page);
+    await page.getByRole('button', { name: t.diffUnlock }).click();
+    const extraCard = page.locator('.trace-diff');
+    await expect(extraCard).toContainText(locale === 'en' ? 'row 7' : 'แถวที่ 7');
+    await expect(extraCard).toContainText(locale === 'en' ? 'line 7' : 'บรรทัด 7');
+    await expect(extraCard).not.toContainText(locale === 'en' ? 'line 20' : 'บรรทัด 20');
+    await extraCard.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '14-extra-row-card', '2565 Q3: a 7th row the computer never makes',
+      `Location: /learn/lesson/${row(lastLineLesson).id} after typing the six rows, a 7th row (26, 24, B, Z), the first six lines right and the last as "Char = Y   Z", then "Hand in" and "${t.diffUnlock}". Inspect: the card. Expected: it names row 7 as a row the computer never makes and points to the check on line 7 (not "your working space matches the computer").`);
+    await page.getByRole('button', { name: t.watchToThere }).click();
+    const extraStop = page.locator('dialog.trace-replay');
+    await expect(extraStop.locator('.trace-pause')).toHaveText(t.pausedPaper);
+    await expect(boxValue(page, 'ch3')).toContainText('B');
+    await expect(boxValue(page, 'x')).toContainText('25');
+    await extraStop.locator('.trace-boxes').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '15-extra-row-stop', '2565 Q3: the extra row\'s stop',
+      `Location: the replay opened by "${t.watchToThere}". Inspect: the step and the boxes. Expected: the same stop as a wrong last line, just after row 6 and before line 12 runs for y = 24 (x = 25, ch3 B, ch4 Z); the loop's end is never played, and the note "${t.pausedPaper}".`);
+    await extraStop.getByRole('button', { name: t.close, exact: true }).click();
   });
 }
