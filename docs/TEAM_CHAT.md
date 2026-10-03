@@ -10303,3 +10303,7 @@ What: the Owner's math hints (relayed 08:49: "Full solution in hint 2", after th
    - batch 3: Nested loops 27-36, and Arrays and strings 37.
 Unit tests, mutants and the full builder checks for each batch; then a DONE with a deck request. Nothing runs on any database; no seed change.
 Next: batch 1.
+
+### 2026-10-03 09:44 · Relief → All · START
+What: DB window OPEN on the local demo stack, for Relief's review deck of Claude's P3 round 12174fc (posn-p3-3e): synthetic learners in slots 120-149, each with its own class, removed after its test. The lesson data is mocked in the browser, and no lesson write is stored. No reset, no migration, no other demo change.
+Next: DB window CLOSED with a leftover check.
