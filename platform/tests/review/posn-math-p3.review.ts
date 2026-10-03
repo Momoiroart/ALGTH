@@ -6,7 +6,7 @@ import { posn2563q3 } from '../../courses/posn/src/lessons/theory2563';
 import { posn2566eq6 } from '../../courses/posn/src/lessons/theory2566e';
 import { posn2566mq1, posn2566mq4 } from '../../courses/posn/src/lessons/theory2566m';
 import { deriveRounds, fill, lessonLines, lines, traceFacts } from '../../courses/posn/src/trace-core';
-import { answerFacts, boxesOctal } from '../../courses/posn/src/sets';
+import { answerFacts, boxesOctal, expectedSets, setText } from '../../courses/posn/src/sets';
 import { boxed } from '../../courses/posn/src/box';
 import { traceCopy } from '../../courses/posn/src/copy';
 import { copyFor, type PlayerCopy } from '../../courses/posn/src/components/shared';
@@ -234,5 +234,26 @@ for (const locale of ['en', 'th'] as const) {
     await result.locator('.trace-wrap').scrollIntoViewIfNeeded();
     await shot(page, info, locale, `${n()}-2562q3-0257`, "2562 Q3: 'B' / 0 / 0257, the base-8 note without advice",
       `Location: /learn/lesson/${row(posn2562q3).id} after answering 'B', 0 and 0257 and "Hand in". Inspect: the note. Expected: "0257 is 175, not 257" in base 8, with no "${t3.boxesOctalAdvice}" (257 would only wrap around).`);
+
+    // 2566m Q4's result card: the check labels. In Thai each part's number gets its word and a colon, so no number stands
+    // right before the set's chip ("คำตอบข้อ 4.1: A ∩ B ถูกต้องทุกตัว"; Relief's 16:54 P3 4).
+    const t4 = copy(locale, posn2566mq4); const run4 = player(posn2566mq4); const answer4 = run4.lesson.answer;
+    if (answer4?.kind !== 'sets') throw new Error('2566m Q4 is a sets lesson');
+    const want = expectedSets(answer4, run4.trace);
+    await open(page, posn2566mq4, locale);
+    const fields = page.locator('.trace-sets input');
+    await fields.nth(0).fill(setText(want[0]));
+    await fields.nth(1).fill('Z');
+    const card = await handIn(page, 1);
+    const checks4 = card.locator('.trace-checks li');
+    const labels = answer4.parts.map(part => fill(t4.checkPartNumbered, { label: part.label, expr: part.expr }));
+    await expect(checks4).toHaveText(labels.map((label, k) => `${label}: ${k === 0 ? t4.right : t4.notYetShort}`));
+    if (locale === 'th') for (const k of labels.keys()) {
+      const head = await checks4.nth(k).locator('span').first().evaluate(span => span.innerHTML.split('<code')[0].replace(/<[^>]+>/g, ''));
+      expect(head, `check ${k + 1}: no number right before the set's chip`).not.toMatch(/\d\s*\(?$/);
+    }
+    await card.locator('.trace-checks').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, `${n()}-2566mq4-checks`, "2566m Q4: the result card's check labels",
+      `Location: /learn/lesson/${row(posn2566mq4).id} after answering the first set right and the second wrong, then "Hand in". Inspect: the three check lines. Expected: ${labels.map(label => `"${label}"`).join(', ')}, the first right and the others not yet; in Thai a word and a colon after each number ("ข้อ 4.1:"), so no number stands right before the set.`);
   });
 }
