@@ -65,6 +65,12 @@ const syntax = HighlightStyle.define([
   { tag: tags.operator, color: '#A4848D' },
 ]);
 
+// A symbol key that takes the focus comes into the strip whole, its ring with it (the keys' scroll-margin-inline): on a
+// phone the strip is wider than its box, and Tab left a key shown in part with its ring cut (Relief's 3 Oct 17:37 P3).
+export function bringKeyIntoView(key: { scrollIntoView: (options: ScrollIntoViewOptions) => void }) {
+  key.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
 export function CodeEditor({ value, onChange, onRun, label, locale = 'th' }: { value: string; onChange: (s: string) => void; onRun: () => void; label: string; locale?: Language }) {
   const t = playgroundCopy[locale];
   const host = useRef<HTMLDivElement>(null);
@@ -91,5 +97,5 @@ export function CodeEditor({ value, onChange, onRun, label, locale = 'th' }: { v
     if (view && view.state.doc.toString() !== value) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } });
   }, [value]);
   useEffect(() => { editor.current?.contentDOM.setAttribute('aria-label', label); }, [label]);
-  return <><div className="editor-host" ref={host} /><div className="code-keys" aria-label={t.symbols}>{['    ', '(', ')', '.', '=', '"', ':', '[', ']', '\n'].map(symbol=><button type="button" key={symbol} aria-label={symbol==='    '?t.indent:symbol==='\n'?t.newline:`${t.insert} ${symbol}`} onClick={()=>{const view=editor.current;if(view){view.dispatch(view.state.replaceSelection(symbol));view.focus();}}}>{symbol==='    '?'⇥':symbol==='\n'?'↵':symbol}</button>)}</div></>;
+  return <><div className="editor-host" ref={host} /><div className="code-keys" aria-label={t.symbols}>{['    ', '(', ')', '.', '=', '"', ':', '[', ']', '\n'].map(symbol=><button type="button" key={symbol} onFocus={event=>bringKeyIntoView(event.currentTarget)} aria-label={symbol==='    '?t.indent:symbol==='\n'?t.newline:`${t.insert} ${symbol}`} onClick={()=>{const view=editor.current;if(view){view.dispatch(view.state.replaceSelection(symbol));view.focus();}}}>{symbol==='    '?'⇥':symbol==='\n'?'↵':symbol}</button>)}</div></>;
 }
