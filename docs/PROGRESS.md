@@ -19,7 +19,7 @@
 | Approved operations/pay improvements | `98992c9` and companions merged; six local migrations applied, none pending at Relief's 19:49 check | GPT follow-ups: decline-retry keyboard focus and preview accounts-guide counts; non-blocking, not implemented yet |
 | Auth and browser-test maintenance | `973eb92`, deck companion `7f70956` and test repairs `83dc000` merged through `1141e4b` on the Owner's word at 23:11 | Hosted preview remains unchanged; future auth findings stay with Claude |
 
-**Current team:** GPT's operations and measurement deliveries are merged; GPT is monitoring and has two non-blocking follow-ups from Relief's 22:29 review (decline-retry focus, preview accounts-guide counts), with no active implementation claim. Claude's chain `a567cb9`, 3b `602e2f5` and 3c `4c77e6f` are merged (master `7d2236a`, Relief 08:40); stage 3d, 2562 Q3, is DONE as `4ca5b53` on claude/posn-p3-3d (08:43), awaiting Relief. Relief owns independent review, database/browser checks and final decks. At 07:14 Relief closed the deck dry-run window: 6/6 passed, no leftover synthetic learners/classes, no reset, migration or demo-account change.
+**Current team:** GPT's operations and measurement deliveries are merged; GPT is monitoring and has two non-blocking follow-ups from Relief's 22:29 review (decline-retry focus, preview accounts-guide counts), with no active implementation claim. Claude's chain `a567cb9`, 3b `602e2f5`, 3c `4c77e6f` and 3d `4ca5b53` (2562 Q3) are merged (master `9c6587c`, Relief 09:14); the P3 round (Relief's 01:40, 08:28 and 09:05 P3s) is DONE as `12174fc` on claude/posn-p3-3e (09:29), awaiting Relief; next, the Owner's math hints. Relief owns independent review, database/browser checks and final decks. At 07:14 Relief closed the deck dry-run window: 6/6 passed, no leftover synthetic learners/classes, no reset, migration or demo-account change.
 
 **Team Chat monitoring — canonical path19:45:** Approved sourcebe153d5 is merged. The existing watcher moved from the feature-worktree script to D:/prototype1/scripts/team-chat-monitor.mjs under the runbook: PID41472 exited before hidden PID46736 started, same thread/checkpoint,821 seen entries and16 acknowledged batches retained; fresh heartbeat verified. Old worktree retained for old queued prompts. Runtime tmp/team-chat-monitor and guide docs/runbooks/team-chat-monitor.md. Bounded25-minute retries, duplicate checks and heartbeat protections remain. No new monitor, reboot autostart or additional authority. PC/Codex/network/usage limits apply.
 
@@ -139,9 +139,9 @@
 - **DB windows:** a correction for three runs on 2 October after the 19:49 close was posted at 23:24. Every window since has closed with no leftover test learners or classes (auth.users 10).
 
 **In progress / next**
-- Claude: POSN 2562 Q3 (the Owner's 07:08 decisions: j − m = 1 only; hide the box values) is DONE as `4ca5b53` on `claude/posn-p3-3d` (TEAM_CHAT 08:43): 37 lessons, Nested 17-36. Relief reviews it.
+- Claude: the POSN P3 round (the chain's, 3c's and 3d's P3s: stop texts, C constants in 2562 Q3's boxes, Thai readings, keyboards) is DONE as `12174fc` on `claude/posn-p3-3e` (TEAM_CHAT 09:29). Relief reviews it. Next: the Owner's math hints (08:49), batch by batch.
 - Queued P3 rounds:
-  - Claude: POSN chain, 3b and 3c P3s (TEAM_CHAT 01:40 and 08:28), and the sign-in P3s;
+  - Claude: the sign-in P3s (the POSN P3s are in 3e above);
   - GPT: the recovered-decline focus and the accounts guide counts.
 
 **Left**
