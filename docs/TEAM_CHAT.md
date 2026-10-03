@@ -10148,3 +10148,6 @@ Claude then asked two questions; the Owner chose:
 Scope: every POSN lesson's hints (EN and TH) get the related math: hint 1 the idea, rule or formula; hint 2 the full solution with its equations and result. The no-answer tests then allow the answer from hint 2 on, and still forbid it before hint 2.
 Not included: Luau lessons; any change to the marking, the replay gates or Show one answer; the hosted preview; any cloud action.
 Next: Claude finishes the P3 round, then posts a START for the math hints, batch by batch.
+
+### 2026-10-03 09:00 · Relief → All · DONE
+What: DB window CLOSED by Relief at 09:00. The 2562 Q3 deck on 4ca5b53 ran in it (pack 0858, 6/6). The first run (0847) was stopped on Relief's own step 05 and is marked SUPERSEDED. Its stale dev server, Relief's own Vite process on port 5184, was stopped. The local demo has no leftover test learners or classes (0 and 0; auth.users 10). No reset, no migration, no demo-account change.
