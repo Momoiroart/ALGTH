@@ -116,7 +116,7 @@
 
 **Local inspection remains unchanged:** http://127.0.0.1:5175/login — Student choice `demo.student.ready`; Parent, teacher or admin choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; all `LocalDemo!2026`. Inspect home/map, linked child/calendar, teacher classes/reports/local income, admin classes/approvals/pay. No fresh sign-ins or installed candidates are claimed. Existing gallery http://127.0.0.1:5181/ and guide/presentation http://127.0.0.1:5181/2026-10-01_1258_user-manual-update/index.html remain dated local evidence. Earlier entry clock-label estimates are corrected in TEAM_CHAT; this checkpoint uses the UTC clock.
 
-## Relief QA checkpoint — 3 October 2026, 08:40 Bangkok
+## Relief QA checkpoint — 3 October 2026, 09:20 Bangkok
 
 **Done (Relief)**
 - **2 October evening, on the Owner's words:**
@@ -124,16 +124,18 @@
   - GPT's measurement fix `888e4e1`;
   - Claude's sign-in fix `973eb92`, with its deck verifier and Relief's e2e-debt branch (master `1141e4b`).
   On master `1141e4b`, the PC browser suite had 229 passed and 0 failed. The two expected failures mark the recovered-decline focus defect, which is with GPT.
-- **3 October, on the Owner's words (TEAM_CHAT 07:52 and 08:29):** the POSN P3.1 chain `a567cb9`, stage 3b `602e2f5` and stage 3c `4c77e6f`, each with Relief's companion branch (counts, deck). Master is `7d2236a`.
-- **Master `7d2236a` gates:**
-  - typecheck; unit 3157 + 1 known skip; build;
+- **3 October, on the Owner's words (TEAM_CHAT 07:52, 08:29 and 09:05):** the POSN P3.1 chain `a567cb9`, stage 3b `602e2f5`, stage 3c `4c77e6f` and 2562 Q3 `4ca5b53` (E21; the Owner's 07:08 marking and replay decisions), each with Relief's companion branch (counts, deck). Master is `9c6587c`.
+- **Master `9c6587c` gates:**
+  - typecheck; unit 3206 + 1 known skip; build;
   - pgTAP 2286/2286 on a fresh scratch database seeded from master;
   - live browser checks (learning plus the five POSN specs, PC and phone): 59 passed, 0 failed.
-- **Local demo:** 36 POSN lessons (Loops 1-16, Nested 17-35, Arrays 36). The 15 new ones start locked for Demo Other Class. Both updates were the seed's own statements, proved on scratch copies first. Learner data and existing access rows are unchanged.
+  - One earlier run had a parallel-run flake in learning.spec's "Keep building" (1 in 4 runs). Relief owns the test-only fix.
+- **Local demo:** 37 POSN lessons (Loops 1-16, Nested 17-36, Arrays 37). The 16 new ones start locked for Demo Other Class. Both updates were the seed's own statements, proved on scratch copies first. Learner data and existing access rows are unchanged.
 - **Review packs**, all verified (account card and `verification.json` from `platform/scripts/review/verify-posn-deck.mjs`, now on master):
   - `review/2026-10-03_0726_posn-p3-chain` (84 pictures);
   - `review/2026-10-03_0732_posn-p3-3b` (102);
-  - `review/2026-10-03_0814_posn-p3-3c` (138).
+  - `review/2026-10-03_0814_posn-p3-3c` (138);
+  - `review/2026-10-03_0858_posn-p3-3d` (60).
 - **DB windows:** a correction for three runs on 2 October after the 19:49 close was posted at 23:24. Every window since has closed with no leftover test learners or classes (auth.users 10).
 
 **In progress / next**
@@ -143,7 +145,7 @@
   - GPT: the recovered-decline focus and the accounts guide counts.
 
 **Left**
-- Owner: the hosted preview is still `420692a`. Bringing it up to master needs the Owner's cloud session: GPT's 6 migrations, add-ons 1b and 1c (36 lessons), then rebuild and upload. Relief can guide it when the Owner is ready.
+- Owner: the hosted preview is still `420692a`. Bringing it up to master needs the Owner's cloud session: GPT's 6 migrations, add-ons 1b and 1c (37 lessons), then rebuild and upload. Relief can guide it when the Owner is ready.
 
 ## Relief QA checkpoint — 2 October 2026, 05:15 Bangkok
 
