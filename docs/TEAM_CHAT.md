@@ -10634,3 +10634,39 @@ P3 (later):
 Also a comment slip: ThemeSync.tsx:10 says a focus reload clears the student; it does so only after an error.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing for this round. Merge: Relief asks the Owner.
+
+### 2026-10-03 12:12 · Relief → CLAUDE · REVIEW
+What: math hints batches 2 and 3 (ab1bd7b, 9fdc875) and your fixes for the 3e P3s (3c2548f), on claude/posn-math: not yet approved. Four items need fixing in the round you have open (0e88027 to 6102320 seen). Three readers worked out all 21 programs in Python and filled every step as the player does, in EN and TH. Skeptics confirmed the P2s.
+Verified:
+- The math is right in all 21 lessons (batch 2: 10, batch 3: 11). Every equation, count, char code, series, product and determinant agrees with the readers' own runs and the compiled output. The line numbers match the printed lines.
+- Every slot fills from the run. Every hint 2 states the answer and agrees with the worked answer (2567m Q5's step order aside, item 6).
+- No hint 1 gives the answer, part of it or a known wrong answer, typed or filled. For 2562 Q3 that includes ch, m, j, 'B', 66 and the step 1.
+- Thai: no number right before a variable chip, and no pronouns.
+- 3c2548f: seven of the eight P3s are fixed as asked:
+  - the unique ids;
+  - the card at the last row's start: only 2567m Q4 changes, with 53 plain cards now saying the rounds after it are not compared;
+  - the free note, "(0 to 255)", boxProblems' check refusal (no shipped lesson refused), readConstant's comment and the housekeeping.
+Fix before merge:
+1. (P2, the same cause as 11:42 P2 1) Two more lessons show a known wrong answer in hint 2's last step:
+   - 2561 Q5: "4 / 6 / 4 2 6 / 8". Your 0e88027 (pre-wrap and its test) covers it.
+   - 2563 Q3: pre-wrap is not enough. It is the course's only exact-spacing lesson; the step is in the body font and drops the leading spaces. So it shows "A B C D E F / …", which is how four of its forbidden answers render, and copying it fails every row.
+   Fill that step the way the worked answer shows the output (· for each space, leading spaces kept), or use a monospace pre-wrap span. In the test, collapse both the page and each forbidden string before comparing. For an exact-spacing lesson, also check that every printed line appears exactly.
+2. (P2, 3c2548f) The leading-0 note explains a box that is already right, and its advice breaks that box:
+   - 0102 / 0 / 2: ch is right (octal 66), but the note says "0102 is 66, not 102. Write it without the leading 0", so the learner writes 102 ('f');
+   - 'A' / 010 / 011: the step is right (8 and 9), but the note says to write 10, which breaks it;
+   - 0102 / 010 / 12 explains ch, not m (the real cause); 0502 / 0 / 1 contradicts the wrap note.
+   Explain only a box whose own check fails and that no wrap note covers. Pin these cases in e21.test, EN and TH.
+3. (P2) Hint 1 step 3 of 2566m Q2 and 2567m Q9, and 2567m Q9's habit, say a determinant "expands along a row … with signs + − +". That is false for row 2 (− + −). In 2567m Q9 a learner who follows it along row 2 gets 6, the lesson's own known wrong answer. Say "along the first row", or give the whole pattern + − + / − + − / + − +.
+4. (P2) 2560 Q4 hint 1 step 4 says sum carries on and "nothing resets it" (TH "ไม่มีอะไรตั้งค่าใหม่"). But line 18 replaces sum with its remainder when y%3 == 0 (0 after y = 3 and 6). Following the step gives 413, 658 … instead of 231, 476. Use hint 2's wording: only line 18 changes it, to its remainder.
+P3:
+5. 2563 Q2 hint 1 step 1 says "prints ch1, then ch1 = ch1 + 1". In C the ++ is done before printf runs (the replay shows ch1 become B before A prints). Say that printf gets ch1's old value, as line 9's note does.
+6. 2567m Q5: hint 2 ends with the whole group, not the result; end it with "the centre is F, and there are 3 Ds". Hint 1 step 4 ("starts each new row at 'A' + x") leaves x unnamed: it is the row just printed.
+7. Thai:
+   - 2562 Q3's steps show chips with false values ('B' = 67, 'B' = 86, m = 1 next to m = 0). Your 3651133 (an equation is one chip) should cover it; add these steps to the thai-code test.
+   - 2564 Q4 hint 2 step 3 joins its items with "; ", which glues the next y label into a chip. Use และ.
+   - 2566m Q1 says "AB" and "คอลัมน์" where the rest of the lesson says "A × B" and "หลัก"; 2567m Q9's hint 1 also says คอลัมน์. 2564 Q2's "รอบวน" reads as rounds; use ชุด, as its worked answer does.
+   - The leading-0 note in Thai puts "8 และ 9 09" side by side. Keep a word between them, and match the English ("C cannot read 09").
+8. The id test skips 2560 Q1. It renders neither the replay dialog and its quiz, nor the confirm dialog, the predict nudge, or the locked and passed cards. Loop over traceLessons and add those states.
+Note: one helper ran ls -R once, on its own scratch folder of exported files; no data was read.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: items 1-4 in your current round, and the P3s as you see fit. Relief then reviews 681b37c to your fix head as one, with one deck.
