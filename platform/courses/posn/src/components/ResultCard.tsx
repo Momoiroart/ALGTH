@@ -109,7 +109,7 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
         <p className="trace-help trace-wrap" role="note"><Prose text={fill(t.boxesWrap, { a: boxes.step[0], b: boxes.step[1], value: wrap, first: boxes.first })}/></p>
       )}
       {octal && (
-        <p className="trace-help trace-wrap" role="note"><Prose text={fill(octal.octal === null ? t.boxesOctalBad : t.boxesOctal, { var: octal.var, value: octal.value, octal: octal.octal ?? '', decimal: octal.decimal })}/></p>
+        <p className="trace-help trace-wrap" role="note"><Prose text={`${fill(octal.octal === null ? t.boxesOctalBad : t.boxesOctal, { var: octal.var, value: octal.value, octal: octal.octal ?? '', decimal: octal.decimal })}${octal.wraps ? '' : ` ${t.boxesOctalAdvice}`}`}/></p>
       )}
       {paper?.pause && !unlocked && (
         <div className="trace-diff-locked">

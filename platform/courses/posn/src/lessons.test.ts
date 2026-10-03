@@ -1252,10 +1252,15 @@ describe('P3.1 stage 2c: the box questions (E17)', () => {
         // Up to hint 1: hint 2's math is the full solution and may give the box (the Owner, 3 Oct). The math writes × and
         // −, so the page is read as C writes it, spaces aside: "y = 3 × x − 5" is y = 3*x - 5 (Relief's 11:42 P3).
         const asC = (text: string) => text.replace(/×/g, '*').replace(/[−–]/g, '-').replace(/\s+/g, '');
+        // The box's text alone too, as C writes it and without its * ("3*x-5", "3x-5"), and each product in it ("3*x",
+        // "3x"), which would give the slope (Relief's 13:20 P3).
+        const box = asC(lesson.blank!.text);
+        const alone = /[A-Za-z]/.test(box) ? [...new Set([box, box.replace(/\*/g, ''), ...(box.match(/\d+\*?[A-Za-z]\w*/g) ?? []).flatMap(term => [term, term.replace('*', '')])])] : [];
         for (const page of [render(lesson, trace, { locale }), render(lesson, trace, { locale, initialHints: 1 })]) {
-          for (const part of hidden) expect(asC(decode(page))).not.toContain(asC(part));
+          for (const part of [...hidden.map(asC), ...alone]) expect(asC(decode(page)), part).not.toContain(part);
           expect(page).toContain('<span class="trace-box">');
         }
+        if (lesson.id === 'posn-2566m-q3') expect(alone).toEqual(['3*x-5', '3x-5', '3*x', '3x']);
         // The replay's quizzes too, filled as the replay fills them (Relief's 22:29 P3: 2566m Q3's said "y = 3*x - 5"
         // at hint 1), and an expression in the box on its own.
         const parts = [...hidden, ...(/[A-Za-z]/.test(lesson.blank!.text) ? [lesson.blank!.text] : [])];
@@ -1723,17 +1728,20 @@ describe('Relief’s 00:23 P3: no number pad where a working-space number goes b
 
 describe('Relief’s 08:28 P3: no Thai text puts a number right before a variable chip', () => {
   // Thai has no word spaces, so "เมื่อ □ = 12 x ทั้งหกค่า" shows a number and a code chip side by side, which reads as a
-  // product ("12 x"). A joining word goes between them (ค่าของ, ส่วน, แล้ว, ดังนั้น). A part label stays: "ข้อ 4.1 A ∩ B".
+  // product ("12 x"). So do a part number before its sets ("ข้อ 4.1 A ∩ B") and a number before a chip in brackets
+  // ("แถวที่ 1 (y = 0)"; Relief's 13:20 P3). A joining word or a colon goes between them (ค่าของ, ส่วน, ดังนั้น; "ข้อ 4.1:").
   const chipAfterNumber = (names: string[]) =>
-    new RegExp(`(?<!ข้อ )(?<![\\d.])(?:\\d+(?:\\.\\d+)?|\\{\\w+\\}) (?:${[...names, 'if', 'else'].map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?!\\w)`, 'g');
-  it('in every lesson, a number or a {slot} is never right before a variable, if or else in Thai', async () => {
+    new RegExp(`(?<![\\d.])(?:\\d+(?:\\.\\d+)?|\\{\\w+\\}) \\(?(?:${[...names, 'if', 'else'].map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?!\\w)`, 'g');
+  it('in every lesson, a number or a {slot} is never right before a variable, a set, if or else in Thai', async () => {
     const found: string[] = [];
     for (const lesson of traceLessons) {
-      const trace = await lesson.trace(); const rule = chipAfterNumber(trace.vars);
+      const trace = await lesson.trace();
+      const rule = chipAfterNumber([...trace.vars, ...(lesson.answer?.kind === 'sets' ? Object.keys(namedSets(lesson.answer, trace)) : [])]);
       for (const copy of [...lessonTexts(lesson), ...lesson.hints.flatMap(hint => hint.math ?? [])]) for (const hit of copy.th.matchAll(rule)) found.push(`${lesson.id}: ${hit[0]}`);
     }
     expect(found).toEqual([]);
-    // The rule finds the readings Relief saw in 2567m Q8, and keeps a part label.
-    expect(['เมื่อ □ = {box} x ทั้งหกค่า', 'เพิ่มค่าในกรอบอีก 1 x ทุกค่า', 'ข้อ 4.1 A ∩ B'].map(text => (text.match(chipAfterNumber(['x', 'A'])) ?? []).length)).toEqual([1, 1, 0]);
+    // The rule finds the readings Relief saw in 2567m Q8, 2563 Q2 and 2566m Q4, and leaves the rewordings.
+    expect(['เมื่อ □ = {box} x ทั้งหกค่า', 'เพิ่มค่าในกรอบอีก 1 x ทุกค่า', 'แถวที่ 1 (y = 0)', 'ข้อ 4.1 A ∩ B', 'แถวแรก (y = 0)', 'ข้อ 4.1: A ∩ B']
+      .map(text => (text.match(chipAfterNumber(['x', 'y', 'A'])) ?? []).length)).toEqual([1, 1, 1, 1, 0, 0]);
   });
 });

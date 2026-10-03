@@ -1,7 +1,7 @@
 // The Owner's math hints (3 Oct: "Full solution in hint 2"): each hint has numbered math steps under its sentence. Hint
 // 1's give the idea, rule or formula and never the answer; hint 2's are the full solution, ending with the run's answer.
 // Every result in them is filled from the compiled run, and every equation in them holds.
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -59,6 +59,16 @@ export function shown(html: string): string {
     if (!VOID.test(tag) && !attrs.trimEnd().endsWith('/')) path.push({ tag, classes: /\bclass="([^"]*)"/.exec(attrs)?.[1].split(/\s+/) ?? [] });
   }
   return out;
+}
+/** Every rule (its selector list and body, comments dropped) of every stylesheet a page can load: under apps/web/src and
+ * each package's and course's src, paths from platform/. */
+function stylesheetRules() {
+  const platform = new URL('../../../', import.meta.url);
+  const roots = ['apps/web/src/', ...['packages', 'courses'].flatMap(group => readdirSync(new URL(`${group}/`, platform), { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && existsSync(new URL(`${group}/${entry.name}/src/`, platform))).map(entry => `${group}/${entry.name}/src/`))];
+  return roots.flatMap(root => readdirSync(new URL(root, platform), { recursive: true }).map(file => root + String(file).replace(/\\/g, '/'))).filter(file => file.endsWith('.css'))
+    .flatMap(file => [...readFileSync(new URL(file, platform), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}@;]+)\{([^{}]*)\}/g)]
+      .map(match => ({ file, selector: match[1].trim().replace(/\s+/g, ' '), body: match[2] })));
 }
 /** Without "line 11" and the like: a wrong number answer that is also a line number is not that answer. */
 const refs = (text: string) => text.replace(/\b[Ll]ines? \d+(?:\s*(?:–|-|to|and|or)\s*\d+)*/g, '').replace(/บรรทัด(?:ที่)?\s*\d+(?:\s*(?:–|-|ถึง|และ|หรือ)\s*\d+)*/g, '');
@@ -173,10 +183,11 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
       for (const hint of raw.hints) for (const step of hint.math ?? []) expect([step.en.trim().length > 0, step.th.trim().length > 0], raw.id).toEqual([true, true]);
       // A slot is {name} with a small first letter; a set such as {Q} is part of the answer.
       for (const locale of ['en', 'th'] as const) for (const k of [0, 1] as const) for (const step of steps(k, locale)) expect(step, raw.id).not.toMatch(/\{[a-z]\w*\}/);
-      // And it names a fact the run has: an empty one ('', undefined, NaN) would fill nothing (Relief's 11:42 P3).
+      // And it names a fact the run has: an empty one ('', undefined, NaN, or the strings "NaN", "null", "undefined") would
+      // fill nothing or a word (Relief's 11:42 and 13:20 P3s).
       for (const hint of raw.hints) for (const step of hint.math ?? []) for (const locale of ['en', 'th'] as const) for (const [, name] of step[locale].matchAll(/\{([a-z]\w*)\}/g)) {
         const value = facts[name];
-        expect(value === undefined || value === '' || Number.isNaN(Number(value)) && typeof value === 'number', `${raw.id}: {${name}}`).toBe(false);
+        expect(value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value)) || /^\s*(?:NaN|null|undefined)\s*$/.test(String(value)), `${raw.id}: {${name}}`).toBe(false);
       }
     }
   });
@@ -202,6 +213,25 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
       else if (!answer) expect(solution, lesson.raw.id).toContain(String(lesson.facts.output));
       else if (answer.kind === 'blank') expect(solution, lesson.raw.id).toContain(`□ = ${lesson.facts.box}`);
       else for (const text of answerTexts(lesson)) expect(solution, lesson.raw.id).toMatch(word(text));
+    }
+  });
+  it('2564 Q7 counts ch at the passes where line 5 is true: 33 of the loop’s 67 (Relief’s 13:20 P3)', () => {
+    const q7 = done.find(({ raw }) => raw.id === 'posn-2564-q7')!;
+    const trueChecks = (line: number) => q7.original.steps.filter(step => step.kind === 'cond' && step.line === line && step.cond).length;
+    expect([trueChecks(4), trueChecks(5), Number(q7.facts.rounds)]).toEqual([67, 33, 33]);
+    expect(q7.steps(1, 'en')[0]).toContain('after each of the 33 passes where line 5 is true');
+    expect(q7.steps(1, 'th')[0]).toContain('หลังการวน 33 ครั้งที่บรรทัด 5 เป็นจริง');
+  });
+  it('an exact-spacing lesson’s rows stand under their step as the worked answer shows them: one per line in the code font, a · for each space, EN and TH (Relief’s 13:20 P3)', () => {
+    const exact = done.filter(({ raw }) => !raw.answer && raw.spacing === 'exact');
+    expect(exact.map(({ raw }) => raw.id)).toEqual(['posn-2563-q3']);
+    for (const { raw, original } of exact) for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: raw, locale, trace: original, initialHints: 2 }));
+      const rows = lines(original.stdout, 'exact').map(line => line.replace(/ /g, '·'));
+      const hint2 = html.match(/<ol class="trace-math"[\s\S]*?<\/ol>/g)?.[1] ?? '';
+      expect(hint2, `${raw.id} ${locale}`).toContain(`<pre class="trace-output" translate="no" lang="en" dir="ltr">${rows.join('\n')}</pre></li>`);
+      // Not also run together in the sentence.
+      expect(hint2.replace(/<pre[\s\S]*?<\/pre>/g, ''), `${raw.id} ${locale}`).not.toContain(rows[1]);
     }
   });
   it('hint 2’s last step states the result, not only the work before it (Relief’s 12:12 P3: 2567m Q5 ended with the group)', () => {
@@ -262,7 +292,14 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
       for (const step of raw.hints[0].math ?? []) expect(step[locale], raw.id).not.toMatch(/\{(letter|code|step|box\d+)\}/);
       const idea = steps(0, locale).join('\n');
       (raw.boxes ?? []).forEach((box, k) => expect(idea, `${raw.id}: ${box.var}`).not.toContain(`${box.var} = ${facts[`box${k + 1}`]}`));
+      // Nor typed: the first letter quoted, its code, or the step as a result ("'C' − 'B' = 67 − 66 = 1"; Relief's 13:20
+      // P3). Hint 1's own example, 'E' − 'A' = 69 − 65 = 4, uses none of them.
+      expect(idea, raw.id).not.toContain(`'${facts.letter}'`);
+      expect(idea, raw.id).not.toMatch(word(String(facts.code)));
+      expect(idea, raw.id).not.toMatch(new RegExp(`=\\s*${facts.step}(?![\\d.])`));
     }
+    // The check would have caught the step Relief typed into hint 1.
+    expect(["'C' − 'B' = 67 − 66 = 1"].map(text => [text.includes("'B'"), word('66').test(text), /=\s*1(?![\d.])/.test(text)])).toEqual([[true, true, true]]);
   });
   it('every equation in the steps holds (EN and TH)', () => {
     let checked = 0;
@@ -330,6 +367,21 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
   it('each hint-2 page, as a browser shows it, holds no known wrong answer: the steps keep their spaces (Relief’s 11:42 P2)', () => {
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
     for (const rule of KEPT) expect(css, rule).toContain(rule);
+    // keeps() models the stylesheets by hand, so the white-space rules it models are pinned: trace.css's own, and none
+    // elsewhere on code or li but two scoped to other views (the robotics guide's code, the home ticker's li). A new rule
+    // on the code chips (<code translate lang dir>) or the steps' li fails here first: one could show 2560 Q9's "T  R"
+    // in a Thai chip as "T R" (Relief's 13:20 P3).
+    const spaces = stylesheetRules().filter(({ body }) => /(?:^|;)\s*white-space\s*:/i.test(body));
+    expect(spaces.filter(({ file }) => file === 'courses/posn/src/trace.css').map(({ selector }) => selector)).toEqual([
+      '.trace-sr,.trace-skip:not(:focus)', '.trace-code-lines', '.trace-echo.trace-echo-parts,.trace-output.trace-worked-parts', '.trace-preview code',
+      '.trace-worked>p,.trace-say p,.trace-math li', '.trace-output,.trace-echo', '.trace-screen', '.trace-ctl-label',
+    ]);
+    // A selector whose last compound could be a chip or a list item: code, li, * or no type at all (an attribute or a
+    // pseudo-class alone).
+    const reachesChip = (selector: string) => selector.split(',').some(part => /^(?:code|li|\*)?(?:[[:]|$)|^(?:code|li)\b/i.test(part.trim().split(/[\s>+~]+/).at(-1) ?? ''));
+    expect(spaces.filter(({ file, selector }) => file !== 'courses/posn/src/trace.css' && reachesChip(selector)).map(({ file, selector }) => `${file}: ${selector}`)).toEqual([
+      'apps/web/src/features/student/student.css: .ticker li', 'apps/web/src/features/student/student.css: .ticker li', 'courses/robotics/src/course.css: .robot-course-guide pre,.robot-course-guide code',
+    ]);
     for (const { raw, original } of all) for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: raw, locale, trace: original, initialHints: 2 }));
       const browser = refs(shown(html.replace(/<span class="trace-ln">\d+<\/span>/g, '')));

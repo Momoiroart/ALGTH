@@ -68,7 +68,7 @@ export const posn2564q1: TraceLesson = {
   ],
   copy: {
     workingHelp: c('Optional, like the spare space on the paper. One row for each round of the loop on line 5 (one y): y as the round starts, x after the last x++ of the round, then sum after line 11. This loop has too many rounds to write them all: fill in the first few, spot the pattern, then work out the rest.',
-      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 5 (y หนึ่งค่า) เขียน y ตอนเริ่มรอบ แล้วเขียน x หลัง x++ ครั้งสุดท้ายของรอบ และ sum หลังบรรทัด 11 ลูปนี้มีหลายรอบเกินกว่าจะเขียนครบ ให้เขียนสองสามรอบแรก หาแบบรูป แล้วคิดส่วนที่เหลือ'),
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 5 (ค่าของ y หนึ่งค่า) เขียน y ตอนเริ่มรอบ แล้วเขียน x หลัง x++ ครั้งสุดท้ายของรอบ และ sum หลังบรรทัด 11 ลูปนี้มีหลายรอบเกินกว่าจะเขียนครบ ให้เขียนสองสามรอบแรก หาแบบรูป แล้วคิดส่วนที่เหลือ'),
     maxRounds: c('The sheet has room for {n} rounds: enough to see the pattern.', 'กระดาษมีที่สำหรับ {n} รอบ พอให้เห็นแบบรูป'),
   },
   // Step 58 = round 2 (y = 1), line 10, the first x++ (i = 0; step 57 found (i%3)==0 true): x 0 -> 1, since line 7
@@ -85,7 +85,7 @@ export const posn2564q1: TraceLesson = {
   }],
   hints: [
     { ...c('Trace round 1 (y = 0) slowly. Line 7 sets x to 0. Then the for on line 8 tries i = 0, 1, 2 … 12, and the if on line 9 lets x++ run only when (i%3)==0. Which i pass? Check i = 0 as well: what is 0%3? Then line 11 adds x to sum.',
-      '{learner}ลองไล่รอบที่ 1 (y = 0) ช้า ๆ: บรรทัด 7 ตั้ง x เป็น 0 แล้ว for ในบรรทัด 8 ลอง i = 0, 1, 2 … 12 และ if ในบรรทัด 9 ให้ x++ ทำงานเฉพาะเมื่อ (i%3)==0 แล้ว i ค่าไหนผ่านบ้าง? อย่าลืมตรวจ i = 0 ด้วย: 0%3 ได้เท่าไร? จากนั้นบรรทัด 11 บวก x เข้า sum'),
+      '{learner}ลองไล่รอบที่ 1 (เมื่อ y = 0) ช้า ๆ: บรรทัด 7 ตั้ง x เป็น 0 แล้ว for ในบรรทัด 8 ลอง i = 0, 1, 2 … 12 และ if ในบรรทัด 9 ให้ x++ ทำงานเฉพาะเมื่อ (i%3)==0 แล้ว i ค่าไหนผ่านบ้าง? อย่าลืมตรวจ i = 0 ด้วย: 0%3 ได้เท่าไร? จากนั้นบรรทัด 11 บวก x เข้า sum'),
       math: [
         c('(i%3)==0 holds when i is a multiple of 3: i ÷ 3 leaves no remainder.',
           '(i%3)==0 เป็นจริงเมื่อ i เป็นพหุคูณของ 3 คือ i ÷ 3 ลงตัวไม่มีเศษ'),
@@ -525,8 +525,8 @@ export const posn2564q7: TraceLesson = {
       math: [
         // Every pass's ch, filled from the run (Relief's 11:42 P3); the lists below are pinned to the trace in
         // math-hints.test.ts.
-        c('ch after each of the {rounds} passes, line 9 keeping the remainder after dividing by 24: {sums}',
-          'ค่าของ ch หลังการวนทั้ง {rounds} ครั้ง โดยบรรทัด 9 เก็บเศษจากการหารด้วย 24: {sums}'),
+        c('ch after each of the {rounds} passes where line 5 is true, line 9 keeping the remainder after dividing by 24: {sums}',
+          'ค่าของ ch หลังการวน {rounds} ครั้งที่บรรทัด 5 เป็นจริง โดยบรรทัด 9 เก็บเศษจากการหารด้วย 24: {sums}'),
         c('The new x that divide by 5: 10, 25, 40, 55, 70, 85, 100.',
           'x ค่าใหม่ที่หารด้วย 5 ลงตัว: 10, 25, 40, 55, 70, 85, 100'),
         c('ch at those passes: 20, 18, 19, 23, 6, 16, 5.',

@@ -41,7 +41,7 @@ export const traceCopy = {
     // Next to Reveal hint 2 in a lesson whose hint 2 has math: it is the full solution (the Owner, 3 Oct 11:41: keep the
     // star, add a note).
     hint2Full: 'Hint 2 shows the full solution, answer included.',
-    watchRound: 'Watch up to the end of round {round}', showAnswer: 'Show one answer', showAnswerLocked: 'Opens after both hints.',
+    watchRound: 'Watch up to the end of round {round}', showAnswer: 'Show one answer', showAnswerLocked: 'Show one answer opens after both hints.',
     confirmAnswer: 'Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson.',
     confirmYes: 'Open it', confirmNo: 'Not now', workedTitle: 'Worked answer', computerTable: 'The computer’s table',
     workedScreen: 'What the program prints:', workedScreenSpaces: 'What the program prints (each · is one space):',
@@ -172,8 +172,10 @@ export const traceCopy = {
     boxesWrapFirst: 'Your box for {first} holds {value}. {first} holds only 256 values, so on this compiler {value} wraps around to the first letter. That depends on the compiler: give the letter itself, or its code (0 to 255).',
     // A box written with a leading 0 (sets.ts boxesOctal): C reads it in base 8 (Relief's 10:04 P3). No article "a":
     // 2566m Q1 has a variable a, which prose draws as code.
-    boxesOctal: 'Your box for {var} holds {value}. C reads numbers that start with 0 in base 8, so {value} is {octal}, not {decimal}. Write it without the leading 0.',
-    boxesOctalBad: 'Your box for {var} holds {value}. C reads numbers that start with 0 in base 8, which has no 8 or 9, so C cannot read {value}. Write it without the leading 0.',
+    boxesOctal: 'Your box for {var} holds {value}. C reads numbers that start with 0 in base 8, so {value} is {octal}, not {decimal}.',
+    boxesOctalBad: 'Your box for {var} holds {value}. C reads numbers that start with 0 in base 8, which has no 8 or 9, so C cannot read {value}.',
+    // Added to either, unless the value written without its 0 would only wrap around too (Relief's 13:20 P3).
+    boxesOctalAdvice: 'Write it without the leading 0.',
     workedBoxes: 'The lines with each box filled in:',
     // "Boxes" alone would also mean the memory boxes (Relief's 09:05 P3).
     hiddenNote: 'The boxes in the code hide {names} until your answer is right or shown.',
@@ -213,7 +215,7 @@ export const traceCopy = {
     watchToThere: 'ดูรีเพลย์ถึงจุดนั้น', goToBox: 'ไปที่ช่องนี้', fixAgain: 'แก้กระดาษแล้วส่งอีกครั้ง พื้นที่ทดและคำตอบยังอยู่ครบ',
     hintsTitle: 'คำใบ้', hintsUsed: 'ใช้แล้ว {n} จาก 2', revealHint: 'เปิดคำใบ้ที่ {n} จาก 2', hintCost: 'ใช้คำใบ้แล้วยังได้ XP แต่จะไม่ได้โบนัส +20 ของการไม่ใช้คำใบ้',
     hint2Full: 'คำใบ้ที่ 2 แสดงวิธีทำทั้งหมด รวมถึงคำตอบด้วย',
-    watchRound: 'ดูรีเพลย์ถึงจบรอบที่ {round}', showAnswer: 'ดูตัวอย่างคำตอบ', showAnswerLocked: 'เปิดได้หลังใช้คำใบ้ครบ 2 ข้อ',
+    watchRound: 'ดูรีเพลย์ถึงจบรอบที่ {round}', showAnswer: 'ดูตัวอย่างคำตอบ', showAnswerLocked: 'ปุ่มดูตัวอย่างคำตอบจะเปิดได้หลังใช้คำใบ้ครบ 2 ข้อ',
     confirmAnswer: 'เปิดตัวอย่างคำตอบหรือไม่? ยังต้องเขียนและส่งคำตอบเอง แต่จะไม่ได้โบนัสการไม่ใช้คำใบ้ในบทเรียนนี้',
     confirmYes: 'เปิดเลย', confirmNo: 'ยังก่อน', workedTitle: 'ตัวอย่างคำตอบ', computerTable: 'ตารางของคอมพิวเตอร์',
     workedScreen: 'สิ่งที่โปรแกรมพิมพ์ออกมา:', workedScreenSpaces: 'สิ่งที่โปรแกรมพิมพ์ออกมา (· แต่ละจุดคือช่องว่าง 1 ช่อง):',
@@ -303,8 +305,9 @@ export const traceCopy = {
     markSchemeBoxes: 'ได้ {points} เมื่อค่าที่เติมให้ตัวอักษรตัวแรก และระยะจากตัวอักษรหนึ่งไปยังตัวถัดไปตรงกับที่ผลลัพธ์แสดง ค่าที่ทำแบบนี้ได้มีหลายชุด และทุกชุดนับว่าถูก ยกเว้นค่าที่ใช้ได้เพียงเพราะค่าวนกลับ (ตัวแปรชนิด char เก็บค่าได้แค่ 256 ค่า) เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
     boxesWrap: 'ค่าที่เติมทำให้ {a} - {b} = {value} แต่ {first} เก็บค่าได้แค่ 256 ค่า คอมไพเลอร์นี้จึงวนค่ากลับมา ระยะ {value} จึงเลื่อนตัวอักษรได้เท่ากับระยะที่ถูกพอดี ผลแบบนี้ขึ้นกับคอมไพเลอร์ ให้ใช้ระยะที่ตัวอักษรเลื่อนไปจริง',
     boxesWrapFirst: 'ค่าในกรอบของ {first} คือ {value} แต่ {first} เก็บค่าได้แค่ 256 ค่า คอมไพเลอร์นี้จึงวนค่ากลับมาเป็นตัวอักษรตัวแรกพอดี ผลแบบนี้ขึ้นกับคอมไพเลอร์ ให้ใช้ตัวอักษรนั้นเอง หรือรหัสของตัวอักษรนั้น (0 ถึง 255)',
-    boxesOctal: 'ค่าในกรอบของ {var} คือ {value} ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ดังนั้น {value} คือ {octal} ไม่ใช่ {decimal} ให้เขียนโดยไม่มี 0 นำหน้า',
-    boxesOctalBad: 'ค่าในกรอบของ {var} คือ {value} ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ซึ่งไม่มีเลข 8 และ 9 ภาษา C จึงอ่าน {value} ไม่ได้ ให้เขียนโดยไม่มี 0 นำหน้า',
+    boxesOctal: 'ค่าในกรอบของ {var} คือ {value} ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ดังนั้น {value} คือ {octal} ไม่ใช่ {decimal}',
+    boxesOctalBad: 'ค่าในกรอบของ {var} คือ {value} ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ซึ่งไม่มีเลข 8 และ 9 ภาษา C จึงอ่าน {value} ไม่ได้',
+    boxesOctalAdvice: 'ให้เขียนโดยไม่มี 0 นำหน้า',
     workedBoxes: 'บรรทัดที่มีกรอบ เมื่อเติมค่าแล้ว:',
     hiddenNote: 'กรอบสี่เหลี่ยมซ่อนค่าของ {names} ไว้ จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย',
   },

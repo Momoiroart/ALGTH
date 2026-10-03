@@ -419,7 +419,7 @@ export const posn2566mq5: TraceLesson = {
   // arithmetic for it is checkable against the end of the second printed line.
   worked: c(
     "The outer for on line 8 runs y = {first} … {last}, and for each y the inner for on line 10 runs x = 1 … 6: {bands} × {perBand} = {rounds} rounds, one letter each. Line 12 works out y+(x-1)*5 - 1, keeps the remainder after dividing by 26 (%26), and moves that many letters on from ch, which holds 'A'. The (int) changes nothing here, and ch_count is never used. Along a line x goes up by 1, so the number goes up by 5 and the letter moves 5 on. Each new y adds 1, so each line starts one letter later than the line before: the letters run down the columns. In the last column x = 6, so the number is y + 24, which is 26 or more from y = 2 on, and %26 takes 26 away. Round 12 (y = 2, x = 6) gives 2+(6-1)*5 - 1 = 26, and 26%26 = 0, so it prints ch itself. Line 13 prints two spaces before every letter, and line 15, after the inner loop, ends the line. When y becomes {exit}, y<=5 is false, the loop ends, and the program has printed {bands} lines, one for each y:",
-    "for ชั้นนอกในบรรทัด 8 วน y = {first} … {last} และสำหรับ y แต่ละค่า for ชั้นในในบรรทัด 10 วน x = 1 … 6: {bands} × {perBand} = {rounds} รอบ รอบละหนึ่งตัวอักษร บรรทัด 12 คิด y+(x-1)*5 - 1 เอาเศษจากการหารด้วย 26 (%26) แล้วเลื่อนจาก ch ซึ่งเก็บ 'A' ไปเท่านั้นตัว ส่วน (int) ไม่ได้เปลี่ยนอะไร และไม่มีบรรทัดไหนใช้ ch_count ในบรรทัดเดียวกัน x เพิ่มทีละ 1 ตัวเลขจึงเพิ่มทีละ 5 และตัวอักษรเลื่อนไปทีละ 5 ตัว y ที่เพิ่มขึ้น 1 ทำให้แต่ละบรรทัดเริ่มช้ากว่าบรรทัดก่อนหนึ่งตัวอักษร ตัวอักษรจึงเรียงลงตามคอลัมน์ ในคอลัมน์สุดท้าย x = 6 ตัวเลขจึงเป็น y + 24 ซึ่งถึง 26 ขึ้นไปตั้งแต่ y = 2 และ %26 หัก 26 ออก รอบที่ 12 (y = 2, x = 6) ได้ 2+(6-1)*5 - 1 = 26 และ 26%26 = 0 จึงพิมพ์ตัวอักษรใน ch เอง บรรทัด 13 พิมพ์ช่องว่างสองช่องหน้าตัวอักษรทุกตัว และบรรทัด 15 ซึ่งอยู่หลังลูปใน ขึ้นบรรทัดใหม่ เมื่อ y เป็น {exit} เงื่อนไข y<=5 เป็นเท็จ ลูปจบ และโปรแกรมพิมพ์ครบ {bands} บรรทัด บรรทัดละหนึ่งค่า y:",
+    "for ชั้นนอกในบรรทัด 8 วน y = {first} … {last} และสำหรับ y แต่ละค่า for ชั้นในในบรรทัด 10 วน x = 1 … 6: {bands} × {perBand} = {rounds} รอบ รอบละหนึ่งตัวอักษร บรรทัด 12 คิด y+(x-1)*5 - 1 เอาเศษจากการหารด้วย 26 (%26) แล้วเลื่อนจาก ch ซึ่งเก็บ 'A' ไปเท่านั้นตัว ส่วน (int) ไม่ได้เปลี่ยนอะไร และไม่มีบรรทัดไหนใช้ ch_count ในบรรทัดเดียวกัน x เพิ่มทีละ 1 ตัวเลขจึงเพิ่มทีละ 5 และตัวอักษรเลื่อนไปทีละ 5 ตัว y ที่เพิ่มขึ้น 1 ทำให้แต่ละบรรทัดเริ่มช้ากว่าบรรทัดก่อนหนึ่งตัวอักษร ตัวอักษรจึงเรียงลงตามคอลัมน์ ในคอลัมน์สุดท้าย x = 6 ตัวเลขจึงเป็น y + 24 ซึ่งถึง 26 ขึ้นไปตั้งแต่ y = 2 และ %26 หัก 26 ออก รอบที่ 12 (เมื่อ y = 2, x = 6) ได้ 2+(6-1)*5 - 1 = 26 และ 26%26 = 0 จึงพิมพ์ตัวอักษรใน ch เอง บรรทัด 13 พิมพ์ช่องว่างสองช่องหน้าตัวอักษรทุกตัว และบรรทัด 15 ซึ่งอยู่หลังลูปใน ขึ้นบรรทัดใหม่ เมื่อ y เป็น {exit} เงื่อนไข y<=5 เป็นเท็จ ลูปจบ และโปรแกรมพิมพ์ครบ {bands} บรรทัด บรรทัดละหนึ่งค่า y:",
   ),
   habits: [
     c('for(int y=1;y<=5;y++) runs {bands} passes, and for(int x = 1; x <=6 ;x++) runs {perBand} rounds inside each pass: {bands} × {perBand} = {rounds} rounds, one letter each. The inner x changes fastest.',
@@ -551,9 +551,9 @@ export const posn2566mq4: TraceLesson = {
       'ลูปแรกเริ่มที่ x = 4 ลูปที่สองเริ่มที่ x = 3 และทั้งสองลูปหยุดก่อน 25 ค่าสุดท้ายของ x จึงเป็น 24 ส่วน A ∩ B เก็บตัวอักษรที่อยู่ในทั้งสองเซต B – A เก็บตัวอักษรของ B ที่ไม่อยู่ใน A และ (B ∩ A) ∪ B รวม B ∩ A เข้ากับ B ลองดูว่า B ∩ A เพิ่มอะไรให้ B ได้บ้าง'),
       math: [
         c('Line 6: x = 6, 9, …, 24 → A = {setA}',
-          'บรรทัด 6: x = 6, 9, …, 24 → A = {setA}'),
+          'บรรทัด 6: x = 6, 9, …, 24 จึงได้ A = {setA}'),
         c('Line 11: x = 5, 10, 15, 20 → B = {setB}',
-          'บรรทัด 11: x = 5, 10, 15, 20 → B = {setB}'),
+          'บรรทัด 11: x = 5, 10, 15, 20 จึงได้ B = {setB}'),
         // Each part's label is prose: a list item that starts "4.1" reads as "3. 4.1" (Relief's 11:42 P3).
         c('Part 4.1: A ∩ B = {part1}',
           'ข้อ 4.1: A ∩ B = {part1}'),
@@ -565,8 +565,8 @@ export const posn2566mq4: TraceLesson = {
   ],
   // The x lists are pinned to the trace in lessons.test.ts.
   worked: c(
-    'Line 6 prints \'B\'+x for x = 6, 9, 12, 15, 18, 21 and 24, and line 11 for x = 5, 10, 15 and 20, so A = {setA} and B = {setB}. Only x = 15 is in both lists, so 4.1 A ∩ B = {part1}, and 4.2 B – A = {part2}. 4.3: B ∩ A is already inside B, so (B ∩ A) ∪ B = B = {part3}. The char ch on line 2 is never used.',
-    'บรรทัด 6 พิมพ์ \'B\'+x เมื่อ x = 6, 9, 12, 15, 18, 21 และ 24 ส่วนบรรทัด 11 พิมพ์เมื่อ x = 5, 10, 15 และ 20 ดังนั้น A = {setA} และ B = {setB} มีแค่ x = 15 ที่อยู่ในทั้งสองรายการ ข้อ 4.1 A ∩ B = {part1} และข้อ 4.2 B – A = {part2} ข้อ 4.3: B ∩ A อยู่ใน B อยู่แล้ว (B ∩ A) ∪ B จึงเท่ากับ B = {part3} ส่วนตัวแปร ch ในบรรทัด 2 ไม่ได้ถูกใช้เลย',
+    'Line 6 prints \'B\'+x for x = 6, 9, 12, 15, 18, 21 and 24, and line 11 for x = 5, 10, 15 and 20, so A = {setA} and B = {setB}. Only x = 15 is in both lists, so 4.1: A ∩ B = {part1}, and 4.2: B – A = {part2}. 4.3: B ∩ A is already inside B, so (B ∩ A) ∪ B = B = {part3}. The char ch on line 2 is never used.',
+    'บรรทัด 6 พิมพ์ \'B\'+x เมื่อ x = 6, 9, 12, 15, 18, 21 และ 24 ส่วนบรรทัด 11 พิมพ์เมื่อ x = 5, 10, 15 และ 20 ดังนั้น A = {setA} และ B = {setB} มีแค่ x = 15 ที่อยู่ในทั้งสองรายการ ข้อ 4.1: A ∩ B = {part1} และข้อ 4.2: B – A = {part2} ข้อ 4.3: B ∩ A อยู่ใน B อยู่แล้ว (B ∩ A) ∪ B จึงเท่ากับ B = {part3} ส่วนตัวแปร ch ในบรรทัด 2 ไม่ได้ถูกใช้เลย',
   ),
   habits: [
     c('char ch = \'A\'; on line 2 makes a variable the program never uses: on a paper, an unused line can be a distractor.',
@@ -706,10 +706,10 @@ export const posn2566mq1: TraceLesson = {
     { ...c('Each cell of AB takes one row of A and one column of B: multiply them number by number and add the four products. Row 1, column 1 uses A’s first row and B’s first column. Work through AB row by row, and write each cell down before the next.',
       '{learner}ลองหาสมาชิกแต่ละตัวของ A × B จากแถวหนึ่งของ A กับหลักหนึ่งของ B โดยคูณทีละคู่แล้วบวกผลคูณทั้งสี่ สมาชิกแถวที่ 1 หลักที่ 1 ใช้แถวแรกของ A กับหลักแรกของ B ทำทีละแถว และจดแต่ละช่องไว้ก่อนทำช่องถัดไป'),
       math: [
-        c('A = 1 2 3 4 / 2 3 4 5 / 3 4 5 6 / 4 5 6 7.',
-          'A = 1 2 3 4 / 2 3 4 5 / 3 4 5 6 / 4 5 6 7'),
-        c('B = 0 1 2 3 / 1 2 3 4 / 2 3 4 5 / 3 4 5 0: its last cell is 0, since 2 + 4 = 6 > 5.',
-          'B = 0 1 2 3 / 1 2 3 4 / 2 3 4 5 / 3 4 5 0: ช่องสุดท้ายเป็น 0 เพราะ 2 + 4 = 6 > 5'),
+        c('A, row by row: 1 2 3 4 / 2 3 4 5 / 3 4 5 6 / 4 5 6 7.',
+          'A ทีละแถว: 1 2 3 4 / 2 3 4 5 / 3 4 5 6 / 4 5 6 7'),
+        c('B, row by row: 0 1 2 3 / 1 2 3 4 / 2 3 4 5 / 3 4 5 0. Its last cell is 0, since 2 + 4 = 6 > 5.',
+          'B ทีละแถว: 0 1 2 3 / 1 2 3 4 / 2 3 4 5 / 3 4 5 0 ช่องสุดท้ายเป็น 0 เพราะ 2 + 4 = 6 > 5'),
         c('Row 1 of AB: 1 × 0 + 2 × 1 + 3 × 2 + 4 × 3 = 20, 1 × 1 + 2 × 2 + 3 × 3 + 4 × 4 = 30, 1 × 2 + 2 × 3 + 3 × 4 + 4 × 5 = 40, 1 × 3 + 2 × 4 + 3 × 5 + 4 × 0 = 26.',
           'แถวที่ 1 ของ A × B: 1 × 0 + 2 × 1 + 3 × 2 + 4 × 3 = 20, 1 × 1 + 2 × 2 + 3 × 3 + 4 × 4 = 30, 1 × 2 + 2 × 3 + 3 × 4 + 4 × 5 = 40, 1 × 3 + 2 × 4 + 3 × 5 + 4 × 0 = 26'),
         c('Each next row of A is the row before + 1 in every cell, so each next row of AB adds B’s column sums: 0 + 1 + 2 + 3 = 6, 1 + 2 + 3 + 4 = 10, 2 + 3 + 4 + 5 = 14, 3 + 4 + 5 + 0 = 12.',
@@ -835,7 +835,7 @@ export const posn2566mq2: TraceLesson = {
   }],
   hints: [
     { ...c('y takes 6, 4 and 2 (y=y-2 until y>0 is false), and for each y, x takes 2, 3 and 4: three rows of three numbers. Line 6 makes m = x+y, and line 8 takes x+y away again only when x+y is more than 6.',
-      'ค่า y เป็น 6, 4 และ 2 (y=y-2 จนกว่า y>0 จะเป็นเท็จ) และสำหรับ y แต่ละค่า x เป็น 2, 3 และ 4 จึงได้ 3 แถว แถวละ 3 ตัวเลข บรรทัด 6 ทำให้ m = x+y และบรรทัด 8 จะลบ x+y ออกอีกครั้งเฉพาะเมื่อ x+y มากกว่า 6'),
+      'ค่า y เป็น 6, 4 และ 2 (เพราะ y=y-2 จนกว่า y>0 จะเป็นเท็จ) และสำหรับ y แต่ละค่า x เป็น 2, 3 และ 4 จึงได้ 3 แถว แถวละ 3 ตัวเลข บรรทัด 6 ทำให้ m = x+y และบรรทัด 8 จะลบ x+y ออกอีกครั้งเฉพาะเมื่อ x+y มากกว่า 6'),
       math: [
         c('Rows: y = 6, 4, 2; columns: x = 2, 3, 4.',
           'แถว: y = 6, 4, 2 และหลัก: x = 2, 3, 4'),
@@ -982,7 +982,7 @@ export const posn2566mq3: TraceLesson = {
           'ผลบวกของลำดับที่เพิ่มขึ้นเท่ากัน = (จำนวนพจน์) × (พจน์แรก + พจน์สุดท้าย) ÷ 2'),
       ] },
     { ...c('The for on line 4 runs for x = 3 to 9 (x<10 stops at 10), and line 7 prints y in each pass. Each pass adds 1 to x, so y goes up by 3 each time. Add all the y line 7 prints: the first and the last make a pair with the same total as the second and the second to last …',
-      'ลูป for ในบรรทัด 4 วนเมื่อ x = 3 ถึง 9 (x<10 หยุดที่ 10) และบรรทัด 7 พิมพ์ y ทุกครั้งที่วน การวนแต่ละครั้ง x เพิ่ม 1 ค่าของ y จึงเพิ่มครั้งละ 3 {learner}ลองบวก y ทุกค่าที่บรรทัด 7 พิมพ์ โดยจับคู่ค่าแรกกับค่าสุดท้าย ซึ่งรวมได้เท่ากับค่าที่สองกับค่ารองสุดท้าย …'),
+      'ลูป for ในบรรทัด 4 วนเมื่อ x = 3 ถึง 9 (เพราะ x<10 หยุดที่ 10) และบรรทัด 7 พิมพ์ y ทุกครั้งที่วน การวนแต่ละครั้ง x เพิ่ม 1 ค่าของ y จึงเพิ่มครั้งละ 3 {learner}ลองบวก y ทุกค่าที่บรรทัด 7 พิมพ์ โดยจับคู่ค่าแรกกับค่าสุดท้าย ซึ่งรวมได้เท่ากับค่าที่สองกับค่ารองสุดท้าย …'),
       math: [
         // The box's line goes here, not in hint 1: the code, the column, the replay and the quiz hide it until hint 2
         // (Relief's 11:42 P3).

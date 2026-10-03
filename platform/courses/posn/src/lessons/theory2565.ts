@@ -84,7 +84,7 @@ export const posn2565q1: TraceLesson = {
   ],
   copy: {
     workingHelp: c('Optional, like the spare space on the paper. One row for each round of the loop on line 5 (one x). Write x and sum2 as the round starts, then sum3 after line 14. The loop on line 8 runs many passes in each round: there is no need to write them, only where sum1 ends up.',
-      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 5 (x หนึ่งค่า) เขียน x และ sum2 ตอนเริ่มรอบ แล้วเขียน sum3 หลังบรรทัด 14 ในแต่ละรอบ ลูปในบรรทัด 8 วนหลายครั้ง ไม่ต้องเขียนทุกครั้ง ขอแค่รู้ว่า sum1 จบที่ค่าไหน'),
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 5 (ค่าของ x หนึ่งค่า) เขียน x และ sum2 ตอนเริ่มรอบ แล้วเขียน sum3 หลังบรรทัด 14 ในแต่ละรอบ ลูปในบรรทัด 8 วนหลายครั้ง ไม่ต้องเขียนทุกครั้ง ขอแค่รู้ว่า sum1 จบที่ค่าไหน'),
     // Rendered as plain text (a table caption, not Prose), so no code token in it.
     workingCaption: c('Working space: one row for each round of the loop on line 5', 'พื้นที่ทด: หนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 5'),
   },
@@ -246,7 +246,7 @@ export const posn2565q2: TraceLesson = {
   ],
   copy: {
     workingHelp: c('Optional, like the spare space on the paper. One row for each round of the loop on line 6 (one x). Write x and sum2 as the round starts, then the letter ch1 holds when the loop on line 9 ends, then sum3 after line 17. There is no need to write every pass of the loop on line 9.',
-      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 6 (x หนึ่งค่า) เขียน x และ sum2 ตอนเริ่มรอบ แล้วเขียนตัวอักษรที่ ch1 เก็บไว้ตอนลูปในบรรทัด 9 จบ และ sum3 หลังบรรทัด 17 ไม่ต้องเขียนทุกครั้งที่ลูปในบรรทัด 9 วน'),
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 6 (ค่าของ x หนึ่งค่า) เขียน x และ sum2 ตอนเริ่มรอบ แล้วเขียนตัวอักษรที่ ch1 เก็บไว้ตอนลูปในบรรทัด 9 จบ และ sum3 หลังบรรทัด 17 ไม่ต้องเขียนทุกครั้งที่ลูปในบรรทัด 9 วน'),
     // Rendered as plain text (a table caption, not Prose), so no code token in it.
     workingCaption: c('Working space: one row for each round of the loop on line 6', 'พื้นที่ทด: หนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 6'),
     // The quiz answer is a letter: quoted, so "Yes: 'E'." never reads as a word.
@@ -318,7 +318,7 @@ export const posn2565q2: TraceLesson = {
     bigIdea: c('A box written in every pass keeps only the last pass’s value, so find which pass is last: a loop that counts down ends at its smallest value. And a box started again every round (sum1 = sum2;) makes only the last round count.',
       'กล่องที่ถูกเขียนทุกครั้งที่วนจะเหลือแค่ค่าของการวนครั้งสุดท้าย จึงต้องหาให้ได้ว่าครั้งไหนคือครั้งสุดท้าย ลูปที่นับถอยหลังจะจบที่ค่าน้อยที่สุด และกล่องที่เริ่มใหม่ทุกรอบ (sum1 = sum2;) ทำให้มีแค่รอบสุดท้ายที่มีผล'),
     tryAtHome: c('On paper, trace round 1 (x = 2) again with y counting up: for(y = 1; y <= x*2; y++). Which letter does ch1 keep now? Ask someone at home to check it with you.',
-      'บนกระดาษ ลองไล่รอบที่ 1 (x = 2) ใหม่ โดยให้ y นับขึ้น: for(y = 1; y <= x*2; y++) ตอนนี้ ch1 เก็บตัวอักษรอะไรไว้? ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+      'บนกระดาษ ลองไล่รอบที่ 1 (เมื่อ x = 2) ใหม่ โดยให้ y นับขึ้น: for(y = 1; y <= x*2; y++) ตอนนี้ ch1 เก็บตัวอักษรอะไรไว้? ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
   },
   notePrompt: c('Which pass of the inner loop decided ch1, and how will you find the last pass of a loop next time?',
     'การวนครั้งไหนของลูปในที่ตัดสินค่า ch1 และครั้งหน้า{learner}จะหาการวนครั้งสุดท้ายของลูปอย่างไร?'),
