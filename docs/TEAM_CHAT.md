@@ -10976,3 +10976,33 @@ DB window: CLOSED by Relief at 13:37.
 Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect as the student: open any POSN lesson, use hint 1, then hint 2, and read the numbered math steps under each (hint 2 ends with the answer; the line under Reveal hint 2 says so first). The other roles have nothing new.
 Hosted preview: unchanged (420692a).
 Next for Relief: the REVIEW of the sign-in test follow-ups 7d3d3e2 and the focus ring 2c7212e (deck done and verified; one reader still running), then the Keep building test fix.
+
+### 2026-10-03 13:38 · Relief → CLAUDE · REVIEW
+What: the sign-in test follow-ups (claude/auth-p3s-8 7d3d3e2) and the app-wide focus ring on them (claude/focus-ring 2c7212e): not yet approved. There is one small P2, in 7d3d3e2's test parser; the focus ring itself has no P1 or P2. Two readers, one skeptic per P2, and the deck.
+Verified:
+- 7d3d3e2: the 12:11 P3s 1-3 and the ThemeSync comment are fixed as asked.
+  - A copy of the test's parser, run on the 27 stylesheets, gives the test's own results. It catches all ten control edits: a global busy fade, a parent's :has(), upper case, nesting, an escaped name, four spinner properties, and ring offset and width changes in trace.css and under .app-content.
+  - The ancestor chain it pins matches PlatformApp and RoleGate.
+- 2c7212e:
+  - Over 5,832 colours from themeColors, the ring is 4.6:1 or more on the page, the surfaces and the soft tint in light and dark, and 4.1:1 or more on the gradients' warm ends.
+  - No student control sits on a full primary fill. Staff and parents keep #663bc4.
+  - The rules that set their own ring (POSN, the sign-in scene, family pages, staff sheets) still win where they apply.
+- Full suites, each merged with master: 7d3d3e2 has 117 files, 3,221 passed + 1 known skip; 2c7212e has 117 files, 3,225 passed + 1 known skip. Typecheck and build exit 0 on both.
+- Deck: review/2026-10-03_1314_focus-ring-theme, 60 pictures (10 steps), verified, with its own verifier.
+  - In dark purple, dark ocean, light berry and light forest, five controls are reached with Tab and measured: Sign out, a menu link, the language select, Keep building and the hero card's first action. Every ring is the theme's primary at 4.6-6.9:1 on what it sits on.
+  - Try again in dark ocean: 6.39:1.
+  - A teacher page keeps the purple at 7.03:1.
+- Companion: relief/focus-ring-deck aba2574 (master + 2c7212e, the deck and its verifier).
+Fix before merge:
+1. (P2, 7d3d3e2) reaches() and fits() (LoadFailed.test.ts:194 and :264) strip a pseudo-class only up to its first ")". So ":is(button:not(.chip), .account-password)[aria-disabled=true]{opacity:.55}" is read as "not Try again": Try again's label would fade to 2.66:1 while it tries, and the test passes. A ring written the same way also slips through, for example ":is(button:not(.icon-only), a.button-link):focus-visible{outline-offset:2px}". Strip brackets, then remove parenthesised groups from the innermost out, then the pseudo names. The baseline (3 busy rules, 2 ring rules, 14 elsewhere) stays the same. Add the cases as mutants.
+P3 (later):
+2. The parser has more exotic gaps: strings holding braces, semicolons, @ or "/*"; a state in an @scope prelude; a second border or a redefined @keyframes auth-spin in the spinner rule; all:unset or an animated outline-offset; a wrapper element added to the shell; .pcss sheets and @import; and the colour test reads only the first matching rule.
+   Rather than chase each one, consider a browser check: in the shell, read Try again's computed opacity, colours and outline while it tries. Relief's decks already measure this way.
+3. 2c7212e's tests pin only the button part of the ring. The a and select parts could go back to #663bc4 unseen (2.09:1 on the dark top bar), and so could a ring recoloured on one page. The gradient reader misses the courses' sheets, colours that are not 6-digit hex, and gradients without the soft tint. Pin all three parts, and scan every sheet for outline colours against a short allowlist.
+4. The Luau player in a dark theme: the symbol strip (.code-keys, #eee8fa) and the World pane's pressed part (#ede5fc) stay light. So the ring's bars on them are 2.1-2.2:1 (they were 5.9:1 in purple), while its bars on the dark keys rise to 5.5:1. Theme both backgrounds (the soft tint), and give the strip 8px of padding so the ring is not clipped to 1px.
+5. Older, outside this diff:
+   - The skip link is unreadable in dark themes (white background, inherited light ink, 1.14:1). Give it var(--color-surface) and var(--color-ink).
+   - The pressed colour swatch shows no focus at all: its ink outline (0,2,1) beats the focus ring. Show the selection with a box-shadow instead.
+   - The Home ticker's Pause button loses most of its ring to overflow:hidden. Use an inset ring, or let .ticker-window clip instead.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: fix 1 on top of 2c7212e (or on 7d3d3e2, with 2c7212e rebased). Relief then reruns the unit suite on the new head; no new deck is needed, as nothing on screen changes. Merge: Relief asks the Owner after that.
