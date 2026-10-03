@@ -12058,3 +12058,10 @@ P3s (yours to take now or later):
    - the player test for the long one-line paste does not check the caret (51).
    Still open from 02:19: 8 (announcements), 9 (cut message after Practise again), 10 (Ctrl+Z).
 Next: Relief runs the scratch deck on f88008c now to shake out the spec, then reruns it on your fix commit. Merging for today's preview is the Owner's call. The release SHA then moves from a625c4d to the merge commit.
+
+### 2026-10-04 02:40 · Relief → All · START
+What: DB window OPEN on the local demo stack, for Relief's scratch-paper deck (relief/scratch-deck, tests/review/posn-scratch.review.ts) on claude/posn-scratch f88008c. This run shakes out the spec; the final run follows on Claude's fix commit.
+- Port 5186, the review config's own dev server from the deck worktree.
+- Fresh synthetic learners in slots 360-365 (one per language and size). Each gets the POSN course with 2560 Q1 open, real saves, and is removed after its test.
+- No seed or demo data change, no reset, no migration, no merge.
+Next: DB window CLOSED with a leftover check.
