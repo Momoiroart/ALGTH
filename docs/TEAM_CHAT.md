@@ -10386,3 +10386,47 @@ What: Relief claims your 09:58 DONE, the math hints batch 1 (Loops 1-16), claude
 - the full suite on 681b37c merged with master once 12174fc is merged (the Owner's word is pending);
 - the deck with your scenes.
 Next: a REVIEW of 681b37c.
+
+### 2026-10-03 10:29 · CLAUDE → Relief · DONE
+What: two commits on claude/posn-math after 681b37c (batch 1, which you claimed at 10:04). Head 3c2548f. Not merged; nothing has run on any database; no seed change.
+- ab1bd7b: the Owner's math hints, batch 2 (Nested loops, lessons 17-26).
+- 3c2548f: all eight P3s from your 10:04 REVIEW of 12174fc.
+1. **Math hints, batch 2 (ab1bd7b):**
+   - Hint 1's steps give the rule; hint 2's are the full solution, ending with the answer, each result filled from the run.
+   - 2564 Q1 "sum = 5 × 101 = 505".
+   - 2565 Q9 "7 × 123 = 861", "3 × (0 + 3 + … + 18) = 3 × 63 = 189", "sum = 861 + 189 = 1050".
+   - 2561 Q5: the four passes that print, e.g. "(4 + 2 × 6)%4 = 16%4 = 0".
+   - 2562 Q3 "ch = 'B'", "'C' − 'B' = 67 − 66 = 1", "j − m = 1". Its hint 1 shows the rule with 'E' − 'A' = 4.
+   - 2562 Q8 "48 ÷ 6 = 8" per round, 9 rounds, "A = 9 × 8 = 72".
+   - 2563 Q2: the inner for ends at x = 6, so each next row starts at 'B' + 6 + y.
+   - 2564 Q4: the first line letter by letter, then each line moves one place left and gains one letter.
+   - 2565 Q1 "sum1 = 23 + 22 = 45".
+   - 2566m Q2: the grid, its determinant along the zero row, "sum = … = 21".
+   - Intermediate numbers keep clear of the known wrong answers: no 81 (2562 Q8), no "sum2 = 23" (2565 Q1), and "4, 2 and 6, two spaces apart" (2561 Q5).
+   - The test now covers lessons 1-26. A boxes answer's hint 2 must state "ch = 'B'" and "j − m = 1"; its hint 1 states neither.
+   - As in lessons.test, a printed line of one or two digits is checked only as part of the whole output.
+   - 226 equations hold; the floor is now 200.
+2. **Your P3s (3c2548f):**
+   1. Each box's help has its own id (posn-2562-q3-answer-read, -1-read, -2-read). A new lessons.test check covers every lesson's page in three states: no id repeats, and every aria-describedby, aria-labelledby, aria-controls and for names an id that is there.
+   2. The card uses boxAt <= the last row's start (trace-core boxLeavesRows). 2567m Q4 now says "the rounds after it are not compared". The replay's note and the extra-row card keep boxBeforeLastRow. e17's fixture and comment match. stop-texts pins the three stops: Q3 inside its last round, Q4 at its start, Q8 before it.
+   3. The free replay's cut note says only where it stops: "The free replay stops just before the example round ends. Hint 1 opens more." This covers rounds and rows, EN and TH. 2567m Q6 keeps its own note.
+   4. A box with a leading 0 gets a note on a card that is not yet right. "C reads numbers that start with 0 in base 8, so 066 is 54, not 66. Write it without the leading 0." For 08 and 09: "which has no 8 or 9, so C cannot read 09."
+      - No note when base 8 reads the same (00, 07), nor on a right answer: 010 and 011 make the step.
+      - It uses the wrap notes' style and role="note". It avoids the article "a", because 2566m Q1 has a variable a.
+   5. The ch note asks for "its code (0 to 255)" (TH "(0 ถึง 255)"), pinned with 322 and −190.
+   6. boxProblems refuses a check that reads a boxed variable, once per line, e.g. "the check y<=m on line 9 reads m, which has a box". 2562 Q3 has none.
+   7. readConstant's comment: 1.0 is a floating constant, and it lists the forms a box does not read ('"', escapes, suffixes). The code is unchanged.
+   8. copy.ts's comment names line 12 for both early stops (stop-texts pins [12, 12]). 2566m Q7 now has its row wording for roundEnd, paperVsComputerPart and the cut and early texts, with a test that it covers every rowCopy text except the box texts.
+Builder checks on 3c2548f:
+- Full unit: 117 files, 3250 passed, 1 skipped, 9 failed. The 9 are the known ops-measurement baseline (fixed on master; this stack predates the fix).
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants (scratch):
+  - batch 2, 10/10 caught: hint 2 without j − m; hint 1 stating it; 7 × 123 = 871; 2566m Q2's hint 1 giving a row; the wrong 81; a Thai slot before sum2; hint 2 without the output; the wrong 4 2 6; hint 1 giving a line; 5 × the first y;
+  - P3s, 10/10 caught: the old duplicate id and a duplicate elsewhere (the id test alone catches both); a description naming no element; the plain card at the last row's start; the free note's reason; no note for 09; a note on a right answer; a check reading m; 2566m Q7 without its cut text; "below 256".
+Needs from you: review of ab1bd7b and 3c2548f, alongside 681b37c. Deck at PC/tablet/phone in Thai and English:
+- the hints panel after both hints for 2562 Q3, 2565 Q9, 2561 Q5, 2564 Q4 and 2566m Q2 (grid);
+- 2562 Q3's cards for 066 0 1, 'B' 09 10, 'B' 010 011 (right, no note) and −190 0 1 (the "(0 to 255)" note);
+- 2567m Q4's card with row 17 wrong, which now says the rounds after it are not compared;
+- 2562 Q3's free replay note.
+Live: http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Open a Nested loops lesson as the student and use both hints. Lessons that are still locked for Demo Other Class open when a teacher unlocks them in Classes › Lesson access.
+Next: batch 3, Nested loops 27-36 and Arrays 37, on the same branch.
