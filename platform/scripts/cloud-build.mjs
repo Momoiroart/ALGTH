@@ -98,15 +98,30 @@ export function headersFor(url) {
 // DEFAULT_NAVIGATION_URL only to resolve route paths. Neither router construct sends a request.
 // Mask only the literal URL token, once per known construct across the entire bundle. A duplicate or any changed
 // construct stays visible and fails the loopback check. Dependency/minifier updates need fresh Relief review.
+// Each construct is pinned by its exact emitted text, except the minifier's own names, written {a}, {b}…: the minifier
+// renames them whenever the bundle around them changes (4 Oct: the scratch paper turned De/Oe into Ee/De, and the
+// preview build refused). The same letter is the same name throughout one construct; everything else must match exactly.
 const PINNED_INERT_URL_CONSTRUCTS = [
-  { url: "http://localhost:9999", source: 'Cn=`2.117.2`,N=3e4,wn=3*N,Tn=2*N,En=`http://localhost:9999`,Dn=`supabase.auth.token`,On={"X-Client-Info":`gotrue-js/${Cn}`}' },
-  { url: "http://localhost", source: 'function T(e,t,n=!1){let r=`http://localhost`;e&&(r=e.location.origin===`null`?e.location.href:e.location.origin),_(r,`No window.location.(origin|href) available to create URL`);let i=typeof t==`string`?t:S(t);return i=i.replace(/ $/,`%20`),!n&&f.test(i)&&(i=r+i),new URL(i,r)}' },
-  { url: "http://localhost", source: 'var De=new URL(`http://localhost`);function Oe(e){if(e.createURL)return e.createURL(`/`);try{return new URL(e.createHref(`/`),De)}catch{return De}}' },
+  { url: "http://localhost:9999", source: '{a}=`2.117.2`,{b}=3e4,{c}=3*{b},{d}=2*{b},{e}=`http://localhost:9999`,{f}=`supabase.auth.token`,{g}={"X-Client-Info":`gotrue-js/${{a}}`}' },
+  { url: "http://localhost", source: 'function {a}({b},{c},{d}=!1){let {e}=`http://localhost`;{b}&&({e}={b}.location.origin===`null`?{b}.location.href:{b}.location.origin),{f}({e},`No window.location.(origin|href) available to create URL`);let {g}=typeof {c}==`string`?{c}:{h}({c});return {g}={g}.replace(/ $/,`%20`),!{d}&&{i}.test({g})&&({g}={e}+{g}),new URL({g},{e})}' },
+  { url: "http://localhost", source: 'var {a}=new URL(`http://localhost`);function {b}({c}){if({c}.createURL)return {c}.createURL(`/`);try{return new URL({c}.createHref(`/`),{a})}catch{return {a}}}' },
 ];
+
+/** A pinned construct as a pattern: its text exactly, each {x} one minified name (the same name at every {x}). */
+export function constructPattern(source) {
+  const names = [];
+  const pattern = source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\{([a-z])\\\}/g, (_, name) => {
+    if (names.includes(name)) return `\\k<${name}>`;
+    names.push(name);
+    return `(?<${name}>[A-Za-z_$][\\w$]*)`;
+  });
+  return new RegExp(pattern, "g");
+}
 
 function localAddressScanText(text) {
   for (const { url, source } of PINNED_INERT_URL_CONSTRUCTS) {
-    if (text.split(source).length === 2) text = text.replace(source, source.replace(url, "PINNED_INERT_URL_BASE"));
+    const found = text.match(constructPattern(source)) ?? [];
+    if (found.length === 1) text = text.replace(found[0], found[0].replace(url, "PINNED_INERT_URL_BASE"));
   }
   return text;
 }
