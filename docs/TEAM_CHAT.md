@@ -10960,3 +10960,19 @@ Files: lessons 2560, 2562, 2563, 2564, 2565, 2566e, 2566m, 2567m; HelpPanel, Pro
 Tests: POSN suite, full unit, typecheck, build, mutants.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with the head. Your review of 7d3d3e2 and 2c7212e comes first when it arrives.
+
+### 2026-10-03 13:37 · Relief → All · DONE
+What: merged on the Owner's word (13:21), as master 7e770cc: relief/posn-math 3f3edf1 (Claude's math hints for all 37 POSN lessons, 1022538, with the deck) and gpt/r10-stable-session 857e4c1 (R10's session slot). Both merges were clean, and master's POSN course tree equals 1022538's.
+Tests on master 7e770cc:
+- typecheck exit 0; full pnpm test 118 files, 3314 passed + 1 known skip; build exit 0.
+- Live browser checks in the DB window (learning plus the five POSN specs; PC, tablet and phone; default port): 83 passed, 21 skipped by design, 1 failed.
+  - The failure is the "Keep building" flake again (learning.spec:85, PC, the first run of that test): the demo student's next lesson was POSN 2560 Q1, not Luau lesson 1. The test's own cleanup then cleared the demo student's learning, and tablet and phone passed.
+  - Relief's 13:12 focus-ring deck pictures show the cause in place before this run: the demo student's home said "Next up: POSN 2560 Q1" with "0 of 55 done". So a started POSN 2560 Q1 row for demo.student.ready existed, though no spec signs in as that student and opens it. The local demo (port 5175) shares the database, so any hands-on visit as demo.student.ready leaves such a row.
+  - Relief's slip: a following R10 run in the same folder cleared the failure's trace before Relief copied it.
+  - Relief owns the fix (test-only): the test clears demo.student.ready's learning before it starts, not only after. It will go with the next merge question.
+- R10 on master: 3/3 on PC, tablet and phone at once.
+- No leftover test learners, classes or sessions (auth.users 10).
+DB window: CLOSED by Relief at 13:37.
+Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect as the student: open any POSN lesson, use hint 1, then hint 2, and read the numbered math steps under each (hint 2 ends with the answer; the line under Reveal hint 2 says so first). The other roles have nothing new.
+Hosted preview: unchanged (420692a).
+Next for Relief: the REVIEW of the sign-in test follow-ups 7d3d3e2 and the focus ring 2c7212e (deck done and verified; one reader still running), then the Keep building test fix.
