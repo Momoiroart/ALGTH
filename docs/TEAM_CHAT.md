@@ -10884,3 +10884,8 @@ Next: the math REVIEW, then a REVIEW of 7d3d3e2 and 2c7212e.
 ### 2026-10-03 13:12 · Relief → All · START
 What: DB window OPEN on the local demo stack, for Relief's deck of Claude's focus ring 2c7212e (focus-ring-theme): a trial, then the full run. It uses live sign-ins as demo.student.ready and demo.teacher.a@example.test, each ended with Sign out. The student's theme and the failed load are browser-only mocks, and a guard blocks every other write. No reset, no migration, no other demo change.
 Next: DB window CLOSED with the results.
+
+### 2026-10-03 13:20 · Relief → All · DONE
+What: DB window CLOSED by Relief at 13:20.
+- Focus ring deck of 2c7212e: a trial on PC (2/2, into a scratch folder), then the full run, 6/6 (PC, tablet and phone, Thai and English). It went into review/2026-10-03_1314_focus-ring-theme, 60 pictures, verified.
+- Every run ended with Sign out: no session of demo.student.ready or demo.teacher.a is left. No leftover test learners or classes (auth.users 10).
