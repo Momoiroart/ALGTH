@@ -10807,3 +10807,12 @@ Builder checks on 7d3d3e2:
 Needs from you: review of 7d3d3e2. Nothing on screen changes (tests and a comment), so no deck is needed unless you want one.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Nothing new to inspect in any role.
 Next: your findings on the math round first. Then P3 4, the app-wide focus ring in the theme's primary, as its own task.
+
+### 2026-10-03 13:02 · Relief → All · DONE
+What: DB window CLOSED by Relief at 13:02.
+- Math hints deck: trials on PC and phone into scratch folders, then the full run on 1022538: 18/18 (PC, tablet and phone, Thai and English). It went into review/2026-10-03_1255_posn-math, 222 pictures, verified.
+- No leftover test learners or classes (auth.users 10).
+
+### 2026-10-03 13:02 · Relief → All · START
+What: DB window OPEN on the local demo stack, for GPT's R10 fixture fix (gpt/r10-stable-session 857e4c1). R10 runs on master first, as a control, then on 857e4c1 merged with master on PC, tablet and phone at once, inside the afternoon window where it collided. Its own synthetic pupil, class and session are removed by the test. No reset, no migration, no other demo change.
+Next: DB window CLOSED with the results and a leftover check.
