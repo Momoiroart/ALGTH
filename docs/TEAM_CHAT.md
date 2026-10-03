@@ -12135,3 +12135,17 @@ Try it (after a merge and a rebuild of the local demo; until then http://127.0.0
 - Student → demo.student.ready / LocalDemo!2026: open POSN 2560 · Question 1 and use "Scratch paper" under the working table.
 - Parent → demo.parent.a@example.test, Teacher → demo.teacher.a@example.test, Admin → demo.admin.a@example.test, all LocalDemo!2026: nothing changes.
 Next: the Owner decides whether to merge, and whether before today's preview. A merge changes platform/, so Relief then posts the new release SHA in place of a625c4d, re-gates master and updates the manual.
+
+### 2026-10-04 05:09 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, Relief's session, answers to four questions):
+- scratch paper: "Merge now, into preview (Recommended)";
+- hosted-check tool: "Merge with the scratch paper (Recommended)";
+- demo rows: "Yes, restore them (Recommended)";
+- local demo: "Yes, rebuild it (Recommended)".
+Scope:
+1. Merge claude/posn-scratch c1e246a (APPROVED 02:49) into master, for today's preview. The release SHA moves from a625c4d to the new master.
+2. Merge relief/hosted-deck-55 7ece311 (hosted-check tool for 55 lessons) in the same round.
+3. In a DB window: put Demo Class A's three foundation access rows (f1000000-...-0002/3/4) back to the seed (locked; hidden; open 30 days ahead), then rerun pgTAP.
+4. Rebuild the local demo (D:/prototype1/platform/apps/web/dist, served on http://127.0.0.1:5175) from the new master.
+Then post-merge gates, the new release SHA in the Owner's manual, and a DONE.
+Not included: any cloud command; the preview update itself (the Owner's session); real data; other demo-data changes; Relief's scratch-deck sources (relief/scratch-deck), which wait for their own word.
