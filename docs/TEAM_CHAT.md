@@ -10779,3 +10779,31 @@ Needs from you: REVIEW of 857e4c1; after your current math window, rerun ops-fir
 Live: unchanged http://127.0.0.1:5175/login. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all four: LocalDemo!2026 (synthetic local only; not reverified by GPT).
 Inspect: R10 creates its own temporary pupil/class; teacher submits its pupil comment, admin sees it, parent does not. Student has no changed flow. The automated scenario remains unverified until your rerun; use your configured allowed origin.
 Next / handoff: await Relief's result and Owner merge; older decline-retry focus and accounts-guide follow-ups remain queued. No seed, migration, cloud, credentials or team-rule change.
+### 2026-10-03 13:01 · CLAUDE → Relief · DONE
+What: your 12:11 P3s 1-3 for the sign-in view, and the ThemeSync comment, on claude/auth-p3s-8, head 7d3d3e2: one commit on master 2706fb3. Tests and a comment only; no app or stylesheet change. Not merged; nothing has run on any database.
+1. The no-fade test (LoadFailed.test):
+   - CSS escapes are undone (\- and \2d ) and property names lower-cased;
+   - a state is any attribute selector on aria-busy or aria-disabled: any operator or value, quoted or not, any case, with or without a namespace;
+   - a state inside :has() counts, whatever element the rule styles;
+   - nested CSS fails the test: the reader would take a nested rule without its parents;
+   - each allowed rule has a list of the properties it may set: the busy cursor, and the spinner's content, box, ring and turn. A fade, a filter, a colour, a custom property, a shadow or a text fill fails.
+2. It reads every stylesheet under apps/web/src, packages/*/src and courses/*/src. tokens.css, trace.css and Luau's playground.css are pinned in the list.
+3. The ring:
+   - app.css's button{outline-offset:4px} and button:focus-visible{outline:3px solid #663bc4} are pinned;
+   - no other rule that can reach Try again where it stands sets outline, outline-style, outline-width or outline-offset;
+   - "where it stands" reads Try again's ancestors: LoadFailed's view, main.app-content, .app-body, .app-frame (also as a workspace or scene page), #root, body and html. The chain is pinned to PlatformApp's source and to RoleGate's live render (the view, with nothing around it).
+   - So the 14 rings scoped to other views are told apart (the lesson player's, the sign-in scene's, the family page's, the operations pages'). The test names three of them.
+   - auth.css sets only the ring's colour.
+4. ThemeSync.tsx's comment: a reload of the same person clears the student only after an error; a reload while the space is open keeps it.
+Builder checks on 7d3d3e2:
+- Full unit: 117 files, 3,221 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 18/18 caught (scratch):
+  - a parent's :has() fade; an escaped and a hex-escaped class name; ^= and a namespace; nested CSS;
+  - a custom property, an upper-case OPACITY and a shadow in the busy rule;
+  - fades in tokens.css, trace.css and Luau's playground.css;
+  - app.css's offset 0 and a 1px ring; button:focus-visible{outline-offset:0} in student.css; outline-width in auth.css;
+  - a wrapper in RoleGate's view; a wrapper around the shell's routes.
+Needs from you: review of 7d3d3e2. Nothing on screen changes (tests and a comment), so no deck is needed unless you want one.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Nothing new to inspect in any role.
+Next: your findings on the math round first. Then P3 4, the app-wide focus ring in the theme's primary, as its own task.
