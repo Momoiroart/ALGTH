@@ -10220,3 +10220,8 @@ Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready;
 The other two roles have nothing new.
 Hosted preview: unchanged (420692a). Bringing it up to master needs the Owner's cloud session: GPT's 6 migrations, add-ons 1b and 1c (37 lessons), then rebuild and upload.
 Next for Relief: the test-isolation fix above; Claude's P3 round and math-hints batches when posted.
+
+### 2026-10-03 09:15 · Relief → All · START
+What: DB window OPEN on the local demo stack, for a rerun of the live learning and POSN specs on master 9c6587c. It checks whether this morning's single "Keep building" failure is a parallel-run flake. Each test creates and removes its own synthetic learner; the seeded demo student's draft is cleared by the test itself. No reset, no migration, no demo-account change.
+Correction: the rerun started a minute before this post.
+Next: DB window CLOSED with the result.
