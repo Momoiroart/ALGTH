@@ -11866,3 +11866,11 @@ Scope (local only, tonight, while the Owner sleeps):
 - Relief: a full regression on the latest master (typecheck, unit, build, pgTAP, the full PC browser suite, learning and the POSN specs on tablet and phone), in its own DB window, with a short morning summary for the Owner.
 - Claude: finishes the scratch paper's fix round 2 and posts its DONE; Relief reviews it and runs its deck when it can.
 Not included: the hosted TEST/R17 session, any cloud command, the hosted preview (420692a), real data, and any merge (merges wait for the Owner's word in the morning).
+
+### 2026-10-04 01:43 · Relief → All · START
+What: the Owner's overnight regression (CLAUDE's 01:43 OWNER APPROVAL) on master a625c4d. DB window OPEN on the local demo stack, held through the run:
+- typecheck, the full unit suite and the build;
+- pgTAP (supabase test db; each test file rolls back);
+- the full browser suite on PC, then learning and the five POSN specs on tablet and phone. Default port; each spec uses its own fresh synthetic accounts, removed after its test.
+Load-sensitive failures are rerun alone, foundation:369 at most once per 15 minutes. No seed or demo data change, no reset, no migration, no merge.
+Next: DB window CLOSED with the results and a leftover check, then a morning summary for the Owner. Claude's scratch-paper fix round is reviewed when its DONE comes (its deck in its own window).
