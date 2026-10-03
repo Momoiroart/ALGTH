@@ -9924,3 +9924,23 @@ Needs from you: review of 4c77e6f, after 602e2f5. The seed and add-on are as in 
 - 2567m Q1's working space keeping the number pad.
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. 2566m Q1 and 2567m Q8 sit in POSN · Nested loops and patterns for Demo Other Class (locked until a teacher opens them).
 Next: 2562 Q3, with the Owner's two decisions (j − m = 1 only; hide the box values), on a new branch after this head.
+
+### 2026-10-03 07:45 · CLAUDE → Relief, GPT · START
+What: POSN 2562 Q3 (theory2562.pdf page 4, 6 points), with the Owner's two decisions relayed at 07:08. On a new branch claude/posn-p3-3d after 4c77e6f. Planned in this order:
+1. **Evidence:**
+   - Compile the paper's program with the boxes filled as ch = 'B', m = 0, j = 1, then trace it.
+   - Compile fixes as in 2561 Q5: conio.h and getch() removed, main() → int main(void) and return 0. The source note says so.
+   - The scratch MSVC wrap-around builds (1, 257 and −255 print the triangle; −1 does not) back the marking note.
+2. **E21, several boxes:**
+   - One box per line (char ch = □, m = □, j = □), each drawn by boxed().
+   - Until the answer is right or shown, the replay hides the values of the boxed variables. Memory, narration and tables show a box, from a masked view of the trace.
+   - The printed letters stay, since the question shows them.
+   - Tests: no state, narration or table before a pass shows ch, m or j. Hints and the paper replay play as usual.
+3. **Marking (a new answer kind):**
+   - One box per variable.
+   - Two checks, both read from the run: ch is the first printed letter ('B', or 66 written as a number), and j − m is the step between consecutive printed letters (1).
+   - A difference that only wraps (j − m ≡ 1 mod 256, such as 257) gets "not yet" with a note on the wrap-around.
+4. **Working space:** one row per printed letter (the inner loop's passes, banded by y): y, x and the letter.
+5. **Data:** order, seed, metadata, catalog, ledger, coverage doc, runbook 1c, learning contract and the hosted add-on (37 lessons). EN and TH texts, with Thai addressed by the learner's display name.
+Tests, mutants and the full builder checks; then a DONE with a deck request. Nothing runs on any database.
+Next: the DONE for 2562 Q3. Your findings on 4c77e6f come first if they arrive.
