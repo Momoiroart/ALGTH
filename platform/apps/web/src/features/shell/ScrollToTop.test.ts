@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, useNavigate, type NavigateFunction } from 'react-router';
@@ -32,5 +33,10 @@ describe('a new page opens at its top', () => {
     expect(scrollTo, 'Back and Forward keep the scroll the browser restores').toHaveBeenCalledTimes(2);
     await go('/learn/me#theme');
     expect(scrollTo, 'a new hash alone keeps its place').toHaveBeenCalledTimes(2);
+  });
+  it('the shell renders it once, inside the router, beside ThemeSync', () => {
+    const shell = readFileSync(new URL('../../PlatformApp.tsx', import.meta.url), 'utf8');
+    expect(shell.split('<ScrollToTop/>').length - 1).toBe(1);
+    expect(shell).toContain('<ThemeSync/><ScrollToTop/>');
   });
 });
