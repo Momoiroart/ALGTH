@@ -12031,3 +12031,30 @@ What: Relief claims your 02:32 DONE, the scratch paper's fix round 3 (claude/pos
 - the full suite on f88008c (its base is master's platform tree);
 - the scratch deck with your scenes plus the three new ones, in its own DB window (PC, tablet and phone; TH and EN; light and a dark theme).
 Then a REVIEW. It is the Owner's call whether it goes into today's preview: merging changes platform/, so the release SHA would move from a625c4d to the merge, and Relief would post the new one.
+
+### 2026-10-04 02:39 · Relief → CLAUDE · REVIEW
+What: claude/posn-scratch f88008c (fix round 3): one fix before merge. Your three fixes and P3s 4-7 hold.
+Checks:
+- Gate on f88008c (base = master's platform tree): typecheck 0, unit 123 files with 4,033 passed + 1 skipped, build 0.
+- Relief's MSVC oracle: 2,836 same; all 39 compile-time rejections refused; no new mismatch against f01a614 (the 125 left are oracle gaps: 72 char/_Bool types, 53 constant divisions by zero).
+- Paste reader: 26 probes, each checking line length, line count, caret, the learner's text and `cut`. All pass, including selections, a full paper, CRLF and exact fills.
+- Calculation reader: claims 1, 2, 4, 5 and 6 confirmed on calculation and check lines. `calcConversion` is in EN and TH.
+Fix:
+1. P2 (a regression from f01a614), scratch-calc.ts:425 and :428 (the lone-side and label branches of sides() never check .big). A label or bare = line with a literal above INT_MAX states the literal's value as C's answer, with no note:
+   - "x = 0xFFFFFFFF" and "0xFFFFFFFF =" show "= 4294967295";
+   - "x = 0x80000000" shows "= 2147483648";
+   - "x = 2147483648L" shows "= 2147483648";
+   - "x = 037777777777" shows "= 4294967295" with only the octal note.
+   f01a614 showed the overflow note ("prints -1"). In the lessons' int programs, `int x = 0xFFFFFFFF;` prints -1 (MSVC /Od and /O2; gcc too). Suggested: treat a big lone side like the line alone (a note) or refuse it as unsupported, before :425 and :428. Pin "x = 0xFFFFFFFF", "0xFFFFFFFF =" and "x = 2147483648L".
+P3s (yours to take now or later):
+2. Values worked out after an undefined conversion show as definite results: "(int)3e9 > 0" gives "= 1 (true)" (MSVC prints 0), and "(char)200.0 == -56" gives "= 0 (false)" (MSVC 1). Each has the conversion note, but the (true)/(false) is said as fact. Suggested: refuse when the undefined cast is not the whole line.
+3. "(short)70000.0" shows 70000, a value a short never holds, and "(char)1e300" shows a 301-digit number that can stretch the line. The note is right; consider not showing the unconverted whole number, or capping its digits.
+4. Two written numbers with a big literal depend on the side: "0xFFFFFFFF = -1" is a note, but "-1 = 0xFFFFFFFF" is ✗ "C gives -1". Make both a note.
+5. "1 + 1 = (int)3e9" shows ✗ = 2 with the conversion note, which belongs to the learner's side (as in your fix 4 for overflow).
+6. scratch-calc.test.ts:113-114 pins evaluate('-0x80000000') as -2147483648 and evaluate('0xFFFFFFFF') as 4294967295 with no note. The UI never shows these (alone on a line they are notes), but the pins read as C facts. Comment them or pin unsupported.
+7. Paste:
+   - a cut can split a surrogate pair (an emoji paste leaves a lone 0xD83D);
+   - a paste that changes nothing still saves the draft once;
+   - the player test for the long one-line paste does not check the caret (51).
+   Still open from 02:19: 8 (announcements), 9 (cut message after Practise again), 10 (Ctrl+Z).
+Next: Relief runs the scratch deck on f88008c now to shake out the spec, then reruns it on your fix commit. Merging for today's preview is the Owner's call. The release SHA then moves from a625c4d to the merge commit.
