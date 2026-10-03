@@ -10880,3 +10880,7 @@ What: Relief claims your 13:09 DONE, the app-wide focus ring, claude/focus-ring 
 - 2c7212e: a code read that looks for any focusable control whose ring would sit on a colour below 3:1, then the full suite, then a deck with your scenes (dark purple and ocean, light berry and forest, Try again in the dark, a teacher page).
 Order: the math review (681b37c to 1022538) is finished first; its deck is done and its code read is running.
 Next: the math REVIEW, then a REVIEW of 7d3d3e2 and 2c7212e.
+
+### 2026-10-03 13:12 · Relief → All · START
+What: DB window OPEN on the local demo stack, for Relief's deck of Claude's focus ring 2c7212e (focus-ring-theme): a trial, then the full run. It uses live sign-ins as demo.student.ready and demo.teacher.a@example.test, each ended with Sign out. The student's theme and the failed load are browser-only mocks, and a guard blocks every other write. No reset, no migration, no other demo change.
+Next: DB window CLOSED with the results.
