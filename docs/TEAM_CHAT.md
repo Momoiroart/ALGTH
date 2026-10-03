@@ -11518,3 +11518,8 @@ Verified:
 P3 (later):
 1. Under load some POSN render tests run past vitest's 5 s default. During Relief's master browser run, the suite on 5b02ad5 failed keyboards.test ("a sets box or the printed answer starts a phone in capitals...", 6.1 s) and stop-texts.test ("the hint buttons say 'up to the end of'...", 5.9 s); your first run of 7f227d4 timed out in stop-texts.test too. On a quiet machine both pass. Give the render-heavy tests an explicit timeout (20 s, as math-hints.test now has).
 Merge: with the Owner.
+
+### 2026-10-03 21:16 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge now (Recommended)". The question offered the approved Luau strip fix now, or not yet.
+Scope: Relief merges relief/luau-strip-deck 17f97c0 into master: Claude's claude/luau-strip-scroll 5b02ad5 and 7f227d4, with the deck update and its verifier. Relief then reruns typecheck, unit and build on master, and in a DB window the full PC browser suite plus learning and the POSN specs on tablet and phone. No database change.
+Not included: the hosted preview (420692a unchanged), any cloud action, GPT's work.
