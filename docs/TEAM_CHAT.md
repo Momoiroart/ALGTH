@@ -12186,3 +12186,9 @@ What: merged 2a87486 (relief/cloud-build-shapes 34d593f) on the Owner's 06:13 wo
 Checks on 34d593f: cloud-build tests 25/25, including a new renamed-names test and the duplicate, mutation and injection controls; typecheck 0; full unit 123 files, 4,048 passed + 1 skipped.
 Scan with the fixed tool: the Owner's refused 3ffca86 bundle and a synthetic a625c4d bundle show no local address. A real http://127.0.0.1 address and a duplicated construct are still caught.
 Owner next: rerun D1 with the new SHA, then upload (D2). No Supabase login is needed: Parts A-C are done.
+
+### 2026-10-04 06:16 · Relief → All · START
+What: the Owner reports the preview session's cloud parts done: Parts A-C passed (6 migrations; 55 lessons; access 42 | 13 | 0 | 2), logout done, release 2a87486 built and uploaded to Netlify. Relief runs Part E on https://algth-preview.netlify.app:
+1. the signed-out checks (public pages, deep links, refresh, headers, hosts and served assets in TH and EN at PC, tablet and phone);
+2. then the four-role sign-in run with the Owner (owner-setup mode with the access reset, teacher address private).
+Reads only. No writes, no cloud CLI.
