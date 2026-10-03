@@ -263,7 +263,7 @@ for (const lesson of batch) {
   describe(`${lesson.id}: the table and the answer come from the compiled run`, () => {
     it('every id on the page is unique, and every label and description names one that is there (Relief’s 10:04 P3)', () => {
       const wrong: Worksheet = { v: 1, answer: '0', rows: [grid[1].map(() => '9')], last: { answer: '0', rows: [grid[1].map(() => '9')] }, trap: '', watched: false };
-      for (const page of [render(), render({ initialHints: 2, initialAttempts: 1, initialCode: serializeWorksheet(wrong) }), render({ initialHints: 2, initialAnswerRevealed: true, initialCompleted: true, initialAttempts: 2 })]) {
+      for (const page of [render(), render({ initialHints: 1 }), render({ initialHints: 2, initialAttempts: 1, initialCode: serializeWorksheet(wrong) }), render({ initialHints: 2, initialAnswerRevealed: true, initialCompleted: true, initialAttempts: 2 })]) {
         const ids = [...page.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
         expect(ids.filter((name, i) => ids.indexOf(name) !== i)).toEqual([]);
         const named = [...page.matchAll(/ (?:aria-describedby|aria-labelledby|aria-controls|for)="([^"]+)"/g)].flatMap(match => match[1].split(/\s+/));

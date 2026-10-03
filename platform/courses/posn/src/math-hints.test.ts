@@ -1,10 +1,12 @@
 // The Owner's math hints (3 Oct: "Full solution in hint 2"): each hint has numbered math steps under its sentence. Hint
 // 1's give the idea, rule or formula and never the answer; hint 2's are the full solution, ending with the run's answer.
 // Every result in them is filled from the compiled run, and every equation in them holds.
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { boxed, numberAnswer } from './box.ts';
+import { traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
 import { answerFacts, expectedSets, setText } from './sets.ts';
 import { TracePlayground } from './TracePlayground.tsx';
@@ -23,6 +25,43 @@ const all = await Promise.all(traceLessons.map(async raw => {
 const done = all;
 /** The text as a whole word or number (not part of a longer one). */
 const word = (text: string) => new RegExp(`(^|[^\\w])${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\w]|$)`);
+const decode = (text: string) => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
+
+/** trace.css's white-space rules that the model in `keeps` follows: each must stay in the stylesheet. */
+const KEPT = ['.trace-worked>p,.trace-say p,.trace-math li{white-space:pre-wrap}', '.trace-echo.trace-echo-parts,.trace-output.trace-worked-parts{list-style:none;white-space:normal;',
+  '.trace-preview code{white-space:pre-wrap}', '.trace-screen{', '.trace-sr,.trace-skip:not(:focus){'];
+type Element = { tag: string; classes: string[] };
+/** Whether text in the innermost element of `path` keeps its spaces (white-space pre or pre-wrap), as trace.css sets it. */
+function keeps(path: Element[]): boolean {
+  for (let i = path.length - 1; i >= 0; i--) {
+    const { tag, classes } = path[i]; const has = (name: string) => classes.includes(name);
+    const above = (name: string) => path.slice(0, i).some(element => element.classes.includes(name));
+    if (tag === 'pre' || tag === 'textarea') return true;
+    if ((has('trace-output') && has('trace-worked-parts')) || (has('trace-echo') && has('trace-echo-parts'))) return false;
+    if (has('trace-output') || has('trace-echo') || has('trace-code-lines') || has('trace-screen')) return true;
+    if (has('trace-sr') || has('trace-skip') || has('trace-ctl-label')) return false;
+    if (tag === 'p' && (path[i - 1]?.classes.includes('trace-worked') || above('trace-say'))) return true;
+    if (tag === 'li' && above('trace-math')) return true;
+    if (tag === 'code' && above('trace-preview')) return true;
+  }
+  return false;
+}
+const INLINE = /^(a|abbr|b|code|em|i|kbd|label|mark|small|span|strong|sub|sup)$/;
+const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
+/** The page's text as a browser shows it: tags dropped, entities read, runs of spaces collapsed except where kept. */
+export function shown(html: string): string {
+  const path: Element[] = []; let out = '';
+  for (const [, close, name, attrs, text] of html.matchAll(/<(\/?)([a-zA-Z][\w-]*)([^>]*)>|([^<]+)/g)) {
+    if (text !== undefined) { out += keeps(path) ? decode(text) : decode(text).replace(/\s+/g, ' '); continue; }
+    const tag = name.toLowerCase();
+    if (!INLINE.test(tag)) out += '\n';
+    if (close) { path.pop(); continue; }
+    if (!VOID.test(tag) && !attrs.trimEnd().endsWith('/')) path.push({ tag, classes: /\bclass="([^"]*)"/.exec(attrs)?.[1].split(/\s+/) ?? [] });
+  }
+  return out;
+}
+/** Without "line 11" and the like: a wrong number answer that is also a line number is not that answer. */
+const refs = (text: string) => text.replace(/\b[Ll]ines? \d+(?:\s*(?:–|-|to|and|or)\s*\d+)*/g, '').replace(/บรรทัด(?:ที่)?\s*\d+(?:\s*(?:–|-|ถึง|และ|หรือ)\s*\d+)*/g, '');
 
 /** What a lesson's answer is, as text: each printed line, the number, each part's set, each part's value, the boxes. */
 function answerTexts({ raw, original, facts }: (typeof all)[number]): string[] {
@@ -130,6 +169,30 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     // The reader skips fragments and reads chars as their codes.
     expect(equations("0 + 1 + … + 10 = 11 × 10 ÷ 2 = 55, and 'A' + 2 = 'C' (−2%5 = −2), ch1 = 'A' + 19 = 'T', y = 3 × x − 5"))
       .toEqual([['11 × 10 ÷ 2', '55'], ['65 + 2', '67'], ['−2%5', '−2'], ['65 + 19', '84']]);
+  });
+  it('Reveal hint 2 says that hint 2 is the full solution, in a lesson whose hint 2 has math; the star stays (the Owner, 3 Oct 11:41)', () => {
+    for (const { raw, original } of done.slice(0, 3)) for (const locale of ['en', 'th'] as const) {
+      const page = (hints: number, lesson = raw) => renderToStaticMarkup(createElement(TracePlayground, { lesson, locale, trace: original, initialHints: hints }));
+      expect(page(1), raw.id).toContain(`<p id="${raw.id}-hint2-full" class="trace-help">${traceCopy[locale].hint2Full}</p>`);
+      expect(page(1), raw.id).toContain(`<button type="button" class="trace-btn" aria-describedby="${raw.id}-hint2-full">`);
+      // Not while the button reveals hint 1, not once hint 2 is open, and not when hint 2 has no math.
+      for (const hints of [0, 2]) expect(page(hints), `${raw.id} ${hints}`).not.toContain('-hint2-full');
+      const plain = { ...raw, hints: [raw.hints[0], { en: raw.hints[1].en, th: raw.hints[1].th }] as typeof raw.hints };
+      expect(page(1, plain), raw.id).not.toContain('-hint2-full');
+    }
+    expect([traceCopy.en.hint2Full, traceCopy.th.hint2Full]).toEqual(['Hint 2 shows the full solution, answer included.', 'คำใบ้ที่ 2 แสดงวิธีทำทั้งหมด รวมถึงคำตอบด้วย']);
+  });
+  it('each hint-2 page, as a browser shows it, holds no known wrong answer: the steps keep their spaces (Relief’s 11:42 P2)', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    for (const rule of KEPT) expect(css, rule).toContain(rule);
+    for (const { raw, original } of all) for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: raw, locale, trace: original, initialHints: 2 }));
+      const page = refs(shown(html.replace(/<span class="trace-ln">\d+<\/span>/g, '')));
+      for (const wrong of raw.forbidden) expect(page, `${raw.id} ${locale}: ${wrong}`).not.toMatch(word(wrong));
+    }
+    // A browser collapses the spaces of a plain paragraph, which showed 2566m Q6's 13  80 as the known wrong 13 80.
+    expect([shown('<p>printf prints 13  80.</p>'), shown('<ol class="trace-math"><li>printf prints 13  80.</li></ol>')].map(text => text.trim()))
+      .toEqual(['printf prints 13 80.', 'printf prints 13  80.']);
   });
   it('the page shows each hint’s steps as a numbered list under its sentence, named for a screen reader', () => {
     for (const { raw, original } of done.slice(0, 4)) for (const locale of ['en', 'th'] as const) {

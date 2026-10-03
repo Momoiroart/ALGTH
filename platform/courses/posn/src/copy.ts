@@ -38,6 +38,9 @@ export const traceCopy = {
     diffUnlock: 'Show where my paper first differs — uses hint 1', diffCost: 'This uses hint 1: you keep your XP but lose the +20 no-hint bonus.',
     watchToThere: 'Watch up to there', goToBox: 'Go to this box', fixAgain: 'Fix your paper, then hand in again. Your working space and answer are kept.',
     hintsTitle: 'Hints', hintsUsed: '{n} of 2 used', revealHint: 'Reveal hint {n} of 2', hintCost: 'Hints keep your XP but skip the +20 no-hint bonus.',
+    // Next to Reveal hint 2 in a lesson whose hint 2 has math: it is the full solution (the Owner, 3 Oct 11:41: keep the
+    // star, add a note).
+    hint2Full: 'Hint 2 shows the full solution, answer included.',
     watchRound: 'Watch up to the end of round {round}', showAnswer: 'Show one answer', showAnswerLocked: 'Opens after both hints.',
     confirmAnswer: 'Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson.',
     confirmYes: 'Open it', confirmNo: 'Not now', workedTitle: 'Worked answer', computerTable: 'The computer’s table',
@@ -201,6 +204,7 @@ export const traceCopy = {
     diffUnlock: 'ดูจุดแรกที่กระดาษต่างจากคอมพิวเตอร์ (ใช้คำใบ้ที่ 1)', diffCost: 'ใช้คำใบ้ที่ 1: ยังได้ XP แต่จะไม่ได้โบนัส +20 ของการไม่ใช้คำใบ้',
     watchToThere: 'ดูรีเพลย์ถึงจุดนั้น', goToBox: 'ไปที่ช่องนี้', fixAgain: 'แก้กระดาษแล้วส่งอีกครั้ง พื้นที่ทดและคำตอบยังอยู่ครบ',
     hintsTitle: 'คำใบ้', hintsUsed: 'ใช้แล้ว {n} จาก 2', revealHint: 'เปิดคำใบ้ที่ {n} จาก 2', hintCost: 'ใช้คำใบ้แล้วยังได้ XP แต่จะไม่ได้โบนัส +20 ของการไม่ใช้คำใบ้',
+    hint2Full: 'คำใบ้ที่ 2 แสดงวิธีทำทั้งหมด รวมถึงคำตอบด้วย',
     watchRound: 'ดูรีเพลย์ถึงจบรอบที่ {round}', showAnswer: 'ดูตัวอย่างคำตอบ', showAnswerLocked: 'เปิดได้หลังใช้คำใบ้ครบ 2 ข้อ',
     confirmAnswer: 'เปิดตัวอย่างคำตอบหรือไม่? ยังต้องเขียนและส่งคำตอบเอง แต่จะไม่ได้โบนัสการไม่ใช้คำใบ้ในบทเรียนนี้',
     confirmYes: 'เปิดเลย', confirmNo: 'ยังก่อน', workedTitle: 'ตัวอย่างคำตอบ', computerTable: 'ตารางของคอมพิวเตอร์',

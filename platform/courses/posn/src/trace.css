@@ -211,8 +211,9 @@
    accent rule, figures in even columns so equations line up. */
 .trace-math{margin:0;padding:8px 12px 8px 36px;display:grid;gap:4px;border-left:3px solid var(--color-primary);border-radius:0 var(--radius-control) var(--radius-control) 0;background:var(--color-surface);line-height:1.6;font-variant-numeric:tabular-nums}
 .trace-math li::marker{color:var(--color-muted);font-weight:700}
-/* Program output inside prose keeps its spaces ("13  80" is not "13 80"); a multi-line output is shown as printed. */
-.trace-worked>p,.trace-say p{white-space:pre-wrap}
+/* Program output inside prose keeps its spaces ("13  80" is not "13 80"); a multi-line output is shown as printed. The
+   math steps too: hint 2 ends with the output (Relief's 11:42 P2: 2566m Q6 showed the known wrong 13 80). */
+.trace-worked>p,.trace-say p,.trace-math li{white-space:pre-wrap}
 .trace-worked-screen{display:grid;gap:4px;min-width:0}
 .trace-output,.trace-echo{margin:0;padding:8px 12px;overflow-x:auto;font:16px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;white-space:pre;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-surface);color:var(--color-ink)}
 
