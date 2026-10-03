@@ -93,9 +93,9 @@ test('ordinary seeded student: Keep building opens a playable lesson, no dead st
   await expect(page.getByRole('link', { name: 'Open full studio' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'My experiment' })).toHaveCount(0);
   await page.goto('/learn/courses');
-  // Exactly the 18 real Luau lessons plus the 36 POSN written-test lessons (locked in Demo Other Class);
+  // Exactly the 18 real Luau lessons plus the 37 POSN written-test lessons (locked in Demo Other Class);
   // the seed's placeholder lessons are not offered.
-  await expect(page.locator('.lesson-tile')).toHaveCount(54);
+  await expect(page.locator('.lesson-tile')).toHaveCount(55);
 });
 
 test('notebook edits survive leaving at once, signing out at once, and a failed save', async ({ page }, info) => {
