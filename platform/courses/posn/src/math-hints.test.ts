@@ -11,8 +11,6 @@ import { TracePlayground } from './TracePlayground.tsx';
 import { deriveRounds, fill, lessonLines, lines, traceFacts } from './trace-core.ts';
 import type { Copy, Locale } from './types.ts';
 
-/** The batches done so far (Owner, 3 Oct: by topic module): Loops (lessons 1-16), then Nested loops 17-26. */
-const DONE_THROUGH = 26;
 const all = await Promise.all(traceLessons.map(async raw => {
   const original = await raw.trace(); const { lesson, trace } = boxed(raw, original);
   const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
@@ -20,7 +18,9 @@ const all = await Promise.all(traceLessons.map(async raw => {
   const steps = (k: 0 | 1, locale: Locale) => (raw.hints[k].math ?? []).map(step => fill(step[locale], facts));
   return { raw, original, facts, steps };
 }));
-const done = all.filter(({ raw }) => raw.order <= DONE_THROUGH);
+/** Every lesson, done in three reviewed batches by topic module (the Owner, 3 Oct): Loops 1-16, Nested loops 17-26, then
+ * Nested loops 27-36 and Arrays and strings 37. */
+const done = all;
 /** The text as a whole word or number (not part of a longer one). */
 const word = (text: string) => new RegExp(`(^|[^\\w])${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\w]|$)`);
 
@@ -85,9 +85,9 @@ export function equations(step: string): [string, string][] {
 }
 
 describe('the math under each hint (the Owner, 3 Oct)', () => {
-  it('every lesson done so far has steps under both hints, in both languages, with every {slot} filled', () => {
-    expect(done.length).toBe(26);
-    expect([...new Set(done.map(({ raw }) => raw.module))].sort()).toEqual(['posn-loops', 'posn-nested-loops']);
+  it('every lesson has steps under both hints, in both languages, with every {slot} filled', () => {
+    expect(done.length).toBe(37);
+    expect([...new Set(done.map(({ raw }) => raw.module))].sort()).toEqual(['posn-arrays-strings', 'posn-loops', 'posn-nested-loops']);
     for (const { raw, steps } of done) {
       expect([raw.hints[0].math?.length ?? 0, raw.hints[1].math?.length ?? 0].map(n => n >= 1), raw.id).toEqual([true, true]);
       expect(raw.hints[1].math!.length, raw.id).toBeGreaterThanOrEqual(2);
@@ -108,9 +108,10 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
   it('hint 1’s steps give the idea, never the answer (EN and TH)', () => {
     for (const lesson of done) for (const locale of ['en', 'th'] as const) {
       const idea = lesson.steps(0, locale).join('\n');
-      // A printed line that is only a one- or two-digit number is checked as part of the whole output, as in
-      // lessons.test: the code shows such numbers anyway (2561 Q5 prints 4, 6 and 8, and line 10 reads %4).
-      const hidden = lesson.raw.answer ? answerTexts(lesson) : [...answerTexts(lesson).filter(line => !/^\d{1,2}$/.test(line)), String(lesson.facts.output)];
+      // A printed line that is only a one- or two-digit number or one character is checked as part of the whole output,
+      // as in lessons.test: the code shows such numbers and letters anyway (2561 Q5 prints 4, 6 and 8, and line 10 reads
+      // %4; 2560 Q4 prints H, A, A and H, and line 19 reads 'A' + sum).
+      const hidden = lesson.raw.answer ? answerTexts(lesson) : [...answerTexts(lesson).filter(line => !/^(?:\d{1,2}|.)$/.test(line)), String(lesson.facts.output)];
       for (const text of hidden) expect(idea, `${lesson.raw.id}: ${text}`).not.toMatch(word(text));
       for (const wrong of lesson.raw.forbidden) expect(idea, lesson.raw.id).not.toMatch(word(wrong));
     }
@@ -125,7 +126,7 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
         expect(Math.abs(left - right), `${lesson.raw.id}: ${a} = ${b} in "${step}"`).toBeLessThan(1e-9);
       }
     }
-    expect(checked).toBeGreaterThan(200);
+    expect(checked).toBeGreaterThan(400);
     // The reader skips fragments and reads chars as their codes.
     expect(equations("0 + 1 + … + 10 = 11 × 10 ÷ 2 = 55, and 'A' + 2 = 'C' (−2%5 = −2), ch1 = 'A' + 19 = 'T', y = 3 × x − 5"))
       .toEqual([['11 × 10 ÷ 2', '55'], ['65 + 2', '67'], ['−2%5', '−2'], ['65 + 19', '84']]);
