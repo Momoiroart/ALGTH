@@ -86,20 +86,29 @@ afterEach(async () => {
 });
 afterAll(removeDom);
 
-it.each(['en', 'th'] as const)('a committed decline followed by failed reads focuses the heading on recovery (%s)', async locale => {
+it.each(['en', 'th'] as const)('a committed decline followed by a failed refresh focuses the heading on recovery (%s)', async locale => {
   await mount(locale); await decline(); await showFailedRefresh();
-  expect(dom.document.activeElement === button('Retry refresh')).toBe(true);
-  // A second failed read retains the warning and stale class; it cannot consume recovery focus.
-  data = { ...original }; await render();
   expect(dom.document.activeElement === button('Retry refresh')).toBe(true);
   await recover();
   expect(button('Retry refresh')).toBeNull(); expect(button(copy().declineClass)).toBeNull();
   expect(dom.document.activeElement === heading()).toBe(true);
   expect(declineCalls()).toEqual([['decline_urgent_class', { p_class: 'pending', p_reason: 'Synthetic reason' }]]);
-  // A later ordinary read must not keep pulling focus back to this heading.
-  dom.document.activeElement = dom.document.body;
-  data = refreshed(); await render();
+});
+
+it.each([false, true])('consumes the recovery target even when focus moved elsewhere: %s', async moved => {
+  await mount(); await decline(); await showFailedRefresh();
+  if (moved) await press('Outside control');
+  await recover();
+  expect(dom.document.activeElement === (moved ? button('Outside control') : heading())).toBe(true);
+  // Deliberately return a stale class revision, then the declined revision again.
+  // Unlike rendering the same data twice, this reruns the recovery effect. It must
+  // not reuse the consumed write, even if the second warning's removal loses focus.
+  await press('Outside control');
+  data = original; await showFailedRefresh();
+  expect(dom.document.activeElement === button('Retry refresh')).toBe(true);
+  await recover();
   expect(dom.document.activeElement === dom.document.body).toBe(true);
+  expect(declineCalls()).toHaveLength(1);
 });
 
 it('leaves focus on another control if the admin moved there while recovery was pending', async () => {

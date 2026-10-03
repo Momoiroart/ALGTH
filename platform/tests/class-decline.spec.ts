@@ -318,7 +318,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(page.locator('.ops-class-declined')).toContainText(reason);
     await expect(page.locator('.ops-badge[data-status="pending-review"]')).toHaveCount(0);
     await expect(page.getByRole('button', { name: t.declineClass, exact: true })).toHaveCount(0);
-    // The class browser (R9) has no class select: focus belongs on the class heading, as ClassesTab's declineCloses effect intends.
+    // ClassesTab's committed-decline recovery effect restores the class heading after Retry removes the warning.
     await expect(page.getByRole('heading', { level: 2, name: className, exact: true })).toBeFocused();
     await capture(page, info, '46-decline-refresh-recovered', locale, true);
     expect(state.calls).toEqual([{ p_class: classId, p_reason: reason }]);
