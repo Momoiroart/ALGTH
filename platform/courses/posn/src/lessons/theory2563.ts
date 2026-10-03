@@ -147,7 +147,7 @@ const q3Table: TraceTable = {
 };
 
 export const posn2563q3: TraceLesson = {
-  format: 'trace', id: 'posn-2563-q3', module: 'posn-nested-loops', order: 28, time: 25,
+  format: 'trace', id: 'posn-2563-q3', module: 'posn-nested-loops', order: 31, time: 25,
   title: c('POSN 2563 · Question 3: find the output', 'สอวน. 2563 ข้อ 3: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2563, number: 3, points: 6,
   prompt: c('Write the output of the following program.', 'จงเขียนผลลัพธ์จากการทำงานของโปรแกรมต่อไปนี้'),

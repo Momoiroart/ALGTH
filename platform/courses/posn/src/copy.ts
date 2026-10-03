@@ -1,5 +1,5 @@
 // All player text, English and Thai. Lesson-specific text lives in the lesson data (lessons/*.ts).
-import type { Locale, Misprint, PlayerCopyKey, TraceLesson } from './types.ts';
+import type { GridAnswer, Locale, Misprint, PlayerCopyKey, TraceLesson } from './types.ts';
 
 // {name} placeholders are filled by fill() in trace-core.ts; {learner} is the learner's display name (see Prose). Code tokens stay Latin and are wrapped in
 // <code translate="no"> by the components, never translated.
@@ -110,6 +110,14 @@ export const traceCopy = {
     // E18 a misprint on the paper (the trace's misprints): shown under the code, which stays as printed.
     misprintOne: 'Misprint on the paper: line {lines} prints “{printed}”, which is not C. The program reads it as “{intended}”.',
     misprintMany: 'Misprint on the paper: lines {lines} print “{printed}”, which is not C. The program reads each as “{intended}”.',
+    // E19 grid answers (TraceLesson.answer 'grid'): what each part asks of the printed grid; {text} is the cell counted.
+    gridDet: 'the determinant', gridSum: 'the sum of all the numbers', gridCentreLetter: 'the letter in the centre',
+    gridCentreNumber: 'the number in the centre', gridCount: 'the number of {text}s',
+    answerLabelGrid: 'Answer each part', answerHelpGrid: 'Write one whole number or one letter in each box.', checkGrid: '{name} is right',
+    // A letter part is marked as printed: said under the boxes when a part asks for a letter (Relief's 23:52 P3).
+    answerHelpGridLetter: 'A letter counts only as the program prints it: a capital is not the same as a small letter.',
+    markSchemeGrid: '{points} when every answer is right. Like the real paper, only the answer box is marked; the working space is for you.',
+    workedGrid: 'Each answer, from what the program prints:',
   },
   th: {
     steps: ['ทายก่อน', 'ลองทำ', 'แก้ไข', 'อธิบาย', 'เสร็จ'], stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก 5 · {name}', notNeeded: 'ไม่ต้องทำ',
@@ -198,6 +206,12 @@ export const traceCopy = {
     workedBoxLine: 'บรรทัด {n} เมื่อเติมค่าในกรอบแล้ว:',
     misprintOne: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านเป็น “{intended}”',
     misprintMany: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านแต่ละที่เป็น “{intended}”',
+    gridDet: 'ค่าดีเทอร์มิแนนต์', gridSum: 'ผลรวมของตัวเลขทั้งหมด', gridCentreLetter: 'ตัวอักษรที่อยู่ตรงกลาง',
+    gridCentreNumber: 'ตัวเลขที่อยู่ตรงกลาง', gridCount: 'จำนวนตัว {text}',
+    answerLabelGrid: 'ตอบทุกข้อย่อย', answerHelpGrid: 'แต่ละช่องเขียนจำนวนเต็มหนึ่งจำนวน หรือตัวอักษรหนึ่งตัว', checkGrid: 'คำตอบ {name} ถูกต้อง',
+    answerHelpGridLetter: 'ตัวอักษรต้องตรงกับที่โปรแกรมพิมพ์ ตัวพิมพ์ใหญ่กับตัวพิมพ์เล็กถือว่าต่างกัน',
+    markSchemeGrid: 'ได้ {points} เมื่อทุกคำตอบถูกต้อง เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
+    workedGrid: 'คำตอบแต่ละข้อจากสิ่งที่โปรแกรมพิมพ์:',
   },
 } as const;
 
@@ -337,7 +351,25 @@ export const sumCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     notYet: 'ยังไม่ใช่: ผลรวมยังไม่ตรง',
   },
 };
-const answerCopy = { sets: setsCopy, blank: boxCopy, 'printed-sum': sumCopy } as const;
+/** E19 grid answers: the answer box asks for each part's value, not printed text. */
+export const gridCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    instruction: 'Practise this written question by hand, like the real test. Trace it in the working space (or on your own paper) to find what it prints, then answer each part in the answer box.',
+    notYet: 'Not yet: at least one answer is different.',
+  },
+  th: {
+    instruction: 'ฝึกทำข้อสอบข้อเขียนข้อนี้ด้วยมือเหมือนสอบจริง ไล่โค้ดในพื้นที่ทด (หรือบนกระดาษของตัวเอง) เพื่อหาสิ่งที่โปรแกรมพิมพ์ แล้วตอบทุกข้อย่อยในช่องคำตอบ',
+    notYet: 'ยังไม่ใช่: มีอย่างน้อยหนึ่งคำตอบที่ยังไม่ตรง',
+  },
+};
+const answerCopy = { sets: setsCopy, blank: boxCopy, 'printed-sum': sumCopy, grid: gridCopy } as const;
+/** E19: a grid part as the learner reads it: "2.1 the determinant", or just "the letter in the centre" when the paper gives no number. */
+export function gridPartName(locale: Locale, part: GridAnswer['parts'][number]): string {
+  const t = traceCopy[locale]; const ask = part.ask;
+  const text = ask.of === 'det' ? t.gridDet : ask.of === 'sum' ? t.gridSum : ask.of === 'count' ? t.gridCount.replace('{text}', ask.text)
+    : ask.what === 'number' ? t.gridCentreNumber : t.gridCentreLetter;
+  return part.label ? `${part.label} ${text}` : text;
+}
 /**
  * E18: the notes under the code for a paper's misprints, one for each printed text and its reading: "Misprint on the
  * paper: lines 10 and 12 print “= =”, which is not C. The program reads each as “==”." Empty without misprints.

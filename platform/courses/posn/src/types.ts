@@ -173,7 +173,22 @@ export interface BlankAnswer { kind: 'blank' }
  * integer in that line's printed text, added up. One number, check `${id}:0`.
  */
 export interface PrintedSumAnswer { kind: 'printed-sum'; line: number }
-export type LessonAnswer = SetsAnswer | BlankAnswer | PrintedSumAnswer;
+/**
+ * E19: what a part asks about the grid the program prints (grid.ts printedGrid: each printed line a row, its words the
+ * cells): its determinant, the sum of all its numbers, the cell in its centre, or how many cells are `text`.
+ */
+export type GridAsk = { of: 'det' } | { of: 'sum' } | { of: 'centre'; what: 'letter' | 'number' } | { of: 'count'; text: string };
+/**
+ * E19: questions about the printed grid (2566m Q2: "2.1 Find the determinant of this matrix, 2.2 Find the sum of all
+ * members"). One box per part, each marked on its own (check id `${id}:k` for part k); every value is computed from
+ * the compiled run's output (grid.ts gridValue).
+ */
+export interface GridAnswer {
+  kind: 'grid';
+  /** The parts asked, in order: the number printed on the paper ('2.1'; '' when it has none) and what it asks. */
+  parts: readonly { label: string; ask: GridAsk }[];
+}
+export type LessonAnswer = SetsAnswer | BlankAnswer | PrintedSumAnswer | GridAnswer;
 /**
  * E17: a box the paper prints in the code (2567m Q3's `m < □`), on printed line `line`. `code` (= the evidence's
  * display text, which compiles) holds `text` there, the compiled program's own value, exactly once on that line; the

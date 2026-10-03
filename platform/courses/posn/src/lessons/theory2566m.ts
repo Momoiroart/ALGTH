@@ -277,7 +277,7 @@ const q5Table: TraceTable = {
 };
 
 export const posn2566mq5: TraceLesson = {
-  format: 'trace', id: 'posn-2566m-q5', module: 'posn-nested-loops', order: 25, time: 25,
+  format: 'trace', id: 'posn-2566m-q5', module: 'posn-nested-loops', order: 26, time: 25,
   title: c('POSN 2566 midterm (unofficial translation) · Question 5: find the output', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 5: หาผลลัพธ์ของโปรแกรม'),
   paper: theory2566m, number: 5, points: 5,
   // The paper's own words: "5. Find the output of the following program (5 points)".
@@ -520,6 +520,120 @@ export const posn2566mq4: TraceLesson = {
   forbidden: ['{P}', '{F, K, U}', '{F, K, P, U}', '{G, L, V, [}', '{G, L, Q, V, [}', '{E}', '{E, H, K, N, Q, T, W, Z}'],
   starter: serializeWorksheet(emptyWorksheet(q4Table)),
   trace: () => import('../traces/posn-2566m-q4.trace.json').then(module => module.default as CompiledTrace),
+};
+
+// ---- Question 2 --------------------------------------------------------------------------------------------------
+// Page 3, question 2 (4 points for 2.1 and 2.2 together). The paper is set in a monospaced font: indents 4 / 7 / 10 /
+// 10 / 14 / 10 / 7 / 7 / 4 / 2 spaces for lines 4-13, as its text layer types them. The Thai original (2566
+// posncom66.pdf, page 3) has the same code; the Thai prompt quotes its words. Must equal
+// exams/posn-2566m-q2.display.txt (test). The answers are about the printed grid (E19): 2.1 its determinant, 2.2 the
+// sum of its members.
+// Evidence: MSVC 19.51, 68 steps, stdout " 0 0 0\n 6 0 0\n 4 5 6\n".
+// Rows (E13 bands) = the 9 passes of the inner for (line 5), one printed number each, grouped by y. The 'out' column
+// (E16) holds the number line 9 prints, so a wrong or blank one stops the paper replay before it prints.
+const q2Table: TraceTable = {
+  round: { line: 5, hl: 'x<5', var: 'x' },
+  outer: { line: 4, hl: 'y>0', var: 'y' },
+  columns: [
+    { id: 'y', var: 'y', line: 4, code: 'y', at: 'start', guide: '' },
+    { id: 'x', var: 'x', line: 5, code: 'x', at: 'start', guide: '' },
+    { id: 'm', var: '', line: 9, code: 'printf(" %d",m);', at: 'out', guard: true, guide: '' },
+  ],
+  // 9 rows; spare rows so a (wrong) extra row pauses the replay as "extra".
+  example: 1, startRows: 4, maxRows: 12,
+};
+
+export const posn2566mq2: TraceLesson = {
+  format: 'trace', id: 'posn-2566m-q2', module: 'posn-nested-loops', order: 25, time: 20,
+  title: c('POSN 2566 midterm (unofficial translation) · Question 2: the printed matrix', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 2: เมทริกซ์ที่พิมพ์ออกมา'),
+  paper: theory2566m, number: 2, points: 4,
+  // EN = this paper's own words; TH = the Thai original's words (not our translation), in its spelling (ดีเทอร์มิแนนท์),
+  // without the "(Determinant)" printed after it: a Thai page would show that word as code.
+  prompt: c('The program outputs a representation of a matrix. 2.1 Find the determinant of this matrix. 2.2 Find the sum of all members in this matrix.',
+    'ถ้าหากโปรแกรมต่อไปนี้พิมพ์ผลลัพธ์ออกมาในรูปของเมทริกซ์ ค่าดีเทอร์มิแนนท์ของเมทริกซ์นี้มีค่าเท่ากับ … ผลรวมของสมาชิกทั้งหมดมีค่าเท่ากับ …'),
+  citation: c('theory2566m-unofficial.pdf · page 3 · question 2', 'theory2566m-unofficial.pdf · หน้า 3 · ข้อ 2'),
+  source: c(
+    'Question 2 from an unofficial English translation of the POSN Bangkok-centre camp 1 midterm, academic year 2023 (theory2566m-unofficial.pdf, page 3). It is not an official POSN paper. The Thai prompt is the Thai original’s own words (2566 posncom66.pdf, page 3), which has the same code. The code is shown as printed. The answer and every replayed value come from this C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.',
+    'โจทย์ข้อ 2 จากข้อสอบกลางค่าย 1 ศูนย์ สอวน. กรุงเทพฯ ปีการศึกษา 2566 ฉบับแปลภาษาอังกฤษที่ไม่เป็นทางการ (theory2566m-unofficial.pdf หน้า 3) ฉบับนี้ไม่ใช่ข้อสอบทางการของ สอวน. โจทย์ภาษาไทยใช้ถ้อยคำของต้นฉบับภาษาไทย (2566 posncom66.pdf หน้า 3) ซึ่งมีโค้ดเหมือนกัน โค้ดแสดงตามต้นฉบับ คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นี้ด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น',
+  ),
+  code: [
+    '#include <stdio.h>',
+    'int x,y,m;',
+    'int main(void) {',
+    '    for(y=6; y>0;y=y-2){',
+    '       for(x=2; x<5;x++){',
+    '          m = x+y;',
+    '          if((x+y)>6)',
+    '              m = m - (x+y);',
+    '          printf(" %d",m);',
+    '       }',
+    '       printf("\\n");',
+    '    }',
+    '  return 0;',
+    '}',
+  ].join('\n'),
+  spacing: 'edges-free', answerInput: 'text',
+  // The paper's parts, as printed.
+  answer: { kind: 'grid', parts: [{ label: '2.1', ask: { of: 'det' } }, { label: '2.2', ask: { of: 'sum' } }] },
+  table: q2Table,
+  // The table's loop is the inner for (line 5); the outer for on line 4 makes the bands.
+  conditions: [{ line: 4, hl: 'y>0', role: 'loop' }, { line: 7, hl: '(x+y)>6', role: 'if', then: 8 }],
+  copy: {
+    workingHelp: c('Optional, like the spare space on the paper. One row for each pass of the loop on line 5, which prints one number: y and x as the pass starts, then the number line 9 prints.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อการวนหนึ่งครั้งของลูปในบรรทัด 5 ซึ่งพิมพ์ตัวเลขหนึ่งตัว: ค่า y และ x ตอนเริ่มการวน แล้วตามด้วยตัวเลขที่บรรทัด 9 พิมพ์'),
+    workingCaption: c('Working space: one row for each pass of the loop on line 5', 'พื้นที่ทด: หนึ่งแถวต่อการวนหนึ่งครั้งของลูปในบรรทัด 5'),
+  },
+  // Step 13 = line 8 in round 2 (y = 6, x = 3): m = 9 - 9. The free replay stops at step 10 (round 2's check), hint 1 at 16.
+  quiz: [{
+    at: 13, var: 'm',
+    prompt: c('Line 6 made m {before}, and x+y is more than 6, so line 8 runs: m = m - (x+y). What will m be?',
+      'บรรทัด 6 ทำให้ m เป็น {before} และ x+y มากกว่า 6 บรรทัด 8 จึงทำงาน: m = m - (x+y) แล้ว m จะเป็นเท่าไร?'),
+    why: c('m was just set to x+y, so m - (x+y) is 0: every pass where x+y is more than 6 prints 0.', 'ค่า m เพิ่งถูกกำหนดเป็น x+y ดังนั้น m - (x+y) จึงเป็น 0 ทุกครั้งที่ x+y มากกว่า 6 จะพิมพ์ 0'),
+    notYet: c('Not yet. m holds x+y right now: take x+y away from it.', 'ยังไม่ใช่ ตอนนี้ m เก็บค่า x+y อยู่ ลองลบ x+y ออกจากค่านั้น'),
+  }],
+  hints: [
+    c('y takes 6, 4 and 2 (y=y-2 until y>0 is false), and for each y, x takes 2, 3 and 4: three rows of three numbers. Line 6 makes m = x+y, and line 8 takes x+y away again only when x+y is more than 6.',
+      'ค่า y เป็น 6, 4 และ 2 (y=y-2 จนกว่า y>0 จะเป็นเท็จ) และสำหรับ y แต่ละค่า x เป็น 2, 3 และ 4 จึงได้ 3 แถว แถวละ 3 ตัวเลข บรรทัด 6 ทำให้ m = x+y และบรรทัด 8 จะลบ x+y ออกอีกครั้งเฉพาะเมื่อ x+y มากกว่า 6'),
+    c('Write the grid row by row as it is printed. Look at the first row before you expand the determinant; for the sum, add all nine numbers.',
+      '{learner}ลองเขียนตารางทีละแถวตามที่พิมพ์ออกมา ดูแถวแรกให้ดีก่อนกระจายหาดีเทอร์มิแนนต์ ส่วนผลรวมให้บวกตัวเลขทั้ง 9 ตัว'),
+  ],
+  // The rows are pinned to the trace in lessons.test.ts; {part1} and {part2} are E19's values from the printed grid.
+  worked: c(
+    'y = 6, 4 and 2 make the rows and x = 2, 3 and 4 the columns. m starts as x+y, and line 8 takes x+y away again when x+y is more than 6, leaving 0: the first row is 0 0 0, the second keeps only the 6 of x = 2, y = 4, and the third is 4 5 6. 2.1: a matrix with a row of zeros has determinant {part1}. 2.2: the members add up to 6 + 4 + 5 + 6 = {part2}.',
+    'ค่า y = 6, 4 และ 2 เป็นแถว และ x = 2, 3 และ 4 เป็นหลัก m เริ่มที่ x+y และบรรทัด 8 ลบ x+y ออกเมื่อ x+y มากกว่า 6 เหลือ 0 แถวแรกจึงเป็น 0 0 0 แถวที่สองเหลือเพียง 6 ของ x = 2, y = 4 และแถวที่สามเป็น 4 5 6 ข้อ 2.1: เมทริกซ์ที่มีแถวเป็นศูนย์ทั้งแถวมีดีเทอร์มิแนนต์เท่ากับ {part1} ข้อ 2.2: สมาชิกรวมกันได้ 6 + 4 + 5 + 6 = {part2}',
+  ),
+  habits: [
+    c('y=y-2 in a for counts down by 2: y = 6, 4, 2, and y>0 stops it at 0.', 'y=y-2 ในลูป for นับลดทีละ 2: y = 6, 4, 2 และ y>0 หยุดลูปเมื่อ y เป็น 0'),
+    c('m = m - (x+y) right after m = x+y leaves 0.', 'm = m - (x+y) ที่ทำต่อจาก m = x+y ทันทีจะได้ 0'),
+    c('A matrix with a row (or a column) of zeros has determinant 0: look for one before expanding.', 'เมทริกซ์ที่มีแถว (หรือหลัก) เป็นศูนย์ทั้งหมดมีดีเทอร์มิแนนต์เป็น 0 ให้มองหาก่อนเริ่มกระจาย'),
+    c('printf(" %d",m) puts the numbers of a row on one line, and printf("\\n") ends the row.', 'printf(" %d",m) พิมพ์ตัวเลขของแถวเดียวกันต่อกันในบรรทัดเดียว และ printf("\\n") จบแถว'),
+  ],
+  recap: {
+    did: c('You traced a nested loop that prints a 3x3 matrix, then answered two questions about it, checking every number against the computer’s recorded trace.',
+      'ไล่ลูปซ้อนที่พิมพ์เมทริกซ์ขนาด 3 × 3 แล้วตอบคำถามสองข้อเกี่ยวกับเมทริกซ์นั้น โดยตรวจตัวเลขทุกตัวกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
+    changed: c('Line 8 made every number with x+y over 6 a 0, so the first row is all zeros: the determinant is {part1}, and the members add up to {part2}.',
+      'บรรทัด 8 ทำให้ตัวเลขทุกตัวที่ x+y มากกว่า 6 เป็น 0 แถวแรกจึงเป็นศูนย์ทั้งแถว ดีเทอร์มิแนนต์จึงเป็น {part1} และสมาชิกรวมกันได้ {part2}'),
+    bigIdea: c('Trace the printed matrix first, then use what you know about matrices: a row of zeros settles the determinant at once.',
+      'ไล่หาเมทริกซ์ที่พิมพ์ออกมาก่อน แล้วใช้ความรู้เรื่องเมทริกซ์: แถวที่เป็นศูนย์ทั้งแถวบอกค่าดีเทอร์มิแนนต์ได้ทันที'),
+    tryAtHome: c('On paper, change > 6 on line 7 to > 8 and find the new determinant. Ask someone at home to check it with you.',
+      'บนกระดาษ ลองเปลี่ยน > 6 ในบรรทัด 7 เป็น > 8 แล้วหาดีเทอร์มิแนนต์ใหม่ ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+  },
+  notePrompt: c('What did you look for before working out the determinant?', 'ก่อนหาดีเทอร์มิแนนต์ {learner}มองหาอะไรก่อน? ลองจดไว้'),
+  predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
+  narration: {
+    // The only decl step is line 2.
+    decl: c('Line 2: int x,y,m; makes three boxes outside main, so all three start at 0.', 'บรรทัด 2: int x,y,m; สร้างกล่อง 3 กล่องนอก main ทั้งสามจึงเริ่มที่ 0'),
+  },
+  lineNotes: {
+    // Thai notes start with a word: a leading symbol or code would run into the line or the sentence before it.
+    8: c('m was x+y, so this leaves m at 0.', 'ค่า m เท่ากับ x+y อยู่แล้ว บรรทัดนี้จึงทำให้ m เป็น 0'),
+  },
+  // Each is the sum under a misreading, from MSVC 19.51 builds (scratch, not shipped): line 8 never run (every m kept
+  // as x+y) -> 63; y>=0 (a fourth row, 2 3 4) -> 30. Their determinants are 0 or none, and >= 6 for > 6 gives the sum
+  // 9: a single digit the page shows anyway (line 9), so it is checked by the marking test only.
+  forbidden: ['63', '30'],
+  starter: serializeWorksheet(emptyWorksheet(q2Table)),
+  trace: () => import('../traces/posn-2566m-q2.trace.json').then(module => module.default as CompiledTrace),
 };
 
 // ---- Question 3 --------------------------------------------------------------------------------------------------

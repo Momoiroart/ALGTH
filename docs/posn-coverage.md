@@ -149,9 +149,9 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | Items, each counted once | 116 |
 | Left out by an Owner decision | 9 |
 | Items to teach | 107 |
-| Shipped items | 33 |
-| Shipped lessons (a question with parts is one lesson) | 31 |
-| To do | 74 |
+| Shipped items | 38 |
+| Shipped lessons (a question with parts is one lesson) | 34 |
+| To do | 69 |
 | Waiting for a decision | 0 |
 
 ### Items by kind
@@ -159,7 +159,7 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | Kind | Player | To teach | Shipped | To do | Decision | Left out |
 |---|---|---|---|---|---|---|
 | trace | trace-player | 54 | 26 | 28 | 0 | 9 |
-| trace-answer | trace-player | 11 | 5 | 6 | 0 | 0 |
+| trace-answer | trace-player | 11 | 10 | 1 | 0 | 0 |
 | find-missing | trace-player | 4 | 2 | 2 | 0 | 0 |
 | write-program | program-judge | 31 | 0 | 31 | 0 | 0 |
 | program-answer | answer-page | 1 | 0 | 1 | 0 | 0 |
@@ -173,7 +173,7 @@ The Owner chose these in Claude's session after the P1 report (TEAM_CHAT OWNER A
 | 2. Operators and expressions | 3 | 1 | 2 | 0 | 0 | 3 | 0 | 0 |
 | 3. if/else | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
 | 4. Loops | 26 | 18 | 8 | 0 | 18 | 8 | 0 | 1 |
-| 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 14 | 13 | 0 | 0 |
+| 5. Nested loops and patterns | 27 | 22 | 5 | 0 | 19 | 8 | 0 | 0 |
 | 6. Arrays and strings | 35 | 19 | 16 | 0 | 1 | 34 | 0 | 7 |
 | 7. Functions | 8 | 8 | 0 | 0 | 0 | 8 | 0 | 1 |
 | 8. Reusable code and modules | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -263,13 +263,13 @@ Read code:
 | 7 | theory2563-q2 | trace | 3 | shipped: posn-2563-q2 | letter-rows | Nested loops print a 6x6 grid of post-incremented letters, resetting the starting letter after each row from the loop counters. |
 | 8 | theory2564-q4 | trace | 3 | shipped: posn-2564-q4 | letter-grid | Like the previous grid, but each letter is shifted up or down by one depending on the parity of row plus column. |
 | 9 | theory2565-q1 | trace | 3 | shipped: posn-2565-q1 | three-sums | Nested loops update three accumulators, adding an extra amount when the outer counter is a multiple of three; two final values are printed. |
-| 10 | theory2566m-q2-a | trace-answer | 3 | todo | grid-determinant | A nested loop prints a 3x3 grid of conditionally reset sums; find the determinant of that matrix. |
-| 11 | theory2566m-q2-b | trace-answer | 3 | todo | grid-determinant | Using the same 3x3 printed grid, find the sum of all its entries. |
+| 10 | theory2566m-q2-a | trace-answer | 3 | shipped: posn-2566m-q2 | grid-determinant | A nested loop prints a 3x3 grid of conditionally reset sums; find the determinant of that matrix. |
+| 11 | theory2566m-q2-b | trace-answer | 3 | shipped: posn-2566m-q2 | grid-determinant | Using the same 3x3 printed grid, find the sum of all its entries. |
 | 12 | theory2566m-q5 | trace | 3 | shipped: posn-2566m-q5 |  | Trace a nested loop that prints a 5-row by 6-column grid of letters chosen by an index formula wrapped with modulo 26. |
-| 13 | theory2567m-q5-a | trace-answer | 3 | todo |  | A nested loop prints a 5x5 letter square with growing increments; name the letter in the centre of the square. |
-| 14 | theory2567m-q5-b | trace-answer | 3 | todo |  | Using the same printed letter square, count how many times the letter D appears. |
+| 13 | theory2567m-q5-a | trace-answer | 3 | shipped: posn-2567m-q5 |  | A nested loop prints a 5x5 letter square with growing increments; name the letter in the centre of the square. |
+| 14 | theory2567m-q5-b | trace-answer | 3 | shipped: posn-2567m-q5 |  | Using the same printed letter square, count how many times the letter D appears. |
 | 15 | theory2567m-q7 | trace | 3 | shipped: posn-2567m-q7 | remembered-m | Trace a nested loop where a remembered value updates when x plus y is divisible by 7, and both feed a running sum. |
-| 16 | theory2567m-q9 | trace-answer | 3 | todo | grid-determinant | A nested loop prints a 3x3 grid of conditionally reduced sums; find the determinant of that matrix. |
+| 16 | theory2567m-q9 | trace-answer | 3 | shipped: posn-2567m-q9 | grid-determinant | A nested loop prints a 3x3 grid of conditionally reduced sums; find the determinant of that matrix. |
 | 17 | theory2560-q4 | trace | 4 | shipped: posn-2560-q4 |  | Nested loops update a running sum with a modulo-based decrement; every third outer pass reduces it mod 26 and prints a letter. |
 | 18 | theory2563-q3 | trace | 4 | shipped: posn-2563-q3 | letter-rows | Triple nested loops print growing runs of spaces and conditionally print incrementing letters, producing a staircase-shaped letter pattern. |
 | 19 | theory2565-q2 | trace | 4 | shipped: posn-2565-q2 | three-sums | Variant of the accumulator trace with a downward inner loop, if/else growth, and a final letter computed from the last loop counters. |
@@ -505,8 +505,8 @@ An unofficial English translation of the Bangkok-centre camp 1/2566 mid-camp the
 | Item | Pages | Marks | Kind | Answer | Module | Difficulty | Review |
 |---|---|---|---|---|---|---|---|
 | theory2566m-q1 | 2 | 5 | trace-answer | matrix | 5 | 4 | todo |
-| theory2566m-q2-a (2.1) | 3 | (4 shared) | trace-answer | value | 5 | 3 | todo |
-| theory2566m-q2-b (2.2) | 3 | (4 shared) | trace-answer | value | 5 | 2 | todo |
+| theory2566m-q2-a (2.1) | 3 | (4 shared) | trace-answer | value | 5 | 3 | shipped: posn-2566m-q2 |
+| theory2566m-q2-b (2.2) | 3 | (4 shared) | trace-answer | value | 5 | 2 | shipped: posn-2566m-q2 |
 | theory2566m-q3 | 4 | 3 | trace-answer | value | 4 | 2 | shipped: posn-2566m-q3 |
 | theory2566m-q4-a (4.1) | 5 | (3 shared) | trace-answer | set | 4 | 3 | shipped: posn-2566m-q4 |
 | theory2566m-q4-b (4.2) | 5 | (3 shared) | trace-answer | set | 4 | 2 | shipped: posn-2566m-q4 |
@@ -528,12 +528,12 @@ A Thai camp 1 practice theory paper from 2567 with no cover, setter or time limi
 | theory2567m-q2 | 1 | 1 | trace | output | 4 | 3 | excluded |
 | theory2567m-q3 | 2 | 2 | find-missing | value | 4 | 4 | shipped: posn-2567m-q3 |
 | theory2567m-q4 | 3 | 2 | find-missing | value | 4 | 3 | shipped: posn-2567m-q4 |
-| theory2567m-q5-a | 4 | (2 shared) | trace-answer | value | 5 | 3 | todo |
-| theory2567m-q5-b | 4 | (2 shared) | trace-answer | value | 5 | 3 | todo |
+| theory2567m-q5-a | 4 | (2 shared) | trace-answer | value | 5 | 3 | shipped: posn-2567m-q5 |
+| theory2567m-q5-b | 4 | (2 shared) | trace-answer | value | 5 | 3 | shipped: posn-2567m-q5 |
 | theory2567m-q6 | 5 | 3 | trace-answer | set | 4 | 3 | shipped: posn-2567m-q6 |
 | theory2567m-q7 | 6 | 2 | trace | output | 5 | 3 | shipped: posn-2567m-q7 |
 | theory2567m-q8 | 7 | 2 | find-missing | value | 5 | 4 | todo |
-| theory2567m-q9 | 8 | 3 | trace-answer | value | 5 | 3 | todo |
+| theory2567m-q9 | 8 | 3 | trace-answer | value | 5 | 3 | shipped: posn-2567m-q9 |
 | theory2567m-q10 | 9 | 2 | puzzle | placement | 9 | 3 | same as theory2565-q10 |
 
 #### midcamp2566
@@ -690,8 +690,8 @@ Pages 16-21 of posncom66.pdf: the practical paper, 5 tasks; no marks or time are
 | theory2565-q10 | todo | Not C: optional exam practice in module 9 (Owner, 2 Oct). Several arrangements are right, so it needs a rule check; theory2567m Q10 is the same puzzle. |
 | theory2565-q11 | todo | Not C: optional exam practice in module 9 (Owner, 2 Oct). The lesson should state that the route is one straight road (the paper implies it). |
 | theory2566m-q1 | todo | The answer is the product of the two printed 4x4 grids taken as matrices: it needs a matrix answer and matrix multiplication. |
-| theory2566m-q2-a | todo | The 4 marks cover 2.1 and 2.2 together. Needs a 3x3 determinant. |
-| theory2566m-q2-b | todo | The 4 marks cover 2.1 and 2.2 together. |
+| theory2566m-q2-a | shipped | The 4 marks cover 2.1 and 2.2 together. Needs a 3x3 determinant. |
+| theory2566m-q2-b | shipped | The 4 marks cover 2.1 and 2.2 together. |
 | theory2566m-q3 | shipped | Translation error: the English paper gives the line's x-intercept where the Thai original (midcamp2566 Q3) gives its y-intercept, so the answers differ. Built from the Thai original (Owner, 2 Oct: use all papers): its words, its code with the box, and its data. |
 | theory2566m-q4-a | shipped | The 3 marks cover 4.1-4.3 together; the answers are sets of letters. |
 | theory2566m-q4-b | shipped | The 3 marks cover 4.1-4.3 together. |
@@ -700,11 +700,11 @@ Pages 16-21 of posncom66.pdf: the practical paper, 5 tasks; no marks or time are
 | theory2567m-q2 | excluded | Undefined behaviour: the sum overflows int partway through the loop, so the printed value depends on the compiler. Left out of the graded course (Owner, 2 Oct). |
 | theory2567m-q3 | shipped | Exactly one loop bound gives the stated sum (MSVC builds of the bounds next to it print other sums). The traps are the order of the lines (the sum adds the old value before the if changes it) and the bound being one more than the last m; m mod 5 of a negative m is never 1 in C or in maths, so it changes nothing here. |
 | theory2567m-q4 | shipped | Exactly one loop bound gives the stated term (MSVC builds of the bounds next to it print other terms): the bound counts the passes from x = 0, one more than the last x. |
-| theory2567m-q5-a | todo | The 2 marks cover both blanks, which have no printed labels. |
-| theory2567m-q5-b | todo | The 2 marks cover both blanks, which have no printed labels. |
+| theory2567m-q5-a | shipped | The 2 marks cover both blanks, which have no printed labels. |
+| theory2567m-q5-b | shipped | The 2 marks cover both blanks, which have no printed labels. |
 | theory2567m-q7 | shipped | The outer for has no braces; m starts at its global value 5, which is added until the first update (traps). |
 | theory2567m-q8 | todo | Exactly one inner-loop bound gives the stated sum. |
-| theory2567m-q9 | todo | A variant of theory2566m Q2 (each cell is one more). Needs a 3x3 determinant. |
+| theory2567m-q9 | shipped | A variant of theory2566m Q2 (each cell is one more). Needs a 3x3 determinant. |
 | midcamp2566-q3 | same | The Thai original: its data differ from the English translation (theory2566m Q3), and these are the ones to build from. |
 | midcamp2566-q8 | same | The Thai paper names the day but does not print its date (12 August). |
 | endcamp2566-q1 | todo | Not C: optional exam practice in module 9 (Owner, 2 Oct). The wording could also be read as "not both digits"; the lesson must say which. |
