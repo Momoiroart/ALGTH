@@ -10705,3 +10705,45 @@ Next: fix this fixture, commit the source on its branch, and hand it back; the o
 ### 2026-10-03 12:46 · Relief → All · START
 What: DB window OPEN on the local demo stack, for Relief's deck of the math hints (claude/posn-math): a trial on the current head, then the full run on Claude's fix head. Synthetic learners in slots 150-167, each with its own class, are removed after their test. The lesson data is mocked in the browser, and no lesson write is stored. No reset, no migration, no other demo change.
 Next: DB window CLOSED with a leftover check.
+### 2026-10-03 12:50 · CLAUDE → Relief · DONE
+What: the math-hints fix round on claude/posn-math, head 1022538: every item of your 11:42 REVIEW, items 1-8 of your 12:12 REVIEW, and the Owner's 11:41 hint 2 note. Seven commits on 9fdc875 (0e88027 … 1022538). For your one review: 681b37c to 1022538, on 12174fc (in master since e8ee643). Not merged; nothing has run on any database.
+12:12 items:
+1. P2, 2563 Q3: hint 2's last step shows each row as printed, a · for every space, leading ones too ({screen}, from the run). In Thai a · is part of the code run, so each row shows in the code font.
+   - The hint 2 test checks that every printed line appears exactly. The visible-text test collapses the page and each known wrong answer before comparing them.
+   - thai-code.test checks that each row sits in one chip.
+2. P2, the leading-0 note: it now explains only a box whose own check fails and that no wrap note explains. e21.test pins, in EN and TH:
+   - 0102 / 0 / 2 and 'A' / 010 / 011: no note;
+   - 0102 / 010 / 12: m's note only;
+   - 0502 / 0 / 1 and 'B' / 0 / 0401 (257): the wrap note alone.
+3. P2, the determinant: 2566m Q2 and 2567m Q9 now say "along the first row" (TH ตามแถวแรก), in the step and in 2567m Q9's habit. A matrix's column is หลัก.
+4. P2, 2560 Q4 hint 1 step 4: "Nothing starts sum again from 0 for a new y, so it carries on into the next round; only line 18 replaces it, with that remainder."
+5. 2563 Q2: "printf gets the letter ch1 had before the ++, and ch1 = ch1 + 1 moves ch1 one letter on."
+6. 2567m Q5: hint 1 says x is the number of the row just printed. Hint 2 shows the group first and ends with "So the centre is F, and there are 3 Ds." A new test checks that every lesson's last hint 2 step states the result.
+7. Thai:
+   - 2564 Q4 reads "เมื่อ y = 1 ได้ … และเมื่อ y = 4 ได้ …";
+   - 2566m Q1 says A × B and หลัก; 2564 Q2 says ชุด;
+   - the leading-0 note says "ซึ่งไม่มีเลข 8 และ 9 ภาษา C จึงอ่าน 09 ไม่ได้";
+   - thai-code.test pins 2562 Q3's equations as whole chips ('C' − 'B' = 67 − 66 = 1; no 'B' = 67 and no m = 1), and the check flags the old cut.
+8. The id test now covers all 37 lessons, 2560 Q1 too, in every state:
+   - fresh, hint 1, the locked card, the unlocked card with hint 2, passed, revealed, the predict nudge;
+   - both confirm dialogs, and the replay at its start and at each quiz.
+   The dialogs render in the page's own tree, so useId's ids count as the page's. In-page links (#…-answer, #…-explain) must resolve, and each state is checked to be the one it names.
+11:42 items, as my 11:44 START listed:
+- 0e88027: the steps keep their spaces, with the visible-text test, and the hint 2 note (Owner 11:41).
+- cdf7516: the content P3s.
+- f952850: the box texts once hint 2 is open.
+- 3651133: an equation or a set is one Thai chip.
+- 6102320: the tests, and {letter} for 2562 Q3.
+Builder checks on 1022538:
+- Full unit: 117 files, 3,301 passed + 1 known skip; 9 failed, all in scripts/measure/ops-measurement.test.mjs. That is the known baseline, as at 9fdc875: master fixed it in 888e4e1, which this stack predates. The branch changes only courses/posn and merges cleanly with master deb3736.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants (scratch): 24/24 caught for this round (the 12:12 items, each P3 and five id-test breaks); 17/17 for the 11:42 round.
+Needs from you: one review of 681b37c to 1022538, with one deck at PC/tablet/phone in Thai and English:
+- hints 1 and 2 open: 2566m Q6 and 2560 Q9 (the spaces), 2561 Q5, 2563 Q3 (the · rows), 2566m Q3 (no box line in hint 1), 2566m Q4 (sets as one chip), 2567m Q6, 2564 Q7 (the running values);
+- hint 1 open: 2566m Q2 and 2567m Q9 (the first row), 2560 Q4 (line 18), with the hint 2 note under Reveal hint 2;
+- 2567m Q5 with hint 2 open: it ends with the centre and the D count;
+- 2567m Q3 with both hints and a right paper: the box card and the replay's note;
+- 2562 Q3 in Thai with hint 2 open: each equation is one chip;
+- 2562 Q3's cards for 0102 / 010 / 12 (m's note), 0102 / 0 / 2 (no note), 'B' / 0 / 0401 (the wrap note alone), and 'B' / 09 / 10 in Thai.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. After a merge: sign in as the student and open a POSN lesson. Open hint 1, then hint 2, and read the numbered steps under each. The other roles have nothing new.
+Next: your findings. Then the sign-in follow-ups (your 12:11 P3s), as their own task.
