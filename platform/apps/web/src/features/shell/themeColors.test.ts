@@ -1,6 +1,6 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { contrast, themeColors } from './themeColors';
+import { contrast, themeColors, themePresets } from './themeColors';
 
 const picks = ['#663bc4', '#7652c8', '#147d92', '#ca506d', '#397c54', '#d78326', '#f7c948', '#ffd66b', '#f59ac1', '#ffffff', '#000000', '#00ffff', '#8fd0c5'];
 // Plus a coarse sweep of the whole colour cube.
@@ -26,31 +26,163 @@ describe('theme primary colour always reaches AA', () => {
   });
 });
 
-// Every control's focus ring is the theme's primary (app.css, pinned in LoadFailed.test; Relief's 3 Oct 12:11 P3 #4), so
-// it keeps 3:1 or more (WCAG 1.4.11) wherever a control sits: the page, the surface (top bar, cards, dialogs) and the soft
-// tint above, and the warm ends of the soft-to-surface gradients on the home and family cards. No control sits on a full
-// primary fill: those are the controls themselves, whose ring is drawn 4px outside them, or decorations.
-describe('the focus ring in the theme’s primary', () => {
-  // The gradients' other colours, read from the app's stylesheets. A light rule's colours count in dark mode too, unless
-  // a :root[data-theme=dark] rule replaces that rule.
-  const src = new URL('../../', import.meta.url); const DARK = ':root[data-theme=dark] ';
-  const gradients = readdirSync(src, { recursive: true }).map(file => String(file).replace(/\\/g, '/')).filter(file => file.endsWith('.css'))
-    .flatMap(file => [...readFileSync(new URL(file, src), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}@;]+)\{([^{}]*)\}/g)])
-    .map(match => ({ selector: match[1].trim(), body: match[2] })).filter(({ body }) => /gradient\([^;]*var\(--color-primary-soft\)/.test(body));
-  const replaced = new Set(gradients.filter(({ selector }) => selector.startsWith(DARK)).map(({ selector }) => selector.slice(DARK.length)));
-  const ends = { light: new Set<string>(), dark: new Set<string>() };
-  for (const { selector, body } of gradients) for (const colour of body.match(/#[0-9a-f]{6}\b/gi) ?? []) {
-    if (selector.startsWith(DARK)) ends.dark.add(colour);
-    else { ends.light.add(colour); if (!replaced.has(selector)) ends.dark.add(colour); }
+// Every rule of every stylesheet a page can load (.css or .pcss, comments dropped, paths from platform/): the app's, the
+// shared tokens on every page and the courses' sheets, which stay once a lesson has loaded them.
+const platform = new URL('../../../../../', import.meta.url);
+const roots = ['apps/web/src/', ...['packages', 'courses'].flatMap(group => readdirSync(new URL(`${group}/`, platform), { withFileTypes: true })
+  .filter(entry => entry.isDirectory() && existsSync(new URL(`${group}/${entry.name}/src/`, platform))).map(entry => `${group}/${entry.name}/src/`))];
+const rules = roots.flatMap(root => readdirSync(new URL(root, platform), { recursive: true }).map(file => root + String(file).replace(/\\/g, '/'))).filter(file => /\.p?css$/.test(file))
+  .flatMap(file => [...readFileSync(new URL(file, platform), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}@;]+)\{([^{}]*)\}/g)]
+    .map(match => ({ file, selector: match[1].trim().replace(/\s+/g, ' '), body: match[2] })));
+/** A rule's declarations: each name in lower case, each value trimmed. */
+const declarations = (body: string) => body.split(';').map(part => part.split(':')).filter(([name]) => name.trim()).map(([name, ...rest]) => [name.trim().toLowerCase(), rest.join(':').trim()] as const);
+const value = (file: string, selector: string, property: string) => rules.filter(rule => rule.file === file && rule.selector === selector)
+  .flatMap(({ body }) => declarations(body)).filter(([name]) => name === property).at(-1)?.[1] ?? '';
+/** The padding each side ends with, the shorthand and its longhands read in order, as the cascade reads them (Relief's
+ * 3 Oct 16:54 P3 #11). Left to right: inline-start is the left. */
+const padding = (file: string, selector: string) => {
+  const sides = { top: 0, right: 0, bottom: 0, left: 0 };
+  const LONG: Record<string, (keyof typeof sides)[]> = {
+    'padding-top': ['top'], 'padding-right': ['right'], 'padding-bottom': ['bottom'], 'padding-left': ['left'], 'padding-block-start': ['top'],
+    'padding-block-end': ['bottom'], 'padding-inline-start': ['left'], 'padding-inline-end': ['right'],
+  };
+  for (const [name, text] of rules.filter(rule => rule.file === file && rule.selector === selector).flatMap(({ body }) => declarations(body))) {
+    const v = text.split(/\s+/).map(part => parseFloat(part) || 0);
+    if (name === 'padding') [sides.top, sides.right, sides.bottom, sides.left] = [v[0], v[1] ?? v[0], v[2] ?? v[0], v[3] ?? v[1] ?? v[0]];
+    else if (name === 'padding-block') [sides.top, sides.bottom] = [v[0], v[1] ?? v[0]];
+    else if (name === 'padding-inline') [sides.left, sides.right] = [v[0], v[1] ?? v[0]];
+    else for (const side of LONG[name] ?? []) sides[side] = v[0];
   }
-  test('the gradients’ warm ends, read from the stylesheets', () => {
+  return sides;
+};
+
+// Every control's focus ring is the theme's primary (Relief's 3 Oct 12:11 P3 #4), so it keeps 3:1 or more (WCAG 1.4.11)
+// wherever a control sits: the page, the surface (top bar, cards, dialogs) and the soft tint above, and every gradient
+// behind a control. No control sits on a full primary fill: those are the controls themselves, whose ring is drawn 4px
+// outside them, or decorations.
+describe('the focus ring in the theme’s primary', () => {
+  test('app.css draws the ring of every button, link and select in the primary: all three parts (Relief’s 3 Oct 13:38 P3 #3)', () => {
+    const ring = rules.filter(({ file, selector }) => file === 'apps/web/src/app.css' && selector.includes(':focus-visible'));
+    expect(ring.map(({ selector }) => selector)).toEqual(['button:focus-visible, a:focus-visible, select:focus-visible']);
+    expect(declarations(ring[0].body)).toEqual([['outline', '3px solid var(--color-primary, #663bc4)']]);
+  });
+  test('every ring colour in every sheet is the primary, but for a few kept on purpose (Relief’s 3 Oct 13:38 P3 #3)', () => {
+    // A ring's colour: an outline-color, or an outline's value without its width and style.
+    const style = /^(?:\d|thin$|medium$|thick$|solid$|dashed$|dotted$|double$|groove$|ridge$|inset$|outset$|hidden$|auto$)/i;
+    const kept = rules.flatMap(({ file, selector, body }) => declarations(body).filter(([name]) => name === 'outline' || name === 'outline-color')
+      .map(([name, text]) => [`${file}: ${selector}`, name === 'outline-color' ? text : text.split(/\s+(?![^(]*\))/).filter(token => !style.test(token)).join(' ')] as const))
+      // The primary itself, by its full name: --color-primary-soft is no ring colour (1:1 on the soft tint; Relief's 16:54 P2).
+      .filter(([, colour]) => !/^var\(--color-primary\s*[,)]/.test(colour)).map(([where, colour]) => `${where} → ${colour}`);
+    expect(kept.sort()).toEqual([
+      // Focus targets of the skip link and the page heading, not controls.
+      'apps/web/src/app.css: main → none',
+      'apps/web/src/features/shell/platform-shell.css: .app-content:focus → none',
+      // The sign-in scene: a white ring inside a purple band (box-shadow). By night the white one carries it; by day, on
+      // the light sky, the purple one does (the white is 1.12-1.34:1 there).
+      'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible → #fff',
+      // Parents' tiles and two staff views, which always show the light default theme.
+      'apps/web/src/features/family/family.css: .family-page button.family-tile:focus-visible → var(--tile-ink)',
+      'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role="alert"]:focus-visible → var(--accent)',
+      'apps/web/src/features/operations/reports.css: .report-review-context a:focus-visible → currentColor',
+    ].sort());
+  });
+  // The colours of every background gradient, from every sheet. A light rule's colours count in dark mode too, unless a
+  // :root[data-theme=dark] rule replaces it. The theme's own colours (the surface, the soft tint, the page) are checked
+  // above. A fill that is no backdrop is named: the custom colour's swatch, the XP bar, the staff pay bars, and the POSN
+  // code view's own scroll shadows (a focusable list whose ring is drawn outside it). Any other colour must be one the
+  // reader converts (#abc to #aabbccdd, rgb(), white, black), or the test fails: hsl(), a named colour, currentColor,
+  // color-mix() (Relief's 3 Oct 16:54 P3 #2).
+  const DARK = ':root[data-theme=dark] ';
+  const FILLS = ['.theme-custom-swatch', '.xp-bar span', ".pay-visual [data-kind='waiting'], .pay-visual [data-kind='submitted']", ".pay-visual [data-kind='rejected']", ".pay-visual [data-kind='cancelled-history']", '.trace-code-lines'];
+  const gradients = rules.filter(({ body }) => declarations(body).some(([name, text]) => /^background(?:-image)?$/.test(name) && /gradient\(/.test(text)));
+  const replaced = new Set(gradients.filter(({ selector }) => selector.startsWith(DARK)).map(({ selector }) => selector.slice(DARK.length)));
+  /** #abc, #abcd, #aabbcc, #aabbccdd, rgb() and rgba() as #aabbcc (the alpha left out), white and black too. */
+  const hex = (colour: string) => {
+    const short = /^#([0-9a-f]{3,4})$/i.exec(colour); if (short) return `#${[...short[1].slice(0, 3)].map(digit => digit + digit).join('')}`.toLowerCase();
+    if (/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(colour)) return colour.slice(0, 7).toLowerCase();
+    const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(colour); if (rgb) return `#${rgb.slice(1, 4).map(part => Number(part).toString(16).padStart(2, '0')).join('')}`;
+    return ({ white: '#ffffff', black: '#000000' } as Record<string, string>)[colour.toLowerCase()] ?? null;
+  };
+  /** A background value's parts: split at spaces, commas and slashes outside brackets, a gradient's own parts read alike. */
+  const parts = (text: string): string[] => {
+    const out: string[] = []; let depth = 0; let token = '';
+    for (const char of text.replace(/!important\s*$/i, '')) {
+      if (char === '(') depth++; else if (char === ')') depth--;
+      if (depth === 0 && /[\s,/]/.test(char)) { if (token) out.push(token); token = ''; } else token += char;
+    }
+    if (token) out.push(token);
+    return out.flatMap(part => { const gradient = /^(?:repeating-)?(?:linear|radial|conic)-gradient\(([\s\S]*)\)$/i.exec(part); return gradient ? parts(gradient[1]) : [part]; });
+  };
+  /** A gradient's words that are no colour: directions, shapes, positions, sizes, repeats, boxes, lengths and angles, and
+   * transparent, which shows what lies behind it. */
+  const SYNTAX = /^(?:to|left|right|top|bottom|center|circle|ellipse|at|closest-side|closest-corner|farthest-side|farthest-corner|in|srgb|no-repeat|repeat|repeat-x|repeat-y|space|round|local|scroll|fixed|padding-box|border-box|content-box|cover|contain|auto|transparent|none|-?[\d.]+(?:%|px|em|rem|deg|turn|rad|grad|vw|vh|ch)?)$/i;
+  const THEME = /^var\(--color-(?:surface|primary-soft|background)\s*(?:,[^)]*)?\)$/;
+  const ends = { light: new Set<string>(), dark: new Set<string>() }; const unknown: string[] = [];
+  for (const { file, selector, body } of gradients) {
+    if (FILLS.includes(selector)) continue;
+    for (const [name, text] of declarations(body)) if (/^background(?:-image|-color)?$/.test(name)) for (const part of parts(text)) {
+      if (SYNTAX.test(part) || THEME.test(part)) continue;
+      const six = hex(part);
+      if (!six) { unknown.push(`${file}: ${selector} ${part}`); continue; }
+      if (selector.startsWith(DARK)) ends.dark.add(six); else { ends.light.add(six); if (!replaced.has(selector)) ends.dark.add(six); }
+    }
+  }
+  test('the backdrop gradients’ colours, read from every sheet in any form (Relief’s 3 Oct 13:38 P3 #3)', () => {
     expect([[...ends.light], [...ends.dark]]).toEqual([['#fff4d6'], ['#3a2f14']]);
+    expect(unknown).toEqual([]);
+    expect(gradients.filter(({ selector }) => FILLS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(FILLS));
   });
   for (const dark of [false, true]) {
     test(`${dark ? 'dark' : 'light'} mode: 3:1 or more on those ends, ${picks.length} colours`, () => {
       for (const color of picks) for (const end of ends[dark ? 'dark' : 'light']) expect(contrast(themeColors(color, dark).primary, end), `${color} on ${end}`).toBeGreaterThanOrEqual(3);
     });
   }
+  test('the Luau player: the symbol strip and the pressed buttons take the soft tint, and the strip has room for the ring (Relief’s 3 Oct 13:38 P3 #4)', () => {
+    const luau = 'courses/luau/src/playground.css';
+    // Their fixed light colours put the dark theme's ring at 2.1-2.2:1; the soft tint keeps it 4.5:1 or more.
+    expect(value(luau, '.luau-code-pane .code-keys', 'background')).toBe('var(--color-primary-soft,#eee8fa)');
+    expect([value(luau, '.luau-playground button[aria-pressed=true]', 'background'), value(luau, '.luau-playground button[aria-pressed=true]', 'color')])
+      .toEqual(['var(--color-primary-soft,#ede5fc)', 'var(--color-primary,#5830a8)']);
+    // The ring is drawn 4px out and 3px wide, inside the strip's scroll box and Run's box: every side, the shorthand and
+    // its longhands read in order (Relief's 3 Oct 13:38 P3 #4, 16:54 P3s #3 and #11).
+    for (const box of ['.luau-code-pane .code-keys', '.luau-editor-actions']) expect(Math.min(...Object.values(padding(luau, box))), box).toBeGreaterThanOrEqual(7);
+    // A focused key or part is lifted over its neighbours, which were painted over one side of its ring (the keys are 4px
+    // apart, the parts touch). Not the phone's Run button, which is position:fixed.
+    const lifted = '.luau-code-pane .code-keys button:focus-visible,.luau-world-pane button:focus-visible';
+    expect([value(luau, lifted, 'position'), value(luau, lifted, 'z-index')]).toEqual(['relative', '1']);
+  });
+  test('the Luau answer box, the robotics guide’s code and Luau’s Run buttons follow the theme (Relief’s 3 Oct 16:54 P3s #4 and #5)', () => {
+    // A light fill under the dark theme's light ink was 1.01:1; the soft tint keeps the ink readable in both modes.
+    expect(value('courses/luau/src/playground.css', '.luau-guide-pane pre', 'background')).toBe('var(--color-primary-soft,#f3eff9)');
+    expect(value('courses/robotics/src/course.css', '.robot-course-guide pre', 'background')).toBe('var(--color-primary-soft,#f1edf8)');
+    // The Run buttons were the fixed purple in every theme.
+    const luau = 'courses/luau/src/playground.css';
+    expect([value(luau, '.luau-editor-actions>button:first-child', 'background'), value(luau, '.luau-editor-actions>button:first-child', 'color')]).toEqual(['var(--color-primary,#663bc4)', 'var(--color-on-primary,#fff)']);
+    expect([value(luau, '.luau-mobile-run', 'background'), value(luau, '.luau-mobile-run', 'color')]).toEqual(['var(--color-primary,#663bc4)!important', 'var(--color-on-primary,#fff)!important']);
+    // Ink on the soft tint, light and dark, for the presets.
+    for (const color of themePresets.map(preset => preset.color)) for (const dark of [false, true]) expect(contrast(dark ? '#ecf0fb' : '#25334b', themeColors(color, dark).soft), `${color} ${dark}`).toBeGreaterThanOrEqual(4.5);
+  });
+  test('the skip link takes the theme’s surface and ink: white with the dark theme’s ink was 1.14:1 (Relief’s 3 Oct 13:38 P3 #5)', () => {
+    expect([value('apps/web/src/app.css', '.skip-link', 'background'), value('apps/web/src/app.css', '.skip-link', 'color')]).toEqual(['var(--color-surface, #fff)', 'var(--color-ink, #25334b)']);
+    expect(Math.round(contrast('#ecf0fb', '#ffffff') * 100) / 100).toBe(1.14);
+  });
+  test('a pressed colour swatch shows its choice with a shadow, so its focus ring shows, clear of it (Relief’s 3 Oct 13:38 P3 #5)', () => {
+    const student = 'apps/web/src/features/student/student.css';
+    // An outline there (0,2,1) beat the focus ring (0,1,1).
+    expect(value(student, '.color-choices button[aria-pressed=true]', 'outline')).toBe('');
+    expect(value(student, '.color-choices button[aria-pressed=true]', 'box-shadow')).toBe('0 0 0 3px var(--color-surface),0 0 0 6px var(--color-ink)');
+    // The shadow reaches 6px out; the ring starts at 8px, and the focused swatch is lifted over a pressed neighbour's
+    // shadow, which was painted over a piece of its ring (Relief's 3 Oct 16:54 P3 #9).
+    expect(['outline-offset', 'position', 'z-index'].map(property => value(student, '.color-choices button:focus-visible', property))).toEqual(['8px', 'relative', '1']);
+  });
+  test('the Home ticker clips in its window only, so the Pause button keeps its whole ring (Relief’s 3 Oct 13:38 P3 #5)', () => {
+    const student = 'apps/web/src/features/student/student.css';
+    // Nothing on the ticker itself clips: no overflow (or its longhands), paint containment or clip (Relief's 16:54 P3 #11).
+    const clips = rules.filter(({ file, selector }) => file === student && selector === '.ticker').flatMap(({ body }) => declarations(body))
+      .filter(([name, text]) => (/^overflow(?:-x|-y|-block|-inline)?$/.test(name) && text !== 'visible') || (name === 'contain' && /paint|strict|content/.test(text)) || /^clip(?:-path)?$/.test(name));
+    expect(clips).toEqual([]);
+    expect(value(student, '.ticker-window', 'overflow')).toBe('hidden');
+  });
   test('the fixed purple it replaces fell below 3:1 in dark: 2.44:1 on the page, 2.09:1 on the top bar', () => {
     expect([contrast('#663bc4', '#151b2b'), contrast('#663bc4', '#20283b')].map(value => Math.round(value * 100) / 100)).toEqual([2.44, 2.09]);
   });
