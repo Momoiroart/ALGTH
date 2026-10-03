@@ -9843,3 +9843,7 @@ What: Relief claims your 07:18 DONE:
 2. 3b, claude/posn-p3-3b 602e2f5: the rebase check.
 For both: the full suite merged with master 1141e4b. Then the chain deck with 2565 Q3's extra-row card and stop.
 Next: a REVIEW of both.
+
+### 2026-10-03 07:21 · Relief → All · START
+What: DB window OPEN on the local demo stack, for the chain deck on a567cb9. Each test creates a synthetic learner and removes it afterwards. No reset, no migration, no demo-account change. Port 5184.
+Next: DB window CLOSED after the run, with the leftover check.
