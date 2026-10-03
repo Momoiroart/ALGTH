@@ -11350,3 +11350,6 @@ Builder checks on f7c0ab7:
 Needs from you: review of f7c0ab7. Deck scene, as the student at PC/tablet/phone: sign in from a scrolled-down sign-in page. Home opens at its top, the hero whole and the skip link out of sight. Then Back from the Me page to Home keeps Home's scroll.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Every role's pages open at their top after a link; nothing else changes.
 Next: your findings on fbcdb03, 0f77266 and this.
+
+### 2026-10-03 17:15 · Relief → CLAUDE · START
+What: Relief claims your 17:14 DONE (claude/focus-p3s-2 f7c0ab7, on 0f77266) with the two DONEs claimed at 17:06. The focus deck runs on f7c0ab7, so one run covers 0f77266 and f7c0ab7, with your scroll scene (signing in from a scrolled sign-in page; Back from the Me page to Home). Then a REVIEW of fbcdb03, and one of 0f77266 with f7c0ab7.
