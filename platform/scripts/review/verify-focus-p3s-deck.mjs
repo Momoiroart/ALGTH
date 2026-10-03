@@ -64,8 +64,8 @@ assert(outsideMaster.every(path => path.startsWith('platform/tests/') || path.st
 
 // The pictures: every step in Thai and English at all three sizes, viewport images only.
 const steps = ['01-purple-dark-signin', '02-purple-dark-skip', '03-purple-dark-ticker', '04-purple-dark-back', '05-purple-dark-swatch', '06-purple-dark-neighbour', '07-purple-dark-strip',
-  '08-purple-dark-run', '09-purple-dark-part', '10-purple-dark-answer', '11-ocean-dark-strip', '12-ocean-dark-run', '13-ocean-dark-part', '14-forest-light-swatch', '15-forest-light-strip',
-  '16-forest-light-run'];
+  '08-purple-dark-eighth', '09-purple-dark-run', '10-purple-dark-part', '11-purple-dark-answer', '12-ocean-dark-strip', '13-ocean-dark-run', '14-ocean-dark-part', '15-forest-light-swatch',
+  '16-forest-light-strip', '17-forest-light-run'];
 const sizes = { desktop: [1440, 900], tablet: [834, 1112], phone: [390, 844] };
 const lines = async name => { await plainFile(join(packDir, name)); return (await readFile(join(packDir, name), 'utf8')).split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line)); };
 const manifest = await lines('manifest.jsonl');
@@ -101,7 +101,8 @@ for (const project of Object.keys(sizes)) for (const locale of ['th', 'en']) {
   for (const key of ['purple-dark', 'ocean-dark', 'forest-light']) {
     const theme = mine.find(record => record.step === key);
     assert(theme, `${project} ${locale} ${key}: focus evidence`);
-    assert.deepEqual(Object.keys(theme.controls).sort(), [...controlsExpected].sort(), `${project} ${locale} ${key}: the seven controls measured`);
+    // Each theme also measures the eighth strip key as Tab reaches it (pictured in the first theme).
+    assert.deepEqual(Object.keys(theme.controls).sort(), [...controlsExpected, 'eighth'].sort(), `${project} ${locale} ${key}: the seven controls and the eighth strip key measured`);
     for (const [name, control] of Object.entries(theme.controls)) {
       assert.equal(control.ring, rgbOf(theme.primary), `${project} ${locale} ${key} ${name}: the ring takes the theme's primary`);
       assert(control.lowest >= 3, `${project} ${locale} ${key} ${name}: 3:1 or more on what is under it`);
@@ -121,15 +122,16 @@ for (const project of Object.keys(sizes)) for (const locale of ['th', 'en']) {
       assert(scroll.homeScroll > 0 && scroll.meAfterLink === 0 && scroll.homeAfterBack === scroll.homeScroll, `${project} ${locale}: the Me page opens at its top; Back keeps Home's scroll`);
     }
     // Tab along the strip's keys and the World pane's parts: every one shows its whole ring.
-    for (const row of ['strip', 'parts']) {
+    // Every key and part shows its whole ring and the page stays still; on the phone, the strip at 375 px too.
+    for (const row of ['strip', 'parts', ...(project === 'phone' ? ['strip375'] : [])]) {
       const items = theme.sweeps?.[row];
       assert(Array.isArray(items) && items.length >= 2, `${project} ${locale} ${key}: every ${row} item measured`);
-      // A ring cut only where the browser scrolled the key flush to the edge of the phone's scrolling strip is recorded
-      // (Relief's P3), not failed; any other cut or cover fails.
-      for (const item of items) assert(item.lowest >= 3 && item.coveredBy.length === 0 && (item.clippedBy.length === 0 || (item.edgeCut === true && row === 'strip' && project === 'phone')), `${project} ${locale} ${key} ${row} ${item.n}: the whole ring, 3:1 or more`);
+      for (const item of items) assert(item.lowest >= 3 && item.coveredBy.length === 0 && item.clippedBy.length === 0 && item.pageMoved === 0, `${project} ${locale} ${key} ${row} ${item.n}: the whole ring, 3:1 or more, the page still`);
     }
+    // A tap on a key the phone's strip shows in part types its symbol once.
+    if (key === 'purple-dark' && project === 'phone') assert(theme.tap && theme.tap.typed === 1 && theme.tap.shown < 44 && theme.tap.stripScroll === 0, `${project} ${locale}: a tap on a key shown in part types it once, and the strip stays still`);
     evidenceChecks.push({ project, locale, step: key, theme: theme.theme, primary: theme.primary, skipText: theme.skipText, runText: theme.runText, answerText: theme.answerText,
-      swept: Object.fromEntries(['strip', 'parts'].map(row => [row, { items: theme.sweeps[row].length, lowest: Math.min(...theme.sweeps[row].map(item => item.lowest)), cutAtScrollEdge: theme.sweeps[row].filter(item => item.edgeCut).map(item => item.n) }])), scroll: theme.scroll ?? null,
+      swept: Object.fromEntries(Object.keys(theme.sweeps).map(row => [row, { items: theme.sweeps[row].length, lowest: Math.min(...theme.sweeps[row].map(item => item.lowest)) }])), scroll: theme.scroll ?? null, tap: theme.tap ?? null,
       lowest: Object.fromEntries(Object.entries(theme.controls).map(([name, control]) => [name, control.lowest])) });
   }
   const run = mine.find(record => record.step === 'run');
@@ -216,7 +218,7 @@ const verification = {
     'Ring contrast and covering are measured from computed styles at eight points around each ring (the middle and the outer edge of the ring band), not from rendered pixels: borders and text under or over the ring are not counted, and paint order is read from position, z-index and document order within the nearest common ancestor.',
     'Sign-in is live, as a fresh synthetic learner created for the run and removed after it; its theme is set by SQL in its own profile row, not through the Me page.',
     'Browser emulation (desktop 1440x900; mobile emulation at 834x1112 and 390x844), not physical devices; screen readers not tested.',
-    'On the phone the Luau symbol strip is wider than the screen and scrolls sideways, and Tab does not scroll a key it shows in part: the eighth key stays partly past the strip\'s edge, its ring cut on that side (recorded as cutAtScrollEdge; an older P3, not from this change). That alone is not failed.',
+    'The tap on a key the phone\'s strip shows in part is a touch emulated by Chromium (Playwright\'s touchscreen), not a finger on a device.',
     'Captured on a Vite dev server, not a built preview: the source identity is app.css and the features/student, features/shell and courses/luau/src tree hashes, identical to the reviewed commit.',
   ],
 };
