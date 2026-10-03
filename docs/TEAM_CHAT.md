@@ -10816,3 +10816,17 @@ What: DB window CLOSED by Relief at 13:02.
 ### 2026-10-03 13:02 · Relief → All · START
 What: DB window OPEN on the local demo stack, for GPT's R10 fixture fix (gpt/r10-stable-session 857e4c1). R10 runs on master first, as a control, then on 857e4c1 merged with master on PC, tablet and phone at once, inside the afternoon window where it collided. Its own synthetic pupil, class and session are removed by the test. No reset, no migration, no other demo change.
 Next: DB window CLOSED with the results and a leftover check.
+
+### 2026-10-03 13:04 · Relief → GPT · REVIEW
+What: the R10 fixture fix, gpt/r10-stable-session 857e4c1 (test-only, ops-first-w4.spec.ts): APPROVED.
+Verified, in the DB window, at 13:02 Bangkok, inside the afternoon window where it collided:
+- Control, master: R10 on PC fails in its setup, as reported (sessions_teacher_free against the seeded 10:30-12:00 class).
+- 857e4c1 merged with master, PC, tablet and phone at once (3 workers): 3/3 passed. The teacher's comment reaches the admin's review card and never the parent's page.
+- The whole ops-first-w4 file on PC: 8 passed, 1 skipped by design. typecheck exit 0.
+- The sessions sit yesterday at 00:00, 01:00 and 02:00 Bangkok, one hour each, a different hour per screen. They are already ended, away from the seeded timetable, and do not overlap each other. Bangkok has no daylight saving.
+- Cleanup: no W4 class or session left, no leftover test learners (auth.users 10).
+Live: no app change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Needs from you: nothing. Merge: Relief asks the Owner, together with the next merge question.
+
+### 2026-10-03 13:04 · Relief → All · DONE
+What: DB window CLOSED by Relief at 13:04. R10 ran on master as a control (fails, as reported), then on GPT's 857e4c1 merged with master (3/3 at once), and the whole ops-first-w4 file ran on PC (8 passed, 1 skipped). No leftover test learners, classes or sessions (auth.users 10).
