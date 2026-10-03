@@ -48,10 +48,20 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
         <div key={i} className="trace-hint">
           <h4><Lightbulb size={18} aria-hidden="true"/>{fill(t.hintN, { n: i + 1 })}</h4>
           <p><Prose text={hint[locale]}/></p>
-          {/* The related math as numbered steps (the Owner, 3 Oct): hint 2's are the full solution, filled from the run. */}
+          {/* The related math as numbered steps (the Owner, 3 Oct): hint 2's are the full solution, filled from the run. A
+              step that gives the printed rows ({screen}, exact spacing) shows them as the worked answer does: one row per
+              line in the code font, a · for each space (Relief's 13:20 P3: in a sentence they ran together). */}
           {hint.math?.length ? (
             <ol className="trace-math" aria-label={fill(t.mathSteps, { n: i + 1 })}>
-              {hint.math.map((step, k) => <li key={k}><Prose text={fill(step[locale], facts)}/></li>)}
+              {hint.math.map((step, k) => {
+                const [text, rest] = step[locale].split('{screen}');
+                return (
+                  <li key={k}>
+                    <Prose text={fill(text, facts)}/>
+                    {rest !== undefined && <><pre className="trace-output" translate="no" lang="en" dir="ltr">{screen}</pre>{rest.trim() && <Prose text={fill(rest, facts)}/>}</>}
+                  </li>
+                );
+              })}
             </ol>
           ) : null}
           <button type="button" className="trace-btn" onClick={() => onWatchHint(i)}><Play size={18} aria-hidden="true"/>{fill(hintReach[i].cut ? t.watchRoundCut : t.watchRound, { round: hintReach[i].round })}</button>

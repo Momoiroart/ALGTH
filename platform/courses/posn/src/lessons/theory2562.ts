@@ -92,8 +92,8 @@ export const posn2562q2: TraceLesson = {
           '(x%7)==0: x = 7 × k คือพหุคูณของ 7'),
         c('Lines 10 and 11 both run, so each such x is added twice: 2 × x.',
           'บรรทัด 10 และ 11 ทำงานทั้งคู่ x แต่ละค่าจึงถูกบวกสองครั้ง: 2 × x'),
-        c('So sum = 2 × (the multiples of 7 up to 60, added up).',
-          'ดังนั้น sum = 2 × (ผลบวกพหุคูณของ 7 ที่ไม่เกิน 60)'),
+        c('So sum = 2 × S, where S is the multiples of 7 up to 60, added up.',
+          'ดังนั้น sum = 2 × S โดย S คือผลบวกของพหุคูณของ 7 ที่ไม่เกิน 60'),
       ] },
     { ...c('The x that pass line 8 are the multiples of 7 from 0 to 56 (0%7 is 0, and 63 is past 60). Lines 10 and 11 are the same line written twice, and both run, so each of these x is added two times. Add the multiples up, then double the total.',
       'x ที่ผ่านบรรทัด 8 คือพหุคูณของ 7 ตั้งแต่ 0 ถึง 56 (0%7 เป็น 0 และ 63 เกิน 60 แล้ว) บรรทัด 10 กับ 11 เป็นบรรทัดเดียวกันที่เขียนซ้ำสองครั้ง และทำงานทั้งคู่ x แต่ละค่าจึงถูกบวกสองครั้ง {learner}ลองบวกพหุคูณเหล่านี้ แล้วคูณผลรวมด้วย 2'),
@@ -354,7 +354,7 @@ export const posn2562q8: TraceLesson = {
   ],
   copy: {
     workingHelp: c('Optional, like the spare space on the paper. One row for each round of the loop on line 7 (one y): y as the round starts, then A when the loop on line 8 ends (x>0 is false).',
-      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 7 (y หนึ่งค่า) เขียน y ตอนเริ่มรอบ แล้วเขียน A ตอนที่ลูปในบรรทัด 8 จบ (x>0 เป็นเท็จ)'),
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 7 (ค่าของ y หนึ่งค่า) เขียน y ตอนเริ่มรอบ แล้วเขียน A ตอนที่ลูปในบรรทัด 8 จบ (x>0 เป็นเท็จ)'),
   },
   // SPEC 3.4 put the quiz at step 176 (round 3, y = 6, the first A++: 8 -> 9), which only hint 2 or the paper replay
   // open: the free replay ends at step 90 (round 2's check) and hint 1 at step 169 (round 3's), and every quiz must
@@ -365,14 +365,14 @@ export const posn2562q8: TraceLesson = {
   quiz: [{
     at: 168, var: 'y',
     prompt: c('The inner loop of round 2 (y = {y}) has ended: line 10 was false in every pass, so A is still {A}. Now line 7 runs y=y+3. What will y be?',
-      'ลูปด้านในของรอบที่ 2 (y เป็น {y}) จบแล้ว: บรรทัด 10 เป็นเท็จทุกครั้ง A จึงยังเป็น {A} ตอนนี้บรรทัด 7 ทำ y=y+3 แล้ว y จะเป็นเท่าไร?'),
+      'ลูปด้านในของรอบที่ 2 (เมื่อ y เป็น {y}) จบแล้ว: บรรทัด 10 เป็นเท็จทุกครั้ง A จึงยังเป็น {A} ตอนนี้บรรทัด 7 ทำ y=y+3 แล้ว y จะเป็นเท่าไร?'),
     why: c('y=y+3 adds 3 to y: {before} + 3. So y goes 0, 3, 6, 9 …, and y%6 takes turns: 0, 3, 0, 3 … Compare that with x%6 on line 10: x is always even.',
       'y=y+3 บวก 3 เข้าไปใน y: {before} + 3 ดังนั้น y จึงเป็น 0, 3, 6, 9 … และ y%6 สลับกันเป็น 0, 3, 0, 3 … ลองเทียบกับ x%6 ในบรรทัด 10: x เป็นเลขคู่เสมอ'),
     notYet: c('Not yet. Line 7 adds 3 to y, not 1: y=y+3.', 'ยังไม่ใช่ บรรทัด 7 เพิ่ม y ทีละ 3 ไม่ใช่ทีละ 1: y=y+3'),
   }],
   hints: [
     { ...c('Trace round 1 (y = 0) slowly. The for on line 8 starts x at 50 and takes 2 off each pass while x>0 is true. Line 11 runs A++ only when (x%6) == (y%6). With y = 0, which x pass that check? Does x = 0 ever reach line 10? Then look at round 2, where y is 3: what is y%6, and can x%6 ever be the same?',
-      '{learner}ลองไล่รอบที่ 1 (y = 0) ช้า ๆ: for ในบรรทัด 8 เริ่ม x ที่ 50 และลดลงทีละ 2 ขณะที่ x>0 เป็นจริง บรรทัด 11 ทำ A++ เฉพาะเมื่อ (x%6) == (y%6) เมื่อ y = 0 ค่า x ไหนผ่านเงื่อนไขนี้บ้าง? x = 0 ได้ไปถึงบรรทัด 10 หรือไม่? จากนั้นดูรอบที่ 2 ซึ่ง y เป็น 3: y%6 ได้เท่าไร และ x%6 มีโอกาสได้ค่าเดียวกันไหม?'),
+      '{learner}ลองไล่รอบที่ 1 (เมื่อ y = 0) ช้า ๆ: for ในบรรทัด 8 เริ่ม x ที่ 50 และลดลงทีละ 2 ขณะที่ x>0 เป็นจริง บรรทัด 11 ทำ A++ เฉพาะเมื่อ (x%6) == (y%6) เมื่อ y = 0 ค่า x ไหนผ่านเงื่อนไขนี้บ้าง? x = 0 ได้ไปถึงบรรทัด 10 หรือไม่? จากนั้นดูรอบที่ 2 ซึ่ง y เป็น 3: y%6 ได้เท่าไร และ x%6 มีโอกาสได้ค่าเดียวกันไหม?'),
       math: [
         c('x goes 50, 48, …, 2: always even, and x>0 stops it before 0.',
           'x เป็น 50, 48, …, 2 เป็นเลขคู่เสมอ และ x>0 หยุดลูปก่อนถึง 0'),
@@ -384,7 +384,7 @@ export const posn2562q8: TraceLesson = {
           'A++ บวก 1 ทุกครั้งที่ x%6 เท่ากับ y%6 และไม่มีอะไรตั้งค่า A ใหม่'),
       ] },
     { ...c('y goes 0, 3, 6, … up to 48; at 51, y<=50 is false. Count those rounds. y%6 takes turns, 0 then 3. x is always even, so x%6 is 0, 2 or 4, never 3: every round where y%6 is 3 adds nothing. Every round where y%6 is 0 adds 1 for each multiple of 6 that x takes on its way down from 50 (x = 0 never reaches line 10). Nothing resets A, so add up what the rounds give.',
-      'y เป็น 0, 3, 6, … ไปจนถึง 48 พอเป็น 51 เงื่อนไข y<=50 ก็เป็นเท็จ {learner}ลองนับว่ามีกี่รอบ y%6 สลับกันเป็น 0 กับ 3 ส่วน x เป็นเลขคู่เสมอ x%6 จึงเป็น 0, 2 หรือ 4 ไม่เคยเป็น 3 รอบที่ y%6 เป็น 3 จึงไม่ได้บวกอะไรเลย ส่วนรอบที่ y%6 เป็น 0 จะบวก 1 ทุกครั้งที่ x เป็นพหุคูณของ 6 ระหว่างที่ลดลงจาก 50 (x = 0 ไม่ได้ไปถึงบรรทัด 10) และไม่มีบรรทัดไหนตั้ง A ใหม่ จึงนำค่าที่แต่ละรอบบวกเพิ่มมารวมกันได้เลย'),
+      'y เป็น 0, 3, 6, … ไปจนถึง 48 พอเป็น 51 เงื่อนไข y<=50 ก็เป็นเท็จ {learner}ลองนับว่ามีกี่รอบ y%6 สลับกันเป็น 0 กับ 3 ส่วน x เป็นเลขคู่เสมอ x%6 จึงเป็น 0, 2 หรือ 4 ไม่เคยเป็น 3 รอบที่ y%6 เป็น 3 จึงไม่ได้บวกอะไรเลย ส่วนรอบที่ y%6 เป็น 0 จะบวก 1 ทุกครั้งที่ x เป็นพหุคูณของ 6 ระหว่างที่ลดลงจาก 50 (ส่วน x = 0 ไม่ได้ไปถึงบรรทัด 10) และไม่มีบรรทัดไหนตั้ง A ใหม่ จึงนำค่าที่แต่ละรอบบวกเพิ่มมารวมกันได้เลย'),
       math: [
         c('y = {first}, 3, 6, …, {last}: {rounds} rounds (y<=50 fails at {exit}).',
           'y = {first}, 3, 6, …, {last} รวม {rounds} รอบ (y<=50 เป็นเท็จเมื่อถึง {exit})'),

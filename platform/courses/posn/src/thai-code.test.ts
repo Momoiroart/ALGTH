@@ -8,7 +8,8 @@ import { thaiPieces, withoutLearner, type Piece } from './components/Prose.tsx';
 import { columnName, copyFor } from './components/shared.ts';
 import { traceLessons } from './lessons.ts';
 import { narrate } from './narrate.ts';
-import { answerFacts } from './sets.ts';
+import { answerChecks, answerFacts } from './sets.ts';
+import { checkLabel } from './TracePlayground.tsx';
 import { deriveRounds, fill, isCharVar, lessonLines, lines, literal, quoteIf, show, states, traceFacts } from './trace-core.ts';
 import type { Copy } from './types.ts';
 
@@ -23,12 +24,21 @@ const REST = /^ +(?:[-+*/%]|==|!=|<=|>=|<|>|=) *[-\w('][^฀-๿]*/;
 const MATH_AFTER = /^ *[×÷−–∩∪→] *\(*[-−\w'…{]/;
 const MATH_BEFORE = /[-\w'…})] *[×÷−–∩∪→] *$/;
 const MATH_ONLY = /^ *[×÷−–∩∪→] *$/;
+/** After an equation's chip, an operator that goes on with it, whatever its operand (Thai words: 'y = 2' | ' × (จำนวนรอบ)';
+ * a signed number: 'sum = 0' | ' + (-1) = -1'), or more numbers of a list ('A = 1' | ' 2 3 4 / …'): the chip alone shows
+ * a false value (Relief's 13:20 P3). */
+const OPERATOR_AFTER = /^ *[-+*/%×÷−–] *\S/;
+const MORE_NUMBERS = /^ +-?\d/;
+/** A chip that starts with the last value of a list before it, then a new statement ('…, ' | '24 → A = {H, K, N}';
+ * Relief's 13:20 P3). An item that is an expression stays ('2 × x, 2 × x − 1, …, 1'). */
+const PULLED = /^-?\d+(?:\.\d+)? *(?:→|=(?!=))/;
 const count = (text: string, char: string) => text.split(char).length - 1;
 
 /**
  * What is wrong with a Thai text's code chips:
  *  - cut: unbalanced brackets or quotes (an expression cut by a space inside it);
- *  - splits: a code line's expression whose end fell out of the chip ('y+(x-1)*5' + ' - 1');
+ *  - splits: a code line's expression whose end fell out of the chip ('y+(x-1)*5' + ' - 1'), or an equation cut at an
+ *    operator, before Thai words or a number list, or after a list's last value;
  *  - joins: two snippets in one chip ('a b' where a ends a value and b starts one), unless the chip is printed as is in
  *    the code or the output, or a starts with a C type or keyword.
  */
@@ -43,6 +53,14 @@ export function codeProblems(text: string, code: readonly string[], printed: rea
     if (rest && code.some(line => line.includes(piece.text + rest))) { out.push(`splits «${piece.text}|${rest}»`); return; }
     const after = pieces[i + 1]?.text ?? ''; const before = pieces[i - 1]?.text ?? '';
     if (MATH_AFTER.test(after) || MATH_BEFORE.test(before) || (MATH_ONLY.test(after) && pieces[i + 2]?.code)) { out.push(`splits at an operator «${before.slice(-6)}|${piece.text}|${after.slice(0, 6)}»`); return; }
+    // The prose after the chip, up to the next chip: Thai words and Latin marks come as separate pieces (' × (', 'จำนวน…').
+    let prose = ''; for (let j = i + 1; j < pieces.length && !pieces[j].code; j++) prose += pieces[j].text;
+    if (piece.text.includes('=') && (OPERATOR_AFTER.test(prose) || (/\d$/.test(piece.text) && MORE_NUMBERS.test(prose)))) { out.push(`splits before Thai or a list «${piece.text}|${prose.slice(0, 8)}»`); return; }
+    if (/, *$/.test(before) && PULLED.test(piece.text)) { out.push(`pulls a list's value into «${piece.text}»`); return; }
+    // A number right before the chip, with at most a bracket between ("แถวที่ 1 ('A' + 1 + 2 = 'D')", "4.1 A ∩ B"): Thai has
+    // no word spaces, so the number reads as part of the code (Relief's 08:28 and 16:54 P3s). A paper's file after its year
+    // ("2560 (theory2560.pdf") is a name, not code.
+    if (/(?:^|[^\d.])\d+(?:\.\d+)? +\(?$/.test(before) && !/^\(?[\w-]+\.pdf\b/.test(piece.text)) { out.push(`a number before «${before.slice(-6)}|${piece.text}»`); return; }
     if (code.some(line => line.includes(piece.text))) return;
     // Spaces inside a string literal ("%d %d ") are part of it.
     const tokens = piece.text.replace(/"[^"]*"/g, '""').split(/ +/);
@@ -73,6 +91,25 @@ describe('the check itself', () => {
     expect(codeProblems('int x,y,sum1,sum2 = 3,sum3; ให้ค่า และ printf("%d %d ",A,B); พิมพ์ else sum1++ ทำงาน for(int x = 1; x < 6; x++) วน', code, [])).toEqual([]);
     expect(codeProblems('โปรแกรมพิมพ์ Sum = 1050 ออกมา และ x = 0 ก็นับ ตัวเลขเป็น y + 24', code, ['Sum = 1050'])).toEqual([]);
   });
+  it('flags an equation cut before Thai words or a number list, or holding a list’s last value (Relief’s 13:20 P3)', () => {
+    const kinds = (text: string) => codeProblems(text, code, []).map(problem => problem.split(' «')[0]);
+    for (const text of ['ดังนั้น y = 2 × (จำนวนรอบ)', 'แต่ละลูปบวก: sum = sum + ค่านั้น', 'A = 1 2 3 4 / 2 3 4 5']) expect(kinds(text), text).toEqual(['splits before Thai or a list']);
+    expect(codeProblems('บรรทัด 6: x = 6, 9, …, 24 → A = {H, K, N}', code, [])).toEqual(["pulls a list's value into «24 → A = {H, K, N}»"]);
+    // The rewordings keep each equation whole, and a list of expressions stays.
+    expect(kinds('ดังนั้น y = 2 × n โดย n คือจำนวนรอบ และ A ทีละแถว: 1 2 3 4 / 2 3 4 5 และ x = 6, 9, …, 24 จึงได้ A = {H, K, N}')).toEqual([]);
+    expect(kinds('แล้ว y = 2 × x, 2 × x − 1, …, 1 รวม 2 × x รอบย่อย')).toEqual([]);
+  });
+  it('flags a number right before a chip, a bracket between or not, but not a paper’s file after its year (Relief’s 16:54 P3)', () => {
+    const kinds = (text: string) => codeProblems(text, code, []).map(problem => problem.split(' «')[0]);
+    for (const text of ["D เป็นตัวที่สามของแถวที่ 1 ('A' + 1 + 2 = 'D')", 'คำตอบ 4.1 A ∩ B ถูกต้องทุกตัว', 'แถวที่ 1 (y = 0)']) expect(kinds(text), text).toEqual(['a number before']);
+    for (const text of ["D เป็นตัวที่สามของแถวที่ 1 (เพราะ 'A' + 1 + 2 = 'D')", 'คำตอบข้อ 4.1: A ∩ B ถูกต้องทุกตัว', 'สอวน. 2560 (theory2560.pdf · หน้า 2)']) expect(kinds(text), text).toEqual([]);
+  });
+  it('keeps a bracketed negative number in its equation: sum = 0 + (-1) = -1 (Relief’s 13:20 P3, 2566e Q6’s line 5)', () => {
+    expect(thaiPieces('บรรทัด 5 ทำให้ sum = 0 + (-1) = -1 แล้ว').filter(piece => piece.code).map(piece => piece.text)).toEqual(['sum = 0 + (-1) = -1']);
+    // Cut as 3651133 cut it, the check flags it.
+    expect(codeProblems('บรรทัด 5 ทำให้ [sum = 0] + (-1) = -1 แล้ว', code, [], text => text.split(/(\[[^\]]*\])/).filter(Boolean).map(part => (part.startsWith('[') ? { text: part.slice(1, -1), code: true } : { text: part, code: false }))))
+      .toEqual(['splits before Thai or a list «sum = 0| + (-1) »']);
+  });
   it('flags an equation cut at its −, as Prose cut 2562 Q3’s steps before 3651133 (a chip read \'B\' = 67)', () => {
     const problems = codeProblems("แต่ละตัวอยู่ถัดจากตัวก่อนหน้าหนึ่งตัว: ['C'] − ['B' = 67] − [66 = 1]", code, [], marked);
     expect(problems).toHaveLength(2);
@@ -102,9 +139,12 @@ for (const lesson of traceLessons) {
   raw('title', lesson.title); raw('prompt', lesson.prompt); raw('predict', lesson.predict); raw('notePrompt', lesson.notePrompt);
   raw('source', lesson.source); raw('citation', lesson.citation);
   lesson.hints.forEach((hint, i) => raw(`hint ${i + 1}`, hint));
-  // The hints' math steps, filled as the player fills them (Relief's 11:42 P3).
-  lesson.hints.forEach((hint, i) => (hint.math ?? []).forEach((step, k) => withFacts(`hint ${i + 1} step ${k + 1}`, step)));
+  // The hints' math steps, filled as the player fills them (Relief's 11:42 P3). A step's printed rows ({screen}) stand in
+  // a block of their own, so only the text around them is prose (Relief's 13:20 P3).
+  lesson.hints.forEach((hint, i) => (hint.math ?? []).forEach((step, k) => step.th.split('{screen}').forEach(part => add(`hint ${i + 1} step ${k + 1}`, fill(part, facts)))));
   withFacts('worked', lesson.worked);
+  // The result card's check labels ("คำตอบข้อ 4.1: A ∩ B ถูกต้องทุกตัว"; Relief's 16:54 P3).
+  answerChecks(lesson, trace).forEach((check, i) => add(`check ${i + 1}`, checkLabel(lesson, check).th));
   lesson.habits.forEach((habit, i) => withFacts(`habit ${i + 1}`, habit));
   for (const [key, copy] of Object.entries(lesson.recap)) withFacts(`recap.${key}`, copy);
   lesson.quiz.forEach((stop, i) => {
@@ -122,10 +162,10 @@ for (const lesson of traceLessons) {
     };
     add(`copy.${key}`, fill(copy.th, values));
   }
-  // Narration overrides and line notes as the replay says them: the note follows the step's own sentence.
+  // Every step's sentence as the replay says it, a line note after it (Relief's 13:20 P3: 2566e Q6's line 5 dropped
+  // "+ (-1) = -1" from its chip, and only lines with a note were read).
   const narrated = new Map<string, string[]>();
   trace.steps.forEach((step, i) => {
-    if (!lesson.lineNotes[step.line] && !(step.kind === 'decl' && lesson.narration.decl)) return;
     const where = `narration line ${step.line}`;
     narrated.set(where, [...(narrated.get(where) ?? []), narrate(lesson, trace, rounds, i, 'th', memory)]);
   });
@@ -146,11 +186,5 @@ for (const lesson of traceLessons) {
     const chips = texts.filter(([where]) => / step \d+$/.test(where)).flatMap(([, text]) => thaiPieces(text).filter(piece => piece.code).map(piece => piece.text));
     for (const whole of ["'E' − 'A' = 69 − 65 = 4", "'C' − 'B' = 67 − 66 = 1", "'V' − 'B' = 86 − 66 = 20", 'j − m = 1']) expect(chips).toContain(whole);
     for (const cut of ["'A' = 69", "'B' = 67", "'B' = 86", 'm = 1']) expect(chips).not.toContain(cut);
-  });
-  // An exact-spacing lesson (2563 Q3): each row as printed, a · for every space, is in a chip, so it shows in the code
-  // font with its leading spaces (Relief's 12:12 P2).
-  if (lesson.spacing === 'exact') it(`${lesson.id}: each printed row in the steps is in one chip, a · for every space`, () => {
-    const chips = texts.filter(([where]) => / step \d+$/.test(where)).flatMap(([, text]) => thaiPieces(text).filter(piece => piece.code).map(piece => piece.text));
-    for (const line of lines(trace.stdout, 'exact')) expect(chips.some(chip => chip.includes(line.replace(/ /g, '·'))), line).toBe(true);
   });
 }

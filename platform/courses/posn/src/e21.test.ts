@@ -191,6 +191,18 @@ describe('2562 Q3: the answer box, the card and the worked answer', () => {
       // 0401 is 257, so j − m = 257 only wraps around to the right step: the wrap note says so, alone.
       expect(note("'B'\n0\n0401"), locale).toHaveLength(1);
       expect(note("'B'\n0\n0401")[0], locale).toContain('257');
+      // 0257 is 175. Written as 257 it would only wrap around, so the note does not advise that (Relief's 13:20 P3); nor
+      // for 0769, which base 8 cannot read, as 769 would wrap too.
+      expect(note("'B'\n0\n0257"), locale).toEqual([locale === 'en' ? 'Your box for j holds 0257. C reads numbers that start with 0 in base 8, so 0257 is 175, not 257.'
+        : 'ค่าในกรอบของ j คือ 0257 ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ดังนั้น 0257 คือ 175 ไม่ใช่ 257']);
+      expect(note("'B'\n0\n0769"), locale).toEqual([locale === 'en' ? 'Your box for j holds 0769. C reads numbers that start with 0 in base 8, which has no 8 or 9, so C cannot read 0769.'
+        : 'ค่าในกรอบของ j คือ 0769 ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ซึ่งไม่มีเลข 8 และ 9 ภาษา C จึงอ่าน 0769 ไม่ได้']);
+      // The first box likewise (Relief's 16:54 P3): 0322 is 210, and 322 itself would only wrap around to B; -0190 cannot
+      // be read in base 8, and -190 would only wrap around too.
+      expect(note('0322\n0\n1'), locale).toEqual([locale === 'en' ? 'Your box for ch holds 0322. C reads numbers that start with 0 in base 8, so 0322 is 210, not 322.'
+        : 'ค่าในกรอบของ ch คือ 0322 ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ดังนั้น 0322 คือ 210 ไม่ใช่ 322']);
+      expect(note('-0190\n0\n1'), locale).toEqual([locale === 'en' ? 'Your box for ch holds -0190. C reads numbers that start with 0 in base 8, which has no 8 or 9, so C cannot read -0190.'
+        : 'ค่าในกรอบของ ch คือ -0190 ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ซึ่งไม่มีเลข 8 และ 9 ภาษา C จึงอ่าน -0190 ไม่ได้']);
     }
   });
   it('the worked answer fills each box in its line (EN and TH)', () => {

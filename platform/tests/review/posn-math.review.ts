@@ -45,8 +45,10 @@ const player = (lesson: TraceLesson) => {
 };
 const copy = (locale: Locale, lesson: TraceLesson): PlayerCopy => copyFor(locale, boxed(lesson, traceOf(lesson)).lesson);
 /** A step as the page reads it: the run's facts filled in, and a box (□) read as its screen-reader word. */
+/** The printed rows as HelpPanel shows a {screen} step: one row per line, a · for each space in an exact-spacing lesson. */
+const screenOf = (lesson: TraceLesson) => lines(traceOf(lesson).stdout, lesson.spacing).map(line => (lesson.spacing === 'exact' ? line.replace(/ /g, '·') : line)).join('\n');
 const stepText = (lesson: TraceLesson, locale: Locale, hint: number, step: number) =>
-  fill(lesson.hints[hint].math![step][locale], player(lesson).facts).replaceAll('□', traceCopy[locale].box);
+  fill(lesson.hints[hint].math![step][locale].replace('{screen}', screenOf(lesson)), player(lesson).facts).replaceAll('□', traceCopy[locale].box);
 const box = (lesson: TraceLesson, k: number) => (k ? `#${lesson.id}-answer-${k}` : `#${lesson.id}-answer`);
 const cell = (lesson: TraceLesson, round: number, col: number) => `#${lesson.id}-r${round}-c${col}`;
 const SCOPE = "the course map and these lessons' rows are browser-mocked from the scratch-database fixture; sign-in is live, as a synthetic learner removed afterwards; every lesson write (hints included) is answered in the browser, so nothing is stored; each expected step is the lesson's own step filled with the compiled run's facts, as the player fills it.";
@@ -317,7 +319,7 @@ for (const locale of ['en', 'th'] as const) {
       const expected = [
         ...(first !== null ? [fill(t.boxesWrapFirst, { value: first, first: 'ch' })] : []),
         ...(wrap !== null ? [fill(t.boxesWrap, { a: 'j', b: 'm', value: wrap, first: 'ch' })] : []),
-        ...(octal ? [fill(octal.octal === null ? t.boxesOctalBad : t.boxesOctal, { var: octal.var, value: octal.value, octal: octal.octal ?? '', decimal: octal.decimal })] : []),
+        ...(octal ? [`${fill(octal.octal === null ? t.boxesOctalBad : t.boxesOctal, { var: octal.var, value: octal.value, octal: octal.octal ?? '', decimal: octal.decimal })}${octal.wraps ? '' : ` ${t.boxesOctalAdvice}`}`] : []),
       ];
       const want = { 'octal-066': 1, 'octal-09': 1, 'wrap-minus190': 1, 'octal-right-ch': 0, 'octal-m-only': 1, 'wrap-only': 1, 'octal-right': 0 }[card.key];
       expect(expected, `${card.key}: notes expected by the run's rules`).toHaveLength(want!);

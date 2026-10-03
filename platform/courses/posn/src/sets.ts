@@ -174,8 +174,9 @@ export function boxesFirstWrap(lesson: Pick<TraceLesson, 'answer' | 'boxes'>, tr
  * 54 and 010 is 8, and 08 or 09 is no number at all (octal null). For the card's note (Relief's 10:04 P3); null when no
  * box is like that (00 and 07 read the same either way). Only a box whose own check fails, and that no wrap note
  * explains (Relief's 12:12 P2): 0102 is a right ch (66), and 010 and 011 make the right step; 0502 only wraps to B.
+ * `wraps`: written without its 0, the box would only wrap around too ('B' / 0 / 0257), so the note does not advise it.
  */
-export function boxesOctal(lesson: Pick<TraceLesson, 'answer' | 'boxes'>, trace: CompiledTrace, text: string): { var: string; value: string; octal: number | null; decimal: number } | null {
+export function boxesOctal(lesson: Pick<TraceLesson, 'answer' | 'boxes'>, trace: CompiledTrace, text: string): { var: string; value: string; octal: number | null; decimal: number; wraps: boolean } | null {
   const answer = lesson.answer;
   if (answer?.kind !== 'boxes') return null;
   const names = (lesson.boxes ?? []).map(box => box.var); const parts = answerParts(text, names.length); const rule = boxesRule(answer, trace);
@@ -186,7 +187,12 @@ export function boxesOctal(lesson: Pick<TraceLesson, 'answer' | 'boxes'>, trace:
     const value = part.trim().replace(/\s*;$/, ''); const digits = /^[+\-−–]?0(\d+)$/.exec(value);
     if (!digits) continue;
     const decimal = (/^[-−–]/.test(value) ? -1 : 1) * Number(digits[1]); const octal = readConstant(value);
-    if (octal !== decimal) return { var: names[k], value, octal, decimal };
+    if (octal === decimal) continue;
+    // Written without its 0, would the box only wrap around ('B' / 0 / 0257: 257)? Then the note gives no advice to write
+    // it so (Relief's 13:20 P3).
+    const without = parts.map((other, j) => (j === k ? String(decimal) : other)).join('\n');
+    const wraps = (names[k] === answer.first ? boxesFirstWrap(lesson, trace, without) : boxesWrap(lesson, trace, without)) !== null;
+    return { var: names[k], value, octal, decimal, wraps };
   }
   return null;
 }
