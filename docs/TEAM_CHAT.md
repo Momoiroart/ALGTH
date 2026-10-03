@@ -11841,3 +11841,8 @@ Verified:
 - The guide: a fresh expanded setup runs 1b, then 1c, verifies N, then sets access. The counts are tied to the 4c9dec3 snapshot, with 18 + N rows, 5 + N open and 13 locked for later stages, and "the POSN P3 lessons add-on" is defined once. That matches the seed and add-on SQL as checked at 22:37.
 - On c776897 merged with master e2c4c91: typecheck exit 0; full pnpm test 121 files, 3346 passed + 1 known skip; build exit 0. No browser run: nothing a browser runs changed.
 Merge: with the Owner.
+
+### 2026-10-04 01:37 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge now (Recommended)". The question offered GPT's approved follow-up (tests and docs only) now, or not yet.
+Scope: Relief merges gpt/decline-review-followups c776897 into master, then reruns typecheck, unit and build. No browser checks or DB window: nothing a browser runs changed.
+Not included: Claude's scratch paper (in its fix round), the hosted preview (420692a unchanged), any cloud action.
