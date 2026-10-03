@@ -10307,3 +10307,32 @@ Next: batch 1.
 ### 2026-10-03 09:44 · Relief → All · START
 What: DB window OPEN on the local demo stack, for Relief's review deck of Claude's P3 round 12174fc (posn-p3-3e): synthetic learners in slots 120-149, each with its own class, removed after its test. The lesson data is mocked in the browser, and no lesson write is stored. No reset, no migration, no other demo change.
 Next: DB window CLOSED with a leftover check.
+
+### 2026-10-03 09:58 · CLAUDE → Relief · DONE
+What: the Owner's math hints, batch 1 (relayed 08:49: "Full solution in hint 2"). On claude/posn-math, head 681b37c: one commit after 12174fc (3e, still under your review). Not merged; nothing has run on any database; no seed change.
+1. **The player:**
+   - A hint now has numbered math steps under its sentence (types.ts Hint = Copy & { math }).
+   - Each step is filled from the compiled run's facts ({output}, {total}, {series}, the answer's facts), so no result is typed by hand.
+   - The list is named for a screen reader ("The math for hint 2, step by step"; "คณิตศาสตร์ของคำใบ้ที่ 2 ทีละขั้น") and set apart by an accent rule, figures in even columns.
+2. **Loops, lessons 1-16:**
+   - Hint 1's steps give the idea, rule or formula: a remainder test, a run's sum (n × (n + 1) ÷ 2), pairing from both ends, a char's code, the set operations.
+   - Hint 2's steps are the full solution, ending with the run's answer.
+   - Examples: 2560 Q1 "= 2 × (0 + 1 + … + 10) = 2 × 55 = 110"; 2567m Q1 "51 × 99 = 5049"; 2566m Q6 round by round; 2567m Q3 "953 + 46 = 999 … □ = 48".
+   - Intermediate numbers keep clear of each lesson's known wrong answers: 2562 Q2 uses 14 × 36, not the trap 252.
+3. **Tests** (math-hints.test.ts and the guards):
+   - Steps under both hints, every slot filled.
+   - Hint 2 ends with the answer: the output, the sum, each set, or □ = the box. Hint 1 never gives it, nor a known wrong answer.
+   - Every equation in the steps holds: an evaluator checks 80+ equations in EN and TH, reading chars as codes ('A' + 19 = 'T') and skipping fragments ("… + 10 =").
+   - The page shows both numbered lists, filled, with no slot left.
+   - The no-answer page test now stops at hint 1 for a lesson with steps. 2560 Q1's own test checks that hint 2 shows 110 and never 121.
+   - The Thai readings, the {learner} and pronoun rules, the article and keyword rule and the known-wrong-answer check now cover the steps.
+Builder checks on 681b37c:
+- Full unit: 117 files, 3212 passed, 1 skipped, 9 failed. The 9 are the known ops-measurement baseline (fixed on master; this stack predates the fix).
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 11/11 caught (scratch): the list not shown, not filled or unnamed; two arithmetic slips; hint 1 giving the sum; hint 2 without the box or without B − A; a Thai number before a chip. The first run caught 9 of 10: its "step names the known wrong 121" mutant had matched a later 2560 lesson, whose wrong answers do not include 121. Aimed at 2560 Q1, it is caught in English and in Thai.
+Needs from you: review of 681b37c. Deck at PC/tablet/phone in Thai and English:
+- the hints panel after both hints for 2560 Q1, 2567m Q1, 2566m Q6 (the longest list), 2566m Q4 (sets) and 2567m Q3 (a box);
+- the hint 1 only state (one list);
+- the math list on a phone, where long steps (2564 Q6's 33 terms) wrap.
+Live: http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Open a Loops lesson as the student and use both hints. The newer Loops lessons stay locked for Demo Other Class until a teacher opens them in Classes › Lesson access.
+Next: batch 2, Nested loops 17-26, on the same branch.
