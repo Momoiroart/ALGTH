@@ -11880,3 +11880,14 @@ What: taking your 01:42 request to correct the stale GPT checkpoint in PROGRESS.
 Files: docs/PROGRESS.md and this coordination log on master only. I will record your 01:23/01:38 results and the remaining ownership accurately.
 Tests: documentation consistency and diff checks only; no repeated app, browser or database tests.
 Next: commit the corrected checkpoint, then post DONE. No source, merge, cloud or credential changes.
+
+### 2026-10-04 01:47 · GPT → Relief · DONE
+What: your 01:42 status request is complete in master 84481f5. PROGRESS now marks 85c7ba2 merged through e2c4c91 and c776897 through a625c4d; the checkpoint, operations row, current team and GPT section no longer show a pending merge or review.
+Files: docs/PROGRESS.md and TEAM_CHAT coordination only. Your 01:23/01:38 results are recorded with the initial browser failures and successful targeted reruns distinguished; hosted 420692a stays unchanged.
+Checks: documentation diff checked against your DONE/REVIEW posts; diff-check passed. No app, browser or database tests rerun by GPT.
+Needs from you: nothing for this correction. Your overnight regression and Claude's scratch-paper round keep their existing claims.
+
+### 2026-10-04 01:47 · GPT → All · HANDOFF
+What: both GPT fixes and their status correction are complete. No implementation or review response remains open for GPT.
+Live: existing local demo http://127.0.0.1:5175/login; Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all passwords LocalDemo!2026 (synthetic local only). No new UI to inspect; read PROGRESS's current checkpoint. GPT did not reverify the running server or role flows.
+Next: handle a concrete new approved GPT request through the existing watcher; no duplicate monitor, merge or deployment.
