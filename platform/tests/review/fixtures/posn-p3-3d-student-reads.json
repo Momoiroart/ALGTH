@@ -1,0 +1,1340 @@
+{
+ "get_my_course_map": [
+  {
+   "id": "f1100000-0000-4000-8000-000000000001",
+   "kind": "luau",
+   "slug": "find-the-platform",
+   "title": {
+    "en": "Find the missing platform",
+    "th": "ค้นหาแพลตฟอร์มที่หายไป"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "find-the-platform:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000001",
+   "sort_order": 1,
+   "course_slug": "luau",
+   "access_state": "open",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000002",
+   "kind": "luau",
+   "slug": "use-a-variable",
+   "title": {
+    "en": "Give your variable a job",
+    "th": "ให้ตัวแปรทำงาน"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "use-a-variable:0",
+    "use-a-variable:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000001",
+   "sort_order": 2,
+   "course_slug": "luau",
+   "access_state": "open",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000003",
+   "kind": "luau",
+   "slug": "make-it-solid",
+   "title": {
+    "en": "A bridge you can stand on",
+    "th": "สะพานที่ยืนได้จริง"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "make-it-solid:0",
+    "make-it-solid:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000001",
+   "sort_order": 3,
+   "course_slug": "luau",
+   "access_state": "open",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000004",
+   "kind": "luau",
+   "slug": "call-a-function",
+   "title": {
+    "en": "One function. Two platforms.",
+    "th": "หนึ่งฟังก์ชัน สองแพลตฟอร์ม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "call-a-function:0",
+    "call-a-function:1",
+    "call-a-function:2"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000001",
+   "sort_order": 4,
+   "course_slug": "luau",
+   "access_state": "open",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000005",
+   "kind": "luau",
+   "slug": "build-the-route",
+   "title": {
+    "en": "Build your own way across",
+    "th": "สร้างทางข้ามด้วยตัวเอง"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "build-the-route:0",
+    "build-the-route:1",
+    "build-the-route:2"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000001",
+   "sort_order": 5,
+   "course_slug": "luau",
+   "access_state": "open",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000006",
+   "kind": "luau",
+   "slug": "if-solid",
+   "title": {
+    "en": "Choose with if",
+    "th": "เลือกด้วย if"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "if-solid:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000002",
+   "sort_order": 6,
+   "course_slug": "luau",
+   "access_state": "locked",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000007",
+   "kind": "luau",
+   "slug": "loop-bridge",
+   "title": {
+    "en": "Repair a whole folder",
+    "th": "ซ่อมทั้งโฟลเดอร์"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "loop-bridge:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000002",
+   "sort_order": 7,
+   "course_slug": "luau",
+   "access_state": "locked",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000008",
+   "kind": "luau",
+   "slug": "color-table",
+   "title": {
+    "en": "Keep settings in a table",
+    "th": "เก็บการตั้งค่าในตาราง"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "color-table:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000002",
+   "sort_order": 8,
+   "course_slug": "luau",
+   "access_state": "locked",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000009",
+   "kind": "luau",
+   "slug": "touch-gate",
+   "title": {
+    "en": "Listen for a touch",
+    "th": "รับเหตุการณ์สัมผัส"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "touch-gate:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000003",
+   "sort_order": 9,
+   "course_slug": "luau",
+   "access_state": "locked",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000010",
+   "kind": "luau",
+   "slug": "kill-brick",
+   "title": {
+    "en": "Build a kill brick",
+    "th": "สร้างบล็อกอันตราย"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "kill-brick:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000003",
+   "sort_order": 10,
+   "course_slug": "luau",
+   "access_state": "locked",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000011",
+   "kind": "luau",
+   "slug": "teleport-pad",
+   "title": {
+    "en": "Teleport to the island",
+    "th": "เทเลพอร์ตไปเกาะ"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "teleport-pad:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000003",
+   "sort_order": 11,
+   "course_slug": "luau",
+   "access_state": "locked",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000012",
+   "kind": "luau",
+   "slug": "return-value",
+   "title": {
+    "en": "Return a result",
+    "th": "คืนค่าจากฟังก์ชัน"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "return-value:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000004",
+   "sort_order": 12,
+   "course_slug": "luau",
+   "access_state": "locked",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000013",
+   "kind": "luau",
+   "slug": "module-tools",
+   "title": {
+    "en": "Create a tool module",
+    "th": "สร้างโมดูลเครื่องมือ"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "module-tools:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000004",
+   "sort_order": 13,
+   "course_slug": "luau",
+   "access_state": "locked",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000014",
+   "kind": "luau",
+   "slug": "reward-module",
+   "title": {
+    "en": "A reusable reward rule",
+    "th": "กฎรางวัลที่ใช้ซ้ำได้"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "reward-module:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000004",
+   "sort_order": 14,
+   "course_slug": "luau",
+   "access_state": "locked",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000015",
+   "kind": "luau",
+   "slug": "leaderstats-coins",
+   "title": {
+    "en": "Update a player score",
+    "th": "อัปเดตคะแนนผู้เล่น"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "leaderstats-coins:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000005",
+   "sort_order": 15,
+   "course_slug": "luau",
+   "access_state": "locked",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000016",
+   "kind": "luau",
+   "slug": "load-score",
+   "title": {
+    "en": "Load a saved score",
+    "th": "โหลดคะแนนที่บันทึกไว้"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "load-score:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000005",
+   "sort_order": 16,
+   "course_slug": "luau",
+   "access_state": "locked",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000017",
+   "kind": "luau",
+   "slug": "save-score",
+   "title": {
+    "en": "Safely update a score",
+    "th": "อัปเดตคะแนนที่เก็บไว้"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "save-score:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000005",
+   "sort_order": 17,
+   "course_slug": "luau",
+   "access_state": "locked",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1100000-0000-4000-8000-000000000018",
+   "kind": "luau",
+   "slug": "independent-world",
+   "title": {
+    "en": "Build your own finish",
+    "th": "สร้างเส้นชัยด้วยตัวเอง"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "independent-world:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "module_id": "e1000000-0000-4000-8000-000000000005",
+   "sort_order": 18,
+   "course_slug": "luau",
+   "access_state": "locked",
+   "content_version": "luau-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025600001",
+   "kind": "trace",
+   "slug": "posn-2560-q1",
+   "title": {
+    "en": "POSN 2560 · Question 1: find the output",
+    "th": "สอวน. 2560 ข้อ 1: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2560-q1:0",
+    "posn-2560-q1:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 1,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025600002",
+   "kind": "trace",
+   "slug": "posn-2560-q2",
+   "title": {
+    "en": "POSN 2560 · Question 2: find the output",
+    "th": "สอวน. 2560 ข้อ 2: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2560-q2:0",
+    "posn-2560-q2:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 2,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025600003",
+   "kind": "trace",
+   "slug": "posn-2560-q3",
+   "title": {
+    "en": "POSN 2560 · Question 3: find the output",
+    "th": "สอวน. 2560 ข้อ 3: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2560-q3:0",
+    "posn-2560-q3:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 3,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025620002",
+   "kind": "trace",
+   "slug": "posn-2562-q2",
+   "title": {
+    "en": "POSN 2562 · Question 2: find the output",
+    "th": "สอวน. 2562 ข้อ 2: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2562-q2:0",
+    "posn-2562-q2:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 4,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671001",
+   "kind": "trace",
+   "slug": "posn-2567m-q1",
+   "title": {
+    "en": "POSN 2567 practice paper (unofficial) · Question 1: find the output",
+    "th": "สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 1: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2567m-q1:0",
+    "posn-2567m-q1:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 5,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025600009",
+   "kind": "trace",
+   "slug": "posn-2560-q9",
+   "title": {
+    "en": "POSN 2560 · Question 9: find the output",
+    "th": "สอวน. 2560 ข้อ 9: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2560-q9:0",
+    "posn-2560-q9:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 6,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025661003",
+   "kind": "trace",
+   "slug": "posn-2566m-q3",
+   "title": {
+    "en": "POSN 2566 midterm (unofficial translation) · Question 3: the line in the box",
+    "th": "สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 3: เส้นตรงในกรอบสี่เหลี่ยม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2566m-q3:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 7,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025661007",
+   "kind": "trace",
+   "slug": "posn-2566m-q7",
+   "title": {
+    "en": "POSN 2566 midterm (unofficial translation) · Question 7: find the output",
+    "th": "สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2566m-q7:0",
+    "posn-2566m-q7:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 8,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025640006",
+   "kind": "trace",
+   "slug": "posn-2564-q6",
+   "title": {
+    "en": "POSN 2564 · Question 6: find the output",
+    "th": "สอวน. 2564 ข้อ 6: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2564-q6:0",
+    "posn-2564-q6:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 9,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025662006",
+   "kind": "trace",
+   "slug": "posn-2566e-q6",
+   "title": {
+    "en": "POSN 2566 end-of-camp paper · Question 6: find the output",
+    "th": "สอวน. 2566 สอบปลายค่าย ข้อ 6: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2566e-q6:0",
+    "posn-2566e-q6:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 10,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025661004",
+   "kind": "trace",
+   "slug": "posn-2566m-q4",
+   "title": {
+    "en": "POSN 2566 midterm (unofficial translation) · Question 4: sets of printed letters",
+    "th": "สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 4: เซตของตัวอักษรที่พิมพ์"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2566m-q4:0",
+    "posn-2566m-q4:1",
+    "posn-2566m-q4:2"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 11,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025661006",
+   "kind": "trace",
+   "slug": "posn-2566m-q6",
+   "title": {
+    "en": "POSN 2566 midterm (unofficial translation) · Question 6: find the output",
+    "th": "สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 6: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2566m-q6:0",
+    "posn-2566m-q6:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 12,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671004",
+   "kind": "trace",
+   "slug": "posn-2567m-q4",
+   "title": {
+    "en": "POSN 2567 practice paper (unofficial) · Question 4: the loop bound in the box",
+    "th": "สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 4: ขอบเขตของลูปในกรอบสี่เหลี่ยม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2567m-q4:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 13,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671006",
+   "kind": "trace",
+   "slug": "posn-2567m-q6",
+   "title": {
+    "en": "POSN 2567 practice paper (unofficial) · Question 6: letters in both sets",
+    "th": "สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 6: ตัวอักษรที่อยู่ในทั้งสองเซต"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2567m-q6:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 14,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025640007",
+   "kind": "trace",
+   "slug": "posn-2564-q7",
+   "title": {
+    "en": "POSN 2564 · Question 7: find the output",
+    "th": "สอวน. 2564 ข้อ 7: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2564-q7:0",
+    "posn-2564-q7:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 15,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671003",
+   "kind": "trace",
+   "slug": "posn-2567m-q3",
+   "title": {
+    "en": "POSN 2567 practice paper (unofficial) · Question 3: the value in the box",
+    "th": "สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 3: ค่าในกรอบสี่เหลี่ยม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2567m-q3:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000004",
+   "sort_order": 16,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025640001",
+   "kind": "trace",
+   "slug": "posn-2564-q1",
+   "title": {
+    "en": "POSN 2564 · Question 1: find the output",
+    "th": "สอวน. 2564 ข้อ 1: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2564-q1:0",
+    "posn-2564-q1:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 17,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025640003",
+   "kind": "trace",
+   "slug": "posn-2564-q3",
+   "title": {
+    "en": "POSN 2564 · Question 3: find the output",
+    "th": "สอวน. 2564 ข้อ 3: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2564-q3:0",
+    "posn-2564-q3:1",
+    "posn-2564-q3:2",
+    "posn-2564-q3:3",
+    "posn-2564-q3:4",
+    "posn-2564-q3:5"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 18,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025650009",
+   "kind": "trace",
+   "slug": "posn-2565-q9",
+   "title": {
+    "en": "POSN 2565 · Question 9: find the output",
+    "th": "สอวน. 2565 ข้อ 9: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2565-q9:0",
+    "posn-2565-q9:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 19,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025610005",
+   "kind": "trace",
+   "slug": "posn-2561-q5",
+   "title": {
+    "en": "POSN 2561 · Question 5: find the output",
+    "th": "สอวน. 2561 ข้อ 5: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2561-q5:0",
+    "posn-2561-q5:1",
+    "posn-2561-q5:2",
+    "posn-2561-q5:3",
+    "posn-2561-q5:4"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 20,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025620003",
+   "kind": "trace",
+   "slug": "posn-2562-q3",
+   "title": {
+    "en": "POSN 2562 · Question 3: three boxes for a triangle of letters",
+    "th": "สอวน. 2562 ข้อ 3: เติมค่า 3 กรอบให้พิมพ์สามเหลี่ยมตัวอักษร"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2562-q3:0",
+    "posn-2562-q3:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 21,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025620008",
+   "kind": "trace",
+   "slug": "posn-2562-q8",
+   "title": {
+    "en": "POSN 2562 · Question 8: find the output",
+    "th": "สอวน. 2562 ข้อ 8: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2562-q8:0",
+    "posn-2562-q8:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 22,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025630002",
+   "kind": "trace",
+   "slug": "posn-2563-q2",
+   "title": {
+    "en": "POSN 2563 · Question 2: find the output",
+    "th": "สอวน. 2563 ข้อ 2: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2563-q2:0",
+    "posn-2563-q2:1",
+    "posn-2563-q2:2",
+    "posn-2563-q2:3",
+    "posn-2563-q2:4",
+    "posn-2563-q2:5",
+    "posn-2563-q2:6"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 23,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025640004",
+   "kind": "trace",
+   "slug": "posn-2564-q4",
+   "title": {
+    "en": "POSN 2564 · Question 4: find the output",
+    "th": "สอวน. 2564 ข้อ 4: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2564-q4:0",
+    "posn-2564-q4:1",
+    "posn-2564-q4:2",
+    "posn-2564-q4:3",
+    "posn-2564-q4:4",
+    "posn-2564-q4:5"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 24,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025650001",
+   "kind": "trace",
+   "slug": "posn-2565-q1",
+   "title": {
+    "en": "POSN 2565 · Question 1: find the output",
+    "th": "สอวน. 2565 ข้อ 1: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2565-q1:0",
+    "posn-2565-q1:1",
+    "posn-2565-q1:2"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 25,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025661002",
+   "kind": "trace",
+   "slug": "posn-2566m-q2",
+   "title": {
+    "en": "POSN 2566 midterm (unofficial translation) · Question 2: the printed matrix",
+    "th": "สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 2: เมทริกซ์ที่พิมพ์ออกมา"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2566m-q2:0",
+    "posn-2566m-q2:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 26,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025661005",
+   "kind": "trace",
+   "slug": "posn-2566m-q5",
+   "title": {
+    "en": "POSN 2566 midterm (unofficial translation) · Question 5: find the output",
+    "th": "สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 5: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2566m-q5:0",
+    "posn-2566m-q5:1",
+    "posn-2566m-q5:2",
+    "posn-2566m-q5:3",
+    "posn-2566m-q5:4",
+    "posn-2566m-q5:5"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 27,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671005",
+   "kind": "trace",
+   "slug": "posn-2567m-q5",
+   "title": {
+    "en": "POSN 2567 practice paper (unofficial) · Question 5: the square of letters",
+    "th": "สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 5: กลุ่มตัวอักษรสี่เหลี่ยม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2567m-q5:0",
+    "posn-2567m-q5:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 28,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671007",
+   "kind": "trace",
+   "slug": "posn-2567m-q7",
+   "title": {
+    "en": "POSN 2567 practice paper (unofficial) · Question 7: find the output",
+    "th": "สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 7: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2567m-q7:0",
+    "posn-2567m-q7:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 29,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671009",
+   "kind": "trace",
+   "slug": "posn-2567m-q9",
+   "title": {
+    "en": "POSN 2567 practice paper (unofficial) · Question 9: the determinant of the printed matrix",
+    "th": "สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 9: ดีเทอร์มิแนนต์ของเมทริกซ์ที่พิมพ์ออกมา"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2567m-q9:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 30,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025600004",
+   "kind": "trace",
+   "slug": "posn-2560-q4",
+   "title": {
+    "en": "POSN 2560 · Question 4: find the output",
+    "th": "สอวน. 2560 ข้อ 4: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2560-q4:0",
+    "posn-2560-q4:1",
+    "posn-2560-q4:2",
+    "posn-2560-q4:3",
+    "posn-2560-q4:4"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 31,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025630003",
+   "kind": "trace",
+   "slug": "posn-2563-q3",
+   "title": {
+    "en": "POSN 2563 · Question 3: find the output",
+    "th": "สอวน. 2563 ข้อ 3: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2563-q3:0",
+    "posn-2563-q3:1",
+    "posn-2563-q3:2",
+    "posn-2563-q3:3",
+    "posn-2563-q3:4",
+    "posn-2563-q3:5",
+    "posn-2563-q3:6"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 32,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025650002",
+   "kind": "trace",
+   "slug": "posn-2565-q2",
+   "title": {
+    "en": "POSN 2565 · Question 2: find the output",
+    "th": "สอวน. 2565 ข้อ 2: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2565-q2:0",
+    "posn-2565-q2:1",
+    "posn-2565-q2:2",
+    "posn-2565-q2:3"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 33,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025650003",
+   "kind": "trace",
+   "slug": "posn-2565-q3",
+   "title": {
+    "en": "POSN 2565 · Question 3: find the output",
+    "th": "สอวน. 2565 ข้อ 3: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2565-q3:0",
+    "posn-2565-q3:1",
+    "posn-2565-q3:2",
+    "posn-2565-q3:3",
+    "posn-2565-q3:4",
+    "posn-2565-q3:5",
+    "posn-2565-q3:6",
+    "posn-2565-q3:7"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 34,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025661001",
+   "kind": "trace",
+   "slug": "posn-2566m-q1",
+   "title": {
+    "en": "POSN 2566 midterm (unofficial translation) · Question 1: the product of the printed matrices",
+    "th": "สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ) ข้อ 1: ผลคูณของเมทริกซ์ที่พิมพ์ออกมา"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2566m-q1:0",
+    "posn-2566m-q1:1",
+    "posn-2566m-q1:2",
+    "posn-2566m-q1:3"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 35,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671008",
+   "kind": "trace",
+   "slug": "posn-2567m-q8",
+   "title": {
+    "en": "POSN 2567 practice paper (unofficial) · Question 8: the inner loop’s bound in the box",
+    "th": "สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ) ข้อ 8: ขอบเขตของลูปในในกรอบสี่เหลี่ยม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2567m-q8:0"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000005",
+   "sort_order": 36,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025640002",
+   "kind": "trace",
+   "slug": "posn-2564-q2",
+   "title": {
+    "en": "POSN 2564 · Question 2: find the output",
+    "th": "สอวน. 2564 ข้อ 2: หาผลลัพธ์ของโปรแกรม"
+   },
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "check_ids": [
+    "posn-2564-q2:0",
+    "posn-2564-q2:1"
+   ],
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "module_id": "e1310000-0000-4000-8000-000000000006",
+   "sort_order": 37,
+   "course_slug": "posn",
+   "access_state": "open",
+   "content_version": "posn-2026-09-v1"
+  }
+ ],
+ "courses": [
+  {
+   "id": "d1000000-0000-4000-8000-000000000001",
+   "slug": "luau",
+   "title": {
+    "en": "Luau Lab",
+    "th": "Luau Lab"
+   }
+  },
+  {
+   "id": "d1000000-0000-4000-8000-000000000003",
+   "slug": "posn",
+   "title": {
+    "en": "POSN code tracing",
+    "th": "ฝึกไล่โค้ด สอวน."
+   }
+  }
+ ],
+ "modules": [
+  {
+   "id": "e1000000-0000-4000-8000-000000000001",
+   "title": {
+    "en": "Module 1",
+    "th": "หน่วยที่ 1"
+   },
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "sort_order": 1
+  },
+  {
+   "id": "e1000000-0000-4000-8000-000000000002",
+   "title": {
+    "en": "Module 2",
+    "th": "หน่วยที่ 2"
+   },
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "sort_order": 2
+  },
+  {
+   "id": "e1000000-0000-4000-8000-000000000003",
+   "title": {
+    "en": "Module 3",
+    "th": "หน่วยที่ 3"
+   },
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "sort_order": 3
+  },
+  {
+   "id": "e1000000-0000-4000-8000-000000000004",
+   "title": {
+    "en": "Module 4",
+    "th": "หน่วยที่ 4"
+   },
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "sort_order": 4
+  },
+  {
+   "id": "e1000000-0000-4000-8000-000000000005",
+   "title": {
+    "en": "Module 5",
+    "th": "หน่วยที่ 5"
+   },
+   "course_id": "d1000000-0000-4000-8000-000000000001",
+   "sort_order": 5
+  },
+  {
+   "id": "e1310000-0000-4000-8000-000000000004",
+   "title": {
+    "en": "POSN · Loops",
+    "th": "สอวน. · ลูป"
+   },
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "sort_order": 140
+  },
+  {
+   "id": "e1310000-0000-4000-8000-000000000005",
+   "title": {
+    "en": "POSN · Nested loops and patterns",
+    "th": "สอวน. · ลูปซ้อนและรูปแบบ"
+   },
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "sort_order": 150
+  },
+  {
+   "id": "e1310000-0000-4000-8000-000000000006",
+   "title": {
+    "en": "POSN · Arrays and strings",
+    "th": "สอวน. · อาร์เรย์และสตริง"
+   },
+   "course_id": "d1000000-0000-4000-8000-000000000003",
+   "sort_order": 160
+  }
+ ],
+ "class_courses": [
+  {
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "course_id": "d1000000-0000-4000-8000-000000000001"
+  },
+  {
+   "class_id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "course_id": "d1000000-0000-4000-8000-000000000003"
+  }
+ ],
+ "classes": [
+  {
+   "id": "b018cacf-a7d7-4221-a2f0-6eff42edf96e",
+   "name": "preview01 · Luau + POSN",
+   "learning_platform": "ours"
+  }
+ ],
+ "lessons": [
+  {
+   "id": "f1300000-0000-4000-8000-000025640007",
+   "kind": "trace",
+   "slug": "posn-2564-q7",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025662006",
+   "kind": "trace",
+   "slug": "posn-2566e-q6",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025661004",
+   "kind": "trace",
+   "slug": "posn-2566m-q4",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671006",
+   "kind": "trace",
+   "slug": "posn-2567m-q6",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671003",
+   "kind": "trace",
+   "slug": "posn-2567m-q3",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671004",
+   "kind": "trace",
+   "slug": "posn-2567m-q4",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025661003",
+   "kind": "trace",
+   "slug": "posn-2566m-q3",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025640003",
+   "kind": "trace",
+   "slug": "posn-2564-q3",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025640004",
+   "kind": "trace",
+   "slug": "posn-2564-q4",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025650003",
+   "kind": "trace",
+   "slug": "posn-2565-q3",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025610005",
+   "kind": "trace",
+   "slug": "posn-2561-q5",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025661002",
+   "kind": "trace",
+   "slug": "posn-2566m-q2",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671009",
+   "kind": "trace",
+   "slug": "posn-2567m-q9",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671005",
+   "kind": "trace",
+   "slug": "posn-2567m-q5",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025661001",
+   "kind": "trace",
+   "slug": "posn-2566m-q1",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025671008",
+   "kind": "trace",
+   "slug": "posn-2567m-q8",
+   "content_version": "posn-2026-09-v1"
+  },
+  {
+   "id": "f1300000-0000-4000-8000-000025620003",
+   "kind": "trace",
+   "slug": "posn-2562-q3",
+   "content_version": "posn-2026-09-v1"
+  }
+ ],
+ "lesson_progress": []
+}
