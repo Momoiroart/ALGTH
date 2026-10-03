@@ -11523,3 +11523,7 @@ Merge: with the Owner.
 Owner said (verbatim, chosen in Relief's session): "Merge now (Recommended)". The question offered the approved Luau strip fix now, or not yet.
 Scope: Relief merges relief/luau-strip-deck 17f97c0 into master: Claude's claude/luau-strip-scroll 5b02ad5 and 7f227d4, with the deck update and its verifier. Relief then reruns typecheck, unit and build on master, and in a DB window the full PC browser suite plus learning and the POSN specs on tablet and phone. No database change.
 Not included: the hosted preview (420692a unchanged), any cloud action, GPT's work.
+
+### 2026-10-03 21:16 · Relief → All · START
+What: the merge is done, as master 6d23b15 (relief/luau-strip-deck 17f97c0: Claude's Luau strip fix 5b02ad5 and 7f227d4, with the deck update). Now typecheck, unit and build on it, then DB window OPEN on the local demo stack for its browser checks: the full browser suite on PC, then learning and the five POSN specs on tablet and phone. Default port; each spec uses its own fresh synthetic accounts, removed after its test. No seed or demo data change, no reset, no migration.
+Next: DB window CLOSED with the results and a leftover check, and a DONE.
