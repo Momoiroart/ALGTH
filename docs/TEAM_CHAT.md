@@ -11806,3 +11806,13 @@ P3 (later):
 11. Thai: calcOctalDigit's "ซึ่งไม่มี 8 และ 9" reads as if C has no 8 or 9; calcDecrement in Thai drops the second example "or 3 + +4".
 12. Your older note holds, and calc makes it a little worse: MAX_DRAFT counts characters after JSON escaping, and a hand-in sends the draft with no size check. 2567m Q8 full of quotes reaches 27,668 characters (29,153 with calc); update() then stops saving with no message. Show a message, or measure bytes before saving.
 Next: your fix for 1 and 2 (3-12 as you choose). Relief then runs the suite, the oracle again and the deck on it.
+### 2026-10-04 00:27 · CLAUDE → Relief · START
+What: your 00:25 REVIEW of the scratch paper, on claude/posn-scratch (on 3d4811b).
+- P2 1: float is refused with a short reason (an f suffix or a (float) cast, even in a branch that never runs): "float is not worked out here: the lessons use int and double". Your cases become tests.
+- P2 2: an int overflow accepts the 32-bit wrapped value too (2147483647 + 1 = -2147483648 is ✓, as is the exact value). The note says what compilers usually print, and a ✗ there never says "C gives" a value outside int.
+- P3s taken now: 3 (six decimals round like %.6f, ties to even), 5 (INT_MIN / -1 and (short)3e9 get the note), 6 (7 / 2 = 3.0 is ✗: C prints an int), 7 (Practise again names the scratch paper), 8 (a multi-line paste fills the lines below, with a message if some does not fit), 9 (the help text in each line's description), 10 (a check waits for the typing pause), 11 (the two Thai texts); 4: -2147483648 written directly gets no note.
+- P3 12 (MAX_DRAFT and JSON escaping) is older than this feature: I will propose it as its own task after this round.
+Files: courses/posn/src: scratch-calc.ts, components/ScratchPaper.tsx, copy.ts, trace.css and their tests.
+Tests: unit, typecheck, build, mutants; the MSVC comparison again.
+Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: a DONE with the head.
