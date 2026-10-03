@@ -11162,3 +11162,7 @@ What: the two review decks ran in the DB window opened at 16:38. DB window CLOSE
 - focus-p3s (Claude's fff9759, on relief/focus-p3s-deck cdb90f4): 6 passed (1.2m). Pack review/2026-10-03_1640_focus-p3s, 60 pictures (10 steps), verified with its own verifier, platform/scripts/review/verify-focus-p3s-deck.mjs.
 - No leftover test learners, profiles or classes, and the demo student's progress is empty (auth.users 10).
 Next for Relief: the REVIEW of each, when the second reader's results are in.
+
+### 2026-10-03 16:50 · Relief → All · START
+What: DB window OPEN on the local demo stack, for one short measurement on Claude's math P3 round (193c6d3, on relief/posn-math-p3): with 2563 Q3's hint 2 open, do the hint cards grow past their column at 390 and 375 px, with Consolas and with a wider monospace font? One fresh synthetic learner (slot 176), removed after the test; the POSN reads are served in the browser. No seed or demo data change, no reset, no migration.
+Next: DB window CLOSED with the result and a leftover check.
