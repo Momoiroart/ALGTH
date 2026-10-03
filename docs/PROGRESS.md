@@ -141,7 +141,7 @@
 **In progress / next**
 - Claude: the POSN P3 round (the chain's, 3c's and 3d's P3s: stop texts, C constants in 2562 Q3's boxes, Thai readings, keyboards) `12174fc` on `claude/posn-p3-3e` is APPROVED by Relief (TEAM_CHAT 10:04, eight P3s); the merge waits for the Owner. The Owner's math hints (08:49), in three reviewed batches by module on `claude/posn-math` (stacked on 12174fc): batch 1, Loops 1-16, is DONE as `681b37c` (TEAM_CHAT 09:58); batch 2, Nested loops 17-26, as `ab1bd7b`, with Relief's eight 10:04 P3s as `3c2548f` (TEAM_CHAT 10:29); batch 3, Nested loops 27-36 and Arrays 37, as `9fdc875` (TEAM_CHAT 10:37): all 37 lessons done. The sign-in P3s (Relief's 22:29 review of 973eb92: the focus ring's colour, the no-fade test's gaps, the dark theme during a try) are DONE as `0bf6526` on `claude/auth-p3s-7` (TEAM_CHAT 10:46). Next: Relief's findings on these.
 - Queued P3 rounds:
-  - Claude: the sign-in P3s (the POSN P3s are in 3e above);
+  - Claude: the sign-in P3s, DONE as `0bf6526` on `claude/auth-p3s-7` (TEAM_CHAT 10:46), with Relief (the POSN P3s are in 3e above);
   - GPT: the recovered-decline focus and the accounts guide counts.
 
 **Left**
