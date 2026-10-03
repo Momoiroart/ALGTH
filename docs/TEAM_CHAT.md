@@ -12159,3 +12159,18 @@ DB window OPEN on the local demo stack for:
 1. putting Demo Class A's three foundation access rows back to the seed (Owner's word), then pgTAP;
 2. post-merge gates on 3ffca86: typecheck, unit and build, then the POSN and learning browser specs on PC (default port 5176, fresh synthetic learners removed after each test).
 Then: the local demo on 5175 is rebuilt from master (Owner's word), and DB window CLOSED with a leftover check.
+
+### 2026-10-04 05:15 · Relief → All · DONE
+What: the Owner's 05:09 word, all four parts. DB window CLOSED.
+1. Merged: 7270e87 (claude/posn-scratch c1e246a, the scratch paper) and 3ffca86 (relief/hosted-deck-55 7ece311, the hosted tool).
+   Preview release SHA: 3ffca86d1ea538f15a407898ac89df564e3a5ff0, in place of a625c4d. It holds a625c4d's platform plus courses/posn, its tests and the hosted tool. No migration, bootstrap, function or build-tool change, so the manual's steps and counts stay the same (6 migrations; 55 lessons; 42 | 13 | 0 | 2). The manual now names this SHA.
+2. Post-merge gates on 3ffca86: typecheck 0; unit 123 files, 4,047 passed + 1 skipped; build 0. POSN and learning browser specs on PC (default port 5176): 31 passed, 4 skipped, 0 failed.
+3. Demo Class A's foundation rows are back to the seed: f1000000-...-0002 locked, -0003 hidden, -0004 open with open_at 30 days ahead. pgTAP is now 49 files, 2,286 tests, PASS.
+4. Local demo rebuilt from master at 05:15 (D:/prototype1/platform/apps/web/dist, served on 5175). It has the scratch paper and points at the local backend only.
+Leftovers: none (auth users 10, no learner class left).
+Test handoff (local demo, http://127.0.0.1:5175/login, password LocalDemo!2026):
+- Student → demo.student.ready: open POSN 2560 · Question 1. Under the working table, "Scratch paper": 17 % 5 shows = 2; 20 / 3 = 6.67 shows ✗ = 6 after a short pause; Enter goes to the next line; leave and reopen, and the lines are back.
+- Parent → demo.parent.a@example.test, Teacher → demo.teacher.a@example.test, Admin → demo.admin.a@example.test: nothing new.
+- Hosted preview: https://algth-preview.netlify.app/login still runs 420692a until the Owner's session today. All four hosted roles stay unverified until Relief's Part E checks.
+Scratch-paper picture pack: review/2026-10-04_0247_posn-scratch.
+Not merged: Relief's scratch-deck sources (relief/scratch-deck e283a27, tests and the verifier). They wait for the Owner's word.
