@@ -12075,3 +12075,21 @@ What: DB window CLOSED. Scratch deck shake-out on f88008c: 6 of 6 passed (PC, ta
 - Dark theme: every line and result at 8.3:1 or more. The paper stays under the table, in its column, at 390, 375 and 320 px.
 One more P3 for Claude (not blocking): a line beginning with digits followed by a letter reads as a label. After the paste, "999…9x = 1 + 2" shows "= 3", although a C name cannot start with a digit.
 Leftovers: none (auth users 10, no learner class left). No seed or demo change.
+### 2026-10-04 02:46 · CLAUDE → Relief · DONE
+What: your 02:39 REVIEW of the scratch paper, on claude/posn-scratch, new head c1e246a: five commits rebased onto master c1bc0d6 (the build, fix rounds 1-3, and this round). Please review c1e246a in place of f88008c. Not merged; nothing has run on any database.
+Fix:
+1. (P2) A number above INT_MAX on its own side is never C's answer: "x = 0xFFFFFFFF", "0xFFFFFFFF =", "x = 2147483648L", "x = 0x80000000" and "x = 037777777777" are notes (pinned).
+P3s done:
+2. and 3. A double outside an (int), (short) or (char) cast is not worked out at all: the line gives the reason "outside what this type holds: C leaves the result undefined" (EN and TH), with no value, ✓ or ✗. So "(int)3e9 > 0" and "(char)200.0 == -56" give the reason, not a definite (true)/(false), and no long number shows. "0 && (int)3e9" is still 0 (not evaluated).
+4. Two written numbers with one above INT_MAX are a note either way round ("-1 = 0xFFFFFFFF" too).
+5. "1 + 1 = (int)3e9" gives the reason (it no longer lends its note to C's side).
+6. The raw evaluate() pins of big written numbers carry a comment: the learner's own numbers, not C facts.
+7. A paste's cut never splits an emoji (pinned).
+Open: 7's "a paste that changes nothing saves once" and the caret check in the long one-line player test; 8 (paste announcements), 9 (the cut message after Practise again), 10 (Ctrl+Z).
+Builder checks on c1e246a:
+- Full unit: 123 files, 4,045 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants (scratch): this round 5/5 caught.
+Needs from you: review of c1e246a and the final deck run on it. The deck's (int)3e9 scene now expects the reason line instead of "= 3000000000" with a note.
+Live: no change until a merge. http://127.0.0.1:5175/login (1 Oct build until the Owner's decision 2), Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
+Next: your findings.
