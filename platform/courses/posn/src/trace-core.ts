@@ -48,9 +48,15 @@ export const columnInput = (trace: CompiledTrace, column: TraceColumn): 'numeric
  * keyboard on that column alone would say it goes below 0 (Relief's 00:23 P3: 2566m Q1's a, 2564 Q4's i, 2566e Q6's sum).
  */
 export function columnInputs(trace: CompiledTrace, rounds: Rounds, table: TraceTable): ('numeric' | 'text')[] {
-  const negative = rounds.rows.some(round => Object.values(round.cells).some(cell => /^-\d/.test(cell.value)));
+  const negative = belowZero(rounds, table);
   return table.columns.map(column => (negative && !column.input ? 'text' : columnInput(trace, column)));
 }
+/**
+ * A number below 0 in the rows a learner writes (the example rows are given: 2567m Q1's negatives are all in them). The
+ * lesson's keyboards follow it, a quiz's too, never one answer's sign (Relief's 01:40 P3: 2566e Q6's quiz expects -1).
+ */
+export const belowZero = (rounds: Rounds, table: TraceTable) =>
+  rounds.rows.slice(table.example).some(round => Object.values(round.cells).some(cell => /^-\d/.test(cell.value)));
 
 /** Every variable after each step: states[i] is the memory right AFTER steps[i] ran. */
 export function states(trace: CompiledTrace): State[] {
@@ -342,8 +348,11 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
   // An extra row stops at the loop exit, looking back the same way (2565 Q3's passes after its last row); offered
   // before any output stop, it wins a tie there. Its card names the exit check's line, not the line at the stop
   // (Relief's 01:40 P2).
+  // E17: a box's stop before the table's last row starts (an inner loop's bound, 2567m Q8) gives every paper the plain
+  // box text, an extra row's too: "your paper goes on after the loop" would count the computer's rows (Relief's 01:03 P2).
   const extra = paper.findIndex((row, r) => r >= rounds.rows.length && written(row));
-  if (extra >= 0 && rounds.exit) offer(boxAt >= 0 ? boxAt : outputStop(rounds.exit.at), boxAt >= 0 ? { kind: 'box', extra: true } : { kind: 'extra', round: extra, line: trace.steps[rounds.exit.at].line });
+  const boxEarly = boxAt >= 0 && boxAt < (rounds.rows.at(-1)?.start ?? Infinity);
+  if (extra >= 0 && rounds.exit && !boxEarly) offer(boxAt >= 0 ? boxAt : outputStop(rounds.exit.at), boxAt >= 0 ? { kind: 'box', extra: true } : { kind: 'extra', round: extra, line: trace.steps[rounds.exit.at].line });
   if (boxAt >= 0) offer(boxAt, { kind: 'box' });
   const mine = lines(answer, spacing); let printed = '';
   trace.steps.forEach((step, i) => {

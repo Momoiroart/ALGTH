@@ -74,7 +74,7 @@ export const traceCopy = {
     source: 'Source', loading: 'Opening the practice sheet…', loadError: 'The practice sheet could not open. Reload the page to try again.',
     hintN: 'Hint {n}', confirmPractiseYes: 'Clear and practise', showFewerLines: 'Show fewer lines', stepDone: 'done',
     // E2 sparse cells (TraceColumn.sparse): a line that did not run in a round leaves its box blank.
-    didNotRun: 'did not run', sparseCell: 'may be blank', sparseHelp: 'Some boxes in the table may stay blank: when the line of their column does not run in that row, leave them blank or mark them with -.',
+    didNotRun: 'did not run', sparseCell: 'may be blank', sparseHelp: 'Some boxes in the table may stay blank: when the line of their column does not run in that row, leave them blank or write one dash (-).',
     // A long computer's table in the worked answer (over 40 rows) shows its first and last rows until the learner opens it.
     showAllRows: 'Show all {n} rows', showFewerRows: 'Show fewer rows',
     // E13 exit columns (at: 'exit'): the value when an inner loop's check is false. {code} is the check, as printed.
@@ -100,7 +100,7 @@ export const traceCopy = {
     answerHelpNumber: 'Write one whole number, in digits.',
     checkBox: 'The value in the box is right', checkSum: 'The sum of the numbers line {n} prints is right',
     markSchemeNumber: '{points} when the number is exactly right. Like the real paper, only the answer box is marked; the working space is for you.',
-    diffBox: 'Your working space matches the computer up to here. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
+    diffBox: 'Your working space matches the computer up to here; the rows after it are not compared. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
     diffBoxExtra: 'Your paper goes on after the loop has ended. The replay goes no further, so that it never gives away the value in the box. Look again at where the loop ends.',
     pausedBox: 'Paused here, so that the replay never gives away the value in the box. Work it out, then hand in your answer.',
     // The difference card when the replay stops for the box rather than at a difference (Relief's 23:52 P3).
@@ -203,7 +203,7 @@ export const traceCopy = {
     answerHelpNumber: 'เขียนจำนวนเต็มหนึ่งจำนวน เป็นตัวเลข',
     checkBox: 'ค่าในกรอบสี่เหลี่ยมถูกต้อง', checkSum: 'ผลรวมของตัวเลขที่บรรทัด {n} พิมพ์ถูกต้อง',
     markSchemeNumber: 'ได้ {points} เมื่อตัวเลขถูกต้อง เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
-    diffBox: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง',
+    diffBox: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ส่วนแถวหลังจากนี้ยังไม่ได้เทียบ รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง',
     diffBoxExtra: 'ในกระดาษยังเขียนต่อหลังจากที่ลูปจบไปแล้ว รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองดูอีกครั้งว่าลูปจบตรงไหน',
     pausedBox: 'หยุดตรงนี้ เพื่อไม่ให้รีเพลย์บอกค่าในกรอบสี่เหลี่ยม ลองหาค่าเองแล้วส่งคำตอบ',
     diffTitleBox: 'จุดที่รีเพลย์หยุด',

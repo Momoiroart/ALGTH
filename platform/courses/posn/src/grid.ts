@@ -64,6 +64,8 @@ export function gridProblems(answer: GridAnswer, trace: Pick<CompiledTrace, 'std
     try { value = gridValue(part.ask, grid); } catch (error) { return [`part ${k + 1}: ${(error as Error).message}`]; }
     const ask = part.ask;
     if (ask.of === 'centre' && !(ask.what === 'letter' ? /^[A-Za-z]$/ : /^-?\d+$/).test(value)) return [`part ${k + 1}: the centre "${value}" is not a ${ask.what}`];
+    // A letter part's box starts a phone in capitals (AnswerBox), and marking is letter for letter (Relief's 01:40 P3).
+    if (ask.of === 'centre' && ask.what === 'letter' && /^[a-z]$/.test(value)) return [`part ${k + 1}: the centre "${value}" is a small letter, but a letter part's box starts a phone in capitals`];
     // A sum's box has the number pad (AnswerBox), which has no minus key on a phone (Relief's 23:52 P3).
     if (ask.of === 'sum' && Number(value) < 0) return [`part ${k + 1}: the sum ${value} is below 0, but a sum's box has the number pad, with no minus key`];
     return [];

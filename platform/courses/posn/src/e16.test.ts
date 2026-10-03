@@ -122,6 +122,8 @@ describe('E16 reading a written set', () => {
   it('reads braces, commas, spaces, quotes and runs of letters alike; {} or ∅ is empty; a blank box is no answer', () => {
     for (const written of ['{G, L, V}', 'G L V', 'G,L,V', 'GLV', "'G', 'L', 'V'", 'V L G', '{ V, G, L, G }']) expect(readSet(written)).toEqual(['G', 'L', 'V']);
     for (const empty of ['{}', '{ }', '∅', ' ∅ ']) expect(readSet(empty)).toEqual([]);
+    // Curly quotes, as a phone's smart punctuation types them, frame a set like straight ones (Relief's 01:40 P3).
+    for (const curly of ['{‘G’, ‘L’, ‘V’}', '“G” “L” “V”']) expect(readSet(curly)).toEqual(['G', 'L', 'V']);
     for (const blank of ['', '   ', undefined]) expect(readSet(blank)).toBe(null);
     // C characters keep their case.
     expect(sameSet(readSet('g')!, ['G'])).toBe(false);

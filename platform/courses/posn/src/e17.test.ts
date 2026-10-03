@@ -214,8 +214,8 @@ describe('E17 the gate: the replay never plays the check that gives the box away
   it('a right paper replays up to the stop, and says why (box) without saying where the box decides; without the stop it would play to the end', () => {
     expect(paperLimit(trace, rounds, table, paper, '', 'edges-free', false, stop)).toEqual({ limit: stop, pause: { kind: 'box' } });
     expect(paperLimit(trace, rounds, table, paper, '', 'edges-free', false)).toEqual({ limit: n, pause: null });
-    expect(diffText(shownCtx(bound), { kind: 'box' }, stop)).toBe('Your working space matches the computer up to here. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.');
-    expect(diffText(shownCtx(bound, 'th'), { kind: 'box' }, stop)).toBe('พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง');
+    expect(diffText(shownCtx(bound), { kind: 'box' }, stop)).toBe('Your working space matches the computer up to here; the rows after it are not compared. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.');
+    expect(diffText(shownCtx(bound, 'th'), { kind: 'box' }, stop)).toBe('พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ส่วนแถวหลังจากนี้ยังไม่ได้เทียบ รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง');
   });
   it('a difference before the stop is shown first; an extra row stops at the stop too, told without its row number', () => {
     const wrong = paper.map((row, r) => (r === 3 ? [row[0], '8', row[2]] : row));

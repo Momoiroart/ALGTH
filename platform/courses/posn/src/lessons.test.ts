@@ -317,12 +317,16 @@ for (const lesson of batch) {
       const html = render({ initialHints: 1 });
       // A number below 0 anywhere in the computer's table: every column takes the text keyboard, since a phone's number
       // pad has no minus key (Relief's 00:23 P3). So no number-pad column ever holds a negative value.
-      const negative = grid.some(row => row.some(cell => /^-\d/.test(cell)));
+      const negative = grid.slice(lesson.table.example).some(row => row.some(cell => /^-\d/.test(cell)));
       lesson.table.columns.forEach((column, c) => {
         const input = html.match(new RegExp(`<input[^>]*id="${lesson.id}-r${lesson.table.example}-c${c}"[^>]*>`))?.[0] ?? '';
         const pad = !negative && !isCharVar(trace, column.var) && column.at !== 'out';
         expect(input).toContain(`inputMode="${pad ? 'numeric' : 'text'}"`);
-        if (pad) expect(grid.map(row => row[c]).filter(cell => /^-\d/.test(cell))).toEqual([]);
+        if (pad) expect(grid.slice(lesson.table.example).map(row => row[c]).filter(cell => /^-\d/.test(cell))).toEqual([]);
+        // A column of letters starts a phone in capitals, and every letter in it is one (Relief's 01:40 P3).
+        const letters = grid.map(row => row[c]).filter(cell => /[A-Za-z]/.test(cell));
+        expect(input).toContain(`autoCapitalize="${letters.length ? 'characters' : 'off'}"`);
+        expect(letters.filter(cell => cell !== cell.toUpperCase())).toEqual([]);
       });
       expect(html.includes(`<small class="trace-col-kind">${traceCopy.en.letterCell}</small>`)).toBe(lesson.table.columns.some(column => isCharVar(trace, column.var)));
     });
@@ -824,6 +828,13 @@ describe('P3.1 stage 2: 2566 end-of-camp Q6 (E15 sequential loops)', () => {
 
 describe('P3.1 stage 2b: the sets questions (E16)', () => {
   const sets = traceLessons.filter((lesson): lesson is TraceLesson & { answer: SetsAnswer } => lesson.answer?.kind === 'sets');
+  it('a right answer written with curly quotes, as a phone types them, passes in both sets lessons (Relief 01:40 P3)', async () => {
+    for (const lesson of sets) {
+      const trace = await lesson.trace(); const checks = answerChecks(lesson, trace);
+      const curly = expectedSets(lesson.answer, trace).map(set => `{${set.map(member => `‘${member}’`).join(', ')}}`).join('\n');
+      expect(checks.every(check => check.test(curly)), lesson.id).toBe(true);
+    }
+  });
   it('two lessons ask for sets, with the sets and parts as printed on the papers', () => {
     expect(sets.map(lesson => [lesson.id, lesson.answer])).toEqual([
       // theory2566m-unofficial.pdf page 5: "set A represents characters printed from line 6, and set B … from line 11";
@@ -1017,6 +1028,44 @@ describe('P3.1 stage 2c: the box questions (E17)', () => {
       // Stage 3c, page 7: "for(y = 2; y <= □; y++)", the inner loop's bound.
       ['posn-2567m-q8', { line: 12, text: '12' }, { kind: 'blank' }],
     ]);
+  });
+  it('no replay-only text states a number answer: the quizzes as the replay fills them, and the line notes (Relief 01:03 P3)', async () => {
+    // A line reference is not the answer, even when the number is the same (2567m Q8's 12 is also line 12).
+    const refs = (text: string) => text.replace(/\b[Ll]ines? \d+(?:\s*(?:–|-|to|and|or)\s*\d+)*/g, '').replace(/บรรทัด(?:ที่)?\s*\d+(?:\s*(?:–|-|ถึง|และ|หรือ)\s*\d+)*/g, '');
+    let checked = 0;
+    for (const lesson of traceLessons) {
+      const trace = await lesson.trace(); const value = numberAnswer(lesson, trace);
+      if (value === null) continue;
+      checked++;
+      const memory = states(trace); const said = new RegExp(`(?<![\\w.])${value}(?![\\w.])`);
+      const texts: string[] = [];
+      for (const quiz of lesson.quiz) {
+        // As ReplayDialog fills them: every variable as it is before the quiz's step, and {before}.
+        const before = memory[quiz.at - 1] ?? {};
+        const values = { ...Object.fromEntries(trace.vars.map(name => [name, show(before[name])])), before: show(before[quiz.var]) };
+        for (const locale of ['en', 'th'] as const) texts.push(...[quiz.prompt, quiz.why, quiz.notYet].map(copy => fill(copy[locale], values)));
+      }
+      for (const note of Object.values(lesson.lineNotes ?? {})) if (note) texts.push(note.en, note.th);
+      for (const text of texts) expect(refs(text), `${lesson.id}: ${text.slice(0, 80)}`).not.toMatch(said);
+    }
+    // 2567m Q3, Q4 and Q8 (a box) and 2566m Q3 (a printed sum).
+    expect(checked).toBe(4);
+  });
+  it('no gate or paper replay shows a box’s value in the variable its check compares (Relief 01:03 P2)', async () => {
+    for (const id of ['posn-2567m-q3', 'posn-2567m-q4', 'posn-2567m-q8']) {
+      const { lesson, trace, code, rounds, memory, grid } = await load(id); const table = lesson.table; const stop = boxStop(lesson, trace);
+      const value = lesson.blank!.text;
+      const name = code[lesson.blank!.line - 1].match(new RegExp(`(\\w+)\\s*(?:<=|<|>=|>|==|!=)\\s*${value}\\b`))![1];
+      // The papers: right, cut before each row, and wrong in each row's last cell; the gates: hints 0-2, alone and with each.
+      const papers = [grid, ...grid.map((_, r) => grid.slice(0, r)), ...grid.map((_, r) => grid.map((row, k) => (k === r ? [...row.slice(0, -1), '999'] : row)))];
+      const limits = [0, 1, 2].map(hints => hintLimit(trace, rounds, table, { hints, last: null, boxAt: stop }));
+      for (const paper of papers) {
+        limits.push(paperLimit(trace, rounds, table, paper, '', lesson.spacing, false, stop).limit);
+        for (const hints of [1, 2]) limits.push(replayLimit(trace, rounds, table, { passed: false, revealed: false, hints, last: { answer: '0', rows: paper.slice(table.example) }, answerIsPrinted: false, boxAt: stop }).limit);
+      }
+      const first = range(Math.max(...limits)).find(k => show(memory[k][name]) === value);
+      expect(first, `${id}: ${name} = ${value}`).toBe(undefined);
+    }
   });
   it('a box’s value is the bound whose check ends the loop, and the runs print the results the questions state', async () => {
     for (const id of ['posn-2567m-q3', 'posn-2567m-q4']) {
@@ -1381,32 +1430,52 @@ describe('P3.1 stage 3c: the matrix product (E20)', () => {
     const code = lessonLines(q1);
     expect([code[2].trim(), code[3].trim(), code[11].trim(), code[12].trim(), code[20].trim()]).toEqual(['int a,b,x,y,m;', 'for(a=0; a<4; a++){', '}', 'for(a=-1; a<3; a++){', '}']);
   });
-  it('2567m Q8: the box is the inner loop’s bound, so its stop is in the first band, and no gate passes it', async () => {
+  it('2567m Q8: the box is the inner loop’s bound, so the replay stops at hint 2’s reach, the same for every bound (Relief 01:03 P2)', async () => {
     const q8 = find('posn-2567m-q8'); const trace = await q8.trace(); const memory = states(trace);
     const rounds = deriveRounds(trace, q8.table, lessonLines(q8));
     const stop = boxStop(q8, trace);
-    // The last TRUE check of y <= □ before the first FALSE one: x = 0, y = 12. boxProblems accepts it for an inner bound.
-    expect(trace.steps[stop]).toMatchObject({ kind: 'cond', line: 12, cond: true });
-    expect([show(memory[stop - 1].x), show(memory[stop - 1].y)]).toEqual(['0', '12']);
+    // Where row 4 (x = 0, y = 5) opens: hint 2's reach without a paper. y is 5 there, whatever the bound (from 5 up).
+    expect(stop).toBe(opens(rounds.rows[q8.table.example + 2]));
+    expect(hintLimit(trace, rounds, q8.table, { hints: 2, last: null })).toBe(stop);
+    expect([show(memory[stop - 1].x), show(memory[stop - 1].y)]).toEqual(['0', '5']);
     expect(boxProblems(q8, trace)).toEqual([]);
-    // It still refuses a stop that would cut the example rows: with 11 examples the last one (y = 12) starts at the stop.
-    expect(rounds.rows[10].start).toBe(stop);
-    for (const example of [11, 12]) expect(boxProblems({ ...q8, table: { ...q8.table, example } }, trace)).toEqual([`the box's stop (step ${stop}) comes before the example rows end (step ${rounds.rows[example - 1].end})`]);
-    // Up to the stop the replay holds only x = 0's passes, none of which the box changes.
-    expect(rounds.rows.filter(round => round.start < stop).every(round => round.band === 0)).toBe(true);
-    for (const hints of [0, 1, 2]) expect(hintLimit(trace, rounds, q8.table, { hints, last: null, boxAt: stop })).toBeLessThan(stop);
-    // A paper that ends just before the y = 12 row: its missing row would let hint 2 play on into x = 1, through the first
-    // FALSE check of y <= □, which tells the box. The box's stop cuts every gate there, and the replay says why.
-    const grid = rounds.rows.map(round => q8.table.columns.map(column => round.cells[column.id]?.value ?? ''));
-    const short = { answer: '9', rows: grid.slice(q8.table.example, 10) };
+    // Each 2567 box lesson's source note gives its own first printed line: Q8's code starts at 7 (Relief's 01:03 P3).
+    for (const id of ['posn-2567m-q3', 'posn-2567m-q4', 'posn-2567m-q8']) {
+      const lesson = find(id);
+      expect([lesson.source.en.includes(`(they start at ${lesson.firstLine})`), lesson.source.th.includes(`(เริ่มที่ ${lesson.firstLine})`)], id).toEqual([true, true]);
+    }
+    // Nothing before the stop holds y = 12 or plays a FALSE check of y <= □.
     const firstFalse = trace.steps.findIndex(step => step.kind === 'cond' && step.line === 12 && step.cond === false);
-    expect(replayLimit(trace, rounds, q8.table, { passed: false, revealed: false, hints: 2, last: short, answerIsPrinted: false }).limit).toBeGreaterThan(firstFalse);
-    expect(hintLimit(trace, rounds, q8.table, { hints: 2, last: short })).toBeGreaterThan(firstFalse);
-    expect(replayLimit(trace, rounds, q8.table, { passed: false, revealed: false, hints: 2, last: short, answerIsPrinted: false, boxAt: stop })).toEqual({ limit: stop, reason: 'box' });
-    expect(hintLimit(trace, rounds, q8.table, { hints: 2, last: short, boxAt: stop })).toBe(stop);
-    // A gate that ends at the stop on its own keeps its reason: a wrong y in the y = 12 row is the paper's first difference.
-    const wrongY = grid.map((row, r) => (r === 10 ? [row[0], '13', row[2], row[3]] : row));
-    expect(replayLimit(trace, rounds, q8.table, { passed: false, revealed: false, hints: 1, last: { answer: '9', rows: wrongY.slice(q8.table.example) }, answerIsPrinted: false, boxAt: stop })).toEqual({ limit: stop, reason: 'paper' });
+    expect(stop).toBeLessThan(firstFalse);
+    expect(range(stop).some(k => show(memory[k].y) === '12')).toBe(false);
+    // boxProblems refuses example rows that would put that row past the first FALSE check (11 or 12 examples).
+    for (const example of [11, 12]) {
+      expect(boxProblems({ ...q8, table: { ...q8.table, example } }, trace)).toEqual([`row ${example + 3}, where the replay stops for a box in an inner loop's bound, does not open before the loop's first FALSE check`]);
+    }
+    // A paper as each bound would make it: x and y as the pass starts, m when line 15 runs, then sum.
+    const paperFor = (bound: number) => {
+      const rows: string[][] = []; let m = 5; let sum = 0;
+      for (let x = 0; x < 6; x++) for (let y = 2; y <= bound; y++) {
+        const runs = (x + y) % 4 === 0; if (runs) m = x; sum += m;
+        rows.push([String(x), String(y), runs ? String(x) : '', String(sum)]);
+      }
+      return rows;
+    };
+    const grid = rounds.rows.map(round => q8.table.columns.map(column => round.cells[column.id]?.value ?? ''));
+    expect(paperFor(12)).toEqual(grid);
+    // Papers for bounds 11 to 20 all stop at the same step with the box's text, and no gate passes it: where the
+    // replay stops never tells the bound.
+    for (let bound = 11; bound <= 20; bound++) {
+      const paper = paperFor(bound);
+      expect(paperLimit(trace, rounds, q8.table, paper, '', q8.spacing, false, stop), String(bound)).toEqual({ limit: stop, pause: { kind: 'box' } });
+      for (const hints of [0, 1, 2]) {
+        expect(replayLimit(trace, rounds, q8.table, { passed: false, revealed: false, hints, last: { answer: String(bound), rows: paper.slice(q8.table.example) }, answerIsPrinted: false, boxAt: stop }).limit).toBe(hints ? stop : hintLimit(trace, rounds, q8.table, { hints: 0, last: null }));
+      }
+    }
+    // An extra row gets the box's text too, not "your paper goes on after the loop", which would count the computer's 66
+    // rows: x = 0's rows right, rows 12-66 blank and a 1 in row 67; and the 72 rows of a paper for 13 (above).
+    const longer = [...grid.slice(0, 11), ...grid.slice(11).map(() => ['', '', '', '']), ['1', '', '', '']];
+    expect(paperLimit(trace, rounds, q8.table, longer, '', q8.spacing, false, stop)).toEqual({ limit: stop, pause: { kind: 'box' } });
     // sum is the guard: a blank sum stops the replay before line 16 writes it (row 2, y = 3).
     const blank = grid.map((row, r) => (r === 1 ? [row[0], row[1], row[2], ''] : row));
     expect(paperLimit(trace, rounds, q8.table, blank, '', q8.spacing, false, stop)).toEqual({ limit: rounds.rows[1].cells.sum.revealAt, pause: { kind: 'empty', round: 1, col: 3 } });
@@ -1434,12 +1503,16 @@ describe('Relief’s 00:23 P2: no English text draws an article as code', () => 
   const PLAIN = new Set(['noteTitle', 'addRound', 'answerHelpSets', 'answerHelpGridLetter']);
   const strings = (value: unknown): string[] =>
     (typeof value === 'string' ? [value] : Array.isArray(value) ? value.flatMap(strings) : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : []);
-  it('in every lesson with a variable a, A or I', async () => {
+  it('in every lesson with a variable a, A or I, and every C keyword that is an English word', async () => {
     const found: string[] = []; const checked: string[] = [];
+    // A keyword drawn as code is the keyword after a determiner ("an if", "the else", "every if"), before "on line"
+    // ("the whole if on line 5"), beside a slash ("if/else") or a {placeholder}; anywhere else it is the English word
+    // (Relief's 01:40 P3: "only matters [if]").
+    const KEYWORD = /^(?:if|else|while|do)$/;
+    const keywordUse = (before: string, after: string) => /(?:\b(?:a|an|the|this|that|each|every|which|any|or|one|no)\s+|\/\s*|\{)$/i.test(before) || /^(?:\s*\/|\}|\s+on line\b)/.test(after);
     for (const lesson of traceLessons) {
       const trace = await lesson.trace(); const risky = trace.vars.filter(name => ['a', 'A', 'I'].includes(name));
-      if (!risky.length) continue;
-      checked.push(lesson.id);
+      if (risky.length) checked.push(lesson.id);
       const code = lessonLines(lesson); const marks = lessonWords(lesson, trace, code); const rounds = deriveRounds(trace, lesson.table, code); const memory = states(trace);
       const own: (Copy | undefined)[] = [lesson.title, lesson.prompt, lesson.source, lesson.citation, ...lesson.hints, lesson.worked, ...lesson.habits, ...Object.values(lesson.recap),
         lesson.notePrompt, lesson.predict, ...lesson.quiz.flatMap(quiz => [quiz.prompt, quiz.why, quiz.notYet]), ...Object.values(lesson.lineNotes ?? {}),
@@ -1448,32 +1521,44 @@ describe('Relief’s 00:23 P2: no English text draws an article as code', () => 
       for (const text of texts) {
         const pieces = englishPieces(text, marks);
         pieces.forEach((piece, k) => {
-          const next = pieces[k + 1]?.text ?? '';
-          if (piece.code && risky.includes(piece.text) && /^ [a-z]/.test(next) && !VARIABLE.test(next)) found.push(`${lesson.id}: "${piece.text}${next.slice(0, 20)}" in "${text.slice(0, 80)}"`);
+          if (!piece.code) return;
+          const before = pieces[k - 1]?.text ?? ''; const next = pieces[k + 1]?.text ?? '';
+          const quote = `${lesson.id}: "${before.slice(-12)}[${piece.text}]${next.slice(0, 20)}" in "${text.slice(0, 80)}"`;
+          if (risky.includes(piece.text)) {
+            // Before a plain word other than a variable's context, or (Relief's 01:40 P2) a number or a capital: a lower-case
+            // a always, a capital A or I only where a sentence starts ("each print [a] 4 × 4", but "made A 7" is the variable).
+            const opens = before === '' || /[.!?:]\s*$/.test(before);
+            if ((/^ [a-z]/.test(next) && !VARIABLE.test(next)) || (/^ [0-9A-Z]/.test(next) && (piece.text === 'a' || opens))) found.push(quote);
+          }
+          if (KEYWORD.test(piece.text) && !keywordUse(before, next)) found.push(quote);
         });
       }
     }
     expect(checked.sort()).toEqual(['posn-2562-q8', 'posn-2566m-q1', 'posn-2566m-q6']);
     expect(found).toEqual([]);
-    // The variable itself stays code: "Write a and b as the pass starts" (2566m Q1's working help).
+    // The variable itself stays code: "Write a and b as the pass starts" (2566m Q1's working help), and 2566m Q6's "made
+    // A 7" passes; the keyword stays code in "the if on line 10".
     const q1 = traceLessons.find(lesson => lesson.id === 'posn-2566m-q1')!; const trace = await q1.trace();
     expect(englishPieces('Write a and b as the pass starts', lessonWords(q1, trace, lessonLines(q1))).filter(piece => piece.code).map(piece => piece.text)).toEqual(['a', 'b']);
   });
 });
 
 describe('Relief’s 00:23 P3: no number pad where a working-space number goes below 0', () => {
-  it('the lessons whose computer table holds a number below 0 give every number column the text keyboard', async () => {
+  it('the lessons whose computer table holds a number below 0 in the rows a learner writes give every number column the text keyboard', async () => {
     const negative: string[] = [];
     for (const lesson of traceLessons) {
       const trace = await lesson.trace(); const rounds = deriveRounds(trace, lesson.table, lessonLines(lesson));
-      const values = rounds.rows.flatMap(round => Object.values(round.cells).map(cell => cell.value));
+      // The example rows are given, so they do not count (Relief's 01:40 P3: 2567m Q1's negatives are all in them).
+      const values = rounds.rows.slice(lesson.table.example).flatMap(round => Object.values(round.cells).map(cell => cell.value));
       const inputs = columnInputs(trace, rounds, lesson.table);
       if (values.some(value => /^-\d/.test(value))) {
         negative.push(lesson.id);
         expect(inputs.every(input => input === 'text'), lesson.id).toBe(true);
       }
     }
-    // 2566m Q1's a (rows 17-20), 2564 Q4's i and 2566e Q6's sum, and the lessons with a negative in their tables.
-    expect(negative).toEqual(expect.arrayContaining(['posn-2566m-q1', 'posn-2564-q4', 'posn-2566e-q6']));
+    // 2566e Q6's sum (row 2), 2564 Q4's i and 2566m Q1's a (rows 17-20).
+    expect(negative).toEqual(['posn-2566e-q6', 'posn-2564-q4', 'posn-2566m-q1']);
+    const q1 = traceLessons.find(lesson => lesson.id === 'posn-2567m-q1')!; const trace = await q1.trace();
+    expect(columnInputs(trace, deriveRounds(trace, q1.table, lessonLines(q1)), q1.table)).toEqual(['numeric', 'numeric']);
   });
 });

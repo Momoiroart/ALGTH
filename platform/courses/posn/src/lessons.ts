@@ -13,7 +13,7 @@ import type { TraceLesson } from './types.ts';
  * because the course map and the teacher list sort by module first. Slugs must be in catalog.ts (test).
  * P2 (2 Oct 2026): the units are topic modules (modules.ts), not papers. The order is the P1 ledger's module lineup
  * (coverage-doc.ts moduleItems: easy to hard within each module), so modules.test.ts derives it from coverage.ts:
- * Loops 1-16, Nested loops and patterns 17-30, Arrays and strings 31 (P3.1 stage 3a).
+ * Loops 1-16, Nested loops and patterns 17-35, Arrays and strings 36 (P3.1 stage 3c).
  */
 export const traceLessons: readonly TraceLesson[] = [
   posn2560q1, posn2560q2, posn2560q3, posn2562q2, posn2567mq1, posn2560q9, posn2566mq3, posn2566mq7, posn2564q6,

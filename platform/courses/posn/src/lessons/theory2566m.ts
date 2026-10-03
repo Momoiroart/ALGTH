@@ -231,7 +231,7 @@ export const posn2566mq6: TraceLesson = {
   recap: {
     did: c('You answered a camp 1 midterm question by hand, like the real test, then checked every round against the computer’s recorded trace.', 'ตอบโจทย์ข้อสอบกลางค่าย 1 สอวน. ด้วยมือเหมือนสอบจริง แล้วตรวจทุกรอบกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
     changed: c('B went {sums}. The if/else chain changed m in some rounds, but line 13 replaced m every time before it was used, so the chain never changed the output.', 'B เปลี่ยนเป็น {sums} ชุด if/else เปลี่ยน m ในบางรอบ แต่บรรทัด 13 แทนที่ m ทุกครั้งก่อนจะถูกใช้ ชุดนั้นจึงไม่เคยเปลี่ยนผลลัพธ์'),
-    bigIdea: c('Braces, not indenting, decide which lines an if controls. And a value only matters if a later line uses it before it is replaced.', 'วงเล็บปีกกา ไม่ใช่การย่อหน้า ที่บอกว่า if ควบคุมบรรทัดไหน และค่าหนึ่งจะมีผลก็ต่อเมื่อมีบรรทัดที่ทำงานทีหลังใช้ค่านั้น ก่อนที่ค่านั้นจะถูกแทนที่'),
+    bigIdea: c('Braces, not indenting, decide which lines an if controls. And a value only matters when a later line uses it before it is replaced.', 'วงเล็บปีกกา ไม่ใช่การย่อหน้า ที่บอกว่า if ควบคุมบรรทัดไหน และค่าหนึ่งจะมีผลก็ต่อเมื่อมีบรรทัดที่ทำงานทีหลังใช้ค่านั้น ก่อนที่ค่านั้นจะถูกแทนที่'),
     tryAtHome: c('On paper, swap lines 14 and 15 so that B = A + m runs before A = A+2, then trace it in a table, one row per round. Does the output change? Ask someone at home to check each row with you.', 'บนกระดาษ ลองสลับบรรทัด 14 กับ 15 ให้ B = A + m ทำงานก่อน A = A+2 แล้วไล่โค้ดลงตาราง รอบละหนึ่งแถว ผลลัพธ์เปลี่ยนไหม? ชวนคนที่บ้านช่วยตรวจทีละแถว'),
   },
   notePrompt: c('Which lines did the if/else chain really control, and how will you check that next time?', 'ชุด if/else ควบคุมบรรทัดไหนบ้างจริง ๆ และครั้งหน้า{learner}จะตรวจเรื่องนี้อย่างไร?'),
@@ -621,7 +621,7 @@ export const posn2566mq1: TraceLesson = {
     c('A 4 × 4 product has 16 cells: work cell by cell and write each down before the next.', 'ผลคูณขนาด 4 × 4 มี 16 ช่อง ให้หาทีละช่องและจดไว้ก่อนทำช่องถัดไป'),
   ],
   recap: {
-    did: c('You traced two nested loops that each print a 4 × 4 matrix, then multiplied the two, checking every printed number against the computer’s recorded trace.',
+    did: c('You traced two nested loops that each print one 4 × 4 matrix, then multiplied the two, checking every printed number against the computer’s recorded trace.',
       'ไล่ลูปซ้อนสองชุดที่แต่ละชุดพิมพ์เมทริกซ์ขนาด 4 × 4 แล้วคูณเมทริกซ์ทั้งสอง โดยตรวจตัวเลขทุกตัวที่พิมพ์กับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
     changed: c('Only one number was changed on the way: line 16 made B’s last cell 0. AB came out with the rows {row1}; {row2}; {row3}; and {row4}.',
       'มีตัวเลขถูกเปลี่ยนเพียงตัวเดียวระหว่างทาง คือบรรทัด 16 ทำให้สมาชิกตัวสุดท้ายของ B เป็น 0 ผลคูณ A × B จึงมีแถวเป็น {row1}; {row2}; {row3}; และ {row4}'),

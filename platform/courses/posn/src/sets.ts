@@ -63,8 +63,11 @@ export const expectedSets = (answer: SetsAnswer, trace: CompiledTrace): CharSet[
   return answer.parts.map(part => evalSet(parseSetExpr(part.expr), sets));
 };
 
-/** The marks that only frame a set ({ }, commas, quotes, spaces, ∅): what is left is its characters. */
-const FRAME = /[\s{},'"∅]/g;
+/**
+ * The marks that only frame a set ({ }, commas, quotes, spaces, ∅): what is left is its characters. Curly quotes too, as
+ * a phone's smart punctuation types them (Relief's 01:40 P3).
+ */
+const FRAME = /[\s{},'"\u2018\u2019\u201C\u201D∅]/g;
 /**
  * How the checker reads a written set: every character apart from the frame ({ }, commas, quotes, spaces, ∅), each
  * once, in any order, so "{G, L, V}", "G L V" and "GLV" read the same. {} or ∅ is the empty set; a blank box is no

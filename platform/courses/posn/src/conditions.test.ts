@@ -209,8 +209,8 @@ describe('E1: condition entries are checked against the compiled run', () => {
 });
 
 // ---- E4: letters ---------------------------------------------------------------------------------------
-function renderReplay(start: number, locale: Locale = 'en') {
-  const ctx: Ctx = { id: lesson.id, locale, t: copyFor(locale), lesson, trace, rounds, memory: all, code };
+function renderReplay(start: number, locale: Locale = 'en', table = rounds) {
+  const ctx: Ctx = { id: lesson.id, locale, t: copyFor(locale), lesson, trace, rounds: table, memory: all, code };
   return renderToStaticMarkup(createElement(ReplayDialog, {
     ctx, gate: { limit: trace.steps.length, reason: 'hint2' }, start, open: true, trap: '', mine: [], flag: null,
     onTrap: () => undefined, onWatched: () => undefined, onClose: () => undefined,
@@ -231,7 +231,7 @@ describe('E4: a char column or quiz takes a letter', () => {
     const html = render();
     expect(tag(html, 'fixture-roles-r1-c1')).toMatch(/inputmode="text"/i);
     for (const col of [0, 2, 3]) expect(tag(html, `fixture-roles-r1-c${col}`)).toMatch(/inputmode="numeric"/i);
-    expect(tag(html, 'fixture-roles-r1-c1')).toMatch(/autocapitalize="off"/i);
+    expect(tag(html, 'fixture-roles-r1-c1')).toMatch(/autocapitalize="characters"/i);
     const head = html.match(/<th[^>]*id="fixture-roles-col-1"[^>]*>[\s\S]*?<\/th>/)?.[0] ?? '';
     expect(head).toContain(', at the start of the round, letter</span>');
     expect(head).toContain('<small class="trace-col-kind">letter</small>');
@@ -249,7 +249,8 @@ describe('E4: a char column or quiz takes a letter', () => {
     const letter = renderReplay(chStep);
     const input = tag(letter, 'fixture-roles-quiz');
     expect(input).toMatch(/inputmode="text"/i);
-    expect(input).toMatch(/autocapitalize="off"/i);
+    // Every letter a learner writes is a capital: the phone starts in capitals (Relief's 01:40 P3).
+    expect(input).toMatch(/autocapitalize="characters"/i);
     expect(input).toContain('aria-describedby="fixture-roles-quiz-help fixture-roles-quiz-note"');
     expect(letter).toContain('<label for="fixture-roles-quiz">');
     expect(letter).toMatch(/id="fixture-roles-quiz-help" class="trace-help">Type the letter, with or without quotes/);
@@ -259,6 +260,10 @@ describe('E4: a char column or quiz takes a letter', () => {
     expect(tag(number, 'fixture-roles-quiz')).not.toMatch(/autocapitalize/i);
     expect(tag(number, 'fixture-roles-quiz')).toContain('aria-describedby="fixture-roles-quiz-note"');
     expect(number).not.toContain('fixture-roles-quiz-help');
+    // A number below 0 in the rows a learner writes gives the quiz the text keyboard too (belowZero), whatever its own
+    // answer's sign: a phone's number pad has no minus key (Relief's 01:40 P3, 2566e Q6's -1).
+    const negative = { ...rounds, rows: rounds.rows.map((round, r) => (r === lesson.table.example ? { ...round, cells: { ...round.cells, [lesson.table.columns[0].id]: { ...round.cells[lesson.table.columns[0].id], value: '-1' } } } : round)) };
+    expect(tag(renderReplay(nStep, 'en', negative), 'fixture-roles-quiz')).toMatch(/inputmode="text"/i);
   });
   it('reads A or \'A\' as the letter, and nothing else', () => {
     const right = String.fromCharCode((all[chStep].ch as { v: number }).v);

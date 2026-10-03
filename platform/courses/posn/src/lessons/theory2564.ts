@@ -521,7 +521,7 @@ export const posn2564q7: TraceLesson = {
 
 /** Q3 and Q4 declare ch with no type (line 3): shown as printed, compiled as int ch = 'A'; and said so. */
 const untypedSource = (page: number, question: number): Copy => c(
-  `Question from the POSN camp 1/2564 theory paper (theory2564.pdf, page ${page}, question ${question}), shown as printed. Line 3 declares ch with no type: that is pre-standard C, where int is assumed, so the program we compiled says int ch = 'A'; and nothing else changes. The answer and every replayed value come from that C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.`,
+  `Question from the POSN camp 1/2564 theory paper (theory2564.pdf, page ${page}, question ${question}), shown as printed. Line 3 declares ch with no type: that is pre-standard C, where int is assumed, so the program we compiled says int ch = 'A'; and nothing more changes. The answer and every replayed value come from that C program compiled with Microsoft C 19.51; the hints, working space and replay are our practice aids.`,
   `โจทย์จากข้อสอบภาคทฤษฎี สอวน. ค่ายที่ 1/2564 (theory2564.pdf หน้า ${page} ข้อ ${question}) แสดงตามต้นฉบับ บรรทัด 3 ประกาศ ch โดยไม่ระบุชนิด ซึ่งเป็นภาษา C แบบเก่าที่ถือว่าเป็น int โปรแกรมที่เราคอมไพล์จึงเขียนว่า int ch = 'A'; โดยไม่เปลี่ยนส่วนอื่น คำตอบและทุกค่าในรีเพลย์มาจากการคอมไพล์โปรแกรม C นั้นด้วย Microsoft C 19.51 ส่วนคำใบ้ พื้นที่ทด และรีเพลย์เป็นตัวช่วยฝึกที่เราทำขึ้น`,
 );
 const untypedNote = c('ch has no type here: old C makes it an int, so ch holds 65, the code of \'A\'.', 'ตัวแปร ch ไม่ได้ระบุชนิด ภาษา C แบบเก่าจึงถือว่าเป็น int และ ch เก็บ 65 ซึ่งคือรหัสของ \'A\'');

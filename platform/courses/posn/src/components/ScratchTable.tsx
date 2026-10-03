@@ -25,6 +25,9 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
     const chain = loopChain(table); const inputs = columnInputs(trace, rounds, table);
     return table.columns.map((column, c) => ({
       input: inputs[c], letter: isCharVar(trace, column.var),
+      // A column of letters (a char, or a printed letter) starts a phone keyboard in capitals: every letter a learner
+      // writes is one, and cells are compared letter for letter (Relief's 01:40 P3).
+      capitals: rounds.rows.some(round => /[A-Za-z]/.test(round.cells[column.id]?.value ?? '')),
       loops: column.loops ? fill(t.loopOnly, { lines: lineList(locale, column.loops.map(k => chain[k]?.line ?? 0)) }) : '',
     }));
   }, [trace, rounds, table, t, locale]);
@@ -135,7 +138,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
                   return (
                     <td key={c} data-flag={flagged || undefined}>
                       <input id={cellId(round, c)} value={value} maxLength={12} inputMode={kinds[c].input} enterKeyHint="next" autoComplete="off" autoCorrect="off"
-                        autoCapitalize="off" spellCheck={false} aria-labelledby={`${id}-row-${round} ${id}-col-${c}`}
+                        autoCapitalize={kinds[c].capitals ? 'characters' : 'off'} spellCheck={false} aria-labelledby={`${id}-row-${round} ${id}-col-${c}`}
                         placeholder={i === 0 ? table.columns[c].guide : undefined}
                         aria-invalid={flagged && flag.invalid ? true : undefined} aria-describedby={flagged ? `${id}-diff` : undefined}
                         onChange={event => onEdit(i, c, event.target.value)} onFocus={() => onFocusColumn(c)} onBlur={() => onFocusColumn(null)}
