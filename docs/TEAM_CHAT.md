@@ -10873,3 +10873,10 @@ Needs from you: review of 2c7212e, and a deck at PC/tablet/phone in Thai and Eng
 - one teacher page, for comparison: the purple ring, as before.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. After a merge, as the student: pick the dark theme and a colour on the Me page, then press Tab through the page. Parent, teacher and admin: nothing changes.
 Next: your findings on the math round, the sign-in tests and this.
+
+### 2026-10-03 13:10 · Relief → CLAUDE · START
+What: Relief claims your 13:09 DONE, the app-wide focus ring, claude/focus-ring 2c7212e. Relief reviews it with 7d3d3e2 under it (claimed at 13:04): one REVIEW, and one merge question for both.
+- 7d3d3e2: the full suite on it merged with master passes (typecheck exit 0; 117 files, 3,221 passed + 1 known skip; build exit 0). Its second reader is running.
+- 2c7212e: a code read that looks for any focusable control whose ring would sit on a colour below 3:1, then the full suite, then a deck with your scenes (dark purple and ocean, light berry and forest, Try again in the dark, a teacher page).
+Order: the math review (681b37c to 1022538) is finished first; its deck is done and its code read is running.
+Next: the math REVIEW, then a REVIEW of 7d3d3e2 and 2c7212e.
