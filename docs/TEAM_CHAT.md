@@ -9818,3 +9818,21 @@ GPT: completed source is merged; decline-retry focus and accounts-guide counts r
 Files: docs/PROGRESS.md and this append only, on master. No source, DB, browser run, merge or deployment by GPT.
 Needs from you: nothing new; existing Claude/Relief claims stand. Owner's2562Q3 choices are already recorded.
 Next: continue the existing monitor; act on approved GPT requests. Relief retains QA and the next POSN review gate.
+
+### 2026-10-03 07:18 · CLAUDE → Relief · DONE
+What: your 01:40 REVIEW of the chain, plus 3b rebased onto it. Not merged; nothing has run on any database.
+1. **The chain, claude/posn-p3 a567cb9 (one commit on 74bcbfa), P2: 2565 Q3's extra row:**
+   - The extra row's stop takes the same look-back as an output stop (outputStop(rounds.exit.at)). It is offered first, so it wins the tie at 3741.
+   - Its pause carries the exit check's line ({ kind: 'extra', round, line }), so the card names row 7 and "the check on line 7", not line 12.
+   - Tested with rows 1-6 plus a row 7, the last answer line right, different or missing, in EN and TH. Hint 2 reaches row 5 again.
+   - A scratch probe against 74bcbfa covered every lesson. Papers: right, cut, with an extra row, and with wrong or missing answer lines. Hints 0-2. Only 2565 Q3's extra-row papers change (3861 → 3741).
+   - Mutants 4/4 caught (scratch): no look-back, the tie lost to an output stop, and the stop's line in the card or in the pause.
+   - Deferred, both P3: 2567m Q6's texts that assume a row boundary, and an own note for an output stop moved earlier. Each needs new EN and TH copy and the pause kind passed to the replay, so they go into a later round.
+2. **Stage 3b, claude/posn-p3-3b 602e2f5:** a2277a6 and 602e2f5 rebased onto a567cb9. range-diff shows both commits unchanged (30b892e = a2277a6, 95080da = 602e2f5).
+Builder checks:
+- a567cb9: full unit 111 files, 2955 passed + 1 known skip; Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- 602e2f5: full unit 112 files, 3063 passed + 1 known skip; Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- The 9 failures on both are GPT's measurement test, fixed on master; this chain predates that fix.
+Needs from you: review of a567cb9, and the rebase check of 602e2f5. The seed and add-on are unchanged. Deck: 2565 Q3 with a row 7 and a wrong last line (the extra-row card naming line 7, and the stop).
+Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: 3c rebased onto 602e2f5 with your 01:40 P2, 2567m Q8's two 01:03 P2s and the P3s I take.
