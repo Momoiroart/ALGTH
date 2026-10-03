@@ -188,10 +188,18 @@ describe('Try again’s colours', () => {
     }
     return out;
   };
+  /** A compound's type, ids and classes: its attribute selectors go, then its pseudo-classes' arguments, innermost first
+   * so a nested one goes whole (":is(button:not(.chip), .account-password)"; Relief's 3 Oct 13:38 P2), then the pseudo
+   * names. An argument may hold any element, so dropping it can only make a part reach more. */
+  const bare = (compound: string) => {
+    let text = compound.replace(/\[[^\]]*\]/g, '');
+    for (let next = text.replace(/\([^()]*\)/g, ''); next !== text; next = text.replace(/\([^()]*\)/g, '')) text = next;
+    return text.replace(/::?[\w-]+/g, '');
+  };
   // A part reaches Try again when the compound it styles (after its last combinator: a space, >, + or ~) could be it:
   // no class but .auth-retry, no id, and button, * or no type. Its ancestors are not narrowed: any may match.
   const reaches = (part: string) => {
-    const compound = split(part, /[\s>+~]/).at(-1)!.replace(/\[[^\]]*\]/g, '').replace(/::?[\w-]+(\([^)]*\))?/g, '');
+    const compound = bare(split(part, /[\s>+~]/).at(-1)!);
     const type = /^(?:[a-z][\w-]*|\*)/i.exec(compound)?.[0] ?? '';
     return !compound.includes('#') && (compound.match(/\.[\w-]+/g) ?? []).every(name => name === '.auth-retry') && ['', '*', 'button'].includes(type.toLowerCase());
   };
@@ -201,6 +209,11 @@ describe('Try again’s colours', () => {
   /** A state inside :has() keys the rule on what an element contains, so the element can be any ancestor of Try again:
    * .auth-state:has([aria-busy=true]){opacity:.5} fades the button with its view (Relief's 3 Oct 12:11 P3 #1). */
   const throughHas = (part: string) => [...part.matchAll(/:has\(/gi)].some(match => state.test(part.slice(match.index)));
+  it('reads a nested pseudo-class whole: :is(button:not(.chip), …) can be Try again (Relief 3 Oct 13:38 P2)', () => {
+    expect([':is(button:not(.chip), .account-password)[aria-disabled=true]', ':is(button:not(.icon-only), a.button-link):focus-visible',
+      'button:not(:is(.a, .b)):focus-visible', '.auth-state .auth-retry[aria-busy=true]'].map(reaches)).toEqual([true, true, true, true]);
+    expect(['a:is(.x, .y)', '.chip:not(.auth-retry)', 'input:focus-visible'].map(reaches)).toEqual([false, false, false]);
+  });
   it('the theme’s primary colours, so the child’s colour and the dark theme hold: label 4.5:1, fill 3:1 on the page (Relief 18:30 P3 #1)', () => {
     const body = rule('.auth-state .auth-retry');
     expect([value(body, 'background'), value(body, 'border-color'), value(body, 'color')])
@@ -261,7 +274,7 @@ describe('Try again’s colours', () => {
     expect(opens.every((at, k) => at >= 0 && (k === 0 || at > opens[k - 1])), `${opens}`).toBe(true);
     /** Whether a compound could be this element: its type, ids and classes (its attributes and pseudo-classes may hold). */
     const fits = (compound: string, element: (typeof ancestors)[number]) => {
-      const plain = compound.replace(/\[[^\]]*\]/g, '').replace(/::?[\w-]+(\([^)]*\))?/g, '');
+      const plain = bare(compound);
       const type = /^(?:[a-z][\w-]*|\*)/i.exec(plain)?.[0].toLowerCase() ?? '';
       return ['', '*', element.tag].includes(type) && (plain.match(/#[\w-]+/g) ?? []).every(id => id === `#${element.id}`)
         && (plain.match(/\.[\w-]+/g) ?? []).every(name => element.classes.includes(name.slice(1)));
