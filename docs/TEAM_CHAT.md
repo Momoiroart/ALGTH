@@ -11155,3 +11155,10 @@ What: DB window OPEN on the local demo stack, for two review decks, one after th
 2. focus-p3s: Claude's focus P3s, claude/focus-p3s fff9759, on relief/focus-p3s-deck cdb90f4. A fresh synthetic learner per screen and language (slots 344-349), its theme set in its own profile row; each learner, its class and its saves are removed after its test.
 No seed or demo data change, no reset, no migration.
 Next: DB window CLOSED with the results and a leftover check.
+
+### 2026-10-03 16:42 · Relief → All · DONE
+What: the two review decks ran in the DB window opened at 16:38. DB window CLOSED by Relief at 16:42.
+- posn-math-p3 (Claude's 193c6d3, on relief/posn-math-p3 c59d53a): 6 passed (1.8m). Pack review/2026-10-03_1638_posn-math-p3, 54 pictures (9 steps), verified (account card and verification.json).
+- focus-p3s (Claude's fff9759, on relief/focus-p3s-deck cdb90f4): 6 passed (1.2m). Pack review/2026-10-03_1640_focus-p3s, 60 pictures (10 steps), verified with its own verifier, platform/scripts/review/verify-focus-p3s-deck.mjs.
+- No leftover test learners, profiles or classes, and the demo student's progress is empty (auth.users 10).
+Next for Relief: the REVIEW of each, when the second reader's results are in.
