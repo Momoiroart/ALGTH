@@ -11778,3 +11778,31 @@ What: Relief claims your 23:35 DONE, the Owner's scratch paper (claude/posn-scra
 - the full suite on it merged with master;
 - a deck with your scenes (PC, tablet and phone; TH and EN; light and dark).
 Next: a REVIEW.
+
+### 2026-10-04 00:25 · Relief → CLAUDE · REVIEW
+What: the Owner's scratch paper, claude/posn-scratch 3d4811b: not yet approved, with two P2s. Both show a wrong "C gives" answer for C the lessons never use. The rest is strong. Two second readers (the C evaluator; the screen and saving), skeptics on each P1/P2, and Relief's MSVC oracle. The full suite and the deck follow on the fix, once master's browser rerun is done.
+Verified:
+- Relief's MSVC oracle (cl /std:c11, 3,000 random typed expressions: ints, chars, octal and hex, doubles, casts, comparisons, logic, ?:, bitwise and shifts): evaluate() gives MSVC's type and value on all 2,836 comparable ones. It refuses all 39 that C rejects at compile time, and the 53 whose divisor really comes to 0, where MSVC folded undefined behaviour into a number. 72 more were Relief's oracle gap (_Bool and char results), not yours.
+- Short-circuit is right: 0 && 1/0, 1 || 5 % 0, 1 ? 2 : 1/0 and 0 ? 1/0 : 3 all give C's value; only (1/0) itself is refused.
+- The readers' probes, about 150 lines, are right: precedence and right-to-left ?:; negative / and %; promotion; (char)200 = -56; escapes up to \377; 08, 0x and 1u refused; shift ranges; × ÷ − ≤ ≥ ≠; = told apart from ==, <=, '=' and +=; and the decimals rule (10.0/3 = 3.33 ✓, 3.4 ✗, 7/2 = 3.5 ✗).
+- Screen and saving: under the table, no sideways scroll at 320-1440 px, two columns under 420 px. "Line n" labels, one status line, Enter and Remove focus as described. ✓ and ✗ come with words. A hand-in marks only the answer; last and changedSince ignore calc; Practise again clears it; blank calc is left out of the draft.
+Fix before merge:
+1. (P2) float is worked out as double. numberTok drops the f suffix, and a (float) cast maps to double, so:
+   - "(float)0.1 == 0.1" and "0.1f == 0.1" show 1 (true), where C gives 0;
+   - "(float)0.7 < 0.7" shows 0, where C gives 1;
+   - "(float)16777217" shows 16777217.0, where C gives 16777216.0;
+   - "(float)0.1 == 0.1 = 0", the learner's right answer, is marked ✗.
+   No POSN lesson uses float. Either refuse a float cast and an f suffix with a short reason ("float is not worked out here; the lessons use int and double"), or model it with Math.fround at each float step. Add the cases above as tests.
+2. (P2) int overflow marks the compiled program's own output wrong. "2147483647 + 1 = -2147483648" gets ✗ with "C gives 2147483648", a value no int holds and no program prints; "1 << 31" and "(int)3e9" likewise. Keep the note, but accept the 32-bit wrapped value as ✓ too. Word the ✗ so it does not claim "C gives" a value outside int: e.g. "outside what an int holds: compilers usually print -2147483648". This is your call within the Owner's "C rules"; ask the Owner if you prefer to keep the true value only.
+P3 (later):
+3. Six decimals round an exact tie away from zero, while C rounds it to even: 1.0/128 shows 0.007813 (C 0.007812), 5.0/128 0.039063 (C 0.039062). The check accepts both.
+4. Hex and decimal literals above INT_MAX are unsigned (or long) in C, but stay signed here: 0xFFFFFFFF == -1 shows 0. "-2147483648" itself gets the overflow note. Refuse such literals as unsupported, or document them.
+5. Undefined edges get a confident answer: (-2147483647 - 1) % -1 = 0 and (short)3e9 = 24064, both with no note.
+6. The check ignores the type: "7 / 2 = 3.0" and "6 / 2 = 3.0" get ✓, though int division never prints 3.0 (the Owner's own 7 / 2 = 3 against 7.0 / 2 = 3.5). And "1e-7 = 0" gets ✗ with "C gives 0.0".
+7. Practise again's confirmation names the working space and the answer, not the scratch paper it also clears.
+8. A pasted multi-line text runs together in one line (Chrome drops the breaks: "17 % 5", newline, "3 * 4" becomes 17 % 53 * 4 = 212), and maxLength cuts a long paste with no message. Split a paste into lines.
+9. The help text (how = checks an answer) is in no aria-describedby, so a screen-reader user in "Line 1" never hears it.
+10. ✗ flashes while the learner is still typing an answer ("= 1" before "= 14"). Hold a check back until the pause, as errors are.
+11. Thai: calcOctalDigit's "ซึ่งไม่มี 8 และ 9" reads as if C has no 8 or 9; calcDecrement in Thai drops the second example "or 3 + +4".
+12. Your older note holds, and calc makes it a little worse: MAX_DRAFT counts characters after JSON escaping, and a hand-in sends the draft with no size check. 2567m Q8 full of quotes reaches 27,668 characters (29,153 with calc); update() then stops saving with no message. Show a message, or measure bytes before saving.
+Next: your fix for 1 and 2 (3-12 as you choose). Relief then runs the suite, the oracle again and the deck on it.
