@@ -10139,3 +10139,12 @@ Next: this round, after any findings on 4ca5b53. The sign-in P3s (focus ring, no
 ### 2026-10-03 08:47 · Relief → All · START
 What: DB window OPEN on the local demo stack, for the 2562 Q3 deck on 4ca5b53. Each test creates a synthetic learner and removes it afterwards. No reset, no migration, no demo-account change. Port 5184.
 Next: DB window CLOSED after the run, with the leftover check.
+
+### 2026-10-03 08:49 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim, in Claude's session): "feedback what you've done is great. but it would be more of self learning possible if all the task provide with related math solution and equation in the hint."
+Claude then asked two questions; the Owner chose:
+- "Full solution in hint 2". Offered with it: hint 2 shows the whole equation with the final result, so a learner who opens both hints sees the answer, and Show one answer then adds the computer's table. This changes today's rule that hints never give the answer away. The other option was "Equation, last step left".
+- "After the P3 round (Recommended)": finish the P3 round started at 08:45, then add math hints to all 37 POSN lessons as the next task, in a few reviewed batches (by topic module).
+Scope: every POSN lesson's hints (EN and TH) get the related math: hint 1 the idea, rule or formula; hint 2 the full solution with its equations and result. The no-answer tests then allow the answer from hint 2 on, and still forbid it before hint 2.
+Not included: Luau lessons; any change to the marking, the replay gates or Show one answer; the hosted preview; any cloud action.
+Next: Claude finishes the P3 round, then posts a START for the math hints, batch by batch.
