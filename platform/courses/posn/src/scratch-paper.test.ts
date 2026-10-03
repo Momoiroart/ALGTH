@@ -1,13 +1,14 @@
 // The scratch paper (กระดาษทด) under the working table (the Owner, 3 Oct): where it sits, what each line shows, its
 // buttons, and that it is saved with the lesson's work, never marked, and cleared by Practise again.
-// The fake DOM must load before React DOM (it sets the window React DOM looks for).
-import { dom, find, reactProps, removeDom, resetDom, settle } from '../../../apps/web/src/features/operations/payDialogTestDom';
+// The fake DOM must load before React DOM (it sets the window React DOM looks for). The course's own (fix round 1, B6).
+import { document as page, find, reactProps, removeDom, resetDom, settle } from './scratch-dom.test-helper.ts';
+import { readFileSync } from 'node:fs';
 import { act, createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
-import { calcResult, calcSays, canAddCalc, canRemoveCalc, SAY_AFTER } from './components/ScratchPaper.tsx';
+import { calcResult, calcSays, canAddCalc, canRemoveCalc, SAY_AFTER, shownRead } from './components/ScratchPaper.tsx';
 import { englishPieces, lessonWords, thaiPieces } from './components/Prose.tsx';
 import { traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
@@ -84,19 +85,45 @@ describe('the lines', () => {
     expect(output(html, 4)[0]).toContain('data-right="false"');
     expect(output(html, 4)[1]).toMatch(/^<svg[^>]*class="lucide lucide-x[^"]*"[^>]*aria-hidden="true"[\s\S]*<\/svg><span aria-hidden="true" translate="no" lang="en" dir="ltr">= 6<\/span><span class="trace-sr">not right: C gives 6<\/span>$/);
     expect(output(html, 5)[1]).toBe(`${value('= 1')} (true)`);
-    expect(output(html, 6)[1]).toBe('C cannot divide by 0');
+    expect(output(html, 6)[1]).toBe('Dividing by 0 gives C no number to work with');
     expect(output(html, 7)[1]).toBe(`${value('= 8')}<small class="trace-calc-note">base 8</small>`);
     expect(output(html, 8)[1]).toBe(value('= 12'));
     expect(output(html, 9)[1]).toBe(value('= 2'));
-    expect(output(html, 10)[1]).toBe(`${value('= 2147483648')}<small class="trace-calc-note">too big for an int</small>`);
+    expect(output(html, 10)[1]).toBe(`${value('= 2147483648')}<small class="trace-calc-note">outside what an int holds</small>`);
     expect(output(withLines(['3 > 4']), 0)[1]).toBe(`${value('= 0')} (false)`);
+  });
+  // Fix round 1 (B4): the evaluator's new kinds, and notes beside ✓ and ✗ as beside an answer.
+  it('shows times written the school way, -- and ++, ÷ dropping a remainder, and notes on ✓ and ✗ lines (EN)', () => {
+    const html = withLines(['3 x 4', '2(3)', '5--3', '99 ÷ 5', '99 ÷ 5 = 19.8', '10 × (10 + 1) ÷ 2 = 55', '8 = 010', '7 / 2']);
+    const value = (text: string) => `<span translate="no" lang="en" dir="ltr">${text}</span>`;
+    const note = (text: string) => `<small class="trace-calc-note">${text}</small>`;
+    expect(output(html, 0)[0]).toContain('data-kind="error"');
+    expect(output(html, 0)[1]).toBe('C writes times as *');
+    expect(output(html, 1)[1]).toBe(tEn.calcTimesSign);
+    expect(output(html, 2)[1]).toBe('C reads -- or ++ as one sign that changes one variable by 1: write it like 5 - -3 or 3 + +4');
+    expect(output(html, 3)[1]).toBe(`${value('= 19')}${note('÷ read as C’s /: whole numbers drop the remainder')}`);
+    expect(output(html, 4)[0]).toContain('data-right="false"');
+    expect(output(html, 4)[1]).toMatch(new RegExp(`<span class="trace-sr">not right: C gives 19</span>${note(tEn.calcWholeDivision).replace(/[/*()]/g, '\\$&')}$`));
+    expect(output(html, 5)[1]).toMatch(/^<svg[^>]*lucide-check[\s\S]*<span class="trace-sr">right<\/span>$/);
+    expect(output(html, 6)[0]).toContain('data-right="true"');
+    expect(output(html, 6)[1]).toMatch(new RegExp(`<span class="trace-sr">right</span>${note('base 8')}$`));
+    expect(output(html, 7)[1]).toBe(value('= 3'));
+    expect(calcSays(tEn, 5, '99 ÷ 5 = 19.8')).toBe(`Line 5: not right: C gives 19, ${tEn.calcWholeDivision}`);
+    expect(calcSays(tEn, 7, '8 = 010')).toBe('Line 7: right, base 8');
+    const th = withLines(['3 x 4', '5--3', '99 ÷ 5'], { locale: 'th' });
+    expect(output(th, 0)[1]).toBe('ภาษา C ใช้ * เป็นเครื่องหมายคูณ');
+    expect(output(th, 1)[1]).toBe(tTh.calcDecrement);
+    expect(output(th, 2)[1]).toBe(`${value('= 19')}${note(tTh.calcWholeDivision)}`);
+    const prose = section(withLines(['3 x 4', '5--3', '99 ÷ 5', '1 / 0', '7 % 2.0', '09', '2147483647 + 1'], { locale: 'th' }))
+      .replace(/<(code|span)\b[^>]*translate="no"[^>]*>[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ');
+    expect((prose.match(/[A-Za-z]+/g) ?? []).filter(word => word !== 'C')).toEqual([]);
   });
   it('says the same in Thai, with the code in Thai words drawn as code', () => {
     const html = withLines(lines, { locale: 'th' });
     expect(output(html, 1)[1]).toContain('<span class="trace-sr">ถูก</span>');
     expect(output(html, 4)[1]).toContain('<span class="trace-sr">ยังไม่ถูก ภาษา C ได้ 6</span>');
     expect(output(html, 5)[1]).toContain('(จริง)');
-    expect(output(html, 6)[1]).toBe('ภาษา C หารด้วย 0 ไม่ได้');
+    expect(output(html, 6)[1]).toBe('หารด้วย 0 แล้วภาษา C ไม่ได้ตัวเลขที่ใช้คิดต่อ');
     expect(output(html, 7)[1]).toContain('<small class="trace-calc-note">ฐาน 8</small>');
     expect(output(html, 10)[1]).toContain('<small class="trace-calc-note">เกินที่ <code translate="no" lang="en" dir="ltr">int</code> เก็บได้</small>');
     // As TracePlayground.test reads a Thai page: no Latin word outside code but the allowed names.
@@ -110,7 +137,7 @@ describe('the lines', () => {
     expect(calcSays(tEn, 3, '3 * 4 + 2 = 14')).toBe('Line 3: right');
     expect(calcSays(tEn, 4, '3 > 2')).toBe('Line 4: = 1 (true)');
     expect(calcSays(tEn, 5, '010')).toBe('Line 5: = 8, base 8');
-    expect(calcSays(tEn, 6, '7 % 2.0')).toBe('Line 6: % needs whole numbers in C');
+    expect(calcSays(tEn, 6, '7 % 2.0')).toBe('Line 6: % works on int values only (7, not 7.0)');
     expect(calcSays(tTh, 2, '3 * 4 + 2 = 14')).toBe('บรรทัดที่ 2: ถูก');
     for (const text of ['', '   ', 'x goes up 2 each round', 'sum = x + 1']) expect(calcSays(tEn, 1, text)).toBe('');
     expect(calcResult(tEn, { kind: 'error', error: 'shift-range' })).toBe(tEn.calcShiftRange);
@@ -177,7 +204,8 @@ describe('copy', () => {
     }
   });
   it('the prose texts draw no lesson’s code by mistake (a lone "a" is a variable in 2566m Q1), and the Thai help no code at all', async () => {
-    const prose = ['calcHelp', 'calcOctal', 'calcOverflow', 'calcDivideByZero', 'calcModuloDouble', 'calcOctalDigit', 'calcShiftRange', 'calcUnsupported', 'calcIncomplete'] as const;
+    const prose = ['calcHelp', 'calcOctal', 'calcOverflow', 'calcWholeDivision', 'calcDivideByZero', 'calcModuloDouble', 'calcOctalDigit', 'calcShiftRange', 'calcUnsupported',
+      'calcIncomplete', 'calcTimesSign', 'calcDecrement'] as const;
     for (const each of traceLessons) {
       const words = lessonWords(each, await each.trace(), lessonLines(each));
       for (const key of prose) expect(englishPieces(tEn[key], words).filter(piece => piece.code), `${each.id} ${key}`).toEqual([]);
@@ -186,23 +214,62 @@ describe('copy', () => {
   }, 20_000);
 });
 
+describe('what a line shows while the learner types (fix round 1, B1)', () => {
+  // Recheck, 3 Oct: a reason shown on the keystroke made the row grow and shrink as it wrapped (5--3, 08).
+  it('a reason waits for the pause; an answer, a check, a note and a blank line show at once', () => {
+    const incomplete = readLine('17 %'); const answer = readLine('17 % 5');
+    expect(incomplete).toEqual({ kind: 'error', error: 'incomplete' });
+    for (const error of [incomplete, readLine('1 / 0'), readLine('5--3'), readLine('08')]) {
+      expect(error.kind).toBe('error');
+      expect(shownRead(error, true)).toBeNull();
+      expect(shownRead(error, false)).toBe(error);
+    }
+    for (const read of [answer, readLine('3 * 4 = 13'), readLine('3 * 4 = 12'), readLine('note'), readLine('')]) expect(shownRead(read, true)).toBe(read);
+  });
+  // The stylesheet's part of a steady line (no browser here, so the rules themselves are pinned).
+  it('every line has the same fixed result column, and on a phone an empty result keeps its row', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = (selector: string) => [...css.matchAll(new RegExp(`(?:^|[}\\s])${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\{([^}]*)\\}`, 'g'))].map(match => match[1]);
+    const [wide, narrow] = rules('.trace-calc-lines li');
+    // A width from the paper's own width only (never "auto", which follows what a result needs and moves the inputs).
+    expect(wide).toMatch(/grid-template-columns:2\.5ch minmax\(0,1fr\) min\(\d+rem,\d+%\);/);
+    expect(narrow).toMatch(/grid-template-columns:2\.5ch minmax\(0,1fr\);/);
+    const [out, phoneOut] = rules('.trace-calc-out');
+    expect(out).toContain('min-width:0;');
+    expect(out).not.toMatch(/max-width/);
+    expect(phoneOut).toMatch(/min-height:\d+px/);
+    expect(css).toMatch(/@container \(max-width:419px\)\{\s*\.trace-calc-lines li/);
+    expect(css).not.toMatch(/\.trace-calc-out:empty/);
+  });
+  it('the player tests use the course’s own fake DOM, not the apps/web one (fix round 1, B6)', () => {
+    expect(readFileSync(new URL('./scratch-paper.test.ts', import.meta.url), 'utf8')).not.toMatch(/from '[^']*apps\/web/);
+  });
+});
+
 // The player in a small fake DOM: typing in a line saves the draft through onProgress, as the table does.
 describe('in the player', () => {
-  type Proto = Record<string, unknown>;
-  const proto = dom.FakeElement.prototype as unknown as Proto;
-  Object.assign(proto, { querySelector: () => null, closest: () => null, scrollIntoView() {}, getBoundingClientRect: () => ({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }) });
-  (dom.document as unknown as Proto).getElementById = (at: string) => find(element => element.getAttribute('id') === at);
   let root: Root | null = null;
   afterEach(async () => { await act(async () => root?.unmount()); root = null; resetDom(); });
   afterAll(removeDom);
   const byId = (at: string) => find(element => element.getAttribute('id') === at);
   const button = (text: string) => find(element => element.tagName === 'BUTTON' && element.textContent === text);
+  const inputs = () => { const out: string[] = []; for (let i = 0; byId(`${id}-calc-${i}`); i++) out.push(reactProps(byId(`${id}-calc-${i}`)).value); return out; };
+  const status = () => find(element => element.getAttribute('role') === 'status' && element.getAttribute('class') === 'trace-sr')!.textContent;
+  const focused = () => page.activeElement?.getAttribute('id');
   const mount = async (extra: Partial<TracePlaygroundProps>) => {
-    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
     await act(async () => { root!.render(createElement(TracePlayground, { lesson, locale: 'en', trace, ...extra })); await settle(); });
   };
+  const mountLines = (calc: string[], extra: Partial<TracePlaygroundProps> = {}) => mount({ initialCode: serializeWorksheet({ ...empty, calc }), ...extra });
   const type = async (at: string, value: string) => act(async () => { reactProps(byId(at)).onChange({ target: { value } }); await settle(); });
-  const enter = async (at: string) => act(async () => { reactProps(byId(at)).onKeyDown({ key: 'Enter', preventDefault() {}, nativeEvent: { isComposing: false } }); await settle(); });
+  // Enter as React hands it over; isComposing is a Thai (or other) keyboard's Enter that ends a composition.
+  const enter = async (at: string, isComposing = false) => {
+    const prevented = vi.fn();
+    await act(async () => { reactProps(byId(at)).onKeyDown({ key: 'Enter', preventDefault: prevented, nativeEvent: { isComposing } }); await settle(); });
+    return prevented;
+  };
+  const blur = async (at: string) => act(async () => { reactProps(byId(at)).onBlur(); await settle(); });
+  const pause = async () => act(async () => { await new Promise(resolve => setTimeout(resolve, SAY_AFTER + 50)); });
   const click = async (text: string) => act(async () => { reactProps(button(text)).onClick({ preventDefault() {} }); await settle(); });
   const saved = (onProgress: ReturnType<typeof vi.fn>) => JSON.parse(onProgress.mock.calls.at(-1)![0].code) as Worksheet;
 
@@ -212,24 +279,110 @@ describe('in the player', () => {
     await type(`${id}-calc-0`, '17 % 5');
     expect(saved(onProgress).calc).toEqual(['17 % 5']);
     expect(byId(`${id}-calc-0-out`)!.textContent).toBe('= 2');
-    const status = find(element => element.getAttribute('role') === 'status' && element.getAttribute('class') === 'trace-sr')!;
-    expect(status.textContent).toBe('');
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, SAY_AFTER + 50)); });
-    expect(status.textContent).toBe('Line 1: = 2');
-    await act(async () => { reactProps(byId(`${id}-calc-0`)).onBlur(); await settle(); });
-    expect(status.textContent).toBe('');
+    expect(status()).toBe('');
+    await pause();
+    expect(status()).toBe('Line 1: = 2');
+    await blur(`${id}-calc-0`);
+    expect(status()).toBe('');
     await enter(`${id}-calc-0`);
     expect(saved(onProgress).calc).toEqual(['17 % 5', '']);
-    expect(dom.document.activeElement?.getAttribute('id')).toBe(`${id}-calc-1`);
+    expect(focused()).toBe(`${id}-calc-1`);
     await click(tEn.calcRemove);
     expect(saved(onProgress).calc).toEqual(['17 % 5']);
-    expect(dom.document.activeElement?.getAttribute('id')).toBe(`${id}-calc-0`);
+    expect(focused()).toBe(`${id}-calc-0`);
     await click(tEn.calcAdd);
-    expect(dom.document.activeElement?.getAttribute('id')).toBe(`${id}-calc-1`);
+    expect(focused()).toBe(`${id}-calc-1`);
     // Back to one empty line: the draft is the starter again.
     await click(tEn.calcRemove);
     await type(`${id}-calc-0`, '');
     expect(onProgress.mock.calls.at(-1)![0].code).toBe(lesson.starter);
+  });
+
+  it('B1: a half-typed calculation shows "not finished" only after the pause or on leaving the line, never while typing', async () => {
+    await mount({});
+    const out = () => byId(`${id}-calc-0-out`)!;
+    await type(`${id}-calc-0`, '17 %');
+    expect(out().getAttribute('data-kind')).toBe('typing');
+    expect(out().textContent).toBe('');
+    await pause();
+    expect(out().getAttribute('data-kind')).toBe('error');
+    expect(out().textContent).toBe(tEn.calcIncomplete);
+    expect(status()).toBe(`Line 1: ${tEn.calcIncomplete}`);
+    // Typing again hides it until the next pause; leaving the line shows it (and says it) at once.
+    await type(`${id}-calc-0`, '17 % (');
+    expect(out().textContent).toBe('');
+    await blur(`${id}-calc-0`);
+    expect(out().textContent).toBe(tEn.calcIncomplete);
+    expect(status()).toBe(`Line 1: ${tEn.calcIncomplete}`);
+    // Only the line being typed in waits: another line's "not finished" stays.
+    await enter(`${id}-calc-0`);
+    await type(`${id}-calc-1`, '2 +');
+    expect(out().textContent).toBe(tEn.calcIncomplete);
+    expect(byId(`${id}-calc-1-out`)!.textContent).toBe('');
+  });
+
+  it.each([['en', 'Line 1: = 2', 'Line 2: = 12'], ['th', 'บรรทัดที่ 1: = 2', 'บรรทัดที่ 2: = 12']] as const)(
+    'B2: Enter right after typing says the result at once, then moves on; the blur that move causes keeps it (%s)', async (locale, first, second) => {
+      await mount({ locale });
+      await type(`${id}-calc-0`, '17 % 5');
+      expect(status()).toBe('');
+      await enter(`${id}-calc-0`);
+      expect(status()).toBe(first);
+      expect(focused()).toBe(`${id}-calc-1`);
+      // The browser blurs line 1 as the focus moves: what Enter said stays, and the cancelled pause says nothing later.
+      await blur(`${id}-calc-0`);
+      expect(status()).toBe(first);
+      await pause();
+      expect(status()).toBe(first);
+      // A later blur with nothing waiting clears it.
+      await blur(`${id}-calc-1`);
+      expect(status()).toBe('');
+      // Leaving a line typed in says its result at once too, and only once.
+      await type(`${id}-calc-1`, '3 * 4');
+      await blur(`${id}-calc-1`);
+      expect(status()).toBe(second);
+      await pause();
+      expect(status()).toBe(second);
+    });
+
+  it('B5: Enter on a middle line moves the focus and adds nothing; on the last of CALC_LINES it changes nothing; not while composing', async () => {
+    const onProgress = vi.fn();
+    await mountLines(['1 + 1', '2 + 2', '3 + 3'], { onProgress });
+    expect(await enter(`${id}-calc-1`)).toHaveBeenCalledTimes(1);
+    expect(focused()).toBe(`${id}-calc-2`);
+    expect(inputs()).toEqual(['1 + 1', '2 + 2', '3 + 3']);
+    expect(onProgress).not.toHaveBeenCalled();
+    expect(status()).toBe('Line 2: = 4');
+    // The Enter that ends a composition is not a new line, and says nothing.
+    expect(await enter(`${id}-calc-2`, true)).not.toHaveBeenCalled();
+    expect(focused()).toBe(`${id}-calc-2`);
+    expect(inputs()).toHaveLength(3);
+    expect(status()).toBe('Line 2: = 4');
+    await act(async () => root?.unmount()); root = null; resetDom();
+    const full = Array.from({ length: CALC_LINES }, (_, i) => `${i} + 1`);
+    await mountLines(full, { onProgress });
+    byId(`${id}-calc-${CALC_LINES - 1}`)!.focus();
+    await enter(`${id}-calc-${CALC_LINES - 1}`);
+    expect(inputs()).toEqual(full);
+    expect(focused()).toBe(`${id}-calc-${CALC_LINES - 1}`);
+    expect(onProgress).not.toHaveBeenCalled();
+    expect(status()).toBe(`Line ${CALC_LINES}: = ${CALC_LINES}`);
+    // The focus did not move, so leaving the line later clears what Enter said.
+    await blur(`${id}-calc-${CALC_LINES - 1}`);
+    expect(status()).toBe('');
+  });
+
+  it('B5: a Remove that leaves Remove on screen keeps the focus on it; the one that takes it away moves it to the last line', async () => {
+    await mountLines(['1', '', '']);
+    const remove = () => button(tEn.calcRemove)!;
+    remove().focus();
+    await click(tEn.calcRemove);
+    expect(inputs()).toEqual(['1', '']);
+    expect(page.activeElement).toBe(remove());
+    await click(tEn.calcRemove);
+    expect(inputs()).toEqual(['1']);
+    expect(button(tEn.calcRemove)).toBeNull();
+    expect(focused()).toBe(`${id}-calc-0`);
   });
 
   it('a hand-in keeps the lines in the draft but marks only the answer; `last` has no calc; Practise again clears the paper', async () => {
@@ -247,7 +400,7 @@ describe('in the player', () => {
     // Editing the paper after a hand-in is not a change to the handed-in work.
     await type(`${id}-calc-0`, '7 / 2 = 3');
     expect(saved(onProgress).calc).toEqual(['7 / 2 = 3']);
-    expect(dom.document.body.textContent).not.toContain(tEn.changedSince);
+    expect(page.body.textContent).not.toContain(tEn.changedSince);
     await click(tEn.practiseAgain);
     await click(tEn.confirmPractiseYes);
     expect(saved(onProgress)).toEqual({ ...empty, watched: false });

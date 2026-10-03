@@ -186,10 +186,15 @@ export const traceCopy = {
     calcHelp: 'Optional. Write any calculation, like 23 % 4, to see its answer the way C works it out: 7 / 2 is 3. Write your own answer after = to check it. Other lines are notes.',
     calcLine: 'Line {n}', calcAdd: 'Add another line', calcRemove: 'Remove the last line', calcMax: 'The scratch paper has room for {n} lines.',
     calcTrue: 'true', calcFalse: 'false', calcRight: 'right', calcWrong: 'not right: C gives {value}',
-    calcOctal: 'base 8', calcOverflow: 'too big for an int',
-    calcDivideByZero: 'C cannot divide by 0', calcModuloDouble: '% needs whole numbers in C',
-    calcOctalDigit: 'Numbers that start with 0 are base 8 in C, which has no 8 or 9', calcCharLiteral: "One letter or symbol between ' ', like 'A'",
+    // True about C (Claude's fix round 1, 3 Oct): C compiles 1 / 0 (it has no answer to give); 010 is 8, 09 does not compile.
+    calcOctal: 'base 8', calcOverflow: 'outside what an int holds',
+    // ÷ is C's / on the paper; the hints' 99 ÷ 5 = 19.8 is 19 in C (scratch-calc.ts whole-division).
+    calcWholeDivision: '÷ read as C’s /: whole numbers drop the remainder',
+    calcDivideByZero: 'Dividing by 0 gives C no number to work with', calcModuloDouble: '% works on int values only (7, not 7.0)',
+    calcOctalDigit: 'Whole numbers that start with 0, like 010, are base 8 in C, which has no 8 or 9', calcCharLiteral: "One letter or symbol between ' ', like 'A'",
     calcShiftRange: 'Shift by 0 to 31 only', calcUnsupported: 'The scratch paper does not work this out', calcIncomplete: 'The calculation is not finished yet',
+    // 3 x 4, 2(3), 3 4 (times as school writes it); 5--3 (C reads -- as one sign, not minus minus 3).
+    calcTimesSign: 'C writes times as *', calcDecrement: 'C reads -- or ++ as one sign that changes one variable by 1: write it like 5 - -3 or 3 + +4',
     // What the screen reader hears once the learner stops typing in a line.
     calcSays: 'Line {n}: {result}',
   },
@@ -328,9 +333,11 @@ export const traceCopy = {
     calcLine: 'บรรทัดที่ {n}', calcAdd: 'เพิ่มบรรทัด', calcRemove: 'ลบบรรทัดสุดท้าย', calcMax: 'กระดาษทดมีที่สำหรับ {n} บรรทัด',
     calcTrue: 'จริง', calcFalse: 'เท็จ', calcRight: 'ถูก', calcWrong: 'ยังไม่ถูก ภาษา C ได้ {value}',
     calcOctal: 'ฐาน 8', calcOverflow: 'เกินที่ int เก็บได้',
-    calcDivideByZero: 'ภาษา C หารด้วย 0 ไม่ได้', calcModuloDouble: 'ภาษา C ใช้ % ได้กับจำนวนเต็มเท่านั้น',
-    calcOctalDigit: 'เลขที่ขึ้นต้นด้วย 0 คือเลขฐาน 8 ในภาษา C ซึ่งไม่มี 8 และ 9', calcCharLiteral: "ใส่ตัวอักษรหรือสัญลักษณ์ 1 ตัวใน ' ' เช่น 'A'",
+    calcWholeDivision: 'อ่าน ÷ เป็น / ของภาษา C จำนวนเต็มหารกันแล้วตัดเศษทิ้ง',
+    calcDivideByZero: 'หารด้วย 0 แล้วภาษา C ไม่ได้ตัวเลขที่ใช้คิดต่อ', calcModuloDouble: 'ภาษา C ใช้ % ได้กับค่า int เท่านั้น (7 ได้ แต่ 7.0 ไม่ได้)',
+    calcOctalDigit: 'จำนวนเต็มที่เขียนขึ้นต้นด้วย 0 เช่น 010 คือเลขฐาน 8 ในภาษา C ซึ่งไม่มี 8 และ 9', calcCharLiteral: "ใส่ตัวอักษรหรือสัญลักษณ์ 1 ตัวใน ' ' เช่น 'A'",
     calcShiftRange: 'เลื่อนบิตได้ 0 ถึง 31 เท่านั้น', calcUnsupported: 'กระดาษทดยังคิดแบบนี้ไม่ได้', calcIncomplete: 'การคำนวณยังไม่ครบ',
+    calcTimesSign: 'ภาษา C ใช้ * เป็นเครื่องหมายคูณ', calcDecrement: 'ภาษา C อ่าน -- หรือ ++ เป็นเครื่องหมายเดียวที่เพิ่มหรือลดค่าตัวแปรทีละ 1 ให้เขียนแบบ 5 - -3',
     calcSays: 'บรรทัดที่ {n}: {result}',
   },
 } as const;

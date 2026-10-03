@@ -46,6 +46,9 @@ describe('evaluate: C rules', () => {
     ["'\\f'", '12'], ["'\\v'", '11'], ["'\\101'", "65 'A'"], ["'\\x41'", "65 'A'"], ["'\\x7e'", "126 '~'"], ["'\\377'", '-1'],
     ["'\\xFF' + 1", '0'], ["''", 'error: char-literal'], ["'ab'", 'error: char-literal'], ["'ก'", 'error: char-literal'],
     ["'A", 'error: char-literal'], ["'\\q'", 'error: char-literal'], ["'\\400'", 'error: char-literal'], ["'\\x'", 'error: char-literal'],
+    // \? is C's too; \x takes every hex digit after it, up to what a char holds
+    ["'\\?'", "63 '?'"], ["'\\x0041'", "65 'A'"], ["'\\x00000000000000000000041'", "65 'A'"], ["'\\x07e'", "126 '~'"], ["'\\x0FF'", '-1'],
+    ["'\\x100'", 'error: char-literal'], ["'\\xfff'", 'error: char-literal'], ["'\\xG'", 'error: char-literal'],
     ['67', '67'], ["'A' < 'B'", '1 (logic)'],
     // octal and hex
     ['010', '8 [octal]'], ['0', '0'], ['00', '0 [octal]'], ['0777', '511 [octal]'], ['010 + 0x10', '24 [octal]'],
@@ -83,21 +86,38 @@ describe('evaluate: C rules', () => {
     ['-(-2147483647 - 1)', '2147483648 [overflow]'], ['(-2147483647 - 1) / -1', '2147483648 [overflow]'], ['(int) 3e9', '3000000000 [overflow]'],
     ['(int) -3e9', '-3000000000 [overflow]'], ['0xFFFFFFFF', '4294967295 [overflow]'], ['2147483647 * 2 / 2', '2147483647 [overflow]'],
     ['(short)(2147483647 + 1)', '0 [overflow]'], ['017777777777 + 1', '2147483648 [octal, overflow]'],
+    // past 2^53 the digits are still the exact ones (a double would print 99996000059999600000)
+    ['99999 * 99999 * 99999 * 99999', '99996000059999600001 [overflow]'], ['-99999 * 99999 * 99999 * 99999', '-99996000059999600001 [overflow]'],
+    ['9007199254740993', '9007199254740993 [overflow]'], ['-9007199254740993', '-9007199254740993 [overflow]'],
+    ['123456789012345678901234567890123456789012345678901234567890', '123456789012345678901234567890123456789012345678901234567890 [overflow]'],
     // division by zero
     ['5 / 0', 'error: divide-by-zero'], ['5 % 0', 'error: divide-by-zero'], ['5.0 / 0', 'error: divide-by-zero'], ['5 / 0.0', 'error: divide-by-zero'],
     ['5 / (3 - 3)', 'error: divide-by-zero'], ['7.0 % 2', 'error: modulo-double'], ['7 % 2.0', 'error: modulo-double'],
-    // Unicode operators
-    ['17 × 2', '34'], ['17 ÷ 2', '8'], ['5 − 7', '-2'], ['5 – 7', '-2'], ['2 ≤ 3', '1 (logic)'], ['2 ≥ 3', '0 (logic)'], ['2 ≠ 3', '1 (logic)'],
+    // Unicode operators; ÷ is C's /, and says so when it drops a remainder (typed / does not)
+    ['17 × 2', '34'], ['17 ÷ 2', '8 [whole-division]'], ['5 − 7', '-2'], ['5 – 7', '-2'], ['2 ≤ 3', '1 (logic)'], ['2 ≥ 3', '0 (logic)'], ['2 ≠ 3', '1 (logic)'],
+    ['16 ÷ 2', '8'], ['17 / 2', '8'], ['-7 ÷ 2', '-3 [whole-division]'], ['7.0 ÷ 2', '3.5'], ['1 + 6 ÷ 4 * 2', '3 [whole-division]'], ['5 ÷ 0', 'error: divide-by-zero'],
+    ['5.0 ÷ 0', 'error: divide-by-zero'], ['0 && 7 ÷ 2', '0 (logic)'], ['010 ÷ 3', '2 [octal, whole-division]'],
+    // times written the school way: C only has *
+    ['3 x 4', 'error: times-sign'], ['3X4', 'error: times-sign'], ['3x4', 'error: times-sign'], ['3 · 4', 'error: times-sign'], ['3·4', 'error: times-sign'],
+    ['3 ⋅ 4', 'error: times-sign'], ['2(3)', 'error: times-sign'], ['2 (1 + 2)', 'error: times-sign'], ['3 4', 'null'], ['1 2 3 4', 'null'], ['4  2  6', 'null'], ['3 x4', 'error: times-sign'],
+    ['3x 4', 'error: times-sign'], ['2x3x4', 'error: times-sign'], ['1.5x2', 'error: times-sign'], ['3 x (2)', 'error: times-sign'], ['0x10 x 2', 'error: times-sign'],
+    ['-3 x 2', 'error: times-sign'], ['2(3', 'error: times-sign'],
+    // ... but not hex, words or char literals
+    ['0x1F', '31'], ['0x1F + 0X2', '33'], ["'x'", "120 'x'"], ["'x' + 1", "121 'y'"], ["'X' * 1", "88 'X'"], ['3 x', 'null'], ['x 3', 'null'], ['3x', 'null'],
+    ['max 3', 'null'], ['round 3 (last)', 'null'], ['3 x -2', 'null'], ['0x 5', 'null'], ['3 xx 4', 'null'], ['3 x 4 cm', 'null'], ["'x' 3", 'error: incomplete'],
     // not calculations: names (any language), strings, words, signs C has no use for here
     ['x + 1', 'null'], ['sum', 'null'], ['ผลรวม', 'null'], ['"hi"', 'null'], ['sizeof(int)', 'null'], ['f(2)', 'null'], ['', 'null'],
     ['   ', 'null'], ['5x', 'null'], ['2nd', 'null'], ['1, 2', 'null'], ['17 % 5;', 'null'], ['a[0]', 'null'], ['i++', 'null'], ['3.5x', 'null'],
     ['int', 'null'], ['(int) x', 'null'], ["don't", 'null'], ['1 + 2 ...', 'null'], ['5 รอบ', 'null'],
     // what C has but a calculation cannot use
-    ['1 = 1', 'error: unsupported'], ['5++', 'error: unsupported'], ['5--3', 'error: unsupported'], ['5 += 1', 'error: unsupported'],
+    ['1 = 1', 'error: unsupported'], ['5 += 1', 'error: unsupported'], ['1 -> 2', 'error: unsupported'],
     ['5 - -3', '8'], ['5 + +3', '8'], ['-+-3', '3'], ['1e400', 'error: unsupported'], ['1e308 * 10', 'error: unsupported'],
+    // ++ and -- are one sign each in C (add or take 1 from a variable), not two
+    ['5++', 'error: decrement'], ['5--3', 'error: decrement'], ['--3', 'error: decrement'], ['1--1', 'error: decrement'], ['3+++4', 'error: decrement'],
+    ['++3', 'error: decrement'], ['i++', 'null'], ['x--', 'null'],
     // not whole yet
     ['17 %', 'error: incomplete'], ['(1 + 2', 'error: incomplete'], ['1 + 2)', 'error: incomplete'], ['1 ? 2', 'error: incomplete'],
-    ['* 3', 'error: incomplete'], ['3 4', 'error: incomplete'], ['()', 'error: incomplete'], ['?', 'error: incomplete'], ["'A' +", 'error: incomplete'],
+    ['* 3', 'error: incomplete'], ['()', 'error: incomplete'], ['?', 'error: incomplete'], ["'A' +", 'error: incomplete'],
   ])('%s -> %s', (expression, expected) => expect(shown(expression)).toBe(expected));
 
   it('flags a letter only for a char literal or a (char) cast with an int result 33..126', () => {
@@ -118,6 +138,13 @@ describe('evaluate: C rules', () => {
     expect(readLine('99999 * 99999 * 99999 * 99999 = 99996000059999600001')).toMatchObject({ kind: 'check', right: true, notes: ['overflow'] });
     expect(readLine('99999 * 99999 * 99999 * 99999 = 99996000059999600000')).toMatchObject({ kind: 'check', right: false });
     expect(readLine('(99999 * 99999 * 99999 * 99999 + 1) % 10 = 2')).toMatchObject({ kind: 'check', right: true });
+    // ... and shows them: the digits ride along only where the double cannot hold them.
+    expect(evaluate('99999 * 99999 * 99999 * 99999')).toEqual({ value: { type: 'int', value: Number('99996000059999600001'), digits: '99996000059999600001' }, notes: ['overflow'] });
+    expect(evaluate('9007199254740991')).toEqual({ value: { type: 'int', value: 9007199254740991 }, notes: ['overflow'] });
+    expect(evaluate('-9007199254740991')).toEqual({ value: { type: 'int', value: -9007199254740991 }, notes: ['overflow'] });
+    expect(evaluate('9007199254740992')).toEqual({ value: { type: 'int', value: 9007199254740992, digits: '9007199254740992' }, notes: ['overflow'] });
+    expect(line('99999 * 99999 * 99999 * 99999 = 5')).toBe('✗ = 99996000059999600001 [overflow]');
+    expect(line('5 = 99999 * 99999 * 99999 * 99999')).toBe('✗ = 99996000059999600001 [overflow]');
   });
   it('stops at nesting deeper than any line of the paper', () => {
     expect(shown(`${'('.repeat(25)}1${')'.repeat(25)}`)).toBe('1');
@@ -127,6 +154,10 @@ describe('evaluate: C rules', () => {
     expect(shown(`${'1 ? '.repeat(150)}1${' : 0'.repeat(150)}`)).toBe('error: unsupported');
     expect(shown(`${'(int)'.repeat(150)}1`)).toBe('error: unsupported');
     expect(shown('('.repeat(100_000))).toBe('error: unsupported');
+    // The guard counts brackets open at once, not brackets in all: 120 of them side by side (no 60-character line
+    // holds that many) still work out.
+    expect(shown(Array(60).fill('((1))').join('+'))).toBe('60');
+    expect(shown(Array(60).fill('-(-1)').join('+'))).toBe('60');
   });
 });
 
@@ -137,7 +168,7 @@ describe('formatValue', () => {
     [{ type: 'int', value: 92, letter: true }, "92 '\\\\'"], [{ type: 'int', value: 33, letter: true }, "33 '!'"],
     [{ type: 'int', value: 126, letter: true }, "126 '~'"], [{ type: 'int', value: 32, letter: true }, '32'],
     [{ type: 'int', value: 127, letter: true }, '127'], [{ type: 'int', value: 200, letter: true }, '200'], [{ type: 'int', value: 1, logic: true }, '1'],
-    [{ type: 'int', value: 1e22 }, '10000000000000000000000'],
+    [{ type: 'int', value: 1e22 }, '10000000000000000000000'], [{ type: 'int', value: 1e20, digits: '99996000059999600001' }, '99996000059999600001'],
     [{ type: 'double', value: 4 }, '4.0'], [{ type: 'double', value: -4 }, '-4.0'], [{ type: 'double', value: 3.5 }, '3.5'],
     [{ type: 'double', value: 10 / 3 }, '3.333333'], [{ type: 'double', value: 0.25 }, '0.25'], [{ type: 'double', value: -0 }, '0.0'],
     [{ type: 'double', value: -2.5 }, '-2.5'], [{ type: 'double', value: 2.9999999 }, '3.0'], [{ type: 'double', value: 1e-7 }, '0.0'],
@@ -151,15 +182,22 @@ describe('readLine: every kind of line', () => {
   it.each([
     // empty and notes
     ['', 'empty'], ['   ', 'empty'], ['\t', 'empty'], ['x goes up 2 each round', 'note'], ['ผลรวมเพิ่มทีละ 2', 'note'], ['รอบที่ 3', 'note'],
-    ["don't = 5", 'note'], ['(int) +', 'note'], ['17 % 5;', 'note'],
+    ["don't = 5", 'note'], ['17 % 5;', 'note'], ['x goes up 2 (each round)', 'note'], ['max 3', 'note'],
+    // C's own letters (a cast, hex, an exponent) are a calculation still being written, not a sentence
+    ['(int) +', 'error: incomplete'], ['0x1F +', 'error: incomplete'], ['1e3 *', 'error: incomplete'],
     // answers
     ['17 % 5', '= 2'], ["'A' + 2", "= 67 'C'"], ['3 > 2', '= 1 (logic)'], ['1 == 1', '= 1 (logic)'], ['5 ≠ 3', '= 1 (logic)'], ['2 ≤ 2', '= 1 (logic)'],
     ['010 + 1', '= 9 [octal]'], ['  7 / 2  ', '= 3'], ["'=' + 0", "= 61 '='"],
     // a bare = at the end
     ['17 % 5 =', '= 2'], ['17 % 5 = ', '= 2'], ['7.0 / 2=', '= 3.5'], ['2147483647 + 1 =', '= 2147483648 [overflow]'],
     // label lines
-    ['sum = 2 + 4 + 6', '= 12'], ['ผลรวม = 2+4+6', '= 12'], ['ผลรวม = 2 × 3', '= 6'], ['x = 7 / 2', '= 3'], [' = 5', '= 5'],
+    ['sum = 2 + 4 + 6', '= 12'], ['ผลรวม = 2+4+6', '= 12'], ['ผลรวม = 2 × 3', '= 6'], ['x = 7 / 2', '= 3'], [' = 5 + 0', '= 5'],
     ['avg = (2 + 3) / 2.0', '= 2.5'], ['x = 08', 'error: octal-digit'], ['sum = 2 +', 'error: incomplete'], ['y = 1 / 0', 'error: divide-by-zero'],
+    ['x = -(1 + 1)', '= -2'], ['x = (int) 7', '= 7'], ['x = - -2', '= 2'], ['x = 99 ÷ 5', '= 19 [whole-division]'],
+    // ... but never the learner's own number said back
+    [' = 5', 'note'], ['= 5', 'note'], ['x = 5', 'note'], ['x == 3 = 7', 'note'], ['1,000 + 1 = 5', 'note'], ['sum = +5', 'note'], ['x = -2', 'note'],
+    ['x = (5)', 'note'], ['x = ((-2))', 'note'], ['x = -(2)', 'note'], ["x = 'A'", "= 65 'A'"], ["x = '\\?'", "= 63 '?'"], ['x = 3.33f', '= 3.33'], ["ch1 = 'Z'", "= 90 'Z'"], ['m = 010', '= 8 [octal]'], ['x = 0x1F', '= 31'], ['x = 1e3', '= 1000.0'], ['x = 5', 'note'], ['x = 5.0', 'note'], ['i = 1 2 3 4', 'note'], ['y = 4 7 10 13', 'note'], ['1 2 3 4', 'note'], ['3 x 4 = 13', 'error: times-sign'],
+    ['3 x 4 =', 'error: times-sign'], ['12 = 3 x 4', 'error: times-sign'],
     // checks
     ['3 * 4 + 2 = 14', '✓ = 14'], ['3 * 4 + 2 = 15', '✗ = 14'], ['14 = 3 * 4 + 2', '✓ = 14'], ['15 = 3 * 4 + 2', '✗ = 14'],
     ["'A' + 2 = 'C'", "✓ = 67 'C'"], ["'A' + 2 = 67", "✓ = 67 'C'"], ["'A' + 2 = 'D'", "✗ = 67 'C'"], ["'C' = 'A' + 2", "✓ = 67 'C'"],
@@ -176,6 +214,21 @@ describe('readLine: every kind of line', () => {
     ['2.0 / 3 = 0.66', '✗ = 0.666667'], ['2.0 / 3 = .67', '✓ = 0.666667'], ['1.0 / 8 = 0.13', '✓ = 0.125'], ['1.0 / 8 = 0.12', '✓ = 0.125'],
     ['1.0 / 8 = 0.14', '✗ = 0.125'], ['-10.0 / 3 = -3.33', '✓ = -3.333333'], ['0.1 + 0.2 = 0.3', '✓ = 0.3'], ['1.0 / 3 = 0.333333', '✓ = 0.333333'],
     ['10.0 / 3 = 1.0 * 3.33', '✗ = 3.333333'], ['(double) 1 / 4 = 0.25', '✓ = 0.25'],
+    // a plain answer may have brackets, a sign or a suffix; its decimals count through them
+    ['(3.33) = 10.0 / 3', '✓ = 3.333333'], ['+3.33 = 10.0 / 3', '✓ = 3.333333'], ['10.0 / 3 = +3.33', '✓ = 3.333333'], ['10.0 / 3 = (3.33)', '✓ = 3.333333'],
+    ['10.0 / 3 = 3.33f', '✓ = 3.333333'], ['10.0 / 3 = 3.33F', '✓ = 3.333333'], ['10.0 / 3 = 3.33L', '✓ = 3.333333'], ['-10.0 / 3 = (-3.33)', '✓ = -3.333333'],
+    ['-10.0 / 3 = -(3.33)', '✓ = -3.333333'], ['10.0 / 3 = 3.4f', '✗ = 3.333333'], ['(-2) = 1 - 3', '✓ = -2'], ['((7)) = 3 + 4', '✓ = 7'], ['-(2) = 1 - 3', '✓ = -2'],
+    // two plain numbers: the one with fewer decimals sets how close is right, whichever side it is on
+    ['3.33 = 3.333', '✓ = 3.33'], ['3.333 = 3.33', '✓ = 3.333'], ['3.33 = 3.34', '✗ = 3.33'], ['3.34 = 3.33', '✗ = 3.34'], ['3.3 = 3.333', '✓ = 3.3'],
+    ['3.333 = 3.3', '✓ = 3.333'], ['3 = 3.0', '✓ = 3'], ['3.0 = 3', '✓ = 3.0'], ['3.5 = 3', '✗ = 3.5'], ['3 = 3.5', '✗ = 3'], ['(3.33) = 3.333f', '✓ = 3.33'],
+    // ÷ from the hints: C's /, with a note when a remainder was dropped
+    ['99 ÷ 5 = 19.8', '✗ = 19 [whole-division]'], ['99 ÷ 5', '= 19 [whole-division]'], ['10 × (10 + 1) ÷ 2 = 55', '✓ = 55'], ['7 / 2', '= 3'],
+    ['99 / 5 = 19.8', '✗ = 19'], ['99.0 ÷ 5 = 19.8', '✓ = 19.8'], ['19 = 99 ÷ 5', '✓ = 19 [whole-division]'],
+    // the hints' chains: label = calculation = answer checks the calculation
+    ['sum = 2 × 55 = 110', '✓ = 110'], ['ผลรวม = 2 + 4 = 7', '✗ = 6'], ['= 2 + 4 = 6', '✓ = 6'], ['sum = 10.0 / 3 = 3.33', '✓ = 3.333333'],
+    ['sum = 99 ÷ 5 = 19.8', '✗ = 19 [whole-division]'], ['sum = 2 x 55 = 110', 'error: times-sign'], ['sum = 1 / 0 = 5', 'error: divide-by-zero'],
+    ['sum = 2 + 4 = (6)', '✓ = 6'], ['sum = 2 + 4 =', 'note'], ['x = 3 = 3', 'note'], ['sum = 2 + 4 = 1 + 5', 'note'], ['3 = 2 + 1 = 3', 'note'],
+    ['sum = y = 3', 'note'], ['sum = 2 + 4 = six', 'note'], ['a = b = c = 3', 'note'], ['sum = 2 + 4 = 6 = 6', 'note'],
     // errors on either side
     ['17 % 0 =', 'error: divide-by-zero'], ['1 / 0 = 5', 'error: divide-by-zero'], ['5 = 1 / 0', 'error: divide-by-zero'], ['7.0 % 2', 'error: modulo-double'],
     ['1 << 32', 'error: shift-range'], ['08 + 1', 'error: octal-digit'], ["'ab'", 'error: char-literal'], ["'ก' + 1", 'error: char-literal'],
