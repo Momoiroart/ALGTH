@@ -1,11 +1,10 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { ArrowRight, Check, Palette } from 'lucide-react';
-import { themeColors } from './themeColors';
+import { themeColors, themePresets as presets } from './themeColors';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth, useAuthCopy } from '../auth/AuthProvider';
 import './shell.css';
 
-const presets = [{ color: '#663bc4', name: 'purple' }, { color: '#126b83', name: 'ocean' }, { color: '#943a63', name: 'berry' }, { color: '#327451', name: 'forest' }] as const;
 export function ThemePreferences() {
   const auth = useAuth(); const t = useAuthCopy(); const id = useId();
   const [color, setColor] = useState(auth.student?.theme_color || presets[0].color);

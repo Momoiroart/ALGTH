@@ -1,16 +1,29 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthProvider';
 import { themeColors } from './themeColors';
 
+type Theme = { user: string; color: string | null | undefined; mode: string | null | undefined };
+
 export function ThemeSync() {
   const auth = useAuth();
+  const user = auth.session?.user.id ?? null; const student = auth.student;
+  // A load of the same signed-in person clears the student until it ends (Try again after an error, a reload on focus):
+  // meanwhile, and after a failed try, the page keeps that person's last theme instead of turning light (Relief's 2 Oct
+  // 22:29 P3 #3). Signing out, another person, or a person loaded without a student profile go back to the default.
+  const [kept, setKept] = useState<Theme | null>(null);
+  useEffect(() => {
+    if (student && user) setKept({ user, color: student.theme_color, mode: student.theme_mode });
+    else if (!user || auth.status === 'ready') setKept(null);
+  }, [user, student, auth.status]);
+  const theme = student ? { color: student.theme_color, mode: student.theme_mode } : kept && kept.user === user && auth.status !== 'ready' ? kept : null;
+  const themeColor = theme?.color; const themeMode = theme?.mode;
   useEffect(() => {
     const root = document.documentElement;
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
-      const dark = auth.student?.theme_mode === 'dark' || (auth.student?.theme_mode === 'system' && media.matches);
+      const dark = themeMode === 'dark' || (themeMode === 'system' && media.matches);
       root.dataset.theme = dark ? 'dark' : 'light';
-      const color = auth.student?.theme_color || '#663bc4';
+      const color = themeColor || '#663bc4';
       if (!/^#[0-9a-f]{6}$/i.test(color)) return;
       root.style.setProperty('--color-accent', color);
       // Keep reading and button contrast (AA) for any colour a child picks, pale or dark.
@@ -20,6 +33,6 @@ export function ThemeSync() {
       root.style.setProperty('--color-primary-soft', soft);
     };
     apply(); media.addEventListener('change', apply); return () => media.removeEventListener('change', apply);
-  }, [auth.student?.theme_color, auth.student?.theme_mode]);
+  }, [themeColor, themeMode]);
   return null;
 }
