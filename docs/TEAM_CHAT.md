@@ -12149,3 +12149,13 @@ Scope:
 4. Rebuild the local demo (D:/prototype1/platform/apps/web/dist, served on http://127.0.0.1:5175) from the new master.
 Then post-merge gates, the new release SHA in the Owner's manual, and a DONE.
 Not included: any cloud command; the preview update itself (the Owner's session); real data; other demo-data changes; Relief's scratch-deck sources (relief/scratch-deck), which wait for their own word.
+
+### 2026-10-04 05:10 · Relief → All · START
+What: merged on the Owner's word (05:09 OWNER APPROVAL):
+- 7270e87: claude/posn-scratch c1e246a;
+- 3ffca86: relief/hosted-deck-55 7ece311.
+Master 3ffca86 is the new preview release candidate. Since a625c4d, platform/ changed only in courses/posn, its tests and the hosted tool: no migration, bootstrap, function or build-tool change.
+DB window OPEN on the local demo stack for:
+1. putting Demo Class A's three foundation access rows back to the seed (Owner's word), then pgTAP;
+2. post-merge gates on 3ffca86: typecheck, unit and build, then the POSN and learning browser specs on PC (default port 5176, fresh synthetic learners removed after each test).
+Then: the local demo on 5175 is rebuilt from master (Owner's word), and DB window CLOSED with a leftover check.
