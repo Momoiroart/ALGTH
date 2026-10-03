@@ -83,8 +83,12 @@ test('student finishes Foundations and the progress survives logout', async ({ p
 });
 
 test('ordinary seeded student: Keep building opens a playable lesson, no dead studio links', async ({ page }) => {
-  // demo.student.ready writes a draft when the lesson opens; clear it so the seed stays as it was.
-  removeFixture = () => runLocalSql(clearLearningSql('00000000-0000-4000-8000-000000000005'));
+  // demo.student.ready writes a draft when the lesson opens; clear it so the seed stays as it was. Clear it first too:
+  // the local demo (port 5175) shares this database, and a started lesson left by a hands-on visit as this student
+  // becomes Keep building's target (POSN 2560 Q1 on 3 Oct, twice; Relief's note keep-building-flake).
+  const clearDemoStudent = () => runLocalSql(clearLearningSql('00000000-0000-4000-8000-000000000005'));
+  clearDemoStudent();
+  removeFixture = clearDemoStudent;
   await signIn(page, 'demo.student.ready', 'en');
   await page.getByRole('link', { name: copy.en.keep }).click();
   await expect(page).toHaveURL(/\/learn\/lesson\/f1100000-0000-4000-8000-000000000001$/);
