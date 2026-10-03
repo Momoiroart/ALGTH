@@ -75,6 +75,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const ids = useId();
   const declineLauncher = useRef<HTMLButtonElement>(null);
   const classHeading = useRef<HTMLHeadingElement>(null);
+  const committedDecline = useRef<string | null>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const pupilName = useRef<HTMLInputElement>(null);
   const createName = useRef<HTMLInputElement>(null);
@@ -114,9 +115,17 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const selected = visibleClasses.find((c) => c.id === classId)
     ?? (!admin || (!classId && location.hash === '#accounts') ? shownClasses[0] : undefined);
   // One-time codes, form notes and a started decline go when the class shown or the user changes (P3 #8).
-  useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); }, [selected?.id, auth.session?.user.id]);
+  useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); committedDecline.current = null; }, [selected?.id, auth.session?.user.id]);
   const algonova = isAlgonova(selected);
   const declined = !!selected?.declined_at;
+  useLayoutEffect(() => {
+    if (!declined || committedDecline.current !== selected?.id) return;
+    // The write can succeed while its refresh fails. On a later successful Retry,
+    // the warning/launcher disappears after the dialog's close effect already ran.
+    // Restore focus once for this committed decline, unless the user moved elsewhere.
+    committedDecline.current = null;
+    if (document.activeElement === document.body) classHeading.current?.focus();
+  }, [selected?.id, declined]);
   const pendingReview = selected?.needs_admin_review === true && !declined;
   const canManageAccounts = !declined && (admin || !pendingReview);
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
@@ -398,7 +407,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
               : result.error.message === 'Pay period is locked' ? t.declineLocked
               : result.error.code === '55000' ? t.declineUnavailable
               : t.declineFailed);
-            else if (!result.error) setClassId(current);
+            else if (!result.error) { committedDecline.current = current; setClassId(current); }
             return result;
           }, t.declineSaved, { showFailureMessage: false });
           if (!ok && !invalidReason) setDeclineError(value => value || t.declineFailed);
