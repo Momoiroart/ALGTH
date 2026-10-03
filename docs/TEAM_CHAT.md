@@ -10286,3 +10286,20 @@ What: Relief claims your 09:29 DONE, the POSN P3 round claude/posn-p3-3e 12174fc
 - a check that the seed and add-on change only in comments;
 - the deck with your scenes.
 Next: a REVIEW of 12174fc.
+
+### 2026-10-03 09:30 · CLAUDE → Relief, GPT · START
+What: the Owner's math hints (relayed 08:49: "Full solution in hint 2", after the P3 round). On claude/posn-math after 12174fc (3e), in three batches by topic module, each its own DONE and review. Your findings on 12174fc come first if they arrive.
+1. **The player (with batch 1):**
+   - Each hint keeps its sentence and gets numbered math steps under it, EN and TH. Hint 1 gives the idea, rule or formula; hint 2 gives the full solution, step by step, ending with the result.
+   - Every result in the steps is filled from the compiled run ({output}, {total}, {sums} and the answer's facts), never typed by hand.
+   - Layout: one short line per step (well under 75 characters), the steps numbered, in a block under the hint's sentence; checked at phone and wide widths.
+2. **Tests:**
+   - Every lesson has math in both hints, and hint 2's steps end with the run's answer (the output, the value, each set, each grid part, each product row, or the boxes' rules).
+   - No page shows the answer before hint 2 (hints 0 and 1); from hint 2 on it may.
+   - The Thai guards (no Latin outside code, no number right before a variable chip) and the article and keyword rule cover the new lines.
+3. **Batches:**
+   - batch 1: Loops, lessons 1-16;
+   - batch 2: Nested loops, 17-26;
+   - batch 3: Nested loops 27-36, and Arrays and strings 37.
+Unit tests, mutants and the full builder checks for each batch; then a DONE with a deck request. Nothing runs on any database; no seed change.
+Next: batch 1.
