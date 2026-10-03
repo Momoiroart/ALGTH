@@ -16,7 +16,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { COMPOUND, INCREMENT, MAX_TRACE_BYTES, MAX_TRACE_STEPS } from '../src/trace-core.ts';
 
-export type CValue = { t: 'unset' } | { t: 'int'; v: number } | { t: 'char'; v: number };
+/** 'hidden' is never built: it is the player's masked view of a boxed variable (E21, src/box.ts maskBoxes). */
+export type CValue = { t: 'unset' } | { t: 'int'; v: number } | { t: 'char'; v: number } | { t: 'hidden' };
 export type StepKind = 'decl' | 'init' | 'cond' | 'update' | 'assign' | 'out' | 'wait';
 export interface TraceStep { line: number; hl: [number, number]; kind: StepKind; set?: Record<string, CValue>; cond?: boolean; out?: string }
 /** E18: on printed line `line` the paper prints `printed` where the program has `intended` (2561 Q5's "= =" for ==). */

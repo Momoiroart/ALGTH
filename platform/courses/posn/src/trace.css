@@ -56,6 +56,10 @@
 .trace-code,.trace-work,.trace-panel{min-width:0}
 .trace-work,.trace-panel{display:grid;gap:20px;align-content:start}
 .trace-instruction{max-width:75ch}
+/* E21: the output the question gives, under the question, as wide as its longest line (it scrolls on its own if wider). */
+.trace-goal{margin:0;display:grid;gap:4px;justify-items:start;min-width:0}
+.trace-goal figcaption{font-weight:700}
+.trace-goal .trace-output{max-width:100%}
 /* Tablet and small laptops: code | work, with the answer, result and hints under the working space.
    The code column gets the width of its longest printed line first (up to the cap on .trace-code-lines), so no line of
    the question is cut: the work column has no minimum and takes what is left. 2566m Q5's 49-character line needs about
@@ -83,6 +87,8 @@
 .trace-player[data-wide] .trace-sheet-label{grid-area:label}
 .trace-player[data-wide] .trace-sheet>header h2{grid-area:question}
 .trace-player[data-wide] .trace-instruction{grid-area:text}
+.trace-player[data-wide] .trace-sheet>header:has(.trace-goal){grid-template-areas:"label label" "question text" "goal text"}
+.trace-player[data-wide] .trace-goal{grid-area:goal}
 .trace-player[data-wide] .trace-panel{position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 4px 4px;margin:-4px -8px -4px -4px;gap:16px}
 .trace-player[data-wide] .trace-panel .trace-predict{padding:6px 12px 12px;border-radius:var(--radius-control)}
 .trace-player[data-wide] .trace-panel .trace-predict .trace-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}

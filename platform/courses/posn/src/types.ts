@@ -8,7 +8,8 @@ export type Copy = Record<Locale, string>;
 /** A player text (copy.ts traceCopy) that is one string, so a lesson may reword it (TraceLesson.copy). */
 export type PlayerCopyKey = { [K in keyof typeof traceCopy.en]: (typeof traceCopy.en)[K] extends string ? K : never }[keyof typeof traceCopy.en];
 
-export type CValue = { t: 'unset' } | { t: 'int'; v: number } | { t: 'char'; v: number };
+/** 'hidden' (E21): a value the replay does not show yet, a boxed variable's before the answer is right (box.ts maskBoxes). */
+export type CValue = { t: 'unset' } | { t: 'int'; v: number } | { t: 'char'; v: number } | { t: 'hidden' };
 export type StepKind = 'decl' | 'init' | 'cond' | 'update' | 'assign' | 'out' | 'wait';
 /**
  * One executed step. line = the line number as printed on the paper (from TraceLesson.firstLine on); hl = [start, end)
@@ -203,7 +204,15 @@ export interface ProductAnswer {
   /** The product's name as the question writes it: 'AB' (the English paper), 'A × B' (the Thai original). */
   name: Copy;
 }
-export type LessonAnswer = SetsAnswer | BlankAnswer | PrintedSumAnswer | GridAnswer | ProductAnswer;
+/**
+ * E21: values for the boxes the code sets variables from (TraceLesson.boxes) that make line `line` print the letters it
+ * prints in the run (2562 Q3). The box of `first` must hold the first letter (or its code), and the boxes of
+ * `step` = [a, b] must make a − b the step between consecutive letters. Many answers are right, so the two checks are
+ * these rules, both read from the run (sets.ts): `${id}:0` and `${id}:1`. A difference that is right only because a
+ * char wraps around at 256 (MSVC) is not right, and the card says why (the Owner, 3 Oct: "j − m = 1 only").
+ */
+export interface BoxesAnswer { kind: 'boxes'; line: number; first: string; step: readonly [string, string] }
+export type LessonAnswer = SetsAnswer | BlankAnswer | PrintedSumAnswer | GridAnswer | ProductAnswer | BoxesAnswer;
 /**
  * E17: a box the paper prints in the code (2567m Q3's `m < □`), on printed line `line`. `code` (= the evidence's
  * display text, which compiles) holds `text` there, the compiled program's own value, exactly once on that line; the
@@ -211,6 +220,12 @@ export type LessonAnswer = SetsAnswer | BlankAnswer | PrintedSumAnswer | GridAns
  * value before the worked answer.
  */
 export interface CodeBlank { line: number; text: string }
+/**
+ * E21: a box the paper prints where a statement sets a variable (2562 Q3's char ch = □, m = □ and j = □), one per
+ * printed line. `text` is what the box covers in `code`: the value and the semicolon, which the paper does not print.
+ * `var` is the variable it sets. Until the answer is right or shown, the replay shows a box for its value too.
+ */
+export interface CodeBox extends CodeBlank { var: string }
 export interface QuizStop { at: number; var: string; prompt: Copy; why: Copy; notYet: Copy }
 export interface TraceLesson {
   format: 'trace';
@@ -243,6 +258,8 @@ export interface TraceLesson {
   answer?: LessonAnswer;
   /** E17: the box the paper prints in the code. */
   blank?: CodeBlank;
+  /** E21: the boxes that set variables, for a BoxesAnswer (one per printed line). */
+  boxes?: readonly CodeBox[];
   table: TraceTable;
   quiz: QuizStop[];
   hints: [Copy, Copy];

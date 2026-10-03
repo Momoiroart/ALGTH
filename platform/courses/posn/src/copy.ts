@@ -123,6 +123,18 @@ export const traceCopy = {
     matrixCell: '{name}, row {row}, column {column}', checkProductRow: 'Row {n} of {name} is right',
     markSchemeProduct: '{points} when every row is right. Like the real paper, only the answer box is marked; the working space is for you.',
     workedProduct: 'The two grids the program prints, and their product:',
+    // E21 several boxes (TraceLesson.boxes) and a boxes answer: what goes in each box, marked by two rules read from the
+    // run (sets.ts answerChecks). The question gives the output (goalTitle). Until the answer is right or shown, the
+    // replay hides the values of the boxed variables (hiddenNote; narrationCopy.hidden). {first}, {a} and {b} are the
+    // boxed variables the rules name.
+    goalTitle: 'The program must print:',
+    answerLabelBoxes: 'What goes in each box?',
+    answerHelpBoxes: 'Write one value for each box: a letter (with or without quotes) or a whole number. You don’t need the semicolon.',
+    checkBoxesFirst: 'The value for {var} prints the first letter', checkBoxesStep: 'The values for {a} and {b} make each next letter',
+    markSchemeBoxes: '{points} when your values make the program print the output shown. More than one set of values does that, and each one is right. Like the real paper, only the answer box is marked; the working space is for you.',
+    boxesWrap: 'Your boxes make {a} − {b} = {value}. {first} holds only 256 values, so on this compiler it wraps around and {value} happens to print the same letters. That depends on the compiler: give the step the letters really move by.',
+    workedBoxes: 'The lines with each box filled in:',
+    hiddenNote: 'The boxes hide {names} until your answer is right or shown.',
   },
   th: {
     steps: ['ทายก่อน', 'ลองทำ', 'แก้ไข', 'อธิบาย', 'เสร็จ'], stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก 5 · {name}', notNeeded: 'ไม่ต้องทำ',
@@ -221,6 +233,14 @@ export const traceCopy = {
     matrixCell: '{name} แถวที่ {row} หลักที่ {column}', checkProductRow: 'แถวที่ {n} ของ {name} ถูกต้อง',
     markSchemeProduct: 'ได้ {points} เมื่อทุกแถวถูกต้อง เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
     workedProduct: 'ตารางสองชุดที่โปรแกรมพิมพ์ และผลคูณของทั้งสอง:',
+    goalTitle: 'โปรแกรมต้องพิมพ์:',
+    answerLabelBoxes: 'ต้องเติมอะไรในแต่ละกรอบ?',
+    answerHelpBoxes: 'เขียนค่าที่ต้องเติมกรอบละหนึ่งค่า: ตัวอักษร (จะมีเครื่องหมายคำพูดหรือไม่ก็ได้) หรือจำนวนเต็ม ไม่ต้องเขียนเครื่องหมาย ; ต่อท้าย',
+    checkBoxesFirst: 'ค่าของ {var} ทำให้พิมพ์ตัวอักษรตัวแรกได้ถูกต้อง', checkBoxesStep: 'ค่าของ {a} และ {b} ทำให้ได้ตัวอักษรตัวถัดไปถูกต้องทุกตัว',
+    markSchemeBoxes: 'ได้ {points} เมื่อค่าที่เติมทำให้โปรแกรมพิมพ์ผลลัพธ์ตามที่โจทย์แสดง ค่าที่ทำแบบนี้ได้มีมากกว่าหนึ่งชุด และทุกชุดนับว่าถูก เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
+    boxesWrap: 'ค่าที่เติมทำให้ {a} - {b} = {value} แต่ {first} เก็บค่าได้แค่ 256 ค่า คอมไพเลอร์นี้จึงวนค่ากลับมา และ {value} บังเอิญพิมพ์ตัวอักษรชุดเดียวกัน ผลแบบนี้ขึ้นกับคอมไพเลอร์ ให้ใช้ระยะที่ตัวอักษรเลื่อนไปจริง',
+    workedBoxes: 'บรรทัดที่มีกรอบ เมื่อเติมค่าแล้ว:',
+    hiddenNote: 'กรอบสี่เหลี่ยมซ่อนค่าของ {names} ไว้ จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย',
   },
 } as const;
 
@@ -247,6 +267,8 @@ export const narrationCopy = {
     bodyUpdate: 'The loop’s own {own} on line {ownLine} still runs, before the loop checks again.',
     // E13 bands (table.outer): the table's loop is false for this pass of the outer loop only.
     condFalseInner: 'Line {line}: is {hl}? {filled} is false, so this pass of the inner loop ends for {outerVar} = {outer}.',
+    // E21: a step that gives a boxed variable a value the replay hides (box.ts maskBoxes) says so, never the value.
+    hidden: 'Line {line}: {hl} changes {var}. Like the boxes, its value stays hidden until your answer is right or shown.',
   },
   th: {
     decl: 'บรรทัด {line}: {hl} สร้างกล่องใหม่', init: 'บรรทัด {line}: {hl} ใส่ {new} ลงใน {var}',
@@ -263,6 +285,7 @@ export const narrationCopy = {
     compound: 'บรรทัด {line}: {hl} คือ {lhs} = {lhs} {op} {rhs} จึงได้ {lhs} = {old} {op} {filled} = {new}',
     bodyUpdate: 'ส่วน {own} ของลูปเองในบรรทัด {ownLine} ก็ยังทำงานตามปกติ ก่อนที่ลูปจะตรวจเงื่อนไขครั้งถัดไป',
     condFalseInner: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นเท็จ ลูปด้านในสำหรับ {outerVar} = {outer} จึงจบ',
+    hidden: 'บรรทัด {line}: {hl} เปลี่ยนค่าของ {var} ค่านี้ซ่อนไว้เหมือนค่าในกรอบสี่เหลี่ยม จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย',
   },
 } as const;
 
@@ -382,7 +405,18 @@ export const productCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>>
     notYet: 'ยังไม่ใช่: มีอย่างน้อยหนึ่งแถวที่ยังไม่ตรง',
   },
 };
-const answerCopy = { sets: setsCopy, blank: boxCopy, 'printed-sum': sumCopy, grid: gridCopy, product: productCopy } as const;
+/** E21 boxes answers: the answer box asks for what each box in the code must hold. */
+export const boxesCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
+  en: {
+    instruction: 'Practise this written question by hand, like the real test. Trace it in the working space (or on your own paper) to work out what each box must hold, then write it in the answer box.',
+    notYet: 'Not yet: at least one box is different.',
+  },
+  th: {
+    instruction: 'ฝึกทำข้อสอบข้อเขียนข้อนี้ด้วยมือเหมือนสอบจริง ไล่โค้ดในพื้นที่ทด (หรือบนกระดาษของตัวเอง) เพื่อหาว่าแต่ละกรอบต้องมีค่าเท่าใด แล้วเขียนลงในช่องคำตอบ',
+    notYet: 'ยังไม่ใช่: มีอย่างน้อยหนึ่งกรอบที่ยังไม่ตรง',
+  },
+};
+const answerCopy = { sets: setsCopy, blank: boxCopy, 'printed-sum': sumCopy, grid: gridCopy, product: productCopy, boxes: boxesCopy } as const;
 /** E19: a grid part as the learner reads it: "2.1 the determinant", or just "the letter in the centre" when the paper gives no number. */
 export function gridPartName(locale: Locale, part: GridAnswer['parts'][number]): string {
   const t = traceCopy[locale]; const ask = part.ask;
@@ -407,6 +441,13 @@ export function misprintNotes(locale: Locale, misprints: readonly Misprint[] = [
     const values: Record<string, string> = { lines, printed: group[0].printed, intended: group[0].intended };
     return (numbers.length > 1 ? traceCopy[locale].misprintMany : traceCopy[locale].misprintOne).replace(/\{(\w+)\}/g, (all, key: string) => values[key] ?? all);
   });
+}
+/**
+ * E21: names as one list: "ch", "m and j", "ch, m and j" / "ch", "m และ j", "ch, m และ j". Thai keeps the commas too, so
+ * each name stays its own code (Prose: "ch m" would read as one piece of code).
+ */
+export function nameList(locale: Locale, names: readonly string[]): string {
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')}${locale === 'en' ? ' and ' : ' และ '}${names.at(-1)}` : names[0] ?? '';
 }
 /** Line numbers as one list: "8", "11 or 13", "8, 9 or 11" / "8", "11 หรือ 13", "8 9 หรือ 11". */
 export function lineList(locale: Locale, lines: readonly number[]): string {

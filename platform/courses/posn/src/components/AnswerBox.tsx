@@ -2,7 +2,8 @@
 // per part ("4.1 A ∩ B = …"), each written as one line of the answer, and a live "read as {G, L, V}" under each. E17: a
 // number answer (the box's value, or the sum of what a line prints) is one short box for one whole number. E19: a grid
 // answer has one box per part too ("2.1 the determinant = …"), each one number or one letter. E20: a product answer is a
-// grid of boxes, one per cell of the product, each named by its row and column for a screen reader.
+// grid of boxes, one per cell of the product, each named by its row and column for a screen reader. E21: a boxes answer
+// has one input per box in the code, labelled like the paper's answer lines ("ch = …"), each written as one line.
 import { useCallback, useState, type RefObject } from 'react';
 import { Send } from 'lucide-react';
 import { gridPartName } from '../copy.ts';
@@ -26,6 +27,9 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
   const size = product ? productGrids(product, ctx.trace) : null;
   const cells = size ? matrixCells(answer, size.left.length, size.right[0]?.length ?? 0) : [];
   const productName = product ? product.name[locale] : '';
+  // E21: one box per boxed variable, in the order of lesson.boxes.
+  const boxes = lesson.answer?.kind === 'boxes' ? lesson.answer : undefined; const codeBoxes = boxes ? lesson.boxes ?? [] : [];
+  const boxParts = boxes ? answerParts(answer, codeBoxes.length) : [];
   const printed = !lesson.answer;
   const read = lines(answer, lesson.spacing).map(line => line.replace(/ /g, '·')).join('↵\n');
   // The first box takes the skip link, "Go to this box" and the empty-answer focus.
@@ -98,6 +102,25 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
             </tbody>
           </table>
         </fieldset>
+      ) : boxes ? (
+        <fieldset className="trace-sets" aria-describedby={`${id}-answer-help ${id}-notice`}>
+          <legend>{t.answerLabelBoxes}</legend>
+          <p id={`${id}-answer-help`} className="trace-help">{t.answerHelpBoxes}</p>
+          {codeBoxes.map((box, k) => {
+            const input = k ? `${id}-answer-${k}` : `${id}-answer`;
+            // The first letter's box is the char: a phone starts in capitals. Every box takes the text keyboard, since a
+            // number box may be below 0 (m = -1, j = 0 is right too) and a phone's number pad has no minus key.
+            const letter = box.var === boxes.first;
+            return (
+              <div className="trace-set" key={box.var}>
+                <label htmlFor={input}><code translate="no" lang="en" dir="ltr">{box.var}</code> =</label>
+                <input id={input} ref={k ? undefined : attach} value={boxParts[k]} maxLength={12} translate="no" spellCheck={false} autoCapitalize={letter ? 'characters' : 'off'} autoComplete="off" autoCorrect="off"
+                  inputMode="text" aria-invalid={notice === 'empty' ? true : undefined}
+                  onChange={event => onAnswer(boxParts.map((old, j) => (j === k ? event.target.value.replace(/[\r\n]+/g, ' ') : old)).join('\n'))}/>
+              </div>
+            );
+          })}
+        </fieldset>
       ) : number ? (
         <>
           <label htmlFor={`${id}-answer`}>{number === 'blank' ? t.answerLabelBox : t.answerLabelSum}</label>
@@ -122,7 +145,7 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
         {printed && <label className="trace-check"><input type="checkbox" checked={spaces} onChange={event => setSpaces(event.target.checked)}/>{t.showSpaces}</label>}
         <details className="trace-marking">
           <summary>{fill(t.markSummary, { points: pointsText(t, lesson.points) })}</summary>
-          <p className="trace-help"><Prose text={fill(sets ? t.markSchemeSets : grid ? t.markSchemeGrid : product ? t.markSchemeProduct : number ? t.markSchemeNumber : lesson.spacing === 'exact' ? t.markSchemeExact : t.markScheme, { points: pointsText(t, lesson.points) })}/></p>
+          <p className="trace-help"><Prose text={fill(sets ? t.markSchemeSets : grid ? t.markSchemeGrid : product ? t.markSchemeProduct : boxes ? t.markSchemeBoxes : number ? t.markSchemeNumber : lesson.spacing === 'exact' ? t.markSchemeExact : t.markScheme, { points: pointsText(t, lesson.points) })}/></p>
         </details>
       </div>
       {printed && spaces && <p className="trace-preview">{t.checkerReads} <code translate="no" lang="en" dir="ltr">{read || t.emptyAnswer}</code></p>}
