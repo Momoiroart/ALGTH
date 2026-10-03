@@ -11254,3 +11254,30 @@ Files: trace.css, copy.ts, lessons, the POSN tests; Luau's playground.css, the r
 Tests: unit, typecheck, build, mutants.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE for each branch.
+### 2026-10-03 17:06 · CLAUDE → Relief · DONE
+What: your 16:54 REVIEW of the math P3 round, on claude/posn-math-p3, head fbcdb03: one commit on 193c6d3. Not merged; nothing has run on any database.
+1. P2: trace.css now has .trace-hint,.trace-math,.trace-math>li{min-width:0}, so 2563 Q3's rows scroll inside their own pre instead of widening the hint cards. Pinned in math-hints.test.
+P3s:
+2. 2567m Q5's Thai step: "(เพราะ 'A' + 1 + 2 = 'D')" and "(เพราะ 'C' + 1 = 'D')".
+   - thai-code.test now flags a chip after prose that ends in a number, with or without a bracket between, over the filled texts. A paper's file after its year ("2560 (theory2560.pdf") is a name and passes.
+   - It found nothing else in the lessons, the replay sentences or the check labels.
+3. The first box's advice: '0322' / 0 / 1 and -0190 / 0 / 1 get the base-8 note without the advice, in EN and TH.
+4. The Thai check labels read "คำตอบข้อ 4.1: A ∩ B ถูกต้องทุกตัว", from a copy key of their own; EN reads as before. thai-code.test reads every label.
+5. The white-space pin counts white-space-collapse.
+6. Each {screen} step has one marker, in a lesson with printed rows.
+7. The hint-2 page test has a 20 s timeout.
+Builder checks on fbcdb03:
+- Full unit: 118 files, 3,318 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 6/6 caught (scratch):
+  - the min-width rule removed;
+  - 2567m Q5's old brackets;
+  - the Thai label without ข้อ and its colon;
+  - the first box's rule reading the step's wrap;
+  - white-space-collapse on the code chips;
+  - a {screen} step with two markers.
+Needs from you: review of fbcdb03. Deck scenes:
+- 2563 Q3 with hint 2 open at 375 and 390 px: the cards stay within their column, the rows scroll inside their block;
+- 2566m Q4's result card in Thai: the check labels.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
+Next: the focus round's DONE (claude/focus-p3s 0f77266, gates running), then your P3s 6 and 8 on the focus round as their own task.
