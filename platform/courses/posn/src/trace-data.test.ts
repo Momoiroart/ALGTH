@@ -127,7 +127,7 @@ for (const lesson of traceLessons) {
     });
     it('slug is in the catalog', () => expect(lessonSlugs.has(lesson.id)).toBe(true));
     it('never shows a known wrong answer, and every worked number is filled from the trace', () => {
-      const texts: Copy[] = [lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.recap.did, lesson.recap.changed, lesson.recap.bigIdea, lesson.recap.tryAtHome, lesson.notePrompt, lesson.source, lesson.citation, lesson.paper.name, ...lesson.hints, ...lesson.habits, ...Object.values(lesson.lineNotes).filter(Boolean) as Copy[], ...lesson.quiz.flatMap(stop => [stop.prompt, stop.why, stop.notYet]), ...Object.values(lesson.copy ?? {}) as Copy[]];
+      const texts: Copy[] = [lesson.title, lesson.prompt, lesson.predict, lesson.worked, lesson.recap.did, lesson.recap.changed, lesson.recap.bigIdea, lesson.recap.tryAtHome, lesson.notePrompt, lesson.source, lesson.citation, lesson.paper.name, ...lesson.hints, ...lesson.hints.flatMap(hint => hint.math ?? []), ...lesson.habits, ...Object.values(lesson.lineNotes).filter(Boolean) as Copy[], ...lesson.quiz.flatMap(stop => [stop.prompt, stop.why, stop.notYet]), ...Object.values(lesson.copy ?? {}) as Copy[]];
       // A whole word or number, escaped: a wrong answer may hold a regex character (2566m Q5: 'B  G  L  Q  V  [').
       const word = (text: string) => new RegExp(`(^|[^\\w])${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\w]|$)`);
       // E17: a wrong number answer that is also a line number ("line 11" in 2567m Q8, whose wrong bound is 11) is not
@@ -138,6 +138,15 @@ for (const lesson of traceLessons) {
         const text = fill(copy[locale], facts);
         for (const wrong of lesson.forbidden) expect(refs(text)).not.toMatch(word(wrong));
         expect(text).not.toMatch(/\{(output|series|total|sums|rounds|exit|first|last|bands|perBand|set\w+|part\d+|row\d+|box|numbers|numberSum)\}/);
+      }
+      // Every fact a text the player fills names is there: an empty one ('', undefined, NaN) would fill nothing (Relief's
+      // 11:42 P3).
+      for (const copy of [lesson.worked, ...Object.values(lesson.recap), ...lesson.habits, ...lesson.hints.flatMap(hint => hint.math ?? [])]) for (const locale of ['en', 'th'] as const) {
+        for (const [, name] of copy[locale].matchAll(/\{([a-z]\w*)\}/g)) {
+          if (name === 'learner') continue;
+          const value = (facts as Record<string, unknown>)[name];
+          expect(value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value)), `${lesson.id} ${locale}: {${name}}`).toBe(false);
+        }
       }
       // A running sum is shown as "{series} = {total}", and that total is what the program prints.
       for (const locale of ['en', 'th'] as const) if (lesson.worked[locale].includes('{series}')) {
@@ -176,6 +185,15 @@ for (const lesson of traceLessons) {
         if (total && !inCode && !given) expect(copy[locale]).not.toMatch(number(total));
         // The guard's own variable (an E16 'out' column prints and has none: 2566m Q2's m column).
         if (total && inCode && guard?.var) expect(copy[locale]).not.toMatch(new RegExp(`(^|[^\\w])${guard.var}[^\\w.][^.]{0,12}?(^|[^\\w])${total}([^\\w]|$)`));
+      }
+      // Hint 1's math steps too, filled from the run; hint 2's are the full solution (Relief's 11:42 P3).
+      for (const step of lesson.hints[0].math ?? []) for (const locale of ['en', 'th'] as const) {
+        const text = fill(step[locale], facts);
+        if (value === null) expect(text, lesson.id).not.toContain(answer);
+        else expect(unlined(text), lesson.id).not.toMatch(number(String(value)));
+        for (const part of parts) expect(unlined(text), lesson.id).not.toMatch(number(part));
+        if (total && !inCode && !given) expect(text, lesson.id).not.toMatch(number(total));
+        if (total && inCode && guard?.var) expect(text, lesson.id).not.toMatch(new RegExp(`(^|[^\\w])${guard.var}[^\\w.][^.]{0,12}?(^|[^\\w])${total}([^\\w]|$)`));
       }
     });
     it('rewords only real player texts, in both languages, with the same {placeholders}', () => {

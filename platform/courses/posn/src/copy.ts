@@ -38,6 +38,9 @@ export const traceCopy = {
     diffUnlock: 'Show where my paper first differs — uses hint 1', diffCost: 'This uses hint 1: you keep your XP but lose the +20 no-hint bonus.',
     watchToThere: 'Watch up to there', goToBox: 'Go to this box', fixAgain: 'Fix your paper, then hand in again. Your working space and answer are kept.',
     hintsTitle: 'Hints', hintsUsed: '{n} of 2 used', revealHint: 'Reveal hint {n} of 2', hintCost: 'Hints keep your XP but skip the +20 no-hint bonus.',
+    // Next to Reveal hint 2 in a lesson whose hint 2 has math: it is the full solution (the Owner, 3 Oct 11:41: keep the
+    // star, add a note).
+    hint2Full: 'Hint 2 shows the full solution, answer included.',
     watchRound: 'Watch up to the end of round {round}', showAnswer: 'Show one answer', showAnswerLocked: 'Opens after both hints.',
     confirmAnswer: 'Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson.',
     confirmYes: 'Open it', confirmNo: 'Not now', workedTitle: 'Worked answer', computerTable: 'The computer’s table',
@@ -73,6 +76,8 @@ export const traceCopy = {
     noteTitle: 'A thought worth keeping', practiseAgain: 'Practise again', confirmPractise: 'Clear your working space and answer to practise again? Your XP and progress stay.',
     source: 'Source', loading: 'Opening the practice sheet…', loadError: 'The practice sheet could not open. Reload the page to try again.',
     hintN: 'Hint {n}', confirmPractiseYes: 'Clear and practise', showFewerLines: 'Show fewer lines', stepDone: 'done',
+    // The numbered math steps under a hint (TraceLesson.hints[k].math), named for a screen reader.
+    mathSteps: 'The math for hint {n}, step by step',
     // E2 sparse cells (TraceColumn.sparse): a line that did not run in a round leaves its box blank.
     didNotRun: 'did not run', sparseCell: 'may be blank', sparseHelp: 'Some boxes in the table may stay blank: when the line of their column does not run in that row, leave them blank or write one dash (-).',
     // A long computer's table in the worked answer (over 40 rows) shows its first and last rows until the learner opens it.
@@ -101,18 +106,21 @@ export const traceCopy = {
     checkBox: 'The value in the box is right', checkSum: 'The sum of the numbers line {n} prints is right',
     markSchemeNumber: '{points} when the number is exactly right. Like the real paper, only the answer box is marked; the working space is for you.',
     diffBox: 'Your working space matches the computer up to here. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
-    // The box's stop comes before the last round starts (an inner loop's bound, 2567m Q8): the rounds after it are not
-    // compared, and the replay stops before anything the box changes (Relief's 08:28 P3).
+    // The box's stop comes at or before the last round's start (2567m Q4's last round; an inner loop's bound, 2567m Q8):
+    // the rounds after it are not compared (trace-core boxLeavesRows; Relief's 08:28 and 10:04 P3s). Only a stop before
+    // the last round starts (2567m Q8) stops the replay before anything the box changes (boxBeforeLastRow).
     diffBoxEarly: 'Your working space matches the computer up to here; the rounds after it are not compared. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
     pausedBoxEarly: 'Paused early, before anything the box changes, so that the replay never gives away the value in the box. Work it out from your table, then hand in your answer.',
     // The paper's stop comes before its difference, ahead of a step outside every row that changes a guard's value
-    // (2565 Q3's line 12, 2566e Q6's line 15: Pause early). Relief's 01:40 P3.
+    // (2565 Q3's and 2566e Q6's line 12: Pause early). Relief's 01:40 P3.
     pausedEarly: 'Paused before the difference: the steps from here change values your paper does not show yet, so the replay goes no further. Fix your paper and hand in again.',
     pauseRuleEarly: 'The replay only shows what is already on your paper, so here it stops early: the steps before the difference change values your paper does not show.',
     // A stop inside a round or before it starts: a printed value written at the end of the round before (2567m Q5,
     // 2562 Q3), or a value written before the round's check (trace-core reach and opens; Relief's 01:40 P3).
     watchRoundCut: 'Watch until just before round {round} ends',
-    pausedExampleCut: 'The free replay stops just before the example round ends: the next step gives the next round its value. Hint 1 opens more.',
+    // The free replay's note says only where it stops: why (the next step gives the next round its value) is hint 1's
+    // reasoning in 2562 Q3 and 2567m Q5 (Relief's 10:04 P3).
+    pausedExampleCut: 'The free replay stops just before the example round ends. Hint 1 opens more.',
     diffMissingInside: 'Your paper has {rows} rounds. The replay stops just before your last round ends, before line {line}, which gives the next round its value. What happens next?',
     diffWrongEarly: 'Round {round}, column “{column}”: your paper says {mine}. The replay stops before round {round} starts, just before line {line}, which gives this column its value.',
     diffEmptyEarly: 'Round {round}, column “{column}” is empty on your paper. The replay stops before round {round} starts, just before line {line}, which gives this column its value.',
@@ -121,6 +129,14 @@ export const traceCopy = {
     // The difference card when the replay stops for the box rather than at a difference (Relief's 23:52 P3).
     diffTitleBox: 'Where the replay stops',
     pauseRuleBox: 'The replay only shows what is already on your paper, and it stops before anything that would give away the value in the box.',
+    // Once hint 2 is open in a lesson whose hint 2 has math, the box's value is in it (2567m Q3: □ = 48), so the box
+    // texts say what the replay waits for instead (hintCopy; Relief's 11:42 P3).
+    diffBoxOpen: 'Your working space matches the computer up to here. The replay goes no further until your answer is right or shown; hint 2 has the full solution.',
+    diffBoxEarlyOpen: 'Your working space matches the computer up to here; the rounds after it are not compared. The replay goes no further until your answer is right or shown; hint 2 has the full solution.',
+    diffBoxExtraOpen: 'Your paper goes on after the loop has ended. The replay goes no further until your answer is right or shown. Look again at where the loop ends.',
+    pausedBoxOpen: 'Paused here: the replay goes no further until your answer is right or shown. Hint 2 has the full solution; hand in your answer.',
+    pausedBoxEarlyOpen: 'Paused early, before anything the box changes: the replay goes no further until your answer is right or shown. Hint 2 has the full solution; hand in your answer.',
+    pauseRuleBoxOpen: 'The replay only shows what is already on your paper, and it stops at the box until your answer is right or shown.',
     workedBoxLine: 'Line {n} with the box filled in:',
     // E18 a misprint on the paper (the trace's misprints): shown under the code, which stays as printed.
     misprintOne: 'Misprint on the paper: line {lines} prints “{printed}”, which is not C. The program reads it as “{intended}”.',
@@ -153,7 +169,11 @@ export const traceCopy = {
     markSchemeBoxes: '{points} when your values give the first letter and the step from one letter to the next, as the output shows. Many sets of values do that, and each one is right, except values that work only by wrapping around (each char holds only 256 values). Like the real paper, only the answer box is marked; the working space is for you.',
     // The step's note says nothing about the first letter, which may be wrong too (Relief's 09:05 P3).
     boxesWrap: 'Your boxes make {a} − {b} = {value}. {first} holds only 256 values, so on this compiler {value} wraps around and moves each letter as far as the right step would. That depends on the compiler: give the step the letters really move by.',
-    boxesWrapFirst: 'Your box for {first} holds {value}. {first} holds only 256 values, so on this compiler {value} wraps around to the first letter. That depends on the compiler: give the letter itself, or its code below 256.',
+    boxesWrapFirst: 'Your box for {first} holds {value}. {first} holds only 256 values, so on this compiler {value} wraps around to the first letter. That depends on the compiler: give the letter itself, or its code (0 to 255).',
+    // A box written with a leading 0 (sets.ts boxesOctal): C reads it in base 8 (Relief's 10:04 P3). No article "a":
+    // 2566m Q1 has a variable a, which prose draws as code.
+    boxesOctal: 'Your box for {var} holds {value}. C reads numbers that start with 0 in base 8, so {value} is {octal}, not {decimal}. Write it without the leading 0.',
+    boxesOctalBad: 'Your box for {var} holds {value}. C reads numbers that start with 0 in base 8, which has no 8 or 9, so C cannot read {value}. Write it without the leading 0.',
     workedBoxes: 'The lines with each box filled in:',
     // "Boxes" alone would also mean the memory boxes (Relief's 09:05 P3).
     hiddenNote: 'The boxes in the code hide {names} until your answer is right or shown.',
@@ -192,6 +212,7 @@ export const traceCopy = {
     diffUnlock: 'ดูจุดแรกที่กระดาษต่างจากคอมพิวเตอร์ (ใช้คำใบ้ที่ 1)', diffCost: 'ใช้คำใบ้ที่ 1: ยังได้ XP แต่จะไม่ได้โบนัส +20 ของการไม่ใช้คำใบ้',
     watchToThere: 'ดูรีเพลย์ถึงจุดนั้น', goToBox: 'ไปที่ช่องนี้', fixAgain: 'แก้กระดาษแล้วส่งอีกครั้ง พื้นที่ทดและคำตอบยังอยู่ครบ',
     hintsTitle: 'คำใบ้', hintsUsed: 'ใช้แล้ว {n} จาก 2', revealHint: 'เปิดคำใบ้ที่ {n} จาก 2', hintCost: 'ใช้คำใบ้แล้วยังได้ XP แต่จะไม่ได้โบนัส +20 ของการไม่ใช้คำใบ้',
+    hint2Full: 'คำใบ้ที่ 2 แสดงวิธีทำทั้งหมด รวมถึงคำตอบด้วย',
     watchRound: 'ดูรีเพลย์ถึงจบรอบที่ {round}', showAnswer: 'ดูตัวอย่างคำตอบ', showAnswerLocked: 'เปิดได้หลังใช้คำใบ้ครบ 2 ข้อ',
     confirmAnswer: 'เปิดตัวอย่างคำตอบหรือไม่? ยังต้องเขียนและส่งคำตอบเอง แต่จะไม่ได้โบนัสการไม่ใช้คำใบ้ในบทเรียนนี้',
     confirmYes: 'เปิดเลย', confirmNo: 'ยังก่อน', workedTitle: 'ตัวอย่างคำตอบ', computerTable: 'ตารางของคอมพิวเตอร์',
@@ -221,6 +242,7 @@ export const traceCopy = {
     recapTitle: 'เก็บแนวคิดนี้ไว้', did: 'สิ่งที่ทำ', changed: 'สิ่งที่ค้นพบ', bigIdea: 'แนวคิดสำคัญ', tryAtHome: 'ลองทำที่บ้าน',
     noteTitle: 'ความคิดที่อยากเก็บไว้', practiseAgain: 'ฝึกอีกครั้ง', confirmPractise: 'ล้างพื้นที่ทดและคำตอบเพื่อฝึกอีกครั้งหรือไม่? XP และความคืบหน้ายังอยู่',
     source: 'แหล่งที่มา', loading: 'กำลังเปิดกระดาษฝึก…', loadError: 'เปิดกระดาษฝึกไม่ได้ ลองโหลดหน้านี้ใหม่อีกครั้ง',
+    mathSteps: 'คณิตศาสตร์ของคำใบ้ที่ {n} ทีละขั้น',
     hintN: 'คำใบ้ที่ {n}', confirmPractiseYes: 'ล้างแล้วฝึกใหม่', showFewerLines: 'แสดงน้อยลง', stepDone: 'เสร็จแล้ว',
     didNotRun: 'ไม่ได้ทำงาน', sparseCell: 'อาจเว้นว่าง', sparseHelp: 'บางช่องในตารางเว้นว่างได้: ถ้าบรรทัดของคอลัมน์นั้นไม่ได้ทำงานในแถวนั้น ให้เว้นว่างไว้หรือใส่ขีด (-) ก็ได้',
     showAllRows: 'แสดงทั้ง {n} แถว', showFewerRows: 'แสดงแถวน้อยลง',
@@ -245,7 +267,7 @@ export const traceCopy = {
     pausedEarly: 'หยุดก่อนถึงจุดที่ต่างกัน เพราะขั้นต่อจากนี้เปลี่ยนค่าที่ในกระดาษยังไม่มี รีเพลย์จึงไม่เล่นต่อ แก้กระดาษแล้วส่งอีกครั้ง',
     pauseRuleEarly: 'รีเพลย์แสดงเฉพาะสิ่งที่อยู่บนกระดาษแล้ว ตรงนี้จึงหยุดก่อนถึงจุดที่ต่างกัน เพราะขั้นก่อนหน้าจุดนั้นเปลี่ยนค่าที่ในกระดาษยังไม่มี',
     watchRoundCut: 'ดูรีเพลย์จนเกือบจบรอบที่ {round}',
-    pausedExampleCut: 'รีเพลย์ฟรีหยุดก่อนจบรอบตัวอย่างเล็กน้อย เพราะขั้นถัดไปให้ค่ากับรอบถัดไป คำใบ้ที่ 1 จะเปิดเพิ่ม',
+    pausedExampleCut: 'รีเพลย์ฟรีหยุดก่อนจบรอบตัวอย่างเล็กน้อย คำใบ้ที่ 1 จะเปิดเพิ่ม',
     diffMissingInside: 'ในกระดาษมี {rows} รอบ รีเพลย์จะหยุดก่อนจบรอบสุดท้ายในกระดาษเล็กน้อย ก่อนบรรทัด {line} ซึ่งให้ค่ากับรอบถัดไป ต่อจากนั้นจะเกิดอะไรขึ้น?',
     diffWrongEarly: 'รอบที่ {round} คอลัมน์ “{column}”: ในกระดาษเขียนว่า {mine} รีเพลย์จะหยุดก่อนเริ่มรอบที่ {round} ก่อนบรรทัด {line} ซึ่งให้ค่ากับคอลัมน์นี้',
     diffEmptyEarly: 'รอบที่ {round} คอลัมน์ “{column}” ยังว่างอยู่ในกระดาษ รีเพลย์จะหยุดก่อนเริ่มรอบที่ {round} ก่อนบรรทัด {line} ซึ่งให้ค่ากับคอลัมน์นี้',
@@ -253,6 +275,12 @@ export const traceCopy = {
     pausedBox: 'หยุดตรงนี้ เพื่อไม่ให้รีเพลย์บอกค่าในกรอบสี่เหลี่ยม ลองหาค่าเองแล้วส่งคำตอบ',
     diffTitleBox: 'จุดที่รีเพลย์หยุด',
     pauseRuleBox: 'รีเพลย์แสดงเฉพาะสิ่งที่อยู่บนกระดาษแล้ว และหยุดก่อนถึงส่วนที่จะบอกค่าในกรอบสี่เหลี่ยม',
+    diffBoxOpen: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว รีเพลย์จะไม่เล่นต่อจากนี้จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย คำใบ้ที่ 2 มีวิธีทำทั้งหมดแล้ว',
+    diffBoxEarlyOpen: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ส่วนรอบหลังจากนี้ยังไม่ได้เทียบ รีเพลย์จะไม่เล่นต่อจากนี้จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย คำใบ้ที่ 2 มีวิธีทำทั้งหมดแล้ว',
+    diffBoxExtraOpen: 'ในกระดาษยังเขียนต่อหลังจากที่ลูปจบไปแล้ว รีเพลย์จะไม่เล่นต่อจากนี้จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย ลองดูอีกครั้งว่าลูปจบตรงไหน',
+    pausedBoxOpen: 'หยุดตรงนี้ รีเพลย์จะไม่เล่นต่อจนกว่าคำตอบจะถูกหรือเปิดดูเฉลย คำใบ้ที่ 2 มีวิธีทำทั้งหมดแล้ว ลองส่งคำตอบ',
+    pausedBoxEarlyOpen: 'หยุดก่อนถึงส่วนที่ค่าในกรอบสี่เหลี่ยมมีผล รีเพลย์จะไม่เล่นต่อจนกว่าคำตอบจะถูกหรือเปิดดูเฉลย คำใบ้ที่ 2 มีวิธีทำทั้งหมดแล้ว ลองส่งคำตอบ',
+    pauseRuleBoxOpen: 'รีเพลย์แสดงเฉพาะสิ่งที่อยู่บนกระดาษแล้ว และหยุดที่กรอบสี่เหลี่ยมจนกว่าคำตอบจะถูกหรือเปิดดูเฉลย',
     workedBoxLine: 'บรรทัด {n} เมื่อเติมค่าในกรอบแล้ว:',
     misprintOne: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านเป็น “{intended}”',
     misprintMany: 'ข้อสอบพิมพ์ผิด: บรรทัด {lines} พิมพ์ว่า “{printed}” ซึ่งไม่ใช่ภาษา C โปรแกรมอ่านแต่ละที่เป็น “{intended}”',
@@ -274,7 +302,9 @@ export const traceCopy = {
     checkBoxesFirst: 'ค่าของ {var} ทำให้พิมพ์ตัวอักษรตัวแรกได้ถูกต้อง', checkBoxesStep: 'ค่าของ {a} และ {b} ทำให้ได้ตัวอักษรตัวถัดไปถูกต้องทุกตัว',
     markSchemeBoxes: 'ได้ {points} เมื่อค่าที่เติมให้ตัวอักษรตัวแรก และระยะจากตัวอักษรหนึ่งไปยังตัวถัดไปตรงกับที่ผลลัพธ์แสดง ค่าที่ทำแบบนี้ได้มีหลายชุด และทุกชุดนับว่าถูก ยกเว้นค่าที่ใช้ได้เพียงเพราะค่าวนกลับ (ตัวแปรชนิด char เก็บค่าได้แค่ 256 ค่า) เหมือนข้อสอบจริง ตรวจเฉพาะช่องคำตอบ ส่วนพื้นที่ทดมีไว้ช่วยคิด',
     boxesWrap: 'ค่าที่เติมทำให้ {a} - {b} = {value} แต่ {first} เก็บค่าได้แค่ 256 ค่า คอมไพเลอร์นี้จึงวนค่ากลับมา ระยะ {value} จึงเลื่อนตัวอักษรได้เท่ากับระยะที่ถูกพอดี ผลแบบนี้ขึ้นกับคอมไพเลอร์ ให้ใช้ระยะที่ตัวอักษรเลื่อนไปจริง',
-    boxesWrapFirst: 'ค่าในกรอบของ {first} คือ {value} แต่ {first} เก็บค่าได้แค่ 256 ค่า คอมไพเลอร์นี้จึงวนค่ากลับมาเป็นตัวอักษรตัวแรกพอดี ผลแบบนี้ขึ้นกับคอมไพเลอร์ ให้ใช้ตัวอักษรนั้นเอง หรือรหัสที่น้อยกว่า 256',
+    boxesWrapFirst: 'ค่าในกรอบของ {first} คือ {value} แต่ {first} เก็บค่าได้แค่ 256 ค่า คอมไพเลอร์นี้จึงวนค่ากลับมาเป็นตัวอักษรตัวแรกพอดี ผลแบบนี้ขึ้นกับคอมไพเลอร์ ให้ใช้ตัวอักษรนั้นเอง หรือรหัสของตัวอักษรนั้น (0 ถึง 255)',
+    boxesOctal: 'ค่าในกรอบของ {var} คือ {value} ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ดังนั้น {value} คือ {octal} ไม่ใช่ {decimal} ให้เขียนโดยไม่มี 0 นำหน้า',
+    boxesOctalBad: 'ค่าในกรอบของ {var} คือ {value} ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ซึ่งไม่มีเลข 8 และ 9 ภาษา C จึงอ่าน {value} ไม่ได้ ให้เขียนโดยไม่มี 0 นำหน้า',
     workedBoxes: 'บรรทัดที่มีกรอบ เมื่อเติมค่าแล้ว:',
     hiddenNote: 'กรอบสี่เหลี่ยมซ่อนค่าของ {names} ไว้ จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย',
   },
@@ -345,8 +375,9 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     paperVsComputer: 'Your paper vs the computer: {same} of {rows} rows match.',
     paperVsComputerPart: 'Your paper vs the computer’s first {rows} rows: {same} of {rows} match. The computer made {total} rows in all.',
     diffBoxEarly: 'Your working space matches the computer up to here; the rows after it are not compared. The replay goes no further, so that it never gives away the value in the box. Use your table to work out the box.',
+    diffBoxEarlyOpen: 'Your working space matches the computer up to here; the rows after it are not compared. The replay goes no further until your answer is right or shown; hint 2 has the full solution.',
     watchRoundCut: 'Watch until just before row {round} ends',
-    pausedExampleCut: 'The free replay stops just before the example row ends: the next step gives the next row its value. Hint 1 opens more.',
+    pausedExampleCut: 'The free replay stops just before the example row ends. Hint 1 opens more.',
     diffMissingInside: 'Your paper has {rows} rows. The replay stops just before your last row ends, before line {line}, which gives the next row its value. What happens next?',
     diffWrongEarly: 'Row {round}, column “{column}”: your paper says {mine}. The replay stops before row {round} starts, just before line {line}, which gives this column its value.',
     diffEmptyEarly: 'Row {round}, column “{column}” is empty on your paper. The replay stops before row {round} starts, just before line {line}, which gives this column its value.',
@@ -366,8 +397,9 @@ export const rowCopy: Record<Locale, Partial<Record<PlayerCopyKey, string>>> = {
     paperVsComputer: 'กระดาษเทียบกับคอมพิวเตอร์: ตรงกัน {same} จาก {rows} แถว',
     paperVsComputerPart: 'กระดาษเทียบกับ {rows} แถวแรกของคอมพิวเตอร์: ตรงกัน {same} จาก {rows} แถว คอมพิวเตอร์ทำทั้งหมด {total} แถว',
     diffBoxEarly: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ส่วนแถวหลังจากนี้ยังไม่ได้เทียบ รีเพลย์จะไม่เล่นต่อจากนี้ เพื่อไม่ให้บอกค่าในกรอบสี่เหลี่ยม ลองใช้ตารางในพื้นที่ทดหาค่าในกรอบเอง',
+    diffBoxEarlyOpen: 'พื้นที่ทดตรงกับคอมพิวเตอร์ถึงตรงนี้แล้ว ส่วนแถวหลังจากนี้ยังไม่ได้เทียบ รีเพลย์จะไม่เล่นต่อจากนี้จนกว่าคำตอบจะถูกหรือเปิดดูเฉลย คำใบ้ที่ 2 มีวิธีทำทั้งหมดแล้ว',
     watchRoundCut: 'ดูรีเพลย์จนเกือบจบแถวที่ {round}',
-    pausedExampleCut: 'รีเพลย์ฟรีหยุดก่อนจบแถวตัวอย่างเล็กน้อย เพราะขั้นถัดไปให้ค่ากับแถวถัดไป คำใบ้ที่ 1 จะเปิดเพิ่ม',
+    pausedExampleCut: 'รีเพลย์ฟรีหยุดก่อนจบแถวตัวอย่างเล็กน้อย คำใบ้ที่ 1 จะเปิดเพิ่ม',
     diffMissingInside: 'ในกระดาษมี {rows} แถว รีเพลย์จะหยุดก่อนจบแถวสุดท้ายในกระดาษเล็กน้อย ก่อนบรรทัด {line} ซึ่งให้ค่ากับแถวถัดไป ต่อจากนั้นจะเกิดอะไรขึ้น?',
     diffWrongEarly: 'แถวที่ {round} คอลัมน์ “{column}”: ในกระดาษเขียนว่า {mine} รีเพลย์จะหยุดก่อนเริ่มแถวที่ {round} ก่อนบรรทัด {line} ซึ่งให้ค่ากับคอลัมน์นี้',
     diffEmptyEarly: 'แถวที่ {round} คอลัมน์ “{column}” ยังว่างอยู่ในกระดาษ รีเพลย์จะหยุดก่อนเริ่มแถวที่ {round} ก่อนบรรทัด {line} ซึ่งให้ค่ากับคอลัมน์นี้',
@@ -530,4 +562,13 @@ export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & 
   const rows = Object.entries(wording).map(([key, text]) => [key, (text ?? '').replace('{when}', when)] as const);
   const own = Object.entries(lesson?.copy ?? {}).flatMap(([key, value]) => (value ? [[key, value[locale]] as const] : []));
   return rows.length || own.length ? { ...traceCopy[locale], ...Object.fromEntries(rows), ...Object.fromEntries(own) } : traceCopy[locale];
+}
+/**
+ * The player copy for the hints open: once hint 2 is open in a lesson whose hint 2 has math (the full solution, ending
+ * with the box's value: 2567m Q3's □ = 48), the box texts say that the replay waits for the answer, not that it never
+ * gives the value away (Relief's 11:42 P3). The replay's stop does not change.
+ */
+export function hintCopy(t: PlayerCopy, lesson: Pick<TraceLesson, 'hints'>, hints: number): PlayerCopy {
+  if (hints < 2 || !lesson.hints[1].math?.length) return t;
+  return { ...t, diffBox: t.diffBoxOpen, diffBoxEarly: t.diffBoxEarlyOpen, diffBoxExtra: t.diffBoxExtraOpen, pausedBox: t.pausedBoxOpen, pausedBoxEarly: t.pausedBoxEarlyOpen, pauseRuleBox: t.pauseRuleBoxOpen };
 }

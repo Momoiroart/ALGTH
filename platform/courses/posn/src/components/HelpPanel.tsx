@@ -17,6 +17,9 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
   onReveal: () => void; onAskAnswer: () => void; onWatchHint: (index: number) => void; onWatchAll: () => void;
 }) {
   const { id, t, lesson, locale, trace } = ctx; const locked = hints < 2;
+  // The Owner (3 Oct 11:41): hint 2 keeps the star, and Reveal hint 2 says that it is the full solution, in a lesson
+  // whose hint 2 has math.
+  const fullNext = hints === 1 && !!lesson.hints[1].math?.length;
   // A multi-line or exact-spacing output is also shown as printed (a sentence would collapse its rows and spaces);
   // in exact mode each space is a ·, so the spaces that count can be counted. E20: not for a product, whose worked
   // answer shows the printed grids under their names (A, B) anyway (Relief's 00:23 P3).
@@ -45,16 +48,23 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
         <div key={i} className="trace-hint">
           <h4><Lightbulb size={18} aria-hidden="true"/>{fill(t.hintN, { n: i + 1 })}</h4>
           <p><Prose text={hint[locale]}/></p>
+          {/* The related math as numbered steps (the Owner, 3 Oct): hint 2's are the full solution, filled from the run. */}
+          {hint.math?.length ? (
+            <ol className="trace-math" aria-label={fill(t.mathSteps, { n: i + 1 })}>
+              {hint.math.map((step, k) => <li key={k}><Prose text={fill(step[locale], facts)}/></li>)}
+            </ol>
+          ) : null}
           <button type="button" className="trace-btn" onClick={() => onWatchHint(i)}><Play size={18} aria-hidden="true"/>{fill(hintReach[i].cut ? t.watchRoundCut : t.watchRound, { round: hintReach[i].round })}</button>
         </div>
       ))}
       <div className="trace-row">
-        {hints < 2 && <button type="button" className="trace-btn" onClick={onReveal}><Lightbulb size={18} aria-hidden="true"/>{fill(t.revealHint, { n: hints + 1 })}</button>}
+        {hints < 2 && <button type="button" className="trace-btn" onClick={onReveal} aria-describedby={fullNext ? `${id}-hint2-full` : undefined}><Lightbulb size={18} aria-hidden="true"/>{fill(t.revealHint, { n: hints + 1 })}</button>}
         {!revealed && (
           <button type="button" className="trace-btn" aria-disabled={locked || undefined} aria-describedby={locked ? `${id}-answer-locked` : undefined}
             onClick={locked ? undefined : onAskAnswer}><Eye size={18} aria-hidden="true"/>{t.showAnswer}</button>
         )}
       </div>
+      {fullNext && <p id={`${id}-hint2-full`} className="trace-help">{t.hint2Full}</p>}
       {!revealed && locked && <p id={`${id}-answer-locked`} className="trace-help">{t.showAnswerLocked}</p>}
       {revealed && (
         <div className="trace-worked">

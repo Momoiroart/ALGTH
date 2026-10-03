@@ -19,7 +19,7 @@ import { useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, pointsText, type Ctx } from './components/shared.ts';
 import { boxed, boxStop, hidesBoxes, maskBoxes } from './box.ts';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
-import { gridPartName, misprintNotes, traceCopy } from './copy.ts';
+import { gridPartName, hintCopy, misprintNotes, traceCopy } from './copy.ts';
 import { answerChecks, answerFacts, partName } from './sets.ts';
 import {
   MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, lessonLines, paperLimit, paperRows,
@@ -143,7 +143,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const hide = hidesBoxes(lesson, { passed, revealed });
   const shown = useMemo(() => (hide ? maskBoxes(lesson, trace) : trace), [hide, lesson, trace]);
   const memory = useMemo(() => states(shown), [shown]);
-  const ctx: Ctx = { id, locale, t, lesson, trace: shown, rounds, memory, code };
+  // With hint 2's math open (the full solution), the box texts say what the replay waits for (hintCopy).
+  const ctx: Ctx = { id, locale, t: hintCopy(t, lesson, hints), lesson, trace: shown, rounds, memory, code };
   // E16/E17: a sets or number answer is not printed text, so printed text never pauses the paper replay (its 'out'
   // columns do); E17: nor does it play the step that gives the box's value away.
   const gateInput = { last: sheet.last, spacing: lesson.spacing, answerIsPrinted: !lesson.answer, boxAt };

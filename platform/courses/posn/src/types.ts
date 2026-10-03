@@ -5,6 +5,12 @@ import type { traceCopy } from './copy.ts';
 
 export type Locale = 'en' | 'th';
 export type Copy = Record<Locale, string>;
+/**
+ * A hint: its sentence, and the related math as numbered steps (the Owner, 3 Oct: "Full solution in hint 2"). Hint 1's
+ * steps give the idea, rule or formula; hint 2's the full solution, step by step, ending with the result. Each step is
+ * filled from the run's facts (traceFacts and answerFacts: {output}, {total} …), so no result is typed by hand.
+ */
+export type Hint = Copy & { math?: readonly Copy[] };
 /** A player text (copy.ts traceCopy) that is one string, so a lesson may reword it (TraceLesson.copy). */
 export type PlayerCopyKey = { [K in keyof typeof traceCopy.en]: (typeof traceCopy.en)[K] extends string ? K : never }[keyof typeof traceCopy.en];
 
@@ -265,7 +271,7 @@ export interface TraceLesson {
   boxes?: readonly CodeBox[];
   table: TraceTable;
   quiz: QuizStop[];
-  hints: [Copy, Copy];
+  hints: [Hint, Hint];
   /**
    * Templates filled from the trace: {output} {series} {total} {exit} {rounds} {sums} {first} {last}. Never hand-typed
    * answers. When it uses {series} it must say "{series} = {total}" (test). A multi-line or exact-spacing output is also

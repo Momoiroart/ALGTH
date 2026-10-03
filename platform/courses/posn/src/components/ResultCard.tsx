@@ -5,8 +5,8 @@ import type { ReactNode, RefObject } from 'react';
 import { ArrowDown, Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
 import { gridPartName } from '../copy.ts';
 import { matrixCells, matrixLines, productGrids } from '../grid.ts';
-import { answerParts, boxesFirstWrap, boxesWrap, partName } from '../sets.ts';
-import { boxBeforeLastRow, fill, isCharVar, quoteIf, type Pause } from '../trace-core.ts';
+import { answerParts, boxesFirstWrap, boxesOctal, boxesWrap, partName } from '../sets.ts';
+import { boxLeavesRows, fill, isCharVar, quoteIf, type Pause } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
 import { columnName, pointsText, type Ctx } from './shared.ts';
 
@@ -32,9 +32,10 @@ export function diffText(ctx: Ctx, pause: NonNullable<Pause>, limit: number): st
     // The printf's own line: the replay may stop earlier, before a line that changes what it prints (2566e Q6's line 12).
     case 'output': return fill(t.diffOutput, { line: pause.line });
     case 'blank': return t.diffBlank;
-    // E17: an extra row stopped at the box's stop is told without its number (it would count the computer's rows). Only
-    // a stop before the last row leaves rows uncompared (2567m Q8; Relief's 08:28 P3).
-    case 'box': return pause.extra ? t.diffBoxExtra : boxBeforeLastRow(rounds, limit) ? t.diffBoxEarly : t.diffBox;
+    // E17: an extra row stopped at the box's stop is told without its number (it would count the computer's rows). A
+    // stop at or before the last row's start leaves rows uncompared (2567m Q8, and 2567m Q4's row 17; Relief's 08:28
+    // and 10:04 P3s).
+    case 'box': return pause.extra ? t.diffBoxExtra : boxLeavesRows(rounds, limit) ? t.diffBoxEarly : t.diffBox;
   }
 }
 
@@ -72,6 +73,9 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
   const wrap = boxes ? boxesWrap(lesson, ctx.trace, answer) : null;
   // A first box that only wraps around to the first letter gets its own note (Relief's 09:05 P3).
   const wrapFirst = boxes ? boxesFirstWrap(lesson, ctx.trace, answer) : null;
+  // A box written with a leading 0 is read in base 8 (066 is 54, 010 is 8; 08 is no number), which is why a value that
+  // looks right is not yet (Relief's 10:04 P3).
+  const octal = boxes && !passed ? boxesOctal(lesson, ctx.trace, answer) : null;
   return (
     <section className="trace-result" aria-labelledby={`${id}-result`} data-passed={passed || undefined}>
       <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>
@@ -103,6 +107,9 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
       )}
       {boxes && wrap !== null && (
         <p className="trace-help trace-wrap" role="note"><Prose text={fill(t.boxesWrap, { a: boxes.step[0], b: boxes.step[1], value: wrap, first: boxes.first })}/></p>
+      )}
+      {octal && (
+        <p className="trace-help trace-wrap" role="note"><Prose text={fill(octal.octal === null ? t.boxesOctalBad : t.boxesOctal, { var: octal.var, value: octal.value, octal: octal.octal ?? '', decimal: octal.decimal })}/></p>
       )}
       {paper?.pause && !unlocked && (
         <div className="trace-diff-locked">

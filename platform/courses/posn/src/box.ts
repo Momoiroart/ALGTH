@@ -194,7 +194,9 @@ const boxText = (text: string | undefined) => (text ?? '').trim().replace(/\s*;$
 /**
  * E21: a C constant as a box may hold it, as C reads it (Relief's 09:05 P3): decimal (66), octal after a leading 0 (0102
  * is 66, 010 is 8), hex (0x42), or a character in single quotes, straight or curly ('B' is 66), with a sign in front. A
- * semicolon after it and a typographic minus are forgiven. null: not a C constant (08, 1.0, "B", a bare letter).
+ * semicolon after it and a typographic minus are forgiven. null: no C integer constant (08, "B", a bare letter; 1.0 is
+ * a floating constant), and the C forms a box does not read: '"' in quotes, escapes ('\x42', '\102', '\n') and suffixes
+ * (66u, 66L) (Relief's 10:04 P3).
  */
 export function readConstant(text: string | undefined): number | null {
   const written = boxText(text).replace(/^\+(?=[\d'\u2018])/, '').replace(/^[\u2212\u2013](?=[\d'\u2018])/, '-');
@@ -225,8 +227,9 @@ export const readBoxNumber = (text: string | undefined) => readConstant(text);
  * open after the example rows, before the loop's first FALSE check and before any state holds the box's value. A
  * 'printed-sum' line must print at least one number.
  * E21: each of lesson.boxes is on its line once, cut by no step, and set by the step that covers it; no working-space
- * column, loop, quiz or other variable shows a boxed variable's value (the mask covers only the boxed variables); a
- * 'boxes' answer names boxed variables, its line prints letters that step evenly, and the run's own values keep both rules.
+ * column, loop, quiz or other variable shows a boxed variable's value (the mask covers only the boxed variables), and no
+ * check reads one (its rows would count it); a 'boxes' answer names boxed variables, its line prints letters that step
+ * evenly, and the run's own values keep both rules.
  */
 export function boxProblems(lesson: TraceLesson, trace: CompiledTrace): string[] {
   const problems: string[] = [];
@@ -257,6 +260,14 @@ export function boxProblems(lesson: TraceLesson, trace: CompiledTrace): string[]
       const from = [...boxedNames].find(name => new RegExp(`(?<![\\w])${name}(?![\\w])`).test(source));
       if (others.length && from) problems.push(`step ${i} sets ${others.join(', ')} from ${from}, which has a box`);
     });
+    // Nor a check that reads one: for(y=0;y<=m;…) would give m away by the number of rows it lets run (Relief's 10:04
+    // P3). Once per line: a loop's check runs again in every pass.
+    const lines = new Set<number>();
+    for (const step of trace.steps) {
+      if (step.kind !== 'cond' || lines.has(step.line)) continue;
+      const check = hlText(code, step); const read = [...boxedNames].find(name => new RegExp(`(?<![\\w])${name}(?![\\w])`).test(check));
+      if (read) { lines.add(step.line); problems.push(`the check ${check} on line ${step.line} reads ${read}, which has a box`); }
+    }
   }
   if (answer?.kind === 'boxes') {
     const names = (lesson.boxes ?? []).map(box => box.var);

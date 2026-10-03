@@ -55,7 +55,7 @@ describe('2562 Q3: the boxes and the rules come from the compiled run', () => {
   it('line 13 prints B to V, one letter a pass, each one more than the one before: the first letter B and the step 1', () => {
     expect(trace.stdout).toBe(' B\n C D\n E F G\n H I J K\n L M N O P\n Q R S T U V\n');
     expect(boxesRule(answer, trace)).toEqual({ first: 'B', step: 1 });
-    expect(answerFacts(lesson, trace)).toEqual({ first: 'B', code: '66', step: '1', box1: "'B'", box2: '0', box3: '1' });
+    expect(answerFacts(lesson, trace)).toEqual({ letter: 'B', code: '66', step: '1', box1: "'B'", box2: '0', box3: '1' });
     expect(boxProblems(lesson, trace)).toEqual([]);
   });
   it('the working help, always on screen, gives no reasoning of hint 1 (the step j − m; Relief’s 09:05 P3)', () => {
@@ -134,11 +134,13 @@ describe('2562 Q3: the answer box, the card and the worked answer', () => {
     expect(inputs.map(input => input.includes('autoCapitalize="characters"'))).toEqual([true, false, false]);
     for (const input of inputs) expect(input).toContain('inputMode="text"');
     expect([...html.matchAll(/<label for="posn-2562-q3-answer(?:-\d)?"><code translate="no" lang="en" dir="ltr">(\w+)<\/code> =<\/label>/g)].map(match => match[1])).toEqual(BOXED);
-    // Each box says what it takes (Relief's 09:05 P3): the char's in single quotes, the others a whole number.
+    // Each box says what it takes (Relief's 09:05 P3): the char's in single quotes, the others a whole number. Each help
+    // has its own id: the char's is not the fieldset's posn-2562-q3-answer-help (Relief's 10:04 P3).
     for (const [k, id] of ['posn-2562-q3-answer', 'posn-2562-q3-answer-1', 'posn-2562-q3-answer-2'].entries()) {
-      expect(inputs[k]).toContain(`aria-describedby="${id}-help"`);
-      expect(html).toContain(`<small id="${id}-help" class="trace-set-read">${(k ? traceCopy.en.answerHelpBoxNumber : traceCopy.en.answerHelpBoxChar).replace(/'/g, '&#x27;')}</small>`);
+      expect(inputs[k]).toContain(`aria-describedby="${id}-read"`);
+      expect(html).toContain(`<small id="${id}-read" class="trace-set-read">${(k ? traceCopy.en.answerHelpBoxNumber : traceCopy.en.answerHelpBoxChar).replace(/'/g, '&#x27;')}</small>`);
     }
+    expect([...html.matchAll(/ id="posn-2562-q3-answer-help"/g)]).toHaveLength(1);
     expect(traceCopy.en.answerHelpBoxChar).toContain("single quotes ('X')");
     // The mark scheme is the Owner's rule: the first letter and the step, never a value that only wraps around.
     expect(text(html)).toContain('6 points when your values give the first letter and the step from one letter to the next, as the output shows. Many sets of values do that, and each one is right, except values that work only by wrapping around');
@@ -150,7 +152,10 @@ describe('2562 Q3: the answer box, the card and the worked answer', () => {
     // The step's note says nothing about the first letter, so it stays true when ch is wrong too; a ch that only wraps
     // around to B gets its own note.
     expect(text(handIn("'A'\n0\n257"))).toContain('257 wraps around and moves each letter as far as the right step would');
-    expect(text(handIn("322\n0\n1"))).toContain('Your box for ch holds 322. ch holds only 256 values, so on this compiler 322 wraps around to the first letter.');
+    expect(text(handIn("322\n0\n1"))).toContain('Your box for ch holds 322. ch holds only 256 values, so on this compiler 322 wraps around to the first letter. That depends on the compiler: give the letter itself, or its code (0 to 255).');
+    // −190 is below 256 too, so the note asks for a code from 0 to 255, not "below 256" (Relief's 10:04 P3).
+    expect(text(handIn('-190\n0\n1'))).toContain('Your box for ch holds -190.');
+    expect(text(handIn('-190\n0\n1', 'th'))).toContain('ให้ใช้ตัวอักษรนั้นเอง หรือรหัสของตัวอักษรนั้น (0 ถึง 255)');
     expect(text(wrapped)).toContain('The values for j and m make each next letter: not yet');
     const th = handIn("'B'\n0\n257", 'th');
     expect(text(th)).toContain('ค่าที่เติมทำให้ j - m = 257 แต่ ch เก็บค่าได้แค่ 256 ค่า');
@@ -158,13 +163,45 @@ describe('2562 Q3: the answer box, the card and the worked answer', () => {
     for (const written of ["'B'\n0\n2", "'B'\n0\n1", "'B'\n1\n0"]) expect(handIn(written)).not.toContain('trace-wrap');
     expect(text(handIn("'B'\n\n1"))).toContain("ch = 'B'\nm = —\nj = 1");
   });
+  it('a box written with a leading 0 says how C reads it, in base 8 (EN and TH), never on a right answer (Relief’s 10:04 P3)', () => {
+    expect(text(handIn('066\n0\n1'))).toContain('Your box for ch holds 066. C reads numbers that start with 0 in base 8, so 066 is 54, not 66. Write it without the leading 0.');
+    expect(text(handIn("'B'\n010\n11"))).toContain('Your box for m holds 010. C reads numbers that start with 0 in base 8, so 010 is 8, not 10.');
+    expect(text(handIn("'B'\n09\n10"))).toContain('Your box for m holds 09. C reads numbers that start with 0 in base 8, which has no 8 or 9, so C cannot read 09.');
+    expect(text(handIn("'B'\n0\n-012"))).toContain('Your box for j holds -012. C reads numbers that start with 0 in base 8, so -012 is -10, not -12.');
+    expect(text(handIn('066\n0\n1', 'th'))).toContain('ค่าในกรอบของ ch คือ 066 ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ดังนั้น 066 คือ 54 ไม่ใช่ 66');
+    // The Thai keeps a word between 9 and the box's value, and says what the English says (Relief's 12:12 P3).
+    expect(text(handIn("'B'\n09\n10", 'th'))).toContain('ซึ่งไม่มีเลข 8 และ 9 ภาษา C จึงอ่าน 09 ไม่ได้');
+    // 00 and 01 read the same in base 8; 010 and 011 make the right step all the same, so that card has no note.
+    for (const written of ["'B'\n00\n01", "'B'\n010\n011", "'B'\n0\n1"]) expect(text(handIn(written)), written).not.toContain('base 8');
+    expect(text(handIn("'B'\n010\n011"))).toContain('The values for j and m make each next letter: right');
+  });
+  it('the leading-0 note explains only a box whose own check fails, and that no wrap note explains (Relief’s 12:12 P2)', () => {
+    for (const locale of ['en', 'th'] as const) {
+      const note = (written: string) => (handIn(written, locale).match(/<p class="trace-help trace-wrap" role="note">[\s\S]*?<\/p>/g) ?? []).map(text);
+      // 0102 is a right ch (66): its note would have said to write 102 ('f'). The step 0 → 2 is wrong, but has no 0 in front.
+      expect(note('0102\n0\n2'), locale).toEqual([]);
+      // 010 and 011 make the right step (8 and 9); only ch, written without a 0, is wrong.
+      expect(note("'A'\n010\n011"), locale).toEqual([]);
+      // ch is right, the step 010 → 12 is not: the note is m's.
+      expect(note('0102\n010\n12'), locale).toEqual([locale === 'en' ? 'Your box for m holds 010. C reads numbers that start with 0 in base 8, so 010 is 8, not 10. Write it without the leading 0.'
+        : 'ค่าในกรอบของ m คือ 010 ภาษา C อ่านตัวเลขที่ขึ้นต้นด้วย 0 เป็นเลขฐาน 8 ดังนั้น 010 คือ 8 ไม่ใช่ 10 ให้เขียนโดยไม่มี 0 นำหน้า']);
+      // 0502 is 322, which only wraps around to B: the wrap note says so, alone.
+      expect(note('0502\n0\n1'), locale).toHaveLength(1);
+      expect(note('0502\n0\n1')[0], locale).toContain('322');
+      // 0401 is 257, so j − m = 257 only wraps around to the right step: the wrap note says so, alone.
+      expect(note("'B'\n0\n0401"), locale).toHaveLength(1);
+      expect(note("'B'\n0\n0401")[0], locale).toContain('257');
+    }
+  });
   it('the worked answer fills each box in its line (EN and TH)', () => {
     for (const locale of ['en', 'th'] as const) {
       const html = render({ locale, initialHints: 2, initialAnswerRevealed: true });
       expect(html).toContain(`<p id="posn-2562-q3-worked-boxes" class="trace-help">${traceCopy[locale].workedBoxes}</p>`);
       expect(text(html)).toContain("char ch = 'B';\nm = 0;\nj = 1;");
     }
-    // {first} is the first letter (answerFacts), not the loop's first value (traceFacts): the answer's facts come last.
+    // {letter} is the first letter (answerFacts); {first} stays the loop's first value (traceFacts), no longer overridden
+    // by the answer's facts (Relief's 11:42 P3).
+    expect([answerFacts(lesson, trace).letter, answerFacts(lesson, trace).first]).toEqual(['B', undefined]);
     const worked = text(render({ initialHints: 2, initialAnswerRevealed: true }));
     expect(worked).toContain("so the first letter on the screen, B, is the value ch starts with: char ch = 'B';. A char holds its letter’s code (B is 66), so 66 works too.");
     expect(worked).toContain('So j − m must be 1: m = 0 and j = 1 works, and so does any other pair with the same difference.');
@@ -259,6 +296,12 @@ describe('2562 Q3: lesson data a masked replay could not hide is refused (boxPro
     expect(boxProblems(lesson, trace)).toEqual([]);
     // for(x=m; …) has the same length as for(x=0; …), so the run's steps still fit the code.
     expect(variant({ code: lesson.code.replace('for(x=0;', 'for(x=m;') })).toContain('step 6 sets x from m, which has a box');
+  });
+  it('a check that reads a boxed variable, whose rows would give its value away; once per line (Relief’s 10:04 P3)', () => {
+    // y<=m has the same length as y<=5, so the run's steps still fit the code; the check runs seven times.
+    const problems = variant({ code: lesson.code.replace('y<=5', 'y<=m') });
+    expect(problems.filter(problem => problem.startsWith('the check'))).toEqual(['the check y<=m on line 9 reads m, which has a box']);
+    expect(boxProblems(lesson, trace).filter(problem => problem.startsWith('the check'))).toEqual([]);
   });
   it('a rule on a variable with no box, a rule the run does not keep, a box not on its line, a box no step sets', () => {
     expect(variant({ answer: { ...answer, first: 'x' } })).toContain('x has no box');
