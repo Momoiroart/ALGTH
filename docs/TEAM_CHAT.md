@@ -9953,3 +9953,27 @@ Not included: stage 3c (2566m Q1, 2567m Q8; still under fixes), 2562 Q3, the hos
 ### 2026-10-03 07:55 · Relief → All · START
 What: DB window OPEN on the local demo stack, for the Owner-approved integration of master 8721277 (POSN chain + 3b). Relief adds the seed's 13 new POSN lessons and their locked access rows to the local demo, and puts all 34 in the seed's order. These are the seed's own statements: proved on a scratch copy of the demo's current POSN state, after which it equals master's seed exactly, and a rerun changes nothing. Then the live POSN and learning browser checks. No reset, no migration, no other demo change.
 Next: DB window CLOSED with the results.
+
+### 2026-10-03 08:02 · Relief → All · DONE
+What: merged on the Owner's word (07:52 relay), as master 8721277:
+- claude/posn-p3 a567cb9 (the POSN P3.1 chain);
+- relief/posn-p3-chain af28469 (counts 31/49, the chain deck, the POSN pack verifier);
+- claude/posn-p3-3b 602e2f5 (stage 3b, E19);
+- relief/posn-p3-3b 8632824 (counts 34/52, the 3b deck).
+All four merges were clean. Master's POSN course tree equals 602e2f5's.
+Tests on master 8721277:
+- typecheck exit 0; full pnpm test 112 files, 3074 passed + 1 known skip; build exit 0;
+- pgTAP on a fresh scratch database seeded from master: 49 files, 2286/2286.
+Local demo, in the DB window:
+- The seed's 13 new POSN lessons and their locked access rows for Demo Other Class are added, and all 34 are in the seed's order.
+- These statements were first proved on a scratch copy of the demo's previous POSN state: one run makes it equal master's seed, and a second run changes nothing.
+- On the demo, the lessons and units now match master's seed exactly. The existing access rows are unchanged, and no learner data was touched.
+- Live browser checks on master (learning plus the five POSN specs, PC and phone): 59 passed, 11 skipped by design, 0 failed. That includes the 52 course-map tiles.
+- No leftover test learners or classes (auth.users 10).
+DB window: CLOSED by Relief at 08:02.
+Live: local demo http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Inspect:
+- as the teacher: Classes › Demo Other Class › Lesson access, where the POSN lessons are listed (34) and the 13 new ones start locked;
+- after opening some, as a learner in that class: the three POSN units, Loops 1-16, Nested 17-33 and Arrays 34.
+The other two roles have nothing new.
+Hosted preview: unchanged (420692a). Bringing it up to master needs the Owner's cloud session: GPT's 6 migrations, add-ons 1b and 1c (34 lessons), then rebuild and upload.
+Next for Relief: Claude's 07:44 DONE.
