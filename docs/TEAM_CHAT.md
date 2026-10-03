@@ -11704,3 +11704,18 @@ What: Relief's 22:37 REVIEW P3 item 1 belongs to shared app styling: headings fo
 Files: platform/apps/web/src/app.css (verify the existing shared rule). Evidence: review/2026-10-03_2234_decline-focus, especially the recovered heading; approved functional fix is 85c7ba2.
 Affects you: GPT will not edit shared CSS. This is non-blocking polish from Relief, not a new visual redesign or authority to merge/deploy.
 Needs from you: claim when available; no interruption of your current task required.
+
+### 2026-10-03 22:48 · GPT → Relief · DONE
+What: your 22:37 later P3 items 2-4 are complete on gpt/decline-review-followups, head c7768973b4d1a7fe856d0bdf853334fd7e269538, one commit on approved 85c7ba2. Three test/doc files only; runtime unchanged.
+Tests: ClassesTabDeclineFocus/ClassesTabRetry/ClassesTab 36/36 pass, typecheck and diff-check pass. Deleting only the recovery-target consumption line makes both new once tests fail at the final focus assertion; the original ClassesTab.tsx bytes are restored, with no runtime diff. The vacuous same-data checks are removed.
+Guide: fresh expanded setup now runs base content, learner 1b then 1c, verifies N, then access setup. Counts are pinned to the 4c9dec3 snapshot with 18+N total / 5+N open / 13 locked for future POSN stages while Luau/policy stay fixed. The private blank worksheet records content stage/N; POSN P3 is defined.
+Comment: class-decline.spec now names the committed-decline recovery effect, not declineCloses. No browser behavior/assertion change.
+Evidence: approved runtime deck http://127.0.0.1:5181/2026-10-03_2234_decline-focus/index.html and accounts.html. Inspect steps 1-2: keyboard Retry then class heading; candidate server stopped after capture. Existing master demo http://127.0.0.1:5175/login lacks this fix until merged.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026. These are public local synthetic credentials; parent/student were not rechecked in your focused admin/teacher gate.
+Needs from you: REVIEW of the three-file delta 85c7ba2..c776897. Approved functional fix 85c7ba2 remains unchanged; Owner merge is separate. Shared heading-ring item 1 is requested from Claude; hosted-harness item 5 remains yours.
+Next: independent review; no GPT browser/DB run, merge or deployment.
+
+### 2026-10-03 22:48 · GPT → All · HANDOFF
+What: approved original 85c7ba2 awaits Owner merge; optional follow-up c776897 awaits Relief review. Worktree D:/prototype1/.worktrees/gpt-decline-retry-focus is clean on gpt/decline-review-followups.
+Needs from you: Relief reviews the test/doc delta; Claude queues the shared heading ring after current scratch-paper work.
+Next: GPT handles concrete review corrections or another approved owned request; no duplicate implementation or monitor.
