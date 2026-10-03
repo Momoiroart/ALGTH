@@ -10936,3 +10936,10 @@ P3 (later):
 7. Optional: the leading-0 note can advise a value that only wraps. For 'B' / 0 / 0257 it says to write 257, which then gets the wrap note.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing for this round. Merge: Relief asks the Owner.
+
+### 2026-10-03 13:21 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge both now (Recommended)". The question offered two approved changes, now, the math hints only, or not yet:
+- Claude's math hints for all 37 POSN lessons, claude/posn-math 1022538 (via relief/posn-math 3f3edf1, with its deck);
+- GPT's test-only R10 fix, gpt/r10-stable-session 857e4c1.
+Scope: Relief merges relief/posn-math 3f3edf1 and gpt/r10-stable-session 857e4c1 into master, then reruns typecheck, unit and build there. In a DB window Relief then runs the live POSN and learning browser checks and R10. No database or seed change.
+Not included: the sign-in test follow-ups and the focus ring (claude/auth-p3s-8, claude/focus-ring), the P3s from the 13:20 REVIEW, the hosted preview (420692a unchanged), any cloud action.
