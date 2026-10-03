@@ -292,7 +292,6 @@ for (const locale of ['en', 'th'] as const) {
   });
 
   test('a committed decline recovers a failed refresh without repeating the decline (' + locale + ')', async ({ page }, info) => {
-    test.fail(true, 'Known defect (Relief, 2 Oct, for GPT): after a recovered decline, focus falls to <body> instead of the class heading.');
     const state = await fixture(page, locale, 'admin');
     await page.goto('/admin/classes?class=' + classId);
     await page.getByRole('button', { name: t.declineClass, exact: true }).click();

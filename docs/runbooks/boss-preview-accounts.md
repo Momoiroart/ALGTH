@@ -2,6 +2,17 @@
 
 Prepared for the separate disposable Supabase preview and Owner's Netlify site, approved 1 October 2026. This is a setup procedure, **not evidence that a hosted account or flow works**. GPT writes the procedure; the Owner performs credential/dashboard steps; Relief owns database/browser verification and the numbered review pack. Use the exact combined commit accepted for deployment.
 
+## Which build these counts describe
+
+As of 3 October 2026, the hosted preview remains on **`420692a`**; local master **`4c9dec3`** includes more POSN content. They are different releases:
+
+| Content state | Luau | POSN | Total lessons | Access implication |
+| --- | --- | --- | --- | --- |
+| Frozen hosted release / original `content.sql` | 18 | 20 | 38 | Original setup fixture below; actual class access may have changed since setup |
+| Current local master / preview after learner setup sections 1b and 1c | 18 | 37 | 55 | The P3 add-on preserves existing access and adds **no access rows** for its 17 new lessons |
+
+These are content counts, not counts of lessons unlocked for a student. A new frontend build alone does not install the content or open lessons. For the next **Owner-approved** hosted update, follow [learner setup sections 1b and 1c](boss-preview-learner.md#1b-posn-topic-modules-p2-after-contentsql-or-at-the-next-preview-update), then explicitly choose the access setup in section 3 below. Do not rerun `content.sql` on the existing preview. The 37 POSN lessons are the implemented subset, not completion of every supplied paper.
+
 ## Before account setup
 
 1. Finish the [preview deployment checklist](boss-preview.md): reviewed migrations, all account Edge Functions, exact hosted `ALLOWED_ORIGINS`, Auth settings and the preview build. Keep the operational TEST project and its R17 state separate. Follow [DATA_RULES](../DATA_RULES.md), especially rule 8: pause agents for the Owner's cloud credential session; cloud commands and dashboard secrets stay outside agent sessions.
@@ -10,7 +21,7 @@ Prepared for the separate disposable Supabase preview and Owner's Netlify site, 
 4. Do not set `STUDENT_LOGIN_DOMAIN`: both app and function use `students.algorithmics.invalid`. Leave public signup off. Fictional adult addresses below cannot receive mail; dashboard-created adults need **Auto Confirm User**. Parent invites are codes shown in the app; the app does not send email.
 5. `pay_rates.sql`, if included in the approved bootstrap package, contains the existing provisional rules; it is not a source of preview-specific rates. Leave them unconfirmed. This fixture uses no payable course mapping. Do not enable imports/pay locks, confirm rates, edit pay amounts or bypass class/access/password guards to make a screenshot succeed.
 
-Dependency blockers: missing/unapproved content and learner bootstrap; incomplete preview migrations/functions; unknown final URL/origin/build; unverified hosted Auth; unavailable Owner credential session; pending Relief hosted gate. Record each unresolved item in the release handoff. Current POSN is the shipped 20 trace lessons, not the later full-paper curriculum.
+Dependency blockers: missing/unapproved content and learner bootstrap; incomplete preview migrations/functions; unknown final URL/origin/build; unverified hosted Auth; unavailable Owner credential session; pending Relief hosted gate. Record each unresolved item in the release handoff. The original bootstrap in step 3 loads 20 POSN lessons; the reviewed P3 add-on raises that to 37 as described above. Record the deployed build and content stage separately.
 
 ## Fixture names and private account card
 
@@ -68,7 +79,7 @@ On the **dedicated preview**:
 
 ## 3. Pin versions and create the complete access map (Owner dashboard)
 
-Follow [learner setup section 3](boss-preview-learner.md#3-learning-access--one-script-instead-of-38-saves) from the final reviewed export. While agents are paused, open its `supabase/bootstrap/preview-learning.sql` in **Notepad**, copy the whole file there, and paste it after this prefix in **one dashboard SQL query**. Never copy the file contents through PowerShell or `Get-Content`:
+Follow [learner setup section 3](boss-preview-learner.md#3-learning-access--one-script-instead-of-38-saves-55-after-1c) from the final reviewed export. This sets the complete demo access layout; it is not required merely to install the P3 content add-on. While agents are paused, open its `supabase/bootstrap/preview-learning.sql` in **Notepad**, copy the whole file there, and paste it after this prefix in **one dashboard SQL query**. Never copy the file contents through PowerShell or `Get-Content`:
 
 ```sql
 select set_config('algth.preview_target', 'preview', true), set_config('algth.class_code', 'preview01', true);
@@ -76,7 +87,14 @@ select set_config('algth.preview_target', 'preview', true), set_config('algth.cl
 
 The exact confirmation is required in this same query; otherwise the script refuses with `Not confirmed for the preview`. It also refuses a marked database. Check the dashboard's project before typing confirmation; unmarked operations TEST is still excluded by this runbook. If it says **No such class on this platform**, return to that existing class → **Teacher and student assignments**, set **Code** `preview01` and **Where pupils learn** `On this platform`, then **Save class settings** and run the same reviewed query again. Do not create a duplicate class or edit the script.
 
-Expected: two `class_courses` pins, Luau `luau-2026-09-v1` and POSN `posn-2026-09-v1`; all 38 `class_lesson_access` rows; **25 open / 13 locked**, with `open_at` null. Luau lessons 1–5 and all 20 POSN lessons are open. Luau lessons 6–18 are locked; the first locked lesson is **Choose with if** (`if-solid`). The script is deliberately rerunnable but rewrites this access layout, so do not rerun it after a demonstration unlock without intending to restore the fixture.
+After this access script, expect two `class_courses` pins, Luau `luau-2026-09-v1` and POSN `posn-2026-09-v1`, with `open_at` null on every access row:
+
+| Content installed when the access script runs | `class_lesson_access` rows | Open | Locked | Playable lessons |
+| --- | --- | --- | --- | --- |
+| Original bootstrap, including frozen release `420692a` | 38 | 25 | 13 | Luau 1–5 and the original 20 POSN lessons |
+| P3 content through learner setup section 1c (37 POSN) | 55 | 42 | 13 | Luau 1–5 and all 37 installed POSN lessons |
+
+Luau lessons 6–18 remain locked; the first locked lesson is **Choose with if** (`if-solid`). The script is deliberately rerunnable but rewrites access, including earlier teacher changes and scheduled openings. Do not rerun it after a demonstration unlock without intending to restore this fixture. **Installing P3 alone does not produce the second row:** existing access stays as it was and the 17 new lessons remain invisible until an admin/assigned teacher saves their access in **Classes → Lesson access**, or the Owner deliberately runs this complete access setup.
 
 In the same preview dashboard, check the layout with this read-only query:
 
@@ -94,7 +112,7 @@ join public.classes c on c.id = a.class_id and c.org_id = a.org_id
 where c.code = 'preview01';
 ```
 
-Expected: **25 | 13 | 0 | 2**, in that order. These are expected values, not a recorded hosted result. Stop dependent setup if they differ; do not repair the access rows with ad-hoc SQL.
+Immediately after the complete access setup, expect **25 | 13 | 0 | 2** for the original 38 lessons, or **42 | 13 | 0 | 2** after P3's 55 lessons, in that order. These are setup expectations, not a recorded hosted result or the local seed's access policy. If the add-on alone was installed, or normal access controls were used afterward, compare with the class's recorded access choices instead. Stop dependent setup on an unexplained difference; do not repair access with ad-hoc SQL.
 
 The student map inner-joins access rows: a missing row means an invisible lesson, not a visible lock. An active student, internal-platform class, membership, matching published version, explicit access row and completed first-password/onboarding remain required. Admin/assigned teacher **Classes → Lesson access** is the existing normal control for later changes; choose a state, leave **Open at (Bangkok, optional)** blank and press that row's **Save**. Do not replace the reviewed script with ad-hoc SQL or a different unlock convention.
 
@@ -105,7 +123,7 @@ Use [learner setup section 4](boss-preview-learner.md#4-a-ready-student--once-by
 1. Student context → `/login` → **Student** → username `preview.student` and the generated temporary password. Do not enter or display the internal email address.
 2. **Make this password yours**: enter a fresh private password in **Your new password** and **Type it again** → **Save my password**. Wait for success; if Auth rejects the chosen password, follow the displayed message. Do not clear the password gate manually.
 3. Complete all **five** current onboarding screens: **Choose your explorer**, **Face and head**, **Pick an outfit**, **Your favorite color**, **Name your world**. A reproducible fictional choice is Human → Classic, any displayed face/hair, Purple outfit/color, world `Preview Garden`. Use **Next**, then **Let's explore** (shown with a typographic apostrophe in the app). Successful `complete_student_onboarding` lands at `/learn`.
-4. Open the class/course map. Luau's first five lessons and all 20 POSN questions must be playable; **Choose with if** and Luau 7–18 remain locked. Unexpected empty/locked content is a failed access-chain check, not permission to change SQL guards.
+4. Open the class/course map. After section 3's complete access setup, Luau's first five lessons and the installed POSN set must be playable: **20 POSN in the original hosted release, or 37 after the P3 content and access setup**. **Choose with if** and Luau 7–18 remain locked. If existing access was intentionally preserved, check the recorded class choices instead; 37 lessons in local source does not mean 37 are open on the hosted site. Unexpected empty/locked content is a failed access-chain check, not permission to change SQL guards.
 5. For the retained demonstration state, open **Find the missing platform**. In **Luau code editor**, change `workspace.Bridge.Platfrom` to `workspace.Bridge.Platform`, leaving `platform.Transparency = 0`. Before the first run, choose **Predict first** → **It will pass the checks**. Press **Run code**. Expect **Your code meets these checks**, the completion celebration and the header's **Saved** status. A successful run calls the existing completion function automatically; no separate Finish action is required. Leave **Give your variable a job** ready for the boss. Record the actual completion time and any failed save; do not write progress/XP directly.
 6. Sign out and back in with the chosen password. Expect `/learn` without password/onboarding prompts and the retained completion/progress. Parent summary and teacher grid are checked after this. Relief's learner gate also saves a POSN answer and checks it after reload, per the linked learner runbook; opening its workspace alone does not satisfy that gate. The remaining open lessons stay available for the boss.
 
