@@ -1,6 +1,6 @@
 // Root-run QA verifier for the focus-p3s review pack (tests/review/focus-p3s.review.ts): Claude's focus P3s
-// (claude/focus-p3s): the Luau symbol strip and pressed World-pane part, the skip link, the pressed colour swatch and the
-// Home ticker, each focus ring in the learner's theme. No SQL, .env or service-role access: it reads the pack, its
+// (claude/focus-p3s): the Luau symbol strip, pressed World-pane part and Run button, the revealed Luau answer, the skip
+// link, the pressed colour swatch and the one before it, and the Home ticker, each focus ring in the learner's theme. No SQL, .env or service-role access: it reads the pack, its
 // evidence, the git objects and the review spec only, and opens the account card it writes in a local browser.
 // From platform/, after `pnpm review focus-p3s.review.ts` with REVIEW_TOPIC=focus-p3s, on a clean checkout of the deck
 // commit:
@@ -8,10 +8,10 @@
 //     [--capture <the review run's summary, e.g. "6 passed">] [--merged-with <master commit the deck branch merged>]
 //     [--typecheck-exit <exit code of pnpm typecheck>]
 // It checks the pictures (every step in Thai and English at PC 1440x900, tablet 834x1112 and phone 390x844; PNG; exact
-// viewport; unique; linked and embedded in the pack's index), the evidence (in each theme, the five controls: the ring
-// in the theme's primary at 3:1 or more on what is under it, and not clipped; the swatch's ring 8px out; the skip link's
-// text 4.5:1 or more), and that app.css, features/student, features/shell and the Luau course's src are exactly the
-// reviewed commit's. Then it writes accounts.html and verification.json and links both from the index. Rerunning
+// viewport; unique; linked and embedded in the pack's index), the evidence (in each theme, the seven controls: the ring
+// in the theme's primary at 3:1 or more on what is under it, not clipped and with nothing painted over it; the swatch's
+// ring 8px out; the skip link's text, Run's label and the revealed answer 4.5:1 or more), and that app.css,
+// features/student, features/shell and the Luau and robotics courses' src are exactly the reviewed commit's. Then it writes accounts.html and verification.json and links both from the index. Rerunning
 // replaces only its own outputs.
 import { readFile, writeFile, realpath, lstat } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
@@ -51,7 +51,7 @@ const commit = ref => git('rev-parse', '--verify', `${ref}^{commit}`);
 const source = commit(flags.get('--source')), head = commit('HEAD');
 execFileSync('git', ['merge-base', '--is-ancestor', source, head], { cwd: platform });
 const tree = (ref, path) => git('rev-parse', `${ref}:${path}`);
-const areas = ['platform/apps/web/src/app.css', 'platform/apps/web/src/features/student', 'platform/apps/web/src/features/shell', 'platform/courses/luau/src'];
+const areas = ['platform/apps/web/src/app.css', 'platform/apps/web/src/features/student', 'platform/apps/web/src/features/shell', 'platform/courses/luau/src', 'platform/courses/robotics/src'];
 for (const area of areas) assert.equal(tree(head, area), tree(source, area), `The captured ${area} must be exactly the reviewed commit's`);
 const trackedClean = git('status', '--porcelain', '--untracked-files=no') === '';
 assert(trackedClean, 'Run from a clean checkout of the deck commit');
@@ -63,7 +63,8 @@ assert(outsideMaster.every(path => path.startsWith('platform/tests/') || path.st
   `Beyond the reviewed commit and master, the deck commit may change only tests and review scripts: ${outsideMaster.join(', ')}`);
 
 // The pictures: every step in Thai and English at all three sizes, viewport images only.
-const steps = ['01-purple-dark-skip', '02-purple-dark-ticker', '03-purple-dark-swatch', '04-purple-dark-strip', '05-purple-dark-part', '06-ocean-dark-strip', '07-ocean-dark-part', '08-forest-light-skip', '09-forest-light-swatch', '10-forest-light-strip'];
+const steps = ['01-purple-dark-skip', '02-purple-dark-ticker', '03-purple-dark-swatch', '04-purple-dark-neighbour', '05-purple-dark-strip', '06-purple-dark-run', '07-purple-dark-part', '08-purple-dark-answer',
+  '09-ocean-dark-strip', '10-ocean-dark-run', '11-ocean-dark-part', '12-forest-light-swatch', '13-forest-light-strip', '14-forest-light-run'];
 const sizes = { desktop: [1440, 900], tablet: [834, 1112], phone: [390, 844] };
 const lines = async name => { await plainFile(join(packDir, name)); return (await readFile(join(packDir, name), 'utf8')).split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line)); };
 const manifest = await lines('manifest.jsonl');
@@ -92,23 +93,26 @@ for (const entry of manifest) {
 // The evidence the spec measured in the page, for every screen and language.
 const records = await lines('focus-checks.jsonl');
 const rgbOf = hex => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
-const controlsExpected = ['skip', 'ticker', 'swatch', 'strip', 'part'];
+const controlsExpected = ['skip', 'ticker', 'swatch', 'neighbour', 'strip', 'run', 'part'];
 const evidenceChecks = [];
 for (const project of Object.keys(sizes)) for (const locale of ['th', 'en']) {
   const mine = records.filter(record => record.project === project && record.locale === locale);
   for (const key of ['purple-dark', 'ocean-dark', 'forest-light']) {
     const theme = mine.find(record => record.step === key);
     assert(theme, `${project} ${locale} ${key}: focus evidence`);
-    assert.deepEqual(Object.keys(theme.controls).sort(), [...controlsExpected].sort(), `${project} ${locale} ${key}: the five controls measured`);
+    assert.deepEqual(Object.keys(theme.controls).sort(), [...controlsExpected].sort(), `${project} ${locale} ${key}: the seven controls measured`);
     for (const [name, control] of Object.entries(theme.controls)) {
       assert.equal(control.ring, rgbOf(theme.primary), `${project} ${locale} ${key} ${name}: the ring takes the theme's primary`);
       assert(control.lowest >= 3, `${project} ${locale} ${key} ${name}: 3:1 or more on what is under it`);
       assert(Array.isArray(control.behind) && control.behind.length > 0, `${project} ${locale} ${key} ${name}: something measured under the ring`);
       assert.deepEqual(control.clippedBy, [], `${project} ${locale} ${key} ${name}: no ancestor clips the ring`);
+      assert.deepEqual(control.coveredBy, [], `${project} ${locale} ${key} ${name}: nothing is painted over the ring`);
     }
     assert.equal(theme.controls.swatch.offset, '8px', `${project} ${locale} ${key}: the swatch's ring stands 8px out`);
     assert(theme.skipText >= 4.5, `${project} ${locale} ${key}: the skip link's text 4.5:1 or more`);
-    evidenceChecks.push({ project, locale, step: key, theme: theme.theme, primary: theme.primary, skipText: theme.skipText,
+    assert(theme.runText >= 4.5, `${project} ${locale} ${key}: Run's label 4.5:1 or more on the primary`);
+    assert(theme.answerText >= 4.5, `${project} ${locale} ${key}: the revealed answer's text 4.5:1 or more`);
+    evidenceChecks.push({ project, locale, step: key, theme: theme.theme, primary: theme.primary, skipText: theme.skipText, runText: theme.runText, answerText: theme.answerText,
       lowest: Object.fromEntries(Object.entries(theme.controls).map(([name, control]) => [name, control.lowest])) });
   }
   const run = mine.find(record => record.step === 'run');
@@ -120,7 +124,7 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;
 const demo = 'http://127.0.0.1:5175', worktree = resolve(platform, '..').replaceAll('\\', '/'), password = 'LocalDemo!2026';
 const roles = [
   { role: 'Student', choice: 'Student', label: 'Username', identifier: 'demo.student.ready',
-    inspect: 'After the merge: on the Me page pick the dark theme, then press Tab. The first Tab shows "Skip to content", easy to read on the dark surface. On Home, the ticker\'s Pause button shows its whole ring. On the Me page, the pressed colour swatch shows its shadow ring and, a little further out, the focus ring. In a Luau lesson, the symbol strip under the code and the World pane\'s pressed part take the soft tint of your colour, and the ring is easy to see on them.' },
+    inspect: 'After the merge: on the Me page pick the dark theme, then press Tab. The first Tab shows "Skip to content", easy to read on the dark surface. On Home, the ticker\'s Pause button shows its whole ring. On the Me page, the pressed colour swatch shows its shadow ring and, a little further out, the focus ring; the swatch before it shows its whole ring too. In a Luau lesson, the symbol strip under the code and the World pane\'s pressed part take the soft tint of your colour, Run code takes your colour, every ring shows whole, and the answer shown after both hints is easy to read.' },
   { role: 'Teacher', choice: 'Parent, teacher or admin', label: 'Email', identifier: 'demo.teacher.a@example.test',
     inspect: 'The first Tab on any page shows the skip link, readable as before (staff have no dark theme).' },
   { role: 'Parent', choice: 'Parent, teacher or admin', label: 'Email', identifier: 'demo.parent.a@example.test',
@@ -136,7 +140,7 @@ const accounts = `<!doctype html><html lang="en"><head><meta charset="utf-8"><me
 <p><a class="button" href="${escape(demo)}/login" target="_blank" rel="noopener">Open ${escape(demo)}/login</a></p>
 <p>The local demo at <b>${escape(demo)}</b> runs master, without this change until the merge. The pictures were taken on the review config's own dev server for this candidate (<code>${escape(source.slice(0, 7))}</code>, deck commit <code>${escape(head.slice(0, 7))}</code>), which Playwright started for the run and stopped afterwards. To open the candidate again, in PowerShell: <code>cd ${escape(worktree)}/platform; node scripts/local-test-server.mjs</code> (the local demo stack must be running).</p>
 <div class="cards">${cards}</div>
-<section class="note"><h2>What the evidence establishes</h2><p>Each step was pictured in Thai and English at 1440×900, 834×1112 and 390×844 (browser emulation, not physical devices), with no sideways scrolling of the page. Sign-ins were live, each run as its own fresh local synthetic learner, whose theme was set in its own profile row; the learner, its class and its saves were removed after the run. In dark purple, dark ocean and light forest, the spec reached five controls with Tab (the skip link, the Home ticker's Pause button, the pressed swatch on the Me page, a key in a Luau lesson's symbol strip and the World pane's pressed part) and measured each ring's colour, its contrast against what is really under it (eight points in the ring band: the topmost background there, with see-through fills mixed in, and every stop of a gradient), whether an ancestor clips it, the swatch's ring offset and the skip link's text contrast.</p>
+<section class="note"><h2>What the evidence establishes</h2><p>Each step was pictured in Thai and English at 1440×900, 834×1112 and 390×844 (browser emulation, not physical devices), with no sideways scrolling of the page. Sign-ins were live, each run as its own fresh local synthetic learner, whose theme was set in its own profile row; the learner, its class and its saves were removed after the run. In dark purple, dark ocean and light forest, the spec reached seven controls with Tab (the skip link, the Home ticker's Pause button, the pressed swatch on the Me page and the swatch before it, a key in a Luau lesson's symbol strip, Run code and the World pane's pressed part). It measured each ring's colour; its contrast against what is really under it (eight points around the ring, at the middle and the outer edge of the ring band: the topmost background there, with see-through fills mixed in, and every stop of a gradient); whether anything is painted over it (a later box with a fill there, or a later sibling's shadow); and whether an ancestor clips it. It also measured the swatch's ring offset, and the text contrast of the skip link, of Run's label and of the Luau answer revealed after both hints.</p>
 <p><a href="verification.json">Verification details</a>.</p></section>
 <small>Public synthetic local demo accounts, not production credentials. Merging the change remains the Owner's decision.</small></main></body></html>`;
 const writeOutput = async (name, content) => { const path = join(packDir, name); await plainFile(path, true); await writeFile(path, content); };
@@ -187,12 +191,12 @@ const verification = {
     { name: 'typecheck', command: 'pnpm typecheck', exitCode: typecheckExit, result: typecheckExit === 0 ? 'passed' : typecheckExit === null ? 'not reported' : 'failed', reportedBy: 'deck author; not re-run by this verifier' },
     { name: 'capture', command: `$env:REVIEW_TOPIC = '${topic}'; pnpm review ${basename(spec)}`, result: flags.get('--capture') ?? 'not reported', browser: `Microsoft Edge (Playwright channel msedge) ${browserVersion}` },
     { name: 'images', result: 'passed', count: imageChecks.length, steps, rules: 'every step in Thai and English at all three sizes; PNG; exact viewport size; unique files and contents; linked and embedded in index.html' },
-    { name: 'evidence', result: 'passed', checks: evidenceChecks, rules: 'in each theme, five controls reached with Tab: the ring is the theme primary at 3:1 or more on what is under it and not clipped; the swatch ring 8px out; the skip link text 4.5:1 or more; every run passed' },
+    { name: 'evidence', result: 'passed', checks: evidenceChecks, rules: 'in each theme, seven controls reached with Tab: the ring is the theme primary at 3:1 or more on what is under it, not clipped and with nothing painted over it; the swatch ring 8px out; the skip link text, Run label and revealed answer 4.5:1 or more; every run passed' },
     { name: 'account card', result: 'passed', checks: accountChecks },
   ],
   images: imageChecks,
   limits: [
-    'Ring contrast is measured against computed background colours (see-through fills mixed in) and gradient stops at eight points in the ring band, not rendered pixels; borders and text under the ring are not counted.',
+    'Ring contrast and covering are measured from computed styles at eight points around each ring (the middle and the outer edge of the ring band), not from rendered pixels: borders and text under or over the ring are not counted, and paint order is read from position, z-index and document order within the nearest common ancestor.',
     'Sign-in is live, as a fresh synthetic learner created for the run and removed after it; its theme is set by SQL in its own profile row, not through the Me page.',
     'Browser emulation (desktop 1440x900; mobile emulation at 834x1112 and 390x844), not physical devices; screen readers not tested.',
     'Captured on a Vite dev server, not a built preview: the source identity is app.css and the features/student, features/shell and courses/luau/src tree hashes, identical to the reviewed commit.',

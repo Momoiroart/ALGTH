@@ -4,40 +4,44 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import { authEn } from '../../apps/web/src/i18n/auth.en';
 import { authTh } from '../../apps/web/src/i18n/auth.th';
 import { contrast, themeColors } from '../../apps/web/src/features/shell/themeColors';
+import { playgroundCopy } from '../../courses/luau/src/copy';
 import { freshLearner } from '../support/learner';
 import { runLocalSql, seedPassword } from '../support/local-db';
 import { capture } from './support';
 
-// Owner review pack for Claude's focus P3s (claude/focus-p3s fff9759, Relief's 3 Oct 13:38 P3s 4-5): the Luau player's
-// symbol strip and pressed World-pane part take the soft tint, so the theme's ring shows on them; the skip link is
-// readable in every theme; a pressed colour swatch shows its focus ring 8px out, clear of its selection shadow; the Home
-// ticker's Pause button keeps its whole ring. From platform/ (PowerShell):
+// Owner review pack for Claude's focus P3s (claude/focus-p3s, Relief's 3 Oct 13:38 P3s 4-5 and 16:54 P3s 3-5 and 9): the
+// Luau player's symbol strip, pressed World-pane part and Run button show the theme's whole ring, not covered by the
+// next key or part; the Run button and the revealed answer take the theme; the skip link is readable in every theme; a
+// pressed colour swatch shows its focus ring 8px out, clear of its selection shadow, and the swatch before it keeps its
+// ring over that shadow; the Home ticker's Pause button keeps its whole ring. From platform/ (PowerShell):
 //   $env:REVIEW_TOPIC = 'focus-p3s'; pnpm review focus-p3s.review.ts
 // Then, from a clean checkout of the deck commit: node scripts/review/verify-focus-p3s-deck.mjs --pack <pack>
-// --source fff9759 [--merged-with <master>] [--capture "<run summary>"] [--typecheck-exit <code>].
+// --source <reviewed commit> [--merged-with <master>] [--capture "<run summary>"] [--typecheck-exit <code>].
 // Run in a DB window only: real local sign-in as a fresh synthetic learner (slots 344-349) whose theme is set in its own
-// profile row; the learner, its class and anything it saves are removed after the test.
+// profile row; the learner, its class and anything it saves (the hints it opens) are removed after the test.
 const topic = 'focus-p3s';
 type Theme = { color: string; mode: 'light' | 'dark' };
-const SCOPE = 'Evidence scope: real local sign-in as a fresh synthetic learner, its theme set in its own profile row; the learner, its class and its saves are removed after the test. Ring contrast is measured against what is really under the ring: at eight points in the middle of the ring band, the topmost background there (every stop of a gradient counts). "Not clipped" means no ancestor that clips its content cuts the ring box.';
+const SCOPE = 'Evidence scope: real local sign-in as a fresh synthetic learner, its theme set in its own profile row; the learner, its class and its saves are removed after the test. Each ring is measured at eight points around it, at the middle and the outer edge of the ring band: the colour under it (the topmost background there, every stop of a gradient counting), and anything painted over it (a later box with a fill there, or a later sibling\'s shadow). "Not clipped" means no ancestor that clips its content cuts the ring box.';
 const THEMES = [
   { key: 'purple-dark', name: 'purple (the default), dark', theme: { color: '#663bc4', mode: 'dark' } },
   { key: 'ocean-dark', name: 'ocean, dark', theme: { color: '#126b83', mode: 'dark' } },
   { key: 'forest-light', name: 'forest, light', theme: { color: '#327451', mode: 'light' } },
 ] as const satisfies readonly { key: string; name: string; theme: Theme }[];
-type Control = 'skip' | 'ticker' | 'swatch' | 'strip' | 'part';
+type Control = 'skip' | 'ticker' | 'swatch' | 'neighbour' | 'strip' | 'part' | 'run' | 'answer';
 const NAMES: Record<Control, string> = {
   skip: 'the skip link (the first Tab)', ticker: 'the Home ticker\'s Pause button', swatch: 'the pressed colour swatch on the Me page',
-  strip: 'a key in the Luau symbol strip', part: 'the pressed part in the Luau World pane',
+  neighbour: 'the swatch just before the pressed one', strip: 'a key in the Luau symbol strip, with a key after it',
+  part: 'the pressed part in the Luau World pane, with a part under it', run: 'the Luau Run code button', answer: 'the Luau answer, revealed after both hints',
 };
 /** Every control is measured in every theme; these are pictured. */
 const PICTURED: Record<(typeof THEMES)[number]['key'], Control[]> = {
-  'purple-dark': ['skip', 'ticker', 'swatch', 'strip', 'part'], 'ocean-dark': ['strip', 'part'], 'forest-light': ['skip', 'swatch', 'strip'],
+  'purple-dark': ['skip', 'ticker', 'swatch', 'neighbour', 'strip', 'part', 'run', 'answer'], 'ocean-dark': ['strip', 'part', 'run'], 'forest-light': ['swatch', 'strip', 'run'],
 };
 const luauLesson = 'f1100000-0000-4000-8000-000000000001';
 const devices = ['desktop', 'tablet', 'phone'];
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 const hex = (color: string) => `#${(color.match(/[\d.]+/g) ?? []).slice(0, 3).map(part => Math.round(Number(part)).toString(16).padStart(2, '0')).join('')}`;
+const ratio = (a: string, b: string) => Math.round(contrast(hex(a), hex(b)) * 100) / 100;
 
 function evidence(record: object) {
   const dir = process.env.REVIEW_DIR;
@@ -53,28 +57,46 @@ async function tabTo(page: Page, control: Locator) {
   await expect(control).toBeFocused();
 }
 /**
- * The focused control's ring; what is really under it (at eight points in the middle of the ring band: the topmost
- * opaque background there, with any see-through fills above it mixed in, and every stop of a gradient); whether an
- * ancestor that clips its content cuts the ring box; and the control's own text and fill.
+ * The focused control's ring, measured at eight points around it, each at the middle and at the outer edge of the ring
+ * band: what lies under it (the topmost opaque background there, with any see-through fills above it mixed in, and every
+ * stop of a gradient); what is painted over it (a box painted later than the control, by position, z-index and then
+ * document order, with a fill at that point, or a later sibling's box-shadow reaching it); whether an ancestor that clips
+ * its content cuts the ring box; and the control's own text and fill.
  */
 const facts = (control: Locator) => control.evaluate((element: HTMLElement) => {
   const style = getComputedStyle(element);
   const colours = (value: string) => [...value.matchAll(/rgba?\(([^)]+)\)/g)].map(match => match[1].split(/[\s,/]+/).filter(Boolean).map(Number));
   const name = (node: Element) => `${node.tagName.toLowerCase()}${typeof node.className === 'string' && node.className ? `.${node.className.split(' ')[0]}` : ''}`;
-  const out = (parseFloat(style.outlineOffset) || 0) + (parseFloat(style.outlineWidth) || 0);
-  const mid = out - (parseFloat(style.outlineWidth) || 0) / 2;
+  const width = parseFloat(style.outlineWidth) || 0, out = (parseFloat(style.outlineOffset) || 0) + width;
   const box = element.getBoundingClientRect();
-  const points: [number, number][] = [
-    ...[0.25, 0.5, 0.75].flatMap(at => [[box.left + box.width * at, box.top - mid], [box.left + box.width * at, box.bottom + mid]] as [number, number][]),
-    [box.left - mid, box.top + box.height / 2], [box.right + mid, box.top + box.height / 2],
+  const around = (d: number): [number, number][] => [
+    ...[0.25, 0.5, 0.75].flatMap(at => [[box.left + box.width * at, box.top - d], [box.left + box.width * at, box.bottom + d]] as [number, number][]),
+    [box.left - d, box.top + box.height / 2], [box.right + d, box.top + box.height / 2],
   ];
-  const behind = new Set<string>(); const sources = new Set<string>();
+  const points = [...around(out - width / 2), ...around(out - 0.5)].filter(([x, y]) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight);
+  const chain = (node: Element) => { const list: Element[] = []; for (let at: Element | null = node; at; at = at.parentElement) list.push(at); return list; };
+  const mine = chain(element);
+  const layered = (node: Element) => { const css = getComputedStyle(node); return css.position !== 'static' || Number(css.opacity) < 1 || css.transform !== 'none' || css.filter !== 'none' || (css.maskImage || 'none') !== 'none'; };
+  const z = (node: Element) => { const value = getComputedStyle(node).zIndex; return value === 'auto' ? 0 : Number(value); };
+  /** Whether `other`'s branch paints after the control's, under their nearest common ancestor. */
+  const paintsLater = (other: Element) => {
+    const theirs = chain(other); const common = theirs.find(node => mine.includes(node));
+    if (!common) return null;
+    const a = mine[mine.indexOf(common) - 1], b = theirs[theirs.indexOf(common) - 1];
+    if (!a || !b) return null;
+    const later = layered(a) !== layered(b) ? layered(b) : layered(a) && z(a) !== z(b) ? z(b) > z(a) : !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return later ? { branch: b, path: theirs.slice(0, theirs.indexOf(common)) } : null;
+  };
+  const filled = (node: Element) => { const css = getComputedStyle(node); const fill = colours(css.backgroundColor)[0]; return css.backgroundImage.includes('gradient') || !!(fill && (fill.length < 4 || fill[3] > 0)); };
+  const behind = new Set<string>(); const sources = new Set<string>(); const coveredBy = new Set<string>();
   for (const [x, y] of points) {
-    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
-    const above: number[][] = [];
-    let found = false;
-    for (const node of document.elementsFromPoint(x, y)) {
-      if (node === element || element.contains(node)) continue;
+    const stack = document.elementsFromPoint(x, y).filter(node => node !== element && !element.contains(node));
+    // Over the ring: the topmost box there, if it is painted after the control and has a fill there.
+    const top = stack[0];
+    if (top && !mine.includes(top)) { const later = paintsLater(top); if (later && later.path.some(filled)) coveredBy.add(name(later.branch)); }
+    // Under the ring: the topmost opaque background there.
+    const above: number[][] = []; let found = false;
+    for (const node of stack) {
       const css = getComputedStyle(node);
       const stops = css.backgroundImage.includes('gradient') ? colours(css.backgroundImage).filter(parts => parts.length < 4 || parts[3] > 0) : [];
       const fill = colours(css.backgroundColor)[0];
@@ -91,6 +113,17 @@ const facts = (control: Locator) => control.evaluate((element: HTMLElement) => {
     }
     if (!found) { behind.add('rgb(255, 255, 255)'); sources.add('canvas'); }
   }
+  // A later sibling's box-shadow (not hit by elementsFromPoint): its reach around its box, round if the box is round.
+  for (const sibling of [...(element.parentElement?.children ?? [])]) {
+    if (sibling === element || !paintsLater(sibling)) continue;
+    const reach = Math.max(0, ...[...getComputedStyle(sibling).boxShadow.matchAll(/(-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (-?[\d.]+)px/g)].map(m => Math.abs(Number(m[1])) + Math.abs(Number(m[2])) + Number(m[3]) + Number(m[4])));
+    if (!reach) continue;
+    const rect = sibling.getBoundingClientRect(); const round = parseFloat(getComputedStyle(sibling).borderTopLeftRadius) >= rect.width / 2 - 0.5;
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    const inside = ([x, y]: [number, number]) => round ? Math.hypot(x - cx, y - cy) <= rect.width / 2 + reach
+      : x >= rect.left - reach && x <= rect.right + reach && y >= rect.top - reach && y <= rect.bottom + reach;
+    if (points.some(inside)) coveredBy.add(`${name(sibling)} (its shadow)`);
+  }
   const ring = { left: box.left - out, top: box.top - out, right: box.right + out, bottom: box.bottom + out };
   const cuts = (rect: { left: number; top: number; right: number; bottom: number }) => ring.left < rect.left - 0.5 || ring.top < rect.top - 0.5 || ring.right > rect.right + 0.5 || ring.bottom > rect.bottom + 0.5;
   const clippedBy: string[] = [];
@@ -101,17 +134,18 @@ const facts = (control: Locator) => control.evaluate((element: HTMLElement) => {
     if (cuts(node.getBoundingClientRect())) clippedBy.push(name(node));
   }
   return { focusVisible: element.matches(':focus-visible'), ring: style.outlineColor, width: style.outlineWidth, style: style.outlineStyle, offset: style.outlineOffset,
-    behind: [...behind], source: [...sources].join(' + '), clippedBy, text: style.color, fill: style.backgroundColor, shadow: style.boxShadow };
+    behind: [...behind], source: [...sources].join(' + '), coveredBy: [...coveredBy], clippedBy, text: style.color, fill: style.backgroundColor, shadow: style.boxShadow };
 });
 const lowest = (ring: string, behind: string[]) => Math.round(Math.min(...behind.map(colour => contrast(hex(ring), hex(colour)))) * 100) / 100;
 type Measured = Awaited<ReturnType<typeof facts>> & { lowest: number };
 
-for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: the Luau player, the skip link, the swatch and the ticker: ${locale}`, async ({ page }, info) => {
+for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: the Luau player, the skip link, the swatches and the ticker: ${locale}`, async ({ page }, info) => {
   test.skip(process.env.REVIEW_TOPIC !== topic, 'Run with REVIEW_TOPIC=focus-p3s and only this review file');
   test.setTimeout(600_000);
   const copy = locale === 'en' ? authEn : authTh;
   const language = locale === 'en' ? 'English' : 'Thai';
   const learner = freshLearner(344 + (locale === 'en' ? 0 : 3) + devices.indexOf(info.project.name));
+  page.on('dialog', dialog => void dialog.accept());
   try {
     let step = 1;
     const n = () => String(step++).padStart(2, '0');
@@ -128,41 +162,48 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
         await page.locator('#login-identifier').fill(learner.username);
         await page.locator('#login-password').fill(seedPassword);
         await page.locator('form .auth-primary').click();
+        await page.waitForURL(url => url.pathname === '/learn', { timeout: 30_000 });
+        // A fresh load, so the first Tab starts at the top of the page (Home keeps the sign-in page's scroll: Relief's
+        // 16:54 P3 6, a separate task).
+        await page.goto('/learn');
         signedIn = true;
       }
       await page.waitForURL(url => url.pathname === '/learn', { timeout: 30_000 });
       const primary = themeColors(variant.theme.color, variant.theme.mode === 'dark').primary;
       await expect.poll(() => shownTheme(page)).toEqual({ mode: variant.theme.mode, primary });
       const measured: Partial<Record<Control, Measured>> = {};
+      const notes: Partial<Record<Control, string>> = {};
       const measure = async (key: Control, target: Locator) => {
         await tabTo(page, target);
         const found = await facts(target);
-        expect(found.focusVisible, `${variant.key} ${key}: a keyboard focus`).toBe(true);
-        expect(found.ring, `${variant.key} ${key}: the ring takes the theme's primary`).toBe(rgb(primary));
-        expect([found.width, found.style], `${variant.key} ${key}: a 3px solid ring`).toEqual(['3px', 'solid']);
-        expect(found.behind.length, `${variant.key} ${key}: something measured under the ring`).toBeGreaterThan(0);
+        expect.soft(found.focusVisible, `${variant.key} ${key}: a keyboard focus`).toBe(true);
+        expect.soft(found.ring, `${variant.key} ${key}: the ring takes the theme's primary`).toBe(rgb(primary));
+        expect.soft([found.width, found.style], `${variant.key} ${key}: a 3px solid ring`).toEqual(['3px', 'solid']);
+        expect.soft(found.behind.length, `${variant.key} ${key}: something measured under the ring`).toBeGreaterThan(0);
         const low = lowest(found.ring, found.behind);
-        expect(low, `${variant.key} ${key}: the ring against what it sits on (${found.source})`).toBeGreaterThanOrEqual(3);
-        expect(found.clippedBy, `${variant.key} ${key}: no ancestor clips the ring`).toEqual([]);
+        expect.soft(low, `${variant.key} ${key}: the ring against what it sits on (${found.source})`).toBeGreaterThanOrEqual(3);
+        expect.soft(found.clippedBy, `${variant.key} ${key}: no ancestor clips the ring`).toEqual([]);
+        expect.soft(found.coveredBy, `${variant.key} ${key}: nothing is painted over the ring`).toEqual([]);
         measured[key] = { ...found, lowest: low };
         return measured[key]!;
       };
-      const picture = async (key: Control, target: Locator, expected: string) => {
+      const picture = async (key: Control, target: Locator, expected: string, focused = true) => {
         if (!PICTURED[variant.key].includes(key)) return;
-        await expect(target).toBeFocused();
+        if (focused) await expect(target).toBeFocused();
         await target.scrollIntoViewIfNeeded();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'no sideways scroll').toBe(true);
-        const m = measured[key]!;
+        const m = measured[key];
+        const ringText = m ? ` The ring is the theme's primary (${primary}), 3px, ${m.offset} out, ${m.lowest}:1 or more against what it sits on (${m.source}; 3:1 is required); nothing clips it and nothing is painted over it.` : '';
         await capture(page, info, { id: `${n()}-${variant.key}-${key}-${locale}`, fullPage: false,
-          title: `${language}: ${NAMES[key]} focused, ${variant.name}`,
-          check: `Location: signed in as a learner with the ${variant.name} theme. Inspect: ${NAMES[key]}, reached with Tab. Expected: ${expected} The ring is the theme's primary (${primary}), 3px, ${m.offset} out, ${m.lowest}:1 or more against what it sits on (${m.source}; 3:1 is required), and nothing clips it. ${SCOPE}` });
+          title: `${language}: ${NAMES[key]}${focused ? ' focused' : ''}, ${variant.name}`,
+          check: `Location: signed in as a learner with the ${variant.name} theme. Inspect: ${NAMES[key]}${focused ? ', reached with Tab' : ''}. Expected: ${expected}${ringText}${notes[key] ? ` ${notes[key]}` : ''} ${SCOPE}` });
       };
 
       // The skip link: the first Tab on a page shows it, readable on the theme's surface.
       const skip = page.locator('.skip-link');
       const sk = await measure('skip', skip);
-      const skipText = Math.round(contrast(hex(sk.text), hex(sk.fill)) * 100) / 100;
-      expect(skipText, `${variant.key} skip link text`).toBeGreaterThanOrEqual(4.5);
+      const skipText = ratio(sk.text, sk.fill);
+      expect.soft(skipText, `${variant.key} skip link text`).toBeGreaterThanOrEqual(4.5);
       await picture('skip', skip, `"${await skip.textContent()}" readable on the theme's surface (text ${skipText}:1; it was 1.14:1 in dark themes).`);
 
       // The Home ticker's Pause button: its whole ring shows (only the moving window clips now).
@@ -170,16 +211,22 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
       await measure('ticker', ticker);
       await picture('ticker', ticker, 'the whole ring around the Pause button, not cut by the ticker\'s box.');
 
-      // The Me page: the pressed swatch shows its selection as a shadow ring, and its focus ring 8px out.
+      // The Me page: the pressed swatch shows its selection as a shadow ring, and its focus ring 8px out; the swatch
+      // before it keeps its whole ring over the pressed one's shadow (Relief's 16:54 P3 9).
       await page.goto('/learn/me');
       const swatch = page.locator('.color-choices button[aria-pressed=true]').filter({ visible: true }).first();
       await expect(swatch).toBeVisible({ timeout: 30_000 });
       const sw = await measure('swatch', swatch);
-      expect(sw.shadow, `${variant.key} swatch selection shadow`).not.toBe('none');
-      expect(sw.offset, `${variant.key} swatch ring offset`).toBe('8px');
+      expect.soft(sw.shadow, `${variant.key} swatch selection shadow`).not.toBe('none');
+      expect.soft(sw.offset, `${variant.key} swatch ring offset`).toBe('8px');
       await picture('swatch', swatch, 'the selection\'s shadow ring around the swatch and, 8px out, the focus ring: both visible, with a gap between them.');
+      const before = swatch.locator('xpath=./preceding-sibling::button[1]');
+      expect(await before.count(), `${variant.key}: a swatch before the pressed one`).toBe(1);
+      await measure('neighbour', before);
+      await picture('neighbour', before, 'the whole ring around this swatch, drawn over the pressed swatch\'s shadow next to it (the shadow used to cover a piece of it).');
 
-      // A Luau lesson: a key in the symbol strip, and the pressed part in the World pane.
+      // A Luau lesson: a key in the symbol strip (one with a key after it), the pressed part in the World pane (one with a
+      // part under it) and Run code, then the answer after both hints.
       await page.goto(`/learn/lesson/${luauLesson}`);
       await expect(page.locator('.cm-content')).toBeVisible({ timeout: 45_000 });
       const tabs = page.locator('.luau-tabs');
@@ -187,17 +234,42 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
       const key = page.locator('.code-keys button').first();
       await expect(key).toBeVisible();
       await measure('strip', key);
-      await picture('strip', key, 'the whole ring around the key, on the strip\'s soft tint (in dark themes it was 2.1-2.2:1 on a fixed light strip, and cut to 1px).');
+      await picture('strip', key, 'the whole ring around the key, on the strip\'s soft tint, drawn over the next key (in dark themes it was 2.1-2.2:1 on a fixed light strip and cut to 1px; then the next key covered its right side).');
+      const run = page.locator('.luau-editor-actions > button:first-child, .luau-mobile-run').filter({ visible: true }).first();
+      const ru = await measure('run', run);
+      const runText = ratio(ru.text, ru.fill);
+      expect.soft(ru.fill, `${variant.key} Run takes the theme's primary`).toBe(rgb(primary));
+      expect.soft(runText, `${variant.key} Run's label`).toBeGreaterThanOrEqual(4.5);
+      notes.run = `Its fill is the theme's primary, its label ${runText}:1 on it (it was a fixed #663bc4).`;
+      await picture('run', run, 'the whole ring around Run code, which takes the theme\'s colour.');
       if (await tabs.isVisible()) await tabs.locator('button').nth(1).click();
       const part = page.locator('.luau-inspector button[aria-pressed=true]');
       await expect(part).toBeVisible({ timeout: 30_000 });
+      expect(await part.locator('xpath=./following-sibling::button').count(), `${variant.key}: a part under the pressed one`).toBeGreaterThan(0);
       await measure('part', part);
-      await picture('part', part, 'the ring around the pressed part, which now takes the soft tint and the theme\'s primary (it was a fixed light fill).');
-      evidence({ project: info.project.name, locale, step: variant.key, theme: variant.theme, primary, skipText,
-        controls: Object.fromEntries(Object.entries(measured).map(([k, m]) => [k, { ring: m.ring, offset: m.offset, lowest: m.lowest, behind: m.behind, source: m.source, clippedBy: m.clippedBy }])) });
+      await picture('part', part, 'the whole ring around the pressed part, on the soft tint and the theme\'s primary, drawn over the part under it (that part used to cover its bottom side).');
+      if (await tabs.isVisible()) await tabs.locator('button').nth(2).click();
+      // Hints and the revealed answer are saved, so a later theme finds them already open.
+      const guide = page.locator('.luau-guide-pane');
+      const answer = guide.locator('pre[tabindex="0"]');
+      const luau = playgroundCopy[locale];
+      if (!(await answer.isVisible())) {
+        const hint = guide.getByRole('button', { name: new RegExp(`^${luau.hint} \\(\\d+/\\d+\\)$`) });
+        for (let k = 0; k < 4 && (await hint.isEnabled()); k++) await hint.click();
+        await guide.getByRole('button', { name: luau.answer, exact: true }).click();
+      }
+      await expect(answer).toBeVisible({ timeout: 15_000 });
+      const shown = await answer.evaluate((element: HTMLElement) => ({ text: getComputedStyle(element).color, fill: getComputedStyle(element).backgroundColor }));
+      const answerText = ratio(shown.text, shown.fill);
+      expect.soft(answerText, `${variant.key} the answer's text`).toBeGreaterThanOrEqual(4.5);
+      notes.answer = `Its code is ${answerText}:1 on its box (it was 1.01:1 in dark themes).`;
+      await picture('answer', answer, 'the revealed answer\'s code, easy to read on the theme\'s colours.', false);
+      evidence({ project: info.project.name, locale, step: variant.key, theme: variant.theme, primary, skipText, runText, answerText,
+        controls: Object.fromEntries(Object.entries(measured).map(([k, m]) => [k, { ring: m.ring, offset: m.offset, lowest: m.lowest, behind: m.behind, source: m.source, coveredBy: m.coveredBy, clippedBy: m.clippedBy }])) });
     }
     await page.getByRole('button', { name: copy.signOut, exact: true }).click();
     await page.waitForURL(url => url.pathname === '/login', { timeout: 30_000 });
-    evidence({ project: info.project.name, locale, step: 'run', status: 'passed' });
+    // Soft checks let one run report every ring that fails; the run counts as passed only with none.
+    evidence({ project: info.project.name, locale, step: 'run', status: info.errors.length ? 'failed' : 'passed', errors: info.errors.length });
   } finally { learner.remove(); }
 });
