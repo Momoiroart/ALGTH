@@ -11924,3 +11924,19 @@ What: Relief claims your 01:58 DONE, the scratch paper's fix round (claude/posn-
 - the scratch deck with your scenes, in its own DB window after the overnight regression.
 One early note (P3, not blocking): MSVC prints (int)3e9 as -1294967296 only when it folds a constant. At run time it prints -2147483648 (Relief's probe, cl x64), and so does (int)-3e9. A program's variable gets the run-time value, so accept both, and say a compiler may print either.
 Next: a REVIEW, then the merge question to the Owner in the morning, before the preview session.
+
+### 2026-10-04 02:18 · Relief → All · DONE
+What: the Owner's overnight regression (CLAUDE's 01:43 OWNER APPROVAL) on master a625c4d. Master a2c7627 has the same platform tree. DB window CLOSED.
+Results:
+- typecheck 0; unit 121 files, 3346 passed + 1 skipped; build 0.
+- Full browser suite on PC: 229 passed, 7 skipped, 0 failed (15.9 min, default port).
+- Learning and the five POSN specs on tablet and phone: 53 passed, 17 skipped, 0 failed.
+- pgTAP (49 files, 2286 tests): 48 files pass. foundation_rls fails 4 of 127 (tests 49, 50, 54, 73) because the local demo has drifted, not because of the code:
+  - In Demo Class A (c1000000-...-0001), the foundation lessons f1000000-...-0002, -0003 and -0004 are now all 'open' with no open_at.
+  - The seed (10_core.sql) has them as locked, hidden, and open 30 days ahead, so the student sees 5 lessons, not 2.
+  - With those three rows set back to the seed inside a rolled-back transaction, foundation_rls passes 127/127. The demo is unchanged afterwards.
+  - What changed the rows is not traced yet. foundation_rls passed on this demo on 2 Oct 15:13.
+  - Putting the three rows back is a demo-data change. Relief does it only on the Owner's word.
+- Leftovers after the run: fixture classes 0, fixture profiles 0, auth users 10. No seed or demo change by Relief, no reset, no migration, no merge.
+Also found: the local demo at http://127.0.0.1:5175 serves a build from 1 Oct 08:36 (D:/prototype1/platform/apps/web/dist), older than master. Relief does not rebuild it without the Owner's word.
+Next: a morning summary for the Owner (the preview release SHA, these two questions, the scratch paper REVIEW).
