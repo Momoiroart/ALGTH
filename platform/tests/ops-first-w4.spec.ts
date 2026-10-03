@@ -86,6 +86,9 @@ test('teacher accounts: the pause confirm names the teacher, and the row then of
 
 test("R10: a teacher's comment on a pupil reaches the admin's review card, and never the parent's page", async ({ page }, info) => {
   const slot = slotOf(info.project.name);
+  // Yesterday at 00:00/01:00/02:00 Bangkok: already ended, away from the seeded
+  // Saturday 10:30-12:00 class, and separate for concurrent viewport projects.
+  const startsAt = `((date_trunc('day', now() at time zone 'Asia/Bangkok') - interval '1 day' + interval '${slot} hours') at time zone 'Asia/Bangkok')`;
   const c = fixtureId('ca200000', 920 + slot), s = fixtureId('5f200000', 920 + slot), pupil = fixtureId('5d200000', 920 + slot);
   const title = `W4 comments ${info.project.name}`, comment = `Synthetic comment ${info.project.name}`;
   const cleanup = () => runLocalSql(`delete from public.teaching_logs where session_id='${s}'; delete from public.sessions where id='${s}';
@@ -95,7 +98,7 @@ test("R10: a teacher's comment on a pupil reaches the admin's review card, and n
     runLocalSql(`${studentAccountSql(pupil, `w4.pupil.${info.project.name}`, 'W4 Pupil', false)}
       insert into public.classes(id,org_id,name,teacher_id) values('${c}','${demoOrg}','${title}','${teacherA}');
       insert into public.class_members(org_id,class_id,student_id,joined_at) values('${demoOrg}','${c}','${pupil}','2026-01-01T00:00:00Z');
-      insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values('${s}','${demoOrg}','${c}','${teacherA}',now()-interval '3 hours',now()-interval '2 hours');`);
+      insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values('${s}','${demoOrg}','${c}','${teacherA}',${startsAt},${startsAt}+interval '1 hour');`);
     await login(page, 'demo.teacher.a@example.test');
     await page.goto(`/teach/logs?class=${c}`);
     const form = page.locator('details.ops-panel').filter({ hasText: title }).first();
