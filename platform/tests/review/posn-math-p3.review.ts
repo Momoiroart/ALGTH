@@ -108,6 +108,23 @@ async function toList(hints: Locator, k: number) {
   await hints.nth(k).evaluate((element: HTMLElement) => element.scrollIntoView({ block: 'start' }));
 }
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+/** How far the hint cards reach past their column, and every box around them that scrolls sideways (the page too). */
+const fit = (page: Page) => page.evaluate(() => {
+  const hints = document.querySelector('.trace-hints')!; const column = hints.getBoundingClientRect().right;
+  const past = Math.max(...[...document.querySelectorAll('.trace-hint')].map(card => card.getBoundingClientRect().right - column));
+  const scrolls: string[] = [];
+  for (let node = hints.parentElement; node && node !== document.body; node = node.parentElement) {
+    if (node.scrollWidth > node.clientWidth && getComputedStyle(node).overflowX !== 'visible') scrolls.push(`${node.tagName.toLowerCase()}.${String(node.className).split(' ')[0]} ${node.scrollWidth - node.clientWidth}px`);
+  }
+  const root = document.documentElement;
+  return { viewport: innerWidth, pastColumn: Math.max(0, Math.round(past * 10) / 10), scrolls, pageScroll: root.scrollWidth - root.clientWidth };
+});
+/** Another font for the program's rows, and classic scrollbars (they take room, as Windows Chrome's do), or neither. */
+const restyle = (page: Page, family: string, scrollbars: boolean) => page.evaluate(([value, bars]) => {
+  document.getElementById('relief-restyle')?.remove();
+  const css = `${value ? `.trace-output,.trace-echo{font-family:${value} !important}` : ''}${bars ? '::-webkit-scrollbar{width:15px;height:15px}::-webkit-scrollbar-thumb{background:#999}' : ''}`;
+  if (css) document.head.append(Object.assign(document.createElement('style'), { id: 'relief-restyle', textContent: css }));
+}, [family, scrollbars] as const);
 const shot = async (page: Page, info: TestInfo, locale: Locale, id: string, title: string, check: string) => {
   expect(await noSideScroll(page), `${id}: no sideways scroll`).toBe(true);
   await capture(page, info, { id: `${id}-${locale}`, title: `${title} (${lang(locale)})`, check: `${check} Evidence scope: ${SCOPE}`, fullPage: false });
@@ -141,10 +158,22 @@ for (const locale of ['en', 'th'] as const) {
 
     // 2563 Q3: hint 2's last step shows the printed rows as the worked answer does: one per line, code font, · per space.
     const rows = screenOf(posn2563q3).split('\n');
-    await bothHints(page, info, locale, posn2563q3, `${n()}-2563q3-rows`, '2563 Q3: hint 2 shows the rows as printed', 'The last step, with the printed rows under its sentence, one per line.', async hints => {
+    await bothHints(page, info, locale, posn2563q3, `${n()}-2563q3-rows`, '2563 Q3: hint 2 shows the rows as printed', 'The last step, with the printed rows under its sentence, one per line. The cards stay inside their column, and nothing but the rows block scrolls sideways (measured on the phone at 390 and 375px, and in the PC side panel at 1280px with classic scrollbars, with the page font and with a monospace font 0.6em wide).', async hints => {
       const block = hints.nth(1).locator('ol.trace-math > li').last().locator('pre.trace-output');
       await expect(block).toHaveText(rows.join('\n'));
       expect(await block.evaluate(element => getComputedStyle(element).fontFamily)).toMatch(/mono|Consolas|Cascadia/i);
+      // Relief's 16:54 P2: the rows block keeps the cards in their column and nothing scrolls sideways: on the phone at
+      // 390 and 375px, and in the PC's side panel at 1280px with classic scrollbars; with the page's font and with a
+      // monospace font 0.6em wide (as wide as an iPhone's SF Mono). The rows may scroll inside their own block.
+      const size = page.viewportSize()!;
+      const widths = info.project.name === 'phone' ? [390, 375] : info.project.name === 'desktop' ? [1280] : [];
+      for (const family of ['', '"Courier New", monospace']) for (const width of widths) {
+        await restyle(page, family, info.project.name === 'desktop');
+        await page.setViewportSize({ width, height: size.height });
+        await expect.poll(() => fit(page), `${width}px, ${family || 'the page font'}`).toEqual({ viewport: width, pastColumn: 0, scrolls: [], pageScroll: 0 });
+      }
+      await restyle(page, '', false);
+      await page.setViewportSize(size);
     });
 
     // The reworded steps (Thai chips no longer state a false equation).
