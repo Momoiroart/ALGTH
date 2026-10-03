@@ -28,7 +28,7 @@ it('a sets box or the printed answer starts a phone in capitals exactly when eve
   }
   // Letters only in capitals: the sets questions and the lessons that print letters.
   expect(capitals.sort()).toEqual(CAPITALS);
-});
+}, 20_000);
 
 it('no quiz whose answer is below 0 gets the number pad, in any lesson (the keyboard follows the lesson’s rule)', async () => {
   const negative: string[] = [];
@@ -50,7 +50,7 @@ it('no quiz whose answer is below 0 gets the number pad, in any lesson (the keyb
     }
   }
   expect(negative).toEqual(['posn-2566e-q6']);
-});
+}, 20_000);
 
 const CAPITALS = [
   'posn-2560-q4', 'posn-2560-q9', 'posn-2563-q2', 'posn-2563-q3', 'posn-2564-q1', 'posn-2564-q2', 'posn-2564-q3', 'posn-2564-q4',

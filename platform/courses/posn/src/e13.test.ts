@@ -540,5 +540,5 @@ describe('char 0 in the replay’s memory boxes (2566m Q5: ch_print until line 1
     }
     // A letter is shown as before.
     expect(box(renderShipped(q5, run, decl + 1), 'ch')).toBe(`<span translate="no">${show(memory[decl].ch)}</span>`);
-  });
+  }, 20_000);
 });

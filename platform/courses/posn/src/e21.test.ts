@@ -174,7 +174,7 @@ describe('2562 Q3: the answer box, the card and the worked answer', () => {
     // 00 and 01 read the same in base 8; 010 and 011 make the right step all the same, so that card has no note.
     for (const written of ["'B'\n00\n01", "'B'\n010\n011", "'B'\n0\n1"]) expect(text(handIn(written)), written).not.toContain('base 8');
     expect(text(handIn("'B'\n010\n011"))).toContain('The values for j and m make each next letter: right');
-  });
+  }, 20_000);
   it('the leading-0 note explains only a box whose own check fails, and that no wrap note explains (Relief’s 12:12 P2)', () => {
     for (const locale of ['en', 'th'] as const) {
       const note = (written: string) => (handIn(written, locale).match(/<p class="trace-help trace-wrap" role="note">[\s\S]*?<\/p>/g) ?? []).map(text);

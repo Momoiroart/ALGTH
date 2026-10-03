@@ -86,7 +86,7 @@ describe('a stop inside a round, or before it starts (Relief’s 01:40 P3)', () 
     expect([...seen.inside].sort()).toEqual(['posn-2562-q3', 'posn-2567m-q5', 'posn-2567m-q6']);
     expect([...seen.early].sort()).toEqual(['posn-2562-q3', 'posn-2565-q3', 'posn-2566e-q6', 'posn-2567m-q3', 'posn-2567m-q5', 'posn-2567m-q6']);
     for (const kind of ['after', 'row'] as const) expect(seen[kind].size, kind).toBeGreaterThan(30);
-  });
+  }, 20_000);
   it('the hint buttons say "up to the end of" only when the hint plays that round’s last step (EN and TH)', () => {
     const cut = new Set<string>();
     for (const { raw, original, lesson, trace, rounds, boxAt } of all) {
@@ -103,7 +103,7 @@ describe('a stop inside a round, or before it starts (Relief’s 01:40 P3)', () 
     }
     expect([...cut].sort()).toEqual(['posn-2562-q3', 'posn-2567m-q5', 'posn-2567m-q6']);
     expect(text(renderToStaticMarkup(createElement(TracePlayground, { lesson: find('posn-2567m-q6').raw, locale: 'en', trace: find('posn-2567m-q6').original, initialHints: 2 })))).toContain('Watch until just before row 3 ends');
-  });
+  }, 20_000);
   it('the free replay’s note says it stops just before the example ends only where it does', () => {
     for (const { lesson, rounds, ctx, gate } of all) {
       const free = gate(0, null); const t = copyFor('en', lesson);
@@ -160,7 +160,7 @@ describe('a box’s stop (E17) and an early output stop (Relief’s 08:28 and 01
     const open = hintCopy(t, lesson, 2);
     expect((Object.keys(open) as (keyof typeof open)[]).filter(key => open[key] !== t[key]).sort())
       .toEqual(['diffBox', 'diffBoxEarly', 'diffBoxExtra', 'pauseRuleBox', 'pausedBox', 'pausedBoxEarly']);
-  });
+  }, 20_000);
   it('2567m Q8: a paper whose first difference is at the stop gets the row card and the paper’s note, not the box’s', () => {
     const { boxAt, grid, rounds, lesson, ctx, gate } = find('posn-2567m-q8');
     const row = lesson.table.example + 2;

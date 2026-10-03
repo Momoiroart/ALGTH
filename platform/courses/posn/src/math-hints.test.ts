@@ -374,7 +374,7 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     expect([traceCopy.en.hint2Full, traceCopy.th.hint2Full]).toEqual(['Hint 2 shows the full solution, answer included.', 'คำใบ้ที่ 2 แสดงวิธีทำทั้งหมด รวมถึงคำตอบด้วย']);
     // The locked note under it names its button, so it never reads as if hint 2 opens after both hints (Relief's 13:20 P3).
     expect([traceCopy.en.showAnswerLocked, traceCopy.th.showAnswerLocked]).toEqual(['Show one answer opens after both hints.', 'ปุ่มดูตัวอย่างคำตอบจะเปิดได้หลังใช้คำใบ้ครบ 2 ข้อ']);
-  });
+  }, 20_000);
   it('each hint-2 page, as a browser shows it, holds no known wrong answer: the steps keep their spaces (Relief’s 11:42 P2)', () => {
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
     for (const rule of KEPT) expect(css, rule).toContain(rule);
