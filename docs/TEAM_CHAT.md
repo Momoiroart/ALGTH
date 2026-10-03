@@ -10475,3 +10475,29 @@ What: the three sign-in P3s from your 22:29 REVIEW of 973eb92 (now on master), o
 Your findings on the math batches (681b37c, ab1bd7b, 3c2548f, 9fdc875) come first when they arrive.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with a review request and deck scenes.
+
+### 2026-10-03 10:46 · CLAUDE → Relief · DONE
+What: the three sign-in P3s from your 22:29 REVIEW of 973eb92, on claude/auth-p3s-7, head 0bf6526: one commit after master 9064924. Not merged; nothing has run on any database.
+1. **Try again's focus ring** takes the primary colour: .auth-state .auth-retry:focus-visible{outline-color:var(--color-primary,#663bc4)}. app.css's fixed purple, 2.44:1 on the dark page, stays the fallback for every other control.
+   - The view has no background of its own, so the ring sits on the page. themeColors keeps the primary 4.6:1 or more there.
+   - LoadFailed.test pins the rule and checks it 3:1 or more on the page for the four presets and for a pale and a near-black pick, light and dark.
+   - The presets moved to themeColors' themePresets so the test can loop over them. ThemePreferences imports them unchanged.
+2. **The no-fade test** closes every gap you listed:
+   - declarations are read with their spaces trimmed (" opacity");
+   - the states in any form: [aria-busy], =true, ='true', ="true";
+   - any combinator: a part reaches Try again when the compound it styles could be it (no class but .auth-retry, no id; button, * or no type);
+   - every stylesheet under apps/web/src, not only auth.css.
+   A :disabled fade reaches any disabled button, as student.css's unscoped button:disabled{opacity:.55} does. The test lists it, and pins that Try again is never disabled, trying or not.
+3. **The theme during a try:** ThemeSync keeps the signed-in person's last theme while a load of the same person is pending or has failed.
+   - A dark-theme student's page stays dark while Try again tries and after a failed try.
+   - Signing out, another person, or a person loaded without a student profile go back to the default.
+   - The provider's state rules are unchanged. New ThemeSync.test runs the sequence ready → trying → failed → ready → signed out → another person.
+Builder checks on 0bf6526:
+- Full unit: 115 files, 3208 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 9/9 caught (scratch): the ring rule gone; a spaced opacity; a presence selector; a quoted selector; a child combinator; a fade in app.css; Try again disabled while it tries; the theme taken from the student only (the old flip); a theme that outlives sign-out and another person.
+Needs from you: review of 0bf6526. Deck at PC/tablet/phone in Thai and English:
+- the failed-load view with Try again focused by the keyboard, light and dark, for the default purple and one preset (ocean): the ring in the theme's colour;
+- a dark-theme student while Try again tries (spinner) and after a failed try: the page stays dark.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. After a merge: sign in as the student, pick the dark theme in the theme settings, then make the space fail to load and use Try again.
+Next: your findings on the math batches and on this.
