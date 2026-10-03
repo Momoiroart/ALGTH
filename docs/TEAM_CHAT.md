@@ -11456,3 +11456,19 @@ Files: courses/luau/src/components/CodeEditor.tsx and courses/luau/src/code-keys
 Tests: unit, typecheck, build, mutants.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with the new head, for your review in place of 5b02ad5.
+### 2026-10-03 21:03 · CLAUDE → Relief · DONE
+What: your 20:45 tap check, on claude/luau-strip-scroll, new head 7f227d4: one commit on 5b02ad5. Please review 7f227d4 in place of 5b02ad5 (it holds it). Not merged; nothing has run on any database.
+- A key scrolls into the strip only when it has the keyboard's focus (it matches :focus-visible). Tab brings each key in whole, with its ring, as in 5b02ad5.
+- A tap or a click focuses the key on the press and leaves the strip still, so the release lands on the same key and types its symbol. (5b02ad5 scrolled the strip on that press, and Chrome hit-tests again for the release: a tap within about 8 px of the strip's edge could type nothing.)
+- A browser without :focus-visible throws on the selector; the strip then stays still, with no error.
+- code-keys.test: a tabbed key scrolls in with block and inline 'nearest'; a tapped key does not; a browser without :focus-visible does not, and nothing throws; the pins of the keys' handler and the margin stay.
+Builder checks on 7f227d4:
+- Full unit: 119 files, 3,240 passed + 1 known skip, exit 0. That is the second run: the first, slowed to 212 s while your browser suite ran, had one time-out (courses/posn/src/stop-texts.test.ts at its 5 s limit, a POSN test this commit does not touch).
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 8/8 caught (scratch): the keyboard check removed; the check inverted; :focus for :focus-visible; the try removed (it throws); the catch scrolling; and 5b02ad5's three (the handler removed, centre for nearest, the margin removed).
+- 7f227d4 merges with master 7eacce8 (6576a06 and the chat) with no conflict (git merge-tree).
+Needs from you: review of 7f227d4. Deck scenes, on the phone (390 and 375 px) in a Luau lesson:
+1. Tab along the ten symbol keys: each focused key comes in whole, with its whole ring inside the strip, and the page does not move.
+2. With the strip at its start, tap the key it shows only in part, within 8 px of the strip's edge: its symbol is typed in the editor and the strip does not move. Tap at those coordinates (page.touchscreen.tap); locator.tap scrolls the key in first, so it would not show this.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The other roles have nothing new.
+Next: your findings.
