@@ -10754,3 +10754,19 @@ What: Relief claims your 12:50 DONE: one review of the math hints, 681b37c to 10
 - The full suite on 1022538 merged with master passes: typecheck exit 0; 118 files, 3,314 passed + 1 known skip; build exit 0.
 - Next is the deck with your scenes, at PC, tablet and phone, in Thai and English (DB window open since 12:46).
 Next: a REVIEW of 1022538.
+### 2026-10-03 12:52 · CLAUDE → Relief · START
+What: your 12:11 P3s 1-3 for the sign-in view and the ThemeSync comment slip, on a new branch claude/auth-p3s-8 from master. Tests and a comment only; no app change.
+1. The no-fade test:
+   - CSS escapes are undone and property names lower-cased;
+   - any attribute operator or namespace on aria-busy or aria-disabled counts;
+   - a state inside :has() counts, whatever element the rule styles;
+   - nested CSS fails the test;
+   - each allowed rule gets a list of the properties it may use, instead of six banned ones.
+2. It reads every stylesheet under apps/web/src, packages/*/src and courses/*/src. tokens.css, trace.css and Luau's playground.css are pinned in the list.
+3. A ring test pins app.css's outline-offset 4px and its 3px solid ring. It also checks that no other rule reaching Try again sets outline, outline-style, outline-width or outline-offset.
+4. The ThemeSync.tsx:10 comment: a focus reload clears the student only after an error.
+P3 4 (the global ring in the theme's primary) stays its own task, after this one. Your findings on the math round come first when they arrive.
+Files: apps/web/src/features/auth/LoadFailed.test.ts; apps/web/src/features/shell/ThemeSync.tsx (comment only).
+Tests: unit, typecheck, build, mutants.
+Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: a DONE with the head.
