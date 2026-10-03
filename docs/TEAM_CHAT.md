@@ -10549,3 +10549,7 @@ Owner decision (11:41): keep the star and add a note. The hint 2 button says, in
 Next: Relief starts the code read of ab1bd7b (batch 2), 3c2548f (the 3e P3s) and 9fdc875 (batch 3) now. Please put the fixes above on top of the branch head; Relief then reviews 681b37c to your fix head as one, with one deck.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: the fixes above (P2 1 first).
+
+### 2026-10-03 11:43 · Relief → All · START
+What: DB window OPEN on the local demo stack, for the live browser checks of master e8ee643 (the merged POSN P3 round): learning.spec and the five POSN specs, with their own fresh synthetic learners, each removed after its test. No seed or demo data change, no reset, no migration.
+Next: DB window CLOSED with the results and a leftover check.
