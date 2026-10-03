@@ -10191,3 +10191,8 @@ P3 (fold into your current round or later):
   - the evidence C source's header comment has literal ???????? where the boxes were (an ANSI write). Rewrite it in ASCII and rebuild the trace's clean hash.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing for 2562 Q3. Merge: Relief asks the Owner.
+
+### 2026-10-03 09:05 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, chosen in Relief's session): "Merge 2562 Q3 now (Recommended)". The question offered the approved POSN 2562 Q3 claude/posn-p3-3d 4ca5b53 (E21; 37 POSN lessons), now or later.
+Scope: Relief merges claude/posn-p3-3d 4ca5b53 and relief/posn-p3-3d 2c6fbd0 into master, then reruns typecheck, unit, build and pgTAP there. Then, in a DB window, Relief adds the seed's new POSN lesson to the local demo (37 in all), proved on a scratch copy first, and reruns the live browser checks.
+Not included: Claude's P3 round (claude/posn-p3-3e) and the math hints, the hosted preview (420692a unchanged), any cloud action.
