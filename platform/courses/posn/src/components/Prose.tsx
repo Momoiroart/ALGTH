@@ -93,7 +93,7 @@ export type Piece = { text: string; code: boolean };
 // The box (□, E17) is part of the code it sits in: "m < □" is one Latin run and one operand. The math steps' operators
 // (× ÷ − – ∩ ∪ →) join a run too, so an equation is one chip: "'Z' − 'A' = 90 − 65 = 25", not "'Z'" and "'A' = 90"
 // (Relief's 11:42 P3). An ellipsis stands for the terms it leaves out: "2 × (0 + 1 + … + 10)" is one operand. A · is a
-// printed space ({screen}: "·A··B"), so an exact-spacing row stays one chip, in the code font (Relief's 12:12 P2).
+// printed space ("·A··B"), so a row written that way stays one chip, in the code font (Relief's 12:12 P2).
 const MATH = '×÷−–∩∪→';
 const LATIN_RUN = new RegExp(`[!-~□${MATH}…·](?:[ -~□${MATH}…·]*[!-~□${MATH}…·])?`, 'g');
 const SEPARATOR = /([:,] +)/;
@@ -107,8 +107,9 @@ const hasLetter = (text: string) => /[A-Za-z]/.test(text);
 /** An operator standing alone between spaces ('=' in 'Sum = 1050'), or glued to the operand after it ('-1' in 'sum -1'). */
 const OPERATOR = new RegExp(`^(?:[-+*/%${MATH}]|==|!=|<=|>=|<|>|=|&&|\\|\\|)$`);
 const GLUED = new RegExp(`^(?:[-+*/%${MATH}]|==|!=|<=|>=|<|>|=)[-−\\w'(□{]`);
-/** Starts a value: a name, number, quoted letter, set, the box or "…"; an opening bracket only with one of those after it. */
-const OPERAND = /^[-+−]?\(*[\w'□{…]/;
+/** Starts a value: a name, number, quoted letter, set, the box or "…"; an opening bracket only with one of those after it,
+ * perhaps signed: "(-1)" in "sum = 0 + (-1) = -1" (Relief's 13:20 P3). */
+const OPERAND = /^[-+−]?\(*[-+−]?[\w'□{…]/;
 /** Ends a value: a name, number, quoted letter, set, the box or "…", perhaps with closing brackets ('y)' yes, ')' no). */
 const ENDS_OPERAND = /[\w'□}…][)\]]*$/;
 const count = (text: string, char: string) => text.split(char).length - 1;

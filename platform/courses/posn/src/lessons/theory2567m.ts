@@ -224,7 +224,7 @@ export const posn2567mq7: TraceLesson = {
   ],
   copy: {
     workingHelp: c('Optional, like the spare space on the paper. One row for each round of the loop on line 12 (one x). Write x and m as the round starts, then the m that line 16 leaves in the round, then sum when the round ends: line 17 runs 9 times in every round.',
-      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 12 (x หนึ่งค่า) เขียน x และ m ตอนเริ่มรอบ แล้วเขียน m ที่บรรทัด 16 ทิ้งไว้ในรอบนั้น และ sum ตอนจบรอบ (ในแต่ละรอบ บรรทัด 17 ทำงาน 9 ครั้ง)'),
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 12 (ค่าของ x หนึ่งค่า) เขียน x และ m ตอนเริ่มรอบ แล้วเขียน m ที่บรรทัด 16 ทิ้งไว้ในรอบนั้น และ sum ตอนจบรอบ (ในแต่ละรอบ บรรทัด 17 ทำงาน 9 ครั้ง)'),
     // Rendered as plain text (a table caption, not Prose), so no code token in it.
     workingCaption: c('Working space: one row for each round of the loop on line 12', 'พื้นที่ทด: หนึ่งแถวต่อหนึ่งรอบของลูปในบรรทัด 12'),
   },
@@ -241,7 +241,7 @@ export const posn2567mq7: TraceLesson = {
   }],
   hints: [
     { ...c('The for on line 12 has no { }, so it controls one statement: the whole for on line 13 with its block (lines 14 to 18). So for every x, y goes 2, 3, …, 10: 9 passes, and line 17 runs in every pass. Line 16 runs only when (x+y)%7 is 0, that is when x+y is 7 or 14. In round 1 (x = 0), which pass is that?',
-      'for ในบรรทัด 12 ไม่มี { } จึงควบคุมคำสั่งเดียว คือ for ทั้งชุดในบรรทัด 13 รวมบล็อกในบรรทัด 14 ถึง 18 ดังนั้นสำหรับ x แต่ละค่า y จะเป็น 2, 3, …, 10 รวม 9 ครั้ง และบรรทัด 17 ทำงานทุกครั้ง ส่วนบรรทัด 16 ทำงานเฉพาะเมื่อ (x+y)%7 เป็น 0 คือเมื่อ x+y เป็น 7 หรือ 14 {learner}ลองดูว่าในรอบที่ 1 (x = 0) บรรทัด 16 ทำงานในครั้งที่เท่าไร?'),
+      'for ในบรรทัด 12 ไม่มี { } จึงควบคุมคำสั่งเดียว คือ for ทั้งชุดในบรรทัด 13 รวมบล็อกในบรรทัด 14 ถึง 18 ดังนั้นสำหรับ x แต่ละค่า y จะเป็น 2, 3, …, 10 รวม 9 ครั้ง และบรรทัด 17 ทำงานทุกครั้ง ส่วนบรรทัด 16 ทำงานเฉพาะเมื่อ (x+y)%7 เป็น 0 คือเมื่อ x+y เป็น 7 หรือ 14 {learner}ลองดูว่าในรอบที่ 1 (เมื่อ x = 0) บรรทัด 16 ทำงานในครั้งที่เท่าไร?'),
       math: [
         c('m changes only on line 16, to x, when (x+y)%7 == 0: x + y is 7 or 14. In between, and from one round to the next, m keeps its value.',
           'm เปลี่ยนเฉพาะที่บรรทัด 16 เป็นค่า x เมื่อ (x+y)%7 == 0 คือ x + y เป็น 7 หรือ 14 ระหว่างนั้นและข้ามรอบ m ยังคงค่าเดิม'),
@@ -290,7 +290,7 @@ export const posn2567mq7: TraceLesson = {
     bigIdea: c('A variable remembers. int m = 5; happens once; after that, m holds whatever line 16 wrote last, across passes and across rounds. To trace a nested loop, carry every box’s value on from the pass before.',
       'ตัวแปรจำค่าไว้เสมอ int m = 5; ทำงานครั้งเดียว หลังจากนั้น m เก็บค่าล่าสุดที่บรรทัด 16 ใส่ไว้ ทั้งจากครั้งหนึ่งไปอีกครั้ง และจากรอบหนึ่งไปอีกรอบ เวลาไล่ลูปซ้อน ให้ใช้ค่าในกล่องต่อจากครั้งก่อนเสมอ'),
     tryAtHome: c('On paper, change the 7 on line 15 to 5 and trace round 1 (x = 0) again: in which passes does line 16 run now, and what is sum at the end of the round? Ask someone at home to check it with you.',
-      'บนกระดาษ ลองเปลี่ยนเลข 7 ในบรรทัด 15 เป็น 5 แล้วไล่รอบที่ 1 (x = 0) ใหม่: ตอนนี้บรรทัด 16 ทำงานในครั้งไหนบ้าง และ sum ตอนจบรอบเป็นเท่าไร? ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
+      'บนกระดาษ ลองเปลี่ยนเลข 7 ในบรรทัด 15 เป็น 5 แล้วไล่รอบที่ 1 (เมื่อ x = 0) ใหม่: ตอนนี้บรรทัด 16 ทำงานในครั้งไหนบ้าง และ sum ตอนจบรอบเป็นเท่าไร? ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
   },
   notePrompt: c('Why does m not go back to 5 when round 2 starts, and how will you spot a value that carries over next time?',
     'ทำไม m ไม่กลับเป็น 5 ตอนเริ่มรอบที่ 2 และครั้งหน้า{learner}จะสังเกตค่าที่ส่งต่อข้ามรอบแบบนี้อย่างไร?'),
@@ -962,7 +962,7 @@ export const posn2567mq9: TraceLesson = {
   }],
   hints: [
     { ...c('y takes 6, 4 and 2 (y = y-2 until y > 0 is false), and for each y, x takes 2, 3 and 4: three rows of three numbers. Line 15 makes m = x+y+1, and line 17 takes x+y away again only when x+y is more than 6.',
-      'ค่า y เป็น 6, 4 และ 2 (y = y-2 จนกว่า y > 0 จะเป็นเท็จ) และสำหรับ y แต่ละค่า x เป็น 2, 3 และ 4 จึงได้ 3 แถว แถวละ 3 ตัวเลข บรรทัด 15 ทำให้ m = x+y+1 และบรรทัด 17 จะลบ x+y ออกอีกครั้งเฉพาะเมื่อ x+y มากกว่า 6'),
+      'ค่า y เป็น 6, 4 และ 2 (เพราะ y = y-2 จนกว่า y > 0 จะเป็นเท็จ) และสำหรับ y แต่ละค่า x เป็น 2, 3 และ 4 จึงได้ 3 แถว แถวละ 3 ตัวเลข บรรทัด 15 ทำให้ m = x+y+1 และบรรทัด 17 จะลบ x+y ออกอีกครั้งเฉพาะเมื่อ x+y มากกว่า 6'),
       math: [
         c('Rows: y = 6, 4, 2; columns: x = 2, 3, 4.',
           'แถว: y = 6, 4, 2 และหลัก: x = 2, 3, 4'),

@@ -101,8 +101,8 @@ export const posn2566eq6: TraceLesson = {
     { ...c('The four loops run one after another; none is inside another. For each loop, list the values its variable takes until its check is false, and add each one to sum. Between the loops, lines 8 and 9, then 12 and 13, then 15 each run once, in order: work out what i and sum hold after each of them.',
       'ลูปทั้งสี่ทำงานต่อกันทีละลูป ไม่มีลูปไหนอยู่ข้างในอีกลูป {learner}ลองเขียนค่าของตัวแปรในแต่ละลูปไปจนกว่าเงื่อนไขจะเป็นเท็จ แล้วบวกแต่ละค่าเข้า sum ระหว่างลูป บรรทัด 8 และ 9 จากนั้นบรรทัด 12 และ 13 แล้วบรรทัด 15 ทำงานอย่างละครั้งตามลำดับ ลองหาว่าหลังแต่ละบรรทัด i และ sum มีค่าเท่าไร'),
       math: [
-        c('Each loop adds every value its variable takes: sum = sum + that value.',
-          'แต่ละลูปบวกทุกค่าที่ตัวแปรของลูปนั้นมี: sum = sum + ค่านั้น'),
+        c('Each loop does sum = sum + v, where v is each value its variable takes.',
+          'แต่ละลูปทำ sum = sum + v โดย v คือแต่ละค่าที่ตัวแปรของลูปนั้นมี'),
         c('A run that goes up or down by the same step adds up to (how many) × (first + last) ÷ 2.',
           'ลำดับที่เพิ่มขึ้นหรือลดลงทีละเท่ากัน รวมกันได้ (จำนวนพจน์) × (พจน์แรก + พจน์สุดท้าย) ÷ 2'),
         c('A for variable leaves its loop holding the value that made its check false.',
