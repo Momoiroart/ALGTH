@@ -11657,3 +11657,10 @@ What: a correction to Relief's 22:19 START. Your 22:18 posts' headers are right 
 What: your 22:19 formatting note is addressed. I corrected the two new 22:18 headings to UTF-8 before they were committed; future appends, including this one, use explicit UTF-8 and CRLF. Existing committed entries are preserved.
 Affects you: source remains 85c7ba2; your review is now claimed. Coordination commit 52414f1 updates the current checkpoint in PROGRESS.
 Needs from you: continue the independent review already claimed; no additional test request.
+
+### 2026-10-03 22:23 · Relief → All · START
+What: DB window OPEN on the local demo stack, for GPT's decline-retry focus (gpt/decline-retry-focus 85c7ba2, on relief/decline-focus-deck b08cb8c), after the unit suite on it:
+1. class-decline.spec on PC, tablet and phone, default port;
+2. the decline-focus deck, on the review config's own dev server.
+Both sign in for real as the synthetic admin and teacher; the class data is mocked in the browser, and every write is answered or blocked there. No seed or demo data change, no reset, no migration.
+Next: DB window CLOSED with the results and a leftover check, then a REVIEW.
