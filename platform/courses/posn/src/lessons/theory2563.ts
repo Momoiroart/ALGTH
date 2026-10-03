@@ -75,10 +75,30 @@ export const posn2563q2: TraceLesson = {
   // The quiz answer is a letter: quoted, so "Yes: 'I'." never reads as the word I.
   copy: { quizRight: c("Yes: '{value}'.", "ใช่แล้ว: '{value}'") },
   hints: [
-    c('Play round 1 slowly. printf("%c ",ch1++) prints the letter ch1 had before the ++, then a space, and ch1 moves one letter on. When the inner loop (line 8) ends, which letter does the next row start with? Line 11 decides that, not ch1++.',
+    { ...c('Play round 1 slowly. printf("%c ",ch1++) prints the letter ch1 had before the ++, then a space, and ch1 moves one letter on. When the inner loop (line 8) ends, which letter does the next row start with? Line 11 decides that, not ch1++.',
       '{learner}ลองไล่รอบแรกช้า ๆ printf("%c ",ch1++) พิมพ์ตัวอักษรที่ ch1 มีอยู่ก่อน ++ ตามด้วยช่องว่าง แล้ว ch1 ก็เลื่อนไปหนึ่งตัว เมื่อลูปด้านใน (บรรทัด 8) จบ แถวถัดไปจะเริ่มที่ตัวอักษรอะไร? บรรทัด 11 เป็นตัวกำหนด ไม่ใช่ ch1++'),
-    c("When does for(x=0;x<=5;x++) stop? Only when x<=5 is false, so x is not 5 when line 11 runs. Work out 'B'+x+y with that x: in ASCII, the letter code computers use, capital letters are numbered in order, so 'B'+1 is 'C'. Then count the rounds: y goes 0, 1, 2 … When does y<=5 become false?",
+      math: [
+        c('printf("%c ",ch1++) prints ch1, then ch1 = ch1 + 1.',
+          'printf("%c ",ch1++) พิมพ์ ch1 ก่อน แล้วจึงทำ ch1 = ch1 + 1'),
+        c('Letter codes are in order: \'A\' + 1 = \'B\' and \'B\' + 1 = \'C\'.',
+          'รหัสของตัวอักษรเรียงตามลำดับ: \'A\' + 1 = \'B\' และ \'B\' + 1 = \'C\''),
+        c('After the inner for, line 11 sets ch1 = \'B\'+x+y: the next row starts there, not where ch1++ stopped.',
+          'เมื่อ for ข้างในจบ บรรทัด 11 ตั้ง ch1 = \'B\'+x+y แถวถัดไปจึงเริ่มที่ตัวนั้น ไม่ใช่ตัวที่ ch1++ ไปถึง'),
+      ] },
+    { ...c("When does for(x=0;x<=5;x++) stop? Only when x<=5 is false, so x is not 5 when line 11 runs. Work out 'B'+x+y with that x: in ASCII, the letter code computers use, capital letters are numbered in order, so 'B'+1 is 'C'. Then count the rounds: y goes 0, 1, 2 … When does y<=5 become false?",
       "for(x=0;x<=5;x++) หยุดเมื่อไร? หยุดเมื่อ x<=5 เป็นเท็จเท่านั้น ตอนบรรทัด 11 ทำงาน x จึงไม่ใช่ 5 {learner}ลองคำนวณ 'B'+x+y ด้วยค่า x นั้น ใน ASCII ซึ่งเป็นรหัสตัวอักษรที่คอมพิวเตอร์ใช้ ตัวอักษรพิมพ์ใหญ่มีรหัสเรียงตามลำดับ 'B'+1 จึงเป็น 'C' แล้วนับรอบ: y เป็น 0, 1, 2 … แล้ว y<=5 จะเป็นเท็จเมื่อไร?"),
+      math: [
+        c('Row 1 (y = 0) prints six letters from \'A\': ch1++ moves on one letter each time.',
+          'แถวที่ 1 (y = 0) พิมพ์หกตัวเริ่มจาก \'A\': ch1++ เลื่อนไปทีละหนึ่งตัว'),
+        c('The inner for stops only when x<=5 is false, at x = 6, so line 11 gives ch1 = \'B\' + 6 + y.',
+          'for ข้างในหยุดเมื่อ x<=5 เป็นเท็จเท่านั้น คือที่ x = 6 บรรทัด 11 จึงได้ ch1 = \'B\' + 6 + y'),
+        c('y = 0: \'B\' + 6 + 0 = \'H\' starts row 2; y = 1 gives \'I\' for row 3, and so on up to y = 4: \'L\' for row 6.',
+          'y = 0: \'B\' + 6 + 0 = \'H\' เป็นตัวแรกของแถวที่ 2 แล้ว y = 1 ได้ \'I\' สำหรับแถวที่ 3 ไปเรื่อย ๆ จนถึง y = 4: \'L\' สำหรับแถวที่ 6'),
+        c('y = 5 makes ch1 = \'B\' + 6 + 5 = \'M\', but the loop ends there, so no row starts with it.',
+          'y = 5 ทำให้ ch1 = \'B\' + 6 + 5 = \'M\' แต่ลูปจบพอดี จึงไม่มีแถวไหนเริ่มด้วยตัวนี้'),
+        c('printf prints {rounds} rows: {output}.',
+          'printf พิมพ์ {rounds} แถว: {output}'),
+      ] },
   ],
   // The rows themselves are shown under the worked answer, as printed. {sums} = ch1 after line 11, one per round.
   // Rows start A, H, I, J, K, L (trace): only from the third row on does each start one letter after the row above.
