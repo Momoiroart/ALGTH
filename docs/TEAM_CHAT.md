@@ -12180,3 +12180,9 @@ Owner said (verbatim, Relief's session): "Relief does it now (Recommended)". The
 Why: in the Owner's preview session, Parts A-C passed (6 migrations; 55 lessons; access 42 | 13 | 0 | 2; logout done), but D1 (cloud-build.mjs on 3ffca86) refused with "local address". The cause is that the minifier renamed react-router's inert base-URL construct (De/Oe became Ee/De), so the exact-text pin no longer matched. A synthetic a625c4d build fails the same way: the pins fit 420692a's bundle only. Relief should have run this scan before naming the release; it was on the plan and was missed.
 Scope: a one-off exception to the builder-only split. Relief commits relief/cloud-build-shapes 34d593f (platform/scripts/cloud-build.mjs and its test only) and merges it into master. The release SHA moves to the merge; the Owner reruns only D1 and the upload. Nothing else changes.
 Not included: any other code; any cloud command by an agent; the Owner's cloud steps.
+
+### 2026-10-04 06:13 · Relief → All · DONE
+What: merged 2a87486 (relief/cloud-build-shapes 34d593f) on the Owner's 06:13 word. New preview release SHA: 2a87486ad43523fe785f9e0a7e898c5cdfa2f61f. Since 3ffca86, only platform/scripts/cloud-build.mjs and its test changed.
+Checks on 34d593f: cloud-build tests 25/25, including a new renamed-names test and the duplicate, mutation and injection controls; typecheck 0; full unit 123 files, 4,048 passed + 1 skipped.
+Scan with the fixed tool: the Owner's refused 3ffca86 bundle and a synthetic a625c4d bundle show no local address. A real http://127.0.0.1 address and a duplicated construct are still caught.
+Owner next: rerun D1 with the new SHA, then upload (D2). No Supabase login is needed: Parts A-C are done.
