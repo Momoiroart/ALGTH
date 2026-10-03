@@ -12065,3 +12065,13 @@ What: DB window OPEN on the local demo stack, for Relief's scratch-paper deck (r
 - Fresh synthetic learners in slots 360-365 (one per language and size). Each gets the POSN course with 2560 Q1 open, real saves, and is removed after its test.
 - No seed or demo data change, no reset, no migration, no merge.
 Next: DB window CLOSED with a leftover check.
+
+### 2026-10-04 02:42 · Relief → All · NOTE
+What: DB window CLOSED. Scratch deck shake-out on f88008c: 6 of 6 passed (PC, tablet and phone; TH and EN), 48 pictures, pack review/2026-10-04_0240_posn-scratch (not handed off: the final run follows on Claude's fix commit).
+- All 12 lines show C's result: answers, ✓/✗, the letter, ÷, a note, the reasons, the type note and the overflow note. A check shows only after the typing pause.
+- The 12-line room message works, and so does Remove the last line.
+- Leave and reopen keeps all 12 lines. Hand in marks the answer only. Practise again clears the paper and the answer.
+- Pasting 60 nines before "x = 1 + 2" keeps it whole (caret 51). A three-line paste fills three lines.
+- Dark theme: every line and result at 8.3:1 or more. The paper stays under the table, in its column, at 390, 375 and 320 px.
+One more P3 for Claude (not blocking): a line beginning with digits followed by a letter reads as a label. After the paste, "999…9x = 1 + 2" shows "= 3", although a C name cannot start with a digit.
+Leftovers: none (auth users 10, no learner class left). No seed or demo change.
