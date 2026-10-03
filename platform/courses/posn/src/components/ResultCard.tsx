@@ -5,30 +5,36 @@ import type { ReactNode, RefObject } from 'react';
 import { ArrowDown, Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
 import { gridPartName } from '../copy.ts';
 import { matrixCells, matrixLines, productGrids } from '../grid.ts';
-import { answerParts, boxesWrap, partName } from '../sets.ts';
-import { fill, isCharVar, quoteIf, type Pause } from '../trace-core.ts';
+import { answerParts, boxesFirstWrap, boxesWrap, partName } from '../sets.ts';
+import { boxBeforeLastRow, fill, isCharVar, quoteIf, type Pause } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
 import { columnName, pointsText, type Ctx } from './shared.ts';
 
 export function diffText(ctx: Ctx, pause: NonNullable<Pause>, limit: number): string {
-  const { t, lesson, trace } = ctx; const line = trace.steps[limit]?.line ?? '';
+  const { t, lesson, trace, rounds } = ctx; const line = trace.steps[limit]?.line ?? '';
+  // A cell whose value is written before its row starts stops there (a printed letter set at the end of the row before,
+  // a value set before the row's check): the card says so, not "just before line …" alone (Relief's 01:40 P3).
+  const early = 'round' in pause && limit < (rounds.rows[pause.round]?.start ?? -1);
   switch (pause.kind) {
     case 'wrong': {
       // A letter is quoted like C ("your paper says 'I'"), so it never reads as a word: in a char column, and in a
       // printed column (E16 at: 'out') when the paper has one letter there.
       const column = lesson.table.columns[pause.col];
       const letter = isCharVar(trace, column.var) || (column.at === 'out' && /^[A-Za-z]$/.test(pause.mine));
-      return fill(t.diffWrong, { round: pause.round + 1, column: columnName(t, column), mine: quoteIf(letter, pause.mine), line });
+      return fill(early ? t.diffWrongEarly : t.diffWrong, { round: pause.round + 1, column: columnName(t, column), mine: quoteIf(letter, pause.mine), line });
     }
-    case 'empty': return fill(t.diffEmpty, { round: pause.round + 1, column: columnName(t, lesson.table.columns[pause.col]), line });
-    case 'missing': return fill(t.diffMissing, { rows: pause.round, line });
+    case 'empty': return fill(early ? t.diffEmptyEarly : t.diffEmpty, { round: pause.round + 1, column: columnName(t, lesson.table.columns[pause.col]), line });
+    // The paper's last row is cut short when the next row's value is written at its end (reach): "after your last row"
+    // would not be true.
+    case 'missing': return fill(pause.round > 0 && limit <= (rounds.rows[pause.round - 1]?.end ?? -1) ? t.diffMissingInside : t.diffMissing, { rows: pause.round, line });
     // The check that ends the loop: the replay may stop earlier, before passes outside every row (2565 Q3's line 12).
     case 'extra': return fill(t.diffExtra, { round: pause.round + 1, line: pause.line });
     // The printf's own line: the replay may stop earlier, before a line that changes what it prints (2566e Q6's line 12).
     case 'output': return fill(t.diffOutput, { line: pause.line });
     case 'blank': return t.diffBlank;
-    // E17: an extra row stopped at the box's stop is told without its number (it would count the computer's rows).
-    case 'box': return pause.extra ? t.diffBoxExtra : t.diffBox;
+    // E17: an extra row stopped at the box's stop is told without its number (it would count the computer's rows). Only
+    // a stop before the last row leaves rows uncompared (2567m Q8; Relief's 08:28 P3).
+    case 'box': return pause.extra ? t.diffBoxExtra : boxBeforeLastRow(rounds, limit) ? t.diffBoxEarly : t.diffBox;
   }
 }
 
@@ -64,6 +70,8 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
   // E21: a step that is not right but wraps around to it (j − m = 257 prints the same letters with MSVC) is not yet,
   // and the card says why (the Owner, 3 Oct).
   const wrap = boxes ? boxesWrap(lesson, ctx.trace, answer) : null;
+  // A first box that only wraps around to the first letter gets its own note (Relief's 09:05 P3).
+  const wrapFirst = boxes ? boxesFirstWrap(lesson, ctx.trace, answer) : null;
   return (
     <section className="trace-result" aria-labelledby={`${id}-result`} data-passed={passed || undefined}>
       <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>
@@ -90,6 +98,9 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
           </li>
         ))}
       </ul>
+      {boxes && wrapFirst !== null && (
+        <p className="trace-help trace-wrap" role="note"><Prose text={fill(t.boxesWrapFirst, { value: wrapFirst, first: boxes.first })}/></p>
+      )}
       {boxes && wrap !== null && (
         <p className="trace-help trace-wrap" role="note"><Prose text={fill(t.boxesWrap, { a: boxes.step[0], b: boxes.step[1], value: wrap, first: boxes.first })}/></p>
       )}
@@ -104,7 +115,7 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
           {/* E17: a replay stopped for the box is not at a difference, so the card says where it stops instead. */}
           <h4 tabIndex={-1} ref={diffRef}>{paper.pause.kind === 'box' ? t.diffTitleBox : t.diffTitle}</h4>
           <p><Prose text={diffText(ctx, paper.pause, paper.limit)}/></p>
-          <p className="trace-help">{paper.pause.kind === 'box' ? t.pauseRuleBox : t.pauseRule}</p>
+          <p className="trace-help">{paper.pause.kind === 'box' ? t.pauseRuleBox : 'early' in paper.pause && paper.pause.early ? t.pauseRuleEarly : t.pauseRule}</p>
           <div className="trace-row">
             <button type="button" className="trace-btn" onClick={onWatch}><Play size={18} aria-hidden="true"/>{t.watchToThere}</button>
             <button type="button" className="trace-btn" onClick={onGoTo}><Crosshair size={18} aria-hidden="true"/>{t.goToBox}</button>

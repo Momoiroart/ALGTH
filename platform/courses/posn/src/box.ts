@@ -1,8 +1,11 @@
 // E17: a box the paper prints in the code (2567m Q3's `m < □`, 2566m Q3's `y = □;`). Pure: no React, no DOM.
 // lesson.code (= the evidence's display text) holds the compiled program's own value there; the player shows the box
 // instead, through one step at its top (boxed), and never plays the step that would give the box's value away before
-// the answer is right (boxStop). Number answers (TraceLesson.answer 'blank' and 'printed-sum') are read here too.
-import { deriveRounds, lessonLines, opens } from './trace-core.ts';
+// the answer is right (boxStop: the last TRUE check that covers the box, or, for a box in an inner loop's bound, where
+// hint 2's row opens). Number answers (TraceLesson.answer 'blank' and 'printed-sum') are read here too.
+// E21: several boxes that set variables (lesson.boxes, 2562 Q3): the replay hides their values until the answer is
+// right or shown (maskBoxes), and their answer is read as C reads constants (readConstant, readChar).
+import { deriveRounds, hlText, lessonLines, opens, states } from './trace-core.ts';
 import type { BoxesAnswer, CodeBlank, CompiledTrace, CValue, TraceLesson, TraceStep } from './types.ts';
 
 /** The box as it is written in the code the player shows; components draw it as a box (Boxed in Prose.tsx). */
@@ -91,7 +94,8 @@ function boxOne<L extends TraceLesson>(lesson: L, trace: CompiledTrace, span: Bo
  * A box in an inner loop's bound (innerBound: 2567m Q8's y <= □, banded by the outer loop) ends every inner loop, and its
  * last TRUE check already runs with y = □; any stop that depends on the box tells it (Relief's 01:03 P2). There the
  * replay stops at hint 2's reach, where the third row after the examples opens: the same step for every bound that makes
- * those rows. -1 when that row does not open before the inner loop's first FALSE check.
+ * those rows. -1 when that row does not open before the inner loop's first FALSE check, or when a state before it holds
+ * the box's value in the loop's variable (that row the band's last: y = □; Relief's 08:28 P3).
  */
 export function boxStop(lesson: Pick<TraceLesson, 'code' | 'firstLine' | 'blank' | 'answer' | 'table'>, trace: CompiledTrace): number {
   const span = lesson.answer?.kind === 'blank' ? boxSpan(lesson) : null;
@@ -100,11 +104,22 @@ export function boxStop(lesson: Pick<TraceLesson, 'code' | 'firstLine' | 'blank'
   const first = checks.findIndex(i => trace.steps[i].cond === false);
   if (first < 0) return -1;
   if (innerBound(lesson, span)) {
-    const row = deriveRounds(trace, lesson.table, lessonLines(lesson)).rows[lesson.table.example + 2];
-    return row && opens(row) < checks[first] ? opens(row) : -1;
+    const reach = innerReach(lesson, trace);
+    return reach.at >= 0 && reach.at < checks[first] && !reach.holds ? reach.at : -1;
   }
   // Every check before the first FALSE one is TRUE; a loop that never runs stops at its only check.
   return checks[Math.max(first - 1, 0)];
+}
+/**
+ * Hint 2's reach for a box in an inner loop's bound: where the third row after the examples opens (-1: no such row), and
+ * whether a state before it holds the box's value in the loop's variable.
+ */
+function innerReach(lesson: Pick<TraceLesson, 'code' | 'firstLine' | 'blank' | 'table'>, trace: CompiledTrace): { at: number; holds: boolean } {
+  const row = deriveRounds(trace, lesson.table, lessonLines(lesson)).rows[lesson.table.example + 2];
+  if (!row) return { at: -1, holds: false };
+  const at = opens(row); const value = readNumber(lesson.blank?.text); const name = lesson.table.round.var;
+  const holds = states(trace).slice(0, at).some(state => { const held = state[name]; return (held?.t === 'int' || held?.t === 'char') && held.v === value; });
+  return { at, holds };
 }
 /** The box is in the bound of the table's own loop, an inner loop banded by an outer one (2567m Q8). */
 const innerBound = (lesson: Pick<TraceLesson, 'table'>, span: BoxSpan) => !!lesson.table.outer && lesson.table.round.line === span.line;
@@ -155,8 +170,10 @@ export function numberFacts(lesson: Pick<TraceLesson, 'answer' | 'blank'>, trace
 export function maskBoxes(lesson: Pick<TraceLesson, 'boxes'>, trace: CompiledTrace): CompiledTrace {
   const names = new Set((lesson.boxes ?? []).map(box => box.var));
   if (!names.size) return trace;
-  const hide = (set: Record<string, CValue>) => Object.fromEntries(Object.entries(set).map(([name, value]) => [name, names.has(name) ? { t: 'hidden' as const } : value]));
-  return { ...trace, steps: trace.steps.map(step => (step.set && Object.keys(step.set).some(name => names.has(name)) ? { ...step, set: hide(step.set) } : step)) };
+  // A value that is set; a declaration with none (int x,y,m,j;) stays "no value yet", as for any variable (Relief's 09:05 P3).
+  const hides = (name: string, value: CValue) => names.has(name) && value.t !== 'unset';
+  const hide = (set: Record<string, CValue>) => Object.fromEntries(Object.entries(set).map(([name, value]) => [name, hides(name, value) ? { t: 'hidden' as const } : value]));
+  return { ...trace, steps: trace.steps.map(step => (step.set && Object.entries(step.set).some(([name, value]) => hides(name, value)) ? { ...step, set: hide(step.set) } : step)) };
 }
 /** E21: the player shows the masked trace (maskBoxes) for a lesson with boxes, until the answer is right or shown. */
 export const hidesBoxes = (lesson: Pick<TraceLesson, 'boxes'>, state: { passed: boolean; revealed: boolean }) => !!lesson.boxes?.length && !state.passed && !state.revealed;
@@ -175,24 +192,41 @@ export function boxesRule(answer: Pick<BoxesAnswer, 'line'>, trace: CompiledTrac
 /** E21: a box's text as the learner may write it: a semicolon after it does not count (the box covers it on the paper). */
 const boxText = (text: string | undefined) => (text ?? '').trim().replace(/\s*;$/, '');
 /**
- * E21: how the checker reads a char's box: a letter, with C quotes or without (B, 'B', ‘B’), as its code; or a whole
- * number, the code itself (66). null: neither.
+ * E21: a C constant as a box may hold it, as C reads it (Relief's 09:05 P3): decimal (66), octal after a leading 0 (0102
+ * is 66, 010 is 8), hex (0x42), or a character in single quotes, straight or curly ('B' is 66), with a sign in front. A
+ * semicolon after it and a typographic minus are forgiven. null: not a C constant (08, 1.0, "B", a bare letter).
+ */
+export function readConstant(text: string | undefined): number | null {
+  const written = boxText(text).replace(/^\+(?=[\d'\u2018])/, '').replace(/^[\u2212\u2013](?=[\d'\u2018])/, '-');
+  const sign = written.startsWith('-') ? -1 : 1; const body = written.replace(/^-/, '');
+  const quoted = /^['\u2018\u2019]([^'\u2018\u2019"\\])['\u2018\u2019]$/.exec(body);
+  if (quoted) return sign * quoted[1].charCodeAt(0);
+  if (/^0[xX][\dA-Fa-f]+$/.test(body)) return sign * parseInt(body.slice(2), 16);
+  if (/^0[0-7]*$/.test(body)) return sign * parseInt(body, 8);
+  return /^[1-9]\d*$/.test(body) ? sign * Number(body) : null;
+}
+/**
+ * E21: how the checker reads a char's box: a C constant (readConstant: 'B', 66, 0x42), or a letter on its own, as the
+ * paper's answer lines write it (B); a stray quote around it does not count. null: neither ("B" is a string, not a char).
  */
 export function readChar(text: string | undefined): number | null {
   const written = boxText(text);
-  const letter = /^['\u2018\u2019]?([^\d\s'\u2018\u2019])['\u2018\u2019]?$/.exec(written);
-  return letter ? letter[1].charCodeAt(0) : readNumber(written);
+  const letter = /^['\u2018\u2019]?([^\d\s'\u2018\u2019"\\-])['\u2018\u2019]?$/.exec(written);
+  return letter ? letter[1].charCodeAt(0) : readConstant(written);
 }
-/** E21: how the checker reads an int's box: a whole number, a semicolon after it not counting. */
-export const readBoxNumber = (text: string | undefined) => readNumber(boxText(text));
+/** E21: how the checker reads an int's box: a C constant (readConstant), so m = '0' is 48 and m = 010 is 8. */
+export const readBoxNumber = (text: string | undefined) => readConstant(text);
 
 /**
  * Lesson-data problems with a box or a number answer, against the compiled trace (empty = fine): the box's text must be
  * on its line exactly once, and no step may start or end inside it. A 'blank' answer needs a box whose text is a whole
- * number, checked only by loop checks (a step that writes it would show it), and a FALSE one of them that comes after
- * every row of the table (where the paper replay stops). A 'printed-sum' line must print at least one number.
- * E21: each of lesson.boxes is on its line once, cut by no step, and set by the step that covers it; a 'boxes' answer
- * names boxed variables, its line prints letters that step evenly, and the compiled run's own values keep both rules.
+ * number, checked only by loop checks (a step that writes it would show it), and a FALSE one of them. The replay's stop
+ * (boxStop) may cut the table's last row, never start before it; for a box in an inner loop's bound, hint 2's row must
+ * open after the example rows, before the loop's first FALSE check and before any state holds the box's value. A
+ * 'printed-sum' line must print at least one number.
+ * E21: each of lesson.boxes is on its line once, cut by no step, and set by the step that covers it; no working-space
+ * column, loop, quiz or other variable shows a boxed variable's value (the mask covers only the boxed variables); a
+ * 'boxes' answer names boxed variables, its line prints letters that step evenly, and the run's own values keep both rules.
  */
 export function boxProblems(lesson: TraceLesson, trace: CompiledTrace): string[] {
   const problems: string[] = [];
@@ -213,6 +247,17 @@ export function boxProblems(lesson: TraceLesson, trace: CompiledTrace): string[]
   for (const column of table.columns) if (boxedNames.has(column.var)) problems.push(`column ${column.id} shows ${column.var}, which has a box`);
   for (const loop of [table.round, table.outer, ...(table.then ?? [])]) if (loop && boxedNames.has(loop.var)) problems.push(`the loop on line ${loop.line} counts ${loop.var}, which has a box`);
   for (const stop of lesson.quiz) if (boxedNames.has(stop.var)) problems.push(`the quiz at step ${stop.at} asks for ${stop.var}, which has a box`);
+  // Nor a variable set from a boxed one (x = m; would show m's value in x's memory box): the mask covers only the boxed
+  // variables themselves (Relief's 09:05 P3).
+  if (boxedNames.size) {
+    const code = lessonLines(lesson);
+    trace.steps.forEach((step, i) => {
+      const others = Object.keys(step.set ?? {}).filter(name => !boxedNames.has(name));
+      const source = hlText(code, step).split(/(?<![<>=!])=(?!=)/).slice(1).join('=');
+      const from = [...boxedNames].find(name => new RegExp(`(?<![\\w])${name}(?![\\w])`).test(source));
+      if (others.length && from) problems.push(`step ${i} sets ${others.join(', ')} from ${from}, which has a box`);
+    });
+  }
   if (answer?.kind === 'boxes') {
     const names = (lesson.boxes ?? []).map(box => box.var);
     for (const name of [answer.first, ...answer.step]) if (!names.includes(name)) problems.push(`${name} has no box`);
@@ -248,7 +293,12 @@ export function boxProblems(lesson: TraceLesson, trace: CompiledTrace): string[]
     const example = rounds.rows[lesson.table.example - 1];
     const covered = trace.steps.some(step => step.kind === 'cond' && step.cond === false && covers(step, box));
     if (!covered) problems.push('no FALSE check covers the box: nothing would give its value away, so nothing finds it either');
-    else if (inner && stop < 0) problems.push(`row ${lesson.table.example + 3}, where the replay stops for a box in an inner loop's bound, does not open before the loop's first FALSE check`);
+    else if (inner && stop < 0) {
+      const where = `row ${lesson.table.example + 3}, where the replay stops for a box in an inner loop's bound,`;
+      const firstFalse = trace.steps.findIndex(step => step.kind === 'cond' && step.cond === false && covers(step, box));
+      const reach = innerReach(lesson, trace);
+      problems.push(reach.at >= 0 && reach.at < firstFalse && reach.holds ? `${where} opens after a state that holds the box's value in ${lesson.table.round.var}` : `${where} does not open before the loop's first FALSE check`);
+    }
     else if (inner) { if (example && stop <= example.end) problems.push(`the box's stop (step ${stop}) comes before the example rows end (step ${example.end})`); }
     // Otherwise the replay stops at the box's last TRUE check: it may cut the last row (2567m Q4, a row per pass), never more.
     else if (last && stop < last.start) problems.push(`the box's stop (step ${stop}) comes before the table's last row starts (step ${last.start})`);

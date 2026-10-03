@@ -80,7 +80,7 @@ export const posn2562q2: TraceLesson = {
     prompt: c('Line 10 has just made sum {before}, and x is {x}. Line 11 is the same line again: sum = sum+x. What will sum be?',
       'บรรทัด 10 เพิ่งทำให้ sum เป็น {before} และ x เป็น {x} บรรทัด 11 เป็นบรรทัดเดิมซ้ำอีกครั้ง: sum = sum+x แล้ว sum จะเป็นเท่าไร?'),
     why: c('Line 11 runs too. It adds x again to the sum that line 10 has just made: {before} + {x}. So every x that passes line 8 is added twice.',
-      'บรรทัด 11 ก็ทำงานด้วย และบวก x อีกครั้งเข้ากับ sum ที่บรรทัด 10 เพิ่งคำนวณ: {before} + {x} x ทุกค่าที่ผ่านบรรทัด 8 จึงถูกบวกสองครั้ง'),
+      'บรรทัด 11 ก็ทำงานด้วย และบวก x อีกครั้งเข้ากับ sum ที่บรรทัด 10 เพิ่งคำนวณ: {before} + {x} ดังนั้น x ทุกค่าที่ผ่านบรรทัด 8 จึงถูกบวกสองครั้ง'),
     notYet: c('Not yet. Line 11 is not a copy to skip: the computer runs it, using the sum that line 10 has just made.',
       'ยังไม่ใช่ บรรทัด 11 ไม่ใช่บรรทัดซ้ำที่ข้ามได้ คอมพิวเตอร์ทำบรรทัดนี้ด้วย โดยใช้ sum ที่บรรทัด 10 เพิ่งคำนวณ'),
   }],
@@ -97,7 +97,7 @@ export const posn2562q2: TraceLesson = {
   ),
   habits: [
     c('int x,sum = 0; gives a value to sum only. x has no value until line 6 puts 0 in it.', 'int x,sum = 0; ให้ค่าเฉพาะ sum ส่วน x ยังไม่มีค่าจนกว่าบรรทัด 6 จะใส่ 0 ให้'),
-    c('(x%7)==0 is true when x divided by 7 leaves no remainder. Check the first value too: 0%7 is 0, so x = 0 passes.', '(x%7)==0 เป็นจริงเมื่อ x หารด้วย 7 แล้วไม่มีเศษ ตรวจค่าแรกด้วย: 0%7 เป็น 0 x = 0 จึงผ่าน'),
+    c('(x%7)==0 is true when x divided by 7 leaves no remainder. Check the first value too: 0%7 is 0, so x = 0 passes.', '(x%7)==0 เป็นจริงเมื่อ x หารด้วย 7 แล้วไม่มีเศษ ตรวจค่าแรกด้วย: 0%7 เป็น 0 ค่า x = 0 จึงผ่าน'),
     c('The braces { } after the if hold both line 10 and line 11, so both run every time line 8 is true.', 'วงเล็บปีกกา { } หลัง if ครอบทั้งบรรทัด 10 และบรรทัด 11 ทั้งสองบรรทัดจึงทำงานทุกครั้งที่บรรทัด 8 เป็นจริง'),
     c('Two lines that look the same are not a misprint: the computer runs every line, so count each one.', 'สองบรรทัดที่หน้าตาเหมือนกันไม่ใช่การพิมพ์ผิด คอมพิวเตอร์ทำทุกบรรทัด จึงต้องนับทุกบรรทัด'),
     c('x<=60 lets x reach 60, but the last multiple of 7 up to 60 is {last}.', 'x<=60 ทำให้ x ไปได้ถึง 60 แต่พหุคูณของ 7 ตัวสุดท้ายที่ไม่เกิน 60 คือ {last}'),
@@ -205,8 +205,9 @@ export const posn2562q3: TraceLesson = {
   // The table's loop (line 11) needs no entry; the outer for on line 9 is its own loop (its FALSE check is the exit).
   conditions: [{ line: 9, hl: 'y<=5', role: 'loop' }],
   copy: {
-    workingHelp: c('Optional, like the spare space on the paper. One row for each letter line 13 prints, in order: y and x as that pass starts, then the letter. Each letter is ch as line 13 runs; line 14 then adds j − m to ch.',
-      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อตัวอักษรหนึ่งตัวที่บรรทัด 13 พิมพ์ เรียงตามลำดับ: y และ x ตอนเริ่มรอบนั้น แล้วตามด้วยตัวอักษร ตัวอักษรแต่ละตัวคือค่าของ ch ตอนที่บรรทัด 13 ทำงาน จากนั้นบรรทัด 14 จึงบวก j - m เข้าไปใน ch'),
+    // Always on screen, so it gives no reasoning that hint 1 gives (Relief's 09:05 P3).
+    workingHelp: c('Optional, like the spare space on the paper. One row for each letter line 13 prints, in order: y and x as that pass starts, then the letter.',
+      'ไม่บังคับ เหมือนพื้นที่ว่างในกระดาษข้อสอบ เขียนหนึ่งแถวต่อตัวอักษรหนึ่งตัวที่บรรทัด 13 พิมพ์ เรียงตามลำดับ: y และ x ตอนเริ่มรอบนั้น แล้วตามด้วยตัวอักษร'),
   },
   quiz: [],
   hints: [
@@ -353,7 +354,7 @@ export const posn2562q8: TraceLesson = {
     c('for(x=50; x>0; x=x-2) counts down in twos: 50, 48, …, 2. At x = 0, x>0 is false, so 0 never reaches line 10. This loop starts again at x = 50 in every round of y.',
       'for(x=50; x>0; x=x-2) นับถอยหลังทีละ 2: 50, 48, …, 2 พอ x เป็น 0 เงื่อนไข x>0 เป็นเท็จ 0 จึงไม่ได้ไปถึงบรรทัด 10 และลูปนี้เริ่มใหม่ที่ x = 50 ทุกรอบของ y'),
     c('(x%6) == (y%6) compares two remainders. List what each side can be before you trace: x is always even, so x%6 is 0, 2 or 4; y goes up in threes, so y%6 is 0 or 3.',
-      '(x%6) == (y%6) เปรียบเทียบเศษสองค่า ก่อนไล่โค้ดให้เขียนก่อนว่าแต่ละข้างเป็นค่าอะไรได้บ้าง: x เป็นเลขคู่เสมอ x%6 จึงเป็น 0, 2 หรือ 4 ส่วน y เพิ่มทีละ 3 y%6 จึงเป็น 0 หรือ 3'),
+      '(x%6) == (y%6) เปรียบเทียบเศษสองค่า ก่อนไล่โค้ดให้เขียนก่อนว่าแต่ละข้างเป็นค่าอะไรได้บ้าง: x เป็นเลขคู่เสมอ x%6 จึงเป็น 0, 2 หรือ 4 ส่วน y เพิ่มทีละ 3 ค่าของ y%6 จึงเป็น 0 หรือ 3'),
     c('printf(" %d",A); prints a space, then the number, and no new line. The space at the start of the line does not count here (our practice rule). Only printf prints; getch() just waits for a key.',
       'printf(" %d",A); พิมพ์ช่องว่างหนึ่งช่องแล้วตามด้วยตัวเลข และไม่ขึ้นบรรทัดใหม่ ช่องว่างที่หัวบรรทัดไม่นับในข้อนี้ (กติกาฝึกของเรา) มีแค่ printf ที่พิมพ์ออกมา getch() แค่รอให้กดปุ่ม'),
   ],
@@ -361,7 +362,7 @@ export const posn2562q8: TraceLesson = {
     did: c('You answered a real POSN camp 1 question by hand, like the real test, then checked every round against the computer’s recorded trace.',
       'ตอบข้อสอบ สอวน. ค่าย 1 ของจริงด้วยมือเหมือนสอบจริง แล้วตรวจทุกรอบกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
     changed: c('y ran {first}, 3, 6, …, {last}: {rounds} rounds, and the inner loop ran in full every time. The rounds took turns: when y%6 was 0, A went up by 8; when y%6 was 3, A stayed the same. After each round A was {sums}.',
-      'y มีค่า {first}, 3, 6, …, {last} รวม {rounds} รอบ และลูปด้านในวนครบทุกรอบ รอบต่าง ๆ สลับกัน: เมื่อ y%6 เป็น 0 A เพิ่มขึ้น 8 เมื่อ y%6 เป็น 3 A เท่าเดิม หลังจบแต่ละรอบ A เป็น {sums}'),
+      'y มีค่า {first}, 3, 6, …, {last} รวม {rounds} รอบ และลูปด้านในวนครบทุกรอบ รอบต่าง ๆ สลับกัน: เมื่อ y%6 เป็น 0 ค่าของ A เพิ่มขึ้น 8 เมื่อ y%6 เป็น 3 ค่าของ A เท่าเดิม หลังจบแต่ละรอบ A เป็น {sums}'),
     bigIdea: c('With a loop inside a loop, work out what one round of the outer loop does before you trace them all. Here y%6 has only two values and x%6 can never be 3, so every other round adds nothing: count the rounds that do add, then multiply.',
       'เมื่อมีลูปซ้อนอยู่ในลูป ให้หาก่อนว่าลูปนอกหนึ่งรอบทำอะไร แล้วค่อยไล่ทั้งหมด ข้อนี้ y%6 มีแค่สองค่า และ x%6 ไม่มีทางเป็น 3 รอบเว้นรอบจึงไม่ได้บวกอะไรเลย นับรอบที่บวกจริงแล้วคูณ'),
     tryAtHome: c('On paper, change y=y+3 to y=y+2 and write y%6 for the first few rounds. Which rounds add to A now, and how much? Ask someone at home to check your list with you.',
@@ -379,7 +380,7 @@ export const posn2562q8: TraceLesson = {
   // None on line 7 either: it would give away the quiz (y=y+3). Lines 6 and 13 run once.
   // The Thai notes start with a Thai word, so a note never runs into the sentence before it.
   lineNotes: {
-    6: c('This runs once, before both loops: nothing puts 0 back in A, so A keeps counting through every round.', 'บรรทัดนี้ทำงานครั้งเดียวก่อนลูปทั้งสองเริ่ม หลังจากนั้นไม่มีบรรทัดไหนตั้ง A กลับเป็น 0 A จึงนับสะสมไปทุกรอบ'),
+    6: c('This runs once, before both loops: nothing puts 0 back in A, so A keeps counting through every round.', 'บรรทัดนี้ทำงานครั้งเดียวก่อนลูปทั้งสองเริ่ม หลังจากนั้นไม่มีบรรทัดไหนตั้ง A กลับเป็น 0 ค่าของ A จึงนับสะสมไปทุกรอบ'),
     13: c('The format is a space, then the number, with no \\n.', 'รูปแบบข้อความคือช่องว่างหนึ่งช่องแล้วตามด้วยตัวเลข และไม่มี \\n'),
   },
   // Each is the output of a misreading compiled with MSVC 19.51 (scratch variants, not shipped, all warning-free):

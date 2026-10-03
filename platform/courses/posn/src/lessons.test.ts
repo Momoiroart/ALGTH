@@ -763,8 +763,8 @@ describe('P3.1 stage 2: 2566 end-of-camp Q6 (E15 sequential loops)', () => {
     const phrases = {
       en: [`4 = ${first} to sum`, `18 = ${second - first}, so sum is ${second}`, `it stops when y is ${stop}`, `line 8 puts that ${i} in i`,
         `line 9 puts ${j} in j`, `2 = ${third - second}, so sum is ${third}`, `y leaves it at ${y}`, `${third} + ${i} = ${total}`],
-      th: [`4 = ${first} เข้า sum`, `18 = ${second - first} sum จึงเป็น ${second}`, `ลูปหยุดเมื่อ y เป็น ${stop}`, `บรรทัด 8 ใส่ ${i} นั้นลงใน i`,
-        `บรรทัด 9 ใส่ ${j} ลงใน j`, `2 = ${third - second} sum จึงเป็น ${third}`, `y ออกจากลูปด้วยค่า ${y}`, `${third} + ${i} = ${total}`],
+      th: [`4 = ${first} เข้า sum`, `18 = ${second - first} ค่าของ sum จึงเป็น ${second}`, `ลูปหยุดเมื่อ y เป็น ${stop}`, `บรรทัด 8 ใส่ ${i} นั้นลงใน i`,
+        `บรรทัด 9 ใส่ ${j} ลงใน j`, `2 = ${third - second} ค่าของ sum จึงเป็น ${third}`, `y ออกจากลูปด้วยค่า ${y}`, `${third} + ${i} = ${total}`],
     };
     for (const locale of ['en', 'th'] as const) for (const phrase of phrases[locale]) expect(lesson.worked[locale]).toContain(phrase);
     // The first printed total is half the answer: no hint states it (the guard's total, 55, is checked in trace-data).
@@ -810,7 +810,7 @@ describe('P3.1 stage 2: 2566 end-of-camp Q6 (E15 sequential loops)', () => {
     const ctx = (locale: 'en' | 'th'): Ctx => ({ id: lesson.id, locale, t: copyFor(locale, lesson), lesson, trace, rounds, memory, code: lessonLines(lesson) });
     for (const first of ['207', '268', '189']) {
       const found = paperLimit(trace, rounds, lesson.table, grid, right.replace(`SUM = ${total} `, `SUM = ${first} `));
-      expect(found).toEqual({ limit: line12, pause: { kind: 'output', line: 14 } });
+      expect(found).toEqual({ limit: line12, pause: { kind: 'output', line: 14, early: true } });
       expect(diffText(ctx('en'), found.pause!, found.limit)).toBe('Your working space matches the computer. Now check your answer: is it exactly what line 14 prints?');
       expect(diffText(ctx('th'), found.pause!, found.limit)).toBe('พื้นที่ทดตรงกับคอมพิวเตอร์แล้ว ลองตรวจคำตอบอีกครั้ง: ตรงกับที่บรรทัด 14 พิมพ์ทุกตัวอักษรไหม?');
     }
@@ -829,7 +829,7 @@ describe('P3.1 stage 2: 2566 end-of-camp Q6 (E15 sequential loops)', () => {
     const line20 = trace.steps.findIndex(step => step.kind === 'out' && step.line === 20);
     expect([first, trace.steps[first].line, show(memory[first].y), line20]).toEqual([3741, 12, '24', 3862]);
     for (const answer of [[...want.slice(0, -1), 'Char = Y   Z'].join('\n'), want.slice(0, -1).join('\n')]) {
-      expect(paperLimit(trace, rounds, lesson.table, grid, answer)).toEqual({ limit: first, pause: { kind: 'output', line: 20 } });
+      expect(paperLimit(trace, rounds, lesson.table, grid, answer)).toEqual({ limit: first, pause: { kind: 'output', line: 20, early: true } });
     }
     // There memory holds the last row's ch3 and ch4, which the paper has; nothing after the row has run yet.
     expect([show(memory[first - 1].ch3), show(memory[first - 1].ch4)]).toEqual([last.cells.ch3.value, last.cells.ch4.value]);
@@ -848,7 +848,7 @@ describe('P3.1 stage 2: 2566 end-of-camp Q6 (E15 sequential loops)', () => {
     expect([rounds.exit!.at, trace.steps[rounds.exit!.at].line]).toEqual([3861, 7]);
     for (const answer of [want.join('\n'), [...want.slice(0, -1), 'Char = Y   Z'].join('\n'), want.slice(0, -1).join('\n')]) {
       const found = paperLimit(trace, rounds, lesson.table, paper, answer);
-      expect(found).toEqual({ limit: 3741, pause: { kind: 'extra', round: 6, line: 7 } });
+      expect(found).toEqual({ limit: 3741, pause: { kind: 'extra', round: 6, line: 7, early: true } });
       // The card names row 7 and the check on line 7, not line 12 where the replay stops.
       const [en, th] = [diffText(ctx('en'), found.pause!, found.limit), diffText(ctx('th'), found.pause!, found.limit)];
       expect([/\brow 7\b/.test(en), en.includes('check on line 7.'), en.includes('12')]).toEqual([true, true, false]);
@@ -1072,7 +1072,9 @@ describe('P3.1 stage 2c: the box questions (E17)', () => {
       const trace = await lesson.trace(); const value = numberAnswer(lesson, trace);
       if (value === null) continue;
       checked++;
-      const memory = states(trace); const said = new RegExp(`(?<![\\w.])${value}(?![\\w.])`);
+      // The answer as a number of its own: a full stop after it ends a sentence ("… is 12."), unless a digit follows
+      // (a decimal), and so does one before it (Relief's 08:28 P3).
+      const memory = states(trace); const said = new RegExp(`(?<!\\w|\\d\\.)${value}(?!\\w|\\.\\d)`);
       const texts: string[] = [];
       for (const quiz of lesson.quiz) {
         // As ReplayDialog fills them: every variable as it is before the quiz's step, and {before}.
@@ -1081,10 +1083,15 @@ describe('P3.1 stage 2c: the box questions (E17)', () => {
         for (const locale of ['en', 'th'] as const) texts.push(...[quiz.prompt, quiz.why, quiz.notYet].map(copy => fill(copy[locale], values)));
       }
       for (const note of Object.values(lesson.lineNotes ?? {})) if (note) texts.push(note.en, note.th);
+      // The lesson's own sentence for its declarations plays in the replay too.
+      if (lesson.narration.decl) texts.push(lesson.narration.decl.en, lesson.narration.decl.th);
       for (const text of texts) expect(refs(text), `${lesson.id}: ${text.slice(0, 80)}`).not.toMatch(said);
     }
     // 2567m Q3, Q4 and Q8 (a box) and 2566m Q3 (a printed sum).
     expect(checked).toBe(4);
+    // The rule finds a sentence-final answer and keeps a decimal or a line number apart.
+    const twelve = /(?<!\w|\d\.)12(?!\w|\.\d)/;
+    expect(['so □ is 12.', 'Line 12 runs.', 'x is 1.12', 'it is 12.5'].map(text => twelve.test(text.replace(/\bLine \d+/, '')))).toEqual([true, false, false, false]);
   });
   it('no gate or paper replay shows a box’s value in the variable its check compares (Relief 01:03 P2)', async () => {
     for (const id of ['posn-2567m-q3', 'posn-2567m-q4', 'posn-2567m-q8']) {
@@ -1134,7 +1141,7 @@ describe('P3.1 stage 2c: the box questions (E17)', () => {
     const s3 = await load('posn-2566m-q3');
     expect(s3.grid[0]).toEqual(['3', '4']);
     expect(s3.lesson.worked.en).toContain('when x is 3, y is 4');
-    expect(s3.lesson.worked.th).toContain('เมื่อ x เป็น 3 y เป็น 4');
+    expect(s3.lesson.worked.th).toContain('เมื่อ x เป็น 3 ค่าของ y เป็น 4');
   });
   for (const lesson of boxes) {
     it(`${lesson.id}: the box hides its text everywhere before the answer: code, narration, lamp and page, in English and Thai`, async () => {
@@ -1487,6 +1494,12 @@ describe('P3.1 stage 3c: the matrix product (E20)', () => {
     for (const example of [11, 12]) {
       expect(boxProblems({ ...q8, table: { ...q8.table, example } }, trace)).toEqual([`row ${example + 3}, where the replay stops for a box in an inner loop's bound, does not open before the loop's first FALSE check`]);
     }
+    // Nor after a state that holds y = □: with 8 examples, row 11 (y = 12, the first band's last) would open there; with
+    // 7, row 10 (y = 11) still may (Relief's 08:28 P3).
+    const eight = { ...q8, table: { ...q8.table, example: 8 } };
+    expect([boxStop(eight, trace), show(memory[opens(rounds.rows[10]) - 1].y)]).toEqual([-1, '12']);
+    expect(boxProblems(eight, trace)).toEqual(["row 11, where the replay stops for a box in an inner loop's bound, opens after a state that holds the box's value in y"]);
+    expect(boxStop({ ...q8, table: { ...q8.table, example: 7 } }, trace)).toBe(opens(rounds.rows[9]));
     // A paper as each bound would make it: x and y as the pass starts, m when line 15 runs, then sum.
     const paperFor = (bound: number) => {
       const rows: string[][] = []; let m = 5; let sum = 0;
@@ -1535,16 +1548,21 @@ describe('Relief’s 00:23 P2: no English text draws an article as code', () => 
   const VARIABLE = /^ (?:from|to|and|or|is|was|keeps|when|went|stayed|once|now|just|in|as|first)\b/;
   // Copy the player shows as plain text, never through Prose, so never as code: the notebook's title, the add-row
   // button, and the sets, grid and boxes answer help.
-  const PLAIN = new Set(['noteTitle', 'addRound', 'answerHelpSets', 'answerHelpGridLetter', 'answerHelpBoxes']);
+  const PLAIN = new Set(['noteTitle', 'addRound', 'answerHelpSets', 'answerHelpGridLetter', 'answerHelpBoxes', 'answerHelpBoxChar', 'answerHelpBoxNumber']);
   const strings = (value: unknown): string[] =>
     (typeof value === 'string' ? [value] : Array.isArray(value) ? value.flatMap(strings) : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : []);
   it('in every lesson with a variable a, A or I, and every C keyword that is an English word', async () => {
     const found: string[] = []; const checked: string[] = [];
-    // A keyword drawn as code is the keyword after a determiner ("an if", "the else", "every if"), before "on line"
-    // ("the whole if on line 5"), beside a slash ("if/else") or a {placeholder}; anywhere else it is the English word
-    // (Relief's 01:40 P3: "only matters [if]").
+    // A keyword drawn as code is the keyword after a determiner, perhaps with one adjective ("an if", "the else", "the
+    // whole if on line 5"), or beside a slash ("if/else") or a {placeholder}; anywhere else it is the English word
+    // (Relief's 01:40 P3: "only matters [if]"). Not after "or" or "so that", and "on line" alone is not enough
+    // (Relief's 08:28 P3: "or if", "so that if", "if on line" were let through).
     const KEYWORD = /^(?:if|else|while|do)$/;
-    const keywordUse = (before: string, after: string) => /(?:\b(?:a|an|the|this|that|each|every|which|any|or|one|no)\s+|\/\s*|\{)$/i.test(before) || /^(?:\s*\/|\}|\s+on line\b)/.test(after);
+    const keywordUse = (before: string, after: string, prior = '') =>
+      (/(?:^|[^\w])(?:a|an|the|this|that|each|every|which|any|one|no)\s+(?:(?:whole|first|second|last|inner|outer|same|other)\s+)?$/i.test(before) && !/\bso that\s+$/i.test(before))
+      // A keyword joined to the keyword chip before it shares its determiner: "An if or else without { }" (2566m Q6).
+      || (/^\s+(?:or|and)\s+$/.test(before) && KEYWORD.test(prior))
+      || /(?:\/\s*|\{)$/.test(before) || /^(?:\s*\/|\})/.test(after);
     for (const lesson of traceLessons) {
       const trace = await lesson.trace(); const risky = trace.vars.filter(name => ['a', 'A', 'I'].includes(name));
       if (risky.length) checked.push(lesson.id);
@@ -1562,10 +1580,13 @@ describe('Relief’s 00:23 P2: no English text draws an article as code', () => 
           if (risky.includes(piece.text)) {
             // Before a plain word other than a variable's context, or (Relief's 01:40 P2) a number or a capital: a lower-case
             // a always, a capital A or I only where a sentence starts ("each print [a] 4 × 4", but "made A 7" is the variable).
+            // A lower-case a before a bracket, a quote or a minus is the article too ("[a] (big) row", "[a] 'B'", "[a] -1";
+            // Relief's 08:28 P3).
             const opens = before === '' || /[.!?:]\s*$/.test(before);
-            if ((/^ [a-z]/.test(next) && !VARIABLE.test(next)) || (/^ [0-9A-Z]/.test(next) && (piece.text === 'a' || opens))) found.push(quote);
+            if ((/^ [a-z]/.test(next) && !VARIABLE.test(next)) || (/^ [0-9A-Z]/.test(next) && (piece.text === 'a' || opens))
+              || (/^ [('"‘“-]/.test(next) && piece.text === 'a')) found.push(quote);
           }
-          if (KEYWORD.test(piece.text) && !keywordUse(before, next)) found.push(quote);
+          if (KEYWORD.test(piece.text) && !keywordUse(before, next, pieces[k - 2]?.code ? pieces[k - 2].text : '')) found.push(quote);
         });
       }
     }
@@ -1575,6 +1596,15 @@ describe('Relief’s 00:23 P2: no English text draws an article as code', () => 
     // A 7" passes; the keyword stays code in "the if on line 10".
     const q1 = traceLessons.find(lesson => lesson.id === 'posn-2566m-q1')!; const trace = await q1.trace();
     expect(englishPieces('Write a and b as the pass starts', lessonWords(q1, trace, lessonLines(q1))).filter(piece => piece.code).map(piece => piece.text)).toEqual(['a', 'b']);
+    // The keyword is drawn as code (2562 Q2 has an if), and the rule tells its uses apart (Relief's 08:28 P3).
+    const q2 = traceLessons.find(lesson => lesson.id === 'posn-2562-q2')!; const q2Trace = await q2.trace();
+    const chips = (text: string) => englishPieces(text, lessonWords(q2, q2Trace, lessonLines(q2)));
+    expect(chips('the if on line 8 runs').filter(piece => piece.code).map(piece => piece.text)).toContain('if');
+    const use = (text: string) => { const pieces = chips(text); const k = pieces.findIndex(piece => piece.code && piece.text === 'if'); return keywordUse(pieces[k - 1]?.text ?? '', pieces[k + 1]?.text ?? '', pieces[k - 2]?.code ? pieces[k - 2].text : ''); };
+    expect(['the if on line 8 runs', 'the whole if on line 8', 'every if is checked', 'it only matters if on line 8 x is 7', 'x or if y', 'so that if x', 'an if/else'].map(use))
+      .toEqual([true, true, true, false, false, false, true]);
+    // An if or else: the else after the keyword chip "if" and "or" is the keyword too; after a plain word it is not.
+    expect([keywordUse(' or ', ' without { }', 'if'), keywordUse(' or ', ' without { }', '')]).toEqual([true, false]);
   });
 });
 
@@ -1595,5 +1625,22 @@ describe('Relief’s 00:23 P3: no number pad where a working-space number goes b
     expect(negative).toEqual(['posn-2566e-q6', 'posn-2564-q4', 'posn-2566m-q1']);
     const q1 = traceLessons.find(lesson => lesson.id === 'posn-2567m-q1')!; const trace = await q1.trace();
     expect(columnInputs(trace, deriveRounds(trace, q1.table, lessonLines(q1)), q1.table)).toEqual(['numeric', 'numeric']);
+  });
+});
+
+describe('Relief’s 08:28 P3: no Thai text puts a number right before a variable chip', () => {
+  // Thai has no word spaces, so "เมื่อ □ = 12 x ทั้งหกค่า" shows a number and a code chip side by side, which reads as a
+  // product ("12 x"). A joining word goes between them (ค่าของ, ส่วน, แล้ว, ดังนั้น). A part label stays: "ข้อ 4.1 A ∩ B".
+  const chipAfterNumber = (names: string[]) =>
+    new RegExp(`(?<!ข้อ )(?<![\\d.])(?:\\d+(?:\\.\\d+)?|\\{\\w+\\}) (?:${[...names, 'if', 'else'].map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?!\\w)`, 'g');
+  it('in every lesson, a number or a {slot} is never right before a variable, if or else in Thai', async () => {
+    const found: string[] = [];
+    for (const lesson of traceLessons) {
+      const trace = await lesson.trace(); const rule = chipAfterNumber(trace.vars);
+      for (const copy of lessonTexts(lesson)) for (const hit of copy.th.matchAll(rule)) found.push(`${lesson.id}: ${hit[0]}`);
+    }
+    expect(found).toEqual([]);
+    // The rule finds the readings Relief saw in 2567m Q8, and keeps a part label.
+    expect(['เมื่อ □ = {box} x ทั้งหกค่า', 'เพิ่มค่าในกรอบอีก 1 x ทุกค่า', 'ข้อ 4.1 A ∩ B'].map(text => (text.match(chipAfterNumber(['x', 'A'])) ?? []).length)).toEqual([1, 1, 0]);
   });
 });

@@ -43,9 +43,10 @@ export const isCharVar = (trace: CompiledTrace, name: string) => trace.steps.som
 export const columnInput = (trace: CompiledTrace, column: TraceColumn): 'numeric' | 'text' =>
   column.input ?? (column.at === 'out' || isCharVar(trace, column.var) ? 'text' : 'numeric');
 /**
- * The keyboard for each working-space column (columnInput), but when a number in the computer's table is below 0 every
- * number column without its own setting takes the text keyboard: a phone's number pad has no minus key, and a text
- * keyboard on that column alone would say it goes below 0 (Relief's 00:23 P3: 2566m Q1's a, 2564 Q4's i, 2566e Q6's sum).
+ * The keyboard for each working-space column (columnInput), but when a number below 0 is in the rows a learner writes
+ * (belowZero: not the example rows, so 2567m Q1 keeps its number pad) every number column without its own setting takes
+ * the text keyboard: a phone's number pad has no minus key, and a text keyboard on that column alone would say it goes
+ * below 0 (Relief's 00:23 and 01:40 P3s: 2566m Q1's a, 2564 Q4's i, 2566e Q6's sum).
  */
 export function columnInputs(trace: CompiledTrace, rounds: Rounds, table: TraceTable): ('numeric' | 'text')[] {
   const negative = belowZero(rounds, table);
@@ -247,6 +248,18 @@ export const roundOver = (round: Round, at: number) => round.end < at;
  * The gates and a 'missing' pause stop here, so they never show the next row's value (Relief's 22:29 P3).
  */
 export const opens = (round: Round) => Math.min(round.start, ...Object.values(round.cells).map(cell => cell.pauseAt ?? round.start));
+/**
+ * How far a replay limit reaches into the table: how many rows have started (as the hint buttons count them), and
+ * whether the last of them is cut short (its last step not played). A printed cell's value may be written at the end
+ * of the row before (2567m Q5, 2567m Q6, 2562 Q3: the letter changes after its print), and a limit stops before that
+ * step (opens), so "up to the end of row 3" would not be true there (Relief's 01:40 P3).
+ */
+export function reach(rounds: Rounds, limit: number): { round: number; cut: boolean } {
+  const started = rounds.rows.filter(round => round.start < limit); const last = started.at(-1);
+  return { round: started.length, cut: !!last && limit <= last.end };
+}
+/** E17: the box's stop comes before the table's last row starts: a box in an inner loop's bound (2567m Q8). */
+export const boxBeforeLastRow = (rounds: Rounds, boxAt = -1) => boxAt >= 0 && boxAt < (rounds.rows.at(-1)?.start ?? Infinity);
 
 // ---- The answer box: marked like paper -------------------------------------------------------
 /** CRLF -> LF; blank lines around the whole answer and spaces at line ENDS never count; spaces INSIDE a
@@ -294,9 +307,11 @@ export type Pause =
   | { kind: 'empty'; round: number; col: number }
   | { kind: 'missing'; round: number }
   // line: the check that ends the loop, which the card names (the replay may stop earlier, before a guard's write).
-  | { kind: 'extra'; round: number; line: number }
-  // line: the printf that prints the first text the answer lacks (the replay may stop earlier, before a guard's write).
-  | { kind: 'output'; line: number }
+  // early: it does, so the stop is not where the paper and the computer differ (Relief's 01:40 P3).
+  | { kind: 'extra'; round: number; line: number; early?: true }
+  // line: the printf that prints the first text the answer lacks (the replay may stop earlier, before a guard's write:
+  // early, as for 'extra').
+  | { kind: 'output'; line: number; early?: true }
   | { kind: 'blank' }
   // E17: extra, an extra row on the paper, stopped at the box's stop and told without its row number (paperLimit).
   | { kind: 'box'; extra?: true }
@@ -351,8 +366,11 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
   // E17: a box's stop before the table's last row starts (an inner loop's bound, 2567m Q8) gives every paper the plain
   // box text, an extra row's too: "your paper goes on after the loop" would count the computer's rows (Relief's 01:03 P2).
   const extra = paper.findIndex((row, r) => r >= rounds.rows.length && written(row));
-  const boxEarly = boxAt >= 0 && boxAt < (rounds.rows.at(-1)?.start ?? Infinity);
-  if (extra >= 0 && rounds.exit && !boxEarly) offer(boxAt >= 0 ? boxAt : outputStop(rounds.exit.at), boxAt >= 0 ? { kind: 'box', extra: true } : { kind: 'extra', round: extra, line: trace.steps[rounds.exit.at].line });
+  const boxEarly = boxBeforeLastRow(rounds, boxAt);
+  if (extra >= 0 && rounds.exit && !boxEarly) {
+    const exit = rounds.exit.at; const at = boxAt >= 0 ? boxAt : outputStop(exit);
+    offer(at, boxAt >= 0 ? { kind: 'box', extra: true } : { kind: 'extra', round: extra, line: trace.steps[exit].line, ...(at < exit ? { early: true as const } : {}) });
+  }
   if (boxAt >= 0) offer(boxAt, { kind: 'box' });
   const mine = lines(answer, spacing); let printed = '';
   trace.steps.forEach((step, i) => {
@@ -360,7 +378,10 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
     printed += step.out ?? '';
     const done = lines(printed, spacing); const open = !printed.endsWith('\n');
     const whole = open ? done.slice(0, -1) : done;
-    if (!whole.every((line, k) => mine[k] === line) || (open && !(mine[done.length - 1] ?? '').startsWith(done[done.length - 1] ?? ''))) offer(outputStop(i), { kind: 'output', line: step.line });
+    if (!whole.every((line, k) => mine[k] === line) || (open && !(mine[done.length - 1] ?? '').startsWith(done[done.length - 1] ?? ''))) {
+      const at = outputStop(i);
+      offer(at, { kind: 'output', line: step.line, ...(at < i ? { early: true as const } : {}) });
+    }
   });
   if (!paper.slice(table.example).some(written) && best.pause?.kind === 'missing') best = { at: best.at, pause: { kind: 'blank' } };
   return { limit: best.at, pause: best.pause };
@@ -369,8 +390,10 @@ export function paperLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTab
 /**
  * 'box' (E17): the replay of the handed-in paper, stopped before the step that gives the box's value away. 'match': the
  * handed-in paper has no difference and plays to the end, so the difference is in the answer (sets, a sum, a grid part).
+ * 'early': the paper's replay stopped before its difference, ahead of a step outside every row that changes a guard's
+ * value (an extra row or a printed line, Pause early).
  */
-export type Reason = 'all' | 'example' | 'hint1' | 'hint2' | 'paper' | 'box' | 'match';
+export type Reason = 'all' | 'example' | 'hint1' | 'hint2' | 'paper' | 'early' | 'box' | 'match';
 type Gate = { limit: number; reason: Reason };
 /** answerIsPrinted: false for an E16 sets answer or an E17 number answer; boxAt: E17's box stop (paperLimit). */
 type GateInput = { hints: number; last: Worksheet['last']; spacing?: 'edges-free' | 'exact'; answerIsPrinted?: boolean; boxAt?: number };
@@ -383,7 +406,8 @@ function gateOptions(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s:
   if (s.hints >= 1) options.push({ limit: through(Math.min(table.example, lastRound - 1)), reason: 'hint1' });
   if (s.hints >= 2) options.push({ limit: through(Math.min(Math.max(table.example + 1, slip), lastRound - 1)), reason: 'hint2' });
   // Replaying the handed-in paper up to its first difference is help: it costs hint 1 (Owner, 28 Sep).
-  if (paper && s.hints >= 1) options.push({ limit: paper.limit, reason: paper.pause?.kind === 'box' ? 'box' : paper.pause ? 'paper' : 'match' });
+  const pause = paper?.pause;
+  if (paper && s.hints >= 1) options.push({ limit: paper.limit, reason: pause?.kind === 'box' ? 'box' : pause && 'early' in pause && pause.early ? 'early' : pause ? 'paper' : 'match' });
   return options;
 }
 /**
@@ -399,11 +423,12 @@ const cutAtBox = (gate: Gate, boxAt = -1): Gate => (boxAt >= 0 && gate.limit > b
  *   hint 2 -> through max(example + 1, the last hand-in's first difference) but never the last round,
  *   and, once hint 1 is used, the replay of the last handed-in paper up to its first difference (paperLimit).
  * "Through a round" ends where the next row opens (opens): before the step that writes a value the next row holds.
- * With a box (E17, boxAt) no gate passes the box's stop (cutAtBox).
+ * With a box (E17, boxAt) no gate passes the box's stop (cutAtBox). Each option is cut at the box first, and on a tie
+ * the later option wins: the paper's own reason (its card says the same), or the higher hint (Relief's 08:28 P3).
  */
 export function replayLimit(trace: CompiledTrace, rounds: Rounds, table: TraceTable, s: { passed: boolean; revealed: boolean } & GateInput): Gate {
   if (s.passed || s.revealed) return { limit: trace.steps.length, reason: 'all' };
-  return cutAtBox(gateOptions(trace, rounds, table, s).reduce((a, b) => (b.limit > a.limit ? b : a)), s.boxAt);
+  return gateOptions(trace, rounds, table, s).map(option => cutAtBox(option, s.boxAt)).reduce((a, b) => (b.limit >= a.limit ? b : a));
 }
 /**
  * Where a jump in the replay lands (End, "Go to the pause", the slider). It never passes the limit, and a

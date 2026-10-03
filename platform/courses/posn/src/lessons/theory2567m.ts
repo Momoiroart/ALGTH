@@ -84,7 +84,7 @@ export const posn2567mq1: TraceLesson = {
   quiz: [{
     at: 9, var: 'sum',
     prompt: c('sum is {before} right now. Line 14 runs: sum = sum+x, and x is {x}. What will sum be?',
-      'ตอนนี้ sum เป็น {before} บรรทัด 14 ทำงาน: sum = sum+x และ x เป็น {x} sum จะเป็นเท่าไร?'),
+      'ตอนนี้ sum เป็น {before} บรรทัด 14 ทำงาน: sum = sum+x และ x เป็น {x} แล้ว sum จะเป็นเท่าไร?'),
     why: c('Line 14 adds x to the sum already in the box: {before} + {x}. Round 1 added -1 and round 2 added 0, and that -1 stays in sum until the loop ends.',
       'บรรทัด 14 บวก x เข้ากับ sum ที่อยู่ในกล่อง: {before} + {x} รอบที่ 1 บวก -1 และรอบที่ 2 บวก 0 ค่า -1 นั้นจึงค้างอยู่ใน sum ไปจนลูปจบ'),
     notYet: c('Not yet. Line 14 adds x to the sum in the box, and that sum is below 0 right now.',
@@ -230,7 +230,7 @@ export const posn2567mq7: TraceLesson = {
   // No {series}: the column before the guard is m (0..9), which does not add up to sum. {sums} = sum after each round.
   worked: c(
     'The program prints {output}. The for on line 12 has no { }, so it controls the whole for on line 13: for each x from {first} to {last}, y goes from 2 to 10 (9 passes) and line 17 adds m + x in every pass. m changes only on line 16, when x+y is 7 or 14, and keeps its value in between, even from one round to the next. So each round starts with the m of the round before (5 in round 1, from line 10). After each round sum is {sums}. When x becomes {exit}, x < 10 is false, the loop ends, and printf prints the word sum, the spaces around =, the number, one more space and a new line: {output}.',
-    'โปรแกรมพิมพ์ {output} ออกมา ส่วน for ในบรรทัด 12 ไม่มี { } จึงควบคุม for ทั้งชุดในบรรทัด 13: สำหรับ x แต่ละค่าตั้งแต่ {first} ถึง {last} y จะเป็น 2 ถึง 10 (9 ครั้ง) และบรรทัด 17 บวก m + x ทุกครั้ง m เปลี่ยนเฉพาะที่บรรทัด 16 เมื่อ x+y เป็น 7 หรือ 14 และเก็บค่าเดิมไว้ระหว่างนั้น แม้ข้ามจากรอบหนึ่งไปอีกรอบ แต่ละรอบจึงเริ่มด้วย m ของรอบก่อน (รอบที่ 1 เป็น 5 จากบรรทัด 10) เมื่อจบแต่ละรอบ sum เป็น {sums} เมื่อ x เป็น {exit} เงื่อนไข x < 10 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์คำว่า sum ช่องว่างรอบเครื่องหมาย = ตัวเลข ช่องว่างอีกหนึ่งช่อง และขึ้นบรรทัดใหม่: {output}',
+    'โปรแกรมพิมพ์ {output} ออกมา ส่วน for ในบรรทัด 12 ไม่มี { } จึงควบคุม for ทั้งชุดในบรรทัด 13: สำหรับ x แต่ละค่าตั้งแต่ {first} ถึง {last} ค่าของ y จะเป็น 2 ถึง 10 (9 ครั้ง) และบรรทัด 17 บวก m + x ทุกครั้ง m เปลี่ยนเฉพาะที่บรรทัด 16 เมื่อ x+y เป็น 7 หรือ 14 และเก็บค่าเดิมไว้ระหว่างนั้น แม้ข้ามจากรอบหนึ่งไปอีกรอบ แต่ละรอบจึงเริ่มด้วย m ของรอบก่อน (รอบที่ 1 เป็น 5 จากบรรทัด 10) เมื่อจบแต่ละรอบ sum เป็น {sums} เมื่อ x เป็น {exit} เงื่อนไข x < 10 เป็นเท็จ ลูปจบ แล้ว printf พิมพ์คำว่า sum ช่องว่างรอบเครื่องหมาย = ตัวเลข ช่องว่างอีกหนึ่งช่อง และขึ้นบรรทัดใหม่: {output}',
   ),
   habits: [
     c('Variables made outside main get their start values once, before main runs: x, y and sum start at 0 and m at 5. Nothing in the loops puts 5 back in m.',
@@ -351,9 +351,12 @@ export const posn2567mq6: TraceLesson = {
     { line: 28, hl: '(x%2)==0', role: 'if', then: 29 },
     { line: 30, hl: '(x%3)==0', role: 'if', then: 31 },
   ],
-  // Two example rows (x = 4, 5): the free replay plays both (Relief's 22:29 P3: the texts said "row 1").
+  // Two example rows (x = 4, 5): the free replay plays both (Relief's 22:29 P3: the texts said "row 1"), up to just
+  // before row 2's line 17 makes row 3's letter (pausedExampleCut, Relief's 01:40 P3).
   copy: {
     watchExample: c('Watch rows 1 and 2 (free)', 'ดูแถวที่ 1 และ 2 (ฟรี)'),
+    pausedExampleCut: c('The free replay stops just before the two example rows end: the next step gives row 3 its letter. Hint 1 opens more.',
+      'รีเพลย์ฟรีหยุดก่อนจบสองแถวตัวอย่างเล็กน้อย เพราะขั้นถัดไปให้ตัวอักษรกับแถวที่ 3 คำใบ้ที่ 1 จะเปิดเพิ่ม'),
     pausedExample: c('The free replay covers the two example rows. Hint 1 opens more.', 'รีเพลย์ฟรีแสดงเฉพาะสองแถวตัวอย่าง คำใบ้ที่ 1 จะเปิดเพิ่ม'),
     diffBlank: c('Your working space is empty after the two example rows. Fill it in row by row and hand in again: the replay then stops where your paper and the computer first differ.',
       'พื้นที่ทดยังว่างหลังสองแถวตัวอย่าง ลองเขียนทีละแถวแล้วส่งอีกครั้ง รีเพลย์จะหยุดตรงจุดแรกที่กระดาษต่างจากคอมพิวเตอร์'),
@@ -500,11 +503,11 @@ export const posn2567mq3: TraceLesson = {
   // 8 and 47 are pinned to the trace in lessons.test.ts; {sums} are the rows' sums, {total} the last row's.
   worked: c(
     'Line 14 adds x before line 15 can change it. The first four passes (m = -2 to 1) add 2 each: sum is 8 when x becomes 1. After that x changes every fifth pass (m = 6, 11, 16 …), and the five passes of each block add the same x, so at the rows (m = {first} … {last}) sum is {sums}. One more pass, m = 47, adds the x the last row set ({last}): {total} + {last} = 999. To print Sum = 999 the loop must stop right there: m < □ must be true for m = 47 and false for m = {exit}, so □ = {box}.',
-    'บรรทัด 14 บวก x ก่อนที่บรรทัด 15 จะเปลี่ยน x ได้ การวนสี่ครั้งแรก (m = -2 ถึง 1) บวกครั้งละ 2 sum จึงเป็น 8 ตอนที่ x เปลี่ยนเป็น 1 หลังจากนั้น x เปลี่ยนทุก ๆ ห้าครั้งของการวน (เมื่อ m = 6, 11, 16 …) และการวนห้าครั้งในแต่ละช่วงบวก x ค่าเดียวกัน ในแถวต่าง ๆ (m = {first} … {last}) sum จึงเป็น {sums} การวนอีกหนึ่งครั้งคือ m = 47 บวก x ที่แถวสุดท้ายเปลี่ยนไว้ ({last}): {total} + {last} = 999 จะพิมพ์ Sum = 999 ได้ ลูปต้องหยุดตรงนั้นพอดี m < □ จึงต้องเป็นจริงเมื่อ m = 47 และเป็นเท็จเมื่อ m = {exit} ดังนั้น □ = {box}',
+    'บรรทัด 14 บวก x ก่อนที่บรรทัด 15 จะเปลี่ยน x ได้ การวนสี่ครั้งแรก (m = -2 ถึง 1) บวกครั้งละ 2 ค่าของ sum จึงเป็น 8 ตอนที่ x เปลี่ยนเป็น 1 หลังจากนั้น x เปลี่ยนทุก ๆ ห้าครั้งของการวน (เมื่อ m = 6, 11, 16 …) และการวนห้าครั้งในแต่ละช่วงบวก x ค่าเดียวกัน ในแถวต่าง ๆ (m = {first} … {last}) sum จึงเป็น {sums} การวนอีกหนึ่งครั้งคือ m = 47 บวก x ที่แถวสุดท้ายเปลี่ยนไว้ ({last}): {total} + {last} = 999 จะพิมพ์ Sum = 999 ได้ ลูปต้องหยุดตรงนั้นพอดี m < □ จึงต้องเป็นจริงเมื่อ m = 47 และเป็นเท็จเมื่อ m = {exit} ดังนั้น □ = {box}',
   ),
   habits: [
     c('int x = 2,y =1,m; and int sum = 0; sit outside main: x starts at 2, sum at 0, and m gets its first value from the for. y is never used.',
-      'int x = 2,y =1,m; และ int sum = 0; อยู่นอก main: x เริ่มที่ 2 sum เริ่มที่ 0 และ m ได้ค่าแรกจากลูป for ส่วน y ไม่ได้ถูกใช้เลย'),
+      'int x = 2,y =1,m; และ int sum = 0; อยู่นอก main: x เริ่มที่ 2 ส่วน sum เริ่มที่ 0 และ m ได้ค่าแรกจากลูป for ส่วน y ไม่ได้ถูกใช้เลย'),
     c('The order of the lines matters: line 14 adds x before line 16 changes it, so the new x counts from the next pass.',
       'ลำดับของบรรทัดสำคัญ: บรรทัด 14 บวก x ก่อนที่บรรทัด 16 จะเปลี่ยนค่า x ค่าใหม่จึงเริ่มนับตั้งแต่การวนครั้งถัดไป'),
     c('In C, % keeps the sign of the number on its left: -2%5 is -2, never 1.', 'ในภาษา C ผลของ % มีเครื่องหมายตามตัวเลขทางซ้าย: -2%5 ได้ -2 ไม่ใช่ 1'),
@@ -728,14 +731,14 @@ export const posn2567mq8: TraceLesson = {
   }],
   hints: [
     c('The for on line 11 has no { }, so it controls the whole for on line 12 with its block: for each x = 0 to 5, y runs from 2 up to the box, and line 16 adds m in every pass. m changes only on line 15, when x+y divides by 4, and keeps its value from pass to pass and from one x to the next.',
-      'for ในบรรทัด 11 ไม่มี { } จึงควบคุม for ทั้งชุดในบรรทัด 12 รวมบล็อก: สำหรับ x แต่ละค่าตั้งแต่ 0 ถึง 5 y จะวนตั้งแต่ 2 ไปจนถึงค่าในกรอบ และบรรทัด 16 บวก m ทุกครั้ง ส่วน m เปลี่ยนเฉพาะที่บรรทัด 15 เมื่อ x+y หารด้วย 4 ลงตัว และเก็บค่าเดิมไว้ทั้งจากครั้งหนึ่งไปอีกครั้ง และจาก x ค่าหนึ่งไปอีกค่า'),
+      'for ในบรรทัด 11 ไม่มี { } จึงควบคุม for ทั้งชุดในบรรทัด 12 รวมบล็อก: สำหรับ x แต่ละค่าตั้งแต่ 0 ถึง 5 ค่าของ y จะวนตั้งแต่ 2 ไปจนถึงค่าในกรอบ และบรรทัด 16 บวก m ทุกครั้ง ส่วน m เปลี่ยนเฉพาะที่บรรทัด 15 เมื่อ x+y หารด้วย 4 ลงตัว และเก็บค่าเดิมไว้ทั้งจากครั้งหนึ่งไปอีกครั้ง และจาก x ค่าหนึ่งไปอีกค่า'),
     c('Try a value for the box and work out the sum it gives, x by x. Then see what raising the box by 1 adds: every x gets one more pass at the end, which adds the m that x finished with. Keep going until the sum is 168.',
       '{learner}ลองเดาค่าในกรอบแล้วหาผลรวมที่ได้ทีละค่าของ x จากนั้นดูว่าถ้าเพิ่มค่าในกรอบอีก 1 ผลรวมจะเพิ่มขึ้นเท่าไร: x ทุกค่าได้การวนเพิ่มอีกหนึ่งครั้งตอนท้าย ซึ่งบวก m ค่าสุดท้ายของ x นั้น ไล่ไปจนผลรวมเป็น 168'),
   ],
   // The sums for each x and the 15 are pinned to the trace in lessons.test.ts; {box} is the box's value.
   worked: c(
     'Work out each x’s passes, carrying m on from the x before. With the box at {box}, y runs 2 to {box}: x = 0 adds 5 and 5, then line 15 makes m 0 at y = 4, so 10; x = 1 adds 0, then 1 ten times: 10; x = 2 adds 2 eleven times: 22; x = 3 adds 2 three times, then 3 eight times: 30; x = 4 adds 3 twice, then 4 nine times: 42; x = 5 adds 4, then 5 ten times: 54. That is 10 + 10 + 22 + 30 + 42 + 54 = 168. Raising the box by 1 gives every x one more pass, which adds the last m of each x, 0 + 1 + 2 + 3 + 4 + 5 = 15, and lowering it by 1 takes that off, so only □ = {box} gives sum = 168.',
-    'ไล่การวนของ x ทีละค่า โดยใช้ m ต่อจาก x ค่าก่อน เมื่อค่าในกรอบเป็น {box} y จะวนตั้งแต่ 2 ถึง {box}: x = 0 บวก 5 และ 5 แล้วบรรทัด 15 ทำให้ m เป็น 0 ที่ y = 4 จึงได้ 10; x = 1 บวก 0 แล้วบวก 1 อีกสิบครั้ง ได้ 10; x = 2 บวก 2 สิบเอ็ดครั้ง ได้ 22; x = 3 บวก 2 สามครั้ง แล้วบวก 3 แปดครั้ง ได้ 30; x = 4 บวก 3 สองครั้ง แล้วบวก 4 เก้าครั้ง ได้ 42; x = 5 บวก 4 แล้วบวก 5 อีกสิบครั้ง ได้ 54 รวม 10 + 10 + 22 + 30 + 42 + 54 = 168 ถ้าเพิ่มค่าในกรอบอีก 1 x ทุกค่าจะได้การวนเพิ่มอีกหนึ่งครั้ง ซึ่งบวก m ค่าสุดท้ายของ x ทุกค่า คือ 0 + 1 + 2 + 3 + 4 + 5 = 15 และถ้าลดค่าในกรอบลง 1 ก็จะหายไป 15 จึงมีเพียง □ = {box} ที่ทำให้ได้ sum = 168',
+    'ไล่การวนของ x ทีละค่า โดยใช้ m ต่อจาก x ค่าก่อน เมื่อค่าในกรอบเป็น {box} ค่าของ y จะวนตั้งแต่ 2 ถึง {box}: x = 0 บวก 5 และ 5 แล้วบรรทัด 15 ทำให้ m เป็น 0 ที่ y = 4 จึงได้ 10; x = 1 บวก 0 แล้วบวก 1 อีกสิบครั้ง ได้ 10; x = 2 บวก 2 สิบเอ็ดครั้ง ได้ 22; x = 3 บวก 2 สามครั้ง แล้วบวก 3 แปดครั้ง ได้ 30; x = 4 บวก 3 สองครั้ง แล้วบวก 4 เก้าครั้ง ได้ 42; x = 5 บวก 4 แล้วบวก 5 อีกสิบครั้ง ได้ 54 รวม 10 + 10 + 22 + 30 + 42 + 54 = 168 ถ้าเพิ่มค่าในกรอบอีก 1 ทุกค่าของ x จะได้การวนเพิ่มอีกหนึ่งครั้ง ซึ่งบวก m ค่าสุดท้ายของ x ทุกค่า คือ 0 + 1 + 2 + 3 + 4 + 5 = 15 และถ้าลดค่าในกรอบลง 1 ก็จะหายไป 15 จึงมีเพียง □ = {box} ที่ทำให้ได้ sum = 168',
   ),
   habits: [
     c('A for without { } controls exactly one statement: on line 11 that is the whole for on line 12 with its block.',
@@ -750,13 +753,14 @@ export const posn2567mq8: TraceLesson = {
     did: c('You found the inner loop’s bound in the box by hand, then checked the first passes against the computer’s recorded trace.',
       'หาขอบเขตของลูปในในกรอบสี่เหลี่ยมด้วยมือ แล้วตรวจการวนช่วงแรกกับการไล่โค้ดที่คอมพิวเตอร์บันทึกไว้'),
     changed: c('With □ = {box}, the six values of x added 10, 10, 22, 30, 42 and 54: sum = 168. Raising the box by 1 would add 15 more.',
-      'เมื่อ □ = {box} x ทั้งหกค่าบวก 10, 10, 22, 30, 42 และ 54 ได้ sum = 168 และการเพิ่มค่าในกรอบอีก 1 จะบวกเพิ่มอีก 15'),
+      'เมื่อ □ = {box} ค่าของ x ทั้งหกค่าบวก 10, 10, 22, 30, 42 และ 54 ได้ sum = 168 และการเพิ่มค่าในกรอบอีก 1 จะบวกเพิ่มอีก 15'),
     bigIdea: c('A missing bound is found from the result: work out the sum for one bound, then how much raising it by 1 adds.',
       'ขอบเขตที่หายไปหาได้จากผลลัพธ์: หาผลรวมของขอบเขตค่าหนึ่ง แล้วดูว่าการเพิ่มขอบเขตอีก 1 บวกเพิ่มเท่าไร'),
     tryAtHome: c('On paper, find the value in the box that makes the program print sum = 138. Ask someone at home to check it with you.',
       'บนกระดาษ ลองหาค่าในกรอบที่ทำให้โปรแกรมพิมพ์ sum = 138 ชวนคนที่บ้านช่วยตรวจด้วยกัน'),
   },
-  notePrompt: c('How did you find how much one more pass of y adds?', '{learner}หาได้อย่างไรว่าการวน y เพิ่มอีกหนึ่งครั้งทำให้ผลรวมเพิ่มขึ้นเท่าไร? ลองจดไว้'),
+  // Raising the box by 1 gives every x one more pass, not one more pass in all (Relief's 08:28 P3).
+  notePrompt: c('How did you find how much raising the box by 1 adds to the sum?', '{learner}หาได้อย่างไรว่าการเพิ่มค่าในกรอบอีก 1 ทำให้ผลรวมเพิ่มขึ้นเท่าไร? ลองจดไว้'),
   predict: c('Before you start: will your first hand-in be exactly right?', 'ก่อนเริ่ม: {learner}คิดว่าส่งคำตอบครั้งแรกจะถูกเป๊ะไหม?'),
   // Two decl steps (lines 8 and 9): one narration.decl would replace both, so the default sentence stays.
   narration: {},

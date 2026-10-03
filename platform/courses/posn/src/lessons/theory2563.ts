@@ -66,7 +66,7 @@ export const posn2563q2: TraceLesson = {
   quiz: [{
     at: 62, var: 'ch1',
     prompt: c("ch1 is '{before}' right now. Line 11 runs: ch1 = 'B'+x+y, and x is {x}, y is {y}. What will ch1 be?",
-      "ตอนนี้ ch1 เป็น '{before}' บรรทัด 11 ทำงาน: ch1 = 'B'+x+y โดย x เป็น {x} และ y เป็น {y} ch1 จะเป็นตัวอักษรอะไร?"),
+      "ตอนนี้ ch1 เป็น '{before}' บรรทัด 11 ทำงาน: ch1 = 'B'+x+y โดย x เป็น {x} และ y เป็น {y} แล้ว ch1 จะเป็นตัวอักษรอะไร?"),
     why: c("Line 11 does not carry on from '{before}'. It starts again at 'B' and moves x+y = {x}+{y} letters on.",
       "บรรทัด 11 ไม่ได้นับต่อจาก '{before}' แต่เริ่มใหม่ที่ 'B' แล้วเลื่อนไป x+y = {x}+{y} ตัว"),
     notYet: c("Not yet. Line 11 does not carry on from the letter in ch1: it starts again at 'B' and moves x+y letters on. Look at x in the memory boxes: the loop on line 8 has already ended.",
@@ -84,7 +84,7 @@ export const posn2563q2: TraceLesson = {
   // Rows start A, H, I, J, K, L (trace): only from the third row on does each start one letter after the row above.
   worked: c(
     "The program prints the {rounds} rows shown below. Inside each row, printf(\"%c \",ch1++) prints the letter in ch1 and a space, and ch1++ moves ch1 one letter on. The inner loop (line 8) stops only when x<=5 is false, so when line 11 runs x is already past 5. Line 11, ch1 = 'B'+x+y, puts {sums} in ch1, one per round, and each new row starts from the letter line 11 made in the round before. So from the third row on, each row starts just one letter after the row above, and neighbouring rows share most of their letters. m = (x+y)%23 is worked out every round but never printed. When y becomes {exit}, y<=5 is false and the program ends after {rounds} rows.",
-    "โปรแกรมพิมพ์ {rounds} แถวตามด้านล่าง ในแต่ละแถว printf(\"%c \",ch1++) พิมพ์ตัวอักษรใน ch1 ตามด้วยช่องว่าง และ ch1++ เลื่อน ch1 ไปหนึ่งตัว ลูปด้านใน (บรรทัด 8) หยุดเมื่อ x<=5 เป็นเท็จเท่านั้น ตอนบรรทัด 11 ทำงาน x จึงเกิน 5 ไปแล้ว บรรทัด 11 ch1 = 'B'+x+y ใส่ {sums} ลงใน ch1 รอบละหนึ่งตัว และแถวใหม่แต่ละแถวเริ่มจากตัวอักษรที่บรรทัด 11 ทำไว้ในรอบก่อน ตั้งแต่แถวที่ 3 เป็นต้นไป แต่ละแถวจึงเริ่มที่ตัวอักษรถัดจากตัวแรกของแถวบนแค่ตัวเดียว แถวที่ติดกันจึงมีตัวอักษรซ้ำกันเกือบทั้งแถว m = (x+y)%23 ถูกคำนวณทุกรอบแต่ไม่เคยถูกพิมพ์ เมื่อ y เป็น {exit} เงื่อนไข y<=5 เป็นเท็จ โปรแกรมจบหลังพิมพ์ {rounds} แถว",
+    "โปรแกรมพิมพ์ {rounds} แถวตามด้านล่าง ในแต่ละแถว printf(\"%c \",ch1++) พิมพ์ตัวอักษรใน ch1 ตามด้วยช่องว่าง และ ch1++ เลื่อน ch1 ไปหนึ่งตัว ลูปด้านใน (บรรทัด 8) หยุดเมื่อ x<=5 เป็นเท็จเท่านั้น ตอนบรรทัด 11 ทำงาน x จึงเกิน 5 ไปแล้ว บรรทัด 11 ซึ่งคือ ch1 = 'B'+x+y ใส่ {sums} ลงใน ch1 รอบละหนึ่งตัว และแถวใหม่แต่ละแถวเริ่มจากตัวอักษรที่บรรทัด 11 ทำไว้ในรอบก่อน ตั้งแต่แถวที่ 3 เป็นต้นไป แต่ละแถวจึงเริ่มที่ตัวอักษรถัดจากตัวแรกของแถวบนแค่ตัวเดียว แถวที่ติดกันจึงมีตัวอักษรซ้ำกันเกือบทั้งแถว m = (x+y)%23 ถูกคำนวณทุกรอบแต่ไม่เคยถูกพิมพ์ เมื่อ y เป็น {exit} เงื่อนไข y<=5 เป็นเท็จ โปรแกรมจบหลังพิมพ์ {rounds} แถว",
   ),
   habits: [
     c("int x,y,m; makes three boxes with no value yet. char ch1 = 'A'; makes a box that starts with the letter A.",
@@ -193,7 +193,7 @@ export const posn2563q3: TraceLesson = {
   quiz: [{
     at: 222, var: 'ch1',
     prompt: c("ch1 is '{before}' right now: ch1++ moved it on after every letter it printed. Line 17 runs: ch1 = 'B'+x+y, and x is {x}, y is {y}. What will ch1 be?",
-      "ตอนนี้ ch1 เป็น '{before}' เพราะ ch1++ เลื่อนไปทีละตัวหลังพิมพ์ตัวอักษรแต่ละตัว บรรทัด 17 ทำงาน: ch1 = 'B'+x+y โดย x เป็น {x} และ y เป็น {y} ch1 จะเป็นตัวอักษรอะไร?"),
+      "ตอนนี้ ch1 เป็น '{before}' เพราะ ch1++ เลื่อนไปทีละตัวหลังพิมพ์ตัวอักษรแต่ละตัว บรรทัด 17 ทำงาน: ch1 = 'B'+x+y โดย x เป็น {x} และ y เป็น {y} แล้ว ch1 จะเป็นตัวอักษรอะไร?"),
     why: c("Line 17 does not carry on from '{before}'. It starts again at 'B' and moves x+y = {x}+{y} letters on.",
       "บรรทัด 17 ไม่ได้นับต่อจาก '{before}' แต่เริ่มใหม่ที่ 'B' แล้วเลื่อนไป x+y = {x}+{y} ตัว"),
     notYet: c("Not yet. Line 17 does not carry on from the letter in ch1: it starts again at 'B' and moves x+y letters on. Look at x in the memory boxes: the loop on line 9 has already ended.",

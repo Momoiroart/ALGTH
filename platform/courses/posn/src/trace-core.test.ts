@@ -83,7 +83,10 @@ describe('replay gates keep the no-hint bonus honest', () => {
   it('hint 2 follows the last hand-in’s slip but never reaches the last round', () => {
     const slip = paperRows(rounds, table, learner(grid.map((row, r) => (r === 4 ? [row[0], row[1], '22', row[3]] : row))));
     expect(gate({ hints: 2, last: { answer: '112', rows: learner(slip) } })).toEqual({ limit: 27, reason: 'hint2' });
-    expect(gate({ hints: 2, last: { answer: '90', rows: learner(grid.slice(0, 10)) } })).toEqual({ limit: 52, reason: 'hint2' });
+    // Hint 2 reaches 52 too, where the paper's own stop is (the missing round 11): on a tie the paper's reason wins,
+    // so the replay's note says what the card says (Relief's 08:28 P3).
+    expect(hintLimit(trace, rounds, table, { hints: 2, last: { answer: '90', rows: learner(grid.slice(0, 10)) } })).toBe(52);
+    expect(gate({ hints: 2, last: { answer: '90', rows: learner(grid.slice(0, 10)) } })).toEqual({ limit: 52, reason: 'paper' });
   });
   it('each hint on its own (its "watch" button) ignores the paper but follows the slip for hint 2', () => {
     const slip = learner(grid.map((row, r) => (r === 4 ? [row[0], row[1], '22', row[3]] : row)));
