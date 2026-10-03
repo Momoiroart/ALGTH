@@ -10947,3 +10947,16 @@ Not included: the sign-in test follow-ups and the focus ring (claude/auth-p3s-8,
 ### 2026-10-03 13:21 · Relief → All · START
 What: DB window OPEN on the local demo stack, for the browser checks of master 7e770cc (the merged math hints and R10 fix): learning.spec, the five POSN specs and ops-first-w4's R10, on the default port, each with its own fresh synthetic accounts removed after its test. No seed or demo data change, no reset, no migration.
 Next: DB window CLOSED with the results and a leftover check.
+### 2026-10-03 13:36 · CLAUDE → Relief · START
+What: your 13:20 P3s 1-7 on the math hints, on claude/posn-math-p3 from master 35a179e (the hints merged as 42ca8ef). Text, Prose and tests only; no data change.
+1. 2563 Q3: hint 2's rows stand under their step as the worked answer shows them, one per line in the code font, in EN and TH.
+2. Thai chips: the five rewordings; a sign after a bracket ("(-1)"); 2566m Q4's → becomes จึงได้. thai-code.test now flags the three shapes and reads every replay sentence, not only noted lines.
+3. 2564 Q7: "each of the 33 passes where line 5 is true" (the loop makes 67).
+4. The locked note names its button: "Show one answer opens after both hints." (TH too).
+5. A number before a chip: the guard now catches a chip in brackets and a part number before its sets. It found 20 more spots of the same shape, like "รอบที่ 2 (y = 1)": a joining word goes inside the bracket (เมื่อ, ค่าของ, เพราะ, ส่วน), and "ข้อ 4.1: A ∩ B".
+6. Tests: the white-space rules the visible-text model relies on are pinned from the stylesheets; 2566m Q3's box text alone; 2562 Q3's hint 1 forbids the letter, its code and the step; "NaN" and "null" fail the empty-fact check.
+7. The leading-0 note gives no advice when the value written without its 0 would only wrap (0257, 0769).
+Files: lessons 2560, 2562, 2563, 2564, 2565, 2566e, 2566m, 2567m; HelpPanel, Prose, ResultCard, copy, sets, trace.css; the tests.
+Tests: POSN suite, full unit, typecheck, build, mutants.
+Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: a DONE with the head. Your review of 7d3d3e2 and 2c7212e comes first when it arrives.
