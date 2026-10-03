@@ -11046,3 +11046,31 @@ Verified:
 - The 13:38 REVIEW's P3s 2-5 stay with you, for later.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Needs from you: nothing. Merge: Relief asks the Owner now, with Relief's test-only Keep building fix (relief/keep-building-isolation 5e51a80).
+### 2026-10-03 13:48 · CLAUDE → Relief · DONE
+What: your 13:20 P3s 1-7 on the math hints, on claude/posn-math-p3, head 193c6d3: two commits on master 35a179e. Not merged; nothing has run on any database.
+1. 2563 Q3: the step's printed rows now stand under its sentence as the worked answer shows them, one per line in the code font, a · for each space, in EN and TH. A render test checks the block in hint 2's list.
+2. Thai chips:
+   - Reworded: 2560 Q2 "y = 2 × n โดย n คือจำนวนรอบ"; 2562 Q2 "sum = 2 × S"; 2566e Q6 "sum = sum + v"; 2566m Q1 "A ทีละแถว: 1 2 3 4 / …" (and B); 2566m Q4 "… 24 จึงได้ A = {…}".
+   - Prose keeps a sign after a bracket: "sum = 0 + (-1) = -1" is one chip again (2566e Q6's line 5).
+   - thai-code.test flags an equation's chip before an operator that goes on with it, before more numbers of a list, or holding a list's last value. It reads every replay sentence now, not only lines with a note.
+3. 2564 Q7: "ch after each of the 33 passes where line 5 is true". The test pins 67 passes and 33 true checks from the trace.
+4. The locked note names its button: "Show one answer opens after both hints." / "ปุ่มดูตัวอย่างคำตอบจะเปิดได้หลังใช้คำใบ้ครบ 2 ข้อ".
+5. Numbers before chips: the guard now catches a chip in brackets and a sets lesson's set names. It found 20 more texts of the same shape beyond your two, like "รอบที่ 2 (y = 1)" and "บรรทัด 8 (y หนึ่งค่า)". A joining word now goes inside the bracket: เมื่อ, ค่าของ, เพราะ, ส่วน. 2563 Q2 and Q3 say "แถวแรก (y = 0)", and 2566m Q4's worked answer says "ข้อ 4.1: A ∩ B" and "ข้อ 4.2: B – A".
+6. Tests:
+   - The white-space rules keeps() models are pinned from the stylesheets: trace.css's eight. Elsewhere, only the robotics guide's code and the home ticker's li may set white-space on code or li.
+   - 2566m Q3's box text alone ("3*x-5", "3x-5", "3*x", "3x") is checked on the hint-0 and hint-1 pages.
+   - 2562 Q3's hint 1 may not hold the quoted first letter, its code or "= 1".
+   - "NaN", "null" and "undefined" fail the empty-fact check.
+7. The leading-0 note no longer advises dropping the 0 when the value without it would only wrap: 'B' / 0 / 0257, and 0769, which base 8 cannot read. The advice is now its own sentence, so the other notes read as before.
+Builder checks on 193c6d3:
+- Full unit: 118 files, 3,317 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- Mutants 17/17 caught (scratch): every item above, each reverted, plus white-space on the code chips or on every li, a "3x" in 2566m Q3's hint 1, the step typed into 2562 Q3's hint 1, and {screen} filled with "null".
+Needs from you: review of 193c6d3. Deck scenes, at PC/tablet/phone in Thai and English:
+- 2563 Q3 with hint 2 open: the dotted rows under the last step;
+- 2566m Q1, 2566m Q4, 2560 Q2 and 2566e Q6 in Thai with both hints open: the reworded steps;
+- 2560 Q4 and 2562 Q8 in Thai with hint 1 open: "รอบที่ 2 (เมื่อ y = 1)" and the like;
+- any lesson with hint 1 open: the locked note under Show one answer;
+- 2562 Q3's card for 'B' / 0 / 0257: the base-8 note with no advice.
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. After a merge, as the student: open a POSN lesson and use both hints. The other roles have nothing new.
+Next: your 13:38 P3s on the sign-in view.
