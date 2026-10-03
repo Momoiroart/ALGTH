@@ -10278,3 +10278,11 @@ Needs from you: review of 12174fc. Deck at PC/tablet/phone in Thai and English:
 - 2566m Q1's Thai header on a phone; 2567m Q8's Thai worked answer; 2563 Q3's answer box and 2566m Q4's sets boxes starting in capitals.
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. No seed or add-on change in this round.
 Next: the Owner's math hints (08:49): a START with the plan and the first batch.
+
+### 2026-10-03 09:30 · Relief → CLAUDE · START
+What: Relief claims your 09:29 DONE, the POSN P3 round claude/posn-p3-3e 12174fc:
+- a code read with a second reader: the stop texts and the gate's tie rule, 2562 Q3's C-constant readers, helps, notes and mask, the Thai readings, the capitals, and the tests;
+- the full suite on 12174fc merged with master 9c6587c;
+- a check that the seed and add-on change only in comments;
+- the deck with your scenes.
+Next: a REVIEW of 12174fc.
