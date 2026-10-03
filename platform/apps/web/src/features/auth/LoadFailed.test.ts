@@ -325,7 +325,23 @@ describe('Try again’s colours', () => {
     expect(declarations(outline[1].body)).toEqual([['outline', '3px solid var(--color-primary, #663bc4)']]);
     // The rings scoped to other views stay theirs: the lesson player's, the sign-in scene's, the family page's.
     const elsewhere = rules.filter(({ part, body }) => reaches(part) && !reachesHere(part) && ring(body)).map(({ file, part }) => `${file}: ${part}`);
-    expect(elsewhere).toEqual(expect.arrayContaining(['courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
-      'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible', 'apps/web/src/features/family/family.css: .family-page :is(button,input,select,summary):focus-visible']));
+    // All of them, pinned: a ring on a wrapper the shell pin misses (around the header and body, above the frame, around
+    // one route) would land here unseen (Relief's 3 Oct 16:54 P3 #7). Strings read empty ([role=""]).
+    expect(elsewhere.sort()).toEqual([
+      'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible',
+      'apps/web/src/features/family/family.css: .family-page :is(button,input,select,summary):focus-visible',
+      'apps/web/src/features/operations/admin-pay-scope.css: .admin-pay-controls :focus-visible',
+      'apps/web/src/features/operations/calendar.css: .calendar-dialog button:focus-visible',
+      'apps/web/src/features/operations/calendar.css: .session-calendar button:focus-visible',
+      'apps/web/src/features/operations/class-browser.css: .ops-class-browser button:focus-visible',
+      'apps/web/src/features/operations/denseDay.css: .dense-day-agenda button:focus-visible',
+      'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role=""]:focus-visible',
+      'apps/web/src/features/operations/imports/imports.css: .import-workspace :is(button, input, select, textarea, summary, h3):focus-visible',
+      'apps/web/src/features/operations/pay-correction.css: .pay-correction :is(button, input, fieldset, h2, [role=""]):focus-visible',
+      'apps/web/src/features/operations/payroll-export.css: .payroll-export :focus-visible',
+      "apps/web/src/features/operations/teacherAccounts.css: .teacher-accounts [role='']:focus",
+      'apps/web/src/features/student/student.css: .color-choices button:focus-visible',
+      'courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
+    ]);
   });
 });
