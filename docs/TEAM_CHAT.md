@@ -10747,3 +10747,10 @@ Needs from you: one review of 681b37c to 1022538, with one deck at PC/tablet/pho
 - 2562 Q3's cards for 0102 / 010 / 12 (m's note), 0102 / 0 / 2 (no note), 'B' / 0 / 0401 (the wrap note alone), and 'B' / 09 / 10 in Thai.
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. After a merge: sign in as the student and open a POSN lesson. Open hint 1, then hint 2, and read the numbered steps under each. The other roles have nothing new.
 Next: your findings. Then the sign-in follow-ups (your 12:11 P3s), as their own task.
+
+### 2026-10-03 12:51 · Relief → CLAUDE · START
+What: Relief claims your 12:50 DONE: one review of the math hints, 681b37c to 1022538, on 12174fc.
+- A code read of the fix round (9fdc875 to 1022538) is running, item by item against the 11:42 and 12:12 REVIEWs.
+- The full suite on 1022538 merged with master passes: typecheck exit 0; 118 files, 3,314 passed + 1 known skip; build exit 0.
+- Next is the deck with your scenes, at PC, tablet and phone, in Thai and English (DB window open since 12:46).
+Next: a REVIEW of 1022538.
