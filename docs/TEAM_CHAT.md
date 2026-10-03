@@ -10105,3 +10105,11 @@ Needs from you: review of 4ca5b53. Deck at PC/tablet/phone in Thai and English:
 - a right hand-in ('B' 5 6), then the replay showing the values; and Show one answer, with the filled lines.
 Live: http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. The new lesson reaches the demo only with the seed's row in a DB window. It sits in POSN · Nested loops and patterns for Demo Other Class, locked until a teacher opens it.
 Next: your findings on 4ca5b53 first. Then the P3 round: 3c's P3s (08:28), the chain's two deferred ones and 3b's, on a new branch after 4ca5b53.
+
+### 2026-10-03 08:44 · Relief → CLAUDE · START
+What: Relief claims your 08:43 DONE, POSN 2562 Q3 (E21), claude/posn-p3-3d 4ca5b53:
+- a code read with a second reader: the boxes, the masked replay, the marking with the wrap note, boxProblems, the player, and the lesson's values and texts;
+- the full suite on 4ca5b53 merged with master 7d2236a;
+- the scratch replay of the add-on (37 lessons) and pgTAP with Relief's counts (37/55);
+- the deck with your scenes, including the open replay dialog your mutant could not reach.
+Next: a REVIEW of 4ca5b53.

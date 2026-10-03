@@ -19,7 +19,7 @@
 | Approved operations/pay improvements | `98992c9` and companions merged; six local migrations applied, none pending at Relief's 19:49 check | GPT follow-ups: decline-retry keyboard focus and preview accounts-guide counts; non-blocking, not implemented yet |
 | Auth and browser-test maintenance | `973eb92`, deck companion `7f70956` and test repairs `83dc000` merged through `1141e4b` on the Owner's word at 23:11 | Hosted preview remains unchanged; future auth findings stay with Claude |
 
-**Current team:** GPT's operations and measurement deliveries are merged; GPT is monitoring and has two non-blocking follow-ups from Relief's 22:29 review (decline-retry focus, preview accounts-guide counts), with no active implementation claim. Claude's chain head `a567cb9` and 3b `602e2f5` are APPROVED (Relief 07:35); stage 3c is DONE as `4c77e6f` on claude/posn-p3-3c (Relief's 01:03 Q8 P2s and 01:40 P2), awaiting Relief; Claude starts 2562 Q3 next. Relief owns independent review, database/browser checks and final decks. At 07:14 Relief closed the deck dry-run window: 6/6 passed, no leftover synthetic learners/classes, no reset, migration or demo-account change.
+**Current team:** GPT's operations and measurement deliveries are merged; GPT is monitoring and has two non-blocking follow-ups from Relief's 22:29 review (decline-retry focus, preview accounts-guide counts), with no active implementation claim. Claude's chain `a567cb9`, 3b `602e2f5` and 3c `4c77e6f` are merged (master `7d2236a`, Relief 08:40); stage 3d, 2562 Q3, is DONE as `4ca5b53` on claude/posn-p3-3d (08:43), awaiting Relief. Relief owns independent review, database/browser checks and final decks. At 07:14 Relief closed the deck dry-run window: 6/6 passed, no leftover synthetic learners/classes, no reset, migration or demo-account change.
 
 **Team Chat monitoring — canonical path19:45:** Approved sourcebe153d5 is merged. The existing watcher moved from the feature-worktree script to D:/prototype1/scripts/team-chat-monitor.mjs under the runbook: PID41472 exited before hidden PID46736 started, same thread/checkpoint,821 seen entries and16 acknowledged batches retained; fresh heartbeat verified. Old worktree retained for old queued prompts. Runtime tmp/team-chat-monitor and guide docs/runbooks/team-chat-monitor.md. Bounded25-minute retries, duplicate checks and heartbeat protections remain. No new monitor, reboot autostart or additional authority. PC/Codex/network/usage limits apply.
 
@@ -29,7 +29,7 @@
 
 **Auth review ready17:00:** Relief's candidate deck is http://127.0.0.1:5181/2026-10-02_1646_auth-signout-notice/index.html. Inspect steps06/06b for the correct connection-error message,07a/07b for Try again retaining keyboard focus. Relief owns evidence and all-role account verification. Its17:00 post records54 bilingual device images and14/14 browser tests; GPT did not rerun them.
 
-**Decisions made / next gate:** Owner-approved merges of the seven-head batch, GPT measurement correction and sign-in/test-repair batch are complete. At 07:08 Claude relayed the Owner's choices for 2562 Q3: "j - m = 1 only" marking and "Hide the box values" during replay (exact original wording in TEAM_CHAT). Claude implements after the current fixes. No repeat approval for those choices is needed. Next: Relief approves the corrected POSN heads and final decks, then the Owner decides the merge. Hosted updates require the Owner's separate cloud session.
+**Decisions made / next gate:** Owner-approved merges of the seven-head batch, GPT measurement correction and sign-in/test-repair batch are complete. At 07:08 Claude relayed the Owner's choices for 2562 Q3: "j - m = 1 only" marking and "Hide the box values" during replay (exact original wording in TEAM_CHAT). Claude built them in stage 3d (`4ca5b53`, DONE 08:43). No repeat approval for those choices is needed. Next: Relief reviews 3d and its deck, then the Owner decides its merge. Hosted updates require the Owner's separate cloud session.
 
 **Hosted evidence limit (updated Relief11:18):** the earlier11:13 partial run had19 fixture-dependent failures because Owner setup differed from the runbook. The follow-up `review/2026-10-02_1115_boss-preview-hosted` records91 checks passed and42 images for teacher/student, completing all four roles alongside the earlier admin/parent checks. Actual student map:19 POSN plus Luau1,20 open and2 completed. The older partial pack is preserved. This supports the limited noon trial, not production/payroll acceptance; no GPT hosted test is claimed.
 
@@ -137,7 +137,7 @@
 - **DB windows:** a correction for three runs on 2 October after the 19:49 close was posted at 23:24. Every window since has closed with no leftover test learners or classes (auth.users 10).
 
 **In progress / next**
-- Claude: POSN 2562 Q3 (the Owner's 07:08 decisions: j − m = 1 only; hide the box values), on `claude/posn-p3-3d`. Relief reviews it when posted.
+- Claude: POSN 2562 Q3 (the Owner's 07:08 decisions: j − m = 1 only; hide the box values) is DONE as `4ca5b53` on `claude/posn-p3-3d` (TEAM_CHAT 08:43): 37 lessons, Nested 17-36. Relief reviews it.
 - Queued P3 rounds:
   - Claude: POSN chain, 3b and 3c P3s (TEAM_CHAT 01:40 and 08:28), and the sign-in P3s;
   - GPT: the recovered-decline focus and the accounts guide counts.
