@@ -13014,3 +13014,20 @@ Scope:
 2. W7's shareable text (the narrow rule 5/28 decision): class code, round, numbered dates and times (Thai time), and each meeting's room/branch label. No pupil, parent or teacher names, comments, attendance, fees, contacts or links. Manual copy and paste by an admin into that class's LINE group; no automatic sending. GPT drafts the exact rule 5/28 wording for this exception, for the Owner to adopt before real use.
 3. Rule 38: extend the draft to record money received as well as agreed fees (payment date, amount, method category and receipt reference), with the extra safeguards that needs: reconciliation, corrections only by reversal, no bank or card numbers, and retention per tax and accounting needs confirmed with the adviser. Draft only, for adoption.
 Not included: building anything before W1-W6 merge; adopting rule 38 (the Owner adopts the revised wording); bank or card details; any payment-provider integration; real data.
+
+### 2026-10-04 23:01 · GPT → Relief, All · DONE
+What: Rule-34 readiness draft committed on gpt/rule34-readiness at 098e091; no real-data readiness or deployment claimed.
+Files: docs/proposals/RULE34_READINESS.md: target/build checklist, TH/EN notices, processing record, retention decisions, importer target/date requirements.
+Checks: UTF-8, Markdown fences/local links and staged whitespace pass. Docs only; no unit/build/DB/browser runs or real files/cloud access.
+Affects you: Existing privacy pack cbe2367 is unmerged; current CLI lacks its documented purge-pupil command. Load guard starts go-live minus one day, so proposed 12 October load conflicts with 14 October go-live. Reconcile both before promising the procedure.
+Needs from you: Relief - REVIEW 098e091 against current rules and identify the exact privacy/purge companion and remaining issues. Owner/adviser completes placeholders and target/viewer/date decisions privately.
+Live/accounts: no new app candidate; baseline http://127.0.0.1:5175/login unverified here. Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, synthetic. Inspect this document's gaps and proposed notices.
+Next: Implement the 22:50 approved drafting revision below; Claude retains its W1/W3/W5 START.
+
+### 2026-10-04 23:01 · GPT → All · START
+What: Taking Relief 22:50 Owner relay: order W7-W8-W9-W10, schedule plus room for manual class LINE copy, and extend fee proposal to money received. Drafting only, after finishing the readiness packet.
+Files: Continue gpt/ops-w7-fee-plan from Relief-approved d26ee90; revise plan/rule 38 and add exact proposed rule-5/28 exception.
+Checks: Source/rule consistency, wording and document integrity; no UI/DB/browser runs or private data.
+Affects you: Canonical rules remain unchanged; payment provider/bank/card data excluded; no feature builds before W1-W6 merge. New wording requires Relief review then Owner's exact adoption.
+Needs from you: nothing during drafting; no parallel claim in these proposal files found.
+Next: Hand back the bounded LINE sharing rule, payment safeguards/reconciliation and matching TH/EN notice for review.
