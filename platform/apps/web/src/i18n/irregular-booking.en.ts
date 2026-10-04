@@ -4,6 +4,7 @@ export const irregularBookingEn = {
   selected: (n: number) => `${n} ${n === 1 ? 'meeting' : 'meetings'} selected`, time: 'Start time', ends: 'Ends', remove: 'Remove',
   empty: 'Choose a date to add your first meeting.', limit: 'Book up to 60 meetings in one batch.',
   round: 'Round (optional)', roundHelp: 'Leave blank to use the class’s current round, if set.',
+  currentRound: (round: number | string) => `Current round: ${round}`,
   check: 'Check dates and conflicts', checking: 'Checking…', book: (n: number) => `Book ${n} ${n === 1 ? 'meeting' : 'meetings'}`, booking: 'Booking…',
   clear: 'Clear selected dates', ready: 'No conflicts found. Review the dates, then book.',
   previewHelp: 'Nothing is booked yet. We check again when you book, since another admin may change the calendar.',

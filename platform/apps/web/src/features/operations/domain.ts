@@ -43,6 +43,13 @@ export function formatBangkok(iso: string, locale: 'th' | 'en') {
   }).format(new Date(iso));
 }
 
+/** Compact same-day range, retaining both dates when a meeting crosses Bangkok midnight. */
+export function formatMeetingSpan(start: string, end: string, locale: 'th' | 'en') {
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', {
+    timeZone: 'Asia/Bangkok', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatRange(new Date(start), new Date(end));
+}
+
 export function downloadText(name: string, content: string, type = 'text/plain') {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = document.createElement('a');

@@ -59,7 +59,7 @@ export function ClassCoursePicker({ data, classId, admin }: { data: OperationalL
     }}>
       <label>{copy.choose}<select ref={selectRef} disabled={busy || reloadNeeded} value={value} onChange={e => { setChoice({ value: e.target.value, expected: choice ? choice.expected : current?.id ?? null }); setSaved(false); setError(''); }}>
         <option value="">{copy.unassigned}</option>{data.operational_courses.filter(c => c.status === 'active' || c.id === current?.id).sort((a,b) => a.name.localeCompare(b.name)).map(c => <option key={c.id} value={c.id}>{c.name}{c.status === 'archived' ? ` · ${copy.assignedArchived}` : ''}</option>)}
-      </select></label>
+      </select><small className="course-choice-label" aria-hidden="true">{data.operational_courses.find(c => c.id === value)?.name ?? copy.unassigned}</small></label>
       <button disabled={busy || reloadNeeded || value === (current?.id ?? '')}>{busy && !reloadNeeded ? copy.saving : copy.assign}</button>
       <Link to="/admin/courses">{copy.manage}</Link>
     </form>

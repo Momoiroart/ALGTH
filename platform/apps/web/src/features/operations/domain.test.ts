@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { bangkokInputToIso, exportICS, toCSV } from './domain';
+import { bangkokInputToIso, exportICS, formatMeetingSpan, toCSV } from './domain';
 
 describe('operations helpers', () => {
+  it('compacts same-day meeting ranges and retains both dates across Bangkok midnight', () => {
+    const same = formatMeetingSpan('2026-11-13T22:30:00Z', '2026-11-14T00:00:00Z', 'en');
+    expect(same.match(/Saturday/g)).toHaveLength(1);
+    expect(same.match(/14 Nov/g)).toHaveLength(1);
+    expect(same).toContain('05:30'); expect(same).toContain('07:00');
+    const crossing = formatMeetingSpan('2026-11-14T16:30:00Z', '2026-11-14T18:00:00Z', 'en');
+    expect(crossing).toContain('14 Nov'); expect(crossing).toContain('15 Nov');
+    expect(crossing).toContain('23:30'); expect(crossing).toContain('01:00');
+    const thai = formatMeetingSpan('2026-11-13T22:30:00Z', '2026-11-14T00:00:00Z', 'th');
+    expect(thai).toContain('2569'); expect(thai).toContain('5:30');
+  });
   it('exports escaped events with a previous-day 08:00 Bangkok reminder', () => {
     const text = exportICS([{ id: 'test', starts_at: '2026-09-26T03:00:00Z', ends_at: '2026-09-26T04:30:00Z', name: 'A, B\nX', room: 'R;1' }]);
     expect(text).toContain('TRIGGER;VALUE=DATE-TIME:20260925T010000Z');

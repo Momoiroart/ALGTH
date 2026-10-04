@@ -127,7 +127,7 @@ describe('Dense school day agenda', () => {
     expect(en).toContain('Find a class');
     const th = renderToStaticMarkup(createElement(DenseDayAgenda, { ...busyDay, locale: 'th', onSelectSession: () => {} }));
     expect(th).toContain('สามย่าน');
-    expect(th).toContain('ค้นหาคลาส');
+    expect(th).toContain('ค้นหาชั้นเรียน');
     expect(th).toContain('หุ่นยนต์');
     expect(th).toContain('ดูรายละเอียดคาบเรียน');
   });

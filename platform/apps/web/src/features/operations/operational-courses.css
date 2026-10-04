@@ -27,6 +27,9 @@
 .class-course-picker { padding:4px 0 16px; border-bottom:1px solid var(--color-border); }
 .class-course-picker p { margin:4px 0; }
 .class-course-picker a { display:inline-flex; align-items:center; min-height:44px; }
+.class-course-picker .ops-inline label { flex-basis:100%; min-width:0; }
+.class-course-picker .ops-inline select { width:100%; min-width:0; max-width:100%; }
+.class-course-picker .course-choice-label { overflow-wrap:anywhere; font-size:.9rem; }
 .course-editor :focus-visible, .class-course-picker :focus-visible, .ops-course-catalog :focus-visible { outline:3px solid var(--color-primary, #663bc4); outline-offset:4px; }
 @media(max-width:600px) {
  .course-catalog-filters { grid-template-columns:minmax(0,1fr); gap:0; }

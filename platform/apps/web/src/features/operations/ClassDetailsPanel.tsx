@@ -9,7 +9,7 @@ import { calendarTh } from '../../i18n/calendar.th';
 import { classDetailsArgs, classDetailsDraft, classInfoLine, loadClassDetails, loadClassMeetings, loadRoundMeeting, validClassDetails, type ClassDetails } from './classDetails';
 import { courseNameFor } from './operationalCourses';
 import { dateRange } from './classFacts';
-import { formatBangkok } from './domain';
+import { formatMeetingSpan } from './domain';
 import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import './class-details.css';
 
@@ -113,7 +113,7 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
             {!meetings.data.length && <p>{t.noMeetings}</p>}
             <ol className="class-meeting-list">{meetings.data.slice((currentPage - 1) * 20, currentPage * 20).map(m => <li key={m.id}>
               <strong>{m.round_meeting_number == null ? t.notNumbered : `${t.meeting} ${m.round_meeting_number}`}</strong>
-              <span>{new Intl.DateTimeFormat(auth.locale, { weekday: 'long', timeZone: 'Asia/Bangkok' }).format(new Date(m.starts_at))} · {formatBangkok(m.starts_at, auth.locale)} – {formatBangkok(m.ends_at, auth.locale)}</span>
+              <span>{formatMeetingSpan(m.starts_at, m.ends_at, auth.locale)}</span>
               <span>{t.teacher}: {name(m.teacher_id)} · {ops.room}: {room(m.room_id)}</span><span>{statusCopy.statuses[m.status] ?? m.status}</span>
             </li>)}</ol>
             {pages > 1 && <nav className="class-detail-pagination" aria-label={t.allMeetings}><button disabled={currentPage === 1} onClick={() => { setPage(currentPage - 1); pageRef.current?.focus(); }}>{t.previous}</button><span ref={pageRef} tabIndex={-1} aria-live="polite">{t.page(currentPage, pages)}</span><button disabled={currentPage === pages} onClick={() => { setPage(currentPage + 1); pageRef.current?.focus(); }}>{t.next}</button></nav>}
