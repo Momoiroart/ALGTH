@@ -38,6 +38,17 @@
 .report-picked { display: grid; gap: 12px; }
 .report-picked-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .report-picked-count { margin: 0; }
+.report-selection-help { margin: 0; font-size: 14px; line-height: 1.6; }
+.report-selection-legend { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; }
+.report-selection-legend > span { background: var(--color-primary); color: var(--color-on-primary); border-radius: 50%; padding: 2px 7px; }
+.report-selection-list { display: grid; gap: 8px; list-style: none; margin: 0; padding: 4px; max-height: 280px; overflow: auto; }
+.report-selection-list > li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.report-selection-jump { display: grid; gap: 2px; flex: 1; min-width: 0; text-align: start; overflow-wrap: anywhere; }
+.report-selection-jump span, .report-selection-jump small { font-weight: 400; }
+.report-selection-remove { display: grid; place-items: center; min-width: 44px; min-height: 44px; flex: none; }
+.report-picked > [hidden] { display: none; }
+.report-days .calendar-date { position: relative; }
+.report-selected-mark { position: absolute; top: 1px; inset-inline-end: 2px; font-size: 11px; line-height: 1; }
 .ops-page .report-unscheduled, .report-dialog .report-unscheduled { display: inline-block; margin-inline-start: 8px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; vertical-align: middle; color: #7a4a00; background: #fff1d6; border: 1px solid #e8b04a; }
 .report-edit, .report-remove, .report-withdraw { min-height: 44px; }
 .report-withdraw { color: #b3261e; }

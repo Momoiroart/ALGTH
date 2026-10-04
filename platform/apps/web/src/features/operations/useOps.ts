@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { opsEn } from '../../i18n/ops.en';
@@ -7,6 +7,7 @@ import { opsTh } from '../../i18n/ops.th';
 import type { OpsCopy } from '../../i18n/ops.en';
 import { readAllRows, uuidKeys, type CursorColumn } from './pagedRead';
 import { opsSettingsRows } from './classFacts';
+import { loadOperationalLabels, type OperationalLabels } from './operationalCourses';
 
 // Every read goes through RLS with the signed-in user's session; there is no
 // privileged client here. Rows are loosely typed because they come straight
@@ -18,7 +19,7 @@ const tables = [
 ] as const;
 // Admin-only extras: legacy pupil refs, school switches, and pay-period locks.
 // Only the first two support older backends; lock visibility must fail closed.
-export type OpsData = Record<(typeof tables)[number], Row[]> & { person_refs?: Row[]; ops_settings?: Row[] | null; pay_periods?: Row[] };
+export type OpsData = Record<(typeof tables)[number], Row[]> & OperationalLabels & { person_refs?: Row[]; ops_settings?: Row[] | null; pay_periods?: Row[] };
 
 export function useOpsCopy() {
   return useAuth().locale === 'en' ? opsEn : opsTh;
@@ -33,6 +34,13 @@ export const readOpsSettings = async (client: OpsClient) => opsSettingsRows(awai
  * school's switches, where a missing table is [] and any other failed read is null.
  */
 export async function loadOpsData(client: OpsClient, roles: readonly string[]): Promise<OpsData> {
+  const [base, labels] = await Promise.allSettled([loadOpsBase(client, roles), loadOperationalLabels(client)]);
+  if (base.status === 'rejected') throw base.reason;
+  if (labels.status === 'rejected') throw labels.reason;
+  return { ...base.value, ...labels.value };
+}
+
+async function loadOpsBase(client: OpsClient, roles: readonly string[]): Promise<OpsData> {
   const composite: Partial<Record<typeof tables[number], CursorColumn[]>> = {
     student_profiles: uuidKeys('user_id'),
     user_roles: [...uuidKeys('user_id'), { column: 'role', kind: 'text' }, ...uuidKeys('org_id')],
@@ -46,7 +54,7 @@ export async function loadOpsData(client: OpsClient, roles: readonly string[]): 
     if(t==='audit_log') {const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
     return readAllRows<Row>(() => client.from(t).select('*'), composite[t] ?? uuidKeys('id'));
   }));
-  const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as OpsData;
+  const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as unknown as OpsData;
   if (roles.includes('admin')) {
     // Refs and settings may be absent on an older backend; pay_periods is required.
     // A failed ops_settings read is null so the pay-lock panel stays hidden.
@@ -123,16 +131,24 @@ export async function runAction(fn: () => PromiseLike<Result>, ui: { setBusy: (b
 /** Runs one write, shows a friendly status and reloads the data. */
 export function useOpsAction(refetch: () => unknown) {
   const copy = useOpsCopy();
+  const client = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const run = (fn: () => PromiseLike<Result>, success: string = copy.saved, options: ActionOptions = {}) =>
-    runAction(fn, { setBusy, setMessage, refetch, copy }, success, options);
+    runAction(fn, { setBusy, setMessage, refetch: () => {
+      // Moves, cancellations and bookings can renumber a round across months.
+      // Closed lists remain disabled; only visible labels/lists refetch.
+      void client.invalidateQueries({ queryKey: ['class-meetings'] });
+      return refetch();
+    }, copy }, success, options);
   return { busy, message, run };
 }
 
 /** A friendly message for a failed write, chosen by its code (7.6); the server's own text is never shown. */
 export function friendlyError(error: unknown, copy: OpsCopy): string {
   const code = (error as { code?: unknown } | null)?.code, message = (error as { message?: unknown } | null)?.message;
+  if (message === 'Teacher not eligible for course') return copy.courseTeacherIneligible;
+  if (message === 'IL meeting must be 60 minutes') return copy.reasons['il-duration'];
   if (code === 'P0001' && message === 'Session has not ended') return copy.errors.sessionNotEnded;
   if (code === '55000' && message === 'Resolve unpriced reports before locking pay period') return copy.errors.unpricedPeriod;
   if (message === 'Class learns on another platform' || code === 'class_external_platform') return copy.errors.otherPlatform;

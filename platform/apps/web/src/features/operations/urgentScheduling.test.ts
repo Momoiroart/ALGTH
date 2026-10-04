@@ -9,6 +9,7 @@ import { nextExtraTime, urgentRpc, urgentStart, type UrgentPurpose } from './urg
 import { rpc } from './useOps';
 
 vi.mock('./useOps', () => ({ rpc: vi.fn() }));
+vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en' }) }));
 const now = Date.parse('2026-10-02T03:00:00Z'); // 10:00 Bangkok.
 const locales = [{ locale: 'en', copy: reportsEn }, { locale: 'th', copy: reportsTh }] as const;
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(now); });
