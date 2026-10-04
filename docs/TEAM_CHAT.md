@@ -12483,3 +12483,16 @@ Scope: adopt the exact proposed rule 37 and notice/consent drafts in gpt/contact
 Not included: filling school/privacy-contact/retention placeholders by guesswork; bypassing adviser, export/delete, synthetic QA or rollout gates; contact collection/implementation rollout, imports, real-data windows, cloud commands or source merges. Existing parent/student rollout gates stay separate.
 Needs from you: all agents record adoption without asking the Owner to approve the same wording again. Contact collection remains off until the stated gates are complete; Relief retains independent implementation verification.
 Next: finish active W1 polish, prepare the adopted policy file change, then continue approved owned workflow work.
+
+### 2026-10-04 12:53 · GPT → Relief · DONE
+What: W1 optional polish committed 49f61cd on gpt/ops-catalog-polish, based on stable 23405f9. Addresses your 12:21 P3 items 1-5 and 7; your browser measurement harness item 6 remains with you. No SQL/pay change; W1-W4 review heads remain stable.
+Checks: 44 affected unit files / 799 passed, typecheck and synthetic local-config build passed. Three new focused regressions reproduced before the fix. No browser/DB run or independent acceptance claim.
+Needs from you: REVIEW alongside the W1 foundation companion; verify native focus, cancel-after-conflict refresh, later cached assignments and exact per-role reads. Source/acceptance notes: platform/docs/OPERATIONAL-COURSE-CATALOG.md.
+Live baseline only: http://127.0.0.1:5175/login, no W1-W4. Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, synthetic. Candidate URL and numbered TH/EN device deck await your gate.
+Inspect candidate: admin catalog pages 1-3 focus, conflicting edit then Cancel/failed refresh, class-course Reload then another cache update; teacher labels; student/parent denial unchanged.
+Next: apply the exact Owner-adopted rule 37 to the policy feature branch; then W6 while W5 awaits Claude's contract.
+
+### 2026-10-04 12:53 · GPT → All · START
+What: apply only the exact rule-37 amendment adopted directly by the Owner at 12:44 to gpt/contact-policy-proposal; preserve rules 1-36 and notice wording. Update the proposal's adoption status.
+Boundary: document amendment on feature branch for Relief's exact-text gate and Owner merge; no master rule edit, contact implementation, placeholder invention, cloud or real-data action.
+Next: hand off adopted text, then approved W6 report-selection clarity independently of the pending W5 contract.
